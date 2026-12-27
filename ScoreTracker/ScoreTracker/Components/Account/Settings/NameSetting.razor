@@ -1,10 +1,69 @@
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.SharedKernel.ValueTypes
+@inject IMediator Mediator
+@inject Toasts Toasts
+
+<p class="ac-lede">@L["How you turn up in front of other players: on leaderboards, in communities, in search."]</p>
+<SettingWindow Heading="@L["On the {0} leaderboard", AroundYou.NameOf(Mix, L)]" OthersSeeIt="true" Live="true" Follows="true">
+    <AroundYou You="Shown" Mix="Mix" IsPublic="Me.IsPublic">
+        <Under Context="board"><PlaceComesFrom Player="Me.Id" Mix="Mix" Board="board" /></Under>
+    </AroundYou>
+</SettingWindow>
+<div class="ac-you">
+    <div class="ac-fields">
+        <TextField Label="@L["Username"]" Value="@(_typed ?? Me.Name)" ValueChanged="words => _typed = words" MaxLength="LongestName" OnEnter="KeepAsync" @onfocusout="KeepAsync"
+                   Disabled="Me.IsContentLocked" Note="@(Me.IsContentLocked ? null : L["Most people use their game tag."])" Why="@(Me.IsContentLocked ? L["Your account is content-locked. Message an admin if you have questions."] : null)" />
+        <Select T="string?" Label="@L["Country"]" NoneWords="@L["No country"]" Items="Countries" Value="@Me.Country?.ToString()" ValueChanged="PickAsync" />
+    </div>
+</div>
+
+<style>
+    .ac-you { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem 1.5rem; align-items: start; }
+    .ac-fields { display: grid; gap: 1rem; }
+    .ac-fields .pic img { display: block; width: 1.375rem; height: auto; border-radius: 2px; }
+</style>
+
 @code {
+    private const int LongestName = 100;
+
     public static readonly AccountSetting Setting = new("name", l => l["Your name and picture"])
     {
+        Part = typeof(NameSetting),
         Tab = "profile",
         Answer = (answers, _) => answers.User.Country is { } country ? $"{answers.User.Name}, {country}" : answers.User.Name,
         Picture = answers => @<PlayerFace Player="CardOf(answers.User)" Size="ArtSize.Card" Hidden="true" />
     };
 
+    private IReadOnlyList<CountryRecord>? _countries;
+    private string? _typed;
+
+    [CascadingParameter] public AccountPage Page { get; set; } = null!;
+
+    [CascadingParameter] public AccountChanges Account { get; set; } = null!;
+
+    private User Me => Account.Answers.User;
+
+    private MixEnum Mix => Account.Answers.Mix;
+
+    private User Shown => string.IsNullOrWhiteSpace(_typed) ? Me : Me with { Name = _typed };
+
+    private IReadOnlyList<Choice<string?>> Countries => _countries?.Select(country => new Choice<string?>(country.Name, country.Name) { Picture = @<img src="@country.ImagePath" alt="" loading="lazy" /> }).ToArray()
+        ?? (Me.Country is { } mine ? [new Choice<string?>(mine, mine)] : []);
+
     public static PlayerCard CardOf(User user) => new(user.Name) { Picture = user.ProfileImage.ToString(), Country = user.Country };
+
+    protected override async Task OnInitializedAsync() => _countries = await Mediator.Send(new GetCountriesQuery());
+
+    private async Task KeepAsync()
+    {
+        if (_typed is not { Length: <= LongestName } typed) return;
+        _typed = null;
+        if (string.IsNullOrWhiteSpace(typed)) Toasts.Fail(L["Enter a username"]);
+        else if (typed.Trim() != Me.Name.ToString()) await ChangeAsync(Me with { Name = typed });
+    }
+
+    private Task PickAsync(string? country) => ChangeAsync(Me with { Country = country });
+
+    private Task ChangeAsync(User me) => Account.ChangeAsync(Account.Answers with { User = me }, answers => Page.SaveAsync(answers.User));
 }

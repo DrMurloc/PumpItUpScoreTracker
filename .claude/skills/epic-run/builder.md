@@ -20,7 +20,9 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **The slow suites.** Run only what your change touches: integration classes that name a class you changed, browser classes that open a page you changed, and with a migration, `MigrationSmokeTests` and `AccountPurgeTests`. None touched, none run. Run them once, after your last commit: before that, only the test you're writing, and after a fix, only the classes that fix touches. CI runs the suites whole, so you don't. When a failure shows only in a whole run on this PC, one runs at a time, counting every session's: start when `docker ps --filter name=testcontainers-ryuk` lists nothing.
 
-**Languages, as your last commit.** Every text you add is `L["the words players read"]` and lands in all nine language files with this pull request, hidden or not. An epic has them ready in `<epic's folder>/languages/`: copy them, and change no wording. A text that isn't there, or any text in a one-off job, you translate yourself once the English has settled: by `docs/LOCALIZATION.md`, about as long as the English, and listed in the pull request. Until then `LocalizationKeyTests` is the one test that may fail.
+**Languages wait for the epic's last ticket.** Every text you add is `L["the words players read"]`, and no ticket before the last touches `App.*.resx`: every epic in flight adds to those nine files, and they conflict. New text goes in a file under the folders the epic lists in `WaitingForLanguages` (`LocalizationKeyTests`), which keeps that test green; on a page that's live today, that means a component of its own. The first ticket adds the line. Two things can't wait, and bring only their own entries, in all nine: text players see as soon as it deploys, and a menu destination, a widget or a Discord command, which have tests of their own.
+
+**The last ticket, or a one-off job, brings the languages as its last commit.** For an epic, merge `main` first, copy every text of the run from `<epic's folder>/languages/`, change no wording, and take the epic's line out of `WaitingForLanguages`: the test then names every text that's still missing. Those, and any text in a one-off job, you translate yourself once the English has settled: by `docs/LOCALIZATION.md`, about as long as the English, listed in the pull request, and for an epic saved in that folder too. Until then `LocalizationKeyTests` is the one test that may fail. If the nine files conflict with `main` later, take `main`'s and copy yours in again; don't merge them by hand.
 
 **Other docs wait,** unless this is a fix to something live: that corrects the ones it makes untrue.
 
@@ -28,7 +30,7 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **Stop at <95>% of the weekly limit** (`mcp__ccd_session_mgmt__get_usage`, before each commit), or when you're running out of room: push what's green and say what's left.
 
-**Report back:** the pull request and its head; the calls you made that a player would notice; where the spec no longer matches; questions that have to be answered before it goes live; what only real rows can answer, if you had sample ones; what to run after the deploy; a bug you came across that players already hit today; anything you left out.
+**Report back:** the pull request and its head; the calls you made that a player would notice; where the spec no longer matches; questions that have to be answered before it goes live; what only real rows can answer, if you had sample ones; what to run after the deploy; a bug you came across that players already hit today, unless this run fixes it; anything you left out.
 
 Fixes come back to you here, from the review or from the pull request below yours. Merge that one's branch into yours when it changes, or `main` once it has merged. Make exactly the fixes you're given, in one go, and push.
 

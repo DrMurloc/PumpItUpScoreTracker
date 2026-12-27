@@ -31,7 +31,7 @@ internal sealed class EverybodyReader(
 
     public async Task<Everybody> Read(RecapEdition edition, CancellationToken cancellationToken)
     {
-        var chartsOn = await ReadCharts(edition, cancellationToken);
+        var chartsOn = await ReadCharts(edition.Mixes, cancellationToken);
         var arrivals = await ReadArrivals(null, cancellationToken);
         var (onRecord, countries) = await ReadScores(edition, chartsOn, arrivals, null, cancellationToken);
         var secondAccounts = SecondAccounts.Among(onRecord);
@@ -57,7 +57,7 @@ internal sealed class EverybodyReader(
 
     public async Task<RecapPlayer?> ReadOne(Guid userId, Morning morning, CancellationToken cancellationToken)
     {
-        var chartsOn = await ReadCharts(morning.Edition, cancellationToken);
+        var chartsOn = await ReadCharts(morning.Edition.Mixes, cancellationToken);
         morning.UseTheChartsThereAreNow(chartsOn);
         var arrivals = await ReadArrivals(userId, cancellationToken);
         var (onRecord, countries) = await ReadScores(morning.Edition, chartsOn, arrivals, userId, cancellationToken);
@@ -72,16 +72,16 @@ internal sealed class EverybodyReader(
 
     public async Task<PlayerScores?> ReadScoresOf(RecapEdition edition, Guid userId, CancellationToken cancellationToken)
     {
-        var (onRecord, _) = await ReadScores(edition, await ReadCharts(edition, cancellationToken),
+        var (onRecord, _) = await ReadScores(edition, await ReadCharts(edition.Mixes, cancellationToken),
             await ReadArrivals(userId, cancellationToken), userId, cancellationToken);
         return onRecord.GetValueOrDefault(userId);
     }
 
-    private async Task<IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>>> ReadCharts(RecapEdition edition,
+    private async Task<IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>>> ReadCharts(IEnumerable<MixEnum> mixes,
         CancellationToken cancellationToken)
     {
         var chartsOn = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>>();
-        foreach (var mix in edition.Mixes)
+        foreach (var mix in mixes)
             chartsOn[mix] = (await charts.GetCharts(mix, cancellationToken: cancellationToken))
                 .ToDictionary(c => c.Id);
         return chartsOn;
@@ -134,6 +134,8 @@ internal sealed class EverybodyReader(
         var players = onRecord.Where(p => p.Value.HasARecap).ToArray();
         var ids = players.Select(p => p.Key).ToArray();
 
+        var chartsOfOlderMixes = await ReadCharts(players.SelectMany(p => p.Value.OnOlderMixesIn(edition))
+            .Select(record => record.Mix).Distinct(), cancellationToken);
         var lastPhoenixPlays = (await scores.GetLastDatedPlaysBefore(MixEnum.Phoenix, edition.From, userId, cancellationToken))
             .ToDictionary(p => p.UserId);
         var dailySteps = (await challenges.GetDailyEntries(MixEnum.Phoenix2, ids, cancellationToken))
@@ -148,7 +150,7 @@ internal sealed class EverybodyReader(
         var weeksOnWorldBoards = (await officialBoards.GetWeeksOnBoards(MixEnum.Phoenix2, ids.Where(arrivals.IsNew).ToArray(),
             edition.FinalFrom, cancellationToken)).ToLookup(week => week.UserId);
         var onPhoenix = (await ratingHistory.GetHistory(MixEnum.Phoenix,
-                players.Where(player => TellsItsYearOnPhoenix(player.Value)).Select(player => player.Key), cancellationToken))
+                players.Where(player => HasToTellThisYearOnPhoenixFromBefore(player.Value)).Select(player => player.Key), cancellationToken))
             .ToLookup(rated => rated.UserId);
 
         return players.Select(player => new RecapPlayer(player.Key, firstAccountOf(player.Key), player.Value,
@@ -167,7 +169,8 @@ internal sealed class EverybodyReader(
                     LastOf(onPhoenix[player.Key].Where(rated => edition.Covers(rated.Date)))),
                 WorldBoards = onWorldBoards.Names[player.Key].Where(name => name.IsStillThere).Select(name => name.ChartId).ToHashSet(),
                 WorldBoardsOfTheTime = onWorldBoards.Names[player.Key].Count(),
-                WeeksOnWorldBoards = weeksOnWorldBoards[player.Key].ToArray(), TitlesOnPhoenix = titlesOnPhoenix[player.Key].Count()
+                WeeksOnWorldBoards = weeksOnWorldBoards[player.Key].ToArray(), TitlesOnPhoenix = titlesOnPhoenix[player.Key].Count(),
+                OnOlderMixes = OnOlderMixes.Of(player.Value.OnOlderMixesIn(edition), chartsOfOlderMixes)
             })
             .ToArray();
     }
@@ -182,10 +185,11 @@ internal sealed class EverybodyReader(
         return held.ToLookup(title => title.UserId, title => title.Title);
     }
 
-    private static bool TellsItsYearOnPhoenix(PlayerScores player)
+    private static bool HasToTellThisYearOnPhoenixFromBefore(PlayerScores player)
     {
-        return player.Mixes.GetValueOrDefault(MixEnum.Phoenix)?.Plays.Count > 0
-            && !(player.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count >= PlayersYear.EnoughPlays);
+        return player.Mixes.GetValueOrDefault(MixEnum.Phoenix)?.Plays is { Count: > 0 } onPhoenix
+            && (onPhoenix.Any(play => !play.HasADate)
+                || !(player.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.Plays.Count >= PlayersYear.EnoughPlays));
     }
 
     private static Rated? LastOf(IEnumerable<PlayerRatingRecord> history)

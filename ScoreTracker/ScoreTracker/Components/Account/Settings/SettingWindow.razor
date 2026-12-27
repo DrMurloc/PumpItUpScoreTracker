@@ -1,4 +1,4 @@
-<figure class="ac-window">
+<figure class="ac-window" data-follows="@(Follows ? "" : null)">
     <figcaption>
         <b>@Heading</b>
         <span role="status">
@@ -6,7 +6,7 @@
             {
                 <span class="said"><Icon Name="IconName.Done" />@said.Words@if (said.CanUndo) {<button type="button" class="piu-link" data-undo @onclick="Account.UndoAsync" @onfocus="() => Account.Hold(true)" @onblur="() => Account.Hold(false)">@L["Undo"]</button>}</span>
             }
-            else
+            else if (SaysWhoSees)
             {
                 <span class="who"><Icon Name="Sees.Icon" />@Sees.Words</span>
             }
@@ -24,7 +24,11 @@
 
     [Parameter] public (IconName Icon, string Words)? SeenBy { get; set; }
 
+    [Parameter] public bool SaysWhoSees { get; set; } = true;
+
     [Parameter] public bool Live { get; set; }
+
+    [Parameter] public bool Follows { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 

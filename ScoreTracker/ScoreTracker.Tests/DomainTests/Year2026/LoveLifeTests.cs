@@ -31,7 +31,7 @@ public sealed class LoveLifeTests
                 return (play.Item2 ? run : run.Failed()).Build();
             }));
         var player = new RecapPlayerBuilder().Played(plays).Build();
-        return LoveLife.Of(player.Scores.Mixes[MixEnum.Phoenix2], told).Select(song => $"{song.Part}: {song.Song.Name}").ToArray();
+        return LoveLife.Of(new PlayersYear(player, new Crowd(new EverybodyBuilder().With(player).Build())), told).Select(song => $"{song.Part}: {song.Song.Name}").ToArray();
     }
 
     [Fact]

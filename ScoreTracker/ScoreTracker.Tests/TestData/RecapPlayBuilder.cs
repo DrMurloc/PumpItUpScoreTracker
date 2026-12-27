@@ -27,9 +27,9 @@ internal sealed class RecapPlayBuilder
     public RecapPlayBuilder WithNoScore() { _score = null; return this; }
     public RecapPlayBuilder WithPlate(PhoenixPlate plate) { _plate = plate; return this; }
 
-    public RecapPlayBuilder Judged(int perfects = 900, int greats = 60, int goods = 20, int bads = 10, int misses = 10)
+    public RecapPlayBuilder Judged(int perfects = 900, int greats = 60, int goods = 20, int bads = 10, int misses = 10, int? maxCombo = null)
     {
-        _judgements = new JudgementCounts(perfects, greats, goods, bads, misses);
+        _judgements = new JudgementCounts(perfects, greats, goods, bads, misses, maxCombo);
         return this;
     }
 

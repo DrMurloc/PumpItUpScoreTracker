@@ -6,10 +6,15 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 internal sealed record WhatTheyHold(PlayerType2026? Type, KindOfYear2026 Year, IReadOnlySet<Badge2026> Badges,
     IReadOnlySet<Achievement2026> Achievements, bool IsOnPhoenix2, bool IsOnRise)
 {
+    public int Steps { get; init; }
+
     public static WhatTheyHold Of(TheirYear year, WhoTheyAre who, IEnumerable<Achievement2026> achievements)
     {
         return new WhatTheyHold(who.Type?.Type, who.What.Kind, Year2026.Badges.All.Keys.Where(year.Year.Holds).ToHashSet(),
-            achievements.ToHashSet(), year.Year.Player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2), year.ChartsOnRise > 0);
+            achievements.ToHashSet(), year.Year.Player.Scores.Mixes.ContainsKey(MixEnum.Phoenix2), year.ChartsOnRise > 0)
+        {
+            Steps = TheYearInNumbers.StepsOf(year)
+        };
     }
 
     public static Holders Count(IReadOnlyCollection<WhatTheyHold> people)

@@ -19,7 +19,7 @@ private, are the rivals spec's (see RIVAL-007, RIVAL-012); communities, their me
 
 ### Requirement: VISIBLE-001 A profile is public or private, and a new one is private
 Every account MUST be either public or private. A new account MUST start private (see SIGNIN-005), and its player MUST
-be able to change it with the Public switch on `/Account` (see ACCOUNT-008) or the Public profile switch on `/Setup`
+be able to change it with Who can see you on `/Account` (see ACCOUNT-008) or the Public profile switch on `/Setup`
 (see SETUP-007). Switching MUST change what the table says, each as its own rule states.
 
 | What follows the switch | Becoming public | Becoming private | Its rule |
@@ -79,6 +79,7 @@ community's members or that rival there from the next time.
 | the PIU Scores Leaderboards' boards | everyone | the viewers VISIBLE-002 names | BOARDS-002 |
 | the boards of By the Numbers | everyone | the player themselves | NUMBERS-011 |
 | `In Numbers` on the player page | everyone | the player themselves | PLAYER-016 |
+| the leaderboard in the windows of `/Account` | the player whose page it is | that player, when they may see them by VISIBLE-002 and so may the viewer the board is drawn for | ACCOUNT-024 |
 | the site search's `Players` section | everyone | the viewers VISIBLE-002 names | SEARCH-007 |
 | the You vs comparison on a player page | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | H2H-001 |
 | the player search under the add form on `/Rivals` | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | RIVAL-006 |

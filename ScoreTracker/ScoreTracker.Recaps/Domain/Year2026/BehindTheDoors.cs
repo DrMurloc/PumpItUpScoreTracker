@@ -39,11 +39,12 @@ internal static class BehindTheDoors
             .Select(chart => new ChartInSessions(chart.Chart.Id, chart.Sessions)).ToArray();
     }
 
-    public static IReadOnlyList<SongOfAMonth> TheSongOfEachMonth(PlayerOnMix player, ChartsOfTheYear charts)
+    public static IReadOnlyList<SongOfAMonth> TheSongOfEachMonth(PlayersYear year)
     {
-        return player.DatedPlays.Where(play => play.At.UtcDateTime.Year == RecapEditions.Year2026.From.Year)
-            .GroupBy(play => play.At.UtcDateTime.Month).OrderBy(month => month.Key)
-            .Select(month => new SongOfAMonth(month.Key, charts.AChartOf(month.CountBy(play => play.Chart.Song.WithoutItsCut())
+        return year.Phoenix2.DatedPlays.Select(play => (Play: play, Day: year.Clock.DayOf(play.At)))
+            .Where(play => play.Day.Year == RecapEditions.Year2026.From.Year)
+            .GroupBy(play => play.Day.Month, play => play.Play).OrderBy(month => month.Key)
+            .Select(month => new SongOfAMonth(month.Key, year.Crowd.Charts.AChartOf(month.CountBy(play => play.Chart.Song.WithoutItsCut())
                 .OrderByDescending(song => song.Value).ThenBy(song => song.Key.ToString(), StringComparer.Ordinal).First().Key).Id))
             .ToArray();
     }

@@ -1,0 +1,31 @@
+<RecapSheet Name="@Sheet">
+    <div class="pg">
+        <div class="bar"><h2 id="t-@Sheet" data-fit="1"><Say Text="@(_isAGameAtHome ? L["The game kept count."] : L["The machine kept count."])" /></h2></div>
+        <p class="said"><Say Text="@(Slide.Mixes.Count > 1 ? L["Every play on record, on every mix."] : L["Every play on record."])" /></p>
+        <div class="bk" style="--e:@Invariant($"{_letters:0.00}")">
+            @for (var i = 0; i < _groups.Count; i++)
+            {
+                <section class="grp @_groups[i].Id" style="@_places[i]"><AGroupOfNumbers Of="_groups[i]" /></section>
+            }
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    public const string Sheet = "sh-numbers";
+
+    private IReadOnlyList<GroupOfNumbers> _groups = [];
+    private bool _isAGameAtHome;
+    private double _letters;
+    private IReadOnlyList<string> _places = [];
+
+    [Parameter] [EditorRequired] public NumbersSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _isAGameAtHome = Slide.Mixes.All(mix => MixProfiles.For(mix.Mix).Platform == Platform.Keyboard);
+        _groups = new EveryNumber(Slide, Recap, L).InGroups();
+        _letters = RoomForNumbers.LettersOf(_groups);
+        _places = PlacesOnThePage.For(_groups);
+    }
+}

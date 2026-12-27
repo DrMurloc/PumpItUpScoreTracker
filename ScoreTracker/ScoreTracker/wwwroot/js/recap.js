@@ -7,6 +7,7 @@ const wheel = { at: 0, wentAt: 0, size: 0, most: 0, rises: 0, way: 0, isInside: 
 const ready = new Set();
 const arrive = {};
 
+const goesOverAfter = 5_000;
 const asksAgainAfter = 15_000;
 const waitsForThePicture = 3_000;
 
@@ -254,6 +255,82 @@ async function share(button) {
     await copy(url, button);
     button.classList.add('did');
     setTimeout(() => button.classList.remove('did'), 2200);
+}
+
+function count(counter, lasts, waits) {
+    const narrowOneIsIn = 12;
+    const number = Number(counter.dataset.of);
+    const [digits, marks] = ['.d', '.m'].map(kind => [...counter.querySelectorAll(kind)].reverse());
+    const idOf = glyph => glyph.getAttribute('href').match(/^#rc-g(\d+)/);
+    const places = digits.map(glyph => glyph.getAttribute('x') - (idOf(glyph)[1] === '49' ? narrowOneIsIn : 0));
+    const from = performance.now() + waits;
+    const turn = counter.turn = {};
+
+    function light(glyph, id, isLit) {
+        glyph.setAttribute('href', isLit ? `${id}-ink` : id);
+        glyph.classList.toggle('z', !isLit);
+    }
+
+    function show(shown) {
+        digits.forEach((glyph, place) => {
+            const digit = Math.floor(shown / 10 ** place) % 10;
+            light(glyph, `#rc-g${48 + digit}`, !place || shown >= 10 ** place);
+            glyph.setAttribute('x', places[place] + (digit === 1 ? narrowOneIsIn : 0));
+        });
+        marks.forEach((glyph, group) => light(glyph, idOf(glyph)[0], shown >= 1_000 ** (group + 1)));
+    }
+
+    function step(now) {
+        if (counter.turn !== turn) return;
+        const done = between(0, (now - from) / lasts, 1);
+        show(Math.round(number * (1 - (1 - done) ** 3)));
+        if (done < 1) requestAnimationFrame(step);
+    }
+
+    show(0);
+    requestAnimationFrame(step);
+}
+
+function screenOf(machine) {
+    const screen = machine.querySelector('.scr');
+    const second = screen.querySelector('label+label input');
+    const countersOn = side => screen.querySelectorAll(`${side} .ct`);
+    const turnOf = counter => counter.closest('li')?.style.getPropertyValue('--q');
+    let isLeftAlone = true;
+
+    function countOn(side) {
+        countersOn(side).forEach(counter => count(counter, 360, 160 + 200 * (turnOf(counter) ?? 1)));
+    }
+
+    screen.addEventListener('click', () => { isLeftAlone = false; });
+    screen.addEventListener('change', e => {
+        isLeftAlone = false;
+        screen.classList.add('did');
+        if (!isCalm()) countOn(e.target === second ? '.two' : '.one');
+    });
+
+    return () => {
+        countersOn(second ? '.one' : '.pn').forEach(counter => {
+            const turn = turnOf(counter);
+            if (turn) count(counter, 380, 300 + 220 * turn);
+            else count(counter, 220, 700);
+        });
+        if (!second) return;
+        let later = 0;
+        const seen = new IntersectionObserver(([place]) => {
+            clearTimeout(later);
+            if (place.isIntersecting) later = setTimeout(goOver, goesOverAfter);
+        }, { threshold: .6 });
+
+        function goOver() {
+            seen.disconnect();
+            if (!isLeftAlone) return;
+            second.checked = true;
+            countOn('.two');
+        }
+
+        seen.observe(screen);
+    };
 }
 
 function climbThrough(slide) {
@@ -510,6 +587,8 @@ function typefaces() {
         .map(([weight, family]) => document.fonts.load(`${weight} 1em ${root.getPropertyValue(family)}`)));
 }
 
+const machine = slides.find(slide => slide.dataset.s === 'numbers');
+if (machine) arrive.numbers = screenOf(machine);
 const set = slides.find(slide => slide.querySelector('.run'));
 if (set) {
     climb = climbThrough(set);

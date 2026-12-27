@@ -2,7 +2,7 @@
 
 Reviewers read and report; the tester uses the site and reports. They change no code, post nothing, and never run a whole slow suite: CI does. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
 
-**A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording or docs. How a language looks on the page is the tester's, nobody else's. Finding nothing is a good answer.
+**A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording or docs. How a language looks on the page is the tester's, nobody else's, and a text with no languages yet isn't a finding before the last ticket. Finding nothing is a good answer.
 
 ## Mid-run: one reviewer, one pull request
 
@@ -40,7 +40,7 @@ Say who could do it, through which page or address, and what they'd get: see or 
 
 - **Open once it deploys:** fixed before it merges, or before the next deploy if it already has. A hidden page's address still answers.
 - **Only the owner can reach it today:** fixed before Live.
-- **Already open in production:** tell the owner in the chat at once. Push nothing about it until they can deploy: the repo is public, and the fix shows the hole.
+- **Already open in production before the run:** a line on the wrap-up, unless the run itself fixes it. Push nothing about it until the owner can deploy: the repo is public, and the fix shows the hole.
 
 Only the owner can leave one open. Findings stay in the epic's folder, never in the repo, a commit message or a pull request.
 

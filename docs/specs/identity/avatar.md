@@ -188,12 +188,12 @@ MUST keep the picture it wears.
 - **THEN** they are on Auto and still wear Jeanne
 
 ### Requirement: AVATAR-012 Other profile changes keep the avatar
-Saving the username, country or Public setting on the Profile tab or on `/Setup`, and the maintainer locking or
-unlocking an account (see ACCOUNT-016), MUST keep the account's avatar, its Auto or Pinned state and its recorded
-imported avatar as they were.
+Saving the username, country or Public setting on `/Account` or on `/Setup`, and the maintainer locking or unlocking
+an account (see ACCOUNT-016), MUST keep the account's avatar, its Auto or Pinned state and its recorded imported
+avatar as they were.
 
 #### Scenario: changing country while Pinned
 - **GIVEN** a player pinned Jeanne and their last import recorded Alice
-- **WHEN** they change their country on the Profile tab
+- **WHEN** they change their country on `/Account`
 - **THEN** they are still Pinned and wear Jeanne
 - **AND** Alice is still their recorded imported avatar

@@ -54,6 +54,22 @@ public sealed class RebuildRecapsTests : RecapSagaTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "Y26-023")]
+    public async Task ScoresOnAnOlderMixAreInTheYearsNumbersWhenTheyAreFromTheYear()
+    {
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.XX, _chart.Id, 80_000_000, null, false, Played));
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.XX, Guid.NewGuid(), null, null, false, Played));
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.Prime2, _chart.Id, null, null, false, Played.AddYears(-3)));
+
+        await WorkEverybodyOut();
+
+        Assert.Equal([new MixInNumbers(MixEnum.Phoenix2, 1, 0, 2), new MixInNumbers(MixEnum.XX, 1, 0, 2)], _saved[PlayerOne].Recap.Deck.Numbers!.Mixes);
+        Assert.Equal(950_000, _saved[PlayerOne].Recap.Deck.Numbers!.Points);
+        _charts.Verify(c => c.GetCharts(MixEnum.Prime2, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>?>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     [Trait("Verifies", "Y26OTHER-003")]
     [Trait("Verifies", "Y26OTHER-004")]
     [Trait("Verifies", "Y26OTHER-005")]
@@ -430,6 +446,21 @@ public sealed class RebuildRecapsTests : RecapSagaTestBase
         Assert.Empty(_saved[PlayerTwo].Recap.Summary.Badges);
         Assert.Equal(1, _shared!.BadgeHolders[Badge2026.WhatsTheOtherPadFor]);
         Assert.Equal(0, _shared.BadgeHolders[Badge2026.IPaidForTheWholeStage]);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26-023")]
+    [InlineData(0, true)]
+    [InlineData(9, false)]
+    public async Task WhoeverHasPlayedPhoenix2EnoughHasTheirRatingsOnPhoenixReadForAPlayThereWithoutADateAlone(int hoursOfTheSitesClock, bool areRead)
+    {
+        _plays.AddRange(Enumerable.Range(0, 50).Select(i => new PlayBuilder().By(PlayerOne).On(_chart.Id).At(Played.AddMinutes(4 * i)).Build()));
+        _plays.Add(new PlayBuilder().By(PlayerOne).Playing(MixEnum.Phoenix).On(_chart.Id).At(Played.ToOffset(TimeSpan.FromHours(hoursOfTheSitesClock))));
+
+        await Reader().Read(RecapEditions.Year2026, CancellationToken.None);
+
+        _ratingHistory.Verify(r => r.GetHistory(MixEnum.Phoenix, It.Is<IEnumerable<Guid>>(ids => ids.Contains(PlayerOne)), It.IsAny<CancellationToken>()),
+            Times.Exactly(areRead ? 1 : 0));
     }
 
     [Fact]

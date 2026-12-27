@@ -13,7 +13,7 @@ internal static class ScoresAndPlates
     {
         return year.Passes.Where(pass => pass.IsAPerfectGame)
             .OrderBy(pass => pass.Chart.Type == ChartType.CoOp).ThenByDescending(pass => (int)pass.Chart.Level)
-            .Select(Deed.With)
+            .Select(play => Deed.With(year, play))
             .FirstOrDefault();
     }
 
@@ -23,7 +23,7 @@ internal static class ScoresAndPlates
             .Where(pass => pass.HasJudgments && pass.Chart.IsASingleOrDouble()
                 && pass.Judgements is { Greats: 1, Goods: 0, Bads: 0, Misses: 0 })
             .OrderByDescending(pass => (int)pass.Chart.Level)
-            .Select(Deed.With)
+            .Select(play => Deed.With(year, play))
             .FirstOrDefault();
     }
 
@@ -54,7 +54,7 @@ internal static class ScoresAndPlates
             .Where(pass => pass.Score is >= LowestSixDigitScore and < RecapPlay.PerfectScore
                 && ReadsTheSameBackward(pass.Score.Value))
             .OrderByDescending(pass => pass.Score).ThenByDescending(pass => (int)pass.Chart.Level)
-            .Select(pass => Deed.With(pass) with { Score = pass.Score })
+            .Select(pass => Deed.With(year, pass) with { Score = pass.Score })
             .FirstOrDefault();
     }
 
@@ -62,7 +62,7 @@ internal static class ScoresAndPlates
     {
         return year.Passes.Where(pass => pass.Score is { } score && GradeOf(score) == PhoenixLetterGrade.F)
             .OrderBy(pass => pass.Score).ThenByDescending(pass => (int)pass.Chart.Level)
-            .Select(pass => Deed.With(pass) with { Score = pass.Score })
+            .Select(pass => Deed.With(year, pass) with { Score = pass.Score })
             .FirstOrDefault();
     }
 
@@ -71,7 +71,7 @@ internal static class ScoresAndPlates
         return year.Passes
             .Where(pass => pass.HasJudgments && pass.Judgements is { Bads: >= BadsOfNoArrowLeftBehind, Misses: 0 })
             .OrderByDescending(pass => pass.Judgements!.Bads).ThenByDescending(pass => (int)pass.Chart.Level)
-            .Select(pass => Deed.With(pass) with { Number = pass.Judgements!.Bads })
+            .Select(pass => Deed.With(year, pass) with { Number = pass.Judgements!.Bads })
             .FirstOrDefault();
     }
 

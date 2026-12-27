@@ -176,7 +176,21 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
                 Plays = 1, Since = new DateOnly(2026, 9, 21), IsUndefeated = true, ChartsByName = new[] { new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000) }
             },
             Ahead = new AheadSlide(24, new ScoreOnAMix(MixEnum.Phoenix2, Chart, 931_000), true),
-            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen
+            HardestPass = new ScoreOnAMix(MixEnum.Rise, Chart, 984_849), Next = WhatComesNext.KeepTheWatcherOpen,
+            Numbers = new NumbersSlide(new[] { new MixInNumbers(MixEnum.Phoenix2, 442, 452_671, 817), new MixInNumbers(MixEnum.XX, 4, 0, 8) }, true)
+            {
+                PercentOfPlayersWithFewerSteps = 66, Judged = new JudgedPlays(430, 473_212, 16_510, 8_316, 3_437, 5_923),
+                LongestCombo = new LongestCombo(2_606, MixEnum.Phoenix2, Chart), Passes = 435,
+                Grades = new Dictionary<PhoenixLetterGrade, int> { [PhoenixLetterGrade.SSSPlus] = 90, [PhoenixLetterGrade.F] = 1 }, PlatesOf = MixEnum.Rise,
+                Plates = new Dictionary<PhoenixPlate, int> { [PhoenixPlate.PerfectGame] = 9 },
+                Time = new TimeInNumbers(494, 38, 41)
+                {
+                    MinutesAtTheArcade = 3_833, LongestSession = new SessionInNumbers(403, 32, 27_883),
+                    DayWithTheMostSteps = new DayInNumbers(new DateOnly(2026, 8, 6), 34_460), Months = new[] { new MonthInNumbers(7, 53) }
+                },
+                Levels = new Dictionary<ChartType, IReadOnlyDictionary<int, int>> { [ChartType.HalfDouble] = new Dictionary<int, int> { [21] = 95 } },
+                Points = 4_315_347_343
+            }
         };
         await _recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), saved) },
             CancellationToken.None);
@@ -209,6 +223,15 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.Equal(saved.NameGotHereFirst.Weeks, read.Deck.NameGotHereFirst.Weeks);
         Assert.Equal((saved.Brought.Plays, saved.Brought.Since, true), (read.Deck.Brought!.Plays, read.Deck.Brought.Since, read.Deck.Brought.IsUndefeated));
         Assert.Equal(saved.Brought.ChartsByName, read.Deck.Brought.ChartsByName);
+        var numbers = read.Deck.Numbers!;
+        Assert.Equal(saved.Numbers.Mixes, numbers.Mixes);
+        Assert.Equal((true, 66, saved.Numbers.Judged, saved.Numbers.LongestCombo, 435),
+            (numbers.IsOnKeyboard, numbers.PercentOfPlayersWithFewerSteps, numbers.Judged, numbers.LongestCombo, numbers.Passes));
+        Assert.Equal((90, 9, MixEnum.Rise, 95, 4_315_347_343), (numbers.Grades[PhoenixLetterGrade.SSSPlus], numbers.Plates[PhoenixPlate.PerfectGame],
+            numbers.PlatesOf, numbers.Levels[ChartType.HalfDouble][21], numbers.Points));
+        Assert.Equal((494, 41, 38, 3_833, saved.Numbers.Time.LongestSession, saved.Numbers.Time.DayWithTheMostSteps),
+            (numbers.Time!.Plays, numbers.Time.Sessions, numbers.Time.Days, numbers.Time.MinutesAtTheArcade, numbers.Time.LongestSession, numbers.Time.DayWithTheMostSteps));
+        Assert.Equal(saved.Numbers.Time.Months, numbers.Time.Months);
         Assert.Null(await _recaps.Get("2026", PlayerTwo, CancellationToken.None));
     }
 
