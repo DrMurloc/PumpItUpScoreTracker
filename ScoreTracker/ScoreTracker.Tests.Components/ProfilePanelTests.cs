@@ -191,7 +191,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
         _mediator.Invocations.Select(call => call.Arguments[0]).OfType<UpdateUserCommand>().Last();
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task TheStateStandsUnderCountryWhileThatIsTheUnitedStatesAndIsSavedAtOnce()
     {
         Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);

@@ -83,7 +83,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task EveryReadOfAPlayerKnowsTheirStateUntilASaveTakesIt()
     {
         var player = new User(Guid.NewGuid(), "Alice", true, "ALICE#1", new Uri("https://example.invalid/a.png"),

@@ -143,7 +143,7 @@ which opens Who can see you with Public picked (see ACCOUNT-008), and "Browse to
 - **THEN** Who can see you opens with Public picked, and their account is still private
 
 ### Requirement: ACCOUNT-010 Download Scores writes the mix in view's records
-Under Your Data, Download Scores MUST download `scores.csv` for the mix in view, written as every CSV download is (see
+In Your data, Download Scores MUST download `scores.csv` for the mix in view, written as every CSV download is (see
 SHEET-016), with the rows and columns its scoring model gives, and an Upload XX Scores button MUST link to
 `/UploadXXScores` on every mix (see XXUP-001). The file holds the player's best scores on the mix in view only, never
 their play history and never another mix's: a player downloads each mix's records with that mix in view.
@@ -158,15 +158,6 @@ their play history and never another mix's: a player downloads each mix's record
 - **WHEN** they press Download Scores
 - **THEN** `scores.csv` downloads with the columns `Difficulty`, `Song`, `LetterGrade`, `IsBroken` and `Score`
 - **AND** the Gargoyle S17 row reads `S` and `False`, and the rows of charts they have no record on are blank
-
-### Requirement: ACCOUNT-011 The Danger Zone leads to Your Data: Delete
-The Profile tab MUST end in a "Danger Zone" card reading "Undo an import, delete scores for one mix or all of them, or
-delete your account." with a "Manage or delete my data" button to `/Account/Data/Delete`.
-
-#### Scenario: opening the delete page
-- **GIVEN** PlayerNine is on the Profile tab
-- **WHEN** they press "Manage or delete my data"
-- **THEN** `/Account/Data/Delete` opens
 
 ### Requirement: ACCOUNT-012 A scheduled deletion shows at the top of `/Account` with its Cancel
 While the player's account is scheduled for deletion (see DELDATA-013) the top of `/Account` MUST show "Your account
@@ -339,7 +330,9 @@ open Ways to sign in whatever else it says.
 | Your name and picture | `open=name` | ACCOUNT-003, ACCOUNT-005, ACCOUNT-024 |
 | Who can see you | `open=visibility` | ACCOUNT-008, ACCOUNT-024 |
 | Community tools | `open=tools` | ACCOUNT-009 |
-| Hardmode, RISE songs, Your data | `tab=profile`, the Profile tab, which also holds the avatar | this spec, and AVATAR-004 |
+| Hardmode, RISE songs | `tab=profile`, the Profile tab, which also holds the avatar | this spec, and AVATAR-004 |
+| Your data | `open=data` | ACCOUNT-010, ACCOUNT-025 |
+| Undo an import, in Your data | `open=undo`, `/Account/Data/Undo` | UNDO-005 |
 | Your peers, Score colors and glow | `tab=peers`, the Peers & score colors tab | PEERS-001 |
 | Site colors | `open=theme` | THEME-003 |
 | Language | `open=language` | LANG-007 |
@@ -441,7 +434,22 @@ themselves. Under the board Your name and picture MUST say where the place comes
 - **WHEN** they choose Example Crew
 - **THEN** their own row is on the board
 
-### Requirement: ACCOUNT-025 A state, for the United States
+### Requirement: ACCOUNT-025 Your data: what is kept, and the ways to take it, take it back or delete it
+The setting's window, "Scores kept, by mix", MUST show a bar for each mix the player holds records on, the most played
+first and as long as its count of records, with the count beside it, and with none "Nothing yet. Your first import
+fills this.". Under it the setting MUST offer, in this order, "Download Scores" and "Upload XX Scores" (see
+ACCOUNT-010), the player's three newest imports and play sessions as Undo an import lists them (see UNDO-005), each
+with an Undo that opens it there, "All {n} of them", which opens Undo an import, and "Manage or delete my data", which
+opens `/Account/Data/Delete`. With no stored session it MUST say "Nothing to undo yet. Every import and play session
+shows up here, and you can take any of them back." in their place.
+
+#### Scenario: undoing the newest import
+- **GIVEN** PlayerNine's newest stored session is an import on Phoenix 2
+- **WHEN** they press Undo beside it in Your data
+- **THEN** Undo an import opens with that import picked
+- **AND** nothing is undone yet
+
+### Requirement: ACCOUNT-026 A state, for the United States
 While the country is the United States of America, `/Account` MUST show a State field right under Country, listing "No
 state" first, then the 50 states and the District of Columbia by name, with "Whoever sees your country sees your state
 too." under it, and MUST save a pick as soon as it is made. With any other country, or none, it MUST NOT be shown, and

@@ -42,7 +42,7 @@ public sealed class StateOnTheAccountTests : AccountTestBase
     private static UsState? Shown(IRenderedFragment page) => page.FindComponent<Select<UsState?>>().Instance.Value;
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task TheStateStandsRightUnderCountryWhileThatIsTheUnitedStates()
     {
         var page = Open("/Account?open=name");
@@ -61,7 +61,7 @@ public sealed class StateOnTheAccountTests : AccountTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     [Trait("Verifies", "ACCOUNT-023")]
     public async Task APickIsSavedAtOnceWithTheCountryAndUndoPutsTheOldOneBack()
     {
@@ -80,7 +80,7 @@ public sealed class StateOnTheAccountTests : AccountTestBase
     }
 
     [Theory]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     [Trait("Verifies", "ACCOUNT-023")]
     [InlineData(FeatureState.Live)]
     [InlineData(FeatureState.Dark)]
@@ -99,7 +99,7 @@ public sealed class StateOnTheAccountTests : AccountTestBase
     }
 
     [Theory]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     [InlineData(FeatureState.Live)]
     [InlineData(FeatureState.Dark)]
     public async Task ASaveOfTheNameOrOfPublicLeavesTheStateAlone(FeatureState map)

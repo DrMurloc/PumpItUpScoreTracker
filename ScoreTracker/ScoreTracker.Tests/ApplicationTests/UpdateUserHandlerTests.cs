@@ -145,7 +145,7 @@ public sealed class UpdateUserHandlerTests
     [InlineData("OR")]
     [InlineData(null)]
     [Trait("Verifies", "ACCOUNT-006")]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task APickedStateIsSavedAndAnnouncedWithWhereTheAccountWasBefore(string? picked)
     {
         var account = new UserBuilder().FromState("TX").Build();
@@ -159,7 +159,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task ACountryAndItsStateAreSavedInOneStep()
     {
         var account = new UserBuilder().WithCountry("Canada").Build();
@@ -175,7 +175,7 @@ public sealed class UpdateUserHandlerTests
     [InlineData("Canada")]
     [InlineData(null)]
     [Trait("Verifies", "ACCOUNT-006")]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task AnotherCountryOrNoneTakesTheStateAlong(string? country)
     {
         var account = new UserBuilder().FromState("OR").Build();
@@ -187,7 +187,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public async Task SavingTheNameOrPublicKeepsAStateTheSignInDoesNotKnowOf()
     {
         var account = new UserBuilder().WithName("Original").WithIsPublic(true).FromState("OR").Build();

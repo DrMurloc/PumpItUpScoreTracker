@@ -85,6 +85,20 @@
     .ac-pane > .ac-lede { max-width: 44rem; font-size: var(--type-dense); line-height: 1.5; }
     .ac-pane > .ac-note { font-size: var(--type-note); line-height: 1.45; }
     .ac-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .ac-ask { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--on-line); border-radius: var(--round-3); background: var(--on); --mix-ink-muted: var(--ink-on-tint); animation: ac-in .3s var(--ease); }
+    .ac-ask h3 { margin: 0; font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .ac-ask ul { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; font-size: var(--type-dense); line-height: 1.45; }
+    .ac-ask li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .625rem; }
+    .ac-ask li .piu-icon { width: 1.25rem; height: 1.25rem; color: var(--mix-ink-muted); }
+    .ac-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+    .ac-line > p { display: grid; flex: 1 1 14rem; gap: .125rem; min-width: 0; margin: 0; }
+    .ac-line b { font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .ac-line small { font-size: var(--type-note); line-height: 1.4; color: var(--mix-ink-muted); }
+    .ac-up { position: relative; display: none; align-items: center; gap: .375rem; min-height: 1.5rem; margin-bottom: .25rem; padding: 0; border: 0; background: none; cursor: pointer; font: 600 var(--type-note)/1.2 var(--font-body); color: var(--mix-ink-muted); }
+    .ac-up::after { content: ""; position: absolute; inset: -.625rem -.5rem; }
+    .ac-up .piu-icon { width: 1.125rem; height: 1.125rem; }
+    .ac-up:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: var(--round-1); }
+    @@media (hover: hover) { .ac-up:hover { color: var(--mix-ink); } }
 
     .ac-mine { position: relative; }
     .ac-mine .ac-from :is(.piu-btn, .piu-term) { position: relative; z-index: 2; }
@@ -116,6 +130,10 @@
         .ac-list .piu-listrow { min-height: 3rem; padding-block: .25rem; }
         .ac-list .piu-listrow[aria-hidden] { min-height: 3.071875rem; }
         .ac-window > .view { padding: 1rem 1.125rem; }
+        .ac-up { display: inline-flex; }
+        .ac-stage > dialog.piu-dialog:not(:modal) > .head > [data-back] { display: none; }
+        .ac-pane[data-open=undo] > .ac-window[data-follows] { position: sticky; top: calc(var(--shell-appbar-h) + .75rem); z-index: 2; box-shadow: 0 -.75rem 0 0 var(--mix-bg), 0 .75rem .75rem -.375rem var(--mix-bg); }
+        .ac-pane .piu-list { border: 1px solid var(--line); border-radius: var(--round-3); background: var(--ground); }
         .ac-stage > dialog.piu-dialog:not(:modal) { position: static; display: block; width: auto; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; opacity: 1; translate: none; transition: none; }
         .ac-stage > dialog.piu-dialog:not(:modal) > .head { padding: 0; border: 0; }
         .ac-stage > dialog.piu-dialog:not(:modal) > .body { overflow: visible; padding-top: .25rem; }

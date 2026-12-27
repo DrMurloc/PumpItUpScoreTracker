@@ -10,7 +10,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class PlacesTests
 {
     [Fact]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public void TheListHoldsTheFiftyStatesAndTheDistrictOfColumbiaByName()
     {
         Assert.Equal(51, Places.States.Select(state => state.Code).Distinct().Count());
@@ -34,7 +34,7 @@ public sealed class PlacesTests
     [InlineData("United States of America", "OR")]
     [InlineData("Canada", null)]
     [InlineData(null, null)]
-    [Trait("Verifies", "ACCOUNT-025")]
+    [Trait("Verifies", "ACCOUNT-026")]
     public void OnlyAPlayerFromTheUnitedStatesHasAState(string? country, string? state)
     {
         var moved = new UserBuilder().WithCountry("Brazil").Build().LivingIn(country, UsState.From("OR"));

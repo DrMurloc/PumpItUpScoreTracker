@@ -181,7 +181,7 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Equal(new Dictionary<string, string?>
         {
             ["peers"] = "/Account?tab=peers", ["colors"] = "/Account?tab=peers",
-            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile", ["data"] = "/Account?tab=profile", ["signin"] = "/Account?tab=signin"
+            ["hardmode"] = "/Account?tab=profile", ["rise"] = "/Account?tab=profile", ["signin"] = "/Account?tab=signin"
         }, ways);
     }
 
@@ -401,12 +401,11 @@ public sealed class AccountPageTests : AccountTestBase
     [Theory]
     [InlineData(FeatureState.Dark)]
     [InlineData(FeatureState.Live)]
-    public void MergingUndoingAndDeletingAreTodaysPagesUntilTheirSettingsHaveAWindow(FeatureState state)
+    public void MergingAndDeletingAreTodaysPagesUntilTheirSettingsHaveAWindow(FeatureState state)
     {
         Toggles.Set(FeatureToggle.AccountPage, state);
 
         Assert.Contains("Choose the account to merge with", RenderComponent<AccountMerge>().Markup);
-        Assert.Contains("Nothing to undo yet", RenderComponent<DataUndo>().Markup);
         Assert.Contains("No — I want to permanently delete data.", RenderComponent<DataDelete>().Markup);
     }
 }
