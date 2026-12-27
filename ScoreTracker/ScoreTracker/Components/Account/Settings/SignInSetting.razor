@@ -6,6 +6,7 @@
 @inject IMediator Mediator
 @inject AccountProofService Proofs
 
+@Page.InvitationInTheSheet
 <p class="ac-lede">@L["Every way you connect opens this account. One you haven’t connected opens another account, or makes a new, empty one."]</p>
 <SettingWindow Heading="@L["The sign-in page"]" SeenBy="@((IconName.SignIn, L["What each button opens"]))" Live="true">
     <ul class="ac-door">

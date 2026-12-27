@@ -316,14 +316,40 @@ public sealed class AccountSignInTests : AccountTestBase
 
     [Fact]
     [Trait("Verifies", "MERGE-003")]
-    [Trait("Verifies", "SIGNMETH-006")]
-    public void AProviderOfAnotherAccountInvitesToMergeOnTopOfThePage()
+    public async Task OnAPhoneTheInvitationToMergeStandsInTheSheetAndOnTopOfThePageOnceItIsClosed()
     {
+        TheWindowIs(wide: false);
+        Logins = ["Discord"];
+        _outcome = new ExternalLinkOutcome(ExternalLinkResult.ConflictingAccount, _other);
+        var page = Open("/Account?open=signin");
+
+        await Connect(page);
+
+        Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-pane > .piu-notice").TextContent);
+        Assert.Empty(page.FindAll(".ac-notices"));
+        await page.InvokeAsync(() => page.FindComponent<AccountPage>().Instance.Closed(0));
+        Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-notices").TextContent);
+
+        await page.Find("[data-row=signin] button.title").ClickAsync(new MouseEventArgs());
+        await page.Find(".ac-pane > .piu-notice button").ClickAsync(new MouseEventArgs());
+        Assert.Equal("Merge another account", page.Find("dialog .head h2").TextContent);
+        Assert.Contains($"/Account/Merge?with={_other}", Script.Invocations["show"].Last().Arguments[0]!.ToString());
+    }
+
+    [Theory]
+    [Trait("Verifies", "MERGE-003")]
+    [Trait("Verifies", "SIGNMETH-006")]
+    [InlineData(true, ".ac-notices", ".ac-pane")]
+    [InlineData(false, ".ac-pane", ".ac-notices")]
+    public void AProviderOfAnotherAccountInvitesToMergeOnceWhereItIsSeen(bool isWide, string where, string elsewhere)
+    {
+        TheWindowIs(isWide);
         Services.GetRequiredService<AccountProofService>().RecordProof(MyId, _other);
 
         var page = Open($"/Account?linkResult=Conflict&linkProvider=Discord&mergeWith={_other}");
 
-        Assert.Contains("This sign-in method belongs to another account", page.Find(".ac-notices").TextContent);
+        Assert.Contains("This sign-in method belongs to another account", page.Find(where).TextContent);
+        Assert.DoesNotContain(page.FindAll(elsewhere), part => part.TextContent.Contains("belongs to another account"));
         Assert.DoesNotContain(Mediator.Invocations, call => call.Arguments[0] is GetUserSignInProvidersQuery || call.Arguments[0] is GetUserByIdQuery { UserId: var asked } && asked == _other);
     }
 }

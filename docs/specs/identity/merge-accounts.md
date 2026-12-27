@@ -54,7 +54,7 @@ after a merge that keeps the player's account (see MERGE-012). A private account
 | Way in | Where | Comes back to |
 |---|---|---|
 | Merge another account (see SIGNMETH-003) | Ways to sign in, on the Account page | the Account page |
-| Review and merge, on the notice that a sign-in method belongs to another account (see MERGE-003) | the top of the Account page | the Account page |
+| Review and merge, on the notice that a sign-in method belongs to another account (see MERGE-003) | the Account page | the Account page |
 | Review and merge, on the notice "An account with game tag {0} already exists, is that you?" (see SETUP-008) | `/Setup` | `/Setup` |
 | Review and merge, on the same notice (see IMPORT-018) | Import Scores (`/UploadPhoenixScores`) | Import Scores |
 
@@ -70,10 +70,11 @@ after a merge that keeps the player's account (see MERGE-012). A private account
 - **THEN** nothing is offered
 
 ### Requirement: MERGE-003 The Account page invites a merge when a sign-in method belongs to another account
-The top of `/Account` MUST show "This sign-in method belongs to another account" and "You can merge the two accounts."
-with a Review and merge button that opens the merge on that other account, when connecting a Discord or Google sign-in
-method another account holds lands the player there (see SIGNMETH-005), or when connecting a PIUGAME sign-in method in
-Ways to sign in finds it held by another account (see SIGNMETH-008).
+The top of `/Account`, or on a narrow screen the open sheet of Ways to sign in (see ACCOUNT-021), and never both, MUST
+show "This sign-in method belongs to another account" and "You can merge the two accounts." with a Review and merge
+button that opens the merge on that other account, when connecting a Discord or Google sign-in method another account
+holds lands the player there (see SIGNMETH-005), or when connecting a PIUGAME sign-in method in Ways to sign in finds it
+held by another account (see SIGNMETH-008).
 
 #### Scenario: connecting a Discord sign-in another account holds
 - **GIVEN** PlayerOne's other account holds the Discord sign-in PlayerOne just connected in Ways to sign in

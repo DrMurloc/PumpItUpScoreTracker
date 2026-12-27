@@ -101,6 +101,8 @@
             <Actions><Button Kind="Kind.Primary" Size="LibrarySize.Small" Busy="_isStaying" OnClick="StayAsync">@L["Account: Cancel deletion"]</Button></Actions>
         </Notice>;
 
+    public RenderFragment? InvitationInTheSheet => _heldBy is { } other && _isWide == false ? InvitationToMerge(other) : null;
+
     private RenderFragment InvitationToMerge(Guid other) =>
         @<Notice Tone="Tone.Caution" Title="@L["This sign-in method belongs to another account"]">
             <ChildContent>@L["You can merge the two accounts."]</ChildContent>
@@ -225,7 +227,7 @@
     {
         if (_account?.Answers is not { } answers) yield break;
         if (answers.Leaving != null && _open != LeaveSetting.Setting) yield return LeavingNotice!;
-        if (_heldBy is { } other) yield return InvitationToMerge(other);
+        if (_heldBy is { } other && (_isWide != false || _open != SignInSetting.Setting)) yield return InvitationToMerge(other);
         foreach (var merge in answers.Merges)
             if (merge.Retired == null || _open != MergedSetting.Setting) yield return NoticeOf(merge);
     }

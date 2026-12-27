@@ -125,8 +125,7 @@ and a tool's console pages, whose "Link Discord" brings the maker back to the co
 When the player comes back from a connection, `/Account` MUST show the message the table gives for it, once. A
 `linkResult` in the address MUST open Ways to sign in for each of the three values, matched in exactly that letter case
 (see ACCOUNT-020), and MUST NOT show a message by itself. A conflicting connection's landing, and a PIUGAME connection
-another account holds (see SIGNMETH-008), MUST raise the invitation to merge with that account at the top of the page
-(see MERGE-003).
+another account holds (see SIGNMETH-008), MUST raise the invitation to merge with that account (see MERGE-003).
 
 | The connection, and its `linkResult` | Message |
 |---|---|
@@ -139,7 +138,7 @@ another account holds (see SIGNMETH-008), MUST raise the invitation to merge wit
 - **GIVEN** PlayerOne is signed in, and the Discord account they connect is already another PIU Scores account's sign-in
 - **WHEN** Discord sends them back
 - **THEN** the page says "This sign-in method is connected to a different account"
-- **AND** the invitation to merge shows at the top of the page with `Review and merge`
+- **AND** the invitation to merge shows with `Review and merge`
 
 ### Requirement: SIGNMETH-007 The Connect PIUGAME dialog
 `Connect PIUGAME` MUST open a dialog titled "Connect PIUGAME" with empty username and password fields, a notice that
@@ -169,7 +168,7 @@ then close.
 - **GIVEN** PlayerOne's second account holds one of the game cards on their PIUGAME login
 - **WHEN** they connect that PIUGAME login from their first account
 - **THEN** none of its parts is connected to the first account
-- **AND** the invitation to merge shows at the top of the page
+- **AND** the invitation to merge shows
 
 ### Requirement: SIGNMETH-009 A PIUGAME connection that fails shows a message
 A PIUGAME connection the official PIU site refuses, or whose connection to the site fails, MUST show a message, keep
