@@ -33,10 +33,7 @@ PIU.arrives('[data-cm-roster]', roster => {
     const its = plain(box.value);
     return [...roster.querySelectorAll(':scope > [data-cm-member]')].filter(row => plain(row.querySelector('.piu-player > .name').textContent).includes(its));
   };
-  const comeNear = () => {
-    const bare = [...roster.querySelectorAll(':scope > [data-cm-bare]:not([hidden])')].map(row => row.dataset.cmMember);
-    if (bare.length) roster.dispatchEvent(new CustomEvent('memberscame', { bubbles: true, detail: bare }));
-  };
+  const comeNear = () => roster.dispatchEvent(new CustomEvent('memberscame', { bubbles: true }));
   const look = () => {
     const fits = found(), shown = new Set(fits.slice(0, most));
     for (const row of roster.querySelectorAll(':scope > [data-cm-member]')) row.hidden = !shown.has(row);
@@ -55,6 +52,9 @@ PIU.arrives('[data-cm-roster]', roster => {
   look();
 });
 PIU.arrives('.cm-tooling > .piu-fold', fold => { if (innerWidth >= WIDE) fold.open = true; });
+
+let hearOfTheLine = () => {};
+document.addEventListener('components-reconnect-state-changed', ({ detail }) => hearOfTheLine(detail.state), true);
 
 export function start(home, server) {
   const $ = what => home.querySelector(what), all = what => home.querySelectorAll(what), words = JSON.parse(home.dataset.cmWords);
@@ -262,17 +262,24 @@ export function start(home, server) {
     const added = target.querySelector('[aria-pressed=true]').textContent.trim();
     $('[data-cm-aloud]').textContent = sessions.length ? inWords(words.theLastBy, added, numbers.people[sessions[0].who].name) : added;
   });
-  home.addEventListener('memberscame', ({ detail }) => { server.invokeMethodAsync('ComeNear', detail).catch(() => {}); });
+  let isAway = false;
+  const askToOpen = open => void server.invokeMethodAsync('Open', open.closest('.row').querySelector('[data-cm-open]').dataset.cmOpen);
+  const askForMenus = () => {
+    const bare = [...all('[data-cm-roster] > [data-cm-bare]:not([hidden])')].map(row => row.dataset.cmMember);
+    if (bare.length && !isAway) void server.invokeMethodAsync('ComeNear', bare);
+  };
+  home.addEventListener('memberscame', askForMenus);
   home.addEventListener('dayshown', ({ detail }) => {
     light(stat, detail.to === null ? null : +detail.to);
     tell(0);
   });
   const turnTo = (link, e) => {
     const [tab] = [...tabsOf(home)].find(([, its]) => its.href === link.href) ?? [];
-    if (!tab || !PIU.isPlain(e)) return;
+    const isUndrawn = tab === MEMBERS && !$('[data-cm-roster]');
+    if (!tab || !PIU.isPlain(e) || (isUndrawn && isAway)) return;
     e.preventDefault();
     show(home, tab);
-    if (tab === MEMBERS && !$('[data-cm-roster]')) server.invokeMethodAsync('OpenMembers').catch(() => location.assign(link.href));
+    if (isUndrawn) server.invokeMethodAsync('OpenMembers').catch(() => location.assign(link.href));
     if (link.closest('[data-cm-head]')) $('.piu-tabs').scrollIntoView({ block: 'start', behavior: smoothly() });
   };
   home.addEventListener('click', e => {
@@ -285,12 +292,19 @@ export function start(home, server) {
       goOnFrom(all('[data-cm-feed] > .one')[told], e);
     } else if (by?.matches('[data-cm-step]')) tell(at + +by.dataset.cmStep);
     else if (by?.matches('[data-cm-row]')) void showRow(sessions[at].who);
-    else if (by?.matches('.piu-board .open') && by.getAttribute('aria-expanded') !== 'true') void server.invokeMethodAsync('Open', by.closest('.row').querySelector('[data-cm-open]').dataset.cmOpen);
-    else if (by?.matches('.piu-pager > a[href], .piu-board a.go') && PIU.isPlain(e)) {
+    else if (by?.matches('.piu-board .open') && by.getAttribute('aria-expanded') !== 'true') askToOpen(by);
+    else if (by?.matches('.piu-pager > a[href], .piu-board a.go') && PIU.isPlain(e) && !isAway) {
       e.preventDefault();
       server.invokeMethodAsync('Turn', +new URL(by.href).searchParams.get('Page')).catch(() => location.assign(by.href));
     }
   });
+  hearOfTheLine = state => {
+    if (!home.isConnected) return;
+    isAway = state !== 'hide';
+    if (isAway) return;
+    all('.piu-board .open[aria-expanded="true"]').forEach(askToOpen);
+    askForMenus();
+  };
 
   const head = $('[data-cm-head]'), clock = $('[data-cm-clock]');
   if (clock) clock.textContent = inWords(words.clock, new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: clock.dataset.cmZone }).format(), clock.dataset.cmCity);
