@@ -113,6 +113,19 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BUILTON-005")]
+    public void ADayThatEndsInAFullStopEndsItsSentenceToo()
+    {
+        SomebodyWhoPlaysBoth();
+        Completed(Nights.Night(At(10, 2), Something()), "[D] ADVANCED LV.9");
+        var night = Nights.Night(At(10, 9), Something());
+        Doubles(night, 17_410, 17_720);
+        Completed(night, "[D] ADVANCED LV.10");
+
+        Assert.Equal("[D] ADVANCED LV.10 Completed | 1 session added to it since 2 oct. Next, EXPERT LV.1: 7%, 280 to go | 7 days after LV.9", InFrench(() => Cards())[0].Replace("LARGE ", ""));
+    }
+
+    [Fact]
     [Trait("Verifies", "BUILTON-001")]
     public void AFolderThatHoldsNoNewPassOfTheSessionHasNoCard()
     {
@@ -317,8 +330,11 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
         Nights.Night(At(7, 20), Something());
         Completed(Nights.Night(At(7, 28), Something()), "Advanced Lv. 8");
 
-        Assert.Equal(["LARGE Advanced Lv. 8 Completed | Next, Advanced Lv. 9: 17,500 to go | 16 days after Lv. 7"], Cards());
+        Assert.Equal(["LARGE Advanced Lv. 8 Completed | 16 days after Lv. 7"], Cards());
         Assert.Equal("Advanced Lv. 8 is complete, 16 days after Lv. 7.", Sentence());
+
+        Nights.Moved(Nights.History.Sessions[^1].Group.SessionId!.Value, MilestoneKind.TitleProgress, 0, .2, "22|38500|52500", "Advanced Lv. 9");
+        Assert.Equal(["LARGE Advanced Lv. 8 Completed | Next, Advanced Lv. 9: 20%, 14,000 to go | 16 days after Lv. 7"], Cards());
     }
 
     [Fact]

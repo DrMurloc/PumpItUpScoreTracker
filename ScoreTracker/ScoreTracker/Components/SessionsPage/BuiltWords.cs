@@ -281,7 +281,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private string Place(int place) => PlaceText.Ordinal(place, L);
 
-    private string? WhatIsNext(BuiltTitle title) => NextOn(title.Ladder, title.Rating) ?? PoolIs(title.Ladder.Pool, title.Rating);
+    private string? WhatIsNext(BuiltTitle title) => title.Ladder.Pool == null && title.Rating <= title.Rung.At ? null : NextOn(title.Ladder, title.Rating) ?? PoolIs(title.Ladder.Pool, title.Rating);
 
     private string? NextOn(Ladder ladder, double rating)
     {

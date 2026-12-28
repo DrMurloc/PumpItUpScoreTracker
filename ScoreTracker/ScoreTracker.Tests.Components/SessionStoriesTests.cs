@@ -565,6 +565,61 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
         Assert.Equal("", LeadOf(story));
         Assert.Equal(["How long each rung took", "Sessions that added to it"], HeadingsOf(story));
         Assert.Equal(["Held by"], story.QuerySelectorAll("dt").Select(TextOf));
+        Assert.Equal(["Session 2 Sun 9 Aug", "Session 1 Sat 1 Aug"], Sessions(story, "Sessions that added to it"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task OnPhoenixASessionThatCompletedATitleIsListedWithoutAnAmountBecauseNobodyKeptIt()
+    {
+        Nights = new SkylineNights(MixEnum.Phoenix);
+        Completed(Nights.Night(At(7, 12), Nights.New(D, 20)), "Advanced Lv. 7");
+        Completed(Nights.Night(At(7, 28), Nights.New(D, 20)), "Advanced Lv. 8");
+        Nights.Moved(Nights.Night(At(8, 9), Nights.New(D, 20)), MilestoneKind.TitleProgress, .14, .2, "22|38500|52500", "Advanced Lv. 9");
+        Nights.Moved(Nights.Night(At(8, 10), Nights.New(D, 20)), MilestoneKind.TitleProgress, .2, .4, "22|42000|52500", "Advanced Lv. 9");
+        var page = Live();
+
+        Assert.Equal(["Session 4 Mon 10 Aug +3,500", "Session 3 Sun 9 Aug +1,050", "Session 2 Tue 28 Jul"], Sessions(await CardAsync(page, "Advanced Lv. 9"), "Sessions that added to it"));
+        Assert.Equal(["Session 2 Tue 28 Jul", "Session 1 Sun 12 Jul"], Sessions(await CardAsync(Live(session: Nights.History.Sessions[1].Group.SessionId), "Advanced Lv. 8"), "Sessions that added to it"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    public async Task OnRiseALevelTellsOfHalfDoubles()
+    {
+        Nights = new SkylineNights(MixEnum.Rise);
+        Nights.Moved(Nights.Night(At(8, 1), Nights.New(ChartType.HalfDouble, 20)), MilestoneKind.DoublesCompetitiveGain, 1, 21.4);
+
+        var story = await NumberAsync(Live(), "Half-Doubles level");
+
+        Assert.Equal(("Half-Doubles level", "It’s the average of the fifty best Half-Doubles passes, each counted by its level and score."), (TitleOf(story), LeadOf(story)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    [Trait("Verifies", "SESSION-027")]
+    public async Task AfterEachSessionABoardIsNamedOnlyWhereThePlaceWasWorkedOutAgainstIt()
+    {
+        var boards = new[] { (At(11, 16), Taken(15)), (At(11, 18), Taken(15)), (At(11, 25), Taken(22)) };
+        foreach (var (night, board) in boards)
+        {
+            var session = Nights.Night(night, Nights.New(D, 20));
+            Nights.Earned(Nights.Charts[^1], HighlightFlags.OfficialBoardPlacement, new HighlightDetail(OfficialAsOf: board));
+            if (night == boards[0].Item1) Nights.Moved(session, MilestoneKind.OfficialPumbilityRank, 721, 710, OfficialPumbilityBoardNames.Doubles);
+        }
+
+        Nights.Today = Stats(placeOnDoubles: 714, boardOf: Taken(23));
+        var page = Live();
+
+        Assert.Equal("Doubles board, 23 Nov", TextOf(page.Find("[data-number=World] small")));
+        var story = await NumberAsync(page, "World");
+        Assert.StartsWith("~#714 on the game’s own Doubles PUMBILITY board, worked out against the board of 23 Nov.", LeadOf(story));
+        Assert.Equal(["Session 3 Wed 25 Nov, board of 23 Nov ~#714", "Session 2 Wed 18 Nov ~#710", "Session 1 Mon 16 Nov, board of 15 Nov ~#710"], Sessions(story, "After each session"));
+
+        var older = Live(session: Nights.History.Sessions[1].Group.SessionId);
+        Assert.Equal("Doubles board", TextOf(older.Find("[data-number=World] small")));
+
+        static DateTimeOffset Taken(int day) => new(2026, 11, day, 3, 0, 0, TimeSpan.Zero);
     }
 
     [Fact]
