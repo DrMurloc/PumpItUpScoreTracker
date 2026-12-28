@@ -53,7 +53,7 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
             { Play: { Classification: ScoreEventClassification.Upscore, PreviousBest: not null } } => (WhatItBeat(play), false),
             { Play.Classification: not (ScoreEventClassification.NewPass or ScoreEventClassification.Upscore), BestSoFar: { } best } => (L["The best stays {0}", best.ToString("N0")], false),
             { HasEarlierPlays: false } => (play.Play.IsReclear ? L["First play here, passed on another mix before"] : L["First play"], false),
-            { Play.Classification: ScoreEventClassification.NewPass } => (Try(play, L["On the {0} try", _words.Nth(play.Play.PlayNumber)], day => L["On the {0} try, first tried on {1}", _words.Nth(play.Play.PlayNumber), day]), true),
+            { Play.Classification: ScoreEventClassification.NewPass } => (Try(play, L["On the {0} try", _words.Nth(play.TriesToPass)], day => L["On the {0} try, first tried on {1}", _words.Nth(play.TriesToPass), day]), play.TriesToPass == play.Play.PlayNumber),
             _ => (Try(play, L["{0} try", _words.Nth(play.Play.PlayNumber)], day => L["{0} try, first tried on {1}", _words.Nth(play.Play.PlayNumber), day]), true)
         };
         return saysTheTry || play.Play.PlayNumber < TriesWorthSaying ? past : Sentences.Joined(Sentences.Ended(past, L), L["Attempt {0}", play.Play.PlayNumber]);

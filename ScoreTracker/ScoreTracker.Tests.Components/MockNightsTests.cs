@@ -242,7 +242,7 @@ public sealed class MockNightsTests : BuiltOnTestBase
         var (passedFirst, namedTries, otherTries) = TheFirstOfTwoLargeImports();
         var start = At(7, 22);
         var (deadEnd, second, third) = (Chart(S, 25, "Dead End"), Chart(S, 24, "Second"), Chart(S, 24, "Third"));
-        var tonight = Nights.Night(start, [.. new[] { (S, 16, 26), (S, 18, 37), (S, 19, 22), (S, 12, 262) }.SelectMany(folder => Nights.New(folder.Item1, folder.Item2, folder.Item3)).Select(play => play.On(start, At(8, 30))),
+        var tonight = Nights.Night(start, [.. new[] { (S, 16, 26), (S, 18, 37), (S, 19, 22), (S, 12, 252) }.SelectMany(folder => Nights.New(folder.Item1, folder.Item2, folder.Item3)).Concat(FoldersThatMoveUp.SelectMany(folder => InEach(folder, 1))).Select(play => play.On(start, At(8, 30))),
             New(second).On(start, At(9, 19)), New(third).On(start, At(10, 7)), New(deadEnd).On(start, At(10, 7, 21)), .. passedFirst.Take(102).Select(play => (play with { What = ScoreEventClassification.Upscore }).Scoring(962_000, 960_000).On(start, At(10, 12, 20))),
             .. otherTries.Concat(namedTries).Select(chart => New(chart).On(start, At(10, 12, 21)))]);
         Debut(second, 2);
@@ -354,12 +354,14 @@ public sealed class MockNightsTests : BuiltOnTestBase
     private static readonly string[] FoldersThatMoveUp = ["S5", "S14", "S22", "S23", "D15", "D16", "D17", "D18", "D19", "D20"];
     private static readonly string[] FoldersThatGetBetter = ["S15", "S17", "S20", "S21", "D14"];
 
+    private Play[] InEach(string folder, int many) => Nights.New(folder[0] == 'S' ? S : D, int.Parse(folder[1..]), many);
+
     private (Play[] PassedFirst, Chart[] NamedTries, Chart[] OtherTries) TheFirstOfTwoLargeImports()
     {
         var (start, end) = (At(7, 21), At(9, 8, 22));
         var low = Enumerable.Range(1, 13).Except([5]).Select(level => (S, level)).Concat(Enumerable.Range(4, 9).Select(level => (D, level))).ToArray();
         var passedFirst = low.SelectMany((folder, at) => Nights.New(folder.Item1, folder.Item2, at == 0 ? 37 : 19)).ToArray();
-        var ten = FoldersThatMoveUp.Concat(FoldersThatGetBetter).SelectMany(folder => Nights.New(folder[0] == 'S' ? S : D, int.Parse(folder[1..]), 10));
+        var ten = FoldersThatMoveUp.Concat(FoldersThatGetBetter).SelectMany(folder => InEach(folder, 10));
         Chart[] named = [Chart(D, 21, "Conflict"), Chart(S, 20, "VANISH"), Chart(S, 22, "Extravaganza")];
         var others = Enumerable.Range(0, 64).Select(at => Chart(S, 10, $"Tried {at}")).ToArray();
         var night = Nights.Night(start, [.. passedFirst.Select(play => play.On(start, start)), .. named.Take(2).Select(chart => Fail(chart).On(start, At(7, 22))), Fail(named[2]).On(start, At(7, 24)),

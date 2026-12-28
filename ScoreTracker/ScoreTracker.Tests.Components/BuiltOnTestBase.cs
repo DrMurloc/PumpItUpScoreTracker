@@ -12,7 +12,7 @@ public abstract class BuiltOnTestBase : ComponentTestBase
 {
     private static readonly (string Key, string Reads)[] Named = [(" charts passed (charts)", " passed"), ("Completed (several)", "Completed"), (" (next grade)", ""), ("Level Up", "Level up")];
 
-    private protected SkylineNights Nights { get; init; } = new();
+    private protected SkylineNights Nights { get; set; } = new();
 
     protected Dictionary<Guid, int> PhoenixBests { get; } = [];
 

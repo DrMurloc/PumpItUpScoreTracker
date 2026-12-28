@@ -98,7 +98,7 @@ public sealed class PlayWordsTests : ComponentTestBase
     public async Task APlayThatWasNeverPassedBeforeSaysWhichTryItWas(ScoreEventClassification what, bool isReclear, int number, string says)
     {
         var chart = _nights.Chart(ChartType.Double, 21);
-        _nights.Night(At(8, 25), [.. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), Math.Min(number - 1, 1)), Told(chart, what, row => row with { IsReclear = isReclear, PlayNumber = number })]);
+        _nights.Night(At(8, 25), [.. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), number - 1), Told(chart, what, row => row with { IsReclear = isReclear, PlayNumber = number })]);
 
         var (words, plays) = await ReadAsync();
 
@@ -112,12 +112,29 @@ public sealed class PlayWordsTests : ComponentTestBase
     public async Task ATryBegunOnAnotherEveningSaysWhen(ScoreEventClassification what, string says)
     {
         var chart = _nights.Chart(ChartType.Double, 21);
-        _nights.Night(At(8, 6), new Play(chart.Id, ScoreEventClassification.Break));
+        _nights.Night(At(8, 6), new Play(chart.Id, ScoreEventClassification.Break), new Play(chart.Id, ScoreEventClassification.Break));
         _nights.Night(At(8, 25), Told(chart, what, row => row with { PlayNumber = 3 }));
 
         var (words, plays) = await ReadAsync();
 
         Assert.Equal(says, words.PastOf(plays.Single()));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSION-017")]
+    [Trait("Verifies", "HISTORY-012")]
+    [InlineData(0, 1, "On the 1st try")]
+    [InlineData(2, 1, "On the 3rd try, first tried on 6 Aug")]
+    [InlineData(2, 6, "On the 3rd try, first tried on 6 Aug. Attempt 9")]
+    public async Task AChartClearedAndThenBeatenInOneImportWasPassedOnTheFirstOfThem(int fails, int clears, string says)
+    {
+        var chart = _nights.Chart(ChartType.Double, 18);
+        if (fails > 0) _nights.Night(At(8, 6), Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), fails).ToArray());
+        _nights.Night(At(8, 25), [.. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Played), clears), Told(chart, ScoreEventClassification.NewPass, row => row with { PlayNumber = fails + clears + 1 })]);
+
+        var (words, plays) = await ReadAsync();
+
+        Assert.Equal(says, words.PastOf(plays[0]));
     }
 
     [Theory]

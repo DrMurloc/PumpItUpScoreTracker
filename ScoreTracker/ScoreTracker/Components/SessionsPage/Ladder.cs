@@ -64,7 +64,7 @@ public sealed class Ladder
             var progress = skyline.MilestonesOf(session).Where(each => each.Kind == MilestoneKind.TitleProgress).Select(each => (Rung: Rungs.FirstOrDefault(rung => rung.Title.ToString() == each.Title), each.OldValue, each.NewValue)).Where(each => each.Rung != null).ToArray();
             var reached = progress.Select(each => RatingAt(each.Rung!, each.NewValue)).Concat(_completed[session.At].Select(rung => (double)rung.At)).DefaultIfEmpty(holds ?? 0).Max();
             if (progress.Length == 0 && _completed[session.At].Count == 0) moves[session.At] = holds is { } still ? new Move(still, still) : null;
-            else moves[session.At] = new Move(holds ?? (_completed[session.At].Count == 0 ? RatingAt(progress[0].Rung!, progress[0].OldValue) : null), reached);
+            else moves[session.At] = new Move(_completed[session.At].Count == 0 ? RatingAt(progress[0].Rung!, progress[0].OldValue) : holds, reached);
             holds = moves[session.At]?.To;
         }
 
