@@ -543,6 +543,24 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
     }
 
+    [Theory]
+    [InlineData("ko-KR", "이 시리즈에는 아직 점수가 없습니다")]
+    [InlineData("it-IT", "Ancora nessun punteggio in questo Mix")]
+    public async Task OnAPhoneTheNoteWrapsAndTheNameBesideItDoesNot(string culture, string note)
+    {
+        _players["KiwiIguana84"] = await fixture.Seed.SeedUserAsync("KiwiIguana84");
+        await fixture.Seed.SeedCommunityAsync("Small Crew", "Public", _players["PlayerOne"], In("PlayerOne", "PlayerTwo", "KiwiIguana84"));
+        await fixture.Seed.SeedCultureAsync(_players["NIGHTJAR"], culture);
+        await OpenABrowserAsync(390, 844);
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync("Small Crew");
+
+        var line = Field.Locator("li > button", new LocatorLocatorOptions { HasText = "KiwiIguana84" });
+        await Expect(line.Locator(".note")).ToHaveTextAsync(note);
+        Assert.Equal(1, await line.Locator(".name > [translate]").EvaluateAsync<int>("name => { const words = document.createRange(); words.selectNodeContents(name); return words.getClientRects().length; }"));
+        Assert.Equal(390, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+    }
+
     [Fact]
     public async Task NamesThatStrangersTypedAreOnlyWords()
     {
