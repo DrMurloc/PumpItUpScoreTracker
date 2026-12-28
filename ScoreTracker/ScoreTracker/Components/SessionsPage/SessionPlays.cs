@@ -30,6 +30,7 @@ public sealed class SessionPlays
     private static IEnumerable<SessionPlay> WithTheirPast(PlayerSkyline skyline, SkylineSession session, Chart chart, IReadOnlyList<RecentSessionsPage.ScoreEventRecord> plays, IEnumerable<ScoreHighlightRecord> earned)
     {
         var everyPlay = skyline.PlaysOn(chart).OrderBy(kept => kept.Play.OccurredAt).ToArray();
+        var tries = skyline.TriesToPass(chart).Count;
         var pinned = Pinned(plays, earned);
         for (var at = 0; at < plays.Count; at++)
         {
@@ -40,7 +41,7 @@ public sealed class SessionPlays
             yield return new SessionPlay(0, play, chart)
             {
                 Flags = pinned[at].Flags, Detail = pinned[at].Detail,
-                HasEarlierPlays = earlier.Length > 0, WasPlayedInAnEarlierSession = earlier.Any(kept => kept.At != session.At),
+                HasEarlierPlays = earlier.Length > 0, TriesToPass = tries, WasPlayedInAnEarlierSession = earlier.Any(kept => kept.At != session.At),
                 FirstTriedOn = earlier.Length > 0 && !isTheSameEvening ? SessionDays.DayOf(earlier[0].Play.OccurredAt) : null,
                 FirstPassedOn = firstPass != null && firstPass.At != session.At ? SessionDays.DayOf(firstPass.Play.OccurredAt) : null,
                 WasPassedEarlierInTheSession = firstPass?.At == session.At,

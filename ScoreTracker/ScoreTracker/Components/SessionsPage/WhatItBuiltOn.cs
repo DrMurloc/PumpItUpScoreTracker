@@ -136,7 +136,7 @@ public sealed class WhatItBuiltOn
         where place > 1
         select new BuiltDebut(HardestPassed(folder.Category, _session.At)?.Level == folder.Level && folder.Category != ChartTypeCategory.CoOp ? 870 : 690 + folder.Level, folder, place, PassedIn(folder), _skyline.SizeOf(folder));
 
-    private IEnumerable<Built> Tiers() => FoldersMoved(_session).Where(moved => moved.Detail.TierMoved).Select(moved =>
+    private IEnumerable<Built> Tiers() => FoldersMoved(_session).Where(moved => moved.Detail.TierMoved && moved.Folder.Passes.Any(IsNew)).Select(moved =>
         new BuiltTier(moved.Detail.IsLamp ? 990 : 760 + moved.Detail.Tier, moved.Folder, moved.Detail.Tier, moved.Folder.Passes.Count(IsNew), PassedIn(moved.Folder), _skyline.SizeOf(moved.Folder), WayOf(moved.Folder)));
 
     private IEnumerable<Built> Grades()
@@ -171,7 +171,7 @@ public sealed class WhatItBuiltOn
 
     private IEnumerable<Built> AfterAFail() =>
         from pass in _newPasses.OrderBy(pass => pass.Turn)
-        let tries = PlaysUpTo(pass.Chart, pass.Play.OccurredAt)
+        let tries = _skyline.TriesToPass(pass.Chart)
         where tries.Any(play => play.At != _session.At && IsAFail(play.Play))
         select new BuiltAfterAFail(500 + Math.Min(MostThatTriesWeigh, 12 * tries.Count + (tries[^1].Play.OccurredAt - tries[0].Play.OccurredAt).Days + pass.Chart.Level), pass.Chart, tries);
 
@@ -252,9 +252,11 @@ public sealed class WhatItBuiltOn
 
     private static bool IsAFail(RecentSessionsPage.ScoreEventRecord play) => (play.IsBroken || play.IsStageBroken) && !play.IsNonLifebarBreak;
 
-    private IReadOnlyList<KeptPlay> PlaysUpTo(Chart chart) => PlaysUpTo(chart, _plays.Last(play => play.Chart == chart).Play.OccurredAt);
-
-    private IReadOnlyList<KeptPlay> PlaysUpTo(Chart chart, DateTimeOffset moment) => _skyline.PlaysOn(chart).Where(kept => kept.Play.OccurredAt <= moment).OrderBy(kept => kept.Play.OccurredAt).ToArray();
+    private IReadOnlyList<KeptPlay> PlaysUpTo(Chart chart)
+    {
+        var last = _plays.Last(play => play.Chart == chart).Play.OccurredAt;
+        return _skyline.PlaysOn(chart).Where(kept => kept.Play.OccurredAt <= last).OrderBy(kept => kept.Play.OccurredAt).ToArray();
+    }
 
     private bool IsNew(Pass pass) => pass.Session == _session.At;
 

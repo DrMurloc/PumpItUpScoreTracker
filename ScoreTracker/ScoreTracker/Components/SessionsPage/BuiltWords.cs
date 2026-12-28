@@ -212,6 +212,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
     {
         if (title.Before is { } before)
         {
+            if (title.Ladder.Pool == null) return null;
             var (sessions, since) = (title.Steps.Count(step => step.HasAdded), SessionDays.Short(before.Evenings[^1].FirstDay));
             return sessions == 1 ? L["{0} session added to it since {1}.", sessions, since] : L["{0} sessions added to it since {1}.", Count(sessions), since];
         }
@@ -244,7 +245,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
     private string HowItFilled(BuiltTier tier)
     {
         var before = tier.Passed - tier.New;
-        if (before > 0) return Sentences.Joined(new[] { tier.New > 0 ? L["{0} more on top of {1}.", Count(tier.New), Count(before)].Value : null, L["The first was on {0}", FirstDayOf(tier.Folder)] }.OfType<string>());
+        if (before > 0) return Sentences.Joined(L["{0} more on top of {1}.", Count(tier.New), Count(before)], L["The first was on {0}", FirstDayOf(tier.Folder)]);
         return tier.New > 1 ? L["All {0} in this session", Count(tier.New)] : L["{0} in this session", tier.New];
     }
 

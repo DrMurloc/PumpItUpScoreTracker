@@ -106,6 +106,12 @@ public sealed class PlayerSkyline
 
     public IEnumerable<KeptPlay> PlaysOn(Chart chart) => _plays[chart.Id];
 
+    public IReadOnlyList<KeptPlay> TriesToPass(Chart chart)
+    {
+        var plays = PlaysOn(chart).OrderBy(kept => kept.Play.OccurredAt).ToArray();
+        return plays.Take(plays.TakeWhile(kept => kept.Play.IsBroken || kept.Play.IsStageBroken).Count() + 1).ToArray();
+    }
+
     public IEnumerable<Chart> ChartsOf(SkylineSession session) => session.Told.Group.Rows.Select(play => play.ChartId).Distinct().Where(Charts.ContainsKey).Select(id => Charts[id]);
 
     public IReadOnlyList<NightColumn> NightOf(SkylineSession session)
@@ -153,7 +159,7 @@ public sealed class PlayerSkyline
         {
             By = move is { From: > NoLevel, By: >= AGain } ? move.By : 0,
             Whole = whole,
-            IsNewWhole = move.From > NoLevel && move.From < whole,
+            IsNewWhole = move.From > NoLevel && move.From < whole && above == session.At,
             Since = wasSeen && above != session.At ? Sessions[above] : null,
             Way = WayOf(type).To(session).Where(step => step.After > NoLevel).Select(step => step.Before > NoLevel ? step : step with { Before = step.After }).ToArray(),
             Low = Math.Max(0, Math.Floor(moves.Min(some => some is { To: > NoLevel } ? some.To : move.To)) - .5),

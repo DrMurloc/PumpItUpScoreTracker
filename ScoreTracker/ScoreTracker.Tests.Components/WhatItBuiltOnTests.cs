@@ -62,6 +62,43 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
 
     [Fact]
     [Trait("Verifies", "BUILTON-001")]
+    [Trait("Verifies", "BUILTON-007")]
+    public void AChartWasPassedOnTheTryThatFirstClearedItAndNotOnTheBestOfTheSameImport()
+    {
+        var chart = Chart(S, 15, "Altale");
+        SomebodyWhoPlaysBoth();
+        Nights.Night(At(8, 5), Fail(chart));
+        var night = At(8, 6);
+        Nights.Night(night, Fail(chart).On(night, night), Again(chart).Scoring(931_000).On(night, At(8, 7)), Again(chart).Scoring(928_000).On(night, At(8, 9)), New(chart).Scoring(964_000).On(night, At(8, 13)));
+
+        Assert.Equal(["LARGE Altale | S15, passed on the 3rd try | 2 days after the first try"], Cards());
+        Assert.Equal("Altale S15 passed 2 days after the first try.", Sentence());
+        Assert.Equal("Altale S15, try 3", News());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-001")]
+    public void AWholeLevelReachedBeforeIsNoCardWhenItIsReachedAgain()
+    {
+        SomebodyWhoPlaysBoth();
+        foreach (var (day, from, to) in new[] { (5, 21.4, 22.63), (7, 22.63, 21.29), (9, 21.29, 22.18) }) Nights.Moved(Nights.Night(At(8, day), Something()), MilestoneKind.DoublesCompetitiveGain, from, to);
+
+        Assert.Equal(["LARGE Doubles level Past 22 | Past 22 for the first time on Phoenix 2 | 22.63 +1.23"], Cards(1));
+        Assert.Empty(Cards());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-001")]
+    public void AFolderThatHoldsNoNewPassOfTheSessionHasNoCard()
+    {
+        Nights.Night(At(8, 1), [.. Nights.New(S, 26, 2), .. Nights.New(D, 20, 5)]);
+        Folders(Nights.Night(At(8, 9), Something()), "S26|100|S|90|");
+
+        Assert.Empty(Cards());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-001")]
     public void APumbilityLevelIsACardUnlessItsTitleIs()
     {
         SomebodyWhoPlaysBoth();
@@ -242,6 +279,34 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
 
         Assert.Equal([("Advanced Lv. 8", 19_250d, 26_250d), ("Expert Lv. 1", 8_000, 10_000)], cards.Select(card => (card.Rung.Title.ToString(), card.Move.From!.Value, card.Move.To)));
         Assert.Equal([(5, 9), (9, 9)], cards.Select(card => (card.Steps[0].Session.Evenings[0].FirstDay.Day, card.Steps[^1].Session.Evenings[0].FirstDay.Day)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-005")]
+    public void OnPhoenixATitleSaysItsDaysAndCountsNoSessions()
+    {
+        Nights = new SkylineNights(MixEnum.Phoenix);
+        SomebodyWhoPlaysBoth();
+        Completed(Nights.Night(At(7, 12), Something()), "Advanced Lv. 7");
+        Nights.Moved(Nights.Night(At(7, 15), Something()), MilestoneKind.TitleProgress, 0, .4, "22|24500|35000", "Advanced Lv. 8");
+        Nights.Night(At(7, 20), Something());
+        Completed(Nights.Night(At(7, 28), Something()), "Advanced Lv. 8");
+
+        Assert.Equal(["LARGE Advanced Lv. 8 Completed | Next, Advanced Lv. 9: 17,500 to go | 16 days after Lv. 7"], Cards());
+        Assert.Equal("Advanced Lv. 8 is complete, 16 days after Lv. 7.", Sentence());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-006")]
+    public void OnPhoenixATitleInTheMakingBeginsWhereItsOwnSessionDid()
+    {
+        Nights = new SkylineNights(MixEnum.Phoenix);
+        SomebodyWhoPlaysBoth();
+        Completed(Nights.Night(At(7, 28), Something()), "Advanced Lv. 8");
+        Nights.Night(At(8, 2), Something());
+        Nights.Moved(Nights.Night(At(8, 9), Something()), MilestoneKind.TitleProgress, .14, .2, "22|38500|52500", "Advanced Lv. 9");
+
+        Assert.Equal(["LARGE Advanced Lv. 9 | 14,000 to go | 20% from 14%"], Cards());
     }
 
     [Fact]

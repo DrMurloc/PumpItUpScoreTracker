@@ -23,6 +23,8 @@ public sealed record SessionPlay(int At, RecentSessionsPage.ScoreEventRecord Pla
 
     public bool HasEarlierPlays { get; init; }
 
+    public int TriesToPass { get; init; }
+
     public bool WasPlayedInAnEarlierSession { get; init; }
 
     public DateOnly? FirstTriedOn { get; init; }
