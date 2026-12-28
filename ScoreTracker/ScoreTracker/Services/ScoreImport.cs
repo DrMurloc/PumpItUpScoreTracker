@@ -512,8 +512,11 @@ public sealed class ScoreImport(
     private Task HearElsewhere(bool isRunning, Func<Func<Task>, Task> onScreen)
     {
         if (_place != ImportPlace.Sessions || RunsOnAnotherMix == isRunning) return Task.CompletedTask;
-        RunsOnAnotherMix = isRunning;
-        return onScreen(() => Task.CompletedTask);
+        return onScreen(() =>
+        {
+            RunsOnAnotherMix = isRunning;
+            return Task.CompletedTask;
+        });
     }
 
     private Task Hear(ImportStatusUpdatedEvent news)
