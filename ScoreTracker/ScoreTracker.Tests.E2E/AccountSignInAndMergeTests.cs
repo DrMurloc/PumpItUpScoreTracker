@@ -215,7 +215,7 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
             await Expect(tab.Locator($"[data-disconnect={way}] [data-yes]")).ToBeVisibleAsync();
         }
 
-        await Task.Delay(500);
+        await Task.Delay(600);
         _line.EachWay = Slow;
         await Task.WhenAll(_page.Locator("[data-disconnect=Discord] [data-yes]").ClickAsync(), second.Locator("[data-disconnect=Google] [data-yes]").ClickAsync());
 

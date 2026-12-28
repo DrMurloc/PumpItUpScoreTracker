@@ -325,3 +325,4 @@ figure.piu-code>figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:0 
 .piu-orders>[data-down][data-up][data-way=up]>.way{rotate:180deg}
 .piu-pager[aria-busy=true]>:not([aria-current]){opacity:.74}
 @media(prefers-reduced-motion:no-preference){.piu-tag[data-live]>.dot{animation:piu-skel 1.8s ease-in-out infinite}}
+.piu-qr{display:block;width:100%;border-radius:var(--round-2);background:var(--mix-ink);fill:var(--mix-bg);shape-rendering:crispEdges}

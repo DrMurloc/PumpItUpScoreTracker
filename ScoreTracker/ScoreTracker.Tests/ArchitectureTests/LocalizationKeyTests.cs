@@ -68,6 +68,15 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.Skyline] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/SessionsPage/"
+        },
+        [FeatureToggle.Randomizer] = new[]
+        {
+            "ScoreTracker/ScoreTracker.Components/Draws/",
+            "ScoreTracker/ScoreTracker.Components/Filters/",
+            "ScoreTracker/ScoreTracker.Components/Levels/",
+            "ScoreTracker/ScoreTracker/Components/Pql/",
+            "ScoreTracker/ScoreTracker/Components/Randomizer/",
+            "ScoreTracker/ScoreTracker/Pages/Randomizer/"
         }
     };
 

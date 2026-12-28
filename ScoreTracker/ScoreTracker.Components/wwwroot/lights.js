@@ -4,7 +4,7 @@
   const PARTS = {};
   const draw = (part, isMoved = false) => { for (const what in PARTS) if (part.matches(what)) PARTS[what](part, of(part).to, isMoved); };
   const set = (part, to, isMoved) => { const state = of(part); state.told++; state.to = to === null ? null : String(to); draw(part, isMoved); };
-  const go = (part, to) => set(part, to, true), pick = (part, to, says) => { set(part, to); tell(part, 'lightpicked', { number: of(part).told, to: of(part).to, ...says }); };
+  const go = (part, to) => set(part, to, true), pick = (part, to, says, name = 'lightpicked') => { set(part, to); tell(part, name, { number: of(part).told, to: of(part).to, ...says }); };
   const settle = part => { const state = of(part), was = state.to; if (hears(part) >= state.told) Object.assign(state, { told: hears(part), to: holds(part) }); draw(part, state.to !== was); };
   const watch = (what, show, seen) => { PARTS[what] = show; PIU.arrives(what, part => { new MutationObserver(() => settle(part)).observe(part, { attributes: true, childList: true, subtree: true, attributeFilter: ['data-hears', 'data-holds', ...seen] }); draw(part); }); };
   const SOON = 300;
@@ -12,7 +12,7 @@
     const unheard = [...document.querySelectorAll('[data-hears]')].map(part => [part, of(part).told]).filter(([part, told]) => hears(part) < told);
     setTimeout(() => { for (const [part, told] of unheard) if (of(part).told === told) { of(part).told = hears(part); settle(part); } }, SOON);
   });
-  const write = (node, words) => { if (!node.firstChild) node.textContent = words; else if (node.firstChild.data !== words) node.firstChild.data = words; };
+  const write = (node, words) => { if (!node.firstChild) node.textContent = words; else if (node.firstChild.nodeValue !== words) node.firstChild.nodeValue = words; };
   PIU.lights = { watch, draw, set, go, pick, tell, write };
 })();
 (() => {
@@ -198,8 +198,8 @@
   }, ['data-size', 'data-lights', 'data-bright', 'data-lit', 'data-earned', 'data-you']);
 })();
 (() => {
-  let isAsked = false;
-  PIU.arrives('.piu-lightmap', map => { if (isAsked) return; isAsked = true; document.head.append(Object.assign(document.createElement('script'), { src: map.dataset.script })); });
+  const asked = new Set();
+  PIU.arrives('[data-script]', ({ dataset: { script } }) => { if (asked.has(script)) return; asked.add(script); document.head.append(Object.assign(document.createElement('script'), { src: script })); });
   Object.assign(PIU.lights, {
     places: (map, all, isEarned, isOnADay) => {
       const buttons = new Map([...map.querySelectorAll('[data-of]')].map(b => [b.dataset.of, b])); map.toggleAttribute('data-earned', isEarned); map.toggleAttribute('data-day', isOnADay);

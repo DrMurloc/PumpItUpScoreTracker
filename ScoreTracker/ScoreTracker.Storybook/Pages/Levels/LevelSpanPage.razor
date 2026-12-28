@@ -1,0 +1,68 @@
+<style>
+.pg-lines{display:grid;gap:.75rem;justify-items:start;min-width:0;max-width:100%}
+.pg-lines>p{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0;font:500 var(--type-lead)/1.2 var(--font-display);color:var(--mix-ink-muted)}
+.pg-lines>p>b{color:var(--mix-ink)}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.LevelSpan.InALine)" Title="A stretch is its first and its last bubble. One that goes to the top has a plus, and a whole row its name." />
+
+<Section Title="In words">
+    <p>A button or a message says the same in text. Past three stretches it only says how many levels there are.</p>
+    <Example Of="typeof(Examples.LevelSpan.InWords)" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="200">
+            <State Label="One level">@Said(SampleLevels.S(21, 21), mix)</State>
+            <State Label="A stretch">@Said(SampleLevels.D(20, 22, mix), mix)</State>
+            <State Label="To the top">@Said(SampleLevels.S(23, 26), mix)</State>
+            <State Label="A whole row">@Said(SampleLevels.S(1, 26), mix)</State>
+            <State Label="Both sides">@Said(SampleLevels.S(20, 20).And(SampleLevels.D(20, 21, mix)), mix)</State>
+            <State Label="Co-op" Note="By its number of players.">@Said(SampleLevels.CoOp(2, 3), MixEnum.Phoenix2)</State>
+            <State Label="More than four stretches" Note="Three of them, and how many levels are left.">@Said(Scattered, mix)</State>
+            <State Label="Any level">@Said(new HashSet<Folder>(), mix)</State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Sizes">
+    <p>Row is the usual one. Tile is for a line with a lot in it.</p>
+    <States Min="200">
+        <State Label="Row">@Said(SampleLevels.S(20, 22), MixEnum.Phoenix2)</State>
+        <State Label="Tile">@Said(SampleLevels.S(20, 22), MixEnum.Phoenix2, ArtSize.Tile)</State>
+        <State Label="Card">@Said(SampleLevels.S(20, 22), MixEnum.Phoenix2, ArtSize.Card)</State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A stretch"><ChildContent>@Said(SampleLevels.S(18, 22), MixEnum.Phoenix2)</ChildContent></Do>
+        <Dont Title="Not every level" Note="Five pictures say what two can."><span class="piu-levelspan">@foreach (var level in Enumerable.Range(18, 5)) {<DifficultyBubble Type="ChartType.Single" Level="level" Mix="MixEnum.Phoenix2" />}</span></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly IReadOnlySet<Folder> Scattered = new[] { 12, 15, 18, 21, 24 }.Select(level => new Folder(ChartType.Single, level)).ToHashSet();
+
+    private static RenderFragment Said(IReadOnlySet<Folder> levels, MixEnum mix, ArtSize size = ArtSize.Row) => @<LevelSpan Mix="mix" Levels="levels" Of="SampleLevels.Folders(mix)" Size="size" />;
+
+    internal static readonly Playground Playground = new(typeof(LevelSpan), new("Levels", "S18 to S22", "S23 and up", "D21", "all Singles", "none"), new("Size", "row", "tile", "card"))
+    {
+        Sets = turned =>
+        [
+            ("Mix", Named.ReadersMix), ("Of", new Named("SampleLevels.Folders(Mix)") { In = SampleLevels.Folders }), ("Levels", turned["Levels"] switch
+            {
+                "S18 to S22" => new Named("_levels", SampleLevels.S(18, 22)),
+                "S23 and up" => new Named("_levels", SampleLevels.S(23, 26)),
+                "D21" => new Named("_levels") { In = mix => SampleLevels.D(21, 21, mix) },
+                "all Singles" => new Named("_levels", SampleLevels.S(1, 26)),
+                _ => new Named("_levels", new HashSet<Folder>())
+            })
+        ]
+    };
+
+    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:.75rem;justify-items:start">@Said(SampleLevels.S(20, 22), MixEnum.Phoenix2)@Said(SampleLevels.S(18, 19).And(SampleLevels.D(24, 29)), MixEnum.Phoenix2)</div>;
+}

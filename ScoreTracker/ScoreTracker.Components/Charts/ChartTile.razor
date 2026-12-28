@@ -10,7 +10,7 @@
 
 @if (OnOpen.HasDelegate)
 {
-    <button type="button" @attributes="More" class="piu-tile" aria-pressed="@(Item.Picked ? "true" : "false")" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
+    <button type="button" @attributes="More" class="piu-tile" aria-pressed="@(Item.List?.IsOfADraw == true ? null : Item.Picked ? "true" : "false")" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
             data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-tip="@Tip" data-name="@Item.Chart.Song.Name" style="@_edge" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Inside</button>
 }
 else

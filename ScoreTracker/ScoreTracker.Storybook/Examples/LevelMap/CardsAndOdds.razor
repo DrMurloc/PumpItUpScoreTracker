@@ -1,0 +1,10 @@
+<LevelMap Mix="Mix" Folders="SampleLevels.Of(Mix)" @bind-Lit="_lit" @bind-Spread="_spread" @bind-Odds="_odds" OnNumber="cards => _cards = cards">
+    <End><span class="pg-cards">@(_spread == CardSpread.OneEach ? _lit.Count : _cards) cards</span></End>
+</LevelMap>
+
+@code {
+    private IReadOnlySet<Folder> _lit = SampleLevels.S(20, 22);
+    private CardSpread _spread = CardSpread.Odds;
+    private IReadOnlyDictionary<Folder, int> _odds = new Dictionary<Folder, int> { [new(ChartType.Single, 21)] = 2, [new(ChartType.Single, 22)] = 3 };
+    private int _cards = 3;
+}

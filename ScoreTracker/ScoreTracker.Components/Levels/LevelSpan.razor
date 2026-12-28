@@ -1,0 +1,65 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("One picture to a screen reader, which hears every level in words. `LevelWords.Of` has the same words for a button or a message, and `LevelWords.InShort` says “5 levels” where more than three stretches would be too long.")]
+@inject IStringLocalizer L
+
+<span @attributes="More" class="piu-levelspan" role="img" aria-label="@LevelWords.Of(Levels, Of, L)" style="@DifficultyBubble.HeightOf(Size)">
+    @foreach (var stretch in _shown)
+    {
+        <span @key="stretch.First" class="stretch">@Drawn(stretch)</span>
+    }
+    @if (_shown.Count == 0)
+    {
+        <b>@L["Randomizer: any level"]</b>
+    }
+    @if (_rest > 0)
+    {
+        <b>+@_rest</b>
+    }
+</span>
+
+@code {
+    private const int MostStretches = 4;
+
+    private IReadOnlyList<LevelStretch> _shown = [];
+    private int _rest;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which pictures.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The levels, in any order. None at all is any level.")]
+    public IReadOnlySet<Folder> Levels { get; set; } = new HashSet<Folder>();
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every folder of the mix that has a chart. A stretch that ends at the highest of them gets a plus, and a row that’s in whole its name.")]
+    public IReadOnlyCollection<Folder> Of { get; set; } = [];
+
+    [Parameter]
+    [Says("How high the bubbles are, as on a `DifficultyBubble`.")]
+    public ArtSize Size { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var stretches = LevelStretch.Of(Levels, Of);
+        _shown = stretches.Count > MostStretches ? stretches.Take(MostStretches - 1).ToArray() : stretches;
+        _rest = stretches.Skip(_shown.Count).Sum(stretch => stretch.Folders.Count);
+    }
+
+    private RenderFragment Drawn(LevelStretch stretch) => stretch switch
+    {
+        { IsWhole: true } => @<b>@LevelWords.OfARow(stretch.Type, L)</b>,
+        { ReachesTheTop: true } => @<text>@BubbleOf(stretch.First)<b>+</b></text>,
+        { Folders.Count: > 1 } => @<text>@BubbleOf(stretch.First)<i></i>@BubbleOf(stretch.Last)</text>,
+        _ => BubbleOf(stretch.First)
+    };
+
+    private RenderFragment BubbleOf(Folder folder) => new Bubble(folder.Type, folder.Level, null, null, Mix).Drawn(L);
+}

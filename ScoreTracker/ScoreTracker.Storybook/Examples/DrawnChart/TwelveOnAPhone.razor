@@ -1,0 +1,6 @@
+<ol class="pg-draw pg-three" aria-label="The draw">
+    @foreach (var card in SampleDraw.Twelve)
+    {
+        <DrawnChart Chart="card" Mix="Mix" Fate="@(card == SampleDraw.GoodNight ? ChartFate.Protected : card == SampleDraw.Paradoxx ? ChartFate.Vetoed : ChartFate.Open)" />
+    }
+</ol>

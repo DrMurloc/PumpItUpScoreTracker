@@ -29,7 +29,10 @@ public enum FeatureToggle
     OpenBoard,
 
     [FeatureToggleInfo("Sessions as a skyline")]
-    Skyline
+    Skyline,
+
+    [FeatureToggleInfo("New Chart Randomizer", Adr = "ADR-007-pql.md")]
+    Randomizer
 }
 
 [AttributeUsage(AttributeTargets.Field)]

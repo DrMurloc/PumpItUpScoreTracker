@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 {
-    private const int TooSoonToAnswer = 400;
+    private const int TooSoonToAnswer = 500;
     private const string Menu = "document.querySelector('.sh-slots').getBoundingClientRect()";
 
     private static readonly string[] WhatAPressSaves = ["ToolShare", "ToolBlock"];

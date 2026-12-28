@@ -1,0 +1,37 @@
+<style>
+.pg-code{display:grid;gap:1rem;justify-items:center;width:15rem;max-width:100%;margin-inline:auto}
+.pg-sizes{display:flex;flex-wrap:wrap;align-items:end;gap:1.5rem}
+.pg-sizes>figure{margin:0;display:grid;gap:.375rem}
+.pg-sizes figcaption{padding:0;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted)}
+.pg-wide{width:11rem;max-width:100%}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.QrCode.ALink)" Title="Point a phone’s camera at it. The link stands beside it, for whoever is on that phone already." />
+
+<Section Title="How long an address can be">
+    <p>A longer address has smaller squares. 134 letters are the most, and of a longer one nothing is drawn.</p>
+    <div class="pg-sizes">
+        @foreach (var letters in new[] { 53, 78, 106, 134 })
+        {
+            <figure><div class="pg-wide"><QrCode Address="@Long(letters)" Label="@($"An address of {letters} letters")" /></div><figcaption>@letters letters</figcaption></figure>
+        }
+    </div>
+</Section>
+
+<Section Title="On every theme">
+    <p>Dark on light everywhere, with the edge a camera needs. Turned round, many phones can’t read it.</p>
+    <EachMix Context="mix"><div class="pg-wide"><QrCode Address="@Long(79)" Label="An address" /></div></EachMix>
+</Section>
+
+@code {
+    private static string Long(int letters) => "https://piuscores.arroweclip.se/".PadRight(letters, 'x');
+
+    internal static readonly Playground Playground = new(typeof(QrCode), new("Address") { Start = "https://piuscores.arroweclip.se/Communities" }, new("Label") { Start = "Code for this community" })
+    {
+        Around = (square, _) => @<div class="pg-wide">@square</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<div style="width:140px"><QrCode Address="https://piuscores.arroweclip.se/Communities" Label="Code for this community" /></div>;
+}

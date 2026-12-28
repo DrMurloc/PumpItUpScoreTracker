@@ -22,7 +22,7 @@
         <span class="top">
             @if (OnOpen.HasDelegate)
             {
-                <button type="button" class="name" aria-pressed="@(Item.Picked ? "true" : "false")" translate="no" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Named</button>
+                <button type="button" class="name" aria-pressed="@(Item.List?.IsOfADraw == true ? null : Item.Picked ? "true" : "false")" translate="no" @onclick="() => OnOpen.InvokeAsync(Item.Chart)">@Named</button>
             }
             else
             {

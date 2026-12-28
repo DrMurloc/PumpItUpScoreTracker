@@ -1,0 +1,19 @@
+<div class="pg-match">
+    <Button Icon="IconName.Shuffle" OnClick="Deal">Deal three</Button>
+    <ol class="pg-draw" aria-label="The draw">
+        @foreach (var (card, at) in _cards.Select((card, at) => (card, at)))
+        {
+            <DrawnChart @key="(card, _deal)" Chart="card" Mix="Mix" Number="at + 1" Turns="at" />
+        }
+    </ol>
+</div>
+
+@code {
+    private static readonly Chart[][] _hands = [[SampleDraw.IoliteSky, SampleDraw.GoodNight, SampleDraw.Chimera], [SampleDraw.SpookyMacaron, SampleDraw.Paradoxx, SampleCharts.Odin]];
+
+    private int _deal;
+
+    private Chart[] _cards => _hands[_deal % _hands.Length];
+
+    private void Deal() => _deal++;
+}

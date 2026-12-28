@@ -1,0 +1,335 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("The browser lights the bars under the finger, and the page hears of it once, when it lifts. A page that uses it hands over counts and does the filtering: the map knows no chart. For one folder alone there’s `FolderPicker`.")]
+@attribute [AnswersKey("Tab", "To the bars, at the first one that’s lit, and on. With odds it goes through the signs on the bars, and where levels are out of sight to the arrows.")]
+@attribute [AnswersKey("← →", "The folder beside it.")]
+@attribute [AnswersKey("↑ ↓", "The row above or below, at the nearest level.")]
+@attribute [AnswersKey("Home, End", "The first and the last folder of the row.")]
+@attribute [AnswersKey("Space", "Turns the folder on or off.")]
+@attribute [AnswersKey("Shift + arrows, Home, End", "A span, from where Shift was first held until it’s let go.")]
+@attribute [AnswersKey("Escape", "Breaks a stroke or a span off.")]
+@attribute [AnswersKey("1 2", "With `OnNumber`: 12 cards.")]
+@attribute [AnswersKey("+ −", "With odds: one part more or fewer.")]
+@attribute [AnswersKey("Enter", "With `OnEnter`: whatever the page does then.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-levelmap" aria-label="@L["Levels"]" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.LevelsScript]" data-hears="@Heard" data-holds="@CodesOf(Held)" data-has="@string.Join(' ', _rows.Select(row => row.Place))" data-rows="@RowsInUse"
+         data-suggested="@Suggested.When()" data-slim="@Slim.When()" data-folded="@Folded.When()" data-spread="@Shown.Word()" data-spreads="@SpreadChanged.HasDelegate.When()" data-peeking="@Peeking.When()" data-types="@OnNumber.HasDelegate.When()" data-enters="@OnEnter.HasDelegate.When()"
+         style="--levels:@_highest" @onlevelspicked="Hearing" @onoddspicked="HearingOdds">
+    @{
+        var parts = LitOnTheMap.Select(PartsOf).DefaultIfEmpty(1).ToArray();
+        var odds = Shown == CardSpread.Odds ? new OddsNow(parts.Sum(), parts.Max()) : null;
+        _entry = _counts.Keys.FirstOrDefault(IsLit, _counts.Keys.FirstOrDefault());
+    }
+    <div class="top">
+        @if (Start != null)
+        {
+            <div class="start">@Start</div>
+        }
+        <div class="says">
+            @if (Opens == null)
+            {
+                <p class="count" data-one="@ChartsIn("{0} chart", "{0}")" data-many="@Many">@Count</p>
+            }
+            else
+            {
+                <button type="button" class="count" commandfor="@Opens" command="show-modal" data-one="@ChartsIn("{0} chart", "{0}")" data-many="@Many">@Count@IconArt.Draw(IconName.Next)</button>
+            }
+            @if (_rows.Count > 0)
+            {
+                <p class="reading" aria-hidden="true" data-span="@L["{0} to {1}"]" data-players="@L["{0} to {1} players"]" data-alone="@L["Library: {0} players"]" data-none="@L["No {0} there"]"><span class="ends">@PictureFor(_rows[0].Folders[0].Folder)<i></i>@PictureFor(_rows[0].Folders[0].Folder)</span><b></b></p>
+            }
+        </div>
+        @if (SpreadChanged.HasDelegate)
+        {
+            <div class="spread" role="group" aria-label="@L["How the cards are spread over the levels"]">
+                <button type="button" aria-pressed="@(Shown == CardSpread.OneEach ? "true" : "false")" disabled="@(!CanSpread)" @onclick="() => SpreadAsync(CardSpread.OneEach)">@L["1 each"]</button>
+                <button type="button" aria-pressed="@(Shown == CardSpread.Odds ? "true" : "false")" disabled="@(!CanSpread)" @onclick="() => SpreadAsync(CardSpread.Odds)">@L["Odds"]</button>
+            </div>
+        }
+        @if (End != null)
+        {
+            <div class="end">@End</div>
+        }
+    </div>
+    @if (_rows.Count > 0)
+    {
+        <div class="field">
+            @if (OnWhole.HasDelegate)
+            {
+                <button type="button" class="signs" aria-label="@L["Randomizer: All levels"]" @onclick="OnWhole">@foreach (var row in _rows) {<span class="ring" data-row="@row.Place" aria-hidden="true">@row.Letters</span>}</button>
+            }
+            @foreach (var row in _rows)
+            {
+                @Name(row, row.Place == Players ? Turns : "name")
+            }
+            @if (_highest > 0)
+            {
+                <div class="strip">
+                    <div class="lanes">
+                        @foreach (var row in _rows.Where(row => row.Place != Players))
+                        {
+                            @Lane(row, 1, _highest, odds)
+                        }
+                        <div class="spine" aria-hidden="true">@foreach (var level in Enumerable.Range(1, _highest)) {<span @key="level" data-level="@level">@level</span>}</div>
+                    </div>
+                </div>
+                <button type="button" class="go" data-go="-4" data-local aria-label="@L["Lower levels"]">@IconArt.Draw(IconName.Previous)</button>
+                <button type="button" class="go" data-go="4" data-local aria-label="@L["Higher levels"]">@IconArt.Draw(IconName.Next)</button>
+            }
+            @if (_rows.FirstOrDefault(row => row.Place == Players) is { } players)
+            {
+                var (fewest, most) = (players.Folders[0].Folder.Level ?? 0, players.Folders[^1].Folder.Level ?? 0);
+                <div class="coop" style="--levels:@(most - fewest + 1)">
+                    <div class="lanes">
+                        @Lane(players, fewest, most, odds)
+                        <div class="spine" aria-hidden="true">@foreach (var many in Enumerable.Range(fewest, most - fewest + 1)) {<span @key="many" data-players="@many">×@many</span>}</div>
+                    </div>
+                    @Name(players, "name")
+                </div>
+            }
+        </div>
+        @if (OnEnter.HasDelegate)
+        {
+            <p class="piu-hide" id="@_keys">@L["Arrow keys go from level to level. Space turns one on or off, Shift with an arrow takes a span, a digit sets how many cards there are, Enter draws."]</p>
+        }
+        <div class="peek" hidden data-one="@ChartsIn("{0} chart", "{0}")" data-many="@L["{0} charts"]" data-out="@(LeftOutBy == null ? null : L["{0} of {1} left out: {2}", "{0}", "{1}", LeftOutBy])">@PictureFor(_rows[0].Folders[0].Folder)<span><b></b><small class="out"></small><small class="another">@L["In another bucket"]</small></span></div>
+    }
+</section>
+
+@code {
+    private const string Players = "coop";
+    private const string Turns = "name turns";
+    private const int FewestSpread = 2;
+    private const int MostCards = 30;
+    private const int MostParts = 99;
+
+    private readonly string _keys = $"levels-{Guid.NewGuid():N}"[..15];
+    private readonly Pick<IReadOnlySet<Folder>> _lit = new();
+    private readonly Pick<IReadOnlyDictionary<Folder, int>> _odds = new();
+
+    private IReadOnlyList<Row> _rows = [];
+    private Dictionary<Folder, FolderCount> _counts = [];
+    private HashSet<Folder> _others = [];
+    private int _highest;
+    private int _most;
+    private int _heard;
+    private int? _before;
+    private Folder _entry;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which rows there can be, what the lower one is called, and which pictures.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every folder that has a chart, with how many it has and how many are left. The map ends at the highest of them, and a row without any isn’t there.")]
+    public IReadOnlyList<FolderCount> Folders { get; set; } = [];
+
+    [Parameter]
+    [Says("The folders that are in. Empty while no level is asked for: then all of them are lit, and the first stroke or press takes the place of all.")]
+    public IReadOnlySet<Folder> Lit { get; set; } = new HashSet<Folder>();
+
+    [Parameter]
+    [Says("Nobody has picked what’s lit: the first stroke or press takes its place, in every row.")]
+    public bool Suggested { get; set; }
+
+    [Parameter]
+    [Says("One row of bars, for the rows in use, on a map under 832 px. What a stroke lights stands over the thumb. From 832 it’s always the whole map.")]
+    public bool Slim { get; set; }
+
+    [Parameter]
+    [Says("Only the line with the number, at every width.")]
+    public bool Folded { get; set; }
+
+    [Parameter]
+    [Says("How cards are dealt over the levels: `Together`, `OneEach` or by `Odds`. It counts while 2 to 30 folders are lit.")]
+    public CardSpread Spread { get; set; }
+
+    [Parameter]
+    [Says("The parts of each folder. One that isn’t in it has one part.")]
+    public IReadOnlyDictionary<Folder, int> Odds { get; set; } = new Dictionary<Folder, int>();
+
+    [Parameter]
+    [Says("What the page’s other groups ask for, dashed, each with its number of cards once.")]
+    public IReadOnlyList<LevelGroup> Others { get; set; } = [];
+
+    [Parameter]
+    [Says("The numbers are those of a filter that’s only looked at. The number at the start says so in color, and what it’s a part of.")]
+    public bool Peeking { get; set; }
+
+    [Parameter]
+    [Says("The page’s filters in words, “Arcade only, Not passed”: why some charts of a bar are left out.")]
+    public string? LeftOutBy { get; set; }
+
+    [Parameter]
+    [Says("The `Id` of the Dialog behind the number. Without it the number is only a number.")]
+    public string? Opens { get; set; }
+
+    [Parameter]
+    [Says("Before the number: a line of its own, and from 832 px beside it, as wide as you make it.")]
+    public RenderFragment? Start { get; set; }
+
+    [Parameter]
+    [Says("At the end of the number’s line. It steps aside while a stroke is on its way.")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("A stroke, a press or a span is over: all that’s lit now.")]
+    public EventCallback<IReadOnlySet<Folder>> LitChanged { get; set; }
+
+    [Parameter]
+    [Says("“1 each” or “Odds” was pressed. Without it they aren’t there.")]
+    public EventCallback<CardSpread> SpreadChanged { get; set; }
+
+    [Parameter]
+    [Says("A bar got a part more or fewer: the parts of everything that’s lit. One fewer than one turns the level off, and that’s `LitChanged`.")]
+    public EventCallback<IReadOnlyDictionary<Folder, int>> OddsChanged { get; set; }
+
+    [Parameter]
+    [Says("A number from 1 to 30 was typed on a bar.")]
+    public EventCallback<int> OnNumber { get; set; }
+
+    [Parameter]
+    [Says("Enter was pressed on a bar.")]
+    public EventCallback OnEnter { get; set; }
+
+    [Parameter]
+    [Says("The signs beside the one row were pressed: show the whole map. Without it there are no signs, and the bars have all the room.")]
+    public EventCallback OnWhole { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlySet<Folder> Held => _lit.Or(Lit);
+
+    private int? Heard => RendererInfo.IsInteractive ? _heard : null;
+
+    private EventCallback<LevelsPickedEventArgs> Hearing => EventCallback.Factory.Create<LevelsPickedEventArgs>(this, HearAsync);
+
+    private EventCallback<OddsPickedEventArgs> HearingOdds => EventCallback.Factory.Create<OddsPickedEventArgs>(this, HearAsync);
+
+    private IReadOnlyList<Folder> LitOnTheMap => _counts.Keys.Where(Held.Contains).ToArray();
+
+    private bool CanSpread => LitOnTheMap.Count is >= FewestSpread and <= MostCards;
+
+    private CardSpread Shown => CanSpread ? Spread : CardSpread.Together;
+
+    private int Charts => Folders.Where(folder => IsLit(folder.Folder)).Sum(folder => folder.Left);
+
+    private string RowsInUse => string.Join(' ', _rows.Where(row => row.Folders.Any(folder => IsLit(folder.Folder))).Select(row => row.Place));
+
+    private string Many => Peeking && _before is { } before && Charts <= before ? L["{0} of {1} charts", "{0}", before.ToString("N0")] : L["{0} charts"];
+
+    protected override void OnParametersSet()
+    {
+        _rows = ChartTypeCategories.CategoriesFor(Mix).Select(category => category.TypeOn(Mix)).Select(type => new Row(PlaceOf(type), type, Folders.Where(folder => folder.Folder.Type == type).OrderBy(folder => folder.Folder.Level).ToArray())).Where(row => row.Folders.Count > 0).ToArray();
+        _counts = _rows.SelectMany(row => row.Folders).ToDictionary(folder => folder.Folder);
+        _others = Others.SelectMany(group => group.Levels).ToHashSet();
+        _highest = _rows.Where(row => row.Place != Players).SelectMany(row => row.Folders).Max(folder => folder.Folder.Level) ?? 0;
+        _most = Math.Max(1, _counts.Values.Select(folder => folder.All).DefaultIfEmpty().Max());
+        if (!Peeking) _before = Charts;
+    }
+
+    private async Task HearAsync(LevelsPickedEventArgs pick)
+    {
+        _heard = pick.Number;
+        if (pick.To is { } to)
+        {
+            var lit = to.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Folder.From).Where(_counts.ContainsKey).ToHashSet();
+            if (lit.Count > 0 && (Suggested || !lit.SetEquals(Held))) await _lit.TellAsync(lit, LitChanged);
+        }
+
+        if (pick.Typed is >= 1 and <= MostCards) await OnNumber.InvokeAsync(pick.Typed.Value);
+        if (pick.Enters) await OnEnter.InvokeAsync();
+    }
+
+    private async Task HearAsync(OddsPickedEventArgs pick)
+    {
+        var (folder, lit) = (Folder.From(pick.Folder), LitOnTheMap);
+        if (Shown != CardSpread.Odds || !lit.Contains(folder)) return;
+        var parts = PartsOf(folder) + Math.Sign(pick.By);
+        if (parts < 1) await _lit.TellAsync(lit.Where(each => each != folder).ToHashSet(), LitChanged);
+        else if (parts <= MostParts) await _odds.TellAsync(lit.ToDictionary(each => each, each => each == folder ? parts : PartsOf(each)), OddsChanged);
+    }
+
+    private Task SpreadAsync(CardSpread to) => SpreadChanged.InvokeAsync(Spread == to ? CardSpread.Together : to);
+
+    private bool IsLit(Folder folder) => Held.Count == 0 || Held.Contains(folder);
+
+    private int PartsOf(Folder folder) => _odds.Or(Odds).GetValueOrDefault(folder, 1);
+
+    private static string CodesOf(IEnumerable<Folder> folders) => string.Join(' ', folders.OrderBy(folder => folder.Type.Category()).ThenBy(folder => folder.Level).Select(folder => folder.Code));
+
+    private string ChartsIn(string words, string number) => L[words].Value.Replace("{0}", number);
+
+    private static string PlaceOf(ChartType type) => type switch
+    {
+        ChartType.CoOp => Players,
+        ChartType.Single => "s",
+        _ => "d"
+    };
+
+    private RenderFragment PictureFor(Folder folder) => new Bubble(folder.Type, folder.Level, null, null, Mix).Drawn(L);
+
+    private RenderFragment Count
+    {
+        get
+        {
+            var around = (Charts == 1 ? L["{0} chart"].Value : Many).Split("{0}");
+            return @<text><span>@around[0]</span><b>@Charts.ToString("N0")</b><span>@around[^1]</span></text>;
+        }
+    }
+
+    private RenderFragment Name(Row row, string look) => @<button type="button" class="@look" data-row="@row.Place" data-local="@((look == Turns).When())" aria-pressed="@(row.Folders.Any(folder => IsLit(folder.Folder)) ? "true" : "false")"><span class="ring" aria-hidden="true">@row.Letters</span><span>@LevelWords.OfARow(row.Type, L)</span></button>;
+
+    private RenderFragment Lane(Row row, int from, int to, OddsNow? odds) => @<div @key="row.Place" class="lane" data-row="@row.Place" data-first="@from" data-name="@LevelWords.OfARow(row.Type, L)" role="group" aria-label="@LevelWords.OfARow(row.Type, L)">
+        @foreach (var folder in Enumerable.Range(from, to - from + 1).Select(level => new Folder(row.Type, level)))
+        {
+            @if (_counts.TryGetValue(folder, out var count))
+            {
+                @Column(count, odds)
+            }
+            else
+            {
+                <span @key="folder" class="col"></span>
+            }
+        }
+        @foreach (var (group, at) in Others.Select((group, at) => (group, at)).Where(each => each.group.Levels.Any(level => level.Type == row.Type)))
+        {
+            <span @key="at" class="other" data-group="@at" data-levels="@CodesOf(group.Levels.Where(level => level.Type == row.Type))" aria-hidden="true" hidden>@group.Cards</span>
+        }
+    </div>;
+
+    private RenderFragment Column(FolderCount count, OddsNow? odds)
+    {
+        var (folder, isLit, isOther) = (count.Folder, IsLit(count.Folder), _others.Contains(count.Folder));
+        var parts = isLit ? PartsOf(folder) : 0;
+        var tall = odds == null ? (double)count.All / _most : (double)parts / odds.Most;
+        var full = odds == null ? (double)count.Left / Math.Max(1, count.All) : 1;
+        var charts = count.Left == count.All ? ChartsIn(count.All == 1 ? "{0} chart" : "{0} charts", count.All.ToString("N0")) : L["{0} of {1} charts", count.Left.ToString("N0"), count.All.ToString("N0")];
+        var percent = odds == null || !isLit ? null : $"{Math.Round(100.0 * parts / odds.All, MidpointRounding.AwayFromZero)}%";
+        var aloud = string.Join(", ", new[] { new Bubble(folder.Type, folder.Level, null, null, Mix).Aloud(L), charts, percent, isOther && !isLit ? L["In another bucket"].Value : null }.OfType<string>());
+        var name = folder.Type == ChartType.CoOp ? $"{folder.Level}" : folder.ToString();
+        return @<span @key="folder" class="col" data-folder="@folder.Code" data-other="@isOther.When()" style="@FormattableString.Invariant($"--tall:{tall:0.####};--in:{full:0.####}")">
+            <button type="button" class="bar" tabindex="@(folder == _entry ? 0 : -1)" aria-pressed="@(isLit ? "true" : "false")" aria-describedby="@(OnEnter.HasDelegate ? _keys : null)" data-left="@count.Left" data-all="@count.All" data-name="@name" data-pic="@GamePictures.Bubble(Mix, folder.Type, folder.ToString())"><span class="piu-hide">@aloud</span><span class="n" aria-hidden="true" data-none="@((count.Left == 0).When())">@(odds == null ? count.Left.ToString("N0") : percent)</span><span class="box"><i></i></span></button>
+            @if (Shown == CardSpread.OneEach)
+            {
+                <span class="give" aria-hidden="true">1</span>
+            }
+            else if (odds != null)
+            {
+                <span class="steps"><button type="button" data-by="1" aria-label="@($"{name}: {L["Library: More"]}")">@IconArt.Draw(IconName.Add)</button><button type="button" data-by="-1" aria-label="@($"{name}: {L["Less"]}")">@IconArt.Draw(IconName.Less)</button></span>
+            }
+        </span>;
+    }
+
+    private sealed record Row(string Place, ChartType Type, IReadOnlyList<FolderCount> Folders)
+    {
+        public string Letters => Type == ChartType.CoOp ? "C" : Type.GetShortHand();
+    }
+
+    private sealed record OddsNow(int All, int Most);
+}
