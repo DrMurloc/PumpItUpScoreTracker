@@ -230,5 +230,5 @@ public sealed class SessionsImportTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private static Task<int> LitAsync(IPage page) => page.EvaluateAsync<int>("() => [...document.querySelectorAll('[data-sn-live] .piu-skyline .own > i')].filter(light => light.style.visibility === 'inherit').length");
 
-    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button, [data-sn-offline]");
+    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button");
 }

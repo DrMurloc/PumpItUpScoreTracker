@@ -54,7 +54,7 @@
         </div>
     }
     <section class="sn-hero" aria-label="@L["Everything passed so far"]">
-        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="At" Live="LightsUp" Load="@(_streets.Count == 0 ? Load.First : Load.Ready)" Busy="@(Run is { HasBegunSaving: false })" OnPick="Tells" inert="@(IsRunning ? "" : null)" />
+        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="At" Live="LightsUp" Load="@(IsRunning && _streets.Count == 0 ? Load.First : Load.Ready)" Busy="@(Run is { HasBegunSaving: false })" OnPick="Tells" inert="@(IsRunning ? "" : null)" />
         <div class="sn-line">
             @if (Run is not { New: 0 } || At > 0)
             {
