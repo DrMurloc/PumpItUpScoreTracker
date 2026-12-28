@@ -10,13 +10,13 @@ claims:
 A community tool reads players' scores through the v2 API with its tool key, and it reads only the players who share
 with it. A player shares with a tool in one of two ways: by connecting to it directly, from the Community Tools
 directory or a tool's invite page, or by sharing with all tools, which follows their Public profile setting on
-`/Account` and `/Setup`. This spec states which players a tool may read, what a tool needs before it may take
-players, what connecting, disconnecting and blocking do, which tools can read a given player, the two API reads that
-list and describe a tool's players, what merging or deleting an account does to the tools it made, and the one-time
+`/Account`, `/Setup` and `/Communities`. This spec states which players a tool may read, what a tool needs before it may
+take players, what connecting, disconnecting and blocking do, which tools can read a given player, the two API reads
+that list and describe a tool's players, what merging or deleting an account does to the tools it made, and the one-time
 notice that told players about Community Tools. The pages where a player connects and reviews their access, the
 developer console, a tool's listing and the maker ban, PIUGame session mode, webhooks, and the credentials and
-conventions every API call follows have their own specs. The tools themselves, and what they do with what they read,
-are not described here.
+conventions every API call follows have their own specs. The tools themselves, and what they do with what they read, are
+not described here.
 
 ## Requirements
 
@@ -46,11 +46,11 @@ and lifting the ban MUST give it back every player the table allows, since the b
 
 ### Requirement: SHARE-002 Sharing with all tools follows the profile; a direct connection does not
 A player MUST NOT share with all tools until it is turned on for them, so a new account, which starts private (see
-VISIBLE-001), shares with no tool. Sharing with all tools MUST be turned on and off as ACCOUNT-009 and SETUP-007
-state: making the profile public on `/Account` or `/Setup` turns it on, making it private there turns it off, and the
-switch a public profile carries on `/Account` and on `/CommunityTools` (see TOOLDIR-018) sets it either way. A direct
-connection MUST hold whatever the player's profile, and a tool that reads a player MUST be told of the profile as the
-table says.
+VISIBLE-001), shares with no tool. Sharing with all tools MUST be turned on and off as ACCOUNT-009 and SETUP-007 state:
+making the profile public on `/Account`, on `/Setup` or from `/Communities` (see CMAP-018) turns it on, making it
+private on `/Account` or `/Setup` turns it off, and the switch a public profile carries on `/Account` and on
+`/CommunityTools` (see TOOLDIR-018) sets it either way. A direct connection MUST hold whatever the player's profile, and
+a tool that reads a player MUST be told of the profile as the table says.
 
 | The player's profile | What a tool that reads them is told |
 |---|---|

@@ -1,0 +1,16 @@
+<AskBar Title="@(IsCountry ? L["You’re not on the map yet."] : L["Where in the United States?"])" CanWait="CanWait" OnNotNow="OnNotNow" data-cm-asks>
+    <ChildContent>@(IsCountry ? L["Pick your country, and your light comes on."] : L["Pick your state, and your light goes on there."])</ChildContent>
+    <Action><Button Kind="Kind.Primary" Size="LibrarySize.Small" Href="@Href" Opens="@(Href == null ? HomeDialog.Name : null)">@L.NameOf(Step)</Button></Action>
+</AskBar>
+
+@code {
+    [Parameter] [EditorRequired] public HomeStep Step { get; set; }
+
+    [Parameter] public string? Href { get; set; }
+
+    [Parameter] public bool CanWait { get; set; }
+
+    [Parameter] public EventCallback OnNotNow { get; set; }
+
+    private bool IsCountry => Step == HomeStep.Country;
+}

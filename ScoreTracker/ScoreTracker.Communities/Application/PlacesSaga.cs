@@ -29,8 +29,8 @@ internal sealed class PlacesSaga(ICommunityRepository communities, CommunityFind
                     await mediator.Send(new LeaveCommunityCommand(place, account.UserId), cancellationToken);
 
         foreach (var place in home)
-            if (Places.Named(place) is { IsCountry: false })
-                await PutInBigRegionOrState(place, account.UserId, cancellationToken);
+            if (finder.IsLive || Places.Named(place) is { IsCountry: false })
+                await PutInPlace(place, account.UserId, cancellationToken);
             else
                 await PutIn(place, account.UserId, cancellationToken);
     }
@@ -56,7 +56,7 @@ internal sealed class PlacesSaga(ICommunityRepository communities, CommunityFind
         await mediator.Send(new JoinCommunityCommand(name, null, userId), cancellationToken);
     }
 
-    private async Task PutInBigRegionOrState(string place, Guid userId, CancellationToken cancellationToken)
+    private async Task PutInPlace(string place, Guid userId, CancellationToken cancellationToken)
     {
         if (await communities.FindPlace(place, cancellationToken) is not { } name)
         {

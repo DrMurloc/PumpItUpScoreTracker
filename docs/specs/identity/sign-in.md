@@ -211,14 +211,15 @@ page's Logout button MUST link to it.
 - **THEN** they are signed out and land on `/Login`
 
 ### Requirement: SIGNIN-012 A sign-in carries the profile as it was when it was made
-A sign-in MUST carry the account's username, Public setting, game tag, avatar and country as they stood when it was
-made, and a page that shows the signed-in player's own username or Public setting from their sign-in - the chart comment
-box's posting line among them - MUST show that copy; `/Account` MUST show the account as it is stored. `GET
+A sign-in MUST carry the account's username, Public setting, game tag, avatar, country and state as they stood when it
+was made, and a page that shows the signed-in player's own username or Public setting from their sign-in - the chart
+comment box's posting line among them - MUST show that copy; `/Account` MUST show the account as it is stored. `GET
 Logout/Refresh` MUST re-make the browser's sign-in from the account as it stands, and MUST answer `400` when the browser
-is not signed in. Saving the username, country or Public setting on `/Account` or `/Setup`, and pinning an avatar or
-going Back to Auto, MUST refresh the sign-in of the browser they are made in, from the next page it loads, a save on
-`/Account` standing even when that refresh fails; any other browser MUST keep its older copy until it signs in again or
-makes one of those saves itself.
+is not signed in. Saving the username, country, state or Public setting on `/Account` or `/Setup`, or a country, a state
+or going public from `/Communities` (see CMAP-017, CMAP-018), and pinning an avatar or going Back to Auto, MUST refresh
+the sign-in of the browser they are made in, from the next page it loads, a save on `/Account` or `/Communities`
+standing even when that refresh fails; any other browser MUST keep its older copy until it signs in again or makes one
+of those saves itself.
 
 #### Scenario: a rename made on another device
 - **GIVEN** PlayerOne is signed in on a phone and a laptop as "PlayerOne"

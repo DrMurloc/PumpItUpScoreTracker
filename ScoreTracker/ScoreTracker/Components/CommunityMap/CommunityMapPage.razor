@@ -26,7 +26,7 @@
                 <PageHead Title="@L["Communities"]" Note="@(answers.IsDark ? L["No sessions recorded yet."].Value : null)" Actions="@(answers.Reader == null ? null : MakesOne)">
                     <ChildContent>@if (!answers.IsDark) {<p class="piu-lede" data-cm-lede></p>}</ChildContent>
                 </PageHead>
-                <YoursRow Answers="answers" />
+                <YoursRow Answers="answers" IsAskedQuietly="_isAskedQuietly" OnNotNow="AskQuietlyAsync" />
                 <div class="cm-stats">
                     <StatPicks T="string" Label="@L["What lights the map"]" Items="@(answers.IsDark ? [] : answers.Stats.Select(stat => new Choice<string>(stat.ToString(), "")).ToArray())" Value="@(nameof(ActivityStat.Played))" data-cm-stats>
                         <Covers><span data-cm-covers></span></Covers>
@@ -39,7 +39,7 @@
                     </StatPicks>
                 </div>
                 <div class="cm-world">
-                    <LightMap Label="@L["Where people play"]" Places="_places" World="@AtTheFoot(answers.World)" Communities="_communities" Legend="Legend" Inside="@_inside?.Key" You="@Home" data-cm-map />
+                    <LightMap Label="@L["Where people play"]" Places="_places" World="@AtTheFoot(answers.World)" Communities="_communities" Legend="Legend" Inside="@_inside?.Key" You="@YourLight" Waiting="Waiting" data-cm-map />
                 </div>
                 <div class="cm-now" data-cm-now>
                     @foreach (var group in answers.Groups.Where(group => group.Kind == GroupKind.World || group.Counted.Players > 0))
@@ -61,6 +61,8 @@
             @if (answers.Reader != null)
             {
                 <CreateDialog OnCreated="ShowNewAsync" />
+                <HomeDialog Answers="answers" StartsOpen="SetsHome" OnNotNow="AskQuietlyAsync" OnSaved="ShowYourLightAsync" />
+                <GoPublicDialog Reader="answers.Reader" OnPublic="ShowYourHomeAsync" />
             }
         }
     </PageFrame>
@@ -78,28 +80,28 @@
     private string _words = "";
     private string? _joining;
     private bool _hasScript;
+    private bool _isAskedQuietly;
 
     [Parameter] public string? Place { get; set; }
+
+    [Parameter] public bool SetsHome { get; set; }
 
     private LightLegend Legend => new(L["Communities: today"], L["Communities: last 7 days"], L["Communities: before"]);
 
     private RenderFragment MakesOne => @<Button Icon="IconName.Add" Opens="@CreateDialog.Name" data-cm-make>@L["Create Community"]</Button>;
 
-    private string? Home
-    {
-        get
-        {
-            var homes = _answers!.Places.Where(place => place.IsYourHome).ToLookup(place => place.Kind, place => place.Key);
-            var country = homes[GroupKind.Country].FirstOrDefault();
-            return homes[GroupKind.State].FirstOrDefault() ?? (country == Places.UnitedStates ? MapGroup.NotSetKey : country);
-        }
-    }
+    private string? YourLight => _answers!.Asks == HomeStep.State ? MapGroup.NotSetKey : _answers.YourHome;
+
+    private WaitingLight? Waiting => _answers!.Asks is { } asked
+        ? new WaitingLight(L.NameOf(asked), HomeDialog.Name) { AlsoInside = asked == HomeStep.State ? Places.UnitedStates : null }
+        : null;
 
     protected override async Task OnInitializedAsync()
     {
         await ReadAsync();
         _words = JsonSerializer.Serialize(MapWords.Of(_answers!.Stats, L), JsonSerializerOptions.Web);
         _inside = _answers.OnTheMap.FirstOrDefault(place => place.Inside.Count > 0 && string.Equals(place.Key, Place, StringComparison.OrdinalIgnoreCase));
+        _isAskedQuietly = _answers.Asks != null && await UiSettings.GetSetting(HomeQuestion.NotNowSettingKey) != null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -153,6 +155,21 @@
     {
         await ReadAsync(answers => answers.Communities.FirstOrDefault(community => community.IsYourOwn && community.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Key);
         Toasts.Say(L["{0} is yours. Its first light is you.", name]);
+    }
+
+    private async Task ShowYourLightAsync()
+    {
+        await ReadAsync(_ => null);
+        var me = _answers!.Reader!;
+        Toasts.Say(me.State is { } state ? L["{0} is your state, and your light is on there.", state.Name] : L["{0} is your country, and your light is on there.", me.Country]);
+    }
+
+    private Task ShowYourHomeAsync() => ReadAsync(answers => answers.Groups.Any(group => group.Key == answers.YourHome) ? answers.YourHome : null);
+
+    private async Task AskQuietlyAsync()
+    {
+        _isAskedQuietly = true;
+        await UiSettings.SetSetting(HomeQuestion.NotNowSettingKey, "true");
     }
 
     private string? RankingOf(MapGroup group) => group.Kind == GroupKind.World && Features.IsOn(FeatureToggle.Leaderboards) ? LeaderboardsFrame.Rankings : group.Ranking;

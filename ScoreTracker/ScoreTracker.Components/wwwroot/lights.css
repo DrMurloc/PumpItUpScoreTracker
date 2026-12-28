@@ -71,7 +71,7 @@
 .piu-facefield li>button:focus-visible>.piu-face{outline:3px solid var(--ring);outline-offset:3px}
 .piu-facefield[data-lines]>ul{display:grid;height:auto}
 .piu-facefield[data-lines]>ul>li{position:static;translate:none;animation:none}
-.piu-facefield[data-lines] li>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.25rem .75rem;width:100%;padding:.5rem;border-radius:var(--round-3);text-align:start}
+.piu-facefield[data-lines] li>button{display:grid;grid-template-columns:auto auto minmax(min-content,1fr);align-items:center;gap:.25rem .75rem;width:100%;padding:.5rem;border-radius:var(--round-3);text-align:start}
 .piu-facefield[data-lines] li>button>.piu-face{grid-row:1/3;opacity:1;outline:0;box-shadow:0 0 0 1px var(--line-strong)}
 .piu-facefield[data-lines] li>[data-v="1"]>.piu-face{box-shadow:0 0 0 2px var(--lit),0 0 1rem color-mix(in srgb,var(--lit) 60%,transparent)}
 .piu-facefield[data-lines] li>[data-v="2"]>.piu-face{box-shadow:0 0 0 2px var(--hue-6),0 0 1.5rem var(--lit)}

@@ -142,7 +142,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync("PlayerOne");
         await Expect(Session.Locator("[data-cm-gains]")).ToHaveTextAsync("21 new passes · 1 upscore");
         await Expect(RowOf("PlayerOne").Locator(".place")).ToHaveTextAsync("1");
-        await Expect(Stat("Titles")).ToHaveTextAsync("+2 Communities: titles");
+        await Expect(Stat("Titles")).ToHaveTextAsync("+2 titles");
         await Stat("Titles").ClickAsync();
         await Expect(Face("PlayerOne")).ToHaveAttributeAsync("data-v", "1");
         await Expect(Face("PlayerTwo")).ToHaveAttributeAsync("data-v", "0");
@@ -213,8 +213,8 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
             for (var i = 0; i < 5; i++) await days.PressAsync("ArrowLeft");
             await Expect(Late).ToHaveCountAsync(1);
             await Expect(Late.Locator("[data-cm-did]")).ToHaveTextAsync("5 new passes");
-            await Expect(Stat("Played")).ToHaveTextAsync("1 Communities:  played (one)");
-            await Expect(Stat("Passes")).ToHaveTextAsync("+5 Communities:  passes");
+            await Expect(Stat("Played")).ToHaveTextAsync("1 played");
+            await Expect(Stat("Passes")).ToHaveTextAsync("+5 passes");
             await Expect(Session.Locator("[data-cm-gains]")).ToHaveTextAsync("5 new passes");
             await Stat("Titles").ClickAsync();
             await Expect(_page.Locator("[data-cm-feed]")).ToHaveTextAsync("No titles that day.");
@@ -243,7 +243,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
             await Expect(_page.Locator("#components-reconnect-modal.components-reconnect-hide")).ToHaveCountAsync(1, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
 
             await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToContainTextAsync("Top charts");
-            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("Communities: No scores in this mix yet");
+            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("No scores in this mix yet");
         });
     }
 
@@ -294,7 +294,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
 
             await RowOf("PlayerOne").Locator(".open").PressAsync("Enter");
             await Expect(RowOf("PlayerOne").Locator(".cm-open")).ToContainTextAsync("Top charts");
-            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("Communities: No scores in this mix yet");
+            await Expect(RowOf("PlayerOne").Locator(".piu-empty")).ToHaveTextAsync("No scores in this mix yet");
         });
     }
 
@@ -348,7 +348,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.SetViewportSizeAsync(750, 740);
         await _page.WaitForFunctionAsync("() => { const field = document.querySelector('.piu-facefield'); return field.querySelector('canvas').style.width === `${field.clientWidth}px`; }");
         await Expect(Stat("Passes")).ToHaveAttributeAsync("aria-pressed", "true");
-        await Expect(Session.Locator("[data-cm-did]")).ToHaveTextAsync("Communities: +21 passes");
+        await Expect(Session.Locator("[data-cm-did]")).ToHaveTextAsync("+21 passes");
     }
 
     [Fact]
@@ -509,8 +509,8 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Stat("Folders").ClickAsync();
         await days.FocusAsync();
         for (var i = 0; i < 5; i++) await days.PressAsync("ArrowLeft");
-        await Expect(feed).ToHaveTextAsync("Communities: 1 played (one)");
-        await Expect(Stat("Played")).ToHaveTextAsync("1 Communities:  played (one)");
+        await Expect(feed).ToHaveTextAsync("1 played");
+        await Expect(Stat("Played")).ToHaveTextAsync("1 played");
         await Stat("Folders").ClickAsync();
         await Expect(feed).ToHaveTextAsync("+1 folder cleared");
         await Stat("Titles").ClickAsync();
@@ -542,6 +542,24 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Expect(Late.First.Locator(".piu-player > .name")).ToHaveTextAsync(name);
         Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+    }
+
+    [Theory]
+    [InlineData("ko-KR", "이 시리즈에는 아직 점수가 없습니다")]
+    [InlineData("it-IT", "Ancora nessun punteggio in questo Mix")]
+    public async Task OnAPhoneTheNoteWrapsAndTheNameBesideItDoesNot(string culture, string note)
+    {
+        _players["KiwiIguana84"] = await fixture.Seed.SeedUserAsync("KiwiIguana84");
+        await fixture.Seed.SeedCommunityAsync("Small Crew", "Public", _players["PlayerOne"], In("PlayerOne", "PlayerTwo", "KiwiIguana84"));
+        await fixture.Seed.SeedCultureAsync(_players["NIGHTJAR"], culture);
+        await OpenABrowserAsync(390, 844);
+        await SignInAsync("NIGHTJAR");
+        await OpenAsync("Small Crew");
+
+        var line = Field.Locator("li > button", new LocatorLocatorOptions { HasText = "KiwiIguana84" });
+        await Expect(line.Locator(".note")).ToHaveTextAsync(note);
+        Assert.Equal(1, await line.Locator(".name > [translate]").EvaluateAsync<int>("name => { const words = document.createRange(); words.selectNodeContents(name); return words.getClientRects().length; }"));
+        Assert.Equal(390, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
     }
 
     [Fact]

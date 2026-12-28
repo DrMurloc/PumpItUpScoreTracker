@@ -30,7 +30,7 @@ else
                 {
                     <MemberRow @key="member.Here.User.Id" Member="member" Answers="Answers" IsNear="@(at < AtFirst || Near.Contains(member.Here.User.Id))" OnAct="act => DoAsync(member, act)" />
                 }
-                <li class="cm-none" data-cm-nobody hidden="@(_roster.Count > 0)">@L["Nobody by that name."]</li>
+                <li class="cm-none" data-cm-nobody hidden="@(_roster.Count > 0)">@(_roster.Count == 0 && Answers.OnlyMembersSee ? L["Only members see who plays here."] : L["Nobody by that name."])</li>
             </ul>
             <div class="cm-more"><Button Kind="Kind.Quiet" hidden="true" data-local data-cm-more /></div>
             @if (CanLeave)
@@ -185,13 +185,13 @@ else
         switch (act)
         {
             case MemberAct.Promote:
-                return RunAsync(() => new PromoteMemberCommand(Community.Name, id, Community.DefaultAdminPermissions), L["Could not promote this member."]);
+                return RunAsync(() => new PromoteMemberCommand(Community.Name, id, Community.DefaultAdminPermissions), L["Communities: Could not promote this member."]);
             case MemberAct.Demote:
-                return RunAsync(() => new DemoteMemberCommand(Community.Name, id), L["Could not demote this admin."]);
+                return RunAsync(() => new DemoteMemberCommand(Community.Name, id), L["Communities: Could not demote this admin."]);
             case MemberAct.Unmute:
                 return RunAsync(() => new LiftCommentRestrictionCommand(_commentsIn!.Value, id), L["Could not lift the mute."]);
             case MemberAct.Unban:
-                return RunAsync(() => new UnbanMemberCommand(Community.Name, id), L["Could not unban this member."], MemberChange.People);
+                return RunAsync(() => new UnbanMemberCommand(Community.Name, id), L["Communities: Could not unban this member."], MemberChange.People);
             case MemberAct.Ban:
                 return SendAsync(() => new BanMemberCommand(Community.Name, id), MemberChange.People);
             default:
@@ -215,7 +215,7 @@ else
     private Task SetPermissionsAsync(Guid member)
     {
         var permissions = _permissions;
-        return RunAsync(() => new SetMemberPermissionsCommand(Community.Name, member, permissions), L["Could not update permissions."]);
+        return RunAsync(() => new SetMemberPermissionsCommand(Community.Name, member, permissions), L["Communities: Could not update permissions."]);
     }
 
     private Task MuteAsync(Guid member)
@@ -224,14 +224,14 @@ else
         return RunAsync(() => new RestrictCommentingCommand(_commentsIn!.Value, member, reason), L["Could not mute this member."]);
     }
 
-    private Task MakeCreatorAsync(Guid member) => RunAsync(() => new TransferCommunityOwnershipCommand(Community.Name, member), L["Could not transfer the community."]);
+    private Task MakeCreatorAsync(Guid member) => RunAsync(() => new TransferCommunityOwnershipCommand(Community.Name, member), L["Communities: Could not transfer the community."]);
 
-    private Task SetPrivacyAsync(CommunityPrivacyType privacy) => RunAsync(() => new SetCommunityPrivacyCommand(Community.Name, privacy), L["Could not change privacy."]);
+    private Task SetPrivacyAsync(CommunityPrivacyType privacy) => RunAsync(() => new SetCommunityPrivacyCommand(Community.Name, privacy), L["Communities: Could not change privacy."]);
 
-    private Task SetLanguageAsync(string? culture) => RunAsync(() => new SetCommunityLanguageCommand(Community.Name, culture), L["Could not set the language."]);
+    private Task SetLanguageAsync(string? culture) => RunAsync(() => new SetCommunityLanguageCommand(Community.Name, culture), L["Communities: Could not set the language."]);
 
     private Task SetDefaultAsync((CommunityPermission Permission, bool IsOn) turned) =>
-        RunAsync(() => new SetDefaultAdminPermissionsCommand(Community.Name, PermissionSwitches.With(Community.DefaultAdminPermissions, turned)), L["Could not update default permissions."]);
+        RunAsync(() => new SetDefaultAdminPermissionsCommand(Community.Name, PermissionSwitches.With(Community.DefaultAdminPermissions, turned)), L["Communities: Could not update default permissions."]);
 
     private Task CreateLinkAsync(DateOnly? until) => TryAsync(() => InTurnAsync(async () =>
     {

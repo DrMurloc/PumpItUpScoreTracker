@@ -98,7 +98,7 @@ is read.
 | Scores tracked | every player's record on every chart of every mix (see BEST-001), the seasons' own copies not counted |
 | Players | every account, private ones and ones waiting for the account purge (see PURGE-001) included |
 | Countries | the different countries set on those accounts |
-| Communities | every community except the country communities, private ones included |
+| Communities | every community except the places (see PLACE-001), private ones included |
 
 #### Scenario: a private player counts
 - **GIVEN** PlayerOne, whose profile is private and whose country is Peru, created their account seven hours ago, and no other account has Peru
