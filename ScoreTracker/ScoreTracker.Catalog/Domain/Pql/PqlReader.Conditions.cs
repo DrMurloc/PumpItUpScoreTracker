@@ -268,7 +268,7 @@ internal sealed partial class PqlReader
 
     private PqlValue? ReadOneValueOf(PqlField field)
     {
-        return _pieces.Count == 0 ? null : Try(() => ReadValue(field, PqlOp.Is, isInAList: false));
+        return _pieces.Count == 0 || Ends(_pieces[0]) ? null : Try(() => ReadValue(field, PqlOp.Is, isInAList: false));
     }
 
     private PqlNode ReadWithoutAField(PqlPiece piece, PqlSign? sign)

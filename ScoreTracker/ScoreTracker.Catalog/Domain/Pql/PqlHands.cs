@@ -80,10 +80,15 @@ internal sealed partial class PqlHands(PqlContext context)
         if (trace.Field.HoldsNames) return MayBecomeAnotherName(trace, text[..place]);
         if (trace.Field.Kind == PqlKind.Level)
             return trace.Values.LastOrDefault() is { } value &&
-                   (value.Last ?? value.First).Level is { } level && level.Number is null or < 10;
+                   TheOneWrittenLast(value).Level is { } level && level.Number is null or < 10;
         var decimals = last.Written.Split('.').Skip(1).FirstOrDefault()?.Length ?? 0;
         return trace.Field.Kind == PqlKind.Number && char.IsAsciiDigit(text[place - 1]) &&
                (decimals == 0 || decimals < trace.Field.Decimals);
+    }
+
+    private static PqlAtom TheOneWrittenLast(PqlValue value)
+    {
+        return value.Ends is { } ends && ends.First.To > ends.Last.To ? value.First : value.Last ?? value.First;
     }
 
     private PqlSource Source(string text)

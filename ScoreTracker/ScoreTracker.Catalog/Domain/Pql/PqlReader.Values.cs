@@ -541,7 +541,8 @@ internal sealed partial class PqlReader
         }
 
         SeekTo(end);
-        return new PqlValue(PqlAtom.Of(_source.Written(piece.From, end)));
+        var words = _source.Written(piece.From, end).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return new PqlValue(PqlAtom.Of(string.Join(' ', words)));
     }
 
     private (string Written, int End)? ARealNameAt(PqlField field, int at, bool isInAList)
