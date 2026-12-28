@@ -65,12 +65,12 @@ CATALOG-002) they hold no rows.
 
 | Board | A public player's best is on it when they are |
 |---|---|
-| World | in World (see CMTY-012) |
+| World | anybody, a member of the World community or not (see CMTY-015) |
 | Region | a member of the viewer's country community (see CMTY-013) |
 | Community | a member of the community picked (see CHARTLB-006) |
 | Rivals | one of the viewer's rivals, or the viewer (see CHARTLB-013) |
-| Competitive Peers | in World and a competitive peer on the chart's type (see RATING-009) |
-| PUMBILITY peers | in World and one of the viewer's PUMBILITY peers, or the viewer (see CHARTLB-014) |
+| Competitive Peers | a competitive peer on the chart's type (see RATING-009) |
+| PUMBILITY peers | one of the viewer's PUMBILITY peers, or the viewer (see CHARTLB-014) |
 | Official board | (no PIU Scores rows: the chart's mirrored official board, see CHARTLB-011) |
 | Lowest Passing | (their lowest passing score instead, see CHARTLB-017) |
 
@@ -243,7 +243,7 @@ carry the asterisk, whatever its name.
 
 ### Requirement: CHARTLB-013 The Rivals board
 The Rivals board MUST rank the viewer's rivals' scores on the chart (see RIVAL-017), board-only rivals'
-mirrored scores among them, together with the viewer's own best where the viewer is in World. Where some of the
+mirrored scores among them, together with the viewer's own best where the viewer is public. Where some of the
 viewer's rivals on the mix have no row on the chart, it MUST read "{n} more rivals have not played this." under the
 rows, after the official note (see CHARTLB-012) and joined to it by " · " when both show.
 
@@ -254,8 +254,8 @@ rows, after the official note (see CHARTLB-012) and joined to it by " · " when 
 - **AND** reads "3 more rivals have not played this."
 
 ### Requirement: CHARTLB-014 The PUMBILITY peers board
-The PUMBILITY peers board MUST rank, among the bests of the players in World, those of the viewer's PUMBILITY peers on
-the chart's type (see PMBPLAY-007) and the viewer's own, together with each board-player peer's
+The PUMBILITY peers board MUST rank, among public players' bests, those of the viewer's PUMBILITY peers on the
+chart's type (see PMBPLAY-007) and the viewer's own, together with each board-player peer's
 mirrored score on the chart. Who the peers are MUST be read the first time the board is chosen and kept until another
 chart or mix is shown. An empty board for a viewer with no PUMBILITY peers MUST read "You have no PUMBILITY peers for
 this type yet — a pool of 20 charts lights them up."

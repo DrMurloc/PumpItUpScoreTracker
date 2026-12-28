@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
@@ -7,11 +8,20 @@ namespace ScoreTracker.Catalog.Infrastructure;
 
 internal sealed class EFExternalChartAliasRepository : IExternalChartAliasRepository
 {
+    private static readonly TimeSpan AliasesKept = TimeSpan.FromDays(1);
+
+    private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFExternalChartAliasRepository(IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFExternalChartAliasRepository(IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
     {
         _factory = factory;
+        _cache = cache;
+    }
+
+    private static string AliasesKey(string source)
+    {
+        return $"{nameof(EFExternalChartAliasRepository)}_ByChart_{source}";
     }
 
     public async Task SaveAliases(string source, IEnumerable<ExternalChartAlias> aliases,
@@ -43,6 +53,7 @@ internal sealed class EFExternalChartAliasRepository : IExternalChartAliasReposi
             }
 
         await database.SaveChangesAsync(cancellationToken);
+        _cache.Remove(AliasesKey(source));
     }
 
     public async Task<IReadOnlyList<ExternalChartAlias>> GetAliases(string source,
@@ -60,16 +71,21 @@ internal sealed class EFExternalChartAliasRepository : IExternalChartAliasReposi
     public async Task<ExternalChartAlias?> GetAliasForChart(string source, Guid chartId,
         CancellationToken cancellationToken = default)
     {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return (await _cache.Keep(AliasesKey(source), AliasesKept, () => ReadAliasesByChart(source),
+            cancellationToken)).GetValueOrDefault(chartId);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, ExternalChartAlias>> ReadAliasesByChart(string source)
+    {
+        await using var database = await _factory.CreateDbContextAsync();
         var notFound = ExternalAliasStatus.NotFound.ToString();
-        var entity = await database.Set<ExternalChartAliasEntity>()
-            .Where(e => e.Source == source && e.ChartId == chartId && e.Status != notFound)
-            .OrderBy(e => e.ExternalKey)
-            .FirstOrDefaultAsync(cancellationToken);
-        return entity == null
-            ? null
-            : new ExternalChartAlias(entity.ExternalKey, entity.ChartId,
-                Enum.Parse<ExternalAliasStatus>(entity.Status), entity.LastCheckedAt);
+        return (await database.Set<ExternalChartAliasEntity>()
+                .Where(e => e.Source == source && e.ChartId != null && e.Status != notFound)
+                .OrderBy(e => e.ExternalKey)
+                .ToArrayAsync())
+            .GroupBy(e => e.ChartId!.Value, e => new ExternalChartAlias(e.ExternalKey, e.ChartId,
+                Enum.Parse<ExternalAliasStatus>(e.Status), e.LastCheckedAt))
+            .ToDictionary(g => g.Key, g => g.First());
     }
 
     public async Task ResolveAlias(string source, string externalKey, Guid chartId, DateTimeOffset resolvedAt,
@@ -93,5 +109,6 @@ internal sealed class EFExternalChartAliasRepository : IExternalChartAliasReposi
         entity.Status = ExternalAliasStatus.Manual.ToString();
         entity.LastCheckedAt = resolvedAt;
         await database.SaveChangesAsync(cancellationToken);
+        _cache.Remove(AliasesKey(source));
     }
 }

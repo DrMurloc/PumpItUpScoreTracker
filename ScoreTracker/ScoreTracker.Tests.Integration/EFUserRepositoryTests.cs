@@ -47,6 +47,27 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheAccountsBehindGameTagsAreTheOnesTheDatabaseWouldFindItself()
+    {
+        foreach (var tag in new[] { "MURLOC #1234", "murloc#1234", " Two Words #7", "KIM#0001", "NONAME#9", " ", "", null })
+        foreach (var isPublic in new[] { true, false })
+        {
+            var id = await _seed.SeedUserAsync(tag == "NONAME#9" ? " " : null, isPublic);
+            await using var writing = await _fixture.DbContextFactory.CreateDbContextAsync();
+            await writing.User.Where(u => u.Id == id).ExecuteUpdateAsync(u => u.SetProperty(x => x.GameTag, tag));
+        }
+
+        var asked = new[] { "Murloc#1234", "twowords# 7", "kim#0001", "NOBODY#1" };
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var bySql = await database.User.Where(u => u.GameTag != null &&
+                asked.Select(t => t.Replace(" ", "")).Contains(u.GameTag.Replace(" ", "")))
+            .Select(u => u.Id).ToArrayAsync();
+
+        Assert.Equal(8, bySql.Length);
+        Assert.Equal(bySql.Order(), (await BuildRepository().GetUsersByGameTags(asked)).Select(u => u.Id).Order());
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKPAGE-012")]
     public async Task WhoIsFromACountryAreThePublicAccountsThatHaveIt()
     {
@@ -307,6 +328,49 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
 
         Assert.Equal(new Dictionary<string, string> { ["theme"] = "dark" },
             await BuildRepository().GetUserUiSettings(userId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CURMIX-006")]
+    [Trait("Verifies", "LANG-004")]
+    [Trait("Verifies", "NAV-009")]
+    [Trait("Verifies", "ACCOUNT-014")]
+    public async Task SettingsAreReadOnceAndASavedOrClearedOneIsThereForTheNextPage()
+    {
+        var (userId, stranger) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var watch = new ReadWatch();
+        var site = new EFUserRepository(watch.On(_fixture), new MemoryCache(new MemoryCacheOptions()));
+        await site.SaveUserUiSetting(userId, "Universal__CurrentMix", "Phoenix");
+        Assert.Equal("Phoenix", (await site.GetUserUiSettings(userId))["universal__currentmix"]);
+
+        watch.Reads.Clear();
+        Assert.Equal("Phoenix", (await site.GetUserUiSettings(userId))["Universal__CurrentMix"]);
+        Assert.Empty(watch.Reads);
+        Assert.Empty(await site.GetUserUiSettings(stranger));
+
+        await site.SaveUserUiSetting(userId, "Universal__CurrentMix", "Phoenix2");
+        Assert.Equal("Phoenix2", (await site.GetUserUiSettings(userId))["Universal__CurrentMix"]);
+        await site.ClearUserUiSetting(userId, "Universal__CurrentMix");
+        Assert.Empty(await site.GetUserUiSettings(userId));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "ACCOUNT-014")]
+    public async Task ASaveThePlayerLeftOnceItWasWrittenIsThereForTheNextPageToo(bool hasSettingsAlready)
+    {
+        var userId = await _seed.SeedUserAsync();
+        if (hasSettingsAlready) await BuildRepository().SaveUserUiSetting(userId, "TierLists__Level", "20");
+        var memory = new MemoryCache(new MemoryCacheOptions());
+        var site = new EFUserRepository(_fixture.DbContextFactory, memory);
+        Assert.Equal(hasSettingsAlready ? 1 : 0, (await site.GetUserUiSettings(userId)).Count);
+        var left = new SqlWatch { AfterChange = _ => throw new CutOffException() };
+
+        await Record.ExceptionAsync(() =>
+            new EFUserRepository(left.On(_fixture), memory).SaveUserUiSetting(userId, "TierLists__Level", "21"));
+
+        Assert.Equal("21", (await site.GetUserUiSettings(userId))["TierLists__Level"]);
     }
 
     [Theory]

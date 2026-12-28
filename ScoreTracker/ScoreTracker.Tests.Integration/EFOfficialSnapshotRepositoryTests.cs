@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
@@ -21,7 +22,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
+    private EFOfficialSnapshotRepository Snapshots() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
     private EFOfficialRecordRepository Records() => new(_fixture.DbContextFactory);
     private EFOfficialPlayerIdentityRepository Identity() => new(_fixture.DbContextFactory);
 
@@ -72,6 +74,29 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         Assert.Equal(second.snapshotId, latest!.Id);
         Assert.NotEqual(first.snapshotId, latest.Id);
         Assert.Null(phoenix);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SWEEP-011")]
+    public async Task TheLatestWeekIsReadOnceAndASealedOneIsTheCurrentWeekFromTheNextRead()
+    {
+        var ct = CancellationToken.None;
+        var watch = new ReadWatch();
+        var snapshots = new EFOfficialSnapshotRepository(watch.On(_fixture), new MemoryCache(new MemoryCacheOptions()));
+        Assert.Null(await snapshots.GetLatestSealed(MixEnum.Phoenix2, ct));
+        Assert.Null(await snapshots.GetLatestSealed(MixEnum.Phoenix, ct));
+        watch.Reads.Clear();
+        Assert.Null(await snapshots.GetLatestSealed(MixEnum.Phoenix2, ct));
+        Assert.Empty(watch.Reads);
+
+        foreach (var week in new[] { Week1, Week2 })
+        {
+            var run = await snapshots.CreateRun(MixEnum.Phoenix2, false, week, ct);
+            await snapshots.Seal(run, week.AddMinutes(41), ct);
+            Assert.Equal(run, (await snapshots.GetLatestSealed(MixEnum.Phoenix2, ct))!.Id);
+        }
+
+        Assert.Null(await snapshots.GetLatestSealed(MixEnum.Phoenix, ct));
     }
 
     [Fact]

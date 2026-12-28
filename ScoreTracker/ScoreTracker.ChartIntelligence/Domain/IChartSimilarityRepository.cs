@@ -4,7 +4,7 @@ namespace ScoreTracker.ChartIntelligence.Domain;
 
 internal interface IChartSimilarityRepository
 {
-    Task ReplaceEdges(MixEnum mix, Guid chartId, IReadOnlyList<ChartSimilarityEdge> edges,
+    Task ReplaceEdges(MixEnum mix, IReadOnlyDictionary<Guid, IReadOnlyList<ChartSimilarityEdge>> edgesByChart,
         DateTimeOffset computedAt, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ChartSimilarityEdge>> GetEdges(MixEnum mix, Guid chartId,

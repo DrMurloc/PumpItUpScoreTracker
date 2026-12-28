@@ -482,7 +482,7 @@ internal sealed class RecapSaga :
     {
         var charts = (await _charts.GetCharts(mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
-        var activeUserIds = await _scores.GetActiveUserIds(mix, DateTimeOffset.MinValue, cancellationToken);
+        var activeUserIds = await _scores.GetUsersWithRecords(mix, SeasonId.AllTime, cancellationToken);
         var allStats = (await _stats.GetStats(mix, activeUserIds, cancellationToken)).ToArray();
         var users = (await _users.GetUsers(activeUserIds, cancellationToken)).ToDictionary(u => u.Id);
         var weeklyRows = (await _weekly.GetAllPlacings(mix, cancellationToken)).ToArray();
@@ -532,7 +532,7 @@ internal sealed class RecapSaga :
 
     private sealed record SharedInputs(
         IReadOnlyDictionary<Guid, Chart> Charts,
-        IReadOnlySet<Guid> ActiveUserIds,
+        IReadOnlyList<Guid> ActiveUserIds,
         PlayerStatsRecord[] AllStats,
         IReadOnlyDictionary<Guid, User> Users,
         IReadOnlyDictionary<Guid, string> UserNames,

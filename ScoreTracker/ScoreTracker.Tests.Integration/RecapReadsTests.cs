@@ -1,5 +1,6 @@
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.CompositionRoot;
@@ -74,7 +75,8 @@ public sealed class RecapReadsTests : IAsyncLifetime
         await _site.GetRequiredService<IPlayerHistoryRepository>().WriteHistory(MixEnum.Phoenix2,
             new PlayerRatingRecord(player, Played, 17, 17, 17, 0, 12), CancellationToken.None);
 
-        var boards = new EFOfficialSnapshotRepository(_fixture.DbContextFactory);
+        var boards = new EFOfficialSnapshotRepository(_fixture.DbContextFactory,
+            new MemoryCache(new MemoryCacheOptions()));
         var tag = (await boards.EnsurePlayers(MixEnum.Phoenix2, new[] { ("OURS#1", (Uri?)null) }, Played,
             CancellationToken.None)).Single();
         await new EFOfficialPlayerIdentityRepository(_fixture.DbContextFactory).LinkPlayer(MixEnum.Phoenix2, "OURS#1",
