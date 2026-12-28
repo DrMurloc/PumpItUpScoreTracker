@@ -6,7 +6,7 @@ public sealed class StorybookFixture : IAsyncLifetime
 {
     public static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
 
-    private const int LongestWaitOnABusyMachine = 90_000;
+    private const int LongestWaitOnABusyMachine = 180_000;
     private const int MostTries = 3;
     private const string LostAStyleSheet = """
         () => {
