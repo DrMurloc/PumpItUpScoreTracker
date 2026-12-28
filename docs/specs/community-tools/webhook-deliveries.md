@@ -154,11 +154,11 @@ try of that delivery MUST carry the same id in `X-PIU-Delivery-Id` and in `deliv
 - **THEN** it carries `X-PIU-Delivery-Id` `d-4f819c0e21ab` and the body's `deliveryId` is `d-4f819c0e21ab`
 
 ### Requirement: DELIVERY-008 How a server's answer is read
-Every try MUST be one request, sent on where the server's answer redirects it, MUST wait up to 10 seconds for the
-answer and MUST record its outcome as the table says, together with the try's number and the HTTP status code when the server answered. Of the answer's body no
-more than its first 500 characters MUST be read. A delivery MUST count as delivered on its
-first try that is recorded as delivered, and every other outcome but `RefusedTarget` MUST count as a failure to retry
-(see DELIVERY-010).
+Every try MUST be one request, sent on where the server's answer redirects it, MUST wait up to 10 seconds for the answer
+and MUST record its outcome as the table says, together with the try's number and the HTTP status code when the server
+answered. Of the answer's body no more than its first 500 characters MUST be read. A delivery MUST count as delivered on
+its first try that is recorded as delivered, and every other outcome but `RefusedTarget` MUST count as a failure to
+retry (see DELIVERY-010).
 
 | What happened | Recorded as |
 |---|---|
