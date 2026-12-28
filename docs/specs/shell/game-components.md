@@ -196,7 +196,8 @@ the ladder MUST NOT press what it lies on when it lifts, and MUST leave no frame
 
 ### Requirement: GAMELIB-028 A deck is a reel or a ladder by its width alone
 A deck MUST be a reel, with bars over it, on a page under 600 pixels wide, and from 600 a ladder with a line for each
-level that has a chart, and none for a level without one. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
+level that has a chart, and none for a level without one. Both MUST say the same about every chart, its difficulty
+bubble and the bubble's glow included, and with a group of people picked the places and numbers in a deck, of
 a week's charts or of a month's boards, MUST be the group's. A change of width MUST keep the open chart and MUST NOT
 load anything.
 
