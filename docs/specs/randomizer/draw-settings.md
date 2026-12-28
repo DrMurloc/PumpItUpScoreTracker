@@ -18,16 +18,16 @@ row (see CHANNEL-014) and the Added in row (see VERSION-008).
 ## Requirements
 
 ### Requirement: DRAWSET-001 Every draw picks from one mix, by these rules
-Every draw MUST pick its charts by the rules in this spec, from one mix only: the charts that mix holds (see
-CATALOG-004), each at that mix's level, and never a chart the mix does not hold. The draws in the table MUST all pick
-this way; how each one builds its settings is its own spec's.
+Every draw in the table MUST pick its charts by the rules in this spec, from one mix only: the charts that mix holds
+(see CATALOG-004), each at that mix's level, and never a chart the mix does not hold. How each one builds its settings
+is its own spec's. `/piu random` with a preset MUST deal the preset's plan instead (see DRAWPLAN-001, RANDAPI-011).
 
 | Draw | Its mix |
 |---|---|
 | Randomize on `/ChartRandomizer` | the settings panel's Mix (see DRAWSET-002) |
 | A tournament match's New match and Redraw | the mix of the preset or settings it draws from (see TDRAW-004, TDRAW-009) |
 | `GET api/charts/random` and `GET api/v2/charts/random` | the mix the request names, Phoenix when a v1 request names none (see RANDAPI-001) |
-| `/piu random` | the mix the command or its saved settings name, Phoenix 2 when neither does (see RANDAPI-009, RANDAPI-011) |
+| `/piu random` without a preset | the mix the command names, Phoenix 2 when it names none (see RANDAPI-009) |
 
 #### Scenario: a chart the mix dropped
 - **GIVEN** PlayerOne's settings panel is on Phoenix 2, and a D24 the catalog lists on Phoenix but not on Phoenix 2 would pass every setting
