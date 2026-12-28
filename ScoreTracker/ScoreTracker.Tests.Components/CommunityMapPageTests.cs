@@ -297,7 +297,7 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
     }
 
     [Theory]
-    [InlineData(17_737.55, "Your PUMBILITY is 17,737.")]
+    [InlineData(17_737.55, "Your PUMBILITY is 17,738.")]
     [InlineData(0, null)]
     [Trait("Verifies", "CMAP-009")]
     public void WorldsCardHasTheReadersPumbilityWhenThereIsAny(double pumbility, string? says)

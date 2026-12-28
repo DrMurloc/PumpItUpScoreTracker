@@ -39,7 +39,7 @@
     }
     else
     {
-        <p class="line"><span data-cm-line></span>@if (YourPumbility is { } pumbility) {<span class="yours">@pumbility[0]<b>@Math.Floor(Answers.YourPlaceInWorld!.Figure).ToString("N0")</b>@pumbility[1]</span>}</p>
+        <p class="line"><span data-cm-line></span>@if (YourPumbility is { } pumbility) {<span class="yours">@pumbility[0]<b>@Answers.YourPlaceInWorld!.Figure.ToString("N0")</b>@pumbility[1]</span>}</p>
     }
     @if (Group.Kind != GroupKind.World)
     {
