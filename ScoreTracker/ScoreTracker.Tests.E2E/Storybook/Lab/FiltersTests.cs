@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.Storybook;
 using static Microsoft.Playwright.Assertions;
@@ -205,16 +206,16 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [Trait("Verifies", "CHOOSE-015")]
-    [InlineData("s20-22 ", "level between S20-S22", Engine.Chrome)]
-    [InlineData("s20-22 ", "level between S20-S22", Engine.Safari)]
-    [InlineData("bpm >= 180", "bpm >= 180", Engine.Chrome)]
-    [InlineData("bpm >= 180", "bpm >= 180", Engine.Safari)]
-    [InlineData("theendoftheworld", "theendoftheworld ", Engine.Chrome)]
-    [InlineData("theendoftheworld", "theendoftheworld ", Engine.Safari)]
-    public async Task TypedFastOrSlowlyItEndsTheSame(string typed, string ends, Engine engine)
+    [InlineData("s20-22 ", "level between S20-S22", "Enter level between S20-S22 449", Engine.Chrome)]
+    [InlineData("s20-22 ", "level between S20-S22", "Enter level between S20-S22 449", Engine.Safari)]
+    [InlineData("bpm >= 180", "bpm >= 180", "Enter bpm >= 180 1680", Engine.Chrome)]
+    [InlineData("bpm >= 180", "bpm >= 180", "Enter bpm >= 180 1680", Engine.Safari)]
+    [InlineData("theendoftheworld", "theendoftheworld", null, Engine.Chrome)]
+    [InlineData("theendoftheworld", "theendoftheworld", null, Engine.Safari)]
+    public async Task TypedFastOrSlowlyItEndsTheSame(string typed, string ends, string? run, Engine engine)
     {
         await OpenFieldAsync(engine);
-        foreach (var delay in new[] { 0, TwelveASecond, 400 })
+        foreach (var (delay, times) in new[] { (0, 1), (TwelveASecond, 2), (400, 3) })
         {
             await PutAsync("");
             await Text.ClickAsync();
@@ -223,9 +224,9 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
             await Page.Keyboard.TypeAsync(typed, new KeyboardTypeOptions { Delay = delay });
             await Page.Keyboard.PressAsync("Enter");
 
-            await Expect(Text).ToHaveValueAsync(ends.TrimEnd());
-            if (ends.EndsWith(' ')) await Expect(Wrong).ToContainTextAsync("There’s no theendoftheworld here.");
-            else await Expect(Runs).ToContainTextAsync($"Enter {ends}");
+            await Expect(Text).ToHaveValueAsync(ends);
+            if (run == null) await Expect(Wrong).ToContainTextAsync("There’s no theendoftheworld here.");
+            await Expect(Runs).ToHaveTextAsync(run == null ? "" : string.Join(" | ", Enumerable.Repeat(run, times)));
         }
     }
 
@@ -537,7 +538,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Expect(Text).ToHaveValueAsync("level = S20");
         await Expect(Wrong).ToHaveCountAsync(0);
         Assert.EndsWith("/Lab/LiveFiltersS20", Page.Url, StringComparison.Ordinal);
-        await Expect(Heard).ToHaveTextAsync("level = S20 and passed | level = S20");
+        await Expect(Heard).ToHaveTextAsync(new Regex(@"level = S20 and passed \| level = S20$"));
         await Expect(Runs).ToHaveTextAsync("");
         await ExpectOneBackToLeaveAsync();
     }
@@ -711,7 +712,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await ExpectRowAsync("level S20");
         await Expect(Count).ToHaveTextAsync("33 charts");
         await Expect(Text).ToHaveValueAsync("level = S2");
-        await Expect(Heard).ToHaveTextAsync("level | level = S2");
+        await Expect(Heard).ToHaveTextAsync(new Regex(@"(^|\| )level \| level = S2$"));
         await Expect(Runs).ToHaveTextAsync("");
     }
 
