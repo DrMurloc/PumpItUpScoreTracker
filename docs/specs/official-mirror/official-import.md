@@ -197,7 +197,8 @@ On every page whose live connection is up, a signed-in player's avatar in the ap
 "Importing scores…" from the first progress their official import reports after the page connects, on any mix and
 however it was started, until the import reports "Charts finished saving" or an error, and the menu's import and the
 player's own Sessions page MUST show it running for as long (see MENUIMP-011, SESSIMP-008); a page whose live
-connection is not up MUST show no dot (see PAGE-002).
+connection is not up MUST show no dot (see PAGE-002). The import MUST NOT wait for the browser of any page that shows
+the dot.
 
 #### Scenario: an import from the widget
 - **GIVEN** PlayerEleven started an import from the home page and opened `/Charts`
@@ -208,6 +209,11 @@ connection is not up MUST show no dot (see PAGE-002).
 - **GIVEN** PlayerEleven's avatar shows the pulsing dot
 - **WHEN** the import reports "Charts finished saving"
 - **THEN** the dot is gone
+
+#### Scenario: a page left on a sleeping phone
+- **GIVEN** PlayerEleven has a page open on a phone that went to sleep half an hour ago
+- **WHEN** they press Import on their computer
+- **THEN** the import begins reading at once, and ends when its scores are saved
 
 ### Requirement: IMPORT-013 Nothing else saves on a mix while it imports
 An official import MUST count as running on its mix from the moment a start is allowed (see IMPORT-010) until the
@@ -245,11 +251,11 @@ and "I understand — remember it" and Cancel; Cancel MUST remember nothing, and
 the explanation MUST NOT be shown to that account again. The login MUST be kept only once the official site has taken
 it (see IMPORT-009), on that device, in a form only PIU Scores can unlock, for that account alone. From then on an
 import from that device MUST ask for no login. When it cannot be remembered for any other reason the page MUST say
-"Could not save your password", and an import started with it MUST go on. Among the explanation's own sentences: "All
-three come together only for the split second you press Import — we decode it, log in for you, and immediately forget
-it. Your real password is never written down anywhere." and "Because a coded copy of your password lives on this
-device, please make sure your Pump It Up password is one you use only here — not the one that also opens your email or
-your bank."
+"Could not save your password", and an import started with it MUST go on. Neither remembering nor forgetting MUST wait
+for the browser of another page the player has open. Among the explanation's own sentences: "All three come together
+only for the split second you press Import — we decode it, log in for you, and immediately forget it. Your real
+password is never written down anywhere." and "Because a coded copy of your password lives on this device, please make
+sure your Pump It Up password is one you use only here — not the one that also opens your email or your bank."
 
 #### Scenario: remembering on a first visit
 - **GIVEN** PlayerFourteen has never remembered a password, has typed their PIUGAME login on their Sessions page, and has ticked the box and accepted the explanation
