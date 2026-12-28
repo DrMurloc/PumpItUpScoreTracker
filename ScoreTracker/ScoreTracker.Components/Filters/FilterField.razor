@@ -13,8 +13,8 @@
 @attribute [ReadsVariable("--list-wide", "46rem at most", "Set around it: how wide the list is there.")]
 @inject IStringLocalizer L
 
-<div @attributes="More" class="piu-filterfield" data-settles data-script="@Assets[LibraryFiles.Folder + LibraryFiles.FiltersScript]" data-bare="@Bare.When()" data-in-flow="@InFlow.When()" data-looks="@OnLook.HasDelegate.When()" data-hears="@RendererInfo.IsInteractive.When()"
-     data-puts="@_puts" data-put="@_put" data-answer="@_answer" @onfilterasked="Hearing" @onfilterasked:stopPropagation="true">
+<div @attributes="More" class="piu-filterfield" data-settles data-script="@Assets[LibraryFiles.Folder + LibraryFiles.FiltersScript]" data-bare="@Bare.When()" data-in-flow="@InFlow.When()" data-looks="@OnLook.HasDelegate.When()" data-live="@RendererInfo.IsInteractive.When()"
+     data-puts="@_puts" data-stands="@_put" data-answer="@_answer" @onfilterasked="Hearing" @onfilterasked:stopPropagation="true">
     <div class="frame">
         <div class="f-field"><div class="f-in">
             <div class="f-scroll">
@@ -186,7 +186,7 @@
     [Says("For a page’s own button: runs what stands there. False when it doesn’t run, and then the field says why and has the caret.")]
     public async Task<bool> RunAsync()
     {
-        if (!await AskAsync(new FilterQuestion(_text, _question.Caret) { Wish = FilterWish.Run, Finger = _question.Finger, Recent = _recent })) return false;
+        if (!await AskAsync(new FilterQuestion(_text, _question.Caret ?? _text.Length) { Wish = FilterWish.Run, Finger = _question.Finger, Recent = _recent })) return false;
         if (Now.IsWhole) await RunsAsync();
         else Tell(goesOn: true);
         StateHasChanged();
@@ -476,13 +476,7 @@
         </text>;
     }
 
-    private RenderFragment Row(FilterOffer offer, FilterOffers list, int? at)
-    {
-        var look = LookOf(offer, list);
-        return at is { } place
-            ? @<div @key="offer.Id" class="f-row" role="option" id="@($"{_id}-r{place}")" aria-selected="false" aria-checked="@(offer.IsTicked is { } ticked ? ticked ? "true" : "false" : null)" @attributes="look">@Inside(offer, list)</div>
-            : @<button type="button" @key="offer.Id" class="f-row" @attributes="look">@Inside(offer, list)</button>;
-    }
+    private RenderFragment Row(FilterOffer offer, FilterOffers list, int? at) => @<button type="button" @key="offer.Id" class="f-row" @attributes="LookOf(offer, list, at)">@Inside(offer, list)</button>;
 
     private static string? KindOf(OfferGroup group, FilterOffers list) => group.Offers.Any(offer => offer.IsAWay) ? "ways" : group.Offers.Any(offer => offer.IsAField) ? "fields" : group.Offers.Any(offer => IsReady(offer, list)) ? "ready" : null;
 
@@ -492,9 +486,11 @@
 
     private bool HasATip(FilterOffer offer, FilterOffers list) => list.Shape == FilterShape.Chips && !IsShort(list) && offer.Says != null;
 
-    private Dictionary<string, object> LookOf(FilterOffer offer, FilterOffers list)
+    private Dictionary<string, object> LookOf(FilterOffer offer, FilterOffers list, int? at)
     {
         var look = PressOf(offer);
+        if (at != null) (look["role"], look["id"], look["tabindex"], look["aria-selected"]) = ("option", $"{_id}-r{at}", "-1", "false");
+        if (at != null && offer.IsTicked is { } ticked) look["aria-checked"] = ticked ? "true" : "false";
         look["data-id"] = offer.Id;
         look["aria-label"] = Aloud(offer);
         if (LookNamed(offer, list) is { } name) look["data-is"] = name;

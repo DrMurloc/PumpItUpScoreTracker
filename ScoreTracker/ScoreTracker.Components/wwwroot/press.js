@@ -143,7 +143,7 @@
   Object.assign(PIU, { asks, standing, placeBy, goOn });
 })();
 (() => {
-  const HALF_A_SECOND = 500, NEAR = 24, STEP = 12, REACH = [-2, -1, 0, 1, 2], HOLDS = '[data-settles]', PRESSED = 'button, a, label, input, select, textarea, summary, [role=option]', BAR = '.piu-dock', IN_A_BAR = `${BAR}, ${BAR} > .in, ${BAR} > .in > :is(.main, .side)`;
+  const HALF_A_SECOND = 500, NEAR = 24, STEP = 12, REACH = [-2, -1, 0, 1, 2], HOLDS = '[data-settles]', PRESSED = 'button, a, label, input, select, textarea, summary', BAR = '.piu-dock', IN_A_BAR = `${BAR}, ${BAR} > .in, ${BAR} > .in > :is(.main, .side)`;
   const came = new WeakMap(); let first = null, isLost = false;
   const pressed = el => { const by = el?.closest?.(PRESSED) ?? null; return by?.closest('label')?.control ?? by; };
   const around = (x, y) => REACH.flatMap(down => REACH.map(across => pressed(document.elementFromPoint(x + across * STEP, y + down * STEP)))), stepsTo = far => Math.round(far / STEP) + REACH.at(-1);

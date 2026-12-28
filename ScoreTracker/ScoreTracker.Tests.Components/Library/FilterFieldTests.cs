@@ -320,12 +320,12 @@ public sealed class FilterFieldTests : ComponentTestBase
             return waiting[^1].Answer.Task;
         }, S20);
         await waiting[0].Answer.SetAndSettleAsync(SampleHelp.Answer(waiting[0].Question));
-        Assert.Equal((S20, "1"), (field.Find(".piu-filterfield").GetAttribute("data-put"), field.Find(".piu-filterfield").GetAttribute("data-puts")));
+        Assert.Equal((S20, "1"), (field.Find(".piu-filterfield").GetAttribute("data-stands"), field.Find(".piu-filterfield").GetAttribute("data-puts")));
 
         field.SetParametersAndRender(parameters => parameters.Add(each => each.Value, "level = S21"));
         await AskAsync(field, "level = S20 a", 13, put: 1);
 
-        Assert.Equal(("level = S21", "2"), (field.Find(".piu-filterfield").GetAttribute("data-put"), field.Find(".piu-filterfield").GetAttribute("data-puts")));
+        Assert.Equal(("level = S21", "2"), (field.Find(".piu-filterfield").GetAttribute("data-stands"), field.Find(".piu-filterfield").GetAttribute("data-puts")));
         Assert.Equal(["level = S20", "level = S21"], waiting.Select(each => each.Question.Text));
         Assert.Empty(_heard);
         Assert.Equal(S20, field.Find("textarea").GetAttribute("value"));

@@ -10,7 +10,7 @@ public sealed record FilterQuestion([property: Says("What stands there: at most 
     [Says("The word a press hit, or a bare place for the word there.")]
     public FilterPlace? Pressed { get; init; }
 
-    [Says("`Fits` at the caret, `Next` as if a space stood behind the last word, `List` for a list in any case, or `Run`.")]
+    [Says("`Fits` at the caret, `Next` as if a space stood behind the last word, `List` for a list in any case, or `Run`: then all of it is judged, and when it doesn’t run the list fits where it goes on.")]
     public FilterWish Wish { get; init; }
 
     [Says("Somebody presses with a finger: no row is lit, and what can come next is a list of its own.")]

@@ -73,6 +73,7 @@ public static partial class SampleHelp
         };
         if (question.Wish == FilterWish.Run) writes = help.IsWhole ? new FilterText(help.Whole, help.Whole.Length) : GoesOnAt(text, help);
         if (writes != null) help = help with { Text = writes.Text, Pieces = PiecesOf(writes.Text), Writes = writes, Ahead = help.IsWhole && question.Wish == FilterWish.Run ? "" : help.Ahead };
+        if (question.Wish == FilterWish.Run && !help.IsWhole) known = Answers.GetValueOrDefault(writes!.Text);
         var isAtItsEnd = caret == text.TrimEnd().Length || caret == text.Length || question.Wish == FilterWish.Run;
         return help with
         {
