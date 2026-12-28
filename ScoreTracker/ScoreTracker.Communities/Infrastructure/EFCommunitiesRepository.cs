@@ -416,7 +416,7 @@ namespace ScoreTracker.Communities.Infrastructure
 
         public async Task<bool> IsNamedLikeAPlace(Name name, CancellationToken cancellationToken)
         {
-            var (places, typed) = (JsonSerializer.Serialize(Places.All.Select(place => place.Name)), name.ToString());
+            var (places, typed) = (JsonSerializer.Serialize(Places.Names), name.ToString());
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             return await database.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM OPENJSON({places}) WITH ([Name] nvarchar(450) '$') AS place
@@ -467,10 +467,9 @@ namespace ScoreTracker.Communities.Infrastructure
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
             var communities = database.Set<CommunityEntity>();
-            var places = Places.All.Select(place => place.Name).ToArray();
             var renamed = new List<NewName>();
 
-            foreach (var community in await communities.Where(c => !c.IsRegional && places.Contains(c.Name))
+            foreach (var community in await communities.Where(c => !c.IsRegional && Places.Names.Contains(c.Name))
                          .ToArrayAsync(cancellationToken))
             {
                 var (again, name) = (1, PlayersCommunity.NamedLike(community.Name));

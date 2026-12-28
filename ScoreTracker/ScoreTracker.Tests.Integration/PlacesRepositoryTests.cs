@@ -410,6 +410,24 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
         Assert.Contains(player, (await Communities().GetCommunityByName(place, None))!.MemberIds);
     }
 
+    [Theory]
+    [InlineData("United States", true)]
+    [InlineData("united states \U0001F525", true)]
+    [InlineData("Not set", false)]
+    [InlineData("Ohio (Region)", false)]
+    [Trait("Verifies", "PLACE-008")]
+    public async Task TheNameThePagesShowForAPlaceIsTakenToo(string name, bool isTaken)
+    {
+        var maker = await PlayerFrom("Canada");
+        Assert.False(await Saga(FeatureState.SemiDark, maker).Handle(new DoesCommunityExistQuery(name), None));
+        Assert.Equal(isTaken, await Saga(FeatureState.Live, maker).Handle(new DoesCommunityExistQuery(name), None));
+        await Made(name, maker);
+
+        await Communities().GivePlacesTheirNames(None);
+
+        Assert.Equal(new[] { isTaken ? $"{name} (Community)" : name }, await Names());
+    }
+
     [Fact]
     [Trait("Verifies", "PLACE-003")]
     public async Task WhoeverSavesTheirAccountBeforeTheNamesAreGivenIsInTheCountryAfterwards()

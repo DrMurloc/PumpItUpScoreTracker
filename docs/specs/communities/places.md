@@ -86,10 +86,10 @@ its private players to its members, as CMTY-006 says.
 - **AND** PlayerSix is sent to `/`, as PLAYER-002 says
 
 ### Requirement: PLACE-008 A place's name is taken
-A community MUST NOT be created with the name of a place, whether or not anybody is in that place yet: the dialog MUST
-say "A community with this name already exists.", as for any name that is taken (see CMTY-005). A name MUST count as a
-place's however it is written: letter case, an emoji, a letter that isn't seen and full-width letters make no other
-name of it.
+A community MUST NOT be created with the name of a place, or with "United States", which the pages show for the United
+States of America, whether or not anybody is in that place yet: the dialog MUST say "A community with this name already
+exists.", as for any name that is taken (see CMTY-005). A name MUST count as a place's however it is written: letter
+case, an emoji, a letter that isn't seen and full-width letters make no other name of it.
 
 #### Scenario: a community called Ohio
 - **GIVEN** nobody has picked Ohio as their state
