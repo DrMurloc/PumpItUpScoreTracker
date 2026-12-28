@@ -227,7 +227,8 @@ public sealed class LocalizationKeyTests
     ///         The alphabet below is what the locale's original hand-written entries used, plus 'b'
     ///         and 'a'. Letters outside it are exactly where English creeps back in, so the letter set
     ///         is the ratchet. Acronyms, bracketed placeholders and the protected proper nouns are
-    ///         excluded — a Murloc still has to be able to find piugame.com.
+    ///         excluded — a Murloc still has to be able to find piugame.com. So is whatever stands between
+    ///         backticks: that is a filter to type, and it is the same in every language.
     ///     </para>
     ///     The syllables to build a word from are in docs/LOCALIZATION.md, under Murloc.
     /// </summary>
@@ -259,6 +260,7 @@ public sealed class LocalizationKeyTests
             var stripped = value;
             foreach (var noun in protectedNouns.OrderByDescending(n => n.Length))
                 stripped = stripped.Replace(noun, " ", StringComparison.Ordinal);
+            stripped = Regex.Replace(stripped, "`[^`]*`", " ");
             stripped = Regex.Replace(stripped, @"\{[^}]*\}", " ");
             stripped = Regex.Replace(stripped, @"\b[A-Z][A-Z0-9]+\b", " ");
 
