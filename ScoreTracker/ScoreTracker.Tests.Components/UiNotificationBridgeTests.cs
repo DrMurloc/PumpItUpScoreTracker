@@ -50,10 +50,13 @@ public sealed class UiNotificationBridgeTests
 
     [Fact]
     [Trait("Verifies", "SPECTATE-006")]
-    public async Task ADrawsChangeGoesToWhoeverWatchesItAndToTodaysPages()
+    [Trait("Verifies", "TDRAW-012")]
+    public async Task ADrawsChangeGoesToWhoeverWatchesItToItsTournamentAndToTodaysPages()
     {
         var hub = new UiNotificationHub();
-        var (slug, heard) = (Guid.NewGuid(), new List<string>());
+        var (slug, tournament, heard) = (Guid.NewGuid(), Guid.NewGuid(), new List<string>());
+        Hear(UiTopics.Tournament(tournament), "its tournament");
+        Hear(UiTopics.Tournament(Guid.NewGuid()), "another tournament");
         Hear(UiTopics.Draw(slug), "its own");
         Hear(UiTopics.Draw(Guid.NewGuid()), "another");
         Hear(UiTopics.Draws, "today's");
@@ -61,6 +64,9 @@ public sealed class UiNotificationBridgeTests
         await new DrawUpdatedUiBridge(hub).Handle(new DrawUpdatedEvent(Guid.NewGuid(), slug), CancellationToken.None);
 
         Assert.Equal(["its own", "today's"], heard);
+        heard.Clear();
+        await new DrawUpdatedUiBridge(hub).Handle(new DrawUpdatedEvent(Guid.NewGuid(), slug, tournament), CancellationToken.None);
+        Assert.Equal(["its own", "its tournament", "today's"], heard.Order());
 
         void Hear(string topic, string who) => hub.Subscribe<DrawUpdatedEvent>(topic, _ =>
         {

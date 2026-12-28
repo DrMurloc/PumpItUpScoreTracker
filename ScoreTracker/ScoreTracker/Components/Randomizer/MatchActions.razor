@@ -1,0 +1,31 @@
+@if (IsOn)
+{
+    <Button Kind="Kind.Primary" Icon="IconName.Protect" OnClick="OnMark">@L["Protect and veto"]</Button>
+    <Button Kind="Kind.Secondary" Icon="IconName.Done" OnClick="OnEnd">@L["End match"]</Button>
+}
+else
+{
+    <Button Kind="Kind.Secondary" Icon="IconName.Undo" OnClick="OnRestore">@L["Restore"]</Button>
+}
+<Menu Label="@L["More"]">
+    <Opener><IconButton Icon="IconName.More" Label="@L["More"]" Kind="Kind.Secondary" ShowsName="false" /></Opener>
+    <ChildContent>
+        <MenuItem Icon="IconName.Edit" Opens="@EditMatch.Name">@L["Edit this match"]</MenuItem>
+        @if (IsOn)
+        {
+            <MenuItem Icon="IconName.Shuffle" OnClick="OnDraw">@L["Change the draw"]</MenuItem>
+        }
+    </ChildContent>
+</Menu>
+
+@code {
+    [Parameter] public bool IsOn { get; set; }
+
+    [Parameter] public EventCallback OnMark { get; set; }
+
+    [Parameter] public EventCallback OnEnd { get; set; }
+
+    [Parameter] public EventCallback OnRestore { get; set; }
+
+    [Parameter] public EventCallback OnDraw { get; set; }
+}

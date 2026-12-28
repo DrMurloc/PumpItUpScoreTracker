@@ -33,6 +33,11 @@ public sealed class OpeningDraws(IMediator mediator, MixEnum mix, Guid? userId)
         return new OpeningDraw(await mediator.Send(new DealDrawQuery(new OpenDraw(mix, plan, []))), IsSuggested: settings == null);
     }
 
+    public async Task<OpeningDraw> OfANewMatchAsync()
+    {
+        return new OpeningDraw(new OpenDraw(mix, await PlanOfAFirstVisitAsync(), []), IsSuggested: true);
+    }
+
     private async Task<DrawPlan> PlanOfAFirstVisitAsync()
     {
         var all = await mediator.Send(new GetPqlHelpQuery(mix, userId, ""));

@@ -1,0 +1,18 @@
+<Dialog Id="@Name" Title="@L["Randomizer: Share"]" Eyebrow="@Of" Size="LibrarySize.Small">
+    <ChildContent>
+        <div class="rz-code">
+            <QrCode Address="@Link" Label="@L["Watch on your phone"]" />
+            <p aria-hidden="true">@L["Watch on your phone"]</p>
+            <span translate="no">@Link[(Link.IndexOf("//", StringComparison.Ordinal) + 2)..]</span>
+        </div>
+    </ChildContent>
+    <Foot><CopyButton Kind="Kind.Primary" Label="@L["Copy"]" Text="@Link" Said="@L["Link copied"]" /></Foot>
+</Dialog>
+
+@code {
+    public const string Name = "rz-share";
+
+    [Parameter] [EditorRequired] public string Of { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string Link { get; set; } = "";
+}

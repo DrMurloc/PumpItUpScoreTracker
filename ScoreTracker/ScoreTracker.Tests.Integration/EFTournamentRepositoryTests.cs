@@ -342,4 +342,16 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
         Assert.Equal(late, leaderboard[1].UserId);
     }
 
+    [Fact]
+    [Trait("Verifies", "TDRAW-017")]
+    public async Task ATournamentMadeOnTheSiteHasItsNameAndAnotherIdHasNone()
+    {
+        var id = Guid.NewGuid();
+        var tournaments = BuildRepository();
+        await tournaments.CreateUnlistedTournament(new TournamentRecord(id, "Friday Bracket", 0, TournamentType.Stamina,
+            "Remote", false, null, null, null, false), CancellationToken.None);
+
+        Assert.Equal("Friday Bracket", await tournaments.Handle(new GetTournamentNameQuery(id), CancellationToken.None));
+        Assert.Null(await tournaments.Handle(new GetTournamentNameQuery(Guid.NewGuid()), CancellationToken.None));
+    }
 }

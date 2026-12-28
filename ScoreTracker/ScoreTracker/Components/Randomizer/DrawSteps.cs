@@ -80,6 +80,14 @@ public sealed class DrawSteps
             .ToArray();
     }
 
+    public void Forget()
+    {
+        _series = "";
+        _past.Clear();
+        _ahead.Clear();
+        _draws.Clear();
+    }
+
     private void Push(LyingDraw now)
     {
         _past.Add(Finished(now));

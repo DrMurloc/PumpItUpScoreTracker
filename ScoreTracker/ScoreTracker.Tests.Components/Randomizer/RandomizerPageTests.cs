@@ -390,17 +390,18 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     public void OnlyWhoeverHasTheToggleGetsTheNewPage()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        Assert.Empty(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
-
-        Toggles.Set(FeatureToggle.Randomizer, FeatureState.Live);
         var page = RenderComponent<ChartRandomizer>();
-        Assert.Single(page.FindComponents<RandomizerPage>());
+        Assert.Empty(page.FindComponents<RandomizerPage>());
 
-        Address($"/ChartRandomizer?tournament={Guid.NewGuid()}");
+        var tournaments = $"/ChartRandomizer?tournament={Guid.NewGuid()}";
+        Address(tournaments);
         Assert.Empty(page.FindComponents<RandomizerPage>());
         Assert.Single(page.FindAll(".rand-countline"));
+        Assert.EndsWith(tournaments, Services.GetRequiredService<FakeNavigationManager>().Uri);
+
         Address("/ChartRandomizer");
-        Assert.Single(page.FindComponents<RandomizerPage>());
+        Toggles.Set(FeatureToggle.Randomizer, FeatureState.Live);
+        Assert.Single(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
     }
 
     private static string Settings(MixEnum mix, int doubles, int cards)

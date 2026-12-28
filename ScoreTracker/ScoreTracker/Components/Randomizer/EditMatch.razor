@@ -1,0 +1,60 @@
+<Dialog Id="@Name" Title="@L["Edit this match"]" Size="LibrarySize.Small" Open="_isOpen" OpenChanged="Turned">
+    <ChildContent>
+        <div class="rz-asks">
+            <TextField Label="@L["Match name"]" Value="@_name" ValueChanged="Hear" Error="@_wrong" MaxLength="NamesOfDraws.MostLetters" OnEnter="SaveAsync" />
+            <TextField Label="@L["Who’s playing"]" Optional="true" MaxLength="NamesOfDraws.MostOfWhosPlaying" @bind-Value="_who" OnEnter="SaveAsync" />
+        </div>
+    </ChildContent>
+    <Foot>
+        @if (OnDelete.HasDelegate)
+        {
+            <ConfirmButton Kind="Kind.Quiet" Icon="IconName.Delete" Question="@L["Delete {0}?", Match.Name ?? ""]" Yes="@L["Delete"]" OnConfirm="DeleteAsync">@L["Delete"]</ConfirmButton>
+        }
+        <Button Kind="Kind.Primary" OnClick="SaveAsync">@L["Save"]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    public const string Name = "rz-edit";
+
+    private string _name = "";
+    private string _who = "";
+    private string? _wrong;
+    private bool _isOpen;
+
+    [Parameter] [EditorRequired] public DrawDto Match { get; set; } = null!;
+
+    [Parameter] public EventCallback<(string Name, string? WhosPlaying)> OnSave { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!_isOpen) WriteWhatItIs();
+    }
+
+    private void WriteWhatItIs() => (_name, _who, _wrong) = (Match.Name ?? "", Match.WhosPlaying ?? "", null);
+
+    private void Turned(bool isOpen)
+    {
+        _isOpen = isOpen;
+        if (!isOpen) WriteWhatItIs();
+    }
+
+    private void Hear(string name) => (_name, _wrong) = (name, null);
+
+    private Task SaveAsync()
+    {
+        var (name, who) = (_name.Trim(), _who.Trim());
+        if (name.Length == 0) _wrong = L["Give it a name."];
+        if (!_isOpen || name.Length is 0 or > NamesOfDraws.MostLetters || who.Length > NamesOfDraws.MostOfWhosPlaying) return Task.CompletedTask;
+        _isOpen = false;
+        return OnSave.InvokeAsync((name, who.Length > 0 ? who : null));
+    }
+
+    private Task DeleteAsync()
+    {
+        _isOpen = false;
+        return OnDelete.InvokeAsync();
+    }
+}

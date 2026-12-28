@@ -1,0 +1,68 @@
+<li class="rz-one" data-large="@Mark(IsLarge)" data-news="@Mark(IsNew && !IsLarge)" data-match="@Match.Slug">
+    <div class="rz-top">
+        <button type="button" class="rz-open" aria-expanded="@(IsLarge ? "true" : "false")" @onclick="OnPress">
+            @if (IsLarge)
+            {
+                <Icon Name="IconName.Back" />
+            }
+            <span class="rz-name" translate="no">@Match.Name</span>
+            @if (LastMark is { } last && Cards.FirstOrDefault(card => card.Chart.Id == last.ChartId) is { } marked)
+            {
+                <span class="rz-last" data-is="@(last.Is == DrawCardState.Protected ? "protected" : "vetoed")"><span class="became">@L[last.Is == DrawCardState.Protected ? "Protected" : "Vetoed"]</span> <span translate="no">@marked.Chart.Song.Name</span></span>
+            }
+            else
+            {
+                <span class="rz-last">@if (EndedAt != null) {<span class="done"><Icon Name="IconName.Done" /><b>@L["Randomizer: Done"]</b></span>}<Time At="@(EndedAt ?? Match.UpdatedAt)" /></span>
+            }
+            @if (Match.WhosPlaying != null || Mix != null)
+            {
+                <span class="rz-whom"><span translate="no">@Match.WhosPlaying</span>@if (Mix != null) {<small>@Mix</small>}</span>
+            }
+        </button>
+        @if (Actions != null)
+        {
+            <div class="rz-acts" data-at-a-desk>@Actions</div>
+        }
+    </div>
+    @if (IsLarge && Cards.Count > 0)
+    {
+        <CardsInPlay Cards="@(EndedAt == null ? Cards : Cards.Select(card => card.State == DrawCardState.Cleared ? card with { State = DrawCardState.Vetoed } : card).ToArray())" Mix="Match.Mix" OnOpen="OnOpen" />
+    }
+    else if (ShowsItsCards && Cards.Count > 0)
+    {
+        <ol class="rz-small" style="@($"--n:{Across}")" inert>
+            @foreach (var card in Cards)
+            {
+                <DrawnChart @key="card.Id" Chart="card.Chart" Mix="Match.Mix" Number="card.Number" Fate="@(card.State.IsVetoed() ? ChartFate.Vetoed : card.State == DrawCardState.Protected ? ChartFate.Protected : ChartFate.Open)" />
+            }
+        </ol>
+    }
+</li>
+
+@code {
+    [Parameter] [EditorRequired] public DrawDto Match { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<MatchCard> Cards { get; set; } = [];
+
+    [Parameter] public DateTimeOffset? EndedAt { get; set; }
+
+    [Parameter] public LastMark? LastMark { get; set; }
+
+    [Parameter] public string? Mix { get; set; }
+
+    [Parameter] public bool IsNew { get; set; }
+
+    [Parameter] public bool IsLarge { get; set; }
+
+    [Parameter] public bool ShowsItsCards { get; set; }
+
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    [Parameter] public EventCallback OnPress { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpen { get; set; }
+
+    private int Across => Cards.Count switch { < 3 => 2, < 5 => Cards.Count, < 7 => 3, < 9 => 4, < 16 => 5, _ => 6 };
+
+    private static string? Mark(bool isOn) => isOn ? "" : null;
+}

@@ -30,5 +30,14 @@ namespace ScoreTracker.Randomizer.Domain
         Task<DrawDto?> GetBySlug(Guid slug, CancellationToken cancellationToken);
         Task<IEnumerable<DrawDto>> GetTournamentDraws(Guid tournamentId, CancellationToken cancellationToken);
         Task DeleteDraw(Guid drawId, CancellationToken cancellationToken);
+
+        Task<DrawDto> DrawMatch(Guid tournamentId, OpenDraw draw, string numberedFor, string? whosPlaying,
+            CancellationToken cancellationToken);
+
+        Task KeepMatch(Guid drawId, OpenDraw draw, CancellationToken cancellationToken);
+        Task EditMatch(Guid drawId, string name, string? whosPlaying, CancellationToken cancellationToken);
+        Task EndMatch(Guid drawId, CancellationToken cancellationToken);
+        Task RestoreMatch(Guid drawId, bool takesBackTheEnd, CancellationToken cancellationToken);
+        Task PutBackMatch(DrawDto match, CancellationToken cancellationToken);
     }
 }

@@ -438,6 +438,34 @@ public sealed class DealSagaTests
         return _saga.Handle(new GetNextDealQuery(draw), CancellationToken.None);
     }
 
+    [Fact]
+    [Trait("Verifies", "TDRAW-024")]
+    public async Task AMatchWithoutBucketsGetsOneForEveryThirtyOfItsCardsFromTheLevelsTheyAreOn()
+    {
+        var names = Enumerable.Range(1, 6).SelectMany(i => new[] { 19, 20, 21, 22, 23 }.Select(level => $"Single {level} {i} S{level}"))
+            .Concat(Enumerable.Range(1, 6).SelectMany(i => new[] { $"Double 18 {i} D18", $"Double 20 {i} D20" })).Append("Double 21 1 D21").ToArray();
+        var match = OldDraw(_mix, names);
+        match = match with { Cards = [..match.Cards, new DrawCardDto(Guid.NewGuid(), Guid.NewGuid(), 44, DrawCardState.None)] };
+
+        var opened = await _saga.Handle(new GetPlanOfAMatchQuery(match), default);
+
+        Assert.Equal([(30, "level >= S19"), (13, "level in (D18, D20-D21)")], opened.Plan!.Buckets.Select(bucket => (bucket.Cards, bucket.Filter)));
+        Assert.Equal([..Enumerable.Repeat<int?>(1, 30), ..Enumerable.Repeat<int?>(2, 13), null], opened.Cards.Select(card => card.Bucket));
+        Assert.Equal(match.Cards.Select(card => (card.PullId, card.State)), opened.Cards.Select(card => (card.PullId, card.State)));
+        var next = await Next(OpenDraw.From(opened));
+        Assert.True(next.IsTheWholeDraw);
+        Assert.All(next.Buckets, bucket => Assert.Equal((0, 0), (bucket.StepsBack.Count, bucket.Missing)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TDRAW-024")]
+    public async Task AMatchWithoutACardOpensToo()
+    {
+        var opened = await _saga.Handle(new GetPlanOfAMatchQuery(OldDraw(_mix)), default);
+
+        Assert.Single((await Deal(opened.Plan!)).Cards);
+    }
+
     private string LevelOf(OpenCard card)
     {
         return _mix.NameOf(card.ChartId).Split(' ')[^1];

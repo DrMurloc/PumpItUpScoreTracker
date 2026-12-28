@@ -65,7 +65,6 @@ public sealed class DrawCardTileTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "TDRAW-013")]
     public void CompactTapInvokesTheArmedActionCallbackWithThePullId()
     {
         Guid? tapped = null;

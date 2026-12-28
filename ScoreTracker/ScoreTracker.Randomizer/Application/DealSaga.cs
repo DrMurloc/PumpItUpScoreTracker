@@ -17,7 +17,8 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<GetNextDealQuery, NextDeal>,
         IRequestHandler<LayInOrderQuery, OpenDraw>,
         IRequestHandler<GetPlanFromSettingsQuery, DrawPlan>,
-        IRequestHandler<GetDrawWithPlanQuery, DrawDto>
+        IRequestHandler<GetDrawWithPlanQuery, DrawDto>,
+        IRequestHandler<GetPlanOfAMatchQuery, DrawDto>
     {
         private readonly Dealer _dealer = new(random);
 
@@ -74,6 +75,31 @@ namespace ScoreTracker.Randomizer.Application
             var found = await Find(new OpenDraw(request.Draw.Mix, plan, []), cancellationToken);
             var piles = plan.Buckets.Zip(found, PileOf).ToArray();
             return DrawWithPlan.Of(request.Draw, plan.Of(piles.Select(pile => pile.Bucket)), piles);
+        }
+
+        public async Task<DrawDto> Handle(GetPlanOfAMatchQuery request, CancellationToken cancellationToken)
+        {
+            var match = request.Match;
+            var charts = (await Find(match.Mix, "", cancellationToken)).Charts!.ToDictionary(chart => chart.Id);
+            var (buckets, dealt) = (new List<DrawBucket>(), new Dictionary<Guid, int>());
+            foreach (var cards in match.Cards.OrderBy(card => card.Order).Where(card => charts.ContainsKey(card.ChartId))
+                         .Chunk(DrawBucket.MostCards))
+            {
+                var levels = cards.Select(card => Pile.LevelOf(charts[card.ChartId])).Distinct().ToArray();
+                var asked = await mediator.Send(new GetPqlHelpQuery(match.Mix, Player, "") { Levels = levels },
+                    cancellationToken);
+                buckets.Add(DrawBucket.From(buckets.Count + 1, cards.Length, asked.Text));
+                foreach (var card in cards) dealt[card.PullId] = buckets.Count;
+            }
+
+            if (buckets.Count == 0) buckets.Add(DrawBucket.From(1, 1, ""));
+            return match with
+            {
+                Plan = DrawPlan.From(buckets), Cards = match.Cards.Select(card => card with
+                {
+                    Bucket = dealt.TryGetValue(card.PullId, out var bucket) ? bucket : null
+                }).ToArray()
+            };
         }
 
         private static bool CanBeRead(IEnumerable<FoundCharts> found)

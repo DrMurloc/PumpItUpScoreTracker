@@ -7,31 +7,31 @@ prefix: DRAWSET
 
 A draw picks a handful of charts at random from one mix. Its settings say which charts it may pick - levels per
 folder, song types, channels, versions, a player's own scores - how likely each one is, how many cards it deals, which
-groups it must deal at least some of, whether a chart may come up twice and in what order the cards are laid out. A
-tournament's staff set them for its matches in the Chart Randomizer's settings panel; the same draw serves the API's
-random charts and the Discord bot's `/piu random`, which build their settings in a spec of their own (see
-RANDAPI-001). This spec owns how a draw picks charts, and the panel that sets them. A player's own draw follows a plan
-instead (see DRAWPLAN-001). Marking the cards (see RAND-006), saved settings (see PRESET-001) and following a draw
-live (see SPECTATE-001) have their own specs, as do the Channels row (see CHANNEL-014) and the Added in row (see
-VERSION-008).
+groups it must deal at least some of, whether a chart may come up twice and in what order the cards are laid out. The
+API's random charts and the Discord bot's `/piu random` draw this way, and build their settings in a spec of their own
+(see RANDAPI-001). A tournament's staff set them for its presets in a settings panel, and what a preset then draws is
+read as a plan (see DRAWPLAN-012). This spec owns how a draw picks charts, and the panel that sets them. A player's
+own draw and a tournament's match follow a plan instead (see DRAWPLAN-001). Marking the cards (see RAND-006), saved
+settings (see PRESET-001) and following a draw live (see SPECTATE-001) have their own specs, as do the Channels row
+(see CHANNEL-014) and the Added in row (see VERSION-008).
 
 ## Requirements
 
 ### Requirement: DRAWSET-001 Every draw picks from one mix, by these rules
 Every draw in the table MUST pick its charts by the rules in this spec, from one mix only: the charts that mix holds
 (see CATALOG-004), each at that mix's level, and never a chart the mix does not hold. How each one builds its settings
-is its own spec's. A player's own draw, and `/piu random` with a preset, MUST deal a plan instead (see DRAWPLAN-001).
+is its own spec's. A player's own draw, a tournament's match, and `/piu random` with a preset, MUST deal a plan
+instead (see DRAWPLAN-001).
 
 | Draw | Its mix |
 |---|---|
-| A tournament match's New match and Redraw | the mix of the preset or settings it draws from (see DRAWSET-002) |
 | `GET api/charts/random` and `GET api/v2/charts/random` | the mix the request names, Phoenix when a v1 request names none (see RANDAPI-001) |
 | `/piu random` without a preset | the mix the command names, Phoenix 2 when it names none (see RANDAPI-009) |
 
 #### Scenario: a chart the mix dropped
-- **GIVEN** a D24 is on Phoenix and not on Phoenix 2, and passes every setting of a tournament's Phoenix 2 preset
-- **WHEN** PlayerOne, its TO, draws a match from that preset
-- **THEN** that D24 is not among the cards
+- **GIVEN** a D24 is on Phoenix and not on Phoenix 2
+- **WHEN** PlayerOne runs `/piu random` with `type` Doubles, `min-level` 24 and `max-level` 24
+- **THEN** that D24 is not among the Phoenix 2 charts drawn
 
 ### Requirement: DRAWSET-002 The mix the settings panel draws from
 The settings panel's Mix MUST list every mix, newest first, and MUST start on the mix the table names. Picking another

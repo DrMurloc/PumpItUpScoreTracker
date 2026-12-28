@@ -135,6 +135,7 @@
 
     [data-rz=dock] .rz .piu-dock { order: 3; bottom: var(--menu-h); width: auto; margin: auto -1rem 0; }
     @@media (min-width: 700px) { [data-rz=dock] .rz .piu-dock { margin-inline: -1.5rem; } }
+    .nav-away[data-rz=dock] .rz .piu-dock { translate: 0 calc(var(--menu-h) - env(safe-area-inset-bottom, 0px)); }
     [data-rz=dock] .rz-board .piu-levelmap .end { margin-inline-end: -.5rem; }
     [data-rz=dock] .rz-go { position: relative; z-index: 2; padding: .5rem max(.75rem, (100% - 44rem) / 2); background: var(--mix-nav); box-shadow: 0 .25rem var(--mix-nav); }
     [data-rz=dock] .rz-board { --edge: max(.75rem, (100% - 44rem) / 2); z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding: .875rem var(--edge) .25rem; border-top: 1px solid var(--line-strong); background: var(--mix-surface); box-shadow: 0 -14px 30px -14px color-mix(in srgb, var(--mix-bg) 85%, transparent); }

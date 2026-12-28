@@ -58,7 +58,30 @@ public sealed record LyingDraw(OpenDraw Draw, NextDeal Next, int OnBoard, int De
 
     public bool LiesAs(LyingDraw other)
     {
-        return Draw.Plan.Equals(other.Draw.Plan) && Draw.Cards.SequenceEqual(other.Draw.Cards);
+        return Draw.Plan.Equals(other.Draw.Plan) && WithoutMarks(Draw).SequenceEqual(WithoutMarks(other.Draw));
+    }
+
+    public bool IsKeptAs(DrawDto match)
+    {
+        var dealt = AsItWasDealt();
+        return dealt.Plan.Equals(match.Plan) && dealt.Cards.Select(card => (card.Id, card.IsKept))
+            .SequenceEqual(match.Cards.OrderBy(card => card.Order).Select(card => (card.PullId, card.IsKept)));
+    }
+
+    public LyingDraw MarkedAs(DrawDto match)
+    {
+        return this with { Draw = Marked(Draw, match) };
+    }
+
+    public static OpenDraw Marked(OpenDraw draw, DrawDto match)
+    {
+        var marks = match.Cards.ToDictionary(card => card.PullId, card => card.State);
+        return draw with { Cards = draw.Cards.Select(card => marks.TryGetValue(card.Id, out var state) ? card with { State = state } : card).ToArray() };
+    }
+
+    private static IEnumerable<OpenCard> WithoutMarks(OpenDraw draw)
+    {
+        return draw.Cards.Select(card => card with { State = DrawCardState.None });
     }
 
     private DrawBucket AsItWasDealt(DrawBucket bucket)
