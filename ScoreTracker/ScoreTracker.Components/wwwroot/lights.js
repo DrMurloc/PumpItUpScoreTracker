@@ -12,7 +12,7 @@
     const unheard = [...document.querySelectorAll('[data-hears]')].map(part => [part, of(part).told]).filter(([part, told]) => hears(part) < told);
     setTimeout(() => { for (const [part, told] of unheard) if (of(part).told === told) { of(part).told = hears(part); settle(part); } }, SOON);
   });
-  const write = (node, words) => { if (!node.firstChild) node.textContent = words; else if (node.firstChild.data !== words) node.firstChild.data = words; };
+  const write = (node, words) => { if (!node.firstChild) node.textContent = words; else if (node.firstChild.nodeValue !== words) node.firstChild.nodeValue = words; };
   PIU.lights = { watch, draw, set, go, pick, tell, write };
 })();
 (() => {
