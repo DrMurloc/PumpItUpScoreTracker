@@ -401,7 +401,10 @@
         if (keepsTheCountry && Features.IsOn(FeatureToggle.CommunityMap)
                             && await Mediator.Send(new GetUserByIdQuery(CurrentUser.User.Id)) is { } stored)
             (_countryName, _state) = (stored.Country, stored.State);
-        await Mediator.Send(new UpdateUserCommand(_name, _isPublic, string.IsNullOrWhiteSpace(_countryName) ? null : _countryName, state));
+        var country = string.IsNullOrWhiteSpace(_countryName) ? null : _countryName;
+        await Mediator.Send(new UpdateUserCommand(_name, _isPublic, country, state));
+        if (Features.IsOn(FeatureToggle.CommunityMap))
+            CurrentUser.SetScopedUser((CurrentUser.User with { Name = _name, IsPublic = _isPublic }).LivingIn(country, _state));
         var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
         await module.InvokeVoidAsync("refreshLogin");
         _isUpdatingUser = false;

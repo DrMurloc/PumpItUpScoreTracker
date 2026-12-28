@@ -222,6 +222,22 @@ public sealed class ProfilePanelTests : ComponentTestBase
         Assert.Equal("none", Field(panel, "State")!.Value);
     }
 
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task AnotherTabAndBackTheStateIsStillTheOnePicked()
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);
+        CurrentUser.Setup(c => c.SetScopedUser(It.IsAny<User>())).Callback((User saved) => CurrentUser.Setup(c => c.User).Returns(saved));
+        IPlayIn("Chile", null);
+        var panel = RenderWithStoredLanguage(null);
+        await PickAsync(panel, "Country", Places.UnitedStates);
+        await PickAsync(panel, "State", "OR");
+
+        var after = RenderWithStoredLanguage(null);
+
+        Assert.Equal((Places.UnitedStates, "OR"), (Field(after, "Country")!.Value, Field(after, "State")!.Value));
+    }
+
     [Theory]
     [InlineData(FeatureState.Live, "Peru")]
     [InlineData(FeatureState.Dark, "Chile")]
