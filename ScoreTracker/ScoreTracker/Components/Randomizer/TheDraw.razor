@@ -7,7 +7,7 @@
 
 @{ var number = Board.Number; }
 
-<div @ref="_root" class="rz" hidden="@IsAway" data-settles data-form="@Form" data-rz-folded="@Mark(_map == Map.Folded)" data-rz-look="@(IsTable ? "row" : "tile")" data-rz-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)">
+<div @ref="_root" class="rz" hidden="@IsAway" data-settles data-made="@Mark(IsMade)" data-form="@Form" data-rz-folded="@Mark(_map == Map.Folded)" data-rz-look="@(IsTable ? "row" : "tile")" data-rz-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)">
     <PageFrame>
         <div class="rz-head">@Head(new DrawHead(_words.Rules(Now.Draw.Plan), Now, OfTheDraw))</div>
         <Dock>
@@ -135,8 +135,8 @@
     private static readonly TimeSpan AnOfferStands = TimeSpan.FromSeconds(8);
 
     private readonly SemaphoreSlim _turn = new(1);
-    private readonly DrawSteps _steps = new();
 
+    private DrawSteps _steps = new();
     private ElementReference _root;
     private PqlField _field = null!;
     private IJSObjectReference? _script;
@@ -173,6 +173,10 @@
     [Parameter] public bool CameByLink { get; set; }
 
     [Parameter] public bool IsAway { get; set; }
+
+    [Parameter] public bool IsMade { get; set; }
+
+    [Parameter] public DrawSteps? Steps { get; set; }
 
     [Parameter] public EventCallback<LyingDraw> OnChanged { get; set; }
 
@@ -223,7 +227,7 @@
 
     protected override void OnInitialized()
     {
-        (_opened, Now, _words) = (Opens, Opens.Draw, Opens.Words);
+        (_opened, Now, _words, _steps) = (Opens, Opens.Draw, Opens.Words, Steps ?? _steps);
         _isNew = Now.Suggested.Count > 0;
         _map = _rest = _isNew ? Map.AtHand : Map.Folded;
         _filterAtStart = Board.Filter;
@@ -286,10 +290,29 @@
         return OnChanged.InvokeAsync(Now);
     }
 
+    public Task TakeAsync(Func<Task<DrawDto?>> kept) => InTurnAsync(async () =>
+    {
+        if (await kept() is not { } match) return;
+        if (Now.IsKeptAs(match))
+        {
+            (Now, _told) = (Now.MarkedAs(match), LyingDraw.Marked(_told, match));
+            return;
+        }
+
+        CloseMessage();
+        DropOffer();
+        _steps.Forget();
+        (_typed, _looked, _isNew) = (null, null, false);
+        var draw = OpenDraw.From(match);
+        var deal = _steps.NextDeal();
+        await LayAsync(new LyingDraw(draw, Now.Next, draw.Plan.Find(Now.OnBoard) == null ? draw.Plan.Buckets[0].Number : Now.OnBoard, deal) { Whole = deal }, draw);
+        (_told, _filterAtStart) = (Now.AsItWasDealt(), Board.Filter);
+    });
+
     public async ValueTask DisposeAsync()
     {
         _isGone = true;
-        _closeMessage = null;
+        CloseMessage();
         try
         {
             if (_script != null)

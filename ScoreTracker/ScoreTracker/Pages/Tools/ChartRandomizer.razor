@@ -30,7 +30,11 @@
 
 @if (_isNew)
 {
-    <RandomizerPage></RandomizerPage>
+    if (TournamentQuery == null)
+    {
+        <RandomizerPage></RandomizerPage>
+    }
+
     return;
 }
 
@@ -834,7 +838,9 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        _isNew = TournamentQuery == null && Features.IsOn(FeatureToggle.Randomizer);
+        _isNew = Features.IsOn(FeatureToggle.Randomizer);
+        if (_isNew && TournamentQuery is { } tournament)
+            NavManager.NavigateTo(new TournamentPlace(tournament).Address, new NavigationOptions { ForceLoad = true, ReplaceHistoryEntry = true });
         if (_isNew) return;
         await (_base ??= LoadBase());
         if (_contextLoaded && TournamentQuery == _contextTournamentId) return;

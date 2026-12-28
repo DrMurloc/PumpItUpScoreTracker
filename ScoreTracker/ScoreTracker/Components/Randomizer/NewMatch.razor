@@ -1,0 +1,55 @@
+<Dialog Id="@Name" Title="@L["New match"]" Size="LibrarySize.Small" Open="_isOpen" OpenChanged="TurnedAsync">
+    <div class="rz-asks">
+        <TextField Label="@L["Who’s playing"]" Optional="true" Placeholder="NEONPAD vs KAIJU7" MaxLength="NamesOfDraws.MostOfWhosPlaying" Value="@WhosPlaying" ValueChanged="WhosPlayingChanged" />
+        <div class="rz-from-these">
+            <p class="piu-eyebrow">@L["Draw from"]</p>
+            <ul class="piu-list" aria-label="@L["Draw from"]">
+                @foreach (var preset in Presets)
+                {
+                    <ListRow @key="preset.Name" Title="@preset.Name" Off="!preset.Draws" Note="@(preset.Draws ? null : L["Nothing to draw"].Value)" OnClick="@(preset.Draws ? EventCallback.Factory.Create(this, () => PickAsync(preset)) : default)">
+                        <ChildContent>@if (preset.Draws) {<WhatItDraws Plan="preset.Plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" />}</ChildContent>
+                        <End>@if (preset.Draws) {<span>@NumberOf(preset.Name)</span>}</End>
+                    </ListRow>
+                }
+                <ListRow Title="@L["Set it up on the page"]" OnClick="() => PickAsync(null)" />
+            </ul>
+        </div>
+    </div>
+</Dialog>
+
+@code {
+    public const string Name = "rz-new";
+
+    private bool _isOpen;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<TournamentPreset> Presets { get; set; } = [];
+
+    [Parameter] [EditorRequired] public IEnumerable<string?> Names { get; set; } = [];
+
+    [Parameter] public string WhosPlaying { get; set; } = "";
+
+    [Parameter] public EventCallback<string> WhosPlayingChanged { get; set; }
+
+    [Parameter] public EventCallback OnOpen { get; set; }
+
+    [Parameter] public EventCallback<TournamentPreset?> OnPick { get; set; }
+
+    private string NumberOf(string preset)
+    {
+        var next = NamesOfDraws.NextFor(preset, Names);
+        return next[next.LastIndexOf('#')..];
+    }
+
+    private Task TurnedAsync(bool isOpen)
+    {
+        _isOpen = isOpen;
+        return isOpen ? OnOpen.InvokeAsync() : Task.CompletedTask;
+    }
+
+    private Task PickAsync(TournamentPreset? preset)
+    {
+        if (!_isOpen || WhosPlaying.Trim().Length > NamesOfDraws.MostOfWhosPlaying) return Task.CompletedTask;
+        _isOpen = false;
+        return OnPick.InvokeAsync(preset);
+    }
+}

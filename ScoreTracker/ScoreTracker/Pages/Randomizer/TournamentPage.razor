@@ -1,0 +1,29 @@
+@page "/Tournament/{TournamentId:guid}"
+@page "/Tournament/{TournamentId:guid}/Match/{Slug:guid}"
+@attribute [BehindToggle(FeatureToggle.Randomizer)]
+@using MediatR
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@using ScoreTracker.Web.Components.Randomizer
+@using ScoreTracker.Web.Services
+@inject IMediator Mediator
+@inject NavigationManager Nav
+
+@if (_name is { } name)
+{
+    <TheTournament @rendermode="RenderModes.Interactive" TournamentId="TournamentId" Name="@name" />
+}
+
+@code {
+    private string? _name;
+
+    [Parameter] public Guid TournamentId { get; set; }
+
+    [Parameter] public Guid Slug { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _name = await Mediator.Send(new GetTournamentNameQuery(TournamentId));
+        if (_name == null) Nav.NotFound();
+    }
+}

@@ -177,17 +177,19 @@ export function again(home) {
   PIU.cameUp(home); scrollTo({ top: 0, behavior: 'instant' }); [...home.querySelectorAll('[data-at-a-desk], [data-by-thumb]')].find(way => way.checkVisibility())?.focus({ preventScroll: true });
 }
 
-const ROOM_BELOW = .75, LARGE_ON_A_SCREEN = 40;
-function sizeField({ home, play }) {
-  const field = play.querySelector('.rz-field'), out = play.querySelector('.rz-out'), bar = home.querySelector('.piu-dock') ?? document.querySelector('.sh-slots'), by = em(); if (!play.clientWidth || !field) return;
-  const high = root.clientHeight - play.getBoundingClientRect().top - scrollY - (stands() === DOCK ? bar?.offsetHeight ?? 0 : 0) - (out ? out.offsetHeight + by : 0) - ROOM_BELOW * by;
+const ROOM_BELOW = .75, ROOM_FOR_MORE = 4.5, LARGE_ON_A_SCREEN = 40;
+function sizeField(home) {
+  const play = home.querySelector('.rz-play'), field = play?.querySelector('.rz-field'), out = play?.querySelector('.rz-out'), by = em(); if (!field || !play.clientWidth) return;
+  const bars = [home.querySelector('.piu-dock'), document.querySelector('.sh-slots')].reduce((high, bar) => high + (bar?.offsetHeight ?? 0), 0);
+  const high = root.clientHeight - play.getBoundingClientRect().top - scrollY - (stands() === DOCK ? bars : 0) - (out ? out.offsetHeight + by : 0) - (home.dataset.more === undefined ? ROOM_BELOW : ROOM_FOR_MORE) * by;
   fill(play, field.childElementCount, high, home.dataset.rzScreen === undefined ? LARGE : LARGE_ON_A_SCREEN);
 }
 export function play(home) {
-  const ends = new AbortController(), page = { home, play: home.querySelector('.rz-play'), ends }, size = () => sizeField(page), settle = () => { measure(); size(); };
-  pages.set(home, page); settle(); for (const [target, type] of [[window, 'resize'], [finger, 'change']]) target.addEventListener(type, settle, { signal: ends.signal });
-  const sizes = new ResizeObserver(size), seen = new MutationObserver(size), bars = new MutationObserver(size); for (const part of [page.play, home.querySelector('.rz-now, .rz-live')]) sizes.observe(part);
-  seen.observe(page.play, { childList: true, subtree: true }); bars.observe(root, { attributes: true, attributeFilter: ['class'] }); page.watches = [sizes, seen, bars];
+  const ends = new AbortController(), size = () => { watchTheField(); sizeField(home); }, settle = () => { measure(); size(); };
+  const sizes = new ResizeObserver(() => sizeField(home)), seen = new MutationObserver(size), bars = new MutationObserver(size); let watched = null;
+  const watchTheField = () => { const field = home.querySelector('.rz-play'); if (field === watched) return; if (watched) sizes.unobserve(watched); watched = field; if (field) sizes.observe(field); };
+  pages.set(home, { ends, watches: [sizes, seen, bars] }); settle(); for (const [target, type] of [[window, 'resize'], [finger, 'change']]) target.addEventListener(type, settle, { signal: ends.signal });
+  sizes.observe(home.querySelector('.rz-now, .rz-live')); seen.observe(home, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); bars.observe(root, { attributes: true, attributeFilter: ['class'] });
   if (!home.matches('.rz-match')) return; PIU.cameUp(home); scrollTo({ top: 0, behavior: 'instant' }); home.querySelector('h1').focus({ preventScroll: true });
 }
 

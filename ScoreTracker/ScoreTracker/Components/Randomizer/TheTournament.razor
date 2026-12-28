@@ -1,0 +1,696 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@using ScoreTracker.Randomizer.Contracts.Commands
+@using ScoreTracker.Randomizer.Contracts.Events
+@using ScoreTracker.Web.Services.UiNotifications
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IDateTimeOffsetAccessor Clock
+@inject IUiNotificationHub Hub
+@inject NavigationManager Nav
+@inject IJSRuntime Browser
+@inject Toasts Toasts
+@inject ILogger<TheTournament> Log
+
+@{
+    var (active, done, large) = (_matches.Active, _matches.Done, _matches.Find(_at.Match));
+    var title = large?.Name ?? (_at.View == TournamentView.Drawing ? NamesOfDraws.NextFor(OnThePage, _matches.Names) : null);
+}
+
+<PageTitle>@(title == null ? Name : $"{title} · {Name}")</PageTitle>
+<RandomizerStyles />
+<TournamentStyles />
+
+<div @ref="_root" class="rz rz-tour" hidden="@(_at.View != TournamentView.Matches)" data-settles data-more="@(active.Count(match => match != large) > 0 ? "" : null)">
+    <PageFrame>
+        <div class="rz-live">
+            <PageHead Title="@Name" Size="LibrarySize.Small">
+                <ChildContent>@if (active.Count > 0) {<Tag Words="@L["LIVE"]" Live="true" />}</ChildContent>
+                <Actions>
+                    <IconButton Icon="IconName.Share" Label="@L["Randomizer: Share"]" ShowsName="false" Opens="@ShareThis.Name" />
+                    @if (MayOperate && _isRead)
+                    {
+                        <Button Kind="@(large != null && _matches.IsOn(large) ? Kind.Secondary : Kind.Primary)" Icon="IconName.Add" Opens="@NewMatch.Name" data-at-a-desk>@L["New match"]</Button>
+                    }
+                </Actions>
+            </PageHead>
+        </div>
+        @if (!_isRead)
+        {
+            <Loading Skeleton="SkeletonShape.Tile" Count="6" />
+        }
+        else
+        {
+            if (active.Count > 0 || large != null)
+            {
+                <ul class="rz-on" data-large="@(large == null ? null : "")">
+                    @foreach (var match in large == null ? active : active.Where(match => match != large).Prepend(large))
+                    {
+                        <MatchOnThePage @key="match.Slug" Match="match" Cards="CardsOf(match)" EndedAt="match.EndedAt(_matches.Now)" LastMark="_matches.LastMarkOf(match)" Mix="@(match == large && match.Mix != _mix ? match.Mix.GetName() : null)" IsNew="_matches.IsNew(match)"
+                                        IsLarge="match == large" ShowsItsCards="large == null" Actions="@(match == large && MayOperate ? ActionsOf(match) : null)" OnPress="() => PressAsync(match.Slug)" OnOpen="Show" />
+                    }
+                </ul>
+            }
+            if (active.Count == 0 && large == null)
+            {
+                <p class="rz-none">@L[done.Count > 0 ? "No active matches" : "No matches yet"]</p>
+            }
+            if (done.Count > 0)
+            {
+                <Fold Title="@($"{L["Randomizer: Done (many)"]} {done.Count}")" Open="active.Count == 0">
+                    <ul class="piu-list" aria-label="@L["Randomizer: Done (many)"]">
+                        @foreach (var match in done)
+                        {
+                            <ListRow @key="match.Slug" Title="@(match.Name ?? "")" OnClick="() => PressAsync(match.Slug)" data-match="@match.Slug" @attributes="@(match == large ? Picked : null)">
+                                <ChildContent>@if (match.WhosPlaying != null) {<span translate="no">@match.WhosPlaying</span>}</ChildContent>
+                                <End><Time At="match.EndedAt(_matches.Now)!.Value" /></End>
+                            </ListRow>
+                        }
+                    </ul>
+                </Fold>
+            }
+            if (!MayManage && _presets.Count > 0)
+            {
+                <Fold Title="@L["What each round draws"]">
+                    <ul class="piu-list" aria-label="@L["What each round draws"]">
+                        @foreach (var preset in _presets)
+                        {
+                            <ListRow @key="preset.Name" Title="@preset.Name"><ChildContent><WhatItDraws Plan="preset.Plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" /></ChildContent></ListRow>
+                        }
+                    </ul>
+                </Fold>
+            }
+        }
+        @if (MayOperate && _isRead)
+        {
+            <Dock>
+                <Main>
+                    <div class="rz-bar">
+                        @if (large != null)
+                        {
+                            <p translate="no">@large.Name</p>
+                            @ActionsOf(large)
+                        }
+                        else
+                        {
+                            <Button Kind="Kind.Primary" Icon="IconName.Add" Opens="@NewMatch.Name">@L["New match"]</Button>
+                        }
+                    </div>
+                </Main>
+            </Dock>
+            <NewMatch Presets="PresetsToDrawFrom" Names="_matches.Names" @bind-WhosPlaying="_whosPlaying" OnOpen="ReadThePresetsAsync" OnPick="DrawAsync" />
+            @if (large != null)
+            {
+                <EditMatch @key="large.Slug" Match="large" OnSave="edit => EditAsync(large.Slug, edit)" OnDelete="@(MayManage ? EventCallback.Factory.Create(this, () => DeleteAsync(large)) : default)" />
+            }
+        }
+        <ShareThis Of="@(large?.Name ?? Name)" Link="@Nav.ToAbsoluteUri(_at.WithItsMatches.Address).AbsoluteUri" />
+    </PageFrame>
+</div>
+
+@if (_at.View == TournamentView.Marking && large != null)
+{
+    <TheMatch @key="large.Slug" Title="@(large.Name ?? "")" WhosPlaying="@large.WhosPlaying" Cards="CardsOf(large)" Steps="StepsOf(large.Slug)" Mix="large.Mix" WayOut="@Name" Density="_density" DensityChanged="ShowAsAsync"
+              OnMark="marks => Mark(large.Slug, marks)" OnLeave="() => LeaveAsync(_at.WithItsMatches)" />
+}
+else if (_at.View == TournamentView.Drawing && _table is { } table)
+{
+    <TheDraw @key="table" @ref="_draw" Opens="table.Opened" Steps="table.Steps" Density="_density" IsMade="large != null" OnChanged="Keep">
+        <Head Context="now">
+            <button type="button" class="rz-back" @onclick="() => LeaveAsync(_at.WithItsMatches)"><Icon Name="IconName.Back" /><span translate="no">@Name</span></button>
+            <PageHead Title="@title" Size="LibrarySize.Small" Note="@(large == null ? Typed : large.WhosPlaying)" data-one-line>
+                <ChildContent>@if (large != null) {<Tag Words="@L["LIVE"]" Live="true" />}</ChildContent>
+                <Actions>
+                    <Menu Label="@L["More"]">
+                        @now.OfTheDraw
+                        <MenuGroup>
+                            <MenuItem Icon="IconName.Compact" Checked="_density == UiDensity.Compact" OnClick="() => ShowAsAsync(UiDensity.Compact)">@L["Compact"]</MenuItem>
+                            <MenuItem Icon="IconName.Table" Checked="_density == UiDensity.Table" OnClick="() => ShowAsAsync(UiDensity.Table)">@L["Table"]</MenuItem>
+                        </MenuGroup>
+                    </Menu>
+                </Actions>
+            </PageHead>
+        </Head>
+    </TheDraw>
+}
+else if (_at.View == TournamentView.Drawing)
+{
+    <div class="rz" data-waits>
+        <PageFrame>
+            <div class="rz-head"><PageHead Title="@title" Size="LibrarySize.Small" /></div>
+            <div class="rz-cards"><Loading Skeleton="SkeletonShape.Tile" Count="3" /></div>
+        </PageFrame>
+    </div>
+}
+
+<ChartDetailsDialog Visible="_shown != null" VisibleChanged="isVisible => { if (!isVisible) Show(null); }" Chart="_details" Mix="@(large?.Mix ?? _mix)"></ChartDetailsDialog>
+
+@code {
+    private const string Script = "./js/tournament.js";
+    private const string DensityKey = "Density__ChartRandomizer";
+    private const string OnThePage = "Match";
+
+    private static readonly Dictionary<string, object> Picked = new() { [nameof(ListRow.Picked)] = true };
+
+    private readonly TournamentMatches _matches = new();
+    private readonly Dictionary<MixEnum, Dictionary<Guid, Chart>> _charts = [];
+    private readonly Dictionary<Guid, MarkSteps> _steps = [];
+    private readonly Dictionary<Guid, Table> _tables = [];
+    private readonly Dictionary<Guid, int> _onTheirWay = [];
+    private readonly HashSet<Guid> _changed = [];
+    private readonly SemaphoreSlim _reading = new(1);
+
+    private ElementReference _root;
+    private IJSObjectReference? _script;
+    private IJSObjectReference? _sizes;
+    private DotNetObjectReference<TheTournament>? _self;
+    private IDisposable? _heard;
+    private TournamentPlace _at = null!;
+    private TournamentPlace _was = null!;
+    private IReadOnlyList<TournamentPreset> _presets = [];
+    private Table? _table;
+    private TheDraw? _draw;
+    private LyingDraw? _firstCards;
+    private Task _sending = Task.CompletedTask;
+    private Action? _closeMessage;
+    private Chart? _shown;
+    private Chart? _details;
+    private TournamentRole? _role;
+    private MixEnum _mix;
+    private UiDensity _density = UiDensity.Compact;
+    private string _whosPlaying = "";
+    private string? _drewFrom;
+    private bool _isBeingMade;
+    private bool _isRead;
+    private bool _isGone;
+
+    [Parameter] [EditorRequired] public Guid TournamentId { get; set; }
+
+    [Parameter] [EditorRequired] public string Name { get; set; } = "";
+
+    private User? Me => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+
+    private bool MayManage => CurrentUser.IsLoggedInAsAdmin || _role is TournamentRole.HeadTournamentOrganizer or TournamentRole.TournamentOrganizer;
+
+    private bool MayOperate => CurrentUser.IsLoggedInAsAdmin || _role != null;
+
+    private string? Typed => _whosPlaying.Trim() is { Length: > 0 } typed ? typed : null;
+
+    private IReadOnlyList<TournamentPreset> PresetsToDrawFrom
+    {
+        get
+        {
+            var last = _presets.FirstOrDefault(preset => preset.Name == _drewFrom) ??
+                       _matches.All.OrderByDescending(match => match.CreatedAt).Select(match => _presets.FirstOrDefault(preset => preset.Named(match))).FirstOrDefault(preset => preset != null);
+            return _presets.OrderByDescending(preset => preset == last).ToArray();
+        }
+    }
+
+    private sealed class Table(OpenedDraw opened)
+    {
+        public OpenedDraw Opened { get; set; } = opened;
+
+        public DrawSteps Steps { get; } = new();
+
+        public DrawDto? Before { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _at = new TournamentPlace(TournamentId);
+        _matches.Now = Clock.Now;
+        _heard = Hub.Subscribe<DrawUpdatedEvent>(UiTopics.Tournament(TournamentId), Hear);
+        _mix = await UiSettings.GetSelectedMix();
+        if (Me != null && await UiSettings.GetSetting(DensityKey) == nameof(UiDensity.Table)) _density = UiDensity.Table;
+        await ReadTheRoleAsync();
+        await InTurnAsync(_reading, async () =>
+        {
+            var matches = (await Mediator.Send(new GetTournamentDrawsQuery(TournamentId))).ToArray();
+            await ReadTheChartsAsync(matches);
+            foreach (var match in matches) _matches.Take(match);
+        });
+        await ReadThePresetsAsync();
+        await ShowAsync(TournamentPlace.Read(TournamentId, new Uri(Nav.Uri)));
+        (_isRead, _was) = (true, _at);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isRead || _isGone) return;
+        if (_self == null)
+        {
+            _self = DotNetObjectReference.Create(this);
+            _sizes = await Browser.InvokeAsync<IJSObjectReference>("import", TheDraw.Script);
+            await _sizes.InvokeVoidAsync("play", _root);
+            var script = await Browser.InvokeAsync<IJSObjectReference>("import", Script);
+            await script.InvokeVoidAsync("open", _root, _self, _at.Address);
+            _script = script;
+        }
+
+        if (_script == null || _was == _at) return;
+        var was = _was;
+        _was = _at;
+        if (_at.View == TournamentView.Matches) Tell("came", _at.Match, was.Match);
+    }
+
+    [JSInvokable]
+    public async Task<string> Went(string address)
+    {
+        await ShowAsync(TournamentPlace.Read(TournamentId, new Uri(new Uri(Nav.BaseUri), address)));
+        StateHasChanged();
+        return _at.Address;
+    }
+
+    [JSInvokable]
+    public string Look()
+    {
+        _matches.Now = Clock.Now;
+        Settle();
+        StateHasChanged();
+        return _at.Address;
+    }
+
+    [JSInvokable]
+    public Task Shut() => _at is { View: TournamentView.Matches, Match: not null } ? LeaveAsync(new TournamentPlace(TournamentId)) : Task.CompletedTask;
+
+    [JSInvokable]
+    public void CloseDetails() => Show(null);
+
+    public async ValueTask DisposeAsync()
+    {
+        _isGone = true;
+        _heard?.Dispose();
+        try
+        {
+            if (_script != null)
+            {
+                await _script.InvokeVoidAsync("shut");
+                await _script.DisposeAsync();
+            }
+
+            if (_sizes != null)
+            {
+                await _sizes.InvokeVoidAsync("stop", _root);
+                await _sizes.DisposeAsync();
+            }
+        }
+        catch (Exception lost) when (lost is JSDisconnectedException or OperationCanceledException)
+        {
+        }
+
+        _self?.Dispose();
+    }
+
+    private void Tell(string what, params object?[] with) => _ = TellAsync(what, with);
+
+    private async Task TellAsync(string what, object?[] with)
+    {
+        if (_script == null) return;
+        try
+        {
+            await _script.InvokeVoidAsync(what, with);
+        }
+        catch (Exception lost) when (lost is JSDisconnectedException or OperationCanceledException)
+        {
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The tournament's page couldn't {What}", what);
+        }
+    }
+
+    private async Task InTurnAsync(SemaphoreSlim turn, Func<Task> act)
+    {
+        await turn.WaitAsync();
+        try
+        {
+            await act();
+        }
+        finally
+        {
+            turn.Release();
+        }
+    }
+
+    private Task Hear(DrawUpdatedEvent change)
+    {
+        _ = Task.Run(() => InvokeAsync(() => ReadAsync(change.Slug)));
+        return Task.CompletedTask;
+    }
+
+    private async Task ReadAsync(Guid slug)
+    {
+        _changed.Add(slug);
+        try
+        {
+            await InTurnAsync(_reading, async () =>
+            {
+                if (_isGone || !_changed.Remove(slug)) return;
+                var match = await Mediator.Send(new GetDrawBySlugQuery(slug));
+                if (match != null) await ReadTheChartsAsync([match]);
+                if (IsOnItsWay(slug)) return;
+                if (match == null) _matches.Remove(slug);
+                else _matches.Take(match);
+                Settle();
+                await LayAsync(slug);
+            });
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A match couldn't be read again");
+        }
+
+        if (!_isGone) StateHasChanged();
+    }
+
+    private async Task ReadTheChartsAsync(IEnumerable<DrawDto> matches)
+    {
+        foreach (var drawn in matches.GroupBy(match => match.Mix))
+        {
+            if (!_charts.TryGetValue(drawn.Key, out var charts)) _charts[drawn.Key] = charts = [];
+            var missing = drawn.SelectMany(match => match.Cards).Select(card => card.ChartId).Where(chart => !charts.ContainsKey(chart)).Distinct().ToArray();
+            if (missing.Length == 0) continue;
+            foreach (var chart in await Mediator.Send(new GetChartsQuery(drawn.Key, ChartIds: missing))) charts[chart.Id] = chart;
+        }
+    }
+
+    private async Task ReadTheRoleAsync()
+    {
+        _role = Me is { } me && !CurrentUser.IsLoggedInAsAdmin ? (await Mediator.Send(new GetTournamentRolesQuery(TournamentId))).FirstOrDefault(role => role.UserId == me.Id)?.Role : null;
+    }
+
+    private async Task ReadThePresetsAsync()
+    {
+        var kept = (await Mediator.Send(new GetTournamentRandomSettingsQuery(TournamentId))).OrderBy(preset => preset.SettingsName.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
+        var (presets, words) = (new List<TournamentPreset>(), new Dictionary<MixEnum, (FilterReadings Readings, DrawWords Words)>());
+        foreach (var preset in kept)
+        {
+            if (preset.Plan is not { } plan) continue;
+            if (!words.TryGetValue(preset.Mix, out var said))
+            {
+                var filters = new PqlWords(L, preset.Mix);
+                var readings = new FilterReadings(Mediator, filters, preset.Mix, Me?.Id ?? Guid.Empty);
+                await readings.OpenAsync();
+                words[preset.Mix] = said = (readings, new DrawWords(L, filters, readings, new Dictionary<Guid, Chart>()));
+            }
+
+            foreach (var bucket in plan.Buckets) await said.Readings.ReadAsync(bucket.Filter);
+            presets.Add(new TournamentPreset(preset.SettingsName.ToString(), preset.Mix, plan, await Mediator.Send(new GetNextDealQuery(new OpenDraw(preset.Mix, plan, []))), said.Readings, said.Words));
+        }
+
+        _presets = presets;
+    }
+
+    private IReadOnlyList<MatchCard> CardsOf(DrawDto match) =>
+        MatchCard.Of(match.Cards.OrderBy(card => card.Order).Select(card => (card.PullId, card.ChartId, card.State)), _charts.GetValueOrDefault(match.Mix) ?? []);
+
+    private MarkSteps StepsOf(Guid slug) => _steps.TryGetValue(slug, out var steps) ? steps : _steps[slug] = new MarkSteps();
+
+    private RenderFragment ActionsOf(DrawDto match) => @<MatchActions IsOn="_matches.IsOn(match)" OnMark="() => GoAsync(_at with { View = TournamentView.Marking })" OnDraw="() => GoAsync(_at with { View = TournamentView.Drawing })" OnEnd="() => EndAsync(match.Slug)" OnRestore="() => RestoreAsync(match.Slug)" />;
+
+    private Task PressAsync(Guid slug) => _at.Match == slug
+        ? LeaveAsync(new TournamentPlace(TournamentId))
+        : ShowAsync(new TournamentPlace(TournamentId, slug), _at.Match == null ? "go" : "turn");
+
+    private Task GoAsync(TournamentPlace to) => ShowAsync(to, "go");
+
+    private Task LeaveAsync(TournamentPlace to) => ShowAsync(to, "leave");
+
+    private Task ShowAsync(TournamentPlace to, string how)
+    {
+        var shows = ShowAsync(to);
+        Tell(how, _at.Address);
+        return shows;
+    }
+
+    private void Settle()
+    {
+        if (WhatMayBeShown(_at) is var may && may != _at) _ = LeaveAsync(may);
+    }
+
+    private TournamentPlace WhatMayBeShown(TournamentPlace at)
+    {
+        var match = _matches.Find(at.Match);
+        if (at.Match != null && match == null) return new TournamentPlace(TournamentId);
+        return MayOperate && (match == null ? at.View != TournamentView.Marking : _matches.IsOn(match)) ? at : at.WithItsMatches;
+    }
+
+    private async Task ShowAsync(TournamentPlace to)
+    {
+        to = WhatMayBeShown(to);
+        if (to == _at) return;
+        CloseMessage();
+        Show(null);
+        var says = WhatIsSaidAfterTheDraw();
+        LeaveTheTable();
+        _at = to;
+        if (to.View == TournamentView.Drawing) await SetTheTableAsync(to);
+        says?.Invoke();
+    }
+
+    private async Task SetTheTableAsync(TournamentPlace at)
+    {
+        for (var match = _matches.Find(at.Match);; match = _matches.Find(at.Match))
+        {
+            var table = match == null
+                ? new Table(await OpenedDraw.OfAsync(await new OpeningDraws(Mediator, _mix, Me?.Id).OfANewMatchAsync(), Me?.Id, Mediator, L))
+                : await TableOfAsync(match);
+            if (_at != at) return;
+            if (match != _matches.Find(at.Match)) continue;
+            _table = table;
+            return;
+        }
+    }
+
+    private async Task<Table> TableOfAsync(DrawDto match)
+    {
+        var planned = await WithItsPlanAsync(match);
+        var table = _tables.TryGetValue(match.Slug, out var left) && left.Opened.Draw.IsKeptAs(planned)
+            ? left
+            : new Table(await OpenedDraw.OfAsync(new OpeningDraw(OpenDraw.From(planned)), Me?.Id, Mediator, L));
+        table.Before = planned;
+        return table;
+    }
+
+    private async Task<DrawDto> WithItsPlanAsync(DrawDto match) => match.Plan == null ? await Mediator.Send(new GetPlanOfAMatchQuery(match)) : match;
+
+    private void LeaveTheTable()
+    {
+        if (_table is { } table && _draw != null && _at.Match is { } slug)
+        {
+            table.Opened = table.Opened with { Draw = _draw.Lies };
+            _tables[slug] = table;
+        }
+
+        (_table, _draw, _firstCards, _isBeingMade) = (null, null, null, false);
+    }
+
+    private async Task LayAsync(Guid slug)
+    {
+        if (_at.Match != slug || _draw is not { } draw || _table is not { } table) return;
+        await draw.TakeAsync(async () =>
+        {
+            if (IsOnItsWay(slug) || _matches.Find(slug) is not { } match) return null;
+            match = await WithItsPlanAsync(match);
+            if (!draw.Lies.IsKeptAs(match)) table.Before = match;
+            else if (table.Before is { } before) table.Before = before with { Cards = before.Cards.Select(card => match.Cards.FirstOrDefault(now => now.PullId == card.PullId) is { } now ? card with { State = now.State } : card).ToArray() };
+            return match;
+        });
+    }
+
+    private void Keep(LyingDraw lies)
+    {
+        var draw = lies.AsItWasDealt();
+        if (_at.Match is { } slug)
+        {
+            _ = SendAsync(slug, match => match with { Plan = draw.Plan, Cards = CardsThatLieNow(draw, match), UpdatedAt = Clock.Now }, match => Mediator.Send(new KeepMatchCommand(match.Id, draw)));
+            return;
+        }
+
+        _firstCards = lies;
+        if (draw.Cards.Count > 0 && !_isBeingMade) _ = MakeAsync(_table!, lies);
+    }
+
+    private static DrawCardDto[] CardsThatLieNow(OpenDraw draw, DrawDto match)
+    {
+        var states = match.Cards.ToDictionary(card => card.PullId, card => card.State);
+        return draw.Cards.Select((card, i) => new DrawCardDto(card.Id, card.ChartId, i + 1, states.GetValueOrDefault(card.Id, card.State), card.Bucket, card.IsKept)).ToArray();
+    }
+
+    private async Task MakeAsync(Table table, LyingDraw lies)
+    {
+        _isBeingMade = true;
+        var match = await DrawAsync(new DrawMatchCommand(TournamentId, lies.AsItWasDealt(), OnThePage, Typed));
+        if (_table != table)
+        {
+            if (match != null) SayItIsReady(match, null);
+            return;
+        }
+
+        _isBeingMade = false;
+        if (match != null)
+        {
+            _at = _was = _at with { Match = match.Slug };
+            Tell("turn", _at.Address);
+            if (_firstCards != lies) Keep(_firstCards!);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task DrawAsync(TournamentPreset? preset)
+    {
+        if (preset == null)
+        {
+            await GoAsync(new TournamentPlace(TournamentId, View: TournamentView.Drawing));
+            return;
+        }
+
+        CloseMessage();
+        if (await DrawAsync(new DrawMatchCommand(TournamentId, new OpenDraw(preset.Mix, preset.Plan, []), preset.Name, Typed)) is not { } match) return;
+        _drewFrom = preset.Name;
+        await GoAsync(new TournamentPlace(TournamentId, match.Slug));
+        SayItIsReady(match, preset.WhatIsMissing);
+    }
+
+    private async Task<DrawDto?> DrawAsync(DrawMatchCommand asked)
+    {
+        DrawDto? match = null;
+        if (!await TryAsync(async () => match = await Mediator.Send(asked))) return null;
+        await ReadTheChartsAsync([match!]);
+        if (_matches.Find(match!.Slug) == null) _matches.Take(match);
+        _whosPlaying = "";
+        return match;
+    }
+
+    private void Mark(Guid slug, IReadOnlyDictionary<Guid, DrawCardState> marks) => _ = SendAsync(slug, match => match with
+    {
+        Cards = match.Cards.Select(card => marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray(), UpdatedAt = Clock.Now
+    }, match => Mediator.Send(new MarkCardsCommand(match.Id, marks)));
+
+    private async Task EndAsync(Guid slug)
+    {
+        if (_matches.Find(slug) is not { } match || !_matches.IsOn(match)) return;
+        var ends = SendAsync(slug, its => its with { DoneAt = Clock.Now }, its => Mediator.Send(new EndMatchCommand(its.Id)));
+        await LeaveAsync(new TournamentPlace(TournamentId));
+        if (await ends)
+            Say(L["{0} is done", match.Name ?? ""], L["{0} is back", match.Name ?? ""],
+                () => SendAsync(slug, its => its with { DoneAt = null }, its => Mediator.Send(new RestoreMatchCommand(its.Id, TakesBackTheEnd: true))));
+    }
+
+    private async Task RestoreAsync(Guid slug)
+    {
+        if (_matches.Find(slug) is not { } match || _matches.IsOn(match)) return;
+        CloseMessage();
+        await SendAsync(slug, its => its with { DoneAt = null, UpdatedAt = Clock.Now }, its => Mediator.Send(new RestoreMatchCommand(its.Id)));
+    }
+
+    private Task EditAsync(Guid slug, (string Name, string? WhosPlaying) edit) =>
+        SendAsync(slug, match => match with { Name = edit.Name, WhosPlaying = edit.WhosPlaying }, match => Mediator.Send(new EditMatchCommand(match.Id, edit.Name, edit.WhosPlaying)));
+
+    private async Task DeleteAsync(DrawDto match)
+    {
+        DrawDto? deleted = null;
+        CloseMessage();
+        if (!await SendAsync(match.Slug, null, async its => deleted = await Mediator.Send(new DeleteMatchCommand(its.Id)))) return;
+        Say(L["{0} is deleted", match.Name ?? ""], L["{0} is back", match.Name ?? ""], async () =>
+        {
+            var isBack = await TryAsync(() => Mediator.Send(new PutBackMatchCommand(deleted!)));
+            await ReadAsync(match.Slug);
+            return isBack;
+        });
+    }
+
+    private async Task<bool> SendAsync(Guid slug, Func<DrawDto, DrawDto>? change, Func<DrawDto, Task> send)
+    {
+        if (_matches.Find(slug) is not { } match) return false;
+        if (change != null) _matches.Take(change(match));
+        _onTheirWay[slug] = _onTheirWay.GetValueOrDefault(slug) + 1;
+        StateHasChanged();
+        var isSent = await TryAsync(() => send(match));
+        _onTheirWay[slug]--;
+        await ReadAsync(slug);
+        return isSent;
+    }
+
+    private bool IsOnItsWay(Guid slug) => _onTheirWay.GetValueOrDefault(slug) > 0;
+
+    private async Task<bool> TryAsync(Func<Task> act)
+    {
+        var (before, done) = (_sending, new TaskCompletionSource());
+        _sending = done.Task;
+        await before;
+        try
+        {
+            await act();
+            return true;
+        }
+        catch (Exception refusal) when (refusal is NotAuthorizedException or UserNotLoggedInException or RandomizerException)
+        {
+            Toasts.Fail(refusal.Message);
+            if (refusal is RandomizerException) return false;
+            await ReadTheRoleAsync();
+            Settle();
+            return false;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A change to a tournament's match wasn't saved");
+            Toasts.Fail(L["That didn’t save."]);
+            return false;
+        }
+        finally
+        {
+            done.SetResult();
+        }
+    }
+
+    private Action? WhatIsSaidAfterTheDraw()
+    {
+        if (_table is not { } table || _draw is not { Lies: var lies } || _matches.Find(_at.Match) is not { } match || !_matches.IsOn(match)) return null;
+        var isMissing = TournamentPreset.WhatIsMissingIn(lies.Draw.Plan, lies.Next, table.Opened.Words);
+        if (table.Before is not { } before) return () => SayItIsReady(match, isMissing);
+        var had = before.Cards.Where(card => card is { Bucket: not null, IsKept: false }).Select(card => card.PullId).ToHashSet();
+        if (had.Count == 0 || match.Cards.Any(card => had.Contains(card.PullId))) return null;
+        return () => Say(isMissing ?? L["{0} is ready", match.Name ?? ""], L["Back as it was"], () => SendAsync(match.Slug, null, its => Mediator.Send(new KeepMatchCommand(its.Id, OpenDraw.From(before)))));
+    }
+
+    private void SayItIsReady(DrawDto match, string? isMissing)
+    {
+        var words = isMissing ?? L["{0} is ready", match.Name ?? ""];
+        if (MayManage || match.HasJustBeenDrawn(Clock.Now)) Say(words, L["{0} is deleted", match.Name ?? ""], () => SendAsync(match.Slug, null, its => Mediator.Send(new DeleteMatchCommand(its.Id))));
+        else Toasts.Say(words);
+    }
+
+    private void Say(string words, string isBack, Func<Task<bool>> back)
+    {
+        _closeMessage = Toasts.Undo(words, _ => words, 1, async () =>
+        {
+            _closeMessage = null;
+            return await back() ? isBack : throw new InvalidOperationException("A tournament's match couldn't be put back");
+        });
+    }
+
+    private void CloseMessage()
+    {
+        _closeMessage?.Invoke();
+        _closeMessage = null;
+    }
+
+    private void Show(Chart? chart)
+    {
+        if (_shown == chart) return;
+        (_shown, _details) = (chart, chart ?? _details);
+        Tell("details", chart != null);
+    }
+
+    private async Task ShowAsAsync(UiDensity density)
+    {
+        _density = density;
+        await UiSettings.SetSetting(DensityKey, density.ToString());
+    }
+}

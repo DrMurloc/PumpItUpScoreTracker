@@ -19,8 +19,6 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<DeleteMatchCommand, DrawDto>,
         IRequestHandler<PutBackMatchCommand>
     {
-        private static readonly TimeSpan CanBeTakenBack = TimeSpan.FromMinutes(1);
-
         private readonly Staff _staff = new(mediator, currentUser);
 
         public async Task<DrawDto> Handle(DrawMatchCommand request, CancellationToken cancellationToken)
@@ -67,7 +65,7 @@ namespace ScoreTracker.Randomizer.Application
             var match = await draws.GetDraw(request.DrawId, cancellationToken);
             if (match?.TournamentId is not { } tournament) throw Gone();
             await _staff.EnsureCanOperateDraws(tournament, cancellationToken);
-            if (!HasJustBeenDrawn(match))
+            if (!match.HasJustBeenDrawn(clock.Now))
                 await _staff.EnsureOrganizer(tournament, "delete this tournament's matches", cancellationToken);
 
             await draws.DeleteDraw(match.Id, cancellationToken);
@@ -86,12 +84,6 @@ namespace ScoreTracker.Randomizer.Application
         private static RandomizerException Gone()
         {
             return new RandomizerException("This draw no longer exists.");
-        }
-
-        private bool HasJustBeenDrawn(DrawDto match)
-        {
-            return match.UpdatedAt == match.CreatedAt && match.DoneAt == null &&
-                   clock.Now - match.CreatedAt < CanBeTakenBack;
         }
 
         private async Task Change(Guid drawId, Func<Task> change, CancellationToken cancellationToken)
