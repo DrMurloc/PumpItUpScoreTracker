@@ -63,7 +63,7 @@ public sealed class TitleRolesCommandTests
         new(_bot.Object, _communities.Object, _feeds.Object, _mediator.Object, _currentUser.Object,
             _localizer.Object, _roleConfiguration.Object, _discordRoles.Object,
             FakeDateTime.At(Now).Object, _bus.Object, NullLogger<BotCommandSaga>.Instance,
-            ACommunityMap.FinderOver(_communities, _currentUser));
+            ACommunityMap.FinderOver(_communities, _currentUser), Mock.Of<IFeatureToggleReader>());
 
     private static HandleBotInteractionCommand Invoke(string leaf, ulong? guildId = Guild) =>
         new(new BotInteraction(new[] { "roles", leaf }, new Dictionary<string, string>(),

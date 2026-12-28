@@ -116,7 +116,8 @@ public sealed class PlacesInCommunitiesTests
     {
         return new BotCommandSaga(_bot.Object, _communities.Object, _feeds.Object, _mediator.Object,
             _currentUser.Object, _localizer.Object, Mock.Of<IDiscordRoleRepository>(), Mock.Of<IDiscordRoleService>(),
-            Mock.Of<IDateTimeOffsetAccessor>(), _bus.Object, NullLogger<BotCommandSaga>.Instance, Finder(map));
+            Mock.Of<IDateTimeOffsetAccessor>(), _bus.Object, NullLogger<BotCommandSaga>.Instance, Finder(map),
+            Mock.Of<IFeatureToggleReader>());
     }
 
     private static async Task<bool> Answers(Func<Task<bool>> ask)
