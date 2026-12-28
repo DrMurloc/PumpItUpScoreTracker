@@ -12,13 +12,25 @@ namespace ScoreTracker.Web.Components.SessionsPage;
 
 public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Skyline)
 {
+    private static readonly IReadOnlyDictionary<Guid, int> NoScores = new Dictionary<Guid, int>();
+
+    public DateOnly Today { get; private init; }
+
     public SkylineSession? Shown { get; private init; }
 
     public IReadOnlyList<ScoreHighlightRecord> Highlights { get; private init; } = [];
 
+    public SessionPlays Plays { get; private init; } = SessionPlays.None;
+
     public bool IsBeingWorkedOut { get; private init; }
 
+    public SkylineSession? StillBeingWorkedOut { get; private init; }
+
     public bool IsUndone { get; private init; }
+
+    private bool ShowsHardmode { get; init; }
+
+    private IReadOnlyDictionary<Guid, int> PhoenixBests { get; init; } = NoScores;
 
     public IReadOnlyList<SkylineNumber> Numbers => Shown == null ? []
         : !IsBeingWorkedOut ? Skyline.NumbersAfter(Shown)
@@ -29,30 +41,42 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
     public static async Task<SessionsAnswers?> ReadAsync(Guid player, Guid? linked, MixEnum inView, User? reader, DateTimeOffset now, IMediator mediator)
     {
         var whose = mediator.Send(new GetUserByIdQuery(player));
+        var hardmode = HardmodeOptIn.Read(mediator, player, CancellationToken.None);
         var skyline = await FindAsync(player, linked, inView, mediator);
         if (await whose is not { } user || !user.IsPublic && reader?.Id != user.Id) return null;
 
-        var answers = new SessionsAnswers(user, reader?.Id == user.Id, skyline);
+        var answers = new SessionsAnswers(user, reader?.Id == user.Id, skyline) { Today = SessionDays.DayOf(now), ShowsHardmode = await hardmode };
         if (skyline.Latest is not { } latest) return answers;
 
         var asked = linked is { } id ? skyline.Holding(id) : null;
-        return await answers.ShowAsync(asked ?? latest, now, mediator) with { IsUndone = linked != null && asked == null };
+        return await answers.ShowAsync(asked ?? latest, now, mediator, PhoenixBestsAsync(player, skyline.Mix, mediator)) with { IsUndone = linked != null && asked == null };
     }
 
-    public async Task<SessionsAnswers> ShowAsync(SkylineSession session, DateTimeOffset now, IMediator mediator)
+    public Task<SessionsAnswers> ShowAsync(SkylineSession session, DateTimeOffset now, IMediator mediator) => ShowAsync(session, now, mediator, Task.FromResult(PhoenixBests));
+
+    private async Task<SessionsAnswers> ShowAsync(SkylineSession session, DateTimeOffset now, IMediator mediator, Task<IReadOnlyDictionary<Guid, int>> phoenixBests)
     {
-        var highlights = session.StoredIds.Count == 0 ? [] : (await mediator.Send(new GetScoreHighlightsForSessionsQuery(Player.Id, session.StoredIds))).ToArray();
+        var earned = session.StoredIds.Count == 0 ? [] : (await mediator.Send(new GetScoreHighlightsForSessionsQuery(Player.Id, session.StoredIds))).ToArray();
+        var highlights = ShowsHardmode ? earned : earned.Select(HardmodeVisibility.Strip).ToArray();
+        var isBeingWorkedOut = session.StoredIds.Count > 0 && highlights.Length == 0 && !Skyline.MilestonesOf(session).Any() && await JustCameInAsync(session, now, mediator);
+        var bests = await phoenixBests;
         return this with
         {
+            PhoenixBests = bests,
             Shown = session,
             Highlights = highlights,
-            IsBeingWorkedOut = session.StoredIds.Count > 0 && highlights.Length == 0 && !Skyline.MilestonesOf(session).Any() && await JustCameInAsync(session, now, mediator),
+            Plays = SessionPlays.Of(Skyline, session, highlights, bests),
+            IsBeingWorkedOut = isBeingWorkedOut,
+            StillBeingWorkedOut = isBeingWorkedOut ? session : session == StillBeingWorkedOut ? null : StillBeingWorkedOut,
             IsUndone = false
         };
     }
 
     private async Task<bool> JustCameInAsync(SkylineSession session, DateTimeOffset now, IMediator mediator) =>
         (await mediator.Send(new GetScoreSessionsQuery(Player.Id))).Any(stored => session.StoredIds.Contains(stored.Id) && !stored.IsAwaitingClose && now - stored.LastActivityAt < ScoreBatchPolicy.WorkExpectedWithin);
+
+    private static async Task<IReadOnlyDictionary<Guid, int>> PhoenixBestsAsync(Guid player, MixEnum mix, IMediator mediator) => mix != MixEnum.Phoenix2 ? NoScores
+        : (await mediator.Send(new GetPhoenixRecordsQuery(player, MixEnum.Phoenix))).Where(best => best is { IsBroken: false, Score: not null }).GroupBy(best => best.ChartId).ToDictionary(chart => chart.Key, chart => chart.Max(best => (int)best.Score!.Value));
 
     private static async Task<PlayerSkyline> FindAsync(Guid player, Guid? linked, MixEnum inView, IMediator mediator)
     {

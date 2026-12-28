@@ -24,10 +24,10 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
         _ => Plays(session.Plays)
     };
 
-    public IEnumerable<(string Words, string Many)> FactsOf(SkylineSession session)
+    public IEnumerable<(string Words, string Many, PlayKind To)> FactsOf(SkylineSession session)
     {
-        if (session.New + session.Better > 0) yield return (Plays(session.Plays, Counted.Place), Count(session.Plays));
-        if (session is { New: > 0, Better: > 0 }) yield return (BetterScores(session.Better, Counted.Place), Count(session.Better));
+        if (session.New + session.Better > 0) yield return (Plays(session.Plays, Counted.Place), Count(session.Plays), PlayKind.All);
+        if (session is { New: > 0, Better: > 0 }) yield return (BetterScores(session.Better, Counted.Place), Count(session.Better), PlayKind.Upscores);
     }
 
     public string BarOf(SkylineSession session)
@@ -63,7 +63,7 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
         _ => L["Competitive level (peers)"]
     };
 
-    private string DaysOf(SkylineSession session)
+    public string DaysOf(SkylineSession session)
     {
         var (first, last) = (session.Evenings[0].FirstDay, session.Evenings[^1].LastDay);
         if (session.Evenings.Count == 1 || first == last) return SessionDays.WithItsWeekday(first);
@@ -72,7 +72,7 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
 
     private string BetterScores(int many, string? written = null) => many == 1 ? L["{0} better score", written ?? Count(many)] : L["{0} better scores", written ?? Count(many)];
 
-    private string Plays(int many, string? written = null) => many == 1 ? L["{0} play", written ?? Count(many)] : L["Sessions: {0} plays", written ?? Count(many)];
+    public string Plays(int many, string? written = null) => many == 1 ? L["{0} play", written ?? Count(many)] : L["Sessions: {0} plays", written ?? Count(many)];
 
     private string WayToTheNext(SkylineNumber number)
     {
@@ -103,7 +103,7 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     {
         var lights = tower.Passes.Select(pass => new TowerLight(pass.Session, pass.Turn) { Better = pass.Better }).ToArray();
         var type = tower.Category.TypeOn(_mix);
-        if (tower.Alone is { } folder) return new FolderTower(NameOf(folder), type, lights) { Level = folder.Level };
+        if (tower.Alone is { } folder) return new FolderTower(NameOf(folder.Category, folder.Level), type, lights) { Level = folder.Level };
         if (tower.Category == ChartTypeCategory.CoOp) return new FolderTower(AllOf(tower.Category), type, lights) { Sign = AllOf(tower.Category) };
         if (!tower.AreTheLowOnes) return new FolderTower(AllOf(tower.Category), type, lights);
 
@@ -111,12 +111,14 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
         return new FolderTower(UpTo(tower.Category, highest), type, lights) { Sign = L["to {0}", highest] };
     }
 
-    private string NameOf(PassedFolder folder) => folder.Category switch
+    public string NameOf(ChartTypeCategory category, int level) => category switch
     {
-        ChartTypeCategory.Single => L["Single {0}", folder.Level],
-        ChartTypeCategory.CoOp => L["Co-op ×{0}", folder.Level],
-        _ => HasHalfDoubles ? L["Half-Double {0}", folder.Level] : L["Double {0}", folder.Level]
+        ChartTypeCategory.Single => L["Single {0}", level],
+        ChartTypeCategory.CoOp => L["Co-op ×{0}", level],
+        _ => HasHalfDoubles ? L["Half-Double {0}", level] : L["Double {0}", level]
     };
+
+    public string ShortNameOf(ChartTypeCategory category, string levels) => category == ChartTypeCategory.CoOp ? L["Co-op ×{0}", levels] : $"{category.TypeOn(_mix).GetShortHand()}{levels}";
 
     private string AllOf(ChartTypeCategory category) => category switch
     {

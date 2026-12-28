@@ -270,8 +270,8 @@ record on another mix in the play history, or a passing XX record, MUST be marke
 
 ### Requirement: HISTORY-012 A play's number and the attempts before a clear
 A play's number MUST be how many plays on its chart in its mix the history holds up to and including its time -
-records, plays that never became one, and stage breaks alike - and the All plays list (see SESSION-017) of the session
-the Sessions page shows in full MUST caption a play "Attempt {N}" from its fifth play on. For a New Pass in a stored
+records, plays that never became one, and stage breaks alike - and a play the Sessions page lists (see SESSION-017)
+MUST say that number from its fifth play on, as the try it was or as "Attempt {N}". For a New Pass in a stored
 session, the attempts before the clear (see HILITE-011) MUST be the plays on that chart in that session before its
 first pass with a score, and there MUST be none when that pass was the session's first play of the chart.
 
@@ -279,7 +279,7 @@ first pass with a score, and there MUST be none when that pass was the session's
 - **GIVEN** PlayerTwelve's history holds four Phoenix 2 plays on a D24, one of them a stage break
 - **WHEN** their next play on it is kept
 - **THEN** that play's number is 5
-- **AND** the Sessions page captions it "Attempt 5"
+- **AND** the Sessions page says that it was the 5th
 
 #### Scenario: a clear after three tries
 - **GIVEN** in one stored session PlayerTwelve stage broke an S23 twice and finished it broken once

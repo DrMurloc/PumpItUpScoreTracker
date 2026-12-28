@@ -46,7 +46,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
 
     private EFPhoenixRecordsRepository Records() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Charts(),
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(),
             Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory));
 
     private async Task<Guid> OpenSession(Guid userId, string source, DateTimeOffset startedAt)
@@ -251,7 +251,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         await Record(userId, chartId, 990_000, mix: MixEnum.Phoenix2, season: SeasonId.From(2026, 4));
         await Record(userId, chartId, null, isBroken: true, mix: MixEnum.Phoenix);
         await Record(somebodyElse, chartId, 900_000, source: ScoreJournalEntry.SongListSource);
-        await new EFXXChartAttemptRepository(_fixture.DbContextFactory).SetBestAttempt(userId,
+        await new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())).SetBestAttempt(userId,
             await Charts().GetChart(MixEnum.Phoenix, chartId) with { Mix = MixEnum.XX },
             new XXChartAttempt(XXLetterGrade.S, false, 1_250_000, Played), Played);
 

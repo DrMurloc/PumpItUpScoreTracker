@@ -38,7 +38,7 @@ public sealed class SeasonalBestWriterTests : IAsyncLifetime
 
     private EFPhoenixRecordsRepository Records() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Mock.Of<IChartRepository>(),
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(),
             Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory));
 
     private static SeasonalBestWriter Writer(EFPhoenixRecordsRepository records)
@@ -110,7 +110,7 @@ public sealed class SeasonalBestWriterTests : IAsyncLifetime
         var clock = new SteppableTime(DateTimeOffset.UtcNow);
         var records = new EFPhoenixRecordsRepository(_fixture.DbContextFactory,
             new MemoryCache(new MemoryCacheOptions { Clock = clock }), Mock.Of<IChartRepository>(),
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(),
             Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory));
 
         await records.UpdateBestAttempt(MixEnum.Phoenix2, userId,

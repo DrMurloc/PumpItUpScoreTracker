@@ -88,9 +88,9 @@ be shown "No sessions yet" over dark towers in place of all of it.
 An address carrying `?session={id}`, where the id is any stored session the player's sessions hold, MUST show the
 session that holds it, wherever in the history it sits. Picking another session, from the bars, the buttons beside the
 headline, its card or a story that names it, MUST show that session in place, mark its card "Showing", rewrite the
-address to carry its `?session=` without loading a new page, and leave the cards and their page as they were. A card
-for plays older than stored sessions, a calendar day's group (see UNDO-003), carries no id, and picking it MUST do
-nothing.
+address to carry its `?session=` without loading a new page, and leave the cards and their page as they were. Plays
+from before sessions were kept (see SESSION-031) carry no id, and picking them MUST do nothing but say "Those plays
+are from before sessions were kept."
 
 #### Scenario: a link to the second import of a night
 - **GIVEN** PlayerFive's Phoenix 2 night of two imports is one session, and it is now twenty sessions back
@@ -293,25 +293,46 @@ completed a PUMBILITY gem title.
 - **WHEN** they open the session
 - **THEN** one PUMBILITY strip reads "16,900 → 17,010 (+110)"
 
-### Requirement: SESSION-012 Highlights, or the scores that mattered
-When any play of the session that is not broken carries a highlight, the session MUST show "Highlights", one card per
-such chart, hardest chart first; otherwise it MUST show "Scores that mattered", up to six of its plays that are not
-broken, hardest first, and nothing when it has none. Both sections MUST be captioned "Colored by your standing among
-your peers", and a broken play MUST appear in neither. A chart's card MUST show its newest highlighted play's score,
-carrying every mark its highlighted plays earned that night, its PUMBILITY gain and Hardmode gain each summed over
-them.
+### Requirement: SESSION-017 The plays, a tab for each kind
+Under "Plays", with their count, the session MUST list its plays, breaks included: hardest chart first, a chart's
+plays together, newest first. A line above MUST say when they were played, by the server's clock, and where they came
+from (see SESSION-033). The tabs of the table MUST narrow the list, each with its count and none for a kind the
+session does not have; the first one there MUST be open. Eight plays MUST show at first, five where the page is
+narrower than 700 pixels, then a button brings the rest when they are fifty or fewer, else fifty more at a press. Each
+play MUST show the chart's difficulty bubble, jacket and song name, its marks (see SESSION-014), its score or stage
+break line (see HISTORY-009), its judgment strip when the play has judgments, its standing (see SESSION-016), its
+classification (see HISTORY-011) with "+{gain}" for a better score, and what came before it on that chart.
 
-#### Scenario: a pass and its upscore
-- **GIVEN** PlayerTwelve passed an S22 at 941,000, earning its first-pass mark, then upscored it to 958,000 in the same session
-- **WHEN** they open the session
-- **THEN** one Highlights card shows the S22 at 958,000
-- **AND** the card carries both plays' marks
+| Tab | Its plays |
+|---|---|
+| Highlights | new passes and better scores that earned a highlight (see HILITE-004) |
+| All plays | all of them |
+| New passes, Upscores | those of that classification |
+| Played before | those of a chart the player had played in an earlier session |
+| Breaks | every play that was not passed |
 
-#### Scenario: a session nothing was highlighted in
-- **GIVEN** PlayerTwelve's session holds a stage-broken D24 and passes on an S19 and an S17, none highlighted
-- **WHEN** they open the session
-- **THEN** "Scores that mattered" lists the S19, then the S17
-- **AND** the D24 is in All plays alone
+| When it was played | The line begins |
+|---|---|
+| at one minute | "{time}." |
+| in one evening | "{from} to {to}, {length}." |
+| in two or three evenings | each with its day, its times and its count of plays |
+| in more | "{n} evenings, {first day} to {last day}." |
+
+#### Scenario: a long session
+- **GIVEN** PlayerSeventeen's session holds 23 plays, none with a highlight
+- **WHEN** they open the session on a desktop
+- **THEN** All plays is open with 8 plays and "Show all 23"
+
+#### Scenario: a session of hundreds
+- **GIVEN** PlayerSeventeen's session holds 1,120 plays over 49 evenings
+- **WHEN** they open All plays and press "Show 50 more of 1,120"
+- **THEN** 58 plays show
+- **AND** the line above reads "49 evenings, Tue 21 Jul to Tue 8 Sep."
+
+#### Scenario: a better plate
+- **GIVEN** PlayerSeventeen passed an S14 again with the same score and a better plate
+- **WHEN** the session is shown
+- **THEN** the play is an Upscore that says "The same score with a better plate", with no "+0"
 
 ### Requirement: SESSION-013 A highlight sits on the play that earned it
 A chart's highlights MUST sit only on the session's plays of that chart classified New Pass or Upscore, in time
@@ -325,23 +346,19 @@ chart with no such play MUST show nowhere.
 - **THEN** only the pass carries the official-board mark
 
 ### Requirement: SESSION-014 The marks a play wears
-A play's row MUST carry the marks in the table, in its order, each with its tip; a Highlights card MUST carry the same
-marks on its jacket, except the two gains, which ride its score line as gain chips, and "over P1", which it prints
-under its score.
+A play's row MUST carry the marks in the table, in its order, each with its tip.
 
 | Mark | When | Tip |
 |---|---|---|
-| "👑", or "👑 #{n}" with its place | the chart is in the player's PUMBILITY top 50 | "In your PUMBILITY top 50" |
+| PUMBILITY top 50, with its place "#{n}" | the chart is in the player's PUMBILITY top 50 | "In your PUMBILITY top 50" |
 | "+{gain}" | the play added to the player's PUMBILITY | "What this play added to your PUMBILITY" |
-| "💀", or "💀 #{n}" | the chart is in the player's Hardmode fifty | "In your Hardmode fifty" |
+| Hardmode fifty, with its place "#{n}" | the chart is in the player's Hardmode fifty | "In your Hardmode fifty" |
 | "+{gain}" | the play added to the player's Hardmode pool | "What this play added to your Hardmode pool" |
-| "📁" | the play's folder is nearly complete | "Nearly complete folder" |
-| "{rating} (+{over})", one decimal each | the play is not broken and not co-op, and what its score rates on the competitive scale is at least 0.05 above the level the batch opened at | "What this score rates, against your level when the session reached it" |
-| "🆕", or "🆕 #{n}" | one of the player's first passes in the folder | "One of your first passes in this folder" |
-| "🌐 ~#{place}" | an estimated place on the chart's official board | "Estimated place on the official board" |
-| "🎯 {n}", n the attempts before the clear plus one (see HISTORY-012) | at least one attempt came before the clear | "Attempts before this clear" |
-| "🔁" | the play is marked "Passed in other mixes" (see HISTORY-011) | "Passed in other mixes" |
-| "+{n} over P1" | SESSION-015 | "The first Phoenix 2 score to beat your Phoenix 1 best" |
+| nearly complete | the play's folder is nearly complete | "Nearly complete folder" |
+| what it rates, one decimal | the play is not broken and not co-op, and what its score rates on the competitive scale is at least 0.05 above the level the batch opened at | "What this score rates, against your level when the session reached it" |
+| "~#{place}" | an estimated place on the chart's official board | "Estimated place on the official board" |
+| "other mix" | the play is marked "Passed in other mixes" (see HISTORY-011) | "Passed in other mixes" |
+| "+{n} over Phoenix" | SESSION-015 | "The first Phoenix 2 score to beat your Phoenix 1 best" |
 
 #### Scenario: a play under the competitive threshold
 - **GIVEN** PlayerFourteen's batch opened at 22.48, and their S23 score rates 22.51
@@ -349,51 +366,40 @@ under its score.
 - **THEN** the S23 row carries no competitive readout
 
 ### Requirement: SESSION-015 Passing your Phoenix 1 best
-On a Phoenix 2 session, a play that is not broken MUST be marked "+{n} over P1", n its score less the player's best
-passing Phoenix score on the same chart as it stands when the page is read, when the score is above that best and the
-play's previous best (see HISTORY-011) is below it or there is none; every other play MUST NOT be marked, and a
+On a Phoenix 2 session, a play that is not broken MUST be marked "+{n} over Phoenix", n its score less the player's
+best passing Phoenix score on the same chart as it stands when the page is read, when the score is above that best and
+the play's previous best (see HISTORY-011) is below it or there is none; every other play MUST NOT be marked, and a
 Phoenix session's plays never are.
 
 #### Scenario: the first time past
 - **GIVEN** PlayerFifteen's Phoenix best on a returning D21 is 955,000, and their Phoenix 2 best on it before tonight is 948,000
 - **WHEN** tonight's 961,000 on it is shown
-- **THEN** it is marked "+6,000 over P1"
+- **THEN** it is marked "+6,000 over Phoenix"
 
 #### Scenario: already past
 - **GIVEN** PlayerFifteen's earlier Phoenix 2 pass on that D21 was 961,000
 - **WHEN** tonight's 965,000 on it is shown
-- **THEN** it carries no "over P1" mark
+- **THEN** it carries no "over Phoenix" mark
 
 ### Requirement: SESSION-016 Scores are colored by their standing among peers
 A play's score that is not broken MUST be colored by where it stands, as the page reads it, among the peers of the
-player whose page it is (see PEERS-009). Beside it the page MUST print the standing (see PEERS-011), and nothing when
-no standing was measured or the play is broken.
-Where the viewer's score colors are "Peer standing · judgement spectrum" (`Universal__ScoreColors`), a Highlights card
-MUST also wear the rarity ring of its standing's band.
+player whose page it is (see PEERS-009), and beside it the page MUST print the standing (see PEERS-011): nothing when
+no standing was measured or the play is broken. The plays MUST show before their standings are known, plain, and MUST
+NOT move when the standings come.
 
 #### Scenario: a visitor on someone else's page
 - **GIVEN** PlayerSixteen chose their rivals as their peers, and PlayerOne opens PlayerSixteen's public Sessions page
 - **WHEN** a session is shown
 - **THEN** its scores are colored against the competitive default, not PlayerSixteen's rivals
 
-### Requirement: SESSION-017 All plays
-Under "All plays", with the count of plays beside it, the session MUST list every play it holds, breaks included:
-hardest chart first, a chart's plays together, newest first. The first eight MUST show, then "Show all {n} plays",
-which shows the rest. Adjacent plays of one chart MUST be joined by a dotted rail. Each play MUST show the chart's
-difficulty bubble, jacket and song name, its "Attempt {N}" caption (see HISTORY-012), its marks (SESSION-014), its
-score or stage break line (see HISTORY-009), its judgment strip when the play has judgments, its standing
-(SESSION-016), and its classification as a chip - "New Pass", "Upscore", "Break" or "Played" (see HISTORY-011) -
-with "+{gain}" over its previous best under an Upscore.
-
-#### Scenario: a long session
-- **GIVEN** PlayerSeventeen's session holds 23 plays
-- **WHEN** they open the session
-- **THEN** All plays shows 8 plays and "Show all 23 plays"
+#### Scenario: the colors come later
+- **GIVEN** the standings of a session's 55 plays take a second to work out
+- **WHEN** PlayerSixteen opens the session
+- **THEN** its plays are there at once, and their colors a second later in the same places
 
 ### Requirement: SESSION-018 A chart opens its details
-A play's song name, or a Highlights card's jacket (by click, Enter or Space), MUST open the chart details dialog on
-that chart, on the session's mix, as DETAILS-010 says for this page; a standing's source MUST open that source's board
-(see CHARTLB-004).
+A play's song name MUST open the chart details dialog on that chart, on the session's mix, as DETAILS-010 says for
+this page; a standing's source MUST open that source's board (see CHARTLB-004).
 
 #### Scenario: a song name
 - **GIVEN** PlayerEighteen's session lists District 1 D21
@@ -401,9 +407,9 @@ that chart, on the session's mix, as DETAILS-010 says for this page; a standing'
 - **THEN** the chart details dialog opens on District 1 D21 on the session's mix
 
 ### Requirement: SESSION-019 A play's judgments open its breakdown
-A play MUST show a judgment strip only when it has judgments, on its row and on its Highlights card alike; the strip
-opens the Score Breakdown Dialog as PSCALC-022 says, and is a plain readout on a play it does not open for. The dialog
-says how close the play was to the next letter and what would have reached it (see PSCALC-008).
+A play MUST show a judgment strip only when it has judgments; the strip opens the Score Breakdown Dialog as PSCALC-022
+says, and is a plain readout on a play it does not open for. The dialog says how close the play was to the next letter
+and what would have reached it (see PSCALC-008).
 
 #### Scenario: how close to the next letter
 - **GIVEN** PlayerNineteen's session holds a pass of 980,100 with its judgments
@@ -411,58 +417,81 @@ says how close the play was to the next letter and what would have reached it (s
 - **THEN** the Score Breakdown Dialog opens on that play
 - **AND** it says how many points the next letter was away
 
-### Requirement: SESSION-020 With Hardmode off, the page leaves Hardmode out
-Where the player whose page it is has Hardmode off (`Universal__HardmodeOptIn`), the page MUST leave out the
-Hardmode facts HARDMODE-015 names, which on this page are the "💀" mark and the Hardmode gain on plays and cards, the Hardmode strips, "Hardmode ladders" and the
-Hardmode headline on session cards, so a chart whose only highlight was its Hardmode place drops out of "Highlights"; whose switch
-is read, and when, is HARDMODE-015's.
+### Requirement: SESSION-030 What all sessions add up to
+Under the plays the page MUST show what the player's sessions on the mix add up to, up to and with the one shown: the
+numbers of the table, each with what this session added and small bars, one for each session. They MUST count what the
+Leaderboards count as a play (see NUMBERS-001), so that all sessions together are the player's own numbers there, and
+MUST say since which day. A number that is nothing so far MUST NOT be there. Where the session took one past a round
+number, or added the most, second most or third most of any session so far, it MUST say so.
 
-#### Scenario: a visitor follows the owner's switch
-- **GIVEN** PlayerTwenty has Hardmode off, and a visitor with Hardmode on opens PlayerTwenty's Sessions page
-- **WHEN** a session that moved PlayerTwenty's Hardmode pool is shown
-- **THEN** no Hardmode strip or mark is shown
+| Number | Counts as | Round every |
+|---|---|---|
+| "Arrows pressed", "Perfects" | NUMBERS-002 | 250,000 |
+| "Time played" | NUMBERS-003 | 10 hours |
+| "Plays" | NUMBERS-002 | 500 |
+| "Days played" | NUMBERS-002 | 25 |
+| "Perfect Games" | the plays that scored 1,000,000 and became the record | 25 |
 
-### Requirement: SESSION-021 Two offers on your own page alone
-On their own Sessions page a signed-in player MUST be shown the March of Murlocs prompt (see MOMREC-015) for the session
-shown in full and, when the mix in view is Phoenix 2, the Hardmode banner (see HARDMODE-016); anyone else viewing the
-page MUST be shown neither.
+#### Scenario: past a million and a quarter
+- **GIVEN** PlayerTwentyFour had pressed 1,244,015 arrows on Phoenix 2, and tonight's session adds 49,649
+- **WHEN** the session is shown
+- **THEN** "Arrows pressed" reads 1,293,664, "+49,649" and "past 1,250,000"
 
-#### Scenario: a visitor
-- **GIVEN** PlayerOne opens PlayerTwentyOne's public Sessions page
-- **WHEN** a session is shown in full
-- **THEN** no March of Murlocs prompt and no Hardmode banner is shown
+#### Scenario: scores a tool posted without judgments
+- **GIVEN** none of PlayerTwentyFour's plays came with judgments
+- **WHEN** a session is shown
+- **THEN** plays, time and days are there, and arrows and Perfects are not
 
 ### Requirement: SESSION-022 The session cards
-Under "Session history" each session MUST be a card showing what the table says, eight cards to a page in the order of
-SESSION-024, with page buttons only when there is more than one page.
+Under "Every session" each session of the mix MUST be a card showing what the table says, eight cards to a page in the
+order of SESSION-024, with page buttons only when there is more than one page.
 
 | Part | Shows |
 |---|---|
-| when | its last play's date and time in the server's time zone, as "ddd d MMM · h:mm tt" |
-| mix and source | its mix's name and its source label (SESSION-033) |
-| art | the jackets of up to three of its charts, hardest first, then "+{n}" for the rest |
-| counts | "Pass", "Up" and "Plays", counted as SESSION-026 counts them, and its levels per chart type, as "S17–S22 · D19–D23", a type played at one level alone as "S20" |
-| headline | up to two of its milestones, the first kinds in this order: title completed as "🏆 {title}", PUMBILITY gain as "📈 +{gain}", folder passed in full as "🎉 {folder}", folder grade floor and plate floor as "🏆" with the folder and floor joined by "\|", the floor written as SESSION-011 writes it, Hardmode gain as "💀 +{gain}"; one movement per value as SESSION-011 spans it |
-| no headline | "Recorded before session capture" |
-| the session shown in full | "Showing" |
+| which and when | "Session {n}", and its last play's date and time in the server's time zone, or its first and last day |
+| the night | its new passes over a line and its better scores under it, folder by folder (see GAMELIB-024) |
+| counts | its new passes, better scores and plays, counted as SESSION-026 counts them |
+| mix and source | its mix's name and its source (see SESSION-033), and its levels for each chart type, as "S17–22, D19–23", a type played at one level alone as "S20" |
+| art | the jackets of up to three of its charts, hardest first |
+| the session shown | "Showing" |
+| while its highlights are being worked out (see SESSION-008) | "Still being worked out" |
 
-#### Scenario: a quiet old session
-- **GIVEN** PlayerTwentyTwo's session from before highlights were captured holds 12 plays
+#### Scenario: a quiet session
+- **GIVEN** PlayerTwentyTwo's session of 12 Singles plays, two of them New Passes
 - **WHEN** its card is shown
-- **THEN** it shows its jackets and counts
-- **AND** reads "Recorded before session capture"
+- **THEN** it reads 2 new, 0 better and 12 plays
+- **AND** its picture has two blocks over the line and none under it
 
-### Requirement: SESSION-023 Jumping back with Before
-The "Before" date picker, which takes a date up to today and can be cleared, MUST limit the session cards to sessions
-whose last play came before the start of that date, return the cards to their first page, and leave the session shown
-in full as it was. A date with no session before it MUST show "No sessions here" and "Nothing was recorded before that
-date."; clearing the date MUST bring every session back.
+### Requirement: SESSION-023 Jumping back to a day
+The "Sessions before" date field, which takes a date up to today and can be cleared, MUST limit the session cards to
+sessions whose last play came before the start of that date, return the cards to their first page, and leave the
+session shown as it was. It MUST be there only when there is more than one page of cards. A date with no session
+before it MUST show "No sessions here" and "Nothing was recorded before that day."; clearing the date MUST bring every
+session back.
 
 #### Scenario: before the first of the month
 - **GIVEN** PlayerTwentyThree's sessions run from 2026-09-03 to 2026-11-20
-- **WHEN** they pick 2026-10-01 under "Before"
+- **WHEN** they pick 2026-10-01 under "Sessions before"
 - **THEN** the first card is their last session of September
 - **AND** the cards are on their first page
+
+### Requirement: SESSION-031 Plays from before sessions were kept
+Plays that belong to no stored session (see UNDO-003) MUST be told as one group, "Before sessions were kept", whatever
+their days: their passes are lights that were there from the start, they are the first bar when the player has any,
+and one card after all others, without a number. They MUST count in the sums as far as SESSION-030 lets them, with how
+many they are said beside it, and never as a session. A player with nothing else on the mix MUST be shown that group
+as if it were their one session.
+
+#### Scenario: years of Phoenix
+- **GIVEN** PlayerTwentyFive's Phoenix history holds 1,800 passes on 230 days before sessions were kept, and nine sessions since
+- **WHEN** they open their Sessions page on Phoenix
+- **THEN** the newest is "Session 9", and the towers hold the 1,800 passes too
+- **AND** the cards are nine sessions and one "Before sessions"
+
+#### Scenario: nothing since
+- **GIVEN** PlayerTwentyFive played Phoenix only before sessions were kept, and passed 640 charts
+- **WHEN** they open their Sessions page on Phoenix
+- **THEN** it reads "Before sessions were kept" and "640 new passes", over their towers
 
 ### Requirement: SESSION-033 A source has one name everywhere
 The plays' line, the session cards and the Score Breakdown Dialog MUST name a source as the table says; a session's is
@@ -480,3 +509,24 @@ read, where there is one.
 - **GIVEN** PlayerTwentySix's session holds 40 plays of a Phoenix 2 import that read the game tag SIXMAIN
 - **WHEN** it is shown
 - **THEN** the line over its plays ends "Official import from the card SIXMAIN, Phoenix 2"
+
+### Requirement: SESSION-020 With Hardmode off, the page leaves Hardmode out
+Where the player whose page it is has Hardmode off (`Universal__HardmodeOptIn`), the page MUST leave out the
+Hardmode facts HARDMODE-015 names, which on this page are the "💀" mark and the Hardmode gain on plays and cards, the Hardmode strips, "Hardmode ladders" and the
+Hardmode headline on session cards, so a chart whose only highlight was its Hardmode place drops out of "Highlights"; whose switch
+is read, and when, is HARDMODE-015's.
+
+#### Scenario: a visitor follows the owner's switch
+- **GIVEN** PlayerTwenty has Hardmode off, and a visitor with Hardmode on opens PlayerTwenty's Sessions page
+- **WHEN** a session that moved PlayerTwenty's Hardmode pool is shown
+- **THEN** no Hardmode strip or mark is shown
+
+### Requirement: SESSION-021 Two offers on your own page alone
+On their own Sessions page a signed-in player MUST be shown the March of Murlocs prompt (see MOMREC-015) for the
+session shown and, when the mix in view is Phoenix 2, the Hardmode banner (see HARDMODE-016); anyone else viewing the
+page MUST be shown neither.
+
+#### Scenario: a visitor
+- **GIVEN** PlayerOne opens PlayerTwentyOne's public Sessions page
+- **WHEN** a session is shown
+- **THEN** no March of Murlocs prompt and no Hardmode banner is shown

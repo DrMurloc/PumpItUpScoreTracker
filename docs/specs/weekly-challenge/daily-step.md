@@ -144,27 +144,32 @@ DAILY-008 says; a report on any other chart MUST be ignored.
 ### Requirement: DAILY-007 A signed-in player records a score on today's board
 A signed-in player MUST find Record on the Daily Step's board on `/WeeklyCharts` and on the home dashboard's Daily
 Step widget while a board is drawn, and a visitor who is not signed in MUST NOT. Record MUST take a score from 0 to
-1,000,000 and a plate, with Submit off until a score is given, and MUST enter the score on the board of the mix it was
+1,000,000 and a plate, saving nothing until a score is given, and MUST enter the score on the board of the mix it was
 recorded from - on whichever chart is that board's current one when it is submitted - marked as recorded by hand,
 meeting the player's entry as DAILY-008 says. A recorded score MUST NOT be saved as the player's score anywhere else,
 MUST be dropped when the mix has no board, and MUST show on the board from the next time it is read.
 
 | | Record on `/WeeklyCharts` | Record on the widget |
 |---|---|---|
-| Opens with | the player's entry when it places - with no plate for a broken entry, "Broken" on Rise and Rise Arcade - or else no score and Superb Game (NM on Rise) | never the player's entry: no score and Superb Game (NM on Rise) at first, then what was last chosen in that widget |
-| Beside the score | the letter grade it earns on the mix (see PSCALC-002) | nothing |
-| The plate, on Phoenix and Phoenix 2 | may be left empty ("Leave empty if broken."), which records a broken run with Rough Game as its plate | must be chosen; the run is a pass |
+| Opens with | the player's entry, on a Limbo Day a broken one too, or else nothing filled in | never the player's entry: no score and Superb Game (NM on Rise) at first, then what was last chosen in that widget |
+| Beside the score | the letter grade it earns on the mix (see PSCALC-002), and which of the two scores stays | nothing |
+| The plate, on Phoenix and Phoenix 2 | a plate, Broken or neither; a broken run is stored with Rough Game (see WEEKPAGE-022) | must be chosen; the run is a pass |
 | The plate, on Rise and Rise Arcade | the Record Score form's list (see RECORD-003): "Broken", then the mix's awards by their shorthand; "Broken" records a broken run with no plate, and left empty it records a pass with no plate | as on `/WeeklyCharts` |
-| A photo | not taken | not taken |
-| After Submit | "Recorded", then the page reloads | the dialog closes and the widget's board reloads |
-| Recording fails | "There was an error while recording the score." | no message of its own |
-| No board when submitted | "Recorded", and nothing is kept | the dialog closes, and nothing is kept |
+| After saving | the Daily Step's board, with the player's row lit | the dialog closes and the widget's board reloads |
+| Recording fails | the form says so and keeps what was typed | no message of its own |
+| No board when submitted | nothing is kept, and nothing says it was | the dialog closes, and nothing is kept |
 
 #### Scenario: a deliberate low run on Limbo Day
 - **GIVEN** today is Limbo Day on an S8, and PlayerTwo's best score on that S8 is 990,000
 - **WHEN** they record 650,000 with Fair Game on `/WeeklyCharts`
 - **THEN** their Daily Step entry is 650,000, a Fair Game pass, recorded by hand
 - **AND** their best score on that S8 stays 990,000
+
+#### Scenario: a pass over a broken run on Limbo Day
+- **GIVEN** today is Limbo Day, and PlayerFour's entry is a broken 590,000, which places nowhere
+- **WHEN** they press Record on `/WeeklyCharts` and type 604,000
+- **THEN** the form says "Broken now at 590,000"
+- **AND** says that 604,000 is 14,000 over the score that stays
 
 #### Scenario: a score submitted after the reset
 - **GIVEN** PlayerThree opens Record at 04:59 UTC on 2026-11-24, while the board drawn on 2026-11-23 is live
@@ -196,7 +201,7 @@ folder (see RATING-003) - a double, or a half-double on Rise.
 
 #### Scenario: a broken low run on Limbo Day
 - **GIVEN** today is Limbo Day on Phoenix, and PlayerFour's entry is a 610,000 pass
-- **WHEN** they record 550,000 on `/WeeklyCharts` with the plate left empty
+- **WHEN** they record 550,000 on `/WeeklyCharts` as Broken
 - **THEN** their entry is 550,000, broken
 - **AND** they no longer place on the board
 

@@ -261,7 +261,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
         var clock = new Mock<IDateTimeOffsetAccessor>();
         clock.SetupGet(c => c.Now).Returns(ThisWeek.AddHours(1));
         var scores = new EFPhoenixRecordsRepository(database, cache, Mock.Of<IChartRepository>(),
-            new EFXXChartAttemptRepository(database), Mock.Of<IMediator>(), _stats.Object, new PeerScoreStore(database));
+            new EFXXChartAttemptRepository(database, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(), _stats.Object, new PeerScoreStore(database));
         var context = new Mock<ConsumeContext<RollUpSupplementedLeaderboardsCommand>>();
         context.SetupGet(c => c.Message).Returns(new RollUpSupplementedLeaderboardsCommand(MixEnum.Phoenix2));
         context.SetupGet(c => c.CancellationToken).Returns(None);
