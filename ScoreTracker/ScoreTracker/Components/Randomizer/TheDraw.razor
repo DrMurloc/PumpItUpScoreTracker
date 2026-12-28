@@ -143,6 +143,7 @@
     private DotNetObjectReference<TheDraw>? _self;
 
     private OpenedDraw _opened = null!;
+    private OpenDraw _told = null!;
     private DrawWords _words = null!;
     private FilterReading? _typed;
     private FilterReading? _looked;
@@ -229,6 +230,7 @@
         _map = _rest = _isNew ? Map.AtHand : Map.Folded;
         _filterAtStart = Board.Filter;
         if (Now.IsSettled) _steps.Note(Now);
+        _told = Now.AsItWasDealt();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -266,6 +268,12 @@
 
     [JSInvokable]
     public Task Move(Guid card, int place) => MoveAsync(card, place);
+
+    public Task TellWhatLiesThereAsync()
+    {
+        _told = Now.AsItWasDealt();
+        return OnChanged.InvokeAsync(_told);
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -352,7 +360,11 @@
         await TellAsync();
     }
 
-    private Task TellAsync() => OnChanged.InvokeAsync(Now.AsItWasDealt());
+    private Task TellAsync()
+    {
+        var draw = Now.AsItWasDealt();
+        return draw.Plan.Equals(_told.Plan) && draw.Cards.SequenceEqual(_told.Cards) ? Task.CompletedTask : TellWhatLiesThereAsync();
+    }
 
     private void Remember(string series = "")
     {

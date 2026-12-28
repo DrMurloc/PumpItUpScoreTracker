@@ -24,14 +24,14 @@
 }
 else
 {
-    <TheDraw Opens="opens" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
+    <TheDraw @ref="_draw" Opens="opens" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
         <Head Context="now">
             <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules">
                 <Actions>
                     <Menu Label="@L["More"]">
                         @now.OfTheDraw
                         <MenuGroup>
-                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(now.Draw)" Said="@L["Link copied"]" OnClick="() => KeepWhatIsSharedAsync(now.Draw)">@L["Copy a link to this draw"]</MenuItem>
+                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(now.Draw)" Said="@L["Link copied"]" OnClick="KeepWhatIsSharedAsync">@L["Copy a link to this draw"]</MenuItem>
                             <MenuItem Icon="IconName.Copy" Copies="@now.InLines" Said="@L["Cards copied"]">@L["Copy the cards"]</MenuItem>
                         </MenuGroup>
                         <MenuGroup>
@@ -50,6 +50,7 @@ else
 
     private OpenedDraw? _opens;
     private OpenDraw _latest = null!;
+    private TheDraw _draw = null!;
     private UiDensity _density = UiDensity.Compact;
     private Guid _slug = Guid.NewGuid();
     private bool _isKept;
@@ -78,7 +79,7 @@ else
 
     private string LinkTo(OpenDraw draw) => new Uri(new Uri(Nav.BaseUri), Me == null ? DrawLink.To(draw) : $"/Randomizer/Live/{_slug}").AbsoluteUri;
 
-    private Task KeepWhatIsSharedAsync(OpenDraw draw) => _isKept ? Task.CompletedTask : KeepAsync(draw);
+    private Task KeepWhatIsSharedAsync() => _isKept ? Task.CompletedTask : _draw.TellWhatLiesThereAsync();
 
     private async Task KeepAsync(OpenDraw draw)
     {
