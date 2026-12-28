@@ -190,6 +190,8 @@
     @@container (max-width: 26rem) {
         .sn-two .piu-chartrow { padding-block: .5rem; }
         .sn-two .piu-rows[data-facts] > .piu-chartrow > .under { grid-column: 1 / -1; padding: .25rem 0 0; }
+        .sn-two .piu-chartrow .end:has([data-ended]) { max-width: 6.25rem; }
+        .sn-two .piu-chartrow [data-ended] { line-height: 1.1; text-align: right; }
         .sn-under { gap: .25rem .5rem; }
         .sn-under > .peers { margin-inline-start: auto; }
         .sn-under > .peers > button { justify-self: end; }

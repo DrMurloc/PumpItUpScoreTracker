@@ -567,6 +567,15 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedStageBreakAsync(MixEnum mix, Guid userId, Guid chartId, Guid sessionId,
+        DateTimeOffset occurredAt, int judged, int noteCount, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[ChartMix] SET [NoteCount] = {noteCount} WHERE [ChartId] = {chartId}; INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [IsBroken], [IsStageBroken], [SessionId], [Perfects], [Greats], [Goods], [Bads], [Misses], [MaxCombo]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {"officialImport"}, {MixIds.For(mix)}, {userId}, {chartId}, {true}, {true}, {sessionId}, {judged - 80}, {0}, {0}, {0}, {80}, {100})",
+            cancellationToken);
+    }
+
     public async Task SeedHighlightAsync(Guid userId, Guid chartId, Guid? sessionId, DateTimeOffset occurredAt,
         int flags, int level, int? pumbilityRank = null, int? hardmodeRank = null, MixEnum mix = MixEnum.Phoenix,
         CancellationToken cancellationToken = default)
