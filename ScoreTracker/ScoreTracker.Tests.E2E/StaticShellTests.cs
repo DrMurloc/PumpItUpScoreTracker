@@ -80,6 +80,8 @@ public sealed class StaticShellTests : IAsyncLifetime
         await Expect(_page.Locator("title[data-first]"))
             .ToHaveCountAsync(0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
         await Expect(_page).ToHaveTitleAsync(title, new PageAssertionsToHaveTitleOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".mud-progress-circular"))
+            .ToHaveCountAsync(0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
 
         await _page.EvaluateAsync("""
             new Promise(settled => {
