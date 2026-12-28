@@ -353,7 +353,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private string Short(PassedFolder folder) => _words.ShortNameOf(folder.Category, $"{folder.Level}");
 
-    private string Short(Chart chart) => _words.ShortNameOf(chart.Type.Category(), $"{(int)chart.Level}");
+    private string Short(Chart chart) => _words.ShortNameOf(chart);
 
     private static Pass FirstOf(PassedFolder folder) => folder.Passes[0];
 

@@ -110,9 +110,9 @@ public sealed class HistoryWords(IStringLocalizer<App> L, PlayerSkyline skyline)
         _ => L["Play session, {0}", Mix]
     };
 
-    private string LevelsOf(SkylineSession session) => string.Join(", ", skyline.ChartsOf(session).GroupBy(chart => chart.Type.Category()).OrderBy(type => type.Key).Select(type =>
+    private string LevelsOf(SkylineSession session) => string.Join(", ", skyline.ChartsOf(session).GroupBy(chart => _words.ShortNameOf(chart, "")).OrderBy(type => type.First().Type.Category()).ThenBy(type => type.First().IsGhost).Select(type =>
     {
         var (low, high) = (type.Min(chart => (int)chart.Level), type.Max(chart => (int)chart.Level));
-        return _words.ShortNameOf(type.Key, low == high ? $"{low}" : $"{low}–{high}");
+        return _words.ShortNameOf(type.First(), low == high ? $"{low}" : $"{low}–{high}");
     }));
 }

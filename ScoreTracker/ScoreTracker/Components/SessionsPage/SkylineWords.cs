@@ -150,7 +150,11 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
 
     public string ShortNameOf(ChartTypeCategory category, string levels) => category == ChartTypeCategory.CoOp ? L["Co-op ×{0}", levels] : $"{category.TypeOn(_mix).GetShortHand()}{levels}";
 
-    public string NameOf(Chart chart) => $"{chart.Song.Name} {ShortNameOf(chart.Type.Category(), $"{(int)chart.Level}")}";
+    public string ShortNameOf(Chart chart) => ShortNameOf(chart, $"{(int)chart.Level}");
+
+    public string ShortNameOf(Chart like, string levels) => like.IsGhost ? $"{like.Type.GetShortHand()}{levels}" : ShortNameOf(like.Type.Category(), levels);
+
+    public string NameOf(Chart chart) => $"{chart.Song.Name} {ShortNameOf(chart)}";
 
     public string Nth(int which)
     {

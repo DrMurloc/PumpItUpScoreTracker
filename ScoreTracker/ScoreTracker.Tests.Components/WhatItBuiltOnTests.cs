@@ -110,6 +110,9 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
         Assert.Empty(Cards());
         Assert.Null(Sentence());
         Assert.Null(News());
+
+        Nights.Night(At(8, 6), Fail(Nights.Ghost(ChartType.HalfDouble, 23, "Conflict")));
+        Assert.Equal("A first try on Conflict HD23, to the end.", Sentence());
     }
 
     [Fact]
