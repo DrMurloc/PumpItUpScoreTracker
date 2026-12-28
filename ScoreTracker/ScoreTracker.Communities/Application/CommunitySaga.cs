@@ -361,7 +361,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             }
         }
 
-        return markdown.Length + tokens * TokenWidth;
+        return EmojiTokens.WithoutTheCharts(markdown).Length + tokens * TokenWidth;
     }
 
     private static int EstimateLines(List<string> lines)

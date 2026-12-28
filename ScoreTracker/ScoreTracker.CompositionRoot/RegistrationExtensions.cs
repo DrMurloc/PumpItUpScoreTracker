@@ -38,6 +38,8 @@ public static class RegistrationExtensions
                      .Where(i => i.Assembly == typeof(IChartRepository).Assembly && i != typeof(IBotClient)))
             builder.AddTransient(interfaceType, implementationType);
 
+        builder.AddSingleton(services => new GlowingStepballs(services.GetRequiredService<IServiceScopeFactory>(), new HttpClient { Timeout = TimeSpan.FromSeconds(20) },
+            services.GetRequiredService<ILogger<GlowingStepballs>>()));
         builder.AddSingleton<IBotClient, DiscordBotClient>();
         builder.Configure<SendGridConfiguration>(o =>
         {

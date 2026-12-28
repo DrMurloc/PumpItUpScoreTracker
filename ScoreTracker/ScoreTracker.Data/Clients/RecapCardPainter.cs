@@ -260,8 +260,9 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
         else if (row.Ball is { } address && pictures.TryGetValue(address, out var ball))
         {
             var scale = MathF.Min(113f / ball.Width, 94f / ball.Height);
-            Fill(ball, SKRect.Create(x - 6 + (113 - ball.Width * scale) / 2, 515 + (94 - ball.Height * scale) / 2, ball.Width * scale,
-                ball.Height * scale));
+            var place = SKRect.Create(x - 6 + (113 - ball.Width * scale) / 2, 515 + (94 - ball.Height * scale) / 2, ball.Width * scale, ball.Height * scale);
+            using var light = BubbleLight.Around(row.BallGlowHex, place.Height);
+            Fill(ball, place, light);
         }
         else if (row.Number is { } number)
         {
@@ -348,12 +349,12 @@ internal sealed class RecapCardPainter(SKCanvas canvas, RecapShareCard card,
             or (>= '\uff00' and <= '\uffef'));
     }
 
-    private void Fill(SKBitmap picture, SKRect place)
+    private void Fill(SKBitmap picture, SKRect place, SKPaint? light = null)
     {
         var scale = MathF.Max(place.Width / picture.Width, place.Height / picture.Height);
         var seen = SKRect.Create((picture.Width - place.Width / scale) / 2, (picture.Height - place.Height / scale) / 2, place.Width / scale,
             place.Height / scale);
-        using var paint = new SKPaint { IsAntialias = true, FilterQuality = SKFilterQuality.High };
+        using var paint = new SKPaint { IsAntialias = true, FilterQuality = SKFilterQuality.High, ImageFilter = light?.ImageFilter };
         canvas.DrawBitmap(picture, seen, place, paint);
     }
 

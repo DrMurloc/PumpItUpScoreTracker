@@ -43,7 +43,8 @@
 </Section>
 
 <Section Title="When it glows">
-    <p>On Phoenix 2 only. Chart Details says the same thing in words, so nobody has to learn the colors.</p>
+    <p>On Phoenix 2 only, and by itself: a page gives the chart and nothing else. Its tip says why, and Chart Details says the same in words, so nobody has to learn the colors.</p>
+    <Snippet Of="DifficultyBubble/WhoSaysWhatGlows" />
     <Example Of="typeof(Examples.DifficultyBubble.WhenItGlows)" />
     <Example Of="typeof(Examples.DifficultyBubble.WhereItGlows)" Title="On a card, a tile and a row." NoCode="true" Live="true" />
 </Section>
@@ -94,7 +95,7 @@
     };
 
     internal static readonly Playground Playground = new(typeof(DifficultyBubble),
-        new("Of", [.. Sample.Keys]) { Label = "Chart" }, new("Size", "row", "tile", "card", "page") { Start = "page" }, new("Glow", "none", "rare", "held"),
+        new("Of", [.. Sample.Keys]) { Label = "Chart" }, new("Size", "row", "tile", "card", "page") { Start = "page" },
         new("Link") { Label = "A link", Start = "false" }, new("Off"))
     {
         Sets = turned =>

@@ -19,9 +19,6 @@ public sealed record DeckKey(
     [Says("`Rival` or `Community`: the closest of the people you know on it.")]
     public PlayerMark Sign { get; init; }
 
-    [Says("`Rare` red or `Held` mint around its bubble, on Phoenix 2.")]
-    public BubbleGlow Glow { get; init; }
-
     [Says("What the next place takes, or where your best would stand: “4,848 to #6”. In a dialog it’s under the name, beside a board it’s in the tip.")]
     public string? Hint { get; init; }
 
@@ -52,6 +49,6 @@ public sealed record DeckKey(
             PlayerMark.Community => l["somebody from your communities is on it"],
             _ => null
         };
-        return string.Join(", ", new[] { Daily ? NameIn(l) : null, Chart.Song.Name.ToString(), Bubble.Of(Chart, mix).Aloud(l), whose, place, closest, Hint }.OfType<string>());
+        return string.Join(", ", new[] { Daily ? NameIn(l) : null, Chart.Song.Name.ToString(), Bubble.AloudOf(Chart, mix, l), whose, place, closest, Hint }.OfType<string>());
     }
 }

@@ -378,7 +378,7 @@ public sealed class PiuCardCanaryTests
         var cards = cardFactories.Select(f => f(marker)).ToArray();
 
         using var bot = new DiscordBotClient(NullLogger<DiscordBotClient>.Instance,
-            Options.Create(new DiscordConfiguration { BotToken = token, RichScoreMessages = true }));
+            Options.Create(new DiscordConfiguration { BotToken = token, RichScoreMessages = true }), DiscordCanaryTests.Glowing);
         await bot.Start();
         var ready = new TaskCompletionSource();
         bot.WhenReady(() =>

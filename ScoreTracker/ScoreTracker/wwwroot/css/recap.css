@@ -149,6 +149,9 @@ li[data-came],[data-came]~*{animation:fade .3s both}
 .pic .nopic b{position:relative;font:italic 900 calc(var(--z) * 1cqw)/.94 var(--N);font-stretch:75%;color:var(--ink);padding:0 4.5cqw;text-wrap:balance}
 .pic .by b{width:70%;padding-right:0;align-self:start;margin-top:5cqw}
 .ball{display:block;width:8rem;height:auto;aspect-ratio:170/141;-webkit-mask:linear-gradient(#0000 1%,#000 11% 88%,#0000 99%);mask:linear-gradient(#0000 1%,#000 11% 88%,#0000 99%)}
+.ball.lit{--lit:var(--hard-mark);-webkit-mask:none;mask:none;filter:drop-shadow(0 0 .125rem var(--lit)) drop-shadow(0 0 .75rem var(--lit))}
+.ball.lit[data-glow=held]{--lit:var(--easy-mark)}
+.ball.lit>img{display:block;width:100%;height:100%;-webkit-mask:linear-gradient(#0000 1%,#000 11% 88%,#0000 99%);mask:linear-gradient(#0000 1%,#000 11% 88%,#0000 99%)}
 
 .pad{display:block;overflow:visible}
 .pad .f{opacity:0}

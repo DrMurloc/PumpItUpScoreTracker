@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using MassTransit;
 using MediatR;
 using Moq;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Application;
@@ -184,7 +185,7 @@ public sealed class OfficialDigestFeedSagaTests
         await Saga().Consume(Context(new OfficialSnapshotSealedEvent(MixEnum.Phoenix2, false)));
 
         Assert.Single(_sent);
-        var text = string.Join("\n", _sent[0].Blocks.OfType<RichBotText>().Select(t => t.Markdown));
+        var text = EmojiTokens.WithoutTheCharts(string.Join("\n", _sent[0].Blocks.OfType<RichBotText>().Select(t => t.Markdown)));
         Assert.Contains(_sent[0].Blocks, b => b is RichBotDivider);
 
         Assert.Contains("**+2,914.44** to 18,645.90 · #908 → **#41**", text);

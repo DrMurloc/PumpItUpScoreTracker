@@ -16,6 +16,7 @@ public sealed class SearchFiles(
     IStringLocalizer<App> texts,
     ICurrentUserAccessor currentUser,
     FeatureGate features,
+    DifficultyGlow glow,
     IMemoryCache cache)
 {
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
@@ -26,7 +27,7 @@ public sealed class SearchFiles(
         {
             var charts = await mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken);
             var koreanNames = await mediator.Send(new GetTranslatedSongNamesQuery("ko-KR"), cancellationToken);
-            return SearchFile.Holding(SearchSong.From(charts, koreanNames)).Pack();
+            return SearchFile.Holding(SearchSong.From(charts, koreanNames, await glow.EndsOn(mix, cancellationToken))).Pack();
         });
     }
 

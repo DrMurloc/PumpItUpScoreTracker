@@ -1,11 +1,13 @@
-@if (InTheReadersMix.Uses(Of))
-{
-    <EachMix><DynamicComponent Type="Of" /></EachMix>
-}
-else
-{
-    <DynamicComponent Type="Of" />
-}
+<CascadingValue Value="SampleGlows.All" IsFixed="true">
+    @if (InTheReadersMix.Uses(Of))
+    {
+        <EachMix><DynamicComponent Type="Of" /></EachMix>
+    }
+    else
+    {
+        <DynamicComponent Type="Of" />
+    }
+</CascadingValue>
 
 @code {
     [Parameter]

@@ -18,7 +18,11 @@ internal sealed record Bubble(ChartType Type, int? Level, LegacySlot? Slot, int?
 
     public IReadOnlyDictionary<string, object>? More { get; init; }
 
-    public static Bubble Of(Chart chart, MixEnum mix) => new(chart.Type, chart.Level, chart.Slot, GamePictures.PlayersBesideItsLevel(chart), mix);
+    public static Bubble Of(Chart chart, MixEnum mix, BubbleGlow glow) => Unlit(chart, mix) with { Glow = glow };
+
+    public static string AloudOf(Chart chart, MixEnum mix, IStringLocalizer l) => Unlit(chart, mix).Aloud(l);
+
+    public static double RowWidthOf(Chart chart, MixEnum mix) => Unlit(chart, mix).RowWidth;
 
     public string Aloud(IStringLocalizer l)
     {
@@ -43,10 +47,12 @@ internal sealed record Bubble(ChartType Type, int? Level, LegacySlot? Slot, int?
         : new GamePicture("piu-bubble", GamePictures.Bubble(Mix, Type, $"{Type.GetShortHand()}{level}"), PictureShapes.Of(Mix, Type), PictureShapes.Bubble)
         {
             Says = Says, Words = Short, InACircleFor = Circle, Style = Style, More = More,
-            Marks = new Dictionary<string, string?> { ["data-off"] = IsOff.When(), ["data-glow"] = Mix.HasHardmode() && !IsOff ? Glow.Word() : null }
+            Marks = new Dictionary<string, string?> { ["data-off"] = IsOff.When(), ["data-glow"] = Mix.HasHardmode() ? Glow.Word() : null }
         }.Drawn;
 
-    public double RowWidth => !GamePictures.IsLabel(Mix, Type, Slot, Players) ? 2.875 : Slot != null || Players != null ? 7.5 : 4.125;
+    private static Bubble Unlit(Chart chart, MixEnum mix) => new(chart.Type, chart.Level, chart.Slot, GamePictures.PlayersBesideItsLevel(chart), mix);
+
+    private double RowWidth => !GamePictures.IsLabel(Mix, Type, Slot, Players) ? 2.875 : Slot != null || Players != null ? 7.5 : 4.125;
 
     private string Circle => Type switch
     {

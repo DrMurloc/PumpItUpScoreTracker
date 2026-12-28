@@ -130,10 +130,10 @@ window.siteSearch = (() => {
     function readSong(song) {
         const charts = song.charts.split(' ').map(chart => {
             const isGhost = chart.startsWith('~');
-            const [code, address = code] = chart.slice(isGhost ? 1 : 0).split(':');
+            const [code, address = code, glow] = chart.slice(isGhost ? 1 : 0).split(':');
             const [, type, level] = /^([a-z]+)(\d+)$/.exec(code);
             return {
-                code, type, side: SIDES[type], level: Number(level), isGhost,
+                code, type, side: SIDES[type], level: Number(level), isGhost, glow,
                 shown: address.replaceAll('-', ' '), to: `${song.to}/${address}`
             };
         });

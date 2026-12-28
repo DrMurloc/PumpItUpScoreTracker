@@ -35,6 +35,8 @@ public sealed record RecapShareCard(string Name, RecapShareCard.Face Player, str
 
         public Picture? Ball { get; init; }
 
+        public string? BallGlowHex { get; init; }
+
         public string? Number { get; init; }
     }
 }

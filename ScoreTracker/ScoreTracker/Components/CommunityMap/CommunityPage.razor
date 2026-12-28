@@ -7,6 +7,7 @@
 @inject IUiSettingsAccessor UiSettings
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager Site
+@inject DifficultyGlow DifficultyGlow
 @inject Toasts Toasts
 @inject IJSRuntime Browser
 @inject ILogger<CommunityPage> Log
@@ -185,7 +186,7 @@
             Ago = player.Sessions.Count == 0 ? null : L.Ago(_answers.Now - player.Sessions[0].At),
             Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed
         }).ToArray();
-        _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, L);
+        _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, await DifficultyGlow.EndsShownOn(_answers.Mix), L);
         Place();
     }
 

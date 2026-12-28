@@ -94,7 +94,6 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(20, nameof(WeekPage.Recorded), (string?)Http.Request.Query["recorded"]);
         builder.AddComponentParameter(23, nameof(WeekPage.IsMaintainer), Asks("maintains"));
         builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
-        builder.AddComponentParameter(24, nameof(WeekPage.Glow), new DifficultyGlowEnds(ThatGlow(BubbleGlow.Rare), ThatGlow(BubbleGlow.Held)));
         builder.CloseComponent();
         builder.AddMarkupContent(14, "</div></main>");
         if (Asks("connects"))
@@ -114,8 +113,6 @@ public sealed class OpenWeekPage : ComponentBase
     }
 
     private DateTimeOffset YourImport => Now.AddHours(Asks("idle") ? -75 : -9);
-
-    private static HashSet<Guid> ThatGlow(BubbleGlow glow) => SampleWeek.Keys.Where(key => key.Glow == glow).Select(key => key.Chart.Id).ToHashSet();
 
     private bool Asks(string what) => Http.Request.Query.ContainsKey(what);
 

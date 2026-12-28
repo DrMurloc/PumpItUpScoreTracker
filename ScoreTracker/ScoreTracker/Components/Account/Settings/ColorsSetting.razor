@@ -114,7 +114,7 @@
         var mine = (await Mediator.Send(new GetPhoenixRecordsQuery(Account.Answers.User.Id, ScoreMix)))
             .Where(best => best is { Score: not null, IsBroken: false } && charts.ContainsKey(best.ChartId))
             .OrderByDescending(best => (int)best.Score!.Value)
-            .Select(best => new ScoreShown(charts[best.ChartId], best.Score!.Value, best.Plate, Glow: glows.GlowOf(best.ChartId)))
+            .Select(best => new ScoreShown(charts[best.ChartId], best.Score!.Value, best.Plate, Glow: glows.Of(best.ChartId)))
             .ToArray();
         if (mine.Length < PlacesFarApart.Shown)
         {

@@ -2,7 +2,7 @@
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
-@attribute [Says("Read aloud as “Single 22”, “Double 23”, “Co-op, 2 players” or “Crazy 6, Single”. It has no tip: the words are beside it, or on the page it opens.")]
+@attribute [Says("Read aloud as “Single 22”, “Double 23”, “Co-op, 2 players” or “Crazy 6, Single”. On Phoenix 2 a chart’s bubble glows by itself, red when almost nobody holds the chart in a top 50 and mint when most do, and its tip says why. Otherwise it has no tip: the words are beside it, or on the page it opens.")]
 @attribute [AnswersKey("Tab", "Goes to it when it’s a link.")]
 @attribute [AnswersKey("Enter", "Opens it.")]
 @inject IStringLocalizer L
@@ -47,10 +47,6 @@ else
     public ArtSize Size { get; set; }
 
     [Parameter]
-    [Says("`Rare` red, `Held` mint. Phoenix 2 only: elsewhere it stays dark.")]
-    public BubbleGlow Glow { get; set; }
-
-    [Parameter]
     [Says("Makes it a link: to that chart, or to its folder.")]
     public string? Href { get; set; }
 
@@ -73,7 +69,8 @@ else
 
     private RenderFragment Drawn(IReadOnlyDictionary<string, object>? more, string? height)
     {
-        var bubble = Chart is { } chart ? Bubble.Of(chart, Mix) : new Bubble(Type ?? ChartType.Single, Level, Slot, Players, Mix);
-        return (bubble with { Says = bubble.Aloud(L), Glow = Glow, IsOff = Off, Style = height, More = more }).Drawn(L);
+        if (Chart is { } chart) return ChartBubble.Of(chart, Mix, Off, true, height, more);
+        var bubble = new Bubble(Type ?? ChartType.Single, Level, Slot, Players, Mix);
+        return (bubble with { Says = bubble.Aloud(L), IsOff = Off, Style = height, More = more }).Drawn(L);
     }
 }

@@ -23,7 +23,7 @@ public sealed record TierListShareCard(
         string? CornerLabel = null, string? CornerHex = null, TileOutline Outline = TileOutline.Dot,
         string? BubbleUrl = null, string? Caption = null, string? ScoreLabel = null, bool ScoreMuted = false,
         string? ExpectedGradeUrl = null, bool Glow = false, IReadOnlyList<SkillChip>? SkillChips = null,
-        bool CompactMarks = false);
+        bool CompactMarks = false, string? BubbleGlowHex = null);
 
     [ExcludeFromCodeCoverage]
     public sealed record SkillChip(string Label, string Hex);

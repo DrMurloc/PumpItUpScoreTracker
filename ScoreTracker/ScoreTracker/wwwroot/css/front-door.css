@@ -494,3 +494,12 @@ body.front-door {
     .front-door .cards, .front-door .soon-grid, .front-door .steward-grid,
     .front-door .browse-grid { grid-template-columns: 1fr; }
 }
+
+.bubble-sm[data-glow] {
+    --lit: var(--hard-mark);
+    filter: drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 5px var(--lit));
+}
+
+.bubble-sm[data-glow=held] {
+    --lit: var(--easy-mark);
+}

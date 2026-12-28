@@ -8,6 +8,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Queries;
@@ -16,6 +17,8 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Configuration;
 using ScoreTracker.Web.Pages;
+using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -30,6 +33,7 @@ public sealed class FrontDoorModelTests
     private readonly Dictionary<Guid, double> _scoringLevels = new();
     private readonly List<SongTierListEntry> _ranked = new();
     private readonly Mock<IMediator> _mediator = new();
+    private readonly Mock<IHardmodeChartReader> _hardmode = new();
 
     private Chart On(MixEnum mix, string song, int level, ChartType type = ChartType.Single)
     {
@@ -43,6 +47,19 @@ public sealed class FrontDoorModelTests
         _ranked.Add(new SongTierListEntry("Final", chart.Id, band, order));
         _scoringLevels[chart.Id] = scoringLevel;
         return chart;
+    }
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public async Task TheBubbleOfAWeeklyChartGlows()
+    {
+        var chart = On(MixEnum.Phoenix2, "Conflict", 22);
+        _phoenix2.Add(chart);
+        _hardmode.Setup(h => h.GetQualifyingCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([new HardmodeChartEntry(chart.Id, chart.Type, 22, 0, 0, 0, 0)]);
+
+        var page = await Open([new WeeklyTournamentChart(chart.Id, Now.AddDays(3))]);
+
+        Assert.Equal(BubbleGlow.Rare, page.BubbleOf(Assert.Single(page.WeeklyRows).Chart)!.Glow);
     }
 
     private async Task<FrontDoorModel> Open(IEnumerable<WeeklyTournamentChart>? board = null,
@@ -65,10 +82,12 @@ public sealed class FrontDoorModelTests
         _mediator.Setup(m => m.Send(new GetWeeklyChartEntriesQuery(null, MixEnum.Phoenix2),
             It.IsAny<CancellationToken>())).ReturnsAsync(entries ?? Array.Empty<WeeklyTournamentEntry>());
 
+        _hardmode.Setup(h => h.GetMostHeldCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        if (_hardmode.Setups.Count == 1) _hardmode.Setup(h => h.GetQualifyingCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var clock = new Mock<IDateTimeOffsetAccessor>();
         clock.SetupGet(c => c.Now).Returns(Now);
         var page = new FrontDoorModel(_mediator.Object, Options.Create(new DevAuthConfiguration()),
-            new MemoryCache(new MemoryCacheOptions()), clock.Object)
+            new MemoryCache(new MemoryCacheOptions()), clock.Object, new DifficultyGlow(_hardmode.Object, Mock.Of<IUiSettingsAccessor>(), Mock.Of<ICurrentUserAccessor>()))
         {
             PageContext = new PageContext { HttpContext = new DefaultHttpContext() }
         };

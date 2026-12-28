@@ -648,15 +648,17 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     [Trait("Verifies", "HMLIST-010")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task ABubbleGlowsInEveryDeckUntilTheGroupThatIsPickedSwitchesItsChartOff(Engine engine)
+    public async Task ABubbleGlowsInEveryDeckAlsoWhenTheGroupThatIsPickedSwitchesItsChartOff(Engine engine)
     {
-        foreach (var (group, glows) in new[] { ("", "s26 d24 s21 s19 d18 d16"), ("&who=rivals", "s21 s19 d18 d16") })
+        const string glows = "s26 d24 s21 s19 d18 d16";
+        foreach (var (group, off) in new[] { ("", 0), ("&who=rivals", 2) })
         {
             await (_page?.CloseAsync() ?? Task.CompletedTask);
             await OpenAsync(engine, 390, 740, $"?knows{group}");
 
             foreach (var deck in new[] { ".wk-side", ".wk-bar", "#wk-all" })
                 Assert.Equal((group, deck, glows), (group, deck, await _page!.EvaluateAsync<string>("deck => [...document.querySelectorAll(`${deck} .piu-deck .key`)].filter(key => (getComputedStyle(key.querySelector('img.piu-bubble')).filter.match(/drop-shadow/g) ?? []).length > 1).map(key => key.dataset.key).join(' ')", deck)));
+            Assert.Equal(off, await _page!.Locator("#wk-all .key:is([data-is=off], [data-off]) img.piu-bubble[data-glow]").CountAsync());
         }
     }
 

@@ -1,3 +1,6 @@
+using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
+using ScoreTracker.Data.Clients;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -32,17 +35,36 @@ public sealed class ShareCardImagesTests
     [Trait("Verifies", "DLIMG-011")]
     public void AChartThePageDrawsAsALegacyChipHasNoBubble()
     {
-        Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Nx2, ChartType.Single, 7, LegacySlot.Crazy)));
-        Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Zero, ChartType.HalfDouble, 9)));
-        Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Fiesta2, ChartType.CoOp, 15, players: 2)));
+        Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Nx2, ChartType.Single, 7, LegacySlot.Crazy), GlowingCharts.None));
+        Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Zero, ChartType.HalfDouble, 9), GlowingCharts.None));
+        Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Fiesta2, ChartType.CoOp, 15, players: 2), GlowingCharts.None));
     }
 
     [Fact]
     [Trait("Verifies", "DLIMG-011")]
     public void AModernChartCarriesItsOwnBubble()
     {
-        Assert.Equal("https://piuimages.arroweclip.se/difficulty/Phoenix2/d26.png",
-            ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Phoenix2, ChartType.Double, 26)));
+        Assert.Equal(new LitBubble("https://piuimages.arroweclip.se/difficulty/Phoenix2/d26.png", BubbleGlow.None),
+            ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Phoenix2, ChartType.Double, 26), GlowingCharts.None));
+    }
+
+    [Theory]
+    [Trait("Verifies", "HMLIST-010")]
+    [InlineData(MixEnum.Phoenix2, BubbleGlow.Rare, MixPalette.HardmodeMark)]
+    [InlineData(MixEnum.Phoenix2, BubbleGlow.Held, MixPalette.EasyMark)]
+    [InlineData(MixEnum.Phoenix2, BubbleGlow.None, null)]
+    [InlineData(MixEnum.Phoenix, BubbleGlow.Rare, null)]
+    public void InAPictureItGlowsAsItDoesOnAPage(MixEnum mix, BubbleGlow glow, string? color)
+    {
+        var chart = ChartOf(mix, ChartType.Single, 21);
+
+        Assert.Equal(color, ShareCardImages.DifficultyBubble(chart, GlowingCharts.Only(chart.Id, glow))!.Hex);
+    }
+
+    [Fact]
+    public void DiscordsGlowingBubblesHaveTheSitesColors()
+    {
+        Assert.Equal((MixPalette.HardmodeMark, MixPalette.EasyMark), (GlowingStepballs.Rare, GlowingStepballs.Held));
     }
 
     private static Chart ChartOf(MixEnum mix, ChartType type, int level, LegacySlot? slot = null, int? players = null) =>

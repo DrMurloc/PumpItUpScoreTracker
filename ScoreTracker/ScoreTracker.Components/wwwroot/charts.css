@@ -32,7 +32,7 @@
 .piu-chart .piu-iconbtn:focus-visible{outline-offset:-7px}
 [data-off]:is(.piu-chart,.piu-tile){--edge-w:1px;--edge-s:solid;--edge-c:var(--line)}
 [data-off]:is(.piu-chart,.piu-tile,.piu-chartrow){--score:var(--mix-ink-muted);--value:var(--mix-ink-muted)}
-[data-off]:is(.piu-chart,.piu-tile,.piu-chartrow) :is(.art,.piu-jacket,.piu-bubble,.piu-grade,.piu-plate),:is(.piu-bubble,.piu-jacket)[data-off]{filter:grayscale(1) brightness(.62)}
+[data-off]:is(.piu-chart,.piu-tile,.piu-chartrow) :is(.art,.piu-jacket,.piu-bubble,.piu-grade,.piu-plate),:is(.piu-bubble,.piu-jacket)[data-off]{filter:grayscale(1) brightness(.62) var(--halo,)}
 .piu-chart[data-off]>.over>.name,.piu-chartrow[data-off] .name,.piu-chartrow[data-off]>.mine>.piu-mark{color:var(--mix-ink-muted)}
 button:is(.piu-tile,.name){appearance:none;padding:0;border:0;text-align:left;cursor:pointer}
 :where([class*="piu-"]) button.name{background:none}
@@ -53,7 +53,8 @@ button.piu-tile{width:100%;font:inherit}
 .piu-tile:has(>.piu-bubble[data-slot]):is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding:1.875rem .375rem 0;-webkit-line-clamp:1;max-height:3rem}
 @container tile (max-width:5rem){.piu-tile:is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding:1.875rem .375rem 0;-webkit-line-clamp:1;max-height:3rem}}
 @container tile (min-width:5.0625rem){.piu-tile:is([data-picked],:has(>.corner)):not(:has(>.piu-bubble[data-slot])):is(:not(:has(>.art:not([data-lost]))),[data-noart] *)::before{padding-right:1.875rem}}
-.piu-bubble[data-glow]{--lit:var(--hard-mark);filter:drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 calc(.1875rem + var(--bubble,1.75rem)*.1) var(--lit))}
+.piu-bubble[data-glow]{--lit:var(--hard-mark);--halo:drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 1px var(--lit)) drop-shadow(0 0 calc(.1875rem + var(--bubble,1.75rem)*.1) var(--lit))}
+.piu-bubble[data-glow]:where(:not([data-off])){filter:var(--halo)}
 .piu-bubble[data-glow=held]{--lit:var(--easy-mark)}
 .piu-bubble[data-slot]{--c:var(--slot-neutral);display:inline-flex;align-items:center;gap:.26em;max-width:100%;padding-inline:calc(var(--bubble,1.75rem)*.34);border:2px solid color-mix(in srgb,var(--c) 85%,var(--mix-ink));border-radius:var(--round-full);background:var(--mix-surface-muted);color:color-mix(in srgb,var(--c) 38%,var(--mix-ink));font:600 calc(var(--bubble,1.75rem)*.5)/1 var(--font-display);letter-spacing:.005em;white-space:nowrap}
 .piu-bubble[data-slot]>b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-block:.2em;margin-block:-.2em}

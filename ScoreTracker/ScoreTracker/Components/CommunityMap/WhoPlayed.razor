@@ -30,7 +30,7 @@
     }
     @foreach (var chart in Numbers.Charts)
     {
-        <span @key="CommunityNumbers.SignOf(chart)" data-cm-pattern="@CommunityNumbers.SignOf(chart)"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="Mix" /></span>
+        <span @key="chart.Id" data-cm-pattern="@CommunityNumbers.SignOf(chart, Numbers.Glows)"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="Mix" /></span>
     }
     @foreach (var score in Numbers.Scores)
     {

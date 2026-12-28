@@ -19,6 +19,7 @@ using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Events;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
@@ -1803,7 +1804,7 @@ public sealed class CommunitySagaTests
                 .ToArray())));
 
         var card = Assert.Single(sent);
-        var rows = card.Blocks.OfType<RichBotSection>().Select(s => s.Markdown).ToArray();
+        var rows = card.Blocks.OfType<RichBotSection>().Select(s => EmojiTokens.WithoutTheCharts(s.Markdown)).ToArray();
         Assert.Equal(5, rows.Length);
         Assert.StartsWith($"{passed} [Conflict]", rows[0]);
         Assert.StartsWith($"{upscored} [Conflict]", rows[1]);

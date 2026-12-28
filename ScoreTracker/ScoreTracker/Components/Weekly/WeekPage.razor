@@ -99,8 +99,6 @@
 
     [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
 
-    [Parameter] public DifficultyGlowEnds Glow { get; set; } = DifficultyGlowEnds.None;
-
     private bool IsFinished => Week.FinishedOn != null;
 
     private bool IsOnTheMonth => _tab == WeekInGroups.Month;
@@ -137,7 +135,7 @@
         var board = _whose.BoardIn(group, id);
         return new DeckKey(id, board.Chart)
         {
-            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0, Sign = _whose.ClosestIn(group, id), Glow = Glow.GlowOf(board.Chart.Id)
+            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0, Sign = _whose.ClosestIn(group, id)
         };
     }
 }

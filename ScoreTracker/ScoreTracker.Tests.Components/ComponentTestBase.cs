@@ -58,6 +58,7 @@ public abstract class ComponentTestBase : TestContext
             .ReturnsAsync(Array.Empty<HardmodeChartEntry>());
         Services.AddSingleton(HardmodeReader.Object);
         Services.AddScoped<DifficultyGlow>();
+        Services.AddCascadingValue<ScoreTracker.Components.IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>());
 
         Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>(c =>
             c.Now == new DateTimeOffset(2026, 7, 13, 0, 0, 0, TimeSpan.Zero)));

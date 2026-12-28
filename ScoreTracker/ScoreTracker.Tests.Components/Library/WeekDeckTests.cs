@@ -18,6 +18,8 @@ public sealed class WeekDeckTests : ComponentTestBase
 
     private static readonly DeckKey[] Three = [Otada, new("d21", SampleCharts.IoliteSky) { Players = 1, Sign = PlayerMark.Community }, new("s20", SampleCharts.EightSix)];
 
+    private static readonly GlowingCharts Glowing = new(new HashSet<Guid> { SampleCharts.CapriceOfDjOtada.Id }, new HashSet<Guid> { SampleCharts.IoliteSky.Id });
+
     private readonly CultureInfo _language = CultureInfo.CurrentUICulture;
 
     public WeekDeckTests()
@@ -161,27 +163,27 @@ public sealed class WeekDeckTests : ComponentTestBase
     [InlineData(DeckSize.Ladder)]
     public void ABubbleGlowsRedOrMintInBothSizesAndOnlyOnPhoenix2(DeckSize size)
     {
-        DeckKey[] keys = [Otada with { Glow = BubbleGlow.Rare }, new("d21", SampleCharts.IoliteSky) { Glow = BubbleGlow.Held }, new("s20", SampleCharts.EightSix)];
+        DeckKey[] keys = [Otada, new("d21", SampleCharts.IoliteSky), new("s20", SampleCharts.EightSix)];
 
         Assert.Equal(["rare", "held", null], Glows(MixEnum.Phoenix2));
         Assert.Equal([null, null, null], Glows(MixEnum.Phoenix));
 
-        IEnumerable<string?> Glows(MixEnum mix) => RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, "s21").Add(d => d.Size, size).Add(d => d.Mix, mix))
+        IEnumerable<string?> Glows(MixEnum mix) => RenderComponent<WeekDeck>(p => p.AddCascadingValue<IBubbleGlows>(Glowing).Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, "s21").Add(d => d.Size, size).Add(d => d.Mix, mix))
             .FindAll("img.piu-bubble").Select(bubble => bubble.GetAttribute("data-glow"));
     }
 
     [Fact]
     [Trait("Verifies", "HMLIST-010")]
-    public void TheTipSaysWhyABubbleGlowsUnlessItIsSwitchedOff()
+    public void TheTipSaysWhyABubbleGlowsAlsoWhenItsChartIsSwitchedOff()
     {
-        var rare = Otada with { Glow = BubbleGlow.Rare };
+        DeckKey[] keys = [Otada with { Hint = "3,310 to #5" }, new("d21", SampleCharts.IoliteSky) { Off = true }, new("s20", SampleCharts.EightSix)];
 
-        var ladder = Deck(DeckSize.Ladder, [rare with { Hint = "3,310 to #5" }, new("d21", SampleCharts.IoliteSky) { Glow = BubbleGlow.Held }, new("s20", SampleCharts.EightSix), rare with { Id = "off", Off = true }]);
+        var ladder = RenderComponent<WeekDeck>(p => p.AddCascadingValue<IBubbleGlows>(Glowing).Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, "s21").Add(d => d.Size, DeckSize.Ladder).Add(d => d.Mix, MixEnum.Phoenix2));
 
         Assert.Equal(
         [
             "Caprice of DJ Otada · 3,310 to #5 · Almost nobody holds this in a PUMBILITY top 50 — one of this week's Hardmode charts.",
-            "Iolite Sky · One of the most-held charts in this folder's PUMBILITY top 50s.", "8 6", "Caprice of DJ Otada"
+            "Iolite Sky · One of the most-held charts in this folder's PUMBILITY top 50s.", "8 6"
         ], ladder.FindAll(".key").Select(key => key.GetAttribute("data-tip")));
     }
 

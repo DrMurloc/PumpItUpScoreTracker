@@ -53,6 +53,10 @@ else
     private const char Blank = '\u00a0';
 
     private LadderLines _ladder = new([]);
+    private IReadOnlyDictionary<string, BubbleGlow> _glows = new Dictionary<string, BubbleGlow>();
+
+    [CascadingParameter]
+    private IBubbleGlows? Glows { get; set; }
 
     [Parameter]
     [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level that has a chart, Singles on its left and Doubles on its right, with their bubbles in the middle.")]
@@ -69,18 +73,20 @@ else
 
     protected override void OnParametersSet() => _ladder = new LadderLines(Size == DeckSize.Ladder ? Keys : []);
 
+    protected override async Task OnParametersSetAsync()
+    {
+        var glows = new Dictionary<string, BubbleGlow>();
+        foreach (var key in Keys) glows[key.Id] = await Glows.OfAsync(key.Chart, Mix);
+        _glows = glows;
+    }
+
     private string DoublesHere => ChartTypeCategory.Double.TypeOn(Mix) == ChartType.HalfDouble ? L["Weekly Charts: H. Doubles"] : L["Doubles"];
 
-    private RenderFragment BubbleOf(DeckKey key) => (Bubble.Of(key.Chart, Mix) with { Glow = key.Glow }).Drawn(L);
+    private RenderFragment BubbleOf(DeckKey key) => Bubble.Of(key.Chart, Mix, GlowOf(key)).Drawn(L);
 
-    private string TipOf(DeckKey key) => string.Join(" · ", new[] { Letters.WithBreaks(key.Chart.Song.Name.ToString()), key.Hint, WhyItGlows(key) }.OfType<string>());
+    private BubbleGlow GlowOf(DeckKey key) => _glows.GetValueOrDefault(key.Id);
 
-    private string? WhyItGlows(DeckKey key) => (Mix.HasHardmode() && !key.Off ? key.Glow : BubbleGlow.None) switch
-    {
-        BubbleGlow.Rare => L["Almost nobody holds this in a PUMBILITY top 50 — one of this week's Hardmode charts."],
-        BubbleGlow.Held => L["One of the most-held charts in this folder's PUMBILITY top 50s."],
-        _ => null
-    };
+    private string TipOf(DeckKey key) => string.Join(" · ", new[] { Letters.WithBreaks(key.Chart.Song.Name.ToString()), key.Hint, GlowOf(key).Reason(L) }.OfType<string>());
 
     private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group =>
     {

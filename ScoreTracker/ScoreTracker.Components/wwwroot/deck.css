@@ -8,7 +8,7 @@
 .piu-deck .you{font:700 var(--type-dense)/1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;color:color-mix(in srgb,var(--you) 78%,var(--mix-ink))}
 .piu-deck .key:not([aria-selected=true]) .word{display:none}
 .piu-deck [data-is=none] .n{color:var(--mix-ink-muted)}
-.piu-deck [data-is=off] .piu-bubble{filter:grayscale(1) brightness(.55)}
+.piu-deck [data-is=off] .piu-bubble{filter:grayscale(1) brightness(.55) var(--halo,)}
 
 .piu-deck [data-busy]{--lit:color-mix(in srgb,var(--busy) calc(var(--heat)*100%),transparent);--shed:color-mix(in srgb,var(--busy) calc(var(--heat)*85% - 15%),transparent)}
 .piu-deck [data-busy="1"]{--heat:.6}

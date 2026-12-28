@@ -9,7 +9,7 @@ internal static class ChartWords
 
     public static IEnumerable<string> Of(ChartItem item, ChartState state, bool saysItIsPicked, IStringLocalizer l)
     {
-        yield return Bubble.Of(item.Chart, item.Mix).Aloud(l);
+        yield return Bubble.AloudOf(item.Chart, item.Mix, l);
         if (state != ChartState.None) yield return state.Words(l);
         if (item.Picked && !saysItIsPicked) yield return l["Library: Picked"];
         if (item.Off) yield return l["Library: Off"];

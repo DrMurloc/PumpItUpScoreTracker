@@ -188,19 +188,34 @@ public static class DiscordEmojiTokens
             { "coop5", "<:coop5:1238582931858001991>" }
         };
 
+    private const int FirstLevelThatGlows = 14;
+
+    internal static IEnumerable<string> BallsThatCanGlow { get; } = StepballEmojis.Keys
+        .Where(ball => TypeAndLevel.Match(ball) is { Success: true } parts && parts.Groups[1].Value is "s" or "d" && int.Parse(TypeAndLevel.Match(ball).Groups[2].Value) >= FirstLevelThatGlows).ToArray();
+
     public static string Replace(string message)
     {
-        return Token.Replace(message,
-            match => Resolve(match.Groups[1].Value, match.Groups[2].Value) ?? string.Empty);
+        return Replace(message, (_, _) => null);
     }
 
-    private static string? Resolve(string kind, string value)
+    public static string Replace(string message, Func<string, Guid, string?> glowing)
+    {
+        return Token.Replace(message,
+            match => Resolve(match.Groups[1].Value, match.Groups[2].Value, glowing) ?? string.Empty);
+    }
+
+    internal static string PictureOf(string ball)
+    {
+        return $"https://cdn.discordapp.com/emojis/{StepballEmojis[ball].Split(':')[^1].TrimEnd('>')}.png?size=128";
+    }
+
+    private static string? Resolve(string kind, string value, Func<string, Guid, string?> glowing)
     {
         return kind.ToUpperInvariant() switch
         {
             "LETTERGRADE" => LetterGrade(value),
             "PLATE" => Plate(value),
-            "DIFFICULTY" => Difficulty(value),
+            "DIFFICULTY" => Difficulty(value, glowing),
             "MIX" => MixEmojis.GetValueOrDefault(value),
             _ => null
         };
@@ -224,9 +239,10 @@ public static class DiscordEmojiTokens
         return art.Plates.GetValueOrDefault(plate);
     }
 
-    private static string? Difficulty(string value)
+    private static string? Difficulty(string value, Func<string, Guid, string?> glowing)
     {
-        var match = TypeAndLevel.Match(value);
+        var parts = value.Split('|');
+        var match = TypeAndLevel.Match(parts[0]);
         if (!match.Success) return null;
         ChartType type;
         try
@@ -238,7 +254,9 @@ public static class DiscordEmojiTokens
             return null;
         }
 
-        return StepballEmojis.GetValueOrDefault(type.Category().GetShortHand() + match.Groups[2].Value);
+        var ball = type.Category().GetShortHand().ToLowerInvariant() + match.Groups[2].Value;
+        return (parts.Length > 1 && Guid.TryParse(parts[1], out var chart) ? glowing(ball, chart) : null)
+               ?? StepballEmojis.GetValueOrDefault(ball);
     }
 
     private static (string Set, string Name) SplitSet(string value)
