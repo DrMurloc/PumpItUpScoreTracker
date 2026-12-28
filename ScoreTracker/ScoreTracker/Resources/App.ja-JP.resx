@@ -154,9 +154,6 @@
   <data name="#{0} of {1}" xml:space="preserve">
     <value>{1}人中 #{0}</value>
   </data>
-  <data name="#{0} of {1} peer" xml:space="preserve">
-    <value>ピア{1}人中{0}位</value>
-  </data>
   <data name="#{0} of {1} peers" xml:space="preserve">
     <value>ピア{1}人中 #{0}</value>
   </data>
@@ -15842,9 +15839,6 @@
   <data name="The Breakthrough" xml:space="preserve">
     <value>限界­突破</value>
   </data>
-  <data name="The browser didn’t let it be copied." xml:space="preserve">
-    <value>ブラウザの制限でコピーできませんでした。</value>
-  </data>
   <data name="The cabinet" xml:space="preserve">
     <value>ショーケース</value>
   </data>
@@ -22393,9 +22387,6 @@
   </data>
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}を、{1}回失敗してからクリア</value>
-  </data>
-  <data name="{0}, an import is running" xml:space="preserve">
-    <value>{0}さん、インポート実行中</value>
   </data>
   <data name="{0}, and you" xml:space="preserve">
     <value>{0}とあなた</value>

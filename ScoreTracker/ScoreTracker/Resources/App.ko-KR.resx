@@ -154,9 +154,6 @@
   <data name="#{0} of {1}" xml:space="preserve">
     <value>{1}명 중 #{0}</value>
   </data>
-  <data name="#{0} of {1} peer" xml:space="preserve">
-    <value>동료 {1}명 중 #{0}</value>
-  </data>
   <data name="#{0} of {1} peers" xml:space="preserve">
     <value>동료 {1}명 중 #{0}</value>
   </data>
@@ -15784,9 +15781,6 @@
   <data name="The Breakthrough" xml:space="preserve">
     <value>한계­돌파</value>
   </data>
-  <data name="The browser didn’t let it be copied." xml:space="preserve">
-    <value>브라우저가 복사를 허용하지 않았습니다.</value>
-  </data>
   <data name="The cabinet" xml:space="preserve">
     <value>진열장</value>
   </data>
@@ -22326,9 +22320,6 @@
   </data>
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}, {1}번 실패 끝에 클리어</value>
-  </data>
-  <data name="{0}, an import is running" xml:space="preserve">
-    <value>{0}, 가져오기 진행 중</value>
   </data>
   <data name="{0}, and you" xml:space="preserve">
     <value>{0}, 그리고 나</value>

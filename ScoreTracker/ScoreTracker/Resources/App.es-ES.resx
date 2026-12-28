@@ -154,9 +154,6 @@
   <data name="#{0} of {1}" xml:space="preserve">
     <value>#{0} de {1}</value>
   </data>
-  <data name="#{0} of {1} peer" xml:space="preserve">
-    <value>#{0} de {1} par</value>
-  </data>
   <data name="#{0} of {1} peers" xml:space="preserve">
     <value>#{0} de {1} pares</value>
   </data>
@@ -15784,9 +15781,6 @@
   <data name="The Breakthrough" xml:space="preserve">
     <value>El sal­to</value>
   </data>
-  <data name="The browser didn’t let it be copied." xml:space="preserve">
-    <value>El navegador no ha dejado copiarlo.</value>
-  </data>
   <data name="The cabinet" xml:space="preserve">
     <value>La vitrina</value>
   </data>
@@ -22326,9 +22320,6 @@
   </data>
   <data name="{0}, after {1} fails." xml:space="preserve">
     <value>{0}, tras {1} breaks.</value>
-  </data>
-  <data name="{0}, an import is running" xml:space="preserve">
-    <value>{0}, importación en curso</value>
   </data>
   <data name="{0}, and you" xml:space="preserve">
     <value>{0}, y tú</value>
