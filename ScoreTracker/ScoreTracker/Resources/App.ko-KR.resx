@@ -17098,9 +17098,6 @@
   <data name="They ahead" xml:space="preserve">
     <value>상대 우세</value>
   </data>
-  <data name="They aren’t told." xml:space="preserve">
-    <value>본인에게는 알리지 않습니다.</value>
-  </data>
   <data name="They can see your scores on their rivals surfaces. Removing someone lets them add you again; blocking doesn't." xml:space="preserve">
     <value>상대는 자신의 라이벌 화면에서 내 점수를 볼 수 있습니다. 삭제한 사람은 다시 추가할 수 있지만, 차단하면 불가능합니다.</value>
   </data>
