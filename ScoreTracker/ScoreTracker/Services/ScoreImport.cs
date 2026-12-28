@@ -125,7 +125,11 @@ public sealed class ScoreImport(
             hub.Subscribe<ImportStatusUpdatedEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : HearElsewhere(e.Status != Finished, onScreen)),
             hub.Subscribe<ImportStatusErrorEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : HearElsewhere(false, onScreen)),
             hub.Subscribe<ImportStarted>(topic, e => place != ImportPlace.Menu && e.Mix == Mix ? onScreen(HearThatItRuns) : Task.CompletedTask),
-            hub.Subscribe<ImportCredentialChanged>(topic, _ => onScreen(HearOfTheSavedLogin)));
+            hub.Subscribe<ImportCredentialChanged>(topic, news =>
+            {
+                _ = onScreen(HearOfTheSavedLogin);
+                return Task.CompletedTask;
+            }));
     }
 
     public void WorkOn(MixEnum? mix)
