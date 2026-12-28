@@ -86,6 +86,10 @@ public sealed class PhoenixScoreFileExtractor : IPhoenixScoreFileExtractor
                     name = "Witch Doctor #1";
                 if (name.ToString().EndsWith("End of a Dream", StringComparison.OrdinalIgnoreCase))
                     name = "Re:End of a Dream";
+                if (name.ToString().Equals("Dual Racing", StringComparison.OrdinalIgnoreCase))
+                    name = "Dual Racing <RED vs BLUE>";
+                if (name.ToString().Contains("Yoropiku Pikuyoro", StringComparison.OrdinalIgnoreCase))
+                    name = "Yoropiku Pikuyoro !";
                 var chart = await _mediator.Send(new GetChartQuery(mix, name, level, chartType),
                     cancellationToken);
                 if (chart == null)

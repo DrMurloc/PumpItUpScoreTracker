@@ -147,6 +147,11 @@ error. A card's song name MUST be read as the table says, in its order.
 - **WHEN** an import reads a best-list card for `나쵸 비치` S12
 - **THEN** the card is read as Nacho Beach S12
 
+#### Scenario: a title the page prints as if it held a tag
+- **GIVEN** Phoenix 2 holds a `Dual Racing <RED vs BLUE>` 2-player CO-OP, and the page prints that title with bare angle brackets, so the card's song name reads `Dual Racing`
+- **WHEN** an import reads the card
+- **THEN** the card is read as the `Dual Racing <RED vs BLUE>` 2-player CO-OP
+
 ### Requirement: IMPMAP-007 The best list's two layouts
 The best list MUST be read in whichever of the two layouts the page carries, whatever the mix, and each field MUST be
 read as the table says. A card shows a chart's best score beside its best plate, and on Phoenix and Phoenix 2 the two

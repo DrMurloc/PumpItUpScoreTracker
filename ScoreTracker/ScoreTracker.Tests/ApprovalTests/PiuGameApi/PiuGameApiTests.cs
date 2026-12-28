@@ -139,6 +139,29 @@ public sealed class PiuGameApiTests
             result.Scores.Select(s => s.RecordedAt!.Value));
     }
 
+    [Theory]
+    [InlineData("Dual Racing <RED vs BLUE>", "Dual Racing")]
+    [InlineData("듀얼 레이싱 <레드 vs 블루>", "듀얼 레이싱")]
+    [Trait("Verifies", "IMPMAP-006")]
+    public async Task ATitleWithUnescapedBracketsIsReadWithoutThem(string printed, string read)
+    {
+        var best = (await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetBestScores_Phoenix2Redesign.html")))
+            .Replace("<p>ALiVE</p>", $"<p>{printed}</p>");
+        var recent = (await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetRecentScores_Phoenix2Dated.html")))
+            .Replace("<p>ALiVE</p>", $"<p>{printed}</p>");
+
+        var bests = (await BuildApi(best).GetBestScores(MixEnum.Phoenix2, HttpClientReturning(best), page: 1,
+            CancellationToken.None)).Scores;
+        var plays = (await BuildApi(recent).GetRecentScores(MixEnum.Phoenix2, HttpClientReturning(recent),
+            CancellationToken.None)).ToArray();
+
+        Assert.Equal(7, bests.Length);
+        Assert.Equal(read, (string)bests[3].SongName);
+        Assert.Equal(978147, (int)bests[3].Score);
+        Assert.Equal(5, plays.Length);
+        Assert.Equal(read, (string)plays[1].SongName);
+    }
+
     [Fact]
     [Trait("Verifies", "IMPMAP-010")]
     public async Task GetRecentScoresParsesJudgementCountsAndSavedDates()

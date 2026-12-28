@@ -145,6 +145,24 @@ public sealed class PhoenixScoreFileExtractorTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData("Dual Racing", "Dual Racing <RED vs BLUE>")]
+    [InlineData("Dual Racing <RED vs BLUE>", "Dual Racing <RED vs BLUE>")]
+    [InlineData("ヨロピク ピクヨロ！\nYoropiku Pikuyoro !", "Yoropiku Pikuyoro !")]
+    [InlineData("Yoropiku Pikuyoro !", "Yoropiku Pikuyoro !")]
+    [Trait("Verifies", "SHEET-004")]
+    public async Task ACoOpRowIsLookedUpByItsCatalogName(string cell, string catalogName)
+    {
+        var (scores, errors) = await Extract(Header + $"\"{cell}\",C2,978147,aaa+,fg,false\r\n");
+
+        Assert.Single(scores);
+        Assert.Empty(errors);
+        _mediator.Verify(m => m.Send(
+            It.Is<GetChartQuery>(q => q.SongName.ToString() == catalogName && q.Type == ChartType.CoOp &&
+                                      (int)q.Level == 2),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     [Trait("Verifies", "SHEET-002")]
     public async Task AFileStartingWithAByteOrderMarkStillFindsItsColumns()
