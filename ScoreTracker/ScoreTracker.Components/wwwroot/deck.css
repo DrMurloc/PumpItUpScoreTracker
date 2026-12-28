@@ -55,7 +55,7 @@
 .piu-activity>[data-chosen]::after{content:"";position:absolute;inset:-2px 1px 0;border-radius:2px;background:var(--on)}
 
 .piu-deck[data-size=ladder]{container:ladder/inline-size}
-.piu-deck>.lines{--spine:1.5rem;--word:min(var(--type-dense),var(--row,2.25rem)*.62);--row:clamp(max(1.25rem,min(1.4375rem,(var(--room) - 1.0625rem)/var(--lines) - 2px)),(var(--room) - 3.5rem)/var(--lines) - 2px,2.25rem);position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--spine) minmax(0,1fr);grid-template-rows:auto repeat(var(--lines),var(--row,2.25rem));gap:2px .125rem}
+.piu-deck>.lines{--spine:1.5rem;--word:min(var(--type-dense),var(--row,2.25rem)*.62);--row:clamp(1.25rem,(var(--room) - 3.5rem)/var(--lines) - 2px,2.25rem);position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--spine) minmax(0,1fr);grid-template-rows:auto repeat(var(--lines),var(--row,2.25rem));gap:2px .125rem}
 .piu-deck>.lines>:is(.level,.side){display:grid;place-items:center;font:600 var(--type-small)/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--mix-ink-muted)}
 .piu-deck>.lines>.side{grid-area:1/1;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;padding:0 .125rem .25rem .375rem;letter-spacing:.08em}
 .piu-deck>.lines>.side[data-t=d]{grid-area:1/3;justify-content:flex-start;padding-inline:.125rem .375rem}
@@ -123,7 +123,7 @@
 
 @container page (max-width:37.49rem){.piu-deck[data-size=ladder]:not(.piu-dialog *){display:none}}
 @container page (min-width:37.5rem){.piu-deck[data-size=reel],.piu-activity{display:none}}
-@container page (min-width:60rem){.piu-deck>.lines{--row:clamp(1.625rem,var(--room,(100dvh - 15rem))/(var(--lines) + .7) - 2px,2rem)}}
+@container page (min-width:60rem){.piu-deck>.lines{--row:clamp(1.625rem,var(--room,(100svh - 15rem))/(var(--lines) + .7) - 2px,2rem)}}
 @media(min-height:34rem){@container page (min-width:37.5rem) and (max-width:59.99rem){.piu-deck:not(.piu-dialog *)>.lines{touch-action:none}}}
 
 .piu-swipeboards{position:relative;width:100%;min-width:0;overflow-y:clip;touch-action:pan-y pinch-zoom;scroll-margin-top:calc(var(--bar-h,3rem) + .5rem)}

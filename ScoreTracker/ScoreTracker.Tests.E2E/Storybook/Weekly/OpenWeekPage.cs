@@ -92,6 +92,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(18, nameof(WeekPage.Tab), (string?)Http.Request.Query["tab"]);
         builder.AddComponentParameter(19, nameof(WeekPage.OfTheMonth), (string?)Http.Request.Query["type"]);
         builder.AddComponentParameter(20, nameof(WeekPage.Recorded), (string?)Http.Request.Query["recorded"]);
+        builder.AddComponentParameter(23, nameof(WeekPage.IsMaintainer), Asks("maintains"));
         builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
         builder.CloseComponent();
         builder.AddMarkupContent(14, "</div></main>");

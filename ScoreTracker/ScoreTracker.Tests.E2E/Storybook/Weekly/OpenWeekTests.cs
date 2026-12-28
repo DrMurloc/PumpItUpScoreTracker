@@ -78,6 +78,65 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     }
 
     [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome, 750, 740, "")]
+    [InlineData(Engine.Safari, 750, 740, "")]
+    [InlineData(Engine.Chrome, 750, 653, "")]
+    [InlineData(Engine.Safari, 750, 653, "")]
+    [InlineData(Engine.Chrome, 750, 740, "?maintains")]
+    [InlineData(Engine.Chrome, 750, 653, "?maintains&monday&knows")]
+    public async Task UnfoldedOnlyTheBoardsSideScrollsAndTheTitleTheHeadsAndTheChartsHoldStill(Engine engine, int width, int height, string query)
+    {
+        await OpenAsync(engine, width, height, query);
+
+        var moved = await _page.EvaluateAsync<string[]>("""
+            async () => {
+                const side = document.querySelector('.wk-side'), parts = ['.wk-name > h1', '.wk-side .side', '.wk-side [data-key=d27]', '.wk-side [data-key=daily]', '.wk-side .foot'].map(part => document.querySelector(part));
+                const where = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${Math.round(at.top)} to ${Math.round(at.bottom)}`; }).join(', '), from = where(), end = document.documentElement.scrollHeight - innerHeight, seen = [];
+                for (const y of [4, 12, 30, 60, end / 2, end]) { scrollTo(0, y); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); if (where() !== from) seen.push(`at ${y}: ${where()}, not ${from}`); }
+                return [...seen, ...side.scrollHeight > side.clientHeight + 1 ? ['the charts scroll by themselves'] : [], ...end < 200 ? [`the page ends at ${end}`] : []];
+            }
+            """);
+
+        Assert.Empty(moved);
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public async Task UnfoldedTheTitleStaysOverTheHeadsOfTheLadder(string language, Engine engine)
+    {
+        await OpenAsync(engine, 750, 740, $"?language={language}");
+
+        foreach (var (width, height) in new[] { (750, 740), (750, 653), (600, 740), (600, 653) })
+        {
+            await _page.SetViewportSizeAsync(width, height);
+            Assert.Equal((width, height, ""), (width, height, await _page.EvaluateAsync<string>("""
+                () => {
+                    const at = part => document.querySelector(part).getBoundingClientRect(), [title, left, heads] = ['.wk-name > h1', '.wk-name > p', '.wk-side .side'].map(at), low = Math.max(title.bottom, left.bottom);
+                    return low > heads.top + 1 ? `it ends at ${low}, the heads begin at ${heads.top}` : '';
+                }
+                """)));
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAPhoneTheBarIsRightUnderTheBoardAtTheEndOfThePage(Engine engine)
+    {
+        await OpenAsync(engine, 390, 844);
+
+        await _page.EvaluateAsync("scrollTo(0, document.documentElement.scrollHeight)");
+
+        await _page.WaitForFunctionAsync("""
+            () => {
+                const [board, bar, menu] = ['.wk-boards [data-pos=now] > .piu-openboard', '.wk-bar', '[data-panel=slots]'].map(part => document.querySelector(part).getBoundingClientRect()), gap = bar.top - board.bottom;
+                return Math.abs(bar.bottom - menu.top) < 1 && gap >= 8 && gap <= 24;
+            }
+            """);
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
