@@ -6,8 +6,6 @@ public sealed record CityClock(string City, string Zone);
 
 public static class PlaceSigns
 {
-    private const string ShortUnitedStates = "United States";
-
     private static readonly IReadOnlyDictionary<string, string> BigRegions = new Dictionary<string, string>
     {
         [Places.LatinAmerica] = "LA",
@@ -120,7 +118,7 @@ public static class PlaceSigns
 
     public static string NameOf(Place place)
     {
-        return place.Name == Places.UnitedStates ? ShortUnitedStates : place.Name;
+        return place.Name == Places.UnitedStates ? Places.UnitedStatesOnThePages : place.Name;
     }
 
     public static string LettersOf(Place place)

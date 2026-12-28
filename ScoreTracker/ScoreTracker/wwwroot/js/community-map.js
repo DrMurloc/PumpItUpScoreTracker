@@ -236,15 +236,21 @@ function start(home) {
     const menu = document.querySelector('.sh-slots')?.offsetHeight ?? 0, low = now.getBoundingClientRect().bottom - innerHeight + menu + ABOVE_THE_MENU;
     if (low > 0) scrollBy({ top: Math.min(low, map.getBoundingClientRect().top - UNDER_THE_BAR), behavior: smoothly() });
   };
+  const { pathname } = location;
+  const keepTheAddress = () => {
+    PIU.step();
+    const address = new URL(location);
+    if (inside) address.searchParams.set('place', inside); else address.searchParams.delete('place');
+    if (address.pathname === pathname && address.href !== location.href) history.replaceState(history.state, '', address);
+  };
+  document.addEventListener('close', function closed() {
+    if (home.isConnected) keepTheAddress(); else document.removeEventListener('close', closed, true);
+  }, true);
   const turnTo = (level, key) => {
     const [wasInside, wasPicked] = [inside, picked];
     [inside, picked] = [level, key];
-    if (level !== wasInside) {
-      const address = new URL(location);
-      if (level) address.searchParams.set('place', level); else address.searchParams.delete('place');
-      history.replaceState(history.state, '', address);
-      at = 0;
-    }
+    keepTheAddress();
+    if (level !== wasInside) at = 0;
 
     redraw();
     if (key ? key !== wasPicked : level !== wasInside) aloud(`${groups.get(key || level || WORLD).name}, ${said(groups.get(key || level || WORLD))}`);
@@ -298,6 +304,11 @@ function start(home) {
     if (isOpening) setTimeout(open, EACH_DAY_AT_FIRST, day - 1);
   };
 
+  const address = new URL(location);
+  if (address.searchParams.has('set')) {
+    address.searchParams.delete('set');
+    history.replaceState(history.state, '', address);
+  }
   read();
   show();
   open(isDark || PIU.calm() ? -1 : DAYS_AT_FIRST);
@@ -310,3 +321,4 @@ function start(home) {
 }
 
 PIU.arrives(HOME, start);
+PIU.arrives('[data-cm-asking]', words => { if (words.closest('dialog').open && document.activeElement === document.body) words.focus(); });

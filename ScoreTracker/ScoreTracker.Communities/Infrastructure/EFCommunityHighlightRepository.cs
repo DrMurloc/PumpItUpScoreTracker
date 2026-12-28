@@ -53,7 +53,8 @@ internal sealed class EFCommunityHighlightRepository : ICommunityHighlightReposi
         var nameStrings = communityNames.Select(n => n.ToString()).ToArray();
         var hidden = showsPlaces
             ? Array.Empty<string>()
-            : nameStrings.Where(n => Places.Of(n, true) is { IsCountry: false }).ToArray();
+            : Places.All.Where(place => !place.IsCountry)
+                .SelectMany(place => new[] { place.Name, Places.NameUntilLive(place.Name) }).ToArray();
 
         var fetched = await (
                 from highlight in database.Set<CommunityHighlightEntity>()

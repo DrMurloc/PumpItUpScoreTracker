@@ -1,0 +1,45 @@
+@using ScoreTracker.CommunityTools.Contracts.Commands
+@using ScoreTracker.Web.Components.Account.Settings
+@inherits AccountDialog
+
+@if (_isOffered)
+{
+    <Dialog Id="@Name" Title="@L["Communities: Go public"]" Size="LibrarySize.Small" Open="IsOpen" OpenChanged="isOpen => IsOpen = isOpen">
+        <div class="cm-homestep">
+            <p class="cm-say">@L["World shows public profiles only, and yours is private."]</p>
+            <section class="cm-public">
+                <h3>@L["What going public changes"]</h3>
+                @foreach (var (_, words) in GoingPublic.WhatFollows(L))
+                {
+                    <p>@words</p>
+                }
+            </section>
+            <Actions>
+                <Button ClosesDialog="true">@L["Stay private"]</Button>
+                <Button Kind="Kind.Primary" Icon="IconName.OfficialPlace" OnClick="GoAsync">@L["Make Public"]</Button>
+            </Actions>
+        </div>
+    </Dialog>
+}
+
+@code {
+    public const string Name = "go-public";
+
+    private bool _isOffered;
+
+    [Parameter] [EditorRequired] public User Reader { get; set; } = null!;
+
+    [Parameter] public EventCallback OnPublic { get; set; }
+
+    protected override void OnParametersSet() => _isOffered |= !Reader.IsPublic;
+
+    private async Task GoAsync()
+    {
+        if (await SaveAsync(me => me with { IsPublic = true }) == null) return;
+        var isShared = await TryAsync(() => Mediator.Send(new SetShareWithAllToolsCommand(true)));
+        IsOpen = false;
+        StateHasChanged();
+        await OnPublic.InvokeAsync();
+        if (isShared) Toasts.Say(L["Account made Public"]);
+    }
+}

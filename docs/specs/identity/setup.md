@@ -14,7 +14,7 @@ and asks a player whose game tag another account carries whether that account is
 player to their home page, or back to the page they signed up from. This spec says what the page shows, what each
 field saves and where Continue goes; how the language and the mix in view are decided, how the page is themed, what
 the sign-in carries, who may see a public player (see VISIBLE-002), which tools may read a player (see SHARE-001)
-and what a profile save does to the player's World and country community memberships (see CMTY-012, CMTY-013) are
+and what a profile save does to the player's memberships of World and of places (see CMTY-012, PLACE-003) are
 stated by their own specs.
 
 ## Requirements
@@ -42,9 +42,11 @@ step now) and "Build your home page", the heading "Welcome to PIU Scores" under 
 "A few things worth getting right up front — everything after this is tuned to them. All of it is changeable later in
 your account.", then the fields in the table and Continue. There MUST be no other field but the state (see SETUP-011),
 no skip link and no save button: each field MUST be saved as soon as it is changed, so a player who leaves the page
-keeps every field they changed. The username, the country, the state and Public MUST be saved together, each save
-writing all four as the page holds them; such a save MUST refresh this browser's sign-in (see SIGNIN-012) and announce
-the saved account (see ACCOUNT-006), and while it is under way every field and Continue MUST be unavailable.
+keeps every field they changed. Each save of the username, the country, the state or Public MUST write the username and
+Public as the page holds them, and the country and the state only when one of them is what was picked: a save of the
+username or Public MUST leave both as the account has them. Such a save MUST refresh this browser's sign-in (see
+SIGNIN-012) and announce the saved account (see ACCOUNT-006), and while it is under way every field and Continue MUST be
+unavailable.
 
 | Field | Starts on | Rules |
 |---|---|---|
@@ -53,6 +55,11 @@ the saved account (see ACCOUNT-006), and while it is under way every field and C
 | Country — optional | the country this browser's sign-in carries, or "Not set" | SETUP-005 |
 | Current mix | the mix saved on the account when it is one of SETUP-006's five, or Phoenix 2 | SETUP-006 |
 | Public profile | the Public setting this browser's sign-in carries: off for a new account (see SIGNIN-005) | SETUP-007 |
+
+#### Scenario: a country set in another browser
+- **GIVEN** PlayerTwo has `/Setup` open with no country, and set their country to Peru in another browser after that
+- **WHEN** they change the username on `/Setup`
+- **THEN** their account has the new username, and its country is still Peru
 
 #### Scenario: a player who changes only the country
 - **GIVEN** PlayerTwo is on `/Setup` with no country

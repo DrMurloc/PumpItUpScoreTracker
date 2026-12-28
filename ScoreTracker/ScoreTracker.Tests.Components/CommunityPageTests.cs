@@ -589,6 +589,26 @@ public sealed class CommunityPageTests : CommunityPageTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-010")]
+    [Trait("Verifies", "CBOARD-015")]
+    public async Task APlayerHasOnePlaceOnTheWholePageWithGuestsAndWithout()
+    {
+        var (first, second) = (Player("PlayerOne", 17_000, country: "Peru"), Player("PlayerTwo", 15_000, country: "Peru"));
+        Community("Peru", members: [first, second, Player("PlayerThree", 16_500, country: "Chile"), Player("PlayerFour", 16_000, country: "Chile")]);
+        Session(second, Now.AddHours(-5));
+        var page = Open("Peru");
+
+        foreach (var (isOn, places) in new[] { (false, new[] { 2, 1 }), (true, [4, 1]), (false, [2, 1]) })
+        {
+            await ShowGuestsAsync(page, isOn);
+
+            Assert.Equal([$"#{places[0]} · Communities: 5h ago", $"#{places[1]}"], page.FindAll(".piu-facefield .note").Select(Words));
+            Assert.Equal(places, PlacesOf(page).Select(place => place[0]));
+            Assert.Equal(places[0].ToString(), Words(RowOf(page, "PlayerTwo").QuerySelector(".place")));
+        }
+    }
+
+    [Fact]
     [Trait("Verifies", "CBOARD-015")]
     public void AQuietCommunitySaysWhatItHas()
     {
@@ -611,6 +631,23 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.StartsWith("0 members", About(page));
         Assert.Equal("Nobody has a score here yet.", Words(page.Find(".piu-board .none")));
         Assert.Empty(page.FindAll(".piu-facefield, .piu-statpicks, .cm-has > li, .cm-quiet, .cm-ties, .cm-moved"));
+    }
+
+    [Theory]
+    [InlineData("a visitor", "Only members see who plays here.")]
+    [InlineData("a guest", null)]
+    [Trait("Verifies", "CBOARD-004")]
+    public void WhereOnlyPrivatePlayersLiveTheRankingSaysWhoSeesThem(string reader, string? says)
+    {
+        var (hidden, guest) = (Player("PlayerHidden", 17_000, isPublic: false, country: "Greece"), Player("PlayerOne", 15_000, country: "Peru"));
+        Community("Greece", members: reader == "a guest" ? [hidden, guest] : [hidden]);
+        if (reader == "a guest") SignIn(guest);
+
+        var page = Open("Greece");
+
+        Assert.StartsWith("1 member", About(page));
+        Assert.Equal(says, page.FindAll(".piu-board .none").Select(Words).SingleOrDefault());
+        Assert.Equal(says == null ? ["PlayerHidden"] : [], Ranked(page));
     }
 
     [Fact]

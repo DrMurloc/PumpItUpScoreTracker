@@ -57,7 +57,7 @@
 
     private bool Manages => Answers.YourRole is CommunityRole.Creator or CommunityRole.Admin;
 
-    private CityClock? Clock => Group is { Kind: GroupKind.Country, IsWhereYouLive: false, Place: { } place } ? PlaceSigns.ClockOf(place) : null;
+    private CityClock? Clock => Group is { Kind: GroupKind.Country, IsYourHome: false, Place: { } place } ? PlaceSigns.ClockOf(place) : null;
 
     private IReadOnlyList<Crumb> Crumbs
     {

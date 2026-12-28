@@ -4,7 +4,10 @@
 
 @if (IsAsked)
 {
-    <MudSelect T="string" Class="mt-4" Label="@L["State"]" Value="@(State?.Code ?? NoState)" ValueChanged="PickAsync"
+    <style>
+        .cm-state.mud-input-control > .mud-input-control-input-container > .mud-input-label { line-height: 1.4rem; }
+    </style>
+    <MudSelect T="string" Class="mt-4 cm-state" Label="@L["State"]" Value="@(State?.Code ?? NoState)" ValueChanged="PickAsync"
                HelperText="@L["Whoever sees your country sees your state too."]">
         <MudSelectItem T="string" Value="NoState">@L["No state"]</MudSelectItem>
         @foreach (var state in Places.States)

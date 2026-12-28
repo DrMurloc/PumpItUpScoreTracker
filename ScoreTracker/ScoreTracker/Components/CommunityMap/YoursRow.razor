@@ -7,27 +7,49 @@
         </AskBar>
     </nav>
 }
-else if (Answers.Yours.Count > 0)
+else if (Answers.Asks != null || Answers.Yours.Count > 0)
 {
+    var isQuiet = IsAskedQuietly && Answers.Yours.Count > 0;
     <nav class="cm-mineside" aria-label="@L["Yours"]">
-        <ul class="cm-yours">
-            @foreach (var group in Answers.Yours)
-            {
-                <li @key="group.Key">
-                    <a class="cm-mine" href="@group.Ranking">
-                        <LightDisc Lights="group.Counted.Players" HasYou="@(!group.IsYourGuestPlace)" Size="40" data-cm-disc="@group.Key" />
-                        <span class="words">
-                            <span class="name">@group.Name</span>
-                            <span class="note">@if (group.IsYourGuestPlace) {@L["Guest"]} else if (group.Community!.YourPlace is { } place) {<b>#@place.Place</b>@L["of {0}", place.Of.ToString("N0")]} else {@L.Members(group.Counted.Players)}<span class="lit" data-cm-lit-of="@group.Key"></span></span>
-                        </span>
-                        <Icon Name="IconName.Next" />
-                    </a>
-                </li>
-            }
-        </ul>
+        @if (Answers.Asks is { } asked && !isQuiet)
+        {
+            <AskHome Step="asked" CanWait="@(Answers.Yours.Count > 0)" OnNotNow="OnNotNow" />
+        }
+        @if (Answers.Yours.Count > 0)
+        {
+            <ul class="cm-yours">
+                @if (Answers.Asks is { } waits && isQuiet)
+                {
+                    <li>
+                        <button type="button" class="cm-mine" commandfor="@HomeDialog.Name" command="show-modal" data-cm-waits>
+                            <span class="piu-spark" aria-hidden="true"></span>
+                            <span class="words"><span class="name">@L.NameOf(waits)</span><span class="note">@L["Your light goes on there"]</span></span>
+                            <Icon Name="IconName.Next" />
+                        </button>
+                    </li>
+                }
+                @foreach (var group in Answers.Yours)
+                {
+                    <li @key="group.Key">
+                        <a class="cm-mine" href="@group.Ranking">
+                            <LightDisc Lights="group.Counted.Players" HasYou="@(!group.IsYourGuestPlace)" Size="40" data-cm-disc="@group.Key" />
+                            <span class="words">
+                                <span class="name">@group.Name</span>
+                                <span class="note">@if (group.IsYourGuestPlace) {@L["Guest"]} else if (group.Community!.YourPlace is { } place) {<b>#@place.Place</b>@L["of {0}", place.Of.ToString("N0")]} else {@L.Members(group.Counted.Players)}<span class="lit" data-cm-lit-of="@group.Key"></span></span>
+                            </span>
+                            <Icon Name="IconName.Next" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
     </nav>
 }
 
 @code {
     [Parameter] [EditorRequired] public MapAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool IsAskedQuietly { get; set; }
+
+    [Parameter] public EventCallback OnNotNow { get; set; }
 }

@@ -61,7 +61,7 @@ public sealed class CommunityMapListTests : CommunityMapTestBase
         Assert.Equal("1,088 members", row.QuerySelector(".meta")!.TextContent);
         Assert.Equal(["+1 title", "+7.4 PUMBILITY", "Communities: +1,234 passes"], row.QuerySelectorAll(".cm-own > span").Select(gain => gain.TextContent));
         Assert.Equal("+1 title", row.QuerySelector("[data-cm-on]")!.TextContent);
-        Assert.Equal(["Private", "Communities: Admin", "You’re #5"], row.QuerySelectorAll(".piu-tag").Select(tag => tag.TextContent.Trim()));
+        Assert.Equal(["Private", "Communities: Admin", "Communities: You’re #5"], row.QuerySelectorAll(".piu-tag").Select(tag => tag.TextContent.Trim()));
         Assert.Equal(["1", "Communities: played (one)", "Communities: 3h ago"], row.QuerySelectorAll(".lit > *").Select(part => part.TextContent));
         Assert.Equal("/Community/Leaderboard?CommunityName=Example+Crew", row.QuerySelector("a")!.GetAttribute("href"));
     }

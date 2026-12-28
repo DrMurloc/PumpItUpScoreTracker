@@ -42,6 +42,8 @@ namespace ScoreTracker.Communities.Domain
 
         Task<Name?> FindPlace(string place, CancellationToken cancellationToken);
 
+        Task<bool> IsNamedLikeAPlace(Name name, CancellationToken cancellationToken);
+
         Task FillBigRegions(CancellationToken cancellationToken);
 
         Task GivePlacesTheirNames(CancellationToken cancellationToken);

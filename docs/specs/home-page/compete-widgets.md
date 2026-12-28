@@ -210,7 +210,7 @@ list none.
 
 | Half | What it reads |
 |---|---|
-| community, while on | the communities ticked, or with none ticked every community the player is a member of other than the country communities, World included; their feed as BIGWIN-009 and BIGWIN-011 say, its 30 newest batches, less the player's own while "Include my own wins" is off |
+| community, while on | the communities ticked, or with none ticked every community the player is a member of other than the places, World included; their feed as BIGWIN-009 and BIGWIN-011 say, its 30 newest batches, less the player's own while "Include my own wins" is off |
 | rivals, while "Include my rivals" is on | the player's rivals feed (see BIGWIN-010), its 30 newest batches |
 
 #### Scenario: own wins switched off

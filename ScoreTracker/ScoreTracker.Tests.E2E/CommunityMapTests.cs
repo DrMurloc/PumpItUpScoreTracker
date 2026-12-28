@@ -43,6 +43,14 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private ILocator Community(string name) => _page.Locator(".piu-lightmap .row button", new PageLocatorOptions { HasText = name });
 
+    private ILocator Ask => _page.Locator(".piu-askbar");
+
+    private ILocator Small => _page.Locator(".cm-yours > li:first-child > .cm-mine");
+
+    private ILocator Window => _page.Locator("#set-your-home");
+
+    private ILocator Home(string name) => Window.Locator(".cm-lands button", new LocatorLocatorOptions { HasText = name });
+
     private ILocator Stat(string stat) => _page.Locator($".piu-statpicks [data-of={stat}]");
 
     public async Task InitializeAsync()
@@ -133,6 +141,14 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private async Task IsStillAsync() => await _page.WaitForFunctionAsync(IsLaid, null, new PageWaitForFunctionOptions { Timeout = 60_000 });
 
+    private async Task ComesFromNowhereAsync(string name)
+    {
+        await fixture.Seed.SeedCountriesAsync("France", "Peru", "Spain", Places.UnitedStates);
+        _players[name] = await fixture.Seed.SeedUserAsync(name);
+        await fixture.Seed.SeedCommunityAsync("Another Crew", "Public", _players[name]);
+        await SignInAsync(name);
+    }
+
     private Task IsAt(string address) => Expect(_page).ToHaveURLAsync(fixture.BaseUrl + address);
 
     private Task PickADayAsync(int ago) => _page.Locator(".piu-daybars .bars > i").Nth(27 - ago).ClickAsync(new LocatorClickOptions { Force = true });
@@ -149,7 +165,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Tick).ToContainTextAsync("PlayerOne");
         await Expect(Tick.Locator("[data-cm-did]")).ToHaveTextAsync("21 new passes · 1 upscore");
         await Stat("Titles").ClickAsync();
-        await Expect(Lede).ToHaveTextAsync("+1 title in 7 days, by Communities: 1 player.");
+        await Expect(Lede).ToHaveTextAsync("+1 title in 7 days, by 1 player.");
         await Expect(Tick.Locator("[data-cm-did]")).ToHaveTextAsync("+1 title");
 
         var page = await _page.ContentAsync();
@@ -188,7 +204,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Of("Europe").ClickAsync();
         await IsAt($"{Page}?place=Europe");
         await Expect(Lede).ToHaveTextAsync("0 played today, 4 in 7 days, in 2 countries.");
-        await Expect(Covers).ToHaveTextAsync("Europe, Communities: last 7 days");
+        await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
         await Expect(_page.Locator("[data-cm-rank]:visible")).ToHaveAttributeAsync("href", "/Community/Leaderboard?CommunityName=Europe");
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Europe");
         await Expect(Card.Locator("[data-cm-shut]")).ToBeHiddenAsync();
@@ -202,7 +218,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.GoBackAsync();
         await IsStillAsync();
         await Expect(Level).ToHaveAttributeAsync("data-level", "Europe");
-        await Expect(Covers).ToHaveTextAsync("Europe, Communities: last 7 days");
+        await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
 
         await Of("France").ClickAsync();
         await _page.Keyboard.PressAsync("Escape");
@@ -225,21 +241,21 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await CutTheLineAsync();
 
         await Stat("Passes").ClickAsync();
-        await Expect(Lede).ToHaveTextAsync("Communities: +35 passes in 7 days, by 5 players.");
+        await Expect(Lede).ToHaveTextAsync("+35 passes in 7 days, by 5 players.");
         await Expect(Of("Europe").Locator("b")).ToHaveTextAsync("+34");
         await Of(Places.UnitedStates).ClickAsync();
-        await Expect(Lede).ToHaveTextAsync("Communities: +1 pass in 7 days, by Communities: 1 player.");
+        await Expect(Lede).ToHaveTextAsync("+1 pass in 7 days, by 1 player.");
         await Expect(Of("Oregon").Locator("b")).ToHaveTextAsync("+1");
         await _page.Locator(".piu-lightmap > .back").ClickAsync();
 
         await PickADayAsync(13);
         var day = new DateTime(DateOnly.FromDateTime(Now.UtcDateTime).AddDays(-13), TimeOnly.MinValue).ToString("dddd d MMMM", System.Globalization.CultureInfo.InvariantCulture);
-        await Expect(Lede).ToHaveTextAsync($"Communities: +9 passes on {day}, by Communities: 1 player.");
+        await Expect(Lede).ToHaveTextAsync($"+9 passes on {day}, by 1 player.");
         await Stat("Played").ClickAsync();
         await Expect(Of("Europe").Locator("b")).ToHaveTextAsync("1");
         await Community("Example Crew").ClickAsync();
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Example Crew");
-        await Expect(Card.Locator("[data-cm-line]")).ToHaveTextAsync($"Communities: 1 played on {day}. (one)");
+        await Expect(Card.Locator("[data-cm-line]")).ToHaveTextAsync($"1 played on {day}.");
         await Expect(Of("Europe").Locator("b")).ToHaveTextAsync("1");
         await Expect(Of(Places.UnitedStates).Locator("b")).ToHaveTextAsync("1");
         await Expect(Card.Locator("[data-cm-homes] button")).ToHaveCountAsync(2);
@@ -302,7 +318,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Mouse.MoveAsync(2, 2);
         await Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "The one before" }).FocusAsync();
         await StaysAsync();
-        await Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Communities: Stop" }).ClickAsync();
+        await Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Stop" }).ClickAsync();
         await Expect(Tick.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Go on by itself" })).ToBeFocusedAsync();
         await _page.EvaluateAsync("() => document.activeElement.blur()");
         await _page.Mouse.MoveAsync(2, 2);
@@ -346,7 +362,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Spain");
         await Expect(Card).ToContainTextAsync("3 members, 1 guest");
         await Expect(Card).ToContainTextAsync("3 played in the last 7 days.");
-        await Expect(Covers).ToHaveTextAsync("Europe, Communities: last 7 days");
+        await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
 
         await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Leave Spain" }).Or(Card.Locator("[data-ask]")).First.ClickAsync();
         await Expect(Card).ToContainTextAsync("Leave Spain?It’s open: you can join again whenever you like.");
@@ -354,6 +370,181 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Card.Locator("[data-yes]").ClickAsync();
         await Expect(_page.Locator(".cm-mine", new PageLocatorOptions { HasText = "Spain" })).ToHaveCountAsync(0);
         await Expect(Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join as guest" })).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMAP-015")]
+    [Trait("Verifies", "CMAP-017")]
+    public async Task APickedCountrySendsTheLightThereWithoutLoadingThePageAgain()
+    {
+        await OpenABrowserAsync(1280, 820, isCalm: false);
+        await ComesFromNowhereAsync("PlayerNew");
+        await OpenAsync();
+        await Expect(Ask).ToContainTextAsync("You’re not on the map yet. Pick your country, and your light comes on.");
+        await _page.EvaluateAsync("() => { window.isTheSamePage = true; window.flew = 0; new MutationObserver(() => { window.flew += document.querySelector('.piu-lightmap > .fly').hidden ? 0 : 1; }).observe(document.querySelector('.piu-lightmap > .fly'), { attributes: true, attributeFilter: ['hidden'] }); }");
+
+        await _page.Locator(".piu-lightmap > .waiting").ClickAsync();
+        await Window.Locator("input[type=search]").FillAsync("per");
+        await Expect(Home("")).ToHaveCountAsync(1);
+        await Home("Peru").ClickAsync();
+
+        await Expect(_page.Locator(".piu-toast")).ToContainTextAsync("Peru is your country, and your light is on there.");
+        await Expect(Level).ToHaveAttributeAsync("data-level", "Latin America");
+        await Expect(Of("Peru")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Peru");
+        await IsAt($"{Page}?place=Latin+America");
+        await Expect(_page.Locator(".piu-askbar, .piu-lightmap > .waiting, dialog[open]")).ToHaveCountAsync(0);
+        Assert.Equal((true, 1), (await _page.EvaluateAsync<bool>("() => window.isTheSamePage"), await _page.EvaluateAsync<int>("() => window.flew")));
+
+        await OpenAsync();
+        await Expect(_page.Locator(".piu-lightmap")).ToHaveAttributeAsync("data-you", "Peru");
+        await Expect(_page.Locator(".cm-mine", new PageLocatorOptions { HasText = "Peru" })).ToHaveCountAsync(1);
+        await Expect(Ask).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMAP-015")]
+    [Trait("Verifies", "CMAP-017")]
+    public async Task FromACommunitysPageToTheUnitedStatesAndThenToTheState()
+    {
+        await ComesFromNowhereAsync("PlayerNew");
+        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Another+Crew");
+        await Ask.GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = "Set your country" }).ClickAsync();
+        await IsStillAsync();
+        await Expect(Window.Locator("h2")).ToHaveTextAsync("Set your country");
+        await Expect(Window).ToBeVisibleAsync();
+        await IsAt(Page);
+
+        await Home(Places.UnitedStates).PressAsync("Enter");
+        await Expect(Window.Locator("h2")).ToHaveTextAsync("Set your state");
+        await Expect(Window.Locator("[data-cm-asking]")).ToBeFocusedAsync();
+        await Expect(_page.Locator(".piu-lightmap:not([data-you])")).ToHaveCountAsync(1);
+        await Home("Oregon").ClickAsync();
+
+        await Expect(Level).ToHaveAttributeAsync("data-level", Places.UnitedStates);
+        await Expect(Of("Oregon")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Oregon");
+        await OpenAsync();
+        await Expect(_page.Locator(".piu-lightmap")).ToHaveAttributeAsync("data-you", "Oregon");
+        await Expect(Ask).ToHaveCountAsync(0);
+        await Expect(Window).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMAP-003")]
+    public async Task TheAddressKeepsThePlaceAfterEachPickHoweverLateTheWindowSettles()
+    {
+        const int late = 1_000;
+        var inside = $"{Page}?place=United+States+of+America";
+        await _page.AddInitScriptAsync($"const soon = window.setTimeout; window.setTimeout = (does, ms, ...given) => soon(does, ms || (window.isSlow ? {late} : 0), ...given);");
+        await ComesFromNowhereAsync("PlayerNew");
+        await OpenAsync();
+        await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Set your country" }).ClickAsync();
+        await Expect(Window).ToBeVisibleAsync();
+        await _page.EvaluateAsync("() => { window.isSlow = true; }");
+
+        await Home(Places.UnitedStates).ClickAsync();
+        await Window.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Not now" }).ClickAsync();
+        await Expect(Of("not-set")).ToHaveAttributeAsync("aria-pressed", "true");
+        await _page.WaitForTimeoutAsync(late * 2);
+        await IsAt(inside);
+
+        await _page.Locator(".piu-lightmap > .waiting").ClickAsync();
+        await Home("Oregon").ClickAsync();
+        await Expect(Of("Oregon")).ToHaveAttributeAsync("aria-pressed", "true");
+        await _page.WaitForTimeoutAsync(late * 2);
+        await IsAt(inside);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "CMAP-003")]
+    public async Task AWindowThatClosesLeavesTheAddressOfThePlaceBehindIt(bool withBack)
+    {
+        var window = _page.Locator("dialog[open]");
+        async Task OpensAndClosesOneAsync(bool isBack)
+        {
+            await _page.Locator("[data-cm-make]").ClickAsync();
+            await Expect(window).ToBeVisibleAsync();
+            if (isBack) await _page.EvaluateAsync("() => history.back()"); else await _page.Keyboard.PressAsync("Escape");
+            await Expect(window).ToHaveCountAsync(0);
+            await _page.WaitForTimeoutAsync(500);
+        }
+
+        await SignInAsync("PlayerOne");
+        await OpenAsync();
+        await OpensAndClosesOneAsync(false);
+        await Of("Europe").ClickAsync();
+        await IsAt($"{Page}?place=Europe");
+
+        await OpensAndClosesOneAsync(withBack);
+
+        await IsAt($"{Page}?place=Europe");
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Europe");
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMAP-016")]
+    public async Task NotNowOnAPhoneIsNotNowOnAComputerToo()
+    {
+        await OpenABrowserAsync(390, 844);
+        await ComesFromNowhereAsync("PlayerNew");
+        await OpenAsync();
+        await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Not now" }).ClickAsync();
+        await Expect(Small).ToContainTextAsync("Set your country");
+        await Expect(Ask).ToHaveCountAsync(0);
+
+        await OpenABrowserAsync(1280, 820);
+        await SignInAsync("PlayerNew");
+        await OpenAsync();
+        await Expect(Small).ToContainTextAsync("Set your country");
+        await Expect(Ask).ToHaveCountAsync(0);
+        await Small.ClickAsync();
+        await Expect(Window).ToBeVisibleAsync();
+        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Another+Crew");
+        await Expect(_page.Locator("[data-cm-ready]")).ToHaveCountAsync(1);
+        await Expect(Ask).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMAP-017")]
+    public async Task APickWithoutAConnectionSavesNothingAndSaysNothingElse()
+    {
+        await ComesFromNowhereAsync("PlayerNew");
+        await OpenAsync();
+        await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Set your country" }).ClickAsync();
+        await CutTheLineAsync();
+
+        await Home("Peru").ClickAsync();
+
+        await Expect(Window).ToBeVisibleAsync();
+        await Expect(Ask).ToContainTextAsync("You’re not on the map yet.");
+        await Expect(_page.Locator(".piu-toast")).ToHaveCountAsync(0);
+        await _page.UnrouteAsync("**/_blazor/**");
+        await Expect(_page.Locator("#components-reconnect-modal")).ToHaveClassAsync("components-reconnect-hide");
+        await Home("Peru").ClickAsync();
+        await Expect(_page.Locator(".piu-lightmap")).ToHaveAttributeAsync("data-you", "Peru");
+    }
+
+    [Fact]
+    [Trait("Verifies", "CMAP-018")]
+    public async Task GoingPublicFromWorldsCardBringsThePlayerHomeAndIntoWorld()
+    {
+        await SignInAsync("PlayerHidden");
+        await OpenAsync();
+        await _page.Locator(".piu-lightmap .globe button").ClickAsync();
+        await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join by going public" }).ClickAsync();
+        var offer = _page.Locator("#go-public");
+        await offer.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Stay private" }).ClickAsync();
+        await Expect(offer).ToBeHiddenAsync();
+        await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join by going public" }).ClickAsync();
+
+        await offer.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Make Public" }).ClickAsync();
+
+        await Expect(_page.Locator(".piu-toast")).ToContainTextAsync("Account made Public");
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Spain");
+        await Expect(_page.Locator("[data-cm-card] [commandfor=go-public]")).ToHaveCountAsync(0);
     }
 
     [Fact]
@@ -372,6 +563,29 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Card.Locator("[data-cm-shut]").ClickAsync();
         await Expect(Of("Oregon")).ToBeFocusedAsync();
         await Expect(Card.Locator("h2")).ToHaveTextAsync("United States");
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task TheStateOnTodaysAccountPageHasRoomForItsAccent()
+    {
+        await fixture.Seed.SeedCountriesAsync("Peru", Places.UnitedStates);
+        await fixture.Seed.SeedCultureAsync(_players["PlayerThree"], "fr-FR");
+        await OpenABrowserAsync(390, 844);
+        await SignInAsync("PlayerThree");
+        await _page.GotoAsync("/Account");
+        var label = _page.Locator("label.mud-input-label", new PageLocatorOptions { HasTextRegex = new Regex("^État$", RegexOptions.None, TimeSpan.FromSeconds(1)) });
+
+        var room = await label.EvaluateAsync<double>("""
+            label => {
+              const { fontWeight, fontSize, fontFamily, lineHeight } = getComputedStyle(label), pen = document.createElement('canvas').getContext('2d');
+              pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+              const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down, actualBoundingBoxAscent: ink } = pen.measureText('É');
+              return (parseFloat(lineHeight) - up - down) / 2 + up - ink;
+            }
+            """);
+
+        Assert.True(room >= 1, $"The accent has {room} pixels over it");
     }
 
     [Fact]
