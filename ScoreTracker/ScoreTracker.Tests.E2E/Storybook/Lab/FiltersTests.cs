@@ -264,7 +264,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Safari)]
     public async Task APressBetweenAnOldAnswerAndTheRightOneCountsUnderAThumbToo(Engine engine)
     {
-        await OpenFieldAsync(engine, phone: true);
+        await OpenFieldAsync(engine, phone: true, before: page => page.Clock.InstallAsync());
         await GoInAsync(phone: true);
         await ExpectRowAsync("passed");
         await StopTheClockAsync();
@@ -385,7 +385,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Safari)]
     public async Task WhatIsWrongWaitsForAPauseAndShowsAtOnceOnceTheFieldIsLeft(Engine engine)
     {
-        await OpenFieldAsync(engine);
+        await OpenFieldAsync(engine, before: page => page.Clock.InstallAsync());
         await Text.ClickAsync();
         await ExpectRowAsync("level");
         await StopTheClockAsync();
@@ -413,7 +413,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Safari)]
     public async Task ItComesAfterSixTenthsOfASecondToWhoeverStaysInTheField(Engine engine)
     {
-        await OpenFieldAsync(engine);
+        await OpenFieldAsync(engine, before: page => page.Clock.InstallAsync());
         await Text.ClickAsync();
         await ExpectRowAsync("level");
         await StopTheClockAsync();
@@ -870,8 +870,8 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     {
         await OpenAsync($"LiveFilters{starts}", engine, phone, async page =>
         {
-            await page.AddInitScriptAsync(ItsClockStandsStill);
             if (before != null) await before(page);
+            await page.AddInitScriptAsync(ItsClockStandsStill);
         });
         await Expect(Field).ToHaveAttributeAsync("data-inked", "");
     }
@@ -920,8 +920,9 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     private async Task PressWordAsync(string word, bool phone)
     {
-        var at = (await Field.Locator(".f-ink > span", new LocatorLocatorOptions { HasText = word }).First.BoundingBoxAsync())!;
-        var (x, y) = (at.X + at.Width / 2, at.Y + at.Height / 2);
+        await Expect(Field.Locator(".f-ink")).ToContainTextAsync(word);
+        var middle = await Field.EvaluateAsync<float[]>("(field, word) => { const { left, top, width, height } = [...field.querySelectorAll('.f-ink > span')].find(span => span.textContent.includes(word)).getBoundingClientRect(); return [left + width / 2, top + height / 2]; }", word);
+        var (x, y) = (middle[0], middle[1]);
         if (phone) await Page.Touchscreen.TapAsync(x, y);
         else await Page.Mouse.ClickAsync(x, y);
     }
