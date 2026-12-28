@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.ScoreLedger.Infrastructure.Entities;
+using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
@@ -11,11 +13,18 @@ namespace ScoreTracker.ScoreLedger.Infrastructure;
 
 internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
 {
+    private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFXXChartAttemptRepository(IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFXXChartAttemptRepository(IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
     {
         _factory = factory;
+        _cache = cache;
+    }
+
+    internal static string BestsCache(Guid userId, MixEnum mix)
+    {
+        return CacheKeys.Viewer(nameof(EFXXChartAttemptRepository), mix, SeasonId.AllTime, userId);
     }
 
     public async Task<XXChartAttempt?> GetBestAttempt(Guid userId, Chart chart,
@@ -55,6 +64,7 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
         {
             database.Set<BestAttemptEntity>().Remove(previousBest);
             await database.SaveChangesAsync(cancellationToken);
+            _cache.Remove(BestsCache(userId, chart.Mix));
         }
     }
 
@@ -93,6 +103,7 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
         }
 
         await database.SaveChangesAsync(cancellationToken);
+        _cache.Remove(BestsCache(userId, chart.Mix));
     }
 
     public async Task<IEnumerable<BestXXChartAttempt>> GetBestAttempts(Guid userId, IEnumerable<Chart> charts,
@@ -141,6 +152,26 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
             .ToArrayAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, XXChartAttempt>> GetBests(Guid userId, MixEnum mix,
+        CancellationToken cancellationToken = default)
+    {
+        return (await _cache.GetOrCreateAsync(BestsCache(userId, mix), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
+            var mixId = MixIds.For(mix);
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var rows = await database.Set<BestAttemptEntity>()
+                .Where(b => b.UserId == userId && b.MixId == mixId)
+                .Select(b => new { b.ChartId, b.LetterGrade, b.IsBroken, b.Score, b.RecordedDate })
+                .ToArrayAsync(cancellationToken);
+            var bests = new Dictionary<Guid, XXChartAttempt>();
+            foreach (var row in rows)
+                if (Attempt(row.LetterGrade, row.IsBroken, row.Score, row.RecordedDate) is { } best)
+                    bests[row.ChartId] = best;
+            return bests.AsReadOnly();
+        }))!;
+    }
+
     public async Task DeleteAllForUser(Guid userId, MixEnum? mix = null,
         CancellationToken cancellationToken = default)
     {
@@ -149,5 +180,6 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
         await database.Set<BestAttemptEntity>()
             .Where(b => b.UserId == userId && (mixId == null || b.MixId == mixId))
             .ExecuteDeleteAsync(cancellationToken);
+        foreach (var kept in Enum.GetValues<MixEnum>()) _cache.Remove(BestsCache(userId, kept));
     }
 }

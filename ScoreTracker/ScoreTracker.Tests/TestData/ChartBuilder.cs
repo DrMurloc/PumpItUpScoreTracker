@@ -35,6 +35,7 @@ internal sealed class ChartBuilder
     public ChartBuilder WithArtist(string artist) { _song = _song with { Artist = Name.From(artist) }; return this; }
     public ChartBuilder WithSongType(SongType type) { _song = _song with { Type = type }; return this; }
     public ChartBuilder Lasting(int seconds) { _song = _song with { Duration = TimeSpan.FromSeconds(seconds) }; return this; }
+    public ChartBuilder WithBpm(decimal min, decimal max) { _song = _song with { Bpm = Bpm.From(min, max) }; return this; }
     public ChartBuilder WithChannel(Channel channel) { _song = _song with { Channel = channel }; return this; }
     public ChartBuilder WithType(ChartType type) { _type = type; return this; }
     public ChartBuilder WithLevel(int level) { _level = DifficultyLevel.From(level); return this; }
