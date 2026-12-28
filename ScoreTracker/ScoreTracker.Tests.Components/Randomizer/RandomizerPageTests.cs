@@ -159,6 +159,27 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-004")]
+    public async Task ASaveThatFailedIsTriedAgainWithWhatLiesThereByNow()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, "level = S20", "Song 20 1 S20", "Song 20 2 S20", "Song 20 3 S20");
+        var page = Page();
+        SavesFail = true;
+        await OpenMenuAsync(page, 0, "Later");
+        page.WaitForAssertion(() => Assert.Contains(JSInterop.Messages(), message => message.Words == "That didn’t save."));
+        var failed = JSInterop.Messages().Last(message => message.Words == "That didn’t save.");
+
+        SavesFail = false;
+        await OpenMenuAsync(page, 1, "Later");
+        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
+
+        page.WaitForAssertion(() => Assert.Equal(2, Saves));
+        Assert.Equal(CardsOn(page), Kept!.Cards.Select(card => new[] { 1, 2, 3 }.Select(i => $"Song 20 {i} S20").Single(name => Charts.IdOf(name) == card.ChartId)));
+    }
+
+    [Fact]
     [Trait("Verifies", "RAND-005")]
     public async Task CardsThatWereNeverTurnedOverAreNotKept()
     {
@@ -235,6 +256,8 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     [InlineData("#b=3~~level = S20 and songType = 'Remixx'&c=")]
     [InlineData("#b=99~~level = S20&c=")]
     [InlineData("#b=3~0-20&c=")]
+    [InlineData("#b=3~0-20-99999_0-21-1~level between S20-S21&c=")]
+    [InlineData("#b=3~~level = S20&b=3~~&c=A&o=7")]
     [InlineData("#c=nonsense")]
     [InlineData("#top")]
     [Trait("Verifies", "RAND-028")]

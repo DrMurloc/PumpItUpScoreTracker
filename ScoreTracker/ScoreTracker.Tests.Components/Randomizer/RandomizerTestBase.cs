@@ -54,8 +54,11 @@ public abstract class RandomizerTestBase : ComponentTestBase
 
     protected int Saves { get; private set; }
 
+    protected bool SavesFail { get; set; }
+
     private DrawDto Keep(KeepDrawCommand asked)
     {
+        if (SavesFail) throw new InvalidOperationException();
         Saves++;
         return Kept = new DrawDto(Guid.NewGuid(), Kept?.Slug ?? asked.SlugOfAFirstOne ?? Guid.NewGuid(), asked.Draw.Mix, null,
             asked.Draw.Cards.Select((card, i) => new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray(), Plan: asked.Draw.Plan);

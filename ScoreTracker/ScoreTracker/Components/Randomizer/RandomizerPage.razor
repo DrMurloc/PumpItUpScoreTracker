@@ -49,6 +49,7 @@ else
     private const string DensityKey = "Density__ChartRandomizer";
 
     private OpenedDraw? _opens;
+    private OpenDraw _latest = null!;
     private UiDensity _density = UiDensity.Compact;
     private Guid _slug = Guid.NewGuid();
     private bool _isKept;
@@ -82,16 +83,16 @@ else
     private async Task KeepAsync(OpenDraw draw)
     {
         if (Me is not { } me) return;
-        _isKept = true;
-        _ = SaveAsync(me, draw);
+        (_isKept, _latest) = (true, draw);
+        _ = SaveTheLatestAsync(me);
         if (!_cameByLink) return;
         _cameByLink = false;
         await Browser.InvokeVoidAsync("history.replaceState", null, "", new Uri(Nav.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped));
     }
 
-    private async Task SaveAsync(User me, OpenDraw draw)
+    private async Task SaveTheLatestAsync(User me)
     {
-        if (!await Keeper.KeepAsync(me, draw, _slug)) Toasts.Fail(L["That didn’t save."], () => SaveAsync(me, draw));
+        if (!await Keeper.KeepAsync(me, _latest, _slug)) Toasts.Fail(L["That didn’t save."], () => SaveTheLatestAsync(me));
     }
 
     private async Task ShowAsAsync(UiDensity density)
