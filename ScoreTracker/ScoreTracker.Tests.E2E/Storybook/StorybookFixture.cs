@@ -6,7 +6,7 @@ public sealed class StorybookFixture : IAsyncLifetime
 {
     public static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
 
-    private const int LongestLoadOnABusyMachine = 90_000;
+    private const int LongestWaitOnABusyMachine = 90_000;
 
     private RunningStorybook _storybook = null!;
     private IPage? _open;
@@ -36,7 +36,7 @@ public sealed class StorybookFixture : IAsyncLifetime
         options.IgnoreHTTPSErrors = true;
         var page = await browser.NewPageAsync(options);
         if (isItsOwn) page.Close += (_, _) => _ = browser.CloseAsync();
-        page.SetDefaultNavigationTimeout(LongestLoadOnABusyMachine);
+        page.SetDefaultTimeout(LongestWaitOnABusyMachine);
         page.Request += (_, request) =>
         {
             if (IsOutside(request.Url) && !MadeUpInternet.Answers(request.Url, request.ResourceType)) asksTheInternet(request.Url);
