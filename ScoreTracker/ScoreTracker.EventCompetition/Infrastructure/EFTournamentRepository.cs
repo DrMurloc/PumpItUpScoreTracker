@@ -15,6 +15,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 namespace ScoreTracker.EventCompetition.Infrastructure
 {
     internal sealed class EFTournamentRepository : ITournamentRepository,
+        IRequestHandler<GetTournamentNameQuery, string?>,
         IRequestHandler<GetTournamentRolesQuery, IEnumerable<UserTournamentRole>>,
         IRequestHandler<GetMyTournamentsQuery, IEnumerable<TournamentRoleListing>>
     {
@@ -345,6 +346,13 @@ namespace ScoreTracker.EventCompetition.Infrastructure
         private static string TourneyRolesCacheKey(Guid tournamentId)
         {
             return $@"{nameof(EFTournamentRepository)}_TourneyRoles_{tournamentId}";
+        }
+
+        public async Task<string?> Handle(GetTournamentNameQuery request, CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            return await database.Set<TournamentEntity>().Where(t => t.Id == request.TournamentId)
+                .Select(t => t.Name).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<IEnumerable<UserTournamentRole>> Handle(GetTournamentRolesQuery request,

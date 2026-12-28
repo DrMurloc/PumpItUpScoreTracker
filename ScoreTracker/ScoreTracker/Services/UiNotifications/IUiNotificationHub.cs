@@ -20,4 +20,6 @@ public static class UiTopics
     public const string Draws = "draws";
 
     public static string Draw(Guid slug) => $"draw:{slug:N}";
+
+    public static string Tournament(Guid tournamentId) => $"tournament:{tournamentId:N}";
 }

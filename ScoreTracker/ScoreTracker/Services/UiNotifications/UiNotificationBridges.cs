@@ -86,6 +86,9 @@ internal sealed class DrawUpdatedUiBridge : INotificationHandler<DrawUpdatedEven
     public Task Handle(DrawUpdatedEvent notification, CancellationToken cancellationToken)
     {
         return Task.WhenAll(_hub.PublishAsync(UiTopics.Draw(notification.Slug), notification),
-            _hub.PublishAsync(UiTopics.Draws, notification));
+            _hub.PublishAsync(UiTopics.Draws, notification),
+            notification.TournamentId is { } tournament
+                ? _hub.PublishAsync(UiTopics.Tournament(tournament), notification)
+                : Task.CompletedTask);
     }
 }
