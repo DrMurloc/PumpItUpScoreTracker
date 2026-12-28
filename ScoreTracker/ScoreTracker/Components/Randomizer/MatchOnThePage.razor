@@ -12,7 +12,7 @@
             }
             else
             {
-                <span class="rz-last">@if (EndedAt != null) {<Icon Name="IconName.Done" /><b>@L["Randomizer: Done"]</b>}<Time At="@(EndedAt ?? Match.UpdatedAt)" /></span>
+                <span class="rz-last">@if (EndedAt != null) {<span class="done"><Icon Name="IconName.Done" /><b>@L["Randomizer: Done"]</b></span>}<Time At="@(EndedAt ?? Match.UpdatedAt)" /></span>
             }
             @if (Match.WhosPlaying != null || Mix != null)
             {
