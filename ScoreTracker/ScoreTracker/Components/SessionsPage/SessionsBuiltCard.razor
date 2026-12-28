@@ -2,7 +2,7 @@
 @using ScoreTracker.PlayerProgress.Contracts
 
 <BuiltCard Title="@_words.Title" Tag="@_words.Tag" Line="@_words.Line" Value="@_words.Value" Unit="@_words.Unit" Ink="@Ink" Size="@(IsLarge ? LibrarySize.Large : LibrarySize.Medium)" Beside="_climb is { Steps.Count: > 1 } || _tries.Count > 0"
-           From="@From" To="@To" Picture="Picture" OnOpen="OnOpen" @attributes="More">
+           From="@From" To="@To" Picture="Picture" OnOpen="OnOpen" data-sn-card="@BuiltWords.CardOf(Card)" @attributes="More">
     <Art>
         @switch (Card)
         {
@@ -37,6 +37,7 @@
     private const int GradesInARow = 4;
     private const int InAPicture = 3;
     private const int MostShots = 7;
+    private const int MostWeeklyCharts = 10;
     private const int MostFolders = 12;
 
     private CardWords _words = null!;
@@ -87,6 +88,9 @@
         BuiltTitle or BuiltOtherTitles => IconName.Top50,
         BuiltGrades or BuiltRest { Others: [BuiltTier, ..] } => IconName.Folder,
         BuiltPastPhoenix or BuiltRest => IconName.Sessions,
+        BuiltWeekly => IconName.WeeklyCharts,
+        BuiltDaily => IconName.ThisWeek,
+        BuiltHardmode => IconName.Hardmode,
         _ => IconName.Popularity
     };
 
@@ -94,7 +98,8 @@
     {
         BuiltTitle title => Inks.Of(title.Ladder),
         BuiltTitleInTheMaking making => Inks.Of(making.Ladder),
-        BuiltPumbilityLevel or BuiltOtherTitles => "rarity-gold",
+        BuiltPumbilityLevel or BuiltOtherTitles or BuiltWeekly => Inks.Gold,
+        BuiltHardmode => Inks.Hardmode,
         BuiltWholeLevel level => Inks.Of(level.Type),
         BuiltFirst first => Inks.Of(first.Pass.Chart.Type.Category()),
         BuiltGrades { Folders: [var hardest, ..] } => Inks.Of(hardest.Folder.Category),
@@ -122,7 +127,7 @@
         BuiltRest { Others: [BuiltTier, ..] others } => @<span class="sn-folders">@foreach (var tier in others.OfType<BuiltTier>().Take(MostFolders)) {<span><ScoreTracker.Components.DifficultyBubble Type="tier.Folder.Category.TypeOn(Mix)" Level="tier.Folder.Level" Mix="Mix" Size="ArtSize.Tile" /><small>@tier.Tier%</small></span>}</span>,
         _ when _climb is { } climb => @<Climb Steps="climb.Steps" Low="climb.Low" High="climb.High" Marks="climb.Marks" Ink="@Ink" Label="@climb.Label" />,
         _ when _tries.Count > 0 => @<Tries Items="_tries" Open="Card is BuiltStillOpen" Size="@(IsLarge ? LibrarySize.Large : LibrarySize.Medium)" Ink="@Ink" />,
-        _ when _shots.Count > 0 => @<span class="sn-shots" data-few="@(Card is BuiltStart or BuiltFirst or BuiltDebut ? "" : null)" data-glows="@(Card is BuiltFirst or BuiltDebut ? "" : null)">@foreach (var shot in _shots.Take(MostShots)) {<span data-now="@(shot.IsLit ? "" : null)"><Jacket Song="shot.Chart.Song" Shape="JacketShape.Wide" Size="ArtSize.Row" /><ScoreTracker.Components.DifficultyBubble Chart="shot.Chart" Mix="Mix" aria-hidden="true" /><small>@shot.Words</small></span>}</span>,
+        _ when _shots.Count > 0 => @<span class="sn-shots" data-few="@(Card is BuiltStart or BuiltFirst or BuiltDebut ? "" : null)" data-glows="@(Card is BuiltFirst or BuiltDebut ? "" : null)" data-weekly="@(Card is BuiltWeekly ? "" : null)">@foreach (var shot in _shots.Take(Card is BuiltWeekly ? MostWeeklyCharts : MostShots)) {<span data-now="@(shot.IsLit ? "" : null)"><Jacket Song="shot.Chart.Song" Shape="JacketShape.Wide" Size="ArtSize.Row" /><ScoreTracker.Components.DifficultyBubble Chart="shot.Chart" Mix="Mix" aria-hidden="true" /><small>@shot.Words</small></span>}</span>,
         _ => null
     };
 }

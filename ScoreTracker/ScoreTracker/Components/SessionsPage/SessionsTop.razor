@@ -21,9 +21,12 @@
             }
         </Ways>
         <Facts>
-            @if (_words.FactsOf(Shown).ToArray() is { Length: > 0 } facts)
+            @if (_words.FactsOf(Shown).ToArray() is var facts && facts.Length + _enteredIn.Count > 0)
             {
-                <div class="sn-facts">@foreach (var (words, many, to) in facts) {<button type="button" data-sn-jump data-local @onclick="() => OnJump.InvokeAsync(to)"><Counted Words="@words" Number="@many" /></button>}</div>
+                <div class="sn-facts">
+                    @foreach (var (words, many, to) in facts) {<button type="button" data-sn-jump data-local @onclick="() => OnJump.InvokeAsync(to)"><Counted Words="@words" Number="@many" /></button>}
+                    @foreach (var (words, many, card) in _enteredIn) {<button type="button" data-sn-jump="@card" data-local>@if (many != null) {<Counted Words="@words" Number="@many" />} else {@words}</button>}
+                </div>
             }
         </Facts>
     </SessionsHead>
@@ -65,6 +68,7 @@
     private IReadOnlyList<SessionBar> _bars = [];
     private PlayerSkyline? _drawn;
     private string? _sentence;
+    private IReadOnlyList<(string Words, string? Many, string Card)> _enteredIn = [];
 
     [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
 
@@ -92,7 +96,9 @@
 
     protected override void OnParametersSet()
     {
-        _sentence = Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."] : new BuiltWords(L, Skyline, Answers.IsYours).SentenceOf(Shown, Answers.BuiltOn);
+        var built = new BuiltWords(L, Skyline, Answers.IsYours);
+        _sentence = Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."] : built.SentenceOf(Shown, Answers.BuiltOn);
+        _enteredIn = Answers.IsBeingWorkedOut ? [] : built.WhatItWasEnteredIn(Shown).ToArray();
         if (_drawn == Skyline) return;
         _drawn = Skyline;
         _words = new SkylineWords(L, Skyline);
