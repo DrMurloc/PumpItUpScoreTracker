@@ -254,8 +254,8 @@ rows, after the official note (see CHARTLB-012) and joined to it by " · " when 
 - **AND** reads "3 more rivals have not played this."
 
 ### Requirement: CHARTLB-014 The PUMBILITY peers board
-The PUMBILITY peers board MUST rank, among the bests of the players in World, those of the viewer's PUMBILITY peers on
-the chart's type (see PMBPLAY-007) and the viewer's own, together with each board-player peer's
+The PUMBILITY peers board MUST rank, among the bests of the public players in World, those of the viewer's PUMBILITY
+peers on the chart's type (see PMBPLAY-007) and the viewer's own, together with each board-player peer's
 mirrored score on the chart. Who the peers are MUST be read the first time the board is chosen and kept until another
 chart or mix is shown. An empty board for a viewer with no PUMBILITY peers MUST read "You have no PUMBILITY peers for
 this type yet — a pool of 20 charts lights them up."

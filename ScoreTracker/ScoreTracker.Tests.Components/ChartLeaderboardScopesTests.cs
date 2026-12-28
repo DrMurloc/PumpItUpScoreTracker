@@ -40,7 +40,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         var chart = TestChart();
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { chart });
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserPhoenixScore>());
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
@@ -119,7 +119,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         var perfect = Enumerable.Range(0, 5)
             .Select(i => Score(1_000_000, When.AddDays(-i)))
             .ToArray();
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(perfect.Append(Score(994_000, When)).ToArray());
 
@@ -136,7 +136,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     [Trait("Verifies", "CHARTLB-007")]
     public void ATieOrdersOldestFirst()
     {
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -158,7 +158,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     public void RowsRenderTheAvatarAndTheCountryWashWhenTheUserResolves()
     {
         var score = Score(994_000, When, "MIDNIGHT");
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { score });
         _readers.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
@@ -220,7 +220,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 
     private void VerifyWorldBoardRead(MixEnum mix)
     {
-        _mediator.Verify(m => m.Send(It.Is<GetPhoenixRecordsForCommunityQuery>(q => q.Mix == mix),
+        _mediator.Verify(m => m.Send(It.Is<GetPhoenixScoresForChartQuery>(q => q.Mix == mix),
             It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
@@ -486,7 +486,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
                 new RivalSubject(Guid.NewGuid(), rivalAndClubmate, null, "TRIGGER", null, false,
                     RivalCapabilities.LiveScores, When)
             });
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -682,31 +682,29 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     [Fact]
     [Trait("Verifies", "CHARTLB-005")]
     [Trait("Verifies", "CHARTLB-014")]
-    public async Task ThePumbilityPeersBoardIsTheWorldBoardCutToYourPeersPrivateOnesKeptAndYouOnIt()
+    public async Task ThePumbilityPeersBoardIsTheWorldBoardCutToYourPeersAndYouOnIt()
     {
         var me = Guid.NewGuid();
         SignedInAs(me);
         var peer = Guid.NewGuid();
-        var hidden = Guid.NewGuid();
         var stranger = Guid.NewGuid();
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(), It.IsAny<CancellationToken>()))
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
                 ScoreFor(peer, 990_000, "PEER"),
-                new UserPhoenixScore(hidden, ChartId, Name.From("Anonymous"), PhoenixScore.From(985_000), PhoenixPlate.SuperbGame, false, false, When),
                 ScoreFor(stranger, 999_000, "STRANGER"),
                 ScoreFor(me, 970_000, "ME")
             });
         _mediator.Setup(m => m.Send(It.Is<GetPumbilityPeersQuery>(q => q.Mix == MixEnum.Phoenix2 && q.ChartType == ScoreTracker.SharedKernel.Enums.ChartType.Single),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { PeerVoice.Account(peer), PeerVoice.Account(hidden) });
+            .ReturnsAsync(new[] { PeerVoice.Account(peer) });
 
         var dialog = RenderDialog(MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers);
 
         dialog.WaitForAssertion(() =>
         {
             var names = dialog.FindAll(".weekly-lb-user").Select(e => e.TextContent.Trim()).ToArray();
-            Assert.Equal(new[] { "PEER", "Anonymous", "ME" }, names);
+            Assert.Equal(new[] { "PEER", "ME" }, names);
         });
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-peers-pumbility']").ClassName);
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-scope-CompetitivePeers']").ClassName);
@@ -719,6 +717,34 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         _mediator.Verify(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(ChartLeaderboardScopes.LeaderboardScope.World)]
+    [InlineData(ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers)]
+    [InlineData(ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers)]
+    [Trait("Verifies", "CHARTLB-002")]
+    [Trait("Verifies", "CHARTLB-014")]
+    public void APrivatePlayersScoreIsOnNoBoardReadFromWorld(ChartLeaderboardScopes.LeaderboardScope scope)
+    {
+        SignedIn();
+        var (open, hidden) = (Guid.NewGuid(), Guid.NewGuid());
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new UserPhoenixScore(hidden, ChartId, Name.From("Anonymous"), PhoenixScore.From(995_000),
+                    PhoenixPlate.SuperbGame, false, false, When),
+                ScoreFor(open, 990_000, "PEER")
+            });
+        _mediator.Setup(m => m.Send(It.IsAny<GetCompetitivePlayersQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { open, hidden });
+        _mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { PeerVoice.Account(open), PeerVoice.Account(hidden) });
+
+        var dialog = RenderDialog(MixEnum.Phoenix2, scope);
+
+        dialog.WaitForAssertion(() => Assert.Equal("PEER",
+            Assert.Single(dialog.FindAll(".weekly-lb-user")).TextContent.Trim()));
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTLB-012")]
     public void ABoardPeerStandsOnThePumbilityBoardWithTheMirrorsMark()
@@ -726,7 +752,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         var me = Guid.NewGuid();
         SignedInAs(me);
         var peer = Guid.NewGuid();
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(), It.IsAny<CancellationToken>()))
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { ScoreFor(peer, 990_000, "PEER"), ScoreFor(me, 970_000, "ME") });
         _mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { PeerVoice.Account(peer), PeerVoice.FromBoard(11, "URUSA#9487") });
@@ -750,7 +776,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     {
         var me = Guid.NewGuid();
         SignedInAs(me);
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(), It.IsAny<CancellationToken>()))
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { ScoreFor(me, 970_000, "ME") });
         _mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { PeerVoice.FromBoard(11, "URUSA#9487") });
@@ -774,7 +800,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     {
         var me = Guid.NewGuid();
         SignedInAs(me);
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(), It.IsAny<CancellationToken>()))
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { ScoreFor(me, 970_000, "ME") });
         _mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { PeerVoice.FromBoard(11, "URUSA#9487") });
@@ -821,7 +847,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     {
         var passer = Guid.NewGuid();
         var breaker = Guid.NewGuid();
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
