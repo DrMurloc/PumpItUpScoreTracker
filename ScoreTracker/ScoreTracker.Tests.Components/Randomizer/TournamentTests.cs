@@ -411,6 +411,28 @@ public sealed class TournamentTests : TournamentTestBase
 
     [Fact]
     [Trait("Verifies", "TDRAW-026")]
+    public async Task WhatWasReadBeforeAMarkNeverTakesTheMarkOffThePage()
+    {
+        Holds(TournamentRole.Assistant);
+        var match = AMatch("Quarterfinals #1");
+        var page = Open($"{At(match)}?on=match");
+        var (old, next, asked) = (new TaskCompletionSource<DrawDto?>(), new TaskCompletionSource<DrawDto?>(), 0);
+        Mediator.Setup(m => m.Send(new GetDrawBySlugQuery(match.Slug), It.IsAny<CancellationToken>())).Returns(() => asked++ == 0 ? old.Task : next.Task);
+        await MarkedElsewhereAsync(match, 4, DrawCardState.Vetoed);
+        Until(() => asked == 1);
+        var before = Now(match);
+
+        await PressInTheMatchAsync(page, "Song 20 1");
+        old.SetResult(before);
+        Until(() => asked == 2);
+        Assert.Equal("Song 20 1 (protected)", InPlay(page)[0]);
+
+        next.SetResult(Now(match));
+        page.WaitForAssertion(() => Assert.Equal(["Song 20 1 (protected)", "Song 20 2", "Song 20 3", "Tune 21 1", "Tune 21 2 (vetoed)"], InPlay(page)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TDRAW-026")]
     [Trait("Verifies", "TDRAW-011")]
     public async Task AStepBackTakesBackOnlyWhatThisPageDid()
     {
@@ -752,10 +774,12 @@ public sealed class TournamentTests : TournamentTestBase
 
         void LeadsTo(string address)
         {
-            nav.WaitFor(() => nav.Uri.EndsWith(address));
+            Until(() => nav.Uri.EndsWith(address));
             Assert.True(nav.History.First() is { Options: { ForceLoad: true, ReplaceHistoryEntry: true } } step && step.Uri.EndsWith(address));
         }
     }
+
+    private static void Until(Func<bool> isSo) => Assert.True(SpinWait.SpinUntil(isSo, TimeSpan.FromSeconds(10)));
 
     private static bool IsInMatchMode(IRenderedFragment page) => page.FindAll(".rz-match").Count > 0 && page.Find(".rz-tour").HasAttribute("hidden");
 
@@ -772,9 +796,4 @@ public sealed class TournamentTests : TournamentTestBase
     private string[] NamesOf(DrawDto match) => match.Cards.Select(card => Charts.NameOf(card.ChartId)).ToArray();
 
     private static Task WriteAsync(IRenderedFragment page, int field, string text) => page.InvokeAsync(() => page.FindAll("#rz-edit input")[field].ChangeAsync(new ChangeEventArgs { Value = text }));
-}
-
-internal static class Waits
-{
-    public static void WaitFor(this FakeNavigationManager _, Func<bool> isThere) => Assert.True(SpinWait.SpinUntil(isThere, TimeSpan.FromSeconds(5)));
 }

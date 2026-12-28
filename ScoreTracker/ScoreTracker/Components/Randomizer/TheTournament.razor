@@ -161,7 +161,7 @@ else if (_at.View == TournamentView.Drawing)
     private readonly Dictionary<MixEnum, Dictionary<Guid, Chart>> _charts = [];
     private readonly Dictionary<Guid, MarkSteps> _steps = [];
     private readonly Dictionary<Guid, Table> _tables = [];
-    private readonly Dictionary<Guid, int> _onTheirWay = [];
+    private readonly Dictionary<Guid, (int OnTheirWay, int All)> _sent = [];
     private readonly HashSet<Guid> _changed = [];
     private readonly SemaphoreSlim _reading = new(1);
 
@@ -357,9 +357,10 @@ else if (_at.View == TournamentView.Drawing)
             await InTurnAsync(_reading, async () =>
             {
                 if (_isGone || !_changed.Remove(slug)) return;
+                var sent = _sent.GetValueOrDefault(slug).All;
                 var match = await Mediator.Send(new GetDrawBySlugQuery(slug));
                 if (match != null) await ReadTheChartsAsync([match]);
-                if (IsOnItsWay(slug)) return;
+                if (IsOnItsWay(slug) || sent != _sent.GetValueOrDefault(slug).All) return;
                 if (match == null) _matches.Remove(slug);
                 else _matches.Take(match);
                 Settle();
@@ -621,15 +622,16 @@ else if (_at.View == TournamentView.Drawing)
     {
         if (_matches.Find(slug) is not { } match) return false;
         if (change != null) _matches.Take(change(match));
-        _onTheirWay[slug] = _onTheirWay.GetValueOrDefault(slug) + 1;
+        var sent = _sent.GetValueOrDefault(slug);
+        _sent[slug] = (sent.OnTheirWay + 1, sent.All + 1);
         StateHasChanged();
         var isSent = await TryAsync(() => send(match));
-        _onTheirWay[slug]--;
+        _sent[slug] = _sent[slug] with { OnTheirWay = _sent[slug].OnTheirWay - 1 };
         await ReadAsync(slug);
         return isSent;
     }
 
-    private bool IsOnItsWay(Guid slug) => _onTheirWay.GetValueOrDefault(slug) > 0;
+    private bool IsOnItsWay(Guid slug) => _sent.GetValueOrDefault(slug).OnTheirWay > 0;
 
     private async Task<bool> TryAsync(Func<Task> act)
     {
