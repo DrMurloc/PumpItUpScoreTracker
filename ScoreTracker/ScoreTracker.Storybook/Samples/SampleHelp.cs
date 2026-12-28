@@ -77,7 +77,7 @@ public static partial class SampleHelp
         var isAtItsEnd = caret == text.TrimEnd().Length || caret == text.Length || question.Wish == FilterWish.Run;
         return help with
         {
-            List = caret == null ? null : question.Pressed is { } pressed && pressed.From < pressed.To ? AfterAPress(text, pressed) : isAtItsEnd ? known?.List?.Invoke(question) ?? ListFor(text, known, question) : null,
+            List = caret == null ? null : question.Pressed is { } pressed && pressed.From < pressed.To ? AfterAPress(text, pressed) : !isAtItsEnd ? null : known == null ? NothingFits(text) : known.List?.Invoke(question),
             Facts = question.Search == null ? null : Facts(text, question.Search, question.Opened)
         };
     }
@@ -126,8 +126,8 @@ public static partial class SampleHelp
         Finish("s20-22", 449, _ => new FilterOffers(FilterShape.Fields, [new OfferGroup("Filter by", [Condition("s20-22", "level between S20-S22", 449)]), Ways()]) { Lit = "level between S20-S22" }, s20To22);
         Finish("songType = 'Arcade'", 4521, _ => null, new FilterWord("Song type", "Arcade"));
         foreach (var (type, charts) in new[] { ("Short Cut", 227), ("Remix", 132), ("Full Song", 60) }) Finish($"songType = '{type}'", charts, _ => null, new FilterWord("Song type", type));
-        foreach (var bpm in new[] { (1, 4903), (18, 4903), (130, 4378), (150, 3678), (170, 2435), (180, 1680), (200, 845) }) Finish($"bpm >= {bpm.Item1}", bpm.Item2, question => Speeds("", question.Finger), new FilterWord("BPM", $"{bpm.Item1} and up"));
-        foreach (var (bpm, charts) in new[] { (130, 126), (150, 109), (170, 72), (190, 43), (210, 15) }) Finish($"level = S20 and bpm >= {bpm}", charts, question => Speeds("level = S20 and ", question.Finger), s20, new FilterWord("BPM", $"{bpm} and up"));
+        foreach (var bpm in new[] { (1, 4903), (18, 4903), (130, 4378), (150, 3678), (170, 2435), (180, 1680), (200, 845) }) Finish($"bpm >= {bpm.Item1}", bpm.Item2, _ => Speeds(""), new FilterWord("BPM", $"{bpm.Item1} and up"));
+        foreach (var (bpm, charts) in new[] { (130, 126), (150, 109), (170, 72), (190, 43), (210, 15) }) Finish($"level = S20 and bpm >= {bpm}", charts, _ => Speeds("level = S20 and "), s20, new FilterWord("BPM", $"{bpm} and up"));
         foreach (var skill in SampleFields.Skills)
         {
             Finish($"level between S20-S22 and skill = '{skill.Name}'", skill.At20To22, question => Skills("level between S20-S22 and skill = ", question.Finger, skill.Name), s20To22, new FilterWord("Skill", skill.Name));
@@ -166,7 +166,7 @@ public static partial class SampleHelp
 
             Begin($"{head}passed =", _ => SignsOf(head, SampleFields.All.Single(field => field.Name == "passed"), false));
             Begin($"{head}passed = ", _ => Answered(head, null));
-            Begin($"{head}bpm >= ", question => Speeds(head, question.Finger));
+            Begin($"{head}bpm >= ", _ => Speeds(head));
             Begin($"{head}skill = ", question => Skills($"{head}skill = ", question.Finger));
 
             void Begin(string text, Func<FilterQuestion, FilterOffers?> list) => all.TryAdd(text, was with { IsWhole = false, List = list, Note = null });
@@ -224,7 +224,7 @@ public static partial class SampleHelp
 
     private static FilterText GoesOnAt(string text, FilterHelp help) => help.Wrong is { Mends.Count: > 0 } wrong ? new FilterText(text, wrong.At[0].To) : new FilterText($"{text.TrimEnd()} ", text.TrimEnd().Length + 1);
 
-    private static FilterOffers? ListFor(string text, Prepared? known, FilterQuestion question) => known == null ? new FilterOffers(FilterShape.Fields, [Ways()]) { Head = Unknown(text).Wrong!.Says.Append(new FilterPiece("")).ToArray() } : null;
+    private static FilterOffers NothingFits(string text) => new(FilterShape.Fields, [Ways()]) { Head = Unknown(text).Wrong!.Says.Append(new FilterPiece("")).ToArray() };
 
     private static FilterOffers? WhatIsNext(string text, FilterQuestion question) => !question.Finger && question.Wish != FilterWish.List ? null : new FilterOffers(FilterShape.Rows, [new OfferGroup(null, Joiners(text))]);
 
@@ -322,7 +322,7 @@ public static partial class SampleHelp
         return Level(level) with { Count = end == null ? null : Enumerable.Range(20, end.Value - 19).Sum(each => ChartsAt("S", each)), LeadsNowhere = end == null, IsTicked = end == (now ?? 20) ? true : null, Takes = end == null ? null : Goes($"level between S20-S{end} "), Then = FilterThen.IsDone };
     }) with { Hint = Line("From `S20` to …") };
 
-    private static FilterOffers Speeds(string head, bool finger) => new(FilterShape.Rows, [new OfferGroup(null, (head.Length == 0 ? new[] { 130, 150, 170, 180, 200 } : [130, 150, 170, 190, 210]).Select(bpm => ($"{head}bpm >= {bpm}", bpm)).Where(each => Answers.ContainsKey(each.Item1)).Select(each => new FilterOffer($"bpm {each.bpm}", [new FilterPiece($"{each.bpm}", FilterInk.Value)])
+    private static FilterOffers Speeds(string head) => new(FilterShape.Rows, [new OfferGroup(null, (head.Length == 0 ? new[] { 130, 150, 170, 180, 200 } : [130, 150, 170, 190, 210]).Select(bpm => ($"{head}bpm >= {bpm}", bpm)).Where(each => Answers.ContainsKey(each.Item1)).Select(each => new FilterOffer($"bpm {each.bpm}", [new FilterPiece($"{each.bpm}", FilterInk.Value)])
     {
         Count = Answers[each.Item1].Count, Takes = Goes($"{each.Item1} "), Then = FilterThen.IsDone
     }).ToArray())]) { Head = Line("BPM"), Hint = Line("5 to 440 on Phoenix 2") };
@@ -334,8 +334,11 @@ public static partial class SampleHelp
 
     private static FilterOffers Skills(string head, bool finger, string? now = null)
     {
-        var skills = SampleFields.Skills.OrderByDescending(skill => head.Length < 9 ? skill.Charts : skill.At20To22).ToArray();
-        return new FilterOffers(FilterShape.Chips, [new OfferGroup(null, skills.Select(skill => Skill(skill.Name, skill.Says) with { Count = head.Length < 9 ? skill.Charts : skill.At20To22, LeadsNowhere = head.Length > 9 && skill.At20To22 == 0, IsTicked = skill.Name == now ? true : null, Takes = Goes($"{head}'{skill.Name}' "), Then = FilterThen.IsDone }).ToArray())])
+        Func<SampleSkill, int> charts = head == "skill = " ? skill => skill.Charts : skill => skill.At20To22;
+        return new FilterOffers(FilterShape.Chips, [new OfferGroup(null, SampleFields.Skills.OrderByDescending(charts).Select(skill => Skill(skill.Name, skill.Says) with
+        {
+            Count = charts(skill), LeadsNowhere = charts(skill) == 0, IsTicked = skill.Name == now ? true : null, Takes = Goes($"{head}'{skill.Name}' "), Then = FilterThen.IsDone
+        }).ToArray())])
         {
             Head = Line("Skill"), Hint = Line("Type a few letters to make this shorter"), Lit = finger || now != null ? null : "Twists"
         };

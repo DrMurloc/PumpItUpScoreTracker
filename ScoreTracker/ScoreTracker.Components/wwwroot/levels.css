@@ -45,7 +45,7 @@
 .piu-levelmap .strip::-webkit-scrollbar{display:none}
 .piu-levelmap .strip[data-pulled]{scroll-snap-type:none}
 .piu-levelmap .lanes{display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate}
-.piu-levelmap .strip>.lanes{grid-template-rows:var(--up) var(--spine) var(--down);width:max(100cqi*var(--levels)/min(var(--shown,8),var(--levels)),1.5rem*var(--levels))}
+.piu-levelmap .strip>.lanes{grid-template-rows:var(--up) var(--spine) var(--down);width:max(100cqi*var(--levels)/min(var(--shown,8),var(--levels)),var(--least,1.5rem)*var(--levels))}
 .piu-levelmap .lanes>*{display:grid;grid-template-columns:repeat(var(--levels),minmax(0,1fr));min-width:0}
 .piu-levelmap .lane{--high:var(--up);position:relative;grid-row:1;touch-action:pan-y;cursor:pointer}
 .piu-levelmap .lane[data-row=d]{--high:var(--down);grid-row:3}
@@ -181,7 +181,7 @@
   @media(max-height:46rem){.piu-levelmap>:is(.top,.field){--row:4.375rem;--spine:1.75rem}}
   .piu-levelmap>.top{margin-bottom:.5rem}
   .piu-levelmap>.top>.start{flex:none;max-width:100%}
-  .piu-levelmap>.field{--shown:99;--side:.5rem;--four:8rem;grid-template:"up . strip . coop" var(--up) ". . strip . coop" var(--spine) "down . strip . coop" var(--down)/minmax(3.25rem,max-content) var(--side) minmax(0,1fr) 1.25rem var(--four)}
+  .piu-levelmap>.field{--shown:99;--least:0rem;--side:.5rem;--four:8rem;grid-template:"up . strip . coop" var(--up) ". . strip . coop" var(--spine) "down . strip . coop" var(--down)/minmax(3.25rem,max-content) var(--side) minmax(0,1fr) 1.25rem var(--four)}
   .piu-levelmap:not([data-has~=coop])>.field{grid-template-columns:minmax(3.25rem,max-content) var(--side) minmax(0,1fr) 0 0}
   .piu-levelmap[data-spreads]>.field{--side:4.25rem}
   .piu-levelmap>.top>.spread{position:absolute;z-index:1;bottom:calc(var(--row) + var(--spine)/2);left:3.75rem;translate:0 50%;flex-direction:column;gap:.5rem}

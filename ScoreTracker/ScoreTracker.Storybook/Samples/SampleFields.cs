@@ -4,6 +4,8 @@ namespace ScoreTracker.Storybook;
 
 public sealed record SampleField(string Name, string Sample, string Label, string Holds, string Group, int Lacking, string Example, string Kind, params string[] Also);
 
+public sealed record SampleSkill(string Name, string Says, int Charts, int BesideTwists, int BesideTwistsAndRuns, int At20To22);
+
 public static class SampleFields
 {
     public const string Numbers = "numbers";
@@ -45,18 +47,18 @@ public static class SampleFields
 
     public static readonly IReadOnlyList<SampleField> First = new[] { "level", "passed", "songType", "grade", "skill", "bpm", "song", "version", "channel", "savedIn" }.Select(name => All.Single(field => field.Name == name)).ToArray();
 
-    public static readonly IReadOnlyList<(string Name, string Says, int Charts, int BesideTwists, int BesideTwistsAndRuns, int At20To22)> Skills =
+    public static readonly IReadOnlyList<SampleSkill> Skills =
     [
-        ("Twists", "You turn sideways", 1386, 1386, 1896, 104), ("Bursty", "Short runs with rests between", 1223, 2350, 2751, 88), ("Runs Without Twists", "Runs facing the screen", 882, 2170, 2235, 64),
-        ("Doublesteps", "One foot twice in a row", 828, 2035, 2528, 58), ("Jumps", "Both feet at once", 806, 2004, 2500, 53), ("Drills", "The same two arrows, over and over", 793, 2022, 2463, 62),
-        ("Jacks", "The same arrow again and again, one foot", 791, 2010, 2499, 58), ("Anchor Runs", "Runs where one arrow keeps coming back", 767, 1962, 2351, 69), ("Runs", "Foot after foot, without a stop", 731, 1896, 1896, 48),
-        ("Sustained", "Long stretches without a rest", 563, 1758, 2196, 38), ("Side-3 Singles", "Only the three arrows on one side", 531, 1738, 2226, 61), ("Bracket Jumps", "Three or four arrows at once", 447, 1771, 2274, 50),
-        ("Brackets", "Two arrows under one foot", 434, 1778, 2281, 54), ("5-Stairs", "A run across one pad", 368, 1564, 2046, 72), ("Bracket Twists", "Brackets while you turn", 301, 1633, 2141, 59),
-        ("Mid-4 Doubles", "Only the four arrows in the middle", 300, 1600, 2104, 0), ("Footswitches", "The same arrow, the other foot", 290, 1566, 2070, 36), ("Bracket Runs", "Runs with two arrows under one foot", 284, 1652, 2144, 71),
-        ("Mid-6 Doubles", "Only the six arrows in the middle", 278, 1581, 2087, 0), ("Cross-pad Transitions", "Four steps from one pad to the other", 246, 1534, 2032, 0),
-        ("Staggered Brackets", "One foot, two arrows, one just after the other", 222, 1576, 2082, 63), ("Bracket Drills", "Drills with two arrows under one foot", 203, 1574, 2081, 57),
-        ("Co-op Pad Transitions", "Six steps from one edge of the two pads to the other", 202, 1514, 2012, 0), ("10-Stairs", "A run across both pads", 140, 1490, 1991, 0),
-        ("Hold Footslides", "The foot on a hold presses other arrows too", 123, 1493, 2001, 33), ("Yog Walks", "A long zigzag across both pads, two arrows on and one back", 100, 1475, 1975, 0),
-        ("Hands", "More arrows than two feet can take", 32, 1411, 1921, 3), ("Splits", "Your feet far apart", 28, 1409, 1919, 0), ("Hold Footswitches", "You change feet on an arrow you’re holding", 12, 1395, 1905, 2)
+        new("Twists", "You turn sideways", 1386, 1386, 1896, 104), new("Bursty", "Short runs with rests between", 1223, 2350, 2751, 88), new("Runs Without Twists", "Runs facing the screen", 882, 2170, 2235, 64),
+        new("Doublesteps", "One foot twice in a row", 828, 2035, 2528, 58), new("Jumps", "Both feet at once", 806, 2004, 2500, 53), new("Drills", "The same two arrows, over and over", 793, 2022, 2463, 62),
+        new("Jacks", "The same arrow again and again, one foot", 791, 2010, 2499, 58), new("Anchor Runs", "Runs where one arrow keeps coming back", 767, 1962, 2351, 69), new("Runs", "Foot after foot, without a stop", 731, 1896, 1896, 48),
+        new("Sustained", "Long stretches without a rest", 563, 1758, 2196, 38), new("Side-3 Singles", "Only the three arrows on one side", 531, 1738, 2226, 61), new("Bracket Jumps", "Three or four arrows at once", 447, 1771, 2274, 50),
+        new("Brackets", "Two arrows under one foot", 434, 1778, 2281, 54), new("5-Stairs", "A run across one pad", 368, 1564, 2046, 72), new("Bracket Twists", "Brackets while you turn", 301, 1633, 2141, 59),
+        new("Mid-4 Doubles", "Only the four arrows in the middle", 300, 1600, 2104, 0), new("Footswitches", "The same arrow, the other foot", 290, 1566, 2070, 36), new("Bracket Runs", "Runs with two arrows under one foot", 284, 1652, 2144, 71),
+        new("Mid-6 Doubles", "Only the six arrows in the middle", 278, 1581, 2087, 0), new("Cross-pad Transitions", "Four steps from one pad to the other", 246, 1534, 2032, 0),
+        new("Staggered Brackets", "One foot, two arrows, one just after the other", 222, 1576, 2082, 63), new("Bracket Drills", "Drills with two arrows under one foot", 203, 1574, 2081, 57),
+        new("Co-op Pad Transitions", "Six steps from one edge of the two pads to the other", 202, 1514, 2012, 0), new("10-Stairs", "A run across both pads", 140, 1490, 1991, 0),
+        new("Hold Footslides", "The foot on a hold presses other arrows too", 123, 1493, 2001, 33), new("Yog Walks", "A long zigzag across both pads, two arrows on and one back", 100, 1475, 1975, 0),
+        new("Hands", "More arrows than two feet can take", 32, 1411, 1921, 3), new("Splits", "Your feet far apart", 28, 1409, 1919, 0), new("Hold Footswitches", "You change feet on an arrow you’re holding", 12, 1395, 1905, 2)
     ];
 }
