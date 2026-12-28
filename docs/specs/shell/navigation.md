@@ -130,10 +130,10 @@ Below 960 pixels wide, on every page, scrolling down more than 8 pixels, however
 away, and scrolling up more than 8 pixels or reaching the top or the end of the page MUST bring it back; every page
 MUST open with the bottom nav shown. A page MUST be able to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the
 bottom nav is away, and MUST NOT add anything to the menus or the bottom nav. While a page takes the whole screen the
-app bar and the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Import
-Scores (see IMPORT-005), Weekly Charts (see WEEKPAGE-002) and the Chart Randomizer dock a bar there, and the Chart
-Randomizer's Full screen (see TDRAW-013), left by its "Exit full screen", is the one view that takes the whole screen;
-what the Chart Randomizer puts in its bar is stated in RAND-016.
+app bar and the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Weekly
+Charts (see WEEKPAGE-002) and the Chart Randomizer dock a bar there, and the Chart Randomizer's Full screen (see
+TDRAW-013), left by its "Exit full screen", is the one view that takes the whole screen; what the Chart Randomizer
+puts in its bar is stated in RAND-016.
 
 #### Scenario: scrolling a long page
 - **GIVEN** a player on a phone is at the top of `/ChartRandomizer`

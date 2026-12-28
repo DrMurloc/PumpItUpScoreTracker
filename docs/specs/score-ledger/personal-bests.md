@@ -165,24 +165,23 @@ come as the table says, where the player's choice is the one BEST-009 keeps.
 A player's choice for "Record broken scores as your best" MUST be one value for the whole account (see ACCOUNT-014),
 read the same on every mix and by every surface in BEST-008 that reads it, and a player who has never chosen - or who
 picked Follow current mix - MUST follow the mix: on for Phoenix 2, off for every other mix. The controls and the help
-beside them MUST be as the tables say; the box on Import Scores MUST show only on a mix with an official site, and
-MUST be disabled while an import runs.
+beside them MUST be as the tables say; the one in Import options (see SESSIMP-011) MUST show only on a mix with an
+official site, and MUST be disabled while an import runs.
 
 | Control | What it offers | What it writes |
 |---|---|---|
-| The box on Import Scores, "Record broken scores as your best" | ticked or not, starting from the choice, else the mix's default | the ticked state, as the player's choice, the moment it changes |
+| "Record broken scores as your best" in Import options | on or off, starting from the choice, else the mix's default | that state, as the player's choice, the moment it changes |
 | The Import Scores widget's settings (see QUICKREC-013), "Record broken scores as your best" | Follow current mix, Always, Never | on save: no choice, on, or off |
 
-| The help under the box | When it shows |
+| The help | Where |
 |---|---|
-| "Phoenix 2 keeps a personal best for broken scores, so this defaults to on. …" | no choice made, the mix in view is Phoenix 2 |
-| "Phoenix keeps no personal best for broken scores, so this defaults to off. …" | no choice made, any other mix |
-| "On charts you've never passed, your best break becomes your record — a pass always wins. Following the mix means on for Phoenix 2, off for Phoenix. …" | a choice made, on any mix |
+| "On charts you have never passed, your best break becomes your record. A pass always wins, and a stage break never counts." | Import options |
+| "On charts you've never passed, your best break becomes your record — a pass always wins. Following the mix means on for Phoenix 2, off for Phoenix. …" | the Import Scores widget's settings |
 
 #### Scenario: unticking on Phoenix 2 holds for the widget
-- **GIVEN** PlayerEight has never chosen, and the box on Import Scores reads ticked with Phoenix 2 in view
-- **WHEN** they untick it
-- **THEN** the box reads unticked the next time they open Import Scores with Phoenix 2 in view
+- **GIVEN** PlayerEight has never chosen, and Import options reads on with Phoenix 2 in view
+- **WHEN** they switch it off
+- **THEN** it reads off the next time they open Import options with Phoenix 2 in view
 - **AND** an import they start from the home page widget on Phoenix 2 does not record broken scores as their best
 
 ### Requirement: BEST-010 On a legacy mix, the score and the grade rise apart

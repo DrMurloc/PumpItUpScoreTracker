@@ -56,7 +56,7 @@ after a merge that keeps the player's account (see MERGE-012). A private account
 | Merge another account (see SIGNMETH-003) | Ways to sign in, on the Account page | the Account page |
 | Review and merge, on the notice that a sign-in method belongs to another account (see MERGE-003) | the Account page | the Account page |
 | Review and merge, on the notice "An account with game tag {0} already exists, is that you?" (see SETUP-008) | `/Setup` | `/Setup` |
-| Review and merge, on the same notice (see IMPORT-018) | Import Scores (`/UploadPhoenixScores`) | Import Scores |
+| Review and merge, on the same notice (see IMPORT-018) | the player's own Sessions page | that page |
 
 #### Scenario: searching for a second account
 - **GIVEN** PlayerOne is signed in, and the public accounts "PlayerOneAlt" and "PlayerOneThree" exist

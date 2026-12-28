@@ -8,11 +8,13 @@ prefix: SESSIMP
 A signed-in player imports their official scores where they look at them: on their own Sessions page (see
 SESSION-024). One press, and the session shown steps back; each score that is saved switches on in the towers, and
 when the import is done its session stands there. This spec says where the import stands on the page, what it says
-before, during and after a run, and how a new player begins. What an official import does and when one may start (see
-IMPORT-008, IMPORT-010), what becomes of a PIUGAME password (see IMPORT-014, IMPORT-015), the same import from the
-menu (see MENUIMP-003) and from the home page (see QUICKREC-006), and what the page shows of a session (see
-SESSION-025, BUILTON-001) have their own specs. The official PIU site and the PIU Scores Watcher are outside PIU
-Scores; their behavior is not described here.
+before, during and after a run, how a new player begins, and what stands behind Import options: the Score check, the
+game card, the remembered password, the script and the spreadsheet. What an official import does and when one may
+start (see IMPORT-008, IMPORT-010), what becomes of a PIUGAME password (see IMPORT-014, IMPORT-015), what the Score
+check does (see CHECK-003), how a spreadsheet is read (see SHEET-002), the same import from the menu (see MENUIMP-003)
+and from the home page (see QUICKREC-006), and what the page shows of a session (see SESSION-025, BUILTON-001) have
+their own specs. The official PIU site and the PIU Scores Watcher are outside PIU Scores; their behavior is not
+described here.
 
 ## Requirements
 
@@ -165,3 +167,35 @@ a connection." once it takes longer than a moment.
 - **GIVEN** PlayerEleven's Sessions page has arrived, and its live connection is not up
 - **WHEN** they look at the bar
 - **THEN** it says how the last import went, and Import can't be pressed yet
+
+### Requirement: SESSIMP-011 Import options holds what few need
+"Import options" MUST open, over the page, the table's parts in its order, those marked as folded closed until
+pressed. It MUST open from the bar, from the login and from the old address (see IMPORT-003).
+
+| Part | What it holds | Folded |
+|---|---|---|
+| "Score check" | Import and check, and the deep scan with what is left of it this month (see CHECK-001) | no |
+| "Game card" | the card the next import reads (see IMPORT-006), for a player with more than one | no |
+| "Record broken scores as your best" | the player's choice (see BEST-009) | no |
+| "Password" | whether this device holds one, with "Forget here" and "Forget everywhere" (see IMPORT-017) | no |
+| "Recent imports" | the last ten (see IMPHIST-003) | yes |
+| "Import without your password" | the console script (see SHEET-013) | yes |
+| "A spreadsheet of scores" | the upload (see SHEET-001) | yes |
+| "What happens to your password" | that it signs in and nothing else, what a remembered one is kept as, and to use one kept for nothing else (see IMPORT-014, IMPORT-015) | yes |
+| a line on other tools | that sending scores to one is managed from `/CommunityTools` (see PGSESS-001) | no |
+
+#### Scenario: a player with one card
+- **GIVEN** PlayerTwelve's PIUGAME account has one game card
+- **WHEN** they open Import options
+- **THEN** there is no "Game card", and the Score check stands first
+
+### Requirement: SESSIMP-012 While an import runs the options wait
+While an official import of the player's runs, on any mix, the Score check's buttons, the game card, the choice about
+broken scores and both ways to forget the password MUST be off, with "An import is already running." under the Score
+check. Recent imports, the script, the file and the texts MUST stay usable; saving a file then follows SHEET-009.
+
+#### Scenario: opened in the middle
+- **GIVEN** PlayerThirteen's import is saving its scores
+- **WHEN** they open Import options
+- **THEN** Import and check is off, and it says that an import is already running
+- **AND** Recent imports opens

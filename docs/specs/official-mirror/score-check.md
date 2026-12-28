@@ -7,57 +7,54 @@ claims:
 
 ## Purpose
 
-An official import reads the newest part of a player's best scores, so a chart it never reached can stay missing
-from PIU Scores and leave their PUMBILITY short of the official site's. The Score check panel on Import Scores
-finds and adds those scores two ways. **Import and check** runs an official import, then counts the player's
-passes on the official site level by level, grade by grade (or plate by plate where the site shows no grades),
-against what PIU Scores holds, and re-reads every level that disagrees. A **deep scan** runs an official import,
-then reads every page of the player's best scores with no count first: slower, and limited by a monthly allowance
-per account, but the only way to find a score improved without changing grade or plate. Anything either finds is
-saved as part of the same official import. This spec says when the panel's buttons work, what each run reads and
-compares, what it can and cannot find, how the allowance is spent and refilled, and what the panel says. When an
-official import may start (see IMPORT-010), what it reads from the official site (see IMPMAP-016) and how its
-failures and history are shown (see IMPHIST-002) have their own specs. The official PIU site's behavior is not
-described here.
+An official import reads the newest part of a player's best scores, so a chart it never reached can stay missing from
+PIU Scores and leave their PUMBILITY short of the official site's. The Score check, in Import options on the player's
+Sessions page, finds and adds those scores two ways. **Import and check** runs an official import, then counts the
+player's passes on the official site level by level, grade by grade (or plate by plate where the site shows no
+grades), against what PIU Scores holds, and re-reads every level that disagrees. A **deep scan** runs an official
+import, then reads every page of the player's best scores with no count first: slower, and limited by a monthly
+allowance per account, but the only way to find a score improved without changing grade or plate. Anything either
+finds is saved as part of the same official import. In this spec "the panel" is the Score check there. It says when
+the panel's buttons work, what each run reads and compares, what it can and cannot find, how the allowance is spent
+and refilled, and what the panel says. When an official import may start (see IMPORT-010), what it reads from the
+official site (see IMPMAP-016) and how its failures and history are shown (see IMPHIST-002) have their own specs. The
+official PIU site's behavior is not described here.
 
 ## Requirements
 
 ### Requirement: CHECK-001 The Score check panel
-Import Scores MUST show the Score check panel, headed "Score check", where IMPORT-003 places it: below the import
-controls on Phoenix and Phoenix 2, and on no other mix. Before any run on the open page the panel MUST say "Find
-scores PIUGAME has that never made it here, and add them.", and whenever no run from the panel is in progress it MUST
-offer the two buttons Import and check and Deep scan, the deep scan's allowance under its own button (see CHECK-005),
-and below them the sentence "A check counts your scores level by level. A deep scan reads every page instead —
-slower, and the only way to find a score you improved without changing grade or plate."
+Import options (see SESSIMP-011) MUST begin with "Score check" on Phoenix and Phoenix 2, for a player with a session.
+It MUST say "Finds scores {0} has that never made it here, and adds them. A check counts your scores level by level. A
+deep scan reads every page instead: slower, and the only way to find a score you improved without changing grade or
+plate.", naming the official site, and MUST offer the two buttons Import and check and Deep scan, the deep scan's
+allowance under its own button (see CHECK-005).
 
-#### Scenario: a Phoenix 2 player opens Import Scores
-- **GIVEN** PlayerOne is signed in, and their mix in view is Phoenix 2
-- **WHEN** they open Import Scores
-- **THEN** below the import controls the Score check panel offers Import and check and Deep scan
+#### Scenario: a Phoenix 2 player opens Import options
+- **GIVEN** PlayerOne is signed in, has imported before, and their mix in view is Phoenix 2
+- **WHEN** they open Import options
+- **THEN** Score check stands first, with Import and check and Deep scan
 
-#### Scenario: a Rise player opens Import Scores
-- **GIVEN** PlayerOne's mix in view is Rise
-- **WHEN** they open Import Scores
-- **THEN** no Score check panel is shown
+#### Scenario: a first visit
+- **GIVEN** PlayerOne has no session yet
+- **WHEN** they open Import options
+- **THEN** there is no Score check
 
 ### Requirement: CHECK-002 The buttons need a password and a free page
-The panel's buttons MUST use the PIUGAME password saved on this device when there is one, and otherwise the
-username and password typed into the import form above. Both buttons MUST be disabled while neither exists and
-while the page's own import is running, and Deep scan MUST also be disabled while the account has no deep scans
-left (see CHECK-005); while a run started from the panel is running, the panel MUST show its progress in place of
-the buttons (see CHECK-014).
+The panel's buttons MUST use the PIUGAME password saved on this device. With none saved, a press MUST open the login
+(see SESSIMP-003), and its Import MUST run what was pressed. Both buttons MUST be off while an official import of the
+player's runs, and Deep scan MUST also be off while the account has no deep scans left (see CHECK-005). A press that
+starts a run MUST close Import options, and the import's bar MUST show its progress (see CHECK-014).
 
-| State of the page | Import and check | Deep scan |
+| State | Import and check | Deep scan |
 |---|---|---|
-| a password saved on this device, or a username and password typed | enabled | enabled while a deep scan is left |
-| no saved password, and the username or the password blank | disabled | disabled |
-| the page's Import is running | disabled | disabled |
-| a run from the panel is running | not shown | not shown |
+| no import runs | on | on while a deep scan is left |
+| an import runs, on any mix | off | off |
 
-#### Scenario: nothing typed yet
-- **GIVEN** PlayerOne has no PIUGAME password saved on this device and has typed nothing
-- **WHEN** Import Scores renders the Score check panel
-- **THEN** Import and check and Deep scan are both disabled
+#### Scenario: no password saved
+- **GIVEN** PlayerOne has no PIUGAME password saved on this device
+- **WHEN** they press Import and check
+- **THEN** the login opens, and nothing has started
+- **AND** once they have typed it and pressed Import, the check runs
 
 ### Requirement: CHECK-003 Import and check and a deep scan are an official import that reads further
 Import and check and a deep scan MUST each run one official import, as the Import button runs it, and then a second
@@ -80,17 +77,17 @@ presses one of the panel's buttons: an Import, from the page or anywhere else, M
 - **AND** one announcement carries all of them
 
 ### Requirement: CHECK-004 What a press checks before anything starts
-A press MUST be checked in the order of the table, the first that applies deciding, and a refused press MUST show
-its message on the page, start nothing, spend no deep scan and leave the panel's last result on screen. Whether an
-official import may start, and the deep scan's exemption from the wait between imports, are IMPORT-010's.
+A press MUST be checked in the order of the table, the first that applies deciding, and a refused press MUST show its
+message in the import's bar, start nothing and spend no deep scan. Whether an official import may start, and the deep
+scan's exemption from the wait between imports, are IMPORT-010's.
 
 | Order | Case | The message |
 |---|---|---|
-| 1 | Deep scan pressed with no deep scans left | "None left — next on {0}" |
-| 2 | an official import is already running for the account (see IMPORT-010) | "An import is already running" |
+| 1 | Deep scan pressed with no deep scans left | "None left, next on {0}" |
+| 2 | an official import is already running for the account (see IMPORT-010) | "An import is already running." |
 | 3 | Import and check pressed while the wait after the last import on this mix lasts (see IMPORT-010) | "You can import again in {0} min.", the minutes left rounded up |
 | 4 | the password saved on this device cannot be unlocked, or the official site refuses the sign-in | a message, and nothing starts |
-| 5 | Deep scan pressed, and the account's last deep scan was spent by another press first | "None left — next on {0}" |
+| 5 | Deep scan pressed, and the account's last deep scan was spent by another press first | "None left, next on {0}" |
 | - | none of these | the run starts (see CHECK-014) |
 
 #### Scenario: a check inside the wait
@@ -100,23 +97,22 @@ official import may start, and the deep scan's exemption from the wait between i
 - **AND** nothing starts
 
 #### Scenario: the last deep scan, already running from another page
-- **GIVEN** PlayerOne's Import Scores page showed "1 left this month" when it opened, and since then another of their open pages started a deep scan with it, which is still running
+- **GIVEN** Import options showed PlayerOne "1 left this month", and since then another of their open pages started a deep scan with it, which is still running
 - **WHEN** they press Deep scan on the first page
-- **THEN** the page says "None left — next on" and the first day of next month, not "An import is already running"
+- **THEN** the page says "None left, next on" and the first day of next month, not "An import is already running."
 
 ### Requirement: CHECK-005 Deep scans are limited per account each month
-Each account MUST have a monthly allowance of deep scans, and a new account MUST start with the full allowance. A
-deep scan MUST be spent only once its sign-in at the official site has succeeded, so a refused press (see CHECK-004)
-costs nothing, and two presses racing for the account's last deep scan MUST spend it once and refuse the other.
-Under Deep scan the panel MUST show "{0} left this month" while any are left and "None left — next on {0}" when none
-are, the date being the first day of next month; the count MUST be read when the panel loads and updated by every
-press.
+Each account MUST have a monthly allowance of deep scans, and a new account MUST start with the full allowance. A deep
+scan MUST be spent only once its sign-in at the official site has succeeded, so a refused press (see CHECK-004) costs
+nothing, and two presses racing for the account's last deep scan MUST spend it once and refuse the other. Under Deep
+scan the panel MUST show "{0} left this month" while any are left and "None left, next on {0}" when none are, the date
+being the first day of next month; the count MUST be read when the panel loads and updated by every press.
 
 #### Scenario: after the last deep scan
 - **GIVEN** PlayerOne spent their last deep scan of November 2026, and it has finished
-- **WHEN** they open Import Scores
+- **WHEN** they open Import options
 - **THEN** Deep scan is disabled
-- **AND** the panel shows "None left — next on" 2026-12-01, written as the page's language writes a short date
+- **AND** the panel shows "None left, next on" 2026-12-01, written as the page's language writes a short date
 
 #### Scenario: a mistyped password
 - **GIVEN** PlayerOne has one deep scan left, and types a password the official site refuses
@@ -135,15 +131,15 @@ MUST NOT roll over.
 - **THEN** PlayerOne has the full allowance for November, and no more
 
 ### Requirement: CHECK-007 A deep scan the site has no room for ends at once, already spent
-PIU Scores MUST run only a limited number of deep scans at once across the site. A deep scan that starts when none
-is free MUST read nothing more from the official site, open no session and start no wait before the next import on
-the mix, and MUST end with the error "Another deep scan is running — try again in a few minutes" on Import Scores,
+PIU Scores MUST run only a limited number of deep scans at once across the site. A deep scan that starts when none is
+free MUST read nothing more from the official site, open no session and start no wait before the next import on the
+mix, and MUST end with the error "Another deep scan is running — try again in a few minutes" in the import's bar,
 recorded as IMPHIST-002 says; the deep scan it spent MUST NOT be given back.
 
 #### Scenario: no room for another deep scan
 - **GIVEN** the site is running as many deep scans as it allows, and PlayerOne has two deep scans left
 - **WHEN** PlayerOne's deep scan starts
-- **THEN** Import Scores shows "Another deep scan is running — try again in a few minutes"
+- **THEN** the bar shows "Another deep scan is running — try again in a few minutes"
 - **AND** PlayerOne has one deep scan left
 
 ### Requirement: CHECK-008 What a check counts on the official site
@@ -252,44 +248,39 @@ site lacks.
 - **THEN** the score stays 975,000
 
 ### Requirement: CHECK-014 While a run works
-From the press, the panel MUST show a spinner with "Checking your scores", replaced by each progress line the run
-reports for the panel's mix, and "You can leave — anything found is added to your scores."; leaving the page MUST NOT
-stop the run. The progress lines MUST be shown in English, whatever the page's language, and MUST include those in
-the table besides the official import's own.
+From the press until the run ends the import's bar MUST say where it is, in the page's language, as the table says;
+leaving the page MUST NOT stop the run.
 
-| While | The panel shows |
+| While | The bar shows |
 |---|---|
-| reading the play data page with no level | "Reading your play data" |
-| reading each level | "Reading your play data ({n} of {total})" |
-| about to re-read the levels that disagree | "Reading the levels that don't match" |
-| re-reading a level | "Re-reading level {level} (page {page})", the level as the page names it |
+| the first pass, an official import | what SESSIMP-004 says |
+| reading the play data page, level by level | "Counting your scores level by level ({n} of {total})" |
+| re-reading the levels that disagree | "Reading page {page}", counted over all of them |
 | a deep scan's walk | "Reading every page of your best scores (page {page})" |
 
-#### Scenario: a check re-reads level 18
-- **GIVEN** PlayerOne pressed Import and check, and level 18 disagrees
-- **WHEN** the check reads the first page of level 18
-- **THEN** the panel shows "Re-reading level 18 (page 1)"
+#### Scenario: a check counts
+- **GIVEN** PlayerOne pressed Import and check, and the import's own scores are saved
+- **WHEN** it reads the fifth of the 20 levels
+- **THEN** the bar shows "Counting your scores level by level (5 of 20)"
 
 ### Requirement: CHECK-015 The result is shown on the open page and kept nowhere
-When a run's second pass finishes, the panel MUST stop its spinner and show the result on every Import Scores page
-the player has open on that mix, as the table says, with Added counting only the scores the second pass saved and
-Checked being the official site's passes (Import and check) or the best scores read (deep scan). The result MUST be
-kept nowhere: a page opened afterwards MUST show the panel as before any run. A run that fails or ends in an error
-MUST stop the spinner and show no result.
+When a run's second pass finishes, the import's bar MUST show the result on every own Sessions page the player has
+open on that mix, as the table says, with Added counting only the scores the second pass saved and Checked being the
+official site's passes (Import and check) or the best scores read (deep scan). The result MUST be kept nowhere: a page
+opened afterwards MUST show the bar as SESSIMP-002 says. A run that fails or ends in an error MUST show no result.
 
-| The second pass | The panel shows |
+| The second pass | The bar shows |
 |---|---|
-| saved one or more scores | "Added {0} scores PIUGAME had that were missing here." and a link, "See them on your sessions page", to the player's sessions |
-| saved nothing | "Nothing missing — all {0} scores match PIUGAME.", the count with thousands separators |
+| saved one or more scores | "Added {0} scores PIUGAME had that were missing here.", and the session shown holds them (see SESSIMP-006) |
+| saved nothing | "Nothing missing" and "All {0} scores match {the official site}.", the count with thousands separators |
 
 #### Scenario: a check that adds three scores
 - **GIVEN** PlayerOne pressed Import and check, and its re-read saves three scores
 - **WHEN** the run finishes
-- **THEN** the panel says "Added 3 scores PIUGAME had that were missing here."
-- **AND** links to their sessions page
+- **THEN** the bar says "Added 3 scores PIUGAME had that were missing here."
+- **AND** the three are in the session shown
 
 #### Scenario: a clean account
 - **GIVEN** no level of PlayerOne's Phoenix account is marked to be re-read, and the official site counts 2,851 passes
 - **WHEN** their Import and check finishes
-- **THEN** the panel says "Nothing missing — all 2,851 scores match PIUGAME."
-- **AND** shows no sessions link
+- **THEN** the bar says "Nothing missing", and that all 2,851 scores match

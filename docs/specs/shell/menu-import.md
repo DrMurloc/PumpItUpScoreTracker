@@ -10,8 +10,8 @@ with a password this device remembers, or a small form without one. It imports w
 home page does, the same way (see QUICKREC-009 to QUICKREC-012), and says the same things; this spec states where it
 stands, what it shows and where it differs. What an official import does and when one may start (see IMPORT-008,
 IMPORT-010), what becomes of a PIUGAME password (see IMPORT-014, IMPORT-015) and the page with everything else about
-importing (see IMPORT-003) have their own spec, as does the panel (see NAV-026, NAV-029). The official PIU site and the
-PIU Scores Watcher are outside PIU Scores; their behavior is not described here.
+importing (see SESSIMP-011) have their own specs, as does the panel (see NAV-026, NAV-029). The official PIU site and
+the PIU Scores Watcher are outside PIU Scores; their behavior is not described here.
 
 ## Requirements
 
@@ -53,12 +53,13 @@ The import MUST work on the mix in view, and MUST show for it what the table say
 ### Requirement: MENUIMP-003 It imports the way the widget does, and leaves the rest to the page
 An import started here MUST read the game card and the broken-score choice the account has kept, as QUICKREC-009 says,
 and MUST sign in at the press and then run in the background, as IMPORT-008 says. Choosing a card, the broken-score
-choice, the Score check, the console script and recent imports MUST NOT be here: they are on `/UploadPhoenixScores`.
-On a page that holds an Import Scores widget too, or on the player's own Sessions page (see SESSIMP-008), an import
-one of them starts, and a password one of them remembers or forgets, MUST show on the other.
+choice, the Score check, the console script and recent imports MUST NOT be here: they are in Import options on the
+player's Sessions page (see SESSIMP-011). On a page that holds an Import Scores widget too, or on the player's own
+Sessions page (see SESSIMP-008), an import one of them starts, and a password one of them remembers or forgets, MUST
+show on the other.
 
 #### Scenario: a card picked on the page
-- **GIVEN** PlayerThree last imported from `/UploadPhoenixScores` with the card THREEALT
+- **GIVEN** PlayerThree chose the card THREEALT in Import options
 - **WHEN** they import from the menu
 - **THEN** the import reads THREEALT
 
@@ -113,8 +114,8 @@ box and the panel open. A `/` typed in either field MUST be typed there (see NAV
 
 ### Requirement: MENUIMP-008 Remember explains itself first
 Ticking "Remember my password on this device" MUST first show "Before we remember your password" (see IMPORT-015) when
-the account has not accepted it anywhere yet: on the Import Scores page, in a widget's settings or here. Cancel MUST
-leave the box unticked, and "I understand — remember it" MUST tick it; either way what was typed MUST still be in the
+the account has not accepted it anywhere yet: on the Sessions page, in a widget's settings or here. Cancel MUST leave
+the box unticked, and "I understand — remember it" MUST tick it; either way what was typed MUST still be in the
 fields.
 
 #### Scenario: reading it and saying no
