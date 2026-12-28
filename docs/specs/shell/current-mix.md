@@ -150,7 +150,7 @@ MUST show another mix instead, as the table says, while the mix pill still names
 | the PUMBILITY section, when the mix in view has no PUMBILITY (see PMBPLAY-001) | Phoenix's PUMBILITY |
 | a tier list's Personalized Breakdown, when the mix in view has no PUMBILITY | nothing: the visitor is sent to `/TierLists` (see PERSBRK-001) |
 | Mix Changes | the two mixes its address names, or its default pair (see MIXDIFF-002) |
-| the Sessions page | every mix's sessions, whatever the mix in view (see SESSION-002) |
+| the Sessions page | the mix of the session its address names, and otherwise the mix of the player's newest session when they have none on the mix in view (see SESSION-024) |
 | `/Pumbility/Phoenix1` | Phoenix 2's, shown only when Phoenix 2 is the mix in view (see PMBP1-001) |
 | the Phoenix recap | Phoenix's (see RECAP-001) |
 | a recap | the mixes of its year together, whatever the mix in view (see DECK-013) |

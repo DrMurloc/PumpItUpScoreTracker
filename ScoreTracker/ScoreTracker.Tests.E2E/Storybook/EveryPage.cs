@@ -76,6 +76,7 @@ public sealed class EveryPage : IAsyncLifetime
         {
             if (visit.Press is { } button)
             {
+                await page.WaitForFunctionAsync("!document.querySelector('.live[aria-busy]')", null, new PageWaitForFunctionOptions { Timeout = Patience });
                 await page.Locator(button).ClickAsync();
                 await page.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
             }

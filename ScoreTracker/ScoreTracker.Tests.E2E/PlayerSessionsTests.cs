@@ -54,7 +54,7 @@ public sealed class PlayerSessionsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-002")]
+    [Trait("Verifies", "SESSION-024")]
     public async Task SessionsPageRendersTheNewestSessionAsAHeroWithTheRestAsRows()
     {
         await _page.GotoAsync($"/Player/{_publicUser}/Sessions");

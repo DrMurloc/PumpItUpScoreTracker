@@ -36,6 +36,7 @@ public sealed class RenderModeDeclarationTests
         "Tools/PhoenixCalculator.razor",
         "Tools/MixChangesPage.razor",
         "TierLists/TierListsPage.razor",
+        "Progress/PlayerSessionsPage.razor",
         "Competition/MarchOfMurlocs/Season.razor",
         "Competition/MarchOfMurlocs/Rules.razor"
     };
