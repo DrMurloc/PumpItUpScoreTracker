@@ -134,7 +134,7 @@
         if (_step != Step.Read) return;
         _work = new CancellationTokenSource();
         var mine = _work.Token;
-        (_step, _saved, _toSave) = (Step.Saving, 0, 0);
+        (_step, _saved, _toSave) = (Step.Saving, 0, _scores.Count);
         try
         {
             await SaveRowsAsync(mine);

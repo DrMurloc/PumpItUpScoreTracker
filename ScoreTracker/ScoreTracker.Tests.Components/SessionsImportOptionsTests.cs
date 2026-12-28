@@ -326,20 +326,20 @@ public sealed class SessionsImportOptionsTests : SessionsOptionsTestBase
         (Nights, InView) = (new SkylineNights(mix), mix);
         Nights.Night(At(6, 25), Passes(2));
         var page = await WithTheOptionsAsync();
-        Assert.Equal(("The last", "1"), (page.FindAll(".how input")[1].GetAttribute("placeholder"), page.FindAll(".how input")[0].GetAttribute("value")));
+        Assert.Equal(("The last", "1"), (page.FindAll(".sn-how input")[1].GetAttribute("placeholder"), page.FindAll(".sn-how input")[0].GetAttribute("value")));
         Assert.All([$"const site = \"{site}\";", "const firstPage = 1;", "const lastPage = null;"], line => Assert.Contains(line, Script(page), StringComparison.Ordinal));
 
-        await page.FindAll(".how input")[0].ChangeAsync(new ChangeEventArgs { Value = "3" });
-        await page.FindAll(".how input")[1].ChangeAsync(new ChangeEventArgs { Value = "5" });
+        await page.FindAll(".sn-how input")[0].ChangeAsync(new ChangeEventArgs { Value = "3" });
+        await page.FindAll(".sn-how input")[1].ChangeAsync(new ChangeEventArgs { Value = "5" });
 
         Assert.All(["const firstPage = 3;", "const lastPage = 5;"], line => Assert.Contains(line, Script(page), StringComparison.Ordinal));
-        Assert.Equal("Copied. Paste it into the console.", page.Find(".how [data-copy]").GetAttribute("data-said"));
-        Assert.Contains($"Signed in on {site}, paste it", page.Find(".how").TextContent);
-        await page.FindAll(".how input")[0].ChangeAsync(new ChangeEventArgs { Value = "" });
+        Assert.Equal("Copied. Paste it into the console.", page.Find(".sn-how [data-copy]").GetAttribute("data-said"));
+        Assert.Contains($"Signed in on {site}, paste it", page.Find(".sn-how").TextContent);
+        await page.FindAll(".sn-how input")[0].ChangeAsync(new ChangeEventArgs { Value = "" });
         Assert.Contains("const firstPage = 1;", Script(page), StringComparison.Ordinal);
     }
 
-    private static string Script(IRenderedFragment page) => page.Find(".how [data-copy]").GetAttribute("data-copy")!;
+    private static string Script(IRenderedFragment page) => page.Find(".sn-how [data-copy]").GetAttribute("data-copy")!;
 
     private IRenderedComponent<LiveSessions> LiveFromTheOldAddress()
     {

@@ -12,6 +12,7 @@
     .sn-top[data-sn-run=save] ~ .sn-below { display: none; }
 
     .sn-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
+    [data-sn-live] > .sn-notice { margin-bottom: var(--space-4); }
     .sn-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
     .sn-none { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 
@@ -75,13 +76,14 @@
     .sn-options > .rows { gap: 0; border-block: 1px solid var(--line); }
     .sn-options > .rows > * + * { border-top: 1px solid var(--line); }
     .sn-options > .rows > .piu-notice { margin-bottom: var(--space-3); border-top-color: var(--line-strong); }
+    .sn-options .piu-setting > .control > .piu-field { width: calc(var(--longest) * .75rem + 3.25rem); min-width: 7.5rem; max-width: 100%; }
     .sn-options .password { display: grid; gap: var(--space-2); padding-block: var(--space-3); outline: 0; }
     .sn-options .password > b { font: 600 var(--type-lead)/1.2 var(--font-display); }
     .sn-options .piu-fold > .inside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
     .sn-options .piu-fold > .inside > .piu-btn { justify-self: start; }
-    .sn-options .how { display: grid; gap: var(--space-3); margin: 0; padding-inline-start: 1.25rem; font-size: var(--type-dense); line-height: 1.5; }
-    .sn-options .how > li > div { margin-top: .5rem; }
-    .sn-options .how .pages { display: grid; grid-template-columns: repeat(2, minmax(0, 8rem)); gap: var(--space-3); }
+    .sn-options .sn-how { display: grid; gap: var(--space-3); margin: 0; padding-inline-start: 1.25rem; font-size: var(--type-dense); line-height: 1.5; }
+    .sn-options .sn-how > li > div { margin-top: .5rem; }
+    .sn-options .sn-how .pages { display: grid; grid-template-columns: repeat(2, minmax(0, 8rem)); gap: var(--space-3); }
     .sn-options .saving { display: grid; gap: var(--space-2); }
 
     .sn-total { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 1.75rem; }
