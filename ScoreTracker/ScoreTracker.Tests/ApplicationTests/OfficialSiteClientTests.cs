@@ -431,6 +431,32 @@ public sealed class OfficialSiteClientTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData("Dual Racing")]
+    [InlineData("듀얼 레이싱")]
+    [Trait("Verifies", "IMPMAP-006")]
+    public async Task ADualRacingCoOpCardThatLostItsBracketsFindsItsChart(string read)
+    {
+        var h = new ImportHarness();
+        var coOp = h.GivenChart(new ChartBuilder().WithSongName("Dual Racing <RED vs BLUE>").WithMix(MixEnum.Phoenix2)
+            .WithType(ChartType.CoOp).WithLevel(2).WithNoteCount(null).Build());
+        var card = Card(coOp, 978147, T0);
+        card.SongName = read;
+        var play = Play(coOp, 978147, T0, perfects: 3000, greats: 300, goods: 40, bads: 10, misses: 2);
+        play.SongName = read;
+        h.GivenBestScorePage(1, card);
+        h.GivenBestScorePage(2);
+        h.GivenRecentScores(play);
+
+        var scrape = await h.Client.GetRecordedScores(MixEnum.Phoenix2, ImportUserId, "sid", "card1",
+            includeBroken: false, maxPages: null, CancellationToken.None);
+
+        var best = Assert.Single(scrape.Bests);
+        Assert.Equal(coOp.Id, best.Chart.Id);
+        Assert.Equal(978147, (int)best.Score);
+        Assert.Equal(coOp.Id, Assert.Single(scrape.Plays).ChartId);
+    }
+
     [Fact]
     [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkPagesPastAlreadyHeldChartsToReachABuriedUpscore()
