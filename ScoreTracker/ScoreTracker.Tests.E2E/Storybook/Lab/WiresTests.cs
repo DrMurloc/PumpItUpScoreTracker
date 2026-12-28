@@ -11,7 +11,9 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string WhatTheLinesDo = """
         window.moved = [];
-        addEventListener('animationstart', e => { if (e.target.matches('.piu-lines .line')) moved.push(`${e.target.parentElement.dataset.moves} ${e.target.parentElement.dataset.id ?? ''}`.trim()); }, true);
+        new MutationObserver(seen => seen.forEach(({ target: line, oldValue }) => {
+          const { moves, id } = line.dataset; if (moves && moves !== oldValue && line.querySelector('.line').getAnimations().length > 0) moved.push(`${moves} ${id ?? ''}`.trim());
+        })).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-moves'], attributeOldValue: true });
         window.linesOf = () => [...document.querySelectorAll('#board .piu-lines > [data-id]')]; const middle = at => (at.top + at.bottom) / 2;
         window.astray = () => {
           const board = document.getElementById('board'), svg = board.querySelector('.piu-lines').getBoundingClientRect(), isBeside = board.querySelector('.hub').getBoundingClientRect().right < board.querySelector('.ends').getBoundingClientRect().left;
