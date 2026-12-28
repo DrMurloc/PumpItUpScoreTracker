@@ -80,7 +80,7 @@
             await _script.InvokeVoidAsync("stop", _root);
             await _script.DisposeAsync();
         }
-        catch (JSDisconnectedException)
+        catch (Exception lost) when (lost is JSDisconnectedException or OperationCanceledException)
         {
         }
     }

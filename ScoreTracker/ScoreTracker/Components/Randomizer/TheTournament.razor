@@ -25,10 +25,10 @@
 <RandomizerStyles />
 <TournamentStyles />
 
-<div @ref="_root" class="rz rz-tour" hidden="@(_at.View != TournamentView.Matches)" data-settles data-more="@(active.Count(match => match != large) > 0 ? "" : null)">
+<div @ref="_root" class="rz rz-tour" hidden="@(_at.View != TournamentView.Matches)" data-settles data-rz-screen data-more="@(active.Count(match => match != large) > 0 ? "" : null)">
     <PageFrame>
         <div class="rz-live">
-            <PageHead Title="@Name" Size="LibrarySize.Small">
+            <PageHead Title="@Name" Size="LibrarySize.Small" data-one-line>
                 <ChildContent>@if (active.Count > 0) {<Tag Words="@L["LIVE"]" Live="true" />}</ChildContent>
                 <Actions>
                     <IconButton Icon="IconName.Share" Label="@L["Randomizer: Share"]" ShowsName="false" Opens="@ShareThis.Name" />

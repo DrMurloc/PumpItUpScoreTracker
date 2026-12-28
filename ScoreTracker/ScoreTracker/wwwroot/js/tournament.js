@@ -1,4 +1,4 @@
-const root = document.documentElement, now = () => location.pathname + location.search, MOVES = { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }, A_MINUTE = 60_000, ARRIVES_WITHIN = 400;
+const root = document.documentElement, now = () => location.pathname + location.search, MOVES = { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }, A_MINUTE = 60_000, ARRIVES_WITHIN = 400, MARKING = '?on=match';
 let server, home, ends, shown = '', arrives = null, steps = Promise.resolve(), down = 0;
 const ask = (what, ...with_) => server.invokeMethodAsync(what, ...with_), tell = (...all) => { ask(...all).catch(() => { }); };
 
@@ -36,7 +36,7 @@ export function open(page, dotnet, at) {
   shown = now(); correct(at); PIU.onBack(wentBack); lay = lies();
   const seen = new MutationObserver(laid), sizes = new ResizeObserver(() => { lay = lies(); }); seen.observe(home, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fate', 'hidden'] }); sizes.observe(home); on(ends.signal, 'abort', () => { seen.disconnect(); sizes.disconnect(); });
 
-  let isDue = false, isTouched = false; const look = () => { if (!isDue || isTouched || document.hidden) return; isDue = false; ask('Look').then(address => inTurn(() => correct(address)), () => { isDue = true; }); }, due = () => { isDue = true; look(); };
+  let isDue = false, isTouched = false; const look = () => { if (!isDue || isTouched || document.hidden) return; isDue = false; ask('Look').then(address => inTurn(() => { correct(address); shell.setDockState(false, address.endsWith(MARKING)); }), () => { isDue = true; }); }, due = () => { isDue = true; look(); };
   const clock = setInterval(due, A_MINUTE); on(ends.signal, 'abort', () => clearInterval(clock)); on(document, 'visibilitychange', look); on(document, 'components-reconnect-state-changed', e => { if (e.detail?.state === 'hide') due(); }, { capture: true });
   for (const type of ['touchstart', 'touchend', 'touchcancel']) on(document, type, e => { isTouched = e.touches.length > 0; look(); }, { capture: true, passive: true });
 
