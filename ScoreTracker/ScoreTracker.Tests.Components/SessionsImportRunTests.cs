@@ -6,6 +6,7 @@ using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Commands;
+using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts;
@@ -303,6 +304,20 @@ public sealed class SessionsImportRunTests : SessionsImportTestBase
 
         Assert.Equal(("2 new passes", "3 of 4 saved", "7"), (Headline(page), Bar(page).Title, Total(page)));
         Assert.Equal("3", page.Find(".sn-just .n").TextContent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-008")]
+    public void OneThatEndsWhileThePageIsReadIsNotWaitedFor()
+    {
+        Nights.Night(At(6, 25), Passes(5));
+        ItIsStored(At(7, 12), Passes(3));
+        var asked = 0;
+        Answer<GetImportInProgressQuery, bool>(_ => ++asked == 1);
+
+        var page = Live();
+
+        Assert.Equal(("3 new passes", "Session 2, Sun 12 Jul", "Import again"), (Headline(page), Title(page), Bar(page).Button));
     }
 
     [Fact]

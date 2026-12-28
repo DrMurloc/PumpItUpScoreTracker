@@ -211,7 +211,8 @@
 
     private async Task FindTheImportAsync()
     {
-        _alreadyIn = _answers!.Import!.SessionStillOpen;
+        if (_answers!.Import!.IsRunning && !Import.HasBeenHeard && !await Mediator.Send(new GetImportInProgressQuery(Player, _inView))) await AloneAsync(async () => _answers = await ReadAsync());
+        _alreadyIn = _answers.Import!.SessionStillOpen;
         if (_answers.Import.IsRunning) Import.FindItRunning();
         await KeepUpAsync();
         if (IsNew) await Import.ReadSavedLogin();
@@ -250,9 +251,10 @@
             _isSigningIn = false;
         }
 
+        _isPressed = outcome == ImportStartOutcome.Started;
         if (outcome is ImportStartOutcome.AlreadyRunning or ImportStartOutcome.CoolingDown) Refuse(outcome);
-        if (outcome != ImportStartOutcome.Started) return;
-        if (Import.Error is { } notKept) Toasts.Fail(notKept);
+        if (!_isPressed) return;
+        if (Import is { Stage: ImportStage.Running, Error: { } notKept }) Toasts.Fail(notKept);
         _isLoginRefused = false;
         await KeepUpAsync();
     }

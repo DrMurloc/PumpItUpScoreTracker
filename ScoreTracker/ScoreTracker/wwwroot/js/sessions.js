@@ -65,8 +65,8 @@
 
   const COUNT = 'data-sn-count', EASES = 130, NUMBER = /\d(?:[\d.,\s\u2019]*\d)?/, rolling = new WeakMap(), digitsOf = number => number.split('.')[1]?.length ?? 0;
   const roll = (el, was) => {
-    const words = el.firstChild?.data, given = el.getAttribute(COUNT), now = rolling.get(el); if (given === null || !words) { rolling.delete(el); return; }
-    const aim = { words, to: +given, digits: digitsOf(given) }, show = ({ at, words, figures }) => { el.firstChild.data = words.replace(NUMBER, () => figures.format(at)); }; if (now) { show(Object.assign(now, aim)); return; }
+    const words = el.firstChild?.data, given = el.getAttribute(COUNT), now = rolling.get(el); if (given === null || !words) { rolling.delete(el); if (now && words === now.shown) el.firstChild.data = now.words; return; }
+    const aim = { words, to: +given, digits: digitsOf(given) }, show = its => { its.shown = el.firstChild.data = its.words.replace(NUMBER, () => its.figures.format(its.at)); }; if (now) { show(Object.assign(now, aim)); return; }
     if (was === null || +was === aim.to || PIU.calm()) return;
     const mine = { ...aim, at: +was, time: performance.now(), figures: new Intl.NumberFormat(el.closest('[lang]')?.lang || 'en', { minimumFractionDigits: aim.digits, maximumFractionDigits: aim.digits }) }; rolling.set(el, mine); show(mine);
     const step = time => {

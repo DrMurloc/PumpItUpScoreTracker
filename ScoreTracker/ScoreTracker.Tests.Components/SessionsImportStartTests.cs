@@ -132,6 +132,25 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
 
     [Fact]
     [Trait("Verifies", "SESSIMP-003")]
+    public async Task ALoginThatCannotBeRememberedIsSaidAndTheImportGoesOn()
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        Settings["RememberPasswordConsent"] = "1";
+        Mediator.Setup(m => m.Send(It.IsAny<StoreImportCredentialCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("the vault is closed"));
+        var page = Live();
+        await PressAsync(page);
+        await TypeAsync(page);
+        await page.Find(".piu-login").TriggerEventAsync("ontickasked", new TickAskedEventArgs { On = true });
+
+        await EnterAsync(page);
+
+        Assert.Equal("Signing in", Headline(page));
+        Assert.Contains(JSInterop.Invocations["PIU.toast"], call => $"{call.Arguments[1]}".Contains("Could not save your password", StringComparison.Ordinal));
+        Assert.Null(OnDevice);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-003")]
     [Trait("Verifies", "IMPORT-009")]
     public async Task AMistypedLoginSaysSoInTheFormAndKeepsWhatWasTyped()
     {
