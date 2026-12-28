@@ -128,7 +128,7 @@
     const s = of(field), { puts, stands, answer } = field.dataset, now = answer === undefined ? null : JSON.parse(answer); if (+puts !== s.put) takeThePut(field, +puts, stands); if (now === null || now.answer === s.answer) return; s.answer = now.answer;
     const isAbout = now.put === s.put && now.number === s.number && textOf(field) === s.asked && !s.soon, isInTheWay = s.isComposing && now.letters !== undefined && s.how.wish !== 'run'; if (isAbout && !isInTheWay) accept(field, now); else cover(field);
   };
-  const wide = new ResizeObserver(seen => requestAnimationFrame(() => { for (const { target: field } of seen) { const s = of(field), { clientWidth } = field; if (clientWidth === s.wide) continue; s.wide = clientWidth; look(field, fold, follow, hang); } }));
+  const wide = new ResizeObserver(() => requestAnimationFrame(() => { for (const field of every()) { const s = of(field), { clientWidth } = field; if (clientWidth === s.wide) continue; s.wide = clientWidth; look(field, fold, follow, hang); } }));
   PIU.arrives(FIELD, field => {
     const text = textOf(field);
     states.set(field, { put: +field.dataset.puts, number: 0, answer: 0, asked: text, before: text, shown: text, caret: null, inks: 'w'.repeat(text.length), wrong: [], ahead: '', at: 0, was: [], waits: [], how: { wish: 'fits' }, isRight: false, isIn: false, isLaid: false, lit: null, looks: '', y: 0, ids: null, pressed: null, soon: 0, stops: new Map([[text, text.length]]) });
