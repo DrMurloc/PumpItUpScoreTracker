@@ -1,6 +1,5 @@
 @using System.Text.Json
 @using Microsoft.Extensions.Options
-@using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.Domain.Models
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
@@ -25,7 +24,7 @@
 }
 else
 {
-    <TheDraw Mix="_mix" UserId="Me?.Id" Opens="opens" Readings="_readings" Charts="_charts" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
+    <TheDraw Opens="opens" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
         <Head Context="now">
             <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules">
                 <Actions>
@@ -49,10 +48,7 @@ else
 @code {
     private const string DensityKey = "Density__ChartRandomizer";
 
-    private MixEnum _mix;
-    private LyingDraw? _opens;
-    private FilterReadings _readings = null!;
-    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+    private OpenedDraw? _opens;
     private UiDensity _density = UiDensity.Compact;
     private Guid _slug = Guid.NewGuid();
     private bool _isKept;
@@ -62,7 +58,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        _mix = await UiSettings.GetSelectedMix();
+        var mix = await UiSettings.GetSelectedMix();
         if (Me != null && await UiSettings.GetSetting(DensityKey) == nameof(UiDensity.Table)) _density = UiDensity.Table;
 
         var (kept, remembered) = ((DrawDto?)null, (string?)null);
@@ -74,17 +70,9 @@ else
             _slug = kept?.Slug ?? _slug;
         }
 
-        _readings = new FilterReadings(Mediator, new PqlWords(L, _mix), _mix, Me?.Id);
-        await _readings.OpenAsync();
-        _charts = (await Mediator.Send(new FindChartsQuery(_mix, "", Me?.Id))).Charts!.ToDictionary(chart => chart.Id);
-
-        var opening = await new OpeningDraws(Mediator, _mix, Me?.Id).OfAsync(Nav.Uri, kept, remembered, Json.Value);
-        _isKept = opening.IsKept;
-        _cameByLink = !opening.IsKept && !opening.IsSuggested && Nav.Uri.Contains('#');
-        foreach (var bucket in opening.Draw.Plan.Buckets) await _readings.ReadAsync(bucket.Filter);
-        var next = await Mediator.Send(new GetNextDealQuery(opening.Draw));
-        var first = opening.Draw.Plan.Buckets[0].Number;
-        _opens = new LyingDraw(opening.Draw, next, first, 0) { Suggested = opening.IsSuggested ? [first] : [] }.With(opening.Draw, next);
+        var opening = await new OpeningDraws(Mediator, mix, Me?.Id).OfAsync(Nav.Uri, kept, remembered, Json.Value);
+        (_isKept, _cameByLink) = (opening.IsKept, opening.CameByLink);
+        _opens = await OpenedDraw.OfAsync(opening, Me?.Id, Mediator, new PqlWords(L, mix));
     }
 
     private string LinkTo(OpenDraw draw) => new Uri(new Uri(Nav.BaseUri), Me == null ? DrawLink.To(draw) : $"/Randomizer/Live/{_slug}").AbsoluteUri;
@@ -103,7 +91,7 @@ else
 
     private async Task SaveAsync(User me, OpenDraw draw)
     {
-        if (!await Keeper.KeepAsync(me, draw, _slug)) Toasts.Fail(L["Your draw wasn’t saved."], () => SaveAsync(me, draw));
+        if (!await Keeper.KeepAsync(me, draw, _slug)) Toasts.Fail(L["That didn’t save."], () => SaveAsync(me, draw));
     }
 
     private async Task ShowAsAsync(UiDensity density)

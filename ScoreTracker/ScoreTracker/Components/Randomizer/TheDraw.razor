@@ -57,7 +57,7 @@
                     @foreach (var bucket in Now.Draw.Plan.Buckets)
                     {
                         var next = Now.NextOf(bucket.Number);
-                        <BucketRow @key="bucket.Number" Bucket="bucket" Next="next" Reading="_readings[bucket.Filter]" Words="_words" Mix="Mix" Folders="_readings.Folders" IsOnBoard="bucket.Number == number" IsOpen="bucket.Number == number && _map == Map.Whole" Looked="@(bucket.Number == number ? _looked?.Count : null)"
+                        <BucketRow @key="bucket.Number" Bucket="bucket" Next="next" Reading="Readings[bucket.Filter]" Words="_words" Mix="Mix" Folders="Readings.Folders" IsOnBoard="bucket.Number == number" IsOpen="bucket.Number == number && _map == Map.Whole" Looked="@(bucket.Number == number ? _looked?.Count : null)"
                                    OnPress="() => PressAsync(bucket.Number)" OnCharts="() => _chartsOf = bucket.Number" OnNumber="cards => NumberAsync(bucket.Number, cards)" OnTakeOut="() => TakeOutBucketAsync(bucket.Number)">
                             <TooFew Bucket="bucket" Next="next" Words="_words" OnWay="way => TakeTheWayAsync(bucket.Number, way)" OnFewer="cards => NumberAsync(bucket.Number, cards)" />
                         </BucketRow>
@@ -103,7 +103,7 @@
                 <div class="rz-from">
                     @foreach (var bucket in Now.Draw.Plan.Buckets)
                     {
-                        <button type="button" @key="bucket.Number" popovertarget="rz-from" popovertargetaction="hide" @onclick="() => OneMoreAsync(bucket.Number)"><LevelSpan Mix="Mix" Levels="_readings[bucket.Filter].Levels" Of="_readings.Folders" />@if (_words.Also(bucket) is { Length: > 0 } also) {<span>@also</span>}</button>
+                        <button type="button" @key="bucket.Number" popovertarget="rz-from" popovertargetaction="hide" @onclick="() => OneMoreAsync(bucket.Number)"><LevelSpan Mix="Mix" Levels="Readings[bucket.Filter].Levels" Of="Readings.Folders" />@if (_words.Also(bucket) is { Length: > 0 } also) {<span>@also</span>}</button>
                     }
                 </div>
             </Popover>
@@ -115,9 +115,9 @@
                       OnSwap="() => SwapAsync(asked)" OnKeep="() => KeepAsync(asked)" OnTakeOut="() => TakeOutAsync(asked)" OnMove="place => MoveAsync(asked, place)" />
         }
         @{ var pool = Now.Draw.Plan.Find(_chartsOf) ?? Board; }
-        <ChartsOfABucket Bucket="pool" Next="Now.NextOf(pool.Number)" Reading="_readings[pool.Filter]" Words="_words" Mix="Mix" UserId="UserId" OnClosed="() => _chartsOf = null" />
+        <ChartsOfABucket Bucket="pool" Next="Now.NextOf(pool.Number)" Reading="Readings[pool.Filter]" Words="_words" Mix="Mix" UserId="UserId" OnClosed="() => _chartsOf = null" />
         <AddAChart Charts="Charts" Taken="Now.Draw.Cards.Select(card => card.ChartId).ToHashSet()" Words="_words" Mix="Mix" OnPick="AddAsync" />
-        <LastDraws Draws="_steps.Earlier(Now)" Charts="Charts" Readings="_readings" Words="_words" Mix="Mix" OnPick="GoBackToAsync" />
+        <LastDraws Draws="_steps.Earlier(Now)" Charts="Charts" Readings="Readings" Words="_words" Mix="Mix" OnPick="GoBackToAsync" />
         <DealingRules Plan="Now.Draw.Plan" OnOrder="OrderAsync" OnPlan="RuleAsync" />
         <p class="piu-hide" role="status">@_aloud</p>
     </PageFrame>
@@ -142,8 +142,7 @@
     private IJSObjectReference? _script;
     private DotNetObjectReference<TheDraw>? _self;
 
-    private LyingDraw? _now;
-    private FilterReadings _readings = null!;
+    private OpenedDraw _opened = null!;
     private DrawWords _words = null!;
     private FilterReading? _typed;
     private FilterReading? _looked;
@@ -163,15 +162,7 @@
     private DateTimeOffset _drewAt;
     private Dictionary<Guid, int> _turns = [];
 
-    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
-
-    [Parameter] [EditorRequired] public Guid? UserId { get; set; }
-
-    [Parameter] [EditorRequired] public LyingDraw Opens { get; set; } = null!;
-
-    [Parameter] [EditorRequired] public FilterReadings Readings { get; set; } = null!;
-
-    [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
+    [Parameter] [EditorRequired] public OpenedDraw Opens { get; set; } = null!;
 
     [Parameter] [EditorRequired] public RenderFragment<DrawHead> Head { get; set; } = null!;
 
@@ -192,7 +183,15 @@
 
     private sealed record Spot(OpenCard? Card, Chart? Chart, FaceDownCard? Down);
 
-    private LyingDraw Now => _now!;
+    private MixEnum Mix => _opened.Mix;
+
+    private Guid? UserId => _opened.UserId;
+
+    private IReadOnlyDictionary<Guid, Chart> Charts => _opened.Charts;
+
+    private FilterReadings Readings => _opened.Readings;
+
+    private LyingDraw Now { get; set; } = null!;
 
     private DrawBucket Board => Now.Board;
 
@@ -202,7 +201,7 @@
 
     private bool MayDraw => Now.Next.Comes > 0 || Now.Stuck != null;
 
-    private FilterReading Reading => _looked ?? _typed ?? _readings[Board.Filter];
+    private FilterReading Reading => _looked ?? _typed ?? Readings[Board.Filter];
 
     private string Form => _map == Map.Whole ? "whole" : Several ? "shut" : "small";
 
@@ -224,9 +223,9 @@
 
     protected override void OnInitialized()
     {
-        (_readings, _now) = (Readings, Opens);
+        (_opened, Now) = (Opens, Opens.Draw);
         _words = new DrawWords(L, new PqlWords(L, Mix), Readings, Charts);
-        _isNew = Opens.Suggested.Count > 0;
+        _isNew = Now.Suggested.Count > 0;
         _map = _rest = _isNew ? Map.AtHand : Map.Folded;
         _filterAtStart = Board.Filter;
         if (Now.IsSettled) _steps.Note(Now);
@@ -317,7 +316,7 @@
     {
         DropOffer();
         (_typed, _looked) = (null, null);
-        _now = Now with { OnBoard = bucket };
+        Now = Now with { OnBoard = bucket };
         _filterAtStart = Board.Filter;
     }
 
@@ -340,11 +339,11 @@
     private async Task LayAsync(LyingDraw now, OpenDraw draw, params Guid[] turnedUp)
     {
         var next = await Mediator.Send(new GetNextDealQuery(draw));
-        foreach (var bucket in draw.Plan.Buckets) await _readings.ReadAsync(bucket.Filter);
-        _now = now.With(draw, next);
-        if (_now.Draw.Plan.Find(_now.OnBoard) == null) _now = _now with { OnBoard = _now.Board.Number };
+        foreach (var bucket in draw.Plan.Buckets) await Readings.ReadAsync(bucket.Filter);
+        Now = now.With(draw, next);
+        if (Now.Draw.Plan.Find(Now.OnBoard) == null) Now = Now with { OnBoard = Now.Board.Number };
         _turns = turnedUp.Select((card, turn) => (card, turn)).ToDictionary(one => one.card, one => one.turn);
-        if (_now.IsSettled) _steps.Note(_now);
+        if (Now.IsSettled) _steps.Note(Now);
     }
 
     private async Task LayAndTellAsync(LyingDraw now, OpenDraw draw, params Guid[] turnedUp)
@@ -433,17 +432,17 @@
 
     private void Write(int bucket, string text)
     {
-        if (Now.Draw.Plan.Find(bucket) is { } asked) _now = Now.Writing(bucket, text == asked.Filter ? null : text, Now.Unfinished.Contains(bucket));
+        if (Now.Draw.Plan.Find(bucket) is { } asked) Now = Now.Writing(bucket, text == asked.Filter ? null : text, Now.Unfinished.Contains(bucket));
     }
 
     private async Task HearAsync(int number, PqlHelp help)
     {
         if (Now.Draw.Plan.Find(number) is not { } bucket) return;
-        var reading = _readings.Take(help);
+        var reading = Readings.Take(help);
         if (number == Board.Number) _typed = reading;
         if (help.Text == bucket.Filter)
         {
-            _now = Now.Writing(number, null);
+            Now = Now.Writing(number, null);
             return;
         }
 
@@ -452,7 +451,7 @@
         var now = Now.Writing(number, help.Text == filter ? null : help.Text, help.MayGoOn || !help.IsWhole);
         if (filter == bucket.Filter)
         {
-            _now = now;
+            Now = now;
             return;
         }
 
@@ -462,12 +461,12 @@
 
     private LyingDraw WithLevelsOf(LyingDraw now, DrawBucket bucket, FilterReading reading)
     {
-        return reading.Levels.SetEquals(_readings[bucket.Filter].Levels) ? now : now with { Suggested = now.Suggested.Remove(bucket.Number) };
+        return reading.Levels.SetEquals(Readings[bucket.Filter].Levels) ? now : now with { Suggested = now.Suggested.Remove(bucket.Number) };
     }
 
     private async Task LookAsync(string? filter)
     {
-        var looked = filter == null ? null : await _readings.ReadAsync(filter);
+        var looked = filter == null ? null : await Readings.ReadAsync(filter);
         _looked = looked;
     }
 
@@ -479,8 +478,8 @@
 
     private Task PickLevelsAsync(IReadOnlySet<Folder> lit) => InTurnAsync(async () =>
     {
-        var (bucket, was) = (Board, _readings[Board.Filter]);
-        var reading = await _readings.WithAsync(Now.TextOf(bucket), lit.Select(FilterReadings.LevelOf));
+        var (bucket, was) = (Board, Readings[Board.Filter]);
+        var reading = await Readings.WithAsync(Now.TextOf(bucket), lit.Select(FilterReadings.LevelOf));
         Remember();
         await AskAsync(Now with { Suggested = Now.Suggested.Remove(bucket.Number) }, bucket, reading);
         _filterAtStart = Board.Filter;
@@ -495,7 +494,7 @@
 
     private Task SpreadAsync(CardSpread spread) => InTurnAsync(async () =>
     {
-        var (bucket, levels) = (Board, _readings[Board.Filter].Named);
+        var (bucket, levels) = (Board, Readings[Board.Filter].Named);
         Remember();
         await LayAsync(Now, Now.Draw with
         {
@@ -532,17 +531,17 @@
     {
         var bucket = Now.Draw.Plan.Find(number)!;
         Remember();
-        await AskAsync(Now, bucket, await _readings.ReadAsync(way.Filter));
+        await AskAsync(Now, bucket, await Readings.ReadAsync(way.Filter));
         _filterAtStart = Board.Filter;
-        _aloud = $"{_words.LevelsOf(Now.Draw.Plan.Find(number)!)}, {_words.ChartsIn(_readings[way.Filter].Count)}";
+        _aloud = $"{_words.LevelsOf(Now.Draw.Plan.Find(number)!)}, {_words.ChartsIn(Readings[way.Filter].Count)}";
     });
 
     private Task NewBucketAsync() => InTurnAsync(async () =>
     {
         var from = Board;
         var levels = LevelsOfANewBucket();
-        var reading = await _readings.WithAsync(from.Filter, levels);
-        if (reading.Count == 0) reading = await _readings.WithAsync("", levels);
+        var reading = await Readings.WithAsync(from.Filter, levels);
+        if (reading.Count == 0) reading = await Readings.WithAsync("", levels);
         var added = DrawBucket.From(Now.Draw.Plan.NextNumber, 1, reading.Filter);
         var buckets = Now.Draw.Plan.Buckets.ToList();
         if (buckets.Count == DrawPlan.MostBuckets) return;
@@ -559,8 +558,8 @@
 
     private IReadOnlyList<FilterLevel> LevelsOfANewBucket()
     {
-        var all = _readings.Folders.ToHashSet();
-        var stretches = Stretches(_readings[Board.Filter].Levels);
+        var all = Readings.Folders.ToHashSet();
+        var stretches = Stretches(Readings[Board.Filter].Levels);
         var above = stretches.SelectMany(each => Between(each.Type, each.To + 1, 2 * each.To - each.From + 1)).ToArray();
         var below = stretches.SelectMany(each => Between(each.Type, 2 * each.From - each.To - 1, each.From - 1)).ToArray();
         var singles = ChartTypeCategory.Single.TypeOn(Mix);
@@ -608,7 +607,7 @@
 
     private Task OfferToAllAsync(FilterRun run)
     {
-        var (before, after) = (_readings[_filterAtStart].Also, _readings[Board.Filter].Also);
+        var (before, after) = (Readings[_filterAtStart].Also, Readings[Board.Filter].Also);
         _filterAtStart = Board.Filter;
         if (run.By == RunBy.Enter && run.Count > 0) _aloud = _words.ChartsIn(run.Count);
         if (!Several) return Task.CompletedTask;
@@ -622,7 +621,7 @@
             Make(new Offer(IconName.Less, L["Take out of all {0}", all], L["Take “{0}” out of all {1}", gone.Words, all], () => ForAllAsync(others, null, gone, L["{0} is out of all {1}", gone.Words, all])));
         return Task.CompletedTask;
 
-        bool Has(DrawBucket bucket, AlsoAsked asked) => IsAmong(_readings[bucket.Filter].Also, asked);
+        bool Has(DrawBucket bucket, AlsoAsked asked) => IsAmong(Readings[bucket.Filter].Also, asked);
     }
 
     private static bool IsAmong(IEnumerable<AlsoAsked> all, AlsoAsked asked) => all.Any(each => each.Filter == asked.Filter);
@@ -633,9 +632,9 @@
         var plan = Now.Draw.Plan;
         foreach (var bucket in others.Select(other => plan.Find(other.Number)).OfType<DrawBucket>())
         {
-            var reading = _readings[bucket.Filter];
-            if (gone != null && reading.Also.FirstOrDefault(each => each.Filter == gone.Filter) is { } its) reading = await _readings.ReadAsync(its.Without);
-            if (fresh != null && !IsAmong(reading.Also, fresh)) reading = await _readings.WithAsync(reading.Filter, fresh.Filter);
+            var reading = Readings[bucket.Filter];
+            if (gone != null && reading.Also.FirstOrDefault(each => each.Filter == gone.Filter) is { } its) reading = await Readings.ReadAsync(its.Without);
+            if (fresh != null && !IsAmong(reading.Also, fresh)) reading = await Readings.WithAsync(reading.Filter, fresh.Filter);
             plan = plan.With(bucket.Asking(reading.Filter, reading.Named));
         }
 
@@ -675,7 +674,7 @@
     private void LieAs(LyingDraw step)
     {
         DropOffer();
-        (_now, _typed, _looked, _turns, _isNew) = (step, null, null, [], false);
+        (Now, _typed, _looked, _turns, _isNew) = (step, null, null, [], false);
         _filterAtStart = Board.Filter;
     }
 
@@ -844,8 +843,8 @@
     {
         var (bucket, reading) = (Board, Reading);
         var spread = bucket.OneEach ? CardSpread.OneEach : bucket.Odds != null ? CardSpread.Odds : CardSpread.Together;
-        var odds = bucket.Odds?.ToDictionary(level => _readings.FolderOf(level.Key), level => level.Value) ?? [];
-        var others = Now.Draw.Plan.Buckets.Where(other => other.Number != bucket.Number).Select(other => new LevelGroup(_readings[other.Filter].Levels, other.Cards)).ToArray();
+        var odds = bucket.Odds?.ToDictionary(level => Readings.FolderOf(level.Key), level => level.Value) ?? [];
+        var others = Now.Draw.Plan.Buckets.Where(other => other.Number != bucket.Number).Select(other => new LevelGroup(Readings[other.Filter].Levels, other.Cards)).ToArray();
         var leftOut = reading.InShort is { Length: > 0 } words ? words : null;
         return slim
             ? @<LevelMap Mix="Mix" Folders="reading.Folders" Lit="reading.Levels" Suggested="@Now.Suggested.Contains(bucket.Number)" Slim="true" Peeking="_looked != null" LitChanged="PickLevelsAsync" OnWhole="OpenTheBoard" />
