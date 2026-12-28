@@ -119,6 +119,7 @@ public sealed class OpenWeekPage : ComponentBase
     private WeekView WeekOn(MixEnum mix)
     {
         var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
+        if (Asks("tallest")) boards[0] = boards[0] with { Chart = boards[0].Chart with { Level = 29 } };
         if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
         return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddMinutes(12 * 60 + 46.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
     }
