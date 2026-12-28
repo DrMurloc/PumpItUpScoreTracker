@@ -53,7 +53,7 @@ public sealed record PqlFieldWords(string Name, string Holds)
             },
             "version" => new PqlFieldWords(L["PQL: Added in"], L["The update that brought it to this mix"])
             {
-                More = L["PQL: later"], Less = L["PQL: earlier"], Highest = L["PQL: newest"], Lowest = L["oldest"],
+                More = L["PQL: later"], Less = L["PQL: earlier"], Highest = L["PQL: newest"], Lowest = L["PQL: oldest"],
                 HasNamesInOrder = true
             },
             "debut" => new PqlFieldWords(L["New in this mix"], L["It came out in this mix"]) { IsYesOrNo = true },

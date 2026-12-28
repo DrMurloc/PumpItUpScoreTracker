@@ -21,7 +21,7 @@
                 <div class="f-letters">
                     @if (Now.Example is { } example)
                     {
-                        <p class="f-like" aria-hidden="true">@InPlace(L["Try {0}"], @<code translate="no">@example</code>)</p>
+                        <p class="f-like" aria-hidden="true">@InPlace(L["PQL: Try {0}"], @<code translate="no">@example</code>)</p>
                     }
                     <div class="f-ink" aria-hidden="true" translate="no"></div>
                     <textarea rows="1" id="@($"{_id}-text")" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="@($"{_id}-list")" aria-describedby="@($"{_id}-line")" aria-label="@Label"

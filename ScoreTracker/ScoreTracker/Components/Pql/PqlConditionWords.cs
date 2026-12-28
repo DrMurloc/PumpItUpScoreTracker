@@ -150,7 +150,7 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
             ">" => words.HasNamesInOrder ? L["{0} than {1}", words.More!, value] : L["over {0}", value],
             ">=" => words.HasNamesInOrder ? L["{1} or {0}", words.More!, value] : L["{0} and up", value],
             "<" => words.HasNamesInOrder ? L["{0} than {1}", words.Less!, value] : L["under {0}", value],
-            "<=" => words.HasNamesInOrder ? L["{1} or {0}", words.Less!, value] : L["up to {0}", value],
+            "<=" => words.HasNamesInOrder ? L["{1} or {0}", words.Less!, value] : L["PQL: up to {0}", value],
             "contains" => L["with “{0}” in it", value],
             "notcontains" => L["without “{0}”", value],
             "like" => L["like “{0}”", value],
@@ -165,7 +165,7 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
         {
             "savedIn" => L["on neither list"],
             "countsIn" => L["doesn’t count"],
-            "grade" or "score" or "plate" or "recordedDays" => L["none yet"],
+            "grade" or "score" or "plate" or "recordedDays" => L["PQL: none yet"],
             _ => L["not known"]
         };
     }

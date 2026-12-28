@@ -106,7 +106,7 @@ public static class Destinations
         new("chart-randomizer-presets", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Casino,
             (l, _) => new(l["Presets"], l["Your named settings for a draw"],
-                l["Search words: chart-randomizer-saved-settings"]))
+                l["Search words: chart-randomizer-presets"]))
             { Under = "chart-randomizer", NeedsAccount = true, Toggle = FeatureToggle.Randomizer },
         new("chart-randomizer-run-as-tournament", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Casino,
@@ -116,7 +116,7 @@ public static class Destinations
         new("chart-randomizer-tournaments", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Casino,
             (l, _) => new(l["Tournaments"], l["Run a bracket's draws with your staff"],
-                l["Search words: chart-randomizer-run-as-tournament"]))
+                l["Search words: chart-randomizer-tournaments"]))
             { Under = "chart-randomizer", NeedsAccount = true, Toggle = FeatureToggle.Randomizer },
         new("mix-changes", "/MixChanges", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Compare,
