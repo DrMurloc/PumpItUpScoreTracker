@@ -447,6 +447,8 @@ public sealed class PlacesInCommunitiesTests
     public async Task OnceItIsLiveAPlacesNameIsTakenWhetherOrNotAnybodyIsThere(string name, FeatureState map, bool taken)
     {
         SignIn(Guid.NewGuid());
+        _communities.Setup(c => c.IsNamedLikeAPlace(It.IsAny<Name>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Name asked, CancellationToken _) => Places.Named(asked) != null);
 
         var says = await Saga(map).Handle(new DoesCommunityExistQuery(name), CancellationToken.None);
         var create = () => Saga(map).Handle(new CreateCommunityCommand(name, CommunityPrivacyType.Public),

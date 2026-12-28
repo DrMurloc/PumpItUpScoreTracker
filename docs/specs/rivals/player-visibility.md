@@ -81,6 +81,7 @@ community's members or that rival there from the next time.
 | `In Numbers` on the player page | everyone | the player themselves | PLAYER-016 |
 | the leaderboard in the windows of `/Account` | the player whose page it is | that player, when they may see them by VISIBLE-002 and so may the viewer the board is drawn for | ACCOUNT-024 |
 | a community's rankings and its member list, a country's, a big region's or a state's among them | everyone who may read them | the player themselves and the community's members | CMTY-006 |
+| the faces and the latest sessions on `/Communities` and on a community's page, a country's, a big region's or a state's among them | everyone who may read them | the player themselves and the community's members, their big wins alone; on the map of the whole world nobody | ACTIVITY-007 |
 | the site search's `Players` section | everyone | the viewers VISIBLE-002 names | SEARCH-007 |
 | the You vs comparison on a player page | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | H2H-001 |
 | the player search under the add form on `/Rivals` | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | RIVAL-006 |
@@ -127,7 +128,7 @@ you` list mark only the members of the viewer's communities, green (see RIVAL-00
 highlights feed follows the table only while it shows both communities and rivals, and then marks green every winner
 its community half brought, World members included (see COMPWID-016); and the `Account Stats` home widget's peer list
 follows it only for the sources of peers the viewer picked (see PEERS-003, PROGWID-007). A community MUST mark its
-members only when it is one the viewer belongs to, World and the country communities aside. A countryman MUST NOT get
+members only when it is one the viewer belongs to, World and the places aside. A countryman MUST NOT get
 a mark; on `/WeeklyCharts` alone the viewer's flag stands after their name (see WEEKPAGE-013). The marks MUST be the
 same colors in every theme, the rival, community and split marks each a tint across the row with a bar down each edge.
 The site search MUST say the mark in words, or as an icon, instead (see SEARCH-022).

@@ -5,6 +5,7 @@ namespace ScoreTracker.SharedKernel.Models;
 public static class Places
 {
     public const string UnitedStates = "United States of America";
+    public const string UnitedStatesOnThePages = "United States";
     public const string LatinAmerica = "Latin America";
     public const string Europe = "Europe";
     public const string MiddleEastAndAfrica = "Middle East and Africa";
@@ -220,6 +221,9 @@ public static class Places
         State("WI", 44.6, -89.9),
         State("WY", 43, -107.6)
     ];
+
+    public static readonly IReadOnlyList<string> Names =
+        All.Select(place => place.Name).Append(UnitedStatesOnThePages).ToArray();
 
     private static readonly IReadOnlyDictionary<string, Place> ByName =
         All.ToDictionary(place => place.Name, StringComparer.OrdinalIgnoreCase);

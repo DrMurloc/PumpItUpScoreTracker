@@ -110,7 +110,7 @@ as a rival." when it is refused. A blank field MUST list nothing.
 ### Requirement: RIVAL-007 Who may be added as a rival
 An add of a PIU Scores player MUST be decided by the first row of the table that matches, and every refusal MUST say
 the same "That player isn't available to add as a rival.", whichever row refused it. A shared community here is a
-user-created community both belong to, never World or a country community, and never one either is banned from. An
+user-created community both belong to, never World or a place (see PLACE-001), and never one either is banned from. An
 add of a board tag MUST be refused when the tag is known on neither Phoenix's nor Phoenix 2's official boards (see
 OPLAYER-003).
 

@@ -19,6 +19,7 @@ In `ScoreTracker/`:
 | An enum several share (`Kind`, `Tone`, `Size`, `Arrow`) | `ScoreTracker.Components/Vocabulary/`. The first value is the default |
 | The look of a group | `ScoreTracker.Components/wwwroot/<group>.css`, then its name in `LibraryFiles.Styles` |
 | The library's script | `wwwroot/piu.js`, or `<group>.js` and its name in `LibraryFiles.Scripts` |
+| A script too big for every page | `wwwroot/<name>.js` and a name of its own in `LibraryFiles`, as `MapScript`. The part carries its address in `data-script`, and the group's script loads it when the part arrives |
 | A color | `Palettes.LibraryColors`, or the mix's own palette. Never in a stylesheet or a component |
 | An event the script sends the server | `ScoreTracker.Components/Events/`, see "How it tells the server" |
 | A page | `ScoreTracker.Storybook/Pages/<Group>/<Name>Page.razor` |

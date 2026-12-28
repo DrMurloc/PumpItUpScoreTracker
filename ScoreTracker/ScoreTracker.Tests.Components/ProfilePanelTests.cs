@@ -18,6 +18,7 @@ using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts;
 using ScoreTracker.Identity.Contracts.Commands;
+using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.Web.Services;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -219,6 +220,45 @@ public sealed class ProfilePanelTests : ComponentTestBase
         Assert.Null(Field(panel, "State"));
         await PickAsync(panel, "Country", Places.UnitedStates);
         Assert.Equal("none", Field(panel, "State")!.Value);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task AnotherTabAndBackTheStateIsStillTheOnePicked()
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);
+        CurrentUser.Setup(c => c.SetScopedUser(It.IsAny<User>())).Callback((User saved) => CurrentUser.Setup(c => c.User).Returns(saved));
+        IPlayIn("Chile", null);
+        var panel = RenderWithStoredLanguage(null);
+        await PickAsync(panel, "Country", Places.UnitedStates);
+        await PickAsync(panel, "State", "OR");
+
+        var after = RenderWithStoredLanguage(null);
+
+        Assert.Equal((Places.UnitedStates, "OR"), (Field(after, "Country")!.Value, Field(after, "State")!.Value));
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Live, "Peru")]
+    [InlineData(FeatureState.Dark, "Chile")]
+    [Trait("Verifies", "ACCOUNT-006")]
+    public async Task ASaveOfTheNameOrOfPublicLeavesTheCountryAsItIsStored(FeatureState map, string saved)
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, map);
+        IPlayIn("Chile", null);
+        _mediator.Setup(m => m.Send(new GetUserByIdQuery(UserId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CurrentUser.Object.User with { Country = "Peru" });
+        var provider = RenderComponent<MudDialogProvider>();
+        var panel = RenderWithStoredLanguage(null);
+
+        await panel.InvokeAsync(() => panel.FindComponents<MudTextField<string>>().Single(f => f.Instance.Label == "Username")
+            .Instance.ValueChanged.InvokeAsync("MURLOCSLAYER"));
+        Assert.Equal(new UpdateUserCommand("MURLOCSLAYER", true, saved), LastSave);
+
+        await panel.InvokeAsync(() => Switch(panel, "Public").ValueChanged.InvokeAsync(false));
+        await provider.FindAll("button").Single(button => button.TextContent.Trim() == "Make Private").ClickAsync(new());
+        Assert.Equal(new UpdateUserCommand("MURLOCSLAYER", false, saved), LastSave);
+        Assert.Equal(saved, Field(panel, "Country")!.Value);
     }
 
     [Fact]

@@ -31,6 +31,10 @@
         {
             <div class="cm-one" @ref="_page" data-cm-one data-cm-numbers="@_numbers!.Json" data-cm-words="@_words" data-cm-places="@_places">
                 <CommunityHead Answers="answers" IsJoining="_isJoining" OnJoin="JoinAsync" />
+                @if (Asks is { } asked)
+                {
+                    <AskHome Step="asked" Href="@HomeQuestion.AddressOf(asked)" CanWait="true" OnNotNow="AskQuietlyAsync" />
+                }
                 @if (!answers.HasNetScore)
                 {
                     <section class="cm-hearth" aria-label="@L["Who played lately"]">
@@ -118,8 +122,11 @@
     private bool _isJoining;
     private bool _isRead;
     private bool _hasMembers;
+    private bool _isAskedQuietly;
 
     [Parameter] public CommunityTab Opens { get; set; }
+
+    private HomeStep? Asks => _isAskedQuietly || (_answers!.Asks == HomeStep.State && _answers.Group is not ({ Key: Places.UnitedStates } or { Kind: GroupKind.State })) ? null : _answers!.Asks;
 
     protected override async Task OnInitializedAsync()
     {
@@ -132,6 +139,7 @@
         _hasMembers = _opens == CommunityTab.Members;
         await ReadAsync();
         if (_opens == CommunityTab.Latest && _answers?.HasNetScore == true) _opens = CommunityTab.Ranking;
+        _isAskedQuietly = _answers?.Asks != null && await UiSettings.GetSetting(HomeQuestion.NotNowSettingKey) != null;
         _isRead = true;
         if (_answers != null) _words = JsonSerializer.Serialize(CommunityWords.Of(_answers.Stats, L), JsonSerializerOptions.Web);
     }
@@ -175,8 +183,7 @@
         {
             Last = player.Sessions.Count == 0 ? null : player.Sessions[0].At,
             Ago = player.Sessions.Count == 0 ? null : L.Ago(_answers.Now - player.Sessions[0].At),
-            Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed,
-            Note = ranked.TryGetValue(player.User.Id, out var row) ? $"#{row.Place}" : player.Sessions.Count > 0 ? null : L["Communities: No scores in this mix yet"]
+            Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed
         }).ToArray();
         _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, L);
         Place();
@@ -191,6 +198,10 @@
     private void Place()
     {
         var ranked = _answers!.Rank(_answers.Boards[0], _withGuests).ToDictionary(player => player.Here.User.Id);
+        _faces = _faces.Select(face => face with
+        {
+            Note = ranked.TryGetValue(face.Here.User.Id, out var row) ? $"#{row.Place}" : face.Here.Sessions.Count > 0 ? null : L["Communities: No scores in this mix yet"]
+        }).ToArray();
         _places = JsonSerializer.Serialize(_faces.Select(face => ranked.TryGetValue(face.Here.User.Id, out var row) ? new[] { row.Place ?? 0, (row.Was - row.Place) ?? 0 } : null));
     }
 
@@ -284,6 +295,12 @@
         await ReadAsync();
         await ShowAsync(CommunityTab.Ranking);
         Toasts.Say(L["You’ve left {0}.", name]);
+    }
+
+    private async Task AskQuietlyAsync()
+    {
+        _isAskedQuietly = true;
+        await UiSettings.SetSetting(HomeQuestion.NotNowSettingKey, "true");
     }
 
     private async Task ReadAgainAsync(MemberChange change)

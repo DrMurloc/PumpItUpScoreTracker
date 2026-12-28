@@ -264,7 +264,7 @@ decimals and "{0} shared top-50 charts", under "Singles" or "Doubles".
 
 | Order | Group | Competitive level within |
 |---|---|---|
-| 1 | members of the player's communities other than World and the country communities (see CMTY-012, CMTY-013) | 0.5 of the player's |
+| 1 | members of the player's communities other than World and the places (see CMTY-012, PLACE-001) | 0.5 of the player's |
 | 2 | members of the player's country community not in group 1 | 0.25 of the player's |
 | 3 | every other public player | 0.25 of the player's |
 

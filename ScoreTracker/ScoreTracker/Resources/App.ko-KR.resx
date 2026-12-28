@@ -499,6 +499,9 @@
   <data name="30 days" xml:space="preserve">
     <value>30일</value>
   </data>
+  <data name="4 weeks ago" xml:space="preserve">
+    <value>4주 전</value>
+  </data>
   <data name="5 misses or fewer" xml:space="preserve">
     <value>미스 5개 이하</value>
   </data>
@@ -622,6 +625,9 @@
   <data name="A Cool Million" xml:space="preserve">
     <value>백만장자</value>
   </data>
+  <data name="A day in the last four weeks" xml:space="preserve">
+    <value>최근 4주 중 하루</value>
+  </data>
   <data name="A deleted community" xml:space="preserve">
     <value>삭제된 커뮤니티</value>
   </data>
@@ -705,6 +711,9 @@
   </data>
   <data name="A member of {0}, and not banned" xml:space="preserve">
     <value>{0}의 멤버이며 차단되지 않음</value>
+  </data>
+  <data name="A member’s invite link gets you in." xml:space="preserve">
+    <value>멤버의 초대 링크가 있으면 가입할 수 있습니다.</value>
   </data>
   <data name="A miss also halves whatever combo it splits — dead-centre on {0} notes it costs {1} points, not {2}. Edges are cheap; middles are not." xml:space="preserve">
     <value>미스는 끊은 콤보를 절반으로 나눕니다. {0}노트 채보 정중앙이면 {2}점이 아니라 {1}점을 잃습니다. 가장자리는 싸고 중간은 비쌉니다.</value>
@@ -1567,6 +1576,9 @@
   <data name="All charts you uploaded were successfully updated!" xml:space="preserve">
     <value>업로드한 모든 채보가 성공적으로 업데이트되었습니다!</value>
   </data>
+  <data name="All communities" xml:space="preserve">
+    <value>전체 커뮤니티</value>
+  </data>
   <data name="All equivalents assume SG plates on all 50 - a dash means no single level clears it at that grade." xml:space="preserve">
     <value>모든 환산은 50개 전부 SG 플레이트를 가정합니다 - 대시는 해당 등급으로는 어느 레벨로도 도달할 수 없음을 뜻합니다.</value>
   </data>
@@ -2194,6 +2206,9 @@
   <data name="Back to back, from here" xml:space="preserve">
     <value>여기서부터 연속으로</value>
   </data>
+  <data name="Back to now" xml:space="preserve">
+    <value>현재로 이동</value>
+  </data>
   <data name="Back to sliders" xml:space="preserve">
     <value>슬라이더로 돌아가기</value>
   </data>
@@ -2205,6 +2220,12 @@
   </data>
   <data name="Back to the season" xml:space="preserve">
     <value>시즌으로 돌아가기</value>
+  </data>
+  <data name="Back to the United States" xml:space="preserve">
+    <value>미국으로 돌아가기</value>
+  </data>
+  <data name="Back to the whole world" xml:space="preserve">
+    <value>전 세계로 돌아가기</value>
   </data>
   <data name="Back to Tier List" xml:space="preserve">
     <value>티어리스트로 돌아가기</value>
@@ -2292,6 +2313,9 @@
   </data>
   <data name="Ban {0} from making tools?" xml:space="preserve">
     <value>{0}님의 도구 제작을 차단하시겠습니까?</value>
+  </data>
+  <data name="Ban {0} from {1}?" xml:space="preserve">
+    <value>{1}에서 {0}님을 차단하시겠습니까?</value>
   </data>
   <data name="Banned" xml:space="preserve">
     <value>차단됨</value>
@@ -3325,6 +3349,9 @@
   <data name="Coming Soon" xml:space="preserve">
     <value>곧 제공 예정</value>
   </data>
+  <data name="Commands" xml:space="preserve">
+    <value>명령어</value>
+  </data>
   <data name="Commands — anyone in the server can use these" xml:space="preserve">
     <value>명령어 — 서버의 누구나 사용할 수 있습니다</value>
   </data>
@@ -3349,11 +3376,233 @@
   <data name="Communities to include" xml:space="preserve">
     <value>포함할 커뮤니티</value>
   </data>
+  <data name="Communities with people from {0}" xml:space="preserve">
+    <value>{0} 플레이어가 있는 커뮤니티</value>
+  </data>
   <data name="Communities you've only joined are fine — you can't transfer those, and they don't block anything." xml:space="preserve">
     <value>가입만 한 커뮤니티는 괜찮습니다. 양도할 수 없고 아무것도 막지 않습니다.</value>
   </data>
   <data name="Communities you’ve only joined are fine. You can’t transfer those, and they don’t block anything." xml:space="preserve">
     <value>가입만 한 커뮤니티는 괜찮습니다. 양도할 수 없고 아무것도 막지 않습니다.</value>
+  </data>
+  <data name="Communities: Admin" xml:space="preserve">
+    <value>관리자</value>
+  </data>
+  <data name="Communities: All {0}" xml:space="preserve">
+    <value>전체 {0}개</value>
+  </data>
+  <data name="Communities: before" xml:space="preserve">
+    <value>그 이전</value>
+  </data>
+  <data name="Communities: Board" xml:space="preserve">
+    <value>보드</value>
+  </data>
+  <data name="Communities: Charts" xml:space="preserve">
+    <value>채보 수</value>
+  </data>
+  <data name="Communities: Cleared {0}" xml:space="preserve">
+    <value>{0} 클리어</value>
+  </data>
+  <data name="Communities: Combined" xml:space="preserve">
+    <value>통합</value>
+  </data>
+  <data name="Communities: Completion" xml:space="preserve">
+    <value>완료율</value>
+  </data>
+  <data name="Communities: Could not ban this member." xml:space="preserve">
+    <value>이 멤버를 차단하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not change privacy." xml:space="preserve">
+    <value>공개 설정을 변경하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not demote this admin." xml:space="preserve">
+    <value>이 관리자를 강등하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not promote this member." xml:space="preserve">
+    <value>이 멤버를 승급시키지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not set the language." xml:space="preserve">
+    <value>언어를 설정하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not transfer the community." xml:space="preserve">
+    <value>커뮤니티를 양도하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not unban this member." xml:space="preserve">
+    <value>이 멤버의 차단을 해제하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not update default permissions." xml:space="preserve">
+    <value>기본 권한을 수정하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Could not update permissions." xml:space="preserve">
+    <value>권한을 수정하지 못했습니다.</value>
+  </data>
+  <data name="Communities: Dismiss" xml:space="preserve">
+    <value>무시</value>
+  </data>
+  <data name="Communities: Everyone who has gone public" xml:space="preserve">
+    <value>프로필을 공개한 모든 유저</value>
+  </data>
+  <data name="Communities: Expires" xml:space="preserve">
+    <value>만료</value>
+  </data>
+  <data name="Communities: Go public" xml:space="preserve">
+    <value>공개로 전환</value>
+  </data>
+  <data name="Communities: last 7 days" xml:space="preserve">
+    <value>최근 7일</value>
+  </data>
+  <data name="Communities: Latest" xml:space="preserve">
+    <value>최근</value>
+  </data>
+  <data name="Communities: no folders cleared" xml:space="preserve">
+    <value>클리어한 폴더 없음</value>
+  </data>
+  <data name="Communities: no levels reached" xml:space="preserve">
+    <value>달성한 레벨 없음</value>
+  </data>
+  <data name="Communities: no passes" xml:space="preserve">
+    <value>클리어한 채보 없음</value>
+  </data>
+  <data name="Communities: no PUMBILITY" xml:space="preserve">
+    <value>오른 PUMBILITY 없음</value>
+  </data>
+  <data name="Communities: No scores in this mix yet" xml:space="preserve">
+    <value>이 시리즈에는 아직 점수가 없습니다</value>
+  </data>
+  <data name="Communities: no titles" xml:space="preserve">
+    <value>얻은 칭호 없음</value>
+  </data>
+  <data name="Communities: None" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="Communities: Open" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="Communities: passes" xml:space="preserve">
+    <value>클리어</value>
+  </data>
+  <data name="Communities: played" xml:space="preserve">
+    <value>플레이어</value>
+  </data>
+  <data name="Communities: played (one)" xml:space="preserve">
+    <value>플레이어</value>
+  </data>
+  <data name="Communities: Public" xml:space="preserve">
+    <value>공개</value>
+  </data>
+  <data name="Communities: Reached {0}" xml:space="preserve">
+    <value>{0} 달성</value>
+  </data>
+  <data name="Communities: Revoke" xml:space="preserve">
+    <value>링크 삭제</value>
+  </data>
+  <data name="Communities: Show all {0}" xml:space="preserve">
+    <value>전체 {0}개 보기</value>
+  </data>
+  <data name="Communities: Stop" xml:space="preserve">
+    <value>중단</value>
+  </data>
+  <data name="Communities: Title" xml:space="preserve">
+    <value>칭호</value>
+  </data>
+  <data name="Communities: titles" xml:space="preserve">
+    <value>칭호</value>
+  </data>
+  <data name="Communities: today" xml:space="preserve">
+    <value>오늘</value>
+  </data>
+  <data name="Communities: Top {0}% of peers" xml:space="preserve">
+    <value>동료 상위 {0}%</value>
+  </data>
+  <data name="Communities: Your country" xml:space="preserve">
+    <value>내 국가</value>
+  </data>
+  <data name="Communities: your region" xml:space="preserve">
+    <value>내 지역</value>
+  </data>
+  <data name="Communities: Your region (small)" xml:space="preserve">
+    <value>내 지역</value>
+  </data>
+  <data name="Communities: Your state" xml:space="preserve">
+    <value>내가 사는 주</value>
+  </data>
+  <data name="Communities: You’re #{0}" xml:space="preserve">
+    <value>내 순위 #{0}</value>
+  </data>
+  <data name="Communities: {0} joined in 30 days (one)" xml:space="preserve">
+    <value>30일간 {0}명 가입</value>
+  </data>
+  <data name="Communities: {0} on the board" xml:space="preserve">
+    <value>랭킹에 {0}명</value>
+  </data>
+  <data name="Communities: {0} on the board (one)" xml:space="preserve">
+    <value>랭킹에 {0}명</value>
+  </data>
+  <data name="Communities: {0} on {1}." xml:space="preserve">
+    <value>{1}에 {0}.</value>
+  </data>
+  <data name="Communities: {0} pass" xml:space="preserve">
+    <value>클리어 {0}</value>
+  </data>
+  <data name="Communities: {0} passes" xml:space="preserve">
+    <value>클리어 {0}</value>
+  </data>
+  <data name="Communities: {0} played" xml:space="preserve">
+    <value>플레이어 {0}</value>
+  </data>
+  <data name="Communities: {0} played (one)" xml:space="preserve">
+    <value>플레이어 {0}</value>
+  </data>
+  <data name="Communities: {0} played in the last 7 days (one)" xml:space="preserve">
+    <value>최근 7일 {0}명 플레이</value>
+  </data>
+  <data name="Communities: {0} played in the last 7 days, {1} today. (one)" xml:space="preserve">
+    <value>최근 7일간 {0}명, 오늘 {1}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played in the last 7 days. (one)" xml:space="preserve">
+    <value>최근 7일간 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played on {1}, {2}. (one)" xml:space="preserve">
+    <value>{1}에 {2} {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played on {1}. (one)" xml:space="preserve">
+    <value>{1}에 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played that day (one)" xml:space="preserve">
+    <value>그날 {0}명 플레이</value>
+  </data>
+  <data name="Communities: {0} played today, {1} in 7 days, {2}. (one)" xml:space="preserve">
+    <value>오늘 {0}명, 7일간 {2} {1}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played today, {1} in 7 days. (one)" xml:space="preserve">
+    <value>오늘 {0}명, 7일간 {1}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played today, {1}. (one)" xml:space="preserve">
+    <value>오늘 {1} {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played today. (one)" xml:space="preserve">
+    <value>오늘 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played yesterday, {1}. (one)" xml:space="preserve">
+    <value>어제 {1} {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played yesterday. (one)" xml:space="preserve">
+    <value>어제 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="Communities: {0} played, {1} today (one)" xml:space="preserve">
+    <value>플레이어 {0} (오늘 {1})</value>
+  </data>
+  <data name="Communities: {0} player" xml:space="preserve">
+    <value>{0}명</value>
+  </data>
+  <data name="Communities: {0} titles" xml:space="preserve">
+    <value>칭호 {0}</value>
+  </data>
+  <data name="Communities: {0}h" xml:space="preserve">
+    <value>{0}시간</value>
+  </data>
+  <data name="Communities: {0}m" xml:space="preserve">
+    <value>{0}분</value>
   </data>
   <data name="Community" xml:space="preserve">
     <value>커뮤니티</value>
@@ -4975,6 +5224,9 @@
   <data name="Each day's chart, at its PUMBILITY. Limbo Days don't count." xml:space="preserve">
     <value>매일의 채보를 PUMBILITY로 계산합니다. 림보 데이는 반영되지 않습니다.</value>
   </data>
+  <data name="Each light is a player" xml:space="preserve">
+    <value>불빛 하나가 플레이어 한 명</value>
+  </data>
   <data name="Each mix has its own colors. The site follows the mix you’re in, or keeps to one." xml:space="preserve">
     <value>시리즈마다 고유한 색상이 있습니다. 사이트 색상은 현재 시리즈를 따르거나 하나로 고정할 수 있습니다.</value>
   </data>
@@ -5113,6 +5365,9 @@
   <data name="entry cutlines" xml:space="preserve">
     <value>진입 커트라인</value>
   </data>
+  <data name="Escape goes back to the world" xml:space="preserve">
+    <value>Esc 키를 누르면 전 세계로 돌아갑니다</value>
+  </data>
   <data name="Estimated place on the official board" xml:space="preserve">
     <value>공식 순위표 예상 등수</value>
   </data>
@@ -5205,6 +5460,9 @@
   </data>
   <data name="Every level, Singles and Doubles" xml:space="preserve">
     <value>모든 레벨, 싱글과 더블</value>
+  </data>
+  <data name="Every light is a player." xml:space="preserve">
+    <value>불빛 하나하나가 플레이어입니다.</value>
   </data>
   <data name="Every line is an hour." xml:space="preserve">
     <value>한 줄이 1시간입니다.</value>
@@ -5614,6 +5872,9 @@
   <data name="Feeding it another credit" xml:space="preserve">
     <value>크레딧 하나 더 넣는 중</value>
   </data>
+  <data name="Feeds" xml:space="preserve">
+    <value>피드</value>
+  </data>
   <data name="Feeds — register a channel once, the bot keeps it fed" xml:space="preserve">
     <value>피드 — 채널을 한 번 등록하면 봇이 계속 소식을 전합니다</value>
   </data>
@@ -5719,6 +5980,12 @@
   <data name="Find a community" xml:space="preserve">
     <value>커뮤니티 찾기</value>
   </data>
+  <data name="Find a country" xml:space="preserve">
+    <value>국가 찾기</value>
+  </data>
+  <data name="Find a member" xml:space="preserve">
+    <value>멤버 찾기</value>
+  </data>
   <data name="Find a page, chart or player" xml:space="preserve">
     <value>페이지, 채보, 플레이어 검색</value>
   </data>
@@ -5730,6 +5997,9 @@
   </data>
   <data name="Find a song — e.g. Iolite Sky" xml:space="preserve">
     <value>노래 찾기 — 예: Iolite Sky</value>
+  </data>
+  <data name="Find a state" xml:space="preserve">
+    <value>주 찾기</value>
   </data>
   <data name="Find scores an import missed" xml:space="preserve">
     <value>가져오기에서 빠진 점수 찾기</value>
@@ -5781,6 +6051,9 @@
   </data>
   <data name="First here to pass {0}. {1} had failed it." xml:space="preserve">
     <value>{0}, 여기서 최초 클리어. {1}명이 실패한 채보입니다.</value>
+  </data>
+  <data name="First import on this mix" xml:space="preserve">
+    <value>이 시리즈 첫 가져오기</value>
   </data>
   <data name="First in the folder" xml:space="preserve">
     <value>폴더 최초</value>
@@ -5904,6 +6177,9 @@
   </data>
   <data name="Folder: {0} left" xml:space="preserve">
     <value>{0}개 남음</value>
+  </data>
+  <data name="folders cleared" xml:space="preserve">
+    <value>폴더 클리어</value>
   </data>
   <data name="Follow current mix" xml:space="preserve">
     <value>현재 시리즈 따르기</value>
@@ -6199,6 +6475,9 @@
   <data name="Glows red on the charts in each folder that almost nobody holds in a PUMBILITY top 50, and green on the ones the most players hold. Phoenix 2, rebuilt every Sunday." xml:space="preserve">
     <value>각 폴더에서 PUMBILITY 상위 50에 거의 아무도 보유하지 않은 채보는 빨간색으로, 가장 많은 플레이어가 보유한 채보는 초록색으로 빛납니다. Phoenix 2, 매주 일요일에 다시 만들어집니다.</value>
   </data>
+  <data name="Go on by itself" xml:space="preserve">
+    <value>자동으로 넘기기</value>
+  </data>
   <data name="Go public" xml:space="preserve">
     <value>공개로 전환</value>
   </data>
@@ -6339,6 +6618,9 @@
   </data>
   <data name="Guarantee at least this many cards from a group — the rest of the draw fills randomly." xml:space="preserve">
     <value>그룹별로 최소한 이 수만큼의 카드를 보장합니다 — 나머지 카드는 무작위로 채워집니다.</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>게스트</value>
   </data>
   <data name="H. DOUBLE" xml:space="preserve">
     <value>하프 더블</value>
@@ -7138,6 +7420,18 @@
   <data name="In your top 50 of its type" xml:space="preserve">
     <value>내 종류별 상위 50에 있음</value>
   </data>
+  <data name="in {0} countries" xml:space="preserve">
+    <value>{0}개국</value>
+  </data>
+  <data name="in {0} country" xml:space="preserve">
+    <value>{0}개국</value>
+  </data>
+  <data name="in {0} state" xml:space="preserve">
+    <value>{0}개 주</value>
+  </data>
+  <data name="in {0} states" xml:space="preserve">
+    <value>{0}개 주</value>
+  </data>
   <data name="In {0} the split is level {1} / score {2}; in {3} it is {4} / {5}. The pool’s average level climbs from {6} to {7} along the way and S or better from {8} to {9} of fifty: passing harder charts is the whole ladder for most players, and scoring is what the last stretch is made of." xml:space="preserve">
     <value>{0}에서 구성은 레벨 {1} / 점수 {2}이고, {3}에서는 {4} / {5}입니다. 그 사이 풀의 평균 레벨은 {6}에서 {7}로, 50개 중 S 이상은 {8}에서 {9}개로 오릅니다: 대부분의 유저에게 사다리는 더 어려운 채보를 클리어하는 것이고, 점수는 마지막 구간을 이루는 것입니다.</value>
   </data>
@@ -7468,6 +7762,9 @@
   <data name="It’s only a site. Nothing of yours goes there." xml:space="preserve">
     <value>사이트일 뿐입니다. 내 정보는 아무것도 전달되지 않습니다.</value>
   </data>
+  <data name="It’s open: you can join again whenever you like." xml:space="preserve">
+    <value>공개된 곳이라 언제든 다시 가입할 수 있습니다.</value>
+  </data>
   <data name="It’s selected. Hold it, then pick Copy." xml:space="preserve">
     <value>선택되었습니다. 길게 누른 다음 '복사'를 선택하세요.</value>
   </data>
@@ -7516,14 +7813,23 @@
   <data name="Join a player-run community to line your scores up against people you know." xml:space="preserve">
     <value>아는 사람들과 점수를 견주려면 플레이어 커뮤니티에 참여하세요.</value>
   </data>
+  <data name="Join as guest" xml:space="preserve">
+    <value>게스트로 가입</value>
+  </data>
   <data name="Join by going public" xml:space="preserve">
     <value>공개로 전환하고 가입</value>
   </data>
   <data name="Join Tournament" xml:space="preserve">
     <value>대회 참여</value>
   </data>
+  <data name="Join {0}" xml:space="preserve">
+    <value>{0} 가입</value>
+  </data>
   <data name="Joined at the Bar" xml:space="preserve">
     <value>껌딱지</value>
+  </data>
+  <data name="Joined {0}" xml:space="preserve">
+    <value>{0} 가입</value>
   </data>
   <data name="Joining…" xml:space="preserve">
     <value>참여하는 중…</value>
@@ -7678,6 +7984,9 @@
   <data name="Last 30 days" xml:space="preserve">
     <value>최근 30일</value>
   </data>
+  <data name="Last 7 days" xml:space="preserve">
+    <value>최근 7일</value>
+  </data>
   <data name="Last 90 days" xml:space="preserve">
     <value>최근 90일</value>
   </data>
@@ -7714,6 +8023,12 @@
   <data name="Last seen on Phoenix, before Phoenix 2 took over." xml:space="preserve">
     <value>Phoenix 2가 나오기 전, 마지막 목격지는 Phoenix.</value>
   </data>
+  <data name="Last session {0} ago" xml:space="preserve">
+    <value>마지막 세션 {0} 전</value>
+  </data>
+  <data name="Last session {0} ago: {1}" xml:space="preserve">
+    <value>마지막 세션 {0} 전: {1}</value>
+  </data>
   <data name="Last submitted {0} · last collected {1}" xml:space="preserve">
     <value>마지막 제출 {0} · 마지막 수집 {1}</value>
   </data>
@@ -7743,6 +8058,9 @@
   </data>
   <data name="Latest" xml:space="preserve">
     <value>최근</value>
+  </data>
+  <data name="Latest first" xml:space="preserve">
+    <value>최신순</value>
   </data>
   <data name="leader" xml:space="preserve">
     <value>리더</value>
@@ -7863,6 +8181,9 @@
   </data>
   <data name="Leave without this key?" xml:space="preserve">
     <value>이 키를 저장하지 않고 나가시겠습니까?</value>
+  </data>
+  <data name="Leave {0}?" xml:space="preserve">
+    <value>{0}에서 탈퇴하시겠습니까?</value>
   </data>
   <data name="Left" xml:space="preserve">
     <value>삭제됨</value>
@@ -7998,6 +8319,9 @@
   </data>
   <data name="Levels first, then scores." xml:space="preserve">
     <value>먼저 레벨, 그다음 점수.</value>
+  </data>
+  <data name="levels reached" xml:space="preserve">
+    <value>레벨 달성</value>
   </data>
   <data name="Library: 1 player" xml:space="preserve">
     <value>1명</value>
@@ -8229,6 +8553,12 @@
   </data>
   <data name="Listing was turned down" xml:space="preserve">
     <value>등록이 거절되었습니다</value>
+  </data>
+  <data name="Lit by {0}, {1}, {2}." xml:space="preserve">
+    <value>{0}님이 이곳을 밝히고 있습니다. 마지막은 {1}, {2}입니다.</value>
+  </data>
+  <data name="Lit by {0}, {1}." xml:space="preserve">
+    <value>{0}님이 이곳을 밝히고 있습니다. 마지막은 {1}입니다.</value>
   </data>
   <data name="LIVE" xml:space="preserve">
     <value>LIVE</value>
@@ -8830,6 +9160,9 @@
   <data name="Most clears stall below {0} — the steepest step on this board." xml:space="preserve">
     <value>대부분의 클리어가 {0} 아래에서 멈춥니다 — 이 보드에서 가장 가파른 구간입니다.</value>
   </data>
+  <data name="Most folders cleared" xml:space="preserve">
+    <value>폴더 클리어 많은 순</value>
+  </data>
   <data name="Most held at {0}: {1} hold it, at {2} in their top 50." xml:space="preserve">
     <value>가장 많이 보유한 칭호 {0}: {1} 보유, 상위 50 중 {2}.</value>
   </data>
@@ -8841,6 +9174,15 @@
   </data>
   <data name="Most hold-tick heavy" xml:space="preserve">
     <value>홀드 틱이 가장 많은 채보</value>
+  </data>
+  <data name="Most levels reached" xml:space="preserve">
+    <value>레벨 달성 많은 순</value>
+  </data>
+  <data name="Most members" xml:space="preserve">
+    <value>멤버 많은 순</value>
+  </data>
+  <data name="Most new passes" xml:space="preserve">
+    <value>신규 클리어 많은 순</value>
   </data>
   <data name="Most on the board" xml:space="preserve">
     <value>보드 최다</value>
@@ -8860,11 +9202,20 @@
   <data name="Most Played Chart" xml:space="preserve">
     <value>최다 플레이 채보</value>
   </data>
+  <data name="Most players" xml:space="preserve">
+    <value>플레이어 많은 순</value>
+  </data>
+  <data name="Most PUMBILITY gained" xml:space="preserve">
+    <value>PUMBILITY 많이 오른 순</value>
+  </data>
   <data name="Most Recent" xml:space="preserve">
     <value>가장 최근</value>
   </data>
   <data name="Most steps in a day" xml:space="preserve">
     <value>하루 최다 스텝</value>
+  </data>
+  <data name="Most titles" xml:space="preserve">
+    <value>칭호 많은 순</value>
   </data>
   <data name="Most Tries" xml:space="preserve">
     <value>최다 시도</value>
@@ -8907,6 +9258,9 @@
   </data>
   <data name="Mute {0}" xml:space="preserve">
     <value>{0} 음소거</value>
+  </data>
+  <data name="Muted" xml:space="preserve">
+    <value>음소거됨</value>
   </data>
   <data name="My Bads" xml:space="preserve">
     <value>내 배드</value>
@@ -9316,6 +9670,9 @@
   <data name="No color" xml:space="preserve">
     <value>색상 없음</value>
   </data>
+  <data name="No community is called “{0}”." xml:space="preserve">
+    <value>이름이 “{0}”인 커뮤니티가 없습니다.</value>
+  </data>
   <data name="No community peers yet" xml:space="preserve">
     <value>커뮤니티 동료가 아직 없습니다</value>
   </data>
@@ -9324,6 +9681,9 @@
   </data>
   <data name="No country" xml:space="preserve">
     <value>국가 없음</value>
+  </data>
+  <data name="No country is called “{0}”." xml:space="preserve">
+    <value>이름이 “{0}”인 국가가 없습니다.</value>
   </data>
   <data name="No Cutoff" xml:space="preserve">
     <value>마감 없음</value>
@@ -9349,6 +9709,12 @@
   <data name="No expiry" xml:space="preserve">
     <value>만료 없음</value>
   </data>
+  <data name="No folders cleared" xml:space="preserve">
+    <value>클리어한 폴더가 없습니다</value>
+  </data>
+  <data name="No folders cleared that day." xml:space="preserve">
+    <value>그날 클리어한 폴더가 없습니다.</value>
+  </data>
   <data name="no glow" xml:space="preserve">
     <value>발광 없음</value>
   </data>
@@ -9360,6 +9726,12 @@
   </data>
   <data name="No invite links yet — create one to bring people in." xml:space="preserve">
     <value>아직 초대 링크가 없습니다 — 링크를 만들어 멤버를 초대해보세요.</value>
+  </data>
+  <data name="No levels reached" xml:space="preserve">
+    <value>달성한 레벨이 없습니다</value>
+  </data>
+  <data name="No levels reached that day." xml:space="preserve">
+    <value>그날 달성한 레벨이 없습니다.</value>
   </data>
   <data name="No link yet" xml:space="preserve">
     <value>아직 링크 없음</value>
@@ -9408,6 +9780,12 @@
   </data>
   <data name="No one here is called “{0}”." xml:space="preserve">
     <value>여기에는 "{0}"에 맞는 플레이어가 없습니다.</value>
+  </data>
+  <data name="No passes" xml:space="preserve">
+    <value>클리어한 채보가 없습니다</value>
+  </data>
+  <data name="No passes that day." xml:space="preserve">
+    <value>그날 클리어한 채보가 없습니다.</value>
   </data>
   <data name="No passes yet" xml:space="preserve">
     <value>아직 클리어 없음</value>
@@ -9462,6 +9840,12 @@
   </data>
   <data name="No public account has that in its name." xml:space="preserve">
     <value>아이디에 이 글자가 들어간 공개 계정이 없습니다.</value>
+  </data>
+  <data name="No PUMBILITY" xml:space="preserve">
+    <value>오른 PUMBILITY가 없습니다</value>
+  </data>
+  <data name="No PUMBILITY that day." xml:space="preserve">
+    <value>그날 오른 PUMBILITY가 없습니다.</value>
   </data>
   <data name="No rankings yet - they appear after the first weekly import." xml:space="preserve">
     <value>아직 랭킹이 없습니다 - 첫 주간 가져오기 후에 표시됩니다.</value>
@@ -9562,6 +9946,12 @@
   <data name="No source published" xml:space="preserve">
     <value>소스 미공개</value>
   </data>
+  <data name="No state" xml:space="preserve">
+    <value>주 없음</value>
+  </data>
+  <data name="No state is called “{0}”." xml:space="preserve">
+    <value>이름이 “{0}”인 주가 없습니다.</value>
+  </data>
   <data name="No suggestions right now — try a different goal, or import more scores first." xml:space="preserve">
     <value>지금은 추천할 채보가 없습니다. 다른 목표를 선택하거나 먼저 점수를 가져와주세요.</value>
   </data>
@@ -9580,8 +9970,14 @@
   <data name="No title yet" xml:space="preserve">
     <value>아직 칭호 없음</value>
   </data>
+  <data name="No titles" xml:space="preserve">
+    <value>얻은 칭호가 없습니다</value>
+  </data>
   <data name="No titles match what you're looking for." xml:space="preserve">
     <value>조건에 맞는 칭호가 없습니다.</value>
+  </data>
+  <data name="No titles that day." xml:space="preserve">
+    <value>그날 얻은 칭호가 없습니다.</value>
   </data>
   <data name="No tool can read your scores." xml:space="preserve">
     <value>내 점수를 읽을 수 있는 도구가 없습니다.</value>
@@ -9634,6 +10030,9 @@
   <data name="nobody" xml:space="preserve">
     <value>없음</value>
   </data>
+  <data name="Nobody by that name." xml:space="preserve">
+    <value>그 이름의 멤버가 없습니다.</value>
+  </data>
   <data name="Nobody can connect through these links yet." xml:space="preserve">
     <value>아직 이 링크로는 아무도 연결할 수 없습니다.</value>
   </data>
@@ -9660,6 +10059,9 @@
   </data>
   <data name="Nobody found" xml:space="preserve">
     <value>검색 결과 없음</value>
+  </data>
+  <data name="Nobody has a score here yet." xml:space="preserve">
+    <value>아직 여기에 점수가 있는 사람이 없습니다.</value>
   </data>
   <data name="Nobody has moved up this week." xml:space="preserve">
     <value>이번 주에는 순위가 오른 플레이어가 없습니다.</value>
@@ -9717,6 +10119,15 @@
   </data>
   <data name="Nobody on the PUMBILITY ladder holds this chart in their top 50 yet." xml:space="preserve">
     <value>아직 이 채보를 상위 50에 넣은 PUMBILITY 플레이어가 없습니다.</value>
+  </data>
+  <data name="nobody played in the last 7 days" xml:space="preserve">
+    <value>최근 7일 플레이한 사람 없음</value>
+  </data>
+  <data name="Nobody played on {0}." xml:space="preserve">
+    <value>{0}에는 아무도 플레이하지 않았습니다.</value>
+  </data>
+  <data name="Nobody played that day." xml:space="preserve">
+    <value>그날은 아무도 플레이하지 않았습니다.</value>
   </data>
   <data name="Nobody rivals you yet" xml:space="preserve">
     <value>아직 아무도 나를 라이벌로 등록하지 않았습니다</value>
@@ -10246,6 +10657,9 @@
   <data name="now {0}" xml:space="preserve">
     <value>현재 {0}</value>
   </data>
+  <data name="Now, the last seven days" xml:space="preserve">
+    <value>지금, 최근 7일</value>
+  </data>
   <data name="NPS" xml:space="preserve">
     <value>NPS</value>
   </data>
@@ -10473,6 +10887,9 @@
   </data>
   <data name="On the bubbles: red on charts almost nobody holds in a PUMBILITY top 50, green on the ones most players hold. Phoenix 2 only." xml:space="preserve">
     <value>난이도 배지에 적용됩니다. PUMBILITY 상위 50에 거의 아무도 보유하지 않은 채보는 빨간색, 가장 많은 플레이어가 보유한 채보는 초록색으로 빛납니다. Phoenix 2 전용입니다.</value>
+  </data>
+  <data name="On the map" xml:space="preserve">
+    <value>지도에서 찾은 곳</value>
   </data>
   <data name="On the same {0} charts" xml:space="preserve">
     <value>같은 채보 {0}개 기준</value>
@@ -10750,6 +11167,9 @@
   <data name="Only improvements are kept. Score and grade rise separately." xml:space="preserve">
     <value>향상된 기록만 저장됩니다. 점수와 등급은 각각 올라갑니다.</value>
   </data>
+  <data name="Only members see who plays here." xml:space="preserve">
+    <value>여기서 누가 플레이하는지는 멤버에게만 보입니다.</value>
+  </data>
   <data name="Only plays what counts." xml:space="preserve">
     <value>남는 장사만 합니다.</value>
   </data>
@@ -10876,6 +11296,12 @@
   <data name="Opening your home page…" xml:space="preserve">
     <value>메인 페이지를 여는 중…</value>
   </data>
+  <data name="Opens its countries" xml:space="preserve">
+    <value>이 지역의 국가 보기</value>
+  </data>
+  <data name="Opens its states" xml:space="preserve">
+    <value>미국의 주 보기</value>
+  </data>
   <data name="Opens once it’s listed" xml:space="preserve">
     <value>등록되면 열림</value>
   </data>
@@ -10896,6 +11322,9 @@
   </data>
   <data name="or better" xml:space="preserve">
     <value>이상</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>정렬 기준</value>
   </data>
   <data name="Order by" xml:space="preserve">
     <value>정렬 기준</value>
@@ -11166,6 +11595,9 @@
   </data>
   <data name="Paste the whole link, or just the code at the end of it." xml:space="preserve">
     <value>링크 전체 또는 끝의 코드만 붙여넣으세요.</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>일시정지</value>
   </data>
   <data name="Peer for" xml:space="preserve">
     <value>동료 유형</value>
@@ -11524,6 +11956,12 @@
   <data name="Pick where to deliver, or choose Nothing." xml:space="preserve">
     <value>전달할 곳을 고르거나 '없음'을 선택하세요.</value>
   </data>
+  <data name="Pick your country, and your light comes on." xml:space="preserve">
+    <value>국가를 선택하면 불빛이 켜집니다.</value>
+  </data>
+  <data name="Pick your state, and your light goes on there." xml:space="preserve">
+    <value>주를 선택하면 그곳에 내 불빛이 켜집니다.</value>
+  </data>
   <data name="Pick your widgets — projections, the weekly board, your daily step — and arrange your own dashboard. Your home page, your call." xml:space="preserve">
     <value>위젯을 고르세요 — 예측, 주간 보드, 오늘의 한 걸음 — 그리고 나만의 대시보드를 구성하세요. 홈 화면은 당신이 정합니다.</value>
   </data>
@@ -11761,6 +12199,9 @@
   <data name="Play sessions, newest first" xml:space="preserve">
     <value>플레이 세션, 최신순</value>
   </data>
+  <data name="Play the last four weeks" xml:space="preserve">
+    <value>최근 4주 재생</value>
+  </data>
   <data name="Play this week" xml:space="preserve">
     <value>이번 주 플레이하기</value>
   </data>
@@ -11781,6 +12222,12 @@
   </data>
   <data name="Played Not Counting" xml:space="preserve">
     <value>플레이함, 미반영</value>
+  </data>
+  <data name="Played on {0} day of the last 7" xml:space="preserve">
+    <value>최근 7일 중 {0}일 플레이</value>
+  </data>
+  <data name="Played on {0} days of the last 7" xml:space="preserve">
+    <value>최근 7일 중 {0}일 플레이</value>
   </data>
   <data name="Played together" xml:space="preserve">
     <value>함께 뛰기</value>
@@ -12105,6 +12552,9 @@
   </data>
   <data name="Priority" xml:space="preserve">
     <value>우선순위</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>공개 설정</value>
   </data>
   <data name="Privacy Policy" xml:space="preserve">
     <value>개인정보 처리방침</value>
@@ -12486,6 +12936,15 @@
   </data>
   <data name="Ranked by what each would add if you played it to the standard players at your level reach. Everything here clears your bar." xml:space="preserve">
     <value>같은 레벨의 플레이어들이 도달하는 수준으로 플레이했을 때 얼마나 오르는지 순으로 정렬했습니다. 여기 있는 채보는 모두 기준선을 넘습니다.</value>
+  </data>
+  <data name="Ranking" xml:space="preserve">
+    <value>랭킹</value>
+  </data>
+  <data name="Ranking of {0}" xml:space="preserve">
+    <value>{0} 랭킹</value>
+  </data>
+  <data name="Ranking, you’re #{0} of {1}" xml:space="preserve">
+    <value>랭킹, 나는 {1}명 중 {0}위</value>
   </data>
   <data name="Rankings" xml:space="preserve">
     <value>랭킹</value>
@@ -14425,11 +14884,17 @@
   <data name="Set up your tool" xml:space="preserve">
     <value>도구 설정</value>
   </data>
+  <data name="Set your country" xml:space="preserve">
+    <value>국가 설정</value>
+  </data>
   <data name="Set your country on your account page to join a region." xml:space="preserve">
     <value>계정 페이지에서 국가를 설정하면 지역에 가입됩니다.</value>
   </data>
   <data name="Set your level range in the settings, then hit Randomize." xml:space="preserve">
     <value>설정에서 레벨 범위를 정한 다음 무작위 추첨을 누르세요.</value>
+  </data>
+  <data name="Set your state" xml:space="preserve">
+    <value>미국 주 설정</value>
   </data>
   <data name="Set {0}" xml:space="preserve">
     <value>{0}에 설정됨</value>
@@ -14719,11 +15184,17 @@
   <data name="Sign in to continue" xml:space="preserve">
     <value>계속하려면 로그인</value>
   </data>
+  <data name="Sign in to find yours." xml:space="preserve">
+    <value>로그인하면 내 불빛을 찾을 수 있습니다.</value>
+  </data>
   <data name="Sign in to import." xml:space="preserve">
     <value>가져오려면 로그인하세요.</value>
   </data>
   <data name="Sign in to it one of its own ways. You stay signed in as {0}." xml:space="preserve">
     <value>그 계정의 로그인 방법 중 하나로 로그인하세요. {0} 계정의 로그인은 그대로 유지됩니다.</value>
+  </data>
+  <data name="Sign in to join" xml:space="preserve">
+    <value>로그인 후 가입</value>
   </data>
   <data name="Sign in to order by your own tier lists" xml:space="preserve">
     <value>내 티어 리스트로 정렬하려면 로그인하세요</value>
@@ -15229,6 +15700,21 @@
   <data name="Starts {0}" xml:space="preserve">
     <value>{0} 시작</value>
   </data>
+  <data name="State" xml:space="preserve">
+    <value>주</value>
+  </data>
+  <data name="State cleared" xml:space="preserve">
+    <value>주를 지웠습니다</value>
+  </data>
+  <data name="State saved" xml:space="preserve">
+    <value>주를 저장했습니다</value>
+  </data>
+  <data name="States" xml:space="preserve">
+    <value>미국의 주</value>
+  </data>
+  <data name="States are new here. The first to pick one puts it on the map, and everybody counts for the United States all the same." xml:space="preserve">
+    <value>주는 새로 생긴 기능입니다. 누군가 처음 선택하면 그 주가 지도에 나타나며, 선택하지 않아도 모두 미국에 포함됩니다.</value>
+  </data>
   <data name="Stats" xml:space="preserve">
     <value>통계</value>
   </data>
@@ -15588,6 +16074,9 @@
   </data>
   <data name="That community wasn't found." xml:space="preserve">
     <value>해당 커뮤니티를 찾을 수 없습니다.</value>
+  </data>
+  <data name="that day" xml:space="preserve">
+    <value>그날</value>
   </data>
   <data name="That didn’t pass" xml:space="preserve">
     <value>확인에 실패했습니다</value>
@@ -16063,14 +16552,23 @@
   <data name="The last import was cut short" xml:space="preserve">
     <value>마지막 가져오기 중단됨</value>
   </data>
+  <data name="The last just now." xml:space="preserve">
+    <value>마지막은 방금 전입니다.</value>
+  </data>
   <data name="The last one" xml:space="preserve">
     <value>마지막 한 번</value>
+  </data>
+  <data name="The last session came in {0} ago." xml:space="preserve">
+    <value>마지막 세션은 {0} 전에 올라왔습니다.</value>
   </data>
   <data name="The Last Stand" xml:space="preserve">
     <value>최후의 보루</value>
   </data>
   <data name="The last {0}" xml:space="preserve">
     <value>마지막 {0}번</value>
+  </data>
+  <data name="The last {0} ago." xml:space="preserve">
+    <value>마지막은 {0} 전입니다.</value>
   </data>
   <data name="The last {0} days" xml:space="preserve">
     <value>최근 {0}일</value>
@@ -16168,6 +16666,9 @@
   <data name="The multiplier" xml:space="preserve">
     <value>배율</value>
   </data>
+  <data name="The name may be wrong, or it’s private." xml:space="preserve">
+    <value>이름이 잘못되었거나 비공개일 수 있습니다.</value>
+  </data>
   <data name="The National Anthem" xml:space="preserve">
     <value>국민의례</value>
   </data>
@@ -16176,6 +16677,12 @@
   </data>
   <data name="The next import reads this one." xml:space="preserve">
     <value>다음 가져오기에 이 카드를 사용합니다.</value>
+  </data>
+  <data name="The next session here is the first on this page, and it turns the lights on." xml:space="preserve">
+    <value>다음 세션이 올라오면 이 페이지의 첫 세션이 되고, 불이 켜집니다.</value>
+  </data>
+  <data name="The next session here turns the lights on." xml:space="preserve">
+    <value>다음 세션이 올라오면 이곳에 불이 켜집니다.</value>
   </data>
   <data name="the official leaderboards' weekly digest" xml:space="preserve">
     <value>공식 리더보드 주간 요약</value>
@@ -16194,6 +16701,12 @@
   </data>
   <data name="the old session re-priced under this season's balance and tables" xml:space="preserve">
     <value>이번 시즌의 보정값과 배점표로 다시 계산한 지난 세션</value>
+  </data>
+  <data name="The one after" xml:space="preserve">
+    <value>다음 세션</value>
+  </data>
+  <data name="The one before" xml:space="preserve">
+    <value>이전 세션</value>
   </data>
   <data name="The one you connected yourself goes on." xml:space="preserve">
     <value>직접 연결한 도구는 계속 읽습니다.</value>
@@ -16221,6 +16734,9 @@
   </data>
   <data name="The other {0}: in line, or picking the next one." xml:space="preserve">
     <value>나머지 {0}시간은 줄 서기 아니면 곡 고르기였습니다.</value>
+  </data>
+  <data name="the others" xml:space="preserve">
+    <value>나머지</value>
   </data>
   <data name="The pad's all yours." xml:space="preserve">
     <value>발판을 전세 냈습니다.</value>
@@ -16438,6 +16954,9 @@
   <data name="The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced." xml:space="preserve">
     <value>패스의 개인화 방식을 다시 만드는 중이라, 교체될 버전을 설명하는 대신 이 페이지는 기다립니다.</value>
   </data>
+  <data name="the week before" xml:space="preserve">
+    <value>직전 7일</value>
+  </data>
   <data name="The week you’re in" xml:space="preserve">
     <value>지금 진행 중인 7일</value>
   </data>
@@ -16461,6 +16980,9 @@
   </data>
   <data name="The Windows app that sends your Rise plays here" xml:space="preserve">
     <value>RISE 플레이를 여기로 보내는 Windows 앱</value>
+  </data>
+  <data name="The world in eight places. The arrow keys go from one to the next" xml:space="preserve">
+    <value>여덟 곳으로 나눈 세계. 화살표 키로 하나씩 이동합니다</value>
   </data>
   <data name="The year it really got going." xml:space="preserve">
     <value>본격적으로 시작한 해</value>
@@ -16938,6 +17460,9 @@
   </data>
   <data name="Those who can see you see this" xml:space="preserve">
     <value>나를 볼 수 있는 사람에게 보임</value>
+  </data>
+  <data name="Those who played in the last 7 days, the latest first" xml:space="preserve">
+    <value>최근 7일간 플레이한 사람, 최신순</value>
   </data>
   <data name="Threats or harassment" xml:space="preserve">
     <value>협박 또는 괴롭힘</value>
@@ -17689,8 +18214,14 @@
   <data name="Up {0}" xml:space="preserve">
     <value>{0} 상승</value>
   </data>
+  <data name="up {0} place in 7 days" xml:space="preserve">
+    <value>7일간 {0}계단 상승</value>
+  </data>
   <data name="Up {0} places" xml:space="preserve">
     <value>{0}계단 상승</value>
+  </data>
+  <data name="up {0} places in 7 days" xml:space="preserve">
+    <value>7일간 {0}계단 상승</value>
   </data>
   <data name="Update Chart" xml:space="preserve">
     <value>채보 업데이트</value>
@@ -18229,11 +18760,17 @@
   <data name="What each number counts and what it misses" xml:space="preserve">
     <value>각 수치에 들어가는 것과 빠지는 것</value>
   </data>
+  <data name="What each one gained in the last 7 days" xml:space="preserve">
+    <value>커뮤니티별 최근 7일 기록</value>
+  </data>
   <data name="What fails is tried five times in all, over about an hour. After that it isn’t sent again." xml:space="preserve">
     <value>실패한 전달은 약 1시간에 걸쳐 모두 다섯 번 시도합니다. 그 뒤에는 다시 보내지 않습니다.</value>
   </data>
   <data name="What goes" xml:space="preserve">
     <value>삭제될 항목</value>
+  </data>
+  <data name="What going public changes" xml:space="preserve">
+    <value>공개로 전환하면 달라지는 점</value>
   </data>
   <data name="What happens to your password" xml:space="preserve">
     <value>비밀번호 처리 방식</value>
@@ -18288,6 +18825,12 @@
   </data>
   <data name="What kind of player are you?" xml:space="preserve">
     <value>어떤 스타일로 플레이하세요?</value>
+  </data>
+  <data name="What lights the faces" xml:space="preserve">
+    <value>아바타를 밝히는 기준</value>
+  </data>
+  <data name="What lights the map" xml:space="preserve">
+    <value>지도를 밝히는 기준</value>
   </data>
   <data name="What makes a score glow" xml:space="preserve">
     <value>점수가 빛나는 조건</value>
@@ -18412,6 +18955,9 @@
   <data name="What you can do here" xml:space="preserve">
     <value>여기서 할 수 있는 작업</value>
   </data>
+  <data name="What you can do with {0}" xml:space="preserve">
+    <value>{0}님 관리 메뉴</value>
+  </data>
   <data name="What you pick goes at once and for good. Undoing an import is the gentler way, and it’s the first thing here." xml:space="preserve">
     <value>선택한 항목은 즉시 영구적으로 삭제됩니다. 가져오기 되돌리기가 더 안전한 방법이라 가장 먼저 보여 드립니다.</value>
   </data>
@@ -18514,6 +19060,9 @@
   <data name="Where everyone who records their scores here stands, on every board." xml:space="preserve">
     <value>이곳에 점수를 기록하는 모든 플레이어의 보드별 순위입니다.</value>
   </data>
+  <data name="Where in the United States?" xml:space="preserve">
+    <value>미국 어디에 계세요?</value>
+  </data>
   <data name="Where it starts" xml:space="preserve">
     <value>기록의 시작</value>
   </data>
@@ -18522,6 +19071,9 @@
   </data>
   <data name="Where life settles" xml:space="preserve">
     <value>라이프가 머무는 곳</value>
+  </data>
+  <data name="Where people play" xml:space="preserve">
+    <value>플레이하는 곳을 보여 주는 지도</value>
   </data>
   <data name="Where players read your code — GitHub, GitLab, Codeberg, anywhere public. A listed tool links straight to it." xml:space="preserve">
     <value>플레이어가 여러분의 코드를 읽는 곳입니다 — GitHub, GitLab, Codeberg 등 공개된 곳이면 어디든. 목록에 오른 도구는 여기로 바로 연결됩니다.</value>
@@ -18540,6 +19092,9 @@
   </data>
   <data name="Where the time went" xml:space="preserve">
     <value>그 많던 시간은 어디로</value>
+  </data>
+  <data name="Where they play from" xml:space="preserve">
+    <value>멤버들이 플레이하는 곳</value>
   </data>
   <data name="Where this chart's passes sit, by competitive level." xml:space="preserve">
     <value>이 채보의 클리어가 어느 경쟁 레벨에 있는지 보여줍니다.</value>
@@ -18676,6 +19231,9 @@
   <data name="Who leads each board and where you stand" xml:space="preserve">
     <value>보드별 1위와 내 순위 보기</value>
   </data>
+  <data name="Who played lately" xml:space="preserve">
+    <value>최근 플레이한 사람</value>
+  </data>
   <data name="who played these charts" xml:space="preserve">
     <value>이 채보를 플레이한 사람</value>
   </data>
@@ -18708,6 +19266,9 @@
   </data>
   <data name="Whoever has the token" xml:space="preserve">
     <value>토큰을 가진 사람에게 보임</value>
+  </data>
+  <data name="Whoever sees your country sees your state too." xml:space="preserve">
+    <value>국가를 볼 수 있는 사람은 주도 볼 수 있습니다.</value>
   </data>
   <data name="Whoever still has it sees that it doesn’t work. Players who came in by it stay connected." xml:space="preserve">
     <value>이 링크를 가지고 있는 사람에게는 사용할 수 없는 링크로 표시됩니다. 이 링크로 연결한 플레이어는 그대로 유지됩니다.</value>
@@ -18832,8 +19393,17 @@
   <data name="World firsts" xml:space="preserve">
     <value>세계 최초 기록</value>
   </data>
+  <data name="World ranking" xml:space="preserve">
+    <value>World 랭킹</value>
+  </data>
   <data name="World Rankings" xml:space="preserve">
     <value>세계 랭킹</value>
+  </data>
+  <data name="World shows public profiles only, and yours is private." xml:space="preserve">
+    <value>World에는 공개 프로필만 표시되는데, 내 프로필은 비공개입니다.</value>
+  </data>
+  <data name="World, then the communities. The arrow keys go from one to the next" xml:space="preserve">
+    <value>World와 커뮤니티 목록. 화살표 키로 하나씩 이동합니다</value>
   </data>
   <data name="worst gap first" xml:space="preserve">
     <value>격차 큰 순</value>
@@ -19546,6 +20116,9 @@
   <data name="Your competitive level went from {0} to {1}." xml:space="preserve">
     <value>경쟁 레벨이 {0}에서 {1}까지 올랐습니다.</value>
   </data>
+  <data name="your country" xml:space="preserve">
+    <value>내 국가</value>
+  </data>
   <data name="Your Daily Step History" xml:space="preserve">
     <value>내 데일리 스텝 기록</value>
   </data>
@@ -19680,6 +20253,21 @@
   </data>
   <data name="Your level history starts tracking with your next import." xml:space="preserve">
     <value>레벨 기록은 다음 가져오기부터 기록됩니다.</value>
+  </data>
+  <data name="Your light" xml:space="preserve">
+    <value>내 불빛</value>
+  </data>
+  <data name="Your light comes on there, and you’re on its ranking too. Like your country, everyone can see it." xml:space="preserve">
+    <value>선택한 주에 내 불빛이 켜지고, 그 주의 랭킹에도 오릅니다. 국가와 마찬가지로 누구나 볼 수 있습니다.</value>
+  </data>
+  <data name="Your light comes on there, and you’re on its ranking." xml:space="preserve">
+    <value>선택한 국가에 내 불빛이 켜지고, 그 국가의 랭킹에 오릅니다.</value>
+  </data>
+  <data name="Your light comes on there. Your profile is private, so only members there see your name." xml:space="preserve">
+    <value>선택한 곳에 내 불빛이 켜집니다. 프로필이 비공개라서 그곳 멤버에게만 이름이 보입니다.</value>
+  </data>
+  <data name="Your light goes on there" xml:space="preserve">
+    <value>그곳에 내 불빛이 켜집니다</value>
   </data>
   <data name="Your list currently matches the community's on every rated chart." xml:space="preserve">
     <value>지금은 평가된 모든 채보에서 내 리스트가 커뮤니티와 일치합니다.</value>
@@ -19846,6 +20434,9 @@
   <data name="Your profile is private. Joining this community makes your scores visible to everyone in it — on its leaderboards, player pages, and comparisons. You'll stay hidden everywhere else." xml:space="preserve">
     <value>프로필이 비공개입니다. 이 커뮤니티에 가입하면 리더보드, 유저 페이지, 비교 화면에서 커뮤니티의 모든 멤버에게 점수가 공개됩니다. 다른 곳에서는 계속 비공개로 유지됩니다.</value>
   </data>
+  <data name="Your profile is private: you count here, and only members see your name." xml:space="preserve">
+    <value>프로필이 비공개라 인원에는 포함되지만 이름은 멤버에게만 보입니다.</value>
+  </data>
   <data name="Your profile is public" xml:space="preserve">
     <value>프로필이 공개로 설정되었습니다</value>
   </data>
@@ -19866,6 +20457,9 @@
   </data>
   <data name="Your PUMBILITY and titles are worked out again, and what this session earned goes with it." xml:space="preserve">
     <value>PUMBILITY와 칭호를 다시 계산하며, 이 세션에서 얻은 것도 함께 사라집니다.</value>
+  </data>
+  <data name="Your PUMBILITY is {0}." xml:space="preserve">
+    <value>내 PUMBILITY는 {0}입니다.</value>
   </data>
   <data name="Your PUMBILITY titles" xml:space="preserve">
     <value>나의 PUMBILITY 칭호</value>
@@ -20017,6 +20611,9 @@
   <data name="Your standing painted in the grades' own colors: below-A green, A copper, AAA silver, S gold, SSS ice, SSS+ at the top 1 %. The letter you see is still your real grade." xml:space="preserve">
     <value>내 순위를 랭크 고유의 색으로 칠합니다: A 미만은 초록, A는 구리, AAA는 은, S는 금, SSS는 얼음, 상위 1 %는 SSS+. 표시되는 글자는 여전히 실제 랭크입니다.</value>
   </data>
+  <data name="your state" xml:space="preserve">
+    <value>내가 사는 주</value>
+  </data>
   <data name="Your step artists" xml:space="preserve">
     <value>나의 스텝 아티스트</value>
   </data>
@@ -20101,6 +20698,9 @@
   <data name="Your {0} entry counts for {1}." xml:space="preserve">
     <value>참가 기록 {0}개로 {1}입니다.</value>
   </data>
+  <data name="Yours" xml:space="preserve">
+    <value>내 커뮤니티</value>
+  </data>
   <data name="Yours alone" xml:space="preserve">
     <value>나만의 것</value>
   </data>
@@ -20119,14 +20719,32 @@
   <data name="You’ll come back here after signing in." xml:space="preserve">
     <value>로그인 후 이 페이지로 돌아옵니다.</value>
   </data>
+  <data name="You’ll need an invite link to come back." xml:space="preserve">
+    <value>다시 들어오려면 초대 링크가 필요합니다.</value>
+  </data>
   <data name="you’re #{0}" xml:space="preserve">
     <value>나는 {0}위</value>
   </data>
   <data name="you’re #{0} of {1}" xml:space="preserve">
     <value>나는 {1}명 중 {0}위</value>
   </data>
+  <data name="You’re a guest in {0}. Your light stays at home." xml:space="preserve">
+    <value>{0}의 게스트가 되었습니다. 내 불빛은 원래 자리에 그대로 있습니다.</value>
+  </data>
+  <data name="you’re in it" xml:space="preserve">
+    <value>가입함</value>
+  </data>
+  <data name="You’re in {0}, and your light is on there." xml:space="preserve">
+    <value>{0}에 가입했습니다. 그곳에 내 불빛이 켜졌습니다.</value>
+  </data>
+  <data name="You’re in {0}. Your light is on here." xml:space="preserve">
+    <value>{0}에 가입했습니다. 이곳에 내 불빛이 켜졌습니다.</value>
+  </data>
   <data name="You’re not on it yet" xml:space="preserve">
     <value>아직 보드에 오르지 않았습니다</value>
+  </data>
+  <data name="You’re not on the map yet." xml:space="preserve">
+    <value>아직 지도에 내 불빛이 없습니다.</value>
   </data>
   <data name="You’re not on this board yet. It starts with your first scores on {0}." xml:space="preserve">
     <value>아직 이 보드에 오르지 않았습니다. {0} 점수가 처음 생기면 순위가 표시됩니다.</value>
@@ -20145,6 +20763,9 @@
   </data>
   <data name="You’re the creator of {0} community." xml:space="preserve">
     <value>{0}개 커뮤니티의 개설자입니다.</value>
+  </data>
+  <data name="You’ve left {0}." xml:space="preserve">
+    <value>{0}에서 탈퇴했습니다.</value>
   </data>
   <data name="You’ve passed all of these" xml:space="preserve">
     <value>이 채보들은 모두 클리어했습니다</value>
@@ -20223,6 +20844,9 @@
   </data>
   <data name="{0} against {1}." xml:space="preserve">
     <value>{0}, {1} 기준.</value>
+  </data>
+  <data name="{0} ago" xml:space="preserve">
+    <value>{0} 전</value>
   </data>
   <data name="{0} ahead" xml:space="preserve">
     <value>{0} 앞섬</value>
@@ -20560,6 +21184,12 @@
   <data name="{0} couldn’t reach it" xml:space="preserve">
     <value>접속 실패 {0}건</value>
   </data>
+  <data name="{0} countries" xml:space="preserve">
+    <value>{0}개국</value>
+  </data>
+  <data name="{0} country" xml:space="preserve">
+    <value>{0}개국</value>
+  </data>
   <data name="{0} d ago" xml:space="preserve">
     <value>{0}일 전</value>
   </data>
@@ -20572,8 +21202,17 @@
   <data name="{0} day after the first {1}." xml:space="preserve">
     <value>첫 {1} 이후 {0}일 만입니다.</value>
   </data>
+  <data name="{0} day ago" xml:space="preserve">
+    <value>{0}일 전</value>
+  </data>
+  <data name="{0} day in four weeks" xml:space="preserve">
+    <value>4주 중 {0}일 플레이</value>
+  </data>
   <data name="{0} day so far" xml:space="preserve">
     <value>{0}일째</value>
+  </data>
+  <data name="{0} day with {1} in four weeks" xml:space="preserve">
+    <value>4주 중 {1} 기록이 있는 날 {0}일</value>
   </data>
   <data name="{0} days" xml:space="preserve">
     <value>{0}일 출석</value>
@@ -20590,6 +21229,9 @@
   <data name="{0} days away, then back." xml:space="preserve">
     <value>{0}일 만의 귀환</value>
   </data>
+  <data name="{0} days in four weeks" xml:space="preserve">
+    <value>4주 중 {0}일 플레이</value>
+  </data>
   <data name="{0} days left" xml:space="preserve">
     <value>{0}일 남음</value>
   </data>
@@ -20598,6 +21240,9 @@
   </data>
   <data name="{0} days so far" xml:space="preserve">
     <value>{0}일째</value>
+  </data>
+  <data name="{0} days with {1} in four weeks" xml:space="preserve">
+    <value>4주 중 {1} 기록이 있는 날 {0}일</value>
   </data>
   <data name="{0} days without a step, on either game. Then, on {1}, you were back." xml:space="preserve">
     <value>두 게임 모두 {0}일 동안 발판을 한 번도 밟지 않았습니다. 그러다 {1}, 돌아왔습니다.</value>
@@ -20698,6 +21343,9 @@
   <data name="{0} folder" xml:space="preserve">
     <value>{0} 폴더</value>
   </data>
+  <data name="{0} folder cleared" xml:space="preserve">
+    <value>폴더 클리어 {0}</value>
+  </data>
   <data name="{0} folder first" xml:space="preserve">
     <value>{0} 폴더 최초</value>
   </data>
@@ -20716,6 +21364,9 @@
   <data name="{0} folders at a better grade" xml:space="preserve">
     <value>등급이 오른 폴더 {0}개</value>
   </data>
+  <data name="{0} folders cleared" xml:space="preserve">
+    <value>폴더 클리어 {0}</value>
+  </data>
   <data name="{0} found" xml:space="preserve">
     <value>검색 결과 {0}명</value>
   </data>
@@ -20730,6 +21381,9 @@
   </data>
   <data name="{0} from the official boards" xml:space="preserve">
     <value>공식 보드에서 {0}명</value>
+  </data>
+  <data name="{0} from {1}" xml:space="preserve">
+    <value>{1} {0}명</value>
   </data>
   <data name="{0} gap" xml:space="preserve">
     <value>{0} 휴식</value>
@@ -20766,6 +21420,12 @@
   </data>
   <data name="{0} Grinders" xml:space="preserve">
     <value>연습벌레 {0}명</value>
+  </data>
+  <data name="{0} guest" xml:space="preserve">
+    <value>게스트 {0}명</value>
+  </data>
+  <data name="{0} guests" xml:space="preserve">
+    <value>게스트 {0}명</value>
   </data>
   <data name="{0} h" xml:space="preserve">
     <value>{0}시간</value>
@@ -20842,8 +21502,17 @@
   <data name="{0} improved" xml:space="preserve">
     <value>{0}개 갱신</value>
   </data>
+  <data name="{0} in 7 days, by {1}." xml:space="preserve">
+    <value>{0}, 7일간 {1}의 기록입니다.</value>
+  </data>
+  <data name="{0} in 7 days." xml:space="preserve">
+    <value>7일간 {0}.</value>
+  </data>
   <data name="{0} in one play" xml:space="preserve">
     <value>한 번에 {0}</value>
+  </data>
+  <data name="{0} in the last 7 days" xml:space="preserve">
+    <value>최근 7일 {0}</value>
   </data>
   <data name="{0} in the world" xml:space="preserve">
     <value>세계 {0}위</value>
@@ -20856,6 +21525,9 @@
   </data>
   <data name="{0} in your pool that no peer holds" xml:space="preserve">
     <value>내 풀에서 보유한 동료가 없는 채보 {0}개</value>
+  </data>
+  <data name="{0} in {1}" xml:space="preserve">
+    <value>{1} 시각 {0}</value>
   </data>
   <data name="{0} is back as it was: its game tag, and public if it was." xml:space="preserve">
     <value>{0} 계정이 원래대로 돌아옵니다. 게임 태그가 복구되고, 공개 계정이었다면 다시 공개됩니다.</value>
@@ -20920,8 +21592,17 @@
   <data name="{0} is up {1}." xml:space="preserve">
     <value>{0}, {1}점 올랐습니다.</value>
   </data>
+  <data name="{0} is your country, and your light is on there." xml:space="preserve">
+    <value>내 국가는 {0}입니다. 그곳에 내 불빛이 켜졌습니다.</value>
+  </data>
   <data name="{0} is your only way in" xml:space="preserve">
     <value>{0} 로그인만 연결됨</value>
+  </data>
+  <data name="{0} is your state, and your light is on there." xml:space="preserve">
+    <value>내가 사는 주는 {0}입니다. 그곳에 내 불빛이 켜졌습니다.</value>
+  </data>
+  <data name="{0} is yours. Its first light is you." xml:space="preserve">
+    <value>{0} 커뮤니티를 만들었습니다. 첫 번째 불빛은 나입니다.</value>
   </data>
   <data name="{0} is {1} away." xml:space="preserve">
     <value>{0}까지 {1}점 남았습니다.</value>
@@ -20946,6 +21627,9 @@
   </data>
   <data name="{0} isn’t told." xml:space="preserve">
     <value>{0}님에게는 알리지 않습니다.</value>
+  </data>
+  <data name="{0} joined in 30 days" xml:space="preserve">
+    <value>30일간 {0}명 가입</value>
   </data>
   <data name="{0} KB" xml:space="preserve">
     <value>{0} KB</value>
@@ -20974,8 +21658,14 @@
   <data name="{0} less downtime" xml:space="preserve">
     <value>휴식 {0} 적음</value>
   </data>
+  <data name="{0} level reached" xml:space="preserve">
+    <value>레벨 달성 {0}</value>
+  </data>
   <data name="{0} levels" xml:space="preserve">
     <value>{0}레벨</value>
+  </data>
+  <data name="{0} levels reached" xml:space="preserve">
+    <value>레벨 달성 {0}</value>
   </data>
   <data name="{0} Loyalist" xml:space="preserve">
     <value>일편단심 {0}명</value>
@@ -21140,10 +21830,10 @@
     <value>새 채보 {0}개</value>
   </data>
   <data name="{0} new pass" xml:space="preserve">
-    <value>신규 클리어 {0}개</value>
+    <value>신규 클리어 {0}</value>
   </data>
   <data name="{0} new passes" xml:space="preserve">
-    <value>신규 클리어 {0}개</value>
+    <value>신규 클리어 {0}</value>
   </data>
   <data name="{0} new · {1} upscored" xml:space="preserve">
     <value>신규 {0} · 갱신 {1}</value>
@@ -21240,6 +21930,9 @@
   </data>
   <data name="{0} of the {1} two-player co-ops, passed." xml:space="preserve">
     <value>2인 코옵 {1}개 중 {0}개 클리어</value>
+  </data>
+  <data name="{0} of them" xml:space="preserve">
+    <value>멤버 중 {0}명</value>
   </data>
   <data name="{0} of them steps, the rest hold ticks" xml:space="preserve">
     <value>그중 {0}개는 스텝, 나머지는 홀드 틱</value>
@@ -21436,6 +22129,9 @@
   <data name="{0} on {1}, a wall of brackets." xml:space="preserve">
     <value>{1}에서 {0}점, 브라켓으로 도배된 채보</value>
   </data>
+  <data name="{0} on {1}, by {2}." xml:space="preserve">
+    <value>{0}, {1} {2}의 기록입니다.</value>
+  </data>
   <data name="{0} on {1}." xml:space="preserve">
     <value>{1}에서 {0}점</value>
   </data>
@@ -21544,6 +22240,9 @@
   <data name="{0} passes" xml:space="preserve">
     <value>{0}개 클리어</value>
   </data>
+  <data name="{0} passes between them" xml:space="preserve">
+    <value>모두 합쳐 {0}개 클리어</value>
+  </data>
   <data name="{0} peers are from the official board, as of {1}." xml:space="preserve">
     <value>동료 {0}명은 공식 랭킹에서 가져왔습니다 ({1} 기준).</value>
   </data>
@@ -21595,6 +22294,12 @@
   <data name="{0} Phoenix passes." xml:space="preserve">
     <value>Phoenix 클리어 {0}개</value>
   </data>
+  <data name="{0} place changed in 7 days" xml:space="preserve">
+    <value>7일간 순위 변동 {0}건</value>
+  </data>
+  <data name="{0} places changed in 7 days" xml:space="preserve">
+    <value>7일간 순위 변동 {0}건</value>
+  </data>
   <data name="{0} play" xml:space="preserve">
     <value>{0}회 플레이</value>
   </data>
@@ -21607,6 +22312,45 @@
   <data name="{0} played" xml:space="preserve">
     <value>{0}개 플레이</value>
   </data>
+  <data name="{0} played in the last 7 days" xml:space="preserve">
+    <value>최근 7일 {0}명 플레이</value>
+  </data>
+  <data name="{0} played in the last 7 days, {1} today." xml:space="preserve">
+    <value>최근 7일간 {0}명, 오늘 {1}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played in the last 7 days." xml:space="preserve">
+    <value>최근 7일간 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played on {1}, {2}." xml:space="preserve">
+    <value>{1}에 {2} {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played on {1}." xml:space="preserve">
+    <value>{1}에 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played that day" xml:space="preserve">
+    <value>그날 {0}명 플레이</value>
+  </data>
+  <data name="{0} played today, {1} in 7 days, {2}." xml:space="preserve">
+    <value>오늘 {0}명, 7일간 {2} {1}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played today, {1} in 7 days." xml:space="preserve">
+    <value>오늘 {0}명, 7일간 {1}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played today, {1}." xml:space="preserve">
+    <value>오늘 {1} {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played today." xml:space="preserve">
+    <value>오늘 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played yesterday, {1}." xml:space="preserve">
+    <value>어제 {1} {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played yesterday." xml:space="preserve">
+    <value>어제 {0}명이 플레이했습니다.</value>
+  </data>
+  <data name="{0} played, {1} today" xml:space="preserve">
+    <value>플레이어 {0} (오늘 {1})</value>
+  </data>
   <data name="{0} player" xml:space="preserve">
     <value>플레이어 {0}명</value>
   </data>
@@ -21615,6 +22359,12 @@
   </data>
   <data name="{0} player here" xml:space="preserve">
     <value>사이트 내 {0}명</value>
+  </data>
+  <data name="{0} player in the United States" xml:space="preserve">
+    <value>미국 플레이어 {0}명</value>
+  </data>
+  <data name="{0} player in the United States hasn’t picked a state. Their lights are part of the country’s, and of its ranking." xml:space="preserve">
+    <value>미국 플레이어 {0}명이 아직 주를 선택하지 않았습니다. 이들의 불빛은 미국 전체에 포함되고, 미국 랭킹에도 오릅니다.</value>
   </data>
   <data name="{0} player on Phoenix 2." xml:space="preserve">
     <value>Phoenix 2 플레이어 {0}명</value>
@@ -21660,6 +22410,12 @@
   </data>
   <data name="{0} players hold it" xml:space="preserve">
     <value>{0}명이 보유</value>
+  </data>
+  <data name="{0} players in the United States" xml:space="preserve">
+    <value>미국 플레이어 {0}명</value>
+  </data>
+  <data name="{0} players in the United States haven’t picked a state. Their lights are part of the country’s, and of its ranking." xml:space="preserve">
+    <value>미국 플레이어 {0}명이 아직 주를 선택하지 않았습니다. 이들의 불빛은 미국 전체에 포함되고, 미국 랭킹에도 오릅니다.</value>
   </data>
   <data name="{0} players left their mark on the chart boards." xml:space="preserve">
     <value>{0}명의 플레이어가 채보 보드에 기록을 남겼습니다.</value>
@@ -21781,6 +22537,12 @@
   <data name="{0} pts/s" xml:space="preserve">
     <value>{0}점/초</value>
   </data>
+  <data name="{0} PUMBILITY" xml:space="preserve">
+    <value>PUMBILITY {0}</value>
+  </data>
+  <data name="{0} PUMBILITY at the top" xml:space="preserve">
+    <value>최고 PUMBILITY {0}</value>
+  </data>
   <data name="{0} PUMBILITY remaining" xml:space="preserve">
     <value>PUMBILITY {0} 남음</value>
   </data>
@@ -21898,11 +22660,17 @@
   <data name="{0} session added to it since {1}." xml:space="preserve">
     <value>{1}부터 {0}개 세션이 보탬이 되었습니다.</value>
   </data>
+  <data name="{0} session in 7 days" xml:space="preserve">
+    <value>7일간 세션 {0}번</value>
+  </data>
   <data name="{0} sessions" xml:space="preserve">
     <value>{0}개 세션</value>
   </data>
   <data name="{0} sessions added to it since {1}." xml:space="preserve">
     <value>{1}부터 {0}개 세션이 보탬이 되었습니다.</value>
+  </data>
+  <data name="{0} sessions in 7 days" xml:space="preserve">
+    <value>7일간 세션 {0}번</value>
   </data>
   <data name="{0} sessions in {1} days." xml:space="preserve">
     <value>{1}일 동안 세션 {0}번</value>
@@ -21924,6 +22692,9 @@
   </data>
   <data name="{0} short of {1}" xml:space="preserve">
     <value>{1}까지 {0}</value>
+  </data>
+  <data name="{0} show the row" xml:space="preserve">
+    <value>{0} 순위 보기</value>
   </data>
   <data name="{0} since {1}, {2} to {3}." xml:space="preserve">
     <value>{1}부터 {0}, {3}까지 {2}점 남았습니다.</value>
@@ -22000,6 +22771,9 @@
   <data name="{0} texts re-queued. They spend against the ceiling on the coming nights." xml:space="preserve">
     <value>{0}개 텍스트를 다시 대기열에 넣었어요. 앞으로의 밤에 상한 안에서 처리돼요.</value>
   </data>
+  <data name="{0} that day" xml:space="preserve">
+    <value>그날 {0}</value>
+  </data>
   <data name="{0} things to fix" xml:space="preserve">
     <value>수정할 항목 {0}개</value>
   </data>
@@ -22032,6 +22806,9 @@
   </data>
   <data name="{0} times today" xml:space="preserve">
     <value>오늘 {0}회</value>
+  </data>
+  <data name="{0} title" xml:space="preserve">
+    <value>칭호 {0}</value>
   </data>
   <data name="{0} titles" xml:space="preserve">
     <value>칭호 {0}개</value>
@@ -22077,6 +22854,12 @@
   </data>
   <data name="{0} to {1}, {2}." xml:space="preserve">
     <value>{0} ~ {1}, {2}.</value>
+  </data>
+  <data name="{0} today, by {1}." xml:space="preserve">
+    <value>{0}, 오늘 {1}의 기록입니다.</value>
+  </data>
+  <data name="{0} today." xml:space="preserve">
+    <value>오늘 {0}.</value>
   </data>
   <data name="{0} too early to call" xml:space="preserve">
     <value>개표 중 {0}명</value>
@@ -22159,6 +22942,12 @@
   <data name="{0} under your score, which stays" xml:space="preserve">
     <value>내 점수보다 {0} 낮음, 내 점수 유지</value>
   </data>
+  <data name="{0} upscore" xml:space="preserve">
+    <value>점수 갱신 {0}</value>
+  </data>
+  <data name="{0} upscores" xml:space="preserve">
+    <value>점수 갱신 {0}</value>
+  </data>
   <data name="{0} viewers watching" xml:space="preserve">
     <value>{0}명 시청 중</value>
   </data>
@@ -22209,6 +22998,12 @@
   </data>
   <data name="{0} would finish the set." xml:space="preserve">
     <value>{0}까지 밟으면 완성입니다.</value>
+  </data>
+  <data name="{0} yesterday, by {1}." xml:space="preserve">
+    <value>{0}, 어제 {1}의 기록입니다.</value>
+  </data>
+  <data name="{0} yesterday." xml:space="preserve">
+    <value>어제 {0}.</value>
   </data>
   <data name="{0} {1} chart passed in this session" xml:space="preserve">
     <value>이 세션에서 {1} 채보 {0}개 클리어</value>
@@ -22375,6 +23170,12 @@
   <data name="{0}, in {1} sessions." xml:space="preserve">
     <value>{0}, 세션 {1}번에 등장</value>
   </data>
+  <data name="{0}, its countries. The arrow keys go from one to the next" xml:space="preserve">
+    <value>{0}의 국가. 화살표 키로 하나씩 이동합니다</value>
+  </data>
+  <data name="{0}, its states. The arrow keys go from one to the next" xml:space="preserve">
+    <value>{0}의 주. 화살표 키로 하나씩 이동합니다</value>
+  </data>
   <data name="{0}, made smaller from {1}" xml:space="preserve">
     <value>{1}에서 {0}로 줄임</value>
   </data>
@@ -22407,6 +23208,9 @@
   </data>
   <data name="{0}, still open" xml:space="preserve">
     <value>{0}, 아직 도전 중</value>
+  </data>
+  <data name="{0}, the last by {1}" xml:space="preserve">
+    <value>{0}, 마지막은 {1}님</value>
   </data>
   <data name="{0}, the same backward." xml:space="preserve">
     <value>{0}, 거꾸로 읽어도 똑같습니다.</value>
@@ -22606,6 +23410,9 @@
   <data name="{0}?" xml:space="preserve">
     <value>{0}?</value>
   </data>
+  <data name="{0}d" xml:space="preserve">
+    <value>{0}일</value>
+  </data>
   <data name="{0}d ago" xml:space="preserve">
     <value>{0}일 전</value>
   </data>
@@ -22642,6 +23449,9 @@
   <data name="{0}th" xml:space="preserve">
     <value>{0}위</value>
   </data>
+  <data name="{0}w" xml:space="preserve">
+    <value>{0}주</value>
+  </data>
   <data name="{0} left" xml:space="preserve">
     <value>{0} 남음</value>
   </data>
@@ -22654,11 +23464,17 @@
   <data name="{0}–{1} NPS" xml:space="preserve">
     <value>{0}–{1} NPS</value>
   </data>
+  <data name="{0}’s page" xml:space="preserve">
+    <value>{0}님의 페이지</value>
+  </data>
   <data name="{0}’s site" xml:space="preserve">
     <value>{0}님의 사이트</value>
   </data>
   <data name="{0}’s tool" xml:space="preserve">
     <value>{0}님의 도구</value>
+  </data>
+  <data name="{0}’s top charts" xml:space="preserve">
+    <value>{0}님의 상위 채보</value>
   </data>
   <data name="~#{0} on the official board" xml:space="preserve">
     <value>공식 순위표 ~#{0}</value>
@@ -22677,6 +23493,9 @@
   </data>
   <data name="— optional" xml:space="preserve">
     <value>— 선택</value>
+  </data>
+  <data name="— reported by {0}" xml:space="preserve">
+    <value>— {0}님이 신고</value>
   </data>
   <data name="— Zelllooo" xml:space="preserve">
     <value>— Zelllooo</value>

@@ -128,6 +128,7 @@ else
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUserReader Users
+@inject FeatureGate Features
 @code {
     public enum LeaderboardScope
     {
@@ -254,8 +255,14 @@ else
             _myCommunities = communities
                 .Where(c => !c.IsRegional && c.CommunityName != WorldCommunity)
                 .Select(c => c.CommunityName).ToArray();
-            _regionalCommunities = communities.Where(c => c.IsRegional && !c.IsBigRegionOrState)
-                .Select(c => c.CommunityName).ToHashSet();
+            var countries = communities.Where(c => c.IsRegional && !c.IsBigRegionOrState);
+            if (Features.IsOn(FeatureToggle.CommunityMap))
+            {
+                var home = (await Users.GetUser(CurrentUser.User.Id))?.Country;
+                countries = countries.Where(c => c.CommunityName == home);
+            }
+
+            _regionalCommunities = countries.Select(c => c.CommunityName).ToHashSet();
             _community = InitialCommunity is { } asked && _myCommunities.Contains(asked)
                 ? asked
                 : _myCommunities.FirstOrDefault();
