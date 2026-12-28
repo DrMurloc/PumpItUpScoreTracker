@@ -10,7 +10,20 @@ public sealed class EveryPage : IAsyncLifetime
 {
     private const int Patience = 90_000;
     private const int MostPresses = 3;
-    private const string WentToWhatIsAroundIt = "button => !!window.landedOn && landedOn !== button && landedOn.contains(button) && !landedOn.closest('label')";
+    private const string OpenForAMomentOrAstray = """
+        () => {
+          if (window.wentAstray) return 'astray';
+          const now = performance.now(); window.openSince = document.querySelector(':modal, :popover-open') ? window.openSince ?? now : undefined;
+          return now - window.openSince > 400 ? 'open' : null;
+        }
+        """;
+    private const string NotesWhetherItGoesAstray = """
+        button => {
+          const topOf = () => button.getBoundingClientRect().top; let top = 0; window.wentAstray = false;
+          addEventListener('click', e => { top = topOf(); window.wentAstray = e.target !== button && e.target.contains(button) && !e.target.closest('label'); }, { capture: true, once: true });
+          addEventListener('toggle', e => { if (e.newState === 'closed') window.wentAstray = Math.abs(topOf() - top) > 1; }, true);
+        }
+        """;
 
     private static readonly int SideBySide = Math.Clamp(Environment.ProcessorCount, 4, 8);
     private static readonly SemaphoreSlim Room = new(SideBySide);
@@ -93,12 +106,13 @@ public sealed class EveryPage : IAsyncLifetime
 
     private static async Task PressAsync(IPage page, string button)
     {
-        await page.EvaluateAsync("addEventListener('click', e => { window.landedOn = e.target; }, true)");
         var pressed = await page.Locator(button).ElementHandleAsync();
         for (var tries = 0; tries < MostPresses; tries++)
         {
+            await pressed.ScrollIntoViewIfNeededAsync();
+            await pressed.EvaluateAsync(NotesWhetherItGoesAstray);
             await pressed.ClickAsync();
-            if (!await pressed.EvaluateAsync<bool>(WentToWhatIsAroundIt)) return;
+            if (await (await page.WaitForFunctionAsync(OpenForAMomentOrAstray)).JsonValueAsync<string>() == "open") return;
         }
     }
 
