@@ -56,12 +56,14 @@ public abstract class BuiltOnTestBase : ComponentTestBase
 
     protected void Debut(Chart chart, int place) => Nights.Earned(chart, HighlightFlags.FolderDebut, new HighlightDetail(FolderDebutOrdinal: place));
 
-    protected static T In<T>(string language, Func<T> read)
+    protected static T In<T>(string language, Func<T> read) => In(CultureInfo.GetCultureInfo(language), read);
+
+    protected static T In<T>(CultureInfo culture, Func<T> read)
     {
         var was = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+            CultureInfo.CurrentUICulture = culture;
             return read();
         }
         finally
