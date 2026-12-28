@@ -9,8 +9,9 @@
 {
     @((MarkupString)$"<script type=\"application/ld+json\">{_forSearchEngines}</script>")
 }
-<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" OfTheMonth="@Type" Flags="_flags" />
+<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" OfTheMonth="@Type" Recorded="@Recorded" Flags="_flags" />
 <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" />
+<RecordAScore @rendermode="RenderModes.Interactive" Mix="Mix" Theme="Shell.ThemeMix" />
 <NotYetFeatured @rendermode="RenderModes.Interactive" Mix="Mix" />
 
 @inject IMediator Mediator
@@ -38,6 +39,8 @@
     [Parameter] public string? Tab { get; set; }
 
     [Parameter] public string? Type { get; set; }
+
+    [Parameter] public string? Recorded { get; set; }
 
     protected override async Task OnInitializedAsync()
     {

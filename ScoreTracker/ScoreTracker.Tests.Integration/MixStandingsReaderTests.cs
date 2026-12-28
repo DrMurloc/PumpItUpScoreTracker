@@ -60,7 +60,7 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
     private EFPlayerStatsRepository Ratings() => new(_database, NewCache());
 
     private EFPhoenixRecordsRepository Scores() => new(_database, NewCache(), Mock.Of<IChartRepository>(),
-        new EFXXChartAttemptRepository(_database), Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(),
+        new EFXXChartAttemptRepository(_database, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(),
         new PeerScoreStore(_database));
 
     private Task GivenRatings(MixEnum mix, Guid userId, double pumbility, int passes = 20, double coOps = 0,

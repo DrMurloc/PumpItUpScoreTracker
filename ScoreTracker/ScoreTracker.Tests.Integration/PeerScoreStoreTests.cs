@@ -35,7 +35,7 @@ public sealed class PeerScoreStoreTests : IAsyncLifetime
 
     private EFPhoenixRecordsRepository Writer(PeerScoreStore? store = null) =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
-            Mock.Of<IChartRepository>(), new EFXXChartAttemptRepository(_fixture.DbContextFactory),
+            Mock.Of<IChartRepository>(), new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())),
             Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(), store ?? Store());
 
     [Fact]

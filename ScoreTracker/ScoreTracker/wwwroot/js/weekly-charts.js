@@ -5,9 +5,14 @@
   const page = document.querySelector('.wk-page'), who = page.querySelector('.wk-who'), groups = JSON.parse(who?.dataset.groups ?? '[]'), chips = [...who?.querySelectorAll('a.piu-chip') ?? []];
   const tabs = [...page.querySelectorAll('.wk-line .piu-tabs > a')], panes = [...page.querySelectorAll('[data-pane]')], tabOf = link => new URL(link.href).searchParams.get('tab') ?? WEEK, isOf = (pane, to) => pane.dataset.pane.split(' ').includes(to), lastWeek = page.querySelector('.wk-last');
   const month = page.querySelector('.wk-month'), months = [...page.querySelectorAll('[data-deck=month]')], monthKeys = [...months[0]?.querySelectorAll('.key') ?? []], monthOpen = () => monthKeys.findIndex(key => key.getAttribute('aria-selected') === 'true');
-  let live = null, open = boards?.dataset.open, picked = chips.findIndex(chip => chip.hasAttribute('aria-current')), tab = WEEK, ofTheMonth = monthOpen(), written; const drawnFor = picked;
+  const root = document.documentElement;
+  let live = null, form = null, { recorded } = page.dataset, open = boards?.dataset.open, picked = chips.findIndex(chip => chip.hasAttribute('aria-current')), tab = WEEK, ofTheMonth = monthOpen(), written; const drawnFor = picked;
   for (const link of tabs) if (link.hasAttribute('aria-current')) tab = tabOf(link);
-  window.weeklyCharts = { register(piece) { live = piece; document.documentElement.setAttribute('data-week-ready', ''); } };
+  window.weeklyCharts = {
+    register(piece) { live = piece; root.setAttribute('data-week-ready', ''); },
+    records(piece) { form = piece; root.setAttribute('data-record-ready', ''); if (recorded) piece.invokeMethodAsync('Say', recorded); recorded = ''; },
+    recorded(what) { const at = new URL(addressOf(open)); at.searchParams.set('recorded', what); history.replaceState(history.state, '', at.href); setTimeout(() => location.reload()); }
+  };
 
   const withPick = at => {
     const pick = picked < 0 ? null : new URL(chips[picked].href).searchParams;
@@ -15,7 +20,7 @@
     return at;
   };
   const addressOf = chart => {
-    const at = withPick(new URL(location.href)); at.hash = ''; at.searchParams.delete('pool'); if (chart) at.searchParams.set('chart', chart);
+    const at = withPick(new URL(location.href)); at.hash = ''; for (const once of ['pool', 'recorded']) at.searchParams.delete(once); if (chart) at.searchParams.set('chart', chart);
     if (tab === WEEK) at.searchParams.delete('tab'); else at.searchParams.set('tab', tab);
     const type = tab === MONTH ? monthKeys[ofTheMonth].dataset.key : COMBINED; if (type === COMBINED) at.searchParams.delete('type'); else at.searchParams.set('type', type); return at.href;
   };
@@ -63,13 +68,15 @@
     next?.focus({ preventScroll: true });
   });
   const light = row => {
-    if (!row) return; row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (!row) return; row.style.position = 'static'; row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); row.style.position = '';
     row.dataset.lit = ''; setTimeout(() => { row.removeAttribute('data-lit'); }, LIT); (row.querySelector('a.piu-player') ?? row.closest('.lies').querySelector('h2 a')).focus({ preventScroll: true });
   };
   const goTo = news => {
     const to = new URL(news.href), chart = to.searchParams.get('chart'); show(chart); turn(WEEK);
     requestAnimationFrame(() => light(byId(`week-${chart}`).querySelectorAll('.piu-board > .row')[to.hash.slice(1)]));
   };
+  history.scrollRestoration = recorded === undefined ? 'auto' : 'manual';
+  if (recorded !== undefined) addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => light(byId(`week-${open}`).querySelector('.piu-board > .row[data-mark=you]:not(.pinned)'))));
   const goToCounted = (link, e) => {
     const chart = new URL(link.href).searchParams.get('chart'); if (!chart && !live) return; e.preventDefault();
     if (chart) { show(chart); turn(WEEK); } else live.invokeMethodAsync('OpenChart', link.dataset.chart);
@@ -118,9 +125,9 @@
     if (at('[data-everyone]') && PIU.isPlain(e)) { e.preventDefault(); pick(0); chips[0].focus({ preventScroll: true }); }
     if (counted && PIU.isPlain(e)) goToCounted(counted, e); else if (news && PIU.isPlain(e)) { e.preventDefault(); goTo(news); } else if (at(`${DECK} .key`)) turn(WEEK);
     if (by) walk(by.dataset.walk); else if (at('#wk-all .key')) all.close();
+    if (record) form?.invokeMethodAsync('Open', record.dataset.record, record.dataset.daily !== undefined);
     if (!live) return;
-    if (record) live.invokeMethodAsync('OpenRecord', record.dataset.record, record.dataset.daily !== undefined);
-    else if (at('[data-rotate]')) live.invokeMethodAsync('OpenRotate');
+    if (at('[data-rotate]')) live.invokeMethodAsync('OpenRotate');
     else if (name && !e.defaultPrevented && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) { e.preventDefault(); live.invokeMethodAsync('OpenChart', name.closest('[data-chart]').dataset.chart); }
   });
 })();

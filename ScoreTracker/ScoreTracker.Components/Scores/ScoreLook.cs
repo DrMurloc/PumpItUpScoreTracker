@@ -4,11 +4,11 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Components;
 
-internal sealed record ScoreLook(MixEnum Mix, ScoreEntry? Before, ScoreKeep Keep, bool IsBroken, string? Error, bool IsAsked)
+internal sealed record ScoreLook(MixEnum Mix, ScoreEntry? Before, ScoreKeep Keep, bool KeepsThePass, bool IsBroken, string? Error, bool IsAsked)
 {
     public int? Best => Before is { Number: { } number } && (Keep != ScoreKeep.Typed || !Before.Result.IsBroken) ? number : null;
 
-    public bool ReplacesAPass => Before is { Result.IsBroken: false };
+    public bool ReplacesAPass => !KeepsThePass && Before is { Result.IsBroken: false };
 
     public PhoenixLetterGrade? GradeOf(TypedScore typed) => typed.Nearest is { } number ? PhoenixScore.From(number).LetterGradeFor(Mix) : null;
 
