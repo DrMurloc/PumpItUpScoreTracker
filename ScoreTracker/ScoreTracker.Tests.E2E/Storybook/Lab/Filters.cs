@@ -25,6 +25,9 @@ public sealed class Filters : ComponentBase, IDisposable
     [Parameter]
     public string Starts { get; set; } = Empty;
 
+    [Parameter]
+    public int AnswersAfter { get; set; }
+
     protected override void OnInitialized() => _filter = Starts;
 
     protected override void OnAfterRender(bool firstRender)
@@ -52,7 +55,11 @@ public sealed class Filters : ComponentBase, IDisposable
         builder.AddMarkupContent(8, """<button id="after">After</button><div style="height:3000px"></div>""");
     }
 
-    private static Func<FilterQuestion, CancellationToken, Task<FilterHelp>> Ask => SampleHelp.AnswerAsync;
+    private Func<FilterQuestion, CancellationToken, Task<FilterHelp>> Ask => AnswersAfter == 0 ? SampleHelp.AnswerAsync : async (question, token) =>
+    {
+        await Task.Delay(AnswersAfter, token);
+        return await SampleHelp.AnswerAsync(question, token);
+    };
 
     private IEnumerable<(string Setting, object? Value)> Settings(bool hasAMap)
     {

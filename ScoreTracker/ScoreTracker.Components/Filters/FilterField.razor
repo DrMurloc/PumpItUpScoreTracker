@@ -96,6 +96,7 @@
     private const int MostMends = 3;
     private const int WithoutTheCondition = -1;
     private const int MostWithWords = 4;
+    private const int MostLetters = 4000;
 
     private static readonly FilterHelp Nothing = new("", []);
 
@@ -116,6 +117,7 @@
     private int _number;
     private int _answers;
     private int _at;
+    private int _running;
     private bool _isIn;
     private FilterHelp? _help;
     private FilterQuestion _question = new("", null);
@@ -186,7 +188,16 @@
     [Says("For a page’s own button: runs what stands there. False when it doesn’t run, and then the field says why and has the caret.")]
     public async Task<bool> RunAsync()
     {
-        if (!await AskAsync(new FilterQuestion(_text, _question.Caret ?? _text.Length) { Wish = FilterWish.Run, Finger = _question.Finger, Recent = _recent })) return false;
+        _running++;
+        try
+        {
+            if (!await AskAsync(new FilterQuestion(_text, _question.Caret ?? _text.Length) { Wish = FilterWish.Run, Finger = _question.Finger, Recent = _recent })) return false;
+        }
+        finally
+        {
+            _running--;
+        }
+
         if (Now.IsWhole) await RunsAsync();
         else Tell(goesOn: true);
         StateHasChanged();
@@ -214,11 +225,13 @@
             return;
         }
 
+        CutToTheMost(asked);
         var mended = asked.Mended is { } which ? MendAt(which) : null;
         var opens = asked.Fields == true && _search == null;
         if (asked.Text != _text) (_did, _ran) = (mended?.Words, null);
         if (asked.Fields != null) (_search, _opened) = (asked.Fields == true ? _search ?? WordAt(asked) : null, null);
         (_number, _isIn) = (asked.Number, asked.Caret != null);
+        if (_running > 0 && asked.Leaves && asked.Text == _text) return;
         var told = SayAsync(asked.Text);
         var isAnswered = await AskAsync(new FilterQuestion(asked.Text, asked.Caret)
         {
@@ -228,6 +241,14 @@
         if (isAnswered) await (asked.Wish == FilterWish.Run && Now.IsWhole ? RunsAsync(RunBy.Enter) : asked.Leaves ? LeaveAsync(asked) : HearWhatItWroteAsync());
         if (isAnswered && asked is { Wish: FilterWish.Run, IsLaid: true } && Now.IsWhole) _isIn = false;
         await told;
+    }
+
+    private static void CutToTheMost(FilterAskedEventArgs asked)
+    {
+        if (asked.Text.Length > MostLetters) asked.Text = asked.Text[..MostLetters];
+        (asked.Caret, asked.From, asked.To) = (Within(asked.Caret), Within(asked.From), Within(asked.To));
+
+        int? Within(int? place) => place is { } at ? Math.Clamp(at, 0, asked.Text.Length) : null;
     }
 
     private Task HearWhatItWroteAsync()

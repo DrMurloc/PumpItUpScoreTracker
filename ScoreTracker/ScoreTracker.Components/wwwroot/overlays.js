@@ -95,9 +95,9 @@
   addEventListener('popstate', e => {
     const from = here, was = own; look(); if (was === here || own && own === from || turnsPage?.()) e.stopImmediatePropagation();
     if (own) return; setTimeout(() => { if (!beneath()) history.scrollRestoration = 'auto'; });
-    const d = openDialog(), on = topmost(), had = stepped; stepped = false; if (had && on) { on.leaves(); step(); return; } if (!d && was === here && PIU.holdsBack()) { PIU.askOnBack(() => history.back()); return; }
+    const d = openDialog(), on = topmost(), had = stepped; stepped = false; if (had && on) { stepped = true; on.leaves(); if (stepped) history.forward(); return; } if (!d && was === here && PIU.holdsBack()) { PIU.askOnBack(() => history.back()); return; }
     if (!had || !d) { if (was === here) history.back(); return; }
-    leave(d); if (d.open) step();
+    leave(d); if (lying().length) { stepped = true; history.forward(); } else if (d.open) step();
   });
 
   const beside = (d, e) => { const at = d.getBoundingClientRect(); return e.clientX < at.left || e.clientX > at.right || e.clientY < at.top || e.clientY > at.bottom; };

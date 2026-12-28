@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Threading.Channels;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -105,21 +106,19 @@ public sealed class FilterFieldTests : ComponentTestBase
     [Trait("Verifies", "CHOOSE-015")]
     public async Task ANewerQuestionCancelsTheOlderOneAndItsAnswerNeverShows()
     {
-        var waiting = new List<(FilterQuestion Question, CancellationToken Token, TaskCompletionSource<FilterHelp> Answer)>();
-        var field = Draw((question, token) =>
-        {
-            var answer = new TaskCompletionSource<FilterHelp>();
-            waiting.Add((question, token, answer));
-            return answer.Task;
-        });
-        await waiting[0].Answer.SetAndSettleAsync(SampleHelp.Answer(waiting[0].Question));
+        var held = new HeldQuestions();
+        var field = Draw(held.AskAsync);
+        (await held.NextAsync()).Answer();
 
         var first = AskAsync(field, "bpm >= 18", 9);
+        var older = await held.NextAsync();
         var second = AskAsync(field, "bpm >= 180", 10);
-        Assert.Equal((true, false), (waiting[1].Token.IsCancellationRequested, waiting[2].Token.IsCancellationRequested));
-        await waiting[2].Answer.SetAndSettleAsync(SampleHelp.Answer(waiting[2].Question));
-        await waiting[1].Answer.SetAndSettleAsync(SampleHelp.Answer(waiting[1].Question));
-        await Task.WhenAll(first, second);
+        var newer = await held.NextAsync();
+        Assert.Equal((true, false), (older.Token.IsCancellationRequested, newer.Token.IsCancellationRequested));
+        newer.Answer();
+        await second;
+        older.Answer();
+        await first;
 
         Assert.Equal("1,680 charts", field.Find(".f-count").TextContent);
         Assert.Equal(2, Answer(field).GetProperty("number").GetInt32());
@@ -315,20 +314,16 @@ public sealed class FilterFieldTests : ComponentTestBase
     [Fact]
     public async Task ATextFromThePageStandsThereBeforeItsAnswerAndAQuestionFromBeforeItIsDropped()
     {
-        var waiting = new List<(FilterQuestion Question, TaskCompletionSource<FilterHelp> Answer)>();
-        var field = Draw((question, _) =>
-        {
-            waiting.Add((question, new TaskCompletionSource<FilterHelp>()));
-            return waiting[^1].Answer.Task;
-        }, S20);
-        await waiting[0].Answer.SetAndSettleAsync(SampleHelp.Answer(waiting[0].Question));
+        var held = new HeldQuestions();
+        var field = Draw(held.AskAsync, S20);
+        (await held.NextAsync()).Answer();
         Assert.Equal((S20, "1"), (field.Find(".piu-filterfield").GetAttribute("data-stands"), field.Find(".piu-filterfield").GetAttribute("data-puts")));
 
         field.SetParametersAndRender(parameters => parameters.Add(each => each.Value, "level = S21"));
         await AskAsync(field, "level = S20 a", 13, put: 1);
 
         Assert.Equal(("level = S21", "2"), (field.Find(".piu-filterfield").GetAttribute("data-stands"), field.Find(".piu-filterfield").GetAttribute("data-puts")));
-        Assert.Equal(["level = S20", "level = S21"], waiting.Select(each => each.Question.Text));
+        Assert.Equal(["level = S20", "level = S21"], _asked.Select(question => question.Text));
         Assert.Empty(_heard);
         Assert.Equal(S20, field.Find("textarea").GetAttribute("value"));
     }
@@ -375,6 +370,62 @@ public sealed class FilterFieldTests : ComponentTestBase
         Assert.True(Answer(field).GetProperty("goesOn").GetBoolean());
         Assert.Equal((22, 0, " ", 23), Change(field));
         Assert.Empty(runs);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHOOSE-015")]
+    [InlineData("bpm >= 180", true)]
+    [InlineData("level = S20 and passed", false)]
+    public async Task WhoeverLeavesByPressingThePagesButtonDoesntTakeItsAnswerAway(string text, bool runs)
+    {
+        var held = new HeldQuestions();
+        var field = Draw((question, token) => question.Wish == FilterWish.Run ? held.AskAsync(question, token) : SampleHelp.AnswerAsync(question, token));
+        await AskAsync(field, text, text.Length);
+
+        var ran = field.InvokeAsync(field.Instance.RunAsync);
+        var question = await held.NextAsync();
+        await AskAsync(field, text, null, leaves: true);
+        Assert.False(question.Token.IsCancellationRequested);
+        Assert.Equal(FilterWish.Run, _asked[^1].Wish);
+        question.Answer();
+
+        Assert.Equal(runs, await ran);
+        Assert.Equal((_number, runs, !runs), (Answer(field).GetProperty("number").GetInt32(), Answer(field).TryGetProperty("ran", out _), Answer(field).TryGetProperty("goesOn", out _)));
+        await AskAsync(field, text, null, leaves: true);
+        Assert.Equal(FilterWish.Fits, _asked[^1].Wish);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHOOSE-015")]
+    public async Task AnotherTextThanTheOneThatRunsIsAskedAboutAlsoByWhoeverLeaves()
+    {
+        var held = new HeldQuestions();
+        var field = Draw((question, token) => question.Wish == FilterWish.Run ? held.AskAsync(question, token) : SampleHelp.AnswerAsync(question, token));
+        await AskAsync(field, "bpm >= 18", 9);
+
+        var ran = field.InvokeAsync(field.Instance.RunAsync);
+        var question = await held.NextAsync();
+        await AskAsync(field, "bpm >= 180", null, leaves: true);
+        Assert.True(question.Token.IsCancellationRequested);
+        question.Answer();
+
+        Assert.False(await ran);
+        Assert.Equal("1,680 charts", field.Find(".f-count").TextContent);
+    }
+
+    [Fact]
+    public async Task AQuestionHoldsFourThousandLettersAtMostAndItsPlacesLieInThem()
+    {
+        var field = Draw();
+
+        await AskAsync(field, new string('x', 30_000), 16_000, pressed: (3_990, 5_000));
+
+        Assert.Equal((4_000, 4_000, new FilterPlace(3_990, 4_000)), (_asked[^1].Text.Length, _asked[^1].Caret, _asked[^1].Pressed));
+        Assert.Equal(4_000, _heard[^1].Length);
+        await AskAsync(field, "level", -1, pressed: (-2, 9));
+        Assert.Equal((0, new FilterPlace(0, 5)), (_asked[^1].Caret, _asked[^1].Pressed));
+        await AskAsync(field, "level", null);
+        Assert.Equal((null, null), (_asked[^1].Caret, _asked[^1].Pressed));
     }
 
     [Fact]
@@ -468,13 +519,22 @@ public sealed class FilterFieldTests : ComponentTestBase
     private static JsonElement Answer(IRenderedComponent<FilterField> field) => JsonDocument.Parse(field.Find(".piu-filterfield").GetAttribute("data-answer")!).RootElement;
 
     private static (int From, int Cut, string? Letters, int Caret) Change(IRenderedComponent<FilterField> field) => (Answer(field).GetProperty("from").GetInt32(), Answer(field).GetProperty("cut").GetInt32(), Answer(field).GetProperty("letters").GetString(), Answer(field).GetProperty("caret").GetInt32());
-}
 
-internal static class Settling
-{
-    public static async Task SetAndSettleAsync<T>(this TaskCompletionSource<T> source, T result)
+    private sealed class HeldQuestions
     {
-        source.SetResult(result);
-        await Task.Yield();
+        private static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(30);
+
+        private readonly Channel<HeldQuestion> _asked = System.Threading.Channels.Channel.CreateUnbounded<HeldQuestion>();
+
+        public Task<FilterHelp> AskAsync(FilterQuestion question, CancellationToken token)
+        {
+            var answer = new TaskCompletionSource<FilterHelp>();
+            _asked.Writer.TryWrite(new HeldQuestion(token, () => answer.SetResult(SampleHelp.Answer(question))));
+            return answer.Task;
+        }
+
+        public Task<HeldQuestion> NextAsync() => _asked.Reader.ReadAsync().AsTask().WaitAsync(LongerThanItEverTakes);
     }
+
+    private sealed record HeldQuestion(CancellationToken Token, Action Answer);
 }
