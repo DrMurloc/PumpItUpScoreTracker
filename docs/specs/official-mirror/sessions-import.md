@@ -47,8 +47,10 @@ and "Import" otherwise.
 | The last run | The bar |
 |---|---|
 | finished | "Last import {date}", "Last import just now" while the page that ran it is open, and "{n} scores from the card {game tag}." |
-| finished, on this page, having saved nothing | "Nothing new" and "No new scores on {the official site}." |
+| finished, on this page, having brought no play | "Nothing new" and "No new scores on {the official site}." |
+| a deep scan the site had no room for, on this page | what CHECK-007 says |
 | the official site turned the sign-in away | "Invalid username or password." and that the site did not take the saved password |
+| the account has no game profile, on this page | "Your account is not associated with a game profile yet. Play a game on your account first, then try again."; once the page is loaded again, the row above |
 | the official site failed | that the site stopped answering, and "Nothing was lost. Try again in a few minutes." |
 | PIU Scores failed | "PIU Scores hit an error finishing your last import." and "The error is logged and your existing scores are untouched. Try again shortly." |
 | a restart closed it, or it has no ending and isn't running | "The last import was cut short" and "Everything it saved is already in. Importing again picks up the rest." |
@@ -69,7 +71,8 @@ one it MUST open the login over the page: username, password, "Remember my passw
 and an Import that MUST stay off until both are typed. A login the official site does not take MUST say "Invalid
 username or password." in the form and keep what was typed; once it is taken, the form MUST close, and the password
 MUST be remembered only when the box is ticked. An import that may not start (see IMPORT-010) MUST say why in the bar,
-"You can import again in {0} min." or "An import is already running.", before any login is asked for.
+"You can import again in {0} min." or, for as long as it runs, "An import is already running.", before any login is
+asked for.
 
 #### Scenario: a remembered password
 - **GIVEN** PlayerFour's device remembers their PIUGAME password
@@ -85,7 +88,8 @@ MUST be remembered only when the box is ticked. An import that may not start (se
 From the press until the import ends the page MUST say where it is, in the page's language, as the table says, with
 "You can leave this page, it runs on by itself." and a bar as long as the part that is saved. The session shown before
 MUST step back: its towers dark but for what was passed by then, its numbers marked "Before this import", and nothing
-of it to be pressed.
+of it to be pressed. A Score check's later steps are CHECK-014's; while it counts and no score is in, the headline
+MUST say "Importing".
 
 | The import | The bar | In the place of the headline |
 |---|---|---|
@@ -117,8 +121,14 @@ all on within two seconds.
 When the import has saved its last score the page MUST show the session that holds them, as SESSION-008 has it while
 what they moved is being worked out, and MUST show that as soon as it is known (see SESSION-009): the numbers count up
 from what they were, and the cards come in. An import that began within eight hours of the session before is part of
-it (see UNDO-004), so the session shown MUST then hold both. An import that saved nothing MUST leave the page as it
-was before the press.
+it (see UNDO-004), so the session shown MUST then hold both. An import that saved no better score MUST show the
+session of its plays all the same, and one that brought no play MUST leave the page as it was before the press.
+
+#### Scenario: an evening of breaks
+- **GIVEN** PlayerSeven's import brings eleven plays of tonight, all of them breaks or lower passes
+- **WHEN** it's done
+- **THEN** the page shows tonight's session with its 11 plays
+- **AND** the bar says "Last import just now"
 
 #### Scenario: the second import of an evening
 - **GIVEN** PlayerSeven imported 30 scores at 21:00, and their import at 23:00 saves 12 more
@@ -138,14 +148,21 @@ screen reader when a run starts, when it has saved everything, and when it ends.
 
 ### Requirement: SESSIMP-008 Leaving stops nothing, and coming back finds it
 An import MUST go on when its page is closed or left (see IMPORT-008). A Sessions page the player opens while an
-import of theirs runs on the mix in view, from wherever it was started, MUST show it running, with the scores saved so
-far as its lights, from the first step it hears of. An import started on the page MUST show in the menu's import and
-an Import Scores widget as one started there does (see MENUIMP-011, QUICKREC-012).
+import of theirs runs on the mix in view, from wherever it was started, MUST show it running at once, with the scores
+saved so far as its lights. One that ends without the page being told MUST be let go within seconds: the page then
+shows what it saved, and the bar what SESSIMP-002 says. An import started on the page MUST show in the menu's import
+and an Import Scores widget as one started there does (see MENUIMP-011, QUICKREC-012).
 
 #### Scenario: started in the menu
 - **GIVEN** PlayerNine started an import from the menu on `/Charts`, and it has saved 20 of 41
 - **WHEN** they open their Sessions page
 - **THEN** the 20 are on in the towers, and the bar goes on counting to 41
+
+#### Scenario: a login refused somewhere else
+- **GIVEN** PlayerNine pressed Import in the menu with a password the official site doesn't take
+- **WHEN** they open their Sessions page in another tab before the site has answered
+- **THEN** the page shows an import running
+- **AND** within seconds of the answer their last session stands there again, and Import can be pressed
 
 ### Requirement: SESSIMP-009 A page without a first session
 On Phoenix and Phoenix 2 the own page of a player with no session on any mix MUST say "Import your scores" and "Every

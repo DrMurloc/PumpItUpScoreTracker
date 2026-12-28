@@ -98,15 +98,18 @@ picked, and no other mix's page MUST offer it. The app's name MUST read the same
 The card an import reads MUST be chosen as the table says, the cards always listed from the official site of the mix
 the import reads, and every import from the page that reads a card MUST keep that card, with its game tag, on the
 account (see ACCOUNT-014) as the card later imports start from. When the card chosen is not the account's active card
-on the official site, the import MUST make it the active card there before it reads. The cards a sign-in on a mix
-finds MUST be kept with the account until the next one, so that another can be chosen while a password is remembered.
+on the official site, the import MUST make it the active card there before it reads. The cards a login typed on the
+Sessions page finds on a mix MUST be kept with the account until the next one, so that another can be chosen while a
+password is remembered.
 
 | The account has | Pressing Import |
 |---|---|
 | no card kept yet, one card on the official site | imports that card |
 | no card kept yet, several cards | imports nothing: selects the active card in a list, and says "Choose a game card, then press Import again." |
+| no card kept, and the password is remembered | imports the active card, and keeps none |
 | a card chosen in the list | imports that card |
-| a kept card | imports that card; "Game card" in Import options offers the cards found at the last sign-in |
+| a kept card | imports that card; "Game card" in Import options offers the cards the last typed login found |
+| a kept card that is not among those a typed login finds | the same as with no card kept |
 
 #### Scenario: two cards on a first import
 - **GIVEN** PlayerFive's PIUGAME account holds the cards FIVEMAIN, the active one, and FIVEALT, and no card is kept on their account

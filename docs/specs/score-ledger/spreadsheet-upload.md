@@ -37,9 +37,10 @@ SHEET-009) MUST show in that same place.
 ### Requirement: SHEET-002 The columns a scores spreadsheet carries
 An uploaded file MUST be read as CSV text whatever its type, its first row naming the columns, and MUST carry the
 columns `Song`, `Difficulty`, `Score` and `Plate`, checked in that order; the first one missing MUST stop the upload
-with a message, in English in every locale, before any row is read. `IsBroken` MUST be optional, and any other
-column - `LetterGrade`, `RecordedDate`, the example's notes, the failures file's `Error` - MUST be ignored. A file
-that begins with a byte-order mark MUST read the same as one that does not.
+with a message, in the page's language in Import options and in English on Rise's Import Scores page, before any row
+is read. `IsBroken` MUST be optional, and any other column - `LetterGrade`, `RecordedDate`, the example's notes, the
+failures file's `Error` - MUST be ignored. A file that begins with a byte-order mark MUST read the same as one that
+does not.
 
 | Column missing | The message |
 |---|---|
@@ -99,13 +100,20 @@ older script files carry still find their song.
 - **THEN** the row is read as a score on Witch Doctor #1
 
 ### Requirement: SHEET-005 A file over 10 MB or one that cannot be read is refused
-A file over 10 MB MUST be refused with "File cannot be larger than 10 MB" before it is read, and a file that fails
-to read for any reason SHEET-002 and SHEET-003 do not name MUST be refused with "There was an unknown error while
-parsing the file"; either way the upload MUST return to where it started with nothing parsed.
+A file over 10 MB MUST be refused before it is read, in Import options with "That's {its size}. The most is 10 MB."
+and on Rise's Import Scores page with "File cannot be larger than 10 MB", and a file that fails to read for any reason
+SHEET-002 and SHEET-003 do not name MUST be refused with "There was an unknown error while parsing the file"; either
+way nothing MUST be parsed, and another file can be picked.
 
 #### Scenario: an oversized file
-- **GIVEN** PlayerSix picks a file of 12 MB
-- **WHEN** the upload starts
+- **GIVEN** PlayerSix's mix in view is Phoenix 2
+- **WHEN** they pick a file of 12 MB in Import options
+- **THEN** the page says "That's 12.0 MB. The most is 10 MB."
+- **AND** another file can be picked
+
+#### Scenario: an oversized file on Rise
+- **GIVEN** PlayerSix's mix in view is Rise
+- **WHEN** they pick a file of 12 MB on the Import Scores page
 - **THEN** the page says "File cannot be larger than 10 MB"
 - **AND** Download Example and Upload CSV are offered again
 
@@ -175,7 +183,7 @@ BATCH-006).
 
 | How it ends | What the page shows |
 |---|---|
-| every row to save saved, no row failed to parse | "All charts you uploaded were successfully updated!" and Restart |
+| every row to save saved, no row failed to parse | in Import options how many scores were saved from the file, and the options close; on Rise's Import Scores page "All charts you uploaded were successfully updated!" and Restart |
 | every row to save saved, some rows failed to parse | "Some rows couldn't be imported. Download the failures, fix them, and re-upload." with Download Failures and Restart |
 | Cancel | the rows not yet reached are not saved, and the upload returns to where it started |
 | a row fails to save | the rows after it are not saved, and the page shows the error bar (see PAGE-008) |

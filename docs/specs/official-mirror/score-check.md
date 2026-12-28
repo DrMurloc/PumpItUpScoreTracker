@@ -42,8 +42,9 @@ allowance under its own button (see CHECK-005).
 ### Requirement: CHECK-002 The buttons need a password and a free page
 The panel's buttons MUST use the PIUGAME password saved on this device. With none saved, a press MUST open the login
 (see SESSIMP-003), and its Import MUST run what was pressed. Both buttons MUST be off while an official import of the
-player's runs, and Deep scan MUST also be off while the account has no deep scans left (see CHECK-005). A press that
-starts a run MUST close Import options, and the import's bar MUST show its progress (see CHECK-014).
+player's runs, and Deep scan MUST also be off while the account has no deep scans left (see CHECK-005). A press MUST
+close Import options, whether a run starts or not, and the import's bar MUST show its progress (see CHECK-014) or why
+none started (see CHECK-004).
 
 | State | Import and check | Deep scan |
 |---|---|---|
@@ -106,19 +107,19 @@ Each account MUST have a monthly allowance of deep scans, and a new account MUST
 scan MUST be spent only once its sign-in at the official site has succeeded, so a refused press (see CHECK-004) costs
 nothing, and two presses racing for the account's last deep scan MUST spend it once and refuse the other. Under Deep
 scan the panel MUST show "{0} left this month" while any are left and "None left, next on {0}" when none are, the date
-being the first day of next month; the count MUST be read when the panel loads and updated by every press.
+being the first day of next month; the count MUST be read each time Import options opens.
 
 #### Scenario: after the last deep scan
 - **GIVEN** PlayerOne spent their last deep scan of November 2026, and it has finished
 - **WHEN** they open Import options
 - **THEN** Deep scan is disabled
-- **AND** the panel shows "None left, next on" 2026-12-01, written as the page's language writes a short date
+- **AND** the panel shows "None left, next on 1 December", the day and its month as the page's language writes them
 
 #### Scenario: a mistyped password
 - **GIVEN** PlayerOne has one deep scan left, and types a password the official site refuses
 - **WHEN** they press Deep scan
 - **THEN** nothing starts
-- **AND** the panel still shows "1 left this month"
+- **AND** Import options, opened again, still show "1 left this month"
 
 ### Requirement: CHECK-006 The allowance refills on the first of each month
 Where recurring jobs are not parked (`PreventRecurringJobs`), `reset-deep-scans` MUST run at 00:00 UTC on the first
@@ -248,8 +249,8 @@ site lacks.
 - **THEN** the score stays 975,000
 
 ### Requirement: CHECK-014 While a run works
-From the press until the run ends the import's bar MUST say where it is, in the page's language, as the table says;
-leaving the page MUST NOT stop the run.
+From the press until the run ends the import's bar MUST say where it is, in the page's language, as the table says, a
+step from its first level or page on and until then the step before; leaving the page MUST NOT stop the run.
 
 | While | The bar shows |
 |---|---|

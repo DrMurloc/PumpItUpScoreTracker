@@ -68,7 +68,7 @@ except that a row of Upload XX Scores with no letter grade deletes the record ho
 |---|---|---|
 | The Record Score form (see RECORD-005) | overwrites | overwrites |
 | `POST api/phoenixScores`, on Phoenix and Phoenix 2 (see RECORD-012) | overwrites; keeps the best when `KeepBestStats=true` | not offered |
-| The spreadsheet upload on Import Scores (see SHEET-007, SHEET-008) | a passing row overwrites; a broken row keeps the best | - |
+| The spreadsheet upload, in Import options or on Rise's Import Scores page (see SHEET-007, SHEET-008) | a passing row overwrites; a broken row keeps the best | - |
 | Upload XX Scores (see XXUP-010) | - | keeps the best; overwrites while "Let this file replace my records" is on; a row with no letter grade deletes the record either way |
 | An official import, on Phoenix and Phoenix 2 | keeps the best | not offered |
 | `POST api/v2/players/me/plays` (see PLAYAPI-014) | keeps the best | not offered |
@@ -143,9 +143,9 @@ come as the table says, where the player's choice is the one BEST-009 keeps.
 
 | Way in | Whether it applies |
 |---|---|
-| An import from Import Scores, and Import and check or a deep scan from its Score check | the player's choice, else the mix's default |
+| An import from the Sessions page, and Import and check or a deep scan from its Score check | the player's choice, else the mix's default |
 | The Import Scores widget on the home page | the player's choice, else the mix's default, read when Import is pressed (see QUICKREC-009) |
-| The spreadsheet upload on Import Scores | the player's choice, else the mix's default; a broken row is skipped while it does not apply (see SHEET-008) |
+| The spreadsheet upload, in Import options or on Rise's Import Scores page | the player's choice, else the mix's default; a broken row is skipped while it does not apply (see SHEET-008) |
 | `POST api/v2/players/me/plays` | the request's `recordBrokenAsBest` (see PLAYAPI-001), else the mix's default; the player's choice is not read |
 | `POST api/phoenixScores/import` | the request's `IncludeBroken`, else off; the player's choice is not read |
 | The Record Score form and `POST api/phoenixScores` | not asked: a broken score is taken as given (see BEST-003) |

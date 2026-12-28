@@ -79,7 +79,7 @@ one else's runs MUST be listed.
 
 | Part | Shows |
 |---|---|
-| when | the date and time the run started, written the way the page's language writes them |
+| when | the date and time the run started, written the way the page's language writes them; "Just now" for the one that just ended on this page |
 | what | `Import`, `Import and check` or `Deep scan`, and the mix's name |
 | how it ended | `Finished`, the official site's name, `Sign-in refused`, `PIU Scores`, or `Unfinished` for a run with no ending or one the startup pass closed |
 | how long | after a finished run how long it lasted, as minutes:seconds, or hours:minutes:seconds from an hour up; nothing while it has no ending |

@@ -12,11 +12,11 @@ records, so a player who kept those grades in a spreadsheet brings them in on `/
 difficulty, letter grade, broken and an optional score, read against the legacy mix the player picks. The page shows
 what parsed and what failed, saves on the player's word, and hands the failed rows back as a file to fix and upload
 again. By default a row can only raise a record; the player can switch that off and let the file replace their
-records, and a row with no letter grade deletes the record on its chart. This is one of the ways scores come onto
-PIU Scores: typing one in with the Record Score form, the spreadsheet upload on the Import Scores page for the
-Phoenix-scored mixes, the official import from a PIUGAME account, and the Plays API each have their own specs, as do
-the record a row becomes, how the site's CSV downloads are written and what changed for a chart between two mixes (see
-MIXDIFF-001).
+records, and a row with no letter grade deletes the record on its chart. This is one of the ways scores come onto PIU
+Scores: typing one in with the Record Score form, the spreadsheet upload for the Phoenix-scored mixes in Import
+options or on Rise's Import Scores page, the official import from a PIUGAME account, and the Plays API each have their
+own specs, as do the record a row becomes, how the site's CSV downloads are written and what changed for a chart
+between two mixes (see MIXDIFF-001).
 
 ## Requirements
 
