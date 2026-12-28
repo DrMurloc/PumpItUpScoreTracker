@@ -1,0 +1,83 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@inject IMediator Mediator
+
+<Dialog Id="@Name" Title="@Words.ChartsIn(_charts?.Count ?? Next.Charts)" Eyebrow="@Words.LevelsOf(Bucket)" Size="LibrarySize.Small" AtSide="true" Flush="true" Load="@(_charts == null ? Load.First : Load.Ready)" OpenChanged="OpenedAsync">
+    <div class="rz-pool">
+        @if (Reading.InShort is { Length: > 0 } also)
+        {
+            <p>@also</p>
+        }
+        <ul class="rz-levelbars" aria-label="@L["Charts at each level"]">
+            @foreach (var (folder, charts) in _levels)
+            {
+                <li data-side="@folder.Type.Category().ToString().ToLowerInvariant()" style="@FormattableString.Invariant($"--share:{(double)charts / _most:0.####}")"><ScoreTracker.Components.DifficultyBubble Type="folder.Type" Level="@(folder.Type == ChartType.CoOp ? null : folder.Level)" Players="@(folder.Type == ChartType.CoOp ? folder.Level : null)" Mix="Mix" Size="ArtSize.Tile" /><i></i><b>@charts.ToString("N0")</b></li>
+            }
+        </ul>
+    </div>
+    @if (_charts!.Count == 0)
+    {
+        <EmptyState Words="@L["No chart fits all of this."]" Note="@L["Let one of its filters go."]" />
+    }
+    else
+    {
+        <ChartList Items="_items" Density="UiDensity.Table" ScoreHead="@null" Empty="@L["No chart fits all of this."]" aria-label="@L["Charts that can land here"]" />
+    }
+    @if (_charts.Count > _shown)
+    {
+        <div class="rz-morecharts"><Button Block="true" OnClick="ShowMore">@L["Show {0} more", Math.Min(More, _charts.Count - _shown)]</Button></div>
+    }
+</Dialog>
+
+@code {
+    public const string Name = "rz-charts";
+
+    private const int AtFirst = 40;
+    private const int More = 60;
+
+    private IReadOnlyList<Chart>? _charts;
+    private IReadOnlyList<ChartItem> _items = [];
+    private IReadOnlyList<(Folder Folder, int Charts)> _levels = [];
+    private int _most = 1;
+    private int _shown = AtFirst;
+
+    [Parameter] [EditorRequired] public DrawBucket Bucket { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public NextOfBucket Next { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FilterReading Reading { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid? UserId { get; set; }
+
+    [Parameter] public EventCallback OnClosed { get; set; }
+
+    private async Task OpenedAsync(bool isOpen)
+    {
+        if (!isOpen)
+        {
+            _charts = null;
+            await OnClosed.InvokeAsync();
+            return;
+        }
+
+        var found = (await Mediator.Send(new FindChartsQuery(Mix, Bucket.Filter, UserId))).Charts ?? [];
+        _charts = found.OrderBy(chart => chart.Type.Category()).ThenBy(NumberOf).ThenBy(chart => chart.Song.Name.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
+        var byLevel = _charts.GroupBy(chart => new Folder(chart.Type.Category().TypeOn(Mix), NumberOf(chart))).ToDictionary(level => level.Key, level => level.Count());
+        _levels = (Reading.Levels.Count > 0 ? Reading.Levels.OrderBy(folder => folder.Type.Category()).ThenBy(folder => folder.Level) : byLevel.Keys.AsEnumerable()).Select(folder => (folder, byLevel.GetValueOrDefault(folder))).ToArray();
+        _most = Math.Max(1, byLevel.Values.DefaultIfEmpty().Max());
+        Show(AtFirst);
+    }
+
+    private void ShowMore() => Show(_shown + More);
+
+    private void Show(int charts)
+    {
+        _shown = charts;
+        _items = _charts!.Take(charts).Select(chart => new ChartItem(chart, Mix) { ShowScore = false, Note = Words.FactsOf(chart.Song) }).ToArray();
+    }
+
+    private static int NumberOf(Chart chart) => chart.Type == ChartType.CoOp ? chart.PlayerCount : chart.Level;
+}

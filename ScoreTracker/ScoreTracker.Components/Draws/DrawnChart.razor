@@ -75,8 +75,12 @@
     public int? Turns { get; set; }
 
     [Parameter]
-    [Says("All of it is one button, and this was pressed. Without it a press opens the chart, as on a `ChartTile`.")]
+    [Says("All of it is one button, and this was pressed. Without it a press opens the chart.")]
     public EventCallback OnPress { get; set; }
+
+    [Parameter]
+    [Says("For a page that shows a chart’s details itself. Without it, a press leads to the chart’s own page.")]
+    public EventCallback<Chart> OnOpen { get; set; }
 
     [Parameter]
     [Says("The dots were pressed. Draw the box now, under the `id` they name: it opens as it arrives.")]
@@ -87,7 +91,7 @@
 
     private bool IsRow => Density == UiDensity.Table;
 
-    private EventCallback<Chart> Pressed => OnPress.HasDelegate ? EventCallback.Factory.Create<Chart>(this, () => OnPress.InvokeAsync()) : default;
+    private EventCallback<Chart> Pressed => OnPress.HasDelegate ? EventCallback.Factory.Create<Chart>(this, () => OnPress.InvokeAsync()) : OnOpen;
 
     private string? FateWord => Fate switch
     {

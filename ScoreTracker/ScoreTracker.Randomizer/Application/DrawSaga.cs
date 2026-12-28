@@ -134,8 +134,9 @@ namespace ScoreTracker.Randomizer.Application
 
             var whosPlaying = Written(request.WhosPlaying);
             var draw = await _draws.Keep(_currentUser.User.Id, request.Draw, Written(request.Name),
-                whosPlaying?[..Math.Min(whosPlaying.Length, MostOfWhosPlaying)], cancellationToken);
-            await _mediator.Publish(new DrawUpdatedEvent(draw.Id, draw.Slug), cancellationToken);
+                whosPlaying?[..Math.Min(whosPlaying.Length, MostOfWhosPlaying)], request.SlugOfAFirstOne,
+                cancellationToken);
+            _ = _mediator.Publish(new DrawUpdatedEvent(draw.Id, draw.Slug), CancellationToken.None);
             return draw;
         }
 

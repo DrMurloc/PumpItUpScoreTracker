@@ -3,98 +3,297 @@ prefix: RAND
 claims:
   routes: [/ChartRandomizer]
 ---
-# Chart Randomizer - draw charts, then protect and veto them
+# Chart Randomizer - say which charts, draw them, and change the draw card by card
 
 ## Purpose
 
-`/ChartRandomizer` draws a set of numbered chart cards for a set, a draft or a practice session. Anyone can draw
-without signing in; a signed-in player keeps one draw on their account, with a spectate link and the settings they
-last drew with. Each card can be protected or vetoed in place, vetoed cards cleared away, and charts added by hand.
-How the settings pick charts (see DRAWSET-001), the saved settings library (see PRESET-001), the live draw a spectate
-link opens (see SPECTATE-001) and a tournament's matches (see TDRAW-001) each have their own spec; this one covers the
-draw on the page, its cards, what a player keeps and which of the page's words are translated (the rule itself is
-LANG-011's).
+`/ChartRandomizer` draws random charts for a set, a draft or a practice session. A player says which charts they want,
+with a stroke over a map of levels or with a filter, and how many, and gets them as cards in the order they're played.
+A draw can have several buckets, each with a number and charts of its own, and any single card can be swapped, kept,
+taken out or added by hand. Anyone can draw without signing in; a signed-in player keeps one draw on their account,
+with the plan it was dealt from and a spectate link. How a plan's cards are dealt (see DRAWPLAN-001), what a filter
+can ask (see PQL-001), presets (see PRESET-001), the live page a spectate link opens (see SPECTATE-001) and a
+tournament's matches (see TDRAW-002) each have their own spec; this one covers the page, its draw and what a player
+keeps.
 
 ## Requirements
 
 ### Requirement: RAND-001 Anyone may draw, and a visitor's draw lives on the page
-`/ChartRandomizer` MUST open for anyone, signed in or not. A visitor who is not signed in MUST see "Log in to keep
-your settings and draws — this draw only lives on this page." and MUST be able to draw and use every card action in
-this spec, but their draw MUST be kept on the open page alone: it MUST be gone when the page is reloaded, and it MUST
-NOT have a spectate link.
+`/ChartRandomizer` MUST open for anyone, signed in or not. A visitor who is not signed in MUST be able to do
+everything this spec describes, but their draw MUST be kept on the open page alone: it MUST be gone when the page is
+loaded again, unless its address holds it (see RAND-028), and it MUST NOT have a spectate link. A filter about the
+player MUST NOT count for them (see PQL-009), and the field MUST say that it needs a sign-in.
 
 #### Scenario: a visitor reloads
-- **GIVEN** a visitor who is not signed in has drawn seven cards and vetoed two
-- **WHEN** they reload `/ChartRandomizer`
-- **THEN** the page says "No draw yet"
-- **AND** the copy menu is unavailable
+- **GIVEN** a visitor who is not signed in has drawn five Doubles and kept one
+- **WHEN** they load `/ChartRandomizer` again
+- **THEN** none of the five is there, and the page has dealt three cards from S15 to S18 (see RAND-019)
 
-### Requirement: RAND-002 A draw keeps the mix it was drawn on
-Randomize MUST draw from the settings panel's Mix (see DRAWSET-002), never from the mix in view, and a draw's cards MUST
-show on the mix it was drawn on: a signed-in player's kept draw (see RAND-004) MUST come back on its own mix, whatever
-the mix in view or the panel's Mix when the page opens again.
+### Requirement: RAND-018 The page is always on the mix in view
+`/ChartRandomizer` MUST draw on the mix in view (see CURMIX-005), and the levels, the numbers and the cards on it MUST
+all be that mix's. What a player has kept on another mix MUST NOT show before that mix is in view, and opening the
+page MUST leave it as it is: their draw, and settings remembered from before (see RAND-004, RAND-019).
 
-#### Scenario: a player drawing on another mix
-- **GIVEN** PlayerOne's settings panel is on XX, and their mix in view is Phoenix 2
-- **WHEN** they press Randomize
-- **THEN** the cards are XX charts
-- **AND** the mix pill still reads "Phoenix 2"
+#### Scenario: a draw from another mix
+- **GIVEN** PlayerOne's draw holds three Rise cards from S20 to S22, and their mix in view is Phoenix 2 now
+- **WHEN** they open `/ChartRandomizer`
+- **THEN** three Phoenix 2 cards from S15 to S18 lie there, and none from Rise
 
-### Requirement: RAND-003 Randomize draws a fresh set of numbered cards
-Randomize MUST draw charts from the current settings (see DRAWSET-001) and MUST replace the cards with the drawn charts,
-numbered from 1 in the order the draw lays them out (see DRAWSET-013, DRAWSET-017), none of them protected or vetoed.
-When the draw holds fewer cards than Cards per draw (see DRAWSET-013), the page MUST say "Only {0} charts match your
-filters" with the number drawn; when it holds none, the cards MUST stay as they were and the page MUST say "No charts
-match your filters — open Settings and widen the range". With no cards yet, a player's own randomizer MUST say "No draw
-yet" and "Set your level range in the settings, then hit Randomize." beside a Randomize button.
+#### Scenario: its mix comes back
+- **GIVEN** PlayerOne's draw holds three Rise cards, and they opened the page with Phoenix 2 in view and changed nothing on it
+- **WHEN** they pick Rise from the mix pill
+- **THEN** their three Rise cards lie there as they left them
 
-#### Scenario: settings that reach nothing
-- **GIVEN** PlayerTwo's draw holds six cards, and their settings now reach no chart
-- **WHEN** they press Randomize
-- **THEN** the page says "No charts match your filters — open Settings and widen the range"
-- **AND** the six cards stay, with their numbers and marks
+### Requirement: RAND-019 The page opens with a draw on it
+`/ChartRandomizer` MUST open with cards already dealt, as the first row of the table says that applies, and opening it
+MUST NOT change what a player has kept.
 
-#### Scenario: a short pool
-- **GIVEN** PlayerThree asks for 7 cards from settings that reach 4 charts, with repeats off
-- **WHEN** they press Randomize
-- **THEN** the draw holds the 4 charts, numbered 1 to 4
-- **AND** the page says "Only 4 charts match your filters"
+| Who opens it | What lies there |
+|---|---|
+| somebody whose address holds a draw (see RAND-028) | that draw |
+| a signed-in player who has kept a draw on the mix in view (see RAND-004) | their draw, with its plan |
+| a signed-in player with settings remembered on that mix from before draws had plans | cards dealt from these settings (see DRAWPLAN-012) |
+| anybody else | 3 cards from S15 to S18, or from the four highest Singles levels of a mix that has none of these; on a mix that holds no chart at all no card, and "No chart has this level." |
+
+#### Scenario: a first visit
+- **GIVEN** a visitor has never opened the Chart Randomizer, and their mix in view is Phoenix 2
+- **WHEN** they open it
+- **THEN** three Phoenix 2 cards from S15 to S18 lie on the page
+
+#### Scenario: a mix without an S15
+- **GIVEN** a visitor's mix in view is Extra, whose Singles go up to S10
+- **WHEN** they open the Chart Randomizer
+- **THEN** three cards from S7 to S10 lie on the page
 
 ### Requirement: RAND-004 A signed-in player keeps one draw
-A signed-in player MUST hold at most one draw of their own, and it MUST be kept as the table says.
+A signed-in player MUST hold at most one draw of their own, whichever mix it's on, and it MUST be kept as the table
+says.
 
 | What happens | The player's draw |
 |---|---|
-| they press Randomize | the new cards replace the old ones in the same draw, on the mix just drawn from, and its spectate link stays the same (see SPECTATE-001) |
-| they protect, veto, undo, clear vetoed or add a chart | the change is kept at once |
-| they open `/ChartRandomizer` again, on any device signed in to the account | the draw comes back with its cards, numbers and marks |
+| they press Draw | the cards that were dealt take the place of the old ones in the same draw, on the mix in view, and its spectate link stays the same (see SPECTATE-001) |
+| they add, swap, keep, take out or move a card, change one of the plan's rules or take a step back | the change is kept at once |
+| they protect or veto a card, or take that back | the change is kept at once |
+| they open `/ChartRandomizer` again with the draw's mix in view, on any device signed in to the account | the draw comes back with its cards, their order and their marks |
+| they open it with another mix in view, or at an address that holds somebody else's draw | their own stays as it is until they change what lies there, which is their draw from then on |
+| they copy the link to what lies there, and it isn't kept yet (see RAND-019) | it's their draw now, so that the link shows it |
 | a card's chart is no longer in the draw's mix | that card is not shown |
 
 #### Scenario: the draw follows the player to another device
-- **GIVEN** PlayerFour drew five cards on their phone and protected card 2
+- **GIVEN** PlayerFour drew five cards on their phone and kept the second
 - **WHEN** they open `/ChartRandomizer` on their laptop, signed in to the same account
 - **THEN** the same five cards show, in the same order
-- **AND** card 2 is marked "Held"
+- **AND** the second is marked "Kept"
 
-#### Scenario: a redraw keeps the spectate link
-- **GIVEN** PlayerFour has copied their draw's spectate link
-- **WHEN** they press Randomize again
+#### Scenario: a new draw keeps the spectate link
+- **GIVEN** PlayerFour has copied the link to their draw
+- **WHEN** they press Draw again
 - **THEN** the draw holds new cards
-- **AND** "Copy spectate link" copies the same link as before
+- **AND** "Copy a link to this draw" copies the same link as before
 
 ### Requirement: RAND-005 A signed-in player's settings are remembered when they draw
-Each time a signed-in player presses Randomize, or a match's Redraw in Full screen or in Manage tournament (see
-TDRAW-009), the randomizer MUST remember its current settings and the panel's Mix on their account
-(`ChartRandomizer__Config`, kept as ACCOUNT-014 says), whatever the draw then finds, as DRAWSET-003 says they travel,
-and `/ChartRandomizer` MUST open with them from the next page load, a tournament's page included. Settings changed
-without drawing, and a preset New match draws from, MUST NOT be remembered; a change to the mix in view MUST NOT change
-the remembered mix; remembered settings that cannot be read MUST leave the page on its default settings (see
-DRAWSET-004); and a visitor who is not signed in MUST NOT have settings remembered.
+A signed-in player's draw MUST be kept with the plan its cards were dealt from, and `/ChartRandomizer` MUST open with
+that plan on the next page load with its mix in view. A bucket's number, filter, 1 each or Odds that were changed and
+not drawn yet MUST NOT be kept: a page that is loaded again MUST show what the cards were dealt from.
 
 #### Scenario: an edit that was never drawn
-- **GIVEN** PlayerFive last drew with singles 18 to 20, then moved the range to 21 to 23 without drawing
-- **WHEN** they reload `/ChartRandomizer`
-- **THEN** the settings read singles 18 to 20
+- **GIVEN** PlayerFive last drew from S18 to S20, then changed the levels to S21 to S23 without drawing
+- **WHEN** they load `/ChartRandomizer` again
+- **THEN** the filter reads `level between S18-S20`
+- **AND** the cards lie there as they were drawn
+
+### Requirement: RAND-020 A filter, a map of levels and a number say what a bucket deals
+One bucket at a time MUST be on the board, and three controls MUST always say the same about it: its filter in the
+filter field (see CHOOSE-012), its levels on the level map (see CHOOSE-001), and its number beside Draw. A stroke or a
+press on the map MUST write the levels into the filter and leave its other conditions as they are, and what somebody
+writes MUST light the map as soon as it can be read. The number of charts the filter finds MUST stand beside it, and a
+press on it MUST list them: how many there are at each level, and every one by its level and its song. Where at least
+two levels are lit, 1 each and Odds MUST stand beside the map (see DRAWPLAN-001). Levels nobody has chosen, those of a
+first visit (see RAND-019) and of a new bucket (see RAND-021), MUST be a mere suggestion, which the first stroke or
+press on the map replaces (see CHOOSE-004). The map MUST fold away with every Draw and come back for whoever goes into
+the field, presses a bucket's row or asks for it.
+
+#### Scenario: a stroke leaves the rest of the filter alone
+- **GIVEN** the filter reads `level between S20-S22 and passed = false`
+- **WHEN** PlayerSix slides over the Singles bars from 21 to 23
+- **THEN** the filter reads `level between S21-S23 and passed = false`
+
+#### Scenario: the first stroke of a visit
+- **GIVEN** a visitor's page has just opened, with S15 to S18 lit
+- **WHEN** they slide over the Doubles bars from 20 to 22
+- **THEN** the filter reads `level between D20-D22`, with no Single in it
+
+### Requirement: RAND-021 Each bucket of a draw has a row
+While a draw has two buckets or more, each MUST have a row over the cards that says its number, its levels, in short
+words what else it asks for, and how many charts its filter finds; a draw with one bucket MUST have no row. A press on
+a row MUST bring its bucket on the board (see RAND-020) and light up its cards. New bucket MUST add a bucket behind
+the one on the board and deal its first card at once, from the levels the table gives and with the same other
+conditions, or without them when no chart fits them there. Any bucket but the last one left MUST be able to go. A
+condition that's new in one bucket, or gone from it, MUST be offered to all the others at one press.
+
+| The bucket on the board asks for | The new one deals from |
+|---|---|
+| levels that have others above them | as many levels, right above: S23 to S25 after S20 to S22 |
+| levels with none above them | as many levels, right below |
+| no level | S20 to S22, or the three highest Singles levels of a mix that has none of these |
+
+#### Scenario: a second bucket
+- **GIVEN** PlayerSix's draw has one bucket, 3 cards from `level between S20-S22 and songType = 'Arcade'`
+- **WHEN** they press New bucket
+- **THEN** a fourth card is dealt from `level between S23-S25 and songType = 'Arcade'`
+- **AND** two rows stand over the cards, "3" from S20 to S22 and "1" from S23 to S25, each with "Arcade only"
+
+#### Scenario: the same condition everywhere
+- **GIVEN** a draw has three buckets, none of which asks about passes
+- **WHEN** PlayerSix adds `passed = false` to the first and presses "Add to all 3"
+- **THEN** all three buckets deal only charts PlayerSix hasn't passed
+
+### Requirement: RAND-022 Draw says what it will do, and does just that
+Draw MUST deal as DRAWPLAN-010 says, and its button MUST say so before, as the table does. A card whose bucket asks
+for something else by now MUST step back: it stays in sight, dimmed, until the next Draw (see GAMELIB-034). Cards that
+are still to come, because a number was raised, MUST lie face down in the line, and a press on one MUST deal it there.
+While a filter can't be read (see PQL-011), Draw MUST deal nothing and MUST bring that filter up with what's wrong in
+it.
+
+| What Draw would deal | Its button |
+|---|---|
+| cards of one bucket that was changed | "Draw 3 from S20–S22", or "Draw 3" where there's no room for the levels |
+| cards of several, or, when none was changed, the whole draw anew | "Draw 7" |
+| nothing, because no chart fits | "Nothing to draw", and it can't be pressed |
+
+#### Scenario: one bucket of two was changed
+- **GIVEN** PlayerSeven's draw holds 2 cards from D20 to D22 and 4 from S18 to S22
+- **WHEN** they change the first bucket to D21 to D23
+- **THEN** its two cards step back, and the other four don't
+- **AND** the button reads "Draw 2 from D21–D23"
+
+#### Scenario: a card at a time
+- **GIVEN** PlayerSeven raised a bucket's number from 3 to 5, and two cards lie face down
+- **WHEN** they press one of the two
+- **THEN** it's dealt where it lies, and the other stays face down
+
+#### Scenario: a word nobody can read
+- **GIVEN** the second of two buckets has the filter `level = S20 and songType = 'Remixx'`
+- **WHEN** PlayerSeven presses Draw
+- **THEN** no card changes
+- **AND** the second bucket's filter comes up, and says that `songType` has no `'Remixx'`
+
+### Requirement: RAND-023 Too few charts, and what would help
+When a bucket has fewer charts than cards, the page MUST say so beside it - "Only 2 charts fit.", "No chart fits all
+of this.", "No chart fits at S26." - and MUST offer what would help, each change with the number of charts it would
+leave: the changes that would be enough, or, where none would, those that get closer.
+
+| Offered | When |
+|---|---|
+| the filter without one of its conditions: "Drop “Not passed”" | it has conditions beside its levels |
+| one more level at each end | it names levels, without 1 each |
+| the filter without the levels that have no chart left: "Without S26" | with 1 each |
+| fewer cards: "Make it 2" | some of its charts can be dealt, without 1 each |
+
+#### Scenario: two conditions that shut each other out
+- **GIVEN** a bucket asks for 2 cards from D20 to D22 that have Twists and were added in 1.03.0, there's no such chart, 121 have Twists and 9 were added in 1.03.0
+- **WHEN** PlayerEight looks at the page
+- **THEN** it says "No chart fits all of this."
+- **AND** it offers to drop "With Twists", which leaves 9 charts, and to drop "Added in 1.03.0", which leaves 121
+
+### Requirement: RAND-024 What can be done with a card
+The dots on a card MUST open what the table offers for it, beside the chart's facts and the reader's own best on it.
+Every card MUST also move by being dragged, with a mouse right away and with a finger that has held it for a moment,
+while the others make room. What was done MUST be said for some seconds, with an Undo. A press on the card itself MUST
+open the chart's details (see DETAILS-001).
+
+| Offered | For | What it does |
+|---|---|---|
+| Swap | a dealt card | another chart comes in its place (see DRAWPLAN-011) |
+| Keep, "Kept" while it's on | a dealt card | the card stays when it's drawn again (see DRAWPLAN-009) |
+| Take out | every card but the last one a draw's only bucket has | the card goes |
+| Earlier, Later | every card of two or more | it moves one place toward the start or the end |
+
+#### Scenario: a chart nobody wants to play
+- **GIVEN** PlayerNine's draw is Good Night S20, Paradoxx S21 and Murdoch vs Otada S22, from S20 to S22
+- **WHEN** they open the dots on Paradoxx and press Swap
+- **THEN** another chart from S20 to S22 is the second card
+- **AND** the page says which chart came for Paradoxx, with an Undo
+
+#### Scenario: another order
+- **GIVEN** the same three cards
+- **WHEN** PlayerNine drags Murdoch vs Otada before Good Night
+- **THEN** Murdoch vs Otada is the first card, and the other two follow in their order
+
+### Requirement: RAND-025 The last place has One more and Add a chart
+Behind the last card the page MUST offer One more, while some bucket has a chart left, and Add a chart. One more MUST
+deal one card more (see DRAWPLAN-011), and with several buckets MUST first ask from which. Add a chart MUST open a
+search for a song by its name, which lists the mix's newest songs before anything is typed, and MUST offer every level
+the song has: a press on one adds that chart to the draw, marked "Picked", and a chart that's in the draw already
+can't be pressed.
+
+#### Scenario: a chart by hand
+- **GIVEN** PlayerNine's draw holds three cards, none of them Gargoyle's
+- **WHEN** they press Add a chart, type "garg" and press S22 beside Gargoyle
+- **THEN** Gargoyle S22 is the fourth card, marked "Picked"
+- **AND** it's still there after the next Draw
+
+### Requirement: RAND-026 How cards are dealt
+"How cards are dealt" in the page's menu MUST hold the three rules of the plan (see DRAWPLAN-001). Another Order MUST
+lay the cards that are there in that order at once, and Shuffled MUST shuffle them; the other two MUST count from the
+next card that's dealt. Under the page's title every rule that isn't as usual MUST be named.
+
+| The rules | Under the title |
+|---|---|
+| Easiest first, Hardest first | "Easiest first", "Hardest first" |
+| The same chart can come twice is on | "Charts can come twice" |
+| that and One chart per song are both off | "Songs can come twice" |
+
+#### Scenario: a warm-up that climbs
+- **GIVEN** PlayerTen's draw is S18, S16, S17
+- **WHEN** they choose Easiest first
+- **THEN** the cards lie S16, S17, S18
+- **AND** "Easiest first" stands under the title
+
+### Requirement: RAND-027 The arrow takes back one step, and the last draws are a press away
+Every change to the draw or its buckets MUST be a step, and the arrow beside Draw MUST take back the last one, then
+the one before it, up to sixty; each time the page MUST say what is back, with a Redo. A stroke, a press or the
+writing of one condition is one step. The step before a Draw MUST be the draw as it lay there, without what had been
+changed and never drawn. "Last draws" in the menu MUST offer up to four draws that lay there earlier in this visit,
+each as it lay last, and a press MUST bring one back. A page that's loaded again MUST have neither steps nor last
+draws.
+
+#### Scenario: a draw too many
+- **GIVEN** PlayerTen drew three cards, changed the levels, drew three others, and wants the first ones back
+- **WHEN** they press the arrow
+- **THEN** the first three cards lie there again, in their places, with the levels they were drawn from
+
+### Requirement: RAND-028 A link to the draw, and its cards as text
+The page's menu MUST offer the two copies in the table. A visitor's link MUST bring its draw's mix into view, as a
+pick from the mix pill does (see CURMIX-003), and MUST open that draw for whoever follows it. A chart in it that the
+mix doesn't have MUST be left out, and an address with a plan that can't be read MUST open the page as if it held
+none.
+
+| Item | What it copies | Then it says |
+|---|---|---|
+| "Copy a link to this draw", signed in | the spectate link of the player's draw (see SPECTATE-001) | "Link copied" |
+| "Copy a link to this draw", not signed in | a link that holds the draw itself: its mix, its plan, and its cards in their order, with the ones that are kept or picked | "Link copied" |
+| "Copy the cards" | a line for each card, in the order of play: its number, its song and its level; a vetoed one between `~~` | "Cards copied" |
+
+#### Scenario: the cards for a chat
+- **GIVEN** PlayerTen's draw is Good Night S20 and Paradoxx S21
+- **WHEN** they press "Copy the cards"
+- **THEN** the clipboard holds "1. Good Night S20" and "2. Paradoxx S21", each on a line of its own
+
+#### Scenario: a visitor's draw reaches a friend
+- **GIVEN** a visitor who is not signed in drew four Rise cards, and copied the link to them
+- **WHEN** a friend with Phoenix 2 in view opens that link
+- **THEN** the same four cards lie on their page, in the same order
+- **AND** Rise is their mix in view now
+
+### Requirement: RAND-029 A second press does nothing to what has just appeared
+For half a second after something new has come under a finger - a window, a question, another bar, other cards - a
+press on it MUST do nothing. Draw pressed twice within that time MUST deal once.
+
+#### Scenario: a nervous thumb
+- **GIVEN** PlayerEleven's draw holds three cards, and nothing was changed
+- **WHEN** they press Draw twice within a third of a second
+- **THEN** three new cards are dealt, once
 
 ### Requirement: RAND-006 Cards keep their number and place when marked
 Every card MUST show its difficulty, its song name and its number in the draw, and in Comfortable and Compact its
@@ -113,26 +312,20 @@ NOT move any card or change any number.
 - **THEN** card 3 stays third, numbered 3, and reads "Vetoed"
 - **AND** cards 4 and 5 keep their numbers
 
-### Requirement: RAND-007 Each density marks cards its own way
-The page MUST offer the three densities Comfortable, Compact and Table, Compact by default, and MUST mark cards as
-the table says, Details opening the chart details dialog (see DETAILS-001, DETAILS-002). A signed-in player's density
-MUST be remembered for the page (`Density__ChartRandomizer`); a visitor's MUST NOT be.
+### Requirement: RAND-007 Compact and Table
+The page MUST show the cards in one of two sizes, Compact unless the player has chosen Table. A signed-in player's
+choice MUST be remembered for the page (`Density__ChartRandomizer`), and a Comfortable one from before MUST count as
+Compact; a visitor's MUST NOT be remembered.
 
-| Density | How a card is marked |
+| Size | How a card looks |
 |---|---|
-| Comfortable | an unmarked card offers Protect and Veto, a marked one Undo, and every card Details |
-| Compact | tapping a card applies the action picked under "Tap a card to" - Protect, picked when the page opens, or Veto; tapping a card already marked with that action undoes it, and tapping a card marked the other way switches it |
-| Table | one row per card with its number, difficulty, song name and "Held" or "Vetoed"; an unmarked row offers Details, Protect and Veto, a marked one Details and Undo |
+| Compact | its picture with its level and its song's name on it, no number, as large as the whole draw fits the screen |
+| Table | a row with its number in the order of play, its picture, its level, its song's name, its BPM and its length |
 
-#### Scenario: tapping in Compact
-- **GIVEN** PlayerSeven is in Compact with "Tap a card to" on Veto, and card 4 is protected
-- **WHEN** they tap card 4
-- **THEN** card 4 reads "Vetoed"
-
-#### Scenario: undoing in Compact
-- **GIVEN** PlayerSeven is in Compact with "Tap a card to" on Protect, and card 2 is protected
-- **WHEN** they tap card 2
-- **THEN** card 2 is no longer marked
+#### Scenario: twelve cards on a desktop
+- **GIVEN** PlayerSeven's draw holds three cards on a screen of 1280 by 820 pixels
+- **WHEN** they raise the number to 12 and draw
+- **THEN** the pictures are smaller, and all twelve are in sight
 
 ### Requirement: RAND-008 Clear vetoed removes the vetoed cards and renumbers the rest
 While at least one card is vetoed, the page MUST offer "Clear vetoed" with the number of vetoed cards beside it.
@@ -145,85 +338,37 @@ marks.
 - **THEN** three cards remain, numbered 1 to 3: the old cards 1, 3 and 5
 - **AND** card 3 is still "Held"
 
-### Requirement: RAND-009 Add Chart puts a chart at the end of the draw
-In Comfortable and Compact the cards MUST end with an Add Chart tile, which MUST open "Add a chart to the draw" with a
-chart search over the settings panel's Mix (see DRAWSET-002), the way every chart picker searches (see SEARCH-006).
-The picked chart MUST join the draw as its last card, numbered one past the highest number, unmarked, and the page MUST
-say "{0} added to the draw" with the song's name. A chart already in the draw MUST be added again as a card of its own.
-
-#### Scenario: adding a chart by hand
-- **GIVEN** a draw of four cards numbered 1 to 4
-- **WHEN** PlayerNine adds Gargoyle S19 from the Add Chart tile
-- **THEN** Gargoyle S19 is card 5, unmarked
-- **AND** the page says "Gargoyle added to the draw"
-
-### Requirement: RAND-010 The copy menu copies the results and the spectate link
-The copy menu MUST offer the items in the table, and MUST be unavailable while the page has no cards and no spectate
-link.
-
-| Item | When it is offered | What it copies |
-|---|---|---|
-| Copy draw results | while the draw has cards | one line per card in card order, the song name then its difficulty, a vetoed card's line wrapped in `~~`; then "Results copied to clipboard" |
-| Copy spectate link | while the draw is kept: a signed-in player's own draw (see RAND-004) or a tournament's match | the draw's spectate link (see SPECTATE-001); then "Spectate link copied — it stays the same across redraws" |
-
-#### Scenario: copying a draft's results
-- **GIVEN** a draw of Gargoyle S19, then Nxde D22 vetoed
-- **WHEN** PlayerTen picks "Copy draw results"
-- **THEN** the clipboard holds "Gargoyle S19" and then "~~Nxde D22~~" on the next line
-
-### Requirement: RAND-011 The Draw settings strip names what the settings ask for
-Below the cards, the page MUST show "Draw settings" followed by one chip for each entry in the table that applies to
-the current settings, in the table's order.
-
-| Chip | When it shows |
-|---|---|
-| the mix's name | always |
-| `S<lowest>–<highest>` | some singles level is on |
-| `D<lowest>–<highest>` | some doubles level is on |
-| `Co-Op ×<counts>` | some co-op player count is on |
-| "No <song types>" | some, but not all, song types are off |
-| "{0} cards" | always, with Cards per draw |
-| "Repeats" | repeats are allowed |
-| "Not Passed" or "Passed" | the pass filter is set |
-| the letter grades, joined by `/` | a letter grade filter is set |
-
-#### Scenario: a doubles practice set
-- **GIVEN** PlayerEleven's settings are Phoenix 2, doubles 21 to 23, 5 cards, nothing else set
-- **WHEN** they open `/ChartRandomizer`
-- **THEN** the Draw settings strip reads "Phoenix 2", "D21–23" and "5 cards"
-
 ### Requirement: RAND-012 Only a tournament's staff and the maintainer change a match's cards
-Protecting, vetoing, undoing, clearing vetoed cards and adding a chart on a tournament's match MUST be done only by
-someone holding a role on that tournament - the Head TO, a TO or an Assistant - or by the maintainer, and MUST be
-refused for anyone else. Who holds those roles is the tournaments' own rule (see TOURN-001), as is how a Head TO
-brings helpers in with invite links (see TOURN-005).
+Protecting, vetoing, clearing vetoed cards, adding a chart and every other change to the cards of a tournament's match
+MUST be done only by someone holding a role on that tournament - the Head TO, a TO or an Assistant - or by the
+maintainer, and MUST be refused for anyone else. Who holds those roles is the tournaments' own rule (see TOURN-001),
+as is how a Head TO brings helpers in with invite links (see TOURN-005).
 
-| Who | Protect, veto, undo, clear vetoed, add a chart on a match |
+| Who | Changes a match's cards |
 |---|---|
 | the Head TO, a TO or an Assistant of the tournament | yes |
 | the maintainer | yes |
 | anyone else | no |
 
 #### Scenario: an Assistant runs the draft
-- **GIVEN** PlayerTwelve is an Assistant on the tournament "Example Cup", whose match "Round 1" holds six cards
-- **WHEN** PlayerTwelve vetoes card 2 of "Round 1"
-- **THEN** card 2 of "Round 1" reads "Vetoed"
+- **GIVEN** PlayerTwelve is an Assistant on the tournament "Example Cup", whose match "Round 1" holds Chimera D22
+- **WHEN** PlayerTwelve vetoes Chimera
+- **THEN** Chimera is vetoed in "Round 1" for everyone who looks at it
 
 #### Scenario: a helper whose role was taken away
 - **GIVEN** PlayerFifteen's Assistant role on "Example Cup" was removed while their phone had "Round 1" open
-- **WHEN** PlayerFifteen vetoes card 2 of "Round 1" on that phone
-- **THEN** card 2 of "Round 1" stays unmarked for everyone else watching the match
+- **WHEN** PlayerFifteen vetoes Chimera on that phone
+- **THEN** Chimera stays unmarked for everyone else watching the match
 
 ### Requirement: RAND-013 Run as tournament makes a tournament from the page
 A signed-in player MUST be offered "Run as tournament" on their own randomizer, which takes a Tournament Name and
 Create, Create staying off while the name is blank. Create MUST make the tournament as TOURN-002 says, with the player
-its Head TO, and MUST open `/ChartRandomizer?tournament=` with that tournament's id (see TDRAW-001). A visitor who is
-not signed in MUST NOT be offered it.
+its Head TO, and MUST open the tournament's page. A visitor who is not signed in MUST NOT be offered it.
 
 #### Scenario: starting a small bracket
 - **GIVEN** PlayerThirteen holds no tournament role
 - **WHEN** they press "Run as tournament", enter "Example Weekly", and press Create
-- **THEN** the randomizer opens for "Example Weekly", its header reading "Example Weekly"
+- **THEN** the page of "Example Weekly" opens, its header reading "Example Weekly"
 - **AND** PlayerThirteen is its Head TO
 
 ### Requirement: RAND-014 The account purge takes a player's draw and leaves the tournaments' matches
@@ -237,35 +382,28 @@ data (see PURGE-004), and the matches of a tournament they ran MUST NOT be delet
 - **AND** "Example Cup" still has both matches
 
 ### Requirement: RAND-016 On a phone the page docks its actions
-Below 960 pixels wide, `/ChartRandomizer` MUST dock its actions in the bar above the bottom nav (see NAV-016), as the
-table says. Its Copy menu MUST offer "Copy draw results", off while the draw holds no card, "Copy spectate link" once
-the draw has a spectate link (see SPECTATE-001), and "Push to Discord" where the draw can be pushed (see TDRAW-014).
+Below 960 pixels wide, and on a tablet held upright, `/ChartRandomizer` MUST dock its controls in the bar above the
+bottom nav (see NAV-016), as the table says, and Draw MUST be in it whatever else is open. On a phone held on its side
+the controls MUST stand beside the cards.
 
-| The page | The bar holds |
+| The draw | The bar holds |
 |---|---|
-| a draw in Full screen (see TDRAW-013) | "Clear vetoed ({n})", off while no card is vetoed, and "Redraw"; each reads "Tap again" at the first press and acts at the second |
-| a tournament's draw, for its staff | "Manage tournament" (see TDRAW-007), "New match" and the Copy menu |
-| a tournament's draw, for anyone else | the Copy menu |
-| any other draw | "Edit settings", "Randomize" and the Copy menu |
+| one bucket | its filter, one row of bars for its levels, which folds away with every Draw, and under them the arrow back, the number of cards and Draw |
+| several buckets | the arrow back and Draw; a press on a bucket's row brings up that bucket's filter, the whole map and its number |
 
 #### Scenario: a draw on a phone
-- **GIVEN** a visitor has `/ChartRandomizer` open on a screen 390 pixels wide, on no tournament
-- **WHEN** the page opens
-- **THEN** the bar above the bottom nav holds "Edit settings", "Randomize" and the Copy menu
-
-#### Scenario: redrawing in Full screen
-- **GIVEN** a tournament's staff member has its draw in Full screen, 390 pixels wide
-- **WHEN** they press "Redraw" once
-- **THEN** it reads "Tap again" and nothing is drawn yet
+- **GIVEN** a visitor has a screen 390 pixels wide
+- **WHEN** they open `/ChartRandomizer` for the first time
+- **THEN** the bar above the bottom nav holds the filter `level between S15-S18`, a row of bars, the arrow back, "3" and "Draw 3"
 
 ### Requirement: RAND-017 The Chart Randomizer reads in the page's language
-Every word the Chart Randomizer writes - on the page, in Full screen, in its settings drawer and settings panel and in
-Manage tournament - MUST read in the page's language (see LANG-002), every message, label, chip and hint the
-randomizer specs quote included, apart from the refusals TDRAW-016, TOURN-004 and TOURN-007 say read in English. Song,
-chart, mix, tournament and match names MUST read as written.
+Every word the Chart Randomizer writes, on the page and in whatever opens over it, MUST read in the page's language
+(see LANG-002), every message, label and hint the randomizer specs quote included, apart from the refusals that the
+tournament specs say read in English. A filter MUST read the same in every language (see PQL-001). Song, chart, mix,
+tournament and match names MUST read as written.
 
-#### Scenario: a Spanish reader opens the settings
-- **GIVEN** a visitor who reads the site in Español (España) has `/ChartRandomizer` open
-- **WHEN** they open its settings drawer
-- **THEN** the Reset button reads "Restablecer"
-- **AND** the panel's count row reads "Cartas por sorteo"
+#### Scenario: a Spanish reader opens the page
+- **GIVEN** a visitor reads the site in Español (España)
+- **WHEN** they open `/ChartRandomizer`
+- **THEN** the button behind the last card reads "Una más"
+- **AND** the filter reads `level between S15-S18`

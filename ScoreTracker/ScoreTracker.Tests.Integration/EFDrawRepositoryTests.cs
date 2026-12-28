@@ -85,9 +85,12 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
             ]
         };
 
-        var first = await _draws.Keep(_player, draw, "Finals", "One vs Two", default);
+        var slug = Guid.NewGuid();
+        var first = await _draws.Keep(_player, draw, "Finals", "One vs Two", slug, default);
         var again = await _draws.GetActiveDraw(_player, null, default);
-        var next = await Keep(ADraw(2) with { Mix = MixEnum.Rise });
+        var next = await _draws.Keep(_player, ADraw(2) with { Mix = MixEnum.Rise }, null, null, Guid.NewGuid(), default);
+
+        Assert.Equal(slug, first.Slug);
 
         AssertLiesAs(draw, again!);
         Assert.Equal((first.Id, first.Slug, MixEnum.Phoenix2, "Finals", "One vs Two", null),
@@ -112,7 +115,7 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
                 await Task.WhenAll(tabs.Select(tab => Task.Factory.StartNew(() =>
                 {
                     together.SignalAndWait();
-                    return _draws.Keep(tab.Player, tab.Draw, null, null, default);
+                    return _draws.Keep(tab.Player, tab.Draw, null, null, null, default);
                 }, TaskCreationOptions.LongRunning).Unwrap()));
 
                 foreach (var player in players)
@@ -131,7 +134,7 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
     {
         var (draw, others) = (ADraw(3), ADraw(1));
         var kept = await Keep(draw);
-        var somebodyElses = await _draws.Keep(Guid.NewGuid(), others, null, null, default);
+        var somebodyElses = await _draws.Keep(Guid.NewGuid(), others, null, null, null, default);
 
         await _draws.Mark(kept.Id, new Dictionary<Guid, DrawCardState>
         {
@@ -167,7 +170,7 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "DRAWPLAN-014")]
     public async Task ADrawOfTodaysPageHasNoPlanAlsoWhenTheOneBeforeItHad()
     {
-        await _draws.Keep(_player, ADraw(3), "Finals", "One vs Two", default);
+        await _draws.Keep(_player, ADraw(3), "Finals", "One vs Two", null, default);
 
         var today = await _draws.ReplacePersonalDraw(_player, MixEnum.Phoenix2, [Guid.NewGuid()], default);
 
@@ -187,7 +190,7 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
 
     private Task<DrawDto> Keep(OpenDraw draw)
     {
-        return _draws.Keep(_player, draw, null, null, default);
+        return _draws.Keep(_player, draw, null, null, null, default);
     }
 
     private static void AssertLiesAs(OpenDraw draw, DrawDto kept)

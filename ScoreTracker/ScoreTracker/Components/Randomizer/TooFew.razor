@@ -1,0 +1,45 @@
+@if (Next.Missing > 0)
+{
+    <div class="rz-few" role="status">
+        <p><b>@Words.WhatIsMissing(Bucket, Next)</b>@if (Ways.Count > 0) {@($" {WhatHelps}")}</p>
+        @if (Ways.Count > 0)
+        {
+            var most = Ways.Max(way => way.Charts);
+            <div class="ways">
+                @foreach (var way in Ways)
+                {
+                    <button type="button" class="way" style="@FormattableString.Invariant($"--share:{(double)way.Charts / most:0.####}")" @onclick="() => OnWay.InvokeAsync(way)">
+                        <span class="name"><Icon Name="@(way.Kind switch { HelpfulChangeKind.WithoutACondition => IconName.Close, HelpfulChangeKind.WithoutLevels => IconName.Less, _ => IconName.Add })" /><span>@Words.NameOf(way, Next)</span></span>
+                        <span class="leaves"><i></i><b>@Words.ChartsIn(way.Charts)</b></span>
+                    </button>
+                }
+            </div>
+        }
+        @if (Next.CardsThatWouldDo is { } cards)
+        {
+            <Button Size="LibrarySize.Small" OnClick="() => OnFewer.InvokeAsync(cards)">@L["Make it {0}", cards]</Button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] [EditorRequired] public DrawBucket Bucket { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public NextOfBucket Next { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] public EventCallback<HelpfulChange> OnWay { get; set; }
+
+    [Parameter] public EventCallback<int> OnFewer { get; set; }
+
+    private IReadOnlyList<HelpfulChange> Ways => Next.WouldHelp;
+
+    private string WhatHelps => (Next.OneIsEnough, Ways.Count) switch
+    {
+        (true, 1) => L["This is enough:"],
+        (true, _) => L["One of these is enough:"],
+        (false, 1) => L["This helps:"],
+        _ => L["These help:"]
+    };
+}

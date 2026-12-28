@@ -56,11 +56,11 @@ MUST list the whole catalog of the mix by song name, then type, then level.
 
 ### Requirement: SEARCH-006 Every chart picker searches the same way
 Every chart picker on the site MUST match and order charts as SEARCH-004 and SEARCH-005 say, over the charts the
-picker offers, and MUST list at most 15 of them. The pickers are the Quick Record widget, March of Murlocs recording,
-the Chart Randomizer's add-a-chart box and the maintainer's PIU Center alias page.
+picker offers, and MUST list at most 15 of them. The pickers are the Quick Record widget, March of Murlocs recording
+and the maintainer's PIU Center alias page. Add a chart on the Chart Randomizer finds songs instead (see RAND-025).
 
-#### Scenario: the Chart Randomizer's add box
-- **GIVEN** a player on the Chart Randomizer of a mix holding Gargoyle S19 and Gargoyle D22
+#### Scenario: a chart for Quick Record
+- **GIVEN** a player's Quick Record widget is on a mix holding Gargoyle S19 and Gargoyle D22
 - **WHEN** they type "gargoyle s19" in "Search by song name…"
 - **THEN** the one suggestion is Gargoyle S19
 

@@ -236,6 +236,8 @@ public sealed class PqlHelpTests
             Rows(Phoenix2.HelpAt("(level = S20 |", how: question => question with { IsFinger = true })));
         Assert.Equal(["and", "or", ","],
             Rows(Phoenix2.HelpAt("level = S20 |", how: question => question with { Asked = PqlWish.List })));
+        Assert.Equal(["and", "or", ","],
+            Rows(Phoenix2.HelpAt("level = S20|", how: question => question with { Asked = PqlWish.WhatComesNext })));
         Assert.Equal("skill in ('Twists', ",
             Row(Phoenix2.HelpAt("skill = 'Twists' |", how: question => question with { IsFinger = true }), ",").Text);
     }

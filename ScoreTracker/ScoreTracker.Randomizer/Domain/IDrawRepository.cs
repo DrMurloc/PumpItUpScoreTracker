@@ -20,7 +20,7 @@ namespace ScoreTracker.Randomizer.Domain
         Task SetCardState(Guid drawId, Guid pullId, DrawCardState state, CancellationToken cancellationToken);
         Task<DrawDto> ClearVetoed(Guid drawId, CancellationToken cancellationToken);
         Task<DrawDto> AddChart(Guid drawId, Guid chartId, CancellationToken cancellationToken);
-        Task<DrawDto> Keep(Guid userId, OpenDraw draw, string? name, string? whosPlaying,
+        Task<DrawDto> Keep(Guid userId, OpenDraw draw, string? name, string? whosPlaying, Guid? slugOfAFirstOne,
             CancellationToken cancellationToken);
 
         Task Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks, CancellationToken cancellationToken);

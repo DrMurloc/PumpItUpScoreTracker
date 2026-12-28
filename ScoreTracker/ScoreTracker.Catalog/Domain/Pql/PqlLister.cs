@@ -31,7 +31,7 @@ internal sealed partial class PqlLister
         _caret = caret;
         _question = question;
         _isFinger = question.IsFinger;
-        _isAsked = question.Asked == PqlWish.List;
+        _isAsked = question.Asked is PqlWish.List or PqlWish.WhatComesNext;
     }
 
     public static PqlListed At(PqlContext context, string text, int caret, GetPqlHelpQuery question)

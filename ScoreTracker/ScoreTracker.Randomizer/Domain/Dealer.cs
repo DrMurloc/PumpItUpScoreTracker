@@ -43,6 +43,15 @@ namespace ScoreTracker.Randomizer.Domain
             return place != null || isNew ? OneThatIsMissing(table, part, place) : OneMore(table, part);
         }
 
+        public OpenDraw LayInOrder(DrawTable table)
+        {
+            var isShuffled = table.Draw.Plan.Order == DrawOrder.Shuffled;
+            return table.Draw with
+            {
+                Cards = isShuffled ? Shuffled(table.Draw.Cards).ToArray() : InOrder(table, table.Draw.Cards)
+            };
+        }
+
         public IReadOnlyList<FaceDownCard> FaceDown(DrawTable table, Survey survey)
         {
             return LineUp(table, survey.Parts).Select((spot, place) => (spot, place)).Where(one => one.spot.Card == null)

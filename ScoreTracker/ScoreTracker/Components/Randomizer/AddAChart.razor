@@ -1,0 +1,72 @@
+<Dialog Id="@Name" Title="@L["Add a chart"]" Size="LibrarySize.Small" Flush="true" Open="_isOpen" OpenChanged="Opened">
+    <div class="rz-songs">
+        <div class="find"><TextField InputType="TextType.Search" Label="@L["Song"]" Placeholder="@L["Song"]" Value="@_words" ValueChanged="Search" data-focus /></div>
+        <div class="found" @key="_words">
+            <p class="head" role="status">@Head</p>
+            <ul>
+                @foreach (var (song, charts) in _songs.Take(MostSongs))
+                {
+                    <li @key="song.Name">
+                        <Jacket Song="song" Size="ArtSize.Row" />
+                        <div class="who"><b translate="no">@song.Name</b><small>@Words.FactsOf(song)</small></div>
+                        <div class="levels">
+                            @foreach (var chart in charts)
+                            {
+                                var isHere = Taken.Contains(chart.Id);
+                                var name = $"{song.Name}, {Words.LevelOf(chart)}";
+                                <button type="button" @key="chart.Id" disabled="@isHere" aria-label="@(isHere ? L["{0}, in this draw already", name] : name)" @onclick="() => TakeAsync(chart)"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="Mix" aria-hidden="true" /></button>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</Dialog>
+
+@code {
+    public const string Name = "rz-add";
+
+    private const int MostSongs = 30;
+
+    private IReadOnlyList<(Song Song, IReadOnlyList<Chart> Charts)> _all = [];
+    private IReadOnlyList<(Song Song, IReadOnlyList<Chart> Charts)> _songs = [];
+    private string _words = "";
+    private bool _isOpen;
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
+
+    [Parameter] [EditorRequired] public IReadOnlySet<Guid> Taken { get; set; } = new HashSet<Guid>();
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnPick { get; set; }
+
+    private string Head => string.IsNullOrWhiteSpace(_words) ? L["The newest songs"]
+        : _songs.Count == 0 ? L["No song has “{0}” in its name", _words.Trim()]
+        : L[_songs.Count == 1 ? "Randomizer: {0} song" : "Randomizer: {0} songs", _songs.Count.ToString("N0")];
+
+    private void Opened(bool isOpen)
+    {
+        _isOpen = isOpen;
+        if (!isOpen) return;
+        if (_all.Count == 0)
+            _all = Charts.Values.GroupBy(chart => chart.Song.Name).Select(song => (song.First().Song, Charts: (IReadOnlyList<Chart>)song.OrderBy(chart => chart.Type.Category()).ThenBy(chart => chart.Type == ChartType.CoOp ? chart.PlayerCount : (int)chart.Level).ToArray()))
+                .OrderByDescending(song => song.Charts.Max(chart => chart.AddedIn?.SortOrder ?? int.MinValue)).ThenBy(song => song.Song.Name.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
+        Search("");
+    }
+
+    private void Search(string words)
+    {
+        _words = words;
+        _songs = string.IsNullOrWhiteSpace(words) ? _all : Closest.Among(_all.Select(song => new Found<(Song Song, IReadOnlyList<Chart> Charts)>(song, FoundKind.Song, song.Song.Name)), words).Select(found => found.Item).ToArray();
+    }
+
+    private async Task TakeAsync(Chart chart)
+    {
+        _isOpen = false;
+        await OnPick.InvokeAsync(chart);
+    }
+}

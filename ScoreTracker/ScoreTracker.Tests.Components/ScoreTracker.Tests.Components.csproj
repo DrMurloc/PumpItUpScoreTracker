@@ -28,6 +28,9 @@
 
   <ItemGroup>
     <Compile Include="..\ScoreTracker.Tests\ArchitectureTests\SourceTree.cs" Link="SourceTree.cs" />
+    <Compile Include="..\ScoreTracker.Tests\TestData\ChartBuilder.cs" Link="Randomizer\ChartBuilder.cs" />
+    <Compile Include="..\ScoreTracker.Tests\TestHelpers\AMixToFilter.cs" Link="Randomizer\AMixToFilter.cs" />
+    <Compile Include="..\ScoreTracker.Tests\TestHelpers\Dice.cs" Link="Randomizer\Dice.cs" />
     <Compile Include="..\ScoreTracker.Tests.E2E\Storybook\Search\PhoenixTwoSongs.cs" Link="Search\PhoenixTwoSongs.cs" />
   </ItemGroup>
 
