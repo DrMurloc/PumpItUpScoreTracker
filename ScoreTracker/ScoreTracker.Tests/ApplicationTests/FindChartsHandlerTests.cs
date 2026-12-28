@@ -57,8 +57,8 @@ public sealed class FindChartsHandlerTests
             .ReturnsAsync([]);
         _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _scores.Setup(s => s.GetBestXXAttempts(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([]);
+        _scores.Setup(s => s.GetLegacyBests(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, XXChartAttempt>());
         _lists.Setup(l => l.GetSavedChartsByUser(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _pools.Setup(p => p.GetChartsInPool(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<Guid>());
@@ -263,12 +263,12 @@ public sealed class FindChartsHandlerTests
         var broken = AChart("Broken", 20, MixEnum.XX);
         var unplayed = AChart("Unplayed", 20, MixEnum.XX);
         Seed(MixEnum.XX, passed, broken, unplayed);
-        _scores.Setup(s => s.GetBestXXAttempts(MixEnum.XX, PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync([
-            new BestXXChartAttempt(passed with { Level = 7 },
-                new XXChartAttempt(XXLetterGrade.SS, false, 12_345_678, Morning.AddDays(-2))),
-            new BestXXChartAttempt(broken, new XXChartAttempt(XXLetterGrade.A, true, null, Morning)),
-            new BestXXChartAttempt(unplayed, null)
-        ]);
+        _scores.Setup(s => s.GetLegacyBests(MixEnum.XX, PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync(
+            new Dictionary<Guid, XXChartAttempt>
+            {
+                [passed.Id] = new(XXLetterGrade.SS, false, 12_345_678, Morning.AddDays(-2)),
+                [broken.Id] = new(XXLetterGrade.A, true, null, Morning)
+            });
 
         async Task Finds(string filter, params Chart[] charts) =>
             Assert.Equal(charts, (await Ask(filter, PlayerOne, MixEnum.XX)).Charts);

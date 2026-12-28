@@ -45,7 +45,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
 
     private EFPhoenixRecordsRepository Records() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Mock.Of<IChartRepository>(),
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(),
             Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory));
 
     private async Task Plant<TEntity>(TEntity row) where TEntity : class

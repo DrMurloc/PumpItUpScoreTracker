@@ -48,8 +48,8 @@ public sealed class SearchChartsHandlerTests
             .ReturnsAsync(Array.Empty<ChartScoreAggregate>());
         _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
-        _scores.Setup(s => s.GetBestXXAttempts(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<BestXXChartAttempt>());
+        _scores.Setup(s => s.GetLegacyBests(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, XXChartAttempt>());
     }
 
     private SearchChartsHandler BuildHandler()
@@ -329,8 +329,8 @@ public sealed class SearchChartsHandlerTests
 
     private void SeedLegacyRecords(MixEnum mix, params BestXXChartAttempt[] attempts)
     {
-        _scores.Setup(s => s.GetBestXXAttempts(mix, User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(attempts);
+        _scores.Setup(s => s.GetLegacyBests(mix, User, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(attempts.ToDictionary(a => a.Chart.Id, a => a.BestAttempt!));
     }
 
     [Fact]

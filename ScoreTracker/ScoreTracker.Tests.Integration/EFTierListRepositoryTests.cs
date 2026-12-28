@@ -34,7 +34,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
             new EFPhoenixRecordsRepository(_fixture.DbContextFactory,
                 new MemoryCache(new MemoryCacheOptions()), new Mock<IChartRepository>().Object,
-                new EFXXChartAttemptRepository(_fixture.DbContextFactory),
+                new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())),
                 Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(),
                 new PeerScoreStore(_fixture.DbContextFactory)),
             new EFTitleRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())));

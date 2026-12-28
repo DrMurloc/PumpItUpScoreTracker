@@ -122,13 +122,9 @@ internal sealed class ChartFactReader
     {
         var bests = new Dictionary<Guid, PlayerBest>();
         if (mix.UsesLegacyScoring())
-            foreach (var attempt in await _scores.GetBestXXAttempts(mix, userId, cancellationToken))
-            {
-                var best = attempt.BestAttempt;
-                if (best == null) continue;
-                bests[attempt.Chart.Id] = new PlayerBest(!best.IsBroken, best.IsBroken, null, null, null,
+            foreach (var (chartId, best) in await _scores.GetLegacyBests(mix, userId, cancellationToken))
+                bests[chartId] = new PlayerBest(!best.IsBroken, best.IsBroken, null, null, null,
                     best.LetterGrade, best.Score, best.RecordedOn, null);
-            }
         else
             foreach (var record in await _scores.GetBestScores(mix, userId, cancellationToken))
                 bests[record.ChartId] = new PlayerBest(!record.IsBroken, record.IsBroken,
