@@ -1,0 +1,16 @@
+<p class="lead">@(Daily.Entered.Board.IsLimbo ? L["One chart a day for everybody. On this one the lowest pass wins. A score on it enters by itself."] : L["One chart a day for everybody. A score on it enters by itself."])</p>
+<StoryPlays Title="@L["Every one so far"]" Rows="_rows" Answers="Answers" />
+
+@code {
+    private IReadOnlyList<StoryRow> _rows = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public BuiltDaily Daily { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        var words = new StoryWords(L, Answers);
+        _rows = Daily.SoFar.Select(entered => new StoryRow(entered.Best, L["{0}, {1}", SessionDays.WithItsWeekday(entered.Board.Day), ((int)entered.Board.Score).ToString("N0")]) { Gain = words.PlaceOf(entered.Board.Place, entered.Board.Players), IsFirst = entered.IsFirst }).ToArray();
+    }
+}

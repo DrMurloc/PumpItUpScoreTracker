@@ -17,6 +17,10 @@ else
             <MarchCallout Found="found" />
         }
         <SessionsBuiltOn Answers="Answers" OnStory="Tells" />
+        @if (Answers.Offer is { } standing)
+        {
+            <HardmodeOffer Standing="standing" />
+        }
         <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="_plays" PickedChanged="kind => _plays = kind" />
         <SessionsSums Answers="Answers" />
         <EverySession Answers="Answers" OnShow="OnShow" />

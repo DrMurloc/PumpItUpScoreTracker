@@ -20,6 +20,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Components.SessionsPage;
 using ScoreTracker.Web.Services.UiNotifications;
+using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
 namespace ScoreTracker.Tests.Components;
 
@@ -38,6 +40,8 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
         Answer<GetChartsQuery, IEnumerable<Chart>>(_ => Nights.Charts);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(_ => Nights.Milestones);
         Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => Nights.Highlights.Concat(Highlights));
+        Answer<GetPlayerBoardsQuery, PlayerBoards>(_ => Nights.Boards);
+        Answer<GetUserUiSettingsQuery, IDictionary<string, string>>(_ => Settings);
         Answer<GetTitleRarityQuery, TitleRarityRecord>(_ => new TitleRarityRecord(Nights.TitleHolders, 0));
         Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => Stored);
         Answer<GetPhoenixRecordsQuery, IEnumerable<RecordedPhoenixScore>>(_ => PhoenixBests.Select(best => new RecordedPhoenixScore(best.Key, PhoenixScore.From(best.Value), null, false, default)));
@@ -50,6 +54,8 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
     }
 
     protected UiNotificationHub Hub { get; } = new();
+
+    protected Dictionary<string, string> Settings { get; } = [];
 
     protected List<ScoreHighlightRecord> Highlights { get; } = [];
 
