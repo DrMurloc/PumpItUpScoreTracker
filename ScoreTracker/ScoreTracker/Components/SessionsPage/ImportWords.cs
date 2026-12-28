@@ -38,7 +38,7 @@ public sealed class ImportWords(IStringLocalizer L, string site)
 
     public BarWords Of(LastImport last) => last.IsRunning ? new BarWords(TitleOf(last.NextCard), Leave) : last.Run switch
     {
-        null => new BarWords(L["Import your scores"]),
+        null => new BarWords(L["Sessions: Import your scores"]),
         { Outcome: ImportOutcome.Completed } run => new BarWords(L["Last import {0}", L["{0}, {1}", SessionDays.WithItsWeekday(SessionDays.DayOf(run.StartedAt)), SessionDays.TimeOf(run.StartedAt)]], ScoresFrom(run.ScoreCount ?? 0, last.Card)),
         { Outcome: ImportOutcome.CredentialRejected } => Failed(ImportFailure.SignInRefused),
         { Outcome: ImportOutcome.PiuGameError } => Failed(ImportFailure.OfficialSite),

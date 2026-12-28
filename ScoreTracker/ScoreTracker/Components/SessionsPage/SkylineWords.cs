@@ -166,7 +166,7 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     {
         ChartTypeCategory.Single => L["Singles"],
         ChartTypeCategory.CoOp => L["Recap: Co-op"],
-        _ => HasHalfDoubles ? L["Half-Doubles"] : L["Doubles"]
+        _ => HasHalfDoubles ? L["Sessions: Half-Doubles"] : L["Doubles"]
     };
 
     private string UpTo(ChartTypeCategory category, int level) => category == ChartTypeCategory.Single ? L["Singles up to {0}", level]

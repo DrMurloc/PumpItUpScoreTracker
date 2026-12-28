@@ -9,7 +9,7 @@
             {
                 <div class="sn-notice"><Notice Tone="said.Tone" Title="@said.Title" Live="true">@said.Note</Notice></div>
             }
-            <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Import your scores"]" Note="@L["Every chart you have passed becomes a light here, and each session after this one adds its own."]" />
+            <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Sessions: Import your scores"]" Note="@L["Every chart you have passed becomes a light here, and each session after this one adds its own."]" />
             <Skyline Load="Load.First" Streets="[]" Mix="first.Mix" Label="@L["Charts passed, folder by folder"]" />
             @(OnShow.HasDelegate && Login == null ? TheBar : Login ?? AtFirst)
         </div>

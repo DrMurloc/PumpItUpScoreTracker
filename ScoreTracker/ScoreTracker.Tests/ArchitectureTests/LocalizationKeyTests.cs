@@ -57,17 +57,12 @@ public sealed class LocalizationKeyTests
     {
         [FeatureToggle.ComponentLibrary] = new[]
         {
-            "ScoreTracker/ScoreTracker.Components/Lights/",
-            "ScoreTracker/ScoreTracker.Components/Sessions/"
+            "ScoreTracker/ScoreTracker.Components/Lights/"
         },
         [FeatureToggle.CommunityMap] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/CommunityMap/",
             "ScoreTracker/ScoreTracker/Pages/CommunityMap/"
-        },
-        [FeatureToggle.Skyline] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Components/SessionsPage/"
         }
     };
 
@@ -252,6 +247,7 @@ public sealed class LocalizationKeyTests
             "GitHub", "GitLab", "Codeberg",
             "Claude",
             "scores.csv",
+            "Song, Difficulty (S16, D20), Score, Plate, IsBroken",
             "Don't Be An Asshole",
             "MR_WEQ", "daryen",
             "Windows", "Word", "Excel", "Warm Up"
