@@ -36,11 +36,8 @@ namespace ScoreTracker.Randomizer.Domain
             _piles = piles;
             _dealtFromSomethingElse = dealtFromSomethingElse;
             _scoringLevels = scoringLevels;
-            Draw = draw with
-            {
-                Plan = draw.Plan.Of(piles.Select(pile => pile.Bucket)),
-                Cards = draw.Cards.Where(card => charts.ContainsKey(card.ChartId)).ToArray()
-            };
+            Draw = new OpenDraw(draw.Mix, draw.Plan.Of(piles.Select(pile => pile.Bucket)),
+                draw.Cards.Where(card => charts.ContainsKey(card.ChartId)).ToArray()) { FaceDown = draw.FaceDown };
         }
 
         public OpenDraw Draw { get; }
