@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.JSInterop;
 using ScoreTracker.Application.Commands;
 using ScoreTracker.Application.Queries;
+using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
@@ -27,16 +28,18 @@ public sealed class PumbilityShareCard
 {
     private readonly IMediator _mediator;
     private readonly IJSRuntime _js;
+    private readonly DifficultyGlow _glow;
     private readonly Func<string, string> _localize;
     private readonly Guid _userId;
 
     private readonly Dictionary<ChartType, IReadOnlySet<Guid>> _top50ByType = new();
     private IReadOnlySet<Guid>? _top50Combined;
 
-    public PumbilityShareCard(IMediator mediator, IJSRuntime js, Guid userId, Func<string, string> localize)
+    public PumbilityShareCard(IMediator mediator, IJSRuntime js, DifficultyGlow glow, Guid userId, Func<string, string> localize)
     {
         _mediator = mediator;
         _js = js;
+        _glow = glow;
         _userId = userId;
         _localize = localize;
     }
@@ -53,6 +56,7 @@ public sealed class PumbilityShareCard
         CancellationToken cancellationToken)
     {
         await EnsureMemberships(options, sections, mix, cancellationToken);
+        var glows = await _glow.EndsShownOn(mix, cancellationToken);
         var palette = MixThemes.PaletteFor(mix);
         return sections
             .Where(s => s.Tiles.Count > 0)
@@ -60,7 +64,7 @@ public sealed class PumbilityShareCard
                 s.Tier is { } tier ? MixThemes.PumbilityHex(mix, tier)
                 : s.Band is { } band ? MixThemes.RarityHex(mix, band)
                 : palette.Primary,
-                s.Tiles.Select(t => ShareCardComposer.Compose(Facts(t, options, mix, skills), options, mix, palette))
+                s.Tiles.Select(t => ShareCardComposer.Compose(Facts(t, options, mix, skills, glows), options, mix, palette))
                     .ToArray()))
             .ToArray();
     }
@@ -80,16 +84,17 @@ public sealed class PumbilityShareCard
             ShareCardComposer.Legend(options, mix, palette, _localize));
     }
 
-    public TierListShareCard? Sample(IReadOnlyList<Chart> charts, ShareCardOptions options, MixEnum mix,
+    public async Task<TierListShareCard?> Sample(IReadOnlyList<Chart> charts, ShareCardOptions options, MixEnum mix,
         IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> skills,
         ShareCardTitles.Header header, string url)
     {
         var picked = charts.Take(ShareCardSample.Size).ToArray();
         if (picked.Length == 0) return null;
         var palette = MixThemes.PaletteFor(mix);
+        var glows = await _glow.EndsShownOn(mix);
         var facts = ShareCardSample.Facts(picked, mix,
             c => options.Skills && skills.TryGetValue(c.Id, out var chips) ? chips : null,
-            ShareCardImages.DifficultyBubble);
+            c => ShareCardImages.DifficultyBubble(c, glows));
         var rows = new[]
         {
             new TierListShareCard.Row(_localize("Example"), palette.Primary,
@@ -131,7 +136,7 @@ public sealed class PumbilityShareCard
     }
 
     private ShareCardComposer.TileFacts Facts(PumbilityShareTile tile, ShareCardOptions options, MixEnum mix,
-        IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> skills)
+        IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> skills, GlowingCharts glows)
     {
         var current = options.Pumbility && !options.ExpectedGains
             ? tile.PoolValue ?? ShareCardComposer.CurrentPumbility(tile.Chart, tile.Score, tile.Plate, tile.Broken, mix)
@@ -145,6 +150,6 @@ public sealed class PumbilityShareCard
             InTop50Combined: _top50Combined?.Contains(tile.Chart.Id) ?? false,
             tile.Gain, tile.Expected, current,
             options.Skills && skills.TryGetValue(tile.Chart.Id, out var chips) ? chips : null,
-            ShareCardImages.DifficultyBubble(tile.Chart));
+            ShareCardImages.DifficultyBubble(tile.Chart, glows));
     }
 }

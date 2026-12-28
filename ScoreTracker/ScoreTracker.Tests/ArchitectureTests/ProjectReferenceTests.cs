@@ -25,8 +25,7 @@ public sealed class ProjectReferenceTests
 
     private static readonly IReadOnlyDictionary<string, string[]> RemoteSystemPackages = new Dictionary<string, string[]>
     {
-        ["ScoreTracker.OfficialMirror"] = new[] { "HtmlAgilityPack", "Microsoft.Extensions.Http" },
-        ["ScoreTracker.CommunityTools"] = new[] { "Microsoft.Extensions.Http" }
+        ["ScoreTracker.OfficialMirror"] = new[] { "HtmlAgilityPack", "Microsoft.Extensions.Http" }
     };
 
     /// <summary>The projects each library the site is drawn with may reference. None of them takes a package.</summary>

@@ -18,9 +18,11 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
 
     public bool HasSessions { get; private init; }
 
+    public GlowingCharts Glows { get; private init; } = GlowingCharts.None;
+
     public string? PlayedLately { get; private init; }
 
-    public static CommunityNumbers Of(CommunityAnswers answers, IReadOnlyList<PlayerHere> players, int turn, DateTimeOffset now, IStringLocalizer<App> l)
+    public static CommunityNumbers Of(CommunityAnswers answers, IReadOnlyList<PlayerHere> players, int turn, DateTimeOffset now, GlowingCharts glows, IStringLocalizer<App> l)
     {
         var at = players.Select((player, i) => (player.User.Id, i)).ToDictionary(player => player.Id, player => player.i);
         var wins = new List<SignificantWin>();
@@ -56,9 +58,9 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
                 win.Level(answers.Mix) == null ? null : win.PoolValue is { } pool ? Math.Floor(pool).ToString("N0") : "",
                 answers.Stats.Where(win.Tells).Select(stat => stat.ToString())
             }),
-            Charts = charts.Select(chart => new object[] { chart.Id, chart.Song.Name.ToString(), chart.Song.ImagePath.ToString(), SignOf(chart) })
-        }, JsonSerializerOptions.Web), charts.DistinctBy(SignOf).ToArray(), wins.Select(win => win.Level(answers.Mix)).OfType<string>().Distinct().ToArray(),
-            wins.Select(win => win.Score).OfType<int>().DistinctBy(score => BandOf(score, answers.Mix)).ToArray()) { Stats = stats, HasSessions = sessions.Length > 0, PlayedLately = Lately(ActivityStat.Played) };
+            Charts = charts.Select(chart => new object[] { chart.Id, chart.Song.Name.ToString(), chart.Song.ImagePath.ToString(), SignOf(chart, glows) })
+        }, JsonSerializerOptions.Web), charts.DistinctBy(chart => SignOf(chart, glows)).ToArray(), wins.Select(win => win.Level(answers.Mix)).OfType<string>().Distinct().ToArray(),
+            wins.Select(win => win.Score).OfType<int>().DistinctBy(score => BandOf(score, answers.Mix)).ToArray()) { Glows = glows, Stats = stats, HasSessions = sessions.Length > 0, PlayedLately = Lately(ActivityStat.Played) };
 
         string? Lately(ActivityStat stat)
         {
@@ -116,8 +118,8 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
                 : new Choice<string>(stat.ToString(), StatWords.Of(stat, l).Bare);
     }
 
-    public static string SignOf(Chart chart)
+    public static string SignOf(Chart chart, GlowingCharts glows)
     {
-        return $"{chart.Type}-{chart.Level}";
+        return $"{chart.Type}-{chart.Level}-{glows.Of(chart.Id)}";
     }
 }

@@ -32,7 +32,7 @@
         <div class="song">
             @if (Chart != null)
             {
-                @Bubble.Of(Chart, Chart.Mix).Drawn(L)
+                @ChartBubble.Of(Chart, Chart.Mix)
             }
             else if (Lead != null)
             {
@@ -46,7 +46,7 @@
                         <p @attributes="whose" class="piu-eyebrow">@words</p>
                     }
                 }
-                <h2 data-long="@Long">@if (Chart != null) {<a class="name" href="@($"/Chart/{Chart.Id}")"><span translate="no">@Name</span>@IconArt.Draw(IconName.Next)<span class="piu-hide">, @Bubble.Of(Chart, Chart.Mix).Aloud(L), @L["about this chart"]</span></a>} else {@Name}</h2>
+                <h2 data-long="@Long">@if (Chart != null) {<a class="name" href="@($"/Chart/{Chart.Id}")"><span translate="no">@Name</span>@IconArt.Draw(IconName.Next)<span class="piu-hide">, @Bubble.AloudOf(Chart, Chart.Mix, L), @L["about this chart"]</span></a>} else {@Name}</h2>
             </div>
         </div>
         @if (Actions != null)
@@ -124,7 +124,7 @@
 
     private string? Name => Chart?.Song.Name.ToString() ?? Title;
 
-    private string? Whole => Chart == null ? Title : $"{Name}, {Bubble.Of(Chart, Chart.Mix).Aloud(L)}";
+    private string? Whole => Chart == null ? Title : $"{Name}, {Bubble.AloudOf(Chart, Chart.Mix, L)}";
 
     private IReadOnlyList<Chart> In(PlayerGroup? group) => group == null ? Pictures : PicturesIn?.GetValueOrDefault(group.Id) ?? Pictures;
 

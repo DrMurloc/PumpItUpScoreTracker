@@ -17,7 +17,7 @@
 </head>
 <body data-enhance-nav="false">
 <ReconnectCard />
-@ChildContent
+<CascadingValue Value="SampleGlows.All" IsFixed="true">@ChildContent</CascadingValue>
 @foreach (var file in LibraryFiles.Scripts)
 {
     <script src="@Assets[LibraryFiles.Folder + file]"></script>

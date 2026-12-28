@@ -111,7 +111,11 @@ would leave the page.
 
 ## 5. Cards and rows
 
+- **A chart's bubble and its song's jacket, together, are how it's known, everywhere.** The jacket alone is a song, and a
+  song has several charts. The bubble says which one, so it's part of the chart's identity, not a decoration.
 - **Bubble, then jacket, then name,** always in that order.
+- **Every bubble that stands for a chart glows, everywhere, unless the player switched the glow off.** Give the bubble its
+  chart, never only a type and a level (`EveryBubbleGlowsTests`).
 - **A score is the grade over the plate, with the number beside them.** It's as tall as the number, and the song's name
   keeps the width.
 - **On a chart card the score sits across the jacket's bottom edge, and the name rides above it.** A printed value shares

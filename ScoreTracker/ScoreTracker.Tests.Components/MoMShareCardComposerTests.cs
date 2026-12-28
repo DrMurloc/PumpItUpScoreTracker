@@ -1,3 +1,4 @@
+using ScoreTracker.Components;
 using System;
 using System.Linq;
 using Microsoft.Extensions.Localization;
@@ -31,7 +32,7 @@ public sealed class MoMShareCardComposerTests
         var view = MoMComponentData.Session();
         var palette = MixThemes.PaletteFor(MixEnum.Phoenix);
 
-        var card = MoMShareCardComposer.Compose(view, ShareCardOptions.Default with { Pumbility = true }, palette, "2025-02-14", Localizer);
+        var card = MoMShareCardComposer.Compose(view, ShareCardOptions.Default with { Pumbility = true }, palette, "2025-02-14", Localizer, GlowingCharts.None);
 
         Assert.Equal("March of Murlocs Winter 2025 — Doubles", card.Title);
         Assert.Contains("김재현 · 6,388 points · 3 charts · Phoenix · 2025-02-14", card.Subtitle);
@@ -55,7 +56,7 @@ public sealed class MoMShareCardComposerTests
         var remembered = ShareCardOptions.Default with { BoundaryTodo = true, BoundaryOtherMixes = true, BoundaryTop50 = true, Pumbility = true, ExpectedGains = true };
 
         var forSession = MoMShareCardComposer.ForSession(remembered);
-        var card = MoMShareCardComposer.Compose(MoMComponentData.Session(), remembered, MixThemes.PaletteFor(MixEnum.Phoenix), "2025-02-14", Localizer);
+        var card = MoMShareCardComposer.Compose(MoMComponentData.Session(), remembered, MixThemes.PaletteFor(MixEnum.Phoenix), "2025-02-14", Localizer, GlowingCharts.None);
 
         Assert.False(forSession.BoundaryTodo);
         Assert.False(forSession.BoundaryOtherMixes);
@@ -76,8 +77,8 @@ public sealed class MoMShareCardComposerTests
         var view = MoMComponentData.Session();
         var palette = MixThemes.PaletteFor(MixEnum.Phoenix);
 
-        var card = MoMShareCardComposer.Compose(view, ShareCardOptions.Default, palette, "2025-02-14", Localizer);
-        var sample = MoMShareCardComposer.Sample(view, ShareCardOptions.Default, palette, "2025-02-14", Localizer);
+        var card = MoMShareCardComposer.Compose(view, ShareCardOptions.Default, palette, "2025-02-14", Localizer, GlowingCharts.None);
+        var sample = MoMShareCardComposer.Sample(view, ShareCardOptions.Default, palette, "2025-02-14", Localizer, GlowingCharts.None);
 
         Assert.All(card.Rows.SelectMany(r => r.Tiles), t => Assert.Null(t.CornerLabel));
         var row = Assert.Single(sample!.Rows);
@@ -91,7 +92,7 @@ public sealed class MoMShareCardComposerTests
     public void ADraftIsStampedAsOne()
     {
         var card = MoMShareCardComposer.Compose(MoMComponentData.Session(draft: true), ShareCardOptions.Default,
-            MixThemes.PaletteFor(MixEnum.Phoenix), "2025-02-14", Localizer);
+            MixThemes.PaletteFor(MixEnum.Phoenix), "2025-02-14", Localizer, GlowingCharts.None);
         Assert.Equal("Draft", card.Stamp);
     }
 }

@@ -68,7 +68,10 @@
         @if (SendsSomething)
         {
             <div class="tp-ways tp-code">
-                <CodeSample Title="@L["Answer in your code"]" Receives="true" />
+                @if (!WantsTheSession)
+                {
+                    <CodeSample Title="@L["Answer in your code"]" Receives="true" />
+                }
                 <p class="quiet">@L["A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again."]</p>
                 <WhereToAsk />
             </div>

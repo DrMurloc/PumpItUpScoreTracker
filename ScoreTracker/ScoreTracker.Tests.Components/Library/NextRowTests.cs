@@ -17,7 +17,7 @@ public sealed class NextRowTests : ComponentTestBase
 
     private static readonly PlayMark InTheTop50 = new(PlayMarkKind.Top50, "6th", "In your PUMBILITY top 50");
 
-    private static readonly ChartItem First = SampleScores.On("Odin D23", MixEnum.Phoenix2) with { Yours = [ChartState.ToDo, ChartState.Top50], Note = "#11 of 94 peers", Picked = true, Glow = BubbleGlow.Rare, Skills = [new("Twists", SkillKind.Twists) { Core = true }] };
+    private static readonly ChartItem First = SampleScores.On("Odin D23", MixEnum.Phoenix2) with { Yours = [ChartState.ToDo, ChartState.Top50], Note = "#11 of 94 peers", Picked = true, Skills = [new("Twists", SkillKind.Twists) { Core = true }] };
 
     private static readonly ChartItem Next = SampleScores.On("Further S24", MixEnum.Phoenix);
 
@@ -39,7 +39,7 @@ public sealed class NextRowTests : ComponentTestBase
 
     private static readonly IReadOnlyDictionary<Type, (string Setting, object? One, object? Next)[]> Parts = new Dictionary<Type, (string Setting, object? One, object? Next)[]>
     {
-        [typeof(DifficultyBubble)] = [("Chart", SampleCharts.Odin, SampleCharts.Cleaner), ("Mix", MixEnum.Phoenix2, MixEnum.XX), ("Glow", BubbleGlow.Held, BubbleGlow.None), ("Href", "#", null)],
+        [typeof(DifficultyBubble)] = [("Chart", SampleCharts.Odin, SampleCharts.Cleaner), ("Mix", MixEnum.Phoenix2, MixEnum.XX), ("Href", "#", null)],
         [typeof(Jacket)] = [("Song", SampleCharts.Odin.Song, SampleCharts.Cleaner.Song), ("Fade", false, true), ("Grey", true, false)],
         [typeof(ChartName)] = [("Chart", SampleCharts.Odin, SampleCharts.LongestName), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Note", "Gram", null), ("ShowPicture", true, false)],
         [typeof(SkillTag)] = [("Name", "Twists", "Drills"), ("Category", SkillKind.Twists, SkillKind.StaminaAndRuns), ("Amount", "22%", null), ("Core", true, false)],

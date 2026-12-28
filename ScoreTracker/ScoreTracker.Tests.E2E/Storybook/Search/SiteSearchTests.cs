@@ -1,3 +1,4 @@
+using ScoreTracker.Components;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -254,7 +255,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
             }
             """, new
         {
-            songs = Encoding.UTF8.GetString(SearchFile.Holding(SearchSong.From(charts, new Dictionary<Name, Name>())).Content),
+            songs = Encoding.UTF8.GetString(SearchFile.Holding(SearchSong.From(charts, new Dictionary<Name, Name>(), GlowingCharts.None)).Content),
             destinations = Encoding.UTF8.GetString(SearchFile.Holding(new SearchDestinationsBuilder(Texts, mix, "en-US")
                 .Build([], false, charts, [])).Content),
             typed
@@ -296,7 +297,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
     private static string Songs(MixEnum mix)
     {
         return Encoding.UTF8.GetString(SearchFile
-            .Holding(SearchSong.From(PhoenixTwoSongs.ChartsOn(mix), PhoenixTwoSongs.KoreanNames)).Content);
+            .Holding(SearchSong.From(PhoenixTwoSongs.ChartsOn(mix), PhoenixTwoSongs.KoreanNames, GlowingCharts.None)).Content);
     }
 
     private static string DestinationsOf(MixEnum mix, bool isSignedIn, string language)

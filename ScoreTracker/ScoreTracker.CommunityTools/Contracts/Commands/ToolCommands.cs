@@ -31,7 +31,8 @@ public sealed record VerifyToolWebhookCommand(Guid ToolId) : IRequest<WebhookVer
 public sealed record RequestToolListingCommand(Guid ToolId) : IRequest;
 
 [ExcludeFromCodeCoverage]
-public sealed record ApproveToolCommand(Guid ToolId) : IRequest;
+public sealed record ApproveToolCommand(Guid ToolId, string Name, string? Description, string? Url,
+    string? RepositoryUrl) : IRequest;
 
 [ExcludeFromCodeCoverage]
 public sealed record RejectToolCommand(Guid ToolId, string Reason) : IRequest;

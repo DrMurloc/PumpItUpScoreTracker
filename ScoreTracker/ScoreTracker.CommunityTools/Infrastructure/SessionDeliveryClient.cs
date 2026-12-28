@@ -14,6 +14,7 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web);
 
     private readonly IToolActivityRepository _activity;
+    private readonly IToolMakerBanRepository _bans;
     private readonly IDateTimeOffsetAccessor _dateTime;
     private readonly ILogger<SessionDeliveryClient> _logger;
     private readonly IToolSecretReader _secrets;
@@ -22,8 +23,9 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
 
     public SessionDeliveryClient(IToolRepository tools, IWebhookDeliveryClient client,
         IToolSecretReader secrets, IToolActivityRepository activity,
-        IDateTimeOffsetAccessor dateTime, ILogger<SessionDeliveryClient> logger)
+        IToolMakerBanRepository bans, IDateTimeOffsetAccessor dateTime, ILogger<SessionDeliveryClient> logger)
     {
+        _bans = bans;
         _tools = tools;
         _client = client;
         _secrets = secrets;
@@ -43,6 +45,7 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
             if (tool is null || tool.WebhookMode != WebhookMode.PiuGameSession) continue;
             if (!tool.CanDeliver) continue;
             if (tool.Mixes.Count > 0 && !tool.Mixes.Contains(mix)) continue;
+            if (await _bans.GetBan(tool.OwnerUserId, cancellationToken) is not null) continue;
 
             try
             {

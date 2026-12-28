@@ -38,6 +38,7 @@ using ScoreTracker.Tests.E2E.Storybook.Search;
 using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Search;
 using Xunit;
 
@@ -91,6 +92,9 @@ public sealed class SearchEndpointsTests : IAsyncLifetime
         builder.Services.AddMemoryCache();
         builder.Services.AddSingleton(_mediator.Object).AddSingleton(_currentUser.Object)
             .AddSingleton<IFeatureToggleReader>(_toggles).AddSingleton(SearchDestinationsBuilderTests.Texts)
+            .AddSingleton(Mock.Of<IHardmodeChartReader>(charts => charts.GetQualifyingCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<HardmodeChartEntry>>(Array.Empty<HardmodeChartEntry>()) &&
+                                                                    charts.GetMostHeldCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<HardmodeChartEntry>>(Array.Empty<HardmodeChartEntry>())))
+            .AddSingleton(Mock.Of<IUiSettingsAccessor>()).AddScoped<DifficultyGlow>()
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<SearchPeople>();
         builder.Services.AddRateLimiter(o =>
         {

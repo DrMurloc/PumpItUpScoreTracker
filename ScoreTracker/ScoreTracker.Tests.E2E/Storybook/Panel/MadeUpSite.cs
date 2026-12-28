@@ -53,6 +53,8 @@ public static class MadeUpSite
             .AddSingleton<IFeatureToggleReader, EverythingIsOn>()
             .AddSingleton<IStringLocalizer<App>>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)))
+            .AddScoped<IHardmodeChartReader, WhatGlowsInTheSamples>().AddScoped<DifficultyGlow>()
+            .AddCascadingValue<IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>())
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>()
             .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
             .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>();
@@ -89,6 +91,15 @@ public static class MadeUpSite
         return ChartSlugs.TryParseMixSlug(slug, out var mix) ? mix : MixEnum.Phoenix2;
     }
 
+    private sealed class WhatGlowsInTheSamples : IHardmodeChartReader
+    {
+        public Task<IReadOnlyList<HardmodeChartEntry>> GetQualifyingCharts(MixEnum mix, CancellationToken cancellationToken = default) => Listed(SampleGlows.All.Rare);
+
+        public Task<IReadOnlyList<HardmodeChartEntry>> GetMostHeldCharts(MixEnum mix, CancellationToken cancellationToken = default) => Listed(SampleGlows.All.Held);
+
+        private static Task<IReadOnlyList<HardmodeChartEntry>> Listed(IEnumerable<Guid> charts) => Task.FromResult<IReadOnlyList<HardmodeChartEntry>>(charts.Select(chart => new HardmodeChartEntry(chart, ChartType.Single, 20, 0, 0, 0, 0)).ToArray());
+    }
+
     private sealed class EverythingIsOn : IFeatureToggleReader
     {
         public bool IsOnFor(FeatureToggle toggle, User? person)
@@ -108,12 +119,13 @@ public static class MadeUpSite
         return Hub.PublishAsync(UiTopics.User(WhoeverIsAsked.PlayerOne.Id), new ImportStatusErrorEvent(WhoeverIsAsked.PlayerOne.Id, error, MixEnum.Phoenix2));
     }
 
-    private sealed class SettingsOfPlayerOne : IUiSettingsAccessor
+    private sealed class SettingsOfPlayerOne(IHttpContextAccessor http) : IUiSettingsAccessor
     {
         private readonly Dictionary<string, string> _settings = new() { ["GameTag"] = "PLAYERONE" };
 
         public Task<string?> GetSetting(string key, CancellationToken cancellationToken = default, Guid? userId = null)
         {
+            if (key == DifficultyGlow.SettingKey) return Task.FromResult(http.HttpContext?.Request.Query.ContainsKey("unlit") == true ? "true" : null);
             return Task.FromResult(_settings.GetValueOrDefault(key));
         }
 

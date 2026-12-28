@@ -14,7 +14,7 @@
         {
             var step = Steps[i];
             <li><button type="button" class="step" data-state="@Slug(step)" data-art="@((step.Chart != null).When())" data-wide="@IsWide(step).When()" data-off="@step.Off.When()" aria-haspopup="dialog" aria-pressed="@(PickedStep == null ? null : PickedStep == step.Name ? "true" : "false")"
-                        tabindex="@(i == Entry ? 0 : -1)" style="@FarAlong(step)" @onclick="() => OnPick.InvokeAsync(step)"><span class="piu-hide">@Aloud(step)</span>@if (step.Chart is { } chart) {@GameMarks.Jacket(chart.Song)@Bubble.Of(chart, Mix).Drawn(L)} else if (!IsAlone) {<span class="n" translate="no" aria-hidden="true">@(step.Words ?? step.Name)</span>}@if (step.State == StepState.Working) {<i class="far"></i>} else if (step.State == StepState.Earned) {<i class="mark">@IconArt.Draw(IconName.Done)</i>} else if (step.State == StepState.OfficialOnly) {<i class="mark">@IconArt.Draw(IconName.Private)</i>}</button></li>
+                        tabindex="@(i == Entry ? 0 : -1)" style="@FarAlong(step)" @onclick="() => OnPick.InvokeAsync(step)"><span class="piu-hide">@Aloud(step)</span>@if (step.Chart is { } chart) {@GameMarks.Jacket(chart.Song)@ChartBubble.Of(chart, Mix)} else if (!IsAlone) {<span class="n" translate="no" aria-hidden="true">@(step.Words ?? step.Name)</span>}@if (step.State == StepState.Working) {<i class="far"></i>} else if (step.State == StepState.Earned) {<i class="mark">@IconArt.Draw(IconName.Done)</i>} else if (step.State == StepState.OfficialOnly) {<i class="mark">@IconArt.Draw(IconName.Private)</i>}</button></li>
         }
     </ol>
     @if (Words.Length > 0)
@@ -91,6 +91,6 @@
             StepState.OfficialOnly => L["only an official import can tell"],
             _ => L["Library: not yet"]
         };
-        return step.Chart is { } chart ? $"{step.Name}, {chart.Song.Name}, {Bubble.Of(chart, Mix).Aloud(L)}, {state}" : $"{step.Name}, {state}";
+        return step.Chart is { } chart ? $"{step.Name}, {chart.Song.Name}, {Bubble.AloudOf(chart, Mix, L)}, {state}" : $"{step.Name}, {state}";
     }
 }

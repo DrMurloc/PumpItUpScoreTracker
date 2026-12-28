@@ -99,7 +99,9 @@
     const kindsOfBalls = new Set(emptyBalls.map(ball => ball.empty));
     const { anyLevel } = emptyBalls[0];
 
-    function drawBall({ kind, level, to }) {
+    const whyItGlows = document.querySelector('template[data-glows]')?.dataset ?? {};
+
+    function drawBall({ kind, level, to, glow }) {
         const ball = empty(`ball-${kind}`);
         const [picture, words] = ball.children;
         const withItsLevel = text => text.replace(anyLevel, level);
@@ -107,6 +109,7 @@
         picture.alt = withItsLevel(picture.alt);
         words.setAttribute('aria-label', picture.alt);
         words.firstElementChild.textContent = withItsLevel(words.textContent);
+        if (whyItGlows[glow]) for (const drawn of [picture, words]) Object.assign(drawn.dataset, { glow, tip: whyItGlows[glow] });
         if (to) ball.href = to;
         return ball;
     }
@@ -120,7 +123,7 @@
 
     const hasABall = ({ type, level, code, shown }) => shown === code && kindsOfBalls.has(`ball-${type}`)
         && !(type === 'coop' && level > MOST_PLAYERS_OF_A_CO_OP);
-    const ballOfChart = chart => hasABall(chart) ? drawBall({ kind: chart.type, level: chart.level, to: chart.to }) : drawName(chart);
+    const ballOfChart = chart => hasABall(chart) ? drawBall({ kind: chart.type, level: chart.level, to: chart.to, glow: chart.glow }) : drawName(chart);
     const ballOfFolder = ({ side, level, to }) => drawBall({ kind: `folder-${side}`, level, to });
 
     const idOf = row => row.kind === 'community' ? `community:${row.name}` : row.id;

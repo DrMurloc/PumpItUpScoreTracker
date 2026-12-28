@@ -1,3 +1,4 @@
+using ScoreTracker.Domain.SecondaryPorts;
 using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
@@ -31,6 +32,22 @@ public sealed class CommunityPageTests : CommunityPageTestBase
     private static async Task PressAsync(IRenderedFragment page, string button) => await page.FindAll("button").Single(each => Words(each) == button).ClickAsync(new MouseEventArgs());
 
     private static async Task ShowGuestsAsync(IRenderedFragment page, bool isOn = true) => await page.Find("[data-cm-guests] input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = isOn });
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public void WhileTheGlowIsReadThePageWaitsAndThenItIsDrawnWhole()
+    {
+        Community(Crew, members: [Player("PlayerOne", 15_000), Player("PlayerTwo", 14_000)]);
+        var glows = new TaskCompletionSource<IReadOnlyList<HardmodeChartEntry>>();
+        HardmodeReader.Setup(charts => charts.GetQualifyingCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).Returns(glows.Task);
+
+        var page = Open(Crew);
+        page.Render();
+
+        Assert.Empty(page.FindAll("[data-cm-one]"));
+        glows.SetResult([]);
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("[data-cm-one]").GetAttribute("data-cm-numbers")));
+    }
 
     [Theory]
     [InlineData(FeatureState.Dark)]

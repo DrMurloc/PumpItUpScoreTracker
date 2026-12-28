@@ -34,11 +34,11 @@ The page MUST hold every chart of the week beside the open board, in the order o
 as one deck (see GAMELIB-027, GAMELIB-028). Each MUST say how many players are on it and the reader's place, and one
 with nobody MUST be dark and say 0. The reel MUST lie in a bar over the bottom nav (see NAV-016), and a pull on that
 bar, or a press on its tab, MUST bring up all charts by name. The ladder MUST stand left of the board, with the sides
-the table gives. From 600 to 960 pixels wide the page's title, the ladder's heads and the ladder MUST keep their place
-and their size from the top of the page to its end, also while the browser's own bar slides away, and only the board's
-side MUST scroll.
+the table gives and each chart's difficulty bubble at its inner end, where the two sides meet. From 600 to 960 pixels
+wide the page's title, the ladder's heads and the ladder MUST keep their place and their size from the top of the page
+to its end, also while the browser's own bar slides away, and only the board's side MUST scroll.
 
-| Mix | Left of the levels | Right of them | Under the levels |
+| Mix | Left | Right | Under them |
 |---|---|---|---|
 | Phoenix, Phoenix 2 | Singles | Doubles | the co-op charts, the Daily Step |
 | Rise | Singles | H. Doubles | the Daily Step |
@@ -48,6 +48,12 @@ side MUST scroll.
 - **GIVEN** this week has 36 charts, and today's Daily Step is drawn
 - **WHEN** a visitor opens the page on a screen of 750 by 740 pixels
 - **THEN** the ladder shows all 37 without scrolling, beside the open board
+
+#### Scenario: a Hardmode chart in the ladder
+- **GIVEN** this week's S24 is one of the week's Phoenix 2 Hardmode charts, and its D24 is one of its folder's most-held
+- **WHEN** a visitor opens the page on a computer
+- **THEN** the S24 bubble and the D24 bubble stand side by side in the middle of the ladder
+- **AND** the first glows red and the second mint (see HMLIST-010)
 
 #### Scenario: scrolling a long board on an unfolded phone
 - **GIVEN** a board of 17 players is open on a screen of 750 by 653 pixels

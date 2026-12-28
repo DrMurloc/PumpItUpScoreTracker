@@ -223,6 +223,7 @@ builder.Services.AddScoped<ScoreTracker.Components.Toasts>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ChartScoringLevels>();
 builder.Services.AddScoped<DifficultyGlow>();
+builder.Services.AddCascadingValue<ScoreTracker.Components.IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>());
 builder.Services.AddScoped<FeatureGate>();
 builder.Services.AddScoped<StorybookAddress>();
 builder.Services.AddScoped<PageDockService>();

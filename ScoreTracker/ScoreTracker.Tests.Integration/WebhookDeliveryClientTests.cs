@@ -21,7 +21,8 @@ public sealed class WebhookDeliveryClientTests : IDisposable
 
     private static WebhookDeliveryClient Build()
     {
-        return new WebhookDeliveryClient(new HttpClient(), Options.Create(new CommunityToolsConfiguration()));
+        var configuration = Options.Create(new CommunityToolsConfiguration { AllowPrivateWebhookTargets = true });
+        return new WebhookDeliveryClient(WebhookConnections.Client(configuration), configuration);
     }
 
     private const string Secret = "vfy_abc123";

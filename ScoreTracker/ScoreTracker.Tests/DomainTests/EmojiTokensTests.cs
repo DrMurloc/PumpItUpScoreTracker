@@ -42,15 +42,24 @@ public sealed class EmojiTokensTests
     [InlineData(MixEnum.Rise, ChartType.HalfDouble, 23, "#DIFFICULTY|HD23#")]
     [InlineData(MixEnum.Phoenix2, ChartType.HalfDouble, 21, "HD21")]
     [InlineData(MixEnum.XX, ChartType.HalfDouble, 12, "HD12")]
-    [InlineData(MixEnum.Phoenix2, ChartType.Double, 21, "#DIFFICULTY|D21#")]
+    [InlineData(MixEnum.Phoenix, ChartType.Double, 21, "#DIFFICULTY|D21#")]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double, 21, "#DIFFICULTY|D21|{chart}#")]
     [InlineData(MixEnum.XX, ChartType.DoublePerformance, 16, "#DIFFICULTY|DP16#")]
-    [InlineData(MixEnum.Phoenix2, ChartType.CoOp, 3, "#DIFFICULTY|CoOp3#")]
+    [InlineData(MixEnum.Phoenix2, ChartType.CoOp, 3, "#DIFFICULTY|CoOp3|{chart}#")]
     [Trait("Verifies", "BOT-018")]
     public void OnlyAHalfDoubleBesideTheMixsOwnDoublesIsWrittenOut(MixEnum mix, ChartType type, int level,
         string written)
     {
         var chart = new ChartBuilder().WithMix(mix).WithType(type).WithLevel(level).Build();
 
-        Assert.Equal(written, EmojiTokens.Difficulty(chart));
+        Assert.Equal(written.Replace("{chart}", chart.Id.ToString("N")), EmojiTokens.Difficulty(chart));
+    }
+
+    [Fact]
+    public void WhichChartItIsCountsForNothingInACardsLength()
+    {
+        var chart = new ChartBuilder().WithMix(MixEnum.Phoenix2).WithType(ChartType.Single).WithLevel(21).Build();
+
+        Assert.Equal("a #DIFFICULTY|S21# b #MIX|Phoenix2#", EmojiTokens.WithoutTheCharts($"a {EmojiTokens.Difficulty(chart)} b #MIX|Phoenix2#"));
     }
 }

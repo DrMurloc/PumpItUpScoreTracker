@@ -21,6 +21,7 @@
 @using ScoreTracker.Web.Services.Theming
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
+@inject DifficultyGlow DifficultyGlow
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
@@ -322,7 +323,7 @@
 
     protected override void OnInitialized()
     {
-        _card = new PumbilityShareCard(Mediator, JSRuntime, CurrentUser.User.Id, key => L[key].Value);
+        _card = new PumbilityShareCard(Mediator, JSRuntime, DifficultyGlow, CurrentUser.User.Id, key => L[key].Value);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -444,7 +445,7 @@
             .Select(t => t.Chart)
             .DistinctBy(c => c.Id)
             .ToArray();
-        return Task.FromResult(_card.Sample(charts, options, Shown.Mix, _skills, ShareHeader, ShareUrl));
+        return _card.Sample(charts, options, Shown.Mix, _skills, ShareHeader, ShareUrl);
     }
 
     private async Task Download(ShareCardDownloadRequest request)

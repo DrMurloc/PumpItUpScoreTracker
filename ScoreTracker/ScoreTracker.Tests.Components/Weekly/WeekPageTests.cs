@@ -160,9 +160,9 @@ public sealed class WeekPageTests : ComponentTestBase
     [Theory]
     [Trait("Verifies", "WEEKPAGE-002")]
     [InlineData(MixEnum.Phoenix2, ChartType.Double, "Doubles", "d21", true)]
-    [InlineData(MixEnum.Rise, ChartType.HalfDouble, "Weekly Charts: H. Doubles", "hd21", false)]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, "Weekly Charts: H. Doubles", "hd21", false, "hdb21")]
     [InlineData(MixEnum.RiseArcade, ChartType.Double, "Doubles", "d21", false)]
-    public void EachMixHasItsOwnSidesAndCoOpOnlyWhereThereIsSome(MixEnum mix, ChartType doubles, string side, string id, bool hasCoOp)
+    public void EachMixHasItsOwnSidesAndCoOpOnlyWhereThereIsSome(MixEnum mix, ChartType doubles, string side, string id, bool hasCoOp, string bubble = "d21")
     {
         var boards = new List<WeekBoard> { new(WeekOf.Chart(ChartType.Single, 21, mix: mix), [], new WeekStanding(7)), new(WeekOf.Chart(doubles, 21, mix: mix), []) };
         if (hasCoOp) boards.Add(new WeekBoard(WeekOf.Chart(ChartType.CoOp, 3, mix: mix), []));
@@ -171,7 +171,7 @@ public sealed class WeekPageTests : ComponentTestBase
         var ladder = page.Find(".wk-side .piu-deck");
 
         Assert.Equal(new[] { "Singles", side }, ladder.QuerySelectorAll(".side").Select(each => each.TextContent.Replace("Players", "").Trim()));
-        Assert.Equal(hasCoOp ? ["21", "Recap: Co-op"] : ["21"], ladder.QuerySelectorAll(".level").Select(Words));
+        Assert.Equal(hasCoOp ? ["s21", bubble, "coop3"] : ["s21", bubble], ladder.QuerySelectorAll(".key > img.piu-bubble").Select(each => Path.GetFileNameWithoutExtension(each.GetAttribute("src")!)));
         Assert.Equal(hasCoOp ? ["s21", id, "coop3"] : ["s21", id], ladder.QuerySelectorAll(".key").Select(key => key.GetAttribute("data-key")!));
         Assert.Contains("#7", Words(ladder.QuerySelector("[data-key=s21] .you")!));
         Assert.Equal("none", ladder.QuerySelector($"[data-key={id}]")!.GetAttribute("data-is"));

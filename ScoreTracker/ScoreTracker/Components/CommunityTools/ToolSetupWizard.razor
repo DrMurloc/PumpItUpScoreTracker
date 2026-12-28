@@ -117,14 +117,14 @@
                 <MudText Typo="Typo.body2" Style="opacity:.75;" Class="mb-3">
                     @L["The only time this is readable. Copy it somewhere safe now."]
                 </MudText>
-                <div class="ct-secret ct-secret-wrap" style="max-width:620px;">
+                <div class="ct-secret ct-secret-wrap" style="max-width:620px;" data-clarity-mask="true">
                     <pre>@_minted?.Key</pre>
                     <MudIconButton Class="ct-secret-copy" Icon="@Icons.Material.Filled.ContentCopy"
                                    Size="Size.Small" Color="Color.Default" aria-label=@L["Copy"]
                                    OnClick="() => Copy(_minted?.Key)"></MudIconButton>
                 </div>
                 <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">@L["Send it like this"]</MudText>
-                <div class="ct-secret ct-secret-wrap" style="max-width:620px;">
+                <div class="ct-secret ct-secret-wrap" style="max-width:620px;" data-clarity-mask="true">
                     <pre>Authorization: Bearer @(_minted?.Key)</pre>
                     <MudIconButton Class="ct-secret-copy" Icon="@Icons.Material.Filled.ContentCopy"
                                    Size="Size.Small" Color="Color.Default" aria-label=@L["Copy"]

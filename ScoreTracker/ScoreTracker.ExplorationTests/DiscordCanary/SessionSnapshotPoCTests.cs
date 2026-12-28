@@ -25,7 +25,7 @@ public sealed class SessionSnapshotPoCTests
             Options.Create(new DiscordConfiguration
             {
                 BotToken = DiscordCanaryTests.CanaryToken!, RichScoreMessages = true
-            }));
+            }), DiscordCanaryTests.Glowing);
         await bot.Start();
         var ready = new TaskCompletionSource();
         bot.WhenReady(() =>
@@ -59,7 +59,7 @@ public sealed class SessionSnapshotPoCTests
             Options.Create(new DiscordConfiguration
             {
                 BotToken = DiscordCanaryTests.CanaryToken!, RichScoreMessages = true
-            }));
+            }), DiscordCanaryTests.Glowing);
         await bot.Start();
         var ready = new TaskCompletionSource();
         bot.WhenReady(() =>

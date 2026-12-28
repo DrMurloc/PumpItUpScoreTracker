@@ -1,23 +1,15 @@
+using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Services.Contracts;
 
 namespace ScoreTracker.Web.Services;
 
-public enum DifficultyGlowKind
-{
-    None,
-
-    Hard,
-
-    Easy
-}
-
-public sealed class DifficultyGlow
+public sealed class DifficultyGlow : IBubbleGlows
 {
     public const string SettingKey = "Universal__HideHardmodeMark";
 
-    private readonly Dictionary<MixEnum, DifficultyGlowEnds> _byMix = new();
+    private readonly Dictionary<MixEnum, GlowingCharts> _byMix = new();
     private readonly ICurrentUserAccessor _currentUser;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly IHardmodeChartReader _reader;
@@ -46,15 +38,14 @@ public sealed class DifficultyGlow
         }
     }
 
-    public async Task<DifficultyGlowKind> GlowFor(MixEnum mix, Guid chartId,
-        CancellationToken cancellationToken = default)
+    public async ValueTask<BubbleGlow> Of(MixEnum mix, Guid chart) => (await EndsShownOn(mix)).Of(chart);
+
+    public async Task<GlowingCharts> EndsShownOn(MixEnum mix, CancellationToken cancellationToken = default)
     {
-        return await IsEnabled(cancellationToken)
-            ? (await EndsOn(mix, cancellationToken)).KindOf(chartId)
-            : DifficultyGlowKind.None;
+        return await IsEnabled(cancellationToken) ? await EndsOn(mix, cancellationToken) : GlowingCharts.None;
     }
 
-    public async Task<DifficultyGlowEnds> EndsOn(MixEnum mix, CancellationToken cancellationToken = default)
+    public async Task<GlowingCharts> EndsOn(MixEnum mix, CancellationToken cancellationToken = default)
     {
         await _lock.WaitAsync(cancellationToken);
         try
@@ -64,7 +55,7 @@ public sealed class DifficultyGlow
                 .Select(c => c.ChartId).ToHashSet();
             var easy = (await _reader.GetMostHeldCharts(mix, cancellationToken))
                 .Select(c => c.ChartId).ToHashSet();
-            var ends = new DifficultyGlowEnds(hard, easy);
+            var ends = new GlowingCharts(hard, easy);
             _byMix[mix] = ends;
             return ends;
         }
@@ -72,15 +63,5 @@ public sealed class DifficultyGlow
         {
             _lock.Release();
         }
-    }
-}
-
-public sealed record DifficultyGlowEnds(IReadOnlySet<Guid> Hard, IReadOnlySet<Guid> Easy)
-{
-    public DifficultyGlowKind KindOf(Guid chartId)
-    {
-        return Hard.Contains(chartId) ? DifficultyGlowKind.Hard
-            : Easy.Contains(chartId) ? DifficultyGlowKind.Easy
-            : DifficultyGlowKind.None;
     }
 }

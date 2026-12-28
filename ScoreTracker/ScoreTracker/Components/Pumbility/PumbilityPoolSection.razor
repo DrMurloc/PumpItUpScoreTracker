@@ -13,6 +13,7 @@
 @using ScoreTracker.Web.Services.Contracts
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
+@inject DifficultyGlow DifficultyGlow
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
@@ -115,7 +116,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _card = new PumbilityShareCard(Mediator, JSRuntime, CurrentUser.User.Id, key => L[key].Value);
+        _card = new PumbilityShareCard(Mediator, JSRuntime, DifficultyGlow, CurrentUser.User.Id, key => L[key].Value);
         if (Enum.TryParse<UiDensity>(await UiSettings.GetSetting(DensitySettingKey), out var density)) _density = density;
         var collapsed = await UiSettings.GetSetting(CollapsedSettingKey);
         if (!string.IsNullOrWhiteSpace(collapsed))
@@ -176,7 +177,7 @@
             .Select(t => t.Chart)
             .DistinctBy(c => c.Id)
             .ToArray();
-        return Task.FromResult(_card.Sample(charts, options, Page.Mix, _skills, ShareHeader, ShareUrl));
+        return _card.Sample(charts, options, Page.Mix, _skills, ShareHeader, ShareUrl);
     }
 
     private async Task Download(ShareCardDownloadRequest request)

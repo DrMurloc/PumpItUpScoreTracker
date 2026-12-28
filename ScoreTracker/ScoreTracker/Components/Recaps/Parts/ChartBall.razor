@@ -1,6 +1,23 @@
+@using ScoreTracker.Components
 @using ScoreTracker.Web.Services
-<img class="ball" src="@ShareCardImages.DifficultyBubble(Of)" alt="@RecapWords.LevelOf(Of)" loading="lazy" />
+@inject DifficultyGlow DifficultyGlow
+@if (_ball is { Hex: not null })
+{
+    <span class="ball lit" data-glow="@_ball.Glow.ToString().ToLowerInvariant()" title="@_ball.Glow.Reason(L)"><img src="@_ball.Address" alt="@RecapWords.LevelOf(Of)" loading="lazy" /></span>
+}
+else
+{
+    <img class="ball" src="@_ball?.Address" alt="@RecapWords.LevelOf(Of)" loading="lazy" />
+}
 
 @code {
+    private LitBubble? _ball;
+
     [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _ball = ShareCardImages.DifficultyBubble(Of, GlowingCharts.None);
+        _ball = ShareCardImages.DifficultyBubble(Of, await DifficultyGlow.EndsShownOn(Of.Mix));
+    }
 }

@@ -430,6 +430,8 @@ first, at most 300, leaving out a play whose chart is not in the mix's catalog, 
 | `type` | the chart type |
 | `difficulty` | the chart's difficulty as written |
 | `bubble` | the address of the chart's difficulty bubble picture; null where none exists |
+| `glow` | `rare` or `held` where the bubble glows red or mint for the player (see HMLIST-010, HMLIST-011), else null |
+| `why` | the hover text that goes with the glow, in the player's language, else null |
 | `jacket` | the address of the song's jacket |
 | `perfects`, `greats`, `goods`, `bads`, `misses` | the play's counts |
 | `combo` | the play's max combo; 0 when it has none |

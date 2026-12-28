@@ -400,7 +400,9 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
         Nights.Night(At(8, 1), Nights.New(S, 15));
         March = new MoMOnRamp(null, null, new MoMSessionCandidate(Guid.NewGuid(), ChartType.Single, 40, TimeSpan.FromMinutes(80), TimeSpan.FromMinutes(25), At(8, 1), At(8, 1, 21), 0));
 
-        var said = In("es-MX", () => TextOf(Live().Find("[data-sn-live]"))).Replace(NoBreak, ' ');
+        var clockWithFullStops = new CultureInfo("es-MX") { DateTimeFormat = { ShortTimePattern = "h:mm tt", PMDesignator = "p.m." } };
+
+        var said = In(clockWithFullStops, () => TextOf(Live().Find("[data-sn-live]")));
 
         Assert.Contains("8:00 p.m. Official import", said, StringComparison.Ordinal);
         Assert.Contains("9:00 p.m. 40 charts", said, StringComparison.Ordinal);

@@ -7,6 +7,7 @@
 @inject IUiSettingsAccessor UiSettings
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager Site
+@inject DifficultyGlow DifficultyGlow
 @inject Toasts Toasts
 @inject IJSRuntime Browser
 @inject ILogger<CommunityPage> Log
@@ -172,6 +173,7 @@
 
         if (!answers.Boards.Contains(_kind)) _kind = answers.Boards[0];
         await ReadTheBoardAsync(answers, _kind, _withGuests);
+        var glows = await DifficultyGlow.EndsShownOn(answers.Mix);
         _answers = answers;
         var ranked = _answers.Rank(_answers.Boards[0], false).ToDictionary(player => player.Here.User.Id);
         var players = _answers.Players.Where(player => !player.IsGuest && (!_answers.Group.IsPlace || ranked.ContainsKey(player.User.Id) || player.Sessions.Count > 0))
@@ -185,7 +187,7 @@
             Ago = player.Sessions.Count == 0 ? null : L.Ago(_answers.Now - player.Sessions[0].At),
             Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed
         }).ToArray();
-        _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, L);
+        _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, glows, L);
         Place();
     }
 

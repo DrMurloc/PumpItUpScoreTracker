@@ -1,0 +1,7 @@
+<CascadingValue Value="glows">
+    <DifficultyBubble Chart="chart" Mix="MixEnum.Phoenix2" />
+</CascadingValue>
+
+@code {
+    private readonly IBubbleGlows glows = new GlowingCharts(hardmode, mostHeld);
+}

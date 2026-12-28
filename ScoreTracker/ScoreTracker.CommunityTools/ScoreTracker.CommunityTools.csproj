@@ -23,9 +23,6 @@
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.2" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.2" />
-    <!-- Outbound webhook delivery. Same exemption OfficialMirror carries for the PiuGame ACL:
-         a vertical that talks to a remote owns its own typed HttpClient. -->
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.2" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,8 +1,10 @@
 @page "/Welcome"
 @using System.Globalization
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using ScoreTracker.Components
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Components.Account
 @using ScoreTracker.Web.Pages
 @using ScoreTracker.Web.Services.Theming
@@ -46,9 +48,6 @@
         TierListCategory.VeryHard => "Very Hard",
         _ => category.ToString()
     };
-
-    private static string BubbleUrl(ScoreTracker.SharedKernel.Models.Chart chart) =>
-        $"https://piuimages.arroweclip.se/difficulty/{chart.Mix}/{chart.DifficultyString.ToLower()}.png";
 
     private static readonly MixEnum[] MixTimeline =
         Enum.GetValues<MixEnum>().OrderBy(m => m.DisplayOrder()).ToArray();
@@ -162,7 +161,7 @@
 
         <div class="card">
             <h3>
-                <img class="bubble" src="https://piuimages.arroweclip.se/difficulty/@(FrontDoorModel.ShowcaseMix)/s@(FrontDoorModel.ShowcaseLevel).png" alt="S@(FrontDoorModel.ShowcaseLevel)" height="30" loading="lazy" />
+                <img class="bubble" src="@ScoreTracker.Web.Services.ShareCardImages.DifficultyBubble(FrontDoorModel.ShowcaseMix, ChartType.Single, DifficultyLevel.From(FrontDoorModel.ShowcaseLevel))" alt="S@(FrontDoorModel.ShowcaseLevel)" height="30" loading="lazy" />
                 @L["Tier lists, backed by data"]
                 @if (Model.Ledger != null)
                 {
@@ -203,7 +202,7 @@
                     <img class="jacket" src="@row.Chart.Song.ImagePath" alt="" loading="lazy" />
                     <span class="nm">
                         @row.Chart.Song.Name
-                        <img class="bubble-sm" src="@BubbleUrl(row.Chart)" alt="@row.Chart.DifficultyString" height="22" loading="lazy" />
+                        <img class="bubble-sm" src="@Model.BubbleOf(row.Chart)?.Address" data-glow="@(Model.BubbleOf(row.Chart) is { Hex: not null } lit ? lit.Glow.ToString().ToLowerInvariant() : null)" title="@Model.BubbleOf(row.Chart)?.Glow.Reason(L)" alt="@row.Chart.DifficultyString" height="22" loading="lazy" />
                     </span>
                     @if (row.LeaderScore is { } leaderScore)
                     {

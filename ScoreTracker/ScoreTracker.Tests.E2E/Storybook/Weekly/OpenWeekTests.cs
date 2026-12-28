@@ -617,10 +617,66 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await _page.EvaluateAsync("() => { for (const says of document.querySelectorAll('#wk-all .key small')) says.textContent = says.textContent.replace(/\\d(?=\\D\\d{3}(?!\\d))/, '87'); }");
 
         Assert.Empty(await _page.EvaluateAsync<string[]>("""
-            () => [...document.querySelectorAll('#wk-all :is(.piu-h2, .piu-eyebrow, .side, .side > .many, .level, .key small, .key .facts, [data-key=daily] > .name, [data-key=daily] > .name > .gives)')]
+            () => [...document.querySelectorAll('#wk-all :is(.piu-h2, .piu-eyebrow, .side, .side > .many, .key small, .key .facts, [data-key=daily] > .name, [data-key=daily] > .name > .gives)')]
                 .filter(part => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== 'inline').map(part => `${part.textContent}: ${part.scrollWidth} in ${part.clientWidth}`)
             """));
         Assert.Equal(360, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task InTheLadderEveryBubbleIsInTheMiddleAndNothingRunsOutOfItsLine(Engine engine)
+    {
+        await OpenAsync(engine, 600, 740, "?knows");
+
+        foreach (var width in new[] { 600, 750, 960, 1280 })
+        {
+            await _page.SetViewportSizeAsync(width, 740);
+            Assert.Equal((width, ""), (width, string.Join(", ", await _page.EvaluateAsync<string[]>("""
+                () => [...document.querySelectorAll('.wk-side .lines > .key')].flatMap(key => {
+                    const own = key.getBoundingClientRect(), parts = [...key.children].filter(part => !part.matches('.piu-hide') && part.checkVisibility()).map(part => [part, part.getBoundingClientRect()]);
+                    const [, bubble] = parts.find(([part]) => part.matches('.piu-bubble')), gap = key.dataset.t === 's' ? own.right - bubble.right : bubble.left - own.left;
+                    return [...gap > 8 ? [`the bubble of ${key.dataset.key} is ${gap} from the middle`] : [], ...parts.filter(([, at]) => at.left < own.left - .5 || at.right > own.right + .5).map(([part]) => `${part.className} of ${key.dataset.key} runs out`)];
+                })
+                """))));
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "HMLIST-010")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ABubbleGlowsInEveryDeckAlsoWhenTheGroupThatIsPickedSwitchesItsChartOff(Engine engine)
+    {
+        const string glows = "s26 d24 s21 s19 d18 d16";
+        foreach (var (group, off) in new[] { ("", 0), ("&who=rivals", 2) })
+        {
+            await (_page?.CloseAsync() ?? Task.CompletedTask);
+            await OpenAsync(engine, 390, 740, $"?knows{group}");
+
+            foreach (var deck in new[] { ".wk-side", ".wk-bar", "#wk-all" })
+                Assert.Equal((group, deck, glows), (group, deck, await _page!.EvaluateAsync<string>("deck => [...document.querySelectorAll(`${deck} .piu-deck .key`)].filter(key => (getComputedStyle(key.querySelector('img.piu-bubble')).filter.match(/drop-shadow/g) ?? []).length > 1).map(key => key.dataset.key).join(' ')", deck)));
+            Assert.Equal(off, await _page!.Locator("#wk-all .key:is([data-is=off], [data-off]) img.piu-bubble[data-glow]").CountAsync());
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task InTheListOfAllChartsANameAloneStandsAtTheHeightOfItsBubble(Engine engine)
+    {
+        await OpenAsync(engine, 390, 740, "?week=2026-12-07");
+        await OpenTheListAsync();
+
+        Assert.Equal("", await _page.EvaluateAsync<string>("""
+            () => {
+                const middle = part => { const at = part.getBoundingClientRect(); return (at.top + at.bottom) / 2; }, alone = [...document.querySelectorAll('#wk-all .lines > .key')].filter(key => !key.querySelector('small:not([hidden])'));
+                return alone.length < 10 ? `only ${alone.length} names stand alone` : alone.filter(key => ['.piu-bubble', '.name > span', '.facts'].some(part => Math.abs(middle(key.querySelector(part)) - middle(key)) > 1.5)).map(key => key.dataset.key).join(' ');
+            }
+            """));
     }
 
     [Theory]

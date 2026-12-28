@@ -1,3 +1,4 @@
+using ScoreTracker.Components;
 using System.Reflection;
 using Bunit;
 using Microsoft.AspNetCore.Http;
@@ -40,7 +41,7 @@ public sealed class RecapInAPictureTests : RecapTestBase
 
     private RecapShareCard InAPicture(TypeSlide? type, params Proof[] proofs)
     {
-        return CardInAPicture.Of(Opened(DeckWithACard(type, proofs), charts: LogIn), Texts)!;
+        return CardInAPicture.Of(Opened(DeckWithACard(type, proofs), charts: LogIn), Texts, GlowingCharts.Only(LogIn.Id, BubbleGlow.Rare))!;
     }
 
     private async Task<(IActionResult Answer, RecapShareCard? Drawn, string CacheControl)> AskForThePictureOf(SeenRecap? seen)
@@ -50,7 +51,7 @@ public sealed class RecapInAPictureTests : RecapTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { LogIn });
         Mediator.Setup(m => m.Send(It.IsAny<GetRecapShareCardQuery>(), It.IsAny<CancellationToken>()))
             .Callback((object asked, CancellationToken _) => drawn = ((GetRecapShareCardQuery)asked).Card).ReturnsAsync(new byte[] { 1 });
-        var controller = new RecapPictureController(Mediator.Object, new FeatureGate(Toggles, CurrentUser.Object), Texts)
+        var controller = new RecapPictureController(Mediator.Object, new FeatureGate(Toggles, CurrentUser.Object), Texts, Services.GetRequiredService<DifficultyGlow>())
             { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         return (await controller.Card(PlayerOne, "2026", CancellationToken.None), drawn, controller.Response.Headers.CacheControl.ToString());
     }

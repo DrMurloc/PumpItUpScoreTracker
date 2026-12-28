@@ -30,16 +30,19 @@ public sealed class FrontDoorModel : PageModel
 
     private readonly IMemoryCache _cache;
     private readonly IDateTimeOffsetAccessor _clock;
+    private readonly DifficultyGlow _glow;
     private readonly IOptions<DevAuthConfiguration> _devAuth;
     private readonly IMediator _mediator;
+    private GlowingCharts _glows = GlowingCharts.None;
 
     public FrontDoorModel(IMediator mediator, IOptions<DevAuthConfiguration> devAuth, IMemoryCache cache,
-        IDateTimeOffsetAccessor clock)
+        IDateTimeOffsetAccessor clock, DifficultyGlow glow)
     {
         _mediator = mediator;
         _devAuth = devAuth;
         _cache = cache;
         _clock = clock;
+        _glow = glow;
     }
 
     public LedgerActivityStats? Ledger { get; private set; }
@@ -58,6 +61,8 @@ public sealed class FrontDoorModel : PageModel
         : null;
 
     public string? ReturnUrl { get; private set; }
+
+    public LitBubble? BubbleOf(Chart chart) => ShareCardImages.DifficultyBubble(chart, _glows);
 
     public string SignInHref(string path)
     {
@@ -96,6 +101,7 @@ public sealed class FrontDoorModel : PageModel
         WeeklyRows = showcase.WeeklyRows;
         WeeklyMoreCount = showcase.WeeklyMoreCount;
         WeeklyExpiration = showcase.WeeklyExpiration;
+        _glows = await _glow.EndsShownOn(ShowcaseMix, cancellationToken);
 
         return Page();
     }

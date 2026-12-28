@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Web.Components.Recaps.Parts;
@@ -12,12 +13,12 @@ public static class CardInAPicture
 {
     private const string Address = "url(#";
 
-    public static RecapShareCard? Of(OpenedRecap recap, IStringLocalizer<App> L)
+    public static RecapShareCard? Of(OpenedRecap recap, IStringLocalizer<App> L, GlowingCharts glows)
     {
         if (recap.Deck is not { Card: { } card, Year: { } year }) return null;
 
         var lead = CardLead.Of(year, recap.Deck.Type, L);
-        var rows = card.Proofs.Select(proof => RowOf(proof, recap, L)).OfType<RecapShareCard.Row>();
+        var rows = card.Proofs.Select(proof => RowOf(proof, recap, L, glows)).OfType<RecapShareCard.Row>();
         if (lead.Other is { } other)
             rows = rows.Prepend(new RecapShareCard.Row(Plain(new Sentence(L.NameOf(other.Kind)), recap), Plain(L.OnTheCard(other), recap))
                 { Sign = Drawn(SignArt.KindsOfYear[other.Kind]) });
@@ -31,20 +32,20 @@ public static class CardInAPicture
         };
     }
 
-    private static RecapShareCard.Row? RowOf(Proof proof, OpenedRecap recap, IStringLocalizer<App> L)
+    private static RecapShareCard.Row? RowOf(Proof proof, OpenedRecap recap, IStringLocalizer<App> L, GlowingCharts glows)
     {
         if (ProofOnTheCard.Of(proof, L, recap) is not { } told) return null;
 
         var isAPlaceInTheWorld = proof is PlainProof.PlaceInTheWorld;
+        var ball = !isAPlaceInTheWorld && told.Chart is { } chart ? ShareCardImages.DifficultyBubble(chart, glows) : null;
         return new RecapShareCard.Row(Plain(told.Name, recap),
             string.Join(recap.Words.BetweenSentences, told.Line.Select(sentence => Plain(sentence, recap))))
         {
             IsInGold = isAPlaceInTheWorld,
             Badge = told.Badge is { } badge ? Framed(BadgePictures.Of(badge)) : null,
             Sign = isAPlaceInTheWorld ? Drawn(DoorSigns.All[typeof(MoreDoor.WorldFamous)]) : told.Sign is { } sign ? Drawn(sign) : null,
-            Ball = !isAPlaceInTheWorld && told.Chart is { } chart && ShareCardImages.DifficultyBubble(chart) is { } ball
-                ? new RecapShareCard.Picture(ball)
-                : null,
+            Ball = ball == null ? null : new RecapShareCard.Picture(ball.Address),
+            BallGlowHex = ball?.Hex,
             Number = told.Count is { } count ? recap.Words.Count(count) : null
         };
     }

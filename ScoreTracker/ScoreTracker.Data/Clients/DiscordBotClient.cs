@@ -16,6 +16,7 @@ public sealed class DiscordBotClient : IBotClient
     private static readonly TimeSpan ReplacedClientGrace = TimeSpan.FromMinutes(2);
 
     private readonly DiscordConfiguration _configuration;
+    private readonly GlowingStepballs _glowing;
     private readonly SemaphoreSlim _lifecycle = new(1, 1);
     private readonly ILogger _logger;
     private readonly SemaphoreSlim _publishLock = new(1, 1);
@@ -24,9 +25,10 @@ public sealed class DiscordBotClient : IBotClient
     private CommandRegistration? _registration;
     private GatewaySession? _session;
 
-    public DiscordBotClient(ILogger<DiscordBotClient> logger, IOptions<DiscordConfiguration> options)
+    public DiscordBotClient(ILogger<DiscordBotClient> logger, IOptions<DiscordConfiguration> options, GlowingStepballs glowing)
     {
         _logger = logger;
+        _glowing = glowing;
         _configuration = options.Value;
     }
 
@@ -120,6 +122,11 @@ public sealed class DiscordBotClient : IBotClient
             return Task.CompletedTask;
         };
         client.Ready += () => PublishCommands(client);
+        client.Ready += () =>
+        {
+            _ = _glowing.MakeMissingAsync(client);
+            return Task.CompletedTask;
+        };
 
         state.Starting();
         try
@@ -418,9 +425,10 @@ public sealed class DiscordBotClient : IBotClient
 
     private async Task Followup(SocketSlashCommand command, BotReply reply, bool ephemeral)
     {
+        var replace = await _glowing.ReplacingAsync();
         if (reply.Card != null)
         {
-            var (components, fallback) = DiscordRichMessageRenderer.Render(reply.Card, DiscordEmojiTokens.Replace);
+            var (components, fallback) = DiscordRichMessageRenderer.Render(reply.Card, replace);
             if (_configuration.RichScoreMessages)
                 try
                 {
@@ -433,11 +441,11 @@ public sealed class DiscordBotClient : IBotClient
                     _logger.LogWarning(ex, "Rich command follow-up failed — falling back to plain text");
                 }
 
-            await command.FollowupAsync(TrimToLimit(DiscordEmojiTokens.Replace(fallback)), ephemeral: ephemeral);
+            await command.FollowupAsync(TrimToLimit(replace(fallback)), ephemeral: ephemeral);
             return;
         }
 
-        await command.FollowupAsync(TrimToLimit(DiscordEmojiTokens.Replace(reply.Text ?? "​")), ephemeral: ephemeral);
+        await command.FollowupAsync(TrimToLimit(replace(reply.Text ?? "​")), ephemeral: ephemeral);
     }
 
     private static string TrimToLimit(string message)
@@ -450,8 +458,9 @@ public sealed class DiscordBotClient : IBotClient
         CancellationToken cancellationToken = default)
     {
         var client = Client;
+        var replace = await _glowing.ReplacingAsync(cancellationToken);
         var rendered = messages
-            .Select(m => DiscordRichMessageRenderer.Render(m, DiscordEmojiTokens.Replace))
+            .Select(m => DiscordRichMessageRenderer.Render(m, replace))
             .ToArray();
 
         foreach (var channelId in channelIds)
@@ -463,7 +472,7 @@ public sealed class DiscordBotClient : IBotClient
                     continue;
                 }
 
-                await SendRichToChannel(channel, rendered, channelId);
+                await SendRichToChannel(channel, rendered, replace, channelId);
             }
             catch (Exception e)
             {
@@ -472,7 +481,7 @@ public sealed class DiscordBotClient : IBotClient
     }
 
     private async Task SendRichToChannel(IMessageChannel channel,
-        IEnumerable<(MessageComponent Components, string FallbackText)> rendered, ulong channelId)
+        IEnumerable<(MessageComponent Components, string FallbackText)> rendered, Func<string, string> replace, ulong channelId)
     {
         foreach (var (components, fallbackText) in rendered)
         {
@@ -489,7 +498,7 @@ public sealed class DiscordBotClient : IBotClient
                         "Rich send to channel {ChannelId} failed — falling back to plain text", channelId);
                 }
 
-            foreach (var part in DiscordMessageSplitter.Split(DiscordEmojiTokens.Replace(fallbackText)))
+            foreach (var part in DiscordMessageSplitter.Split(replace(fallbackText)))
                 await channel.SendMessageAsync(part);
         }
     }
@@ -498,7 +507,7 @@ public sealed class DiscordBotClient : IBotClient
         Func<string, string> messageRetrieval,
         Action<string, IUserMessage>? process = default)
     {
-        var replacedMessages = messageEntities.Select(DiscordEmojiTokens.Replace).ToList();
+        var replacedMessages = messageEntities.Select(await _glowing.ReplacingAsync()).ToList();
 
         var client = Client;
         foreach (var channelId in channelIds)
