@@ -9788,6 +9788,9 @@
   <data name="Only improvements are kept. Score and grade rise separately." xml:space="preserve">
     <value>Vengono tenuti solo i miglioramenti. Punteggio e voto salgono separatamente.</value>
   </data>
+  <data name="Only members see who plays here." xml:space="preserve">
+    <value>Solo i membri vedono chi gioca qui.</value>
+  </data>
   <data name="Only plays what counts." xml:space="preserve">
     <value>Gioca solo quello che conta.</value>
   </data>

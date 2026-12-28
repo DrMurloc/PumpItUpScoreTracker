@@ -48,6 +48,8 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
     public HomeStep? Asks { get; } = HomeQuestion.Of(Reader);
 
+    public bool OnlyMembersSee => Living > 0 && Players.All(player => player.IsGuest);
+
     public bool IsYours => Reader != null && Community.MemberIds.Contains(Reader.Id);
 
     public MemberRights Rights => MemberRights.Of(Community, Reader);

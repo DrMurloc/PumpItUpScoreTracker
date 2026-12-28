@@ -613,6 +613,23 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.Empty(page.FindAll(".piu-facefield, .piu-statpicks, .cm-has > li, .cm-quiet, .cm-ties, .cm-moved"));
     }
 
+    [Theory]
+    [InlineData("a visitor", "Only members see who plays here.")]
+    [InlineData("a guest", null)]
+    [Trait("Verifies", "CBOARD-004")]
+    public void WhereOnlyPrivatePlayersLiveTheRankingSaysWhoSeesThem(string reader, string? says)
+    {
+        var (hidden, guest) = (Player("PlayerHidden", 17_000, isPublic: false, country: "Greece"), Player("PlayerOne", 15_000, country: "Peru"));
+        Community("Greece", members: reader == "a guest" ? [hidden, guest] : [hidden]);
+        if (reader == "a guest") SignIn(guest);
+
+        var page = Open("Greece");
+
+        Assert.StartsWith("1 member", About(page));
+        Assert.Equal(says, page.FindAll(".piu-board .none").Select(Words).SingleOrDefault());
+        Assert.Equal(says == null ? ["PlayerHidden"] : [], Ranked(page));
+    }
+
     [Fact]
     public void ABigPlaceHandsOverNoMorePlayersThanAPhoneHasRoomFor()
     {

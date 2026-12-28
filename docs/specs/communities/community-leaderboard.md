@@ -98,7 +98,13 @@ tie MUST still take consecutive places, in no order the page sets.
 A board MUST rank the community's members who hold a row of ratings on the mix in view (see RATING-001), or, on a
 legacy mix, at least one record on it, leaving out the members CBOARD-009 lists and, on a place, the guests CBOARD-010
 hides. The board MUST read the ratings as they stand when the page loads, so a score shows there once the ratings have
-been worked out again (see RATING-002) and the page is loaded again.
+been worked out again (see RATING-002) and the page is loaded again. Where players live in the place, or are members of
+the community, and the viewer may see none of them, the board MUST say "Only members see who plays here."
+
+#### Scenario: a country of private players
+- **GIVEN** one player lives in Greece, and their profile is private
+- **WHEN** a visitor opens Greece's leaderboard
+- **THEN** the page says "1 member", and the board "Only members see who plays here."
 
 #### Scenario: a member who never played the mix
 - **GIVEN** PlayerSeven, a public member of Example Crew, holds Phoenix ratings and no record on Phoenix 2

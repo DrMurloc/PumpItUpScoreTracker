@@ -30,7 +30,7 @@ else
                 {
                     <MemberRow @key="member.Here.User.Id" Member="member" Answers="Answers" IsNear="@(at < AtFirst || Near.Contains(member.Here.User.Id))" OnAct="act => DoAsync(member, act)" />
                 }
-                <li class="cm-none" data-cm-nobody hidden="@(_roster.Count > 0)">@L["Nobody by that name."]</li>
+                <li class="cm-none" data-cm-nobody hidden="@(_roster.Count > 0)">@(_roster.Count == 0 && Answers.OnlyMembersSee ? L["Only members see who plays here."] : L["Nobody by that name."])</li>
             </ul>
             <div class="cm-more"><Button Kind="Kind.Quiet" hidden="true" data-local data-cm-more /></div>
             @if (CanLeave)

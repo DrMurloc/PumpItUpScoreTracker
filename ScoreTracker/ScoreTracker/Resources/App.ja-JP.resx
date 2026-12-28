@@ -9788,6 +9788,9 @@
   <data name="Only improvements are kept. Score and grade rise separately." xml:space="preserve">
     <value>更新された記録のみ保存されます。スコアとグレードは別々に上がります。</value>
   </data>
+  <data name="Only members see who plays here." xml:space="preserve">
+    <value>ここのプレイヤーが見えるのはメンバーだけです。</value>
+  </data>
   <data name="Only plays what counts." xml:space="preserve">
     <value>ポイントの付く譜面しか踏みません。</value>
   </data>

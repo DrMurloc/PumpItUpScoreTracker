@@ -17,7 +17,7 @@
     </div>
     <div class="cm-board" data-cm-board="@Kind">
         <Board @key="(Kind, WithGuests)" T="RankedPlayer" Rows="_rows.Skip((At - 1) * PerPage).Take(PerPage).ToArray()" Columns="_columns" You="_rows.FirstOrDefault(row => row.Here.IsYou)" Count="_rows.Count" Page="At"
-               PageHref="PageHref" Under="@(Kind == BoardKind.CoOp ? null : Opened)" Empty="@L["Nobody has a score here yet."]" aria-label="@($"{Answers.Group.Name}, {NameOf(Kind)}")" />
+               PageHref="PageHref" Under="@(Kind == BoardKind.CoOp ? null : Opened)" Empty="@(Answers.OnlyMembersSee ? L["Only members see who plays here."] : L["Nobody has a score here yet."])" aria-label="@($"{Answers.Group.Name}, {NameOf(Kind)}")" />
     </div>
 </Panel>
 

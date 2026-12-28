@@ -81,7 +81,8 @@ how long ago they played, and what they may do. For the first 30 days a member's
 days ago, except on the viewer's own row, on a guest's and in a big region. Rows MUST be ordered Banned, then Creator,
 then Admin, then Member, and on a place its guests last, marked "Guest", and by name within each. What they may do MUST
 read "all permissions" for the creator, an admin's permissions by their page names joined with " · " in the order of
-MEMBERS-003, and nothing for other members and banned players.
+MEMBERS-003, and nothing for other members and banned players. A roster on which the viewer may see nobody MUST say
+"Only members see who plays here."
 
 #### Scenario: a mixed roster
 - **GIVEN** Step Club's creator is PlayerThree, its admins are PlayerFour and PlayerFive, its members are PlayerSix, and PlayerSeven is banned

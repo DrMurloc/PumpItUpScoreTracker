@@ -9757,6 +9757,9 @@
   <data name="Only improvements are kept. Score and grade rise separately." xml:space="preserve">
     <value>향상된 기록만 저장됩니다. 점수와 등급은 각각 올라갑니다.</value>
   </data>
+  <data name="Only members see who plays here." xml:space="preserve">
+    <value>여기서 누가 플레이하는지는 멤버에게만 보입니다.</value>
+  </data>
   <data name="Only plays what counts." xml:space="preserve">
     <value>남는 장사만 합니다.</value>
   </data>
