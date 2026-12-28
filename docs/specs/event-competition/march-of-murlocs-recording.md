@@ -234,8 +234,8 @@ MUST delete the session and every chart in it and open `/MarchOfMurlocs`; "Back"
 - **AND** the page shows `/MarchOfMurlocs`
 
 ### Requirement: MOMREC-015 The March of Murlocs prompt on My Sessions
-On their own Sessions page (see SESSION-021), a signed-in player MUST be shown the March of Murlocs prompt under the
-session shown in full, worked out from the boards of the live season (see MOM-014) on that session's mix and from the
+On their own Sessions page (see SESSION-021), a signed-in player MUST be shown the March of Murlocs prompt for the
+session shown, worked out from the boards of the live season (see MOM-014) on that session's mix and from the
 session's first to last play, as the table says; with no live season, or no board on the session's mix, the page MUST
 show no prompt.
 

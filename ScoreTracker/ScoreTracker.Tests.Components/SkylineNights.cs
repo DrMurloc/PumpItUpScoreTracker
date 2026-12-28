@@ -24,7 +24,9 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public IReadOnlyList<PlayerMilestoneRecord> Milestones => _milestones;
 
-    public SessionHistory History => new(_sessions, _before);
+    public SessionHistory History => new(_sessions, _before, PlaysCountSince);
+
+    public DateTimeOffset? PlaysCountSince { get; set; }
 
     public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones);
 
@@ -45,13 +47,19 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public Play[] Broken(ChartType type, int level) => [new(Chart(type, level).Id, ScoreEventClassification.Break)];
 
-    public Guid Night(DateTimeOffset start, params Play[] plays)
+    public Guid Night(DateTimeOffset start, params Play[] plays) => Night(start, Sums(plays.Length), plays);
+
+    public Guid Night(DateTimeOffset start, SessionHistory.SessionSums sums, params Play[] plays)
     {
         var id = Guid.NewGuid();
         _firstImports[id] = Guid.NewGuid();
-        _sessions.Add(Told(id, start, plays));
+        _sessions.Add(Told(id, start, plays) with { Sums = sums });
         return id;
     }
+
+    public static SessionHistory.SessionSums Sums(int plays = 0, int arrows = 0, int perfects = 0, double hours = 0, int days = 1, int perfectGames = 0) => new(arrows, perfects, TimeSpan.FromHours(hours), plays, days, perfectGames);
+
+    public void LastCameFrom(string source, string? gameTag = null) => _sessions[^1] = _sessions[^1] with { GameTag = gameTag, Group = _sessions[^1].Group with { Source = source } };
 
     public Guid FirstImportOf(Guid night) => _firstImports[night];
 
@@ -62,10 +70,13 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     private SessionHistory.Session Told(Guid? id, DateTimeOffset start, Play[] plays)
     {
-        var rows = plays.Select((play, at) => new RecentSessionsPage.ScoreEventRecord(play.Chart, start.AddMinutes(play.After ?? at), 960_000, "SuperbGame", play.What == ScoreEventClassification.Break, "officialImport", id, play.What, null)).ToArray();
+        var rows = plays.Select((play, at) => new RecentSessionsPage.ScoreEventRecord(play.Chart, start.AddMinutes(play.After ?? at), 960_000, "SuperbGame", play.What == ScoreEventClassification.Break, "officialImport", id, play.What, null, PlayNumber: 1)).Zip(plays, (row, play) => play.Kept(row)).ToArray();
         return new SessionHistory.Session(new RecentSessionsPage.SessionGroup(id, id is { } stored ? [_firstImports[stored], stored] : [], null, mix, "officialImport", rows[0].OccurredAt, rows[^1].OccurredAt, rows.Reverse().ToArray()),
-            null, new SessionHistory.SessionSums(0, 0, TimeSpan.Zero, rows.Length, 1, 0));
+            null, Sums(rows.Length));
     }
 
-    public sealed record Play(Guid Chart, ScoreEventClassification What, int? After = null);
+    public sealed record Play(Guid Chart, ScoreEventClassification What, int? After = null)
+    {
+        public Func<RecentSessionsPage.ScoreEventRecord, RecentSessionsPage.ScoreEventRecord> Kept { get; init; } = row => row;
+    }
 }

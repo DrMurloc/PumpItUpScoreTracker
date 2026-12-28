@@ -68,7 +68,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         var asked = await fixture.Statements.During(async () => answer = await _browser.APIRequest.GetAsync(Address));
 
         var page = await answer.TextAsync();
-        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>"], words => Assert.Contains(words, page));
+        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>", "Song 4 0", "The first Single 19 on Phoenix 2.", "All 5 sessions together", "Phoenix 2, play session."], words => Assert.Contains(words, page));
         Assert.Equal("noindex", answer.Headers["x-robots-tag"]);
         Assert.True(asked.Count <= MostQuestions, string.Join(Environment.NewLine, asked));
     }
@@ -108,7 +108,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
         Assert.Equal(0, await _page.EvaluateAsync<int>("() => document.querySelector('.piu-skyline').getAnimations({ subtree: true }).length"));
-        Assert.Equal(before, await PlacesAsync());
+        PagePlaces.NothingMoved(before, await PlacesAsync());
     }
 
     [Theory]
@@ -128,7 +128,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
         Assert.NotEqual(0, down);
         Assert.Equal(down, await _page.EvaluateAsync<double>("() => scrollY"));
-        Assert.Equal(before, await PlacesAsync());
+        PagePlaces.NothingMoved(before, await PlacesAsync());
     }
 
     [Fact]
@@ -195,7 +195,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.SetViewportSizeAsync(wide, high);
         await _page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
         await Expect(_page.Locator("[data-sn-first] .piu-skyline .now").First).ToHaveAttributeAsync("data-more", "+1");
-        await _page.WaitForFunctionAsync("() => document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading')");
+        await PagePlaces.StandsStillAsync(_page, "[data-sn-first] .sn-every > :last-child");
         return mayComeUp;
     }
 
@@ -210,10 +210,5 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Mouse.MoveAsync(Across(to), bars.Y + bars.Height / 2, new MouseMoveOptions { Steps = 5 });
     }
 
-    private Task<string[]> PlacesAsync() => _page.EvaluateAsync<string[]>("""
-        () => [...document.querySelectorAll('[data-sn-top] *')].filter(part => part.checkVisibility() && !part.closest('.plot, img')).map(part => {
-          const { x, y, width, height } = part.getBoundingClientRect();
-          return [part.tagName === 'A' ? 'BUTTON' : part.tagName, ...[x, y, width, height].map(size => size.toFixed(1))].join(' ');
-        })
-        """);
+    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button");
 }

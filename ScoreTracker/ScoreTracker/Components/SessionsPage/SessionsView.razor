@@ -1,3 +1,5 @@
+@using ScoreTracker.Web.Services.Theming
+
 @if (Answers.Shown == null)
 {
     <div class="sn-none">
@@ -8,11 +10,26 @@
 }
 else
 {
-    <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" />
+    <div class="sn-all">
+        <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" OnJump="kind => _plays = kind" />
+        @if (Later.March?.Candidate is { } found)
+        {
+            <MarchCallout Found="found" />
+        }
+        <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="_plays" PickedChanged="kind => _plays = kind" />
+        <SessionsSums Answers="Answers" />
+        <EverySession Answers="Answers" OnShow="OnShow" />
+    </div>
 }
 
 @code {
+    private PlayKind? _plays;
+
     [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public LaterAnswers Later { get; set; } = LaterAnswers.None;
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
 
     [Parameter] public bool LightsUp { get; set; }
 

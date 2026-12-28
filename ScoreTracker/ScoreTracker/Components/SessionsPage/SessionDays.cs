@@ -8,6 +8,14 @@ internal static class SessionDays
 
     private static bool IsEnglish => Reader.TwoLetterISOLanguageName == "en";
 
+    public static DateOnly DayOf(DateTimeOffset moment) => DateOnly.FromDateTime(moment.ToLocalTime().DateTime);
+
+    public static string TimeOf(DateTimeOffset moment) => IsEnglish
+        ? moment.ToLocalTime().ToString("h:mm tt", CultureInfo.InvariantCulture).ToLowerInvariant()
+        : moment.ToLocalTime().ToString("t", Reader);
+
+    public static string Long(DateOnly day) => IsEnglish ? day.ToString("d MMMM", CultureInfo.InvariantCulture) : day.ToString("M", Reader);
+
     public static string Short(DateOnly day) => IsEnglish
         ? day.ToString("d MMM", CultureInfo.InvariantCulture)
         : day.ToString(Reader.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM").Replace("d 'de' MMM", Reader.TwoLetterISOLanguageName == "es" ? "d MMM" : "d 'de' MMM"), Reader);
