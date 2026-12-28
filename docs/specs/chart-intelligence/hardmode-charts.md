@@ -15,7 +15,8 @@ Hardmode charts are what Hardmode is priced over: the Hardmode pools, the Hardmo
 highlights and milestones on a session (see HILITE-014), and Suggested Charts' Hardmode filter (see SUGGEST-018) all
 read them, and each has its own spec. Both ends light the difficulty glow: a chart's difficulty bubble glows red when
 the chart is one of the week's Hardmode charts and mint when it is one of its folder's most held, for every visitor,
-until a signed-in player switches "Show difficulty glow" off. The glow is not Hardmode: the Hardmode switch, which keeps
+until a signed-in player switches "Show difficulty glow" off. That holds for every bubble of a chart, wherever it is
+drawn. The glow is not Hardmode: the Hardmode switch, which keeps
 Hardmode off a player's sessions, Discord cards and the highlight feeds, has its own spec (see HARDMODE-014,
 HARDMODE-015) and never touches the glow. The board players are read from PIU Scores' copy of the official boards; the
 official site's own behavior is not described here.
@@ -183,14 +184,14 @@ again.
 - **THEN** that chart's bubble does not glow
 
 ### Requirement: HMLIST-010 The difficulty glow marks both ends of a folder
-For a viewer who shows the glow (see HMLIST-011), every difficulty bubble a page draws for a chart MUST glow as the
-table says, the Hardmode tab's own list of qualifying charts included. Four kinds of bubble MUST NOT glow: one drawn
-from a chart type and level alone, with no chart behind it; the bubbles in the Phoenix Score Calculator's list of the
-player's own plays (see PSCALC-012); the bubble of a chart that is switched off in a deck (see GAMELIB-019); and the
-bubbles in a downloaded picture or a Discord post. A bubble that does not glow MUST carry no hover text. The two
-colors are THEME-017's.
+Every difficulty bubble that stands for a chart MUST glow as the table says, wherever PIU Scores draws it and whatever
+state the chart is in there: on a page, in the site search, on a chart that is switched off (see GAMELIB-019), in a
+downloaded picture and in a Discord post or reply (see BOT-018). Only the viewer's own switch may turn it off (see
+HMLIST-011), and a Discord message, which has no one viewer, MUST always show it. A bubble that stands for a folder
+has no chart to glow for and MUST NOT glow. On a page a bubble MUST carry the table's hover text, and one that does not
+glow MUST carry none about the glow. The two colors are THEME-017's.
 
-| The chart, on its mix | The bubble | Its hover text |
+| The chart, on its mix | The bubble | Its hover text on a page |
 |---|---|---|
 | one of the week's Hardmode charts | glows red | "Almost nobody holds this in a PUMBILITY top 50 — one of this week's Hardmode charts." |
 | one of its folder's most-held charts, and not a Hardmode chart | glows mint | "One of the most-held charts in this folder's PUMBILITY top 50s." |
@@ -206,6 +207,11 @@ colors are THEME-017's.
 - **WHEN** a visitor who is not signed in sees its bubble on Phoenix 2
 - **THEN** the bubble glows mint
 - **AND** its hover text reads "One of the most-held charts in this folder's PUMBILITY top 50s."
+
+#### Scenario: outside a page
+- **GIVEN** an S21 chart is one of the week's Phoenix 2 Hardmode charts, and PlayerTwo passes it
+- **WHEN** PlayerTwo downloads the picture of their session, and their community's channel gets its card
+- **THEN** the chart's bubble glows red in the picture and in the channel
 
 ### Requirement: HMLIST-011 Show difficulty glow is on until a player switches it off
 A visitor who is not signed in MUST always see the glow. A signed-in player MUST see it unless they switched "Show

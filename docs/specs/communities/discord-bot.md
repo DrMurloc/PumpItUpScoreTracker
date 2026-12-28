@@ -311,7 +311,7 @@ marks MUST render as the table's emoji, and a mark with no emoji MUST be left ou
 |---|---|
 | a letter grade | its Phoenix letter, F to SSS+, or its grey broken version when the play broke; when the mark names Rise's art, Rise's own nine letters, F to SSS, and their broken versions |
 | a plate | its Phoenix plate, Rough Game to Perfect Game; when the mark names Rise's art, Rise's Perfect Game, Full Combo (for an Ultimate Game) and No Miss (for a Superb Game) only |
-| a difficulty | its folder's difficulty bubble: S1 to S26, D1 to D29 and co-op for 2 to 5 players, a half-double wearing its level's Doubles bubble on a mix with no doubles of its own. On a mix that has them it is written as text, "HD{level}" |
+| a difficulty | its folder's difficulty bubble: S1 to S26, D1 to D29 and co-op for 2 to 5 players, a half-double wearing its level's Doubles bubble on a mix with no doubles of its own. On a mix that has them it is written as text, "HD{level}". The bubble of a chart glows as HMLIST-010 says, once the bot has the glowing emoji (see BOT-024), and is the plain bubble until then or where the week's lists cannot be read |
 | a mix | its logo: Phoenix, Phoenix 2, XX, and the Rise wordmark for both Rise mixes |
 
 #### Scenario: a half-double
@@ -323,6 +323,11 @@ marks MUST render as the table's emoji, and a mark with no emoji MUST be left ou
 - **GIVEN** a Phoenix 2 session holds a pass on Conflict HD21 and one on a D21
 - **WHEN** its card is posted
 - **THEN** the first row reads "HD21" as text and the second wears the D21 bubble
+
+#### Scenario: a chart that glows
+- **GIVEN** an S21 chart is one of the week's Phoenix 2 Hardmode charts, and the bot has the red S21 emoji
+- **WHEN** a card that lists the chart is posted
+- **THEN** the chart wears the red S21 bubble
 
 ### Requirement: BOT-019 A card Discord refuses goes as plain text
 Where cards are sent as cards (`Discord:RichScoreMessages`), a card that Discord refuses for a channel or for a reply
@@ -380,3 +385,19 @@ is not running (see BOT-002) MUST be left alone.
 - **GIVEN** recurring jobs are not parked, and the bot's connection dropped two minutes ago
 - **WHEN** `check-discord-gateway` runs
 - **THEN** the connection is left as it is
+
+### Requirement: BOT-024 The bot makes its own glowing bubbles
+Each time the bot connects to Discord it MUST look which glowing bubbles it is missing among its own emoji, one red and
+one mint for each of S14 to S26 and D14 to D29, and MUST make each missing one from the plain bubble's picture, named
+`{bubble}_rare` or `{bubble}_held`. One it already has MUST be left as it is. Where one cannot be made, the bot MUST go
+on without it, and MUST try again the next time it connects.
+
+#### Scenario: the first start
+- **GIVEN** the bot has none of the glowing bubbles
+- **WHEN** it connects to Discord
+- **THEN** it makes all 58, `s14_rare` to `d29_held`
+
+#### Scenario: a later start
+- **GIVEN** the bot has all 58
+- **WHEN** it connects to Discord again
+- **THEN** it makes none

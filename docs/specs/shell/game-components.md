@@ -228,8 +228,9 @@ the same color. With a group picked only the group's players MUST count.
 - **THEN** nothing glows
 
 ### Requirement: GAMELIB-019 A chart that is switched off steps back and stays
-A chart its page switches off MUST stay in the deck, as a narrow spine in the reel and dark in the ladder. The bars, a
-swipe and the arrow keys MUST pass it by, and a press MUST still open it.
+A chart its page switches off MUST stay in the deck, as a narrow spine in the reel and dark in the ladder, its bubble
+grey and with its glow (see HMLIST-010). The bars, a swipe and the arrow keys MUST pass it by, and a press MUST still
+open it.
 
 #### Scenario: swiping past it
 - **GIVEN** Stardream D16 is switched off, between Tropicanic S16 and Ghost Bloody Train S15
