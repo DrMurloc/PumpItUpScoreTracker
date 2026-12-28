@@ -20,8 +20,6 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     public WhatItBuiltOn BuiltOn { get; private init; } = null!;
 
-    public IReadOnlyList<ScoreHighlightRecord> Highlights { get; private init; } = [];
-
     public SessionPlays Plays { get; private init; } = SessionPlays.None;
 
     public bool IsBeingWorkedOut { get; private init; }
@@ -34,11 +32,11 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     private IReadOnlyDictionary<Guid, int> PhoenixBests { get; init; } = NoScores;
 
-    public IReadOnlyList<SkylineNumber> Numbers => Shown == null ? []
-        : !IsBeingWorkedOut ? Skyline.NumbersAfter(Shown)
-        : Shown.At > 0 ? Skyline.NumbersAfter(Skyline.Sessions[Shown.At - 1]) : [];
+    public SkylineSession? NumbersAreAfter => !IsBeingWorkedOut ? Shown : Skyline.Sessions.ElementAtOrDefault(Shown!.At - 1);
 
-    public DateTimeOffset? BoardOf => Highlights.Max(highlight => highlight.Detail?.OfficialAsOf);
+    public IReadOnlyList<SkylineNumber> Numbers => NumbersAreAfter is { } session ? Skyline.NumbersAfter(session) : [];
+
+    public DateTimeOffset? BoardOf => Skyline.BoardOf(Shown!);
 
     public static async Task<SessionsAnswers?> ReadAsync(Guid player, Guid? linked, MixEnum inView, User? reader, DateTimeOffset now, IMediator mediator)
     {
@@ -66,7 +64,6 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
         {
             PhoenixBests = bests,
             Shown = session,
-            Highlights = highlights,
             Plays = plays,
             BuiltOn = new WhatItBuiltOn(Skyline, session, plays),
             IsBeingWorkedOut = isBeingWorkedOut,

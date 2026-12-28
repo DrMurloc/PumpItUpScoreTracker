@@ -98,6 +98,10 @@ public sealed class PlayerSkyline
 
     public WayUp WayOf(ChartTypeCategory level) => new(Sessions, _levels[level]);
 
+    public WayUp PlacesOn(string board) => new(Sessions, _places[board]);
+
+    public DateTimeOffset? BoardOf(SkylineSession session) => HighlightsOf(session).Max(earned => earned.Detail?.OfficialAsOf);
+
     public int SizeOf(PassedFolder folder) => _sizes[(folder.Category, folder.Level)];
 
     public IEnumerable<KeptPlay> PlaysOn(Chart chart) => _plays[chart.Id];
@@ -127,13 +131,13 @@ public sealed class PlayerSkyline
 
         var level = Mix.UsesPhoenix2Pumbility() ? Phoenix2PumbilityLevel.From(Mix, move.To) : (Phoenix2PumbilityLevel?)null;
         var gem = level?.Gem is { } name ? Phoenix2PumbilityLevel.LevelsOf(Mix, name)[0].Threshold : 0;
-        var steps = MovesTo(session, _pumbility).Where(some => some.To > 0).Select(some => new ClimbStep(some.From ?? 0, some.To)).ToArray();
-        var sinceTheGem = steps.SkipWhile(step => step.After < gem).ToArray();
+        var way = WayOf(PumbilityPool.Total).To(session);
+        var sinceTheGem = way.SkipWhile(step => step.After < gem).ToArray();
         return new SkylineNumber(NumberKind.Pumbility, move.To)
         {
             By = move.From > 0 ? move.By : 0,
             Level = level,
-            Steps = sinceTheGem.Length > 1 ? sinceTheGem : steps,
+            Way = sinceTheGem.Length > 1 ? sinceTheGem : way,
             Low = gem > 0 && sinceTheGem.Length > 1 ? gem - (move.To - gem) * .3 : 0,
             High = move.To
         };
@@ -157,13 +161,11 @@ public sealed class PlayerSkyline
             Whole = whole,
             IsNewWhole = move.From > NoLevel && move.From < whole && above == session.At,
             Since = wasSeen && above != session.At ? Sessions[above] : null,
-            Steps = MovesTo(session, _levels[type]).Where(some => some.To > NoLevel).Select(some => new ClimbStep(some.From > NoLevel ? some.From.Value : some.To, some.To)).ToArray(),
+            Way = WayOf(type).To(session).Where(step => step.After > NoLevel).Select(step => step.Before > NoLevel ? step : step with { Before = step.After }).ToArray(),
             Low = Math.Max(0, Math.Floor(moves.Min(some => some is { To: > NoLevel } ? some.To : move.To)) - .5),
             High = move.To * 1.002
         };
     }
-
-    private static IEnumerable<Move> MovesTo(SkylineSession session, IReadOnlyList<Move?> moves) => moves.Take(session.At + 1).OfType<Move>();
 
     private IReadOnlyList<Move?> MovesOf(MilestoneKind kind, double? today = null, string? board = null)
     {
