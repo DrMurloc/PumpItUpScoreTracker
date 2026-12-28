@@ -31,6 +31,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/leaderboards/leaderboards.md",
         "docs/specs/leaderboards/player-numbers.md",
         "docs/specs/official-mirror/score-check.md",
+        "docs/specs/official-mirror/sessions-import.md",
         "docs/specs/official-mirror/tag-renames.md",
         "docs/specs/player-progress/pumbility-calculator.md",
         "docs/specs/player-progress/ratings.md",

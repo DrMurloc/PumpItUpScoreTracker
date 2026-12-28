@@ -1,64 +1,86 @@
 @using System.Text.Json
 @using ScoreTracker.PlayerProgress.Contracts
 
-<div class="sn-top" data-sn-top data-sn-totals="@JsonSerializer.Serialize(Skyline.Sessions.Select(TotalAfter))" data-sn-sessions="@JsonSerializer.Serialize(Skyline.Sessions.Select(session => session.Id))">
-    @if (Answers.IsUndone)
+<div class="sn-top" data-sn-top data-sn-run="@(Run is { } going ? going.HasBegunSaving ? "save" : "read" : null)" data-sn-totals="@JsonSerializer.Serialize(_totals)" data-sn-sessions="@JsonSerializer.Serialize(Skyline.Sessions.Select(session => session.Id))">
+    @if (Run is { } run)
     {
-        <div class="sn-notice"><Notice>@L["That session was undone, so it no longer exists. Showing the most recent one instead."]</Notice></div>
+        <SessionsHead Answers="Answers" Title="@Importing.TitleOf(run.Card)" Headline="@_words.HeadlineOf(run)" Counts="@(run.New > 0 ? run.New : run.Better)" Note="@_words.NoteOn(run)">
+            <Facts>
+                @if (run is { New: > 0, Better: > 0 })
+                {
+                    <div class="sn-facts"><span><Counted Words="@_words.BetterScores(run.Better, Counted.Place)" Number="@run.Better.ToString("N0")" /></span></div>
+                }
+            </Facts>
+        </SessionsHead>
     }
-    <SessionsHead Answers="Answers" Title="@_words.TitleOf(Shown)" Headline="@_words.HeadlineOf(Shown)" Note="@_sentence">
-        <Ways>
-            @if (Skyline.Sessions.Count > 1)
-            {
-                <span class="ways">
-                    @if (Shown != Skyline.Latest)
-                    {
-                        <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Href="@WayTo(Skyline.Latest)" OnClick="() => OnShow.InvokeAsync(Skyline.Latest)">@L["Sessions: Latest"]</Button>
-                    }
-                    <IconButton Icon="IconName.Previous" Label="@L["Session before"]" Size="LibrarySize.Small" Kind="Kind.Secondary" Href="@WayTo(Before)" Disabled="Before == null" OnClick="() => OnShow.InvokeAsync(Before)" />
-                    <IconButton Icon="IconName.Next" Label="@L["Session after"]" Size="LibrarySize.Small" Kind="Kind.Secondary" Href="@WayTo(After)" Disabled="After == null" OnClick="() => OnShow.InvokeAsync(After)" />
-                </span>
-            }
-        </Ways>
-        <Facts>
-            @if (_words.FactsOf(Shown).ToArray() is var facts && facts.Length + _enteredIn.Count > 0)
-            {
-                <div class="sn-facts">
-                    @foreach (var (words, many, to) in facts) {<button type="button" data-sn-jump data-local @onclick="() => OnJump.InvokeAsync(to)"><Counted Words="@words" Number="@many" /></button>}
-                    @foreach (var (words, many, card) in _enteredIn) {<button type="button" data-sn-jump="@card" data-local>@if (many != null) {<Counted Words="@words" Number="@many" />} else {@words}</button>}
-                </div>
-            }
-        </Facts>
-    </SessionsHead>
-    @if (Answers.Numbers is { Count: > 0 } numbers)
+    else
     {
-        <div class="sn-numbers" style="--of:@numbers.Count">
+        @if (Answers.IsUndone)
+        {
+            <div class="sn-notice"><Notice>@L["That session was undone, so it no longer exists. Showing the most recent one instead."]</Notice></div>
+        }
+        <SessionsHead Answers="Answers" Title="@_words.TitleOf(Shown)" Headline="@_words.HeadlineOf(Shown)" Note="@_sentence">
+            <Ways>
+                @if (Skyline.Sessions.Count > 1)
+                {
+                    <span class="ways">
+                        @if (Shown != Skyline.Latest)
+                        {
+                            <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Href="@WayTo(Skyline.Latest)" OnClick="() => OnShow.InvokeAsync(Skyline.Latest)">@L["Sessions: Latest"]</Button>
+                        }
+                        <IconButton Icon="IconName.Previous" Label="@L["Session before"]" Size="LibrarySize.Small" Kind="Kind.Secondary" Href="@WayTo(Before)" Disabled="Before == null" OnClick="() => OnShow.InvokeAsync(Before)" />
+                        <IconButton Icon="IconName.Next" Label="@L["Session after"]" Size="LibrarySize.Small" Kind="Kind.Secondary" Href="@WayTo(After)" Disabled="After == null" OnClick="() => OnShow.InvokeAsync(After)" />
+                    </span>
+                }
+            </Ways>
+            <Facts>
+                @if (_words.FactsOf(Shown).ToArray() is var facts && facts.Length + _enteredIn.Count > 0)
+                {
+                    <div class="sn-facts">
+                        @foreach (var (words, many, to) in facts) {<button type="button" data-sn-jump data-local @onclick="() => OnJump.InvokeAsync(to)"><Counted Words="@words" Number="@many" /></button>}
+                        @foreach (var (words, many, card) in _enteredIn) {<button type="button" data-sn-jump="@card" data-local>@if (many != null) {<Counted Words="@words" Number="@many" />} else {@words}</button>}
+                    </div>
+                }
+            </Facts>
+        </SessionsHead>
+    }
+    @if (Numbers is { Count: > 0 } numbers)
+    {
+        <div class="sn-numbers" style="--of:@numbers.Count" inert="@IsRunning">
             @foreach (var number in numbers)
             {
-                <NumberTile @key="number.Kind" Number="number" Words="_words" BoardOf="Answers.BoardOf" IsBefore="Answers.IsBeingWorkedOut" OnOpen="() => OnStory.InvokeAsync(new NumberStory(Answers, number))" />
+                <NumberTile @key="number.Kind" Number="number" Words="_words" BoardOf="@(IsRunning ? null : Answers.BoardOf)" Before="@AsTheyWere" CountsUp="IsFresh" OnOpen="() => OnStory.InvokeAsync(new NumberStory(Answers, number))" />
             }
         </div>
     }
     <section class="sn-hero" aria-label="@L["Everything passed so far"]">
-        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="Shown.At" Live="LightsUp" OnPick="Tells" />
+        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="At" Live="LightsUp" Load="@(_streets.Count == 0 ? Load.First : Load.Ready)" Busy="@(Run is { HasBegunSaving: false })" OnPick="Tells" inert="@(IsRunning ? "" : null)" />
         <div class="sn-line">
-            <div class="sn-total">
-                <p><span><Counted Words="@L["{0} charts passed on {1}", Counted.Place, Skyline.Mix.GetName()]" Number="@TotalAfter(Shown)" data-sn-total /></span> <HelpTip Label="@L["The lights"]" Text="@L["One light is one chart passed. The large ones are new in this session. A small one that shines has a better score now, and the rest were there before. Press a tower for its story."]" /></p>
-                @if (Skyline.Sessions.Count > 2)
-                {
-                    <span class="play" data-local>
-                        <IconButton Icon="IconName.Try" Label="@L["Play it from the first session"]" Size="LibrarySize.Small" data-sn-play />
-                        <IconButton Icon="IconName.StagePass" Label="@L["Sessions: Stop"]" Size="LibrarySize.Small" data-sn-stop hidden />
-                    </span>
-                }
-            </div>
-            @if (Skyline.Sessions.Count > 1)
+            @if (Run is not { New: 0 } || At > 0)
             {
-                <SessionStrip Bars="_bars" Value="Shown.At" ValueChanged="Picks" Moves="@Sky" Next="Answers.IsYours" Label="@L["Which session is shown"]" Note="@L["Press or drag to go back"]"
-                              From="@_words.FirstDayOf(Skyline.Sessions[0])" To="@_words.FirstDayOf(Skyline.Sessions[^1])" />
+                <div class="sn-total" inert="@IsRunning">
+                    <p><span><Counted Words="@L["{0} charts passed on {1}", Counted.Place, Skyline.Mix.GetName()]" Number="@_totals[At]" data-sn-total data-sn-count="@(IsFresh ? Run?.PassedSoFar ?? Shown.PassedSoFar : null)" /></span> <HelpTip Label="@L["The lights"]" Text="@L["One light is one chart passed. The large ones are new in this session. A small one that shines has a better score now, and the rest were there before. Press a tower for its story."]" /></p>
+                    @if (!IsRunning && Skyline.Sessions.Count > 2)
+                    {
+                        <span class="play" data-local>
+                            <IconButton Icon="IconName.Try" Label="@L["Play it from the first session"]" Size="LibrarySize.Small" data-sn-play />
+                            <IconButton Icon="IconName.StagePass" Label="@L["Sessions: Stop"]" Size="LibrarySize.Small" data-sn-stop hidden />
+                        </span>
+                    }
+                </div>
             }
+            @if (_bars.Count > 1)
+            {
+                <SessionStrip Bars="_bars" Value="At" ValueChanged="Picks" Moves="@Sky" Next="@(Answers.IsYours && !IsRunning)" Label="@L["Which session is shown"]" Note="@L["Press or drag to go back"]"
+                              From="@_words.FirstDayOf(Told.Sessions[0])" To="@_words.FirstDayOf(Told.Sessions[^1])" inert="@(IsRunning ? "" : null)" />
+            }
+            @ChildContent
         </div>
     </section>
+    @if (Run is { JustIn.Count: > 0 })
+    {
+        <JustIn Run="Run" />
+    }
 </div>
 
 @code {
@@ -66,13 +88,22 @@
     private IReadOnlyList<SkylineStreet> _streets = [];
     private IReadOnlyDictionary<FolderTower, Tower> _towers = new Dictionary<FolderTower, Tower>();
     private IReadOnlyList<SessionBar> _bars = [];
-    private PlayerSkyline? _drawn;
+    private IReadOnlyList<string> _totals = [];
+    private (PlayerSkyline Skyline, bool IsRunning)? _drawn;
     private string? _sentence;
     private IReadOnlyList<(string Words, string? Many, string Card)> _enteredIn = [];
 
     [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
 
+    [Parameter] public ImportRun? Run { get; set; }
+
+    [Parameter] public ImportWords Importing { get; set; } = null!;
+
     [Parameter] public bool LightsUp { get; set; }
+
+    [Parameter] public bool IsFresh { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
 
@@ -80,9 +111,19 @@
 
     [Parameter] public EventCallback<Story> OnStory { get; set; }
 
-    private PlayerSkyline Skyline => Answers.Skyline;
+    private bool IsRunning => Run != null;
+
+    private PlayerSkyline Skyline => Run?.Skyline ?? Answers.Skyline;
+
+    private PlayerSkyline Told => Run?.Before ?? Answers.Skyline;
 
     private SkylineSession Shown => Answers.Shown!;
+
+    private int At => Run?.At ?? Shown.At;
+
+    private IReadOnlyList<SkylineNumber> Numbers => Run is not { } run ? Answers.Numbers : run.Before.Latest is { } last ? run.Before.NumbersAfter(last) : [];
+
+    private string? AsTheyWere => IsRunning ? L["Before this import"] : Answers.IsBeingWorkedOut ? L["Before this session"] : null;
 
     private string Sky => OnShow.HasDelegate ? "sky" : "sky-at-first";
 
@@ -96,18 +137,21 @@
 
     protected override void OnParametersSet()
     {
-        var built = new BuiltWords(L, Skyline, Answers.IsYours);
-        _sentence = Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."] : built.SentenceOf(Shown, Answers.BuiltOn);
-        _enteredIn = Answers.IsBeingWorkedOut ? [] : built.WhatItWasEnteredIn(Shown).ToArray();
-        if (_drawn == Skyline) return;
-        _drawn = Skyline;
+        if (Run == null)
+        {
+            var built = new BuiltWords(L, Skyline, Answers.IsYours);
+            _sentence = Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."] : built.SentenceOf(Shown, Answers.BuiltOn);
+            _enteredIn = Answers.IsBeingWorkedOut ? [] : built.WhatItWasEnteredIn(Shown).ToArray();
+        }
+
+        if (_drawn == (Skyline, IsRunning)) return;
+        _drawn = (Skyline, IsRunning);
         _words = new SkylineWords(L, Skyline);
         _streets = _words.Streets;
         _towers = _streets.SelectMany(street => street.Towers).Zip(Skyline.Streets.SelectMany(street => street.Towers)).ToDictionary();
-        _bars = Skyline.Sessions.Select(session => new SessionBar(session.New, session.Better, _words.BarOf(session))).ToArray();
+        _bars = Told.Sessions.Select(session => new SessionBar(session.New, session.Better, _words.BarOf(session))).Concat(Run is { } run ? [new SessionBar(run.New, run.Better, Importing.TitleOf(run.Card))] : []).ToArray();
+        _totals = Told.Sessions.Select(session => session.PassedSoFar).Concat(Run is { } saving ? [saving.PassedSoFar] : []).Select(total => total.ToString("N0")).ToArray();
     }
 
     private string? WayTo(SkylineSession? session) => OnShow.HasDelegate || session == null ? null : SessionsAddress.Of(Answers.Player.Id, session);
-
-    private static string TotalAfter(SkylineSession session) => session.PassedSoFar.ToString("N0");
 }

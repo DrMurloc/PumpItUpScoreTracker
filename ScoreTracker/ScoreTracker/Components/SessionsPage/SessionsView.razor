@@ -1,32 +1,40 @@
 @using ScoreTracker.Web.Services.Theming
 
-@if (Answers.Shown == null)
+@if (Answers.Shown == null && Run == null)
 {
-    <div class="sn-none">
-        <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Sessions: No sessions yet"]"
-                      Note="@(Answers.IsYours ? null : L["{0} has not imported any scores yet. Once they do, every chart passed is a light here.", Answers.Player.Name].Value)" />
-        <Skyline Load="Load.First" Streets="[]" Mix="Answers.Skyline.Mix" Label="@L["Charts passed, folder by folder"]" />
-    </div>
+    if (Answers.Import is { } first && first.Mix.HasOfficialSite())
+    {
+        <div class="sn-none" data-sn-new>
+            @if (Says is { Tone: not Tone.Plain } said)
+            {
+                <div class="sn-notice"><Notice Tone="said.Tone" Title="@said.Title" Live="true">@said.Note</Notice></div>
+            }
+            <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Import your scores"]" Note="@L["Every chart you have passed becomes a light here, and each session after this one adds its own."]" />
+            <Skyline Load="Load.First" Streets="[]" Mix="first.Mix" Label="@L["Charts passed, folder by folder"]" />
+            @(OnShow.HasDelegate && Login == null ? TheBar : Login ?? AtFirst)
+        </div>
+    }
+    else
+    {
+        <div class="sn-none">
+            <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Sessions: No sessions yet"]"
+                          Note="@(Answers.IsYours ? null : L["{0} has not imported any scores yet. Once they do, every chart passed is a light here.", Answers.Player.Name].Value)" />
+            <Skyline Load="Load.First" Streets="[]" Mix="Answers.Skyline.Mix" Label="@L["Charts passed, folder by folder"]" />
+            @TheBar
+        </div>
+    }
 }
 else
 {
-    <div class="sn-all">
-        <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" OnJump="kind => _plays = kind" OnStory="Tells" />
-        @if (Later.March?.Candidate is { } found)
+    <div class="sn-all" data-sn-fresh="@(IsFresh ? "" : null)">
+        <SessionsTop Answers="Answers" Run="Run" Importing="Importing" LightsUp="LightsUp" IsFresh="IsFresh" OnShow="OnShow" OnJump="kind => _plays = kind" OnStory="Tells">@TheBar</SessionsTop>
+        @if (Answers.Shown != null)
         {
-            <MarchCallout Found="found" />
-        }
-        <SessionsBuiltOn Answers="Answers" OnStory="Tells" />
-        @if (Answers.Offer is { } standing)
-        {
-            <HardmodeOffer Standing="standing" />
-        }
-        <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="_plays" PickedChanged="kind => _plays = kind" />
-        <SessionsSums Answers="Answers" />
-        <EverySession Answers="Answers" OnShow="OnShow" />
-        @if (OnShow.HasDelegate)
-        {
-            <StorySheet @ref="_story" Answers="Answers" Later="Later" Colors="Colors" OnShow="OnShow" />
+            <SessionsBelow Answers="Answers" Later="Later" Colors="Colors" Plays="_plays" IsAside="Run != null" OnPlays="kind => _plays = kind" OnStory="Tells" OnShow="OnShow" />
+            @if (OnShow.HasDelegate)
+            {
+                <StorySheet @ref="_story" Answers="Answers" Later="Later" Colors="Colors" OnShow="OnShow" />
+            }
         }
     </div>
 }
@@ -43,7 +51,28 @@ else
 
     [Parameter] public bool LightsUp { get; set; }
 
+    [Parameter] public bool IsFresh { get; set; }
+
+    [Parameter] public ImportRun? Run { get; set; }
+
+    [Parameter] [EditorRequired] public ImportWords Importing { get; set; } = null!;
+
+    [Parameter] public BarWords? Said { get; set; }
+
+    [Parameter] public RenderFragment? Login { get; set; }
+
+    [Parameter] public EventCallback OnImport { get; set; }
+
     [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
 
+    private bool IsBusy => Run != null || Said == null && Answers.Import is { IsRunning: true };
+
+    private BarWords? Says => Answers.Import is not { } import ? null : Run is { } run ? Importing.While(run) : Said ?? Importing.Of(import);
+
     private EventCallback<Story> Tells => OnShow.HasDelegate ? EventCallback.Factory.Create<Story>(this, story => _story!.Open(story)) : default;
+
+    private RenderFragment? TheBar => Answers.Import is not { } import ? null
+        : @<SessionsImport Last="import" Says="Says!" Step="Run?.Step" IsBusy="IsBusy" NamesItsMix="Run == null && Answers.Skyline.Mix != import.Mix" OnImport="OnImport" />;
+
+    private static RenderFragment AtFirst => @<SessionsLogin />;
 }

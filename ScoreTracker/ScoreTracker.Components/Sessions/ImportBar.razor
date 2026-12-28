@@ -8,7 +8,7 @@
         @IconArt.Draw(picture)
     }
     <span class="words"><b role="@(Tone == Tone.Plain ? null : "status")">@Title</b><small>@Note@if (Note != null && ChildContent != null) {@(" ")}@ChildContent</small></span>
-    <Button Kind="Kind.Primary" Icon="IconName.Upload" Busy="Busy" OnClick="OnImport">@Button</Button>
+    <Button Kind="Kind.Primary" Icon="IconName.Upload" Busy="Busy" Disabled="Disabled" OnClick="OnImport">@Button</Button>
     @if (Busy && Part is { } part)
     {
         <span class="track" role="progressbar" aria-label="@Title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Math.Floor(Share(part) * 100)"><i style="@FormattableString.Invariant($"--part:{Share(part):0.###}")"></i></span>
@@ -36,6 +36,10 @@
     [Parameter]
     [Says("It runs. The button takes no press and has the waiting mark, and the thin bar is there.")]
     public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("The button is off: there’s no connection yet to import with.")]
+    public bool Disabled { get; set; }
 
     [Parameter]
     [Says("How much is saved, from 0 to 1. Without it the bar only shows that something is going on.")]

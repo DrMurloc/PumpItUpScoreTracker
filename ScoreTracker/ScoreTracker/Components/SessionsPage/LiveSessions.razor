@@ -1,6 +1,12 @@
+@using System.Globalization
+@using Microsoft.Extensions.Options
 @using ScoreTracker.EventCompetition.Contracts.Queries
+@using ScoreTracker.OfficialMirror.Contracts
+@using ScoreTracker.OfficialMirror.Contracts.Queries
+@using ScoreTracker.OfficialMirror.Wiring
 @using ScoreTracker.PlayerProgress.Contracts.Events
 @using ScoreTracker.Rivals.Contracts.Queries
+@using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Theming
 @using ScoreTracker.Web.Services.UiNotifications
 @implements IDisposable
@@ -14,12 +20,18 @@
 @inject FeatureGate Features
 @inject IJSRuntime Browser
 @inject Toasts Toasts
+@inject ScoreImport Import
+@inject IOptions<PiuGameConfiguration> OfficialSites
 
 @if (_answers is { } answers)
 {
     <div data-sn-live>
-        <SessionsView Answers="answers" Later="_later" Colors="_colors" LightsUp="_hasChanged" OnShow="ShowAsync" />
-        <span class="piu-hide" role="status">@_said</span>
+        <SessionsView Answers="answers" Later="_later" Colors="_colors" LightsUp="_hasChanged" IsFresh="_isFresh" Run="_run" Importing="_words" Said="Said" Login="@(IsNew && !HasALogin ? TheLogin : null)" OnImport="PressAsync" OnShow="ShowAsync" />
+        @if (MayImport && !IsNew)
+        {
+            <Dialog Title="@_words.TitleOf(null)" Size="LibrarySize.Small" Open="_asksForTheLogin" OpenChanged="HearOfTheLogin">@if (_asksForTheLogin) {@TheLogin}</Dialog>
+        }
+        <span class="piu-hide" role="status">@_spoken</span>
     </div>
 }
 
@@ -29,39 +41,111 @@
     private SessionsAnswers? _answers;
     private LaterAnswers _later = LaterAnswers.None;
     private ScoreColorSettings _colors = ScoreColorSettings.Default;
+    private MixEnum _inView;
     private Guid? _picked;
     private int _picks;
     private int _asks;
     private bool _hasChanged;
-    private string? _said;
+    private string? _spoken;
     private IDisposable? _captured;
+    private (CultureInfo Numbers, CultureInfo Words) _readers;
+
+    private ImportWords _words = null!;
+    private ImportRun? _run;
+    private BarWords? _said;
+    private BarWords? _ended;
+    private (int Scores, string? Card)? _brought;
+    private Guid? _alreadyIn;
+    private bool _isFresh;
+    private bool _isStale;
+    private bool _isPressed;
+    private bool _isSigningIn;
+    private bool _isLoginRefused;
+    private bool _asksForTheLogin;
+    private IDisposable? _following;
 
     [Parameter] [EditorRequired] public Guid Player { get; set; }
 
     private User? Reader => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
 
+    private bool MayImport => _following != null;
+
+    private bool IsNew => _answers is { Shown: null } && _run == null;
+
+    private bool HasALogin => Import.HasSavedLogin && !_isLoginRefused;
+
+    private BarWords? Said => _said ?? _ended ?? (_brought is not { } brought ? null : _answers!.StillBeingWorkedOut != null ? _words.Saved(brought.Scores) : _words.JustNow(brought.Scores, brought.Card));
+
+    private RenderFragment? TheLogin => !MayImport ? null : @<SessionsLogin Import="Import" Site="@_words.Site" IsBusy="_isSigningIn" OnEnter="EnterAsync" />;
+
     protected override async Task OnInitializedAsync()
     {
+        _readers = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
         _picked = SessionsAddress.SessionIn(Nav.Uri);
-        if (Reader?.Id == Player) _captured = UiHub.Subscribe<ScoreHighlightsCapturedEvent>(UiTopics.User(Player), _ => InvokeAsync(ReadAgainAsync));
+        _inView = await UiSettings.GetSelectedMix();
+        if (Reader?.Id == Player)
+        {
+            _captured = UiHub.Subscribe<ScoreHighlightsCapturedEvent>(UiTopics.User(Player), _ => HearAsync(ReadAgainAsync));
+            Import.WorkOn(_inView);
+            if (_inView.HasOfficialSite()) _following = Import.Follow(ImportPlace.Sessions, change => HearAsync(async () =>
+            {
+                await change();
+                await KeepUpAsync();
+            }));
+        }
+
         _colors = await ScorePreferences.GetColors();
         await AloneAsync(async () => _answers = await ReadAsync());
-        if (_answers == null) Nav.NavigateTo("/");
-        else await AskTheSlowOnesAsync();
+        if (_answers == null)
+        {
+            Nav.NavigateTo("/");
+            return;
+        }
+
+        _words = new ImportWords(L, _answers.Import, OfficialSites.Value);
+        if (MayImport) await FindTheImportAsync();
+        await AskTheSlowOnesAsync();
     }
 
-    public void Dispose() => _captured?.Dispose();
+    public void Dispose()
+    {
+        _captured?.Dispose();
+        _following?.Dispose();
+    }
 
-    private async Task<SessionsAnswers?> ReadAsync() => await SessionsAnswers.ReadAsync(Player, _picked, await UiSettings.GetSelectedMix(), Reader, Clock.Now, Mediator, Features);
+    private async Task<SessionsAnswers?> ReadAsync() => await SessionsAnswers.ReadAsync(Player, _picked, _inView, Reader, Clock.Now, Mediator, Features);
+
+    private Task HearAsync(Func<Task> news) => InvokeAsync(async () =>
+    {
+        (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = _readers;
+        await news();
+        StateHasChanged();
+    });
 
     private async Task ReadAgainAsync()
     {
-        await AloneAsync(async () => (_answers, _hasChanged) = (await ReadAsync(), true));
-        await AskTheSlowOnesAsync();
+        var isRead = false;
+        await AloneAsync(async () =>
+        {
+            _isStale = _run != null;
+            if (_isStale) return;
+            var wasWaiting = _answers?.StillBeingWorkedOut != null;
+            Show(await ReadAsync());
+            if (wasWaiting && Said is { } ended && _answers?.StillBeingWorkedOut == null) _spoken = _words.Spoken(ended);
+            isRead = true;
+        });
+        if (isRead) await AskTheSlowOnesAsync();
+    }
+
+    private void Show(SessionsAnswers? fresh)
+    {
+        if ((fresh?.Shown?.Id, fresh?.Shown?.Plays) != (_answers?.Shown?.Id, _answers?.Shown?.Plays)) _later = LaterAnswers.None;
+        (_answers, _hasChanged) = (fresh, true);
     }
 
     private async Task ShowAsync(SkylineSession session)
     {
+        if (_run != null) return;
         if (session.Id is not { } id)
         {
             Toasts.Say(L["Those plays are from before sessions were kept."]);
@@ -74,9 +158,9 @@
         await AloneAsync(async () =>
         {
             if (mine != _picks || _answers!.Skyline.Holding(id) is not { } asked) return;
-            (_answers, _later, _hasChanged) = (await _answers.ShowAsync(asked, Clock.Now, Mediator), LaterAnswers.None, true);
+            (_answers, _later, _hasChanged, _isFresh) = (await _answers.ShowAsync(asked, Clock.Now, Mediator), LaterAnswers.None, true, false);
             _asks++;
-            _said = L["Showing {0}", new SkylineWords(L, _answers.Skyline).BarOf(asked)];
+            _spoken = L["Showing {0}", new SkylineWords(L, _answers.Skyline).BarOf(asked)];
             await Browser.InvokeVoidAsync("history.replaceState", null, "", SessionsAddress.Of(Player, asked));
         });
         if (mine == _picks) await AskTheSlowOnesAsync();
@@ -122,6 +206,157 @@
         finally
         {
             _oneAtATime.Release();
+        }
+    }
+
+    private async Task FindTheImportAsync()
+    {
+        _alreadyIn = _answers!.Import!.SessionStillOpen;
+        if (_answers.Import.IsRunning) Import.FindItRunning();
+        await KeepUpAsync();
+        if (IsNew) await Import.ReadSavedLogin();
+    }
+
+    private async Task PressAsync()
+    {
+        if (!MayImport || _run != null || await IsRefusedAsync()) return;
+        if (!Import.HasRead) await Import.ReadSavedLogin();
+        if (!HasALogin)
+        {
+            Import.StartOver();
+            _asksForTheLogin = true;
+            return;
+        }
+
+        _isPressed = true;
+        var start = Import.StartWithSavedLogin();
+        await KeepUpAsync();
+        StateHasChanged();
+        if (await start is var outcome && outcome != ImportStartOutcome.Started) Refuse(outcome);
+    }
+
+    private async Task EnterAsync()
+    {
+        if (!MayImport || _isSigningIn || await IsRefusedAsync()) return;
+        _isPressed = _isSigningIn = true;
+        StateHasChanged();
+        ImportStartOutcome? outcome;
+        try
+        {
+            outcome = await Import.StartWithTypedLogin();
+        }
+        finally
+        {
+            _isSigningIn = false;
+        }
+
+        if (outcome is ImportStartOutcome.AlreadyRunning or ImportStartOutcome.CoolingDown) Refuse(outcome);
+        if (outcome != ImportStartOutcome.Started) return;
+        if (Import.Error is { } notKept) Toasts.Fail(notKept);
+        _isLoginRefused = false;
+        await KeepUpAsync();
+    }
+
+    private async Task<bool> IsRefusedAsync()
+    {
+        if (await Mediator.Send(new GetImportRefusalQuery(Player, _inView)) is not { } refusal) return false;
+        Refuse(refusal.Outcome, ImportCooldown.MinutesLeft(refusal.RetryAfter));
+        return true;
+    }
+
+    private void Refuse(ImportStartOutcome? why, int? minutes = null)
+    {
+        (_run, _isPressed) = (null, false);
+        (_isLoginRefused, _asksForTheLogin) = why switch
+        {
+            ImportStartOutcome.InvalidCredentials => (true, true),
+            ImportStartOutcome.CredentialUnlockFailed => (_isLoginRefused, true),
+            null when Import.Error == null => (_isLoginRefused, true),
+            _ => (_isLoginRefused, false)
+        };
+        _said = why switch
+        {
+            ImportStartOutcome.AlreadyRunning => _words.AlreadyRunning,
+            ImportStartOutcome.CoolingDown => _words.TooSoon(minutes ?? Import.MinutesLeft),
+            ImportStartOutcome.InvalidCredentials => _words.LoginNotTaken,
+            null when Import.Error != null => _words.OutOfReach,
+            _ => null
+        };
+        if (_said != null) _spoken = _words.Spoken(_said);
+    }
+
+    private void HearOfTheLogin(bool isOpen)
+    {
+        _asksForTheLogin = isOpen;
+        if (!isOpen) Import.StartOver();
+    }
+
+    private Task KeepUpAsync() => AloneAsync(async () =>
+    {
+        if (_answers == null || _isSigningIn) return;
+        if (Import.Stage == ImportStage.Ready && (_run == null || Import.Error == null)) return;
+        await FollowAsync(_run ??= await BeginAsync());
+    });
+
+    private async Task<ImportRun> BeginAsync()
+    {
+        var run = new ImportRun(await _answers!.SkylineOnAsync(_inView, Mediator), await Import.ReadKeptCard(), _alreadyIn);
+        (_alreadyIn, _said, _asksForTheLogin, _isFresh, _hasChanged) = (null, null, false, true, true);
+        run.Hear(null, _isPressed || Import.HasBeenHeard, []);
+        _spoken = _words.Spoken(_words.While(run));
+        return run;
+    }
+
+    private async Task FollowAsync(ImportRun run)
+    {
+        run.Hear(Import.Step, _isPressed || Import.HasBeenHeard, Import.Saved);
+        if (Import.Stage == ImportStage.Running) return;
+        var (failure, isDone, isSomethingNew) = (Import.Failure, Import.Stage == ImportStage.Done, run.Saved > 0 || _isStale);
+        Import.WorkOn(_inView);
+        var hasBrought = isDone && run.Saved > 0;
+        _brought = hasBrought ? (run.Saved, run.Card) : null;
+        _ended = hasBrought ? null : isDone ? _words.Nothing : failure is { } why ? _words.Failed(why) : _words.JustNow(run.Saved, run.Card);
+        _spoken = _words.Spoken(_ended ?? _words.Saved(run.Saved));
+        try
+        {
+            if (hasBrought) await ShowWhatItBroughtAsync();
+            else if (isSomethingNew) Show(await ReadAsync());
+        }
+        finally
+        {
+            (_run, _isPressed, _isStale) = (null, false, false);
+        }
+
+        if (isSomethingNew) _ = GoOnWithoutTheImportAsync(hasBrought);
+    }
+
+    private async Task ShowWhatItBroughtAsync()
+    {
+        _picked = null;
+        var fresh = await ReadAsync();
+        if (fresh?.Import?.Run?.SessionId is { } id && fresh.Skyline.Holding(id) is { } its && its != fresh.Shown)
+        {
+            _picked = its.Id;
+            fresh = await fresh.ShowAsync(its, Clock.Now, Mediator);
+        }
+
+        Show(fresh);
+    }
+
+    private async Task GoOnWithoutTheImportAsync(bool isElsewhere)
+    {
+        try
+        {
+            var address = isElsewhere ? Browser.InvokeVoidAsync("history.replaceState", null, "", _picked != null ? SessionsAddress.Of(Player, _answers!.Shown!) : SessionsAddress.Of(Player)).AsTask() : Task.CompletedTask;
+            await AskTheSlowOnesAsync();
+            await address;
+        }
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
+        {
+        }
+        catch (Exception problem)
+        {
+            await DispatchExceptionAsync(problem);
         }
     }
 }
