@@ -225,6 +225,8 @@ public sealed class FilterFieldTests : ComponentTestBase
     [Theory]
     [Trait("Verifies", "CHOOSE-022")]
     [InlineData(true, "level = S20 and passed", "level = S20", "")]
+    [InlineData(true, "level = S20 and ", "level = S20", "")]
+    [InlineData(true, "level = S20", null, "")]
     [InlineData(false, "level = S20 and passed", null, "Pick what comes after passed.")]
     [InlineData(true, "mkae = 5 and level = S20", null, "There’s no mkae here.")]
     public async Task WhoeverLeavesTheLayerLeavesTheUnfinishedEndBehindAndAMistakeFurtherUpStays(bool isLaid, string text, string? after, string wrong)

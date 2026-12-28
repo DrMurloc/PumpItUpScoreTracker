@@ -250,7 +250,7 @@
     private async Task LeaveAsync(FilterAskedEventArgs asked)
     {
         var (whole, count) = (Now.Whole, Now.Count);
-        if (asked.IsLaid && !Now.IsWhole && asked.Text.StartsWith(whole, StringComparison.Ordinal))
+        if (asked.IsLaid && asked.Text != whole && asked.Text.StartsWith(whole, StringComparison.Ordinal))
         {
             if (!await AskAsync(new FilterQuestion(whole, null) { Finger = asked.Finger, Recent = _recent })) return;
             Tell(from: asked.Text);

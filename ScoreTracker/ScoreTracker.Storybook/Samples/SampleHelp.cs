@@ -142,7 +142,8 @@ public static partial class SampleHelp
         Finish(Mine, 31, _ => null, s20To22, new FilterWord("Passed", "no"));
         Finish("level = S20 and passed = true", 144, _ => null, s20, new FilterWord("Passed", "yes"));
         Finish("level = S20 and passed = false", 0, _ => null, s20, new FilterWord("Passed", "no"));
-        all["level = S20 and passed = false"] = all["level = S20 and passed = false"] with { Note = new FilterNote(Line("Nothing fits all of it. Without `passed = false` it’s 144."), [new FilterMend(Line("Without `passed = false`"), "level = S20", 144)]) };
+        var nothingFits = new FilterNote(Line("Nothing fits all of it. Without `passed = false` it’s 144."), [new FilterMend(Line("Without `passed = false`"), "level = S20", 144)]);
+        foreach (var text in new[] { "level = S20 and passed = false", "level = S20 and passed = false " }) all[text] = all[text] with { Note = nothingFits };
         Finish("level = S21 and passed = false", 14, _ => null, new FilterWord("Level", "S21"), new FilterWord("Passed", "no"));
         Finish("level = S22 and passed = false", 17, _ => null, new FilterWord("Level", "S22"), new FilterWord("Passed", "no"));
         Finish("song contains 'lo'", 244, _ => Songs(), new FilterWord("Song", "with “lo” in it"));

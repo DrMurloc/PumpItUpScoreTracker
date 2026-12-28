@@ -5,9 +5,10 @@
 .pg-said{margin:0;font-size:var(--type-dense);line-height:1.4;color:var(--mix-ink-muted);overflow-wrap:anywhere}
 .pg-place{width:100%;min-height:22rem}
 @@container stage (min-width:38rem){.pg-place{--list-from:12rem;--list-wide:24rem}}
-.pg-open{width:100%;min-height:var(--tall,19rem)}
-.pg-open .f-list{max-height:calc(var(--tall,19rem) - 6rem)}
-.pg-open .f-fields{height:calc(var(--tall,19rem) - 8rem)}
+.pg-open{--above:6rem;width:100%;min-height:var(--tall,19rem)}
+.pg-open .f-list{max-height:calc(var(--tall,19rem) - var(--above))}
+.pg-open .f-fields{height:calc(var(--tall,19rem) - var(--above) - 1.5rem)}
+@@container stage (max-width:37.99rem){.pg-open{--above:8rem;min-height:calc(var(--tall,19rem) + 2rem)}.pg-open .f-list{max-height:calc(var(--tall,19rem) - 5.5rem)}}
 .pg-layer{width:min(24.375rem,100cqi);height:32rem}
 .ex-phone:has(>.pg-layer),.ex-phone:has(>.in-mix>.pg-layer){padding:0}
 </style>
