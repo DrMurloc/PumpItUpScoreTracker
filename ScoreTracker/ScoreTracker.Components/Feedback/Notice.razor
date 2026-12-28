@@ -20,7 +20,7 @@
     </div>
     @if (RememberAs != null)
     {
-        <IconButton Icon="IconName.Close" Size="Size.Small" Label="@L["Hide this"]" data-remove data-local />
+        <IconButton Icon="IconName.Close" Size="Size.Small" Label="@L["Hide this"]" data-remove data-local OnClick="OnClose" />
     }
 </div>
 
@@ -34,8 +34,12 @@
     public string? Title { get; set; }
 
     [Parameter]
-    [Says("A settings key. Adds the X, and once closed it stays closed on all of your devices. It isn’t drawn until the setting is read, so a closed one never flashes.")]
+    [Says("A settings key. Adds the X, and once closed it stays closed in this browser. It isn’t drawn until the setting is read, so a closed one never flashes.")]
     public string? RememberAs { get; set; }
+
+    [Parameter]
+    [Says("The X was pressed. Save it, and don’t draw the notice again: then it stays closed on their other devices too.")]
+    public EventCallback OnClose { get; set; }
 
     [Parameter]
     [Says("Read aloud when it appears. For one that comes while the page is open.")]

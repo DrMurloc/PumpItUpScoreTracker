@@ -21,6 +21,15 @@
         <p class="lead">@_words.LeadOf(Card)</p>
         <StoryOfAFolder Answers="Answers" Tower="folder.ByItself" />
         break;
+    case BuiltWeekly weekly:
+        <StoryOfWeeklyCharts Answers="Answers" Weekly="weekly" />
+        break;
+    case BuiltDaily daily:
+        <StoryOfDailySteps Answers="Answers" Daily="daily" />
+        break;
+    case BuiltHardmode hardmode:
+        <StoryOfHardmode Answers="Answers" Hardmode="hardmode" />
+        break;
     case BuiltRest { Others: [BuiltTier, ..] others }:
         <ul class="piu-list" aria-label="@_words.TitleOf(new CardStory(Answers, Card))">
             @foreach (var tier in others.OfType<BuiltTier>())

@@ -227,7 +227,7 @@ whichever way it is set.
 
 | Surface | Read | So a switch flipped later |
 |---|---|---|
-| The player's Sessions page, `/Player/{id}/Sessions` - the latest session in full and the cards of every one before it (see SESSION-020) | each time the page is shown | changes sessions already there, both ways |
+| The player's Sessions page, `/Player/{id}/Sessions` - the session it shows and the cards of every one (see SESSION-020) | each time the page is shown | changes sessions already there, both ways |
 | The window of Hardmode on the player's `/Account` (see ACCOUNT-007) | as the switch stands in the setting | changes the session shown there at once, both ways |
 | Their Discord session card (see CARD-018) | when the card is posted | leaves cards already posted as they went |
 | The highlight feeds (see BIGWIN-006) | when the session's wins are kept | leaves wins already kept as they were |
@@ -237,51 +237,49 @@ whichever way it is set.
 #### Scenario: a visitor sees what the owner chose
 - **GIVEN** public PlayerSeventeen has Hardmode off, and their latest session moved their All pool
 - **WHEN** PlayerEighteen, who has Hardmode on, views that session
-- **THEN** no Hardmode milestone, mark or ladder is shown on it
+- **THEN** no Hardmode card, mark or ladder is shown on it
 
 #### Scenario: turning it on after a session
 - **GIVEN** PlayerNineteen had Hardmode off when last night's session was captured and posted
 - **WHEN** they turn Hardmode on and open their Sessions page
-- **THEN** last night's session shows its Hardmode milestones and marks
+- **THEN** last night's session shows its Hardmode card and marks
 - **AND** its Discord card stays as it was posted
 
 ### Requirement: HARDMODE-016 The Sessions page advertises Hardmode once, to a player who has it off
-At the top of a player's own Sessions page the Hardmode banner MUST show only when all of these hold: the viewer is
-signed in and owns the page, their mix in view is Phoenix 2, their Hardmode switch is off, and they have never
-dismissed the banner (`Sessions__HardmodeBannerDismissed`). It MUST read "Hardmode: PUMBILITY on the charts nobody
-plays", "The same formula, priced over the rarest slice of every folder — the charts almost nobody holds in a top 50.
-The list is rebuilt every Sunday.", the facts in the table, and "Hardmode is off for you, so it stays out of your
-sessions and Discord cards. Your Hardmode scores are counted either way.", with a "See Hardmode" button to
-`/Pumbility/Hardmode`. Its × MUST hide it for good on that account, and turning the switch on MUST retire it too.
+Under what a session built on, a player's own Sessions page MUST show the Hardmode offer only when all of these hold:
+the viewer is signed in and owns the page, it shows Phoenix 2, their Hardmode switch is off, and they have never
+dismissed the offer (`Sessions__HardmodeBannerDismissed`). It MUST read "Hardmode: PUMBILITY on the charts nobody
+plays", "The same formula, priced over the charts almost nobody holds in a top 50. The list is new every Sunday.",
+where they stand as the table says, and "It's off for you, so it stays out of your sessions and Discord cards.", with
+a "See Hardmode" button to `/Pumbility/Hardmode`. Its × MUST hide it for good on that account, and turning the switch
+on MUST retire it too.
 
-| The owner | Facts |
+| The owner | Where they stand |
 |---|---|
-| holds a stored All total above zero | the total as a whole number, "Hardmode PUMBILITY"; "{held} of 50", "charts held"; "#{place} of {field}", "on the board": the place their row is numbered on their own Hardmode · All board and the rows it lists (see BOARDS-003) |
-| holds none | the week's qualifying chart count, "charts qualify this week"; the number of rows their Hardmode · All board lists, "players on the board" |
+| holds a stored All total above zero | "You stand at {total}, {place} of {field}.": the total as a whole number, the place their row is numbered on their own Hardmode · All board and the rows it lists (see BOARDS-003); without the place while they have none there |
+| holds none | nothing |
 
 #### Scenario: an owner on the board
 - **GIVEN** PlayerTwenty has Hardmode off, a stored All total of 3,412.75 over 18 charts, and stands in place 57 of 240 on their Hardmode · All board
 - **WHEN** they open their own Sessions page on Phoenix 2
-- **THEN** the banner reads 3,413 Hardmode PUMBILITY, 18 of 50 charts held, and place 57 of 240 on the board
+- **THEN** the offer says that they stand at 3,413, 57th of 240
 
 ### Requirement: HARDMODE-017 A session's Hardmode ladders stand apart, with their own pointer
-Where the session a Sessions page shows in full is on Phoenix 2, moved one of the player's Hardmode pools, and the
-player's Hardmode switch is on (see HARDMODE-015), it MUST show a "Hardmode
-ladders" group of its own, never under "Titles you're working on", with one bar per pool that moved, as the table
-says. Under the bars a pointer MUST read "These ladders are priced against Hardmode charts only." with the link "What
-is Hardmode?" to `/Pumbility/Hardmode`, and its × MUST hide that pointer for good, remembered
-(`Sessions__HardmodePointerDismissed`) apart from every other pointer.
+Where the session a Sessions page shows is on Phoenix 2, moved one of the player's Hardmode pools, and the player's
+Hardmode switch is on (see HARDMODE-015), the story of its Hardmode card (see BUILTON-021) MUST hold "Hardmode
+ladders", with one bar per pool that moved, as the table says, and none of them among the titles in the making (see
+BUILTON-006). Under the bars a line MUST read "These ladders are priced against Hardmode charts only." with the link
+"What is Hardmode?" to `/Pumbility/Hardmode`.
 
 | Part | What it shows |
 |---|---|
-| Scope | [P.B] for All, [S] for Singles, [D] for Doubles |
 | Title | the next rung of that pool's Phoenix 2 ladder above where the pool ended, or the top rung once it is cleared |
-| Percents | where the pool was and where it ended, between the rung below and that next rung, as whole percents, "was → now" |
-| Caption | "{now} of {threshold} rating", both whole numbers |
+| Percents | where the pool was and where it ended, between the rung below and that next rung, "{was}% → {now}%", as whole percents, or to one decimal where both would read the same |
+| Rating | "{now} of {threshold} rating", both whole numbers |
 | Several captures in one session | the bar runs from the earliest capture's start to the latest's end |
 
 #### Scenario: a combined pool climbing toward its first rung
 - **GIVEN** PlayerTwentyOne has Hardmode on, and a session moved their All pool from 4,000 to 5,000
-- **WHEN** their Sessions page shows that session in full
-- **THEN** a "Hardmode ladders" group shows one [P.B] bar toward [P.B] BRONZE, reading 40% → 50%
-- **AND** the pointer "These ladders are priced against Hardmode charts only." sits under it
+- **WHEN** they open the story of that session's Hardmode card
+- **THEN** "Hardmode ladders" shows one bar toward [P.B] BRONZE, reading 40% → 50%
+- **AND** the line "These ladders are priced against Hardmode charts only." stands under it
