@@ -7,6 +7,13 @@ public sealed class StorybookFixture : IAsyncLifetime
     public static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
 
     private const int LongestWaitOnABusyMachine = 90_000;
+    private const int MostTries = 3;
+    private const string LostAStyleSheet = """
+        () => {
+          const isEmpty = link => { try { return !link.sheet.cssRules.length; } catch { return true; } };
+          return [...document.querySelectorAll('link[rel=stylesheet]')].some(link => link.href.startsWith(location.origin) && isEmpty(link));
+        }
+        """;
 
     private RunningStorybook _storybook = null!;
     private IPage? _open;
@@ -26,6 +33,12 @@ public sealed class StorybookFixture : IAsyncLifetime
         _open = await BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = 800 } }, _ => { }, ownClipboard);
         await _open.GotoAsync(address);
         return _open;
+    }
+
+    public static async Task GoToWithItsStylesAsync(IPage page, string address)
+    {
+        await page.GotoAsync(address);
+        for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAStyleSheet); tries++) await page.ReloadAsync();
     }
 
     public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false)
