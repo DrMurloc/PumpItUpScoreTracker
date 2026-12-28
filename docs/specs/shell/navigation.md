@@ -126,9 +126,9 @@ pages and goes back and forward. While Menu's sheet is open Menu MUST be marked 
 - **AND** no other slot is
 
 ### Requirement: NAV-016 The bottom nav slides away on scroll, and a page may dock actions above it or take the whole screen
-Below 960 pixels wide, on every page, scrolling down more than 8 pixels MUST slide the bottom nav away, and scrolling
-up more than 8 pixels or reaching the top MUST bring it back; every page MUST open with the bottom nav shown. A page
-MUST be able to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the
+Below 960 pixels wide, on every page, scrolling down more than 8 pixels, however slowly, MUST slide the bottom nav
+away, and scrolling up more than 8 pixels or reaching the top or the end of the page MUST bring it back; every page
+MUST open with the bottom nav shown. A page MUST be able to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the
 bottom nav is away, and MUST NOT add anything to the menus or the bottom nav. While a page takes the whole screen the
 app bar and the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Import
 Scores (see IMPORT-005), Weekly Charts (see WEEKPAGE-002) and the Chart Randomizer dock a bar there, and the Chart
@@ -140,6 +140,11 @@ what the Chart Randomizer puts in its bar is stated in RAND-016.
 - **WHEN** they scroll down 200 pixels
 - **THEN** the bottom nav slides away
 - **AND** the randomizer's own actions stay at the foot of the screen
+
+#### Scenario: a slow finger
+- **GIVEN** a player on a phone is at the top of a long page
+- **WHEN** they draw it up 40 pixels, two at a time
+- **THEN** the bottom nav slides away
 
 ### Requirement: NAV-017 The admin pages are for the maintainer
 Every admin page MUST be for the maintainer alone, the menu and the bottom nav MUST NOT link to one, and the search

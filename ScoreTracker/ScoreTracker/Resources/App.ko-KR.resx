@@ -13123,9 +13123,6 @@
   <data name="somebody from your communities is on it" xml:space="preserve">
     <value>내 커뮤니티 멤버 있음</value>
   </data>
-  <data name="somebody from {0} is on it" xml:space="preserve">
-    <value>{0} 플레이어 있음</value>
-  </data>
   <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
     <value>누군가는 맡아야 하니 새 개설자를 정하거나, 혼자 남았다면 삭제하세요.</value>
   </data>
@@ -15852,6 +15849,9 @@
   </data>
   <data name="Weekly Charts results and each new lineup" xml:space="preserve">
     <value>Weekly Charts 결과와 새 라인업</value>
+  </data>
+  <data name="Weekly charts start at level 10." xml:space="preserve">
+    <value>주간 채보는 10레벨부터 나옵니다.</value>
   </data>
   <data name="Weekly Charts — final board" xml:space="preserve">
     <value>주간 채보 — 최종 보드</value>

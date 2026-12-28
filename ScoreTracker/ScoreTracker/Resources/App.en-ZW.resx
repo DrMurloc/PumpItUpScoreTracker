@@ -13176,9 +13176,6 @@
   <data name="somebody from your communities is on it" xml:space="preserve">
     <value>grogmurgl romurg gromurp grglrglplglblub urg ap gl</value>
   </data>
-  <data name="somebody from {0} is on it" xml:space="preserve">
-    <value>grogmurgl romurg {0} urg ap gl</value>
-  </data>
   <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
     <value>Bloop rgl grgl grrgl gl, ro rglgro a grgl murmarglmurm, argl lurggrgl gl mr grglargl mrp mrpmurg argl rolurg.</value>
   </data>
@@ -15915,6 +15912,9 @@
   </data>
   <data name="Weekly Charts results and each new lineup" xml:space="preserve">
     <value>Murmmr Murgl murglurgmorg ro blubmurp grgl mrglglorg</value>
+  </data>
+  <data name="Weekly charts start at level 10." xml:space="preserve">
+    <value>Murmmr murgl grolp og grorpmurm 10.</value>
   </data>
   <data name="Weekly Charts — final board" xml:space="preserve">
     <value>Murmmr Murgl — grglblub mrglblarg</value>

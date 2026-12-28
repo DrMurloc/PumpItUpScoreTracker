@@ -79,6 +79,92 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome, 750, 740, "")]
+    [InlineData(Engine.Safari, 750, 740, "")]
+    [InlineData(Engine.Chrome, 750, 653, "")]
+    [InlineData(Engine.Safari, 750, 653, "")]
+    [InlineData(Engine.Chrome, 750, 740, "?maintains")]
+    [InlineData(Engine.Chrome, 750, 653, "?maintains&monday&knows")]
+    [InlineData(Engine.Chrome, 750, 653, "?tallest")]
+    [InlineData(Engine.Safari, 750, 653, "?tallest")]
+    public async Task UnfoldedOnlyTheBoardsSideScrollsAndTheTitleTheHeadsAndTheChartsHoldStill(Engine engine, int width, int height, string query)
+    {
+        await OpenAsync(engine, width, height, query);
+
+        var moved = await _page.EvaluateAsync<string[]>("""
+            async () => {
+                const side = document.querySelector('.wk-side'), parts = ['.wk-name > h1', '.wk-side .side', '.wk-side .lines > .key', '.wk-side [data-key=daily]', '.wk-side .foot'].map(part => document.querySelector(part));
+                const where = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${Math.round(at.top)} to ${Math.round(at.bottom)}`; }).join(', '), from = where(), end = document.documentElement.scrollHeight - innerHeight, seen = [];
+                for (const y of [4, 12, 30, 60, end / 2, end]) { scrollTo(0, y); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); if (where() !== from) seen.push(`at ${y}: ${where()}, not ${from}`); }
+                return [...seen, ...side.scrollHeight > side.clientHeight + 1 ? ['the charts scroll by themselves'] : [], ...parts.at(-1).getBoundingClientRect().bottom > document.querySelector('[data-panel=slots]').getBoundingClientRect().top ? ['the button is under the menu'] : [], ...end < 200 ? [`the page ends at ${end}`] : []];
+            }
+            """);
+
+        Assert.Empty(moved);
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public async Task UnfoldedTheTitleStaysOverTheHeadsOfTheLadder(string language, Engine engine)
+    {
+        await OpenAsync(engine, 750, 740, $"?language={language}");
+
+        foreach (var (width, height) in new[] { (750, 740), (750, 653), (600, 740), (600, 653) })
+        {
+            await _page.SetViewportSizeAsync(width, height);
+            Assert.Equal((width, height, ""), (width, height, await _page.EvaluateAsync<string>("""
+                () => {
+                    const at = part => document.querySelector(part).getBoundingClientRect(), [title, left, heads] = ['.wk-name > h1', '.wk-name > p', '.wk-side .side'].map(at), low = Math.max(title.bottom, left.bottom);
+                    return low > heads.top + 1 ? `it ends at ${low}, the heads begin at ${heads.top}` : '';
+                }
+                """)));
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAPhoneTheBarIsRightUnderTheBoardAtTheEndOfThePage(Engine engine)
+    {
+        await OpenAsync(engine, 390, 844);
+
+        await _page.EvaluateAsync("scrollTo(0, document.documentElement.scrollHeight)");
+
+        await _page.WaitForFunctionAsync("""
+            () => {
+                const [board, bar, menu] = ['.wk-boards [data-pos=now] > .piu-openboard', '.wk-bar', '[data-panel=slots]'].map(part => document.querySelector(part).getBoundingClientRect()), gap = bar.top - board.bottom;
+                return Math.abs(bar.bottom - menu.top) < 1 && gap >= 8 && gap <= 24;
+            }
+            """);
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-027")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AFingerDownTheLadderOpensEachChartAndFramesOnlyTheOpenOne(Engine engine)
+    {
+        await OpenAsync(engine, 750, 740);
+
+        var seen = await _page.EvaluateAsync<string[]>("""
+            async () => {
+                const lines = document.querySelector('.wk-side .lines'), keyOf = id => lines.querySelector(`[data-key=${id}]`), open = () => lines.querySelector('[aria-selected=true]').dataset.key, seen = [];
+                const send = (type, id) => { const at = keyOf(id).getBoundingClientRect(); keyOf(id).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 })); };
+                const look = () => seen.push(`${open()}, ${lines.querySelectorAll('.key:focus-visible').length} ringed, ${document.activeElement.dataset.key} in focus`);
+                send('pointerdown', 'd20'); look(); for (const id of ['d19', 'd18', 'd17', 'd16']) { send('pointermove', id); await new Promise(requestAnimationFrame); } look(); send('pointerup', 'd16'); look();
+                return seen;
+            }
+            """);
+
+        Assert.Equal(["d20, 0 ringed, d20 in focus", "d16, 0 ringed, d16 in focus", "d16, 0 ringed, d16 in focus"], seen);
+        await ExpectOpenAsync("d16");
+        await _page.Keyboard.PressAsync("ArrowUp");
+        await ExpectOpenAsync("d17");
+        await Expect(_page.Locator(".wk-side .lines > .key:focus-visible")).ToHaveAttributeAsync("data-key", "d17");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ThereIsAlwaysExactlyOneDeckAndThePageNeverScrollsSidewaysAndFrom960TheTitleGoesOverBoth(Engine engine)
@@ -383,7 +469,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await OpenAsync(engine, 1280, 800, "?connects&pool=1&chart=d20");
 
         await Expect(Unseen.Locator("[data-for] .piu-chartrow").First).ToBeVisibleAsync();
-        await Expect(Unseen.Locator("[data-for] .piu-chartrow")).ToHaveCountAsync(60);
+        await Expect(Unseen.Locator(".piu-folderpicker .what > b")).ToHaveTextAsync("D20");
         await ExpectAddressAsync("?connects=&chart=d20&pool=1");
         await _page.ReloadAsync();
         await Expect(Unseen).ToBeVisibleAsync();
@@ -410,6 +496,35 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await _page.EvaluateAsync("history.back()");
         await Expect(Unseen).ToHaveCountAsync(0);
         await ExpectAddressAsync("?undrawn=");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-017")]
+    [InlineData(Engine.Chrome, 390, 844)]
+    [InlineData(Engine.Safari, 390, 844)]
+    [InlineData(Engine.Chrome, 750, 653)]
+    [InlineData(Engine.Safari, 750, 653)]
+    public async Task TheyComeALevelAtATimeFromTheOpenChartsOnAndTheBoardBehindThemStays(Engine engine, int width, int height)
+    {
+        await OpenAsync(engine, width, height, "?connects&pool=1&chart=d25");
+        var (level, many, rows) = (Unseen.Locator(".piu-folderpicker .what > b"), Unseen.Locator(".wk-pool > p"), Unseen.Locator("[data-for] .piu-chartrow"));
+        await Expect(level).ToHaveTextAsync("D25");
+        await Expect(many).ToHaveTextAsync("73 charts");
+        await Expect(rows).ToHaveCountAsync(73);
+        await Unseen.Locator(".body").EvaluateAsync("body => { body.scrollTop = 900; }");
+        await Expect(many).ToBeInViewportAsync();
+
+        await Unseen.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Next: D26" }).ClickAsync();
+        await Expect(many).ToHaveTextAsync("40 charts");
+        await Expect(rows).ToHaveCountAsync(40);
+        await _page.WaitForFunctionAsync("() => document.querySelector('#wk-unseen .body').scrollTop < 2");
+
+        await level.ClickAsync();
+        await Unseen.Locator(".piu-folders .types label").First.ClickAsync();
+        await Unseen.Locator(".lv[data-folder=s24]").ClickAsync();
+        await Expect(many).ToHaveTextAsync("30 charts");
+        await Expect(rows.First).ToContainTextAsync("Single 24");
+        await ExpectOpenAsync("d25");
     }
 
     [Theory]
