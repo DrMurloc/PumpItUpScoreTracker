@@ -633,6 +633,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     public async Task BackClosesWhatIsOnTopOneByOneAndTheGuidesOwnFieldLiesOverTheGuide(Engine engine)
     {
         await OpenFieldAsync(engine, phone: true, before: FromAnotherPageAsync);
+        await Page.EvaluateAsync("scrollTo({ top: 60, behavior: 'instant' })");
         await GoInAsync(phone: true);
         await PressRowAsync("all", phone: true);
         await Expect(Field.Locator(".f-fields")).ToBeVisibleAsync();
@@ -649,11 +650,43 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await BackAsync();
         await Expect(Box("play")).Not.ToHaveAttributeAsync("data-laid", "");
         await ExpectOpenAsync("guide");
+        await ExpectStepAsync();
         await BackAsync();
         await ExpectClosedAsync("guide");
         await ExpectLaidAsync(true);
+        await ExpectStepAsync();
         await BackAsync();
         await ExpectLaidAsync(false);
+        Assert.Equal(60, await Page.EvaluateAsync<int>("Math.round(scrollY)"));
+        await ExpectOneBackToLeaveAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHOOSE-022")]
+    [Trait("Verifies", "CHOOSE-023")]
+    public async Task ChromesOwnBackTwiceInARowClosesTheListOfAllFieldsAndThenTheFieldAndStaysOnThePage()
+    {
+        await OpenFieldAsync(Engine.Chrome, phone: true, before: FromAnotherPageAsync, backButton: true);
+        await GoInAsync(phone: true);
+        await PressRowAsync("all", phone: true);
+        await Expect(Field.Locator(".f-fields")).ToBeVisibleAsync();
+
+        await ChromesOwnBackAsync("field.dataset.laid !== undefined && !field.querySelector('.f-fields:not([data-shut])') && history.state?.piuDialog");
+        await ChromesOwnBackAsync("field.dataset.laid === undefined");
+        await ExpectLaidAsync(false);
+
+        await GoInAsync(phone: true);
+        await PressRowAsync("guide", phone: true);
+        await ExpectOpenAsync("guide");
+        await StillAsync(Box("guide"));
+        await Box("play").Locator("textarea").TapAsync();
+        await Expect(Box("play")).ToHaveAttributeAsync("data-laid", "");
+        await ChromesOwnBackAsync("play.dataset.laid === undefined && guide.open && history.state?.piuDialog");
+        await ChromesOwnBackAsync("!guide.open && field.dataset.laid !== undefined && history.state?.piuDialog");
+        await ChromesOwnBackAsync("field.dataset.laid === undefined");
+        await ExpectLaidAsync(false);
+
+        Assert.EndsWith("/Lab/LiveFilters", Page.Url, StringComparison.Ordinal);
         await ExpectOneBackToLeaveAsync();
     }
 
@@ -793,6 +826,33 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await ExpectLaidAsync(phone);
     }
 
+    [Theory]
+    [Trait("Verifies", "CHOOSE-015")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAWideTouchScreenThePagesOwnButtonGetsItsAnswerAlthoughTheSamePressLeavesTheField(Engine engine)
+    {
+        await OpenFieldAsync(engine, "Slow", phone: true);
+        await Page.SetViewportSizeAsync(984, 970);
+        await Text.TapAsync();
+        await Page.Keyboard.TypeAsync("bpm >= 180");
+        await Expect(Count).ToHaveTextAsync("1,680 charts");
+
+        await PressAsync(Box("deal"), phone: true);
+        await Expect(Box("dealt")).ToHaveTextAsync("Dealt bpm >= 180");
+        await ExpectLaidAsync(false);
+
+        await PutAsync("");
+        await Text.TapAsync();
+        await Page.Keyboard.TypeAsync("level = S20 and passed");
+        await Expect(Count).ToHaveTextAsync("144 charts");
+        await PressAsync(Box("deal"), phone: true);
+        await Expect(Box("dealt")).ToHaveTextAsync("Nothing dealt");
+        await Expect(Text).ToHaveValueAsync("level = S20 and passed ");
+        await Expect(Text).ToBeFocusedAsync();
+        await Expect(Wrong).ToContainTextAsync("Pick what comes after passed.");
+    }
+
     [Fact]
     public async Task OnAndroidTheListFollowsAWordThatIsStillPutTogetherAndGoDoesWhatEnterDoes()
     {
@@ -866,13 +926,15 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         Assert.Single(scripts);
     }
 
-    private async Task OpenFieldAsync(Engine engine, string starts = "", bool phone = false, Func<IPage, Task>? before = null)
+    private Task ChromesOwnBackAsync(string until) => ChromesBackButton.PressWithoutTouchingThePageAsync(Page, until);
+
+    private async Task OpenFieldAsync(Engine engine, string starts = "", bool phone = false, Func<IPage, Task>? before = null, bool backButton = false)
     {
         await OpenAsync($"LiveFilters{starts}", engine, phone, async page =>
         {
             if (before != null) await before(page);
             await page.AddInitScriptAsync(ItsClockStandsStill);
-        });
+        }, backButton: backButton);
         await Expect(Field).ToHaveAttributeAsync("data-inked", "");
     }
 

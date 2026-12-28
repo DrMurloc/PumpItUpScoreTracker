@@ -41,14 +41,11 @@ public sealed class StorybookFixture : IAsyncLifetime
         for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAStyleSheet); tries++) await open();
     }
 
-    public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false)
+    public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false, bool backButton = false)
     {
-        var isItsOwn = ownClipboard || wholeChrome;
-        var browser = isItsOwn ? await _storybook.BrowserOfItsOwnAsync(engine, wholeChrome) : await _storybook.SharedBrowserAsync(engine);
         options.BaseURL ??= Http.BaseAddress!.ToString();
         options.IgnoreHTTPSErrors = true;
-        var page = await browser.NewPageAsync(options);
-        if (isItsOwn) page.Close += (_, _) => _ = browser.CloseAsync();
+        var page = backButton ? await _storybook.InAChromeWithItsBackButtonAsync(options) : await NewPageAsync();
         page.SetDefaultTimeout(LongestWaitOnABusyMachine);
         page.Request += (_, request) =>
         {
@@ -56,6 +53,15 @@ public sealed class StorybookFixture : IAsyncLifetime
         };
         if (RunningStorybook.HasTooFewLinesForTheInternet(engine)) await page.RouteAsync(IsOutside, MadeUpInternet.AnswerAsync);
         return page;
+
+        async Task<IPage> NewPageAsync()
+        {
+            var isItsOwn = ownClipboard || wholeChrome;
+            var browser = isItsOwn ? await _storybook.BrowserOfItsOwnAsync(engine, wholeChrome) : await _storybook.SharedBrowserAsync(engine);
+            var opened = await browser.NewPageAsync(options);
+            if (isItsOwn) opened.Close += (_, _) => _ = browser.CloseAsync();
+            return opened;
+        }
 
         bool IsOutside(string address) => address.StartsWith("http", StringComparison.Ordinal) && !address.StartsWith(options.BaseURL, StringComparison.Ordinal);
     }

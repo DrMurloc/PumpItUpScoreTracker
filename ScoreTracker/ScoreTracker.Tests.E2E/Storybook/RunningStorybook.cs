@@ -32,6 +32,21 @@ internal sealed class RunningStorybook
         return await LaunchAsync(engine, wholeChrome);
     }
 
+    public async Task<IPage> InAChromeWithItsBackButtonAsync(BrowserNewPageOptions options)
+    {
+        await SharedBrowserAsync(Engine.Chrome);
+        var button = new ChromesBackButton();
+        var chrome = await _playwright.Chromium.LaunchPersistentContextAsync(button.Profile, new BrowserTypeLaunchPersistentContextOptions
+        {
+            Channel = "chromium", Args = [.. PaintsNothing, .. button.Arguments], Proxy = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" },
+            BaseURL = options.BaseURL, IgnoreHTTPSErrors = options.IgnoreHTTPSErrors, ViewportSize = options.ViewportSize, IsMobile = options.IsMobile, HasTouch = options.HasTouch
+        });
+        chrome.Close += (_, _) => button.Dispose();
+        var page = chrome.Pages[0];
+        page.Close += (_, _) => _ = chrome.CloseAsync();
+        return page;
+    }
+
     private static async Task<RunningStorybook> StartAsync()
     {
         Assertions.SetDefaultExpectTimeout(OutlastsABusyMachine);

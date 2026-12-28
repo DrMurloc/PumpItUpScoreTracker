@@ -46,12 +46,12 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         Assert.Empty(_broken);
     }
 
-    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null, bool ownClipboard = false, bool wholeChrome = false)
+    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null, bool ownClipboard = false, bool wholeChrome = false, bool backButton = false)
     {
         Page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
         {
             BaseURL = Line.Address.ToString(), ViewportSize = new ViewportSize { Width = phone ? 390 : 1280, Height = 800 }, IsMobile = phone, HasTouch = phone
-        }, _ => { }, ownClipboard, wholeChrome);
+        }, _ => { }, ownClipboard, wholeChrome, backButton);
         Page.PageError += (_, error) =>
         {
             if (error.Contains("ScoreTracker.Components", StringComparison.Ordinal)) _broken.Add(error);

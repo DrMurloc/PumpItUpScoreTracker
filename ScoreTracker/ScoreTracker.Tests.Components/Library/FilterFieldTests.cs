@@ -377,6 +377,62 @@ public sealed class FilterFieldTests : ComponentTestBase
         Assert.Empty(runs);
     }
 
+    [Theory]
+    [Trait("Verifies", "CHOOSE-015")]
+    [InlineData("bpm >= 180", true)]
+    [InlineData("level = S20 and passed", false)]
+    public async Task WhoeverLeavesByPressingThePagesButtonDoesntTakeItsAnswerAway(string text, bool runs)
+    {
+        var waiting = new List<(FilterQuestion Question, CancellationToken Token, TaskCompletionSource<FilterHelp> Answer)>();
+        var field = Draw((question, token) =>
+        {
+            if (question.Wish != FilterWish.Run) return SampleHelp.AnswerAsync(question, token);
+            waiting.Add((question, token, new TaskCompletionSource<FilterHelp>()));
+            return waiting[^1].Answer.Task;
+        });
+        await AskAsync(field, text, text.Length);
+
+        var ran = field.InvokeAsync(field.Instance.RunAsync);
+        await AskAsync(field, text, null, leaves: true);
+        Assert.False(waiting[0].Token.IsCancellationRequested);
+        Assert.Equal(FilterWish.Run, _asked[^1].Wish);
+        await waiting[0].Answer.SetAndSettleAsync(SampleHelp.Answer(waiting[0].Question));
+
+        Assert.Equal(runs, await ran);
+        Assert.Equal((_number, runs, !runs), (Answer(field).GetProperty("number").GetInt32(), Answer(field).TryGetProperty("ran", out _), Answer(field).TryGetProperty("goesOn", out _)));
+        await AskAsync(field, text, null, leaves: true);
+        Assert.Equal(FilterWish.Fits, _asked[^1].Wish);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHOOSE-015")]
+    public async Task AnotherTextThanTheOneThatRunsIsAskedAboutAlsoByWhoeverLeaves()
+    {
+        var field = Draw((question, token) => question.Wish == FilterWish.Run ? Task.Delay(Timeout.Infinite, token).ContinueWith<FilterHelp>(_ => throw new OperationCanceledException(token), TaskScheduler.Default) : SampleHelp.AnswerAsync(question, token));
+        await AskAsync(field, "bpm >= 18", 9);
+
+        var ran = field.InvokeAsync(field.Instance.RunAsync);
+        await AskAsync(field, "bpm >= 180", null, leaves: true);
+
+        Assert.False(await ran);
+        Assert.Equal("1,680 charts", field.Find(".f-count").TextContent);
+    }
+
+    [Fact]
+    public async Task AQuestionHoldsFourThousandLettersAtMostAndItsPlacesLieInThem()
+    {
+        var field = Draw();
+
+        await AskAsync(field, new string('x', 30_000), 16_000, pressed: (3_990, 5_000));
+
+        Assert.Equal((4_000, 4_000, new FilterPlace(3_990, 4_000)), (_asked[^1].Text.Length, _asked[^1].Caret, _asked[^1].Pressed));
+        Assert.Equal(4_000, _heard[^1].Length);
+        await AskAsync(field, "level", -1, pressed: (-2, 9));
+        Assert.Equal((0, new FilterPlace(0, 5)), (_asked[^1].Caret, _asked[^1].Pressed));
+        await AskAsync(field, "level", null);
+        Assert.Equal((null, null), (_asked[^1].Caret, _asked[^1].Pressed));
+    }
+
     [Fact]
     public async Task TheLastThreeFiltersThatRanGoAlongTheNewestFirst()
     {
