@@ -414,6 +414,16 @@ namespace ScoreTracker.Communities.Infrastructure
                 .Select(c => c.Name).FirstOrDefaultAsync(cancellationToken);
         }
 
+        public async Task<bool> IsNamedLikeAPlace(Name name, CancellationToken cancellationToken)
+        {
+            var (places, typed) = (JsonSerializer.Serialize(Places.All.Select(place => place.Name)), name.ToString());
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            return await database.Database.SqlQuery<int>($"""
+                SELECT 1 AS [Value] FROM OPENJSON({places}) WITH ([Name] nvarchar(450) '$') AS place
+                WHERE place.[Name] = {typed} COLLATE DATABASE_DEFAULT
+                """).AnyAsync(cancellationToken);
+        }
+
         public async Task FillBigRegions(CancellationToken cancellationToken)
         {
             var lies = JsonSerializer.Serialize(Places.All.Where(place => place.BigRegion != null).Select(place => new
@@ -456,16 +466,24 @@ namespace ScoreTracker.Communities.Infrastructure
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
-            var communities = await database.Set<CommunityEntity>().ToArrayAsync(cancellationToken);
-            var taken = communities.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var communities = database.Set<CommunityEntity>();
+            var places = Places.All.Select(place => place.Name).ToArray();
+            var renamed = new List<NewName>();
 
-            foreach (var community in communities.Where(c => !c.IsRegional && Places.Named(c.Name) != null))
-                Rename(community, Enumerable.Range(1, communities.Length + 1)
-                    .Select(again => PlayersCommunity.NamedLike(community.Name, again))
-                    .First(name => !taken.Contains(name)));
-            foreach (var community in communities)
-                if (Places.Of(community.Name, community.IsRegional) is { } place && !taken.Contains(place.Name))
+            foreach (var community in await communities.Where(c => !c.IsRegional && places.Contains(c.Name))
+                         .ToArrayAsync(cancellationToken))
+            {
+                var (again, name) = (1, PlayersCommunity.NamedLike(community.Name));
+                while (await communities.AnyAsync(c => c.Name == name, cancellationToken))
+                    name = PlayersCommunity.NamedLike(community.Name, ++again);
+                Rename(community, name);
+                await database.SaveChangesAsync(cancellationToken);
+            }
+
+            var kept = await communities.Where(c => c.IsRegional).ToArrayAsync(cancellationToken);
+            var taken = kept.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var community in kept)
+                if (Places.Of(community.Name, true) is { } place && taken.Add(place.Name))
                     Rename(community, place.Name);
             if (renamed.Count == 0) return;
 
@@ -476,16 +494,22 @@ namespace ScoreTracker.Communities.Infrastructure
 
             void Rename(CommunityEntity community, string name)
             {
-                renamed[community.Name] = name;
-                taken.Remove(community.Name);
-                taken.Add(name);
+                renamed.Add(new NewName(community.Name, name));
                 community.Name = name;
             }
         }
 
         private static async Task RenameInTheWinsWidgets(ChartAttemptDbContext database,
-            IReadOnlyDictionary<string, string> renamed, CancellationToken cancellationToken)
+            IEnumerable<NewName> renamed, CancellationToken cancellationToken)
         {
+            var names = JsonSerializer.Serialize(renamed);
+            var newNames = (await database.Database.SqlQuery<NewName>($"""
+                SELECT pick.[value] AS [Was], renamed.[Is] FROM [scores].[HomePageWidget] AS widget
+                CROSS APPLY OPENJSON(IIF(ISJSON(widget.[ConfigJson]) = 1, widget.[ConfigJson], NULL), '$.communities') AS pick
+                JOIN OPENJSON({names}) WITH ([Was] nvarchar(450), [Is] nvarchar(450)) AS renamed
+                    ON renamed.[Was] = pick.[value] COLLATE DATABASE_DEFAULT
+                WHERE widget.[WidgetType] = 'community-highlights' AND pick.[type] = 1
+                """).ToArrayAsync(cancellationToken)).ToLookup(pick => pick.Was, pick => pick.Is);
             var widgets = await database.Database.SqlQuery<WinsWidget>($"""
                 SELECT [Id], [ConfigJson] FROM [scores].[HomePageWidget]
                 WHERE [WidgetType] = 'community-highlights' AND ISJSON([ConfigJson]) = 1
@@ -499,8 +523,8 @@ namespace ScoreTracker.Communities.Infrastructure
                 for (var at = 0; at < picked.Count; at++)
                 {
                     if (picked[at] is not JsonValue pick || !pick.TryGetValue<string>(out var name) ||
-                        !renamed.TryGetValue(name, out var newName)) continue;
-                    picked[at] = newName;
+                        !newNames.Contains(name)) continue;
+                    picked[at] = newNames[name].First();
                     changed = true;
                 }
 
@@ -513,6 +537,8 @@ namespace ScoreTracker.Communities.Infrastructure
         }
 
         private sealed record WinsWidget(Guid Id, string ConfigJson);
+
+        private sealed record NewName(string Was, string Is);
 
         public async Task<Community?> GetCommunityByName(Name communityName, CancellationToken cancellationToken)
         {

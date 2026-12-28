@@ -906,7 +906,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     private async Task<bool> IsTaken(Name name, CancellationToken cancellationToken)
     {
-        return (_finder.IsLive && Places.Named(name) != null) ||
+        return (_finder.IsLive && await _communities.IsNamedLikeAPlace(name, cancellationToken)) ||
                await _communities.GetCommunityByName(name, cancellationToken) != null;
     }
 

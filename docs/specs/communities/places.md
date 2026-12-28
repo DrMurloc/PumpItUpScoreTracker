@@ -84,8 +84,10 @@ private (see VISIBLE-002).
 - **THEN** PlayerFive is on neither
 
 ### Requirement: PLACE-008 A place's name is taken
-A community MUST NOT be created with the name of a place, letter case aside, whether or not anybody is in that place
-yet: the dialog MUST say "A community with this name already exists.", as for any name that is taken (see CMTY-005).
+A community MUST NOT be created with the name of a place, whether or not anybody is in that place yet: the dialog MUST
+say "A community with this name already exists.", as for any name that is taken (see CMTY-005). A name MUST count as a
+place's however it is written: letter case, an emoji, a letter that isn't seen and full-width letters make no other
+name of it.
 
 #### Scenario: a community called Ohio
 - **GIVEN** nobody has picked Ohio as their state

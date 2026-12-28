@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using MassTransit;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -5,11 +7,13 @@ using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Communities.Application;
 using ScoreTracker.Communities.Contracts.Commands;
+using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Communities.Domain;
 using ScoreTracker.Communities.Infrastructure;
 using ScoreTracker.Communities.Infrastructure.Entities;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.Domain.Events;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Events;
@@ -100,6 +104,30 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         await database.User.Where(u => u.Id == id).ExecuteUpdateAsync(u => u.SetProperty(p => p.CountryName, country));
         return id;
+    }
+
+    private async Task<Guid> SavesTheirAccount(FeatureState map, string country, string? state)
+    {
+        var id = await PlayerFrom(country);
+        await Consume(map, new UserUpdatedEvent(id, country, false, state));
+        return id;
+    }
+
+    public static TheoryData<string, string, string?, string> PlacesWrittenInOtherWays()
+    {
+        var ways = new TheoryData<string, string, string?, string>();
+        foreach (var (place, country, state) in new[]
+                 {
+                     ("Latin America", "Peru", null), ("South Africa", "South Africa", null),
+                     ("Ohio", Places.UnitedStates, "OH")
+                 })
+        foreach (var written in new[]
+                 {
+                     $"{place}\u2060", place.Insert(2, "\u200D"), $"{place} \U0001F525",
+                     string.Concat(place.Select(letter => letter == ' ' ? '\u3000' : (char)(letter + 0xFEE0)))
+                 })
+            ways.Add(place, country, state, written);
+        return ways;
     }
 
     private async Task<string[]> Everything()
@@ -329,6 +357,73 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
         Assert.True((await Communities().GetCommunityByName("Europe", None))!.IsRegional);
     }
 
+    [Theory]
+    [MemberData(nameof(PlacesWrittenInOtherWays))]
+    [Trait("Verifies", "PLACE-008")]
+    public async Task HoweverItIsWrittenAPlayersCommunityMakesWayAndThePlaceGetsItsPlayers(string place, string country,
+        string? state, string written)
+    {
+        var (maker, friend, code) = (await PlayerFrom("Canada"), Guid.NewGuid(), Guid.NewGuid());
+        await Saga(FeatureState.SemiDark, maker).Handle(new CreateCommunityCommand(written, CommunityPrivacyType.Public), None);
+        var made = (await Communities().GetCommunityByName(written, None))!;
+        made.MemberIds.Add(friend);
+        made.Channels.Add(new Community.ChannelConfiguration(42, "fr-FR"));
+        made.InviteCodes[code] = null;
+        await Communities().SaveCommunity(made, None);
+        var id = await Communities().GetCommunityId(written, None);
+        var (asTyped, plainly) = (await Widget(JsonSerializer.Serialize(new { communities = new[] { written } })),
+            await Widget(JsonSerializer.Serialize(new { communities = new[] { place } })));
+
+        var early = place == country ? friend : await SavesTheirAccount(FeatureState.SemiDark, country, state);
+        await Press(FeatureState.Live);
+        var late = await SavesTheirAccount(FeatureState.Live, country, state);
+
+        var renamed = await Communities().GetCommunityByName($"{written} (Community)", None);
+        Assert.Equal(id, await Communities().GetCommunityId($"{written} (Community)", None));
+        Assert.Equal(($"{written} (Community)", maker, false), (renamed!.Name.ToString(), renamed.OwnerId, renamed.IsRegional));
+        Assert.Equal(new[] { maker, friend }.Order(), renamed.MemberIds.Order());
+        Assert.Equal((42UL, code), (Assert.Single(renamed.Channels).ChannelId, Assert.Single(renamed.InviteCodes).Key));
+        foreach (var widget in new[] { asTyped, plainly })
+            Assert.Equal($"{written} (Community)",
+                JsonNode.Parse(await ConfigOf(widget))!["communities"]!.AsArray().Single()!.GetValue<string>());
+
+        var its = (await Communities().GetCommunityByName(place, None))!;
+        Assert.Equal((place, true), (its.Name.ToString(), its.IsRegional));
+        Assert.Equal(new[] { early, late }.Except([friend]).Order(), its.MemberIds.Order());
+    }
+
+    [Theory]
+    [MemberData(nameof(PlacesWrittenInOtherWays))]
+    [Trait("Verifies", "PLACE-008")]
+    [Trait("Verifies", "CMTY-005")]
+    public async Task OnceItIsLiveAPlacesNameIsTakenHoweverItIsWritten(string place, string country, string? state,
+        string written)
+    {
+        var maker = await PlayerFrom("Canada");
+
+        Assert.True(await Saga(FeatureState.Live, maker).Handle(new DoesCommunityExistQuery(written), None));
+        await Assert.ThrowsAsync<CommunityAlreadyExistsException>(() => Saga(FeatureState.Live, maker)
+            .Handle(new CreateCommunityCommand(written, CommunityPrivacyType.Public), None));
+        Assert.False(await Saga(FeatureState.Live, maker).Handle(new DoesCommunityExistQuery($"{written} Steppers"), None));
+
+        var player = await SavesTheirAccount(FeatureState.Live, country, state);
+        Assert.Contains(player, (await Communities().GetCommunityByName(place, None))!.MemberIds);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PLACE-003")]
+    public async Task WhoeverSavesTheirAccountBeforeTheNamesAreGivenIsInTheCountryAfterwards()
+    {
+        var maker = await PlayerFrom("Canada");
+        await Made("South Africa", maker);
+
+        var player = await SavesTheirAccount(FeatureState.Live, "South Africa", null);
+        await Press(FeatureState.Live);
+
+        Assert.Equal(new[] { maker }, (await Communities().GetCommunityByName("South Africa (Community)", None))!.MemberIds);
+        Assert.Equal(new[] { player }, (await Communities().GetCommunityByName("South Africa", None))!.MemberIds);
+    }
+
     [Fact]
     public async Task FlippingTwiceChangesNothing()
     {
@@ -346,16 +441,18 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
         Assert.Equal("""{"communities":["Europe"],"includeOwnWins":true}""", await ConfigOf(afterwards));
     }
 
-    [Fact]
-    public async Task ATakenNewNameDoesNotStopTheFlip()
+    [Theory]
+    [InlineData("europe (community)")]
+    [InlineData("Europe (Community)\u2060")]
+    public async Task ATakenNewNameDoesNotStopTheFlip(string taken)
     {
         await Made("Europe", Guid.NewGuid());
-        await Made("europe (community)", Guid.NewGuid());
+        await Made(taken, Guid.NewGuid());
         await Keeps("Europe (Region)", Guid.NewGuid());
 
         await Communities().GivePlacesTheirNames(None);
 
-        Assert.Equal(new[] { "Europe", "Europe (Community 2)", "europe (community)" }, await Names());
+        Assert.Equal(new[] { "Europe", "Europe (Community 2)", taken }, await Names());
         Assert.True((await Communities().GetCommunityByName("Europe", None))!.IsRegional);
     }
 
@@ -430,6 +527,7 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
             highlights.GetVisibleEventIds(me, new Name[] { community }, showsPlaces, MixEnum.Phoenix2, 20, None);
 
         Assert.Empty(await Read("Europe (Region)", false));
+        Assert.Empty(await Read("Europe (Region)\u2060", false));
         Assert.Equal(2, (await Read("Europe (Region)", true)).Count);
         Assert.Equal(new[] { inCommunity }, await Read("Europe", false));
     }
