@@ -24,6 +24,8 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
 
+    private static readonly DateTimeOffset WhenTheTitleCame = Now.AddHours(-30);
+
     private readonly Dictionary<string, Guid> _players = [];
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
@@ -66,7 +68,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await seed.SeedCommunityAsync(Stranger, "PublicWithCode", _players[Stranger], In(Stranger, "NIGHTJAR"));
 
         foreach (var name in _players.Keys) await seed.SeedSessionAsync(MixEnum.Phoenix2, _players[name], Now.AddDays(-60), 400);
-        await PlaysAsync("PlayerOne", Now.AddHours(-30), 21, 1, chart);
+        await PlaysAsync("PlayerOne", WhenTheTitleCame, 21, 1, chart);
         await PlaysAsync("PlayerTwo", Now.AddHours(-31), 4);
         await PlaysAsync("PlayerThree", Now.AddHours(-32), 1);
         await PlaysAsync(Stranger, Now.AddHours(-33), 2);
@@ -134,7 +136,12 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private Task IsAt(string address) => Expect(_page).ToHaveURLAsync(fixture.BaseUrl + address);
 
-    private Task PickADayAsync(int ago) => _page.Locator(".piu-daybars .bars > i").Nth(27 - ago).ClickAsync(new LocatorClickOptions { Force = true });
+    private async Task PickTheDayOfAsync(DateTimeOffset moment)
+    {
+        var today = DateOnly.Parse((await _page.Locator(".piu-daybars").GetAttributeAsync("data-today"))!, System.Globalization.CultureInfo.InvariantCulture);
+        var ago = today.DayNumber - DateOnly.FromDateTime(moment.UtcDateTime).DayNumber;
+        await _page.Locator(".piu-daybars .bars > i").Nth(27 - ago).ClickAsync(new LocatorClickOptions { Force = true });
+    }
 
     [Fact]
     [Trait("Verifies", "CMAP-001")]
@@ -231,7 +238,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Of("Oregon").Locator("b")).ToHaveTextAsync("+1");
         await _page.Locator(".piu-lightmap > .back").ClickAsync();
 
-        await PickADayAsync(13);
+        await PickTheDayOfAsync(Now.AddDays(-13));
         var day = new DateTime(DateOnly.FromDateTime(Now.UtcDateTime).AddDays(-13), TimeOnly.MinValue).ToString("dddd d MMMM", System.Globalization.CultureInfo.InvariantCulture);
         await Expect(Lede).ToHaveTextAsync($"Communities: +9 passes on {day}, by Communities: 1 player.");
         await Stat("Played").ClickAsync();
@@ -257,7 +264,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await SignInAsync("NIGHTJAR");
         await OpenAsync($"{Page}?place=Europe");
         await Stat("Titles").ClickAsync();
-        await PickADayAsync(1);
+        await PickTheDayOfAsync(WhenTheTitleCame);
         await Of("Spain").ClickAsync();
         await _page.Locator(".cm-tools input").FillAsync("crew");
         await Expect(_page.Locator(".cm-row")).ToHaveCountAsync(1);
@@ -336,7 +343,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await SignInAsync("NIGHTJAR");
         await OpenAsync($"{Page}?place=Europe");
-        await PickADayAsync(3);
+        await PickTheDayOfAsync(Now.AddDays(-3));
         await Of("Spain").ClickAsync();
 
         await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join as guest" }).ClickAsync();
