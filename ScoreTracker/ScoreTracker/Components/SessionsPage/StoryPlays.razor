@@ -1,0 +1,57 @@
+@using ScoreTracker.Rivals.Contracts.Queries
+@using PeerStanding = ScoreTracker.Domain.Models.PeerStanding
+@inject IMediator Mediator
+
+@if (Rows.Count > 0)
+{
+    @if (Title is { } title)
+    {
+        <StoryPart Title="@title" Count="Count">@Plays</StoryPart>
+    }
+    else
+    {
+        @Plays
+    }
+}
+
+@code {
+    private IReadOnlyDictionary<ScoreOnChart, PeerStanding>? _fromBefore;
+
+    [CascadingParameter] private StoryAround Around { get; set; } = null!;
+
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public int? Count { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<StoryRow> Rows { get; set; } = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    private MixEnum Mix => Answers.Skyline.Mix;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var before = Rows.Where(row => row.Gain == null).Select(row => row.Play.Measured).OfType<ScoreOnChart>().Except(Answers.Plays.Of(PlayKind.All).Select(play => play.Measured).OfType<ScoreOnChart>()).ToArray();
+        if (before.Length > 0) _fromBefore = await Mediator.Send(new GetPeerStandingsForScoresQuery(Mix, before, Answers.Player.Id));
+    }
+
+    private PeerStanding? StandingOf(SessionPlay play) => play.Measured is not { } score ? null : Around.Later.Standings?.GetValueOrDefault(score) ?? _fromBefore?.GetValueOrDefault(score);
+
+    private RenderFragment Plays => @<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0" aria-label="@Title">
+        @foreach (var (row, at) in Rows.Select((row, at) => (row, at)))
+        {
+            <ChartRow @key="at" Item="@(new ChartItem(row.Play.Chart, Mix) { ShowScore = false, Note = row.Note })" OnOpen="Around.OnChart">
+                <End>
+                    @if (row.Gain is { } gain)
+                    {
+                        <span class="sn-gave">@gain</span>
+                    }
+                    else
+                    {
+                        <StoryScore Play="row.Play" Answers="Answers" Standing="StandingOf(row.Play)" Colors="Around.Colors" />
+                    }
+                </End>
+            </ChartRow>
+        }
+    </div></div>;
+}

@@ -1,0 +1,503 @@
+using System.Text.RegularExpressions;
+using AngleSharp.Dom;
+using Bunit;
+using Bunit.TestDoubles;
+using MediatR;
+using Microsoft.AspNetCore.Components.Web;
+using Moq;
+using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles;
+using ScoreTracker.Domain.Models.Titles.Phoenix;
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.Rivals.Contracts.Queries;
+using ScoreTracker.ScoreLedger.Contracts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Components.SessionsPage;
+using Xunit;
+using static ScoreTracker.Tests.Components.SkylineNights;
+using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
+
+namespace ScoreTracker.Tests.Components;
+
+public sealed class SessionStoriesTests : LiveSessionsTestBase
+{
+    private const ChartType S = ChartType.Single;
+    private const ChartType D = ChartType.Double;
+    private const char NoBreak = '\u00a0';
+
+    private static readonly TimeSpan AMoment = TimeSpan.FromSeconds(1);
+
+    private static string TextOf(IElement part) => Regex.Replace(part.TextContent, @"\s+", " ", RegexOptions.None, AMoment).Trim();
+
+    private static string PartsOf(IElement row) => string.Join(' ', row.Descendants<IText>().Select(text => text.Data.Trim().Replace(NoBreak, ' ')).Where(text => text.Length > 0));
+
+    private static async Task<IElement> PressAsync(IRenderedFragment page, string part, string words)
+    {
+        if (page.FindAll(".sn-built + .sn-after [data-sn-more]") is [var more]) await more.ClickAsync(new MouseEventArgs());
+        await page.FindAll(part).First(each => TextOf(each).Contains(words, StringComparison.Ordinal)).ClickAsync(new MouseEventArgs());
+        return StoryOf(page);
+    }
+
+    private static Task<IElement> CardAsync(IRenderedFragment page, string words) => PressAsync(page, ".sn-built > .piu-built", words);
+
+    private static Task<IElement> TowerAsync(IRenderedFragment page, string name) => PressAsync(page, ".piu-skyline .tower", $"{name}:");
+
+    private static Task<IElement> NumberAsync(IRenderedFragment page, string name) => PressAsync(page, ".sn-numbers > .sn-tile", name);
+
+    private static IElement StoryOf(IRenderedFragment page) => page.Find("dialog[data-sn-story]");
+
+    private static bool IsOpen(IRenderedFragment page) => StoryOf(page).GetAttribute("data-wish")!.StartsWith("open", StringComparison.Ordinal);
+
+    private static string TitleOf(IElement story) => TextOf(story.QuerySelector(".head h2")!);
+
+    private static string LeadOf(IElement story) => string.Join(" / ", story.QuerySelectorAll(".lead").Select(TextOf));
+
+    private static string[] HeadingsOf(IElement story) => story.QuerySelectorAll("h3").Select(TextOf).ToArray();
+
+    private static string[] Under(IElement story, string heading, string row) => story.QuerySelectorAll("section").Single(part => TextOf(part.QuerySelector("h3")!).StartsWith(heading, StringComparison.Ordinal)).QuerySelectorAll(row).Select(PartsOf).ToArray();
+
+    private static string[] Sessions(IElement story, string heading = "The sessions that built it") => Under(story, heading, ".piu-listrow");
+
+    private static string[] Charts(IElement story) => story.QuerySelectorAll(".piu-chartrow").Select(InShort).ToArray();
+
+    private static string InShort(IElement row) => string.Join(" | ", new[] { row.QuerySelector(".name")!.FirstChild!.TextContent, TextOf(row.QuerySelector(".note")!), TextOf(row.QuerySelector(".end")!) });
+
+    private void Climbs(params (DateTimeOffset Night, double From, double To, string[] Titles)[] nights)
+    {
+        foreach (var (at, from, to, titles) in nights)
+        {
+            var night = Nights.Night(at, Nights.New(D, 20));
+            Doubles(night, from, to);
+            Completed(night, titles);
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-012")]
+    public async Task EveryCardEveryTowerAndEveryNumberOpensItsOwnStoryAndAnotherPressAnother()
+    {
+        Nights.Night(At(8, 1), [.. Nights.New(S, 20, 5), .. Nights.New(D, 20, 5)]);
+        var night = Nights.Night(At(8, 9), [.. Nights.New(S, 21), .. Nights.New(D, 19)]);
+        Completed(night, "[D] ADVANCED LV.10");
+        Doubles(night, 17_500, 17_710);
+        Pumbility(night, 17_190, 17_210);
+        Nights.Moved(night, MilestoneKind.SinglesCompetitiveGain, 20.1, 20.4);
+        Nights.Moved(night, MilestoneKind.OfficialPumbilityRank, 714, 693, "PUMBILITY");
+        var page = Live();
+        var titles = new List<string>();
+
+        foreach (var part in new[] { ".sn-built > .piu-built", ".piu-skyline .tower", ".sn-numbers > .sn-tile" })
+            for (var at = 0; at < page.FindAll(part).Count; at++)
+            {
+                await page.FindAll(part)[at].ClickAsync(new MouseEventArgs());
+                Assert.True(IsOpen(page));
+                titles.Add(TitleOf(StoryOf(page)));
+            }
+
+        Assert.Equal(["The first Single 21", "[D] ADVANCED LV.10", "Single 20", "Single 21", "Double 19", "Double 20", "PUMBILITY", "Place in the world", "Singles level"], titles.Except(["DIAMOND LV.2"]));
+        Assert.Equal("right", StoryOf(page).GetAttribute("data-side"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-012")]
+    [Trait("Verifies", "BUILTON-014")]
+    public async Task AStoryIsToldAsOfTheSessionShown()
+    {
+        Nights.Night(At(9, 1), Nights.New(D, 24, 20));
+        var october = Nights.Night(At(10, 1), Nights.New(D, 24));
+        Nights.Night(At(11, 1), Nights.New(D, 24, 19));
+
+        var story = await TowerAsync(Live(session: october), "Double 24");
+
+        Assert.StartsWith("21 of 40 charts passed.", LeadOf(story));
+        Assert.Equal(["Session 2 Thu 1 Oct +1", "Session 1 Tue 1 Sep +20"], Sessions(story));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task ATitleTellsItsPoolWhoHoldsItHowLongEachRungTookAndWhichSessionsBuiltIt()
+    {
+        Climbs((At(9, 1), 0, 16_900, [.. PumbilityLadders.For(MixEnum.Phoenix2, PumbilityPool.Doubles).Where(rung => rung.CompletionRequired <= 16_800).Select(rung => rung.Name.ToString())]), (At(9, 14), 16_900, 17_100, ["[D] ADVANCED LV.8"]), (At(10, 2), 17_100, 17_410, ["[D] ADVANCED LV.9"]),
+            (At(10, 20), 17_410, 17_410.5, []), (At(11, 25), 17_410.5, 17_707.3, ["[D] ADVANCED LV.10"]));
+        Nights.TitleHolders["[D] ADVANCED LV.10"] = 91;
+
+        var story = await CardAsync(Live(), "[D] ADVANCED LV.10");
+
+        Assert.Equal("3 sessions added to it since 2 Oct. Next, EXPERT LV.1: 2%, 293 to go.", LeadOf(story));
+        Assert.Equal(["Doubles PUMBILITY 17,707", "Held by 91 players here"], story.QuerySelectorAll(".piu-factrows .fact").Select(PartsOf));
+        Assert.Equal(["ADVANCED LV.10 54 days", "ADVANCED LV.9 18 days", "ADVANCED LV.8 13 days", "ADVANCED LV.7 and 16 rungs below 1 Sep"], Under(story, "How long each rung took", "li"));
+        Assert.Equal(["Session 5 Wed 25 Nov +296", "Session 4 Tue 20 Oct +0.50", "Session 3 Fri 2 Oct +310"], Sessions(story));
+        Assert.Equal("The sessions that built it 3", HeadingsOf(story)[^1]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task ATitleInTheMakingCountsOnAndTitlesOfOneSessionStandTogether()
+    {
+        Climbs((At(10, 12), 15_000, 17_410, ["[D] ADVANCED LV.7", "[D] ADVANCED LV.8", "[D] ADVANCED LV.9"]), (At(11, 25), 17_410, 17_602, []));
+        var making = await CardAsync(Live(), "[D] ADVANCED LV.10");
+
+        Assert.Equal("Doubles PUMBILITY is 17,602, +192. 98 to go.", LeadOf(making));
+        Assert.Equal("ADVANCED LV.10 44 days so far", Under(making, "How long each rung took", "li")[0]);
+
+        var several = await CardAsync(Live(session: Nights.History.Sessions[0].Group.SessionId), "[D] ADVANCED LV.9");
+
+        Assert.Contains("Also completed [D] ADVANCED LV.7, [D] ADVANCED LV.8", PartsOf(several));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task OtherTitlesAreListedWithWhoHoldsThem()
+    {
+        Nights.Night(At(8, 1), Passes(5));
+        Completed(Nights.Night(At(8, 9), Passes(1)), "SCROOGE", "DULKI FOLLOWER");
+        Nights.TitleHolders["DULKI FOLLOWER"] = 23;
+
+        var story = await CardAsync(Live(), "2 titles");
+
+        Assert.Equal("The rarest one is held by 1 player here.", LeadOf(story));
+        Assert.Equal(["SCROOGE Held by 1 player here", "DULKI FOLLOWER Held by 23 players here"], story.QuerySelectorAll(".piu-listrow").Select(PartsOf));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task TheFirstOfALevelStandsBesideTheFirstOfTheLevelBelow()
+    {
+        Nights.Night(At(7, 25), New(Chart(S, 24, "QUATTUORUX")).Scoring(887_192));
+        Nights.Night(At(10, 7), New(Chart(S, 25, "Dead End")).Scoring(965_779));
+
+        var story = await CardAsync(Live(), "The first Single 25");
+
+        Assert.Equal("Dead End. 74 days after the first S24.", LeadOf(story));
+        Assert.Equal(["QUATTUORUX | Sat 25 Jul | ASG887,192", "Dead End | Wed 7 Oct | AAA+SG965,779"], Charts(story));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    [Trait("Verifies", "BUILTON-014")]
+    public async Task TheThirdOfAFolderTellsTheFolderAndItsFirstOnes()
+    {
+        var (one, two, three, open) = (Chart(D, 24, "Digitalis"), Chart(D, 24, "OVERNIGHT FLOWER"), Chart(D, 24, "Eagle Strike"), Chart(D, 24, "Mahika"));
+        Nights.Night(At(10, 2), New(one));
+        Nights.Night(At(11, 16), New(two));
+        Nights.Night(At(11, 25), New(three), Fail(open));
+        Debut(three, 3);
+        Nights.Fill(D, 24, 139);
+
+        var story = await CardAsync(Live(), "The 3rd Double 24");
+
+        Assert.Equal("3 of 139 charts passed. The first was Digitalis, on 2 Oct. 25 more for 20%.", LeadOf(story));
+        Assert.Equal(["The first ones", "Still open", "The sessions that built it 3"], HeadingsOf(story));
+        Assert.Equal(["Digitalis | Fri 2 Oct", "OVERNIGHT FLOWER | Mon 16 Nov", "Eagle Strike | Wed 25 Nov", "Mahika | First play"], Charts(story).Select(row => row[..row.LastIndexOf(" | ", StringComparison.Ordinal)]));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task ABetterGradeShowsEachFoldersWayAndThatItCanDrop()
+    {
+        Nights.Night(At(8, 1), Nights.New(D, 21, 5));
+        Folders(Nights.Night(At(8, 5), Nights.New(D, 21, 5)), "D21|20|AA|0|");
+        Folders(Nights.Night(At(8, 9), Nights.New(D, 21)), "D21|20|AA+||AA");
+
+        var story = await CardAsync(Live(), "D21 held at AA+");
+
+        Assert.Contains("It can drop when a folder reaches the next part.", LeadOf(story));
+        Assert.Equal("Double 21, 20% of it at AA+", Assert.Single(HeadingsOf(story)));
+        Assert.Equal(["5 Aug", "9 Aug"], story.QuerySelectorAll(".sn-grades small").Select(TextOf));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task AChartPassedOnTheFifthPlayListsAllFiveWithTheirDaysAndHowFarTheyGot()
+    {
+        var chart = Chart(S, 21, "Altale");
+        var judged = new JudgementCounts(225, 0, 0, 0, 0, 225);
+        Play Stopped(int notes) => Fail(chart).Told(row => row with { IsStageBroken = true, Score = null, JudgedNotes = notes, Judgements = judged });
+        Nights.Night(At(8, 1), Nights.New(S, 21, 2));
+        Nights.Night(At(10, 1, 18, 30), Stopped(225), Stopped(450));
+        Nights.Night(At(11, 1), Fail(chart).Scoring(902_416), Fail(chart).Scoring(911_000));
+        Nights.Night(At(11, 9), New(chart).Scoring(969_025));
+        var page = Live();
+
+        var story = await CardAsync(page, "Altale");
+
+        Assert.Equal(("Altale S21", "S21, passed on the 5th try. 39 days after the first try."), (TitleOf(story), LeadOf(story)));
+        Assert.Equal(["Thu 1 Oct 6:30 pm Stage break · 25% in P 225 Gr 0 Go 0 B 0 M 0 ×225", "Thu 1 Oct 6:31 pm Stage break · 50% in P 225 Gr 0 Go 0 B 0 M 0 ×225", "Sun 1 Nov 8:00 pm A+ 902,416 Broken", "Sun 1 Nov 8:01 pm A+ 911,000 Broken", "Mon 9 Nov 8:00 pm AAA+ SG 969,025"],
+            Under(story, "Every try", "li"));
+
+        await story.QuerySelectorAll(".piu-btn").Single(button => TextOf(button) == "Open the chart").ClickAsync(new MouseEventArgs());
+        Assert.False(IsOpen(page));
+        Assert.Equal((true, chart), (OfStories(page).Get(dialog => dialog.Visible), OfStories(page).Get(dialog => dialog.Chart)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task AChartStillOpenSaysHowOftenItWasTriedSinceWhen()
+    {
+        var chart = Chart(D, 27, "ERRORCODE: 0");
+        Nights.Night(At(8, 6), [.. Nights.New(D, 20, 3), Fail(chart)]);
+        Nights.Night(At(9, 29), Fail(chart), Fail(chart));
+
+        var story = await CardAsync(Live(), "ERRORCODE: 0");
+
+        Assert.Equal("D27, still open. 3 tries since 6 Aug.", LeadOf(story));
+        Assert.Equal(3, Under(story, "Every try", "li").Length);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task ScoresTellWhatTheyBeatAndByHowMuch()
+    {
+        var (past, higher, plate) = (Chart(D, 22, "Cannon X.1"), Chart(D, 21, "Curiosity Overdrive"), Chart(D, 20, "Cygnus"));
+        PhoenixBests[past.Id] = 931_247;
+        Nights.Night(At(9, 14), New(higher).Scoring(976_638), New(plate).Scoring(980_000));
+        Nights.Night(At(11, 16), New(past).Scoring(956_824), Better(higher).Scoring(984_950, 976_638), Better(plate).Scoring(980_000, 980_000));
+        var page = Live();
+
+        var phoenix = await CardAsync(page, "past the Phoenix best");
+        Assert.Equal("The first scores on Phoenix 2 to beat what was played on Phoenix.", LeadOf(phoenix));
+        Assert.Equal(["Cannon X.1 | 931,247 on Phoenix | +25,577"], Charts(phoenix));
+
+        var better = await CardAsync(page, "2 better scores");
+        Assert.Equal(["Curiosity Overdrive | 976,638 → 984,950, first passed on 14 Sep | +8,312", "Cygnus | The same score with a better plate, first passed on 14 Sep | Plate"], Charts(better));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task AQuietSessionsChartListsEveryBestFromTheFirstPassOn()
+    {
+        var chart = Chart(S, 17, "Falling Stars");
+        Nights.Night(At(10, 30), New(chart).Scoring(957_622));
+        Nights.Night(At(10, 31), Better(chart).Scoring(963_610, 957_622));
+        Nights.Night(At(11, 28), Better(chart).Scoring(964_100, 963_610));
+
+        var story = await CardAsync(Live(), "Falling Stars");
+
+        Assert.Equal("S17, first passed with 957,622, better 2 times since. 5,900 to S (next grade).", LeadOf(story));
+        Assert.Equal(["Sat 28 Nov, up 490", "Sat 31 Oct, up 5,988", "Fri 30 Oct"], story.QuerySelectorAll(".piu-chartrow .note").Select(TextOf));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task ACardForTheRestOfAKindListsEachOfThem()
+    {
+        var beaten = Enumerable.Range(0, 6).Select(at => Chart(S, 10 + at, $"Beaten {at}")).ToArray();
+        var levels = Enumerable.Range(10, 5).ToArray();
+        Nights.Night(At(8, 1), [.. beaten.Select(Fail), .. Nights.New(S, 20, 3)]);
+        var night = Nights.Night(At(8, 9), beaten.Select(New).ToArray());
+        Folders(night, levels.Select(level => $"S{level}|20|AA|0|").ToArray());
+        var page = Live();
+
+        var fails = await CardAsync(page, "3 more passed after a fail");
+        Assert.Equal("Each was first tried in an earlier session.", LeadOf(fails));
+        Assert.Equal(["Beaten 2 | Try 2", "Beaten 1 | Try 2", "Beaten 0 | Try 2"], Charts(fails).Select(row => row[..row.LastIndexOf(" | ", StringComparison.Ordinal)]));
+
+        var folders = await CardAsync(page, "2 more folders moved up");
+        Assert.Equal(["Single 13 1 of 1 passed 20%", "Single 14 1 of 1 passed 20%"], folders.QuerySelectorAll(".piu-listrow").Select(row => PartsOf(row.QuerySelector(".line")!)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-014")]
+    public async Task ATowerTellsHowManyOfItsFolderWhatIsMissingAndWhatWasNew()
+    {
+        Nights.Night(At(8, 1), Nights.New(D, 20, 49));
+        Nights.Night(At(8, 9), Nights.New(D, 20, 8));
+        Nights.Night(At(8, 20), Nights.New(D, 20, 3));
+        Nights.Fill(D, 20, 142);
+
+        var story = await TowerAsync(Live(session: Nights.History.Sessions[1].Group.SessionId), "Double 20");
+
+        Assert.Equal("57 of 142 charts passed. The first was A Song, on 1 Aug. 29 more for 60%.", LeadOf(story));
+        Assert.Equal(["New in this session 8", "The sessions that built it 2"], HeadingsOf(story));
+        Assert.Equal(new[] { "50th", "51st", "52nd", "53rd", "54th", "55th", "56th", "57th" }.Select(place => $"{place} D20. First play"), story.QuerySelectorAll(".piu-chartrow .note").Select(TextOf).Order());
+        Assert.Contains("57", TextOf(story.QuerySelector(".piu-folderbar")!));
+        Assert.Contains("40%, 57 charts", TextOf(story.QuerySelector(".piu-climb")!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-014")]
+    public async Task SeveralFoldersAreToldAsOneWithoutTheBarAndNothingPassedSaysSo()
+    {
+        var tried = Chart(S, 21, "Love Witch");
+        Nights.Night(At(8, 1), [New(Chart(S, 5, "Easy")), .. Nights.New(S, 6, 2), .. Nights.New(S, 20, 3), Fail(tried)]);
+        Nights.Fill(S, 5, 10);
+        Nights.Fill(S, 6, 12);
+        var page = Live();
+
+        var low = await TowerAsync(page, "Singles up to 6");
+        Assert.Equal("3 of 22 charts passed. The first was Easy S5, on 1 Aug.", LeadOf(low));
+        Assert.Empty(low.QuerySelectorAll(".piu-folderbar"));
+
+        var none = await TowerAsync(page, "Single 21");
+        Assert.Equal("Nothing passed here yet.", LeadOf(none));
+        Assert.Equal(["Tried in this session"], HeadingsOf(none));
+        Assert.StartsWith("Love Witch | First play", Assert.Single(Charts(none)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    public async Task PumbilityTellsItsLevelThePlaysThatAddedAndHowLongEachGemTook()
+    {
+        var added = Nights.New(S, 21, 3);
+        Pumbility(Nights.Night(At(9, 3), Nights.New(D, 20)), 0, 16_900);
+        Completed(Nights.Night(At(9, 6), Nights.New(D, 20)), "[P.B] DIAMOND");
+        Pumbility(Nights.History.Sessions[^1].Group.SessionId!.Value, 16_900, 17_020);
+        Pumbility(Nights.Night(At(10, 23), Nights.New(D, 20)), 17_020, 17_717.6);
+        Pumbility(Nights.Night(At(11, 25), [.. added, .. Nights.New(S, 21)]), 17_717.6, 17_740.4);
+        foreach (var (play, at) in added.Select((play, at) => (play, at)))
+            Nights.Earned(Nights.Charts.Single(chart => chart.Id == play.Chart), HighlightFlags.PumbilityTop50, new HighlightDetail(PumbilityRank: 5 + at, PumbilityGain: 7.38 + at));
+
+        var story = await NumberAsync(Live(), "PUMBILITY");
+
+        Assert.Equal("17,740, from 17,718. DIAMOND LV.4 since 23 Oct, 60 to DIAMOND LV.5.", LeadOf(story));
+        Assert.Contains("[P.B] RED BERYL 72% → 74%, 17,740 of 18,000 rating", PartsOf(story.QuerySelector(".piu-factrows")!));
+        Assert.Equal(["960,000, #7 of the fifty | +9.3", "960,000, #6 of the fifty | +8.3", "960,000, #5 of the fifty | +7.3"], Charts(story).Select(row => row["A Song | ".Length..]));
+        Assert.Equal(["DIAMOND 3 days", "PLATINUM and 3 rungs below 3 Sep"], Under(story, "How long each rung took", "li"));
+        Assert.Equal(["Session 4 Wed 25 Nov +22", "Session 3 Fri 23 Oct +697", "Session 2 Sun 6 Sep +120", "Session 1 Thu 3 Sep +16,900"], Sessions(story));
+        Assert.Equal(3, story.QuerySelectorAll(".piu-climb .cols > i").Length);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    public async Task ANumberThatStoodStillSaysWhenItLastMoved()
+    {
+        Pumbility(Nights.Night(At(11, 16), Nights.New(D, 20)), 17_590, 17_710);
+        Nights.Night(At(11, 17), Nights.New(D, 20));
+
+        Assert.Equal("17,710. DIAMOND LV.4 since 16 Nov, 90 to DIAMOND LV.5. It last moved on 16 Nov.", LeadOf(await NumberAsync(Live(), "PUMBILITY")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    public async Task ALevelTellsWhatItIsMadeOfAndAPlaceWhichBoardItWasWorkedOutAgainst()
+    {
+        var (first, second) = (Nights.Night(At(11, 16), Nights.New(S, 20)), Nights.Night(At(11, 25), Nights.New(S, 21)));
+        Nights.Moved(first, MilestoneKind.SinglesCompetitiveGain, 20.9, 21.04);
+        Nights.Moved(second, MilestoneKind.SinglesCompetitiveGain, 21.04, 21.07);
+        Nights.Moved(first, MilestoneKind.OfficialPumbilityRank, 721, 713, OfficialPumbilityBoardNames.Singles);
+        Nights.Moved(second, MilestoneKind.OfficialPumbilityRank, 713, 693, OfficialPumbilityBoardNames.Singles);
+        Nights.Earned(Nights.Charts[1], HighlightFlags.OfficialBoardPlacement, new HighlightDetail(OfficialAsOf: new DateTimeOffset(2026, 11, 22, 3, 0, 0, TimeSpan.Zero)));
+        var page = Live();
+
+        var level = await NumberAsync(page, "Singles level");
+        Assert.Equal("Past 21 since 16 Nov. It’s the average of the fifty best Singles passes, each counted by its level and score.", LeadOf(level));
+        Assert.Equal(["Session 2 Wed 25 Nov +0.03", "Session 1 Mon 16 Nov +0.14"], Sessions(level));
+
+        var place = await NumberAsync(page, "World");
+        Assert.Equal("~#693 on the game’s own Singles PUMBILITY board, worked out against the board of 22 Nov. Everybody on it moves, so a place can fall between two sessions.", LeadOf(place));
+        Assert.Equal(["Session 2 Wed 25 Nov, board of 22 Nov ~#693", "Session 1 Mon 16 Nov ~#713"], Sessions(place, "After each session"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    [Trait("Verifies", "SESSION-008")]
+    public async Task WhileItIsBeingWorkedOutANumberTellsOfTheSessionBefore()
+    {
+        Pumbility(Nights.Night(At(7, 12), Nights.New(D, 20)), 17_590, 17_710);
+        var newest = Nights.Night(At(7, 13), Nights.New(D, 20));
+        var now = new DateTimeOffset(2026, 7, 13, 0, 0, 0, TimeSpan.Zero);
+        Stored.Add(new ScoreSessionRecord(newest, Reno, MixEnum.Phoenix2, "officialImport", null, null, now.AddMinutes(-3), now.AddMinutes(-2), 1, 1, 0));
+        var page = Live();
+
+        var pumbility = await NumberAsync(page, "PUMBILITY");
+        Assert.Equal("17,710, from 17,590. DIAMOND LV.4, 90 to DIAMOND LV.5.", LeadOf(pumbility));
+        Assert.Equal(["Session 1 Sun 12 Jul +120"], Sessions(pumbility));
+
+        Assert.Equal(["First play"], (await TowerAsync(page, "Double 20")).QuerySelectorAll(".piu-chartrow .note").Select(TextOf));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-016")]
+    public async Task ASessionInAStoryIsShownAndTheOneBeforeSessionsWereKeptCannotBePressed()
+    {
+        Nights.BeforeSessions(At(7, 1), Nights.New(D, 20, 2));
+        var ids = Enumerable.Range(1, 20).Select(day => Nights.Night(At(8, day), Nights.New(D, 20))).ToArray();
+        var page = Live();
+        var story = await TowerAsync(page, "Double 20");
+        var rows = story.QuerySelectorAll(".piu-list > .piu-listrow");
+
+        Assert.Equal((21, "Session 20 Thu 20 Aug +1", "Before sessions were kept Wed 1 Jul +2"), (rows.Length, PartsOf(rows[0]), PartsOf(rows[^1])));
+        Assert.Equal(20, story.QuerySelectorAll(".piu-list button").Length);
+        Assert.Null(rows[^1].QuerySelector("button"));
+
+        await rows[6].QuerySelector("button")!.ClickAsync(new MouseEventArgs());
+
+        Assert.False(IsOpen(page));
+        Assert.StartsWith("Session 14, ", page.Find("h1").TextContent);
+        Assert.Equal($"/Player/{Reno}/Sessions?session={ids[13]}", JSInterop.Invocations["history.replaceState"][^1].Arguments[2]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    [Trait("Verifies", "SESSION-018")]
+    public async Task AChartOpensOverTheStoryWhichIsThereAgainOnceItIsClosed()
+    {
+        Nights.Night(At(8, 1), Nights.New(D, 20, 2));
+        var page = Live();
+        var story = await TowerAsync(page, "Double 20");
+
+        await story.QuerySelector(".piu-chartrow .name")!.ClickAsync(new MouseEventArgs());
+        Assert.False(IsOpen(page));
+        Assert.Equal((true, MixEnum.Phoenix2, Reno), (OfStories(page).Get(dialog => dialog.Visible), OfStories(page).Get(dialog => dialog.Mix), OfStories(page).Get(dialog => dialog.BoardSubject)));
+
+        await page.InvokeAsync(() => OfStories(page).Get(dialog => dialog.VisibleChanged).InvokeAsync(false));
+        Assert.True(IsOpen(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-016")]
+    public async Task OnlyPeersOfEarlierPlaysAreAskedForAndEveryScoreHasItsColor()
+    {
+        var (first, second) = (Chart(D, 24, "Digitalis"), Chart(D, 24, "OVERNIGHT FLOWER"));
+        Nights.Night(At(10, 2), New(first).Scoring(948_171));
+        Nights.Night(At(11, 16), New(second).Scoring(954_731));
+        Debut(second, 2);
+        foreach (var score in new[] { new ScoreOnChart(first.Id, 948_171), new ScoreOnChart(second.Id, 954_731) }) Standings[score] = Fourth(Source(PeerSourceKind.CompetitiveLevel));
+        var page = Live();
+        Mediator.Invocations.Clear();
+
+        var story = await CardAsync(page, "The 2nd Double 24");
+
+        Assert.All(story.QuerySelectorAll(".piu-chartrow .piu-score"), score => Assert.Contains("--score:", score.GetAttribute("style")));
+        var asked = Assert.Single(Mediator.Invocations.Select(call => call.Arguments[0]).OfType<IBaseRequest>());
+        Assert.Equal([new ScoreOnChart(first.Id, 948_171)], Assert.IsType<GetPeerStandingsForScoresQuery>(asked).Scores);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-013")]
+    public async Task OnPhoenixNotEverySessionBehindATitleIsKnownSoNothingIsSaidOfHowMany()
+    {
+        Nights = new SkylineNights(MixEnum.Phoenix);
+        var titles = TitleLists.For(MixEnum.Phoenix)!.BuildList().OfType<PhoenixDifficultyTitle>().GroupBy(title => (int)title.Level).First(level => level.Count() > 1).OrderBy(title => title.CompletionRequired).Select(title => title.Name.ToString()).ToArray();
+        Completed(Nights.Night(At(8, 1), Nights.New(D, 20)), titles[0]);
+        Completed(Nights.Night(At(8, 9), Nights.New(D, 20)), titles[1]);
+
+        var story = await CardAsync(Live(), titles[1]);
+
+        Assert.Equal(["How long each rung took", "Sessions that added to it"], HeadingsOf(story));
+        Assert.Equal(["Held by"], story.QuerySelectorAll("dt").Select(TextOf));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-014")]
+    [Trait("Verifies", "SESSION-032")]
+    public async Task OnAnOldMixAFolderHasNoGradesAndNoTiers()
+    {
+        Nights = new SkylineNights(MixEnum.XX);
+        Nights.BeforeSessions(At(8, 1), Nights.New(S, 15, 3));
+        Nights.Fill(S, 15, 20);
+
+        var story = await TowerAsync(Live(), "Single 15");
+
+        Assert.Equal("3 of 20 charts passed. The first was A Song, on 1 Aug.", LeadOf(story));
+        Assert.Empty(story.QuerySelectorAll(".piu-folderbar"));
+        Assert.Equal(["New in this session 3", "The sessions that built it 1"], HeadingsOf(story));
+    }
+
+    private static CapturedParameterView<ChartDetailsDialog> OfStories(IRenderedFragment page) => page.FindComponents<Stub<ChartDetailsDialog>>()[^1].Instance.Parameters;
+}

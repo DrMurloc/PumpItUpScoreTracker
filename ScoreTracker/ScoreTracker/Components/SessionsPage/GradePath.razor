@@ -1,0 +1,11 @@
+<span class="row"><ScoreTracker.Components.DifficultyBubble Type="Held.Folder.Category.TypeOn(Mix)" Level="Held.Folder.Level" Mix="Mix" Size="ArtSize.Tile" />@foreach (var (session, grade) in Held.Path.TakeLast(Most)) {<span data-now="@(session.At == Session.At ? "" : null)"><GameArt Art="ArtKind.Grade" Name="@grade.GetName()" Mix="Mix" Size="LibrarySize.Small" /><small>@SessionDays.Short(session.Evenings[^1].FirstDay)</small></span>}</span>
+
+@code {
+    [Parameter] [EditorRequired] public HeldGrade Held { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public SkylineSession Session { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public int Most { get; set; }
+}

@@ -1,5 +1,5 @@
-<div class="sn-tile" style="--c:var(--@Ink)" data-number="@Number.Kind">
-    <span class="piu-eyebrow">@Label</span>
+<button type="button" class="sn-tile" style="--c:var(--@Ink)" data-number="@Number.Kind" aria-haspopup="dialog" @onclick="OnOpen">
+    <span class="piu-eyebrow">@Label<Icon Name="IconName.Next" /></span>
     <span class="n"><b>@Value</b>@if (!IsBefore && Number.By > 0) {@Gain}</span>
     @if (Number.Steps.Count > 1)
     {
@@ -10,7 +10,7 @@
         <span class="from">@if (Number is { Kind: NumberKind.World, By: > 0, From: { } from } && !IsBefore) {@L["from ~#{0}", from.ToString("N0")]}</span>
     }
     <small>@(IsBefore ? L["Before this session"].Value : Words.NoteOn(Number, BoardOf))</small>
-</div>
+</button>
 
 @code {
     [Parameter] [EditorRequired] public SkylineNumber Number { get; set; } = null!;
@@ -20,6 +20,8 @@
     [Parameter] public DateTimeOffset? BoardOf { get; set; }
 
     [Parameter] public bool IsBefore { get; set; }
+
+    [Parameter] public EventCallback OnOpen { get; set; }
 
     private string Label => Words.LabelOf(Number);
 

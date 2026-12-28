@@ -32,12 +32,12 @@
         <div class="sn-numbers" style="--of:@numbers.Count">
             @foreach (var number in numbers)
             {
-                <NumberTile @key="number.Kind" Number="number" Words="_words" BoardOf="Answers.BoardOf" IsBefore="Answers.IsBeingWorkedOut" />
+                <NumberTile @key="number.Kind" Number="number" Words="_words" BoardOf="Answers.BoardOf" IsBefore="Answers.IsBeingWorkedOut" OnOpen="() => OnStory.InvokeAsync(new NumberStory(Answers, number))" />
             }
         </div>
     }
     <section class="sn-hero" aria-label="@L["Everything passed so far"]">
-        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="Shown.At" Live="LightsUp" />
+        <Skyline id="@Sky" Streets="_streets" Mix="Skyline.Mix" Label="@L["Charts passed, folder by folder"]" At="Shown.At" Live="LightsUp" OnPick="Tells" />
         <div class="sn-line">
             <div class="sn-total">
                 <p><span><Counted Words="@L["{0} charts passed on {1}", Counted.Place, Skyline.Mix.GetName()]" Number="@TotalAfter(Shown)" data-sn-total /></span> <HelpTip Label="@L["The lights"]" Text="@L["One light is one chart passed. The large ones are new in this session. A small one that shines has a better score now, and the rest were there before. Press a tower for its story."]" /></p>
@@ -61,6 +61,7 @@
 @code {
     private SkylineWords _words = null!;
     private IReadOnlyList<SkylineStreet> _streets = [];
+    private IReadOnlyDictionary<FolderTower, Tower> _towers = new Dictionary<FolderTower, Tower>();
     private IReadOnlyList<SessionBar> _bars = [];
     private PlayerSkyline? _drawn;
     private string? _sentence;
@@ -72,6 +73,8 @@
     [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
 
     [Parameter] public EventCallback<PlayKind> OnJump { get; set; }
+
+    [Parameter] public EventCallback<Story> OnStory { get; set; }
 
     private PlayerSkyline Skyline => Answers.Skyline;
 
@@ -85,6 +88,8 @@
 
     private EventCallback<int> Picks => OnShow.HasDelegate ? EventCallback.Factory.Create<int>(this, at => OnShow.InvokeAsync(Skyline.Sessions[at])) : default;
 
+    private EventCallback<FolderTower> Tells => OnStory.HasDelegate ? EventCallback.Factory.Create<FolderTower>(this, tower => OnStory.InvokeAsync(new TowerStory(Answers, _towers[tower]))) : default;
+
     protected override void OnParametersSet()
     {
         _sentence = Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."] : new BuiltWords(L, Skyline, Answers.IsYours).SentenceOf(Shown, Answers.BuiltOn);
@@ -92,6 +97,7 @@
         _drawn = Skyline;
         _words = new SkylineWords(L, Skyline);
         _streets = _words.Streets;
+        _towers = _streets.SelectMany(street => street.Towers).Zip(Skyline.Streets.SelectMany(street => street.Towers)).ToDictionary();
         _bars = Skyline.Sessions.Select(session => new SessionBar(session.New, session.Better, _words.BarOf(session))).ToArray();
     }
 

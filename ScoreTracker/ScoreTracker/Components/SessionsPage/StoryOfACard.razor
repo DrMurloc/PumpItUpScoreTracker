@@ -1,0 +1,136 @@
+@using ScoreTracker.Domain.Models.Titles.Phoenix2
+
+@switch (Card)
+{
+    case BuiltPumbilityLevel:
+        <StoryOfANumber Answers="Answers" Number="Answers.Numbers.First(number => number.Kind == NumberKind.Pumbility)" />
+        break;
+    case BuiltWholeLevel { Level: var level }:
+        <StoryOfANumber Answers="Answers" Number="level" />
+        break;
+    case BuiltTier { Folder: var folder }:
+        <StoryOfAFolder Answers="Answers" Tower="folder.ByItself" />
+        break;
+    case BuiltFolder { Folder: var folder }:
+        <StoryOfAFolder Answers="Answers" Tower="folder.ByItself" />
+        break;
+    case BuiltDebut { Folder: var folder }:
+        <StoryOfAFolder Answers="Answers" Tower="folder.ByItself" Firsts="_rows" />
+        break;
+    case BuiltStart { Folder: var folder }:
+        <p class="lead">@_words.LeadOf(Card)</p>
+        <StoryOfAFolder Answers="Answers" Tower="folder.ByItself" />
+        break;
+    case BuiltRest { Others: [BuiltTier, ..] others }:
+        <ul class="piu-list" aria-label="@_words.TitleOf(new CardStory(Answers, Card))">
+            @foreach (var tier in others.OfType<BuiltTier>())
+            {
+                <ListRow Title="@_words.NameOf(tier.Folder)" Note="@_words.PassedOf(tier)">
+                    <Lead><ScoreTracker.Components.DifficultyBubble Type="tier.Folder.Category.TypeOn(Mix)" Level="tier.Folder.Level" Mix="Mix" aria-hidden="true" /></Lead>
+                    <End><span class="sn-gave">@tier.Tier%</span></End>
+                </ListRow>
+            }
+        </ul>
+        break;
+    default:
+        <p class="lead">@_words.LeadOf(Card)</p>
+        @if (_climb is { } climb)
+        {
+            <StoryClimb Drawn="climb" Ink="@Ink" Answers="Answers" />
+        }
+        @switch (Card)
+        {
+            case BuiltTitle title:
+                <FactRows Items="FactsOf(title)" />
+                <StoryRungs Ladder="title.Ladder" Session="Shown" Words="_words" />
+                <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="StorySessions.ThatBuilt(title.Steps, PumbilityFormat.Gain)" Answers="Answers" />
+                break;
+            case BuiltTitleInTheMaking making:
+                <StoryRungs Ladder="making.Ladder" Session="Shown" Words="_words" WorkedOn="making.Rung" />
+                <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="StorySessions.ThatBuilt(making.Steps, PumbilityFormat.Gain)" Answers="Answers" />
+                break;
+            case BuiltOtherTitles { RarestFirst: { Count: > 1 } titles }:
+                <ul class="piu-list" aria-label="@_words.TitleOf(new CardStory(Answers, Card))">
+                    @foreach (var title in titles)
+                    {
+                        <ListRow @key="title.Title" Title="@title.Title" Note="@_words.HeldBy(title)" />
+                    }
+                </ul>
+                break;
+            case BuiltGrades { Folders: var folders }:
+                @foreach (var held in folders)
+                {
+                    <StoryPart Title="@_words.HeadOf(held)"><div class="sn-grades"><GradePath Held="held" Mix="Mix" Session="Shown" Most="GradesInARow" /></div></StoryPart>
+                }
+                break;
+            case BuiltAfterAFail { Chart: var chart, Tries: var tries }:
+                <StoryOfTries Answers="Answers" Chart="chart" Tries="tries" />
+                break;
+            case BuiltStillOpen { Chart: var chart, Tries: var tries }:
+                <StoryOfTries Answers="Answers" Chart="chart" Tries="tries" IsOpen="true" />
+                break;
+            default:
+                <StoryPlays Rows="_rows" Answers="Answers" />
+                break;
+        }
+        break;
+}
+
+@code {
+    private const int GradesInARow = 12;
+    private const int TheFirstOnes = 3;
+
+    private StoryWords _words = null!;
+    private DrawnClimb? _climb;
+    private IReadOnlyList<StoryRow> _rows = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Built Card { get; set; } = null!;
+
+    private MixEnum Mix => Answers.Skyline.Mix;
+
+    private SkylineSession Shown => Answers.Shown!;
+
+    private string? Ink => Card switch
+    {
+        BuiltTitle title => Inks.Of(title.Ladder),
+        BuiltTitleInTheMaking making => Inks.Of(making.Ladder),
+        BuiltScore score => Inks.Of(score.Chart.Type.Category()),
+        _ => null
+    };
+
+    protected override void OnInitialized()
+    {
+        _words = new StoryWords(L, Answers);
+        _climb = new BuiltPictures(L, Answers.Skyline).ClimbOf(Card);
+        _rows = Rows().ToArray();
+    }
+
+    private IEnumerable<StoryRow> Rows() => Card switch
+    {
+        BuiltFirst first => new[] { first.Before, first.Pass }.Select(OnItsDay),
+        BuiltDebut { Folder: var folder } => folder.Passes.Where(pass => pass.Session <= Shown.At).Take(TheFirstOnes).Select(OnItsDay),
+        BuiltPastPhoenix { FurthestFirst: var plays } => plays.Select(play => new StoryRow(play, _words.OnPhoenix(play)) { Gain = $"+{play.OverPhoenix:N0}" }),
+        BuiltBetterScores { BiggestFirst: var plays } => plays.Select(play => new StoryRow(play, _words.BestsOf(play)) { Gain = _words.GainOf(play) }),
+        BuiltScore score => score.Bests.Select((best, at) => new StoryRow(new SessionPlay(at, best.Play, score.Chart), _words.DayOf(best.Play, at == 0 ? 0 : (int)(score.Steps[at].After - score.Steps[at].Before)))).Reverse(),
+        BuiltRest { Others: var others } => others.Select(other => other switch
+        {
+            BuiltAfterAFail beaten => new StoryRow(new SessionPlay(0, beaten.Tries[^1].Play, beaten.Chart), L["Try {0}", beaten.Tries.Count]),
+            BuiltStillOpen open => new StoryRow(new SessionPlay(0, open.Tries[^1].Play, open.Chart), L["{0} tries", open.Tries.Count]),
+            _ => null
+        }).OfType<StoryRow>(),
+        _ => []
+    };
+
+    private StoryRow OnItsDay(Pass pass) => new(new SessionPlay(0, pass.Play, pass.Chart), _words.DayOf(pass.Play));
+
+    private Fact[] FactsOf(BuiltTitle title)
+    {
+        var facts = new List<Fact>();
+        if (title.Ladder.Pool != null) facts.Add(new Fact(new BuiltPictures(L, Answers.Skyline).RatingOn(title.Ladder), BuiltWords.Whole(title.Rating)));
+        facts.Add(new Fact(L["Held by"], _words.HeldBy(Math.Max(1, Answers.Skyline.TitleHolders.GetValueOrDefault(title.Rung.Title)))));
+        if (title.Completed.Where(rung => rung != title.Rung).ToArray() is { Length: > 0 } others) facts.Add(new Fact(L["Also completed"], string.Join(", ", others.Select(rung => rung.Title))));
+        return facts.ToArray();
+    }
+}

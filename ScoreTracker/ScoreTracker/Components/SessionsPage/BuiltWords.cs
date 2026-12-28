@@ -61,7 +61,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         {
             Tag = L["Level Up"], Value = level.Before == null ? Gain(level.Move.By) : Days(level.Days), Unit = level.Before == null ? null : L["after {0}", ShortOf(level.From)]
         },
-        BuiltTitleInTheMaking making => new CardWords(making.Rung.Title, Sentences.Joined(new[] { RatingOf(making), L["{0} to go", Left(making.Rung.At, making.Move.To)] }.OfType<string>())) { Value = $"{InPercent(making.Is, making)}%", Unit = L["from {0}%", InPercent(making.Was, making)] },
+        BuiltTitleInTheMaking making => new CardWords(making.Rung.Title, Sentences.Joined(new[] { RatingOf(making), L["{0} to go", Left(making.Rung.At, making.Move.To)] }.OfType<string>())) { Value = $"{InPercent(making.Was, making.Is).Is}%", Unit = L["from {0}%", InPercent(making.Was, making.Is).Was] },
         BuiltWholeLevel level => new CardWords(LevelOf(level.Type), L["Past {0} for the first time on {1}", level.Level.Whole, Mix]) { Tag = L["Sessions: Past {0}", level.Level.Whole], Value = level.Level.Value.ToString("N2"), Unit = $"+{level.Level.By:N2}" },
         BuiltPastPhoenix { FurthestFirst: var past } phoenix => new CardWords(past.Count == 1 ? L["{0} score past the Phoenix best", past.Count] : L["{0} scores past the Phoenix best", Count(past.Count)],
             phoenix.PassedElsewhere > past.Count ? L["{0} of the new passes were passed on another mix before", Count(phoenix.PassedElsewhere)]
@@ -141,7 +141,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
     private string InShort(Built card, SkylineSession session) => card switch
     {
         BuiltAfterAFail beaten => L["{0}, try {1}", _words.NameOf(beaten.Chart), beaten.Tries.Count],
-        BuiltTitleInTheMaking making => $"{making.Rung.Title} {InPercent(making.Is, making)}%",
+        BuiltTitleInTheMaking making => $"{making.Rung.Title} {InPercent(making.Was, making.Is).Is}%",
         BuiltScore score => $"{_words.NameOf(score.Chart)} +{Count(score.By)}",
         _ => On(card, session).Title
     };
@@ -267,14 +267,14 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private string Passed => L["Sessions: passed (charts)"];
 
-    private string Of(int passed, int size) => L["Sessions: {0} of {1} charts", Count(passed), Count(size)];
+    public string Of(int passed, int size) => L["Sessions: {0} of {1} charts", Count(passed), Count(size)];
 
     private string LevelOf(ChartTypeCategory type) => type == ChartTypeCategory.Single ? L["Singles level"] : L["Doubles level"];
 
-    private static string InPercent(double share, BuiltTitleInTheMaking making)
+    public static (string Was, string Is) InPercent(double was, double isNow)
     {
-        var decimals = Math.Round(100 * making.Was, MidpointRounding.AwayFromZero) == Math.Round(100 * making.Is, MidpointRounding.AwayFromZero) ? 1 : 0;
-        return (100 * share).ToString($"N{decimals}");
+        var decimals = Math.Round(100 * was, MidpointRounding.AwayFromZero) == Math.Round(100 * isNow, MidpointRounding.AwayFromZero) ? "N1" : "N0";
+        return ((100 * was).ToString(decimals), (100 * isNow).ToString(decimals));
     }
 
     private Phoenix2PumbilityLevel NextOf(Phoenix2PumbilityLevel level) => Phoenix2PumbilityLevel.From(skyline.Mix, level.NextThreshold!.Value);
@@ -299,11 +299,11 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private static string DayOf(KeptPlay kept) => SessionDays.Short(SessionDays.DayOf(kept.Play.OccurredAt));
 
-    private static string Left(int line, double rating) => Count(Math.Max(1, line - (int)Math.Round(rating, MidpointRounding.AwayFromZero)));
+    public static string Left(int line, double rating) => Count(Math.Max(1, line - (int)Math.Round(rating, MidpointRounding.AwayFromZero)));
 
-    private static string Whole(double rating) => rating.ToString("N0");
+    public static string Whole(double rating) => rating.ToString("N0");
 
-    private static string Gain(double by) => $"+{PumbilityFormat.Gain(by)}";
+    public static string Gain(double by) => $"+{PumbilityFormat.Gain(by)}";
 
     private static string Count(int many) => many.ToString("N0");
 }

@@ -1,10 +1,8 @@
 using AngleSharp.Dom;
 using Bunit;
 using Bunit.TestDoubles;
-using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
@@ -12,10 +10,8 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
-using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Events;
-using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
@@ -32,60 +28,10 @@ using PeerStanding = ScoreTracker.Domain.Models.PeerStanding;
 
 namespace ScoreTracker.Tests.Components;
 
-public sealed class SkylineBelowTheTopTests : ComponentTestBase
+public sealed class SkylineBelowTheTopTests : LiveSessionsTestBase
 {
-    private static readonly Guid Reno = Guid.NewGuid();
     private static readonly Guid Board = Guid.NewGuid();
     private static readonly DateTimeOffset Now = new(2026, 7, 13, 0, 0, 0, TimeSpan.Zero);
-
-    private readonly UiNotificationHub _hub = new();
-    private readonly SkylineNights _nights = new();
-    private readonly List<ScoreHighlightRecord> _highlights = [];
-    private readonly List<ScoreSessionRecord> _stored = [];
-    private readonly Dictionary<ScoreOnChart, PeerStanding> _standings = [];
-    private Task? _peersTakeUntil;
-    private MoMOnRamp? _march;
-
-    public SkylineBelowTheTopTests()
-    {
-        Services.AddSingleton<IUiNotificationHub>(_hub);
-        ComponentFactories.AddStub<ChartDetailsDialog>();
-        ComponentFactories.AddStub<ScoreBreakdownDialog>();
-        UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
-        Answer<GetUserByIdQuery, User?>(_ => Person(Reno, "RENO"));
-        Answer<GetSessionHistoryQuery, SessionHistory>(_ => _nights.History);
-        Answer<GetChartsQuery, IEnumerable<Chart>>(_ => _nights.Charts);
-        Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(_ => _nights.Milestones);
-        Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => _highlights);
-        Answer<GetTitleRarityQuery, TitleRarityRecord>(_ => new TitleRarityRecord(_nights.TitleHolders, 0));
-        Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => _stored);
-        Answer<DetectMoMSessionQuery, MoMOnRamp?>(_ => _march);
-        Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsForScoresQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<IReadOnlyDictionary<ScoreOnChart, PeerStanding>> _, CancellationToken _) =>
-        {
-            if (_peersTakeUntil != null) await _peersTakeUntil;
-            return _standings;
-        });
-    }
-
-    private static User Person(Guid id, string name) => new(id, Name.From(name), true, null, new Uri("https://piu.test/avatar.png"), null);
-
-    private void Answer<TAsked, TAnswer>(Func<TAsked, TAnswer> answer) where TAsked : IRequest<TAnswer> =>
-        Mediator.Setup(m => m.Send(It.IsAny<TAsked>(), It.IsAny<CancellationToken>())).ReturnsAsync((IRequest<TAnswer> asked, CancellationToken _) => answer((TAsked)asked));
-
-    private IRenderedComponent<LiveSessions> Live(bool isYours = true, Guid? session = null)
-    {
-        this.RenderInteractive();
-        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
-        CurrentUser.SetupGet(c => c.User).Returns(isYours ? Person(Reno, "RENO") : Person(Guid.NewGuid(), "Visitor"));
-        Services.GetRequiredService<FakeNavigationManager>().NavigateTo($"/Player/{Reno}/Sessions{(session is { } id ? $"?session={id}" : "")}");
-        return RenderComponent<LiveSessions>(p => p.Add(page => page.Player, Reno));
-    }
-
-    private Play[] Passes(int many) => _nights.New(ChartType.Single, 15, many);
-
-    private static PeerStanding Fourth(params PeerStandingSource[] sources) => new(12, 9, 3, 0, 0, sources, null);
-
-    private static PeerStandingSource Source(PeerSourceKind kind, string? community = null) => new(kind, community == null ? null : Guid.NewGuid(), community, false, false, 12, 9, 3, 0);
 
     private static IReadOnlyList<IElement> Rows(IRenderedFragment page) => page.FindAll(".sn-plays .piu-chartrow");
 
@@ -101,7 +47,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-017")]
     public async Task EightPlaysAreThereThenFiftyMoreAtAPressAndTheRestOnceTheyAreFiftyOrFewer()
     {
-        _nights.Night(At(6, 1), Passes(120));
+        Nights.Night(At(6, 1), Passes(120));
         var page = Live();
 
         Assert.Equal(["All plays120", "New Passes120"], Tabs(page));
@@ -125,7 +71,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [InlineData(9, 1, false)]
     public void OnlyAPhoneNeedsAButtonForTheSixthToTheEighth(int plays, int buttons, bool isForAPhone)
     {
-        _nights.Night(At(6, 1), Passes(plays));
+        Nights.Night(At(6, 1), Passes(plays));
 
         var page = Live();
 
@@ -137,11 +83,11 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-017")]
     public void HighlightsAreOpenWhenThereAreAnyAndAChartsPlaysStayTogether()
     {
-        var chart = _nights.Chart(ChartType.Double, 23);
-        var night = _nights.Night(At(6, 1), [.. Passes(3), .. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), 4), New(chart)]);
+        var chart = Nights.Chart(ChartType.Double, 23);
+        var night = Nights.Night(At(6, 1), [.. Passes(3), .. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), 4), New(chart)]);
         Assert.Equal("All plays8", Open(Live()));
 
-        _highlights.Add(new ScoreHighlightRecord(chart.Id, night, Now, HighlightFlags.PumbilityTop50, 23, null));
+        Highlights.Add(new ScoreHighlightRecord(chart.Id, night, Now, HighlightFlags.PumbilityTop50, 23, null));
         var page = Live();
 
         Assert.Equal(["Highlights1", "All plays8", "New Passes4", "Breaks4"], Tabs(page));
@@ -153,8 +99,8 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-017")]
     public async Task ATabNarrowsTheListAndAChartsPlaysAreJoinedInOneHalf()
     {
-        var chart = _nights.Chart(ChartType.Double, 23);
-        _nights.Night(At(6, 1), [.. Passes(3), .. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), 4), New(chart)]);
+        var chart = Nights.Chart(ChartType.Double, 23);
+        Nights.Night(At(6, 1), [.. Passes(3), .. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), 4), New(chart)]);
         var page = Live();
 
         Assert.Equal([5, 3], page.FindAll(".sn-two .piu-rows").Select(half => half.Children.Length));
@@ -170,10 +116,10 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public async Task ThePlaysAreThereBeforeTheirPeersAndTheColorsComeIntoTheRoomKeptForThem()
     {
-        _nights.Night(At(6, 1), [.. Passes(2), .. _nights.Broken(ChartType.Single, 22)]);
-        _standings[new ScoreOnChart(_nights.Charts[0].Id, 960_000)] = Fourth(Source(PeerSourceKind.CompetitiveLevel));
+        Nights.Night(At(6, 1), [.. Passes(2), .. Nights.Broken(ChartType.Single, 22)]);
+        Standings[new ScoreOnChart(Nights.Charts[0].Id, 960_000)] = Fourth(Source(PeerSourceKind.CompetitiveLevel));
         var peers = new TaskCompletionSource();
-        _peersTakeUntil = peers.Task;
+        PeersTakeUntil = peers.Task;
 
         var page = Live();
 
@@ -193,14 +139,14 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public async Task PeersThatComeLateBelongToTheSessionThatIsShown()
     {
-        var older = _nights.Night(At(6, 1), Passes(1));
-        _nights.Night(At(6, 2), Passes(1));
-        _march = new MoMOnRamp(Board, null, null);
+        var older = Nights.Night(At(6, 1), Passes(1));
+        Nights.Night(At(6, 2), Passes(1));
+        March = new MoMOnRamp(Board, null, null);
         var peers = new TaskCompletionSource();
-        _peersTakeUntil = peers.Task;
+        PeersTakeUntil = peers.Task;
         var page = Live();
         Assert.Contains("Record as a March of Murlocs session", page.Find(".sn-after").TextContent, StringComparison.Ordinal);
-        _march = null;
+        March = null;
 
         var showing = page.Find($".piu-sessioncard[data-session='{older}']").ClickAsync(new MouseEventArgs());
         Assert.Empty(page.Find(".sn-after").TextContent.Trim());
@@ -215,13 +161,13 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "DETAILS-010")]
     public async Task ASongNameOpensItsChartAndAStandingItsBoard()
     {
-        _nights.Night(At(6, 1), Passes(1));
-        _standings[new ScoreOnChart(_nights.Charts[0].Id, 960_000)] = Fourth(Source(PeerSourceKind.Community, "Night Owls"), Source(PeerSourceKind.CompetitiveLevel));
+        Nights.Night(At(6, 1), Passes(1));
+        Standings[new ScoreOnChart(Nights.Charts[0].Id, 960_000)] = Fourth(Source(PeerSourceKind.Community, "Night Owls"), Source(PeerSourceKind.CompetitiveLevel));
         var page = Live();
         Assert.False(Details().Get(dialog => dialog.Visible));
 
         await page.Find(".sn-plays .piu-chartrow .name").ClickAsync(new MouseEventArgs());
-        Assert.Equal((true, _nights.Charts[0], MixEnum.Phoenix2, Reno), (Details().Get(dialog => dialog.Visible), Details().Get(dialog => dialog.Chart), Details().Get(dialog => dialog.Mix), Details().Get(dialog => dialog.BoardSubject)));
+        Assert.Equal((true, Nights.Charts[0], MixEnum.Phoenix2, Reno), (Details().Get(dialog => dialog.Visible), Details().Get(dialog => dialog.Chart), Details().Get(dialog => dialog.Mix), Details().Get(dialog => dialog.BoardSubject)));
         Assert.Equal((ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers, null), (Details().Get(dialog => dialog.BoardScope), Details().Get(dialog => dialog.InitialTab)));
 
         await page.Find(".peers > button").ClickAsync(new MouseEventArgs());
@@ -240,15 +186,15 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     public async Task TheJudgmentsOfAPlayOpenItsBreakdownAndThoseOfAStageBreakDoNot()
     {
         var judgements = new JudgementCounts(900, 20, 5, 1, 2, 400);
-        _nights.Night(At(6, 1), New(_nights.Chart(ChartType.Single, 20)) with { Kept = row => row with { Judgements = judgements, Source = "csv" } }, New(_nights.Chart(ChartType.Single, 19)),
-            _nights.Broken(ChartType.Single, 18)[0] with { Kept = row => row with { Judgements = judgements, Score = null, IsStageBroken = true } });
+        Nights.Night(At(6, 1), New(Nights.Chart(ChartType.Single, 20)) with { Kept = row => row with { Judgements = judgements, Source = "csv" } }, New(Nights.Chart(ChartType.Single, 19)),
+            Nights.Broken(ChartType.Single, 18)[0] with { Kept = row => row with { Judgements = judgements, Score = null, IsStageBroken = true } });
         var page = Live();
         Assert.Equal(["BUTTON", null, "SPAN"], Rows(page).Select(row => row.QuerySelector(".piu-judge")?.TagName));
 
         await page.Find(".sn-plays button.piu-judge").ClickAsync(new MouseEventArgs());
 
         var shown = page.FindComponent<Stub<ScoreBreakdownDialog>>().Instance.Parameters;
-        Assert.Equal((true, _nights.Charts[0], 960_000, PhoenixPlate.SuperbGame, false, judgements, "CSV Upload"),
+        Assert.Equal((true, Nights.Charts[0], 960_000, PhoenixPlate.SuperbGame, false, judgements, "CSV Upload"),
             (shown.Get(dialog => dialog.Visible), shown.Get(dialog => dialog.Chart), shown.Get(dialog => dialog.Score), shown.Get(dialog => dialog.Plate), shown.Get(dialog => dialog.IsBroken), shown.Get(dialog => dialog.Judgements), shown.Get(dialog => dialog.SourceLabel)));
     }
 
@@ -256,10 +202,10 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-026")]
     public async Task WhatTheHeadlineLeavesOutLeadsToItsPlays()
     {
-        var chart = _nights.Chart(ChartType.Single, 18);
-        _nights.Night(At(6, 1), New(chart));
-        var night = _nights.Night(At(6, 2), [.. Passes(2), Better(chart)]);
-        _highlights.Add(new ScoreHighlightRecord(chart.Id, night, Now, HighlightFlags.PumbilityTop50, 23, null));
+        var chart = Nights.Chart(ChartType.Single, 18);
+        Nights.Night(At(6, 1), New(chart));
+        var night = Nights.Night(At(6, 2), [.. Passes(2), Better(chart)]);
+        Highlights.Add(new ScoreHighlightRecord(chart.Id, night, Now, HighlightFlags.PumbilityTop50, 23, null));
         var page = Live();
         Assert.Equal("Highlights1", Open(page));
 
@@ -274,9 +220,9 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-030")]
     public void TheSumsSayTheTotalWhatTheSessionAddedAndWhatWasBefore()
     {
-        foreach (var day in Enumerable.Range(1, 4)) _nights.Night(At(6, day), Sums(plays: 10, arrows: 300_000, hours: 1.5), Passes(1));
-        _nights.Night(At(6, 5), Sums(plays: 55, arrows: 49_649, hours: 1.68), Passes(1));
-        _nights.PlaysCountSince = At(6, 1);
+        foreach (var day in Enumerable.Range(1, 4)) Nights.Night(At(6, day), Sums(plays: 10, arrows: 300_000, hours: 1.5), Passes(1));
+        Nights.Night(At(6, 5), Sums(plays: 55, arrows: 49_649, hours: 1.68), Passes(1));
+        Nights.PlaysCountSince = At(6, 1);
 
         var page = Live();
 
@@ -292,10 +238,10 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-030")]
     public void AFirstSessionHasSumsWithoutWhatItAddedAndNothingThatCountsHasNone()
     {
-        _nights.Night(At(6, 1), Sums(plays: 13), Passes(1));
+        Nights.Night(At(6, 1), Sums(plays: 13), Passes(1));
         Assert.Equal(["Plays 13+", "Days played 1+"], Live().FindAll("[data-sum]").Select(sum => string.Join(' ', sum.Children.Select(part => part.TextContent))));
 
-        _nights.Night(At(5, 1), Sums(days: 0), Passes(1));
+        Nights.Night(At(5, 1), Sums(days: 0), Passes(1));
         Assert.Equal(["None this time", "None this time"], Live().FindAll("[data-sum] .add").Select(added => added.TextContent));
     }
 
@@ -303,7 +249,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-022")]
     public async Task EightCardsAreOnAPageTheNewestFirstAndTheOneShownSaysSo()
     {
-        foreach (var day in Enumerable.Range(1, 10)) _nights.Night(At(6, day), Passes(1));
+        foreach (var day in Enumerable.Range(1, 10)) Nights.Night(At(6, day), Passes(1));
 
         var page = Live();
 
@@ -321,8 +267,8 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-022")]
     public void ACardShowsItsNightAndItsThreeHardestJackets()
     {
-        var hard = _nights.New(ChartType.Double, 22);
-        _nights.Night(At(6, 1), [.. Passes(3), .. hard, Better(_nights.Charts[0])]);
+        var hard = Nights.New(ChartType.Double, 22);
+        Nights.Night(At(6, 1), [.. Passes(3), .. hard, Better(Nights.Charts[0])]);
 
         var card = Live().Find(".piu-sessioncard");
 
@@ -336,7 +282,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-004")]
     public async Task ACardShowsItsSessionOnTopAndLeavesTheCardsOnTheirPage()
     {
-        var ids = Enumerable.Range(1, 10).Select(day => _nights.Night(At(6, day), Passes(day))).ToArray();
+        var ids = Enumerable.Range(1, 10).Select(day => Nights.Night(At(6, day), Passes(day))).ToArray();
         var page = Live();
         await page.Find(".piu-pager .step:last-of-type").ClickAsync(new MouseEventArgs());
 
@@ -353,7 +299,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-023")]
     public async Task ADayLeavesTheSessionsThatEndedBeforeItAndClearingItBringsAllBack()
     {
-        foreach (var day in Enumerable.Range(1, 10)) _nights.Night(At(6, day), Passes(1));
+        foreach (var day in Enumerable.Range(1, 10)) Nights.Night(At(6, day), Passes(1));
         var page = Live();
         await page.Find(".piu-pager .step:last-of-type").ClickAsync(new MouseEventArgs());
 
@@ -379,7 +325,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [InlineData(9, 1)]
     public void OnePageOfCardsHasNoPagesAndNoDay(int sessions, int there)
     {
-        foreach (var day in Enumerable.Range(1, sessions)) _nights.Night(At(6, day), Passes(1));
+        foreach (var day in Enumerable.Range(1, sessions)) Nights.Night(At(6, day), Passes(1));
 
         var page = Live();
 
@@ -390,8 +336,8 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-031")]
     public async Task ThePlaysFromBeforeSessionsWereKeptAreOneLastCardThatCannotBePressed()
     {
-        _nights.BeforeSessions(At(3, 2), Passes(2));
-        foreach (var day in Enumerable.Range(1, 9)) _nights.Night(At(6, day), Passes(1));
+        Nights.BeforeSessions(At(3, 2), Passes(2));
+        foreach (var day in Enumerable.Range(1, 9)) Nights.Night(At(6, day), Passes(1));
         var page = Live();
         Assert.Equal(("9", 8), (page.Find(".sn-every .piu-sectionhead .n").TextContent, Cards(page).Length));
 
@@ -405,7 +351,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-031")]
     public void SomebodyWithNothingElseIsShownThemAsTheirOneSession()
     {
-        _nights.BeforeSessions(At(3, 2), Passes(640));
+        Nights.BeforeSessions(At(3, 2), Passes(640));
 
         var page = Live();
 
@@ -420,18 +366,18 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-008")]
     public async Task ACardSaysItsSessionIsStillBeingWorkedOutAlsoWhileAnotherIsShown()
     {
-        var older = _nights.Night(At(6, 1), Passes(1));
-        var newest = _nights.Night(At(6, 2), Passes(1));
-        _highlights.Add(new ScoreHighlightRecord(_nights.Charts[0].Id, older, Now, HighlightFlags.PumbilityTop50, 15, null));
-        _stored.Add(new ScoreSessionRecord(newest, Reno, MixEnum.Phoenix2, "officialImport", null, null, Now.AddMinutes(-3), Now.AddMinutes(-2), 1, 1, 0));
+        var older = Nights.Night(At(6, 1), Passes(1));
+        var newest = Nights.Night(At(6, 2), Passes(1));
+        Highlights.Add(new ScoreHighlightRecord(Nights.Charts[0].Id, older, Now, HighlightFlags.PumbilityTop50, 15, null));
+        Stored.Add(new ScoreSessionRecord(newest, Reno, MixEnum.Phoenix2, "officialImport", null, null, Now.AddMinutes(-3), Now.AddMinutes(-2), 1, 1, 0));
         var page = Live();
 
         Assert.Equal(["Still being worked out", "Up to Single 15"], News());
         await page.Find($".piu-sessioncard[data-session='{older}']").ClickAsync(new MouseEventArgs());
         Assert.Equal(["Still being worked out", "Up to Single 15"], News());
 
-        _highlights.Add(new ScoreHighlightRecord(_nights.Charts[1].Id, newest, Now, HighlightFlags.PumbilityTop50, 15, null));
-        await _hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, newest, []));
+        Highlights.Add(new ScoreHighlightRecord(Nights.Charts[1].Id, newest, Now, HighlightFlags.PumbilityTop50, 15, null));
+        await Hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, newest, []));
         Assert.Equal(["1 more Single 15", "Up to Single 15"], News());
 
         string[] News() => page.FindAll(".piu-sessioncard").Select(card => card.QuerySelector(".news > b")?.TextContent ?? "").ToArray();
@@ -481,8 +427,8 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "BUILTON-001")]
     public void ASessionThatMovedNothingHasNoSuchPart()
     {
-        _nights.Night(At(6, 1), Passes(3));
-        _nights.Night(At(6, 9), new Play(_nights.Charts[0].Id, ScoreEventClassification.Played));
+        Nights.Night(At(6, 1), Passes(3));
+        Nights.Night(At(6, 9), new Play(Nights.Charts[0].Id, ScoreEventClassification.Played));
 
         var page = Live();
 
@@ -493,15 +439,15 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
 
     private void ANightThatMoved(int cards)
     {
-        var tried = Enumerable.Range(0, 3).Select(_ => _nights.Chart(ChartType.Single, 15)).ToArray();
+        var tried = Enumerable.Range(0, 3).Select(_ => Nights.Chart(ChartType.Single, 15)).ToArray();
         var known = Passes(9);
-        _nights.Night(At(6, 1), [.. known, .. tried.Select(Fail)]);
-        var night = _nights.Night(At(6, 9), [.. tried.Select(New), .. cards > 4 ? new[] { Better(_nights.Charts[3]) } : []]);
-        _nights.Moved(night, MilestoneKind.TitleCompleted, null, null, title: "SCROOGE");
-        if (cards > 5) _nights.Moved(night, MilestoneKind.FolderProgress, null, null, "S15|80|AA|60|");
-        if (cards > 6) _nights.Moved(night, MilestoneKind.SinglesPumbilityGain, 5_000, 5_700);
-        if (cards > 7) _nights.Moved(night, MilestoneKind.SinglesCompetitiveGain, 14.8, 15.1);
-        if (cards > 8) _nights.Moved(night, MilestoneKind.PumbilityGain, 17_190, 17_210);
+        Nights.Night(At(6, 1), [.. known, .. tried.Select(Fail)]);
+        var night = Nights.Night(At(6, 9), [.. tried.Select(New), .. cards > 4 ? new[] { Better(Nights.Charts[3]) } : []]);
+        Nights.Moved(night, MilestoneKind.TitleCompleted, null, null, title: "SCROOGE");
+        if (cards > 5) Nights.Moved(night, MilestoneKind.FolderProgress, null, null, "S15|80|AA|60|");
+        if (cards > 6) Nights.Moved(night, MilestoneKind.SinglesPumbilityGain, 5_000, 5_700);
+        if (cards > 7) Nights.Moved(night, MilestoneKind.SinglesCompetitiveGain, 14.8, 15.1);
+        if (cards > 8) Nights.Moved(night, MilestoneKind.PumbilityGain, 17_190, 17_210);
     }
 
     [Fact]
@@ -510,8 +456,8 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "MOMREC-016")]
     public void ASessionShapedStretchHasACalloutAndTheLink()
     {
-        _nights.Night(At(6, 1), Passes(1));
-        _march = new MoMOnRamp(Board, null, new MoMSessionCandidate(Board, ChartType.Double, 31, TimeSpan.FromMinutes(61.5), TimeSpan.FromMinutes(43.5), At(6, 1, 18, 59), At(6, 1, 20, 44), 2));
+        Nights.Night(At(6, 1), Passes(1));
+        March = new MoMOnRamp(Board, null, new MoMSessionCandidate(Board, ChartType.Double, 31, TimeSpan.FromMinutes(61.5), TimeSpan.FromMinutes(43.5), At(6, 1, 18, 59), At(6, 1, 20, 44), 2));
 
         var page = Live();
 
@@ -526,9 +472,9 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "MOMREC-015")]
     public void ASessionAlreadyOnABoardSaysItsPlaceAndNothingElse()
     {
-        _nights.Night(At(6, 1), Passes(1));
+        Nights.Night(At(6, 1), Passes(1));
         var recorded = Guid.NewGuid();
-        _march = new MoMOnRamp(Board, new MoMRecordedNight(recorded, ChartType.Double, 3, 12, 398_150), null);
+        March = new MoMOnRamp(Board, new MoMRecordedNight(recorded, ChartType.Double, 3, 12, 398_150), null);
 
         var page = Live();
 
@@ -542,10 +488,10 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public void SomebodyElseIsOfferedNothingAndNeverReadsYou()
     {
-        var night = _nights.Night(At(6, 1), Passes(1));
-        _highlights.Add(new ScoreHighlightRecord(_nights.Charts[0].Id, night, Now, HighlightFlags.PumbilityTop50, 15, null, new HighlightDetail(PumbilityGain: 3)));
-        _standings[new ScoreOnChart(_nights.Charts[0].Id, 960_000)] = Fourth(Source(PeerSourceKind.CompetitiveLevel));
-        _march = new MoMOnRamp(Board, null, new MoMSessionCandidate(Board, ChartType.Double, 31, TimeSpan.FromMinutes(61.5), TimeSpan.FromMinutes(43.5), Now, Now, 2));
+        var night = Nights.Night(At(6, 1), Passes(1));
+        Highlights.Add(new ScoreHighlightRecord(Nights.Charts[0].Id, night, Now, HighlightFlags.PumbilityTop50, 15, null, new HighlightDetail(PumbilityGain: 3)));
+        Standings[new ScoreOnChart(Nights.Charts[0].Id, 960_000)] = Fourth(Source(PeerSourceKind.CompetitiveLevel));
+        March = new MoMOnRamp(Board, null, new MoMSessionCandidate(Board, ChartType.Double, 31, TimeSpan.FromMinutes(61.5), TimeSpan.FromMinutes(43.5), Now, Now, 2));
 
         var page = Live(isYours: false);
 
