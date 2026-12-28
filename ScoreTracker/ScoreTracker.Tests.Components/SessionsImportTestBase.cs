@@ -104,7 +104,7 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
         return session;
     }
 
-    protected static (string Title, string Note, string Button) Bar(IRenderedFragment page) => (page.Find(".piu-importbar .words > b").TextContent, NoteOf(page), page.Find(".piu-importbar button").TextContent.Trim());
+    protected static (string Title, string Note, string Button) Bar(IRenderedFragment page) => (page.Find(".piu-importbar .words > b").TextContent, NoteOf(page), page.Find(".piu-importbar .piu-btn").TextContent.Trim());
 
     private static string NoteOf(IRenderedFragment page) => page.Find(".piu-importbar .words > small > span:not([data-sn-offline])").TextContent.Trim();
 
@@ -120,7 +120,7 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
 
     protected static string ShownAt(IRenderedFragment page) => page.Find(".piu-skyline").GetAttribute("data-at")!;
 
-    protected static Task PressAsync(IRenderedFragment page, string where = ".piu-importbar button") => page.Find(where).ClickAsync(new MouseEventArgs());
+    protected static Task PressAsync(IRenderedFragment page, string where = ".piu-importbar .piu-btn") => page.Find(where).ClickAsync(new MouseEventArgs());
 
     protected static Task EnterAsync(IRenderedFragment page) => PressAsync(page, ".sn-login > .go .piu-btn");
 

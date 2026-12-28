@@ -1,0 +1,26 @@
+@using Microsoft.Extensions.Options
+@using ScoreTracker.OfficialMirror.Wiring
+@using ScoreTracker.Web.Services
+@inject IOptions<PiuGameConfiguration> OfficialSites
+
+<ol class="how">
+    <li>
+        @L["Import Manual Step 1"]
+        <div class="pages">
+            <NumberField T="int" Label="@L["From page"]" Min="1" Value="_from" ValueChanged="page => _from = page" />
+            <NumberField T="int" Label="@L["To page"]" Min="1" Placeholder="@L["The last"]" Value="_to" ValueChanged="page => _to = page" />
+        </div>
+    </li>
+    <li>@Sentences.Ended(L["Copy the script"], L)<div><CopyButton Size="LibrarySize.Small" Label="@L["Copy the script"]" Said="@L["Copied. Paste it into the console."]" Text="@PiuGameConsoleScript.For(OfficialSites.Value.BaseUrlFor(Mix), _from ?? 1, _to)" /></div></li>
+    <li>@L["Signed in on {0}, paste it into the browser’s console (F12). It downloads a CSV of your scores. Ad blockers can break it.", Site]</li>
+    <li>@L["Upload that file under A spreadsheet of scores."]</li>
+</ol>
+
+@code {
+    private int? _from = 1;
+    private int? _to;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public string Site { get; set; } = "";
+}

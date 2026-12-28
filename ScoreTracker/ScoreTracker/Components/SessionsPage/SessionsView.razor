@@ -63,6 +63,8 @@ else
 
     [Parameter] public EventCallback OnImport { get; set; }
 
+    [Parameter] public EventCallback OnOptions { get; set; }
+
     [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
 
     private bool IsBusy => Run != null || Said == null && Answers.Import is { IsRunning: true };
@@ -72,7 +74,7 @@ else
     private EventCallback<Story> Tells => OnShow.HasDelegate ? EventCallback.Factory.Create<Story>(this, story => _story!.Open(story)) : default;
 
     private RenderFragment? TheBar => Answers.Import is not { } import ? null
-        : @<SessionsImport Last="import" Says="Says!" Step="Run?.Step" IsBusy="IsBusy" NamesItsMix="Run == null && Answers.Skyline.Mix != import.Mix" OnImport="OnImport" />;
+        : @<SessionsImport Last="import" Says="Says!" Step="Run?.Step" IsBusy="IsBusy" NamesItsMix="Run == null && Answers.Skyline.Mix != import.Mix" OnImport="OnImport" OnOptions="OnOptions" />;
 
     private static RenderFragment AtFirst => @<SessionsLogin />;
 }

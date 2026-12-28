@@ -173,7 +173,7 @@ else
 
     private void GoToUpload()
     {
-        Nav.NavigateTo("/UploadPhoenixScores");
+        Nav.NavigateTo("/UploadPhoenixScores", forceLoad: true);
     }
 
     private async Task Press(Task<ImportStartOutcome?> start)

@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Domain.Events;
@@ -7,6 +8,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Commands;
+using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
@@ -32,6 +34,8 @@ public enum ImportPlace
 
 public sealed record KeptLogin(bool IsKept, string Words);
 
+public sealed record TwinAccount(Guid Id, string GameTag);
+
 public sealed class ScoreImport(
     IMediator mediator,
     ICurrentUserAccessor currentUser,
@@ -46,6 +50,7 @@ public sealed class ScoreImport(
     private const string GameTagSetting = "GameTag";
     private const string CardSetting = "PhoenixScoreUpload__LastGameId";
     public const string CardTagSetting = "PhoenixScoreUpload__LastGameTag";
+    public const string CardsSetting = "PhoenixScoreUpload__GameCards";
     private const string ConsentSetting = "RememberPasswordConsent";
     private const string ConsentVersion = "1";
 
@@ -94,6 +99,12 @@ public sealed class ScoreImport(
 
     public GameCardRecord? Card { get; set; }
 
+    public TwinAccount? Twin { get; private set; }
+
+    public bool RunsOnAnotherMix { get; private set; }
+
+    public bool IsOutOfDeepScans { get; private set; }
+
     public int Imported { get; private set; }
 
     public bool HasTypedLogin => !string.IsNullOrWhiteSpace(Username) && !string.IsNullOrWhiteSpace(Password);
@@ -111,8 +122,8 @@ public sealed class ScoreImport(
         _place = place;
         var topic = UiTopics.User(currentUser.User.Id);
         return new Subscriptions(
-            hub.Subscribe<ImportStatusUpdatedEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : Task.CompletedTask),
-            hub.Subscribe<ImportStatusErrorEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : Task.CompletedTask),
+            hub.Subscribe<ImportStatusUpdatedEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : HearElsewhere(e.Status != Finished, onScreen)),
+            hub.Subscribe<ImportStatusErrorEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : HearElsewhere(false, onScreen)),
             hub.Subscribe<ImportStarted>(topic, e => place != ImportPlace.Menu && e.Mix == Mix ? onScreen(HearThatItRuns) : Task.CompletedTask),
             hub.Subscribe<ImportCredentialChanged>(topic, _ => onScreen(HearOfTheSavedLogin)));
     }
@@ -146,22 +157,54 @@ public sealed class ScoreImport(
         return settings.GetSetting(CardTagSetting);
     }
 
-    public async Task<ImportStartOutcome?> StartWithSavedLogin()
+    public async Task<IReadOnlyList<GameCardRecord>> ReadKeptCards()
+    {
+        return (await ReadAllKeptCards()).GetValueOrDefault(Mix!.Value) ?? [];
+    }
+
+    public async Task Choose(GameCardRecord card)
+    {
+        await settings.SetSetting(CardSetting, card.Id);
+        await settings.SetSetting(CardTagSetting, card.GameTag);
+        Twin = null;
+        if (string.IsNullOrWhiteSpace(card.GameTag)) return;
+        var twin = (await mediator.Send(new GetUsersByGameTagQuery(card.GameTag)))
+            .FirstOrDefault(user => user.Id != currentUser.User.Id);
+        if (twin != null) Twin = new TwinAccount(twin.Id, card.GameTag);
+    }
+
+    public async Task LookElsewhere()
+    {
+        var refusal = await mediator.Send(new GetImportRefusalQuery(currentUser.User.Id, Mix!.Value));
+        RunsOnAnotherMix = Stage != ImportStage.Running && refusal?.Outcome == ImportStartOutcome.AlreadyRunning;
+    }
+
+    public Task<ImportStartOutcome?> StartWithSavedLogin()
+    {
+        return StartWithSavedLogin(ImportKind.Standard);
+    }
+
+    public async Task<ImportStartOutcome?> StartWithSavedLogin(ImportKind kind)
     {
         if (!Begin()) return null;
         if (await device.Read() is { } saved)
-            return await Start(new StoredCredentialSource(saved.KeyId, saved.Ciphertext));
+            return await Start(new StoredCredentialSource(saved.KeyId, saved.Ciphertext), kind);
         await ReadSavedLogin();
         Stage = ImportStage.Ready;
         return null;
     }
 
-    public async Task<ImportStartOutcome?> StartWithTypedLogin()
+    public Task<ImportStartOutcome?> StartWithTypedLogin()
+    {
+        return StartWithTypedLogin(ImportKind.Standard);
+    }
+
+    public async Task<ImportStartOutcome?> StartWithTypedLogin(ImportKind kind)
     {
         if (!Begin()) return null;
         var (username, password) = (Username, Password);
         if (_place == ImportPlace.Sessions && !await KnowsTheCard(username, password)) return null;
-        var outcome = await Start(new TypedCredentialSource(username, password));
+        var outcome = await Start(new TypedCredentialSource(username, password), kind);
         if (outcome != ImportStartOutcome.Started) return outcome;
         if (Remembers) await KeepWhileItRuns(username, password);
         if (!IsAWidget && (username, password) == (Username, Password)) DropTypedLogin();
@@ -251,12 +294,12 @@ public sealed class ScoreImport(
 
     private void SayNothing()
     {
-        CouldNotUnlock = false;
+        CouldNotUnlock = IsOutOfDeepScans = false;
         Error = Refusal = null;
         Failure = null;
     }
 
-    private async Task<ImportStartOutcome?> Start(ImportCredentialSource login)
+    private async Task<ImportStartOutcome?> Start(ImportCredentialSource login, ImportKind kind)
     {
         var mix = Mix!.Value;
         var card = await settings.GetSetting(CardSetting) ?? "";
@@ -264,8 +307,12 @@ public sealed class ScoreImport(
         var recordsBroken = await brokenScores.AppliesTo(mix);
         try
         {
-            var result = await mediator.Send(new StartOfficialImportCommand(login, mix, card, cardTag, recordsBroken,
-                ChecksLogin: !IsAWidget));
+            var result = kind == ImportKind.Standard
+                ? await mediator.Send(new StartOfficialImportCommand(login, mix, card, cardTag, recordsBroken,
+                    ChecksLogin: !IsAWidget))
+                : Told(await mediator.Send(new StartImportCheckCommand(login, mix, card, cardTag,
+                    kind == ImportKind.DeepScan, recordsBroken, ChecksLogin: !IsAWidget)));
+            if (result == null) return null;
             if (result.Outcome == ImportStartOutcome.Started) await TellThatItRuns(mix);
             else Refuse(result);
             return result.Outcome;
@@ -277,14 +324,32 @@ public sealed class ScoreImport(
         }
     }
 
+    private ImportStartResult? Told(ImportCheckStartResult check)
+    {
+        IsOutOfDeepScans = check.Outcome == ImportCheckStartOutcome.NoDeepScansLeft;
+        if (IsOutOfDeepScans) Stage = ImportStage.Ready;
+        return check.Outcome switch
+        {
+            ImportCheckStartOutcome.Started => new ImportStartResult(ImportStartOutcome.Started),
+            ImportCheckStartOutcome.CredentialUnlockFailed => new ImportStartResult(ImportStartOutcome.CredentialUnlockFailed),
+            ImportCheckStartOutcome.InvalidCredentials => new ImportStartResult(ImportStartOutcome.InvalidCredentials),
+            ImportCheckStartOutcome.AlreadyRunning => new ImportStartResult(ImportStartOutcome.AlreadyRunning),
+            ImportCheckStartOutcome.CoolingDown => new ImportStartResult(ImportStartOutcome.CoolingDown, check.RetryAfter),
+            _ => null
+        };
+    }
+
     private async Task<bool> KnowsTheCard(string username, string password)
     {
-        if (!string.IsNullOrWhiteSpace(await settings.GetSetting(CardSetting))) return true;
         try
         {
             if (Cards.Count == 0)
             {
-                Cards = await CardsOf(username, password);
+                var found = await CardsOf(username, password);
+                if (found.Count > 0) await KeepCards(found);
+                var kept = await settings.GetSetting(CardSetting);
+                if (found.Any(card => card.Id == kept)) return true;
+                Cards = found;
                 Card = Cards.FirstOrDefault(card => card.IsActive) ?? Cards.FirstOrDefault();
                 if (Cards.Count > 1)
                 {
@@ -293,9 +358,7 @@ public sealed class ScoreImport(
                 }
             }
 
-            if (Card is not { } picked) return true;
-            await settings.SetSetting(CardSetting, picked.Id);
-            await settings.SetSetting(CardTagSetting, picked.GameTag);
+            if (Card is { } picked) await Choose(picked);
             return true;
         }
         catch (InvalidCredentialException e) when (e.InnerException is not HttpRequestException)
@@ -320,6 +383,20 @@ public sealed class ScoreImport(
         {
             return [];
         }
+    }
+
+    private async Task KeepCards(IReadOnlyList<GameCardRecord> found)
+    {
+        var all = await ReadAllKeptCards();
+        all[Mix!.Value] = found;
+        await settings.SetSetting(CardsSetting, JsonSerializer.Serialize(all));
+    }
+
+    private async Task<Dictionary<MixEnum, IReadOnlyList<GameCardRecord>>> ReadAllKeptCards()
+    {
+        return await settings.GetSetting(CardsSetting) is { Length: > 0 } kept
+            ? JsonSerializer.Deserialize<Dictionary<MixEnum, IReadOnlyList<GameCardRecord>>>(kept)!
+            : [];
     }
 
     private static bool IsOutOfReach(Exception e)
@@ -430,6 +507,13 @@ public sealed class ScoreImport(
     private bool HearsOf(MixEnum mix)
     {
         return _place == ImportPlace.Menu || mix == Mix;
+    }
+
+    private Task HearElsewhere(bool isRunning, Func<Func<Task>, Task> onScreen)
+    {
+        if (_place != ImportPlace.Sessions || RunsOnAnotherMix == isRunning) return Task.CompletedTask;
+        RunsOnAnotherMix = isRunning;
+        return onScreen(() => Task.CompletedTask);
     }
 
     private Task Hear(ImportStatusUpdatedEvent news)

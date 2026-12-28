@@ -26,14 +26,12 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void ShowsNothingBeforeAPlayersFirstImport()
     {
         Assert.Empty(Render(null).FindAll("[data-testid=import-result-strip]"));
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void ASuccessfulImportPrintsItsScoreCount()
     {
         var strip = Render(Attempt(ImportOutcome.Completed, TimeSpan.FromMinutes(2), 37));
@@ -51,7 +49,6 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void APiuGameFailureNamesPiuGameAndOffersARetry()
     {
         var strip = Render(Attempt(ImportOutcome.PiuGameError, TimeSpan.FromMinutes(2)));
@@ -61,7 +58,6 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void ARejectedSignInSaysSoRatherThanBlamingAnOutage()
     {
         var refused = Render(Attempt(ImportOutcome.CredentialRejected, TimeSpan.FromSeconds(20)))
@@ -74,7 +70,6 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void OurOwnFailureOwnsItRatherThanNamingPiuGame()
     {
         var strip = Render(Attempt(ImportOutcome.PiuScoresError, TimeSpan.FromSeconds(41)));
@@ -85,7 +80,6 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void ARunThatNeverReportedBackIsItsOwnState()
     {
         var strip = Render(Attempt(null));
@@ -97,7 +91,6 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void TheRetryIsHiddenWhenThePageCannotImport()
     {
         var strip = Render(Attempt(ImportOutcome.PiuGameError, TimeSpan.FromMinutes(2)), canRetry: false);
@@ -106,7 +99,6 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-004")]
     public void ASuccessDoesNotShout()
     {
         var strip = Render(Attempt(ImportOutcome.Completed, TimeSpan.FromMinutes(2), 5));

@@ -307,7 +307,7 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
     [Fact]
     [Trait("Verifies", "SESSIMP-009")]
     [Trait("Verifies", "IMPORT-006")]
-    public async Task ACardThatIsKeptIsReadWithoutAskingTheSiteForTheOthers()
+    public async Task ACardThatIsKeptIsReadWithoutAskingForAPickAndTheOthersAreRemembered()
     {
         Cards = Two;
         (Settings["PhoenixScoreUpload__LastGameId"], Settings["PhoenixScoreUpload__LastGameTag"]) = ("2", "FIVEALT");
@@ -317,7 +317,23 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
         await EnterAsync(page);
 
         Mediator.Verify(m => m.Send(It.Is<StartOfficialImportCommand>(c => c.CardId == "2"), It.IsAny<CancellationToken>()), Times.Once);
-        Mediator.Verify(m => m.Send(It.IsAny<GetGameCardsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Contains("FIVEMAIN", Settings["PhoenixScoreUpload__GameCards"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-009")]
+    [Trait("Verifies", "IMPORT-006")]
+    public async Task AKeptCardThatIsNotOnThisAccountIsAskedForAsIfNoneWereKept()
+    {
+        Cards = Two;
+        (Settings["PhoenixScoreUpload__LastGameId"], Settings["PhoenixScoreUpload__LastGameTag"]) = ("9", "SOMEBODY");
+        var page = Live();
+        await TypeAsync(page);
+
+        await EnterAsync(page);
+
+        Assert.Equal("Choose a game card, then press Import again.", page.Find(".sn-login > .ask").TextContent);
+        NothingWasStarted();
     }
 
     [Theory]

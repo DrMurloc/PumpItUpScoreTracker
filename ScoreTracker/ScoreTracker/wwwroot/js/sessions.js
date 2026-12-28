@@ -1,6 +1,7 @@
 (() => {
   const page = document.querySelector('.sn-page'), TOP = '[data-sn-top]', FIRST = '[data-sn-first]', STRIP = '.piu-strip', PLAY = '[data-sn-play]', STOP = '[data-sn-stop]', PLAYS = '[data-sn-plays]', CARD = '.piu-sessioncard', TOWER = '.piu-skyline button.tower', ASKS = `${TOWER}, .sn-tile, .piu-built`, STORY = '[data-sn-story]';
   const FASTEST = 70, SLOWEST = 260, ALL_OF_IT = 4200, A_LOOK_AT_THE_LAST = 1200;
+  const OPTIONS = 'options', here = new URL(location.href); if (here.searchParams.has(OPTIONS)) { here.searchParams.delete(OPTIONS); history.replaceState(history.state, '', here); }
   const topOf = part => part.closest(TOP), skyOf = strip => document.getElementById(strip.dataset.moves), shownIn = strip => +strip.dataset.holds, listOf = (part, name) => JSON.parse(part.dataset[name]);
 
   const follow = (strip, at) => {
@@ -32,6 +33,7 @@
   let already = null;
   const goOnReading = () => { const next = already && seenIn(already.part)[already.many]; if (next) { already = null; (next.matches('.piu-built') ? next : next.querySelector('.name')).focus({ preventScroll: true }); } };
   page.addEventListener('click', ({ target }) => {
+    if (target.closest(`${FIRST} [data-sn-options]`)) { location.assign(`${location.pathname}?${OPTIONS}=open`); return; }
     const card = target.closest(CARD); if (card) { if (card.closest(FIRST)) location.assign(addressOf(card.dataset.session)); else scrollTo({ top: 0, behavior: motion() }); }
     const jump = target.closest('[data-sn-jump]'); if (jump) { const to = jump.dataset.snJump, place = page.querySelector(to ? `[data-sn-card=${to}]` : PLAYS); place.focus({ preventScroll: true }); place.scrollIntoView({ block: to ? 'center' : 'start', behavior: motion() }); }
     const part = target.closest('[data-sn-more]')?.closest('.sn-part'); if (part) already = { part, many: seenIn(part).length };
