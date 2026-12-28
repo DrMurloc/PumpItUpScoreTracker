@@ -600,6 +600,33 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData("Peru", new[] { "Chile", "Peru", "Spain" }, "Peru")]
+    [InlineData("Peru", new[] { "Chile", "Spain" }, null)]
+    [InlineData(null, new[] { "Chile", "Spain" }, null)]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-002")]
+    public void RegionIsYourOwnCountryAndNoneYouAreAGuestOf(string? country, string[] memberOf, string? region)
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, FeatureState.Live);
+        var me = Guid.NewGuid();
+        var signedInBefore = new User(me, Name.From("ME"), true, null, new Uri("https://example.invalid/me.png"), "Chile");
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        CurrentUser.SetupGet(c => c.User).Returns(signedInBefore);
+        _readers.Setup(u => u.GetUser(me, It.IsAny<CancellationToken>())).ReturnsAsync(signedInBefore with { Country = country });
+        _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(memberOf.Select(name =>
+                new CommunityOverviewRecord(name, CommunityPrivacyType.Public, 50, true, Guid.NewGuid())).ToArray());
+
+        var dialog = RenderDialog(MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.Region);
+
+        dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-empty']")));
+        Assert.Equal(region == null, dialog.Find("[data-testid='cld-scope-Region']").HasAttribute("disabled"));
+        var asked = _mediator.Invocations.Select(i => i.Arguments[0]).OfType<GetPhoenixRecordsForCommunityQuery>()
+            .Select(q => q.CommuityName.ToString()).Where(name => name != "World");
+        Assert.Equal(region == null ? [] : new[] { region }, asked);
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTLB-001")]
     public void AnUnflaggedChartShowsNoLimboChipAtAll()

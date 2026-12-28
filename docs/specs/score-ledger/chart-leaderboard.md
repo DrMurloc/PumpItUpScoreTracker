@@ -27,8 +27,8 @@ shown at all where they are not available.
 | Chip | Label | Available when |
 |---|---|---|
 | World | "World" | always |
-| Region | "Region" | the viewer is signed in and belongs to a country community |
-| Community | "Community" | the viewer is signed in and belongs to at least one community other than World and the country communities |
+| Region | "Region" | the viewer is signed in, has a country and is a member of its community |
+| Community | "Community" | the viewer is signed in and belongs to at least one community other than World and the places (see PLACE-001) |
 | Rivals | "Rivals" | the viewer is signed in and has at least one rival on the mix |
 | Peers | "Peers" where the PUMBILITY peers board is available (see CHARTLB-005), "Competitive Peers" everywhere else | the chart is of a type the mix keeps in Singles or Doubles (see CATALOG-008), and the viewer is signed in or the host names the player whose peers to show |
 | Official board | "Official board" | the mix has official boards: Phoenix and Phoenix 2 |
@@ -40,6 +40,12 @@ shown at all where they are not available.
 - **THEN** World and Official board can be chosen
 - **AND** Region, Community, Rivals and Competitive Peers are greyed
 - **AND** there is no Lowest Passing chip
+
+#### Scenario: a guest of another country
+- **GIVEN** PlayerOne lives in Peru and is a guest of Spain, and PlayerTwo has no country and is a guest of Spain
+- **WHEN** each opens Conflict S20's leaderboard and looks for Region
+- **THEN** PlayerOne's Region ranks Peru
+- **AND** PlayerTwo's Region is greyed
 
 #### Scenario: a co-op chart
 - **GIVEN** PlayerOne is signed in
@@ -66,7 +72,7 @@ CATALOG-002) they hold no rows.
 | Board | A public player's best is on it when they are |
 |---|---|
 | World | in World (see CMTY-012) |
-| Region | a member of the viewer's country community (see CMTY-013) |
+| Region | a member of the community of the viewer's own country, never of one they are a guest of (see PLACE-005) |
 | Community | a member of the community picked (see CHARTLB-006) |
 | Rivals | one of the viewer's rivals, or the viewer (see CHARTLB-013) |
 | Competitive Peers | in World and a competitive peer on the chart's type (see RATING-009) |
@@ -100,7 +106,7 @@ the one the table gives for that source.
 | Competitive level | Competitive Peers |
 | PUMBILITY peers | PUMBILITY peers |
 | World | World |
-| A country community | Region |
+| A country | Region |
 | Any other community | Community, on that community |
 
 #### Scenario: a community source
@@ -126,8 +132,8 @@ board, and the chip MUST be the Competitive Peers board alone.
 - **THEN** the Competitive Peers board is shown with no row under the chips
 
 ### Requirement: CHARTLB-006 Picking a community
-On the Community board, a viewer who belongs to more than one community other than World and the country
-communities MUST find a row under the chips with one button per such community, the one shown lit, and choosing one
+On the Community board, a viewer who belongs to more than one community other than World and the places (see
+PLACE-001) MUST find a row under the chips with one button per such community, the one shown lit, and choosing one
 MUST rank that community's board; a viewer with only one MUST NOT find the row.
 
 #### Scenario: two communities
