@@ -1,0 +1,582 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@implements IDisposable
+@attribute [Says("The browser types, the page answers. The field knows nothing of the language a filter is written in: what a text means, what the list holds and what a press writes all come back from `Ask`. On a phone the first press lays it over the page.")]
+@attribute [AnswersKey("Enter, Tab", "Take the row that’s lit. With none lit, Enter runs the filter and Tab goes on.")]
+@attribute [AnswersKey("↑ ↓", "Light another row.")]
+@attribute [AnswersKey("← →", "In a grid that’s being walked through, the cell beside it. Otherwise they move the caret.")]
+@attribute [AnswersKey("Ctrl + Space", "Opens the list.")]
+@attribute [AnswersKey("Ctrl + Z", "One step back, one thing at a time.")]
+@attribute [AnswersKey("Escape", "Closes the list, or leads from the list of all fields back to it. What’s typed stays.")]
+@attribute [AnswersKey("Back", "Where it lies over the page, back to the page.")]
+@attribute [ReadsVariable("--list-from", "the caret", "Set around it: how far from its left edge the list hangs on a desk.")]
+@attribute [ReadsVariable("--list-wide", "46rem at most", "Set around it: how wide the list is there.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-filterfield" data-settles data-script="@Assets[LibraryFiles.Folder + LibraryFiles.FiltersScript]" data-bare="@Bare.When()" data-in-flow="@InFlow.When()" data-looks="@OnLook.HasDelegate.When()" data-hears="@RendererInfo.IsInteractive.When()"
+     data-puts="@_puts" data-put="@_put" data-answer="@_answer" @onfilterasked="Hearing" @onfilterasked:stopPropagation="true">
+    <div class="frame">
+        <div class="f-field"><div class="f-in">
+            <div class="f-scroll">
+                <div class="f-letters">
+                    @if (Now.Example is { } example)
+                    {
+                        <p class="f-like" aria-hidden="true">@InPlace(L["Try {0}"], @<code translate="no">@example</code>)</p>
+                    }
+                    <div class="f-ink" aria-hidden="true" translate="no"></div>
+                    <textarea rows="1" id="@($"{_id}-text")" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="@($"{_id}-list")" aria-describedby="@($"{_id}-line")" aria-label="@Label"
+                              spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" data-heard="0" value="@_first"></textarea>
+                </div>
+            </div>
+            <p class="f-folded" hidden aria-hidden="true" data-one="@L["{0} more line"]" data-many="@L["{0} more lines"]"></p>
+            <div class="f-own">
+                <IconButton Icon="IconName.Undo" Label="@L["One step back"]" Size="Size.Small" data-does="undo" data-local />
+                <span class="f-mine">
+                    <CopyButton IconOnly="true" Size="Size.Small" Label="@L["Copy this filter"]" Text="@Now.Text" />
+                    <IconButton Icon="IconName.Close" Label="@L["Clear"]" Size="Size.Small" data-does="clear" data-local />
+                </span>
+                @RunButton
+            </div>
+        </div></div>
+        <div class="f-line" data-dim="@((!Now.IsWhole).When())">
+            <span class="f-count" id="@($"{_id}-line")">@InWords(Now.Count)</span>
+            <div class="f-tell" data-wrong="@((Now.Wrong != null).When())">
+                @if (Now.Words.Count > 0)
+                {
+                    <p class="f-words">@foreach (var (word, at) in Now.Words.Select((word, at) => (word, at))) {@if (at > 0) {<i> · </i>}<span>@if (word.Label.Length > 0) {<i>@word.Label@(word.Value.Length > 0 ? ":" : "")</i>@(" ")}@word.Value</span>}@if (!IsFilling) {@Joiners}</p>
+                }
+                @if (Now.Wrong is { } wrong)
+                {
+                    <div class="f-wrong" role="alert">@IconArt.Draw(IconName.Wrong)<p>@Said(wrong.Says)</p>@Presses(wrong.Mends)</div>
+                }
+                else if (_did != null)
+                {
+                    <div class="f-did">@IconArt.Draw(IconName.Done)<p>@Did(_did)</p><span class="f-mends"><button type="button" class="f-mend" data-does="undo" data-local>@IconArt.Draw(IconName.Undo)<span>@L["Take it back"]</span></button></span></div>
+                }
+                else if (Now.Note is { } note)
+                {
+                    <div class="f-note">@IconArt.Draw(IconName.Info)<p>@Said(note.Says)</p>@Presses(note.Mends)</div>
+                }
+            </div>
+            <span class="f-empties"><IconButton Icon="IconName.Close" Label="@L["Clear"]" Size="Size.Small" data-does="clear" data-local /></span>
+            @if (End != null)
+            {
+                <div class="f-end">@End</div>
+            }
+        </div>
+        @if (Along != null)
+        {
+            <div class="f-along">@Along</div>
+        }
+        @if (Now.List is { } list && Now.Facts == null)
+        {
+            <div class="f-list" data-shape="@list.Shape.Name()" data-few="@IsShort(list).When()" data-narrowed="@list.Offers.Any(IsNarrowedDown).When()" data-pressed="@((list.Parts.Count > 0).When())">
+                @Top(list)
+                @if (list.Groups.Count > 0)
+                {
+                    <div class="f-rows" role="listbox" id="@($"{_id}-list")" aria-label="@L["What fits here"]" aria-multiselectable="@(IsFilling ? "true" : null)">@RowsOf(list)</div>
+                }
+            </div>
+        }
+        @if (Now.Facts is { } facts)
+        {
+            @AllFields(facts)
+        }
+        <div class="f-bar">
+            <Button Icon="IconName.Close" data-does="close" data-local>@L["Close"]</Button>
+            <IconButton Icon="IconName.Undo" Kind="Kind.Secondary" Label="@L["One step back"]" ShowsName="false" data-does="undo" data-local />
+            @RunButton
+        </div>
+        <p class="piu-hide" role="status">@_ran</p>
+    </div>
+</div>
+
+@code {
+    private const int MostRecent = 3;
+    private const int MostMends = 3;
+    private const int WithoutTheCondition = -1;
+    private const int MostWithWords = 4;
+
+    private static readonly FilterHelp Nothing = new("", []);
+
+    private readonly string _id = $"filter-{Guid.NewGuid():N}"[..15];
+    private readonly Echoes<string> _echoes = new();
+    private readonly List<string> _recent = [];
+
+    private string _first = "";
+    private string _text = "";
+    private string _put = "";
+    private string _counted = "";
+    private string? _answer;
+    private string? _search;
+    private string? _opened;
+    private string? _ran;
+    private string? _looked;
+    private int _puts;
+    private int _number;
+    private int _answers;
+    private int _at;
+    private bool _isIn;
+    private FilterHelp? _help;
+    private FilterQuestion _question = new("", null);
+    private IReadOnlyList<FilterPiece>? _did;
+    private CancellationTokenSource? _asking;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the field shows for a text. A newer question cancels the older one’s token.")]
+    public Func<FilterQuestion, CancellationToken, Task<FilterHelp>> Ask { get; set; } = null!;
+
+    [Parameter]
+    [Says("The filter. A new one from the page stands there at once, also while somebody is in the field.")]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Its name to a screen reader: “Filter charts”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("On a page that has the number, the filter in words and the button itself. Over the page they’re there all the same.")]
+    public bool Bare { get; set; }
+
+    [Parameter]
+    [Says("The list takes room of its own, in a dialog.")]
+    public bool InFlow { get; set; }
+
+    [Parameter]
+    [Says("The button’s words for a number of charts. Without it: “Show 449 charts”.")]
+    public Func<int, string>? Action { get; set; }
+
+    [Parameter]
+    [Says("The `Id` of the Dialog behind “How to filter”. Without it that row isn’t there.")]
+    public string? Guide { get; set; }
+
+    [Parameter]
+    [Says("Between the line and the list while it lies over the page: a `LevelMap` with `Slim`.")]
+    public RenderFragment? Along { get; set; }
+
+    [Parameter]
+    [Says("At the end of its line: the page’s own tools.")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("Every text, before it’s asked about: what was typed, and what the field or a press wrote.")]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    [Says("Enter or its button ran the filter, or somebody has left and what’s finished is another filter than before.")]
+    public EventCallback<FilterRun> OnRun { get; set; }
+
+    [Parameter]
+    [Says("The filter a row would make, once the mouse rests on it or the arrow keys have lit it, and nothing afterwards.")]
+    public EventCallback<string?> OnLook { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private FilterHelp Now => _help ?? Nothing;
+
+    private EventCallback<FilterAskedEventArgs> Hearing => EventCallback.Factory.Create<FilterAskedEventArgs>(this, HearAsync);
+
+    private IReadOnlyList<FilterMend> Mends => (Now.Wrong?.Mends ?? (_did == null ? Now.Note?.Mends : null) ?? []).Take(MostMends).ToArray();
+
+    private bool IsFilling => Now.List is { Parts.Count: 0 } list && list.Offers.Any(offer => offer.IsTicked == true) && list.Offers.Any(offer => offer.IsTicked == false);
+
+    [Says("For a page’s own button: runs what stands there. False when it doesn’t run, and then the field says why and has the caret.")]
+    public async Task<bool> RunAsync()
+    {
+        if (!await AskAsync(new FilterQuestion(_text, _question.Caret) { Wish = FilterWish.Run, Finger = _question.Finger, Recent = _recent })) return false;
+        if (Now.IsWhole) await RunsAsync();
+        else Tell(goesOn: true);
+        StateHasChanged();
+        return Now.IsWhole;
+    }
+
+    public void Dispose() => _asking?.Cancel();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!_echoes.IsNews(Value)) return;
+        if (_puts++ == 0) _first = Value;
+        (_text, _put, _number, _did, _ran, _search, _opened) = (Value, Value, 0, null, null, null, null);
+        if (!await AskAsync(new FilterQuestion(Value, _isIn ? Value.Length : null) { Wish = _isIn ? FilterWish.Next : FilterWish.Fits, Finger = _question.Finger, Recent = _recent })) return;
+        _counted = Now.Whole;
+        Tell();
+    }
+
+    private async Task HearAsync(FilterAskedEventArgs asked)
+    {
+        if (asked.Put != _puts) return;
+        if (asked.Looks != null)
+        {
+            await LookAsync(asked.Looks);
+            return;
+        }
+
+        var mended = asked.Mended is { } which ? MendAt(which) : null;
+        var opens = asked.Fields == true && _search == null;
+        if (asked.Text != _text) (_did, _ran) = (mended?.Words, null);
+        if (asked.Fields != null) (_search, _opened) = (asked.Fields == true ? _search ?? WordAt(asked) : null, null);
+        (_number, _isIn) = (asked.Number, asked.Caret != null);
+        var told = SayAsync(asked.Text);
+        var isAnswered = await AskAsync(new FilterQuestion(asked.Text, asked.Caret)
+        {
+            Before = asked.Before, Pressed = asked is { From: { } from, To: { } to } ? new FilterPlace(from, to) : null, Wish = asked.Wish, Finger = asked.Finger,
+            Open = asked.Keeps && !opens ? Now.List?.Offers.Select(offer => offer.Id).ToArray() ?? [] : [], Recent = _recent, Search = _search, Opened = _opened
+        });
+        if (isAnswered) await (asked.Wish == FilterWish.Run && Now.IsWhole ? RunsAsync(RunBy.Enter) : asked.Leaves ? LeaveAsync(asked) : HearWhatItWroteAsync());
+        if (isAnswered && asked is { Wish: FilterWish.Run, IsLaid: true } && Now.IsWhole) _isIn = false;
+        await told;
+    }
+
+    private Task HearWhatItWroteAsync()
+    {
+        Tell();
+        return SayAsync(TextAfter(Now));
+    }
+
+    private async Task RunsAsync(RunBy? by = null)
+    {
+        var kept = TextAfter(Now);
+        Tell(ran: true);
+        _counted = kept;
+        _ran = InNumbers(Now.Count);
+        if (!string.IsNullOrWhiteSpace(kept)) Remember(kept);
+        await SayAsync(kept);
+        if (by is { } how) await OnRun.InvokeAsync(new FilterRun(kept, Now.Count, how));
+    }
+
+    private async Task LeaveAsync(FilterAskedEventArgs asked)
+    {
+        var (whole, count) = (Now.Whole, Now.Count);
+        if (asked.IsLaid && !Now.IsWhole && asked.Text.StartsWith(whole, StringComparison.Ordinal))
+        {
+            if (!await AskAsync(new FilterQuestion(whole, null) { Finger = asked.Finger, Recent = _recent })) return;
+            Tell(from: asked.Text);
+            await SayAsync(whole);
+        }
+        else
+        {
+            Tell();
+        }
+
+        if (whole == _counted) return;
+        _counted = whole;
+        await OnRun.InvokeAsync(new FilterRun(whole, count, RunBy.Left));
+    }
+
+    private Task SayAsync(string text)
+    {
+        if (text == _text) return Task.CompletedTask;
+        _text = text;
+        _echoes.Tell(text);
+        return ValueChanged.InvokeAsync(text);
+    }
+
+    private async Task<bool> AskAsync(FilterQuestion question)
+    {
+        _asking?.Cancel();
+        var asking = _asking = new CancellationTokenSource();
+        _question = question;
+        try
+        {
+            var help = await Ask(question, asking.Token);
+            if (asking != _asking) return false;
+            _help = help;
+            return true;
+        }
+        catch (OperationCanceledException) when (asking.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
+
+    private void Tell(bool ran = false, bool goesOn = false, string? from = null)
+    {
+        var (was, now) = (from ?? _question.Text, TextAfter(Now));
+        var change = TextChange.Between(was, now);
+        var caret = Now.Writes?.Caret ?? (was == now ? null : now.Length);
+        _at = caret ?? _question.Caret ?? now.Length;
+        _answer = new AnswerInScript(++_answers, _puts, _number, _at, AnswerInScript.InksOf(Now.Pieces), Now.Ahead, Now.Wrong?.At.Select(place => new[] { place.From, place.To }).ToArray() ?? [])
+        {
+            From = was == now ? null : change.From, Cut = was == now ? null : change.Cut, Letters = was == now ? null : change.Letters, Caret = caret, Lit = Now.List?.Lit, Ran = ran ? true : null, GoesOn = goesOn ? true : null
+        }.Write();
+    }
+
+    private Task AskAgainAsync() => AnswerAgainAsync(AskAsync(_question with { Before = null, Open = [], Search = _search, Opened = _opened }));
+
+    private async Task AnswerAgainAsync(Task<bool> asked)
+    {
+        if (await asked) Tell();
+    }
+
+    private Task SearchAsync(string words)
+    {
+        (_search, _opened) = (words, null);
+        return AskAgainAsync();
+    }
+
+    private Task OpenAsync(string? field)
+    {
+        _opened = _opened == field ? null : field;
+        return AskAgainAsync();
+    }
+
+    private Task OpenTheFirstAsync() => Now.Facts?.Groups.SelectMany(group => group.Facts).FirstOrDefault() is { } first && first.Name != _opened ? OpenAsync(first.Name) : Task.CompletedTask;
+
+    private async Task LookAsync(string id)
+    {
+        var inside = Now.Facts?.Groups.SelectMany(group => group.Facts).Select(fact => fact.Inside).FirstOrDefault(each => each != null);
+        var offer = new[] { Now.List, inside?.Signs, inside?.Values }.OfType<FilterOffers>().SelectMany(list => list.Offers).FirstOrDefault(each => each.Id == id);
+        var filter = offer?.Count == null ? null : offer.Takes?.Text;
+        if (filter == _looked) return;
+        _looked = filter;
+        await OnLook.InvokeAsync(filter);
+    }
+
+    private void Remember(string filter)
+    {
+        _recent.Remove(filter);
+        _recent.Insert(0, filter);
+        if (_recent.Count > MostRecent) _recent.RemoveAt(MostRecent);
+    }
+
+    private FilterMend? MendAt(int which) => which == WithoutTheCondition ? Now.List?.Without : Mends.ElementAtOrDefault(which);
+
+    private string WordAt(FilterAskedEventArgs asked)
+    {
+        if (Now.List?.Shape != FilterShape.Fields || asked.Caret is not { } caret) return "";
+        var before = asked.Text[..Math.Clamp(caret, 0, asked.Text.Length)];
+        return before[(before.Length - before.Reverse().TakeWhile(char.IsLetterOrDigit).Count())..];
+    }
+
+    private static string TextAfter(FilterHelp help) => help.Writes?.Text ?? help.Text;
+
+    private static string? SideOf(ChartTypeCategory? side) => side switch
+    {
+        ChartTypeCategory.Single => "s",
+        ChartTypeCategory.Double => "d",
+        ChartTypeCategory.CoOp => "coop",
+        _ => null
+    };
+
+    private static bool IsNarrowedDown(FilterOffer offer) => offer.Found.Count > 0 || offer.Main.Any(piece => piece.IsTyped);
+
+    private static bool IsShort(FilterOffers list) => list.Shape == FilterShape.Chips && list.Offers.Count() <= MostWithWords && list.Offers.Any(offer => offer.Says != null);
+
+    private static string LettersOf(IEnumerable<FilterPiece> pieces) => string.Concat(pieces.Select(piece => piece.Text));
+
+    private string InNumbers(int charts) => L[charts == 1 ? "{0} chart" : "{0} charts", charts.ToString("N0")];
+
+    private string OnTheButton => Action?.Invoke(Now.Count) ?? L[Now.Count == 1 ? "Show {0} chart" : "Show {0} charts", Now.Count.ToString("N0")].Value;
+
+    private static RenderFragment InPlace(LocalizedString sentence, RenderFragment what)
+    {
+        var around = sentence.Value.Split("{0}", 2);
+        return @<text>@around[0]@what@(around.Length > 1 ? around[1] : "")</text>;
+    }
+
+    private static RenderFragment Bold(int number) => @<b>@number.ToString("N0")</b>;
+
+    private RenderFragment InWords(int charts) => InPlace(L[charts == 1 ? "{0} chart" : "{0} charts"], Bold(charts));
+
+    private RenderFragment RunButton => @<Button Kind="Kind.Primary" data-does="run" data-dim="@(Now.IsWhole ? null : "")">@OnTheButton</Button>;
+
+    private static RenderFragment Inked(IEnumerable<FilterPiece> pieces) => @<text>@foreach (var piece in pieces) {<span data-ink="@piece.Ink.Name()" data-side="@SideOf(piece.Side)" data-typed="@piece.IsTyped.When()">@piece.Text</span>}</text>;
+
+    private static RenderFragment Said(IReadOnlyList<FilterPiece> pieces)
+    {
+        var runs = new List<List<FilterPiece>>();
+        foreach (var piece in pieces)
+            if (runs.Count > 0 && runs[^1][0].Ink == FilterInk.Words == (piece.Ink == FilterInk.Words)) runs[^1].Add(piece);
+            else runs.Add([piece]);
+        return @<text>@foreach (var run in runs) {@if (run[0].Ink == FilterInk.Words) {@LettersOf(run)} else {<code translate="no">@Inked(run)</code>}}</text>;
+    }
+
+    private RenderFragment Did(IReadOnlyList<FilterPiece> words) => words.All(piece => piece.Ink != FilterInk.Words) ? InPlace(L["Changed to {0}"], Said(words)) : Said(words);
+
+    private RenderFragment Presses(IReadOnlyList<FilterMend> mends) => @<text>@if (mends.Count > 0) {<span class="f-mends">@foreach (var (mend, at) in mends.Take(MostMends).Select((mend, at) => (mend, at))) {<button type="button" class="f-mend" data-mend="@at" @attributes="Writes(new FilterText(mend.Text, mend.Text.Length))"><span>@Said(mend.Words)</span>@if (mend.Count is { } charts) {<small>@charts.ToString("N0")</small>}</button>}</span>}</text>;
+
+    private RenderFragment Joiners => @<text>@if (Now.Next.Count > 0) {<span class="f-next">@foreach (var offer in Now.Next) {<button type="button" class="f-join" translate="no" data-id="@offer.Id" data-tip="@offer.Says" aria-label="@Aloud(offer)" @attributes="PressOf(offer)">@Inked(offer.Main)</button>}</span>}</text>;
+
+    private Dictionary<string, object> Writes(FilterText to)
+    {
+        var change = TextChange.Between(TextAfter(Now), to.Text);
+        return new Dictionary<string, object> { ["data-takes"] = $"{change.From - _at} {change.Cut} {to.Caret - change.From - change.Letters.Length}", ["data-writes"] = change.Letters };
+    }
+
+    private Dictionary<string, object> PressOf(FilterOffer offer)
+    {
+        if (offer.IsAWay) return new Dictionary<string, object> { ["data-opens"] = offer.Opens == FilterOpens.Guide ? $"#{Guide}" : "" };
+        if (offer.Takes is not { } to) return new Dictionary<string, object> { ["data-off"] = "" };
+        var press = Writes(to);
+        if (offer.Then != FilterThen.GoesOn) press["data-then"] = offer.Then.Name();
+        return press;
+    }
+
+    private RenderFragment Top(FilterOffers list) => @<text>
+        @if (list.Parts.Count > 0)
+        {
+            <div class="f-parts" role="group" aria-label="@L["This condition"]">
+                @foreach (var part in list.Parts)
+                {
+                    <button type="button" class="f-part" translate="no" data-from="@part.From" data-to="@part.To" aria-pressed="@(part == list.Part ? "true" : "false")">@Inked(PiecesIn(part))</button>
+                }
+                @if (list.Without is { } without)
+                {
+                    <button type="button" class="f-part" data-out data-mend="@WithoutTheCondition" @attributes="Writes(new FilterText(without.Text, without.Text.Length))">@IconArt.Draw(IconName.Delete)<span>@L["Take it out"]</span>@if (without.Count is { } charts) {<small>@charts.ToString("N0")</small>}</button>
+                }
+            </div>
+        }
+        @if (HasAHead(list))
+        {
+            <div class="f-head" data-small="@((list.Shape == FilterShape.Fields && list.Hint.Count == 0 && !IsFilling).When())" data-says-it="@((Now.Wrong != null && list.Head.Any(piece => piece.Ink != FilterInk.Words)).When())" data-ends="@((IsFilling && Now.Next.Count > 0).When())">
+                <p>@if (list.Head.Count > 0) {<b>@Said(list.Head)</b>}@if (list.Hint.Count > 0) {<small>@Said(list.Hint)</small>}</p>
+                @if (IsFilling)
+                {
+                    @Joiners
+                }
+            </div>
+        }
+    </text>;
+
+    private bool HasAHead(FilterOffers list) => list.Hint.Count > 0 || IsFilling && Now.Next.Count > 0 || list.Head.Count > 0 && list.Groups.FirstOrDefault()?.Title == null;
+
+    private IEnumerable<FilterPiece> PiecesIn(FilterPlace part)
+    {
+        var at = 0;
+        foreach (var piece in Now.Pieces)
+        {
+            var (from, to) = (Math.Max(part.From, at), Math.Min(part.To, at + piece.Text.Length));
+            if (from < to) yield return piece with { Text = piece.Text[(from - at)..(to - at)] };
+            at += piece.Text.Length;
+        }
+    }
+
+    private RenderFragment RowsOf(FilterOffers list, bool areButtons = false)
+    {
+        var (groups, at) = (list.Groups.Select(group => group with { Offers = group.Offers.Where(offer => offer.Opens != FilterOpens.Guide || Guide != null).ToArray() }).Where(group => group.Offers.Count > 0).ToArray(), 0);
+        return @<text>
+            @foreach (var (group, number) in groups.Select((group, number) => (group, number)))
+            {
+                <div class="f-group" @key="number" role="group" aria-label="@group.Title" data-is="@KindOf(group, list)" data-two="@((group.Offers.Count(offer => offer.IsAWay) > 1).When())">
+                    @if (group.Title != null && !group.Offers.Any(offer => offer.IsWholeSide))
+                    {
+                        <p class="f-title">@group.Title</p>
+                    }
+                    <div class="f-grid" data-large="@((list.Shape == FilterShape.Signs && group.Offers.Any(offer => offer.IsLarge)).When())" style="@($"--cols:{group.Offers.Max(offer => offer.Place?.Column ?? 0) + 1}")">
+                        @foreach (var offer in group.Offers)
+                        {
+                            @Row(offer, list, areButtons ? null : at++)
+                        }
+                    </div>
+                </div>
+            }
+        </text>;
+    }
+
+    private RenderFragment Row(FilterOffer offer, FilterOffers list, int? at)
+    {
+        var look = LookOf(offer, list);
+        return at is { } place
+            ? @<div @key="offer.Id" class="f-row" role="option" id="@($"{_id}-r{place}")" aria-selected="false" aria-checked="@(offer.IsTicked is { } ticked ? ticked ? "true" : "false" : null)" @attributes="look">@Inside(offer, list)</div>
+            : @<button type="button" @key="offer.Id" class="f-row" @attributes="look">@Inside(offer, list)</button>;
+    }
+
+    private static string? KindOf(OfferGroup group, FilterOffers list) => group.Offers.Any(offer => offer.IsAWay) ? "ways" : group.Offers.Any(offer => offer.IsAField) ? "fields" : group.Offers.Any(offer => IsReady(offer, list)) ? "ready" : null;
+
+    private static bool IsReady(FilterOffer offer, FilterOffers list) => offer.IsLarge && list.Shape is (FilterShape.Fields or FilterShape.Rows);
+
+    private static string? LookNamed(FilterOffer offer, FilterOffers list) => offer.IsAWay ? "way" : offer.IsAField ? "field" : IsReady(offer, list) ? "ready" : offer.Main is [{ Ink: FilterInk.Joiner or FilterInk.Bracket }] ? "joiner" : null;
+
+    private bool HasATip(FilterOffer offer, FilterOffers list) => list.Shape == FilterShape.Chips && !IsShort(list) && offer.Says != null;
+
+    private Dictionary<string, object> LookOf(FilterOffer offer, FilterOffers list)
+    {
+        var look = PressOf(offer);
+        look["data-id"] = offer.Id;
+        look["aria-label"] = Aloud(offer);
+        if (LookNamed(offer, list) is { } name) look["data-is"] = name;
+        if (offer.IsTicked == true) look["data-on"] = "";
+        if (offer.LeadsNowhere) look["data-dim"] = "";
+        if (offer.IsWholeSide) look["data-whole"] = "";
+        if (SideOf(offer.Side) is { } side) look["data-side"] = side;
+        if (offer.Song != null) look["data-pictured"] = "";
+        if (HasATip(offer, list)) look["data-tip"] = offer.Says!;
+        if (list.Shape == FilterShape.Signs && offer.Place is { } place) look["style"] = $"--col:{place.Column + 1};--row:{place.Row + 1}";
+        return look;
+    }
+
+    private string Aloud(FilterOffer offer) => string.Join(", ", new[] { LettersOf(offer.Main).Trim(), offer.Name, offer.Says, offer.Count is { } charts ? InNumbers(charts) : null }.Where(words => !string.IsNullOrEmpty(words)));
+
+    private RenderFragment Inside(FilterOffer offer, FilterOffers list) => @<text>@if (offer.Song != null) {<Jacket Song="offer.Song" Size="ArtSize.Row" />}<span class="f-main" translate="@(offer.IsAWay ? null : "no")">@if (offer.IsAWay) {@IconArt.Draw(offer.Opens == FilterOpens.Guide ? IconName.Rules : IconName.Table)}@Inked(offer.Main)</span>@if (offer.Sample != null) {<span class="f-sample" translate="no">@offer.Sample</span>}@if (offer.Found.Count > 0) {<span class="f-found">@Inked(offer.Found)</span>}@if (offer.Name != null) {<span class="f-name">@offer.Name</span>}@if (offer.Says != null && !HasATip(offer, list)) {@Holds(offer.Says)}@if (offer.Group != null) {<span class="f-of">@offer.Group</span>}@if (offer.Count is { } charts) {<span class="f-n">@if (list.Shape == FilterShape.Rows && offer.Says == null) {@InWords(charts)} else {@Bold(charts)}</span>}</text>;
+
+    private static RenderFragment Holds(string says)
+    {
+        var end = says.IndexOf(". ", StringComparison.Ordinal);
+        return @<span class="f-says">@if (end < 0) {@says} else {@says[..end]<span class="f-rest">@says[end..]</span>}</span>;
+    }
+
+    private RenderFragment AllFields(FilterFacts facts) => @<div class="f-fields">
+        <div class="f-over">
+            <span class="f-shut"><IconButton Icon="IconName.Close" Label="@L["Close"]" ShowsName="false" data-does="fields-shut" data-local /></span>
+            <span class="f-back"><IconButton Icon="IconName.Back" Label="@L["Back to the list"]" ShowsName="false" data-does="fields-shut" data-local /></span>
+            <p class="f-on">@facts.On</p>
+            <TextField InputType="TextType.Search" Label="@L["Search the fields"]" Placeholder="@L["Name, meaning or value"]" Value="@(_search ?? "")" ValueChanged="SearchAsync" OnEnter="OpenTheFirstAsync" />
+            @if (facts.Groups.Count(group => group.Title != null) > 1)
+            {
+                <div class="f-goto" role="group" aria-label="@L["Go to"]">@foreach (var group in facts.Groups.Where(group => group.Title != null)) {<button type="button" class="piu-chip" data-goes-to="@group.Title" data-local>@group.Title</button>}</div>
+            }
+        </div>
+        <div class="f-all">
+            @foreach (var group in facts.Groups)
+            {
+                <section class="f-kind" data-of="@group.Title">
+                    @if (group.Title != null)
+                    {
+                        <p class="f-title">@group.Title</p>
+                    }
+                    @foreach (var fact in group.Facts)
+                    {
+                        @Fact(fact)
+                    }
+                </section>
+            }
+            @if (facts.Count == 0)
+            {
+                <p class="f-none" role="status">@L["No field for that yet."]</p>
+            }
+            @if (facts.Rest != null)
+            {
+                <p class="f-more">@facts.Rest</p>
+            }
+        </div>
+    </div>;
+
+    private RenderFragment Fact(FilterFact fact) => @<div @key="fact.Name" class="f-fact" data-open="@((fact.Inside != null).When())">
+        <button type="button" class="f-opens" aria-expanded="@(fact.Inside != null ? "true" : "false")" @onclick="() => OpenAsync(fact.Name)"><span class="f-main" translate="no">@fact.Name</span><span class="f-sample" translate="no">@fact.Sample</span>@if (fact.Why != null) {<span class="f-why">@fact.Why</span>}<span class="f-says">@fact.Holds</span>@if (fact.Lacking is { } lacking) {<span class="f-lacks">@L["{0} have none", lacking.ToString("N0")]</span>}@IconArt.Draw(IconName.Expand)</button>
+        @if (fact.Inside is { } inside)
+        {
+            <div class="f-inside">
+                @if (inside.Has < inside.Of)
+                {
+                    <p class="f-have"><span class="f-part-of" style="@FormattableString.Invariant($"--part:{100.0 * inside.Has / inside.Of:0.#}%")"></span><span>@L["{0} of {1} charts have one.", inside.Has.ToString("N0"), inside.Of.ToString("N0")]</span></p>
+                }
+                <p class="f-what">@L["Start with"]</p>
+                @Given(inside.Signs)
+                @if (inside.Values is { } values)
+                {
+                    <p class="f-what">@L["Or pick at once"]</p>
+                    @Given(values)
+                }
+                @if (inside.Lines.Count > 0)
+                {
+                    <div class="f-tips">@foreach (var line in inside.Lines) {<p>@Said(line)</p>}</div>
+                }
+            </div>
+        }
+    </div>;
+
+    private RenderFragment Given(FilterOffers offers) => @<div class="f-give" data-shape="@offers.Shape.Name()">@RowsOf(offers, areButtons: true)</div>;
+}
