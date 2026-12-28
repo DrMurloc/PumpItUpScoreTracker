@@ -309,6 +309,30 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-005")]
+    public async Task WordsSavedInTheMomentOfAnApprovalAreNeverListedWithIt()
+    {
+        var repository = BuildRepository();
+
+        for (var i = 0; i < 20; i++)
+        {
+            var read = await SaveTool(repository, $"Planner {i}", configure: t =>
+            {
+                t.Describe(t.Name, "What was read", null, new Uri("https://github.com/errlena/a-tool"));
+                t.RequestListing(makerHasDiscord: true);
+            });
+            var changed = (await repository.GetTool(read.Id))!;
+            changed.Describe(changed.Name, "What was not", null, changed.RepositoryUrl);
+            read.Approve(Now);
+
+            await Task.WhenAll(repository.Save(read), repository.Save(changed));
+
+            var stored = (await repository.GetTool(read.Id))!;
+            Assert.Equal(stored.Visibility == ToolVisibility.Public, stored.Description == "What was read");
+        }
+    }
+
+    [Fact]
     [Trait("Verifies", "PGSESS-006")]
     public async Task ALateSaveDoesNotPutSessionModeBack()
     {

@@ -155,7 +155,7 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
                 ? Encoding.GetEncoding(name.Trim('"'))
                 : Encoding.UTF8;
         }
-        catch (ArgumentException)
+        catch (Exception e) when (e is ArgumentException or NotSupportedException)
         {
             return Encoding.UTF8;
         }

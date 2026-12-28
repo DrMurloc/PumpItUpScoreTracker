@@ -59,7 +59,10 @@ internal sealed class EFToolRepository : IToolRepository
     public async Task Save(Tool tool, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        await Hold(database.Set<ToolEntity>().Where(t => t.Id == tool.Id), cancellationToken);
         await Write(database, tool, mayEnterSessionMode: false, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task<int> SaveUnlessConnected(Tool tool, CancellationToken cancellationToken = default)

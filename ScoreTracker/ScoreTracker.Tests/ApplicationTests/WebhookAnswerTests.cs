@@ -49,13 +49,17 @@ public sealed class WebhookAnswerTests
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
-    private sealed class Server(HttpStatusCode status, Stream body) : HttpMessageHandler
+    private sealed class Server(HttpStatusCode status, Stream body, string? contentType) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(status) { Content = new StreamContent(body) });
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var content = new StreamContent(body);
+            if (contentType != null) content.Headers.TryAddWithoutValidation("Content-Type", contentType);
+            return Task.FromResult(new HttpResponseMessage(status) { Content = content });
+        }
     }
 
-    private static WebhookDeliveryClient ThatAnswers(HttpStatusCode status, Stream body) => new(new HttpClient(new Server(status, body)), Options.Create(new CommunityToolsConfiguration()));
+    private static WebhookDeliveryClient ThatAnswers(HttpStatusCode status, Stream body, string? contentType = null) => new(new HttpClient(new Server(status, body, contentType)), Options.Create(new CommunityToolsConfiguration()));
 
     private static Task<WebhookDeliveryOutcome> Deliver(HttpStatusCode status, Stream body) => ThatAnswers(status, body).Post(Hook, "{}", "d-1", null, null, CancellationToken.None);
 
@@ -96,6 +100,19 @@ public sealed class WebhookAnswerTests
 
         Assert.Equal(passes, outcome.Succeeded);
         Assert.InRange(body.Given, 500, AFewBuffers);
+    }
+
+    [Theory]
+    [Trait("Verifies", "HOOKS-012")]
+    [InlineData("text/plain; charset=utf-7")]
+    [InlineData("text/plain; charset=made-up")]
+    [InlineData("text/plain; charset=\"utf-8\"")]
+    [InlineData("nonsense")]
+    public async Task AnyNameForItsLettersIsReadAsTheUsualOnes(string contentType)
+    {
+        var outcome = await ThatAnswers(HttpStatusCode.OK, new Answer($"\"{Secret}\""), contentType).Verify(Hook, WebhookSecrets.HashOf(Secret), null, null, CancellationToken.None);
+
+        Assert.True(outcome.Succeeded);
     }
 
     [Fact]
