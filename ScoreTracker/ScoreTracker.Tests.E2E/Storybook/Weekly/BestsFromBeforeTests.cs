@@ -83,6 +83,23 @@ public sealed class BestsFromBeforeTests(StorybookFixture storybook) : IClassFix
     }
 
     [Theory]
+    [Trait("Verifies", "WEEKPAGE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AKeyboardSeesWhichPlayerItIsOnInTheRowsAndAmongTheBestsFromBefore(Engine engine)
+    {
+        await OpenAsync(engine, 390, "&chart=s16");
+        await _page.Keyboard.PressAsync("Tab");
+
+        Assert.Equal(["row", "before"], (await _page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('.wk-boards [data-pos=now] :is(.piu-board > .row, .piu-earlier li)')].flatMap(line => [...line.querySelectorAll('a.piu-player')].filter(name => name.checkVisibility()).map(name => {
+                name.focus({ preventScroll: true });
+                return [name, line].filter(part => getComputedStyle(part).outlineStyle === 'solid').length === 1 ? line.matches('.row') ? 'row' : 'before' : `none on ${name.textContent}`;
+            }))
+            """)).Distinct());
+    }
+
+    [Theory]
     [Trait("Verifies", "WEEKPAGE-016")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

@@ -91,6 +91,7 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(12, nameof(WeekPage.Community), (string?)Http.Request.Query["community"]);
         builder.AddComponentParameter(18, nameof(WeekPage.Tab), (string?)Http.Request.Query["tab"]);
         builder.AddComponentParameter(19, nameof(WeekPage.OfTheMonth), (string?)Http.Request.Query["type"]);
+        builder.AddComponentParameter(20, nameof(WeekPage.Recorded), (string?)Http.Request.Query["recorded"]);
         builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
         builder.CloseComponent();
         builder.AddMarkupContent(14, "</div></main>");
@@ -98,6 +99,11 @@ public sealed class OpenWeekPage : ComponentBase
         {
             builder.OpenComponent<NotYetFeatured>(15);
             builder.AddComponentParameter(16, nameof(NotYetFeatured.Mix), mix);
+            builder.AddComponentRenderMode(new InteractiveServerRenderMode(prerender: false));
+            builder.CloseComponent();
+            builder.OpenComponent<RecordAScore>(21);
+            builder.AddComponentParameter(22, nameof(RecordAScore.Mix), mix);
+            builder.AddComponentParameter(23, nameof(RecordAScore.Theme), mix);
             builder.AddComponentRenderMode(new InteractiveServerRenderMode(prerender: false));
             builder.CloseComponent();
         }
@@ -113,7 +119,7 @@ public sealed class OpenWeekPage : ComponentBase
     {
         var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
         if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
-        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddHours(26.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
+        return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddMinutes(12 * 60 + 46.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
     }
 
     private WeekView FinishedOn(MixEnum mix)

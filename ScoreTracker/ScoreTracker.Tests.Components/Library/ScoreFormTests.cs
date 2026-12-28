@@ -82,6 +82,19 @@ public sealed class ScoreFormTests : ComponentTestBase
         Assert.Equal((2, "Plate or Broken"), (_saved.Count, form.Find("option.none").TextContent));
     }
 
+    [Fact]
+    public async Task DigitsAJapaneseKeyboardWritesInItsOwnWidthAreANumberToo()
+    {
+        var form = Draw();
+        await TypeAsync(form, "\uff19\uff18\uff16");
+        Assert.Equal("Save 986,000", ButtonOf(form));
+        await TypeAsync(form, "\uff19\uff18\uff16\uff15\uff14\uff10");
+
+        await SaveAsync(form);
+
+        Assert.Equal([new ScoreEntry(986_540)], _saved);
+    }
+
     [Theory]
     [InlineData(MixEnum.Phoenix2, "Broken|Rough Game, over 20 misses|Fair Game, up to 20 misses|Talented Game, up to 10 misses|Marvelous Game, up to 5 misses|Superb Game, no misses|Extreme Game, no bads or misses|Ultimate Game, Greats at worst|Perfect Game, Perfects only")]
     [InlineData(MixEnum.Rise, "Broken|No Miss, no misses|Full Combo, Greats at worst|Perfect Game, Perfects only")]
@@ -159,9 +172,13 @@ public sealed class ScoreFormTests : ComponentTestBase
     [InlineData(982_276, false, ScoreKeep.Higher, "986,540", true, "Save score", "This replaces a pass")]
     [InlineData(982_276, false, ScoreKeep.Lower, "983,276", false, "Save score", "1,000 over your score, which stays")]
     [InlineData(982_276, false, ScoreKeep.Lower, "976,358", false, "Save score", "5,918 under your score")]
-    public async Task TheButtonNamesTheScoreThatGoesAndTheLineTheOneThatStays(int before, bool wasBroken, ScoreKeep keep, string typed, bool isBroken, string button, string? line)
+    [InlineData(982_276, false, ScoreKeep.Lower, "976,358", true, "Save score", "This replaces a pass")]
+    [InlineData(945_672, true, ScoreKeep.Higher, "986,540", true, "Save score", "")]
+    [InlineData(982_276, false, ScoreKeep.Higher, "986,540", true, "Save score", "", true)]
+    [InlineData(982_276, false, ScoreKeep.Higher, "976,358", true, "Save score", "5,918 under your score, which stays", true)]
+    public async Task TheButtonNamesTheScoreThatGoesAndTheLineTheOneThatStays(int before, bool wasBroken, ScoreKeep keep, string typed, bool isBroken, string button, string? line, bool keepsThePass = false)
     {
-        var form = Draw(p => p.Add(f => f.Before, new ScoreEntry(before, wasBroken ? ScoreResult.Broken : default)).Add(f => f.Keep, keep));
+        var form = Draw(p => p.Add(f => f.Before, new ScoreEntry(before, wasBroken ? ScoreResult.Broken : default)).Add(f => f.Keep, keep).Add(f => f.KeepsThePass, keepsThePass));
         await TypeAsync(form, typed);
         if (isBroken) await PickAsync(form, "Broken");
         Assert.Equal(button, ButtonOf(form));

@@ -325,6 +325,13 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         await Page.Keyboard.TypeAsync(password);
     }
 
+    private async Task TheServerHasHeardItAsync()
+    {
+        await Tick.ClickAsync();
+        await Question.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Cancel" }).ClickAsync();
+        await Expect(Question).ToBeHiddenAsync();
+    }
+
     private static async Task ExpectSentAsync(string login)
     {
         for (var wait = 0; wait < 100 && MadeUpSite.Logins.LastOrDefault() != login; wait++) await Task.Delay(100);
@@ -515,6 +522,7 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
     {
         await OpenTheFormAsync(engine);
         await Username.FillAsync(nameof(ImportStartOutcome.Started));
+        await TheServerHasHeardItAsync();
         await Input.FocusAsync();
 
         _line.Cut();

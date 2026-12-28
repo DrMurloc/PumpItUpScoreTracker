@@ -9,7 +9,7 @@
 <form @attributes="More" class="piu-scoreform" novalidate data-broken="@L["Broken"]" @onsubmit="SaveAsync">
     @ChildContent
     <div @key="Chart.Id" class="ask">
-        <CascadingValue Value="new ScoreAsked(Before, Keep, IsBroken, IsBusy, Hear, EventCallback.Factory.Create(this, Refill))">
+        <CascadingValue Value="new ScoreAsked(Before, Keep, KeepsThePass, IsBroken, IsBusy, Hear, EventCallback.Factory.Create(this, Refill))">
             <ScoreField @ref="_field" Label="@L["Score"]" Mix="Mix" Value="_starts" />
         </CascadingValue>
         <Select T="ScoreResult?" Label="@L["Result"]" NoneWords="@L["Plate or Broken"]" ShowsPicture="true" Items="Results" Value="Result" ValueChanged="Pick" Disabled="IsBusy" data-result />
@@ -49,6 +49,10 @@
     [Parameter]
     [Says("Which of the two stays. `Typed` takes the old one’s place. `Higher` is for a weekly chart, a normal Daily Step and a March of Murlocs session, `Lower` for Limbo Day: there nothing is replaced, and the line under the number says which one stays.")]
     public ScoreKeep Keep { get; set; }
+
+    [Parameter]
+    [Says("A better score that’s Broken takes only the number, and the pass stays with its plate, as on a weekly chart. Else it takes the pass’s place, and the line under the number says so.")]
+    public bool KeepsThePass { get; set; }
 
     [Parameter]
     [Says("What the button says: “Send”, “Add”.")]

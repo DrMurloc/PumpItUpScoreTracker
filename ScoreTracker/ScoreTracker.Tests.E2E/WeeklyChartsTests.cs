@@ -51,7 +51,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-005")]
     public async Task RecordingThroughTheIslandLandsOnTheBoard()
     {
         await OpenSignedInAsync();
