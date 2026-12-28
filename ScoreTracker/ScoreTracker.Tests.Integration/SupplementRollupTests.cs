@@ -251,7 +251,8 @@ public sealed class SupplementRollupTests : IAsyncLifetime
         (await Snapshots().EnsurePlayers(MixEnum.Phoenix2, tags.Select(t => (t, (Uri?)null)).ToArray(), LastWeek, None))
         .Select(p => p.Id).ToArray();
 
-    private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
+    private EFOfficialSnapshotRepository Snapshots() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
     private Task RollUp(SqlWatch watch)
     {
@@ -264,7 +265,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
         var context = new Mock<ConsumeContext<RollUpSupplementedLeaderboardsCommand>>();
         context.SetupGet(c => c.Message).Returns(new RollUpSupplementedLeaderboardsCommand(MixEnum.Phoenix2));
         context.SetupGet(c => c.CancellationToken).Returns(None);
-        return new SupplementRollupSaga(new EFOfficialSnapshotRepository(database),
+        return new SupplementRollupSaga(new EFOfficialSnapshotRepository(database, new MemoryCache(new MemoryCacheOptions())),
                 new EFOfficialRecordRepository(database), new EFOfficialPlayerIdentityRepository(database), scores,
                 _stats.Object, new EFUserRepository(database, cache), cache, clock.Object,
                 NullLogger<SupplementRollupSaga>.Instance)
