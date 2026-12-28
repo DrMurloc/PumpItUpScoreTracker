@@ -133,6 +133,30 @@ public sealed class RunOfficialImportConsumerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    public static TheoryData<Exception, ImportFailure> WhatEndsAnImport()
+    {
+        return new TheoryData<Exception, ImportFailure>
+        {
+            { new InvalidCredentialException("bad"), ImportFailure.SignInRefused },
+            { new HttpRequestException("reset"), ImportFailure.OfficialSite },
+            { new TimeoutException("slow"), ImportFailure.OfficialSite },
+            { new InvalidOperationException("ours"), ImportFailure.PiuScores }
+        };
+    }
+
+    [Theory]
+    [MemberData(nameof(WhatEndsAnImport))]
+    [Trait("Verifies", "SESSIMP-007")]
+    public async Task AFailedRunSaysWhoseFailureItWas(Exception exception, ImportFailure whose)
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<ExecuteImportCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(exception);
+
+        await Build(mediator).Consume(Context(Message(Guid.NewGuid())));
+
+        mediator.Verify(m => m.Publish(It.Is<ImportStatusErrorEvent>(e => e.Failure == whose), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     [Trait("Verifies", "IMPHIST-001")]
     public async Task OpensAResultBeforeTheRunAndClosesItCompleted()

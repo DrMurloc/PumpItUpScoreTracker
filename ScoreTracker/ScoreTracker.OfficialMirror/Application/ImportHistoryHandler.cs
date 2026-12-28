@@ -6,7 +6,8 @@ using ScoreTracker.OfficialMirror.Domain;
 namespace ScoreTracker.OfficialMirror.Application;
 
 internal sealed class ImportHistoryHandler
-    : IRequestHandler<GetImportHistoryQuery, IReadOnlyList<ImportAttemptRecord>>
+    : IRequestHandler<GetImportHistoryQuery, IReadOnlyList<ImportAttemptRecord>>,
+        IRequestHandler<GetLastImportQuery, ImportAttemptRecord?>
 {
     private readonly IImportResultRepository _results;
 
@@ -19,5 +20,10 @@ internal sealed class ImportHistoryHandler
         CancellationToken cancellationToken)
     {
         return _results.GetRecent(request.UserId, request.Take, cancellationToken);
+    }
+
+    public Task<ImportAttemptRecord?> Handle(GetLastImportQuery request, CancellationToken cancellationToken)
+    {
+        return _results.GetLast(request.UserId, request.Mix, cancellationToken);
     }
 }

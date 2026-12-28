@@ -14,12 +14,19 @@ internal sealed class ImportConcurrencyGuard : IImportConcurrencyGuard
     private readonly ConcurrentDictionary<(Guid UserId, MixEnum Mix), DateTimeOffset> _lastStarted = new();
     private readonly SemaphoreSlim _deepScans = new(ConcurrentDeepScans, ConcurrentDeepScans);
 
-    public ImportSlot TryBegin(Guid userId, MixEnum mix, DateTimeOffset now, bool cooldownApplies)
+    public ImportSlot Look(Guid userId, MixEnum mix, DateTimeOffset now)
     {
         if (_running.ContainsKey(userId)) return ImportSlot.AlreadyRunning;
-        if (cooldownApplies && _lastStarted.TryGetValue((userId, mix), out var started) &&
-            now - started < Cooldown)
-            return new ImportSlot(ImportSlotOutcome.CoolingDown, Cooldown - (now - started));
+        return _lastStarted.TryGetValue((userId, mix), out var started) && now - started < Cooldown
+            ? new ImportSlot(ImportSlotOutcome.CoolingDown, Cooldown - (now - started))
+            : ImportSlot.Free;
+    }
+
+    public ImportSlot TryBegin(Guid userId, MixEnum mix, DateTimeOffset now, bool cooldownApplies)
+    {
+        var slot = Look(userId, mix, now);
+        if (slot.Outcome == ImportSlotOutcome.AlreadyRunning ||
+            cooldownApplies && slot.Outcome == ImportSlotOutcome.CoolingDown) return slot;
         return _running.TryAdd(userId, mix) ? ImportSlot.Taken : ImportSlot.AlreadyRunning;
     }
 

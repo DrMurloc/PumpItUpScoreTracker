@@ -620,7 +620,7 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         {
             await _mediator.Publish(
                 new ImportStatusUpdatedEvent(userId, $"Reading page {pageNumber} (Best Scores)",
-                    Array.Empty<RecordedPhoenixScore>(), mix),
+                    Array.Empty<RecordedPhoenixScore>(), mix, ImportStep.Reading(pageNumber)),
                 cancellationToken);
             var added = 0;
             var newBests = 0;
@@ -672,7 +672,7 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         {
             await _mediator.Publish(
                 new ImportStatusUpdatedEvent(userId, $"Reading page {currentPage} of {maxPages} (New Passes)",
-                    Array.Empty<RecordedPhoenixScore>(), mix),
+                    Array.Empty<RecordedPhoenixScore>(), mix, ImportStep.Reading(currentPage)),
                 cancellationToken);
             if (currentPage > 1) page = await _piuGame.GetBestScores(mix, sessionId, currentPage, cancellationToken);
             responses.AddRange(page.Scores);
@@ -691,7 +691,7 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             var nextPage = await _piuGame.GetBestScores(mix, sessionId, currentPage, cancellationToken);
             await _mediator.Publish(
                 new ImportStatusUpdatedEvent(userId, $"Reading page {currentPage} (Up-scores)",
-                    Array.Empty<RecordedPhoenixScore>(), mix),
+                    Array.Empty<RecordedPhoenixScore>(), mix, ImportStep.Reading(currentPage)),
                 cancellationToken);
 
             foreach (var score in nextPage.Scores)

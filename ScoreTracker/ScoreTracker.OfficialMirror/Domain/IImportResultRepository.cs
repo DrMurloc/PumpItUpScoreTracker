@@ -16,6 +16,8 @@ internal interface IImportResultRepository
     Task<IReadOnlyList<ImportAttemptRecord>> GetRecent(Guid userId, int take,
         CancellationToken cancellationToken = default);
 
+    Task<ImportAttemptRecord?> GetLast(Guid userId, MixEnum mix, CancellationToken cancellationToken = default);
+
     Task<int> CloseAbandoned(DateTimeOffset startedBefore, DateTimeOffset at,
         CancellationToken cancellationToken = default);
 
