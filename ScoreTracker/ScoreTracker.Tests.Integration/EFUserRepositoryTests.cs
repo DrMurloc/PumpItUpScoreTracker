@@ -330,6 +330,30 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
             await BuildRepository().GetUserUiSettings(userId));
     }
 
+    [Fact]
+    [Trait("Verifies", "CURMIX-006")]
+    [Trait("Verifies", "LANG-004")]
+    [Trait("Verifies", "NAV-009")]
+    [Trait("Verifies", "ACCOUNT-014")]
+    public async Task SettingsAreReadOnceAndASavedOrClearedOneIsThereForTheNextPage()
+    {
+        var (userId, stranger) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var watch = new ReadWatch();
+        var site = new EFUserRepository(watch.On(_fixture), new MemoryCache(new MemoryCacheOptions()));
+        await site.SaveUserUiSetting(userId, "Universal__CurrentMix", "Phoenix");
+        Assert.Equal("Phoenix", (await site.GetUserUiSettings(userId))["universal__currentmix"]);
+
+        watch.Reads.Clear();
+        Assert.Equal("Phoenix", (await site.GetUserUiSettings(userId))["Universal__CurrentMix"]);
+        Assert.Empty(watch.Reads);
+        Assert.Empty(await site.GetUserUiSettings(stranger));
+
+        await site.SaveUserUiSetting(userId, "Universal__CurrentMix", "Phoenix2");
+        Assert.Equal("Phoenix2", (await site.GetUserUiSettings(userId))["Universal__CurrentMix"]);
+        await site.ClearUserUiSetting(userId, "Universal__CurrentMix");
+        Assert.Empty(await site.GetUserUiSettings(userId));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

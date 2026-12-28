@@ -24,7 +24,6 @@ public sealed class ShellModelFactory
     public const string DefaultAvatar =
         "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
-    public static readonly TimeSpan SettingsTtl = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RecapTtl = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan EventsTtl = TimeSpan.FromMinutes(15);
 
@@ -51,7 +50,7 @@ public sealed class ShellModelFactory
         var loggedIn = _currentUser.IsLoggedIn;
         var userId = loggedIn ? _currentUser.User.Id : (Guid?)null;
         var settings = loggedIn
-            ? await GetSettings(userId!.Value, cancellationToken)
+            ? await _mediator.Send(new GetUserUiSettingsQuery(userId!.Value), cancellationToken)
             : new Dictionary<string, string>();
 
         var currentMix = ResolveMix(http, settings);
@@ -93,20 +92,6 @@ public sealed class ShellModelFactory
         if (Enum.TryParse<MixEnum>(Setting(settings, MixSettingKey), out var saved)) return saved;
         if (Enum.TryParse<MixEnum>(http.Request.Cookies[MixCookieName], out var anonymous)) return anonymous;
         return IUiSettingsAccessor.DefaultMix;
-    }
-
-    public static string SettingsCacheKey(Guid userId)
-    {
-        return $"{nameof(ShellModelFactory)}__Settings__{userId}";
-    }
-
-    private Task<IDictionary<string, string>> GetSettings(Guid userId, CancellationToken cancellationToken)
-    {
-        return _cache.GetOrCreateAsync(SettingsCacheKey(userId), entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = SettingsTtl;
-            return _mediator.Send(new GetUserUiSettingsQuery(userId), cancellationToken);
-        })!;
     }
 
     private Task<bool> HasRecap(Guid userId, CancellationToken cancellationToken)

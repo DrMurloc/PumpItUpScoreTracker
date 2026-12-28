@@ -315,11 +315,21 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IDictionary<string, string>> GetUserUiSettings(Guid userId,
+    private static readonly TimeSpan UiSettingsKept = TimeSpan.FromHours(1);
+
+    public static string UiSettingsCacheKey(Guid userId)
+    {
+        return $"{nameof(EFUserRepository)}_UiSettings_{userId}";
+    }
+
+    public Task<IDictionary<string, string>> GetUserUiSettings(Guid userId,
         CancellationToken cancellationToken = default)
     {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return ReadUiSettings(await StoredUiSettings(database, userId, cancellationToken));
+        return _cache.Keep<IDictionary<string, string>>(UiSettingsCacheKey(userId), UiSettingsKept, async () =>
+        {
+            await using var database = await _factory.CreateDbContextAsync();
+            return ReadUiSettings(await StoredUiSettings(database, userId, CancellationToken.None)).AsReadOnly();
+        }, cancellationToken);
     }
 
     private static Task<string?> StoredUiSettings(ChartAttemptDbContext database, Guid userId,
@@ -384,6 +394,8 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
                 ? await AddFirstUiSettings(database, userId, changed, cancellationToken)
                 : await ReplaceUiSettings(database, userId, stored, changed, cancellationToken);
         } while (!isKept);
+
+        _cache.Remove(UiSettingsCacheKey(userId));
     }
 
     private static async Task<bool> AddFirstUiSettings(ChartAttemptDbContext database, Guid userId, string settings,
