@@ -301,6 +301,35 @@ public sealed class DealSagaTests
         Assert.Equal(draw.Cards.Count - 3, fewer.Add(_mix.IdOf("Single 23 1 S23")).WithNumber(1, 4, next).Cards.Count(card => !card.IsPicked));
     }
 
+    [Theory]
+    [InlineData("Draw", 2)]
+    [InlineData("One more", 3)]
+    [InlineData("Swap", 2)]
+    [Trait("Verifies", "DRAWPLAN-005")]
+    [Trait("Verifies", "DRAWPLAN-011")]
+    public async Task ACardThatWentWithALowerNumberStaysAwayOnceSomethingWasDealt(string dealt, int cards)
+    {
+        for (var i = 0; i < 40; i++)
+        {
+            var draw = await Deal(Plan((3, "level = S20")));
+            var went = draw.Cards[2];
+            draw = draw.WithNumber(1, 2, await Next(draw));
+
+            draw = dealt switch
+            {
+                "Draw" => await Deal(draw),
+                "One more" => (await _saga.Handle(new DealCardQuery(draw, 1), default))!.Draw,
+                _ => (await _saga.Handle(new DealCardQuery(draw, 1, InPlaceOf: draw.Cards[0].Id), default))!.Draw
+            };
+            draw = draw.WithNumber(1, cards + 1, await Next(draw));
+
+            Assert.Equal(cards, draw.Cards.Count);
+            Assert.DoesNotContain(draw.Cards, card => card.Id == went.Id);
+            Assert.Equal(cards, draw.Cards.Select(card => card.ChartId).Distinct().Count());
+            Assert.Equal(1, Assert.Single((await Next(draw)).FaceDown).Bucket);
+        }
+    }
+
     [Fact]
     [Trait("Verifies", "DRAWPLAN-009")]
     [Trait("Verifies", "DRAWPLAN-011")]
