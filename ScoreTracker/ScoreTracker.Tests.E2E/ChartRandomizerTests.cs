@@ -175,6 +175,24 @@ public sealed class ChartRandomizerTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page.Locator($"{Cards} >> nth=0 >> .dots button")).ToBeFocusedAsync();
     }
 
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(1280, 820)]
+    [Trait("Verifies", "RAND-021")]
+    public async Task AConditionThatIsNewInOneBucketIsInSightForTheOthers(int width, int height)
+    {
+        await OpenAsync(width, height);
+        if (width < 700) await PressAsync(AllLevels);
+        await PressAsync(NewBucket);
+
+        await PressAsync(".rz-filter textarea");
+        await _page.Keyboard.TypeAsync(" and songtype = arcade");
+        await KeysAsync("Enter");
+        await PressAsync(".rz-offer button");
+
+        await Expect(_page.Locator(".rz-bucket[aria-label$='Arcade only']")).ToHaveCountAsync(2);
+    }
+
     [Fact]
     [Trait("Verifies", "RAND-028")]
     [Trait("Verifies", "RAND-001")]
