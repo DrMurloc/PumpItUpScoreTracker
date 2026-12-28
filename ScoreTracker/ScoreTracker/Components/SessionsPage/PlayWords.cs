@@ -43,7 +43,7 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
     {
         if (play.PlaceInFolder is not { } place || answers.IsBeingWorkedOut) return null;
         var (category, level) = (play.Chart.Type.Category(), (int)play.Chart.Level);
-        return place == 1 ? L["The first {0} on {1}.", _words.NameOf(category, level), Mix] : L["{0} {1}.", Counted(place), _words.ShortNameOf(category, $"{level}")];
+        return place == 1 ? L["The first {0} on {1}.", _words.NameOf(category, level), Mix] : L["{0} {1}.", _words.Nth(place), _words.ShortNameOf(category, $"{level}")];
     }
 
     public string PastOf(SessionPlay play)
@@ -53,8 +53,8 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
             { Play: { Classification: ScoreEventClassification.Upscore, PreviousBest: not null } } => (WhatItBeat(play), false),
             { Play.Classification: not (ScoreEventClassification.NewPass or ScoreEventClassification.Upscore), BestSoFar: { } best } => (L["The best stays {0}", best.ToString("N0")], false),
             { HasEarlierPlays: false } => (play.Play.IsReclear ? L["First play here, passed on another mix before"] : L["First play"], false),
-            { Play.Classification: ScoreEventClassification.NewPass } => (Try(play, L["On the {0} try", Counted(play.Play.PlayNumber)], day => L["On the {0} try, first tried on {1}", Counted(play.Play.PlayNumber), day]), true),
-            _ => (Try(play, L["{0} try", Counted(play.Play.PlayNumber)], day => L["{0} try, first tried on {1}", Counted(play.Play.PlayNumber), day]), true)
+            { Play.Classification: ScoreEventClassification.NewPass } => (Try(play, L["On the {0} try", _words.Nth(play.TriesToPass)], day => L["On the {0} try, first tried on {1}", _words.Nth(play.TriesToPass), day]), play.TriesToPass == play.Play.PlayNumber),
+            _ => (Try(play, L["{0} try", _words.Nth(play.Play.PlayNumber)], day => L["{0} try, first tried on {1}", _words.Nth(play.Play.PlayNumber), day]), true)
         };
         return saysTheTry || play.Play.PlayNumber < TriesWorthSaying ? past : Sentences.Joined(Sentences.Ended(past, L), L["Attempt {0}", play.Play.PlayNumber]);
     }
@@ -63,7 +63,7 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
 
     public static ScoreEntry ScoreOf(SessionPlay play) => play switch
     {
-        { Play.IsStageBroken: true } => new ScoreEntry(EndOf(play)),
+        { Play.IsStageBroken: true } => new ScoreEntry(StageEnds.Of(play.Play, play.Chart)),
         { Play.Score: { } score } => new ScoreEntry(PhoenixScore.From(score), play.IsBroken ? ScoreResult.Broken : play.Plate),
         { IsBroken: true } => ScoreEntry.Broken,
         _ => ScoreEntry.Passed
@@ -113,26 +113,6 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
     }
 
     private static string Try(SessionPlay play, string itself, Func<string, string> since) => play.FirstTriedOn is { } day ? since(SessionDays.Short(day)) : itself;
-
-    private string Counted(int which)
-    {
-        var written = which.ToString("N0");
-        return PlaceText.OrdinalSuffix(which) switch
-        {
-            "st" => L["Sessions: {0}st", written],
-            "nd" => L["Sessions: {0}nd", written],
-            "rd" => L["Sessions: {0}rd", written],
-            _ => L["Sessions: {0}th", written]
-        };
-    }
-
-    private static StageEnd EndOf(SessionPlay play)
-    {
-        var row = play.Play;
-        var cause = new StageBreakCause(row.IsNonLifebarBreak, PhoenixPlateHelperMethods.TryParse(row.PassPlate), PhoenixLetterGradeHelperMethods.TryParse(row.PassGrade), row.IsWalkOff);
-        var judged = row.IsWalkOff && row.JudgedNotes is { } notes ? Math.Max(1, notes - StageBreakCauseSolver.WalkOffMissFloor) : row.JudgedNotes;
-        return new StageEnd(StageBreakProgress.PercentIn(judged, play.Chart.NoteCount), cause) { MaybeTheOtherPad = play.Chart.Type.Category() == ChartTypeCategory.Single };
-    }
 
     private PeerBoard BoardOf(PeerStandingSource source)
     {

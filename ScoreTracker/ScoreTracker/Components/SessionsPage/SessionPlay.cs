@@ -23,6 +23,8 @@ public sealed record SessionPlay(int At, RecentSessionsPage.ScoreEventRecord Pla
 
     public bool HasEarlierPlays { get; init; }
 
+    public int TriesToPass { get; init; }
+
     public bool WasPlayedInAnEarlierSession { get; init; }
 
     public DateOnly? FirstTriedOn { get; init; }
@@ -40,6 +42,8 @@ public sealed record SessionPlay(int At, RecentSessionsPage.ScoreEventRecord Pla
     public bool IsHighlight => (Flags & ~NoLongerEarned) != HighlightFlags.None;
 
     public int By => Play is { Classification: ScoreEventClassification.Upscore, Score: { } score, PreviousBest: { } best } ? score - best : 0;
+
+    public bool IsABetterPlate => Is(PlayKind.Upscores) && By == 0 && Plate != null;
 
     public ScoreOnChart? Measured => !IsBroken && Play.Score is { } score && !Chart.Mix.UsesLegacyScoring() ? new ScoreOnChart(Chart.Id, score) : null;
 
