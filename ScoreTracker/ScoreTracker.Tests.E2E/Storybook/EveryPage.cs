@@ -9,6 +9,8 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 public sealed class EveryPage : IAsyncLifetime
 {
     private const int Patience = 90_000;
+    private const int MostPresses = 3;
+    private const string WentToWhatIsAroundIt = "button => !!window.landedOn && landedOn !== button && landedOn.contains(button) && !landedOn.closest('label')";
 
     private static readonly int SideBySide = Math.Clamp(Environment.ProcessorCount, 4, 8);
     private static readonly SemaphoreSlim Room = new(SideBySide);
@@ -76,7 +78,7 @@ public sealed class EveryPage : IAsyncLifetime
         {
             if (visit.Press is { } button)
             {
-                await page.Locator(button).ClickAsync();
+                await PressAsync(page, button);
                 await page.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
             }
 
@@ -87,6 +89,17 @@ public sealed class EveryPage : IAsyncLifetime
             }
         }, Patience);
         return new Findings(wrong, lost.Moved, lost.Silent);
+    }
+
+    private static async Task PressAsync(IPage page, string button)
+    {
+        await page.EvaluateAsync("addEventListener('click', e => { window.landedOn = e.target; }, true)");
+        var pressed = await page.Locator(button).ElementHandleAsync();
+        for (var tries = 0; tries < MostPresses; tries++)
+        {
+            await pressed.ClickAsync();
+            if (!await pressed.EvaluateAsync<bool>(WentToWhatIsAroundIt)) return;
+        }
     }
 
     private async Task<IReadOnlyList<string>> LookAtAsync(Window window, Opening opening, Func<IPage, Task> alter, int patience)
