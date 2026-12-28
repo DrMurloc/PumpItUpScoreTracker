@@ -141,6 +141,8 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
         if (words.IsYesOrNo && asks.Values[0].First is { } answer)
             return (answer.Text == Yes) == (asks.Sign == "=") ? L["yes"] : L["no"];
 
+        if (asks.Sign is "<>" or "notin" && asks.Values is [{ First: null }]) return L["known"];
+
         var value = AnyOf(asks.Values.Select(one => ValueOf(one, asks.Field)).ToArray());
         return asks.Sign switch
         {
