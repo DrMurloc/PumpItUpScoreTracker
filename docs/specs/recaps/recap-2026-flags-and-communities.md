@@ -84,6 +84,11 @@ community.
 - **WHEN** PlayerSix and a visitor each open their recap
 - **THEN** PlayerSix finds The Last Stand among what PlayerFive has, and the visitor doesn't
 
+#### Scenario: something it gives beside an open one
+- **GIVEN** PlayerFive has The Last Stand both in Example Crew and in Step Club, which anybody may read
+- **WHEN** a visitor opens its page in PlayerFive's recap
+- **THEN** PlayerFive has it there, and no chart is named
+
 ### Requirement: Y26FLAG-006 Pick a flag, find your people
 A player with no country on their account, in no community Y26FLAG-004 shows, or neither, MUST see one slide that asks
 for what is missing, once, as the table says. It MUST NOT be shown to anybody else looking.
@@ -123,8 +128,9 @@ opening their page (see Y26FLAG-009); the others MUST be counted under their typ
 ### Requirement: Y26FLAG-009 One person's page
 Wherever a recap names somebody, choosing them MUST open a page with their name and picture, their flag, the community
 of the recap when they're in it too, their type and kind of year, the badges and achievements both have, and what else
-they have, the rarest first; and one story, a chart and what happened on it, when they have one. It MUST show nothing
-else of their recap. The story MUST be the one Any Day Now tells of them when they have it, and otherwise that of the
+they have, the rarest first, each with the chart, the song, the artist, the folder or the title it's about, when it's
+about one; and one story, a chart and what happened on it, when they have one. It MUST show nothing else of their
+recap. The story MUST be the one Any Day Now tells of them when they have it, and otherwise that of the
 first of these they have: Ten Notes From Home, Round Eleven, The Long Way to a Million, First Through the Wall,
 Technically, Number One in the World, What's Everyone Complaining About?, No Arrow Left Behind, I'll Be Back, Okay,
 Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. and The Whole Song and Dance.
@@ -133,6 +139,11 @@ Now I Can Go Home, And Stay Down, Taco Cat, A Cool Million, One. Single. Great. 
 - **GIVEN** PlayerEight has played Conflict D21 14 times with a best of 996,020
 - **WHEN** PlayerNine, who shares Example Crew with them, opens PlayerEight's page in their own recap
 - **THEN** it asks about Conflict D21, with the 14 plays and the 996,020
+
+#### Scenario: which song it was
+- **GIVEN** Hyperion opened nine of PlayerEight's 21 sessions, so they have The National Anthem
+- **WHEN** PlayerNine opens PlayerEight's page in their own recap
+- **THEN** Hyperion stands under The National Anthem
 
 ### Requirement: Y26FLAG-010 Which groups are ranked
 Flags and communities MUST be ranked apart, on the same boards. A flag is everybody with that country on their

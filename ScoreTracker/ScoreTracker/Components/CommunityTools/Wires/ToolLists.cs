@@ -27,6 +27,7 @@ public sealed class ToolLists
     private const int ShownOfMore = 8;
 
     private readonly Dictionary<Guid, ToolOnMyPage> _switchedOff = [];
+    private readonly Dictionary<Guid, ToolOnMyPage> _putBack = [];
 
     private IReadOnlyList<ToolOnMyPage> _lost = [];
 
@@ -36,6 +37,8 @@ public sealed class ToolLists
     }
 
     public MyCommunityTools Answer { get; private set; } = null!;
+
+    public bool IsSharing { get; private set; }
 
     public IReadOnlyList<ToolLine> Connected { get; private set; } = [];
 
@@ -55,19 +58,28 @@ public sealed class ToolLists
 
     public bool IsNoneListed => Answer.Others.Count == 0 && !IsNoneLeft;
 
-    public ToolOnMyPage? Reading(Guid id) => Answer.ReadingMe.FirstOrDefault(tool => tool.Id == id);
+    public ToolOnMyPage? Reading(Guid id) => Answer.ReadingMe.FirstOrDefault(tool => tool.Id == id) ?? _putBack.GetValueOrDefault(id);
 
     public ToolOnMyPage? SwitchedOff(Guid id) => _switchedOff.GetValueOrDefault(id);
 
     public void SwitchOff(ToolOnMyPage tool) => _switchedOff[tool.Id] = tool;
 
-    public void Forget(ToolOnMyPage tool) => _switchedOff.Remove(tool.Id);
+    public void PutBack(ToolOnMyPage tool)
+    {
+        _switchedOff.Remove(tool.Id);
+        _putBack[tool.Id] = tool;
+    }
 
-    public void TurnSharing(bool on) => _lost = on ? [] : Answer.ReadingMe.Where(tool => tool.ConnectedAt == null).ToArray();
+    public void TurnSharing(bool on)
+    {
+        IsSharing = on;
+        _lost = on ? [] : Answer.ReadingMe.Where(tool => tool.ConnectedAt == null).ToArray();
+    }
 
     public void Learn(MyCommunityTools answer)
     {
-        Answer = answer;
+        (Answer, IsSharing) = (answer, answer.SharesWithAllTools);
+        _putBack.Clear();
         var reading = answer.ReadingMe.Select(tool => tool.Id).ToHashSet();
         var off = _switchedOff.Values.Where(tool => !reading.Contains(tool.Id)).ToArray();
         var lost = answer.SharesWithAllTools ? [] : _lost.Where(tool => !reading.Contains(tool.Id) && !_switchedOff.ContainsKey(tool.Id)).ToArray();

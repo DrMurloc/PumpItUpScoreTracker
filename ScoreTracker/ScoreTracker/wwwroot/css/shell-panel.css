@@ -21,7 +21,7 @@ html.focus-mode .sh-bar {
     .sh-bar {
         animation: sh-edge linear both;
         animation-timeline: scroll(root);
-        animation-range: 0 3rem;
+        animation-range: 0 .5rem;
     }
 
     .sh-bar:has(:popover-open) {

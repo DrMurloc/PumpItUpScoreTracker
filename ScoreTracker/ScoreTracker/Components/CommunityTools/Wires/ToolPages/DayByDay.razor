@@ -42,14 +42,14 @@
     {
         yield return new DayColumn(L["Day"], row => row.Name);
         var keys = Together.Calls.Keys.ToArray();
-        if (keys.Length == 1) yield return Count(L["Calls"], day => day.Calls.GetValueOrDefault(keys[0]));
+        if (keys.Length == 1) yield return Count(L["Community Tools: Calls"], day => day.Calls.GetValueOrDefault(keys[0]));
         else
             foreach (var key in keys)
                 yield return Count(key, day => day.Calls.GetValueOrDefault(key)) with { Drop = key == keys[0] ? 0 : 1 };
         if (Together.TurnedAway > 0) yield return Bad(L["Turned away"], day => day.TurnedAway, number => @<b>@number</b>);
-        if (Together.Delivered > 0) yield return Count(L["Delivered"], day => day.Delivered);
-        if (Together.Failed > 0) yield return Bad(L["Failed"], day => day.Failed, number => @<a href="@Page.Address.At(ToolPart.Deliveries, ToolAddress.Failed)">@number</a>);
-        if (Together.Clicks > 0) yield return Count(L["Clicks"], day => day.Clicks);
+        if (Together.Delivered > 0) yield return Count(L["Delivered, over a column of numbers"], day => day.Delivered);
+        if (Together.Failed > 0) yield return Bad(L["Community Tools: Failed"], day => day.Failed, number => @<a href="@Page.Address.At(ToolPart.Deliveries, ToolAddress.Failed)">@number</a>);
+        if (Together.Clicks > 0) yield return Count(L["Community Tools: Clicks"], day => day.Clicks);
     }
 
     private static DayColumn Count(string title, Func<DayThatRan, int> of) => new(title, row => of(row.Day) is > 0 and var count ? count : null)

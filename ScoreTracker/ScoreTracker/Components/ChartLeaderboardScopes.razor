@@ -241,7 +241,8 @@ else
         _loading = true;
         _chart = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { ChartId }))).FirstOrDefault();
         await ChartLoaded.InvokeAsync(_chart);
-        _world = (await Mediator.Send(new GetPhoenixRecordsForCommunityQuery(WorldCommunity, ChartId, Mix)))
+        _world = (await Mediator.Send(new GetPhoenixScoresForChartQuery(ChartId, Mix)))
+            .Where(s => s.IsPublic)
             .OrderByDescending(s => (int)s.Score)
             .ToArray();
 
@@ -425,7 +426,7 @@ else
                     : await CommunityScoresAsync(_community.Value);
             default:
                 _communityUserIds = _clubmates;
-                return _world.Where(s => s.IsPublic).ToArray();
+                return _world;
         }
     }
 

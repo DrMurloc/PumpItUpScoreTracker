@@ -5,7 +5,7 @@ new DeckKey("s21", chart)
 
 new DeckKey("daily", chart)
 {
-    Players = 4, Country = country.Name, Flag = country.Flag, Daily = true
+    Players = 4, Daily = true
 }
 
 new DeckKey("d16", chart)

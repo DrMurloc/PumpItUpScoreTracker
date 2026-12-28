@@ -7,6 +7,7 @@ using ScoreTracker.ChartIntelligence.Wiring;
 using ScoreTracker.Communities.Infrastructure.Entities;
 using ScoreTracker.Communities.Wiring;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Data.Repositories;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
@@ -298,9 +299,24 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         await database.User.ExecuteUpdateAsync(u => u.SetProperty(x => x.CountryName, Places.UnitedStates).SetProperty(x => x.State, "OR"));
 
-        await new IdentityPurge(_fixture.DbContextFactory).DeleteUser(leaver);
+        await new IdentityPurge(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())).DeleteUser(leaver);
 
         Assert.Equal(stayer, Assert.Single(await database.User.AsNoTracking().Where(u => u.State != null).ToListAsync()).Id);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-003")]
+    public async Task APurgedAccountsRememberedChoicesAreGoneFromTheNextRead()
+    {
+        var leaver = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
+        var kept = new MemoryCache(new MemoryCacheOptions());
+        var users = new EFUserRepository(_fixture.DbContextFactory, kept);
+        await users.SaveUserUiSetting(leaver, "Culture", "ja-JP");
+        Assert.Single(await users.GetUserUiSettings(leaver));
+
+        await new IdentityPurge(_fixture.DbContextFactory, kept).DeleteIdentityData(leaver);
+
+        Assert.Empty(await users.GetUserUiSettings(leaver));
     }
 
     [Fact]

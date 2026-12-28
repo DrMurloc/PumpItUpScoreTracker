@@ -15,17 +15,14 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
     {
         private readonly IMemoryCache _cache;
         private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
-        private readonly IScoreReader _scores;
         private readonly ITitleRepository _titles;
 
         public EFTierListRepository(IDbContextFactory<ChartAttemptDbContext> factory,
             IMemoryCache cache,
-            IScoreReader scores,
             ITitleRepository titles)
         {
             _cache = cache;
             _factory = factory;
-            _scores = scores;
             _titles = titles;
         }
 
@@ -65,15 +62,9 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
         }
 
         public async Task<IEnumerable<Guid>> GetUsersOnLevel(MixEnum mix, DifficultyLevel level,
-            CancellationToken cancellationToken, bool requireActive = false)
+            CancellationToken cancellationToken)
         {
-            var onLevel = await _titles.GetUserIdsOnHighestLevel(mix, level, cancellationToken);
-            if (!requireActive)
-                return onLevel;
-
-            var cutoff = DateTimeOffset.Now - TimeSpan.FromDays(120);
-            var active = await _scores.GetActiveUserIds(mix, cutoff, cancellationToken);
-            return onLevel.Where(active.Contains).ToArray();
+            return await _titles.GetUserIdsOnHighestLevel(mix, level, cancellationToken);
         }
 
 

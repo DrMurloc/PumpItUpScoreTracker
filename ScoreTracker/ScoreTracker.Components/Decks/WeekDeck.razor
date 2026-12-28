@@ -55,7 +55,7 @@ else
     private LadderLines _ladder = new([]);
 
     [Parameter]
-    [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level, Singles on its left and Doubles on its right.")]
+    [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level that has a chart, Singles on its left and Doubles on its right.")]
     public DeckSize Size { get; set; }
 
     [Parameter]
@@ -83,7 +83,7 @@ else
     private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group =>
     {
         var seen = key.In(group);
-        return [("data-is", LooksOf(seen)), ("data-you", (seen.YourPlace != null).When()), .. Size == DeckSize.Ladder ? new[] { ("data-tip", (string?)TipOf(seen)) } : []];
+        return [("data-is", LooksOf(seen)), ("data-you", (seen.YourPlace != null).When()), ("data-busy", BusyOf(key, group)), .. Size == DeckSize.Ladder ? new[] { ("data-tip", (string?)TipOf(seen)) } : []];
     });
 
     private RenderFragment Aloud(DeckKey key) => @<text>@foreach (var (words, whose) in Groups.Each(group => key.In(group).Aloud(Mix, group?.Name, L))) {<span @attributes="whose" class="piu-hide">@words</span>}</text>;
@@ -94,11 +94,7 @@ else
 
     private RenderFragment Yours(DeckKey key) => @<text>@foreach (var (yours, whose) in Groups.Each(group => key.In(group).YourPlace)) {@if (yours is { } place) {<b @attributes="whose" class="you" aria-hidden="true">@Around(L["You #{0}", place], L["#{0}", place])</b>}}</text>;
 
-    private RenderFragment Facts(DeckKey key, RenderFragment<DeckKey> number) => @<text>@foreach (var ((players, sign, country, flag), whose) in Groups.Each(group => FactsOf(key.In(group)))) {<span @attributes="whose" class="facts" aria-hidden="true">@Sign(sign, country, flag)<span class="n">@number(key with { Players = players })</span></span>}</text>;
-
-    private static (int Players, PlayerMark Sign, string? Country, string? Flag) FactsOf(DeckKey key) => (key.Players, key.Sign, key.Country, key.Flag);
-
-    private RenderFragment Sign(PlayerMark sign, string? country, string? flag) => @<text>@if (sign != PlayerMark.None) {@PlayerSigns.Of(sign, L)} else if (country != null) {<CountrySign Country="@country" Flag="@flag" Hidden="true" />}</text>;
+    private RenderFragment Facts(DeckKey key, RenderFragment<DeckKey> number) => @<text>@foreach (var ((players, sign), whose) in Groups.Each(group => (key.In(group).Players, key.In(group).Sign))) {<span @attributes="whose" class="facts" aria-hidden="true">@PlayerSigns.Of(sign, L)<span class="n">@number(key with { Players = players })</span></span>}</text>;
 
     private RenderFragment NameOf(DeckKey key) => @<text>@{ string name = key.NameIn(L), brief = L["Weekly Charts: Daily"]; }@if (key.Daily && name.StartsWith(brief, StringComparison.Ordinal)) {<span translate="no" class="gives">@brief<wbr />@name[brief.Length..]</span>} else {<span translate="no">@name</span>}</text>;
 

@@ -17,6 +17,9 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - CMTY-003 The World card (removed 2026-12-26): World is picked at the foot of the map. Replaced by CMAP-009.
 - CMTY-004 What each viewer may do from the directory (removed 2026-12-26): joining and leaving moved to the cards of the map. Replaced by CMAP-008.
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
+- CONSOLE-006 The setup wizard's screens (removed 2026-12-26): making a tool ends with its name, and the rest is done on the tool's own page. Replaced by CONSOLE-028.
+- CONSOLE-009 The wizard's key is shown once, and is the way out (removed 2026-12-26): a first key is made where every key is. Replaced by CONSOLE-020.
+- CONSOLE-010 The wizard's optional screens (removed 2026-12-26): each of them is a line on the tool's page. Replaced by CONSOLE-028.
 - CONSOLE-015 The all-tools switch saves with the Tool section (removed 2026-12-26): the switch stands with the other ways players come in, and saves at once. Replaced by CONSOLE-026.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
 - DAILY-009 The Daily Step card on /WeeklyCharts (removed 2026-12-27): it is one of the page's boards. Replaced by WEEKPAGE-008.

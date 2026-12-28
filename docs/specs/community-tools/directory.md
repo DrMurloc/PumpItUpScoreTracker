@@ -64,9 +64,10 @@ rest.
 ### Requirement: TOOLDIR-004 More tools holds the other Public tools that may take players
 "More tools" MUST show every Public tool (see REVIEW-002), of either kind, that may take players beyond its maker (see
 SHARE-003) and has no row above it (see TOOLDIR-003), and no other tool, ordered by connected players (see
-TOOLDIR-005), most first, tools with the same count in no set order. With none left it MUST say "Every listed tool
-reads your scores already."; while no tool is listed at all, "No tools are listed yet." and "Build the first one, or
-connect to a private tool with an invite link."
+TOOLDIR-005), most first, tools with the same count in no set order. With no such tool it MUST say "Every listed tool
+reads your scores already." while a listed tool reads the player, and while none does "No tools are listed yet." and
+"Build the first one, or connect to a private tool with an invite link." While the last one was only switched off on
+the page and still has its row above (see TOOLDIR-011), it MUST say neither.
 
 #### Scenario: a listed tool whose maker unlinked Discord
 - **GIVEN** Step Planner and Combo Coach are both Public, neither reads PlayerSix, and Combo Coach's maker has no Discord linked
@@ -83,7 +84,7 @@ place, one row at a time, and pressing it again MUST close it.
 |---|---|
 | The mark | the tool's initials in capitals: the first two letters of a one-word name, or the first letter of each of its first two words, on a color that stays the same for the same name |
 | The name | the tool's name and "by {maker}", then "Yours" for a tool the player made, "PIUGame session" for a tool in that mode, or "Site only" for a listing-only tool |
-| The description | the tool's description while the tool is Public, cut to one line; for any other tool none, here or in the opened row |
+| The description | the tool's description while the tool is Public, whole, but cut to one line in the lists of the tools that read the player, except for a tool in PIUGame session mode; for any other tool none, here or in the opened row |
 | The count | under "More tools", "{n} players" for a tool that reads scores |
 | The action | under "More tools", one button (see TOOLDIR-006) |
 | Opened | how the tool reaches the player, or why it doesn't, what it gets, a Public tool's whole description with "Visit site" when it has a site and "Its source code", each opening in a new tab, and "Disconnect {tool}" or "Block {tool}" (see TOOLDIR-011) |
@@ -149,7 +150,8 @@ Connecting MUST connect the player as SHARE-006 says and MUST show it. On the di
 now read your scores", with ", and gets your PIUGame session at every import" for a tool in PIUGame session mode, the
 tool's line MUST be drawn, and its row MUST stand open under "You connected". An invite page MUST turn to its
 connected line (see TOOLDIR-016). A connection that is refused - the tool deleted meanwhile, or refused as SHARE-003
-or PGSESS-005 says - MUST share nothing, and the page MUST stay as it was and say why, in English in every locale.
+or PGSESS-005 says - MUST share nothing, and the page MUST say why, in English in every locale, and read itself again,
+so that it shows the tool as it is now.
 
 #### Scenario: a tool moves to session mode while the page is open
 - **GIVEN** PlayerSix opened `/CommunityTools`, and Step Planner's maker then switched it to PIUGame session mode
@@ -159,15 +161,21 @@ or PGSESS-005 says - MUST share nothing, and the page MUST stay as it was and sa
 
 ### Requirement: TOOLDIR-011 Switching a tool off
 Switching off a row's switch (see TOOLDIR-003), and "Disconnect {tool}" or "Block {tool}" in the opened row, MUST do
-what the table says and say "{tool} can no longer read your scores". The row MUST stay in its place, its switch off
-and its line gone, until the player leaves the page. Undo MUST be offered with the message (see LIB-011) and bring
-back what was there. Several switched off in one pull (see WIRE-003), or one after the other while the message stands,
-MUST share one message, "{n} tools can no longer read your scores", and one Undo.
+what the table says and say "{tool} can no longer read your scores". The row MUST stay in its place until the player
+leaves the page: one that was connected directly with a ring and "Connect" in place of its line, any other with its
+switch off and its line faint (see WIRE-002). Undo MUST be offered with the message (see LIB-011) and bring back what
+was there; while sharing with all tools is off, Undo of a block MUST lift it and say that the tool reads the player
+again once sharing is on. Several switched off in one pull (see WIRE-003), or one after the other while the message
+stands, MUST share one message, "{n} tools can no longer read your scores", and one Undo, but a tool in PIUGame
+session mode among them MUST have a message of its own, without Undo. Of several, each MUST be switched off or brought
+back whatever becomes of the others, and all of them also when the player leaves the page right after the press. A
+press, on the switch of TOOLDIR-018 too, MUST wait for the one before it only until that one is saved, not until the
+page shows it. A switch pressed while the page has lost its connection MUST stay as it is (see LIB-014).
 
 | The tool reaches the player | Switched off | Undo |
 |---|---|---|
-| connected directly | Disconnect (see SHARE-008), and Block this tool as well when sharing with all tools would let it read on | connects it again |
-| connected directly, in PIUGame session mode | Disconnect; the message adds that a PIUGame key the tool already has works until the official site expires it | none, because the session warning has to be accepted again |
+| connected directly | Block this tool (see SHARE-008) while the player shares with all tools, whether or not that reaches the tool today, and Disconnect while they don't | connects it again |
+| connected directly, in PIUGame session mode | the same; the message adds that a PIUGame key the tool already has works until the official site expires it | none, because the session warning has to be accepted again |
 | through sharing with all tools only | Block this tool (see SHARE-008) | lifts the block, with no direct connection left |
 
 #### Scenario: blocking one tool of two
@@ -179,6 +187,14 @@ MUST share one message, "{n} tools can no longer read your scores", and one Undo
 - **GIVEN** PlayerFive connected directly to Step Planner, and shares with all tools, which would let Step Planner read them too
 - **WHEN** they switch Step Planner off
 - **THEN** Step Planner no longer reads PlayerFive
+#### Scenario: a maker who takes everybody later
+- **GIVEN** PlayerFive shares with all tools and has switched off Step Planner, which they had connected directly, and which didn't accept players who share with all tools
+- **WHEN** Step Planner's maker turns "Accept players who share with all tools" on
+- **THEN** Step Planner still doesn't read PlayerFive
+#### Scenario: eight at once, and away
+- **GIVEN** eight tools read PlayerFive through sharing with all tools
+- **WHEN** they switch all eight off in one pull and open another page at once
+- **THEN** none of the eight reads PlayerFive any more
 #### Scenario: Undo after a block
 - **GIVEN** PlayerFive has just switched off Combo Coach, which read them through sharing with all tools
 - **WHEN** they press Undo
@@ -214,8 +230,10 @@ An invite page for a working code MUST open with the viewer at one end of a line
 line what would go over it: "scores, plates, profile", or "scores and PIUGame session" for a tool in PIUGame session
 mode. It MUST show the tool's name, "invited you to connect", its description or "Its maker hasn't said what it
 does.", "In the directory" for a Public tool or "Not in the directory" for any other, "by {maker}" and "{n} players",
-the players the tool may read (see SHARE-001) other than its maker, shown for a listing-only tool too. It MUST add a
-"Visit site" link when the tool has a site and "Its source code" when it has a source link, each opening in a new tab.
+or "1 player", the players the tool may read (see SHARE-001) other than its maker, shown for a listing-only tool too.
+It MUST add a "Visit site" link when the tool has a site and "Its source code" when it has a source link, each opening
+in a new tab. "invited you to connect" stands there only while the page offers to connect. While the page says that
+the tool can't connect players yet, it shows no words on the line, no description and no links.
 
 #### Scenario: a private tool's invite
 - **GIVEN** Step Planner is Private, is made by PlayerEight and reads three players besides its maker
@@ -259,12 +277,13 @@ public profile or to a player already connected.
 - **THEN** the page says "Your profile is private, and it stays so."
 
 ### Requirement: TOOLDIR-018 The switch for all tools stands beside what it does
-For a player whose profile is public the directory MUST carry the switch "Share with all tools", which is the Account
-page's own (see SHARE-002), saved at once, with under it the words the table gives and a help mark that says which
-tools it reaches. When it is turned off, every tool that just lost the player's scores MUST keep its row, under "Until
-you turned sharing off", with "Connect" beside it, until the player leaves the page. For a private profile a lock MUST
-stand in the switch's place, saying that nothing goes out to all tools, that tools can still be connected one by one,
-and that a public profile turns it on, with a link to `/Account`.
+For a player whose profile is public, or who shares with all tools though it is private, the directory MUST carry the
+switch "Share with all tools", which is the Account page's own (see SHARE-002), saved at once, with under it the words
+the table gives and a help mark that says which tools it reaches. When it is turned off, every tool that just lost the
+player's scores MUST keep its row, under "Until you turned sharing off", with "Connect" beside it, until the player
+leaves the page. For any other private profile a lock MUST stand in the switch's place, saying that nothing goes out
+to all tools, that tools can still be connected one by one, and that a public profile turns it on, with a link to
+`/Account`. Pressed while the page has lost its connection, the switch MUST stay as it is (see LIB-014).
 
 | The switch | The words under it |
 |---|---|
@@ -277,6 +296,7 @@ and that a public profile turns it on, with a link to `/Account`.
 - **WHEN** they connect Step Planner from its row
 - **THEN** Step Planner reads PlayerFive
 - **AND** Combo Coach does not
+
 ### Requirement: TOOLDIR-019 Connect on a row asks on the spot
 For a tool that is not in PIUGame session mode, "Connect" on a directory row MUST ask where it was pressed, "Let
 {tool} read your scores?", with "Scores, plates and profile, on every mix. It can't change anything, and you can end

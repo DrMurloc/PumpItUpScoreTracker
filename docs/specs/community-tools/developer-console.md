@@ -8,24 +8,23 @@ claims:
 ## Purpose
 
 `/Developers` is where a maker registers a community tool and runs it; a signed-in player reaches it from the
-Community Tools directory's "Your tools" or "Create a tool" button (see TOOLDIR-002). A first tool is registered
-through a setup wizard that starts with the rules every maker accepts; after that, each tool has a page of its own. It
-is one picture: the tool's players, PIU Scores and the tool, with a line for each way in and out, and pressing a line
-opens its job: what players read about the tool and its listing, its invite links, its keys, its deliveries, code
-filled in with the tool's own values, and what ran. The maintainer can open any maker's tool from Tool Review. What
-each line shows of the last days, the webhook settings, which players a tool may read, the invite page a link opens,
-listing review and the maker ban, what a key reaches on the API, and what deleting or merging an account does to a
-tool each have their own spec. The maker's Discord account name is asked of Discord; Discord's behavior is not
-described here.
+Community Tools directory's "Your tools" or "Create a tool" button (see TOOLDIR-002). Making a tool starts with the
+rules every maker accepts and ends with its name; after that the tool has a page of its own. It is one picture: the
+tool's players, PIU Scores and the tool, with a line for each way in and out, and pressing a line opens its job: what
+players read about the tool and its listing, its invite links, its keys, its deliveries, code filled in with the
+tool's own values, and what ran. The maintainer can open any maker's tool from Tool Review. What each line shows of
+the last days, the webhook settings, which players a tool may read, the invite page a link opens, listing review and
+the maker ban, what a key reaches on the API, and what deleting or merging an account does to a tool each have their
+own spec. The maker's Discord account name is asked of Discord; Discord's behavior is not described here.
 
 ## Requirements
 
 ### Requirement: CONSOLE-001 The console is a signed-in maker's own
 `/Developers` and every console page under `/Developers/{toolId}` MUST send a visitor who is not signed in to sign in
-and back to the page they opened (see SIGNIN-008), before reading any tool. A signed-in player MUST reach only the
-tools they registered, and a tool id that is not theirs MUST show none of that tool, the same as an id no tool holds;
-every change made from the console MUST be refused for such a tool with "That tool doesn't exist, or isn't yours.",
-in English in every locale.
+and back to the page they opened (see SIGNIN-008, and CONSOLE-003 for `/Developers?new`), before reading any tool. A
+signed-in player MUST reach only the tools they registered, and a tool id that is not theirs MUST show none of that
+tool, the same as an id no tool holds; every change made from the console MUST be refused for such a tool with "That
+tool doesn't exist, or isn't yours.", in English in every locale.
 
 #### Scenario: a console link opened while signed out
 - **GIVEN** a visitor who is not signed in
@@ -49,14 +48,14 @@ REVIEW-010 states, MUST NOT offer "Link Discord", and its More menu MUST offer n
 - **THEN** they can change what players read about "Example Tracker", and delete it
 - **AND** no "Link Discord" button is shown
 
-### Requirement: CONSOLE-003 /Developers opens on the wizard, the one tool, or the list
+### Requirement: CONSOLE-003 /Developers opens on making a tool, the one tool, or the list
 `/Developers` MUST show what the table gives for the number of tools the signed-in player has registered.
-`/Developers?new` MUST show the wizard whatever that number is, and "Make another tool" in a tool's More menu MUST
-lead there.
+`/Developers?new` MUST open "Make a tool" whatever that number is, and "Make another tool" in a tool's More menu MUST
+lead there. A visitor who signs in from `/Developers?new` comes back to `/Developers` (see SIGNIN-008).
 
 | Tools registered | `/Developers` shows |
 |---|---|
-| none | the setup wizard (see CONSOLE-006) |
+| none | "Make a tool" (see CONSOLE-007) |
 | one | that tool's page, `/Developers/{toolId}`, at once |
 | two or more | "Your tools", "How each one stands, and the way into it.", a "New tool" button that opens `/Developers?new`, and one row per tool (see CONSOLE-004) |
 
@@ -67,7 +66,7 @@ lead there.
 #### Scenario: a second tool
 - **GIVEN** PlayerOne has registered only "Example Tracker"
 - **WHEN** they choose "Make another tool" on its page
-- **THEN** the wizard opens
+- **THEN** "Make a tool" opens, with the rules
 
 ### Requirement: CONSOLE-004 The list says how each tool stands
 Each row of the list of tools MUST show the tool's name, its chip (see CONSOLE-016), and its picture in small: "{n}
@@ -97,43 +96,20 @@ SHARE-005), with its maker connected to it (see SHARE-004).
 
 #### Scenario: banned, and scheduled for deletion
 - **GIVEN** PlayerThree is banned from making tools and their account is scheduled for deletion
-- **WHEN** they press Create on the wizard's name screen
+- **WHEN** they press Create under "Make a tool"
 - **THEN** they are told "Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind."
 - **AND** no tool is registered
 
 #### Scenario: a tool registered and left
 - **GIVEN** PlayerOne pressed Create for "Example Tracker" and closed the page before creating a key
-- **WHEN** they open the tool's Webhooks section
+- **WHEN** they open the tool's deliveries
 - **THEN** Nothing is the selected delivery mode
 
-### Requirement: CONSOLE-006 The setup wizard's screens
-The setup wizard MUST run the screens below in order, under named crumbs with no step count: "Register", "API Key",
-"Invite Players" and "Advanced" for a tool that reads scores, the last two marked "optional"; "Register" and "Listing"
-for a listing-only tool. A crumb MUST be pressable only once it is behind the maker, and pressing the "API Key" crumb
-MUST return to the key's creation screen, never its reveal. Each screen MUST save its own work when the maker moves
-on, so a maker who closes the page keeps what they finished.
-
-| Screen | Crumb | Moving on |
-|---|---|---|
-| The rules (see CONSOLE-007) | Register | "Continue", once the rules are accepted |
-| Create your tool (see CONSOLE-008) | Register | "Create", once a name is typed |
-| Create an API key | API Key | "Create key", once a key name is typed; not shown for a listing-only tool |
-| Your key | API Key | "Continue"; not shown for a listing-only tool |
-| Invite someone | Invite Players | "Continue", or "Skip" while no invite link was made; not shown for a listing-only tool |
-| Get told when someone plays | Advanced | "Continue", or "Skip" while Nothing is chosen; not shown for a listing-only tool |
-| Ask to be listed | Advanced (Listing for a listing-only tool) | "Continue" once the tool was submitted, "Skip" until then |
-| You're set up | - | "Go to the console" |
-
-#### Scenario: a listing-only tool's crumbs
-- **GIVEN** a maker on the wizard's name screen chooses "Listing only"
-- **WHEN** they look at the crumbs
-- **THEN** they read "Register" and "Listing" alone
-
-### Requirement: CONSOLE-007 The wizard opens on the rules
-The wizard's first screen MUST hold the rules for integrated toolmakers and nothing else, and MUST NOT move on until
-the maker ticks "I have read these, and my tool follows them."; until then it MUST say "Accept the rules above to
-continue." The rules MUST be the four below, each with its text, under a sentence asking toolmakers to connect the
-Pump It Up community.
+### Requirement: CONSOLE-007 Making a tool opens on the rules
+"Make a tool" MUST open on the rules for integrated toolmakers and nothing else, for a second tool as for a first, and
+MUST NOT go on until the maker ticks "I have read these, and my tool follows them."; until then it MUST say "Accept
+the rules above to continue." The rules MUST be the four below, each with its text, under a sentence asking toolmakers
+to connect the Pump It Up community.
 
 | Rule | What it says |
 |---|---|
@@ -143,54 +119,25 @@ Pump It Up community.
 | Stay in good standing. | the server's conduct rule covers toolmakers; the maintainer can remove a tool for any reason, including anything discriminatory or aimed at excluding or antagonising any Pump It Up community members |
 
 #### Scenario: the rules not yet accepted
-- **GIVEN** a maker on the wizard's first screen has not ticked the agreement
+- **GIVEN** a maker opened "Make a tool" and has not ticked the agreement
 - **WHEN** they look at the Continue button
-- **THEN** it is disabled, beside "Accept the rules above to continue."
+- **THEN** it is off, above "Accept the rules above to continue."
 
 ### Requirement: CONSOLE-008 Naming the tool registers it
-The wizard's "Create your tool" screen MUST ask for a Name (required, up to 64 characters), a Public source repository
-(optional, up to 500 characters), and what the tool is - "It reads player scores" (the default) or "Listing only" -
-and MUST show whether the maker's Discord is "Linked" or "Not linked", saying for an unlinked maker that they will need
-to link it before anyone else can connect, from the console once the tool is created. Pressing "Create" MUST register
-the tool at once, with that name, source link and kind (see CONSOLE-005); coming back to this screen and pressing it
-again MUST NOT register a second tool.
+After the rules, "Make a tool" MUST ask what the tool is - "It reads player scores" (the default) or "Listing only",
+each with its picture in small - its Name (required, up to 64 characters), and a Public source repository (optional,
+up to 500 characters), saying that being listed needs one. It MUST tell a player who only wants their own scores that
+the Account page's token does that, and show the maker's Discord, or that nobody else can connect until it is linked,
+which can be done as soon as the tool exists; with "Listing only" picked, which nobody connects to, only that it is
+not linked. "Create" MUST register the tool at once with that name, source link and kind (see CONSOLE-005), one tool
+however often it is pressed, and MUST open the tool's page at its keys, or at its Directory line for a listing-only
+tool, either saying "{tool} is registered".
 
 #### Scenario: a tool registered before its key
 - **GIVEN** a maker has typed the name "Example Tracker" and the source link `https://git.example.com/playerone/example-tracker`
 - **WHEN** they press Create
 - **THEN** "Example Tracker" is registered with that source link
-- **AND** the wizard moves to "Create an API key"
-
-### Requirement: CONSOLE-009 The wizard's key is shown once, and is the way out
-For a tool that reads scores, the wizard's "Create an API key" screen MUST offer the Key Name and expiry choices of the
-API section (see CONSOLE-020), without its warning for "Never", and MUST create a key each time "Create key" is
-pressed, a key made by returning there counting against the two of CONSOLE-019. The key MUST be shown once, on "Your
-key", with "Send it like this" giving `Authorization: Bearer` and the key; once the maker moves on from that screen the
-key MUST be gone, and no later screen, Back included, MUST show it again. "Finish later" MUST appear only once the key
-exists (for a listing-only tool, from the Ask to be listed screen on); before that the wizard MUST say "You can leave
-once your key exists." Leaving the wizard, by "Finish later" or "Go to the console", MUST open the new tool's console.
-
-#### Scenario: no way out before the key
-- **GIVEN** a maker has registered "Example Tracker" and is on "Create an API key"
-- **WHEN** they look for a way to leave
-- **THEN** there is no "Finish later" button, and the wizard says "You can leave once your key exists."
-
-### Requirement: CONSOLE-010 The wizard's optional screens
-The wizard's optional screens MUST do what the table says. Skipping "Invite someone" or "Get told when someone plays"
-MUST save nothing; on "Ask to be listed", moving on by "Skip" or "Continue" MUST save a typed description, and only
-"Submit for approval" MUST ask to be listed.
-
-| Screen | What it offers | What moving on saves |
-|---|---|---|
-| Invite someone | "New invite link" makes one invite link, shown in full with a copy control, and a "Note (optional)" of up to 200 characters | the note, when one is typed |
-| Get told when someone plays | the delivery modes Nothing, Score Push, Player ping and PIUGame session, all four open, and for any but Nothing a URL and a header value | the header value, then the mode and URL with no mixes chosen, refused as the Webhooks section refuses them (see HOOKS-003, HOOKS-005); a URL that is not an `http` or `https` address is refused with "\"{0}\" isn't a valid link. Include https://" |
-| Ask to be listed | a Description of up to 500 characters, and "Submit for approval", disabled until a description is typed | the description, with the name and source link typed at registration; "Submit for approval" saves it and then asks to be listed (see CONSOLE-016), after which the screen says "Marked for review" |
-
-#### Scenario: a description is not a listing request
-- **GIVEN** a maker has typed a description on "Ask to be listed" and has not pressed Submit for approval
-- **WHEN** they press Skip
-- **THEN** the description is saved
-- **AND** the tool is not submitted for review
+- **AND** its page opens at its keys, saying that it is registered
 
 ### Requirement: CONSOLE-011 A tool's page is one picture, and every line opens its job
 A tool's page MUST show the tool's name, its chip (see CONSOLE-016), a More menu, and a picture of three stops - its
@@ -204,7 +151,7 @@ earlier `Console` and `Debug` addresses lead on (see INSIGHT-010, HOOKS-017).
 | Line or stop | Address | Its job |
 |---|---|---|
 | none pressed | `/Developers/{toolId}` | what needs the maker (see CONSOLE-025) and what ran |
-| the players, "Ways in" | `/Developers/{toolId}/players` | how players come in |
+| the players, "Ways in" | `/Developers/{toolId}/players` | how players come in. While the tool may not take players, this stop opens nothing on its maker's own page, and on a phone it holds "Link Discord" |
 | "Directory" | `/Developers/{toolId}#directory` | what players read, the maker's Discord, the listing |
 | "Sharing with all tools" | `/Developers/{toolId}/players#all` | how players come in |
 | "Invite links" | `/Developers/{toolId}/players` | how players come in |
@@ -231,7 +178,7 @@ tool's row in the directory beside them that shows what is typed as players woul
 typing: a bar MUST count what changed, and its "Save", which reads "Save, and back to review" for a Public tool (see
 REVIEW-007), MUST save them all, each trimmed and a blank optional field cleared. Leaving the line with changes not
 saved MUST ask first. Save MUST refuse, before saving anything and at the field itself, a link that is not an absolute
-`http` or `https` address, with "\"{0}\" isn't a valid link. Include https://", and a blank name, with "Name was
+`http` or `https` address, with "“{0}” isn't a valid link. Include https://", and a blank name, with "Name was
 empty." The source link stays optional until the tool asks to be listed (see REVIEW-003).
 
 | Field | Up to |
@@ -244,7 +191,7 @@ empty." The source link stays optional until the tool asks to be listed (see REV
 #### Scenario: a bare host
 - **GIVEN** the maker of "Example Tracker" types `tracker.example.com` as its site
 - **WHEN** they press Save
-- **THEN** the field says "\"tracker.example.com\" isn't a valid link. Include https://"
+- **THEN** the field says "“tracker.example.com” isn't a valid link. Include https://"
 - **AND** nothing is saved
 #### Scenario: a blank name
 - **GIVEN** the maker of "Example Tracker" has cleared its Name
@@ -259,7 +206,8 @@ connecting Discord from it MUST bring them back to the address it was pressed on
 
 | The maker's Discord | The step shows |
 |---|---|
-| not linked | "Link your Discord to let other players share their scores with this tool." with the reason that the maintainer can then reach them, the "Link Discord" button and "Discord asks you to confirm, then brings you back here."; to the maintainer, "Not linked" |
+| not linked | "Link your Discord to let other players share their scores with this tool." with the reason that the maintainer can then reach them, or "Not linked" for a listing-only tool, which nobody shares scores with, then the "Link Discord" button and "Discord asks you to confirm, then brings you back here."; to the maintainer, "Not linked" |
+| not linked, and the tool takes players all the same (see SHARE-003) | "Not needed for this tool" |
 | linked | the account as CONSOLE-014 shows it, and to the maker that the maintainer can reach them there and "To use a different account, change it on your Account page.", linking to `/Account?tab=signin` |
 
 #### Scenario: a maker without Discord
@@ -269,28 +217,30 @@ connecting Discord from it MUST bring them back to the address it was pressed on
 
 ### Requirement: CONSOLE-014 The maker's Discord name is asked of Discord
 The maker's linked Discord account MUST be read from the account's Discord sign-in, and its name asked of Discord, as
-the table says. A name Discord gave MUST be kept for 6 hours; an answer with no name, or a failed one, MUST NOT be kept,
-so the next page asks again. The same name MUST be shown on the console, the wizard and Tool Review.
+the table says. A name Discord gave MUST be kept for 6 hours; an answer with no name, or a failed one, MUST NOT be
+kept, so the next page asks again. The same name MUST be shown on the tool's page, while making a tool and on Tool
+Review.
 
 | Discord's answer for the account | Shown |
 |---|---|
-| a user, with its `Username` | `@` and the username; on the console and the wizard, its first letter beside it |
-| no user, or Discord could not be asked | "View on Discord", linking to the account's Discord profile |
+| a user, with its `Username` | `@` and the username |
+| no user, or Discord could not be asked | "View on Discord", linking to the account's Discord profile; while making a tool, "linked" |
 | (the stored account is not a Discord user id) | nothing is asked; "View on Discord" |
 
 #### Scenario: Discord cannot be reached
 - **GIVEN** PlayerOne's Discord is linked and Discord does not answer
-- **WHEN** they open their tool's console
-- **THEN** Contact & source shows "Linked" and "View on Discord"
+- **WHEN** they open their tool's Directory line
+- **THEN** its Discord step shows "View on Discord"
 
 ### Requirement: CONSOLE-016 Asking to be listed, and the chip beside a tool's name
 The chip beside a tool's name, on its page and the list of tools, MUST say where its listing stands as the first table
 gives, and the Directory line's last step MUST show what the second gives. For the maker, "Message DrMurloc on
 Discord" MUST be a link to the PIU Scores Discord, in a new tab, and for a tool that is Private or Rejected the same
 press MUST ask for it to be listed (see REVIEW-003). It MUST be off while the tool lacks something REVIEW-003 checks,
-saying "Still open: {what}", and while a change is not saved, saying "Save first." On another maker's tool the
-maintainer MUST be offered "Put it in your queue" instead, which asks the same and opens nothing. A request that is
-refused MUST be shown as its message. What takes a listed tool out of the directory again is stated in REVIEW-008.
+saying "Still open: {what}", and while a change is not saved, saying "Save first."; pressed while the page has lost
+its connection it MUST open nothing, because it couldn't ask. On another maker's tool the maintainer MUST be offered
+"Put it in your queue" instead, which asks the same and opens nothing. A request that is refused MUST be shown as its
+message. What takes a listed tool out of the directory again is stated in REVIEW-008.
 
 | Listing state (see REVIEW-002) | Chip |
 |---|---|
@@ -364,9 +314,10 @@ and when it expires, from the table, counted from the moment the key is created,
 the key stays valid until it is revoked by hand. A new key MUST be `piu_scores_live_` and 64 lowercase hexadecimal
 characters, shown in the form's place under "Copy your key now", with a copy control, "Send it like this" giving
 `Authorization: Bearer` and the key, how to paste it into Swagger, and its expiry. It MUST stay there until "I've
-saved it", also when the maker looks at another line of the tool in between, and leaving the tool before that MUST ask
-first. PIU Scores MUST keep only a hash of it, so after that, or after a reload, the key MUST NOT be readable anywhere
-again.
+saved it", also when the maker looks at another line of the tool in between. Leaving the tool before that MUST ask
+first, and so MUST a reload, in the browser's own words; "Back to the key" MUST lose nothing, also while the page has
+lost its connection. PIU Scores MUST keep only a hash of the key, so after "I've saved it", or after a reload, it MUST
+NOT be readable anywhere again.
 
 | Expiry | The key expires |
 |---|---|
@@ -397,8 +348,9 @@ that a revoked key cannot be brought back; "Keep it" MUST change nothing, and "R
 - **AND** a request with it is answered `401`
 
 ### Requirement: CONSOLE-022 Invite links
-"Invite links" MUST list the tool's unrevoked invite links, oldest first, each showing its whole address
-(`/CommunityTools/Invite/{code}` on the site), the day it was made, "Copy link", "Where you shared it" and "Revoke".
+"Invite links" MUST list the tool's unrevoked invite links, oldest first, each showing its address
+(`/CommunityTools/Invite/{code}` on the site) without `https://`, the day it was made, "Copy link", which copies the
+whole address, "Where you shared it" and "Revoke".
 "New invite link" MUST add one. "Where you shared it" MUST be saved when the maker leaves the box, trimmed and up to
 200 characters, a blank one clearing it, and MUST NOT be shown to the player who follows the link. "Revoke" MUST ask
 on the spot, naming the link by its note or its day, and saying that whoever still has it sees that it doesn't work
@@ -436,8 +388,8 @@ best scores by id, follow `next` as the full address it is, wait out a `429` for
 more, and stop on any other failure. The second MUST turn away a call without the request header, answer a
 verification call, which carries no delivery id, with the verification secret, skip a delivery id it has handled and a
 test delivery (see DELIVERY-006), save the scores under `changes` (see DELIVERY-003), ask for the rest where `next`
-says (see DELIVERY-004), and count a delivery as handled only once its scores are saved. The page MUST link to
-Swagger.
+says (see DELIVERY-004), and count a delivery as handled only once its scores are saved, however long that takes,
+answering `500` when saving fails. The page MUST link to Swagger.
 
 | Value | Filled in with | When the tool has none |
 |---|---|---|
@@ -463,12 +415,12 @@ show nothing there when nothing holds.
 
 | While | It says | The button |
 |---|---|---|
-| the tool may not take players (see SHARE-003), on the maker's own page | "Only you can use this tool right now.", why Discord is needed, and that everybody who shares with all tools comes in at once when the tool accepts them | "Link Discord" |
+| the tool may not take players (see SHARE-003), on the maker's own page, unless it is a listing-only tool, which needs Discord only to be listed | "Only you can use this tool right now.", why Discord is needed, and that everybody who shares with all tools comes in at once when the tool accepts them | "Link Discord" |
 | the newest delivery that was answered failed | how many of the last ten failed, since which day and how, as "9 of the last 10 deliveries failed" with "4 timed out, 5 got a 500" | "See them" |
 | the newest one got through, and others failed in the last 2 days | "{n} deliveries failed in the last 2 days" | "See them" |
 | the tool has a delivery mode, and its webhook URL is not verified | "Your server isn't verified" and that nothing is sent until it is | "Verify it" |
 | the listing was turned down | "The listing was turned down" and the reason (see REVIEW-006) | "Change it" |
-| a key is past its expiry, or expires within 14 days | "{key} has expired", or "{key} expires in {n} days" and that no email goes out | "See it", or "Create one" while there is no other live key |
+| a key is past its expiry, or expires within 14 days | "{key} has expired", or "{key} expires in {n} days" and that no email goes out | "See it" for one that expired; for one that ends soon, "Create one" while no other key is good for more than 14 days, "See it" otherwise |
 | a key was refused by the rate limit in the last 24 hours | "Turned away {n} times in 24 hours for asking too fast" | "The key" |
 
 With each failed delivery the page MUST say what becomes of it: after five tries it isn't sent again, but its scores
@@ -486,8 +438,9 @@ are still in the API, and a PIUGame session is handed over once, never again.
 ### Requirement: CONSOLE-026 The all-tools switch saves at once
 Beside the invite links of a tool that reads scores MUST stand the "Accept players who share with all tools" switch
 SHARE-005 describes, with "Off means only people who connect to you directly.", saved as soon as it is pressed. When
-turning it off ends the tool's access to players, the page MUST say to how many, with Undo (see LIB-011). For a tool
-in PIUGame session mode the switch's place MUST say that sharing with all tools never reaches it, because every player
+turning it off ends the tool's access to players, the page MUST say to how many, with Undo (see LIB-011), and that
+message MUST go once the switch is on again, wherever on the tool's page the maker has been in between. For a tool in
+PIUGame session mode the switch's place MUST say that sharing with all tools never reaches it, because every player
 has to agree to that one by one.
 
 #### Scenario: turned off by mistake
@@ -520,3 +473,21 @@ URL MUST be cut before its `?`. The schema MUST be the site's OpenAPI document (
 - **WHEN** its maker downloads the guide
 - **THEN** the guide says `https://tracker.example.com/hook`
 - **AND** `abc` is nowhere in it
+
+### Requirement: CONSOLE-028 A new tool's page leads from line to line
+On the page Create opened, each job MUST end with the way to the next, as the table says, beside "That's all for now",
+which opens the tool's page, and with "The rest is optional. Every line can be drawn later, right here." Each job MUST
+save its own work and nothing else, and the same jobs MUST be behind the same lines on every later visit. After a
+reload or a sent link of the same address the way to the next MUST be there still. Pressing a line of the picture
+leaves the way to the next, and Back brings it back.
+
+| The job | Then |
+|---|---|
+| the first key, once it is kept (see CONSOLE-020) | "Next: let players in", the invite links |
+| the invite links | "Next: hear about new scores", the deliveries |
+| the deliveries | "Next: the directory", the Directory line |
+
+#### Scenario: enough for today
+- **GIVEN** PlayerOne registered "Example Tracker" and kept its first key
+- **WHEN** they press "That's all for now"
+- **THEN** its page opens, with "Invite links", "Deliveries" and "Directory" as lines that could be drawn

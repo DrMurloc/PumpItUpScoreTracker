@@ -24,11 +24,14 @@
     .tp-days .piu-fold > summary { padding-inline: 1rem; }
     .tp-days td > :is(a, b) { color: var(--danger); font-weight: 700; }
     .tp-days td > a { position: relative; text-underline-offset: .2em; }
-    .tp-days td > a::after { content: ""; position: absolute; inset: -.5rem -1rem; }
+    .tp-days td > a::after { content: ""; position: absolute; inset: -.5rem -.75rem; }
 
     .tp-split { --side: 25rem; }
-    .tp-turned { margin-bottom: var(--space-4); }
-    .tp-turned .piu-notice { max-width: none; }
+    :is(.tp-turned, .tp-born) { margin-bottom: var(--space-4); }
+    :is(.tp-turned, .tp-born) .piu-notice { max-width: none; }
+    .tp-onward { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .tp-onward:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+    .tp-onward > p { margin: 0; font-size: var(--type-dense); color: var(--mix-ink-muted); }
     .tp-entry { min-width: 0; }
     .tp-asks { display: contents; }
     .tp-entry textarea { --rows: 2 !important; }

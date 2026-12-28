@@ -1,19 +1,42 @@
 @using MediatR
+@using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.WeeklyChallenge.Contracts.Queries
 
-<ChartList Items="_charts" Density="UiDensity.Table" Load="_load" Empty="@L["Weekly Charts: Every eligible chart has been featured."]" aria-label="@L["Weekly Charts: Charts not yet featured"]" />
+<div class="wk-pool">
+    @if (_byFolder.Count > 0)
+    {
+        <ScoreTracker.Components.FolderPicker Mix="Mix" Value="_folder" ValueChanged="folder => _folder = folder" IsOff="folder => !_byFolder.ContainsKey(folder)" WhyOff="@L["Weekly charts start at level 10."]" />
+        <p role="status">@WeekWords.Charts(Shown.Count, L)</p>
+    }
+    <ChartList Items="Shown" Density="UiDensity.Table" Load="_load" Empty="@L["Weekly Charts: Every eligible chart has been featured."]" aria-label="@L["Weekly Charts: Charts not yet featured"]" />
+</div>
 
 @inject IMediator Mediator
+@inject IJSRuntime JS
 
 @code {
     private Load _load = Load.First;
-    private ChartItem[] _charts = [];
+    private IReadOnlyDictionary<Folder, ChartItem[]> _byFolder = new Dictionary<Folder, ChartItem[]>();
+    private Folder _folder;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
+    private IReadOnlyList<ChartItem> Shown => _byFolder.GetValueOrDefault(_folder, []);
+
     protected override async Task OnInitializedAsync()
     {
-        _charts = (await Mediator.Send(new GetChartsNotYetFeaturedQuery(Mix))).Select(chart => new ChartItem(chart, Mix) { ShowScore = false }).ToArray();
+        var charts = await Mediator.Send(new GetChartsNotYetFeaturedQuery(Mix));
+        _byFolder = charts.GroupBy(FolderOf).ToDictionary(folder => folder.Key, folder => folder.Select(chart => new ChartItem(chart, Mix) { ShowScore = false }).ToArray());
+        if (charts.Count > 0) _folder = NearestTo(await JS.InvokeAsync<string?>("weeklyCharts.openFolder")) ?? FolderOf(charts[0]);
         _load = Load.Ready;
+    }
+
+    private Folder FolderOf(Chart chart) => new(chart.Type.Category().TypeOn(Mix), chart.Type == ChartType.CoOp ? chart.PlayerCount : (int)chart.Level);
+
+    private Folder? NearestTo(string? open)
+    {
+        var asked = ChartTypeCategories.CategoriesFor(Mix).SelectMany(category => FolderLevels.LevelsFor(category).Select(level => new Folder(category.TypeOn(Mix), level)))
+            .Where(folder => folder.ToString().Equals(open, StringComparison.OrdinalIgnoreCase)).Cast<Folder?>().FirstOrDefault();
+        return asked is not { } folder ? null : _byFolder.Keys.Where(each => each.Type == folder.Type).Cast<Folder?>().MinBy(each => Math.Abs(each!.Value.Level!.Value - folder.Level!.Value));
     }
 }

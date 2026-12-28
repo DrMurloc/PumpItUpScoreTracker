@@ -27,7 +27,7 @@ public static class WeekKeys
             ?? boards.Where(board => board.Value.Chart.Id == opensOn).Select(board => board.Key).FirstOrDefault();
     }
 
-    private static string IdOf(Chart chart)
+    public static string IdOf(Chart chart)
     {
         return chart.Type == ChartType.CoOp ? $"coop{chart.PlayerCount}" : chart.DifficultyString.ToLowerInvariant();
     }

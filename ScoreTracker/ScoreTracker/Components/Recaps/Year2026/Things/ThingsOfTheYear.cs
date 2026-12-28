@@ -1,4 +1,5 @@
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Web.Components.Recaps.Year2026.Words;
 
 namespace ScoreTracker.Web.Components.Recaps.Year2026.Things;
 
@@ -53,6 +54,16 @@ public sealed class ThingsOfTheYear
     public Thing Of(Achievement2026 achievement)
     {
         return _achievements[achievement];
+    }
+
+    public Thing? Of(Proof proof)
+    {
+        return proof switch
+        {
+            BadgeProof badge => Of(badge.Badge),
+            AchievementProof achievement => Of(achievement.Achievement()),
+            _ => null
+        };
     }
 
     public IEnumerable<Thing> BadgesAndAchievementsOf(RecapSummary summary)

@@ -467,6 +467,30 @@ public sealed class GetRecapHandlerTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "Y26FLAG-005")]
+    public async Task WhatComesFromSeveralCommunitiesNamesItsChartOnlyToWhoMayReadThemAll(bool isAMember)
+    {
+        var (secret, chart) = (Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckOf((Crew, [])), summary: new RecapSummary(false)
+        {
+            Achievements = new Dictionary<Achievement2026, Achieved>
+            {
+                [Achievement2026.TheLastStand] = new(chart, 4, null, null) { InCommunities = [secret, Crew] },
+                [Achievement2026.TacoCat] = new(chart, null, null, 912_219)
+            }
+        });
+        if (isAMember) _readable.Add(new(secret, "Secret Crew", true));
+
+        var achievements = (await Open())!.Summaries[PlayerOne].Achievements;
+
+        Assert.Equal((isAMember ? chart : (Guid?)null, (Guid?)chart),
+            (achievements[Achievement2026.TheLastStand].ChartId, achievements[Achievement2026.TacoCat].ChartId));
+    }
+
+    [Theory]
     [InlineData("2027-01-14T23:30:00Z", false)]
     [InlineData("2027-02-01T11:59:00Z", false)]
     [InlineData("2027-02-01T12:00:00Z", true)]

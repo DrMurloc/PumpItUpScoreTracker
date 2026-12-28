@@ -4,7 +4,10 @@ let dialog, home, way, wishes = 0;
 const staysOnTheTool = link => !link.protocol.startsWith('http') || `${link.origin}${link.pathname}/`.toLowerCase().startsWith(home);
 
 function answered(e) {
-  if (e.target.closest('[data-to-key]')) dialog.close();
+  if (e.target.closest('[data-to-key]')) {
+    dialog.close();
+    if (dialog.closest('[data-offline]')) e.preventDefault();
+  }
   if (!e.target.closest('[data-gives-up]')) return;
   stop();
   setTimeout(() => way.click());

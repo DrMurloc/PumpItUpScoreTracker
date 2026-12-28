@@ -277,7 +277,7 @@ public static class CodeSamples
         SampleLanguage.TypeScript => $$"""
             // Express. PIU_TOKEN and PIU_VERIFICATION_SECRET are the header value and the secret set on the tool's page.
             // seen, upsert and fetchLater are yours: the ids you've handled, your storage, a job for the rest.
-            app.post("{{values.Path}}", express.json(), (req, res) => {
+            app.post("{{values.Path}}", express.json(), async (req, res) => {
               if (req.header("{{WebhookContract.OutboundHeader}}") !== process.env.PIU_TOKEN)
                 return res.sendStatus(401);
 
@@ -285,21 +285,27 @@ public static class CodeSamples
               if (req.body.type === "url_verification")
                 return res.type("text/plain").send(process.env.PIU_VERIFICATION_SECRET);
 
-              // X-PIU-Delivery-Id is stable across retries — dedupe on it.
-              const id = req.header("X-PIU-Delivery-Id")!;
-              if (seen.has(id)) return res.sendStatus(200);
+              try {
+                // X-PIU-Delivery-Id is stable across retries — dedupe on it.
+                const id = req.header("X-PIU-Delivery-Id")!;
+                if (await seen.has(id)) return res.sendStatus(200);
 
-              // A test carries made-up scores.
-              if (req.body.test) return res.sendStatus(200);
+                // A test carries made-up scores.
+                if (req.body.test) return res.sendStatus(200);
 
-              for (const change of req.body.changes) upsert(change);
+                for (const change of req.body.changes) await upsert(change);
 
-              // An import's first 100 scores arrive. If there are more, `next` is where to ask for them, with your key.
-              if (req.body.next) fetchLater(req.body.next);
+                // An import's first 100 scores arrive. If there are more, `next` is where to ask for them, with your key.
+                if (req.body.next) await fetchLater(req.body.next);
 
-              // Last of all, so that one that failed halfway still counts as new when it comes again.
-              seen.add(id);
-              res.sendStatus(200);
+                // Last of all, so that one that failed halfway still counts as new when it comes again.
+                await seen.add(id);
+                res.sendStatus(200);
+              } catch (error) {
+                // After a 500 it comes again. Express 4 answers nothing by itself when an await fails.
+                console.error(error);
+                res.sendStatus(500);
+              }
             });
             """,
         _ => throw new ArgumentOutOfRangeException(nameof(language), language, null)

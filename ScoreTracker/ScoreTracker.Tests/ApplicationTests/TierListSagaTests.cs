@@ -230,9 +230,12 @@ public sealed class TierListSagaTests
         scores.Setup(s => s.GetScores(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<ChartType>(),
                 It.IsAny<DifficultyLevel>(), It.IsAny<DifficultyLevel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
+        scores.Setup(s => s.GetActiveUserIds(MixEnum.Phoenix, It.IsAny<DateTimeOffset>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<Guid>());
         var tierLists = new Mock<ITierListRepository>();
-        tierLists.Setup(t => t.GetUsersOnLevel(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel>(), It.IsAny<CancellationToken>(),
-                It.IsAny<bool>()))
+        tierLists.Setup(t => t.GetUsersOnLevel(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Guid>());
         var saga = BuildSaga(charts: charts, scores: scores, tierLists: tierLists);
 
@@ -264,6 +267,7 @@ public sealed class TierListSagaTests
         var titleTwentyTwo = Guid.NewGuid();
         var titleTwentyOne = Guid.NewGuid();
         var inNoTitleGroup = Guid.NewGuid();
+        var notActive = Enumerable.Range(0, 4).Select(_ => Guid.NewGuid()).ToArray();
         var charts = EmptyChartsMock();
         charts.Setup(c => c.GetCharts(MixEnum.Phoenix, DifficultyLevel.From(20), ChartType.Single,
                 It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
@@ -279,17 +283,17 @@ public sealed class TierListSagaTests
             .Callback<MixEnum, IEnumerable<SongTierListEntry>, CancellationToken>((_, entries, _) =>
                 saved.AddRange(entries.Where(e => (string)e.TierListName == "Pass Count")))
             .Returns(Task.CompletedTask);
-        void TitleGroup(int titleLevel, bool requireActive, params Guid[] players) =>
+        void TitleGroup(int titleLevel, params Guid[] players) =>
             tierLists.Setup(t => t.GetUsersOnLevel(MixEnum.Phoenix, DifficultyLevel.From(titleLevel),
-                    It.IsAny<CancellationToken>(), requireActive))
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(players);
-        TitleGroup(17, true, titleSeventeen, alsoTitleSeventeen);
-        TitleGroup(18, true, titleEighteen);
-        TitleGroup(19, true, titleNineteen);
-        TitleGroup(20, true, titleTwenty);
-        TitleGroup(21, false, titleTwentyOne);
-        TitleGroup(22, false, titleTwentyTwo);
-        TitleGroup(23, false, titleTwentyThree);
+        TitleGroup(17, titleSeventeen, alsoTitleSeventeen, notActive[0]);
+        TitleGroup(18, titleEighteen, notActive[1]);
+        TitleGroup(19, titleNineteen, notActive[2]);
+        TitleGroup(20, titleTwenty, notActive[3]);
+        TitleGroup(21, titleTwentyOne);
+        TitleGroup(22, titleTwentyTwo);
+        TitleGroup(23, titleTwentyThree);
         var passes = new Dictionary<Guid, RecordedPhoenixScore[]>
         {
             [titleSeventeen] = new[] { Score(passedTwiceFromThreeBelow.Id, 900000) },
@@ -307,6 +311,7 @@ public sealed class TierListSagaTests
             },
             [inNoTitleGroup] = new[] { Score(passedOnlyOffTheTitles.Id, 900000) }
         };
+        foreach (var player in notActive) passes[player] = new[] { Score(passedOnlyOffTheTitles.Id, 900000) };
         var scores = new Mock<IScoreReader>();
         scores.Setup(s => s.GetScores(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(), ChartType.Single,
                 DifficultyLevel.From(20), DifficultyLevel.From(20), It.IsAny<CancellationToken>()))
@@ -317,7 +322,8 @@ public sealed class TierListSagaTests
             .ReturnsAsync(passes.SelectMany(kv => kv.Value.Select(record => (kv.Key, record))).ToArray());
         scores.Setup(s => s.GetActiveUserIds(MixEnum.Phoenix, It.IsAny<DateTimeOffset>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(passes.Keys.ToHashSet());
+            .ReturnsAsync(new HashSet<Guid>
+                { titleSeventeen, alsoTitleSeventeen, titleEighteen, titleNineteen, titleTwenty, inNoTitleGroup });
         var playerStats = new Mock<IPlayerStatsReader>();
         playerStats.Setup(p => p.GetStats(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(passes.Keys
@@ -345,9 +351,7 @@ public sealed class TierListSagaTests
         Assert.Equal(TierListCategory.Unrecorded,
             saved.Single(e => e.ChartId == passedOnlyOffTheTitles.Id).Category);
         tierLists.Verify(t => t.GetUsersOnLevel(MixEnum.Phoenix, It.IsAny<DifficultyLevel>(),
-            It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.AtLeastOnce);
-        scores.Verify(s => s.GetActiveUserIds(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(),
-            It.IsAny<CancellationToken>()), Times.Never);
+            It.IsAny<CancellationToken>()), Times.AtLeastOnce);
         scores.Verify(s => s.GetScores(MixEnum.Phoenix, It.Is<ChartType>(t => t != ChartType.CoOp),
             It.IsAny<DifficultyLevel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -368,7 +372,7 @@ public sealed class TierListSagaTests
         await saga.Consume(BuildContext(new ProcessPassTierListCommand(mix)));
 
         tierLists.Verify(t => t.GetUsersOnLevel(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel>(),
-            It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+            It.IsAny<CancellationToken>()), Times.Never);
         scores.Verify(s => s.GetScores(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<ChartType>(),
             It.IsAny<DifficultyLevel>(), It.IsAny<DifficultyLevel>(), It.IsAny<CancellationToken>()), Times.Never);
         scores.Verify(s => s.GetActiveUserIds(mix, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()),
@@ -564,19 +568,20 @@ public sealed class TierListSagaTests
         Assert.NotEqual(TierListCategory.Unrecorded, byChart[passedOnTheFolder.Id].Category);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
     [Trait("Verifies", "CTIER-014")]
-    public async Task PassTierListReadsActivityOnceAcrossTheLast120DaysOfTheClock()
+    public async Task PassTierListReadsActivityOnceAcrossTheLast120DaysOfTheClock(MixEnum mix)
     {
         var scores = new Mock<IScoreReader>();
-        scores.Setup(s => s.GetActiveUserIds(MixEnum.Phoenix2, It.IsAny<DateTimeOffset>(),
-                It.IsAny<CancellationToken>()))
+        scores.Setup(s => s.GetActiveUserIds(mix, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<Guid>());
         var saga = BuildSaga(scores: scores);
 
-        await saga.Consume(BuildContext(new ProcessPassTierListCommand(MixEnum.Phoenix2)));
+        await saga.Consume(BuildContext(new ProcessPassTierListCommand(mix)));
 
-        scores.Verify(s => s.GetActiveUserIds(MixEnum.Phoenix2,
+        scores.Verify(s => s.GetActiveUserIds(mix,
             new DateTimeOffset(2026, 4, 18, 0, 0, 0, TimeSpan.Zero), It.IsAny<CancellationToken>()), Times.Once);
         scores.Verify(s => s.GetActiveUserIds(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Once);

@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Domain;
@@ -30,7 +31,8 @@ public sealed class AccountPlacementTests : IAsyncLifetime
     public AccountPlacementTests(SqlServerFixture fixture)
     {
         _fixture = fixture;
-        _snapshots = new EFOfficialSnapshotRepository(fixture.DbContextFactory);
+        _snapshots = new EFOfficialSnapshotRepository(fixture.DbContextFactory,
+            new MemoryCache(new MemoryCacheOptions()));
         _boards = new OfficialPlacementReader(Mock.Of<IMediator>(), null!, _snapshots);
     }
 

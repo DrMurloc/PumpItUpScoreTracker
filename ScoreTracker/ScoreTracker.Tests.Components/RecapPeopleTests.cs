@@ -1,6 +1,7 @@
 using AngleSharp.Dom;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.SharedKernel.Enums;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -59,10 +60,53 @@ public sealed class RecapPeopleTests : RecapTestBase
         Assert.Equal(new[] { "Hipster", "The Rebuild" }, page.QuerySelectorAll(".is > .thing > b").Select(Words));
         Assert.Equal("Hipster", Words(page.QuerySelector(".is .too > b")!));
         Assert.EndsWith("You too.", Words(page.QuerySelector(".is .too")!));
-        Assert.Equal(new[] { "Pump Mashter 49 of 718 players", "Taco Cat 152 of 718 players" }, page.QuerySelectorAll(".first li").Select(Words));
+        Assert.Equal(new[] { "Pump Mashter 49 of 718 players", "Taco Cat Log In S20 152 of 718 players" }, page.QuerySelectorAll(".first li").Select(Words));
         Assert.Equal("What PLAYEREIGHT has been up to", Words(page.QuerySelectorAll("h3")[1]));
-        Assert.Equal(new[] { "Any Day Now 61 of 718 players", "Feet First 7 of 28 players", "Dinner for Eight 368 of 718 players" },
+        Assert.Equal(new[] { "Any Day Now Log In S20 61 of 718 players", "Feet First 7 of 28 players", "Dinner for Eight 368 of 718 players" },
             page.QuerySelectorAll("section:not(.first) li").Select(Words));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-009")]
+    public void WhatIsAboutOneThingSaysWhichAndTheRestIsOnlyNamed()
+    {
+        var page = PageOf(DrawWith(new RecapSummary(false)
+        {
+            Badges = [Badge2026.TheNationalAnthem, Badge2026.FanClubPresident, Badge2026.OneFolderAtATime, Badge2026.FeetFirst],
+            Achievements = new Dictionary<Achievement2026, Achieved>
+            {
+                [Achievement2026.TheWholeSongAndDance] = new(LogIn.Id, 12, null, null), [Achievement2026.TheLastStand] = new(LogIn.Id, 3, null, null),
+                [Achievement2026.HandHolders] = new(LogIn.Id, null, null, null),
+                [Achievement2026.SpecialSnowflake] = new(null, 1, 718, null), [Achievement2026.NewShoes] = new(null, 11, null, null)
+            },
+            WhatNumbersDontTell =
+            [
+                new BadgeProof.TheNationalAnthem(LogIn.Id, 9, 21), new BadgeProof.FanClubPresident("Doin", 4.2),
+                new BadgeProof.OneFolderAtATime(ChartType.Single, 17, 34, 58), new AchievementProof.SpecialSnowflake("[DRILL] EXPERT", .001)
+            ]
+        }, new RecapSummary(false)));
+
+        Assert.Equal(new[]
+        {
+            "The National Anthem Log In 0 of 718 players", "Fan Club President Doin 0 of 718 players", "One Folder at a Time S17 0 of 718 players",
+            "The Whole Song and Dance Log In 0 of 718 players", "The Last Stand Log In S20 0 of 718 players", "Hand Holders Log In S20 0 of 718 players",
+            "Special Snowflake [DRILL] EXPERT 0 of 718 players", "New Shoes? 0 of 718 players", "Feet First 7 of 28 players"
+        }, page.QuerySelectorAll("section li").Select(Words));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-009")]
+    public void AnAchievementWhoseChartIsGoneIsOnlyNamed()
+    {
+        var page = PageOf(DrawWith(new RecapSummary(false)
+        {
+            Achievements = new Dictionary<Achievement2026, Achieved>
+            {
+                [Achievement2026.TacoCat] = new(Guid.NewGuid(), null, null, 912_219), [Achievement2026.TheWholeSongAndDance] = new(Guid.NewGuid(), 12, null, null)
+            }
+        }, new RecapSummary(false)));
+
+        Assert.Equal(new[] { "The Whole Song and Dance 0 of 718 players", "Taco Cat 152 of 718 players" }, page.QuerySelectorAll("section li").Select(Words));
     }
 
     [Fact]

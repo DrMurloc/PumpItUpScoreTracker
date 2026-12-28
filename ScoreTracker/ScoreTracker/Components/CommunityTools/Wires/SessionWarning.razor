@@ -1,22 +1,22 @@
-<Dialog Id="@IdFor(ToolId)" Title="@L["{0} needs your PIUGame session", ToolName]" Closes="CloseRule.OnlyByButton" Open="_isOpen" OpenChanged="Turned">
+<Dialog Id="@IdFor(ToolId)" Title="@L["Community Tools: {0} needs your PIUGame session", ToolName]" Closes="CloseRule.OnlyByButton" Open="_isOpen" OpenChanged="Turned">
     <ChildContent>
         <div class="ct-warning">
             <div class="gives">
-                <b><Icon Name="IconName.Careful" />@L["This gives {0} control of your PIUGame account.", ToolName]</b>
+                <b><Icon Name="IconName.Careful" />@L["Community Tools: This gives {0} control of your PIUGame account.", ToolName]</b>
                 <Line Kind="LineKind.Careful">@L["Your PIUGame session, at every import"]</Line>
-                <p>@L["Every time you import, PIU Scores hands this tool the session key it uses to sign in to piugame.com as you. While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."]</p>
+                <p>@L["Community Tools: Every time you import, PIU Scores hands this tool the session key it uses to sign in to piugame.com as you. While that key is alive it can do anything you can do there — change your card, change your settings, delete your PIUGame account."]</p>
                 <p>@L["It is not limited to reading scores, and PIU Scores can’t limit it. The key stays valid until piugame.com expires it."]</p>
             </div>
             <div class="apart">
                 <Line Kind="LineKind.Picked">@L["Your scores, plates and profile"]</Line>
                 <p>@L["It reads them here like any other tool. Your PIU Scores account itself stays under your control. Only connect if you trust the person who runs this tool."]</p>
             </div>
-            <Checkbox Label="@L["I understand {0} will be able to act as me on piugame.com, including deleting my account there.", ToolName]" @bind-Value="_isAgreed" />
+            <Checkbox Label="@L["Community Tools: I understand {0} will be able to act as me on piugame.com, including deleting my account there.", ToolName]" @bind-Value="_isAgreed" />
         </div>
     </ChildContent>
     <Foot>
         <Button ClosesDialog="true">@L["Cancel"]</Button>
-        <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!_isAgreed" Busy="_isConnecting" OnClick="AgreeAsync">@L["I trust {0} — connect", MakerName]</Button>
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Disabled="!_isAgreed" Busy="_isConnecting" OnClick="AgreeAsync">@L["Community Tools: I trust {0} — connect", MakerName]</Button>
     </Foot>
 </Dialog>
 

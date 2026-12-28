@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts.Queries;
 
@@ -37,13 +36,8 @@ public sealed class UserSettingRequestCultureProvider : RequestCultureProvider
     {
         try
         {
-            var cache = httpContext.RequestServices.GetRequiredService<IMemoryCache>();
-            return (await cache.GetOrCreateAsync(ShellModelFactory.SettingsCacheKey(userId), entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = ShellModelFactory.SettingsTtl;
-                return httpContext.RequestServices.GetRequiredService<IMediator>()
-                    .Send(new GetUserUiSettingsQuery(userId), httpContext.RequestAborted);
-            }))!;
+            return await httpContext.RequestServices.GetRequiredService<IMediator>()
+                .Send(new GetUserUiSettingsQuery(userId), httpContext.RequestAborted);
         }
         catch (Exception e) when (!httpContext.RequestAborted.IsCancellationRequested)
         {

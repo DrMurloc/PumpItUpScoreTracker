@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Domain;
 using ScoreTracker.ChartIntelligence.Infrastructure;
@@ -24,7 +25,8 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFChartPresenceRepository Repository() => new(_fixture.DbContextFactory);
+    private EFChartPresenceRepository Repository() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
     [Fact]
     public async Task ACensusRoundTripsItsColumnsAndEveryFieldOfItsRows()
@@ -81,6 +83,23 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
         Assert.Empty(await repository.GetRows(MixEnum.Phoenix2, old, CancellationToken.None));
         Assert.Single(await repository.GetRows(MixEnum.Phoenix2, current, CancellationToken.None));
         Assert.Single(await repository.GetRows(MixEnum.Phoenix, old, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESENCE-002")]
+    public async Task TheColumnsAreReadOnceAndANewCensusShowsFromTheNextRead()
+    {
+        var chart = await new TestDataSeeder(_fixture.DbContextFactory).SeedChartAsync(22);
+        var watch = new ReadWatch();
+        var repository = new EFChartPresenceRepository(watch.On(_fixture), new MemoryCache(new MemoryCacheOptions()));
+        Assert.Null((await repository.GetColumns(MixEnum.Phoenix2, CancellationToken.None)).ComputedAt);
+        await repository.Replace(MixEnum.Phoenix2, Census("[P.B] BRONZE", chart), ComputedAt, CancellationToken.None);
+        Assert.Equal(ComputedAt, (await repository.GetColumns(MixEnum.Phoenix2, CancellationToken.None)).ComputedAt);
+
+        watch.Reads.Clear();
+        Assert.Equal(ComputedAt, (await repository.GetColumns(MixEnum.Phoenix2, CancellationToken.None)).ComputedAt);
+        Assert.Empty(watch.Reads);
+        Assert.Empty((await repository.GetColumns(MixEnum.Phoenix, CancellationToken.None)).Rows);
     }
 
     [Fact]
