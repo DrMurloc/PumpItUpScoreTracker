@@ -44,7 +44,7 @@
                 <End>
                     @if (row.Gain is { } gain)
                     {
-                        <span class="sn-gave">@gain</span>
+                        <span class="sn-gave" data-first="@(row.IsFirst ? "" : null)">@gain</span>
                     }
                     else
                     {

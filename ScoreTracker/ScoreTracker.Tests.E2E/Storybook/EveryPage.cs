@@ -9,6 +9,21 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 public sealed class EveryPage : IAsyncLifetime
 {
     private const int Patience = 90_000;
+    private const int MostPresses = 3;
+    private const string OpenForAMomentOrAstray = """
+        () => {
+          if (window.wentAstray) return 'astray';
+          const now = performance.now(); window.openSince = document.querySelector(':modal, :popover-open') ? window.openSince ?? now : undefined;
+          return now - window.openSince > 400 ? 'open' : null;
+        }
+        """;
+    private const string NotesWhetherItGoesAstray = """
+        button => {
+          const topOf = () => button.getBoundingClientRect().top; let top = 0; window.wentAstray = false;
+          addEventListener('click', e => { top = topOf(); window.wentAstray = e.target !== button && e.target.contains(button) && !e.target.closest('label'); }, { capture: true, once: true });
+          addEventListener('toggle', e => { if (e.newState === 'closed') window.wentAstray = Math.abs(topOf() - top) > 1; }, true);
+        }
+        """;
 
     private static readonly int SideBySide = Math.Clamp(Environment.ProcessorCount, 4, 8);
     private static readonly SemaphoreSlim Room = new(SideBySide);
@@ -77,7 +92,7 @@ public sealed class EveryPage : IAsyncLifetime
             if (visit.Press is { } button)
             {
                 await page.WaitForFunctionAsync("!document.querySelector('.live[aria-busy]')", null, new PageWaitForFunctionOptions { Timeout = Patience });
-                await page.Locator(button).ClickAsync();
+                await PressAsync(page, button);
                 await page.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
             }
 
@@ -90,9 +105,21 @@ public sealed class EveryPage : IAsyncLifetime
         return new Findings(wrong, lost.Moved, lost.Silent);
     }
 
+    private static async Task PressAsync(IPage page, string button)
+    {
+        var pressed = await page.Locator(button).ElementHandleAsync();
+        for (var tries = 0; tries < MostPresses; tries++)
+        {
+            await pressed.ScrollIntoViewIfNeededAsync();
+            await pressed.EvaluateAsync(NotesWhetherItGoesAstray);
+            await pressed.ClickAsync();
+            if (await (await page.WaitForFunctionAsync(OpenForAMomentOrAstray)).JsonValueAsync<string>() == "open") return;
+        }
+    }
+
     private async Task<IReadOnlyList<string>> LookAtAsync(Window window, Opening opening, Func<IPage, Task> alter, int patience)
     {
-        await window.GoToAsync(Stories.Find(opening.Page)!.Href + InItsLanguage);
+        await StorybookFixture.OpenWithItsStylesAsync(window.Page, () => window.GoToAsync(Stories.Find(opening.Page)!.Href + InItsLanguage));
         await alter(window.Page);
         await window.Page.EvaluateAsync(Look);
         await window.CheckAsync("patience => look.ready(patience)", patience);

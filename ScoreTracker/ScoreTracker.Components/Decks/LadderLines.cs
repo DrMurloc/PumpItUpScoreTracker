@@ -15,12 +15,11 @@ internal sealed class LadderLines
     public LadderLines(IReadOnlyList<DeckKey> keys)
     {
         var (week, together, daily) = (keys.Where(key => !key.Daily && key.Chart.Type != ChartType.CoOp).ToArray(), keys.Where(key => !key.Daily && key.Chart.Type == ChartType.CoOp).ToArray(), keys.Where(key => key.Daily).ToArray());
-        if (week.Length > 0)
-            for (int level = week.Max(key => (int)key.Chart.Level), lowest = week.Min(key => (int)key.Chart.Level); level >= lowest; level--)
-            {
-                var sides = week.Where(key => key.Chart.Level == level).ToLookup(key => key.Chart.Type.Category() == ChartTypeCategory.Single);
-                Add(level, null, sides[true].ToArray(), sides[false].ToArray());
-            }
+        foreach (var level in week.GroupBy(key => (int)key.Chart.Level).OrderByDescending(level => level.Key))
+        {
+            var sides = level.ToLookup(key => key.Chart.Type.Category() == ChartTypeCategory.Single);
+            Add(level.Key, null, sides[true].ToArray(), sides[false].ToArray());
+        }
 
         if (together.Length > 0) Add(0, CoOp, together.Where((_, at) => at % 2 == 0).ToArray(), together.Where((_, at) => at % 2 == 1).ToArray());
         if (daily.Length > 0) Add(0, Day, [], daily);

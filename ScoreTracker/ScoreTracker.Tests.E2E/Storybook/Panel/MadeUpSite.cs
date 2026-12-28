@@ -185,7 +185,7 @@ public static class MadeUpSite
                 GetWeeklyChartEntriesQuery { ChartId: { } chart } => YoursOn(SampleWeek.Keys.First(key => key.Chart.Id == chart)).Select(yours => new WeeklyTournamentEntry(WhoeverIsAsked.PlayerOne.Id, chart, yours.Score, yours.Plate, false, null, 20)).ToArray(),
                 GetDailyStepQuery => TodaysStep(),
                 GetDailyStepEntriesQuery => YoursToday(),
-                GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).OrderByDescending(chart => (int)chart.Level).Take(60).ToArray(),
+                GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).Where(chart => chart.Type == ChartType.CoOp || (int)chart.Level is >= 10 and < 29).OrderByDescending(chart => (int)chart.Level).ThenBy(chart => chart.Song.Name.ToString()).ToArray(),
                 GetTranslatedSongNamesQuery => PhoenixTwoSongs.KoreanNames,
                 GetPublicCommunitiesQuery => Everybodys.Select((name, at) => Community(name, 1000 - at)).ToArray(),
                 GetMyCommunitiesQuery => new[]

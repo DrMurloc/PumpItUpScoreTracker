@@ -553,6 +553,50 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    [Trait("Verifies", "NAV-016")]
+    public async Task TheSlotsGoByHowFarYouScrolledNotHowFastAndAreBackAtTheEnd(Engine engine)
+    {
+        await OpenAsync(engine: engine, width: Phone);
+        await Page.EvaluateAsync("document.body.insertAdjacentHTML('beforeend', '<div style=\"height:200rem\"></div>')");
+
+        await ScrollAsync(0, 8);
+        await Expect(Slots).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await ScrollAsync(8, 40);
+        await Expect(Slots).Not.ToBeInViewportAsync();
+        await ScrollAsync(40, 34);
+        await Expect(Slots).Not.ToBeInViewportAsync();
+        await ScrollAsync(34, 26);
+        await Expect(Slots).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+
+        await ScrollAsync(26, 60);
+        await Expect(Slots).Not.ToBeInViewportAsync();
+        await Page.EvaluateAsync("scrollTo(0, document.documentElement.scrollHeight)");
+        await Expect(Slots).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+    }
+
+    [Fact]
+    public async Task TheTopBarIsSolidBeforeThePagesFirstLineIsUnderIt()
+    {
+        await OpenAsync(width: Phone);
+        await Page.EvaluateAsync("document.body.insertAdjacentHTML('beforeend', '<div style=\"height:200rem\"></div>')");
+        var bar = Page.Locator("[data-panel=bar]");
+        await Expect(bar).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
+
+        await ScrollAsync(0, 8);
+
+        await Expect(bar).ToHaveCSSAsync("background-color", new Regex(@"^rgb\(", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    private Task ScrollAsync(int from, int to) => Page.EvaluateAsync("""
+        async ([from, to]) => {
+            const aFrame = () => new Promise(requestAnimationFrame), by = Math.sign(to - from) * 2;
+            for (let y = from; y !== to; y += by) { scrollTo(0, y + by); await aFrame(); await aFrame(); }
+        }
+        """, new[] { from, to });
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     [Trait("Verifies", "PAGE-003")]
     public async Task WithoutScriptsTheSheetOpensClosesAndItsLinksWork(Engine engine)
     {

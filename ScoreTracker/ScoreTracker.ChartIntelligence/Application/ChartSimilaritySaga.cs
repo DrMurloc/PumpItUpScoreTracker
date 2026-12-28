@@ -43,6 +43,7 @@ internal sealed class ChartSimilaritySaga : IConsumer<RecalculateChartSimilarity
 
         var charts = (await _charts.GetCharts(mix, cancellationToken: cancellationToken))
             .Where(c => SimilarityFolders.Contains(c.Type.Category()))
+            .OrderBy(c => c.Id)
             .ToArray();
         if (charts.Length == 0) return;
         var chartIds = charts.Select(c => c.Id).ToArray();
@@ -57,14 +58,8 @@ internal sealed class ChartSimilaritySaga : IConsumer<RecalculateChartSimilarity
             if (typeCharts.Length == 0) continue;
 
             var pool = typeCharts.Select(chart => BuildFeatures(chart, badgeCoverage, stepAnalyses, scoringLevels)).ToArray();
-            var edges = ChartSimilarityCalculator.BuildEdges(pool);
-            var computedAt = _clock.Now;
-            foreach (var chart in typeCharts)
-                await _similarity.ReplaceEdges(mix, chart.Id,
-                    edges.TryGetValue(chart.Id, out var chartEdges)
-                        ? chartEdges
-                        : Array.Empty<ChartSimilarityEdge>(),
-                    computedAt, cancellationToken);
+            await _similarity.ReplaceEdges(mix, ChartSimilarityCalculator.BuildEdges(pool), _clock.Now,
+                cancellationToken);
         }
     }
 

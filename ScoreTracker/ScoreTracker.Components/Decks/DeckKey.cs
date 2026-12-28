@@ -10,7 +10,7 @@ public sealed record DeckKey(
     [property: Says("What the page calls it, such as “s21”. It’s what `Open` holds, and no other key in the deck has it.")] string Id,
     [property: Says("Its picture, its bubble and its name.")] Chart Chart)
 {
-    [Says("How many are on it, of the group that’s picked. Nobody is a dark jacket with a 0.")]
+    [Says("How many are on it, of the group that’s picked. Nobody is a dark jacket with a 0. Half as many as the busiest chart has, and five or more, make it glow where the number is.")]
     public int Players { get; init; }
 
     [Says("“#7” in your blue, and a blue edge. On the open one it says “You #7”.")]
@@ -18,12 +18,6 @@ public sealed record DeckKey(
 
     [Says("`Rival` or `Community`: the closest of the people you know on it.")]
     public PlayerMark Sign { get; init; }
-
-    [Says("Your country, where nobody closer is on it.")]
-    public string? Country { get; init; }
-
-    [Says("The address of that country’s flag.")]
-    public string? Flag { get; init; }
 
     [Says("What the next place takes, or where your best would stand: “4,848 to #6”. In a dialog it’s under the name, beside a board it’s in the tip.")]
     public string? Hint { get; init; }
@@ -53,7 +47,7 @@ public sealed record DeckKey(
         {
             PlayerMark.Rival or PlayerMark.Both => l["a rival is on it"],
             PlayerMark.Community => l["somebody from your communities is on it"],
-            _ => Country == null ? null : l["somebody from {0} is on it", Country]
+            _ => null
         };
         return string.Join(", ", new[] { Daily ? NameIn(l) : null, Chart.Song.Name.ToString(), Bubble.Of(Chart, mix).Aloud(l), whose, place, closest, Hint }.OfType<string>());
     }

@@ -1,22 +1,33 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
+using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure;
 
 internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
 {
+    private static readonly TimeSpan LatestSealedKept = TimeSpan.FromDays(1);
+
+    private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFOfficialSnapshotRepository(IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFOfficialSnapshotRepository(IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
     {
         _factory = factory;
+        _cache = cache;
+    }
+
+    private static string LatestSealedKey(MixEnum mix)
+    {
+        return CacheKeys.Mix(nameof(EFOfficialSnapshotRepository), mix, "LatestSealed");
     }
 
     public async Task<int> CreateRun(MixEnum mix, bool isBaseline, DateTimeOffset startedAt, CancellationToken ct)
@@ -66,6 +77,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.CompletedAt, completedAt)
                 .SetProperty(s => s.Stage, "Sealed"), ct);
+        foreach (var mix in Enum.GetValues<MixEnum>()) _cache.Remove(LatestSealedKey(mix));
     }
 
     public async Task<bool> HasLiveRun(MixEnum mix, DateTimeOffset heartbeatCutoff, CancellationToken ct)
@@ -76,14 +88,19 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .AnyAsync(s => s.MixId == mixId && s.CompletedAt == null && s.LastProgressAt >= heartbeatCutoff, ct);
     }
 
-    public async Task<SnapshotRun?> GetLatestSealed(MixEnum mix, CancellationToken ct)
+    public Task<SnapshotRun?> GetLatestSealed(MixEnum mix, CancellationToken ct)
     {
-        await using var database = await _factory.CreateDbContextAsync(ct);
+        return _cache.Keep(LatestSealedKey(mix), LatestSealedKept, () => ReadLatestSealed(mix), ct);
+    }
+
+    private async Task<SnapshotRun?> ReadLatestSealed(MixEnum mix)
+    {
+        await using var database = await _factory.CreateDbContextAsync();
         var mixId = MixIds.For(mix);
         var entity = await database.Set<OfficialLeaderboardSnapshotEntity>()
             .Where(s => s.MixId == mixId && s.CompletedAt != null)
             .OrderByDescending(s => s.CompletedAt)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync();
         return entity == null ? null : ToRun(entity);
     }
 

@@ -1,8 +1,9 @@
 <style>
     .mud-container:has(> .ct-page) { max-width: none; padding: 0; }
     .ct-page { --bar-h: var(--shell-appbar-h); }
-    :root:lang(ja) .ct-page { word-break: auto-phrase; line-break: strict; }
-    :root:lang(ko) .ct-page { word-break: keep-all; }
+    :root:lang(ja) :is(.ct-page, .piu-toast) { word-break: auto-phrase; line-break: strict; }
+    :root:lang(ja) .ct-card .piu-time { word-break: auto-phrase; }
+    :root:lang(ko) :is(.ct-page, .piu-toast) { word-break: keep-all; }
 
     .ct-locked { display: grid; gap: .25rem; }
     .ct-locked > b { display: flex; align-items: center; gap: .375rem; font: 600 var(--type-lead)/1.2 var(--font-display); }
@@ -61,7 +62,12 @@
         .ct-page .piu-listrow[data-unfolds] > .under { grid-column: 1/-1; }
     }
 
-    .ct-page .piu-savebar { --menu-h: var(--bottom-nav-h); --safe: 0px; }
+    :root:has(.ct-page) { --menu-h: var(--bottom-nav-h); --safe: 0px; }
+
+    @@media (max-width: 959.98px) {
+        :root:has(.ct-page) { --dock: var(--menu-h); }
+        :root.nav-away:has(.ct-page) { --dock: env(safe-area-inset-bottom, 0px); }
+    }
 
     @@container page (max-width: 59.99rem) {
         html.nav-away .ct-page .piu-savebar { translate: 0 calc(var(--menu-h) - env(safe-area-inset-bottom, 0px)); }

@@ -5,6 +5,7 @@ using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.SessionsPage;
 
@@ -110,6 +111,30 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
     public string GainOf(SessionPlay play) => play.By > 0 ? $"+{Count(play.By)}" : L["Plate"];
 
     public string InTheFifty(SessionPlay play) => play.Detail?.PumbilityRank is { } place ? L["{0}, #{1} of the fifty", Count(play.Play.Score!.Value), place] : Count(play.Play.Score!.Value);
+
+    public string InTheHardmodeFifty(SessionPlay play) => play.Detail?.HardmodeRank is { } place ? L["{0}, #{1} of the fifty", Count(play.Play.Score!.Value), place] : Count(play.Play.Score!.Value);
+
+    public string PlaceOf(int place, int players) => L["Sessions: {0} of {1}", PlaceText.Ordinal(place, L), Count(players)];
+
+    public string StandingOf(WeeklyPlace entered)
+    {
+        var (score, place, players) = (Count(entered.Best.Play.Score ?? entered.Board.Score), PlaceText.Ordinal(entered.Board.Place, L), Count(entered.Board.Players));
+        return entered.Board.IsRunning ? L["{0}. Now {1} of {2}", score, place, players] : L["{0}. Ended {1} of {2}", score, place, players];
+    }
+
+    public string EnteredIn(WeekEntered week) => (week.Charts, week.Firsts) switch
+    {
+        (1, 0) => L["{0} chart", 1],
+        (1, var firsts) => L["{0} chart, 1st on {1}", 1, firsts],
+        (var charts, 0) => L["{0} charts", Count(charts)],
+        var (charts, firsts) => L["{0} charts, 1st on {1}", Count(charts), Count(firsts)]
+    };
+
+    public string HowFar(HardmodeTitleBar bar)
+    {
+        var (was, isNow) = BuiltWords.InPercent(bar.OldPercent, bar.NewPercent);
+        return L["{0} of {1} rating, {2}% → {3}", BuiltWords.Whole(bar.Current), BuiltWords.Whole(bar.Required), was, $"{isNow}%"];
+    }
 
     public string OnPhoenix(SessionPlay play) => L["{0} on Phoenix", Count(play.Play.Score!.Value - play.OverPhoenix!.Value)];
 

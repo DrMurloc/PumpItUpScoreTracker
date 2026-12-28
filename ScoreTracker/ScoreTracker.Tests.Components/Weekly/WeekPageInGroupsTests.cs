@@ -160,12 +160,13 @@ public sealed class WeekPageInGroupsTests : ComponentTestBase
         var everybodys = Open(Week());
         foreach (var deck in new[] { ".wk-bar .piu-deck", ".wk-side .piu-deck", "#wk-all .piu-deck" })
         {
-            Assert.Equal(new[] { "rival", "", "land", "" }, everybodys.FindAll($"{deck} .key").Select(SignOn));
+            Assert.Equal(new[] { "rival", "", "", "" }, everybodys.FindAll($"{deck} .key").Select(SignOn));
             Assert.Equal(new[] { "community", "", "", "" }, Open(Week(), "who=rivals").FindAll($"{deck} .key").Select(SignOn));
             Assert.Equal(new[] { "rival", "", "", "" }, Open(Week(), "community=Example Crew").FindAll($"{deck} .key").Select(SignOn));
         }
 
-        Assert.Contains("somebody from United States is on it", Words(Shown(everybodys.Find(".wk-side [data-key=s18]"), ".piu-hide").Single()));
+        Assert.Empty(everybodys.FindAll(".piu-deck [data-kind=flag]"));
+        Assert.DoesNotContain("United States", Words(everybodys.Find(".wk-side [data-key=s18]")));
     }
 
     [Fact]

@@ -4,8 +4,8 @@
 <Dialog Id="@DialogId" Size="LibrarySize.Small" Title="@L["Leave without this key?"]">
     <ChildContent><p class="tp-reads">@L["You haven’t said that you have it. It can’t be shown again, so you’d have to make a new one."]</p></ChildContent>
     <Foot>
-        <Button ClosesDialog="true" data-gives-up data-local>@L["Leave"]</Button>
-        <Button Kind="Kind.Primary" Href="@Page.Address.At(ToolPart.Keys).ToString()" data-to-key>@L["Back to the key"]</Button>
+        <Button ClosesDialog="true" data-gives-up data-local>@L["Community Tools: Leave"]</Button>
+        <Button Kind="Kind.Primary" Href="@WhereItIs.ToString()" data-to-key>@L["Back to the key"]</Button>
     </Foot>
 </Dialog>
 
@@ -16,6 +16,8 @@
     private IJSObjectReference? _script;
 
     [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    private ToolAddress WhereItIs => Page.Address.Part == ToolPart.Keys ? Page.Address : Page.Address.At(ToolPart.Keys);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

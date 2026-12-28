@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -10,6 +11,8 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
 {
     private const string Discord = "https://discord.gg/AvS5PxnvSN";
     private const int TooSoonToAnswer = 500;
+    private const int ALookLater = 100;
+    private const int MostLooks = 200;
 
     private static readonly string Directory = $"{Address}#directory";
     private static readonly string Players = $"{Address}/players";
@@ -171,7 +174,7 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
     public async Task OnePressOpensDiscordAndPutsTheToolInTheQueue(bool isOnAPhone)
     {
         if (isOnAPhone) await OnAPhoneAsync();
-        await Browser.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
+        await StandInForDiscordAsync();
         await OpenAsync(Directory);
 
         await Expect(Page.GetByText("Still open: a source link")).ToBeVisibleAsync();
@@ -192,6 +195,30 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
         await Page.ReloadAsync();
         await Expect(Chip).ToHaveTextAsync("Turned down");
         await Expect(Page.Locator(".tp-turned")).ToContainTextAsync("The repository is empty.");
+    }
+
+    private Task StandInForDiscordAsync() => Browser.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-016")]
+    public async Task WhileTheConnectionIsLostThePressOpensNothingAndAsksForNothing()
+    {
+        await using var line = new Relay(new Uri(Fixture.BaseUrl));
+        await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        await StandInForDiscordAsync();
+        await GiveItASourceAsync();
+        await OpenAsync(Directory);
+        await Expect(Write).ToHaveAttributeAsync("href", Discord);
+        await Page.EvaluateAsync("() => addEventListener('click', e => { window.opensNothing = e.defaultPrevented; })");
+
+        await Page.LoseTheLineAsync(line);
+        await Page.PressAsync(Write);
+        Assert.True(await Page.EvaluateAsync<bool>("() => window.opensNothing"));
+        Assert.Equal((1, "Private"), (Browser.Pages.Count, await VisibilityAsync()));
+
+        await Page.GetTheLineBackAsync();
+        await OpensDiscordAsync(false);
+        await Expect(Chip).ToHaveTextAsync("Awaiting review");
     }
 
     private async Task PressOffAsync()
@@ -254,6 +281,36 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
         await Page.EvaluateAsync("() => { window.asked = performance.now(); }");
         await Expect(Link.GetByText("Revoke the link “posted in the club chat”?")).ToBeVisibleAsync();
         await Page.WaitForFunctionAsync("soon => performance.now() - window.asked > soon", TooSoonToAnswer);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-026")]
+    public async Task TheSwitchIsSavedWhileThePageIsStillReadAgainAfterAnotherPress()
+    {
+        await OpenAsync($"{Players}#all");
+        await using (var held = await Fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await held.Database.BeginTransactionAsync();
+            await held.Database.ExecuteSqlAsync($"SELECT TOP 0 1 FROM [scores].[ToolApiKey] WITH (TABLOCKX, HOLDLOCK)");
+            await Button("New invite link").ClickAsync();
+            await UntilAsync(async () => await CountAsync($"SELECT COUNT(*) AS [Value] FROM sys.dm_exec_requests WHERE [blocking_session_id] <> 0") > 0);
+            await Page.Locator("label.piu-check").Filter(new LocatorFilterOptions { Has = Page.GetByRole(AriaRole.Switch, new PageGetByRoleOptions { Name = "Accept players who share with all tools" }) }).ClickAsync();
+            await UntilAsync(async () => await CountAsync($"SELECT CAST([AcceptsAllToolsShare] AS int) AS [Value] FROM [scores].[Tool]") == 0);
+            await Page.GotoAsync("about:blank");
+        }
+
+        Assert.Equal((0, 1), (await CountAsync($"SELECT CAST([AcceptsAllToolsShare] AS int) AS [Value] FROM [scores].[Tool]"), await CountAsync($"SELECT COUNT(*) AS [Value] FROM [scores].[ToolInviteCode]")));
+    }
+
+    private async Task<int> CountAsync(FormattableString sql)
+    {
+        await using var context = await Fixture.DbContextFactory.CreateDbContextAsync();
+        return await context.Database.SqlQuery<int>(sql).SingleAsync();
+    }
+
+    private static async Task UntilAsync(Func<Task<bool>> isSo)
+    {
+        for (var looks = 0; looks < MostLooks && !await isSo(); looks++) await Task.Delay(ALookLater);
     }
 
     [Theory]

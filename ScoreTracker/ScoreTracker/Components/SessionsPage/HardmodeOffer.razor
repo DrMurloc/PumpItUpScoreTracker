@@ -1,0 +1,22 @@
+@using ScoreTracker.PlayerProgress.Contracts
+@inject IUiSettingsAccessor UiSettings
+
+<Notice Tone="Tone.Plain" Title="@L["Hardmode: PUMBILITY on the charts nobody plays"]" RememberAs="@DismissedKey" OnClose="@(() => UiSettings.SetSetting(DismissedKey, "true"))" data-sn-offer>
+    <ChildContent>@Words</ChildContent>
+    <Actions><Button Size="LibrarySize.Small" Href="/Pumbility/Hardmode">@L["See Hardmode"]</Button></Actions>
+</Notice>
+
+@code {
+    public const string DismissedKey = "Sessions__HardmodeBannerDismissed";
+
+    [Parameter] [EditorRequired] public HardmodeStandingRecord Standing { get; set; } = null!;
+
+    private string Total => Standing.Total.ToString("N0");
+
+    private string Words => Standing switch
+    {
+        { Total: <= 0 } => L["The same formula, priced over the charts almost nobody holds in a top 50. The list is new every Sunday. It’s off for you, so it stays out of your sessions and Discord cards."],
+        { Place: { } place } => L["The same formula, priced over the charts almost nobody holds in a top 50. The list is new every Sunday. You stand at {0}, {1} of {2}. It’s off for you, so it stays out of your sessions and Discord cards.", Total, PlaceText.Ordinal(place, L), Standing.Field.ToString("N0")],
+        _ => L["The same formula, priced over the charts almost nobody holds in a top 50. The list is new every Sunday. You stand at {0}. It’s off for you, so it stays out of your sessions and Discord cards.", Total]
+    };
+}

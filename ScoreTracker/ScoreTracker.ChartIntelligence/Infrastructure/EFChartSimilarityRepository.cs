@@ -9,6 +9,8 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure;
 
 internal sealed class EFChartSimilarityRepository : IChartSimilarityRepository
 {
+    private const int ChartsAtOnce = 200;
+
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
     public EFChartSimilarityRepository(IDbContextFactory<ChartAttemptDbContext> factory)
@@ -16,26 +18,41 @@ internal sealed class EFChartSimilarityRepository : IChartSimilarityRepository
         _factory = factory;
     }
 
-    public async Task ReplaceEdges(MixEnum mix, Guid chartId, IReadOnlyList<ChartSimilarityEdge> edges,
-        DateTimeOffset computedAt, CancellationToken cancellationToken)
+    public async Task ReplaceEdges(MixEnum mix,
+        IReadOnlyDictionary<Guid, IReadOnlyList<ChartSimilarityEdge>> edgesByChart, DateTimeOffset computedAt,
+        CancellationToken cancellationToken)
+    {
+        foreach (var some in edgesByChart.Chunk(ChartsAtOnce))
+            await WriteWhatChanged(MixIds.For(mix), some, computedAt, cancellationToken);
+    }
+
+    private async Task WriteWhatChanged(Guid mixId,
+        KeyValuePair<Guid, IReadOnlyList<ChartSimilarityEdge>>[] edgesByChart, DateTimeOffset computedAt,
+        CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var mixId = MixIds.For(mix);
-        var existing = await database.Set<ChartSimilarityEntity>()
-            .Where(e => e.MixId == mixId && e.ChartId == chartId)
-            .ToArrayAsync(cancellationToken);
-        database.Set<ChartSimilarityEntity>().RemoveRange(existing);
-        await database.Set<ChartSimilarityEntity>().AddRangeAsync(edges.Select(edge =>
-            new ChartSimilarityEntity
-            {
-                MixId = mixId,
-                ChartId = chartId,
-                SimilarChartId = edge.SimilarChartId,
-                Score = edge.Score,
-                SignalsJson = JsonSerializer.Serialize(new SignalsDto(edge.SkillScore, edge.IntensityScore,
-                    edge.SharedBadges.Select(b => new SharedBadgeDto(b.Badge, b.Coverage)).ToArray())),
-                ComputedAt = computedAt
-            }), cancellationToken);
+        var chartIds = edgesByChart.Select(kv => kv.Key).ToArray();
+        var stored = await database.Set<ChartSimilarityEntity>()
+            .Where(e => e.MixId == mixId && chartIds.Contains(e.ChartId))
+            .ToDictionaryAsync(e => (e.ChartId, e.SimilarChartId), cancellationToken);
+
+        foreach (var (chartId, edges) in edgesByChart)
+        foreach (var edge in edges)
+        {
+            var signals = JsonSerializer.Serialize(new SignalsDto(edge.SkillScore, edge.IntensityScore,
+                edge.SharedBadges.Select(b => new SharedBadgeDto(b.Badge, b.Coverage)).ToArray()));
+            if (!stored.Remove((chartId, edge.SimilarChartId), out var row))
+                database.Add(row = new ChartSimilarityEntity
+                    { MixId = mixId, ChartId = chartId, SimilarChartId = edge.SimilarChartId });
+            else if (row.Score == edge.Score && row.SignalsJson == signals)
+                continue;
+
+            row.Score = edge.Score;
+            row.SignalsJson = signals;
+            row.ComputedAt = computedAt;
+        }
+
+        database.RemoveRange(stored.Values);
         await database.SaveChangesAsync(cancellationToken);
     }
 

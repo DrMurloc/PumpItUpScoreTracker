@@ -11,6 +11,8 @@ namespace ScoreTracker.Tests.Components;
 
 [Trait("Verifies", "BUILTON-001")]
 [Trait("Verifies", "BUILTON-002")]
+[Trait("Verifies", "BUILTON-018")]
+[Trait("Verifies", "BUILTON-020")]
 public sealed class MockNightsTests : BuiltOnTestBase
 {
     private const ChartType S = ChartType.Single;
@@ -26,6 +28,21 @@ public sealed class MockNightsTests : BuiltOnTestBase
 
     private Play[] Again(int many = 1) => Enumerable.Repeat(new Play(Nights.Chart(S, 10).Id, ScoreEventClassification.Played), many).ToArray();
 
+    private void WeeklyBefore(DateTimeOffset lastWeek, int weeks, int charts, int firsts)
+    {
+        var start = lastWeek.AddDays(-7 * (weeks - 1));
+        var entered = Enumerable.Range(0, charts).Select(at => (Chart: Chart(S, 10, $"Weekly {at}"), On: start.AddDays(at % weeks * 7))).ToArray();
+        Nights.Night(start, entered.Select(entry => new Play(entry.Chart.Id, ScoreEventClassification.Played).On(start, entry.On)).ToArray());
+        foreach (var (entry, at) in entered.Select((entry, at) => (entry, at))) Nights.Placed(entry.Chart, entry.On.AddHours(1), at < firsts ? 1 : 2);
+    }
+
+    private void Weekly(DateTimeOffset noted, params (Chart Chart, int Place, int Score)[] places)
+    {
+        foreach (var (chart, place, score) in places) Nights.Placed(chart, noted, place, score: score);
+    }
+
+    private void Hardmode(Guid night, double from, double to) => Nights.Moved(night, MilestoneKind.HardmodePumbilityGain, from, to, "68|400");
+
     private void Level(Guid night, MilestoneKind type, double from, double to) => Nights.Moved(night, type, from, to);
 
     [Fact]
@@ -33,6 +50,8 @@ public sealed class MockNightsTests : BuiltOnTestBase
     {
         var (digitalis, flower, eagle) = (Chart(D, 24, "Digitalis"), Chart(D, 24, "OVERNIGHT FLOWER"), Chart(D, 24, "Eagle Strike"));
         var (poseidon, cannon) = (Chart(D, 21, "Poseidon - SHORT CUT -"), Chart(D, 22, "Cannon X.1"));
+        var weekly = new[] { Chart(D, 22, "Burn Out"), Chart(D, 20, "Murdoch vs Otada - SHORT CUT -"), Chart(D, 19, "INFINITY"), Chart(D, 21, "Hi Bi") };
+        WeeklyBefore(At(11, 16, 12), 12, 63, 44);
         Nights.Night(At(9, 6), Nights.New(D, 23, 25));
         Nights.Night(At(9, 28), New(poseidon));
         var reached = Nights.Night(At(10, 2), New(digitalis));
@@ -42,7 +61,9 @@ public sealed class MockNightsTests : BuiltOnTestBase
         for (var night = 1; night <= 18; night++) Doubles(Nights.Night(At(10, 3 + night), Again()), 17_400 + 15 * (night - 1), 17_400 + 15 * night);
         Singles(Nights.Night(At(11, 16), New(flower)), 17_300, 17_450.43);
         var tonight = Nights.Night(At(11, 25), [.. Nights.New(D, 23, 4), New(eagle), PastPhoenix(New(cannon), 956_824, 25_577), PastPhoenix(Nights.New(D, 21)[0], 961_000, 23_765), PastPhoenix(Nights.New(D, 19)[0], 987_000, 11_002),
-            .. Nights.New(S, 18, 20), .. Nights.New(D, 15, 12), Better(poseidon).Scoring(961_200, 958_300)]);
+            .. Nights.New(S, 18, 20), .. Nights.New(D, 15, 12), Better(poseidon).Scoring(961_200, 958_300), .. weekly.Select(chart => new Play(chart.Id, ScoreEventClassification.Played))]);
+        Weekly(At(11, 25, 23), (cannon, 1, 956_824), (weekly[0], 1, 960_000), (weekly[1], 1, 960_000), (weekly[2], 1, 960_000), (weekly[3], 2, 960_000));
+        Hardmode(tonight, 10_220.43, 10_559.79);
         Debut(eagle, 3);
         Completed(tonight, "[D] ADVANCED LV.10");
         Doubles(tonight, 17_685.66, 17_707.31);
@@ -53,6 +74,8 @@ public sealed class MockNightsTests : BuiltOnTestBase
 
         Assert.Equal([
             "LARGE [D] ADVANCED LV.10 Completed | 20 sessions added to it since 2 Oct. Next, EXPERT LV.1: 2%, 293 to go | 54 days after LV.9",
+            "1st on 4 of 5 Weekly Charts | 68 so far, 1st on 48 | 13 weeks in a row",
+            "[P.B] SILVER Hardmode | 10,560 rating, +339. 1,940 to go | 22% from 9%",
             "The 3rd Double 24 | The first was Digitalis, on 2 Oct | 3 of 134 passed",
             "D23 is 20% passed | 4 more on top of 25. The first was on 6 Sep | 29 of 131 passed",
             "3 scores past the Phoenix best | Furthest on Cannon X.1 D22",
@@ -64,11 +87,13 @@ public sealed class MockNightsTests : BuiltOnTestBase
     }
 
     [Fact]
-    public void Weekly_NoTitleSoTheSecondOfAFolderLeads()
+    public void Weekly_NoTitleSoEightWeeklyChartsLead()
     {
         var (digitalis, flower, prima, witch) = (Chart(D, 24, "Digitalis"), Chart(D, 24, "OVERNIGHT FLOWER"), Chart(D, 22, "PRiMA MATERiA - SHORT CUT -"), Chart(S, 21, "Love Witch"));
         var known = Nights.New(D, 20, 8);
         var tried = new[] { Chart(S, 15, "A"), Chart(S, 14, "B") };
+        var weekly = Enumerable.Range(0, 8).Select(at => Chart(D, 23 - at, $"Weekly of tonight {at}")).ToArray();
+        WeeklyBefore(At(11, 9, 12), 11, 55, 37);
         Nights.Night(At(9, 3), [.. Nights.New(D, 15, 17), .. Nights.New(S, 21, 20)]);
         Nights.Night(At(9, 6), [.. known, .. Nights.New(S, 17, 20)]);
         Nights.Night(At(9, 26), [Fail(prima), .. Nights.New(S, 16, 20)]);
@@ -78,7 +103,9 @@ public sealed class MockNightsTests : BuiltOnTestBase
         Nights.Night(At(10, 27), Fail(witch));
         Nights.Night(At(11, 11), Fail(prima), Fail(tried[0]), Fail(tried[1]));
         var tonight = Nights.Night(At(11, 16), [New(flower), New(prima), New(witch), .. tried.Select(New), .. Nights.New(D, 15),
-            .. Nights.New(D, 17, 10).Select((play, at) => PastPhoenix(play.PassedElsewhere(), 970_000, 1_000 + at)), .. Nights.New(D, 18, 2).Select(play => play.PassedElsewhere()), .. known.Select(play => play with { What = ScoreEventClassification.Upscore }).Select(play => play.Scoring(961_000, 960_000))]);
+            .. Nights.New(D, 17, 10).Select((play, at) => PastPhoenix(play.PassedElsewhere(), 970_000, 1_000 + at)), .. Nights.New(D, 18, 2).Select(play => play.PassedElsewhere()), .. known.Select(play => play with { What = ScoreEventClassification.Upscore }).Select(play => play.Scoring(961_000, 960_000)), .. weekly.Select(chart => new Play(chart.Id, ScoreEventClassification.Played))]);
+        Weekly(At(11, 16, 23), weekly.Select((chart, at) => (chart, at < 7 ? 1 : 2, 960_000)).ToArray());
+        Hardmode(tonight, 7_947.9, 8_599.05);
         Debut(flower, 2);
         Completed(tonight, "FEFEMZ FOLLOWER");
         Nights.TitleHolders["FEFEMZ FOLLOWER"] = 63;
@@ -89,7 +116,9 @@ public sealed class MockNightsTests : BuiltOnTestBase
         Nights.Fill(D, 15, 88);
 
         Assert.Equal([
-            "LARGE The 2nd Double 24 | The first was Digitalis, on 2 Oct | 2 of 134 passed",
+            "LARGE 1st on 7 of 8 Weekly Charts | 63 so far, 1st on 44 | 12 weeks in a row",
+            "[P.B] BRONZE Hardmode | 8,599 rating, +651. 1,401 to go | 86% from 79%",
+            "The 2nd Double 24 | The first was Digitalis, on 2 Oct | 2 of 134 passed",
             "D15 is 20% passed | 1 more on top of 17. The first was on 3 Sep | 18 of 88 passed",
             "PRiMA MATERiA - SHORT CUT - | D22, passed on the 5th try | 51 days after the first try",
             "FEFEMZ FOLLOWER Completed | Held by 63 players here",
@@ -102,7 +131,7 @@ public sealed class MockNightsTests : BuiltOnTestBase
             "[S] EXPERT LV.1 | Singles PUMBILITY is 17,450, +15. 50 to go | 80% from 74%",
             "3 folders at a better grade | The grade each one holds across its passed part"
         ], Cards());
-        Assert.Equal("The 2nd Double 24 on Phoenix 2, OVERNIGHT FLOWER. D15 is 20% passed.", Sentence());
+        Assert.Equal("1st on 7 Weekly Charts. The 2nd Double 24 on Phoenix 2, OVERNIGHT FLOWER.", Sentence());
     }
 
     [Fact]
@@ -198,6 +227,7 @@ public sealed class MockNightsTests : BuiltOnTestBase
         Completed(tonight, "[D] EXPERT LV.1", "[TWIST S] LV.3");
         Nights.TitleHolders["[TWIST S] LV.3"] = 76;
         Doubles(tonight, 17_950, 18_133.8);
+        Hardmode(tonight, 17_020.4, 17_105.9);
         Singles(tonight, 18_325.6, 18_336.2);
         Folders(tonight, "D17|60|SSS|40|", "S20|20|SSS|0|", "S23|20|SSS|0|");
         Nights.Fill(D, 25, 72);
@@ -207,6 +237,7 @@ public sealed class MockNightsTests : BuiltOnTestBase
 
         Assert.Equal([
             "LARGE [D] EXPERT LV.1 Completed | 7 sessions added to it since 30 Oct. Next, EXPERT LV.2: 67%, 66 to go | 29 days after LV.10",
+            "[P.B] RED BERYL Hardmode | 17,106 rating, +85. 894 to go | 11% from 2%",
             "The 3rd Double 25 | The first was Dignity, on 10 Nov | 3 of 72 passed",
             "D17 is 60% passed | 1 more on top of 73. The first was on 31 Jul | 74 of 120 passed",
             "S20 is 20% passed | 3 more on top of 26. The first was on 30 Jul | 29 of 144 passed",
@@ -290,16 +321,20 @@ public sealed class MockNightsTests : BuiltOnTestBase
         var (chimera, campanella) = (Chart(ChartType.CoOp, 2, "Chimera"), Chart(ChartType.CoOp, 2, "Campanella"));
         var others = Nights.New(ChartType.CoOp, 2, 2);
         Nights.Night(At(7, 30), [New(chimera).Scoring(978_323), New(campanella).Scoring(970_000), .. others]);
+        var happiness = Chart(ChartType.CoOp, 4, "Feel My Happiness");
+        WeeklyBefore(At(11, 2), 1, 7, 2);
         PhoenixBests[chimera.Id] = 987_644;
         PhoenixBests[campanella.Id] = 971_406;
-        Nights.Night(At(11, 17), [Better(chimera).Scoring(988_121, 978_323), Better(campanella).Scoring(976_585, 970_000), .. others.Select(play => (play with { What = ScoreEventClassification.Upscore }).Scoring(961_627, 960_000)), .. Again(56)]);
+        Nights.Night(At(11, 17), [Better(chimera).Scoring(988_121, 978_323), Better(campanella).Scoring(976_585, 970_000), .. others.Select(play => (play with { What = ScoreEventClassification.Upscore }).Scoring(961_627, 960_000)), .. Again(55), new Play(happiness.Id, ScoreEventClassification.Played)]);
+        Weekly(At(11, 22), (happiness, 2, 960_000));
 
         Assert.Equal([
             "LARGE Chimera | Co-op ×2, first passed with 978,323. 1,879 to SSS | +9,798 now 988,121",
+            "2nd on a Weekly Chart | 8 so far, 1st on 2",
             "2 scores past the Phoenix best | Furthest on Campanella Co-op ×2",
             "4 better scores | On charts passed as long ago as 30 Jul"
         ], Cards());
-        Assert.Equal("Chimera Co-op ×2 is up 9,798. Campanella Co-op ×2 is 5,179 past the Phoenix best.", Sentence());
+        Assert.Equal("2nd on the weekly Co-op ×4. Chimera Co-op ×2 is up 9,798.", Sentence());
     }
 
     [Fact]

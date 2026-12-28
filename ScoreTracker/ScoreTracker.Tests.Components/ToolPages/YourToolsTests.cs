@@ -73,18 +73,34 @@ public sealed class YourToolsTests : ToolPageTestBase
     [Trait("Verifies", "CONSOLE-003")]
     [InlineData(0, "/Developers")]
     [InlineData(1, "/Developers?new")]
-    public async Task TheWizardIsThereForAFirstToolAndForAnotherOne(int tools, string address)
+    public void MakingAToolIsThereForAFirstOneAndForAnotherOne(int tools, string address)
     {
         if (tools > 0) ThereIs(new MadeUpTool());
 
         var page = Open(address);
 
-        var wizard = page.FindComponent<ToolSetupWizard>();
+        Assert.Equal("Make a tool", Text(page, "h1"));
+        Assert.Equal(4, page.FindAll(".mk-rules > li").Count);
         Assert.Equal(address, At);
+        Assert.Empty(page.FindComponents<ToolSetupWizard>());
+    }
 
-        ThereIs(new MadeUpTool().With(t => t with { Id = OtherId }));
-        await page.InvokeAsync(() => wizard.Instance.OnFinished.InvokeAsync());
-        Assert.Equal($"/Developers/{OtherId}", At);
+    [Theory]
+    [Trait("Verifies", "CONSOLE-003")]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void WhileTheToggleIsOffWhoeverMakesAToolGetsTheWizardOfToday(int tools)
+    {
+        Toggles.Set(FeatureToggle.CommunityToolsPages, FeatureState.SemiDark);
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyToolsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Enumerable.Range(0, tools).Select(_ => new MadeUpTool().Page().Tool).ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetToolApiKeysQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ApiKeyRecord>());
+
+        var page = Open("/Developers?new");
+
+        Assert.Equal(tools == 0 ? 1 : 0, page.FindComponents<ToolSetupWizard>().Count);
+        Assert.Equal(tools == 0 ? "/Developers?new" : $"/Developers/{Id}", At);
+        Assert.Empty(page.FindAll(".ct-page"));
     }
 
     [Fact]

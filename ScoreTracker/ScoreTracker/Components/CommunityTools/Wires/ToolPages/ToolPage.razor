@@ -10,7 +10,7 @@
 @inject Toasts Toasts
 @inject ILogger<ToolPage> Log
 
-<PageTitle>@(_standing?.Tool.Name ?? L["Your tools"])</PageTitle>
+<PageTitle>@(_standing?.Tool.Name ?? L["Community Tools: Your tools"])</PageTitle>
 <ToolPageStyles />
 <KeysAndCodeStyles />
 
@@ -32,7 +32,7 @@
             <CascadingValue Value="this">
                 @if (!standing.IsMine)
                 {
-                    <div class="tp-whose"><Notice Tone="Tone.Caution">@L["You’re editing {0}’s tool as an admin.", standing.Tool.OwnerName] @L["{0} isn’t told.", standing.Tool.OwnerName]</Notice></div>
+                    <div class="tp-whose"><Notice Tone="Tone.Caution">@L["Community Tools: You’re editing {0}’s tool as an admin.", standing.Tool.OwnerName] @L["{0} isn’t told.", standing.Tool.OwnerName]</Notice></div>
                 }
                 <div class="tp-head">
                     <PageHead Size="LibrarySize.Small" Title="@standing.Tool.Name" Crumbs="WayBack">
@@ -73,7 +73,7 @@
 @code {
     private const string PageId = "tool-page";
 
-    private readonly SemaphoreSlim _turn = new(1, 1);
+    private readonly Turns _turns = new();
 
     private bool _isGone;
     private bool _isLeaving;
@@ -94,16 +94,18 @@
 
     public SampleLanguage Language { get; private set; }
 
+    public Action? TakeAwayWhomItLost { get; set; }
+
     private Crumb[] WayBack =>
     [
-        _standing is { IsMine: false } ? new Crumb(L["Tool Review"], $"/Admin/CommunityTools#{Address.ToolId}")
-            : _standing != null && Answers.MyOtherTools.Count > 0 ? new Crumb(L["Your tools"], ToolAddress.List)
+        _standing is { IsMine: false } ? new Crumb(L["Community Tools: Tool Review"], $"/Admin/CommunityTools#{Address.ToolId}")
+            : _standing != null && Answers.MyOtherTools.Count > 0 ? new Crumb(L["Community Tools: Your tools"], ToolAddress.List)
             : new Crumb(L["Community Tools"], "/CommunityTools")
     ];
 
     private MapStop Players => Standing.IsOnlyASite
         ? new MapStop(L["Players"]) { Picture = @<Icon Name="IconName.Communities" /> }
-        : new MapStop(Standing.Tool.ConnectedPlayers == 1 ? L["player"] : L["players"])
+        : new MapStop(Singular.Takes(Standing.Tool.ConnectedPlayers) ? L["Community Tools: player"] : L["Community Tools: players"])
         {
             Figure = Standing.Tool.ConnectedPlayers.ToString("N0"),
             Note = Standing.WhoShares,
@@ -156,13 +158,12 @@
         StateHasChanged();
     }
 
-    public async Task ReadAgainAsync()
+    public Task ReadAgainAsync() => _turns.ReadAsync(() => Mediator.Send(new GetToolPageQuery(Address.ToolId)), answers =>
     {
-        var answers = await Mediator.Send(new GetToolPageQuery(Address.ToolId));
         _isGone = answers == null;
         if (answers != null) Answers = answers;
         Stand();
-    }
+    });
 
     public void ShowOnce(MintedApiKey? newKey)
     {
@@ -178,21 +179,13 @@
 
     public async Task InTurnAsync(Func<Task> press)
     {
-        await _turn.WaitAsync();
         try
         {
-            try
-            {
-                await press();
-            }
-            finally
-            {
-                await ReadAgainAsync();
-            }
+            await _turns.SaveAsync(press);
         }
         finally
         {
-            _turn.Release();
+            await ReadAgainAsync();
         }
     }
 
@@ -250,7 +243,7 @@
         Note = @<SaidWords Said="line.Note" />,
         Bars = line.Bars,
         Icon = line.Last4 == null ? null : IconName.Key,
-        IconLabel = line.Last4 == null ? null : L["Key"],
+        IconLabel = line.Last4 == null ? null : L["Community Tools: Key"],
         Code = line.Last4 == null ? null : $"…{line.Last4}",
         Back = line.Address.Part == ToolPart.Keys,
         Current = IsOpen(line)

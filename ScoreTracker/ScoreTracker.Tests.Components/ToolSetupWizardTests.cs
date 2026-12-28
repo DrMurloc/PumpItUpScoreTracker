@@ -70,7 +70,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-006")]
     public void TheStepsAreNamedCrumbsAndThereIsNoStepCount()
     {
         var page = Render();
@@ -183,7 +182,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     public async Task SavingTheDescriptionKeepsTheSourceLink()
     {
         var page = await AtNameScreenAsync();
@@ -216,7 +214,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-009")]
     public void TheExitAppearsOnlyOnceTheKeyExists()
     {
         var page = Render();
@@ -236,7 +233,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-009")]
     public void TheKeyIsShownOnceAndDroppedWhenLeavingThatScreen()
     {
         var page = Render();
@@ -253,7 +249,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     [Trait("Verifies", "PGSESS-006")]
     public void SessionModeIsOfferedAndSelectableOnTheWebhookScreen()
     {
@@ -267,7 +262,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     public void ChoosingNothingSavesNoWebhook()
     {
         var page = AtWebhookScreen();
@@ -279,7 +273,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     public void SkippingTheListingScreenAsksForNothing()
     {
         var page = AtWebhookScreen();
@@ -294,7 +287,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     public void ADescriptionAloneDoesNotAskToBeListed()
     {
         var page = AtListingScreen();
@@ -309,7 +301,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     public void PressingSubmitForApprovalAsks()
     {
         var page = AtListingScreen();
@@ -323,7 +314,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CONSOLE-010")]
     public void SubmitForApprovalIsDisabledWithoutADescription()
     {
         var page = AtListingScreen();

@@ -12,7 +12,8 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string WhatShines = """
         sky => [...sky.querySelectorAll('.tower')].filter(tower => {
-          const picture = tower.querySelector('canvas'), { data } = picture.getContext('2d').getImageData(0, 0, picture.width, picture.height);
+          const picture = tower.querySelector('canvas'), read = () => picture.getContext('2d').getImageData(0, 0, picture.width, picture.height).data;
+          const readAgainWhenTheEngineGaveUp = tries => { try { return read(); } catch (e) { if (e.name !== 'InvalidStateError' || !tries) throw e; return readAgainWhenTheEngineGaveUp(tries - 1); } }, data = readAgainWhenTheEngineGaveUp(3);
           for (let at = 0; at < data.length; at += 4) if (data[at + 3] === 255 && Math.min(data[at], data[at + 1], data[at + 2]) > 110) return true;
           return false;
         }).map(tower => tower.dataset.name)
@@ -33,8 +34,8 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         """;
 
     private const string TheServersOwnPartsTakeOver = """
-        async () => {
-          const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+        text => {
+          const page = new DOMParser().parseFromString(text, 'text/html');
           for (const id of ['sky', 'strip']) document.getElementById(id).replaceWith(document.adoptNode(page.getElementById(id)));
         }
         """;
@@ -304,7 +305,8 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         await MoveToBarAsync(12);
         await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[12].Words);
 
-        await Page.EvaluateAsync(TheServersOwnPartsTakeOver);
+        var again = await Page.APIRequest.GetAsync(Page.Url);
+        await Page.EvaluateAsync(TheServersOwnPartsTakeOver, await again.TextAsync());
         await MoveToBarAsync(8);
         await MoveToBarAsync(5);
         await Page.Mouse.UpAsync();

@@ -4,9 +4,9 @@
 <li class="tp-link" data-asks tabindex="-1" @ref="_line">
     <p class="address"><code translate="no">@Address.Split("://", 2)[1]</code><small><Time At="Link.CreatedAt" As="TimeStyle.Date" Prefix="@L["Made {0}"]" /></small></p>
     <Actions>
-        <CopyButton Size="LibrarySize.Small" Text="@Address" Label="@L["Copy link"]" />
+        <CopyButton Size="LibrarySize.Small" Text="@Address" Label="@L["Community Tools: Copy link"]" />
         <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@WhichOne" Note="@L["Whoever still has it sees that it doesn’t work. Players who came in by it stay connected."]"
-                       Yes="@L["Revoke link"]" No="@L["Keep it"]" OnConfirm="RevokeAsync">@L["Revoke"]</ConfirmButton>
+                       Yes="@L["Revoke link"]" No="@L["Community Tools: Keep it"]" OnConfirm="RevokeAsync">@L["Community Tools: Revoke"]</ConfirmButton>
     </Actions>
     <div class="shared">
         <TextField Label="@L["Where you shared it"]" Optional="true" MaxLength="MostLetters" Placeholder="@L["Players never see this"]" @bind-Value="_note.Typed" OnEnter="SaveNoteAsync" @onfocusout="SaveNoteAsync" />

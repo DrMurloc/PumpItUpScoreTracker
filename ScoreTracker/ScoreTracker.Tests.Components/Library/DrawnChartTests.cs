@@ -12,7 +12,7 @@ public sealed class DrawnChartTests : ComponentTestBase
     private const string Heard = "Good Night, Single 20";
 
     [Fact]
-    [Trait("Verifies", "GAMELIB-032")]
+    [Trait("Verifies", "GAMELIB-036")]
     public void APictureHasItsBubbleAndItsNameAndNoPlace()
     {
         var card = Draw(p => p.Add(c => c.Number, 3));
@@ -24,7 +24,7 @@ public sealed class DrawnChartTests : ComponentTestBase
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-032")]
+    [Trait("Verifies", "GAMELIB-036")]
     [InlineData(UiDensity.Compact)]
     [InlineData(UiDensity.Comfortable)]
     public void ThereAreTwoLooksAndNoThird(UiDensity density)
@@ -33,7 +33,7 @@ public sealed class DrawnChartTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "GAMELIB-032")]
+    [Trait("Verifies", "GAMELIB-036")]
     public void ARowHasItsPlaceItsBubbleItsJacketAndItsName()
     {
         var row = Draw(p => p.Add(c => c.Density, UiDensity.Table).Add(c => c.Number, 3).Add(c => c.Note, "196 BPM"));

@@ -10,6 +10,7 @@
   for (const link of tabs) if (link.hasAttribute('aria-current')) tab = tabOf(link);
   window.weeklyCharts = {
     register(piece) { live = piece; root.setAttribute('data-week-ready', ''); },
+    openFolder: () => (open === 'daily' ? unseen.dataset.daily : open)?.replace(/-\d+$/, ''),
     records(piece) { form = piece; root.setAttribute('data-record-ready', ''); if (recorded) piece.invokeMethodAsync('Say', recorded); recorded = ''; },
     recorded(what) { const at = new URL(addressOf(open)); at.searchParams.set('recorded', what); history.replaceState(history.state, '', at.href); setTimeout(() => location.reload()); }
   };
@@ -121,7 +122,7 @@
     boards.querySelector(`.lies[data-pos=now] [data-walk=${by}]`).focus({ preventScroll: true });
   };
   document.addEventListener('click', e => {
-    const at = what => e.target.closest?.(`.wk-page ${what}`), by = at('[data-walk]'), record = at('[data-record]'), news = at('.piu-news [data-chart]'), counted = at('.wk-counts a'), name = at('.piu-openboard h2 > .name');
+    const at = what => e.target.closest?.(`.wk-page ${what}`), by = at('.wk-boards [data-walk]'), record = at('[data-record]'), news = at('.piu-news [data-chart]'), counted = at('.wk-counts a'), name = at('.piu-openboard h2 > .name');
     if (at('[data-everyone]') && PIU.isPlain(e)) { e.preventDefault(); pick(0); chips[0].focus({ preventScroll: true }); }
     if (counted && PIU.isPlain(e)) goToCounted(counted, e); else if (news && PIU.isPlain(e)) { e.preventDefault(); goTo(news); } else if (at(`${DECK} .key`)) turn(WEEK);
     if (by) walk(by.dataset.walk); else if (at('#wk-all .key')) all.close();

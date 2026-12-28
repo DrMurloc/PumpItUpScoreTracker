@@ -102,6 +102,55 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-002")]
+    public async Task AChartsPublicScoresAreTheScoresOfEverybodyPublicAndAPrivatePlayerIsMarkedAndUnnamed()
+    {
+        var (first, second) = (await _seed.SeedUserAsync("FIRST"), await _seed.SeedUserAsync("SECOND"));
+        var (hidden, unplayed) = (await _seed.SeedUserAsync("HIDDEN", false), await _seed.SeedUserAsync("UNPLAYED"));
+        var (chart, other) = (await _seed.SeedPhoenixChartAsync(20), await _seed.SeedPhoenixChartAsync(21));
+        await _seed.EnsureMixAsync(MixIds.Phoenix2);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            PhoenixRecordEntity Record(Guid player, Guid on, Guid mix, int? score, bool isBroken = false, short season = 0) => new()
+                { Id = Guid.NewGuid(), UserId = player, ChartId = on, MixId = mix, SeasonId = season, RecordedDate = RecordedAt, Score = score, IsBroken = isBroken };
+            database.AddRange(Record(first, chart, MixIds.Phoenix, 990_000), Record(second, chart, MixIds.Phoenix, 700_000, true), Record(hidden, chart, MixIds.Phoenix, 995_000),
+                Record(unplayed, chart, MixIds.Phoenix, null), Record(unplayed, chart, MixIds.Phoenix2, 999_000), Record(unplayed, chart, MixIds.Phoenix, 999_000, season: 1),
+                Record(unplayed, other, MixIds.Phoenix, 999_000));
+            await database.SaveChangesAsync();
+        }
+
+        var everybody = (await BuildRepository().GetRecordedUserScores(MixEnum.Phoenix, chart)).ToArray();
+        var ofPublicPlayers = await BuildRepository().GetPhoenixScores(MixEnum.Phoenix, new[] { first, second, unplayed }, chart);
+
+        Assert.Equal(new[] { first, second }.Order(), ofPublicPlayers.Select(s => s.UserId).Order());
+        Assert.Equal(ofPublicPlayers.OrderBy(s => s.UserId), everybody.Where(s => s.IsPublic).OrderBy(s => s.UserId));
+        var unnamed = Assert.Single(everybody, s => !s.IsPublic);
+        Assert.Equal((hidden, "Anonymous"), (unnamed.UserId, unnamed.UserName.ToString()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CTIER-014")]
+    public async Task APlayerIsActiveWithARecordOnTheMixSinceThenAndHasRecordsHoweverOldTheyAre()
+    {
+        var (active, idle) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var (elsewhere, onlyInASeason) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var (first, second) = (await _seed.SeedPhoenixChartAsync(20), await _seed.SeedPhoenixChartAsync(21));
+        await _seed.EnsureMixAsync(MixIds.Phoenix2);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            PhoenixRecordEntity Record(Guid player, Guid chart, int daysLater, Guid mix, short season = 0) => new()
+                { Id = Guid.NewGuid(), UserId = player, ChartId = chart, MixId = mix, SeasonId = season, RecordedDate = RecordedAt.AddDays(daysLater), Score = 950_000 };
+            database.AddRange(Record(active, first, 0, MixIds.Phoenix), Record(active, second, -300, MixIds.Phoenix), Record(idle, first, -1, MixIds.Phoenix),
+                Record(idle, second, -300, MixIds.Phoenix), Record(elsewhere, first, 5, MixIds.Phoenix2), Record(onlyInASeason, first, 5, MixIds.Phoenix, 1));
+            await database.SaveChangesAsync();
+        }
+
+        IScoreReader reader = BuildRepository();
+        Assert.Equal(active, Assert.Single(await reader.GetActiveUserIds(MixEnum.Phoenix, RecordedAt)));
+        Assert.Equal(new[] { active, idle }.Order(), (await reader.GetUsersWithRecords(MixEnum.Phoenix, SeasonId.AllTime)).Order());
+    }
+
+    [Fact]
     public async Task UpdateBestAttemptInsertsANewRecordReadableViaGetRecordedScore()
     {
         var userId = await _seed.SeedUserAsync();

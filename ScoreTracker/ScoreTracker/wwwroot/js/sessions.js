@@ -33,7 +33,7 @@
   const goOnReading = () => { const next = already && seenIn(already.part)[already.many]; if (next) { already = null; (next.matches('.piu-built') ? next : next.querySelector('.name')).focus({ preventScroll: true }); } };
   page.addEventListener('click', ({ target }) => {
     const card = target.closest(CARD); if (card) { if (card.closest(FIRST)) location.assign(addressOf(card.dataset.session)); else scrollTo({ top: 0, behavior: motion() }); }
-    if (target.closest('[data-sn-jump]')) { const plays = page.querySelector(PLAYS); plays.focus({ preventScroll: true }); plays.scrollIntoView({ block: 'start', behavior: motion() }); }
+    const jump = target.closest('[data-sn-jump]'); if (jump) { const to = jump.dataset.snJump, place = page.querySelector(to ? `[data-sn-card=${to}]` : PLAYS); place.focus({ preventScroll: true }); place.scrollIntoView({ block: to ? 'center' : 'start', behavior: motion() }); }
     const part = target.closest('[data-sn-more]')?.closest('.sn-part'); if (part) already = { part, many: seenIn(part).length };
   });
 

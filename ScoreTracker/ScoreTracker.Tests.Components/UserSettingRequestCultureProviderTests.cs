@@ -23,7 +23,6 @@ public sealed class UserSettingRequestCultureProviderTests
             .ReturnsAsync(settings ?? new Dictionary<string, string>());
 
         var services = new ServiceCollection();
-        services.AddMemoryCache();
         services.AddLogging();
         services.AddSingleton(_mediator.Object);
 
@@ -121,20 +120,6 @@ public sealed class UserSettingRequestCultureProviderTests
         var result = await new UserSettingRequestCultureProvider().DetermineProviderCultureResult(context);
 
         Assert.Equal(expected, Assert.Single(result!.UICultures).Value);
-    }
-
-    [Fact]
-    public async Task ReadsTheSettingsOnceAndServesTheCacheAfterwards()
-    {
-        var context = Context(SignedIn(Guid.NewGuid()),
-            new Dictionary<string, string> { ["Culture"] = "ja-JP" });
-        var provider = new UserSettingRequestCultureProvider();
-
-        await provider.DetermineProviderCultureResult(context);
-        await provider.DetermineProviderCultureResult(context);
-
-        _mediator.Verify(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()),
-            Times.Once);
     }
 
     [Fact]

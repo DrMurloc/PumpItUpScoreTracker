@@ -21,8 +21,8 @@
 <Dialog Id="@DialogId" Size="LibrarySize.Small" Title="@L["Delete {0}?", Tool.Name]">
     <ChildContent><p class="tp-reads">@if (!Page.Standing.IsMine) {@L["It’s {0}’s tool.", Tool.OwnerName]@(" ")}@if (WhatStops is { } stops) {@stops@(" ")}@L["None of it can be brought back."]</p></ChildContent>
     <Foot>
-        <Button ClosesDialog="true">@L["Keep it"]</Button>
-        <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isDeleting" OnClick="DeleteAsync">@L["Delete tool"]</Button>
+        <Button ClosesDialog="true">@L["Community Tools: Keep it"]</Button>
+        <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isDeleting" OnClick="DeleteAsync">@L["Community Tools: Delete tool"]</Button>
     </Foot>
 </Dialog>
 
@@ -41,7 +41,7 @@
         (ToolKind.ListingOnly, _, _) => null,
         (_, _, 0) => L["Its keys stop working and its webhooks stop firing."],
         (_, _, 1) => L["Its keys stop working, its webhooks stop firing, and the one player connected to it loses access."],
-        var (_, _, players) => L["Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access.", players.ToString("N0")]
+        var (_, _, players) => L["Community Tools: Its keys stop working, its webhooks stop firing, and the {0} players connected to it lose access.", players.ToString("N0")]
     };
 
     private async Task DeleteAsync()

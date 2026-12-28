@@ -263,14 +263,21 @@ The page MUST come to rest on one slide at a time. A swipe, the wheel, the arrow
 Down MUST go to the next or the one before, and Home and End to the first and the last; a slide taller than the screen
 MUST be read to its end first. While the keyboard is on a choice a slide offers, such as the boards the flag's
 sentence names (see Y26FLAG-001), the arrow keys and the space bar MUST choose there instead. Folding, unfolding and
-turning the screen MUST keep the slide. The slides MUST fit every screen from a phone 360 pixels wide to a big
-monitor, a phone on its side included, and a title too long for its place in the page's language MUST get smaller and
-MUST NOT be cut.
+turning the screen MUST keep the slide. A scroll, on a slide or on a page behind one, MUST NOT make a phone's browser
+put its address bar away: everything here is as large as the window, and would change its size under the finger. The
+slides MUST fit every screen from a phone 360 pixels wide to a big monitor, a phone on its side included, and a title
+too long for its place in the page's language MUST get smaller and MUST NOT be cut.
 
 #### Scenario: unfolding a phone
 - **GIVEN** PlayerTwentySix reads the fifth slide on a folded phone
 - **WHEN** they unfold it
 - **THEN** the fifth slide is still the one on screen
+
+#### Scenario: a flick in Chrome on a phone
+- **GIVEN** PlayerTwentySix reads the second slide in Chrome on their phone, with its address bar in sight
+- **WHEN** they flick to the next one
+- **THEN** the third slide comes to rest
+- **AND** the address bar is still there, and nothing on the slides has changed its size
 
 ### Requirement: DECK-018 A page behind a slide opens over it and closes three ways
 What a slide leads to MUST open over the deck and cover it, and MUST close with its X, Escape and the browser's back

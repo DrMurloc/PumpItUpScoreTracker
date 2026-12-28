@@ -34,6 +34,8 @@ public sealed class PanelModelFactory(
     private const int CommunitiesInTheMenu = 3;
     private const int PagesToStartWith = 6;
 
+    private static readonly TimeSpan CommunitiesTtl = TimeSpan.FromMinutes(5);
+
     private static readonly string[] NeverKept = { Home, Login, "logout" };
 
     private static readonly string[] Importers = { "import-scores", "upload-xx-scores" };
@@ -164,7 +166,7 @@ public sealed class PanelModelFactory(
         if (userId == null) return Array.Empty<string>();
         return (await cache.GetOrCreateAsync($"{nameof(PanelModelFactory)}__Communities__{userId}", async entry =>
         {
-            entry.AbsoluteExpirationRelativeToNow = ShellModelFactory.SettingsTtl;
+            entry.AbsoluteExpirationRelativeToNow = CommunitiesTtl;
             return (await mediator.Send(new GetMyCommunitiesQuery(), cancellationToken))
                 .OrderByDescending(c => c.MemberCount).ThenBy(c => c.CommunityName.ToString())
                 .Select(c => c.CommunityName.ToString()).Where(name => name != World).ToArray();

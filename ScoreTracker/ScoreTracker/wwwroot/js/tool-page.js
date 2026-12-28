@@ -18,7 +18,7 @@ function settle(isArriving) {
 }
 
 async function turn(isByLine) {
-  shown = at(location);
+  shown = location.href;
   await server.invokeMethodAsync('Turn', location.href);
   settle(false);
   const heading = isByLine && page.querySelector('.piu-linemap .shows .piu-h2');
@@ -29,6 +29,7 @@ async function turn(isByLine) {
 
 function pressed(e) {
   const link = e.target.closest('a[href]');
+  if (isDown && link?.closest('.tp-asks')) e.preventDefault();
   if (isDown || !link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !opensHere(link)) return;
   e.preventDefault();
   if (link.href !== location.href) history.pushState(null, '', link.href);
@@ -36,14 +37,14 @@ function pressed(e) {
 }
 
 function wentBack() {
-  if (at(location) === shown) return false;
+  if (location.href === shown) return false;
   if (isDown || !opensHere(location)) location.reload();
   else turn(false);
   return true;
 }
 
 export function start(toolPage, pageId, addresses) {
-  [server, page, inside, shown] = [toolPage, document.getElementById(pageId), addresses, at(location)];
+  [server, page, inside, shown] = [toolPage, document.getElementById(pageId), addresses, location.href];
   page.addEventListener('click', pressed);
   PIU.onBack(wentBack);
   settle(true);

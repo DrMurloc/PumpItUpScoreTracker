@@ -57,7 +57,7 @@ b.v{font-weight:inherit}
 [data-fit]:is(:lang(ko),:lang(ja))>.label{padding-right:.1em}
 :is(:lang(ko),:lang(ja)){hyphenate-character:""}
 
-.deck{position:fixed;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0}
+.deck{position:fixed;inset:0 -2px 0 0;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0}
 .deck::-webkit-scrollbar{display:none}
 .s{display:flow-root;position:relative;height:var(--screen);width:100%;overflow:clip;scroll-snap-align:start;scroll-snap-stop:always;background:var(--ground);isolation:isolate;content-visibility:auto}
 .life{position:fixed;z-index:9;left:0;right:0;top:0;height:.4rem;display:flex;gap:.2rem;pointer-events:none}
@@ -78,7 +78,7 @@ b.v{font-weight:inherit}
 .np [data-fit]{display:block}
 .stamp{position:relative;z-index:5;height:1.6rem;margin:-2.3rem var(--side) 0;text-align:right;font:600 1.5rem/1.6rem var(--B);color:var(--sage)}
 
-.sheet{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:var(--ground);color:var(--ink);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.sheet{width:calc(100vw + 2px);height:100dvh;max-width:none;max-height:none;border:0;background:var(--ground);color:var(--ink);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .sheet::-webkit-scrollbar{display:none}
 .sheet::backdrop{background:var(--ground)}
 .sheet:focus{outline:0}
@@ -2010,9 +2010,10 @@ i.paint{background:linear-gradient(var(--cloth-hi),var(--cloth-lo))}
 .sh-who h3 .num{height:3.2rem}
 .sh-who ul{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 3rem;margin-top:.8rem}
 .sh-who li .thing{display:grid;grid-template-columns:8rem minmax(0,1fr);column-gap:1.4rem;align-items:center;width:100%;min-height:6.4rem;padding:.6rem 0}
-.sh-who li :is(.em,.bdg){grid-row:1/3;justify-self:center;width:8rem;height:auto;max-height:5.6rem}
+.sh-who li :is(.em,.bdg){grid-row:1/4;justify-self:center;width:8rem;height:auto;max-height:5.6rem}
 .sh-who li .em{width:5.2rem;height:5.2rem}
 .sh-who li b{align-self:end;font-size:2.3rem;line-height:1.02;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+.sh-who li [data-own]{font-size:2rem;line-height:1.1;color:var(--soft);overflow-wrap:anywhere;text-wrap:balance}
 .sh-who li small{align-self:start;font-size:1.9rem;line-height:1.2;color:var(--sage)}
 .sh-who .rest{padding-top:1rem;font-size:2.1rem;color:var(--soft)}
 @media (max-aspect-ratio:3/4){
