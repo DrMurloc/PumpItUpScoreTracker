@@ -83,7 +83,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await staff.ReloadAsync();
         await Expect(staff.Locator($"{Field} >> nth=2")).ToHaveAttributeAsync("data-fate", "vetoed", new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
-        Assert.EndsWith("?on=match", staff.Url);
+        await Expect(staff).ToHaveURLAsync(new Regex(@"\?on=match$"));
         await PressAsync(staff, ".rz-now .which button");
         await Expect(staff.Locator($"{Large} .rz-field > li >> nth=2")).ToHaveAttributeAsync("data-fate", "vetoed");
         await Expect(staff).ToHaveURLAsync(new Regex("/Match/[0-9a-f-]+$"));
@@ -97,7 +97,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await staff.GoBackAsync();
         await Expect(staff.Locator(Large)).ToHaveCountAsync(0);
         await Expect(staff.Locator(Match)).ToHaveCountAsync(1);
-        Assert.EndsWith(Page, staff.Url);
+        await Expect(staff).ToHaveURLAsync(new Regex($"{Page}$"));
 
         await PressAsync(crowd, Match);
         await Expect(crowd.Locator(Large)).ToHaveCountAsync(1);
@@ -147,6 +147,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await PressAsync(laptop, "button:has-text('New match')");
         await PressAsync(laptop, "#rz-new button.title:has-text('Pools')");
         await PressAsync(laptop, "button:has-text('Protect and veto')");
+        await Expect(laptop).ToHaveURLAsync(new Regex(@"\?on=match$"));
         var phone = await OpenAsync(390, 844, isStaff: true, site: line.Address, at: new Uri(laptop.Url).PathAndQuery, ready: Field);
         await PressAsync(phone, $"{Field} >> nth=0 >> button");
         await Expect(laptop.Locator($"{Field} >> nth=0")).ToHaveAttributeAsync("data-fate", "protected");
@@ -208,7 +209,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(crowd.Locator(".rz-one .rz-name")).ToHaveTextAsync("Match #1");
         await staff.GoBackAsync();
         await Expect(staff.Locator(".piu-toast").Last).ToContainTextAsync("Match #1 is ready");
-        Assert.EndsWith(Page, staff.Url);
+        await Expect(staff).ToHaveURLAsync(new Regex($"{Page}$"));
 
         await PressAsync(staff, Match);
         await PressAsync(staff, ".rz-bar [aria-label=More]");
@@ -232,14 +233,14 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         var staff = await OpenAsync(1280, 820, isStaff: true);
         await PressAsync(staff, "button:has-text('New match')");
         await PressAsync(staff, "#rz-new button.title:has-text('Pools')");
-        await Expect(staff.Locator(Large)).ToHaveCountAsync(1);
+        await Expect(staff).ToHaveURLAsync(new Regex("/Match/[0-9a-f-]+$"));
         var match = new Uri(staff.Url).AbsolutePath;
 
         var guest = await OpenAsync(390, 844);
         await guest.GotoAsync("/About");
         await guest.GotoAsync($"/Randomizer/Live/{match.Split('/')[^1]}");
         await Expect(guest.Locator($"{Large} .rz-name")).ToHaveTextAsync("Pools #1");
-        Assert.Equal(match, new Uri(guest.Url).AbsolutePath);
+        await Expect(guest).ToHaveURLAsync(new Regex($"{match}$"));
         await guest.GoBackAsync();
         await Expect(guest).ToHaveURLAsync(new Regex("/About$"));
         await guest.GotoAsync($"/ChartRandomizer?tournament={_tournament}");
@@ -266,7 +267,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
 
         var page = await OpenAsync(390, 844, isStaff: true, at: $"/Tournament/Join/{link}");
 
-        Assert.EndsWith(Page, page.Url);
+        await Expect(page).ToHaveURLAsync(new Regex($"{Page}$"));
         await Expect(page.Locator(".mud-snackbar")).ToContainTextAsync("You're in!");
         await Expect(page.Locator(".rz-bar button:has-text('New match')")).ToBeVisibleAsync();
         await page.GoBackAsync();
