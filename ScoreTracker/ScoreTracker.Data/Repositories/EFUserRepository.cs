@@ -20,6 +20,8 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned,
         u.State == null ? null : UsState.From(u.State));
 
+    private static readonly Func<UserEntity, User> ToUser = AsUser.Compile();
+
     private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -271,12 +273,17 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         CancellationToken cancellationToken = default)
     {
         if (gameTags.Count == 0) return Array.Empty<User>();
-        var wanted = gameTags.Select(t => t.Replace(" ", string.Empty)).Distinct().ToArray();
+        var wanted = gameTags.Select(WithoutSpaces).ToHashSet(StringComparer.OrdinalIgnoreCase);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.User
-            .Where(u => u.GameTag != null && wanted.Contains(u.GameTag.Replace(" ", "")))
-            .Select(AsUser)
-            .ToArrayAsync(cancellationToken);
+        return (await database.User.AsNoTracking().Where(u => u.GameTag != null).ToArrayAsync(cancellationToken))
+            .Where(u => wanted.Contains(WithoutSpaces(u.GameTag!)))
+            .Select(ToUser)
+            .ToArray();
+    }
+
+    private static string WithoutSpaces(string gameTag)
+    {
+        return gameTag.Replace(" ", string.Empty);
     }
 
     public async Task<User?> GetUser(Guid userId, CancellationToken cancellationToken = default)

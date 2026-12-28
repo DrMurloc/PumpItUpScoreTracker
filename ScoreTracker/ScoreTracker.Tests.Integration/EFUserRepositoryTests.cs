@@ -47,6 +47,27 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheAccountsBehindGameTagsAreTheOnesTheDatabaseWouldFindItself()
+    {
+        foreach (var tag in new[] { "MURLOC #1234", "murloc#1234", " Two Words #7", "KIM#0001", "NONAME#9", " ", "", null })
+        foreach (var isPublic in new[] { true, false })
+        {
+            var id = await _seed.SeedUserAsync(tag == "NONAME#9" ? " " : null, isPublic);
+            await using var writing = await _fixture.DbContextFactory.CreateDbContextAsync();
+            await writing.User.Where(u => u.Id == id).ExecuteUpdateAsync(u => u.SetProperty(x => x.GameTag, tag));
+        }
+
+        var asked = new[] { "Murloc#1234", "twowords# 7", "kim#0001", "NOBODY#1" };
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var bySql = await database.User.Where(u => u.GameTag != null &&
+                asked.Select(t => t.Replace(" ", "")).Contains(u.GameTag.Replace(" ", "")))
+            .Select(u => u.Id).ToArrayAsync();
+
+        Assert.Equal(8, bySql.Length);
+        Assert.Equal(bySql.Order(), (await BuildRepository().GetUsersByGameTags(asked)).Select(u => u.Id).Order());
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKPAGE-012")]
     public async Task WhoIsFromACountryAreThePublicAccountsThatHaveIt()
     {
