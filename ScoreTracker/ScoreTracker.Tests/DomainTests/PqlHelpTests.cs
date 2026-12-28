@@ -302,6 +302,31 @@ public sealed class PqlHelpTests
     }
 
     [Theory]
+    [Trait("Verifies", "PQL-017")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EveryMixHasAnAnswerForEverybody(bool isSignedIn)
+    {
+        foreach (var mix in Enum.GetValues<MixEnum>())
+        foreach (var facts in new[]
+                 {
+                     new AMixToFilter(mix), new AMixToFilter(mix).With("Bee S17", "Bee D20", "Odin HD20", "Odin CoOp2")
+                 })
+        foreach (var text in new[]
+                 {
+                     "|", "level = |", "level = S20 and |", "version = |", "plate = |", "skill in (|", "20|", "bee|",
+                     "song = |", "bpm > |"
+                 })
+        {
+            var help = facts.HelpAt(text, isSignedIn, question => question with { Search = "", Opened = "level" });
+
+            Assert.Equal(help.AllFields, help.Fields!.Fields.Count);
+            Assert.All(RowsIn(help).Where(row => row is { Count: not null, Text: not null }),
+                row => Assert.Equal(row.Count, facts.Help(row.Text!, isSignedIn: isSignedIn).Count));
+        }
+    }
+
+    [Theory]
     [Trait("Verifies", "PQL-018")]
     [InlineData("s20-22|", new[] { "level between S20-S22" })]
     [InlineData("20|", new[] { "level = 20", "level = S20", "level = D20", "scoringLevel >= 20" })]

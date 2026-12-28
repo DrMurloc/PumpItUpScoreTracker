@@ -320,6 +320,41 @@ public sealed class FindChartsHandlerTests
         _pools.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    [Trait("Verifies", "PQL-017")]
+    [Trait("Verifies", "PQL-019")]
+    public async Task HelpGoesByTheSameFactsAndReadsNothingAboutAPlayerWhoIsNotThere()
+    {
+        var chart = AChart("Odin", 22);
+        Seed(MixEnum.Phoenix2, chart, AChart("Bee", 22));
+        SeedBests(MixEnum.Phoenix2, PlayerOne, new RecordedPhoenixScore(chart.Id, 990_000, null, false, Morning));
+
+        var signedOut = await Help("level = S22 and ", null);
+
+        Assert.DoesNotContain(Offers(signedOut), offer => offer.Field == "passed");
+        _scores.Verify(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        _lists.VerifyNoOtherCalls();
+        _pools.VerifyNoOtherCalls();
+
+        var signedIn = await Help("level = S22 and passed = ", PlayerOne);
+
+        Assert.Equal([("true", 1), ("false", 1)], Offers(signedIn).Select(offer => (offer.Main, offer.Count!.Value)));
+        Assert.Equal([("true", 0), ("false", 2)], Offers(await Help("level = S22 and passed = ", PlayerTwo))
+            .Select(offer => (offer.Main, offer.Count!.Value)));
+    }
+
+    [Fact]
+    public async Task AnAnswerNobodyWantsAnyMoreStops()
+    {
+        Seed(MixEnum.Phoenix2, AChart("Odin", 22));
+        using var given = new CancellationTokenSource();
+        await given.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new GetPqlHelpHandler(Facts()).Handle(
+            new GetPqlHelpQuery(MixEnum.Phoenix2, PlayerOne, "level = S22"), given.Token));
+    }
+
     [Theory]
     [InlineData(9, 4)]
     [InlineData(13, 24)]
@@ -355,12 +390,28 @@ public sealed class FindChartsHandlerTests
         Assert.Equal([chart], (await Ask("recordedDays = 1", PlayerOne)).Charts);
     }
 
-    private FindChartsHandler Handler(IMemoryCache? cache = null)
+    private PqlFactReader Facts(IMemoryCache? cache = null)
     {
         var kept = cache ?? _cache;
-        return new FindChartsHandler(new PqlFactReader(_charts.Object, _versions.Object,
+        return new PqlFactReader(_charts.Object, _versions.Object,
             new ChartFactReader(_metrics.Object, _tierLists.Object, _scoringLevels.Object, _ratings.Object,
-                _scores.Object, kept, _clock.Object), _lists.Object, _pools.Object, kept, _clock.Object));
+                _scores.Object, kept, _clock.Object), _lists.Object, _pools.Object, kept, _clock.Object);
+    }
+
+    private FindChartsHandler Handler(IMemoryCache? cache = null)
+    {
+        return new FindChartsHandler(Facts(cache));
+    }
+
+    private Task<PqlHelp> Help(string text, Guid? userId)
+    {
+        return new GetPqlHelpHandler(Facts()).Handle(new GetPqlHelpQuery(MixEnum.Phoenix2, userId, text, text.Length),
+            CancellationToken.None);
+    }
+
+    private static IEnumerable<PqlHelpOffer> Offers(PqlHelp help)
+    {
+        return help.List!.Groups.SelectMany(group => group.Offers);
     }
 
     private async Task<FoundCharts> Ask(string filter, Guid? userId = null, MixEnum mix = MixEnum.Phoenix2,
