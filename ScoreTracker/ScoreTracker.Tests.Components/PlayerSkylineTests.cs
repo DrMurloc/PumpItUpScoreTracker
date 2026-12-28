@@ -318,6 +318,17 @@ public sealed class PlayerSkylineTests
 
     [Fact]
     [Trait("Verifies", "SESSION-027")]
+    public void ALevelWhoseFallNoSessionRecordedIsPastItsWholeNumberSinceItCameBack()
+    {
+        var sessions = Enumerable.Range(1, 6).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();
+        _nights.Moved(sessions[0], MilestoneKind.DoublesCompetitiveGain, 21.4, 22.63);
+        _nights.Moved(sessions[3], MilestoneKind.DoublesCompetitiveGain, 21.29, 22.18);
+
+        Assert.Equal([(true, null), (false, 0), (false, 0), (false, null), (false, 3), (false, 3)], Enumerable.Range(0, 6).Select(at => Number(_nights.Skyline, NumberKind.DoublesLevel, at)!).Select(level => (level.IsNewWhole, level.Since?.At)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
     public void ALevelNoSessionWasSeenToCrossSaysNothingOfSinceWhen()
     {
         var sessions = Enumerable.Range(1, 3).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();

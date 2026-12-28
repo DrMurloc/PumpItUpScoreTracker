@@ -174,7 +174,7 @@ public sealed class PlayerSkyline
 
         var moves = _levels[type].Take(session.At + 1).ToArray();
         var whole = (int)Math.Floor(move.To);
-        var above = Array.FindLastIndex(moves, some => !(some?.To >= whole)) + 1;
+        var above = Math.Max(Array.FindLastIndex(moves, some => !(some?.To >= whole)) + 1, Array.FindLastIndex(moves, some => some is { From: > NoLevel } && some.From < whole));
         var wasSeen = moves[above] is { From: > NoLevel } passing ? passing.From < whole : Sessions[above] is { At: 0, Number: 1 };
         return new SkylineNumber(type == ChartTypeCategory.Single ? NumberKind.SinglesLevel : NumberKind.DoublesLevel, move.To)
         {
