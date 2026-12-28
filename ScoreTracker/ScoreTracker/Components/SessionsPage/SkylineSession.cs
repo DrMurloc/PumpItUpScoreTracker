@@ -24,17 +24,17 @@ public sealed record SkylineSession(int At, int? Number, SessionHistory.Session 
     {
         var evenings = new List<Evening>();
         foreach (var moment in moments)
-            if (evenings.Count > 0 && moment - evenings[^1].End <= BetweenEvenings) evenings[^1] = evenings[^1] with { End = moment };
-            else evenings.Add(new Evening(moment, moment));
+            if (evenings.Count > 0 && moment - evenings[^1].End <= BetweenEvenings) evenings[^1] = evenings[^1] with { End = moment, Plays = evenings[^1].Plays + 1 };
+            else evenings.Add(new Evening(moment, moment, 1));
         return evenings;
     }
 }
 
-public sealed record Evening(DateTimeOffset Start, DateTimeOffset End)
+public sealed record Evening(DateTimeOffset Start, DateTimeOffset End, int Plays)
 {
-    public DateOnly FirstDay => DayOf(Start);
+    public DateOnly FirstDay => SessionDays.DayOf(Start);
 
-    public DateOnly LastDay => DayOf(End);
+    public DateOnly LastDay => SessionDays.DayOf(End);
 
-    private static DateOnly DayOf(DateTimeOffset moment) => DateOnly.FromDateTime(moment.ToLocalTime().DateTime);
+    public bool Holds(DateTimeOffset moment) => moment >= Start && moment <= End;
 }

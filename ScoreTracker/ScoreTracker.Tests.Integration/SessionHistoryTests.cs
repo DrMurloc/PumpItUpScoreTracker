@@ -66,7 +66,7 @@ public sealed class SessionHistoryTests : IAsyncLifetime
     {
         var cache = new MemoryCache(new MemoryCacheOptions());
         var scores = new EFPhoenixRecordsRepository(_fixture.DbContextFactory, cache, _charts,
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(),
             Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory));
         var page = await new SessionFeedHandler(new EFScoreJournalRepository(_fixture.DbContextFactory),
                 new EFUserRepository(_fixture.DbContextFactory, cache), Mock.Of<ICurrentUserAccessor>(), scores)
@@ -179,7 +179,7 @@ public sealed class SessionHistoryTests : IAsyncLifetime
                 false, MixEnum.Prime2, LegacyGrade: XXLetterGrade.A),
             Record(charts[3], Evening.AddDays(-9), 800_000, true) with { Mix = MixEnum.Phoenix },
             Record(charts[4], Evening.AddDays(-9), 900_000) with { Mix = MixEnum.Phoenix, IsBest = false });
-        await new EFXXChartAttemptRepository(_fixture.DbContextFactory).SetBestAttempt(_player,
+        await new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())).SetBestAttempt(_player,
             (await _charts.GetCharts(MixEnum.Phoenix)).Single(chart => chart.Id == charts[2]) with { Mix = MixEnum.XX },
             new XXChartAttempt(XXLetterGrade.S, false, null, Evening.AddYears(-2)), Evening.AddYears(-2));
         await GivenAnImport(MixEnum.Phoenix2, Evening, plays: charts

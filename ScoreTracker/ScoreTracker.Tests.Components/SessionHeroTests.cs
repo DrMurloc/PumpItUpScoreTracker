@@ -43,7 +43,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-012")]
     public void AnUnflaggedSessionKeepsTheCompactRowsAndNeverPadsWithCards()
     {
         var breakdown = FullBreakdown();
@@ -60,7 +59,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-012")]
     public void APassAndItsLaterUpscoreMergeIntoOneCard()
     {
         var chart = ChartAt(ChartType.Single, 22);
@@ -135,7 +133,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-012")]
     public void ABreakIsNeverAScoreThatMattered()
     {
         var breakChart = ChartAt(ChartType.Single, 26);

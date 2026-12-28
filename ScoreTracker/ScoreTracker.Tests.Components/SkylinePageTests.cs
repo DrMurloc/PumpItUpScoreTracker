@@ -138,7 +138,7 @@ public sealed class SkylinePageTests : ComponentTestBase
         var page = FirstResponse();
 
         Assert.Equal(("Session 4, Thu 4 Jun", "4 new passes"), (Title(page), Headline(page)));
-        Assert.Equal(["4 plays"], page.FindAll(".sn-facts > span").Select(fact => fact.TextContent));
+        Assert.Equal(["4 plays"], page.FindAll(".sn-facts > button").Select(fact => fact.TextContent));
         Assert.Equal("17,040", page.Find("[data-number=Pumbility] .n > b").TextContent);
         Assert.Equal(["Single 15: 10 passed, 4 new"], page.FindAll("button.tower > .piu-hide").Select(tower => tower.TextContent));
         Assert.Equal("10 charts passed on Phoenix 2", page.Find(".sn-total > p > span").TextContent);

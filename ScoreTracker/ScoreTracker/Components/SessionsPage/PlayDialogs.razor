@@ -1,0 +1,47 @@
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Domain.Records
+
+<ChartDetailsDialog @bind-Visible="_showsChart" Chart="_chart" Mix="Mix" BoardScope="_scope" BoardCommunity="_community" BoardSubject="Player" InitialTab="_tab" />
+<ScoreBreakdownDialog @bind-Visible="_showsBreakdown" Chart="_play?.Chart" Mix="Mix" Score="_play?.Play.Score" Plate="_play?.Plate" IsBroken="_play?.IsBroken ?? false"
+                      Judgements="_play?.Play.Judgements" PlayedAt="_play?.Play.OccurredAt" SourceLabel="@SourceOf(_play?.Play.Source)" />
+
+@code {
+    private Chart? _chart;
+    private bool _showsChart;
+    private ChartLeaderboardScopes.LeaderboardScope _scope;
+    private Name? _community;
+    private ChartDetailsDialog.DetailsTab? _tab;
+    private SessionPlay? _play;
+    private bool _showsBreakdown;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = null!;
+
+    public void OpenChart(Chart chart) => Open(chart, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers, null, null);
+
+    public void OpenBoard(PeerBoardRequest request) => Open(Charts[request.ChartId], request.Scope, request.Community, ChartDetailsDialog.DetailsTab.Leaderboard);
+
+    public void OpenBreakdown(SessionPlay play)
+    {
+        (_play, _showsBreakdown) = (play, true);
+        StateHasChanged();
+    }
+
+    private void Open(Chart chart, ChartLeaderboardScopes.LeaderboardScope scope, Name? community, ChartDetailsDialog.DetailsTab? tab)
+    {
+        (_chart, _scope, _community, _tab, _showsChart) = (chart, scope, community, tab, true);
+        StateHasChanged();
+    }
+
+    private string? SourceOf(string? source) => source switch
+    {
+        null => null,
+        ScoreJournalEntry.OfficialImportSource => L["Official Import"].Value,
+        ScoreJournalEntry.CsvSource => L["CSV Upload"].Value,
+        ScoreJournalEntry.BackfillSource => L["Backfill"].Value,
+        _ => L["Play Session"].Value
+    };
+}

@@ -30,7 +30,7 @@
   const FIELD = '.piu-scorefield', BOX = `${FIELD} > .slot > .digits > input`, FORM = '.piu-scoreform', TOP = '1000', USUALLY = 6, MOST = 7, TOGETHER = 3, LEAST_WORTH_ZEROS = 100, ALOUD = 900;
   const $ = (what, within) => within.querySelector(what), states = new WeakMap(), stateOf = field => states.get(field) ?? states.set(field, { digits: '', isDrawn: false, hasTyped: false, isWriting: false }).get(field);
   const make = (tag, given, ...inside) => { const el = Object.assign(document.createElement(tag), given); el.append(...inside); return el; };
-  const digitsOf = text => text.replace(/\D/g, ''), isAtTheTop = digits => digits.startsWith(TOP), firstOf = digits => digits.length > USUALLY || isAtTheTop(digits) ? 1 : TOGETHER;
+  const digitsOf = text => text.normalize('NFKC').replace(/\D/g, ''), isAtTheTop = digits => digits.startsWith(TOP), firstOf = digits => digits.length > USUALLY || isAtTheTop(digits) ? 1 : TOGETHER;
   const written = (number, comma) => number.toLocaleString('en').replaceAll(',', comma);
   const shape = (digits, comma) => { const first = firstOf(digits); return [digits.slice(0, first), digits.slice(first, first + TOGETHER), digits.slice(first + TOGETHER)].filter(Boolean).join(comma); };
 
@@ -82,11 +82,13 @@
 
   addEventListener('input', e => {
     const box = e.target; if (!box.matches?.(BOX)) return; const field = box.closest(FIELD), state = stateOf(field), before = digitsOf(box.value.slice(0, box.selectionStart)).length, digits = digitsOf(box.value), isSame = digits === state.digits; state.hasTyped = true; state.isWriting = document.activeElement === box;
+    if (e.isComposing) { paint(field, true); return; }
     if (isSame && e.inputType === 'deleteContentBackward' && before) write(box, digits.slice(0, before - 1) + digits.slice(before), before - 1);
     else if (isSame && e.inputType === 'deleteContentForward') write(box, digits.slice(0, before) + digits.slice(before + 1), before);
     else write(box, digits.slice(0, MOST), before);
     paint(field, true);
   }, true);
+  document.addEventListener('compositionend', e => { if (e.target.matches?.(BOX)) PIU.type(e.target, e.target.value); });
   document.addEventListener('focusin', e => { if (e.target.matches?.(BOX)) paint(e.target.closest(FIELD)); });
   document.addEventListener('focusout', e => {
     const field = e.target.matches?.(BOX) && e.target.closest(FIELD); if (!field || e.relatedTarget && $('.line', field).contains(e.relatedTarget)) return; stateOf(field).isWriting = false;

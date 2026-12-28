@@ -22,6 +22,7 @@ public sealed class NotYetFeaturedTests : ComponentTestBase
         Mediator.Verify(m => m.Send(It.IsAny<GetChartsNotYetFeaturedQuery>(), It.IsAny<CancellationToken>()), Times.Never);
 
         await OpenAsync(list);
+        await OpenAsync(list, "wk-other");
 
         var links = list.FindAll("[data-for=wk-unseen] .piu-chartrow a");
         Assert.Equal(charts.Select(chart => $"/Chart/{chart.Id}"), links.Select(link => link.GetAttribute("href")!));
@@ -42,7 +43,7 @@ public sealed class NotYetFeaturedTests : ComponentTestBase
         Assert.Equal("Weekly Charts: Every eligible chart has been featured.", list.Find(".piu-empty").TextContent.Trim());
     }
 
-    private static Task OpenAsync(IRenderedFragment list) => list.Find(".piu-ondemand").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = NotYetFeatured.Slot, Open = true });
+    private static Task OpenAsync(IRenderedFragment list, string asked = NotYetFeatured.Slot) => list.Find(".piu-ondemand").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = asked, Open = true });
 
     private void Answer(params Chart[] charts)
     {

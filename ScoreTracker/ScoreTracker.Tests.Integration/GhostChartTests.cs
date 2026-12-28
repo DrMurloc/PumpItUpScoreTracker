@@ -57,7 +57,7 @@ public sealed class GhostChartTests : IAsyncLifetime
 
     private EFPhoenixRecordsRepository Records() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Charts(),
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())), Mock.Of<IMediator>(),
             Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(_fixture.DbContextFactory));
 
     [Fact]
