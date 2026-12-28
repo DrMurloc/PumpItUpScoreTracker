@@ -17,7 +17,9 @@ public sealed record SkylineNumber(NumberKind Kind, double Value)
 
     public double? From { get; init; }
 
-    public IReadOnlyList<ClimbStep> Steps { get; init; } = [];
+    public IReadOnlyList<WayStep> Way { get; init; } = [];
+
+    public IReadOnlyList<ClimbStep> Steps => Way.Select(step => new ClimbStep(step.Before, step.After)).ToArray();
 
     public double Low { get; init; }
 

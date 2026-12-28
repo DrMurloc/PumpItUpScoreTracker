@@ -1,0 +1,12 @@
+<section>
+    <h3 class="piu-h3">@Title@if (Count is { } many) {@(" ")<small>@many.ToString("N0")</small>}</h3>
+    @ChildContent
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public int? Count { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

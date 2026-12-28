@@ -34,6 +34,8 @@ namespace ScoreTracker.Tests.Components;
 public sealed class SkylinePageTests : ComponentTestBase
 {
     private static readonly Guid Reno = Guid.NewGuid();
+    private const string StillBeingWorkedOut = "What they moved is still being worked out.";
+
     private static readonly DateTimeOffset Now = new(2026, 7, 13, 0, 0, 0, TimeSpan.Zero);
 
     private readonly UiNotificationHub _hub = new();
@@ -52,9 +54,11 @@ public sealed class SkylinePageTests : ComponentTestBase
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => _played.GetValueOrDefault(asked.Mix)?.History ?? SessionHistory.Empty);
         Answer<GetChartsQuery, IEnumerable<Chart>>(asked => _played.GetValueOrDefault(asked.Mix)?.Charts ?? []);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(asked => _played.GetValueOrDefault(asked.Mix)?.Milestones ?? []);
+        Answer<GetUserUiSettingsQuery, IDictionary<string, string>>(_ => new Dictionary<string, string>());
         Answer<GetPlayerStatsQuery, PlayerStatsRecord>(asked => new PlayerStatsRecord(asked.UserId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1));
         Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => _stored);
-        Answer<GetScoreHighlightsForSessionsQuery, IEnumerable<ScoreHighlightRecord>>(asked => _highlights.Where(highlight => asked.SessionIds.Contains(highlight.SessionId!.Value)));
+        Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => _highlights);
+        Answer<GetTitleRarityQuery, TitleRarityRecord>(_ => new TitleRarityRecord(new Dictionary<Name, int>(), 0));
         Answer<GetRecentSessionsQuery, RecentSessionsPage>(_ => _newestOn is { } mix ? new RecentSessionsPage(1, [_played[mix].History.Sessions.Append(_played[mix].History.BeforeSessions!).First().Group]) : new RecentSessionsPage(0, []));
     }
 
@@ -81,9 +85,11 @@ public sealed class SkylinePageTests : ComponentTestBase
         return id;
     }
 
+    private Guid[] FourNightsThatMovedNothing() => Enumerable.Range(1, 4).Select(day => ANight(MixEnum.Phoenix2, day, day)).ToArray();
+
     private Guid[] FourNights()
     {
-        var ids = Enumerable.Range(1, 4).Select(day => ANight(MixEnum.Phoenix2, day, day)).ToArray();
+        var ids = FourNightsThatMovedNothing();
         for (var at = 0; at < 4; at++) _played[MixEnum.Phoenix2].Moved(ids[at], MilestoneKind.PumbilityGain, 17_000 + at * 10, 17_010 + at * 10);
         return ids;
     }
@@ -109,6 +115,8 @@ public sealed class SkylinePageTests : ComponentTestBase
     }
 
     private static string Title(IRenderedFragment page) => page.Find("h1").TextContent;
+
+    private static string Lede(IRenderedFragment page) => page.Find(".piu-lede").TextContent;
 
     private static string Headline(IRenderedFragment page) => page.Find(".sn-head > .piu-num").TextContent;
 
@@ -270,7 +278,8 @@ public sealed class SkylinePageTests : ComponentTestBase
         var page = FirstResponse();
 
         Assert.Equal(("Before sessions were kept, Mon 2 Mar", "3 new passes"), (Title(page), Headline(page)));
-        Assert.Empty(page.FindAll(".sn-tile, .piu-strip, .ways, .piu-lede, .piu-notice"));
+        Assert.Empty(page.FindAll(".sn-tile, .piu-strip, .ways, .piu-notice"));
+        Assert.Equal(("Where it starts", "This is where it starts. The highest is Single 15."), (page.Find("section:has(.sn-built) h2").TextContent, Lede(page)));
         Assert.Equal("3 charts passed on XX", page.Find(".sn-total > p > span").TextContent);
         Mediator.Verify(m => m.Send(It.IsAny<GetPlayerMilestonesQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -287,14 +296,17 @@ public sealed class SkylinePageTests : ComponentTestBase
         var page = FirstResponse();
 
         Assert.Equal(("Session 5, Tue 9 Jun", "3 new passes"), (Title(page), Headline(page)));
-        Assert.Equal("What they moved is still being worked out.", page.Find(".piu-lede").TextContent);
+        Assert.Equal(StillBeingWorkedOut, Lede(page));
+        Assert.Equal(("What it built on", "Titles, PUMBILITY, folders and places are being worked out. This page fills in by itself."), (page.Find("section:has(.sn-built) h2").TextContent, page.Find("section:has(.sn-built) .note").TextContent));
+        Assert.Equal((4, 0), (page.FindAll(".sn-built > .piu-skel").Count, page.FindAll(".sn-built > .piu-built").Count));
         Assert.Equal(["17,040"], page.FindAll(".sn-tile .n").Select(number => number.TextContent));
         Assert.Equal(["Before this session"], page.FindAll(".sn-tile small").Select(note => note.TextContent));
         Assert.Empty(page.FindAll(".sn-tile .piu-climb i[data-now]"));
         Assert.Equal("Single 15: 13 passed, 3 new", page.Find("button.tower > .piu-hide").TextContent);
 
         _highlights.Add(new ScoreHighlightRecord(Guid.NewGuid(), justNow, Now, HighlightFlags.PumbilityTop50, 15, null));
-        Assert.Empty(FirstResponse().FindAll(".piu-lede"));
+        Assert.NotEqual(StillBeingWorkedOut, Lede(FirstResponse()));
+        Assert.Single(FirstResponse().FindAll(".sn-built > .piu-built"));
     }
 
     [Theory]
@@ -307,7 +319,7 @@ public sealed class SkylinePageTests : ComponentTestBase
         ANight(MixEnum.Phoenix2, 9, 3);
         _stored[0] = _stored[0] with { LastActivityAt = Now.AddMinutes(minutes), Source = source, NewCount = 0 };
 
-        Assert.Empty(FirstResponse().FindAll(".piu-lede"));
+        Assert.NotEqual(StillBeingWorkedOut, Lede(FirstResponse()));
     }
 
     [Fact]
@@ -340,11 +352,11 @@ public sealed class SkylinePageTests : ComponentTestBase
     [Trait("Verifies", "SESSION-004")]
     public async Task LettingGoOfABarShowsItsSessionAndTheLastPickWins()
     {
-        FourNights();
+        FourNightsThatMovedNothing();
         var page = Live();
-        var answers = new Queue<TaskCompletionSource<IEnumerable<ScoreHighlightRecord>>>([new(), new()]);
+        var answers = new Queue<TaskCompletionSource<IReadOnlyList<ScoreSessionRecord>>>([new(), new()]);
         var asked = answers.ToArray();
-        Mediator.Setup(m => m.Send(It.IsAny<GetScoreHighlightsForSessionsQuery>(), It.IsAny<CancellationToken>())).Returns(() => answers.Dequeue().Task);
+        Mediator.Setup(m => m.Send(It.IsAny<GetScoreSessionsQuery>(), It.IsAny<CancellationToken>())).Returns(() => answers.Dequeue().Task);
 
         var first = page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "0" });
         var second = page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 2, To = "1" });
@@ -361,10 +373,10 @@ public sealed class SkylinePageTests : ComponentTestBase
     [Trait("Verifies", "SESSION-004")]
     public async Task PickingTheOneThatIsStillShownTakesTheLastPickBack()
     {
-        FourNights();
+        FourNightsThatMovedNothing();
         var page = Live();
-        var slow = new TaskCompletionSource<IEnumerable<ScoreHighlightRecord>>();
-        Mediator.SetupSequence(m => m.Send(It.IsAny<GetScoreHighlightsForSessionsQuery>(), It.IsAny<CancellationToken>())).Returns(slow.Task).ReturnsAsync([]);
+        var slow = new TaskCompletionSource<IReadOnlyList<ScoreSessionRecord>>();
+        Mediator.SetupSequence(m => m.Send(It.IsAny<GetScoreSessionsQuery>(), It.IsAny<CancellationToken>())).Returns(slow.Task).ReturnsAsync([]);
 
         var away = page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "0" });
         var back = page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 2, To = "3" });

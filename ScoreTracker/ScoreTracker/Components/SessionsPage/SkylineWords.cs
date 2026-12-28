@@ -4,6 +4,8 @@ using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.SessionsPage;
 
@@ -66,11 +68,15 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     public string DaysOf(SkylineSession session)
     {
         var (first, last) = (session.Evenings[0].FirstDay, session.Evenings[^1].LastDay);
-        if (session.Evenings.Count == 1 || first == last) return SessionDays.WithItsWeekday(first);
+        if (IsOneDay(session)) return SessionDays.WithItsWeekday(first);
         return L["Sessions: {0} to {1}", SessionDays.SharesItsMonth(first, last) ? first.Day.ToString(CultureInfo.CurrentCulture) : SessionDays.Short(first), SessionDays.Short(last)];
     }
 
-    private string BetterScores(int many, string? written = null) => many == 1 ? L["{0} better score", written ?? Count(many)] : L["{0} better scores", written ?? Count(many)];
+    public string LastDayOf(SkylineSession session) => IsOneDay(session) ? SessionDays.WithItsWeekday(session.Evenings[0].FirstDay) : SessionDays.Short(session.Evenings[^1].FirstDay);
+
+    private static bool IsOneDay(SkylineSession session) => session.Evenings.Count == 1 || session.Evenings[0].FirstDay == session.Evenings[^1].LastDay;
+
+    public string BetterScores(int many, string? written = null) => many == 1 ? L["{0} better score", written ?? Count(many)] : L["{0} better scores", written ?? Count(many)];
 
     public string Plays(int many, string? written = null) => many == 1 ? L["{0} play", written ?? Count(many)] : L["Sessions: {0} plays", written ?? Count(many)];
 
@@ -102,14 +108,18 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     private FolderTower Drawn(Tower tower)
     {
         var lights = tower.Passes.Select(pass => new TowerLight(pass.Session, pass.Turn) { Better = pass.Better }).ToArray();
-        var type = tower.Category.TypeOn(_mix);
-        if (tower.Alone is { } folder) return new FolderTower(NameOf(folder.Category, folder.Level), type, lights) { Level = folder.Level };
-        if (tower.Category == ChartTypeCategory.CoOp) return new FolderTower(AllOf(tower.Category), type, lights) { Sign = AllOf(tower.Category) };
-        if (!tower.AreTheLowOnes) return new FolderTower(AllOf(tower.Category), type, lights);
-
-        var highest = tower.Folders[^1].Level;
-        return new FolderTower(UpTo(tower.Category, highest), type, lights) { Sign = L["to {0}", highest] };
+        var drawn = new FolderTower(NameOf(tower), tower.Category.TypeOn(_mix), lights);
+        if (tower.Alone is { } folder) return drawn with { Level = folder.Level };
+        if (tower.Category == ChartTypeCategory.CoOp) return drawn with { Sign = AllOf(tower.Category) };
+        return tower.AreTheLowOnes ? drawn with { Sign = L["to {0}", tower.Folders[^1].Level] } : drawn;
     }
+
+    public string NameOf(Tower tower) => tower switch
+    {
+        { Alone: { } folder } => NameOf(folder.Category, folder.Level),
+        { AreTheLowOnes: true } => UpTo(tower.Category, tower.Folders[^1].Level),
+        _ => AllOf(tower.Category)
+    };
 
     public string NameOf(ChartTypeCategory category, int level) => category switch
     {
@@ -119,6 +129,20 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     };
 
     public string ShortNameOf(ChartTypeCategory category, string levels) => category == ChartTypeCategory.CoOp ? L["Co-op ×{0}", levels] : $"{category.TypeOn(_mix).GetShortHand()}{levels}";
+
+    public string NameOf(Chart chart) => $"{chart.Song.Name} {ShortNameOf(chart.Type.Category(), $"{(int)chart.Level}")}";
+
+    public string Nth(int which)
+    {
+        var written = Count(which);
+        return PlaceText.OrdinalSuffix(which) switch
+        {
+            "st" => L["Sessions: {0}st", written],
+            "nd" => L["Sessions: {0}nd", written],
+            "rd" => L["Sessions: {0}rd", written],
+            _ => L["Sessions: {0}th", written]
+        };
+    }
 
     private string AllOf(ChartTypeCategory category) => category switch
     {

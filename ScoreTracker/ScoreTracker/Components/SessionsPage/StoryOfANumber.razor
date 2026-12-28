@@ -1,0 +1,66 @@
+@using ScoreTracker.Domain.Models.Titles.Phoenix2
+
+@switch (Number.Kind)
+{
+    case NumberKind.World:
+        <p class="lead"><Counted Words="@_words.LeadOfAPlace(Number, _after)" Number="@Place(Number.Value)" /></p>
+        <StorySessions Title="@L["After each session"]" AreAll="false" Rows="_rows" Answers="Answers" />
+        break;
+    case NumberKind.Pumbility:
+        <p class="lead"><Counted Words="@_words.LeadOfPumbility(Number, _after)" Number="@BuiltWords.Whole(Number.Value)" /></p>
+        @if (_climb.Steps.Count > 1)
+        {
+            <StoryClimb Drawn="_climb" Ink="@Inks.Gold" Answers="Answers" UpTo="_after" />
+        }
+        @if (Gems is { } gems && gems.Way.In(_after) is { By: > 0 } move && gems.Above(move.To) is { } next)
+        {
+            <FactRows Items="@([new Fact(next.Title, _words.ShareOf(gems, next, move))])" />
+        }
+        <StoryPlays Title="@L["What added to it in this session"]" Rows="_added" Answers="Answers" />
+        @if (Gems is { } ladder)
+        {
+            <StoryRungs Ladder="ladder" Session="_after" Words="_words" />
+        }
+        <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="_rows" Answers="Answers" />
+        break;
+    default:
+        <p class="lead">@_words.LeadOfALevel(Number)</p>
+        <StoryClimb Drawn="_climb" Ink="@Inks.Of(Type)" Answers="Answers" UpTo="_after" />
+        <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="_rows" Answers="Answers" />
+        break;
+}
+
+@code {
+    private StoryWords _words = null!;
+    private SkylineSession _after = null!;
+    private DrawnClimb _climb = null!;
+    private IReadOnlyList<StoryRow> _added = [];
+    private IReadOnlyList<StorySession> _rows = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public SkylineNumber Number { get; set; } = null!;
+
+    private PlayerSkyline Skyline => Answers.Skyline;
+
+    private Ladder? Gems => Skyline.Ladders.FirstOrDefault(ladder => ladder.Pool == PumbilityPool.Total);
+
+    private ChartTypeCategory Type => Number.Kind == NumberKind.SinglesLevel ? ChartTypeCategory.Single : ChartTypeCategory.Double;
+
+    protected override void OnInitialized()
+    {
+        (_words, _after) = (new StoryWords(L, Answers), Answers.NumbersAreAfter!);
+        if (Number.Kind == NumberKind.World)
+        {
+            var places = Skyline.PlacesOn(Number.Board!);
+            _rows = Skyline.Sessions.Take(_after.At + 1).Reverse().Where(session => session.Number != null && places.In(session) != null).Select(session => new StorySession(session, Place(places.In(session)!.To), _words.DaysAndBoardOf(session))).ToArray();
+            return;
+        }
+
+        _climb = new BuiltPictures(L, Skyline).ClimbOf(Number, _after);
+        _rows = Number.Kind == NumberKind.Pumbility ? StorySessions.ThatBuilt(Skyline.WayOf(PumbilityPool.Total).To(_after), PumbilityFormat.Gain) : StorySessions.ThatBuilt(Number.Way, by => by.ToString("N2"));
+        _added = Answers.Plays.Of(PlayKind.All).Where(play => play.Detail?.PumbilityGain > 0).OrderByDescending(play => play.Detail!.PumbilityGain).Select(play => new StoryRow(play, _words.InTheFifty(play)) { Gain = BuiltWords.Gain(play.Detail!.PumbilityGain!.Value) }).ToArray();
+    }
+
+    private static string Place(double place) => $"~#{place:N0}";
+}

@@ -1,3 +1,4 @@
+using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -57,6 +58,11 @@ public sealed record Tower(ChartTypeCategory Category, IReadOnlyList<PassedFolde
 public sealed record PassedFolder(ChartTypeCategory Category, int Level, IReadOnlyList<Pass> Passes)
 {
     public bool IsPassed => Passes.Count > 0;
+
+    public Tower ByItself => new(Category, [this]);
 }
 
-public sealed record Pass(Chart Chart, int Session, int Turn, IReadOnlyList<int> Better);
+public sealed record Pass(Chart Chart, int Session, int Turn, IReadOnlyList<int> Better, RecentSessionsPage.ScoreEventRecord Play)
+{
+    public int? Debut { get; init; }
+}

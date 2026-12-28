@@ -1,0 +1,37 @@
+<p class="lead">@L["Each week has one chart for every level from 10 up, and a score on one enters its board by itself."]</p>
+@if (Weekly.Weeks.Count > 1)
+{
+    <StoryClimb Drawn="new BuiltPictures(L, Answers.Skyline).WeeksOf(Weekly)" Ink="@Inks.Gold" Answers="Answers" Middle="@L["Charts entered, 1st places bright"]" Ended="@SessionDays.Short(Weekly.Weeks[^1].Monday)" />
+}
+<StoryPlays Title="@L["In this session"]" Rows="_rows" Answers="Answers" />
+@if (_before.Count > 0)
+{
+    <StoryPart Title="@L["The weeks before"]">
+        <ul class="piu-list" aria-label="@L["The weeks before"]">
+            @foreach (var week in _before)
+            {
+                <ListRow @key="week.Monday" Title="@L["Leaderboards: Week of {0}", SessionDays.Short(week.Monday)]" Note="@_words.EnteredIn(week)" />
+            }
+        </ul>
+    </StoryPart>
+}
+<p class="sn-small"><ScoreTracker.Components.TextLink Href="/WeeklyCharts">@L["This week's charts"]</ScoreTracker.Components.TextLink></p>
+
+@code {
+    private const int MostWeeksBefore = 12;
+
+    private StoryWords _words = null!;
+    private IReadOnlyList<StoryRow> _rows = [];
+    private IReadOnlyList<WeekEntered> _before = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public BuiltWeekly Weekly { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        _words = new StoryWords(L, Answers);
+        _rows = Weekly.BestFirst.Select(place => new StoryRow(place.Best, _words.StandingOf(place)) { Gain = PlaceText.Ordinal(place.Place, L), IsFirst = place.IsFirst }).ToArray();
+        _before = Weekly.Weeks.SkipLast(1).Where(week => week.Charts > 0).Reverse().Take(MostWeeksBefore).ToArray();
+    }
+}

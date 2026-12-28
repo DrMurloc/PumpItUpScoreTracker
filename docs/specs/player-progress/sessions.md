@@ -13,10 +13,11 @@ of bars under the towers goes back through every session before. A link can name
 Discord session card, the home page's highlights feeds and an import's "View your session" land on the night they
 describe. Anyone may read a public player's page; a private player's page is their own alone. What a session is (see
 UNDO-004), how a play is classified and numbered (see HISTORY-011, HISTORY-012), what a session's highlights and
-milestones are (see HILITE-015), where a score stands among peers (see PEERS-009, PEERS-011), how the towers and the
-bars behave (see GAMELIB-022, GAMELIB-023), the Score Breakdown Dialog (see PSCALC-022), the chart details dialog, the
-Hardmode switch and its banner (see HARDMODE-015, HARDMODE-016), and the March of Murlocs prompt (see MOMREC-015) each
-have their own specs; this one says how the page puts them together.
+milestones are (see HILITE-015), what of it stands as a card and how its history is told (see BUILTON-001), where a
+score stands among peers (see PEERS-009, PEERS-011), how the towers and the bars behave (see GAMELIB-022,
+GAMELIB-023), the Score Breakdown Dialog (see PSCALC-022), the chart details dialog, the Hardmode switch and its
+banner (see HARDMODE-015, HARDMODE-016), and the March of Murlocs prompt (see MOMREC-015) each have their own specs;
+this one says how the page puts them together.
 
 ## Requirements
 
@@ -114,8 +115,8 @@ the player has other sessions, the page MUST show the notice in the table above 
 ### Requirement: SESSION-026 The headline says how much was new
 Over the towers the page MUST say which of the player's sessions on the mix it shows, counted from the first one kept,
 with its day or its first and last day, and then in large words the first row of the table that applies. Under them it
-MUST name what the headline leaves out, the plays and, beside new passes, the better scores, each leading to its place
-on the page.
+MUST name what the headline leaves out, the plays, beside new passes the better scores, its weekly charts with the
+first places among them, and its Daily Step with the place, each leading to its place on the page.
 
 | The session | The headline |
 |---|---|
@@ -210,7 +211,8 @@ word or an empty place.
 | towers, bars, plays, sums and session cards | every mix |
 | PUMBILITY, competitive levels, titles, folder tiers and grades | Phoenix, Phoenix 2, Rise and Rise Arcade |
 | the place in the world | Phoenix and Phoenix 2 |
-| plays past the Phoenix best | Phoenix 2 |
+| plays past the Phoenix best, Hardmode | Phoenix 2 |
+| Weekly Charts, the Daily Step | Phoenix, Phoenix 2, Rise and Rise Arcade |
 
 #### Scenario: an old mix
 - **GIVEN** PlayerTwentyFive has XX plays on three days
@@ -223,8 +225,9 @@ When the page reads the session, if any of its stored sessions with a recorded a
 last 4 minutes 5 seconds and is not a sitting still waiting to close, and none of the session's highlights or
 milestones has been written yet, the page MUST keep the headline, the towers and the bars, say "What they moved is
 still being worked out." under the headline, and show the numbers of SESSION-027 as they stood before the session,
-marked "Before this session". It MUST stay so until the page reads the session again, and a session with no stored
-session - older plays grouped by day - MUST never show it.
+marked "Before this session"; where the cards of what it built on go (see BUILTON-001) it MUST show their shapes under
+"Titles, PUMBILITY, folders and places are being worked out. This page fills in by itself." It MUST stay so until the
+page reads the session again, and a session with no stored session - older plays grouped by day - MUST never show it.
 
 #### Scenario: opened straight after an import
 - **GIVEN** PlayerNine's import finished a minute ago and its highlights are not yet written
@@ -251,47 +254,6 @@ newest. Anyone else's open page MUST show the highlights from its next load.
 - **GIVEN** PlayerNine picked a session of last week on their own page
 - **WHEN** a new import's highlights are written
 - **THEN** last week's session is still the one shown
-
-### Requirement: SESSION-010 Titles you're working on
-Under "Titles you're working on" the session MUST show one bar per scope it made title progress in (see TITLE-006) - a
-Phoenix difficulty level, or a Phoenix 2 pool - naming the title being worked on there and drawing how far the session
-moved along it, from its earliest old share to its latest new one, each printed as a whole percent "{old}% → {new}%".
-Bars MUST be ordered by the new share, highest first, and a bar whose title has a required rating MUST read "{n} of
-{m} rating". The section MUST be absent when the session made no title progress. The Hardmode pools the session moved
-MUST be drawn under their own heading, "Hardmode ladders", as HARDMODE-017 says, never under "Titles you're working
-on".
-
-#### Scenario: two folders worked on
-- **GIVEN** PlayerTen's Phoenix session moved their level 20 title from 40% to 55% and their level 21 title from 70% to 72%
-- **WHEN** they open the session
-- **THEN** the level 21 bar comes first, reading "70% → 72%", then the level 20 bar reading "40% → 55%"
-
-### Requirement: SESSION-011 Titles you earned
-Under "Titles you earned" the session MUST show one strip for each of its milestones (see HILITE-015) other than title
-progress, in the table's order: a value that moved several times in the session - a pool, a competitive level, an
-estimated place on one board, a folder's standing - MUST be one strip from its earliest old value to its latest new
-one, a folder's tier or grade keeping the "from" only where the session ended above it, and each other milestone its
-own strip. The section MUST be absent when there is none. A milestone recorded under no stored session, such as a new
-weekly place (see HILITE-017), MUST NOT appear (see HILITE-018). On a mix that plays by Phoenix 2's PUMBILITY rules, a
-PUMBILITY gain that crossed a PUMBILITY level MUST read as "Level Up" and the level reached, unless the session also
-completed a PUMBILITY gem title.
-
-| Milestone | Chip | Line |
-|---|---|---|
-| PUMBILITY gain | "PUMBILITY" | "{old} → {new} (+{gain})" |
-| Singles or Doubles competitive gain | "Competitive" | "Singles {old} → {new}" or "Doubles {old} → {new}", to two decimals |
-| title completed | "Title" | "Completed {title}" |
-| folder passed in full | "Folder Lamp" | "All {folder} passed" |
-| folder progress | "Folder" | "{folder} — {completion}", or "{folder} — {completion} at {grades}", with " 🎉" when it lamped |
-| folder grade or plate floor | "Folder Lamp" | "All {folder} at {floor} or better", a grade by its name and a plate by its name without spaces, such as "FairGame" |
-| Singles or Doubles PUMBILITY gain | "PUMBILITY" | "Singles {old} → {new} (+{gain})" or "Doubles …" |
-| estimated place on an official PUMBILITY board | "Official board" | "PUMBILITY ~#{old} → ~#{new}", the board's type after "PUMBILITY" for Singles or Doubles, or "~#{new}" alone for a first placing |
-| a Hardmode pool's gain | "Hardmode" | as its PUMBILITY twin |
-
-#### Scenario: a pool that rose in three imports
-- **GIVEN** PlayerEleven's Phoenix night of three imports raised their PUMBILITY from 16,900 to 16,950, then 16,990, then 17,010
-- **WHEN** they open the session
-- **THEN** one PUMBILITY strip reads "16,900 → 17,010 (+110)"
 
 ### Requirement: SESSION-017 The plays, a tab for each kind
 Under "Plays", with their count, the session MUST list its plays, breaks included: hardest chart first, a chart's
@@ -452,6 +414,7 @@ order of SESSION-024, with page buttons only when there is more than one page.
 | the night | its new passes over a line and its better scores under it, folder by folder (see GAMELIB-024) |
 | counts | its new passes, better scores and plays, counted as SESSION-026 counts them |
 | mix and source | its mix's name and its source (see SESSION-033), and its levels for each chart type, as "S17–22, D19–23", a type played at one level alone as "S20" |
+| what it moved | the two things of BUILTON-001 that weigh most, in a few words each, such as "[D] ADVANCED LV.10, PUMBILITY +22"; "Recorded before session capture" where none was ever worked out |
 | art | the jackets of up to three of its charts, hardest first |
 | the session shown | "Showing" |
 | while its highlights are being worked out (see SESSION-008) | "Still being worked out" |
@@ -511,22 +474,22 @@ read, where there is one.
 - **THEN** the line over its plays ends "Official import from the card SIXMAIN, Phoenix 2"
 
 ### Requirement: SESSION-020 With Hardmode off, the page leaves Hardmode out
-Where the player whose page it is has Hardmode off (`Universal__HardmodeOptIn`), the page MUST leave out the
-Hardmode facts HARDMODE-015 names, which on this page are the "💀" mark and the Hardmode gain on plays and cards, the Hardmode strips, "Hardmode ladders" and the
-Hardmode headline on session cards, so a chart whose only highlight was its Hardmode place drops out of "Highlights"; whose switch
-is read, and when, is HARDMODE-015's.
+Where the player whose page it is has Hardmode off (`Universal__HardmodeOptIn`), the page MUST leave out the Hardmode
+facts HARDMODE-015 names, which on this page are the place in the Hardmode fifty and the Hardmode gain on a play, the
+Hardmode card with its story (see BUILTON-020), and Hardmode on a session's card, so a play whose only highlight was
+its Hardmode place is not among Highlights; whose switch is read, and when, is HARDMODE-015's.
 
 #### Scenario: a visitor follows the owner's switch
 - **GIVEN** PlayerTwenty has Hardmode off, and a visitor with Hardmode on opens PlayerTwenty's Sessions page
 - **WHEN** a session that moved PlayerTwenty's Hardmode pool is shown
-- **THEN** no Hardmode strip or mark is shown
+- **THEN** no Hardmode card, mark or gain is shown
 
 ### Requirement: SESSION-021 Two offers on your own page alone
 On their own Sessions page a signed-in player MUST be shown the March of Murlocs prompt (see MOMREC-015) for the
-session shown and, when the mix in view is Phoenix 2, the Hardmode banner (see HARDMODE-016); anyone else viewing the
-page MUST be shown neither.
+session shown and, when it shows Phoenix 2, the Hardmode offer (see HARDMODE-016); anyone else viewing the page MUST
+be shown neither.
 
 #### Scenario: a visitor
 - **GIVEN** PlayerOne opens PlayerTwentyOne's public Sessions page
 - **WHEN** a session is shown
-- **THEN** no March of Murlocs prompt and no Hardmode banner is shown
+- **THEN** no March of Murlocs prompt and no Hardmode offer is shown

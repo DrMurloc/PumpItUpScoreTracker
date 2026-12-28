@@ -12,15 +12,18 @@ namespace ScoreTracker.Tests.Components;
 public sealed class SessionPlaysTests
 {
     private readonly SkylineNights _nights = new();
-    private readonly List<ScoreHighlightRecord> _highlights = [];
     private readonly Dictionary<Guid, int> _phoenixBests = [];
 
-    private SessionPlays Plays(int? session = null) => SessionPlays.Of(_nights.Skyline, session is { } at ? _nights.Skyline.Sessions[at] : _nights.Skyline.Latest!, _highlights, _phoenixBests);
+    private SessionPlays Plays(int? session = null)
+    {
+        var skyline = _nights.Skyline;
+        var shown = session is { } at ? skyline.Sessions[at] : skyline.Latest!;
+        return SessionPlays.Of(skyline, shown, skyline.HighlightsOf(shown).ToArray(), _phoenixBests);
+    }
 
     private IReadOnlyList<SessionPlay> All => Plays().Of(PlayKind.All);
 
-    private void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) =>
-        _highlights.Add(new ScoreHighlightRecord(chart.Id, null, At(8, 25).AddMinutes(_highlights.Count), flags, chart.Level, null, detail));
+    private void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) => _nights.Earned(chart, flags, detail);
 
     [Fact]
     [Trait("Verifies", "SESSION-017")]

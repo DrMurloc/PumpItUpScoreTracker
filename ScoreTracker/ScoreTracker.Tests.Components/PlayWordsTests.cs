@@ -16,6 +16,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Components.SessionsPage;
+using ScoreTracker.Web.Services;
 using Xunit;
 using static ScoreTracker.Tests.Components.SkylineNights;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -27,7 +28,6 @@ public sealed class PlayWordsTests : ComponentTestBase
     private static readonly User Reno = new(Guid.NewGuid(), Name.From("RENO"), true, null, new Uri("https://piu.test/avatar.png"), null);
 
     private readonly SkylineNights _nights = new();
-    private readonly List<ScoreHighlightRecord> _highlights = [];
     private readonly List<RecordedPhoenixScore> _onPhoenix = [];
     private Dictionary<string, string> _settings = new() { [HardmodeOptIn.SettingKey] = "true" };
 
@@ -38,20 +38,21 @@ public sealed class PlayWordsTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetSessionHistoryQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _nights.History);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _nights.Charts);
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayerMilestonesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        Mediator.Setup(m => m.Send(It.IsAny<GetScoreHighlightsForSessionsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _highlights);
+        Mediator.Setup(m => m.Send(It.IsAny<GetScoreHighlightsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _nights.Highlights);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTitleRarityQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new TitleRarityRecord(new Dictionary<Name, int>(), 0));
         Mediator.Setup(m => m.Send(It.IsAny<GetScoreSessionsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _onPhoenix);
     }
 
     private async Task<(PlayWords Words, IReadOnlyList<SessionPlay> Plays)> ReadAsync(User? reader = null)
     {
-        var answers = (await SessionsAnswers.ReadAsync(Reno.Id, null, _nights.Mix, reader ?? Reno, At(12, 1), Mediator.Object))!;
+        var answers = (await SessionsAnswers.ReadAsync(Reno.Id, null, _nights.Mix, reader ?? Reno, At(12, 1), Mediator.Object, Services.GetRequiredService<FeatureGate>()))!;
         return (new PlayWords(Services.GetRequiredService<IStringLocalizer<App>>(), answers), answers.Plays.Of(PlayKind.All));
     }
 
     private static Play Told(Chart chart, ScoreEventClassification what, Func<RecentSessionsPage.ScoreEventRecord, RecentSessionsPage.ScoreEventRecord>? kept = null) => new(chart.Id, what) { Kept = kept ?? (row => row) };
 
-    private void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) => _highlights.Add(new ScoreHighlightRecord(chart.Id, null, At(8, 25), flags, chart.Level, null, detail));
+    private void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) => _nights.Earned(chart, flags, detail);
 
     [Theory]
     [Trait("Verifies", "SESSION-017")]
@@ -98,7 +99,7 @@ public sealed class PlayWordsTests : ComponentTestBase
     public async Task APlayThatWasNeverPassedBeforeSaysWhichTryItWas(ScoreEventClassification what, bool isReclear, int number, string says)
     {
         var chart = _nights.Chart(ChartType.Double, 21);
-        _nights.Night(At(8, 25), [.. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), Math.Min(number - 1, 1)), Told(chart, what, row => row with { IsReclear = isReclear, PlayNumber = number })]);
+        _nights.Night(At(8, 25), [.. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), number - 1), Told(chart, what, row => row with { IsReclear = isReclear, PlayNumber = number })]);
 
         var (words, plays) = await ReadAsync();
 
@@ -112,12 +113,29 @@ public sealed class PlayWordsTests : ComponentTestBase
     public async Task ATryBegunOnAnotherEveningSaysWhen(ScoreEventClassification what, string says)
     {
         var chart = _nights.Chart(ChartType.Double, 21);
-        _nights.Night(At(8, 6), new Play(chart.Id, ScoreEventClassification.Break));
+        _nights.Night(At(8, 6), new Play(chart.Id, ScoreEventClassification.Break), new Play(chart.Id, ScoreEventClassification.Break));
         _nights.Night(At(8, 25), Told(chart, what, row => row with { PlayNumber = 3 }));
 
         var (words, plays) = await ReadAsync();
 
         Assert.Equal(says, words.PastOf(plays.Single()));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSION-017")]
+    [Trait("Verifies", "HISTORY-012")]
+    [InlineData(0, 1, "On the 1st try")]
+    [InlineData(2, 1, "On the 3rd try, first tried on 6 Aug")]
+    [InlineData(2, 6, "On the 3rd try, first tried on 6 Aug. Attempt 9")]
+    public async Task AChartClearedAndThenBeatenInOneImportWasPassedOnTheFirstOfThem(int fails, int clears, string says)
+    {
+        var chart = _nights.Chart(ChartType.Double, 18);
+        if (fails > 0) _nights.Night(At(8, 6), Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Break), fails).ToArray());
+        _nights.Night(At(8, 25), [.. Enumerable.Repeat(new Play(chart.Id, ScoreEventClassification.Played), clears), Told(chart, ScoreEventClassification.NewPass, row => row with { PlayNumber = fails + clears + 1 })]);
+
+        var (words, plays) = await ReadAsync();
+
+        Assert.Equal(says, words.PastOf(plays[0]));
     }
 
     [Theory]
@@ -223,7 +241,7 @@ public sealed class PlayWordsTests : ComponentTestBase
         phoenix.Night(At(8, 25), phoenix.New(ChartType.Single, 20));
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(phoenix.Charts);
 
-        await SessionsAnswers.ReadAsync(Reno.Id, null, MixEnum.Phoenix, Reno, At(12, 1), Mediator.Object);
+        await SessionsAnswers.ReadAsync(Reno.Id, null, MixEnum.Phoenix, Reno, At(12, 1), Mediator.Object, Services.GetRequiredService<FeatureGate>());
 
         Mediator.Verify(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }

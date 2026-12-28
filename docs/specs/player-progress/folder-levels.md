@@ -11,7 +11,7 @@ never multiplied into one number, so an unplayed chart lowers the completion and
 player sees their folder level above a tier list's charts, drawn as one bar of grade colors; the Folder Levels widget
 (see PROGWID-013) and the player page (see PLAYER-011) draw the same bar. Each announced score batch also keeps the
 folder levels it moved, so that a folder that climbs a tier or a grade earns a milestone, and a folder passed in full
-earns its Folder Lamps. How those milestones show on the Sessions page (see SESSION-011) and the session cards (see
+earns its Folder Lamps. How those milestones show on the Sessions page (see BUILTON-008) and the session cards (see
 CARD-006), and which reach the highlight feeds (see BIGWIN-003), are their own specs' to say.
 
 ## Requirements
