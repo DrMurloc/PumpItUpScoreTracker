@@ -80,6 +80,10 @@ public sealed class LocalizationKeyTests
         {
             "ScoreTracker/ScoreTracker/Components/Weekly/"
         },
+        [FeatureToggle.Skyline] = new[]
+        {
+            "ScoreTracker/ScoreTracker/Components/SessionsPage/"
+        },
         [FeatureToggle.Randomizer] = new[]
         {
             "ScoreTracker/ScoreTracker.Components/Draws/",

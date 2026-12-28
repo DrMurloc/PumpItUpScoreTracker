@@ -10,7 +10,7 @@ claims:
 
 Every way scores reach PIU Scores on a Phoenix-scored mix - an official import, a sitting from a partner tool, a burst
 of typed scores, a spreadsheet upload - is kept as a stored session: a row saying when the scores arrived, by the
-server's clock, which the plays' own dates cannot say. A player's Sessions page (see SESSION-002) and the sessions API
+server's clock, which the plays' own dates cannot say. A player's Sessions page (see SESSION-024) and the sessions API
 (see SCOREAPI-008) join a mix's stored sessions back together on an eight-hour rule, so five imports in one evening
 read as one session. Undo, on Your Data (see DELDATA-001), works one stored session at a time: a signed-in player
 picks one, sees what it will do, and confirms; PIU Scores removes that session's plays and rebuilds every chart it
@@ -66,7 +66,7 @@ session; on reads such plays MUST be grouped by mix and calendar day of their pl
 - **THEN** no session for that upload is listed
 
 ### Requirement: UNDO-004 A session is a mix's stored sessions until eight hours pass without one
-Every read that shows a player's sessions - the Sessions page (see SESSION-002) and
+Every read that shows a player's sessions - the Sessions page (see SESSION-024) and
 `GET api/v2/players/{playerId}/sessions` (see SCOREAPI-008) - MUST fold that player's stored sessions into sessions,
 one mix at a time and whatever way their scores arrived: taken in the order they began, a stored session MUST join the
 session before it when it began no more than eight hours after that session's latest recorded activity, an overlap

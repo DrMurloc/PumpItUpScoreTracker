@@ -28,6 +28,9 @@ public enum FeatureToggle
     [FeatureToggleInfo("Weekly Charts, one open board")]
     OpenBoard,
 
+    [FeatureToggleInfo("Sessions as a skyline")]
+    Skyline,
+
     [FeatureToggleInfo("New Chart Randomizer", Adr = "ADR-007-pql.md")]
     Randomizer
 }

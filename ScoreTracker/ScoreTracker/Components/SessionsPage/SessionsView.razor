@@ -1,0 +1,20 @@
+@if (Answers.Shown == null)
+{
+    <div class="sn-none">
+        <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Sessions: No sessions yet"]"
+                      Note="@(Answers.IsYours ? null : L["{0} has not imported any scores yet. Once they do, every chart passed is a light here.", Answers.Player.Name].Value)" />
+        <Skyline Load="Load.First" Streets="[]" Mix="Answers.Skyline.Mix" Label="@L["Charts passed, folder by folder"]" />
+    </div>
+}
+else
+{
+    <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool LightsUp { get; set; }
+
+    [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+}
