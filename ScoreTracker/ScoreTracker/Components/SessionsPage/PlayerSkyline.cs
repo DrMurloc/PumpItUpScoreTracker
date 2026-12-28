@@ -7,6 +7,7 @@ using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.WeeklyChallenge.Contracts;
 
 namespace ScoreTracker.Web.Components.SessionsPage;
 
@@ -15,7 +16,7 @@ public sealed class PlayerSkyline
     private const double NoLevel = 1;
     private const double AGain = .005;
 
-    private static readonly string[] Boards = [OfficialPumbilityBoardNames.Combined, OfficialPumbilityBoardNames.Doubles, OfficialPumbilityBoardNames.Singles];
+    private static readonly string[] BoardsOfTheWorld = [OfficialPumbilityBoardNames.Combined, OfficialPumbilityBoardNames.Doubles, OfficialPumbilityBoardNames.Singles];
 
     private readonly ILookup<Guid, KeptPlay> _plays;
     private readonly ILookup<int, PlayerMilestoneRecord> _milestones;
@@ -27,7 +28,7 @@ public sealed class PlayerSkyline
     private readonly IReadOnlyDictionary<ChartTypeCategory, IReadOnlyList<Move?>> _levels;
 
     public PlayerSkyline(MixEnum mix, SessionHistory history, IReadOnlyDictionary<Guid, Chart> charts, IEnumerable<PlayerMilestoneRecord> milestones, PlayerStatsRecord? today = null,
-        IEnumerable<ScoreHighlightRecord>? highlights = null)
+        IEnumerable<ScoreHighlightRecord>? highlights = null, PlayerBoards? boards = null)
     {
         Mix = mix;
         Charts = charts;
@@ -46,7 +47,8 @@ public sealed class PlayerSkyline
         var soFar = 0;
         Sessions = Sessions.Select(session => session with { PassedSoFar = soFar += passed.GetValueOrDefault(session.At) }).ToArray();
 
-        _milestones = milestones.Where(each => each.SessionId is { } id && sessionOf.ContainsKey(id)).OrderBy(each => each.OccurredAt).ToLookup(each => sessionOf[each.SessionId!.Value]);
+        var recorded = milestones.ToArray();
+        _milestones = recorded.Where(each => each.SessionId is { } id && sessionOf.ContainsKey(id)).OrderBy(each => each.OccurredAt).ToLookup(each => sessionOf[each.SessionId!.Value]);
         _pumbility = MovesOf(MilestoneKind.PumbilityGain, today?.SkillRating);
         _levels = new Dictionary<ChartTypeCategory, IReadOnlyList<Move?>>
         {
@@ -66,6 +68,8 @@ public sealed class PlayerSkyline
             [OfficialPumbilityBoardNames.Doubles] = MovesOf(MilestoneKind.OfficialPumbilityRank, today?.EstimatedDoublesPumbilityRank, OfficialPumbilityBoardNames.Doubles)
         };
         Ladders = Ladder.Of(this);
+        Hardmode = new WayUp(Sessions, MovesOf(MilestoneKind.HardmodePumbilityGain).Select(NeverDown).ToArray());
+        Boards = new BoardsEntered(this, boards ?? PlayerBoards.None, recorded);
     }
 
     public MixEnum Mix { get; }
@@ -77,6 +81,10 @@ public sealed class PlayerSkyline
     public IReadOnlyDictionary<(ChartTypeCategory Category, int Level), PassedFolder> Folders { get; }
 
     public IReadOnlyList<Ladder> Ladders { get; }
+
+    public WayUp Hardmode { get; }
+
+    public BoardsEntered Boards { get; }
 
     public IReadOnlyDictionary<Guid, Chart> Charts { get; }
 
@@ -97,6 +105,13 @@ public sealed class PlayerSkyline
     public WayUp WayOf(PumbilityPool pool) => _pools[pool];
 
     public WayUp WayOf(ChartTypeCategory level) => new(Sessions, _levels[level]);
+
+    public WayUp PlacesOn(string board) => new(Sessions, _places[board]);
+
+    public (int Place, int Players)? HardmodePlaceAfter(SkylineSession session) =>
+        MilestonesOf(session).LastOrDefault(each => each.Kind == MilestoneKind.HardmodePumbilityGain)?.Detail?.Split('|') is [var place, var players] ? (int.Parse(place), int.Parse(players)) : null;
+
+    public DateTimeOffset? BoardOf(SkylineSession session) => HighlightsOf(session).Max(earned => earned.Detail?.OfficialAsOf);
 
     public int SizeOf(PassedFolder folder) => _sizes[(folder.Category, folder.Level)];
 
@@ -127,19 +142,19 @@ public sealed class PlayerSkyline
 
         var level = Mix.UsesPhoenix2Pumbility() ? Phoenix2PumbilityLevel.From(Mix, move.To) : (Phoenix2PumbilityLevel?)null;
         var gem = level?.Gem is { } name ? Phoenix2PumbilityLevel.LevelsOf(Mix, name)[0].Threshold : 0;
-        var steps = MovesTo(session, _pumbility).Where(some => some.To > 0).Select(some => new ClimbStep(some.From ?? 0, some.To)).ToArray();
-        var sinceTheGem = steps.SkipWhile(step => step.After < gem).ToArray();
+        var way = WayOf(PumbilityPool.Total).To(session);
+        var sinceTheGem = way.SkipWhile(step => step.After < gem).ToArray();
         return new SkylineNumber(NumberKind.Pumbility, move.To)
         {
             By = move.From > 0 ? move.By : 0,
             Level = level,
-            Steps = sinceTheGem.Length > 1 ? sinceTheGem : steps,
+            Way = sinceTheGem.Length > 1 ? sinceTheGem : way,
             Low = gem > 0 && sinceTheGem.Length > 1 ? gem - (move.To - gem) * .3 : 0,
             High = move.To
         };
     }
 
-    private SkylineNumber? PlaceAfter(SkylineSession session) => Boards
+    private SkylineNumber? PlaceAfter(SkylineSession session) => BoardsOfTheWorld
         .Select(board => _places[board][session.At] is { } move ? new SkylineNumber(NumberKind.World, move.To) { By = -move.By, From = move.From, Board = board } : null)
         .FirstOrDefault(number => number != null);
 
@@ -157,13 +172,11 @@ public sealed class PlayerSkyline
             Whole = whole,
             IsNewWhole = move.From > NoLevel && move.From < whole && above == session.At,
             Since = wasSeen && above != session.At ? Sessions[above] : null,
-            Steps = MovesTo(session, _levels[type]).Where(some => some.To > NoLevel).Select(some => new ClimbStep(some.From > NoLevel ? some.From.Value : some.To, some.To)).ToArray(),
+            Way = WayOf(type).To(session).Where(step => step.After > NoLevel).Select(step => step.Before > NoLevel ? step : step with { Before = step.After }).ToArray(),
             Low = Math.Max(0, Math.Floor(moves.Min(some => some is { To: > NoLevel } ? some.To : move.To)) - .5),
             High = move.To * 1.002
         };
     }
-
-    private static IEnumerable<Move> MovesTo(SkylineSession session, IReadOnlyList<Move?> moves) => moves.Take(session.At + 1).OfType<Move>();
 
     private IReadOnlyList<Move?> MovesOf(MilestoneKind kind, double? today = null, string? board = null)
     {
@@ -182,6 +195,8 @@ public sealed class PlayerSkyline
         if (first < 0 && moves.Length > 0 && today is { } now) moves[^1] = new Move(now, now);
         return moves;
     }
+
+    private static Move? NeverDown(Move? move) => move?.By < 0 ? new Move(move.To, move.To) : move;
 
     private IEnumerable<PassedFolder> FoldersOf(IReadOnlyCollection<KeptPlay> played)
     {

@@ -3,6 +3,7 @@
 @inject IUiSettingsAccessor UiSettings
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager Nav
+@inject FeatureGate Features
 
 @if (_answers is { } answers)
 {
@@ -26,7 +27,7 @@
     protected override async Task OnInitializedAsync()
     {
         HttpContext.Response.Headers["X-Robots-Tag"] = "noindex";
-        _answers = await SessionsAnswers.ReadAsync(Player, SessionsAddress.SessionIn(Nav.Uri), await UiSettings.GetSelectedMix(), CurrentUser.IsLoggedIn ? CurrentUser.User : null, Clock.Now, Mediator);
+        _answers = await SessionsAnswers.ReadAsync(Player, SessionsAddress.SessionIn(Nav.Uri), await UiSettings.GetSelectedMix(), CurrentUser.IsLoggedIn ? CurrentUser.User : null, Clock.Now, Mediator, Features);
         if (_answers == null) Nav.NavigateTo("/");
     }
 }

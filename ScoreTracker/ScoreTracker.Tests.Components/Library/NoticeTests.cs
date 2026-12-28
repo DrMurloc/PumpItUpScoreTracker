@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using Xunit;
 
@@ -47,6 +48,17 @@ public sealed class NoticeTests : ComponentTestBase
         Assert.Equal((true, "TierLists__TitlePointerDismissed", "Hide this"), (once.HasAttribute("hidden"), once.GetAttribute("data-remember"), once.QuerySelector("button")!.GetAttribute("aria-label")));
         Assert.False(always.HasAttribute("hidden"));
         Assert.Null(always.QuerySelector("button"));
+    }
+
+    [Fact]
+    public async Task ClosingItTellsThePageSoThatItCanBeKeptOnTheAccount()
+    {
+        var closed = 0;
+        var notice = RenderComponent<Notice>(p => p.Add(n => n.RememberAs, "TierLists__TitlePointerDismissed").Add(n => n.OnClose, () => closed++));
+
+        await notice.Find("button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(1, closed);
     }
 
     private AngleSharp.Dom.IElement Draw(Tone tone) => RenderComponent<Notice>(p => p.Add(n => n.Tone, tone).AddChildContent("Words")).Find(".piu-notice");

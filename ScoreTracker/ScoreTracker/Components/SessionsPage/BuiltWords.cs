@@ -22,6 +22,8 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 {
     private const int EnoughToCompare = 5;
     private const int TopPlaces = 3;
+    private const string WeeklyCard = "weekly";
+    private const string DailyCard = "daily";
 
     private readonly SkylineWords _words = new(L, skyline);
 
@@ -61,7 +63,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         {
             Tag = L["Level Up"], Value = level.Before == null ? Gain(level.Move.By) : Days(level.Days), Unit = level.Before == null ? null : L["after {0}", ShortOf(level.From)]
         },
-        BuiltTitleInTheMaking making => new CardWords(making.Rung.Title, Sentences.Joined(new[] { RatingOf(making), L["{0} to go", Left(making.Rung.At, making.Move.To)] }.OfType<string>())) { Value = $"{InPercent(making.Is, making)}%", Unit = L["from {0}%", InPercent(making.Was, making)] },
+        BuiltTitleInTheMaking making => new CardWords(making.Rung.Title, Sentences.Joined(new[] { RatingOf(making), L["{0} to go", Left(making.Rung.At, making.Move.To)] }.OfType<string>())) { Value = $"{InPercent(making.Was, making.Is).Is}%", Unit = L["from {0}%", InPercent(making.Was, making.Is).Was] },
         BuiltWholeLevel level => new CardWords(LevelOf(level.Type), L["Past {0} for the first time on {1}", level.Level.Whole, Mix]) { Tag = L["Sessions: Past {0}", level.Level.Whole], Value = level.Level.Value.ToString("N2"), Unit = $"+{level.Level.By:N2}" },
         BuiltPastPhoenix { FurthestFirst: var past } phoenix => new CardWords(past.Count == 1 ? L["{0} score past the Phoenix best", past.Count] : L["{0} scores past the Phoenix best", Count(past.Count)],
             phoenix.PassedElsewhere > past.Count ? L["{0} of the new passes were passed on another mix before", Count(phoenix.PassedElsewhere)]
@@ -81,6 +83,13 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         }, folder.New < folder.Passed ? Sentences.Joined(L["On top of {0}.", Count(folder.Passed - folder.New)], L["The first was on {0}", FirstDayOf(folder.Folder)])
             : folder.New == 1 ? FirstOf(folder.Folder).Chart.Song.Name : L["{0} and {1} more", FirstOf(folder.Folder).Chart.Song.Name, Count(folder.New - 1)]) { Value = Of(folder.Passed, folder.Size), Unit = Passed },
         BuiltScore score => new CardWords(score.Chart.Song.Name, HowItGrew(score)) { Value = $"+{Count(score.By)}", Unit = L["now {0}", Count(score.Now)] },
+        BuiltWeekly weekly => new CardWords(TitleOf(weekly), SoFar(weekly)) { Value = weekly.InARow > 1 ? L["{0} weeks", Count(weekly.InARow)] : null, Unit = weekly.InARow > 1 ? L["in a row"] : null },
+        BuiltDaily { Entered: var entered } daily => new CardWords(L["Daily Step"], daily.SoFar.Count > 1 ? Sentences.Joined(Sentences.Ended(ChartOf(entered), L), L["{0} so far", Count(daily.SoFar.Count)]) : ChartOf(entered))
+        {
+            Value = Place(entered.Board.Place), Unit = L["Sessions: of {0}", Count(entered.Board.Players)]
+        },
+        BuiltHardmode { Reached: { } reached } hardmode => new CardWords(reached.Title, Sentences.Joined(new[] { RatingOf(hardmode), NextOn(hardmode.Ladder, hardmode.Move.To) }.OfType<string>())) { Tag = L["Sessions: Hardmode"], Value = L["Sessions: Passed"] },
+        BuiltHardmode hardmode => new CardWords(hardmode.Next.Title, Sentences.Joined(RatingOf(hardmode), L["{0} to go", Left(hardmode.Next.At, hardmode.Move.To)])) { Tag = L["Sessions: Hardmode"], Value = $"{InPercent(hardmode).Is}%", Unit = L["from {0}%", InPercent(hardmode).Was] },
         BuiltRest { Others: [BuiltAfterAFail, ..] others } => new CardWords(L["{0} more passed after a fail", Count(others.Count)], L["Each was first tried in an earlier session"]),
         BuiltRest { Others: [BuiltStillOpen, ..] others } => new CardWords(L["{0} more are still open", Count(others.Count)], L["Each was tried again"]),
         BuiltRest { Others: var others } => new CardWords(L["{0} more folders moved up", Count(others.Count)], L["How much of each is passed now"]),
@@ -97,11 +106,31 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     public string? NewsOf(SkylineSession session, WhatItBuiltOn built)
     {
-        var news = built.Cards.OrderByDescending(card => card.Weight).Where(card => LeadOf(card) != null).Take(2).ToList();
+        var news = built.Cards.OrderByDescending(card => card.Weight).Where(card => card is BuiltHardmode || LeadOf(card) != null).Take(2).ToList();
         var words = news.Select(card => InShort(card, session)).ToList();
         if (skyline.WayOf(PumbilityPool.Total).In(session) is { By: > 0, From: > 0 } move && !news.Any(card => card is BuiltPumbilityLevel or BuiltTitle { Ladder.Pool: PumbilityPool.Total })) words.Insert(Math.Min(1, words.Count), L["PUMBILITY {0}", Gain(move.By)]);
         return words.Count > 0 ? string.Join(", ", words.Take(2)) : built.Effort() is { } effort ? InShort(effort) : null;
     }
+
+    public IEnumerable<(string Words, string? Many, string Card)> WhatItWasEnteredIn(SkylineSession session)
+    {
+        if (skyline.Boards.WeeklyOf(session) is { Count: > 0 } weekly)
+        {
+            var firsts = weekly.Count(place => place.IsFirst);
+            yield return ((weekly.Count, firsts) switch
+            {
+                (1, 1) => L["{0} Weekly Chart, 1st", Counted.Place],
+                (1, _) => L["{0} Weekly Chart", Counted.Place],
+                (_, 0) => L["{0} Weekly Charts", Counted.Place],
+                var (all, _) when all == firsts => L["{0} Weekly Charts, 1st on all", Counted.Place],
+                _ => L["{0} Weekly Charts, 1st on {1}", Counted.Place, Count(firsts)]
+            }, Count(weekly.Count), WeeklyCard);
+        }
+
+        if (skyline.Boards.DailyOf(session) is { Board: var daily }) yield return (L["Daily Step, {0} of {1}", Place(daily.Place), Count(daily.Players)], null, DailyCard);
+    }
+
+    public static string? CardOf(Built card) => card switch { BuiltWeekly => WeeklyCard, BuiltDaily => DailyCard, _ => null };
 
     private IEnumerable<string?> Leads(IReadOnlyList<Built> cards)
     {
@@ -135,14 +164,22 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         BuiltBetterScores { BiggestFirst: [{ IsABetterPlate: true } plate, ..] } => L["A better plate on {0}.", _words.NameOf(plate.Chart)],
         BuiltFolder { New: var added, Passed: var passed } folder when added < passed => NthOf(folder.Folder, passed),
         BuiltScore score => L["{0} is up {1}.", _words.NameOf(score.Chart), Count(score.By)],
+        BuiltWeekly { BestFirst: [var only] } => L["{0} on the weekly {1}.", Place(only.Place), Short(only.Chart)],
+        BuiltWeekly { Firsts: 1 } => Sentences.Ended(L["{0} on a Weekly Chart", Place(1)], L),
+        BuiltWeekly { Firsts: > 1 } weekly => Sentences.Ended(weekly.Firsts == weekly.BestFirst.Count ? TitleOf(weekly) : L["1st on {0} Weekly Charts", Count(weekly.Firsts)], L),
+        BuiltDaily { Entered: { IsFirstOfSeveral: true } first } => L["{0} of {1} on the Daily Step, {2}.", Place(1), Count(first.Board.Players), first.Chart.Song.Name],
+        BuiltHardmode { Reached: { } reached } => L["{0} is complete in Hardmode.", reached.Title],
         _ => null
     };
 
     private string InShort(Built card, SkylineSession session) => card switch
     {
         BuiltAfterAFail beaten => L["{0}, try {1}", _words.NameOf(beaten.Chart), beaten.Tries.Count],
-        BuiltTitleInTheMaking making => $"{making.Rung.Title} {InPercent(making.Is, making)}%",
+        BuiltTitleInTheMaking making => $"{making.Rung.Title} {InPercent(making.Was, making.Is).Is}%",
         BuiltScore score => $"{_words.NameOf(score.Chart)} +{Count(score.By)}",
+        BuiltHardmode hardmode => L["Hardmode {0}", Gain(hardmode.Move.By)],
+        BuiltWeekly { BestFirst.Count: > 1, Firsts: 1 } => L["{0} on a Weekly Chart", Place(1)],
+        BuiltWeekly { BestFirst.Count: > 1 } weekly => L["1st on {0} Weekly Charts", Count(weekly.Firsts)],
         _ => On(card, session).Title
     };
 
@@ -220,10 +257,36 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         return title.InOneGo.Count > 1 ? L["From {0} up.", Plain(title.InOneGo[0].Title)] : title.Ladder.Below(title.Rung) == null ? L["The first rung of this ladder."] : null;
     }
 
-    private string? WhatIsNext(BuiltTitle title)
+    private string TitleOf(BuiltWeekly weekly) => (weekly.BestFirst.Count, weekly.Firsts) switch
     {
-        if (title.Ladder.Above(title.Rating) is not { } next) return PoolIs(title.Ladder.Pool, title.Rating);
-        var (percent, left) = ((int)Math.Round(100 * title.Ladder.ShareOf(next, title.Rating), MidpointRounding.AwayFromZero), Left(next.At, title.Rating));
+        (1, _) => L["{0} on a Weekly Chart", Place(weekly.BestFirst[0].Place)],
+        (var all, 0) => L["{0} Weekly Charts", Count(all)],
+        var (all, firsts) => firsts == all ? L["1st on all {0} Weekly Charts", Count(all)] : L["1st on {0} of {1} Weekly Charts", Count(firsts), Count(all)]
+    };
+
+    private string SoFar(BuiltWeekly weekly) => weekly switch
+    {
+        { FirstsSoFar: > 0 } when weekly.SoFar > weekly.BestFirst.Count => L["{0} so far, 1st on {1}", Count(weekly.SoFar), Count(weekly.FirstsSoFar)],
+        _ when weekly.SoFar > weekly.BestFirst.Count => L["{0} so far", Count(weekly.SoFar)],
+        { BestFirst.Count: 1 } => L["The first one entered so far"],
+        { Firsts: > 0 } => L["The first ones entered so far"],
+        _ => L["Best was {0}", Place(weekly.BestFirst[0].Place)]
+    };
+
+    private string ChartOf(DailyPlace entered) => entered.Board.IsLimbo ? L["{0}, where the lowest pass won", _words.NameOf(entered.Chart)] : _words.NameOf(entered.Chart);
+
+    private string RatingOf(BuiltHardmode hardmode) => L["{0} rating, {1}.", Whole(hardmode.Move.To), Gain(hardmode.Move.By)];
+
+    private static (string Was, string Is) InPercent(BuiltHardmode hardmode) => InPercent(hardmode.Ladder.ShareOf(hardmode.Next, hardmode.Move.From ?? 0), hardmode.Ladder.ShareOf(hardmode.Next, hardmode.Move.To));
+
+    private string Place(int place) => PlaceText.Ordinal(place, L);
+
+    private string? WhatIsNext(BuiltTitle title) => NextOn(title.Ladder, title.Rating) ?? PoolIs(title.Ladder.Pool, title.Rating);
+
+    private string? NextOn(Ladder ladder, double rating)
+    {
+        if (ladder.Above(rating) is not { } next) return null;
+        var (percent, left) = ((int)Math.Round(100 * ladder.ShareOf(next, rating), MidpointRounding.AwayFromZero), Left(next.At, rating));
         return percent > 0 ? L["Next, {0}: {1}%, {2} to go", Plain(next.Title), percent, left] : L["Next, {0}: {1} to go", Plain(next.Title), left];
     }
 
@@ -268,14 +331,14 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private string Passed => L["Sessions: passed (charts)"];
 
-    private string Of(int passed, int size) => L["Sessions: {0} of {1} charts", Count(passed), Count(size)];
+    public string Of(int passed, int size) => L["Sessions: {0} of {1} charts", Count(passed), Count(size)];
 
     private string LevelOf(ChartTypeCategory type) => type == ChartTypeCategory.Single ? L["Singles level"] : L["Doubles level"];
 
-    private static string InPercent(double share, BuiltTitleInTheMaking making)
+    public static (string Was, string Is) InPercent(double was, double isNow)
     {
-        var decimals = Math.Round(100 * making.Was, MidpointRounding.AwayFromZero) == Math.Round(100 * making.Is, MidpointRounding.AwayFromZero) ? 1 : 0;
-        return (100 * share).ToString($"N{decimals}");
+        var decimals = Math.Round(100 * was, MidpointRounding.AwayFromZero) == Math.Round(100 * isNow, MidpointRounding.AwayFromZero) ? "N1" : "N0";
+        return ((100 * was).ToString(decimals), (100 * isNow).ToString(decimals));
     }
 
     private Phoenix2PumbilityLevel NextOf(Phoenix2PumbilityLevel level) => Phoenix2PumbilityLevel.From(skyline.Mix, level.NextThreshold!.Value);
@@ -300,11 +363,11 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private static string DayOf(KeptPlay kept) => SessionDays.Short(SessionDays.DayOf(kept.Play.OccurredAt));
 
-    private static string Left(int line, double rating) => Count(Math.Max(1, line - (int)Math.Round(rating, MidpointRounding.AwayFromZero)));
+    public static string Left(int line, double rating) => Count(Math.Max(1, line - (int)Math.Round(rating, MidpointRounding.AwayFromZero)));
 
-    private static string Whole(double rating) => rating.ToString("N0");
+    public static string Whole(double rating) => rating.ToString("N0");
 
-    private static string Gain(double by) => $"+{PumbilityFormat.Gain(by)}";
+    public static string Gain(double by) => $"+{PumbilityFormat.Gain(by)}";
 
     private static string Count(int many) => many.ToString("N0");
 }

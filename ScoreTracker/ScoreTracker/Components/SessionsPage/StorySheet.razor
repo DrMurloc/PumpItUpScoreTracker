@@ -1,0 +1,67 @@
+@using ScoreTracker.Web.Services.Theming
+
+@if (_story is { } story)
+{
+    <Dialog @key="_opened" Id="@Sheet" Title="@_words.TitleOf(story)" AtSide="true" Open="_isOpen" OpenChanged="isOpen => _isOpen = isOpen" data-sn-story>
+        <CascadingValue Value="new StoryAround(Later, Colors, EventCallback.Factory.Create<Chart>(this, OpenChart), EventCallback.Factory.Create<SkylineSession>(this, ShowAsync))">
+            <div class="sn-story">
+                @switch (story)
+                {
+                    case TowerStory { Tower: var tower }:
+                        <StoryOfAFolder Answers="story.Answers" Tower="tower" />
+                        break;
+                    case NumberStory { Number: var number }:
+                        <StoryOfANumber Answers="story.Answers" Number="number" />
+                        break;
+                    case CardStory { Card: var card }:
+                        <StoryOfACard Answers="story.Answers" Card="card" />
+                        break;
+                }
+            </div>
+        </CascadingValue>
+    </Dialog>
+}
+<PlayDialogs @ref="_dialogs" Player="Answers.Player.Id" Mix="Answers.Skyline.Mix" Charts="Answers.Skyline.Charts" OnChartClosed="ComeBack" />
+
+@code {
+    private const string Sheet = "sn-story";
+
+    private PlayDialogs? _dialogs;
+    private Story? _story;
+    private StoryWords _words = null!;
+    private bool _isOpen;
+    private bool _waitsForAChart;
+    private int _opened;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public LaterAnswers Later { get; set; } = LaterAnswers.None;
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+
+    public void Open(Story story)
+    {
+        (_story, _words, _isOpen, _waitsForAChart) = (story, new StoryWords(L, story.Answers), true, false);
+        _opened++;
+        StateHasChanged();
+    }
+
+    private void OpenChart(Chart chart)
+    {
+        (_isOpen, _waitsForAChart) = (false, true);
+        _dialogs!.OpenChart(chart);
+    }
+
+    private void ComeBack()
+    {
+        if (_waitsForAChart) (_isOpen, _waitsForAChart) = (true, false);
+    }
+
+    private Task ShowAsync(SkylineSession session)
+    {
+        _isOpen = false;
+        return OnShow.InvokeAsync(session);
+    }
+}

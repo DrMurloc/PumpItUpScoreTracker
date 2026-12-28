@@ -108,14 +108,18 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     private FolderTower Drawn(Tower tower)
     {
         var lights = tower.Passes.Select(pass => new TowerLight(pass.Session, pass.Turn) { Better = pass.Better }).ToArray();
-        var type = tower.Category.TypeOn(_mix);
-        if (tower.Alone is { } folder) return new FolderTower(NameOf(folder.Category, folder.Level), type, lights) { Level = folder.Level };
-        if (tower.Category == ChartTypeCategory.CoOp) return new FolderTower(AllOf(tower.Category), type, lights) { Sign = AllOf(tower.Category) };
-        if (!tower.AreTheLowOnes) return new FolderTower(AllOf(tower.Category), type, lights);
-
-        var highest = tower.Folders[^1].Level;
-        return new FolderTower(UpTo(tower.Category, highest), type, lights) { Sign = L["to {0}", highest] };
+        var drawn = new FolderTower(NameOf(tower), tower.Category.TypeOn(_mix), lights);
+        if (tower.Alone is { } folder) return drawn with { Level = folder.Level };
+        if (tower.Category == ChartTypeCategory.CoOp) return drawn with { Sign = AllOf(tower.Category) };
+        return tower.AreTheLowOnes ? drawn with { Sign = L["to {0}", tower.Folders[^1].Level] } : drawn;
     }
+
+    public string NameOf(Tower tower) => tower switch
+    {
+        { Alone: { } folder } => NameOf(folder.Category, folder.Level),
+        { AreTheLowOnes: true } => UpTo(tower.Category, tower.Folders[^1].Level),
+        _ => AllOf(tower.Category)
+    };
 
     public string NameOf(ChartTypeCategory category, int level) => category switch
     {

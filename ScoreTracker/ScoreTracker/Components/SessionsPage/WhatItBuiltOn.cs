@@ -16,6 +16,10 @@ public sealed class WhatItBuiltOn
     private const int MostFoldersThatWeigh = 9;
     private const int MostThatTriesWeigh = 180;
     private const int LeastUnderAFirstPass = 2_000;
+    private const int OnThePodium = 3;
+    private const double AHair = .005;
+    private const double EnoughToLead = 410;
+    private const double EnoughToLeadWhenEntered = 890;
 
     private static readonly ChartTypeCategory[] Types = [ChartTypeCategory.Single, ChartTypeCategory.Double];
     private static readonly string[] BigTitles = ["BREAKER", "MASTER", "EXPERT"];
@@ -60,11 +64,15 @@ public sealed class WhatItBuiltOn
         var firsts = Firsts().ToArray();
         Built[] moved =
         [
-            .. Start(), .. Titles(), .. OtherTitles(), .. firsts, .. Debuts(firsts), .. Tiers(), .. Grades(), .. AfterAFail(), .. PumbilityLevels(), .. TitlesInTheMaking(), .. WholeLevels(), .. StillOpen(), .. PastPhoenix(), .. BetterScores()
+            .. Start(), .. Titles(), .. OtherTitles(), .. firsts, .. Debuts(firsts), .. Tiers(), .. Grades(), .. AfterAFail(), .. PumbilityLevels(), .. TitlesInTheMaking(), .. WholeLevels(), .. StillOpen(), .. PastPhoenix(), .. BetterScores(),
+            .. WeeklyCharts(), .. Hardmode(), .. DailyStep()
         ];
         var cards = AFewOfEachKind(WithAPast(moved)).OrderByDescending(card => card.Weight).ToArray();
-        return cards.OrderByDescending(card => ReferenceEquals(card, cards.FirstOrDefault(each => each.HasPast))).ToArray();
+        var first = cards.FirstOrDefault(card => card.HasPast && card.Weight > (PlaceAmongEntered(card) == null ? EnoughToLead : EnoughToLeadWhenEntered)) ?? cards.FirstOrDefault(card => card.HasPast) ?? cards.FirstOrDefault();
+        return cards.OrderByDescending(card => ReferenceEquals(card, first)).ThenBy(card => PlaceAmongEntered(card) ?? int.MaxValue).ToArray();
     }
+
+    private static int? PlaceAmongEntered(Built card) => card switch { BuiltWeekly => 0, BuiltHardmode => 1, BuiltDaily => 2, _ => null };
 
     private static IEnumerable<Built> AFewOfEachKind(IEnumerable<Built> cards) => cards.OrderByDescending(card => card.Weight).GroupBy(card => card.GetType()).SelectMany(kind => kind.First() switch
     {
@@ -88,7 +96,7 @@ public sealed class WhatItBuiltOn
         return HasNoPast(all) && QuietScore() is { } score ? all.Where(card => card is not BuiltBetterScores { BiggestFirst.Count: 1 }).Append(score) : all;
     }
 
-    private static bool HasNoPast(IEnumerable<Built> cards) => !cards.Any(card => card.HasPast && card is not BuiltStillOpen);
+    private static bool HasNoPast(IEnumerable<Built> cards) => !cards.Any(card => card.HasPast && card is not (BuiltStillOpen or BuiltWeekly or BuiltHardmode));
 
     private IEnumerable<Built> Start()
     {
@@ -110,7 +118,7 @@ public sealed class WhatItBuiltOn
         var start = before ?? Earlier(ladder.Reaching(ladder.Below(inOneGo[0]), _session));
         var rating = Math.Max(top.At, move?.To ?? 0);
         var steps = ladder.Way.To(_session, start);
-        return new BuiltTitle(ladder.Pool == PumbilityPool.Total ? 960 : 900, ladder, top, rating, inOneGo, completed, before, before == null ? 0 : DaysSince(before), steps.Count > 0 ? steps : [new WayStep(_session, 0, rating)]);
+        return new BuiltTitle(ladder.Pool == PumbilityPool.Total ? 960 : 900, ladder, top, rating, inOneGo, completed, before, before == null ? 0 : _session.DaysAfter(before), steps.Count > 0 ? steps : [new WayStep(_session, 0, rating)]);
     }
 
     private IEnumerable<Built> OtherTitles()
@@ -187,7 +195,7 @@ public sealed class WhatItBuiltOn
         if (PumbilityLevelChange.TryFrom(_skyline.Mix, SessionMilestones.Collapse(_skyline.MilestonesOf(_session))) is not { From.IsRanked: true, To: { IsCapstone: false, Gem: { } gem } to } change) yield break;
         var before = Earlier(way.Passing(change.From.Threshold, _session));
         var start = way.Passing(Phoenix2PumbilityLevel.LevelsOf(_skyline.Mix, gem)[0].Threshold, _session);
-        yield return new BuiltPumbilityLevel(860, change.From, to, way.In(_session)!, before, before == null ? 0 : DaysSince(before), way.To(_session, start));
+        yield return new BuiltPumbilityLevel(860, change.From, to, way.In(_session)!, before, before == null ? 0 : _session.DaysAfter(before), way.To(_session, start));
     }
 
     private IEnumerable<Built> TitlesInTheMaking()
@@ -221,6 +229,24 @@ public sealed class WhatItBuiltOn
         yield return new BuiltBetterScores(410 + 9 * Math.Min(MostScoresThatWeigh, better.Count), better, firstPasses.Length == 0 ? null : SessionDays.DayOf(firstPasses.Min()));
     }
 
+    private IEnumerable<Built> WeeklyCharts()
+    {
+        if (_skyline.Boards.WeeklyOf(_session) is not { Count: > 0 } places) yield break;
+        yield return new BuiltWeekly(places[0].Place switch { 1 => 895, <= OnThePodium => 770, _ => 640 }, places, _skyline.Boards.WeeksUpTo(_session));
+    }
+
+    private IEnumerable<Built> DailyStep()
+    {
+        if (_skyline.Boards.DailyOf(_session) is { } entered) yield return new BuiltDaily(entered.IsFirstOfSeveral ? 860 : 560, entered, _skyline.Boards.DailyUpTo(_session));
+    }
+
+    private IEnumerable<Built> Hardmode()
+    {
+        if (_skyline.Hardmode.In(_session) is not { By: > AHair } move || _skyline.Ladders.FirstOrDefault(ladder => ladder.Pool == PumbilityPool.Total) is not { } ladder) yield break;
+        var reached = ladder.Rungs.LastOrDefault(rung => rung.At > (move.From ?? 0) && rung.At <= move.To);
+        yield return new BuiltHardmode(reached != null ? 893 : 620, ladder, reached, move, _skyline.Hardmode.To(_session));
+    }
+
     private IEnumerable<Built> QuietFolder()
     {
         if (_newPasses.Count == 0) yield break;
@@ -243,7 +269,7 @@ public sealed class WhatItBuiltOn
 
         var (first, now, was) = (bests[0].Score, bests[^1].Score, bests.LastOrDefault(best => best.Kept.At != _session.At, bests[0]).Score);
         var low = first - Math.Max(LeastUnderAFirstPass, (now - first) * .8);
-        return new BuiltScore(494, chart, bests[0].Kept, now, now - was, bests.Select((best, at) => new WayStep(_skyline.Sessions[best.Kept.At], at == 0 ? low : bests[at - 1].Score, best.Score)).ToArray());
+        return new BuiltScore(494, chart, bests.Select(best => best.Kept).ToArray(), now, now - was, bests.Select((best, at) => new WayStep(_skyline.Sessions[best.Kept.At], at == 0 ? low : bests[at - 1].Score, best.Score)).ToArray());
     }
 
     private IEnumerable<Chart> StillUnpassed() => _plays.Where(play => IsAFail(play.Play)).Select(play => play.Chart).Distinct().Where(chart => PlaysUpTo(chart).All(kept => kept.Play.IsBroken || kept.Play.IsStageBroken));
@@ -266,17 +292,9 @@ public sealed class WhatItBuiltOn
 
     private PassedFolder? HardestPassed(ChartTypeCategory type, int by) => _folders.LastOrDefault(folder => folder.Category == type && folder.Passes.Any(pass => pass.Session <= by));
 
-    private IReadOnlyList<WayStep> WayOf(PassedFolder folder)
-    {
-        var passed = 0;
-        return _skyline.Sessions.Take(_session.At + 1).Skip(folder.Passes[0].Session).Select(session => new WayStep(session, passed, passed += folder.Passes.Count(pass => pass.Session == session.At))).ToArray();
-    }
+    private IReadOnlyList<WayStep> WayOf(PassedFolder folder) => WayUp.Of(folder.Passes, _skyline.Sessions, _session);
 
     private bool HasAStreet(Ladder ladder) => ladder.Type is not { } type || _skyline.Streets.Any(street => street.Category == type);
 
     private SkylineSession? Earlier(SkylineSession? session) => session?.At < _session.At ? session : null;
-
-    private int DaysSince(SkylineSession before) => LastEveningOf(_session).DayNumber - LastEveningOf(before).DayNumber;
-
-    private static DateOnly LastEveningOf(SkylineSession session) => session.Evenings[^1].FirstDay;
 }
