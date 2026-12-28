@@ -309,15 +309,28 @@ public sealed class DrawSagaTests
     public async Task KeepingADrawKeepsThePlayersOwnAndTellsWhoeverWatches()
     {
         LogIn();
-        var (open, kept) = (AnOpenDraw(), Draw());
+        var (open, kept, slug) = (AnOpenDraw(), Draw(), Guid.NewGuid());
         _draws.Setup(d => d.Keep(_user.Id, open, "Finals", It.Is<string>(who => who == new string('x', 250)),
-            It.IsAny<CancellationToken>())).ReturnsAsync(kept);
+            slug, It.IsAny<CancellationToken>())).ReturnsAsync(kept);
 
-        var result = await BuildSaga().Handle(new KeepDrawCommand(open, " Finals ", new string('x', 300)),
+        var result = await BuildSaga().Handle(new KeepDrawCommand(open, " Finals ", new string('x', 300), slug),
             CancellationToken.None);
 
         Assert.Equal(kept, result);
         _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(kept.Id, kept.Slug), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    public void ADrawIsKeptWithoutWaitingForWhoeverWatches()
+    {
+        LogIn();
+        var open = AnOpenDraw();
+        _draws.Setup(d => d.Keep(_user.Id, open, null, null, null, It.IsAny<CancellationToken>())).ReturnsAsync(Draw());
+        _mediator.Setup(m => m.Publish(It.IsAny<DrawUpdatedEvent>(), It.IsAny<CancellationToken>()))
+            .Returns(new TaskCompletionSource().Task);
+
+        Assert.True(BuildSaga().Handle(new KeepDrawCommand(open), CancellationToken.None).IsCompletedSuccessfully);
     }
 
     [Fact]
@@ -329,10 +342,10 @@ public sealed class DrawSagaTests
             BuildSaga().Handle(new KeepDrawCommand(open), CancellationToken.None));
 
         LogIn();
-        _draws.Setup(d => d.Keep(_user.Id, open, null, null, It.IsAny<CancellationToken>())).ReturnsAsync(Draw());
+        _draws.Setup(d => d.Keep(_user.Id, open, null, null, null, It.IsAny<CancellationToken>())).ReturnsAsync(Draw());
         await BuildSaga().Handle(new KeepDrawCommand(open, " ", ""), CancellationToken.None);
 
-        _draws.Verify(d => d.Keep(_user.Id, open, null, null, It.IsAny<CancellationToken>()), Times.Once);
+        _draws.Verify(d => d.Keep(_user.Id, open, null, null, null, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

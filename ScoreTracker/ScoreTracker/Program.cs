@@ -42,6 +42,7 @@ using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Localization;
 using ScoreTracker.Web.Services.Search;
+using ScoreTracker.Web.Components.Randomizer;
 using ScoreTracker.Web.Services.UiNotifications;
 using ScoreTracker.Web.Shared;
 using ScoreTracker.Web.Swagger;
@@ -190,6 +191,7 @@ builder.Services.AddBlazorApplicationInsights()
     .AddSingleton<AccountProofService>()
     .AddSingleton<IAccountProofReader>(services => services.GetRequiredService<AccountProofService>())
     .AddSingleton<LeftForThePlayer>()
+    .AddSingleton<DrawKeeper>()
     .AddHttpContextAccessor()
     .AddHttpClient()
     .AddHostedService<BotHostedService>()

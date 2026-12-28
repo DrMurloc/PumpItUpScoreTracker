@@ -9,6 +9,7 @@
 <div @attributes="More" class="piu-float piu-pop" popover id="@_box.Id" role="group" aria-label="@Label" data-wide="@Wide.When()" aria-busy="@(Waits ? "true" : null)"
      @onopenchanged="Heard" @onopenchanged:stopPropagation="true">
     <div class="head" data-quiet="@((Title == null).When())">
+        @Lead
         <div class="titles"><b>@(Title ?? Label)</b>@if (Note != null) {<small>@Note</small>}</div>
         <button type="button" class="piu-iconbtn" aria-label="@L["Close"]" data-shut data-local>@IconArt.Draw(IconName.Close)</button>
     </div>
@@ -52,6 +53,10 @@
     [Parameter]
     [Says("What opens it: a button, a score, a chip. It stays lit while the box is open, and a Button gets its arrow by itself.")]
     public RenderFragment? Opener { get; set; }
+
+    [Parameter]
+    [Says("Before the title: a bubble, a face.")]
+    public RenderFragment? Lead { get; set; }
 
     [Parameter]
     [Says("What it says.")]

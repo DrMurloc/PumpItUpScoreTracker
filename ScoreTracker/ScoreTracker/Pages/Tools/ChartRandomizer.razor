@@ -26,6 +26,13 @@
 @using ScoreTracker.Web.Enums
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
+@using ScoreTracker.Web.Components.Randomizer
+
+@if (_isNew)
+{
+    <RandomizerPage></RandomizerPage>
+    return;
+}
 
 <PageTitle>@(_contextTournamentId == null ? (string)L["Chart Randomizer"] : ContextName)</PageTitle>
 
@@ -638,6 +645,7 @@ else
 @inject NavigationManager NavManager
 @inject IOptions<JsonSerializerOptions> JsonOptions
 @inject IUiNotificationHub UiHub
+@inject FeatureGate Features
 @implements IDisposable
 @code {
 
@@ -788,8 +796,16 @@ else
 
     private IDisposable? _drawSubscription;
 
+    private bool _isNew;
+
     protected override async Task OnInitializedAsync()
     {
+        if (TournamentQuery == null && Features.IsOn(FeatureToggle.Randomizer))
+        {
+            _isNew = true;
+            return;
+        }
+
         _drawSubscription = UiHub.Subscribe<DrawUpdatedEvent>(UiTopics.Draws, OnDrawUpdated);
         _mix = await UiSettings.GetSelectedMix();
         var densitySetting = await UiSettings.GetSetting(DensityKey);

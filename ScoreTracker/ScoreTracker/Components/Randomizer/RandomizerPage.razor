@@ -1,0 +1,114 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Options
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.Domain.Models
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IOptions<JsonSerializerOptions> Json
+@inject NavigationManager Nav
+@inject IJSRuntime Browser
+@inject Toasts Toasts
+@inject DrawKeeper Keeper
+
+<PageTitle>@L["Chart Randomizer"]</PageTitle>
+<RandomizerStyles />
+
+@if (_opens is not { } opens)
+{
+    <div class="rz" data-waits>
+        <PageFrame>
+            <div class="rz-head"><PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" /></div>
+            <div class="rz-cards"><Loading Skeleton="SkeletonShape.Tile" Count="3" /></div>
+        </PageFrame>
+    </div>
+}
+else
+{
+    <TheDraw Mix="_mix" UserId="Me?.Id" Opens="opens" Readings="_readings" Charts="_charts" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
+        <Head Context="now">
+            <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules">
+                <Actions>
+                    <Menu Label="@L["More"]">
+                        @now.OfTheDraw
+                        <MenuGroup>
+                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(now.Draw)" Said="@L["Link copied"]" OnClick="() => KeepWhatIsSharedAsync(now.Draw)">@L["Copy a link to this draw"]</MenuItem>
+                            <MenuItem Icon="IconName.Copy" Copies="@now.InLines" Said="@L["Cards copied"]">@L["Copy the cards"]</MenuItem>
+                        </MenuGroup>
+                        <MenuGroup>
+                            <MenuItem Icon="IconName.Compact" Checked="_density == UiDensity.Compact" OnClick="() => ShowAsAsync(UiDensity.Compact)">@L["Compact"]</MenuItem>
+                            <MenuItem Icon="IconName.Table" Checked="_density == UiDensity.Table" OnClick="() => ShowAsAsync(UiDensity.Table)">@L["Table"]</MenuItem>
+                        </MenuGroup>
+                    </Menu>
+                </Actions>
+            </PageHead>
+        </Head>
+    </TheDraw>
+}
+
+@code {
+    private const string DensityKey = "Density__ChartRandomizer";
+
+    private MixEnum _mix;
+    private LyingDraw? _opens;
+    private FilterReadings _readings = null!;
+    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+    private UiDensity _density = UiDensity.Compact;
+    private Guid _slug = Guid.NewGuid();
+    private bool _isKept;
+    private bool _cameByLink;
+
+    private User? Me => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix();
+        if (Me != null && await UiSettings.GetSetting(DensityKey) == nameof(UiDensity.Table)) _density = UiDensity.Table;
+
+        var (kept, remembered) = ((DrawDto?)null, (string?)null);
+        if (Me is { } me)
+        {
+            await Keeper.SettledAsync(me.Id);
+            kept = await Mediator.Send(new GetActiveDrawQuery(null));
+            remembered = await UiSettings.GetSetting(RememberedSettings.Key);
+            _slug = kept?.Slug ?? _slug;
+        }
+
+        _readings = new FilterReadings(Mediator, new PqlWords(L, _mix), _mix, Me?.Id);
+        await _readings.OpenAsync();
+        _charts = (await Mediator.Send(new FindChartsQuery(_mix, "", Me?.Id))).Charts!.ToDictionary(chart => chart.Id);
+
+        var opening = await new OpeningDraws(Mediator, _mix, Me?.Id).OfAsync(Nav.Uri, kept, remembered, Json.Value);
+        _isKept = opening.IsKept;
+        _cameByLink = !opening.IsKept && !opening.IsSuggested && Nav.Uri.Contains('#');
+        foreach (var bucket in opening.Draw.Plan.Buckets) await _readings.ReadAsync(bucket.Filter);
+        var next = await Mediator.Send(new GetNextDealQuery(opening.Draw));
+        var first = opening.Draw.Plan.Buckets[0].Number;
+        _opens = new LyingDraw(opening.Draw, next, first, 0) { Suggested = opening.IsSuggested ? [first] : [] }.With(opening.Draw, next);
+    }
+
+    private string LinkTo(OpenDraw draw) => new Uri(new Uri(Nav.BaseUri), Me == null ? DrawLink.To(draw) : $"/Randomizer/Live/{_slug}").AbsoluteUri;
+
+    private Task KeepWhatIsSharedAsync(OpenDraw draw) => _isKept ? Task.CompletedTask : KeepAsync(draw);
+
+    private async Task KeepAsync(OpenDraw draw)
+    {
+        if (Me is not { } me) return;
+        _isKept = true;
+        _ = SaveAsync(me, draw);
+        if (!_cameByLink) return;
+        _cameByLink = false;
+        await Browser.InvokeVoidAsync("history.replaceState", null, "", new Uri(Nav.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped));
+    }
+
+    private async Task SaveAsync(User me, OpenDraw draw)
+    {
+        if (!await Keeper.KeepAsync(me, draw, _slug)) Toasts.Fail(L["Your draw wasn’t saved."], () => SaveAsync(me, draw));
+    }
+
+    private async Task ShowAsAsync(UiDensity density)
+    {
+        _density = density;
+        if (Me != null) await UiSettings.SetSetting(DensityKey, density.ToString());
+    }
+}

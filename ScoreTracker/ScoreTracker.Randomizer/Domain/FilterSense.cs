@@ -10,19 +10,8 @@ namespace ScoreTracker.Randomizer.Domain
             var levels = help.Levels.Where(level => level.IsNamed).Select(level => $"{level.Level.Side}{level.Level.Number}")
                 .ToArray();
             return string.Join(" & ", help.Conditions.Select(condition => condition.Means)
-                .Where(means => levels.Length == 0 || !IsAboutLevels(means)).Select(Say).Order(StringComparer.Ordinal)
+                .Where(means => levels.Length == 0 || !means.IsAboutLevels).Select(Say).Order(StringComparer.Ordinal)
                 .Append(string.Join(",", levels)));
-        }
-
-        public static bool IsAboutLevels(PqlMeaning means)
-        {
-            return means switch
-            {
-                PqlAsks asks => asks.Field == "level",
-                PqlTurnedRound turned => IsAboutLevels(turned.Of),
-                PqlJoined joined => joined.All.All(IsAboutLevels),
-                _ => false
-            };
         }
 
         private static string Say(PqlMeaning means)
