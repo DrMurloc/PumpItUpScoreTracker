@@ -114,7 +114,7 @@
         var mine = (await Mediator.Send(new GetPhoenixRecordsQuery(Account.Answers.User.Id, ScoreMix)))
             .Where(best => best is { Score: not null, IsBroken: false } && charts.ContainsKey(best.ChartId))
             .OrderByDescending(best => (int)best.Score!.Value)
-            .Select(best => new ScoreShown(charts[best.ChartId], best.Score!.Value, best.Plate, Glow: GlowOf(glows.KindOf(best.ChartId))))
+            .Select(best => new ScoreShown(charts[best.ChartId], best.Score!.Value, best.Plate, Glow: glows.GlowOf(best.ChartId)))
             .ToArray();
         if (mine.Length < PlacesFarApart.Shown)
         {
@@ -174,13 +174,6 @@
         if (rule is GlowRule.PerfectGames or GlowRule.Off) return NumberOf(GlowRule.TopPercent);
         return Account.Answers.GlowNumbers.TryGetValue(rule, out var given) ? given : ScoreColorSettings.Clamp(rule, null);
     }
-
-    private static BubbleGlow GlowOf(DifficultyGlowKind kind) => kind switch
-    {
-        DifficultyGlowKind.Hard => BubbleGlow.Rare,
-        DifficultyGlowKind.Easy => BubbleGlow.Held,
-        _ => BubbleGlow.None
-    };
 
     private string NameOfBox(GlowRule rule) => rule switch
     {

@@ -1,3 +1,4 @@
+using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Services.Contracts;
@@ -49,9 +50,12 @@ public sealed class DifficultyGlow
     public async Task<DifficultyGlowKind> GlowFor(MixEnum mix, Guid chartId,
         CancellationToken cancellationToken = default)
     {
-        return await IsEnabled(cancellationToken)
-            ? (await EndsOn(mix, cancellationToken)).KindOf(chartId)
-            : DifficultyGlowKind.None;
+        return (await EndsShownOn(mix, cancellationToken)).KindOf(chartId);
+    }
+
+    public async Task<DifficultyGlowEnds> EndsShownOn(MixEnum mix, CancellationToken cancellationToken = default)
+    {
+        return await IsEnabled(cancellationToken) ? await EndsOn(mix, cancellationToken) : DifficultyGlowEnds.None;
     }
 
     public async Task<DifficultyGlowEnds> EndsOn(MixEnum mix, CancellationToken cancellationToken = default)
@@ -77,6 +81,15 @@ public sealed class DifficultyGlow
 
 public sealed record DifficultyGlowEnds(IReadOnlySet<Guid> Hard, IReadOnlySet<Guid> Easy)
 {
+    public static readonly DifficultyGlowEnds None = new(new HashSet<Guid>(), new HashSet<Guid>());
+
+    public BubbleGlow GlowOf(Guid chartId) => KindOf(chartId) switch
+    {
+        DifficultyGlowKind.Hard => BubbleGlow.Rare,
+        DifficultyGlowKind.Easy => BubbleGlow.Held,
+        _ => BubbleGlow.None
+    };
+
     public DifficultyGlowKind KindOf(Guid chartId)
     {
         return Hard.Contains(chartId) ? DifficultyGlowKind.Hard

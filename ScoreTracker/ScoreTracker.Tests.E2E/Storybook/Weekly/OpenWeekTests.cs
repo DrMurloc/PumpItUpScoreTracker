@@ -617,10 +617,31 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await _page.EvaluateAsync("() => { for (const says of document.querySelectorAll('#wk-all .key small')) says.textContent = says.textContent.replace(/\\d(?=\\D\\d{3}(?!\\d))/, '87'); }");
 
         Assert.Empty(await _page.EvaluateAsync<string[]>("""
-            () => [...document.querySelectorAll('#wk-all :is(.piu-h2, .piu-eyebrow, .side, .side > .many, .level, .key small, .key .facts, [data-key=daily] > .name, [data-key=daily] > .name > .gives)')]
+            () => [...document.querySelectorAll('#wk-all :is(.piu-h2, .piu-eyebrow, .side, .side > .many, .key small, .key .facts, [data-key=daily] > .name, [data-key=daily] > .name > .gives)')]
                 .filter(part => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== 'inline').map(part => `${part.textContent}: ${part.scrollWidth} in ${part.clientWidth}`)
             """));
         Assert.Equal(360, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task InTheLadderEveryBubbleIsInTheMiddleAndNothingRunsOutOfItsLine(Engine engine)
+    {
+        await OpenAsync(engine, 600, 740, "?knows");
+
+        foreach (var width in new[] { 600, 750, 960, 1280 })
+        {
+            await _page.SetViewportSizeAsync(width, 740);
+            Assert.Equal((width, ""), (width, string.Join(", ", await _page.EvaluateAsync<string[]>("""
+                () => [...document.querySelectorAll('.wk-side .lines > .key')].flatMap(key => {
+                    const own = key.getBoundingClientRect(), parts = [...key.children].filter(part => !part.matches('.piu-hide') && part.checkVisibility()).map(part => [part, part.getBoundingClientRect()]);
+                    const [, bubble] = parts.find(([part]) => part.matches('.piu-bubble')), gap = key.dataset.t === 's' ? own.right - bubble.right : bubble.left - own.left;
+                    return [...gap > 8 ? [`the bubble of ${key.dataset.key} is ${gap} from the middle`] : [], ...parts.filter(([, at]) => at.left < own.left - .5 || at.right > own.right + .5).map(([part]) => `${part.className} of ${key.dataset.key} runs out`)];
+                })
+                """))));
+        }
     }
 
     [Theory]

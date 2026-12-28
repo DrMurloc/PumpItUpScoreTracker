@@ -9,7 +9,7 @@
 {
     @((MarkupString)$"<script type=\"application/ld+json\">{_forSearchEngines}</script>")
 }
-<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" OfTheMonth="@Type" Recorded="@Recorded" Flags="_flags" />
+<WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" OfTheMonth="@Type" Recorded="@Recorded" Flags="_flags" Glow="_glow" />
 <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" />
 <RecordAScore @rendermode="RenderModes.Interactive" Mix="Mix" Theme="Shell.ThemeMix" />
 <NotYetFeatured @rendermode="RenderModes.Interactive" Mix="Mix" />
@@ -19,10 +19,12 @@
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager NavManager
 @inject ShellContext Shell
+@inject DifficultyGlow DifficultyGlow
 
 @code {
     private WeekView _week = new([]);
     private IReadOnlyDictionary<Name, Uri> _flags = new Dictionary<Name, Uri>();
+    private DifficultyGlowEnds _glow = DifficultyGlowEnds.None;
     private User? _reader;
     private string? _forSearchEngines;
 
@@ -49,6 +51,7 @@
             DateTimeOffset.TryParse(Week, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var asked) ? DateOnly.FromDateTime(asked.DateTime) : null, _reader?.Country));
         var players = _week.Boards.Append(_week.Daily?.Board).OfType<WeekBoard>().SelectMany(board => board.Rows).Select(row => row.Player).Concat(_week.Month.Boards.SelectMany(board => board.Rows).Select(row => row.Player)).Append(_reader);
         var countries = players.Select(player => player?.Country).OfType<Name>().Distinct().ToArray();
+        _glow = await DifficultyGlow.EndsShownOn(Mix);
         _flags = await Mediator.Send(new GetCountryImagesQuery(countries));
         if (_week.Boards.Count > 0) _forSearchEngines = ListOf(_week.Boards);
     }

@@ -1,6 +1,6 @@
 new DeckKey("s21", chart)
 {
-    Players = 17, YourPlace = 6, Sign = PlayerMark.Rival, Hint = L["{0} to #{1}", 3310, 5]
+    Players = 17, YourPlace = 6, Sign = PlayerMark.Rival, Glow = BubbleGlow.Held, Hint = L["{0} to #{1}", 3310, 5]
 }
 
 new DeckKey("daily", chart)
