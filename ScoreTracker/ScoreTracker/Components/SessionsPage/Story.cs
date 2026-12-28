@@ -19,4 +19,6 @@ public sealed record StorySession(SkylineSession Session, string Words, string? 
 public sealed record StoryRow(SessionPlay Play, string Note)
 {
     public string? Gain { get; init; }
+
+    public bool IsFirst { get; init; }
 }

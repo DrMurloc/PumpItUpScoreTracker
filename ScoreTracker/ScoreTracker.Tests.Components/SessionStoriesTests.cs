@@ -411,6 +411,89 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
         Assert.Equal(["First play"], (await TowerAsync(page, "Double 20")).QuerySelectorAll(".piu-chartrow .note").Select(TextOf));
     }
 
+    private Chart[] EnteredWeekly(DateTimeOffset night, params (string Song, int Level, int Place, int Now, bool IsRunning)[] charts)
+    {
+        var entered = charts.Select(each => Chart(D, each.Level, each.Song)).ToArray();
+        Nights.Night(night, entered.Select(chart => New(chart).Scoring(946_298)).ToArray());
+        foreach (var (chart, told) in entered.Zip(charts)) Nights.Placed(chart, night.AddHours(1), told.Place, told.Now, players: 41, isRunning: told.IsRunning, score: 946_298);
+        return entered;
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-021")]
+    public async Task WeeklyChartsTellEachPlaceWhereItEndedAndTheWeeksBefore()
+    {
+        EnteredWeekly(At(10, 6), ("October", 20, 2, 2, false));
+        EnteredWeekly(At(11, 17), ("One", 20, 1, 1, false), ("Two", 21, 4, 5, false));
+        EnteredWeekly(At(11, 25), ("Burn Out", 23, 1, 3, false), ("Hi Bi", 21, 2, 2, true), ("INFINITY", 19, 1, 1, true));
+
+        var story = await CardAsync(Live(), "1st on 2 of 3 Weekly Charts");
+
+        Assert.Equal("Each week has one chart for every level from 10 up, and a score on one enters its board by itself.", LeadOf(story));
+        Assert.Equal(["Burn Out | 946,298. Ended 3rd of 41 | 1st", "INFINITY | 946,298. Now 1st of 41 | 1st", "Hi Bi | 946,298. Now 2nd of 41 | 2nd"], Charts(story));
+        Assert.Equal([true, true, false], story.QuerySelectorAll(".piu-chartrow .sn-gave").Select(place => place.HasAttribute("data-first")));
+        Assert.Equal(["Leaderboards: Week of 16 Nov 2 charts, 1st on 1", "Leaderboards: Week of 5 Oct 1 chart"], Under(story, "The weeks before", ".piu-listrow"));
+        Assert.Equal(["Leaderboards: Week of 5 Oct", "Charts entered, 1st places bright", "23 Nov"], story.QuerySelectorAll(".ends > span").Select(TextOf));
+        Assert.Equal(8, story.QuerySelectorAll(".piu-climb .cols > i").Length);
+        Assert.Equal("/WeeklyCharts", story.QuerySelector("a[href]")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-021")]
+    public async Task OnlyTheTwelveWeeksBeforeAreListed()
+    {
+        for (var week = 0; week < 15; week++) EnteredWeekly(At(8, 3).AddDays(week * 7), ($"Week {week}", 20, 3, 3, false));
+
+        var story = await CardAsync(Live(), "3rd on a Weekly Chart");
+
+        Assert.Equal((12, "Leaderboards: Week of 2 Nov 1 chart", "Leaderboards: Week of 17 Aug 1 chart"), (Under(story, "The weeks before", ".piu-listrow").Length, Under(story, "The weeks before", ".piu-listrow")[0], Under(story, "The weeks before", ".piu-listrow")[^1]));
+    }
+
+    [Theory]
+    [Trait("Verifies", "BUILTON-021")]
+    [InlineData(false, "One chart a day for everybody. A score on it enters by itself.")]
+    [InlineData(true, "One chart a day for everybody. On this one the lowest pass wins. A score on it enters by itself.")]
+    public async Task TheDailyStepListsEveryOneSoFar(bool isLimbo, string lead)
+    {
+        var (first, second, later) = (Chart(D, 18, "INVASION"), Chart(D, 21, "Earendel"), Chart(D, 19, "Overblow"));
+        foreach (var (chart, day) in new[] { (first, 11), (second, 13), (later, 17) }) Nights.Night(At(11, day), New(chart).Scoring(990_170));
+        Nights.OnTheDay(first, At(11, 11), 1, 1, score: 990_170);
+        Nights.OnTheDay(second, At(11, 13), 2, 3, isLimbo, score: 720_000);
+        Nights.OnTheDay(later, At(11, 17), 1, 1);
+
+        var story = await CardAsync(Live(session: Nights.History.Sessions[1].Group.SessionId), "Daily Step");
+
+        Assert.Equal(lead, LeadOf(story));
+        Assert.Equal(["Every one so far"], HeadingsOf(story));
+        Assert.Equal(["Earendel | Fri 13 Nov, 720,000 | 2nd of 3", "INVASION | Wed 11 Nov, 990,170 | 1st of 1"], Charts(story));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-021")]
+    [Trait("Verifies", "HARDMODE-017")]
+    public async Task HardmodeTellsItsThreeLaddersWhatAddedToThemAndWhichSessions()
+    {
+        Settings[HardmodeOptIn.SettingKey] = "true";
+        var (xeroize, poseidon) = (Chart(D, 18, "Xeroize"), Chart(D, 16, "Poseidon"));
+        Nights.Moved(Nights.Night(At(9, 17), Nights.New(D, 20)), MilestoneKind.HardmodePumbilityGain, 0, 4_100);
+        var night = Nights.Night(At(11, 16), New(poseidon).Scoring(997_094), New(xeroize).Scoring(999_239), Nights.New(D, 20)[0]);
+        Nights.Moved(night, MilestoneKind.HardmodePumbilityGain, 4_000, 4_700, "80|390");
+        Nights.Moved(night, MilestoneKind.HardmodePumbilityGain, 4_700, 5_000, "73|383");
+        Nights.Moved(night, MilestoneKind.HardmodeDoublesPumbilityGain, 4_900, 5_331);
+        Nights.Earned(poseidon, HighlightFlags.HardmodeTop50, new HighlightDetail(HardmodeRank: 24, HardmodeGain: 318.4));
+        Nights.Earned(xeroize, HighlightFlags.HardmodeTop50, new HighlightDetail(HardmodeRank: 12, HardmodeGain: 333.9));
+
+        var story = await CardAsync(Live(), "[P.B] BRONZE");
+
+        Assert.StartsWith("PUMBILITY once more, over the charts almost nobody holds in a top 50.", LeadOf(story), StringComparison.Ordinal);
+        Assert.Equal(["Hardmode PUMBILITY 5,000", "Place here 73rd of 383"], story.QuerySelectorAll(".piu-factrows .fact").Select(PartsOf));
+        Assert.Equal(["[P.B] BRONZE 5,000 of 10,000 rating, 40% → 50%", "[D] INTERMEDIATE LV.2 5,331 of 6,000 rating, 0% → 33%"], story.QuerySelectorAll(".piu-progress > .line").Select(PartsOf));
+        Assert.Contains("These ladders are priced against Hardmode charts only. What is Hardmode?", TextOf(story), StringComparison.Ordinal);
+        Assert.Equal("/Pumbility/Hardmode", story.QuerySelector("a[href]")!.GetAttribute("href"));
+        Assert.Equal(["Xeroize | 999,239, #12 of the fifty | +333", "Poseidon | 997,094, #24 of the fifty | +318"], Charts(story));
+        Assert.Equal(["Session 2 Mon 16 Nov +1,000", "Session 1 Thu 17 Sep +4,100"], Sessions(story));
+    }
+
     [Fact]
     [Trait("Verifies", "BUILTON-016")]
     public async Task ASessionInAStoryIsShownAndTheOneBeforeSessionsWereKeptCannotBePressed()

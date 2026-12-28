@@ -476,11 +476,11 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedFinishedWeeklyEntryAsync(Guid userId, Guid chartId, DateTimeOffset rotatedOn, int score,
-        CancellationToken cancellationToken = default)
+        MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[UserWeeklyPlacing] ([UserId], [ChartId], [MixId], [Place], [ObtainedDate], [WasWithinRange], [Score], [IsBroken], [CompetitiveLevel]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {1}, {rotatedOn}, {true}, {score}, {false}, {20.0})",
+            $"INSERT INTO [scores].[UserWeeklyPlacing] ([UserId], [ChartId], [MixId], [Place], [ObtainedDate], [WasWithinRange], [Score], [IsBroken], [CompetitiveLevel]) VALUES ({userId}, {chartId}, {MixIds.For(mix)}, {1}, {rotatedOn}, {true}, {score}, {false}, {20.0})",
             cancellationToken);
     }
 
@@ -500,11 +500,11 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    public async Task SeedFinishedDailyStepAsync(Guid userId, Guid chartId, DateTimeOffset forDate, int place, int score, CancellationToken cancellationToken = default)
+    public async Task SeedFinishedDailyStepAsync(Guid userId, Guid chartId, DateTimeOffset forDate, int place, int score, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[UserDailyStepPlacing] ([UserId], [ChartId], [MixId], [ForDate], [IsLimbo], [Place], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {forDate}, {false}, {place}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
+            $"INSERT INTO [scores].[UserDailyStepPlacing] ([UserId], [ChartId], [MixId], [ForDate], [IsLimbo], [Place], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {MixIds.For(mix)}, {forDate}, {false}, {place}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
             cancellationToken);
     }
 
