@@ -1,0 +1,3 @@
+@using ScoreTracker.Web.Components.Recaps.Year2026
+@model ScoreTracker.Web.Pages.RecapModel
+@(await Html.RenderComponentAsync<PageBehind>(RenderMode.Static, new { Model.Recap }))

@@ -19,6 +19,13 @@ internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReade
             cancellationToken);
     }
 
+    public Task<IReadOnlyList<NameOnABoard>> GetNamesInFirstWith(MixEnum mix, Guid chartId, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid userId, CancellationToken cancellationToken = default)
+    {
+        return snapshots.GetNamesInFirstWith(mix, chartId, from, until, minimumNames, userId, PlacementScope.OfficialOnly,
+            cancellationToken);
+    }
+
     public Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
         DateTimeOffset until, Guid userId, CancellationToken cancellationToken = default)
     {

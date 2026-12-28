@@ -78,6 +78,11 @@ public abstract class RecapTestBase : ComponentTestBase
         return new OpenedRecap(RecapEditions.Year2026, seen, charts);
     }
 
+    protected IRenderedComponent<PageBehind> AskFor(string address, SeenRecap seen, params Chart[] charts)
+    {
+        return RenderComponent<PageBehind>(p => p.Add(page => page.Recap, new OpenedRecap(RecapEditions.Year2026, seen, charts) { Behind = address }));
+    }
+
     protected static Chart ChartOn(MixEnum mix, string song, ChartType type, int level)
     {
         return ChartOf(song, type, level) with { Mix = mix };
@@ -171,12 +176,12 @@ public abstract class RecapTestBase : ComponentTestBase
         return string.Join(' ', element.Children.Select(Words).Where(words => words.Length > 0));
     }
 
-    protected static IElement Behind(IRenderedComponent<Deck> deck, string sheet)
+    protected static IElement Behind(IRenderedFragment deck, string sheet)
     {
         return ((IHtmlTemplateElement)deck.Find($"template[data-behind={sheet}]")).Content.QuerySelector("dialog")!;
     }
 
-    protected static IElement OpenedAsTheScriptDoes(IRenderedComponent<Deck> deck, string sheet)
+    protected static IElement OpenedAsTheScriptDoes(IRenderedFragment deck, string sheet)
     {
         var page = Behind(deck, sheet);
         foreach (var place in page.QuerySelectorAll("[data-copy]").ToArray())

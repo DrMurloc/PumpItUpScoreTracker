@@ -20296,9 +20296,6 @@
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0} ou {1}</value>
   </data>
-  <data name="{0} others" xml:space="preserve">
-    <value>Outras {0}</value>
-  </data>
   <data name="{0} others played it." xml:space="preserve">
     <value>Mais {0} pessoas jogaram.</value>
   </data>
@@ -20562,6 +20559,9 @@
   </data>
   <data name="{0} pools · average level {1}" xml:space="preserve">
     <value>{0} pools · nível médio {1}</value>
+  </data>
+  <data name="{0} private" xml:space="preserve">
+    <value>{0} com perfil privado</value>
   </data>
   <data name="{0} private accounts are on this board but are not shown." xml:space="preserve">
     <value>{0} contas privadas estão nesta classificação mas não são exibidas.</value>

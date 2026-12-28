@@ -9,36 +9,15 @@
             }
             <Claw Of="_chart" />
         </div>
-        <div class="all">
+        <div class="all" data-list>
             <h3><Say Text="@(_everybody == 1 ? L["{0} player"] : L["{0} players have one."])" With="[_everybody]" /></h3>
-            @if (_known.Count > 0)
+            @if (_who.Known.Count > 0)
             {
-                <ul>
-                    @foreach (var (person, story) in _known)
-                    {
-                        <li>
-                            <PersonDoor Of="person">
-                                <Face Of="person" />
-                                <span>
-                                    <b><PersonName Of="person" /></b>
-                                    @if (story is var (chart, told))
-                                    {
-                                        <em>@RecapWords.NameOf(chart)</em><small><Say Text="@told.Text" With="told.With" /></small>
-                                    }
-                                </span>
-                            </PersonDoor>
-                        </li>
-                    }
-                </ul>
-                @if (_more > 0)
-                {
-                    <p class="and"><Say Text="@L["and {0} more"]" With="[_more]" /></p>
-                }
+                @Rows(_who.Known)
             }
-            @if (_more is > 0 and <= PeopleDrawn)
-            {
-                <FromAfar People="_more" />
-            }
+            <EverybodyElse Of="_who" Page="@Sheet" Names="Rows">
+                <Crowd Context="people"><FromAfar People="people" /></Crowd>
+            </EverybodyElse>
         </div>
     </div>
 </RecapSheet>
@@ -46,12 +25,9 @@
 @code {
     public const string Sheet = "sh-anyday";
 
-    private const int PeopleDrawn = 200;
-
     private Chart _chart = null!;
     private int _everybody;
-    private IReadOnlyList<(RecapPerson Person, (Chart Chart, Sentence Told)? Story)> _known = [];
-    private int _more;
+    private WhoHasIt _who = null!;
 
     [Parameter] [EditorRequired] public MoreDoor.AnyDayNow Of { get; set; } = null!;
 
@@ -60,9 +36,29 @@
         _chart = Recap.ChartOn(MixEnum.Phoenix2, Of.ChartId)!;
         var achievement = Recap.Things.Of(Achievement2026.AnyDayNow);
         _everybody = achievement.Holders;
-        _known = Recap.KnownWith(achievement).Where(person => person != Recap.Player).Select(person => (person, StoryOf(person))).ToArray();
-        _more = Math.Max(0, _everybody - _known.Count - 1);
+        _who = WhoHasIt.Of(Recap, achievement);
     }
+
+    private RenderFragment Rows(IReadOnlyList<RecapPerson> people) => __builder =>
+    {
+        <ul>
+            @foreach (var person in people)
+            {
+                <li>
+                    <PersonDoor Of="person">
+                        <Face Of="person" />
+                        <span>
+                            <b><PersonName Of="person" /></b>
+                            @if (StoryOf(person) is var (chart, told))
+                            {
+                                <em>@RecapWords.NameOf(chart)</em><small><Say Text="@told.Text" With="told.With" /></small>
+                            }
+                        </span>
+                    </PersonDoor>
+                </li>
+            }
+        </ul>
+    };
 
     private (Chart Chart, Sentence Told)? StoryOf(RecapPerson person)
     {

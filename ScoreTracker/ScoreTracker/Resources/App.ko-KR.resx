@@ -20296,9 +20296,6 @@
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0} 또는 {1}</value>
   </data>
-  <data name="{0} others" xml:space="preserve">
-    <value>그 외 {0}개</value>
-  </data>
   <data name="{0} others played it." xml:space="preserve">
     <value>다른 {0}명도 했습니다.</value>
   </data>
@@ -20562,6 +20559,9 @@
   </data>
   <data name="{0} pools · average level {1}" xml:space="preserve">
     <value>풀 {0}개 · 평균 레벨 {1}</value>
+  </data>
+  <data name="{0} private" xml:space="preserve">
+    <value>비공개 {0}명</value>
   </data>
   <data name="{0} private accounts are on this board but are not shown." xml:space="preserve">
     <value>비공개 계정 {0}개가 이 리더보드에 있지만 표시되지 않습니다.</value>

@@ -126,7 +126,7 @@ public sealed class RecapCommunityTests : RecapTestBase
         var page = Behind(deck, "sh-crew-community");
         Assert.Equal("Example Crew", Words(page.QuerySelector("h2")!));
         Assert.Equal(new[] { "5 Grinders", "1 Regular", "12 Loyalists", "1 too early to call" }, page.QuerySelectorAll("h3").Select(Words));
-        Assert.Equal(new[] { "PLAYERTWO", "PLAYERTHREE", "and 3 more" }, page.QuerySelectorAll("section:first-child li").Select(NameIn));
+        Assert.Equal(new[] { "PLAYERTWO", "PLAYERTHREE", "3 private" }, page.QuerySelectorAll("section:first-child li").Select(NameIn));
         Assert.Equal(People.Select(person => $"sh-who-{person.Id}"), page.QuerySelectorAll("button[data-sheet]").Select(door => door.GetAttribute("data-sheet")));
         Assert.Equal("19 players on Phoenix 2.", Words(page.QuerySelector(".top .many")!));
         Assert.All(hidden, one => Assert.DoesNotContain(one.Id.ToString(), deck.Markup));

@@ -278,8 +278,8 @@ public sealed class RecapDoorsTests : RecapTestBase
         var deck = DrawDoors([new MoreDoor.WorldFamous(1, LogIn.Id), TheTime], false, DeckOf() with { InTheWorld = world }, seen: people);
         var page = Behind(deck, "sh-world");
 
-        Assert.Equal(["ALPHA", "BRAVO", "CHARLIE"], page.QuerySelectorAll(".with button b").Select(Words));
-        Assert.Equal("and 4 more", Words(page.QuerySelector(".with .and")!));
+        Assert.Equal(["ALPHA", "BRAVO", "CHARLIE"], page.QuerySelectorAll(".with li button b").Select(Words));
+        Assert.Equal(("and 4 more", "sh-world"), (Words(page.QuerySelector(".with button.and")!), page.QuerySelector(".with button.and")!.GetAttribute("data-whole")));
         Assert.Equal((4, 7), (page.QuerySelectorAll(".far").Length, page.QuerySelectorAll(".up:not(.you)").Length));
         Assert.Equal(["Napalm 4th"], page.QuerySelectorAll(".ls li").Select(PartByPart));
         Assert.DoesNotContain(hidden.ToString(), deck.Markup);
@@ -294,9 +294,71 @@ public sealed class RecapDoorsTests : RecapTestBase
 
         var page = Behind(DrawDoors([new MoreDoor.WorldFamous(1, LogIn.Id), TheTime], deck: DeckOf() with { InTheWorld = world }, seen: people), "sh-world");
 
-        Assert.Equal((8, 26), (page.QuerySelectorAll(".up:not(.you)").Length, page.QuerySelectorAll(".with button").Length));
+        Assert.Equal((8, 26), (page.QuerySelectorAll(".up:not(.you)").Length, page.QuerySelectorAll(".with li button").Length));
         Assert.Equal(162, page.QuerySelectorAll(".crowd g > g:last-child path:last-child").Sum(row => row.GetAttribute("d")!.Count(letter => letter == 'M')));
         Assert.DoesNotContain("NaN", page.InnerHtml);
+    }
+
+    [Theory]
+    [InlineData(1, 1, false, null)]
+    [InlineData(2, 2, false, null)]
+    [InlineData(2, 1, true, "and 1 more")]
+    [InlineData(3, 3, true, null)]
+    [InlineData(5, 0, true, "5 players")]
+    [InlineData(1, 0, true, "1 player")]
+    [Trait("Verifies", "Y26-020")]
+    public void OneOrTwoStandWithTheirNamesOnTheGlobeWhenThatIsEverybodyAndOtherwiseTheresAList(int others, int seen, bool isAList, string? more)
+    {
+        var people = PeopleNamed("ALPHA", "BRAVO", "CHARLIE")[..seen];
+        var world = new InTheWorld([new PlaceOnAChart(1, LogIn.Id)]) { Boards = 3, BoardsStillThere = 3, OthersInFirst = others, InFirstToo = people.Select(person => person.Id).ToArray() };
+
+        var page = Behind(DrawDoors([new MoreDoor.WorldFamous(1, LogIn.Id), TheTime], deck: DeckOf() with { InTheWorld = world }, seen: people), "sh-world");
+
+        Assert.Equal(people.Select(person => person.Name), page.QuerySelectorAll(isAList ? ".with li b" : ".up b").Select(Words).Order());
+        Assert.Equal((isAList, more), (page.QuerySelector(".with") != null, page.QuerySelector(".with .and") is { } and ? Words(and) : null));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    [Trait("Verifies", "DECK-030")]
+    public void TheRestOfAFirstPlaceIsNamedAsOnTheOfficialBoardAndOpensNoPage()
+    {
+        var people = PeopleNamed("ALPHA", "BRAVO", "CHARLIE");
+        var seen = SeenBy(DeckOf() with
+        {
+            InTheWorld = new InTheWorld([new PlaceOnAChart(1, LogIn.Id)]) { Boards = 3, BoardsStillThere = 3, OthersInFirst = 5, InFirstToo = people.Select(person => person.Id).ToArray() }
+        }, true, people) with { NamesInFirst = [RecapPerson.OnABoard("DELTA#1234", new Uri("https://piuimages.arroweclip.se/avatars/p2/delta.png")), RecapPerson.OnABoard("ECHO", null)] };
+
+        var list = Behind(AskFor("sh-world", seen, Charts), "sh-world").QuerySelector("[data-list]")!;
+
+        Assert.Equal(["ALPHA", "BRAVO", "CHARLIE", "DELTA", "ECHO"], list.QuerySelectorAll("li b").Select(Words));
+        Assert.Equal(3, list.QuerySelectorAll("button[data-sheet]").Length);
+        Assert.Equal("and 2 more", Words(Assert.Single(list.QuerySelectorAll(".and"))));
+        Assert.Equal("https://piuimages.arroweclip.se/small/avatars/delta.webp", list.QuerySelectorAll("img").Single().GetAttribute("src"));
+        Assert.DoesNotContain(Guid.Empty.ToString(), list.InnerHtml);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    [Trait("Verifies", "DECK-030")]
+    public void EverybodyElseWithAnyDayNowComesWithTheirChartBehindTheOnesTheyKnow()
+    {
+        var people = PeopleNamed("ZULU", "ALPHA", "BRAVO");
+        var deck = Knowing(DeckOf() with { More = new MoreSlide([new MoreDoor.AnyDayNow(LogIn.Id, 12) { Best = 995_140 }, TheTime]) }, people[0].Id);
+        var seen = SeenBy(deck, true, people) with
+        {
+            Shared = Shared, Summaries = people.Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(person => person.Id, person => new RecapSummary(false)
+                { Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.AnyDayNow] = new(Slam.Id, 7, null, 996_000) } })
+        };
+
+        var list = Behind(Draw(Seen(seen, Charts)), "sh-anyday").QuerySelector("[data-list]")!;
+        Assert.Equal(["ZULU Slam S12 7 plays, best 996,000."], list.QuerySelectorAll("li button > span:last-child").Select(PartByPart));
+        Assert.Equal("and 141 more", Words(list.QuerySelector("button.and")!));
+
+        var whole = OpenedAsTheScriptDoes(AskFor("sh-anyday", seen, Charts), "sh-anyday").QuerySelector("[data-list]")!;
+        Assert.Equal(["ZULU", "ALPHA", "BRAVO"], whole.QuerySelectorAll("li button > span:last-child > b").Select(Words));
+        Assert.Equal(["and 141 more", "139 private"], whole.QuerySelectorAll("p.and").Select(Words));
+        Assert.Equal(139, whole.QuerySelectorAll(".afar .folk").Length);
     }
 
     [Fact]
@@ -333,7 +395,7 @@ public sealed class RecapDoorsTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-020")]
-    public void WhateverElseTheyPulledOffIsToldTheRarestFirstWithACountOfTheRest()
+    public void WhateverElseTheyPulledOffIsToldTheRarestFirstAndNothingIsLeftOut()
     {
         var done = new AchievementProof[]
         {
@@ -345,7 +407,8 @@ public sealed class RecapDoorsTests : RecapTestBase
         var page = Behind(DrawDoors([new MoreDoor.WhatYouPulledOff(done[1]), TheTime], deck: DeckOf() with { TheWholeSet = new WholeSetSlide { WhatYouDid = done } }), "sh-feat");
 
         Assert.Equal("Hand Holders", Words(page.QuerySelector(".cd h3")!));
-        Assert.Equal((7, "and 2 more"), (page.QuerySelectorAll("li button").Length, Words(page.QuerySelector("li.and")!)));
+        Assert.Equal(9, page.QuerySelectorAll("li button").Length);
+        Assert.DoesNotContain(" more", Words(page));
         Assert.DoesNotContain("Any Day Now", Words(page));
     }
 }

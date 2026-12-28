@@ -1,4 +1,4 @@
-<button class="@Class" data-sheet="@RecapSheet.AddressOf(Sheet, Of.Id)" style="@Style">@ChildContent</button>
+<button class="@Class" data-sheet="@AddressOf(Of)" style="@Style">@ChildContent</button>
 
 @code {
     public const string Sheet = "sh-who";
@@ -10,4 +10,9 @@
     [Parameter] public string? Style { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public static string AddressOf(RecapPerson person)
+    {
+        return RecapSheet.AddressOf(Sheet, person.Id);
+    }
 }

@@ -6,7 +6,6 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 internal static class OnRise
 {
     private const int ChartsToTell = 5;
-    private const int ListedAtMost = 24;
     private const int PeopleOfATopScore = 3;
     private const int GoodScore = 800_000;
 
@@ -30,7 +29,7 @@ internal static class OnRise
         return new RiseSlide(year.ChartsOnRise, PerfectGamesOf(year), scores[0].Score)
         {
             TopScores = top.Length,
-            HardestTopScores = top.Take(ListedAtMost).ToArray(),
+            HardestTopScores = top,
             PlayedBothWays = BothWaysOf(WhoTheyPlayWith.ChartsPassedBothWays(year.Year.Player)),
             PassedChartsAreToldElsewhere = year.IsOnRiseAlone || what is WhatHappened.TheCrossover
         };
@@ -61,6 +60,6 @@ internal static class OnRise
     {
         return charts.OrderByDescending(chart => Math.Min(chart.Feet, chart.Hands) >= GoodScore)
             .ThenByDescending(chart => Math.Abs(chart.Feet - chart.Hands)).ThenBy(chart => chart.ChartId)
-            .Take(ListedAtMost).Select(chart => new FeetAndHands(chart.ChartId, chart.Feet, chart.Hands)).ToArray();
+            .Select(chart => new FeetAndHands(chart.ChartId, chart.Feet, chart.Hands)).ToArray();
     }
 }

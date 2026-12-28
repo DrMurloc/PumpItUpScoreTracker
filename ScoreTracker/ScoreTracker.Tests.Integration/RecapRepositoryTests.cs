@@ -150,6 +150,30 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         Assert.All(everybody.Values, player => Assert.Equal((RulesOf2026.MadeBy, true), (player.MadeBy, player.Part != null)));
     }
 
+    [Theory]
+    [InlineData(24, 24, 24, false)]
+    [InlineData(25, 0, 0, true)]
+    [InlineData(0, 25, 0, true)]
+    [InlineData(0, 0, 25, true)]
+    [Trait("Verifies", "Y26-012")]
+    public async Task WhoseChartsOnRiseWereCutAt24IsDueAgainAndNobodyElseIs(int topScores, int feetWon, int handsWon, bool isDue)
+    {
+        var rise = new RiseSlide(130, 0, new ScoreOnRise(Chart, MixEnum.Rise, 912_345))
+        {
+            TopScores = topScores, PlayedBothWays = new BothWays(feetWon + handsWon, feetWon, handsWon, Array.Empty<FeetAndHands>(), Array.Empty<FeetAndHands>())
+        };
+        await Save("2026", Monday, new Recap(PlayerOne, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>()) { Rise = rise }),
+            new Recap(PlayerTwo, new RecapSummary(false), new RecapDeck(Array.Empty<PlainFacts>())));
+
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.Database.ExecuteSqlRawAsync(RecapsKeepEveryChartOnRise.Sql);
+        }
+
+        var everybody = await Everybody();
+        Assert.Equal((!isDue, true), (everybody[PlayerOne].IsCompared, everybody[PlayerTwo].IsCompared));
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-027")]
     [Trait("Verifies", "DECK-028")]

@@ -211,21 +211,22 @@ such as `2031`, MUST answer as PAGE-012 says.
 
 ### Requirement: DECK-014 Whose names a recap shows
 A recap MUST name another player, with their picture, only to a viewer who may see them (see VISIBLE-002) and who may
-know why they're in it (see Y26FLAG-005), asked again each time the page is opened, once it's final too. Everybody
-else MUST be counted and never named, as in "and 12 more", and the page MUST NOT say why. The name and the picture
-MUST be the ones the player has now.
+know why they're in it (see Y26FLAG-005), asked again each time the page is opened or the rest of a list is asked for
+(see DECK-030), once it's final too. Everybody else MUST be counted and never named, as in "12 private", but for the
+rest of a shared first place, whom the official board names itself (see Y26-020). The name and the picture MUST be the
+ones the player has now.
 
 #### Scenario: a partner goes private
 - **GIVEN** PlayerNineteen's recap names public PlayerTwenty, whom they share no community with and don't hold as a rival
 - **WHEN** PlayerTwenty makes their profile private and PlayerNineteen opens their recap again
 - **THEN** PlayerTwenty's name and picture are not in it
-- **AND** nothing says that somebody is private
+- **AND** where a list would name them they are one more in the number of the private ones
 
 #### Scenario: two viewers
 - **GIVEN** private PlayerTwentyOne is one of the people in PlayerTwentyTwo's recap, and PlayerTwentyThree shares Example Crew with both
 - **WHEN** PlayerTwentyThree and a visitor who isn't signed in each open PlayerTwentyTwo's recap
 - **THEN** PlayerTwentyThree reads PlayerTwentyOne's name
-- **AND** the visitor reads one more in the number of the others
+- **AND** the visitor reads one more in the number of the private ones
 
 ### Requirement: DECK-015 A recap talks to its player, whoever is looking
 "You" MUST stay the player for every viewer, and the page MUST say whose recap it is: over the slides stand "PIU
@@ -248,10 +249,10 @@ show to the player alone, and a line that rests on it MUST be left out for anybo
 - **THEN** the slide names the type, without that line
 
 ### Requirement: DECK-016 The page arrives whole, outside the app
-A recap MUST arrive whole in its first response and MUST NOT open a live connection: with no script running, every
-slide MUST be there from top to bottom, finished and still. It MUST carry no app bar and no bottom nav (see NAV-001),
-MUST wear colors of its own whatever the theme (see THEME-002), MUST be titled "{name} · PIU Scores 2026", and MUST
-ask search engines to leave it out of their results.
+A recap MUST arrive whole in its first response, but for the rest of a long list (see DECK-030), and MUST NOT open a
+live connection: with no script running, every slide MUST be there from top to bottom, finished and still. It MUST
+carry no app bar and no bottom nav (see NAV-001), MUST wear colors of its own whatever the theme (see THEME-002), MUST
+be titled "{name} · PIU Scores 2026", and MUST ask search engines to leave it out of their results.
 
 #### Scenario: a reader that runs no script
 - **GIVEN** a reader that runs no script requests public PlayerTwentyFive's recap
@@ -485,3 +486,22 @@ it, signed in or not, nothing MUST be worked out for it.
 - **WHEN** PlayerEleven opens it on Wednesday
 - **THEN** it's there at once, with the pass at level 21
 - **AND** whoever opens it a minute later reads it at level 22
+
+### Requirement: DECK-030 A list that stops opens the rest
+Where a list in a recap says how many more there are, choosing that MUST show them right there, and the page MUST stay
+where it was. In a list of people they MUST be everybody else on it whom the viewer may see (see DECK-014), whether the
+player knows them or not, by name and after the ones the player knows, and then the number of those who can't be named.
+Whoever is named there MUST open like anybody else a recap names, also after the page was reloaded in between, but for
+the names an official board gives (see Y26-020). The rest MUST NOT come with the page, only once somebody asks for it.
+A list that holds the best or the first few of something MUST NOT say how many more there are.
+
+#### Scenario: everybody else with an achievement
+- **GIVEN** 152 players have Taco Cat, PlayerThirtyEight and twelve people they know among them, and they may see 105 of the other 139
+- **WHEN** they open its page and choose "and 139 more"
+- **THEN** the 105 stand under the twelve by name
+- **AND** "34 private" comes last
+
+#### Scenario: somebody from the rest
+- **GIVEN** PlayerThirtyNine has chosen public PlayerForty among those 105, and reloads the page
+- **WHEN** it's there again
+- **THEN** PlayerForty's page is open

@@ -26,7 +26,7 @@ internal sealed class RecapReader(
     IUserReader users,
     PurgedAccounts purged)
 {
-    private const int NamesOnAWorldBoard = 100;
+    public const int NamesOnAWorldBoard = 100;
     private const int MostPlaysOfAPlayer = 20_000;
 
     public async Task<PlayersRead> Read(RecapEdition edition, IReadOnlyCollection<Guid> players, CancellationToken cancellationToken)

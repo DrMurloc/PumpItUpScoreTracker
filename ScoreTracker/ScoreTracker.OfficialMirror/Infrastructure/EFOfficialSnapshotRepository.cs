@@ -734,6 +734,31 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         }).ToArray();
     }
 
+    public async Task<IReadOnlyList<NameOnABoard>> GetNamesInFirstWith(MixEnum mix, Guid chartId, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid userId, PlacementScope scope, CancellationToken ct)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var weeks = FinishedWeeks(database, mixId, from, until);
+        var placements = Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope);
+        var inFirst = placements.Where(p => p.Place == 1);
+        var lastWeekInFirst = (from tag in TagsOf(database, mixId).Where(tag => tag.UserId == userId)
+                join p in inFirst on tag.Id equals p.PlayerId
+                join week in weeks on p.SnapshotId equals week.Id
+                join board in ChartBoards(database).Where(b => b.ChartId == chartId) on p.LeaderboardId equals board.Id
+                where placements.Count(o => o.SnapshotId == p.SnapshotId && o.LeaderboardId == p.LeaderboardId) >= minimumNames
+                orderby week.CompletedAt descending
+                select new { p.SnapshotId, p.LeaderboardId })
+            .Take(1);
+        var names = await (from week in lastWeekInFirst
+                join p in inFirst on new { week.SnapshotId, week.LeaderboardId } equals new { p.SnapshotId, p.LeaderboardId }
+                join name in database.Set<OfficialPlayerEntity>() on p.PlayerId equals name.Id
+                select new { name.Username, name.AvatarUrl, name.UserId })
+            .ToArrayAsync(ct);
+        return names.Select(name => new NameOnABoard(name.Username,
+            string.IsNullOrWhiteSpace(name.AvatarUrl) ? null : new Uri(name.AvatarUrl), name.UserId)).ToArray();
+    }
+
     private static IQueryable<OfficialLeaderboardSnapshotEntity> FinishedWeeks(ChartAttemptDbContext database,
         Guid mixId, DateTimeOffset from, DateTimeOffset until) =>
         database.Set<OfficialLeaderboardSnapshotEntity>()

@@ -118,17 +118,17 @@ and one without a community the flags; one whose community isn't ranked still se
 ### Requirement: Y26FLAG-008 Everybody, by the way they play
 Behind the community, and behind the people under the flag, MUST be a page with everybody in it by type, unless the
 community's slide shows them all already: how many of each, and those the viewer may see by name and picture, each
-opening their page (see Y26FLAG-009); the others MUST be counted under their type.
+opening their page (see Y26FLAG-009); the others MUST be counted under their type (see DECK-014).
 
 #### Scenario: five Grinders, two of them in sight
 - **GIVEN** Example Crew has five Grinders, and a visitor may see two of them
 - **WHEN** the visitor opens everybody in Example Crew
-- **THEN** two are named under "5 Grinders", with "and 3 more"
+- **THEN** two are named under "5 Grinders", with "3 private"
 
 ### Requirement: Y26FLAG-009 One person's page
 Wherever a recap names somebody, choosing them MUST open a page with their name and picture, their flag, the community
-of the recap when they're in it too, their type and kind of year, the badges and achievements both have, and what else
-they have, the rarest first, each with the chart, the song, the artist, the folder or the title it's about, when it's
+of the recap when they're in it too, their type and kind of year, the badges and achievements both have, and all they
+have besides, the rarest first, each with the chart, the song, the artist, the folder or the title it's about, when it's
 about one; and one story, a chart and what happened on it, when they have one. It MUST show nothing else of their
 recap. The story MUST be the one Any Day Now tells of them when they have it, and otherwise that of the
 first of these they have: Ten Notes From Home, Round Eleven, The Long Way to a Million, First Through the Wall,
