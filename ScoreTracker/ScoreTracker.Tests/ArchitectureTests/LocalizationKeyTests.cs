@@ -58,23 +58,16 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.ComponentLibrary] = new[]
         {
             "ScoreTracker/ScoreTracker.Components/Lights/",
-            "ScoreTracker/ScoreTracker.Components/Boards/EarlierScores.razor",
-            "ScoreTracker/ScoreTracker.Components/Boards/NewsRow.razor",
-            "ScoreTracker/ScoreTracker.Components/Boards/OpenBoard.razor",
-            "ScoreTracker/ScoreTracker.Components/Decks/Month",
-            "ScoreTracker/ScoreTracker.Components/Players/CountrySign.razor",
-            "ScoreTracker/ScoreTracker.Components/Players/KeyedSign.cs",
-            "ScoreTracker/ScoreTracker.Components/Sessions/",
-            "ScoreTracker/ScoreTracker.Components/Text/Time.razor"
+            "ScoreTracker/ScoreTracker.Components/Sessions/"
         },
         [FeatureToggle.CommunityMap] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/CommunityMap/",
             "ScoreTracker/ScoreTracker/Pages/CommunityMap/"
         },
-        [FeatureToggle.OpenBoard] = new[]
+        [FeatureToggle.Skyline] = new[]
         {
-            "ScoreTracker/ScoreTracker/Components/Weekly/"
+            "ScoreTracker/ScoreTracker/Components/SessionsPage/"
         }
     };
 

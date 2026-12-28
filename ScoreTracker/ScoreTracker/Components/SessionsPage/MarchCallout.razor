@@ -1,0 +1,27 @@
+@using ScoreTracker.EventCompetition.Contracts
+
+<div class="sn-part">
+    <Notice Tone="Tone.Plain" Title="@L["This looks like a March of Murlocs session."]">
+        <ChildContent>@Sentences.Joined(When, What)</ChildContent>
+        <Actions><Button Size="LibrarySize.Small" Icon="IconName.Edit" Href="@MoMText.RecordPath(Found.BoardId)">@L["Record it"]</Button></Actions>
+    </Notice>
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public MoMSessionCandidate Found { get; set; } = null!;
+
+    private string When => Found.ChartType == ChartType.Single ? L["Singles, {0} to {1}.", From, To] : L["Doubles, {0} to {1}.", From, To];
+
+    private string What => Found.StageBreaks switch
+    {
+        0 => L["{0} charts, {1} of songs, {2} rest in 1:45.", Found.Charts, Clock(Found.SongTime), Clock(Found.Rest)],
+        1 => L["{0} charts, {1} of songs, {2} rest in 1:45, {3} stage break.", Found.Charts, Clock(Found.SongTime), Clock(Found.Rest), Found.StageBreaks],
+        _ => L["{0} charts, {1} of songs, {2} rest in 1:45, {3} stage breaks.", Found.Charts, Clock(Found.SongTime), Clock(Found.Rest), Found.StageBreaks]
+    };
+
+    private string From => SessionDays.TimeOf(Found.From);
+
+    private string To => SessionDays.TimeOf(Found.To);
+
+    private static string Clock(TimeSpan time) => time.TotalHours >= 1 ? MoMText.HoursMinutesSeconds(time) : MoMText.MinutesSeconds(time);
+}

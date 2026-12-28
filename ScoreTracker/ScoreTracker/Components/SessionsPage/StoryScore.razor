@@ -1,0 +1,23 @@
+@using ScoreTracker.Web.Services.Theming
+@using PeerStanding = ScoreTracker.Domain.Models.PeerStanding
+
+@if (Play.Measured == null)
+{
+    <Score Value="PlayWords.ScoreOf(Play)" Mix="Mix" Size="LibrarySize.Small" />
+}
+else
+{
+    <OwnScore Chart="Play.Chart" Score="PlayWords.ScoreOf(Play)" Mix="Mix" Size="LibrarySize.Small" Standing="@(Standing == null ? null : new PlayWords(L, Answers).InTheBox(Standing))" Colors="Colors.Colors" Plain="true" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public SessionPlay Play { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public PeerStanding? Standing { get; set; }
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    private MixEnum Mix => Answers.Skyline.Mix;
+}

@@ -75,6 +75,9 @@ public interface IScoreReader
     Task<IEnumerable<BestXXChartAttempt>> GetBestXXAttempts(MixEnum mix, Guid userId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyDictionary<Guid, XXChartAttempt>> GetLegacyBests(MixEnum mix, Guid userId,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyDictionary<Guid, LegacyScoreTotals>> GetLegacyTotals(MixEnum mix,
         IEnumerable<Guid> userIds, CancellationToken cancellationToken = default);
 

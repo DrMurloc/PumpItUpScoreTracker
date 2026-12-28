@@ -1,0 +1,33 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IDateTimeOffsetAccessor Clock
+@inject NavigationManager Nav
+@inject FeatureGate Features
+
+@if (_answers is { } answers)
+{
+    <SkylineStyles />
+    <div class="sn-page">
+        <PageFrame>
+            <div data-sn-first><SessionsView Answers="answers" LightsUp="true" /></div>
+            <LiveSessions @rendermode="RenderModes.Interactive" Player="Player" />
+        </PageFrame>
+    </div>
+    <script src="@Assets["js/sessions.js"]"></script>
+}
+
+@code {
+    private SessionsAnswers? _answers;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpContext.Response.Headers["X-Robots-Tag"] = "noindex";
+        _answers = await SessionsAnswers.ReadAsync(Player, SessionsAddress.SessionIn(Nav.Uri), await UiSettings.GetSelectedMix(), CurrentUser.IsLoggedIn ? CurrentUser.User : null, Clock.Now, Mediator, Features);
+        if (_answers == null) Nav.NavigateTo("/");
+    }
+}

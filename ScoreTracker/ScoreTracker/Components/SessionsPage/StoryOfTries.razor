@@ -1,0 +1,30 @@
+<Tries Items="new BuiltPictures(L, Answers.Skyline).TriesOf(Chart, Tries)" Open="IsOpen" Size="LibrarySize.Large" Ink="@Inks.Of(Chart.Type.Category())" />
+<StoryPart Title="@L["Every try"]">
+    <ol class="sn-tries">
+        @foreach (var (kept, at) in Tries.Select((kept, at) => (kept, at)))
+        {
+            var play = new SessionPlay(at, kept.Play, Chart);
+            <li @key="at" data-now="@(at == Tries.Count - 1 ? "" : null)">
+                <span><b>@SessionDays.WithItsWeekday(SessionDays.DayOf(kept.Play.OccurredAt))</b> <small>@SessionDays.TimeOf(kept.Play.OccurredAt)</small></span>
+                <span class="end"><StoryScore Play="play" Answers="Answers" Standing="@(play.Measured is { } score ? Around.Later.Standings?.GetValueOrDefault(score) : null)" Colors="Around.Colors" /></span>
+                @if (kept.Play.Judgements is { } judgements)
+                {
+                    <Judgements Counts="judgements" Mix="Answers.Skyline.Mix" Size="LibrarySize.Small" />
+                }
+            </li>
+        }
+    </ol>
+</StoryPart>
+<Button Block="true" OnClick="() => Around.OnChart.InvokeAsync(Chart)">@L["Open the chart"]</Button>
+
+@code {
+    [CascadingParameter] private StoryAround Around { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<KeptPlay> Tries { get; set; } = [];
+
+    [Parameter] public bool IsOpen { get; set; }
+}

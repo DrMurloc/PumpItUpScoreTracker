@@ -1,0 +1,48 @@
+<button type="button" class="sn-tile" style="--c:var(--@Ink)" data-number="@Number.Kind" aria-haspopup="dialog" @onclick="OnOpen">
+    <span class="piu-eyebrow">@Label<Icon Name="IconName.Next" /></span>
+    <span class="n"><b>@Value</b>@if (!IsBefore && Number.By > 0) {@Gain}</span>
+    @if (Number.Steps.Count > 1)
+    {
+        <Climb Steps="Number.Steps" Low="Number.Low" High="Number.High" Ink="@Ink" Size="LibrarySize.Small" Unlit="IsBefore" Label="@Label" />
+    }
+    else
+    {
+        <span class="from">@if (Number is { Kind: NumberKind.World, By: > 0, From: { } from } && !IsBefore) {@L["from ~#{0}", from.ToString("N0")]}</span>
+    }
+    <small>@(IsBefore ? L["Before this session"].Value : Words.NoteOn(Number, BoardOf))</small>
+</button>
+
+@code {
+    [Parameter] [EditorRequired] public SkylineNumber Number { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public SkylineWords Words { get; set; } = null!;
+
+    [Parameter] public DateTimeOffset? BoardOf { get; set; }
+
+    [Parameter] public bool IsBefore { get; set; }
+
+    [Parameter] public EventCallback OnOpen { get; set; }
+
+    private string Label => Words.LabelOf(Number);
+
+    private string Ink => Number switch
+    {
+        { Kind: NumberKind.SinglesLevel } or { Board: OfficialPumbilityBoardNames.Singles } => "type-singles",
+        { Kind: NumberKind.DoublesLevel } or { Board: OfficialPumbilityBoardNames.Doubles } => "type-doubles",
+        _ => "rarity-gold"
+    };
+
+    private string Value => Number.Kind switch
+    {
+        NumberKind.Pumbility => Number.Value.ToString("N0"),
+        NumberKind.World => $"~#{Number.Value:N0}",
+        _ => Number.Value.ToString("N2")
+    };
+
+    private RenderFragment Gain => Number.Kind switch
+    {
+        NumberKind.Pumbility => @<Change By="Number.By" />,
+        NumberKind.World => @<Change By="Number.By" Of="ChangeKind.Places" />,
+        _ => @<span class="piu-delta" data-way="up">+@Number.By.ToString("N2")</span>
+    };
+}

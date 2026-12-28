@@ -1,0 +1,49 @@
+@using ScoreTracker.Web.Services.Theming
+
+@if (Answers.Shown == null)
+{
+    <div class="sn-none">
+        <SessionsHead Answers="Answers" Title="@L["Sessions"]" Headline="@L["Sessions: No sessions yet"]"
+                      Note="@(Answers.IsYours ? null : L["{0} has not imported any scores yet. Once they do, every chart passed is a light here.", Answers.Player.Name].Value)" />
+        <Skyline Load="Load.First" Streets="[]" Mix="Answers.Skyline.Mix" Label="@L["Charts passed, folder by folder"]" />
+    </div>
+}
+else
+{
+    <div class="sn-all">
+        <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" OnJump="kind => _plays = kind" OnStory="Tells" />
+        @if (Later.March?.Candidate is { } found)
+        {
+            <MarchCallout Found="found" />
+        }
+        <SessionsBuiltOn Answers="Answers" OnStory="Tells" />
+        @if (Answers.Offer is { } standing)
+        {
+            <HardmodeOffer Standing="standing" />
+        }
+        <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="_plays" PickedChanged="kind => _plays = kind" />
+        <SessionsSums Answers="Answers" />
+        <EverySession Answers="Answers" OnShow="OnShow" />
+        @if (OnShow.HasDelegate)
+        {
+            <StorySheet @ref="_story" Answers="Answers" Later="Later" Colors="Colors" OnShow="OnShow" />
+        }
+    </div>
+}
+
+@code {
+    private PlayKind? _plays;
+    private StorySheet? _story;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public LaterAnswers Later { get; set; } = LaterAnswers.None;
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public bool LightsUp { get; set; }
+
+    [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+
+    private EventCallback<Story> Tells => OnShow.HasDelegate ? EventCallback.Factory.Create<Story>(this, story => _story!.Open(story)) : default;
+}

@@ -2,7 +2,7 @@
 
 <WeekStyles />
 
-<div class="wk-page" data-mix="@Palettes.SlugFor(Theme)">
+<div class="wk-page" data-mix="@Palettes.SlugFor(Theme)" data-recorded="@_recorded">
     <PageFrame>
         <div class="wk-layout">
             <WeekHead Week="Week" Whose="_whose" Now="Now" Open="@_tab" />
@@ -71,6 +71,7 @@
     private IReadOnlyList<MonthKey> _months = [];
     private string? _open;
     private string? _tab;
+    private string? _recorded;
 
     [Parameter] [EditorRequired] public WeekView Week { get; set; } = null!;
 
@@ -94,6 +95,8 @@
 
     [Parameter] public string? OfTheMonth { get; set; }
 
+    [Parameter] public string? Recorded { get; set; }
+
     [Parameter] public IReadOnlyDictionary<Name, Uri> Flags { get; set; } = new Dictionary<Name, Uri>();
 
     private bool IsFinished => Week.FinishedOn != null;
@@ -111,6 +114,14 @@
         _open = _whose.OpenOf(Asked);
         _months = _whose.BoardsOfTheMonth.Keys.Select(id => KeyOfTheMonth(null, id) with { InGroups = _whose.All.All.Skip(1).ToDictionary(group => group.Id, group => KeyOfTheMonth(group.Id, id)) }).ToArray();
         _tab = _whose.Boards.Count == 0 ? null : new[] { WeekInGroups.Month, WeekInGroups.Latest }.FirstOrDefault(tab => tab.Equals(Tab, StringComparison.OrdinalIgnoreCase) && (tab == WeekInGroups.Month || !IsFinished));
+        _recorded = Recorded == null || _open == null ? null : WhatWasRecorded(_whose.BoardIn(_whose.All.Picked, _open));
+    }
+
+    private string WhatWasRecorded(WeekBoard board)
+    {
+        if (board.Rows.FirstOrDefault(row => row.UserId == Reader?.Id) is not { } yours) return "";
+        int score = yours.Score;
+        return Recorded == $"{board.Chart.Id}.{score}" ? L["{0} is on the board, #{1}", score.ToString("N0"), yours.Place] : "";
     }
 
     private MonthKey KeyOfTheMonth(string? group, string id)

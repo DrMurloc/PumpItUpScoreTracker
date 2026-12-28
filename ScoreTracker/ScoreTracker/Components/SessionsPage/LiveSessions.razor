@@ -1,0 +1,127 @@
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@using ScoreTracker.PlayerProgress.Contracts.Events
+@using ScoreTracker.Rivals.Contracts.Queries
+@using ScoreTracker.Web.Services.Theming
+@using ScoreTracker.Web.Services.UiNotifications
+@implements IDisposable
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject ScoreColorPreferences ScorePreferences
+@inject IDateTimeOffsetAccessor Clock
+@inject IUiNotificationHub UiHub
+@inject NavigationManager Nav
+@inject FeatureGate Features
+@inject IJSRuntime Browser
+@inject Toasts Toasts
+
+@if (_answers is { } answers)
+{
+    <div data-sn-live>
+        <SessionsView Answers="answers" Later="_later" Colors="_colors" LightsUp="_hasChanged" OnShow="ShowAsync" />
+        <span class="piu-hide" role="status">@_said</span>
+    </div>
+}
+
+@code {
+    private readonly SemaphoreSlim _oneAtATime = new(1);
+
+    private SessionsAnswers? _answers;
+    private LaterAnswers _later = LaterAnswers.None;
+    private ScoreColorSettings _colors = ScoreColorSettings.Default;
+    private Guid? _picked;
+    private int _picks;
+    private int _asks;
+    private bool _hasChanged;
+    private string? _said;
+    private IDisposable? _captured;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    private User? Reader => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _picked = SessionsAddress.SessionIn(Nav.Uri);
+        if (Reader?.Id == Player) _captured = UiHub.Subscribe<ScoreHighlightsCapturedEvent>(UiTopics.User(Player), _ => InvokeAsync(ReadAgainAsync));
+        _colors = await ScorePreferences.GetColors();
+        await AloneAsync(async () => _answers = await ReadAsync());
+        if (_answers == null) Nav.NavigateTo("/");
+        else await AskTheSlowOnesAsync();
+    }
+
+    public void Dispose() => _captured?.Dispose();
+
+    private async Task<SessionsAnswers?> ReadAsync() => await SessionsAnswers.ReadAsync(Player, _picked, await UiSettings.GetSelectedMix(), Reader, Clock.Now, Mediator, Features);
+
+    private async Task ReadAgainAsync()
+    {
+        await AloneAsync(async () => (_answers, _hasChanged) = (await ReadAsync(), true));
+        await AskTheSlowOnesAsync();
+    }
+
+    private async Task ShowAsync(SkylineSession session)
+    {
+        if (session.Id is not { } id)
+        {
+            Toasts.Say(L["Those plays are from before sessions were kept."]);
+            return;
+        }
+
+        if (id == (_picked ?? _answers!.Shown?.Id)) return;
+        _picked = id;
+        var mine = ++_picks;
+        await AloneAsync(async () =>
+        {
+            if (mine != _picks || _answers!.Skyline.Holding(id) is not { } asked) return;
+            (_answers, _later, _hasChanged) = (await _answers.ShowAsync(asked, Clock.Now, Mediator), LaterAnswers.None, true);
+            _asks++;
+            _said = L["Showing {0}", new SkylineWords(L, _answers.Skyline).BarOf(asked)];
+            await Browser.InvokeVoidAsync("history.replaceState", null, "", SessionsAddress.Of(Player, asked));
+        });
+        if (mine == _picks) await AskTheSlowOnesAsync();
+    }
+
+    private Task AskTheSlowOnesAsync()
+    {
+        StateHasChanged();
+        if (_answers is not { Shown: { } shown } answers) return Task.CompletedTask;
+        var mine = ++_asks;
+        return Task.WhenAll(StandingsAsync(), MarchAsync());
+
+        async Task StandingsAsync()
+        {
+            var scores = answers.Plays.Of(PlayKind.All).Select(play => play.Measured).OfType<ScoreOnChart>().Distinct().ToArray();
+            if (scores.Length == 0) return;
+            var standings = await Mediator.Send(new GetPeerStandingsForScoresQuery(answers.Skyline.Mix, scores, Player));
+            Add(later => later with { Standings = standings });
+        }
+
+        async Task MarchAsync()
+        {
+            if (!answers.IsYours) return;
+            var march = await Mediator.Send(new DetectMoMSessionQuery(Player, answers.Skyline.Mix, shown.Told.Group.Start, shown.Told.Group.End));
+            Add(later => later with { March = march });
+        }
+
+        void Add(Func<LaterAnswers, LaterAnswers> what)
+        {
+            if (mine != _asks) return;
+            _later = what(_later);
+            StateHasChanged();
+        }
+    }
+
+    private async Task AloneAsync(Func<Task> work)
+    {
+        await _oneAtATime.WaitAsync();
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            _oneAtATime.Release();
+        }
+    }
+}

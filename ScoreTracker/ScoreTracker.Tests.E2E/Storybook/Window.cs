@@ -7,6 +7,8 @@ internal sealed class Window : IAsyncDisposable
 {
     public static readonly TimeSpan LongerThanALookEverTakes = TimeSpan.FromMinutes(5);
 
+    private const int OffThePage = -1;
+
     private readonly Engine _engine;
     private readonly int _width;
     private ConcurrentQueue<string> _wrong = new();
@@ -42,6 +44,7 @@ internal sealed class Window : IAsyncDisposable
     public async Task GoToAsync(string address)
     {
         _wrong = new ConcurrentQueue<string>();
+        await Page.Mouse.MoveAsync(OffThePage, OffThePage);
         await Page.GotoAsync(address);
     }
 

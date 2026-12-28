@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Components;
@@ -50,7 +51,7 @@ internal sealed record TypedScore(string Digits, bool IsExact)
 
     public static TypedScore Of(string? text, string? meant = null)
     {
-        var digits = string.Concat((text ?? "").Where(char.IsAsciiDigit).Take(Most));
+        var digits = string.Concat((text ?? "").Normalize(NormalizationForm.FormKC).Where(char.IsAsciiDigit).Take(Most));
         return new TypedScore(digits, digits.Length > 0 && digits == meant);
     }
 

@@ -245,17 +245,17 @@ A milestone MUST record one thing a player reached, as the table says; one recor
 belong to the announcement's stored session, or to none when it has none. A milestone MUST NOT be changed once
 recorded.
 
-| Milestone (its Sessions page chip) | Recorded when | Carries |
+| Milestone | Recorded when | Carries |
 |---|---|---|
-| PUMBILITY ("PUMBILITY") | the combined PUMBILITY pool rose (HILITE-016) | the pool before and after |
-| Singles PUMBILITY, Doubles PUMBILITY ("PUMBILITY") | that pool rose, on a mix playing Phoenix 2's PUMBILITY rules | the pool before and after |
-| Official PUMBILITY board ("Official board") | the estimated place on an official PUMBILITY board improved (HILITE-016) | the place before (none for a first place) and after, and the board's name |
-| Singles competitive, Doubles competitive ("Competitive") | that level rose (HILITE-016) | the level before and after |
-| Title completed ("Title") | a batch completed a title (HILITE-021), or an official import that changed no score reported a title with no requirement the player did not hold (see TITLE-014) | the title |
-| Title progress (no chip; drawn as a progress bar) | HILITE-021 | the title, its percent before and after, and its level or pool with the current and required amounts |
-| the three Folder Lamps, every chart passed, at a grade, at a plate ("Folder Lamp"); Folder milestone ("Folder") | as FOLDER-009 and FOLDER-010 say | the folder, and the grade, plate or folder level reached |
-| Hardmode, Hardmode Singles, Hardmode Doubles ("Hardmode") | that Hardmode pool rose and was stored (see HARDMODE-004) | the pool before and after, and, when the pool ranks, its place among the public players' and the player's own, and how many those are |
-| Weekly placement (no session shows it, HILITE-018) | HILITE-017 | the place, the song and the chart's difficulty |
+| PUMBILITY | the combined PUMBILITY pool rose (HILITE-016) | the pool before and after |
+| Singles PUMBILITY, Doubles PUMBILITY | that pool rose, on a mix playing Phoenix 2's PUMBILITY rules | the pool before and after |
+| Official PUMBILITY board | the estimated place on an official PUMBILITY board improved (HILITE-016) | the place before (none for a first place) and after, and the board's name |
+| Singles competitive, Doubles competitive | that level rose (HILITE-016) | the level before and after |
+| Title completed | a batch completed a title (HILITE-021), or an official import that changed no score reported a title with no requirement the player did not hold (see TITLE-014) | the title |
+| Title progress | HILITE-021 | the title, its percent before and after, and its level or pool with the current and required amounts |
+| the three Folder Lamps, every chart passed, at a grade, at a plate; Folder milestone | as FOLDER-009 and FOLDER-010 say | the folder, and the grade, plate or folder level reached |
+| Hardmode, Hardmode Singles, Hardmode Doubles | that Hardmode pool rose and was stored (see HARDMODE-004) | the pool before and after, and, when the pool ranks, its place among the public players' and the player's own, and how many those are |
+| Weekly placement (recorded under no session, HILITE-018) | HILITE-017 | the place, the song and the chart's difficulty |
 
 #### Scenario: an import's milestones
 - **GIVEN** PlayerFifteen's import on Phoenix 2 raises their combined PUMBILITY from 18,100 to 18,240 and passes the last chart of their D21 folder
@@ -294,13 +294,14 @@ reach `ScoreHighlightsCapturedEvent`.
 - **THEN** a Weekly placement milestone with 2, the song and D21 is recorded with no stored session
 
 ### Requirement: HILITE-018 A session shows only what was recorded under it
-A stored session's highlights and milestones MUST be read by its id, across every mix the player holds, and a
-milestone recorded under no stored session MUST NOT appear in any session.
+A stored session's highlights and milestones MUST be read by its id, and a milestone recorded under no stored session
+MUST NOT appear in any session, save a Weekly placement, which the Sessions page gives to a session by its play as
+BUILTON-022 says.
 
-#### Scenario: a weekly place on the Sessions page
-- **GIVEN** PlayerNineteen's import tonight also moved them to 1st on a weekly chart
+#### Scenario: a title from the official import's list
+- **GIVEN** PlayerNineteen's Hardmode pool rose with no stored session behind it
 - **WHEN** their Sessions page shows tonight's session
-- **THEN** the session holds no Weekly placement milestone
+- **THEN** the session holds nothing of that rise
 
 ### Requirement: HILITE-019 Capture records Hardmode whatever the switch says
 Capture MUST record the Hardmode fifty highlight with its slot and gain (HILITE-014) and the three Hardmode milestones

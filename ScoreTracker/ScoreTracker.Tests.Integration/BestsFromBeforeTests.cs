@@ -76,7 +76,7 @@ public sealed class BestsFromBeforeTests(SqlServerFixture fixture) : IAsyncLifet
         await Scores().UpdateBestAttempt(MixEnum.Phoenix, _players[player], new RecordedPhoenixScore(_chart, PhoenixScore.From(score), isBroken ? null : PhoenixPlate.FairGame, isBroken, on ?? InOctober));
     }
 
-    private EFPhoenixRecordsRepository Scores() => new(fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Mock.Of<IChartRepository>(), new EFXXChartAttemptRepository(fixture.DbContextFactory),
+    private EFPhoenixRecordsRepository Scores() => new(fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Mock.Of<IChartRepository>(), new EFXXChartAttemptRepository(fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())),
         Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(), new PeerScoreStore(fixture.DbContextFactory));
 
     private async Task<WeekView> WeekAsync()

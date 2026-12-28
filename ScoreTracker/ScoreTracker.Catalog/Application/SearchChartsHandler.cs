@@ -1,11 +1,8 @@
 using MediatR;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
-using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -14,42 +11,27 @@ namespace ScoreTracker.Catalog.Application;
 internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, ChartSearchResultPage>,
     IRequestHandler<GetChartListFirstPageQuery, ChartListFirstPage>
 {
-    private readonly IMemoryCache _cache;
     private readonly IChartRepository _charts;
-    private readonly IDateTimeOffsetAccessor _clock;
-    private readonly IChartSkillMetricRepository _metrics;
-    private readonly IChartDifficultyRatingRepository _ratings;
-    private readonly IScoreReader _scores;
-    private readonly IChartScoringLevelRepository _scoringLevels;
-    private readonly ITierListRepository _tierLists;
+    private readonly ChartFactReader _facts;
 
-    public SearchChartsHandler(IChartRepository charts, IChartSkillMetricRepository metrics,
-        ITierListRepository tierLists, IChartScoringLevelRepository scoringLevels,
-        IChartDifficultyRatingRepository ratings, IScoreReader scores, IMemoryCache cache,
-        IDateTimeOffsetAccessor clock)
+    public SearchChartsHandler(IChartRepository charts, ChartFactReader facts)
     {
         _charts = charts;
-        _metrics = metrics;
-        _tierLists = tierLists;
-        _scoringLevels = scoringLevels;
-        _ratings = ratings;
-        _scores = scores;
-        _cache = cache;
-        _clock = clock;
+        _facts = facts;
     }
 
     public async Task<ChartSearchResultPage> Handle(SearchChartsQuery request, CancellationToken cancellationToken)
     {
         var charts = await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken);
-        var metricsByChart = await _metrics.GetMetricsByChart(PiuCenterMetrics.Source, cancellationToken);
-        var bundle = await GetCommunityBundle(request.Mix, cancellationToken);
+        var steps = await _facts.GetSteps(cancellationToken);
+        var community = await _facts.GetCommunity(request.Mix, cancellationToken);
 
-        var projected = charts.Select(c => Project(c, metricsByChart, bundle)).ToList();
+        var projected = charts.Select(c => Project(c, steps(c.Id), community)).ToList();
 
-        IReadOnlyDictionary<Guid, MyRecord>? myRecords = null;
+        IReadOnlyDictionary<Guid, PlayerBest>? myRecords = null;
         if (request.UserId != null)
         {
-            myRecords = await LoadMyRecords(request.Mix, request.UserId.Value, cancellationToken);
+            myRecords = await _facts.GetBests(request.Mix, request.UserId.Value, cancellationToken);
             var records = myRecords;
             projected = projected.Select(r => r with { My = BuildMyState(r, records) }).ToList();
         }
@@ -71,25 +53,22 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
     {
         var search = new SearchChartsQuery { Mix = request.Mix };
         var charts = await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken);
-        var measured = Measured(request.Mix, await GetDifficultySignals(request.Mix, cancellationToken));
-        var rows = charts.Select(c => Project(c, NoMetrics, measured)).ToArray();
+        var measured = Measured(request.Mix, await _facts.GetDifficultySignals(request.Mix, cancellationToken));
+        var rows = charts.Select(c => Project(c, StepFacts.None, measured)).ToArray();
 
         return new ChartListFirstPage(Sort(rows, search).Take(search.PageSize).Select(r => r.Chart).ToArray(),
             rows.Length);
     }
 
-    private static readonly IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>> NoMetrics =
-        new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>();
-
     private static IEnumerable<ChartSearchResult> Filter(IEnumerable<ChartSearchResult> rows,
-        SearchChartsQuery q, IReadOnlyDictionary<Guid, MyRecord>? myRecords)
+        SearchChartsQuery q, IReadOnlyDictionary<Guid, PlayerBest>? myRecords)
     {
         return rows.Where(r => MatchesContent(r, q) && MatchesCommunity(r, q)
                                && (myRecords == null || MatchesUser(r, q, myRecords)));
     }
 
     private static ChartSearchFacetCounts CountFacets(IReadOnlyList<ChartSearchResult> projected,
-        SearchChartsQuery q, IReadOnlyDictionary<Guid, MyRecord>? myRecords)
+        SearchChartsQuery q, IReadOnlyDictionary<Guid, PlayerBest>? myRecords)
     {
         IEnumerable<ChartSearchResult> Without(SearchChartsQuery lifted) =>
             Filter(projected, lifted, myRecords);
@@ -125,41 +104,30 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
     }
 
     private static ChartScoreStateFilter StateOf(ChartSearchResult row,
-        IReadOnlyDictionary<Guid, MyRecord> records)
+        IReadOnlyDictionary<Guid, PlayerBest> records)
     {
         if (!records.TryGetValue(row.Chart.Id, out var record)) return ChartScoreStateFilter.Unplayed;
         return record.Passed ? ChartScoreStateFilter.Passed : ChartScoreStateFilter.Failed;
     }
 
-    private static ChartSearchResult Project(Chart chart,
-        IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>> metricsByChart, CommunityBundle bundle)
+    private static ChartSearchResult Project(Chart chart, StepFacts steps, CommunityFacts community)
     {
         var id = chart.Id;
-        var badges = Array.Empty<ChartBadge>();
-        decimal? nps = null;
-        if (metricsByChart.TryGetValue(id, out var metrics))
-        {
-            badges = metrics
-                .Where(m => m.MetricName.StartsWith(PiuCenterMetrics.Top3Prefix, StringComparison.Ordinal))
-                .Select(m => m.MetricName[PiuCenterMetrics.Top3Prefix.Length..])
-                .OrderBy(k => k, StringComparer.Ordinal)
-                .Select(k => new ChartBadge(k, BadgeLabels.DisplayName(k), BadgeLabels.CategoryFor(k)))
-                .ToArray();
-            nps = metrics.FirstOrDefault(m => m.MetricName == PiuCenterMetrics.Nps)?.Value;
-        }
-
-        var aggregate = bundle.Aggregates.TryGetValue(id, out var agg) ? agg : null;
+        var badges = steps.Picks
+            .Select(k => new ChartBadge(k, BadgeLabels.DisplayName(k), BadgeLabels.CategoryFor(k)))
+            .ToArray();
+        var aggregate = community.Aggregates.TryGetValue(id, out var agg) ? agg : null;
 
         return new ChartSearchResult(
             chart,
             chart.OriginalMix,
             badges,
-            nps,
-            bundle.PassDifficulty.TryGetValue(id, out var pass) ? pass : null,
-            bundle.ScoreDifficulty.TryGetValue(id, out var score) ? score : null,
-            bundle.CommunityVote.TryGetValue(id, out var vote) ? vote : null,
-            bundle.ScoringLevels.TryGetValue(id, out var level) ? level : null,
-            bundle.VoteRatings.TryGetValue(id, out var rating) ? rating : null,
+            steps.Nps,
+            community.PassDifficulty.TryGetValue(id, out var pass) ? pass : null,
+            community.ScoreDifficulty.TryGetValue(id, out var score) ? score : null,
+            community.CommunityVote.TryGetValue(id, out var vote) ? vote : null,
+            community.ScoringLevels.TryGetValue(id, out var level) ? level : null,
+            community.VoteRatings.TryGetValue(id, out var rating) ? rating : null,
             aggregate?.Count ?? 0,
             aggregate?.PgCount ?? 0,
             null);
@@ -173,80 +141,14 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             .ToDictionary(g => g.Key, g => g.Count());
     }
 
-    private sealed record CommunityBundle(
-        IReadOnlyDictionary<Guid, TierListCategory> PassDifficulty,
-        IReadOnlyDictionary<Guid, TierListCategory> ScoreDifficulty,
-        IReadOnlyDictionary<Guid, TierListCategory> CommunityVote,
-        IReadOnlyDictionary<Guid, double> ScoringLevels,
-        IReadOnlyDictionary<Guid, double> VoteRatings,
-        IReadOnlyDictionary<Guid, ChartScoreAggregate> Aggregates);
-
-    private static CommunityBundle Measured(MixEnum mix, IReadOnlyDictionary<Guid, double> signals)
+    private static CommunityFacts Measured(MixEnum mix, IReadOnlyDictionary<Guid, double> signals)
     {
         var noTiers = new Dictionary<Guid, TierListCategory>();
         var noSignals = new Dictionary<Guid, double>();
-        return new CommunityBundle(noTiers, noTiers, noTiers,
+        return new CommunityFacts(noTiers, noTiers, noTiers,
             mix.UsesLegacyScoring() ? noSignals : signals,
             mix.UsesLegacyScoring() ? signals : noSignals,
             new Dictionary<Guid, ChartScoreAggregate>());
-    }
-
-    private async Task<IReadOnlyDictionary<Guid, double>> GetDifficultySignals(MixEnum mix,
-        CancellationToken cancellationToken)
-    {
-        return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartSearch", mix, "DifficultySignals"), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = UntilNextRecompute();
-
-            return mix.UsesLegacyScoring()
-                ? (await _ratings.GetAllChartRatedDifficulties(mix, cancellationToken))
-                .ToDictionary(r => r.ChartId, r => r.Difficulty)
-                : (await _scoringLevels.GetScoringLevels(mix, cancellationToken))
-                .ToDictionary(kv => kv.Key, kv => kv.Value);
-        }))!;
-    }
-
-    private async Task<CommunityBundle> GetCommunityBundle(MixEnum mix, CancellationToken cancellationToken)
-    {
-        return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartSearch", mix, "Community"), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = UntilNextRecompute();
-
-            var aggregates = (await _scores.GetChartScoreAggregates(mix, cancellationToken))
-                .ToDictionary(a => a.ChartId);
-
-            if (mix.UsesLegacyScoring())
-            {
-                var voteTiers = (await _tierLists.GetAllEntries(mix, "Difficulty", cancellationToken))
-                    .ToDictionary(e => e.ChartId, e => e.Category);
-                var voteRatings = await GetDifficultySignals(mix, cancellationToken);
-                return new CommunityBundle(
-                    new Dictionary<Guid, TierListCategory>(),
-                    new Dictionary<Guid, TierListCategory>(),
-                    voteTiers,
-                    new Dictionary<Guid, double>(),
-                    voteRatings,
-                    aggregates);
-            }
-
-            var passTiers = (await _tierLists.GetAllEntries(mix, "Pass Count", cancellationToken))
-                .ToDictionary(e => e.ChartId, e => e.Category);
-            var scoreTiers = (await _tierLists.GetAllEntries(mix, "Scores", cancellationToken))
-                .ToDictionary(e => e.ChartId, e => e.Category);
-            var scoringLevels = await GetDifficultySignals(mix, cancellationToken);
-            return new CommunityBundle(passTiers, scoreTiers,
-                new Dictionary<Guid, TierListCategory>(),
-                scoringLevels,
-                new Dictionary<Guid, double>(),
-                aggregates);
-        }))!;
-    }
-
-    private TimeSpan UntilNextRecompute()
-    {
-        var now = _clock.Now;
-        var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero).AddHours(13);
-        return (now < today ? today : today.AddDays(1)) - now;
     }
 
     private static bool MatchesContent(ChartSearchResult row, SearchChartsQuery q)
@@ -337,33 +239,8 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         return true;
     }
 
-    private sealed record MyRecord(bool Passed, bool IsBroken, int? PhoenixScore, PhoenixLetterGrade? PhoenixGrade,
-        PhoenixPlate? PhoenixPlate, XXLetterGrade? LegacyGrade, int? LegacyScore, DateTimeOffset? RecordedOn,
-        JudgementCounts? Judgements);
-
-    private async Task<IReadOnlyDictionary<Guid, MyRecord>> LoadMyRecords(MixEnum mix, Guid userId,
-        CancellationToken cancellationToken)
-    {
-        var records = new Dictionary<Guid, MyRecord>();
-        if (mix.UsesLegacyScoring())
-            foreach (var attempt in await _scores.GetBestXXAttempts(mix, userId, cancellationToken))
-            {
-                var best = attempt.BestAttempt;
-                if (best == null) continue;
-                records[attempt.Chart.Id] = new MyRecord(!best.IsBroken, best.IsBroken, null, null, null,
-                    best.LetterGrade, best.Score, best.RecordedOn, null);
-            }
-        else
-            foreach (var record in await _scores.GetBestScores(mix, userId, cancellationToken))
-                records[record.ChartId] = new MyRecord(!record.IsBroken, record.IsBroken,
-                    record.Score == null ? null : (int)record.Score.Value, record.Score?.LetterGradeFor(mix),
-                    record.Plate, null, null, record.RecordedDate, record.Judgements);
-
-        return records;
-    }
-
     private static ChartSearchMyState? BuildMyState(ChartSearchResult row,
-        IReadOnlyDictionary<Guid, MyRecord> records)
+        IReadOnlyDictionary<Guid, PlayerBest> records)
     {
         if (!records.TryGetValue(row.Chart.Id, out var record)) return null;
 
@@ -373,7 +250,7 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
     }
 
     private static bool MatchesUser(ChartSearchResult row, SearchChartsQuery q,
-        IReadOnlyDictionary<Guid, MyRecord> records)
+        IReadOnlyDictionary<Guid, PlayerBest> records)
     {
         var hasRecord = records.TryGetValue(row.Chart.Id, out var record);
 

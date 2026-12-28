@@ -29,7 +29,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-010")]
     public void TheHeroRendersEverySectionItHasDataFor()
     {
         var hero = RenderComponent<SessionHero>(p => p.Add(h => h.Breakdown, FullBreakdown()));
@@ -43,7 +42,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-012")]
     public void AnUnflaggedSessionKeepsTheCompactRowsAndNeverPadsWithCards()
     {
         var breakdown = FullBreakdown();
@@ -60,7 +58,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-012")]
     public void APassAndItsLaterUpscoreMergeIntoOneCard()
     {
         var chart = ChartAt(ChartType.Single, 22);
@@ -135,7 +132,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-012")]
     public void ABreakIsNeverAScoreThatMattered()
     {
         var breakChart = ChartAt(ChartType.Single, 26);
@@ -248,7 +244,6 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-007")]
     public void AQuietSessionStillRendersTheCeremonyBand()
     {
         var quiet = FullBreakdown() with
@@ -265,7 +260,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
+    [Trait("Verifies", "BUILTON-001")]
     public void APumbilityGainThatCrossedARungReadsAsALevelUp()
     {
         var breakdown = FullBreakdown();
@@ -288,7 +283,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
+    [Trait("Verifies", "BUILTON-001")]
     public void TheGemTitleOutranksTheLevelStripInItsOwnBatch()
     {
         var breakdown = FullBreakdown();
@@ -314,7 +309,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
+    [Trait("Verifies", "SESSION-027")]
     public void AnOfficialRankImprovementReadsAsABoardMoveNotALamp()
     {
         var breakdown = FullBreakdown();

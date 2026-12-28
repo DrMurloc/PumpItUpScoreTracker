@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.SharedKernel.Caching;
@@ -247,6 +248,7 @@ internal sealed class EFChartRepository : IChartRepository
         if (cache.TryGetValue(chartId, out var chart))
             cache[chartId] = chart with { Id = chartId, NoteCount = noteCount };
         _cache.Remove(MixLevelsCacheKey);
+        _cache.Remove(PqlMix.CacheKey(mix));
     }
 
 
@@ -357,7 +359,10 @@ internal sealed class EFChartRepository : IChartRepository
     public void ClearCache()
     {
         foreach (var mix in Enum.GetValues<MixEnum>())
+        {
             _cache.Remove(ChartCacheKey(MixIds.For(mix), SeasonId.AllTime));
+            _cache.Remove(PqlMix.CacheKey(mix));
+        }
 
         _cache.Remove($"{nameof(EFChartRepository)}_{nameof(GetChartVideoInformation)}");
         _cache.Remove(MixLevelsCacheKey);

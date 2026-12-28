@@ -36,6 +36,7 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
     {
         ComponentFactories.AddStub<ChallengeDialogHost>();
         ComponentFactories.AddStub<NotYetFeatured>();
+        ComponentFactories.AddStub<RecordAScore>();
         Services.AddSingleton(Mock.Of<IUserRepository>());
         Services.AddScoped<ShellContext>().AddScoped<ChartCatalogCache>().AddScoped<CommunityGlowReader>();
         SetRendererInfo(new RendererInfo("Static", false));
