@@ -24,7 +24,7 @@ public static class ShareCardComposer
         PhoenixScore? ExpectedScore,
         double? CurrentPumbility,
         IReadOnlyList<TierListChartCard.CardSkillChip>? Skills,
-        string? BubbleUrl);
+        LitBubble? Bubble);
 
     public static TierListShareCard.Tile Compose(TileFacts f, ShareCardOptions o, MixEnum mix, MixPalette palette)
     {
@@ -77,9 +77,9 @@ public static class ShareCardComposer
 
         return new TierListShareCard.Tile(
             f.Chart.Song.ImagePath.ToString(), gradeUrl, plateUrl, badgeHex,
-            corner, cornerHex, outline, f.BubbleUrl,
+            corner, cornerHex, outline, f.Bubble?.Address,
             o.SongNames ? f.Chart.Song.Name.ToString() : null,
-            scoreLabel, scoreMuted, expectedUrl, glow, chips, CompactMarks: true);
+            scoreLabel, scoreMuted, expectedUrl, glow, chips, CompactMarks: true, BubbleGlowHex: f.Bubble?.Hex);
     }
 
     private static (string? Hex, TileOutline Outline, bool Glow) Boundary(TileFacts f, ShareCardOptions o,

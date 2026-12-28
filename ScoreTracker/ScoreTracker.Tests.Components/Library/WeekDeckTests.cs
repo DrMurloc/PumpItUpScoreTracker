@@ -18,6 +18,8 @@ public sealed class WeekDeckTests : ComponentTestBase
 
     private static readonly DeckKey[] Three = [Otada, new("d21", SampleCharts.IoliteSky) { Players = 1, Sign = PlayerMark.Community }, new("s20", SampleCharts.EightSix)];
 
+    private static readonly GlowingCharts Glowing = new(new HashSet<Guid> { SampleCharts.CapriceOfDjOtada.Id }, new HashSet<Guid> { SampleCharts.IoliteSky.Id });
+
     private readonly CultureInfo _language = CultureInfo.CurrentUICulture;
 
     public WeekDeckTests()
@@ -128,7 +130,8 @@ public sealed class WeekDeckTests : ComponentTestBase
     {
         var ladder = Deck(DeckSize.Ladder, [Otada, new("d21", SampleCharts.IoliteSky), new("s19", SampleCharts.Stager), Together("coop2"), Together("coop3"), new("daily", SampleCharts.EightSix) { Daily = true }]);
 
-        Assert.Equal(["21", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
+        Assert.Equal(["s21", "d21", "s19", "coop2", "coop2", "s20"], Bubbles(ladder));
+        Assert.Equal(("Daily", "--at:3"), (ladder.Find(".daily").TextContent, ladder.Find(".daily").GetAttribute("style")));
         Assert.Equal(["PlayersSingles", "DoublesPlayers"], ladder.FindAll(".side").Select(side => side.TextContent));
         Assert.Equal(["s21 0 s", "d21 0 d", "s19 1 s", "coop2 2 s", "coop3 2 d", "daily 3 d"], Places(ladder));
         Assert.Equal("--lines:4", ladder.Find(".lines").GetAttribute("style"));
@@ -148,8 +151,40 @@ public sealed class WeekDeckTests : ComponentTestBase
         var ladder = RenderComponent<WeekDeck>(p => p.Add(d => d.Deck, "week").Add(d => d.Keys, SampleWeek.KeysOnRise).Add(d => d.Open, SampleWeek.Open).Add(d => d.Size, DeckSize.Ladder).Add(d => d.Mix, MixEnum.Rise));
 
         Assert.Equal("H. DoublesPlayers", ladder.FindAll(".side")[1].TextContent);
-        Assert.Empty(ladder.FindAll(".level[data-word]"));
+        Assert.Empty(ladder.FindAll(".daily"));
         Assert.Contains("d21 6 d", Places(ladder));
+        Assert.Contains("hdb21", Bubbles(ladder));
+    }
+
+    [Theory]
+    [Trait("Verifies", "HMLIST-010")]
+    [Trait("Verifies", "GAMELIB-028")]
+    [InlineData(DeckSize.Reel)]
+    [InlineData(DeckSize.Ladder)]
+    public void ABubbleGlowsRedOrMintInBothSizesAndOnlyOnPhoenix2(DeckSize size)
+    {
+        DeckKey[] keys = [Otada, new("d21", SampleCharts.IoliteSky), new("s20", SampleCharts.EightSix)];
+
+        Assert.Equal(["rare", "held", null], Glows(MixEnum.Phoenix2));
+        Assert.Equal([null, null, null], Glows(MixEnum.Phoenix));
+
+        IEnumerable<string?> Glows(MixEnum mix) => RenderComponent<WeekDeck>(p => p.AddCascadingValue<IBubbleGlows>(Glowing).Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, "s21").Add(d => d.Size, size).Add(d => d.Mix, mix))
+            .FindAll("img.piu-bubble").Select(bubble => bubble.GetAttribute("data-glow"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public void TheTipSaysWhyABubbleGlowsAlsoWhenItsChartIsSwitchedOff()
+    {
+        DeckKey[] keys = [Otada with { Hint = "3,310 to #5" }, new("d21", SampleCharts.IoliteSky) { Off = true }, new("s20", SampleCharts.EightSix)];
+
+        var ladder = RenderComponent<WeekDeck>(p => p.AddCascadingValue<IBubbleGlows>(Glowing).Add(d => d.Deck, "week").Add(d => d.Keys, keys).Add(d => d.Open, "s21").Add(d => d.Size, DeckSize.Ladder).Add(d => d.Mix, MixEnum.Phoenix2));
+
+        Assert.Equal(
+        [
+            "Caprice of DJ Otada · 3,310 to #5 · Almost nobody holds this in a PUMBILITY top 50 — one of this week's Hardmode charts.",
+            "Iolite Sky · One of the most-held charts in this folder's PUMBILITY top 50s.", "8 6"
+        ], ladder.FindAll(".key").Select(key => key.GetAttribute("data-tip")));
     }
 
     [Fact]
@@ -198,6 +233,8 @@ public sealed class WeekDeckTests : ComponentTestBase
     private static DeckKey Together(string id) => new(id, SampleCharts.EightSix with { Type = ChartType.CoOp, Level = 2 });
 
     private static string[] Places(IRenderedFragment ladder) => ladder.FindAll(".key").Select(key => $"{key.GetAttribute("data-key")} {key.GetAttribute("style")!["--at:".Length..]} {key.GetAttribute("data-t")}").ToArray();
+
+    private static string[] Bubbles(IRenderedFragment ladder) => ladder.FindAll(".key > img.piu-bubble").Select(bubble => Path.GetFileNameWithoutExtension(bubble.GetAttribute("src")!)).ToArray();
 
     private static string Parted(IRenderedFragment deck, string part)
     {

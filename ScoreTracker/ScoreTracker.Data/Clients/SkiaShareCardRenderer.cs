@@ -245,8 +245,9 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             var bubbleWidth = art.Bubble.Height == 0
                 ? BubbleHeight
                 : BubbleHeight * (float)art.Bubble.Width / art.Bubble.Height;
+            using var glow = BubbleLight.Around(tile.BubbleGlowHex, BubbleHeight);
             canvas.DrawBitmap(art.Bubble,
-                SKRect.Create(jacketRect.Left + 4, jacketRect.Top + 4, bubbleWidth, BubbleHeight));
+                SKRect.Create(jacketRect.Left + 4, jacketRect.Top + 4, bubbleWidth, BubbleHeight), glow);
         }
 
         if (tile.CompactMarks) DrawCompactMarks(canvas, card, tile, art, jacketRect);

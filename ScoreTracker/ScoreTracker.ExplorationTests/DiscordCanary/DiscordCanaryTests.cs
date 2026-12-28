@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Discord;
 using Discord.Rest;
 using Microsoft.Extensions.Configuration;
@@ -14,6 +15,8 @@ namespace ScoreTracker.ExplorationTests.DiscordCanary;
 [ExcludeFromCodeCoverage]
 public sealed class DiscordCanaryTests
 {
+    internal static GlowingStepballs Glowing => new(new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), new HttpClient(), NullLogger<GlowingStepballs>.Instance);
+
     private static readonly Lazy<IConfigurationRoot> Configuration = new(() =>
         new ConfigurationBuilder()
             .AddUserSecrets<DiscordCanaryTests>(optional: true)
@@ -39,7 +42,7 @@ public sealed class DiscordCanaryTests
     {
         var marker = $"canary {Guid.NewGuid():N}";
         using var bot = new DiscordBotClient(NullLogger<DiscordBotClient>.Instance,
-            Options.Create(new DiscordConfiguration { BotToken = Token!, RichScoreMessages = true }));
+            Options.Create(new DiscordConfiguration { BotToken = Token!, RichScoreMessages = true }), DiscordCanaryTests.Glowing);
         await bot.Start();
         var ready = new TaskCompletionSource();
         bot.WhenReady(() =>

@@ -318,6 +318,28 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await ExpectAddressAsync("/Charts/phoenix-2/gargoyle/d20");
     }
 
+    [Theory]
+    [Trait("Verifies", "HMLIST-010")]
+    [Trait("Verifies", "HMLIST-011")]
+    [InlineData("/Titles", new[] { "", "rare", "held" }, new[] { 0, 3, 3 })]
+    [InlineData("/Titles?visitor", new[] { "", "rare", "held" }, new[] { 0, 3, 3 })]
+    [InlineData("/Titles?unlit", new[] { "", "", "" }, new[] { 0, 0, 0 })]
+    public async Task ABallGlowsUnlessThePlayerSwitchedItOff(string address, string[] glows, int[] shadows)
+    {
+        await OpenAsync(address);
+        await Page.RouteAsync("**/Search/Songs/**", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            ContentType = "application/json",
+            Body = """[{"name":"Example Song","korean":null,"artist":"Nobody","picture":"https://piu.test/song.png","to":"/Charts/phoenix-2/example-song","charts":"s20 s21:s21:rare d22:d22:held"}]"""
+        }));
+        await TypeAsync("example song");
+
+        Assert.Equal(["S20", "S21", "D22"], await BallsAsync(Marked));
+        Assert.Equal(glows, await Marked.Locator(".sh-ball img").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.dataset.glow ?? '')"));
+        Assert.Equal(shadows, await Marked.Locator(".sh-ball img").EvaluateAllAsync<int[]>("balls => balls.map(ball => (getComputedStyle(ball).filter.match(/drop-shadow/g) ?? []).length)"));
+        Assert.Equal(glows[1].Length > 0, (await Marked.Locator(".sh-ball").Nth(1).InnerHTMLAsync()).Contains("Almost nobody holds this", StringComparison.Ordinal));
+    }
+
     [Fact]
     [Trait("Verifies", "SEARCH-019")]
     public async Task AChartThatHasNoBallIsWrittenOut()

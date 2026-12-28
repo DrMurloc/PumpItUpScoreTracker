@@ -257,7 +257,7 @@
 
     private RowTracks Tracks => new()
     {
-        Columns = _columns, Sorted = _sorted, Bubble = _all.Max(item => Bubble.Of(item.Chart, item.Mix).RowWidth),
+        Columns = _columns, Sorted = _sorted, Bubble = _all.Max(item => Bubble.RowWidthOf(item.Chart, item.Mix)),
         HasMarks = _hasMarks, HasScores = HasScores, HasWorth = HasWorth, HasButtons = OnOpen.HasDelegate || OnToDo.HasDelegate, HasEndOfItsOwn = Actions != null
     };
 

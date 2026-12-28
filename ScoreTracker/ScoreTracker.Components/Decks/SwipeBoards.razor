@@ -9,7 +9,7 @@
     <div class="table">
         @foreach (var key in Keys)
         {
-            <div @key="key.Id" @attributes="Marks(key)" class="lies" role="tabpanel" id="@($"{Deck}-{key.Id}")" aria-label="@($"{key.NameIn(L)}, {Bubble.Of(key.Chart, key.Chart.Mix).Aloud(L)}")" data-key="@key.Id" data-pos="@PlaceOf(key)" data-bleeds="@((PlaceOf(key) is "before" or "after").When())">@ChildContent?.Invoke(key)</div>
+            <div @key="key.Id" @attributes="Marks(key)" class="lies" role="tabpanel" id="@($"{Deck}-{key.Id}")" aria-label="@($"{key.NameIn(L)}, {Bubble.AloudOf(key.Chart, key.Chart.Mix, L)}")" data-key="@key.Id" data-pos="@PlaceOf(key)" data-bleeds="@((PlaceOf(key) is "before" or "after").When())">@ChildContent?.Invoke(key)</div>
         }
     </div>
     <span class="piu-hide" role="status"></span>

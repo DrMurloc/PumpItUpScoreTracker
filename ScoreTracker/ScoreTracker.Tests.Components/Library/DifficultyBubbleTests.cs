@@ -79,15 +79,63 @@ public sealed class DifficultyBubbleTests : ComponentTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "HMLIST-010")]
     [InlineData(MixEnum.Phoenix2, false, "rare")]
     [InlineData(MixEnum.Phoenix, false, null)]
     [InlineData(MixEnum.RiseArcade, false, null)]
-    [InlineData(MixEnum.Phoenix2, true, null)]
-    public void ItGlowsWhereTheMixHasHardmodeAndNeverWhenItIsOff(MixEnum mix, bool off, string? glow)
+    [InlineData(MixEnum.Phoenix2, true, "rare")]
+    public void AChartsGlowsWhereTheMixHasHardmodeAlsoWhenItIsOff(MixEnum mix, bool off, string? glow)
     {
-        var drawn = RenderComponent<DifficultyBubble>(p => p.Add(b => b.Type, ChartType.Single).Add(b => b.Level, 22).Add(b => b.Mix, mix).Add(b => b.Glow, BubbleGlow.Rare).Add(b => b.Off, off)).Find("img");
+        var drawn = RenderComponent<DifficultyBubble>(p => p.AddCascadingValue<IBubbleGlows>(GlowingCharts.Only(SampleCharts.See.Id, BubbleGlow.Rare)).Add(b => b.Chart, SampleCharts.See).Add(b => b.Mix, mix).Add(b => b.Off, off)).Find("img");
 
         Assert.Equal((glow, off), (drawn.GetAttribute("data-glow"), drawn.HasAttribute("data-off")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public void ItsTipSaysWhyItGlowsAndOneThatDoesNotHasNone()
+    {
+        Assert.Equal("Almost nobody holds this in a PUMBILITY top 50 — one of this week's Hardmode charts.", TipOf(BubbleGlow.Rare));
+        Assert.Equal("One of the most-held charts in this folder's PUMBILITY top 50s.", TipOf(BubbleGlow.Held));
+        Assert.Null(TipOf(BubbleGlow.None));
+
+        string? TipOf(BubbleGlow glow) => RenderComponent<DifficultyBubble>(p => p.AddCascadingValue<IBubbleGlows>(GlowingCharts.Only(SampleCharts.See.Id, glow)).Add(b => b.Chart, SampleCharts.See).Add(b => b.Mix, MixEnum.Phoenix2)).Find("img").GetAttribute("data-tip");
+    }
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public void EveryPartThatDrawsAChartLetsItsBubbleGlowWithoutBeingTold()
+    {
+        Renderer.SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", true));
+        var chart = SampleCharts.See;
+        var item = new ChartItem(chart, MixEnum.Phoenix2);
+
+        AssertGlows<ChartCard>(("Item", item));
+        AssertGlows<ChartTile>(("Item", item));
+        AssertGlows<ChartRow>(("Item", item));
+        AssertGlows<ChartName>(("Chart", chart), ("Mix", MixEnum.Phoenix2));
+        AssertGlows<OpenBoard>(("Chart", chart));
+        AssertGlows<WeekDeck>(("Deck", "week"), ("Keys", new[] { new DeckKey("s22", chart) }), ("Open", "s22"), ("Mix", MixEnum.Phoenix2));
+        AssertGlows<WeekDeck>(("Deck", "week"), ("Keys", new[] { new DeckKey("s22", chart) }), ("Open", "s22"), ("Mix", MixEnum.Phoenix2), ("Size", DeckSize.Ladder));
+        AssertGlows<TitleLadder>(("Name", "GIMMICK"), ("Steps", new[] { new TitleStep("Lv.1", StepState.Working) { Chart = chart } }), ("Mix", MixEnum.Phoenix2));
+        AssertGlows<NewsRow>(("Player", SamplePlayers.Twistr), ("At", SampleOpenBoard.Week[1].At), ("Entries", new[] { new NewsEntry(chart, SampleOpenBoard.Week[1].Score, "#") { Place = 2, Of = 12 } }));
+
+        void AssertGlows<T>(params (string Name, object Value)[] settings) where T : Microsoft.AspNetCore.Components.IComponent
+        {
+            var drawn = Render(builder =>
+            {
+                builder.OpenComponent<Microsoft.AspNetCore.Components.CascadingValue<IBubbleGlows>>(0);
+                builder.AddComponentParameter(1, "Value", GlowingCharts.Only(chart.Id, BubbleGlow.Rare));
+                builder.AddComponentParameter(2, "ChildContent", (Microsoft.AspNetCore.Components.RenderFragment)(inside =>
+                {
+                    inside.OpenComponent<T>(0);
+                    foreach (var (name, value) in settings) inside.AddComponentParameter(1, name, value);
+                    inside.CloseComponent();
+                }));
+                builder.CloseComponent();
+            });
+            Assert.True(drawn.FindAll("img.piu-bubble").Count > 0 && drawn.FindAll("img.piu-bubble").All(bubble => bubble.GetAttribute("data-glow") == "rare"), typeof(T).Name);
+        }
     }
 
     [Fact]

@@ -19,6 +19,7 @@ using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Events;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
@@ -1745,6 +1746,28 @@ public sealed class CommunitySagaTests
 
     [Fact]
     [Trait("Verifies", "CARD-016")]
+    [Trait("Verifies", "HMLIST-010")]
+    public async Task AFoldersBubbleOnTheCardStandsForNoChartSoItCannotGlow()
+    {
+        var userId = Guid.NewGuid();
+        var chart = new ChartBuilder().WithMix(MixEnum.Phoenix2).WithSongName("Conflict").WithType(ChartType.Single).WithLevel(21).Build();
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(MixEnum.Phoenix2, userId, new[] { chart }, score: 950000);
+
+        await ctx.Saga.Consume(BuildContext(CapturedEvent(userId, MixEnum.Phoenix2, null, (chart.Id, true, HighlightFlags.None))));
+
+        ctx.Bot.Verify(b => b.SendRichMessages(
+            It.Is<IEnumerable<RichBotMessage>>(msgs =>
+                msgs.Single().Blocks.OfType<RichBotText>().Any(t => t.Markdown.Contains("#DIFFICULTY|S21# 1/1"))
+                && msgs.Single().Blocks.OfType<RichBotSection>().Any(s => s.Markdown.StartsWith($"#DIFFICULTY|S21|{chart.Id:N}# [Conflict]"))),
+            It.IsAny<IEnumerable<ulong>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CARD-016")]
     [Trait("Verifies", "GHOST-003")]
     public async Task AGhostChartsPassIsOnTheCardAndInNoFolder()
     {
@@ -1803,7 +1826,7 @@ public sealed class CommunitySagaTests
                 .ToArray())));
 
         var card = Assert.Single(sent);
-        var rows = card.Blocks.OfType<RichBotSection>().Select(s => s.Markdown).ToArray();
+        var rows = card.Blocks.OfType<RichBotSection>().Select(s => EmojiTokens.WithoutTheCharts(s.Markdown)).ToArray();
         Assert.Equal(5, rows.Length);
         Assert.StartsWith($"{passed} [Conflict]", rows[0]);
         Assert.StartsWith($"{upscored} [Conflict]", rows[1]);

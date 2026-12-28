@@ -1,3 +1,4 @@
+using ScoreTracker.Components;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,7 +31,7 @@ public sealed class SearchSongTests
         };
 
         var songs = SearchSong.From(charts,
-            new Dictionary<Name, Name> { ["Gargoyle"] = "가고일", ["1949"] = "1949" });
+            new Dictionary<Name, Name> { ["Gargoyle"] = "가고일", ["1949"] = "1949" }, GlowingCharts.None);
 
         Assert.Equal(new[]
         {
@@ -45,14 +46,24 @@ public sealed class SearchSongTests
     {
         Assert.Equal("s15 hd22", Assert.Single(SearchSong.From(
             new[] { Chart(MixEnum.Rise, ChartType.HalfDouble, 22), Chart(MixEnum.Rise, ChartType.Single, 15) },
-            NoKoreanNames)).Charts);
+            NoKoreanNames, GlowingCharts.None)).Charts);
         Assert.Equal("s6:hard-6 s9:another-hard-9 d7:freestyle-7", Assert.Single(SearchSong.From(
             new[]
             {
                 Chart(MixEnum.Extra, ChartType.Double, 7, LegacySlot.Freestyle),
                 Chart(MixEnum.Extra, ChartType.Single, 9, LegacySlot.AnotherHard),
                 Chart(MixEnum.Extra, ChartType.Single, 6, LegacySlot.Hard)
-            }, NoKoreanNames)).Charts);
+            }, NoKoreanNames, GlowingCharts.None)).Charts);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public void AChartThatGlowsSaysSoBehindItsAddress()
+    {
+        var (rare, held) = (Chart(MixEnum.Phoenix2, ChartType.Single, 22), Chart(MixEnum.Phoenix2, ChartType.Double, 21));
+
+        Assert.Equal("s15 s22:s22:rare d21:d21:held", Assert.Single(SearchSong.From([Chart(MixEnum.Phoenix2, ChartType.Single, 15), rare, held], NoKoreanNames,
+            new GlowingCharts(new HashSet<Guid> { rare.Id }, new HashSet<Guid> { held.Id }))).Charts);
     }
 
     [Fact]
@@ -63,16 +74,16 @@ public sealed class SearchSongTests
         {
             Chart(MixEnum.Rise, ChartType.HalfDouble, 22) with { IsGhost = true }, Chart(MixEnum.Rise, ChartType.HalfDouble, 22),
             Chart(MixEnum.Rise, ChartType.Single, 21), Chart(MixEnum.Rise, ChartType.Single, 19) with { IsGhost = true }
-        }, NoKoreanNames)).Charts);
+        }, NoKoreanNames, GlowingCharts.None)).Charts);
         Assert.Equal("~s6:hard-6", Assert.Single(SearchSong.From(
             new[] { Chart(MixEnum.Extra, ChartType.Single, 6, LegacySlot.Hard) with { IsGhost = true } },
-            NoKoreanNames)).Charts);
+            NoKoreanNames, GlowingCharts.None)).Charts);
     }
 
     [Fact]
     public void NoTwoSongsOfPhoenixTwoShareAnAddress()
     {
-        var songs = SearchSong.From(PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2), PhoenixTwoSongs.KoreanNames);
+        var songs = SearchSong.From(PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2), PhoenixTwoSongs.KoreanNames, GlowingCharts.None);
 
         Assert.Equal(686, songs.Select(s => s.To).Distinct().Count());
     }

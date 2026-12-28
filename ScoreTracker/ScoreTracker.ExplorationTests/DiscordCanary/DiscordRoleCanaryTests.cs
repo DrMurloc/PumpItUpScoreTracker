@@ -106,7 +106,7 @@ public sealed class DiscordRoleCanaryTests
     private static async Task<DiscordBotClient> Connect()
     {
         var bot = new DiscordBotClient(NullLogger<DiscordBotClient>.Instance,
-            Options.Create(new DiscordConfiguration { BotToken = Token!, RichScoreMessages = true }));
+            Options.Create(new DiscordConfiguration { BotToken = Token!, RichScoreMessages = true }), DiscordCanaryTests.Glowing);
         await bot.Start();
         var ready = new TaskCompletionSource();
         bot.WhenReady(() =>

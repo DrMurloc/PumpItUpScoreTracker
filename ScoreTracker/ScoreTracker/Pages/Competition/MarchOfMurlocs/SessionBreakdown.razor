@@ -119,6 +119,7 @@ else
                              OffersPumbility="true" HideListBoundaries="true" CornerLabel="@L["Session points"]"
                              SampleBuilder="BuildSampleCard" OnDownload="DownloadImage" FileName="@FileName"></ShareCardSettingsDialog>
 }
+@inject DifficultyGlow DifficultyGlow
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
@@ -194,11 +195,11 @@ else
         _detailsOpen = true;
     }
 
-    private Task<TierListShareCard?> BuildSampleCard(ShareCardOptions options)
+    private async Task<TierListShareCard?> BuildSampleCard(ShareCardOptions options)
     {
-        return Task.FromResult(_view == null
+        return _view == null
             ? null
-            : MoMShareCardComposer.Sample(_view, options, MixThemes.PaletteFor(_view.Mix), Date, L));
+            : MoMShareCardComposer.Sample(_view, options, MixThemes.PaletteFor(_view.Mix), Date, L, await DifficultyGlow.EndsShownOn(_view.Mix));
     }
 
     private async Task DownloadImage(ShareCardDownloadRequest request)
@@ -206,7 +207,7 @@ else
         if (_view == null) return;
         try
         {
-            var card = MoMShareCardComposer.Compose(_view, request.Options, MixThemes.PaletteFor(_view.Mix), Date, L);
+            var card = MoMShareCardComposer.Compose(_view, request.Options, MixThemes.PaletteFor(_view.Mix), Date, L, await DifficultyGlow.EndsShownOn(_view.Mix, request.Token));
             var urls = ShareCardArt.CollectUrls(card);
             var done = 0;
             request.Progress(new ShareCardFetchProgress(0, urls.Count, false));

@@ -18,6 +18,7 @@ using ScoreTracker.Communities.Contracts.Commands;
 using ScoreTracker.Communities.Contracts.Queries;
 using MassTransit;
 using ScoreTracker.Communities.Domain;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -493,7 +494,7 @@ public sealed class BotCommandSagaTests
 
         Assert.NotNull(reply.Card);
         Assert.Contains("Ugly Dee", reply.Card!.Header!.Markdown);
-        var rows = reply.Card.Blocks.OfType<RichBotText>().First().Markdown;
+        var rows = EmojiTokens.WithoutTheCharts(reply.Card.Blocks.OfType<RichBotText>().First().Markdown);
         Assert.Contains("#DIFFICULTY|S20#", rows);
         Assert.Contains("#DIFFICULTY|D21#", rows);
         Assert.Contains("/Chart/", rows);

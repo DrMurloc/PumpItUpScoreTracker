@@ -1,5 +1,5 @@
 @using ScoreTracker.Components.Theming
-<ScoreTracker.Components.DifficultyBubble Chart="Shown.Chart" Mix="Mix" Glow="@(Account.Answers.ShowsDifficultyGlow ? Shown.Glow : BubbleGlow.None)" />
+<CascadingValue Value="Account.Answers.ShowsDifficultyGlow ? GlowingCharts.Only(Shown.Chart.Id, Shown.Glow) : GlowingCharts.None"><ScoreTracker.Components.DifficultyBubble Chart="Shown.Chart" Mix="Mix" /></CascadingValue>
 <Jacket Song="Shown.Chart.Song" Size="ArtSize.Row" />
 <span class="name" translate="no">@Shown.Chart.Song.Name</span>
 <OwnScore Plain="true" ShowPlace="true" Chart="Shown.Chart" Score="new ScoreEntry(Shown.Score, Shown.Plate)" Mix="Mix" Colors="Account.Answers.ScoreColors.Colors" Standing="Place" />

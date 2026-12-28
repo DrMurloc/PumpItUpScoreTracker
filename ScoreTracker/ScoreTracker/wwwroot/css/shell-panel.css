@@ -668,7 +668,7 @@ details details > .sh-choice:not(summary) {
 }
 
 :is(.sh-slot, .sh-ball) > .piu-bubble {
-    filter: none;
+    filter: var(--halo, none);
 }
 
 .sh-title {

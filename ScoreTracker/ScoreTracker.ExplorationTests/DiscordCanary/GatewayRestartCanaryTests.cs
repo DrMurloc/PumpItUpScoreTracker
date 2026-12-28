@@ -21,7 +21,7 @@ public sealed class GatewayRestartCanaryTests
             Options.Create(new DiscordConfiguration
             {
                 BotToken = DiscordCanaryTests.CanaryToken!, RichScoreMessages = true
-            }));
+            }), DiscordCanaryTests.Glowing);
         Assert.Equal(BotGatewayStatus.NotStarted, bot.Status);
 
         await bot.Start();

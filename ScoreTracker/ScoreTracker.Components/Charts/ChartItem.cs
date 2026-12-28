@@ -30,9 +30,6 @@ public sealed record ChartItem([property: Says("Which chart.")] Chart Chart, [pr
     [Says("Every badge it should show, core ones first. A card never cuts them: which are worth showing is decided where they’re made.")]
     public IReadOnlyList<Skill> Skills { get; init; } = [];
 
-    [Says("The light around its bubble, on Phoenix 2.")]
-    public BubbleGlow Glow { get; init; }
-
     [Says("The outline and the check.")]
     public bool Picked { get; init; }
 

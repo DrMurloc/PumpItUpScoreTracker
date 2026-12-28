@@ -9,6 +9,7 @@ function initialize() {
     var CONST = JSON.parse(constantsBlock.textContent);
     var MIX = page.getAttribute('data-sc-mix');
     var OTHER_MIX = MIX === 'Phoenix2' ? 'Phoenix' : 'Phoenix2';
+    var GLOWS = { rare: ' bubble-hardmode', held: ' bubble-easy' };
     var lang = document.documentElement.lang || undefined;
 
     var engine = createScoreBreakdown(CONST, MIX, lang);
@@ -232,7 +233,7 @@ function initialize() {
                 return '<tr data-sc-play="' + play.index + '" tabindex="0">' +
                     '<td><img class="sc-jk" src="' + esc(play.jacket) + '" alt="" loading="lazy"></td>' +
                     '<td>' + (play.bubble
-                        ? '<img class="sc-bub" src="' + esc(play.bubble) + '" alt="' + esc(play.difficulty) + '" loading="lazy">'
+                        ? '<img class="sc-bub' + (GLOWS[play.glow] || '') + '"' + (play.why ? ' title="' + esc(play.why) + '"' : '') + ' src="' + esc(play.bubble) + '" alt="' + esc(play.difficulty) + '" loading="lazy">'
                         : '<span class="sc-bubtext">' + esc(play.difficulty) + '</span>') + '</td>' +
                     '<td class="sc-pt-name">' + esc(play.song) + '</td>' +
                     '<td class="sc-pt-j">' +

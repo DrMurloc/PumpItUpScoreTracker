@@ -16,7 +16,7 @@
             @foreach (var key in Keys)
             {
                 <button @key="key.Id" @attributes="Marks(key)" type="button" role="tab" class="key" data-key="@key.Id" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)">
-                    @Aloud(key)<span class="pic" aria-hidden="true">@GameMarks.Slice(key.Chart.Song, true)@Bubble.Of(key.Chart, Mix).Drawn(L)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span>@Facts(key, facts => Around(facts.PlayersIn(L), facts.Number))</span>
+                    @Aloud(key)<span class="pic" aria-hidden="true">@GameMarks.Slice(key.Chart.Song, true)@BubbleOf(key)<span class="top">@if (key.Daily) {<b class="day">@Daily</b>}@Yours(key)</span>@Facts(key, facts => Around(facts.PlayersIn(L), facts.Number))</span>
                 </button>
             }
         </div>
@@ -29,15 +29,15 @@ else
         <div class="lines" role="tablist" aria-label="@L["The week’s charts"]" style="@($"--lines:{_ladder.Height}")">
             <span class="side" data-t="s" aria-hidden="true"><span class="many">@L["Players"]</span>@L["Singles"]</span>
             <span class="side" data-t="d" aria-hidden="true">@DoublesHere<span class="many">@L["Players"]</span></span>
-            @foreach (var level in _ladder.Levels)
+            @if (_ladder.DayAt is { } day)
             {
-                <span class="level" aria-hidden="true" data-word="@level.Word" style="@($"--at:{level.At}")">@WordsOf(level)</span>
+                <span class="daily" aria-hidden="true" style="@($"--at:{day}")">@L["Weekly Charts: Daily"]</span>
             }
             @foreach (var key in Keys)
             {
                 var (at, isLeft) = _ladder.PlaceOf(key);
                 <button @key="key.Id" @attributes="Marks(key)" type="button" role="tab" class="key" data-key="@key.Id" data-t="@(isLeft ? "s" : "d")" aria-selected="@SelectedOf(key.Id)" tabindex="@StopOf(key.Id)" style="@($"--at:{at}")">
-                    @Aloud(key)@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true">@NameOf(key)@UnderItsName(key)</span>@Yours(key)@Facts(key, facts => @<text>@facts.Number</text>)
+                    @Aloud(key)@BubbleOf(key)@GameMarks.Slice(key.Chart.Song, false)<span class="name" aria-hidden="true">@NameOf(key)@UnderItsName(key)</span>@Yours(key)@Facts(key, facts => @<text>@facts.Number</text>)
                 </button>
             }
             <i class="cursor" aria-hidden="true"></i>
@@ -53,9 +53,13 @@ else
     private const char Blank = '\u00a0';
 
     private LadderLines _ladder = new([]);
+    private IReadOnlyDictionary<string, BubbleGlow> _glows = new Dictionary<string, BubbleGlow>();
+
+    [CascadingParameter]
+    private IBubbleGlows? Glows { get; set; }
 
     [Parameter]
-    [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level that has a chart, Singles on its left and Doubles on its right.")]
+    [Says("`Reel` is a row of jackets under a thumb, the open one in the middle. `Ladder` has a line for each level that has a chart, Singles on its left and Doubles on its right, with their bubbles in the middle.")]
     public DeckSize Size { get; set; }
 
     [Parameter]
@@ -69,16 +73,20 @@ else
 
     protected override void OnParametersSet() => _ladder = new LadderLines(Size == DeckSize.Ladder ? Keys : []);
 
+    protected override async Task OnParametersSetAsync()
+    {
+        var glows = new Dictionary<string, BubbleGlow>();
+        foreach (var key in Keys) glows[key.Id] = await Glows.OfAsync(key.Chart, Mix);
+        _glows = glows;
+    }
+
     private string DoublesHere => ChartTypeCategory.Double.TypeOn(Mix) == ChartType.HalfDouble ? L["Weekly Charts: H. Doubles"] : L["Doubles"];
 
-    private string WordsOf(LadderLevel level) => level.Word switch
-    {
-        LadderLines.CoOp => L["Recap: Co-op"],
-        LadderLines.Day => L["Weekly Charts: Daily"],
-        _ => $"{level.Number}"
-    };
+    private RenderFragment BubbleOf(DeckKey key) => Bubble.Of(key.Chart, Mix, GlowOf(key)).Drawn(L);
 
-    private string TipOf(DeckKey key) => string.Join(" · ", new[] { Letters.WithBreaks(key.Chart.Song.Name.ToString()), key.Hint }.OfType<string>());
+    private BubbleGlow GlowOf(DeckKey key) => _glows.GetValueOrDefault(key.Id);
+
+    private string TipOf(DeckKey key) => string.Join(" · ", new[] { Letters.WithBreaks(key.Chart.Song.Name.ToString()), key.Hint, GlowOf(key).Reason(L) }.OfType<string>());
 
     private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group =>
     {

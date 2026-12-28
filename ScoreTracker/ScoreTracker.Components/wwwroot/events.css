@@ -16,7 +16,7 @@
 .piu-drawn>.fate>.piu-icon{width:78%;height:78%}
 .piu-drawn[data-fate=protected] .fate{color:var(--mix-primary)}
 .piu-drawn[data-fate=protected]>.piu-tile{box-shadow:0 0 0 2px var(--mix-primary)}
-.piu-drawn[data-fate=vetoed] :is(.art,.piu-jacket,.piu-bubble){filter:grayscale(1) brightness(.62)}
+.piu-drawn[data-fate=vetoed] :is(.art,.piu-jacket,.piu-bubble){filter:grayscale(1) brightness(.62) var(--halo,)}
 .piu-drawn[data-fate=vetoed] :is(.called,.name){color:var(--mix-ink-muted)}
 .piu-drawn>.dots{position:absolute;z-index:4;top:0;right:0}
 .piu-drawn[data-look=tile]>.dots>.piu-iconbtn{--pill:color-mix(in srgb,var(--mix-bg) 66%,transparent);width:2.75rem;height:2.5rem;padding:.375rem .375rem 0 0;place-items:start end;border:0;border-radius:var(--round-3);background:none;color:var(--mix-ink)}

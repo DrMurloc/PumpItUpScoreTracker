@@ -66,7 +66,7 @@ else
     protected override void OnParametersSet() => _state = Item.News().FirstOrDefault();
 
     private RenderFragment Inside => @<text>
-        <div class="cover">@GameMarks.Cover(Item.Chart.Song)@((Bubble.Of(Item.Chart, Item.Mix) with { Glow = Item.Glow, IsOff = Item.Off }).Drawn(L))@if (Corner != null) {<span class="corner">@Corner</span>}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</div>
+        <div class="cover">@GameMarks.Cover(Item.Chart.Song)@ChartBubble.Of(Item.Chart, Item.Mix, Item.Off)@if (Corner != null) {<span class="corner">@Corner</span>}@if (Item.Picked) {<span class="pick">@IconArt.Draw(IconName.Done)</span>}</div>
         <div class="over" data-bare="@((!HasLine).When())">
             @if (OnOpen.HasDelegate)
             {

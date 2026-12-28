@@ -196,7 +196,8 @@ the ladder MUST NOT press what it lies on when it lifts, and MUST leave no frame
 
 ### Requirement: GAMELIB-028 A deck is a reel or a ladder by its width alone
 A deck MUST be a reel, with bars over it, on a page under 600 pixels wide, and from 600 a ladder with a line for each
-level that has a chart, and none for a level without one. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
+level that has a chart, and none for a level without one. Both MUST say the same about every chart, its difficulty
+bubble and the bubble's glow included, and with a group of people picked the places and numbers in a deck, of
 a week's charts or of a month's boards, MUST be the group's. A change of width MUST keep the open chart and MUST NOT
 load anything.
 
@@ -227,8 +228,9 @@ the same color. With a group picked only the group's players MUST count.
 - **THEN** nothing glows
 
 ### Requirement: GAMELIB-019 A chart that is switched off steps back and stays
-A chart its page switches off MUST stay in the deck, as a narrow spine in the reel and dark in the ladder. The bars, a
-swipe and the arrow keys MUST pass it by, and a press MUST still open it.
+A chart its page switches off MUST stay in the deck, as a narrow spine in the reel and dark in the ladder, its bubble
+grey and with its glow (see HMLIST-010). The bars, a swipe and the arrow keys MUST pass it by, and a press MUST still
+open it.
 
 #### Scenario: swiping past it
 - **GIVEN** Stardream D16 is switched off, between Tropicanic S16 and Ghost Bloody Train S15

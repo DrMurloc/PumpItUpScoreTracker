@@ -216,7 +216,7 @@ there is one, the byline in a box at the right; then each section, named in its 
 the list's order; then the legend; then a footer with the address of the page the picture came from and a QR code of
 that address. A title too long for its room MUST shrink before it is cut short with "…", and never run under the
 byline. A tier list's header MUST carry the folder's difficulty bubble and its cards none; every other surface's cards
-MUST each carry their own, except a chart the page shows with no bubble art.
+MUST each carry their own, with its glow (see HMLIST-010), except a chart the page shows with no bubble art.
 
 #### Scenario: a section of thirteen charts
 - **GIVEN** a tier list section holds thirteen charts

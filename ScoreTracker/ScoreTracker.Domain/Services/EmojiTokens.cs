@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -5,6 +6,8 @@ namespace ScoreTracker.Domain.Services;
 
 public static class EmojiTokens
 {
+    private static readonly Regex WhichChart = new(@"(#DIFFICULTY\|[A-Za-z]+\d+)\|[0-9a-f]{32}#", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     public static string LetterGrade(MixEnum mix, PhoenixLetterGrade grade, bool isBroken)
     {
         return $"#LETTERGRADE|{ArtSet(mix)}{grade}|{isBroken}#";
@@ -24,7 +27,19 @@ public static class EmojiTokens
     {
         return chart.Type == ChartType.HalfDouble && MixProfiles.For(chart.Mix).ChartTypes.Contains(ChartType.Double)
             ? chart.DifficultyString
-            : $"#DIFFICULTY|{chart.DifficultyString}#";
+            : chart.Mix.HasHardmode()
+                ? $"#DIFFICULTY|{chart.DifficultyString}|{chart.Id:N}#"
+                : $"#DIFFICULTY|{chart.DifficultyString}#";
+    }
+
+    public static string FolderOf(Chart chart)
+    {
+        return WithoutTheCharts(Difficulty(chart));
+    }
+
+    public static string WithoutTheCharts(string markdown)
+    {
+        return WhichChart.Replace(markdown, "$1#");
     }
 
     private static string ArtSet(MixEnum mix)

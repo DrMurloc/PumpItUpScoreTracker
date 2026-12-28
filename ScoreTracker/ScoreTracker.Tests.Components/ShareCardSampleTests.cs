@@ -1,3 +1,4 @@
+using ScoreTracker.Components;
 using System;
 using System.Linq;
 using ScoreTracker.SharedKernel.Enums;
@@ -94,9 +95,9 @@ public sealed class ShareCardSampleTests
         var chips = new[] { new TierListChartCard.CardSkillChip("Twists", "badgecat-twists", null, IsIdentity: true) };
         var charts = Charts(1);
 
-        var facts = ShareCardSample.Facts(charts, MixEnum.Phoenix, _ => chips, c => $"bubble:{c.Song.Name}");
+        var facts = ShareCardSample.Facts(charts, MixEnum.Phoenix, _ => chips, c => new LitBubble($"bubble:{c.Song.Name}", BubbleGlow.Rare));
 
         Assert.Same(chips, facts[0].Skills);
-        Assert.Equal("bubble:Chart 1", facts[0].BubbleUrl);
+        Assert.Equal(new LitBubble("bubble:Chart 1", BubbleGlow.Rare), facts[0].Bubble);
     }
 }

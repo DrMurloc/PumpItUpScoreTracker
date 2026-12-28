@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
@@ -21,9 +22,9 @@ public sealed class DifficultyGlowTests
     {
         var glow = Build(Settings(null), loggedIn: true);
 
-        Assert.Equal(DifficultyGlowKind.Hard, await glow.GlowFor(MixEnum.Phoenix2, Hard));
-        Assert.Equal(DifficultyGlowKind.Easy, await glow.GlowFor(MixEnum.Phoenix2, Easy));
-        Assert.Equal(DifficultyGlowKind.None, await glow.GlowFor(MixEnum.Phoenix2, Neither));
+        Assert.Equal(BubbleGlow.Rare, await glow.Of(MixEnum.Phoenix2, Hard));
+        Assert.Equal(BubbleGlow.Held, await glow.Of(MixEnum.Phoenix2, Easy));
+        Assert.Equal(BubbleGlow.None, await glow.Of(MixEnum.Phoenix2, Neither));
     }
 
     [Fact]
@@ -35,7 +36,7 @@ public sealed class DifficultyGlowTests
             .ReturnsAsync(new[] { Entry(Hard) });
         var glow = Build(Settings(null), loggedIn: true, reader);
 
-        Assert.Equal(DifficultyGlowKind.Hard, await glow.GlowFor(MixEnum.Phoenix2, Hard));
+        Assert.Equal(BubbleGlow.Rare, await glow.Of(MixEnum.Phoenix2, Hard));
     }
 
     [Fact]
@@ -48,8 +49,8 @@ public sealed class DifficultyGlowTests
 
         var glow = Build(settings, loggedIn: false);
 
-        Assert.Equal(DifficultyGlowKind.Hard, await glow.GlowFor(MixEnum.Phoenix2, Hard));
-        Assert.Equal(DifficultyGlowKind.Easy, await glow.GlowFor(MixEnum.Phoenix2, Easy));
+        Assert.Equal(BubbleGlow.Rare, await glow.Of(MixEnum.Phoenix2, Hard));
+        Assert.Equal(BubbleGlow.Held, await glow.Of(MixEnum.Phoenix2, Easy));
         settings.Verify(s => s.GetSetting(It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<Guid?>()),
             Times.Never);
     }
@@ -66,8 +67,8 @@ public sealed class DifficultyGlowTests
         var glow = Build(settings, loggedIn: true);
 
         Assert.Equal(DifficultyGlow.SettingKey, "Universal__HideHardmodeMark");
-        Assert.Equal(DifficultyGlowKind.None, await glow.GlowFor(MixEnum.Phoenix2, Hard));
-        Assert.Equal(DifficultyGlowKind.None, await glow.GlowFor(MixEnum.Phoenix2, Easy));
+        Assert.Equal(BubbleGlow.None, await glow.Of(MixEnum.Phoenix2, Hard));
+        Assert.Equal(BubbleGlow.None, await glow.Of(MixEnum.Phoenix2, Easy));
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public sealed class DifficultyGlowTests
         var glow = Build(settings, loggedIn: true, reader);
 
         var bubbles = Enumerable.Range(0, 40)
-            .Select(i => glow.GlowFor(MixEnum.Phoenix2, i % 2 == 0 ? Hard : Easy)).ToArray();
+            .Select(i => glow.Of(MixEnum.Phoenix2, i % 2 == 0 ? Hard : Easy).AsTask()).ToArray();
         answer.SetResult(null);
         await Task.WhenAll(bubbles);
 
@@ -103,9 +104,9 @@ public sealed class DifficultyGlowTests
                 : Task.FromResult<IReadOnlyList<HardmodeChartEntry>>(new[] { Entry(Easy) }));
         var glow = Build(Settings(null), loggedIn: true, reader);
 
-        await Assert.ThrowsAsync<TimeoutException>(() => glow.GlowFor(MixEnum.Phoenix2, Easy));
+        await Assert.ThrowsAsync<TimeoutException>(() => glow.Of(MixEnum.Phoenix2, Easy).AsTask());
 
-        Assert.Equal(DifficultyGlowKind.Easy, await glow.GlowFor(MixEnum.Phoenix2, Easy));
+        Assert.Equal(BubbleGlow.Held, await glow.Of(MixEnum.Phoenix2, Easy));
         Assert.Equal(2, calls);
     }
 
@@ -115,8 +116,8 @@ public sealed class DifficultyGlowTests
     {
         var glow = Build(Settings(null), loggedIn: true);
 
-        Assert.Equal(DifficultyGlowKind.None, await glow.GlowFor(MixEnum.Phoenix, Hard));
-        Assert.Equal(DifficultyGlowKind.None, await glow.GlowFor(MixEnum.Phoenix, Easy));
+        Assert.Equal(BubbleGlow.None, await glow.Of(MixEnum.Phoenix, Hard));
+        Assert.Equal(BubbleGlow.None, await glow.Of(MixEnum.Phoenix, Easy));
     }
 
     private static HardmodeChartEntry Entry(Guid chartId) =>

@@ -121,6 +121,30 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
         Assert.Contains("Hi Bi", before);
     }
 
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [Trait("Verifies", "HMLIST-010")]
+    [Trait("Verifies", "HMLIST-011")]
+    [InlineData(null, "rare", "held")]
+    [InlineData("true", null, null)]
+    public void InTheDecksAHardmodeChartGlowsRedAndAMostHeldOneMintUnlessTheReaderSwitchedItOff(string? switchedOff, string? hardmode, string? mostHeld)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, FeatureState.Live);
+        SignIn(WeekOf.Player("PlayerSeven"));
+        UiSettings.Setup(s => s.GetSetting(DifficultyGlow.SettingKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>())).ReturnsAsync(switchedOff);
+        var (d20, daily) = (WeekOf.Chart(ChartType.Double, 20), WeekOf.Chart(ChartType.Single, 17));
+        Answer<GetWeekQuery, WeekView>(WeekOf.Boards(new WeekBoard(_chart, []), new WeekBoard(d20, [])) with { Daily = WeekOf.Daily(new WeekBoard(daily, [])) });
+        HardmodeReader.Setup(h => h.GetQualifyingCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([Listed(_chart)]);
+        HardmodeReader.Setup(h => h.GetMostHeldCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([Listed(d20)]);
+
+        var page = Open();
+
+        foreach (var deck in new[] { ".wk-side", "#wk-all", ".wk-bar" })
+            Assert.Equal([hardmode, mostHeld, null], page.FindAll($"{deck} .piu-deck img.piu-bubble").Select(bubble => bubble.GetAttribute("data-glow")));
+
+        static HardmodeChartEntry Listed(Chart chart) => new(chart.Id, chart.Type, chart.Level, 0, 0, 0, 0);
+    }
+
     [Fact]
     public void TheNewPageAsksOneQuestionAndForTheFlagsOfWhoIsOnIt()
     {

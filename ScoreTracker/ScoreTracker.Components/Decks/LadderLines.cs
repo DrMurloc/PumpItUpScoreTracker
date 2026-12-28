@@ -2,15 +2,9 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Components;
 
-internal sealed record LadderLevel(int At, int Number, string? Word);
-
 internal sealed class LadderLines
 {
-    public const string CoOp = "coop";
-    public const string Day = "day";
-
     private readonly Dictionary<string, (int At, bool IsLeft)> _places = [];
-    private readonly List<LadderLevel> _levels = [];
 
     public LadderLines(IReadOnlyList<DeckKey> keys)
     {
@@ -18,22 +12,23 @@ internal sealed class LadderLines
         foreach (var level in week.GroupBy(key => (int)key.Chart.Level).OrderByDescending(level => level.Key))
         {
             var sides = level.ToLookup(key => key.Chart.Type.Category() == ChartTypeCategory.Single);
-            Add(level.Key, null, sides[true].ToArray(), sides[false].ToArray());
+            Add(sides[true].ToArray(), sides[false].ToArray());
         }
 
-        if (together.Length > 0) Add(0, CoOp, together.Where((_, at) => at % 2 == 0).ToArray(), together.Where((_, at) => at % 2 == 1).ToArray());
-        if (daily.Length > 0) Add(0, Day, [], daily);
+        if (together.Length > 0) Add(together.Where((_, at) => at % 2 == 0).ToArray(), together.Where((_, at) => at % 2 == 1).ToArray());
+        if (daily.Length == 0) return;
+        DayAt = Height;
+        Add([], daily);
     }
 
-    public IReadOnlyList<LadderLevel> Levels => _levels;
+    public int? DayAt { get; }
 
     public int Height { get; private set; }
 
     public (int At, bool IsLeft) PlaceOf(DeckKey key) => _places[key.Id];
 
-    private void Add(int number, string? word, IReadOnlyList<DeckKey> left, IReadOnlyList<DeckKey> right)
+    private void Add(IReadOnlyList<DeckKey> left, IReadOnlyList<DeckKey> right)
     {
-        _levels.Add(new LadderLevel(Height, number, word));
         for (var i = 0; i < left.Count; i++) _places[left[i].Id] = (Height + i, true);
         for (var i = 0; i < right.Count; i++) _places[right[i].Id] = (Height + i, false);
         Height += Math.Max(1, Math.Max(left.Count, right.Count));

@@ -2,6 +2,7 @@
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Models
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+@inject DifficultyGlow DifficultyGlow
 
 @foreach (var mix in MixChoices.Primary.Where(m => m != Mix))
 {
@@ -52,6 +53,10 @@
         </End>
     </PanelRow>
 </template>
+@if (_glows)
+{
+    <template data-glows data-rare="@BubbleGlow.Rare.Reason(L)" data-held="@BubbleGlow.Held.Reason(L)"></template>
+}
 @foreach (var (kind, type) in Balls)
 {
     <template data-empty="ball-@kind" data-any-level="@AnyLevel">
@@ -83,7 +88,11 @@
 
     private static readonly PlayerCard AnyPlayer = new(Hole) { Picture = NoPicture, Flag = NoPicture, Country = Hole };
 
+    private bool _glows;
+
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    protected override async Task OnParametersSetAsync() => _glows = Mix.HasHardmode() && await DifficultyGlow.IsEnabled();
 
     private IEnumerable<(string Kind, ChartType Type)> Balls => Enum.GetValues<ChartType>()
         .Where(type => !GamePictures.IsLabel(Mix, type, null, null))

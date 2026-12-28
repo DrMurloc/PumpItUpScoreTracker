@@ -1,6 +1,7 @@
 ﻿@using System.ComponentModel.DataAnnotations
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Components
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
@@ -17,35 +18,27 @@
         ? @<span class="legacy-chip difficulty-bubble" title="@GlowReason" style="border-color:@ThemeScales.SlotColor(Chart?.Slot);color:@ThemeScales.SlotColor(Chart?.Slot);font-size:@(Small ? ".62rem" : ".78rem");">@ChipText</span>
         : @<MudImage Src="@DifficultyBubblePath" Height="Height ?? (Small ? 22 : 35)" Alt="@DiffString" ObjectFit="ObjectFit.ScaleDown" Class="@($"difficulty-bubble {GlowClass}".TrimEnd())" title="@GlowReason"></MudImage>;
 
-    private DifficultyGlowKind _glow;
+    private BubbleGlow _glow;
 
     private string? GlowClass => _glow switch
     {
-        DifficultyGlowKind.Hard => "bubble-hardmode",
-        DifficultyGlowKind.Easy => "bubble-easy",
+        BubbleGlow.Rare => "bubble-hardmode",
+        BubbleGlow.Held => "bubble-easy",
         _ => null
     };
 
-    private string? GlowReason => _glow switch
-    {
-        DifficultyGlowKind.Hard => L["Almost nobody holds this in a PUMBILITY top 50 — one of this week's Hardmode charts."].Value,
-        DifficultyGlowKind.Easy => L["One of the most-held charts in this folder's PUMBILITY top 50s."].Value,
-        _ => null
-    };
+    private string? GlowReason => _glow.Reason(L);
 
     protected override async Task OnParametersSetAsync()
     {
-        if (Chart == null)
-        {
-            _glow = DifficultyGlowKind.None;
-            return;
-        }
-
-        _glow = await Glow.GlowFor(Chart.Mix, Chart.Id);
+        _glow = (Chart?.Mix ?? Mix, Chart?.Id ?? ChartId) is ({ } mix, { } chart) ? await Glow.Of(mix, chart) : BubbleGlow.None;
     }
 
     [Parameter]
     public Chart? Chart { get; set; }
+
+    [Parameter]
+    public Guid? ChartId { get; set; }
 
     [Parameter]
     public ChartType? Type { get; set; }

@@ -10,7 +10,7 @@ public static class ShareCardSample
     public const int Size = 6;
 
     public static IReadOnlyList<ShareCardComposer.TileFacts> Facts(IReadOnlyList<Chart> charts, MixEnum mix,
-        Func<Chart, IReadOnlyList<TierListChartCard.CardSkillChip>?> skills, Func<Chart, string?> bubble)
+        Func<Chart, IReadOnlyList<TierListChartCard.CardSkillChip>?> skills, Func<Chart, LitBubble?> bubble)
     {
         var scoring = mix.HasPumbility();
         var facts = new List<ShareCardComposer.TileFacts>();
@@ -35,7 +35,7 @@ public static class ShareCardSample
     }
 
     private static ShareCardComposer.TileFacts Fact(Chart chart, MixEnum mix, bool scoring,
-        Func<Chart, IReadOnlyList<TierListChartCard.CardSkillChip>?> skills, Func<Chart, string?> bubble,
+        Func<Chart, IReadOnlyList<TierListChartCard.CardSkillChip>?> skills, Func<Chart, LitBubble?> bubble,
         int? score, PhoenixPlate? plate, bool passed = false, bool broken = false, bool todo = false,
         bool other = false, bool top50Type = false, bool top50Combined = false, double? gain = null,
         int? expected = null)

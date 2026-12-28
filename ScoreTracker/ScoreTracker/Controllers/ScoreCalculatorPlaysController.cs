@@ -1,7 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -21,12 +23,16 @@ namespace ScoreTracker.Web.Controllers;
 public class ScoreCalculatorPlaysController : Controller
 {
     private readonly ICurrentUserAccessor _currentUser;
+    private readonly DifficultyGlow _glow;
     private readonly IMediator _mediator;
+    private readonly IStringLocalizer<App> _texts;
 
-    public ScoreCalculatorPlaysController(IMediator mediator, ICurrentUserAccessor currentUser)
+    public ScoreCalculatorPlaysController(IMediator mediator, ICurrentUserAccessor currentUser, DifficultyGlow glow, IStringLocalizer<App> texts)
     {
         _mediator = mediator;
         _currentUser = currentUser;
+        _glow = glow;
+        _texts = texts;
     }
 
     [HttpGet("PhoenixCalculator/MyPlays")]
@@ -40,18 +46,22 @@ public class ScoreCalculatorPlaysController : Controller
             new GetJudgedPlaysQuery(_currentUser.User.Id, parsed), cancellationToken);
         var charts = (await _mediator.Send(new GetChartsQuery(parsed), cancellationToken))
             .ToDictionary(c => c.Id);
+        var glows = await _glow.EndsShownOn(parsed, cancellationToken);
 
         return Json(plays
             .Where(play => play.Judgements != null && charts.ContainsKey(play.ChartId))
             .Select(play =>
             {
                 var chart = charts[play.ChartId];
+                var bubble = ShareCardImages.DifficultyBubble(chart, glows);
                 return new
                 {
                     song = chart.Song.Name.ToString(),
                     type = chart.Type.ToString(),
                     difficulty = chart.DifficultyString,
-                    bubble = ShareCardImages.DifficultyBubble(chart),
+                    bubble = bubble?.Address,
+                    glow = bubble is { Hex: not null } ? bubble.Glow.ToString().ToLowerInvariant() : null,
+                    why = bubble?.Glow.Reason(_texts),
                     jacket = chart.Song.ImagePath.ToString(),
                     perfects = play.Judgements!.Perfects,
                     greats = play.Judgements.Greats,

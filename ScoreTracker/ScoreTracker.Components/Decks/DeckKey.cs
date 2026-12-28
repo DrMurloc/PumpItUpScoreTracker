@@ -49,6 +49,6 @@ public sealed record DeckKey(
             PlayerMark.Community => l["somebody from your communities is on it"],
             _ => null
         };
-        return string.Join(", ", new[] { Daily ? NameIn(l) : null, Chart.Song.Name.ToString(), Bubble.Of(Chart, mix).Aloud(l), whose, place, closest, Hint }.OfType<string>());
+        return string.Join(", ", new[] { Daily ? NameIn(l) : null, Chart.Song.Name.ToString(), Bubble.AloudOf(Chart, mix, l), whose, place, closest, Hint }.OfType<string>());
     }
 }

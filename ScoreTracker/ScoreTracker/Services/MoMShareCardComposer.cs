@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.EventCompetition.Contracts;
@@ -16,33 +17,33 @@ public static class MoMShareCardComposer
     }
 
     public static TierListShareCard Compose(MoMSessionView view, ShareCardOptions options, MixPalette palette,
-        string date, IStringLocalizer<App> localizer)
+        string date, IStringLocalizer<App> localizer, GlowingCharts glows)
     {
         var o = ForSession(options);
         var rows = MoMSections.Group(view.Charts)
             .Select(section => new TierListShareCard.Row(SectionName(section, localizer), palette.Primary,
-                section.Charts.Select(t => Tile(t, o, view.Mix, palette)).ToArray()))
+                section.Charts.Select(t => Tile(t, o, view.Mix, palette, glows)).ToArray()))
             .ToArray();
         return Card(view, o, palette, date, localizer, rows);
     }
 
     public static TierListShareCard? Sample(MoMSessionView view, ShareCardOptions options, MixPalette palette,
-        string date, IStringLocalizer<App> localizer)
+        string date, IStringLocalizer<App> localizer, GlowingCharts glows)
     {
         if (view.Charts.Count == 0) return null;
         var o = ForSession(options);
         var row = new TierListShareCard.Row(localizer["Example"], palette.Primary,
-            view.Charts.Take(ShareCardSample.Size).Select(t => Tile(t, o, view.Mix, palette)).ToArray());
+            view.Charts.Take(ShareCardSample.Size).Select(t => Tile(t, o, view.Mix, palette, glows)).ToArray());
         return Card(view, o, palette, date, localizer, new[] { row });
     }
 
-    public static TierListShareCard.Tile Tile(MoMTimedChart timed, ShareCardOptions options, MixEnum mix, MixPalette palette)
+    public static TierListShareCard.Tile Tile(MoMTimedChart timed, ShareCardOptions options, MixEnum mix, MixPalette palette, GlowingCharts glows)
     {
         var chart = timed.Chart;
         var facts = new ShareCardComposer.TileFacts(chart.Chart, chart.Score, chart.Plate,
             Passed: !chart.IsBroken, Broken: chart.IsBroken, IsToDo: false, PassedInOtherMix: false,
             InTop50Type: false, InTop50Combined: false, Gain: null, ExpectedScore: null, CurrentPumbility: null,
-            Skills: null, BubbleUrl: ShareCardImages.DifficultyBubble(chart.Chart));
+            Skills: null, Bubble: ShareCardImages.DifficultyBubble(chart.Chart, glows));
         var tile = ShareCardComposer.Compose(facts, options, mix, palette);
         return options.Pumbility
             ? tile with { CornerLabel = chart.SessionScore.ToString("N0"), CornerHex = palette.Primary }

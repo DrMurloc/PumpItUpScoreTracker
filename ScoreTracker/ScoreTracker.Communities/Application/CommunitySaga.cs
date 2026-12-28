@@ -361,7 +361,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             }
         }
 
-        return markdown.Length + tokens * TokenWidth;
+        return EmojiTokens.WithoutTheCharts(markdown).Length + tokens * TokenWidth;
     }
 
     private static int EstimateLines(List<string> lines)
@@ -662,7 +662,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             var clears = await _scores.GetClearCount(mix, userId, group.Key.Type, group.Key.Level,
                 cancellationToken);
             if (total > 0)
-                parts.Add($"{EmojiTokens.Difficulty(group.First())} {clears}/{total}");
+                parts.Add($"{EmojiTokens.FolderOf(group.First())} {clears}/{total}");
         }
 
         return string.Join(" · ", parts);
