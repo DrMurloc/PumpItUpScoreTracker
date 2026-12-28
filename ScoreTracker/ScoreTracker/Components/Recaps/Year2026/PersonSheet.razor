@@ -63,10 +63,6 @@
                 <section class="@(Of.InCommon.Count > 0 ? "ground" : "ground first")">
                     <h3><Say Text="@L["What {0} has been up to"]" With="[Of.Person]" Plainly="true" /></h3>
                     <ul>@Tiles(Of.TheirsAlone)</ul>
-                    @if (Of.MoreOfTheirs > 0)
-                    {
-                        <p class="rest"><Say Text="@L["Things: and {0} more"]" With="[Of.MoreOfTheirs]" Plainly="true" /></p>
-                    }
                 </section>
             }
         </div>

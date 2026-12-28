@@ -1,0 +1,20 @@
+@if (Recap.IsWhole)
+{
+    <p class="@Class" tabindex="-1" data-came><Say Text="@Says" With="[Count]" Plainly="true" /></p>
+}
+else
+{
+    <button class="@($"{Class} opens")" data-whole="@Page"><Say Text="@Says" With="[Count]" Plainly="true" /><Chevron /></button>
+}
+
+@code {
+    [Parameter] [EditorRequired] public int Count { get; set; }
+
+    [Parameter] [EditorRequired] public string Page { get; set; } = string.Empty;
+
+    [Parameter] public string Class { get; set; } = "and";
+
+    [Parameter] public string? Text { get; set; }
+
+    private string Says => Text ?? L["and {0} more"];
+}

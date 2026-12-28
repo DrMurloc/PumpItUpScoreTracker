@@ -2,21 +2,13 @@
 {
     <BoardsSheet Kinds="_kinds" />
 }
-@foreach (var page in _pages)
-{
-    <PersonSheet Of="page" />
-}
-@foreach (var kind in _pages.Where(page => !page.IsThePlayer).SelectMany(page => page.Kinds).Distinct())
-{
-    <template data-part="@kind.Key"><KindTile Of="kind" /></template>
-}
-@foreach (var thing in _pages.SelectMany(page => page.Things).Where(thing => !thing.NamesItsHolder).Distinct())
-{
-    <template data-part="@thing.Key"><ThingTile Of="thing" /></template>
-}
 @if (_pages.Count > 0)
 {
-    <template data-part="@PersonSheet.You"><Figure As="Poses.Of(Recap.SummaryOf(Recap.Player.Id)?.Type)" Of="Recap.Player" Class="me you" /></template>
+    @foreach (var page in _pages)
+    {
+        <PersonSheet Of="page" />
+    }
+    <PartsOfThePages Of="_pages" />
     <EveryThing />
 }
 

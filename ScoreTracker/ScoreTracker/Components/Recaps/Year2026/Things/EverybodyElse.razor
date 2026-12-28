@@ -1,0 +1,35 @@
+@if (Of.More > 0)
+{
+    @if (!Recap.IsWhole)
+    {
+        <div class="unnamed" data-whole="@Page">
+            <AndMore Count="Of.More" Page="@Page" Text="@Text" />
+            @Crowd?.Invoke(Of.More)
+        </div>
+    }
+    else
+    {
+        @if (Of.EverybodyElse.Count > 0)
+        {
+            <AndMore Count="Of.More" Page="@Page" Text="@Text" />
+            @Names(Of.EverybodyElse)
+        }
+        @if (Of.Private > 0)
+        {
+            <p class="and" tabindex="-1" data-came><Say Text="@L["{0} private"]" With="[Of.Private]" Plainly="true" /></p>
+            @Crowd?.Invoke(Of.Private)
+        }
+    }
+}
+
+@code {
+    [Parameter] [EditorRequired] public WhoHasIt Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Page { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public RenderFragment<IReadOnlyList<RecapPerson>> Names { get; set; } = null!;
+
+    [Parameter] public RenderFragment<int>? Crowd { get; set; }
+
+    [Parameter] public string? Text { get; set; }
+}

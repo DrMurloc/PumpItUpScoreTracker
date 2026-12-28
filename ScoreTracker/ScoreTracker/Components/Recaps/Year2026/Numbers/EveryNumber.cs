@@ -8,8 +8,6 @@ namespace ScoreTracker.Web.Components.Recaps.Year2026.Numbers;
 
 public sealed class EveryNumber(NumbersSlide slide, OpenedRecap recap, IStringLocalizer<App> L)
 {
-    private const int MixesOnALineOfTheirOwn = 6;
-    private const int MixesBeforeTheOthers = 5;
     private const int MinutesOfAnHour = 60;
 
     private readonly RecapWords _words = recap.Words;
@@ -21,13 +19,9 @@ public sealed class EveryNumber(NumbersSlide slide, OpenedRecap recap, IStringLo
 
     private GroupOfNumbers Mixes()
     {
-        var lines = slide.Mixes.Count > MixesOnALineOfTheirOwn
-            ? slide.Mixes.Take(MixesBeforeTheOthers).Select(mix => ALine(RecapWords.NameOf(mix.Mix), [mix]))
-                .Append(ALine(_words.Plain(L["{0} others"], SaidValue.Few(slide.Mixes.Count - MixesBeforeTheOthers)), slide.Mixes.Skip(MixesBeforeTheOthers)))
-            : slide.Mixes.Select(mix => ALine(RecapWords.NameOf(mix.Mix), [mix]));
         var areMany = slide.Mixes.Count > 1;
-        return new MixesInNumbers(areMany ? L["Recap: Mixes"] : L["Recap: Mix"], L["Recap: Plays"], L["Recap: Steps"], L["Play time"], lines.ToArray(),
-            areMany ? ALine(recap.Edition.Key, slide.Mixes) : null);
+        return new MixesInNumbers(areMany ? L["Recap: Mixes"] : L["Recap: Mix"], L["Recap: Plays"], L["Recap: Steps"], L["Play time"],
+            slide.Mixes.Select(mix => ALine(RecapWords.NameOf(mix.Mix), [mix])).ToArray(), areMany ? ALine(recap.Edition.Key, slide.Mixes) : null);
     }
 
     private MixOnALine ALine(string name, IEnumerable<MixInNumbers> together)

@@ -1,0 +1,13 @@
+@foreach (var kind in Of.Where(page => !page.IsThePlayer).SelectMany(page => page.Kinds).Distinct())
+{
+    <template data-part="@kind.Key"><KindTile Of="kind" /></template>
+}
+@foreach (var thing in Of.SelectMany(page => page.Things).Where(thing => !thing.NamesItsHolder).Distinct())
+{
+    <template data-part="@thing.Key"><ThingTile Of="thing" /></template>
+}
+<template data-part="@PersonSheet.You"><Figure As="Poses.Of(Recap.SummaryOf(Recap.Player.Id)?.Type)" Of="Recap.Player" Class="me you" /></template>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<PersonsPage> Of { get; set; } = null!;
+}

@@ -46,7 +46,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         return RecapWords.WithoutMarks(words.TextContent);
     }
 
-    private static IEnumerable<string> TitlesOf(IRenderedComponent<Web.Components.Recaps.Year2026.Deck> deck)
+    private static IEnumerable<string> TitlesOf(IRenderedFragment deck)
     {
         return deck.FindAll(InTheTitleFace).Concat(deck.FindAll("template")
                 .SelectMany(page => ((IHtmlTemplateElement)page).Content.QuerySelectorAll(InTheTitleFace)))
@@ -188,6 +188,12 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         }, [.. RecapDoorsTests.Charts, OnRise])).Concat(PagesInPlaceOfARecap());
     }
 
+    private IRenderedFragment APageWithSomebodyPrivate()
+    {
+        var holders = new Dictionary<Achievement2026, int> { [Achievement2026.TacoCat] = 152 };
+        return AskFor("sh-thing-achievement-TacoCat", SeenBy(DeckOf(), true) with { Shared = EveryBoard with { AchievementHolders = holders } });
+    }
+
     [Theory]
     [InlineData("ko-KR", "recap-ko.woff2")]
     [InlineData("ja-JP", "recap-ja.woff2")]
@@ -196,7 +202,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
     {
         In(language);
         var letters = LettersOf(font);
-        var titles = RecapsWithEveryTitle().SelectMany(recap => TitlesOf(Draw(recap))).Distinct()
+        var titles = RecapsWithEveryTitle().Select(Draw).Append(APageWithSomebodyPrivate()).SelectMany(TitlesOf).Distinct()
             .Where(words => Ours.IsMatch(words)).ToArray();
 
         Assert.True(titles.Length >= 250, $"only {titles.Length} titles to look at");

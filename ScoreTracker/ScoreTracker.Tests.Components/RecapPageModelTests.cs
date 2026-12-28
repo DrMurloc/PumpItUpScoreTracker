@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
@@ -32,11 +34,18 @@ public sealed class RecapPageModelTests : RecapTestBase
         if (user != null) CurrentUser.SetupGet(c => c.User).Returns(user);
     }
 
-    private async Task<(IActionResult Answer, RecapModel Page)> Open(string edition = "2026")
+    private async Task<(IActionResult Answer, RecapModel Page)> Open(string edition = "2026", string? behind = null)
     {
+        var metadata = new EmptyModelMetadataProvider();
         var page = new RecapModel(Mediator.Object, new FeatureGate(Toggles, CurrentUser.Object))
-            { PageContext = new PageContext { HttpContext = new DefaultHttpContext() } };
-        return (await page.OnGetAsync(PlayerOne, edition, CancellationToken.None), page);
+        {
+            MetadataProvider = metadata,
+            PageContext = new PageContext
+            {
+                HttpContext = new DefaultHttpContext(), ViewData = new ViewDataDictionary(metadata, new ModelStateDictionary())
+            }
+        };
+        return (await page.OnGetAsync(PlayerOne, edition, behind, CancellationToken.None), page);
     }
 
     [Theory]
@@ -124,6 +133,36 @@ public sealed class RecapPageModelTests : RecapTestBase
         GivenARecap(Told);
 
         Assert.Equal("no-store", (await Open()).Page.Response.Headers.CacheControl);
+    }
+
+    [Theory]
+    [InlineData("sh-type", false)]
+    [InlineData("sh-thing-achievement-TacoCat", false)]
+    [InlineData("sh-world", true)]
+    [Trait("Verifies", "DECK-030")]
+    public async Task OnePageBehindItIsAnsweredAloneWithEverybodyOnIt(string behind, bool withTheNamesInFirst)
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+        GivenARecap(Told);
+        Mediator.Setup(m => m.Send(new GetRecapQuery("2026", PlayerOne) { WithEverybody = true, WithTheNamesInFirst = withTheNamesInFirst }, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SeenRecap(PlayerOne, false, new Dictionary<Guid, RecapPerson> { [PlayerOne] = new(PlayerOne, "PLAYERONE", null) }, Told));
+
+        var (answer, page) = await Open(behind: behind);
+
+        Assert.Equal(("_RecapPageBehind", page), (Assert.IsType<PartialViewResult>(answer).ViewName, ((PartialViewResult)answer).Model));
+        Assert.Equal((behind, true, "no-store"), (page.Recap.Behind, page.Recap.IsWhole, page.Response.Headers.CacheControl.ToString()));
+        Assert.False((await Open()).Page.Recap.IsWhole);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-013")]
+    public async Task WhoMayNotOpenTheRecapGetsNoPageBehindItEither()
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+
+        Assert.IsType<NotFoundResult>((await Open(behind: "sh-type")).Answer);
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Dark);
+        Assert.IsType<NotFoundResult>((await Open(behind: "sh-type")).Answer);
     }
 
     [Fact]

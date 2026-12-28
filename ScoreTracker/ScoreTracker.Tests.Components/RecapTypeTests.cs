@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
@@ -35,6 +36,19 @@ public sealed class RecapTypeTests : RecapTestBase
         { new BadgeProof.TheWholeBuffet(ChartType.Single, 4, 22), "S4 to S22 in one session." },
         { new BadgeProof.FanClubPresident("BanYa", 4.6), "Plays BanYa 4.6 times as often as everybody else." }
     };
+
+    [Fact]
+    [Trait("Verifies", "DECK-030")]
+    public void TheLettersOfAWholePageAreItsOwnBesideTheRecapsAndThoseOfAnotherPage()
+    {
+        var seen = SeenBy(DeckOf() with { Type = Masher, Year = AYear(new WhatHappened.TheRebuild(199, 66, Array.Empty<SoFar>())) }, true);
+
+        var letters = new IRenderedFragment[] { Draw(Seen(seen, LogIn)), AskFor("sh-type", seen, LogIn), AskFor("sh-year", seen, LogIn) }
+            .Select(page => Regex.Matches(page.Markup, "<clipPath id=\"([^\"]+)\"").Select(letter => letter.Groups[1].Value).ToArray()).ToArray();
+
+        Assert.All(letters, ofOnePage => Assert.NotEmpty(ofOnePage));
+        Assert.Equal(letters.Sum(ofOnePage => ofOnePage.Length), letters.SelectMany(ofOnePage => ofOnePage).Distinct().Count());
+    }
 
     private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawType(TypeSlide type, bool isYours = true,
         params RecapPerson[] others)
@@ -130,14 +144,13 @@ public sealed class RecapTypeTests : RecapTestBase
     }
 
     [Theory]
-    [InlineData(true, 1, "You know one of them.", null)]
-    [InlineData(true, 4, "You know 4 of them.", "and 3 more")]
-    [InlineData(false, 4, "You’re not the only one.", "and 10 more")]
+    [InlineData(true, 1, "You know one of them.")]
+    [InlineData(true, 4, "You know 4 of them.")]
+    [InlineData(false, 4, "You’re not the only one.")]
     [Trait("Verifies", "Y26-005")]
     [Trait("Verifies", "DECK-014")]
     [Trait("Verifies", "DECK-015")]
-    public void WhoIsOneTooIsNamedToThoseWhoMaySeeThemAndCountedOtherwise(bool isYours, int known, string heading,
-        string? more)
+    public void WhoIsOneTooIsNamedToThoseWhoMaySeeThemAndCountedOtherwise(bool isYours, int known, string heading)
     {
         var hidden = Enumerable.Range(1, known - 1).Select(_ => Guid.NewGuid()).ToArray();
         var deck = DrawType(Masher with { Known = hidden.Append(PlayerTwo.Id).ToArray() }, isYours, PlayerTwo);
@@ -145,7 +158,7 @@ public sealed class RecapTypeTests : RecapTestBase
 
         Assert.Equal(heading, Words(too.QuerySelector("h3")!));
         Assert.Equal("PLAYERTWO", Assert.Single(NamesIn(too)));
-        Assert.Equal(more, too.QuerySelector(".and") is { } and ? Words(and) : null);
+        Assert.Equal(("and 10 more", "sh-type"), (Words(too.QuerySelector("button.and")!), too.QuerySelector("button.and")!.GetAttribute("data-whole")));
         Assert.All(hidden, id => Assert.DoesNotContain(id.ToString(), deck.Markup, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -162,15 +175,26 @@ public sealed class RecapTypeTests : RecapTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-014")]
-    public void TwelveAreNamedAtMostAndTheRestCounted()
+    [Trait("Verifies", "Y26-005")]
+    [Trait("Verifies", "DECK-030")]
+    public void EverybodyTheyKnowIsNamedAndTheRestOfTheTypeBehindThem()
     {
-        var community = Enumerable.Range(1, 96).Select(i => new RecapPerson(Guid.NewGuid(), $"MATE{i}", null)).ToArray();
-        var too = Behind(DrawType(Masher with { Known = community.Select(p => p.Id).ToArray() }, true, community), "sh-type")
-            .QuerySelector(".too")!;
+        var known = Enumerable.Range(1, 9).Select(i => new RecapPerson(Guid.NewGuid(), $"MATE{i}", null)).ToArray();
+        var (stranger, ofAnotherType) = (new RecapPerson(Guid.NewGuid(), "STRANGER", null), new RecapPerson(Guid.NewGuid(), "SOMEBODY", null));
+        var seen = SeenBy(DeckOf() with { Type = Masher with { Known = known.Select(p => p.Id).ToArray() } }, true, [.. known, stranger, ofAnotherType]) with
+        {
+            Summaries = known.Append(stranger).Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(p => p.Id, _ => new RecapSummary(false) { Type = PlayerType2026.PumpMashter })
+                .Append(new(ofAnotherType.Id, new RecapSummary(false) { Type = PlayerType2026.Hipster })).ToDictionary()
+        };
 
-        Assert.Equal(community.Take(12).Select(p => p.Name), NamesIn(too));
-        Assert.Equal("and 84 more", Words(too.QuerySelector(".and")!));
+        var too = Behind(Draw(Seen(seen, LogIn)), "sh-type").QuerySelector("[data-list]")!;
+        Assert.Equal("and 2 more", Words(too.QuerySelector("button.and")!));
+        Assert.Equal(known.Select(p => p.Name), NamesIn(too));
+
+        var whole = Behind(AskFor("sh-type", seen, LogIn), "sh-type").QuerySelector("[data-list]")!;
+        Assert.Equal(["and 2 more", "1 private"], whole.QuerySelectorAll("p.and").Select(Words));
+        Assert.Equal(known.Append(stranger).Select(p => p.Name), NamesIn(whole));
+        Assert.Empty(whole.QuerySelectorAll("button.and"));
     }
 
     [Fact]

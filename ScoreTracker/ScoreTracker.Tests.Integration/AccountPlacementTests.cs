@@ -119,6 +119,44 @@ public sealed class AccountPlacementTests : IAsyncLifetime
         Assert.Empty(await Read());
     }
 
+    private async Task<string[]> ReadWhoIsInFirst(Guid chart, DateTimeOffset? until = null, Guid? userId = null)
+    {
+        return (await _boards.GetNamesInFirstWith(MixEnum.Phoenix2, chart, YearStarts, until ?? YearEnds, NamesOnABoard, userId ?? Account,
+            CancellationToken.None)).Select(name => name.Tag).Order(StringComparer.Ordinal).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    [Trait("Verifies", "SUPPL-011")]
+    public async Task WhoSharesAFirstPlaceIsReadFromTheLastFinishedWeekThePlayerHeldIt()
+    {
+        await AWeek(YearStarts.AddDays(-7), true, (Skybound, 1, 120, 9));
+        await AWeek(September, true, (Skybound, 1, 110, 24), (Slam, 1, 120, 1));
+        await AWeek(September.AddDays(7), true, (Skybound, 1, 130, 3));
+        await AWeek(September.AddDays(14), true, (Skybound, 7, 150, 5), (Slam, 3, 120, 4));
+        await AWeek(September.AddDays(21), true, (Skybound, 1, 99, 2));
+        await AWeek(September.AddDays(28), true, true, LeaderboardTypes.Chart, (Skybound, 1, 120, 6));
+        await AWeek(September.AddDays(35), false, (Skybound, 1, 120, 7));
+
+        Assert.Equal(["CROWD#0", "CROWD#1", "OURS#1"], await ReadWhoIsInFirst(Skybound));
+        Assert.Equal(24, (await ReadWhoIsInFirst(Skybound, September.AddDays(3))).Length);
+        Assert.Equal(["OURS#1"], await ReadWhoIsInFirst(Slam));
+        Assert.Empty(await ReadWhoIsInFirst(Skybound, September));
+        Assert.Empty(await ReadWhoIsInFirst(Skybound, userId: Guid.NewGuid()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    public async Task ANameOnABoardComesWithItsPictureAndTheAccountItsLinkedTo()
+    {
+        await AWeek(September, true, (Skybound, 1, 120, 2));
+        await _snapshots.EnsurePlayers(MixEnum.Phoenix2, [("CROWD#0", new Uri("https://example.com/crowd.png"))], September, CancellationToken.None);
+
+        var names = await _boards.GetNamesInFirstWith(MixEnum.Phoenix2, Skybound, YearStarts, YearEnds, NamesOnABoard, Account, CancellationToken.None);
+
+        Assert.Equal(new NameOnABoard[] { new("CROWD#0", new Uri("https://example.com/crowd.png"), null), new("OURS#1", null, Account) }.ToHashSet(), names.ToHashSet());
+    }
+
     private Task<IReadOnlyList<AccountOnBoard>> ReadTheBoardsTheyAreOn(DateTimeOffset until, Guid? userId = null)
     {
         return _boards.GetAccountsOnChartBoards(MixEnum.Phoenix2, YearStarts, until, userId ?? Account, CancellationToken.None);
