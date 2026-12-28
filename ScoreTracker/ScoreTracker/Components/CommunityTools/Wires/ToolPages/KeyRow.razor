@@ -4,13 +4,13 @@
     <Lead><Icon Name="IconName.Key" /></Lead>
     <ChildContent>
         @if (TurnedAway > 0) {@(TurnedAway == 1 ? L["Turned away {0} time in 24 hours: it asked more than 600 times in a minute.", 1] : L["Turned away {0} times in 24 hours: it asked more than 600 times in a minute.", TurnedAway.ToString("N0")])@(" ")}
-        @if (Key.LastUsedAt is { } used) {<Time At="used" Prefix="@L["Last used {0}"]" />} else {@L["Never used"]}
+        @if (Key.LastUsedAt is { } used) {<Time At="used" Prefix="@L["Community Tools: Last used {0}"]" />} else {@L["Community Tools: Never used"]}
         @(" · ")
-        @if (Key.ExpiresAt is { } end) {<Time At="end" As="TimeStyle.Date" Prefix="@(End?.Tone == Tone.Danger ? L["Expired {0}"] : L["Expires {0}"])" />} else {@L["Never expires"]}
+        @if (Key.ExpiresAt is { } end) {<Time At="end" As="TimeStyle.Date" Prefix="@(End?.Tone == Tone.Danger ? L["Expired {0}"] : L["Community Tools: Expires {0}"])" />} else {@L["Community Tools: Never expires"]}
     </ChildContent>
     <Actions>
-        <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@L["Revoke {0}?", Key.Name]" Note="@L["Anything still using this key starts getting 401 the moment you confirm, and it cannot be un-revoked — you would create a new one."]"
-                       Yes="@L["Revoke key"]" No="@L["Keep it"]" OnConfirm="RevokeAsync">@L["Revoke"]</ConfirmButton>
+        <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Question="@L["Community Tools: Revoke {0}?", Key.Name]" Note="@L["Community Tools: Anything still using this key starts getting 401 the moment you confirm, and it cannot be un-revoked — you would create a new one."]"
+                       Yes="@L["Community Tools: Revoke key"]" No="@L["Community Tools: Keep it"]" OnConfirm="RevokeAsync">@L["Community Tools: Revoke"]</ConfirmButton>
     </Actions>
 </ListRow>
 

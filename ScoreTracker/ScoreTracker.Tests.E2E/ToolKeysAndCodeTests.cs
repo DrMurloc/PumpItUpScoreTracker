@@ -3,7 +3,9 @@ using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
+using ScoreTracker.Web.Services.ToolCode;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -154,6 +156,58 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
         Assert.Equal([DialogType.BeforeUnload], asked);
         await Expect(ItsLine).ToContainTextAsync("Never used");
         await Expect(NewKey).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CONSOLE-020")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WhileTheConnectionIsLostBackToTheKeyLosesNothing(bool isOnAnotherLine)
+    {
+        await using var line = new Relay(new Uri(Fixture.BaseUrl));
+        await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        Page.Dialog += (_, question) => _ = question.AcceptAsync();
+        await OpenAsync(Keys);
+        var key = await MakeAKeyAsync();
+        if (isOnAnotherLine)
+        {
+            await PressAsync("Invite links");
+            await Expect(NewKey).ToHaveCountAsync(0);
+        }
+
+        await Page.LoseTheLineAsync(line);
+        await Link("Community Tools").First.ClickAsync();
+        await Expect(Question).ToBeVisibleAsync();
+        await Question.GetByText("Back to the key").ClickAsync();
+        await Expect(Question).ToBeHiddenAsync();
+
+        await Page.GetTheLineBackAsync();
+        if (isOnAnotherLine) await ItsLine.ClickAsync();
+        await Expect(NewKey).ToHaveTextAsync(key);
+        await IsTheSamePicture();
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-024")]
+    public async Task AServerBuiltFromTheTypeScriptSampleAnswers500WhenASaveFailsAndSavesItAllTheNextTime()
+    {
+        var sample = CodeSamples.ThatReceives(SampleLanguage.TypeScript, new CodeValues("https://piu.example", "", "Phoenix2", "/hooks/piu")).Replace(")!;", ");", StringComparison.Ordinal);
+        await Page.GotoAsync("about:blank");
+
+        var happened = await Page.EvaluateAsync<string>("""
+            async sample => {
+                const happened = [], handled = new Set(), aMoment = () => new Promise(done => setTimeout(done)); let handle, breaksAt = 3;
+                const app = { post: (path, json, does) => { handle = does; } }, seen = { has: async id => handled.has(id), add: async id => { handled.add(id); } };
+                const upsert = async change => { await aMoment(); if (change === breaksAt) throw new Error('The database is gone'); happened.push(change); };
+                const fetchLater = async next => { await aMoment(); happened.push(next); };
+                new Function('app', 'express', 'process', 'seen', 'upsert', 'fetchLater', sample)(app, { json: () => null }, { env: { PIU_TOKEN: 'ours' } }, seen, upsert, fetchLater);
+                const deliver = () => new Promise(answered => handle({ header: name => name === 'X-PIU-Scores-Token' ? 'ours' : 'd-1', body: { test: false, changes: [1, 2, 3, 4, 5], next: 'the rest' } }, { sendStatus: answered }));
+                for (let time = 0; time < 3; time++) { happened.push(`answers ${await deliver()}`); breaksAt = 0; }
+                return happened.join(', ');
+            }
+            """, sample);
+
+        Assert.Equal("1, 2, answers 500, 1, 2, 3, 4, 5, the rest, answers 200, answers 200", happened);
     }
 
     [Fact]

@@ -398,6 +398,17 @@ public sealed class DirectoryInsideTests : ToolPageTestBase
         Assert.Equal($"/Login/Discord/Link?returnUrl={Uri.EscapeDataString(Here)}", page.Find(".piu-formstep [data-discord]").GetAttribute("href"));
     }
 
+    [Fact]
+    [Trait("Verifies", "CONSOLE-013")]
+    public void AToolThatIsOnlyASiteIsNotToldOfPlayersWhoShareWithIt()
+    {
+        var page = OpenDirectory(new MadeUpTool().OnlyASite().WithoutDiscord());
+
+        Assert.Equal(["Not linked", "Discord asks you to confirm, then brings you back here."], Texts(page, ".piu-formstep:nth-child(5) .tp-fact > p"));
+        Assert.Single(page.FindAll(".piu-formstep [data-discord]"));
+        Assert.Equal("Still open: your Discord", Why(page));
+    }
+
     [Theory]
     [Trait("Verifies", "CONSOLE-013")]
     [InlineData(null, null, false, "Discord Not linked")]

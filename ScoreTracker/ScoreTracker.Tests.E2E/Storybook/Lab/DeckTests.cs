@@ -437,7 +437,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#week-s20")).ToBeFocusedAsync();
         await Expect(Page.Locator(".piu-swipeboards > [role=status]")).ToHaveTextAsync("8 6, Single 20, 7 players, somebody from your communities is on it, Your best would be #4");
 
-        await PressAsync("elsewhere");
+        await Box("elsewhere").FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
         await ExpectOpenAsync("s20");
     }

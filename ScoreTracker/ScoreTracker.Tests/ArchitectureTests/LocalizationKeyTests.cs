@@ -60,10 +60,6 @@ public sealed class LocalizationKeyTests
             "ScoreTracker/ScoreTracker.Components/Lights/",
             "ScoreTracker/ScoreTracker.Components/Sessions/"
         },
-        [FeatureToggle.CommunityToolsPages] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Components/CommunityTools/Wires/"
-        },
         [FeatureToggle.CommunityMap] = new[]
         {
             "ScoreTracker/ScoreTracker/Components/CommunityMap/",
@@ -251,6 +247,7 @@ public sealed class LocalizationKeyTests
             "Start.GG", "SkillAttack", "DrMurloc", "PUMBILITY", "Pumbility", "piuscores", "PIUGAME",
             "PIUGame", "YouTube", "Youtube", "Discord", "Google", "Phoenix", "Murloc", "BITE",
             "Swagger",
+            "X-PIU-DELIVERY-ID",
             "PIU Tracker",
             "GitHub", "GitLab", "Codeberg",
             "Claude",

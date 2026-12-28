@@ -20,9 +20,9 @@ account a maker links so the maintainer can reach them; Discord's own behavior i
 
 ### Requirement: REVIEW-001 Tool Review is the maintainer's page
 `/Admin/CommunityTools`, titled "Tool Review", MUST be the maintainer's alone (see NAV-017), and MUST hold two
-sections in this order: "Community tools awaiting review", then "All tools · {n}", where n is the number of tools on
-the site. The maintainer MUST reach it from the admin home's Community Tools button (see NAV-018) and from the
-directory's "Review queue" button (see TOOLDIR-002).
+sections in this order: "Community tools awaiting review", then "All tools", each with how many there are. The
+maintainer MUST reach it from the admin home's Community Tools button (see NAV-018) and from the directory's "Review
+queue" button (see TOOLDIR-002).
 
 #### Scenario: the maintainer follows the directory's button
 - **GIVEN** the maintainer is on the Community Tools directory
@@ -113,12 +113,12 @@ except as REVIEW-008 says. A tool that is not awaiting review MUST NOT be approv
 - **AND** "Example Planner" is Public and no longer in the queue
 
 ### Requirement: REVIEW-006 A tool is turned down with a reason its maker reads
-Reject MUST ask on the card itself "What should they change?", with "The maker sees this on their tool page.", its
-"Reject {tool}" button staying off until the box holds more than spaces and "Not now" putting the card back as it was;
-confirming MUST make the tool Rejected with that reason, say "{tool} was turned down. Its maker reads why on their
-tool's page.", and take it out of the queue. The maker MUST read the reason only on the tool's page (see CONSOLE-016),
-and MUST NOT be notified any other way. A tool that is not awaiting review MUST NOT be turned down, and a reason of
-only spaces MUST be refused.
+Reject MUST ask on the card itself "What should they change?", in up to 500 characters, with "The maker sees this on
+their tool page.", its "Reject {tool}" button staying off until the box holds more than spaces and "Not now" putting
+the card back as it was; confirming MUST make the tool Rejected with that reason, say "{tool} was turned down. Its
+maker reads why on their tool's page.", and take it out of the queue. The maker MUST read the reason only on the
+tool's page (see CONSOLE-016), and MUST NOT be notified any other way. A tool that is not awaiting review MUST NOT be
+turned down, and a reason of only spaces MUST be refused.
 
 #### Scenario: turning a tool down
 - **GIVEN** "Example Digger" is awaiting review
@@ -173,9 +173,9 @@ in its place. Coming back from a tool's page by its "Tool Review" link MUST open
 
 | The list | Its tools |
 |---|---|
-| "Tools that read only who connected" | those in PIUGame session mode, then those that don't accept the all-tools share (see SHARE-005) |
-| "Tools that read everybody who shares with all" | the others that may take players (see SHARE-003) |
-| "Tools that read nobody" | listing-only tools, those of a banned maker, and those with no connected player that may take none |
+| "Tools that read only who connected" | those in PIUGame session mode, then those that a connected player shares with and sharing with all tools doesn't reach |
+| "Tools that read everybody who shares with all" | those that accept the all-tools share (see SHARE-005) and may take players (see SHARE-003) |
+| "Tools that read nobody" | listing-only tools, those of a banned maker, and every other tool that nobody shares with yet, though it could take players |
 
 | On the row | What it shows |
 |---|---|
@@ -183,7 +183,7 @@ in its place. Coming back from a tool's page by its "Tool Review" link MUST open
 | players | "{n} players" for a tool that reads scores, n as on the queue card (see REVIEW-004) |
 | what it lacks | "No Discord linked, so it takes nobody" and "No source published" |
 | the buttons | Manage (see REVIEW-010), and "Lift ban" when the maker is banned |
-| opened | its description, the reason it was turned down, the day its maker was banned, its link, source, delivery and day of registration, its maker's Discord as on the queue card, and "Ban {maker}" |
+| opened | its description, the reason it was turned down, the day its maker was banned, its link, source, its delivery, for a tool that reads scores, and day of registration, its maker's Discord as on the queue card, and "Ban {maker}" |
 
 #### Scenario: a private tool on the list
 - **GIVEN** PlayerFour's tool "Example Notes" is Private and was never asked to be listed

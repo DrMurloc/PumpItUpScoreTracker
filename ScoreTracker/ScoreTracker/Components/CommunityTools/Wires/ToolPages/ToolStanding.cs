@@ -51,7 +51,7 @@ public sealed class ToolStanding
 
     public string WhoShares => (Tool.ConnectedPlayers, IsMine) switch
     {
-        (0, true) => L["only you"],
+        (0, true) => L["Community Tools: only you"],
         (0, false) => L["nobody shares with it"],
         (1, true) => L["shares with it, besides you"],
         (1, false) => L["shares with it"],
@@ -81,16 +81,16 @@ public sealed class ToolStanding
         return missing.Count > 0 ? And(missing) : null;
     }
 
-    public (string Words, Tone Tone)? EndOf(ApiKeyRecord key) => key.IsExpired(_now) ? (L["Expired"], Tone.Danger)
-        : key.IsExpiringSoon(_now) ? (DaysLeft(key) == 1 ? L["Expires in {0} day", 1] : L["Expires in {0} days", DaysLeft(key)], Tone.Caution)
+    public (string Words, Tone Tone)? EndOf(ApiKeyRecord key) => key.IsExpired(_now) ? (L["Community Tools: Expired"], Tone.Danger)
+        : key.IsExpiringSoon(_now) ? (DaysLeft(key) == 1 ? L["Expires in {0} day", 1] : L["Community Tools: Expires in {0} days", DaysLeft(key)], Tone.Caution)
         : null;
 
     public static (string Words, Tone Tone) ListingOf(ToolVisibility visibility, IStringLocalizer L) => visibility switch
     {
         ToolVisibility.Public => (L["Listed"], Tone.Good),
-        ToolVisibility.PendingApproval => (L["Awaiting review"], Tone.Caution),
+        ToolVisibility.PendingApproval => (L["Community Tools: Awaiting review"], Tone.Caution),
         ToolVisibility.Rejected => (L["Turned down"], Tone.Danger),
-        _ => (L["Not listed"], Tone.Plain)
+        _ => (L["Community Tools: Not listed"], Tone.Plain)
     };
 
     private bool IsShut => !Tool.CanTakePlayers || _page.IsMakerBanned;
@@ -99,7 +99,7 @@ public sealed class ToolStanding
 
     private bool IsASessionTool => Tool.WebhookMode == WebhookMode.PiuGameSession;
 
-    private bool TakesEverybody => Tool.AcceptsAllToolsShare && !IsASessionTool && !IsOnlyASite;
+    private bool TakesEverybody => Tool.AcceptsAllToolsShare && !IsASessionTool;
 
     private bool SendsNothing => Tool.WebhookMode == WebhookMode.None;
 
@@ -109,12 +109,14 @@ public sealed class ToolStanding
 
     private static string N(int number) => number.ToString("N0");
 
-    private string And(IReadOnlyList<string> words) => words.Count == 1 ? words[0] : L["{0} and {1}", string.Join(", ", words.SkipLast(1)), words[^1]];
+    private string And(IReadOnlyList<string> words) => words.Count == 1 ? words[0] : L["Community Tools: {0} and {1}", WithCommas(words.SkipLast(1)), words[^1]];
+
+    private string WithCommas(IEnumerable<string> words) => words.Aggregate((all, word) => L["{0}, {1}", all, word]);
 
     private ToolLine Directory()
     {
         var (words, tone) = Listing;
-        var line = new ToolLine("directory", _address.At(ToolPart.Directory), L["Directory"], LineKind.CouldBe, new Said(words), new Said(""))
+        var line = new ToolLine("directory", _address.At(ToolPart.Directory), L["Community Tools: Directory"], LineKind.CouldBe, new Said(words), new Said(""))
         {
             Tone = tone == Tone.Good ? Tone.Plain : tone
         };
@@ -128,7 +130,7 @@ public sealed class ToolStanding
         };
     }
 
-    private Said SinceItWasListed => new(_page.Clicks == 1 ? L["Since {0} · {1} click in all", "{0}", 1] : L["Since {0} · {1} clicks in all", "{0}", N(_page.Clicks)], Tool.ApprovedAt, TimeStyle.Date);
+    private Said SinceItWasListed => new(Singular.Takes(_page.Clicks) ? L["Since {0} · {1} click in all", "{0}", _page.Clicks] : L["Since {0} · {1} clicks in all", "{0}", N(_page.Clicks)], Tool.ApprovedAt, TimeStyle.Date);
 
     private string WhatAListingNeeds => StillOpen(Tool.Description, Tool.Url, Tool.RepositoryUrl) is { } missing ? L["Needs {0}", missing]
         : IsMine ? L["Ready: message DrMurloc"] : L["Ready to be listed"];
@@ -137,8 +139,8 @@ public sealed class ToolStanding
     {
         var (kind, state, note) = (IsASessionTool, Tool.AcceptsAllToolsShare) switch
         {
-            (true, _) => (LineKind.CouldBe, L["Never"].Value, L["Not for a PIUGame session tool"].Value),
-            (_, false) => (LineKind.CouldBe, L["Off"], L["Only who connects directly"]),
+            (true, _) => (LineKind.CouldBe, L["Community Tools: Never"].Value, L["Not for a PIUGame session tool"].Value),
+            (_, false) => (LineKind.CouldBe, L["Community Tools: Off"], L["Only who connects directly"]),
             _ => IsShut ? (LineKind.Broken, L["On"], WhatItWaitsFor) : (LineKind.Picked, L["On"], L["They come in by themselves"])
         };
         return new ToolLine("all", _address.At(ToolPart.SharingWithAll), L["Sharing with all tools"], kind, new Said(state), new Said(note));
@@ -149,18 +151,18 @@ public sealed class ToolStanding
         var links = _page.InviteLinks.Count;
         var (kind, note) = links == 0 ? (LineKind.CouldBe, L["For players asked one by one"].Value)
             : IsShut ? (LineKind.Broken, WhatItWaitsFor) : (LineKind.Picked, L["Whoever has one can connect"]);
-        return new ToolLine("links", _address.At(ToolPart.InviteLinks), L["Invite links"], kind, new Said(links == 0 ? L["None yet"] : L["{0} open", N(links)]), new Said(note));
+        return new ToolLine("links", _address.At(ToolPart.InviteLinks), L["Community Tools: Invite links"], kind, new Said(links == 0 ? L["None yet, beside “Invite links”"] : L["Community Tools: {0} open", N(links)]), new Said(note));
     }
 
     private IEnumerable<ToolLine> Keys() => _page.Keys.Count > 0
         ? _page.Keys.Select(Key)
-        : new[] { new ToolLine("key", _address.At(ToolPart.Keys), L["Key"], LineKind.CouldBe, new Said(L["None yet"]), new Said(L["Your tool needs one to ask"])) };
+        : new[] { new ToolLine("key", _address.At(ToolPart.Keys), L["Community Tools: Key"], LineKind.CouldBe, new Said(L["None yet, beside “Key”"]), new Said(L["Your tool needs one to ask"])) };
 
     private ToolLine Key(ApiKeyRecord key)
     {
         var (turnedAway, calls) = (Ran.TurnedAwayWithin(OneDay, key), Ran.CallsOf(key));
         var line = new ToolLine($"key-{key.Id}", _address.At(ToolPart.Keys, key.Id.ToString()), key.Name, key.LastUsedAt == null ? LineKind.CouldBe : LineKind.Picked,
-            key.LastUsedAt == null ? new Said(L["Never used"]) : new Said(L["Asked {0}"], key.LastUsedAt),
+            key.LastUsedAt == null ? new Said(L["Community Tools: Never used"]) : new Said(L["Asked {0}"], key.LastUsedAt),
             new Said(turnedAway > 0 ? turnedAway == 1 ? L["Turned away {0} time in 24 hours", 1] : L["Turned away {0} times in 24 hours", N(turnedAway)]
                 : key.LastUsedAt == null ? L["Waits for its first call"] : HowOften(calls.Sum())))
         {
@@ -199,10 +201,10 @@ public sealed class ToolStanding
     {
         var name = Tool.WebhookMode switch
         {
-            WebhookMode.ScorePush => L["Score Push"],
+            WebhookMode.ScorePush => L["Community Tools: Score Push"],
             WebhookMode.PlayerPing => L["Player ping"],
-            WebhookMode.PiuGameSession => L["PIUGame session"],
-            _ => L["Deliveries"].Value
+            WebhookMode.PiuGameSession => L["Community Tools: PIUGame session"],
+            _ => L["Community Tools: Deliveries"].Value
         };
         var line = new ToolLine("hooks", _address.At(ToolPart.Deliveries), name, LineKind.CouldBe, new Said(L["Nothing is sent"]), new Said(L["PIU Scores can call it instead"]));
         if (SendsNothing) return line;
@@ -247,19 +249,19 @@ public sealed class ToolStanding
 
     private IEnumerable<ToolNeed> WhatNeedsTheMaker()
     {
-        if (WaitsForMyDiscord)
-            yield return new ToolNeed(Tone.Caution, L["Only you can use this tool right now."], string.Join(" ", new[]
+        if (WaitsForMyDiscord && !IsOnlyASite)
+            yield return new ToolNeed(Tone.Caution, L["Community Tools: Only you can use this tool right now."], string.Join(" ", new[]
             {
-                L["Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."].Value,
+                L["Community Tools: Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."].Value,
                 TakesEverybody ? L["Everybody who shares with all tools comes in at once, unless you turn that line off first."] : null,
-                L["Discord asks you to confirm, then brings you back here."]
+                L["Community Tools: Discord asks you to confirm, then brings you back here."]
             }.OfType<string>()), L["Link Discord"], null);
 
         var whatBecomesOfIt = IsASessionTool ? L["A session is handed over once, never again."] : L["After five tries one isn’t sent again, but its scores are still in the API."];
         if (Ran.IsBroken)
             yield return new ToolNeed(Tone.Danger, HowManyFailed, whatBecomesOfIt, L["See them"], _address.At(ToolPart.Deliveries, ToolAddress.Failed))
             {
-                Since = new Said(L["Since {0}: {1}.", "{0}", string.Join(", ", Ran.LastFailed.GroupBy(HowItFailed).Select(how => HowManyOf(how.Key, how.Count())))], Ran.LastFailed[^1].OccurredAt, TimeStyle.Date)
+                Since = new Said(L["Since {0}: {1}.", "{0}", WithCommas(Ran.LastFailed.GroupBy(HowItFailed).Select(how => HowManyOf(how.Key, how.Count())))], Ran.LastFailed[^1].OccurredAt, TimeStyle.Date)
             };
         else if (!SendsNothing && IsVerified && Ran.FailedWithin(TwoDays) is > 0 and var lost)
             yield return new ToolNeed(Tone.Caution, lost == 1 ? L["{0} delivery failed in the last 2 days", 1] : L["{0} deliveries failed in the last 2 days", N(lost)],
@@ -300,7 +302,7 @@ public sealed class ToolStanding
         var hasAnother = _page.Keys.Any(other => !other.IsExpired(_now) && !other.IsExpiringSoon(_now));
         if (key.IsExpired(_now))
             return new ToolNeed(Tone.Danger, L["{0} has expired", key.Name], L["Whatever still uses it is turned away."], L["See it"], _address.At(ToolPart.Keys));
-        return new ToolNeed(Tone.Caution, DaysLeft(key) == 1 ? L["{0} expires in {1} day", key.Name, 1] : L["{0} expires in {1} days", key.Name, DaysLeft(key)],
+        return new ToolNeed(Tone.Caution, DaysLeft(key) == 1 ? L["{0} expires in {1} day", key.Name, 1] : L["Community Tools: {0} expires in {1} days", key.Name, DaysLeft(key)],
             hasAnother ? L["You have another key already. Once nothing uses this one any more, revoke it."]
                 : $"{L["No email goes out when one expires — this page is the whole warning."]} {L["Create a replacement now and run both until you’ve swapped it over."]}",
             hasAnother ? L["See it"] : L["Create one"], _address.At(ToolPart.Keys));
@@ -311,10 +313,10 @@ public sealed class ToolStanding
         var (icon, words) = line switch
         {
             { IsWaiting: true } => (IconName.Sent, L["On its way"].Value),
-            { Kind: ToolActivityKind.DeliverySucceeded } => (IconName.Sent, L["Delivered"]),
-            { Kind: ToolActivityKind.DeliveryTimedOut } => (IconName.Sent, L["Delivery timed out"]),
-            { Kind: ToolActivityKind.DeliveryRejected } => (IconName.Sent, L["Delivery rejected"]),
-            { Kind: ToolActivityKind.DeliveryUnreachable } => (IconName.Sent, L["Couldn’t reach your server"]),
+            { Kind: ToolActivityKind.DeliverySucceeded } => (IconName.Sent, L["Community Tools: Delivered"]),
+            { Kind: ToolActivityKind.DeliveryTimedOut } => (IconName.Sent, L["Community Tools: Delivery timed out"]),
+            { Kind: ToolActivityKind.DeliveryRejected } => (IconName.Sent, L["Community Tools: Delivery rejected"]),
+            { Kind: ToolActivityKind.DeliveryUnreachable } => (IconName.Sent, L["Community Tools: Couldn’t reach your server"]),
             { Kind: ToolActivityKind.KeyUsed } => (IconName.Key, line.Count == 1 ? L["{0}: {1} API call", line.Detail!, 1] : L["{0}: {1} API calls", line.Detail!, N(line.Count)]),
             { Kind: ToolActivityKind.RateLimited } => (IconName.Key, line.Count == 1 ? L["{0}: turned away {1} time", line.Detail!, 1] : L["{0}: turned away {1} times", line.Detail!, N(line.Count)]),
             { Kind: ToolActivityKind.KeyExpired } => (IconName.Key, line.Count == 1 ? L["{0} has expired: turned away {1} time", line.Detail!, 1] : L["{0} has expired: turned away {1} times", line.Detail!, N(line.Count)]),

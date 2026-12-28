@@ -3,7 +3,7 @@
         <Actions>
             @if (Failed > 0)
             {
-                <Segmented T="bool" Label="@L["Show"]" Size="LibrarySize.Small" Items="@([new Choice<bool>(false, L["All"]), new Choice<bool>(true, L["{0} failed", Failed.ToString("N0")])])" Value="OnlyFailed" ValueChanged="OnlyFailedChanged" />
+                <Segmented T="bool" Label="@L["Show"]" Size="LibrarySize.Small" Items="@([new Choice<bool>(false, L["Community Tools: All"]), new Choice<bool>(true, L["{0} failed", Failed.ToString("N0")])])" Value="OnlyFailed" ValueChanged="OnlyFailedChanged" />
             }
         </Actions>
     </SectionHead>
@@ -41,9 +41,9 @@
     private string WordsFor(ToolActivityRecord delivery) => delivery switch
     {
         { IsWaiting: true } => L["On its way"],
-        { Kind: ToolActivityKind.DeliverySucceeded } => L["Delivered"],
+        { Kind: ToolActivityKind.DeliverySucceeded } => L["Community Tools: Delivered"],
         { Kind: ToolActivityKind.DeliveryTimedOut } => L["No answer in 10 seconds"],
-        { Kind: ToolActivityKind.DeliveryUnreachable } => L["Couldn’t reach your server"],
+        { Kind: ToolActivityKind.DeliveryUnreachable } => L["Community Tools: Couldn’t reach your server"],
         { RemoteStatusCode: not null } => L["Your server answered"],
         _ => L["Not delivered"]
     };

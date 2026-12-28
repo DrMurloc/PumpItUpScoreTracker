@@ -8,6 +8,8 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
 {
     private const string Week = "/OpenWeek";
 
+    private const int AFlick = 120;
+
     private const string WhatTheGroupSees = """
         () => [...document.querySelectorAll('.wk-page :is([data-whose], [data-looks], .lies), .wk-who a, #wk-all h2')].filter(part => !part.closest('[data-older][hidden]')).map(part => part.closest('[hidden]:not([data-pane])') ? 'hidden' : [
             ...['class', 'data-is', 'data-you', 'data-mark', 'data-land', 'data-tip', 'data-key', 'data-pos', 'aria-current'].map(name => part.getAttribute(name)),
@@ -217,7 +219,7 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
     [Trait("Verifies", "WEEKPAGE-014")]
     public async Task AFingerThatFlicksTheReelOfASmallGroupLeavesItAtRestOnAChartTheGroupIsOn()
     {
-        await OpenAsync(Engine.Chrome, 390, 844, "&who=rivals&chart=s21");
+        await OpenAsync(Engine.Chrome, 390, 844, "&who=rivals&chart=s21", wholeChrome: true);
         await ExpectTheReelRestsOnAsync("s21");
         var reel = (await _page.Locator(".wk-bar .rail").BoundingBoxAsync())!;
         var hand = await _page.Context.NewCDPSessionAsync(_page);
@@ -225,16 +227,18 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
         foreach (var by in new[] { 90, -160, 240, -60 })
         {
             var (x, y) = (reel.X + reel.Width / 2, reel.Y + reel.Height / 2);
-            await TouchAsync("touchStart", x, y);
-            for (var i = 1; i <= 8; i++) await TouchAsync("touchMove", x + by * i / 8f, y);
-            await TouchAsync("touchEnd");
+            var began = DateTimeOffset.UtcNow.AddMilliseconds(-AFlick - 1).ToUnixTimeMilliseconds() / 1000d;
+            var moves = new List<Task> { TouchAsync("touchStart", began, x, y) };
+            for (var i = 1; i <= 8; i++) moves.Add(TouchAsync("touchMove", began + AFlick * i / 8 / 1000d, x + by * i / 8f, y));
+            moves.Add(TouchAsync("touchEnd", began + AFlick / 1000d));
+            await Task.WhenAll(moves);
             await ExpectTheReelRestsOnAsync(null);
             await Expect(Now.Locator(".piu-openplace:visible")).ToHaveCountAsync(0);
         }
 
-        Task TouchAsync(string type, float? x = null, float? y = null) => hand.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        Task TouchAsync(string type, double at, float? x = null, float? y = null) => hand.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
         {
-            ["type"] = type, ["touchPoints"] = x == null ? Array.Empty<object>() : [new Dictionary<string, object> { ["x"] = x.Value, ["y"] = y!.Value }]
+            ["type"] = type, ["timestamp"] = at, ["touchPoints"] = x == null ? Array.Empty<object>() : [new Dictionary<string, object> { ["x"] = x.Value, ["y"] = y!.Value }]
         });
     }
 
@@ -280,9 +284,9 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
         await Expect(_page.Locator("#wk-all:modal [data-key=s22] .piu-hide:not([hidden])")).ToContainTextAsync("Rivals: nobody yet");
     }
 
-    private async Task OpenAsync(Engine engine, int width, int height, string query = "", bool? hasTouch = null)
+    private async Task OpenAsync(Engine engine, int width, int height, string query = "", bool? hasTouch = null, bool wholeChrome = false)
     {
-        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = height }, HasTouch = hasTouch ?? width < 960 }, _ => { });
+        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = height }, HasTouch = hasTouch ?? width < 960 }, _ => { }, wholeChrome: wholeChrome);
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.GotoAsync("/Panel");
         await _page.GotoAsync($"{Week}?knows{query}");

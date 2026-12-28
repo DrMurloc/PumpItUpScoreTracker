@@ -57,6 +57,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
             if (error.Contains("ScoreTracker.Components", StringComparison.Ordinal)) _broken.Add(error);
         };
         await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
+        await Page.AddInitScriptAsync("window.drops = 0; addEventListener('components-reconnect-state-changed', e => { if (e.detail.state !== 'hide') window.drops++; }, true)");
         if (before != null) await before(Page);
         await Page.GotoAsync($"/Lab/{what}");
         if (what.StartsWith("Live", StringComparison.Ordinal)) await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
@@ -78,6 +79,20 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         Line.LetGo();
         Line.Restore();
         await Expect(Offline).ToHaveCountAsync(0, Patiently);
+    }
+
+    protected async Task UntilItIsHeardAsync(Func<Task> press, string by, string words)
+    {
+        while (true)
+        {
+            var drops = await Page.EvaluateAsync<int>("window.drops");
+            await press();
+            await Page.WaitForFunctionAsync("([by, words, drops]) => document.getElementById(by).textContent === words || window.drops > +drops", new[] { by, words, $"{drops}" });
+            if (await Page.EvaluateAsync<int>("window.drops") == drops) return;
+            await Expect(Offline).ToHaveCountAsync(0, Patiently);
+            await TicksAsync(2);
+            if (await Box(by).InnerTextAsync() == words) return;
+        }
     }
 
     protected Task StopTheClockAsync() => Page.Clock.PauseAtAsync(DateTime.UtcNow + LaterThanABusyMachineIsWithIt);

@@ -230,6 +230,18 @@ public sealed class ToolPageTests : ToolPageTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-025")]
+    public void AToolThatIsOnlyASiteIsNotToldThatOnlyItsMakerCanUseIt()
+    {
+        ThereIs(new MadeUpTool().OnlyASite().WithoutDiscord());
+
+        var page = Open<ConsoleTool>(Address);
+
+        Assert.Empty(page.FindAll(".tp-needs .title"));
+        Assert.Equal("Needs your Discord", Text(page, "[data-strand=directory] .note"));
+    }
+
+    [Fact]
     [Trait("Verifies", "CONSOLE-002")]
     [Trait("Verifies", "REVIEW-010")]
     public void TheOwnerOnSomebodyElsesToolHasTheBannerAndNothingOfTheirOwn()

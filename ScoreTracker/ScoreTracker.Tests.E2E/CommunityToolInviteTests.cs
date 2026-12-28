@@ -118,6 +118,31 @@ public sealed class CommunityToolInviteTests(E2EAppFixture fixture) : IAsyncLife
     }
 
     [Fact]
+    public async Task InJapaneseAFullStopNeverStandsAloneUnderADay()
+    {
+        await using (var context = await fixture.DbContextFactory.CreateDbContextAsync())
+            await context.Database.ExecuteSqlAsync($"INSERT INTO [scores].[ToolShare] ([Id], [ToolId], [UserId], [Source], [GrantedAt]) SELECT NEWID(), [Id], {_player}, 'Direct', '2026-10-28' FROM [scores].[Tool]");
+        await fixture.Seed.SeedCultureAsync(_player, "ja-JP");
+        await _page.GotoAsync("/Login");
+        await _page.EvaluateAsync(
+            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+            _player.ToString());
+        await _page.SetViewportSizeAsync(360, 780);
+        await _page.GotoAsync(Address);
+        await Expect(_page.Locator(".ct-card .lead time")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+
+        var lastLine = await _page.Locator(".ct-card .lead").First.EvaluateAsync<double>("""
+            async words => {
+                await document.fonts.ready;
+                const range = document.createRange(); range.selectNodeContents(words);
+                const pieces = [...range.getClientRects()], foot = Math.max(...pieces.map(piece => piece.bottom)), last = pieces.filter(piece => foot - piece.bottom < 4);
+                return Math.max(...last.map(piece => piece.right)) - Math.min(...last.map(piece => piece.left));
+            }
+            """);
+        Assert.True(lastLine > 40, $"The last line is {lastLine:0} pixels wide.");
+    }
+
+    [Fact]
     [Trait("Verifies", "TOOLDIR-014")]
     public async Task ACodeThatIsNoneIsNotFound()
     {

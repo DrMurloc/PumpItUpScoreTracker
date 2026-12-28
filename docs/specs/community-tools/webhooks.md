@@ -70,13 +70,13 @@ header value typed in the same Save counts (see HOOKS-009).
 
 ### Requirement: HOOKS-004 The server's address takes an http or https URL
 "Your server's address" MUST take up to 500 characters, and Save MUST refuse, before anything is saved and at the box
-itself, a URL that is not an absolute address whose scheme is `https` or `http`, with "\"{0}\" isn't a valid link.
+itself, a URL that is not an absolute address whose scheme is `https` or `http`, with "“{0}” isn't a valid link.
 Include https://", the URL in place of {0}.
 
 #### Scenario: an ftp address
 - **GIVEN** Planner is in Score Push mode, and PlayerOne has entered `ftp://hooks.example.com/score` as its server's address
 - **WHEN** PlayerOne presses Save
-- **THEN** the box says "\"ftp://hooks.example.com/score\" isn't a valid link. Include https://"
+- **THEN** the box says "“ftp://hooks.example.com/score” isn't a valid link. Include https://"
 - **AND** Planner's saved webhook URL is unchanged
 
 ### Requirement: HOOKS-005 A private-network address is refused
@@ -107,7 +107,8 @@ Every Save MUST store the header value - the one typed, or else the one already 
 request MUST carry the stored header with its value unchanged, and no such header while no value is saved; deliveries
 carry it as DELIVERY-002 states. The value MUST be kept so that it can be sent and MUST NOT be shown back: a saved one
 shows as "Set", beside an empty box (up to 128 characters) that takes a new one. A Save with the box empty MUST keep
-the saved value, so a saved value can be replaced but never removed.
+the saved value, so a saved value can be replaced but never removed. A Save with Nothing selected MUST keep it too,
+whatever was typed before.
 
 #### Scenario: saving the mixes leaves the header alone
 - **GIVEN** Planner has a header value saved, and PlayerOne has changed its mixes and typed nothing in the header's box
@@ -133,12 +134,12 @@ answered with it; a Save with the box empty MUST keep the saved secret.
 Nothing MUST be saved while typing: a bar MUST count what changed, and leaving the line with changes not saved MUST
 ask first. Its Save MUST first run the page's own checks (see HOOKS-002, HOOKS-004), then store the header value, then
 the secret when one is typed, then the mode, webhook URL and mixes together. A step that is refused MUST show its
-refusal, MUST leave the steps before it saved and the steps after it not, and the panel MUST then show the tool as it
-is stored. A saved webhook URL that differs from the one before MUST withdraw the verification, and before that Save
-the page MUST say that nothing is sent until the new address is verified and that what players import in between isn't
-sent later; changing only the mode with the same URL MUST keep it, and a URL that differs from the saved one only in
-how it is written - the slash a bare host is saved with, or the letter case of its host - MUST count as the same URL.
-After a Save that leaves the server to be verified, the page MUST stand at Verify.
+refusal, MUST leave the steps before it saved and the steps after it not, and the panel MUST then show what was saved
+as saved and keep the rest as it was typed. A saved webhook URL that differs from the one before MUST withdraw the
+verification, and before that Save the page MUST say that nothing is sent until the new address is verified and that
+what players import in between isn't sent later; changing only the mode with the same URL MUST keep it, and a URL that
+differs from the saved one only in how it is written - the slash a bare host is saved with, or the letter case of its
+host - MUST count as the same URL. After a Save that leaves the server to be verified, the page MUST stand at Verify.
 
 #### Scenario: a refused URL keeps the new header
 - **GIVEN** private webhook targets are not allowed, Planner is in Player ping mode with a header value saved, and PlayerOne has typed a new header value and an address whose host resolves to a private one
@@ -167,7 +168,7 @@ the server stands, as the first table says, and why a verification failed (see H
 | The saved URL verified | "Verified {date}", the day it was verified, and the button reads "Verify again" |
 | A verification passed | "Verified — deliveries are on." |
 | A verification failed | "That didn't pass", why, and "What was verified before stays as it was." |
-| Verify refused with a message | that message |
+| Verify refused with a message | that message; for a private-network address, HOOKS-005's words |
 
 | The reason | Its words |
 |---|---|
@@ -259,7 +260,7 @@ Once a tool's delivery mode is not Nothing and its webhook URL is verified, its 
 which MUST send one test delivery (see DELIVERY-006), wait for the server's answer, say "Test sent to {host}. What
 came back is in the list.", and show that answer first in "What was sent" (see HOOKS-018). While a change is not saved
 the button MUST be off, saying "Save first." and where a test goes. In PIUGame session mode it MUST be off, saying
-that a session is never written down, so there is nothing to test with.
+instead, saved or not, that a session is never written down, so there is nothing to test with.
 
 #### Scenario: a Score Push test
 - **GIVEN** Planner is in Score Push mode with a verified webhook URL and only Phoenix picked
@@ -290,9 +291,10 @@ tool id, whoever asks.
 Once anything was sent, the deliveries' panel MUST open with "What was sent": the delivery lines among the tool's 500
 most recent activity lines (see INSIGHT-007), at most 50, newest first, each with its day and time, the status code
 when the server answered one, and the words of the table. While any failed, "{n} failed" MUST show those alone, and
-`/Developers/{toolId}/webhooks#failed` MUST open them so. Under them MUST stand what becomes of a failed one: it is
-tried five times in all, over about an hour, and then not sent again (see DELIVERY-010), and for a tool in PIUGame
-session mode that a session is handed over once (see PGSESS-009).
+`/Developers/{toolId}/webhooks#failed` MUST open them so; with Nothing selected the list MUST show at that address
+only. Under them MUST stand what becomes of a failed one: it is tried five times in all, over about an hour, and then
+not sent again (see DELIVERY-010), and for a tool in PIUGame session mode that a session is handed over once (see
+PGSESS-009).
 
 | The delivery | Its words |
 |---|---|

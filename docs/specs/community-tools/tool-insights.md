@@ -95,6 +95,10 @@ counted: "in 3 days", or "today" for one.
 | a key | the calls it carried | when it was last used, and "{n} times in 14 days", or "Nothing in 14 days" |
 | deliveries | delivered, with failed on top | when the newest was sent, and "{n} delivered, {n} failed in 14 days" |
 
+Where something is wrong or hasn't begun, the line says that instead: "Expired", "Expires in {n} days", "Not saved
+yet", "Never used", or "Turned away {n} times in 24 hours" for a key; "Nothing is sent", "Not verified", "Nothing sent
+yet", or "Failing" with what the server did for the deliveries.
+
 #### Scenario: calls across two keys
 - **GIVEN** the tool's lines hold 40 API calls of the key "production" and 2 of the key "staging", all of this week
 - **WHEN** its maker opens its page
@@ -174,11 +178,12 @@ Each line of a tool's picture MUST be drawn as the first row of the table that h
 | Directory | the listing was turned down | the tool awaits review | the tool is Public | any other |
 | Sharing with all tools | - | - | the tool accepts the all-tools share (see SHARE-005) | it doesn't, or is in PIUGame session mode |
 | Invite links | - | - | at least one unrevoked link | none |
-| a key | past its expiry | it expires within 14 days, or the rate limit refused it in the last 24 hours | it has been used | never used, or no key at all |
-| deliveries | the webhook URL is not verified, or the newest delivery that was answered failed | - | the newest one got through | nothing was sent yet, or the mode is Nothing |
+| a key | past its expiry | it expires within 14 days, or the rate limit refused it in the last 24 hours, or it's new and not saved yet (see CONSOLE-020), drawn as waiting | it has been used | never used, or no key at all |
+| deliveries | the mode isn't Nothing, and the webhook URL is not verified or the newest delivery that was answered failed | - | the newest one got through | nothing was sent yet, or the mode is Nothing, whatever became of the newest delivery |
 
 While the tool may not take players (see SHARE-003), or its maker is banned, a way in that would be drawn whole MUST
-be cut and say what it waits for.
+be cut and say what it waits for, but the Directory line of a banned maker's Public tool MUST stay whole, because the
+tool stays listed (see REVIEW-012).
 
 #### Scenario: a delivery fails, then one gets through
 - **GIVEN** the newest delivery of "Example Tracker" failed, and its line is red

@@ -1,7 +1,7 @@
 @inject NavigationManager NavManager
 
 <div class="ct-invite">
-    <TextField Label="@L["Have an invite link?"]" Note="@L["Paste the whole link, or just the code at the end of it."]" Placeholder="https://…/CommunityTools/Invite/…" @bind-Value="_entry" OnEnter="Follow"
+    <TextField Label="@L["Community Tools: Have an invite link?"]" Note="@L["Community Tools: Paste the whole link, or just the code at the end of it."]" Placeholder="https://…/CommunityTools/Invite/…" @bind-Value="_entry" OnEnter="Follow"
                Error="@(_entry.Trim().Length > 0 && !HasCode ? L["That isn’t an invite link. One ends in a long code, like {0}.", ACodeLooksLike].Value : null)" />
     <Button Disabled="!HasCode" OnClick="Follow">@L["Continue"]</Button>
 </div>

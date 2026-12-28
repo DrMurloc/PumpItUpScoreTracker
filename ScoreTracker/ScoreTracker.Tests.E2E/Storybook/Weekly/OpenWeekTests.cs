@@ -594,7 +594,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
 
         foreach (var (query, widths) in new[] { ("", new[] { 360, 390, 600, 750, 960, 1280 }), ("&week=2026-12-07", [360, 600, 960]) })
         {
-            if (query.Length > 0) await _page.GotoAsync($"{Week}?language={language}{query}");
+            if (query.Length > 0) await StorybookFixture.OpenWithItsStylesAsync(_page, () => _page.GotoAsync($"{Week}?language={language}{query}"));
             foreach (var width in widths)
             {
                 await _page.SetViewportSizeAsync(width, 740);
@@ -663,7 +663,8 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.GotoAsync("/Panel");
-        await _page.GotoAsync(Week + query);
+        if (runsScripts) await StorybookFixture.OpenWithItsStylesAsync(_page, () => _page.GotoAsync(Week + query));
+        else await _page.GotoAsync(Week + query);
         _page.Request += (_, request) =>
         {
             if (request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal) && !request.Url.Contains("/_blazor", StringComparison.Ordinal)) _asked.Add(request.Url);
