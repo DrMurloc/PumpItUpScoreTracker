@@ -186,7 +186,7 @@ MUST show their board tag and the avatar the mirror holds for them, or a placeho
 
 ### Requirement: CHARTLB-010 Marked rows
 Every board MUST mark the viewer's own row and the rows of the viewer's rivals and of the members of their
-communities other than World and the country communities (see VISIBLE-005), whether their profiles are public or
+communities other than World and the places (see VISIBLE-005), whether their profiles are public or
 private; a row from a PIU Scores account is matched by its account, and a board player's row only by a board-only
 rival's tag. On the Official board, a row whose board tag is linked to an account MUST be marked as that account, and a
 row whose board tag is one the viewer holds as a rival, in any letter case, MUST be marked as a rival. A private

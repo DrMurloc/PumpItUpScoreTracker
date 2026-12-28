@@ -69,10 +69,11 @@ player's country or "No country", and save a pick as soon as it is made (see ACC
 - **THEN** their account has no country
 
 ### Requirement: ACCOUNT-006 Each profile save announces the saved account
-Every save of the username, the country, the state or Public - on `/Account` or on `/Setup` - and every lock and
-unlock (see ACCOUNT-016) MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says;
-a merge and its undo publish it too (see MERGE-011, MERGE-015). World and the country communities answer it (see
-CMTY-012, CMTY-013).
+Every save of the username, the country, the state or Public - on `/Account`, on `/Setup`, or from `/Communities`, where
+a country, a state and going public are saved (see CMAP-017, CMAP-018) - and every lock and unlock (see ACCOUNT-016)
+MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says; a merge and its undo
+publish it too (see MERGE-011, MERGE-015). A save of the username or Public MUST leave the country and the state as the
+account has them. World and the places answer the event (see CMTY-012, PLACE-003, PLACE-004).
 
 | `UserUpdatedEvent` field | Carries |
 |---|---|

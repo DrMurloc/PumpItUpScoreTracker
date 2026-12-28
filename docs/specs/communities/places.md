@@ -57,8 +57,8 @@ players made. An event that names none before MUST take the account out of nothi
 
 ### Requirement: PLACE-005 Anybody can be a guest
 A signed-in player MUST be able to join every place they don't live in, with a country set or without, and to leave it
-again. Such a member MUST be a guest. A player who comes to live in a place they were a guest of MUST be a guest no
-more.
+again, except that whoever created a place stays in it (see CMTY-008). Such a member MUST be a guest. A player who comes
+to live in a place they were a guest of MUST be a guest no more.
 
 #### Scenario: a neighbor
 - **GIVEN** PlayerFour's state is Virginia
@@ -74,14 +74,16 @@ guests it has only when it has any.
 - **WHEN** its page is opened
 - **THEN** it says "224 members" and "11 guests"
 
-### Requirement: PLACE-007 Being in the same place shows nobody
-Being members of the same place, as players who live there or as guests, MUST NOT let one see another whose profile is
-private (see VISIBLE-002).
+### Requirement: PLACE-007 Being in the same place opens nobody's page
+Being members of the same place, as players who live there or as guests, MUST NOT open the player page of one whose
+profile is private to another, and MUST NOT let the site search find them (see VISIBLE-002). A place's own page MUST name
+its private players to its members, as CMTY-006 says.
 
-#### Scenario: two players in Europe
-- **GIVEN** PlayerFive, private, lives in Spain, and PlayerSix is a guest of Spain and of Europe
-- **WHEN** PlayerSix opens Spain's and Europe's member lists
-- **THEN** PlayerFive is on neither
+#### Scenario: two players in Spain
+- **GIVEN** PlayerFive, private, lives in Spain, and PlayerSix is a guest of Spain
+- **WHEN** PlayerSix opens Spain's member list, and then PlayerFive's player page
+- **THEN** PlayerFive is on the list
+- **AND** PlayerSix is sent to `/`, as PLAYER-002 says
 
 ### Requirement: PLACE-008 A place's name is taken
 A community MUST NOT be created with the name of a place, whether or not anybody is in that place yet: the dialog MUST

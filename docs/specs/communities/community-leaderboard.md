@@ -19,14 +19,15 @@ boards read are the ratings spec's.
 ## Requirements
 
 ### Requirement: CBOARD-001 The page names its community in the address
-World's address MUST send its viewer to the PIU Scores Leaderboards' Rankings (see BOARDS-004), where everyone public
-is ranked. For every other community and place the page MUST open at `/Community/Leaderboard?CommunityName=<the
-community's name>`, and MUST show a trail of "Communities", which opens `/Communities` where the place lies, then the
-big region or the country it lies in when there is one, and the name as the heading. Under it MUST stand "{0}
-members", counting every member but the banned ones, and for a place the players who live there and its guests (see
-PLACE-006), then its privacy and the viewer's role, or for a place "Your country", "Your state", "Your region" or
-"Guest". A name no community has, and a community the viewer may not read (see CMTY-006), MUST say "Community was not
-found."
+World's address MUST send its viewer to the PIU Scores Leaderboards' Rankings (see BOARDS-004), where everyone public is
+ranked. For every other community and place the page MUST open at `/Community/Leaderboard?CommunityName=<the community's
+name>`, and MUST show a trail of "Communities", which opens `/Communities` where the place lies, then the big region or
+the country it lies in when there is one, and the name as the heading. Under it MUST stand "{0} members", counting every
+member but the banned ones, and for a place the players who live there and its guests (see PLACE-006), then its privacy
+and the viewer's role, or for a place "Your country", "Your state", "Your region" or "Guest". An address MUST open the
+page as it says: on the tab "Latest" with `Tab=Latest`, and on the board, the page of it and with the guests that
+`Board`, `Page` and `Guests=true` name, as the pager's links carry them. A name no community has, and a community the
+viewer may not read (see CMTY-006), MUST say "Community was not found."
 
 #### Scenario: a banned member
 - **GIVEN** Example Crew is Public, and its members are PlayerOne, public, PlayerTwo, private, and PlayerThree, who is banned
@@ -41,7 +42,17 @@ found."
 #### Scenario: a state
 - **GIVEN** PlayerFour is a guest of Oregon
 - **WHEN** they open Oregon's page
-- **THEN** the trail reads "Communities", "United States of America", and the heading "Oregon" with "Guest"
+- **THEN** the trail reads "Communities", "United States", and the heading "Oregon" with "Guest"
+
+#### Scenario: the United States
+- **GIVEN** a visitor came from Oregon's page by "United States" in the trail
+- **WHEN** the page opens
+- **THEN** its heading is "United States of America"
+
+#### Scenario: a link to the third page
+- **GIVEN** 120 players of Spain are on its Singles board
+- **WHEN** a visitor opens `/Community/Leaderboard?CommunityName=Spain&Board=Singles&Page=3`
+- **THEN** the Singles board shows places 101 to 120
 
 ### Requirement: CBOARD-002 The creator and admins get Manage
 A signed-in player who is the community's creator or one of its admins MUST find a "Manage" button beside the
@@ -135,10 +146,10 @@ carries a score. The SSS, SS, S and A tallies beside it MUST count only records 
 - **AND** their tallies begin "4 /"
 
 ### Requirement: CBOARD-008 A narrow screen drops whole columns
-On a board less than 768 pixels wide the "Last 7 days" and "Title" columns MUST be left out: the days and the rise
-MUST stand under the player's name, and the gem beside the rating. On one less than 500 pixels wide "Charts" and "Comp
-Lv" MUST be left out too. What was left out MUST be in the opened row. The remaining figures MUST keep a column each
-and never stack.
+On a board less than 768 pixels wide the "Last 7 days" and "Title" columns MUST be left out: the days and the rise MUST
+stand under the player's name, and the gem beside the rating. "Charts" MUST be left out too on one no wider than 560
+pixels, and "Comp Lv" on one no wider than 416. What was left out MUST be in the opened row. The remaining figures MUST
+keep a column each and never stack.
 
 #### Scenario: a phone
 - **GIVEN** a visitor's screen is 390 pixels wide
@@ -146,11 +157,10 @@ and never stack.
 - **THEN** each row shows the place, the player with their days under the name, and the gem beside the rating
 
 ### Requirement: CBOARD-009 Members with no scores yet are named below the board
-On every community players create, a member on the member list as the viewer may read it (see CMTY-006), banned
-members left out, MUST be left off the board and named under "No scores in this mix yet", below the board, when they
-hold no row on the mix in view or their row has no pass, a PUMBILITY below 1 and a Total Rating below 1 (see
-RATING-007). The names MUST be in alphabetical order, letter case aside, and MUST NOT open anything. A country
-community MUST NOT show the list.
+On every community players create, a member on the member list as the viewer may read it (see CMTY-006), banned members
+left out, MUST be left off the board and named under "No scores in this mix yet", below the board, when they hold no row
+on the mix in view or their row has no pass, a PUMBILITY below 1 and a Total Rating below 1 (see RATING-007). The names
+MUST be in alphabetical order, letter case aside, and MUST NOT open anything. No place MUST show the list.
 
 #### Scenario: a newcomer
 - **GIVEN** PlayerEleven, a public member of Example Crew, has recorded nothing on the mix in view
@@ -184,9 +194,9 @@ or the "Show Regional Guests" switch MUST return the board to its first page and
 - **THEN** the board shows places 1 to 50, with a pager of three pages
 
 ### Requirement: CBOARD-012 A row opens onto the player's top charts
-On every board but CoOp each row MUST carry a "View top charts" button that opens the charts the table gives beneath
-the row as chart cards, one row open at a time, and a second press MUST close it. Only charts the mix in view holds
-MUST be shown.
+On every board but CoOp each row MUST carry a "More about {name}" button that opens the charts the table gives beneath
+the row as chart cards, one row open at a time, and a second press MUST close it. The first twelve MUST show, and "All
+{n}" the rest of them when there are more. Only charts the mix in view holds MUST be shown.
 
 | Board | The charts, most valuable first | Each card shows |
 |---|---|---|
@@ -197,8 +207,8 @@ MUST be shown.
 
 #### Scenario: a Singles top fifty
 - **GIVEN** PlayerThirteen holds 80 Phoenix single passes
-- **WHEN** a visitor presses "View top charts" on PlayerThirteen's row of the Singles board
-- **THEN** 50 single charts open beneath the row, the most valuable first
+- **WHEN** a visitor presses "More about PlayerThirteen" on the Singles board, and then "All 50"
+- **THEN** 50 single charts are beneath the row, the most valuable first
 
 ### Requirement: CBOARD-013 The viewer's own row is marked
 A signed-in viewer's own row MUST be marked blue (see VISIBLE-005), and the board MUST NOT mark any other row.
@@ -211,9 +221,11 @@ A signed-in viewer's own row MUST be marked blue (see VISIBLE-005), and the boar
 ### Requirement: CBOARD-015 Who played lately stands over the ranking
 Over the ranking MUST stand the stats of the last 7 days (see ACTIVITY-003) and the faces of the members the viewer
 may see, the last to play in the middle, with whoever played last named beside them, how long ago, their place, and
-what the session brought. Picking a face MUST show that player's latest session, and picking a stat MUST light only
-those who earned it. A community where nobody played for 28 days MUST say what it has instead: its players on the
-board, their passes, and the highest PUMBILITY.
+what the session brought. Where the viewer may see eight members or fewer, each MUST stand on a line of their own with
+their last 28 days instead (see GAMELIB-029). Picking a face MUST show that player's latest session, and picking a stat
+MUST light only those who earned it. A community where nobody played for 28 days MUST say what it has instead: its
+players on the board, their passes, and the highest PUMBILITY. On a legacy mix it MUST say its players and their passes,
+with no stats and no faces.
 
 #### Scenario: a quiet community
 - **GIVEN** nobody in Sample Crew has played for 30 days, and 9 of its members are on the board
@@ -222,7 +234,7 @@ board, their passes, and the highest PUMBILITY.
 
 ### Requirement: CBOARD-016 A row says what changed in a week
 On Combined, Singles and Doubles each row MUST show how many places the player went up or down since a week ago (see
-ACTIVITY-008), and nothing when their place is the same.
+ACTIVITY-008), and "–" when their place is the same.
 
 #### Scenario: up two places
 - **GIVEN** PlayerEighteen was #5 a week ago and is #3 now
@@ -240,8 +252,9 @@ a public player, "2026 Recap" (see DECK-023).
 
 ### Requirement: CBOARD-018 Where a community plays from
 Under the ranking a community MUST list the places most of its members live in, and a place the communities with the
-most of its players, each leading to its page and counting only players the viewer may see. A big region MUST list all
-its countries, and the United States of America its states.
+most of its players, each leading to its page. A big region MUST list all its countries, and the United States of
+America its states. Each MUST count only players the viewer may see (see CMTY-006): a country and a state in such a list
+those of its own page, and a community's places and a place's communities those of that community.
 
 #### Scenario: Europe
 - **GIVEN** a visitor is on Europe's page
@@ -251,7 +264,7 @@ its countries, and the United States of America its states.
 ### Requirement: CBOARD-019 The latest sessions
 The tab "Latest" MUST list the sessions of the last 28 days of the members the viewer may see, the latest first and by
 day, each with the player, how long ago, what it brought and its big wins as ACTIVITY-007 says, twelve at a time. A
-stat or a day picked MUST narrow it to the sessions that have it.
+stat or a day picked MUST narrow it to the sessions that have it. On a legacy mix the page MUST NOT have the tab.
 
 #### Scenario: titles only
 - **GIVEN** Example Crew's members recorded 30 sessions in the last 28 days, and 4 of them earned a title

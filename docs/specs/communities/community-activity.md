@@ -79,10 +79,10 @@ The numbers MUST be at most ten minutes old, and MUST be the same for every read
 
 ### Requirement: ACTIVITY-007 Whose sessions a reader sees
 The faces and the latest sessions on a community's or a place's page MUST be of its public members, and to its members
-of its private ones too (see CMTY-006). On the map they MUST be of public players and of whoever shares a community or
-a place with the reader. A session of a private player MUST show its big wins and nothing else of it (see
-SESSION-001). Which big wins a reader gets is BIGWIN-009's; without them a reader MUST get the numbers alone, and
-never which title or chart.
+of its private ones too (see CMTY-006). On the map of the whole world they MUST be of public players alone; inside a
+place and on the card of a place or a community they MUST be of its public members, and to its members of its private
+ones too. A session of a private player MUST show its big wins and nothing else of it (see SESSION-001). Which big wins
+a reader gets is BIGWIN-009's; without them a reader MUST get the numbers alone, and never which title or chart.
 
 #### Scenario: a visitor
 - **GIVEN** PlayerFive, public, earned a title in Example Crew this week

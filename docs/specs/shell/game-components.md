@@ -230,8 +230,8 @@ about it where there is one. It MUST NOT look like a list that couldn't be loade
 ### Requirement: GAMELIB-029 A field of faces puts the last to play in the middle
 A field of faces MUST put the player who played last in the middle and the others further out the longer ago they
 played, MUST draw a player without a recent day as a small light, and MUST be reachable face by face with the
-keyboard. A press beside a face MUST pick the nearest one. Eight players or fewer MUST each get a line of 28 days with
-the days they played lit.
+keyboard. Among 20 players or fewer, and where nobody has a recent day, everybody MUST keep a face. A press beside a
+face MUST pick the nearest one. Eight players or fewer MUST each get a line of 28 days with the days they played lit.
 
 #### Scenario: four friends
 - **GIVEN** a community of four

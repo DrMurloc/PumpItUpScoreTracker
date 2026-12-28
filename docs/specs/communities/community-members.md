@@ -25,9 +25,11 @@ the purge of any member's account (see PURGE-005).
 
 ### Requirement: MEMBERS-001 The Members page names its community in the address
 `/Community/Members?CommunityName=<name>` MUST open the named community's page (see CBOARD-001) on its tab "Members",
-which MUST show its roster with a search by name and, for a community players made, the line "The roster is visible to
-everyone; management controls appear based on your role." It MUST say "Community was not found." when the address
-names no community, names one that does not exist, or names one the viewer may not read.
+which MUST show its roster with a search by name and, for a community players made and a viewer who is neither its
+creator nor one of its admins, the line "The roster is visible to everyone; management controls appear based on your
+role." At the end of the roster "Leave" MUST stand for a member who may leave (see CMTY-008, PLACE-005), and MUST ask
+first. It MUST say "Community was not found." when the address names no community, names one that does not exist, or
+names one the viewer may not read.
 
 #### Scenario: an address without a community
 - **GIVEN** a visitor opens the page with no `CommunityName`
@@ -37,8 +39,8 @@ names no community, names one that does not exist, or names one the viewer may n
 
 ### Requirement: MEMBERS-002 Four standings, one creator seat
 Every player on a community's roster MUST hold exactly one standing, as the table says, and a community MUST have at
-most one creator. A community with no creator - World and the country communities as the site makes them - MUST let no
-one change any standing or setting in it.
+most one creator. A community with no creator - World and the places as the site makes them - MUST let no one change any
+standing or setting in it.
 
 | Standing | Shown as | Holds |
 |---|---|---|
@@ -73,17 +75,24 @@ the table says. The creator MUST hold all six.
 - **AND** no "Promote to Admin" button is shown
 
 ### Requirement: MEMBERS-004 The roster lists banned rows first, then the creator, admins and members
-The roster MUST list the players the viewer may see on the community's member list (see CMTY-006), with banned players
-among them, each with their avatar and name, their role unless it is Member, how long ago they played, and what they
-may do. Rows MUST be ordered Banned, then Creator, then Admin, then Member, and on a place its guests last, marked
-"Guest", and by name within each. What they may do MUST read "all permissions" for the creator, an admin's permissions
-by their page names joined with " · " in the order of MEMBERS-003, and nothing for members and banned players.
+The roster MUST list the players the viewer may see on the community's member list (see CMTY-006), and banned players
+only to a viewer who may unban them (see MEMBERS-005), each with their avatar and name, their role unless it is Member,
+how long ago they played, and what they may do. For the first 30 days a member's row MUST say "Joined …" with how many
+days ago, except on the viewer's own row, on a guest's and in a big region. Rows MUST be ordered Banned, then Creator,
+then Admin, then Member, and on a place its guests last, marked "Guest", and by name within each. What they may do MUST
+read "all permissions" for the creator, an admin's permissions by their page names joined with " · " in the order of
+MEMBERS-003, and nothing for other members and banned players.
 
 #### Scenario: a mixed roster
 - **GIVEN** Step Club's creator is PlayerThree, its admins are PlayerFour and PlayerFive, its members are PlayerSix, and PlayerSeven is banned
-- **WHEN** a member opens Step Club's Members page
+- **WHEN** PlayerThree opens Step Club's Members page
 - **THEN** the rows read PlayerSeven, PlayerThree, PlayerFour, PlayerFive, PlayerSix
 - **AND** PlayerSeven's role reads "Banned"
+
+#### Scenario: a banned player to a plain member
+- **GIVEN** PlayerSeven is banned from Step Club, and PlayerSix is a member who manages nothing
+- **WHEN** PlayerSix opens Step Club's Members page
+- **THEN** PlayerSeven is not on the roster
 
 ### Requirement: MEMBERS-005 Each row offers only what the viewer may do
 A signed-in viewer MUST see on each roster row the buttons the table gives for their standing and permissions, a
@@ -97,7 +106,7 @@ language." The server MUST refuse an action the rules of MEMBERS-006 to MEMBERS-
 | "Edit Permissions", "Demote" | a holder of "Promote other admins" | admins |
 | "Make Creator" | the creator | members and admins |
 | "Mute" or "Unmute" | the creator; an admin holding "Moderate comments (remove/mute)" | the creator: members and admins; such an admin: members; never the viewer's own row |
-| "Ban" | a holder of "Manage users (ban/unban)" | members and admins |
+| "Ban" | a holder of "Manage users (ban/unban)" | members and admins, never the viewer's own row |
 | "Unban" | a holder of "Manage users (ban/unban)" | banned players |
 
 #### Scenario: an admin who may promote
@@ -140,13 +149,13 @@ Demoting a player who is not an admin MUST be refused.
 - **AND** PlayerThirteen is still an admin
 
 ### Requirement: MEMBERS-009 A ban takes the seat and keeps the player out
-"Ban" MUST take a member or admin out of the community, drop any admin permissions they held, and keep them on the
-roster as Banned; while the ban stands they MUST NOT be able to join the community again, by invite link or otherwise.
-A banned member stays on the community's Rankings. "Unban" MUST lift the ban and leave the player outside the
-community, free to join again as any other player may. A ban or an unban MUST settle the player's Discord title roles
-in the community (see ROLES-014). Both MUST be refused unless the actor holds "Manage users
-(ban/unban)"; banning the creator MUST be refused; banning an admin MUST also follow the rule of MEMBERS-008; and
-unbanning a player who is not banned MUST be refused.
+"Ban" MUST first ask "Ban {name} from {community}?", with "Ban" and "Cancel". Confirming MUST take a member or admin out
+of the community, drop any admin permissions they held, and keep them on the roster as Banned; while the ban stands they
+MUST NOT be able to join the community again, by invite link or otherwise, and MUST NOT be on the community's Rankings.
+"Unban" MUST lift the ban and leave the player outside the community, free to join again as any other player may. A ban
+or an unban MUST settle the player's Discord title roles in the community (see ROLES-014). Both MUST be refused unless
+the actor holds "Manage users (ban/unban)"; banning the creator MUST be refused; banning an admin MUST also follow the
+rule of MEMBERS-008; and unbanning a player who is not banned MUST be refused.
 
 #### Scenario: a banned player tries to rejoin
 - **GIVEN** PlayerFourteen was banned from Step Club, a public community
@@ -208,26 +217,26 @@ when a channel has no language of its own (see FEEDS-009).
 
 ### Requirement: MEMBERS-014 Invite links are created on the page
 On an "Invite Required" or "Private" community, the creator and every admin holding "Manage invite links" MUST see
-"Invite Links" with "Expires (optional)" and "New invite link", and the community's links, soonest expiry first and
-links that never expire last; a link MUST show the first eight characters of its code followed by "…", "Never expires"
-or "Expires {date}" in the page language's short date form, a "Copy link" button that copies its invite address and
-says "Copied to clipboard!", and a "Revoke" button (see MEMBERS-018). With no link yet the section MUST say "No invite links yet — create one to bring people
-in." Creating a link MUST be refused unless the actor holds "Manage invite links". A link then works as CMTY-010
-says.
+"Invite Links" with "Expires", marked "optional", which takes a whole day, today or later, and "New invite link", and
+the community's links, soonest expiry first and links that never expire last; a link MUST show the first eight
+characters of its code followed by "…", "Never expires" or "Expires {date}" in the page language's short date form, a
+"Copy link" button that copies its invite address and says "Copied to clipboard!", and a "Revoke" button (see
+MEMBERS-018). With no link yet the section MUST say "No invite links yet — create one to bring people in." Creating a
+link MUST be refused unless the actor holds "Manage invite links". A link then works as CMTY-010 says.
 
 #### Scenario: a link with an expiry date
 - **GIVEN** Step Club is "Invite Required" and has no invite link
-- **WHEN** its creator picks 2026-12-31 under "Expires (optional)" and presses "New invite link"
+- **WHEN** its creator picks 2026-12-31 under "Expires" and presses "New invite link"
 - **THEN** one link is listed, expiring 2026-12-31
 - **AND** it admits players through 2026-12-31
 
 ### Requirement: MEMBERS-015 Deleting a community deletes everything it holds
-The creator MUST see "Delete Community", which MUST first ask "Delete this community and everything in it? This cannot
-be undone." with "Close" and "Delete Community". Confirming MUST first take back the community's Discord title roles
-and drop their setup as ROLES-024 says - which refuses the whole deletion when it cannot reach the server - then
-delete what the table lists, publish `CommunityDeletedEvent` carrying the community's `CommunityId` and
-`CommunityName`, and land the creator on `/Communities`. It MUST be refused unless the actor is the creator, and MUST
-be refused for World and the country communities. A deletion that finds the community already gone MUST NOT publish
+The creator of a community players made MUST see "Delete Community", which MUST first ask "Delete this community and
+everything in it? This cannot be undone." with "Close" and "Delete Community". Confirming MUST first take back the
+community's Discord title roles and drop their setup as ROLES-024 says - which refuses the whole deletion when it cannot
+reach the server - then delete what the table lists, publish `CommunityDeletedEvent` carrying the community's
+`CommunityId` and `CommunityName`, and land the creator on `/Communities`. It MUST be refused unless the actor is the
+creator, and MUST be refused for World and the places. A deletion that finds the community already gone MUST NOT publish
 `CommunityDeletedEvent`.
 
 | Deleted | Detail |
@@ -261,29 +270,30 @@ Phoenix 2 title." and "Manage Discord roles", opening `/Community/Discord` for t
 
 ### Requirement: MEMBERS-017 A refused or failed action changes nothing and says so
 After an action of MEMBERS-006 to MEMBERS-013 or a mute or unmute succeeds, the page MUST reload the community, a new
-invite link MUST join the list and a revoked one MUST leave it; when an action is refused or fails, the community MUST be left as it was and
-the page MUST say what the table gives for it, and the messages the table marks MUST read in English in every locale.
+invite link MUST join the list and a revoked one MUST leave it; when an action is refused or fails, the community MUST be
+left as it was and the page MUST say what the table gives for it, in the page's language: for a ban in the member's row,
+where it asked, and for everything else in a message over the page.
 
-| Action | Message | English in every locale |
-|---|---|---|
-| Promote to Admin | "Could not promote this member." | yes |
-| Demote | "Could not demote this admin." | yes |
-| Save in Edit Permissions | "Could not update permissions." | yes |
-| Ban | "Could not ban this member." | yes |
-| Unban | "Could not unban this member." | yes |
-| Make Creator | "Could not transfer the community." | yes |
-| A Default Admin Permissions switch | "Could not update default permissions." | yes |
-| Privacy | "Could not change privacy." | yes |
-| Default notification language | "Could not set the language." | yes |
-| New invite link | "Could not create the invite link." | no |
-| Revoke | "Could not revoke the invite link." | no |
-| Mute | "Could not mute this member." | no |
-| Unmute | "Could not lift the mute." | no |
-| Delete Community | "Could not delete the community." | no |
+| Action | Message |
+|---|---|
+| Promote to Admin | "Could not promote this member." |
+| Demote | "Could not demote this admin." |
+| Save in Edit Permissions | "Could not update permissions." |
+| Ban | "Could not ban this member." |
+| Unban | "Could not unban this member." |
+| Make Creator | "Could not transfer the community." |
+| A Default Admin Permissions switch | "Could not update default permissions." |
+| Privacy | "Could not change privacy." |
+| Default notification language | "Could not set the language." |
+| New invite link | "Could not create the invite link." |
+| Revoke | "Could not revoke the invite link." |
+| Mute | "Could not mute this member." |
+| Unmute | "Could not lift the mute." |
+| Delete Community | "Could not delete the community." |
 
 #### Scenario: banning an admin without the power to
 - **GIVEN** PlayerTwentyOne is an admin of Step Club holding only "Manage users (ban/unban)", and PlayerTwentyTwo is an admin
-- **WHEN** PlayerTwentyOne presses "Ban" on PlayerTwentyTwo's row
+- **WHEN** PlayerTwentyOne presses "Ban" on PlayerTwentyTwo's row and confirms
 - **THEN** the page says "Could not ban this member."
 - **AND** PlayerTwentyTwo is still an admin
 

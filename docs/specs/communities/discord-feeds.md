@@ -176,11 +176,10 @@ community labels (see FEEDS-015) and the writing MUST repeat per channel.
 - **THEN** the channel's card is written in Japanese
 
 ### Requirement: FEEDS-010 Which channels receive a community's notifications
-A public player's community notifications - their session cards and titles cards (see CARD-001, CARD-019) - MUST go
-to every channel registered for any community the player is a member of, a ban excepted, with no choice of which
-kinds a channel receives. A private player's MUST go to no big region's and no state's channel. A channel reached
-through two of the player's communities MUST receive each notification once, in the language of one of those
-registrations.
+A public player's community notifications - their session cards and titles cards (see CARD-001, CARD-019) - MUST go to
+every channel registered for any community the player is a member of, a ban excepted, with no choice of which kinds a
+channel receives. A private player's MUST go to no big region's and no state's channel. A channel reached through two of
+the player's communities MUST receive each notification once, in the language of one of those registrations.
 
 #### Scenario: one channel, two communities
 - **GIVEN** a channel is registered for both Example Crew and Sample Club, and PlayerThree is a member of both
@@ -252,13 +251,13 @@ page; the card MUST be posted even when neither part applies.
 - **THEN** the card shows yesterday's places and today's chart under "**Limbo Day** — lowest passing score wins. No breaking."
 
 ### Requirement: FEEDS-015 What a feed row shows
-Each row of a results card and of the Daily Step card MUST read its place, a public player's name, the score as a
-whole number, digit-grouped in the server's own number format whatever the channel's language, its letter grade on
-the mix's ladder (see PSCALC-002), marked broken when it is, and its plate when it has one - the grade and plate drawn
-in the mix's own marks, Rise's letters and marks on Rise (see BOT-018) -
-followed by "({community})" when the player is a member of a community the channel is registered for other than a
-country community, one such community naming the row; a player PIU Scores cannot find MUST be named "Player". A
-post's mix tag MUST be "[{mix}] " before the subtitle on every mix but Phoenix, which has none.
+Each row of a results card and of the Daily Step card MUST read its place, a public player's name, the score as a whole
+number, digit-grouped in the server's own number format whatever the channel's language, its letter grade on the mix's
+ladder (see PSCALC-002), marked broken when it is, and its plate when it has one - the grade and plate drawn in the
+mix's own marks, Rise's letters and marks on Rise (see BOT-018) - followed by "({community})" when the player is a
+member of a community the channel is registered for other than a place (see PLACE-001), one such community naming the
+row; a player PIU Scores cannot find MUST be named "Player". A post's mix tag MUST be "[{mix}] " before the subtitle on
+every mix but Phoenix, which has none.
 
 #### Scenario: a clubmate's row
 - **GIVEN** a channel holds the Phoenix 2 Daily Step feed and is registered for Example Crew, and PlayerFour, a member, placed 1st yesterday with 990,000
