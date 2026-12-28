@@ -149,11 +149,11 @@ password. Enter it to import." above the username and password fields of QUICKRE
 - **AND** its Import Scores button needs no password
 
 ### Requirement: QUICKREC-009 Which card the widget imports, and broken scores
-An import from the widget MUST read the game card the Import Scores page last imported with and kept on the account,
-or the account's active card when none is kept (see IMPMAP-002); the widget MUST NOT list the account's cards or keep
-one. Whether it records broken scores as the player's best MUST be read when Import is pressed (see BEST-008).
+An import from the widget MUST read the game card kept on the account (see IMPORT-006), or the account's active card
+when none is kept (see IMPMAP-002); the widget MUST NOT list the account's cards or keep one. Whether it records
+broken scores as the player's best MUST be read when Import is pressed (see BEST-008).
 
-#### Scenario: never imported from the page
+#### Scenario: no card kept yet
 - **GIVEN** PlayerNine has only ever imported from the widget, and their PIUGAME account's active card is NINEALT
 - **WHEN** they press Import in the widget
 - **THEN** the import reads NINEALT
@@ -179,11 +179,10 @@ when there was one.
 
 ### Requirement: QUICKREC-011 The widget follows the import while it runs
 From the press until the import ends, while the page stays open, Import Scores MUST show a spinner, a status line and
-"You can leave this page."; the status line MUST read "Starting import…" at the press and then each status the
-import reports on the widget's mix, worded as the import words it, without the mix name the Import Scores page puts
-before it (see IMPORT-011). A second press MUST NOT be possible while it shows. The import MUST go on whether the page
-stays open or not (see IMPORT-008); a widget loaded again while it runs MUST show its form until the import ends
-(see QUICKREC-012).
+"You can leave this page."; the status line MUST read "Starting import…" at the press and then each status the import
+reports on the widget's mix, worded as the import words it, in English in every language. A second press MUST NOT be
+possible while it shows. The import MUST go on whether the page stays open or not (see IMPORT-008); a widget loaded
+again while it runs MUST show its form until the import ends (see QUICKREC-012).
 
 #### Scenario: an import under way
 - **GIVEN** PlayerEleven pressed Import in the widget on Phoenix

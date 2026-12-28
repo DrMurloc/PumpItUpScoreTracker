@@ -96,7 +96,6 @@ public sealed class SessionsImportBarTests : SessionsImportTestBase
 
         Assert.Equal((title, $"{note} Import options", button), Bar(page));
         Assert.Equal(tone, page.Find(".piu-importbar").GetAttribute("data-tone"));
-        Assert.Equal("/UploadPhoenixScores", page.Find(".piu-importbar .piu-link").GetAttribute("href"));
     }
 
     [Fact]
@@ -121,7 +120,7 @@ public sealed class SessionsImportBarTests : SessionsImportTestBase
         var page = First();
 
         Assert.Equal(("Last import Thu 25 Jun, 11:55 pm", "Import"), (Bar(page).Title, Bar(page).Button));
-        Assert.True(page.Find(".piu-importbar button").HasAttribute("disabled"));
+        Assert.True(page.Find(".piu-importbar .piu-btn").HasAttribute("disabled"));
         Assert.Equal("Importing needs a connection.", page.Find("[data-sn-first] [data-sn-offline]").TextContent);
     }
 
@@ -151,7 +150,7 @@ public sealed class SessionsImportBarTests : SessionsImportTestBase
 
         Assert.Equal(("Import from the card NIGHTJAR", "3 new passes", "8"), (Title(page), Headline(page), Total(page)));
         Assert.Equal(("Import from the card NIGHTJAR", Leave, "Importing"), Bar(page));
-        Assert.Equal("true", page.Find(".piu-importbar button").GetAttribute("aria-busy"));
+        Assert.Equal("true", page.Find(".piu-importbar .piu-btn").GetAttribute("aria-busy"));
     }
 
     private IRenderedFragment First()

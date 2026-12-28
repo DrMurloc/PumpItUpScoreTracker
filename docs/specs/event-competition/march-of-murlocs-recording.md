@@ -261,14 +261,13 @@ The callout MUST appear when, among the session's plays - at most its 300 most r
 chart type, stage breaks left out, each starting no later than the board's window after the stretch's first play,
 leaves less than 50 minutes of the window unfilled by their songs, plays of the other type counting as rest. The fullest
 such stretch MUST be the one shown, Doubles winning a tie. The callout MUST show the chart type, the stretch's first
-play and last song's end, its "Charts", its song time "of songs", its rest as "rest in 1:45", and its stage breaks when
-it holds any, with "Record it", which opens a Record link (see MOMREC-002) for the board of that chart type.
+play and last song's end, how many charts it holds, its song time, its rest in the window, and its stage breaks when it
+holds any, with "Record it", which opens a Record link (see MOMREC-002) for the board of that chart type.
 
 #### Scenario: a Doubles night
 - **GIVEN** PlayerOne's Phoenix 2 session holds 31 Doubles plays filling 61:30 of songs inside the 1 hour 45 minute window, and 2 stage breaks among them
 - **WHEN** they open it on their Sessions page
-- **THEN** the callout shows Doubles, 31 "Charts", "1:01:30" "of songs" and "43:30" "rest in 1:45"
-- **AND** it shows 2 "stage breaks"
+- **THEN** the callout names Doubles and reads "31 charts, 1:01:30 of songs, 43:30 rest in 1:45, 2 stage breaks."
 
 ### Requirement: MOMREC-017 The quiet link's board
 The "Record as a March of Murlocs session" link MUST open a Record link (see MOMREC-002) for the live season's board on

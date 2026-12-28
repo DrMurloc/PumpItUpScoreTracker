@@ -322,6 +322,8 @@ app.UseRateLimiter();
 app.UseMiddleware<ApiRequestLogMiddleware>();
 app.UseAuthorization();
 app.UseAntiforgery();
+app.UseWhen(context => context.Request.Path.StartsWithSegments(ImportScoresAddressMiddleware.Address),
+    page => page.UseMiddleware<ImportScoresAddressMiddleware>());
 
 app.Use(async (context, next) =>
 {

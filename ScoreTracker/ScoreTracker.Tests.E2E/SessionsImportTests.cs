@@ -43,7 +43,7 @@ public sealed class SessionsImportTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private static ILocator Says(IPage page) => Bar(page).Locator(".words > b");
 
-    private static ILocator Button(IPage page) => Bar(page).GetByRole(AriaRole.Button);
+    private static ILocator Button(IPage page) => Bar(page).Locator(".piu-btn");
 
     private static ILocator Headline(IPage page) => page.Locator("[data-sn-live] .sn-head > .piu-num");
 

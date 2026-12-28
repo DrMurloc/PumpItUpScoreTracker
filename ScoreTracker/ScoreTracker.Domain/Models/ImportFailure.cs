@@ -6,5 +6,9 @@ public enum ImportFailure
 
     OfficialSite,
 
-    PiuScores
+    PiuScores,
+
+    NoRoomForADeepScan,
+
+    NoGameProfile
 }

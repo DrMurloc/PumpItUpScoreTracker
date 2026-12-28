@@ -1,4 +1,6 @@
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Services;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.SharedKernel.Enums;
@@ -39,7 +41,12 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public DateTimeOffset? PlaysCountSince { get; set; }
 
-    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones, null, _highlights, Boards) { TitleHolders = TitleHolders };
+    public PlayerStatsRecord? Today { get; set; }
+
+    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones, Today, _highlights, Boards) { TitleHolders = TitleHolders };
+
+    public static PlayerStatsRecord Stats(double pumbility = 0, double singles = 1, double doubles = 1, int? place = null, int? placeOnSingles = null, int? placeOnDoubles = null, DateTimeOffset? boardOf = null) =>
+        new(Guid.NewGuid(), 0, 1, 0, 0, 0, pumbility, 0, 0, 0, 0, 0, 0, 0, 0, 1, singles, doubles, place, placeOnSingles, placeOnDoubles, boardOf);
 
     public static DateTimeOffset At(int month, int day, int hour = 20, int minute = 0) => new(new DateTime(2026, month, day, hour, minute, 0, DateTimeKind.Local));
 
@@ -49,6 +56,14 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
         _charts.Add(chart);
         return chart;
     }
+
+    public Chart Ghost(ChartType type, int level, string? song = null)
+    {
+        Chart(type, level, song);
+        return _charts[^1] = _charts[^1] with { IsGhost = true };
+    }
+
+    public IEnumerable<Chart> ChartsFor(GetChartsQuery asked) => _charts.Where(chart => asked.IncludeGhosts || !chart.IsGhost);
 
     public Play[] New(ChartType type, int level, int many = 1) => Enumerable.Range(0, many).Select(_ => New(Chart(type, level))).ToArray();
 
@@ -96,6 +111,8 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
         _weekly.Add(new PlayerBoards.WeeklyChart(week, chart.Id, score, now ?? place, players, isRunning));
         _milestones.Add(new PlayerMilestoneRecord(MilestoneKind.WeeklyPlacement, null, noted, null, place, chart.Song.Name, chart.DifficultyString));
     }
+
+    public void OnTheBoard(Chart chart, DateTimeOffset at, int place) => _weekly.Add(new PlayerBoards.WeeklyChart(PlayWeek.Of(PlayDay.Of(at)), chart.Id, 950_000, place, 5, false));
 
     public void OnTheDay(Chart chart, DateTimeOffset at, int place, int players, bool isLimbo = false, int score = 960_000) => _daily.Add(new PlayerBoards.DailyStep(PlayDay.Of(at), chart.Id, score, place, players, false, isLimbo));
 

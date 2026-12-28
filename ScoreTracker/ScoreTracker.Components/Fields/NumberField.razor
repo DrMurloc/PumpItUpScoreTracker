@@ -63,6 +63,10 @@ else
     public string? Unit { get; set; }
 
     [Parameter]
+    [Says("In grey while the box is empty: what no number means, “The last”.")]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
     [Says("Small, inside a sentence. The label is read aloud and not drawn, and the Field around it says what’s wrong.")]
     public bool Inline { get; set; }
 
@@ -160,7 +164,7 @@ else
         }
     </text>;
 
-    private RenderFragment Figure => @<input id="@_id" type="text" role="spinbutton" inputmode="@(TakesDecimals ? "decimal" : "numeric")" autocomplete="off" disabled="@Disabled" aria-label="@(Inline ? OwnName : null)" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@DescribedBy"
+    private RenderFragment Figure => @<input id="@_id" type="text" role="spinbutton" inputmode="@(TakesDecimals ? "decimal" : "numeric")" autocomplete="off" placeholder="@Placeholder" disabled="@Disabled" aria-label="@(Inline ? OwnName : null)" aria-labelledby="@NamedBy" aria-invalid="@(Wrong == null ? null : "true")" aria-describedby="@DescribedBy"
                                             aria-valuemin="@InvariantOf(Min)" aria-valuemax="@InvariantOf(Max)" aria-valuenow="@InvariantOf(Number)" data-figure data-enter data-min="@InvariantOf(Min)" data-max="@InvariantOf(Max)" data-by="@InvariantOf(Step)" data-group="@Marks.NumberGroupSeparator" data-point="@Marks.NumberDecimalSeparator"
                                             data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync" />;
 

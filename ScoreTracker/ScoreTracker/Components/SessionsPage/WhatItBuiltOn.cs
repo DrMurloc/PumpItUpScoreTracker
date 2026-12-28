@@ -42,6 +42,8 @@ public sealed class WhatItBuiltOn
 
     public IReadOnlyList<Built> Cards { get; }
 
+    public IEnumerable<BuiltTier> TiersReached => Cards.SelectMany(card => card is BuiltRest rest ? rest.Others : [card]).OfType<BuiltTier>();
+
     public Effort? Effort()
     {
         var open = StillUnpassed().Select(chart =>
@@ -53,7 +55,7 @@ public sealed class WhatItBuiltOn
         if (open != null) return open;
 
         if (_newPasses.FirstOrDefault() is { } pass) return new Effort(EffortKind.NewPass, pass.Chart) { PlaceInFolder = FolderOf(pass.Chart).Passes.ToList().IndexOf(pass) + 1 };
-        return _plays.Where(play => play is { IsBroken: false, Play.Score: not null }).OrderByDescending(play => (int)play.Chart.Level).ThenByDescending(play => play.Play.Score)
+        return _plays.Where(play => play is { IsBroken: false, Play.Score: not null } && !play.Is(PlayKind.NewPasses)).OrderByDescending(play => (int)play.Chart.Level).ThenByDescending(play => play.Play.Score)
             .Select(play => new Effort(EffortKind.OnceMore, play.Chart) { UnderTheBest = (PlaysUpTo(play.Chart).Where(kept => !kept.Play.IsBroken).Max(kept => kept.Play.Score) ?? 0) - play.Play.Score!.Value }).FirstOrDefault();
     }
 
@@ -237,7 +239,7 @@ public sealed class WhatItBuiltOn
 
     private IEnumerable<Built> DailyStep()
     {
-        if (_skyline.Boards.DailyOf(_session) is { } entered) yield return new BuiltDaily(entered.IsFirstOfSeveral ? 860 : 560, entered, _skyline.Boards.DailyUpTo(_session));
+        if (_skyline.Boards.DailyOf(_session) is { } entered) yield return new BuiltDaily(entered.IsFirstOfSeveral ? 860 : 560, entered, _skyline.Boards.DailyUpTo(_session), _skyline.Boards.DailyStepsUpTo(_session));
     }
 
     private IEnumerable<Built> Hardmode()

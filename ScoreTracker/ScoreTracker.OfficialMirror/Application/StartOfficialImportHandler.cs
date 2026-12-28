@@ -1,14 +1,11 @@
-﻿using System.Security.Authentication;
-using MassTransit;
+﻿using MassTransit;
 using MediatR;
-using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.OfficialMirror.Domain;
-using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
@@ -66,17 +63,9 @@ internal sealed class StartOfficialImportHandler : IRequestHandler<StartOfficial
                     return new ImportStartResult(ImportStartOutcome.CredentialUnlockFailed);
             }
 
-            string sid;
-            try
-            {
-                sid = await _officialSite.SignIn(request.Mix, username, password, cancellationToken);
-                if (request.ChecksLogin) await CheckLogin(request.Mix, sid, cancellationToken);
-            }
-            catch (InvalidCredentialException e)
-                when (!request.ChecksLogin || e.InnerException is not HttpRequestException)
-            {
-                return new ImportStartResult(ImportStartOutcome.InvalidCredentials);
-            }
+            var sid = await _officialSite.SignInForAnImport(request.Mix, username, password, request.ChecksLogin,
+                cancellationToken);
+            if (sid == null) return new ImportStartResult(ImportStartOutcome.InvalidCredentials);
 
             await _bus.Publish(
                 new RunOfficialImportCommand(userId, request.Mix, sid, request.CardId,
@@ -87,20 +76,6 @@ internal sealed class StartOfficialImportHandler : IRequestHandler<StartOfficial
         finally
         {
             if (!handedOff) _guard.End(userId);
-        }
-    }
-
-    private async Task CheckLogin(MixEnum mix, string sid, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _officialSite.GetGameCards(mix, sid, cancellationToken);
-        }
-        catch (NoGameAccountAssociatedException)
-        {
-        }
-        catch (InvalidCredentialException e) when (e.InnerException is NoGameAccountAssociatedException)
-        {
         }
     }
 }

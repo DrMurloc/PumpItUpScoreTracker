@@ -45,7 +45,7 @@ public sealed class SessionPlays
                 FirstTriedOn = earlier.Length > 0 && !isTheSameEvening ? SessionDays.DayOf(earlier[0].Play.OccurredAt) : null,
                 FirstPassedOn = firstPass != null && firstPass.At != session.At ? SessionDays.DayOf(firstPass.Play.OccurredAt) : null,
                 WasPassedEarlierInTheSession = firstPass?.At == session.At,
-                BestSoFar = play.PreviousBest ?? earlier.Where(kept => !kept.Play.IsBroken).Max(kept => kept.Play.Score)
+                BestSoFar = earlier.Where(kept => !kept.Play.IsBroken).Select(kept => kept.Play.Score).Append(play.PreviousBest).Max()
             };
         }
     }

@@ -59,10 +59,10 @@ public sealed class GetPlayerBoardsHandlerTests
         _weekly.Setup(w => w.GetEntries(MixEnum.Phoenix2, null, It.IsAny<CancellationToken>())).ReturnsAsync(entries);
     }
 
-    private void GivenFinishedDays(params DailyStepHistoryRecord[] days)
+    private void GivenFinishedDays(params PlayerBoards.DailyStep[] days)
     {
-        _daily.Setup(d => d.GetUserHistory(MixEnum.Phoenix2, Player, It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MixEnum _, Guid _, int take, CancellationToken _) => days.Take(take));
+        _history.Setup(h => h.GetFinishedDays(MixEnum.Phoenix2, Player, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(days);
     }
 
     private void GivenToday(Guid chart, bool isLimbo, params DailyStepEntry[] entries)
@@ -82,9 +82,9 @@ public sealed class GetPlayerBoardsHandlerTests
         return new DailyStepEntry(player, S18, score, null, isBroken, 20, ChallengeEntrySource.Official);
     }
 
-    private static DailyStepHistoryRecord Day(int daysAgo, bool isLimbo = false)
+    private static PlayerBoards.DailyStep Day(int daysAgo, bool isLimbo = false)
     {
-        return new DailyStepHistoryRecord(Today.AddDays(-daysAgo), D22, isLimbo, 2, 3, 690_000, null, false);
+        return new PlayerBoards.DailyStep(PlayDay.Of(Today.AddDays(-daysAgo)), D22, 690_000, 2, 3, false, isLimbo);
     }
 
     private Task<PlayerBoards> Boards()

@@ -13,6 +13,7 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int Sessions = 10;
     private const int PlaysOfTheLast = 12;
+    private const int LeastForAName = 85;
     private const string BlazorItself = "**/_framework/blazor.web*.js";
 
     private static readonly DateTimeOffset FirstNight = new(2026, 9, 1, 12, 0, 0, TimeSpan.Zero);
@@ -78,6 +79,55 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
     public async Task TheLivePageAndThenThePeersComeWithoutMovingAnything(int wide, int high, bool isYours)
     {
         if (isYours) await SignInAsync();
+
+        await NothingMovesAsync(wide, high, "#2 of 4 peers", marches: isYours ? 1 : 0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSION-016")]
+    [InlineData(1280, 820)]
+    [InlineData(750, 740)]
+    [InlineData(412, 844)]
+    [InlineData(390, 844)]
+    [InlineData(360, 740)]
+    public async Task APerfectGameAndAPlaceOfThreeDigitsHaveTheirRoomToo(int wide, int high)
+    {
+        var (perfect, far) = (await fixture.Seed.SeedPhoenix2ChartAsync("Perfect", 23, "Single"), await fixture.Seed.SeedPhoenix2ChartAsync("Far behind", 22, "Single"));
+        var many = await fixture.Seed.SeedUsersAsync(Enumerable.Range(0, 120).Select(at => $"ONE OF MANY {at}"));
+        foreach (var player in many) await fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, player, 15_000);
+        await fixture.Seed.SeedPhoenix2ScoresAsync(many.SelectMany((player, at) => new[] { (player, perfect, at < 12 ? 1_000_000 : 900_000, false), (player, far, at < 104 ? 990_000 : 900_000, false) }));
+        foreach (var (chart, score, plate) in new[] { (perfect, 1_000_000, "Perfect Game"), (far, 960_000, "Superb Game") })
+            await fixture.Seed.SeedJudgedPlayAsync(MixEnum.Phoenix2, _player, chart, _sessions[^1], FirstNight.AddDays((Sessions - 1) * 2).AddMinutes(45), score, plate, new JudgementCounts(900, 0, 0, 0, 0, 900));
+
+        await NothingMovesAsync(wide, high, "PG · 12 of 120 peers have it");
+
+        await Expect(Standings.Nth(1)).ToHaveTextAsync("#105 of 121 peers");
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSION-017")]
+    [Trait("Verifies", "LANG-010")]
+    [InlineData("ko-KR", 750, 740)]
+    [InlineData("ja-JP", 750, 740)]
+    [InlineData("en-ZW", 750, 740)]
+    [InlineData("ko-KR", 390, 844)]
+    public async Task AStageBreakLeavesTheSongNamesTheirRoom(string language, int wide, int high)
+    {
+        for (var at = 0; at < 3; at++)
+            await fixture.Seed.SeedStageBreakAsync(MixEnum.Phoenix2, _player, await fixture.Seed.SeedPhoenix2ChartAsync($"Never finished {at}", 24, "Double"), _sessions[^1], FirstNight.AddDays((Sessions - 1) * 2).AddMinutes(45 + at * 3), judged: 750, noteCount: 1_000);
+        await _browser.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={language}|uic={language}", Url = fixture.BaseUrl }]);
+        await _page.SetViewportSizeAsync(wide, high);
+        await _page.GotoAsync(Address);
+        await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+        await Expect(Rows.Locator("[data-ended]")).ToHaveCountAsync(3);
+
+        var names = await Rows.Locator(".name").EvaluateAllAsync<int[]>("names => names.map(name => name.parentElement.clientWidth)");
+
+        Assert.All(names, room => Assert.InRange(room, LeastForAName, wide));
+    }
+
+    private async Task NothingMovesAsync(int wide, int high, string firstStanding, int marches = 0)
+    {
         var mayComeUp = new TaskCompletionSource();
         await _page.RouteAsync(BlazorItself, async route =>
         {
@@ -93,9 +143,9 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         var before = await PlacesAsync();
 
         mayComeUp.SetResult();
-        await Expect(Standings.First).ToHaveTextAsync("#2 of 4 peers");
+        await Expect(Standings.First).ToHaveTextAsync(firstStanding);
 
-        await Expect(March).ToHaveCountAsync(isYours ? 1 : 0);
+        await Expect(March).ToHaveCountAsync(marches);
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
         PagePlaces.NothingMoved(before, await PlacesAsync());
     }

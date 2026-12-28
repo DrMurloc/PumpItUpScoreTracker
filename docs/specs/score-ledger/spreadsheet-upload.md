@@ -1,31 +1,31 @@
 ---
 prefix: SHEET
 ---
-# Spreadsheet upload - a CSV of scores on the Import Scores page
+# Spreadsheet upload - a CSV of scores that becomes your records
 
 ## Purpose
 
 A signed-in player on a Phoenix-scored mix - Phoenix, Phoenix 2, Rise or Rise Arcade - can bring scores in as a
-spreadsheet on the Import Scores page: a CSV the console script wrote from their own best scores on the official PIU
-site, a spreadsheet they keep themselves on the page's example, or the Account page's Download Scores file edited and
-sent back. The page reads the file against the mix in view, shows what parsed and what failed, and saves on the
-player's word: a passing row becomes the record on its chart even when it is lower, and a broken row can only raise
-one. Rows that fail come back as a file to fix and upload again. This spec also says how every CSV download the site
-writes this way is encoded. The console script runs on the official PIU site in the player's own browser tab; that
-site's behavior is not described here. The official import, the Scores Watcher and the other ways a mix's scores
-arrive (see IMPORT-002, IMPORT-004), the record a score becomes (see BEST-003), and the older mixes' letter-grade
-upload (see XXUP-001) have their own specs.
+spreadsheet, under Import options on their Sessions page or on Rise's Import Scores page: a CSV the console script
+wrote from their own best scores on the official PIU site, a spreadsheet they keep themselves on the page's example,
+or the Account page's Download Scores file edited and sent back. The page reads the file against the mix in view,
+shows what parsed and what failed, and saves on the player's word: a passing row becomes the record on its chart even
+when it is lower, and a broken row can only raise one. Rows that fail come back as a file to fix and upload again.
+This spec also says how every CSV download the site writes this way is encoded. The console script runs on the
+official PIU site in the player's own browser tab; that site's behavior is not described here. The official import,
+the Scores Watcher and the other ways a mix's scores arrive (see IMPORT-002, IMPORT-004), the record a score becomes
+(see BEST-003), and the older mixes' letter-grade upload (see XXUP-001) have their own specs.
 
 ## Requirements
 
 ### Requirement: SHEET-001 Where the spreadsheet upload is offered
-The Import Scores page MUST offer the spreadsheet upload on the four Phoenix-scored mixes as the table says, each
-place with a Download Example button before an Upload CSV button, and once a file is picked the upload's later steps
-(see SHEET-006 and SHEET-009) MUST show in that same place.
+The spreadsheet upload MUST be offered on the four Phoenix-scored mixes as the table says, each place with a way to
+download the example and one to pick a file, and once a file is picked the upload's later steps (see SHEET-006 and
+SHEET-009) MUST show in that same place.
 
 | Mix in view | Where it is | What it holds before a file is picked |
 |---|---|---|
-| Phoenix, Phoenix 2 | "Manual import — console script + CSV", collapsed until opened, below the import form, captioned "For re-importing older scores" | four steps: "Choose which pages of your best scores to pull. Leave To page empty for all of them." with From page and To page; "Copy the script." with Copy Script; "While logged in on {0}, paste it into the browser console (F12) — it downloads a CSV of your scores. Ad blockers can break it.", naming the mix's own official site; "Upload the CSV here. A spreadsheet you keep yourself works too — download the example for its columns." with Download Example and Upload CSV |
+| Phoenix, Phoenix 2 | "A spreadsheet of scores" in Import options, closed until opened (see SESSIMP-011) | "One row for each chart. A passing row becomes your score on that chart, even if it's lower. Columns: Song, Difficulty (S16, D20), Score, Plate, IsBroken.", a place to drop or pick the file, and "Download an example" |
 | Rise, Rise Arcade | "Upload a spreadsheet", a column of the Import Scores card | "Fill one in yourself, one row per chart. A passing row becomes your score on that chart, even if it's lower.", "Columns: Song, Difficulty (S16, HD23, D20), Score, Plate (PG, FC or NM — the plate code on an arcade mix), IsBroken.", Download Example and Upload CSV |
 
 #### Scenario: a Rise player's page
@@ -37,9 +37,10 @@ place with a Download Example button before an Upload CSV button, and once a fil
 ### Requirement: SHEET-002 The columns a scores spreadsheet carries
 An uploaded file MUST be read as CSV text whatever its type, its first row naming the columns, and MUST carry the
 columns `Song`, `Difficulty`, `Score` and `Plate`, checked in that order; the first one missing MUST stop the upload
-with a message, in English in every locale, before any row is read. `IsBroken` MUST be optional, and any other
-column - `LetterGrade`, `RecordedDate`, the example's notes, the failures file's `Error` - MUST be ignored. A file
-that begins with a byte-order mark MUST read the same as one that does not.
+with a message, in the page's language in Import options and in English on Rise's Import Scores page, before any row
+is read. `IsBroken` MUST be optional, and any other column - `LetterGrade`, `RecordedDate`, the example's notes, the
+failures file's `Error` - MUST be ignored. A file that begins with a byte-order mark MUST read the same as one that
+does not.
 
 | Column missing | The message |
 |---|---|
@@ -99,28 +100,35 @@ older script files carry still find their song.
 - **THEN** the row is read as a score on Witch Doctor #1
 
 ### Requirement: SHEET-005 A file over 10 MB or one that cannot be read is refused
-A file over 10 MB MUST be refused with "File cannot be larger than 10 MB" before it is read, and a file that fails
-to read for any reason SHEET-002 and SHEET-003 do not name MUST be refused with "There was an unknown error while
-parsing the file"; either way the upload MUST return to where it started with nothing parsed.
+A file over 10 MB MUST be refused before it is read, in Import options with "That's {its size}. The most is 10 MB."
+and on Rise's Import Scores page with "File cannot be larger than 10 MB", and a file that fails to read for any reason
+SHEET-002 and SHEET-003 do not name MUST be refused with "There was an unknown error while parsing the file"; either
+way nothing MUST be parsed, and another file can be picked.
 
 #### Scenario: an oversized file
-- **GIVEN** PlayerSix picks a file of 12 MB
-- **WHEN** the upload starts
+- **GIVEN** PlayerSix's mix in view is Phoenix 2
+- **WHEN** they pick a file of 12 MB in Import options
+- **THEN** the page says "That's 12.0 MB. The most is 10 MB."
+- **AND** another file can be picked
+
+#### Scenario: an oversized file on Rise
+- **GIVEN** PlayerSix's mix in view is Rise
+- **WHEN** they pick a file of 12 MB on the Import Scores page
 - **THEN** the page says "File cannot be larger than 10 MB"
 - **AND** Download Example and Upload CSV are offered again
 
 ### Requirement: SHEET-006 Nothing is saved until Save Scores
-While a file is read the page MUST say "Spreadsheet is uploading and being processed..." with a Cancel button, and
-once it is read MUST show "Scores Parsed" and "Parse Failures" with their counts, "Your file becomes your records,
-even where it scores lower. Broken scores never lower a record. Saving can't be undone — stopping midway keeps
-what's already saved.", and the buttons Save Scores, Download Failures when a row failed, and Cancel. Nothing MUST
-be saved before Save Scores is pressed, and Cancel MUST return the upload to where it started.
+While a file is read the page MUST say so, with a Cancel button, and once it is read MUST show how many scores were
+read and how many rows failed, that the file becomes the player's records even where it scores lower, that broken
+scores never lower a record and that saving can't be undone, and the buttons Save Scores, Download Failures when a row
+failed, and Cancel. Nothing MUST be saved before Save Scores is pressed, and Cancel MUST return the upload to where it
+started.
 
 #### Scenario: cancelling at the confirm step
 - **GIVEN** PlayerSeven's file parsed 40 scores and 2 failures
 - **WHEN** they press Cancel
 - **THEN** none of the 40 scores is saved
-- **AND** Download Example and Upload CSV are offered again
+- **AND** a file can be picked again
 
 ### Requirement: SHEET-007 A passing row becomes the record as written
 On Save Scores, a passing row MUST become the player's record on its chart on the mix in view as the file gives it -
@@ -175,7 +183,7 @@ BATCH-006).
 
 | How it ends | What the page shows |
 |---|---|
-| every row to save saved, no row failed to parse | "All charts you uploaded were successfully updated!" and Restart |
+| every row to save saved, no row failed to parse | in Import options how many scores were saved from the file, and the options close; on Rise's Import Scores page "All charts you uploaded were successfully updated!" and Restart |
 | every row to save saved, some rows failed to parse | "Some rows couldn't be imported. Download the failures, fix them, and re-upload." with Download Failures and Restart |
 | Cancel | the rows not yet reached are not saved, and the upload returns to where it started |
 | a row fails to save | the rows after it are not saved, and the page shows the error bar (see PAGE-008) |
@@ -244,10 +252,11 @@ on a mix that hands out plates, which fails as SHEET-003 says.
 - **THEN** the page reads Conflict S17 as 991250 with an Ultimate Game and Switronic S18 as broken
 
 ### Requirement: SHEET-013 Copy Script builds the console script for the mix's own site
-On Phoenix and Phoenix 2, Copy Script MUST put on the clipboard a console script built for the mix in view's
-official site and the pages chosen, saying "Copied to clipboard!". The script MUST read the player's best scores
-from From page through To page, or through the last page when To page is empty, each page number taken as at least
-1, and MUST stop or save as the table says, its alerts in English in every locale.
+On Phoenix and Phoenix 2, "Copy the script", under "Import without your password" in Import options (see SESSIMP-011),
+MUST put on the clipboard a console script built for the mix in view's official site and the pages chosen in From page
+and To page, and MUST say whether it is there. The script MUST read the player's best scores from From page through To
+page, or through the last page when To page is empty, each page number taken as at least 1, and MUST stop or save as
+the table says, its alerts in English in every locale.
 
 | When the script | It |
 |---|---|
@@ -258,7 +267,7 @@ from From page through To page, or through the last page when To page is empty, 
 
 #### Scenario: pages 3 to 5
 - **GIVEN** PlayerFourteen's mix in view is Phoenix 2, with From page 3 and To page 5
-- **WHEN** they press Copy Script
+- **WHEN** they press Copy the script
 - **THEN** the copied script reads pages 3, 4 and 5 of their best scores on the Phoenix 2 official site
 
 ### Requirement: SHEET-014 What the console script writes from each best score

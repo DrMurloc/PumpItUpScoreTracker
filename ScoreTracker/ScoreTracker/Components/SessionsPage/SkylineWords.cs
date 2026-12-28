@@ -13,7 +13,7 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
 {
     private readonly MixEnum _mix = skyline.Mix;
 
-    private bool HasHalfDoubles => ChartTypeCategory.Double.TypeOn(_mix) == ChartType.HalfDouble;
+    public bool HasHalfDoubles => ChartTypeCategory.Double.TypeOn(_mix) == ChartType.HalfDouble;
 
     public string TitleOf(SkylineSession session) => session.Number is { } number ? L["Session {0}, {1}", number, DaysOf(session)] : L["Before sessions were kept, {0}", DaysOf(session)];
 
@@ -70,14 +70,16 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     {
         NumberKind.Pumbility => L["PUMBILITY"],
         NumberKind.World => L["Sessions: World"],
-        NumberKind.SinglesLevel => L["Singles level"],
-        _ => L["Doubles level"]
+        NumberKind.SinglesLevel => LevelOf(ChartTypeCategory.Single),
+        _ => LevelOf(ChartTypeCategory.Double)
     };
 
-    public string NoteOn(SkylineNumber number, DateTimeOffset? boardOf) => number switch
+    public string LevelOf(ChartTypeCategory type) => type == ChartTypeCategory.Single ? L["Singles level"] : HasHalfDoubles ? L["Half-Doubles level"] : L["Doubles level"];
+
+    public string NoteOn(SkylineNumber number) => number switch
     {
         { Kind: NumberKind.Pumbility } => WayToTheNext(number),
-        { Kind: NumberKind.World } => boardOf is { } day ? BoardOf(number, SessionDays.Short(DateOnly.FromDateTime(day.UtcDateTime))) : BoardOf(number),
+        { Kind: NumberKind.World } => number.BoardOf is { } day ? BoardOf(number, SessionDays.Short(DateOnly.FromDateTime(day.UtcDateTime))) : BoardOf(number),
         { IsNewWhole: true } => L["Past {0}, new on {1}", number.Whole, _mix.GetName()],
         { Since: { } since } => L["Past {0} since {1}", number.Whole, SessionDays.Short(since.Evenings[^1].FirstDay)],
         _ => L["Competitive level (peers)"]
@@ -148,7 +150,11 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
 
     public string ShortNameOf(ChartTypeCategory category, string levels) => category == ChartTypeCategory.CoOp ? L["Co-op ×{0}", levels] : $"{category.TypeOn(_mix).GetShortHand()}{levels}";
 
-    public string NameOf(Chart chart) => $"{chart.Song.Name} {ShortNameOf(chart.Type.Category(), $"{(int)chart.Level}")}";
+    public string ShortNameOf(Chart chart) => ShortNameOf(chart, $"{(int)chart.Level}");
+
+    public string ShortNameOf(Chart like, string levels) => like.IsGhost ? $"{like.Type.GetShortHand()}{levels}" : ShortNameOf(like.Type.Category(), levels);
+
+    public string NameOf(Chart chart) => $"{chart.Song.Name} {ShortNameOf(chart)}";
 
     public string Nth(int which)
     {
@@ -166,7 +172,7 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
     {
         ChartTypeCategory.Single => L["Singles"],
         ChartTypeCategory.CoOp => L["Recap: Co-op"],
-        _ => HasHalfDoubles ? L["Half-Doubles"] : L["Doubles"]
+        _ => HasHalfDoubles ? L["Sessions: Half-Doubles"] : L["Doubles"]
     };
 
     private string UpTo(ChartTypeCategory category, int level) => category == ChartTypeCategory.Single ? L["Singles up to {0}", level]

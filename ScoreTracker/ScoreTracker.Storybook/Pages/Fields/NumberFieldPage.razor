@@ -33,6 +33,7 @@
 <Section Title="Every state">
     <div class="pg-top"><States Min="170">
         <State Label="Empty" Note="not the same as 0"><NumberField T="decimal" Label="Calories" Optional="true" Min="0" Step="0.1m" /></State>
+        <State Label="Empty means something"><NumberField T="int" Label="To page" Min="1" Placeholder="The last" /></State>
         <State Label="Typing in it"><NumberField T="int" Label="Miss" Value="1" Min="0" data-force="focus" /></State>
         <State Label="With a unit"><NumberField T="int" Label="Rest between charts" Value="35" Min="10" Max="180" Step="5" Unit="sec" /></State>
         <State Label="At its lowest"><NumberField T="int" Label="Cards per draw" Value="1" Min="1" Max="30" Buttons="true" /></State>

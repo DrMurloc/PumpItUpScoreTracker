@@ -10,7 +10,8 @@ public enum ImportRunStage
     Unheard,
     SigningIn,
     Reading,
-    Saving
+    Saving,
+    Counting
 }
 
 public sealed record JustSaved(int Turn, Chart Chart, int? Score, bool IsBroken, int By);
@@ -71,6 +72,7 @@ public sealed class ImportRun
         Stage = Step switch
         {
             { Total: > 0 } => ImportRunStage.Saving,
+            { Levels: > 0 } => ImportRunStage.Counting,
             { Page: not null } => ImportRunStage.Reading,
             _ when isAnswering && _saved.Count == 0 => ImportRunStage.SigningIn,
             _ => Stage

@@ -347,12 +347,12 @@ public sealed class E2ESeedData
                 cancellationToken);
     }
 
-    public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility,
+    public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility, double singlesLevel = 21.5,
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[PlayerStats] ([UserId], [MixId], [TotalRating], [SkillRating], [SinglesRating], [DoublesRating], [CoOpRating], [AverageSkillScore], [ClearCount], [HighestLevel], [CompetitiveLevel], [SinglesCompetitiveLevel], [DoublesCompetitiveLevel]) VALUES ({userId}, {MixIds.For(mix)}, {(int)pumbility}, {pumbility}, {pumbility}, {0}, {0}, {985_000}, {20}, {22}, {21.5}, {21.5}, {0})",
+            $"INSERT INTO [scores].[PlayerStats] ([UserId], [MixId], [TotalRating], [SkillRating], [SinglesRating], [DoublesRating], [CoOpRating], [AverageSkillScore], [ClearCount], [HighestLevel], [CompetitiveLevel], [SinglesCompetitiveLevel], [DoublesCompetitiveLevel]) VALUES ({userId}, {MixIds.For(mix)}, {(int)pumbility}, {pumbility}, {pumbility}, {0}, {0}, {985_000}, {20}, {22}, {singlesLevel}, {singlesLevel}, {0})",
             cancellationToken);
     }
 
@@ -571,6 +571,15 @@ public sealed class E2ESeedData
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [Score], [Plate], [IsBroken], [SessionId], [Perfects], [Greats], [Goods], [Bads], [Misses], [MaxCombo]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {"api:watcher-grab"}, {MixIds.For(mix)}, {userId}, {chartId}, {score}, {plate}, {false}, {sessionId}, {judgements.Perfects}, {judgements.Greats}, {judgements.Goods}, {judgements.Bads}, {judgements.Misses}, {judgements.MaxCombo})",
+            cancellationToken);
+    }
+
+    public async Task SeedStageBreakAsync(MixEnum mix, Guid userId, Guid chartId, Guid sessionId,
+        DateTimeOffset occurredAt, int judged, int noteCount, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[ChartMix] SET [NoteCount] = {noteCount} WHERE [ChartId] = {chartId}; INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [IsBroken], [IsStageBroken], [SessionId], [Perfects], [Greats], [Goods], [Bads], [Misses], [MaxCombo]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {"officialImport"}, {MixIds.For(mix)}, {userId}, {chartId}, {true}, {true}, {sessionId}, {judged - 80}, {0}, {0}, {0}, {80}, {100})",
             cancellationToken);
     }
 

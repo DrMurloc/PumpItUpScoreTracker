@@ -64,7 +64,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
             Tag = L["Level Up"], Value = level.Before == null ? Gain(level.Move.By) : Days(level.Days), Unit = level.Before == null ? null : L["after {0}", ShortOf(level.From)]
         },
         BuiltTitleInTheMaking making => new CardWords(making.Rung.Title, Sentences.Joined(new[] { RatingOf(making), L["{0} to go", Left(making.Rung.At, making.Move.To)] }.OfType<string>())) { Value = $"{InPercent(making.Was, making.Is).Is}%", Unit = L["from {0}%", InPercent(making.Was, making.Is).Was] },
-        BuiltWholeLevel level => new CardWords(LevelOf(level.Type), L["Past {0} for the first time on {1}", level.Level.Whole, Mix]) { Tag = L["Sessions: Past {0}", level.Level.Whole], Value = level.Level.Value.ToString("N2"), Unit = $"+{level.Level.By:N2}" },
+        BuiltWholeLevel level => new CardWords(_words.LevelOf(level.Type), L["Past {0} for the first time on {1}", level.Level.Whole, Mix]) { Tag = L["Sessions: Past {0}", level.Level.Whole], Value = level.Level.Value.ToString("N2"), Unit = $"+{level.Level.By:N2}" },
         BuiltPastPhoenix { FurthestFirst: var past } phoenix => new CardWords(past.Count == 1 ? L["{0} score past the Phoenix best", past.Count] : L["{0} scores past the Phoenix best", Count(past.Count)],
             phoenix.PassedElsewhere > past.Count ? L["{0} of the new passes were passed on another mix before", Count(phoenix.PassedElsewhere)]
             : past.Count > 1 ? L["Furthest on {0}", _words.NameOf(past[0].Chart)] : L["{0}, by {1}", _words.NameOf(past[0].Chart), Count(past[0].OverPhoenix!.Value)]),
@@ -84,7 +84,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
             : folder.New == 1 ? FirstOf(folder.Folder).Chart.Song.Name : L["{0} and {1} more", FirstOf(folder.Folder).Chart.Song.Name, Count(folder.New - 1)]) { Value = Of(folder.Passed, folder.Size), Unit = Passed },
         BuiltScore score => new CardWords(score.Chart.Song.Name, HowItGrew(score)) { Value = $"+{Count(score.By)}", Unit = L["now {0}", Count(score.Now)] },
         BuiltWeekly weekly => new CardWords(TitleOf(weekly), SoFar(weekly)) { Value = weekly.InARow > 1 ? L["{0} weeks", Count(weekly.InARow)] : null, Unit = weekly.InARow > 1 ? L["in a row"] : null },
-        BuiltDaily { Entered: var entered } daily => new CardWords(L["Daily Step"], daily.SoFar.Count > 1 ? Sentences.Joined(Sentences.Ended(ChartOf(entered), L), L["{0} so far", Count(daily.SoFar.Count)]) : ChartOf(entered))
+        BuiltDaily { Entered: var entered } daily => new CardWords(L["Daily Step"], daily.Count > 1 ? Sentences.Joined(Sentences.Ended(ChartOf(entered), L), L["{0} so far", Count(daily.Count)]) : ChartOf(entered))
         {
             Value = Place(entered.Board.Place), Unit = L["Sessions: of {0}", Count(entered.Board.Players)]
         },
@@ -158,7 +158,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         BuiltPumbilityLevel level => Sentences.Ended(PumbilityLevelChange.LabelFor(level.To), L),
         BuiltTitleInTheMaking making => L["{0} is {1} away.", making.Rung.Title, Left(making.Rung.At, making.Move.To)],
         BuiltWholeLevel { Type: ChartTypeCategory.Single } level => L["The Singles level is past {0}.", level.Level.Whole],
-        BuiltWholeLevel level => L["The Doubles level is past {0}.", level.Level.Whole],
+        BuiltWholeLevel level => _words.HasHalfDoubles ? L["The Half-Doubles level is past {0}.", level.Level.Whole] : L["The Doubles level is past {0}.", level.Level.Whole],
         BuiltPastPhoenix { FurthestFirst: [var furthest, ..] } => L["{0} is {1} past the Phoenix best.", _words.NameOf(furthest.Chart), Count(furthest.OverPhoenix!.Value)],
         BuiltBetterScores { BiggestFirst: [{ By: > 0 } biggest, ..] } => L["{0} is up {1}.", _words.NameOf(biggest.Chart), Count(biggest.By)],
         BuiltBetterScores { BiggestFirst: [{ IsABetterPlate: true } plate, ..] } => L["A better plate on {0}.", _words.NameOf(plate.Chart)],
@@ -238,7 +238,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         };
     }
 
-    private CardWords WithDaysBetween(DateTimeOffset first, DateTimeOffset last, CardWords words, string after, string sameDay) => ((last - first).Days, SessionDays.DayOf(first) == SessionDays.DayOf(last)) switch
+    private CardWords WithDaysBetween(DateTimeOffset first, DateTimeOffset last, CardWords words, string after, string sameDay) => last < first ? words : ((last - first).Days, SessionDays.DayOf(first) == SessionDays.DayOf(last)) switch
     {
         (0, true) => words with { Value = L["Same day"], Unit = sameDay },
         (0, _) => words with { Value = L["Next day"], Unit = after },
@@ -281,7 +281,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private string Place(int place) => PlaceText.Ordinal(place, L);
 
-    private string? WhatIsNext(BuiltTitle title) => NextOn(title.Ladder, title.Rating) ?? PoolIs(title.Ladder.Pool, title.Rating);
+    private string? WhatIsNext(BuiltTitle title) => title.Ladder.Pool == null && title.Rating <= title.Rung.At ? null : NextOn(title.Ladder, title.Rating) ?? PoolIs(title.Ladder.Pool, title.Rating);
 
     private string? NextOn(Ladder ladder, double rating)
     {
@@ -333,8 +333,6 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     public string Of(int passed, int size) => L["Sessions: {0} of {1} charts", Count(passed), Count(size)];
 
-    private string LevelOf(ChartTypeCategory type) => type == ChartTypeCategory.Single ? L["Singles level"] : L["Doubles level"];
-
     public static (string Was, string Is) InPercent(double was, double isNow)
     {
         var decimals = Math.Round(100 * was, MidpointRounding.AwayFromZero) == Math.Round(100 * isNow, MidpointRounding.AwayFromZero) ? "N1" : "N0";
@@ -355,7 +353,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
 
     private string Short(PassedFolder folder) => _words.ShortNameOf(folder.Category, $"{folder.Level}");
 
-    private string Short(Chart chart) => _words.ShortNameOf(chart.Type.Category(), $"{(int)chart.Level}");
+    private string Short(Chart chart) => _words.ShortNameOf(chart);
 
     private static Pass FirstOf(PassedFolder folder) => folder.Passes[0];
 

@@ -86,6 +86,16 @@ public sealed class HistoryWordsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    [Trait("Verifies", "SESSION-022")]
+    public void ABorrowedHalfDoubleKeepsItsOwnLetters()
+    {
+        _nights.Night(At(8, 23), [.. _nights.New(ChartType.Double, 18), New(_nights.Ghost(ChartType.HalfDouble, 21)), New(_nights.Ghost(ChartType.HalfDouble, 23))]);
+
+        Assert.EndsWith(" D18, HD21–23", Words().OriginOf(Latest), StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Trait("Verifies", "SESSION-031")]
     public void ThePlaysFromBeforeSessionsWereKeptHaveACardWithoutANumber()
     {

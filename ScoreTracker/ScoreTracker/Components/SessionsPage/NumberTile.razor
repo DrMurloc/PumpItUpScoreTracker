@@ -11,15 +11,13 @@
     {
         <span class="from">@if (Number is { Kind: NumberKind.World, By: > 0, From: { } from } && !IsBefore) {@L["from ~#{0}", from.ToString("N0")]}</span>
     }
-    <small>@(Before ?? Words.NoteOn(Number, BoardOf))</small>
+    <small>@(Before ?? Words.NoteOn(Number))</small>
 </button>
 
 @code {
     [Parameter] [EditorRequired] public SkylineNumber Number { get; set; } = null!;
 
     [Parameter] [EditorRequired] public SkylineWords Words { get; set; } = null!;
-
-    [Parameter] public DateTimeOffset? BoardOf { get; set; }
 
     [Parameter] public string? Before { get; set; }
 

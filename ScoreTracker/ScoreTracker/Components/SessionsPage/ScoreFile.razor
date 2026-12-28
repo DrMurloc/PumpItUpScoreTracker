@@ -1,0 +1,199 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.OfficialMirror.Contracts.Queries
+@using ScoreTracker.Domain.Records
+@using ScoreTracker.ScoreLedger.Contracts
+@using ScoreTracker.ScoreLedger.Contracts.Commands
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@using ScoreTracker.Web.Dtos
+@using ScoreTracker.Web.Services
+@implements IDisposable
+@inject IMediator Mediator
+@inject IPhoenixScoreFileExtractor Extractor
+@inject BrokenScorePreference BrokenScores
+@inject IDateTimeOffsetAccessor Clock
+@inject IJSRuntime Browser
+@inject Toasts Toasts
+@inject ILogger<ScoreFile> Logger
+
+<p class="sn-small">@L["One row for each chart. A passing row becomes your score on that chart, even if it’s lower. Columns: Song, Difficulty (S16, D20), Score, Plate, IsBroken."]</p>
+<FileDrop @key="_files" Accept=".csv" MaxMb="MostMegabytes" Label="@L["Your file"]" Disabled="_step == Step.Saving" OnFile="ReadAsync" />
+@switch (_step)
+{
+    case Step.Reading:
+        <Notice Live="true"><ChildContent>@L["Phoenix Import Uploading"]</ChildContent><Actions>@StopIt</Actions></Notice>
+        break;
+    case Step.Refused:
+        <Notice Tone="Tone.Danger" Live="true">@_refusal</Notice>
+        break;
+    case Step.Read:
+        <Notice Title="@(_scores.Count == 1 ? L["{0} score read", 1] : L["{0} scores read", Count(_scores.Count)])" Live="true">
+            <ChildContent>@if (_failures.Count > 0) {@($"{(_failures.Count == 1 ? L["{0} row couldn’t be read.", 1] : L["{0} rows couldn’t be read.", Count(_failures.Count)])} ")}@L["Your file becomes your records, even where it scores lower. Broken scores never lower a record. Saving can’t be undone."]</ChildContent>
+            <Actions>
+                @if (_scores.Count > 0) {<Button Size="LibrarySize.Small" OnClick="SaveAsync">@L["Save Scores"]</Button>}
+                @if (_failures.Count > 0) {@TheFailures}
+                @StopIt
+            </Actions>
+        </Notice>
+        break;
+    case Step.Saving:
+        <div class="saving">
+            <ProgressBar Label="@L["Your file"]" Value="_saved" Max="_toSave" />
+            <p class="sn-small">@L["Phoenix Import Saving Progress", Count(_saved), Count(_toSave), _saved > 0 ? _left.ToString(@"m\:ss") : "-:--", Count(_failures.Count)]</p>
+            <p class="sn-small">@L["Import Saving"]</p>
+            <div class="ways">@StopIt</div>
+        </div>
+        break;
+    case Step.SavedInPart:
+        <Notice Tone="Tone.Caution" Title="@Saved" Live="true">
+            <ChildContent>@L["Import Failures"]</ChildContent>
+            <Actions>@TheFailures<Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="StartOver">@L["Restart"]</Button></Actions>
+        </Notice>
+        break;
+}
+<Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Download" OnClick="DownloadAnExampleAsync">@L["Download an example"]</Button>
+
+@code {
+    private const int MostMegabytes = XXScoreFile.MaxByteCount / 1_000_000;
+    private const string FailuresFile = "failedUploads.csv";
+
+    private enum Step
+    {
+        Waiting,
+        Reading,
+        Refused,
+        Read,
+        Saving,
+        SavedInPart
+    }
+
+    private Step _step;
+    private int _files;
+    private CancellationTokenSource _work = new();
+    private string? _refusal;
+    private IReadOnlyList<RecordedPhoenixScore> _scores = [];
+    private IReadOnlyList<SpreadsheetScoreErrorDto> _failures = [];
+    private int _toSave;
+    private int _saved;
+    private TimeSpan _left;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private string Saved => _saved == 1 ? L["{0} score saved from your file", 1] : L["{0} scores saved from your file", Count(_saved)];
+
+    private RenderFragment StopIt => @<Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="StartOver">@L["Cancel"]</Button>;
+
+    private RenderFragment TheFailures => @<Button Size="LibrarySize.Small" OnClick="() => CsvText.DownloadAsync(Browser, FailuresFile, _failures)">@L["Sessions: Download Failures"]</Button>;
+
+    public void Dispose() => _work.Cancel();
+
+    private void StartOver()
+    {
+        _work.Cancel();
+        _files++;
+        _step = Step.Waiting;
+    }
+
+    private async Task ReadAsync(IBrowserFile? file)
+    {
+        _work.Cancel();
+        _work = new CancellationTokenSource();
+        var mine = _work.Token;
+        _step = file == null ? Step.Waiting : Step.Reading;
+        if (file == null) return;
+        StateHasChanged();
+        try
+        {
+            var (scores, failures) = await Extractor.GetScores(file, Mix, mine);
+            if (mine.IsCancellationRequested) return;
+            (_scores, _failures, _step) = (scores.ToArray(), failures.ToArray(), Step.Read);
+        }
+        catch (Exception) when (mine.IsCancellationRequested)
+        {
+        }
+        catch (Exception problem)
+        {
+            _refusal = problem is ScoreFileParseException { MissingColumn: { } column } ? L["Spreadsheet is missing {0} column", column] : L["There was an unknown error while parsing the file"];
+            _step = Step.Refused;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_step != Step.Read) return;
+        if (await Mediator.Send(new GetImportInProgressQuery(Player, Mix)))
+        {
+            Toasts.Fail(L["An import is running on this mix. Save again once it finishes."]);
+            return;
+        }
+
+        if (_step != Step.Read) return;
+        _work = new CancellationTokenSource();
+        var mine = _work.Token;
+        (_step, _saved, _toSave) = (Step.Saving, 0, _scores.Count);
+        try
+        {
+            await SaveRowsAsync(mine);
+        }
+        finally
+        {
+            await AnnounceAsync();
+        }
+
+        if (mine.IsCancellationRequested) return;
+        if (_failures.Count > 0)
+        {
+            _step = Step.SavedInPart;
+            return;
+        }
+
+        StartOver();
+        Toasts.Say(Saved);
+        await OnSaved.InvokeAsync();
+    }
+
+    private async Task SaveRowsAsync(CancellationToken mine)
+    {
+        var records = (await Mediator.Send(new GetPhoenixRecordsQuery(Player, Mix, IncludeGhosts: true), CancellationToken.None)).ToDictionary(record => record.ChartId);
+        var recordsBroken = await BrokenScores.AppliesTo(Mix, CancellationToken.None);
+        var rows = _scores.Where(row => IsWorthSaving(row, records.GetValueOrDefault(row.ChartId), recordsBroken)).ToArray();
+        _toSave = rows.Length;
+        var began = Clock.Now;
+        foreach (var row in rows)
+        {
+            if (mine.IsCancellationRequested) return;
+            await Mediator.Send(new UpdatePhoenixBestAttemptCommand(row.ChartId, row.IsBroken, row.Score, row.Plate, KeepBestStats: row.IsBroken, Source: ScoreJournalEntry.CsvSource, Mix: Mix), CancellationToken.None);
+            _saved++;
+            _left = (Clock.Now - began) * ((double)(_toSave - _saved) / _saved);
+            StateHasChanged();
+        }
+    }
+
+    private static bool IsWorthSaving(RecordedPhoenixScore row, RecordedPhoenixScore? record, bool recordsBroken) => row.IsBroken
+        ? recordsBroken && BestAttemptPolicy.Beats(record, row.Score, row.Plate, true)
+        : record == null || record.IsBroken || record.Plate != row.Plate || record.Score != row.Score;
+
+    private async Task AnnounceAsync()
+    {
+        try
+        {
+            await Mediator.Send(new DrainScoreBatchCommand(Player, Mix), CancellationToken.None);
+        }
+        catch (Exception problem)
+        {
+            Logger.LogWarning(problem, "Could not announce the CSV upload right away; its batch timer will");
+        }
+    }
+
+    private async Task DownloadAnExampleAsync()
+    {
+        var charts = await Mediator.Send(new GetChartsQuery(Mix));
+        await CsvText.DownloadAsync(Browser, PhoenixScoreFileExample.FileName(Mix), PhoenixScoreFileExample.Rows(Mix, charts, L));
+    }
+
+    private static string Count(int many) => many.ToString("N0");
+}

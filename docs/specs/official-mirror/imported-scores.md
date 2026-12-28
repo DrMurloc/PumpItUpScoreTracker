@@ -66,8 +66,9 @@ was started for (see UNDO-001).
 
 ### Requirement: IMPMAP-003 The account page decides whether the import goes on
 An import MUST read the account page before any score, and MUST end there, reading and writing nothing more, when the
-page shows what the first row of the table that fits it says; an import started from Import Scores, its Score check or
-the Import Scores widget MUST then report the table's message as its error (see IMPORT-011).
+page shows what the first row of the table that fits it says; an import started from the menu or the Import Scores
+widget MUST then report the table's message as its error (see MENUIMP-012, QUICKREC-012), and one started on the
+Sessions page MUST say it as SESSIMP-002 does.
 
 | The account page shows | The import |
 |---|---|

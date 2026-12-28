@@ -49,7 +49,7 @@
         <div class="sn-numbers" style="--of:@numbers.Count" inert="@IsRunning">
             @foreach (var number in numbers)
             {
-                <NumberTile @key="number.Kind" Number="number" Words="_words" BoardOf="@(IsRunning ? null : Answers.BoardOf)" Before="@AsTheyWere" CountsUp="IsFresh" OnOpen="() => OnStory.InvokeAsync(new NumberStory(Answers, number))" />
+                <NumberTile @key="number.Kind" Number="number" Words="_words" Before="@AsTheyWere" CountsUp="IsFresh" OnOpen="() => OnStory.InvokeAsync(new NumberStory(Answers, number))" />
             }
         </div>
     }
