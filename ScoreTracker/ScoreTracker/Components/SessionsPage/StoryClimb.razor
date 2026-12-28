@@ -1,0 +1,16 @@
+<div class="big">
+    <Climb Steps="Drawn.Steps" Low="Drawn.Low" High="Drawn.High" Marks="Drawn.Marks" Ink="@Ink" Size="LibrarySize.Large" Label="@Drawn.Label" />
+    <span class="ends" aria-hidden="true"><span>@Drawn.Began</span><span>@LastDay</span></span>
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public DrawnClimb Drawn { get; set; } = null!;
+
+    [Parameter] public string? Ink { get; set; }
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public SkylineSession? UpTo { get; set; }
+
+    private string LastDay => new SkylineWords(L, Answers.Skyline).LastDayOf(UpTo ?? Answers.Shown!);
+}

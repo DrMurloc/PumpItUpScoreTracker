@@ -1,7 +1,7 @@
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Domain.Records
 
-<ChartDetailsDialog @bind-Visible="_showsChart" Chart="_chart" Mix="Mix" BoardScope="_scope" BoardCommunity="_community" BoardSubject="Player" InitialTab="_tab" />
+<ChartDetailsDialog @bind-Visible="_showsChart" @bind-Visible:after="ChartTurnedAsync" Chart="_chart" Mix="Mix" BoardScope="_scope" BoardCommunity="_community" BoardSubject="Player" InitialTab="_tab" />
 <ScoreBreakdownDialog @bind-Visible="_showsBreakdown" Chart="_play?.Chart" Mix="Mix" Score="_play?.Play.Score" Plate="_play?.Plate" IsBroken="_play?.IsBroken ?? false"
                       Judgements="_play?.Play.Judgements" PlayedAt="_play?.Play.OccurredAt" SourceLabel="@SourceOf(_play?.Play.Source)" />
 
@@ -20,6 +20,8 @@
 
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = null!;
 
+    [Parameter] public EventCallback OnChartClosed { get; set; }
+
     public void OpenChart(Chart chart) => Open(chart, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers, null, null);
 
     public void OpenBoard(PeerBoardRequest request) => Open(Charts[request.ChartId], request.Scope, request.Community, ChartDetailsDialog.DetailsTab.Leaderboard);
@@ -35,6 +37,8 @@
         (_chart, _scope, _community, _tab, _showsChart) = (chart, scope, community, tab, true);
         StateHasChanged();
     }
+
+    private Task ChartTurnedAsync() => _showsChart ? Task.CompletedTask : OnChartClosed.InvokeAsync();
 
     private string? SourceOf(string? source) => source switch
     {

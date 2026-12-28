@@ -96,8 +96,10 @@ public sealed record BuiltFolder(double Weight, PassedFolder Folder, int New, in
     public override Chart Names => Folder.Passes[Passed - 1].Chart;
 }
 
-public sealed record BuiltScore(double Weight, Chart Chart, KeptPlay FirstPass, int Now, int By, IReadOnlyList<WayStep> Steps) : Built(Weight)
+public sealed record BuiltScore(double Weight, Chart Chart, IReadOnlyList<KeptPlay> Bests, int Now, int By, IReadOnlyList<WayStep> Steps) : Built(Weight)
 {
+    public KeptPlay FirstPass => Bests[0];
+
     public override bool HasPast => Steps.Count > 1;
 
     public override Chart Names => Chart;

@@ -12,7 +12,7 @@ else if (Cards.Count > 0)
         <div class="sn-built" data-quiet="@(Cards[0].HasPast ? null : "")">
             @foreach (var (card, at) in Shown.Select((card, at) => (card, at)))
             {
-                <SessionsBuiltCard @key="(Answers.Shown!.At, at)" Card="card" Skyline="Answers.Skyline" Session="Answers.Shown" IsLarge="at == 0 && card.HasPast" data-late="@(!_showsAll && at >= AtFirstOnAPhone ? "" : null)" />
+                <SessionsBuiltCard @key="(Answers.Shown!.At, at)" Card="card" Skyline="Answers.Skyline" Session="Answers.Shown" IsLarge="at == 0 && card.HasPast" OnOpen="() => OnStory.InvokeAsync(new CardStory(Answers, card))" data-late="@(!_showsAll && at >= AtFirstOnAPhone ? "" : null)" />
             }
         </div>
         @if (!_showsAll && Cards.Count > AtFirstOnAPhone)
@@ -35,6 +35,8 @@ else if (Cards.Count > 0)
     private int? _drawn;
 
     [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public EventCallback<Story> OnStory { get; set; }
 
     private string Heading => Answers.Shown!.At == 0 ? L["Where it starts"] : L["What it built on"];
 

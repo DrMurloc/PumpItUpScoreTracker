@@ -8,10 +8,10 @@ prefix: BUILTON
 A session on the Sessions page (see SESSION-024) is more than its plays: it completes a title that was weeks in
 coming, puts a third chart into a folder, or passes a chart that had held out for a month. This spec says which of
 those things stand as cards under the towers and in which order, how each says what came before it, what the sentence
-beside the headline says, and what a session's card in the list says of it. What a milestone is and when one is
-recorded (see HILITE-015), what a title asks for (see TITLE-002, TITLE-004), the tier and the grade a folder holds
-(see FOLDER-003, FOLDER-004), how a play is classified (see HISTORY-011) and how a way up and a chart's tries are
-drawn (see GAMELIB-025, GAMELIB-026) have their own specs.
+beside the headline says, what a session's card in the list says of it, and the story that opens behind each card,
+tower and number. What a milestone is and when one is recorded (see HILITE-015), what a title asks for (see TITLE-002,
+TITLE-004), the tier and the grade a folder holds (see FOLDER-003, FOLDER-004), how a play is classified (see
+HISTORY-011) and how a way up and a chart's tries are drawn (see GAMELIB-025, GAMELIB-026) have their own specs.
 
 ## Requirements
 
@@ -212,3 +212,74 @@ MUST be told by the chart it got furthest on, or the hardest it passed or played
 - **GIVEN** PlayerEleven's session completed [D] ADVANCED LV.10 and raised PUMBILITY by 22.4
 - **WHEN** its card is shown
 - **THEN** it says "[D] ADVANCED LV.10, PUMBILITY +22"
+
+### Requirement: BUILTON-012 A press opens the story behind it
+Each card, each tower and each of the numbers beside the headline MUST open its story, over the page on a screen
+narrower than 700 pixels and beside it on a wider one. Back, Escape and its × MUST close it and leave the reader on
+what they had pressed. A story MUST be told as of the session shown.
+
+#### Scenario: on a phone
+- **GIVEN** PlayerTwelve pressed the card of [D] ADVANCED LV.10 on their phone
+- **WHEN** they press Back
+- **THEN** the story closes, and the page stands where it was, on that card
+
+#### Scenario: an older session
+- **GIVEN** PlayerTwelve is looking at a session of October, when 21 of their D24s were passed, and has 40 now
+- **WHEN** they press the D24 tower
+- **THEN** its story tells of 21
+
+### Requirement: BUILTON-013 What each card's story holds
+A card's story MUST hold what the table says, each chart in it opening as SESSION-018 says.
+
+| Card | Its story |
+|---|---|
+| a title, a title in the making | its way up; the pool, how many hold the title (see TITLE-018), the other titles completed with it; how long each rung took, the one being worked on still counting; the sessions that built it |
+| other titles | each with how many hold it |
+| the first of a level | that chart, and the first one of the level below |
+| the second or the third of a folder, a folder further on, where it starts, a quiet session's folder | the folder's story (see BUILTON-014) |
+| a better grade | each folder's grades from session to session, and that a grade can drop when the folder reaches its next part |
+| passed after a fail, still open | every play of the chart: its day and time, how far it got or its score, its judgments |
+| a level of PUMBILITY, a whole level | the number's story (see BUILTON-015) |
+| past the Phoenix best | each play, with the Phoenix best it beat and by how much |
+| better scores, a quiet session's chart | each with the score before, this one and the gain |
+| a card for the rest of a kind | each of them |
+
+#### Scenario: a chart that took five tries
+- **GIVEN** PlayerThirteen passed an S21 on the 5th play, after two stage breaks in October and two broken runs in November
+- **WHEN** they open its story
+- **THEN** it lists five plays with their days, the first two saying how far into the song they got
+
+### Requirement: BUILTON-014 A tower's story
+A tower's story MUST say how many of its folder's charts are passed of how many, the first one and its day, and how
+many more reach the next tier, and MUST hold the folder's bar of letter grades (see FOLDER-006), its way up, the
+charts new in the session, each with which one of the folder it was, those tried in the session and still open, and
+the sessions that built it. A tower of several folders MUST be told as one, without the bar. A folder nothing was
+passed in MUST say so and list what was tried.
+
+#### Scenario: a folder in October
+- **GIVEN** PlayerFourteen had passed 57 of the 142 D20s by the session shown, 8 of them in it
+- **WHEN** they press the D20 tower
+- **THEN** the story says "57 of 142 passed." and "29 more for 60%."
+- **AND** lists the 8 under "New in this session"
+
+### Requirement: BUILTON-015 A number's story
+PUMBILITY's story MUST say the pool and what it was before the session, the level and what is missing to the next, its
+way up since the gem it stands on, the plays that added to it with their place in the fifty, how long each gem took,
+and the sessions that built it. A competitive level's MUST say what it is made of (see RATING-008) and since when it
+is past its whole number, with its way up and its sessions. The place in the world MUST say which board it was worked
+out against (see RATING-010) and what it was after each session, and that a place can fall between two.
+
+#### Scenario: the pool
+- **GIVEN** PlayerFifteen's session raised PUMBILITY from 17,718 to 17,740 with three plays
+- **WHEN** they press PUMBILITY
+- **THEN** the story says 17,740, from 17,718, and lists the three with what each added
+
+### Requirement: BUILTON-016 The sessions behind a story lead to themselves
+Where a story lists the sessions that built something, it MUST list every one that added to it up to the one shown,
+newest first, each with its number, its day and what it added. A press on one MUST show that session (see SESSION-004)
+and close the story, and "Before sessions were kept" MUST NOT be pressable.
+
+#### Scenario: following a title back
+- **GIVEN** the story of PlayerSixteen's title lists 20 sessions
+- **WHEN** they press the seventh
+- **THEN** the page shows that session, its towers and its cards

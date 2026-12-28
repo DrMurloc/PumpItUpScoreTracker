@@ -20,6 +20,8 @@ public sealed record SkylineSession(int At, int? Number, SessionHistory.Session 
 
     public IReadOnlyList<Evening> Evenings { get; } = EveningsOf(Told.Group.Rows.Select(play => play.OccurredAt).Order());
 
+    public int DaysAfter(SkylineSession before) => Evenings[^1].FirstDay.DayNumber - before.Evenings[^1].FirstDay.DayNumber;
+
     private static List<Evening> EveningsOf(IEnumerable<DateTimeOffset> moments)
     {
         var evenings = new List<Evening>();
