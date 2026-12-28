@@ -128,6 +128,23 @@ public sealed class DealSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWPLAN-009")]
+    public async Task ADrawThatIsOpenedAgainHasItsKeptCardOnTopAndNoneThatStepsBack()
+    {
+        var draw = await Deal(Plan((3, "level = S20")));
+        draw = draw with { Cards = [draw.Cards[0] with { IsKept = true }, ..draw.Cards.Skip(1)] };
+        draw = await Deal(draw with { Plan = Plan((3, "level = S21")) });
+        var kept = new DrawDto(Guid.NewGuid(), Guid.NewGuid(), draw.Mix, null, draw.Cards.Select((card, i) =>
+            new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray(), Plan: draw.Plan);
+
+        var next = (await Next(OpenDraw.From(kept))).Buckets[0];
+
+        Assert.Equal(4, kept.Cards.Count);
+        Assert.Equal((0, 0), (next.StepsBack.Count, next.Missing));
+        Assert.Equal([draw.Cards.Single(card => card.IsKept).Id], next.OnTop);
+    }
+
+    [Fact]
     [Trait("Verifies", "DRAWPLAN-010")]
     public async Task OtherOddsDrawTheBucketAgain()
     {

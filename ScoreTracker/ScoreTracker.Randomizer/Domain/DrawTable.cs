@@ -123,8 +123,9 @@ namespace ScoreTracker.Randomizer.Domain
                 return !again && !_dealtFromSomethingElse.Contains(card.Id);
             }
 
-            var onTop = cards.Where(card => card.IsKept)
-                .Where(card => !((IsAsItWasDealt(card) || pile.Has(card.ChartId)) && Counts(card))).ToArray();
+            var isCrowded = cards.Length > bucket.Cards;
+            var onTop = cards.Where(card => card.IsKept).Where(card =>
+                !(((IsAsItWasDealt(card) && !isCrowded) || pile.Has(card.ChartId)) && Counts(card))).ToArray();
             var back = cards.Where(card => !card.IsKept).Where(card => !(IsAsItWasDealt(card) && Counts(card))).ToArray();
             return new PartOfTheDraw(pile, back, onTop, due,
                 bucket.OneEach ? pile.Levels.Where(level => !levels.Contains(level)).ToArray() : null);
