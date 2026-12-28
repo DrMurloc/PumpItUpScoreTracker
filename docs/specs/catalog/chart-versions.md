@@ -8,15 +8,14 @@ claims:
 ## Purpose
 
 Each mix's game patches are its **versions** (`1.00.0`, `1.01.0` and on), kept in release order with the day each
-shipped where it is known. Every chart carries two version facts per mix: the version of that mix it was **added
-in**, and its **debut**, the version of its origin mix in which it first appeared anywhere. Players see them on the
-chart page and filter by them on `/Charts` and in the Chart Randomizer; partner tools list a mix's versions at
+shipped where it is known. Every chart carries two version facts per mix: the version of that mix it was **added in**,
+and its **debut**, the version of its origin mix in which it first appeared anywhere. Players see them on the chart
+page and filter by them on `/Charts` and in the Chart Randomizer; partner tools list a mix's versions at
 `GET api/v2/versions` and filter the chart reads by them, which is how a tool asks for "charts released after the
 patch my cab runs". This spec says what a version is, what each version filter keeps, and how a version is written.
 Adding a version and the charts a patch brings is the Bulk Add Charts page's own spec (see BULKADD-008, BULKADD-010);
 the chart page's fact tiles (see CPAGE-010), the Newest content sort (see CHARTS-013), the export's columns (see
-EXPORT-008), the randomizer's other settings (see DRAWSET-001) and a chart's history across mixes (see CSTATS-017)
-have theirs.
+EXPORT-008), what else a filter can ask (see PQL-002) and a chart's history across mixes (see CSTATS-017) have theirs.
 
 ## Requirements
 
@@ -165,13 +164,11 @@ draw from every version instead.
 - **WHEN** a tool calls `GET api/v2/charts/random?mix=Phoenix&addedAfter=2030-01-01`
 - **THEN** the draw holds no charts
 
-### Requirement: VERSION-008 Version picks on the site mean the same everywhere
-The `/Charts` Version facet, among its More filters, and the Chart Randomizer's Added in row MUST be offered only when
-their mix - the mix in view on `/Charts`, the mix the randomizer draws from - has more than one version and at least one
-of them has a chart added in it, and both MUST pick versions with the controls below. With nothing picked they MUST NOT
-filter; with versions picked they MUST keep only the charts added in one of them, never a chart whose version is
-unknown. A pick MUST be the exact set of versions named, so a version added later is not in it. Changing the
-randomizer's mix MUST clear its picks.
+### Requirement: VERSION-008 What a version pick on `/Charts` means
+The `/Charts` Version facet, among its More filters, MUST be offered only when the mix in view has more than one
+version and at least one of them has a chart added in it, and MUST pick versions with the controls below. With nothing
+picked it MUST NOT filter; with versions picked it MUST keep only the charts added in one of them, never a chart whose
+version is unknown. A pick MUST be the exact set of versions named, so a version added later is not in it.
 
 | Control | Picks |
 |---|---|

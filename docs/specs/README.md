@@ -12,6 +12,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - ACCOUNT-011 The Danger Zone leads to Your Data: Delete (removed 2026-12-26): deleting is reached from Your data. Replaced by ACCOUNT-025.
+- CHANNEL-014 The randomizer's Channels row (removed 2026-12-28): a filter asks for channels. Replaced by PQL-002.
 - CMTY-001 The directory is open to everyone, in four blocks (removed 2026-12-26): the directory became a map. Replaced by CMAP-001.
 - CMTY-002 What a community's card shows (removed 2026-12-26): the cards went with the four blocks, and the competitive ranges with them. Replaced by CMAP-008.
 - CMTY-003 The World card (removed 2026-12-26): World is picked at the foot of the map. Replaced by CMAP-009.
@@ -27,6 +28,18 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - DECK-005 `rebuild-recaps` works everybody out every day (removed 2026-12-26): each recap is worked out once and follows its player after that. Replaced by DECK-027.
 - DECK-006 One run at a time, and never an older recap over a newer one (removed 2026-12-26): no run works everybody out any more. Replaced by DECK-028.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
+- DRAWSET-002 The mix the settings panel draws from (removed 2026-12-28): the panel is gone, and the page draws on the mix in view. Replaced by RAND-018.
+- DRAWSET-003 What travels with the settings (removed 2026-12-28): a preset holds a plan. Replaced by DRAWPLAN-001.
+- DRAWSET-004 The defaults, and settings that would pick nothing (removed 2026-12-28): the page opens with a draw on it. Replaced by RAND-019.
+- DRAWSET-005 Cards per draw (removed 2026-12-28): every bucket has a number of its own. Replaced by DRAWPLAN-001.
+- DRAWSET-007 Song Types (removed 2026-12-28): a filter asks for them. Replaced by PQL-002.
+- DRAWSET-008 Weighted Levels (removed 2026-12-28): a bucket has Odds. Replaced by DRAWPLAN-004.
+- DRAWSET-011 Use Scoring Level and the co-op scoring level bounds (removed 2026-12-28): a filter asks for a scoring level. Replaced by PQL-002.
+- DRAWSET-012 Filter By Personal Scores (removed 2026-12-28): a filter asks about the player. Replaced by PQL-009.
+- DRAWSET-014 Minimum Counts come in four kinds, one kind at a time (removed 2026-12-28): a draw has buckets. Replaced by RAND-021.
+- DRAWSET-017 Results Order (removed 2026-12-28): it is one of a plan's rules, and the API and the bot always shuffle. Replaced by DRAWPLAN-008.
+- DRAWSET-018 The live "charts match" count (removed 2026-12-28): the number stands beside the filter. Replaced by RAND-020.
+- DRAWSET-019 Advanced Filters (removed 2026-12-28): there is no panel to fold them away in.
 - HARDMODE-005 The PIU Scores leaderboard lists the players the viewer may see (removed 2026-12-23): Hardmode is ranked with the other PIU Scores boards. Replaced by BOARDS-002.
 - HARDMODE-007 The Official Boards tab lists board players (removed 2026-12-23): the list moved with the board. Replaced by BOARDS-013.
 - HARDMODE-008 Find a player, ten rows a page (removed 2026-12-23): the board has the section's own search and pages. Replaced by BOARDS-008.
@@ -52,6 +65,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - RAND-009 Add Chart puts a chart at the end of the draw (removed 2026-12-28): it has a search of its own, by song, and the chart stays when the draw is drawn again. Replaced by RAND-025.
 - RAND-010 The copy menu copies the results and the spectate link (removed 2026-12-28): both are in the page's menu, and a visitor's link holds their draw. Replaced by RAND-028.
 - RAND-011 The Draw settings strip names what the settings ask for (removed 2026-12-28): the filter and the buckets' rows say it. Replaced by RAND-020.
+- RAND-013 Run as tournament makes a tournament from the page (removed 2026-12-28): it has a window with somebody's tournaments. Replaced by TOURN-002.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
 - RECAP-022 Where a recap is linked from (removed 2026-12-26): those places lead to the 2026 recap. Replaced by DECK-023.
 - RECAP-023 A signed-in player is pointed at their recap once (removed 2026-12-26): the 2026 recap has a dialog of its own. Replaced by DECK-024.
@@ -74,6 +88,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - TDRAW-001 A tournament takes over the Chart Randomizer (removed 2026-12-28): a tournament has a page of its own. Replaced by TDRAW-017.
 - TDRAW-003 A viewer who is not staff gets no staff tools (removed 2026-12-28): everybody sees the matches, signed in or not. Replaced by TDRAW-017.
 - TDRAW-005 The match list, newest change first (removed 2026-12-28): the matches are cards, and a change moves none of them. Replaced by TDRAW-020.
+- TDRAW-007 Manage tournament (removed 2026-12-28): it holds staff, invites and Discord alone, and only the Head TO opens it. Replaced by TOURN-012.
 - TDRAW-009 Redrawing a match (removed 2026-12-28): a match has its own draw, where some of its cards can be new and the others stay. Replaced by TDRAW-024.
 - TDRAW-013 Full screen (removed 2026-12-28): match mode shows the players nothing but what they need. Replaced by TDRAW-025.
 - THEME-008 A community leaderboard colors each rating against its own members (removed 2026-12-26): the gem beside a rating says how high it is.

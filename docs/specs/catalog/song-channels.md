@@ -11,20 +11,20 @@ A song's **channel** is the folder it sits in on a mix's song select: Original, 
 R!SE Vol.1. (This is the song's channel; a Discord channel that receives posts is another thing, with its own spec.)
 PIU Scores keeps a song's channel per mix, because the set of channels a mix offers changes - Phoenix 2 folded J-Music
 into World Music, so one song can read J-Music on Phoenix and World Music on Phoenix 2, and R!SE Vol.1 is Phoenix 2's
-alone: the songs from RISE that a linked Steam account opens on the arcade. This spec says which channels exist and how
-they are named, what a song's channel on a mix is and when it is unknown, how the maintainer gives a new song its
-channel, and where players and tools meet it: the Channel filter and fact on the chart pages, the export, the
-randomizer's Channels row, and the API's `GET api/v2/channels`, `channel` fields and `channel` filter. How the API reads
-a list parameter and answers a conditional request, how a draw picks charts (see DRAWSET-009), and the rest of the chart
-search (see CHARTS-006), the export and the Bulk Add Charts page (see BULKADD-002) have their own specs.
+alone: the songs from RISE that a linked Steam account opens on the arcade. This spec says which channels exist and
+how they are named, what a song's channel on a mix is and when it is unknown, how the maintainer gives a new song its
+channel, and where players and tools meet it: the Channel filter and fact on the chart pages, the export, a filter's
+`channel` (see PQL-002), and the API's `GET api/v2/channels`, `channel` fields and `channel` filter. How the API reads
+a list parameter and answers a conditional request, how a draw picks charts (see DRAWSET-009), and the rest of the
+chart search (see CHARTS-006), the export and the Bulk Add Charts page (see BULKADD-002) have their own specs.
 
 ## Requirements
 
 ### Requirement: CHANNEL-001 Six channels, in the game's order
-There MUST be exactly the six channels in the table, and the Channel filter on `/Charts`, the randomizer's Channels
-row and `GET api/v2/channels` MUST list them in the table's order, which is the game's own. Each channel MUST have the
-token the API and the chart search address take, and the name the site prints; the printed name MUST read as the
-table says in every language, Murloc's being its own.
+There MUST be exactly the six channels in the table, and the Channel filter on `/Charts` and `GET api/v2/channels`
+MUST list them in the table's order, which is the game's own. Each channel MUST have the token the API and the chart
+search address take, and the name the site prints; the printed name MUST read as the table says in every language,
+Murloc's being its own.
 
 | Order | Token | Name | Murloc |
 |---|---|---|---|
@@ -69,8 +69,8 @@ The channels a mix offers MUST be exactly those that at least one of its songs c
 CHANNEL-001), each with the number of the mix's songs in it - a song counted once however many charts it has, songs
 told apart by name in any letter case - and the number of the mix's charts in it. A mix none of whose songs carries a
 channel MUST offer none, and every surface that offers channels MUST then offer none: the Channel filter on `/Charts`
-and the randomizer's Channels row are not shown, `GET api/v2/channels` answers an empty list, and the API refuses every
-`channel` token (see CHANNEL-009).
+is not shown, `GET api/v2/channels` answers an empty list, and the API refuses every `channel` token (see
+CHANNEL-009).
 
 #### Scenario: Phoenix 2 has no J-Music
 - **GIVEN** no Phoenix 2 song carries J-Music, and Phoenix 2's songs carry the other five channels
@@ -222,25 +222,6 @@ for a song with no channel on that mix.
 - **GIVEN** a chart's song sits in World Music on the mix the dialog shows
 - **WHEN** a visitor opens the dialog's `Chart Stats` tab and follows the Channel chip
 - **THEN** `/Charts?Channel=WorldMusic` opens with World Music picked
-
-### Requirement: CHANNEL-014 The randomizer's Channels row
-The randomizer's settings panel MUST show a Channels row only while its mix offers channels (see CHANNEL-003), with one
-chip per channel the mix offers in the game's order and the buttons All, which picks every one, and Clear, which picks
-none. A draw with no channel picked MUST leave every chart the other settings allow in the draw, those whose song has no
-channel included; a draw with picks MUST draw only from charts whose song sits on the mix in a picked channel. Changing
-the panel's Mix clears the picks (see DRAWSET-002). The row's hint MUST read as the table says.
-
-| Picks | Hint |
-|---|---|
-| none | "Nothing picked draws from every channel." |
-| every channel the mix offers | "Every channel picked; the same as nothing picked." |
-| some | "Draws from {0} only.", `{0}` the picked names in the game's order, joined by commas |
-
-#### Scenario: a K-Pop night
-- **GIVEN** PlayerThree's randomizer panel is on Phoenix 2 with K-Pop and Xross picked
-- **WHEN** they draw charts
-- **THEN** every chart drawn is a K-Pop or Xross song's
-- **AND** the hint reads "Draws from K-Pop, Xross only."
 
 ### Requirement: CHANNEL-015 R!SE Vol.1 needs a linked RISE account
 A chart whose song sits in R!SE Vol.1 on the mix, a single as much as a double, MUST be read as one that needs a linked

@@ -344,7 +344,6 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "RAND-013")]
     public async Task RunAsTournamentMakesOneAndOpensItAndAVisitorIsNotOfferedIt()
     {
         const string offer = "Run as tournament";

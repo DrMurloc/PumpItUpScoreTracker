@@ -411,17 +411,6 @@ as is how a Head TO brings helpers in with invite links (see TOURN-005).
 - **WHEN** PlayerFifteen vetoes Chimera on that phone
 - **THEN** Chimera stays unmarked for everyone else watching the match
 
-### Requirement: RAND-013 Run as tournament makes a tournament from the page
-A signed-in player MUST be offered "Run as tournament" on their own randomizer, which takes a Tournament Name and
-Create, Create staying off while the name is blank. Create MUST make the tournament as TOURN-002 says, with the player
-its Head TO, and MUST open the tournament's page. A visitor who is not signed in MUST NOT be offered it.
-
-#### Scenario: starting a small bracket
-- **GIVEN** PlayerThirteen holds no tournament role
-- **WHEN** they press "Run as tournament", enter "Example Weekly", and press Create
-- **THEN** the page of "Example Weekly" opens, its header reading "Example Weekly"
-- **AND** PlayerThirteen is its Head TO
-
 ### Requirement: RAND-014 The account purge takes a player's draw and leaves the tournaments' matches
 When a player's account is purged, their draw and all its cards MUST be deleted with the rest of their randomizer
 data (see PURGE-004), and the matches of a tournament they ran MUST NOT be deleted.
