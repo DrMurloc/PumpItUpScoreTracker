@@ -188,6 +188,7 @@ public sealed class AccountThreeSettingsTests : AccountTestBase
             await page.FindAll(".piu-code")[at].QuerySelectorAll("button").Single(b => b.TextContent.Contains("Show")).ClickAsync(new MouseEventArgs());
 
         Assert.Equal(new[] { AToken.ToString(), Header }, page.FindAll(".piu-code pre").Select(pre => pre.TextContent));
+        Assert.All(page.FindAll(".piu-code"), code => Assert.Equal("true", code.GetAttribute("data-clarity-mask")));
         Assert.Equal(2, page.FindAll(".piu-code [data-copy]").Count);
     }
 
