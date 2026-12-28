@@ -20364,9 +20364,6 @@
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0} or {1}</value>
   </data>
-  <data name="{0} others" xml:space="preserve">
-    <value>{0} others</value>
-  </data>
   <data name="{0} others played it." xml:space="preserve">
     <value>{0} others played it.</value>
   </data>
@@ -20630,6 +20627,9 @@
   </data>
   <data name="{0} pools · average level {1}" xml:space="preserve">
     <value>{0} pools · average level {1}</value>
+  </data>
+  <data name="{0} private" xml:space="preserve">
+    <value>{0} private</value>
   </data>
   <data name="{0} private accounts are on this board but are not shown." xml:space="preserve">
     <value>{0} private accounts are on this board but are not shown.</value>
