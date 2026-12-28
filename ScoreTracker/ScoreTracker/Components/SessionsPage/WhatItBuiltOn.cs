@@ -42,6 +42,8 @@ public sealed class WhatItBuiltOn
 
     public IReadOnlyList<Built> Cards { get; }
 
+    public IEnumerable<BuiltTier> TiersReached => Cards.SelectMany(card => card is BuiltRest rest ? rest.Others : [card]).OfType<BuiltTier>();
+
     public Effort? Effort()
     {
         var open = StillUnpassed().Select(chart =>

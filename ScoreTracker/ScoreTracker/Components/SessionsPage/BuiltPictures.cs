@@ -24,7 +24,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
     {
         BuiltTitle title => OfATitle(title),
         BuiltTitleInTheMaking making => Drawn(making.Steps, FloorUnder(making.Ladder, making.Rung), making.Rung.At, [MarkOf(making.Rung)], RatingOn(making.Ladder), Since(making.Steps, making.Before)),
-        BuiltTier tier => Drawn(tier.Steps, 0, Math.Max(ChartsFor(tier.Tier, tier.Size) * 1.12, tier.Passed * 1.04), TiersUpTo(tier.Tier, tier.Size), _words.NameOf(tier.Folder.Category, tier.Folder.Level), DayOf(tier.Folder.Passes[0].Play.OccurredAt)),
+        BuiltTier tier => Drawn(tier.Steps, 0, Math.Max(ChartsFor(tier.Tier, tier.Size) * 1.12, tier.Passed * 1.04), TiersUpTo(tier.Tier, tier.Size, tier.Passed), _words.NameOf(tier.Folder.Category, tier.Folder.Level), DayOf(tier.Folder.Passes[0].Play.OccurredAt)),
         BuiltFolder folder => OfAFolder(folder),
         BuiltPumbilityLevel level => OfItsLevels(level.To, level.Move.To, level.Steps),
         BuiltWholeLevel level => Drawn(level.Steps, level.Level.Low, level.Level.High, [new BarMark($"{level.Level.Whole}", level.Level.Whole)], L["Competitive level (peers)"], Since(level.Steps)),
@@ -86,7 +86,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
     private DrawnClimb OfAFolder(BuiltFolder folder)
     {
         var next = FolderCompletionTier.All.FirstOrDefault(tier => ChartsFor(tier, folder.Size) > folder.Passed, FolderCompletionTier.Lamp);
-        return Drawn(folder.Steps, 0, Math.Max(ChartsFor(next, folder.Size) * 1.05, folder.Passed * 1.04), TiersUpTo(next, folder.Size), _words.NameOf(folder.Folder.Category, folder.Folder.Level), DayOf(folder.Folder.Passes[0].Play.OccurredAt));
+        return Drawn(folder.Steps, 0, Math.Max(ChartsFor(next, folder.Size) * 1.05, folder.Passed * 1.04), TiersUpTo(next, folder.Size, folder.Size), _words.NameOf(folder.Folder.Category, folder.Folder.Level), DayOf(folder.Folder.Passes[0].Play.OccurredAt));
     }
 
     private DrawnClimb OfItsLevels(Phoenix2PumbilityLevel level, double rating, IReadOnlyList<WayStep> steps)
@@ -121,7 +121,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
 
     private static int FloorUnder(Ladder ladder, Rung rung) => ladder.Below(rung)?.At ?? 0;
 
-    private static IReadOnlyList<BarMark> TiersUpTo(int last, int size) => FolderCompletionTier.All.Where(tier => tier <= last).Select(tier => new BarMark($"{tier}%", ChartsFor(tier, size))).ToArray();
+    private static IReadOnlyList<BarMark> TiersUpTo(int last, int size, int most) => FolderCompletionTier.All.Where(tier => tier <= last).Select(tier => new BarMark($"{tier}%", Math.Min(ChartsFor(tier, size), most))).ToArray();
 
     public static int ChartsFor(int tier, int size) => (int)Math.Ceiling(size * tier / 100d);
 

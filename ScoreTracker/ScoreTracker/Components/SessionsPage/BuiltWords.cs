@@ -238,7 +238,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
         };
     }
 
-    private CardWords WithDaysBetween(DateTimeOffset first, DateTimeOffset last, CardWords words, string after, string sameDay) => ((last - first).Days, SessionDays.DayOf(first) == SessionDays.DayOf(last)) switch
+    private CardWords WithDaysBetween(DateTimeOffset first, DateTimeOffset last, CardWords words, string after, string sameDay) => last < first ? words : ((last - first).Days, SessionDays.DayOf(first) == SessionDays.DayOf(last)) switch
     {
         (0, true) => words with { Value = L["Same day"], Unit = sameDay },
         (0, _) => words with { Value = L["Next day"], Unit = after },

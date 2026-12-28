@@ -34,7 +34,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
 
     public string LeadOf(Built card) => card switch
     {
-        BuiltFirst first => Sentences.Joined(LineOf(card), AfterTheFirstOneBelow(first)),
+        BuiltFirst first => Sentences.Joined(new[] { LineOf(card), AfterTheFirstOneBelow(first) }.OfType<string>()),
         BuiltAfterAFail beaten => Sentences.Joined(LineOf(card), AfterTheFirstTry(beaten.Tries[0].Play.OccurredAt, beaten.Tries[^1].Play.OccurredAt)),
         BuiltStillOpen open => Sentences.Joined(LineOf(card), L["{0} tries since {1}.", Count(open.Tries.Count), DayOf(open.Tries[0].Play.OccurredAt)]),
         BuiltPastPhoenix => L["The first scores on {0} to beat what was played on Phoenix.", Mix],
@@ -190,9 +190,10 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
         (var days, _) => L["{0} days after the first try.", Count(days)]
     };
 
-    private string AfterTheFirstOneBelow(BuiltFirst card)
+    private string? AfterTheFirstOneBelow(BuiltFirst card)
     {
         var (first, last, below) = (card.Before.Play.OccurredAt, card.Pass.Play.OccurredAt, _words.ShortNameOf(card.Before.Chart.Type.Category(), $"{(int)card.Before.Chart.Level}"));
+        if (last < first) return null;
         return ((last - first).Days, IsOneDay(first, last)) switch
         {
             (0, true) => L["Same day as the first {0}.", below],

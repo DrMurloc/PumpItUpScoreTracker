@@ -125,7 +125,7 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
         Doubles(night, 17_410, 17_720);
         Completed(night, "[D] ADVANCED LV.10");
 
-        Assert.Equal("[D] ADVANCED LV.10 Completed | 1 session added to it since 2 oct. Next, EXPERT LV.1: 7%, 280 to go | 7 days after LV.9", InFrench(() => Cards())[0].Replace("LARGE ", ""));
+        Assert.Equal("[D] ADVANCED LV.10 Completed | 1 session added to it since 2 oct. Next, EXPERT LV.1: 7%, 280 to go | 7 days after LV.9", In("fr-FR", () => Cards())[0].Replace("LARGE ", ""));
     }
 
     [Fact]
@@ -153,6 +153,17 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
 
         Completed(night, "[P.B] DIAMOND");
         Assert.DoesNotContain(Read().Cards, card => card is BuiltPumbilityLevel);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-007")]
+    public void AFirstOfALevelThatIsOlderThanTheFirstOfTheLevelBelowCountsNoDays()
+    {
+        Nights.Night(At(9, 1), New(Chart(D, 16, "Known")));
+        var night = At(12, 28);
+        Nights.Night(night, New(Chart(D, 20, "Never reached")).On(night, At(1, 5)));
+
+        Assert.Equal(["LARGE The first Double 20 New hardest | Never reached"], Cards());
     }
 
     [Theory]
