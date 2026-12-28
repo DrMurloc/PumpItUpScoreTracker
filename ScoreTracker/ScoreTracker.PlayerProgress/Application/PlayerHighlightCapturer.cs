@@ -7,6 +7,7 @@ using ScoreTracker.PlayerProgress.Contracts.Events;
 using ScoreTracker.PlayerProgress.Domain;
 using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
@@ -72,7 +73,7 @@ internal sealed class PlayerHighlightCapturer : IPlayerHighlightCapturer
             entry.AbsoluteExpirationRelativeToNow = RarityCacheTtl;
             var pgHolders = (await _scores.GetChartScoreAggregates(mix, cancellationToken))
                 .ToDictionary(a => a.ChartId, a => a.PgCount);
-            var activePlayers = (await _scores.GetActiveUserIds(mix, DateTimeOffset.MinValue, cancellationToken)).Count;
+            var activePlayers = (await _scores.GetUsersWithRecords(mix, SeasonId.AllTime, cancellationToken)).Count;
             return new RaritySnapshot(pgHolders, activePlayers);
         }))!;
     }

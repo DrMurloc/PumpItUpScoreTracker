@@ -102,6 +102,28 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
+    public async Task APlayerIsActiveWithARecordOnTheMixSinceThenAndHasRecordsHoweverOldTheyAre()
+    {
+        var (active, idle) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var (elsewhere, onlyInASeason) = (await _seed.SeedUserAsync(), await _seed.SeedUserAsync());
+        var (first, second) = (await _seed.SeedPhoenixChartAsync(20), await _seed.SeedPhoenixChartAsync(21));
+        await _seed.EnsureMixAsync(MixIds.Phoenix2);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            PhoenixRecordEntity Record(Guid player, Guid chart, int daysLater, Guid mix, short season = 0) => new()
+                { Id = Guid.NewGuid(), UserId = player, ChartId = chart, MixId = mix, SeasonId = season, RecordedDate = RecordedAt.AddDays(daysLater), Score = 950_000 };
+            database.AddRange(Record(active, first, 0, MixIds.Phoenix), Record(active, second, -300, MixIds.Phoenix), Record(idle, first, -1, MixIds.Phoenix),
+                Record(idle, second, -300, MixIds.Phoenix), Record(elsewhere, first, 5, MixIds.Phoenix2), Record(onlyInASeason, first, 5, MixIds.Phoenix, 1));
+            await database.SaveChangesAsync();
+        }
+
+        IScoreReader reader = BuildRepository();
+        Assert.Equal(active, Assert.Single(await reader.GetActiveUserIds(MixEnum.Phoenix, RecordedAt)));
+        Assert.Equal(new[] { active, idle }.Order(), (await reader.GetUsersWithRecords(MixEnum.Phoenix, SeasonId.AllTime)).Order());
+    }
+
+    [Fact]
     public async Task UpdateBestAttemptInsertsANewRecordReadableViaGetRecordedScore()
     {
         var userId = await _seed.SeedUserAsync();

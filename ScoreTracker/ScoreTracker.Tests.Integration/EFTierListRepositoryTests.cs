@@ -1,16 +1,9 @@
-using MediatR;
 using ScoreTracker.ChartIntelligence.Infrastructure;
 using Microsoft.Extensions.Caching.Memory;
-using Moq;
-using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.PlayerProgress.Infrastructure;
 using ScoreTracker.PlayerProgress.Infrastructure.Entities;
-using ScoreTracker.Data.Repositories;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Records;
-using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.ScoreLedger.Infrastructure;
-using ScoreTracker.ScoreLedger.Infrastructure.Entities;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
 
@@ -32,11 +25,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
 
     private EFTierListRepository BuildRepository() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
-            new EFPhoenixRecordsRepository(_fixture.DbContextFactory,
-                new MemoryCache(new MemoryCacheOptions()), new Mock<IChartRepository>().Object,
-                new EFXXChartAttemptRepository(_fixture.DbContextFactory),
-                Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(),
-                new PeerScoreStore(_fixture.DbContextFactory)),
             new EFTitleRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())));
 
     [Fact]
@@ -161,42 +149,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
 
         Assert.Single(atLevel16);
         Assert.Contains(userL16, atLevel16);
-    }
-
-    [Fact]
-    public async Task GetUsersOnLevelWithRequireActiveKeepsOnlyRecentlyActivePlayers()
-    {
-        var seeder = new TestDataSeeder(_fixture.DbContextFactory);
-        var activeUser = await seeder.SeedUserAsync();
-        var staleUser = await seeder.SeedUserAsync();
-        var chartId = await seeder.SeedChartAsync();
-
-        await using (var ctx = await _fixture.DbContextFactory.CreateDbContextAsync())
-        {
-            ctx.Set<UserHighestTitleEntity>().AddRange(
-                new UserHighestTitleEntity { UserId = activeUser, MixId = TestDataSeeder.PhoenixMixId, TitleName = "t16a", Level = 16 },
-                new UserHighestTitleEntity { UserId = staleUser, MixId = TestDataSeeder.PhoenixMixId, TitleName = "t16b", Level = 16 });
-            ctx.Set<PhoenixRecordEntity>().AddRange(
-                new PhoenixRecordEntity
-                {
-                    Id = Guid.NewGuid(), UserId = activeUser, ChartId = chartId,
-                    MixId = TestDataSeeder.PhoenixMixId,
-                    RecordedDate = DateTimeOffset.Now.AddDays(-1), Score = 900000, IsBroken = false
-                },
-                new PhoenixRecordEntity
-                {
-                    Id = Guid.NewGuid(), UserId = staleUser, ChartId = chartId,
-                    MixId = TestDataSeeder.PhoenixMixId,
-                    RecordedDate = DateTimeOffset.Now.AddDays(-365), Score = 900000, IsBroken = false
-                });
-            await ctx.SaveChangesAsync();
-        }
-
-        var result = (await BuildRepository().GetUsersOnLevel(MixEnum.Phoenix, 16, CancellationToken.None, requireActive: true))
-            .ToList();
-
-        Assert.Single(result);
-        Assert.Contains(activeUser, result);
     }
 
     [Fact]
