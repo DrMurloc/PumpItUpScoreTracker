@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Internal;
 using Moq;
+using ScoreTracker.Communities.Domain;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
@@ -59,6 +61,23 @@ public sealed class ActivityPicturesTests
         Assert.Same(one, two);
         DrawnTimes(1);
         DrawnTimes(1, MixEnum.Phoenix);
+    }
+
+    [Fact]
+    public async Task WhatAPictureIsDrawnFromIsReadAtTheSameTime()
+    {
+        var sessions = SlowSessions();
+        var everybody = new TaskCompletionSource();
+        _some.Communities.Setup(c => c.GetEverybody(It.IsAny<CancellationToken>()))
+            .Callback(() => everybody.TrySetResult()).ReturnsAsync(Array.Empty<CommunityOnRecord>());
+
+        var picture = _some.Pictures().Get(MixEnum.Phoenix2, CancellationToken.None);
+        await everybody.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        _some.Mediator.Verify(m => m.Send(It.IsAny<GetSessionGainsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.False(picture.IsCompleted);
+        sessions.SetResult(Array.Empty<PlayedSession>());
+        Assert.NotNull(await picture);
     }
 
     [Fact]

@@ -169,6 +169,59 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.Equal("/Community/Members?CommunityName=Example+Crew", page.FindAll(".piu-tabs > a")[2].GetAttribute("href"));
     }
 
+    [Fact]
+    [Trait("Verifies", "CBOARD-005")]
+    public void TheBoardStandsBeforeTheChartsAreCountedAndTheColumnFillsInAfter()
+    {
+        var counted = new TaskCompletionSource<IReadOnlyDictionary<Guid, int>>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommunityPlayCountsQuery>(), It.IsAny<CancellationToken>())).Returns(counted.Task);
+        var player = Player("PlayerEight", 12_867.4);
+        Community(Crew, members: player);
+
+        var page = Open();
+
+        Assert.Equal("PUMBILITY 12,867", Cells(RowOf(page, "PlayerEight"))[^1]);
+        Assert.Equal("Communities: Charts", Cells(RowOf(page, "PlayerEight"))[2].Trim());
+        Assert.NotEmpty(RowOf(page, "PlayerEight").QuerySelectorAll(".piu-skel"));
+
+        counted.SetResult(new Dictionary<Guid, int> { [player] = 42 });
+
+        page.WaitForAssertion(() => Assert.Equal("Communities: Charts 42", Cells(RowOf(page, "PlayerEight"))[2]));
+        Assert.Empty(page.FindAll(".piu-board .piu-skel"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-005")]
+    public async Task ACountFromBeforeTheyJoinedDoesNotTakeThePlaceOfTheOneAfter()
+    {
+        var me = Player("PlayerFour", 15_000);
+        SignIn(me);
+        Community(Crew, members: Player("PlayerEight", 12_867.4));
+        Mediator.Setup(m => m.Send(It.IsAny<JoinCommunityCommand>(), It.IsAny<CancellationToken>())).Callback((JoinCommunityCommand joins, CancellationToken _) => Join(joins.CommunityName, me)).Returns(Task.CompletedTask);
+        var (before, after) = (new TaskCompletionSource<IReadOnlyDictionary<Guid, int>>(), new TaskCompletionSource<IReadOnlyDictionary<Guid, int>>());
+        Mediator.SetupSequence(m => m.Send(It.IsAny<GetCommunityPlayCountsQuery>(), It.IsAny<CancellationToken>())).Returns(before.Task).Returns(after.Task);
+
+        var page = Open();
+        await PressAsync(page, "Join");
+        after.SetResult(new Dictionary<Guid, int> { [me] = 42 });
+        page.WaitForAssertion(() => Assert.Equal("Communities: Charts 42", Cells(RowOf(page, "PlayerFour"))[2]));
+        before.SetResult(new Dictionary<Guid, int>());
+
+        Assert.Equal("Communities: Charts 42", Cells(RowOf(page, "PlayerFour"))[2]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-005")]
+    public void ACountThatFailsLeavesTheBoardStandingWithoutIt()
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommunityPlayCountsQuery>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
+        Community(Crew, members: Player("PlayerEight", 12_867.4));
+
+        var row = Cells(RowOf(Open(), "PlayerEight"));
+
+        Assert.Equal(("Communities: Charts —", "PUMBILITY 12,867"), (row[2], row[^1]));
+    }
+
     [Theory]
     [InlineData(MixEnum.Phoenix2, "Communities: Combined,Singles,Doubles,CoOp", "Last 7 days,Communities: Title,Communities: Charts,Comp Lv,PUMBILITY")]
     [InlineData(MixEnum.Phoenix, "Communities: Combined,Singles,Doubles,CoOp", "Last 7 days,Communities: Charts,Comp Lv,PUMBILITY")]

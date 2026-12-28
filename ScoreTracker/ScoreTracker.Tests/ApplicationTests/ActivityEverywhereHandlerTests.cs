@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Moq;
 using ScoreTracker.Communities.Application;
 using ScoreTracker.Communities.Contracts;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestHelpers;
@@ -23,6 +25,21 @@ public sealed class ActivityEverywhereHandlerTests
         _some.ReadBy(reader);
         return new ActivityEverywhereHandler(_some.Pictures(), _some.Communities.Object, _some.Finder(),
             _some.CurrentUser.Object, _some.Stats.Object).Handle(new GetActivityEverywhereQuery(mix), CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task WhatAReaderNeedsBesideThePictureIsReadWhileItsDrawn()
+    {
+        var sessions = new TaskCompletionSource<IReadOnlyList<PlayedSession>>();
+        _some.Sessions.Setup(s => s.GetSessionsSince(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>())).Returns(sessions.Task);
+
+        var asked = Asked(_some.Player("PlayerOne"));
+
+        _some.Stats.Verify(s => s.GetEveryonesStats(MixEnum.Phoenix2, It.IsAny<CancellationToken>()), Times.Once);
+        _some.Communities.Verify(c => c.GetEverybody(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+        Assert.False(asked.IsCompleted);
+        sessions.SetResult(Array.Empty<PlayedSession>());
+        Assert.NotNull(await asked);
     }
 
     private async Task<CommunityActivityRecord> Told(string community, User? reader)
