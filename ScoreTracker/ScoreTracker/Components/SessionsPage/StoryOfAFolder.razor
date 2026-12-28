@@ -1,0 +1,48 @@
+@if (_folder.Passes.Count == 0)
+{
+    <p class="lead">@_words.LeadOf(_folder)</p>
+    <StoryPlays Title="@L["Tried in this session"]" Rows="_stillOpen" Answers="Answers" />
+}
+else
+{
+    <p class="lead"><Counted Words="@_words.LeadOf(_folder)" Number="@_words.HowMany(_folder)" /></p>
+    @if (_folder.Grades is { } grades)
+    {
+        <FolderBar GradeCounts="grades" Total="_folder.Size" Mix="Answers.Skyline.Mix" ShowLevel="true" Size="LibrarySize.Large" />
+    }
+    @if (_folder.Steps.Count > 1)
+    {
+        <StoryClimb Drawn="new BuiltPictures(L, Answers.Skyline).ClimbOf(_folder)" Ink="@Inks.Of(Tower.Category)" Answers="Answers" />
+    }
+    @if (Firsts != null)
+    {
+        <StoryPlays Title="@L["The first ones"]" Rows="Firsts" Answers="Answers" />
+    }
+    else
+    {
+        <StoryPlays Title="@L["New in this session"]" Rows="_new" Count="_new.Count" Answers="Answers" />
+    }
+    <StoryPlays Title="@L["Still open"]" Rows="_stillOpen" Answers="Answers" />
+    <StorySessions Title="@L["The sessions that built it"]" Rows="@StorySessions.ThatBuilt(_folder.Steps, by => by.ToString("N0"))" Answers="Answers" />
+}
+
+@code {
+    private FolderStory _folder = null!;
+    private StoryWords _words = null!;
+    private IReadOnlyList<StoryRow> _new = [];
+    private IReadOnlyList<StoryRow> _stillOpen = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Tower Tower { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<StoryRow>? Firsts { get; set; }
+
+    protected override void OnInitialized()
+    {
+        (_folder, _words) = (new FolderStory(Answers, Tower), new StoryWords(L, Answers));
+        (_new, _stillOpen) = (_folder.New.Select(Told).ToArray(), _folder.StillOpen.Select(Told).ToArray());
+
+        StoryRow Told(SessionPlay play) => new(play, _words.PastOf(play));
+    }
+}

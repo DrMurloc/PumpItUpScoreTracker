@@ -11,19 +11,25 @@
 else
 {
     <div class="sn-all">
-        <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" OnJump="kind => _plays = kind" />
+        <SessionsTop Answers="Answers" LightsUp="LightsUp" OnShow="OnShow" OnJump="kind => _plays = kind" OnStory="Tells" />
         @if (Later.March?.Candidate is { } found)
         {
             <MarchCallout Found="found" />
         }
+        <SessionsBuiltOn Answers="Answers" OnStory="Tells" />
         <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="_plays" PickedChanged="kind => _plays = kind" />
         <SessionsSums Answers="Answers" />
         <EverySession Answers="Answers" OnShow="OnShow" />
+        @if (OnShow.HasDelegate)
+        {
+            <StorySheet @ref="_story" Answers="Answers" Later="Later" Colors="Colors" OnShow="OnShow" />
+        }
     </div>
 }
 
 @code {
     private PlayKind? _plays;
+    private StorySheet? _story;
 
     [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
 
@@ -34,4 +40,6 @@ else
     [Parameter] public bool LightsUp { get; set; }
 
     [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+
+    private EventCallback<Story> Tells => OnShow.HasDelegate ? EventCallback.Factory.Create<Story>(this, story => _story!.Open(story)) : default;
 }
