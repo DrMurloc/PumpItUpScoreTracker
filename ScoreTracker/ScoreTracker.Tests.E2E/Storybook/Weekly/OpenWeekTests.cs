@@ -78,6 +78,31 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     }
 
     [Theory]
+    [Trait("Verifies", "GAMELIB-027")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AFingerDownTheLadderOpensEachChartAndFramesOnlyTheOpenOne(Engine engine)
+    {
+        await OpenAsync(engine, 750, 740);
+
+        var seen = await _page.EvaluateAsync<string[]>("""
+            async () => {
+                const lines = document.querySelector('.wk-side .lines'), keyOf = id => lines.querySelector(`[data-key=${id}]`), open = () => lines.querySelector('[aria-selected=true]').dataset.key, seen = [];
+                const send = (type, id) => { const at = keyOf(id).getBoundingClientRect(); keyOf(id).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 })); };
+                const look = () => seen.push(`${open()}, ${lines.querySelectorAll('.key:focus-visible').length} ringed, ${document.activeElement.dataset.key} in focus`);
+                send('pointerdown', 'd20'); look(); for (const id of ['d19', 'd18', 'd17', 'd16']) { send('pointermove', id); await new Promise(requestAnimationFrame); } look(); send('pointerup', 'd16'); look();
+                return seen;
+            }
+            """);
+
+        Assert.Equal(["d20, 0 ringed, d20 in focus", "d16, 0 ringed, d16 in focus", "d16, 0 ringed, d16 in focus"], seen);
+        await ExpectOpenAsync("d16");
+        await _page.Keyboard.PressAsync("ArrowUp");
+        await ExpectOpenAsync("d17");
+        await Expect(_page.Locator(".wk-side .lines > .key:focus-visible")).ToHaveAttributeAsync("data-key", "d17");
+    }
+
+    [Theory]
     [Trait("Verifies", "WEEKPAGE-002")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
