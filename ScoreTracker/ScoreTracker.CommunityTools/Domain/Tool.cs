@@ -144,6 +144,12 @@ internal sealed class Tool
         RejectionReason = null;
     }
 
+    public bool ReadsAs(string name, string? description, string? url, string? repositoryUrl)
+    {
+        return (Name.ToString(), Description, Url?.ToString(), RepositoryUrl?.ToString()) ==
+               (name, description, url, repositoryUrl);
+    }
+
     public void Approve(DateTimeOffset at)
     {
         if (Visibility != ToolVisibility.PendingApproval)
@@ -184,9 +190,7 @@ internal sealed class Tool
                                   && WebhookMode != Contracts.WebhookMode.PiuGameSession;
 
         if (enteringSessionMode && connectedPlayerCount > 0)
-            throw new PlayersAreConnectedException(
-                $"Switching to PIUGame session mode needs no connected players — {connectedPlayerCount} " +
-                "already agreed to something else. They would each have to accept the new terms.");
+            throw AlreadyConnected(connectedPlayerCount);
 
         if (enteringSessionMode && !hasOutboundHeader)
             throw new ToolWebhookModeException(
@@ -201,6 +205,13 @@ internal sealed class Tool
 
         WebhookMode = mode;
         WebhookUrl = target;
+    }
+
+    public static PlayersAreConnectedException AlreadyConnected(int players)
+    {
+        return new PlayersAreConnectedException(
+            $"Switching to PIUGame session mode needs no connected players — {players} " +
+            "already agreed to something else. They would each have to accept the new terms.");
     }
 
     public void MarkWebhookVerified(DateTimeOffset at)

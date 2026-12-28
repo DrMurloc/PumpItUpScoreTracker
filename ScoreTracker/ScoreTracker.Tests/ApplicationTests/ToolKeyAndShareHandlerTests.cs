@@ -55,7 +55,20 @@ public sealed class ToolKeyAndShareHandlerTests
             .ReturnsAsync(Tool.Create(ToolId, MakerId, Name.From("Planner"), Now));
         _tools.Setup(t => t.GetReadablePlayerIds(It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Guid>());
+        _tools.Setup(t => t.Connect(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(true);
         MakersWithDiscord();
+    }
+
+    private void VerifyConnected(bool acceptsSession, Func<Times> times)
+    {
+        _tools.Verify(t => t.Connect(ToolId, MakerId, acceptsSession, Now, It.IsAny<CancellationToken>()), times);
+    }
+
+    private void VerifyNobodyConnected()
+    {
+        _tools.Verify(t => t.Connect(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(),
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private ToolReach Reach()
@@ -333,8 +346,7 @@ public sealed class ToolKeyAndShareHandlerTests
     {
         await AccessSaga().Handle(new ConnectToolCommand(ToolId), CancellationToken.None);
 
-        _tools.Verify(t => t.GrantShare(ToolId, MakerId, ShareSource.Direct, Now,
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyConnected(acceptsSession: false, Times.Once);
     }
 
     [Fact]
@@ -348,8 +360,7 @@ public sealed class ToolKeyAndShareHandlerTests
         await Assert.ThrowsAsync<ToolConsentMismatchException>(() => AccessSaga()
             .Handle(new ConnectToolCommand(ToolId), CancellationToken.None));
 
-        _tools.Verify(t => t.GrantShare(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<ShareSource>(),
-            It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+        VerifyNobodyConnected();
     }
 
     [Fact]
@@ -361,8 +372,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
         await AccessSaga().Handle(new ConnectToolCommand(ToolId, true), CancellationToken.None);
 
-        _tools.Verify(t => t.GrantShare(ToolId, MakerId, ShareSource.Direct, Now,
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyConnected(acceptsSession: true, Times.Once);
     }
 
     [Fact]
@@ -371,8 +381,19 @@ public sealed class ToolKeyAndShareHandlerTests
     {
         await AccessSaga().Handle(new ConnectToolCommand(ToolId, true), CancellationToken.None);
 
-        _tools.Verify(t => t.GrantShare(ToolId, MakerId, ShareSource.Direct, Now,
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyConnected(acceptsSession: true, Times.Once);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PGSESS-005")]
+    [InlineData(false, typeof(ToolConsentMismatchException))]
+    [InlineData(true, typeof(ToolNotFoundException))]
+    public async Task WhoeverIsTurnedAwayAtTheLastMomentReadsWhy(bool isGone, Type refusal)
+    {
+        _tools.Setup(t => t.Connect(ToolId, MakerId, false, Now, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _tools.Setup(t => t.GetOwnerId(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(isGone ? null : MakerId);
+
+        await Assert.ThrowsAsync(refusal, () => AccessSaga().Handle(new ConnectToolCommand(ToolId), CancellationToken.None));
     }
 
     private static Tool SessionModeTool()
@@ -505,7 +526,7 @@ public sealed class ToolKeyAndShareHandlerTests
         _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(tool);
         Task Try() => what switch
         {
-            "approve" => ManagementSaga().Handle(new ApproveToolCommand(ToolId), CancellationToken.None),
+            "approve" => ManagementSaga().Handle(new ApproveToolCommand(ToolId, "Planner", "Plans a session.", null, "https://github.com/example/planner"), CancellationToken.None),
             "reject" => ManagementSaga().Handle(new RejectToolCommand(ToolId, "No."), CancellationToken.None),
             "ban" => BanSaga(asAdmin: false).Handle(new BanToolMakerCommand(OtherMakerId, null), CancellationToken.None),
             "lift" => BanSaga(asAdmin: false).Handle(new LiftToolMakerBanCommand(MakerId), CancellationToken.None),
@@ -518,6 +539,34 @@ public sealed class ToolKeyAndShareHandlerTests
         Assert.Equal(ToolVisibility.PendingApproval, tool.Visibility);
         _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
         _bans.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [Trait("Verifies", "REVIEW-005")]
+    [InlineData("Planner", "Plans a session.", "https://planner.example/", "https://github.com/example/planner", true)]
+    [InlineData("PLANNER", "Plans a session.", "https://planner.example/", "https://github.com/example/planner", false)]
+    [InlineData("Planner", "Plans a set.", "https://planner.example/", "https://github.com/example/planner", false)]
+    [InlineData("Planner", "Plans a session.", null, "https://github.com/example/planner", false)]
+    [InlineData("Planner", "Plans a session.", "https://planner.example/", "https://github.com/example/another", false)]
+    public async Task OnlyWhatTheMaintainerReadIsListed(string name, string? description, string? link, string? source, bool isListed)
+    {
+        SignedInAsTheMaintainer();
+        var tool = Tool.Create(ToolId, MakerId, Name.From("Planner"), Now);
+        tool.Describe(Name.From("Planner"), "Plans a session.", new Uri("https://planner.example"), new Uri("https://github.com/example/planner"));
+        tool.RequestListing(makerHasDiscord: true);
+        _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(tool);
+
+        var refusal = await Record.ExceptionAsync(() => ManagementSaga().Handle(new ApproveToolCommand(ToolId, name, description, link, source), CancellationToken.None));
+
+        Assert.Equal(isListed ? null : "Planner changed after you opened this page, so it isn't listed. Read it again, then approve it.", refusal?.Message);
+        Assert.Equal(isListed ? ToolVisibility.Public : ToolVisibility.PendingApproval, tool.Visibility);
+        _tools.Verify(t => t.Save(tool, It.IsAny<CancellationToken>()), Times.Exactly(isListed ? 1 : 0));
+    }
+
+    private void SignedInAsTheMaintainer()
+    {
+        _currentUser.SetupGet(c => c.User).Returns(new ScoreTracker.Domain.Models.User(
+            AdminId, Name.From("Owner"), true, null, new Uri("https://example.com/a.png"), null));
     }
 
     [Fact]
@@ -579,8 +628,7 @@ public sealed class ToolKeyAndShareHandlerTests
         await Assert.ThrowsAsync<ToolDiscordRequiredException>(() => AccessSaga()
             .Handle(new ConnectToolCommand(ToolId), CancellationToken.None));
 
-        _tools.Verify(t => t.GrantShare(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<ShareSource>(),
-            It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+        VerifyNobodyConnected();
     }
 
     [Fact]
@@ -592,8 +640,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
         await AccessSaga().Handle(new ConnectToolCommand(ToolId), CancellationToken.None);
 
-        _tools.Verify(t => t.GrantShare(ToolId, MakerId, ShareSource.Direct, Now,
-            It.IsAny<CancellationToken>()), Times.Once);
+        VerifyConnected(acceptsSession: false, Times.Once);
     }
 
     [Fact]

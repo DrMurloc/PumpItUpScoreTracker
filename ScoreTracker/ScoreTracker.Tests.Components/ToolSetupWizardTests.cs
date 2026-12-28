@@ -242,6 +242,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         PrimaryButton(page).Click();
 
         Assert.Contains("piu_scores_live_abc", page.Markup);
+        Assert.All(page.FindAll("pre"), key => Assert.NotNull(key.Closest("[data-clarity-mask=true]")));
 
         PrimaryButton(page).Click();
 

@@ -96,6 +96,15 @@ public sealed class WebhookTargetTests
     [InlineData("169.254.169.254")]
     [InlineData("::1")]
     [InlineData("fd00::1")]
+    [InlineData("100.64.0.1")]
+    [InlineData("100.127.255.254")]
+    [InlineData("168.63.129.16")]
+    [InlineData("224.0.0.1")]
+    [InlineData("255.255.255.255")]
+    [InlineData("0.0.0.0")]
+    [InlineData("::")]
+    [InlineData("ff02::1")]
+    [InlineData("::ffff:10.1.2.3")]
     [Trait("Verifies", "HOOKS-005")]
     public void PrivateAddressesAreRefused(string address)
     {
@@ -107,6 +116,10 @@ public sealed class WebhookTargetTests
     [InlineData("172.15.0.1")]
     [InlineData("172.32.0.1")]
     [InlineData("192.169.0.1")]
+    [InlineData("100.63.255.255")]
+    [InlineData("100.128.0.1")]
+    [InlineData("168.63.129.17")]
+    [InlineData("223.255.255.254")]
     [InlineData("2001:4860:4860::8888")]
     [Trait("Verifies", "HOOKS-005")]
     public void PublicAddressesAreFine(string address)

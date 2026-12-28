@@ -382,7 +382,8 @@ against."
 
 ### Requirement: CONSOLE-024 Code filled in for the tool
 "Code for it" MUST offer two samples, "The tool asks" and "PIU Scores calls", each in C#, Java, Python and TypeScript,
-with a copy control, and the first MUST stand beside the keys too, the second beside the deliveries. They MUST be
+with a copy control, and the first MUST stand beside the keys too, the second beside the deliveries. A tool in PIUGame
+session mode, which gets no scores in a delivery (see PGSESS-007), MUST be offered the first alone. They MUST be
 filled in from the tool as the table says. The first MUST list the players the tool may read and then read each one's
 best scores by id, follow `next` as the full address it is, wait out a `429` for its `Retry-After` and one second
 more, and stop on any other failure. The second MUST turn away a call without the request header, answer a
@@ -404,6 +405,10 @@ answering `500` when saving fails. The page MUST link to Swagger.
 - **WHEN** its maker picks Python under "Code for it"
 - **THEN** the sample sends `Bearer` with a key ending `…ab12`
 - **AND** reads each player's scores with `mix=Phoenix2`
+#### Scenario: a tool that gets sessions
+- **GIVEN** "Example Tracker" is in PIUGame session mode
+- **WHEN** its maker opens "Code for it"
+- **THEN** "The tool asks" is the only sample there
 #### Scenario: a server built from the sample
 - **GIVEN** a server runs the webhook sample as it is printed, in any of the four languages, and saving one delivery's scores fails halfway
 - **WHEN** the same delivery is sent again
@@ -462,7 +467,7 @@ URL MUST be cut before its `?`. The schema MUST be the site's OpenAPI document (
 | how many players the tool reads and how they came, its keys by name and last four characters, its delivery mode, its mixes, and what is set and verified | the tool as it is saved |
 | the rules a tool keeps to, signing in, paging, limits and refusals, a delivery's body, verification and retries | the API's and the deliveries' own rules |
 | every endpoint a tool key can call, with its parameters | the site's OpenAPI document, when the guide is asked for |
-| both samples of CONSOLE-024 | in the language picked on the page |
+| the samples CONSOLE-024 gives the tool | in the language picked on the page |
 
 #### Scenario: someone else asks
 - **GIVEN** PlayerOne made "Example Tracker", and PlayerTwo is signed in and is not the maintainer

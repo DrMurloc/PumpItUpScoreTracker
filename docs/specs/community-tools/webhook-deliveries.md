@@ -154,10 +154,11 @@ try of that delivery MUST carry the same id in `X-PIU-Delivery-Id` and in `deliv
 - **THEN** it carries `X-PIU-Delivery-Id` `d-4f819c0e21ab` and the body's `deliveryId` is `d-4f819c0e21ab`
 
 ### Requirement: DELIVERY-008 How a server's answer is read
-Every try MUST wait up to 10 seconds for the server's answer and MUST record its outcome as the table says, together
-with the try's number and the HTTP status code when the server answered. A delivery MUST count as delivered on its
-first try that is recorded as delivered, and every other outcome but `RefusedTarget` MUST count as a failure to retry
-(see DELIVERY-010).
+Every try MUST be one request, sent on where the server's answer redirects it, MUST wait up to 10 seconds for the answer
+and MUST record its outcome as the table says, together with the try's number and the HTTP status code when the server
+answered. Of the answer's body no more than its first 500 characters MUST be read. A delivery MUST count as delivered on
+its first try that is recorded as delivered, and every other outcome but `RefusedTarget` MUST count as a failure to
+retry (see DELIVERY-010).
 
 | What happened | Recorded as |
 |---|---|
@@ -168,7 +169,7 @@ first try that is recorded as delivered, and every other outcome but `RefusedTar
 | the URL's host name did not resolve | `DnsFailure` |
 | the secure connection failed | `TlsFailure` |
 | any other failure to connect or to read the answer | `InvalidResponse` |
-| the target was refused (see DELIVERY-009) | `RefusedTarget`, never sent |
+| the target was refused (see DELIVERY-009, DELIVERY-016) | `RefusedTarget`, never sent |
 
 #### Scenario: a server that takes too long
 - **GIVEN** Example Planner's server takes 15 seconds to answer
@@ -288,3 +289,14 @@ body has been dropped MUST NOT be sent again.
 - **GIVEN** PlayerThirteen's delivery to Example Planner was first made on 2026-11-01
 - **WHEN** `prune-webhook-deliveries` runs at 08:00 UTC on 2026-11-16
 - **THEN** the delivery's record is deleted
+
+### Requirement: DELIVERY-016 Nothing goes to a private network
+Where private webhook targets are not allowed (`CommunityTools:AllowPrivateWebhookTargets`), PIU Scores MUST look at the
+address a webhook URL leads to each time it connects, for a delivery, a session hand-off and a verification alike, and
+wherever the server's answer sends it on to. When that address is on a private network it MUST send nothing there, as
+`RefusedTarget`, and a refused delivery MUST be abandoned at once and never tried again.
+
+#### Scenario: a host that moved to a private address
+- **GIVEN** private webhook targets are not allowed, and the host of Example Planner's verified URL now has a private address
+- **WHEN** a delivery to it is made
+- **THEN** nothing is sent, and the delivery is recorded as `RefusedTarget` and abandoned

@@ -52,7 +52,7 @@ else
                 </div>
                 <div class="d-flex gap-2">
                     <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success"
-                               OnClick="() => Approve(tool.Id)">@L["Approve"]</MudButton>
+                               OnClick="() => Approve(tool)">@L["Approve"]</MudButton>
                     <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
                                OnClick="() => OpenReject(tool)">@L["Reject"]</MudButton>
                 </div>
@@ -282,10 +282,18 @@ else
         _ => Color.Default
     };
 
-    private async Task Approve(Guid toolId)
+    private async Task Approve(ToolRecord tool)
     {
-        await Mediator.Send(new ApproveToolCommand(toolId));
-        Snackbar.Add(L["Approved"].Value, Severity.Success);
+        try
+        {
+            await Mediator.Send(new ApproveToolCommand(tool.Id, tool.Name, tool.Description, tool.Url, tool.RepositoryUrl));
+            Snackbar.Add(L["Approved"].Value, Severity.Success);
+        }
+        catch (CommunityToolsException refused)
+        {
+            Snackbar.Add(refused.Message, Severity.Error);
+        }
+
         await Reload();
     }
 

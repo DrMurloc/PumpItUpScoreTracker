@@ -1,6 +1,8 @@
 @using MediatR
 
-<MudTextField Label="API Token" Disabled="true" Value="@(_apiToken?.ToString() ?? string.Empty)" HelperText=@($"Authorization Header: Basic {Base64Encode(":" + _apiToken)}")></MudTextField>
+<div data-clarity-mask="true">
+    <MudTextField Label="API Token" Disabled="true" Value="@(_apiToken?.ToString() ?? string.Empty)" HelperText=@($"Authorization Header: Basic {Base64Encode(":" + _apiToken)}")></MudTextField>
+</div>
 <div class="d-flex flex-wrap gap-2 mt-4">
     <MudButton OnClick="GenerateToken" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.GeneratingTokens">New Token</MudButton>
     @if (_apiToken != null)

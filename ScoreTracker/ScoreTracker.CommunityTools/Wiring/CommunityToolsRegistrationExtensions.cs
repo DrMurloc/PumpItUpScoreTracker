@@ -1,5 +1,6 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using ScoreTracker.CommunityTools.Application;
 using ScoreTracker.CommunityTools.Domain;
 using ScoreTracker.CommunityTools.Infrastructure;
@@ -23,7 +24,11 @@ public static class CommunityToolsRegistrationExtensions
         services.AddTransient<IToolActivityRepository, EFToolActivityRepository>();
         services.AddTransient<IToolMakerBanRepository, EFToolMakerBanRepository>();
         services.AddTransient<IWebhookDeliveryDispatcher, WebhookDeliveryDispatcher>();
-        services.AddHttpClient<IWebhookDeliveryClient, WebhookDeliveryClient>();
+        services.AddSingleton<IWebhookDeliveryClient>(provider =>
+        {
+            var configuration = provider.GetRequiredService<IOptions<CommunityToolsConfiguration>>();
+            return new WebhookDeliveryClient(WebhookConnections.Client(configuration), configuration);
+        });
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<ISessionDeliveryClient, SessionDeliveryClient>();
         services.AddMemoryCache();

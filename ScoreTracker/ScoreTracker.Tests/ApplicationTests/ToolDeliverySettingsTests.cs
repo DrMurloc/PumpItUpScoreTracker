@@ -50,6 +50,7 @@ public sealed class ToolDeliverySettingsTests
         _users.Setup(u => u.GetUser(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _currentUser.Object.User);
         _secrets.Setup(s => s.GetVerificationSecretHash(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(WebhookSecrets.HashOf("a made-up answer"));
         _makersServer.Setup(c => c.Verify(It.IsAny<Uri>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>())).ReturnsAsync(WebhookVerificationOutcome.Verified());
+        _tools.Setup(t => t.SaveVerification(It.IsAny<Tool>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _tool.SetWebhook(WebhookMode.ScorePush, Hook, 0, hasOutboundHeader: true);
         _tool.MarkWebhookVerified(Now);
     }
@@ -142,6 +143,47 @@ public sealed class ToolDeliverySettingsTests
         _tool.SetWebhook(WebhookMode.ScorePush, new Uri(address), 0, hasOutboundHeader: true);
         await Assert.ThrowsAsync<PrivateWebhookAddressException>(() => ChangeAsync("verify"));
         _makersServer.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    [Trait("Verifies", "HOOKS-012")]
+    public async Task APassSavesThatTheServerIsVerifiedAndNothingElse()
+    {
+        await ChangeAsync("verify");
+
+        _tools.Verify(t => t.SaveVerification(_tool, WebhookSecrets.HashOf("a made-up answer"), It.IsAny<CancellationToken>()), Times.Once);
+        _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [Trait("Verifies", "HOOKS-012")]
+    [InlineData(false, "The address or the secret changed while your server was answering. Verify again.")]
+    [InlineData(true, "That tool doesn't exist, or isn't yours.")]
+    public async Task APassForWhatIsNoLongerSetIsRefused(bool isGone, string words)
+    {
+        _tools.Setup(t => t.SaveVerification(_tool, It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false)
+            .Callback(() => _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(isGone ? null : _tool));
+
+        var refused = await Assert.ThrowsAnyAsync<CommunityToolsException>(() => ChangeAsync("verify"));
+
+        Assert.Equal(words, refused.Message);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PGSESS-006")]
+    [InlineData(0)]
+    [InlineData(3)]
+    public async Task SessionModeIsEnteredOnlyWhileNobodyIsConnectedAtThatMoment(int connected)
+    {
+        _secrets.Setup(s => s.GetOutboundHeader(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(("X-PIU-Scores-Token", "a made-up value"));
+        _tools.Setup(t => t.SaveUnlessConnected(_tool, It.IsAny<CancellationToken>())).ReturnsAsync(connected);
+
+        var refused = await Record.ExceptionAsync(() => Settings().Handle(new SetToolWebhookCommand(ToolId, WebhookMode.PiuGameSession, Hook.ToString(), [MixEnum.Phoenix2]), CancellationToken.None));
+
+        if (connected == 0) Assert.Null(refused);
+        else Assert.StartsWith($"Switching to PIUGame session mode needs no connected players — {connected} ", Assert.IsType<PlayersAreConnectedException>(refused).Message);
+        _tools.Verify(t => t.SaveUnlessConnected(_tool, It.IsAny<CancellationToken>()), Times.Once);
+        _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
