@@ -38,6 +38,8 @@
 </div>
 
 @code {
+    private static readonly Guid Nobody = Guid.Empty;
+
     private SavedRandomizerSettings? _preset;
     private FilterReadings _readings = null!;
     private DrawWords _words = null!;
@@ -55,7 +57,7 @@
         }
 
         var filters = new PqlWords(L, preset.Mix);
-        _readings = new FilterReadings(Mediator, filters, preset.Mix, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null);
+        _readings = new FilterReadings(Mediator, filters, preset.Mix, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : Nobody);
         await _readings.OpenAsync();
         foreach (var bucket in plan.Buckets) await _readings.ReadAsync(bucket.Filter);
         _words = new DrawWords(L, filters, _readings, new Dictionary<Guid, Chart>());

@@ -489,7 +489,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     {
         var opens = Page().FindComponent<TheDraw>().Instance.Opens;
         var told = new List<OpenDraw>();
-        return (RenderComponent<TheDraw>(draw => draw.Add(d => d.Opens, opens).Add(d => d.Head, _ => "").Add(d => d.OnChanged, told.Add)), told);
+        return (RenderComponent<TheDraw>(draw => draw.Add(d => d.Opens, opens).Add(d => d.Head, _ => "").Add(d => d.OnChanged, lies => told.Add(lies.AsItWasDealt()))), told);
     }
 
     private static string? LitOn(IRenderedFragment page) => page.Find(".rz-map .piu-levelmap").GetAttribute("data-holds");
