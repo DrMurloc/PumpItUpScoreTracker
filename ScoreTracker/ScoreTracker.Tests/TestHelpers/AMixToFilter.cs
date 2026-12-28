@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Domain.Pql;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.TestData;
+
+namespace ScoreTracker.Tests.TestHelpers;
+
+internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
+{
+    private static readonly string[] Badges = BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).ToArray();
+
+    private readonly Dictionary<Guid, PqlBest> _bests = new();
+    private readonly List<PqlChart> _charts = new();
+    private readonly HashSet<Guid> _favorites = new();
+    private readonly HashSet<Guid> _pumbility = new();
+    private readonly HashSet<Guid> _toDo = new();
+    private string[] _versions = ["1.00.0", "1.01.0", "1.02.0", "1.03.0"];
+
+    public AMixToFilter WithVersions(params string[] versions)
+    {
+        _versions = versions;
+        return this;
+    }
+
+    public AMixToFilter With(string name, Func<ChartBuilder, ChartBuilder>? chart = null, string[]? skills = null,
+        TierListCategory? passDifficulty = null, TierListCategory? scoreDifficulty = null, double? scoringLevel = null,
+        decimal? nps = null, PqlBest? best = null, bool isToDo = false, bool isFavorite = false,
+        bool countsInPumbility = false)
+    {
+        var space = name.LastIndexOf(' ');
+        var level = name[(space + 1)..];
+        var letters = new string(level.TakeWhile(char.IsLetter).ToArray());
+        var type = ChartTypeHelperMethods.ParseChartTypeShortHand(letters);
+        var builder = new ChartBuilder().WithMix(mix).WithOriginalMix(mix).WithSongName(name[..space]).WithType(type)
+            .WithLevel(int.Parse(level[letters.Length..]));
+        var built = (chart?.Invoke(builder) ?? builder).Build();
+        _charts.Add(new PqlChart(built, skills ?? [], nps, passDifficulty, scoreDifficulty, scoringLevel));
+        if (best != null) _bests[built.Id] = best;
+        if (isToDo) _toDo.Add(built.Id);
+        if (isFavorite) _favorites.Add(built.Id);
+        if (countsInPumbility) _pumbility.Add(built.Id);
+        return this;
+    }
+
+    public AMixToFilter With(params string[] names)
+    {
+        foreach (var name in names) With(name, chart: null);
+        return this;
+    }
+
+    public static PqlBest Pass(string? grade = null, int? score = null, PhoenixPlate? plate = null, int daysAgo = 0)
+    {
+        return new PqlBest(true, grade, score, plate, daysAgo);
+    }
+
+    public static PqlBest Broken(string? grade = null, int? score = null, int daysAgo = 0)
+    {
+        return new PqlBest(false, grade, score, null, daysAgo);
+    }
+
+    public PqlReading Read(string filter, bool isSignedIn = true)
+    {
+        return PqlReader.Read(filter, Facts().Words, isSignedIn);
+    }
+
+    public string[] Find(string filter)
+    {
+        var facts = Facts();
+        var read = PqlReader.Read(filter, facts.Words, isSignedIn: true);
+        if (read.Mistakes.Count > 0)
+            throw new InvalidOperationException($"{filter} can't be read: {read.Mistakes[0]}");
+        var found = new PqlEngine(facts, new PqlPlayer(_bests, _toDo, _favorites, _pumbility)).Find(read.Tree);
+        return _charts.Where((_, i) => found.Holds(i))
+            .Select(chart => $"{chart.Chart.Song.Name} {chart.Chart.DifficultyString}").Order(StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    public string[] LevelsNamedBy(string filter)
+    {
+        var facts = Facts();
+        return PqlLevels.NamedBy(PqlReader.Read(filter, facts.Words, isSignedIn: true).Tree, facts)
+            .Select(level => $"{level.Side.GetShortHand()}{level.Number}").ToArray();
+    }
+
+    private PqlMix Facts()
+    {
+        return new PqlMix(_charts, _versions, Badges);
+    }
+}

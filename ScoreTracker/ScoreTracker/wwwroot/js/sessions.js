@@ -1,5 +1,5 @@
 (() => {
-  const page = document.querySelector('.sn-page'), TOP = '[data-sn-top]', FIRST = '[data-sn-first]', STRIP = '.piu-strip', PLAY = '[data-sn-play]', STOP = '[data-sn-stop]';
+  const page = document.querySelector('.sn-page'), TOP = '[data-sn-top]', FIRST = '[data-sn-first]', STRIP = '.piu-strip', PLAY = '[data-sn-play]', STOP = '[data-sn-stop]', PLAYS = '[data-sn-plays]', CARD = '.piu-sessioncard';
   const FASTEST = 70, SLOWEST = 260, ALL_OF_IT = 4200, A_LOOK_AT_THE_LAST = 1200;
   const topOf = part => part.closest(TOP), skyOf = strip => document.getElementById(strip.dataset.moves), shownIn = strip => +strip.dataset.holds, listOf = (part, name) => JSON.parse(part.dataset[name]);
 
@@ -28,16 +28,26 @@
     playing = { strip, timer: 0 }; show(topOf(strip), true); step(0);
   };
 
+  const motion = () => PIU.calm() ? 'instant' : 'smooth', addressOf = id => `${location.pathname}?session=${id}`, rows = () => [...page.querySelectorAll(`${PLAYS} .piu-chartrow`)].filter(row => row.checkVisibility());
+  let already = 0;
+  const goOnReading = () => { const next = already && rows()[already]; if (next) { already = 0; next.querySelector('.name').focus({ preventScroll: true }); } };
+  page.addEventListener('click', ({ target }) => {
+    const card = target.closest(CARD); if (card) { if (card.closest(FIRST)) location.assign(addressOf(card.dataset.session)); else scrollTo({ top: 0, behavior: motion() }); }
+    if (target.closest('[data-sn-jump]')) { const plays = page.querySelector(PLAYS); plays.focus({ preventScroll: true }); plays.scrollIntoView({ block: 'start', behavior: motion() }); }
+    if (target.closest('[data-sn-more]')) already = rows().length;
+  });
+
   page.addEventListener('sessionshown', ({ target, detail }) => { if (playing?.strip === target) stop(); follow(target, detail.at); });
   page.addEventListener('lightpicked', ({ target, detail }) => {
     if (!target.matches(`${FIRST} ${STRIP}`)) return; const at = +detail.to, id = listOf(topOf(target), 'snSessions')[at];
-    if (id && at !== shownIn(target)) location.assign(`${location.pathname}?session=${id}`); else queueMicrotask(() => settle(target));
+    if (id && at !== shownIn(target)) location.assign(addressOf(id)); else queueMicrotask(() => settle(target));
   });
   page.addEventListener('click', ({ target }) => {
     const by = target.closest(`${PLAY}, ${STOP}`); if (!by) return; const strip = topOf(by).querySelector(STRIP);
     if (by.matches(PLAY)) play(strip); else { stop(); settle(strip); }
   });
   new MutationObserver(seen => {
+    goOnReading();
     const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) { stop(); const down = scrollY; first.remove(); queueMicrotask(() => { if (scrollY !== down) scrollTo({ top: down, behavior: 'instant' }); }); }
     for (const { type, target } of seen) if (type === 'attributes' && target.matches(STRIP)) { stop(); follow(target, +target.querySelector('input').value); }
   }).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-holds'] });

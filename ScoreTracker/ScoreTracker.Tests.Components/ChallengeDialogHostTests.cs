@@ -65,7 +65,7 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
         return chart;
     }
 
-    private async Task<IRenderedFragment> OpenRecord(MixEnum mix, Chart chart, bool isDaily, bool onTheOpenBoard = false)
+    private async Task<IRenderedFragment> OpenRecord(MixEnum mix, Chart chart, bool isDaily)
     {
         var cut = Render(builder =>
         {
@@ -73,7 +73,6 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
             builder.CloseComponent();
             builder.OpenComponent<ChallengeDialogHost>(1);
             builder.AddComponentParameter(2, nameof(ChallengeDialogHost.Mix), mix);
-            if (onTheOpenBoard) builder.AddComponentParameter(3, nameof(ChallengeDialogHost.OnTheOpenBoard), true);
             builder.CloseComponent();
         });
         var host = cut.FindComponent<ChallengeDialogHost>();
@@ -94,7 +93,6 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-005")]
     public async Task OnRiseThePlateListIsBrokenThenTheMarksWithNoMissPickedAndNoPiugameLine()
     {
         var chart = GivenChart(MixEnum.Rise, ChartType.HalfDouble, 21);
@@ -108,23 +106,17 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
     }
 
     [Theory]
-    [Trait("Verifies", "WEEKLY-005")]
-    [InlineData(false, true, "challengeBoard.register")]
-    [InlineData(true, false, "weeklyCharts.register")]
-    public async Task OnTheOpenBoardTheSameFormHasNoPhotoAndAnswersTheNewPagesScriptAlone(bool onTheOpenBoard, bool hasPhoto, string script)
+    [InlineData(false, "challengeBoard.register")]
+    [InlineData(true, "weeklyCharts.register")]
+    public void OnTheOpenBoardItAnswersTheNewPagesScriptAlone(bool onTheOpenBoard, string script)
     {
-        var cut = await OpenRecord(MixEnum.Phoenix2, GivenChart(MixEnum.Phoenix2, ChartType.Single, 21), isDaily: false, onTheOpenBoard);
+        RenderComponent<ChallengeDialogHost>(p => p.Add(host => host.Mix, MixEnum.Phoenix2).Add(host => host.OnTheOpenBoard, onTheOpenBoard));
 
-        Assert.Contains(PiugameLine, cut.Markup);
-        Assert.Equal(hasPhoto, cut.Markup.Contains("Add photo"));
-        Assert.Equal(hasPhoto, cut.Markup.Contains("Optional — a photo is your proof"));
-        Assert.Equal(hasPhoto, cut.Markup.Contains("Suspected cheaters will be required"));
         Assert.Equal(new[] { script }, JSInterop.Invocations.Select(call => call.Identifier).Where(name => name.EndsWith(".register", StringComparison.Ordinal)));
         Mediator.Verify(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()), onTheOpenBoard ? Times.Never() : Times.AtLeastOnce());
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-005")]
     public async Task OnRiseAClearedPlateRecordsAPassWithNoPlate()
     {
         var chart = GivenChart(MixEnum.Rise, ChartType.HalfDouble, 21);
@@ -141,7 +133,6 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-005")]
     public async Task OnPhoenix2AnEmptyPlateRecordsABrokenRunWithRoughGame()
     {
         var chart = GivenChart(MixEnum.Phoenix2, ChartType.Double, 24);

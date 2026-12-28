@@ -270,9 +270,9 @@ A text box MUST keep what the reader types, in the order they typed it, however 
 - **THEN** the box holds the sixteen letters, in order
 
 ### Requirement: LIB-019 A box says what is wrong and changes nothing
-A box MUST say what is wrong when the reader leaves it, not while they type, and MUST keep what they typed. Nothing they
-paste MUST be cut: a text that is too long says by how much. A number MUST be read with either a comma or a point for its
-decimals.
+A box MUST say what is wrong when the reader leaves it, not while they type, and MUST keep what they typed. Only a
+score over the most there is MUST be said at once, at its seventh digit (see GAMELIB-013). Nothing they paste MUST be
+cut: a text that is too long says by how much. A number MUST be read with either a comma or a point for its decimals.
 
 #### Scenario: sixty cards
 - **GIVEN** a box for a number from 1 to 30

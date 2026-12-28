@@ -16,6 +16,7 @@ public sealed class PlayerSkyline
 
     private static readonly string[] Boards = [OfficialPumbilityBoardNames.Combined, OfficialPumbilityBoardNames.Doubles, OfficialPumbilityBoardNames.Singles];
 
+    private readonly ILookup<Guid, KeptPlay> _plays;
     private readonly ILookup<int, PlayerMilestoneRecord> _milestones;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<Move?>> _places;
     private readonly IReadOnlyList<Move?> _pumbility;
@@ -24,9 +25,13 @@ public sealed class PlayerSkyline
     public PlayerSkyline(MixEnum mix, SessionHistory history, IReadOnlyDictionary<Guid, Chart> charts, IEnumerable<PlayerMilestoneRecord> milestones, PlayerStatsRecord? today = null)
     {
         Mix = mix;
+        Charts = charts;
+        PlaysCountSince = history.PlaysCountSince;
         Sessions = (history.BeforeSessions is { } before ? history.Sessions.Prepend(before) : history.Sessions)
             .Select((told, at) => new SkylineSession(at, told.Group.SessionId == null ? null : history.BeforeSessions == null ? at + 1 : at, told)).ToArray();
-        Streets = Street.Of(FoldersOf(charts));
+        var played = Sessions.SelectMany(session => session.Told.Group.Rows.Reverse(), (session, play) => new KeptPlay(session.At, play)).Where(kept => charts.ContainsKey(kept.Play.ChartId)).ToArray();
+        _plays = played.ToLookup(kept => kept.Play.ChartId);
+        Streets = Street.Of(FoldersOf(played));
 
         var passed = Streets.SelectMany(street => street.Towers).SelectMany(tower => tower.Passes).CountBy(pass => pass.Session).ToDictionary();
         var soFar = 0;
@@ -54,11 +59,27 @@ public sealed class PlayerSkyline
 
     public IReadOnlyList<Street> Streets { get; }
 
+    public IReadOnlyDictionary<Guid, Chart> Charts { get; }
+
+    public DateTimeOffset? PlaysCountSince { get; }
+
     public SkylineSession? Latest => Sessions.LastOrDefault();
 
     public SkylineSession? Holding(Guid storedId) => Sessions.FirstOrDefault(session => session.StoredIds.Contains(storedId));
 
     public IEnumerable<PlayerMilestoneRecord> MilestonesOf(SkylineSession session) => _milestones[session.At];
+
+    public IEnumerable<KeptPlay> PlaysOn(Chart chart) => _plays[chart.Id];
+
+    public IEnumerable<Chart> ChartsOf(SkylineSession session) => session.Told.Group.Rows.Select(play => play.ChartId).Distinct().Where(Charts.ContainsKey).Select(id => Charts[id]);
+
+    public IReadOnlyList<NightColumn> NightOf(SkylineSession session)
+    {
+        var plays = session.Told.Group.Rows.Where(play => Charts.ContainsKey(play.ChartId)).ToLookup(play => (FolderOf(Charts[play.ChartId]), play.Classification));
+        return Streets.SelectMany(street => street.Towers).Select(tower => new NightColumn(tower.Category.TypeOn(Mix), In(tower, ScoreEventClassification.NewPass), In(tower, ScoreEventClassification.Upscore))).ToArray();
+
+        int In(Tower tower, ScoreEventClassification what) => tower.Folders.Sum(folder => plays[((folder.Category, folder.Level), what)].Count());
+    }
 
     public IReadOnlyList<SkylineNumber> NumbersAfter(SkylineSession session) =>
         new[] { PumbilityAfter(session), PlaceAfter(session), LevelAfter(session, ChartTypeCategory.Single), LevelAfter(session, ChartTypeCategory.Double) }.OfType<SkylineNumber>().ToArray();
@@ -125,14 +146,13 @@ public sealed class PlayerSkyline
         return moves;
     }
 
-    private IEnumerable<PassedFolder> FoldersOf(IReadOnlyDictionary<Guid, Chart> charts)
+    private IEnumerable<PassedFolder> FoldersOf(IReadOnlyCollection<KeptPlay> played)
     {
-        var played = Sessions.SelectMany(session => session.Told.Group.Rows.Reverse(), (session, play) => (session.At, Play: play)).Where(each => charts.ContainsKey(each.Play.ChartId)).ToArray();
-        var better = played.Where(each => each.Play.Classification == ScoreEventClassification.Upscore).ToLookup(each => each.Play.ChartId, each => each.At);
-        var passes = played.Where(each => each.Play.Classification == ScoreEventClassification.NewPass).DistinctBy(each => each.Play.ChartId).GroupBy(each => each.At)
-            .SelectMany(session => session.Select((each, turn) => new Pass(charts[each.Play.ChartId], session.Key, turn, better[each.Play.ChartId].Where(later => later > session.Key).Distinct().ToArray())))
+        var better = played.Where(kept => kept.Play.Classification == ScoreEventClassification.Upscore).ToLookup(kept => kept.Play.ChartId, kept => kept.At);
+        var passes = played.Where(kept => kept.Play.Classification == ScoreEventClassification.NewPass).DistinctBy(kept => kept.Play.ChartId).GroupBy(kept => kept.At)
+            .SelectMany(session => session.Select((kept, turn) => new Pass(Charts[kept.Play.ChartId], session.Key, turn, better[kept.Play.ChartId].Where(later => later > session.Key).Distinct().ToArray())))
             .ToLookup(pass => FolderOf(pass.Chart));
-        return played.Select(each => FolderOf(charts[each.Play.ChartId])).Distinct().Select(folder => new PassedFolder(folder.Category, folder.Level, passes[folder].ToArray()));
+        return played.Select(kept => FolderOf(Charts[kept.Play.ChartId])).Distinct().Select(folder => new PassedFolder(folder.Category, folder.Level, passes[folder].ToArray()));
     }
 
     private static (ChartTypeCategory Category, int Level) FolderOf(Chart chart) => (chart.Type.Category(), chart.Level);
@@ -142,3 +162,5 @@ public sealed class PlayerSkyline
         public double By => To - From ?? 0;
     }
 }
+
+public sealed record KeptPlay(int At, RecentSessionsPage.ScoreEventRecord Play);

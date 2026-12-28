@@ -32,6 +32,9 @@ internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
     {
         await UserDataPurge.DeleteAll(_factory, UserOwned, userId, cancellationToken);
         foreach (var mix in Enum.GetValues<MixEnum>())
+        {
             _cache.Remove(EFPhoenixRecordsRepository.ScoreCache(userId, mix, SeasonId.AllTime));
+            _cache.Remove(EFXXChartAttemptRepository.BestsCache(userId, mix));
+        }
     }
 }

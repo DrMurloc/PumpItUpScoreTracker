@@ -1,0 +1,73 @@
+<section class="sn-part sn-every" aria-label="@L["Every session"]">
+    <SectionHead Title="@L["Every session"]" Count="@(_all.Count > 0 ? _all.Count : null)" Note="@L["New passes stand on the line, better scores hang under it"]" />
+    @if (Shown.Any())
+    {
+        <div class="sn-cards" role="list">
+            @foreach (var session in Shown)
+            {
+                <div role="listitem" @key="session.At">
+                    <SessionCard Title="@_words.TitleOf(session)" When="@_words.WhenOf(session)" New="@_words.NewOf(session)" Better="@_words.BetterOf(session)" Plays="@_words.PlaysOf(session)" Meta="@_words.OriginOf(session)"
+                                 News="@(session == Answers.StillBeingWorkedOut ? L["Still being worked out"].Value : null)" Current="session == Answers.Shown" Off="session.Number == null" OnOpen="() => OnShow.InvokeAsync(session)" data-session="@session.Id">
+                        <Picture><NightSky Columns="Answers.Skyline.NightOf(session)" /></Picture>
+                        <Shots>@foreach (var song in Answers.Skyline.ChartsOf(session).OrderByDescending(chart => (int)chart.Level).Select(chart => chart.Song).DistinctBy(song => song.Name).Take(Jackets)) {<Jacket @key="song.Name" Song="song" />}</Shots>
+                    </SessionCard>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <EmptyState Words="@L["No sessions here"]" Note="@L["Nothing was recorded before that day."]" />
+    }
+    <div class="sn-foot">
+        <Pager Count="_listed.Count" PerPage="OnAPage" Page="_page" PageChanged="page => _page = page" />
+        @if (_all.Count > OnAPage)
+        {
+            <DateField Label="@L["Sessions before"]" Optional="true" Max="Answers.Today" Value="_before" ValueChanged="JumpTo" />
+        }
+    </div>
+    <p class="sn-small">@L["Score history begins with journaling (June 2026). Older plays aren’t shown."]</p>
+</section>
+
+@code {
+    private const int OnAPage = 8;
+    private const int Jackets = 3;
+
+    private HistoryWords _words = null!;
+    private IReadOnlyList<SkylineSession> _all = [];
+    private IReadOnlyList<SkylineSession> _listed = [];
+    private SkylineSession? _unkept;
+    private DateOnly? _before;
+    private int _page = 1;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+
+    private bool IsTheLastPage => _page * OnAPage >= _listed.Count;
+
+    private IEnumerable<SkylineSession> Shown => _listed.Skip((_page - 1) * OnAPage).Take(OnAPage).Concat(_unkept != null && IsTheLastPage ? [_unkept] : []);
+
+    protected override void OnParametersSet()
+    {
+        _words = new HistoryWords(L, Answers.Skyline);
+        List();
+    }
+
+    private void JumpTo(DateOnly? before)
+    {
+        (_before, _page) = (before, 1);
+        List();
+    }
+
+    private void List()
+    {
+        var newestFirst = Answers.Skyline.Sessions.Reverse().ToArray();
+        _all = newestFirst.Where(session => session.Number != null).ToArray();
+        _listed = _all.Where(IsBefore).ToArray();
+        _page = Math.Clamp(_page, 1, Math.Max(1, (_listed.Count + OnAPage - 1) / OnAPage));
+        _unkept = newestFirst.Where(session => session.Number == null).FirstOrDefault(IsBefore);
+    }
+
+    private bool IsBefore(SkylineSession session) => _before is not { } day || session.Evenings[^1].LastDay < day;
+}

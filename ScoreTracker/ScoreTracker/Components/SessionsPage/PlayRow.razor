@@ -1,0 +1,85 @@
+@using ScoreTracker.PlayerProgress.Contracts
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.Web.Services.Theming
+@using PeerStanding = ScoreTracker.Domain.Models.PeerStanding
+
+<ChartRow Item="@(new ChartItem(Play.Chart, Mix) { ShowScore = false })" Joined="Joined" OnOpen="OnChart" data-late="@Late">
+    <Earned><PlayMarks Items="Words.MarksOf(Play)" /></Earned>
+    <End>
+        @if (Play.Measured == null)
+        {
+            <Score Value="_score" Mix="Mix" Size="LibrarySize.Small" />
+        }
+        else
+        {
+            <OwnScore Chart="Play.Chart" Score="_score" Mix="Mix" Size="LibrarySize.Small" Standing="_inTheBox" Colors="Colors.Colors" Plain="!IsYours || !OnChart.HasDelegate" OnOpenBoard="OpenSourceAsync" />
+        }
+    </End>
+    <Under>
+        <div class="sn-under">
+            <span class="past"><Tag Words="@_tag.Words" Tone="_tag.Tone" />@(" ")@if (Words.PlaceInFolderOf(Play) is { } place) {<b>@place</b>@(" ")}@Words.PastOf(Play)</span>
+            @if (Play.Play.Judgements is { } judgements)
+            {
+                <Judgements Counts="judgements" Mix="Mix" Size="LibrarySize.Small" OnOpen="@(Play.Play is { Score: not null, IsStageBroken: false } ? EventCallback.Factory.Create(this, () => OnBreakdown.InvokeAsync(Play)) : default)" />
+            }
+            @if (Play.Measured != null)
+            {
+                <span class="peers"><span class="room" aria-hidden="true">@L["#{0} of {1} peers", "00", "00"]</span>@if (_standing != null) {<button type="button" @onclick="OpenBoardAsync">@Standing</button>}</span>
+            }
+        </div>
+    </Under>
+</ChartRow>
+
+@code {
+    private ScoreEntry _score = null!;
+    private (string Words, Tone Tone) _tag;
+    private PeerStanding? _peers;
+    private ScoreTracker.Components.PeerStanding? _inTheBox;
+    private string? _standing;
+
+    [Parameter] [EditorRequired] public SessionPlay Play { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public PlayWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<ScoreOnChart, PeerStanding>? Standings { get; set; }
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public bool IsYours { get; set; }
+
+    [Parameter] public bool Joined { get; set; }
+
+    [Parameter] public bool Late { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnChart { get; set; }
+
+    [Parameter] public EventCallback<PeerBoardRequest> OnBoard { get; set; }
+
+    [Parameter] public EventCallback<SessionPlay> OnBreakdown { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        (_score, _tag) = (PlayWords.ScoreOf(Play), Words.TagOf(Play));
+        _peers = Play.Measured is { } measured ? Standings?.GetValueOrDefault(measured) : null;
+        _inTheBox = Standings == null ? ScoreTracker.Components.PeerStanding.OnItsWay : _peers == null ? null : Words.InTheBox(_peers);
+        _standing = Words.StandingOf(Play, _peers);
+    }
+
+    private RenderFragment Standing
+    {
+        get
+        {
+            var place = $"#{_peers!.Place}";
+            var at = _standing!.IndexOf(place, StringComparison.Ordinal);
+            if (at < 0) return @<text>@_standing</text>;
+            var color = ScoreStyle.For(_peers, GradeProgress.Of(Play.Play.Score!.Value, Mix), Colors).Style;
+            return @<text>@(_standing[..at])<b style="@color">@place</b>@(_standing[(at + place.Length)..])</text>;
+        }
+    }
+
+    private Task OpenBoardAsync() => OnBoard.InvokeAsync(PeerBoardRequest.For(Play.Chart.Id, _peers!.Sources.FirstOrDefault(source => source.Kind == PeerSourceKind.CompetitiveLevel) ?? _peers.Sources[0]));
+
+    private Task OpenSourceAsync(PeerBoard board) => OnBoard.InvokeAsync(PeerBoardRequest.For(Play.Chart.Id, _peers!.Sources[_inTheBox!.Boards.ToList().IndexOf(board)]));
+}

@@ -70,10 +70,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(list).ToHaveValueAsync("Daily");
         await Expect(list).ToHaveCSSAsync("appearance", "none");
 
-        var shown = await list.ScreenshotAsync();
-        await list.EvaluateAsync("list => { list.style.color = 'transparent'; }");
-
-        Assert.NotEqual(shown, await list.ScreenshotAsync());
+        for (var until = DateTime.UtcNow + LongerThanItEverTakes; !await DrawsItsWordsAsync(list);) Assert.True(DateTime.UtcNow < until, "The picked words aren't drawn.");
         Assert.InRange((await list.BoundingBoxAsync())!.Width, 60, 390);
     }
 
@@ -535,6 +532,20 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("span").Locator("output")).ToHaveTextAsync("20 to 65");
         await Expect(Box("tab-comments")).ToBeVisibleAsync();
         await Expect(Box("tab-scores")).ToBeHiddenAsync();
+    }
+
+    private static async Task<bool> DrawsItsWordsAsync(ILocator list)
+    {
+        var (red, without, redAgain) = (await PictureIn("red"), await PictureIn("transparent"), await PictureIn("red"));
+        return red.SequenceEqual(redAgain) && !red.SequenceEqual(without);
+
+        async Task<byte[]> PictureIn(string color)
+        {
+            await list.EvaluateAsync("(list, color) => { list.style.color = color; }", color);
+            var (before, picture) = (await list.ScreenshotAsync(), await list.ScreenshotAsync());
+            while (!picture.SequenceEqual(before)) (before, picture) = (picture, await list.ScreenshotAsync());
+            return picture;
+        }
     }
 
     private Task OpenChoicesAsync(Engine engine, bool phone = false, Func<IPage, Task>? before = null) => OpenAsync("LiveChoices", engine, phone, async page =>

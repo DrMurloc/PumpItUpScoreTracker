@@ -1,0 +1,40 @@
+@if (_sums.Count > 0)
+{
+    <div class="sn-part">
+        <Panel Title="@_words.TogetherOf(Shown)" Note="@_words.SinceWhen(Shown)" Flush="true" Help="@(L["Added up from every play that reached PIU Scores. + means at least that many: a play that a late import missed can’t be counted."].Value)">
+            <ul class="sn-sums" style="--of:@_sums.Count;--row:@InARow">
+                @foreach (var sum in _sums)
+                {
+                    <li @key="sum.Kind" data-sum="@sum.Kind">
+                        <span class="what">@_words.NameOf(sum)</span>
+                        <b class="to">@_words.Written(sum, sum.Total)@(sum.Kind == SumKind.PerfectGames ? "" : "+")</b>
+                        @if (sum.EachSession.Count > 1)
+                        {
+                            <span class="add">@(sum.Added > 0 ? $"+{_words.Written(sum, sum.Added)}" : L["None this time"].Value)@if (_words.NewsOf(sum) is { } news) {@(", ")<i>@news</i>}</span>
+                            <span class="bars" aria-hidden="true" style="--of:@sum.EachSession.Count">@foreach (var (many, at) in sum.EachSession.Select((many, at) => (many, at))) {<i data-now="@(at == sum.EachSession.Count - 1 ? "" : null)" style="--v:@HeightOf(many, sum)"></i>}</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </Panel>
+    </div>
+}
+
+@code {
+    private const int UpToTwo = 2;
+    private const int TwoRowsOfTwo = 4;
+    private const int Three = 3;
+
+    private HistoryWords _words = null!;
+    private IReadOnlyList<SumSoFar> _sums = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    private SkylineSession Shown => Answers.Shown!;
+
+    private int InARow => _sums.Count is <= UpToTwo or TwoRowsOfTwo ? _sums.Count : Three;
+
+    protected override void OnParametersSet() => (_words, _sums) = (new HistoryWords(L, Answers.Skyline), SumSoFar.UpTo(Shown, Answers.Skyline));
+
+    private static string HeightOf(long many, SumSoFar sum) => FormattableString.Invariant($"{many / (double)Math.Max(1, sum.EachSession.Max()):0.###}");
+}

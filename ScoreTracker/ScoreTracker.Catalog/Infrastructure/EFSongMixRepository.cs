@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
@@ -35,5 +36,6 @@ internal sealed class EFSongMixRepository : ISongMixRepository
         row.Channel = channel.ToString();
         await database.SaveChangesAsync(cancellationToken);
         _cache.Remove(EFChartRepository.ChartCacheKey(mixId, SeasonId.AllTime));
+        _cache.Remove(PqlMix.CacheKey(mix));
     }
 }
