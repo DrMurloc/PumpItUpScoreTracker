@@ -37,6 +37,8 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     private IReadOnlyDictionary<Guid, int> PhoenixBests { get; init; } = NoScores;
 
+    private Guid? WorkedOut { get; init; }
+
     public SkylineSession? NumbersAreAfter => !IsBeingWorkedOut ? Shown : Skyline.Sessions.ElementAtOrDefault(Shown!.At - 1);
 
     public IReadOnlyList<SkylineNumber> Numbers => NumbersAreAfter is { } session ? Skyline.NumbersAfter(session) : [];
@@ -49,7 +51,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
         var skyline = await FindAsync(player, linked, inView, settings, mediator);
         if (await whose is not { } user || !user.IsPublic && reader?.Id != user.Id) return null;
 
-        var answers = new SessionsAnswers(user, reader?.Id == user.Id, skyline) { Today = SessionDays.DayOf(now), Import = await import };
+        var answers = new SessionsAnswers(user, reader?.Id == user.Id, skyline) { Today = SessionDays.DayOf(now), Import = await import, WorkedOut = workedOut };
         if (skyline.Latest is not { } latest) return answers;
 
         var asked = linked is { } id ? skyline.Holding(id) : null;
@@ -112,7 +114,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
     }
 
     private async Task<bool> JustCameInAsync(SkylineSession session, DateTimeOffset now, IMediator mediator) =>
-        (await mediator.Send(new GetScoreSessionsQuery(Player.Id))).Any(stored => session.StoredIds.Contains(stored.Id) && !stored.IsAwaitingClose && now - stored.LastActivityAt < ScoreBatchPolicy.WorkExpectedWithin);
+        (await mediator.Send(new GetScoreSessionsQuery(Player.Id))).Any(stored => session.StoredIds.Contains(stored.Id) && stored.ProcessedAt == null && stored.Id != WorkedOut && !stored.IsAwaitingClose && now - stored.LastActivityAt < ScoreBatchPolicy.WorkExpectedWithin);
 
     private static async Task<IReadOnlyDictionary<Guid, int>> PhoenixBestsAsync(Guid player, MixEnum mix, IMediator mediator) => mix != MixEnum.Phoenix2 ? NoScores
         : (await mediator.Send(new GetPhoenixRecordsQuery(player, MixEnum.Phoenix))).Where(best => best is { IsBroken: false, Score: not null }).GroupBy(best => best.ChartId).ToDictionary(chart => chart.Key, chart => chart.Max(best => (int)best.Score!.Value));

@@ -522,6 +522,7 @@ public sealed class ScoreImport(
     private Task Hear(ImportStatusUpdatedEvent news)
     {
         if (!IsAWidget && Stage != ImportStage.Running) Run();
+        RunsOnAnotherMix = false;
         HasBeenHeard = true;
         Status = news.Status;
         Step = news.Step ?? Step;
@@ -534,6 +535,7 @@ public sealed class ScoreImport(
     private Task Hear(ImportStatusErrorEvent news)
     {
         SayNothing();
+        RunsOnAnotherMix = false;
         HasBeenHeard = true;
         Error = news.Error;
         Failure = news.Failure;

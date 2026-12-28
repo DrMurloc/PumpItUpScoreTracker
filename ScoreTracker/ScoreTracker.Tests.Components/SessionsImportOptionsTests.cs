@@ -142,6 +142,33 @@ public sealed class SessionsImportOptionsTests : SessionsOptionsTestBase
         Assert.Equal("The first 2 passes", Headline(page));
     }
 
+    [Theory]
+    [Trait("Verifies", "SESSIMP-012")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OpenedWhileTheWidgetSignsInTheyAreOnAgainOnceThatImportIsOver(bool isTaken)
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        Refusal = new ImportStartResult(ImportStartOutcome.AlreadyRunning);
+        var page = await WithTheOptionsAsync();
+        Assert.True(ButtonThatSays(page, "Import and check").HasAttribute("disabled"));
+
+        if (isTaken)
+        {
+            await HearItReadAsync(1);
+            Refusal = null;
+            await HearItEndAsync();
+        }
+        else
+        {
+            Refusal = null;
+            AMomentPasses();
+        }
+
+        page.WaitForAssertion(() => Assert.False(ButtonThatSays(page, "Import and check").HasAttribute("disabled")));
+        Assert.Empty(page.FindAll(".sn-options > section > [role=status]"));
+    }
+
     [Fact]
     [Trait("Verifies", "SESSIMP-012")]
     public async Task DuringAFirstImportTheyStillSayWhyWithoutACheck()

@@ -77,12 +77,14 @@ internal sealed class RunOfficialImportConsumer : IConsumer<RunOfficialImportCom
                     message.CardId, message.ExpectedGameTag, message.IncludeBroken, sessionId, message.Kind),
                 context.CancellationToken);
         }
-        catch (InvalidCredentialException)
+        catch (InvalidCredentialException exception)
         {
             outcome = ImportOutcome.CredentialRejected;
             await _mediator.Publish(
                 new ImportStatusErrorEvent(message.UserId, "Invalid Login Information", message.Mix,
-                    ImportFailure.SignInRefused),
+                    exception.InnerException is NoGameAccountAssociatedException
+                        ? ImportFailure.NoGameProfile
+                        : ImportFailure.SignInRefused),
                 context.CancellationToken);
         }
         catch (NoGameAccountAssociatedException)
@@ -91,7 +93,7 @@ internal sealed class RunOfficialImportConsumer : IConsumer<RunOfficialImportCom
             await _mediator.Publish(
                 new ImportStatusErrorEvent(message.UserId,
                     "No game profile is associated with this account yet.", message.Mix,
-                    ImportFailure.SignInRefused),
+                    ImportFailure.NoGameProfile),
                 context.CancellationToken);
         }
         catch (Exception) when (context.CancellationToken.IsCancellationRequested)

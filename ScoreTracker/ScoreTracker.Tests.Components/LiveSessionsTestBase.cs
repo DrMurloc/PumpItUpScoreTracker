@@ -34,6 +34,7 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
     protected LiveSessionsTestBase()
     {
         Services.AddSingleton<IUiNotificationHub>(Hub);
+        Services.AddSingleton<TimeProvider>(Clock);
         Services.AddTheImport(Device.Object);
         ComponentFactories.AddStub<ChartDetailsDialog>();
         ComponentFactories.AddStub<ScoreBreakdownDialog>();
@@ -58,6 +59,8 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
     }
 
     protected UiNotificationHub Hub { get; } = new();
+
+    private protected ClockInHand Clock { get; } = new();
 
     protected Mock<IImportCredentialClientStore> Device { get; } = new();
 

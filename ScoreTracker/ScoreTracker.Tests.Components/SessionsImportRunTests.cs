@@ -1,6 +1,7 @@
 using System.Globalization;
 using Bunit;
 using Moq;
+using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
@@ -215,7 +216,137 @@ public sealed class SessionsImportRunTests : SessionsImportTestBase
         Assert.Equal((title, "Nothing new. No new scores on piugame.com."), (Title(page), Spoken(page)));
         Assert.Equal(("Nothing new", "No new scores on piugame.com. Import options", "Import"), Bar(page));
         Assert.Equal("info", page.Find(".piu-importbar").GetAttribute("data-tone") ?? "info");
-        Mediator.Verify(m => m.Send(It.IsAny<GetSessionHistoryQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "history.replaceState");
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSIMP-006")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ANightWithoutABetterScoreIsShownOnceItsImportIsDone(bool isLookingBack)
+    {
+        var (earlier, chart) = (Nights.Night(At(6, 1), Passes(2)), Nights.Chart(ChartType.Double, 21, "Not yet"));
+        Nights.Night(At(6, 2), Passes(3));
+        Settings["PhoenixScoreUpload__LastGameTag"] = "NIGHTJAR";
+        var page = Live(session: isLookingBack ? earlier : null);
+        await HearItReadAsync(1);
+        var night = ItIsStored(At(7, 12), Fail(chart), new Play(Nights.Charts[0].Id, ScoreEventClassification.Played));
+        Stored[^1] = Stored[^1] with { NewCount = 0, ProcessedAt = Now };
+
+        await HearItEndAsync();
+
+        Assert.Equal(("Session 3, Sun 12 Jul", "2 plays"), (Title(page), Headline(page)));
+        Assert.Equal(("Last import just now", "0 scores from the card NIGHTJAR. Import options", "Import"), Bar(page));
+        Assert.Equal("Last import just now. 0 scores from the card NIGHTJAR.", Spoken(page));
+        Assert.DoesNotContain("still being worked out", page.Find(".sn-head").TextContent, StringComparison.Ordinal);
+        Assert.Equal($"/Player/{Reno}/Sessions", JSInterop.Invocations["history.replaceState"][^1].Arguments[2]);
+        Assert.Equal(night, Nights.Skyline.Latest!.Id);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-006")]
+    public async Task AnImportThatKeepsNoRunShowsTheNewestSessionAndNotTheLastRuns()
+    {
+        var charts = Charts(3);
+        var older = Nights.Night(At(6, 1), Passes(2));
+        Nights.Night(At(6, 2), Passes(3));
+        LastRun = Ran(ImportOutcome.Completed, 2, older);
+        var page = Live();
+        await HearItSaveAsync(3, 3, charts.Select(chart => Scored(chart)).ToArray());
+        Nights.Night(At(7, 12), Passed(charts));
+
+        await HearItEndAsync();
+
+        Assert.Equal(("Session 3, Sun 12 Jul", "3 new passes"), (Title(page), Headline(page)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSIMP-006")]
+    [Trait("Verifies", "SESSION-009")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ScoresThatMovedNothingAreWorkedOutOnceTheirNewsIsHere(bool isMarkedAlready)
+    {
+        Nights.Night(At(6, 25), Passes(4));
+        var (charts, page) = (Charts(3), Live());
+        await HearItSaveAsync(3, 3, charts.Select(chart => Scored(chart)).ToArray());
+        var session = ItIsStored(At(7, 12), Passed(charts));
+        await HearItEndAsync();
+        Assert.Equal("Working out what they moved. Import options", Bar(page).Note);
+
+        if (isMarkedAlready) Stored[^1] = Stored[^1] with { ProcessedAt = Now };
+        await HearWhatItMovedAsync(isMarkedAlready ? null : session);
+
+        Assert.Equal("Last import just now", Bar(page).Title);
+        Assert.DoesNotContain("still being worked out", page.Find(".sn-head").TextContent, StringComparison.Ordinal);
+
+        await page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "0" });
+        await page.Find(".piu-strip").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 2, To = "1" });
+        Assert.DoesNotContain("still being worked out", page.Find(".sn-head").TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSIMP-008")]
+    [InlineData(null, "Import your scores", "Import")]
+    [InlineData(ImportOutcome.PiuGameError, "piugame.com stopped answering", "Import again")]
+    public async Task AnImportWhoseEndNobodyAnnouncesIsLetGoOnceItIsOver(ImportOutcome? how, string says, string button)
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        ThisDeviceRemembers();
+        IsRunning = true;
+        var page = Live();
+        Assert.Equal(("Importing", "Importing"), (Headline(page), Bar(page).Button));
+        AMomentPasses();
+        Assert.Equal("Importing", Headline(page));
+
+        IsRunning = false;
+        LastRun = how is { } outcome ? Ran(outcome) : null;
+        AMomentPasses();
+
+        Assert.Equal(("The first 2 passes", says, button), (Headline(page), Bar(page).Title, Bar(page).Button));
+        Assert.Empty(page.FindAll("[data-sn-run], .sn-top [inert], .sn-below[inert]"));
+        Assert.StartsWith(says, Spoken(page), StringComparison.Ordinal);
+        await PressAsync(page);
+        Assert.Equal("Signing in", Headline(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-008")]
+    public async Task OneThatFailsHalfwayWithoutAWordIsLetGoAndWhatItSavedIsThere()
+    {
+        var charts = Charts(3);
+        Nights.Night(At(6, 25), Passes(2));
+        var page = Live();
+        IsRunning = true;
+        await HearItSaveAsync(2, 41, charts[..2].Select(chart => Scored(chart)).ToArray());
+        Assert.Equal("2 new passes", Headline(page));
+        Nights.Night(At(7, 12), Passed(charts[..2]));
+
+        IsRunning = false;
+        AMomentPasses();
+
+        Assert.Equal(("Session 2, Sun 12 Jul", "2 new passes", "Import"), (Title(page), Headline(page), Bar(page).Button));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-008")]
+    public async Task ARunThatFailsWhileThePageReadsItsFirstAnswersIsLetGo()
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        IsRunning = true;
+        var slow = new TaskCompletionSource<TitleRarityRecord>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetTitleRarityQuery>(), It.IsAny<CancellationToken>())).Returns(slow.Task);
+        var page = Live();
+        var news = HearItFailAsync(ImportFailure.OfficialSite);
+        slow.SetResult(new TitleRarityRecord(Nights.TitleHolders, 0));
+        await news;
+        page.WaitForAssertion(() => Assert.Equal("The first 2 passes", Headline(page)));
+
+        IsRunning = false;
+        LastRun = Ran(ImportOutcome.PiuGameError);
+        AMomentPasses();
+
+        Assert.Equal(("piugame.com stopped answering", "Import again"), (Bar(page).Title, Bar(page).Button));
     }
 
     [Theory]
@@ -223,6 +354,7 @@ public sealed class SessionsImportRunTests : SessionsImportTestBase
     [InlineData(ImportFailure.OfficialSite, "piugame.com stopped answering", "Nothing was lost. Try again in a few minutes.")]
     [InlineData(ImportFailure.PiuScores, "PIU Scores hit an error finishing your last import.", "The error is logged and your existing scores are untouched. Try again shortly.")]
     [InlineData(ImportFailure.SignInRefused, "Invalid username or password.", "piugame.com didn’t take the saved password.")]
+    [InlineData(ImportFailure.NoGameProfile, "Your account is not associated with a game profile yet. Play a game on your account first, then try again.", "")]
     public async Task AFailurePutsTheNightBeforeBackAndSaysWhatHappened(ImportFailure why, string title, string note)
     {
         Nights.Night(At(6, 1), Passes(2));
@@ -231,8 +363,8 @@ public sealed class SessionsImportRunTests : SessionsImportTestBase
 
         await HearItFailAsync(why);
 
-        Assert.Equal(("The first 2 passes", $"{title.TrimEnd('.')}. {note}"), (Headline(page), Spoken(page)));
-        Assert.Equal((title, $"{note} Import options", "Import again"), Bar(page));
+        Assert.Equal(("The first 2 passes", $"{title.TrimEnd('.')}. {note}".Trim()), (Headline(page), Spoken(page)));
+        Assert.Equal((title, $"{note} Import options".Trim(), "Import again"), Bar(page));
         Assert.Empty(page.FindAll("[data-sn-run], .sn-top [inert], .sn-below[inert]"));
         await page.Find(".sn-facts > button").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
     }

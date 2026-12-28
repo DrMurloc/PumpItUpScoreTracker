@@ -94,7 +94,16 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
 
     protected Task HearItFailAsync(ImportFailure? why) => Hub.PublishAsync(UiTopics.User(Reno), new ImportStatusErrorEvent(Reno, "It failed.", MixEnum.Phoenix2, why));
 
-    protected Task HearWhatItMovedAsync() => Hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, null, []));
+    protected Task HearWhatItMovedAsync(Guid? session = null) => Hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, session, []));
+
+    protected void AMomentPasses()
+    {
+        ThePageWaits();
+        Clock.Turn(TimeSpan.FromSeconds(5));
+        ThePageWaits();
+    }
+
+    private void ThePageWaits() => Assert.True(SpinWait.SpinUntil(() => Clock.IsWaitedOn, TimeSpan.FromSeconds(10)));
 
     private protected Guid ItIsStored(DateTimeOffset at, params Play[] plays)
     {

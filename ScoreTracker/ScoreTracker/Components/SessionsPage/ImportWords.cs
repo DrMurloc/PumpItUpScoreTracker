@@ -50,6 +50,7 @@ public sealed class ImportWords(IStringLocalizer L, string site)
     {
         ImportFailure.SignInRefused => LoginNotTaken with { AsksAgain = true },
         ImportFailure.OfficialSite => new BarWords(L["{0} stopped answering", site], L["Nothing was lost. Try again in a few minutes."], Tone.Caution, AsksAgain: true),
+        ImportFailure.NoGameProfile => new BarWords(L["Your account is not associated with a game profile yet. Play a game on your account first, then try again."], null, Tone.Caution, AsksAgain: true),
         ImportFailure.NoRoomForADeepScan => new BarWords(L["Another deep scan is running — try again in a few minutes"], null, Tone.Caution),
         _ => new BarWords(L["PIU Scores hit an error finishing your last import."], L["The error is logged and your existing scores are untouched. Try again shortly."], Tone.Caution, AsksAgain: true)
     };

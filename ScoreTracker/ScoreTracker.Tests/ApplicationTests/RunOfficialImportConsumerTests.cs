@@ -138,6 +138,8 @@ public sealed class RunOfficialImportConsumerTests
         return new TheoryData<Exception, ImportFailure>
         {
             { new InvalidCredentialException("bad"), ImportFailure.SignInRefused },
+            { new NoGameAccountAssociatedException(), ImportFailure.NoGameProfile },
+            { new InvalidCredentialException("no title list", new NoGameAccountAssociatedException()), ImportFailure.NoGameProfile },
             { new HttpRequestException("reset"), ImportFailure.OfficialSite },
             { new TimeoutException("slow"), ImportFailure.OfficialSite },
             { new InvalidOperationException("ours"), ImportFailure.PiuScores }

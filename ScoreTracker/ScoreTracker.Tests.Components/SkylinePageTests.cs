@@ -328,6 +328,20 @@ public sealed class SkylinePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
+    public void ASessionThatMovedNothingAndIsMarkedAsWorkedThroughIsNotWorkedOut()
+    {
+        Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
+        ANight(MixEnum.Phoenix2, 9, 3);
+        _stored[0] = _stored[0] with { LastActivityAt = Now.AddMinutes(-1) };
+        Assert.Equal(StillBeingWorkedOut, Lede(FirstResponse()));
+
+        _stored[0] = _stored[0] with { ProcessedAt = Now.AddMinutes(-1) };
+
+        Assert.NotEqual(StillBeingWorkedOut, Lede(FirstResponse()));
+    }
+
+    [Fact]
     [Trait("Verifies", "GHOST-003")]
     public void PlaysOnGhostChartsAreAmongThePlaysAndOutsideTheTowers()
     {

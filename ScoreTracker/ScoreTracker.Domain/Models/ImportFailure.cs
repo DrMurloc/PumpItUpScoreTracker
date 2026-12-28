@@ -8,5 +8,7 @@ public enum ImportFailure
 
     PiuScores,
 
-    NoRoomForADeepScan
+    NoRoomForADeepScan,
+
+    NoGameProfile
 }
