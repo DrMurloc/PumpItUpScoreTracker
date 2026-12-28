@@ -13,17 +13,13 @@ internal sealed class ChromesBackButton : IDisposable
         ["hear.js"] = $"addEventListener('{IsPressed}', () => chrome.runtime.sendMessage('back'));"
     };
 
-    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("back-button");
+    private readonly DirectoryInfo _extension = Directory.CreateTempSubdirectory("back-button");
 
     public ChromesBackButton()
     {
-        var extension = _folder.CreateSubdirectory("extension").FullName;
-        foreach (var (name, text) in Extension) File.WriteAllText(Path.Combine(extension, name), text);
-        Arguments = [$"--disable-extensions-except={extension}", $"--load-extension={extension}"];
-        Profile = _folder.CreateSubdirectory("profile").FullName;
+        foreach (var (name, text) in Extension) File.WriteAllText(Path.Combine(_extension.FullName, name), text);
+        Arguments = [$"--disable-extensions-except={_extension.FullName}", $"--load-extension={_extension.FullName}"];
     }
-
-    public string Profile { get; }
 
     public IReadOnlyList<string> Arguments { get; }
 
@@ -37,14 +33,5 @@ internal sealed class ChromesBackButton : IDisposable
         await chrome.DetachAsync();
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            _folder.Delete(true);
-        }
-        catch (IOException)
-        {
-        }
-    }
+    public void Dispose() => _extension.Delete(true);
 }

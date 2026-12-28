@@ -42,6 +42,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
     public async Task DisposeAsync()
     {
         await Page.CloseAsync();
+        await Page.Context.CloseAsync();
         await Line.DisposeAsync();
         Assert.Empty(_broken);
     }
