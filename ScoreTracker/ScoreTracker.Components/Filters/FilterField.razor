@@ -377,9 +377,13 @@
         return @<text>@around[0]@what@(around.Length > 1 ? around[1] : "")</text>;
     }
 
-    private static RenderFragment Bold(int number) => @<b>@number.ToString("N0")</b>;
+    private RenderFragment InWords(int charts, bool isShort = false)
+    {
+        var around = L[charts == 1 ? "{0} chart" : "{0} charts"].Value.Split("{0}", 2);
+        return @<text>@Unit(around[0])<b>@charts.ToString("N0")</b>@Unit(around.Length > 1 ? around[1] : "")</text>;
 
-    private RenderFragment InWords(int charts) => InPlace(L[charts == 1 ? "{0} chart" : "{0} charts"], Bold(charts));
+        RenderFragment Unit(string words) => words.Length == 0 ? @<text></text> : isShort ? @<span class="piu-hide">@words</span> : @<text>@words</text>;
+    }
 
     private RenderFragment RunButton => @<Button Kind="Kind.Primary" data-does="run" data-dim="@(Now.IsWhole ? null : "")">@OnTheButton</Button>;
 
@@ -398,7 +402,7 @@
 
     private RenderFragment Presses(IReadOnlyList<FilterMend> mends) => @<text>@if (mends.Count > 0) {<span class="f-mends">@foreach (var (mend, at) in mends.Take(MostMends).Select((mend, at) => (mend, at))) {<button type="button" class="f-mend" data-mend="@at" @attributes="Writes(new FilterText(mend.Text, mend.Text.Length))"><span>@Said(mend.Words)</span>@if (mend.Count is { } charts) {<small>@charts.ToString("N0")</small>}</button>}</span>}</text>;
 
-    private RenderFragment Joiners => @<text>@if (Now.Next.Count > 0) {<span class="f-next">@foreach (var offer in Now.Next) {<button type="button" class="f-join" translate="no" data-id="@offer.Id" data-tip="@offer.Says" aria-label="@Aloud(offer)" @attributes="PressOf(offer)">@Inked(offer.Main)</button>}</span>}</text>;
+    private RenderFragment Joiners => @<text>@if (Now.Next.Count > 0) {<span class="f-next">@foreach (var offer in Now.Next) {<button type="button" class="f-join" translate="no" data-id="@offer.Id" data-tip="@offer.Says" aria-description="@offer.Says" @attributes="PressOf(offer)">@Inked(offer.Main)</button>}</span>}</text>;
 
     private Dictionary<string, object> Writes(FilterText to)
     {
@@ -492,21 +496,27 @@
         if (at != null) (look["role"], look["id"], look["tabindex"], look["aria-selected"]) = ("option", $"{_id}-r{at}", "-1", "false");
         if (at != null && offer.IsTicked is { } ticked) look["aria-checked"] = ticked ? "true" : "false";
         look["data-id"] = offer.Id;
-        look["aria-label"] = Aloud(offer);
         if (LookNamed(offer, list) is { } name) look["data-is"] = name;
         if (offer.IsTicked == true) look["data-on"] = "";
         if (offer.LeadsNowhere) look["data-dim"] = "";
         if (offer.IsWholeSide) look["data-whole"] = "";
         if (SideOf(offer.Side) is { } side) look["data-side"] = side;
         if (offer.Song != null) look["data-pictured"] = "";
-        if (HasATip(offer, list)) look["data-tip"] = offer.Says!;
+        if (HasATip(offer, list)) look["data-tip"] = look["aria-description"] = offer.Says!;
         if (list.Shape == FilterShape.Signs && offer.Place is { } place) look["style"] = $"--col:{place.Column + 1};--row:{place.Row + 1}";
         return look;
     }
 
-    private string Aloud(FilterOffer offer) => string.Join(", ", new[] { LettersOf(offer.Main).Trim(), offer.Name, offer.Says, offer.Count is { } charts ? InNumbers(charts) : null }.Where(words => !string.IsNullOrEmpty(words)));
-
-    private RenderFragment Inside(FilterOffer offer, FilterOffers list) => @<text>@if (offer.Song != null) {<Jacket Song="offer.Song" Size="ArtSize.Row" />}<span class="f-main" translate="@(offer.IsAWay ? null : "no")">@if (offer.IsAWay) {@IconArt.Draw(offer.Opens == FilterOpens.Guide ? IconName.Rules : IconName.Table)}@Inked(offer.Main)</span>@if (offer.Sample != null) {<span class="f-sample" translate="no">@offer.Sample</span>}@if (offer.Found.Count > 0) {<span class="f-found">@Inked(offer.Found)</span>}@if (offer.Name != null) {<span class="f-name">@offer.Name</span>}@if (offer.Says != null && !HasATip(offer, list)) {@Holds(offer.Says)}@if (offer.Group != null) {<span class="f-of">@offer.Group</span>}@if (offer.Count is { } charts) {<span class="f-n">@if (list.Shape == FilterShape.Rows && offer.Says == null) {@InWords(charts)} else {@Bold(charts)}</span>}</text>;
+    private RenderFragment Inside(FilterOffer offer, FilterOffers list) => @<text>
+        @if (offer.Song != null) {<Jacket Song="offer.Song" Size="ArtSize.Row" />}
+        <span class="f-main" translate="@(offer.IsAWay ? null : "no")">@if (offer.IsAWay) {@IconArt.Draw(offer.Opens == FilterOpens.Guide ? IconName.Rules : IconName.Table)}@Inked(offer.Main)</span>
+        @if (offer.Sample != null) {<span class="f-sample" translate="no">@offer.Sample</span>}
+        @if (offer.Found.Count > 0) {<span class="f-found">@Inked(offer.Found)</span>}
+        @if (offer.Name != null) {<span class="f-name">@offer.Name</span>}
+        @if (offer.Says != null && !HasATip(offer, list)) {@Holds(offer.Says)}
+        @if (offer.Group != null) {<span class="f-of">@offer.Group</span>}
+        @if (offer.Count is { } charts) {<span class="f-n">@InWords(charts, isShort: list.Shape != FilterShape.Rows || offer.Says != null)</span>}
+    </text>;
 
     private static RenderFragment Holds(string says)
     {

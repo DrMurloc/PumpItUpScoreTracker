@@ -45,7 +45,7 @@
 .piu-levelmap .strip::-webkit-scrollbar{display:none}
 .piu-levelmap .strip[data-pulled]{scroll-snap-type:none}
 .piu-levelmap .lanes{display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate}
-.piu-levelmap .strip>.lanes{grid-template-rows:var(--up) var(--spine) var(--down);width:calc(100cqi*var(--levels)/min(var(--shown,8),var(--levels)))}
+.piu-levelmap .strip>.lanes{grid-template-rows:var(--up) var(--spine) var(--down);width:max(100cqi*var(--levels)/min(var(--shown,8),var(--levels)),1.5rem*var(--levels))}
 .piu-levelmap .lanes>*{display:grid;grid-template-columns:repeat(var(--levels),minmax(0,1fr));min-width:0}
 .piu-levelmap .lane{--high:var(--up);position:relative;grid-row:1;touch-action:pan-y;cursor:pointer}
 .piu-levelmap .lane[data-row=d]{--high:var(--down);grid-row:3}

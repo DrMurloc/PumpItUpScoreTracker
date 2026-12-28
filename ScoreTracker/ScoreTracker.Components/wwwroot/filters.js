@@ -8,7 +8,7 @@
 
   const send = (field, says) => { if (isAsleep(field)) return; field.dispatchEvent(new CustomEvent('filterasked', { bubbles: true, detail: { put: of(field).put, finger: isAFinger(), ...says } })); };
   const ask = (field, how = {}) => {
-    const s = of(field), text = textOf(field), { wish = s.next ? 'next' : 'fits', before = null, isFresh = false, leaves = false, isLaid = s.isLaid, mended = null, fields = null } = how, caret = leaves ? null : placeOfTheCaret(field), isWhole = text.length <= MOST_IT_SENDS;
+    if (field.dataset.live === undefined) return; const s = of(field), text = textOf(field), { wish = s.next ? 'next' : 'fits', before = null, isFresh = false, leaves = false, isLaid = s.isLaid, mended = null, fields = null } = how, caret = leaves ? null : placeOfTheCaret(field), isWhole = text.length <= MOST_IT_SENDS;
     clearTimeout(s.soon); s.soon = 0; leaveBehind(field); s.number++; s.asked = text; s.how = { wish, leaves, isLaid };
     send(field, { number: s.number, text: text.slice(0, MOST_IT_SENDS), caret, before: isWhole && before?.length <= MOST_IT_SENDS ? before : null, from: s.pressed?.from, to: s.pressed?.to, wish: WISHES[wish], keeps: !isFresh && isListed(field), leaves, isLaid, mended, fields });
   };
@@ -108,7 +108,7 @@
     if (!wrong) { s.told = null; field.removeAttribute('data-told'); return; } if (!s.isIn || s.isAsked || s.told === what) { tell(); return; } field.removeAttribute('data-told'); s.telling = setTimeout(tell, A_PAUSE);
   };
   const draw = (field, lit = null) => {
-    const s = of(field), isIn = isInIt(field), box = boxOf(field), list = listOf(field), isOpen = isIn && !s.isShut && list !== null; field.toggleAttribute('data-in', isIn); field.toggleAttribute('data-empty', !box.value); field.toggleAttribute('data-listed', isOpen); field.dataset.inked = '';
+    const s = of(field), isIn = isInIt(field), box = boxOf(field), list = listOf(field), isOpen = isIn && (!s.isShut || field.dataset.held !== undefined) && list !== null; field.toggleAttribute('data-in', isIn); field.toggleAttribute('data-empty', !box.value); field.toggleAttribute('data-listed', isOpen); field.dataset.inked = '';
     box.setAttribute('aria-expanded', String(isOpen && $(ROW, list) !== null)); ink(field); light(field, isOpen ? lit : null); const ids = isOpen ? rowsIn(field).map(row => row.dataset.id).join('\n') : null; s.isSame = ids !== null && ids === s.ids; s.ids = ids; const canGoBack = s.isIn && document.queryCommandEnabled('undo'); for (const by of all('.piu-iconbtn[data-does=undo]', field)) by.disabled = !canGoBack;
     look(field, fold, follow, hang); seat(field);
   };

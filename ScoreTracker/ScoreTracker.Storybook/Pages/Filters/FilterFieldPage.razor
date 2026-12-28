@@ -3,8 +3,11 @@
 .pg-write:not([data-map]){min-height:34rem}
 .pg-write>.piu-btn{justify-self:start}
 .pg-said{margin:0;font-size:var(--type-dense);line-height:1.4;color:var(--mix-ink-muted);overflow-wrap:anywhere}
-.pg-place{width:100%;min-height:19rem}
+.pg-place{width:100%;min-height:22rem}
+@@container stage (min-width:38rem){.pg-place{--list-from:12rem;--list-wide:24rem}}
 .pg-open{width:100%;min-height:var(--tall,19rem)}
+.pg-open .f-list{max-height:calc(var(--tall,19rem) - 6rem)}
+.pg-open .f-fields{height:calc(var(--tall,19rem) - 8rem)}
 .pg-layer{width:min(24.375rem,100cqi);height:32rem}
 .ex-phone:has(>.pg-layer),.ex-phone:has(>.in-mix>.pg-layer){padding:0}
 </style>
@@ -31,7 +34,7 @@
         <State Label="Levels"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Value="level between S20-" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
         <State Label="Many values, two of them taken"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Value="skill in ('Twists', 'Runs'" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
         <State Label="Names"><div class="pg-open" style="--tall:26rem"><FilterField Label="Filter charts" Value="song contains 'lo" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
-        <State Label="Numbers"><div class="pg-open"><FilterField Label="Filter charts" Value="bpm >= " Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="Numbers"><div class="pg-open" style="--tall:21rem"><FilterField Label="Filter charts" Value="bpm >= " Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
         <State Label="What comes next, for a finger"><div class="pg-open"><FilterField Label="Filter charts" Value="level = S20 " Ask="SampleHelp.AsIf(finger: true)" data-held="list" /></div></State>
         <State Label="After a press on a word"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Value="level = S20 and passed = false" Ask="SampleHelp.AsIf(new FilterPlace(8, 11))" data-held="list" /></div></State>
     </States>
@@ -47,10 +50,10 @@
 
 <Section Title="On a phone">
     <p>The first press on the filter lays it over the page, with the keyboard up. Close, Back and Escape lead back: what’s finished counts, and an end that isn’t goes.</p>
-    <Duo>
-        <Do Title="In the middle of it"><div class="ex-phone"><div class="pg-layer"><FilterField Label="Filter charts" Value="skill in ('Twists', 'Runs'" Ask="SampleHelp.AsIf(finger: true)" data-held="laid" /></div></div></Do>
-        <Do Title="With a map along"><div class="ex-phone"><div class="pg-layer"><FilterField Label="Which charts" Value="level between S20-S22 and " Ask="SampleHelp.AsIf(finger: true)" data-held="laid"><Along><LevelMap Mix="MixEnum.Phoenix2" Folders="SampleLevels.Of(MixEnum.Phoenix2)" Lit="SampleLevels.S(20, 22)" Slim="true" /></Along></FilterField></div></div></Do>
-    </Duo>
+    <States Min="400">
+        <State Label="In the middle of it"><div class="ex-phone"><div class="pg-layer"><FilterField Label="Filter charts" Value="skill in ('Twists', 'Runs'" Ask="SampleHelp.AsIf(finger: true)" data-held="laid" /></div></div></State>
+        <State Label="With a map along"><div class="ex-phone"><div class="pg-layer"><FilterField Label="Which charts" Value="level between S20-S22 and " Ask="SampleHelp.AsIf(finger: true)" data-held="laid"><Along><LevelMap Mix="MixEnum.Phoenix2" Folders="SampleLevels.Of(MixEnum.Phoenix2)" Lit="SampleLevels.S(20, 22)" Slim="true" /></Along></FilterField></div></div></State>
+    </States>
 </Section>
 
 <Section Title="Every state">

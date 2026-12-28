@@ -47,7 +47,7 @@ public sealed class FilterFieldTests : ComponentTestBase
         await AskAsync(field, "level between S20-S22 and skill = ", 34);
 
         var twists = field.Find("[role=listbox] > * [role=option][data-id=Twists]");
-        Assert.Equal("'Twists', You turn sideways, 104 charts", twists.GetAttribute("aria-label"));
+        Assert.Equal(("'Twists' 104 charts", "You turn sideways"), (AsRead(twists), twists.GetAttribute("aria-description")));
         Assert.Equal(("0 0 0", "'Twists' "), (twists.GetAttribute("data-takes"), twists.GetAttribute("data-writes")));
         Assert.Equal("combobox", field.Find("textarea").GetAttribute("role"));
         Assert.Equal(field.Find("[role=listbox]").Id, field.Find("textarea").GetAttribute("aria-controls"));
@@ -136,7 +136,7 @@ public sealed class FilterFieldTests : ComponentTestBase
 
         Assert.Equal(SampleFields.Skills.Select(skill => skill.Name), _asked[^1].Open);
         Assert.Equal(["Twists"], field.FindAll(".f-row[aria-checked=true]").Select(row => row.GetAttribute("data-id")));
-        Assert.Equal("1,896", field.Find(".f-row[data-id=Runs] .f-n").TextContent);
+        Assert.Equal("1,896", field.Find(".f-row[data-id=Runs] .f-n > b").TextContent);
         Assert.Equal("true", field.Find("[role=listbox]").GetAttribute("aria-multiselectable"));
         Assert.Equal(["and", "or"], field.FindAll(".f-head .f-join").Select(join => join.TextContent));
         await AskAsync(field, "skill in ('Twists'", 18);
@@ -217,7 +217,7 @@ public sealed class FilterFieldTests : ComponentTestBase
         Assert.Equal(new FilterPlace(8, 11), _asked[^1].Pressed);
         Assert.Equal([("level", "false"), ("=", "false"), ("S20", "true")], field.FindAll(".f-part[data-from]").Select(part => (part.TextContent, part.GetAttribute("aria-pressed"))));
         Assert.Equal("Take it out1,734", field.Find(".f-part[data-out]").TextContent);
-        Assert.Equal("S21, 14 charts", field.Find(".f-row[data-id='level S21']").GetAttribute("aria-label"));
+        Assert.Equal("S21 14 charts", AsRead(field.Find(".f-row[data-id='level S21']")));
         await AskAsync(field, "passed = false", 14, mended: -1);
         Assert.Equal("Without level = S20", field.Find(".f-did > p").TextContent);
     }
@@ -458,6 +458,8 @@ public sealed class FilterFieldTests : ComponentTestBase
         {
             Put = put ?? int.Parse(field.Find(".piu-filterfield").GetAttribute("data-puts")!), Number = ++_number, Text = text, Caret = caret, Wish = wish, Before = before, From = pressed?.From, To = pressed?.To, Keeps = keeps, Leaves = leaves, IsLaid = isLaid, Finger = finger, Mended = mended, Fields = fields
         });
+
+    private static string AsRead(IElement row) => string.Join(" ", row.Children.Select(part => part.TextContent.Trim()));
 
     private static Task LookAsync(IRenderedComponent<FilterField> field, string id) => field.Find(".piu-filterfield").TriggerEventAsync("onfilterasked", new FilterAskedEventArgs { Put = 1, Looks = id });
 

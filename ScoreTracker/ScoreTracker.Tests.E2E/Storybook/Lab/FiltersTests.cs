@@ -86,7 +86,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Expect(Text).ToHaveValueAsync("level ");
 
         await PressRowAsync("sign =", phone);
-        await Expect(Row("level S20")).ToHaveAttributeAsync("aria-label", "S20, 144 charts");
+        await Expect(Row("level S20")).ToHaveAccessibleNameAsync("S20 144 charts");
         await AssertNothingIsCoveredAsync();
         await PressRowAsync("level S20", phone);
 
