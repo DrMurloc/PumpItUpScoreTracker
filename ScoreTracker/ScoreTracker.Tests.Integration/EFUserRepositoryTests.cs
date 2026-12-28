@@ -358,6 +358,25 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     [InlineData(false)]
     [InlineData(true)]
     [Trait("Verifies", "ACCOUNT-014")]
+    public async Task ASaveThePlayerLeftOnceItWasWrittenIsThereForTheNextPageToo(bool hasSettingsAlready)
+    {
+        var userId = await _seed.SeedUserAsync();
+        if (hasSettingsAlready) await BuildRepository().SaveUserUiSetting(userId, "TierLists__Level", "20");
+        var memory = new MemoryCache(new MemoryCacheOptions());
+        var site = new EFUserRepository(_fixture.DbContextFactory, memory);
+        Assert.Equal(hasSettingsAlready ? 1 : 0, (await site.GetUserUiSettings(userId)).Count);
+        var left = new SqlWatch { AfterChange = _ => throw new CutOffException() };
+
+        await Record.ExceptionAsync(() =>
+            new EFUserRepository(left.On(_fixture), memory).SaveUserUiSetting(userId, "TierLists__Level", "21"));
+
+        Assert.Equal("21", (await site.GetUserUiSettings(userId))["TierLists__Level"]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "ACCOUNT-014")]
     public async Task SettingsSavedAtTheSameMomentAreAllKept(bool hasSettingsAlready)
     {
         var userId = await _seed.SeedUserAsync();

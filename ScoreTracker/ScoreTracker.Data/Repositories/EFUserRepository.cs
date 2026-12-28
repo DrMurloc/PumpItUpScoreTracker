@@ -382,20 +382,25 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        bool isKept;
-        do
+        try
         {
-            var stored = await StoredUiSettings(database, userId, cancellationToken);
-            var settings = ReadUiSettings(stored);
-            if (!change(settings)) return;
+            bool isKept;
+            do
+            {
+                var stored = await StoredUiSettings(database, userId, cancellationToken);
+                var settings = ReadUiSettings(stored);
+                if (!change(settings)) return;
 
-            var changed = JsonSerializer.Serialize(settings);
-            isKept = stored == null
-                ? await AddFirstUiSettings(database, userId, changed, cancellationToken)
-                : await ReplaceUiSettings(database, userId, stored, changed, cancellationToken);
-        } while (!isKept);
-
-        _cache.Remove(UiSettingsCacheKey(userId));
+                var changed = JsonSerializer.Serialize(settings);
+                isKept = stored == null
+                    ? await AddFirstUiSettings(database, userId, changed, cancellationToken)
+                    : await ReplaceUiSettings(database, userId, stored, changed, cancellationToken);
+            } while (!isKept);
+        }
+        finally
+        {
+            _cache.Remove(UiSettingsCacheKey(userId));
+        }
     }
 
     private static async Task<bool> AddFirstUiSettings(ChartAttemptDbContext database, Guid userId, string settings,
