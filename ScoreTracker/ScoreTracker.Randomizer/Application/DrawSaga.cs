@@ -23,6 +23,8 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<SetDrawCardStateCommand>,
         IRequestHandler<ClearVetoedCardsCommand, DrawDto>,
         IRequestHandler<AddChartToDrawCommand, DrawDto>,
+        IRequestHandler<KeepDrawCommand, DrawDto>,
+        IRequestHandler<MarkCardsCommand>,
         IRequestHandler<GetActiveDrawQuery, DrawDto?>,
         IRequestHandler<SaveTournamentRandomSettingsCommand>,
         IRequestHandler<DeleteTournamentRandomSettingsCommand>,
@@ -30,6 +32,7 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<PushDrawToDiscordCommand>
     {
         private const string SiteBase = "https://piuscores.arroweclip.se";
+        private const int MostOfWhosPlaying = 250;
 
         private readonly IDrawRepository _draws;
         private readonly IRandomizerRepository _settings;
@@ -125,6 +128,29 @@ namespace ScoreTracker.Randomizer.Application
             return result;
         }
 
+        public async Task<DrawDto> Handle(KeepDrawCommand request, CancellationToken cancellationToken)
+        {
+            if (!_currentUser.IsLoggedIn) throw new UserNotLoggedInException();
+
+            var whosPlaying = Written(request.WhosPlaying);
+            var draw = await _draws.Keep(_currentUser.User.Id, request.Draw, Written(request.Name),
+                whosPlaying?[..Math.Min(whosPlaying.Length, MostOfWhosPlaying)], cancellationToken);
+            await _mediator.Publish(new DrawUpdatedEvent(draw.Id, draw.Slug), cancellationToken);
+            return draw;
+        }
+
+        public async Task Handle(MarkCardsCommand request, CancellationToken cancellationToken)
+        {
+            var owner = await _draws.GetOwner(request.DrawId, cancellationToken)
+                        ?? throw new RandomizerException("This draw no longer exists.");
+            await EnsureCanOperateDraws(owner.TournamentId, cancellationToken);
+            if (owner.TournamentId == null && owner.UserId != _currentUser.User.Id)
+                throw new NotAuthorizedException("mark the cards of somebody else's draw");
+
+            await _draws.Mark(request.DrawId, request.Marks, cancellationToken);
+            await _mediator.Publish(new DrawUpdatedEvent(request.DrawId, owner.Slug), cancellationToken);
+        }
+
         public async Task<DrawDto?> Handle(GetActiveDrawQuery request, CancellationToken cancellationToken)
         {
             if (!_currentUser.IsLoggedIn) return null;
@@ -180,8 +206,8 @@ namespace ScoreTracker.Randomizer.Application
             IDictionary<Guid, Chart> charts)
         {
             var known = draw.Cards.Where(c => charts.ContainsKey(c.ChartId)).OrderBy(c => c.Order).ToArray();
-            var playing = known.Where(c => c.State != DrawCardState.Vetoed).ToArray();
-            var vetoed = known.Where(c => c.State == DrawCardState.Vetoed).ToArray();
+            var playing = known.Where(c => !c.State.IsVetoed()).ToArray();
+            var vetoed = known.Where(c => c.State.IsVetoed()).ToArray();
 
             var blocks = new List<IRichBotBlock>();
             blocks.AddRange(playing.Select(card =>
@@ -213,6 +239,11 @@ namespace ScoreTracker.Randomizer.Application
                 $"#MIX|{draw.Mix}# {draw.Mix.GetName()} · Chart Randomizer",
                 draw.Mix.GetAccentColor(),
                 new[] { new RichBotLink("Spectate live", new Uri($"{SiteBase}/Randomizer/Live/{draw.Slug}")) });
+        }
+
+        private static string? Written(string? words)
+        {
+            return string.IsNullOrWhiteSpace(words) ? null : words.Trim();
         }
 
         private async Task<DrawDto> AuthorizeDraw(Guid drawId, CancellationToken cancellationToken)
