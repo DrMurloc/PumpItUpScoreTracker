@@ -33,8 +33,8 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         """;
 
     private const string TheServersOwnPartsTakeOver = """
-        async () => {
-          const page = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+        text => {
+          const page = new DOMParser().parseFromString(text, 'text/html');
           for (const id of ['sky', 'strip']) document.getElementById(id).replaceWith(document.adoptNode(page.getElementById(id)));
         }
         """;
@@ -304,7 +304,8 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         await MoveToBarAsync(12);
         await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[12].Words);
 
-        await Page.EvaluateAsync(TheServersOwnPartsTakeOver);
+        var again = await Page.APIRequest.GetAsync(Page.Url);
+        await Page.EvaluateAsync(TheServersOwnPartsTakeOver, await again.TextAsync());
         await MoveToBarAsync(8);
         await MoveToBarAsync(5);
         await Page.Mouse.UpAsync();
