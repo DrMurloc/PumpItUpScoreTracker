@@ -54,6 +54,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
             _sessions.Add(session);
         }
 
+        await fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 15_000 + Sessions * 10, singlesLevel: 1);
         _browser = await fixture.NewBrowserContextAsync(MixEnum.Phoenix2);
         _page = await _browser.NewPageAsync();
     }

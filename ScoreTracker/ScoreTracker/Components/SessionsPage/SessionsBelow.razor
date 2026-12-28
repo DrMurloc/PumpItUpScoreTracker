@@ -8,7 +8,7 @@
     <SessionsBuiltOn Answers="Answers" OnStory="OnStory" />
     @if (Answers.Offer is { } standing)
     {
-        <HardmodeOffer Standing="standing" />
+        <HardmodeOffer Standing="standing" Player="Answers.Player.Id" />
     }
     <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="Plays" PickedChanged="OnPlays" />
     <SessionsSums Answers="Answers" />

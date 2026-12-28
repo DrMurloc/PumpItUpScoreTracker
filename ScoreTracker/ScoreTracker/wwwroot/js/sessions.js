@@ -1,5 +1,5 @@
 (() => {
-  const page = document.querySelector('.sn-page'), TOP = '[data-sn-top]', FIRST = '[data-sn-first]', STRIP = '.piu-strip', PLAY = '[data-sn-play]', STOP = '[data-sn-stop]', PLAYS = '[data-sn-plays]', CARD = '.piu-sessioncard', TOWER = '.piu-skyline button.tower', ASKS = `${TOWER}, .sn-tile, .piu-built`, STORY = '[data-sn-story]';
+  const page = document.querySelector('.sn-page'), TOP = '[data-sn-top]', FIRST = '[data-sn-first]', STRIP = '.piu-strip', PLAY = '[data-sn-play]', STOP = '[data-sn-stop]', PLAYS = '[data-sn-plays]', OFFER = '[data-sn-offer]', CARD = '.piu-sessioncard', TOWER = '.piu-skyline button.tower', ASKS = `${TOWER}, .sn-tile, .piu-built`, STORY = '[data-sn-story]';
   const FASTEST = 70, SLOWEST = 260, ALL_OF_IT = 4200, A_LOOK_AT_THE_LAST = 1200;
   const OPTIONS = 'options', here = new URL(location.href); if (here.searchParams.has(OPTIONS)) { here.searchParams.delete(OPTIONS); history.replaceState(history.state, '', here); }
   const topOf = part => part.closest(TOP), skyOf = strip => document.getElementById(strip.dataset.moves), shownIn = strip => +strip.dataset.holds, listOf = (part, name) => JSON.parse(part.dataset[name]);
@@ -62,7 +62,7 @@
   });
   addEventListener('popstate', () => {
     const strip = page.querySelector(`[data-sn-live] ${STRIP}`); if (!strip) return; const ids = listOf(topOf(strip), 'snSessions'), id = new URLSearchParams(location.search).get('session'), at = id ? ids.indexOf(id) : ids.length - 1;
-    if (at >= 0 && at !== shownIn(strip)) PIU.lights.pick(strip, at);
+    if (at < 0) location.reload(); else if (at !== shownIn(strip)) PIU.lights.pick(strip, at);
   });
 
   const COUNT = 'data-sn-count', EASES = 130, NUMBER = /\d(?:[\d.,\s\u2019]*\d)?/, rolling = new WeakMap(), digitsOf = number => number.split('.')[1]?.length ?? 0;
@@ -88,10 +88,14 @@
     if (run && isPressed) { isPressed = false; scrollTo({ top: 0, behavior: motion() }); }
   };
 
+  const takeOver = first => {
+    stop(); const down = scrollY; first.remove(); queueMicrotask(() => { if (scrollY !== down) scrollTo({ top: down, behavior: 'instant' }); });
+    const offer = page.querySelector(OFFER); if (offer && PIU.kept(offer.dataset.remember) === 'closed') offer.querySelector('[data-remove]').click();
+  };
   new MutationObserver(seen => {
     goOnReading(); atTheImport();
     for (const { type, target, attributeName, oldValue } of seen) if (type === 'attributes' && attributeName === COUNT) roll(target, oldValue);
-    const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) { stop(); const down = scrollY; first.remove(); queueMicrotask(() => { if (scrollY !== down) scrollTo({ top: down, behavior: 'instant' }); }); }
+    const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) takeOver(first);
     for (const { type, target, attributeName } of seen) if (type === 'attributes' && attributeName === 'data-holds' && target.matches(STRIP)) { stop(); follow(target, +target.querySelector('input').value); }
   }).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-holds', COUNT], attributeOldValue: true });
 })();

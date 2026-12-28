@@ -347,12 +347,12 @@ public sealed class E2ESeedData
                 cancellationToken);
     }
 
-    public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility,
+    public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility, double singlesLevel = 21.5,
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[PlayerStats] ([UserId], [MixId], [TotalRating], [SkillRating], [SinglesRating], [DoublesRating], [CoOpRating], [AverageSkillScore], [ClearCount], [HighestLevel], [CompetitiveLevel], [SinglesCompetitiveLevel], [DoublesCompetitiveLevel]) VALUES ({userId}, {MixIds.For(mix)}, {(int)pumbility}, {pumbility}, {pumbility}, {0}, {0}, {985_000}, {20}, {22}, {21.5}, {21.5}, {0})",
+            $"INSERT INTO [scores].[PlayerStats] ([UserId], [MixId], [TotalRating], [SkillRating], [SinglesRating], [DoublesRating], [CoOpRating], [AverageSkillScore], [ClearCount], [HighestLevel], [CompetitiveLevel], [SinglesCompetitiveLevel], [DoublesCompetitiveLevel]) VALUES ({userId}, {MixIds.For(mix)}, {(int)pumbility}, {pumbility}, {pumbility}, {0}, {0}, {985_000}, {20}, {22}, {singlesLevel}, {singlesLevel}, {0})",
             cancellationToken);
     }
 
