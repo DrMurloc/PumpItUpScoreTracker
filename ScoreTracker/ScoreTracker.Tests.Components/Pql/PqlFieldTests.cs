@@ -63,6 +63,19 @@ public sealed class PqlFieldTests : PqlTestBase
         Assert.Equal(["s20-22 ", "level between S20-S22 "], texts);
     }
 
+    [Fact]
+    [Trait("Verifies", "PQL-017")]
+    public void AnotherMixIsAskedAnew()
+    {
+        var field = Field("level = S20");
+        Asked.Clear();
+
+        field.SetParametersAndRender(asks => asks.Add(f => f.Mix, MixEnum.Rise));
+
+        Assert.Contains(Asked, asked => asked is { Mix: MixEnum.Rise, Text: "level = S20" });
+        Assert.DoesNotContain(Asked, asked => asked.Mix != MixEnum.Rise);
+    }
+
     private static async Task<IRenderedComponent<HowToFilter>> OpenTheGuideAsync(IRenderedComponent<PqlField> field)
     {
         var guide = field.FindComponent<HowToFilter>();
@@ -80,6 +93,7 @@ public sealed class PqlFieldTests : PqlTestBase
 
         var guide = await OpenTheGuideAsync(field);
 
+        Assert.Equal(17, guide.FindAll(".pql-guide .pql-play ~ section .pql-try").Count);
         var tries = guide.FindAll(".pql-try").Select(one => (one.QuerySelector("code")!.TextContent,
             one.QuerySelector(".n")!.TextContent, one.QuerySelector(".says")!.TextContent)).ToArray();
         Assert.Equal(17, tries.Length);

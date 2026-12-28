@@ -1,54 +1,56 @@
 @inject IMediator Mediator
 
-<Dialog Id="@Id" Title="@L["How to filter"]" Size="ScoreTracker.Components.Size.Large" Load="@(_looks.Count == 0 ? Load.First : Load.Ready)" OpenChanged="OpenedAsync" class="piu-dialog pql-guide">
+<Dialog Id="@Id" Title="@L["How to filter"]" Size="ScoreTracker.Components.Size.Large" Load="@(_looks.Count == 0 ? Load.First : Load.Ready)" OpenChanged="OpenedAsync">
     <PqlStyles />
-    <div class="pql-play">
-        <FilterField Value="@_play" ValueChanged="Play" Ask="AskAsync" Label="@L["Try a filter"]" InFlow="true">
-            <End><Button Size="ScoreTracker.Components.Size.Small" Icon="IconName.Add" ClosesDialog="true" OnClick="() => OnAdd.InvokeAsync(_play)">@L["Add to mine"]</Button></End>
-        </FilterField>
-    </div>
-    <section>
-        <h3>@L["Press one to try it"]</h3>
-        <div class="pql-tries">
-            @foreach (var (filter, says) in Lines)
-            {
-                @Try(filter, says)
-            }
+    <div class="pql-guide">
+        <div class="pql-play">
+            <FilterField Value="@_play" ValueChanged="Play" Ask="AskAsync" Label="@L["Try a filter"]" InFlow="true">
+                <End><Button Size="ScoreTracker.Components.Size.Small" Icon="IconName.Add" ClosesDialog="true" OnClick="() => OnAdd.InvokeAsync(_play)">@L["Add to mine"]</Button></End>
+            </FilterField>
         </div>
-    </section>
-    <section>
-        <h3>@L["What may surprise you"]</h3>
-        @foreach (var surprise in Surprises.Where(surprise => UserId != null || !surprise.IsAboutYou))
-        {
-            <div class="pql-odd">
-                <b>@Colored(PqlSentence.Of(surprise.Title))</b>
-                <p>@Colored(PqlSentence.Of(surprise.Says))</p>
-                <div class="pql-tries">
-                    @foreach (var (filter, says) in surprise.Tries)
-                    {
-                        @Try(filter, says)
-                    }
-                </div>
+        <section>
+            <h3>@L["Press one to try it"]</h3>
+            <div class="pql-tries">
+                @foreach (var (filter, says) in Lines)
+                {
+                    @Try(filter, says)
+                }
             </div>
-        }
-    </section>
-    <section class="pql-desk">
-        <h3>@L["Keys"]</h3>
-        <dl class="pql-keys">
-            @foreach (var (keys, does) in Keys)
+        </section>
+        <section>
+            <h3>@L["What may surprise you"]</h3>
+            @foreach (var surprise in Surprises.Where(surprise => UserId != null || !surprise.IsAboutYou))
             {
-                <div><dt>@foreach (var key in keys) {<kbd class="piu-key">@key</kbd>}</dt><dd>@does</dd></div>
+                <div class="pql-odd">
+                    <b>@Colored(PqlSentence.Of(surprise.Title))</b>
+                    <p>@Colored(PqlSentence.Of(surprise.Says))</p>
+                    <div class="pql-tries">
+                        @foreach (var (filter, says) in surprise.Tries)
+                        {
+                            @Try(filter, says)
+                        }
+                    </div>
+                </div>
             }
-        </dl>
-    </section>
-    <section class="pql-thumb">
-        <h3>@L["With your thumb"]</h3>
-        <dl class="pql-keys">
-            <div><dt><b>@L["Press a word"]</b></dt><dd>@L["to see what else could stand there"]</dd></div>
-            <div><dt><Icon Name="IconName.Undo" Label="@L["One step back"]" /></dt><dd>@L["takes back one step"]</dd></div>
-            <div><dt><b>@L["Close"]</b></dt><dd>@L["or your phone’s Back leaves it, with what’s finished"]</dd></div>
-        </dl>
-    </section>
+        </section>
+        <section class="pql-desk">
+            <h3>@L["Keys"]</h3>
+            <dl class="pql-keys">
+                @foreach (var (keys, does) in Keys)
+                {
+                    <div><dt>@foreach (var key in keys) {<kbd class="piu-key">@key</kbd>}</dt><dd>@does</dd></div>
+                }
+            </dl>
+        </section>
+        <section class="pql-thumb">
+            <h3>@L["With your thumb"]</h3>
+            <dl class="pql-keys">
+                <div><dt><b>@L["Press a word"]</b></dt><dd>@L["to see what else could stand there"]</dd></div>
+                <div><dt><Icon Name="IconName.Undo" Label="@L["One step back"]" /></dt><dd>@L["takes back one step"]</dd></div>
+                <div><dt><b>@L["Close"]</b></dt><dd>@L["or your phone’s Back leaves it, with what’s finished"]</dd></div>
+            </dl>
+        </section>
+    </div>
 </Dialog>
 
 @code {

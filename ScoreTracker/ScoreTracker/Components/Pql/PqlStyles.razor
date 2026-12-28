@@ -10,7 +10,8 @@
     .pql-guide code > [data-side=double] { color: var(--q-d); }
     .pql-guide code > [data-side=coop] { color: var(--q-coop); }
 
-    .pql-guide .pql-play { padding-bottom: .25rem; }
+    .pql-guide .pql-play { margin-top: -1rem; padding-block: 1rem .5rem; background: var(--mix-surface); }
+    @@media (min-height: 30rem) { .pql-guide .pql-play:not(:has([data-laid])) { position: sticky; top: -1rem; z-index: var(--layer-sticky); } }
     .pql-guide .pql-play .f-end > .piu-btn { min-height: 2.25rem; }
     .pql-guide section { display: grid; gap: .5rem; padding-top: 1.5rem; }
     .pql-guide h3 { margin: 0; font: 600 var(--type-lead)/1.2 var(--font-display); }

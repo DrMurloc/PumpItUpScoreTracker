@@ -1,6 +1,6 @@
 @inject IMediator Mediator
 
-<FilterField @ref="_field" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
+<FilterField @key="(Mix, UserId)" @ref="_field" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
              Along="Along" End="End" OnRun="OnRun" OnLook="OnLook" />
 <HowToFilter Id="@_guide" Mix="Mix" UserId="UserId" OnAdd="AddAsync" />
 
