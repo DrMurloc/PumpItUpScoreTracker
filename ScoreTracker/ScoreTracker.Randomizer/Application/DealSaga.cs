@@ -15,6 +15,7 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<DealDrawQuery, OpenDraw>,
         IRequestHandler<DealCardQuery, DealtCard?>,
         IRequestHandler<GetNextDealQuery, NextDeal>,
+        IRequestHandler<LayInOrderQuery, OpenDraw>,
         IRequestHandler<GetPlanFromSettingsQuery, DrawPlan>,
         IRequestHandler<GetDrawWithPlanQuery, DrawDto>
     {
@@ -54,6 +55,12 @@ namespace ScoreTracker.Randomizer.Application
             foreach (var part in survey.Parts)
                 buckets.Add(await Say(table, part, comes.GetValueOrDefault(part.Number), cancellationToken));
             return new NextDeal(buckets, survey.IsTheWholeDraw, _dealer.FaceDown(table, survey));
+        }
+
+        public async Task<OpenDraw> Handle(LayInOrderQuery request, CancellationToken cancellationToken)
+        {
+            var found = await Find(request.Draw, cancellationToken);
+            return _dealer.LayInOrder(await Lay(request.Draw, found, cancellationToken));
         }
 
         public Task<DrawPlan> Handle(GetPlanFromSettingsQuery request, CancellationToken cancellationToken)
@@ -170,7 +177,7 @@ namespace ScoreTracker.Randomizer.Application
             var filter = pile.Bucket.Filter;
             var help = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter), cancellationToken);
             var ways = help.Conditions
-                .Where(condition => pile.Levels.Count == 0 || !FilterSense.IsAboutLevels(condition.Means))
+                .Where(condition => pile.Levels.Count == 0 || !condition.Means.IsAboutLevels)
                 .Select(condition => new HelpfulChange(HelpfulChangeKind.WithoutACondition, condition.Without, 0, [],
                     condition)).ToList();
             if (noneLeft.Count > 0 && noneLeft.Count < pile.Levels.Count)

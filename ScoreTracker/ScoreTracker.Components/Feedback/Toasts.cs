@@ -44,6 +44,14 @@ public sealed class Toasts(IJSRuntime page, IStringLocalizer L, ILogger<Toasts> 
     [Says("The same, with a link.")]
     public void Go(string words, string label, string href) => Show(new Message(words, IconName.Good, Tone.Good) { Label = label, Href = href });
 
+    [Says("Something to know that’s neither done nor wrong. With `act`, a button of the page’s own: “Redo”. Call what you get to take the message away.")]
+    public Action Tell(string words, string? label = null, Func<Task>? act = null)
+    {
+        var id = act == null ? 0 : Keep(new Act(words, SaysNothing(act)));
+        Show(new Message(words, IconName.Info) { Label = label, Does = nameof(Presses.TryAgain), Act = id });
+        return () => _saying = TakeAwayAsync(id, _saying);
+    }
+
     [Says("Something went wrong. Stays until it’s closed. With `again`, a “Try again” button. When that fails too, the same message comes again.")]
     public void Fail(string words, Func<Task>? again = null) => Fail(words, again, []);
 

@@ -129,6 +129,24 @@ public sealed class ToastsTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "LIB-011")]
+    public async Task WhatIsNeitherDoneNorWrongIsToldAndCanHaveAButtonOfThePages()
+    {
+        const string goes = "PIU.untoast";
+        JSInterop.SetupVoid(goes, _ => true).SetVoidResult();
+        var again = 0;
+        var takeAway = Toasts.Tell("Undone", "Redo", () => Task.FromResult(again++));
+        Toasts.Tell("No other chart fits here.");
+        Assert.Equal([("Undone", "Redo", 8000), ("No other chart fits here.", null, 8000)], Shown.Select(said => (said.Words, said.Label, said.Lasts)));
+        Assert.DoesNotContain(Shown, said => said.Tone is "ok" or "danger");
+
+        takeAway();
+        Assert.Equal([Shown[0].Act], JSInterop.Invocations[goes].Select(call => (int)call.Arguments[0]!));
+        await PressAsync("TryAgain", Shown[0].Act);
+        Assert.Equal((1, 2), (again, Shown.Length));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-011")]
     public async Task OneWhoseMessageHasGoneIsNotCountedWithTheNext()
     {
         var back = 0;

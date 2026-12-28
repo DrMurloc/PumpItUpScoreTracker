@@ -1,0 +1,73 @@
+<section class="rz-bucket" data-bucket="@Bucket.Number" data-rz-lit="@Mark(IsOnBoard)" aria-label="@Words.Aloud(Bucket, Next.OnTop.Count)">
+    <div class="bar">
+        <button type="button" class="many" popovertarget="@Many" aria-expanded="false" aria-label="@L[Bucket.Cards == 1 ? "{0} card. Change how many" : "{0} cards. Change how many", Bucket.Cards]">@Bucket.Cards</button>
+        <button type="button" class="what" aria-expanded="@(IsOpen ? "true" : "false")" aria-label="@L["{0}. Change it", Words.Aloud(Bucket, Next.OnTop.Count)]" @onclick="OnPress">
+            <b class="many">@Bucket.Cards</b>
+            <span class="says">
+                <span class="which"><span class="from">@L["Randomizer: from"]</span><LevelSpan Mix="Mix" Levels="Reading.Levels" Of="Folders" /></span>
+                @if (Also.Length > 0)
+                {
+                    <span class="also">@Also</span>
+                }
+            </span>
+        </button>
+        <button type="button" class="pool" commandfor="@ChartsOfABucket.Name" command="show-modal" aria-label="@L[Next.Charts == 1 ? "See the {0} chart" : "See the {0} charts", Next.Charts.ToString("N0")]" data-few="@Mark(Next.Missing > 0)" @onclick="OnCharts">
+            @if (Looked is { } looked)
+            {
+                <s>@Next.Charts.ToString("N0")</s><Icon Name="IconName.On" /><b class="then">@looked.ToString("N0")</b>
+            }
+            else
+            {
+                <b>@Next.Charts.ToString("N0")</b>
+            }
+            <span class="word">@Unit</span>
+        </button>
+    </div>
+    <Popover id="@Many" Label="@L["How many cards"]">
+        <div class="rz-howmany">
+            <div class="rz-number"><NumberField T="int" Label="@L["Cards"]" Value="Bucket.Cards" Min="1" Max="DrawBucket.MostCards" Buttons="true" Quick="Usual" ValueChanged="cards => cards == null ? Task.CompletedTask : OnNumber.InvokeAsync(cards.Value)" /></div>
+            <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Delete" OnClick="OnTakeOut" popovertarget="@Many" popovertargetaction="hide">@L["Take this bucket out"]</Button>
+        </div>
+    </Popover>
+    @ChildContent
+</section>
+
+@code {
+    private static readonly int[] Usual = [1, 2, 3, 4, 5, 7];
+
+    [Parameter] [EditorRequired] public DrawBucket Bucket { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public NextOfBucket Next { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FilterReading Reading { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyCollection<Folder> Folders { get; set; } = [];
+
+    [Parameter] public bool IsOnBoard { get; set; }
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public int? Looked { get; set; }
+
+    [Parameter] public EventCallback OnPress { get; set; }
+
+    [Parameter] public EventCallback OnCharts { get; set; }
+
+    [Parameter] public EventCallback<int> OnNumber { get; set; }
+
+    [Parameter] public EventCallback OnTakeOut { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Many => $"rz-many-{Bucket.Number}";
+
+    private string Also => string.Join(", ", new[] { Words.Also(Bucket), Words.Kept(Next.OnTop.Count) }.Where(words => !string.IsNullOrEmpty(words)));
+
+    private string Unit => L[(Looked ?? Next.Charts) == 1 ? "{0} chart" : "{0} charts", ""].Value.Trim();
+
+    private static string? Mark(bool isOn) => isOn ? "" : null;
+}

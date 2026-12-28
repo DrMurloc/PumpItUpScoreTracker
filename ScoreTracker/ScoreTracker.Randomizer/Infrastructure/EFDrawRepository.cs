@@ -151,7 +151,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
         }
 
         public async Task<DrawDto> Keep(Guid userId, OpenDraw draw, string? name, string? whosPlaying,
-            CancellationToken cancellationToken)
+            Guid? slugOfAFirstOne, CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var (mix, plan, now) = (draw.Mix.ToString(), PlanJson.Write(draw.Plan), clock.Now);
@@ -172,7 +172,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
                 BEGIN
                     SET @draw = NEWID();
                     INSERT INTO scores.RandomizerDraw (Id, UserId, Slug, Mix, [Plan], Name, WhosPlaying, CreatedAt, UpdatedAt)
-                    VALUES (@draw, {userId}, NEWID(), {mix}, {plan}, {name}, {whosPlaying}, {now}, {now});
+                    VALUES (@draw, {userId}, {slugOfAFirstOne ?? Guid.NewGuid()}, {mix}, {plan}, {name}, {whosPlaying}, {now}, {now});
                 END
 
                 DECLARE @cards TABLE (PullId uniqueidentifier PRIMARY KEY, ChartId uniqueidentifier, [Order] int,

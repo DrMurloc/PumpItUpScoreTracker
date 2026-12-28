@@ -1,0 +1,875 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject IDateTimeOffsetAccessor Clock
+@inject Toasts Toasts
+@inject IJSRuntime Browser
+
+@{ var number = Board.Number; }
+
+<div @ref="_root" class="rz" data-settles data-form="@Form" data-rz-folded="@Mark(_map == Map.Folded)" data-rz-look="@(IsTable ? "row" : "tile")" data-rz-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)">
+    <PageFrame>
+        <div class="rz-head">@Head(new DrawHead(_words.Rules(Now.Draw.Plan), Now.AsItWasDealt(), InLines, OfTheDraw))</div>
+        <Dock>
+            <Main>
+                <div class="rz-deck">
+                    <section class="rz-board" aria-label="@L["Which charts, and how many"]">
+                        <button type="button" class="rz-grip" aria-label="@L["Close"]" @onclick="CloseTheBoard"><i></i></button>
+                        <div class="rz-filter">
+                            <PqlField @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Which charts"]" Value="@Now.TextOf(Board)" ValueChanged="text => Write(number, text)" OnHelp="help => InTurnAsync(() => HearAsync(number, help))" OnRun="RanAsync" OnLook="LookAsync"
+                                      Bare="true" CameByLink="CameByLink" Action="@(charts => L[charts == 1 ? "Use {0} chart" : "Use {0} charts", charts.ToString("N0")])">
+                                <Along>@Hint@TheMap(slim: true)</Along>
+                            </PqlField>
+                        </div>
+                        @Hint
+                        <button type="button" class="rz-levels" aria-label="@L[Reading.Count == 1 ? "{0} chart. Show the levels" : "{0} charts. Show the levels", Reading.Count.ToString("N0")]" @onclick="OpenTheBoard"><Icon Name="IconName.Graph" /><b>@Reading.Count.ToString("N0")</b></button>
+                        <button type="button" class="rz-levels" data-shuts @onclick="CloseTheBoard"><Icon Name="IconName.Expand" /><span>@L["Close"]</span></button>
+                        <div class="rz-map">@TheMap(slim: false)</div>
+                        <button type="button" class="rz-fold" aria-expanded="@(_map == Map.Folded ? "false" : "true")" @onclick="FoldTheMap"><Icon Name="IconName.Expand" /><span>@L["Levels"]</span></button>
+                    </section>
+                    <div class="rz-offer" role="status">
+                        @if (_offer is { } offer)
+                        {
+                            <button type="button" aria-label="@offer.Aloud" @onclick="TakeTheOfferAsync"><Icon Name="offer.Icon" /><span>@offer.Words</span></button>
+                        }
+                    </div>
+                    <div class="rz-go">
+                        <IconButton Icon="IconName.Undo" Label="@L["Undo"]" Kind="Kind.Secondary" ShowsName="false" OnClick="GoBackAsync" aria-disabled="@(_steps.CanGoBack(Now) ? null : "true")" />
+                        <div class="rz-number" data-several="@Mark(Several)" data-bin="@Mark(Several && Board.Cards == 1)">
+                            <NumberField @key="number" T="int" Label="@(Several ? L["Cards from {0}", _words.LevelsOf(Board)] : L["Cards"])" Value="Board.Cards" Min="1" Max="DrawBucket.MostCards" Buttons="true" Unit="@(Several ? L["of {0}", Now.Draw.Plan.Buckets.Sum(bucket => bucket.Cards)].Value : null)" ValueChanged="cards => NumberAsync(number, cards)" />
+                            @if (Several && Board.Cards == 1)
+                            {
+                                <span class="bin"><IconButton Icon="IconName.Delete" Label="@L["Take this bucket out"]" ShowsName="false" Size="LibrarySize.Small" OnClick="() => TakeOutBucketAsync(number)" /></span>
+                            }
+                        </div>
+                        <div class="rz-draw">
+                            @{ var (whole, inShort) = _words.Draw(Now); }
+                            <Button Kind="Kind.Primary" Icon="IconName.Shuffle" OnClick="DrawAsync" aria-label="@whole" aria-disabled="@(MayDraw ? null : "true")"><span class="whole">@whole</span><span class="short">@inShort</span></Button>
+                        </div>
+                    </div>
+                </div>
+            </Main>
+        </Dock>
+        <div class="rz-cards">
+            @if (Several)
+            {
+                <div class="rz-rows" role="group" aria-label="@L["Randomizer: Buckets"]">
+                    @foreach (var bucket in Now.Draw.Plan.Buckets)
+                    {
+                        var next = Now.NextOf(bucket.Number);
+                        <BucketRow @key="bucket.Number" Bucket="bucket" Next="next" Reading="Readings[bucket.Filter]" Words="_words" Mix="Mix" Folders="Readings.Folders" IsOnBoard="bucket.Number == number" IsOpen="bucket.Number == number && _map == Map.Whole" Looked="@(bucket.Number == number ? _looked?.Count : null)"
+                                   OnPress="() => PressAsync(bucket.Number)" OnCharts="() => _chartsOf = bucket.Number" OnNumber="cards => NumberAsync(bucket.Number, cards)" OnTakeOut="() => TakeOutBucketAsync(bucket.Number)">
+                            <TooFew Bucket="bucket" Next="next" Words="_words" OnWay="way => TakeTheWayAsync(bucket.Number, way)" OnFewer="cards => NumberAsync(bucket.Number, cards)" />
+                        </BucketRow>
+                    }
+                </div>
+            }
+            else
+            {
+                <TooFew Bucket="Board" Next="Now.Next.Buckets[0]" Words="_words" OnWay="way => TakeTheWayAsync(number, way)" OnFewer="cards => NumberAsync(number, cards)" />
+            }
+            <ol class="rz-line" aria-label="@L["The draw, in the order of play"]" data-of="@Now.Draw.Cards.Count">
+                @foreach (var (spot, at) in Line().Select((spot, at) => (spot, at)))
+                {
+                    @if (spot is { Card: { } card, Chart: { } chart })
+                    {
+                        <DrawnChart @key="card.Id" Chart="chart" Mix="Mix" Density="Density" Number="at + 1" Note="@_words.FactsOf(chart.Song)" Stays="@(card.IsPicked ? CardStay.Picked : card.IsKept ? CardStay.Kept : CardStay.No)" SteppedBack="Now.Next.StepsBack(card.Id)" Turns="@(_turns.TryGetValue(card.Id, out var turn) ? turn : null)"
+                                    Opens="@MenuOf(card.Id)" OnMenu="() => _asked = card.Id" OnOpen="Show" data-card="@card.Id" data-in="@card.Bucket" />
+                    }
+                    else if (spot.Down is { } down)
+                    {
+                        <DrawnChart @key="down" Mix="Mix" Density="Density" Number="at + 1" OnPress="() => TurnOverAsync(down)" data-in="@down.Bucket" />
+                    }
+                }
+                <li class="rz-more" @key="@("more")">
+                    @if (Now.Next.Buckets.Any(bucket => bucket is { Missing: 0, Mistake: null, Charts: > 0 }))
+                    {
+                        @if (Several)
+                        {
+                            <button type="button" popovertarget="rz-from" aria-expanded="false"><Icon Name="IconName.Add" /><span>@L["One more"]</span></button>
+                        }
+                        else
+                        {
+                            <button type="button" @onclick="() => OneMoreAsync(number)"><Icon Name="IconName.Add" /><span>@L["One more"]</span></button>
+                        }
+                    }
+                    <button type="button" commandfor="@AddAChart.Name" command="show-modal"><Icon Name="IconName.Add" /><span>@L["Add a chart"]</span></button>
+                </li>
+            </ol>
+        </div>
+        @if (Several)
+        {
+            <Popover id="rz-from" Label="@L["One more, from which bucket"]" Title="@L["One more from"]">
+                <div class="rz-from">
+                    @foreach (var bucket in Now.Draw.Plan.Buckets)
+                    {
+                        <button type="button" @key="bucket.Number" popovertarget="rz-from" popovertargetaction="hide" @onclick="() => OneMoreAsync(bucket.Number)"><LevelSpan Mix="Mix" Levels="Readings[bucket.Filter].Levels" Of="Readings.Folders" />@if (_words.Also(bucket) is { Length: > 0 } also) {<span>@also</span>}</button>
+                    }
+                </div>
+            </Popover>
+        }
+        @if (_asked is { } asked && Now.Draw.Cards.FirstOrDefault(card => card.Id == asked) is { } itself && Charts.TryGetValue(itself.ChartId, out var its))
+        {
+            var order = Now.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).ToList();
+            <CardMenu @key="asked" Id="@MenuOf(asked)" Card="itself" Chart="its" Mix="Mix" Facts="@_words.FactsOf(its.Song)" Place="order.IndexOf(itself)" Of="order.Count" MayGo="MayGo(itself)" HasScores="UserId != null"
+                      OnSwap="() => SwapAsync(asked)" OnKeep="() => KeepAsync(asked)" OnTakeOut="() => TakeOutAsync(asked)" OnMove="place => MoveAsync(asked, place)" />
+        }
+        @{ var pool = Now.Draw.Plan.Find(_chartsOf) ?? Board; }
+        <ChartsOfABucket Bucket="pool" Next="Now.NextOf(pool.Number)" Reading="Readings[pool.Filter]" Words="_words" Mix="Mix" UserId="UserId" OnClosed="() => _chartsOf = null" />
+        <AddAChart Charts="Charts" Taken="Now.Draw.Cards.Select(card => card.ChartId).ToHashSet()" Words="_words" Mix="Mix" OnPick="AddAsync" />
+        <LastDraws Draws="_steps.Earlier(Now)" Charts="Charts" Readings="Readings" Words="_words" Mix="Mix" OnPick="GoBackToAsync" />
+        <DealingRules Plan="Now.Draw.Plan" OnOrder="OrderAsync" OnPlan="RuleAsync" />
+        <p class="piu-hide" role="status">@_aloud</p>
+    </PageFrame>
+</div>
+
+<ChartDetailsDialog @bind-Visible="_isShowing" Chart="_shown" Mix="Mix"></ChartDetailsDialog>
+
+@code {
+    private const string Script = "./js/chart-randomizer.js";
+    private const int UsualFrom = 20;
+    private const int UsualTo = 22;
+    private const int ManyLevels = 3;
+
+    private static readonly TimeSpan HalfASecond = TimeSpan.FromSeconds(.5);
+    private static readonly TimeSpan AnOfferStands = TimeSpan.FromSeconds(8);
+
+    private readonly SemaphoreSlim _turn = new(1);
+    private readonly DrawSteps _steps = new();
+
+    private ElementReference _root;
+    private PqlField _field = null!;
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<TheDraw>? _self;
+
+    private OpenedDraw _opened = null!;
+    private OpenDraw _told = null!;
+    private DrawWords _words = null!;
+    private FilterReading? _typed;
+    private FilterReading? _looked;
+    private Map _map;
+    private Map _rest;
+    private bool _isNew;
+    private Offer? _offer;
+    private Action? _closeMessage;
+    private string _filterAtStart = "";
+    private string? _aloud;
+    private Guid? _asked;
+    private int? _chartsOf;
+    private Chart? _shown;
+    private bool _isShowing;
+    private bool _isGone;
+    private bool _isAtADesk;
+    private DateTimeOffset _drewAt;
+    private Dictionary<Guid, int> _turns = [];
+
+    [Parameter] [EditorRequired] public OpenedDraw Opens { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public RenderFragment<DrawHead> Head { get; set; } = null!;
+
+    [Parameter] public UiDensity Density { get; set; } = UiDensity.Compact;
+
+    [Parameter] public bool CameByLink { get; set; }
+
+    [Parameter] public EventCallback<OpenDraw> OnChanged { get; set; }
+
+    private enum Map
+    {
+        Folded,
+        AtHand,
+        Whole
+    }
+
+    private sealed record Offer(IconName Icon, string Words, string Aloud, Func<Task> Runs, bool IsForAll = false);
+
+    private sealed record Spot(OpenCard? Card, Chart? Chart, FaceDownCard? Down);
+
+    private MixEnum Mix => _opened.Mix;
+
+    private Guid? UserId => _opened.UserId;
+
+    private IReadOnlyDictionary<Guid, Chart> Charts => _opened.Charts;
+
+    private FilterReadings Readings => _opened.Readings;
+
+    private LyingDraw Now { get; set; } = null!;
+
+    private DrawBucket Board => Now.Board;
+
+    private bool Several => Now.Draw.Plan.Buckets.Count > 1;
+
+    private bool IsTable => Density == UiDensity.Table;
+
+    private bool MayDraw => Now.Next.Comes > 0 || Now.Stuck != null;
+
+    private FilterReading Reading => _looked ?? _typed ?? Readings[Board.Filter];
+
+    private string Form => _map == Map.Whole ? "whole" : Several ? "shut" : "small";
+
+    private string InLines => string.Join('\n', Now.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).Select((card, at) =>
+    {
+        var name = _words.NameOf(Charts[card.ChartId]);
+        return $"{at + 1}. {(card.State.IsVetoed() ? $"~~{name}~~" : name)}";
+    }));
+
+    private RenderFragment Hint => @<p class="rz-how" hidden="@(!_isNew)">@L["Slide along the bars to pick your levels"]</p>;
+
+    private RenderFragment OfTheDraw => @<text>
+        @if (_steps.Earlier(Now).Count > 0)
+        {
+            <MenuItem Icon="IconName.Recap" Opens="@LastDraws.Name">@L["Last draws"]</MenuItem>
+        }
+        <MenuItem Icon="IconName.Settings" Opens="@DealingRules.Name">@L["How cards are dealt"]</MenuItem>
+    </text>;
+
+    protected override void OnInitialized()
+    {
+        (_opened, Now) = (Opens, Opens.Draw);
+        _words = new DrawWords(L, new PqlWords(L, Mix), Readings, Charts);
+        _isNew = Now.Suggested.Count > 0;
+        _map = _rest = _isNew ? Map.AtHand : Map.Folded;
+        _filterAtStart = Board.Filter;
+        if (Now.IsSettled) _steps.Note(Now);
+        _told = Now.AsItWasDealt();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        _script = await Browser.InvokeAsync<IJSObjectReference>("import", Script);
+        await _script.InvokeVoidAsync("start", _root, _self);
+    }
+
+    [JSInvokable]
+    public void Stands(bool isAtADesk) => _isAtADesk = isAtADesk;
+
+    [JSInvokable]
+    public void Unfold()
+    {
+        if (_map != Map.Folded) return;
+        _map = Map.Whole;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Open()
+    {
+        OpenTheBoard();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void Close()
+    {
+        CloseTheBoard();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public Task Move(Guid card, int place) => MoveAsync(card, place);
+
+    public Task TellWhatLiesThereAsync()
+    {
+        _told = Now.AsItWasDealt();
+        return OnChanged.InvokeAsync(_told);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _isGone = true;
+        _closeMessage = null;
+        try
+        {
+            if (_script != null)
+            {
+                await _script.InvokeVoidAsync("stop", _root);
+                await _script.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        _self?.Dispose();
+    }
+
+    private void OpenTheBoard() => _map = Map.Whole;
+
+    private void CloseTheBoard()
+    {
+        _looked = null;
+        _map = _rest;
+    }
+
+    private void FoldTheMap() => _map = _map == Map.Folded ? Map.Whole : _rest = Map.Folded;
+
+    private Task PressAsync(int bucket)
+    {
+        if (bucket == Board.Number && _map == Map.Whole)
+        {
+            CloseTheBoard();
+            return Task.CompletedTask;
+        }
+
+        return InTurnAsync(() =>
+        {
+            TurnTo(bucket);
+            _map = Map.Whole;
+            return Task.CompletedTask;
+        });
+    }
+
+    private void TurnTo(int bucket)
+    {
+        DropOffer();
+        (_typed, _looked) = (null, null);
+        Now = Now with { OnBoard = bucket };
+        _filterAtStart = Board.Filter;
+    }
+
+    private async Task InTurnAsync(Func<Task> act)
+    {
+        await _turn.WaitAsync();
+        try
+        {
+            if (_isGone) return;
+            await act();
+        }
+        finally
+        {
+            _turn.Release();
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LayAsync(LyingDraw now, OpenDraw draw, params Guid[] turnedUp)
+    {
+        var next = await Mediator.Send(new GetNextDealQuery(draw));
+        foreach (var bucket in draw.Plan.Buckets) await Readings.ReadAsync(bucket.Filter);
+        Now = now.With(draw, next);
+        if (Now.Draw.Plan.Find(Now.OnBoard) == null) Now = Now with { OnBoard = Now.Board.Number };
+        _turns = turnedUp.Select((card, turn) => (card, turn)).ToDictionary(one => one.card, one => one.turn);
+        if (Now.IsSettled) _steps.Note(Now);
+    }
+
+    private async Task LayAndTellAsync(LyingDraw now, OpenDraw draw, params Guid[] turnedUp)
+    {
+        await LayAsync(now, draw, turnedUp);
+        await TellAsync();
+    }
+
+    private Task TellAsync()
+    {
+        var draw = Now.AsItWasDealt();
+        return draw.Plan.Equals(_told.Plan) && draw.Cards.SequenceEqual(_told.Cards) ? Task.CompletedTask : TellWhatLiesThereAsync();
+    }
+
+    private void Remember(string series = "")
+    {
+        CloseMessage();
+        DropOffer();
+        _isNew = false;
+        _steps.Remember(Now, Clock.Now, series);
+    }
+
+    private void CloseMessage()
+    {
+        _closeMessage?.Invoke();
+        _closeMessage = null;
+    }
+
+    private void Say(string words)
+    {
+        _closeMessage = Toasts.Undo(words, _ => words, 1, async () =>
+        {
+            _closeMessage = null;
+            string? isBack = null;
+            await InTurnAsync(async () => isBack = await StepBackAsync());
+            return isBack;
+        });
+    }
+
+    private void NoOther()
+    {
+        CloseMessage();
+        _closeMessage = Toasts.Tell(L["No other chart fits here."]);
+    }
+
+    private string NameOf(OpenCard card) => _words.NameOf(Charts[card.ChartId]);
+
+    private string SongOf(OpenCard card) => Charts[card.ChartId].Song.Name;
+
+    private async Task DrawAsync()
+    {
+        if (!MayDraw) return;
+        if (Now.Stuck is { } stuck && stuck != Board.Number)
+        {
+            await InTurnAsync(() =>
+            {
+                TurnTo(stuck);
+                return Task.CompletedTask;
+            });
+            await Task.Yield();
+        }
+
+        if (!await _field.RunAsync())
+        {
+            _map = Map.Whole;
+            return;
+        }
+
+        await InTurnAsync(() =>
+        {
+            OfferToAll();
+            return DealAsync();
+        });
+    }
+
+    private async Task DealAsync()
+    {
+        var pressedAt = Clock.Now;
+        if (Now.Next.Comes == 0 || (Now.Next.IsTheWholeDraw && pressedAt - _drewAt < HalfASecond)) return;
+        _drewAt = pressedAt;
+        var isAnew = Now.Next.IsTheWholeDraw;
+        var had = Now.Draw.Cards.Select(card => card.Id).ToHashSet();
+        CloseMessage();
+        if (_offer?.IsForAll != true) DropOffer();
+        _steps.RememberTheDraw(Now);
+        (_looked, _typed, _isNew) = (null, null, false);
+        _map = _rest = Map.Folded;
+        var dealt = await Mediator.Send(new DealDrawQuery(Now.Draw));
+        var fresh = dealt.Cards.Where(card => !had.Contains(card.Id)).ToArray();
+        await LayAndTellAsync(Now with { Deal = _steps.NextDeal() }, dealt, fresh.Select(card => card.Id).ToArray());
+        _filterAtStart = Board.Filter;
+        _aloud = L[isAnew ? "Drew {0}" : "New here: {0}", _words.Listed(fresh.Select(NameOf).ToArray())];
+    }
+
+    private void Write(int bucket, string text)
+    {
+        if (Now.Draw.Plan.Find(bucket) is { } asked) Now = Now.Writing(bucket, text == asked.Filter ? null : text, Now.Unfinished.Contains(bucket));
+    }
+
+    private async Task HearAsync(int number, PqlHelp help)
+    {
+        if (Now.Draw.Plan.Find(number) is not { } bucket) return;
+        var reading = Readings.Take(help);
+        if (number == Board.Number) _typed = reading;
+        if (help.Text == bucket.Filter)
+        {
+            Now = Now.Writing(number, null);
+            return;
+        }
+
+        var isNothingYet = help.Whole.Length == 0 && !string.IsNullOrWhiteSpace(help.Text);
+        var filter = help.MayGoOn || isNothingYet ? bucket.Filter : help.Whole;
+        var now = Now.Writing(number, help.Text == filter ? null : help.Text, help.MayGoOn || !help.IsWhole);
+        if (filter == bucket.Filter)
+        {
+            Now = now;
+            return;
+        }
+
+        Remember($"{DrawSteps.Writing} {number} {reading.Also.Count}");
+        await LayAsync(WithLevelsOf(now, bucket, reading), now.Draw with { Plan = now.Draw.Plan.With(bucket.Asking(filter, reading.Named)) });
+    }
+
+    private LyingDraw WithLevelsOf(LyingDraw now, DrawBucket bucket, FilterReading reading)
+    {
+        return reading.Levels.SetEquals(Readings[bucket.Filter].Levels) ? now : now with { Suggested = now.Suggested.Remove(bucket.Number) };
+    }
+
+    private async Task LookAsync(string? filter)
+    {
+        var looked = filter == null ? null : await Readings.ReadAsync(filter);
+        _looked = looked;
+    }
+
+    private Task AskAsync(LyingDraw now, DrawBucket bucket, FilterReading reading)
+    {
+        _typed = null;
+        return LayAsync(WithLevelsOf(now, bucket, reading).Writing(bucket.Number, null), now.Draw with { Plan = now.Draw.Plan.With(bucket.Asking(reading.Filter, reading.Named)) });
+    }
+
+    private Task PickLevelsAsync(IReadOnlySet<Folder> lit) => InTurnAsync(async () =>
+    {
+        var (bucket, was) = (Board, Readings[Board.Filter]);
+        var reading = await Readings.WithAsync(Now.TextOf(bucket), lit.Select(FilterReadings.LevelOf));
+        Remember();
+        await AskAsync(Now with { Suggested = Now.Suggested.Remove(bucket.Number) }, bucket, reading);
+        _filterAtStart = Board.Filter;
+        _aloud = $"{_words.Levels(reading.Levels)}, {_words.ChartsIn(reading.Count)}";
+        if (lit.Count > 1 && lit.Except(was.Levels).Union(was.Levels.Except(lit)).Count() > 1)
+            Make(new Offer(IconName.Undo, L["Randomizer: Back to {0}", _words.LevelsInShort(was.Levels)], L["Randomizer: Back to {0}", _words.Levels(was.Levels)], () => InTurnAsync(async () =>
+            {
+                await StepBackAsync();
+                _aloud = _words.LevelsOf(Board);
+            })));
+    });
+
+    private Task SpreadAsync(CardSpread spread) => InTurnAsync(async () =>
+    {
+        var (bucket, levels) = (Board, Readings[Board.Filter].Named);
+        Remember();
+        await LayAsync(Now, Now.Draw with
+        {
+            Plan = Now.Draw.Plan.With(spread switch
+            {
+                CardSpread.OneEach => DrawBucket.From(bucket.Number, levels.Count, bucket.Filter, oneEach: true),
+                CardSpread.Odds => DrawBucket.From(bucket.Number, bucket.Cards, bucket.Filter, odds: levels.ToDictionary(level => level, _ => 1)),
+                _ => DrawBucket.From(bucket.Number, bucket.Cards, bucket.Filter)
+            })
+        });
+        _aloud = spread switch
+        {
+            CardSpread.OneEach => L["One card from each level"],
+            CardSpread.Odds => L["The heights are the odds. Every level is as likely as the next"],
+            _ => bucket.OneEach ? L["Any level"] : L["Every chart is as likely as the next"]
+        };
+    });
+
+    private Task PickOddsAsync(IReadOnlyDictionary<Folder, int> odds) => InTurnAsync(async () =>
+    {
+        var bucket = Board;
+        Remember($"odds {bucket.Number}");
+        await LayAsync(Now, Now.Draw with { Plan = Now.Draw.Plan.With(DrawBucket.From(bucket.Number, bucket.Cards, bucket.Filter, odds: odds.ToDictionary(level => FilterReadings.LevelOf(level.Key), level => level.Value))) });
+    });
+
+    private Task NumberAsync(int bucket, int? cards) => cards == null ? Task.CompletedTask : InTurnAsync(async () =>
+    {
+        if (Now.Draw.Plan.Find(bucket) is not { } was || was.Cards == cards) return;
+        Remember($"number {bucket}");
+        await LayAsync(Now, Now.Draw.WithNumber(bucket, cards.Value, Now.Next));
+    });
+
+    private Task TakeTheWayAsync(int number, HelpfulChange way) => InTurnAsync(async () =>
+    {
+        var bucket = Now.Draw.Plan.Find(number)!;
+        Remember();
+        await AskAsync(Now, bucket, await Readings.ReadAsync(way.Filter));
+        _filterAtStart = Board.Filter;
+        _aloud = $"{_words.LevelsOf(Now.Draw.Plan.Find(number)!)}, {_words.ChartsIn(Readings[way.Filter].Count)}";
+    });
+
+    private Task NewBucketAsync() => InTurnAsync(async () =>
+    {
+        var from = Board;
+        var levels = LevelsOfANewBucket();
+        var reading = await Readings.WithAsync(from.Filter, levels);
+        if (reading.Count == 0) reading = await Readings.WithAsync("", levels);
+        var added = DrawBucket.From(Now.Draw.Plan.NextNumber, 1, reading.Filter);
+        var buckets = Now.Draw.Plan.Buckets.ToList();
+        if (buckets.Count == DrawPlan.MostBuckets) return;
+        buckets.Insert(buckets.IndexOf(from) + 1, added);
+        Remember();
+        var plan = DrawPlan.From(buckets, Now.Draw.Plan.Order, Now.Draw.Plan.OneChartPerSong, Now.Draw.Plan.ChartsCanComeTwice);
+        var draw = Now.Draw with { Plan = plan };
+        var dealt = await Mediator.Send(new DealCardQuery(draw, added.Number));
+        _typed = null;
+        await LayAndTellAsync(Now with { OnBoard = added.Number, Suggested = Now.Suggested.Add(added.Number) }, dealt?.Draw ?? draw, dealt == null ? [] : [dealt.Card.Id]);
+        (_map, _rest, _filterAtStart) = (Map.Whole, Map.Folded, Board.Filter);
+        _aloud = L["New bucket: 1 card from {0}", _words.LevelsOf(Board)];
+    });
+
+    private IReadOnlyList<FilterLevel> LevelsOfANewBucket()
+    {
+        var all = Readings.Folders.ToHashSet();
+        var stretches = Stretches(Readings[Board.Filter].Levels);
+        var above = stretches.SelectMany(each => Between(each.Type, each.To + 1, 2 * each.To - each.From + 1)).ToArray();
+        var below = stretches.SelectMany(each => Between(each.Type, 2 * each.From - each.To - 1, each.From - 1)).ToArray();
+        var singles = ChartTypeCategory.Single.TypeOn(Mix);
+        var usual = Between(singles, UsualFrom, UsualTo).ToArray();
+        var levels = above.Length > 0 ? above : below.Length > 0 ? below : usual.Length > 0 ? usual : all.Where(folder => folder.Type == singles).OrderBy(folder => folder.Level).TakeLast(ManyLevels).ToArray();
+        return levels.Select(FilterReadings.LevelOf).ToArray();
+
+        IEnumerable<Folder> Between(ChartType type, int from, int to) => Enumerable.Range(from, Math.Max(0, to - from + 1)).Select(level => new Folder(type, level)).Where(all.Contains);
+    }
+
+    private static IReadOnlyList<(ChartType Type, int From, int To)> Stretches(IReadOnlySet<Folder> levels)
+    {
+        var stretches = new List<(ChartType Type, int From, int To)>();
+        foreach (var folder in levels.OrderBy(folder => folder.Type.Category()).ThenBy(folder => folder.Level))
+            if (stretches.Count > 0 && stretches[^1].Type == folder.Type && stretches[^1].To == folder.Level - 1) stretches[^1] = stretches[^1] with { To = folder.Level!.Value };
+            else stretches.Add((folder.Type, folder.Level!.Value, folder.Level!.Value));
+        return stretches;
+    }
+
+    private Task TakeOutBucketAsync(int number) => InTurnAsync(async () =>
+    {
+        if (!Several || Now.Draw.Plan.Find(number) is not { } bucket) return;
+        var levels = _words.LevelsOf(bucket);
+        Remember();
+        await LayAndTellAsync(BesideTheOneThatGoes(number), Now.Draw.WithoutBucket(number, Now.Next));
+        _filterAtStart = Board.Filter;
+        Say(L["{0} is out of the draw", levels]);
+    });
+
+    private LyingDraw BesideTheOneThatGoes(int number)
+    {
+        if (number != Board.Number) return Now;
+        (_typed, _looked) = (null, null);
+        var buckets = Now.Draw.Plan.Buckets.ToList();
+        var at = buckets.FindIndex(bucket => bucket.Number == number);
+        var left = buckets.Where(bucket => bucket.Number != number).ToArray();
+        return left.Length == 0 ? Now : Now with { OnBoard = left[Math.Min(at, left.Length - 1)].Number };
+    }
+
+    private async Task RanAsync(FilterRun run)
+    {
+        await InTurnAsync(() =>
+        {
+            OfferToAll();
+            if (run.By == RunBy.Enter && run.Count > 0) _aloud = _words.ChartsIn(run.Count);
+            return Task.CompletedTask;
+        });
+        if (run.By == RunBy.Enter && _isAtADesk) await (Now.Stuck == null ? InTurnAsync(DealAsync) : DrawAsync());
+    }
+
+    private void OfferToAll()
+    {
+        var (before, after) = (Readings[_filterAtStart].Also, Readings[Board.Filter].Also);
+        _filterAtStart = Board.Filter;
+        if (!Several) return;
+        var others = Now.Draw.Plan.Buckets.Where(bucket => bucket.Number != Board.Number).ToArray();
+        var all = Now.Draw.Plan.Buckets.Count;
+        var fresh = after.FirstOrDefault(each => !IsAmong(before, each));
+        var gone = before.FirstOrDefault(each => !IsAmong(after, each));
+        if (fresh != null && others.Any(bucket => !Has(bucket, fresh)))
+            Make(new Offer(IconName.Add, L["Add to all {0}", all], L["Add “{0}” to all {1}", fresh.Words, all], () => ForAllAsync(others, fresh, gone, L["{0}, in all {1}", fresh.Words, all]), IsForAll: true));
+        else if (fresh == null && gone != null && others.Any(bucket => Has(bucket, gone)))
+            Make(new Offer(IconName.Less, L["Take out of all {0}", all], L["Take “{0}” out of all {1}", gone.Words, all], () => ForAllAsync(others, null, gone, L["{0} is out of all {1}", gone.Words, all]), IsForAll: true));
+
+        bool Has(DrawBucket bucket, AlsoAsked asked) => IsAmong(Readings[bucket.Filter].Also, asked);
+    }
+
+    private static bool IsAmong(IEnumerable<AlsoAsked> all, AlsoAsked asked) => all.Any(each => each.Filter == asked.Filter);
+
+    private Task ForAllAsync(IReadOnlyList<DrawBucket> others, AlsoAsked? fresh, AlsoAsked? gone, string says) => InTurnAsync(async () =>
+    {
+        Remember();
+        var plan = Now.Draw.Plan;
+        foreach (var bucket in others.Select(other => plan.Find(other.Number)).OfType<DrawBucket>())
+        {
+            var reading = Readings[bucket.Filter];
+            if (gone != null && reading.Also.FirstOrDefault(each => each.Filter == gone.Filter) is { } its) reading = await Readings.ReadAsync(its.Without);
+            if (fresh != null && !IsAmong(reading.Also, fresh)) reading = await Readings.WithAsync(reading.Filter, fresh.Filter);
+            plan = plan.With(bucket.Asking(reading.Filter, reading.Named));
+        }
+
+        await LayAsync(Now, Now.Draw with { Plan = plan });
+        Say(says);
+    });
+
+    private void Make(Offer offer)
+    {
+        _offer = offer;
+        _ = Task.Delay(AnOfferStands).ContinueWith(_ => InvokeAsync(() =>
+        {
+            if (_offer != offer) return;
+            _offer = null;
+            StateHasChanged();
+        }), TaskScheduler.Default);
+    }
+
+    private void DropOffer() => _offer = null;
+
+    private Task TakeTheOfferAsync()
+    {
+        var offer = _offer;
+        _offer = null;
+        return offer?.Runs() ?? Task.CompletedTask;
+    }
+
+    private async Task<string?> StepBackAsync()
+    {
+        var before = Now;
+        if (_steps.GoBack(before) is not { } step) return null;
+        LieAs(step);
+        await TellAsync();
+        return WhatIsBack(before);
+    }
+
+    private void LieAs(LyingDraw step)
+    {
+        DropOffer();
+        (Now, _typed, _looked, _turns, _isNew) = (step, null, null, [], false);
+        _filterAtStart = Board.Filter;
+    }
+
+    private Task GoBackAsync() => InTurnAsync(async () =>
+    {
+        CloseMessage();
+        if (await StepBackAsync() is { } isBack) _closeMessage = Toasts.Tell(isBack, L["Redo"], RedoAsync);
+    });
+
+    private Task RedoAsync() => InTurnAsync(async () =>
+    {
+        _closeMessage = null;
+        if (_steps.GoForward(Now) is not { } step) return;
+        LieAs(step);
+        await TellAsync();
+        _aloud = _words.Asks(Now.Draw.Plan);
+    });
+
+    private Task GoBackToAsync(LyingDraw draw) => InTurnAsync(async () =>
+    {
+        Remember();
+        LieAs(draw);
+        _map = _rest = Map.Folded;
+        await TellAsync();
+        _aloud = L["Randomizer: Back to {0}", _words.Asks(Now.Draw.Plan)];
+    });
+
+    private string WhatIsBack(LyingDraw before)
+    {
+        var (buckets, had) = (before.Draw.Plan.Buckets, before.Draw.Cards.Select(card => card.Id).ToHashSet());
+        var has = Now.Draw.Cards.Select(card => card.Id).ToHashSet();
+        if (before.Deal != Now.Deal) return Several ? L["Back to the last draw"] : L["Back to the last draw, {0}", _words.Asks(Board)];
+        if (buckets.FirstOrDefault(bucket => Now.Draw.Plan.Find(bucket.Number) == null) is { } isOut) return L["{0} is out again", _words.LevelsOf(isOut)];
+        if (Now.Draw.Plan.Buckets.FirstOrDefault(bucket => before.Draw.Plan.Find(bucket.Number) == null) is { } isBack) return L["{0} is back", _words.LevelsOf(isBack)];
+        if (Now.Draw.Plan.Buckets.FirstOrDefault(bucket => !bucket.Equals(before.Draw.Plan.Find(bucket.Number))) is { } other) return L["Randomizer: Back to {0}", _words.Asks(other)];
+        var come = Now.Draw.Cards.Where(card => !had.Contains(card.Id)).ToArray();
+        var gone = before.Draw.Cards.Where(card => !has.Contains(card.Id)).ToArray();
+        return (come.Length, gone.Length) switch
+        {
+            (1, _) => L["{0} is back", NameOf(come[0])],
+            (0, 1) => L["{0} is out again", NameOf(gone[0])],
+            _ => L["Back as it was"]
+        };
+    }
+
+    private Task OneMoreAsync(int bucket) => InTurnAsync(async () =>
+    {
+        if (Now.Draw.Plan.Find(bucket) is { Cards: DrawBucket.MostCards })
+        {
+            CloseMessage();
+            _closeMessage = Toasts.Tell(L["{0} cards are the most a bucket holds.", DrawBucket.MostCards]);
+            return;
+        }
+
+        if (await Mediator.Send(new DealCardQuery(Now.Draw, bucket)) is not { } dealt)
+        {
+            NoOther();
+            return;
+        }
+
+        Remember();
+        await LayAndTellAsync(Now, dealt.Draw, dealt.Card.Id);
+        Say(L["One more: {0}", NameOf(dealt.Card)]);
+    });
+
+    private Task TurnOverAsync(FaceDownCard down) => InTurnAsync(async () =>
+    {
+        if (!Now.Next.FaceDown.Contains(down)) return;
+        if (await Mediator.Send(new DealCardQuery(Now.Draw, down.Bucket, down.Place)) is not { } dealt)
+        {
+            NoOther();
+            return;
+        }
+
+        Remember();
+        await LayAndTellAsync(Now, dealt.Draw, dealt.Card.Id);
+        _aloud = NameOf(dealt.Card);
+    });
+
+    private OpenCard? CardOf(Guid id) => Now.Draw.Cards.FirstOrDefault(card => card.Id == id);
+
+    private Task SwapAsync(Guid id) => InTurnAsync(async () =>
+    {
+        if (CardOf(id) is not { Bucket: { } bucket } card) return;
+        if (await Mediator.Send(new DealCardQuery(Now.Draw, bucket, InPlaceOf: id)) is not { } dealt)
+        {
+            NoOther();
+            return;
+        }
+
+        Remember();
+        await LayAndTellAsync(Now, dealt.Draw, dealt.Card.Id);
+        Say(L["{0} for {1}", NameOf(dealt.Card), SongOf(card)]);
+    });
+
+    private Task KeepAsync(Guid id) => InTurnAsync(async () =>
+    {
+        if (CardOf(id) is not { IsPicked: false } card) return;
+        Remember();
+        await LayAndTellAsync(Now, Now.Draw with { Cards = Now.Draw.Cards.Select(one => one.Id == id ? one with { IsKept = !one.IsKept } : one).ToArray() });
+        Say(L[card.IsKept ? "{0} can go when you draw" : "{0} stays when you draw", SongOf(card)]);
+    });
+
+    private bool MayGo(OpenCard card) => !ReferenceEquals(Now.Draw.TakeOut(card.Id, Now.Next), Now.Draw);
+
+    private Task TakeOutAsync(Guid id) => InTurnAsync(async () =>
+    {
+        if (CardOf(id) is not { } card || !MayGo(card)) return;
+        var left = Now.Draw.TakeOut(id, Now.Next);
+        Remember();
+        await LayAndTellAsync(left.Plan.Find(Board.Number) == null ? BesideTheOneThatGoes(Board.Number) : Now, left);
+        Say(L["{0} is out", NameOf(card)]);
+    });
+
+    private Task MoveAsync(Guid id, int place) => InTurnAsync(async () =>
+    {
+        if (CardOf(id) is not { } card) return;
+        var shown = Now.Draw.Cards.Where(one => one.Id != id && Charts.ContainsKey(one.ChartId)).ToArray();
+        var rest = Now.Draw.Cards.Where(one => one.Id != id).ToList();
+        rest.Insert(place < shown.Length ? rest.IndexOf(shown[Math.Max(0, place)]) : rest.Count, card);
+        if (rest.SequenceEqual(Now.Draw.Cards)) return;
+        Remember();
+        await LayAndTellAsync(Now, Now.Draw with { Cards = rest });
+        Say(L["{0} is number {1} now", SongOf(card), Now.Draw.Cards.Where(one => Charts.ContainsKey(one.ChartId)).ToList().IndexOf(card) + 1]);
+    });
+
+    private Task AddAsync(Chart chart) => InTurnAsync(async () =>
+    {
+        var draw = Now.Draw.Add(chart.Id);
+        if (ReferenceEquals(draw, Now.Draw)) return;
+        Remember();
+        await LayAndTellAsync(Now, draw, draw.Cards[^1].Id);
+        Say(L["{0} is in the draw", _words.NameOf(chart)]);
+    });
+
+    private Task OrderAsync(DrawOrder order) => InTurnAsync(async () =>
+    {
+        var plan = Now.Draw.Plan;
+        Remember("rules");
+        await LayAndTellAsync(Now, await Mediator.Send(new LayInOrderQuery(Now.Draw with { Plan = DrawPlan.From(plan.Buckets, order, plan.OneChartPerSong, plan.ChartsCanComeTwice) })));
+    });
+
+    private Task RuleAsync(DrawPlan plan) => InTurnAsync(async () =>
+    {
+        Remember("rules");
+        await LayAndTellAsync(Now, Now.Draw with { Plan = plan });
+    });
+
+    private void Show(Chart chart) => (_shown, _isShowing) = (chart, true);
+
+    private static string MenuOf(Guid card) => $"rz-card-{card:N}";
+
+    private IReadOnlyList<Spot> Line()
+    {
+        var hidden = Now.Next.Buckets.Where(bucket => bucket is { Charts: 0, Mistake: null }).SelectMany(bucket => bucket.StepsBack).ToHashSet();
+        var line = Now.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).Select(card => new Spot(card, Charts[card.ChartId], null)).ToList();
+        foreach (var card in Now.Next.FaceDown.OrderBy(card => card.Place))
+            line.Insert(Math.Min(card.Place, line.Count), new Spot(null, null, card));
+
+        return line.Where(spot => spot.Card == null || !hidden.Contains(spot.Card.Id)).ToArray();
+    }
+
+    private static string? Mark(bool isOn) => isOn ? "" : null;
+
+    private RenderFragment TheMap(bool slim)
+    {
+        var (bucket, reading) = (Board, Reading);
+        var spread = bucket.OneEach ? CardSpread.OneEach : bucket.Odds != null ? CardSpread.Odds : CardSpread.Together;
+        var odds = bucket.Odds?.ToDictionary(level => Readings.FolderOf(level.Key), level => level.Value) ?? [];
+        var others = Now.Draw.Plan.Buckets.Where(other => other.Number != bucket.Number).Select(other => new LevelGroup(Readings[other.Filter].Levels, other.Cards)).ToArray();
+        var leftOut = reading.InShort is { Length: > 0 } words ? words : null;
+        return slim
+            ? @<LevelMap Mix="Mix" Folders="reading.Folders" Lit="reading.Levels" Suggested="@Now.Suggested.Contains(bucket.Number)" Slim="true" Peeking="_looked != null" LitChanged="PickLevelsAsync" OnWhole="OpenTheBoard" />
+            : @<LevelMap Mix="Mix" Folders="reading.Folders" Lit="reading.Levels" Suggested="@Now.Suggested.Contains(bucket.Number)" Folded="@(_map == Map.Folded)" Spread="spread" Odds="odds" Others="others" Peeking="_looked != null" LeftOutBy="@leftOut" Opens="@ChartsOfABucket.Name"
+                         LitChanged="PickLevelsAsync" SpreadChanged="SpreadAsync" OddsChanged="PickOddsAsync" OnNumber="cards => NumberAsync(Board.Number, cards)" OnEnter="DrawAsync">
+                <End><Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Add" OnClick="NewBucketAsync">@L["New bucket"]</Button></End>
+            </LevelMap>;
+    }
+}

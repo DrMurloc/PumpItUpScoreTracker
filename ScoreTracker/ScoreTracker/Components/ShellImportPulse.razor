@@ -22,12 +22,14 @@
 
     private Task OnImportStatus(ImportStatusUpdatedEvent e)
     {
-        return Set(e.Status != "Charts finished saving");
+        _ = Set(e.Status != "Charts finished saving");
+        return Task.CompletedTask;
     }
 
     private Task OnImportError(ImportStatusErrorEvent e)
     {
-        return Set(false);
+        _ = Set(false);
+        return Task.CompletedTask;
     }
 
     private async Task Set(bool running)
@@ -38,7 +40,7 @@
         {
             await JSRuntime.InvokeVoidAsync("shell.setImportPulse", running);
         }
-        catch (JSDisconnectedException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
     }

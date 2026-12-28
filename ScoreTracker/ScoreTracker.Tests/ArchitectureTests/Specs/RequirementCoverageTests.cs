@@ -36,6 +36,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/player-progress/pumbility-calculator.md",
         "docs/specs/player-progress/ratings.md",
         "docs/specs/player-progress/session-story.md",
+        "docs/specs/randomizer/chart-randomizer.md",
         "docs/specs/randomizer/draw-plan.md",
         "docs/specs/recaps/recap-2026-achievements.md",
         "docs/specs/recaps/recap-2026-badges.md",

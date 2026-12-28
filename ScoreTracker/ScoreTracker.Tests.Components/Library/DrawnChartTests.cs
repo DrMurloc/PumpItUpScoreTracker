@@ -77,6 +77,20 @@ public sealed class DrawnChartTests : ComponentTestBase
     }
 
     [Theory]
+    [InlineData(UiDensity.Compact, ".piu-tile")]
+    [InlineData(UiDensity.Table, ".name")]
+    public async Task APageCanShowTheDetailsItself(UiDensity density, string all)
+    {
+        var opened = new List<Guid>();
+        var card = Draw(p => p.Add(c => c.Density, density).Add(c => c.OnOpen, chart => opened.Add(chart.Id)));
+
+        await card.Find($"button{all}").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal([SampleDraw.GoodNight.Id], opened);
+        Assert.Empty(card.FindAll("a"));
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-034")]
     [InlineData(CardStay.Kept, "Kept")]
     [InlineData(CardStay.Picked, "Picked")]

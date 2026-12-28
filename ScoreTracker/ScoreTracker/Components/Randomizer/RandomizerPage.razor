@@ -1,0 +1,104 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Options
+@using ScoreTracker.Domain.Models
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject IOptions<JsonSerializerOptions> Json
+@inject NavigationManager Nav
+@inject IJSRuntime Browser
+@inject Toasts Toasts
+@inject DrawKeeper Keeper
+
+<PageTitle>@L["Chart Randomizer"]</PageTitle>
+<RandomizerStyles />
+
+@if (_opens is not { } opens)
+{
+    <div class="rz" data-waits>
+        <PageFrame>
+            <div class="rz-head"><PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" /></div>
+            <div class="rz-cards"><Loading Skeleton="SkeletonShape.Tile" Count="3" /></div>
+        </PageFrame>
+    </div>
+}
+else
+{
+    <TheDraw @ref="_draw" Opens="opens" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
+        <Head Context="now">
+            <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules">
+                <Actions>
+                    <Menu Label="@L["More"]">
+                        @now.OfTheDraw
+                        <MenuGroup>
+                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(now.Draw)" Said="@L["Link copied"]" OnClick="KeepWhatIsSharedAsync">@L["Copy a link to this draw"]</MenuItem>
+                            <MenuItem Icon="IconName.Copy" Copies="@now.InLines" Said="@L["Cards copied"]">@L["Copy the cards"]</MenuItem>
+                        </MenuGroup>
+                        <MenuGroup>
+                            <MenuItem Icon="IconName.Compact" Checked="_density == UiDensity.Compact" OnClick="() => ShowAsAsync(UiDensity.Compact)">@L["Compact"]</MenuItem>
+                            <MenuItem Icon="IconName.Table" Checked="_density == UiDensity.Table" OnClick="() => ShowAsAsync(UiDensity.Table)">@L["Table"]</MenuItem>
+                        </MenuGroup>
+                    </Menu>
+                </Actions>
+            </PageHead>
+        </Head>
+    </TheDraw>
+}
+
+@code {
+    private const string DensityKey = "Density__ChartRandomizer";
+
+    private OpenedDraw? _opens;
+    private OpenDraw _latest = null!;
+    private TheDraw _draw = null!;
+    private UiDensity _density = UiDensity.Compact;
+    private Guid _slug = Guid.NewGuid();
+    private bool _isKept;
+    private bool _cameByLink;
+
+    private User? Me => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var mix = await UiSettings.GetSelectedMix();
+        if (Me != null && await UiSettings.GetSetting(DensityKey) == nameof(UiDensity.Table)) _density = UiDensity.Table;
+
+        var (kept, remembered) = ((DrawDto?)null, (string?)null);
+        if (Me is { } me)
+        {
+            await Keeper.SettledAsync(me.Id);
+            kept = await Mediator.Send(new GetActiveDrawQuery(null));
+            remembered = await UiSettings.GetSetting(RememberedSettings.Key);
+            _slug = kept?.Slug ?? _slug;
+        }
+
+        var opening = await new OpeningDraws(Mediator, mix, Me?.Id).OfAsync(Nav.Uri, kept, remembered, Json.Value);
+        (_isKept, _cameByLink) = (opening.IsKept, opening.CameByLink);
+        _opens = await OpenedDraw.OfAsync(opening, Me?.Id, Mediator, new PqlWords(L, mix));
+    }
+
+    private string LinkTo(OpenDraw draw) => new Uri(new Uri(Nav.BaseUri), Me == null ? DrawLink.To(draw) : $"/Randomizer/Live/{_slug}").AbsoluteUri;
+
+    private Task KeepWhatIsSharedAsync() => _isKept ? Task.CompletedTask : _draw.TellWhatLiesThereAsync();
+
+    private async Task KeepAsync(OpenDraw draw)
+    {
+        if (Me is not { } me) return;
+        (_isKept, _latest) = (true, draw);
+        _ = SaveTheLatestAsync(me);
+        if (!_cameByLink) return;
+        _cameByLink = false;
+        await Browser.InvokeVoidAsync("history.replaceState", null, "", new Uri(Nav.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped));
+    }
+
+    private async Task SaveTheLatestAsync(User me)
+    {
+        if (!await Keeper.KeepAsync(me, _latest, _slug)) Toasts.Fail(L["That didn’t save."], () => SaveTheLatestAsync(me));
+    }
+
+    private async Task ShowAsAsync(UiDensity density)
+    {
+        _density = density;
+        if (Me != null) await UiSettings.SetSetting(DensityKey, density.ToString());
+    }
+}

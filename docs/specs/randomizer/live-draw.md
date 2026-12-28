@@ -12,8 +12,8 @@ tournament's staff draw (see TDRAW-004); a visitor who is not signed in draws on
 RAND-001). The link opens `/Randomizer/Live/{Slug:guid}`, a read-only page that anyone holding the link can open
 without signing in, so a venue screen, a stream or the players waiting their turn can watch the cards as staff draw,
 protect and veto them. Each change shows on the page as it happens, and a tournament's matches appear as tabs.
-Drawing, protecting and vetoing are the Chart Randomizer's own (see RAND-003, RAND-006), copying the link is its copy
-menu's (see RAND-010), and the Push to Discord card that carries the link is the tournament draws spec's (see
+Drawing, protecting and vetoing are the Chart Randomizer's own (see RAND-022, RAND-006), copying the link is its
+menu's (see RAND-028), and the Push to Discord card that carries the link is the tournament draws spec's (see
 TDRAW-015).
 
 ## Requirements
