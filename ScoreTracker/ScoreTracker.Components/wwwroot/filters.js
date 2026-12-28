@@ -60,7 +60,8 @@
   };
 
   const isInIt = field => of(field).isIn || field.dataset.held !== undefined, isListed = field => field.dataset.listed !== undefined;
-  const look = (field, ...all) => { for (const put of all.map(see => see(field))) put?.(); };
+  const lookAtAll = (fields, ...all) => { for (const put of fields.flatMap(field => all.map(see => see(field)))) put?.(); }; let arrived = null;
+  const look = (field, ...all) => { if (arrived) arrived.add(field); else lookAtAll([field], ...all); };
   const LINES_AT_REST = 3;
   const fold = field => {
     const says = $('.f-folded', field); if (isInIt(field)) return () => { says.hidden = true; field.removeAttribute('data-long'); };
@@ -109,9 +110,10 @@
   };
   const draw = (field, lit = null) => {
     const s = of(field), isIn = isInIt(field), box = boxOf(field), list = listOf(field), isOpen = isIn && (!s.isShut || field.dataset.held !== undefined) && list !== null; field.toggleAttribute('data-in', isIn); field.toggleAttribute('data-empty', !box.value); field.toggleAttribute('data-listed', isOpen); field.dataset.inked = '';
-    box.setAttribute('aria-expanded', String(isOpen && $(ROW, list) !== null)); ink(field); light(field, isOpen ? lit : null); const ids = isOpen ? rowsIn(field).map(row => row.dataset.id).join('\n') : null; s.isSame = ids !== null && ids === s.ids; s.ids = ids; const canGoBack = s.isIn && document.queryCommandEnabled('undo'); for (const by of all('.piu-iconbtn[data-does=undo]', field)) by.disabled = !canGoBack;
-    look(field, fold, follow, hang); seat(field);
+    box.setAttribute('aria-expanded', String(isOpen && $(ROW, list) !== null)); ink(field); light(field, isOpen ? lit : null); const ids = isOpen ? rowsIn(field).map(row => row.dataset.id).join('\n') : null; s.isSame = ids !== null && ids === s.ids && (s.isSame || !arrived?.has(field)); s.ids = ids; const canGoBack = s.isIn && document.queryCommandEnabled('undo'); for (const by of all('.piu-iconbtn[data-does=undo]', field)) by.disabled = !canGoBack;
+    look(field, fold, follow, hang); if (!arrived) seat(field);
   };
+  const together = () => { if (arrived) return; arrived = new Set(); queueMicrotask(() => { const fields = [...arrived]; arrived = null; lookAtAll(fields, fold, follow, hang); fields.forEach(seat); }); };
 
   const takeThePut = (field, number, text) => {
     const s = of(field), box = boxOf(field), was = box.value; leaveBehind(field); clearTimeout(s.soon); Object.assign(s, { put: number, number: 0, asked: text, before: text, soon: 0, waits: [], pressed: null, isAsked: false });
@@ -128,9 +130,9 @@
     const s = of(field), { puts, stands, answer } = field.dataset, now = answer === undefined ? null : JSON.parse(answer); if (+puts !== s.put) takeThePut(field, +puts, stands); if (now === null || now.answer === s.answer) return; s.answer = now.answer;
     const isAbout = now.put === s.put && now.number === s.number && textOf(field) === s.asked && !s.soon, isInTheWay = s.isComposing && now.letters !== undefined && s.how.wish !== 'run'; if (isAbout && !isInTheWay) accept(field, now); else cover(field);
   };
-  const wide = new ResizeObserver(() => requestAnimationFrame(() => { for (const field of every()) { const s = of(field), { clientWidth } = field; if (clientWidth === s.wide) continue; s.wide = clientWidth; look(field, fold, follow, hang); } }));
+  const wide = new ResizeObserver(() => requestAnimationFrame(() => { const changed = every().filter(field => field.clientWidth !== of(field).wide); for (const field of changed) of(field).wide = field.clientWidth; lookAtAll(changed, fold, follow, hang); }));
   PIU.arrives(FIELD, field => {
-    const text = textOf(field);
+    const text = textOf(field); together();
     states.set(field, { put: +field.dataset.puts, number: 0, answer: 0, asked: text, before: text, shown: text, caret: null, inks: 'w'.repeat(text.length), wrong: [], ahead: '', at: 0, was: [], waits: [], how: { wish: 'fits' }, isRight: false, isIn: false, isLaid: false, lit: null, looks: '', y: 0, ids: null, pressed: null, soon: 0, stops: new Map([[text, text.length]]) });
     new MutationObserver(() => hear(field)).observe(field, { attributes: true, attributeFilter: ['data-puts', 'data-answer'] }); hear(field); wide.observe(field); if (field.dataset.held === 'laid') field.dataset.laid = ''; draw(field, field.dataset.held === undefined ? null : JSON.parse(field.dataset.answer).lit);
   });
@@ -274,10 +276,11 @@
   addEventListener('resize', () => {
     for (const field of every()) {
       const s = of(field), box = boxOf(field), stays = () => { box.focus({ preventScroll: true }); box.setSelectionRange(s.caret, s.caret); };
-      if (s.isLaid && !layers()) { lay(field, false); stays(); } else if (s.isIn && !s.isLaid && layers()) { lay(field, true); stays(); } look(field, fold, follow, hang);
+      if (s.isLaid && !layers()) { lay(field, false); stays(); } else if (s.isIn && !s.isLaid && layers()) { lay(field, true); stays(); }
     }
+    lookAtAll(every(), fold, follow, hang);
   });
-  const again = () => every().forEach(field => look(field, fold, follow, hang)); document.fonts?.ready.then(again); document.fonts?.addEventListener('loadingdone', again);
+  const again = () => lookAtAll(every(), fold, follow, hang); document.fonts?.ready.then(again); document.fonts?.addEventListener('loadingdone', again);
 
   const SOON = 300;
   PIU.afterADrop(() => setTimeout(() => { for (const field of every()) { const s = of(field), { wish, leaves, isLaid } = s.how; if (s.isIn || !s.isRight) ask(field, { wish: wish === 'run' ? 'fits' : wish, leaves, isLaid }); } }, SOON));
