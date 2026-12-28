@@ -3,89 +3,47 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
 
-internal sealed class PqlColumn
-{
-    private readonly string[]?[]? _names;
-    private readonly double[] _lows = [];
-    private readonly double[] _highs = [];
-
-    public PqlColumn(PqlField field, IReadOnlyList<PqlRow> rows)
-    {
-        if (field.NamesOf is { } namesOf)
-        {
-            var folded = new Dictionary<string, string>(StringComparer.Ordinal);
-            var alone = new Dictionary<string, string[]>(StringComparer.Ordinal);
-            _names = rows.Select(row => namesOf(row) is { } names ? Folded(names, folded, alone) : null).ToArray();
-            return;
-        }
-
-        var spans = rows.Select(field.SpanOf!).ToArray();
-        _lows = spans.Select(span => span is { } known ? (double)known.Low : double.NaN).ToArray();
-        _highs = spans.Select(span => span is { } known ? (double)known.High : double.NaN).ToArray();
-    }
-
-    public bool IsKnown(int chart)
-    {
-        return _names != null ? _names[chart] != null : !double.IsNaN(_lows[chart]);
-    }
-
-    public bool HoldsAny(int chart, Func<string, bool> fits)
-    {
-        foreach (var name in _names![chart] ?? [])
-            if (fits(name)) return true;
-        return false;
-    }
-
-    public bool Meets(int chart, double low, double high)
-    {
-        return _highs[chart] >= low && _lows[chart] <= high;
-    }
-
-    public bool GoesAbove(int chart, double number)
-    {
-        return _highs[chart] > number;
-    }
-
-    public bool GoesBelow(int chart, double number)
-    {
-        return _lows[chart] < number;
-    }
-
-    private static string[] Folded(IReadOnlyList<string> names, Dictionary<string, string> folded,
-        Dictionary<string, string[]> alone)
-    {
-        string One(string name)
-        {
-            return folded.TryGetValue(name, out var known) ? known : folded[name] = PqlText.Same(name);
-        }
-
-        if (names.Count > 1) return names.Select(One).ToArray();
-        return alone.TryGetValue(names[0], out var shared) ? shared : alone[names[0]] = [One(names[0])];
-    }
-}
-
 internal sealed class PqlMix
 {
     private readonly IReadOnlyDictionary<PqlField, PqlColumn> _columns;
+    private readonly IReadOnlyDictionary<(ChartTypeCategory Side, int Number), PqlChartSet> _byFolder;
+    private readonly IReadOnlyDictionary<ChartType, PqlChartSet> _byType;
+    private readonly IReadOnlyDictionary<PqlField, IReadOnlyList<string>> _listed;
 
-    public PqlMix(IReadOnlyList<PqlChart> charts, IReadOnlyList<string> versions, IReadOnlyList<string> skills)
+    public PqlMix(MixEnum mix, IReadOnlyList<PqlChart> charts, IReadOnlyList<string> versions,
+        IReadOnlyList<string> skills)
     {
+        Mix = mix;
         Charts = charts;
         Levels = charts.Select(LevelOf).ToArray();
         var rows = charts.Select(chart => new PqlRow(chart, PqlPlayer.Nobody)).ToArray();
         _columns = PqlFields.All.Where(field => field is { AboutThePlayer: false, Kind: not PqlKind.Level })
             .ToDictionary(field => field, field => new PqlColumn(field, rows));
-        Folders = Levels.Distinct().OrderBy(level => level.Side).ThenBy(level => level.Number).ToArray();
+        _byFolder = Levels.Select((level, chart) => (level, chart)).GroupBy(each => each.level)
+            .ToDictionary(folder => folder.Key,
+                folder => PqlChartSet.Of(charts.Count, [folder.Select(each => each.chart).ToArray()]));
+        _byType = charts.Select((facts, chart) => (facts.Chart.Type, chart)).GroupBy(each => each.Type)
+            .ToDictionary(type => type.Key,
+                type => PqlChartSet.Of(charts.Count, [type.Select(each => each.chart).ToArray()]));
+        Folders = _byFolder.Keys.OrderBy(level => level.Side).ThenBy(level => level.Number).ToArray();
         Words = new PqlWords(versions, skills, charts.Select(chart => chart.Chart.Song.Name.ToString()),
             rows.SelectMany(row => PqlFields.Artist.NamesOf!(row) ?? []), LastOf(ChartTypeCategory.Single),
-            LastOf(ChartTypeCategory.Double));
+            LastOf(ChartTypeCategory.Double),
+            mix.AwardsOf().ToDictionary(plate => PqlFields.PlateNames[plate], plate => plate.GetShorthand(mix)));
+        _listed = PqlFields.All.Where(field => Words.ValuesOf(field) != null)
+            .ToDictionary(field => field, ValuesToList);
+        Fields = PqlFields.All.Where(Has).ToArray();
     }
+
+    public MixEnum Mix { get; }
 
     public IReadOnlyList<PqlChart> Charts { get; }
 
     public IReadOnlyList<(ChartTypeCategory Side, int Number)> Levels { get; }
 
     public IReadOnlyList<(ChartTypeCategory Side, int Number)> Folders { get; }
+
+    public IReadOnlyList<PqlField> Fields { get; }
 
     public PqlWords Words { get; }
 
@@ -94,9 +52,51 @@ internal sealed class PqlMix
         return _columns[field];
     }
 
+    public PqlChartSet In((ChartTypeCategory Side, int Number) folder)
+    {
+        return _byFolder[folder];
+    }
+
+    public PqlChartSet? Of(ChartType type)
+    {
+        return _byType.GetValueOrDefault(type);
+    }
+
+    public IReadOnlyList<string> Listed(PqlField field)
+    {
+        return _listed.GetValueOrDefault(field, []);
+    }
+
     public static string CacheKey(MixEnum mix)
     {
         return CacheKeys.Mix("Pql", mix, "Facts");
+    }
+
+    private bool Has(PqlField field)
+    {
+        if (field.Kind == PqlKind.Level) return Charts.Count > 0;
+        if (!field.AboutThePlayer) return _columns[field].Known.Count > 0;
+        if (field == PqlFields.Score) return !Mix.UsesLegacyScoring();
+        if (field == PqlFields.Plate) return Mix.AwardsOf().Count > 0;
+        return field != PqlFields.CountsIn || Mix.HasPumbility();
+    }
+
+    private IReadOnlyList<string> ValuesToList(PqlField field)
+    {
+        var all = Words.ValuesOf(field)!.All;
+        if (field == PqlFields.Grade)
+        {
+            var given = Mix.UsesLegacyScoring()
+                ? Enum.GetNames<XXLetterGrade>()
+                : PhoenixLetterGradeHelperMethods.LadderFor(Mix).Select(grade => PqlFields.GradeNames[grade]);
+            return all.Intersect(given).ToArray();
+        }
+
+        if (field == PqlFields.Plate)
+            return all.Intersect(Mix.AwardsOf().Select(plate => PqlFields.PlateNames[plate])).ToArray();
+        if (field.AboutThePlayer || field.Kind == PqlKind.Scale) return all;
+        var here = all.Where(value => _columns[field].ChartsCalled(PqlText.Same(value)).Length > 0);
+        return (field.Kind == PqlKind.List ? here.Order(StringComparer.Ordinal) : here).ToArray();
     }
 
     private int LastOf(ChartTypeCategory side)

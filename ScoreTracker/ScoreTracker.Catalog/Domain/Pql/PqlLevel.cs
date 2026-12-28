@@ -65,16 +65,30 @@ internal static class PqlSides
         return side is PqlSide.Single or PqlSide.Double or PqlSide.CoOp;
     }
 
-    public static bool Holds(this PqlSide side, ChartType type)
+    public static ChartTypeCategory? OfTheMap(this PqlSide side)
     {
-        if (side.OneType() is { } only) return type == only;
         return side switch
         {
-            PqlSide.Single => type.Category() == ChartTypeCategory.Single,
-            PqlSide.Double => type.Category() == ChartTypeCategory.Double,
-            PqlSide.CoOp => type.Category() == ChartTypeCategory.CoOp,
-            _ => type.Category() != ChartTypeCategory.CoOp
+            PqlSide.Single or PqlSide.SinglePerformance => ChartTypeCategory.Single,
+            PqlSide.Double or PqlSide.HalfDouble or PqlSide.DoublePerformance => ChartTypeCategory.Double,
+            PqlSide.CoOp => ChartTypeCategory.CoOp,
+            _ => null
         };
+    }
+
+    public static PqlSide Of(ChartTypeCategory side)
+    {
+        return side switch
+        {
+            ChartTypeCategory.Single => PqlSide.Single,
+            ChartTypeCategory.Double => PqlSide.Double,
+            _ => PqlSide.CoOp
+        };
+    }
+
+    public static bool IsOn(this PqlSide side, ChartTypeCategory other)
+    {
+        return side.OfTheMap() is { } mine ? mine == other : other != ChartTypeCategory.CoOp;
     }
 
     public static PqlSide Named(string word)

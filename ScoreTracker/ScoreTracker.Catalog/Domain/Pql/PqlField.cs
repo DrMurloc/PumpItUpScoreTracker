@@ -1,6 +1,8 @@
 using System.Globalization;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
+using MachineChannel = ScoreTracker.SharedKernel.Enums.Channel;
+using SongCut = ScoreTracker.SharedKernel.Enums.SongType;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
 
@@ -60,7 +62,7 @@ internal static class PqlFields
     private static readonly IReadOnlyList<string> TierNames =
         ["Overrated", "Very Easy", "Easy", "Medium", "Hard", "Very Hard", "Underrated"];
 
-    private static readonly IReadOnlyDictionary<ChartType, string> TypeNames = new Dictionary<ChartType, string>
+    public static readonly IReadOnlyDictionary<ChartType, string> TypeNames = new Dictionary<ChartType, string>
     {
         [ChartType.Single] = "Single",
         [ChartType.Double] = "Double",
@@ -70,23 +72,23 @@ internal static class PqlFields
         [ChartType.DoublePerformance] = "Double Performance"
     };
 
-    private static readonly IReadOnlyDictionary<SongType, string> SongTypeNames = new Dictionary<SongType, string>
+    private static readonly IReadOnlyDictionary<SongCut, string> SongTypeNames = new Dictionary<SongCut, string>
     {
-        [SongType.Arcade] = "Arcade",
-        [SongType.ShortCut] = "Short Cut",
-        [SongType.FullSong] = "Full Song",
-        [SongType.Remix] = "Remix"
+        [SongCut.Arcade] = "Arcade",
+        [SongCut.ShortCut] = "Short Cut",
+        [SongCut.FullSong] = "Full Song",
+        [SongCut.Remix] = "Remix"
     };
 
-    private static readonly IReadOnlyDictionary<PhoenixPlate, string> PlateNames =
+    public static readonly IReadOnlyDictionary<PhoenixPlate, string> PlateNames =
         Enum.GetValues<PhoenixPlate>().ToDictionary(plate => plate, plate => plate.GetShorthand());
 
     public static readonly IReadOnlyDictionary<PhoenixLetterGrade, string> GradeNames =
         Enum.GetValues<PhoenixLetterGrade>().ToDictionary(grade => grade, grade => grade.GetName());
 
-    private const string ToDo = "To Do";
-    private const string Favorites = "Favorites";
-    private const string Pumbility = "PUMBILITY";
+    public const string ToDo = "To Do";
+    public const string Favorites = "Favorites";
+    public const string Pumbility = "PUMBILITY";
 
     private static readonly PqlValues Tiers = new(TierNames);
 
@@ -116,6 +118,99 @@ internal static class PqlFields
     public static readonly PqlField Artist = new("artist", "Artist", PqlKind.Text)
     {
         NamesOf = row => row.Song.Artist.ToString() == Uncredited ? null : [row.Song.Artist.ToString()]
+    };
+
+    public static readonly PqlField NoteCount = new("noteCount", "Note count", PqlKind.Number)
+    {
+        SpanOf = row => At(row.Chart.NoteCount)
+    };
+
+    public static readonly PqlField Nps = new("nps", "Notes per second", PqlKind.Number)
+    {
+        Decimals = 1,
+        SpanOf = row => At(AsPrinted(row.Facts.Nps))
+    };
+
+    public static readonly PqlField Debut = new("debut", "New in this mix", PqlKind.YesNo)
+    {
+        NamesOf = row => Answer(row.Chart.IsDebut)
+    };
+
+    public static readonly PqlField SongType = new("songType", "Song type", PqlKind.Choice)
+    {
+        Values = new PqlValues(SongTypeNames.Values.ToArray()),
+        NamesOf = row => [SongTypeNames[row.Song.Type]]
+    };
+
+    public static readonly PqlField Channel = new("channel", "Channel", PqlKind.Choice)
+    {
+        Values = new PqlValues(Enum.GetValues<MachineChannel>().Select(channel => channel.GetName()).ToArray()),
+        NamesOf = row => One(row.Song.Channel?.GetName())
+    };
+
+    public static readonly PqlField Bpm = new("bpm", "BPM", PqlKind.Number)
+    {
+        Decimals = 2,
+        SpanOf = row => row.Song.Bpm is { } bpm ? (bpm.Min, bpm.Max) : null
+    };
+
+    public static readonly PqlField SlowestBpm = new("slowestBpm", "Slowest BPM", PqlKind.Number)
+    {
+        Decimals = 2,
+        SpanOf = row => At(row.Song.Bpm?.Min)
+    };
+
+    public static readonly PqlField FastestBpm = new("fastestBpm", "Fastest BPM", PqlKind.Number)
+    {
+        Decimals = 2,
+        SpanOf = row => At(row.Song.Bpm?.Max)
+    };
+
+    public static readonly PqlField BpmChanges = new("bpmChanges", "Speed changes", PqlKind.YesNo)
+    {
+        NamesOf = row => row.Song.Bpm is { } bpm ? Answer(bpm.Min != bpm.Max) : null
+    };
+
+    public static readonly PqlField Duration = new("duration", "Length", PqlKind.Length)
+    {
+        SpanOf = row => row.Song.Duration == TimeSpan.Zero ? null : At((int)row.Song.Duration.TotalSeconds)
+    };
+
+    public static readonly PqlField PassDifficulty = new("passDifficulty", "Pass difficulty", PqlKind.Scale)
+    {
+        Values = Tiers,
+        NamesOf = row => TierOf(row.Facts.PassDifficulty)
+    };
+
+    public static readonly PqlField ScoreDifficulty = new("scoreDifficulty", "Score difficulty", PqlKind.Scale)
+    {
+        Values = Tiers,
+        NamesOf = row => TierOf(row.Facts.ScoreDifficulty)
+    };
+
+    public static readonly PqlField ScoringLevel = new("scoringLevel", "Scoring level", PqlKind.Number)
+    {
+        Decimals = 1,
+        SpanOf = row => At(AsPrinted(row.Facts.ScoringLevel))
+    };
+
+    public static readonly PqlField Passed = new("passed", "Passed", PqlKind.YesNo)
+    {
+        AboutThePlayer = true,
+        NamesOf = row => Answer(row.Pass != null)
+    };
+
+    public static readonly PqlField Played = new("played", "Played", PqlKind.YesNo)
+    {
+        AboutThePlayer = true,
+        NamesOf = row => Answer(row.Best != null)
+    };
+
+    public static readonly PqlField Plate = new("plate", "Your plate", PqlKind.Scale)
+    {
+        AboutThePlayer = true,
+        Values = new PqlValues(PlateNames.Values.ToArray()),
+        NamesOf = row => row.Pass?.Plate is { } plate ? [PlateNames[plate]] : null
     };
 
     public static readonly PqlField Grade = new("grade", "Your grade", PqlKind.Scale)
@@ -156,89 +251,52 @@ internal static class PqlFields
         Level,
         Type,
         Skill,
-        new PqlField("noteCount", "Note count", PqlKind.Number) { SpanOf = row => At(row.Chart.NoteCount) },
-        new PqlField("nps", "Notes per second", PqlKind.Number)
-        {
-            Decimals = 1,
-            SpanOf = row => At(AsPrinted(row.Facts.Nps))
-        },
+        NoteCount,
+        Nps,
         Version,
-        new PqlField("debut", "New in this mix", PqlKind.YesNo) { NamesOf = row => Answer(row.Chart.IsDebut) },
+        Debut,
         Song,
         Artist,
-        new PqlField("songType", "Song type", PqlKind.Choice)
-        {
-            Values = new PqlValues(SongTypeNames.Values.ToArray()),
-            NamesOf = row => [SongTypeNames[row.Song.Type]]
-        },
-        new PqlField("channel", "Channel", PqlKind.Choice)
-        {
-            Values = new PqlValues(Enum.GetValues<Channel>().Select(channel => channel.GetName()).ToArray()),
-            NamesOf = row => One(row.Song.Channel?.GetName())
-        },
-        new PqlField("bpm", "BPM", PqlKind.Number)
-        {
-            Decimals = 2,
-            SpanOf = row => row.Song.Bpm is { } bpm ? (bpm.Min, bpm.Max) : null
-        },
-        new PqlField("slowestBpm", "Slowest BPM", PqlKind.Number)
-        {
-            Decimals = 2,
-            SpanOf = row => At(row.Song.Bpm?.Min)
-        },
-        new PqlField("fastestBpm", "Fastest BPM", PqlKind.Number)
-        {
-            Decimals = 2,
-            SpanOf = row => At(row.Song.Bpm?.Max)
-        },
-        new PqlField("bpmChanges", "Speed changes", PqlKind.YesNo)
-        {
-            NamesOf = row => row.Song.Bpm is { } bpm ? Answer(bpm.Min != bpm.Max) : null
-        },
-        new PqlField("duration", "Length", PqlKind.Length)
-        {
-            SpanOf = row => row.Song.Duration == TimeSpan.Zero ? null : At((int)row.Song.Duration.TotalSeconds)
-        },
-        new PqlField("passDifficulty", "Pass difficulty", PqlKind.Scale)
-        {
-            Values = Tiers,
-            NamesOf = row => TierOf(row.Facts.PassDifficulty)
-        },
-        new PqlField("scoreDifficulty", "Score difficulty", PqlKind.Scale)
-        {
-            Values = Tiers,
-            NamesOf = row => TierOf(row.Facts.ScoreDifficulty)
-        },
-        new PqlField("scoringLevel", "Scoring level", PqlKind.Number)
-        {
-            Decimals = 1,
-            SpanOf = row => At(AsPrinted(row.Facts.ScoringLevel))
-        },
-        new PqlField("passed", "Passed", PqlKind.YesNo)
-        {
-            AboutThePlayer = true,
-            NamesOf = row => Answer(row.Pass != null)
-        },
-        new PqlField("played", "Played", PqlKind.YesNo)
-        {
-            AboutThePlayer = true,
-            NamesOf = row => Answer(row.Best != null)
-        },
+        SongType,
+        Channel,
+        Bpm,
+        SlowestBpm,
+        FastestBpm,
+        BpmChanges,
+        Duration,
+        PassDifficulty,
+        ScoreDifficulty,
+        ScoringLevel,
+        Passed,
+        Played,
         Grade,
         Score,
-        new PqlField("plate", "Your plate", PqlKind.Scale)
-        {
-            AboutThePlayer = true,
-            Values = new PqlValues(PlateNames.Values.ToArray()),
-            NamesOf = row => row.Pass?.Plate is { } plate ? [PlateNames[plate]] : null
-        },
+        Plate,
         SavedIn,
         CountsIn,
         RecordedDays
     ];
 
+    private static readonly IReadOnlyDictionary<PqlField, int> Places =
+        All.Select((field, place) => (field, place)).ToDictionary(each => each.field, each => each.place);
+
     public static readonly IReadOnlyDictionary<string, PqlField> ByName =
         All.ToDictionary(field => field.Name, StringComparer.OrdinalIgnoreCase);
+
+    public static int PlaceOf(PqlField field)
+    {
+        return Places[field];
+    }
+
+    public static string TypeOf(PqlSide side)
+    {
+        return TypeNames[side switch
+        {
+            PqlSide.Double => ChartType.Double,
+            PqlSide.CoOp => ChartType.CoOp,
+            _ => side.OneType() ?? ChartType.Single
+        }];
+    }
 
     private static IReadOnlyList<string>? One(string? name)
     {
