@@ -150,7 +150,6 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "RAND-008")]
     public async Task OnTodaysPageClearedCardsGoWithTheVetoedOnes()
     {
         var draw = ADraw(3);
