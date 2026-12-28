@@ -55,11 +55,11 @@
             case BuiltTitle title:
                 <FactRows Items="FactsOf(title)" />
                 <StoryRungs Ladder="title.Ladder" Session="Shown" Words="_words" />
-                <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="StorySessions.ThatBuilt(title.Steps, PumbilityFormat.Gain)" Answers="Answers" />
+                <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="StorySessions.ThatBuilt(title.Ladder, title.Steps)" Answers="Answers" />
                 break;
             case BuiltTitleInTheMaking making:
                 <StoryRungs Ladder="making.Ladder" Session="Shown" Words="_words" WorkedOn="making.Rung" />
-                <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="StorySessions.ThatBuilt(making.Steps, PumbilityFormat.Gain)" Answers="Answers" />
+                <StorySessions Title="@_words.Builders" AreAll="_words.KnowsAllBuilders" Rows="StorySessions.ThatBuilt(making.Ladder, making.Steps)" Answers="Answers" />
                 break;
             case BuiltOtherTitles { RarestFirst: { Count: > 1 } titles }:
                 <ul class="piu-list" aria-label="@_words.TitleOf(new CardStory(Answers, Card))">

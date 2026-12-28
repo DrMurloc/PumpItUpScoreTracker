@@ -35,13 +35,13 @@ public sealed class PhoenixScoreFileExtractor : IPhoenixScoreFileExtractor
         csv.ReadHeader();
 
         if (!csv.TryGetField<string>(nameof(PhoenixSpreadsheetScoreDto.Song), out var _))
-            throw new ScoreFileParseException("Spreadsheet is missing Song column");
+            throw ScoreFileParseException.Missing(nameof(PhoenixSpreadsheetScoreDto.Song));
         if (!csv.TryGetField<string>(nameof(PhoenixSpreadsheetScoreDto.Difficulty), out _))
-            throw new ScoreFileParseException("Spreadsheet is missing Difficulty column");
+            throw ScoreFileParseException.Missing(nameof(PhoenixSpreadsheetScoreDto.Difficulty));
         if (!csv.TryGetField<string>(nameof(PhoenixSpreadsheetScoreDto.Score), out _))
-            throw new ScoreFileParseException("Spreadsheet is missing Score column");
+            throw ScoreFileParseException.Missing(nameof(PhoenixSpreadsheetScoreDto.Score));
         if (!csv.TryGetField<string>(nameof(PhoenixSpreadsheetScoreDto.Plate), out _))
-            throw new ScoreFileParseException("Spreadsheet is missing Plate column");
+            throw ScoreFileParseException.Missing(nameof(PhoenixSpreadsheetScoreDto.Plate));
 
 
         await foreach (var record in csv.GetRecordsAsync<PhoenixSpreadsheetScoreDto>(cancellationToken))

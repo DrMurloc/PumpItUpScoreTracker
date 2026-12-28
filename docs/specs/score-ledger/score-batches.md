@@ -32,7 +32,7 @@ are announced; a letter grade on an older mix MUST NOT be announced, whichever w
 |---|---|
 | The Record Score form, wherever it is offered | in the player's score batch for the mix (see BATCH-003) |
 | `POST api/phoenixScores` | in the player's score batch for the mix (see BATCH-003) |
-| The spreadsheet upload on Import Scores | in the player's score batch for the mix, made due when the upload ends (see BATCH-006) |
+| The spreadsheet upload, in Import options or on Rise's Import Scores page | in the player's score batch for the mix, made due when the upload ends (see BATCH-006) |
 | An official import, of any depth | once, when its last score is saved (see BATCH-007) |
 | `POST api/v2/players/me/plays` | once per sitting, when the sitting closes (see PLAYAPI-019) |
 | Upload XX Scores, and a letter grade typed in the Record Score form | never |
@@ -128,10 +128,10 @@ table says.
 - **THEN** the D18 is a New Pass whose record is 910,000
 
 ### Requirement: BATCH-006 A spreadsheet upload is announced when it ends
-When a spreadsheet upload on Import Scores ends (see SHEET-009) - every row saved, cancelled, or stopped by a row that
-failed to save - its score batch MUST be made due at once and drained, so its saved scores are announced without
-waiting out the two minutes. Making it due MUST NOT move a deadline later. When the page cannot make it due, the batch
-MUST still be announced on its own deadline (see BATCH-003).
+When a spreadsheet upload in Import options, or on Rise's Import Scores page, ends (see SHEET-009) - every row saved,
+cancelled, or stopped by a row that failed to save - its score batch MUST be made due at once and drained, so its
+saved scores are announced without waiting out the two minutes. Making it due MUST NOT move a deadline later. When the
+page cannot make it due, the batch MUST still be announced on its own deadline (see BATCH-003).
 
 #### Scenario: a cancelled upload
 - **GIVEN** PlayerSix's upload has saved 30 of 120 rows, 12 of them New Passes

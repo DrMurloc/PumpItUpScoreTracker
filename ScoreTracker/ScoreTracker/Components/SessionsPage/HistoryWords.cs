@@ -22,7 +22,7 @@ public sealed class HistoryWords(IStringLocalizer<App> L, PlayerSkyline skyline)
 
     public string NewOf(SkylineSession session) => session.New == 1 ? L["Sessions: {0} new (one)", session.New] : L["Sessions: {0} new", session.New.ToString("N0")];
 
-    public string BetterOf(SkylineSession session) => session.Better == 1 ? L["Sessions: {0} better (one)", session.Better] : L["{0} better", session.Better.ToString("N0")];
+    public string BetterOf(SkylineSession session) => session.Better == 1 ? L["Sessions: {0} better (one)", session.Better] : L["Sessions: {0} better", session.Better.ToString("N0")];
 
     public string PlaysOf(SkylineSession session) => _words.Plays(session.Plays);
 
@@ -44,7 +44,7 @@ public sealed class HistoryWords(IStringLocalizer<App> L, PlayerSkyline skyline)
 
     public string SinceWhen(SkylineSession shown)
     {
-        var since = skyline.PlaysCountSince is { } first && first <= shown.Told.Group.End ? L["{0}, since {1}", Mix, SessionDays.Long(SessionDays.DayOf(first))].Value : Mix;
+        var since = skyline.PlaysCountSince is { } first && first <= shown.Told.Group.End ? L["Sessions: {0}, since {1}", Mix, SessionDays.Long(SessionDays.DayOf(first))].Value : Mix;
         var loose = skyline.Sessions[0].Number == null ? skyline.Sessions[0].Told.Sums.Plays : 0;
         return loose == 0 || shown.Number == null ? since
             : Sentences.Joined(Sentences.Ended(since, L), loose == 1 ? L["With {0} play from before sessions were kept", loose] : L["With {0} plays from before sessions were kept", loose.ToString("N0")]);
@@ -110,9 +110,9 @@ public sealed class HistoryWords(IStringLocalizer<App> L, PlayerSkyline skyline)
         _ => L["Play session, {0}", Mix]
     };
 
-    private string LevelsOf(SkylineSession session) => string.Join(", ", skyline.ChartsOf(session).GroupBy(chart => chart.Type.Category()).OrderBy(type => type.Key).Select(type =>
+    private string LevelsOf(SkylineSession session) => string.Join(", ", skyline.ChartsOf(session).GroupBy(chart => _words.ShortNameOf(chart, "")).OrderBy(type => type.First().Type.Category()).ThenBy(type => type.First().IsGhost).Select(type =>
     {
         var (low, high) = (type.Min(chart => (int)chart.Level), type.Max(chart => (int)chart.Level));
-        return _words.ShortNameOf(type.Key, low == high ? $"{low}" : $"{low}–{high}");
+        return _words.ShortNameOf(type.First(), low == high ? $"{low}" : $"{low}–{high}");
     }));
 }

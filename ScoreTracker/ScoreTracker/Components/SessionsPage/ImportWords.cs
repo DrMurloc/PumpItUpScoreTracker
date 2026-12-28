@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.OfficialMirror.Contracts;
+using ScoreTracker.OfficialMirror.Contracts.Events;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.SharedKernel.Enums;
 
@@ -29,9 +30,15 @@ public sealed class ImportWords(IStringLocalizer L, string site)
 
     public BarWords TooSoon(int minutes) => new(L["Sessions: You can import again in {0} min.", minutes], null, Tone.Info);
 
+    public BarWords NoneLeft(DateTimeOffset now) => new(L["None left, next on {0}", SessionDays.Long(NextMonthOf(now))], null, Tone.Info);
+
+    public BarWords Found(ImportCheckCompletedEvent check) => check.Added > 0
+        ? new BarWords(L["Added {0} scores PIUGAME had that were missing here.", Count(check.Added)], null, Tone.Good)
+        : new BarWords(L["Nothing missing"], L["All {0} scores match {1}.", Count(check.Checked), site], Tone.Good);
+
     public BarWords Of(LastImport last) => last.IsRunning ? new BarWords(TitleOf(last.NextCard), Leave) : last.Run switch
     {
-        null => new BarWords(L["Import your scores"]),
+        null => new BarWords(L["Sessions: Import your scores"]),
         { Outcome: ImportOutcome.Completed } run => new BarWords(L["Last import {0}", L["{0}, {1}", SessionDays.WithItsWeekday(SessionDays.DayOf(run.StartedAt)), SessionDays.TimeOf(run.StartedAt)]], ScoresFrom(run.ScoreCount ?? 0, last.Card)),
         { Outcome: ImportOutcome.CredentialRejected } => Failed(ImportFailure.SignInRefused),
         { Outcome: ImportOutcome.PiuGameError } => Failed(ImportFailure.OfficialSite),
@@ -43,12 +50,16 @@ public sealed class ImportWords(IStringLocalizer L, string site)
     {
         ImportFailure.SignInRefused => LoginNotTaken with { AsksAgain = true },
         ImportFailure.OfficialSite => new BarWords(L["{0} stopped answering", site], L["Nothing was lost. Try again in a few minutes."], Tone.Caution, AsksAgain: true),
+        ImportFailure.NoGameProfile => new BarWords(L["Your account is not associated with a game profile yet. Play a game on your account first, then try again."], null, Tone.Caution, AsksAgain: true),
+        ImportFailure.NoRoomForADeepScan => new BarWords(L["Another deep scan is running — try again in a few minutes"], null, Tone.Caution),
         _ => new BarWords(L["PIU Scores hit an error finishing your last import."], L["The error is logged and your existing scores are untouched. Try again shortly."], Tone.Caution, AsksAgain: true)
     };
 
     public BarWords While(ImportRun run) => new(run switch
     {
         { Stage: ImportRunStage.Saving, Step: { } step } => L["{0} of {1} saved", Count(step.Saved), Count(step.Total)],
+        { Stage: ImportRunStage.Counting, Step: { } step } => L["Counting your scores level by level ({0} of {1})", Count(step.Level), Count(step.Levels)],
+        { Stage: ImportRunStage.Reading, Step: { IsOfEveryPage: true, Page: { } page } } => L["Reading every page of your best scores (page {0})", Count(page)],
         { Stage: ImportRunStage.Reading, Step.Page: { } page } => L["Reading page {0}", Count(page)],
         { Stage: ImportRunStage.SigningIn } => L["Signing in to {0}", site],
         _ => TitleOf(run.Card)
@@ -69,6 +80,8 @@ public sealed class ImportWords(IStringLocalizer L, string site)
         (_, true) => Sentences.Ended(L["{0} scores", Count(scores)], L),
         _ => L["{0} scores from the card {1}.", Count(scores), card!]
     };
+
+    private static DateOnly NextMonthOf(DateTimeOffset now) => new DateOnly(now.UtcDateTime.Year, now.UtcDateTime.Month, 1).AddMonths(1);
 
     private static string Count(int many) => many.ToString("N0");
 }

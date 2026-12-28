@@ -55,14 +55,6 @@ public sealed class LocalizationKeyTests
     /// </summary>
     private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new()
     {
-        [FeatureToggle.ComponentLibrary] = new[]
-        {
-            "ScoreTracker/ScoreTracker.Components/Sessions/"
-        },
-        [FeatureToggle.Skyline] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Components/SessionsPage/"
-        },
         [FeatureToggle.Randomizer] = new[]
         {
             "ScoreTracker/ScoreTracker.Components/Draws/",
@@ -255,6 +247,7 @@ public sealed class LocalizationKeyTests
             "GitHub", "GitLab", "Codeberg",
             "Claude",
             "scores.csv",
+            "Song, Difficulty (S16, D20), Score, Plate, IsBroken",
             "Don't Be An Asshole",
             "MR_WEQ", "daryen",
             "Windows", "Word", "Excel", "Warm Up"

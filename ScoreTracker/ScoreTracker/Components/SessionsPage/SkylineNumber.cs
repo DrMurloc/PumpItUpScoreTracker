@@ -29,6 +29,8 @@ public sealed record SkylineNumber(NumberKind Kind, double Value)
 
     public string? Board { get; init; }
 
+    public DateTimeOffset? BoardOf { get; init; }
+
     public int Whole { get; init; }
 
     public bool IsNewWhole { get; init; }

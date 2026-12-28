@@ -12,6 +12,7 @@ using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Services;
 using Xunit;
 using static ScoreTracker.Tests.Components.SkylineNights;
 
@@ -38,6 +39,42 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
         answer.SetResult(new ImportStartResult(ImportStartOutcome.Started));
         await press;
         Mediator.Verify(m => m.Send(It.Is<StartOfficialImportCommand>(c => c.Mix == MixEnum.Phoenix2 && c.ChecksLogin && c.Source is StoredCredentialSource), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-003")]
+    public async Task ADoubleClickWithARememberedPasswordStartsOneImportAndAsksForNothing()
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        var onDevice = new TaskCompletionSource<StoredCredentialBlob?>();
+        Device.Setup(d => d.Read(It.IsAny<CancellationToken>())).Returns(onDevice.Task);
+        var page = Live();
+
+        var (first, second) = (PressAsync(page), PressAsync(page));
+        onDevice.SetResult(new StoredCredentialBlob(Guid.NewGuid(), "sealed", 0));
+        await Task.WhenAll(first, second);
+
+        Assert.Equal(("Signing in", false), (Headline(page), IsAskingForTheLogin(page)));
+        Mediator.Verify(m => m.Send(It.IsAny<StartOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-008")]
+    public async Task WhileItsOwnPressStillSignsInThePageDoesNotTakeItForOver()
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        ThisDeviceRemembers();
+        var answer = TheSiteTakesItsTime();
+        var page = Live();
+        var press = PressAsync(page);
+        page.WaitForAssertion(() => Assert.Equal("Signing in", Headline(page)));
+
+        AMomentPasses();
+
+        Assert.Equal("Signing in", Headline(page));
+        answer.SetResult(new ImportStartResult(ImportStartOutcome.Started));
+        await press;
+        Assert.Equal("Signing in", Headline(page));
     }
 
     [Fact]
@@ -267,6 +304,27 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
         NothingWasStarted();
     }
 
+    [Theory]
+    [Trait("Verifies", "SESSIMP-003")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ThatAnotherIsRunningIsSaidOnlyWhileItRuns(bool isAnnounced)
+    {
+        Nights.Night(At(6, 25), Passes(2));
+        ThisDeviceRemembers();
+        Refusal = new ImportStartResult(ImportStartOutcome.AlreadyRunning);
+        var page = Live();
+        await PressAsync(page);
+        AMomentPasses();
+        Assert.Equal("An import is already running.", Bar(page).Title);
+
+        Refusal = null;
+        if (isAnnounced) await HearAsync("Charts finished saving", mix: MixEnum.Phoenix);
+        else AMomentPasses();
+
+        Assert.Equal("Import your scores", Bar(page).Title);
+    }
+
     [Fact]
     [Trait("Verifies", "SESSIMP-009")]
     public void SomebodyNewIsInvitedWithTheLoginOpenOverDarkTowers()
@@ -307,7 +365,7 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
     [Fact]
     [Trait("Verifies", "SESSIMP-009")]
     [Trait("Verifies", "IMPORT-006")]
-    public async Task ACardThatIsKeptIsReadWithoutAskingTheSiteForTheOthers()
+    public async Task ACardThatIsKeptIsReadWithoutAskingForAPickAndTheOthersAreRemembered()
     {
         Cards = Two;
         (Settings["PhoenixScoreUpload__LastGameId"], Settings["PhoenixScoreUpload__LastGameTag"]) = ("2", "FIVEALT");
@@ -317,7 +375,23 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
         await EnterAsync(page);
 
         Mediator.Verify(m => m.Send(It.Is<StartOfficialImportCommand>(c => c.CardId == "2"), It.IsAny<CancellationToken>()), Times.Once);
-        Mediator.Verify(m => m.Send(It.IsAny<GetGameCardsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Contains("FIVEMAIN", Settings["PhoenixScoreUpload__GameCards"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSIMP-009")]
+    [Trait("Verifies", "IMPORT-006")]
+    public async Task AKeptCardThatIsNotOnThisAccountIsAskedForAsIfNoneWereKept()
+    {
+        Cards = Two;
+        (Settings["PhoenixScoreUpload__LastGameId"], Settings["PhoenixScoreUpload__LastGameTag"]) = ("9", "SOMEBODY");
+        var page = Live();
+        await TypeAsync(page);
+
+        await EnterAsync(page);
+
+        Assert.Equal("Choose a game card, then press Import again.", page.Find(".sn-login > .ask").TextContent);
+        NothingWasStarted();
     }
 
     [Theory]

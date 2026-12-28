@@ -14,7 +14,7 @@
     <div class="sn-page">
         <PageFrame>
             <div data-sn-first><SessionsView Answers="answers" LightsUp="true" Run="ImportRun.AlreadyGoing(answers)" Importing="new ImportWords(L, answers.Import, OfficialSites.Value)" /></div>
-            <LiveSessions @rendermode="RenderModes.Interactive" Player="Player" />
+            <LiveSessions @rendermode="RenderModes.Interactive" Player="Player" OpensTheOptions="SessionsAddress.AsksForTheOptions(Nav.Uri)" />
         </PageFrame>
     </div>
     <script src="@Assets["js/sessions.js"]"></script>

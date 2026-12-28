@@ -1,4 +1,3 @@
-using System.Security.Authentication;
 using MassTransit;
 using MediatR;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -52,16 +51,9 @@ internal sealed class StartImportCheckHandler : IRequestHandler<StartImportCheck
             if (credentials == null)
                 return new ImportCheckStartResult(ImportCheckStartOutcome.CredentialUnlockFailed, left);
 
-            string sid;
-            try
-            {
-                sid = await _officialSite.SignIn(request.Mix, credentials.Value.Username,
-                    credentials.Value.Password, cancellationToken);
-            }
-            catch (InvalidCredentialException)
-            {
-                return new ImportCheckStartResult(ImportCheckStartOutcome.InvalidCredentials, left);
-            }
+            var sid = await _officialSite.SignInForAnImport(request.Mix, credentials.Value.Username,
+                credentials.Value.Password, request.ChecksLogin, cancellationToken);
+            if (sid == null) return new ImportCheckStartResult(ImportCheckStartOutcome.InvalidCredentials, left);
 
             if (request.DeepScan)
             {

@@ -284,6 +284,24 @@ public sealed class ScoreImportTests : ImportTestBase
         Assert.False(menu.HasSavedLogin);
     }
 
+    [Fact]
+    [Trait("Verifies", "IMPORT-015")]
+    [Trait("Verifies", "IMPORT-017")]
+    public async Task RememberingAndForgettingNeverWaitForAnotherPageWhoseBrowserIsGone()
+    {
+        await ImportIn(ImportPlace.Widget).ReadSavedLogin();
+        Device.Setup(d => d.Read(It.IsAny<CancellationToken>())).Returns(new TaskCompletionSource<StoredCredentialBlob?>().Task);
+        var menu = WithTheLoginTyped(remembers: true);
+
+        var press = menu.StartWithTypedLogin();
+        Assert.True(press.IsCompletedSuccessfully);
+        Assert.Equal((ImportStage.Running, true), (menu.Stage, menu.HasSavedLogin));
+
+        var forgetting = menu.ForgetHere();
+        Assert.True(forgetting.IsCompletedSuccessfully);
+        Assert.False(menu.HasSavedLogin);
+    }
+
     [Theory]
     [InlineData(false, 0)]
     [InlineData(true, 1)]

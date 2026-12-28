@@ -175,6 +175,19 @@ public sealed class PlayWordsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-017")]
+    public async Task APlayThatBeatTheBestAndWasBeatenInTheSameImportSaysWhatItBeat()
+    {
+        var chart = _nights.Chart(ChartType.Double, 18);
+        _nights.Night(At(8, 6), New(chart).Scoring(994_292));
+        _nights.Night(At(8, 25), Told(chart, ScoreEventClassification.Played).Scoring(998_700, 994_292), new Play(chart.Id, ScoreEventClassification.Break).Scoring(999_100, 994_292), Better(chart).Scoring(999_400, 994_292));
+
+        var (words, plays) = await ReadAsync();
+
+        Assert.Equal(["Was 994,292, first passed on 6 Aug", "The best stays 998,700", "Was 994,292"], plays.Select(words.PastOf));
+    }
+
+    [Fact]
     [Trait("Verifies", "SESSION-014")]
     public async Task APlayWearsItsMarksInTheirOrderWithTheirTips()
     {

@@ -45,7 +45,7 @@ public sealed class PretendBestScores
 
     public void GoOn() => _mayGoOn.TrySetResult();
 
-    private static string Written(IReadOnlyList<PretendBest> all, int page)
+    internal static string Written(IReadOnlyList<PretendBest> all, int page)
     {
         var last = Math.Max(1, (all.Count + OnAPage - 1) / OnAPage);
         return $"""

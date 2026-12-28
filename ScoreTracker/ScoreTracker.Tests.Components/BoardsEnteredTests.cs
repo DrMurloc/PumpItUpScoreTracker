@@ -74,6 +74,23 @@ public sealed class BoardsEnteredTests : BuiltOnTestBase
 
     [Fact]
     [Trait("Verifies", "BUILTON-018")]
+    public void EveryEntryUpToThatWeekCountsAlsoOneNoSessionHolds()
+    {
+        SomebodyWhoPlaysBoth();
+        foreach (var (weeksBefore, place) in new[] { (3, 4), (1, 1), (0, 2), (-1, 1) }) Typed(Monday.AddDays(-7 * weeksBefore), place);
+        Enter(Monday, 6);
+
+        Assert.Equal("6th on a Weekly Chart | 4 so far, 1st on 1 | 2 weeks in a row", Cards()[0]);
+        Assert.Equal([(1, 0), (0, 0), (1, 1), (2, 0)], Assert.IsType<BuiltWeekly>(Read().Cards[0]).Weeks.Select(week => (week.Charts, week.Firsts)));
+
+        Enter(Monday.AddDays(1), 9);
+        Assert.Equal("6th on a Weekly Chart | 4 so far, 1st on 1 | 2 weeks in a row", Cards(1)[0]);
+
+        void Typed(DateTimeOffset at, int place) => Nights.OnTheBoard(Chart(D, 19, $"Typed {place} {at:d}"), at, place);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-018")]
     public void ThePlaceIsTheOneTheSessionGotAndNotTheOneItHasNow()
     {
         SomebodyWhoPlaysBoth();
@@ -175,6 +192,10 @@ public sealed class BoardsEnteredTests : BuiltOnTestBase
 
         Assert.Equal([1, 0, 0, 1, 0], Enumerable.Range(1, 5).Select(at => Cards(at).Length));
         Assert.Equal("Daily Step | Overblow D20. 2 so far | 1st of 2", Cards(4)[0]);
+
+        Nights.OnTheDay(Chart(D, 19, "Typed earlier"), Monday.AddDays(-3), 2, 4);
+        Assert.Equal("Daily Step | Overblow D20. 3 so far | 1st of 2", Cards(4)[0]);
+        Assert.Equal(2, Assert.IsType<BuiltDaily>(Read(4).Cards[0]).SoFar.Count);
     }
 
     [Fact]

@@ -22,7 +22,7 @@
             <p class="piu-eyebrow">@Last.Mix.GetName()</p>
         }
         <ImportBar Title="@Says.Title" Tone="Says.Tone" Busy="IsBusy" Part="Part" Disabled="@(!IsBusy && !OnImport.HasDelegate)" Button="@(IsBusy ? L["Importing"] : Says.AsksAgain ? L["Sessions: Import again"] : L["Import"])" OnImport="OnImport">
-            <span data-sn-online="@(IsBusy ? null : "")">@if (Says.Note != null) {@($"{Says.Note} ")}<TextLink Href="/UploadPhoenixScores">@L["Import options"]</TextLink></span>@if (!IsBusy) {<span data-sn-offline>@L["Importing needs a connection."]</span>}
+            <span data-sn-online="@(IsBusy ? null : "")">@if (Says.Note != null) {@($"{Says.Note} ")}<button type="button" class="piu-link" data-sn-options @onclick="OnOptions">@L["Import options"]</button></span>@if (!IsBusy) {<span data-sn-offline>@L["Importing needs a connection."]</span>}
         </ImportBar>
     }
 </div>
@@ -39,6 +39,8 @@
     [Parameter] public bool NamesItsMix { get; set; }
 
     [Parameter] public EventCallback OnImport { get; set; }
+
+    [Parameter] public EventCallback OnOptions { get; set; }
 
     private double? Part => IsBusy && Step is { Total: > 0 } step ? (double)step.Saved / step.Total : null;
 }

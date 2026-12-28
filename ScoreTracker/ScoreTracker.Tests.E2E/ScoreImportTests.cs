@@ -33,7 +33,6 @@ public sealed class ScoreImportTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "IMPORT-006")]
-    [Trait("Verifies", "IMPORT-011")]
     public async Task ImportingFromPiuGameStreamsProgressAndPersistsTheSnapshotScores()
     {
         await PiuGameLoginFlow.LogInAsNewUserAsync(_page, "Phoenix");

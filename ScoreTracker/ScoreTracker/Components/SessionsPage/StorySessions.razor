@@ -29,5 +29,8 @@
     public static IReadOnlyList<StorySession> ThatBuilt(IReadOnlyList<WayStep> steps, Func<double, string> written) =>
         steps.Where(step => step.HasAdded).Reverse().Select(step => new StorySession(step.Session, $"+{written(step.After - step.Before)}")).ToArray();
 
+    public static IReadOnlyList<StorySession> ThatBuilt(Ladder ladder, IReadOnlyList<WayStep> steps) =>
+        ThatBuilt(steps, PumbilityFormat.Gain).Select(row => ladder.Pool == null && ladder.CompletedIn(row.Session).Count > 0 ? row with { Words = "" } : row).ToArray();
+
     protected override void OnInitialized() => _words = new StoryWords(L, Answers);
 }

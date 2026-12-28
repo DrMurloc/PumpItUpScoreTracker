@@ -88,6 +88,47 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    public void OnRiseAWholeLevelOfHalfDoublesIsCalledThat()
+    {
+        Nights = new SkylineNights(MixEnum.Rise);
+        Nights.Night(At(8, 1), [.. Nights.New(S, 20, 5), .. Nights.New(ChartType.HalfDouble, 20, 5)]);
+        Nights.Moved(Nights.Night(At(8, 5), new Play(Nights.Charts[0].Id, ScoreEventClassification.Played)), MilestoneKind.DoublesCompetitiveGain, 21.4, 22.6);
+
+        Assert.Equal(["LARGE Half-Doubles level Past 22 | Past 22 for the first time on Rise | 22.60 +1.20"], Cards());
+        Assert.Equal("The Half-Doubles level is past 22.", Sentence());
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "BUILTON-011")]
+    public void ANewPassOnAGhostChartMovesNothingAndIsNotToldAsPlayedOnceMore()
+    {
+        SomebodyWhoPlaysBoth();
+        Nights.Night(At(8, 5), New(Nights.Ghost(ChartType.HalfDouble, 21, "Conflict")));
+
+        Assert.Empty(Cards());
+        Assert.Null(Sentence());
+        Assert.Null(News());
+
+        Nights.Night(At(8, 6), Fail(Nights.Ghost(ChartType.HalfDouble, 23, "Conflict")));
+        Assert.Equal("A first try on Conflict HD23, to the end.", Sentence());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-005")]
+    public void ADayThatEndsInAFullStopEndsItsSentenceToo()
+    {
+        SomebodyWhoPlaysBoth();
+        Completed(Nights.Night(At(10, 2), Something()), "[D] ADVANCED LV.9");
+        var night = Nights.Night(At(10, 9), Something());
+        Doubles(night, 17_410, 17_720);
+        Completed(night, "[D] ADVANCED LV.10");
+
+        Assert.Equal("[D] ADVANCED LV.10 Completed | 1 session added to it since 2 oct. Next, EXPERT LV.1: 7%, 280 to go | 7 days after LV.9", In("fr-FR", () => Cards())[0].Replace("LARGE ", ""));
+    }
+
+    [Fact]
     [Trait("Verifies", "BUILTON-001")]
     public void AFolderThatHoldsNoNewPassOfTheSessionHasNoCard()
     {
@@ -112,6 +153,17 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
 
         Completed(night, "[P.B] DIAMOND");
         Assert.DoesNotContain(Read().Cards, card => card is BuiltPumbilityLevel);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-007")]
+    public void AFirstOfALevelThatIsOlderThanTheFirstOfTheLevelBelowCountsNoDays()
+    {
+        Nights.Night(At(9, 1), New(Chart(D, 16, "Known")));
+        var night = At(12, 28);
+        Nights.Night(night, New(Chart(D, 20, "Never reached")).On(night, At(1, 5)));
+
+        Assert.Equal(["LARGE The first Double 20 New hardest | Never reached"], Cards());
     }
 
     [Theory]
@@ -292,8 +344,11 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
         Nights.Night(At(7, 20), Something());
         Completed(Nights.Night(At(7, 28), Something()), "Advanced Lv. 8");
 
-        Assert.Equal(["LARGE Advanced Lv. 8 Completed | Next, Advanced Lv. 9: 17,500 to go | 16 days after Lv. 7"], Cards());
+        Assert.Equal(["LARGE Advanced Lv. 8 Completed | 16 days after Lv. 7"], Cards());
         Assert.Equal("Advanced Lv. 8 is complete, 16 days after Lv. 7.", Sentence());
+
+        Nights.Moved(Nights.History.Sessions[^1].Group.SessionId!.Value, MilestoneKind.TitleProgress, 0, .2, "22|38500|52500", "Advanced Lv. 9");
+        Assert.Equal(["LARGE Advanced Lv. 8 Completed | Next, Advanced Lv. 9: 20%, 14,000 to go | 16 days after Lv. 7"], Cards());
     }
 
     [Fact]

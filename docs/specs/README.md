@@ -31,6 +31,10 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - HARDMODE-007 The Official Boards tab lists board players (removed 2026-12-23): the list moved with the board. Replaced by BOARDS-013.
 - HARDMODE-008 Find a player, ten rows a page (removed 2026-12-23): the board has the section's own search and pages. Replaced by BOARDS-008.
 - HISTORY-013 Backfill max combos re-solves every judged play (removed 2026-12-24): it fills in what is missing and leaves the rest alone. Replaced by HISTORY-015.
+- IMPHIST-004 The Last import line says how the latest run went (removed 2026-12-27): the import's bar says it. Replaced by SESSIMP-002.
+- IMPHIST-005 The Last import line stands down for a run on the page (removed 2026-12-27): the import's bar shows the run itself. Replaced by SESSIMP-004.
+- IMPORT-005 The import form (removed 2026-12-27): the login opens on the Sessions page. Replaced by SESSIMP-003.
+- IMPORT-011 The page follows the import live (removed 2026-12-27): the scores switch on in the towers as they are saved. Replaced by SESSIMP-004.
 - INSIGHT-002 A card appears only when the tool has what it measures (removed 2026-12-26): the cards are gone, and each line of the tool's picture says what ran on it. Replaced by INSIGHT-006.
 - NAV-002 The menus and what each viewer is offered (removed 2026-12-24): the menus became one, with other groups. Replaced by NAV-023.
 - NAV-003 Tier Lists moves into Play below 1280 pixels (removed 2026-12-24): the menu is the same at every desktop width.

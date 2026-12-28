@@ -21,7 +21,7 @@ public static class PagePlaces
     {
         await Assertions.Expect(page.Locator(itsLastPart)).ToBeAttachedAsync();
         await page.WaitForFunctionAsync("""
-            () => [...document.querySelectorAll('link[rel=stylesheet]')].every(link => link.sheet) && document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading') && !document.getAnimations().some(one => one instanceof CSSTransition)
+            () => [...document.querySelectorAll('link[rel=stylesheet]')].every(link => link.sheet) && document.fonts.size > 0 && [...document.fonts].every(face => face.status !== 'loading') && !document.getAnimations().some(one => one instanceof CSSTransition) && [...document.querySelectorAll('.piu-skyline .plot')].every(plot => plot.style.getPropertyValue('--tall'))
             """);
     }
 

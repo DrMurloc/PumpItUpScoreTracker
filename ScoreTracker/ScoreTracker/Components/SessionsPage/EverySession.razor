@@ -26,7 +26,10 @@
             <DateField Label="@L["Sessions before"]" Optional="true" Max="Answers.Today" Value="_before" ValueChanged="JumpTo" />
         }
     </div>
-    <p class="sn-small">@L["Score history begins with journaling (June 2026). Older plays aren’t shown."]</p>
+    @if (Answers.Skyline.History.BeforeSessions == null)
+    {
+        <p class="sn-small">@L["Score history begins with journaling (June 2026). Older plays aren’t shown."]</p>
+    }
 </section>
 
 @code {

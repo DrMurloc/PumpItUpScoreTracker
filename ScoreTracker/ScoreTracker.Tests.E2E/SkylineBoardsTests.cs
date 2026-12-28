@@ -88,6 +88,30 @@ public sealed class SkylineBoardsTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(phone.Locator("[data-sn-offer]")).ToHaveCountAsync(0);
     }
 
+    [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
+    public async Task PutAwayBeforeTheLivePageIsUpTheOfferIsGoneForGoodAllTheSame()
+    {
+        var page = await ThePlayersOwnAsync(1280, 820);
+        var mayComeUp = new TaskCompletionSource();
+        await page.RouteAsync(BlazorItself, async route =>
+        {
+            await mayComeUp.Task;
+            await route.ContinueAsync();
+        });
+        await page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        var offer = page.Locator("[data-sn-first] [data-sn-offer]");
+        await Expect(offer).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+
+        await offer.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Hide this" }).ClickAsync();
+        await Expect(offer).ToBeHiddenAsync();
+        mayComeUp.SetResult();
+
+        await SavedAsync("Sessions__HardmodeBannerDismissed");
+        await Expect(page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
+        await Expect(page.Locator("[data-sn-offer]")).ToBeHiddenAsync();
+    }
+
     [Theory]
     [Trait("Verifies", "SESSION-025")]
     [InlineData(1280, 820)]

@@ -10,4 +10,5 @@ public sealed record StartImportCheckCommand(
     string CardId,
     string ExpectedGameTag,
     bool DeepScan,
-    bool IncludeBroken) : IRequest<ImportCheckStartResult>;
+    bool IncludeBroken,
+    bool ChecksLogin = false) : IRequest<ImportCheckStartResult>;
