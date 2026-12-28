@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Components.Server;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -36,6 +37,8 @@ public sealed class E2EAppFixture : IAsyncLifetime
     };
 
     private const int OutlastsABusyMachine = 30_000;
+
+    private const int MoreThanTheTestsLeaveBehind = 10_000;
 
     private readonly SeedGuardedCache _cache = new();
 
@@ -82,6 +85,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
             {
                 services.RemoveAll<IFileUploadClient>();
                 services.AddSingleton<IFileUploadClient, FakeFileUploadClient>();
+                services.Configure<CircuitOptions>(kept => kept.DisconnectedCircuitMaxRetained = MoreThanTheTestsLeaveBehind);
                 services.RemoveAll<IMemoryCache>();
                 services.AddSingleton<IMemoryCache>(_cache);
                 KeepWithTheCache(services, "PeerScoreStore");
