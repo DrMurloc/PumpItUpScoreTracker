@@ -695,7 +695,6 @@ else
     private int? _matchCount;
     private CancellationTokenSource? _countCts;
 
-    private bool _baseLoaded;
     private bool _contextLoaded;
     private Guid? _contextTournamentId;
     private IReadOnlyList<TournamentRoleListing> _myTournaments = Array.Empty<TournamentRoleListing>();
@@ -797,15 +796,10 @@ else
     private IDisposable? _drawSubscription;
 
     private bool _isNew;
+    private Task? _base;
 
-    protected override async Task OnInitializedAsync()
+    private async Task LoadBase()
     {
-        if (TournamentQuery == null && Features.IsOn(FeatureToggle.Randomizer))
-        {
-            _isNew = true;
-            return;
-        }
-
         _drawSubscription = UiHub.Subscribe<DrawUpdatedEvent>(UiTopics.Draws, OnDrawUpdated);
         _mix = await UiSettings.GetSelectedMix();
         var densitySetting = await UiSettings.GetSetting(DensityKey);
@@ -834,12 +828,13 @@ else
         }
 
         NormalizeEmptyPool(_settings);
-        _baseLoaded = true;
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        if (!_baseLoaded) return;
+        _isNew = TournamentQuery == null && Features.IsOn(FeatureToggle.Randomizer);
+        if (_isNew) return;
+        await (_base ??= LoadBase());
         if (_contextLoaded && TournamentQuery == _contextTournamentId) return;
 
         await EnterContext(TournamentQuery);

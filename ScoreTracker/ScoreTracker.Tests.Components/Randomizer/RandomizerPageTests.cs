@@ -1,7 +1,11 @@
 using Bunit;
+using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.EventCompetition.Contracts.Commands;
+using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
 using ScoreTracker.Randomizer.Contracts.Queries;
@@ -275,16 +279,42 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-013")]
+    public async Task RunAsTournamentMakesOneAndOpensItAndAVisitorIsNotOfferedIt()
+    {
+        const string offer = "Run as tournament";
+        Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyTournamentsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Assert.DoesNotContain(offer, RenderComponent<ChartRandomizer>().Markup);
+
+        SignIn();
+        var page = RenderComponent<ChartRandomizer>();
+        await page.FindAll(".mud-chip").Single(chip => chip.TextContent.Contains(offer)).ClickAsync(new MouseEventArgs());
+        var create = () => page.FindAll(".rand-create-tournament button").Single(button => button.TextContent.Contains("Create"));
+        Assert.True(create().HasAttribute("disabled"));
+        await page.Find(".rand-create-tournament input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "Example Weekly" });
+        await create().ClickAsync(new MouseEventArgs());
+
+        var made = Mediator.Invocations.Select(call => call.Arguments[0]).OfType<CreateUnlistedTournamentCommand>().Single();
+        Assert.Equal("Example Weekly", made.Name);
+        Assert.EndsWith($"/ChartRandomizer?tournament={made.TournamentId}", Services.GetRequiredService<FakeNavigationManager>().Uri);
+    }
+
+    [Fact]
     public void OnlyWhoeverHasTheToggleGetsTheNewPage()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         Assert.Empty(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
 
         Toggles.Set(FeatureToggle.Randomizer, FeatureState.Live);
+        var page = RenderComponent<ChartRandomizer>();
+        Assert.Single(page.FindComponents<RandomizerPage>());
 
-        Assert.Single(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
         Address($"/ChartRandomizer?tournament={Guid.NewGuid()}");
-        Assert.Empty(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
+        Assert.Empty(page.FindComponents<RandomizerPage>());
+        Assert.Single(page.FindAll(".rand-countline"));
+        Address("/ChartRandomizer");
+        Assert.Single(page.FindComponents<RandomizerPage>());
     }
 
     private DrawDto AKept(MixEnum mix, string? filter, params string[] cards) => new(Guid.NewGuid(), Guid.NewGuid(), mix, null,

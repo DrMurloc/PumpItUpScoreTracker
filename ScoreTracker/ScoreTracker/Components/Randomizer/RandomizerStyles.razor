@@ -211,8 +211,10 @@
     [data-rz=side] .rz .piu-dock > .in > .main { height: 100%; }
     [data-rz=side] .rz-deck { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; }
     [data-rz=side] .rz-go { padding: .375rem .75rem .5rem; background: var(--mix-nav); }
-    [data-rz=side] .rz-board { padding: .375rem .75rem 0; overflow-y: auto; scrollbar-width: none; }
+    [data-rz=side] .rz-board { padding: .25rem .75rem 0; overflow-y: auto; scrollbar-width: none; }
     [data-rz=side] .rz-how { display: none; }
+    [data-rz=side] .rz-map > .piu-levelmap { --row: 2.8125rem; }
+    [data-rz=side] .rz-map > .piu-levelmap > .top { min-height: 2.375rem; }
     [data-rz=side] .rz-map > .piu-levelmap[data-folded] > .field { height: calc(var(--up) + var(--spine) + var(--down)); opacity: 1; visibility: visible; overflow: visible; }
     [data-rz=side] .rz-map > .piu-levelmap[data-folded] > .top > .spread { display: flex; }
     [data-rz=side] .rz-map .name > span:last-child { display: none; }
