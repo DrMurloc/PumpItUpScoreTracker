@@ -179,7 +179,7 @@
         Whole
     }
 
-    private sealed record Offer(IconName Icon, string Words, string Aloud, Func<Task> Runs);
+    private sealed record Offer(IconName Icon, string Words, string Aloud, Func<Task> Runs, bool IsForAll = false);
 
     private sealed record Spot(OpenCard? Card, Chart? Chart, FaceDownCard? Down);
 
@@ -408,7 +408,11 @@
             return;
         }
 
-        await InTurnAsync(DealAsync);
+        await InTurnAsync(() =>
+        {
+            OfferToAll();
+            return DealAsync();
+        });
     }
 
     private async Task DealAsync()
@@ -419,7 +423,7 @@
         var isAnew = Now.Next.IsTheWholeDraw;
         var had = Now.Draw.Cards.Select(card => card.Id).ToHashSet();
         CloseMessage();
-        DropOffer();
+        if (_offer?.IsForAll != true) DropOffer();
         _steps.RememberTheDraw(Now);
         (_looked, _typed, _isNew) = (null, null, false);
         _map = _rest = Map.Folded;
@@ -601,25 +605,28 @@
 
     private async Task RanAsync(FilterRun run)
     {
-        await InTurnAsync(() => OfferToAllAsync(run));
-        if (run.By == RunBy.Enter && _isAtADesk) await DrawAsync();
+        await InTurnAsync(() =>
+        {
+            OfferToAll();
+            if (run.By == RunBy.Enter && run.Count > 0) _aloud = _words.ChartsIn(run.Count);
+            return Task.CompletedTask;
+        });
+        if (run.By == RunBy.Enter && _isAtADesk) await (Now.Stuck == null ? InTurnAsync(DealAsync) : DrawAsync());
     }
 
-    private Task OfferToAllAsync(FilterRun run)
+    private void OfferToAll()
     {
         var (before, after) = (Readings[_filterAtStart].Also, Readings[Board.Filter].Also);
         _filterAtStart = Board.Filter;
-        if (run.By == RunBy.Enter && run.Count > 0) _aloud = _words.ChartsIn(run.Count);
-        if (!Several) return Task.CompletedTask;
+        if (!Several) return;
         var others = Now.Draw.Plan.Buckets.Where(bucket => bucket.Number != Board.Number).ToArray();
         var all = Now.Draw.Plan.Buckets.Count;
         var fresh = after.FirstOrDefault(each => !IsAmong(before, each));
         var gone = before.FirstOrDefault(each => !IsAmong(after, each));
         if (fresh != null && others.Any(bucket => !Has(bucket, fresh)))
-            Make(new Offer(IconName.Add, L["Add to all {0}", all], L["Add “{0}” to all {1}", fresh.Words, all], () => ForAllAsync(others, fresh, gone, L["{0}, in all {1}", fresh.Words, all])));
+            Make(new Offer(IconName.Add, L["Add to all {0}", all], L["Add “{0}” to all {1}", fresh.Words, all], () => ForAllAsync(others, fresh, gone, L["{0}, in all {1}", fresh.Words, all]), IsForAll: true));
         else if (fresh == null && gone != null && others.Any(bucket => Has(bucket, gone)))
-            Make(new Offer(IconName.Less, L["Take out of all {0}", all], L["Take “{0}” out of all {1}", gone.Words, all], () => ForAllAsync(others, null, gone, L["{0} is out of all {1}", gone.Words, all])));
-        return Task.CompletedTask;
+            Make(new Offer(IconName.Less, L["Take out of all {0}", all], L["Take “{0}” out of all {1}", gone.Words, all], () => ForAllAsync(others, null, gone, L["{0} is out of all {1}", gone.Words, all]), IsForAll: true));
 
         bool Has(DrawBucket bucket, AlsoAsked asked) => IsAmong(Readings[bucket.Filter].Also, asked);
     }

@@ -152,6 +152,12 @@ public sealed class ChartRandomizerTests(E2EAppFixture fixture) : IAsyncLifetime
         await KeysAsync("4", "Enter");
         await Expect(_page.Locator($"{Cards}:not([data-stepped])")).ToHaveCountAsync(4);
         Assert.Equal(4, await CountAsync("S20", "S21", "S22"));
+        await _page.Locator(".rz-filter textarea").FocusAsync();
+        await KeysAsync("End");
+        await _page.Keyboard.TypeAsync(" and songtype = arcade");
+        await KeysAsync("Enter");
+        await Expect(_page.Locator(".rz-filter textarea")).ToHaveValueAsync(new Regex("^level between S20-S22 and songtype = 'Arcade'$", RegexOptions.IgnoreCase));
+        await Expect(_page.Locator(".rz[data-rz-folded]")).ToHaveCountAsync(1);
 
         var before = await NamesAsync();
         await OnTheCardAsync(1, "Swap");

@@ -80,7 +80,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.Same(rise, Kept);
 
         await OpenMenuAsync(page, 0, "Keep");
-        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(1, await SavesAsync());
         Assert.Equal((MixEnum.Phoenix2, slug), (Kept!.Mix, Kept.Slug));
         Assert.True(Kept.Cards[0].IsKept);
     }
@@ -145,7 +145,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         await StrokeAsync(page, "s21 s22 s23");
         Assert.Equal(0, Saves);
         await OpenMenuAsync(page, 0, "Later");
-        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(1, await SavesAsync());
 
         Assert.Equal("level between S18-S20", Kept!.Plan!.Buckets.Single().Filter);
         Assert.Equal([2, 1, 3], new[] { "Song 18 1 S18", "Song 19 1 S19", "Song 20 1 S20" }.Select(name => Kept.Cards.Single(card => card.ChartId == Charts.IdOf(name)).Order));
@@ -155,7 +155,8 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         await StrokeAsync(again, "s21 s22 s23");
         await DrawAsync(again);
-        again.WaitForAssertion(() => Assert.Equal("level between S21-S23", Kept!.Plan!.Buckets.Single().Filter));
+        Assert.Equal(2, await SavesAsync());
+        Assert.Equal("level between S21-S23", Kept!.Plan!.Buckets.Single().Filter);
     }
 
     [Fact]
@@ -167,15 +168,16 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         var page = Page();
         SavesFail = true;
         await OpenMenuAsync(page, 0, "Later");
-        page.WaitForAssertion(() => Assert.Contains(JSInterop.Messages(), message => message.Words == "That didn’t save."));
+        Assert.Equal(0, await SavesAsync());
+        await page.InvokeAsync(() => Assert.Contains(JSInterop.Messages(), message => message.Words == "That didn’t save."));
         var failed = JSInterop.Messages().Last(message => message.Words == "That didn’t save.");
 
         SavesFail = false;
         await OpenMenuAsync(page, 1, "Later");
-        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(1, await SavesAsync());
         await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
 
-        page.WaitForAssertion(() => Assert.Equal(2, Saves));
+        Assert.Equal(2, await SavesAsync());
         Assert.Equal(CardsOn(page), Kept!.Cards.Select(card => new[] { 1, 2, 3 }.Select(i => $"Song 20 {i} S20").Single(name => Charts.IdOf(name) == card.ChartId)));
     }
 
@@ -190,7 +192,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         await page.Find("[data-down] > .back").ClickAsync(new MouseEventArgs());
 
-        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(1, await SavesAsync());
         Assert.Equal((3, 3), (Kept!.Plan!.Buckets.Single().Cards, Kept.Cards.Count));
     }
 
@@ -230,7 +232,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.Same(own, Kept);
 
         await DrawAsync(page);
-        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(1, await SavesAsync());
         Assert.Equal(own.Slug, Kept!.Slug);
         Assert.Equal("/ChartRandomizer", JSInterop.Invocations["history.replaceState"].Single().Arguments[2]);
     }
@@ -246,7 +248,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
 
-        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(1, await SavesAsync());
         Assert.Equal($"http://localhost/Randomizer/Live/{Kept!.Slug}", link);
         await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
         Assert.Equal(1, Saves);

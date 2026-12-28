@@ -54,6 +54,12 @@ public abstract class RandomizerTestBase : ComponentTestBase
 
     protected int Saves { get; private set; }
 
+    protected async Task<int> SavesAsync()
+    {
+        await Services.GetRequiredService<DrawKeeper>().SettledAsync(Owner.Id);
+        return Saves;
+    }
+
     protected bool SavesFail { get; set; }
 
     private DrawDto Keep(KeepDrawCommand asked)

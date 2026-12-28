@@ -135,6 +135,39 @@ public sealed class TheDrawTests : RandomizerTestBase
 
     [Fact]
     [Trait("Verifies", "RAND-021")]
+    public async Task WhoeverDrawsRightAfterWritingAConditionIsStillOfferedItForTheOthers()
+    {
+        var page = await PageOfAsync("2 level = S20", "2 level = S21");
+        await WriteAsync(page, "level = S20 and songtype = arcade", isDone: false);
+
+        await DrawAsync(page);
+
+        Assert.DoesNotContain(CardsOn(page), card => card.EndsWith("(back)"));
+        await page.Find(".rz-offer button").ClickAsync(new MouseEventArgs());
+        Assert.All(RowsOn(page), row => Assert.EndsWith("Arcade only", row));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-021")]
+    [Trait("Verifies", "RAND-022")]
+    public async Task EnterInTheFilterDrawsAtADeskAndStillOffersTheConditionToTheOthers()
+    {
+        SignIn();
+        var page = await PageOfAsync("2 level = S20", "2 level = S21");
+        var before = CardsOn(page);
+        await page.InvokeAsync(() => page.FindComponent<TheDraw>().Instance.Stands(true));
+
+        await WriteAsync(page, "level = S20 and songtype = arcade");
+
+        Assert.Equal(before.Where(card => card.EndsWith("S21")), CardsOn(page).Where(card => card.EndsWith("S21")));
+        Assert.NotEqual(before, CardsOn(page));
+        Assert.DoesNotContain(CardsOn(page), card => card.EndsWith("(back)"));
+        Assert.Contains("'Arcade'", page.Find(".piu-filterfield").GetAttribute("data-answer")!.Replace("\\u0027", "'"));
+        Assert.Equal("Add “Arcade only” to all 2", page.Find(".rz-offer button").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-021")]
     public async Task ABucketCanGoAndTheLastOneStays()
     {
         var page = await PageOfAsync("1 level = S20", "2 level = S21");
