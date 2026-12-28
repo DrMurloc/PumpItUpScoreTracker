@@ -1,0 +1,89 @@
+using Microsoft.Extensions.Caching.Memory;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.Pql;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
+
+namespace ScoreTracker.Catalog.Application;
+
+internal sealed class PqlFactReader
+{
+    private readonly IMemoryCache _cache;
+    private readonly IChartRepository _charts;
+    private readonly IDateTimeOffsetAccessor _clock;
+    private readonly ChartFactReader _facts;
+    private readonly IChartListRepository _lists;
+    private readonly IPumbilityPoolReader _pools;
+    private readonly IMixVersionRepository _versions;
+
+    public PqlFactReader(IChartRepository charts, IMixVersionRepository versions, ChartFactReader facts,
+        IChartListRepository lists, IPumbilityPoolReader pools, IMemoryCache cache, IDateTimeOffsetAccessor clock)
+    {
+        _charts = charts;
+        _versions = versions;
+        _facts = facts;
+        _lists = lists;
+        _pools = pools;
+        _cache = cache;
+        _clock = clock;
+    }
+
+    public async Task<PqlMix> GetMix(MixEnum mix, CancellationToken cancellationToken)
+    {
+        return (await _cache.GetOrCreateAsync(PqlMix.CacheKey(mix), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = _facts.UntilNextRecount();
+
+            var charts = await _charts.GetCharts(mix, cancellationToken: cancellationToken);
+            var versions = await _versions.GetVersions(mix, cancellationToken);
+            var steps = await _facts.GetSteps(cancellationToken);
+            var community = await _facts.GetCommunity(mix, cancellationToken);
+            var facts = charts.Select(chart =>
+            {
+                var (picks, nps) = steps(chart.Id);
+                return new PqlChart(chart, picks.Select(BadgeLabels.DisplayName).ToArray(), nps,
+                    TierOf(community.PassDifficulty, chart.Id), TierOf(community.ScoreDifficulty, chart.Id),
+                    community.ScoringLevels.TryGetValue(chart.Id, out var level) ? level : null);
+            }).ToArray();
+            return new PqlMix(facts, versions.Select(version => version.Name).ToArray(),
+                BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Union(facts.SelectMany(chart => chart.Skills))
+                    .ToArray());
+        }))!;
+    }
+
+    public async Task<PqlPlayer> GetPlayer(MixEnum mix, Guid userId, IReadOnlyCollection<PqlField> asked,
+        CancellationToken cancellationToken)
+    {
+        var player = PqlPlayer.Nobody;
+        if (asked.Any(field => field.AboutThePlayer && field != PqlFields.SavedIn && field != PqlFields.CountsIn))
+            player = player with { Bests = await GetBests(mix, userId, cancellationToken) };
+        if (asked.Contains(PqlFields.CountsIn))
+            player = player with { Pumbility = await _pools.GetChartsInPool(mix, userId, cancellationToken) };
+        if (!asked.Contains(PqlFields.SavedIn)) return player;
+
+        var saved = (await _lists.GetSavedChartsByUser(userId, cancellationToken))
+            .ToLookup(chart => chart.ListType, chart => chart.ChartId);
+        return player with
+        {
+            ToDo = saved[ChartListType.ToDo].ToHashSet(), Favorites = saved[ChartListType.Favorite].ToHashSet()
+        };
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, PqlBest>> GetBests(MixEnum mix, Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var today = _clock.Now.UtcDateTime.Date;
+        return (await _facts.GetBests(mix, userId, cancellationToken)).ToDictionary(best => best.Key,
+            best => new PqlBest(best.Value.Passed,
+                best.Value.PhoenixGrade is { } grade
+                    ? PqlFields.GradeNames[grade]
+                    : best.Value.LegacyGrade?.ToString(), best.Value.PhoenixScore,
+                best.Value.PhoenixPlate, (today - best.Value.RecordedOn.UtcDateTime.Date).Days));
+    }
+
+    private static TierListCategory? TierOf(IReadOnlyDictionary<Guid, TierListCategory> tiers, Guid chartId)
+    {
+        return tiers.TryGetValue(chartId, out var tier) ? tier : null;
+    }
+}

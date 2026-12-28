@@ -59,6 +59,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - THEME-008 A community leaderboard colors each rating against its own members (removed 2026-12-26): the gem beside a rating says how high it is.
 - TOOLDIR-008 The connect dialog for a tool that reads scores (removed 2026-12-26): an invite page says what the tool gets and connects at one press, and a row in the directory asks on the spot. Replaced by TOOLDIR-019.
 - TOOLDIR-012 Review access lists who can read your scores (removed 2026-12-26): the page itself lists them, with nothing to open. Replaced by TOOLDIR-003.
+- WEEKLY-005 A signed-in player records a score from the open board (removed 2026-12-27): the page records with the score form. Replaced by WEEKPAGE-022.
 - WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.
 - WEEKLY-011 Relevant players hides the entries outside a chart's band (removed 2026-12-27): every list shows everybody. Replaced by WEEKLY-027.
 - WEEKLY-013 Calibrated players open on their suggested charts (removed 2026-12-27): every chart is on the page, and one that suits the reader opens first. Replaced by WEEKPAGE-004.

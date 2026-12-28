@@ -48,15 +48,15 @@ public sealed class SearchChartsHandlerTests
             .ReturnsAsync(Array.Empty<ChartScoreAggregate>());
         _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
-        _scores.Setup(s => s.GetBestXXAttempts(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<BestXXChartAttempt>());
+        _scores.Setup(s => s.GetLegacyBests(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, XXChartAttempt>());
     }
 
     private SearchChartsHandler BuildHandler()
     {
-        return new SearchChartsHandler(_charts.Object, _metrics.Object, _tierLists.Object, _scoringLevels.Object,
-            _ratings.Object, _scores.Object, new MemoryCache(new MemoryCacheOptions()),
-            FakeDateTime.At(2026, 7, 19, 9).Object);
+        return new SearchChartsHandler(_charts.Object, new ChartFactReader(_metrics.Object, _tierLists.Object,
+            _scoringLevels.Object, _ratings.Object, _scores.Object, new MemoryCache(new MemoryCacheOptions()),
+            FakeDateTime.At(2026, 7, 19, 9).Object));
     }
 
     private void SeedMix(MixEnum mix, params Chart[] charts)
@@ -329,8 +329,8 @@ public sealed class SearchChartsHandlerTests
 
     private void SeedLegacyRecords(MixEnum mix, params BestXXChartAttempt[] attempts)
     {
-        _scores.Setup(s => s.GetBestXXAttempts(mix, User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(attempts);
+        _scores.Setup(s => s.GetLegacyBests(mix, User, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(attempts.ToDictionary(a => a.Chart.Id, a => a.BestAttempt!));
     }
 
     [Fact]

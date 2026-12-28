@@ -1,0 +1,56 @@
+using ScoreTracker.Catalog.Contracts;
+
+namespace ScoreTracker.Catalog.Domain.Pql;
+
+internal static class PqlLevels
+{
+    public static IReadOnlyList<PqlValue> Together(IReadOnlyList<PqlValue> values)
+    {
+        return values.GroupBy(value => value.First.Level!.Value.Side).SelectMany(OnOneSide).ToArray();
+    }
+
+    private static IEnumerable<PqlValue> OnOneSide(IGrouping<PqlSide, PqlValue> side)
+    {
+        if (side.Any(value => value.IsAWholeSide)) return [new PqlValue(PqlAtom.Of(new PqlLevel(side.Key, null)))];
+        var numbers = side.SelectMany(value =>
+        {
+            var from = value.First.Level!.Value.Number!.Value;
+            var to = (value.Last ?? value.First).Level!.Value.Number!.Value;
+            return Enumerable.Range(from, to - from + 1);
+        }).Distinct().Order().ToArray();
+        return numbers.Select((number, i) => (Number: number, Run: number - i)).GroupBy(level => level.Run)
+            .Select(run =>
+            {
+                var (first, last) = (run.First().Number, run.Last().Number);
+                return new PqlValue(PqlAtom.Of(new PqlLevel(side.Key, first)),
+                    first == last ? null : PqlAtom.Of(new PqlLevel(side.Key, last)));
+            });
+    }
+
+    public static IReadOnlyList<FilterLevel> NamedBy(PqlNode? tree, PqlMix mix)
+    {
+        var parts = PqlTree.BetweenTheOuterAnds(tree);
+        var engine = new PqlEngine(mix, PqlPlayer.Nobody);
+        var aboutLevels = parts.Where(part => IsAboutLevels(part, mix, engine)).ToArray();
+        if (aboutLevels.Length == 0 || parts.Except(aboutLevels).SelectMany(PqlTree.ConditionsOf)
+                .Any(condition => condition.Field == PqlFields.Level)) return [];
+
+        var charts = aboutLevels.Select(engine.Find).Aggregate((one, other) => one.And(other));
+        var found = mix.Levels.Where((_, chart) => charts.Holds(chart)).ToHashSet();
+        return mix.Folders.Where(found.Contains)
+            .Select(folder => new FilterLevel(folder.Side, folder.Number)).ToArray();
+    }
+
+    private static bool IsAboutLevels(PqlNode part, PqlMix mix, PqlEngine engine)
+    {
+        return PqlTree.ConditionsOf(part).All(condition =>
+            condition.Field == PqlFields.Level ||
+            (condition.Field == PqlFields.Type && KeepsWholeFolders(engine.Find(condition), mix)));
+    }
+
+    private static bool KeepsWholeFolders(PqlChartSet charts, PqlMix mix)
+    {
+        return mix.Levels.Select((folder, chart) => (folder, charts.Holds(chart))).Distinct().Count() ==
+               mix.Folders.Count;
+    }
+}

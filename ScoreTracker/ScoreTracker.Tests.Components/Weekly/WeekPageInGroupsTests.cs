@@ -272,6 +272,28 @@ public sealed class WeekPageInGroupsTests : ComponentTestBase
         Assert.Equal(new[] { "Overall #1 overall", "Overall #3 overall", "Overall #7 overall" }, Shown(page.Find(".wk-boards [data-key=s21]"), ".cell[data-quiet]").Select(Words));
     }
 
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-022")]
+    [InlineData("", "s21", "s21", 984_000, "984,000 is on the board, #7")]
+    [InlineData("who=rivals", "s21", "s21", 984_000, "984,000 is on the board, #3")]
+    [InlineData("who=rivals", "S21", "s21", 984_000, "984,000 is on the board, #3")]
+    [InlineData("", "s21", "s21", 983_999, "")]
+    [InlineData("", "s21", "d20", 984_000, "")]
+    [InlineData("", "d20", "d20", 984_000, "")]
+    [InlineData("", "daily", "s21", 984_000, "")]
+    [InlineData("", "daily", "daily", 940_000, "940,000 is on the board, #1")]
+    public void WhatWasRecordedIsSaidOnlyWhenItIsOnThatChartsBoardWithThePlaceThatShows(string address, string open, string recordedOn, int score, string says)
+    {
+        var week = Week() with { Daily = WeekOf.Daily(new WeekBoard(WeekOf.Chart(ChartType.Single, 17), [WeekOf.Row(1, Me, 940_000), WeekOf.Row(2, Stranger, 930_000)])) };
+        week = InTheGroups(week);
+        var chart = recordedOn == "daily" ? week.Daily!.Board.Chart : week.Boards.Single(board => board.Chart.DifficultyString.Equals(recordedOn, StringComparison.OrdinalIgnoreCase)).Chart;
+
+        var page = Open(week, address, open, $"{chart.Id}.{score}");
+
+        Assert.Equal(says, page.Find(".wk-page").GetAttribute("data-recorded"));
+        Assert.False(Open(week, address, open).Find(".wk-page").HasAttribute("data-recorded"));
+    }
+
     private static WeekView Week()
     {
         var s21 = new WeekBoard(WeekOf.Chart(ChartType.Single, 21), new[] { Rival, Stranger, Both, Clubmate, Second, Countryman, Me, Hidden }.Select((player, at) => WeekOf.Row(at + 1, player, 990_000 - at * 1_000, at: WeekOf.Friday.AddHours(-at))).ToArray(),
@@ -284,13 +306,13 @@ public sealed class WeekPageInGroupsTests : ComponentTestBase
     private static WeekView InTheGroups(WeekView week) => WeekOf.InGroups(week, Me, (WeekCrowd.Rivals, null, [Rival, Both]), (WeekCrowd.Community, "Example Crew", [Both, Clubmate]),
         (WeekCrowd.Community, "Second Crew", [Second]), (WeekCrowd.Country, null, [Second, Countryman]));
 
-    private IRenderedComponent<WeekPage> Open(WeekView week, string address = "", string? chart = null) => Open(week, Me, address, chart);
+    private IRenderedComponent<WeekPage> Open(WeekView week, string address = "", string? chart = null, string? recorded = null) => Open(week, Me, address, chart, recorded);
 
-    private IRenderedComponent<WeekPage> Open(WeekView week, User? reader, string address = "", string? chart = null)
+    private IRenderedComponent<WeekPage> Open(WeekView week, User? reader, string address = "", string? chart = null, string? recorded = null)
     {
         string? Of(string name) => address.StartsWith($"{name}=", StringComparison.Ordinal) ? address[(name.Length + 1)..] : null;
         return RenderComponent<WeekPage>(page => page.Add(p => p.Week, week).Add(p => p.Mix, MixEnum.Phoenix2).Add(p => p.Theme, MixEnum.Phoenix2).Add(p => p.Now, WeekOf.Friday)
-            .Add(p => p.Reader, reader).Add(p => p.Asked, chart).Add(p => p.Crowd, Of("who")).Add(p => p.Community, Of("community"))
+            .Add(p => p.Reader, reader).Add(p => p.Asked, chart).Add(p => p.Recorded, recorded).Add(p => p.Crowd, Of("who")).Add(p => p.Community, Of("community"))
             .Add(p => p.Flags, new[] { TheStates, "Peru", "Brazil" }.ToDictionary(country => (Name)country, country => new Uri($"https://piu.test/{country}.png"))));
     }
 

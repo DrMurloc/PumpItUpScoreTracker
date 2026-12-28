@@ -38,7 +38,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
         new(_fixture.DbContextFactory,
             new MemoryCache(new MemoryCacheOptions()),
             Mock.Of<IChartRepository>(),
-            new EFXXChartAttemptRepository(_fixture.DbContextFactory),
+            new EFXXChartAttemptRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())),
             Mock.Of<IMediator>(), Mock.Of<IPlayerStatsReader>(),
             new PeerScoreStore(_fixture.DbContextFactory));
 

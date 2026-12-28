@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -9,20 +10,31 @@ namespace ScoreTracker.Data.Repositories;
 
 public sealed class EFChartListRepository : IChartListRepository
 {
+    private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFChartListRepository(IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFChartListRepository(IMemoryCache cache, IDbContextFactory<ChartAttemptDbContext> factory)
     {
+        _cache = cache;
         _factory = factory;
+    }
+
+    private static string CacheKey(Guid userId)
+    {
+        return $"{nameof(EFChartListRepository)}__{userId}";
     }
 
     public async Task<IEnumerable<SavedChartRecord>> GetSavedChartsByUser(Guid userId,
         CancellationToken cancellationToken)
     {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.SavedChart.Where(sc => sc.UserId == userId)
-            .Select(sc => new SavedChartRecord(Enum.Parse<ChartListType>(sc.ListName), sc.ChartId))
-            .ToArrayAsync(cancellationToken);
+        return (await _cache.GetOrCreateAsync(CacheKey(userId), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            return await database.SavedChart.Where(sc => sc.UserId == userId)
+                .Select(sc => new SavedChartRecord(Enum.Parse<ChartListType>(sc.ListName), sc.ChartId))
+                .ToArrayAsync(cancellationToken);
+        }))!;
     }
 
     public async Task SaveChart(Guid userId, ChartListType listType, Guid chartId, CancellationToken cancellationToken)
@@ -43,6 +55,7 @@ public sealed class EFChartListRepository : IChartListRepository
             }, cancellationToken);
 
             await database.SaveChangesAsync(cancellationToken);
+            _cache.Remove(CacheKey(userId));
         }
     }
 
@@ -59,6 +72,7 @@ public sealed class EFChartListRepository : IChartListRepository
             database.SavedChart.Remove(existingRecord);
 
             await database.SaveChangesAsync(cancellationToken);
+            _cache.Remove(CacheKey(userId));
         }
     }
 }

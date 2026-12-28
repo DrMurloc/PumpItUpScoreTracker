@@ -1,0 +1,35 @@
+namespace ScoreTracker.Catalog.Contracts;
+
+public enum FilterMistakeKind
+{
+    StillToCome,
+    EmptyBrackets,
+    NothingToClose,
+    AndOrOr,
+    NoSuchField,
+    NoFieldBeforeIt,
+    LeaveOutWhat,
+    WhichSide,
+    WhichSign,
+    NothingInFront,
+    StartsWithAField,
+    CannotBeUsedYet,
+    DoesNotBelongHere,
+    AsksAboutAPlayer,
+    SignDoesNotFit,
+    TrueOrFalse,
+    NoSuchValue,
+    EmptyName,
+    NotALevel,
+    LevelOutOfRange,
+    WholeSide,
+    TwoSides,
+    EveryChartHasALevel,
+    NoneHasNoOrder,
+    NotANumber,
+    TooManyDecimals,
+    OneNumberOrTwo,
+    NotALength,
+    SpanWithTheWrongSign,
+    TooLong
+}

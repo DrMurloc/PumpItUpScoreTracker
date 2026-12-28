@@ -24,6 +24,8 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<ISongMixRepository, EFSongMixRepository>();
         services.AddTransient<ISearchTallyRepository, EFSearchTallyRepository>();
         services.AddTransient<StepChartIngest>();
+        services.AddTransient<ChartFactReader>();
+        services.AddTransient<PqlFactReader>();
         services.AddSingleton<IDbModelContribution, CatalogModelContribution>();
         return services;
     }
