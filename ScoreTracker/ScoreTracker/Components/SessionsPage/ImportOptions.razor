@@ -1,0 +1,156 @@
+@using ScoreTracker.Domain.Records
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.OfficialMirror.Contracts
+@using ScoreTracker.OfficialMirror.Contracts.Queries
+@using ScoreTracker.Web.Services
+@inject IMediator Mediator
+@inject BrokenScorePreference BrokenScores
+@inject IDateTimeOffsetAccessor Clock
+
+@if (_hasOpened)
+{
+    <Dialog Title="@L["Import options"]" AtSide="true" Open="IsOpen" OpenChanged="IsOpenChanged" Load="@(_isRead ? Load.Ready : Load.First)">
+        <div class="sn-options">
+            @if (HasASession || IsOff)
+            {
+                <section>
+                    @if (HasASession)
+                    {
+                        <h3 class="piu-h3">@L["Score check"]</h3>
+                        <p class="sn-small">@L["Finds scores {0} has that never made it here, and adds them. A check counts your scores level by level. A deep scan reads every page instead: slower, and the only way to find a score you improved without changing grade or plate.", Words.Site]</p>
+                        <div class="ways">
+                            <Button Disabled="IsOff" OnClick="() => OnCheck.InvokeAsync(ImportKind.Check)">@L["Import and check"]</Button>
+                            <span><Button Disabled="@(IsOff || _deepScansLeft == 0)" OnClick="() => OnCheck.InvokeAsync(ImportKind.DeepScan)">@L["Deep scan"]</Button><small>@(_deepScansLeft > 0 ? L["{0} left this month", _deepScansLeft] : Words.NoneLeft(Clock.Now).Title)</small></span>
+                        </div>
+                    }
+                    @if (IsOff)
+                    {
+                        <p class="sn-small" role="status">@L["An import is already running."]</p>
+                    }
+                </section>
+            }
+            <section class="rows">
+                @if (_cards.Count > 1)
+                {
+                    <SettingRow Label="@L["Game Card"]" Note="@L["The next import reads this one."]"><Select T="string" Items="_choices" Value="_card" ValueChanged="ChooseAsync" Disabled="IsOff" /></SettingRow>
+                    <MergeInvitation Twin="Import.Twin" Player="Player" />
+                }
+                <SettingRow Label="@L["Record broken scores as your best"]" Note="@L["On charts you have never passed, your best break becomes your record. A pass always wins, and a stage break never counts."]"><Switch Value="_recordsBroken" ValueChanged="RecordBrokenAsync" Disabled="IsOff" /></SettingRow>
+                <div class="password" tabindex="-1" @ref="_password">
+                    <b>@L["Password"]</b>
+                    <p class="sn-small" role="status">@OfThePassword</p>
+                    @if (Import.HasSavedLogin)
+                    {
+                        <div class="ways">
+                            <Button Size="LibrarySize.Small" Disabled="IsOff" OnClick="() => ForgetAsync(Forgotten.Here)">@L["Forget here"]</Button>
+                            <Button Size="LibrarySize.Small" Disabled="IsOff" OnClick="() => ForgetAsync(Forgotten.Everywhere)">@L["Forget everywhere"]</Button>
+                        </div>
+                    }
+                </div>
+            </section>
+            <section class="folds">
+                <Fold Title="@L["Recent imports"]" Note="@(_runs.Count switch { 0 => L["No imports yet."], 1 => L["The last one"], var many => L["The last {0}", many] })"><RecentImports Runs="_runs" JustNow="@(HasJustRun ? _runs.FirstOrDefault(run => run.Mix == Import.Mix) : null)" /></Fold>
+                <Fold Title="@L["Import without your password"]" Note="@L["A script you run yourself, and its file"]"><OwnScript Mix="Import.Mix!.Value" Site="@Words.Site" /></Fold>
+                <Fold Title="@L["A spreadsheet of scores"]" Note="@L["From the script, or your own"]"><ScoreFile Player="Player" Mix="Import.Mix!.Value" OnSaved="() => IsOpenChanged.InvokeAsync(false)" /></Fold>
+                <Fold Title="@L["What happens to your password"]" Note="@L["It signs in, and nothing else"]">
+                    <p class="sn-small">@L["PIU Scores uses your {0} password to sign in while an import runs, and keeps no copy of it: not in its database and not in its logs.", Words.Site]</p>
+                    <p class="sn-small">@L["If you ask it to remember the password, a sealed copy stays on this device. Opening it takes three things that are kept apart: that copy, a key in PIU Scores’ database, and a master key in a vault. They come together only while an import signs in."]</p>
+                    <p class="sn-small">@L["Use a password you have nowhere else."]</p>
+                </Fold>
+            </section>
+            <p class="sn-small">@((MarkupString)L["Sending your scores to PIU Tracker or another community tool is managed from {0}.", $"<a class=\"piu-link\" href=\"/CommunityTools\">{L["Community Tools"]}</a>"].Value)</p>
+        </div>
+    </Dialog>
+}
+
+@code {
+    private const int MostRuns = 10;
+
+    private enum Forgotten
+    {
+        Nothing,
+        Here,
+        Everywhere
+    }
+
+    private ElementReference _password;
+    private bool _hasOpened;
+    private bool _isRead;
+    private bool _wasOpen;
+    private int _deepScansLeft;
+    private IReadOnlyList<GameCardRecord> _cards = [];
+    private IReadOnlyList<Choice<string>> _choices = [];
+    private string _card = "";
+    private bool _recordsBroken;
+    private IReadOnlyList<ImportAttemptRecord> _runs = [];
+    private Forgotten _forgotten;
+
+    [Parameter] [EditorRequired] public ScoreImport Import { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ImportWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+
+    [Parameter] public bool HasASession { get; set; }
+
+    [Parameter] public bool IsBusy { get; set; }
+
+    [Parameter] public bool HasJustRun { get; set; }
+
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter] public EventCallback<ImportKind> OnCheck { get; set; }
+
+    private bool IsOff => IsBusy || Import.RunsOnAnotherMix;
+
+    private string OfThePassword => (Import.HasSavedLogin, _forgotten) switch
+    {
+        (true, _) => L["Saved on this device, sealed. Only an import opens it."],
+        (_, Forgotten.Here) => L["Forgotten on this device. An import asks for it."],
+        (_, Forgotten.Everywhere) => L["Forgotten on every device. An import asks for it."],
+        _ => L["None is saved on this device. An import asks for it."]
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var opensNow = IsOpen && !_wasOpen;
+        _wasOpen = IsOpen;
+        if (!opensNow) return;
+        (_hasOpened, _forgotten) = (true, Forgotten.Nothing);
+        await ReadAsync();
+        _isRead = true;
+    }
+
+    private async Task ReadAsync()
+    {
+        var (left, runs) = (Mediator.Send(new GetDeepScansRemainingQuery(Player)), Mediator.Send(new GetImportHistoryQuery(Player, MostRuns)));
+        _cards = await Import.ReadKeptCards();
+        _card = await Import.ReadKeptCard() ?? (_cards.FirstOrDefault(card => card.IsActive) ?? _cards.FirstOrDefault())?.GameTag.ToString() ?? "";
+        _choices = _cards.Select(card => new Choice<string>(card.GameTag, card.GameTag)).ToArray();
+        _recordsBroken = await BrokenScores.AppliesTo(Import.Mix!.Value);
+        await Import.LookElsewhere();
+        if (!Import.HasRead) await Import.ReadSavedLogin();
+        (_deepScansLeft, _runs) = (await left, await runs);
+    }
+
+    private Task ChooseAsync(string card)
+    {
+        _card = card;
+        return Import.Choose(_cards.First(each => each.GameTag == card));
+    }
+
+    private Task RecordBrokenAsync(bool isOn)
+    {
+        _recordsBroken = isOn;
+        return BrokenScores.Choose(isOn);
+    }
+
+    private async Task ForgetAsync(Forgotten where)
+    {
+        _forgotten = where;
+        await (where == Forgotten.Everywhere ? Import.ForgetEverywhere() : Import.ForgetHere());
+        await _password.FocusAsync();
+    }
+}

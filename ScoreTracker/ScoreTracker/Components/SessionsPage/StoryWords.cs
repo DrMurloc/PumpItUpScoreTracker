@@ -34,7 +34,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
 
     public string LeadOf(Built card) => card switch
     {
-        BuiltFirst first => Sentences.Joined(LineOf(card), AfterTheFirstOneBelow(first)),
+        BuiltFirst first => Sentences.Joined(new[] { LineOf(card), AfterTheFirstOneBelow(first) }.OfType<string>()),
         BuiltAfterAFail beaten => Sentences.Joined(LineOf(card), AfterTheFirstTry(beaten.Tries[0].Play.OccurredAt, beaten.Tries[^1].Play.OccurredAt)),
         BuiltStillOpen open => Sentences.Joined(LineOf(card), L["{0} tries since {1}.", Count(open.Tries.Count), DayOf(open.Tries[0].Play.OccurredAt)]),
         BuiltPastPhoenix => L["The first scores on {0} to beat what was played on Phoenix.", Mix],
@@ -70,10 +70,11 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
     public string LeadOfALevel(SkylineNumber level) => Sentences.Joined(new[]
     {
         level.IsNewWhole ? L["Past {0} for the first time.", level.Whole].Value : level.Since is { } since ? Sentences.Ended(L["Past {0} since {1}", level.Whole, DayOf(since)], L) : null,
-        level.Kind == NumberKind.SinglesLevel ? L["It’s the average of the fifty best Singles passes, each counted by its level and score."] : L["It’s the average of the fifty best Doubles passes, each counted by its level and score."].Value
+        level.Kind == NumberKind.SinglesLevel ? L["It’s the average of the fifty best Singles passes, each counted by its level and score."]
+            : _words.HasHalfDoubles ? L["It’s the average of the fifty best Half-Doubles passes, each counted by its level and score."] : L["It’s the average of the fifty best Doubles passes, each counted by its level and score."].Value
     }.OfType<string>());
 
-    public string LeadOfAPlace(SkylineNumber place, SkylineSession session)
+    public string LeadOfAPlace(SkylineNumber place)
     {
         string board = place.Board switch
         {
@@ -81,7 +82,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
             OfficialPumbilityBoardNames.Doubles => L["Doubles PUMBILITY"],
             _ => L["PUMBILITY"]
         };
-        return Sentences.Joined(answers.Skyline.BoardOf(session) is { } day ? L["{0} on the game’s own {1} board, worked out against the board of {2}.", Counted.Place, board, BoardDayOf(day)] : L["{0} on the game’s own {1} board, worked out against the board as it stood then.", Counted.Place, board],
+        return Sentences.Joined(place.BoardOf is { } day ? L["{0} on the game’s own {1} board, worked out against the board of {2}.", Counted.Place, board, BoardDayOf(day)] : L["{0} on the game’s own {1} board, worked out against the board as it stood then.", Counted.Place, board],
             L["Everybody on it moves, so a place can fall between two sessions."]);
     }
 
@@ -95,7 +96,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
 
     public string DaysOf(SkylineSession session) => _words.DaysOf(session);
 
-    public string DaysAndBoardOf(SkylineSession session) => answers.Skyline.BoardOf(session) is { } day ? L["{0}, board of {1}", DaysOf(session), BoardDayOf(day)] : DaysOf(session);
+    public string DaysAndBoardOf(SkylineSession session, string board) => answers.Skyline.BoardOf(session, board) is { } day ? L["{0}, board of {1}", DaysOf(session), BoardDayOf(day)] : DaysOf(session);
 
     public string NameOf(PassedFolder folder) => _words.NameOf(folder.Category, folder.Level);
 
@@ -189,9 +190,10 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
         (var days, _) => L["{0} days after the first try.", Count(days)]
     };
 
-    private string AfterTheFirstOneBelow(BuiltFirst card)
+    private string? AfterTheFirstOneBelow(BuiltFirst card)
     {
         var (first, last, below) = (card.Before.Play.OccurredAt, card.Pass.Play.OccurredAt, _words.ShortNameOf(card.Before.Chart.Type.Category(), $"{(int)card.Before.Chart.Level}"));
+        if (last < first) return null;
         return ((last - first).Days, IsOneDay(first, last)) switch
         {
             (0, true) => L["Same day as the first {0}.", below],

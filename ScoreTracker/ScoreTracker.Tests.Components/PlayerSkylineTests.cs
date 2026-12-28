@@ -113,6 +113,20 @@ public sealed class PlayerSkylineTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    public void AGhostChartHasNoLightNoFolderAndNoPlaceInTheNightsPicture()
+    {
+        _nights.Night(At(8, 23), [.. _nights.New(ChartType.Single, 15), New(_nights.Ghost(ChartType.Single, 15)), New(_nights.Ghost(ChartType.HalfDouble, 21))]);
+
+        var skyline = _nights.Skyline;
+
+        Assert.Equal(["Single: S15=1"], TowersOf(skyline));
+        Assert.Equal((1, 1), (skyline.SizeOf(Assert.Single(skyline.Folders.Values)), skyline.Latest!.PassedSoFar));
+        Assert.Equal(1, Assert.Single(skyline.NightOf(skyline.Latest!)).New);
+        Assert.Equal(3, skyline.Latest!.New);
+    }
+
+    [Fact]
     [Trait("Verifies", "SESSION-029")]
     public void ALightKnowsItsSessionItsTurnAndTheLaterSessionsThatMadeItBetter()
     {
@@ -225,14 +239,103 @@ public sealed class PlayerSkylineTests
     {
         var sessions = Enumerable.Range(1, 3).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Single, 20))).ToArray();
         _nights.Moved(sessions[2], MilestoneKind.PumbilityGain, 17_050, 17_060);
-        var today = new PlayerStatsRecord(Guid.NewGuid(), 0, 1, 0, 0, 0, 17_060, 0, 0, 0, 0, 0, 0, 0, 0, 1, 21.5, 1);
+        _nights.Today = Stats(17_060, 21.5);
 
-        var skyline = new PlayerSkyline(_nights.Mix, _nights.History, _nights.Charts.ToDictionary(chart => chart.Id), _nights.Milestones, today);
+        var skyline = _nights.Skyline;
 
         Assert.Equal([null, 17_050, 17_060], Enumerable.Range(0, 3).Select(at => Number(skyline, NumberKind.Pumbility, at)?.Value));
         Assert.Equal([null, null, 21.5], Enumerable.Range(0, 3).Select(at => Number(skyline, NumberKind.SinglesLevel, at)?.Value));
         Assert.Null(Number(skyline, NumberKind.SinglesLevel)!.Since);
         Assert.Null(Number(skyline, NumberKind.DoublesLevel));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
+    public void TheNewestSessionHasWhatThePlayerHasTodayAndAnOlderOneWhatItLeft()
+    {
+        var sessions = Enumerable.Range(1, 3).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();
+        _nights.Moved(sessions[0], MilestoneKind.PumbilityGain, 16_900, 17_010);
+        _nights.Moved(sessions[1], MilestoneKind.DoublesCompetitiveGain, 7.15, 7.88);
+        _nights.Moved(sessions[1], MilestoneKind.OfficialPumbilityRank, 919, 916, OfficialPumbilityBoardNames.Combined);
+        _nights.Moved(sessions[1], MilestoneKind.OfficialPumbilityRank, 639, 632, OfficialPumbilityBoardNames.Doubles);
+        _nights.Today = Stats(17_004, doubles: 7.59, placeOnDoubles: 726);
+
+        Assert.Equal([(NumberKind.Pumbility, 17_004, null), (NumberKind.World, 726, OfficialPumbilityBoardNames.Doubles), (NumberKind.DoublesLevel, 7.59, null)], Told(2));
+        Assert.Equal([(NumberKind.Pumbility, 17_010, null), (NumberKind.World, 916, OfficialPumbilityBoardNames.Combined), (NumberKind.DoublesLevel, 7.88, null)], Told(1));
+        Assert.All(_nights.Skyline.NumbersAfter(_nights.Skyline.Latest!), number => Assert.Equal(0, number.By));
+
+        _nights.Today = Stats(17_004, doubles: 7.59);
+        Assert.Equal([NumberKind.Pumbility, NumberKind.DoublesLevel], Told(2).Select(number => number.Kind));
+
+        (NumberKind Kind, double Value, string? Board)[] Told(int at) => _nights.Skyline.NumbersAfter(_nights.Skyline.Sessions[at]).Select(number => (number.Kind, number.Value, number.Board)).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
+    public void WhatTheNewestSessionMovedIsCountedFromWhereItBegan()
+    {
+        var night = _nights.Night(At(11, 1), _nights.New(ChartType.Single, 20));
+        _nights.Moved(night, MilestoneKind.PumbilityGain, 17_717, 17_740);
+        _nights.Moved(night, MilestoneKind.SinglesCompetitiveGain, 20.9, 21.04);
+        _nights.Moved(night, MilestoneKind.OfficialPumbilityRank, 714, 693, OfficialPumbilityBoardNames.Combined);
+        _nights.Today = Stats(17_740, 20.98, place: 696);
+
+        Assert.Equal([(17_740, 23), (696, 18), (20.98, .08)], _nights.Skyline.NumbersAfter(_nights.Skyline.Latest!).Select(number => (number.Value, Math.Round(number.By, 2))));
+        Assert.False(Number(_nights.Skyline, NumberKind.SinglesLevel)!.IsNewWhole);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
+    public void APlaceNamesItsBoardsDayOnTheNewestSessionAndOnOneThatMovedIt()
+    {
+        var (october, november, today) = (At(10, 25), At(11, 15), At(11, 22));
+        var charts = Enumerable.Range(0, 4).Select(_ => _nights.Chart(ChartType.Double, 20)).ToArray();
+        for (var at = 0; at < 4; at++)
+        {
+            var session = _nights.Night(At(11, 1 + at), New(charts[at]));
+            if (at is 0 or 1) _nights.Earned(charts[at], HighlightFlags.OfficialBoardPlacement, new HighlightDetail(OfficialAsOf: at == 0 ? october : november));
+            if (at == 0) _nights.Moved(session, MilestoneKind.OfficialPumbilityRank, 721, 710, OfficialPumbilityBoardNames.Doubles);
+        }
+
+        _nights.Today = Stats(placeOnDoubles: 714, boardOf: today);
+        var skyline = _nights.Skyline;
+
+        Assert.Equal([(710, october), (710, null), (710, null), (714, today)], skyline.Sessions.Select(session => (skyline.NumbersAfter(session).Single(number => number.Kind == NumberKind.World) is var place ? (place.Value, place.BoardOf) : default)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
+    public void ALevelThatFellBelowItsWholeNumberIsPastItSinceItCameBack()
+    {
+        var sessions = Enumerable.Range(1, 5).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();
+        _nights.Moved(sessions[0], MilestoneKind.DoublesCompetitiveGain, 21.4, 22.63);
+        _nights.Moved(sessions[1], MilestoneKind.DoublesCompetitiveGain, 21.29, 21.6);
+        _nights.Moved(sessions[2], MilestoneKind.DoublesCompetitiveGain, 21.6, 22.18);
+        _nights.Moved(sessions[4], MilestoneKind.DoublesCompetitiveGain, 22.18, 22.2);
+
+        Assert.Equal([(true, null), (false, null), (false, null), (false, 2), (false, 2)], Enumerable.Range(0, 5).Select(at => Number(_nights.Skyline, NumberKind.DoublesLevel, at)!).Select(level => (level.IsNewWhole, level.Since?.At)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
+    public void ALevelWhoseFallNoSessionRecordedIsPastItsWholeNumberSinceItCameBack()
+    {
+        var sessions = Enumerable.Range(1, 6).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();
+        _nights.Moved(sessions[0], MilestoneKind.DoublesCompetitiveGain, 21.4, 22.63);
+        _nights.Moved(sessions[3], MilestoneKind.DoublesCompetitiveGain, 21.29, 22.18);
+
+        Assert.Equal([(true, null), (false, 0), (false, 0), (false, null), (false, 3), (false, 3)], Enumerable.Range(0, 6).Select(at => Number(_nights.Skyline, NumberKind.DoublesLevel, at)!).Select(level => (level.IsNewWhole, level.Since?.At)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
+    public void ALevelNoSessionWasSeenToCrossSaysNothingOfSinceWhen()
+    {
+        var sessions = Enumerable.Range(1, 3).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();
+        _nights.Moved(sessions[0], MilestoneKind.DoublesCompetitiveGain, 21.4, 21.8);
+        _nights.Moved(sessions[1], MilestoneKind.DoublesCompetitiveGain, 22.1, 22.3);
+
+        Assert.Equal([(false, null), (false, null), (false, null)], Enumerable.Range(0, 3).Select(at => Number(_nights.Skyline, NumberKind.DoublesLevel, at)!).Select(level => (level.IsNewWhole, level.Since?.At)));
     }
 
     [Fact]

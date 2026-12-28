@@ -1,0 +1,44 @@
+@using System.Globalization
+@using Microsoft.Extensions.Options
+@using ScoreTracker.OfficialMirror.Contracts
+@using ScoreTracker.OfficialMirror.Wiring
+@inject IOptions<PiuGameConfiguration> OfficialSites
+
+@if (Runs.Count == 0)
+{
+    <p class="sn-small">@L["The first one shows here once it has run."]</p>
+}
+else
+{
+    <ul class="piu-list" aria-label="@L["Recent imports"]">
+        @foreach (var run in Runs)
+        {
+            <ListRow @key="run.Id" Title="@(run == JustNow ? L["Sessions: Just now"] : L["{0}, {1}", SessionDays.WithItsWeekday(SessionDays.DayOf(run.StartedAt)), SessionDays.TimeOf(run.StartedAt)])" Note="@Sentences.Joined(WhatOf(run), EndOf(run))">
+                <End>@if (run.ScoreCount is { } many) {@(many == 1 ? L["{0} score", 1] : L["{0} scores", many.ToString("N0")])}</End>
+            </ListRow>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<ImportAttemptRecord> Runs { get; set; } = [];
+
+    [Parameter] public ImportAttemptRecord? JustNow { get; set; }
+
+    private string WhatOf(ImportAttemptRecord run) => run.Kind switch
+    {
+        ImportKind.Check => Sentences.Ended(L["{0}, {1}", L["Import and check"], run.Mix.GetName()], L),
+        ImportKind.DeepScan => Sentences.Ended(L["{0}, {1}", L["Deep scan"], run.Mix.GetName()], L),
+        _ => L["Import, {0}.", run.Mix.GetName()]
+    };
+
+    private string EndOf(ImportAttemptRecord run) => run switch
+    {
+        { Outcome: ImportOutcome.Completed, Duration: { } took } => L["Finished in {0}", took.ToString(took.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture)],
+        { Outcome: ImportOutcome.Completed } => L["Finished"],
+        { Outcome: ImportOutcome.PiuGameError } => new Uri(OfficialSites.Value.BaseUrlFor(run.Mix)).Host,
+        { Outcome: ImportOutcome.CredentialRejected } => L["Sign-in refused"],
+        { Outcome: ImportOutcome.PiuScoresError } => "PIU Scores",
+        _ => L["Unfinished"]
+    };
+}

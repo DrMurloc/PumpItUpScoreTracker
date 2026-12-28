@@ -241,7 +241,7 @@ else
     private void OpenPlayer(Guid userId)
     {
         if (EditMode) return;
-        Nav.NavigateTo($"/Player/{userId}/Sessions");
+        Nav.NavigateTo($"/Player/{userId}/Sessions", forceLoad: true);
     }
 
 }

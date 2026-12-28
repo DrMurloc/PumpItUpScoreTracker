@@ -42,7 +42,7 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
         Device.Setup(d => d.Read(It.IsAny<CancellationToken>())).ReturnsAsync(() => OnDevice);
         Device.Setup(d => d.Write(It.IsAny<StoredCredentialBlob>(), It.IsAny<CancellationToken>())).Callback((StoredCredentialBlob blob, CancellationToken _) => OnDevice = blob).Returns(Task.CompletedTask);
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => asked.Mix == Nights.Mix ? Nights.History : (OtherNights?.Mix == asked.Mix ? OtherNights.History : SessionHistory.Empty));
-        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => (asked.Mix == Nights.Mix ? Nights : OtherNights ?? Nights).Charts);
+        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => (asked.Mix == Nights.Mix ? Nights : OtherNights ?? Nights).ChartsFor(asked));
         Answer<GetRecentSessionsQuery, RecentSessionsPage>(_ => new RecentSessionsPage(0, []));
         Answer<GetLastImportQuery, ImportAttemptRecord?>(asked => asked.Mix == InView ? LastRun : null);
         Answer<GetImportInProgressQuery, bool>(asked => IsRunning && asked.Mix == InView);
@@ -94,7 +94,16 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
 
     protected Task HearItFailAsync(ImportFailure? why) => Hub.PublishAsync(UiTopics.User(Reno), new ImportStatusErrorEvent(Reno, "It failed.", MixEnum.Phoenix2, why));
 
-    protected Task HearWhatItMovedAsync() => Hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, null, []));
+    protected Task HearWhatItMovedAsync(Guid? session = null) => Hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, session, []));
+
+    protected void AMomentPasses()
+    {
+        ThePageWaits();
+        Clock.Turn(TimeSpan.FromSeconds(5));
+        ThePageWaits();
+    }
+
+    private void ThePageWaits() => Assert.True(SpinWait.SpinUntil(() => Clock.IsWaitedOn, TimeSpan.FromSeconds(10)));
 
     private protected Guid ItIsStored(DateTimeOffset at, params Play[] plays)
     {
@@ -104,7 +113,7 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
         return session;
     }
 
-    protected static (string Title, string Note, string Button) Bar(IRenderedFragment page) => (page.Find(".piu-importbar .words > b").TextContent, NoteOf(page), page.Find(".piu-importbar button").TextContent.Trim());
+    protected static (string Title, string Note, string Button) Bar(IRenderedFragment page) => (page.Find(".piu-importbar .words > b").TextContent, NoteOf(page), page.Find(".piu-importbar .piu-btn").TextContent.Trim());
 
     private static string NoteOf(IRenderedFragment page) => page.Find(".piu-importbar .words > small > span:not([data-sn-offline])").TextContent.Trim();
 
@@ -120,7 +129,7 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
 
     protected static string ShownAt(IRenderedFragment page) => page.Find(".piu-skyline").GetAttribute("data-at")!;
 
-    protected static Task PressAsync(IRenderedFragment page, string where = ".piu-importbar button") => page.Find(where).ClickAsync(new MouseEventArgs());
+    protected static Task PressAsync(IRenderedFragment page, string where = ".piu-importbar .piu-btn") => page.Find(where).ClickAsync(new MouseEventArgs());
 
     protected static Task EnterAsync(IRenderedFragment page) => PressAsync(page, ".sn-login > .go .piu-btn");
 

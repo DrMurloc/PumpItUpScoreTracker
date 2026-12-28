@@ -48,6 +48,7 @@ public sealed class SkylineBuiltOnTests(E2EAppFixture fixture) : IAsyncLifetime
         await MovedAsync(second, night, "SinglesPumbilityGain", 5_000, 5_700);
         await MovedAsync(second, night, "SinglesCompetitiveGain", 14.8, 15.1);
         await MovedAsync(second, night, "PumbilityGain", 17_190, 17_210);
+        await fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_210, singlesLevel: 15.1);
 
         _browser = await fixture.NewBrowserContextAsync(MixEnum.Phoenix2);
         _page = await _browser.NewPageAsync();

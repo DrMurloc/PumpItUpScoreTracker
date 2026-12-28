@@ -88,6 +88,18 @@ public sealed class BuiltPicturesTests : BuiltOnTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BUILTON-008")]
+    public void ATierItsSessionReachedIsNoHigherThanItsPassesWhenTheFolderHasGrownSince()
+    {
+        Nights.Night(At(8, 1), Nights.New(S, 18, 40));
+        Folders(Nights.Night(At(8, 9), Nights.New(S, 18, 2)), "S18|20|AA|0|");
+        Nights.Fill(S, 18, 214);
+
+        Assert.Equal(["LARGE S18 is 20% passed | 2 more on top of 40. The first was on 1 Aug | 42 of 214 passed"], Cards());
+        Assert.Equal([new BarMark("20%", 42)], Climb.Marks);
+    }
+
+    [Fact]
     [Trait("Verifies", "BUILTON-001")]
     public void AChartsTriesSayTheirDayAndHowTheyWentTheLastEightOfThem()
     {

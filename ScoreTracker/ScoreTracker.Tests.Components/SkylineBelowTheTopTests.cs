@@ -347,6 +347,18 @@ public sealed class SkylineBelowTheTopTests : LiveSessionsTestBase
         Assert.Equal([false, true], page.FindAll(".piu-sessioncard").Select(card => card.HasAttribute("disabled")));
     }
 
+    [Theory]
+    [Trait("Verifies", "SESSION-031")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ThatOlderPlaysAreMissingIsSaidOnlyWhereNoneOfThemAreThere(bool areThere)
+    {
+        if (areThere) Nights.BeforeSessions(At(3, 2), Passes(2));
+        Nights.Night(At(6, 1), Passes(1));
+
+        Assert.Equal(!areThere, Live().Find(".sn-every").TextContent.Contains("Older plays aren’t shown.", StringComparison.Ordinal));
+    }
+
     [Fact]
     [Trait("Verifies", "SESSION-031")]
     public void SomebodyWithNothingElseIsShownThemAsTheirOneSession()

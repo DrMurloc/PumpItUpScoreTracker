@@ -53,10 +53,10 @@ public sealed class SkylinePageTests : ComponentTestBase
         TheMixInViewIs(MixEnum.Phoenix2);
         Answer<GetUserByIdQuery, User?>(asked => asked.UserId == Reno ? Player(Reno, "Reno", _isPublic) : null);
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => _played.GetValueOrDefault(asked.Mix)?.History ?? SessionHistory.Empty);
-        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => _played.GetValueOrDefault(asked.Mix)?.Charts ?? []);
+        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => _played.GetValueOrDefault(asked.Mix)?.ChartsFor(asked) ?? []);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(asked => _played.GetValueOrDefault(asked.Mix)?.Milestones ?? []);
         Answer<GetUserUiSettingsQuery, IDictionary<string, string>>(_ => new Dictionary<string, string>());
-        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(asked => new PlayerStatsRecord(asked.UserId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1));
+        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(asked => Stats(_played.GetValueOrDefault(asked.Mix)?.Milestones.LastOrDefault(each => each.Kind == MilestoneKind.PumbilityGain)?.NewValue ?? 0));
         Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => _stored);
         Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => _highlights);
         Answer<GetTitleRarityQuery, TitleRarityRecord>(_ => new TitleRarityRecord(new Dictionary<Name, int>(), 0));
@@ -325,6 +325,36 @@ public sealed class SkylinePageTests : ComponentTestBase
         _stored[0] = _stored[0] with { LastActivityAt = Now.AddMinutes(minutes), Source = source, NewCount = 0 };
 
         Assert.NotEqual(StillBeingWorkedOut, Lede(FirstResponse()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-008")]
+    public void ASessionThatMovedNothingAndIsMarkedAsWorkedThroughIsNotWorkedOut()
+    {
+        Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
+        ANight(MixEnum.Phoenix2, 9, 3);
+        _stored[0] = _stored[0] with { LastActivityAt = Now.AddMinutes(-1) };
+        Assert.Equal(StillBeingWorkedOut, Lede(FirstResponse()));
+
+        _stored[0] = _stored[0] with { ProcessedAt = Now.AddMinutes(-1) };
+
+        Assert.NotEqual(StillBeingWorkedOut, Lede(FirstResponse()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public void PlaysOnGhostChartsAreAmongThePlaysAndOutsideTheTowers()
+    {
+        Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
+        var nights = Played();
+        nights.Night(At(6, 1), [.. nights.New(ChartType.Single, 15), New(nights.Ghost(ChartType.HalfDouble, 21, "Conflict"))]);
+
+        var page = FirstResponse();
+
+        Assert.Equal(("The first 2 passes", "1 charts passed on Phoenix 2"), (Headline(page), page.Find(".sn-total > p > span").TextContent));
+        Assert.Equal(["Single 15: 1 passed, 1 new"], page.FindAll("button.tower > .piu-hide").Select(tower => tower.TextContent));
+        Assert.Equal(2, page.FindAll(".sn-plays .piu-chartrow").Count);
+        Assert.Contains(page.FindAll(".sn-plays .piu-chartrow .name"), name => name.TextContent.Contains("Conflict", StringComparison.Ordinal));
     }
 
     [Fact]

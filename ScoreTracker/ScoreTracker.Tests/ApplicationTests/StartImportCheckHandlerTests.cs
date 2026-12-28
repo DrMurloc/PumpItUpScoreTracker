@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Security.Authentication;
 using System.Threading;
 using System.Threading.Tasks;
@@ -178,6 +179,47 @@ public sealed class StartImportCheckHandlerTests
         await Build(guard: guard).Handle(Start(), CancellationToken.None);
 
         guard.Verify(g => g.TryBegin(UserId, MixEnum.Phoenix, Now, true), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "CHECK-005")]
+    public async Task ACheckedLoginThatOnlyTheAccountPageTurnsAwaySpendsNoDeepScan()
+    {
+        var bus = new Mock<IBus>();
+        var mediator = Mediator();
+        var guard = Guard();
+        var site = new Mock<IOfficialSiteClient>();
+        site.Setup(s => s.SignIn(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync("sid");
+        site.Setup(s => s.GetGameCards(MixEnum.Phoenix, "sid", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidCredentialException("no"));
+
+        var result = await Build(bus, guard, mediator, site)
+            .Handle(Start(deepScan: true) with { ChecksLogin = true }, CancellationToken.None);
+
+        Assert.Equal((ImportCheckStartOutcome.InvalidCredentials, 3), (result.Outcome, result.DeepScansLeft));
+        bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        mediator.Verify(m => m.Send(It.IsAny<SpendDeepScanCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        guard.Verify(g => g.End(UserId), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    public async Task ASiteThatCannotBeAskedIsNoWrongPasswordWhenTheLoginIsChecked()
+    {
+        var mediator = Mediator();
+        var guard = Guard();
+        var site = new Mock<IOfficialSiteClient>();
+        site.Setup(s => s.SignIn(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidCredentialException("no session", new HttpRequestException("503")));
+
+        await Assert.ThrowsAsync<InvalidCredentialException>(() => Build(mediator: mediator, guard: guard, site: site)
+            .Handle(Start(deepScan: true) with { ChecksLogin = true }, CancellationToken.None));
+
+        mediator.Verify(m => m.Send(It.IsAny<SpendDeepScanCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        guard.Verify(g => g.End(UserId), Times.Once);
     }
 
     private static StartImportCheckCommand Start(bool deepScan = false, bool includeBroken = false)

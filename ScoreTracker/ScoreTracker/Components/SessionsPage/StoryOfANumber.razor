@@ -3,7 +3,7 @@
 @switch (Number.Kind)
 {
     case NumberKind.World:
-        <p class="lead"><Counted Words="@_words.LeadOfAPlace(Number, _after)" Number="@Place(Number.Value)" /></p>
+        <p class="lead"><Counted Words="@_words.LeadOfAPlace(Number)" Number="@Place(Number.Value)" /></p>
         <StorySessions Title="@L["After each session"]" AreAll="false" Rows="_rows" Answers="Answers" />
         break;
     case NumberKind.Pumbility:
@@ -53,7 +53,7 @@
         if (Number.Kind == NumberKind.World)
         {
             var places = Skyline.PlacesOn(Number.Board!);
-            _rows = Skyline.Sessions.Take(_after.At + 1).Reverse().Where(session => session.Number != null && places.In(session) != null).Select(session => new StorySession(session, Place(places.In(session)!.To), _words.DaysAndBoardOf(session))).ToArray();
+            _rows = Skyline.Sessions.Take(_after.At + 1).Reverse().Where(session => session.Number != null && places.In(session) != null).Select(session => new StorySession(session, Place(places.In(session)!.To), _words.DaysAndBoardOf(session, Number.Board!))).ToArray();
             return;
         }
 

@@ -1,0 +1,15 @@
+@using ScoreTracker.Web.Services
+
+@if (Twin is { } twin)
+{
+    <Notice Live="true">
+        <ChildContent>@L["An account with game tag {0} already exists, is that you?", twin.GameTag]</ChildContent>
+        <Actions><Button Size="LibrarySize.Small" Href="@($"/Account/Merge?with={twin.Id}&returnUrl={Uri.EscapeDataString(SessionsAddress.Of(Player))}")">@L["Review and merge"]</Button></Actions>
+    </Notice>
+}
+
+@code {
+    [Parameter] public TwinAccount? Twin { get; set; }
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
+}

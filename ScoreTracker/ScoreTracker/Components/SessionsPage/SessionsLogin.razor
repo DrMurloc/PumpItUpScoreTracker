@@ -20,7 +20,7 @@
     }
     <div class="go">
         <Button Kind="Kind.Primary" Size="LibrarySize.Large" Icon="IconName.Upload" Disabled="@(Import is not { HasTypedLogin: true })" Busy="IsBusy" OnClick="GoAsync">@L["Import"]</Button>
-        <TextLink Href="/UploadPhoenixScores">@L["Import options"]</TextLink>
+        <button type="button" class="piu-link" @onclick="OnOptions">@L["Import options"]</button>
     </div>
     <p class="sn-small" data-sn-offline>@L["Importing needs a connection."]</p>
 </div>
@@ -40,6 +40,8 @@
     [Parameter] public bool IsBusy { get; set; }
 
     [Parameter] public EventCallback OnEnter { get; set; }
+
+    [Parameter] public EventCallback OnOptions { get; set; }
 
     protected override void OnParametersSet() =>
         _cards = Import?.Cards.Select(card => new Choice<string>(card.Id, card.GameTag) { Note = card.IsActive ? L["The active card on {0}", Site] : null }).ToArray() ?? [];

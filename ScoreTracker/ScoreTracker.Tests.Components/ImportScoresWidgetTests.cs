@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
+using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -71,6 +73,19 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
 
         cut.WaitForAssertion(() => Assert.Contains("Upload file", cut.Markup));
         Assert.Empty(cut.FindAll("[data-testid=scores-watcher-download]"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "QUICKREC-006")]
+    [Trait("Verifies", "IMPORT-003")]
+    public async Task UploadFileLoadsThePageItLeadsToWhole()
+    {
+        var cut = Render(MixEnum.XX);
+
+        await cut.FindAll("button").Single(button => button.TextContent.Contains("Upload file")).ClickAsync(new MouseEventArgs());
+
+        var went = Services.GetRequiredService<FakeNavigationManager>().History.First();
+        Assert.Equal(("/UploadPhoenixScores", true), (went.Uri, went.Options.ForceLoad));
     }
 
     [Fact]

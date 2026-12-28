@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Communities.Contracts.Queries;
@@ -157,6 +159,18 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
         var ghost = Assert.Single(cut.FindAll("[data-testid='acct-peer-ghost']"));
         Assert.Contains("PUMPKING#1", ghost.TextContent);
         Assert.Contains("BOARD", ghost.TextContent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PROGWID-006")]
+    public async Task APressOnAPeerLoadsTheirSessionsPageWhole()
+    {
+        SetUpRoster();
+
+        await Render("1x2").FindAll("[data-testid='acct-peer']")[1].ClickAsync(new MouseEventArgs());
+
+        var went = Services.GetRequiredService<FakeNavigationManager>().History.First();
+        Assert.Equal(($"/Player/{_publicRival}/Sessions", true), (went.Uri, went.Options.ForceLoad));
     }
 
     [Fact]

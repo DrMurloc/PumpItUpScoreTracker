@@ -411,6 +411,13 @@ public sealed class ScoreFileParseException : Exception
     public ScoreFileParseException(string error) : base(error)
     {
     }
+
+    public string? MissingColumn { get; private init; }
+
+    public static ScoreFileParseException Missing(string column)
+    {
+        return new ScoreFileParseException($"Spreadsheet is missing {column} column") { MissingColumn = column };
+    }
 }
 
 public enum ScoreFileType

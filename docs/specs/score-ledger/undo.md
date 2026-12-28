@@ -31,7 +31,7 @@ for a sitting, each time its plays arrive.
 | An official import - Import, Import and check or the deep scan, from the page or the v1 import API | one per run, opened when the run starts, naming the game tag and card the run reads |
 | A sitting through `POST api/v2/players/me/plays` | one per sitting (see PLAYAPI-016) |
 | The Record Score form and `POST api/phoenixScores` | one shared by both, opened by the first submission and kept as UNDO-002 says |
-| The spreadsheet upload on Import Scores | one, opened by the first row saved and kept as UNDO-002 says |
+| The spreadsheet upload, in Import options or on Rise's Import Scores page | one, opened by the first row saved and kept as UNDO-002 says |
 
 #### Scenario: an import run names its card
 - **GIVEN** PlayerOne's card shows the game tag PLAYERONE

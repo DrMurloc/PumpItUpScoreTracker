@@ -8,13 +8,13 @@ prefix: PEERS
 A signed-in player chooses on `/Account` who their peers are, in Your peers - their rivals, their competitive level,
 their PUMBILITY peers and any of their communities, together - and, in Score colors and glow, which color system
 paints their own scores and what makes a score glow. Wherever the site shows a player's own Phoenix-scored score - the
-tier lists, Chart Details, the chart page, the Import Scores results, the PUMBILITY pages and the Sessions page - that
-score is measured against those peers: its standing is printed as a place, tapping the score explains it source by
-source, and its color and glow follow the player's choices. This spec owns that standing and its color. Who is in each
-source is the source's own spec's (the competitive band, the PUMBILITY peers, a player's rivals, World and the country
-communities, see CMTY-012, CMTY-013), as is the difficulty glow switch that shares the setting (see HMLIST-011), and
-which boards a standing's sources open. Board players and board-only rivals are counted from PIU Scores' copy of the
-official PIU site's weekly boards; the official site's own behavior is not described here.
+tier lists, Chart Details, the chart page, the PUMBILITY pages and the Sessions page - that score is measured against
+those peers: its standing is printed as a place, tapping the score explains it source by source, and its color and
+glow follow the player's choices. This spec owns that standing and its color. Who is in each source is the source's
+own spec's (the competitive band, the PUMBILITY peers, a player's rivals, World and the country communities, see
+CMTY-012, CMTY-013), as is the difficulty glow switch that shares the setting (see HMLIST-011), and which boards a
+standing's sources open. Board players and board-only rivals are counted from PIU Scores' copy of the official PIU
+site's weekly boards; the official site's own behavior is not described here.
 
 ## Requirements
 

@@ -72,7 +72,8 @@ The first response MUST carry the headline, the towers, the bars and the numbers
 to SESSION-028), and the live page MUST take their place without moving them once its connection is up. Until then the
 bars MUST follow a thumb, and letting go MUST open that session as a new page. A part that is worked out later MUST
 find its room already kept. The page MUST ask search engines not to list it. A player with no sessions on any mix MUST
-be shown "No sessions yet" over dark towers in place of all of it.
+be shown "No sessions yet" over dark towers in place of all of it, except on their own page on Phoenix and Phoenix 2,
+which says what SESSIMP-009 does.
 
 #### Scenario: a slow connection
 - **GIVEN** PlayerFour opens their Sessions page on a phone, and the live connection takes three seconds
@@ -82,7 +83,7 @@ be shown "No sessions yet" over dark towers in place of all of it.
 
 #### Scenario: nothing recorded
 - **GIVEN** PlayerFour has never recorded or imported a score
-- **WHEN** they open their Sessions page
+- **WHEN** a visitor opens PlayerFour's Sessions page
 - **THEN** the page says "No sessions yet"
 
 ### Requirement: SESSION-004 A link or a pick names the session shown
@@ -114,14 +115,15 @@ the player has other sessions, the page MUST show the notice in the table above 
 
 ### Requirement: SESSION-026 The headline says how much was new
 Over the towers the page MUST say which of the player's sessions on the mix it shows, counted from the first one kept,
-with its day or its first and last day, and then in large words the first row of the table that applies. Under them it
+with its day or its first and last day, and then in large words the first row of the table that applies. Where the
+player has plays from before sessions were kept (see SESSION-031), those MUST count as coming first. Under them it
 MUST name what the headline leaves out, the plays, beside new passes the better scores, its weekly charts with the
 first places among them, and its Daily Step with the place, each leading to its place on the page.
 
 | The session | The headline |
 |---|---|
-| the player's first on the mix, with new passes | "The first {n} passes" |
-| any other with new passes | "{n} new passes" |
+| the first on the mix, with two new passes or more | "The first {n} passes" |
+| any other with new passes | "{n} new passes", "1 new pass" for one |
 | with better scores and no new pass | "{n} better scores" |
 | with neither | "{n} plays" |
 
@@ -137,21 +139,29 @@ first places among them, and its Daily Step with the place, each leading to its 
 - **THEN** it reads "1 better score", and "1 play" under it
 
 ### Requirement: SESSION-027 The numbers beside it
-The page MUST show the numbers of the table that the mix has and the player holds, each as the session left it, with
-what the session added beside it where it added something, and its own past as small steps, one for each session since
-its present level began. A number the mix or the player does not have, and the level of a type with no street of its
-own (see SESSION-028), MUST NOT be there.
+The page MUST show the numbers of the table that the mix has and the player holds: on the newest session each as the
+player has it today, on an earlier one as that session left it, with what the session added beside it where it added
+something. PUMBILITY and a competitive level MUST have their own past as small steps, one for each session: a level's
+from the first one on, PUMBILITY's since the gem it stands on began, or from the first one on where the session shown
+began it. A number no session ever moved MUST stand on the newest session alone. A number the mix or the player does
+not have, and the level of a type with no street of its own (see SESSION-028), MUST NOT be there.
 
 | Number | What it shows |
 |---|---|
 | "PUMBILITY" | the combined pool as a whole number, the gain written as RATING-015 writes one, the level it is on and what is missing to the next |
-| "World" | the estimated place on the official PUMBILITY board (see RANKINGS-018), the combined board's, else the Doubles', else the Singles', as "~#{place}", with the places climbed, the place before and the board's day |
-| "Singles level", "Doubles level" | the competitive level and its gain to two decimals, and since when it has been above its whole number |
+| "World" | the estimated place on the official PUMBILITY board (see RANKINGS-018), the combined board's, else the Doubles', else the Singles', as "~#{place}", with the places climbed and the place before, and the board's day on the newest session and on one that moved the place |
+| "Singles level", "Doubles level", on Rise "Half-Doubles level" | the competitive level and its gain to two decimals, and since when it has been above its whole number, where a session was seen to take it past |
 
 #### Scenario: a session that moved the pool
 - **GIVEN** PlayerEight's session raised their PUMBILITY from 17,718 to 17,740 over two imports
 - **WHEN** it is shown
 - **THEN** PUMBILITY reads 17,740 and +22, and "DIAMOND LV.4, 60 to LV.5"
+
+#### Scenario: a level that fell since
+- **GIVEN** PlayerEight's last session but one raised their Doubles level to 7.88, the last one moved no level, and it is 7.59 today
+- **WHEN** their newest session is shown
+- **THEN** the Doubles level reads 7.59
+- **AND** the session before it still shows 7.88
 
 #### Scenario: a Singles player
 - **GIVEN** PlayerEight has never played a Double
@@ -172,7 +182,7 @@ towers the table gives, counted by the charts the player has passed on the mix u
 | a type with at least a tenth of the player's passes: its hardest level passed and the twelve below it | one for each level passed |
 | the levels of that type below those | one together, "to {level}" |
 | a level of that type tried and never passed, no more than two levels from its hardest pass | one, empty |
-| a type with fewer passes | one for all of them, at the end of the other type's street |
+| a type with fewer passes | one for all of them beside the other type's street, Singles before it and doubles at its end, with the folder's own bubble where they are all of one folder |
 | a type never passed, beside one that was | none |
 | co-op charts, whatever their number of players | one together, at the end of the last street |
 
@@ -222,18 +232,24 @@ word or an empty place.
 
 ### Requirement: SESSION-008 While the session's highlights are still being worked out
 When the page reads the session, if any of its stored sessions with a recorded arrival time had activity within the
-last 4 minutes 5 seconds and is not a sitting still waiting to close, and none of the session's highlights or
-milestones has been written yet, the page MUST keep the headline, the towers and the bars, say "What they moved is
-still being worked out." under the headline, and show the numbers of SESSION-027 as they stood before the session,
-marked "Before this session"; where the cards of what it built on go (see BUILTON-001) it MUST show their shapes under
-"Titles, PUMBILITY, folders and places are being worked out. This page fills in by itself." It MUST stay so until the
-page reads the session again, and a session with no stored session - older plays grouped by day - MUST never show it.
+last 4 minutes 5 seconds, is not a sitting still waiting to close and is not yet marked as worked through, and none of
+the session's highlights or milestones has been written yet, the page MUST keep the headline, the towers and the bars,
+say "What they moved is still being worked out." under the headline, and show the numbers of SESSION-027 as they stood
+before the session, marked "Before this session"; where the cards of what it built on go (see BUILTON-001) it MUST
+show their shapes under "Titles, PUMBILITY, folders and places are being worked out. This page fills in by itself." It
+MUST stay so until the page reads the session again, and a session with no stored session, older plays grouped by day,
+MUST never show it.
 
 #### Scenario: opened straight after an import
 - **GIVEN** PlayerNine's import finished a minute ago and its highlights are not yet written
 - **WHEN** they open their Sessions page
 - **THEN** the page says what the session moved is still being worked out
 - **AND** the towers already show the import's new passes
+
+#### Scenario: an import without a better score
+- **GIVEN** PlayerNine's import finished a minute ago with nothing but breaks, and is marked as worked through
+- **WHEN** they open their Sessions page
+- **THEN** the breaks show, and nothing says it is still being worked out
 
 #### Scenario: a sitting still open
 - **GIVEN** a partner tool posted PlayerNine's Rise plays a minute ago into a sitting that has not closed
@@ -259,11 +275,12 @@ newest. Anyone else's open page MUST show the highlights from its next load.
 Under "Plays", with their count, the session MUST list its plays, breaks included: hardest chart first, a chart's
 plays together, newest first. A line above MUST say when they were played, by the server's clock, and where they came
 from (see SESSION-033). The tabs of the table MUST narrow the list, each with its count and none for a kind the
-session does not have; the first one there MUST be open. Eight plays MUST show at first, five where the page is
-narrower than 700 pixels, then a button brings the rest when they are fifty or fewer, else fifty more at a press. Each
-play MUST show the chart's difficulty bubble, jacket and song name, its marks (see SESSION-014), its score or stage
-break line (see HISTORY-009), its judgment strip when the play has judgments, its standing (see SESSION-016), its
-classification (see HISTORY-011) with "+{gain}" for a better score, and what came before it on that chart.
+session does not have; the first one there MUST be open until the reader opens another, which stays open from session
+to session where there is one. Eight plays MUST show at first, five where the page is narrower than 700 pixels, then a
+button brings the rest when they are fifty or fewer, else fifty more at a press. Each play MUST show the chart's
+difficulty bubble, jacket and song name, its marks (see SESSION-014), its score or stage break line (see HISTORY-009),
+its judgment strip when the play has judgments, its standing (see SESSION-016), its classification (see HISTORY-011)
+with "+{gain}" for a better score, and what came before it on that chart.
 
 | Tab | Its plays |
 |---|---|
@@ -291,6 +308,11 @@ classification (see HISTORY-011) with "+{gain}" for a better score, and what cam
 - **THEN** 58 plays show
 - **AND** the line above reads "49 evenings, Tue 21 Jul to Tue 8 Sep."
 
+#### Scenario: a best beaten twice in one import
+- **GIVEN** PlayerSeventeen's best on a D18 was 994,292, and one import brought 998,700 and then 999,400 on it
+- **WHEN** the session is shown
+- **THEN** both plays say "Was 994,292", and only the 999,400 is an Upscore
+
 #### Scenario: a better plate
 - **GIVEN** PlayerSeventeen passed an S14 again with the same score and a better plate
 - **WHEN** the session is shown
@@ -308,7 +330,8 @@ chart with no such play MUST show nowhere.
 - **THEN** only the pass carries the official-board mark
 
 ### Requirement: SESSION-014 The marks a play wears
-A play's row MUST carry the marks in the table, in its order, each with its tip.
+A play's row MUST carry the marks in the table, in its order, each with its tip. To anybody but the player the tips
+MUST name the player where they say "your".
 
 | Mark | When | Tip |
 |---|---|---|
@@ -384,7 +407,8 @@ Under the plays the page MUST show what the player's sessions on the mix add up 
 numbers of the table, each with what this session added and small bars, one for each session. They MUST count what the
 Leaderboards count as a play (see NUMBERS-001), so that all sessions together are the player's own numbers there, and
 MUST say since which day. A number that is nothing so far MUST NOT be there. Where the session took one past a round
-number, or added the most, second most or third most of any session so far, it MUST say so.
+number, it MUST say so, and otherwise, from the fifth session on, where it alone added the most, the second most or
+the third most of any session so far, the days played aside.
 
 | Number | Counts as | Round every |
 |---|---|---|
@@ -410,11 +434,11 @@ order of SESSION-024, with page buttons only when there is more than one page.
 
 | Part | Shows |
 |---|---|
-| which and when | "Session {n}", and its last play's date and time in the server's time zone, or its first and last day |
+| which and when | "Session {n}", and the day and time it began in the server's time zone, or its first and last day |
 | the night | its new passes over a line and its better scores under it, folder by folder (see GAMELIB-024) |
 | counts | its new passes, better scores and plays, counted as SESSION-026 counts them |
-| mix and source | its mix's name and its source (see SESSION-033), and its levels for each chart type, as "S17–22, D19–23", a type played at one level alone as "S20" |
-| what it moved | the two things of BUILTON-001 that weigh most, in a few words each, such as "[D] ADVANCED LV.10, PUMBILITY +22"; "Recorded before session capture" where none was ever worked out |
+| mix and source | its mix's name and its source (see SESSION-033), or "Recorded before session capture." on the card of plays from before sessions were kept, and its levels for each chart type, as "S17–22, D19–23", a type played at one level alone as "S20" |
+| what it moved | the two things of BUILTON-001 that weigh most, in a few words each, such as "[D] ADVANCED LV.10, PUMBILITY +22"; for one that moved nothing, what BUILTON-011 says |
 | art | the jackets of up to three of its charts, hardest first |
 | the session shown | "Showing" |
 | while its highlights are being worked out (see SESSION-008) | "Still being worked out" |
@@ -443,7 +467,8 @@ Plays that belong to no stored session (see UNDO-003) MUST be told as one group,
 their days: their passes are lights that were there from the start, they are the first bar when the player has any,
 and one card after all others, without a number. They MUST count in the sums as far as SESSION-030 lets them, with how
 many they are said beside it, and never as a session. A player with nothing else on the mix MUST be shown that group
-as if it were their one session.
+as if it were their one session, and a player without any such play MUST be told under the cards that score history
+begins in June 2026 and older plays aren't shown.
 
 #### Scenario: years of Phoenix
 - **GIVEN** PlayerTwentyFive's Phoenix history holds 1,800 passes on 230 days before sessions were kept, and nine sessions since

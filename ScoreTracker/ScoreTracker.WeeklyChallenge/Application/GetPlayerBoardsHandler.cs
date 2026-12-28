@@ -22,16 +22,14 @@ internal sealed class GetPlayerBoardsHandler(
 
         var finishedWeeks = weeklyHistory.GetFinishedWeeks(mix, userId, cancellationToken);
         var thisWeek = ThisWeek(mix, userId, cancellationToken);
-        var finishedDays = dailySteps.GetUserHistory(mix, userId, int.MaxValue, cancellationToken);
+        var finishedDays = weeklyHistory.GetFinishedDays(mix, userId, cancellationToken);
         var today = Today(mix, userId, cancellationToken);
         await Task.WhenAll(finishedWeeks, thisWeek, finishedDays, today);
 
         return new PlayerBoards(
             (await finishedWeeks).Concat(await thisWeek).DistinctBy(entry => (entry.Week, entry.ChartId))
             .OrderBy(entry => entry.Week).ThenBy(entry => entry.Place).ThenBy(entry => entry.ChartId).ToArray(),
-            (await finishedDays).Select(entry => new PlayerBoards.DailyStep(PlayDay.Of(entry.ForDate), entry.ChartId,
-                entry.Score, entry.Place, entry.TotalPlayers, false, entry.IsLimbo))
-            .Concat(await today).DistinctBy(entry => entry.Day)
+            (await finishedDays).Concat(await today).DistinctBy(entry => entry.Day)
             .OrderBy(entry => entry.Day).ToArray());
     }
 

@@ -1,7 +1,7 @@
 @using ScoreTracker.PlayerProgress.Contracts
 @inject IUiSettingsAccessor UiSettings
 
-<Notice Tone="Tone.Plain" Title="@L["Hardmode: PUMBILITY on the charts nobody plays"]" RememberAs="@DismissedKey" OnClose="@(() => UiSettings.SetSetting(DismissedKey, "true"))" data-sn-offer>
+<Notice Tone="Tone.Plain" Title="@L["Hardmode: PUMBILITY on the charts nobody plays"]" RememberAs="@($"{DismissedKey}__{Player}")" OnClose="@(() => UiSettings.SetSetting(DismissedKey, "true"))" data-sn-offer>
     <ChildContent>@Words</ChildContent>
     <Actions><Button Size="LibrarySize.Small" Href="/Pumbility/Hardmode">@L["See Hardmode"]</Button></Actions>
 </Notice>
@@ -10,6 +10,8 @@
     public const string DismissedKey = "Sessions__HardmodeBannerDismissed";
 
     [Parameter] [EditorRequired] public HardmodeStandingRecord Standing { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Guid Player { get; set; }
 
     private string Total => Standing.Total.ToString("N0");
 

@@ -148,7 +148,7 @@ public sealed class SkylineWordsTests : ComponentTestBase
     {
         _nights.Night(At(8, 23), _nights.New(ChartType.Single, 15));
 
-        Assert.Equal(expected, Words().NoteOn(new SkylineNumber(NumberKind.Pumbility, pumbility) { Level = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, pumbility) }, null));
+        Assert.Equal(expected, Words().NoteOn(new SkylineNumber(NumberKind.Pumbility, pumbility) { Level = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, pumbility) }));
     }
 
     [Theory]
@@ -161,7 +161,19 @@ public sealed class SkylineWordsTests : ComponentTestBase
         _nights.Night(At(8, 23), _nights.New(ChartType.Single, 15));
         var place = new SkylineNumber(NumberKind.World, 693) { Board = board };
 
-        Assert.Equal((without, with), (Words().NoteOn(place, null), Words().NoteOn(place, new DateTimeOffset(2026, 11, 22, 3, 0, 0, TimeSpan.Zero))));
+        Assert.Equal((without, with), (Words().NoteOn(place), Words().NoteOn(place with { BoardOf = new DateTimeOffset(2026, 11, 22, 3, 0, 0, TimeSpan.Zero) })));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SESSION-027")]
+    [InlineData(MixEnum.Phoenix2, "Doubles level")]
+    [InlineData(MixEnum.Rise, "Half-Doubles level")]
+    [InlineData(MixEnum.RiseArcade, "Doubles level")]
+    public void ALevelIsCalledWhatTheMixCallsItsDoubles(MixEnum mix, string doubles)
+    {
+        var words = Words(new SkylineNights(mix));
+
+        Assert.Equal(["Singles level", doubles], new[] { NumberKind.SinglesLevel, NumberKind.DoublesLevel }.Select(kind => words.LabelOf(new SkylineNumber(kind, 22))));
     }
 
     [Fact]
@@ -172,6 +184,6 @@ public sealed class SkylineWordsTests : ComponentTestBase
         var level = new SkylineNumber(NumberKind.SinglesLevel, 21.02) { Whole = 21 };
 
         Assert.Equal(["Competitive level (peers)", "Past 21, new on Phoenix 2", "Past 21 since 23 Aug"],
-            new[] { level, level with { IsNewWhole = true }, level with { Since = _nights.Skyline.Latest } }.Select(each => Words().NoteOn(each, null)));
+            new[] { level, level with { IsNewWhole = true }, level with { Since = _nights.Skyline.Latest } }.Select(each => Words().NoteOn(each)));
     }
 }

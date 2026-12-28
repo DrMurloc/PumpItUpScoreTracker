@@ -198,7 +198,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "IMPORT-003")]
-    [Trait("Verifies", "IMPORT-005")]
     public void TheFormIsThePage()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -212,7 +211,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPORT-005")]
     public void SavedCredentialSwapsOnlyTheCredentialFields()
     {
         StoreCredential();
@@ -279,7 +277,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPORT-005")]
     public void CredentialFieldsCarryPasswordManagerAttributes()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -549,7 +546,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPORT-005")]
     public void ImportRegistersOnThePageDock()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -560,7 +556,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPORT-005")]
     [Trait("Verifies", "IMPORT-008")]
     public void StartingAnImportDisablesTheFormAndShapesTheIncomingResults()
     {
@@ -751,9 +746,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-005")]
     [Trait("Verifies", "IMPORT-010")]
-    [Trait("Verifies", "IMPORT-011")]
     public async Task ARefusedImportLeavesTheRunThatJustFinishedOnScreen()
     {
         var listeners = new List<Func<ImportStatusUpdatedEvent, Task>>();
@@ -779,7 +772,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "IMPHIST-005")]
     [Trait("Verifies", "IMPORT-010")]
     public async Task ARefusedRetryKeepsTheLineSayingWhyTheLastRunFailed()
     {

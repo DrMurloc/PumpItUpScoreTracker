@@ -161,6 +161,19 @@ public sealed class SessionPlaysTests
 
     [Fact]
     [Trait("Verifies", "SESSION-017")]
+    public void TheBestSoFarIsTheHighestOfWhatWasKeptAndOfThePassesBefore()
+    {
+        var chart = _nights.Chart(ChartType.Double, 18);
+        _nights.Night(At(8, 6), New(chart).Scoring(994_292));
+        _nights.Night(At(8, 25), Again(996_100), Again(998_700), Again(995_000), new Play(chart.Id, ScoreEventClassification.Break).Scoring(999_000, 994_292), Again(998_900));
+
+        Assert.Equal([998_700, 998_700, 998_700, 996_100, 994_292], All.Select(play => play.BestSoFar));
+
+        Play Again(int score) => new Play(chart.Id, ScoreEventClassification.Played).Scoring(score, 994_292);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-017")]
     public void TriesOfTheSameEveningHaveNoDay()
     {
         var chart = _nights.Chart(ChartType.Double, 21);

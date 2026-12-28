@@ -3,6 +3,7 @@ using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Domain;
 using ScoreTracker.WeeklyChallenge.Infrastructure;
 
 namespace ScoreTracker.Tests.Integration;
@@ -47,5 +48,37 @@ public sealed class EFWeeklyHistoryRepositoryTests(SqlServerFixture fixture) : I
             new PlayerBoards.WeeklyChart(new DateOnly(2026, 12, 7), D22, 930_000, 1, 1, false),
             new PlayerBoards.WeeklyChart(new DateOnly(2026, 12, 14), D22, 960_000, 2, 4, false)
         }, weeks.OrderBy(week => week.Week));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-005")]
+    public async Task AFinishedDaySaysThePlaceTheScoresGiveAndTheLowestIsFirstOnALimboDay()
+    {
+        var daily = new EFDailyStepRepository(fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
+        await GivenAFinishedDay(0, D22, false, (Player, 2, 960_000));
+        await GivenAFinishedDay(1, S18, true, (Player, 3, 650_000), (Guid.NewGuid(), 3, 650_000), (Guid.NewGuid(), 1, 640_000), (Guid.NewGuid(), 5, 720_000));
+        await GivenAFinishedDay(2, D22, false, (Guid.NewGuid(), 1, 990_000), (Player, 2, 910_000), (Guid.NewGuid(), 4, 905_000));
+        await GivenAFinishedDay(3, S18, false, (Guid.NewGuid(), 1, 990_000));
+
+        var days = await new EFWeeklyHistoryRepository(fixture.DbContextFactory)
+            .GetFinishedDays(MixEnum.Phoenix2, Player, CancellationToken.None);
+
+        Assert.Equal(new[]
+        {
+            new PlayerBoards.DailyStep(new DateOnly(2026, 12, 21), D22, 960_000, 1, 1, false, false),
+            new PlayerBoards.DailyStep(new DateOnly(2026, 12, 22), S18, 650_000, 2, 4, false, true),
+            new PlayerBoards.DailyStep(new DateOnly(2026, 12, 23), D22, 910_000, 2, 3, false, false)
+        }, days.OrderBy(day => day.Day));
+
+        async Task GivenAFinishedDay(int after, Guid chart, bool isLimbo,
+            params (Guid Player, int KeptPlace, int Score)[] entries)
+        {
+            await daily.WriteHistories(MixEnum.Phoenix2, entries.Select(entry => new DailyStepPlacing(entry.Player,
+                chart, Rotated.AddDays(after), isLimbo, entry.KeptPlace, entry.Score, null, false, 20,
+                ChallengeEntrySource.Official)), CancellationToken.None);
+            await daily.WriteHistories(MixEnum.Phoenix, [new DailyStepPlacing(Guid.NewGuid(), chart,
+                Rotated.AddDays(after), isLimbo, 1, 999_000, null, false, 20, ChallengeEntrySource.Official)],
+                CancellationToken.None);
+        }
     }
 }

@@ -49,6 +49,7 @@ public sealed class SkylineStoriesTests(E2EAppFixture fixture) : IAsyncLifetime
             _sessions.Add(session);
         }
 
+        await fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000 + Sessions * 10, singlesLevel: 1);
         _browser = await fixture.NewBrowserContextAsync(MixEnum.Phoenix2);
         _page = await _browser.NewPageAsync();
     }
@@ -128,6 +129,30 @@ public sealed class SkylineStoriesTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page.Locator("h1")).ToContainTextAsync("Session 12, ");
     }
 
+    [Theory]
+    [Trait("Verifies", "BUILTON-016")]
+    [Trait("Verifies", "SESSION-004")]
+    [Trait("Verifies", "SESSION-005")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BackLeadsToTheSessionOfALinkThatNamedAnEarlierImportOfItsNightOrOneThatWasUndone(bool isUndone)
+    {
+        var night = FirstNight.AddDays((Sessions - 1) * 2);
+        var linked = isUndone ? Guid.NewGuid() : await fixture.Seed.SeedSessionAsync(MixEnum.Phoenix2, _player, night.AddMinutes(10), 1);
+        if (!isUndone) await PlayAsync(await fixture.Seed.SeedPhoenix2ChartAsync("Earlier", 20, "Single"), linked, night.AddMinutes(6), 960_000);
+        await OpenAsync(1280, 820, $"?session={linked}");
+        await Expect(_page.Locator("h1")).ToContainTextAsync("Session 12, ");
+
+        await Pumbility.ClickAsync();
+        await Story.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Session 3", Exact = true }).ClickAsync();
+        await Expect(_page.Locator("h1")).ToContainTextAsync("Session 3, ");
+
+        await _page.GoBackAsync();
+
+        await Expect(_page.Locator("[data-sn-live] h1")).ToContainTextAsync("Session 12, ", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
+        await Expect(_page).ToHaveURLAsync(new Regex($"session={linked}$", RegexOptions.None, AMoment));
+    }
+
     [Fact]
     [Trait("Verifies", "BUILTON-013")]
     [Trait("Verifies", "SESSION-018")]
@@ -163,10 +188,10 @@ public sealed class SkylineStoriesTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.True(await line.EvaluateAsync<bool>("line => line.scrollWidth <= line.clientWidth && line.offsetHeight > parseFloat(getComputedStyle(line).lineHeight) * 1.5"));
     }
 
-    private async Task OpenAsync(int wide, int high)
+    private async Task OpenAsync(int wide, int high, string link = "")
     {
         await _page.SetViewportSizeAsync(wide, high);
-        await _page.GotoAsync($"/Player/{_player}/Sessions");
+        await _page.GotoAsync($"/Player/{_player}/Sessions{link}");
         await Expect(Better).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
         await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
     }
