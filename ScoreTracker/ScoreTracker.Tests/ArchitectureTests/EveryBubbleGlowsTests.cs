@@ -38,8 +38,8 @@ public sealed class EveryBubbleGlowsTests
     };
 
     private static readonly Regex Picture = new(@"arroweclip\.se/difficulty|[""'`/]difficulty/", RegexOptions.Compiled);
-    private static readonly Regex Asks = new(@"GamePictures\.Bubble\s*\(|\bBubble\(MixEnum\?", RegexOptions.Compiled);
-    private static readonly Regex TypeOfAChart = new(@"\bType=""[^""]*\b[Cc]hart\w*(?:\.Value)?\.Type\b", RegexOptions.Compiled);
+    private static readonly Regex Asks = new(@"GamePictures\.Bubble\s*\(|\bBubble\(MixEnum\?|DifficultyBubble\([^()]*[Cc]hart\w*(?:\[[^\]]*\])?[!?]?\.Type\b", RegexOptions.Compiled);
+    private static readonly Regex TypeOfAChart = new(@"\bType=""[^""]*[Cc]hart\w*(?:\[[^\]]*\])?[!?]?(?:\.Value)?\.Type\b", RegexOptions.Compiled);
     private static readonly Regex HasItsChart = new(@"\bChart(?:Id)?=""", RegexOptions.Compiled);
     private static readonly Regex DiscordMark = new(@"#DIFFICULTY\|\{(?:\w+\.)*(?:DifficultyString|[Cc]hart)", RegexOptions.Compiled);
 
@@ -83,7 +83,10 @@ public sealed class EveryBubbleGlowsTests
         Assert.Contains(WhereThePicturesAre, Source(".cs"));
         Assert.Matches(Picture, SourceTree.ReadAllText(WhereThePicturesAre));
         Assert.All(MayAskForThePicture.Keys, file => Assert.Matches(Asks, SourceTree.ReadAllText(file)));
-        Assert.Matches(TypeOfAChart, "<DifficultyBubble Type=\"Chart.Type\" Level=\"Chart.Level\" />");
+        Assert.All(new[] { "Chart.Type", "_chart.Type", "Chart!.Type", "charts[id].Type", "@row.Chart.Type", "_todaysChart?.Type" }, type => Assert.Matches(TypeOfAChart, $"<DifficultyBubble Type=\"{type}\" />"));
+        Assert.DoesNotMatch(TypeOfAChart, "<DifficultyBubble Type=\"ChartType.Single\" Level=\"22\" />");
+        Assert.Matches(Asks, "ShareCardImages.DifficultyBubble(chart.Mix, chart.Type, chart.Level)");
+        Assert.DoesNotMatch(Asks, "ShareCardImages.DifficultyBubble(chart, glows)");
         Assert.Matches(DiscordMark, "$\"#DIFFICULTY|{chart.DifficultyString}#\"");
     }
 

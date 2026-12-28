@@ -1,3 +1,7 @@
+using ScoreTracker.Tests.ArchitectureTests;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Components.Theming;
+using Moq;
 using System.Text.Encodings.Web;
 using AngleSharp.Dom;
 using Bunit;
@@ -92,6 +96,21 @@ public sealed class RecapSlidesTests : RecapTestBase
         }, bye.QuerySelectorAll(".tx p").Select(Words));
         Assert.Equal("Log In", bye.QuerySelector(".pic img")!.GetAttribute("alt"));
         Assert.Equal("S20", bye.QuerySelector(".ball")!.GetAttribute("alt"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HMLIST-010")]
+    public void AChartsBubbleOnASlideGlowsInColorsTheRecapsOwnStylesheetHas()
+    {
+        var chart = LogIn with { Mix = MixEnum.Phoenix2 };
+        HardmodeReader.Setup(h => h.GetQualifyingCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { new HardmodeChartEntry(chart.Id, chart.Type, 20, 0, 0, 0, 0) });
+
+        var ball = Draw(Opened(DeckOf(goodbye: new GoodbyeSlide(2_853, new LastSong(new DateOnly(2026, 8, 1), chart.Id))), charts: chart)).Find(".bye .ball");
+
+        Assert.Equal(("rare", "S20"), (ball.GetAttribute("data-glow"), ball.QuerySelector("img")!.GetAttribute("alt")));
+        var stylesheet = SourceTree.ReadAllText("ScoreTracker/ScoreTracker/wwwroot/css/recap.css");
+        Assert.Contains($"--hard-mark:{MixPalette.HardmodeMark};", stylesheet);
+        Assert.Contains($"--easy-mark:{MixPalette.EasyMark};", stylesheet);
     }
 
     [Fact]

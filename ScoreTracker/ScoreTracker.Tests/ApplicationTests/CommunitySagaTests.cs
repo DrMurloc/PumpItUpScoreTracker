@@ -1746,6 +1746,28 @@ public sealed class CommunitySagaTests
 
     [Fact]
     [Trait("Verifies", "CARD-016")]
+    [Trait("Verifies", "HMLIST-010")]
+    public async Task AFoldersBubbleOnTheCardStandsForNoChartSoItCannotGlow()
+    {
+        var userId = Guid.NewGuid();
+        var chart = new ChartBuilder().WithMix(MixEnum.Phoenix2).WithSongName("Conflict").WithType(ChartType.Single).WithLevel(21).Build();
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(MixEnum.Phoenix2, userId, new[] { chart }, score: 950000);
+
+        await ctx.Saga.Consume(BuildContext(CapturedEvent(userId, MixEnum.Phoenix2, null, (chart.Id, true, HighlightFlags.None))));
+
+        ctx.Bot.Verify(b => b.SendRichMessages(
+            It.Is<IEnumerable<RichBotMessage>>(msgs =>
+                msgs.Single().Blocks.OfType<RichBotText>().Any(t => t.Markdown.Contains("#DIFFICULTY|S21# 1/1"))
+                && msgs.Single().Blocks.OfType<RichBotSection>().Any(s => s.Markdown.StartsWith($"#DIFFICULTY|S21|{chart.Id:N}# [Conflict]"))),
+            It.IsAny<IEnumerable<ulong>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CARD-016")]
     [Trait("Verifies", "GHOST-003")]
     public async Task AGhostChartsPassIsOnTheCardAndInNoFolder()
     {

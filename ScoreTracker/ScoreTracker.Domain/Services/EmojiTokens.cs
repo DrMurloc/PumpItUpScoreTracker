@@ -32,6 +32,11 @@ public static class EmojiTokens
                 : $"#DIFFICULTY|{chart.DifficultyString}#";
     }
 
+    public static string FolderOf(Chart chart)
+    {
+        return WithoutTheCharts(Difficulty(chart));
+    }
+
     public static string WithoutTheCharts(string markdown)
     {
         return WhichChart.Replace(markdown, "$1#");
