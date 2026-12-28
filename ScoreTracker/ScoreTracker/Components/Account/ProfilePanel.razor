@@ -261,6 +261,7 @@
 @inject IUiSettingsAccessor UiSettings;
 @inject IJSRuntime JSRuntime;
 @inject IUserRepository Users;
+@inject FeatureGate Features;
 @code
 {
     private MyAvatarRecord? _avatar;
@@ -394,9 +395,12 @@
         Snackbar.Add("Copied to Clipboard!", Severity.Success);
     }
 
-    private async Task UpdateUser(StatePick? state = null)
+    private async Task UpdateUser(StatePick? state = null, bool keepsTheCountry = false)
     {
         _isUpdatingUser = true;
+        if (keepsTheCountry && Features.IsOn(FeatureToggle.CommunityMap)
+                            && await Mediator.Send(new GetUserByIdQuery(CurrentUser.User.Id)) is { } stored)
+            (_countryName, _state) = (stored.Country, stored.State);
         await Mediator.Send(new UpdateUserCommand(_name, _isPublic, string.IsNullOrWhiteSpace(_countryName) ? null : _countryName, state));
         var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
         await module.InvokeVoidAsync("refreshLogin");
@@ -409,7 +413,7 @@
         _isPublic = !_isPublic;
 
         _shareWithAllTools = _isPublic;
-        await UpdateUser();
+        await UpdateUser(keepsTheCountry: true);
         await Mediator.Send(new SetShareWithAllToolsCommand(_shareWithAllTools));
         await RefreshToolCount();
 
@@ -450,7 +454,7 @@
         if (Name.TryParse(newName, out var name) || name.ToString().Length > 100)
         {
             _name = name;
-            await UpdateUser();
+            await UpdateUser(keepsTheCountry: true);
             Snackbar.Add($"User Profile Up set to {_name}", Severity.Success);
         }
         else
