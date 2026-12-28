@@ -132,12 +132,10 @@
 
     private DeckKey KeyIn(string? group, string id)
     {
-        var (board, closest) = (_whose.BoardIn(group, id), _whose.ClosestIn(group, id));
+        var board = _whose.BoardIn(group, id);
         return new DeckKey(id, board.Chart)
         {
-            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0,
-            Sign = closest == PlayerMark.Country ? PlayerMark.None : closest, Country = closest == PlayerMark.Country ? _whose.Country : null,
-            Flag = closest == PlayerMark.Country ? _whose.FlagOf(Reader?.Country) : null
+            Players = board.Rows.Count, YourPlace = board.Yours?.Place, Hint = WeekWords.NextPlace(board.Yours, L) ?? WeekWords.WhereYourBestWouldBe(board.YourBest, L), Daily = id == WeekKeys.Daily, Off = group != null && board.Rows.Count == 0, Sign = _whose.ClosestIn(group, id)
         };
     }
 }

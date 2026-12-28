@@ -35,10 +35,10 @@ public sealed class WeekDeckTests : ComponentTestBase
     }
 
     [Fact]
-    public void WhatTheNextPlaceTakesAndACountrymanAreReadToo()
+    public void WhatTheNextPlaceTakesIsReadToo()
     {
-        Assert.Equal(["Caprice of DJ Otada, Single 21, 17 players, you’re #6, somebody from Brazil is on it, 3,310 to #5"],
-            Aloud(Deck(DeckSize.Reel, [Otada with { Sign = PlayerMark.None, Country = "Brazil", Flag = SamplePlayers.FlagOf("Brazil"), Hint = "3,310 to #5" }])));
+        Assert.Equal(["Caprice of DJ Otada, Single 21, 17 players, you’re #6, a rival is on it, 3,310 to #5"],
+            Aloud(Deck(DeckSize.Reel, [Otada with { Hint = "3,310 to #5" }])));
     }
 
     [Fact]

@@ -19,12 +19,6 @@ public sealed record DeckKey(
     [Says("`Rival` or `Community`: the closest of the people you know on it.")]
     public PlayerMark Sign { get; init; }
 
-    [Says("Your country, where nobody closer is on it.")]
-    public string? Country { get; init; }
-
-    [Says("The address of that country’s flag.")]
-    public string? Flag { get; init; }
-
     [Says("What the next place takes, or where your best would stand: “4,848 to #6”. In a dialog it’s under the name, beside a board it’s in the tip.")]
     public string? Hint { get; init; }
 
@@ -53,7 +47,7 @@ public sealed record DeckKey(
         {
             PlayerMark.Rival or PlayerMark.Both => l["a rival is on it"],
             PlayerMark.Community => l["somebody from your communities is on it"],
-            _ => Country == null ? null : l["somebody from {0} is on it", Country]
+            _ => null
         };
         return string.Join(", ", new[] { Daily ? NameIn(l) : null, Chart.Song.Name.ToString(), Bubble.Of(Chart, mix).Aloud(l), whose, place, closest, Hint }.OfType<string>());
     }

@@ -117,7 +117,6 @@ public sealed class WeekInGroups
         var marks = BoardIn(group, id).Rows.Select(row => MarkIn(group, row.UserId)).ToHashSet();
         return marks.Overlaps([PlayerMark.Rival, PlayerMark.Both]) ? PlayerMark.Rival
             : marks.Contains(PlayerMark.Community) ? PlayerMark.Community
-            : marks.Contains(PlayerMark.Country) ? PlayerMark.Country
             : PlayerMark.None;
     }
 

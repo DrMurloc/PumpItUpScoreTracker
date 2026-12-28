@@ -5,7 +5,6 @@
 .piu-deck .facts{display:flex;align-items:center;gap:.3125rem;font:700 var(--type-dense)/1 var(--font-display);font-variant-numeric:tabular-nums}
 .piu-deck .piu-sign{margin:0}
 .piu-deck .piu-sign>.piu-icon{width:.875rem;height:.875rem}
-.piu-deck .piu-sign>.piu-art{--art:.5967rem}
 .piu-deck .you{font:700 var(--type-dense)/1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;color:color-mix(in srgb,var(--you) 78%,var(--mix-ink))}
 .piu-deck .key:not([aria-selected=true]) .word{display:none}
 .piu-deck [data-is=none] .n{color:var(--mix-ink-muted)}
@@ -31,7 +30,6 @@
 .piu-deck[data-size=reel] .facts{position:absolute;inset:auto 4px 4px;justify-content:flex-end;gap:.2em;font-size:.875em;text-shadow:0 1px 3px var(--mix-bg)}
 .piu-deck[data-size=reel] .n{display:flex;white-space:nowrap}
 .piu-deck[data-size=reel] .piu-sign>.piu-icon{width:1em;height:1em}
-.piu-deck[data-size=reel] .piu-sign>.piu-art{--art:.51rem}
 .piu-deck[data-size=reel] .facts>.piu-sign{margin-inline-end:auto;filter:drop-shadow(0 1px 2px var(--mix-bg))}
 .piu-deck[data-size=reel] .key .word.word{display:block;max-width:calc((var(--o,0) - .5)*10.5em);opacity:calc((var(--o,0) - .5)*2.4);overflow:hidden}
 .piu-deck[data-size=reel] .key .word.word.whole{max-width:calc((var(--o,0) - .5)*20em)}
