@@ -1,0 +1,50 @@
+@if (Answers.IsBeingWorkedOut)
+{
+    <section class="sn-part" aria-label="@Heading">
+        <SectionHead Title="@Heading" Note="@L["Titles, PUMBILITY, folders and places are being worked out. This page fills in by itself."]" />
+        <div class="sn-built" aria-hidden="true">@for (var at = 0; at < Shapes; at++) {<span class="piu-skel" data-size="@(at == 0 ? "large" : null)"></span>}</div>
+    </section>
+}
+else if (Cards.Count > 0)
+{
+    <section class="sn-part" aria-label="@Heading">
+        <SectionHead Title="@Heading"><span class="n">@L["Sessions: on {0}", Answers.Skyline.Mix.GetName()]</span></SectionHead>
+        <div class="sn-built" data-quiet="@(Cards[0].HasPast ? null : "")">
+            @foreach (var (card, at) in Shown.Select((card, at) => (card, at)))
+            {
+                <SessionsBuiltCard @key="(Answers.Shown!.At, at)" Card="card" Skyline="Answers.Skyline" Session="Answers.Shown" IsLarge="at == 0 && card.HasPast" data-late="@(!_showsAll && at >= AtFirstOnAPhone ? "" : null)" />
+            }
+        </div>
+        @if (!_showsAll && Cards.Count > AtFirstOnAPhone)
+        {
+            <div class="sn-after">
+                <Button data-sn-more data-few="@(Cards.Count > AtFirst ? null : "")" OnClick="() => _showsAll = true">
+                    <span class="few">@L["Show {0} more", Cards.Count - AtFirstOnAPhone]</span>@if (Cards.Count > AtFirst) {<span class="lots">@L["Show {0} more", Cards.Count - AtFirst]</span>}
+                </Button>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private const int Shapes = 4;
+    private const int AtFirst = 6;
+    private const int AtFirstOnAPhone = 4;
+
+    private bool _showsAll;
+    private int? _drawn;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    private string Heading => Answers.Shown!.At == 0 ? L["Where it starts"] : L["What it built on"];
+
+    private IReadOnlyList<Built> Cards => Answers.BuiltOn.Cards;
+
+    private Built[] Shown => Cards.Take(_showsAll ? Cards.Count : AtFirst).ToArray();
+
+    protected override void OnParametersSet()
+    {
+        if (_drawn == Answers.Shown!.At) return;
+        (_drawn, _showsAll) = (Answers.Shown.At, false);
+    }
+}

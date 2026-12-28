@@ -493,7 +493,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
+    [Trait("Verifies", "BUILTON-005")]
     public async Task APoolThatRoseInThreeImportsIsOneMovementOnTheHeroAndTheCard()
     {
         var chart = ChartAt(ChartType.Single, 21);

@@ -197,6 +197,19 @@ public sealed class PlayerSkylineTests
 
     [Fact]
     [Trait("Verifies", "SESSION-027")]
+    public void ALevelThatFellAndCameBackAboveItsWholeNumberIsNotNew()
+    {
+        var sessions = Enumerable.Range(1, 4).Select(day => _nights.Night(At(11, day), _nights.New(ChartType.Double, 20))).ToArray();
+        _nights.Moved(sessions[0], MilestoneKind.DoublesCompetitiveGain, 1, 21.4);
+        _nights.Moved(sessions[1], MilestoneKind.DoublesCompetitiveGain, 21.4, 22.63);
+        _nights.Moved(sessions[2], MilestoneKind.DoublesCompetitiveGain, 22.63, 21.29);
+        _nights.Moved(sessions[3], MilestoneKind.DoublesCompetitiveGain, 21.29, 22.18);
+
+        Assert.Equal([false, true, false, false], Enumerable.Range(0, 4).Select(at => Number(_nights.Skyline, NumberKind.DoublesLevel, at)!.IsNewWhole));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-027")]
     public void ATypeWithoutAStreetOfItsOwnHasNoLevel()
     {
         var night = _nights.Night(At(11, 1), [.. _nights.New(ChartType.Single, 15), .. _nights.New(ChartType.Double, 20, 20)]);

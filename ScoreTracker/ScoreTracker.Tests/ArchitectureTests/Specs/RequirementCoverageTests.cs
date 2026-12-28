@@ -34,6 +34,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/official-mirror/tag-renames.md",
         "docs/specs/player-progress/pumbility-calculator.md",
         "docs/specs/player-progress/ratings.md",
+        "docs/specs/player-progress/session-story.md",
         "docs/specs/recaps/recap-2026-achievements.md",
         "docs/specs/recaps/recap-2026-badges.md",
         "docs/specs/recaps/recap-2026-everybody-else.md",

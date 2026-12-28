@@ -7,7 +7,7 @@
             {
                 <div role="listitem" @key="session.At">
                     <SessionCard Title="@_words.TitleOf(session)" When="@_words.WhenOf(session)" New="@_words.NewOf(session)" Better="@_words.BetterOf(session)" Plays="@_words.PlaysOf(session)" Meta="@_words.OriginOf(session)"
-                                 News="@(session == Answers.StillBeingWorkedOut ? L["Still being worked out"].Value : null)" Current="session == Answers.Shown" Off="session.Number == null" OnOpen="() => OnShow.InvokeAsync(session)" data-session="@session.Id">
+                                 News="@NewsOf(session)" Current="session == Answers.Shown" Off="session.Number == null" OnOpen="() => OnShow.InvokeAsync(session)" data-session="@session.Id">
                         <Picture><NightSky Columns="Answers.Skyline.NightOf(session)" /></Picture>
                         <Shots>@foreach (var song in Answers.Skyline.ChartsOf(session).OrderByDescending(chart => (int)chart.Level).Select(chart => chart.Song).DistinctBy(song => song.Name).Take(Jackets)) {<Jacket @key="song.Name" Song="song" />}</Shots>
                     </SessionCard>
@@ -33,7 +33,9 @@
     private const int OnAPage = 8;
     private const int Jackets = 3;
 
+    private readonly Dictionary<int, string?> _news = [];
     private HistoryWords _words = null!;
+    private PlayerSkyline? _read;
     private IReadOnlyList<SkylineSession> _all = [];
     private IReadOnlyList<SkylineSession> _listed = [];
     private SkylineSession? _unkept;
@@ -51,7 +53,17 @@
     protected override void OnParametersSet()
     {
         _words = new HistoryWords(L, Answers.Skyline);
+        if (_read != Answers.Skyline) _news.Clear();
+        _read = Answers.Skyline;
         List();
+    }
+
+    private string? NewsOf(SkylineSession session)
+    {
+        if (session.Number == null) return null;
+        if (session == Answers.StillBeingWorkedOut) return L["Still being worked out"];
+        if (!_news.TryGetValue(session.At, out var news)) _news[session.At] = news = new BuiltWords(L, Answers.Skyline).NewsOf(session, Answers.BuiltOnIn(session));
+        return news;
     }
 
     private void JumpTo(DateOnly? before)

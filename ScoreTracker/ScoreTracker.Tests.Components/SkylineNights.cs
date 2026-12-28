@@ -14,6 +14,7 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     private readonly List<Chart> _charts = [];
     private readonly List<PlayerMilestoneRecord> _milestones = [];
+    private readonly List<ScoreHighlightRecord> _highlights = [];
     private readonly List<SessionHistory.Session> _sessions = [];
     private readonly Dictionary<Guid, Guid> _firstImports = [];
     private SessionHistory.Session? _before;
@@ -24,26 +25,37 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public IReadOnlyList<PlayerMilestoneRecord> Milestones => _milestones;
 
+    public IReadOnlyList<ScoreHighlightRecord> Highlights => _highlights;
+
+    public Dictionary<Name, int> TitleHolders { get; } = [];
+
     public SessionHistory History => new(_sessions, _before, PlaysCountSince);
 
     public DateTimeOffset? PlaysCountSince { get; set; }
 
-    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones);
+    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones, null, _highlights) { TitleHolders = TitleHolders };
 
     public static DateTimeOffset At(int month, int day, int hour = 20, int minute = 0) => new(new DateTime(2026, month, day, hour, minute, 0, DateTimeKind.Local));
 
-    public Chart Chart(ChartType type, int level)
+    public Chart Chart(ChartType type, int level, string? song = null)
     {
-        var chart = new Chart(Guid.NewGuid(), mix, Song, type, level, mix, null, 900);
+        var chart = new Chart(Guid.NewGuid(), mix, song == null ? Song : Song with { Name = song }, type, level, mix, null, 900);
         _charts.Add(chart);
         return chart;
     }
 
     public Play[] New(ChartType type, int level, int many = 1) => Enumerable.Range(0, many).Select(_ => New(Chart(type, level))).ToArray();
 
+    public void Fill(ChartType type, int level, int size)
+    {
+        for (var held = _charts.Count(chart => chart.Type == type && chart.Level == level); held < size; held++) Chart(type, level);
+    }
+
     public static Play New(Chart chart) => new(chart.Id, ScoreEventClassification.NewPass);
 
     public static Play Better(Chart chart) => new(chart.Id, ScoreEventClassification.Upscore);
+
+    public static Play Fail(Chart chart) => new(chart.Id, ScoreEventClassification.Break);
 
     public Play[] Broken(ChartType type, int level) => [new(Chart(type, level).Id, ScoreEventClassification.Break)];
 
@@ -65,8 +77,11 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public void BeforeSessions(DateTimeOffset start, params Play[] plays) => _before = Told(null, start, plays);
 
-    public void Moved(Guid session, MilestoneKind kind, double? from, double to, string? detail = null) =>
-        _milestones.Add(new PlayerMilestoneRecord(kind, session, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMinutes(_milestones.Count), from, to, null, detail));
+    public void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) =>
+        _highlights.Add(new ScoreHighlightRecord(chart.Id, _sessions[^1].Group.SessionId, At(8, 25).AddMinutes(_highlights.Count), flags, chart.Level, null, detail));
+
+    public void Moved(Guid session, MilestoneKind kind, double? from, double? to, string? detail = null, string? title = null) =>
+        _milestones.Add(new PlayerMilestoneRecord(kind, session, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMinutes(_milestones.Count), from, to, title, detail));
 
     private SessionHistory.Session Told(Guid? id, DateTimeOffset start, Play[] plays)
     {
@@ -78,5 +93,13 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
     public sealed record Play(Guid Chart, ScoreEventClassification What, int? After = null)
     {
         public Func<RecentSessionsPage.ScoreEventRecord, RecentSessionsPage.ScoreEventRecord> Kept { get; init; } = row => row;
+
+        public Play On(DateTimeOffset night, DateTimeOffset moment) => this with { After = (int)(moment - night).TotalMinutes };
+
+        public Play Scoring(int score, int? was = null) => Told(row => row with { Score = score, PreviousBest = was });
+
+        public Play PassedElsewhere() => Told(row => row with { IsReclear = true });
+
+        public Play Told(Func<RecentSessionsPage.ScoreEventRecord, RecentSessionsPage.ScoreEventRecord> more) => this with { Kept = row => more(Kept(row)) };
     }
 }

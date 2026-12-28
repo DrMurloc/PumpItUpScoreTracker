@@ -6,7 +6,7 @@
     {
         <div class="sn-notice"><Notice>@L["That session was undone, so it no longer exists. Showing the most recent one instead."]</Notice></div>
     }
-    <SessionsHead Answers="Answers" Title="@_words.TitleOf(Shown)" Headline="@_words.HeadlineOf(Shown)" Note="@(Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."].Value : null)">
+    <SessionsHead Answers="Answers" Title="@_words.TitleOf(Shown)" Headline="@_words.HeadlineOf(Shown)" Note="@_sentence">
         <Ways>
             @if (Skyline.Sessions.Count > 1)
             {
@@ -63,6 +63,7 @@
     private IReadOnlyList<SkylineStreet> _streets = [];
     private IReadOnlyList<SessionBar> _bars = [];
     private PlayerSkyline? _drawn;
+    private string? _sentence;
 
     [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
 
@@ -86,6 +87,7 @@
 
     protected override void OnParametersSet()
     {
+        _sentence = Answers.IsBeingWorkedOut ? L["What they moved is still being worked out."] : new BuiltWords(L, Skyline, Answers.IsYours).SentenceOf(Shown, Answers.BuiltOn);
         if (_drawn == Skyline) return;
         _drawn = Skyline;
         _words = new SkylineWords(L, Skyline);
