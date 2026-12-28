@@ -314,6 +314,20 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-008")]
+    public async Task LiftingABlockConnectsNothingAndSaysWhenTheToolIsGone()
+    {
+        _tools.Setup(t => t.GetOwnerId(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(MakerId);
+        await AccessSaga().Handle(new UnblockToolCommand(ToolId), CancellationToken.None);
+
+        _tools.Setup(t => t.GetOwnerId(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync((Guid?)null);
+        await Assert.ThrowsAsync<ToolNotFoundException>(() => AccessSaga().Handle(new UnblockToolCommand(ToolId), CancellationToken.None));
+
+        _tools.Verify(t => t.UnblockTool(ToolId, MakerId, It.IsAny<CancellationToken>()), Times.Once);
+        _tools.Verify(t => t.GrantShare(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<ShareSource>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     [Trait("Verifies", "SHARE-006")]
     public async Task ConnectingGrantsADirectShare()
     {

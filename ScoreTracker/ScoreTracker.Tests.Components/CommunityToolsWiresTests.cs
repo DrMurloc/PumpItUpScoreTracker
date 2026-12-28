@@ -32,6 +32,8 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
     private int _madeByMe;
     private int _waiting;
     private Func<string, Exception?> _refuses = _ => null;
+    private TaskCompletionSource? _answers;
+    private TaskCompletionSource? _isRead;
     private User _me = new(Guid.Parse("4b0c7a1e-59d2-4f7e-9b1a-c2d60e8f3a75"), Name.From("NIGHTJAR"), true, null, new Uri("https://example.invalid/nightjar.png"), null);
 
     public CommunityToolsWiresTests()
@@ -42,14 +44,15 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         UiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         Toggles.Set(FeatureToggle.CommunityToolsPages, FeatureState.Live);
 
-        Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunityToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() =>
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunityToolsQuery>(), It.IsAny<CancellationToken>())).Returns(async () =>
         {
             _readings++;
-            return new MyCommunityTools(_shares, _tools.Where(Reads).Select(tool => tool with { ConnectedAt = _connected.Contains(tool.Id) ? AMonthAgo : null, Players = null }).ToArray(),
+            var answer = new MyCommunityTools(_shares, _tools.Where(Reads).Select(tool => tool with { ConnectedAt = _connected.Contains(tool.Id) ? AMonthAgo : null, Players = null }).ToArray(),
                 _tools.Where(tool => tool.Listing != null && !Reads(tool)).OrderByDescending(tool => tool.Players).ToArray(), _madeByMe, _waiting);
+            if (_isRead is { } isRead) await isRead.Task;
+            return answer;
         });
-        Mediator.Setup(m => m.Send(It.IsAny<CanToolReadPlayerQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MediatR.IRequest<bool> query, CancellationToken _) => Reads(_tools.Single(tool => tool.Id == ((CanToolReadPlayerQuery)query).ToolId)));
+        Mediator.Setup(m => m.Send(It.IsAny<GetShareWithAllToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _shares);
         Mediator.Setup(m => m.Send(It.IsAny<ConnectToolCommand>(), It.IsAny<CancellationToken>()))
             .Returns((ConnectToolCommand sent, CancellationToken _) => Hear(sent.AcceptedSessionSharing ? "Connect with the session" : "Connect", sent.ToolId, () =>
             {
@@ -64,6 +67,8 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
                 _connected.Remove(sent.ToolId);
                 _blocked.Add(sent.ToolId);
             }));
+        Mediator.Setup(m => m.Send(It.IsAny<UnblockToolCommand>(), It.IsAny<CancellationToken>()))
+            .Returns((UnblockToolCommand sent, CancellationToken _) => Hear("Unblock", sent.ToolId, () => _blocked.Remove(sent.ToolId)));
         Mediator.Setup(m => m.Send(It.IsAny<SetShareWithAllToolsCommand>(), It.IsAny<CancellationToken>()))
             .Returns((SetShareWithAllToolsCommand sent, CancellationToken _) => Hear($"Share {sent.Share}", null, () => _shares = sent.Share));
         Mediator.Setup(m => m.Send(It.IsAny<RecordToolClickCommand>(), It.IsAny<CancellationToken>()))
@@ -87,9 +92,14 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
     {
         var said = tool == null ? what : $"{what} {_tools.Single(each => each.Id == tool).Name}";
         _sent.Add(said);
-        if (_refuses(said) is { } refusal) return Task.FromException(refusal);
-        does();
-        return Task.CompletedTask;
+        return AnswerAsync();
+
+        async Task AnswerAsync()
+        {
+            if (_answers is { } answers) await answers.Task;
+            if (_refuses(said) is { } refusal) throw refusal;
+            does();
+        }
     }
 
     private ToolOnMyPage Add(string name, string maker = "KAIJU7", bool isListed = false, bool isConnected = false, bool isSession = false, bool isOnlyDirect = false, bool isMine = false, int players = 0, ToolKind kind = ToolKind.Integrated)
@@ -274,7 +284,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
         await PressInAMessage(page, "PutBack", Messages[^1].Act);
 
-        Assert.Equal(["Block Set Planner", "Connect Set Planner", "Disconnect Set Planner"], _sent);
+        Assert.Equal(["Block Set Planner", "Unblock Set Planner"], _sent);
         Assert.Equal((true, "", "3 tools can read your scores"), (IsOn(page, "Set Planner"), NoteOf(page, "Set Planner"), Hub(page)));
         Assert.Empty(_connected);
         Assert.Empty(_blocked);
@@ -291,29 +301,50 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
         await Switch(page, "Combo Coach", false);
 
-        Assert.Equal(["Disconnect Combo Coach", "Block Combo Coach"], _sent);
+        Assert.Equal(["Block Combo Coach"], _sent);
         Assert.False(Reads(coach));
         Assert.Equal(["Combo Coach", "Step Stats"], RowsUnder(page, "You connected"));
         Assert.Equal("Disconnected just now", NoteOf(page, "Combo Coach"));
         Assert.Null(RowOf(page, "Combo Coach").QuerySelector("input[role=switch]"));
         await PressInAMessage(page, "PutBack", Messages[^1].Act);
 
-        Assert.Equal(["Disconnect Combo Coach", "Block Combo Coach", "Connect Combo Coach"], _sent);
+        Assert.Equal(["Block Combo Coach", "Connect Combo Coach"], _sent);
         Assert.True(_connected.SetEquals(_tools.Select(tool => tool.Id)));
         Assert.Empty(_blocked);
         Assert.True(IsOn(page, "Combo Coach"));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "TOOLDIR-011")]
-    public async Task OneThatOnlyYourOwnConnectionReachedIsDisconnectedAndNotBlocked()
+    [InlineData(true, false, "Block Step Stats")]
+    [InlineData(true, true, "Block Step Stats")]
+    [InlineData(false, false, "Disconnect Step Stats")]
+    [InlineData(false, true, "Disconnect Step Stats")]
+    public async Task OneThatOnlyYourOwnConnectionReachedIsBlockedTooWhileYouShareWithAllTools(bool shares, bool isSession, string sent)
     {
-        Add("Step Stats", isListed: true, isConnected: true, isOnlyDirect: true);
+        _shares = shares;
+        var tool = Add("Step Stats", isListed: true, isConnected: true, isOnlyDirect: true, isSession: isSession);
         var page = Open();
 
         await Switch(page, "Step Stats", false);
 
-        Assert.Equal(["Disconnect Step Stats"], _sent);
+        Assert.Equal([sent], _sent);
+        _onlyDirect.Remove(tool.Id);
+        Assert.False(Reads(tool));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task SharingTurnedOnElsewhereMeanwhileCountsToo()
+    {
+        _shares = false;
+        Add("Step Stats", isConnected: true, isOnlyDirect: true);
+        var page = Open();
+        _shares = true;
+
+        await Switch(page, "Step Stats", false);
+
+        Assert.Equal(["Disconnect Step Stats", "Block Step Stats"], _sent);
     }
 
     [Fact]
@@ -342,6 +373,88 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "TOOLDIR-011")]
+    public async Task EveryToolOfAPullAndOfItsUndoIsOnItsWayBeforeTheFirstIsAnswered()
+    {
+        var pulled = new[] { Add("Combo Coach"), Add("Set Planner"), Add("Step Stats", isConnected: true, isOnlyDirect: true) };
+        var page = Open();
+        _answers = new TaskCompletionSource();
+
+        var off = Pull(page, false, pulled);
+        Assert.Equal(["Block Combo Coach", "Block Set Planner", "Block Step Stats"], _sent);
+        _answers.SetResult();
+        await off;
+
+        _answers = new TaskCompletionSource();
+        var back = PressInAMessage(page, "PutBack", Messages[^1].Act);
+        Assert.Equal(["Unblock Combo Coach", "Unblock Set Planner", "Connect Step Stats"], _sent.Skip(3));
+        _answers.SetResult();
+        await back;
+        Assert.Equal("3 tools can read your scores", Hub(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [Trait("Verifies", "TOOLDIR-018")]
+    public async Task ThePressesAfterTheFirstAreSentWhileThePageIsStillReadAgainAndNothingJumpsBackMeanwhile()
+    {
+        foreach (var name in new[] { "Combo Coach", "Set Planner", "Step Stats" }) Add(name);
+        var page = Open();
+        var first = _isRead = new TaskCompletionSource();
+
+        await Switch(page, "Combo Coach", false);
+        await Switch(page, "Set Planner", false);
+        Assert.Equal(["Block Combo Coach", "Block Set Planner"], _sent);
+        var second = _isRead = new TaskCompletionSource();
+        first.SetResult();
+        page.WaitForAssertion(() => Assert.Equal(4, _readings));
+        Assert.Equal((false, false, true), (IsOn(page, "Combo Coach"), IsOn(page, "Set Planner"), IsOn(page, "Step Stats")));
+        await page.Find("[data-start=all] input[role=switch]").ChangeAsync(new ChangeEventArgs { Value = false });
+        Assert.Equal("Share False", _sent[^1]);
+
+        _isRead = null;
+        second.SetResult();
+        page.WaitForAssertion(() => Assert.Equal("No tools can read your scores", Hub(page)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task OffOnAndOffAgainIsSentThoughThePageStillSaysOffFromTheFirstTime()
+    {
+        Add("Combo Coach");
+        Add("Set Planner");
+        var page = Open();
+        await Switch(page, "Set Planner", false);
+        _isRead = new TaskCompletionSource();
+
+        await Switch(page, "Set Planner", true);
+        Assert.Equal(["Combo Coach", "Set Planner"], RowsUnder(page, "Through sharing with all tools"));
+        await Switch(page, "Set Planner", false);
+
+        Assert.Equal(["Block Set Planner", "Unblock Set Planner", "Block Set Planner"], _sent);
+        _isRead.SetResult();
+        page.WaitForAssertion(() => Assert.Equal(("1 tool can read your scores", false), (Hub(page), IsOn(page, "Set Planner"))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
+    public async Task UndoOfThreePutsTwoBackWhenTheFirstOneIsGone()
+    {
+        var pulled = new[] { Add("Combo Coach"), Add("Set Planner"), Add("Step Stats") };
+        var page = Open();
+        await Pull(page, false, pulled);
+        _refuses = said => said.EndsWith("Combo Coach", StringComparison.Ordinal) ? new TimeoutException() : null;
+
+        await PressInAMessage(page, "PutBack", Messages[^1].Act);
+
+        Assert.Equal((false, true, true), (IsOn(page, "Combo Coach"), IsOn(page, "Set Planner"), IsOn(page, "Step Stats")));
+        Assert.Equal(("Couldn’t put it back.", "Try again"), (Messages[^1].Words, Messages[^1].Label));
+        _sent.Clear();
+        await PressInAMessage(page, "TryAgain", Messages[^1].Act);
+        Assert.Equal(["Unblock Combo Coach"], _sent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOOLDIR-011")]
     public async Task OneAfterTheOtherSharesTheMessageToo()
     {
         var two = new[] { Add("Combo Coach"), Add("Set Planner") };
@@ -365,31 +478,31 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
         await Switch(page, "Set Planner", true);
 
-        Assert.Equal(["Block Set Planner", "Connect Set Planner", "Disconnect Set Planner"], _sent);
+        Assert.Equal(["Block Set Planner", "Unblock Set Planner"], _sent);
         Assert.True(IsOn(page, "Set Planner"));
         Assert.Equal([Messages[^1].Act], JSInterop.Invocations["PIU.untoast"].Select(call => (int)call.Arguments[0]!));
         await PressInAMessage(page, "PutBack", Messages[^1].Act);
-        Assert.Equal(3, _sent.Count);
+        Assert.Equal(2, _sent.Count);
         Assert.True(Reads(tool));
     }
 
     [Fact]
     [Trait("Verifies", "TOOLDIR-011")]
-    public async Task AnUndoThatStopsHalfwayCanBeTriedAgainAndLeavesNoConnectionBehind()
+    public async Task AnUndoThatDidNotGetThroughCanBeTriedAgain()
     {
         Add("Set Planner");
         var page = Open();
         await Switch(page, "Set Planner", false);
-        _refuses = said => said == "Disconnect Set Planner" ? new TimeoutException() : null;
+        _refuses = said => said == "Unblock Set Planner" ? new TimeoutException() : null;
 
         await PressInAMessage(page, "PutBack", Messages[^1].Act);
-        Assert.Equal(["Set Planner"], RowsUnder(page, "You connected"));
+        Assert.False(IsOn(page, "Set Planner"));
         Assert.Equal(("Couldn’t put it back.", "Try again"), (Messages[^1].Words, Messages[^1].Label));
         _refuses = _ => null;
         await PressInAMessage(page, "TryAgain", Messages[^1].Act);
 
         Assert.Empty(_connected);
-        Assert.Equal(["Set Planner"], RowsUnder(page, "Through sharing with all tools"));
+        Assert.True(IsOn(page, "Set Planner"));
     }
 
     [Fact]
@@ -580,10 +693,10 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(true, "Disconnect Step Stats", "Disconnect Step Stats")]
-    [InlineData(false, "Block Step Stats", "Block Step Stats")]
+    [InlineData(true, "Disconnect Step Stats")]
+    [InlineData(false, "Block Step Stats")]
     [Trait("Verifies", "TOOLDIR-011")]
-    public async Task TheButtonInAnOpenedRowDoesWhatTheSwitchDoes(bool isConnected, string says, string sent)
+    public async Task TheButtonInAnOpenedRowDoesWhatTheSwitchDoes(bool isConnected, string says)
     {
         Add("Step Stats", isConnected: isConnected, isOnlyDirect: isConnected);
         var page = Open();
@@ -591,7 +704,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
         await Press(ButtonIn(RowOf(page, "Step Stats"), says));
 
-        Assert.Equal([sent], _sent);
+        Assert.Equal(["Block Step Stats"], _sent);
         Assert.Equal("No tools can read your scores", Hub(page));
         if (isConnected) return;
         await Press(ButtonIn(RowOf(page, "Step Stats"), "Let it read them again"));

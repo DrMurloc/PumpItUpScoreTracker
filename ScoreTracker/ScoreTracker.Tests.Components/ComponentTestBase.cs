@@ -19,7 +19,12 @@ namespace ScoreTracker.Tests.Components;
 
 public abstract class ComponentTestBase : TestContext
 {
-    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Sessions: "];
+    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Community Tools: ", "Sessions: "];
+
+    private static readonly IReadOnlyDictionary<string, string> OneWordForTwo = new Dictionary<string, string>
+    {
+        ["Delivered, over a column of numbers"] = "Delivered", ["None yet, beside “Key”"] = "None yet", ["None yet, beside “Invite links”"] = "None yet"
+    };
 
     protected Mock<ICurrentUserAccessor> CurrentUser { get; } = new();
 
@@ -70,5 +75,5 @@ public abstract class ComponentTestBase : TestContext
         Services.AddScoped<Toasts>();
     }
 
-    private static string InEnglish(string key) => OwnWords.FirstOrDefault(name => key.StartsWith(name, StringComparison.Ordinal)) is { } name ? key[name.Length..] : key;
+    private static string InEnglish(string key) => OwnWords.FirstOrDefault(name => key.StartsWith(name, StringComparison.Ordinal)) is { } name ? key[name.Length..] : OneWordForTwo.GetValueOrDefault(key, key);
 }

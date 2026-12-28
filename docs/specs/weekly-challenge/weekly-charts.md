@@ -256,14 +256,27 @@ from the next time they are read.
 
 ### Requirement: WEEKLY-017 The charts not yet drawn
 `/WeeklyCharts?pool=1` MUST open "Charts not yet featured" over the page, for anyone: every chart of the mix that a
-rotation can draw (see WEEKLY-003) and has not drawn since its bucket last started over, by level, highest first, each
-leading to its chart's page, and "Every eligible chart has been featured." when there are none; the week's list of
-charts MUST lead to it.
+rotation can draw (see WEEKLY-003) and has not drawn since its bucket last started over, one type and level at a time,
+by name, with how many there are, each leading to its chart's page. It MUST open at the type and level of the chart
+that's open on the page, or at the nearest level of that type that has some, and the reader MUST be able to step to the
+next level and to pick any; a level with none left MUST be grey, with "Weekly charts start at level 10." under the
+levels. When there are none at all it MUST say "Every eligible chart has been featured." The week's list of charts MUST
+lead to it.
 
 #### Scenario: a chart leaves the pool when drawn
 - **GIVEN** a D24 is listed under "Charts not yet featured"
 - **WHEN** a rotation draws it
 - **THEN** it is no longer listed
+
+#### Scenario: from an open board
+- **GIVEN** this week's S21 is open, and 175 of the S21 charts haven't been drawn
+- **WHEN** a visitor opens "Charts not yet featured"
+- **THEN** it shows S21, "175 charts" and those charts, and no other level's
+
+#### Scenario: the only chart of its level is this week's
+- **GIVEN** this week's D29 is open, the mix has no other, and three D28 charts haven't been drawn
+- **WHEN** a visitor opens "Charts not yet featured"
+- **THEN** it shows D28
 
 ### Requirement: WEEKLY-018 The maintainer's Process Weekly Charts runs the same rotation
 On the current week the maintainer MUST find Process Weekly Charts, which after its confirmation MUST run the

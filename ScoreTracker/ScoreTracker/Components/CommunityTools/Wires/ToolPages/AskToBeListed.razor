@@ -11,7 +11,7 @@
 else if (Tool.Visibility == ToolVisibility.PendingApproval && IsMine)
 {
     <ToolFact Label="@L["Review"]">
-        <ChildContent><b>@L["Waiting on a human — give them a nudge"]</b></ChildContent>
+        <ChildContent><b>@L["Community Tools: Waiting on a human — give them a nudge"]</b></ChildContent>
         <Note>@L["DrMurloc hears about it from you, on Discord. Until it’s approved it isn’t in the directory. Everything else keeps working, and you can still change what’s here."]</Note>
     </ToolFact>
     <Actions><Button Size="LibrarySize.Small" Icon="IconName.Discord" Href="@CommunityToolLinks.PiuScoresDiscord" target="_blank" rel="noopener">@L["Message DrMurloc on Discord"]</Button></Actions>
@@ -20,7 +20,7 @@ else if (Tool.Visibility == ToolVisibility.PendingApproval)
 {
     <ToolFact Label="@L["Review"]">
         <ChildContent><b>@L["It’s in your queue"]</b></ChildContent>
-        <Note><TextLink Href="/Admin/CommunityTools">@L["Tool Review"]</TextLink></Note>
+        <Note><TextLink Href="/Admin/CommunityTools">@L["Community Tools: Tool Review"]</TextLink></Note>
     </ToolFact>
 }
 else
@@ -53,7 +53,7 @@ else
 
     private bool IsOff => StillOpen != null || !IsSaved;
 
-    private string Why => StillOpen is { } missing ? L["Still open: {0}", missing] : L["Save first."];
+    private string Why => StillOpen is { } missing ? L["Still open: {0}", missing] : L["Community Tools: Save first."];
 
     private Kind Looks => IsSaved ? Kind.Primary : Kind.Secondary;
 

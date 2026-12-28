@@ -2,7 +2,7 @@
   const PART = '[data-deck]', KEYED = ':scope > .key, :scope > .rail > .key, :scope > .lines > .key', EASE = 'cubic-bezier(.2,.8,.2,1)', RESTS = 180, SAME_HAND = 400, BEGINS = 9;
   const all = (what, within) => [...within.querySelectorAll(what)], idOf = el => el.dataset.key, named = (id, among) => among.find(el => idOf(el) === id), boxOf = el => el.getBoundingClientRect();
   const isDealt = (el, among) => el.dataset.is !== 'off' || among.every(each => each.dataset.is === 'off');
-  const hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch { } }, keep = e => { e.preventDefault(); e.stopPropagation(); };
+  const FOR_A_HAND = { preventScroll: true, focusVisible: false }, hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch { } }, keep = e => { e.preventDefault(); e.stopPropagation(); };
   const hush = () => {
     const stop = () => { removeEventListener('click', keep, true); removeEventListener('pointerdown', stop, true); clearTimeout(late); }, late = setTimeout(stop, SAME_HAND);
     addEventListener('click', keep, true); addEventListener('pointerdown', stop, true);
@@ -94,13 +94,13 @@
   };
 
   const riffles = (box, el, deck, found, may) => {
-    let held = null; const under = (x, y) => held.lying.reduce((a, { id, at }) => { const far = Math.hypot(Math.max(at.left - x, 0, x - at.right), Math.max(at.top - y, 0, y - at.bottom) * .8); return far < a.far ? { far, id } : a; }, { far: Infinity }).id;
+    const follow = () => box.querySelector('.key[aria-selected=true]')?.focus(FOR_A_HAND); let held = null; const under = (x, y) => held.lying.reduce((a, { id, at }) => { const far = Math.hypot(Math.max(at.left - x, 0, x - at.right), Math.max(at.top - y, 0, y - at.bottom) * .8); return far < a.far ? { far, id } : a; }, { far: Infinity }).id;
     box.addEventListener('pointerdown', e => {
       const keys = found(); if (e.button || !keys.length || !may(e)) return; const on = e.target.closest('[data-key]');
       held = { pointer: e.pointerId, lying: keys.filter(key => isDealt(key, keys) || key === on).map(key => ({ id: idOf(key), at: boxOf(key) })) };
-      hold(box, e); deck.go(under(e.clientX, e.clientY), 'riffle', el); box.querySelector('.key[aria-selected=true]')?.focus({ preventScroll: true });
+      hold(box, e); deck.go(under(e.clientX, e.clientY), 'riffle', el); follow();
     });
-    box.addEventListener('pointermove', e => { if (held?.pointer === e.pointerId) deck.go(under(e.clientX, e.clientY), 'riffle', el); });
+    box.addEventListener('pointermove', e => { if (held?.pointer !== e.pointerId) return; deck.go(under(e.clientX, e.clientY), 'riffle', el); follow(); });
     box.addEventListener('pointerup', () => { if (held) hush(); held = null; }); box.addEventListener('pointercancel', () => { held = null; });
     return () => held !== null;
   };
@@ -186,7 +186,7 @@
   const listen = () => {
     if (isListening) return; isListening = true;
     addEventListener('scroll', e => { const moved = reels.get(e.target); if (!moved) return; e.stopPropagation(); moved(); }, { capture: true, passive: true });
-    document.addEventListener('click', e => { const key = e.target.closest?.(`${PART} .key`), el = key?.closest(PART); if (!el) return; key.focus({ preventScroll: true }); deckOf(el).go(idOf(key), 'press', el); });
+    document.addEventListener('click', e => { const key = e.target.closest?.(`${PART} .key`), el = key?.closest(PART); if (!el) return; key.focus(e.detail > 0 ? FOR_A_HAND : { preventScroll: true }); deckOf(el).go(idOf(key), 'press', el); });
     document.addEventListener('keydown', e => {
       const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key], up = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!(by || up) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.(TYPES)) return;
       const el = partFor(e.target), isMonth = e.target !== document.body && el?.matches('.piu-monthdeck'); if (!el || (up && !isMonth && !el.matches('[data-size=ladder]')) || (document.querySelector(BUSY) && !el.closest(BUSY))) return;

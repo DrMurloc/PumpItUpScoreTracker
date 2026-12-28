@@ -4131,8 +4131,7 @@ namespace ScoreTracker.Data.Migrations
 
                     b.Property<string>("Summary")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("WorkedOutAt")
                         .HasColumnType("datetimeoffset");

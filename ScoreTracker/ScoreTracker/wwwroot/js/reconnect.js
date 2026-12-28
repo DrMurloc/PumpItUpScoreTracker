@@ -1,3 +1,9 @@
+document.addEventListener('components-reconnect-state-changed', function (event) {
+    document.querySelectorAll('.ct-page').forEach(function (page) {
+        page.toggleAttribute('data-offline', event.detail.state !== 'hide');
+    });
+}, true);
+
 Blazor.start({
     circuit: {
         reconnectionOptions: {

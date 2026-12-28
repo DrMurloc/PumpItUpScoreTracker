@@ -65,6 +65,9 @@ public sealed record DisconnectToolCommand(Guid ToolId) : IRequest;
 public sealed record BlockToolCommand(Guid ToolId) : IRequest;
 
 [ExcludeFromCodeCoverage]
+public sealed record UnblockToolCommand(Guid ToolId) : IRequest;
+
+[ExcludeFromCodeCoverage]
 public sealed record SetShareWithAllToolsCommand(bool Share) : IRequest;
 
 [ExcludeFromCodeCoverage]

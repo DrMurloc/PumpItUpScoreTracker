@@ -8,6 +8,7 @@ using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Commands;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages;
 using ScoreTracker.Web.Pages.CommunityTools;
 using Xunit;
 using static ScoreTracker.Tests.Components.ToolPages.MadeUpTool;
@@ -215,6 +216,44 @@ public sealed class PlayersInsideTests : ToolPageTestBase
         Assert.Single(JSInterop.Messages());
         Assert.Single(JSInterop.Invocations["PIU.untoast"]);
         Assert.Equal("On", Text(page, "[data-strand=all] .now"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-026")]
+    public async Task SwitchedOnAgainWhileTheFirstPressIsStillSavedNobodyIsSaidToBeLost()
+    {
+        var page = OpenPlayers(new MadeUpTool());
+        var saves = new TaskCompletionSource();
+        Mediator.Setup(m => m.Send(It.Is<SetToolAllToolsShareCommand>(sent => !sent.Accepts), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                await saves.Task;
+                ThereIs(new MadeUpTool().With(t => t with { AcceptsAllToolsShare = false, ConnectedPlayers = Direct }));
+            });
+
+        await SwitchAsync(page, false);
+        await SwitchAsync(page, true);
+        Assert.Empty(JSInterop.Messages());
+        saves.SetResult();
+
+        page.WaitForAssertion(() => Assert.Equal(("saved", "On"), (Accepting(page), Text(page, "[data-strand=all] .now"))));
+        Assert.Empty(JSInterop.Messages());
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-026")]
+    public async Task SwitchedOnAgainAfterALookAtAnotherLineTheMessageGoesToo()
+    {
+        var page = OpenPlayers(new MadeUpTool());
+        await SwitchAsync(page, false);
+        var tool = page.FindComponent<ToolPage>();
+
+        await page.InvokeAsync(() => tool.Instance.Turn($"http://localhost{Address}/insights"));
+        Assert.Empty(page.FindAll(".piu-setting"));
+        await page.InvokeAsync(() => tool.Instance.Turn($"http://localhost{Here}"));
+        await SwitchAsync(page, true);
+
+        Assert.Equal([JSInterop.Messages().Single().Act], JSInterop.Invocations["PIU.untoast"].Select(call => (int)call.Arguments[0]!));
     }
 
     [Fact]

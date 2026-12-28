@@ -1,0 +1,16 @@
+<style>
+    .mk-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+    .mk-head { scroll-margin-top: calc(var(--bar-h) + 2rem); outline: none; }
+    .mk-rules { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; counter-reset: rule; font-size: var(--type-dense); line-height: 1.5; }
+    .mk-rules > li { counter-increment: rule; position: relative; padding-left: 1.75rem; }
+    .mk-rules > li::before { content: counter(rule); position: absolute; left: 0; font: 700 var(--type-title)/1 var(--font-display); color: var(--mix-primary); }
+    .mk-rules b { font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .mk-accept { display: grid; gap: .625rem; }
+    .mk-accept > .piu-why { row-gap: .625rem; justify-content: center; }
+    .mk-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .mk-form > .quiet { margin: 0; font-size: var(--type-note); line-height: 1.5; color: var(--mix-ink-muted); text-wrap: pretty; }
+    .mk-discord { display: flex; gap: .75rem; font-size: var(--type-note); line-height: 1.5; color: var(--mix-ink-muted); }
+    .mk-discord > .piu-icon { flex: none; width: 1rem; }
+    .mk-discord > p { margin: 0; }
+    .mk-discord b { color: var(--mix-ink); }
+</style>

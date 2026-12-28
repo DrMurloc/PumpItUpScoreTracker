@@ -1,4 +1,4 @@
-<ListRow @ref="_row" Title="@Tool.Name" Aside="@L["by {0}", Tool.MakerName]" IsOpen="IsOpen" OnClick="OnPress" Off="@(Line.Standing == ToolStanding.Blocked)"
+<ListRow @ref="_row" Title="@Tool.Name" Aside="@L["Community Tools: by {0}", Tool.MakerName]" IsOpen="IsOpen" OnClick="OnPress" Off="@(Line.Standing == ToolStanding.Blocked)"
          TagWords="@TagWords" Tone="@(IsASessionTool ? Tone.Danger : Tone.Plain)" ChildContent="Note" End="Players" Actions="Act" data-roomy="@(IsWide ? "" : null)">
     <Lead>
         <LineEnd Id="@Tool.Id.ToString()" From="@(Line.Standing is ToolStanding.Shared or ToolStanding.Blocked ? "all" : "own")" Kind="Kind" Off="@(!Line.IsOn)"
@@ -46,7 +46,7 @@
         _ => null
     };
 
-    private string? TagWords => Tool.IsMine ? L["Yours"].Value : Tool.RequiresPiuGameSession ? L["PIUGame session"].Value : Line.IsOnlyASite ? L["Site only"].Value : null;
+    private string? TagWords => Tool.IsMine ? L["Community Tools: Yours"].Value : Tool.RequiresPiuGameSession ? L["Community Tools: PIUGame session"].Value : Line.IsOnlyASite ? L["Community Tools: Site only"].Value : null;
 
     private string? Now => Line.Standing switch
     {
@@ -59,15 +59,15 @@
     private RenderFragment? Note => Now is { } now ? @<text>@now</text> : Tool.Listing?.Description is { Length: > 0 } description ? @<span class="ct-text">@description</span> : null;
 
     private RenderFragment? Players => Tool.Players is { } players && !Line.IsOnlyASite
-        ? @<span>@(players == 1 ? L["{0} player", players] : L["{0} players", players.ToString("N0")])</span>
+        ? @<span>@(Singular.Takes(players) ? L["Community Tools: {0} player", players] : L["Community Tools: {0} players", players.ToString("N0")])</span>
         : null;
 
     private RenderFragment? Act => Line.HasSwitch ? null
         : Line.Standing == ToolStanding.Unconnected && Tool.IsMine ? @<Button Size="LibrarySize.Small" Href="@($"/Developers/{Tool.Id}")">@L["Open its console"]</Button>
         : Line.IsOnlyASite ? @<span class="ct-counts" @onclick="OnClicked"><Button Size="LibrarySize.Small" Href="@Tool.Listing!.Url" target="_blank" rel="noopener">@L["Visit"] <Icon Name="IconName.NewTab" /></Button></span>
-        : Tool.RequiresPiuGameSession ? @<Button Size="LibrarySize.Small" Opens="@SessionWarning.IdFor(Tool.Id)" data-connects>@L["Connect"]</Button>
+        : Tool.RequiresPiuGameSession ? @<Button Size="LibrarySize.Small" Opens="@SessionWarning.IdFor(Tool.Id)" data-connects>@L["Community Tools: Connect"]</Button>
         : @<ConfirmButton Tone="Tone.Plain" Size="LibrarySize.Small" Question="@L["Let {0} read your scores?", Tool.Name]" Note="@L["Scores, plates and profile, on every mix. It can’t change anything, and you can end it any time."]"
-                          Yes="@L["Connect"]" No="@L["Not now"]" OnConfirm="OnConnect">@L["Connect"]</ConfirmButton>;
+                          Yes="@L["Community Tools: Connect"]" No="@L["Community Tools: Not now"]" OnConfirm="OnConnect">@L["Community Tools: Connect"]</ConfirmButton>;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

@@ -35,10 +35,10 @@ public sealed class WeekDeckTests : ComponentTestBase
     }
 
     [Fact]
-    public void WhatTheNextPlaceTakesAndACountrymanAreReadToo()
+    public void WhatTheNextPlaceTakesIsReadToo()
     {
-        Assert.Equal(["Caprice of DJ Otada, Single 21, 17 players, you’re #6, somebody from Brazil is on it, 3,310 to #5"],
-            Aloud(Deck(DeckSize.Reel, [Otada with { Sign = PlayerMark.None, Country = "Brazil", Flag = SamplePlayers.FlagOf("Brazil"), Hint = "3,310 to #5" }])));
+        Assert.Equal(["Caprice of DJ Otada, Single 21, 17 players, you’re #6, a rival is on it, 3,310 to #5"],
+            Aloud(Deck(DeckSize.Reel, [Otada with { Hint = "3,310 to #5" }])));
     }
 
     [Fact]
@@ -65,8 +65,39 @@ public sealed class WeekDeckTests : ComponentTestBase
             Assert.Equal(Seen(Deck(size, alone, group)), Seen(together));
         }
 
-        static IEnumerable<string> Seen(IRenderedComponent<WeekDeck> deck) => deck.FindAll(".key").Select(key => string.Join(" | ", new[] { "data-key", "data-is", "data-you", "data-tip" }.Select(key.GetAttribute)
+        static IEnumerable<string> Seen(IRenderedComponent<WeekDeck> deck) => deck.FindAll(".key").Select(key => string.Join(" | ", new[] { "data-key", "data-is", "data-you", "data-busy", "data-tip" }.Select(key.GetAttribute)
             .Concat(key.QuerySelectorAll(".piu-hide, .you, .facts, small").Where(part => !part.HasAttribute("hidden")).Select(part => part.TextContent)).Append($"{key.QuerySelectorAll(".piu-sign").Count(sign => sign.Closest("[hidden]") == null)}")));
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-032")]
+    [InlineData("14 10 7 6 1", "3 2 1 - -")]
+    [InlineData("14 12 11 10 9 0", "3 3 2 2 1 -")]
+    [InlineData("8 5 4", "3 1 -")]
+    [InlineData("4 4 2", "- - -")]
+    [InlineData("0 0", "- -")]
+    public void AChartWithHalfThePlayersOfTheBusiestGlowsTheMoreTheStronger(string players, string busy)
+    {
+        var keys = players.Split(' ').Select((count, at) => new DeckKey($"s{20 - at}", SampleCharts.Stager with { Level = 20 - at }) { Players = int.Parse(count, CultureInfo.InvariantCulture) }).ToArray();
+
+        foreach (var size in new[] { DeckSize.Reel, DeckSize.Ladder }) Assert.Equal(busy, BusyOn(Deck(size, keys), ".key"));
+        Assert.Equal(busy, BusyOn(RenderComponent<ActivityLine>(p => p.Add(line => line.Deck, "week").Add(line => line.Keys, keys).Add(line => line.Open, "s20")), ".piu-activity > i"));
+
+        static string BusyOn(IRenderedFragment deck, string what) => string.Join(' ', deck.FindAll(what).Select(each => each.GetAttribute("data-busy") ?? "-"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GAMELIB-032")]
+    public void WithAGroupPickedOnlyItsPlayersMakeAChartBusy()
+    {
+        DeckKey[] keys =
+        [
+            new("s21", SampleCharts.CapriceOfDjOtada) { Players = 17, InGroups = new Dictionary<string, DeckKey> { ["only"] = new("s21", SampleCharts.CapriceOfDjOtada) { Players = 2 } } },
+            new("d21", SampleCharts.IoliteSky) { Players = 6, InGroups = new Dictionary<string, DeckKey> { ["only"] = new("d21", SampleCharts.IoliteSky) { Players = 6 } } }
+        ];
+
+        Assert.Equal(["3", null], Deck(DeckSize.Ladder, keys).FindAll(".key").Select(key => key.GetAttribute("data-busy")));
+        Assert.Equal([null, "3"], Deck(DeckSize.Ladder, keys, "Rivals").FindAll(".key").Select(key => key.GetAttribute("data-busy")));
     }
 
     [Fact]
@@ -92,14 +123,15 @@ public sealed class WeekDeckTests : ComponentTestBase
     }
 
     [Fact]
-    public void TheLadderHasALineForEachLevelThenCoOpAndTheDailyStep()
+    [Trait("Verifies", "GAMELIB-028")]
+    public void TheLadderHasALineForEachLevelWithAChartThenCoOpAndTheDailyStep()
     {
         var ladder = Deck(DeckSize.Ladder, [Otada, new("d21", SampleCharts.IoliteSky), new("s19", SampleCharts.Stager), Together("coop2"), Together("coop3"), new("daily", SampleCharts.EightSix) { Daily = true }]);
 
-        Assert.Equal(["21", "20", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
+        Assert.Equal(["21", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
         Assert.Equal(["PlayersSingles", "DoublesPlayers"], ladder.FindAll(".side").Select(side => side.TextContent));
-        Assert.Equal(["s21 0 s", "d21 0 d", "s19 2 s", "coop2 3 s", "coop3 3 d", "daily 4 d"], Places(ladder));
-        Assert.Equal("--lines:5", ladder.Find(".lines").GetAttribute("style"));
+        Assert.Equal(["s21 0 s", "d21 0 d", "s19 1 s", "coop2 2 s", "coop3 2 d", "daily 3 d"], Places(ladder));
+        Assert.Equal("--lines:4", ladder.Find(".lines").GetAttribute("style"));
     }
 
     [Fact]

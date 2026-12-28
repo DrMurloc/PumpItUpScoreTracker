@@ -6,10 +6,10 @@
                 <To><Monogram Name="@Its.Name" Size="ArtSize.Page" /><h3>@Its.Name</h3></To>
                 <ChildContent>@(Tool.IsOnlyASite ? L["only a visit"] : Tool.WantsTheSession ? L["scores and PIUGame session"] : L["scores, plates, profile"])</ChildContent>
             </Line>
-            <p class="by">@L["by {0}", Its.OwnerName]@if (!Tool.IsOnlyASite) {@(" · ")@(Its.ConnectedPlayers == 1 ? L["{0} player already", 1] : L["{0} players already", Its.ConnectedPlayers.ToString("N0")])}</p>
+            <p class="by">@L["Community Tools: by {0}", Its.OwnerName]@if (!Tool.IsOnlyASite) {@(" · ")@(Singular.Takes(Its.ConnectedPlayers) ? L["{0} player already", Its.ConnectedPlayers] : L["{0} players already", Its.ConnectedPlayers.ToString("N0")])}</p>
             @if (Tool.WantsTheSession)
             {
-                <Notice Tone="Tone.Danger" Title="@L["It asks for the PIUGame session"]">@L["This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it."]</Notice>
+                <Notice Tone="Tone.Danger" Title="@L["It asks for the PIUGame session"]">@L["Community Tools: This tool asks players for their PIUGame session, not just their scores. Listing it puts that request in front of everyone — each player still has to accept the warning, but only approve this if you know who runs it."]</Notice>
             }
             <p>@Its.Description</p>
             <ToolFacts Tool="Tool" IsWaiting="true" />
@@ -19,9 +19,9 @@
         @if (IsTurningDown)
         {
             <div class="tr-turn" id="@BoxId(Its.Id)">
-                <TextField Label="@L["What should they change?"]" Note="@L["The maker sees this on their tool page."]" Lines="LongestBox" MaxLength="LongestReason" @bind-Value="_reason" />
+                <TextField Label="@L["Community Tools: What should they change?"]" Note="@L["Community Tools: The maker sees this on their tool page."]" Lines="LongestBox" MaxLength="LongestReason" @bind-Value="_reason" />
                 <Actions data-end>
-                    <Button OnClick="() => OnTurn.InvokeAsync(false)">@L["Not now"]</Button>
+                    <Button OnClick="() => OnTurn.InvokeAsync(false)">@L["Community Tools: Not now"]</Button>
                     <Button Kind="Kind.Primary" Tone="Tone.Danger" Busy="_isBusy" Disabled="@(string.IsNullOrWhiteSpace(_reason) || _reason.Length > LongestReason)" OnClick="() => WaitForAsync(OnReject(_reason))">@L["Reject {0}", Its.Name]</Button>
                 </Actions>
             </div>
@@ -29,8 +29,8 @@
         else
         {
             <Actions data-end>
-                <Button id="@ButtonId(Its.Id)" OnClick="AskWhyAsync">@L["Reject"]</Button>
-                <Button Kind="Kind.Primary" Busy="_isBusy" OnClick="() => WaitForAsync(OnApprove())">@L["Approve"]</Button>
+                <Button id="@ButtonId(Its.Id)" OnClick="AskWhyAsync">@L["Community Tools: Reject"]</Button>
+                <Button Kind="Kind.Primary" Busy="_isBusy" OnClick="() => WaitForAsync(OnApprove())">@L["Community Tools: Approve"]</Button>
             </Actions>
         }
     </Foot>

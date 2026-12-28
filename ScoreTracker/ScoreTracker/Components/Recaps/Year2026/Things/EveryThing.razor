@@ -16,11 +16,7 @@
 
     protected override void OnParametersSet()
     {
-        _did = (Recap.Deck.TheWholeSet?.WhatYouDid ?? []).Select(proof => (Thing: proof switch
-        {
-            BadgeProof badge => Recap.Things.Of(badge.Badge),
-            AchievementProof achievement => Recap.Things.Of(achievement.Achievement()),
-            _ => null
-        }, Proof: proof)).Where(told => told.Thing != null).ToDictionary(told => told.Thing!.Key, told => told.Proof);
+        _did = (Recap.Deck.TheWholeSet?.WhatYouDid ?? []).Select(proof => (Thing: Recap.Things.Of(proof), Proof: proof))
+            .Where(told => told.Thing != null).ToDictionary(told => told.Thing!.Key, told => told.Proof);
     }
 }

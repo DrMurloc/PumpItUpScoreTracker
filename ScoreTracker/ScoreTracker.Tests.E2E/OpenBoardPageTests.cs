@@ -186,9 +186,11 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
 
         await _page.Locator(".wk-side .foot button").ClickAsync();
 
-        await Expect(rows).ToHaveCountAsync(3);
-        await Expect(rows.First).ToContainTextAsync("Napalm");
-        await rows.Last.Locator("a").ClickAsync();
+        await Expect(rows).ToHaveCountAsync(1);
+        await Expect(rows).ToContainTextAsync("Napalm");
+        await _page.Locator("#wk-unseen").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Previous: S17" }).ClickAsync();
+        await Expect(rows).ToContainTextAsync("Bee");
+        await rows.Locator("a").ClickAsync();
         await Expect(_page.Locator("h1")).ToContainTextAsync("Bee");
     }
 
