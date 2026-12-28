@@ -262,7 +262,8 @@ a new tab when asked to, and Back undoes it.
 - **AND** the first tab is still on Daily
 
 ### Requirement: LIB-018 What is typed is never overwritten
-A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers.
+A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers. The field for
+a filter alone writes in it too, and only what is finished (see CHOOSE-017).
 
 #### Scenario: a slow line
 - **GIVEN** a search box, and a server that answers after 300 milliseconds

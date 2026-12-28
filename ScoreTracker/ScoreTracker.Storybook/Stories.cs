@@ -9,6 +9,7 @@ using ScoreTracker.Storybook.Pages.Decks;
 using ScoreTracker.Storybook.Pages.Draws;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.Fields;
+using ScoreTracker.Storybook.Pages.Filters;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Graphs;
 using ScoreTracker.Storybook.Pages.Layout;
@@ -807,6 +808,21 @@ public static class Stories
             Components = [typeof(LevelSpan)],
             Playground = LevelSpanPage.Playground,
             Picture = LevelSpanPage.Picture
+        },
+        new("FilterField", "Filter field", typeof(FilterFieldPage), GameComponents, "Filters")
+        {
+            Lede = "A filter as text in colors, and a list that always says what fits next.",
+            OtherWords = "filter query search write type autocomplete suggestions combobox conditions and or",
+            Components = [typeof(FilterField)],
+            Records =
+            [
+                typeof(FilterQuestion), typeof(FilterHelp), typeof(FilterPiece), typeof(FilterPlace), typeof(FilterText), typeof(FilterWord), typeof(FilterProblem), typeof(FilterNote), typeof(FilterMend), typeof(FilterOffers), typeof(OfferGroup), typeof(FilterOffer),
+                typeof(FilterFacts), typeof(FactGroup), typeof(FilterFact), typeof(FilterInside), typeof(FilterRun)
+            ],
+            WorksWith = WorksWith.TheConnection,
+            Playground = FilterFieldPage.Playground,
+            Picture = FilterFieldPage.Picture,
+            PictureWidth = 560
         },
         new("DrawnChart", "Drawn chart", typeof(DrawnChartPage), GameComponents, "Draws")
         {

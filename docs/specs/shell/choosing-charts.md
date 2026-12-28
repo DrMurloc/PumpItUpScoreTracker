@@ -1,15 +1,17 @@
 ---
 prefix: CHOOSE
 ---
-# Choosing charts - the level map
+# Choosing charts - the filter field and the level map
 
 ## Purpose
 
-Where a page asks for several levels at once, a player picks them on a map of all of them: a bar for every folder of
-the mix, and one stroke of a thumb says "S20 to S22". This spec says what a player can count on from that map, on
-every page that has one, and how a set of levels is said in a line. What a page does with the levels, and which
-filters it has beside them, is in that page's spec. What the map looks like and what can be set on it is on its page
-in the storybook (see STORY-002). One folder alone is picked with the folder picker, which is not described here.
+A player says which charts they want in one of two ways that write each other: in a field, as a filter such as `level
+between S20-S22 and passed = false`, and on a map of all levels, where one stroke of a thumb says "S20 to S22". This
+spec says what a player can count on from both, on every page that has them, and how a set of levels is said in a
+line. What a filter can ask, what fits where in it and how many charts it finds is the language's, and the page brings
+it along. What a page does with the charts is in that page's spec, and what both parts look like and what can be set
+on them is on their pages in the storybook (see STORY-002). One folder alone is picked with the folder picker, which
+is not described here.
 
 ## Requirements
 
@@ -163,3 +165,163 @@ level". A screen reader MUST hear the same in words, with every level in it.
 - **WHEN** they are said in a line
 - **THEN** it shows S18, a line and S20, then D24 with a plus
 - **AND** a screen reader hears "S18–S20 and D24+"
+
+### Requirement: CHOOSE-012 A filter is text, in colors
+A filter MUST be text in a field, with one color for each kind of word, and a level in the color of its side. A letter
+MUST show as it is typed, before the server has seen it. What is still open at the end MUST be closed faintly behind
+the last letter, and MUST NOT be called wrong for it. While nobody is in the field, a long filter MUST take three
+lines at most.
+
+#### Scenario: a quote that isn't closed yet
+- **GIVEN** the field holds `song contains 'lo`
+- **WHEN** the caret stands at its end
+- **THEN** a faint quote stands behind it, and nothing is underlined
+
+### Requirement: CHOOSE-013 A list says what fits at the caret
+While somebody is in the field, a list MUST offer what fits at the caret, each row with what it means and, where a
+press finishes something, with the number of charts there would be. A press on a row MUST write it at the caret and
+MUST leave the rest of the filter as it is. The list MUST NOT cover the filter, the number of charts or what is wrong.
+To a screen reader the field MUST be a text box with a list, and a row MUST be read with its number.
+
+#### Scenario: a sign, then a level
+- **GIVEN** the field holds `level ` and offers the signs
+- **WHEN** a player presses `=` and then S20
+- **THEN** the field holds `level = S20`
+- **AND** the number of charts is the one that stood beside S20
+
+### Requirement: CHOOSE-014 Enter takes the row that is lit, or runs the filter
+Enter and Tab MUST take the row that is lit, and the arrow keys MUST light another. With none lit, Enter MUST run the
+filter, as the field's button does: the list closes, the filter is written the way it is kept, and the page gets it. A
+filter that isn't finished MUST NOT run, and the caret MUST go to where it goes on.
+
+#### Scenario: nothing is lit
+- **GIVEN** the field holds `level = S20`, the list is open and no row is lit
+- **WHEN** the player presses Enter
+- **THEN** the list closes, and the page gets `level = S20`
+
+#### Scenario: half a condition
+- **GIVEN** the field on a phone holds `level = S20 and passed `, and no row is lit
+- **WHEN** the player presses the button at its foot
+- **THEN** the field stays open, with the caret behind `passed` and a list of what comes next
+- **AND** the page has got no new filter
+
+### Requirement: CHOOSE-015 A quick hand never outruns the answers
+Enter, Tab and a press on a button MUST count every letter that was typed before them, however late the server
+answers, also a digit at the end. An answer to a text that isn't there any more MUST NOT show and MUST NOT write
+anything.
+
+#### Scenario: typed without a pause
+- **GIVEN** a server that answers after 300 milliseconds
+- **WHEN** a player types `bpm >= 180` and presses Enter at once
+- **THEN** the filter that runs is `bpm >= 180`, and not `bpm >= 18`
+
+### Requirement: CHOOSE-016 The list stands still while it is about the same
+While the list is about the same thing, its rows MUST keep their places and it MUST stay where it was scrolled to,
+also when a press has changed the numbers. In a list that takes several values a press MUST tick a row or take its
+tick away, and the list MUST stay open.
+
+#### Scenario: two skills
+- **GIVEN** the field holds `skill in (`, and the list offers the skills
+- **WHEN** a player presses Twists and then Runs
+- **THEN** both are ticked where they stood, and the list is still open
+- **AND** the numbers beside the others are new
+
+### Requirement: CHOOSE-017 The field puts right what is finished
+Once a space, a comma, a sign or a bracket ends something that can mean only one thing, the field MUST write it the
+way it is kept. It MUST NOT do so in the middle of a word or after a step back, and MUST NOT touch what stands behind
+the caret or what was typed since.
+
+#### Scenario: levels the way players write them
+- **GIVEN** the field is empty
+- **WHEN** a player types `s20-22` and a space
+- **THEN** the field holds `level between S20-S22` and the space
+
+#### Scenario: somebody who types on
+- **GIVEN** a server that answers after 300 milliseconds
+- **WHEN** a player types `s20-22 and pas` without a pause
+- **THEN** all of these letters are in the field, in this order
+
+### Requirement: CHOOSE-018 One step back takes back one thing
+The arrow for one step back and Ctrl+Z MUST take back one thing at a time: a row that was taken, what the field wrote
+by itself, or what was typed. After a press that mended the filter or took something out of it, the field MUST say
+what it did and offer to take it back.
+
+#### Scenario: back from what the field wrote
+- **GIVEN** a player typed `s20-22` and a space, and the field wrote `level between S20-S22`
+- **WHEN** they take one step back
+- **THEN** the field holds `s20-22` as they typed it, and doesn't write it anew
+
+### Requirement: CHOOSE-019 What is wrong waits, and comes with what mends it
+What is wrong MUST be said under the field, one thing at a time, with its letters underlined and with the presses that
+mend it. While somebody writes, it MUST wait until they pause; on Enter, and once they have left the field, it MUST
+show at once. The letters MUST stay as they were typed. While something isn't finished the number of charts MUST be
+dimmed, because it counts only what is.
+
+#### Scenario: a word that isn't there
+- **GIVEN** a player has typed `level = S20 and mkae = 5` and leaves the field
+- **WHEN** the field says that there is no `mkae`
+- **THEN** `mkae` is underlined, the number is dimmed, and a button offers to take the condition out
+- **AND** the text is as it was typed
+
+### Requirement: CHOOSE-020 A press on a word changes that word
+A press on a word MUST show what else can stand in its place, with the pieces of its condition as buttons and one that
+takes the condition out. A press beside the words MUST show what can come next. The press that opens the field on a
+phone MUST count as one beside the words, wherever it lands.
+
+#### Scenario: S20 becomes S21
+- **GIVEN** a player is in the field, and it holds `level = S20 and passed = false`
+- **WHEN** they press `S20` in it and then S21 in the list
+- **THEN** it holds `level = S21 and passed = false`
+
+### Requirement: CHOOSE-021 Under a thumb the field lies over the page
+On a phone, and on any touch screen held upright, the first press on the filter MUST lay the field over the page with
+the keyboard up: the filter on top, then the number of charts and the filter in words, the level map as one row of
+bars where the page has one, the list, and at the foot Close, one step back and the button. None of it MUST lie behind
+the keyboard. For half a second after it came up, only the filter itself MUST take a press.
+
+#### Scenario: a double press
+- **GIVEN** a player presses the filter on a phone twice, a third of a second apart
+- **WHEN** the second press lands on the button at the foot of what has just come up
+- **THEN** the field is still open, and nothing was picked
+
+### Requirement: CHOOSE-022 Whoever leaves takes along what is finished
+Close, Back and Escape MUST lead from the field that lies over the page back to the page, and Back MUST NOT leave it.
+What is finished of the filter MUST count, and an end that isn't finished MUST go, so that nothing half written is in
+the way. A mistake further up MUST stay, and the field MUST say what it is. On a desk Escape MUST close the list
+alone, and what was typed MUST stay.
+
+#### Scenario: in the middle of a condition
+- **GIVEN** the field lies over the page and holds `level = S20 and passed`
+- **WHEN** the player presses the phone's Back
+- **THEN** they are on the page, and the filter reads `level = S20`
+
+### Requirement: CHOOSE-023 The list of all fields adds to a filter
+"All fields" MUST open every field there is to ask about, in groups, with a search over them. A press on one MUST open
+it in place, with what it holds, how many charts have it, and the signs and values to begin with. A press on one of
+these MUST add it to the filter and MUST NOT replace what is there. The arrow back, Escape and Back MUST lead to the
+list it was opened from.
+
+#### Scenario: one more condition
+- **GIVEN** the field holds `level = S20`, and the list of all fields is open at `bpm`
+- **WHEN** a player presses `>=` there
+- **THEN** the field holds `level = S20 and bpm >= `, and the list offers speeds
+
+### Requirement: CHOOSE-024 Looking at a row shows what it would leave
+While a mouse rests on a row, or the arrow keys have lit it, a level map beside the field MUST show what the filter
+would leave with that row, and its number MUST be marked as only looked at. Afterwards both MUST be as they were.
+
+#### Scenario: Twists, before they are taken
+- **GIVEN** the field holds `level between S20-S22 and skill = `, and the map says 449 charts
+- **WHEN** a mouse rests on Twists, which would leave 104
+- **THEN** the map says 104, marked, and its bars are filled that far
+- **AND** it says 449 again once the mouse has left the list
+
+### Requirement: CHOOSE-025 A fold or a lost line takes nothing away
+When a phone is folded, unfolded or turned, or a window changes its size, the filter, the caret, the open list and its
+ticks MUST stay. While the connection is down the field MUST go on taking letters and the list MUST take no press, and
+once it is back the list MUST fit what stands there (see LIB-014).
+
+#### Scenario: unfolded with the list open
+- **GIVEN** the field lies over the page on a phone's outer screen, with two of its skills ticked
+- **WHEN** the phone is unfolded
+- **THEN** the field, the list and both ticks are still there

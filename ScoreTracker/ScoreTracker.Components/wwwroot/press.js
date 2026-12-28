@@ -164,4 +164,5 @@
     watch.observe(place, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] }); if (isListening) return; isListening = true;
     for (const type of ['pointerdown', 'mousedown', 'click']) addEventListener(type, settle, true);
   });
+  Object.assign(PIU, { cameUp: box => { came.set(box, performance.now()); } });
 })();

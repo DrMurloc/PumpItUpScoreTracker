@@ -1,0 +1,103 @@
+<style>
+.pg-write{display:grid;gap:.75rem;align-content:start;width:100%}
+.pg-write:not([data-map]){min-height:34rem}
+.pg-write>.piu-btn{justify-self:start}
+.pg-said{margin:0;font-size:var(--type-dense);line-height:1.4;color:var(--mix-ink-muted);overflow-wrap:anywhere}
+.pg-place{width:100%;min-height:22rem}
+@@container stage (min-width:38rem){.pg-place{--list-from:12rem;--list-wide:24rem}}
+.pg-open{--above:6rem;width:100%;min-height:var(--tall,19rem)}
+.pg-open .f-list{max-height:calc(var(--tall,19rem) - var(--above))}
+.pg-open .f-fields{height:calc(var(--tall,19rem) - var(--above) - 1.5rem)}
+@@container stage (max-width:37.99rem){.pg-open{--above:8rem;min-height:calc(var(--tall,19rem) + 2rem)}.pg-open .f-list{max-height:calc(var(--tall,19rem) - 5.5rem)}}
+.pg-layer{width:min(24.375rem,100cqi);height:32rem}
+.ex-phone:has(>.pg-layer),.ex-phone:has(>.in-mix>.pg-layer){padding:0}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.FilterField.WriteOne)" Title="The storybook knows a handful of filters and no language, so a row that leads to none of them takes no press. Press the words, type s20-22 and a space, or type something it can’t know." Live="true" />
+
+<Section Title="Beside a level map">
+    <p><code>Bare</code>, on a page that has the number, the words and the button itself. The two write each other, and a row that’s only looked at shows on the map.</p>
+    <Example Of="typeof(Examples.FilterField.WithAMap)" Live="true" />
+</Section>
+
+<Section Title="In a dialog">
+    <Example Of="typeof(Examples.FilterField.InADialog)" Title="With InFlow the list takes room of its own. This dialog is also what “How to filter” opens above, in the list of an empty field." Live="true" />
+</Section>
+
+<Section Title="What the list holds">
+    <States Min="520">
+        <State Label="Fields"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Ask="SampleHelp.AsIf()" Guide="pg-guide" data-held="list" /></div></State>
+        <State Label="Fields that fit the letters"><div class="pg-open"><FilterField Label="Filter charts" Value="level = S20 and pa" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="Signs"><div class="pg-open"><FilterField Label="Filter charts" Value="level " Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="Yes or no, at once"><div class="pg-open"><FilterField Label="Filter charts" Value="level = S20 and passed " Ask="SampleHelp.AsIf(finger: true)" data-held="list" /></div></State>
+        <State Label="Levels"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Value="level between S20-" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="Many values, two of them taken"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Value="skill in ('Twists', 'Runs'" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="Names"><div class="pg-open" style="--tall:26rem"><FilterField Label="Filter charts" Value="song contains 'lo" Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="Numbers"><div class="pg-open" style="--tall:21rem"><FilterField Label="Filter charts" Value="bpm >= " Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        <State Label="What comes next, for a finger"><div class="pg-open"><FilterField Label="Filter charts" Value="level = S20 " Ask="SampleHelp.AsIf(finger: true)" data-held="list" /></div></State>
+        <State Label="After a press on a word"><div class="pg-open" style="--tall:44rem"><FilterField Label="Filter charts" Value="level = S20 and passed = false" Ask="SampleHelp.AsIf(new FilterPlace(8, 11))" data-held="list" /></div></State>
+    </States>
+    <Example Of="typeof(Examples.FilterField.OnItsOwnPlace)" Title="The page says where it hangs on a desk, with --list-from and --list-wide. Otherwise it’s at the caret." />
+</Section>
+
+<Section Title="The list of all fields">
+    <States Min="520">
+        <State Label="Every field"><div class="pg-open" style="--tall:38rem"><FilterField Label="Filter charts" Value="level = S20" Ask="SampleHelp.AsIf(showsFields: true)" data-held="fields" /></div></State>
+        <State Label="One of them open"><div class="pg-open" style="--tall:38rem"><FilterField Label="Filter charts" Value="level = S20" Ask="@SampleHelp.AsIf(showsFields: true, opened: "bpm")" data-held="fields" /></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <p>The first press on the filter lays it over the page, with the keyboard up. Close, Back and Escape lead back: what’s finished counts, and an end that isn’t goes.</p>
+    <States Min="400">
+        <State Label="In the middle of it"><div class="ex-phone"><div class="pg-layer"><FilterField Label="Filter charts" Value="skill in ('Twists', 'Runs'" Ask="SampleHelp.AsIf(finger: true)" data-held="laid" /></div></div></State>
+        <State Label="With a map along"><div class="ex-phone"><div class="pg-layer"><FilterField Label="Which charts" Value="level between S20-S22 and " Ask="SampleHelp.AsIf(finger: true)" data-held="laid"><Along><LevelMap Mix="MixEnum.Phoenix2" Folders="SampleLevels.Of(MixEnum.Phoenix2)" Lit="SampleLevels.S(20, 22)" Slim="true" /></Along></FilterField></div></div></State>
+    </States>
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="300">
+            <State Label="At rest"><FilterField Label="Filter charts" Value="@SampleHelp.Mine" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="Empty"><FilterField Label="Filter charts" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="A long one" Note="Three lines of it, and how many more there are."><FilterField Label="Filter charts" Value="@SampleHelp.Long" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="Something’s wrong"><FilterField Label="Filter charts" Value="level = S20 and mkae = 5" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="It isn’t finished"><FilterField Label="Filter charts" Value="level = S20 and passed" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="It works, and may surprise"><FilterField Label="Filter charts" Value="level = S20 and passed = false" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="Somebody is in it"><FilterField Label="Filter charts" Value="level between S20-S22 " Ask="SampleHelp.AsIf()" data-held="list" /></State>
+            <State Label="Bare"><FilterField Bare="true" Label="Filter charts" Value="@SampleHelp.Mine" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="Bare, with a mistake"><FilterField Bare="true" Label="Filter charts" Value="level = S20 and mkae = 5" Ask="SampleHelp.AnswerAsync" /></State>
+            <State Label="No connection" Note="Letters still go in. The list takes no press."><div data-offline class="pg-open"><FilterField Label="Filter charts" Value="bpm >= " Ask="SampleHelp.AsIf()" data-held="list" /></div></State>
+        </States>
+    </EachMix>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One field to search is a TextField" Note="A name is all it takes."><TextField Label="Song" InputType="TextType.Search" Placeholder="Song name" /></Do>
+        <Dont Title="Not a filter for one name" Note="Quotes and signs for what a search does by itself."><FilterField Label="Song" Value="song contains 'lo'" Ask="SampleHelp.AnswerAsync" /></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(FilterField),
+        new("Value", "finished", "long", "unfinished", "wrong", "empty"), new("Bare"), new("InFlow"), new("Width") { From = 300, To = 900, Start = "620" })
+    {
+        Wide = true,
+        Sets = turned => [("Label", "Filter charts"), ("Ask", new Named("SampleHelp.AnswerAsync", (Func<FilterQuestion, CancellationToken, Task<FilterHelp>>)SampleHelp.AnswerAsync)), ("Value", Filter(turned["Value"]))],
+        Around = (field, turned) => @<div @key="@turned["Value"]" style="@($"width:{turned["Width"]}px;max-width:100%;margin-inline:auto")">@field</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<FilterField Label="Filter charts" Value="@SampleHelp.Mine" Ask="SampleHelp.AnswerAsync" />;
+
+    private static string Filter(string which) => which switch
+    {
+        "finished" => SampleHelp.Mine,
+        "long" => SampleHelp.Long,
+        "unfinished" => "level = S20 and passed",
+        "wrong" => "level = S20 and mkae = 5",
+        _ => ""
+    };
+}
