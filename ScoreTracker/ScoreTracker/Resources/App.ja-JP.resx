@@ -13176,9 +13176,6 @@
   <data name="somebody from your communities is on it" xml:space="preserve">
     <value>コミュニティのメンバーが参加中</value>
   </data>
-  <data name="somebody from {0} is on it" xml:space="preserve">
-    <value>{0}のプレイヤーが参加中</value>
-  </data>
   <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
     <value>誰かが引き継ぐ必要があるので、新しい作成者を選ぶか、残っているのがあなただけなら削除してください。</value>
   </data>
@@ -15914,6 +15911,9 @@
   </data>
   <data name="Weekly Charts results and each new lineup" xml:space="preserve">
     <value>Weekly Chartsの結果と新しいラインナップ</value>
+  </data>
+  <data name="Weekly charts start at level 10." xml:space="preserve">
+    <value>週間譜面はレベル10からです。</value>
   </data>
   <data name="Weekly Charts — final board" xml:space="preserve">
     <value>週間譜面 — 最終ボード</value>

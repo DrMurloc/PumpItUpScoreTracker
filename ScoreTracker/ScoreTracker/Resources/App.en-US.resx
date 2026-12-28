@@ -13176,9 +13176,6 @@
   <data name="somebody from your communities is on it" xml:space="preserve">
     <value>somebody from your communities is on it</value>
   </data>
-  <data name="somebody from {0} is on it" xml:space="preserve">
-    <value>somebody from {0} is on it</value>
-  </data>
   <data name="Someone has to own it, so pick a new creator, or delete it if you’re the only one left." xml:space="preserve">
     <value>Someone has to own it, so pick a new creator, or delete it if you’re the only one left.</value>
   </data>
@@ -15915,6 +15912,9 @@
   </data>
   <data name="Weekly Charts results and each new lineup" xml:space="preserve">
     <value>Weekly Charts results and each new lineup</value>
+  </data>
+  <data name="Weekly charts start at level 10." xml:space="preserve">
+    <value>Weekly charts start at level 10.</value>
   </data>
   <data name="Weekly Charts — final board" xml:space="preserve">
     <value>Weekly Charts — final board</value>
