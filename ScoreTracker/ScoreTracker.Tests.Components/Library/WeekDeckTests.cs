@@ -123,14 +123,15 @@ public sealed class WeekDeckTests : ComponentTestBase
     }
 
     [Fact]
-    public void TheLadderHasALineForEachLevelThenCoOpAndTheDailyStep()
+    [Trait("Verifies", "GAMELIB-028")]
+    public void TheLadderHasALineForEachLevelWithAChartThenCoOpAndTheDailyStep()
     {
         var ladder = Deck(DeckSize.Ladder, [Otada, new("d21", SampleCharts.IoliteSky), new("s19", SampleCharts.Stager), Together("coop2"), Together("coop3"), new("daily", SampleCharts.EightSix) { Daily = true }]);
 
-        Assert.Equal(["21", "20", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
+        Assert.Equal(["21", "19", "Co-op", "Daily"], ladder.FindAll(".level").Select(level => level.TextContent));
         Assert.Equal(["PlayersSingles", "DoublesPlayers"], ladder.FindAll(".side").Select(side => side.TextContent));
-        Assert.Equal(["s21 0 s", "d21 0 d", "s19 2 s", "coop2 3 s", "coop3 3 d", "daily 4 d"], Places(ladder));
-        Assert.Equal("--lines:5", ladder.Find(".lines").GetAttribute("style"));
+        Assert.Equal(["s21 0 s", "d21 0 d", "s19 1 s", "coop2 2 s", "coop3 2 d", "daily 3 d"], Places(ladder));
+        Assert.Equal("--lines:4", ladder.Find(".lines").GetAttribute("style"));
     }
 
     [Fact]

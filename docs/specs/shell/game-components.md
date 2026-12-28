@@ -195,7 +195,7 @@ the ladder MUST NOT press what it lies on when it lifts, and MUST leave no frame
 
 ### Requirement: GAMELIB-028 A deck is a reel or a ladder by its width alone
 A deck MUST be a reel, with bars over it, on a page under 600 pixels wide, and from 600 a ladder with a line for each
-level. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
+level that has a chart, and none for a level without one. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
 a week's charts or of a month's boards, MUST be the group's. A change of width MUST keep the open chart and MUST NOT
 load anything.
 
@@ -204,6 +204,11 @@ load anything.
 - **WHEN** the phone is unfolded to 750 pixels
 - **THEN** the ladder shows, with Mental Rider S21 marked and its board open
 - **AND** nothing was loaded
+
+#### Scenario: the week of a D29
+- **GIVEN** a deck with a D29, no D28 or D27, and an S26
+- **WHEN** it is shown as a ladder
+- **THEN** the line under 29 is 26
 
 ### Requirement: GAMELIB-032 A busy chart glows
 In a deck of a week's charts, a chart with at least half as many players as the one with the most, and with five or
