@@ -184,10 +184,11 @@ again.
 
 ### Requirement: HMLIST-010 The difficulty glow marks both ends of a folder
 For a viewer who shows the glow (see HMLIST-011), every difficulty bubble a page draws for a chart MUST glow as the
-table says, the Hardmode tab's own list of qualifying charts included. Three kinds of bubble MUST NOT glow: one drawn
+table says, the Hardmode tab's own list of qualifying charts included. Four kinds of bubble MUST NOT glow: one drawn
 from a chart type and level alone, with no chart behind it; the bubbles in the Phoenix Score Calculator's list of the
-player's own plays (see PSCALC-012); and the bubbles in a downloaded picture or a Discord post. A bubble that does not
-glow MUST carry no hover text. The two colors are THEME-017's.
+player's own plays (see PSCALC-012); the bubble of a chart that is switched off in a deck (see GAMELIB-019); and the
+bubbles in a downloaded picture or a Discord post. A bubble that does not glow MUST carry no hover text. The two
+colors are THEME-017's.
 
 | The chart, on its mix | The bubble | Its hover text |
 |---|---|---|

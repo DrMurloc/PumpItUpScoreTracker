@@ -645,6 +645,39 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     }
 
     [Theory]
+    [Trait("Verifies", "HMLIST-010")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ABubbleGlowsInEveryDeckUntilTheGroupThatIsPickedSwitchesItsChartOff(Engine engine)
+    {
+        foreach (var (group, glows) in new[] { ("", "s26 d24 s21 s19 d18 d16"), ("&who=rivals", "s21 s19 d18 d16") })
+        {
+            await (_page?.CloseAsync() ?? Task.CompletedTask);
+            await OpenAsync(engine, 390, 740, $"?knows{group}");
+
+            foreach (var deck in new[] { ".wk-side", ".wk-bar", "#wk-all" })
+                Assert.Equal((group, deck, glows), (group, deck, await _page!.EvaluateAsync<string>("deck => [...document.querySelectorAll(`${deck} .piu-deck .key`)].filter(key => (getComputedStyle(key.querySelector('img.piu-bubble')).filter.match(/drop-shadow/g) ?? []).length > 1).map(key => key.dataset.key).join(' ')", deck)));
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task InTheListOfAllChartsANameAloneStandsAtTheHeightOfItsBubble(Engine engine)
+    {
+        await OpenAsync(engine, 390, 740, "?week=2026-12-07");
+        await OpenTheListAsync();
+
+        Assert.Equal("", await _page.EvaluateAsync<string>("""
+            () => {
+                const middle = part => { const at = part.getBoundingClientRect(); return (at.top + at.bottom) / 2; }, alone = [...document.querySelectorAll('#wk-all .lines > .key')].filter(key => !key.querySelector('small:not([hidden])'));
+                return alone.length < 10 ? `only ${alone.length} names stand alone` : alone.filter(key => ['.piu-bubble', '.name > span', '.facts'].some(part => Math.abs(middle(key.querySelector(part)) - middle(key)) > 1.5)).map(key => key.dataset.key).join(' ');
+            }
+            """));
+    }
+
+    [Theory]
     [Trait("Verifies", "WEEKPAGE-002")]
     [InlineData(Engine.Chrome, 390)]
     [InlineData(Engine.Safari, 390)]

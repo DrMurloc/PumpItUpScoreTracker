@@ -8,6 +8,7 @@
 .piu-deck .you{font:700 var(--type-dense)/1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;color:color-mix(in srgb,var(--you) 78%,var(--mix-ink))}
 .piu-deck .key:not([aria-selected=true]) .word{display:none}
 .piu-deck [data-is=none] .n{color:var(--mix-ink-muted)}
+.piu-deck [data-is=off] .piu-bubble{filter:grayscale(1) brightness(.55)}
 
 .piu-deck [data-busy]{--lit:color-mix(in srgb,var(--busy) calc(var(--heat)*100%),transparent);--shed:color-mix(in srgb,var(--busy) calc(var(--heat)*85% - 15%),transparent)}
 .piu-deck [data-busy="1"]{--heat:.6}
@@ -72,7 +73,6 @@
 .piu-deck>.lines>.key>:is(.name,.you,.facts){font-size:var(--word)}
 .piu-deck>.lines>.key>.piu-bubble{--bubble:min(1.625rem,var(--row,2.25rem) - .25rem)}
 .piu-deck>.lines>.key:has(>.piu-bubble[data-glow]){z-index:1}
-.piu-deck>.lines>.key[data-is=off]>.piu-bubble{filter:grayscale(1) brightness(.55)}
 .piu-deck>.lines>.key>:is(.art,.piu-jacket){position:absolute;z-index:-1;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;opacity:.5;mask-image:linear-gradient(90deg,#000 30%,rgb(0 0 0/.25))}
 .piu-deck>.lines>.key[data-t=s]>:is(.art,.piu-jacket){mask-image:linear-gradient(270deg,#000 30%,rgb(0 0 0/.25))}
 .piu-deck>.lines>.key>.name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--word)/1.3 var(--font-display);text-shadow:0 0 .25rem var(--mix-bg),0 1px 2px var(--mix-bg)}
@@ -131,7 +131,7 @@
 .piu-dialog .piu-deck>.lines>.key>.you{display:none}
 @container ladder (max-width:29.99rem){
   .piu-dialog .piu-deck>.lines>.key{display:grid;grid-template:auto auto/auto minmax(0,1fr) auto;align-content:center;row-gap:0}
-  .piu-dialog .piu-deck>.lines>.key>.piu-bubble{grid-area:1/1/3/2;align-self:center}
+  .piu-dialog .piu-deck>.lines>.key>.piu-bubble{grid-area:1/1/3/2;align-self:center;margin-block:-1rem}
   .piu-dialog .piu-deck>.lines>.key>.name{grid-area:1/2/3/4;display:grid;grid-template:subgrid/subgrid}
   .piu-dialog .piu-deck>.lines>.key>.name>span{overflow:hidden;text-overflow:ellipsis}
   .piu-dialog .piu-deck>.lines>.key>.name>small{grid-column:1/-1}
