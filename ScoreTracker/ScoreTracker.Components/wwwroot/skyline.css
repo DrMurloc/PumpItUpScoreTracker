@@ -44,7 +44,7 @@
   .piu-skyline[data-busy] .tower{animation:piu-sky-reads .9s ease-in-out calc(var(--i)*22ms) infinite}
 }
 @keyframes piu-sky-waits{50%{opacity:.4}}
-@keyframes piu-sky-reads{0%,60%,100%{filter:none}25%{filter:brightness(2.1)}}
+@keyframes piu-sky-reads{0%,60%,100%{filter:brightness(1)}25%{filter:brightness(2.1)}}
 
 .piu-strip{display:grid;gap:.1875rem;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .piu-strip>.track{position:relative;border-radius:var(--round-1)}

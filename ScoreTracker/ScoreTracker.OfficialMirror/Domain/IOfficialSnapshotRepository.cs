@@ -96,6 +96,9 @@ internal interface IOfficialSnapshotRepository
     Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
         DateTimeOffset until, int minimumNames, Guid userId, PlacementScope scope, CancellationToken ct);
 
+    Task<IReadOnlyList<NameOnABoard>> GetNamesInFirstWith(MixEnum mix, Guid chartId, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid userId, PlacementScope scope, CancellationToken ct);
+
     Task<IReadOnlyList<(int SnapshotId, Guid ChartId, int Place)>> GetPopularityHistory(MixEnum mix,
         int snapshots, CancellationToken ct);
 

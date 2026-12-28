@@ -284,7 +284,7 @@ songs MUST be found as the table says.
 - **AND** "Charts" lists Paradoxx, saying "No S24"
 
 ### Requirement: SEARCH-021 A community is found by its name
-The communities everyone may read, those of the countries among them, and for a signed-in player the Private ones they
+The communities everyone may read, those of the places among them, and for a signed-in player the Private ones they
 belong to MUST be found by name, on lines 1 to 4 of SEARCH-016, the player's own first between equals; a Private
 community MUST NOT be found by anybody else (see CMTY-006). A country MUST also be found by its name in the page's
 language and by a short name people use, such as "usa". A row MUST show the community's name and "Leaderboard". World

@@ -165,14 +165,22 @@ public sealed class RecapRiseTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-012")]
-    public void AListShowsTwentyFourChartsAndSaysHowManyMoreThereAre()
+    [Trait("Verifies", "DECK-030")]
+    public void AListShowsTwentyFourChartsAndOpensTheRestInItsPlace()
     {
-        var won = Enumerable.Range(0, 40).Select(_ => new FeetAndHands(Vector.Id, 850_000, 960_000)).ToArray();
-        var page = Behind(DrawRise(Slide with { PlayedBothWays = new BothWays(132, 2, 130, [], won) }), "sh-rise");
+        var won = Enumerable.Range(0, 130).Select(_ => new FeetAndHands(Vector.Id, 850_000, 960_000)).ToArray();
+        var lost = Enumerable.Range(0, 2).Select(_ => new FeetAndHands(OnlyOnPhoenix.Id, 990_000, 912_000)).ToArray();
+        var seen = SeenBy(DeckOf() with { Rise = Slide with { PlayedBothWays = new BothWays(132, 2, 130, lost, won) } }, true);
 
-        var hands = page.QuerySelector(".ls section")!;
-        Assert.Equal(23, hands.QuerySelectorAll("li").Length);
-        Assert.Equal("and 106 more", Words(hands.QuerySelector(".mo")!));
+        var short_ = Behind(Draw(Seen(seen, Vector, OnlyOnPhoenix, DizzyDance)), "sh-rise").QuerySelectorAll("[data-list]");
+        var whole = Behind(AskFor("sh-rise", seen, Vector, OnlyOnPhoenix, DizzyDance), "sh-rise").QuerySelectorAll("[data-list]");
+
+        Assert.Equal([23, 2], short_.Select(list => list.QuerySelectorAll("li").Length));
+        Assert.Equal(("and 106 more", "sh-rise"), (Words(short_[0].QuerySelector("button.mo")!), short_[0].QuerySelector("button.mo")!.GetAttribute("data-whole")));
+        Assert.Null(short_[1].QuerySelector(".mo"));
+        Assert.Equal([129, 2], whole.Select(list => list.QuerySelectorAll("li").Length));
+        Assert.All(whole, list => Assert.Null(list.QuerySelector(".mo")));
+        Assert.Equal([23, -1], whole.Select(list => list.QuerySelectorAll("li").ToList().FindIndex(chart => chart.Matches("[data-came][tabindex='-1']"))));
     }
 
     [Fact]

@@ -9,6 +9,7 @@ using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Web.Components.CommunityMap;
 
@@ -24,6 +25,12 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
     public PlayerPlace? YourPlaceInWorld { get; init; }
 
     public IReadOnlyDictionary<Guid, Chart> Charts { get; init; } = new Dictionary<Guid, Chart>();
+
+    public IReadOnlyDictionary<string, string> Flags { get; init; } = new Dictionary<string, string>();
+
+    public HomeStep? Asks { get; } = HomeQuestion.Of(Reader);
+
+    public string? YourHome { get; } = Reader?.State?.Name ?? Reader?.Country?.ToString();
 
     public IReadOnlyList<ActivityStat> Stats { get; } = StatsOf(Mix);
 
@@ -66,19 +73,22 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
         var latestRead = mediator.Send(new GetLatestSessionsQuery(mix));
         var countriesRead = mediator.Send(new GetCountriesQuery());
         var standingsRead = reader == null ? null : mediator.Send(new GetPlayerStandingsQuery(mix, reader.Id));
+        if (reader != null) reader = await mediator.Send(new GetUserByIdQuery(reader.Id)) ?? reader;
 
         var flags = (await countriesRead).ToDictionary(country => country.Name.ToString(), country => country.ImagePath.ToString());
         var activity = await activityRead;
-        var groups = activity.Communities.Select(community =>
-            MapGroup.Of(community, l["World"],
-            community.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).DistinctBy(group => group.Key).ToArray();
+        var known = activity.Communities.Select(Tell).DistinctBy(group => group.Key).ToArray();
+        var groups = known.Concat(SharedKernel.Models.Places.All
+            .Where(place => reader?.LivesIn(place) == true && known.All(group => group.Key != place.Name))
+            .Select(place => Tell(NobodyIn(place.Name, place, CommunityPrivacyType.Public)))).ToArray();
+        var notSet = MapGroup.WithYou(activity.NotSet ?? Nobody, HomeQuestion.Of(reader) == HomeStep.State);
         var latest = await latestRead;
         var board = mix.HasPumbility() ? LeaderboardKind.Pumbility : LeaderboardKind.NetScore;
 
         return new MapAnswers(mix, reader, activity.Today,
             groups.FirstOrDefault(group => group.Kind == GroupKind.World) ??
             new MapGroup(MapGroup.WorldKey, l["World"], GroupKind.World, Nobody),
-            WithTheirInsides(groups.Where(group => group.IsPlace).ToArray(), activity.NotSet is { Players: > 0 } notSet
+            WithTheirInsides(groups.Where(group => group.IsPlace).ToArray(), notSet.Players > 0
                 ? new MapGroup(MapGroup.NotSetKey, l["Not set"], GroupKind.NotSet, notSet)
                 : null),
             groups.Where(group => group.Kind == GroupKind.Community).ToArray(), latest)
@@ -86,8 +96,19 @@ public sealed record MapAnswers(MixEnum Mix, User? Reader, DateOnly Today, MapGr
             YourPlaceInWorld = standingsRead == null
                 ? null
                 : (await standingsRead).Boards.FirstOrDefault(place => place.Board == board),
-            Charts = await ChartsOf(latest, mix, mediator)
+            Charts = await ChartsOf(latest, mix, mediator),
+            Flags = flags
         };
+
+        MapGroup Tell(CommunityActivityRecord community)
+        {
+            return MapGroup.Of(community, l["World"], community.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader);
+        }
+    }
+
+    internal static CommunityActivityRecord NobodyIn(Name name, Place? place, CommunityPrivacyType privacy)
+    {
+        return new CommunityActivityRecord(Guid.Empty, name, place, privacy, Nobody, 0, 0, new Dictionary<string, int>(), null, null, false, null);
     }
 
     private static IReadOnlyList<MapGroup> WithTheirInsides(IReadOnlyList<MapGroup> places, MapGroup? notSet)

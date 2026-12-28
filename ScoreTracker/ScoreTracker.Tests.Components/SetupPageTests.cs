@@ -303,6 +303,26 @@ public sealed class SetupPageTests : ComponentTestBase
             save => Assert.Null(save.newState));
     }
 
+    [Theory]
+    [InlineData(FeatureState.Live, "Peru")]
+    [InlineData(FeatureState.Dark, "Chile")]
+    [Trait("Verifies", "SETUP-002")]
+    public async Task ASaveOfTheNameOrOfPublicLeavesTheCountryAsItIsStored(FeatureState map, string saved)
+    {
+        Toggles.Set(FeatureToggle.CommunityMap, map);
+        IPlayIn("Chile", null);
+        _mediator.Setup(m => m.Send(new GetUserByIdQuery(UserId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CurrentUser.Object.User with { Country = "Peru" });
+        var page = Render();
+
+        await page.Find("#setup-username").ChangeAsync(new() { Value = "MURLOCSLAYER" });
+        Assert.Equal(new UpdateUserCommand("MURLOCSLAYER", false, saved), LastSave);
+
+        await page.Find("button.setup-switch").ClickAsync(new());
+        Assert.Equal(new UpdateUserCommand("MURLOCSLAYER", true, saved), LastSave);
+        Assert.Equal(saved, page.Find("#setup-country").GetAttribute("value"));
+    }
+
     [Fact]
     public void WhileTheMapIsHiddenSetupIsAsItIsWithoutAState()
     {

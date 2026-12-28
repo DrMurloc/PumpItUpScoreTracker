@@ -180,7 +180,7 @@ and a request to delete the maintainer's account MUST be refused and change noth
 - **THEN** "Delete my account" is not offered
 
 ### Requirement: DELDATA-011 A creator hands on each community first
-An account that is the creator of any community other than World and the country communities MUST NOT be scheduled for
+An account that is the creator of any community other than World and the places MUST NOT be scheduled for
 deletion. For such a player Delete your account MUST read those communities each time it opens and, in place of the way
 to confirm, show them in its window, "Who runs what you made", each with its count of members, banned players left out,
 and of admins, and say "Hand over your communities first" and "You're the creator of {count} communities. Someone has to
@@ -216,7 +216,7 @@ being read when the setting is left, and one the player became creator of in bet
 - **AND** Step Club offers "Delete Community"
 
 ### Requirement: DELDATA-012 The deletion is confirmed by typing the username
-For a player who is the creator of no community but World and the country communities, Delete your account MUST open
+For a player who is the creator of no community but World and the places, Delete your account MUST open
 with "Everything goes: scores, history, votes, tournament results, communities, and the account itself. You have seven
 days to change your mind." and, in its window "What happens, and when", what follows as soon as they confirm, until
 when they can sign in and cancel, with the day written out, and what is left after that. When they own registered
@@ -244,8 +244,8 @@ an account already scheduled MUST change nothing but sign the player out.
 - **AND** it is private with no game tag, and they land on `/Login` signed out
 
 ### Requirement: DELDATA-014 What an account scheduled for deletion may and may not do
-While an account is scheduled for deletion (see DELDATA-013), and until it is cancelled (see DELDATA-016), it MUST
-be treated as the table says. It MUST leave World and its country community only when the purge runs.
+While an account is scheduled for deletion (see DELDATA-013), and until it is cancelled (see DELDATA-016), it MUST be
+treated as the table says. It MUST leave World and the places it lives in only when the purge runs.
 
 | While scheduled | What happens |
 |---|---|
@@ -253,8 +253,8 @@ be treated as the table says. It MUST leave World and its country community only
 | `/Account` | shows the deletion and its "Cancel deletion" (see ACCOUNT-012) |
 | Delete your account | shows "The week you're in", from the day it was confirmed to its last day, and "Cancel deletion" in place of the way to confirm |
 | Every page it opens | raises the deletion notice (see DELDATA-015) |
-| Creating a community | refused, and the page fails as a failure inside the live connection does (see PAGE-008) |
-| Being made a community's creator (see MEMBERS-010) | refused; the Members page says "Could not transfer the community.", in English in every locale |
+| Creating a community | refused, and `/Communities` says "Something went wrong." |
+| Being made a community's creator (see MEMBERS-010) | refused; the Members page says "Could not transfer the community." |
 | Registering a tool (see CONSOLE-005) | refused with "Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind.", in English in every locale |
 
 #### Scenario: registering a tool during the window

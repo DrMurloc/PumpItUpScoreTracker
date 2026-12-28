@@ -280,10 +280,10 @@ public sealed class RecapWholeSetTests : RecapTestBase
     }
 
     [Theory]
-    [InlineData("sh-thing-achievement-AndStayDown", true, "Nobody else you know. Yet.")]
+    [InlineData("sh-thing-achievement-AndStayDown", true, "Nobody else you know. Yet. and 999 more")]
     [InlineData("sh-thing-achievement-AndStayDown", false, "and 999 more")]
-    [InlineData("sh-thing-achievement-OneOfOne", true, "Nobody you know. Yet.")]
-    [InlineData("sh-thing-achievement-OneOfOne", false, "")]
+    [InlineData("sh-thing-achievement-OneOfOne", true, "Nobody you know. Yet. Who has it")]
+    [InlineData("sh-thing-achievement-OneOfOne", false, "Who has it")]
     [InlineData("sh-thing-badge-PumpMashter", false, "and 47 more")]
     [Trait("Verifies", "Y26-022")]
     public void OnlyThePlayerReadsHowManyTheyKnow(string sheet, bool isYours, string says)
@@ -291,6 +291,59 @@ public sealed class RecapWholeSetTests : RecapTestBase
         var page = Behind(DrawSet(WithTheSet(isYours: isYours, seen: sheet.StartsWith("sh-thing-badge") ? People[..1] : [])), sheet);
 
         Assert.Equal(says, string.Join(' ', page.QuerySelectorAll("h3, .and").Select(Words)).Trim());
+    }
+
+    private static SeenRecap WithEverybody(bool isYours, bool isTheirs, int known)
+    {
+        var people = PeopleNamed("zulu", "MIKE", "ALPHA", "Bravo");
+        return SeenBy(Knowing(DeckOf() with { TheWholeSet = new WholeSetSlide { WhatYouDid = isTheirs ? [new AchievementProof.TacoCat(987_789, LogIn.Id)] : [] } },
+            people[..known].Select(person => person.Id).ToArray()), isYours, people) with
+        {
+            Shared = Shared,
+            Summaries = people.ToDictionary(person => person.Id, person => person.Name == "MIKE" && known < 2 ? new RecapSummary(false) : Theirs)
+                .Append(new(PlayerOne, isTheirs ? Yours : new RecapSummary(false))).ToDictionary()
+        };
+    }
+
+    [Theory]
+    [InlineData(true, true, 2, "You know 2 of them. | and 9 more | 7 private", "zulu MIKE ALPHA Bravo")]
+    [InlineData(true, true, 0, "Nobody else you know. Yet. | and 11 more | 8 private", "ALPHA Bravo zulu")]
+    [InlineData(true, false, 0, "Nobody you know. Yet. | Who has it | 9 private", "ALPHA Bravo zulu")]
+    [InlineData(false, false, 1, "and 11 more | 9 private", "zulu ALPHA Bravo")]
+    [InlineData(false, false, 0, "Who has it | 9 private", "ALPHA Bravo zulu")]
+    [Trait("Verifies", "Y26-022")]
+    [Trait("Verifies", "DECK-030")]
+    public void WholeAThingsPageNamesEverybodyWhoHasItTheKnownOnesFirstAndCountsThePrivateOnes(bool isYours, bool isTheirs, int known, string says, string names)
+    {
+        const string sheet = "sh-thing-achievement-TacoCat";
+        var seen = WithEverybody(isYours, isTheirs, known);
+
+        var page = OpenedAsTheScriptDoes(AskFor(sheet, seen, LogIn), sheet);
+
+        Assert.Equal(says, string.Join(" | ", page.QuerySelectorAll("[data-list] h3, [data-list] .and").Select(Words).Where(words => words.Length > 0)));
+        Assert.Equal(names, string.Join(' ', page.QuerySelectorAll(".pr:not(.me) [data-own] > b").Select(Words)));
+        Assert.All(page.QuerySelectorAll(".pr:not(.me) p"), line => Assert.Equal("912,219 on Log In S20. Read it backward.", Words(line)));
+        Assert.Equal(int.Parse(says.Split(" | ")[^1].Split(' ')[0]), page.QuerySelectorAll(".afar .folk").Length);
+        Assert.Equal(sheet, Behind(DrawSet(seen), sheet).QuerySelector("[data-list] button.opens")!.GetAttribute("data-whole"));
+        Assert.Empty(page.QuerySelectorAll("button.opens"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-030")]
+    [Trait("Verifies", "Y26FLAG-009")]
+    public void SomebodyWhoIsntOnThePageHasOneOfTheirOwnWithEverythingItTakes()
+    {
+        var seen = WithEverybody(true, true, 0);
+        var stranger = seen.People.Values.Single(person => person.Name == "ALPHA");
+        var sheet = $"sh-who-{stranger.Id}";
+
+        var page = OpenedAsTheScriptDoes(AskFor(sheet, seen, LogIn), sheet);
+
+        Assert.Equal("ALPHA", Words(page.QuerySelector("h2")!));
+        Assert.Equal(["Pump Mashter", "Taco Cat"], page.QuerySelectorAll(".first li b").Select(Words).Order());
+        Assert.NotNull(page.QuerySelector(".two .you"));
+        Assert.Empty(AskFor($"sh-who-{Guid.NewGuid()}", seen, LogIn).FindAll("template"));
+        Assert.Empty(AskFor("sh-nothing", seen, LogIn).FindAll("template"));
     }
 
     [Theory]

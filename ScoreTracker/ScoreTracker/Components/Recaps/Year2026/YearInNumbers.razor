@@ -44,17 +44,24 @@
     <div class="sgn">
         <p class="mn">
             <b><Say Text="{0}" With="[Slide.Mixes[0].Mix]" /></b>
-            @if (_others.Count > 0)
+            @if (_beside.Count > 0)
             {
                 <small><Say Text="@(Slide.Mixes[0].Plays == 1 ? L["Recap: {0} play"] : L["Recap: {0} plays"])" With="[Slide.Mixes[0].Plays]" Plainly="true" /></small>
             }
         </p>
-        @if (_others.Count > 0)
+        @if (_beside.Count > 0)
         {
-            <ul class="ot" style="--n:@_others.Count">
-                @for (var i = 0; i < _others.Count; i++)
+            <ul class="ot" style="--n:@(_beside.Count + Math.Min(1, _together.Count))" data-sheet="@(_together.Count > 0 ? EveryNumberSheet.Sheet : null)">
+                @for (var i = 0; i < _beside.Count; i++)
                 {
-                    <li style="--r:@i"><b><Say Text="@_others[i].Name.Text" With="_others[i].Name.With" Plainly="true" /></b><span>@Recap.Words.Count(_others[i].Plays)</span></li>
+                    <li style="--r:@i"><b><Say Text="{0}" With="[_beside[i].Mix]" Plainly="true" /></b><span>@Recap.Words.Count(_beside[i].Plays)</span></li>
+                }
+                @if (_together.Count > 0)
+                {
+                    <li style="--r:@_beside.Count">
+                        <b><button data-sheet="@EveryNumberSheet.Sheet"><Say Text="@L["Recap: {0} more"]" With="[_together.Count]" Plainly="true" /><Chevron /></button></b>
+                        <span>@Recap.Words.Count(_together.Sum(mix => mix.Plays))</span>
+                    </li>
                 }
             </ul>
         }
@@ -80,10 +87,11 @@
     private const int MinutesSaidInWholeHours = 6_000;
     private const int MinutesOfAnHour = 60;
 
+    private IReadOnlyList<MixInNumbers> _beside = [];
     private BoardOfPasses? _board;
     private bool _hasTwoSides;
-    private IReadOnlyList<(Sentence Name, int Plays)> _others = [];
     private int _steps;
+    private IReadOnlyList<MixInNumbers> _together = [];
 
     [Parameter] [EditorRequired] public NumbersSlide Slide { get; set; } = null!;
 
@@ -92,12 +100,9 @@
         _steps = Slide.Steps();
         _board = BoardOfPasses.Of(Slide);
         _hasTwoSides = _board != null && Slide.Judged != null;
-        var beside = Slide.Mixes.Skip(1).ToArray();
-        var named = beside.Length > MixesBeside ? beside[..(MixesBeside - 1)] : beside;
-        _others = [.. named.Select(mix => (new Sentence("{0}", mix.Mix), mix.Plays)),
-            .. named.Length < beside.Length
-                ? new[] { (new Sentence(L["Recap: {0} more"], beside.Length - named.Length), beside.Skip(named.Length).Sum(mix => mix.Plays)) }
-                : []];
+        var others = Slide.Mixes.Skip(1).ToArray();
+        _beside = others.Length > MixesBeside ? others[..(MixesBeside - 1)] : others;
+        _together = others[_beside.Count..];
     }
 
     private Sentence OfMusic(int minutes)

@@ -1,0 +1,114 @@
+@using System.Globalization
+@using ScoreTracker.SharedKernel.ValueTypes
+@inherits AccountDialog
+
+@if (_step is { } step)
+{
+    var found = Found(step);
+    <Dialog Id="@Name" Title="@L.NameOf(step)" Size="LibrarySize.Small" Open="IsOpen" OpenChanged="TurnAsync">
+        <div @key="step" class="cm-homestep">
+            <p class="cm-say" tabindex="-1" data-cm-asking>@Says(step)</p>
+            <TextField Label="@(step == HomeStep.Country ? L["Find a country"] : L["Find a state"])" InputType="TextType.Search" Value="@_find" ValueChanged="find => _find = find" />
+            <ul class="cm-lands" aria-label="@(step == HomeStep.Country ? L["Countries"] : L["States"])">
+                @foreach (var home in found)
+                {
+                    <li @key="home.Name">
+                        <button type="button" @onclick="press => PickAsync(press, step, home)">
+                            @if (home.State == null) {<img src="@Answers.Flags[home.Name]" alt="" loading="lazy" />} else {<span class="cm-code" aria-hidden="true">@home.State.Code</span>}
+                            <span>@home.Name</span>
+                            @if (home.Played > 0) {<small><i></i>@home.Played.ToString("N0")</small>}
+                        </button>
+                    </li>
+                }
+                @if (found.Count == 0)
+                {
+                    <li class="cm-none">@(step == HomeStep.Country ? L["No country is called “{0}”.", _find.Trim()] : L["No state is called “{0}”.", _find.Trim()])</li>
+                }
+            </ul>
+            @if (_isSaved)
+            {
+                <Actions><Button OnClick="SkipAsync">@L["Not now"]</Button></Actions>
+            }
+        </div>
+    </Dialog>
+}
+
+@code {
+    public const string Name = "set-your-home";
+
+    private HomeStep? _step;
+    private string _find = "";
+    private bool _isSaved;
+
+    [Parameter] [EditorRequired] public MapAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool StartsOpen { get; set; }
+
+    [Parameter] public EventCallback OnNotNow { get; set; }
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    protected override void OnInitialized() => IsOpen = StartsOpen && Answers.Asks != null;
+
+    protected override void OnParametersSet()
+    {
+        if (!IsOpen || _step == null) _step = Answers.Asks ?? _step;
+    }
+
+    private string Says(HomeStep step) => (step, Answers.Reader!.IsPublic) switch
+    {
+        (_, false) => L["Your light comes on there. Your profile is private, so only members there see your name."],
+        (HomeStep.Country, _) => L["Your light comes on there, and you’re on its ranking."],
+        _ => L["Your light comes on there, and you’re on its ranking too. Like your country, everyone can see it."]
+    };
+
+    private IReadOnlyList<Home> Found(HomeStep step)
+    {
+        var find = _find.Trim();
+        var homes = step == HomeStep.Country
+            ? Answers.Flags.Keys.Order(StringComparer.CurrentCultureIgnoreCase).Select(country => new Home(country, null, PlayedIn(country)))
+            : Places.States.Select(state => new Home(state.Name, state, PlayedIn(state.Name)));
+        return homes.Where(home => CultureInfo.InvariantCulture.CompareInfo.IndexOf(home.Name, find, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0 ||
+                                   home.State?.Code.Equals(find, StringComparison.OrdinalIgnoreCase) == true).ToArray();
+    }
+
+    private int PlayedIn(string place) => (int)(Answers.Places.FirstOrDefault(group => group.Key == place)?.Counted.Activity.LastSevenDays[ActivityStat.Played].Sum ?? 0);
+
+    private async Task TurnAsync(bool isOpen)
+    {
+        (IsOpen, _find) = (isOpen, "");
+        if (!isOpen) await ArriveAsync();
+    }
+
+    private async Task PickAsync(MouseEventArgs press, HomeStep step, Home home)
+    {
+        if (press.Detail > 1) return;
+        var saved = await SaveAsync(me => step == HomeStep.Country ? me.LivingIn(home.Name, me.State) : me.LivingIn(me.Country, home.State));
+        if (saved == null) return;
+        (_isSaved, _find) = (true, "");
+        if (IsOpen && step == HomeStep.Country && HomeQuestion.Of(saved) == HomeStep.State) _step = HomeStep.State;
+        else await CloseAsync();
+    }
+
+    private async Task SkipAsync()
+    {
+        await OnNotNow.InvokeAsync();
+        await CloseAsync();
+    }
+
+    private async Task CloseAsync()
+    {
+        IsOpen = false;
+        StateHasChanged();
+        await ArriveAsync();
+    }
+
+    private async Task ArriveAsync()
+    {
+        if (!_isSaved) return;
+        _isSaved = false;
+        await OnSaved.InvokeAsync();
+    }
+
+    private sealed record Home(string Name, UsState? State, int Played);
+}

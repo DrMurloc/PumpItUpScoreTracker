@@ -4,6 +4,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Contracts.Queries;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Recaps.Application;
 
@@ -11,6 +12,7 @@ internal sealed class GetRecapHandler(
         IUserReader users,
         IPlayerVisibilityReader visibility,
         ICommunityReader communities,
+        IOfficialPlacementReader officialBoards,
         ICurrentUserAccessor currentUser,
         IRecapRepository recaps,
         EverybodysSummaries everybodysSummaries,
@@ -48,7 +50,10 @@ internal sealed class GetRecapHandler(
         var deck = kept.Deck.ForSomebodyWhoMayRead(mayRead);
         var onTheBoards = readable.Where(community => !community.IsPrivate || community.Id == deck.Community?.CommunityId)
             .ToDictionary(community => community.Id, community => community.Name.ToString());
-        var seen = await SeenBy(viewer, deck.EverybodyInIt().Where(id => id != player.Id).Distinct().ToArray(), cancellationToken);
+        var people = request.WithEverybody
+            ? deck.EverybodyInIt().Concat(await everybodysSummaries.WhoCounts(request.Edition, cancellationToken))
+            : deck.EverybodyInIt();
+        var seen = await SeenBy(viewer, people.Where(id => id != player.Id).Distinct().ToArray(), cancellationToken);
         var summaries = await everybodysSummaries.Of(request.Edition, seen, cancellationToken);
         return new SeenRecap(player.Id, isYours, seen.Values.Append(you).ToDictionary(person => person.Id), deck)
         {
@@ -59,8 +64,24 @@ internal sealed class GetRecapHandler(
             Shared = kept.Shared with { Communities = kept.Shared.Communities.Among(onTheBoards.Keys) },
             Summaries = summaries.Append(new KeyValuePair<Guid, RecapSummary>(player.Id, kept.Summary))
                 .ToDictionary(person => person.Key, person => person.Value.ForSomebodyWhoMayRead(mayRead)),
-            Communities = onTheBoards
+            Communities = onTheBoards,
+            NamesInFirst = request.WithTheNamesInFirst
+                ? await NamesInFirstWith(player.Id, edition, kept, seen.Keys.ToHashSet(), cancellationToken)
+                : Array.Empty<RecapPerson>()
         };
+    }
+
+    private async Task<IReadOnlyList<RecapPerson>> NamesInFirstWith(Guid player, RecapEdition edition, KeptRecap kept,
+        IReadOnlySet<Guid> seen, CancellationToken cancellationToken)
+    {
+        if (kept.Deck.InTheWorld is not { OthersInFirst: > 0, Places: [var first, ..] } world) return Array.Empty<RecapPerson>();
+
+        var namedAlready = world.InFirstToo.Where(seen.Contains).Append(player).ToHashSet();
+        return (await officialBoards.GetNamesInFirstWith(MixEnum.Phoenix2, first.ChartId, edition.From,
+                kept.WorkedOutAt < edition.Until ? kept.WorkedOutAt : edition.Until, RecapReader.NamesOnAWorldBoard, player, cancellationToken))
+            .Where(name => name.AccountId is not { } account || !namedAlready.Contains(account))
+            .Select(name => RecapPerson.OnABoard(name.Tag, name.Picture))
+            .OrderBy(name => name.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     private async Task<IReadOnlyDictionary<Guid, RecapPerson>> SeenBy(Guid? viewer, IReadOnlyCollection<Guid> people,

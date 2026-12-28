@@ -153,6 +153,12 @@ public sealed class E2EAppFixture : IAsyncLifetime
         return context;
     }
 
+    public async Task SignInAsync(IPage page, Guid player)
+    {
+        await page.GotoAsync("/About");
+        await page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", player.ToString());
+    }
+
     public async Task DisposeAsync()
     {
         if (Browser is not null) await Browser.DisposeAsync();

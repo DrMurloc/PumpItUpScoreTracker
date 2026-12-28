@@ -20,7 +20,8 @@ and the bot's card CMTY-016's.
 ### Requirement: CMAP-001 The page is open to everyone
 `/Communities` MUST open for everyone, a visitor who is not signed in included, headed "Communities", with how many
 played today and in the last 7 days and in how many countries under it, then the stats, the map, the days, whoever
-played last, and the list of communities.
+played last, and the list of communities. On a mix nobody recorded a session on in the last 28 days it MUST say "No
+sessions recorded yet." under the heading instead, with no stats, no days and no latest sessions.
 
 #### Scenario: a visitor
 - **GIVEN** a visitor who is not signed in
@@ -78,9 +79,9 @@ and "Back to now" MUST return to the last 7 days.
 - **THEN** its number is how many played there on 2026-12-09
 
 ### Requirement: CMAP-007 World and the communities stand at the foot of the map
-Under the map MUST stand World, then the communities the reader may read (see CMTY-006), the reader's own first and
-the others by their latest session, each with its number. Picking one MUST draw lines to the places its members live
-in, and World's to every place somebody played in.
+Under the map MUST stand World, then the communities the reader may read (see CMTY-006), the reader's own first, then by
+their latest session, or, with a stat on, by how much of it their members gained in the last 7 days, each with its
+number. Picking one MUST draw lines to the places its members live in, and World's to every place somebody played in.
 
 #### Scenario: a community across the world
 - **GIVEN** Example Crew has members in Peru and in Spain
@@ -119,9 +120,10 @@ and how many played.
 - **THEN** their row holds the United States of America, Washington with their place on it, and Oregon with "Guest"
 
 ### Requirement: CMAP-011 Whoever played last
-The page MUST show the latest sessions the reader may see (see ACTIVITY-007), one after the other, each with the
-player, how long ago, where they live and the biggest thing it brought. They MUST stop while the pointer or the focus
-is on them, when the reader stops them, and for a reader who asked for less motion.
+The page MUST show the latest sessions the reader may see (see ACTIVITY-007), of public players while the map shows the
+whole world and of the place the reader is inside otherwise, one after the other, each with the player, how long ago,
+where they live and the biggest thing it brought. They MUST stop while the pointer or the focus is on them, when the
+reader stops them, and for a reader who asked for less motion.
 
 #### Scenario: reading one
 - **GIVEN** the latest sessions go by one after the other
@@ -129,10 +131,11 @@ is on them, when the reader stops them, and for a reader who asked for less moti
 - **THEN** it stays
 
 ### Requirement: CMAP-012 The list of all communities
-"All communities" MUST list the communities players made that the reader may read, and no place, each with its
-members, privacy, what it gained in the last 7 days, the reader's role and place, and "Join" where the reader may. It
-MUST be sorted by the latest session, and MUST offer the order by members, by name, and by each number of the last 7
-days. A search MUST narrow it by name; a place whose name fits MUST be offered as "On the map", which shows it there.
+"All communities" MUST list the communities players made that the reader may read, and no place, each with its members,
+privacy, what it gained in the last 7 days, the reader's role and place, and "Join" where the reader may. It MUST be
+sorted by the latest session, and MUST offer nine orders: that one, by members, by name, by how many played and by each
+of the five stats of the last 7 days (see ACTIVITY-003); a mix without PUMBILITY has two of those stats, and six orders.
+A search MUST narrow it by name; a place whose name fits MUST be offered as "On the map", which shows it there.
 
 #### Scenario: searching for a state
 - **GIVEN** the list is open
@@ -140,9 +143,9 @@ days. A search MUST narrow it by name; a place whose name fits MUST be offered a
 - **THEN** "Oregon" is offered under "On the map", and pressing it shows Oregon among the states
 
 ### Requirement: CMAP-013 The map without a connection
-Coming closer, a stat, a day and picking MUST go on working when the connection is gone. A join, a leave and a
-creation MUST say when they failed, "There was an error while joining the community" or "There was an error while
-leaving the community", and leave everything as it was.
+Coming closer, a stat, a day and picking MUST go on working when the connection is gone. A join, a leave and a creation
+MUST say when they failed, "There was an error while joining the community", "There was an error while leaving the
+community" or "Something went wrong.", and leave everything as it was.
 
 #### Scenario: a join that fails
 - **GIVEN** the server refuses a join
@@ -157,3 +160,57 @@ typed MUST stay.
 - **GIVEN** a reader inside Europe with titles picked, on a phone 390 pixels wide
 - **WHEN** they unfold it to 750 pixels
 - **THEN** they are still inside Europe with titles picked
+
+### Requirement: CMAP-015 Whoever is nowhere on the map is asked where they play
+A signed-in player without a country MUST be asked for it, "You're not on the map yet." with "Set your country", under
+the heading of `/Communities`, on the map where a light waits, and over every community's page, from where "Set your
+country" leads to the map with the question open. One whose country is the United States of America and who has no state
+MUST be asked for the state, "Where in the United States?" with "Set your state", in the same places, but only on the
+pages of the United States of America and its states. Nobody else MUST be asked anything.
+
+#### Scenario: no state, on a community's page
+- **GIVEN** PlayerFive's country is the United States of America and they have no state
+- **WHEN** they open Example Crew's page
+- **THEN** they are asked nothing
+
+#### Scenario: a player with a country elsewhere
+- **GIVEN** PlayerSix's country is Peru
+- **WHEN** they open `/Communities`
+- **THEN** they are asked nothing
+
+### Requirement: CMAP-016 "Not now" is kept
+"Not now" MUST make the question one small card among the player's own on `/Communities`, and MUST take it off every
+community's page, on every device of the account, and the big one MUST NOT come back. On `/Communities` a player with
+nothing of their own to put it among, no community, no country and no place they are a guest of, MUST be asked without
+"Not now"; on a community's page it MUST always be offered.
+
+#### Scenario: on another device
+- **GIVEN** PlayerSeven pressed "Not now" on their phone
+- **WHEN** they open `/Communities` on a computer
+- **THEN** the question is one small card there too
+
+### Requirement: CMAP-017 A pick saves at once and the light comes on
+Picking a country or a state from the question MUST save it as ACCOUNT-005 and ACCOUNT-026 do, MUST turn the player's
+own light on in that place at once, and picking the United States of America MUST ask for the state next, which the
+player MUST be able to skip: their light is then on under "Not set". A private player MUST be told that only members see
+their name.
+
+#### Scenario: from no country to Oregon
+- **GIVEN** PlayerEight has no country
+- **WHEN** they pick the United States of America and then Oregon
+- **THEN** their light is on in Oregon, and they are asked nothing any more
+
+#### Scenario: a private player
+- **GIVEN** PlayerNine is private and has no country
+- **WHEN** they pick Peru
+- **THEN** their own light is on in Peru for them, and Peru's number counts them
+
+### Requirement: CMAP-018 Going public from World's card
+"Join by going public" MUST first say what going public changes, in the words of ACCOUNT-008, with "Make Public" and
+"Stay private". "Make Public" MUST make the account public and MUST do what going public on `/Account` does (see
+ACCOUNT-009). Nothing else on the page MUST offer it but the card of the country the player lives in.
+
+#### Scenario: staying private
+- **GIVEN** PlayerTen, private, pressed "Join by going public"
+- **WHEN** they press "Stay private"
+- **THEN** their account is private and nothing was saved

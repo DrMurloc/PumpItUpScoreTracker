@@ -13,6 +13,7 @@ using ScoreTracker.Recaps.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
@@ -36,7 +37,8 @@ public sealed class InPlaceOfARecapTests : RecapSagaTestBase
         var users = new Mock<IUserReader>();
         users.Setup(u => u.GetUser(Somebody, It.IsAny<CancellationToken>())).ReturnsAsync(new UserBuilder().WithId(Somebody).Build());
         var signedIn = Mock.Of<ICurrentUserAccessor>(c => c.IsLoggedIn && c.User == new UserBuilder().WithId(Somebody).Build());
-        var seen = await new GetRecapHandler(users.Object, Mock.Of<IPlayerVisibilityReader>(), Mock.Of<ICommunityReader>(), signedIn, _recaps.Object,
+        var seen = await new GetRecapHandler(users.Object, Mock.Of<IPlayerVisibilityReader>(), Mock.Of<ICommunityReader>(), NoBoard.Reader, signedIn,
+                _recaps.Object,
                 new EverybodysSummaries(_recaps.Object, new MemoryCache(new MemoryCacheOptions())),
                 new WhatToShowInstead(Reader(), _recaps.Object, _clock.Object), Mock.Of<IBus>(), _clock.Object)
             .Handle(new GetRecapQuery("2026", Somebody), CancellationToken.None);

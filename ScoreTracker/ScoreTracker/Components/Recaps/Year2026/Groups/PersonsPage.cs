@@ -6,8 +6,6 @@ namespace ScoreTracker.Web.Components.Recaps.Year2026.Groups;
 
 public sealed class PersonsPage
 {
-    private const int MuchInCommon = 11;
-
     public PersonsPage(OpenedRecap recap, RecapPerson person)
     {
         var theirs = recap.SummaryOf(person.Id) ?? new RecapSummary(false);
@@ -22,8 +20,7 @@ public sealed class PersonsPage
             : null;
         if (IsThePlayer) return;
 
-        TheirsAlone = held[false].Take(InCommon.Count > MuchInCommon ? 6 : 10).ToArray();
-        MoreOfTheirs = held[false].Count() - TheirsAlone.Count;
+        TheirsAlone = held[false].ToArray();
         Story = recap.StoryOf(person);
     }
 
@@ -38,8 +35,6 @@ public sealed class PersonsPage
     public IReadOnlyList<Thing> InCommon { get; }
 
     public IReadOnlyList<Thing> TheirsAlone { get; } = Array.Empty<Thing>();
-
-    public int MoreOfTheirs { get; }
 
     public string? Community { get; }
 

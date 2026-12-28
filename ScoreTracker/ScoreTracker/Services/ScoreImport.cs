@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Exceptions;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts;
@@ -24,7 +26,8 @@ public enum ImportStage
 public enum ImportPlace
 {
     Widget,
-    Menu
+    Menu,
+    Sessions
 }
 
 public sealed record KeptLogin(bool IsKept, string Words);
@@ -42,9 +45,11 @@ public sealed class ScoreImport(
     private const string Finished = "Charts finished saving";
     private const string GameTagSetting = "GameTag";
     private const string CardSetting = "PhoenixScoreUpload__LastGameId";
-    private const string CardTagSetting = "PhoenixScoreUpload__LastGameTag";
+    public const string CardTagSetting = "PhoenixScoreUpload__LastGameTag";
     private const string ConsentSetting = "RememberPasswordConsent";
     private const string ConsentVersion = "1";
+
+    private readonly List<RecordedPhoenixScore> _saved = [];
 
     private ImportPlace _place;
     private string? _errorBeforePress;
@@ -75,6 +80,20 @@ public sealed class ScoreImport(
 
     public string? Refusal { get; private set; }
 
+    public int MinutesLeft { get; private set; }
+
+    public ImportFailure? Failure { get; private set; }
+
+    public ImportStep? Step { get; private set; }
+
+    public bool HasBeenHeard { get; private set; }
+
+    public IReadOnlyList<RecordedPhoenixScore> Saved => _saved;
+
+    public IReadOnlyList<GameCardRecord> Cards { get; private set; } = [];
+
+    public GameCardRecord? Card { get; set; }
+
     public int Imported { get; private set; }
 
     public bool HasTypedLogin => !string.IsNullOrWhiteSpace(Username) && !string.IsNullOrWhiteSpace(Password);
@@ -85,6 +104,8 @@ public sealed class ScoreImport(
 
     public string SessionAddress => $"/Player/{currentUser.User.Id}/Sessions";
 
+    private bool IsAWidget => _place == ImportPlace.Widget;
+
     public IDisposable Follow(ImportPlace place, Func<Func<Task>, Task> onScreen)
     {
         _place = place;
@@ -92,7 +113,7 @@ public sealed class ScoreImport(
         return new Subscriptions(
             hub.Subscribe<ImportStatusUpdatedEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : Task.CompletedTask),
             hub.Subscribe<ImportStatusErrorEvent>(topic, e => HearsOf(e.Mix) ? onScreen(() => Hear(e)) : Task.CompletedTask),
-            hub.Subscribe<ImportStarted>(topic, e => place == ImportPlace.Widget && e.Mix == Mix ? onScreen(HearThatItRuns) : Task.CompletedTask),
+            hub.Subscribe<ImportStarted>(topic, e => place != ImportPlace.Menu && e.Mix == Mix ? onScreen(HearThatItRuns) : Task.CompletedTask),
             hub.Subscribe<ImportCredentialChanged>(topic, _ => onScreen(HearOfTheSavedLogin)));
     }
 
@@ -101,6 +122,11 @@ public sealed class ScoreImport(
         Mix = mix;
         Stage = ImportStage.Ready;
         SayNothing();
+    }
+
+    public void FindItRunning()
+    {
+        if (Stage == ImportStage.Ready && !HasBeenHeard) Run();
     }
 
     public async Task LookForSavedLogin()
@@ -113,6 +139,11 @@ public sealed class ScoreImport(
         await LookForSavedLogin();
         GameTag = await settings.GetSetting(GameTagSetting);
         HasRead = true;
+    }
+
+    public Task<string?> ReadKeptCard()
+    {
+        return settings.GetSetting(CardTagSetting);
     }
 
     public async Task<ImportStartOutcome?> StartWithSavedLogin()
@@ -129,10 +160,11 @@ public sealed class ScoreImport(
     {
         if (!Begin()) return null;
         var (username, password) = (Username, Password);
+        if (_place == ImportPlace.Sessions && !await KnowsTheCard(username, password)) return null;
         var outcome = await Start(new TypedCredentialSource(username, password));
         if (outcome != ImportStartOutcome.Started) return outcome;
         if (Remembers) await KeepWhileItRuns(username, password);
-        if (_place == ImportPlace.Menu && (username, password) == (Username, Password)) DropTypedLogin();
+        if (!IsAWidget && (username, password) == (Username, Password)) DropTypedLogin();
         return outcome;
     }
 
@@ -194,6 +226,8 @@ public sealed class ScoreImport(
     {
         Username = Password = "";
         Remembers = false;
+        Cards = [];
+        Card = null;
     }
 
     private bool Begin()
@@ -208,6 +242,9 @@ public sealed class ScoreImport(
     {
         SayNothing();
         Imported = 0;
+        _saved.Clear();
+        Step = null;
+        HasBeenHeard = false;
         Status = l["Starting import…"];
         Stage = ImportStage.Running;
     }
@@ -216,6 +253,7 @@ public sealed class ScoreImport(
     {
         CouldNotUnlock = false;
         Error = Refusal = null;
+        Failure = null;
     }
 
     private async Task<ImportStartOutcome?> Start(ImportCredentialSource login)
@@ -227,19 +265,74 @@ public sealed class ScoreImport(
         try
         {
             var result = await mediator.Send(new StartOfficialImportCommand(login, mix, card, cardTag, recordsBroken,
-                ChecksLogin: _place == ImportPlace.Menu));
+                ChecksLogin: !IsAWidget));
             if (result.Outcome == ImportStartOutcome.Started) await TellThatItRuns(mix);
             else Refuse(result);
             return result.Outcome;
         }
-        catch (Exception e) when (_place == ImportPlace.Menu &&
-                                  e is HttpRequestException or OperationCanceledException or InvalidCredentialException)
+        catch (Exception e) when (!IsAWidget && IsOutOfReach(e))
         {
-            logger.LogError("Signing in to import from the menu failed: {Kind}", e.GetBaseException().GetType().Name);
-            Stage = ImportStage.Ready;
-            Error = l["Could not reach PIUGAME, try again later"];
+            SayThatItCannotBeReached(e);
             return null;
         }
+    }
+
+    private async Task<bool> KnowsTheCard(string username, string password)
+    {
+        if (!string.IsNullOrWhiteSpace(await settings.GetSetting(CardSetting))) return true;
+        try
+        {
+            if (Cards.Count == 0)
+            {
+                Cards = await CardsOf(username, password);
+                Card = Cards.FirstOrDefault(card => card.IsActive) ?? Cards.FirstOrDefault();
+                if (Cards.Count > 1)
+                {
+                    Stage = ImportStage.Ready;
+                    return false;
+                }
+            }
+
+            if (Card is not { } picked) return true;
+            await settings.SetSetting(CardSetting, picked.Id);
+            await settings.SetSetting(CardTagSetting, picked.GameTag);
+            return true;
+        }
+        catch (InvalidCredentialException e) when (e.InnerException is not HttpRequestException)
+        {
+            Refuse(new ImportStartResult(ImportStartOutcome.InvalidCredentials));
+            return false;
+        }
+        catch (Exception e) when (IsOutOfReach(e))
+        {
+            SayThatItCannotBeReached(e);
+            return false;
+        }
+    }
+
+    private async Task<IReadOnlyList<GameCardRecord>> CardsOf(string username, string password)
+    {
+        try
+        {
+            return (await mediator.Send(new GetGameCardsQuery(username, password, Mix!.Value))).ToArray();
+        }
+        catch (Exception e) when (e is NoGameAccountAssociatedException or InvalidCredentialException { InnerException: NoGameAccountAssociatedException })
+        {
+            return [];
+        }
+    }
+
+    private static bool IsOutOfReach(Exception e)
+    {
+        return e is HttpRequestException or OperationCanceledException or InvalidCredentialException;
+    }
+
+    private void SayThatItCannotBeReached(Exception e)
+    {
+        logger.LogError("Signing in to import failed: {Kind}", e.GetBaseException().GetType().Name);
+        Stage = ImportStage.Ready;
+        Error = l["Could not reach PIUGAME, try again later"];
+        Failure = ImportFailure.OfficialSite;
     }
 
     private void Refuse(ImportStartResult result)
@@ -249,6 +342,7 @@ public sealed class ScoreImport(
         {
             case ImportStartOutcome.InvalidCredentials:
                 Error = l["Invalid username or password."];
+                Failure = ImportFailure.SignInRefused;
                 break;
             case ImportStartOutcome.CredentialUnlockFailed:
                 HasSavedLogin = false;
@@ -260,7 +354,8 @@ public sealed class ScoreImport(
                 break;
             case ImportStartOutcome.CoolingDown:
                 Error = _errorBeforePress;
-                Refusal = l["You can import again in {0} min.", ImportCooldown.MinutesLeft(result.RetryAfter)];
+                MinutesLeft = ImportCooldown.MinutesLeft(result.RetryAfter);
+                Refusal = l["You can import again in {0} min.", MinutesLeft];
                 break;
         }
     }
@@ -322,7 +417,7 @@ public sealed class ScoreImport(
 
     private Task TellThatItRuns(MixEnum mix)
     {
-        return _place == ImportPlace.Menu ? Tell(user => new ImportStarted(user, mix)) : Task.CompletedTask;
+        return IsAWidget ? Task.CompletedTask : Tell(user => new ImportStarted(user, mix));
     }
 
     private Task Tell<T>(Func<Guid, T> news)
@@ -339,8 +434,11 @@ public sealed class ScoreImport(
 
     private Task Hear(ImportStatusUpdatedEvent news)
     {
-        if (_place == ImportPlace.Menu && Stage != ImportStage.Running) Run();
+        if (!IsAWidget && Stage != ImportStage.Running) Run();
+        HasBeenHeard = true;
         Status = news.Status;
+        Step = news.Step ?? Step;
+        _saved.AddRange(news.Scores);
         Imported += news.Scores.Count();
         if (news.Status == Finished) Stage = news.Mix == Mix ? ImportStage.Done : ImportStage.Ready;
         return Task.CompletedTask;
@@ -349,7 +447,9 @@ public sealed class ScoreImport(
     private Task Hear(ImportStatusErrorEvent news)
     {
         SayNothing();
+        HasBeenHeard = true;
         Error = news.Error;
+        Failure = news.Failure;
         Stage = ImportStage.Ready;
         return Task.CompletedTask;
     }

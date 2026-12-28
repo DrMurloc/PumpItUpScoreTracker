@@ -46,7 +46,7 @@
                         }
                         @if (players > seen.Count)
                         {
-                            <li class="rest"><span><i></i><Say Text="@L["and {0} more"]" With="[players - seen.Count]" Plainly="true" /></span></li>
+                            <li class="rest"><span><i></i><Say Text="@L["{0} private"]" With="[players - seen.Count]" Plainly="true" /></span></li>
                         }
                     </ul>
                 }

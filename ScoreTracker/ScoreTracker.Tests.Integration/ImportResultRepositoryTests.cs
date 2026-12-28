@@ -109,6 +109,20 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SESSIMP-002")]
+    public async Task TheLastRunOfAMixIsItsNewestWhateverRanOnTheOthers()
+    {
+        var (userId, repo) = (Guid.NewGuid(), Repo());
+        await OpenRun(userId, Now.AddDays(-2));
+        var newest = await OpenRun(userId, Now.AddDays(-1));
+        await OpenRun(Guid.NewGuid(), Now);
+        await repo.Open(userId, MixEnum.Phoenix2, ImportKind.Standard, null, Now);
+
+        Assert.Equal(newest, (await repo.GetLast(userId, MixEnum.Phoenix))?.Id);
+        Assert.Null(await repo.GetLast(userId, MixEnum.Rise));
+    }
+
+    [Fact]
     [Trait("Verifies", "IMPHIST-007")]
     public async Task AbandonedRunsCloseSilentlyAndNothingElseMoves()
     {

@@ -26,6 +26,24 @@ public sealed class SkylineWords(IStringLocalizer L, PlayerSkyline skyline)
         _ => Plays(session.Plays)
     };
 
+    public string HeadlineOf(ImportRun run) => run switch
+    {
+        { New: 1 } => L["{0} new pass", 1],
+        { New: 0, Better: > 0 } => BetterScores(run.Better),
+        { HasBegunSaving: true } => L["{0} new passes", Count(run.New)],
+        { Stage: ImportRunStage.Reading, Step.Page: { } page } => L["Reading page {0}", Count(page)],
+        { Stage: ImportRunStage.SigningIn } => L["Signing in"],
+        _ => L["Importing"]
+    };
+
+    public string NoteOn(ImportRun run) => run switch
+    {
+        { Hardest: { Score: { } score } hardest } => L["Hardest so far: {0}, {1}.", NameOf(hardest.Chart), Count(score)],
+        { New: 0, Better: > 0 } => L["Each on a chart passed before."],
+        { Stage: ImportRunStage.Reading } => L["Nothing is saved before all of it is read. Then each new score switches on here."],
+        _ => L["Each new score switches on here."]
+    };
+
     public IEnumerable<(string Words, string Many, PlayKind To)> FactsOf(SkylineSession session)
     {
         if (session.New + session.Better > 0) yield return (Plays(session.Plays, Counted.Place), Count(session.Plays), PlayKind.All);

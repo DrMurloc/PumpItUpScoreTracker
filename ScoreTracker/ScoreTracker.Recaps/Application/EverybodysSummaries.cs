@@ -13,11 +13,21 @@ internal sealed class EverybodysSummaries(IRecapRepository recaps, IMemoryCache 
     {
         if (people.Count == 0) return new Dictionary<Guid, RecapSummary>();
 
-        var everybodys = (await cache.GetOrCreateAsync($"{nameof(EverybodysSummaries)}__{edition}", entry =>
+        var everybodys = await All(edition, cancellationToken);
+        return people.Keys.Where(everybodys.ContainsKey).ToDictionary(person => person, person => everybodys[person]);
+    }
+
+    public async Task<IEnumerable<Guid>> WhoCounts(string edition, CancellationToken cancellationToken)
+    {
+        return (await All(edition, cancellationToken)).Where(person => !person.Value.IsSecondAccount).Select(person => person.Key);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, RecapSummary>> All(string edition, CancellationToken cancellationToken)
+    {
+        return (await cache.GetOrCreateAsync($"{nameof(EverybodysSummaries)}__{edition}", entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = KeptFor;
             return recaps.GetSummaries(edition, null, cancellationToken);
         }))!;
-        return people.Keys.Where(everybodys.ContainsKey).ToDictionary(person => person, person => everybodys[person]);
     }
 }

@@ -63,9 +63,33 @@
     if (at >= 0 && at !== shownIn(strip)) PIU.lights.pick(strip, at);
   });
 
+  const COUNT = 'data-sn-count', EASES = 130, NUMBER = /\d(?:[\d.,\s\u2019]*\d)?/, rolling = new WeakMap(), digitsOf = number => number.split('.')[1]?.length ?? 0;
+  const roll = (el, was) => {
+    const words = el.firstChild?.data, given = el.getAttribute(COUNT), now = rolling.get(el); if (given === null || !words) { rolling.delete(el); if (now && words === now.shown) el.firstChild.data = now.words; return; }
+    const aim = { words, to: +given, digits: digitsOf(given) }, show = its => { its.shown = el.firstChild.data = its.words.replace(NUMBER, () => its.figures.format(its.at)); }; if (now) { show(Object.assign(now, aim)); return; }
+    if (was === null || +was === aim.to || PIU.calm()) return;
+    const mine = { ...aim, at: +was, time: performance.now(), figures: new Intl.NumberFormat(el.closest('[lang]')?.lang || 'en', { minimumFractionDigits: aim.digits, maximumFractionDigits: aim.digits }) }; rolling.set(el, mine); show(mine);
+    const step = time => {
+      if (rolling.get(el) !== mine || !el.isConnected) return; const left = (mine.to - mine.at) * Math.exp(-Math.max(0, time - mine.time) / EASES);
+      if (Math.abs(left) < .5 / 10 ** mine.digits) { el.firstChild.data = mine.words; rolling.delete(el); return; } Object.assign(mine, { at: mine.to - left, time }); show(mine); requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const LOGIN = '[data-sn-login]', IMPORT = '[data-sn-import] .piu-btn'; let isPressed = false, isTyping = false, answered = null;
+  page.addEventListener('click', ({ target }) => { if (target.closest(`${IMPORT}, ${LOGIN} .piu-btn`)) isPressed = true; });
+  page.addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && target.closest(LOGIN)) isPressed = true; });
+  const atTheImport = () => {
+    const isIn = page.querySelector(LOGIN)?.contains(document.activeElement), run = page.querySelector('[data-sn-run]'), answer = page.querySelector(`${LOGIN} :is(.piu-login > .error, .ask)`);
+    if (answer && answer !== answered) answer.closest(LOGIN).querySelector('[name=password], input:checked').focus(); answered = answer;
+    if (run && isTyping && document.activeElement === document.body) page.querySelector(IMPORT)?.focus({ preventScroll: true }); isTyping = isIn;
+    if (run && isPressed) { isPressed = false; scrollTo({ top: 0, behavior: motion() }); }
+  };
+
   new MutationObserver(seen => {
-    goOnReading();
+    goOnReading(); atTheImport();
+    for (const { type, target, attributeName, oldValue } of seen) if (type === 'attributes' && attributeName === COUNT) roll(target, oldValue);
     const first = page.querySelector(FIRST); if (first && page.querySelector('[data-sn-live]')) { stop(); const down = scrollY; first.remove(); queueMicrotask(() => { if (scrollY !== down) scrollTo({ top: down, behavior: 'instant' }); }); }
-    for (const { type, target } of seen) if (type === 'attributes' && target.matches(STRIP)) { stop(); follow(target, +target.querySelector('input').value); }
-  }).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-holds'] });
+    for (const { type, target, attributeName } of seen) if (type === 'attributes' && attributeName === 'data-holds' && target.matches(STRIP)) { stop(); follow(target, +target.querySelector('input').value); }
+  }).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-holds', COUNT], attributeOldValue: true });
 })();

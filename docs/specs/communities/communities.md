@@ -13,7 +13,7 @@ PLACE-001). The map on `/Communities` shows them to everyone (see CMAP-001), and
 community, join a public one and leave one; an invite link opens a community that needs one. World and the places a
 player lives in are never joined by hand: they follow each account's Public setting, country and state (see
 PLACE-003). This spec states who may read a community, how a player joins and leaves, invite links and their page,
-World and the country communities, and what deleting "Community memberships" removes. A community's rankings (see
+World and the places, and what deleting "Community memberships" removes. A community's rankings (see
 CBOARD-001), its members' roles, permissions and bans (see MEMBERS-002), its Discord title roles (see ROLES-010), its
 Discord feeds (see FEEDS-001) and the bot's commands (see BOT-004) have their own specs; whether a profile is public,
 a new one being private, is VISIBLE-001's, and who may see a private player VISIBLE-002's. Discord is named here only
@@ -39,12 +39,11 @@ deletion is refused as DELDATA-014 says. The creator alone may later change the 
 - **AND** it stands among PlayerFive's own communities
 
 ### Requirement: CMTY-006 Who may read a community and its member list
-A community MUST be listed and read as its privacy allows in the table, World and the country communities being
-Public. Every viewer who may read a community MUST see its public members on its rankings and its member list, and its
-members MUST see its private members there too, those of a country, a big region or a state as well. A viewer who may
-not read a Private community MUST be answered as for a name no community has: its page and its Discord page say
-"Community was not found." (see CBOARD-001, ROLES-004), and the API's community filter answers as APIAUTH-007 says for
-an unknown name.
+A community MUST be listed and read as its privacy allows in the table, World and the places being Public. Every viewer
+who may read a community MUST see its public members on its rankings and its member list, and its members MUST see its
+private members there too, those of a country, a big region or a state as well. A viewer who may not read a Private
+community MUST be answered as for a name no community has: its page and its Discord page say "Community was not found."
+(see CBOARD-001, ROLES-004), and the API's community filter answers as APIAUTH-007 says for an unknown name.
 
 | Privacy | Listed in the directory | Who may read its rankings and member list |
 |---|---|---|
@@ -171,9 +170,9 @@ and what a move does is PLACE-004's.
 - **THEN** PlayerSixteen is a member of the Peru community
 
 ### Requirement: CMTY-014 World and the places make themselves and cannot be deleted
-World and each country's and state's community MUST be created the first time an account is put in it (see CMTY-012,
-CMTY-013), and each big region's MUST exist from the start, all of them Public communities with no creator. They MUST
-NOT be deleted by anyone. World MUST NOT be joined or left by hand; a place is joined and left as PLACE-005 says.
+World's community and each place's (see PLACE-001) MUST be created the first time an account is put in it (see CMTY-012,
+PLACE-003), all of them Public communities with no creator. They MUST NOT be deleted by anyone. World MUST NOT be joined
+or left by hand; a place is joined and left as PLACE-005 says.
 
 #### Scenario: the first player from a country
 - **GIVEN** no account has ever been in the Iceland community, so none exists

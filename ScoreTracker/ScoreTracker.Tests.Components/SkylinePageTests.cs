@@ -49,6 +49,7 @@ public sealed class SkylinePageTests : ComponentTestBase
     public SkylinePageTests()
     {
         Services.AddSingleton<IUiNotificationHub>(_hub);
+        Services.AddTheImport(Mock.Of<IImportCredentialClientStore>());
         TheMixInViewIs(MixEnum.Phoenix2);
         Answer<GetUserByIdQuery, User?>(asked => asked.UserId == Reno ? Player(Reno, "Reno", _isPublic) : null);
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => _played.GetValueOrDefault(asked.Mix)?.History ?? SessionHistory.Empty);
@@ -256,7 +257,11 @@ public sealed class SkylinePageTests : ComponentTestBase
     public void SomebodyWithoutASessionOnAnyMixHasDarkTowers(bool isTheirs, params string[] says)
     {
         Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
-        if (isTheirs) SignedInAs(Reno);
+        if (isTheirs)
+        {
+            SignedInAs(Reno);
+            TheMixInViewIs(MixEnum.Rise);
+        }
 
         var page = FirstResponse();
 

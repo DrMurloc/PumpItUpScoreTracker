@@ -304,6 +304,30 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSIMP-004")]
+    public async Task EverySavedTenSaysHowManyAreInAndHowManyThereAre()
+    {
+        var f = ArrangeImport(
+            officialScores: Enumerable.Range(0, 24).Select(_ => new OfficialRecordedScore(new ChartBuilder().Build(), 920000, PhoenixPlate.FairGame)).ToArray(),
+            existingScores: Array.Empty<RecordedPhoenixScore>());
+        var saga = BuildImportSaga(f);
+        var steps = new List<(string Status, ImportStep? Step, int Scores)>();
+        f.Mediator.Setup(m => m.Publish(It.IsAny<ImportStatusUpdatedEvent>(), It.IsAny<CancellationToken>()))
+            .Callback<ImportStatusUpdatedEvent, CancellationToken>((e, _) => steps.Add((e.Status, e.Step, e.Scores.Count())));
+
+        await saga.Handle(ImportCommand(), CancellationToken.None);
+
+        Assert.Equal(new (string, ImportStep?, int)[]
+        {
+            ("Importing your scores…", null, 0),
+            ("Saving chart result 10 of 24", ImportStep.Saving(10, 24), 10),
+            ("Saving chart result 20 of 24", ImportStep.Saving(20, 24), 10),
+            ("Saving chart result 24 of 24", ImportStep.Saving(24, 24), 4),
+            ("Charts finished saving", null, 0)
+        }, steps);
+    }
+
+    [Fact]
     [Trait("Verifies", "BATCH-009")]
     public async Task AnImportThatFailsAfterSavingAnnouncesWhatItSavedOnceAndStillFails()
     {

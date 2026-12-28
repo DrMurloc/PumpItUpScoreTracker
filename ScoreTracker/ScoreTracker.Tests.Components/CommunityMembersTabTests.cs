@@ -62,6 +62,21 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
         Join(Crew, _admin, CommunityRole.Admin, Now.AddDays(-400), CommunityPermission.ManageInviteLinks | CommunityPermission.ManageUsers);
     }
 
+    [Theory]
+    [InlineData(false, "Only members see who plays here.")]
+    [InlineData(true, "Nobody by that name.")]
+    [Trait("Verifies", "MEMBERS-004")]
+    public void WhereOnlyPrivatePlayersLiveTheRosterSaysWhoSeesThem(bool hasAGuest, string says)
+    {
+        var hidden = Player("PlayerHidden", 17_000, isPublic: false, country: "Greece");
+        Community("Greece", members: hasAGuest ? [hidden, Player("PlayerOne", 15_000, country: "Peru")] : [hidden]);
+
+        var page = OpenMembers("Greece");
+
+        Assert.Equal(says, Words(page.Find("[data-cm-nobody]")));
+        Assert.Equal(hasAGuest, page.Find("[data-cm-nobody]").HasAttribute("hidden"));
+    }
+
     private Guid ReadAs(string reader)
     {
         if (reader == "visitor") return default;
@@ -377,9 +392,9 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
     }
 
     [Theory]
-    [InlineData("Promote to Admin", "PlayerSix", "Could not promote this member.")]
-    [InlineData("Demote", "PlayerFour", "Could not demote this admin.")]
-    [InlineData("Unban", "PlayerSeven", "Could not unban this member.")]
+    [InlineData("Promote to Admin", "PlayerSix", "Communities: Could not promote this member.")]
+    [InlineData("Demote", "PlayerFour", "Communities: Could not demote this admin.")]
+    [InlineData("Unban", "PlayerSeven", "Communities: Could not unban this member.")]
     [InlineData("Unmute", "PlayerSix", "Could not lift the mute.")]
     [Trait("Verifies", "MEMBERS-017")]
     public async Task WhatIsRefusedSaysSoAndLeavesTheRowAsItWas(string act, string player, string words)
@@ -440,7 +455,7 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
         await ConfirmAsync(RowWith(page, "PlayerFour").QuerySelector(".piu-confirm")!);
 
         Assert.StartsWith("failed", RowWith(page, "PlayerFour").QuerySelector(".piu-confirm")!.GetAttribute("data-answer"));
-        Assert.Equal("Could not ban this member.", Words(RowWith(page, "PlayerFour").QuerySelector(".wrong")));
+        Assert.Equal("Communities: Could not ban this member.", Words(RowWith(page, "PlayerFour").QuerySelector(".wrong")));
         Assert.StartsWith("Communities: Admin", About(RowWith(page, "PlayerFour")));
     }
 
@@ -626,7 +641,7 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
         var privacies = page.FindAll("[data-cm-privacy] input");
         await privacies[2].ChangeAsync(new ChangeEventArgs { Value = privacies[2].GetAttribute("value") });
         Verify(new SetCommunityPrivacyCommand(Crew, CommunityPrivacyType.Private));
-        Assert.Contains("Could not change privacy.", Said());
+        Assert.Contains("Communities: Could not change privacy.", Said());
         Assert.Equal([false, true, false], page.FindAll("[data-cm-privacy] input").Select(box => box.HasAttribute("data-on")));
     }
 

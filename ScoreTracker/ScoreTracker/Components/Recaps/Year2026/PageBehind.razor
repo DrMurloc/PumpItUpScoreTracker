@@ -1,0 +1,39 @@
+@inherits ComponentBase
+<CascadingValue Value="Recap" IsFixed="true">
+    @switch (Recap.Behind)
+    {
+        case YourYearSheet.Sheet when Recap.Deck.Year is { } year:
+            <YourYearSheet Slide="year" />
+            break;
+        case YourTypeSheet.Sheet when Recap.Deck.Type is { } type:
+            <YourTypeSheet Slide="type" />
+            break;
+        case OnRiseSheet.Sheet when Recap.Deck.Rise is { } rise:
+            <OnRiseSheet Slide="rise" />
+            break;
+        case WorldFamousSheet.Sheet when Recap.Deck.InTheWorld is { } world:
+            <WorldFamousSheet Of="world" />
+            break;
+        case AnyDayNowSheet.Sheet when Recap.Deck.More?.Doors.OfType<MoreDoor.AnyDayNow>().FirstOrDefault() is { } almost:
+            <AnyDayNowSheet Of="almost" />
+            <PartsOfARow Of="[]" />
+            break;
+        default:
+            @if (Recap.Things.MostCommonFirst.FirstOrDefault(thing => ThingDoor.AddressOf(thing) == Recap.Behind) is { } thing)
+            {
+                <ThingSheet Of="thing" />
+                <PartsOfARow Of="Recap.EverybodyWith(thing).Append(Recap.Player).Distinct()" />
+            }
+            else if (Recap.EverybodySeen.FirstOrDefault(person => PersonDoor.AddressOf(person) == Recap.Behind) is { } person)
+            {
+                var page = new PersonsPage(Recap, person);
+                <PersonSheet Of="page" />
+                <PartsOfThePages Of="[page]" />
+            }
+            break;
+    }
+</CascadingValue>
+
+@code {
+    [Parameter] [EditorRequired] public OpenedRecap Recap { get; set; } = null!;
+}

@@ -36,7 +36,7 @@ MUST show "You can't post here right now." where the composer would be.
 | Viewer | Chips offered | May post to |
 |---|---|---|
 | a visitor who is not signed in | none: the tab reads Public alone, with no chips | nothing |
-| a signed-in player | `Public`, `Notes`, then each community they belong to other than World and the country communities | each chip |
+| a signed-in player | `Public`, `Notes`, then each community they belong to other than World and the places | each chip |
 | a player banned from a community | that community's chip is not offered | - |
 | a player muted in a community (see CMOD-014) | that community's chip | every chip but that community's |
 | a content-locked player (see ACCOUNT-017) | every chip | `Notes` alone |

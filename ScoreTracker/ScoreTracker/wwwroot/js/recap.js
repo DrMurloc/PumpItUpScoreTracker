@@ -6,6 +6,7 @@ const climbs = { ArrowDown: 1, ArrowUp: -1, ' ': 1, PageDown: 6, PageUp: -6 };
 const wheel = { at: 0, wentAt: 0, size: 0, most: 0, rises: 0, way: 0, isInside: false };
 const ready = new Set();
 const arrive = {};
+const asked = new Map();
 
 const goesOverAfter = 5_000;
 const asksAgainAfter = 15_000;
@@ -16,6 +17,7 @@ let isChoosing = false;
 let turning = 0;
 let climb = null;
 let picture = null;
+let lastChosen = null;
 
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
@@ -183,19 +185,52 @@ function built(kept) {
     return page.content;
 }
 
-function fill(place) {
+function fill(place, partsIn) {
+    if (!place.dataset.copy) return;
     const own = [...place.childNodes];
-    const parts = place.dataset.copy.split(' ').map(name => built(document.querySelector(`[data-part="${name}"]`)));
+    const parts = place.dataset.copy.split(' ').map(name => built(partsIn.querySelector(`[data-part="${name}"]`)));
     const times = Number(place.dataset.times) || parts.length;
     for (let i = 0; i < times; i++) place.append(parts[i % parts.length].cloneNode(true));
     place.querySelector('[data-own]')?.append(...own);
+    place.dataset.copy = '';
+}
+
+async function bring(address) {
+    const place = new URL(location.href);
+    place.searchParams.set('behind', address);
+    try {
+        const answer = await fetch(place);
+        if (!answer.ok) return false;
+        const came = document.createElement('template');
+        came.innerHTML = await answer.text();
+        const page = came.content.querySelector('[data-behind]');
+        if (!page) return false;
+        page.content.querySelectorAll('[data-copy]').forEach(copied => fill(copied, came.content));
+        waiting(address)?.remove();
+        document.body.append(page);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function ask(address) {
+    if (!asked.has(address)) asked.set(address, bring(address).finally(() => asked.delete(address)));
+    return asked.get(address);
+}
+
+async function askFrom(place, address) {
+    place.setAttribute('aria-busy', 'true');
+    const isThere = await ask(address);
+    place.removeAttribute('aria-busy');
+    return isThere;
 }
 
 function show(address) {
     const kept = waiting(address);
     if (!kept) return;
     const sheet = built(kept).firstElementChild;
-    sheet.querySelectorAll('[data-copy]').forEach(fill);
+    sheet.querySelectorAll('[data-copy]').forEach(place => fill(place, document));
     sheet.querySelectorAll('[data-own]').forEach((row, i) => row.parentElement.style.setProperty('--n', Math.min(i, 16)));
     const [, choice] = address.split('#');
     const chosen = choice && sheet.querySelector(`input[value="${choice}"]`);
@@ -213,11 +248,37 @@ function show(address) {
     void rest(sheet);
 }
 
-function openTheWantedSheets() {
+async function openTheWantedSheets() {
     const wanted = wantedSheets();
     const open = openSheets();
     open.slice(wanted.length).reverse().forEach(sheet => sheet.close());
-    wanted.slice(open.length).forEach(show);
+    for (const address of wanted.slice(open.length)) {
+        const before = history.state;
+        if (!waiting(address)) await ask(address);
+        if (history.state !== before) return;
+        show(address);
+    }
+}
+
+async function choose(door) {
+    const address = door.dataset.sheet;
+    const before = history.state;
+    lastChosen = address;
+    if (!waiting(address) && !await askFrom(door, address)) return;
+    if (history.state !== before || lastChosen !== address) return;
+    history.pushState({ sheets: [...wantedSheets(), address], from: slides[at].dataset.s, step: climb?.open }, '');
+    show(address);
+}
+
+async function showTheRest(button) {
+    const list = button.closest('[data-list]');
+    const place = [...button.closest('dialog').querySelectorAll('[data-list]')].indexOf(list);
+    if (list.hasAttribute('aria-busy') || !await askFrom(list, button.dataset.whole)) return;
+    const whole = built(waiting(button.dataset.whole)).querySelectorAll('[data-list]')[place];
+    if (!list.isConnected || !whole) return;
+    list.replaceWith(whole);
+    fit(whole);
+    whole.querySelector('[data-came]')?.focus({ preventScroll: true });
 }
 
 async function copy(words, button) {
@@ -510,17 +571,15 @@ addEventListener('keydown', e => {
 });
 
 document.addEventListener('click', e => {
-    const pressed = e.target.closest('[data-go="next"], [data-sheet], [data-close], [data-share], [data-again]');
+    const pressed = e.target.closest('[data-go="next"], [data-sheet], [data-close], [data-share], [data-again], [data-whole]');
     if (!pressed) return;
     pressed.closest('.wall li')?.classList.add('lit');
     if ('close' in pressed.dataset) pressed.closest('dialog').close();
     else if ('share' in pressed.dataset) void share(pressed);
     else if ('again' in pressed.dataset) again(pressed);
     else if ('go' in pressed.dataset) goTo(at + 1);
-    else if (waiting(pressed.dataset.sheet)) {
-        history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet], from: slides[at].dataset.s, step: climb?.open }, '');
-        show(pressed.dataset.sheet);
-    }
+    else if ('whole' in pressed.dataset) void showTheRest(pressed);
+    else void choose(pressed);
 });
 
 addEventListener('popstate', openTheWantedSheets);
@@ -611,7 +670,7 @@ observe('-49.5%', slide => {
 slides.filter(slide => slide.classList.contains('in')).forEach(rest);
 const cameFrom = slides.findIndex(slide => slide.dataset.s === history.state?.from);
 if (cameFrom > 0) goTo(cameFrom, true);
-openTheWantedSheets();
+void openTheWantedSheets();
 prepareTheRest();
 if ('asksAgain' in deck.dataset) {
     setInterval(askAgain, asksAgainAfter);

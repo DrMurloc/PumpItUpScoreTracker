@@ -43,7 +43,7 @@ rule (see CATALOG-002).
 
 | Way in | Phoenix, Phoenix 2 | Rise, Rise Arcade | XX and the older mixes |
 |---|---|---|---|
-| An official import: Import on the page, the Import Scores widget (see QUICKREC-006), the menu's import (see MENUIMP-002), or `POST api/phoenixScores/import` (Phoenix only, see IMPORT-019) | yes, on the page | no | no |
+| An official import: Import on the page, the player's own Sessions page (see SESSIMP-003), the Import Scores widget (see QUICKREC-006), the menu's import (see MENUIMP-002), or `POST api/phoenixScores/import` (Phoenix only, see IMPORT-019) | yes, on the page | no | no |
 | Import and check, and the deep scan, from the page's Score check (see CHECK-003) | yes, on the page | no | no |
 | The console script and its CSV, in "Manual import — console script + CSV" (see SHEET-001) | yes, on the page | no | no |
 | A spreadsheet of scores (see SHEET-001) | yes, on the page, in the same panel | yes, on the page | no |
@@ -168,6 +168,7 @@ their fields.
 | Where | Pressed |
 |---|---|
 | the Import Scores page | Import, Change Card, Remember my password on this device, Import and check, Deep scan (see CHECK-004) |
+| the player's own Sessions page (see SESSIMP-003) | Import |
 | the Import Scores widget (see QUICKREC-010) | Import |
 | the Import Scores widget's settings (see QUICKREC-014) | Store |
 | the menu's import (see MENUIMP-010) | Import Scores |
@@ -179,11 +180,12 @@ their fields.
 - **AND** nothing is imported
 
 ### Requirement: IMPORT-010 When an official import may start
-An official import MUST start only as the table says, whichever way it is started: Import on the page, the Import
-Scores widget (see QUICKREC-010), the menu's import (see MENUIMP-010), Import and check or the deep scan, or
-`POST api/phoenixScores/import`. A refused start MUST import nothing. A refused Import on the page MUST say what the
-table gives and MUST leave the page showing what it showed before the press - the last run's scores, or the line saying
-why it failed - with Import usable again; the Score check says its own (see CHECK-004).
+An official import MUST start only as the table says, whichever way it is started: Import on the page, the player's
+own Sessions page (see SESSIMP-003), the Import Scores widget (see QUICKREC-010), the menu's import (see MENUIMP-010),
+Import and check or the deep scan, or `POST api/phoenixScores/import`. A refused start MUST import nothing. A refused
+Import on the page MUST say what the table gives and MUST leave the page showing what it showed before the press - the
+last run's scores, or the line saying why it failed - with Import usable again; the Score check says its own (see
+CHECK-004).
 
 | When | A start | Import on the page says |
 |---|---|---|

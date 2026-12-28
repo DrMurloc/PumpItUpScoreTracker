@@ -39,7 +39,7 @@
         </Menu>
         @if (Acts.Contains(MemberAct.Ban))
         {
-            <ConfirmButton id="@Question" Question="@L["Ban {0} from {1}?", Here.User.Name, Answers.Group.Name]" Yes="@L["Ban"]" No="@L["Cancel"]" Error="@L["Could not ban this member."]" OnConfirm="() => OnAct.InvokeAsync(MemberAct.Ban)" />
+            <ConfirmButton id="@Question" Question="@L["Ban {0} from {1}?", Here.User.Name, Answers.Group.Name]" Yes="@L["Ban"]" No="@L["Cancel"]" Error="@L["Communities: Could not ban this member."]" OnConfirm="() => OnAct.InvokeAsync(MemberAct.Ban)" />
         }
     }
 </li>

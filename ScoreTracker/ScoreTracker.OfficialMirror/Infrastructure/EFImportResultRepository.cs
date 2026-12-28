@@ -134,6 +134,19 @@ internal sealed class EFImportResultRepository : IImportResultRepository
         return rows.Select(Map).ToArray();
     }
 
+    public async Task<ImportAttemptRecord?> GetLast(Guid userId, MixEnum mix,
+        CancellationToken cancellationToken = default)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var row = await database.Set<ImportResultEntity>()
+            .Where(r => r.UserId == userId && r.MixId == mixId)
+            .OrderByDescending(r => r.StartedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return row == null ? null : Map(row);
+    }
+
     private static ImportAttemptRecord Map(ImportResultEntity r)
     {
         return new ImportAttemptRecord(

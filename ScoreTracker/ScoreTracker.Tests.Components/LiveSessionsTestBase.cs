@@ -19,6 +19,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Components.SessionsPage;
+using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.UiNotifications;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
@@ -32,6 +33,7 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
     protected LiveSessionsTestBase()
     {
         Services.AddSingleton<IUiNotificationHub>(Hub);
+        Services.AddTheImport(Device.Object);
         ComponentFactories.AddStub<ChartDetailsDialog>();
         ComponentFactories.AddStub<ScoreBreakdownDialog>();
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(() => Nights.Mix);
@@ -54,6 +56,8 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
     }
 
     protected UiNotificationHub Hub { get; } = new();
+
+    protected Mock<IImportCredentialClientStore> Device { get; } = new();
 
     protected Dictionary<string, string> Settings { get; } = [];
 
