@@ -4,12 +4,14 @@ namespace ScoreTracker.Randomizer.Contracts
 {
     [ExcludeFromCodeCoverage]
     public sealed record DrawDto(Guid Id, Guid Slug, MixEnum Mix, Guid? TournamentId,
-        IReadOnlyList<DrawCardDto> Cards, string? Name = null)
+        IReadOnlyList<DrawCardDto> Cards, string? Name = null, DrawPlan? Plan = null, string? WhosPlaying = null,
+        DateTimeOffset? DoneAt = null)
     {
     }
 
     [ExcludeFromCodeCoverage]
-    public sealed record DrawCardDto(Guid PullId, Guid ChartId, int Order, DrawCardState State)
+    public sealed record DrawCardDto(Guid PullId, Guid ChartId, int Order, DrawCardState State, int? Bucket = null,
+        bool IsKept = false)
     {
     }
 }

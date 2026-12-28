@@ -4,6 +4,15 @@ namespace ScoreTracker.Randomizer.Contracts
     {
         None,
         Protected,
-        Vetoed
+        Vetoed,
+        Cleared
+    }
+
+    public static class DrawCardStates
+    {
+        public static bool IsVetoed(this DrawCardState state)
+        {
+            return state is DrawCardState.Vetoed or DrawCardState.Cleared;
+        }
     }
 }

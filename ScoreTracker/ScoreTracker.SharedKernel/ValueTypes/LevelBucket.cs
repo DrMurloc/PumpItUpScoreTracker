@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Collections.Concurrent;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using ScoreTracker.SharedKernel.Enums;
@@ -16,7 +17,7 @@ public readonly struct LevelBucket : IComparable<LevelBucket>
 
 
     private static readonly IDictionary<string, ISet<(ChartType, DifficultyLevel)>> CachedParses =
-        new Dictionary<string, ISet<(ChartType, DifficultyLevel)>>();
+        new ConcurrentDictionary<string, ISet<(ChartType, DifficultyLevel)>>();
 
     private static ISet<(ChartType, DifficultyLevel)> getDifficulties(string name)
     {

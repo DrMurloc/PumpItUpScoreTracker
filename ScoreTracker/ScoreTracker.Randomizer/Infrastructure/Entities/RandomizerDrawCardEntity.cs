@@ -14,5 +14,9 @@ namespace ScoreTracker.Randomizer.Infrastructure.Entities
         public int Order { get; set; }
 
         [Required] public string State { get; set; } = nameof(Contracts.DrawCardState.None);
+
+        public int? Bucket { get; set; }
+
+        public bool? IsKept { get; set; }
     }
 }

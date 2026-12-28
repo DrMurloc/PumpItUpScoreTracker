@@ -1,0 +1,202 @@
+using MediatR;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Randomizer.Contracts;
+using ScoreTracker.Randomizer.Contracts.Queries;
+using ScoreTracker.Randomizer.Domain;
+using ScoreTracker.SharedKernel.Enums;
+
+namespace ScoreTracker.Randomizer.Application
+{
+    internal sealed class DealSaga(IMediator mediator, ICurrentUserAccessor currentUser, IRandomNumberGenerator random,
+        IChartScoringLevelRepository scoringLevels) :
+        IRequestHandler<DealDrawQuery, OpenDraw>,
+        IRequestHandler<DealCardQuery, DealtCard?>,
+        IRequestHandler<GetNextDealQuery, NextDeal>,
+        IRequestHandler<GetPlanFromSettingsQuery, DrawPlan>,
+        IRequestHandler<GetDrawWithPlanQuery, DrawDto>
+    {
+        private readonly Dealer _dealer = new(random);
+
+        private Guid? Player => currentUser.IsLoggedIn ? currentUser.User.Id : null;
+
+        public async Task<OpenDraw> Handle(DealDrawQuery request, CancellationToken cancellationToken)
+        {
+            var found = await Find(request.Draw, cancellationToken);
+            return CanBeRead(found) ? _dealer.Deal(await Lay(request.Draw, found, cancellationToken)) : request.Draw;
+        }
+
+        public async Task<DealtCard?> Handle(DealCardQuery request, CancellationToken cancellationToken)
+        {
+            var found = await Find(request.Draw, cancellationToken);
+            return CanBeRead(found)
+                ? _dealer.DealOne(await Lay(request.Draw, found, cancellationToken), request.Bucket, request.Place,
+                    request.InPlaceOf)
+                : null;
+        }
+
+        public async Task<NextDeal> Handle(GetNextDealQuery request, CancellationToken cancellationToken)
+        {
+            var found = await Find(request.Draw, cancellationToken);
+            if (!CanBeRead(found))
+                return new NextDeal(request.Draw.Plan.Buckets.Zip(found, (bucket, charts) =>
+                    new NextOfBucket(bucket.Number, charts.Charts?.Count ?? 0, 0, 0)
+                    {
+                        Mistake = charts.Mistake, Levels = charts.Levels ?? []
+                    }).ToArray(), false, []);
+
+            var table = await Lay(request.Draw, found, cancellationToken);
+            var survey = table.Look();
+            var comes = survey.Comes.ToDictionary(part => part.Number, part => part.Can);
+            var buckets = new List<NextOfBucket>();
+            foreach (var part in survey.Parts)
+                buckets.Add(await Say(table, part, comes.GetValueOrDefault(part.Number), cancellationToken));
+            return new NextDeal(buckets, survey.IsTheWholeDraw, _dealer.FaceDown(table, survey));
+        }
+
+        public Task<DrawPlan> Handle(GetPlanFromSettingsQuery request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(OldSettings.ToPlan(request.Settings));
+        }
+
+        public async Task<DrawDto> Handle(GetDrawWithPlanQuery request, CancellationToken cancellationToken)
+        {
+            var plan = OldSettings.ToPlan(request.Remembered ?? new RandomSettings());
+            var found = await Find(new OpenDraw(request.Draw.Mix, plan, []), cancellationToken);
+            var piles = plan.Buckets.Zip(found, PileOf).ToArray();
+            return DrawWithPlan.Of(request.Draw, plan.Of(piles.Select(pile => pile.Bucket)), piles);
+        }
+
+        private static bool CanBeRead(IEnumerable<FoundCharts> found)
+        {
+            return found.All(charts => charts.Charts != null);
+        }
+
+        private static Pile PileOf(DrawBucket bucket, FoundCharts found)
+        {
+            return found.Charts == null
+                ? new Pile(bucket, [], [])
+                : new Pile(bucket.Asking(found.Filter!, found.Levels!), found.Charts, found.Levels!);
+        }
+
+        private async Task<FoundCharts> Find(MixEnum mix, string filter, CancellationToken cancellationToken)
+        {
+            return await mediator.Send(new FindChartsQuery(mix, filter, Player), cancellationToken);
+        }
+
+        private async Task<IReadOnlyList<FoundCharts>> Find(OpenDraw draw, CancellationToken cancellationToken)
+        {
+            var found = new List<FoundCharts>();
+            foreach (var bucket in draw.Plan.Buckets) found.Add(await Find(draw.Mix, bucket.Filter, cancellationToken));
+            return found;
+        }
+
+        private async Task<DrawTable> Lay(OpenDraw draw, IReadOnlyList<FoundCharts> found,
+            CancellationToken cancellationToken)
+        {
+            var piles = draw.Plan.Buckets.Zip(found, PileOf).ToArray();
+            var charts = (await Find(draw.Mix, "", cancellationToken)).Charts!.ToDictionary(chart => chart.Id);
+            var fromSomethingElse = new HashSet<Guid>();
+            foreach (var pile in piles)
+                fromSomethingElse.UnionWith(await DealtFromSomethingElse(draw, pile.Bucket, cancellationToken));
+            var hasItsCoOpsInOrder = draw.Plan.Order != DrawOrder.Shuffled &&
+                                     piles.Any(pile => pile.Charts.Any(chart => chart.Type == ChartType.CoOp));
+            return new DrawTable(draw, charts, piles, fromSomethingElse, hasItsCoOpsInOrder
+                ? await scoringLevels.GetScoringLevels(draw.Mix, cancellationToken)
+                : new Dictionary<Guid, double>());
+        }
+
+        private async Task<IReadOnlyCollection<Guid>> DealtFromSomethingElse(OpenDraw draw, DrawBucket bucket,
+            CancellationToken cancellationToken)
+        {
+            var other = new List<Guid>();
+            foreach (var dealt in draw.Cards.Where(card => card.Bucket == bucket.Number)
+                         .GroupBy(card => (card.From!.Filter, HasTheseOdds: card.From.HasTheOddsOf(bucket))))
+                if (!dealt.Key.HasTheseOdds || (dealt.Key.Filter != bucket.Filter &&
+                                                await WhatItAsks(draw.Mix, dealt.Key.Filter, cancellationToken) !=
+                                                await WhatItAsks(draw.Mix, bucket.Filter, cancellationToken)))
+                    other.AddRange(dealt.Select(card => card.Id));
+            return other;
+        }
+
+        private async Task<string> WhatItAsks(MixEnum mix, string filter, CancellationToken cancellationToken)
+        {
+            return FilterSense.Of(await mediator.Send(new GetPqlHelpQuery(mix, Player, filter), cancellationToken));
+        }
+
+        private async Task<NextOfBucket> Say(DrawTable table, PartOfTheDraw part, int comes,
+            CancellationToken cancellationToken)
+        {
+            var (bucket, pile) = (part.Pile.Bucket, part.Pile);
+            var missing = part.Due - part.Can;
+            var noneLeft = part.Open?.Except(part.Ready).ToArray() ?? [];
+            var next = new NextOfBucket(part.Number, pile.Charts.Count, comes, missing)
+            {
+                Levels = pile.Levels,
+                LevelsWithNoneLeft = noneLeft,
+                LevelsWithoutAChart = noneLeft.Where(level => !pile.At(level).Any()).ToArray(),
+                StepsBack = part.Back.Select(card => card.Id).ToArray(),
+                OnTop = part.OnTop.Select(card => card.Id).ToArray()
+            };
+            if (missing == 0) return next;
+
+            var ways = new List<(HelpfulChange Change, int Missing)>();
+            foreach (var way in await WaysOut(table.Draw.Mix, pile, noneLeft, cancellationToken))
+            {
+                var found = await Find(table.Draw.Mix, way.Filter, cancellationToken);
+                if (found.Charts is not { Count: > 0 } charts) continue;
+                var other = PileOf(bucket, found);
+                var then = table.With(other, await DealtFromSomethingElse(table.Draw, other.Bucket, cancellationToken))
+                    .PartOf(part.Number);
+                ways.Add((way with { Charts = charts.Count, Levels = found.Levels! }, then.Due - then.Can));
+            }
+
+            var enough = ways.Where(way => way.Missing == 0).ToArray();
+            var wouldDo = bucket.Cards - missing;
+            return next with
+            {
+                WouldHelp = (enough.Length > 0 ? enough : ways.Where(way => way.Missing < missing))
+                .Select(way => way.Change).ToArray(),
+                OneIsEnough = enough.Length > 0,
+                CardsThatWouldDo = !bucket.OneEach && pile.Charts.Count > 0 && wouldDo > 0 ? wouldDo : null
+            };
+        }
+
+        private async Task<IReadOnlyList<HelpfulChange>> WaysOut(MixEnum mix, Pile pile,
+            IReadOnlyList<FilterLevel> noneLeft, CancellationToken cancellationToken)
+        {
+            var filter = pile.Bucket.Filter;
+            var help = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter), cancellationToken);
+            var ways = help.Conditions
+                .Where(condition => pile.Levels.Count == 0 || !FilterSense.IsAboutLevels(condition.Means))
+                .Select(condition => new HelpfulChange(HelpfulChangeKind.WithoutACondition, condition.Without, 0, [],
+                    condition)).ToList();
+            if (noneLeft.Count > 0 && noneLeft.Count < pile.Levels.Count)
+                ways.Add(await WithLevels(HelpfulChangeKind.WithoutLevels, pile.Levels.Except(noneLeft).ToArray()));
+            if (pile.Levels.Count > 0 && !pile.Bucket.OneEach)
+                ways.Add(await WithLevels(HelpfulChangeKind.WithMoreLevels,
+                    OneMoreAtEachEnd(help.Levels.Select(level => level.Level).ToArray(), pile.Levels)));
+            return ways;
+
+            async Task<HelpfulChange> WithLevels(HelpfulChangeKind kind, IReadOnlyList<FilterLevel> levels)
+            {
+                var changed = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter) { Levels = levels },
+                    cancellationToken);
+                return new HelpfulChange(kind, changed.Text, 0, levels);
+            }
+        }
+
+        private static IReadOnlyList<FilterLevel> OneMoreAtEachEnd(IReadOnlyList<FilterLevel> all,
+            IReadOnlyList<FilterLevel> levels)
+        {
+            return all.Where((level, i) => levels.Contains(level) || IsNextTo(i, i - 1) || IsNextTo(i, i + 1)).ToArray();
+
+            bool IsNextTo(int one, int other)
+            {
+                return other >= 0 && other < all.Count && all[one].Side == all[other].Side && levels.Contains(all[other]);
+            }
+        }
+    }
+}

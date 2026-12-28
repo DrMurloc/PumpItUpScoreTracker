@@ -3967,11 +3967,17 @@ namespace ScoreTracker.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("Bucket")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("ChartId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("DrawId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("IsKept")
+                        .HasColumnType("bit");
 
                     b.Property<int>("Order")
                         .HasColumnType("int");
@@ -3996,11 +4002,17 @@ namespace ScoreTracker.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Mix")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Plan")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("Slug")
@@ -4014,6 +4026,10 @@ namespace ScoreTracker.Data.Migrations
 
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("WhosPlaying")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.HasKey("Id");
 
@@ -4049,6 +4065,9 @@ namespace ScoreTracker.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("Plan")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("TournamentId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4080,6 +4099,9 @@ namespace ScoreTracker.Data.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Plan")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("ShareToken")
                         .HasColumnType("uniqueidentifier");

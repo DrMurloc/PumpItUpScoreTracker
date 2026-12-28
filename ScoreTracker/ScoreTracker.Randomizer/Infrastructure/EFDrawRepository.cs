@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
@@ -40,6 +42,9 @@ namespace ScoreTracker.Randomizer.Infrastructure
             }
 
             draw.Mix = mix.ToString();
+            draw.Plan = null;
+            draw.Name = null;
+            draw.WhosPlaying = null;
             draw.UpdatedAt = clock.Now;
             await AddCards(database, draw.Id, chartIds, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
@@ -78,6 +83,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
                 .Where(c => c.DrawId == drawId).ToArrayAsync(cancellationToken);
             database.Set<RandomizerDrawCardEntity>().RemoveRange(oldCards);
             draw.Mix = mix.ToString();
+            draw.Plan = null;
             draw.UpdatedAt = clock.Now;
             await AddCards(database, drawId, chartIds, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
@@ -114,7 +120,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var cards = await database.Set<RandomizerDrawCardEntity>()
                 .Where(c => c.DrawId == drawId).ToArrayAsync(cancellationToken);
-            var vetoed = cards.Where(c => c.State == nameof(DrawCardState.Vetoed)).ToArray();
+            var vetoed = cards.Where(c => StateOf(c).IsVetoed()).ToArray();
             database.Set<RandomizerDrawCardEntity>().RemoveRange(vetoed);
             var order = 1;
             foreach (var card in cards.Except(vetoed).OrderBy(c => c.Order)) card.Order = order++;
@@ -143,6 +149,72 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await database.SaveChangesAsync(cancellationToken);
             return await Load(database, drawId, cancellationToken)
                    ?? throw new InvalidOperationException("Draw vanished while adding a chart.");
+        }
+
+        public async Task<DrawDto> Keep(Guid userId, OpenDraw draw, string? name, string? whosPlaying,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            var (mix, plan, now) = (draw.Mix.ToString(), PlanJson.Write(draw.Plan), clock.Now);
+            var cards = JsonSerializer.Serialize(draw.Cards.Select((card, i) => new
+            {
+                PullId = card.Id, card.ChartId, Order = i + 1, State = card.State.ToString(), card.Bucket, card.IsKept
+            }));
+            await database.Database.ExecuteSqlAsync($"""
+                SET XACT_ABORT ON;
+                BEGIN TRANSACTION;
+
+                UPDATE scores.RandomizerDraw WITH (UPDLOCK, SERIALIZABLE)
+                SET Mix = {mix}, [Plan] = {plan}, Name = {name}, WhosPlaying = {whosPlaying}, UpdatedAt = {now}
+                WHERE UserId = {userId};
+                IF @@ROWCOUNT = 0
+                    INSERT INTO scores.RandomizerDraw (Id, UserId, Slug, Mix, [Plan], Name, WhosPlaying, CreatedAt, UpdatedAt)
+                    VALUES (NEWID(), {userId}, NEWID(), {mix}, {plan}, {name}, {whosPlaying}, {now}, {now});
+
+                DECLARE @draw uniqueidentifier = (SELECT Id FROM scores.RandomizerDraw WHERE UserId = {userId});
+                DECLARE @cards TABLE (PullId uniqueidentifier PRIMARY KEY, ChartId uniqueidentifier, [Order] int,
+                    State nvarchar(20), Bucket int, IsKept bit);
+                INSERT INTO @cards SELECT * FROM OPENJSON({cards}) WITH (PullId uniqueidentifier, ChartId uniqueidentifier,
+                    [Order] int, State nvarchar(20), Bucket int, IsKept bit);
+
+                DELETE FROM scores.RandomizerDrawCard
+                WHERE DrawId = @draw AND PullId NOT IN (SELECT PullId FROM @cards);
+                UPDATE card SET [Order] = new.[Order], State = new.State, Bucket = new.Bucket, IsKept = new.IsKept
+                FROM scores.RandomizerDrawCard card JOIN @cards new ON new.PullId = card.PullId
+                WHERE card.DrawId = @draw AND EXISTS (SELECT card.[Order], card.State, card.Bucket, card.IsKept
+                    EXCEPT SELECT new.[Order], new.State, new.Bucket, new.IsKept);
+                INSERT INTO scores.RandomizerDrawCard (PullId, DrawId, ChartId, [Order], State, Bucket, IsKept)
+                SELECT PullId, @draw, ChartId, [Order], State, Bucket, IsKept FROM @cards new
+                WHERE NOT EXISTS (SELECT 1 FROM scores.RandomizerDrawCard WHERE DrawId = @draw AND PullId = new.PullId);
+
+                COMMIT;
+                """, cancellationToken);
+            return await Load(database, d => d.UserId == userId, cancellationToken)
+                   ?? throw new InvalidOperationException("Draw vanished while it was kept.");
+        }
+
+        public async Task Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            var states = JsonSerializer.Serialize(marks.Select(mark => new
+            {
+                PullId = mark.Key, State = mark.Value.ToString()
+            }));
+            await database.Database.ExecuteSqlAsync($"""
+                UPDATE card SET State = mark.State
+                FROM scores.RandomizerDrawCard card
+                JOIN OPENJSON({states}) WITH (PullId uniqueidentifier, State nvarchar(20)) mark ON mark.PullId = card.PullId
+                WHERE card.DrawId = {drawId};
+                IF @@ROWCOUNT > 0 UPDATE scores.RandomizerDraw SET UpdatedAt = {clock.Now} WHERE Id = {drawId};
+                """, cancellationToken);
+        }
+
+        public async Task<DrawOwner?> GetOwner(Guid drawId, CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            return await database.Set<RandomizerDrawEntity>().Where(d => d.Id == drawId)
+                .Select(d => new DrawOwner(d.Slug, d.UserId, d.TournamentId)).FirstOrDefaultAsync(cancellationToken);
         }
 
         public async Task<DrawDto?> GetDraw(Guid drawId, CancellationToken cancellationToken)
@@ -235,23 +307,33 @@ namespace ScoreTracker.Randomizer.Infrastructure
             if (draw != null) draw.UpdatedAt = clock.Now;
         }
 
-        private static async Task<DrawDto?> Load(ChartAttemptDbContext database, Guid drawId,
+        private static DrawCardState StateOf(RandomizerDrawCardEntity card)
+        {
+            return Enum.TryParse<DrawCardState>(card.State, out var state) ? state : DrawCardState.None;
+        }
+
+        private static Task<DrawDto?> Load(ChartAttemptDbContext database, Guid drawId,
             CancellationToken cancellationToken)
         {
-            var draw = await database.Set<RandomizerDrawEntity>()
-                .FirstOrDefaultAsync(d => d.Id == drawId, cancellationToken);
+            return Load(database, d => d.Id == drawId, cancellationToken);
+        }
+
+        private static async Task<DrawDto?> Load(ChartAttemptDbContext database,
+            Expression<Func<RandomizerDrawEntity, bool>> which, CancellationToken cancellationToken)
+        {
+            var draw = await database.Set<RandomizerDrawEntity>().FirstOrDefaultAsync(which, cancellationToken);
             if (draw == null) return null;
 
             var cards = await database.Set<RandomizerDrawCardEntity>()
-                .Where(c => c.DrawId == drawId)
+                .Where(c => c.DrawId == draw.Id)
                 .OrderBy(c => c.Order)
                 .ToArrayAsync(cancellationToken);
             return new DrawDto(draw.Id, draw.Slug,
                 Enum.TryParse<MixEnum>(draw.Mix, out var mix) ? mix : MixEnum.Phoenix,
                 draw.TournamentId,
-                cards.Select(c => new DrawCardDto(c.PullId, c.ChartId, c.Order,
-                    Enum.TryParse<DrawCardState>(c.State, out var state) ? state : DrawCardState.None)).ToArray(),
-                draw.Name);
+                cards.Select(c => new DrawCardDto(c.PullId, c.ChartId, c.Order, StateOf(c), c.Bucket, c.IsKept == true))
+                    .ToArray(),
+                draw.Name, PlanJson.Read(draw.Plan), draw.WhosPlaying, draw.DoneAt);
         }
     }
 }

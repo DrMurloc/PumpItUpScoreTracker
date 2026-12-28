@@ -18,5 +18,7 @@ namespace ScoreTracker.Randomizer.Infrastructure.Entities
         [Required] public string Mix { get; set; } = "Phoenix";
 
         public Guid? ShareToken { get; set; }
+
+        public string? Plan { get; set; }
     }
 }
