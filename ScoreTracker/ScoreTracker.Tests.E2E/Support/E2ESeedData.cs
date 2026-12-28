@@ -554,6 +554,17 @@ public sealed class E2ESeedData
         return link;
     }
 
+    public async Task SeedMatchAsync(Guid tournamentId, string name, IEnumerable<Guid> charts, DateTimeOffset drawn, CancellationToken cancellationToken = default)
+    {
+        var match = Guid.NewGuid();
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[RandomizerDraw] ([Id], [TournamentId], [Slug], [Mix], [Name], [CreatedAt], [UpdatedAt]) VALUES ({match}, {tournamentId}, {Guid.NewGuid()}, {nameof(MixEnum.Phoenix2)}, {name}, {drawn}, {drawn})", cancellationToken);
+        foreach (var (chart, place) in charts.Select((chart, i) => (chart, i + 1)))
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[RandomizerDrawCard] ([PullId], [DrawId], [ChartId], [Order], [State]) VALUES ({Guid.NewGuid()}, {match}, {chart}, {place}, {"None"})", cancellationToken);
+    }
+
     public async Task SeedRoundAsync(Guid tournamentId, string name, int level, int cards, CancellationToken cancellationToken = default)
     {
         var settings = new RandomSettings { Count = cards };

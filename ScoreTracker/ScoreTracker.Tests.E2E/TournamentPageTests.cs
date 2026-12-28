@@ -20,6 +20,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
     private const string Undo = ".piu-toast button:has-text('Undo')";
     private const string ThePage = "html[data-rz] .rz-tour :is(.rz-on, .rz-none)";
 
+    private readonly List<Guid> _charts = [];
     private readonly List<IBrowserContext> _open = [];
     private Guid _assistant;
     private Guid _tournament;
@@ -31,7 +32,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await fixture.ResetDatabaseAsync();
         foreach (var song in new[] { "Alba", "Brisa", "Cielo", "Duna", "Estrella", "Fuego", "Gota" })
         foreach (var level in new[] { 18, 20 })
-            await fixture.Seed.SeedPhoenix2ChartAsync($"{song} {level}", level, "Single");
+            _charts.Add(await fixture.Seed.SeedPhoenix2ChartAsync($"{song} {level}", level, "Single"));
         await fixture.Seed.SeedToggleAsync(nameof(FeatureToggle.Randomizer), nameof(FeatureState.Live));
         _assistant = await fixture.Seed.SeedUserAsync("PlayerTwo");
         _tournament = await fixture.Seed.SeedTournamentAsync("Bumble Bee Brawl");
@@ -166,6 +167,30 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(phone.Locator(".rz-bar button:has-text('Restore')")).ToBeVisibleAsync();
         await Expect(phone).ToHaveURLAsync(new Regex("/Match/[0-9a-f-]+$"));
         await Expect(phone.Locator(".sh-slots")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "TDRAW-021")]
+    public async Task WhoeverGoesBackToAllTheMatchesFindsThemWhereTheyWere()
+    {
+        foreach (var match in Enumerable.Range(1, 9))
+            await fixture.Seed.SeedMatchAsync(_tournament, $"Pools #{match}", _charts.Take(5), DateTimeOffset.UtcNow.AddMinutes(-match));
+        var page = await OpenAsync(390, 844, isStaff: true);
+        await page.EvaluateAsync("scrollTo(0, 300)");
+        await PressAsync(page, "button:has-text('New match')");
+        var place = await page.EvaluateAsync<int>("Math.round(scrollY)");
+        Assert.InRange(place, 100, 2000);
+        await PressAsync(page, "#rz-new button.title:has-text('Pools')");
+        await Expect(page.Locator(Large)).ToHaveCountAsync(1);
+        await page.WaitForFunctionAsync("scrollY === 0");
+
+        await PressAsync(page, "button:has-text('Protect and veto')");
+        await PressAsync(page, ".rz-modes label:has-text('Veto')");
+        await PressAsync(page, ".rz-now .which button");
+        await PressAsync(page, $"{Large} .rz-open");
+
+        await Expect(page.Locator(Match)).ToHaveCountAsync(10);
+        await page.WaitForFunctionAsync("place => Math.round(scrollY) === place", place);
     }
 
     [Fact]

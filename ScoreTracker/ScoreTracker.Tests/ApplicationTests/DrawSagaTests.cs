@@ -391,6 +391,7 @@ public sealed class DrawSagaTests
 
     [Fact]
     [Trait("Verifies", "RAND-012")]
+    [Trait("Verifies", "TDRAW-002")]
     public async Task OnlyStaffMarkTheCardsOfAMatch()
     {
         LogIn();

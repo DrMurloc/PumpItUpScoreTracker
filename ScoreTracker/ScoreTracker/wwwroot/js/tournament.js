@@ -40,7 +40,7 @@ export function open(page, dotnet, at) {
   const clock = setInterval(due, A_MINUTE); on(ends.signal, 'abort', () => clearInterval(clock)); on(document, 'visibilitychange', look); on(document, 'components-reconnect-state-changed', e => { if (e.detail?.state === 'hide') due(); }, { capture: true });
   for (const type of ['touchstart', 'touchend', 'touchcancel']) on(document, type, e => { isTouched = e.touches.length > 0; look(); }, { capture: true, passive: true });
 
-  on(document, 'click', () => { if (list()?.dataset.large === undefined) down = scrollY; }, { capture: true });
+  on(document, 'click', () => { const all = list(); if (all && all.dataset.large === undefined) down = scrollY; }, { capture: true });
   const isOver = () => document.querySelector('dialog[open], .mud-dialog, [popover]:popover-open:not([popover=manual])') !== null; let wasOver = false; on(document, 'keydown', () => { wasOver = isOver(); }, { capture: true });
   on(document, 'keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !wasOver && !home.hidden) tell('Shut'); });
   on(document, 'openchanged', e => { if (e.target.id === 'rz-new' && e.detail.open && root.dataset.rz === 'desk') e.target.querySelector('input').focus(); });
