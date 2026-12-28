@@ -264,6 +264,9 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         var landing = await _piuGame.GetPlayData(mix, client, CensusBuckets.All, cancellationToken);
         var buckets = new Dictionary<string, CensusBucket>(StringComparer.Ordinal);
         var offered = CensusBuckets.Partitioning(landing.Buckets);
+        if (offered.Count > 0)
+            await Status(userId, mix, "Reading your play data", cancellationToken,
+                ImportStep.Counting(1, offered.Count));
 
         var read = 0;
         foreach (var bucket in offered)
@@ -271,7 +274,8 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             var page = await _piuGame.GetPlayData(mix, client, bucket, cancellationToken);
             buckets[bucket] = new CensusBucket(bucket, page.Passes, page.GradeCounts, page.PlateCounts,
                 page.CatalogTotal);
-            await Status(userId, mix, $"Reading your play data ({++read} of {offered.Count})", cancellationToken);
+            await Status(userId, mix, $"Reading your play data ({++read} of {offered.Count})", cancellationToken,
+                ImportStep.Counting(Math.Min(read + 1, offered.Count), offered.Count));
         }
 
         await AddSubTenResidual(mix, client, landing, buckets, cancellationToken);
@@ -314,13 +318,18 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
 
         var client = _piuGame.ClientForSid(mix, sid);
         var cards = new List<PiuGameGetBestScoresResult.ScoreDto>();
+        var pagesRead = 0;
 
         foreach (var bucket in buckets)
         {
             var seen = new HashSet<(string, ChartType, int, int, DateTimeOffset?)>();
             for (var page = 1; page <= MaxRepairPagesPerBucket; page++)
             {
-                await Status(userId, mix, PageStatus(bucket, page), cancellationToken);
+                pagesRead++;
+                await Status(userId, mix, PageStatus(bucket, page), cancellationToken,
+                    bucket == CensusBuckets.All
+                        ? ImportStep.ReadingEveryPage(pagesRead)
+                        : ImportStep.Reading(pagesRead));
                 var result = await _piuGame.GetBestScores(mix, client, page, cancellationToken, bucket);
                 var added = 0;
                 foreach (var card in result.Scores)
@@ -364,10 +373,11 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         buckets[CensusBuckets.SubTen] = CensusBucket.Empty(CensusBuckets.SubTen) with { Passes = residual };
     }
 
-    private Task Status(Guid userId, MixEnum mix, string status, CancellationToken cancellationToken)
+    private Task Status(Guid userId, MixEnum mix, string status, CancellationToken cancellationToken,
+        ImportStep? step = null)
     {
         return _mediator.Publish(
-            new ImportStatusUpdatedEvent(userId, status, Array.Empty<RecordedPhoenixScore>(), mix),
+            new ImportStatusUpdatedEvent(userId, status, Array.Empty<RecordedPhoenixScore>(), mix, step),
             cancellationToken);
     }
 

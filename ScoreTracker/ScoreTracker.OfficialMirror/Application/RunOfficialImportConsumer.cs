@@ -59,7 +59,8 @@ internal sealed class RunOfficialImportConsumer : IConsumer<RunOfficialImportCom
                 {
                     saved = 0;
                     await _mediator.Publish(new ImportStatusErrorEvent(message.UserId,
-                            "Another deep scan is running — try again in a few minutes", message.Mix),
+                            "Another deep scan is running — try again in a few minutes", message.Mix,
+                            ImportFailure.NoRoomForADeepScan),
                         context.CancellationToken);
                     return;
                 }

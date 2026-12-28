@@ -333,7 +333,8 @@ public sealed class RunOfficialImportConsumerTests
         mediator.Verify(m => m.Send(It.IsAny<ExecuteImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
         results.Verify(r => r.AttachSession(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
-        mediator.Verify(m => m.Publish(It.Is<ImportStatusErrorEvent>(e => e.UserId == userId),
+        mediator.Verify(m => m.Publish(It.Is<ImportStatusErrorEvent>(e =>
+                e.UserId == userId && e.Failure == ImportFailure.NoRoomForADeepScan),
             It.IsAny<CancellationToken>()), Times.Once);
         results.Verify(r => r.Close(It.IsAny<Guid>(), Now, ImportOutcome.Completed, 0,
             It.IsAny<CancellationToken>()), Times.Once);

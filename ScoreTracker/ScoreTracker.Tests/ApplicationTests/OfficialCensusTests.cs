@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using ScoreTracker.Domain.Events;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
@@ -17,6 +18,7 @@ using ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
@@ -198,6 +200,54 @@ public sealed class OfficialCensusTests
         return buckets;
     }
 
+    [Fact]
+    [Trait("Verifies", "CHECK-014")]
+    public async Task CountingSaysWhichLevelItReadsAndOfHowMany()
+    {
+        var mediator = new Mock<IMediator>();
+        var api = Api(MixEnum.Phoenix2, Buckets("", "17", "18", "coop"), passes: new Dictionary<string, int>());
+
+        await Client(api, mediator).GetOfficialCensus(MixEnum.Phoenix2, UserId, "sid", CancellationToken.None);
+
+        Assert.Equal(new[] { (0, 0), (1, 3), (2, 3), (3, 3), (3, 3) },
+            StepsIn(mediator).Select(step => (step?.Level ?? 0, step?.Levels ?? 0)));
+    }
+
+    [Theory]
+    [InlineData(true, "17", "18")]
+    [InlineData(false, "")]
+    [Trait("Verifies", "CHECK-014")]
+    public async Task ReadingOnSaysThePageCountedOverEveryLevel(bool isARepair, params string[] levels)
+    {
+        var mediator = new Mock<IMediator>();
+        var api = Api(MixEnum.Phoenix2, levels, passes: new Dictionary<string, int>());
+        api.Setup(a => a.GetBestScores(MixEnum.Phoenix2, It.IsAny<HttpClient>(), It.IsAny<int>(),
+                It.IsAny<CancellationToken>(), It.IsAny<string?>()))
+            .ReturnsAsync((MixEnum _, HttpClient _, int page, CancellationToken _, string? level) =>
+                new PiuGameGetBestScoresResult
+                {
+                    Scores = page > 2
+                        ? []
+                        : [new PiuGameGetBestScoresResult.ScoreDto { SongName = $"{level} {page}" }]
+                });
+
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetEnglishLookup("ko-KR", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Name, Name>());
+
+        await Client(api, mediator, charts: charts.Object).GetBestScoresIn(MixEnum.Phoenix2, UserId, "sid", levels, false,
+            CancellationToken.None);
+
+        Assert.Equal(Enumerable.Range(1, levels.Length * 3), StepsIn(mediator).Select(step => step!.Page!.Value));
+        Assert.All(StepsIn(mediator), step => Assert.Equal(!isARepair, step!.IsOfEveryPage));
+    }
+
+    private static ImportStep?[] StepsIn(Mock<IMediator> mediator)
+    {
+        return mediator.Invocations.Select(call => call.Arguments[0]).OfType<ImportStatusUpdatedEvent>()
+            .Select(news => news.Step).ToArray();
+    }
+
     private static Mock<IPiuGameApi> Api(MixEnum mix, string[] buckets, IReadOnlyDictionary<string, int> passes,
         int? bestScoreTotal = null, double pumbility = 0)
     {
@@ -219,9 +269,10 @@ public sealed class OfficialCensusTests
     }
 
     private static OfficialSiteClient Client(Mock<IPiuGameApi> api, Mock<IMediator>? mediator = null,
-        Mock<IScoreReader>? scores = null, Mock<IFileUploadClient>? fileUpload = null)
+        Mock<IScoreReader>? scores = null, Mock<IFileUploadClient>? fileUpload = null,
+        IChartRepository? charts = null)
     {
-        return new OfficialSiteClient(api.Object, Mock.Of<IChartRepository>(),
+        return new OfficialSiteClient(api.Object, charts ?? Mock.Of<IChartRepository>(),
             NullLogger<OfficialSiteClient>.Instance, (mediator ?? new Mock<IMediator>()).Object,
             Mock.Of<ICurrentUserAccessor>(), (scores ?? new Mock<IScoreReader>()).Object,
             (fileUpload ?? new Mock<IFileUploadClient>()).Object, Mock.Of<IBus>(), FakeDateTime.At(Now).Object,
