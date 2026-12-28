@@ -411,6 +411,31 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData(false, 216, " (Community)")]
+    [InlineData(true, 215, " (Community 2)")]
+    public async Task ARenamedCommunitysNameAlwaysFits(bool isTheFirstTaken, int firesLeft, string ending)
+    {
+        static string Asia(int fires) => $"Asia\u2060{string.Concat(Enumerable.Repeat("\U0001F525", fires))}";
+        var (name, renamed, maker) = ($"{Asia(222)}\u2060", Asia(firesLeft) + ending, Guid.NewGuid());
+        Assert.Equal(450, name.Length);
+        await Made(name, maker);
+        if (isTheFirstTaken) await Made("Asia (Community)", Guid.NewGuid());
+        await Made("Europe", Guid.NewGuid());
+        await Keeps("Asia (Region)", Guid.NewGuid());
+        await Keeps("Europe (Region)", Guid.NewGuid());
+        var id = await Communities().GetCommunityId("Asia", None);
+        Assert.Equal(await Communities().GetCommunityId(name, None), id);
+        var picked = await Widget("""{"communities":["Europe"]}""");
+
+        await Communities().GivePlacesTheirNames(None);
+
+        Assert.Equal(id, await Communities().GetCommunityId(renamed, None));
+        Assert.Equal((isTheFirstTaken ? new[] { "Asia (Community)" } : []).Concat(["Asia", "Europe", "Europe (Community)", renamed])
+            .Order(StringComparer.OrdinalIgnoreCase), await Names());
+        Assert.Equal("""{"communities":["Europe (Community)"]}""", await ConfigOf(picked));
+    }
+
+    [Theory]
     [InlineData("United States", true)]
     [InlineData("united states \U0001F525", true)]
     [InlineData("Not set", false)]
