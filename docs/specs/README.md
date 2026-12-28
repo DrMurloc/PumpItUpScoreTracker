@@ -41,6 +41,11 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - NAV-013 The More sheet holds the menus' entries in groups (removed 2026-12-24): the phone has the same menu as the desktop. Replaced by NAV-023.
 - NAV-014 The More sheet is a grid where there is room, sections where there is not (removed 2026-12-24): every page is one press away on every screen. Replaced by NAV-029.
 - NAV-015 One sheet at a time, and the search sheet is ready to type (removed 2026-12-24): the menu and the search are one sheet. Replaced by NAV-029.
+- RAND-002 A draw keeps the mix it was drawn on (removed 2026-12-28): the page has no mix of its own any more and draws on the mix in view. Replaced by RAND-018.
+- RAND-003 Randomize draws a fresh set of numbered cards (removed 2026-12-28): Draw deals what was changed, or everything. Replaced by RAND-022.
+- RAND-009 Add Chart puts a chart at the end of the draw (removed 2026-12-28): it has a search of its own, by song, and the chart stays when the draw is drawn again. Replaced by RAND-025.
+- RAND-010 The copy menu copies the results and the spectate link (removed 2026-12-28): both are in the page's menu, and a visitor's link holds their draw. Replaced by RAND-028.
+- RAND-011 The Draw settings strip names what the settings ask for (removed 2026-12-28): the filter and the buckets' rows say it. Replaced by RAND-020.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
 - RECAP-022 Where a recap is linked from (removed 2026-12-26): those places lead to the 2026 recap. Replaced by DECK-023.
 - RECAP-023 A signed-in player is pointed at their recap once (removed 2026-12-26): the 2026 recap has a dialog of its own. Replaced by DECK-024.
