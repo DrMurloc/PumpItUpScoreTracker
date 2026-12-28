@@ -1012,7 +1012,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "POPULAR-011")]
-    public void PopularityFolderFilterNarrowsTheBoardAndClearsBack()
+    public async Task PopularityFolderFilterNarrowsTheBoardAndClearsBack()
     {
         var s20 = MakeChart("Papasito", ChartType.Single, 20);
         var d24 = MakeChart("Witch Doctor", ChartType.Double, 24);
@@ -1027,13 +1027,13 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             .Add(x => x.Charts, new Dictionary<Guid, Chart> { [s20.Id] = s20, [d24.Id] = d24 }));
         Assert.Equal(2, cut.FindAll(".olb-poprow").Count);
 
-        cut.InvokeAsync(() => cut.Instance.SetFolder((ChartTypeCategory.Single, 20)));
+        await cut.InvokeAsync(() => cut.Instance.SetFolder((ChartTypeCategory.Single, 20)));
 
         Assert.Single(cut.FindAll(".olb-poprow"));
         Assert.Contains("Papasito", cut.Markup);
         Assert.DoesNotContain("Witch Doctor", cut.Markup);
 
-        cut.InvokeAsync(() => cut.Instance.ClearFolder());
+        await cut.InvokeAsync(() => cut.Instance.ClearFolder());
 
         Assert.Equal(2, cut.FindAll(".olb-poprow").Count);
     }
