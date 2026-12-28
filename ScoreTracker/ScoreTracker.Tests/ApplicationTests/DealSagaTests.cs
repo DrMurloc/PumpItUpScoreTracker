@@ -399,6 +399,24 @@ public sealed class DealSagaTests
         Assert.Equal([1, null], with.Cards.Select(card => card.Bucket));
     }
 
+    [Fact]
+    [Trait("Verifies", "RAND-026")]
+    public async Task AnotherOrderLaysTheSameCardsAtOnceAndTurnsNoneOver()
+    {
+        var draw = (await Deal(Plan((6, "level between S18-S23")))).Add(_mix.IdOf("Double 18 1 D18"));
+        draw = draw with { Plan = Plan((9, "level between S18-S23")) };
+
+        var easiest = await _saga.Handle(new LayInOrderQuery(draw with { Plan = DrawPlan.From(draw.Plan.Buckets, DrawOrder.EasiestFirst) }), default);
+        var shuffled = await _saga.Handle(new LayInOrderQuery(easiest with { Plan = draw.Plan }), default);
+
+        var levels = easiest.Cards.Take(6).Select(card => LevelOf(card)[1..]).ToArray();
+        Assert.Equal(levels.Order(), levels);
+        Assert.True(easiest.Cards[6].IsPicked);
+        Assert.Equal(draw.Cards.Select(card => card.Id).Order(), easiest.Cards.Select(card => card.Id).Order());
+        Assert.Equal(draw.Cards.Select(card => card.Id).Order(), shuffled.Cards.Select(card => card.Id).Order());
+        Assert.NotEqual(easiest.Cards, shuffled.Cards);
+    }
+
     private void SignIn(Guid? id = null)
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);

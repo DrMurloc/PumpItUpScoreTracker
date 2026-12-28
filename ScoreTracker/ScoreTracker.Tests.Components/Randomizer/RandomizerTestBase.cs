@@ -1,6 +1,7 @@
 using Bunit;
 using Xunit;
 using MediatR;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -92,17 +93,22 @@ public abstract class RandomizerTestBase : ComponentTestBase
         return page;
     }
 
-    protected IRenderedComponent<RandomizerPage> PageOf(params string[] buckets)
+    protected IRenderedComponent<RandomizerPage> PageThatWaits(params string[] buckets)
     {
-        var draw = new OpenDraw(MixEnum.Phoenix2, DrawPlan.From(buckets.Select((bucket, i) =>
-            DrawBucket.From(i + 1, int.Parse(bucket[..bucket.IndexOf(' ')]), bucket[(bucket.IndexOf(' ') + 1)..]))), []);
-        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo($"/ChartRandomizer#{DrawLink.Write(draw)}");
-        var page = Page();
-        page.Find(".rz-draw button").Click();
-        page.WaitForAssertion(() => Assert.Empty(page.FindAll("[data-down]")));
-        Clock.Goes(2);
+        var plan = DrawPlan.From(buckets.Select((bucket, i) => DrawBucket.From(i + 1, int.Parse(bucket[..bucket.IndexOf(' ')]), bucket[(bucket.IndexOf(' ') + 1)..])));
+        Address($"/ChartRandomizer#{DrawLink.Write(new OpenDraw(MixEnum.Phoenix2, plan, []))}");
+        return Page();
+    }
+
+    protected async Task<IRenderedComponent<RandomizerPage>> PageOfAsync(params string[] buckets)
+    {
+        var page = PageThatWaits(buckets);
+        await DrawAsync(page);
+        Assert.Empty(page.FindAll("[data-down]"));
         return page;
     }
+
+    protected void Address(string address) => Services.GetRequiredService<NavigationManager>().NavigateTo(address);
 
     protected static string[] CardsOn(IRenderedFragment page) => page.FindAll(".rz-line > [data-card]").Select(card =>
         card.QuerySelector(".piu-hide")!.TextContent.TrimEnd(',', ' ').Replace(", Single ", " S").Replace(", Double ", " D") + (card.HasAttribute("data-stepped") ? " (back)" : "")).ToArray();

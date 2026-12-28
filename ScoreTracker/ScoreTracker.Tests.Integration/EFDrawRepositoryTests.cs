@@ -85,9 +85,12 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
             ]
         };
 
-        var first = await _draws.Keep(_player, draw, "Finals", "One vs Two", null, default);
+        var slug = Guid.NewGuid();
+        var first = await _draws.Keep(_player, draw, "Finals", "One vs Two", slug, default);
         var again = await _draws.GetActiveDraw(_player, null, default);
-        var next = await Keep(ADraw(2) with { Mix = MixEnum.Rise });
+        var next = await _draws.Keep(_player, ADraw(2) with { Mix = MixEnum.Rise }, null, null, Guid.NewGuid(), default);
+
+        Assert.Equal(slug, first.Slug);
 
         AssertLiesAs(draw, again!);
         Assert.Equal((first.Id, first.Slug, MixEnum.Phoenix2, "Finals", "One vs Two", null),

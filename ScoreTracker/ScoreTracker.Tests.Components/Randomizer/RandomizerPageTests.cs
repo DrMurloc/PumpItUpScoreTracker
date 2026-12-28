@@ -1,6 +1,5 @@
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Randomizer.Contracts;
@@ -175,7 +174,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     [Trait("Verifies", "RAND-028")]
     public async Task AVisitorsDrawIsNeverKeptAndTheirLinkHoldsIt()
     {
-        var page = PageOf("2 level = S20", "1 level = D21");
+        var page = await PageOfAsync("2 level = S20", "1 level = D21");
         await OpenMenuAsync(page, 1, "Keep");
         var cards = CardsOn(page);
         Assert.Equal(0, Saves);
@@ -298,8 +297,6 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         settings.DoubleLevelWeights[doubles] = 1;
         return JsonSerializer.Serialize(new { Settings = settings, Mix = mix });
     }
-
-    private void Address(string address) => Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo(address);
 
     private static string LinkOn(IRenderedFragment page) => page.FindAll(".piu-menu [data-copy]").Single(row => row.TextContent.Contains("Copy a link")).GetAttribute("data-copy")!;
 }

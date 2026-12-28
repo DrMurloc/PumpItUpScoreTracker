@@ -40,6 +40,14 @@ public sealed class PopoverTests : ComponentTestBase
     }
 
     [Fact]
+    public void ABubbleStandsBeforeItsTitle()
+    {
+        var head = RenderComponent<Popover>(p => p.Add(x => x.Label, "Change Odin").Add(x => x.Lead, "<i>D23</i>").Add(x => x.Title, "Odin")).Find(".head");
+
+        Assert.Equal(["I", "DIV", "BUTTON"], head.Children.Select(e => e.TagName));
+    }
+
+    [Fact]
     [Trait("Verifies", "LIB-004")]
     public void WhileItWaitsItHasThreeGreyLinesAndNoFoot()
     {

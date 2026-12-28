@@ -16,7 +16,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     public async Task AStrokeWritesTheLevelsAndLeavesTheRestOfTheFilterAlone()
     {
         SignIn();
-        var page = PageOf("3 level between S20-S22 and passed = false");
+        var page = await PageOfAsync("3 level between S20-S22 and passed = false");
 
         await StrokeAsync(page, "s21 s22 s23");
 
@@ -47,7 +47,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-020")]
     public async Task WhatSomebodyWritesLightsTheMapAndCountsOnceItIsFinished()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
 
         await WriteAsync(page, "level = d21 and bpm", isDone: false);
         Assert.Equal("d21", LitOn(page));
@@ -65,7 +65,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-020")]
     public async Task ThePressOnTheNumberListsTheCharts()
     {
-        var page = PageOf("3 level between S20-S21");
+        var page = await PageOfAsync("3 level between S20-S21");
 
         await page.Find($"#{ChartsOfABucket.Name}").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = ChartsOfABucket.Name, Open = true });
 
@@ -77,7 +77,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-020")]
     public async Task OneOfEachIsThreeCardsAndPressedAgainAnyLevel()
     {
-        var page = PageOf("5 level between S20-S22");
+        var page = await PageOfAsync("5 level between S20-S22");
 
         await PressAsync(page, "1 each");
         await DrawAsync(page);
@@ -91,7 +91,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-021")]
     public async Task ANewBucketDealsFromTheLevelsRightAboveWithTheSameFilters()
     {
-        var page = PageOf("3 level between S20-S22 and songType = 'Arcade'");
+        var page = await PageOfAsync("3 level between S20-S22 and songType = 'Arcade'");
         Assert.Empty(RowsOn(page));
 
         await PressAsync(page, "New bucket");
@@ -108,7 +108,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-021")]
     public async Task ABucketAboveTheHighestLevelsDealsFromRightBelow()
     {
-        var page = PageOf("2 level between S23-S24");
+        var page = await PageOfAsync("2 level between S23-S24");
 
         await PressAsync(page, "New bucket");
 
@@ -120,7 +120,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     public async Task AConditionThatIsNewInOneBucketGoesIntoAllOfThemAtOnePress()
     {
         SignIn();
-        var page = PageOf("2 level = S20", "2 level = S21", "2 level = S22");
+        var page = await PageOfAsync("2 level = S20", "2 level = S21", "2 level = S22");
 
         await WriteAsync(page, "level = S20 and passed = false");
         Assert.Equal("Add “Not passed” to all 3", page.Find(".rz-offer button").GetAttribute("aria-label"));
@@ -137,7 +137,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-021")]
     public async Task ABucketCanGoAndTheLastOneStays()
     {
-        var page = PageOf("1 level = S20", "2 level = S21");
+        var page = await PageOfAsync("1 level = S20", "2 level = S21");
 
         await PressAsync(page, "Take this bucket out");
 
@@ -151,7 +151,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-022")]
     public async Task OnlyTheCardsOfABucketThatChangedStepBack()
     {
-        var page = PageOf("2 level between D20-D22", "4 level between S18-S22");
+        var page = await PageOfAsync("2 level between D20-D22", "4 level between S18-S22");
         Assert.Equal("Draw 6", DrawSays(page));
 
         await StrokeAsync(page, "d21 d22 d23");
@@ -169,7 +169,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-022")]
     public async Task ACardThatIsStillToComeIsDealtWhereItLies()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         await NumberAsync(page, 5);
         Assert.Equal(2, page.FindAll(".rz-line > [data-down]").Count);
         var line = page.FindAll(".rz-line > li").ToList();
@@ -186,7 +186,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-022")]
     public async Task AFilterNobodyCanReadStopsTheDrawAndComesUp()
     {
-        var page = PageOf("1 level = S21", "1 level = S20");
+        var page = await PageOfAsync("1 level = S21", "1 level = S20");
         await page.FindAll(".rz-bucket .what")[1].ClickAsync(new MouseEventArgs());
         await WriteAsync(page, "level = S20 and songType = 'Remixx'");
         await page.FindAll(".rz-bucket .what")[0].ClickAsync(new MouseEventArgs());
@@ -206,7 +206,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     {
         On(MixEnum.Phoenix2, new AMixToFilter().With("Twisty D20", skills: ["Twists"]).With("Twistier D21", skills: ["Twists"]).With("Bendy D22", skills: ["Twists"])
             .With("New D20", chart => chart.WithAddedIn("1.03.0")).With("Newer D21", chart => chart.WithAddedIn("1.03.0")));
-        var page = PageOfWaiting("2 level between D20-D22 and skill = 'Twists' and version = '1.03.0'");
+        var page = PageThatWaits("2 level between D20-D22 and skill = 'Twists' and version = '1.03.0'");
 
         Assert.Equal("No chart fits all of this. One of these is enough:", page.Find(".rz-few p").TextContent);
         Assert.Equal(["Drop “With Twists”2 charts", "Drop “Added in 1.03.0”3 charts"], page.FindAll(".rz-few .way").Select(way => string.Concat(way.TextContent.Split('\n').Select(line => line.Trim()))));
@@ -223,7 +223,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     public async Task FewerCardsHelpToo()
     {
         On(MixEnum.Phoenix2, new AMixToFilter().With("One D20", "Two D20", "Three S20"));
-        var page = PageOfWaiting("5 level = D20");
+        var page = PageThatWaits("5 level = D20");
 
         Assert.StartsWith("Only 2 charts fit.", page.Find(".rz-few p").TextContent);
         await PressAsync(page, "Make it 2");
@@ -236,7 +236,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-024")]
     public async Task SwapPutsAnotherChartInACardsPlaceWithAWayBack()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         var before = CardsOn(page);
 
         await OpenMenuAsync(page, 1, "Swap");
@@ -255,7 +255,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-024")]
     public async Task AKeptCardStaysAndOneThatWasTakenOutDoesNotComeBack()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         var before = CardsOn(page);
 
         await OpenMenuAsync(page, 1, "Keep");
@@ -273,7 +273,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-024")]
     public async Task TheOnlyCardOfTheOnlyBucketStaysAndHasNoOrder()
     {
-        var page = PageOf("1 level = S20");
+        var page = await PageOfAsync("1 level = S20");
 
         await page.Find(".rz-line .dots button").ClickAsync(new MouseEventArgs());
 
@@ -285,7 +285,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-024")]
     public async Task ACardMovesOnePlaceOrToWhereItWasDropped()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         var cards = CardsOn(page);
 
         await OpenMenuAsync(page, 0, "Later");
@@ -301,7 +301,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-025")]
     public async Task OneMoreAsksFromWhichBucketAndComesLast()
     {
-        var page = PageOf("1 level = S20", "1 level = D20");
+        var page = await PageOfAsync("1 level = S20", "1 level = D20");
 
         await page.FindAll(".rz-from > button")[1].ClickAsync(new MouseEventArgs());
 
@@ -314,7 +314,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-025")]
     public async Task AChartByItsSongJoinsTheDrawAndStays()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         await page.Find($"#{AddAChart.Name}").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = AddAChart.Name, Open = true });
         Assert.Equal("The newest songs", page.Find(".rz-songs .head").TextContent);
 
@@ -333,7 +333,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-026")]
     public async Task AnotherOrderLaysTheCardsAtOnceAndStandsUnderTheTitle()
     {
-        var page = PageOf("5 level between S16-S20");
+        var page = await PageOfAsync("5 level between S16-S20");
 
         await page.InvokeAsync(() => page.FindComponent<DealingRules>().Instance.OnOrder.InvokeAsync(ScoreTracker.Randomizer.Contracts.DrawOrder.EasiestFirst));
 
@@ -351,7 +351,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-027")]
     public async Task TheArrowLeadsBackToADrawAsItLayThere()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         var first = CardsOn(page);
         await StrokeAsync(page, "d20 d21");
         await DrawAsync(page);
@@ -371,7 +371,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-027")]
     public async Task ADrawFromEarlierInTheVisitIsAPressAway()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
         var first = CardsOn(page);
         await DrawAsync(page);
         await DrawAsync(page);
@@ -384,9 +384,9 @@ public sealed class TheDrawTests : RandomizerTestBase
 
     [Fact]
     [Trait("Verifies", "RAND-028")]
-    public void TheCardsCanBeCopiedAsLines()
+    public async Task TheCardsCanBeCopiedAsLines()
     {
-        var page = PageOf("2 level = S20");
+        var page = await PageOfAsync("2 level = S20");
 
         var copied = page.FindAll(".piu-menu [data-copy]").Single(row => row.TextContent.Contains("Copy the cards")).GetAttribute("data-copy");
 
@@ -397,7 +397,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     [Trait("Verifies", "RAND-029")]
     public async Task DrawPressedTwiceInARowDealsOnce()
     {
-        var page = PageOf("3 level between S20-S22");
+        var page = await PageOfAsync("3 level between S20-S22");
 
         await page.Find(".rz-draw button").ClickAsync(new MouseEventArgs());
         var dealt = CardsOn(page);
@@ -408,14 +408,6 @@ public sealed class TheDrawTests : RandomizerTestBase
         Clock.Goes(.3);
         await page.Find(".rz-draw button").ClickAsync(new MouseEventArgs());
         Assert.NotEqual(dealt, CardsOn(page));
-    }
-
-    private IRenderedComponent<RandomizerPage> PageOfWaiting(string bucket)
-    {
-        var draw = new ScoreTracker.Randomizer.Contracts.OpenDraw(MixEnum.Phoenix2, ScoreTracker.Randomizer.Contracts.DrawPlan.From(
-            [ScoreTracker.Randomizer.Contracts.DrawBucket.From(1, int.Parse(bucket[..bucket.IndexOf(' ')]), bucket[(bucket.IndexOf(' ') + 1)..])]), []);
-        Services.GetService<Microsoft.AspNetCore.Components.NavigationManager>()!.NavigateTo($"/ChartRandomizer#{DrawLink.Write(draw)}");
-        return Page();
     }
 
     private static string? LitOn(IRenderedFragment page) => page.Find(".rz-map .piu-levelmap").GetAttribute("data-holds");
