@@ -49,10 +49,11 @@
     for (const { col } of foldersIn(map)) col.toggleAttribute('data-under', under.has(col));
   };
 
-  const look = map => {
+  const measure = map => {
     const strip = $('.strip', map); if (!strip) return; const lanes = strip.firstElementChild, wide = lanes.offsetWidth / +map.style.getPropertyValue('--levels') || 1, first = Math.round(strip.scrollLeft / wide) + 1, room = Math.round(strip.clientWidth / wide);
-    of(map).view = { first, room, last: first + room - 1, wide, isWhole: getComputedStyle(strip).overflowX === 'visible' }; const lit = shown(map); showArrows(map, lit); showOthers(map, lit);
+    of(map).view = { first, room, last: first + room - 1, wide, isWhole: getComputedStyle(strip).overflowX === 'visible' };
   };
+  const showView = map => { const lit = shown(map); showArrows(map, lit); showOthers(map, lit); }, look = (...maps) => { maps.forEach(measure); maps.forEach(showView); };
   const turn = (map, toPlayers) => { if (toPlayers) map.dataset.show = PLAYERS; else delete map.dataset.show; hush(map); };
   const goTo = (map, first, isSmooth) => { const { view } = of(map); $('.strip', map)?.scrollTo({ left: Math.round((first - 1) * view.wide), behavior: isSmooth && !PIU.calm() ? 'smooth' : 'instant' }); };
   const goBeside = (map, first, isSmooth) => goTo(map, Math.max(1, Math.min(+map.style.getPropertyValue('--levels') + 1 - of(map).view.room, first)), isSmooth);
@@ -62,16 +63,15 @@
     goBeside(map, wide > view.room ? low : low - Math.floor((view.room - wide) / 2), isSmooth);
   };
   const resized = new ResizeObserver(seen => {
-    for (const map of new Set(seen.map(({ target }) => mapAt(target)).filter(Boolean))) {
-      const state = of(map), strip = $('.strip', map), sizes = `${strip.clientWidth} ${strip.firstElementChild.offsetWidth}`; if (sizes === state.sizes) continue;
-      const isNew = !state.view; state.sizes = sizes; look(map); if (!strokeOn(map)) follow(map, { always: true, isSmooth: false, turning: isNew || is(map, 'slim') });
-    }
+    const changed = [...new Set(seen.map(({ target }) => mapAt(target)).filter(Boolean))].map(map => { const strip = $('.strip', map); return { map, isNew: !of(map).view, sizes: `${strip.clientWidth} ${strip.firstElementChild.offsetWidth}` }; }).filter(({ map, sizes }) => sizes !== of(map).sizes);
+    for (const { map, sizes } of changed) of(map).sizes = sizes; look(...changed.map(({ map }) => map));
+    for (const { map, isNew } of changed) if (!strokeOn(map)) follow(map, { always: true, isSmooth: false, turning: isNew || is(map, 'slim') });
   });
   PIU.arrives(`${MAP} .strip`, strip => { resized.observe(strip); resized.observe(strip.firstElementChild); });
   let due = 0; const scrolled = new Set();
   document.addEventListener('scroll', e => {
     const map = e.target.matches?.(`${MAP} .strip`) && mapAt(e.target); if (!map) return; scrolled.add(map);
-    due ||= requestAnimationFrame(() => { due = 0; for (const each of scrolled) { look(each); hush(each); } scrolled.clear(); });
+    due ||= requestAnimationFrame(() => { due = 0; look(...scrolled); scrolled.forEach(hush); scrolled.clear(); });
   }, { capture: true, passive: true });
 
   const SLOP = 8, CREEP = 180;
@@ -187,7 +187,7 @@
   document.addEventListener('focusout', e => { if (stroke?.how === 'keys' && !e.relatedTarget?.closest?.(`${MAP} .bar`)) end(true); });
 
   const SOON = 240, EDGE = 6; let soon = 0;
-  const hush = map => { clearTimeout(soon); const box = $('.peek', map); if (box) box.hidden = true; };
+  const hush = map => { clearTimeout(soon); const box = $('.peek', map); if (box && !box.hidden) box.hidden = true; };
   const peek = (map, folder) => {
     const box = $('.peek', map), { bar, col, row } = folder, [left, whole] = [+bar.dataset.left, +bar.dataset.all], { one, many, out } = box.dataset; if (stroke?.live || pull?.live) return;
     draws(box, 0, folder); write($('b', box.lastElementChild), put(left === 1 ? one : many, figure(map, left))); const [away, another] = [$('.out', box), $('.another', box)]; away.hidden = !out || left === whole; if (!away.hidden) write(away, put(out, figure(map, whole - left), figure(map, whole)));

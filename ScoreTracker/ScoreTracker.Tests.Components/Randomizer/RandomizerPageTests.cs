@@ -378,8 +378,8 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         var saved = page.FindComponents<MudSelect<string>>().Single(select => select.Instance.Label == "Saved Settings");
         await page.InvokeAsync(() => saved.Instance.ValueChanged.InvokeAsync("Finals"));
-        await page.Find("button[aria-label='Share these settings']").ClickAsync(new MouseEventArgs());
-        for (var press = 0; press < 2; press++) await page.FindAll(".rand-drawer-footer button").Single(button => button.TextContent.Trim() is "Delete" or "Tap again to delete").ClickAsync(new MouseEventArgs());
+        await page.InvokeAsync(() => page.Find("button[aria-label='Share these settings']").ClickAsync(new MouseEventArgs()));
+        for (var press = 0; press < 2; press++) await page.InvokeAsync(() => page.FindAll(".rand-drawer-footer button").Single(button => button.TextContent.Trim() is "Delete" or "Tap again to delete").ClickAsync(new MouseEventArgs()));
 
         Mediator.Verify(m => m.Send(It.Is<CreateSettingsShareLinkCommand>(share => share.Mix == inView && share.SettingsName == "Finals"), It.IsAny<CancellationToken>()), Times.Once);
         Mediator.Verify(m => m.Send(It.Is<DeleteRandomSettingsCommand>(delete => delete.Mix == inView && delete.SettingsName == "Finals"), It.IsAny<CancellationToken>()), Times.Once);
