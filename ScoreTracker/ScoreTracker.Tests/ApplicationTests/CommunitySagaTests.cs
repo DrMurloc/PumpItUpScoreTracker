@@ -702,6 +702,39 @@ public sealed class CommunitySagaTests
         ctx.Localizer.Verify(l => l.Get(null, "passed 1 chart"), Times.Once);
     }
 
+    [Theory]
+    [InlineData(true, FeatureState.Live, new ulong[] { 1, 2, 3, 4 })]
+    [InlineData(false, FeatureState.Live, new ulong[] { 1, 4 })]
+    [InlineData(true, FeatureState.SemiDark, new ulong[] { 1, 4 })]
+    [InlineData(false, FeatureState.SemiDark, new ulong[] { 1, 4 })]
+    [Trait("Verifies", "FEEDS-010")]
+    public async Task APrivatePlayersSessionGoesToNoBigRegionsAndNoStatesChannel(bool isPublic, FeatureState map,
+        ulong[] channels)
+    {
+        var userId = Guid.NewGuid();
+        var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
+        var ctx = new HandlerContext(isLoggedIn: false, map: map);
+        ctx.Users.Setup(u => u.GetUser(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserBuilder().WithId(userId).WithIsPublic(isPublic).Build());
+        var communities = new[] { Places.UnitedStates, "Oregon", "Latin America", "Example Crew" }
+            .Select((name, at) => new Community(name, Guid.Empty, CommunityPrivacyType.Public, new[] { userId },
+                new[] { new Community.ChannelConfiguration((ulong)at + 1) }, new Dictionary<Guid, DateOnly?>(), at < 3))
+            .ToArray();
+        ctx.Communities.Setup(c => c.GetCommunities(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(communities.Select(c => new CommunityOverviewRecord(c.Name, c.PrivacyType, 1, c.IsRegional, Guid.NewGuid())));
+        ctx.Communities.Setup(c => c.GetCommunityByName(It.IsAny<Name>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Name name, CancellationToken _) => communities.Single(c => c.Name == name));
+        ctx.GivenScoreAnnouncementLookups(MixEnum.Phoenix2, userId, chart, 950000);
+        var sentTo = new List<ulong>();
+        ctx.Bot.Setup(b => b.SendRichMessages(It.IsAny<IEnumerable<RichBotMessage>>(), It.IsAny<IEnumerable<ulong>>(),
+            It.IsAny<CancellationToken>())).Callback((IEnumerable<RichBotMessage> _, IEnumerable<ulong> ids, CancellationToken _) => sentTo.AddRange(ids));
+
+        await ctx.Saga.Consume(BuildContext(CapturedEvent(userId, MixEnum.Phoenix2, null,
+            (chart.Id, true, HighlightFlags.None))));
+
+        Assert.Equal(channels, sentTo);
+    }
+
     [Fact]
     [Trait("Verifies", "CARD-001")]
     [Trait("Verifies", "FEEDS-009")]

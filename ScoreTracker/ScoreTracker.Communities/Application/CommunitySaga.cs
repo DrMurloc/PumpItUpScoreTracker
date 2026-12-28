@@ -86,7 +86,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var user = await _users.GetUser(e.UserId, context.CancellationToken);
         if (user == null) return;
         var titles = e.NewTitles.ToArray();
-        await SendRichToCommunityDiscords(user.Id,
+        await SendRichToCommunityDiscords(user,
             culture => BuildTitlesCards(user, e.Mix, titles, e.ParagonUpgrades, culture),
             context.CancellationToken);
     }
@@ -265,7 +265,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
         var inputs = new SnapshotInputs(e, user, known, notable, moreScores, coOpScores, charts, bests, weekly,
             daily, dailyChartId, reclears, bigGain?.ChartId);
-        await SendRichToCommunityDiscords(user.Id,
+        await SendRichToCommunityDiscords(user,
             culture => new[] { BuildSnapshotCard(inputs, folderStats, culture) }, context.CancellationToken);
     }
 
@@ -1075,18 +1075,10 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return mix == MixEnum.Phoenix ? string.Empty : "[" + mix.GetName() + "] ";
     }
 
-    private async Task SendToCommunityDiscords(Guid userId, Func<string?, string> render,
-        CancellationToken cancellationToken)
-    {
-        foreach (var group in (await GetCommunityChannels(userId, cancellationToken)).GroupBy(c => c.Culture))
-            await _bot.SendMessages(new[] { render(group.Key) }, group.Select(c => c.ChannelId).ToArray(),
-                cancellationToken);
-    }
-
-    private async Task SendRichToCommunityDiscords(Guid userId,
+    private async Task SendRichToCommunityDiscords(User user,
         Func<string?, IReadOnlyList<RichBotMessage>> render, CancellationToken cancellationToken)
     {
-        var channels = await GetCommunityChannels(userId, cancellationToken);
+        var channels = await GetCommunityChannels(user, cancellationToken);
         if (!channels.Any()) return;
         foreach (var group in channels.GroupBy(c => c.Culture))
         {
@@ -1096,10 +1088,11 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         }
     }
 
-    private async Task<IReadOnlyList<DiscordFeedChannel>> GetCommunityChannels(Guid userId,
+    private async Task<IReadOnlyList<DiscordFeedChannel>> GetCommunityChannels(User user,
         CancellationToken cancellationToken)
     {
-        var communities = _finder.Shown(await _communities.GetCommunities(userId, cancellationToken));
+        var communities = _finder.Shown(await _communities.GetCommunities(user.Id, cancellationToken))
+            .Where(community => user.IsPublic || !community.IsBigRegionOrState);
         var channels = new List<DiscordFeedChannel>();
         foreach (var communityName in communities.Select(c => c.CommunityName))
         {

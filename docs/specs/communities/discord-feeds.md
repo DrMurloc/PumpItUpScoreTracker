@@ -178,13 +178,19 @@ community labels (see FEEDS-015) and the writing MUST repeat per channel.
 ### Requirement: FEEDS-010 Which channels receive a community's notifications
 A public player's community notifications - their session cards and titles cards (see CARD-001, CARD-019) - MUST go
 to every channel registered for any community the player is a member of, a ban excepted, with no choice of which
-kinds a channel receives. A channel reached through two of the player's communities MUST receive each notification
-once, in the language of one of those registrations.
+kinds a channel receives. A private player's MUST go to no big region's and no state's channel. A channel reached
+through two of the player's communities MUST receive each notification once, in the language of one of those
+registrations.
 
 #### Scenario: one channel, two communities
 - **GIVEN** a channel is registered for both Example Crew and Sample Club, and PlayerThree is a member of both
 - **WHEN** PlayerThree's session card is posted
 - **THEN** the channel receives it once
+
+#### Scenario: a private player's session
+- **GIVEN** PlayerFour is private and lives in Peru, and Latin America has a registered channel
+- **WHEN** PlayerFour's import passes 30 charts
+- **THEN** Latin America's channel receives nothing of it
 
 ### Requirement: FEEDS-011 The Weekly Charts feed posts when the board rotates
 When Weekly Charts announces a rotation for a mix (see WEEKLY-019), every channel holding that mix's Weekly Charts
