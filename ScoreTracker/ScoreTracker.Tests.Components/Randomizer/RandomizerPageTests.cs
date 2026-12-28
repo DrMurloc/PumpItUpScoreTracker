@@ -1,0 +1,305 @@
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Randomizer.Contracts;
+using ScoreTracker.Randomizer.Contracts.Commands;
+using ScoreTracker.Randomizer.Contracts.Queries;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.TestHelpers;
+using ScoreTracker.Web.Components.Randomizer;
+using ScoreTracker.Web.Pages.Tools;
+using System.Text.Json;
+using Xunit;
+
+namespace ScoreTracker.Tests.Components.Randomizer;
+
+public sealed class RandomizerPageTests : RandomizerTestBase
+{
+    private const string Density = "Density__ChartRandomizer";
+
+    [Fact]
+    [Trait("Verifies", "RAND-019")]
+    public void AFirstVisitFindsThreeCardsFromS15ToS18()
+    {
+        var page = Page();
+
+        Assert.Equal(3, CardsOn(page).Length);
+        Assert.Equal("level between S15-S18", FilterOn(page));
+        Assert.Equal("Draw 3", DrawSays(page));
+        Assert.Equal("small", page.Find(".rz").GetAttribute("data-form"));
+        Assert.Null(page.Find(".rz").GetAttribute("data-folded"));
+    }
+
+    [Theory]
+    [InlineData("S1 S2 S5 S7 S8 S9 S10 D4", "level >= S7")]
+    [InlineData("S14 S15 S16", "level >= S15")]
+    [InlineData("S3 D16", "level = S")]
+    [Trait("Verifies", "RAND-019")]
+    public void AMixWithoutTheseLevelsOpensWithItsFourHighest(string levels, string filter)
+    {
+        On(MixEnum.Extra, new AMixToFilter(MixEnum.Extra).With(levels.Split(' ').SelectMany((level, i) => new[] { $"A{i} {level}", $"B{i} {level}", $"C{i} {level}" }).ToArray()));
+
+        var page = Page();
+
+        Assert.Equal(filter, FilterOn(page));
+        Assert.Equal(3, CardsOn(page).Length);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-019")]
+    public void AMixWithoutAChartSaysSo()
+    {
+        On(MixEnum.Pro, new AMixToFilter(MixEnum.Pro));
+
+        var page = Page();
+
+        Assert.Empty(CardsOn(page));
+        Assert.Empty(page.FindAll("[data-down]"));
+        Assert.StartsWith("No chart has this level.", page.Find(".rz-few p").TextContent);
+        Assert.Equal("Nothing to draw", DrawSays(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-018")]
+    [Trait("Verifies", "RAND-019")]
+    [Trait("Verifies", "RAND-004")]
+    public async Task ADrawOnAnotherMixDoesNotShowAndIsNotTouchedUntilSomethingChanges()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Rise, "level = S20", "Song 20 1 S20", "Song 20 2 S20");
+        var (rise, slug) = (Kept, Kept.Slug);
+
+        var page = Page();
+        Assert.Equal("level between S15-S18", FilterOn(page));
+        Assert.Equal(0, Saves);
+        Assert.Same(rise, Kept);
+
+        await OpenMenuAsync(page, 0, "Keep");
+        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal((MixEnum.Phoenix2, slug), (Kept!.Mix, Kept.Slug));
+        Assert.True(Kept.Cards[0].IsKept);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-018")]
+    [Trait("Verifies", "RAND-019")]
+    [Trait("Verifies", "RAND-005")]
+    public void AKeptDrawComesBackWithItsPlanOnItsMix()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, "level = D20", "Tune 20 2 D20", "Tune 20 1 D20");
+
+        var page = Page();
+
+        Assert.Equal(["Tune 20 2 D20", "Tune 20 1 D20"], CardsOn(page));
+        Assert.Equal("level = D20", FilterOn(page));
+        Assert.Equal("Draw 2", DrawSays(page));
+        Assert.NotNull(page.Find(".rz").GetAttribute("data-folded"));
+        Assert.Equal(0, Saves);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-019")]
+    public void ADrawFromBeforeThereWerePlansGetsOneFromTheSettingsOfItsMix()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, null, "Tune 20 2 D20", "Song 12 1 S12");
+        Remembers(RememberedSettings.Key, Settings(MixEnum.Phoenix2, doubles: 20, cards: 2));
+
+        var page = Page();
+
+        Assert.Equal(["Tune 20 2 D20", "Song 12 1 S12, Picked"], CardsOn(page));
+        Assert.Equal("level = D20", FilterOn(page));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "level = D20", 4)]
+    [InlineData(MixEnum.Rise, "level between S15-S18", 3)]
+    [Trait("Verifies", "RAND-019")]
+    [Trait("Verifies", "RAND-018")]
+    public void SettingsRememberedOnThisMixDealTheFirstCards(MixEnum remembered, string filter, int cards)
+    {
+        SignIn();
+        Remembers(RememberedSettings.Key, Settings(remembered, doubles: 20, cards: 4));
+
+        var page = Page();
+
+        Assert.Equal((filter, cards), (FilterOn(page), CardsOn(page).Length));
+        Assert.Equal(0, Saves);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-005")]
+    public async Task WhatWasChangedAndNotDrawnIsNotKept()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, "level between S18-S20", "Song 18 1 S18", "Song 19 1 S19", "Song 20 1 S20");
+        var page = Page();
+
+        await StrokeAsync(page, "s21 s22 s23");
+        Assert.Equal(0, Saves);
+        await OpenMenuAsync(page, 0, "Later");
+        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+
+        Assert.Equal("level between S18-S20", Kept!.Plan!.Buckets.Single().Filter);
+        Assert.Equal([2, 1, 3], new[] { "Song 18 1 S18", "Song 19 1 S19", "Song 20 1 S20" }.Select(name => Kept.Cards.Single(card => card.ChartId == Charts.IdOf(name)).Order));
+        DisposeComponents();
+        var again = Page();
+        Assert.Equal(("level between S18-S20", "Draw 3"), (FilterOn(again), DrawSays(again)));
+
+        await StrokeAsync(again, "s21 s22 s23");
+        await DrawAsync(again);
+        again.WaitForAssertion(() => Assert.Equal("level between S21-S23", Kept!.Plan!.Buckets.Single().Filter));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-005")]
+    public async Task CardsThatWereNeverTurnedOverAreNotKept()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, "level = S20", "Song 20 1 S20", "Song 20 2 S20");
+        var page = Page();
+        await page.Find(".rz-go .rz-number input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "5" });
+
+        await page.Find("[data-down] > .back").ClickAsync(new MouseEventArgs());
+
+        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal((3, 3), (Kept!.Plan!.Buckets.Single().Cards, Kept.Cards.Count));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-001")]
+    [Trait("Verifies", "RAND-028")]
+    public async Task AVisitorsDrawIsNeverKeptAndTheirLinkHoldsIt()
+    {
+        var page = PageOf("2 level = S20", "1 level = D21");
+        await OpenMenuAsync(page, 1, "Keep");
+        var cards = CardsOn(page);
+        Assert.Equal(0, Saves);
+
+        var link = LinkOn(page);
+        Assert.StartsWith("http://localhost/Mix/Set?mix=Phoenix2&redirectUrl=%2fChartRandomizer#", link);
+        DisposeComponents();
+        Address($"/ChartRandomizer{link[link.IndexOf('#')..]}");
+        var friend = Page();
+
+        Assert.Equal(cards, CardsOn(friend));
+        Assert.Equal(["2 cards from S20", "1 card from D21"], RowsOn(friend));
+        Assert.Equal("Draw 2", DrawSays(friend));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-028")]
+    public async Task WhoeverOpensAFriendsLinkKeepsTheirOwnUntilTheyChangeWhatLiesThere()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, "level = D20", "Tune 20 1 D20");
+        var (own, friends) = (Kept, new OpenDraw(MixEnum.Phoenix2, DrawPlan.From([DrawBucket.From(1, 1, "level = S20")]), []).Add(Charts.IdOf("Song 20 3 S20")));
+        Address($"/ChartRandomizer#{DrawLink.Write(friends)}");
+
+        var page = Page();
+        Assert.Contains("Song 20 3 S20, Picked", CardsOn(page));
+        Assert.Same(own, Kept);
+
+        await DrawAsync(page);
+        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal(own.Slug, Kept!.Slug);
+        Assert.Equal("/ChartRandomizer", JSInterop.Invocations["history.replaceState"].Single().Arguments[2]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-028")]
+    public async Task CopyingTheLinkKeepsADrawThatIsNotKeptYet()
+    {
+        SignIn();
+        var page = Page();
+        var link = LinkOn(page);
+
+        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
+
+        page.WaitForAssertion(() => Assert.Equal(1, Saves));
+        Assert.Equal($"http://localhost/Randomizer/Live/{Kept!.Slug}", link);
+        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
+        Assert.Equal(1, Saves);
+    }
+
+    [Theory]
+    [InlineData("#b=3~~level = S20 and songType = 'Remixx'&c=")]
+    [InlineData("#b=99~~level = S20&c=")]
+    [InlineData("#b=3~0-20&c=")]
+    [InlineData("#c=nonsense")]
+    [InlineData("#top")]
+    [Trait("Verifies", "RAND-028")]
+    public void AnAddressNobodyCanReadOpensThePageAsWithout(string behind)
+    {
+        Address($"/ChartRandomizer{behind}");
+
+        var page = Page();
+
+        Assert.Equal("level between S15-S18", FilterOn(page));
+    }
+
+    [Theory]
+    [InlineData("Table", "row")]
+    [InlineData("Comfortable", "tile")]
+    [InlineData(null, "tile")]
+    [Trait("Verifies", "RAND-007")]
+    public void TheSizeSomebodyChoseIsRememberedAndComfortableIsCompact(string? saved, string look)
+    {
+        SignIn();
+        if (saved != null) Remembers(Density, saved);
+
+        var page = Page();
+
+        Assert.Equal(look, page.Find(".rz").GetAttribute("data-look"));
+        UiSettings.Verify(s => s.SetSetting(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "RAND-007")]
+    public async Task ARowSaysItsPlaceAndAVisitorsChoiceIsNotRemembered(bool isSignedIn)
+    {
+        if (isSignedIn) SignIn();
+        var page = Page();
+
+        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Trim() == "Table").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["1", "2", "3"], page.FindAll(".rz-line .number").Select(number => number.TextContent.Trim()));
+        UiSettings.Verify(s => s.SetSetting(Density, "Table", It.IsAny<CancellationToken>()), Times.Exactly(isSignedIn ? 1 : 0));
+    }
+
+    [Fact]
+    public void OnlyWhoeverHasTheToggleGetsTheNewPage()
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Assert.Empty(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
+
+        Toggles.Set(FeatureToggle.Randomizer, FeatureState.Live);
+
+        Assert.Single(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
+        Address($"/ChartRandomizer?tournament={Guid.NewGuid()}");
+        Assert.Empty(RenderComponent<ChartRandomizer>().FindComponents<RandomizerPage>());
+    }
+
+    private DrawDto AKept(MixEnum mix, string? filter, params string[] cards) => new(Guid.NewGuid(), Guid.NewGuid(), mix, null,
+        cards.Select((card, i) => new DrawCardDto(Guid.NewGuid(), Charts.IdOf(card), i + 1, DrawCardState.None, filter == null ? null : 1)).ToArray(),
+        Plan: filter == null ? null : DrawPlan.From([DrawBucket.From(1, cards.Length, filter)]));
+
+    private static string Settings(MixEnum mix, int doubles, int cards)
+    {
+        var settings = new RandomSettings { Count = cards };
+        settings.DoubleLevelWeights[doubles] = 1;
+        return JsonSerializer.Serialize(new { Settings = settings, Mix = mix });
+    }
+
+    private void Address(string address) => Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo(address);
+
+    private static string LinkOn(IRenderedFragment page) => page.FindAll(".piu-menu [data-copy]").Single(row => row.TextContent.Contains("Copy a link")).GetAttribute("data-copy")!;
+}
