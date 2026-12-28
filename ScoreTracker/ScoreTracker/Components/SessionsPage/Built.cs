@@ -120,7 +120,7 @@ public sealed record BuiltWeekly(double Weight, IReadOnlyList<WeeklyPlace> BestF
     public int FirstsSoFar => Weeks.Sum(week => week.Firsts);
 }
 
-public sealed record BuiltDaily(double Weight, DailyPlace Entered, IReadOnlyList<DailyPlace> SoFar) : Built(Weight)
+public sealed record BuiltDaily(double Weight, DailyPlace Entered, IReadOnlyList<DailyPlace> SoFar, int Count) : Built(Weight)
 {
     public override Chart Names => Entered.Chart;
 }

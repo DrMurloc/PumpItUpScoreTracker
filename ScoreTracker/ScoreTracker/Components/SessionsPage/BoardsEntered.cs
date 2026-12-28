@@ -29,6 +29,8 @@ public sealed class BoardsEntered
 
     private readonly IReadOnlyList<WeeklyPlace> _weekly;
     private readonly IReadOnlyList<DailyPlace> _daily;
+    private readonly IReadOnlyList<PlayerBoards.WeeklyChart> _weeklyOfNoSession;
+    private readonly IReadOnlyList<PlayerBoards.DailyStep> _dailyOfNoSession;
 
     public BoardsEntered(PlayerSkyline skyline, PlayerBoards boards, IEnumerable<PlayerMilestoneRecord> milestones)
     {
@@ -52,6 +54,8 @@ public sealed class BoardsEntered
             where plays.Length > 0
             let at = plays.Max(kept => kept.At)
             select new DailyPlace(board, at, BestIn(at, chart, plays, board.Score))).ToArray();
+        _weeklyOfNoSession = boards.WeeklyCharts.Except(_weekly.Select(place => place.Board)).ToArray();
+        _dailyOfNoSession = boards.DailySteps.Except(_daily.Select(place => place.Board)).ToArray();
     }
 
     public IReadOnlyList<WeeklyPlace> WeeklyOf(SkylineSession session) => _weekly.Where(place => place.At == session.At)
@@ -62,15 +66,23 @@ public sealed class BoardsEntered
         var weeks = _weekly.Where(place => place.At <= session.At).ToLookup(place => place.Board.Week);
         if (weeks.Count == 0) return [];
 
-        var (first, last) = (weeks.Min(week => week.Key), weeks.Max(week => week.Key));
+        var last = weeks.Max(week => week.Key);
+        var others = _weeklyOfNoSession.Where(board => board.Week <= last).ToLookup(board => board.Week);
+        var first = weeks.Select(week => week.Key).Concat(others.Select(week => week.Key)).Min();
         return Enumerable.Range(0, (last.DayNumber - first.DayNumber) / DaysInAWeek + 1).Select(at => first.AddDays(at * DaysInAWeek))
-            .Select(monday => new WeekEntered(monday, ChartsIn(weeks[monday]), ChartsIn(weeks[monday].Where(place => place.IsFirst)))).ToArray();
+            .Select(monday => new WeekEntered(monday, ChartsIn(weeks[monday]) + others[monday].Count(), ChartsIn(weeks[monday].Where(place => place.IsFirst)) + others[monday].Count(board => board.Place == 1))).ToArray();
     }
 
     public DailyPlace? DailyOf(SkylineSession session) => _daily.Where(place => place.At == session.At)
         .OrderByDescending(place => place.IsFirstOfSeveral).ThenBy(place => place.Board.Place).ThenByDescending(place => place.Board.Day).FirstOrDefault();
 
     public IReadOnlyList<DailyPlace> DailyUpTo(SkylineSession session) => _daily.Where(place => place.At <= session.At).OrderByDescending(place => place.Board.Day).ToArray();
+
+    public int DailyStepsUpTo(SkylineSession session)
+    {
+        var played = DailyUpTo(session);
+        return played.Count + _dailyOfNoSession.Count(board => board.Day <= played.Max(place => place.Board.Day));
+    }
 
     private static int ChartsIn(IEnumerable<WeeklyPlace> places) => places.DistinctBy(place => place.Board.ChartId).Count();
 

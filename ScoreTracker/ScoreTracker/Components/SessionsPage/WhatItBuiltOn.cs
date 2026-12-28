@@ -237,7 +237,7 @@ public sealed class WhatItBuiltOn
 
     private IEnumerable<Built> DailyStep()
     {
-        if (_skyline.Boards.DailyOf(_session) is { } entered) yield return new BuiltDaily(entered.IsFirstOfSeveral ? 860 : 560, entered, _skyline.Boards.DailyUpTo(_session));
+        if (_skyline.Boards.DailyOf(_session) is { } entered) yield return new BuiltDaily(entered.IsFirstOfSeveral ? 860 : 560, entered, _skyline.Boards.DailyUpTo(_session), _skyline.Boards.DailyStepsUpTo(_session));
     }
 
     private IEnumerable<Built> Hardmode()

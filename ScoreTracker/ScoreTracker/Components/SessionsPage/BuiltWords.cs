@@ -84,7 +84,7 @@ public sealed class BuiltWords(IStringLocalizer<App> L, PlayerSkyline skyline, b
             : folder.New == 1 ? FirstOf(folder.Folder).Chart.Song.Name : L["{0} and {1} more", FirstOf(folder.Folder).Chart.Song.Name, Count(folder.New - 1)]) { Value = Of(folder.Passed, folder.Size), Unit = Passed },
         BuiltScore score => new CardWords(score.Chart.Song.Name, HowItGrew(score)) { Value = $"+{Count(score.By)}", Unit = L["now {0}", Count(score.Now)] },
         BuiltWeekly weekly => new CardWords(TitleOf(weekly), SoFar(weekly)) { Value = weekly.InARow > 1 ? L["{0} weeks", Count(weekly.InARow)] : null, Unit = weekly.InARow > 1 ? L["in a row"] : null },
-        BuiltDaily { Entered: var entered } daily => new CardWords(L["Daily Step"], daily.SoFar.Count > 1 ? Sentences.Joined(Sentences.Ended(ChartOf(entered), L), L["{0} so far", Count(daily.SoFar.Count)]) : ChartOf(entered))
+        BuiltDaily { Entered: var entered } daily => new CardWords(L["Daily Step"], daily.Count > 1 ? Sentences.Joined(Sentences.Ended(ChartOf(entered), L), L["{0} so far", Count(daily.Count)]) : ChartOf(entered))
         {
             Value = Place(entered.Board.Place), Unit = L["Sessions: of {0}", Count(entered.Board.Players)]
         },
