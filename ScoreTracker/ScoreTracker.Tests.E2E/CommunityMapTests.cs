@@ -23,6 +23,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     private const string HowTheContentStands = "() => ['.cm-mineside', '.cm-stats', '.cm-world', '.cm-now', '.cm-when', '.cm-all'].map(part => Math.round(document.querySelector(part).getBoundingClientRect().top))";
 
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
+    private static readonly DateTimeOffset ATitleWasEarned = Now.AddHours(-30);
 
     private readonly Dictionary<string, Guid> _players = [];
     private IBrowserContext _browser = null!;
@@ -74,7 +75,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await seed.SeedCommunityAsync(Stranger, "PublicWithCode", _players[Stranger], In(Stranger, "NIGHTJAR"));
 
         foreach (var name in _players.Keys) await seed.SeedSessionAsync(MixEnum.Phoenix2, _players[name], Now.AddDays(-60), 400);
-        await PlaysAsync("PlayerOne", Now.AddHours(-30), 21, 1, chart);
+        await PlaysAsync("PlayerOne", ATitleWasEarned, 21, 1, chart);
         await PlaysAsync("PlayerTwo", Now.AddHours(-31), 4);
         await PlaysAsync("PlayerThree", Now.AddHours(-32), 1);
         await PlaysAsync(Stranger, Now.AddHours(-33), 2);
@@ -273,7 +274,7 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await SignInAsync("NIGHTJAR");
         await OpenAsync($"{Page}?place=Europe");
         await Stat("Titles").ClickAsync();
-        await PickADayAsync(1);
+        await PickADayAsync((Now.UtcDateTime.Date - ATitleWasEarned.UtcDateTime.Date).Days);
         await Of("Spain").ClickAsync();
         await _page.Locator(".cm-tools input").FillAsync("crew");
         await Expect(_page.Locator(".cm-row")).ToHaveCountAsync(1);
