@@ -59,12 +59,55 @@ internal sealed class EFToolRepository : IToolRepository
     public async Task Save(Tool tool, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        await Write(database, tool, mayEnterSessionMode: false, cancellationToken);
+    }
+
+    public async Task<int> SaveUnlessConnected(Tool tool, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        if (await Hold(database.Set<ToolEntity>().Where(t => t.Id == tool.Id), cancellationToken) == 0)
+            throw new ToolNotFoundException();
+
+        var connected = await database.Set<ToolShareEntity>()
+            .CountAsync(s => s.ToolId == tool.Id && s.RevokedAt == null && s.UserId != tool.OwnerUserId,
+                cancellationToken);
+        if (connected > 0) return connected;
+
+        await Write(database, tool, mayEnterSessionMode: true, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return 0;
+    }
+
+    public async Task<bool> SaveVerification(Tool tool, string secretHash,
+        CancellationToken cancellationToken = default)
+    {
+        var url = tool.WebhookUrl?.ToString();
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ToolEntity>()
+            .Where(t => t.Id == tool.Id && t.WebhookUrl == url && t.WebhookVerificationSecretHash == secretHash)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.WebhookUrlVerifiedAt, tool.WebhookUrlVerifiedAt),
+                cancellationToken) > 0;
+    }
+
+    private static Task<int> Hold(IQueryable<ToolEntity> tool, CancellationToken cancellationToken)
+    {
+        return tool.ExecuteUpdateAsync(s => s.SetProperty(t => t.WebhookMode, t => t.WebhookMode), cancellationToken);
+    }
+
+    private static async Task Write(ChartAttemptDbContext database, Tool tool, bool mayEnterSessionMode,
+        CancellationToken cancellationToken)
+    {
         var entity = await database.Set<ToolEntity>().FirstOrDefaultAsync(t => t.Id == tool.Id, cancellationToken);
         if (entity is null)
         {
             entity = new ToolEntity { Id = tool.Id, OwnerUserId = tool.OwnerUserId, CreatedAt = tool.CreatedAt };
             await database.Set<ToolEntity>().AddAsync(entity, cancellationToken);
         }
+        else if (!mayEnterSessionMode && tool.WebhookMode == WebhookMode.PiuGameSession
+                                      && entity.WebhookMode != nameof(WebhookMode.PiuGameSession))
+            throw new ToolWebhookModeException(
+                "The deliveries of this tool changed at the same moment, so nothing was saved. Try again.");
 
         entity.Name = tool.Name.ToString();
         entity.Description = tool.Description;
@@ -155,6 +198,26 @@ internal sealed class EFToolRepository : IToolRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        await Grant(database, toolId, userId, source, at, cancellationToken);
+    }
+
+    public async Task<bool> Connect(Guid toolId, Guid userId, bool acceptsSession, DateTimeOffset at,
+        CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var asAgreed = database.Set<ToolEntity>().Where(t => t.Id == toolId)
+            .Where(t => acceptsSession || t.WebhookMode != nameof(WebhookMode.PiuGameSession));
+        if (await Hold(asAgreed, cancellationToken) == 0) return false;
+
+        await Grant(database, toolId, userId, ShareSource.Direct, at, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    private static async Task Grant(ChartAttemptDbContext database, Guid toolId, Guid userId, ShareSource source,
+        DateTimeOffset at, CancellationToken cancellationToken)
+    {
         var existing = await database.Set<ToolShareEntity>()
             .FirstOrDefaultAsync(s => s.ToolId == toolId && s.UserId == userId, cancellationToken);
 

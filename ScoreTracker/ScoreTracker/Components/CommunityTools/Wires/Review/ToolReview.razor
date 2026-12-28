@@ -144,7 +144,7 @@
 
     private async Task ApproveAsync(ToolRecord tool)
     {
-        if (await GetsThroughAsync(new ApproveToolCommand(tool.Id))) await SayAsync(L["{0} is listed", tool.Name]);
+        if (await GetsThroughAsync(new ApproveToolCommand(tool.Id, tool.Name, tool.Description, tool.Url, tool.RepositoryUrl))) await SayAsync(L["{0} is listed", tool.Name]);
     }
 
     private async Task RejectAsync(ToolRecord tool, string reason)

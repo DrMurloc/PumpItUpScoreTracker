@@ -247,6 +247,129 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.False(await reach.CanRead(tool.Id, pooled, CancellationToken.None));
     }
 
+    private static readonly Uri Hook = new("https://tracker.example/hook");
+
+    private static void GetsSessions(Tool tool) => tool.SetWebhook(WebhookMode.PiuGameSession, Hook, 0, hasOutboundHeader: true);
+
+    [Theory]
+    [Trait("Verifies", "PGSESS-006")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SessionModeIsNotSavedWhileSomebodyButTheMakerIsConnected(bool isMakerBanned)
+    {
+        var repository = BuildRepository();
+        var player = Guid.NewGuid();
+        var tool = await SaveTool(repository, "Tracker");
+        await repository.GrantShare(tool.Id, tool.OwnerUserId, ShareSource.Direct, Now);
+        await repository.GrantShare(tool.Id, player, ShareSource.Direct, Now);
+        if (isMakerBanned)
+            await new EFToolMakerBanRepository(_fixture.DbContextFactory).Ban(new ToolMakerBan(tool.OwnerUserId, Now, Guid.NewGuid(), null));
+        GetsSessions(tool);
+
+        Assert.Equal(1, await repository.SaveUnlessConnected(tool));
+        Assert.Equal(WebhookMode.None, (await repository.GetTool(tool.Id))!.WebhookMode);
+
+        await repository.RevokeShare(tool.Id, player, Now);
+        Assert.Equal(0, await repository.SaveUnlessConnected(tool));
+        Assert.Equal(WebhookMode.PiuGameSession, (await repository.GetTool(tool.Id))!.WebhookMode);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PGSESS-005")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ASessionModeToolTakesOnlyWhoeverAcceptedThat(bool accepts)
+    {
+        var repository = BuildRepository();
+        var player = Guid.NewGuid();
+        var tool = await SaveTool(repository, "Tracker", configure: GetsSessions);
+
+        Assert.Equal(accepts, await repository.Connect(tool.Id, player, accepts, Now));
+
+        Assert.Equal(accepts ? 1 : 0, (await repository.GetSharesForUser(player)).Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PGSESS-005")]
+    [Trait("Verifies", "PGSESS-006")]
+    public async Task OfAPlayerWhoConnectsAndAMakerWhoSwitchesAtTheSameMomentOneIsRefused()
+    {
+        var repository = BuildRepository();
+
+        for (var i = 0; i < 20; i++)
+        {
+            var tool = await SaveTool(repository, $"Tracker {i}");
+            GetsSessions(tool);
+
+            var connecting = repository.Connect(tool.Id, Guid.NewGuid(), acceptsSession: false, Now);
+            var switching = repository.SaveUnlessConnected(tool);
+
+            Assert.NotEqual(await connecting, await switching == 0);
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "PGSESS-006")]
+    public async Task ALateSaveDoesNotPutSessionModeBack()
+    {
+        var repository = BuildRepository();
+        var late = await SaveTool(repository, "Tracker", configure: GetsSessions);
+        var meanwhile = (await repository.GetTool(late.Id))!;
+        meanwhile.SetWebhook(WebhookMode.ScorePush, Hook, 0, hasOutboundHeader: true);
+        await repository.Save(meanwhile);
+
+        await Assert.ThrowsAsync<ToolWebhookModeException>(() => repository.Save(late));
+
+        Assert.Equal(WebhookMode.ScorePush, (await repository.GetTool(late.Id))!.WebhookMode);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PGSESS-006")]
+    public async Task AToolThatWasDeletedDoesNotComeBack()
+    {
+        var repository = BuildRepository();
+        var tool = await SaveTool(repository, "Tracker", configure: GetsSessions);
+        await repository.DeleteTool(tool.Id);
+
+        await Assert.ThrowsAsync<ToolNotFoundException>(() => repository.SaveUnlessConnected(tool));
+        Assert.False(await repository.Connect(tool.Id, Guid.NewGuid(), acceptsSession: true, Now));
+
+        Assert.Null(await repository.GetTool(tool.Id));
+    }
+
+    [Theory]
+    [Trait("Verifies", "HOOKS-012")]
+    [InlineData("nothing", true)]
+    [InlineData("the listing", true)]
+    [InlineData("the address", false)]
+    [InlineData("the secret", false)]
+    [InlineData("everything", false)]
+    public async Task AVerificationHoldsForWhatWasCheckedAndTouchesNothingElse(string changed, bool holds)
+    {
+        var repository = BuildRepository();
+        var secrets = new EFToolSecretReader(_fixture.DbContextFactory, Moq.Mock.Of<IToolSecretProtector>());
+        var tool = await SaveTool(repository, "Planner", configure: t =>
+        {
+            t.Describe(t.Name, "A tool", null, new Uri("https://github.com/errlena/a-tool"));
+            t.RequestListing(makerHasDiscord: true);
+            t.SetWebhook(WebhookMode.ScorePush, Hook, 0, hasOutboundHeader: true);
+        });
+        await secrets.SetVerificationSecretHash(tool.Id, "checked");
+        var meanwhile = (await repository.GetTool(tool.Id))!;
+        if (changed == "the listing") meanwhile.Approve(Now);
+        if (changed == "the address") meanwhile.SetWebhook(WebhookMode.ScorePush, new Uri("https://elsewhere.example/hook"), 0, hasOutboundHeader: true);
+        if (changed == "the secret") await secrets.SetVerificationSecretHash(tool.Id, "another");
+        await repository.Save(meanwhile);
+        if (changed == "everything") await repository.DeleteTool(tool.Id);
+
+        tool.MarkWebhookVerified(Now);
+        Assert.Equal(holds, await repository.SaveVerification(tool, "checked"));
+
+        var stored = await repository.GetTool(tool.Id);
+        if (changed == "everything") Assert.Null(stored);
+        else Assert.Equal((meanwhile.Visibility, meanwhile.WebhookUrl, holds), (stored!.Visibility, stored.WebhookUrl, stored.CanDeliver));
+    }
+
     [Fact]
     [Trait("Verifies", "PGSESS-002")]
     [Trait("Verifies", "SHARE-001")]

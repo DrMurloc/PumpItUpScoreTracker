@@ -18,6 +18,10 @@ internal interface IToolRepository
 
     Task Save(Tool tool, CancellationToken cancellationToken = default);
 
+    Task<int> SaveUnlessConnected(Tool tool, CancellationToken cancellationToken = default);
+
+    Task<bool> SaveVerification(Tool tool, string secretHash, CancellationToken cancellationToken = default);
+
     Task DeleteTool(Guid toolId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Guid>> MoveTools(Guid fromUserId, Guid toUserId, CancellationToken cancellationToken = default);
@@ -31,6 +35,9 @@ internal interface IToolRepository
         CancellationToken cancellationToken = default);
 
     Task GrantShare(Guid toolId, Guid userId, ShareSource source, DateTimeOffset at,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> Connect(Guid toolId, Guid userId, bool acceptsSession, DateTimeOffset at,
         CancellationToken cancellationToken = default);
 
     Task RevokeShare(Guid toolId, Guid userId, DateTimeOffset at, CancellationToken cancellationToken = default);

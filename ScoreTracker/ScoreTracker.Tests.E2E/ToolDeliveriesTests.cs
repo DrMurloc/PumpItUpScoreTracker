@@ -4,7 +4,9 @@ using Microsoft.Extensions.Options;
 using Microsoft.Playwright;
 using ScoreTracker.CommunityTools.Wiring;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.E2E.Support;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -83,6 +85,24 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
         using var itsSlowFirstAnswer = new HttpClient();
         using var answer = await itsSlowFirstAnswer.PostAsync($"{_maker.Urls[0]}/piu", new StringContent("{}"));
         _maker.ResetLogEntries();
+    }
+
+    [Fact]
+    [Trait("Verifies", "PGSESS-009")]
+    public async Task ASessionIsHandedOverOnceWhateverTheServerAnswers()
+    {
+        Configuration.AllowPrivateWebhookTargets = true;
+        _maker.Given(Request.Create().UsingAnyMethod()).RespondWith(Response.Create().WithStatusCode(503));
+        await SetItUpAsync($"{_maker.Urls[0]}/piu");
+        await ChangeAsync($"""
+            UPDATE [scores].[Tool] SET [WebhookMode] = 'PiuGameSession';
+            INSERT INTO [scores].[ToolShare] ([Id], [ToolId], [UserId], [Source], [GrantedAt]) VALUES (NEWID(), {Tool}, {Maker}, 'Direct', SYSDATETIMEOFFSET());
+            """);
+
+        await using var scope = Fixture.Site.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISessionDeliveryClient>().DeliverSession(Maker, MixEnum.Phoenix2, RedactedString.From("made-up"), "NIGHTJAR#7");
+
+        Assert.Single(_maker.LogEntries);
     }
 
     [Theory]

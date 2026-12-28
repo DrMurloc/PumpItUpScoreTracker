@@ -13,6 +13,8 @@ namespace ScoreTracker.CommunityTools.Infrastructure;
 
 internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
 {
+    private const int LongestSnippet = 500;
+
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private readonly HttpClient _client;
@@ -48,13 +50,13 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
         var stopwatch = Stopwatch.StartNew();
         try
         {
-            using var response = await _client.SendAsync(request, timeout.Token);
+            using var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             stopwatch.Stop();
 
-            var snippet = await ReadSnippet(response, cancellationToken);
             if (response.IsSuccessStatusCode)
                 return WebhookDeliveryOutcome.Success((int)response.StatusCode, (int)stopwatch.ElapsedMilliseconds);
 
+            var snippet = await ReadSnippet(response, timeout.Token);
             var reason = (int)response.StatusCode >= 500
                 ? WebhookFailureReason.ServerError
                 : WebhookFailureReason.ClientError;
@@ -67,7 +69,7 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
             return WebhookDeliveryOutcome.Failure(WebhookFailureReason.Timeout, null, null,
                 (int)stopwatch.ElapsedMilliseconds);
         }
-        catch (HttpRequestException e)
+        catch (Exception e) when (e is HttpRequestException or IOException)
         {
             stopwatch.Stop();
             return WebhookDeliveryOutcome.Failure(Classify(e), null, null, (int)stopwatch.ElapsedMilliseconds);
@@ -94,8 +96,8 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
 
         try
         {
-            using var response = await _client.SendAsync(request, timeout.Token);
-            var snippet = await ReadSnippet(response, cancellationToken);
+            using var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            var snippet = await ReadSnippet(response, timeout.Token);
 
             if (!response.IsSuccessStatusCode)
                 return WebhookVerificationOutcome.Failed(
@@ -112,21 +114,23 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
         {
             return WebhookVerificationOutcome.Failed(WebhookFailureReason.Timeout, null, null);
         }
-        catch (HttpRequestException e)
+        catch (Exception e) when (e is HttpRequestException or IOException)
         {
             return WebhookVerificationOutcome.Failed(Classify(e), null, null);
         }
     }
 
-    private static WebhookFailureReason Classify(HttpRequestException e)
+    private static WebhookFailureReason Classify(Exception e)
     {
-        for (Exception? inner = e; inner is not null; inner = inner.InnerException)
+        for (var inner = e; inner is not null; inner = inner.InnerException)
             switch (inner)
             {
                 case SocketException { SocketErrorCode: SocketError.HostNotFound or SocketError.NoData }:
                     return WebhookFailureReason.DnsFailure;
                 case AuthenticationException:
                     return WebhookFailureReason.TlsFailure;
+                case PrivateWebhookAddressException:
+                    return WebhookFailureReason.RefusedTarget;
             }
 
         return WebhookFailureReason.InvalidResponse;
@@ -135,14 +139,25 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
     private static async Task<string?> ReadSnippet(HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
+        await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var reader = new StreamReader(body, EncodingOf(response));
+        var start = new char[LongestSnippet];
+        var read = await reader.ReadBlockAsync(start, cancellationToken);
+        var text = new string(start, 0, read);
+        return string.IsNullOrWhiteSpace(text) ? null : text;
+    }
+
+    private static Encoding EncodingOf(HttpResponseMessage response)
+    {
         try
         {
-            var text = await response.Content.ReadAsStringAsync(cancellationToken);
-            return string.IsNullOrWhiteSpace(text) ? null : text[..Math.Min(text.Length, 500)];
+            return response.Content.Headers.ContentType?.CharSet is { } name
+                ? Encoding.GetEncoding(name.Trim('"'))
+                : Encoding.UTF8;
         }
-        catch (Exception)
+        catch (ArgumentException)
         {
-            return null;
+            return Encoding.UTF8;
         }
     }
 }
