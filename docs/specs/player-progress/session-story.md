@@ -177,24 +177,37 @@ SESSION-027), and neither MUST a ladder of a type without a street of its own (s
 - **THEN** there is no card for a Singles title in the making
 
 ### Requirement: BUILTON-007 How days are counted
-The time between two plays of a chart MUST be counted in whole days of 24 hours, with "Same day" for none on one date
-and "Next day" for none over a midnight. The time between two titles MUST be counted from date to date, each title on
-the last evening of its session, an evening ending when six hours pass without a play.
+The time between two plays MUST be counted in whole days of 24 hours, with "Same day" for none on one date and "Next
+day" for none over a midnight. A first of a level that is older than the first of the level below MUST say no time.
+The time between two titles MUST be counted from date to date, each title on the last evening of its session, an
+evening ending when six hours pass without a play.
 
 #### Scenario: after midnight
 - **GIVEN** PlayerSeven first tried an S22 at 23:40 and passed it at 00:20
 - **WHEN** the session is shown
 - **THEN** its card says "Next day" and "after the first try"
 
+#### Scenario: an old pass that a check found
+- **GIVEN** PlayerSeven's first D16 is of September, and a Score check brings their first D20, a pass of January
+- **WHEN** the session is shown
+- **THEN** the card of the D20 counts no days
+
 ### Requirement: BUILTON-008 A folder is told by how much of it is passed today
 A folder's card MUST say how many of its charts were passed by the end of the session, of how many the folder has when
-the page is read, how many of them the session added and when the first was passed. A grade a folder holds MUST be
-told as FOLDER-004 has it, with the part of the folder it holds across.
+the page is read, how many of them the session added and when the first was passed. The tier its card names MUST count
+as reached in that session, on the card and in the folder's story, also where the folder has grown since: its line
+stands no higher than what is passed, and the story says how many more reach the one after it. A grade a folder holds
+MUST be told as FOLDER-004 has it, with the part of the folder it holds across.
 
 #### Scenario: a tier
 - **GIVEN** PlayerEight's session passed 8 D20s on top of 49, and the D20 folder has 142 charts
 - **WHEN** it is shown
 - **THEN** a card says "D20 is 40% passed", "57 of 142" and "8 more on top of 49."
+
+#### Scenario: a folder that grew
+- **GIVEN** PlayerEight's session took S18 to 20% with 42 of its charts passed, and the folder holds 214 charts since a patch
+- **WHEN** they open the card's story
+- **THEN** it says "42 of 214 passed." and "44 more for 40%."
 
 ### Requirement: BUILTON-009 The sentence beside the headline
 Under the headline the page MUST say, in at most two sentences, how the session's new passes compare and then the
