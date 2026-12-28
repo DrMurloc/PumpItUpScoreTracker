@@ -10,7 +10,7 @@ public sealed record DeckKey(
     [property: Says("What the page calls it, such as “s21”. It’s what `Open` holds, and no other key in the deck has it.")] string Id,
     [property: Says("Its picture, its bubble and its name.")] Chart Chart)
 {
-    [Says("How many are on it, of the group that’s picked. Nobody is a dark jacket with a 0.")]
+    [Says("How many are on it, of the group that’s picked. Nobody is a dark jacket with a 0. Half as many as the busiest chart has, and five or more, make it glow where the number is.")]
     public int Players { get; init; }
 
     [Says("“#7” in your blue, and a blue edge. On the open one it says “You #7”.")]

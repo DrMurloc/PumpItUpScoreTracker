@@ -296,6 +296,7 @@ public static class Palettes
             ["you"] = "#4BB8FF",
             ["rival"] = "#FF3B5C",
             ["community"] = "#43DC86",
+            ["busy"] = "#FB8C00",
             ["mono-1"] = "#42A5F5",
             ["mono-2"] = "#FB8C00",
             ["mono-3"] = "#00ACC1",

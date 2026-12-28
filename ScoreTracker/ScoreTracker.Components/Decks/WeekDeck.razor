@@ -83,7 +83,7 @@ else
     private IReadOnlyDictionary<string, object> Marks(DeckKey key) => Groups.Marked(group =>
     {
         var seen = key.In(group);
-        return [("data-is", LooksOf(seen)), ("data-you", (seen.YourPlace != null).When()), .. Size == DeckSize.Ladder ? new[] { ("data-tip", (string?)TipOf(seen)) } : []];
+        return [("data-is", LooksOf(seen)), ("data-you", (seen.YourPlace != null).When()), ("data-busy", BusyOf(key, group)), .. Size == DeckSize.Ladder ? new[] { ("data-tip", (string?)TipOf(seen)) } : []];
     });
 
     private RenderFragment Aloud(DeckKey key) => @<text>@foreach (var (words, whose) in Groups.Each(group => key.In(group).Aloud(Mix, group?.Name, L))) {<span @attributes="whose" class="piu-hide">@words</span>}</text>;
