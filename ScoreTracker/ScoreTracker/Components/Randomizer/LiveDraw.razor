@@ -23,7 +23,7 @@
             }
             @if (_matches.Count > 1)
             {
-                <ChoiceChips T="Guid" Items="@_matches.Select(match => new Choice<Guid>(match.Slug, match.Name ?? L["Match"])).ToArray()" Values="new HashSet<Guid> { Slug }" ItemHref="AddressOf" OneStays="true" aria-label="@L["Matches"]" />
+                <ChoiceChips T="Guid" Items="@_matches.Select(match => new Choice<Guid>(match.Slug, match.Name ?? L["Match"])).ToArray()" Values="new HashSet<Guid> { Slug }" ItemHref="AddressOf" OneStays="true" Rail="true" aria-label="@Title" />
             }
         </div>
         @if (_isMissing)

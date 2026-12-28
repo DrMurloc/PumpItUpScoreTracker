@@ -363,7 +363,7 @@
     .rz-live .piu-pagehead .titles { display: grid; grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr); align-items: center; column-gap: .625rem; }
     .rz-live .piu-pagehead .titles > :not(h1, .piu-tag) { grid-column: 1 / -1; }
     .rz-live .piu-pagehead .titles > .piu-tag { grid-area: 1 / 2; }
-    .rz-live .piu-pagehead h1 { overflow-wrap: anywhere; }
+    .rz-live :is(h1, .piu-lede, .who) { min-width: 0; overflow-wrap: anywhere; }
     .rz-shared > .piu-page > .in { min-height: 0; align-items: flex-start; }
     .rz-shared p { margin: 0; color: var(--mix-ink-muted); }
     .rz-shared h1 { overflow-wrap: anywhere; }
