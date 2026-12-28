@@ -6,12 +6,14 @@ prefix: BUILTON
 ## Purpose
 
 A session on the Sessions page (see SESSION-024) is more than its plays: it completes a title that was weeks in
-coming, puts a third chart into a folder, or passes a chart that had held out for a month. This spec says which of
-those things stand as cards under the towers and in which order, how each says what came before it, what the sentence
-beside the headline says, and what a session's card in the list says of it. What a milestone is and when one is
-recorded (see HILITE-015), what a title asks for (see TITLE-002, TITLE-004), the tier and the grade a folder holds
-(see FOLDER-003, FOLDER-004), how a play is classified (see HISTORY-011) and how a way up and a chart's tries are
-drawn (see GAMELIB-025, GAMELIB-026) have their own specs.
+coming, puts a third chart into a folder, passes a chart that had held out for a month, or takes a first place on a
+weekly chart. This spec says which of those things stand as cards under the towers and in which order, how each says
+what came before it, what the sentence beside the headline says, what a session's card in the list says of it, and the
+story that opens behind each card, tower and number. What a milestone is and when one is recorded (see HILITE-015),
+what a title asks for (see TITLE-002, TITLE-004), the tier and the grade a folder holds (see FOLDER-003, FOLDER-004),
+how a play is classified (see HISTORY-011), the Weekly Charts (see WEEKLY-009), the Daily Step (see DAILY-005),
+Hardmode and its switch (see HARDMODE-002, HARDMODE-015) and how a way up and a chart's tries are drawn (see
+GAMELIB-025, GAMELIB-026) have their own specs.
 
 ## Requirements
 
@@ -36,12 +38,15 @@ section. In a player's first session on the mix the heading MUST be "Where it st
 | a whole level | took the player's competitive level of a type past a whole number |
 | past the Phoenix best | holds plays that SESSION-015 marks |
 | better scores | holds Upscores |
+| Weekly Charts | got a place on a weekly chart (see BUILTON-018) |
+| Daily Step | got a place on a Daily Step (see BUILTON-019) |
+| Hardmode | raised the player's Hardmode pool, their Hardmode switch being on (see BUILTON-020) |
 
 #### Scenario: an evening with three things
 - **GIVEN** PlayerOne's session completed [D] ADVANCED LV.10, passed an S21 that an earlier session had failed, and has 4 Upscores
 - **WHEN** it is shown
 - **THEN** "What it built on" holds a card for the title, one for the S21 and one for the 4 better scores
-- **AND** nothing there speaks of their folders, whose tiers and grades stayed
+- **AND** nothing there speaks of their folders, whose tiers and grades stayed, or of Weekly Charts, which it had none of
 
 #### Scenario: nothing moved
 - **GIVEN** PlayerOne's session holds three plays of charts they had passed with better scores before
@@ -50,8 +55,10 @@ section. In a player's first session on the mix the heading MUST be "Where it st
 
 ### Requirement: BUILTON-002 The biggest thing with a past leads, large
 The heaviest card that has a past MUST stand first, and large: one that earlier sessions added to, that took tries, or
-that tells of a first. Where no card has one, the heaviest MUST stand first in the size of the others. The rest MUST
-follow by weight, as the table gives it.
+that tells of a first. Where no card has one, the heaviest MUST stand first in the size of the others. After the first
+card MUST come those for what the session was entered in: Weekly Charts, Hardmode, the Daily Step. One of these MUST
+lead only when it weighs more than 890, or when nothing else that weighs more than 410 has a past; Weekly Charts have
+one from three charts on. The rest MUST follow by weight, as the table gives it.
 
 | Card | Weight |
 |---|---|
@@ -72,6 +79,9 @@ follow by weight, as the table gives it.
 | a title in the making | 420, 60 for its whole share when moved, and 40 for its whole share when reached |
 | better scores | 410, and 9 for each, up to twelve |
 | still open | 402, and a tenth for each play it took |
+| Weekly Charts | 895 with a first place, 770 with a second or a third, else 640 |
+| Hardmode | 893 when a rung of its ladder was reached, else 620 |
+| Daily Step | 860 when first of several, else 560 |
 
 #### Scenario: a title before a chart that took nine tries
 - **GIVEN** PlayerTwo's session completed [S] EXPERT LV.2 and passed an S23 on the 9th play, 40 days after the first
@@ -82,6 +92,11 @@ follow by weight, as the table gives it.
 - **GIVEN** PlayerTwo's session holds one Upscore on a chart whose first pass was their only other play of it, and no pass
 - **WHEN** it is shown
 - **THEN** that chart's own way up stands first and large (see BUILTON-004)
+
+#### Scenario: Weekly Charts under a title
+- **GIVEN** PlayerTwo's session completed [D] ADVANCED LV.10, has first places on 4 of 5 Weekly Charts, and brought three D24 passes
+- **WHEN** it is shown
+- **THEN** the title stands first, the Weekly Charts second, and the D24s after them
 
 ### Requirement: BUILTON-003 A few of a kind, and one card for the rest
 Of the kinds in the table no more cards MUST stand than it says, the heaviest of the kind; the others of that kind
@@ -103,10 +118,11 @@ that gained the most.
 - **THEN** three of them have a card, and one card says "10 more passed after a fail"
 
 ### Requirement: BUILTON-004 A quiet session has a card too
-When a session that isn't the first holds a new pass and no other card with a past stands, one MUST show the folder of
-its hardest new pass filling up, session by session, with how many of its charts are passed. When it holds a better
-score and still no card with a past stands, one MUST show how the chart that gained the most got from its first pass
-to this score, with the next letter grade ahead; as the only better score, it MUST NOT have a second card.
+When a session that isn't the first holds a new pass and no other card with a past stands but Weekly Charts, Hardmode
+or a chart still open, one MUST show the folder of its hardest new pass filling up, session by session, with how many
+of its charts are passed. When it holds a better score and still no card with a past stands, one MUST show how the
+chart that gained the most got from its first pass to this score, with the next letter grade ahead; as the only better
+score, it MUST NOT have a second card.
 
 #### Scenario: one new pass
 - **GIVEN** PlayerFour's session holds one play, their 29th S20 passed of 131, and nothing else moved
@@ -205,10 +221,144 @@ more" when there are more. A press on it MUST show them all and MUST take the re
 
 ### Requirement: BUILTON-011 A session's card in the list says its two biggest things
 Each card under "Every session" (see SESSION-022) MUST say in a few words the two heaviest things its session moved,
-with what it added to PUMBILITY second unless a PUMBILITY level or title is among them. A session that moved nothing
-MUST be told by the chart it got furthest on, or the hardest it passed or played again.
+Weekly Charts, the Daily Step and Hardmode among them, with what it added to PUMBILITY second unless a PUMBILITY level
+or title is among them. A session that moved nothing MUST be told by the chart it got furthest on, or the hardest it
+passed or played again.
 
 #### Scenario: a title and a gain
 - **GIVEN** PlayerEleven's session completed [D] ADVANCED LV.10 and raised PUMBILITY by 22.4
 - **WHEN** its card is shown
 - **THEN** it says "[D] ADVANCED LV.10, PUMBILITY +22"
+
+### Requirement: BUILTON-012 A press opens the story behind it
+Each card, each tower and each of the numbers beside the headline MUST open its story, over the page on a screen
+narrower than 700 pixels and beside it on a wider one. Back, Escape and its × MUST close it and leave the reader on
+what they had pressed. A story MUST be told as of the session shown.
+
+#### Scenario: on a phone
+- **GIVEN** PlayerTwelve pressed the card of [D] ADVANCED LV.10 on their phone
+- **WHEN** they press Back
+- **THEN** the story closes, and the page stands where it was, on that card
+
+#### Scenario: an older session
+- **GIVEN** PlayerTwelve is looking at a session of October, when 21 of their D24s were passed, and has 40 now
+- **WHEN** they press the D24 tower
+- **THEN** its story tells of 21
+
+### Requirement: BUILTON-013 What each card's story holds
+A card's story MUST hold what the table says, each chart in it opening as SESSION-018 says.
+
+| Card | Its story |
+|---|---|
+| a title, a title in the making | its way up; the pool, how many hold the title (see TITLE-018), the other titles completed with it; how long each rung took, the one being worked on still counting; the sessions that built it |
+| other titles | each with how many hold it |
+| the first of a level | that chart, and the first one of the level below |
+| the second or the third of a folder, a folder further on, where it starts, a quiet session's folder | the folder's story (see BUILTON-014) |
+| a better grade | each folder's grades from session to session, and that a grade can drop when the folder reaches its next part |
+| passed after a fail, still open | every play of the chart: its day and time, how far it got or its score, its judgments |
+| a level of PUMBILITY, a whole level | the number's story (see BUILTON-015) |
+| past the Phoenix best | each play, with the Phoenix best it beat and by how much |
+| better scores, a quiet session's chart | each with the score before, this one and the gain |
+| a card for the rest of a kind | each of them |
+| Weekly Charts, the Daily Step, Hardmode | as BUILTON-021 says |
+
+#### Scenario: a chart that took five tries
+- **GIVEN** PlayerThirteen passed an S21 on the 5th play, after two stage breaks in October and two broken runs in November
+- **WHEN** they open its story
+- **THEN** it lists five plays with their days, the first two saying how far into the song they got
+
+### Requirement: BUILTON-014 A tower's story
+A tower's story MUST say how many of its folder's charts are passed of how many, the first one and its day, and how
+many more reach the next tier, and MUST hold the folder's bar of letter grades (see FOLDER-006), its way up, the
+charts new in the session, each with which one of the folder it was, those tried in the session and still open, and
+the sessions that built it. A tower of several folders MUST be told as one, without the bar. A folder nothing was
+passed in MUST say so and list what was tried.
+
+#### Scenario: a folder in October
+- **GIVEN** PlayerFourteen had passed 57 of the 142 D20s by the session shown, 8 of them in it
+- **WHEN** they press the D20 tower
+- **THEN** the story says "57 of 142 passed." and "29 more for 60%."
+- **AND** lists the 8 under "New in this session"
+
+### Requirement: BUILTON-015 A number's story
+PUMBILITY's story MUST say the pool and what it was before the session, the level and what is missing to the next, its
+way up since the gem it stands on, the plays that added to it with their place in the fifty, how long each gem took,
+and the sessions that built it. A competitive level's MUST say what it is made of (see RATING-008) and since when it
+is past its whole number, with its way up and its sessions. The place in the world MUST say which board it was worked
+out against (see RATING-010) and what it was after each session, and that a place can fall between two.
+
+#### Scenario: the pool
+- **GIVEN** PlayerFifteen's session raised PUMBILITY from 17,718 to 17,740 with three plays
+- **WHEN** they press PUMBILITY
+- **THEN** the story says 17,740, from 17,718, and lists the three with what each added
+
+### Requirement: BUILTON-016 The sessions behind a story lead to themselves
+Where a story lists the sessions that built something, it MUST list every one that added to it up to the one shown,
+newest first, each with its number, its day and what it added. A press on one MUST show that session (see SESSION-004)
+and close the story, and "Before sessions were kept" MUST NOT be pressable.
+
+#### Scenario: following a title back
+- **GIVEN** the story of PlayerSixteen's title lists 20 sessions
+- **WHEN** they press the seventh
+- **THEN** the page shows that session, its towers and its cards
+
+### Requirement: BUILTON-018 Weekly Charts
+On a mix with a weekly board (see WEEKLY-001) a session that got a place on it MUST have a card that says the places,
+the best first, with each chart's jacket; on how many it was first; in how many weeks in a row the player has entered
+one; and how many they have entered so far, with the first places among them. The place MUST be the one the session
+got when its score entered.
+
+#### Scenario: four first places
+- **GIVEN** PlayerSeventeen's session got four 1st places and a 2nd on Weekly Charts, their thirteenth week in a row with one
+- **WHEN** it is shown
+- **THEN** its card says "1st on 4 of 5 Weekly Charts" and "13 weeks" "in a row"
+
+### Requirement: BUILTON-019 The Daily Step
+On a mix with a Daily Step (see DAILY-001) a session that got a place on one MUST have a card that says the place the
+entry has now, or had when its day ended, of how many, the chart, and how many the player has entered so far. For a
+Limbo Day (see DAILY-004) it MUST say that the lowest pass won.
+
+#### Scenario: a Limbo Day
+- **GIVEN** PlayerEighteen's session got 1st of 3 on a Limbo Day's S8
+- **WHEN** it is shown
+- **THEN** its card says "1st" and "of 3", names the chart, and says "where the lowest pass won"
+
+### Requirement: BUILTON-020 Hardmode, for a player who has it on
+On Phoenix 2 a session that raised a player's Hardmode pool MUST have a card when the player's Hardmode switch is on
+(see HARDMODE-015): the next rung of the ladder the pool is climbing, how much of it is done and was before, the pool,
+what the session added and its way up. A session that reached a rung MUST name that rung, and what the next one is.
+With the switch off, and on every other mix, nothing on the page MUST speak of Hardmode but the offer of HARDMODE-016.
+
+#### Scenario: climbing
+- **GIVEN** PlayerNineteen has Hardmode on, and their session raised their Hardmode pool from 14,300 to 14,641
+- **WHEN** it is shown
+- **THEN** a card says [P.B] GOLD, "86%", "from 72%" and "14,641 rating, +341."
+
+#### Scenario: switched off
+- **GIVEN** PlayerNineteen turned Hardmode off after that session
+- **WHEN** they open the session again
+- **THEN** there is no such card, and no Hardmode mark on any play
+
+### Requirement: BUILTON-021 The stories of what a session was entered in
+The stories of these three MUST hold what the table says.
+
+| Card | Its story |
+|---|---|
+| Weekly Charts | the charts entered week by week, first places bright; each chart of the session with its score, the place it got, and where it stands now or stood when its week ended; the twelve weeks before that have one; a link to `/WeeklyCharts` |
+| Daily Step | every one so far, with its day, score and place |
+| Hardmode | the pool and the player's place on PIU Scores (see BOARDS-004); a bar for each Hardmode ladder the session moved (see HARDMODE-017); the plays that added to it with their place in the fifty; the sessions that built it |
+
+#### Scenario: a week that has ended
+- **GIVEN** PlayerTwenty's session of 25 November got 1st on a weekly chart, and the week ended with them 3rd of 41
+- **WHEN** they open its story in December
+- **THEN** the chart says 1st, and "Ended 3rd of 41"
+
+### Requirement: BUILTON-022 Which session a place belongs to
+A place on a weekly chart MUST belong to the player's newest session that held a play of that chart when the place was
+taken (see HILITE-017), and one on a Daily Step to the newest that held a play of its chart on the board's day. A
+place whose score was typed onto the board and is no play of any session MUST belong to none.
+
+#### Scenario: an entry typed by hand
+- **GIVEN** PlayerTwentyOne recorded 981,000 from a weekly chart's card, and no session holds a play of that chart
+- **WHEN** they open their newest session
+- **THEN** it says nothing of that chart

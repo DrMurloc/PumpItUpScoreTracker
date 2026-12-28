@@ -1,0 +1,34 @@
+@if (_rungs.Count > 0)
+{
+    <StoryPart Title="@L["How long each rung took"]">
+        <ul class="sn-rungs" style="--c:var(--@(Inks.Of(Ladder) ?? "mix-primary"))">
+            @foreach (var rung in _rungs)
+            {
+                <li data-now="@(rung.Session == Session ? "" : null)" style="@FormattableString.Invariant($"--v:{rung.Days / (double)_longest:0.###}")">
+                    <span><span translate="no">@BuiltWords.Plain(rung.Highest.Title)</span>@if (Words.RungsBelow(rung) is { } below) {@(" ")<small>@below</small>}</span>
+                    <span class="bar" aria-hidden="true"><i></i></span>
+                    <b>@Words.HowLong(rung)</b>
+                </li>
+            }
+        </ul>
+    </StoryPart>
+}
+
+@code {
+    private IReadOnlyList<RungTaken> _rungs = [];
+    private int _longest;
+
+    [Parameter] [EditorRequired] public Ladder Ladder { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public SkylineSession Session { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public StoryWords Words { get; set; } = null!;
+
+    [Parameter] public Rung? WorkedOn { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _rungs = RungTaken.UpTo(Session, Ladder, WorkedOn);
+        _longest = Math.Max(1, _rungs.Select(rung => rung.Days).DefaultIfEmpty().Max());
+    }
+}

@@ -19,6 +19,12 @@ public sealed class WayUp(IReadOnlyList<SkylineSession> sessions, IReadOnlyList<
     public IReadOnlyList<WayStep> To(SkylineSession last, SkylineSession? first = null) => sessions.Take(last.At + 1).Skip(first?.At ?? 0)
         .Where(session => moves[session.At] is { To: > 0 }).Select(session => new WayStep(session, moves[session.At]!.From ?? 0, moves[session.At]!.To)).ToArray();
 
+    public static IReadOnlyList<WayStep> Of(IReadOnlyList<Pass> passes, IReadOnlyList<SkylineSession> sessions, SkylineSession last)
+    {
+        var (added, passed) = (passes.CountBy(pass => pass.Session).ToDictionary(), 0);
+        return passes.Count == 0 ? [] : sessions.Take(last.At + 1).Skip(passes[0].Session).Select(session => new WayStep(session, passed, passed += added.GetValueOrDefault(session.At))).ToArray();
+    }
+
     public SkylineSession? Passing(double line, SkylineSession last)
     {
         var there = sessions.Take(last.At + 1).FirstOrDefault(session => moves[session.At]?.To >= line);

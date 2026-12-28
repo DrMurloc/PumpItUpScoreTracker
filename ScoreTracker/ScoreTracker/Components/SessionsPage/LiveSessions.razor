@@ -11,6 +11,7 @@
 @inject IDateTimeOffsetAccessor Clock
 @inject IUiNotificationHub UiHub
 @inject NavigationManager Nav
+@inject FeatureGate Features
 @inject IJSRuntime Browser
 @inject Toasts Toasts
 
@@ -51,7 +52,7 @@
 
     public void Dispose() => _captured?.Dispose();
 
-    private async Task<SessionsAnswers?> ReadAsync() => await SessionsAnswers.ReadAsync(Player, _picked, await UiSettings.GetSelectedMix(), Reader, Clock.Now, Mediator);
+    private async Task<SessionsAnswers?> ReadAsync() => await SessionsAnswers.ReadAsync(Player, _picked, await UiSettings.GetSelectedMix(), Reader, Clock.Now, Mediator, Features);
 
     private async Task ReadAgainAsync()
     {

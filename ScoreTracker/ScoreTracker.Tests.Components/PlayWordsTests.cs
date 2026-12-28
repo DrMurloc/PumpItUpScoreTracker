@@ -16,6 +16,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Components.SessionsPage;
+using ScoreTracker.Web.Services;
 using Xunit;
 using static ScoreTracker.Tests.Components.SkylineNights;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -45,7 +46,7 @@ public sealed class PlayWordsTests : ComponentTestBase
 
     private async Task<(PlayWords Words, IReadOnlyList<SessionPlay> Plays)> ReadAsync(User? reader = null)
     {
-        var answers = (await SessionsAnswers.ReadAsync(Reno.Id, null, _nights.Mix, reader ?? Reno, At(12, 1), Mediator.Object))!;
+        var answers = (await SessionsAnswers.ReadAsync(Reno.Id, null, _nights.Mix, reader ?? Reno, At(12, 1), Mediator.Object, Services.GetRequiredService<FeatureGate>()))!;
         return (new PlayWords(Services.GetRequiredService<IStringLocalizer<App>>(), answers), answers.Plays.Of(PlayKind.All));
     }
 
@@ -240,7 +241,7 @@ public sealed class PlayWordsTests : ComponentTestBase
         phoenix.Night(At(8, 25), phoenix.New(ChartType.Single, 20));
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(phoenix.Charts);
 
-        await SessionsAnswers.ReadAsync(Reno.Id, null, MixEnum.Phoenix, Reno, At(12, 1), Mediator.Object);
+        await SessionsAnswers.ReadAsync(Reno.Id, null, MixEnum.Phoenix, Reno, At(12, 1), Mediator.Object, Services.GetRequiredService<FeatureGate>());
 
         Mediator.Verify(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }

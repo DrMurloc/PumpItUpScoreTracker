@@ -1,0 +1,33 @@
+@if (Rows.Count > 0)
+{
+    <StoryPart Title="@Title" Count="@(AreAll ? Rows.Count : null)">
+        <ul class="piu-list" aria-label="@Title">
+            @foreach (var (session, words, note) in Rows)
+            {
+                <ListRow @key="session.At" Title="@_words.NameOf(session)" Note="@(note ?? _words.DaysOf(session))" OnClick="@(session.Number == null ? default : EventCallback.Factory.Create(this, () => Around.OnSession.InvokeAsync(session)))"
+                         data-session="@session.Id" data-now="@(session == Answers.Shown ? "" : null)">
+                    <End><span class="sn-gave">@words</span></End>
+                </ListRow>
+            }
+        </ul>
+    </StoryPart>
+}
+
+@code {
+    private StoryWords _words = null!;
+
+    [CascadingParameter] private StoryAround Around { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] [EditorRequired] public IReadOnlyList<StorySession> Rows { get; set; } = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] public bool AreAll { get; set; } = true;
+
+    public static IReadOnlyList<StorySession> ThatBuilt(IReadOnlyList<WayStep> steps, Func<double, string> written) =>
+        steps.Where(step => step.HasAdded).Reverse().Select(step => new StorySession(step.Session, $"+{written(step.After - step.Before)}")).ToArray();
+
+    protected override void OnInitialized() => _words = new StoryWords(L, Answers);
+}

@@ -96,11 +96,40 @@ public sealed record BuiltFolder(double Weight, PassedFolder Folder, int New, in
     public override Chart Names => Folder.Passes[Passed - 1].Chart;
 }
 
-public sealed record BuiltScore(double Weight, Chart Chart, KeptPlay FirstPass, int Now, int By, IReadOnlyList<WayStep> Steps) : Built(Weight)
+public sealed record BuiltScore(double Weight, Chart Chart, IReadOnlyList<KeptPlay> Bests, int Now, int By, IReadOnlyList<WayStep> Steps) : Built(Weight)
 {
+    public KeptPlay FirstPass => Bests[0];
+
     public override bool HasPast => Steps.Count > 1;
 
     public override Chart Names => Chart;
+}
+
+public sealed record BuiltWeekly(double Weight, IReadOnlyList<WeeklyPlace> BestFirst, IReadOnlyList<WeekEntered> Weeks) : Built(Weight)
+{
+    private const int EnoughForAPast = 3;
+
+    public override bool HasPast => BestFirst.Count >= EnoughForAPast;
+
+    public int Firsts => BestFirst.Count(place => place.IsFirst);
+
+    public int InARow => Weeks.Reverse().TakeWhile(week => week.Charts > 0).Count();
+
+    public int SoFar => Weeks.Sum(week => week.Charts);
+
+    public int FirstsSoFar => Weeks.Sum(week => week.Firsts);
+}
+
+public sealed record BuiltDaily(double Weight, DailyPlace Entered, IReadOnlyList<DailyPlace> SoFar) : Built(Weight)
+{
+    public override Chart Names => Entered.Chart;
+}
+
+public sealed record BuiltHardmode(double Weight, Ladder Ladder, Rung? Reached, Move Move, IReadOnlyList<WayStep> Steps) : Built(Weight)
+{
+    public override bool HasPast => Steps.Count > 1;
+
+    public Rung Next => Ladder.Above(Move.To) ?? Ladder.Rungs[^1];
 }
 
 public sealed record BuiltRest(double Weight, IReadOnlyList<Built> Others) : Built(Weight);

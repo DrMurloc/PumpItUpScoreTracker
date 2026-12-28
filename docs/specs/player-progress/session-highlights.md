@@ -255,7 +255,7 @@ recorded.
 | Title progress | HILITE-021 | the title, its percent before and after, and its level or pool with the current and required amounts |
 | the three Folder Lamps, every chart passed, at a grade, at a plate; Folder milestone | as FOLDER-009 and FOLDER-010 say | the folder, and the grade, plate or folder level reached |
 | Hardmode, Hardmode Singles, Hardmode Doubles | that Hardmode pool rose and was stored (see HARDMODE-004) | the pool before and after, and, when the pool ranks, its place among the public players' and the player's own, and how many those are |
-| Weekly placement (no session shows it, HILITE-018) | HILITE-017 | the place, the song and the chart's difficulty |
+| Weekly placement (recorded under no session, HILITE-018) | HILITE-017 | the place, the song and the chart's difficulty |
 
 #### Scenario: an import's milestones
 - **GIVEN** PlayerFifteen's import on Phoenix 2 raises their combined PUMBILITY from 18,100 to 18,240 and passes the last chart of their D21 folder
@@ -294,13 +294,14 @@ reach `ScoreHighlightsCapturedEvent`.
 - **THEN** a Weekly placement milestone with 2, the song and D21 is recorded with no stored session
 
 ### Requirement: HILITE-018 A session shows only what was recorded under it
-A stored session's highlights and milestones MUST be read by its id, across every mix the player holds, and a
-milestone recorded under no stored session MUST NOT appear in any session.
+A stored session's highlights and milestones MUST be read by its id, and a milestone recorded under no stored session
+MUST NOT appear in any session, save a Weekly placement, which the Sessions page gives to a session by its play as
+BUILTON-022 says.
 
-#### Scenario: a weekly place on the Sessions page
-- **GIVEN** PlayerNineteen's import tonight also moved them to 1st on a weekly chart
+#### Scenario: a title from the official import's list
+- **GIVEN** PlayerNineteen's Hardmode pool rose with no stored session behind it
 - **WHEN** their Sessions page shows tonight's session
-- **THEN** the session holds no Weekly placement milestone
+- **THEN** the session holds nothing of that rise
 
 ### Requirement: HILITE-019 Capture records Hardmode whatever the switch says
 Capture MUST record the Hardmode fifty highlight with its slot and gain (HILITE-014) and the three Hardmode milestones

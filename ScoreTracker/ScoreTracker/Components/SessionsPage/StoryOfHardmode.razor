@@ -1,0 +1,41 @@
+@using ScoreTracker.PlayerProgress.Contracts
+
+<p class="lead">@L["PUMBILITY once more, over the charts almost nobody holds in a top 50. The list is new every Sunday, and the scores held are priced again against it."]</p>
+@if (Hardmode.Steps.Count > 1)
+{
+    <StoryClimb Drawn="new BuiltPictures(L, Skyline).ClimbOf(Hardmode)!" Ink="@Inks.Hardmode" Answers="Answers" />
+}
+<FactRows Items="_facts" />
+<StoryPart Title="@L["Hardmode ladders"]">
+    <div class="sn-ladders">
+        @foreach (var bar in _bars)
+        {
+            <ProgressBar @key="bar.Pool" Label="@bar.Title" Words="@_words.HowFar(bar)" Value="bar.NewPercent" Max="1" Gained="bar.NewPercent - bar.OldPercent" />
+        }
+    </div>
+    <p class="sn-small">@L["These ladders are priced against Hardmode charts only."] <ScoreTracker.Components.TextLink Href="/Pumbility/Hardmode">@L["What is Hardmode?"]</ScoreTracker.Components.TextLink></p>
+</StoryPart>
+<StoryPlays Title="@L["What added to it in this session"]" Rows="_added" Answers="Answers" />
+<StorySessions Title="@L["The sessions that built it"]" Rows="@StorySessions.ThatBuilt(Hardmode.Steps, PumbilityFormat.Gain)" Answers="Answers" />
+
+@code {
+    private StoryWords _words = null!;
+    private IReadOnlyList<Fact> _facts = [];
+    private IReadOnlyList<HardmodeTitleBar> _bars = [];
+    private IReadOnlyList<StoryRow> _added = [];
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public BuiltHardmode Hardmode { get; set; } = null!;
+
+    private PlayerSkyline Skyline => Answers.Skyline;
+
+    protected override void OnInitialized()
+    {
+        _words = new StoryWords(L, Answers);
+        var pool = new Fact(L["Hardmode PUMBILITY"], BuiltWords.Whole(Hardmode.Move.To));
+        _facts = Skyline.HardmodePlaceAfter(Answers.Shown!) is var (place, players) ? [pool, new Fact(L["Place here"], _words.PlaceOf(place, players))] : [pool];
+        _bars = HardmodeTitleBars.From(Skyline.Mix, Skyline.MilestonesOf(Answers.Shown!));
+        _added = Answers.Plays.Of(PlayKind.All).Where(play => play.Detail?.HardmodeGain > 0).OrderByDescending(play => play.Detail!.HardmodeGain).Select(play => new StoryRow(play, _words.InTheHardmodeFifty(play)) { Gain = BuiltWords.Gain(play.Detail!.HardmodeGain!.Value) }).ToArray();
+    }
+}

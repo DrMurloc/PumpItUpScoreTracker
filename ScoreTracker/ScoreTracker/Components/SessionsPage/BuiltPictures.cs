@@ -4,6 +4,7 @@ using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.SessionsPage;
 
@@ -14,6 +15,8 @@ public sealed record Shot(Chart Chart, string Words, bool IsLit = true);
 public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline)
 {
     private const int MostTries = 8;
+    private const double InSight = .7;
+    private const double AboveTheGround = .8;
 
     private readonly SkylineWords _words = new(L, skyline);
 
@@ -23,11 +26,37 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
         BuiltTitleInTheMaking making => Drawn(making.Steps, FloorUnder(making.Ladder, making.Rung), making.Rung.At, [MarkOf(making.Rung)], RatingOn(making.Ladder), Since(making.Steps, making.Before)),
         BuiltTier tier => Drawn(tier.Steps, 0, Math.Max(ChartsFor(tier.Tier, tier.Size) * 1.12, tier.Passed * 1.04), TiersUpTo(tier.Tier, tier.Size), _words.NameOf(tier.Folder.Category, tier.Folder.Level), DayOf(tier.Folder.Passes[0].Play.OccurredAt)),
         BuiltFolder folder => OfAFolder(folder),
-        BuiltPumbilityLevel level => OfItsLevels(level),
+        BuiltPumbilityLevel level => OfItsLevels(level.To, level.Move.To, level.Steps),
         BuiltWholeLevel level => Drawn(level.Steps, level.Level.Low, level.Level.High, [new BarMark($"{level.Level.Whole}", level.Level.Whole)], L["Competitive level (peers)"], Since(level.Steps)),
         BuiltScore score => OfAScore(score),
+        BuiltHardmode hardmode => Drawn(hardmode.Steps, hardmode.Steps.Min(step => step.After) * AboveTheGround, Math.Max(hardmode.Next.At, hardmode.Move.To), [MarkOf(hardmode.Next)], L["Hardmode PUMBILITY"], Since(hardmode.Steps)),
         _ => null
     };
+
+    public DrawnClimb ClimbOf(FolderStory folder)
+    {
+        var passed = folder.Passes.Count;
+        var tiers = new[] { folder.TierHeld, folder.TierAhead }.OfType<int>().Select(tier => (Tier: tier, At: folder.ChartsFor(tier))).Where(tier => passed > tier.At * InSight).ToArray();
+        return Drawn(folder.Steps, 0, tiers.Select(tier => (double)tier.At).Append(passed).Max() * 1.06, tiers.Select(tier => new BarMark(tier.At == 1 ? L["{0}%, {1} chart", tier.Tier, tier.At] : L["{0}%, {1} charts", tier.Tier, Count(tier.At)], tier.At)).ToArray(),
+            _words.NameOf(folder.Tower), DayOf(folder.Passes[0].Play.OccurredAt));
+    }
+
+    public DrawnClimb ClimbOf(SkylineNumber number, SkylineSession session)
+    {
+        if (number.Kind != NumberKind.Pumbility) return Drawn(number.Way, number.Low, number.High, [new BarMark($"{number.Whole}", number.Whole)], _words.LabelOf(number), Since(number.Way));
+
+        var way = skyline.WayOf(PumbilityPool.Total).To(session);
+        if (number.Level is not { } level) return Drawn(way, 0, number.Value, [], L["PUMBILITY"], Since(way));
+        var floor = level.Gem is { } gem ? Phoenix2PumbilityLevel.LevelsOf(skyline.Mix, gem)[0].Threshold : 0;
+        return OfItsLevels(level, number.Value, way.SkipWhile(step => step.After < floor).ToArray());
+    }
+
+    public DrawnClimb WeeksOf(BuiltWeekly weekly)
+    {
+        var since = SessionDays.Short(weekly.Weeks[0].Monday);
+        return new DrawnClimb(weekly.Weeks.Select(week => new ClimbStep(week.Charts - week.Firsts, week.Charts)).ToArray(), 0, weekly.Weeks.Max(week => week.Charts) * 1.04, [],
+            L["Weekly Charts, week by week since {0}", since], L["Leaderboards: Week of {0}", since]);
+    }
 
     public IReadOnlyList<Try> TriesOf(Chart chart, IReadOnlyList<KeptPlay> tries) => tries.TakeLast(MostTries).Select(kept => TryOf(kept.Play, chart)).ToArray();
 
@@ -38,6 +67,8 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
         BuiltDebut debut => debut.Folder.Passes.Take(debut.Place).Select(pass => OnItsDay(pass, session)).ToArray(),
         BuiltPastPhoenix past => past.FurthestFirst.Select(play => new Shot(play.Chart, $"+{Count(play.OverPhoenix!.Value)}")).ToArray(),
         BuiltBetterScores better => better.BiggestFirst.Select(play => new Shot(play.Chart, play.By > 0 ? $"+{Count(play.By)}" : play.IsABetterPlate ? L["Plate"] : "")).ToArray(),
+        BuiltWeekly weekly => weekly.BestFirst.Select(place => new Shot(place.Chart, PlaceText.Ordinal(place.Place, L), place.IsFirst)).ToArray(),
+        BuiltDaily { Entered: var entered } => [new Shot(entered.Chart, Count(entered.Board.Score))],
         BuiltRest { Others: [BuiltAfterAFail, ..] others } => others.OfType<BuiltAfterAFail>().Select(beaten => new Shot(beaten.Chart, L["Sessions: try {0}", beaten.Tries.Count])).ToArray(),
         BuiltRest { Others: [BuiltStillOpen, ..] others } => others.OfType<BuiltStillOpen>().Select(open => new Shot(open.Chart, L["{0} tries", open.Tries.Count])).ToArray(),
         _ => []
@@ -58,11 +89,12 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
         return Drawn(folder.Steps, 0, Math.Max(ChartsFor(next, folder.Size) * 1.05, folder.Passed * 1.04), TiersUpTo(next, folder.Size), _words.NameOf(folder.Folder.Category, folder.Folder.Level), DayOf(folder.Folder.Passes[0].Play.OccurredAt));
     }
 
-    private DrawnClimb OfItsLevels(BuiltPumbilityLevel level)
+    private DrawnClimb OfItsLevels(Phoenix2PumbilityLevel level, double rating, IReadOnlyList<WayStep> steps)
     {
-        var levels = Phoenix2PumbilityLevel.LevelsOf(skyline.Mix, level.To.Gem!.Value);
-        var next = Phoenix2PumbilityLevel.From(skyline.Mix, levels[^1].NextThreshold!.Value);
-        return Drawn(level.Steps, levels[0].Threshold, next.Threshold, levels.Skip(1).Select(each => new BarMark($"LV.{each.Level}", each.Threshold)).Append(new BarMark(BuiltWords.Plain(next.Gem!.Value), next.Threshold)).ToArray(), L["PUMBILITY"], Since(level.Steps));
+        var levels = level.Gem is { } gem ? Phoenix2PumbilityLevel.LevelsOf(skyline.Mix, gem) : [level];
+        if (levels[^1].NextThreshold is not { } ahead) return Drawn(steps, levels[0].Threshold, rating, [], L["PUMBILITY"], Since(steps));
+        var next = Phoenix2PumbilityLevel.From(skyline.Mix, ahead);
+        return Drawn(steps, levels[0].Threshold, next.Threshold, levels.Skip(1).Select(each => new BarMark($"LV.{each.Level}", each.Threshold)).Append(new BarMark(BuiltWords.Plain(next.Gem!.Value), next.Threshold)).ToArray(), L["PUMBILITY"], Since(steps));
     }
 
     private DrawnClimb OfAScore(BuiltScore score)
@@ -77,7 +109,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
     private DrawnClimb Drawn(IReadOnlyList<WayStep> steps, double low, double high, IReadOnlyList<BarMark> marks, string what, string since) =>
         new(steps.Select(step => new ClimbStep(step.Before, step.After)).ToArray(), low, high, marks, L["{0}, session by session since {1}", what, since], since);
 
-    private string RatingOn(Ladder ladder) => ladder.Pool switch
+    public string RatingOn(Ladder ladder) => ladder.Pool switch
     {
         PumbilityPool.Singles => L["Singles PUMBILITY"],
         PumbilityPool.Doubles => L["Doubles PUMBILITY"],
@@ -91,7 +123,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
 
     private static IReadOnlyList<BarMark> TiersUpTo(int last, int size) => FolderCompletionTier.All.Where(tier => tier <= last).Select(tier => new BarMark($"{tier}%", ChartsFor(tier, size))).ToArray();
 
-    private static int ChartsFor(int tier, int size) => (int)Math.Ceiling(size * tier / 100d);
+    public static int ChartsFor(int tier, int size) => (int)Math.Ceiling(size * tier / 100d);
 
     private Try TryOf(ScoreLedger.Contracts.RecentSessionsPage.ScoreEventRecord play, Chart chart)
     {
