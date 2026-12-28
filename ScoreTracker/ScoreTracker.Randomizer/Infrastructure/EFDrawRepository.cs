@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using System.Text.Json;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -163,15 +162,19 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await database.Database.ExecuteSqlAsync($"""
                 SET XACT_ABORT ON;
                 BEGIN TRANSACTION;
+                EXEC sp_getapplock @Resource = 'scores.RandomizerDraw', @LockMode = 'Exclusive';
 
-                UPDATE scores.RandomizerDraw WITH (UPDLOCK, SERIALIZABLE)
-                SET Mix = {mix}, [Plan] = {plan}, Name = {name}, WhosPlaying = {whosPlaying}, UpdatedAt = {now}
+                DECLARE @draw uniqueidentifier;
+                UPDATE scores.RandomizerDraw
+                SET @draw = Id, Mix = {mix}, [Plan] = {plan}, Name = {name}, WhosPlaying = {whosPlaying}, UpdatedAt = {now}
                 WHERE UserId = {userId};
-                IF @@ROWCOUNT = 0
+                IF @draw IS NULL
+                BEGIN
+                    SET @draw = NEWID();
                     INSERT INTO scores.RandomizerDraw (Id, UserId, Slug, Mix, [Plan], Name, WhosPlaying, CreatedAt, UpdatedAt)
-                    VALUES (NEWID(), {userId}, NEWID(), {mix}, {plan}, {name}, {whosPlaying}, {now}, {now});
+                    VALUES (@draw, {userId}, NEWID(), {mix}, {plan}, {name}, {whosPlaying}, {now}, {now});
+                END
 
-                DECLARE @draw uniqueidentifier = (SELECT Id FROM scores.RandomizerDraw WHERE UserId = {userId});
                 DECLARE @cards TABLE (PullId uniqueidentifier PRIMARY KEY, ChartId uniqueidentifier, [Order] int,
                     State nvarchar(20), Bucket int, IsKept bit);
                 INSERT INTO @cards SELECT * FROM OPENJSON({cards}) WITH (PullId uniqueidentifier, ChartId uniqueidentifier,
@@ -189,8 +192,11 @@ namespace ScoreTracker.Randomizer.Infrastructure
 
                 COMMIT;
                 """, cancellationToken);
-            return await Load(database, d => d.UserId == userId, cancellationToken)
-                   ?? throw new InvalidOperationException("Draw vanished while it was kept.");
+            var kept = await database.Set<RandomizerDrawEntity>().Where(d => d.UserId == userId)
+                .Select(d => new { d.Id, d.Slug }).FirstAsync(cancellationToken);
+            return new DrawDto(kept.Id, kept.Slug, draw.Mix, null, draw.Cards.Select((card, i) =>
+                    new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray(), name,
+                draw.Plan, whosPlaying);
         }
 
         public async Task Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks,
@@ -312,20 +318,15 @@ namespace ScoreTracker.Randomizer.Infrastructure
             return Enum.TryParse<DrawCardState>(card.State, out var state) ? state : DrawCardState.None;
         }
 
-        private static Task<DrawDto?> Load(ChartAttemptDbContext database, Guid drawId,
+        private static async Task<DrawDto?> Load(ChartAttemptDbContext database, Guid drawId,
             CancellationToken cancellationToken)
         {
-            return Load(database, d => d.Id == drawId, cancellationToken);
-        }
-
-        private static async Task<DrawDto?> Load(ChartAttemptDbContext database,
-            Expression<Func<RandomizerDrawEntity, bool>> which, CancellationToken cancellationToken)
-        {
-            var draw = await database.Set<RandomizerDrawEntity>().FirstOrDefaultAsync(which, cancellationToken);
+            var draw = await database.Set<RandomizerDrawEntity>()
+                .FirstOrDefaultAsync(d => d.Id == drawId, cancellationToken);
             if (draw == null) return null;
 
             var cards = await database.Set<RandomizerDrawCardEntity>()
-                .Where(c => c.DrawId == draw.Id)
+                .Where(c => c.DrawId == drawId)
                 .OrderBy(c => c.Order)
                 .ToArrayAsync(cancellationToken);
             return new DrawDto(draw.Id, draw.Slug,
