@@ -41,6 +41,8 @@ public sealed record SessionPlay(int At, RecentSessionsPage.ScoreEventRecord Pla
 
     public int By => Play is { Classification: ScoreEventClassification.Upscore, Score: { } score, PreviousBest: { } best } ? score - best : 0;
 
+    public bool IsABetterPlate => Is(PlayKind.Upscores) && By == 0 && Plate != null;
+
     public ScoreOnChart? Measured => !IsBroken && Play.Score is { } score && !Chart.Mix.UsesLegacyScoring() ? new ScoreOnChart(Chart.Id, score) : null;
 
     public double? Rates => Detail?.CompetitiveBaseline is { } level && !IsBroken && Play.Score is { } score && Chart.Type != ChartType.CoOp

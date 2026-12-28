@@ -56,7 +56,8 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
         Answer<GetSessionHistoryQuery, SessionHistory>(_ => _nights.History);
         Answer<GetChartsQuery, IEnumerable<Chart>>(_ => _nights.Charts);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(_ => _nights.Milestones);
-        Answer<GetScoreHighlightsForSessionsQuery, IEnumerable<ScoreHighlightRecord>>(asked => _highlights.Where(highlight => asked.SessionIds.Contains(highlight.SessionId!.Value)));
+        Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => _highlights);
+        Answer<GetTitleRarityQuery, TitleRarityRecord>(_ => new TitleRarityRecord(_nights.TitleHolders, 0));
         Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => _stored);
         Answer<DetectMoMSessionQuery, MoMOnRamp?>(_ => _march);
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsForScoresQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<IReadOnlyDictionary<ScoreOnChart, PeerStanding>> _, CancellationToken _) =>
@@ -309,7 +310,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
         Assert.Equal(Enumerable.Range(3, 8).Reverse().Select(number => $"Session {number}"), Cards(page));
         Assert.Equal("10", page.Find(".sn-every .piu-sectionhead .n").TextContent);
         Assert.Equal(["Session 10"], page.FindAll(".piu-sessioncard[aria-current=true] .when > b").Select(title => title.TextContent));
-        Assert.Equal("Showing", page.Find(".piu-sessioncard .news").TextContent.Trim());
+        Assert.Equal("Showing", page.Find(".piu-sessioncard .news > .piu-tag").TextContent);
 
         await page.Find(".piu-pager [rel=next], .piu-pager .step:last-of-type").ClickAsync(new MouseEventArgs());
 
@@ -425,15 +426,82 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
         _stored.Add(new ScoreSessionRecord(newest, Reno, MixEnum.Phoenix2, "officialImport", null, null, Now.AddMinutes(-3), Now.AddMinutes(-2), 1, 1, 0));
         var page = Live();
 
-        Assert.Equal(["Still being worked out", ""], News());
+        Assert.Equal(["Still being worked out", "Up to Single 15"], News());
         await page.Find($".piu-sessioncard[data-session='{older}']").ClickAsync(new MouseEventArgs());
-        Assert.Equal(["Still being worked out", ""], News());
+        Assert.Equal(["Still being worked out", "Up to Single 15"], News());
 
         _highlights.Add(new ScoreHighlightRecord(_nights.Charts[1].Id, newest, Now, HighlightFlags.PumbilityTop50, 15, null));
         await _hub.PublishAsync(UiTopics.User(Reno), ScoreHighlightsCapturedEvent.Create(Now, Reno, MixEnum.Phoenix2, newest, []));
-        Assert.Equal(["", ""], News());
+        Assert.Equal(["1 more Single 15", "Up to Single 15"], News());
 
         string[] News() => page.FindAll(".piu-sessioncard").Select(card => card.QuerySelector(".news > b")?.TextContent ?? "").ToArray();
+    }
+
+    [Theory]
+    [Trait("Verifies", "BUILTON-010")]
+    [InlineData(4, 4, 0, null, null)]
+    [InlineData(5, 5, 1, "Show 1 more", null)]
+    [InlineData(6, 6, 2, "Show 2 more", null)]
+    [InlineData(9, 6, 2, "Show 5 more", "Show 3 more")]
+    public async Task FourCardsStandAtFirstOnAPhoneAndSixWhereItIsWider(int cards, int atFirst, int lateOnAPhone, string? few, string? lots)
+    {
+        ANightThatMoved(cards);
+        var page = Live();
+
+        Assert.Equal((atFirst, lateOnAPhone), (page.FindAll(".sn-built > .piu-built").Count, page.FindAll(".sn-built > [data-late]").Count));
+        var button = page.FindAll(".sn-built + .sn-after [data-sn-more]").SingleOrDefault();
+        Assert.Equal((few, lots), (button?.QuerySelector(".few")?.TextContent, button?.QuerySelector(".lots")?.TextContent));
+        Assert.Equal(few != null && lots == null, button?.HasAttribute("data-few") ?? false);
+        if (button == null) return;
+
+        await button.ClickAsync(new MouseEventArgs());
+
+        Assert.Equal((cards, 0, 0), (page.FindAll(".sn-built > .piu-built").Count, page.FindAll(".sn-built > [data-late]").Count, page.FindAll(".sn-built + .sn-after").Count));
+
+        await page.Find(".ways [aria-label='Session before']").ClickAsync(new MouseEventArgs());
+        await page.Find(".ways .piu-btn").ClickAsync(new MouseEventArgs());
+        Assert.Equal(atFirst, page.FindAll(".sn-built > .piu-built").Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-001")]
+    [Trait("Verifies", "BUILTON-002")]
+    public void TheCardsStandDirectlyInTheirGridAndOnlyTheFirstIsLarge()
+    {
+        ANightThatMoved(9);
+
+        var cards = Live().FindAll(".sn-built > .piu-built");
+
+        Assert.Equal(["large", null, null, null, null, null], cards.Select(card => card.GetAttribute("data-size") is "large" ? "large" : null));
+        Assert.Equal("What it built onon Phoenix 2", Live().Find("section:has(.sn-built) .piu-sectionhead .line").TextContent);
+        Assert.All(cards, card => Assert.NotEmpty(card.QuerySelector(".art")!.Children));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BUILTON-001")]
+    public void ASessionThatMovedNothingHasNoSuchPart()
+    {
+        _nights.Night(At(6, 1), Passes(3));
+        _nights.Night(At(6, 9), new Play(_nights.Charts[0].Id, ScoreEventClassification.Played));
+
+        var page = Live();
+
+        Assert.Empty(page.FindAll(".sn-built"));
+        Assert.Equal("A Song S15 once more.", page.Find(".piu-lede").TextContent);
+        Assert.Equal(["A Song S15 again", "Up to Single 15"], page.FindAll(".piu-sessioncard .news > b").Select(news => news.TextContent));
+    }
+
+    private void ANightThatMoved(int cards)
+    {
+        var tried = Enumerable.Range(0, 3).Select(_ => _nights.Chart(ChartType.Single, 15)).ToArray();
+        var known = Passes(9);
+        _nights.Night(At(6, 1), [.. known, .. tried.Select(Fail)]);
+        var night = _nights.Night(At(6, 9), [.. tried.Select(New), .. cards > 4 ? new[] { Better(_nights.Charts[3]) } : []]);
+        _nights.Moved(night, MilestoneKind.TitleCompleted, null, null, title: "SCROOGE");
+        if (cards > 5) _nights.Moved(night, MilestoneKind.FolderProgress, null, null, "S15|80|AA|60|");
+        if (cards > 6) _nights.Moved(night, MilestoneKind.SinglesPumbilityGain, 5_000, 5_700);
+        if (cards > 7) _nights.Moved(night, MilestoneKind.SinglesCompetitiveGain, 14.8, 15.1);
+        if (cards > 8) _nights.Moved(night, MilestoneKind.PumbilityGain, 17_190, 17_210);
     }
 
     [Fact]

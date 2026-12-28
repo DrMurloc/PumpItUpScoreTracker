@@ -27,7 +27,6 @@ public sealed class PlayWordsTests : ComponentTestBase
     private static readonly User Reno = new(Guid.NewGuid(), Name.From("RENO"), true, null, new Uri("https://piu.test/avatar.png"), null);
 
     private readonly SkylineNights _nights = new();
-    private readonly List<ScoreHighlightRecord> _highlights = [];
     private readonly List<RecordedPhoenixScore> _onPhoenix = [];
     private Dictionary<string, string> _settings = new() { [HardmodeOptIn.SettingKey] = "true" };
 
@@ -38,7 +37,8 @@ public sealed class PlayWordsTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetSessionHistoryQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _nights.History);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _nights.Charts);
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayerMilestonesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        Mediator.Setup(m => m.Send(It.IsAny<GetScoreHighlightsForSessionsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _highlights);
+        Mediator.Setup(m => m.Send(It.IsAny<GetScoreHighlightsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _nights.Highlights);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTitleRarityQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new TitleRarityRecord(new Dictionary<Name, int>(), 0));
         Mediator.Setup(m => m.Send(It.IsAny<GetScoreSessionsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _onPhoenix);
     }
@@ -51,7 +51,7 @@ public sealed class PlayWordsTests : ComponentTestBase
 
     private static Play Told(Chart chart, ScoreEventClassification what, Func<RecentSessionsPage.ScoreEventRecord, RecentSessionsPage.ScoreEventRecord>? kept = null) => new(chart.Id, what) { Kept = kept ?? (row => row) };
 
-    private void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) => _highlights.Add(new ScoreHighlightRecord(chart.Id, null, At(8, 25), flags, chart.Level, null, detail));
+    private void Earned(Chart chart, HighlightFlags flags, HighlightDetail? detail = null) => _nights.Earned(chart, flags, detail);
 
     [Theory]
     [Trait("Verifies", "SESSION-017")]

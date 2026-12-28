@@ -18,6 +18,8 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     public SkylineSession? Shown { get; private init; }
 
+    public WhatItBuiltOn BuiltOn { get; private init; } = null!;
+
     public IReadOnlyList<ScoreHighlightRecord> Highlights { get; private init; } = [];
 
     public SessionPlays Plays { get; private init; } = SessionPlays.None;
@@ -56,21 +58,24 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     private async Task<SessionsAnswers> ShowAsync(SkylineSession session, DateTimeOffset now, IMediator mediator, Task<IReadOnlyDictionary<Guid, int>> phoenixBests)
     {
-        var earned = session.StoredIds.Count == 0 ? [] : (await mediator.Send(new GetScoreHighlightsForSessionsQuery(Player.Id, session.StoredIds))).ToArray();
-        var highlights = ShowsHardmode ? earned : earned.Select(HardmodeVisibility.Strip).ToArray();
+        var highlights = Skyline.HighlightsOf(session).Select(earned => ShowsHardmode ? earned : HardmodeVisibility.Strip(earned)).ToArray();
         var isBeingWorkedOut = session.StoredIds.Count > 0 && highlights.Length == 0 && !Skyline.MilestonesOf(session).Any() && await JustCameInAsync(session, now, mediator);
         var bests = await phoenixBests;
+        var plays = SessionPlays.Of(Skyline, session, highlights, bests);
         return this with
         {
             PhoenixBests = bests,
             Shown = session,
             Highlights = highlights,
-            Plays = SessionPlays.Of(Skyline, session, highlights, bests),
+            Plays = plays,
+            BuiltOn = new WhatItBuiltOn(Skyline, session, plays),
             IsBeingWorkedOut = isBeingWorkedOut,
             StillBeingWorkedOut = isBeingWorkedOut ? session : session == StillBeingWorkedOut ? null : StillBeingWorkedOut,
             IsUndone = false
         };
     }
+
+    public WhatItBuiltOn BuiltOnIn(SkylineSession session) => new(Skyline, session, SessionPlays.Of(Skyline, session, [], PhoenixBests));
 
     private async Task<bool> JustCameInAsync(SkylineSession session, DateTimeOffset now, IMediator mediator) =>
         (await mediator.Send(new GetScoreSessionsQuery(Player.Id))).Any(stored => session.StoredIds.Contains(stored.Id) && !stored.IsAwaitingClose && now - stored.LastActivityAt < ScoreBatchPolicy.WorkExpectedWithin);
@@ -95,7 +100,9 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
         if (!mix.HasPumbility()) return new PlayerSkyline(mix, await history, (await charts).ToDictionary(chart => chart.Id), []);
 
         var milestones = mediator.Send(new GetPlayerMilestonesQuery(player, mix, DateTimeOffset.MinValue, DateTimeOffset.MaxValue));
+        var highlights = mediator.Send(new GetScoreHighlightsQuery(player, mix, DateTimeOffset.MinValue, DateTimeOffset.MaxValue));
         var today = mediator.Send(new GetPlayerStatsQuery(player, mix));
-        return new PlayerSkyline(mix, await history, (await charts).ToDictionary(chart => chart.Id), await milestones, await today);
+        var rarity = mediator.Send(new GetTitleRarityQuery(mix));
+        return new PlayerSkyline(mix, await history, (await charts).ToDictionary(chart => chart.Id), await milestones, await today, await highlights) { TitleHolders = (await rarity).Holders };
     }
 }

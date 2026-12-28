@@ -12,7 +12,7 @@ public sealed class SessionMilestonesTests
     private static readonly DateTimeOffset Start = new(2026, 9, 23, 18, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
+    [Trait("Verifies", "SESSION-027")]
     public void AnEstimatedPlaceCollapsesPerBoard()
     {
         var milestones = new[]
@@ -46,7 +46,7 @@ public sealed class SessionMilestonesTests
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
+    [Trait("Verifies", "BUILTON-008")]
     public void AFolderThatMovedInTwoImportsReadsAsOneMove()
     {
         var milestones = new[]
@@ -103,7 +103,6 @@ public sealed class SessionMilestonesTests
     }
 
     [Fact]
-    [Trait("Verifies", "SESSION-011")]
     public void EventsPassThroughEachOnItsOwn()
     {
         var milestones = new[]

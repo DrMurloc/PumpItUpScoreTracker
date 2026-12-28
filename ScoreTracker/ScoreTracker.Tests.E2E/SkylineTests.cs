@@ -68,7 +68,7 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         var asked = await fixture.Statements.During(async () => answer = await _browser.APIRequest.GetAsync(Address));
 
         var page = await answer.TextAsync();
-        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>", "Song 4 0", "The first Single 19 on Phoenix 2.", "All 5 sessions together", "Phoenix 2, play session."], words => Assert.Contains(words, page));
+        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>", "Song 4 0", "The first Single 19 on Phoenix 2.", "The most of any session so far. The first Single 19 on Phoenix 2, Song 4 4.", "What it built on", "New hardest", "All 5 sessions together", "Phoenix 2, play session."], words => Assert.Contains(words, page));
         Assert.Equal("noindex", answer.Headers["x-robots-tag"]);
         Assert.True(asked.Count <= MostQuestions, string.Join(Environment.NewLine, asked));
     }
