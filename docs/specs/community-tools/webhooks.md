@@ -201,7 +201,10 @@ HOOKS-007), no delivery id and nothing the answer could be copied from, and MUST
 A verification MUST pass only when the server answers with a 2xx status and the first 500 characters of the response
 body carry the saved secret, read as the table's first rows say; every other answer MUST fail with the reason the table
 names, and a failed verification MUST leave the webhook URL's earlier state as it was, verified or not. A pass MUST mark
-the webhook URL verified at that moment.
+the webhook URL verified at that moment and change nothing else about the tool. When the address or the secret was
+changed while the server was answering, or the tool was deleted, the verification MUST change nothing and MUST be
+refused, the first with "The address or the secret changed while your server was answering. Verify again.", in English in
+every locale.
 
 | The server's answer | Outcome |
 |---|---|
@@ -215,12 +218,18 @@ the webhook URL verified at that moment.
 | the host name does not resolve | `DnsFailure` |
 | the secure connection fails | `TlsFailure` |
 | any other failure to connect or read the answer | `InvalidResponse` |
-| refused before sending (see HOOKS-006) | `RefusedTarget` |
+| refused before sending (see HOOKS-006, DELIVERY-016) | `RefusedTarget` |
 
 #### Scenario: the secret inside a JSON answer
 - **GIVEN** Planner's saved secret is `vfy_0123456789abcdef0123456789abcdef0123456789abcdef`
 - **WHEN** Planner's server answers the verification with 200 and `{"ok":true,"secret":"vfy_0123456789abcdef0123456789abcdef0123456789abcdef"}`
 - **THEN** Planner's webhook URL is verified
+
+#### Scenario: a listing approved meanwhile
+- **GIVEN** Planner is awaiting review, and PlayerOne has pressed Verify and its server has not answered yet
+- **WHEN** the maintainer approves Planner and its server then answers with the secret
+- **THEN** Planner's webhook URL is verified
+- **AND** Planner is still Public
 
 #### Scenario: the request echoed back
 - **GIVEN** Planner's webhook URL is not verified
