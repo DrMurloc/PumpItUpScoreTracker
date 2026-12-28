@@ -259,6 +259,29 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     }
 
     [Theory]
+    [Trait("Verifies", "CHOOSE-015")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task APressBetweenAnOldAnswerAndTheRightOneCountsUnderAThumbToo(Engine engine)
+    {
+        await OpenFieldAsync(engine, phone: true);
+        await GoInAsync(phone: true);
+        await ExpectRowAsync("passed");
+        await StopTheClockAsync();
+        Line.Hold();
+        await Page.Keyboard.TypeAsync("p");
+        await Page.Clock.RunForAsync(31);
+        await Page.Keyboard.TypeAsync("a");
+        Line.LetGo();
+
+        var before = Field.Locator(".f-list[data-was]");
+        await Expect(before).ToHaveCountAsync(1);
+        await before.Locator(".f-row[data-id=passed]").TapAsync();
+
+        await Expect(Text).ToHaveValueAsync("passed ");
+    }
+
+    [Theory]
     [Trait("Verifies", "CHOOSE-016")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]

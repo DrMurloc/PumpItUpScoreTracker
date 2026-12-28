@@ -175,7 +175,7 @@
   const shutThePanel = field => { const panel = panelOf(field); if (!panel) return; panel.dataset.shut = ''; field.removeAttribute('data-paged'); PIU.liesNoMore(panel); };
   const toTheList = field => { const s = of(field), box = boxOf(field); if (!panelOf(field)) return; shutThePanel(field); s.isIn = true; s.isShut = false; s.next = (s.caret ?? box.value.length) === box.value.length; box.focus({ preventScroll: true }); box.setSelectionRange(s.caret, s.caret); ask(field, { fields: false, isFresh: true, wish: s.next ? 'next' : 'list' }); };
   PIU.arrives(`${FIELD} .f-fields`, panel => { const field = fieldAt(panel); if (!states.has(field) || field.dataset.held !== undefined) return; field.dataset.paged = ''; PIU.lies(panel, () => toTheList(field)); PIU.cameUp(panel); look(field, hang); if (!isAFinger()) $('input', panel).focus({ preventScroll: true }); });
-  PIU.arrives(`${FIELD} .f-list`, list => { if (states.get(fieldAt(list))?.isLaid) PIU.cameUp(list); });
+  PIU.arrives(`${FIELD} .f-list:not([data-was])`, list => { if (states.get(fieldAt(list))?.isLaid) PIU.cameUp(list); });
   PIU.arrives(`${FIELD} .f-inside`, inside => {
     const one = inside.closest('.f-fact'), pane = one.closest('.f-all'), at = sizeOf(one), seen = sizeOf(pane), OVER = 36; if (at.top < seen.top + OVER || at.height > seen.height - OVER) pane.scrollTop += at.top - seen.top - OVER; else if (at.bottom > seen.bottom - 8) pane.scrollTop += at.bottom - seen.bottom + 8;
   });
