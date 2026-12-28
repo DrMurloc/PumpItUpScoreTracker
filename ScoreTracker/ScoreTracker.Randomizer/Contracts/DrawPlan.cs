@@ -57,11 +57,6 @@ namespace ScoreTracker.Randomizer.Contracts
             return Of(Buckets.Where(one => one.Number != bucket));
         }
 
-        public DrawPlan InOrder(DrawOrder order)
-        {
-            return From(Buckets, order, OneChartPerSong, ChartsCanComeTwice);
-        }
-
         public DrawPlan WithOneChartPerSong(bool isOn)
         {
             return From(Buckets, Order, isOn, ChartsCanComeTwice && !isOn);
