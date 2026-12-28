@@ -295,6 +295,32 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     }
 
     [Theory]
+    [InlineData("LevelMap", ".piu-levelmap")]
+    [InlineData("FilterField", ".piu-filterfield")]
+    public async Task ManyThatComeAtOnceAreMeasuredTogetherAndNotOneByOne(string name, string part)
+    {
+        const int many = 40;
+        var page = await storybook.OpenAsync($"/Components/{name}", 390);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var chrome = await page.Context.NewCDPSessionAsync(page);
+        await chrome.SendAsync("Performance.enable");
+        var before = await LayoutsAsync();
+
+        await page.EvaluateAsync("""
+            async ([part, many]) => {
+              const one = [...document.querySelectorAll(part)].find(each => each.checkVisibility()), all = document.createElement('div');
+              while (all.childElementCount < many) all.append(one.cloneNode(true));
+              one.parentElement.append(all);
+              for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
+            }
+            """, new object[] { part, many });
+
+        Assert.InRange(await LayoutsAsync() - before, 1, many / 4);
+
+        async Task<double> LayoutsAsync() => (await chrome.SendAsync("Performance.getMetrics"))!.Value.GetProperty("metrics").EnumerateArray().Single(each => each.GetProperty("name").GetString() == "LayoutCount").GetProperty("value").GetDouble();
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task WithoutAConnectionTheMainButtonSaysSoAndTakesNoPressAndALinkStillWorks(Engine engine)
