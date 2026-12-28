@@ -87,7 +87,7 @@
 
     private RenderFragment StopIt => @<Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="StartOver">@L["Cancel"]</Button>;
 
-    private RenderFragment TheFailures => @<Button Size="LibrarySize.Small" OnClick="() => CsvText.DownloadAsync(Browser, FailuresFile, _failures)">@L["Download Failures"]</Button>;
+    private RenderFragment TheFailures => @<Button Size="LibrarySize.Small" OnClick="() => CsvText.DownloadAsync(Browser, FailuresFile, _failures)">@L["Sessions: Download Failures"]</Button>;
 
     public void Dispose() => _work.Cancel();
 

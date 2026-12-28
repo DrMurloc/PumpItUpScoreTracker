@@ -14319,6 +14319,9 @@
   <data name="Sessions: Days played" xml:space="preserve">
     <value>プレイ日数</value>
   </data>
+  <data name="Sessions: Download Failures" xml:space="preserve">
+    <value>失敗分をダウンロード</value>
+  </data>
   <data name="Sessions: Half-Doubles" xml:space="preserve">
     <value>ハーフダブル</value>
   </data>

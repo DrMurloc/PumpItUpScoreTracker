@@ -14319,6 +14319,9 @@
   <data name="Sessions: Days played" xml:space="preserve">
     <value>Days Played</value>
   </data>
+  <data name="Sessions: Download Failures" xml:space="preserve">
+    <value>Download Failures</value>
+  </data>
   <data name="Sessions: Half-Doubles" xml:space="preserve">
     <value>Half-Doubles</value>
   </data>

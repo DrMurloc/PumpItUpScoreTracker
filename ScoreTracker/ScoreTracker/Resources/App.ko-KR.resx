@@ -14272,6 +14272,9 @@
   <data name="Sessions: Days played" xml:space="preserve">
     <value>플레이한 날</value>
   </data>
+  <data name="Sessions: Download Failures" xml:space="preserve">
+    <value>실패 목록 다운로드</value>
+  </data>
   <data name="Sessions: Half-Doubles" xml:space="preserve">
     <value>하프 더블</value>
   </data>
