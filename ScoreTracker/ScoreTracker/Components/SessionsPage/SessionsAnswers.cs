@@ -130,7 +130,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
     private static async Task<PlayerSkyline> ReadAsync(Guid player, MixEnum mix, Task<IDictionary<string, string>?> settings, IMediator mediator)
     {
         var history = mediator.Send(new GetSessionHistoryQuery(player, mix));
-        var charts = mediator.Send(new GetChartsQuery(mix));
+        var charts = mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true));
         if (!mix.HasPumbility()) return new PlayerSkyline(mix, await history, (await charts).ToDictionary(chart => chart.Id), []);
 
         var milestones = mediator.Send(new GetPlayerMilestonesQuery(player, mix, DateTimeOffset.MinValue, DateTimeOffset.MaxValue));

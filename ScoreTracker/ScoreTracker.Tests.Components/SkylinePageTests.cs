@@ -328,6 +328,22 @@ public sealed class SkylinePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public void PlaysOnGhostChartsAreAmongThePlaysAndOutsideTheTowers()
+    {
+        Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
+        var nights = Played();
+        nights.Night(At(6, 1), [.. nights.New(ChartType.Single, 15), New(nights.Ghost(ChartType.HalfDouble, 21, "Conflict"))]);
+
+        var page = FirstResponse();
+
+        Assert.Equal(("The first 2 passes", "1 charts passed on Phoenix 2"), (Headline(page), page.Find(".sn-total > p > span").TextContent));
+        Assert.Equal(["Single 15: 1 passed, 1 new"], page.FindAll("button.tower > .piu-hide").Select(tower => tower.TextContent));
+        Assert.Equal(2, page.FindAll(".sn-plays .piu-chartrow").Count);
+        Assert.Contains(page.FindAll(".sn-plays .piu-chartrow .name"), name => name.TextContent.Contains("Conflict", StringComparison.Ordinal));
+    }
+
+    [Fact]
     [Trait("Verifies", "SESSION-029")]
     [Trait("Verifies", "SESSION-004")]
     public async Task TheWaysGoFromSessionToSessionInPlace()

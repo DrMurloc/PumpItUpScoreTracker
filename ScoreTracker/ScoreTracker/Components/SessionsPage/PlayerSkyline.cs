@@ -36,7 +36,7 @@ public sealed class PlayerSkyline
         Mix = mix;
         Charts = charts;
         History = history;
-        _sizes = charts.Values.CountBy(FolderOf).ToDictionary();
+        _sizes = charts.Values.Where(chart => !chart.IsGhost).CountBy(FolderOf).ToDictionary();
         PlaysCountSince = history.PlaysCountSince;
         Sessions = (history.BeforeSessions is { } before ? history.Sessions.Prepend(before) : history.Sessions)
             .Select((told, at) => new SkylineSession(at, told.Group.SessionId == null ? null : history.BeforeSessions == null ? at + 1 : at, told)).ToArray();
@@ -44,7 +44,7 @@ public sealed class PlayerSkyline
         _highlights = (highlights ?? []).Where(each => each.SessionId is { } id && sessionOf.ContainsKey(id)).ToLookup(each => sessionOf[each.SessionId!.Value]);
         var played = Sessions.SelectMany(session => session.Told.Group.Rows.Reverse(), (session, play) => new KeptPlay(session.At, play)).Where(kept => charts.ContainsKey(kept.Play.ChartId)).ToArray();
         _plays = played.ToLookup(kept => kept.Play.ChartId);
-        Folders = FoldersOf(played).ToDictionary(folder => (folder.Category, folder.Level));
+        Folders = FoldersOf(played.Where(kept => !charts[kept.Play.ChartId].IsGhost).ToArray()).ToDictionary(folder => (folder.Category, folder.Level));
         Streets = Street.Of(Folders.Values);
 
         var passed = Streets.SelectMany(street => street.Towers).SelectMany(tower => tower.Passes).CountBy(pass => pass.Session).ToDictionary();
@@ -137,7 +137,7 @@ public sealed class PlayerSkyline
 
     public IReadOnlyList<NightColumn> NightOf(SkylineSession session)
     {
-        var plays = session.Told.Group.Rows.Where(play => Charts.ContainsKey(play.ChartId)).ToLookup(play => (FolderOf(Charts[play.ChartId]), play.Classification));
+        var plays = session.Told.Group.Rows.Where(play => Charts.TryGetValue(play.ChartId, out var chart) && !chart.IsGhost).ToLookup(play => (FolderOf(Charts[play.ChartId]), play.Classification));
         return Streets.SelectMany(street => street.Towers).Select(tower => new NightColumn(tower.Category.TypeOn(Mix), In(tower, ScoreEventClassification.NewPass), In(tower, ScoreEventClassification.Upscore))).ToArray();
 
         int In(Tower tower, ScoreEventClassification what) => tower.Folders.Sum(folder => plays[((folder.Category, folder.Level), what)].Count());

@@ -113,6 +113,20 @@ public sealed class PlayerSkylineTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    public void AGhostChartHasNoLightNoFolderAndNoPlaceInTheNightsPicture()
+    {
+        _nights.Night(At(8, 23), [.. _nights.New(ChartType.Single, 15), New(_nights.Ghost(ChartType.Single, 15)), New(_nights.Ghost(ChartType.HalfDouble, 21))]);
+
+        var skyline = _nights.Skyline;
+
+        Assert.Equal(["Single: S15=1"], TowersOf(skyline));
+        Assert.Equal((1, 1), (skyline.SizeOf(Assert.Single(skyline.Folders.Values)), skyline.Latest!.PassedSoFar));
+        Assert.Equal(1, Assert.Single(skyline.NightOf(skyline.Latest!)).New);
+        Assert.Equal(3, skyline.Latest!.New);
+    }
+
+    [Fact]
     [Trait("Verifies", "SESSION-029")]
     public void ALightKnowsItsSessionItsTurnAndTheLaterSessionsThatMadeItBetter()
     {

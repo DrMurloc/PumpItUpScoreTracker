@@ -88,6 +88,31 @@ public sealed class WhatItBuiltOnTests : BuiltOnTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BUILTON-015")]
+    public void OnRiseAWholeLevelOfHalfDoublesIsCalledThat()
+    {
+        Nights = new SkylineNights(MixEnum.Rise);
+        Nights.Night(At(8, 1), [.. Nights.New(S, 20, 5), .. Nights.New(ChartType.HalfDouble, 20, 5)]);
+        Nights.Moved(Nights.Night(At(8, 5), new Play(Nights.Charts[0].Id, ScoreEventClassification.Played)), MilestoneKind.DoublesCompetitiveGain, 21.4, 22.6);
+
+        Assert.Equal(["LARGE Half-Doubles level Past 22 | Past 22 for the first time on Rise | 22.60 +1.20"], Cards());
+        Assert.Equal("The Half-Doubles level is past 22.", Sentence());
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "BUILTON-011")]
+    public void ANewPassOnAGhostChartMovesNothingAndIsNotToldAsPlayedOnceMore()
+    {
+        SomebodyWhoPlaysBoth();
+        Nights.Night(At(8, 5), New(Nights.Ghost(ChartType.HalfDouble, 21, "Conflict")));
+
+        Assert.Empty(Cards());
+        Assert.Null(Sentence());
+        Assert.Null(News());
+    }
+
+    [Fact]
     [Trait("Verifies", "BUILTON-001")]
     public void AFolderThatHoldsNoNewPassOfTheSessionHasNoCard()
     {
