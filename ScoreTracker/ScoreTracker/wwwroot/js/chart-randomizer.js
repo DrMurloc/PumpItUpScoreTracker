@@ -52,10 +52,12 @@ function glideCards(page, was) {
   if (PIU.calm() || page.look !== page.home.dataset.look || page.wide !== page.cards.clientWidth) return;
   for (const [li, [x, y]] of was) { const dx = x - li.offsetLeft, dy = y - li.offsetTop; if (li.isConnected && li !== page.carry?.li && (dx || dy)) li.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, MOVES); }
 }
+const TURNS = 600;
 const settled = page => { page.spots = spots(page.line); page.look = page.home.dataset.look; page.wide = page.cards.clientWidth; };
 const goOnInTheSamePlace = page => {
   if (page.held === undefined || page.held.li.isConnected || document.activeElement !== document.body && document.activeElement !== null) return;
-  const next = page.line.children[Math.min(page.held.at, page.line.childElementCount - 1)]; (next?.querySelector('.dots button') ?? next?.querySelector('button, a'))?.focus({ preventScroll: true }); page.held = undefined;
+  const next = page.line.children[Math.min(page.held.at, page.line.childElementCount - 1)], to = next?.querySelector('.dots button') ?? next?.querySelector('button, a'), until = performance.now() + TURNS; page.held = undefined;
+  const go = () => { to?.focus({ preventScroll: true }); if (to?.isConnected && document.activeElement !== to && !document.activeElement?.matches('button, a, input, textarea') && performance.now() < until) requestAnimationFrame(go); }; go();
 };
 function laid(page) {
   const { line } = page, was = page.spots; for (const li of line.children) li.style.order = ''; page.dropped?.(); page.dropped = null;

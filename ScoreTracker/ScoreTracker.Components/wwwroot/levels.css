@@ -30,7 +30,7 @@
 .piu-levelmap[data-painting] .reading{display:flex}
 .piu-levelmap[data-painting]>.top>:is(.spread,.end){display:none}
 .piu-levelmap[data-painting] .count>.piu-icon{visibility:hidden}
-.piu-levelmap>.top>.spread{display:flex;gap:.375rem}
+.piu-levelmap>.top>.spread{position:static;display:flex;flex-direction:row;min-width:0;gap:.375rem;padding:0}
 .piu-levelmap>.top>.spread>button{position:relative;min-height:1.75rem;padding:0 .5rem;border:1px solid var(--line-strong);border-radius:var(--round-2);background:none;color:var(--mix-ink-muted);font:600 var(--type-dense)/1 var(--font-display);letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background-color var(--fast),border-color var(--fast)}
 .piu-levelmap>.top>.spread>button::after{content:"";position:absolute;inset:-.5rem -.1875rem}
 .piu-levelmap>.top>.spread>button[aria-pressed=true]{border-color:var(--on-line);background:var(--on);color:var(--mix-ink)}

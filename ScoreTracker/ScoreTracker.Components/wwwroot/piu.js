@@ -41,14 +41,14 @@
     for (const n of added) if (!added.has(n.parentNode)) for (const [what, tell] of arrivals) { if (n.matches(what)) tell(n); n.querySelectorAll(what).forEach(tell); }
   }).observe(document, { subtree: true, childList: true });
 
-  let opener = null, awaited = null;
+  const OPENS = ':not([popovertargetaction=hide])'; let opener = null, awaited = null;
   document.addEventListener('click', e => {
-    const by = e.target.closest?.('[popovertarget]'), box = by?.getAttribute('popovertarget'); awaited = by && !document.getElementById(box) ? box : null;
+    const by = e.target.closest?.(`[popovertarget]${OPENS}`), box = by?.getAttribute('popovertarget'); awaited = by && !document.getElementById(box) ? box : null;
     if (by) { opener = by; by.focus({ preventScroll: true }); }
   }, true);
   arrives('.piu-float[popover]', box => { if (box.id !== awaited) return; awaited = null; box.showPopover(); });
 
-  const openerOf = box => opener?.isConnected && opener.getAttribute('popovertarget') === box.id ? opener : document.querySelector(`[popovertarget="${box.id}"]`);
+  const openerOf = box => opener?.isConnected && opener.getAttribute('popovertarget') === box.id ? opener : document.querySelector(`[popovertarget="${box.id}"]${OPENS}`);
   const spotOf = by => {
     const { left, right, width, top, bottom } = by.getBoundingClientRect(), tile = by.matches('.piu-info') && by.closest('.piu-hero, .piu-stat'); if (!tile) return { left, right, width, top, bottom };
     const number = tile.querySelector('.n'), low = number ? number.getBoundingClientRect().bottom + parseFloat(getComputedStyle(number).fontSize) * .14 : 0;

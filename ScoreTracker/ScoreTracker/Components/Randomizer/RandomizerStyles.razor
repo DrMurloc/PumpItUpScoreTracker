@@ -26,7 +26,7 @@
     @@media (hover: hover) { .rz-bucket > .bar > button:hover { background: var(--fill-2); } }
     .rz-bucket > .bar > .what { flex: 1 1 auto; display: flex; align-items: center; gap: .5rem; padding-inline-start: .4375rem; }
     .rz-bucket .many { flex: none; display: grid; place-items: center; min-width: 1.875rem; height: 1.875rem; padding: 0 .375rem; border: 1px solid var(--line-strong); border-radius: var(--round-2); background: var(--mix-bg); font: 700 var(--type-title)/1 var(--font-display); font-variant-numeric: tabular-nums; }
-    .rz-bucket > .bar > button.many { display: none; align-self: center; margin-inline-start: .4375rem; border: 1px solid var(--line-strong); border-radius: var(--round-2); }
+    .rz-bucket > .bar > button.many { display: none; align-self: center; margin-inline-start: .4375rem; border: 1px solid var(--line-strong); border-radius: var(--round-2); background: var(--mix-bg); font: 700 var(--type-title)/1 var(--font-display); text-align: center; }
     .rz-bucket > .bar > button.many::after { content: ""; position: absolute; inset: -.4375rem -.25rem -.4375rem -.5rem; }
     .rz-bucket > .bar > button.many[aria-expanded=true] { border-color: var(--on-line); background: linear-gradient(var(--on), var(--on)) var(--mix-bg); }
     [data-rz=desk] .rz-bucket > .bar > button.many { display: grid; }
@@ -134,6 +134,8 @@
     .rz-go [aria-disabled=true]:not([data-nudge]) { opacity: .42; }
 
     [data-rz=dock] .rz .piu-dock { order: 3; bottom: var(--menu-h); width: auto; margin: auto -1rem 0; }
+    @@media (min-width: 700px) { [data-rz=dock] .rz .piu-dock { margin-inline: -1.5rem; } }
+    [data-rz=dock] .rz-board .piu-levelmap .end { margin-inline-end: -.5rem; }
     [data-rz=dock] .rz-go { position: relative; z-index: 2; padding: .5rem max(.75rem, (100% - 44rem) / 2); background: var(--mix-nav); box-shadow: 0 .25rem var(--mix-nav); }
     [data-rz=dock] .rz-board { --edge: max(.75rem, (100% - 44rem) / 2); z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding: .875rem var(--edge) .25rem; border-top: 1px solid var(--line-strong); background: var(--mix-surface); box-shadow: 0 -14px 30px -14px color-mix(in srgb, var(--mix-bg) 85%, transparent); }
     [data-rz=dock] .rz-board::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); }
@@ -213,6 +215,7 @@
     [data-rz=side] .rz-how { display: none; }
     [data-rz=side] .rz-map > .piu-levelmap[data-folded] > .field { height: calc(var(--up) + var(--spine) + var(--down)); opacity: 1; visibility: visible; overflow: visible; }
     [data-rz=side] .rz-map > .piu-levelmap[data-folded] > .top > .spread { display: flex; }
+    [data-rz=side] .rz-map .name > span:last-child { display: none; }
     [data-rz=side] .rz-offer { right: calc(100% + .75rem); bottom: .75rem; }
     [data-rz=side] .rz-filter .piu-filterfield:not([data-laid]) :is(.f-list, .f-fields) { position: static; width: auto; max-height: none !important; margin-top: .375rem; box-shadow: none; }
 

@@ -76,9 +76,9 @@
                         <DrawnChart @key="card.Id" Chart="chart" Mix="Mix" Density="Density" Number="at + 1" Note="@_words.FactsOf(chart.Song)" Stays="@(card.IsPicked ? CardStay.Picked : card.IsKept ? CardStay.Kept : CardStay.No)" SteppedBack="Now.Next.StepsBack(card.Id)" Turns="@(_turns.TryGetValue(card.Id, out var turn) ? turn : null)"
                                     Opens="@MenuOf(card.Id)" OnMenu="() => _asked = card.Id" OnOpen="Show" data-card="@card.Id" data-in="@card.Bucket" />
                     }
-                    else
+                    else if (spot.Down is { } down)
                     {
-                        <DrawnChart @key="spot.Key" Mix="Mix" Density="Density" Number="at + 1" OnPress="() => TurnOverAsync(spot.Bucket, at)" data-in="@spot.Bucket" />
+                        <DrawnChart @key="down" Mix="Mix" Density="Density" Number="at + 1" OnPress="() => TurnOverAsync(down)" data-in="@down.Bucket" />
                     }
                 }
                 <li class="rz-more" @key="@("more")">
@@ -189,7 +189,7 @@
 
     private sealed record Offer(IconName Icon, string Words, string Aloud, Func<Task> Runs);
 
-    private sealed record Spot(OpenCard? Card, Chart? Chart, int Bucket, object Key);
+    private sealed record Spot(OpenCard? Card, Chart? Chart, FaceDownCard? Down);
 
     private LyingDraw Now => _now!;
 
@@ -731,10 +731,10 @@
         Say(L["One more: {0}", NameOf(dealt.Card)]);
     });
 
-    private Task TurnOverAsync(int bucket, int place) => InTurnAsync(async () =>
+    private Task TurnOverAsync(FaceDownCard down) => InTurnAsync(async () =>
     {
-        if (Now.Next.FaceDown.All(card => card.Place != place)) return;
-        if (await Mediator.Send(new DealCardQuery(Now.Draw, bucket, place)) is not { } dealt)
+        if (!Now.Next.FaceDown.Contains(down)) return;
+        if (await Mediator.Send(new DealCardQuery(Now.Draw, down.Bucket, down.Place)) is not { } dealt)
         {
             NoOther();
             return;
@@ -821,13 +821,9 @@
     private IReadOnlyList<Spot> Line()
     {
         var hidden = Now.Next.Buckets.Where(bucket => bucket is { Charts: 0, Mistake: null }).SelectMany(bucket => bucket.StepsBack).ToHashSet();
-        var line = Now.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).Select(card => new Spot(card, Charts[card.ChartId], card.Bucket ?? 0, card.Id)).ToList();
-        var down = new Dictionary<int, int>();
+        var line = Now.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).Select(card => new Spot(card, Charts[card.ChartId], null)).ToList();
         foreach (var card in Now.Next.FaceDown.OrderBy(card => card.Place))
-        {
-            var many = down[card.Bucket] = down.GetValueOrDefault(card.Bucket) + 1;
-            line.Insert(Math.Min(card.Place, line.Count), new Spot(null, null, card.Bucket, (card.Bucket, many)));
-        }
+            line.Insert(Math.Min(card.Place, line.Count), new Spot(null, null, card));
 
         return line.Where(spot => spot.Card == null || !hidden.Contains(spot.Card.Id)).ToArray();
     }
