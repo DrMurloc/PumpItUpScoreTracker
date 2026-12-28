@@ -10,7 +10,7 @@
                 <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Back" OnClick="OnLeave">@WayOut</Button>
             </div>
             <div class="now">
-                <h1 role="status" tabindex="-1">@L[Steps.Mode == DrawCardState.Protected ? "Protect a chart" : "Veto a chart"]</h1>
+                <h1 tabindex="-1"><span role="status">@L[Steps.Mode == DrawCardState.Protected ? "Protect a chart" : "Veto a chart"]</span></h1>
                 <Segmented T="UiDensity" Label="@L["Density"]" Items="Looks" Value="Density" ValueChanged="DensityChanged" />
             </div>
         </header>

@@ -176,6 +176,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
 
     [Theory]
     [InlineData(390, 844)]
+    [InlineData(844, 390)]
     [InlineData(1280, 820)]
     [Trait("Verifies", "PRESET-002")]
     [Trait("Verifies", "PRESET-006")]
@@ -189,6 +190,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         await page.Keyboard.TypeAsync("Friday Pool");
         await page.Keyboard.PressAsync("Enter");
         await Expect(page.Locator(".piu-toast")).ToContainTextAsync("Saved as preset: Friday Pool");
+        await Expect(page.Locator(".piu-toast")).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
 
         await DealsAsync(page, ".rz-draw button");
         var lies = await NamesAsync(page);

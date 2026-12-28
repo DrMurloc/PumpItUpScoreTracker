@@ -204,6 +204,7 @@
     [data-rz-tight] .rz[data-form=whole] .rz-board { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     [data-rz-tight] .rz[data-form=whole] .rz-board > .rz-grip { top: 0; height: 1.25rem; }
 
+    :root[data-rz=side] { --dock: var(--bottom-nav-h, 0px) !important; }
     [data-rz=side] .rz { --beside: 22.5rem; }
     [data-rz=side] .rz > .piu-page > .in { padding: .625rem 1rem .75rem; padding-inline-end: calc(var(--beside) + 1rem); }
     [data-rz=side] .rz .piu-dock { position: fixed; inset: var(--bar-h) 0 var(--menu-h) auto; width: var(--beside); translate: none; }
@@ -358,6 +359,8 @@
     .rz-out button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
     @@media (hover: hover) { .rz-out button:hover { background: var(--fill-3); } .rz-out button:hover > .piu-icon { color: var(--mix-primary); } }
 
+    [data-rz=dock] .rz-watch > .piu-page > .in { padding-bottom: 1.25rem; }
+    [data-rz=side] .rz-watch > .piu-page > .in { padding-inline-end: 1rem; }
     .rz-live { display: grid; gap: .75rem; }
     .rz-live .piu-pagehead { margin: 0; }
     .rz-live .piu-pagehead .titles { display: grid; grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr); align-items: center; column-gap: .625rem; }
