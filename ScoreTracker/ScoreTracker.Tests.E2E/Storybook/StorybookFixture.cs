@@ -35,10 +35,10 @@ public sealed class StorybookFixture : IAsyncLifetime
         return _open;
     }
 
-    public static async Task GoToWithItsStylesAsync(IPage page, string address)
+    public static async Task OpenWithItsStylesAsync(IPage page, Func<Task> open)
     {
-        await page.GotoAsync(address);
-        for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAStyleSheet); tries++) await page.ReloadAsync();
+        await open();
+        for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAStyleSheet); tries++) await open();
     }
 
     public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false)

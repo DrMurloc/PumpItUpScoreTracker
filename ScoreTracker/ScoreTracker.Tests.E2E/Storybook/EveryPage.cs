@@ -104,7 +104,7 @@ public sealed class EveryPage : IAsyncLifetime
 
     private async Task<IReadOnlyList<string>> LookAtAsync(Window window, Opening opening, Func<IPage, Task> alter, int patience)
     {
-        await window.GoToAsync(Stories.Find(opening.Page)!.Href + InItsLanguage);
+        await StorybookFixture.OpenWithItsStylesAsync(window.Page, () => window.GoToAsync(Stories.Find(opening.Page)!.Href + InItsLanguage));
         await alter(window.Page);
         await window.Page.EvaluateAsync(Look);
         await window.CheckAsync("patience => look.ready(patience)", patience);
