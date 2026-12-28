@@ -34,7 +34,9 @@ const laid = seen => {
 export function open(page, dotnet, at) {
   [home, server, ends] = [page, dotnet, new AbortController()]; const on = (target, type, act, how = {}) => target.addEventListener(type, act, { signal: ends.signal, ...how });
   shown = now(); correct(at); PIU.onBack(wentBack); lay = lies();
-  const seen = new MutationObserver(laid), sizes = new ResizeObserver(() => { lay = lies(); }); seen.observe(home, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fate', 'hidden'] }); sizes.observe(home); on(ends.signal, 'abort', () => { seen.disconnect(); sizes.disconnect(); });
+  let stood = null; on(document, 'click', e => { const by = e.target.closest?.('.rz-names > button, .piu-listrow .acts > .piu-iconbtn'); if (by) stood = PIU.standing(by); }, { capture: true });
+  const goOn = () => { if (!stood || stood.line.isConnected) return; const place = stood; stood = null; if (document.activeElement === document.body) PIU.goOn(place); };
+  const seen = new MutationObserver(all => { laid(all); goOn(); }), sizes = new ResizeObserver(() => { lay = lies(); }); seen.observe(home, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fate', 'hidden'] }); sizes.observe(home); on(ends.signal, 'abort', () => { seen.disconnect(); sizes.disconnect(); });
 
   let isDue = false, isTouched = false; const look = () => { if (!isDue || isTouched || document.hidden) return; isDue = false; ask('Look').then(address => inTurn(() => { correct(address); shell.setDockState(false, address.endsWith(MARKING)); }), () => { isDue = true; }); }, due = () => { isDue = true; look(); };
   const clock = setInterval(due, A_MINUTE); on(ends.signal, 'abort', () => clearInterval(clock)); on(document, 'visibilitychange', look); on(document, 'components-reconnect-state-changed', e => { if (e.detail?.state === 'hide') due(); }, { capture: true });

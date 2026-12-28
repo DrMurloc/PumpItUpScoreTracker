@@ -23,7 +23,8 @@ public sealed class DestinationsTests
         "tier-lists-pg", "tier-lists-chabala", "tier-lists-personalized", "tier-lists-speed",
         "tier-lists-personalized-breakdown", "tier-lists-folder-stats", "charts", "charts-to-do", "charts-favorites",
         "charts-export-csv", "official-leaderboards-popularity", "chart-randomizer",
-        "chart-randomizer-saved-settings", "chart-randomizer-run-as-tournament", "mix-changes", "pumbility",
+        "chart-randomizer-saved-settings", "chart-randomizer-run-as-tournament", "chart-randomizer-presets",
+        "chart-randomizer-tournaments", "mix-changes", "pumbility",
         "pumbility-pumbility-breakdown", "pumbility-hardmode", "hardmode-which-charts-qualify", "pumbility-phoenix-1",
         "import-scores", "upload-xx-scores", "import-scores-score-check", "import-scores-recent-imports",
         "import-scores-manual-import-console-script-csv", "import-scores-piu-scores-watcher", "my-sessions", "titles",
@@ -159,6 +160,17 @@ public sealed class DestinationsTests
         Assert.False(Offers(MixEnum.Phoenix, before, "my-recap"));
         Assert.False(Offers(MixEnum.Phoenix, before with { IsSignedIn = false }, "my-recap"));
         Assert.All(Enum.GetValues<MixEnum>(), mix => Assert.False(Offers(mix, before with { HasRecap = true }, "my-2026-recap")));
+    }
+
+    [Theory]
+    [InlineData(true, "chart-randomizer-presets", "chart-randomizer-tournaments")]
+    [InlineData(false, "chart-randomizer-saved-settings", "chart-randomizer-run-as-tournament")]
+    [Trait("Verifies", "SEARCH-017")]
+    public void TheRandomizersPresetsAndTournamentsTakeThePlaceOfItsTwoOldNames(bool isOn, params string[] found)
+    {
+        var viewer = Player with { Sees = toggle => toggle != FeatureToggle.Randomizer || isOn };
+
+        Assert.Equal(found, Destinations.Offered(MixEnum.Phoenix2, viewer).Where(d => d.Under == "chart-randomizer").Select(d => d.Id));
     }
 
     [Fact]

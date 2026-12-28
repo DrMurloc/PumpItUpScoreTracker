@@ -284,30 +284,31 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(page.Locator(".rz-first .title")).ToHaveTextAsync(["Pools", "Finals"]);
 
         await PressAsync(page, "button:has-text('Set the draw')");
-        await Expect(page).ToHaveURLAsync($"{home}?preset=Pools");
+        await Expect(page).ToHaveURLAsync(new Regex(@"\?preset=Pools$"));
         await Expect(page.Locator(Cards)).ToHaveCountAsync(3);
         await Expect(page.Locator(".rz-more, .rz-line .dots")).ToHaveCountAsync(0);
         await page.Locator(".rz-filter textarea").FillAsync("level = S18");
+        if (width < 1000) await page.Locator(".rz-filter textarea").PressAsync("Enter");
         await PressAsync(page, ".rz-head button:has-text('Save')");
         await Expect(page).ToHaveURLAsync(home);
         await Expect(page.Locator(".rz-first .rz-said")).ToHaveCountAsync(1);
-        await Expect(page.Locator(".rz-first .rz-said b")).ToHaveTextAsync("3");
+        await Expect(page.Locator(".rz-first .rz-said > .one > b")).ToHaveTextAsync("3");
 
         await PressAsync(page, ".rz-first button.title:has-text('Pools')");
         await PressAsync(page, ".rz-number button >> nth=-1");
         await Expect(page.Locator(".rz-number input")).ToHaveValueAsync("4");
         await page.GoBackAsync();
         await Expect(page.Locator(".piu-toast")).ToContainTextAsync("Pools isn’t saved");
-        await Expect(page.Locator(".rz-first .rz-said b")).ToHaveTextAsync("3");
+        await Expect(page.Locator(".rz-first .rz-said > .one > b")).ToHaveTextAsync("3");
         await PressAsync(page, ".piu-toast button:has-text('Save')");
-        await Expect(page.Locator(".rz-first .rz-said b")).ToHaveTextAsync("4");
+        await Expect(page.Locator(".rz-first .rz-said > .one > b")).ToHaveTextAsync("4");
 
         await PressAsync(page, ".rz-first button.title:has-text('Pools')");
         await PressAsync(page, ".rz-head [aria-label=More]");
         await PressAsync(page, "[role=menuitem]:has-text('Rename')");
         await page.Locator("#rz-rename input").FillAsync("Pool stage & more");
         await PressAsync(page, "#rz-rename .foot button");
-        await Expect(page).ToHaveURLAsync($"{home}?preset=Pool%20stage%20%26%20more");
+        await Expect(page).ToHaveURLAsync(new Regex(@"\?preset=Pool%20stage%20%26%20more$"));
         await page.GoBackAsync();
         await Expect(page).ToHaveURLAsync(home);
         await Expect(page.Locator(".rz-first .title")).ToHaveTextAsync(["Finals", "Pool stage & more"]);
