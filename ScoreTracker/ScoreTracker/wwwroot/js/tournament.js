@@ -47,6 +47,7 @@ export function open(page, dotnet, at) {
   on(document, 'keydown', e => { if (e.key !== 'Enter' || e.isComposing || !e.target.matches('#rz-new input')) return; if (root.dataset.rz === 'desk') document.querySelector('#rz-new .piu-listrow button')?.focus(); else e.target.blur(); });
 }
 
+export function rise() { scrollTo({ top: 0, behavior: 'instant' }); }
 export function came(large, was) {
   scrollTo({ top: large ? 0 : down, behavior: 'instant' }); if (document.activeElement && document.activeElement !== document.body) return;
   home.querySelector(`.rz-one[data-match="${large ?? was}"] .rz-open`)?.focus({ preventScroll: true });

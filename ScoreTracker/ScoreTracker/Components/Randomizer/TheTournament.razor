@@ -257,6 +257,7 @@ else if (_at.View == TournamentView.Drawing)
         var was = _was;
         _was = _at;
         if (_at.View == TournamentView.Matches) Tell("came", _at.Match, was.Match);
+        else Tell("rise");
     }
 
     [JSInvokable]

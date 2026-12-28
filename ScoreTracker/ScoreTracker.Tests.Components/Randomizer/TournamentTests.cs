@@ -249,21 +249,24 @@ public sealed class TournamentTests : TournamentTestBase
         var nothing = page.FindAll("#rz-new .piu-listrow")[1];
         Assert.Equal(("Nothing to draw", 0), (nothing.QuerySelector(".note")!.TextContent, nothing.QuerySelectorAll("button").Length));
 
+        await ElsewhereAsync(AMatch("Pools #13", drawn: 1), now => now);
+        page.WaitForAssertion(() => Assert.Contains("#14", page.Find("#rz-new").TextContent));
+        Assert.Equal(["Teams", "Finals", "Pools", "Set it up on the page"], RowsIn(page));
         await page.Find("#rz-new input").ChangeAsync(new ChangeEventArgs { Value = " Pool A " });
         await TurnAsync(page, NewMatch.Name, false);
         Assert.Equal(" Pool A ", page.Find("#rz-new input").GetAttribute("value"));
 
         await PickARoundAsync(page, "Pools");
-        Assert.Equal((1, "Pools #13", "Pool A", MixEnum.Phoenix2, 5), (Sent.Count, Newest!.Name, Newest.WhosPlaying, Newest.Mix, Newest.Cards.Count));
-        Assert.Equal("Pools #13 (large)", MatchesOn(page)[0]);
-        Assert.Equal(("Pools #13 is ready", $"go {Newest.Slug}"), (Said.Single(), Steps.Single()));
+        Assert.Equal((1, "Pools #14", "Pool A", MixEnum.Phoenix2, 5), (Sent.Count, Newest!.Name, Newest.WhosPlaying, Newest.Mix, Newest.Cards.Count));
+        Assert.Equal("Pools #14 (large)", MatchesOn(page)[0]);
+        Assert.Equal(("Pools #14 is ready", $"go {Newest.Slug}"), (Said.Single(), Steps.Single()));
         Assert.Empty(page.FindAll(".rz-match"));
         Assert.Equal("", page.Find("#rz-new input").GetAttribute("value") ?? "");
         Assert.Equal("Pools", RowsIn(page)[0]);
 
         await UndoAsync();
-        Assert.Null(Newest is { Name: "Pools #13" } made ? made : null);
-        page.WaitForAssertion(() => Assert.Equal(["Match #4 (new)", "Teams #1"], MatchesOn(page)));
+        Assert.Equal("Pools #13", Newest.Name);
+        page.WaitForAssertion(() => Assert.Equal(["Pools #13 (new)", "Match #4 (new)", "Teams #1"], MatchesOn(page)));
         Assert.Equal("leave ", Steps[^1]);
     }
 
@@ -630,6 +633,27 @@ public sealed class TournamentTests : TournamentTestBase
         page.WaitForAssertion(() => Assert.Contains("Pools #9", MatchesOn(page)));
         Mediator.Verify(m => m.Send(It.IsAny<GetTournamentDrawsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
         Mediator.Verify(m => m.Send(It.Is<GetDrawBySlugQuery>(asked => asked.Slug != match.Slug), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("?on=match")]
+    [InlineData("?on=draw")]
+    [Trait("Verifies", "TDRAW-027")]
+    public async Task APhoneThatHearsNothingForAMinuteLosesNoPageWhenItsMatchIsDeleted(string on)
+    {
+        Holds(TournamentRole.Assistant);
+        var match = AMatch("Pools #2");
+        JSInterop.SetupModule("./js/chart-randomizer.js").SetupVoid("stop", _ => true).SetException(new TaskCanceledException());
+        JSInterop.SetupModule("./js/tournament.js").SetupVoid("leave", _ => true).SetException(new TaskCanceledException());
+        var page = Open(At(match) + on);
+
+        await ElsewhereAsync(match, null);
+        page.WaitForAssertion(() => Assert.Equal("No matches yet", page.Find(".rz-none").TextContent));
+        Assert.Equal((1, 1), (JSInterop.Invocations["stop"].Count, JSInterop.Invocations["leave"].Count));
+
+        await ElsewhereAsync(AMatch("Pools #4"), now => now);
+        page.WaitForAssertion(() => Assert.Equal(["Pools #4"], MatchesOn(page)));
+        Assert.Equal($"/Tournament/{Tournament}", await page.InvokeAsync(page.Instance.Look));
     }
 
     [Fact]

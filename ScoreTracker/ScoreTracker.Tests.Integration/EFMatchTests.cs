@@ -246,6 +246,20 @@ public sealed class EFMatchTests : IAsyncLifetime
         AssertSame(match with { Name = "Grand Final", WhosPlaying = null }, await _draws.GetDraw(match.Id, default));
     }
 
+    [Fact]
+    [Trait("Verifies", "TDRAW-026")]
+    public async Task WhenTwoEditTheNameTheLaterOneStandsAndTheCardsOfNeitherAreTouched()
+    {
+        var match = await Draw("Finals", ADraw(5));
+
+        await _draws.EditMatch(match.Id, "Grand Final", "Pool A", default);
+        await Mark(match, (2, DrawCardState.Vetoed));
+        await _draws.EditMatch(match.Id, "The Final", null, default);
+
+        var now = (await _draws.GetDraw(match.Id, default))!;
+        Assert.Equal(("The Final", null, DrawCardState.Vetoed), (now.Name, now.WhosPlaying, now.Cards[2].State));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

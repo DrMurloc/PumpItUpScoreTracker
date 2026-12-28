@@ -4,7 +4,7 @@
         <div class="rz-from-these">
             <p class="piu-eyebrow">@L["Draw from"]</p>
             <ul class="piu-list" aria-label="@L["Draw from"]">
-                @foreach (var preset in Presets)
+                @foreach (var preset in Presets.OrderBy(preset => _order.IndexOf(preset.Name) is var at && at < 0 ? _order.Count : at))
                 {
                     <ListRow @key="preset.Name" Title="@preset.Name" Off="!preset.Draws" Note="@(preset.Draws ? null : L["Nothing to draw"].Value)" OnClick="@(preset.Draws ? EventCallback.Factory.Create(this, () => PickAsync(preset)) : default)">
                         <ChildContent>@if (preset.Draws) {<WhatItDraws Plan="preset.Plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" />}</ChildContent>
@@ -20,6 +20,7 @@
 @code {
     public const string Name = "rz-new";
 
+    private List<string> _order = [];
     private bool _isOpen;
 
     [Parameter] [EditorRequired] public IReadOnlyList<TournamentPreset> Presets { get; set; } = [];
@@ -33,6 +34,11 @@
     [Parameter] public EventCallback OnOpen { get; set; }
 
     [Parameter] public EventCallback<TournamentPreset?> OnPick { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!_isOpen) _order = Presets.Select(preset => preset.Name).ToList();
+    }
 
     private string NumberOf(string preset)
     {
