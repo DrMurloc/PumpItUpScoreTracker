@@ -63,6 +63,8 @@ public sealed class ChartDetailsDialogTests : TestContext
         _mediator.Setup(m => m.Send(It.IsAny<GetChartIdentityQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ChartIdentityRecord>());
         Services.AddSingleton(Mock.Of<IUserReader>());
+        Services.AddSingleton<IFeatureToggleReader>(new FakeFeatureToggles());
+        Services.AddScoped<FeatureGate>();
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserPhoenixScore>());
