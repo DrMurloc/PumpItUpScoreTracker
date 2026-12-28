@@ -35,7 +35,7 @@ public sealed class RecapCardTests : RecapTestBase
         { new AchievementProof.Completionist(ChartType.Single, 21, 60, 64), "Completionist", "S21: 60 of 64 charts passed." },
         { new AchievementProof.SpecialSnowflake("[CO-OP] MASTER", .004), "Special Snowflake", "Holds [CO-OP] MASTER. 0.4% of players do." },
         { new AchievementProof.TheWholeSongAndDance(7, LogIn.Id), "The Whole Song and Dance", "All seven charts of Log In." },
-        { new AchievementProof.HandHolders(), "Hand Holders", "Passed the Canon D co-op." }
+        { new AchievementProof.HandHolders(LogIn.Id), "Hand Holders", "Passed the Canon D co-op." }
     };
 
     private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawCard(WhatHappened year, TypeSlide? type = null,
