@@ -258,6 +258,126 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(staff.Locator(".rand-grid")).ToBeVisibleAsync();
     }
 
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(750, 740)]
+    [InlineData(1280, 820)]
+    [Trait("Verifies", "TOURN-002")]
+    [Trait("Verifies", "TOURN-010")]
+    [Trait("Verifies", "TOURN-011")]
+    [Trait("Verifies", "TDRAW-030")]
+    [Trait("Verifies", "TDRAW-031")]
+    public async Task ATournamentIsSetUpTheEveningBeforeAndBackLeadsOutOfEveryStep(int width, int height)
+    {
+        _assistant = await fixture.Seed.SeedUserAsync("PlayerSix");
+        var page = await OpenAsync(width, height, isStaff: true, at: "/ChartRandomizer", ready: Cards);
+        await PressAsync(page, ".rz-head [aria-label=More]");
+        await PressAsync(page, "[role=menuitem]:has-text('Tournaments')");
+        await page.Locator("#rz-runs input").FillAsync("Saturday Bracket");
+        await PressAsync(page, "#rz-runs button:has-text('Create')");
+        await Expect(page.Locator("html[data-rz] .rz-first")).ToBeVisibleAsync();
+        await Expect(page.Locator("h1")).ToHaveTextAsync("Saturday Bracket");
+        await Expect(page).ToHaveURLAsync(new Regex("/Tournament/[0-9a-f-]+$"));
+        var home = page.Url;
+        await PressAsync(page, ".rz-names button:has-text('Finals') >> nth=-1");
+        await PressAsync(page, ".rz-names button:has-text('Pools')");
+        await Expect(page.Locator(".rz-first .title")).ToHaveTextAsync(["Pools", "Finals"]);
+
+        await PressAsync(page, "button:has-text('Set the draw')");
+        await Expect(page).ToHaveURLAsync($"{home}?preset=Pools");
+        await Expect(page.Locator(Cards)).ToHaveCountAsync(3);
+        await Expect(page.Locator(".rz-more, .rz-line .dots")).ToHaveCountAsync(0);
+        await page.Locator(".rz-filter textarea").FillAsync("level = S18");
+        await PressAsync(page, ".rz-head button:has-text('Save')");
+        await Expect(page).ToHaveURLAsync(home);
+        await Expect(page.Locator(".rz-first .rz-said")).ToHaveCountAsync(1);
+        await Expect(page.Locator(".rz-first .rz-said b")).ToHaveTextAsync("3");
+
+        await PressAsync(page, ".rz-first button.title:has-text('Pools')");
+        await PressAsync(page, ".rz-number button >> nth=-1");
+        await Expect(page.Locator(".rz-number input")).ToHaveValueAsync("4");
+        await page.GoBackAsync();
+        await Expect(page.Locator(".piu-toast")).ToContainTextAsync("Pools isn’t saved");
+        await Expect(page.Locator(".rz-first .rz-said b")).ToHaveTextAsync("3");
+        await PressAsync(page, ".piu-toast button:has-text('Save')");
+        await Expect(page.Locator(".rz-first .rz-said b")).ToHaveTextAsync("4");
+
+        await PressAsync(page, ".rz-first button.title:has-text('Pools')");
+        await PressAsync(page, ".rz-head [aria-label=More]");
+        await PressAsync(page, "[role=menuitem]:has-text('Rename')");
+        await page.Locator("#rz-rename input").FillAsync("Pool stage & more");
+        await PressAsync(page, "#rz-rename .foot button");
+        await Expect(page).ToHaveURLAsync($"{home}?preset=Pool%20stage%20%26%20more");
+        await page.GoBackAsync();
+        await Expect(page).ToHaveURLAsync(home);
+        await Expect(page.Locator(".rz-first .title")).ToHaveTextAsync(["Finals", "Pool stage & more"]);
+
+        await page.GotoAsync($"{home}?preset=Pool%20stage%20%26%20more");
+        await Expect(page.Locator(Cards)).ToHaveCountAsync(4, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+        await PressAsync(page, ".rz-back");
+        await PressAsync(page, "button:has-text('New match')");
+        await page.Locator("#rz-new input").FillAsync("Pool A");
+        await page.Locator("#rz-new input").PressAsync("Enter");
+        await Expect(page.Locator("#rz-new")).ToBeVisibleAsync();
+        await PressAsync(page, "#rz-new button.title:has-text('Finals')");
+        await PressAsync(page, ".rz-head button:has-text('Save')");
+        await Expect(page.Locator("#rz-new input")).ToHaveValueAsync("Pool A");
+        await PressAsync(page, "#rz-new button.title:has-text('Finals')");
+        await Expect(page.Locator($"{Large} .rz-whom")).ToHaveTextAsync("Pool A");
+        await Expect(page.Locator(Match)).ToHaveCountAsync(1);
+
+        await PressAsync(page, $"{Large} .rz-open");
+        if (width < 700) await PressAsync(page, ".rz-menu [aria-label=More]");
+        await PressAsync(page, "[commandfor=rz-rounds]:has-text('Presets')");
+        await PressAsync(page, "#rz-rounds button.title:has-text('Finals')");
+        await PressAsync(page, ".rz-head button:has-text('Save')");
+        await Expect(page.Locator("#rz-rounds")).ToBeVisibleAsync();
+        await page.GoBackAsync();
+        await Expect(page.Locator("#rz-rounds")).ToBeHiddenAsync();
+        await Expect(page).ToHaveURLAsync(home);
+
+        await page.GotoAsync("/ChartRandomizer");
+        await Expect(page.Locator(".rz-way")).ToContainTextAsync("Saturday Bracket");
+        await PressAsync(page, ".rz-way");
+        await Expect(page).ToHaveURLAsync(home);
+        await Expect(page.Locator(Match)).ToHaveCountAsync(1);
+    }
+
+    [Theory]
+    [InlineData(390, 844)]
+    [InlineData(1280, 820)]
+    [Trait("Verifies", "RAND-029")]
+    [Trait("Verifies", "TOURN-002")]
+    [Trait("Verifies", "TOURN-005")]
+    [Trait("Verifies", "TOURN-012")]
+    public async Task TwoQuickPressesOverASlowLineMakeOneTournamentAndOneInvite(int width, int height)
+    {
+        await using var line = new Relay(new Uri(fixture.BaseUrl)) { EachWay = TimeSpan.FromMilliseconds(100) };
+        _assistant = await fixture.Seed.SeedUserAsync("PlayerSix");
+        var page = await OpenAsync(width, height, isStaff: true, site: line.Address, at: "/ChartRandomizer", ready: Cards);
+        await PressAsync(page, ".rz-head [aria-label=More]");
+        await PressAsync(page, "[role=menuitem]:has-text('Tournaments')");
+        await page.Locator("#rz-runs input").FillAsync("Saturday Bracket");
+        await PressTwiceAsync(page, "#rz-runs button:has-text('Create')");
+        await Expect(page.Locator("html[data-rz] .rz-first")).ToBeVisibleAsync();
+
+        await PressAsync(page, ".rz-menu [aria-label=More]");
+        await PressAsync(page, "[role=menuitem]:has-text('Manage tournament')");
+        await Expect(page.Locator(".rz-staff > li")).ToHaveCountAsync(1);
+        await PressTwiceAsync(page, "button:has-text('Create invite')");
+        await Expect(page.Locator("#rz-manage .piu-listrow")).ToHaveCountAsync(1);
+        await Expect(page.Locator(".piu-toast")).ToContainTextAsync("Link copied");
+        var link = await page.EvaluateAsync<string>("navigator.clipboard.readText()");
+        Assert.EndsWith($"/Tournament/Join/{link.Split('/')[^1]}", link);
+        Assert.Equal(link, await page.Locator("#rz-manage [data-copy]").GetAttributeAsync("data-copy"));
+        Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"));
+
+        await page.GotoAsync("/ChartRandomizer");
+        await PressAsync(page, ".rz-head [aria-label=More]");
+        await PressAsync(page, "[role=menuitem]:has-text('Tournaments')");
+        await Expect(page.Locator("#rz-runs .piu-listrow")).ToHaveCountAsync(1);
+    }
+
     [Fact]
     [Trait("Verifies", "TOURN-006")]
     public async Task WhoeverFollowsAnInviteIsToldSoOnTheTournamentsPageAndFindsTheButtons()
@@ -283,6 +403,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
             BaseURL = address, HasTouch = isTouched, IsMobile = isTouched, ViewportSize = new ViewportSize { Width = width, Height = height }
         });
         _open.Add(browser);
+        await browser.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await browser.AddCookiesAsync([new Cookie { Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix2), Url = address }]);
         browser.SetDefaultTimeout(60_000);
         var page = await browser.NewPageAsync();

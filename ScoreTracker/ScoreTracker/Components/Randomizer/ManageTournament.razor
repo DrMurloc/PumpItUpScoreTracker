@@ -1,0 +1,161 @@
+@using System.Globalization
+@using Country = ScoreTracker.SharedKernel.ValueTypes.Name
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.Records
+@using ScoreTracker.EventCompetition.Contracts.Commands
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@using ScoreTracker.Identity.Contracts.Queries
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IDateTimeOffsetAccessor Clock
+@inject NavigationManager Nav
+@inject Toasts Toasts
+
+<Dialog Id="@Name" Title="@L["Manage tournament"]" Eyebrow="@Of" Size="LibrarySize.Small" Load="@(_staff == null ? Load.First : Load.Ready)" OpenChanged="TurnedAsync">
+    <div class="rz-parts">
+        <section>
+            <SectionHead Title="@L["Staff"]" />
+            <ul class="rz-staff" aria-label="@L["Staff"]">
+                @foreach (var (player, role) in _staff ?? [])
+                {
+                    <li @key="player.Id">
+                        <PlayerName Player="CardOf(player)" Plain="true" />
+                        <small>@L.RoleOf(role)</small>
+                        @if (player.Id != CurrentUser.User.Id)
+                        {
+                            <ConfirmButton Icon="IconName.Close" Label="@L["Remove {0}", player.Name]" Question="@L["Remove {0}?", player.Name]" Yes="@L["Remove"]" OnConfirm="() => RemoveAsync(player)" />
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+        <section>
+            <SectionHead Title="@L["Invites"]" Note="@L["Whoever opens the link gets the role"]" />
+            <div class="rz-invite">
+                <Field Label="@L["Role"]"><Segmented Items="Roles" @bind-Value="_role" Block="true" /></Field>
+                <Select Label="@L["Expires"]" Items="Ends" @bind-Value="_days" />
+                <Button Kind="Kind.Secondary" Icon="IconName.Add" OnClick="InviteAsync">@L["Create invite"]</Button>
+            </div>
+            @if (_invites.Count > 0)
+            {
+                <ul class="piu-list" aria-label="@L["Invites"]">
+                    @foreach (var invite in _invites)
+                    {
+                        <ListRow @key="invite.Token" Title="@L.RoleOf(invite.Role)">
+                            <ChildContent>@if (invite.ExpiresAt is { } end) {<Time At="end" As="TimeStyle.Date" Prefix="@L["Expires {0}"]" />} else {@L["No expiry"]}</ChildContent>
+                            <Actions>
+                                <CopyButton IconOnly="true" Label="@L["Copy invite link"]" Text="@LinkOf(invite.Token)" Said="@L["Link copied"]" />
+                                <IconButton Icon="IconName.Delete" Label="@L["Revoke"]" OnClick="() => RevokeAsync(invite.Token)" />
+                            </Actions>
+                        </ListRow>
+                    }
+                </ul>
+            }
+        </section>
+        <section>
+            <SectionHead Title="@L["Discord"]" Note="@L["With a channel, staff can push a match there"]" />
+            <div class="rz-pair">
+                <TextField Label="@L["Channel ID"]" Note="@L["Right-click a channel → Copy Channel ID"]" Value="@_channel" ValueChanged="Hear" Error="@_wrong" OnEnter="SaveTheChannelAsync" />
+                <Button Kind="Kind.Secondary" OnClick="SaveTheChannelAsync">@L["Save"]</Button>
+            </div>
+        </section>
+    </div>
+</Dialog>
+
+@code {
+    public const string Name = "rz-manage";
+
+    private const int AWeek = 7;
+
+    private static readonly TimeSpan HalfASecond = TimeSpan.FromSeconds(.5);
+
+    private IReadOnlyList<(User Player, TournamentRole Role)>? _staff;
+    private IReadOnlyList<TournamentRoleInviteRecord> _invites = [];
+    private IReadOnlyDictionary<Country, Uri> _flags = new Dictionary<Country, Uri>();
+    private TournamentRole _role = TournamentRole.Assistant;
+    private int _days = AWeek;
+    private string _channel = "";
+    private string? _wrong;
+    private DateTimeOffset _invitedAt;
+    private bool _isInviting;
+
+    [Parameter] [EditorRequired] public Guid TournamentId { get; set; }
+
+    [Parameter] [EditorRequired] public string Of { get; set; } = "";
+
+    [Parameter] [EditorRequired] public Func<Func<Task>, Task<bool>> Sends { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Func<string, Task<bool>> Copies { get; set; } = null!;
+
+    [Parameter] public EventCallback<ulong?> OnChannel { get; set; }
+
+    private Choice<TournamentRole>[] Roles => new[] { TournamentRole.TournamentOrganizer, TournamentRole.Assistant }.Select(role => new Choice<TournamentRole>(role, L.RoleOf(role))).ToArray();
+
+    private Choice<int>[] Ends => [new(1, L["1 day"]), new(AWeek, L["7 days"]), new(0, L["No expiry"])];
+
+    private Task TurnedAsync(bool isOpen) => isOpen ? Sends(async () =>
+    {
+        _invites = await InvitesAsync();
+        _channel = (await Mediator.Send(new GetTournamentDiscordChannelQuery(TournamentId)))?.ToString(CultureInfo.InvariantCulture) ?? "";
+        _wrong = null;
+        _staff = await StaffAsync();
+    }) : Task.CompletedTask;
+
+    private async Task<IReadOnlyList<TournamentRoleInviteRecord>> InvitesAsync() => (await Mediator.Send(new GetTournamentRoleInvitesQuery(TournamentId))).ToArray();
+
+    private async Task<IReadOnlyList<(User, TournamentRole)>> StaffAsync()
+    {
+        var roles = (await Mediator.Send(new GetTournamentRolesQuery(TournamentId))).ToArray();
+        var players = (await Mediator.Send(new GetUsersByIdsQuery(roles.Select(role => role.UserId).ToArray()))).ToDictionary(player => player.Id);
+        _flags = await Mediator.Send(new GetCountryImagesQuery(players.Values.Select(player => player.Country).OfType<Country>().Distinct().ToArray()));
+        return roles.OrderBy(role => role.Role).DistinctBy(role => role.UserId).Where(role => players.ContainsKey(role.UserId)).Select(role => (players[role.UserId], role.Role)).ToArray();
+    }
+
+    private PlayerCard CardOf(User player) => new(player.Name) { Picture = player.ProfileImage.ToString(), Flag = player.Country is { } country ? _flags.GetValueOrDefault(country)?.ToString() : null };
+
+    private string LinkOf(Guid invite) => $"{Nav.BaseUri}Tournament/Join/{invite}";
+
+    private Task RemoveAsync(User player) => Sends(async () =>
+    {
+        await Mediator.Send(new RemoveTournamentRoleCommand(TournamentId, player.Id));
+        _staff = await StaffAsync();
+    });
+
+    private async Task InviteAsync()
+    {
+        if (_isInviting || Clock.Now - _invitedAt < HalfASecond) return;
+        _isInviting = true;
+        var token = Guid.Empty;
+        var isMade = await Sends(async () =>
+        {
+            token = await Mediator.Send(new CreateTournamentRoleInviteCommand(TournamentId, _role, _days == 0 ? null : Clock.Now.AddDays(_days)));
+            _invites = await InvitesAsync();
+        });
+        (_isInviting, _invitedAt) = (false, Clock.Now);
+        if (isMade && await Copies(LinkOf(token))) Toasts.Say(L["Link copied"]);
+    }
+
+    private Task RevokeAsync(Guid invite) => Sends(async () =>
+    {
+        await Mediator.Send(new DeleteTournamentRoleInviteCommand(TournamentId, invite));
+        _invites = await InvitesAsync();
+    });
+
+    private void Hear(string channel) => (_channel, _wrong) = (channel, null);
+
+    private async Task SaveTheChannelAsync()
+    {
+        var typed = _channel.Trim();
+        var isAChannel = ulong.TryParse(typed, NumberStyles.None, CultureInfo.InvariantCulture, out var id);
+        if (typed.Length > 0 && !isAChannel)
+        {
+            _wrong = L["That doesn't look like a channel ID — right-click the channel in Discord and Copy Channel ID"];
+            return;
+        }
+
+        ulong? channel = isAChannel ? id : null;
+        if (!await Sends(() => Mediator.Send(new SetTournamentDiscordChannelCommand(TournamentId, channel)))) return;
+        await OnChannel.InvokeAsync(channel);
+        Toasts.Say(L[channel == null ? "Discord channel cleared" : "Discord channel saved"]);
+    }
+}

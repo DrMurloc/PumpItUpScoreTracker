@@ -10,6 +10,7 @@ using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Randomizer.Application;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
@@ -47,6 +48,7 @@ public abstract class RandomizerTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<MarkCardsCommand>(), It.IsAny<CancellationToken>()))
             .Returns((IRequest asked, CancellationToken _) => Mark((MarkCardsCommand)asked));
         Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Presets.ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyTournamentsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
     }
 
     internal AMixToFilter Charts { get; private set; } = new();

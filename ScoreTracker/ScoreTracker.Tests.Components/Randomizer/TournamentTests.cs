@@ -244,14 +244,14 @@ public sealed class TournamentTests : TournamentTestBase
         var page = Open();
 
         await TurnAsync(page, NewMatch.Name, true);
-        Assert.Equal(["Teams", "Finals", "Pools", "Set it up on the page"], RowsIn(page));
-        Assert.Equal(["#2", "", "#13", ""], page.FindAll("#rz-new .piu-listrow").Select(row => row.QuerySelector(".end")?.TextContent ?? ""));
-        var nothing = page.FindAll("#rz-new .piu-listrow")[1];
+        Assert.Equal(["Teams", "Pools", "Finals", "Set it up on the page"], RowsIn(page));
+        Assert.Equal(["#2", "#13", "", ""], page.FindAll("#rz-new .piu-listrow").Select(row => row.QuerySelector(".end")?.TextContent ?? ""));
+        var nothing = page.FindAll("#rz-new .piu-listrow")[2];
         Assert.Equal(("Nothing to draw", 0), (nothing.QuerySelector(".note")!.TextContent, nothing.QuerySelectorAll("button").Length));
 
         await ElsewhereAsync(AMatch("Pools #13", drawn: 1), now => now);
         page.WaitForAssertion(() => Assert.Contains("#14", page.Find("#rz-new").TextContent));
-        Assert.Equal(["Teams", "Finals", "Pools", "Set it up on the page"], RowsIn(page));
+        Assert.Equal(["Teams", "Pools", "Finals", "Set it up on the page"], RowsIn(page));
         await page.Find("#rz-new input").ChangeAsync(new ChangeEventArgs { Value = " Pool A " });
         await TurnAsync(page, NewMatch.Name, false);
         Assert.Equal(" Pool A ", page.Find("#rz-new input").GetAttribute("value"));
@@ -325,7 +325,7 @@ public sealed class TournamentTests : TournamentTestBase
     [Trait("Verifies", "TDRAW-024")]
     public async Task WhoeverLeavesBeforeTheFirstCardHasMadeNoMatch()
     {
-        Holds(TournamentRole.HeadTournamentOrganizer);
+        Holds(TournamentRole.Assistant);
         var page = Open("?on=draw");
         Assert.Equal(3, page.FindAll(".rz-line > [data-down]").Count);
 
@@ -574,6 +574,7 @@ public sealed class TournamentTests : TournamentTestBase
     {
         Holds(TournamentRole.TournamentOrganizer);
         var match = AMatch("Pools #2", marks: [(1, DrawCardState.Vetoed)]);
+        AMatch("Pools #1", ended: 5);
         var (page, link) = (Open(At(match)), Open(At(match)));
         Assert.Equal("Delete Pools #2?", page.Find("#rz-edit .piu-confirm .words b").TextContent);
         Assert.Empty(Sent);
@@ -582,7 +583,7 @@ public sealed class TournamentTests : TournamentTestBase
         await PressAsync(page, "#rz-edit [data-yes]");
         Assert.False(IsThere(match));
         page.WaitForAssertion(() => Assert.Equal((0, "leave ", "Pools #2 is deleted"), (MatchesOn(page).Length, Steps[0], Said.Single())));
-        link.WaitForAssertion(() => Assert.Equal("No matches yet", link.Find(".rz-none").TextContent));
+        link.WaitForAssertion(() => Assert.Equal("No active matches", link.Find(".rz-none").TextContent));
 
         await UndoAsync();
         Assert.Equal(match, Now(match));
@@ -621,7 +622,7 @@ public sealed class TournamentTests : TournamentTestBase
     [InlineData(4)]
     [InlineData(60)]
     [Trait("Verifies", "TDRAW-017")]
-    public void OpeningThePageAsksForThreeThingsHoweverManyMatchesThereAre(int matches)
+    public void OpeningThePageAsksForFourThingsHoweverManyMatchesThereAre(int matches)
     {
         Holds(TournamentRole.Assistant);
         Rounds.Add(ARound("Pools", "level = S15", 5));
@@ -630,7 +631,7 @@ public sealed class TournamentTests : TournamentTestBase
         Open();
 
         var inMemory = new[] { "GetChartsQuery", "GetPqlHelpQuery", "GetNextDealQuery", "FindChartsQuery" };
-        Assert.Equal(["GetTournamentDrawsQuery", "GetTournamentRandomSettingsQuery", "GetTournamentRolesQuery"],
+        Assert.Equal(["GetTournamentDiscordChannelQuery", "GetTournamentDrawsQuery", "GetTournamentRandomSettingsQuery", "GetTournamentRolesQuery"],
             Mediator.Invocations.Select(call => call.Arguments[0].GetType().Name).Where(asked => !inMemory.Contains(asked)).Order());
         Assert.Equal(1, Mediator.Invocations.Count(call => call.Arguments[0] is GetChartsQuery));
     }
@@ -782,14 +783,6 @@ public sealed class TournamentTests : TournamentTestBase
     private static void Until(Func<bool> isSo) => Assert.True(SpinWait.SpinUntil(isSo, TimeSpan.FromSeconds(10)));
 
     private static bool IsInMatchMode(IRenderedFragment page) => page.FindAll(".rz-match").Count > 0 && page.Find(".rz-tour").HasAttribute("hidden");
-
-    private string TitleOf(IRenderedFragment page) => page.FindComponent<Microsoft.AspNetCore.Components.Web.PageTitle>().Instance.ChildContent is { } title ? Render(title).Markup : "";
-
-    private string OpenedAt(IRenderedFragment page)
-    {
-        page.WaitForAssertion(() => Assert.NotEmpty(JSInterop.Invocations["open"]));
-        return (string)JSInterop.Invocations["open"].Last().Arguments[2]!;
-    }
 
     private static string[] RowsIn(IRenderedFragment page) => page.FindAll("#rz-new .title").Select(row => row.TextContent).ToArray();
 

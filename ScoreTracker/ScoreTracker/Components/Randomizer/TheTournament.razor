@@ -18,7 +18,8 @@
 
 @{
     var (active, done, large, isAway) = (_matches.Active, _matches.Done, _matches.Find(_at.Match), _at.View != TournamentView.Matches);
-    var title = large?.Name ?? (_at.View == TournamentView.Drawing ? NamesOfDraws.NextFor(OnThePage, _matches.Names) : null);
+    var title = large?.Name ?? _at.Preset ?? (_at.View == TournamentView.Drawing ? NamesOfDraws.NextFor(OnThePage, _matches.Names) : null);
+    var (isTheEveningBefore, isADrawMissing) = (MayManage && _matches.All.Count == 0, MayManage && _matches.All.Count == 0 && (_presets.Count == 0 || _presets.Any(preset => preset.Waits)));
 }
 
 <PageTitle>@(title == null ? Name : $"{title} · {Name}")</PageTitle>
@@ -32,9 +33,28 @@
                 <ChildContent>@if (active.Count > 0) {<Tag Words="@L["LIVE"]" Live="true" />}</ChildContent>
                 <Actions>
                     <IconButton Icon="IconName.Share" Label="@L["Randomizer: Share"]" ShowsName="false" Opens="@ShareThis.Name" />
+                    @if (MayManage && _isRead && !isTheEveningBefore)
+                    {
+                        <Button Kind="Kind.Quiet" Icon="IconName.Save" Opens="@TheirPresets" data-wide>@L["Presets"]</Button>
+                    }
                     @if (MayOperate && _isRead)
                     {
-                        <Button Kind="@(large != null && _matches.IsOn(large) ? Kind.Secondary : Kind.Primary)" Icon="IconName.Add" Opens="@NewMatch.Name" data-at-a-desk>@L["New match"]</Button>
+                        <Button Kind="@((large != null && _matches.IsOn(large)) || isADrawMissing ? Kind.Secondary : Kind.Primary)" Icon="IconName.Add" Opens="@NewMatch.Name" data-at-a-desk>@L["New match"]</Button>
+                    }
+                    @if (_isRead && large == null && (IsTheirHead || (MayManage && !isTheEveningBefore)))
+                    {
+                        <span class="rz-menu" data-narrow="@(IsTheirHead ? null : "")">
+                            <Menu Label="@L["More"]">
+                                @if (!isTheEveningBefore)
+                                {
+                                    <MenuItem Icon="IconName.Save" Opens="@TheirPresets" data-narrow>@L["Presets"]</MenuItem>
+                                }
+                                @if (IsTheirHead)
+                                {
+                                    <MenuItem Icon="IconName.Communities" Opens="@ManageTournament.Name">@L["Manage tournament"]</MenuItem>
+                                }
+                            </Menu>
+                        </span>
                     }
                 </Actions>
             </PageHead>
@@ -55,7 +75,14 @@
                     }
                 </ul>
             }
-            if (active.Count == 0 && large == null)
+            if (isTheEveningBefore)
+            {
+                <section class="rz-first">
+                    <SectionHead Title="@L["Presets"]" Note="@L["What each round draws"]" />
+                    @ThePresets
+                </section>
+            }
+            else if (active.Count == 0 && large == null)
             {
                 <p class="rz-none">@L[done.Count > 0 ? "No active matches" : "No matches yet"]</p>
             }
@@ -73,13 +100,13 @@
                     </ul>
                 </Fold>
             }
-            if (!MayManage && _presets.Count > 0)
+            if (!MayManage && _presets.Any(preset => !preset.Waits))
             {
                 <Fold Title="@L["What each round draws"]">
                     <ul class="piu-list" aria-label="@L["What each round draws"]">
-                        @foreach (var preset in _presets)
+                        @foreach (var preset in _presets.Where(preset => !preset.Waits))
                         {
-                            <ListRow @key="preset.Name" Title="@preset.Name"><ChildContent><WhatItDraws Plan="preset.Plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" /></ChildContent></ListRow>
+                            <ListRow @key="preset.Name" Title="@preset.Name"><ChildContent><WhatItDraws Plan="preset.Plan!" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" /></ChildContent></ListRow>
                         }
                     </ul>
                 </Fold>
@@ -97,12 +124,20 @@
                         }
                         else
                         {
-                            <Button Kind="Kind.Primary" Icon="IconName.Add" Opens="@NewMatch.Name">@L["New match"]</Button>
+                            <Button Kind="@(isADrawMissing ? Kind.Secondary : Kind.Primary)" Icon="IconName.Add" Opens="@NewMatch.Name">@L["New match"]</Button>
                         }
                     </div>
                 </Main>
             </Dock>
             <NewMatch Presets="PresetsToDrawFrom" Names="_matches.Names" @bind-WhosPlaying="_whosPlaying" OnOpen="ReadThePresetsAsync" OnPick="DrawAsync" />
+            @if (MayManage && !isTheEveningBefore)
+            {
+                <Dialog Id="@TheirPresets" Title="@L["Presets"]" Eyebrow="@Name" Size="LibrarySize.Small" OpenChanged="isOpen => isOpen ? ReadThePresetsAsync() : Task.CompletedTask">@ThePresets</Dialog>
+            }
+            @if (IsTheirHead)
+            {
+                <ManageTournament TournamentId="TournamentId" Of="@Name" Sends="SendForAWindowAsync" Copies="CopyAsync" OnChannel="channel => _channel = channel" />
+            }
             @if (large != null)
             {
                 <EditMatch @key="large.Slug" Match="large" OnSave="edit => EditAsync(large.Slug, edit)" OnDelete="@(MayManage ? EventCallback.Factory.Create(this, () => DeleteAsync(large)) : default)" />
@@ -126,6 +161,10 @@ else if (_at.View == TournamentView.Drawing && _table is { } table)
                 <ChildContent>@if (large != null) {<Tag Words="@L["LIVE"]" Live="true" />}</ChildContent>
                 <Actions>
                     <Menu Label="@L["More"]">
+                        @if (MayManage)
+                        {
+                            <MenuItem Icon="IconName.ToDo" Opens="@SaveAsPreset.Name">@L["Save as preset"]</MenuItem>
+                        }
                         @now.OfTheDraw
                         <MenuGroup>
                             <MenuItem Icon="IconName.Compact" Checked="_density == UiDensity.Compact" OnClick="() => ShowAsAsync(UiDensity.Compact)">@L["Compact"]</MenuItem>
@@ -134,10 +173,18 @@ else if (_at.View == TournamentView.Drawing && _table is { } table)
                     </Menu>
                 </Actions>
             </PageHead>
+            @if (MayManage)
+            {
+                <SaveAsPreset Plan="now.Lies.Draw.Plan" Words="table.Opened.Words" Mix="table.Opened.Mix" OnSave="preset => SaveAsAPresetAsync(preset.Name, preset.Plan, table.Opened.Mix)" />
+            }
         </Head>
     </TheDraw>
 }
-else if (_at.View == TournamentView.Drawing)
+else if (_try is { } tried)
+{
+    <SetAPreset @key="tried" @ref="_setting" Name="@_at.Preset" Opens="tried" WayOut="@Name" Density="_density" OnSave="SaveThePresetAsync" OnRename="RenameAsync" OnLeave="() => LeaveAsync(_at.WithItsMatches)" />
+}
+else if (_at.View is TournamentView.Drawing or TournamentView.Setting)
 {
     <div class="rz" data-waits>
         <PageFrame>
@@ -153,6 +200,7 @@ else if (_at.View == TournamentView.Drawing)
     private const string Script = "./js/tournament.js";
     private const string DensityKey = "Density__ChartRandomizer";
     private const string OnThePage = "Match";
+    private const string TheirPresets = "rz-rounds";
 
     private static readonly TimeSpan HalfASecond = TimeSpan.FromSeconds(.5);
     private static readonly Dictionary<string, object> Picked = new() { [nameof(ListRow.Picked)] = true };
@@ -173,6 +221,10 @@ else if (_at.View == TournamentView.Drawing)
     private TournamentPlace _at = null!;
     private TournamentPlace _was = null!;
     private IReadOnlyList<TournamentPreset> _presets = [];
+    private IReadOnlyList<SavedRandomizerSettings> _own = [];
+    private OpenedDraw? _try;
+    private DrawPlan? _saved;
+    private SetAPreset? _setting;
     private Table? _table;
     private TheDraw? _draw;
     private LyingDraw? _firstCards;
@@ -186,6 +238,9 @@ else if (_at.View == TournamentView.Drawing)
     private UiDensity _density = UiDensity.Compact;
     private string _whosPlaying = "";
     private string? _drewFrom;
+    private ulong? _channel;
+    private int _reads;
+    private bool _cameFromANewMatch;
     private bool _isBeingMade;
     private bool _isRead;
     private bool _isGone;
@@ -200,6 +255,14 @@ else if (_at.View == TournamentView.Drawing)
 
     private bool MayOperate => CurrentUser.IsLoggedInAsAdmin || _role != null;
 
+    private bool IsTheirHead => CurrentUser.IsLoggedInAsAdmin || _role == TournamentRole.HeadTournamentOrganizer;
+
+    private string[] Rounds => [L["Pools"], L["Top 32"], L["Top 16"], L["Top 8"], L["Quarterfinals"], L["Semifinals"], L["Finals"]];
+
+    private string[] NamesToPress => _own.Select(preset => preset.SettingsName.ToString()).Concat(Rounds).Distinct(StringComparer.OrdinalIgnoreCase).Where(name => Find(name) == null).ToArray();
+
+    private RenderFragment ThePresets => @<TournamentPresets Presets="_presets" Names="NamesToPress" Mix="_mix" OnAdd="AddAsync" OnOpen="preset => OpenAsync(preset)" OnDelete="DeleteAsync" />;
+
     private string? Typed => _whosPlaying.Trim() is { Length: > 0 } typed ? typed : null;
 
     private IReadOnlyList<TournamentPreset> PresetsToDrawFrom
@@ -208,7 +271,7 @@ else if (_at.View == TournamentView.Drawing)
         {
             var last = _presets.FirstOrDefault(preset => preset.Name == _drewFrom) ??
                        _matches.All.OrderByDescending(match => match.CreatedAt).Select(match => _presets.FirstOrDefault(preset => preset.Named(match))).FirstOrDefault(preset => preset != null);
-            return _presets.OrderByDescending(preset => preset == last).ToArray();
+            return _presets.Where(preset => MayManage || !preset.Waits).OrderBy(preset => preset.Waits).ThenByDescending(preset => preset == last).ToArray();
         }
     }
 
@@ -229,6 +292,7 @@ else if (_at.View == TournamentView.Drawing)
         _mix = await UiSettings.GetSelectedMix();
         if (Me != null && await UiSettings.GetSetting(DensityKey) == nameof(UiDensity.Table)) _density = UiDensity.Table;
         await ReadTheRoleAsync();
+        if (MayOperate) _channel = await Mediator.Send(new GetTournamentDiscordChannelQuery(TournamentId));
         await InTurnAsync(_reading, async () =>
         {
             var matches = (await Mediator.Send(new GetTournamentDrawsQuery(TournamentId))).ToArray();
@@ -393,11 +457,12 @@ else if (_at.View == TournamentView.Drawing)
 
     private async Task ReadThePresetsAsync()
     {
-        var kept = (await Mediator.Send(new GetTournamentRandomSettingsQuery(TournamentId))).OrderBy(preset => preset.SettingsName.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
+        var read = ++_reads;
+        var own = !MayManage ? [] : (await Mediator.Send(new GetRandomSettingsQuery())).Where(preset => preset.Mix == _mix && preset.Plan != null).OrderBy(preset => preset.SettingsName.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
+        var kept = (await Mediator.Send(new GetTournamentRandomSettingsQuery(TournamentId))).ToArray();
         var (presets, words) = (new List<TournamentPreset>(), new Dictionary<MixEnum, (FilterReadings Readings, DrawWords Words)>());
         foreach (var preset in kept)
         {
-            if (preset.Plan is not { } plan) continue;
             if (!words.TryGetValue(preset.Mix, out var said))
             {
                 var filters = new PqlWords(L, preset.Mix);
@@ -406,19 +471,112 @@ else if (_at.View == TournamentView.Drawing)
                 words[preset.Mix] = said = (readings, new DrawWords(L, filters, readings, new Dictionary<Guid, Chart>()));
             }
 
-            foreach (var bucket in plan.Buckets) await said.Readings.ReadAsync(bucket.Filter);
-            presets.Add(new TournamentPreset(preset.SettingsName.ToString(), preset.Mix, plan, await Mediator.Send(new GetNextDealQuery(new OpenDraw(preset.Mix, plan, []))), said.Readings, said.Words));
+            foreach (var bucket in preset.Plan?.Buckets ?? []) await said.Readings.ReadAsync(bucket.Filter);
+            var next = preset.Plan == null ? null : await Mediator.Send(new GetNextDealQuery(new OpenDraw(preset.Mix, preset.Plan, [])));
+            presets.Add(new TournamentPreset(preset.SettingsName.ToString(), preset.Mix, preset.Plan, next, said.Readings, said.Words));
         }
 
-        _presets = presets;
+        if (read == _reads) (_presets, _own) = (TournamentPreset.InTheOrderOfPlay(presets, Rounds), own);
     }
+
+    private TournamentPreset? Find(string? name) => _presets.FirstOrDefault(preset => preset.IsCalled(name));
+
+    private async Task AddAsync(string name)
+    {
+        CloseMessage();
+        if (Find(name) is { } there)
+        {
+            Tell("shows", there.Name);
+            return;
+        }
+
+        var own = _own.FirstOrDefault(preset => preset.SettingsName == name);
+        if (await TryAsync(() => Mediator.Send(new AddTournamentPresetCommand(TournamentId, own?.SettingsName ?? name, _mix, own?.Plan)))) await ReadThePresetsAsync();
+    }
+
+    private async Task DeleteAsync(TournamentPreset preset)
+    {
+        CloseMessage();
+        if (await TryAsync(() => Mediator.Send(new DeleteTournamentRandomSettingsCommand(TournamentId, preset.Name)))) await ReadThePresetsAsync();
+    }
+
+    private Task OpenAsync(TournamentPreset preset, bool isForANewMatch = false)
+    {
+        _cameFromANewMatch = isForANewMatch;
+        return GoAsync(_at.ToSet(preset.Name));
+    }
+
+    private async Task<bool> KeepThePresetAsync(string name, DrawPlan plan, MixEnum mix)
+    {
+        if (!await TryAsync(() => Mediator.Send(new SaveTournamentPresetCommand(TournamentId, name, plan, mix)))) return false;
+        await ReadThePresetsAsync();
+        StateHasChanged();
+        return true;
+    }
+
+    private async Task SaveThePresetAsync(DrawPlan plan)
+    {
+        if (_at.Preset is not { } name || _try is not { } tried) return;
+        var was = _saved;
+        _saved = plan;
+        var isKept = await KeepThePresetAsync(name, plan, tried.Mix);
+        if (_try != tried) return;
+        if (!isKept)
+        {
+            _saved = was;
+            return;
+        }
+
+        await LeaveAsync(_at.WithItsMatches);
+        if (_cameFromANewMatch) Tell("opens", NewMatch.Name);
+        else if (_matches.All.Count > 0) Tell("opens", TheirPresets);
+    }
+
+    private async Task SaveAsAPresetAsync(string name, DrawPlan plan, MixEnum mix)
+    {
+        var wasThere = false;
+        if (!await TryAsync(async () => wasThere = await Mediator.Send(new SaveTournamentPresetCommand(TournamentId, name, plan, mix)))) return;
+        Toasts.Say(L[wasThere ? "The preset {0} is this draw now" : "Saved as preset: {0}", name]);
+        await ReadThePresetsAsync();
+    }
+
+    private async Task<bool> RenameAsync(string name)
+    {
+        var (was, isFree) = (_at.Preset!, true);
+        if (!await SendForAWindowAsync(async () => isFree = await Mediator.Send(new RenameTournamentPresetCommand(TournamentId, was, name)))) return true;
+        if (!isFree) return false;
+        _presets = _presets.Select(preset => preset.IsCalled(was) ? preset with { Name = name } : preset).ToArray();
+        if (_at.Preset == was)
+        {
+            _at = _was = _at.ToSet(name);
+            Tell("turn", _at.Address);
+        }
+
+        await ReadThePresetsAsync();
+        StateHasChanged();
+        return true;
+    }
+
+    private async Task PushAsync(DrawDto match)
+    {
+        if (await TryAsync(() => Mediator.Send(new PushDrawToDiscordCommand(match.Id)), L["That didn’t work."])) Toasts.Say(L["Draw pushed to Discord"]);
+    }
+
+    private async Task<bool> SendForAWindowAsync(Func<Task> act)
+    {
+        var isSent = await TryAsync(act, L["That didn’t work."]);
+        StateHasChanged();
+        return isSent;
+    }
+
+    private async Task<bool> CopyAsync(string link) => _script != null && await _script.InvokeAsync<bool>("copies", link);
 
     private IReadOnlyList<MatchCard> CardsOf(DrawDto match) =>
         MatchCard.Of(match.Cards.OrderBy(card => card.Order).Select(card => (card.PullId, card.ChartId, card.State)), _charts.GetValueOrDefault(match.Mix) ?? []);
 
     private MarkSteps StepsOf(Guid slug) => _steps.TryGetValue(slug, out var steps) ? steps : _steps[slug] = new MarkSteps();
 
-    private RenderFragment ActionsOf(DrawDto match) => @<MatchActions IsOn="_matches.IsOn(match)" OnMark="() => GoAsync(_at with { View = TournamentView.Marking })" OnDraw="() => GoAsync(_at with { View = TournamentView.Drawing })" OnEnd="() => EndAsync(match.Slug)" OnRestore="() => RestoreAsync(match.Slug)" />;
+    private RenderFragment ActionsOf(DrawDto match) => @<MatchActions IsOn="_matches.IsOn(match)" OnMark="() => GoAsync(_at with { View = TournamentView.Marking })" OnDraw="() => GoAsync(_at with { View = TournamentView.Drawing })" OnEnd="() => EndAsync(match.Slug)" OnRestore="() => RestoreAsync(match.Slug)" OnPush="@(_channel == null ? default : EventCallback.Factory.Create(this, () => PushAsync(match)))" />;
 
     private Task PressAsync(Guid slug)
     {
@@ -448,6 +606,7 @@ else if (_at.View == TournamentView.Drawing)
     private TournamentPlace WhatMayBeShown(TournamentPlace at)
     {
         var match = _matches.Find(at.Match);
+        if (at.Preset != null) return MayManage && Find(at.Preset) is { } preset ? at.ToSet(preset.Name) : at.WithItsMatches;
         if (at.Match != null && match == null) return new TournamentPlace(TournamentId);
         return MayOperate && (match == null ? at.View != TournamentView.Marking : _matches.IsOn(match)) ? at : at.WithItsMatches;
     }
@@ -458,10 +617,11 @@ else if (_at.View == TournamentView.Drawing)
         if (to == _at) return;
         CloseMessage();
         Show(null);
-        var says = WhatIsSaidAfterTheDraw();
+        var says = WhatIsSaidAfterTheTry() ?? WhatIsSaidAfterTheDraw();
         LeaveTheTable();
         _at = to;
         if (to.View == TournamentView.Drawing) await SetTheTableAsync(to);
+        if (to.View == TournamentView.Setting) await SetAPresetOutAsync(to);
         says?.Invoke();
     }
 
@@ -477,6 +637,14 @@ else if (_at.View == TournamentView.Drawing)
             _table = table;
             return;
         }
+    }
+
+    private async Task SetAPresetOutAsync(TournamentPlace at)
+    {
+        var preset = Find(at.Preset)!;
+        var opening = await new OpeningDraws(Mediator, preset.Waits ? _mix : preset.Mix, Me?.Id).OfAPresetAsync(preset.Plan);
+        var tried = await OpenedDraw.OfAsync(opening, Me?.Id, Mediator, L);
+        if (_at == at) (_try, _saved) = (tried, tried.Draw.Draw.Plan);
     }
 
     private async Task<Table> TableOfAsync(DrawDto match)
@@ -499,7 +667,7 @@ else if (_at.View == TournamentView.Drawing)
             _tables[slug] = table;
         }
 
-        (_table, _draw, _firstCards, _isBeingMade) = (null, null, null, false);
+        (_table, _draw, _firstCards, _isBeingMade, _try, _setting) = (null, null, null, false, null, null);
     }
 
     private async Task LayAsync(Guid slug)
@@ -563,8 +731,14 @@ else if (_at.View == TournamentView.Drawing)
             return;
         }
 
+        if (preset.Plan is not { } plan)
+        {
+            await OpenAsync(preset, isForANewMatch: true);
+            return;
+        }
+
         CloseMessage();
-        if (await DrawAsync(new DrawMatchCommand(TournamentId, new OpenDraw(preset.Mix, preset.Plan, []), preset.Name, Typed)) is not { } match) return;
+        if (await DrawAsync(new DrawMatchCommand(TournamentId, new OpenDraw(preset.Mix, plan, []), preset.Name, Typed)) is not { } match) return;
         _drewFrom = preset.Name;
         await GoAsync(new TournamentPlace(TournamentId, match.Slug));
         SayItIsReady(match, preset.WhatIsMissing);
@@ -633,7 +807,7 @@ else if (_at.View == TournamentView.Drawing)
 
     private bool IsOnItsWay(Guid slug) => _sent.GetValueOrDefault(slug).OnTheirWay > 0;
 
-    private async Task<bool> TryAsync(Func<Task> act)
+    private async Task<bool> TryAsync(Func<Task> act, string? otherwise = null)
     {
         var (before, done) = (_sending, new TaskCompletionSource());
         _sending = done.Task;
@@ -654,13 +828,23 @@ else if (_at.View == TournamentView.Drawing)
         catch (Exception problem)
         {
             Log.LogError(problem, "A change to a tournament's match wasn't saved");
-            Toasts.Fail(L["That didn’t save."]);
+            Toasts.Fail(otherwise ?? L["That didn’t save."]);
             return false;
         }
         finally
         {
             done.SetResult();
         }
+    }
+
+    private Action? WhatIsSaidAfterTheTry()
+    {
+        if (!MayManage || _at.Preset is not { } name || _try is not { Mix: var mix } || _setting?.Plan is not { } plan || plan.Equals(_saved)) return null;
+        return () => _closeMessage = Toasts.Tell(L["{0} isn’t saved", name], L["Save"], async () =>
+        {
+            _closeMessage = null;
+            await KeepThePresetAsync(name, plan, mix);
+        });
     }
 
     private Action? WhatIsSaidAfterTheDraw()

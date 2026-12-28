@@ -15,6 +15,10 @@ else
         {
             <MenuItem Icon="IconName.Shuffle" OnClick="OnDraw">@L["Change the draw"]</MenuItem>
         }
+        @if (OnPush.HasDelegate)
+        {
+            <MenuItem Icon="IconName.Discord" OnClick="OnPush">@L["Push to Discord"]</MenuItem>
+        }
     </ChildContent>
 </Menu>
 
@@ -28,4 +32,6 @@ else
     [Parameter] public EventCallback OnRestore { get; set; }
 
     [Parameter] public EventCallback OnDraw { get; set; }
+
+    [Parameter] public EventCallback OnPush { get; set; }
 }

@@ -31,6 +31,10 @@ else
             @{
                 var (waits, cards, kept) = (MatchOn(now.Lies) != null, now.Lies.Draw.Cards.Count, WhatIsKept(now.Lies));
             }
+            @if (Me != null)
+            {
+                <RunningTournament />
+            }
             <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules" data-one-line>
                 <Actions>
                     @if (waits)
@@ -61,6 +65,10 @@ else
                                 <MenuItem Icon="IconName.Save" Opens="@Presets.Name">@L["Presets"]</MenuItem>
                             }
                             @now.OfTheDraw
+                            @if (Me != null)
+                            {
+                                <MenuItem Icon="IconName.Communities" Opens="@Tournaments.Name">@L["Tournaments"]</MenuItem>
+                            }
                         </MenuGroup>
                         <MenuGroup>
                             <MenuItem Icon="IconName.Link" Copies="@LinkTo(kept.Draw)" Said="@L["Link copied"]" OnClick="KeepWhatIsSharedAsync">@L["Copy a link to this draw"]</MenuItem>
@@ -82,6 +90,7 @@ else
             {
                 <SaveAsPreset Plan="now.Lies.Draw.Plan" Words="opens.Words" Mix="opens.Mix" />
                 <Presets Plan="now.Lies.Draw.Plan" Readings="opens.Readings" Words="opens.Words" Mix="opens.Mix" OnOpen="plan => _draw!.DealAsync(plan)" />
+                <Tournaments />
             }
         </Head>
     </TheDraw>

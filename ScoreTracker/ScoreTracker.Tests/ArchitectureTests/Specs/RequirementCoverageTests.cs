@@ -39,6 +39,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/randomizer/chart-randomizer.md",
         "docs/specs/randomizer/draw-plan.md",
         "docs/specs/randomizer/live-draw.md",
+        "docs/specs/randomizer/tournament-draws.md",
         "docs/specs/recaps/recap-2026-achievements.md",
         "docs/specs/recaps/recap-2026-badges.md",
         "docs/specs/recaps/recap-2026-everybody-else.md",

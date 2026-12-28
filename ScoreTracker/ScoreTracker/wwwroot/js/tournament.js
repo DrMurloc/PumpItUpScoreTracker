@@ -44,8 +44,15 @@ export function open(page, dotnet, at) {
   const isOver = () => document.querySelector('dialog[open], .mud-dialog, [popover]:popover-open:not([popover=manual])') !== null; let wasOver = false; on(document, 'keydown', () => { wasOver = isOver(); }, { capture: true });
   on(document, 'keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !wasOver && !home.hidden) tell('Shut'); });
   on(document, 'openchanged', e => { if (e.target.id === 'rz-new' && e.detail.open && root.dataset.rz === 'desk') e.target.querySelector('input').focus(); });
-  on(document, 'keydown', e => { if (e.key !== 'Enter' || e.isComposing || !e.target.matches('#rz-new input')) return; if (root.dataset.rz === 'desk') document.querySelector('#rz-new .piu-listrow button')?.focus(); else e.target.blur(); });
+  on(document, 'keydown', e => { if (e.key !== 'Enter' || e.isComposing || !e.target.matches('#rz-new input')) return; e.preventDefault(); if (root.dataset.rz === 'desk') document.querySelector('#rz-new .piu-listrow button')?.focus(); else e.target.blur(); });
 }
+
+export const opens = id => inTurn(() => { const window = document.getElementById(id); if (window && !window.open) window.showModal(); });
+export function shows(name) {
+  const row = [...home.querySelectorAll('[data-preset]')].find(each => each.dataset.preset === name); if (!row) return;
+  row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); pops(row, 1.03);
+}
+export const copies = text => navigator.clipboard.writeText(text).then(() => true, () => false);
 
 export function rise() { scrollTo({ top: 0, behavior: 'instant' }); }
 export function came(large, was) {

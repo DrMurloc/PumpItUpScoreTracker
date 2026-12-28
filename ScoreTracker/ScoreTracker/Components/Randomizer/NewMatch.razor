@@ -6,8 +6,8 @@
             <ul class="piu-list" aria-label="@L["Draw from"]">
                 @foreach (var preset in Presets.OrderBy(preset => _order.IndexOf(preset.Name) is var at && at < 0 ? _order.Count : at))
                 {
-                    <ListRow @key="preset.Name" Title="@preset.Name" Off="!preset.Draws" Note="@(preset.Draws ? null : L["Nothing to draw"].Value)" OnClick="@(preset.Draws ? EventCallback.Factory.Create(this, () => PickAsync(preset)) : default)">
-                        <ChildContent>@if (preset.Draws) {<WhatItDraws Plan="preset.Plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" />}</ChildContent>
+                    <ListRow @key="preset.Name" Title="@preset.Name" Off="@(!preset.Draws && !preset.Waits)" Note="@(preset.Draws ? null : L[preset.Waits ? "Set the draw" : "Nothing to draw"].Value)" OnClick="@(preset.Draws || preset.Waits ? EventCallback.Factory.Create(this, () => PickAsync(preset)) : default)">
+                        <ChildContent>@if (preset is { Draws: true, Plan: { } plan }) {<WhatItDraws Plan="plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" />}</ChildContent>
                         <End>@if (preset.Draws) {<span>@NumberOf(preset.Name)</span>}</End>
                     </ListRow>
                 }

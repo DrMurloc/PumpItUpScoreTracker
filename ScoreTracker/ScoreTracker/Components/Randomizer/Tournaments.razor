@@ -1,0 +1,76 @@
+@using ScoreTracker.EventCompetition.Contracts
+@using ScoreTracker.EventCompetition.Contracts.Commands
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@inject IMediator Mediator
+@inject NavigationManager Nav
+@inject Toasts Toasts
+@inject ILogger<Tournaments> Log
+
+<Dialog Id="@Name" Title="@L["Tournaments"]" Size="LibrarySize.Small" Load="@(_all == null ? Load.First : Load.Ready)" OpenChanged="TurnedAsync">
+    <div class="rz-parts">
+        @if (_all is { Count: > 0 })
+        {
+            <ul class="piu-list" aria-label="@L["Tournaments"]">
+                @foreach (var tournament in _all)
+                {
+                    <ListRow @key="tournament.TournamentId" Title="@tournament.TournamentName" Note="@(_active.TryGetValue(tournament.TournamentId, out var active) ? L["{0} active", active].Value : null)" Href="@(new TournamentPlace(tournament.TournamentId).Address)">
+                        <End><span>@L.RoleOf(tournament.Role)</span></End>
+                    </ListRow>
+                }
+            </ul>
+        }
+        <section>
+            <SectionHead Title="@L["New tournament"]" Note="@L["Only people with a link see it"]" />
+            <div class="rz-pair">
+                <TextField Label="@L["Tournament Name"]" Placeholder="@L["Friday Bracket"]" Value="@_name" ValueChanged="Hear" Error="@_wrong" OnEnter="CreateAsync" />
+                <Button Kind="Kind.Primary" Busy="_isMaking" OnClick="CreateAsync">@L["Create"]</Button>
+            </div>
+        </section>
+    </div>
+</Dialog>
+
+@code {
+    public const string Name = "rz-runs";
+
+    private IReadOnlyList<TournamentRoleListing>? _all;
+    private Dictionary<Guid, int> _active = [];
+    private string _name = "";
+    private string? _wrong;
+    private bool _isMaking;
+
+    private async Task TurnedAsync(bool isOpen)
+    {
+        if (!isOpen) return;
+        var all = (await Mediator.Send(new GetMyTournamentsQuery())).Reverse().ToArray();
+        if (all.Length > 0) _active = (await Mediator.Send(new GetActiveMatchesQuery(all.Select(tournament => tournament.TournamentId).ToArray()))).ToDictionary(active => active.TournamentId, active => active.Count);
+        _all = all;
+    }
+
+    private void Hear(string name) => (_name, _wrong) = (name, null);
+
+    private async Task CreateAsync()
+    {
+        if (_isMaking) return;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _wrong = L["Give it a name."];
+            return;
+        }
+
+        _isMaking = true;
+        var tournament = Guid.NewGuid();
+        try
+        {
+            await Mediator.Send(new CreateUnlistedTournamentCommand(tournament, _name));
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A tournament wasn't made");
+            Toasts.Fail(L["That didn’t save."]);
+            _isMaking = false;
+            return;
+        }
+
+        Nav.NavigateTo(new TournamentPlace(tournament).Address);
+    }
+}

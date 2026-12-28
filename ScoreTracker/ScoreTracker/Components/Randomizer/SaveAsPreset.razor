@@ -23,6 +23,8 @@
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
+    [Parameter] public EventCallback<(string Name, DrawPlan Plan)> OnSave { get; set; }
+
     protected override void OnParametersSet()
     {
         if (!_isOpen) Propose();
@@ -54,7 +56,7 @@
 
         if (_name.Trim().Length > NamesOfDraws.MostLetters) return;
         _isOpen = false;
-        await SaveAsync(_name.Trim(), Plan);
+        await (OnSave.HasDelegate ? OnSave.InvokeAsync((_name.Trim(), Plan)) : SaveAsync(_name.Trim(), Plan));
     }
 
     private async Task SaveAsync(string name, DrawPlan plan)

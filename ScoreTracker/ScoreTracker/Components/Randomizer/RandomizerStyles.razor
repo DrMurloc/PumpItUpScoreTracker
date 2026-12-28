@@ -311,6 +311,22 @@
     .rz-presets .title { overflow-wrap: anywhere; }
     .rz-presets > .elsewhere { margin: 0; padding: .75rem 1.125rem 1rem; font-size: var(--type-dense); line-height: 1.4; color: var(--mix-ink-muted); }
 
+    .rz-way { display: flex; align-items: center; gap: .5rem; box-sizing: border-box; width: 100%; min-height: 2.75rem; margin-bottom: .75rem; padding: .25rem .5rem .25rem .75rem; border: 1px solid var(--line-strong); border-radius: var(--round-2); background: var(--fill-1); color: var(--mix-ink); font: 600 var(--type-lead)/1.2 var(--font-display); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    [data-rz=desk] .rz-way { width: fit-content; max-width: 100%; }
+    .rz-way > b { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .rz-way > small { flex: none; color: var(--mix-ink-muted); font: 500 var(--type-dense)/1.2 var(--font-body); }
+    .rz-way > .piu-icon { flex: none; width: 1.375rem; height: 1.375rem; color: var(--mix-ink-muted); }
+    .rz-way > .piu-icon:last-child { margin-inline-start: auto; }
+    .rz-way:active { background: var(--press); }
+    .rz-way:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    @@media (hover: hover) { .rz-way:hover { background: var(--fill-2); } }
+    .rz-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; --control: 2.75rem; --control-small: 2.75rem; }
+    .rz-parts > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+    .rz-parts .piu-list { margin-inline: -.75rem; }
+    .rz-parts .piu-listrow { --x: .75rem; }
+    .rz-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .625rem; }
+    .rz-pair > .piu-btn { margin-top: 1.625rem; }
+
     :root[data-rz].focus-mode .shell-main { padding: 0; }
     .rz.rz-match { --bar-h: 0px; --menu-h: 0px; }
     .rz.rz-match > .piu-page > .in { gap: .5rem; padding-block: .5rem 0; }

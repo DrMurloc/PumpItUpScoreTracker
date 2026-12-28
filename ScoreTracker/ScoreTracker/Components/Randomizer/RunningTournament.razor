@@ -1,0 +1,21 @@
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@inject IMediator Mediator
+
+@if (_running is var (tournament, name, active))
+{
+    <a class="rz-way" href="@(new TournamentPlace(tournament).Address)"><Icon Name="IconName.Communities" /><b translate="no">@name</b><small>@L["{0} active", active]</small><Icon Name="IconName.Next" /></a>
+}
+
+@code {
+    private (Guid Tournament, string Name, int Active)? _running;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var all = (await Mediator.Send(new GetMyTournamentsQuery())).ToDictionary(tournament => tournament.TournamentId, tournament => tournament.TournamentName.ToString());
+        if (all.Count == 0) return;
+        if ((await Mediator.Send(new GetActiveMatchesQuery([..all.Keys]))).MaxBy(active => active.LastChange) is not { } last) return;
+        _running = (last.TournamentId, all[last.TournamentId], last.Count);
+        StateHasChanged();
+    }
+}
