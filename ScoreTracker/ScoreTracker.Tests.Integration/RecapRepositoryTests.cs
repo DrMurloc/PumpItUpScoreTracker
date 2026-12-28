@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using Microsoft.EntityFrameworkCore;
+using ScoreTracker.Data.Migrations;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.Recaps.Domain.Year2026;
@@ -120,6 +121,33 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     private Task Save(Guid player, TheirPart? part, Recap? recap = null, bool isCompared = true)
     {
         return _recaps.Save("2026", Tuesday, new[] { new WorkedOut(player, part, recap, isCompared) }, CancellationToken.None);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-022")]
+    public async Task WhoseSongArtistFolderOrTitleIsntKeptYetIsDueAgainAndNobodyElseIs()
+    {
+        var (anthem, collector, neither) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var deck = new RecapDeck(Array.Empty<PlainFacts>());
+        await Save("2026", Monday, new Recap(anthem, new RecapSummary(false) { Badges = [Badge2026.MainDancer, Badge2026.TheNationalAnthem] }, deck),
+            new Recap(collector, new RecapSummary(false)
+            {
+                Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.FullDiscography] = new(null, 12, null, null) }
+            }, deck),
+            new Recap(neither, new RecapSummary(false)
+            {
+                Badges = [Badge2026.MainDancer],
+                Achievements = new Dictionary<Achievement2026, Achieved> { [Achievement2026.ACoolMillion] = new(Chart, null, null, null) }
+            }, deck));
+
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.Database.ExecuteSqlRawAsync(RecapsSayWhichSongItWas.Sql);
+        }
+
+        var everybody = await Everybody();
+        Assert.Equal((false, false, true), (everybody[anthem].IsCompared, everybody[collector].IsCompared, everybody[neither].IsCompared));
+        Assert.All(everybody.Values, player => Assert.Equal((RulesOf2026.MadeBy, true), (player.MadeBy, player.Part != null)));
     }
 
     [Fact]

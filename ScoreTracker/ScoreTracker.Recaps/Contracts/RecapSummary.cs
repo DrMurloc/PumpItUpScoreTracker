@@ -25,6 +25,8 @@ public sealed record RecapSummary(bool IsSecondAccount)
     public IReadOnlyDictionary<Achievement2026, Achieved> Achievements { get; init; } =
         new Dictionary<Achievement2026, Achieved>();
 
+    public IReadOnlyList<Proof> WhatNumbersDontTell { get; init; } = Array.Empty<Proof>();
+
     public RecapSummary ForSomebodyWhoMayRead(IReadOnlyCollection<Guid> communities)
     {
         return this with

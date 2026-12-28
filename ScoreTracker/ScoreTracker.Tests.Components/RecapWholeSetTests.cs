@@ -52,6 +52,12 @@ public sealed class RecapWholeSetTests : RecapTestBase
         };
     }
 
+    private static SeenRecap WithAlphaHaving(RecapSummary summary)
+    {
+        var seen = WithTheSet(seen: People);
+        return seen with { Summaries = new Dictionary<Guid, RecapSummary>(seen.Summaries) { [People[0].Id] = summary } };
+    }
+
     private IRenderedComponent<Web.Components.Recaps.Year2026.Deck> DrawSet(SeenRecap seen)
     {
         return Draw(Seen(seen, LogIn));
@@ -180,8 +186,8 @@ public sealed class RecapWholeSetTests : RecapTestBase
 
         Assert.Equal("Achievement", Words(page.QuerySelector(".th small")!));
         Assert.Equal("Your score reads the same backward.", Words(page.QuerySelector(".th em")!));
-        Assert.Equal(["PLAYERONE 987,789 on Log In S20. Read it backward.", "ALPHA Log In S20: 912,219, the same backward.",
-            "BRAVO Log In S20: 912,219, the same backward.", "CHARLIE Log In S20: 912,219, the same backward."], page.QuerySelectorAll(".pr > span:last-child").Select(PartByPart));
+        Assert.Equal(["PLAYERONE 987,789 on Log In S20. Read it backward.", "ALPHA 912,219 on Log In S20. Read it backward.",
+            "BRAVO 912,219 on Log In S20. Read it backward.", "CHARLIE 912,219 on Log In S20. Read it backward."], page.QuerySelectorAll(".pr > span:last-child").Select(PartByPart));
         Assert.Equal(("You know 3 of them.", "and 8 more"), (Words(page.QuerySelector("h3")!), Words(page.QuerySelector(".and")!)));
         Assert.Equal(8, page.QuerySelectorAll(".afar .folk").Length);
         Assert.Equal(People.Select(person => $"sh-who-{person.Id}").Prepend($"sh-who-{PlayerOne}"), page.QuerySelectorAll(".pr").Select(row => row.GetAttribute("data-sheet")));
@@ -189,25 +195,88 @@ public sealed class RecapWholeSetTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-022")]
-    public void SomebodysStoryIsToldWhereTheirOwnPageTellsItAndNowhereElse()
+    public void EverybodyHasTheirOwnLineOnEveryAchievementAndNotOnTheOneTheirPageTellsAlone()
     {
-        var seen = WithTheSet(seen: People);
-        var deck = DrawSet(seen with
+        var deck = DrawSet(WithAlphaHaving(Theirs with
         {
-            Summaries = new Dictionary<Guid, RecapSummary>(seen.Summaries)
-            {
-                [People[0].Id] = Theirs with
-                {
-                    Achievements = new Dictionary<Achievement2026, Achieved>
-                        { [Achievement2026.TacoCat] = new(LogIn.Id, null, null, 912_219), [Achievement2026.AnyDayNow] = new(LogIn.Id, 14, null, 996_020) }
-                }
-            }
-        });
+            Achievements = new Dictionary<Achievement2026, Achieved>
+                { [Achievement2026.TacoCat] = new(LogIn.Id, null, null, 912_219), [Achievement2026.AnyDayNow] = new(LogIn.Id, 14, null, 996_020) }
+        }));
 
-        Assert.Equal(["ALPHA", "BRAVO Log In S20: 912,219, the same backward.", "CHARLIE Log In S20: 912,219, the same backward."],
+        Assert.Equal(["ALPHA 912,219 on Log In S20. Read it backward.", "BRAVO 912,219 on Log In S20. Read it backward.", "CHARLIE 912,219 on Log In S20. Read it backward."],
             OpenedAsTheScriptDoes(deck, "sh-thing-achievement-TacoCat").QuerySelectorAll(".pr:not(.me) > span:last-child").Select(PartByPart));
         Assert.Equal("ALPHA Log In S20: 14 plays, best 996,020.",
             PartByPart(OpenedAsTheScriptDoes(deck, "sh-thing-achievement-AnyDayNow").QuerySelector(".pr > span:last-child")!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-022")]
+    public void NoAchievementAboutAChartLeavesItsChartOut()
+    {
+        var achievements = Enum.GetValues<Achievement2026>().ToDictionary(done => done, _ => new Achieved(LogIn.Id, 12, 40, 990_099));
+        var deck = DrawSet(WithAlphaHaving(new RecapSummary(false) { Achievements = achievements }));
+
+        var withoutALine = achievements.Keys
+            .Where(done => OpenedAsTheScriptDoes(deck, $"sh-thing-achievement-{done}").QuerySelector(".pr:not(.me) p") == null);
+
+        Assert.Equal(new HashSet<Achievement2026>
+        {
+            Achievement2026.DinnerForEight, Achievement2026.FullHouse, Achievement2026.NotOnMyWatch, Achievement2026.JustHoldOnToAllFighters,
+            Achievement2026.OneOfOne, Achievement2026.FullDiscography, Achievement2026.Completionist, Achievement2026.StairwayToHeaven,
+            Achievement2026.SpecialSnowflake, Achievement2026.YouKnowPumpItUpDoesntDoLampsRight
+        }, withoutALine.ToHashSet());
+    }
+
+    public static readonly TheoryData<Proof, string, string> AboutSomethingElse = new()
+    {
+        { new BadgeProof.TheNationalAnthem(LogIn.Id, 9, 21), "badge-TheNationalAnthem", "Log In opened 9 of 21 sessions." },
+        { new BadgeProof.FanClubPresident("Doin", 4.2), "badge-FanClubPresident", "Plays Doin 4.2 times as often as everybody else." },
+        { new BadgeProof.OneFolderAtATime(ChartType.Single, 17, 34, 58), "badge-OneFolderAtATime", "S17: 34 of its 58 charts." },
+        { new AchievementProof.FullDiscography("Doin", 12), "achievement-FullDiscography", "Every Doin song: all 12." },
+        { new AchievementProof.Completionist(ChartType.Double, 20, 77, 80), "achievement-Completionist", "D20: 77 of 80 charts passed." },
+        { new AchievementProof.StairwayToHeaven(14, 19), "achievement-StairwayToHeaven", "Level 14 to 19, one song at a time." },
+        { new AchievementProof.SpecialSnowflake("[DRILL] EXPERT", .004), "achievement-SpecialSnowflake", "Holds [DRILL] EXPERT. 0.4% of players do." }
+    };
+
+    [Theory]
+    [MemberData(nameof(AboutSomethingElse))]
+    [Trait("Verifies", "Y26-022")]
+    public void ASongAnArtistAFolderAndATitleAreNamedForOthersToo(Proof told, string thing, string says)
+    {
+        var deck = DrawSet(WithAlphaHaving(new RecapSummary(false)
+        {
+            Badges = told is BadgeProof badge ? [badge.Badge] : [],
+            Achievements = told is AchievementProof achievement
+                ? new Dictionary<Achievement2026, Achieved> { [Enum.Parse<Achievement2026>(achievement.GetType().Name)] = new(LogIn.Id, 6, null, null) }
+                : new Dictionary<Achievement2026, Achieved>(),
+            WhatNumbersDontTell = [told]
+        }));
+
+        Assert.Equal($"ALPHA {says}", PartByPart(OpenedAsTheScriptDoes(deck, $"sh-thing-{thing}").QuerySelector(".pr > span:last-child")!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-022")]
+    public void HowSomebodyPlaysStaysInTheirOwnRecap()
+    {
+        var page = OpenedAsTheScriptDoes(DrawSet(WithTheSet(did: [new BadgeProof.PumpMashter(1.8, 1.1)], seen: People)), "sh-thing-badge-PumpMashter");
+
+        Assert.NotNull(page.QuerySelector(".pr.me p"));
+        Assert.Empty(page.QuerySelectorAll(".pr:not(.me) p"));
+    }
+
+    [Theory]
+    [InlineData(Achievement2026.TheLastStand)]
+    [InlineData(Achievement2026.OneSmallStep)]
+    [Trait("Verifies", "Y26-022")]
+    public void WhatTheDeckHasNoLineForNamesItsChartOnTheirOwnPageToo(Achievement2026 achievement)
+    {
+        var deck = DrawSet(WithTheSet(summary: Yours with
+        {
+            Achievements = new Dictionary<Achievement2026, Achieved> { [achievement] = new(LogIn.Id, 3, null, null) }
+        }));
+
+        Assert.Equal("Log In S20.", Words(OpenedAsTheScriptDoes(deck, $"sh-thing-achievement-{achievement}").QuerySelector(".pr.me p")!));
     }
 
     [Theory]

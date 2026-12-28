@@ -101,6 +101,14 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
             .Where(told => told.Chart != null).Select(told => ((Chart, Story)?)(told.Chart!, told.Story)).FirstOrDefault();
     }
 
+    public Proof? WhatTheyDid(RecapPerson person, Thing thing)
+    {
+        if (SummaryOf(person.Id) is not { } summary) return null;
+
+        return (thing.Achievement is { } achievement ? summary.Achievements.GetValueOrDefault(achievement)?.ProofOf(achievement) : null)
+            ?? summary.WhatNumbersDontTell.FirstOrDefault(proof => Things.Of(proof) == thing);
+    }
+
     public IEnumerable<RecapPerson> KnownWith(Thing thing)
     {
         return Known.Where(person => SummaryOf(person.Id) is { } summary && thing.IsHeldBy(summary));

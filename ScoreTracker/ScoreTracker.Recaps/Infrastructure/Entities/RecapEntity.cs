@@ -11,7 +11,7 @@ internal sealed class RecapEntity
 
     public Guid UserId { get; set; }
 
-    [MaxLength(4000)] public string Summary { get; set; } = string.Empty;
+    public string Summary { get; set; } = string.Empty;
 
     public string Deck { get; set; } = string.Empty;
 

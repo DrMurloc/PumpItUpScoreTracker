@@ -1,14 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure;
-using ScoreTracker.Recaps.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
@@ -206,6 +203,27 @@ public sealed class RecapWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "Y26-022")]
+    public void OthersAreToldWhichFolderArtistOrTitleItWasAndNothingOfHowSomebodyPlays()
+    {
+        var played = AMadeUpYear.Charts(6, 17);
+        var player = new RecapPlayerBuilder().Played(AMadeUpYear.Plays(24, i => played[i % 6]).InSessionsOf(12)).Build();
+
+        var summary = Write(player, Everybody(player), new Dictionary<Achievement2026, Deed>
+        {
+            [Achievement2026.ACoolMillion] = new() { Chart = _s17 }, [Achievement2026.FullDiscography] = new() { Artist = "Doin", Number = 12 },
+            [Achievement2026.SpecialSnowflake] = new() { Title = "[DRILL] EXPERT", Number = 1, Of = 4 }
+        }, (Badge2026.OneFolderAtATime, true), (Badge2026.IPaidForTheWholeStage, true), (Badge2026.FanClubPresident, false)).Summary;
+
+        Assert.Equal(new Proof[]
+        {
+            new BadgeProof.OneFolderAtATime(ChartType.Single, 17, 6, 7), new AchievementProof.FullDiscography("Doin", 12),
+            new AchievementProof.SpecialSnowflake("[DRILL] EXPERT", .25)
+        }, summary.WhatNumbersDontTell);
+        Assert.Equal(summary.WhatNumbersDontTell, RecapJson.Read<RecapSummary>(RecapJson.Write(summary))!.WhatNumbersDontTell);
+    }
+
+    [Fact]
     public void ASavedRecapHoldsIdsNumbersAndLevelsAndNeverANameAPictureOrASentence()
     {
         var player = new RecapPlayerBuilder()
@@ -239,65 +257,6 @@ public sealed class RecapWriterTests
         Assert.Contains("\"badgeHolders\":{\"EyesBiggerThanYourFeet\":1}", saved[2]);
         Assert.Contains("\"achievementHolders\":{\"AnyDayNow\":1}", saved[2]);
         Assert.Equal(recap.Summary.Achievements, RecapJson.Read<RecapSummary>(saved[0])!.Achievements);
-    }
-
-    [Fact]
-    public void ASummaryWithEveryBadgeAndEveryAchievementFitsItsColumn()
-    {
-        var player = new RecapPlayerBuilder().Passed(_d23, mix: MixEnum.Phoenix).Build();
-
-        var summary = Write(player, Everybody(player),
-            Enum.GetValues<Achievement2026>().ToDictionary(achievement => achievement, AsLongAsItGets),
-            Enum.GetValues<Badge2026>().Select(badge => (badge, true)).ToArray()).Summary with
-            {
-                Rules = int.MaxValue, Type = Longest<PlayerType2026>(), BehindTheType = Longest<Badge2026>(),
-                Year = Longest<KindOfYear2026>()
-            };
-
-        var column = typeof(RecapEntity).GetProperty(nameof(RecapEntity.Summary))!
-            .GetCustomAttribute<MaxLengthAttribute>()!.Length;
-        Assert.InRange(RecapJson.Write(summary).Length, 0, column);
-    }
-
-    private static T Longest<T>() where T : struct, Enum
-    {
-        return Enum.GetValues<T>().MaxBy(value => value.ToString().Length);
-    }
-
-    private Deed AsLongAsItGets(Achievement2026 achievement)
-    {
-        return new Deed
-        {
-            Chart = achievement is Achievement2026.DinnerForEight or Achievement2026.TheFullReportCard
-                or Achievement2026.OneOfOne or Achievement2026.FullDiscography or Achievement2026.Completionist
-                or Achievement2026.YouKnowPumpItUpDoesntDoLampsRight or Achievement2026.ClearlyHasFriends
-                or Achievement2026.FriendshipIsMagic or Achievement2026.TitleHunter
-                or Achievement2026.SeriouslyLeaveSomeTitlesForTheRestOfUs or Achievement2026.SpecialSnowflake
-                or Achievement2026.GrandMashter or Achievement2026.NewShoes or Achievement2026.FullHouse
-                or Achievement2026.NotOnMyWatch or Achievement2026.JustHoldOnToAllFighters
-                ? null
-                : _d23,
-            Number = achievement is Achievement2026.DinnerForEight or Achievement2026.TheFullReportCard
-                or Achievement2026.OneOfOne or Achievement2026.ACoolMillion or Achievement2026.OneSingleGreat
-                or Achievement2026.TacoCat or Achievement2026.HowLowCanYouGo or Achievement2026.BigFeetOrInjuredBack
-                or Achievement2026.Twinsies or Achievement2026.PerfectCouple or Achievement2026.NowYouCanPlayTheGame
-                or Achievement2026.HandHolders or Achievement2026.IPlayed1948D29AndAllIGotWasThisLousyBadge
-                or Achievement2026.OneSmallStep
-                ? null
-                : 9_999,
-            Of = achievement is Achievement2026.WhatsEveryoneComplainingAbout
-                or Achievement2026.TechnicallyNumberOneInTheWorld or Achievement2026.Completionist
-                or Achievement2026.YouKnowPumpItUpDoesntDoLampsRight or Achievement2026.ClearlyHasFriends
-                or Achievement2026.FriendshipIsMagic or Achievement2026.TitleHunter
-                or Achievement2026.SeriouslyLeaveSomeTitlesForTheRestOfUs or Achievement2026.SpecialSnowflake
-                or Achievement2026.GrandMashter
-                ? 9_999
-                : null,
-            Score = achievement is Achievement2026.AnyDayNow or Achievement2026.TacoCat
-                or Achievement2026.HowLowCanYouGo or Achievement2026.BigFeetOrInjuredBack or Achievement2026.Twinsies
-                ? 999_999
-                : null
-        };
     }
 
     private static IEnumerable<string> WordsIn(JsonElement json)

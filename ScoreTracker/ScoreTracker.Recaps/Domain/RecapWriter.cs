@@ -9,6 +9,11 @@ internal static class RecapWriter
 {
     private static readonly TimeSpan TheLastSong = TimeSpan.FromSeconds(150);
 
+    private static readonly IReadOnlyList<Badge2026> AboutOneThing = new[]
+    {
+        Badge2026.TheNationalAnthem, Badge2026.FanClubPresident, Badge2026.OneFolderAtATime
+    };
+
     public static RecapSummary Summary(PlayersYear year, WhoTheyAre who, IReadOnlyDictionary<Achievement2026, Deed> achievements)
     {
         return new RecapSummary(year.Player.IsSecondAccount)
@@ -18,7 +23,9 @@ internal static class RecapWriter
             BehindTheType = who.Type?.Behind,
             Year = who.What.Kind,
             Badges = Badges.All.Keys.Where(year.Holds).ToArray(),
-            Achievements = achievements.ToDictionary(achievement => achievement.Key, achievement => achievement.Value.InNumbers())
+            Achievements = achievements.ToDictionary(achievement => achievement.Key, achievement => achievement.Value.InNumbers()),
+            WhatNumbersDontTell = AboutOneThing.Where(year.Holds).Select(badge => (Proof?)year.ProofOf(badge, year.Crowd.MostPeople))
+                .Concat(achievements.Select(done => AchievementProofs.WhatNumbersDontTell(done.Key, done.Value))).OfType<Proof>().ToArray()
         };
     }
 
