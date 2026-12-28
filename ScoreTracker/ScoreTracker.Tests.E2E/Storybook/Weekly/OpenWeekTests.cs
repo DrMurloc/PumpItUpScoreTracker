@@ -467,7 +467,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await OpenAsync(engine, 1280, 800, "?connects&pool=1&chart=d20");
 
         await Expect(Unseen.Locator("[data-for] .piu-chartrow").First).ToBeVisibleAsync();
-        await Expect(Unseen.Locator("[data-for] .piu-chartrow")).ToHaveCountAsync(60);
+        await Expect(Unseen.Locator(".piu-folderpicker .what > b")).ToHaveTextAsync("D20");
         await ExpectAddressAsync("?connects=&chart=d20&pool=1");
         await _page.ReloadAsync();
         await Expect(Unseen).ToBeVisibleAsync();
@@ -494,6 +494,35 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await _page.EvaluateAsync("history.back()");
         await Expect(Unseen).ToHaveCountAsync(0);
         await ExpectAddressAsync("?undrawn=");
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-017")]
+    [InlineData(Engine.Chrome, 390, 844)]
+    [InlineData(Engine.Safari, 390, 844)]
+    [InlineData(Engine.Chrome, 750, 653)]
+    [InlineData(Engine.Safari, 750, 653)]
+    public async Task TheyComeALevelAtATimeFromTheOpenChartsOnAndTheBoardBehindThemStays(Engine engine, int width, int height)
+    {
+        await OpenAsync(engine, width, height, "?connects&pool=1&chart=d25");
+        var (level, many, rows) = (Unseen.Locator(".piu-folderpicker .what > b"), Unseen.Locator(".wk-pool > p"), Unseen.Locator("[data-for] .piu-chartrow"));
+        await Expect(level).ToHaveTextAsync("D25");
+        await Expect(many).ToHaveTextAsync("73 charts");
+        await Expect(rows).ToHaveCountAsync(73);
+        await Unseen.Locator(".body").EvaluateAsync("body => { body.scrollTop = 900; }");
+        await Expect(many).ToBeInViewportAsync();
+
+        await Unseen.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Next: D26" }).ClickAsync();
+        await Expect(many).ToHaveTextAsync("40 charts");
+        await Expect(rows).ToHaveCountAsync(40);
+        await _page.WaitForFunctionAsync("() => document.querySelector('#wk-unseen .body').scrollTop < 2");
+
+        await level.ClickAsync();
+        await Unseen.Locator(".piu-folders .types label").First.ClickAsync();
+        await Unseen.Locator(".lv[data-folder=s24]").ClickAsync();
+        await Expect(many).ToHaveTextAsync("30 charts");
+        await Expect(rows.First).ToContainTextAsync("Single 24");
+        await ExpectOpenAsync("d25");
     }
 
     [Theory]

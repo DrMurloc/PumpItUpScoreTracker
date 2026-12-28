@@ -42,7 +42,7 @@
         {
             <Dialog Id="wk-all" Title="@_whose.ChartsIn(_whose.All.Picked, L)" Eyebrow="@WeekWords.OverAllCharts(Week.FinishedOn, L)" Flush="true"><div class="wk-all"><WeekDeck Deck="@Deck" Size="DeckSize.Ladder" Keys="_keys" Groups="_whose.All" Open="@_open" Mix="Mix"><Foot>@NotYetFeaturedOnes</Foot></WeekDeck></div></Dialog>
         }
-        <Dialog Id="@NotYetFeatured.Slot" Title="@L["Weekly Charts: Charts not yet featured"]" Size="LibrarySize.Small" AtSide="true" Flush="true"><div data-slot="@NotYetFeatured.Slot"><Loading Skeleton="SkeletonShape.ChartRow" Count="8" /></div></Dialog>
+        <Dialog Id="@NotYetFeatured.Slot" Title="@L["Weekly Charts: Charts not yet featured"]" Size="LibrarySize.Small" AtSide="true" Flush="true" data-daily="@(Week.Daily is { } today ? WeekKeys.IdOf(today.Board.Chart) : null)"><div data-slot="@NotYetFeatured.Slot"><Loading Skeleton="SkeletonShape.ChartRow" Count="8" /></div></Dialog>
     </PageFrame>
     @if (_whose.Boards.Count > 0)
     {

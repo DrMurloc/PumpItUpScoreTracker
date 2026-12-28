@@ -73,6 +73,10 @@
     .wk-pull:active { color: var(--mix-ink); }
     .wk-pull:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
     .wk-all { padding: .25rem .75rem 1rem; }
+    .wk-pool { --bar-h: 0px; }
+    .wk-pool > .piu-folderpicker.piu-folderpicker { max-width: none; margin: 0; padding: .625rem .75rem .375rem; border-image: none; background: var(--mix-surface); }
+    .wk-pool > :is(.piu-folderpicker, p) { box-shadow: 0 0 0 1px var(--mix-surface); }
+    .wk-pool > p { position: sticky; top: calc(var(--control) + 1rem); z-index: var(--layer-sticky); margin: 0; padding: .125rem .75rem .5rem; border-bottom: 1px solid var(--line); background: var(--mix-surface); font: 500 var(--type-dense)/1.2 var(--font-display); font-variant-numeric: tabular-nums; text-align: center; color: var(--mix-ink-muted); }
 
     #wk-record > .head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px .5rem; }
     #wk-record > .head > .titles { display: contents; }
