@@ -1,0 +1,121 @@
+namespace ScoreTracker.Catalog.Contracts;
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlHelpLine(PqlSays Says)
+{
+    public IReadOnlyList<string> Pql { get; init; } = [];
+
+    public IReadOnlyList<decimal> Numbers { get; init; } = [];
+
+    public static PqlHelpLine Of(PqlSays says, params string[] pql)
+    {
+        return new PqlHelpLine(says) { Pql = pql };
+    }
+}
+
+public enum PqlSays
+{
+    DidYouMeanThis,
+    NoSuchThing,
+    DoesNotBelongHere,
+    PickWhatComesAfter,
+    PickWhatGoesBetweenBrackets,
+    NothingBetweenBrackets,
+    NoBracketToClose,
+    WhatGoesBetween,
+    BothOrOne,
+    LeaveOutWhich,
+    WhichSide,
+    NumberOfWhat,
+    FromHereToThere,
+    StartsWithAField,
+    NeedsSomethingInFront,
+    IsAboutYou,
+    NeedsAnOrder,
+    IsForNames,
+    NeedsALevel,
+    NeedsANumber,
+    IsWrittenLike,
+    LevelsGo,
+    CoOpsAreFor,
+    EveryChartHasALevel,
+    WholeSideButNeedsOneLevel,
+    WholeSideInASpan,
+    OnTwoSides,
+    BelongsTo,
+    HasNo,
+    NoneGoesWithIsAndIsNot,
+    TypeAPieceOfTheName,
+    TooLong,
+
+    ReadLeftToRight,
+    ReadLeftToRightOfThree,
+    NotCoversAllThatFollows,
+    TwoAnswers,
+    EveryChartFits,
+    NoChartFits,
+    NothingFitsAllOfIt,
+    NoSongCalledJust,
+    NoArtistCalledJust,
+    NoSuchLevelOnTheMix,
+    AnotherMixHas,
+    TheseAreOtherTypes,
+    TheseChangeSpeed,
+    MoreMightFit,
+    MoreHaveNoneOfYours,
+    ThatIsExactly,
+    AsksAboutYou,
+
+    FilterBy,
+    LeaveOut,
+    AndNow,
+    StartWithOneOfThese,
+    UsedLast,
+    NothingHere,
+    TheField,
+    ThePiece,
+    Singles,
+    Doubles,
+    CoOps,
+    EitherSide,
+
+    WhatTheFieldHolds,
+    PressAsManyAsYouLike,
+    TypeToMakeThisShorter,
+    TypeAPieceOfTheSong,
+    TypeAPieceOfTheArtist,
+    LettersOfAPattern,
+    NoArtistHas,
+    FromTo,
+    From,
+    ReachesFromTo,
+
+    WhatTheSignMeans,
+    TheAnswer,
+    AnySingle,
+    AnyDouble,
+    AnyCoOp,
+    Known,
+    NotKnown,
+    NotKnownYet,
+    OnNeitherList,
+    DoesNotCount,
+    YouHaveNoneYet,
+    EndOfTheScale,
+    StartOfTheScale,
+    TheBadge,
+    BothHaveToFit,
+    OneIsEnough,
+    AllButWhatComesNext,
+    TheseBelongTogether,
+    ThatIsAllOfThem,
+    OneMoreValue,
+    SaysTheSame,
+    Without,
+    ReadyNotPassed,
+    ReadyNotPlayedYet,
+    ReadyOnTheToDoList,
+    ReadyArcade,
+    ReadyNewInThisMix,
+    ReadyWithTwists
+}

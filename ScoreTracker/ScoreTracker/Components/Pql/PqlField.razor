@@ -1,0 +1,64 @@
+@inject IMediator Mediator
+
+<FilterField @ref="_field" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
+             Along="Along" End="End" OnRun="OnRun" OnLook="OnLook" />
+<HowToFilter Id="@_guide" Mix="Mix" UserId="UserId" OnAdd="AddAsync" />
+
+@code {
+    private readonly string _guide = $"how-to-filter-{Guid.NewGuid():N}"[..22];
+
+    private FilterField _field = null!;
+    private PqlAnswers? _answers;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid? UserId { get; set; }
+
+    [Parameter] [EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string Value { get; set; } = "";
+
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter] public EventCallback<FilterRun> OnRun { get; set; }
+
+    [Parameter] public EventCallback<string?> OnLook { get; set; }
+
+    [Parameter] public EventCallback<PqlHelp> OnHelp { get; set; }
+
+    [Parameter] public bool CameByLink { get; set; }
+
+    [Parameter] public bool Bare { get; set; }
+
+    [Parameter] public bool InFlow { get; set; }
+
+    [Parameter] public Func<int, string>? Action { get; set; }
+
+    [Parameter] public RenderFragment? Along { get; set; }
+
+    [Parameter] public RenderFragment? End { get; set; }
+
+    private PqlAnswers Answers => _answers is { } answers && answers.Mix == Mix && answers.UserId == UserId
+        ? answers
+        : _answers = new PqlAnswers(Mediator, L, Mix, UserId);
+
+    public Task<bool> RunAsync()
+    {
+        return _field.RunAsync();
+    }
+
+    private async Task<FilterHelp> AskAsync(FilterQuestion question, CancellationToken cancellationToken)
+    {
+        var help = await Answers.AskAsync(question, CameByLink, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        await OnHelp.InvokeAsync(help);
+        return Answers.Words.Say(help, isSearching: !string.IsNullOrWhiteSpace(question.Search));
+    }
+
+    private async Task AddAsync(string filter)
+    {
+        var joined = await Answers.JoinAsync(Value, filter);
+        await ValueChanged.InvokeAsync(joined.Text);
+        if (joined.IsWhole) await OnRun.InvokeAsync(new FilterRun(joined.Text, joined.Count, RunBy.Enter));
+    }
+}

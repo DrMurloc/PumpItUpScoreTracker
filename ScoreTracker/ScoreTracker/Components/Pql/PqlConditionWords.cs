@@ -1,0 +1,184 @@
+using Microsoft.Extensions.Localization;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Components;
+using ScoreTracker.SharedKernel.Enums;
+
+namespace ScoreTracker.Web.Components.Pql;
+
+public sealed class PqlConditionWords(IStringLocalizer<App> L)
+{
+    private const string AnyLetters = "%";
+    private const string Yes = "true";
+    private const string CoOp = "CoOp";
+
+    public FilterWord Say(PqlMeaning meaning)
+    {
+        return meaning is PqlAsks asks
+            ? new FilterWord(PqlFieldWords.Of(asks.Field, L).Name, ValueOf(asks))
+            : new FilterWord("", InOneLine(meaning));
+    }
+
+    public string InOneLine(PqlMeaning meaning)
+    {
+        return meaning switch
+        {
+            PqlAsks asks => $"{PqlFieldWords.Of(asks.Field, L).Name}: {ValueOf(asks)}",
+            PqlTurnedRound turned => L["not {0}", $"({InOneLine(turned.Of)})"],
+            PqlJoined joined => InOneLine(joined),
+            _ => ""
+        };
+    }
+
+    public string InOneLine(IEnumerable<PqlMeaning> conditions)
+    {
+        return string.Join(" · ", conditions.Select(InOneLine));
+    }
+
+    public string InShort(PqlMeaning meaning)
+    {
+        if (meaning is not PqlAsks asks) return InOneLine(meaning);
+        var isLeftOut = asks.Sign is "<>" or "notin" or "notcontains";
+        var isPlain = asks.Sign is "=" or "in" or "contains" || isLeftOut;
+        var words = PqlFieldWords.Of(asks.Field, L);
+        if (asks.Field == "level") return ValueOf(asks);
+        if (isPlain && asks.Values.All(value => value is { First: not null, Last: null }) &&
+            InShort(asks, asks.Values.Select(value => value.First!.Text).ToArray(), isLeftOut) is { } name) return name;
+        return $"{words.Name} {ValueOf(asks)}";
+    }
+
+    public string ValueOf(PqlAsked value, string field)
+    {
+        if (value.First == null) return NobodyKnows(field);
+        return value.Last == null ? End(value.First, field) : L["{0} to {1}", End(value.First, field), End(value.Last, field)];
+    }
+
+    public string AnyOf(IReadOnlyList<string> names)
+    {
+        return names.Count switch
+        {
+            0 => "",
+            1 => names[0],
+            _ => L["{0} or {1}", string.Join(", ", names.SkipLast(1)), names[^1]]
+        };
+    }
+
+    private string InOneLine(PqlJoined joined)
+    {
+        var line = "";
+        for (var i = 0; i < joined.All.Count; i++)
+        {
+            var one = joined.All[i] is PqlJoined ? $"({InOneLine(joined.All[i])})" : InOneLine(joined.All[i]);
+            if (i == 0)
+            {
+                line = one;
+                continue;
+            }
+
+            if (i > 1 && joined.WithAnd[i - 1] != joined.WithAnd[i - 2]) line = $"({line})";
+            line = joined.WithAnd[i - 1] ? $"{line}, {one}" : L["{0} or {1}", line, one];
+        }
+
+        return line;
+    }
+
+    private string? InShort(PqlAsks asks, IReadOnlyList<string> values, bool isLeftOut)
+    {
+        var isYes = values[0] == Yes != isLeftOut;
+        return asks.Field switch
+        {
+            "passed" => isYes ? L["PQL: Passed"] : L["Randomizer: Not passed"],
+            "played" => isYes ? L["PQL: Played"] : L["Randomizer: Not played"],
+            "debut" => isYes ? L["New in this mix"] : L["From older mixes"],
+            "bpmChanges" => isYes ? L["Changes speed"] : L["Steady speed"],
+            "songType" when !isLeftOut && values is ["Arcade"] => L["Arcade only"],
+            "songType" => OnlyOrNo(values.Select(KindOfSongs).ToArray(), isLeftOut),
+            "channel" => OnlyOrNo(values, isLeftOut),
+            "skill" => isLeftOut ? L["No {0}", AnyOf(values)] : L["With {0}", AnyOf(values)],
+            "savedIn" when !isLeftOut => AnyOf(values.Select(ListOf).ToArray()),
+            "song" when isLeftOut => L["not {0}", InQuotes(values)],
+            "song" => InQuotes(values),
+            "artist" => isLeftOut ? L["Not by {0}", InQuotes(values)] : L["PQL: By {0}", InQuotes(values)],
+            _ => null
+        };
+    }
+
+    private string OnlyOrNo(IReadOnlyList<string> values, bool isLeftOut)
+    {
+        return isLeftOut ? L["No {0}", AnyOf(values)] : L["PQL: Only {0}", AnyOf(values)];
+    }
+
+    private string InQuotes(IReadOnlyList<string> values)
+    {
+        return AnyOf(values.Select(value => $"“{value}”").ToArray());
+    }
+
+    private string KindOfSongs(string songType)
+    {
+        return songType switch
+        {
+            "Short Cut" => L["short cuts"],
+            "Full Song" => L["full songs"],
+            "Remix" => L["remixes"],
+            _ => songType
+        };
+    }
+
+    private string ListOf(string list)
+    {
+        return list switch
+        {
+            "To Do" => L["On your To Do list"],
+            "Favorites" => L["In your Favorites"],
+            _ => list
+        };
+    }
+
+    private string ValueOf(PqlAsks asks)
+    {
+        var words = PqlFieldWords.Of(asks.Field, L);
+        if (asks.Sign is "like" or "notlike" && asks.Values[0].First?.Text == AnyLetters)
+            return asks.Sign == "like" ? L["known"] : L["not known"];
+        if (words.IsYesOrNo && asks.Values[0].First is { } answer)
+            return (answer.Text == Yes) == (asks.Sign == "=") ? L["yes"] : L["no"];
+
+        var value = AnyOf(asks.Values.Select(one => ValueOf(one, asks.Field)).ToArray());
+        return asks.Sign switch
+        {
+            "<>" or "notin" => L["not {0}", value],
+            ">" => words.HasNamesInOrder ? L["{0} than {1}", words.More!, value] : L["over {0}", value],
+            ">=" => words.HasNamesInOrder ? L["{1} or {0}", words.More!, value] : L["{0} and up", value],
+            "<" => words.HasNamesInOrder ? L["{0} than {1}", words.Less!, value] : L["under {0}", value],
+            "<=" => words.HasNamesInOrder ? L["{1} or {0}", words.Less!, value] : L["up to {0}", value],
+            "contains" => L["with “{0}” in it", value],
+            "notcontains" => L["without “{0}”", value],
+            "like" => L["like “{0}”", value],
+            "notlike" => L["not like “{0}”", value],
+            _ => value
+        };
+    }
+
+    private string NobodyKnows(string field)
+    {
+        return field switch
+        {
+            "savedIn" => L["on neither list"],
+            "countsIn" => L["doesn’t count"],
+            "grade" or "score" or "plate" or "recordedDays" => L["none yet"],
+            _ => L["not known"]
+        };
+    }
+
+    private string End(PqlAskedEnd end, string field)
+    {
+        if (end.Number is { } number) return number.ToString("#,0.##");
+        if (field != "level") return end.Text;
+        return end.Text switch
+        {
+            "S" => L["any Single"],
+            "D" => L["any Double"],
+            CoOp => L["any Co-op"],
+            _ when end.Text.StartsWith(CoOp, StringComparison.Ordinal) => L["Co-op ×{0}", end.Text[CoOp.Length..]],
+            _ => end.Text
+        };
+    }
+}

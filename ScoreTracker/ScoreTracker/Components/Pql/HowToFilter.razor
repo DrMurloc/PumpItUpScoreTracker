@@ -1,0 +1,152 @@
+@inject IMediator Mediator
+
+<Dialog Id="@Id" Title="@L["How to filter"]" Size="ScoreTracker.Components.Size.Large" Load="@(_looks.Count == 0 ? Load.First : Load.Ready)" OpenChanged="OpenedAsync" class="piu-dialog pql-guide">
+    <PqlStyles />
+    <div class="pql-play">
+        <FilterField Value="@_play" ValueChanged="Play" Ask="AskAsync" Label="@L["Try a filter"]" InFlow="true">
+            <End><Button Size="ScoreTracker.Components.Size.Small" Icon="IconName.Add" ClosesDialog="true" OnClick="() => OnAdd.InvokeAsync(_play)">@L["Add to mine"]</Button></End>
+        </FilterField>
+    </div>
+    <section>
+        <h3>@L["Press one to try it"]</h3>
+        <div class="pql-tries">
+            @foreach (var (filter, says) in Lines)
+            {
+                @Try(filter, says)
+            }
+        </div>
+    </section>
+    <section>
+        <h3>@L["What may surprise you"]</h3>
+        @foreach (var surprise in Surprises.Where(surprise => UserId != null || !surprise.IsAboutYou))
+        {
+            <div class="pql-odd">
+                <b>@Colored(PqlSentence.Of(surprise.Title))</b>
+                <p>@Colored(PqlSentence.Of(surprise.Says))</p>
+                <div class="pql-tries">
+                    @foreach (var (filter, says) in surprise.Tries)
+                    {
+                        @Try(filter, says)
+                    }
+                </div>
+            </div>
+        }
+    </section>
+    <section class="pql-desk">
+        <h3>@L["Keys"]</h3>
+        <dl class="pql-keys">
+            @foreach (var (keys, does) in Keys)
+            {
+                <div><dt>@foreach (var key in keys) {<kbd class="piu-key">@key</kbd>}</dt><dd>@does</dd></div>
+            }
+        </dl>
+    </section>
+    <section class="pql-thumb">
+        <h3>@L["With your thumb"]</h3>
+        <dl class="pql-keys">
+            <div><dt><b>@L["Press a word"]</b></dt><dd>@L["to see what else could stand there"]</dd></div>
+            <div><dt><Icon Name="IconName.Undo" Label="@L["One step back"]" /></dt><dd>@L["takes back one step"]</dd></div>
+            <div><dt><b>@L["Close"]</b></dt><dd>@L["or your phone’s Back leaves it, with what’s finished"]</dd></div>
+        </dl>
+    </section>
+</Dialog>
+
+@code {
+    private const string LeftToRight = "… or … and …";
+
+    private readonly Dictionary<string, PqlHelp> _looks = new();
+
+    private string _play = "";
+    private PqlAnswers? _answers;
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid? UserId { get; set; }
+
+    [Parameter] public EventCallback<string> OnAdd { get; set; }
+
+    private sealed record Surprise(LocalizedString Title, LocalizedString Says, bool IsAboutYou, params (string Filter, IReadOnlyList<FilterPiece> Says)[] Tries);
+
+    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mix, UserId);
+
+    private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> Lines =>
+    [
+        ("level = S20", PqlSentence.Of(L["What it’s about, a sign, and what you want."])),
+        ("level between S20-S22", PqlSentence.Of(L["From here to there. Both ends are in it."])),
+        ("songType in ('Remix', 'Full Song')", PqlSentence.Of(L["Any one of these. `notin` is none of them."])),
+        ("songType <> 'Remix'", PqlSentence.Of(L["Everything but this."])),
+        ("level = S22 and debut = true", PqlSentence.Of(L["`and`: both have to fit."])),
+        ("level = D22 and (songType = 'Remix' or duration > 2:30)", PqlSentence.Of(L["`or`: one of them is enough. The brackets say what goes together."])),
+        ("song contains 'love'", PqlSentence.Of(L["Names stand in quotes. A piece of a name is enough."])),
+        ("passDifficulty = none", PqlSentence.Of(L["`none`: nobody knows it yet."]))
+    ];
+
+    private IReadOnlyList<Surprise> Surprises =>
+    [
+        new(L["`and` and `or` are read from left to right"], L["With both in one filter the brackets are written in as it runs, so you can see how it was read."], false,
+            ("(songType = 'Remix' or songType = 'Full Song') and level >= 22", PqlSentence.Of(L["What {0} becomes"], PqlSentence.Code(LeftToRight))),
+            ("songType = 'Remix' or (songType = 'Full Song' and level >= 22)", PqlSentence.Of(L["If you meant it the other way"]))),
+        new(L["`not` goes on to the end"], L["It turns round everything behind it. For one condition use `<>` or `notin`."], false,
+            ("not (songType in ('Remix', 'Full Song') and level >= 22)", PqlSentence.Of(L["Everything but the hard remixes and full songs"])),
+            ("songType notin ('Remix', 'Full Song') and level >= 22", PqlSentence.Of(L["The hard ones that are neither"]))),
+        new(L["`<>` keeps what nobody knows"], L["A chart without a pass difficulty isn’t a hard one either."], false,
+            ("passDifficulty <> 'Hard'", PqlSentence.Of(L["With the unknown ones"])),
+            ("passDifficulty notin ('Hard', none)", PqlSentence.Of(L["Without them"]))),
+        new(L["A chart has up to three skills"], L["`=` asks whether one of them is this."], false,
+            ("skill = 'Twists' and skill = 'Brackets'", PqlSentence.Of(L["PQL: Both"])),
+            ("skill in ('Twists', 'Brackets')", PqlSentence.Of(L["Either"]))),
+        new(L["“You” is whoever looks"], L["Send somebody a filter with `passed` in it, and they see what they haven’t passed."], true,
+            ("passed = false", PqlSentence.Of(L["PQL: For you"])))
+    ];
+
+    private IReadOnlyList<(string[] Keys, string Does)> Keys =>
+    [
+        (["Enter"], L["takes the lit row. With none lit it shows the charts"]),
+        (["Tab"], L["takes the lit row"]),
+        (["↑", "↓"], L["go through the list"]),
+        (["Esc"], L["closes it"]),
+        (["Ctrl", "Z"], L["takes back one step"]),
+        (["Ctrl", "Space"], L["opens the list anywhere"]),
+        (["Shift", "Enter"], L["starts a new line"])
+    ];
+
+    protected override void OnParametersSet()
+    {
+        if (_answers is { } answers && answers.Mix == Mix && answers.UserId == UserId) return;
+        _answers = null;
+        _looks.Clear();
+        _play = UserId != null ? "level between S20-S22 and passed = false" : "level between 15-17 and songType = 'Arcade'";
+    }
+
+    private async Task OpenedAsync(bool isOpen)
+    {
+        if (!isOpen || _looks.Count > 0) return;
+        var answers = Answers;
+        var looks = new Dictionary<string, PqlHelp>();
+        foreach (var filter in Lines.Select(line => line.Filter).Concat(Surprises.Where(surprise => UserId != null || !surprise.IsAboutYou).SelectMany(surprise => surprise.Tries.Select(each => each.Filter))))
+            looks[filter] = await answers.LookAtAsync(filter);
+        if (answers != _answers) return;
+        foreach (var (filter, look) in looks) _looks[filter] = look;
+    }
+
+    private void Play(string filter)
+    {
+        _play = filter;
+    }
+
+    private async Task<FilterHelp> AskAsync(FilterQuestion question, CancellationToken cancellationToken)
+    {
+        var help = await Answers.AskAsync(question, cameByLink: false, cancellationToken);
+        return Answers.Words.Say(help, isSearching: !string.IsNullOrWhiteSpace(question.Search));
+    }
+
+    private RenderFragment Try(string filter, IReadOnlyList<FilterPiece> says) => @<button type="button" class="pql-try" @key="filter" @onclick="() => Play(filter)">
+        <code translate="no">@Inked(_looks[filter].Pieces.Select(PqlSentence.Of))</code><span class="n">@_looks[filter].Count.ToString("N0")</span><span class="says">@Colored(says)</span>
+    </button>;
+
+    private static RenderFragment Inked(IEnumerable<FilterPiece> pieces) => @<text>@foreach (var piece in pieces) {<span data-ink="@piece.Ink.ToString().ToLowerInvariant()" data-side="@piece.Side?.ToString().ToLowerInvariant()">@piece.Text</span>}</text>;
+
+    private static RenderFragment Colored(IReadOnlyList<FilterPiece> pieces) => @<text>@foreach (var piece in pieces) {@if (piece.Ink == FilterInk.Words) {@piece.Text} else {<code translate="no">@Inked([piece])</code>}}</text>;
+}

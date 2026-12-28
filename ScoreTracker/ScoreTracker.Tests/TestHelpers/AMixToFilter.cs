@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.TestData;
@@ -85,8 +87,25 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
             .Select(level => $"{level.Side.GetShortHand()}{level.Number}").ToArray();
     }
 
+    public PqlHelp Help(string text, int? caret = null, bool isSignedIn = true,
+        Func<GetPqlHelpQuery, GetPqlHelpQuery>? how = null)
+    {
+        var question = new GetPqlHelpQuery(mix, isSignedIn ? Guid.NewGuid() : null, text, caret);
+        question = how?.Invoke(question) ?? question;
+        var player = isSignedIn ? new PqlPlayer(_bests, _toDo, _favorites, _pumbility) : PqlPlayer.Nobody;
+        var context = new PqlContext(Facts(), player, isSignedIn, question.Fields, CancellationToken.None);
+        return new PqlHelper(context, question).Answer();
+    }
+
+    public PqlHelp HelpAt(string textWithACaret, bool isSignedIn = true,
+        Func<GetPqlHelpQuery, GetPqlHelpQuery>? how = null)
+    {
+        var caret = textWithACaret.IndexOf('|');
+        return Help(textWithACaret.Remove(caret, 1), caret, isSignedIn, how);
+    }
+
     private PqlMix Facts()
     {
-        return new PqlMix(_charts, _versions, Badges);
+        return new PqlMix(mix, _charts, _versions, Badges);
     }
 }

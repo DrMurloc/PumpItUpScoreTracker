@@ -19,37 +19,46 @@ internal sealed partial class PqlReader
         return true;
     }
 
-    private PqlValue? ReadTheOtherEnd(PqlField field, PqlValue one, bool isInAList)
+    private PqlValue? ReadTheOtherEnd(PqlField field, PqlValue one, bool isInAList, PqlOp op = PqlOp.In,
+        int? start = null)
     {
         var dash = _dash;
         var from = one.Place.From;
         var next = Peek();
+        var ends = new EndsOfASpan(field, one, isInAList, op is PqlOp.IsNot or PqlOp.NotIn, from, start ?? from);
         if (next == null || Ends(next) || next.Kind == PqlPieceKind.Comma)
         {
-            Wrong(one.IsAWholeSide ? FilterMistakeKind.WholeSide : FilterMistakeKind.StillToCome, from, dash.To);
+            if (one.IsAWholeSide) AWholeSideIsNoEnd(ends, dash.To, PqlWriter.Write(field, one));
+            else
+                StopsTooEarly(FilterMistakeKind.StillToCome, from, dash.To,
+                    PqlHelpLine.Of(PqlSays.PickWhatComesAfter, _source.Written(ends.Start, dash.To)),
+                    WithoutTheOtherEnd(ends, dash.To));
             return null;
         }
 
         if (Nothing.Contains(next.Word))
         {
             _at++;
-            Wrong(FilterMistakeKind.NoneHasNoOrder, next.From, next.To);
+            Wrong(FilterMistakeKind.NoneHasNoOrder, next.From, next.To,
+                PqlHelpLine.Of(PqlSays.NoneGoesWithIsAndIsNot), WithoutTheOtherEnd(ends, next.To));
             return null;
         }
 
         if (one.IsAWholeSide)
         {
-            if (Try(() => ReadValue(field, PqlOp.In, isInAList: true)) == null)
+            var end = Try(() => ReadValue(field, PqlOp.In, isInAList: true));
+            if (end == null)
             {
                 if (!isInAList) SkipToTheNextJoiner();
                 else
                     while (Peek() is { } passed && !Ends(passed) && passed.Kind != PqlPieceKind.Comma) _at++;
             }
 
-            Wrong(FilterMistakeKind.WholeSide, from, LastEnd);
+            AWholeSideStartsNoSpan(ends, end);
             return null;
         }
 
+        _startOfTheSpan = from;
         if (ReadValue(field, PqlOp.Between, isInAList: false, one.First.Level) is not { } other) return null;
         if (_source.Written(dash.From, dash.To) != "-")
             _edits.Add(new PqlEdit(BeforeSpaces(dash.From), AfterSpaces(dash.To), "-"));
@@ -59,10 +68,15 @@ internal sealed partial class PqlReader
         {
             if (first.Side == PqlSide.Either && second.Side != PqlSide.Either &&
                 On(second.Side, first) is { } onThatSide)
-                return SpanOf(field, onThatSide, other) with { Place = place, WasRewritten = true };
+                return SpanOf(field, onThatSide with { Place = one.Place }, other) with
+                {
+                    Place = place, WasRewritten = true
+                };
             if (first.Side != second.Side)
             {
-                Wrong(FilterMistakeKind.TwoSides, from, place.To);
+                Wrong(FilterMistakeKind.TwoSides, from, place.To,
+                    PqlHelpLine.Of(PqlSays.OnTwoSides, PqlWriter.Write(field, one), PqlWriter.Write(field, other)),
+                    OnEitherSide(ends, first, second, place.To));
                 return null;
             }
         }
@@ -79,8 +93,85 @@ internal sealed partial class PqlReader
     private PqlValue SpanOf(PqlField field, PqlValue one, PqlValue other)
     {
         return RankOf(field, one.First) <= RankOf(field, other.First)
-            ? new PqlValue(one.First, other.First)
-            : new PqlValue(other.First, one.First) { WasRewritten = true };
+            ? new PqlValue(one.First, other.First) { Ends = (one.Place, other.Place) }
+            : new PqlValue(other.First, one.First) { Ends = (other.Place, one.Place), WasRewritten = true };
+    }
+
+    private readonly record struct EndsOfASpan(PqlField Field, PqlValue One, bool IsInAList, bool LeavesOut, int From,
+        int Start);
+
+    private PqlFix Mended(EndsOfASpan ends, int to, string inAList, string? alone = null)
+    {
+        return ends.IsInAList
+            ? Fix(ends.From, to, inAList)
+            : Fix(ends.Start, to, alone ?? $"level {PqlOps.Written[ends.LeavesOut ? PqlOp.NotIn : PqlOp.In]} ({inAList})");
+    }
+
+    private PqlFix[] WithoutTheOtherEnd(EndsOfASpan ends, int to)
+    {
+        var (field, one) = (ends.Field, ends.One);
+        var written = PqlWriter.Write(field, one);
+        if (!ends.IsInAList)
+            return (ends.LeavesOut ? new[] { PqlOp.IsNot } : [PqlOp.AtLeast, PqlOp.AtMost])
+                .Select(op => Fix(ends.Start, to, Written(field, op, one))).ToArray();
+        if (one.First.Level is not { IsWholeSide: false } level) return [Fix(ends.From, to, written)];
+        return
+        [
+            Fix(ends.From, to, $"{written}-{LastOf(level.Side)}"),
+            Fix(ends.From, to, $"{FirstOf(level.Side)}-{written}")
+        ];
+    }
+
+    private static PqlLevel FirstOf(PqlSide side)
+    {
+        return new PqlLevel(side, side == PqlSide.CoOp ? PqlLevel.FewestPlayers : PqlLevel.Lowest);
+    }
+
+    private void AWholeSideIsNoEnd(EndsOfASpan ends, int to, string side)
+    {
+        Wrong(FilterMistakeKind.WholeSide, ends.From, to, PqlHelpLine.Of(PqlSays.WholeSideInASpan, side),
+            Mended(ends, to, side, $"level {IsOrIsNot(ends)} {side}"));
+    }
+
+    private static string IsOrIsNot(EndsOfASpan ends)
+    {
+        return PqlOps.Written[ends.LeavesOut ? PqlOp.IsNot : PqlOp.Is];
+    }
+
+    private void AWholeSideStartsNoSpan(EndsOfASpan ends, PqlValue? other)
+    {
+        var to = LastEnd;
+        var side = PqlWriter.Write(ends.Field, ends.One);
+        if (other == null)
+        {
+            AWholeSideIsNoEnd(ends, to, side);
+            return;
+        }
+
+        var (first, last) = (ends.One.First.Level!.Value, other.First.Level!.Value);
+        var isOnThatSide = !last.IsWholeSide && (last.Side == PqlSide.Either || last.Side == first.Side);
+        var level = last with { Side = first.Side };
+        var fix = isOnThatSide switch
+        {
+            true when last.Side == PqlSide.Either => Mended(ends, to, level.ToString(), $"level {IsOrIsNot(ends)} {level}"),
+            true => Mended(ends, to, $"{FirstOf(first.Side)}-{level}", ends.LeavesOut ? null : $"level <= {level}"),
+            false => Mended(ends, to, first == last ? side : $"{side}, {PqlWriter.Write(ends.Field, other)}")
+        };
+        Wrong(FilterMistakeKind.WholeSide, ends.From, to, PqlHelpLine.Of(PqlSays.WholeSideInASpan, side), fix);
+    }
+
+    private PqlFix[] OnEitherSide(EndsOfASpan ends, PqlLevel one, PqlLevel other, int to)
+    {
+        if (one.Side == PqlSide.CoOp || other.Side == PqlSide.CoOp) return [Mended(ends, to, $"{one}, {other}")];
+        var (low, high) = (Math.Min(one.Number!.Value, other.Number!.Value),
+            Math.Max(one.Number.Value, other.Number.Value));
+        string On(PqlSide side) => $"{new PqlLevel(side, low)}-{new PqlLevel(side, high)}";
+        return
+        [
+            Mended(ends, to, $"{On(one.Side)}, {On(other.Side)}"),
+            ..new[] { one.Side, other.Side }.Select(side => Mended(ends, to, On(side),
+                ends.LeavesOut ? null : $"level {PqlOps.Written[PqlOp.Between]} {On(side)}"))
+        ];
     }
 
     private decimal RankOf(PqlField field, PqlAtom atom)
@@ -90,6 +181,14 @@ internal sealed partial class PqlReader
     }
 
     private ReadList? ReadAList(NamedField named, PqlOp op)
+    {
+        _isInAList = true;
+        var list = ReadTheValues(named, op);
+        _isInAList = false;
+        return list;
+    }
+
+    private ReadList? ReadTheValues(NamedField named, PqlOp op)
     {
         var field = named.Field;
         var open = Peek()!;
@@ -102,7 +201,9 @@ internal sealed partial class PqlReader
             var piece = Peek();
             if (piece == null)
             {
-                if (!hasNoBrackets) _edits.Add(new PqlEdit(LastEnd, LastEnd, ")"));
+                if (hasNoBrackets) break;
+                _edits.Add(new PqlEdit(LastEnd, LastEnd, ")", IsLate: true));
+                _ahead += ")";
                 break;
             }
 
@@ -111,7 +212,8 @@ internal sealed partial class PqlReader
                 _at++;
                 if (values.Count == 0 && isFine)
                 {
-                    Wrong(FilterMistakeKind.EmptyBrackets, open.From, piece.To);
+                    Wrong(FilterMistakeKind.EmptyBrackets, open.From, piece.To,
+                        PqlHelpLine.Of(PqlSays.NothingBetweenBrackets), PqlFix.TakeOut(named.Place.From, piece.To));
                     isFine = false;
                 }
 
@@ -137,7 +239,7 @@ internal sealed partial class PqlReader
                 if (!goesOn)
                 {
                     if (before?.Kind == PqlPieceKind.Comma) _edits.Add(new PqlEdit(before.From, before.To, ""));
-                    _edits.Add(new PqlEdit(LastEnd, LastEnd, ")"));
+                    _edits.Add(new PqlEdit(LastEnd, LastEnd, ")", IsLate: true));
                     break;
                 }
 
@@ -156,7 +258,13 @@ internal sealed partial class PqlReader
             if (!hasNoBrackets && FieldAt(_at) is { } another && Peek(1) != null &&
                 PqlSigns.StartsAt(_source.View, PieceAt(another.Next)?.From ?? _source.Text.Length))
             {
-                Wrong(FilterMistakeKind.AndOrOr, another.Place.From, another.Place.To);
+                var gapFrom = before?.Kind == PqlPieceKind.Comma ? before.From : LastEnd;
+                var end = _pieces.Skip(_at).FirstOrDefault(Ends)?.From ?? _source.Text.Length;
+                var rest = _source.Written(another.Place.From, end).Trim();
+                Wrong(FilterMistakeKind.AndOrOr, another.Place.From, another.Place.To,
+                    PqlHelpLine.Of(PqlSays.BothOrOne), new[] { PqlJoin.And, PqlJoin.Or }.Select(joiner =>
+                        new PqlFix($"{joiner} {rest}",
+                            [new PqlEdit(gapFrom, another.Place.From, $") {joiner} ")])).ToArray());
                 _pieces =
                 [
                     .._pieces[.._at],
@@ -170,8 +278,14 @@ internal sealed partial class PqlReader
             if (ReadValue(field, op, isInAList: true) is not { } value)
             {
                 isFine = false;
+                var from = piece.From;
                 while (Peek() is { } passed && passed.Kind is not (PqlPieceKind.Comma or PqlPieceKind.Close) &&
                        !(passed.IsAJoiner && FieldAt(_at + 1) != null)) _at++;
+                if (Peek(-1) is { } last && last.To > from)
+                    values.Add(PqlValue.Unknown with
+                    {
+                        AsTyped = _source.Written(from, last.To), Place = new PqlPlace(from, last.To)
+                    });
                 continue;
             }
 
@@ -188,7 +302,7 @@ internal sealed partial class PqlReader
             }
             else if (field.HasAnOrder && !value.IsNone && ReadADash(field, false))
             {
-                if (ReadTheOtherEnd(field, value, isInAList: true) is not { } span)
+                if (ReadTheOtherEnd(field, value, isInAList: true, op, named.Place.From) is not { } span)
                 {
                     isFine = false;
                     continue;
@@ -201,8 +315,11 @@ internal sealed partial class PqlReader
             values.Add(value);
         }
 
+        _trace.ListPlace = new PqlPlace(open.From, LastEnd);
+        _trace.Values = values;
         if (values.Count > 0 || !isFine) return isFine ? new ReadList(values, hasNoBrackets) : null;
-        Wrong(FilterMistakeKind.StillToCome, named.Place.From, open.To);
+        StopsTooEarly(FilterMistakeKind.StillToCome, named.Place.From, open.To,
+            PqlHelpLine.Of(PqlSays.PickWhatGoesBetweenBrackets), PqlFix.TakeOut(named.Place.From, open.To));
         return null;
     }
 
@@ -266,11 +383,19 @@ internal sealed partial class PqlReader
             if (sideBefore)
             {
                 condition.Place = condition.Place with { To = LastEnd };
-                Wrong(FilterMistakeKind.WhichSide, more.Place.From, LastEnd);
+                KeepTrackOf(condition);
+                var side = condition.Values.Select(value => value.First.Level!.Value.Side)
+                    .Last(side => side != PqlSide.Either);
+                var onThatSide = new PqlCondition(condition.Field, condition.Op,
+                    [..condition.Values.SkipLast(1), OnTheSide(more, side)]);
+                PqlLevels.Shorten(onThatSide);
+                Wrong(FilterMistakeKind.WhichSide, more.Place.From, LastEnd, PqlHelpLine.Of(PqlSays.WhichSide),
+                    Fix(condition.Place.From, LastEnd, PqlWriter.Write(onThatSide)),
+                    Fix(condition.Place.From, LastEnd, PqlWriter.Write(condition)));
                 return;
             }
 
-            Shorten(condition);
+            PqlLevels.Shorten(condition);
             Finished(condition, condition.Place.From);
         }
     }
@@ -310,13 +435,5 @@ internal sealed partial class PqlReader
                (field.Kind == PqlKind.Level && ALevelStartsAt(next))
             ? value
             : null;
-    }
-
-    private static void Shorten(PqlCondition condition)
-    {
-        if (condition.Field.Kind != PqlKind.Level || condition.Values.Any(value => value.IsNone)) return;
-        var values = PqlLevels.Together(condition.Values);
-        condition.Values = values;
-        if (condition.Op == PqlOp.In && values is [{ IsASpan: true }]) condition.Op = PqlOp.Between;
     }
 }
