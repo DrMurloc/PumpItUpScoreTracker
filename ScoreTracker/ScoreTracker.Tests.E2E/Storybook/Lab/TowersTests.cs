@@ -12,7 +12,8 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string WhatShines = """
         sky => [...sky.querySelectorAll('.tower')].filter(tower => {
-          const picture = tower.querySelector('canvas'), { data } = picture.getContext('2d').getImageData(0, 0, picture.width, picture.height);
+          const picture = tower.querySelector('canvas'), read = () => picture.getContext('2d').getImageData(0, 0, picture.width, picture.height).data;
+          const readAgainWhenTheEngineGaveUp = tries => { try { return read(); } catch (e) { if (e.name !== 'InvalidStateError' || !tries) throw e; return readAgainWhenTheEngineGaveUp(tries - 1); } }, data = readAgainWhenTheEngineGaveUp(3);
           for (let at = 0; at < data.length; at += 4) if (data[at + 3] === 255 && Math.min(data[at], data[at + 1], data[at + 2]) > 110) return true;
           return false;
         }).map(tower => tower.dataset.name)
