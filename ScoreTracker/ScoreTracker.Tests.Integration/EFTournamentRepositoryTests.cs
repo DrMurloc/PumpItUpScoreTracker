@@ -233,6 +233,28 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-010")]
+    public async Task APlayersTournamentsComeInOneStatementInTheOrderTheyJoinedThem()
+    {
+        var (reads, player) = (new ReadWatch(), new User(Guid.NewGuid(), "PlayerTwo", true, null, new Uri("https://example.invalid/a.png"), null));
+        var tournaments = new EFTournamentRepository(new MemoryCache(new MemoryCacheOptions()), Mock.Of<IChartRepository>(), reads.On(_fixture),
+            Mock.Of<ICurrentUserAccessor>(c => c.IsLoggedIn && c.User == player), Mock.Of<IDateTimeOffsetAccessor>());
+        var ids = Enumerable.Range(0, 6).Select(_ => Guid.NewGuid()).OrderByDescending(id => id).ToArray();
+        foreach (var id in ids)
+            await tournaments.CreateUnlistedTournament(new TournamentRecord(id, $"Bracket {Array.IndexOf(ids, id)}", 0, TournamentType.Stamina, "Remote", false, null, null, null, false), CancellationToken.None);
+        foreach (var id in ids) await tournaments.SetRole(id, player.Id, TournamentRole.Assistant, CancellationToken.None);
+        await tournaments.SetRole(ids[1], Guid.NewGuid(), TournamentRole.HeadTournamentOrganizer, CancellationToken.None);
+        await tournaments.SetRole(ids[0], player.Id, TournamentRole.TournamentOrganizer, CancellationToken.None);
+        reads.Reads.Clear();
+
+        var mine = (await tournaments.Handle(new GetMyTournamentsQuery(), CancellationToken.None)).ToArray();
+
+        Assert.Single(reads.Reads);
+        Assert.Equal(ids, mine.Select(tournament => tournament.TournamentId));
+        Assert.Equal((TournamentRole.TournamentOrganizer, TournamentRole.Assistant), (mine[0].Role, mine[1].Role));
+    }
+
+    [Fact]
     public async Task GetScoringLevelSnapshotReturnsTheSeasonDeltasForABoard()
     {
         var (seasonId, boardId) = await SeedBoard(MixEnum.Phoenix, ChartType.Double);

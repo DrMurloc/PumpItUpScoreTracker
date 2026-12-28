@@ -11,7 +11,6 @@ using ScoreTracker.Randomizer.Contracts.Queries;
 using ScoreTracker.Randomizer.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
-using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Randomizer.Application
 {
@@ -194,17 +193,17 @@ namespace ScoreTracker.Randomizer.Application
             if (channelId == null)
                 throw new RandomizerException("No Discord channel is configured for this tournament.");
 
-            var tournament = await _mediator.Send(new GetTournamentQuery(draw.TournamentId.Value), cancellationToken);
+            var tournament = await _mediator.Send(new GetTournamentNameQuery(draw.TournamentId.Value), cancellationToken);
             var charts = (await _charts.GetCharts(draw.Mix,
                     chartIds: draw.Cards.Select(c => c.ChartId).Distinct().ToArray(),
                     cancellationToken: cancellationToken))
                 .ToDictionary(c => c.Id);
 
-            var message = ComposeDrawCard(tournament.Name, draw, charts);
+            var message = ComposeDrawCard(tournament, draw, charts);
             await _bot.SendRichMessages(new[] { message }, new[] { channelId.Value }, cancellationToken);
         }
 
-        private static RichBotMessage ComposeDrawCard(Name tournamentName, DrawDto draw,
+        private static RichBotMessage ComposeDrawCard(string? tournamentName, DrawDto draw,
             IDictionary<Guid, Chart> charts)
         {
             var known = draw.Cards.Where(c => charts.ContainsKey(c.ChartId)).OrderBy(c => c.Order).ToArray();
@@ -236,7 +235,7 @@ namespace ScoreTracker.Randomizer.Application
             blocks.Add(new RichBotText($"{playing.Length} to play · {vetoed.Length} vetoed · {heldCount} held"));
 
             return new RichBotMessage(
-                new RichBotSection($"-# 🏆 {tournamentName}\n### {draw.Name}", null),
+                new RichBotSection($"-# 🏆 {tournamentName}\n### {draw.Name}{(draw.WhosPlaying == null ? "" : $"\n{draw.WhosPlaying}")}", null),
                 blocks,
                 $"#MIX|{draw.Mix}# {draw.Mix.GetName()} · Chart Randomizer",
                 draw.Mix.GetAccentColor(),

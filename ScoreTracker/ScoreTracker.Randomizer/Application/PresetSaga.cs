@@ -1,7 +1,6 @@
 using MediatR;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
 using ScoreTracker.Randomizer.Domain;
 
@@ -15,10 +14,8 @@ namespace ScoreTracker.Randomizer.Application
 
         public async Task<bool> Handle(SavePresetCommand request, CancellationToken cancellationToken)
         {
-            if (request.Name.ToString().Length > NamesOfDraws.MostLetters)
-                throw new RandomizerException($"A preset's name has {NamesOfDraws.MostLetters} letters at most.");
-
-            return await presets.SavePreset(Player, request.Name, request.Plan, request.Mix, cancellationToken);
+            return await presets.SavePreset(Player, Typed.AsAPreset(request.Name), request.Plan, request.Mix,
+                cancellationToken);
         }
 
         public async Task<bool> Handle(CopyPresetCommand request, CancellationToken cancellationToken)

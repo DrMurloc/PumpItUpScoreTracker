@@ -16,7 +16,8 @@ namespace ScoreTracker.Randomizer.Infrastructure
     internal sealed class EFDrawRepository(IDbContextFactory<ChartAttemptDbContext> factory,
         IDateTimeOffsetAccessor clock) : IDrawRepository,
         IRequestHandler<GetDrawBySlugQuery, DrawDto?>,
-        IRequestHandler<GetTournamentDrawsQuery, IEnumerable<DrawDto>>
+        IRequestHandler<GetTournamentDrawsQuery, IEnumerable<DrawDto>>,
+        IRequestHandler<GetActiveMatchesQuery, IReadOnlyList<ActiveMatches>>
     {
         private DateTimeOffset ADayAgo => clock.Now - LifeOfAMatch.MostWithoutAChange;
 
@@ -323,6 +324,19 @@ namespace ScoreTracker.Randomizer.Infrastructure
             CancellationToken cancellationToken)
         {
             return await GetTournamentDraws(request.TournamentId, cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<ActiveMatches>> Handle(GetActiveMatchesQuery request,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            var (tournaments, aDayAgo) = (request.Tournaments, ADayAgo);
+            return await database.Set<RandomizerDrawEntity>()
+                .Where(d => d.TournamentId != null && tournaments.Contains(d.TournamentId.Value) && d.DoneAt == null &&
+                            d.UpdatedAt > aDayAgo)
+                .GroupBy(d => d.TournamentId!.Value)
+                .Select(matches => new ActiveMatches(matches.Key, matches.Count(), matches.Max(d => d.UpdatedAt)))
+                .ToArrayAsync(cancellationToken);
         }
 
         private static async Task AddCards(ChartAttemptDbContext database, Guid drawId,
