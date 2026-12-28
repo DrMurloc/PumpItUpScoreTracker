@@ -33,7 +33,10 @@
         </ul>
         break;
     default:
-        <p class="lead">@_words.LeadOf(Card)</p>
+        @if (_words.LeadOf(Card) is { Length: > 0 } lead)
+        {
+            <p class="lead">@lead</p>
+        }
         @if (_climb is { } climb)
         {
             <StoryClimb Drawn="climb" Ink="@Ink" Answers="Answers" />

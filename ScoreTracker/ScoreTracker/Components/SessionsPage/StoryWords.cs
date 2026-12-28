@@ -143,7 +143,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
         return L["{0}% → {1}%, {2} of {3} rating", was, isNow, BuiltWords.Whole(move.To), Count(rung.At)];
     }
 
-    private string LineOf(Built card) => Sentences.Ended(On(card).Line, L);
+    private string LineOf(Built card) => On(card).Line is { Length: > 0 } line ? Sentences.Ended(line, L) : "";
 
     private CardWords On(Built card) => _built.On(card, answers.Shown!);
 

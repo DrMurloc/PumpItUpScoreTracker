@@ -221,7 +221,7 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
         Nights.Night(At(8, 1), Nights.New(S, 21, 2));
         Nights.Night(At(10, 1, 18, 30), Stopped(225), Stopped(450));
         Nights.Night(At(11, 1), Fail(chart).Scoring(902_416), Fail(chart).Scoring(911_000));
-        Nights.Night(At(11, 9), New(chart).Scoring(969_025));
+        Nights.Night(At(11, 9), New(chart).Scoring(969_025), new Play(chart.Id, ScoreEventClassification.Played).Scoring(960_000));
         var page = Live();
 
         var story = await CardAsync(page, "Altale");
@@ -474,11 +474,12 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
     {
         Nights = new SkylineNights(MixEnum.Phoenix);
         var titles = TitleLists.For(MixEnum.Phoenix)!.BuildList().OfType<PhoenixDifficultyTitle>().GroupBy(title => (int)title.Level).First(level => level.Count() > 1).OrderBy(title => title.CompletionRequired).Select(title => title.Name.ToString()).ToArray();
-        Completed(Nights.Night(At(8, 1), Nights.New(D, 20)), titles[0]);
-        Completed(Nights.Night(At(8, 9), Nights.New(D, 20)), titles[1]);
+        Completed(Nights.Night(At(8, 1), Nights.New(D, 20)), titles[..^1]);
+        Completed(Nights.Night(At(8, 9), Nights.New(D, 20)), titles[^1]);
 
-        var story = await CardAsync(Live(), titles[1]);
+        var story = await CardAsync(Live(), titles[^1]);
 
+        Assert.Equal("", LeadOf(story));
         Assert.Equal(["How long each rung took", "Sessions that added to it"], HeadingsOf(story));
         Assert.Equal(["Held by"], story.QuerySelectorAll("dt").Select(TextOf));
     }
