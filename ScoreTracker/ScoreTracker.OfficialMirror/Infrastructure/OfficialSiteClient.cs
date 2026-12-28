@@ -800,7 +800,9 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             { "ヨロピク ピクヨロ！", "Yoropiku Pikuyoro !" },
             { "甘い誘惑デインジャラス", "Amai Yuuwaku Dangerous" },
             { "甘い誘惑デインジャラス\nAmai Yuuwaku Dangerous", "Amai Yuuwaku Dangerous" },
-            { "ヨロピク ピクヨロ！\nYoropiku Pikuyoro !", "Yoropiku Pikuyoro !" }
+            { "ヨロピク ピクヨロ！\nYoropiku Pikuyoro !", "Yoropiku Pikuyoro !" },
+            { "Dual Racing", "Dual Racing <RED vs BLUE>" },
+            { "듀얼 레이싱", "Dual Racing <RED vs BLUE>" }
         };
 
     public async Task<(IReadOnlyList<ChartPopularityLeaderboardEntry> Entries,
