@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.Recaps.Domain.Year2026;
@@ -233,6 +234,12 @@ public sealed class E2ESeedData
         context.FeatureToggle.Add(new FeatureToggleEntity
             { Name = toggle, State = state, ChangedAt = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero) });
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task TurnToggleAsync(string toggle, string state, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.FeatureToggle.Where(t => t.Name == toggle).ExecuteUpdateAsync(set => set.SetProperty(t => t.State, state), cancellationToken);
     }
 
     public async Task SeedToolsReadingEverybodyAsync(Guid player, params string[] names)
@@ -529,6 +536,31 @@ public sealed class E2ESeedData
             $"INSERT INTO [scores].[Tournament] ([Id], [Name], [Configuration], [Type], [Location], [IsHighlighted], [IsMoM], [IsUnlisted]) VALUES ({id}, {name}, {"{}"}, {"Match"}, {"Remote"}, {true}, {false}, {false})",
             cancellationToken);
         return id;
+    }
+
+    public async Task SeedStaffAsync(Guid tournamentId, Guid player, TournamentRole role, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[TournamentRole] ([TournamentId], [UserId], [Role]) VALUES ({tournamentId}, {player}, {role.ToString()})", cancellationToken);
+    }
+
+    public async Task<Guid> SeedInviteAsync(Guid tournamentId, TournamentRole role, Guid by, CancellationToken cancellationToken = default)
+    {
+        var link = Guid.NewGuid();
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[TournamentRoleInvite] ([Token], [TournamentId], [Role], [CreatedBy]) VALUES ({link}, {tournamentId}, {role.ToString()}, {by})", cancellationToken);
+        return link;
+    }
+
+    public async Task SeedRoundAsync(Guid tournamentId, string name, int level, int cards, CancellationToken cancellationToken = default)
+    {
+        var settings = new RandomSettings { Count = cards };
+        settings.LevelWeights[level] = 1;
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[TournamentRandomSettings] ([TournamentId], [Name], [Json], [Mix]) VALUES ({tournamentId}, {name}, {JsonSerializer.Serialize(settings)}, {nameof(MixEnum.Phoenix2)})", cancellationToken);
     }
 
     public async Task SeedQualifiersConfigurationAsync(Guid tournamentId, IEnumerable<Guid> chartIds,

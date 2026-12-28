@@ -154,6 +154,7 @@ else if (_at.View == TournamentView.Drawing)
     private const string DensityKey = "Density__ChartRandomizer";
     private const string OnThePage = "Match";
 
+    private static readonly TimeSpan HalfASecond = TimeSpan.FromSeconds(.5);
     private static readonly Dictionary<string, object> Picked = new() { [nameof(ListRow.Picked)] = true };
 
     private readonly TournamentMatches _matches = new();
@@ -180,6 +181,7 @@ else if (_at.View == TournamentView.Drawing)
     private Chart? _shown;
     private Chart? _details;
     private TournamentRole? _role;
+    private DateTimeOffset _openedAt;
     private MixEnum _mix;
     private UiDensity _density = UiDensity.Compact;
     private string _whosPlaying = "";
@@ -416,9 +418,12 @@ else if (_at.View == TournamentView.Drawing)
 
     private RenderFragment ActionsOf(DrawDto match) => @<MatchActions IsOn="_matches.IsOn(match)" OnMark="() => GoAsync(_at with { View = TournamentView.Marking })" OnDraw="() => GoAsync(_at with { View = TournamentView.Drawing })" OnEnd="() => EndAsync(match.Slug)" OnRestore="() => RestoreAsync(match.Slug)" />;
 
-    private Task PressAsync(Guid slug) => _at.Match == slug
-        ? LeaveAsync(new TournamentPlace(TournamentId))
-        : ShowAsync(new TournamentPlace(TournamentId, slug), _at.Match == null ? "go" : "turn");
+    private Task PressAsync(Guid slug)
+    {
+        if (_at.Match == slug) return Clock.Now - _openedAt < HalfASecond ? Task.CompletedTask : LeaveAsync(new TournamentPlace(TournamentId));
+        _openedAt = Clock.Now;
+        return ShowAsync(new TournamentPlace(TournamentId, slug), _at.Match == null ? "go" : "turn");
+    }
 
     private Task GoAsync(TournamentPlace to) => ShowAsync(to, "go");
 

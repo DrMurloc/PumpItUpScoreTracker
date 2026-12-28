@@ -17,7 +17,7 @@ export const leave = at => inTurn(async () => {
   arrives = null; correct(at);
 });
 const wentBack = () => {
-  const to = now(); if (arrives) { arrives(); return true; } if (to === shown) return false;
+  const to = now(); if (arrives) { arrives(); return true; } if (to === shown || !to.startsWith(shown.split(/[?]|\/Match\//)[0])) return false;
   if (became.get(to) === shown) { history.back(); return true; }
   shown = to; ask('Went', to).then(correct, () => { }); return true;
 };

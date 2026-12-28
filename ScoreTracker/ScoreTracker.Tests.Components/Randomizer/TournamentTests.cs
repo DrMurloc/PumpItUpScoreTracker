@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.EventCompetition.Contracts.Queries;
@@ -169,6 +170,9 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Equal(["Teams #1 (large)", "Quarterfinals #1"], MatchesOn(page));
         Assert.Equal((4, "Song 20 1"), (InPlay(page).Length, OutOfIt(page).Single()));
 
+        await PressTheMatchAsync(page, "Teams #1");
+        Assert.Equal("Teams #1 (large)", MatchesOn(page)[0]);
+        Clock.Goes(1);
         await PressTheMatchAsync(page, "Teams #1");
         Assert.Equal(["Quarterfinals #1", "Teams #1"], MatchesOn(page));
         Assert.Equal("Song 20 1 (vetoed)", CardsIn(page, "Teams #1")[0]);
@@ -586,6 +590,24 @@ public sealed class TournamentTests : TournamentTestBase
         page.WaitForAssertion(() => Assert.Equal(["Pools #3"], MatchesOn(page)));
         Assert.False(page.Find(".rz-tour").HasAttribute("hidden"));
         Assert.Equal("leave ", Steps[^1]);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(60)]
+    [Trait("Verifies", "TDRAW-017")]
+    public void OpeningThePageAsksForThreeThingsHoweverManyMatchesThereAre(int matches)
+    {
+        Holds(TournamentRole.Assistant);
+        Rounds.Add(ARound("Pools", "level = S15", 5));
+        for (var match = 0; match < matches; match++) AMatch($"Pools #{match + 1}", drawn: match, ended: match % 2 == 0 ? 0 : null);
+
+        Open();
+
+        var inMemory = new[] { "GetChartsQuery", "GetPqlHelpQuery", "GetNextDealQuery", "FindChartsQuery" };
+        Assert.Equal(["GetTournamentDrawsQuery", "GetTournamentRandomSettingsQuery", "GetTournamentRolesQuery"],
+            Mediator.Invocations.Select(call => call.Arguments[0].GetType().Name).Where(asked => !inMemory.Contains(asked)).Order());
+        Assert.Equal(1, Mediator.Invocations.Count(call => call.Arguments[0] is GetChartsQuery));
     }
 
     [Fact]
