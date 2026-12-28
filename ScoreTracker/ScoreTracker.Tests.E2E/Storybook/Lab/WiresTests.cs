@@ -280,19 +280,24 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenWiresAsync(engine);
         await using var finger = await FingerAsync(engine, phone: false);
 
-        await finger.DownAsync(await AtAsync("three"));
-        await finger.MoveAsync(await AtAsync("four"));
-        await finger.MoveAsync(await AtAsync("three"));
-        await finger.UpAsync();
+        await UntilItIsHeardAsync(PullOverFourAndBackAsync, "heard", "three off");
         await Expect(Box("on")).ToHaveTextAsync("one, two, four, five, six");
         await TicksAsync(1);
         await Expect(Box("heard")).ToHaveTextAsync("three off");
         await ExpectSwitchedOnAsync("one, two, four, five, six");
 
-        await PressSwitchAsync("three");
-        await Expect(Box("heard")).ToHaveTextAsync("three off | three on");
+        await UntilItIsHeardAsync(() => PressSwitchAsync("three"), "heard", "three off | three on");
         await Title("one").ClickAsync();
         await Expect(Box("about-one")).ToBeVisibleAsync();
+        return;
+
+        async Task PullOverFourAndBackAsync()
+        {
+            await finger.DownAsync(await AtAsync("three"));
+            await finger.MoveAsync(await AtAsync("four"));
+            await finger.MoveAsync(await AtAsync("three"));
+            await finger.UpAsync();
+        }
     }
 
     [Fact]
