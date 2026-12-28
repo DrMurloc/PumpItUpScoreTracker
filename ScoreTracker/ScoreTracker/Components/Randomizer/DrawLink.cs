@@ -41,7 +41,7 @@ public static class DrawLink
         if (new Uri(address).Fragment is not { Length: > 1 } fragment) return null;
         try
         {
-            var parts = QueryHelpers.ParseQuery(fragment[1..]);
+            var parts = new QueryCollection(QueryHelpers.ParseQuery(fragment[1..]));
             var plan = DrawPlan.From(parts[Bucket].Select((bucket, i) => BucketOf(bucket!, i + 1)),
                 Enum.TryParse<DrawOrder>(parts[Order], out var order) ? order : DrawOrder.Shuffled, parts[Song] != No,
                 parts[Twice] == Yes);

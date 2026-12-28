@@ -18,10 +18,10 @@
                         <div class="rz-filter">
                             <PqlField @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Which charts"]" Value="@Now.TextOf(Board)" ValueChanged="text => Write(number, text)" OnHelp="help => InTurnAsync(() => HearAsync(number, help))" OnRun="run => InTurnAsync(() => OfferToAllAsync(run))" OnLook="LookAsync"
                                       Bare="true" CameByLink="CameByLink" Action="@(charts => L[charts == 1 ? "Use {0} chart" : "Use {0} charts", charts.ToString("N0")])">
-                                <Along>@TheMap(slim: true)</Along>
+                                <Along>@Hint@TheMap(slim: true)</Along>
                             </PqlField>
                         </div>
-                        <p class="rz-how" hidden="@(!_isNew)">@L["Slide along the bars to pick your levels"]</p>
+                        @Hint
                         <button type="button" class="rz-levels" aria-label="@L[Reading.Count == 1 ? "{0} chart. Show the levels" : "{0} charts. Show the levels", Reading.Count.ToString("N0")]" @onclick="OpenTheBoard"><Icon Name="IconName.Graph" /><b>@Reading.Count.ToString("N0")</b></button>
                         <button type="button" class="rz-levels" data-shuts @onclick="CloseTheBoard"><Icon Name="IconName.Expand" /><span>@L["Close"]</span></button>
                         <div class="rz-map">@TheMap(slim: false)</div>
@@ -210,6 +210,8 @@
         var name = _words.NameOf(Charts[card.ChartId]);
         return $"{at + 1}. {(card.State.IsVetoed() ? $"~~{name}~~" : name)}";
     }));
+
+    private RenderFragment Hint => @<p class="rz-how" hidden="@(!_isNew)">@L["Slide along the bars to pick your levels"]</p>;
 
     private RenderFragment OfTheDraw => @<text>
         @if (_steps.Earlier(Now).Count > 0)
