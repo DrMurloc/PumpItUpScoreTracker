@@ -45,8 +45,10 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - NAV-013 The More sheet holds the menus' entries in groups (removed 2026-12-24): the phone has the same menu as the desktop. Replaced by NAV-023.
 - NAV-014 The More sheet is a grid where there is room, sections where there is not (removed 2026-12-24): every page is one press away on every screen. Replaced by NAV-029.
 - NAV-015 One sheet at a time, and the search sheet is ready to type (removed 2026-12-24): the menu and the search are one sheet. Replaced by NAV-029.
+- PRESET-004 Choosing saved settings loads a copy (removed 2026-12-28): opening a preset deals its cards at once. Replaced by PRESET-012.
 - RAND-002 A draw keeps the mix it was drawn on (removed 2026-12-28): the page has no mix of its own any more and draws on the mix in view. Replaced by RAND-018.
 - RAND-003 Randomize draws a fresh set of numbered cards (removed 2026-12-28): Draw deals what was changed, or everything. Replaced by RAND-022.
+- RAND-008 Clear vetoed removes the vetoed cards and renumbers the rest (removed 2026-12-28): they leave the field for a list and can come back. Replaced by RAND-031.
 - RAND-009 Add Chart puts a chart at the end of the draw (removed 2026-12-28): it has a search of its own, by song, and the chart stays when the draw is drawn again. Replaced by RAND-025.
 - RAND-010 The copy menu copies the results and the spectate link (removed 2026-12-28): both are in the page's menu, and a visitor's link holds their draw. Replaced by RAND-028.
 - RAND-011 The Draw settings strip names what the settings ask for (removed 2026-12-28): the filter and the buckets' rows say it. Replaced by RAND-020.

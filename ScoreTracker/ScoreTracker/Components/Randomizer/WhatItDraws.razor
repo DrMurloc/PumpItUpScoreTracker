@@ -1,0 +1,11 @@
+<span class="rz-said">@foreach (var bucket in Plan.Buckets) {<span class="one"><b>@bucket.Cards</b> @L["Randomizer: from"] <LevelSpan Mix="Mix" Levels="Readings[bucket.Filter].Levels" Of="Readings.Folders" />@if (Words.Also(bucket) is { Length: > 0 } also) {<small>@also</small>}</span>}</span>
+
+@code {
+    [Parameter] [EditorRequired] public DrawPlan Plan { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FilterReadings Readings { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+}

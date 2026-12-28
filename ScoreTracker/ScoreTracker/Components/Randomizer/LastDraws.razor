@@ -4,7 +4,7 @@
         {
             <li @key="draw.Deal">
                 <button type="button" aria-label="@L["Randomizer: Back to {0}", Words.Asks(draw.Draw.Plan)]" @onclick="() => TakeAsync(draw)">
-                    <span class="said">@foreach (var bucket in draw.Draw.Plan.Buckets) {<span class="one"><b>@bucket.Cards</b> @L["Randomizer: from"] <LevelSpan Mix="Mix" Levels="Readings[bucket.Filter].Levels" Of="Readings.Folders" />@if (Words.Also(bucket) is { Length: > 0 } also) {<small>@also</small>}</span>}</span>
+                    <WhatItDraws Plan="draw.Draw.Plan" Readings="Readings" Words="Words" Mix="Mix" />
                     <span class="came">@foreach (var card in draw.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).Take(MostPictures)) {<Jacket Song="Charts[card.ChartId].Song" Size="ArtSize.Row" />}</span>
                 </button>
             </li>

@@ -10,19 +10,22 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
 {
     private readonly Dictionary<Guid, Keeping> _players = [];
 
-    public Task<bool> KeepAsync(User player, OpenDraw draw, Guid slug)
+    public Task<Guid?> KeepAsync(User player, KeptDraw draw, Guid slug)
     {
-        lock (_players)
+        return TakeAsync(player, keeping =>
         {
-            if (_players.TryGetValue(player.Id, out var keeping))
-            {
-                keeping.Latest = (draw, slug);
-                return keeping.Works;
-            }
+            keeping.Latest = (draw, slug);
+            keeping.Marks.Clear();
+        });
+    }
 
-            _players[player.Id] = keeping = new Keeping { Latest = (draw, slug) };
-            return keeping.Works = Task.Run(() => KeepTheLatestAsync(player, keeping));
-        }
+    public Task<Guid?> MarkAsync(User player, Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks)
+    {
+        return TakeAsync(player, keeping =>
+        {
+            keeping.DrawId = drawId;
+            foreach (var (card, state) in marks) keeping.Marks[card] = state;
+        });
     }
 
     public Task SettledAsync(Guid player)
@@ -33,34 +36,60 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
         }
     }
 
-    private async Task<bool> KeepTheLatestAsync(User player, Keeping keeping)
+    private Task<Guid?> TakeAsync(User player, Action<Keeping> take)
     {
+        lock (_players)
+        {
+            if (_players.TryGetValue(player.Id, out var keeping))
+            {
+                take(keeping);
+                return keeping.Works;
+            }
+
+            _players[player.Id] = keeping = new Keeping();
+            take(keeping);
+            return keeping.Works = Task.Run(() => KeepTheLatestAsync(player, keeping));
+        }
+    }
+
+    private async Task<Guid?> KeepTheLatestAsync(User player, Keeping keeping)
+    {
+        var isKept = true;
         while (true)
         {
-            var isKept = await KeepAsync(player, keeping);
+            isKept = await KeepAsync(player, keeping, isKept);
             lock (_players)
             {
-                if (keeping.Latest != null) continue;
+                if (keeping.IsWaiting) continue;
                 _players.Remove(player.Id);
-                return isKept;
+                return isKept ? keeping.DrawId : null;
             }
         }
     }
 
-    private async Task<bool> KeepAsync(User player, Keeping keeping)
+    private async Task<bool> KeepAsync(User player, Keeping keeping, bool isKept)
     {
-        (OpenDraw Draw, Guid Slug) next;
+        (KeptDraw Kept, Guid Slug)? latest;
+        Dictionary<Guid, DrawCardState> marks;
         lock (_players)
         {
-            next = keeping.Latest!.Value;
+            (latest, marks) = (keeping.Latest, keeping.Marks);
             keeping.Latest = null;
+            if (latest == null) keeping.Marks = [];
         }
 
         try
         {
             await using var scope = scopes.CreateAsyncScope();
             scope.ServiceProvider.GetRequiredService<ICurrentUserAccessor>().SetScopedUser(player);
-            await scope.ServiceProvider.GetRequiredService<IMediator>().Send(new KeepDrawCommand(next.Draw, SlugOfAFirstOne: next.Slug));
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+            if (latest is not var ((draw, name, whosPlaying), slug))
+            {
+                await mediator.Send(new MarkCardsCommand(keeping.DrawId!.Value, marks));
+                return isKept;
+            }
+
+            keeping.DrawId = (await mediator.Send(new KeepDrawCommand(draw, name, whosPlaying, slug))).Id;
             return true;
         }
         catch (Exception problem)
@@ -72,8 +101,14 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
 
     private sealed class Keeping
     {
-        public (OpenDraw Draw, Guid Slug)? Latest { get; set; }
+        public (KeptDraw Draw, Guid Slug)? Latest { get; set; }
 
-        public Task<bool> Works { get; set; } = Task.FromResult(true);
+        public Dictionary<Guid, DrawCardState> Marks { get; set; } = [];
+
+        public Guid? DrawId { get; set; }
+
+        public bool IsWaiting => Latest != null || Marks.Count > 0;
+
+        public Task<Guid?> Works { get; set; } = Task.FromResult<Guid?>(null);
     }
 }

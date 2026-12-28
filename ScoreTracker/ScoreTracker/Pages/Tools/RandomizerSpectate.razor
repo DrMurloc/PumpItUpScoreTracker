@@ -10,11 +10,19 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Components.Randomizer
 @using ScoreTracker.Web.Enums
+@using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.UiNotifications
 @using ScoreTracker.Web.Shared
 
 <PageTitle>@L["Live Draw"]</PageTitle>
+
+@if (_isNew)
+{
+    <LiveDraw Slug="Slug"></LiveDraw>
+    return;
+}
 
 @if (_loading)
 {
@@ -83,6 +91,7 @@ else
 @inject IMediator Mediator
 @inject NavigationManager NavManager
 @inject IUiNotificationHub UiHub
+@inject FeatureGate Features
 @implements IDisposable
 @code {
 
@@ -90,6 +99,7 @@ else
 
     [Parameter] public Guid Slug { get; set; }
 
+    private bool _isNew;
     private bool _loading = true;
     private bool _missing;
     private Guid _loadedSlug;
@@ -111,12 +121,14 @@ else
 
     protected override void OnInitialized()
     {
+        _isNew = Features.IsOn(FeatureToggle.Randomizer);
+        if (_isNew) return;
         _drawSubscription = UiHub.Subscribe<DrawUpdatedEvent>(UiTopics.Draws, OnDrawUpdated);
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_loadedSlug == Slug) return;
+        if (_isNew || _loadedSlug == Slug) return;
 
         _loadedSlug = Slug;
         _loading = true;

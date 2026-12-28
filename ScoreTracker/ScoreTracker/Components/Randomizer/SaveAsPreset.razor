@@ -1,0 +1,73 @@
+@using ScoreTracker.Randomizer.Contracts.Commands
+@inject IMediator Mediator
+@inject Toasts Toasts
+@inject ILogger<SaveAsPreset> Log
+
+<Dialog Id="@Name" Title="@L["Save as preset"]" Size="LibrarySize.Small" Open="_isOpen" OpenChanged="Turned">
+    <ChildContent>
+        <TextField Label="@L["Name"]" Placeholder="@L["Friday Bracket"]" Value="@_name" ValueChanged="Hear" Error="@_wrong" MaxLength="NamesOfDraws.MostLetters" OnEnter="SaveAsync" data-focus />
+    </ChildContent>
+    <Foot><Button Kind="Kind.Primary" OnClick="SaveAsync">@L["Save"]</Button></Foot>
+</Dialog>
+
+@code {
+    public const string Name = "rz-save";
+
+    private string _name = "";
+    private string? _wrong;
+    private bool _isOpen;
+
+    [Parameter] [EditorRequired] public DrawPlan Plan { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!_isOpen) Propose();
+    }
+
+    private void Propose()
+    {
+        _wrong = null;
+        _name = Plan.Buckets is [var only] ? string.Join(", ", new[] { Words.LevelsOf(only), Words.Also(only) }.Where(words => words.Length > 0)) : "";
+        if (_name.Length > NamesOfDraws.MostLetters) _name = _name[..NamesOfDraws.MostLetters].TrimEnd();
+    }
+
+    private void Turned(bool isOpen)
+    {
+        _isOpen = isOpen;
+        if (!isOpen) Propose();
+    }
+
+    private void Hear(string name) => (_name, _wrong) = (name, null);
+
+    private async Task SaveAsync()
+    {
+        if (!_isOpen) return;
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            _wrong = L["Give it a name."];
+            return;
+        }
+
+        if (_name.Trim().Length > NamesOfDraws.MostLetters) return;
+        _isOpen = false;
+        await SaveAsync(_name.Trim(), Plan);
+    }
+
+    private async Task SaveAsync(string name, DrawPlan plan)
+    {
+        try
+        {
+            var wasThere = await Mediator.Send(new SavePresetCommand(name, plan, Mix));
+            Toasts.Say(L[wasThere ? "The preset {0} is this draw now" : "Saved as preset: {0}", name]);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A preset wasn't saved");
+            Toasts.Fail(L["That didn’t save."], () => SaveAsync(name, plan));
+        }
+    }
+}

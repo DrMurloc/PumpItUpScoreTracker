@@ -3,6 +3,7 @@ using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.EventCompetition.Contracts.Commands;
 using ScoreTracker.EventCompetition.Contracts.Queries;
@@ -364,6 +365,27 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.EndsWith($"/ChartRandomizer?tournament={made.TournamentId}", Services.GetRequiredService<FakeNavigationManager>().Uri);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Phoenix)]
+    [Trait("Verifies", "PRESET-001")]
+    public async Task TodaysPageOpensWithOneNameOnTwoMixesAndActsOnTheOneInView(MixEnum inView)
+    {
+        SignIn();
+        On(inView);
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyTournamentsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Presets.AddRange([new SavedRandomizerSettings("Finals", new RandomSettings(), MixEnum.Phoenix), new SavedRandomizerSettings("finals", new RandomSettings(), MixEnum.Phoenix2)]);
+        var page = RenderComponent<ChartRandomizer>();
+
+        var saved = page.FindComponents<MudSelect<string>>().Single(select => select.Instance.Label == "Saved Settings");
+        await page.InvokeAsync(() => saved.Instance.ValueChanged.InvokeAsync("Finals"));
+        await page.Find("button[aria-label='Share these settings']").ClickAsync(new MouseEventArgs());
+        for (var press = 0; press < 2; press++) await page.FindAll(".rand-drawer-footer button").Single(button => button.TextContent.Trim() is "Delete" or "Tap again to delete").ClickAsync(new MouseEventArgs());
+
+        Mediator.Verify(m => m.Send(It.Is<CreateSettingsShareLinkCommand>(share => share.Mix == inView && share.SettingsName == "Finals"), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(It.Is<DeleteRandomSettingsCommand>(delete => delete.Mix == inView && delete.SettingsName == "Finals"), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     public void OnlyWhoeverHasTheToggleGetsTheNewPage()
     {
@@ -380,10 +402,6 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Address("/ChartRandomizer");
         Assert.Single(page.FindComponents<RandomizerPage>());
     }
-
-    private DrawDto AKept(MixEnum mix, string? filter, params string[] cards) => new(Guid.NewGuid(), Guid.NewGuid(), mix, null,
-        cards.Select((card, i) => new DrawCardDto(Guid.NewGuid(), Charts.IdOf(card), i + 1, DrawCardState.None, filter == null ? null : 1)).ToArray(),
-        Plan: filter == null ? null : DrawPlan.From([DrawBucket.From(1, cards.Length, filter)]));
 
     private static string Settings(MixEnum mix, int doubles, int cards)
     {

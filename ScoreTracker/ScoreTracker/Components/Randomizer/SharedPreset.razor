@@ -1,0 +1,81 @@
+@using ScoreTracker.Randomizer.Contracts.Commands
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject NavigationManager Nav
+@inject Toasts Toasts
+
+<RandomizerStyles />
+
+<div class="rz rz-shared">
+    <PageFrame Width="ScoreTracker.Components.Width.Narrow">
+        @if (_isMissing)
+        {
+            <EmptyState Words="@L["This settings link is invalid"]" Note="@L["Ask whoever shared it for a fresh link."]" />
+        }
+        else if (_preset is not { Plan: { } plan } preset)
+        {
+            <Loading Skeleton="SkeletonShape.Text" />
+        }
+        else
+        {
+            <PageHead Title="@preset.SettingsName" Size="LibrarySize.Small" Note="@preset.Mix.GetName()" />
+            <WhatItDraws Plan="plan" Readings="_readings" Words="_words" Mix="preset.Mix" />
+            @if (_words.Rules(plan) is { } rules)
+            {
+                <p class="rules">@rules</p>
+            }
+            @if (CurrentUser.IsLoggedIn)
+            {
+                <Button Kind="Kind.Primary" Icon="IconName.Save" Busy="_isSaving" OnClick="SaveAsync">@L["Save to my settings"]</Button>
+            }
+            else
+            {
+                <p>@L["Log in to save these settings to your library."]</p>
+                <Button Kind="Kind.Primary" Icon="IconName.SignIn" Href="/Login">@L["Login"]</Button>
+            }
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private static readonly Guid Nobody = Guid.Empty;
+
+    private SavedRandomizerSettings? _preset;
+    private FilterReadings _readings = null!;
+    private DrawWords _words = null!;
+    private bool _isMissing;
+    private bool _isSaving;
+
+    [Parameter] [EditorRequired] public Guid LinkId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Mediator.Send(new GetSharedSettingsQuery(LinkId)) is not { Plan: { } plan } preset)
+        {
+            _isMissing = true;
+            return;
+        }
+
+        var filters = new PqlWords(L, preset.Mix);
+        _readings = new FilterReadings(Mediator, filters, preset.Mix, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : Nobody);
+        await _readings.OpenAsync();
+        foreach (var bucket in plan.Buckets) await _readings.ReadAsync(bucket.Filter);
+        _words = new DrawWords(L, filters, _readings, new Dictionary<Guid, Chart>());
+        _preset = preset;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_isSaving) return;
+        _isSaving = true;
+        if (await Mediator.Send(new CopyPresetCommand(LinkId)))
+        {
+            Toasts.Say(L["{0} Saved!", _preset!.SettingsName.ToString()]);
+            Nav.NavigateTo(DrawLink.Page);
+        }
+        else
+        {
+            _isMissing = true;
+        }
+    }
+}

@@ -100,9 +100,9 @@ public sealed class RandomizerSagaTests
             new Mock<IScoreReader>().Object, new Mock<IRandomNumberGenerator>().Object,
             EmptyScoringLevels().Object);
 
-        await saga.Handle(new DeleteRandomSettingsCommand(Name.From("favorites")), CancellationToken.None);
+        await saga.Handle(new DeleteRandomSettingsCommand(Name.From("favorites"), MixEnum.Rise), CancellationToken.None);
 
-        repo.Verify(r => r.DeleteSettings(userId, It.Is<Name>(n => (string)n == "favorites"),
+        repo.Verify(r => r.DeleteSettings(userId, It.Is<Name>(n => (string)n == "favorites"), MixEnum.Rise,
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }

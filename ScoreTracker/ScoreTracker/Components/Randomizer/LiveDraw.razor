@@ -1,0 +1,184 @@
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.EventCompetition.Contracts.Queries
+@using ScoreTracker.Randomizer.Contracts.Events
+@using ScoreTracker.Web.Services.UiNotifications
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject IUiNotificationHub Hub
+@inject NavigationManager Nav
+@inject IJSRuntime Browser
+@inject ILogger<LiveDraw> Log
+
+<RandomizerStyles />
+
+<div @ref="_root" class="rz rz-watch" data-rz-screen>
+    <PageFrame Width="ScoreTracker.Components.Width.Full">
+        <div class="rz-live">
+            @if (_draw is { } head)
+            {
+                <PageHead Title="@Title" Size="LibrarySize.Small" Note="@string.Join(" · ", new[] { head.TournamentId == null ? null : head.Name, head.Mix.GetName(), L[_cards.Count == 1 ? "{0} card" : "{0} cards", _cards.Count] }.OfType<string>())">
+                    <ChildContent><Tag Words="@L["LIVE"]" Live="true" /></ChildContent>
+                    <Extra>@if (head.WhosPlaying != null) {<b class="who" translate="no">@head.WhosPlaying</b>}</Extra>
+                </PageHead>
+            }
+            @if (_matches.Count > 1)
+            {
+                <ChoiceChips T="Guid" Items="@_matches.Select(match => new Choice<Guid>(match.Slug, match.Name ?? L["Match"])).ToArray()" Values="new HashSet<Guid> { Slug }" ItemHref="AddressOf" OneStays="true" Rail="true" aria-label="@Title" />
+            }
+        </div>
+        @if (_isMissing)
+        {
+            <EmptyState Words="@L["This draw doesn't exist"]" Note="@L["Check the link, or ask whoever shared it for a fresh one."]" />
+        }
+        else if (_draw == null)
+        {
+            <Loading Skeleton="SkeletonShape.Tile" Count="6" />
+        }
+        else if (_cards.Count == 0)
+        {
+            <EmptyState Words="@L["No cards drawn yet — hang tight."]" />
+        }
+        else
+        {
+            <CardsInPlay Cards="_cards" Mix="_draw.Mix" OnOpen="Show" />
+        }
+    </PageFrame>
+</div>
+
+<ChartDetailsDialog @bind-Visible="_isShowing" Chart="_shown" Mix="@(_draw?.Mix ?? MixEnum.Phoenix)"></ChartDetailsDialog>
+
+@code {
+    private readonly Dictionary<Guid, IDisposable> _heard = [];
+
+    private ElementReference _root;
+    private IJSObjectReference? _script;
+    private DrawDto? _draw;
+    private IReadOnlyList<MatchCard> _cards = [];
+    private IReadOnlyList<DrawDto> _matches = [];
+    private string? _tournament;
+    private Chart? _shown;
+    private bool _isShowing;
+    private bool _isMissing;
+    private bool _isReading;
+    private bool _isGone;
+    private bool _isPlaced;
+    private int _changes;
+
+    [Parameter] [EditorRequired] public Guid Slug { get; set; }
+
+    private string Title => (_draw!.TournamentId == null ? _draw.Name : _tournament) ?? L["Live Draw"];
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (_draw?.Slug == Slug) return Task.CompletedTask;
+        (_draw, _cards, _isMissing) = (null, [], false);
+        return ReadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_cards.Count == 0 == !_isPlaced) return;
+        _isPlaced = !_isPlaced;
+        _script ??= await Browser.InvokeAsync<IJSObjectReference>("import", TheDraw.Script);
+        await _script.InvokeVoidAsync(_isPlaced ? "play" : "stop", _root);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _isGone = true;
+        foreach (var heard in _heard.Values) heard.Dispose();
+        try
+        {
+            if (_script == null) return;
+            await _script.InvokeVoidAsync("stop", _root);
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private static string AddressOf(Guid slug) => $"/Randomizer/Live/{slug}";
+
+    private Task HearAsync(DrawUpdatedEvent change)
+    {
+        _ = Task.Run(() => InvokeAsync(ReadAsync));
+        return Task.CompletedTask;
+    }
+
+    private async Task ReadAsync()
+    {
+        _changes++;
+        if (_isReading) return;
+        _isReading = true;
+        try
+        {
+            for (var seen = 0; seen != _changes && !_isGone;)
+            {
+                seen = _changes;
+                await ReadTheDrawAsync();
+                StateHasChanged();
+            }
+        }
+        catch (Exception problem) when (_draw != null)
+        {
+            Log.LogError(problem, "A draw that's watched couldn't be read again");
+        }
+        finally
+        {
+            _isReading = false;
+        }
+    }
+
+    private async Task ReadTheDrawAsync()
+    {
+        var slug = Slug;
+        Hear([slug, .._matches.Select(match => match.Slug)]);
+        var draw = await Mediator.Send(new GetDrawBySlugQuery(slug));
+        if (draw == null)
+        {
+            if (_matches.FirstOrDefault(match => match.Slug != slug) is { } other) Nav.NavigateTo(AddressOf(other.Slug));
+            else (_isMissing, _draw, _cards, _matches) = (true, null, [], []);
+            return;
+        }
+
+        if (draw.TournamentId is { } tournament)
+        {
+            _matches = (await Mediator.Send(new GetTournamentDrawsQuery(tournament))).ToArray();
+            _tournament ??= await NameOfAsync(tournament);
+            Hear([slug, .._matches.Select(match => match.Slug)]);
+        }
+
+        var charts = (await Mediator.Send(new GetChartsQuery(draw.Mix, ChartIds: draw.Cards.Select(card => card.ChartId).Distinct().ToArray()))).ToDictionary(chart => chart.Id);
+        if (slug != Slug) return;
+        _cards = MatchCard.Of(draw.Cards.OrderBy(card => card.Order).Select(card => (card.PullId, card.ChartId, card.State)), charts);
+        (_draw, _isMissing) = (draw, false);
+    }
+
+    private async Task<string?> NameOfAsync(Guid tournament)
+    {
+        try
+        {
+            return (await Mediator.Send(new GetTournamentQuery(tournament))).Name;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private void Hear(IReadOnlyCollection<Guid> draws)
+    {
+        foreach (var slug in _heard.Keys.Except(draws).ToArray())
+        {
+            _heard[slug].Dispose();
+            _heard.Remove(slug);
+        }
+
+        if (_isGone) return;
+        foreach (var slug in draws.Distinct().Where(slug => !_heard.ContainsKey(slug)))
+            _heard[slug] = Hub.Subscribe<DrawUpdatedEvent>(UiTopics.Draw(slug), HearAsync);
+    }
+
+    private void Show(Chart chart) => (_shown, _isShowing) = (chart, true);
+}
