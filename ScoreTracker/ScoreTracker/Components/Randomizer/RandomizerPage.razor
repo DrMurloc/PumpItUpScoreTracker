@@ -63,7 +63,7 @@ else
                             @now.OfTheDraw
                         </MenuGroup>
                         <MenuGroup>
-                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(kept.Draw)" Said="@L["Link copied"]" OnClick="() => KeepWhatIsSharedAsync(now.Lies)">@L["Copy a link to this draw"]</MenuItem>
+                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(kept.Draw)" Said="@L["Link copied"]" OnClick="KeepWhatIsSharedAsync">@L["Copy a link to this draw"]</MenuItem>
                             <MenuItem Icon="IconName.Copy" Copies="@opens.Words.AsLines(kept.Draw)" Said="@L["Cards copied"]">@L["Copy the cards"]</MenuItem>
                         </MenuGroup>
                         <MenuGroup>
@@ -184,7 +184,7 @@ else
     private async Task StartAsync(OwnMatch match)
     {
         _matches[Lies.Whole] = match;
-        await KeepAsync(Lies);
+        await _draw!.TellWhatLiesThereAsync();
         await EnterAsync();
     }
 
@@ -216,7 +216,7 @@ else
 
     private string LinkTo(OpenDraw draw) => new Uri(new Uri(Nav.BaseUri), Me == null ? DrawLink.To(draw) : $"/Randomizer/Live/{_slug}").AbsoluteUri;
 
-    private Task KeepWhatIsSharedAsync(LyingDraw lies) => _isKept ? Task.CompletedTask : KeepAsync(lies);
+    private Task KeepWhatIsSharedAsync() => _isKept ? Task.CompletedTask : _draw!.TellWhatLiesThereAsync();
 
     private async Task KeepAsync(LyingDraw lies)
     {

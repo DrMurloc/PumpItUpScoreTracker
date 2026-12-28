@@ -85,6 +85,29 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.True(Kept.Cards[0].IsKept);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-018")]
+    public async Task AKeptDrawThatDoesNotLieThereOutlivesAStrokeThatIsTakenBack(bool isAFriendsOpen)
+    {
+        SignIn();
+        var own = Kept = AKept(isAFriendsOpen ? MixEnum.Phoenix2 : MixEnum.Rise, "level = D20", "Tune 20 1 D20", "Tune 20 2 D20");
+        var friends = new OpenDraw(MixEnum.Phoenix2, DrawPlan.From([DrawBucket.From(1, 1, "level = S20")]), []).Add(Charts.IdOf("Song 20 3 S20"));
+        if (isAFriendsOpen) Address($"/ChartRandomizer#{DrawLink.Write(friends)}");
+        var page = Page();
+        var cards = CardsOn(page);
+
+        await StrokeAsync(page, "s20 s21 s22");
+        await PressAsync(page, "Undo");
+
+        Assert.Equal(cards, CardsOn(page));
+        Assert.Equal(0, await SavesAsync());
+        Assert.Same(own, Kept);
+        Assert.Empty(JSInterop.Invocations["history.replaceState"]);
+    }
+
     [Fact]
     [Trait("Verifies", "RAND-018")]
     [Trait("Verifies", "RAND-019")]
@@ -252,6 +275,22 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.Equal($"http://localhost/Randomizer/Live/{Kept!.Slug}", link);
         await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
         Assert.Equal(1, Saves);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-028")]
+    public async Task AStepBackAfterCopyingTheLinkIsKeptUnderIt()
+    {
+        SignIn();
+        var page = Page();
+        await page.Find(".rz-go .rz-number input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "2" });
+        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
+        Assert.Equal((1, 2), (await SavesAsync(), Kept!.Cards.Count));
+
+        await PressAsync(page, "Undo");
+
+        Assert.Equal((2, 3), (await SavesAsync(), Kept!.Cards.Count));
     }
 
     [Theory]

@@ -2,6 +2,7 @@ using Bunit;
 using Xunit;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.TestHelpers;
 using ScoreTracker.Web.Components.Randomizer;
@@ -368,7 +369,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     {
         var page = await PageOfAsync("5 level between S16-S20");
 
-        await page.InvokeAsync(() => page.FindComponent<DealingRules>().Instance.OnOrder.InvokeAsync(ScoreTracker.Randomizer.Contracts.DrawOrder.EasiestFirst));
+        await page.InvokeAsync(() => page.FindComponent<DealingRules>().Instance.OnOrder.InvokeAsync(DrawOrder.EasiestFirst));
 
         Assert.Equal(CardsOn(page).OrderBy(card => card[^2..]), CardsOn(page));
         Assert.Equal("Easiest first", page.Find(".piu-lede").TextContent);
@@ -398,6 +399,47 @@ public sealed class TheDrawTests : RandomizerTestBase
         Assert.Equal(("Back to the last draw, 3 from S20–S22", "Redo"), (message.Words, message.Label));
         await JSInterop.PressInAMessage(page, "TryAgain", message.Act);
         page.WaitForAssertion(() => Assert.Equal(second, CardsOn(page)));
+    }
+
+    [Theory]
+    [InlineData("Undo")]
+    [InlineData("Back to S15–S18")]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-005")]
+    public async Task TakingBackAndRedoingWhatWasNeverDrawnTellsThePageNothing(string back)
+    {
+        var (draw, told) = ADrawThatTells();
+        var opened = CardsOn(draw);
+
+        await StrokeAsync(draw, "s20 s21 s22");
+        await PressAsync(draw, back);
+
+        Assert.Equal((opened.Length, "level between S15-S18"), (CardsOn(draw).Length, FilterOn(draw)));
+        Assert.Equal(opened, CardsOn(draw));
+        await StrokeAsync(draw, "s20 s21 s22");
+        await PressAsync(draw, "Undo");
+        await JSInterop.PressInAMessage(draw, "TryAgain", JSInterop.Messages().Last().Act);
+        Assert.Equal("level between S20-S22", FilterOn(draw));
+        Assert.Empty(told);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-027")]
+    public async Task AStepBackOverADrawIsToldAndSoIsTheWayForward()
+    {
+        var (draw, told) = ADrawThatTells();
+        var opened = CardsOn(draw);
+        await StrokeAsync(draw, "s20 s21 s22");
+        await DrawAsync(draw);
+        var dealt = Assert.Single(told);
+
+        await PressAsync(draw, "Undo");
+        Assert.Equal(opened, CardsOn(draw));
+        Assert.Equal(("level between S15-S18", 2), (told[^1].Plan.Buckets.Single().Filter, told.Count));
+
+        await JSInterop.PressInAMessage(draw, "TryAgain", JSInterop.Messages().Last().Act);
+        Assert.Equal((dealt.Cards, 3), (told[^1].Cards, told.Count));
     }
 
     [Fact]
@@ -441,6 +483,13 @@ public sealed class TheDrawTests : RandomizerTestBase
         Clock.Goes(.3);
         await page.Find(".rz-draw button").ClickAsync(new MouseEventArgs());
         Assert.NotEqual(dealt, CardsOn(page));
+    }
+
+    private (IRenderedComponent<TheDraw> Draw, List<OpenDraw> Told) ADrawThatTells()
+    {
+        var opens = Page().FindComponent<TheDraw>().Instance.Opens;
+        var told = new List<OpenDraw>();
+        return (RenderComponent<TheDraw>(draw => draw.Add(d => d.Opens, opens).Add(d => d.Head, _ => "").Add(d => d.OnChanged, told.Add)), told);
     }
 
     private static string? LitOn(IRenderedFragment page) => page.Find(".rz-map .piu-levelmap").GetAttribute("data-holds");
