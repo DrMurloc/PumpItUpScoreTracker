@@ -29,7 +29,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.Equal("level between S15-S18", FilterOn(page));
         Assert.Equal("Draw 3", DrawSays(page));
         Assert.Equal("small", page.Find(".rz").GetAttribute("data-form"));
-        Assert.Null(page.Find(".rz").GetAttribute("data-folded"));
+        Assert.Null(page.Find(".rz").GetAttribute("data-rz-folded"));
     }
 
     [Theory]
@@ -96,7 +96,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.Equal(["Tune 20 2 D20", "Tune 20 1 D20"], CardsOn(page));
         Assert.Equal("level = D20", FilterOn(page));
         Assert.Equal("Draw 2", DrawSays(page));
-        Assert.NotNull(page.Find(".rz").GetAttribute("data-folded"));
+        Assert.NotNull(page.Find(".rz").GetAttribute("data-rz-folded"));
         Assert.Equal(0, Saves);
     }
 
@@ -256,7 +256,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         var page = Page();
 
-        Assert.Equal(look, page.Find(".rz").GetAttribute("data-look"));
+        Assert.Equal(look, page.Find(".rz").GetAttribute("data-rz-look"));
         UiSettings.Verify(s => s.SetSetting(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

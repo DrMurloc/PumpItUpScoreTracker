@@ -13,7 +13,7 @@ function measure() {
 
 const FITS = { desk: { least: 10, from: 1, over: [15.25, 15.25] }, beside: { least: 8, large: 11.5, over: [18.5, 15.25] }, phone: { least: 6.25, from: 2, over: [18.5, 15.25] }, side: { least: 8, large: 11.5, over: [9, 9] } }, LARGE = 18.75, LINE = 3.125, BESIDE = 37.5, GAP = .625, SHAPE = 9 / 16;
 function sizeCards(page) {
-  const { cards, line } = page, by = em(), room = cards.clientWidth, places = line.childElementCount, rows = +page.home.dataset.rows; if (!room || !places) return;
+  const { cards, line } = page, by = em(), room = cards.clientWidth, places = line.childElementCount, rows = +page.home.dataset.rzRows; if (!room || !places) return;
   const { least, large, over, from = Math.ceil((room / by + GAP) / (large + GAP)) } = FITS[stands() === DOCK ? innerWidth / by >= BESIDE ? 'beside' : 'phone' : stands()];
   const gap = GAP * by, most = Math.max(1, Math.floor((room + gap) / (least * by + gap))), high = root.clientHeight - (over[rows ? 1 : 0] + rows * LINE) * by;
   const wide = across => Math.min(LARGE * by, (room - (across - 1) * gap) / across), fits = across => Math.ceil(places / across) * (wide(across) * SHAPE + gap) - gap <= high;
@@ -41,7 +41,7 @@ const deckOf = page => page.home.querySelector('.rz-deck').getBoundingClientRect
 const bring = page => {
   if (stands() !== DOCK || page.home.dataset.form !== 'whole') return;
   glide(page, () => {
-    const row = page.home.querySelector('.rz-bucket[data-lit], .rz-few'); if (!row || root.dataset.filtering !== undefined) return null;
+    const row = page.home.querySelector('.rz-bucket[data-rz-lit], .rz-few'); if (!row || root.dataset.filtering !== undefined) return null;
     const { top, bottom } = row.getBoundingClientRect(), high = under('.shell-appbar, header') + 8, low = bottom + 8 - deckOf(page).top; return top < high ? top - high : low > 0 ? Math.min(low, top - high) : 0;
   });
 };
@@ -49,16 +49,17 @@ const bring = page => {
 const cardsIn = line => [...line.querySelectorAll(':scope > [data-card]')], spots = line => new Map([...line.children].map(li => [li, [li.offsetLeft, li.offsetTop]]));
 const MOVES = { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' };
 function glideCards(page, was) {
-  if (PIU.calm() || page.look !== page.home.dataset.look || page.wide !== page.cards.clientWidth) return;
+  if (PIU.calm() || page.look !== page.home.dataset.rzLook || page.wide !== page.cards.clientWidth) return;
   for (const [li, [x, y]] of was) { const dx = x - li.offsetLeft, dy = y - li.offsetTop; if (li.isConnected && li !== page.carry?.li && (dx || dy)) li.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, MOVES); }
 }
 const TURNS = 600;
-const settled = page => { page.spots = spots(page.line); page.look = page.home.dataset.look; page.wide = page.cards.clientWidth; };
+const settled = page => { page.spots = spots(page.line); page.look = page.home.dataset.rzLook; page.wide = page.cards.clientWidth; };
 const goOnInTheSamePlace = page => {
   if (page.held === undefined || page.held.li.isConnected || document.activeElement !== document.body && document.activeElement !== null) return;
-  const next = page.line.children[Math.min(page.held.at, page.line.childElementCount - 1)], to = next?.querySelector('.dots button') ?? next?.querySelector('button, a'), until = performance.now() + TURNS; page.held = undefined;
-  const go = () => { to?.focus({ preventScroll: true }); if (to?.isConnected && document.activeElement !== to && !document.activeElement?.matches('button, a, input, textarea') && performance.now() < until) requestAnimationFrame(go); }; go();
+  const next = page.line.children[Math.min(page.held.at, page.line.childElementCount - 1)], to = next?.querySelector('.dots button') ?? next?.querySelector('button, a'), until = performance.now() + TURNS; page.held = undefined; page.wants = to;
+  const go = () => { if (!to?.isConnected || page.wants !== to) return; to.focus({ preventScroll: true }); if (document.activeElement !== to && performance.now() < until) requestAnimationFrame(go); else page.wants = null; }; go();
 };
+const goOnAtDraw = ({ home }) => { const on = document.activeElement; if (on?.closest('.rz-board') && !on.closest('.piu-filterfield') && (!on.checkVisibility() || home.dataset.rzFolded !== undefined && on.closest('.rz-map .field'))) home.querySelector('.rz-draw button').focus({ preventScroll: true }); };
 function laid(page) {
   const { line } = page, was = page.spots; for (const li of line.children) li.style.order = ''; page.dropped?.(); page.dropped = null;
   sizeCards(page); glideCards(page, was); settled(page); goOnInTheSamePlace(page);
@@ -92,7 +93,7 @@ function letGo(page, keeps) {
   const back = () => { clearTimeout(late); delete carry.li.dataset.gap; for (const li of page.line.children) li.style.order = ''; }, late = setTimeout(() => { page.dropped = null; back(); settled(page); }, keeps ? FALLS_BACK : 0);
   if (!keeps || carry.place === carry.home) { back(); return; } page.dropped = back; delete carry.li.dataset.gap; flash([carry.li]); page.spots = spots(page.line); page.tell('Move', carry.li.dataset.card, carry.place);
 }
-const flash = all => { for (const li of all) { li.dataset.lit = ''; setTimeout(() => { delete li.dataset.lit; }, 1400); } };
+const flash = all => { for (const li of all) { li.dataset.rzLit = ''; setTimeout(() => { delete li.dataset.rzLit; }, 1400); } };
 
 const besideItsCard = (page, pop) => {
   const card = page.line.querySelector(`[data-card="${pop.dataset.rzOf}"]`)?.getBoundingClientRect(); if (!card || pop.dataset.sheet !== undefined || !pop.matches(':popover-open')) return;
@@ -100,32 +101,33 @@ const besideItsCard = (page, pop) => {
   pop.style.setProperty('--x', `${Math.round(right + wide < innerWidth - 8 || left < 8 ? Math.min(right, innerWidth - wide - 8) : left)}px`); pop.style.setProperty('--y', `${Math.round(Math.max(8, Math.min(card.top, innerHeight - high - 8)))}px`);
 };
 const offTheCard = page => {
-  const host = document.querySelector('.piu-toasts'), card = [...page.line.querySelectorAll('[data-turns], [data-lit]')].at(-1); if (!host) return; host.removeAttribute('data-end');
+  const host = document.querySelector('.piu-toasts'), card = [...page.line.querySelectorAll('[data-turns], [data-rz-lit]')].at(-1); if (!host) return; host.removeAttribute('data-end');
   const over = () => { const a = card.getBoundingClientRect(), b = host.getBoundingClientRect(); return a.right > b.left && a.left < b.right && a.top < b.bottom && a.bottom > b.top ? a.bottom + 8 - b.top : 0; };
   if (!card || over() <= 0) return; if (stands() === DESK) host.dataset.end = ''; if (over() > 0) glide(page, over);
 };
 
 function listen(page) {
   const { home, line, signal } = page, on = (target, type, act, how = {}) => target.addEventListener(type, act, { signal, ...how }), whole = () => home.dataset.form === 'whole', isOver = () => document.querySelector('dialog[open], [popover]:popover-open:not([popover=manual])') !== null;
-  const settle = () => { measure(); sizeCards(page); sizeDraw(page); settled(page); };
+  const settle = () => { const was = stands(); measure(); if (stands() !== was) page.tell('Stands', stands() === DESK); sizeCards(page); sizeDraw(page); settled(page); };
   on(window, 'resize', () => { letGo(page, false); settle(); }); on(finger, 'change', settle);
   const sizes = new ResizeObserver(() => { if (page.wide !== page.cards.clientWidth) settle(); else sizeDraw(page); }); sizes.observe(page.cards); sizes.observe(home.querySelector('.rz-draw'));
   const seen = new MutationObserver(all => {
     if (all.some(({ target, type }) => target === line && type === 'childList')) laid(page); else if (all.some(({ target }) => target === home)) { sizeCards(page); settled(page); }
+    if (all.some(({ attributeName }) => attributeName === 'data-rz-folded' || attributeName === 'data-form')) goOnAtDraw(page);
     if (all.some(({ target }) => target.nodeType === 3 || home.querySelector('.rz-draw').contains(target))) sizeDraw(page);
     if (all.some(({ target, attributeName }) => target === home && attributeName === 'data-form' || target.classList?.contains('rz-bucket'))) bring(page);
   });
-  seen.observe(home, { attributes: true, attributeFilter: ['data-form', 'data-rows', 'data-look'] }); seen.observe(line, { childList: true }); seen.observe(home.querySelector('.rz-draw'), { subtree: true, childList: true, characterData: true }); seen.observe(home.querySelector('.rz-cards'), { subtree: true, attributes: true, attributeFilter: ['data-lit'] });
+  seen.observe(home, { attributes: true, attributeFilter: ['data-form', 'data-rz-folded', 'data-rz-rows', 'data-rz-look'] }); seen.observe(line, { childList: true }); seen.observe(home.querySelector('.rz-draw'), { subtree: true, childList: true, characterData: true }); seen.observe(home.querySelector('.rz-cards'), { subtree: true, attributes: true, attributeFilter: ['data-rz-lit'] });
   const toasts = new MutationObserver(all => { if (all.some(({ addedNodes }) => [...addedNodes].some(node => node.classList?.contains('piu-toast') || node.classList?.contains('piu-toasts')))) offTheCard(page); }); toasts.observe(document.body, { childList: true, subtree: true });
   page.watches = [sizes, seen, toasts];
 
   on(line, 'focusin', e => { const li = e.target.closest('.rz-line > li'); page.held = li ? { li, at: [...line.children].indexOf(li) } : undefined; });
-  on(document, 'focusin', e => { if (stands() === DESK && home.dataset.folded !== undefined && e.target.matches('.rz-filter textarea')) page.tell('Unfold'); });
+  on(document, 'focusin', e => { if (stands() === DESK && home.dataset.rzFolded !== undefined && e.target.matches('.rz-filter textarea')) page.tell('Unfold'); });
   on(document, 'toggle', e => { const pop = e.target; if (pop.dataset?.rzOf === undefined || e.newState !== 'open') return; if (pop.dataset.sheet === undefined) besideItsCard(page, pop); else glide(page, () => { const card = line.querySelector(`[data-card="${pop.dataset.rzOf}"]`)?.getBoundingClientRect(); return card ? Math.max(0, card.bottom + 8 - (innerHeight - pop.offsetHeight)) : 0; }); }, { capture: true });
   for (const type of ['scroll', 'resize']) on(window, type, () => { const pop = document.querySelector('.piu-pop[data-rz-of]:popover-open'); if (pop) besideItsCard(page, pop); }, { passive: true });
 
   on(home.querySelector('.rz-cards'), 'click', e => { const row = e.target.closest('.rz-bucket .what')?.closest('.rz-bucket'); if (row) flash(cardsIn(line).filter(li => li.dataset.in === row.dataset.bucket)); });
-  const own = id => { for (const li of cardsIn(line)) li.toggleAttribute('data-own', li.dataset.in === id); };
+  const own = id => { for (const li of cardsIn(line)) li.toggleAttribute('data-rz-own', li.dataset.in === id); };
   on(home.querySelector('.rz-cards'), 'pointerover', e => { if (e.pointerType === 'mouse') own(e.target.closest('.rz-bucket')?.dataset.bucket); }); on(home.querySelector('.rz-cards'), 'pointerleave', () => own());
 
   on(document, 'pointerdown', e => {
@@ -140,6 +142,7 @@ function listen(page) {
   on(window, 'keydown', e => { if (e.key === 'Escape' && page.carry?.live) { e.preventDefault(); e.stopPropagation(); letGo(page, false); } }, { capture: true });
   on(line, 'touchmove', e => { if (page.carry?.live) e.preventDefault(); }, { passive: false }); on(document, 'dragstart', e => { if (e.target.closest?.('.rz-line')) e.preventDefault(); }); on(document, 'contextmenu', e => { if (page.carry?.touch) e.preventDefault(); });
 
+  for (const type of ['keydown', 'pointerdown']) on(document, type, () => { page.wants = null; }, { capture: true });
   let wasOver = false; on(document, 'keydown', () => { wasOver = isOver(); }, { capture: true });
   on(document, 'keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && stands() === DOCK && whole() && !wasOver && root.dataset.filtering === undefined) { page.tell('Close'); home.querySelector('.rz-draw button').focus({ preventScroll: true }); } });
   let from = null; for (const type of ['touchstart', 'wheel']) on(document, type, e => { cancelAnimationFrame(page.gliding); from = stands() === DOCK && whole() && root.dataset.filtering === undefined && !e.target.closest?.('.piu-dock, dialog, [popover]') ? scrollY : null; }, { passive: true, capture: true });
@@ -162,7 +165,7 @@ function listen(page) {
 
 export function start(home, server) {
   const ends = new AbortController(), page = { home, cards: home.querySelector('.rz-cards'), line: home.querySelector('.rz-line'), ownScroll: 0, spots: new Map(), signal: ends.signal, ends, tell: (what, ...with_) => { server.invokeMethodAsync(what, ...with_).catch(() => { }); } };
-  pages.set(home, page); measure(); sizeCards(page); sizeDraw(page); settled(page); listen(page); document.fonts.ready.then(() => sizeDraw(page));
+  pages.set(home, page); measure(); page.tell('Stands', stands() === DESK); sizeCards(page); sizeDraw(page); settled(page); listen(page); document.fonts.ready.then(() => sizeDraw(page));
 }
 
 export function stop(home) {

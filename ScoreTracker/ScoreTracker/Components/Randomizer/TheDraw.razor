@@ -7,7 +7,7 @@
 
 @{ var number = Board.Number; }
 
-<div @ref="_root" class="rz" data-settles data-form="@Form" data-folded="@Mark(_map == Map.Folded)" data-look="@(IsTable ? "row" : "tile")" data-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)" data-few="@Mark(!Several && Now.Next.Buckets[0].Missing > 0)">
+<div @ref="_root" class="rz" data-settles data-form="@Form" data-rz-folded="@Mark(_map == Map.Folded)" data-rz-look="@(IsTable ? "row" : "tile")" data-rz-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)">
     <PageFrame>
         <div class="rz-head">@Head(new DrawHead(_words.Rules(Now.Draw.Plan), Now.AsItWasDealt(), InLines, OfTheDraw))</div>
         <Dock>
@@ -16,7 +16,7 @@
                     <section class="rz-board" aria-label="@L["Which charts, and how many"]">
                         <button type="button" class="rz-grip" aria-label="@L["Close"]" @onclick="CloseTheBoard"><i></i></button>
                         <div class="rz-filter">
-                            <PqlField @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Which charts"]" Value="@Now.TextOf(Board)" ValueChanged="text => Write(number, text)" OnHelp="help => InTurnAsync(() => HearAsync(number, help))" OnRun="run => InTurnAsync(() => OfferToAllAsync(run))" OnLook="LookAsync"
+                            <PqlField @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Which charts"]" Value="@Now.TextOf(Board)" ValueChanged="text => Write(number, text)" OnHelp="help => InTurnAsync(() => HearAsync(number, help))" OnRun="RanAsync" OnLook="LookAsync"
                                       Bare="true" CameByLink="CameByLink" Action="@(charts => L[charts == 1 ? "Use {0} chart" : "Use {0} charts", charts.ToString("N0")])">
                                 <Along>@Hint@TheMap(slim: true)</Along>
                             </PqlField>
@@ -159,6 +159,7 @@
     private Chart? _shown;
     private bool _isShowing;
     private bool _isGone;
+    private bool _isAtADesk;
     private DateTimeOffset _drewAt;
     private Dictionary<Guid, int> _turns = [];
 
@@ -238,6 +239,9 @@
         _script = await Browser.InvokeAsync<IJSObjectReference>("import", Script);
         await _script.InvokeVoidAsync("start", _root, _self);
     }
+
+    [JSInvokable]
+    public void Stands(bool isAtADesk) => _isAtADesk = isAtADesk;
 
     [JSInvokable]
     public void Unfold()
@@ -594,6 +598,12 @@
         var at = buckets.FindIndex(bucket => bucket.Number == number);
         var left = buckets.Where(bucket => bucket.Number != number).ToArray();
         return left.Length == 0 ? Now : Now with { OnBoard = left[Math.Min(at, left.Length - 1)].Number };
+    }
+
+    private async Task RanAsync(FilterRun run)
+    {
+        await InTurnAsync(() => OfferToAllAsync(run));
+        if (run.By == RunBy.Enter && _isAtADesk) await DrawAsync();
     }
 
     private Task OfferToAllAsync(FilterRun run)

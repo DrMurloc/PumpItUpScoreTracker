@@ -46,7 +46,7 @@
     const by = e.target.closest?.(`[popovertarget]${OPENS}`), box = by?.getAttribute('popovertarget'); awaited = by && !document.getElementById(box) ? box : null;
     if (by) { opener = by; by.focus({ preventScroll: true }); }
   }, true);
-  arrives('.piu-float[popover]', box => { if (box.id !== awaited) return; awaited = null; box.showPopover(); });
+  arrives('.piu-float[popover]', box => { if (box.id !== awaited) return; awaited = null; box.showPopover(opener?.isConnected ? { source: opener } : undefined); });
 
   const openerOf = box => opener?.isConnected && opener.getAttribute('popovertarget') === box.id ? opener : document.querySelector(`[popovertarget="${box.id}"]${OPENS}`);
   const spotOf = by => {

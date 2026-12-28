@@ -1,4 +1,4 @@
-<section class="rz-bucket" data-bucket="@Bucket.Number" data-lit="@Mark(IsOnBoard)" aria-label="@Words.Aloud(Bucket, Next.OnTop.Count)">
+<section class="rz-bucket" data-bucket="@Bucket.Number" data-rz-lit="@Mark(IsOnBoard)" aria-label="@Words.Aloud(Bucket, Next.OnTop.Count)">
     <div class="bar">
         <button type="button" class="many" popovertarget="@Many" aria-expanded="false" aria-label="@L[Bucket.Cards == 1 ? "{0} card. Change how many" : "{0} cards. Change how many", Bucket.Cards]">@Bucket.Cards</button>
         <button type="button" class="what" aria-expanded="@(IsOpen ? "true" : "false")" aria-label="@L["{0}. Change it", Words.Aloud(Bucket, Next.OnTop.Count)]" @onclick="OnPress">
