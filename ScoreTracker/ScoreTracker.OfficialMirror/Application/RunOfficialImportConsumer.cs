@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Exceptions;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Queries;
@@ -79,7 +80,8 @@ internal sealed class RunOfficialImportConsumer : IConsumer<RunOfficialImportCom
         {
             outcome = ImportOutcome.CredentialRejected;
             await _mediator.Publish(
-                new ImportStatusErrorEvent(message.UserId, "Invalid Login Information", message.Mix),
+                new ImportStatusErrorEvent(message.UserId, "Invalid Login Information", message.Mix,
+                    ImportFailure.SignInRefused),
                 context.CancellationToken);
         }
         catch (NoGameAccountAssociatedException)
@@ -87,7 +89,8 @@ internal sealed class RunOfficialImportConsumer : IConsumer<RunOfficialImportCom
             outcome = ImportOutcome.CredentialRejected;
             await _mediator.Publish(
                 new ImportStatusErrorEvent(message.UserId,
-                    "No game profile is associated with this account yet.", message.Mix),
+                    "No game profile is associated with this account yet.", message.Mix,
+                    ImportFailure.SignInRefused),
                 context.CancellationToken);
         }
         catch (Exception) when (context.CancellationToken.IsCancellationRequested)
@@ -100,7 +103,9 @@ internal sealed class RunOfficialImportConsumer : IConsumer<RunOfficialImportCom
             _logger.LogError(exception, "Import failed for {UserId} on {Mix} ({Kind}, {Outcome})", message.UserId,
                 message.Mix, message.Kind, outcome);
             await _mediator.Publish(new ImportStatusErrorEvent(message.UserId, ImportFailureMessage.For(outcome),
-                message.Mix), context.CancellationToken);
+                    message.Mix,
+                    outcome == ImportOutcome.PiuGameError ? ImportFailure.OfficialSite : ImportFailure.PiuScores),
+                context.CancellationToken);
         }
         finally
         {

@@ -1,6 +1,8 @@
+@using System.Globalization
+
 <button type="button" class="sn-tile" style="--c:var(--@Ink)" data-number="@Number.Kind" aria-haspopup="dialog" @onclick="OnOpen">
     <span class="piu-eyebrow">@Label<Icon Name="IconName.Next" /></span>
-    <span class="n"><b>@Value</b>@if (!IsBefore && Number.By > 0) {@Gain}</span>
+    <span class="n"><b data-sn-count="@(CountsUp ? Counts : null)">@Value</b>@if (!IsBefore && Number.By > 0) {@Gain}</span>
     @if (Number.Steps.Count > 1)
     {
         <Climb Steps="Number.Steps" Low="Number.Low" High="Number.High" Ink="@Ink" Size="LibrarySize.Small" Unlit="IsBefore" Label="@Label" />
@@ -9,7 +11,7 @@
     {
         <span class="from">@if (Number is { Kind: NumberKind.World, By: > 0, From: { } from } && !IsBefore) {@L["from ~#{0}", from.ToString("N0")]}</span>
     }
-    <small>@(IsBefore ? L["Before this session"].Value : Words.NoteOn(Number, BoardOf))</small>
+    <small>@(Before ?? Words.NoteOn(Number, BoardOf))</small>
 </button>
 
 @code {
@@ -19,9 +21,13 @@
 
     [Parameter] public DateTimeOffset? BoardOf { get; set; }
 
-    [Parameter] public bool IsBefore { get; set; }
+    [Parameter] public string? Before { get; set; }
+
+    [Parameter] public bool CountsUp { get; set; }
 
     [Parameter] public EventCallback OnOpen { get; set; }
+
+    private bool IsBefore => Before != null;
 
     private string Label => Words.LabelOf(Number);
 
@@ -38,6 +44,8 @@
         NumberKind.World => $"~#{Number.Value:N0}",
         _ => Number.Value.ToString("N2")
     };
+
+    private string Counts => Number.Value.ToString(Number.Kind is NumberKind.Pumbility or NumberKind.World ? "F0" : "F2", CultureInfo.InvariantCulture);
 
     private RenderFragment Gain => Number.Kind switch
     {

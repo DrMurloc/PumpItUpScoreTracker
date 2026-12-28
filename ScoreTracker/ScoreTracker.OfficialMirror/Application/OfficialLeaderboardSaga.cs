@@ -146,7 +146,8 @@ namespace ScoreTracker.OfficialMirror.Application
 
             if (accountData.AccountName == "INVALID")
             {
-                await _mediator.Publish(new ImportStatusErrorEvent(userId, "Invalid Login Information", mix),
+                await _mediator.Publish(new ImportStatusErrorEvent(userId, "Invalid Login Information", mix,
+                        ImportFailure.SignInRefused),
                     cancellationToken);
                 return 0;
             }
@@ -299,7 +300,7 @@ namespace ScoreTracker.OfficialMirror.Application
 
                 await _mediator.Publish(
                     new ImportStatusUpdatedEvent(userId, $"Saving chart result {count} of {toSave.Length}",
-                        batch.ToArray(), mix),
+                        batch.ToArray(), mix, ImportStep.Saving(count, toSave.Length)),
                     cancellationToken);
                 batch.Clear();
             }
@@ -307,7 +308,7 @@ namespace ScoreTracker.OfficialMirror.Application
             if (batch.Count > 0)
                 await _mediator.Publish(
                     new ImportStatusUpdatedEvent(userId, $"Saving chart result {count} of {toSave.Length}",
-                        batch.ToArray(), mix),
+                        batch.ToArray(), mix, ImportStep.Saving(count, toSave.Length)),
                     cancellationToken);
             return toSave.Length;
         }

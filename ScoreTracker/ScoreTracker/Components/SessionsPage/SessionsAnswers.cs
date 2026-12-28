@@ -2,6 +2,7 @@ using MediatR;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Identity.Contracts.Queries;
+using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts;
@@ -32,6 +33,8 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     public HardmodeStandingRecord? Offer { get; private init; }
 
+    public LastImport? Import { get; private init; }
+
     private IReadOnlyDictionary<Guid, int> PhoenixBests { get; init; } = NoScores;
 
     public SkylineSession? NumbersAreAfter => !IsBeingWorkedOut ? Shown : Skyline.Sessions.ElementAtOrDefault(Shown!.At - 1);
@@ -44,10 +47,11 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
     {
         var whose = mediator.Send(new GetUserByIdQuery(player));
         var settings = SettingsAsync(player, mediator);
+        var import = reader?.Id == player ? ImportAsync(player, inView, settings, mediator) : Task.FromResult<LastImport?>(null);
         var skyline = await FindAsync(player, linked, inView, settings, mediator);
         if (await whose is not { } user || !user.IsPublic && reader?.Id != user.Id) return null;
 
-        var answers = new SessionsAnswers(user, reader?.Id == user.Id, skyline) { Today = SessionDays.DayOf(now) };
+        var answers = new SessionsAnswers(user, reader?.Id == user.Id, skyline) { Today = SessionDays.DayOf(now), Import = await import };
         if (skyline.Latest is not { } latest) return answers;
 
         var asked = linked is { } id ? skyline.Holding(id) : null;
@@ -76,6 +80,8 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
         };
     }
 
+    public async Task<PlayerSkyline> SkylineOnAsync(MixEnum mix, IMediator mediator) => mix == Skyline.Mix ? Skyline : await ReadAsync(Player.Id, mix, SettingsAsync(Player.Id, mediator), mediator);
+
     public WhatItBuiltOn BuiltOnIn(SkylineSession session) => new(Skyline, session, SessionPlays.Of(Skyline, session, [], PhoenixBests));
 
     private static bool MayBeOffered(IDictionary<string, string>? settings) => settings != null && !HardmodeOptIn.IsOn(settings) && !settings.ContainsKey(HardmodeOffer.DismissedKey);
@@ -90,6 +96,21 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
         {
             return null;
         }
+    }
+
+    private static async Task<LastImport?> ImportAsync(Guid player, MixEnum mix, Task<IDictionary<string, string>?> settings, IMediator mediator)
+    {
+        if (!mix.HasOfficialSite()) return new LastImport(mix);
+        var isRunning = await mediator.Send(new GetImportInProgressQuery(player, mix));
+        var (last, stored) = (mediator.Send(new GetLastImportQuery(player, mix)), mediator.Send(new GetScoreSessionsQuery(player)));
+        var run = await last;
+        return new LastImport(mix)
+        {
+            Run = run,
+            Card = (await stored).FirstOrDefault(session => session.Id == run?.SessionId)?.AccountTag,
+            NextCard = (await settings)?.TryGetValue(ScoreImport.CardTagSetting, out var card) == true ? card : null,
+            IsRunning = isRunning
+        };
     }
 
     private async Task<bool> JustCameInAsync(SkylineSession session, DateTimeOffset now, IMediator mediator) =>

@@ -1,0 +1,44 @@
+@using ScoreTracker.Web.Services
+
+<div class="sn-import" data-sn-import>
+    @if (Last.Mix.HasScoresWatcher())
+    {
+        <div class="sn-elsewhere">
+            <p>@((MarkupString)L["{0} records your RISE plays as you play.", $"<b>{CommunityToolLinks.ScoresWatcherName}</b>"].Value)</p>
+            <Button Size="LibrarySize.Small" Href="/UploadPhoenixScores">@L["How it works"]</Button>
+        </div>
+    }
+    else if (!Last.Mix.HasOfficialSite())
+    {
+        <div class="sn-elsewhere">
+            <p>@L["{0} scores import from a spreadsheet.", Last.Mix.GetName()]</p>
+            <Button Size="LibrarySize.Small" Icon="IconName.Upload" Href="/UploadXXScores">@L["Upload file"]</Button>
+        </div>
+    }
+    else
+    {
+        @if (NamesItsMix)
+        {
+            <p class="piu-eyebrow">@Last.Mix.GetName()</p>
+        }
+        <ImportBar Title="@Says.Title" Tone="Says.Tone" Busy="IsBusy" Part="Part" Disabled="@(!IsBusy && !OnImport.HasDelegate)" Button="@(IsBusy ? L["Importing"] : Says.AsksAgain ? L["Sessions: Import again"] : L["Import"])" OnImport="OnImport">
+            <span data-sn-online="@(IsBusy ? null : "")">@if (Says.Note != null) {@($"{Says.Note} ")}<TextLink Href="/UploadPhoenixScores">@L["Import options"]</TextLink></span>@if (!IsBusy) {<span data-sn-offline>@L["Importing needs a connection."]</span>}
+        </ImportBar>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public LastImport Last { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public BarWords Says { get; set; } = null!;
+
+    [Parameter] public ImportStep? Step { get; set; }
+
+    [Parameter] public bool IsBusy { get; set; }
+
+    [Parameter] public bool NamesItsMix { get; set; }
+
+    [Parameter] public EventCallback OnImport { get; set; }
+
+    private double? Part => IsBusy && Step is { Total: > 0 } step ? (double)step.Saved / step.Total : null;
+}

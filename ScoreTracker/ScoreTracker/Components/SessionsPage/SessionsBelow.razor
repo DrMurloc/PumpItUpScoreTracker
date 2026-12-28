@@ -1,0 +1,40 @@
+@using ScoreTracker.Web.Services.Theming
+
+<div class="sn-below" inert="@IsAside">
+    @if (Later.March?.Candidate is { } found)
+    {
+        <MarchCallout Found="found" />
+    }
+    <SessionsBuiltOn Answers="Answers" OnStory="OnStory" />
+    @if (Answers.Offer is { } standing)
+    {
+        <HardmodeOffer Standing="standing" />
+    }
+    <SessionsPlays Answers="Answers" Later="Later" Colors="Colors" IsLive="OnShow.HasDelegate" Picked="Plays" PickedChanged="OnPlays" />
+    <SessionsSums Answers="Answers" />
+    <EverySession Answers="Answers" OnShow="OnShow" />
+</div>
+
+@code {
+    private (SessionsAnswers, LaterAnswers, ScoreColorSettings, PlayKind?, bool)? _drawn;
+
+    [Parameter] [EditorRequired] public SessionsAnswers Answers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public LaterAnswers Later { get; set; } = LaterAnswers.None;
+
+    [Parameter] [EditorRequired] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public PlayKind? Plays { get; set; }
+
+    [Parameter] public bool IsAside { get; set; }
+
+    [Parameter] public EventCallback<PlayKind> OnPlays { get; set; }
+
+    [Parameter] public EventCallback<Story> OnStory { get; set; }
+
+    [Parameter] public EventCallback<SkylineSession> OnShow { get; set; }
+
+    protected override bool ShouldRender() => _drawn != (Answers, Later, Colors, Plays, IsAside);
+
+    protected override void OnAfterRender(bool firstRender) => _drawn = (Answers, Later, Colors, Plays, IsAside);
+}

@@ -104,7 +104,7 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Tries)] = [("Items", SampleClimbs.PassedOnTheFifth, SampleClimbs.StillOpen), ("Open", false, true), ("Size", Size.Large, Size.Medium), ("Ink", "type-doubles", "type-singles")],
         [typeof(BuiltCard)] = [("Title", "D23 is 20% passed", "3 better scores"), ("Tag", "Completed", null), ("Line", "4 more on top of 25", "On charts passed in May"), ("Value", "29 of 131", null), ("Unit", "passed", null), ("From", "6 Sep", null), ("To", "25 Nov", null), ("Size", Size.Large, Size.Medium), ("Beside", false, true), ("Ink", "type-doubles", null)],
         [typeof(SessionCard)] = [("Title", "Session 40", "Before sessions"), ("When", "Tue 24 Nov", "2 Mar to 8 Jun"), ("New", "40 new", "14 new"), ("Better", "1 better", "3 better"), ("Plays", "55 plays", "1 play"), ("News", "PUMBILITY +17", null), ("Meta", "Phoenix 2 import", "Phoenix 2"), ("Current", true, false), ("Off", false, true)],
-        [typeof(ImportBar)] = [("Title", "20 of 35 saved", "The last import was cut short"), ("Note", null, "Everything it saved is already in."), ("Tone", Tone.Plain, Tone.Caution), ("Busy", true, false), ("Part", .49, null), ("Button", "Importing", "Import again")],
+        [typeof(ImportBar)] = [("Title", "20 of 35 saved", "The last import was cut short"), ("Note", null, "Everything it saved is already in."), ("Tone", Tone.Plain, Tone.Caution), ("Busy", true, false), ("Part", .49, null), ("Button", "Importing", "Import again"), ("Disabled", false, true)],
         [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)],
         [typeof(LevelMap)] =
         [

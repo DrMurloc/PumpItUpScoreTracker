@@ -26,12 +26,14 @@ public sealed class PlayerSkyline
     private readonly IReadOnlyDictionary<string, IReadOnlyList<Move?>> _places;
     private readonly IReadOnlyList<Move?> _pumbility;
     private readonly IReadOnlyDictionary<ChartTypeCategory, IReadOnlyList<Move?>> _levels;
+    private readonly Func<SessionHistory, PlayerSkyline> _ofAnotherHistory;
 
     public PlayerSkyline(MixEnum mix, SessionHistory history, IReadOnlyDictionary<Guid, Chart> charts, IEnumerable<PlayerMilestoneRecord> milestones, PlayerStatsRecord? today = null,
         IEnumerable<ScoreHighlightRecord>? highlights = null, PlayerBoards? boards = null)
     {
         Mix = mix;
         Charts = charts;
+        History = history;
         _sizes = charts.Values.CountBy(FolderOf).ToDictionary();
         PlaysCountSince = history.PlaysCountSince;
         Sessions = (history.BeforeSessions is { } before ? history.Sessions.Prepend(before) : history.Sessions)
@@ -48,6 +50,7 @@ public sealed class PlayerSkyline
         Sessions = Sessions.Select(session => session with { PassedSoFar = soFar += passed.GetValueOrDefault(session.At) }).ToArray();
 
         var recorded = milestones.ToArray();
+        _ofAnotherHistory = told => new PlayerSkyline(mix, told, charts, recorded, today, highlights, boards);
         _milestones = recorded.Where(each => each.SessionId is { } id && sessionOf.ContainsKey(id)).OrderBy(each => each.OccurredAt).ToLookup(each => sessionOf[each.SessionId!.Value]);
         _pumbility = MovesOf(MilestoneKind.PumbilityGain, today?.SkillRating);
         _levels = new Dictionary<ChartTypeCategory, IReadOnlyList<Move?>>
@@ -74,6 +77,8 @@ public sealed class PlayerSkyline
 
     public MixEnum Mix { get; }
 
+    public SessionHistory History { get; }
+
     public IReadOnlyList<SkylineSession> Sessions { get; }
 
     public IReadOnlyList<Street> Streets { get; }
@@ -93,6 +98,8 @@ public sealed class PlayerSkyline
     public IReadOnlyDictionary<Name, int> TitleHolders { get; init; } = new Dictionary<Name, int>();
 
     public SkylineSession? Latest => Sessions.LastOrDefault();
+
+    public PlayerSkyline Of(SessionHistory history) => _ofAnotherHistory(history);
 
     public SkylineSession? Holding(Guid storedId) => Sessions.FirstOrDefault(session => session.StoredIds.Contains(storedId));
 

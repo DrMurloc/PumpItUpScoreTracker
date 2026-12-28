@@ -456,6 +456,26 @@ public sealed class OfficialSiteClientTests
             Times.Once);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "SESSIMP-004")]
+    public async Task EveryPageItReadsIsSaidByItsNumber(MixEnum mix)
+    {
+        var h = new ImportHarness();
+        for (var page = 1; page <= 3; page++)
+        {
+            var chart = h.GivenChart(new ChartBuilder().WithSongName($"Song {page}").WithNoteCount(100).Build());
+            h.GivenBestScorePage(page, maxPage: 3, Card(chart, 950000, mix == MixEnum.Phoenix ? null : T0.AddMinutes(-page)));
+        }
+
+        h.GivenBestScorePage(4, maxPage: 3);
+
+        await h.Client.GetRecordedScores(mix, ImportUserId, "sid", "card1", includeBroken: false, maxPages: 1, CancellationToken.None);
+
+        Assert.Equal(new[] { 1, 2, 3 }, h.Heard.Select(news => news.Step?.Page).OfType<int>().Take(3));
+    }
+
     [Fact]
     [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkStopsAfterAWindowOfPagesWithNoNewBest()
@@ -990,6 +1010,7 @@ public sealed class OfficialSiteClientTests
         public Mock<IChartRepository> Charts { get; } = new();
         public Mock<IBus> Bus { get; } = new();
         public Mock<IDailyStepReader> DailyStep { get; } = new();
+        public List<ImportStatusUpdatedEvent> Heard { get; } = new();
         public HttpClient Session { get; } = new();
         public OfficialSiteClient Client { get; }
 
@@ -1017,8 +1038,11 @@ public sealed class OfficialSiteClientTests
                 .ReturnsAsync(() => _storedBests.ToArray());
             DailyStep.Setup(d => d.GetCurrentChartIds(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<Guid>());
+            var mediator = new Mock<IMediator>();
+            mediator.Setup(m => m.Publish(It.IsAny<ImportStatusUpdatedEvent>(), It.IsAny<CancellationToken>()))
+                .Callback((ImportStatusUpdatedEvent news, CancellationToken _) => Heard.Add(news));
             Client = new OfficialSiteClient(Api.Object, Charts.Object, NullLogger<OfficialSiteClient>.Instance,
-                Mock.Of<IMediator>(), Mock.Of<ICurrentUserAccessor>(), scores.Object, Mock.Of<IFileUploadClient>(),
+                mediator.Object, Mock.Of<ICurrentUserAccessor>(), scores.Object, Mock.Of<IFileUploadClient>(),
                 Bus.Object, FakeDateTime.At(T0).Object,
                 DailyStep.Object, Options.Create(new PiuGameConfiguration()));
         }

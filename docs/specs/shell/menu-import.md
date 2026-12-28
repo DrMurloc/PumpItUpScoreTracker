@@ -53,9 +53,9 @@ The import MUST work on the mix in view, and MUST show for it what the table say
 ### Requirement: MENUIMP-003 It imports the way the widget does, and leaves the rest to the page
 An import started here MUST read the game card and the broken-score choice the account has kept, as QUICKREC-009 says,
 and MUST sign in at the press and then run in the background, as IMPORT-008 says. Choosing a card, the broken-score
-choice, the Score check, the console script and recent imports MUST NOT be here: they are on `/UploadPhoenixScores`. On
-a page that holds an Import Scores widget too, an import one of them starts, and a password one of them remembers or
-forgets, MUST show on the other.
+choice, the Score check, the console script and recent imports MUST NOT be here: they are on `/UploadPhoenixScores`.
+On a page that holds an Import Scores widget too, or on the player's own Sessions page (see SESSIMP-008), an import
+one of them starts, and a password one of them remembers or forgets, MUST show on the other.
 
 #### Scenario: a card picked on the page
 - **GIVEN** PlayerThree last imported from `/UploadPhoenixScores` with the card THREEALT
