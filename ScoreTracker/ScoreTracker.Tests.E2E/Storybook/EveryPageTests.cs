@@ -41,6 +41,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
                      ("what a login asks", "TextField", ".live:not([inert]) .piu-login input[type=checkbox]"),
                      ("the login that connects PIUGAME", "SignInChoices", "main:has(.live:not([inert]) #connect-piugame) .piu-signin > [commandfor=connect-piugame]"),
                      ("filters beside a list", "Dialog", "[commandfor=filters][command=show-modal]"),
+                     ("a dialog with a filter to write", "FilterField", ".live:not([inert]) [commandfor=pg-guide][command=show-modal]"),
                      ("a list's filters", "ListBar", ".live:not([inert]) .piu-listbar > .piu-btn:visible >> nth=0"),
                      ("a list's orders", "ListBar", ".live:not([inert]) .order:visible >> nth=0"),
                      ("a list's orders from the dock", "ListBar", "main:has(.pg-panel details[open]) .piu-dock .order:visible >> nth=0"),

@@ -1262,7 +1262,11 @@ else
         _cards.Clear();
         _cards.AddRange(draw.Cards
             .Where(c => charts.ContainsKey(c.ChartId))
-            .Select(c => new CardVm { PullId = c.PullId, Chart = charts[c.ChartId], Order = c.Order, State = c.State }));
+            .Select(c => new CardVm
+            {
+                PullId = c.PullId, Chart = charts[c.ChartId], Order = c.Order,
+                State = c.State.IsVetoed() ? DrawCardState.Vetoed : c.State
+            }));
     }
 
     private async Task Randomize()

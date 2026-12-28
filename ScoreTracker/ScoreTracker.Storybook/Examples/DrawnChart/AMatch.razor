@@ -1,0 +1,20 @@
+<div class="pg-match">
+    <Segmented T="ChartFate" Label="What a press does" Items="_marks" @bind-Value="_mark" Block="true" />
+    <ol class="pg-draw" aria-label="The charts">
+        @foreach (var card in _cards)
+        {
+            <DrawnChart @key="card" Chart="card" Mix="Mix" Fate="_fates.GetValueOrDefault(card)" OnPress="() => Press(card)" />
+        }
+    </ol>
+</div>
+
+@code {
+    private static readonly Choice<ChartFate>[] _marks = [new(ChartFate.Protected, "Protect") { Icon = IconName.Protect }, new(ChartFate.Vetoed, "Veto") { Icon = IconName.Close }];
+
+    private readonly Chart[] _cards = [SampleDraw.GoodNight, SampleDraw.Paradoxx, SampleDraw.IoliteSky, SampleDraw.SpookyMacaron];
+    private readonly Dictionary<Chart, ChartFate> _fates = new() { [SampleDraw.GoodNight] = ChartFate.Protected, [SampleDraw.Paradoxx] = ChartFate.Vetoed };
+
+    private ChartFate _mark = ChartFate.Vetoed;
+
+    private void Press(Chart card) => _fates[card] = _fates.GetValueOrDefault(card) == _mark ? ChartFate.Open : _mark;
+}

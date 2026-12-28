@@ -1,7 +1,7 @@
-<RecapSheet Name="sh-rise">
+<RecapSheet Name="@Sheet">
     <div class="@(_lists.Count > 0 ? "pg" : "pg solo")">
         <div class="su">
-            <h2 id="t-sh-rise" data-fit="1"><Say Text="@L["You on Rise"]" /></h2>
+            <h2 id="t-@Sheet" data-fit="1"><Say Text="@L["You on Rise"]" /></h2>
             @if (_versus is { } versus)
             {
                 <div class="ta">
@@ -53,12 +53,12 @@
         <div class="ls">
             @foreach (var list in _lists)
             {
-                <section>
+                <section data-list>
                     <h3><Say Text="@list.Heading.Text" With="list.Heading.With" /></h3>
                     <ul>
-                        @foreach (var played in list.Charts)
+                        @foreach (var (played, isTheFirstOfTheRest) in list.Charts.Select((played, i) => (played, i == list.Short)))
                         {
-                            <li>
+                            <li tabindex="@(isTheFirstOfTheRest ? -1 : null)" data-came="@isTheFirstOfTheRest">
                                 <SongPicture Of="played.Chart" WithItsBall="true" />
                                 <div>
                                     <p style="--w:@Invariant($"{WidestWordOf(played.Chart):0.0}")"><Say Text="{0}" With="[SaidValue.InANarrowPlace(played.Chart, false)]" /></p>
@@ -83,7 +83,7 @@
                     </ul>
                     @if (list.More > 0)
                     {
-                        <p class="mo"><Say Text="@L["Things: and {0} more"]" With="[list.More]" Plainly="true" /></p>
+                        <AndMore Count="list.More" Page="@Sheet" Class="mo" Text="@L["Things: and {0} more"]" />
                     }
                 </section>
             }
@@ -103,9 +103,11 @@
 </RecapSheet>
 
 @code {
-    private const int ChartsInAList = 24;
+    public const string Sheet = "sh-rise";
 
-    private readonly List<(Sentence Heading, IReadOnlyList<Played> Charts, int More)> _lists = new();
+    private const int ChartsInAShortList = 24;
+
+    private readonly List<(Sentence Heading, IReadOnlyList<Played> Charts, int Short, int More)> _lists = new();
     private bool _feetWon;
     private Played? _first;
     private Chart? _hardest;
@@ -113,6 +115,8 @@
     private BothWays? _versus;
 
     [Parameter] [EditorRequired] public RiseSlide Slide { get; set; } = null!;
+
+    private int ChartsInAList => Recap.IsWhole ? int.MaxValue : ChartsInAShortList;
 
     protected override void OnParametersSet()
     {
@@ -162,7 +166,7 @@
     private void List(Sentence heading, IEnumerable<Played> charts, int all, int told)
     {
         var listed = charts.ToArray();
-        if (listed.Length > 0) _lists.Add((heading, listed, all - told));
+        if (listed.Length > 0) _lists.Add((heading, listed, ChartsInAShortList - (told - listed.Length), all - told));
     }
 
     private static double WidestWordOf(Chart chart)

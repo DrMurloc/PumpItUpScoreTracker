@@ -1,7 +1,7 @@
-<RecapSheet Name="sh-year">
+<RecapSheet Name="@Sheet">
     <div class="book">
         <div>
-            <h2 id="t-sh-year" data-fit="2"><Label Text="@RecapWords.Typeset(L.NameOf(_kind))" Skin="GlyphSkin.Ink" /></h2>
+            <h2 id="t-@Sheet" data-fit="2"><Label Text="@RecapWords.Typeset(L.NameOf(_kind))" Skin="GlyphSkin.Ink" /></h2>
             <div class="what"><Emblem Of="SignArt.KindsOfYear[_kind]" Skin="SignSkin.Ink" /><p class="means"><Say Text="@L.MeaningOf(_kind)" /></p></div>
             <p class="how"><Say Text="@L["*{0}* of {1} players had this kind of year."]" With="[_players, _all]" Plainly="true" /></p>
             <svg class="all" viewBox="0 0 @Strokes.N(PlayersInARow * 10 + _lean) @_high" aria-hidden="true">
@@ -12,22 +12,16 @@
                     }
                 </g>
             </svg>
-            @if (_named.Count > 0)
+            @if (_who.Known.Count > 0)
             {
                 @if (Recap.IsYours)
                 {
                     <h3><Say Text="@(Slide.Known.Count == 1 ? L["You know one of them"] : L["You know {0} of them"])"
                              With="[SaidValue.Few(Slide.Known.Count)]" Plainly="true" /></h3>
                 }
-                <div class="mates">
-                    @foreach (var person in _named)
-                    {
-                        <PersonDoor Of="person" Class="mate"><Face Of="person" /><span><PersonName Of="person" /></span></PersonDoor>
-                    }
-                    @if (_more > 0)
-                    {
-                        <span class="rest"><Say Text="@L["and {0} more"]" With="[_more]" Plainly="true" /></span>
-                    }
+                <div data-list>
+                    @Mates(_who.Known)
+                    <EverybodyElse Of="_who" Page="@Sheet" Names="Mates" />
                 </div>
             }
         </div>
@@ -46,18 +40,18 @@
 </RecapSheet>
 
 @code {
+    public const string Sheet = "sh-year";
+
     private const int PlayersInARow = 48;
-    private const int NamesAtMost = 9;
 
     private readonly List<(KindOfYear2026 Kind, string Path)> _everybody = new();
     private int _all;
     private int _high;
     private KindOfYear2026 _kind;
     private double _lean;
-    private int _more;
     private int _most;
-    private IReadOnlyList<RecapPerson> _named = Array.Empty<RecapPerson>();
     private int _players;
+    private WhoHasIt _who = null!;
 
     [Parameter] [EditorRequired] public YearSlide Slide { get; set; } = null!;
 
@@ -69,8 +63,7 @@
         _most = Math.Max(1, Slide.Players.Values.DefaultIfEmpty().Max());
         _high = (int)Math.Ceiling(_all / (double)PlayersInARow) * 12;
         _lean = _high * Strokes.Slant;
-        _named = Slide.Known.Select(Recap.PersonOf).OfType<RecapPerson>().Take(NamesAtMost).ToArray();
-        _more = (Recap.IsYours ? Slide.Known.Count : _players - 1) - _named.Count;
+        _who = WhoHasIt.Of(Recap, Recap.Things.Of(_kind) with { IsYours = true }, Slide.Known);
 
         _everybody.Clear();
         var from = 0;
@@ -81,6 +74,16 @@
             from = to;
         }
     }
+
+    private static RenderFragment Mates(IReadOnlyList<RecapPerson> people) => __builder =>
+    {
+        <div class="mates">
+            @foreach (var person in people)
+            {
+                <PersonDoor Of="person" Class="mate"><Face Of="person" /><span><PersonName Of="person" /></span></PersonDoor>
+            }
+        </div>
+    };
 
     private static string RowsOf(int from, int to)
     {

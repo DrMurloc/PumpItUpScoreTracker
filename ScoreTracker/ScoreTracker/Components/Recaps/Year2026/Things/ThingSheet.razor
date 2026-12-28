@@ -7,65 +7,49 @@
             <em><Say Text="@L.MeaningOf(Of)" /></em>
             <div class="ct"><NumberArt Text="@Recap.Words.Count(Of.Holders)" Skin="@(Of.IsYours ? NumberArt.Dark : NumberArt.Ink)" /><span><Say Text="@_of.Text" With="_of.With" /></span></div>
         </div>
-        @if (_others.Count + (Of.IsYours ? 1 : 0) > 1)
+        @if (_who.Known.Count + _who.EverybodyElse.Count + (Of.IsYours ? 1 : 0) > 1)
         {
-            <div class="pp">
+            <div class="pp" data-list>
                 @if (Of.IsYours)
                 {
-                    <div class="@(_others.Count < Few ? "few" : null)">@Row(Recap.Player)</div>
+                    <div class="@(_who.Known.Count < Few ? "few" : null)">@Row(Recap.Player)</div>
                 }
-                @if (Recap.IsYours && _others.Count > 1)
+                @if (WhomTheyKnow is { } known)
                 {
-                    <h3><Say Text="@L["You know {0} of them."]" With="[_others.Count]" /></h3>
+                    <h3><Say Text="@known" With="[_who.Known.Count]" /></h3>
                 }
                 else if (!Of.IsYours)
                 {
                     <h3 aria-hidden="true"></h3>
                 }
-                @if (_others.Any(person => _lines.ContainsKey(person.Id)))
+                @if (_who.Known.Count > 0)
                 {
-                    <div class="@(_others.Count < Few ? "few" : "rows")">
-                        @foreach (var person in _others)
-                        {
-                            @Row(person)
-                        }
-                    </div>
+                    @Rows(_who.Known, _who.Known.Count < Few)
                 }
-                else
-                {
-                    <div class="@(_others.Count < Few ? "few" : "two")" data-copy="@string.Join(' ', _others.Select(person => PersonInARow.PartOf(Recap, person)))"></div>
-                }
-                @TheRest()
+                @TheRest(1)
             </div>
         }
-        else if (Of.IsYours || _others.Count > 0)
+        else if (Of.IsYours || _who.Known.Count > 0)
         {
-            <div class="pp alone">
-                @Row(Of.IsYours ? Recap.Player : _others[0])
-                @if (Of.IsYours && Recap.IsYours && _more > 0)
+            <div class="pp alone" data-list>
+                @Row(Of.IsYours ? Recap.Player : _who.Known[0])
+                @if (Of.IsYours && _who.More > 0 && WhomTheyKnow is { } known)
                 {
-                    <p class="and"><Say Text="@L["Nobody else you know. Yet."]" /></p>
-                    @Crowd()
+                    <p class="and"><Say Text="@known" /></p>
                 }
-                else
-                {
-                    @TheRest()
-                }
+                @TheRest(1)
             </div>
         }
         else
         {
-            <div class="pp nobody">
+            <div class="pp nobody" data-list>
                 <h3 aria-hidden="@(Recap.IsYours ? null : "true")">
-                    @if (Recap.IsYours)
+                    @if (WhomTheyKnow is { } known)
                     {
-                        <Say Text="@L["Nobody you know. Yet."]" />
+                        <Say Text="@known" />
                     }
                 </h3>
-                @if (Of.Holders > 0)
-                {
-                    <FromAfar People="Of.Holders" As="Of.Type" Wide="WidthOfOneAmong(Of.Holders) * 1.25" />
-                }
+                @TheRest(1.25)
             </div>
         }
     </div>
@@ -73,28 +57,55 @@
 
 @code {
     private const int Few = 6;
-    private const int CountedInsteadOfDrawn = 200;
 
-    private int _more;
+    private IReadOnlyDictionary<Guid, IReadOnlyList<Sentence>> _lines = new Dictionary<Guid, IReadOnlyList<Sentence>>();
     private Sentence _name = null!;
     private Sentence _of = null!;
-    private IReadOnlyDictionary<Guid, IReadOnlyList<Sentence>> _lines = new Dictionary<Guid, IReadOnlyList<Sentence>>();
-    private IReadOnlyList<RecapPerson> _others = Array.Empty<RecapPerson>();
+    private WhoHasIt _who = null!;
 
     [Parameter] [EditorRequired] public Thing Of { get; set; } = null!;
 
-    [Parameter] public Proof? WhatYouDid { get; set; }
+    private string? WhomTheyKnow => !Recap.IsYours ? null : _who.Known.Count switch
+    {
+        0 => Of.IsYours ? L["Nobody else you know. Yet."] : L["Nobody you know. Yet."],
+        1 => null,
+        _ => L["You know {0} of them."]
+    };
 
     protected override void OnParametersSet()
     {
         _name = L.NameOf(Of, Recap.Player);
         _of = L.OutOf(Of);
-        _others = Recap.KnownWith(Of).Where(person => person != Recap.Player).ToArray();
-        _more = Math.Max(0, Of.Holders - _others.Count - (Of.IsYours ? 1 : 0));
-        _lines = _others.Append(Recap.Player)
-            .Select(person => (person.Id, Line: L.LineOf((person == Recap.Player ? WhatYouDid : null) ?? Recap.WhatTheyDid(person, Of), Recap)))
+        _who = WhoHasIt.Of(Recap, Of);
+        _lines = _who.Known.Concat(_who.EverybodyElse).Append(Recap.Player)
+            .Select(person => (person.Id, Line: L.LineOf((person == Recap.Player ? Recap.WhatYouDid(Of) : null) ?? Recap.WhatTheyDid(person, Of), Recap)))
             .Where(told => told.Line != null).ToDictionary(told => told.Id, told => told.Line!);
     }
+
+    private RenderFragment TheRest(double bigger) => __builder =>
+    {
+        <EverybodyElse Of="_who" Page="@ThingDoor.AddressOf(Of)" Text="@(_who.Known.Count == 0 && !Of.IsYours ? L["Who has it"] : null)">
+            <Names Context="people">@Rows(people, false)</Names>
+            <Crowd Context="people"><FromAfar People="people" As="Of.Type" Wide="WidthOfOneAmong(people) * bigger" /></Crowd>
+        </EverybodyElse>
+    };
+
+    private RenderFragment Rows(IReadOnlyList<RecapPerson> people, bool areBig) => __builder =>
+    {
+        if (people.Any(person => _lines.ContainsKey(person.Id)))
+        {
+            <div class="@(areBig ? "few" : "rows")">
+                @foreach (var person in people)
+                {
+                    @Row(person)
+                }
+            </div>
+        }
+        else
+        {
+            <div class="@(areBig ? "few" : "two")" data-copy="@string.Join(' ', people.Select(person => PersonInARow.PartOf(Recap, person)))"></div>
+        }
+    };
 
     private RenderFragment Row(RecapPerson person) => __builder =>
     {
@@ -104,23 +115,6 @@
                 <p><Say Sentences="line" /></p>
             }
         </div>
-    };
-
-    private RenderFragment TheRest() => __builder =>
-    {
-        if (_more > 0)
-        {
-            <p class="and"><Say Text="@L["and {0} more"]" With="[_more]" /></p>
-            @Crowd()
-        }
-    };
-
-    private RenderFragment Crowd() => __builder =>
-    {
-        if (_more is > 0 and <= CountedInsteadOfDrawn)
-        {
-            <FromAfar People="_more" As="Of.Type" Wide="WidthOfOneAmong(_more)" />
-        }
     };
 
     private static double WidthOfOneAmong(int people)

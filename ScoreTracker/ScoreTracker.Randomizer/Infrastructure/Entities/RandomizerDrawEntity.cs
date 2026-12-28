@@ -16,5 +16,11 @@ namespace ScoreTracker.Randomizer.Infrastructure.Entities
         [Required] public string Mix { get; set; } = "Phoenix";
         public DateTimeOffset CreatedAt { get; set; }
         public DateTimeOffset UpdatedAt { get; set; }
+
+        public string? Plan { get; set; }
+
+        [MaxLength(250)] public string? WhosPlaying { get; set; }
+
+        public DateTimeOffset? DoneAt { get; set; }
     }
 }

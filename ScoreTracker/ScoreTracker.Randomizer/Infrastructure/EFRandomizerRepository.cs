@@ -43,6 +43,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             {
                 entity.Json = JsonSerializer.Serialize(settings);
                 entity.Mix = mix.ToString();
+                entity.Plan = null;
             }
 
             await database.SaveChangesAsync(cancellationToken);
@@ -80,6 +81,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             {
                 entity.Json = JsonSerializer.Serialize(settings);
                 entity.Mix = mix.ToString();
+                entity.Plan = null;
             }
 
             await database.SaveChangesAsync(cancellationToken);
@@ -119,7 +121,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var userId = currentUser.User.Id;
             return (await database.Set<UserRandomSettingsEntity>().Where(u => u.UserId == userId).ToArrayAsync(cancellationToken))
-                .Select(ToRecord);
+                .Select(e => ToRecord(e.Name, e.Json, e.Mix, e.Plan));
         }
 
         public async Task<IEnumerable<SavedRandomizerSettings>> Handle(GetTournamentRandomSettingsQuery request,
@@ -129,9 +131,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             return (await database.Set<TournamentRandomSettingsEntity>()
                     .Where(t => t.TournamentId == request.TournamentId)
                     .ToArrayAsync(cancellationToken))
-                .Select(t => new SavedRandomizerSettings(t.Name,
-                    JsonSerializer.Deserialize<RandomSettings>(t.Json, jsonOptions.Value) ?? new RandomSettings(),
-                    ParseMix(t.Mix)));
+                .Select(t => ToRecord(t.Name, t.Json, t.Mix, t.Plan));
         }
 
         public async Task<SavedRandomizerSettings?> Handle(GetSharedSettingsQuery request,
@@ -140,14 +140,14 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var entity = await database.Set<UserRandomSettingsEntity>()
                 .FirstOrDefaultAsync(u => u.ShareToken == request.ShareToken, cancellationToken);
-            return entity == null ? null : ToRecord(entity);
+            return entity == null ? null : ToRecord(entity.Name, entity.Json, entity.Mix, entity.Plan);
         }
 
-        private SavedRandomizerSettings ToRecord(UserRandomSettingsEntity entity)
+        private SavedRandomizerSettings ToRecord(string name, string json, string mix, string? plan)
         {
-            return new SavedRandomizerSettings(entity.Name,
-                JsonSerializer.Deserialize<RandomSettings>(entity.Json, jsonOptions.Value) ?? new RandomSettings(),
-                ParseMix(entity.Mix));
+            var settings = JsonSerializer.Deserialize<RandomSettings>(json, jsonOptions.Value) ?? new RandomSettings();
+            return new SavedRandomizerSettings(name, settings, ParseMix(mix),
+                plan == null ? OldSettings.ToPlan(settings) : PlanJson.Read(plan));
         }
 
         private static MixEnum ParseMix(string mix)

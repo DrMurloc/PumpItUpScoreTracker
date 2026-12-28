@@ -35,6 +35,7 @@ public sealed class GetRecapHandlerTests
 
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly Mock<IBus> _bus = new();
+    private readonly Mock<IOfficialPlacementReader> _boards = new();
     private readonly Mock<ICommunityReader> _communities = new();
     private readonly List<ReadableCommunity> _readable = [new(Crew, "Example Crew", false)];
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
@@ -121,11 +122,12 @@ public sealed class GetRecapHandlerTests
         _currentUser.SetupGet(c => c.User).Returns(new UserBuilder().WithId(userId).Build());
     }
 
-    private Task<SeenRecap?> Open(string edition = "2026")
+    private Task<SeenRecap?> Open(string edition = "2026", bool withEverybody = false, bool withTheNamesInFirst = false)
     {
-        return new GetRecapHandler(_users.Object, _visibility.Object, _communities.Object, _currentUser.Object,
+        return new GetRecapHandler(_users.Object, _visibility.Object, _communities.Object, _boards.Object, _currentUser.Object,
                 _recaps.Object, new EverybodysSummaries(_recaps.Object, _cache), NobodysScoresAreRead, _bus.Object, FakeDateTime.At(_now).Object)
-            .Handle(new GetRecapQuery(edition, PlayerOne), CancellationToken.None);
+            .Handle(new GetRecapQuery(edition, PlayerOne) { WithEverybody = withEverybody, WithTheNamesInFirst = withTheNamesInFirst },
+                CancellationToken.None);
     }
 
     [Theory]
@@ -389,6 +391,96 @@ public sealed class GetRecapHandlerTests
         Assert.DoesNotContain(one, recap!.Summaries.Keys);
         Assert.DoesNotContain(one, recap.People.Keys);
         _recaps.Verify(r => r.GetSummaries("2026", null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "DECK-010")]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "DECK-030")]
+    [Trait("Verifies", "Y26FLAG-005")]
+    public async Task TheRestOfAListIsEverybodyWithARecapWhomTheViewerMaySeeWhetherThePlayerKnowsThemOrNot(bool isAskedFor)
+    {
+        var (known, stranger, mate, hidden, secondAccount) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var secret = Guid.NewGuid();
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckOf((Crew, [known])));
+        GivenPeople(Somebody(known, true), Somebody(stranger, true), Somebody(mate, false), Somebody(hidden, false), Somebody(secondAccount, true));
+        TheVisitorKnows(mate);
+        _recaps.Setup(r => r.GetSummaries("2026", null, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, RecapSummary>
+        {
+            [PlayerOne] = Having(), [known] = Having((Achievement2026.TacoCat, null)), [mate] = Having((Achievement2026.TacoCat, null)),
+            [stranger] = Having((Achievement2026.TacoCat, null), (Achievement2026.TheLastStand, [secret])),
+            [hidden] = Having((Achievement2026.TacoCat, null)), [secondAccount] = new(true)
+        });
+
+        var recap = (await Open(withEverybody: isAskedFor))!;
+
+        Assert.Equal(isAskedFor ? [PlayerOne, known, stranger, mate] : new[] { PlayerOne, known }.ToHashSet(), recap.People.Keys.ToHashSet());
+        Assert.Equal(recap.People.Keys.ToHashSet(), recap.Summaries.Keys.ToHashSet());
+        if (isAskedFor) Assert.Equal([Achievement2026.TacoCat], recap.Summaries[stranger].Achievements.Keys);
+        Assert.Equal([known], recap.Deck!.Known());
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    [Trait("Verifies", "DECK-014")]
+    public async Task TheRestOfAFirstPlaceComesFromTheOfficialBoardWithoutSayingWhoHasAnAccountHere()
+    {
+        var (chart, seen, hidden) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(Deck with
+        {
+            InTheWorld = new InTheWorld([new PlaceOnAChart(1, chart), new PlaceOnAChart(4, Guid.NewGuid())]) { OthersInFirst = 4, InFirstToo = [seen, hidden] }
+        });
+        GivenPeople(Somebody(seen, true), Somebody(hidden, false));
+        var picture = new Uri("https://example.com/zeta.png");
+        _boards.Setup(b => b.GetNamesInFirstWith(MixEnum.Phoenix2, chart, RecapEditions.Year2026.From, RecapEditions.Year2026.Until, 100, PlayerOne,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new("ZETA#4321", picture, null), new("PLAYERONE#1111", null, PlayerOne), new("SEEN#2222", null, seen),
+                new("beta#1234", null, hidden), new("ALPHA", null, null)]);
+
+        var recap = (await Open(withTheNamesInFirst: true))!;
+
+        Assert.Equal([RecapPerson.OnABoard("ALPHA", null), RecapPerson.OnABoard("beta", null), RecapPerson.OnABoard("ZETA", picture)], recap.NamesInFirst);
+        Assert.All(recap.NamesInFirst, name => Assert.Equal(Guid.Empty, name.Id));
+        Assert.Empty((await Open())!.NamesInFirst);
+        _boards.Verify(b => b.GetNamesInFirstWith(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(),
+            It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-020")]
+    public async Task ABoardWeekThatCameAfterTheRecapWasWorkedOutIsNotReadForItsFirstPlace()
+    {
+        GivenPlayerOne(isPublic: true);
+        var workedOutAt = RecapEditions.Year2026.Until.AddDays(-9);
+        _recaps.Setup(r => r.Get("2026", PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync(new KeptRecap(new RecapSummary(false),
+            Deck with { InTheWorld = new InTheWorld([new PlaceOnAChart(1, Guid.NewGuid())]) { OthersInFirst = 4 } }, new RecapShared(1), workedOutAt, true));
+        _boards.Setup(b => b.GetNamesInFirstWith(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(),
+            It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+
+        await Open(withTheNamesInFirst: true);
+
+        _boards.Verify(b => b.GetNamesInFirstWith(It.IsAny<MixEnum>(), It.IsAny<Guid>(), RecapEditions.Year2026.From, workedOutAt,
+            It.IsAny<int>(), PlayerOne, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(1, null)]
+    [InlineData(8, null)]
+    [Trait("Verifies", "Y26-020")]
+    public async Task WithoutAnybodyElseInFirstNoBoardIsRead(int place, int? others)
+    {
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(Deck with { InTheWorld = new InTheWorld([new PlaceOnAChart(place, Guid.NewGuid())]) { OthersInFirst = others } });
+
+        Assert.Empty((await Open(withTheNamesInFirst: true))!.NamesInFirst);
+        GivenTheDeck(Deck);
+        Assert.Empty((await Open(withTheNamesInFirst: true))!.NamesInFirst);
+        _boards.VerifyNoOtherCalls();
     }
 
     [Fact]

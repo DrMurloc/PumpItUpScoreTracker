@@ -1,6 +1,6 @@
-<RecapSheet Name="sh-type">
+<RecapSheet Name="@Sheet">
     <div class="bk">
-        <h2 id="t-sh-type" data-fit="2"><Label Text="@L.NameOf(Slide.Type)" /></h2>
+        <h2 id="t-@Sheet" data-fit="2"><Label Text="@L.NameOf(Slide.Type)" /></h2>
         <div class="@(Slide.Habits.Count > 1 ? "why" : "why one")">
             <h3><Say Text="@L["Why you"]" /></h3>
             @foreach (var habit in Slide.Habits)
@@ -12,20 +12,12 @@
                 <NoHabitBehindTheType Played="played" Type="Slide.Type" Others="_types.Where(type => type != Slide.Type).ToArray()" />
             }
         </div>
-        @if (_named.Count > 0)
+        @if (_who.Known.Count > 0)
         {
-            <div class="too">
+            <div class="too" data-list>
                 <h3><Say Text="@_heading.Text" With="_heading.With" Plainly="true" /></h3>
-                <ul class="@_room">
-                    @foreach (var person in _named)
-                    {
-                        <li><PersonDoor Of="person" Class="mate"><Figure As="Poses.Of(Slide.Type)" Of="person" /><PersonName Of="person" /></PersonDoor></li>
-                    }
-                    @if (_more > 0)
-                    {
-                        <li class="and"><Say Text="@L["and {0} more"]" With="[_more]" Plainly="true" /></li>
-                    }
-                </ul>
+                @Stand(_who.Known)
+                <EverybodyElse Of="_who" Page="@Sheet" Names="Stand" />
             </div>
         }
         <div class="all">
@@ -45,16 +37,15 @@
 </RecapSheet>
 
 @code {
-    private const int NamesAtMost = 12;
+    public const string Sheet = "sh-type";
+
     private const int ALongWord = 9;
     private const int AVeryLongWord = 11;
 
     private Sentence _heading = null!;
-    private int _more;
     private int _most;
-    private IReadOnlyList<RecapPerson> _named = Array.Empty<RecapPerson>();
-    private string? _room;
     private IReadOnlyList<PlayerType2026> _types = Array.Empty<PlayerType2026>();
+    private WhoHasIt _who = null!;
 
     [Parameter] [EditorRequired] public TypeSlide Slide { get; set; } = null!;
 
@@ -62,20 +53,32 @@
     {
         _types = Slide.EveryType().OrderByDescending(type => Slide.Players.GetValueOrDefault(type)).ToArray();
         _most = Math.Max(1, Slide.Players.GetValueOrDefault(_types[0]));
-        _named = Slide.Known.Select(Recap.PersonOf).OfType<RecapPerson>().Take(NamesAtMost).ToArray();
-        _more = (Recap.IsYours ? Slide.Known.Count : Slide.Players.GetValueOrDefault(Slide.Type) - 1) - _named.Count;
+        _who = WhoHasIt.Of(Recap, Recap.Things.Of(Slide.Type) with { IsYours = true }, Slide.Known);
         _heading = (Recap.IsYours, Slide.Known.Count) switch
         {
             (true, 1) => new Sentence(L["You know one of them."]),
             (true, var known) => new Sentence(L["You know {0} of them."], known),
             _ => new Sentence(L["You're not the only one."])
         };
-        _room = _named.SelectMany(person => person.Name.Split((char[]?)null))
-                .Select(word => word.EnumerateRunes().Count()).DefaultIfEmpty().Max() switch
+    }
+
+    private RenderFragment Stand(IReadOnlyList<RecapPerson> people) => __builder =>
+    {
+        <ul class="@RoomFor(people)">
+            @foreach (var person in people)
             {
-                > AVeryLongWord => "wide wider",
-                > ALongWord => "wide",
-                _ => null
-            };
+                <li><PersonDoor Of="person" Class="mate"><Figure As="Poses.Of(Slide.Type)" Of="person" /><PersonName Of="person" /></PersonDoor></li>
+            }
+        </ul>
+    };
+
+    private static string? RoomFor(IEnumerable<RecapPerson> people)
+    {
+        return people.SelectMany(person => person.Name.Split((char[]?)null)).Max(word => word.EnumerateRunes().Count()) switch
+        {
+            > AVeryLongWord => "wide wider",
+            > ALongWord => "wide",
+            _ => null
+        };
     }
 }

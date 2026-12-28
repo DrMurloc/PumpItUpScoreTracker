@@ -1,6 +1,8 @@
 using System.Globalization;
-using MediatR;
-using ScoreTracker.Communities.Contracts.Messages;
+using MediatR;
+
+using ScoreTracker.Communities.Contracts.Messages;
+
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Contracts;
@@ -19,6 +21,7 @@ using ScoreTracker.Domain.Services;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
+using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -38,19 +41,22 @@ namespace ScoreTracker.Communities.Application
         private readonly IDiscordFeedSubscriptionRepository _feeds;
         private readonly CommunityFinder _finder;
         private readonly ILocalizedTextAccessor _localizer;
-        private readonly IMediator _mediator;
+        private readonly IMediator _mediator;
+
         private readonly IDiscordRoleRepository _roleConfiguration;
         private readonly IDiscordRoleService _discordRoles;
         private readonly IDateTimeOffsetAccessor _dateTime;
         private readonly IBus _bus;
         private readonly ILogger<BotCommandSaga> _logger;
+        private readonly IFeatureToggleReader _toggles;
 
         public BotCommandSaga(IBotClient bot, ICommunityRepository communities,
             IDiscordFeedSubscriptionRepository feeds, IMediator mediator, ICurrentUserAccessor currentUser,
             ILocalizedTextAccessor localizer, IDiscordRoleRepository roleConfiguration,
             IDiscordRoleService discordRoles, IDateTimeOffsetAccessor dateTime, IBus bus,
-            ILogger<BotCommandSaga> logger, CommunityFinder finder)
+            ILogger<BotCommandSaga> logger, CommunityFinder finder, IFeatureToggleReader toggles)
         {
+            _toggles = toggles;
             _finder = finder;
             _roleConfiguration = roleConfiguration;
             _discordRoles = discordRoles;
@@ -508,20 +514,33 @@ namespace ScoreTracker.Communities.Application
         {
             if (user == null) return LinkNudge();
 
-            var saved = (await _mediator.Send(new GetRandomSettingsQuery(), cancellationToken))
-                .FirstOrDefault(s => string.Equals((string)s.SettingsName, presetName, StringComparison.OrdinalIgnoreCase));
+            var dealsPlans = _toggles.IsOnFor(FeatureToggle.Randomizer, user);
+            var presets = (await _mediator.Send(new GetRandomSettingsQuery(), cancellationToken)).ToArray();
+            var saved = dealsPlans
+                ? PresetNames.Find(presets, presetName)
+                : presets.FirstOrDefault(s => string.Equals((string)s.SettingsName, presetName, StringComparison.OrdinalIgnoreCase));
             if (saved == null)
                 return new BotReply(Text: _localizer.Get(culture,
                     "You don't have a saved preset called \"{0}\".", presetName));
 
-            var drawn = (await _mediator.Send(new DrawRandomChartsQuery(saved.Settings, saved.Mix), cancellationToken))
-                .ToList();
+            var drawn = dealsPlans
+                ? await DealPlan(saved, cancellationToken)
+                : (await _mediator.Send(new DrawRandomChartsQuery(saved.Settings, saved.Mix), cancellationToken)).ToList();
             if (drawn.Count == 0)
                 return new BotReply(Text: _localizer.Get(culture,
                     "\"{0}\" didn't match any charts right now.", presetName));
             return await DrawCard(drawn, saved.Mix,
                 _localizer.Get(culture, "Drew {0} — {1}", drawn.Count, (string)saved.SettingsName),
                 _localizer.Get(culture, "Your saved randomizer settings"), culture, cancellationToken);
+        }
+
+        private async Task<IReadOnlyList<Chart>> DealPlan(SavedRandomizerSettings preset,
+            CancellationToken cancellationToken)
+        {
+            if (preset.Plan == null) return [];
+            var draw = await _mediator.Send(new DealDrawQuery(new OpenDraw(preset.Mix, preset.Plan, [])), cancellationToken);
+            var charts = (await _mediator.Send(new GetChartsQuery(preset.Mix), cancellationToken)).ToDictionary(c => c.Id);
+            return draw.Cards.Select(card => charts[card.ChartId]).ToArray();
         }
 
         private async Task<BotReply> DrawCard(IReadOnlyList<Chart> charts, MixEnum mix, string title, string subtitle,
@@ -609,12 +628,12 @@ namespace ScoreTracker.Communities.Application
 
             var partial = request.PartialValue?.Trim() ?? string.Empty;
             var saved = await _mediator.Send(new GetRandomSettingsQuery(), cancellationToken);
-            return saved.Select(s => (string)s.SettingsName)
-                .Where(name => partial.Length == 0 || name.Contains(partial, StringComparison.OrdinalIgnoreCase))
-                .OrderBy(name => name)
-                .Take(25)
-                .Select(name => new BotOptionChoice(name, name))
-                .ToArray();
+            var names = _toggles.IsOnFor(FeatureToggle.Randomizer, user)
+                ? PresetNames.Offer(saved.ToArray(), partial)
+                : saved.Select(s => (string)s.SettingsName)
+                    .Where(name => partial.Length == 0 || name.Contains(partial, StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(name => name);
+            return names.Take(25).Select(name => new BotOptionChoice(name, name)).ToArray();
         }
 
         private async Task<BotReply> ChartLookup(BotInteraction interaction, string? culture,

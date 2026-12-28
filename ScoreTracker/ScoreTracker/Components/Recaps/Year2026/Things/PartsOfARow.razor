@@ -1,0 +1,12 @@
+@foreach (var person in Of)
+{
+    <template data-part="@PersonInARow.PartOf(Recap, person)"><PersonInARow Of="person" /></template>
+}
+@foreach (var (part, type, from) in FromAfar.Parts())
+{
+    <template data-part="@part"><Crowd Of="type" Count="1" From="from" /></template>
+}
+
+@code {
+    [Parameter] [EditorRequired] public IEnumerable<RecapPerson> Of { get; set; } = null!;
+}

@@ -22,6 +22,8 @@ public sealed record SeenRecap(Guid PlayerId, bool IsYours, IReadOnlyDictionary<
 
     public IReadOnlyDictionary<Guid, string> Communities { get; init; } = new Dictionary<Guid, string>();
 
+    public IReadOnlyList<RecapPerson> NamesInFirst { get; init; } = Array.Empty<RecapPerson>();
+
     public SeenRecap ForAStranger()
     {
         return this with

@@ -77,15 +77,25 @@ internal sealed partial class PqlValues
         return _exact.ContainsKey(PqlText.Same(said));
     }
 
+    public string? FindExact(string said)
+    {
+        return _exact.GetValueOrDefault(PqlText.Same(said));
+    }
+
     public string? Find(string said)
     {
         if (_exact.TryGetValue(PqlText.Same(said), out var exact)) return exact;
         return _areVersions ? VersionStartingWith(PqlText.Same(said)) : _loose.GetValueOrDefault(PqlText.Squeeze(said));
     }
 
+    public static IEnumerable<string> SpellingsOf(string value)
+    {
+        return OtherSpellings.GetValueOrDefault(value, []);
+    }
+
     private IEnumerable<string> Spellings(string value)
     {
-        if (!_areVersions) return OtherSpellings.GetValueOrDefault(value, []);
+        if (!_areVersions) return SpellingsOf(value);
         return [OtherV(PqlText.Same(value))];
     }
 

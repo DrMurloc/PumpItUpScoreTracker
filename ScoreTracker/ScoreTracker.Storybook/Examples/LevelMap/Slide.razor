@@ -1,0 +1,14 @@
+<div class="pg-map">
+    <LevelMap Mix="Mix" Folders="SampleLevels.Of(Mix)" Lit="_lit" Suggested="_isSuggested" LitChanged="Hear" />
+    <p class="pg-said">@Words</p>
+</div>
+
+@code {
+    private IReadOnlySet<Folder> _lit = SampleLevels.S(15, 18);
+    private bool _isSuggested = true;
+    private int _heard;
+
+    private string Words => _heard == 0 ? "Suggested: S15 to S18. Nobody has picked them." : $"The page has heard of it {(_heard == 1 ? "once" : $"{_heard} times")}.";
+
+    private void Hear(IReadOnlySet<Folder> lit) => (_lit, _isSuggested, _heard) = (lit, false, _heard + 1);
+}

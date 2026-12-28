@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|graph|sort|filters)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.Compiled, TimeSpan.FromSeconds(10));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|graph|sort|filters|levels)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.Compiled, TimeSpan.FromSeconds(10));
 
     private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
@@ -106,6 +106,14 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(SessionCard)] = [("Title", "Session 40", "Before sessions"), ("When", "Tue 24 Nov", "2 Mar to 8 Jun"), ("New", "40 new", "14 new"), ("Better", "1 better", "3 better"), ("Plays", "55 plays", "1 play"), ("News", "PUMBILITY +17", null), ("Meta", "Phoenix 2 import", "Phoenix 2"), ("Current", true, false), ("Off", false, true)],
         [typeof(ImportBar)] = [("Title", "20 of 35 saved", "The last import was cut short"), ("Note", null, "Everything it saved is already in."), ("Tone", Tone.Plain, Tone.Caution), ("Busy", true, false), ("Part", .49, null), ("Button", "Importing", "Import again"), ("Disabled", false, true)],
         [typeof(FolderPicker)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Value", new Folder(ChartType.Single, 21), new Folder(ChartType.HalfDouble, 12)), ("AllowAll", true, false)],
+        [typeof(LevelMap)] =
+        [
+            ("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Folders", SampleLevels.ArcadeOnly(), SampleLevels.Of(MixEnum.Rise)), ("Lit", SampleLevels.S(20, 22), SampleLevels.D(12, 13, MixEnum.Rise)), ("Suggested", true, false), ("Slim", false, true),
+            ("Others", new[] { new LevelGroup(SampleLevels.D(21, 23), 2) }, Array.Empty<LevelGroup>()), ("LeftOutBy", "Arcade only", null), ("Opens", "charts", null)
+        ],
+        [typeof(LevelSpan)] = [("Mix", MixEnum.Phoenix2, MixEnum.Rise), ("Levels", SampleLevels.S(20, 22), SampleLevels.D(12, 13, MixEnum.Rise)), ("Of", SampleLevels.Folders(MixEnum.Phoenix2), SampleLevels.Folders(MixEnum.Rise)), ("Size", ArtSize.Row, ArtSize.Tile)],
+        [typeof(DrawnChart)] = [("Chart", SampleDraw.GoodNight, SampleDraw.MilK), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Fate", ChartFate.Protected, ChartFate.Open), ("Stays", CardStay.No, CardStay.Kept), ("SteppedBack", false, true), ("Opens", null, "card"), ("Turns", 2, null)],
+        [typeof(QrCode)] = [("Address", "https://example.com/7", "https://example.com/8"), ("Label", "Code for this match", "Code for this tournament")],
         [typeof(StatPicks<string>)] = [("Label", "What lights the map", "What lights the faces"), ("Items", new Choice<string>[] { new("played", "played") { Figure = "26" }, new("titles", "titles") { Figure = "+27" } }, new Choice<string>[] { new("played", "played"), new("passes", "passes") { Figure = "+647" } }), ("Value", "titles", "played")],
         [typeof(DayBars)] = [("Days", SampleLights.Days(), SampleLights.Days(SampleStat.Titles)), ("Today", SampleLights.Today, SampleLights.Today.AddDays(1)), ("Value", 14, null), ("Earned", false, true)],
         [typeof(AskBar)] = [("Title", "You’re not on the map yet.", "Where in the United States?"), ("CanWait", true, false)],

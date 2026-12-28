@@ -1,0 +1,113 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("It’s an `<li>`, so it stands in an `<ol>`, and it’s as wide as its place there: a grid of the page says how many stand beside each other. Under 76 px the name makes way, and the sign stays.")]
+@attribute [AnswersKey("Tab", "To the chart, then to its dots.")]
+@attribute [AnswersKey("Enter", "Opens the chart, or presses the card. On the dots, opens the page’s box.")]
+@inject IStringLocalizer L
+
+<li @attributes="More" class="piu-drawn" data-look="@(IsRow ? "row" : "tile")" data-fate="@Fate.Word()" data-stays="@Stays.Word()" data-stepped="@((SteppedBack && Chart != null).When())" data-whole="@OnPress.HasDelegate.When()" data-opens="@((Opens != null).When())" data-down="@((Chart == null).When())" data-turns="@((Turns != null).When())" style="@(Turns == null ? null : $"--turn:{Turns}")">
+    @if (Chart is not { } chart)
+    {
+        @if (OnPress.HasDelegate)
+        {
+            <button type="button" class="back" aria-label="@L["Number {0}, face down. Turn it over", Number ?? 0]" @onclick="OnPress"></button>
+        }
+        else
+        {
+            <span class="back" role="img" aria-label="@L["Number {0}, face down", Number ?? 0]"></span>
+        }
+    }
+    else if (IsRow)
+    {
+        <ChartRow role="none" Item="@(new ChartItem(chart, Mix) { ShowScore = false, Note = Note, List = new InAList { IsOfADraw = true, Also = Said } })" Number="@Number?.ToString()" OnOpen="Pressed" End="AtTheEnd" />
+    }
+    else
+    {
+        <ChartTile Item="@(new ChartItem(chart, Mix) { ShowScore = false, Note = Said, List = new InAList { IsOfADraw = true } })" OnOpen="Pressed" />
+        <span class="called" aria-hidden="true">@if (Stays != CardStay.No) {@IconArt.Draw(IconName.Pin)}<span class="song" translate="no">@chart.Song.Name</span></span>
+        @Sign
+        @Dots
+    }
+</li>
+
+@code {
+    [Parameter]
+    [Says("Which one was drawn. None yet, and the card lies face down.")]
+    public Chart? Chart { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The mix it’s drawn on: whose bubble.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("`Compact` is all picture, `Table` a row. There’s nothing to say under a picture, so `Comfortable` is Compact.")]
+    public UiDensity Density { get; set; } = UiDensity.Compact;
+
+    [Parameter]
+    [Says("`Protected` has a shield and a line in the mix’s own color, `Vetoed` a cross, and is grey.")]
+    public ChartFate Fate { get; set; }
+
+    [Parameter]
+    [Says("It stays when the others are drawn again: `Kept`, or `Picked` by name. A pin, and in a row the word for it.")]
+    public CardStay Stays { get; set; }
+
+    [Parameter]
+    [Says("It no longer fits what’s asked for: pale and a little smaller, where it lies.")]
+    public bool SteppedBack { get; set; }
+
+    [Parameter]
+    [Says("Its place in the order of play. Shown in a row, read aloud while it lies face down.")]
+    public int? Number { get; set; }
+
+    [Parameter]
+    [Says("A quiet line under the name, in a row.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("The `id` of the box behind its dots, a `Popover` or a `Menu` of the page. Without it there are no dots.")]
+    public string? Opens { get; set; }
+
+    [Parameter]
+    [Says("Its turn in the deal, from 0: it turns over a tenth of a second after the one before. Without it nothing turns over, and a row never does.")]
+    public int? Turns { get; set; }
+
+    [Parameter]
+    [Says("All of it is one button, and this was pressed. Without it a press opens the chart, as on a `ChartTile`.")]
+    public EventCallback OnPress { get; set; }
+
+    [Parameter]
+    [Says("The dots were pressed. Draw the box now, under the `id` they name: it opens as it arrives.")]
+    public EventCallback OnMenu { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsRow => Density == UiDensity.Table;
+
+    private EventCallback<Chart> Pressed => OnPress.HasDelegate ? EventCallback.Factory.Create<Chart>(this, () => OnPress.InvokeAsync()) : default;
+
+    private string? FateWord => Fate switch
+    {
+        ChartFate.Protected => L["Protected"],
+        ChartFate.Vetoed => L["Vetoed"],
+        _ => null
+    };
+
+    private string? StayWord => Stays switch
+    {
+        CardStay.Kept => L["Randomizer: Kept"],
+        CardStay.Picked => L["Picked"],
+        _ => null
+    };
+
+    private string? Said => string.Join(", ", new[] { FateWord, StayWord }.OfType<string>()) is { Length: > 0 } words ? words : null;
+
+    private RenderFragment? Sign => Fate == ChartFate.Open ? null : @<span class="fate" aria-hidden="true">@IconArt.Draw(Fate == ChartFate.Protected ? IconName.Protect : IconName.Close)</span>;
+
+    private RenderFragment? Dots => Opens == null || Chart == null ? null : @<span class="dots"><IconButton Icon="IconName.More" Label="@L["Change {0}", Chart.Song.Name]" ShowsName="false" OnClick="OnMenu" popovertarget="@Opens" aria-expanded="false" /></span>;
+
+    private RenderFragment? AtTheEnd => Sign == null && Dots == null && StayWord == null ? null : @<text>@if (StayWord is { } word) {<Tag Words="@word" Icon="IconName.Pin" aria-hidden="true" />}@Sign@Dots</text>;
+}

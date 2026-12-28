@@ -1,0 +1,9 @@
+<div class="pg-foot">
+    <LevelMap Mix="Mix" Folders="SampleLevels.Of(Mix)" @bind-Lit="_lit" Slim="_isSlim" OnWhole="() => _isSlim = false" />
+    <Button Block="true" OnClick="() => _isSlim = true" Disabled="_isSlim">One row</Button>
+</div>
+
+@code {
+    private IReadOnlySet<Folder> _lit = SampleLevels.S(15, 18);
+    private bool _isSlim = true;
+}

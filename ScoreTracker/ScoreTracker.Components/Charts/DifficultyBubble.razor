@@ -61,7 +61,9 @@ else
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
-    private string? Height => Size switch
+    private string? Height => HeightOf(Size);
+
+    internal static string? HeightOf(ArtSize size) => size switch
     {
         ArtSize.Tile => "--bubble:1.5rem",
         ArtSize.Card => "--bubble:1.875rem",

@@ -1,0 +1,21 @@
+<div class="pg-write" data-map>
+    <FilterField @ref="_field" Bare="true" Label="Which charts" Ask="SampleHelp.AnswerAsync" @bind-Value="_filter" OnLook="filter => _looked = filter" Action="@(charts => $"Use {charts:N0} charts")">
+        <Along><LevelMap Mix="MixEnum.Phoenix2" Folders="SampleHelp.LeftBy(_looked ?? _filter)" Lit="Lit" Slim="true" Peeking="_looked != null" LitChanged="Write" /></Along>
+    </FilterField>
+    <LevelMap Mix="MixEnum.Phoenix2" Folders="SampleHelp.LeftBy(_looked ?? _filter)" Lit="Lit" Peeking="_looked != null" LitChanged="Write" />
+    <Button Kind="Kind.Primary" OnClick="Deal">Deal cards</Button>
+    <p class="pg-said">@_said</p>
+</div>
+
+@code {
+    private FilterField _field = null!;
+    private string _filter = "level between S20-S22 and skill = ";
+    private string? _looked;
+    private string _said = "Look at Twists in the list, or slide along the bars.";
+
+    private IReadOnlySet<Folder> Lit => SampleHelp.LevelsIn(_looked ?? _filter);
+
+    private void Write(IReadOnlySet<Folder> levels) => _filter = SampleHelp.For(levels);
+
+    private async Task Deal() => _said = await _field.RunAsync() ? $"Dealt from {_filter}." : "Nothing dealt: the field says what’s missing.";
+}

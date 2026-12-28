@@ -148,12 +148,12 @@ public sealed class RecapPeopleTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26FLAG-009")]
-    public void WhatTheyHaveAloneIsTheRarestTenAndACountOfTheRest()
+    public void AllTheyHaveBesidesIsThereTheRarestFirst()
     {
         var page = PageOf(DrawWith(new RecapSummary(false) { Badges = Enum.GetValues<Badge2026>()[..14] }, new RecapSummary(false)));
 
-        Assert.Equal(10, page.QuerySelectorAll("section li").Length);
-        Assert.Equal("and 4 more", Words(page.QuerySelector(".rest")!));
+        Assert.Equal(14, page.QuerySelectorAll("section li").Length);
+        Assert.DoesNotContain(" more", Words(page));
         Assert.Empty(page.QuerySelectorAll(".is > *"));
     }
 

@@ -17,13 +17,18 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
     private readonly Dictionary<Guid, int> _numbers = new();
     private int _ids;
 
-    public static async Task<OpenedRecap> With(IMediator mediator, RecapEdition edition, SeenRecap seen, CancellationToken cancellationToken)
+    public static async Task<OpenedRecap> With(IMediator mediator, RecapEdition edition, SeenRecap seen, CancellationToken cancellationToken,
+        string? behind = null)
     {
         var charts = new List<Chart>();
         foreach (var mix in seen.MixesOfItsCharts())
             charts.AddRange(await mediator.Send(new GetChartsQuery(mix), cancellationToken));
-        return new OpenedRecap(edition, seen, charts);
+        return new OpenedRecap(edition, seen, charts) { Behind = behind };
     }
+
+    public string? Behind { get; init; }
+
+    public bool IsWhole => Behind != null;
 
     public RecapEdition Edition { get; } = edition;
 
@@ -44,6 +49,8 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
 
     public ThingsOfTheYear Things { get; } =
         new(seen.Deck ?? Nothing, seen.Shared, seen.Summaries.GetValueOrDefault(seen.PlayerId) ?? new RecapSummary(false));
+
+    public IReadOnlyList<RecapPerson> NamesInFirst { get; } = seen.NamesInFirst;
 
     public IReadOnlyList<RecapPerson> Known { get; } =
         (seen.Deck ?? Nothing).Known().Select(seen.People.GetValueOrDefault).OfType<RecapPerson>().ToArray();
@@ -101,6 +108,11 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
             .Where(told => told.Chart != null).Select(told => ((Chart, Story)?)(told.Chart!, told.Story)).FirstOrDefault();
     }
 
+    public Proof? WhatYouDid(Thing thing)
+    {
+        return (Deck.TheWholeSet?.WhatYouDid ?? []).FirstOrDefault(proof => Things.Of(proof) == thing);
+    }
+
     public Proof? WhatTheyDid(RecapPerson person, Thing thing)
     {
         if (SummaryOf(person.Id) is not { } summary) return null;
@@ -112,6 +124,12 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
     public IEnumerable<RecapPerson> KnownWith(Thing thing)
     {
         return Known.Where(person => SummaryOf(person.Id) is { } summary && thing.IsHeldBy(summary));
+    }
+
+    public IEnumerable<RecapPerson> EverybodyWith(Thing thing)
+    {
+        return EverybodySeen.Where(person => SummaryOf(person.Id) is { } summary && thing.IsHeldBy(summary))
+            .OrderBy(person => person.Name, StringComparer.OrdinalIgnoreCase);
     }
 
     public int NumberOf(RecapPerson person)
@@ -129,6 +147,6 @@ public sealed class OpenedRecap(RecapEdition edition, SeenRecap seen, IEnumerabl
 
     public string NewId()
     {
-        return $"rc-{++_ids}";
+        return $"rc-{Behind}{++_ids}";
     }
 }

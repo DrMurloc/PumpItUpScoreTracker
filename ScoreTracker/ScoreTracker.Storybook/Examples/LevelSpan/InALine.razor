@@ -1,0 +1,9 @@
+<div class="pg-lines">
+    <p><b>3</b> from <LevelSpan Mix="Mix" Levels="SampleLevels.S(20, 22)" Of="SampleLevels.Folders(Mix)" /></p>
+    <p><b>2</b> from <LevelSpan Mix="Mix" Levels="SampleLevels.S(18, 20).And(SampleLevels.D(24, Top, Mix))" Of="SampleLevels.Folders(Mix)" /></p>
+    <p><b>4</b> from <LevelSpan Mix="Mix" Levels="SampleLevels.S(1, 26)" Of="SampleLevels.Folders(Mix)" /></p>
+</div>
+
+@code {
+    private int Top => SampleLevels.Folders(Mix).Max(folder => folder.Level) ?? 0;
+}

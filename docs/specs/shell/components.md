@@ -173,14 +173,20 @@ when the row they pressed in is gone.
 
 ### Requirement: LIB-012 What can't be taken back asks where it was pressed
 A button for something that can't be taken back MUST ask its question in its own place, naming what goes, and MUST have
-the focus on the way out. A double press MUST NOT answer it. Escape MUST close the question and nothing around it. An
-answer that was lost with the connection MUST be possible to give again once it is back.
+the focus on the way out. A press within half a second of the last one MUST NOT answer it, so that no double press does.
+Escape MUST close the question and nothing around it. An answer that was lost with the connection MUST be possible to
+give again once it is back.
 
 #### Scenario: a double press on Ban
 - **GIVEN** a row for PlayerFive with a Ban button
 - **WHEN** someone presses it twice, quickly
 - **THEN** the row asks whether to ban PlayerFive
 - **AND** nobody is banned
+
+#### Scenario: a slow double press
+- **GIVEN** a row has just asked whether to ban PlayerFive, and "Ban PlayerFive" stands where Ban stood
+- **WHEN** the second press lands on it 0.45 seconds after the first
+- **THEN** the row still asks, and nobody is banned
 
 #### Scenario: the connection goes with the answer
 - **GIVEN** a row asks whether to ban PlayerFive
@@ -256,7 +262,8 @@ a new tab when asked to, and Back undoes it.
 - **AND** the first tab is still on Daily
 
 ### Requirement: LIB-018 What is typed is never overwritten
-A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers.
+A text box MUST keep what the reader types, in the order they typed it, however slowly the server answers. The field for
+a filter alone writes in it too, and only what is finished (see CHOOSE-017).
 
 #### Scenario: a slow line
 - **GIVEN** a search box, and a server that answers after 300 milliseconds

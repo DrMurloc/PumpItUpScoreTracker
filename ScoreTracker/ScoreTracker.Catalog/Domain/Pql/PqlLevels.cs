@@ -9,6 +9,14 @@ internal static class PqlLevels
         return values.GroupBy(value => value.First.Level!.Value.Side).SelectMany(OnOneSide).ToArray();
     }
 
+    public static void Shorten(PqlCondition condition)
+    {
+        if (condition.Field.Kind != PqlKind.Level || condition.Values.Any(value => value.IsNone)) return;
+        var values = Together(condition.Values);
+        condition.Values = values;
+        if (condition.Op == PqlOp.In && values is [{ IsASpan: true }]) condition.Op = PqlOp.Between;
+    }
+
     private static IEnumerable<PqlValue> OnOneSide(IGrouping<PqlSide, PqlValue> side)
     {
         if (side.Any(value => value.IsAWholeSide)) return [new PqlValue(PqlAtom.Of(new PqlLevel(side.Key, null)))];
@@ -41,7 +49,7 @@ internal static class PqlLevels
             .Select(folder => new FilterLevel(folder.Side, folder.Number)).ToArray();
     }
 
-    private static bool IsAboutLevels(PqlNode part, PqlMix mix, PqlEngine engine)
+    public static bool IsAboutLevels(PqlNode part, PqlMix mix, PqlEngine engine)
     {
         return PqlTree.ConditionsOf(part).All(condition =>
             condition.Field == PqlFields.Level ||

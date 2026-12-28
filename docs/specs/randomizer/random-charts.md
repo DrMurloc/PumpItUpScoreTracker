@@ -10,21 +10,21 @@ claims:
 
 Charts can be drawn at random without opening the Chart Randomizer: a script or partner tool calls
 `GET api/charts/random` (v1) or `GET api/v2/charts/random`, and anyone in a Discord server with the PIU Scores bot
-runs `/piu random`. Each surface turns its own inputs into draw settings and draws once; a linked player can also
-draw from one of their saved settings by name. This spec says what each surface accepts, what it turns each input
-into, the order its checks run in and what it answers. How a draw picks charts from its settings (see DRAWSET-001), the
-saved settings themselves (see PRESET-001), who may call the API (see APIAUTH-001), the conventions every endpoint
-shares (see APICONV-001) and how a bot reply renders (see BOT-017) have their own specs. Discord carries the command
-and shows the reply; its behavior is not described here.
+runs `/piu random`. Each surface turns its own inputs into draw settings and draws once; a linked player can also draw
+from one of their presets by name, which deals the preset's plan. This spec says what each surface accepts, what it
+turns each input into, the order its checks run in and what it answers. How a draw picks charts from its settings (see
+DRAWSET-001), how a plan's cards are dealt (see DRAWPLAN-001), the presets themselves (see PRESET-001), who may call
+the API (see APIAUTH-001), the conventions every endpoint shares (see APICONV-001) and how a bot reply renders (see
+BOT-017) have their own specs. Discord carries the command and shows the reply; its behavior is not described here.
 
 ## Requirements
 
 ### Requirement: RANDAPI-001 Three ways to draw, and what each draws when not told
 `GET api/charts/random`, `GET api/v2/charts/random` and `/piu random` MUST each draw once from the charts of one mix
-(see DRAWSET-001), with repeats off, and MUST answer the charts in a random order; saved settings drawn by
-`/piu random` MUST keep the repeats and the order they were saved with (see RANDAPI-011). When the filters reach fewer
-charts than the count asked for with repeats off, the draw MUST answer every chart they reach, as DRAWSET-013 says.
-With an input left out, each surface MUST draw as the table says.
+(see DRAWSET-001), with repeats off, and MUST answer the charts in a random order; `/piu random` with a preset MUST
+draw as RANDAPI-011 says instead. When the filters reach fewer charts than the count asked for with repeats off, the
+draw MUST answer every chart they reach, as DRAWSET-013 says. With an input left out, each surface MUST draw as the
+table says.
 
 | | `GET api/charts/random` | `GET api/v2/charts/random` | `/piu random` |
 |---|---|---|---|
@@ -231,7 +231,7 @@ draw MUST take every song type, version and channel.
 | `type` | Singles, Doubles, Co-Op | Singles the Singles folder, Doubles the Doubles folder (half-doubles on Rise), Co-Op every co-op chart for 2 to 5 players; Singles when left out |
 | `min-level`, `max-level` | a level from 1 to 29 | the lowest and highest level drawn for Singles and Doubles, 1 and 29 when left out, swapped when the lowest is above the highest; Co-Op ignores them |
 | `mix` | Phoenix, Phoenix 2, Rise, Rise Arcade | the mix drawn from; Phoenix 2 when left out |
-| `preset` | the invoker's saved settings, as RANDAPI-012 offers them | the saved settings to draw from instead (see RANDAPI-011) |
+| `preset` | the invoker's presets, as RANDAPI-012 offers them | the preset to draw from instead (see RANDAPI-011) |
 
 #### Scenario: levels typed the wrong way round
 - **GIVEN** PlayerThree's Discord account is linked to no PIU Scores account
@@ -264,22 +264,34 @@ reaches no chart MUST be answered "No charts matched those settings." instead.
 - **WHEN** a player runs `/piu random` with `type` Doubles, `min-level` 20 and `max-level` 22
 - **THEN** the card is headed "Drew 3 charts" over "Doubles · levels 20–22 · Phoenix 2"
 
-### Requirement: RANDAPI-011 `/piu random` from saved settings
-With a `preset`, `/piu random` MUST draw from the invoker's saved settings of that name (see PRESET-001), matched in
-any letter case with the spaces around it ignored, on the mix those settings were saved for and with everything they
-hold (see DRAWSET-003), as the invoker's linked player, so settings that filter on the player's own scores read that
-player's. It MUST answer as the table says, in the reply's language (see BOT-007) except where BOT-007 keeps a reply in
-English.
+### Requirement: RANDAPI-011 `/piu random` from a preset
+With a `preset`, `/piu random` MUST deal the plan of the invoker's preset of that name once (see DRAWPLAN-001),
+matched in any letter case with the spaces around it ignored, on the mix the preset was set on, with every bucket and
+rule it holds. Where they have the name on several mixes, it MUST deal the one whose mix stands behind the name (see
+RANDAPI-012), and the one on the newest of them when none does. A filter that asks about scores MUST ask about those
+of the invoker's linked player. It MUST answer as the table says, in the reply's language (see BOT-007) except where
+BOT-007 keeps a reply in English.
 
 | Case | Reply |
 |---|---|
 | the invoker's Discord account is not linked | the English line telling them to connect Discord on their Account page (see BOT-015), and no draw |
-| the invoker has no saved settings of that name | "You don't have a saved preset called "{name}"." |
-| the settings draw no chart | ""{name}" didn't match any charts right now." |
-| a draw | RANDAPI-010's card, headed "Drew {count} — {saved name}", {count} every chart drawn, over "Your saved randomizer settings", and listing at most the first 10 charts |
+| the invoker has no preset of that name | "You don't have a saved preset called "{name}"." |
+| the plan deals no card | ""{name}" didn't match any charts right now." |
+| a draw | RANDAPI-010's card, headed "Drew {count} — {saved name}", {count} every card dealt, over "Your saved randomizer settings", and listing at most the first 10 in the order of play |
+
+#### Scenario: a preset with two buckets
+- **GIVEN** PlayerOne's Discord account is linked, and their preset "Quarterfinals" deals 2 cards from D20 to D22 and 4 from S18 to S22, on Phoenix 2
+- **WHEN** PlayerOne runs `/piu random` with `preset` "quarterfinals" and `mix` Phoenix
+- **THEN** the channel sees six Phoenix 2 charts, two of them Doubles, in a random order
+- **AND** the card is headed "Drew 6 — Quarterfinals"
+
+#### Scenario: the older one of two
+- **GIVEN** PlayerOne's Discord account is linked, and they have a preset "Finals" on Phoenix and another on Phoenix 2
+- **WHEN** PlayerOne runs `/piu random` with `preset` "Finals (Phoenix)"
+- **THEN** the channel sees Phoenix charts, dealt from the preset on Phoenix
 
 #### Scenario: a preset that is not there
-- **GIVEN** PlayerOne's Discord account is linked and they have no saved settings named "Bracket Warmup"
+- **GIVEN** PlayerOne's Discord account is linked and they have no preset named "Bracket Warmup"
 - **WHEN** PlayerOne runs `/piu random` with `preset` "Bracket Warmup"
 - **THEN** the channel sees "You don't have a saved preset called "Bracket Warmup"."
 
@@ -290,11 +302,18 @@ English.
 - **AND** no chart is drawn
 
 ### Requirement: RANDAPI-012 The `preset` choices
-While a player types into `/piu random`'s `preset`, the bot MUST offer the names of their saved settings that contain
-what they typed, in any letter case with the spaces around it ignored, every one when nothing is typed, in name order
-and at most 25 (see BOT-008); a player whose Discord account is not linked MUST be offered none.
+While a player types into `/piu random`'s `preset`, the bot MUST offer the names of their presets, whichever mix each
+is on, that contain what they typed, in any letter case with the spaces around it ignored, every one when nothing is
+typed, in name order and at most 25 (see BOT-008). A name they have on several mixes MUST be offered once for each,
+the newest first, with the mix behind it, such as "Finals (Phoenix 2)". A player whose Discord account is not linked
+MUST be offered none.
 
 #### Scenario: two of three match
 - **GIVEN** PlayerOne's Discord account is linked and they saved "Bracket Warmup", "Brackets Finals" and "Stamina"
 - **WHEN** PlayerOne types "brac" into `preset`
 - **THEN** the choices are "Bracket Warmup" and "Brackets Finals"
+
+#### Scenario: one name on two mixes
+- **GIVEN** PlayerOne's Discord account is linked, and they have a preset "Finals" on Phoenix and another on Phoenix 2
+- **WHEN** PlayerOne types "fin" into `preset`
+- **THEN** the choices are "Finals (Phoenix 2)" and "Finals (Phoenix)", in that order

@@ -23,10 +23,10 @@ internal sealed class ReadWatch : DbCommandInterceptor
         return ValueTask.FromResult(result);
     }
 
-    public IDbContextFactory<ChartAttemptDbContext> On(SqlServerFixture fixture)
+    public IDbContextFactory<ChartAttemptDbContext> On(SqlServerFixture fixture, params IInterceptor[] others)
     {
         return new Factory(new DbContextOptionsBuilder<ChartAttemptDbContext>()
-            .UseSqlServer(fixture.ConnectionString).AddInterceptors(this).Options);
+            .UseSqlServer(fixture.ConnectionString).AddInterceptors([this, ..others]).Options);
     }
 
     private sealed class Factory(DbContextOptions<ChartAttemptDbContext> options)

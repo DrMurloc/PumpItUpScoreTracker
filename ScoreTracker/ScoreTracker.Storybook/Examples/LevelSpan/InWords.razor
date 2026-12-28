@@ -1,0 +1,13 @@
+<div class="pg-lines">
+    <Button Icon="IconName.Undo">Back to @LevelWords.InShort(_few, _all, L)</Button>
+    <Button Icon="IconName.Undo">Back to @LevelWords.InShort(_many, _all, L)</Button>
+</div>
+
+@code {
+    private static readonly IReadOnlyCollection<Folder> _all = SampleLevels.Folders(MixEnum.Phoenix2);
+    private static readonly IReadOnlySet<Folder> _few = SampleLevels.S(18, 20).And(SampleLevels.D(24, 29));
+    private static readonly IReadOnlySet<Folder> _many = SampleLevels.S(12, 12).And(SampleLevels.S(15, 15)).And(SampleLevels.S(18, 18)).And(SampleLevels.D(20, 21));
+
+    [Inject]
+    private IStringLocalizer L { get; set; } = null!;
+}

@@ -86,8 +86,8 @@ chart, with the year when it was before 2026.
 The slide MUST name the player's kind of year (see Y26TYPE-009), one of the thirteen in the table, with its lines in
 the player's own numbers. It MUST say how rare it was, as "One in {0} players had this kind of year.", "Only {0}
 players had this kind of year." when fewer than 20 had, or "Nobody else had this kind of year.", and MUST open a page
-with what the kind means, how many players had it, who the player knows that had it too (see DECK-014), and all
-thirteen with how many had each.
+with what the kind means, how many players had it, the people the player knows that had it too, with the rest behind
+them (see DECK-030), and all thirteen with how many had each.
 
 For a year on Phoenix alone the slide MUST also say how many charts the player scored this year, where Y26TYPE-017 can
 tell them from older ones and they are ten or more, unless its other lines have said that number already.
@@ -124,8 +124,9 @@ habit in the player's own numbers (see Y26BADGE-025), and "{0} of {1} players ar
 has a type. A Wild Card whose type rests on no habit MUST read "No pattern anyone could name.", with how many songs
 they passed, how many artists those songs are by, and the lowest and the highest level they passed, co-ops aside. The
 slide MUST open a page that says why: each habit of the type the player has, with what it means, its number, and what
-share of the players it's measured for they're ahead of, "Hardly anybody does this more than you." above 99%; who the
-player knows of the same type (see DECK-014); and all sixteen with how many players each.
+share of the players it's measured for they're ahead of, "Hardly anybody does this more than you." above 99%; the
+people the player knows of the same type, with the rest behind them (see DECK-030); and all sixteen with how many
+players each.
 
 #### Scenario: a masher
 - **GIVEN** PlayerSeven is a Pump Mashter with 1.6 times the usual Bads and 0.7 times the usual Misses on hard first passes, one of 12 among 230 players with a type
@@ -226,12 +227,12 @@ be left out for a player whose year is The Crossover or who only played Rise thi
 ### Requirement: Y26-012 The page behind the Rise slide
 "You on Rise" MUST list the charts played both ways with both scores, the winning side's first and its widest win on
 top; the player's top scores, with how many others have a score on each; and how far they got: the charts passed, the
-Perfect Games and the hardest chart. Each list MUST show up to 24 charts and say how many more there are.
+Perfect Games and the hardest chart. Each list MUST show 24 charts, and the rest behind them (see DECK-030).
 
 #### Scenario: a long list
 - **GIVEN** PlayerFifteen's hands won 130 charts and their feet two
-- **WHEN** they open "You on Rise"
-- **THEN** 24 of the hands' charts are listed, with "and 106 more"
+- **WHEN** they open "You on Rise" and choose "and 106 more"
+- **THEN** all 130 of the hands' charts are listed
 
 ### Requirement: Y26-013 What backs up the card
 The card MUST take three lines from the table, going down it in order and adding what each row gives for as long as it
@@ -371,8 +372,8 @@ names.
 - **THEN** there is no "More from your year"
 
 ### Requirement: Y26-020 What is behind each door
-Each door's page MUST show what the table gives, and MUST name a person only as DECK-014 says. A list that stops MUST
-say how many more there are, unless the table says how many it holds.
+Each door's page MUST show what the table gives, all of it unless the table says how many, and MUST name a person only
+as DECK-014 says.
 
 | Door | Its page |
 |---|---|
@@ -382,14 +383,14 @@ say how many more there are, unless the table says how many it holds.
 | Your love life | each song and its story: plays and passes for It's complicated, the sessions and the last day for The ex, the sessions and over how long for New crush, the plays for The fling |
 | You vs. the old you | both numbers, the chart they beat by the most, up to three more they beat, and the three old scores that still stand furthest above |
 | Dance Partner | the two of them, up to six of the songs, how often both played the same chart, and who had the better score there more often |
-| World Famous | the place and its chart, how many share a first place and who of them the viewer may see, how many of the world's boards carried the player's name this year and how many still do, and up to seven next best places |
+| World Famous | the place and its chart, how many share a first place, who of them the viewer may see and behind them (see DECK-030), or behind "{0} players" when that's nobody, the rest by the name and the picture on the official board (see RANKINGS-019), how many of the world's boards carried the player's name this year and how many still do, and up to seven next best places |
 | Where the time went | the hours, and how many went to waiting in line or picking the next one |
 | What you pulled off | that achievement and the player's others worth telling, the rarest first, with how many players have each |
 | Fan Club President, More than most | the artist, how many plays, and up to three of their songs with the sessions each was in |
 | Owes You One | the chart, its notes, the one Miss and the score |
 | Third Cabinet's the Charm | the five best of those charts, with the score on Phoenix and on Phoenix 2 |
 | Who's Got Player 2? | how many co-ops for two, three, four and five people Phoenix 2 has and how many of them the player has passed, and up to four people they know who play co-ops |
-| Any Day Now | the chart and its best score, and everybody the player knows with the same achievement, with their chart |
+| Any Day Now | the chart and its best score, and everybody the player knows with the same achievement, with the rest behind them (see DECK-030), each with their chart |
 
 #### Scenario: a partner a visitor may not see
 - **GIVEN** public PlayerTwentyThree's dance partner is private PlayerTwentyFour
@@ -425,11 +426,12 @@ to it, also when the page was reloaded in between.
 
 ### Requirement: Y26-022 One of the 115
 The page of a type, a kind of year, a badge or an achievement MUST say what it takes in one line, how many players
-have it, what the player did for it when it's theirs, and who has it: those of the people the player knows whom the
-viewer may see, by name, and the rest counted. The player MUST read how many of them they know, "Nobody else you know.
-Yet." when they alone have it, and "Nobody you know. Yet." when they don't have it and know nobody who does; anybody
-else looking MUST read nothing about whom the player knows. A Wild {Name} Appeared MUST carry the name of the player
-it's told of.
+have it, what the player did for it when it's theirs, and who has it: the people the player knows whom the viewer may
+see, by name, with the rest behind them (see DECK-030), or behind "Who has it" when nobody is named before them, and
+somebody who has it through a Private community alone only for whoever may read that one (see Y26FLAG-005). The player
+MUST read how many of them they know, "Nobody else you know. Yet." when they alone have it, and "Nobody you know. Yet."
+when they don't have it and know nobody who does; anybody else looking MUST read nothing about whom the player knows. A
+Wild {Name} Appeared MUST carry the name of the player it's told of.
 
 On an achievement's page everybody named MUST have the line their own recap has for it, whoever's recap it's opened
 from, and The Last Stand and One Small Step, which have no line in a deck, MUST name their chart. The National Anthem,
@@ -439,7 +441,7 @@ What every other badge says about how somebody plays MUST stay in their own reca
 #### Scenario: the only one in sight
 - **GIVEN** PlayerTwentySix has The Full Report Card, three players have it, and they know neither of the others
 - **WHEN** they open its page
-- **THEN** it shows what they did for it and "Nobody else you know. Yet."
+- **THEN** it shows what they did for it, "Nobody else you know. Yet." and "and 2 more"
 
 #### Scenario: everybody's own chart
 - **GIVEN** PlayerTwentySix knows PlayerSixteen and PlayerSeventeen, and both have No Arrow Left Behind
@@ -455,7 +457,7 @@ every mix; on the older mixes, which keep one play of a chart, that one. A butto
 
 | On the machine | What it says |
 |---|---|
-| the sign on top | the mix with the most plays, and how many when there are others; beside it up to three more with their plays, or two and "{0} more" with the plays of the rest |
+| the sign on top | the mix with the most plays, and how many when there are others; beside it up to three more with their plays, or two and "{0} more" with the plays of the rest, which opens the page of Y26-025 |
 | the screen | the year's result (see Y26-024) |
 | the two speakers | how many songs, and the play time: hours of music from 100 minutes up, minutes below that |
 | in front, in gold | every step of the year, and "More than {0} of players." when at least half of everybody with a recap took fewer, never rounded up |
@@ -520,7 +522,7 @@ mixes MUST add up to their sum.
 
 | Group | What stands there |
 |---|---|
-| mixes | the plays, steps and play time of each, the most played first, and their sum; from seven mixes on the first five, and the others in one line. A mix whose steps nobody knows has none |
+| mixes | the plays, steps and play time of each, the most played first, and their sum. A mix whose steps nobody knows has none |
 | judgments | the five, each with its share, their sum, and how many plays they come from |
 | time, from plays with a date | how many those are, days, sessions, the hours at the arcade as in "Where the time went" and without Rise, the session that lasted longest, and the day with the most steps |
 | letter grades, then plates | as on the screen |

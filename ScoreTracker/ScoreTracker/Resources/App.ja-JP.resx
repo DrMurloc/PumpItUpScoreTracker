@@ -21545,9 +21545,6 @@
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0}または{1}</value>
   </data>
-  <data name="{0} others" xml:space="preserve">
-    <value>ほか{0}作</value>
-  </data>
   <data name="{0} others played it." xml:space="preserve">
     <value>ほかに{0}人がプレイ</value>
   </data>
@@ -21835,6 +21832,9 @@
   </data>
   <data name="{0} pools · average level {1}" xml:space="preserve">
     <value>プール{0}件 · 平均レベル{1}</value>
+  </data>
+  <data name="{0} private" xml:space="preserve">
+    <value>非公開 {0}人</value>
   </data>
   <data name="{0} private accounts are on this board but are not shown." xml:space="preserve">
     <value>非公開アカウント {0} 件がこのランキングにいますが表示されません。</value>

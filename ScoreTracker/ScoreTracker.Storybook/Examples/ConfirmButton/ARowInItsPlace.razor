@@ -1,0 +1,18 @@
+<Panel Title="Sets" Flush="true">
+    <ul class="piu-list" data-settles>
+        @foreach (var set in _sets)
+        {
+            <ListRow @key="set" Title="@set"><Actions><IconButton Icon="IconName.Close" Label="@($"Take {set} out")" OnClick="() => _sets.Remove(set)" /></Actions></ListRow>
+        }
+    </ul>
+</Panel>
+@if (_sets.Count < _all.Length)
+{
+    <Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Undo" OnClick="() => _sets = [.. _all]">Put them back</Button>
+}
+
+@code {
+    private static readonly string[] _all = ["Warm-up", "Doubles", "Finals"];
+
+    private List<string> _sets = [.. _all];
+}

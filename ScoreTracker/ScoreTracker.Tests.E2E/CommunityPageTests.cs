@@ -392,6 +392,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
                 await Expect(MemberNamed("PlayerTwo").Locator(".ask")).ToContainTextAsync("Ban PlayerTwo from Example Crew?");
             }
 
+            await _page.WaitForTimeoutAsync(600);
             await MemberNamed("PlayerTwo").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Cancel" }).ClickAsync();
             await CutTheLineAsync();
             await find.FillAsync("");
@@ -435,7 +436,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await MemberNamed("PlayerTwo").Locator(".piu-iconbtn").ClickAsync();
         await _page.Locator(".piu-menu:popover-open [data-cm-act=Ban]").ClickAsync();
-        await _page.WaitForTimeoutAsync(500);
+        await _page.WaitForTimeoutAsync(600);
         await MemberNamed("PlayerTwo").Locator("[data-yes]").ClickAsync();
 
         await Expect(MemberNamed("PlayerTwo").Locator(".piu-tag")).ToHaveTextAsync("Banned");

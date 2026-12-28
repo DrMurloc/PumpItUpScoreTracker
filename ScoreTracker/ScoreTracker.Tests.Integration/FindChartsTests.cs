@@ -93,6 +93,23 @@ public sealed class FindChartsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PQL-015")]
+    [Trait("Verifies", "PQL-017")]
+    public async Task ALetterOfAFilterCostsNoStatementOnceThePlayerIsKnown()
+    {
+        async Task<PqlHelp> Help(string text) => await _services.GetRequiredService<IMediator>()
+            .Send(new GetPqlHelpQuery(MixEnum.Phoenix, _player, text, text.Length) { Search = "" });
+
+        Assert.Equal(2, (await Help("")).Count);
+        Assert.Single(_watch.Of("SavedChart"));
+
+        _watch.Reads.Clear();
+        foreach (var text in new[] { "p", "passed = ", "passed = false and savedIn = ", "countsIn = none and s20" })
+            Assert.NotNull((await Help(text)).List);
+        Assert.Empty(_watch.Reads);
+    }
+
+    [Fact]
     [Trait("Verifies", "PQL-009")]
     [Trait("Verifies", "PQL-015")]
     public async Task WhatAPlayerDoesShowsWithTheirNextFilter()

@@ -304,6 +304,91 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "SPECTATE-006")]
+    public async Task KeepingADrawKeepsThePlayersOwnAndTellsWhoeverWatches()
+    {
+        LogIn();
+        var (open, kept) = (AnOpenDraw(), Draw());
+        _draws.Setup(d => d.Keep(_user.Id, open, "Finals", It.Is<string>(who => who == new string('x', 250)),
+            It.IsAny<CancellationToken>())).ReturnsAsync(kept);
+
+        var result = await BuildSaga().Handle(new KeepDrawCommand(open, " Finals ", new string('x', 300)),
+            CancellationToken.None);
+
+        Assert.Equal(kept, result);
+        _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(kept.Id, kept.Slug), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    public async Task ADrawWithoutANameHasNoneAndAVisitorKeepsNone()
+    {
+        var open = AnOpenDraw();
+        await Assert.ThrowsAsync<UserNotLoggedInException>(() =>
+            BuildSaga().Handle(new KeepDrawCommand(open), CancellationToken.None));
+
+        LogIn();
+        _draws.Setup(d => d.Keep(_user.Id, open, null, null, It.IsAny<CancellationToken>())).ReturnsAsync(Draw());
+        await BuildSaga().Handle(new KeepDrawCommand(open, " ", ""), CancellationToken.None);
+
+        _draws.Verify(d => d.Keep(_user.Id, open, null, null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-006")]
+    public async Task APlayerMarksTheCardsOfTheirOwnDrawAndNobodyElses()
+    {
+        LogIn(true);
+        var (own, somebodyElses) = (Guid.NewGuid(), Guid.NewGuid());
+        var slug = Guid.NewGuid();
+        _draws.Setup(d => d.GetOwner(own, It.IsAny<CancellationToken>())).ReturnsAsync(new DrawOwner(slug, _user.Id, null));
+        _draws.Setup(d => d.GetOwner(somebodyElses, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DrawOwner(Guid.NewGuid(), Guid.NewGuid(), null));
+        var marks = new Dictionary<Guid, DrawCardState>
+        {
+            [Guid.NewGuid()] = DrawCardState.Cleared, [Guid.NewGuid()] = DrawCardState.None
+        };
+
+        await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None);
+        await Assert.ThrowsAsync<NotAuthorizedException>(() =>
+            BuildSaga().Handle(new MarkCardsCommand(somebodyElses, marks), CancellationToken.None));
+        await Assert.ThrowsAsync<RandomizerException>(() =>
+            BuildSaga().Handle(new MarkCardsCommand(Guid.NewGuid(), marks), CancellationToken.None));
+
+        _draws.Verify(d => d.Mark(own, marks, It.IsAny<CancellationToken>()), Times.Once);
+        _draws.Verify(d => d.Mark(It.Is<Guid>(id => id != own), It.IsAny<IReadOnlyDictionary<Guid, DrawCardState>>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+        _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(own, slug), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-012")]
+    public async Task OnlyStaffMarkTheCardsOfAMatch()
+    {
+        LogIn();
+        var (match, tournamentId) = (Guid.NewGuid(), Guid.NewGuid());
+        var marks = new Dictionary<Guid, DrawCardState> { [Guid.NewGuid()] = DrawCardState.Vetoed };
+        _draws.Setup(d => d.GetOwner(match, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DrawOwner(Guid.NewGuid(), null, tournamentId));
+
+        RolesAre(tournamentId);
+        await Assert.ThrowsAsync<NotAuthorizedException>(() =>
+            BuildSaga().Handle(new MarkCardsCommand(match, marks), CancellationToken.None));
+        _draws.Verify(d => d.Mark(It.IsAny<Guid>(), It.IsAny<IReadOnlyDictionary<Guid, DrawCardState>>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        RolesAre(tournamentId, new UserTournamentRole(tournamentId, _user.Id, TournamentRole.Assistant));
+        await BuildSaga().Handle(new MarkCardsCommand(match, marks), CancellationToken.None);
+        _draws.Verify(d => d.Mark(match, marks, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private static OpenDraw AnOpenDraw()
+    {
+        return new OpenDraw(MixEnum.Phoenix2, DrawPlan.From([DrawBucket.From(1, 3, "level = S20")]), []);
+    }
+
+    [Fact]
     public async Task PushSendsThePlayOrderCardToTheConfiguredChannel()
     {
         LogIn();
@@ -313,11 +398,13 @@ public sealed class DrawSagaTests
         var district = new ChartBuilder().WithSongName("District 1").WithLevel(17).Build();
         var achluoias = new ChartBuilder().WithSongName("Achluoias").WithType(ChartType.Double).WithLevel(24).Build();
         var gargoyle = new ChartBuilder().WithSongName("Gargoyle").WithLevel(19).Build();
+        var chimera = new ChartBuilder().WithSongName("Chimera").WithLevel(21).Build();
         var draw = new DrawDto(Guid.NewGuid(), Guid.NewGuid(), MixEnum.Phoenix, tournamentId, new[]
         {
             new DrawCardDto(Guid.NewGuid(), district.Id, 1, DrawCardState.None),
             new DrawCardDto(Guid.NewGuid(), achluoias.Id, 2, DrawCardState.Vetoed),
-            new DrawCardDto(Guid.NewGuid(), gargoyle.Id, 3, DrawCardState.Protected)
+            new DrawCardDto(Guid.NewGuid(), gargoyle.Id, 3, DrawCardState.Protected),
+            new DrawCardDto(Guid.NewGuid(), chimera.Id, 4, DrawCardState.Cleared)
         }, "R1 - Ada vs Kei");
         _draws.Setup(d => d.GetDraw(draw.Id, It.IsAny<CancellationToken>())).ReturnsAsync(draw);
         _mediator.Setup(m => m.Send(It.Is<GetTournamentDiscordChannelQuery>(q => q.TournamentId == tournamentId),
@@ -326,7 +413,7 @@ public sealed class DrawSagaTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TournamentConfiguration(new ScoringConfiguration()) { Name = "Bumble Bee Brawl" });
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, It.IsAny<IEnumerable<Guid>>(),
-            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { district, achluoias, gargoyle });
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { district, achluoias, gargoyle, chimera });
         RichBotMessage? sent = null;
         ulong[]? channels = null;
         _bot.Setup(b => b.SendRichMessages(It.IsAny<IEnumerable<RichBotMessage>>(), It.IsAny<IEnumerable<ulong>>(),
@@ -355,8 +442,9 @@ public sealed class DrawSagaTests
         Assert.Contains("HELD", sections[1].Markdown);
         var vetoes = blocks.OfType<RichBotText>().First(t => t.Markdown.Contains("VETOED"));
         Assert.Contains("~~Achluoias~~", vetoes.Markdown);
+        Assert.Contains("~~Chimera~~", vetoes.Markdown);
         Assert.True(blocks.IndexOf(vetoes) > blocks.IndexOf(sections[1]));
-        Assert.Contains("2 to play · 1 vetoed · 1 held", blocks.OfType<RichBotText>().Last().Markdown);
+        Assert.Contains("2 to play · 2 vetoed · 1 held", blocks.OfType<RichBotText>().Last().Markdown);
         Assert.Contains(draw.Slug.ToString(), Assert.Single(sent.Links).Url.ToString());
     }
 

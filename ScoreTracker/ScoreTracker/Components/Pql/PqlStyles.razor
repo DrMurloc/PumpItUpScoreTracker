@@ -1,0 +1,37 @@
+<style>
+    .pql-guide { --q-field: color-mix(in srgb, var(--info) 74%, var(--mix-ink)); --q-sign: color-mix(in srgb, var(--mono-6) 88%, var(--mix-ink)); --q-value: color-mix(in srgb, var(--spike-ink) 90%, var(--mix-ink)); --q-joiner: var(--mono-4); --q-bracket: color-mix(in srgb, var(--mix-ink) 72%, var(--mix-ink-muted)); --q-s: color-mix(in srgb, var(--type-singles) 74%, var(--mix-ink)); --q-d: color-mix(in srgb, var(--type-doubles) 74%, var(--mix-ink)); --q-coop: color-mix(in srgb, var(--type-coop) 86%, var(--mix-ink)); }
+    .pql-guide :is(.pql-try, .pql-odd) code { padding: 0; border: 0; background: none; font: 500 .9375em/1.4 var(--font-code); font-variant-ligatures: none; overflow-wrap: anywhere; }
+    .pql-guide code > [data-ink=field] { color: var(--q-field); }
+    .pql-guide code > [data-ink=sign] { color: var(--q-sign); }
+    .pql-guide code > [data-ink=value] { color: var(--q-value); }
+    .pql-guide code > [data-ink=joiner] { color: var(--q-joiner); }
+    .pql-guide code > [data-ink=bracket] { color: var(--q-bracket); }
+    .pql-guide code > [data-side=single] { color: var(--q-s); }
+    .pql-guide code > [data-side=double] { color: var(--q-d); }
+    .pql-guide code > [data-side=coop] { color: var(--q-coop); }
+
+    .pql-guide .pql-play { margin-top: -1rem; padding-block: 1rem .5rem; background: var(--mix-surface); }
+    @@media (min-height: 30rem) { .pql-guide .pql-play:not(:has([data-laid])) { position: sticky; top: -1rem; z-index: var(--layer-sticky); } }
+    .pql-guide .pql-play .f-end > .piu-btn { min-height: 2.25rem; }
+    .pql-guide section { display: grid; gap: .5rem; padding-top: 1.5rem; }
+    .pql-guide h3 { margin: 0; font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .pql-tries { display: grid; gap: .375rem; }
+    .pql-try { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .125rem .75rem; width: 100%; min-height: var(--touch); padding: .5rem .875rem; border: 1px solid var(--line); border-radius: var(--round-2); background: var(--fill-1); color: var(--mix-ink); font: 400 var(--type-dense)/1.4 var(--font-body); text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--fast), border-color var(--fast); }
+    .pql-try > code { white-space: pre-wrap; }
+    .pql-try > .n { font: 600 var(--type-lead)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .pql-try > .says { grid-column: 1 / -1; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .pql-try:active { background: var(--press); }
+    .pql-try:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .pql-odd { display: grid; gap: .25rem; padding-block: .5rem; }
+    .pql-odd > b { font-weight: 500; }
+    .pql-odd > p { margin: 0 0 .25rem; font-size: var(--type-dense); line-height: 1.45; color: var(--mix-ink-muted); }
+    .pql-keys { display: grid; gap: .5rem; margin: 0; }
+    .pql-keys > div { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); align-items: baseline; gap: .75rem; font-size: var(--type-dense); line-height: 1.45; }
+    .pql-keys :is(dt, dd) { margin: 0; }
+    .pql-keys dt { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .pql-keys dt b { font-weight: 500; }
+    .pql-keys dd { color: var(--mix-ink-muted); }
+    .pql-thumb { display: none !important; }
+    @@media (hover: hover) { .pql-try:hover { background: var(--fill-3); border-color: var(--line-strong); } }
+    @@media (pointer: coarse) { .pql-guide .pql-thumb { display: grid !important; } .pql-guide .pql-desk { display: none; } .pql-guide .pql-play .f-end > .piu-btn { min-height: var(--touch); } }
+</style>
