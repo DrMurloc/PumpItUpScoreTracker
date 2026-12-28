@@ -177,13 +177,19 @@ MUST be in alphabetical order, letter case aside, and MUST NOT open anything. No
 ### Requirement: CBOARD-010 A place hides its guests until asked
 The leaderboard of a country, a big region and a state that has guests (see PLACE-005) MUST offer the switch "Show
 Regional Guests", off when the page opens and turned on when the viewer joins there on the page. While it is off the
-board MUST rank only the players who live there, and while it is on its guests among them, each marked "Guest". A
-place without guests and every community players made MUST NOT offer the switch.
+board MUST rank only the players who live there, and while it is on its guests among them, each marked "Guest". A place
+without guests and every community players made MUST NOT offer the switch. Wherever else the page says which number a
+player is, it MUST be the board's as it stands.
 
 #### Scenario: a guest from next door
 - **GIVEN** PlayerTwelve, a public player, lives in Virginia and is a guest of Maryland
 - **WHEN** a visitor turns "Show Regional Guests" on, on Maryland's leaderboard
 - **THEN** PlayerTwelve's row is on the board, marked "Guest"
+
+#### Scenario: a place with guests in front
+- **GIVEN** PlayerFive is #2 of the players who live in Peru, and #4 with its guests among them
+- **WHEN** a visitor turns "Show Regional Guests" on, on Peru's leaderboard
+- **THEN** their row, their line of days and the card of their latest session all say "#4"
 
 #### Scenario: joining turns it on
 - **GIVEN** PlayerThirteen, public, lives in Spain and opens Portugal's leaderboard

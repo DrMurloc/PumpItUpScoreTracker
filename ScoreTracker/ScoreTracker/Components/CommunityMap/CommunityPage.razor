@@ -183,8 +183,7 @@
         {
             Last = player.Sessions.Count == 0 ? null : player.Sessions[0].At,
             Ago = player.Sessions.Count == 0 ? null : L.Ago(_answers.Now - player.Sessions[0].At),
-            Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed,
-            Note = ranked.TryGetValue(player.User.Id, out var row) ? $"#{row.Place}" : player.Sessions.Count > 0 ? null : L["Communities: No scores in this mix yet"]
+            Played = player.Played, IsYou = player.IsYou, Days = player.DaysPlayed
         }).ToArray();
         _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, L);
         Place();
@@ -199,6 +198,10 @@
     private void Place()
     {
         var ranked = _answers!.Rank(_answers.Boards[0], _withGuests).ToDictionary(player => player.Here.User.Id);
+        _faces = _faces.Select(face => face with
+        {
+            Note = ranked.TryGetValue(face.Here.User.Id, out var row) ? $"#{row.Place}" : face.Here.Sessions.Count > 0 ? null : L["Communities: No scores in this mix yet"]
+        }).ToArray();
         _places = JsonSerializer.Serialize(_faces.Select(face => ranked.TryGetValue(face.Here.User.Id, out var row) ? new[] { row.Place ?? 0, (row.Was - row.Place) ?? 0 } : null));
     }
 

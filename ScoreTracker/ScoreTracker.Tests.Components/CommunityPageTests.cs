@@ -589,6 +589,26 @@ public sealed class CommunityPageTests : CommunityPageTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-010")]
+    [Trait("Verifies", "CBOARD-015")]
+    public async Task APlayerHasOnePlaceOnTheWholePageWithGuestsAndWithout()
+    {
+        var (first, second) = (Player("PlayerOne", 17_000, country: "Peru"), Player("PlayerTwo", 15_000, country: "Peru"));
+        Community("Peru", members: [first, second, Player("PlayerThree", 16_500, country: "Chile"), Player("PlayerFour", 16_000, country: "Chile")]);
+        Session(second, Now.AddHours(-5));
+        var page = Open("Peru");
+
+        foreach (var (isOn, places) in new[] { (false, new[] { 2, 1 }), (true, [4, 1]), (false, [2, 1]) })
+        {
+            await ShowGuestsAsync(page, isOn);
+
+            Assert.Equal([$"#{places[0]} · Communities: 5h ago", $"#{places[1]}"], page.FindAll(".piu-facefield .note").Select(Words));
+            Assert.Equal(places, PlacesOf(page).Select(place => place[0]));
+            Assert.Equal(places[0].ToString(), Words(RowOf(page, "PlayerTwo").QuerySelector(".place")));
+        }
+    }
+
+    [Fact]
     [Trait("Verifies", "CBOARD-015")]
     public void AQuietCommunitySaysWhatItHas()
     {
