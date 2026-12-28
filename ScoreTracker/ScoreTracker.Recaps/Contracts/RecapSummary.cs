@@ -32,7 +32,7 @@ public sealed record RecapSummary(bool IsSecondAccount)
         return this with
         {
             Achievements = Achievements.Where(achieved => achieved.Value.InCommunities is not { } some || some.Any(communities.Contains))
-                .ToDictionary()
+                .ToDictionary(achieved => achieved.Key, achieved => achieved.Value.ForSomebodyWhoMayRead(communities))
         };
     }
 

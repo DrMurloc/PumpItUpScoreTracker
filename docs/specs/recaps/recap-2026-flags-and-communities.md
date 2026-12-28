@@ -84,6 +84,11 @@ community.
 - **WHEN** PlayerSix and a visitor each open their recap
 - **THEN** PlayerSix finds The Last Stand among what PlayerFive has, and the visitor doesn't
 
+#### Scenario: something it gives beside an open one
+- **GIVEN** PlayerFive has The Last Stand both in Example Crew and in Step Club, which anybody may read
+- **WHEN** a visitor opens its page in PlayerFive's recap
+- **THEN** PlayerFive has it there, and no chart is named
+
 ### Requirement: Y26FLAG-006 Pick a flag, find your people
 A player with no country on their account, in no community Y26FLAG-004 shows, or neither, MUST see one slide that asks
 for what is missing, once, as the table says. It MUST NOT be shown to anybody else looking.

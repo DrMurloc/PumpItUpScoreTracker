@@ -224,6 +224,12 @@ public sealed class RecapWriterTests
     }
 
     [Fact]
+    public void ADeckSavedBeforeHandHoldersKeptItsChartStillOpens()
+    {
+        Assert.Equal(new AchievementProof.HandHolders(Guid.Empty), RecapJson.Read<AchievementProof>("{\"is\":\"HandHolders\"}"));
+    }
+
+    [Fact]
     public void ASavedRecapHoldsIdsNumbersAndLevelsAndNeverANameAPictureOrASentence()
     {
         var player = new RecapPlayerBuilder()

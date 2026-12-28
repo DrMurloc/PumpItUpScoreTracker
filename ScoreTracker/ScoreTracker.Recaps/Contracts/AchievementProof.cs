@@ -64,7 +64,7 @@ public abstract record AchievementProof : Proof
 
     public sealed record NowYouCanPlayTheGame(Guid ChartId) : OnAChart(ChartId);
 
-    public sealed record HandHolders : AchievementProof;
+    public sealed record HandHolders(Guid ChartId) : OnAChart(ChartId);
 
     public sealed record TheFullReportCard : AchievementProof;
 

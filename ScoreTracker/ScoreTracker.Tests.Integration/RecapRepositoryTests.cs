@@ -290,7 +290,7 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
             Communities = new[] { new CommunitySlide(Crew, new[] { new Somebody(PlayerThree, null) }, 2) { PlayersOnRise = 1 } },
             Card = new CardSlide(new Proof[]
             {
-                new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders(), new PlainProof.OwesYouOne(Chart, 848) { Mix = MixEnum.RiseArcade }
+                new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders(Chart), new PlainProof.OwesYouOne(Chart, 848) { Mix = MixEnum.RiseArcade }
             }),
             Hello = new HelloSlide(813, true),
             NameGotHereFirst = new NameGotHereFirstSlide(new[] { new WeekOnTheBoards(new DateOnly(2026, 9, 14), 39) }) { BestPlace = 7, ChartOfTheBestPlace = Chart },

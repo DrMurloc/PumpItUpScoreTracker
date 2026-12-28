@@ -4,6 +4,13 @@ public sealed record Achieved(Guid? ChartId, int? Number, int? Of, int? Score)
 {
     public IReadOnlyList<Guid>? InCommunities { get; init; }
 
+    public Achieved ForSomebodyWhoMayRead(IReadOnlyCollection<Guid> communities)
+    {
+        return InCommunities is { } some && !some.All(communities.Contains)
+            ? new Achieved(null, null, null, null) { InCommunities = InCommunities }
+            : this;
+    }
+
     public AchievementProof? ProofOf(Achievement2026 achievement)
     {
         var (chart, number, of, score) = (ChartId.GetValueOrDefault(), Number.GetValueOrDefault(), Of.GetValueOrDefault(),
@@ -35,7 +42,7 @@ public sealed record Achieved(Guid? ChartId, int? Number, int? Of, int? Score)
                 new AchievementProof.SeriouslyLeaveSomeTitlesForTheRestOfUs((double)number / of),
             Achievement2026.PerfectCouple => new AchievementProof.PerfectCouple(chart),
             Achievement2026.NowYouCanPlayTheGame => new AchievementProof.NowYouCanPlayTheGame(chart),
-            Achievement2026.HandHolders => new AchievementProof.HandHolders(),
+            Achievement2026.HandHolders => new AchievementProof.HandHolders(chart),
             Achievement2026.TheFullReportCard => new AchievementProof.TheFullReportCard(),
             Achievement2026.AndStayDown => new AchievementProof.AndStayDown(chart, number),
             Achievement2026.ACoolMillion => new AchievementProof.ACoolMillion(chart),

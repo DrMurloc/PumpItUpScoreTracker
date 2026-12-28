@@ -76,6 +76,7 @@ public sealed class RecapPeopleTests : RecapTestBase
             Achievements = new Dictionary<Achievement2026, Achieved>
             {
                 [Achievement2026.TheWholeSongAndDance] = new(LogIn.Id, 12, null, null), [Achievement2026.TheLastStand] = new(LogIn.Id, 3, null, null),
+                [Achievement2026.HandHolders] = new(LogIn.Id, null, null, null),
                 [Achievement2026.SpecialSnowflake] = new(null, 1, 718, null), [Achievement2026.NewShoes] = new(null, 11, null, null)
             },
             WhatNumbersDontTell =
@@ -88,7 +89,7 @@ public sealed class RecapPeopleTests : RecapTestBase
         Assert.Equal(new[]
         {
             "The National Anthem Log In 0 of 718 players", "Fan Club President Doin 0 of 718 players", "One Folder at a Time S17 0 of 718 players",
-            "The Whole Song and Dance Log In 0 of 718 players", "The Last Stand Log In S20 0 of 718 players",
+            "The Whole Song and Dance Log In 0 of 718 players", "The Last Stand Log In S20 0 of 718 players", "Hand Holders Log In S20 0 of 718 players",
             "Special Snowflake [DRILL] EXPERT 0 of 718 players", "New Shoes? 0 of 718 players", "Feet First 7 of 28 players"
         }, page.QuerySelectorAll("section li").Select(Words));
     }
