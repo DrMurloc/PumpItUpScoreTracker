@@ -1,0 +1,112 @@
+@using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages
+@inject IMediator Mediator
+@inject NavigationManager NavManager
+@inject Toasts Toasts
+@inject ILogger<MakeATool> Log
+
+<MakingStyles />
+
+<WiresPage Width="LibraryWidth.Narrow">
+    <div class="mk-page">
+        <div class="mk-head" tabindex="-1" @ref="_head">
+            <PageHead Size="LibrarySize.Small" Title="@L["Community Tools: Make a tool"]" Note="@(_isAtItsName ? L["Name it, and it exists. Everything else comes after."] : null)" Crumbs="WayBack" />
+        </div>
+        @if (!_isAtItsName)
+        {
+            <ToolRules />
+            <div class="mk-accept">
+                <Checkbox Label="@L["Community Tools: I have read these, and my tool follows them."]" @bind-Value="_isAgreed" />
+                <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Disabled="!_isAgreed" Why="@L["Community Tools: Accept the rules above to continue."]" OnClick="GoOn">@L["Continue"]</Button>
+            </div>
+        }
+        else
+        {
+            <div class="mk-form">
+                <ChoiceCards T="ToolKind" Label="@L["What is it?"]" Items="Kinds" @bind-Value="_kind" />
+                <p class="quiet"><WordsAround Words="@L["Only want your own scores? Then you don’t need a tool: your {0} has an API token for that."]"><TextLink Href="/Account?tab=api">@L["Community Tools: Account page"]</TextLink></WordsAround></p>
+                <TextField Label="@L["Name"]" MaxLength="LongestName" Placeholder="@L["What players will read"]" @bind-Value="_name.Typed" OnEnter="CreateAsync" />
+                <TextField Label="@L["Community Tools: Public source repository"]" Optional="true" InputType="TextType.Url" MaxLength="LongestLink" Placeholder="https://" Error="@_source.Wrong" @bind-Value="_source.Typed" OnEnter="CreateAsync"
+                           Note="@L["You can add it later. Being listed needs one: DrMurloc reads it before approving, and players see a link to it."]" />
+                @if (_knowsTheirDiscord)
+                {
+                    <div class="mk-discord"><Icon Name="IconName.Discord" /><p>@TheirDiscord</p></div>
+                }
+                <Button Kind="Kind.Primary" Size="LibrarySize.Large" Block="true" Busy="_isCreating" Disabled="!CanCreate" OnClick="CreateAsync">@L["Create"]</Button>
+            </div>
+        }
+    </div>
+</WiresPage>
+
+@code {
+    private const int LongestName = 64;
+    private const int LongestLink = 500;
+
+    private readonly TypedText _name = new();
+    private readonly TypedText _source = new();
+
+    private ElementReference _head;
+    private bool _isAgreed;
+    private bool _isAtItsName;
+    private bool _isCreating;
+    private bool _knowsTheirDiscord;
+    private bool _takesFocus;
+    private ToolKind _kind = ToolKind.Integrated;
+    private DiscordLinkRecord? _discord;
+
+    [Parameter] [EditorRequired] public bool HasToolsAlready { get; set; }
+
+    private Crumb[] WayBack => [HasToolsAlready ? new Crumb(L["Community Tools: Your tools"], ToolAddress.List) : new Crumb(L["Community Tools"], "/CommunityTools")];
+
+    private Choice<ToolKind>[] Kinds =>
+    [
+        new(ToolKind.Integrated, L["Community Tools: It reads player scores"]) { Note = L["Community Tools: Needs an API key. You call the API, or PIU Scores calls you."], Picture = Lines(L["PIU Scores"], L["Your tool"]) },
+        new(ToolKind.ListingOnly, L["Community Tools: Listing only"]) { Note = L["Community Tools: Just a directory entry pointing at your site. No key, no API, no webhooks."], Picture = Lines(L["Community Tools: Directory"], L["Your site"]) }
+    ];
+
+    private bool CanCreate => !_name.IsEmpty && _name.Typed.Length <= LongestName && _source.Typed.Length <= LongestLink;
+
+    private RenderFragment TheirDiscord => _discord is { } theirs
+        ? @<text><WordsAround Words="@L["Discord: {0}."]">@if (theirs.Handle is { } handle) {<b translate="no">@($"@{handle}")</b>} else {<b>@L["Community Tools: linked"]</b>}</WordsAround> @L["Community Tools: DrMurloc can reach you here if anything goes wrong, for your players or for you."]</text>
+        : _kind == ToolKind.ListingOnly ? @<text>@L["Discord"] · @L["Community Tools: Not linked"]</text>
+        : @<text>@L["Discord isn’t linked. Nobody else can connect until it is. You can link it as soon as the tool exists."]</text>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _discord = await Mediator.Send(new GetMyDiscordLinkQuery());
+        _knowsTheirDiscord = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_takesFocus) return;
+        _takesFocus = false;
+        await _head.FocusAsync();
+    }
+
+    private RenderFragment Lines(string middle, string end) => @<text><Line Kind="LineKind.CouldBe"><From>@L["Players"]</From><To>@middle</To></Line><Line Kind="LineKind.CouldBe"><To>@end</To></Line></text>;
+
+    private void GoOn() => (_isAtItsName, _takesFocus) = (true, true);
+
+    private async Task CreateAsync()
+    {
+        if (_isCreating || !CanCreate) return;
+        if (!_source.IsEmpty && !WebLink.IsOne(_source.Words))
+        {
+            _source.Wrong = L["Community Tools: “{0}” isn’t a valid link. Include https://", _source.Words];
+            return;
+        }
+
+        _isCreating = true;
+        try
+        {
+            var made = await Mediator.Send(new CreateToolCommand(_name.Words, _source.WordsOrNothing, _kind));
+            NavManager.NavigateTo((new ToolAddress(made, _kind == ToolKind.ListingOnly ? ToolPart.Directory : ToolPart.Keys) { LeadsOn = true }).ToString());
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A tool could not be made");
+            Toasts.Fail(Refusal.InWords(problem, L));
+            _isCreating = false;
+        }
+    }
+}

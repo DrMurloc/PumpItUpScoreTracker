@@ -130,7 +130,7 @@ player (see VISIBLE-002).
 Going public on `/Account` MUST turn sharing with all tools on, and going private there MUST turn it off first, the
 account staying public when that fails; sharing decides which tools may read the player (see SHARE-001). The setting's
 window, "Reading your scores now", MUST list every tool that reads the player's scores, their own tools included (see
-SHARE-007), though the directory's strip leaves those out (see TOOLDIR-003), each with "You connected it yourself" or
+SHARE-007), though the directory leaves those out (see TOOLDIR-003), each with "You connected it yourself" or
 "Through sharing with all tools", its corner reading "Tools, not players", and with none "No tool can read your
 scores.". For a public account the setting MUST offer the switch "Share my scores with community tools", saved at once
 (see ACCOUNT-023), and "See which", a link to `/CommunityTools`. For a private one, and for one that has gone private

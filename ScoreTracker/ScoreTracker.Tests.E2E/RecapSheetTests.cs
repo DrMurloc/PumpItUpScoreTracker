@@ -97,7 +97,7 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await Page.WaitForFunctionAsync("""
             () => {
                 const { left, top, width, height } = document.querySelector('dialog').getBoundingClientRect();
-                return left === 0 && Math.abs(top) < 1 && width === innerWidth && Math.abs(height - innerHeight) < 1;
+                return left === 0 && Math.abs(top) < 1 && width >= innerWidth && Math.abs(height - innerHeight) < 1;
             }
             """);
         await Page.Keyboard.PressAsync("ArrowDown");
@@ -109,6 +109,26 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await Page.WaitForFunctionAsync("!history.state?.sheets?.length");
         await Page.GoBackAsync();
         await Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + "/Privacy");
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task NothingThatScrollsFillsTheWindowSoChromeLeavesItsAddressBarWhereItIs()
+    {
+        await OpenOn("year");
+        Assert.Empty(await WhatScrollsAndFillsTheWindow());
+
+        await OpenThePageBehind("year");
+        Assert.Empty(await WhatScrollsAndFillsTheWindow());
+
+        Task<string[]> WhatScrollsAndFillsTheWindow() => Page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('body *')].filter(part => {
+                const { left, top, width, height } = part.getBoundingClientRect();
+                return /auto|scroll/.test(getComputedStyle(part).overflowY)
+                    && Math.abs(left) < 2 && Math.abs(top) < 2
+                    && Math.abs(width - innerWidth) < 2 && Math.abs(height - innerHeight) < 2;
+            }).map(part => part.className)
+            """);
     }
 
     [Theory]
@@ -171,8 +191,8 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
 
         await Page.WaitForFunctionAsync("""
             () => {
-                const title = document.querySelector('dialog h2');
-                return title.scrollWidth <= title.clientWidth + 1 && document.querySelector('dialog').scrollWidth <= innerWidth;
+                const page = document.querySelector('dialog'), title = page.querySelector('h2');
+                return title.scrollWidth <= title.clientWidth + 1 && page.scrollWidth <= page.clientWidth;
             }
             """);
         await Page.Keyboard.PressAsync("Escape");

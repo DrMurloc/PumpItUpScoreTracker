@@ -1,5 +1,7 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Moq;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.Components;
 using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages;
@@ -80,6 +82,45 @@ public sealed class ToolStandingTests : ComponentTestBase
         Assert.Equal("Needs a description, a source link and its maker’s Discord", Theirs(bare).In[0].Note.Words);
         Assert.Equal("Needs a source link", Directory(new MadeUpTool().With(t => t with { RepositoryUrl = null })).Note.Words);
         Assert.Equal("Needs a description and a link", Directory(new MadeUpTool().OnlyASite().With(t => t with { Url = null, Description = " " })).Note.Words);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LANG-010")]
+    [InlineData("fr-FR", 0, "Since {0} · 0 click in all")]
+    [InlineData("fr-FR", 1, "Since {0} · 1 click in all")]
+    [InlineData("fr-FR", 2, "Since {0} · 2 clicks in all")]
+    [InlineData("es-ES", 0, "Since {0} · 0 clicks in all")]
+    [InlineData("en-US", 1, "Since {0} · 1 click in all")]
+    public void InFrenchNoneIsCountedLikeOne(string language, int clicks, string says) => In(language, () =>
+        Assert.Equal(says, Directory(new MadeUpTool().Listed(clicks: clicks)).Note.Words));
+
+    [Fact]
+    public void AListIsJoinedByTheCommaOfItsLanguage()
+    {
+        var japanese = new Mock<IStringLocalizer>();
+        japanese.Setup(l => l[It.IsAny<string>()]).Returns((string key) => new LocalizedString(key, key));
+        japanese.Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()]).Returns((string key, object[] args) => new LocalizedString(key, string.Format(key == "{0}, {1}" ? "{0}、{1}" : key, args)));
+        var tool = new MadeUpTool().With(t => t with { Description = null, RepositoryUrl = null }).WithoutDiscord().Sending(WebhookMode.ScorePush).TimedOut(AMinute).Answered(500, AnHour).Answered(404, ADay);
+
+        var standing = new ToolStanding(tool.Page(), true, Now, japanese.Object);
+
+        Assert.Contains("a description、a source link", Named(standing.In, "directory").Note.Words);
+        Assert.Contains("timed out、answered 500", Named(standing.Out, "hooks").Note.Words);
+        Assert.Contains("1 timed out、1 got a 500、1 got a 404", standing.Needs.Single(need => need.Since != null).Since!.Words);
+    }
+
+    private static void In(string language, Action look)
+    {
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+            look();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
     }
 
     [Fact]
@@ -431,7 +472,7 @@ public sealed class ToolStandingTests : ComponentTestBase
     [Trait("Verifies", "CONSOLE-025")]
     public void EverybodyIsOnlyPromisedToAToolThatTakesThem()
     {
-        bool Promises(MadeUpTool tool) => Mine(tool.WithoutDiscord()).Needs[0].Note.Contains("Everybody who shares with all tools comes in at once");
+        bool Promises(MadeUpTool tool) => Mine(tool.WithoutDiscord()).Needs.Any(need => need.Note.Contains("Everybody who shares with all tools comes in at once"));
 
         Assert.Equal(new[] { true, false, false, false }, new[]
         {

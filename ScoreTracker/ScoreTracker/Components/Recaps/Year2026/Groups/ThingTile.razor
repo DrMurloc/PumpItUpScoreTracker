@@ -1,6 +1,7 @@
 <ThingDoor Of="Of" Class="thing">
     <ThingArt Of="Of" Skin="@(Of.IsYours ? SignSkin.Gold : SignSkin.Ink)" />
     <b data-fit="@(Recap.Words.IsEnglish ? null : "4")"><Say Text="@_name.Text" With="_name.With" Plainly="true" /></b>
+    <span data-own></span>
     <small><Say Text="@L["{0} of {1} players"]" With="[Of.Holders, Of.Of]" Plainly="true" /></small>
 </ThingDoor>
 

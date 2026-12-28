@@ -166,14 +166,14 @@ counted as a player, and MUST be read aloud in its turn.
 
 ### Requirement: GAMELIB-027 What opens a chart in a deck
 A deck holds a group of charts, one of them open, with their boards side by side. It MUST open a chart as the table
-says, and MUST show its board while the hand is still on it. A finger that dragged, swiped or ran along the bars MUST
-NOT press what it lies on when it lifts.
+says, and MUST show its board while the hand is still on it. A finger that dragged, swiped or ran along the bars or
+the ladder MUST NOT press what it lies on when it lifts, and MUST leave no frame on a chart that isn't open.
 
 | What somebody does | What opens |
 |---|---|
 | drags the reel, or lets it roll | each chart as it comes to the middle, and it comes to rest on one |
 | presses a chart | that chart |
-| draws a thumb along the bars | each chart it passes, and the last one stays open |
+| draws a thumb along the bars or the ladder | each chart it passes, and the last one stays open |
 | swipes the open board | the next chart on that side, once the board is more than a quarter of the way or is flicked, and otherwise it goes back |
 | presses Left or Right | the next chart on that side |
 | presses Up or Down in the ladder | the chart of the next level on the same side of it |
@@ -189,9 +189,14 @@ NOT press what it lies on when it lifts.
 - **THEN** the twentieth chart is open
 - **AND** the chart under the thumb was not pressed
 
+#### Scenario: a finger down the ladder
+- **GIVEN** a deck open on Digitalis S21, as a ladder
+- **WHEN** somebody puts a finger on D20 and draws it down to D16
+- **THEN** D16 is open, and it alone is framed
+
 ### Requirement: GAMELIB-028 A deck is a reel or a ladder by its width alone
 A deck MUST be a reel, with bars over it, on a page under 600 pixels wide, and from 600 a ladder with a line for each
-level. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
+level that has a chart, and none for a level without one. Both MUST say the same about every chart, and with a group of people picked the places and numbers in a deck, of
 a week's charts or of a month's boards, MUST be the group's. A change of width MUST keep the open chart and MUST NOT
 load anything.
 
@@ -200,6 +205,26 @@ load anything.
 - **WHEN** the phone is unfolded to 750 pixels
 - **THEN** the ladder shows, with Mental Rider S21 marked and its board open
 - **AND** nothing was loaded
+
+#### Scenario: the week of a D29
+- **GIVEN** a deck with a D29, no D28 or D27, and an S26
+- **WHEN** it is shown as a ladder
+- **THEN** the line under 29 is 26
+
+### Requirement: GAMELIB-032 A busy chart glows
+In a deck of a week's charts, a chart with at least half as many players as the one with the most, and with five or
+more, MUST glow at the edge where its number stands, the more players the stronger, and its bar over the reel MUST have
+the same color. With a group picked only the group's players MUST count.
+
+#### Scenario: a week with one favorite
+- **GIVEN** a deck whose busiest chart has 14 players, and others with 10, 7, 6 and 1
+- **WHEN** it is shown
+- **THEN** those with 14, 10 and 7 glow, the one with 14 the strongest
+
+#### Scenario: early on Monday
+- **GIVEN** a deck whose busiest chart has 4 players
+- **WHEN** it is shown
+- **THEN** nothing glows
 
 ### Requirement: GAMELIB-019 A chart that is switched off steps back and stays
 A chart its page switches off MUST stay in the deck, as a narrow spine in the reel and dark in the ladder. The bars, a
@@ -333,7 +358,7 @@ reach the top.
 - **WHEN** its tries are shown
 - **THEN** there are five columns, and only the last one is full
 
-### Requirement: GAMELIB-032 A drawn chart is all picture, and its name can be read on it
+### Requirement: GAMELIB-036 A drawn chart is all picture, and its name can be read on it
 A chart that was drawn MUST be shown as its whole jacket, with its bubble on it and its name on a dark chip, so that
 the name has a contrast of at least 4.5 to 1 on the lightest jacket there is. A name that is too long MUST end in "…"
 and MUST be whole in its tip and for a screen reader. In a table it MUST be a row with its place in the order of play,

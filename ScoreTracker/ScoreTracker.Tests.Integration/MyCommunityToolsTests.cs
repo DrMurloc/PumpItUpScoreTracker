@@ -141,7 +141,7 @@ public sealed class MyCommunityToolsTests : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "TOOLDIR-011")]
     [Trait("Verifies", "SHARE-008")]
-    public async Task OffMeansOffAndConnectingAndDisconnectingLiftsABlockAndLeavesNoConnection()
+    public async Task OffMeansOffAndLiftingTheBlockLeavesNoConnection()
     {
         await Tools.SetShareWithAllTools(_me, true, Now);
         var coach = await SeedTool("Combo Coach", isListed: true);
@@ -154,10 +154,30 @@ public sealed class MyCommunityToolsTests : IAsyncLifetime
         Assert.False(await site.Handle(new CanToolReadPlayerQuery(coach.Id, _me), CancellationToken.None));
         Assert.Empty((await site.Handle(new GetMyCommunityToolsQuery(), CancellationToken.None)).ReadingMe);
 
-        await site.Handle(new ConnectToolCommand(coach.Id), CancellationToken.None);
-        await site.Handle(new DisconnectToolCommand(coach.Id), CancellationToken.None);
+        await site.Handle(new UnblockToolCommand(coach.Id), CancellationToken.None);
 
         var again = Assert.Single((await site.Handle(new GetMyCommunityToolsQuery(), CancellationToken.None)).ReadingMe);
         Assert.Equal((coach.Id, null), (again.Id, again.ConnectedAt));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SHARE-008")]
+    [InlineData(WebhookMode.None, false)]
+    [InlineData(WebhookMode.PiuGameSession, true)]
+    public async Task ABlockHoldsWhenTheToolTakesWhoeverSharesOnlyLater(WebhookMode mode, bool takesEverybody)
+    {
+        await Tools.SetShareWithAllTools(_me, true, Now);
+        var tool = await SeedTool("Step Ledger", mode: mode, takesEverybody: takesEverybody);
+        var site = Site();
+        await site.Handle(new ConnectToolCommand(tool.Id, true), CancellationToken.None);
+
+        await site.Handle(new BlockToolCommand(tool.Id), CancellationToken.None);
+        tool.SetAcceptsAllToolsShare(true);
+        tool.SetWebhook(WebhookMode.None, null, 0, false);
+        await Tools.Save(tool);
+
+        Assert.False(await site.Handle(new CanToolReadPlayerQuery(tool.Id, _me), CancellationToken.None));
+        await site.Handle(new UnblockToolCommand(tool.Id), CancellationToken.None);
+        Assert.True(await site.Handle(new CanToolReadPlayerQuery(tool.Id, _me), CancellationToken.None));
     }
 }

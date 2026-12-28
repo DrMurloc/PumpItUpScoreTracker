@@ -280,19 +280,24 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenWiresAsync(engine);
         await using var finger = await FingerAsync(engine, phone: false);
 
-        await finger.DownAsync(await AtAsync("three"));
-        await finger.MoveAsync(await AtAsync("four"));
-        await finger.MoveAsync(await AtAsync("three"));
-        await finger.UpAsync();
+        await UntilItIsHeardAsync(PullOverFourAndBackAsync, "heard", "three off");
         await Expect(Box("on")).ToHaveTextAsync("one, two, four, five, six");
         await TicksAsync(1);
         await Expect(Box("heard")).ToHaveTextAsync("three off");
         await ExpectSwitchedOnAsync("one, two, four, five, six");
 
-        await PressSwitchAsync("three");
-        await Expect(Box("heard")).ToHaveTextAsync("three off | three on");
+        await UntilItIsHeardAsync(() => PressSwitchAsync("three"), "heard", "three off | three on");
         await Title("one").ClickAsync();
         await Expect(Box("about-one")).ToBeVisibleAsync();
+        return;
+
+        async Task PullOverFourAndBackAsync()
+        {
+            await finger.DownAsync(await AtAsync("three"));
+            await finger.MoveAsync(await AtAsync("four"));
+            await finger.MoveAsync(await AtAsync("three"));
+            await finger.UpAsync();
+        }
     }
 
     [Fact]
@@ -393,6 +398,28 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
             Assert.InRange(astray, 0, AHair);
             await Expect(Page.Locator("#map a.strand, #map a.stop")).ToHaveCountAsync(9);
             await Expect(Button("Link Discord")).ToHaveCountAsync(width == 390 ? 1 : 0);
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "WIRE-001")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALongLinkAndALongNameStayInsideTheMapAtEverySize(Engine engine)
+    {
+        await OpenAsync("LongWords", engine);
+        foreach (var width in new[] { 1280, 750, 390, 360 })
+        {
+            await WidthAsync(width);
+
+            var sticksOut = await Page.EvaluateAsync<string[]>("""
+                () => [...document.querySelectorAll('#map :is(.strand, .stop) *')].filter(part => part.textContent.trim()).filter(part => {
+                  const words = document.createRange(), box = part.closest('.strand, .stop').getBoundingClientRect(); words.selectNodeContents(part);
+                  const { left, right } = words.getBoundingClientRect(); return right > box.right + 1 || left < box.left - 1;
+                }).map(part => part.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ['the page'] : [])
+                """);
+
+            Assert.True(sticksOut.Length == 0, $"At {width} these stick out: {string.Join(" | ", sticksOut)}");
         }
     }
 

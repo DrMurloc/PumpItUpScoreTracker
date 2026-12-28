@@ -18,7 +18,7 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
     private const string WhenEachTurns = "list => [...document.querySelectorAll(`#${list} > .piu-drawn`)].map(card => Math.min(...card.getAnimations({ subtree: true }).filter(({ animationName }) => animationName?.startsWith('piu-turn')).map(turn => turn.effect.getTiming().delay)))";
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-032")]
+    [Trait("Verifies", "GAMELIB-036")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ItsNameCanBeReadOnAWhiteJacketInEveryMixAndALongOneEndsInDots(Engine engine)
@@ -34,7 +34,7 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-032")]
+    [Trait("Verifies", "GAMELIB-036")]
     [InlineData("#long .name", Engine.Chrome)]
     [InlineData("#long .name", Engine.Safari)]
     [InlineData("#white-xx > :last-child > .piu-tile", Engine.Chrome)]

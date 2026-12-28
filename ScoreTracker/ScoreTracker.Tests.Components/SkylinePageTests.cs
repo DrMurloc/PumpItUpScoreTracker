@@ -54,6 +54,7 @@ public sealed class SkylinePageTests : ComponentTestBase
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => _played.GetValueOrDefault(asked.Mix)?.History ?? SessionHistory.Empty);
         Answer<GetChartsQuery, IEnumerable<Chart>>(asked => _played.GetValueOrDefault(asked.Mix)?.Charts ?? []);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(asked => _played.GetValueOrDefault(asked.Mix)?.Milestones ?? []);
+        Answer<GetUserUiSettingsQuery, IDictionary<string, string>>(_ => new Dictionary<string, string>());
         Answer<GetPlayerStatsQuery, PlayerStatsRecord>(asked => new PlayerStatsRecord(asked.UserId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1));
         Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => _stored);
         Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => _highlights);

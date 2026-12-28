@@ -22,7 +22,7 @@
                 {
                     <h3 aria-hidden="true"></h3>
                 }
-                @if (_stories.Count > 0)
+                @if (_others.Any(person => _lines.ContainsKey(person.Id)))
                 {
                     <div class="@(_others.Count < Few ? "few" : "rows")">
                         @foreach (var person in _others)
@@ -78,9 +78,8 @@
     private int _more;
     private Sentence _name = null!;
     private Sentence _of = null!;
-    private IReadOnlyList<Sentence>? _own;
+    private IReadOnlyDictionary<Guid, IReadOnlyList<Sentence>> _lines = new Dictionary<Guid, IReadOnlyList<Sentence>>();
     private IReadOnlyList<RecapPerson> _others = Array.Empty<RecapPerson>();
-    private IReadOnlyDictionary<Guid, Sentence> _stories = new Dictionary<Guid, Sentence>();
 
     [Parameter] [EditorRequired] public Thing Of { get; set; } = null!;
 
@@ -92,27 +91,17 @@
         _of = L.OutOf(Of);
         _others = Recap.KnownWith(Of).Where(person => person != Recap.Player).ToArray();
         _more = Math.Max(0, Of.Holders - _others.Count - (Of.IsYours ? 1 : 0));
-        _stories = _others.Select(person => (person.Id, Told: Recap.StoryOf(person)))
-            .Where(person => person.Told is { } told && told.Story.Achievement == Of.Achievement)
-            .ToDictionary(person => person.Id, person => new Sentence(L["{0}: {1}"], person.Told!.Value.Chart, L.StoryOf(person.Told.Value.Story)));
-        _own = WhatYouDid switch
-        {
-            BadgeProof badge => L.LineOf(badge, Recap),
-            AchievementProof achievement => L.LineOf(achievement, Recap),
-            _ => null
-        };
+        _lines = _others.Append(Recap.Player)
+            .Select(person => (person.Id, Line: L.LineOf((person == Recap.Player ? WhatYouDid : null) ?? Recap.WhatTheyDid(person, Of), Recap)))
+            .Where(told => told.Line != null).ToDictionary(told => told.Id, told => told.Line!);
     }
 
     private RenderFragment Row(RecapPerson person) => __builder =>
     {
         <div data-copy="@PersonInARow.PartOf(Recap, person)">
-            @if (person == Recap.Player && _own != null)
+            @if (_lines.GetValueOrDefault(person.Id) is { } line)
             {
-                <p><Say Sentences="_own" /></p>
-            }
-            else if (_stories.GetValueOrDefault(person.Id) is { } story)
-            {
-                <p><Say Text="@story.Text" With="story.With" /></p>
+                <p><Say Sentences="line" /></p>
             }
         </div>
     };

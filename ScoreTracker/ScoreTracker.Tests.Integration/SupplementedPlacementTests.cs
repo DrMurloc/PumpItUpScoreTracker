@@ -1,4 +1,5 @@
-﻿using ScoreTracker.OfficialMirror.Domain;
+﻿using Microsoft.Extensions.Caching.Memory;
+using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.Integration.Fixtures;
@@ -20,7 +21,8 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
+    private EFOfficialSnapshotRepository Snapshots() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
     private EFOfficialRecordRepository Records() => new(_fixture.DbContextFactory);
     private EFAccountPurgeRepository Purge() => new(_fixture.DbContextFactory);
 

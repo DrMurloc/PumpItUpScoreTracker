@@ -11,6 +11,38 @@ public static class ProofWords
 {
     public const double HardlyAny = .01;
 
+    public static IReadOnlyList<Sentence>? LineOf(this IStringLocalizer<App> L, Proof? proof, OpenedRecap recap)
+    {
+        return proof switch
+        {
+            BadgeProof badge => L.LineOf(badge, recap),
+            AchievementProof achievement => L.LineOf(achievement, recap),
+            _ => null
+        };
+    }
+
+    public static SaidValue? WhatItsAbout(this OpenedRecap recap, Proof? proof)
+    {
+        return proof switch
+        {
+            BadgeProof.TheNationalAnthem p => ChartOf(p.ChartOfTheSongId) is { } chart ? SongOf(chart) : null,
+            AchievementProof.TheWholeSongAndDance p => ChartOf(p.ChartOfTheSongId) is { } chart ? SongOf(chart) : null,
+            AchievementProof.OnAChart p => ChartOf(p.ChartId) is { } chart ? (SaidValue)chart : null,
+            BadgeProof.FanClubPresident p => Artist(p.Artist),
+            AchievementProof.FullDiscography p => Artist(p.Artist),
+            BadgeProof.OneFolderAtATime p => Level(p.Type, p.Level),
+            AchievementProof.Completionist p => Level(p.Type, p.Level),
+            AchievementProof.YouKnowPumpItUpDoesntDoLampsRight p => Level(p.Type, p.Level),
+            AchievementProof.SpecialSnowflake p => Title(p.Title),
+            _ => null
+        };
+
+        Chart? ChartOf(Guid id)
+        {
+            return recap.ChartOn(MixEnum.Phoenix2, id);
+        }
+    }
+
     public static IReadOnlyList<Sentence>? LineOf(this IStringLocalizer<App> L, BadgeProof proof, OpenedRecap recap)
     {
         return proof switch
@@ -209,6 +241,8 @@ public static class ProofWords
                 One(L["{0} of the {1} two-player co-ops, passed."], p.CoOps, p.OfCoOps),
             AchievementProof.TechnicallyNumberOneInTheWorld p =>
                 OnPhoenix2(recap, p.ChartId, chart => One(L["{0} in the world on {1}."], Place(1), chart)),
+            AchievementProof.TheLastStand p => OnPhoenix2(recap, p.ChartId, chart => One(L["{0}."], chart)),
+            AchievementProof.OneSmallStep p => OnPhoenix2(recap, p.ChartId, chart => One(L["{0}."], chart)),
             _ => throw new ArgumentOutOfRangeException(nameof(proof), proof, null)
         };
     }

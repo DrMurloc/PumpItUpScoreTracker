@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Domain;
@@ -31,7 +32,8 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
+    private EFOfficialSnapshotRepository Snapshots() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
     private OfficialPoolReader Reader() => new(Snapshots(), _fixture.DbContextFactory);
 

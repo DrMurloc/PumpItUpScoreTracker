@@ -426,15 +426,26 @@ to it, also when the page was reloaded in between.
 ### Requirement: Y26-022 One of the 115
 The page of a type, a kind of year, a badge or an achievement MUST say what it takes in one line, how many players
 have it, what the player did for it when it's theirs, and who has it: those of the people the player knows whom the
-viewer may see, by name, with their chart when it's what their own page tells of them (see Y26FLAG-009), and the rest
-counted. The player MUST read how many of them they know, "Nobody else you know. Yet." when they alone have it, and
-"Nobody you know. Yet." when they don't have it and know nobody who does; anybody else looking MUST read nothing about
-whom the player knows. A Wild {Name} Appeared MUST carry the name of the player it's told of.
+viewer may see, by name, and the rest counted. The player MUST read how many of them they know, "Nobody else you know.
+Yet." when they alone have it, and "Nobody you know. Yet." when they don't have it and know nobody who does; anybody
+else looking MUST read nothing about whom the player knows. A Wild {Name} Appeared MUST carry the name of the player
+it's told of.
+
+On an achievement's page everybody named MUST have the line their own recap has for it, whoever's recap it's opened
+from, and The Last Stand and One Small Step, which have no line in a deck, MUST name their chart. The National Anthem,
+Fan Club President and One Folder at a Time MUST have theirs for everybody too: the song, the artist or the folder.
+What every other badge says about how somebody plays MUST stay in their own recap.
 
 #### Scenario: the only one in sight
 - **GIVEN** PlayerTwentySix has The Full Report Card, three players have it, and they know neither of the others
 - **WHEN** they open its page
 - **THEN** it shows what they did for it and "Nobody else you know. Yet."
+
+#### Scenario: everybody's own chart
+- **GIVEN** PlayerTwentySix knows PlayerSixteen and PlayerSeventeen, and both have No Arrow Left Behind
+- **AND** PlayerSeventeen's own page asks about the chart of their Any Day Now
+- **WHEN** PlayerTwentySix opens the page of No Arrow Left Behind
+- **THEN** each of the two has their chart and their Bads beside their name
 
 ### Requirement: Y26-023 The year in numbers
 The slide MUST show the arcade machine from the front, with a keyboard in place of its pads for a player who only played

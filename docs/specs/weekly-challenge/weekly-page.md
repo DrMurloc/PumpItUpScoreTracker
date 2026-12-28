@@ -34,7 +34,9 @@ The page MUST hold every chart of the week beside the open board, in the order o
 as one deck (see GAMELIB-027, GAMELIB-028). Each MUST say how many players are on it and the reader's place, and one
 with nobody MUST be dark and say 0. The reel MUST lie in a bar over the bottom nav (see NAV-016), and a pull on that
 bar, or a press on its tab, MUST bring up all charts by name. The ladder MUST stand left of the board, with the sides
-the table gives.
+the table gives. From 600 to 960 pixels wide the page's title, the ladder's heads and the ladder MUST keep their place
+and their size from the top of the page to its end, also while the browser's own bar slides away, and only the board's
+side MUST scroll.
 
 | Mix | Left of the levels | Right of them | Under the levels |
 |---|---|---|---|
@@ -46,6 +48,11 @@ the table gives.
 - **GIVEN** this week has 36 charts, and today's Daily Step is drawn
 - **WHEN** a visitor opens the page on a screen of 750 by 740 pixels
 - **THEN** the ladder shows all 37 without scrolling, beside the open board
+
+#### Scenario: scrolling a long board on an unfolded phone
+- **GIVEN** a board of 17 players is open on a screen of 750 by 653 pixels
+- **WHEN** a visitor scrolls to the end of the page
+- **THEN** the title, "Players", "Singles", "Doubles" and all 37 charts stand where they stood
 
 ### Requirement: WEEKPAGE-003 The whole week is in the first response
 The first response MUST hold every board of the week with all its rows, and the month's boards (see WEEKPAGE-020).
@@ -234,13 +241,18 @@ Each row MUST be marked as VISIBLE-005 says, and somebody who has no mark there,
 country MUST have the reader's flag after the name (see GAMELIB-003). The key under a board MUST name the signs that
 are on it and on its scores from before, those behind "{n} more" too, and no others, and a group's own sign MUST be
 left out while that group is picked. In the deck a chart MUST carry the sign of the closest person the reader knows on
-it: a rival's before a community member's, and both before the flag.
+it, a rival's before a community member's, and MUST NOT have a flag.
 
 #### Scenario: a rival and a countryman on one chart
 - **GIVEN** PlayerTwelve's rival PlayerThirteen and their countryman PlayerFourteen are both on this week's D18, and nobody else they know is
 - **WHEN** PlayerTwelve opens the page
 - **THEN** the D18 carries the rival's sign in the deck
 - **AND** on its board PlayerThirteen's row is marked as a rival's and PlayerFourteen's name has the flag
+
+#### Scenario: only a countryman on a chart
+- **GIVEN** PlayerFourteen, from PlayerTwelve's country, is on this week's S17, and nobody else PlayerTwelve knows is
+- **WHEN** PlayerTwelve opens the page
+- **THEN** the S17 has no sign in the deck
 
 ### Requirement: WEEKPAGE-014 A chart nobody from the group is on
 With a group picked, a chart that neither its players nor the reader is on MUST be switched off in the deck (see

@@ -129,16 +129,15 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         var folderTypes = MixProfiles.For(mix).ChartTypes
             .Where(t => t.Category() != ChartTypeCategory.CoOp).ToArray();
         var byDifficultyTitle = TitleLists.HasDifficultyTitles(mix);
-        var activePlayers = byDifficultyTitle
-            ? new HashSet<Guid>()
-            : await _scores.GetActiveUserIds(mix, _clock.Now - PassPeerWeights.ActivityWindow,
-                context.CancellationToken);
+        var activePlayers = await _scores.GetActiveUserIds(mix, _clock.Now - PassPeerWeights.ActivityWindow,
+            context.CancellationToken);
         foreach (var level in Enumerable.Range(10, 20))
         foreach (var chartType in folderTypes)
         {
             await ProcessPgTierList(mix, level, chartType, context.CancellationToken);
             if (byDifficultyTitle)
-                await ProcessPassTierListByDifficultyTitle(mix, level, chartType, context.CancellationToken);
+                await ProcessPassTierListByDifficultyTitle(mix, level, chartType, activePlayers,
+                    context.CancellationToken);
             else
                 await ProcessPassTierListByCompetitiveLevel(mix, level, chartType, activePlayers,
                     context.CancellationToken);
@@ -393,17 +392,23 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
     }
 
     private async Task ProcessPassTierListByDifficultyTitle(MixEnum mix, DifficultyLevel level, ChartType chartType,
-        CancellationToken cancellationToken)
+        IReadOnlySet<Guid> activePlayers, CancellationToken cancellationToken)
     {
+        async Task<IEnumerable<Guid>> ActiveOnLevel(DifficultyLevel titleLevel)
+        {
+            return (await _tierLists.GetUsersOnLevel(mix, titleLevel, cancellationToken))
+                .Where(activePlayers.Contains).ToArray();
+        }
+
         var charts =
             (await _chartRepository.GetCharts(mix, level, chartType, cancellationToken: cancellationToken))
             .ToArray();
         var userWeights = new Dictionary<int, IEnumerable<Guid>>
         {
-            { 7, await _tierLists.GetUsersOnLevel(mix, level - 3, cancellationToken, true) },
-            { 6, await _tierLists.GetUsersOnLevel(mix, level - 2, cancellationToken, true) },
-            { 5, await _tierLists.GetUsersOnLevel(mix, level - 1, cancellationToken, true) },
-            { 4, await _tierLists.GetUsersOnLevel(mix, level, cancellationToken, true) }
+            { 7, await ActiveOnLevel(level - 3) },
+            { 6, await ActiveOnLevel(level - 2) },
+            { 5, await ActiveOnLevel(level - 1) },
+            { 4, await ActiveOnLevel(level) }
         };
         if (level < 27) userWeights[3] = await _tierLists.GetUsersOnLevel(mix, level + 3, cancellationToken);
         if (level < 28) userWeights[2] = await _tierLists.GetUsersOnLevel(mix, level + 2, cancellationToken);

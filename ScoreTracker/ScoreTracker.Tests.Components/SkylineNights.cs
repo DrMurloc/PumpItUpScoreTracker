@@ -1,9 +1,11 @@
+using ScoreTracker.Domain.Services;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.SessionsPage;
+using ScoreTracker.WeeklyChallenge.Contracts;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
@@ -17,6 +19,8 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
     private readonly List<ScoreHighlightRecord> _highlights = [];
     private readonly List<SessionHistory.Session> _sessions = [];
     private readonly Dictionary<Guid, Guid> _firstImports = [];
+    private readonly List<PlayerBoards.WeeklyChart> _weekly = [];
+    private readonly List<PlayerBoards.DailyStep> _daily = [];
     private SessionHistory.Session? _before;
 
     public MixEnum Mix => mix;
@@ -27,13 +31,15 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public IReadOnlyList<ScoreHighlightRecord> Highlights => _highlights;
 
+    public PlayerBoards Boards => new(_weekly, _daily);
+
     public Dictionary<Name, int> TitleHolders { get; } = [];
 
     public SessionHistory History => new(_sessions, _before, PlaysCountSince);
 
     public DateTimeOffset? PlaysCountSince { get; set; }
 
-    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones, null, _highlights) { TitleHolders = TitleHolders };
+    public PlayerSkyline Skyline => new(mix, History, _charts.ToDictionary(chart => chart.Id), _milestones, null, _highlights, Boards) { TitleHolders = TitleHolders };
 
     public static DateTimeOffset At(int month, int day, int hour = 20, int minute = 0) => new(new DateTime(2026, month, day, hour, minute, 0, DateTimeKind.Local));
 
@@ -82,6 +88,16 @@ internal sealed class SkylineNights(MixEnum mix = MixEnum.Phoenix2)
 
     public void Moved(Guid session, MilestoneKind kind, double? from, double? to, string? detail = null, string? title = null) =>
         _milestones.Add(new PlayerMilestoneRecord(kind, session, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMinutes(_milestones.Count), from, to, title, detail));
+
+    public void Placed(Chart chart, DateTimeOffset noted, int place, int? now = null, int players = 5, bool isRunning = false, int score = 960_000)
+    {
+        var week = PlayWeek.Of(PlayDay.Of(noted));
+        _weekly.RemoveAll(entry => (entry.Week, entry.ChartId) == (week, chart.Id));
+        _weekly.Add(new PlayerBoards.WeeklyChart(week, chart.Id, score, now ?? place, players, isRunning));
+        _milestones.Add(new PlayerMilestoneRecord(MilestoneKind.WeeklyPlacement, null, noted, null, place, chart.Song.Name, chart.DifficultyString));
+    }
+
+    public void OnTheDay(Chart chart, DateTimeOffset at, int place, int players, bool isLimbo = false, int score = 960_000) => _daily.Add(new PlayerBoards.DailyStep(PlayDay.Of(at), chart.Id, score, place, players, false, isLimbo));
 
     private SessionHistory.Session Told(Guid? id, DateTimeOffset start, Play[] plays)
     {

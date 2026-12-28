@@ -298,11 +298,12 @@ public sealed class TheCardTests
             Folder = new Folder(ChartType.Single, 14)
         }) == null).ToHashSet();
 
-        Assert.Superset(new HashSet<Achievement2026>
+        Assert.Equal(new HashSet<Achievement2026>
         {
             Achievement2026.TheLastStand, Achievement2026.NotOnMyWatch, Achievement2026.OneOfOne, Achievement2026.OneSmallStep,
             Achievement2026.FullHouse, Achievement2026.JustHoldOnToAllFighters, Achievement2026.AnyDayNow,
-            Achievement2026.TechnicallyNumberOneInTheWorld
+            Achievement2026.TechnicallyNumberOneInTheWorld, Achievement2026.DinnerForEight, Achievement2026.AndStayDown,
+            Achievement2026.ACoolMillion, Achievement2026.ClearlyHasFriends, Achievement2026.FriendshipIsMagic
         }, without);
         Assert.Equal(["HardestPass", "BestScore"], NamesOf(new AMadeUpDeck()
             .Having(Achievement2026.TheLastStand, new Deed { Chart = Conflict }, 3).CardOf(Somebody())).Take(2));

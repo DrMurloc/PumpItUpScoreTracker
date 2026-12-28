@@ -452,9 +452,9 @@ public sealed class RecapSagaTests
                 .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
             Scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), UserId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(_bests);
-            Scores.Setup(s => s.GetActiveUserIds(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(),
+            Scores.Setup(s => s.GetUsersWithRecords(It.IsAny<MixEnum>(), SeasonId.AllTime,
                     It.IsAny<CancellationToken>()))
-                .ReturnsAsync((activeUsers ?? new[] { UserId }).ToHashSet());
+                .ReturnsAsync(activeUsers ?? new[] { UserId });
             Scores.Setup(s => s.GetPlayDayCount(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(0);

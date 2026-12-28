@@ -70,10 +70,10 @@ public sealed class RecapRecordsTests
     [Fact]
     public void AnAchievementOnACardIsCalledWhatTheAchievementIsCalled()
     {
-        var proofs = typeof(AchievementProof).GetNestedTypes().Where(type => type.IsSubclassOf(typeof(AchievementProof)))
+        var proofs = typeof(AchievementProof).GetNestedTypes().Where(type => type.IsSubclassOf(typeof(AchievementProof)) && !type.IsAbstract)
             .Select(type => type.Name).ToArray();
 
-        Assert.Equal(36, proofs.Length);
+        Assert.Equal(38, proofs.Length);
         Assert.Empty(proofs.Except(Enum.GetNames<Achievement2026>()));
     }
 

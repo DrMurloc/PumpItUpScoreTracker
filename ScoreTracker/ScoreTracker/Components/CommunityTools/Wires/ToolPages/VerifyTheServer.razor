@@ -5,15 +5,15 @@
         <b>
             @if (Tool.WebhookUrlVerifiedAt is not { } verifiedAt)
             {
-                @L["Not verified — nothing is being sent"]
+                @L["Community Tools: Not verified — nothing is being sent"]
             }
             else if (Answer is { Verified: true })
             {
-                @L["Verified — deliveries are on."]
+                @L["Community Tools: Verified — deliveries are on."]
             }
             else
             {
-                <SaidWords Said="@(new Said(L["Verified {0}"], verifiedAt, TimeStyle.Date))" />
+                <SaidWords Said="@(new Said(L["Community Tools: Verified {0}"], verifiedAt, TimeStyle.Date))" />
             }
         </b>
     </ChildContent>
@@ -24,7 +24,7 @@
     <Notice Tone="Tone.Danger" Live="true" Title="@L["That didn’t pass"]">@WhyNot(no) @L["What was verified before stays as it was."]</Notice>
 }
 <div>
-    <Button Kind="@(IsVerified ? Kind.Secondary : Kind.Primary)" Busy="_isAsking" Disabled="@(WhyOff != null)" Why="@WhyOff" OnClick="AskAsync">@(IsVerified ? L["Verify again"] : L["Verify"])</Button>
+    <Button Kind="@(IsVerified ? Kind.Secondary : Kind.Primary)" Busy="_isAsking" Disabled="@(WhyOff != null)" Why="@WhyOff" OnClick="AskAsync">@(IsVerified ? L["Verify again"] : L["Community Tools: Verify"])</Button>
 </div>
 
 @code {
@@ -44,9 +44,9 @@
 
     private bool IsVerified => Tool.WebhookUrlVerifiedAt != null;
 
-    private string? WhyOff => !Tool.HasVerificationSecret && !HasANewSecret ? L["Save a verification secret first."]
+    private string? WhyOff => !Tool.HasVerificationSecret && !HasANewSecret ? L["Community Tools: Save a verification secret first."]
         : !IsSaved && IsVerified ? L["Save first. What you changed has to be verified again."]
-        : !IsSaved || Tool.WebhookUrl == null ? L["Save first."]
+        : !IsSaved || Tool.WebhookUrl == null ? L["Community Tools: Save first."]
         : null;
 
     private string WhyNot(WebhookVerificationResult answer) => (answer.Reason, answer.StatusCode) switch

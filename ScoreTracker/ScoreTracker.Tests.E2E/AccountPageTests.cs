@@ -24,7 +24,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class AccountPageTests : IAsyncLifetime
 {
-    private const int StatementsForTheList = 13;
+    private const int StatementsForTheList = 12;
 
     private readonly E2EAppFixture _fixture;
     private IBrowserContext _browser = null!;
@@ -336,7 +336,7 @@ public sealed class AccountPageTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
-    public async Task TheListTakesThirteenStatementsHoweverManyToolsReadThePlayer()
+    public async Task TheListTakesTwelveStatementsHoweverManyToolsReadThePlayer()
     {
         await _fixture.Seed.SeedToolsReadingEverybodyAsync(_player, "Arrow Count", "Chart Digger", "Combo Coach", "Set Planner");
         using var visit = _fixture.Site.CreateScope();
@@ -394,10 +394,10 @@ public sealed class AccountPageTests : IAsyncLifetime
     [Theory]
     [Trait("Verifies", "ACCOUNT-022")]
     [Trait("Verifies", "PEERS-022")]
-    [InlineData(5, 50, true, 14, 3, 11, 4)]
-    [InlineData(40, 70, true, 14, 3, 11, 4)]
-    [InlineData(5, 50, false, 15, 3, 7, 1)]
-    [InlineData(40, 70, false, 15, 3, 7, 1)]
+    [InlineData(5, 50, true, 14, 3, 11, 3)]
+    [InlineData(40, 70, true, 14, 3, 11, 3)]
+    [InlineData(5, 50, false, 15, 3, 7, 0)]
+    [InlineData(40, 70, false, 15, 3, 7, 0)]
     public async Task YourPeersAndScoreColorsTakeAFewStatementsHoweverManyPeersAndCharts(int players, int charts, bool isEverybodyTicked, int peersAtFirst, int peersAgain, int colorsAtFirst, int colorsAgain)
     {
         await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);

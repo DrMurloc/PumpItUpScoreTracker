@@ -1,0 +1,27 @@
+@if (Page.Address.LeadsOn)
+{
+    <div class="tp-onward" tabindex="-1" @ref="_way">
+        <p>@L["The rest is optional. Every line can be drawn later, right here."]</p>
+        <Actions>
+            <Button Href="@Page.Address.At(ToolPart.Overview).ToString()">@L["That’s all for now"]</Button>
+            <Button Kind="Kind.Primary" Href="@((Page.Address.At(To) with { LeadsOn = true }).ToString())">@Words</Button>
+        </Actions>
+    </div>
+}
+
+@code {
+    private ElementReference _way;
+
+    [CascadingParameter] public ToolPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ToolPart To { get; set; }
+
+    [Parameter] [EditorRequired] public string Words { get; set; } = "";
+
+    [Parameter] public bool TakesFocus { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && TakesFocus && Page.Address.LeadsOn) await _way.FocusAsync();
+    }
+}

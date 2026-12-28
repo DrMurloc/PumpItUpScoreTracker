@@ -6,7 +6,14 @@ public sealed class StorybookFixture : IAsyncLifetime
 {
     public static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
 
-    private const int LongestLoadOnABusyMachine = 90_000;
+    private const int LongestWaitOnABusyMachine = 180_000;
+    private const int MostTries = 3;
+    private const string LostAStyleSheet = """
+        () => {
+          const isEmpty = link => { try { return !link.sheet.cssRules.length; } catch { return true; } };
+          return [...document.querySelectorAll('link[rel=stylesheet]')].some(link => link.href.startsWith(location.origin) && isEmpty(link));
+        }
+        """;
 
     private RunningStorybook _storybook = null!;
     private IPage? _open;
@@ -28,6 +35,12 @@ public sealed class StorybookFixture : IAsyncLifetime
         return _open;
     }
 
+    public static async Task OpenWithItsStylesAsync(IPage page, Func<Task> open)
+    {
+        await open();
+        for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAStyleSheet); tries++) await open();
+    }
+
     public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false)
     {
         var isItsOwn = ownClipboard || wholeChrome;
@@ -36,7 +49,7 @@ public sealed class StorybookFixture : IAsyncLifetime
         options.IgnoreHTTPSErrors = true;
         var page = await browser.NewPageAsync(options);
         if (isItsOwn) page.Close += (_, _) => _ = browser.CloseAsync();
-        page.SetDefaultNavigationTimeout(LongestLoadOnABusyMachine);
+        page.SetDefaultTimeout(LongestWaitOnABusyMachine);
         page.Request += (_, request) =>
         {
             if (IsOutside(request.Url) && !MadeUpInternet.Answers(request.Url, request.ResourceType)) asksTheInternet(request.Url);

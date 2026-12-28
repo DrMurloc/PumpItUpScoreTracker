@@ -4,6 +4,7 @@ using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.SessionsPage;
 
@@ -15,6 +16,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
 {
     private const int MostTries = 8;
     private const double InSight = .7;
+    private const double AboveTheGround = .8;
 
     private readonly SkylineWords _words = new(L, skyline);
 
@@ -27,6 +29,7 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
         BuiltPumbilityLevel level => OfItsLevels(level.To, level.Move.To, level.Steps),
         BuiltWholeLevel level => Drawn(level.Steps, level.Level.Low, level.Level.High, [new BarMark($"{level.Level.Whole}", level.Level.Whole)], L["Competitive level (peers)"], Since(level.Steps)),
         BuiltScore score => OfAScore(score),
+        BuiltHardmode hardmode => Drawn(hardmode.Steps, hardmode.Steps.Min(step => step.After) * AboveTheGround, Math.Max(hardmode.Next.At, hardmode.Move.To), [MarkOf(hardmode.Next)], L["Hardmode PUMBILITY"], Since(hardmode.Steps)),
         _ => null
     };
 
@@ -48,6 +51,13 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
         return OfItsLevels(level, number.Value, way.SkipWhile(step => step.After < floor).ToArray());
     }
 
+    public DrawnClimb WeeksOf(BuiltWeekly weekly)
+    {
+        var since = SessionDays.Short(weekly.Weeks[0].Monday);
+        return new DrawnClimb(weekly.Weeks.Select(week => new ClimbStep(week.Charts - week.Firsts, week.Charts)).ToArray(), 0, weekly.Weeks.Max(week => week.Charts) * 1.04, [],
+            L["Weekly Charts, week by week since {0}", since], L["Leaderboards: Week of {0}", since]);
+    }
+
     public IReadOnlyList<Try> TriesOf(Chart chart, IReadOnlyList<KeptPlay> tries) => tries.TakeLast(MostTries).Select(kept => TryOf(kept.Play, chart)).ToArray();
 
     public IReadOnlyList<Shot> ShotsOf(Built card, SkylineSession session) => card switch
@@ -57,6 +67,8 @@ public sealed class BuiltPictures(IStringLocalizer<App> L, PlayerSkyline skyline
         BuiltDebut debut => debut.Folder.Passes.Take(debut.Place).Select(pass => OnItsDay(pass, session)).ToArray(),
         BuiltPastPhoenix past => past.FurthestFirst.Select(play => new Shot(play.Chart, $"+{Count(play.OverPhoenix!.Value)}")).ToArray(),
         BuiltBetterScores better => better.BiggestFirst.Select(play => new Shot(play.Chart, play.By > 0 ? $"+{Count(play.By)}" : play.IsABetterPlate ? L["Plate"] : "")).ToArray(),
+        BuiltWeekly weekly => weekly.BestFirst.Select(place => new Shot(place.Chart, PlaceText.Ordinal(place.Place, L), place.IsFirst)).ToArray(),
+        BuiltDaily { Entered: var entered } => [new Shot(entered.Chart, Count(entered.Board.Score))],
         BuiltRest { Others: [BuiltAfterAFail, ..] others } => others.OfType<BuiltAfterAFail>().Select(beaten => new Shot(beaten.Chart, L["Sessions: try {0}", beaten.Tries.Count])).ToArray(),
         BuiltRest { Others: [BuiltStillOpen, ..] others } => others.OfType<BuiltStillOpen>().Select(open => new Shot(open.Chart, L["{0} tries", open.Tries.Count])).ToArray(),
         _ => []

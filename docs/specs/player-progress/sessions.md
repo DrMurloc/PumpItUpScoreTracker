@@ -115,8 +115,8 @@ the player has other sessions, the page MUST show the notice in the table above 
 ### Requirement: SESSION-026 The headline says how much was new
 Over the towers the page MUST say which of the player's sessions on the mix it shows, counted from the first one kept,
 with its day or its first and last day, and then in large words the first row of the table that applies. Under them it
-MUST name what the headline leaves out, the plays and, beside new passes, the better scores, each leading to its place
-on the page.
+MUST name what the headline leaves out, the plays, beside new passes the better scores, its weekly charts with the
+first places among them, and its Daily Step with the place, each leading to its place on the page.
 
 | The session | The headline |
 |---|---|
@@ -211,7 +211,8 @@ word or an empty place.
 | towers, bars, plays, sums and session cards | every mix |
 | PUMBILITY, competitive levels, titles, folder tiers and grades | Phoenix, Phoenix 2, Rise and Rise Arcade |
 | the place in the world | Phoenix and Phoenix 2 |
-| plays past the Phoenix best | Phoenix 2 |
+| plays past the Phoenix best, Hardmode | Phoenix 2 |
+| Weekly Charts, the Daily Step | Phoenix, Phoenix 2, Rise and Rise Arcade |
 
 #### Scenario: an old mix
 - **GIVEN** PlayerTwentyFive has XX plays on three days
@@ -473,22 +474,22 @@ read, where there is one.
 - **THEN** the line over its plays ends "Official import from the card SIXMAIN, Phoenix 2"
 
 ### Requirement: SESSION-020 With Hardmode off, the page leaves Hardmode out
-Where the player whose page it is has Hardmode off (`Universal__HardmodeOptIn`), the page MUST leave out the
-Hardmode facts HARDMODE-015 names, which on this page are the "💀" mark and the Hardmode gain on plays and cards, the Hardmode strips, "Hardmode ladders" and the
-Hardmode headline on session cards, so a chart whose only highlight was its Hardmode place drops out of "Highlights"; whose switch
-is read, and when, is HARDMODE-015's.
+Where the player whose page it is has Hardmode off (`Universal__HardmodeOptIn`), the page MUST leave out the Hardmode
+facts HARDMODE-015 names, which on this page are the place in the Hardmode fifty and the Hardmode gain on a play, the
+Hardmode card with its story (see BUILTON-020), and Hardmode on a session's card, so a play whose only highlight was
+its Hardmode place is not among Highlights; whose switch is read, and when, is HARDMODE-015's.
 
 #### Scenario: a visitor follows the owner's switch
 - **GIVEN** PlayerTwenty has Hardmode off, and a visitor with Hardmode on opens PlayerTwenty's Sessions page
 - **WHEN** a session that moved PlayerTwenty's Hardmode pool is shown
-- **THEN** no Hardmode strip or mark is shown
+- **THEN** no Hardmode card, mark or gain is shown
 
 ### Requirement: SESSION-021 Two offers on your own page alone
 On their own Sessions page a signed-in player MUST be shown the March of Murlocs prompt (see MOMREC-015) for the
-session shown and, when the mix in view is Phoenix 2, the Hardmode banner (see HARDMODE-016); anyone else viewing the
-page MUST be shown neither.
+session shown and, when it shows Phoenix 2, the Hardmode offer (see HARDMODE-016); anyone else viewing the page MUST
+be shown neither.
 
 #### Scenario: a visitor
 - **GIVEN** PlayerOne opens PlayerTwentyOne's public Sessions page
 - **WHEN** a session is shown
-- **THEN** no March of Murlocs prompt and no Hardmode banner is shown
+- **THEN** no March of Murlocs prompt and no Hardmode offer is shown
