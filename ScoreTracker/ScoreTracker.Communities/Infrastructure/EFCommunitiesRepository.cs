@@ -20,6 +20,8 @@ namespace ScoreTracker.Communities.Infrastructure
     {
         private const string SystemCommunityName = "World";
 
+        private const int LongestWidgetConfig = 2_000;
+
         private const string CommunityCountCacheKey = $"{nameof(EFCommunitiesRepository)}_NonRegionalCount";
 
         private readonly IMemoryCache _cache;
@@ -529,6 +531,7 @@ namespace ScoreTracker.Communities.Infrastructure
 
                 if (!changed) continue;
                 var json = config.ToJsonString();
+                if (json.Length > LongestWidgetConfig) continue;
                 await database.Database.ExecuteSqlAsync(
                     $"UPDATE [scores].[HomePageWidget] SET [ConfigJson] = {json} WHERE [Id] = {widget.Id}",
                     cancellationToken);

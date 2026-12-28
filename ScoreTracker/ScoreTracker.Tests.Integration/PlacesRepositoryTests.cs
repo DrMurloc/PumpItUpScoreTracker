@@ -522,6 +522,23 @@ public sealed class PlacesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AWinsWidgetWithoutRoomForTheNewNameKeepsTheOldOne()
+    {
+        await Made("Europe", Guid.NewGuid());
+        await Keeps("Europe (Region)", Guid.NewGuid());
+        const string without = """{"communities":["Europe",""]}""";
+        var full = $$"""{"communities":["Europe","{{new string('a', 2_000 - without.Length)}}"]}""";
+        Assert.Equal(2_000, full.Length);
+        var (hasNoRoom, hasRoom) = (await Widget(full), await Widget("""{"communities":["Europe"]}"""));
+
+        await Communities().GivePlacesTheirNames(None);
+
+        Assert.Equal(new[] { "Europe", "Europe (Community)" }, await Names());
+        Assert.Equal(full, await ConfigOf(hasNoRoom));
+        Assert.Equal("""{"communities":["Europe (Community)"]}""", await ConfigOf(hasRoom));
+    }
+
+    [Fact]
     public async Task APlaceIsFoundUnderEitherOfItsNamesAndAPlayersCommunityNever()
     {
         await Made("Europe", Guid.NewGuid());
