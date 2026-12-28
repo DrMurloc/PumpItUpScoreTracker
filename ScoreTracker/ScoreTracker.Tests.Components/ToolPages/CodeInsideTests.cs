@@ -53,6 +53,17 @@ public sealed class CodeInsideTests : ToolPageTestBase
 
     [Fact]
     [Trait("Verifies", "CONSOLE-024")]
+    public void AToolThatGetsSessionsIsOfferedOnlyHowToAsk()
+    {
+        var page = OpenCode(Sending().Sending(WebhookMode.PiuGameSession));
+
+        Assert.Equal(new[] { "The tool asks" }, Texts(page, ".tk-sample h3"));
+        Assert.Single(page.Find(".tk-both").Children);
+        Assert.Equal(new[] { "Download the guide", "Download the schema" }, Texts(page, ".tk-agent a"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task ALanguageHoldsFromLineToLine()
     {
         var page = OpenCode(Sending());
