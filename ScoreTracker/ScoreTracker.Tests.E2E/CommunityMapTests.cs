@@ -566,6 +566,29 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-026")]
+    public async Task TheStateOnTodaysAccountPageHasRoomForItsAccent()
+    {
+        await fixture.Seed.SeedCountriesAsync("Peru", Places.UnitedStates);
+        await fixture.Seed.SeedCultureAsync(_players["PlayerThree"], "fr-FR");
+        await OpenABrowserAsync(390, 844);
+        await SignInAsync("PlayerThree");
+        await _page.GotoAsync("/Account");
+        var label = _page.Locator("label.mud-input-label", new PageLocatorOptions { HasTextRegex = new Regex("^État$", RegexOptions.None, TimeSpan.FromSeconds(1)) });
+
+        var room = await label.EvaluateAsync<double>("""
+            label => {
+              const { fontWeight, fontSize, fontFamily, lineHeight } = getComputedStyle(label), pen = document.createElement('canvas').getContext('2d');
+              pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+              const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down, actualBoundingBoxAscent: ink } = pen.measureText('É');
+              return (parseFloat(lineHeight) - up - down) / 2 + up - ink;
+            }
+            """);
+
+        Assert.True(room >= 1, $"The accent has {room} pixels over it");
+    }
+
+    [Fact]
     public async Task ACountryWhoseFirstPlayerMovedInAMomentAgoWaitsForItsNumbers()
     {
         var problems = new List<string>();
