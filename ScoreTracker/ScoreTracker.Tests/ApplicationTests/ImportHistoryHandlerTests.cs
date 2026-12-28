@@ -75,6 +75,19 @@ public sealed class ImportHistoryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSIMP-002")]
+    public async Task TheLastRunIsAskedForOnItsMix()
+    {
+        var last = Attempt();
+        var results = new Mock<IImportResultRepository>();
+        results.Setup(r => r.GetLast(UserId, MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(last);
+        var handler = new ImportHistoryHandler(results.Object);
+
+        Assert.Same(last, await handler.Handle(new GetLastImportQuery(UserId, MixEnum.Phoenix2), CancellationToken.None));
+        Assert.Null(await handler.Handle(new GetLastImportQuery(UserId, MixEnum.Phoenix), CancellationToken.None));
+    }
+
+    [Fact]
     [Trait("Verifies", "IMPHIST-003")]
     public async Task PassesTheRequestedTakeThrough()
     {

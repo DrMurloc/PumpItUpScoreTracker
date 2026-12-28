@@ -2,7 +2,7 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal readonly record struct PqlPlace(int From, int To);
 
-internal readonly record struct PqlAtom(PqlLevel? Level, decimal Number, string? Name)
+internal readonly record struct PqlAtom(PqlLevel? Level, decimal Number, string? Name, string? Spelled = null)
 {
     public static PqlAtom Of(PqlLevel level)
     {
@@ -39,6 +39,10 @@ internal sealed record PqlValue(PqlAtom First, PqlAtom? Last = null)
     public bool HasNoSide { get; init; }
 
     public bool WasRewritten { get; init; }
+
+    public (PqlPlace First, PqlPlace Last)? Ends { get; init; }
+
+    public string? AsTyped { get; init; }
 }
 
 internal sealed record PqlJoin(bool IsAnd, PqlPlace Place, bool IsMissing = false)
@@ -56,6 +60,25 @@ internal abstract class PqlNode
 
 internal sealed class PqlUnread : PqlNode;
 
+internal sealed class PqlTrace(PqlField field, PqlPlace place)
+{
+    public PqlField Field { get; } = field;
+
+    public PqlPlace Place { get; set; } = place;
+
+    public PqlPlace? FieldPlace { get; init; }
+
+    public PqlOp Op { get; set; }
+
+    public PqlPlace? SignPlace { get; set; }
+
+    public PqlPlace? ListPlace { get; set; }
+
+    public IReadOnlyList<PqlValue> Values { get; set; } = [];
+
+    public bool HasFailed { get; set; }
+}
+
 internal sealed class PqlCondition(PqlField field, PqlOp op, IReadOnlyList<PqlValue> values) : PqlNode
 {
     public PqlField Field { get; } = field;
@@ -64,12 +87,16 @@ internal sealed class PqlCondition(PqlField field, PqlOp op, IReadOnlyList<PqlVa
 
     public IReadOnlyList<PqlValue> Values { get; set; } = values;
 
+    public PqlTrace? Trace { get; set; }
+
     public bool AsksWhetherKnown => Op is PqlOp.Like or PqlOp.NotLike && Values[0].First.Name?.Trim() == "%";
 }
 
 internal sealed class PqlNot(PqlNode of) : PqlNode
 {
     public PqlNode Of { get; } = of;
+
+    public PqlPlace WordPlace { get; init; }
 }
 
 internal sealed class PqlGroup(IReadOnlyList<PqlNode> items, IReadOnlyList<PqlJoin> joins) : PqlNode
@@ -100,6 +127,48 @@ internal static class PqlTree
             PqlCondition condition => [condition],
             PqlNot not => ConditionsOf(not.Of),
             PqlGroup group => group.Items.SelectMany(ConditionsOf),
+            _ => []
+        };
+    }
+
+    public static PqlNode? WithoutTheUnread(PqlNode? node)
+    {
+        switch (node)
+        {
+            case PqlCondition:
+                return node;
+            case PqlNot not:
+                return WithoutTheUnread(not.Of) is { } of
+                    ? new PqlNot(of) { Place = not.Place, WordPlace = not.WordPlace }
+                    : null;
+            case PqlGroup group:
+                var items = new List<PqlNode>();
+                var joins = new List<PqlJoin>();
+                for (var i = 0; i < group.Items.Count; i++)
+                {
+                    if (WithoutTheUnread(group.Items[i]) is not { } item) continue;
+                    if (items.Count > 0) joins.Add(group.Joins[i - 1]);
+                    items.Add(item);
+                }
+
+                return items.Count == 0
+                    ? null
+                    : new PqlGroup(items, joins)
+                    {
+                        Place = group.Place, HasItsBrackets = group.HasItsBrackets, IsRewritten = group.IsRewritten
+                    };
+            default:
+                return null;
+        }
+    }
+
+    public static IEnumerable<PqlPlace> UnreadPlaces(PqlNode? node)
+    {
+        return node switch
+        {
+            PqlUnread => [node.Place],
+            PqlNot not => UnreadPlaces(not.Of),
+            PqlGroup group => group.Items.SelectMany(UnreadPlaces),
             _ => []
         };
     }

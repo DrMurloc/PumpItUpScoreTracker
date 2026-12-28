@@ -56,12 +56,14 @@ public sealed class DrawCardTileTests : ComponentTestBase
         Assert.Equal("Card: Held", cut.Find(".draw-card-state-held-chip").TextContent);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(DrawCardState.Vetoed)]
+    [InlineData(DrawCardState.Cleared)]
     [Trait("Verifies", "RAND-006")]
     [Trait("Verifies", "SPECTATE-004")]
-    public void VetoedCardDimsInPlaceWithTheVetoChip()
+    public void VetoedCardDimsInPlaceWithTheVetoChip(DrawCardState state)
     {
-        var cut = Render(DrawCardState.Vetoed);
+        var cut = Render(state);
 
         Assert.NotNull(cut.Find(".draw-card-vetoed"));
         Assert.Equal("Vetoed", cut.Find(".draw-card-state-vetoed-chip").TextContent);

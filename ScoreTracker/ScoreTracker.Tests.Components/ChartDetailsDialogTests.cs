@@ -23,6 +23,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -65,7 +66,7 @@ public sealed class ChartDetailsDialogTests : TestContext
         Services.AddSingleton(Mock.Of<IUserReader>());
         Services.AddSingleton<IFeatureToggleReader>(new FakeFeatureToggles());
         Services.AddScoped<FeatureGate>();
-        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserPhoenixScore>());
         _mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.ScoreLedger.Contracts.Queries.GetLimboChartsQuery>(),
@@ -347,7 +348,7 @@ public sealed class ChartDetailsDialogTests : TestContext
             builder.CloseComponent();
         });
 
-        _mediator.Verify(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
+        _mediator.Verify(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
 

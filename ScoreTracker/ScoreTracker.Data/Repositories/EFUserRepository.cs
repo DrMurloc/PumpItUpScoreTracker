@@ -20,6 +20,8 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned,
         u.State == null ? null : UsState.From(u.State));
 
+    private static readonly Func<UserEntity, User> ToUser = AsUser.Compile();
+
     private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -271,12 +273,17 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         CancellationToken cancellationToken = default)
     {
         if (gameTags.Count == 0) return Array.Empty<User>();
-        var wanted = gameTags.Select(t => t.Replace(" ", string.Empty)).Distinct().ToArray();
+        var wanted = gameTags.Select(WithoutSpaces).ToHashSet(StringComparer.OrdinalIgnoreCase);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.User
-            .Where(u => u.GameTag != null && wanted.Contains(u.GameTag.Replace(" ", "")))
-            .Select(AsUser)
-            .ToArrayAsync(cancellationToken);
+        return (await database.User.AsNoTracking().Where(u => u.GameTag != null).ToArrayAsync(cancellationToken))
+            .Where(u => wanted.Contains(WithoutSpaces(u.GameTag!)))
+            .Select(ToUser)
+            .ToArray();
+    }
+
+    private static string WithoutSpaces(string gameTag)
+    {
+        return gameTag.Replace(" ", string.Empty);
     }
 
     public async Task<User?> GetUser(Guid userId, CancellationToken cancellationToken = default)
@@ -308,11 +315,21 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IDictionary<string, string>> GetUserUiSettings(Guid userId,
+    private static readonly TimeSpan UiSettingsKept = TimeSpan.FromHours(1);
+
+    public static string UiSettingsCacheKey(Guid userId)
+    {
+        return $"{nameof(EFUserRepository)}_UiSettings_{userId}";
+    }
+
+    public Task<IDictionary<string, string>> GetUserUiSettings(Guid userId,
         CancellationToken cancellationToken = default)
     {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return ReadUiSettings(await StoredUiSettings(database, userId, cancellationToken));
+        return _cache.Keep<IDictionary<string, string>>(UiSettingsCacheKey(userId), UiSettingsKept, async () =>
+        {
+            await using var database = await _factory.CreateDbContextAsync();
+            return ReadUiSettings(await StoredUiSettings(database, userId, CancellationToken.None)).AsReadOnly();
+        }, cancellationToken);
     }
 
     private static Task<string?> StoredUiSettings(ChartAttemptDbContext database, Guid userId,
@@ -365,18 +382,25 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        bool isKept;
-        do
+        try
         {
-            var stored = await StoredUiSettings(database, userId, cancellationToken);
-            var settings = ReadUiSettings(stored);
-            if (!change(settings)) return;
+            bool isKept;
+            do
+            {
+                var stored = await StoredUiSettings(database, userId, cancellationToken);
+                var settings = ReadUiSettings(stored);
+                if (!change(settings)) return;
 
-            var changed = JsonSerializer.Serialize(settings);
-            isKept = stored == null
-                ? await AddFirstUiSettings(database, userId, changed, cancellationToken)
-                : await ReplaceUiSettings(database, userId, stored, changed, cancellationToken);
-        } while (!isKept);
+                var changed = JsonSerializer.Serialize(settings);
+                isKept = stored == null
+                    ? await AddFirstUiSettings(database, userId, changed, cancellationToken)
+                    : await ReplaceUiSettings(database, userId, stored, changed, cancellationToken);
+            } while (!isKept);
+        }
+        finally
+        {
+            _cache.Remove(UiSettingsCacheKey(userId));
+        }
     }
 
     private static async Task<bool> AddFirstUiSettings(ChartAttemptDbContext database, Guid userId, string settings,

@@ -1,16 +1,19 @@
+@using Microsoft.Extensions.Options
+@using ScoreTracker.OfficialMirror.Wiring
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 @inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager Nav
 @inject FeatureGate Features
+@inject IOptions<PiuGameConfiguration> OfficialSites
 
 @if (_answers is { } answers)
 {
     <SkylineStyles />
     <div class="sn-page">
         <PageFrame>
-            <div data-sn-first><SessionsView Answers="answers" LightsUp="true" /></div>
+            <div data-sn-first><SessionsView Answers="answers" LightsUp="true" Run="ImportRun.AlreadyGoing(answers)" Importing="new ImportWords(L, answers.Import, OfficialSites.Value)" /></div>
             <LiveSessions @rendermode="RenderModes.Interactive" Player="Player" />
         </PageFrame>
     </div>

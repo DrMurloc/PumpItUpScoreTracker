@@ -101,14 +101,14 @@ else
     private string StateClass => State switch
     {
         DrawCardState.Protected => "draw-card-held",
-        DrawCardState.Vetoed => "draw-card-vetoed",
+        DrawCardState.Vetoed or DrawCardState.Cleared => "draw-card-vetoed",
         _ => string.Empty
     };
 
     private string? StateWord => State switch
     {
         DrawCardState.Protected => L["Card: Held"],
-        DrawCardState.Vetoed => L["Vetoed"],
+        DrawCardState.Vetoed or DrawCardState.Cleared => L["Vetoed"],
         _ => null
     };
 

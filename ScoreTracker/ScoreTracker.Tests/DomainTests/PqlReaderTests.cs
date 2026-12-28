@@ -102,6 +102,11 @@ public sealed class PqlReaderTests
     [InlineData("song = Bee, YOU AND I and level = D18", "song in ('Bee', 'YOU AND I') and level = D18")]
     [InlineData("song contains 'bee' or 'love'", "song contains 'bee' or song contains 'love'")]
     [InlineData("skill = 'Runs' and 'Twists'", "skill = 'Runs' and skill = 'Twists'")]
+    [InlineData("song contains love\nwitch", "song contains 'love witch'")]
+    [InlineData("song contains good \n\t night and debut = true", "song contains 'good night' and debut = true")]
+    [InlineData("level = S22,and passed = false", "level = S22 and passed = false")]
+    [InlineData("level = S22;and passed = false", "level = S22 and passed = false")]
+    [InlineData("level = S22, and passed = false", "level = S22 and passed = false")]
     public void WhatsKeptCanBeReadAgain(string written, string kept)
     {
         Assert.Equal(kept, Kept(written));
@@ -145,6 +150,10 @@ public sealed class PqlReaderTests
     [InlineData("level = S20 and or passed = true", FilterMistakeKind.AndOrOr, 12, 18)]
     [InlineData("songType >= 'Remix'", FilterMistakeKind.SignDoesNotFit, 9, 11)]
     [InlineData("bpm contains '18'", FilterMistakeKind.SignDoesNotFit, 4, 12)]
+    [InlineData("bpm contains 'or", FilterMistakeKind.SignDoesNotFit, 4, 12)]
+    [InlineData("level contains 'and'", FilterMistakeKind.SignDoesNotFit, 6, 14)]
+    [InlineData("bpm contains ')'", FilterMistakeKind.SignDoesNotFit, 4, 12)]
+    [InlineData("passed > ' and level = S20", FilterMistakeKind.SignDoesNotFit, 7, 8)]
     [InlineData("level >= S", FilterMistakeKind.WholeSide, 0, 10)]
     [InlineData("type = 'D'", FilterMistakeKind.WholeSide, 7, 10)]
     [InlineData("level between S20-D22", FilterMistakeKind.TwoSides, 14, 21)]

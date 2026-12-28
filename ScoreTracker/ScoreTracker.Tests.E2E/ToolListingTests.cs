@@ -10,7 +10,7 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTests(fixture)
 {
     private const string Discord = "https://discord.gg/AvS5PxnvSN";
-    private const int TooSoonToAnswer = 400;
+    private const int TooSoonToAnswer = 500;
     private const int ALookLater = 100;
     private const int MostLooks = 200;
 

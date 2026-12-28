@@ -1,22 +1,33 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
+using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure;
 
 internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
 {
+    private static readonly TimeSpan LatestSealedKept = TimeSpan.FromDays(1);
+
+    private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFOfficialSnapshotRepository(IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFOfficialSnapshotRepository(IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
     {
         _factory = factory;
+        _cache = cache;
+    }
+
+    private static string LatestSealedKey(MixEnum mix)
+    {
+        return CacheKeys.Mix(nameof(EFOfficialSnapshotRepository), mix, "LatestSealed");
     }
 
     public async Task<int> CreateRun(MixEnum mix, bool isBaseline, DateTimeOffset startedAt, CancellationToken ct)
@@ -66,6 +77,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.CompletedAt, completedAt)
                 .SetProperty(s => s.Stage, "Sealed"), ct);
+        foreach (var mix in Enum.GetValues<MixEnum>()) _cache.Remove(LatestSealedKey(mix));
     }
 
     public async Task<bool> HasLiveRun(MixEnum mix, DateTimeOffset heartbeatCutoff, CancellationToken ct)
@@ -76,14 +88,19 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .AnyAsync(s => s.MixId == mixId && s.CompletedAt == null && s.LastProgressAt >= heartbeatCutoff, ct);
     }
 
-    public async Task<SnapshotRun?> GetLatestSealed(MixEnum mix, CancellationToken ct)
+    public Task<SnapshotRun?> GetLatestSealed(MixEnum mix, CancellationToken ct)
     {
-        await using var database = await _factory.CreateDbContextAsync(ct);
+        return _cache.Keep(LatestSealedKey(mix), LatestSealedKept, () => ReadLatestSealed(mix), ct);
+    }
+
+    private async Task<SnapshotRun?> ReadLatestSealed(MixEnum mix)
+    {
+        await using var database = await _factory.CreateDbContextAsync();
         var mixId = MixIds.For(mix);
         var entity = await database.Set<OfficialLeaderboardSnapshotEntity>()
             .Where(s => s.MixId == mixId && s.CompletedAt != null)
             .OrderByDescending(s => s.CompletedAt)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync();
         return entity == null ? null : ToRun(entity);
     }
 
@@ -715,6 +732,31 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             return new AccountPlacement(userId, chart.Key, best.Place, best.Names, best.NamesInFirst)
                 { WeeksInFirst = chart.Where(h => h.Place == 1).Select(h => h.CompletedAt).Order().ToArray() };
         }).ToArray();
+    }
+
+    public async Task<IReadOnlyList<NameOnABoard>> GetNamesInFirstWith(MixEnum mix, Guid chartId, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid userId, PlacementScope scope, CancellationToken ct)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var weeks = FinishedWeeks(database, mixId, from, until);
+        var placements = Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope);
+        var inFirst = placements.Where(p => p.Place == 1);
+        var lastWeekInFirst = (from tag in TagsOf(database, mixId).Where(tag => tag.UserId == userId)
+                join p in inFirst on tag.Id equals p.PlayerId
+                join week in weeks on p.SnapshotId equals week.Id
+                join board in ChartBoards(database).Where(b => b.ChartId == chartId) on p.LeaderboardId equals board.Id
+                where placements.Count(o => o.SnapshotId == p.SnapshotId && o.LeaderboardId == p.LeaderboardId) >= minimumNames
+                orderby week.CompletedAt descending
+                select new { p.SnapshotId, p.LeaderboardId })
+            .Take(1);
+        var names = await (from week in lastWeekInFirst
+                join p in inFirst on new { week.SnapshotId, week.LeaderboardId } equals new { p.SnapshotId, p.LeaderboardId }
+                join name in database.Set<OfficialPlayerEntity>() on p.PlayerId equals name.Id
+                select new { name.Username, name.AvatarUrl, name.UserId })
+            .ToArrayAsync(ct);
+        return names.Select(name => new NameOnABoard(name.Username,
+            string.IsNullOrWhiteSpace(name.AvatarUrl) ? null : new Uri(name.AvatarUrl), name.UserId)).ToArray();
     }
 
     private static IQueryable<OfficialLeaderboardSnapshotEntity> FinishedWeeks(ChartAttemptDbContext database,

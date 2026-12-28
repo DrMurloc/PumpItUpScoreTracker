@@ -5,7 +5,7 @@ public sealed class LongWordsTests(EveryPage pages) : IClassFixture<EveryPage>
     public static TheoryData<string, int, Engine> Openings()
     {
         var all = new TheoryData<string, int, Engine>();
-        foreach (var page in new[] { "Climb", "Tries", "BuiltCard", "SessionCard", "ImportBar" })
+        foreach (var page in new[] { "Climb", "Tries", "BuiltCard", "SessionCard", "ImportBar", "FilterField" })
         foreach (var (width, engine) in new[] { (390, Engine.Chrome), (390, Engine.Safari), (1280, Engine.Safari) })
             all.Add(page, width, engine);
         return all;

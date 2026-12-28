@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
@@ -28,7 +29,8 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
+    private EFOfficialSnapshotRepository Snapshots() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
     private async Task<Seeded> Seed()
     {

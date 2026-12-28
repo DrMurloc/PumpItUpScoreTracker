@@ -109,7 +109,9 @@ public sealed class RecapNumbersTests : RecapTestBase
         Assert.Equal("1 step", Said(alone.QuerySelector("h2")!));
         Assert.Null(alone.QuerySelector(".frt p"));
         Assert.Equal(["XX 4", "Fiesta 2 3", "Fiesta EX 2"], TheMachine(AYearOfPlays with { Mixes = five[..4] }).QuerySelectorAll(".ot li").Select(PartByPart));
-        Assert.Equal(["XX 4", "Fiesta 2 3", "2 more 3"], TheMachine(AYearOfPlays with { Mixes = five }).QuerySelectorAll(".ot li").Select(PartByPart));
+        var together = TheMachine(AYearOfPlays with { Mixes = five }).QuerySelectorAll(".ot li");
+        Assert.Equal(["XX 4", "Fiesta 2 3", "2 more 3"], together.Select(PartByPart));
+        Assert.Equal("sh-numbers", Assert.Single(together.SelectMany(mix => mix.QuerySelectorAll("button"))).GetAttribute("data-sheet"));
     }
 
     [Fact]
@@ -255,14 +257,13 @@ public sealed class RecapNumbersTests : RecapTestBase
 
     [Fact]
     [Trait("Verifies", "Y26-025")]
-    public void FromSevenMixesOnTheOthersShareALine()
+    public void HoweverManyMixesThereAreEachHasALineOfItsOwn()
     {
         MixInNumbers[] mixes = [.. Enumerable.Range(0, 7).Select(i => new MixInNumbers(MixEnum.Phoenix2, 10 - i, 1_000, 60 + i))];
 
-        Assert.Equal(["10 | 1,000 | 1 h", "9 | 1,000 | 1 h 1 min", "8 | 1,000 | 1 h 2 min", "7 | 1,000 | 1 h 3 min", "6 | 1,000 | 1 h 4 min", "Two others | 9 | 2,000 | 2 h 11 min",
-                "2026 | 49 | 7,000 | 7 h 21 min"],
+        Assert.Equal(["10 | 1,000 | 1 h", "9 | 1,000 | 1 h 1 min", "8 | 1,000 | 1 h 2 min", "7 | 1,000 | 1 h 3 min", "6 | 1,000 | 1 h 4 min", "5 | 1,000 | 1 h 5 min",
+                "4 | 1,000 | 1 h 6 min", "2026 | 49 | 7,000 | 7 h 21 min"],
             LinesOf(Group(ThePageBehind(AYearOfPlays with { Mixes = mixes }), "mixes")).Skip(1).Select(line => line.Replace("Phoenix 2 | ", string.Empty)));
-        Assert.Equal(1 + 6 + 1, LinesOf(Group(ThePageBehind(AYearOfPlays with { Mixes = mixes[..6] }), "mixes")).Count());
     }
 
     [Fact]

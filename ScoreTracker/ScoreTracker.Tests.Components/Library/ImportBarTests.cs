@@ -33,6 +33,17 @@ public sealed class ImportBarTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task WithoutAConnectionToImportWithItsButtonIsOff()
+    {
+        var pressed = 0;
+        var bar = Bar(p => p.Add(b => b.OnImport, () => { pressed++; }).Add(b => b.Disabled, true));
+
+        await bar.Find("button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal((true, 0), (bar.Find("button").HasAttribute("disabled"), pressed));
+    }
+
+    [Fact]
     public void TheThinBarShowsHowFarItGotOnlyOnceThatIsKnown()
     {
         var bar = Bar(p => p.Add(b => b.Busy, true).Add(b => b.Title, "Reading page 3"));

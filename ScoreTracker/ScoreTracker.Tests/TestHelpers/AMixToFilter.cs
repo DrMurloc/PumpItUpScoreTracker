@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using MediatR;
+using Moq;
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.TestData;
@@ -17,11 +21,13 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
     private readonly HashSet<Guid> _favorites = new();
     private readonly HashSet<Guid> _pumbility = new();
     private readonly HashSet<Guid> _toDo = new();
+    private PqlMix? _facts;
     private string[] _versions = ["1.00.0", "1.01.0", "1.02.0", "1.03.0"];
 
     public AMixToFilter WithVersions(params string[] versions)
     {
         _versions = versions;
+        _facts = null;
         return this;
     }
 
@@ -38,6 +44,7 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
             .WithLevel(int.Parse(level[letters.Length..]));
         var built = (chart?.Invoke(builder) ?? builder).Build();
         _charts.Add(new PqlChart(built, skills ?? [], nps, passDifficulty, scoreDifficulty, scoringLevel));
+        _facts = null;
         if (best != null) _bests[built.Id] = best;
         if (isToDo) _toDo.Add(built.Id);
         if (isFavorite) _favorites.Add(built.Id);
@@ -85,8 +92,62 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
             .Select(level => $"{level.Side.GetShortHand()}{level.Number}").ToArray();
     }
 
+    public PqlHelp Help(string text, int? caret = null, bool isSignedIn = true,
+        Func<GetPqlHelpQuery, GetPqlHelpQuery>? how = null)
+    {
+        var question = new GetPqlHelpQuery(mix, isSignedIn ? Guid.NewGuid() : null, text, caret);
+        question = how?.Invoke(question) ?? question;
+        var player = isSignedIn ? new PqlPlayer(_bests, _toDo, _favorites, _pumbility) : PqlPlayer.Nobody;
+        var context = new PqlContext(Facts(), player, isSignedIn, question.Fields, CancellationToken.None);
+        return new PqlHelper(context, question).Answer();
+    }
+
+    public void Answers(Mock<IMediator> mediator, Guid? onlyTo = null)
+    {
+        mediator.Setup(m => m.Send(It.Is<FindChartsQuery>(q => onlyTo == null || q.UserId == onlyTo),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<FoundCharts> question, CancellationToken _) => Answer((FindChartsQuery)question));
+        mediator.Setup(m => m.Send(It.Is<GetPqlHelpQuery>(q => onlyTo == null || q.UserId == onlyTo),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<PqlHelp> question, CancellationToken _) =>
+                Help("", isSignedIn: ((GetPqlHelpQuery)question).UserId != null, how: _ => (GetPqlHelpQuery)question));
+    }
+
+    public FoundCharts Answer(FindChartsQuery question)
+    {
+        var facts = Facts();
+        var read = PqlReader.Read(question.Filter, facts.Words, question.UserId != null);
+        if (read.Mistakes.Count > 0) return FoundCharts.Refused(read.Mistakes[0]);
+        var found = new PqlEngine(facts, new PqlPlayer(_bests, _toDo, _favorites, _pumbility)).Find(read.Tree);
+        return new FoundCharts(_charts.Where((_, i) => found.Holds(i)).Select(chart => chart.Chart).ToArray(),
+            PqlLevels.NamedBy(read.Tree, facts), read.Kept, null);
+    }
+
+    public Guid IdOf(string name)
+    {
+        return _charts.Single(chart => $"{chart.Chart.Song.Name} {chart.Chart.DifficultyString}" == name).Chart.Id;
+    }
+
+    public string NameOf(Guid chartId)
+    {
+        var chart = _charts.Single(chart => chart.Chart.Id == chartId).Chart;
+        return $"{chart.Song.Name} {chart.DifficultyString}";
+    }
+
+    public void PassedMeanwhile(string name)
+    {
+        _bests[IdOf(name)] = Pass();
+    }
+
+    public PqlHelp HelpAt(string textWithACaret, bool isSignedIn = true,
+        Func<GetPqlHelpQuery, GetPqlHelpQuery>? how = null)
+    {
+        var caret = textWithACaret.IndexOf('|');
+        return Help(textWithACaret.Remove(caret, 1), caret, isSignedIn, how);
+    }
+
     private PqlMix Facts()
     {
-        return new PqlMix(_charts, _versions, Badges);
+        return _facts ??= new PqlMix(mix, _charts, _versions, Badges);
     }
 }

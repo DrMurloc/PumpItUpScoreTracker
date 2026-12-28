@@ -39,6 +39,9 @@ namespace ScoreTracker.Domain.SecondaryPorts
         Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
             DateTimeOffset until, int minimumNames, Guid userId, CancellationToken cancellationToken = default);
 
+        Task<IReadOnlyList<NameOnABoard>> GetNamesInFirstWith(MixEnum mix, Guid chartId, DateTimeOffset from,
+            DateTimeOffset until, int minimumNames, Guid userId, CancellationToken cancellationToken = default);
+
         Task<IReadOnlyList<AccountOnBoard>> GetAccountsOnChartBoards(MixEnum mix, DateTimeOffset from,
             DateTimeOffset until, Guid userId, CancellationToken cancellationToken = default);
 
@@ -54,6 +57,9 @@ namespace ScoreTracker.Domain.SecondaryPorts
     {
         public IReadOnlyList<DateTimeOffset> WeeksInFirst { get; init; } = Array.Empty<DateTimeOffset>();
     }
+
+    [ExcludeFromCodeCoverage]
+    public sealed record NameOnABoard(string Tag, Uri? Picture, Guid? AccountId);
 
     [ExcludeFromCodeCoverage]
     public sealed record AccountOnBoard(Guid UserId, Guid ChartId, bool IsStillThere);

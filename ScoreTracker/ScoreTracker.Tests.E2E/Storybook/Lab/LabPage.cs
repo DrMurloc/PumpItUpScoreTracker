@@ -79,9 +79,22 @@ public sealed class LabPage : ComponentBase
             "Map" => Draw.Part<Maps>(),
             "EveryState" => Draw.Part<Maps>(("Places", SampleMap.EveryState)),
             "LiveMap" => Draw.Live<Maps>(("IsLive", true)),
+            "LiveLevels" => Draw.Live<Levels>(),
+            "LiveSuggested" => Draw.Live<Levels>(("Look", Levels.Suggested)),
+            "LiveNoneAskedFor" => Draw.Live<Levels>(("Look", Levels.NoneAskedFor)),
+            "LiveSlim" => Draw.Live<Levels>(("Look", Levels.Slim)),
+            "LiveGroups" => Draw.Live<Levels>(("Look", Levels.Groups)),
+            "LiveArcade" => Draw.Live<Levels>(("Look", Levels.Arcade)),
+            "LiveStubborn" => Draw.Live<Levels>(("Look", Levels.Stubborn)),
+            "LiveSettles" => Draw.Live<Settles>(),
+            "LiveFilters" => Draw.Live<Filters>(),
+            "LiveFiltersS20" => Draw.Live<Filters>(("Starts", Filters.S20)),
+            "LiveFiltersSlow" => Draw.Live<Filters>(("AnswersAfter", 200)),
+            "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
+            "LiveDraws" => Draw.Live<Draws>(),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "LiveFilters" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

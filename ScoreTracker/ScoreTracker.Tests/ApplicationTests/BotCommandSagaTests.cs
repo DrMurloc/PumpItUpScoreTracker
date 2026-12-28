@@ -47,6 +47,7 @@ public sealed class BotCommandSagaTests
     private readonly Mock<IDiscordRoleRepository> _roleConfiguration = new();
     private readonly Mock<IDiscordRoleService> _discordRoles = new();
     private readonly Mock<IBus> _bus = new();
+    private readonly Mock<IFeatureToggleReader> _toggles = new();
     private static readonly DateTimeOffset Now = new(2026, 9, 9, 12, 0, 0, TimeSpan.Zero);
 
     public BotCommandSagaTests()
@@ -63,7 +64,7 @@ public sealed class BotCommandSagaTests
         new(_bot.Object, _communities.Object, _feeds.Object, _mediator.Object, _currentUser.Object,
             _localizer.Object, _roleConfiguration.Object, _discordRoles.Object,
             FakeDateTime.At(Now).Object, _bus.Object, NullLogger<BotCommandSaga>.Instance,
-            ACommunityMap.FinderOver(_communities, _currentUser));
+            ACommunityMap.FinderOver(_communities, _currentUser), _toggles.Object);
 
     private static HandleBotInteractionCommand Invoke(string[] path, Dictionary<string, string> options,
         bool canManage = false, string? userLocale = null) =>
@@ -621,6 +622,118 @@ public sealed class BotCommandSagaTests
 
         Assert.Null(reply.Card);
         Assert.Contains("Link your Discord account", reply.Text);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANDAPI-011")]
+    [Trait("Verifies", "DRAWSET-001")]
+    public async Task APresetDealsItsPlanForWhoeverHasTheNewRandomizer()
+    {
+        var mix = TwoBucketsOf("Quarterfinals", MixEnum.Phoenix2, out var preset);
+        HasPresets(preset);
+
+        var reply = await Run("random", "Phoenix", ("preset", " quarterfinals "));
+
+        var drawn = reply.Card!.Blocks.OfType<RichBotSection>().Select(row => row.Markdown).ToArray();
+        Assert.Equal(6, drawn.Length);
+        Assert.Equal(2, drawn.Count(row => row.Contains("Odin")));
+        Assert.Equal("### Drew 6 — Quarterfinals\n-# Your saved randomizer settings", reply.Card.Header.Markdown);
+        Assert.StartsWith("#MIX|Phoenix2#", reply.Card.Footer);
+        _mediator.Verify(m => m.Send(It.Is<FindChartsQuery>(q => q.Mix != MixEnum.Phoenix2), It.IsAny<CancellationToken>()),
+            Times.Never);
+        Assert.NotNull(mix);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANDAPI-011")]
+    public async Task ForEverybodyElseAPresetDrawsFromItsSettingsAsBefore()
+    {
+        TwoBucketsOf("Quarterfinals", MixEnum.Phoenix2, out var preset);
+        HasPresets(preset);
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.Randomizer, It.IsAny<User?>())).Returns(false);
+        _mediator.Setup(m => m.Send(It.Is<DrawRandomChartsQuery>(q => q.Mix == MixEnum.Phoenix2 && q.Settings == preset.Settings),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { ChartOn(MixEnum.Phoenix2, "Conflict", ChartType.Single, 12) });
+
+        var reply = await Run("random", null, ("preset", "Quarterfinals"));
+
+        Assert.Contains("[Conflict]", Assert.Single(reply.Card!.Blocks.OfType<RichBotSection>()).Markdown);
+        _mediator.Verify(m => m.Send(It.IsAny<DealDrawQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANDAPI-011")]
+    public async Task APresetWhosePlanFindsNoChartSaysSo()
+    {
+        TwoBucketsOf("Quarterfinals", MixEnum.Phoenix2, out var preset);
+        HasPresets(preset with { Plan = DrawPlan.From([DrawBucket.From(1, 3, "level = S29")]) });
+
+        Assert.Equal("\"Quarterfinals\" didn't match any charts right now.",
+            (await Run("random", null, ("preset", "Quarterfinals"))).Text);
+        Assert.Equal("You don't have a saved preset called \"Semifinals\".",
+            (await Run("random", null, ("preset", "Semifinals"))).Text);
+    }
+
+    [Theory]
+    [InlineData("Finals (Phoenix)", MixEnum.Phoenix)]
+    [InlineData("finals (phoenix 2)", MixEnum.Phoenix2)]
+    [InlineData("Finals", MixEnum.Phoenix2)]
+    [Trait("Verifies", "RANDAPI-011")]
+    [Trait("Verifies", "RANDAPI-012")]
+    public async Task ANameOnTwoMixesDealsTheOneThatWasPicked(string picked, MixEnum mix)
+    {
+        TwoBucketsOf("Finals", MixEnum.Phoenix2, out var newer);
+        HasPresets(newer with { Mix = MixEnum.Phoenix }, newer);
+
+        await Run("random", null, ("preset", picked));
+
+        _mediator.Verify(m => m.Send(It.Is<DealDrawQuery>(q => q.Draw.Mix == mix), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANDAPI-012")]
+    public async Task ANameOnTwoMixesIsOfferedOnceForEachTheNewestFirst()
+    {
+        TwoBucketsOf("Finals", MixEnum.Phoenix, out var finals);
+        var longest = new string('a', 120);
+        HasPresets(finals, finals with { SettingsName = "Stamina" }, finals with { Mix = MixEnum.Phoenix2 },
+            finals with { SettingsName = longest }, finals with { SettingsName = longest, Mix = MixEnum.Rise });
+
+        Assert.Equal(["Finals (Phoenix 2)", "Finals (Phoenix)"], await PresetsOffered("fin"));
+        Assert.Equal([new string('a', 93) + " (Rise)", new string('a', 90) + " (Phoenix)"], await PresetsOffered("aaa"));
+        Assert.Equal(5, (await PresetsOffered(" ")).Length);
+    }
+
+    private async Task<string[]> PresetsOffered(string typed)
+    {
+        var choices = await Saga().Handle(new GetBotAutocompleteQuery(new BotAutocompleteRequest(new[] { "random" },
+            "preset", typed, new Dictionary<string, string>(), UserId: 1, ChannelId: 2, GuildId: 3)), CancellationToken.None);
+        Assert.All(choices, choice => Assert.Equal(choice.Name, choice.Value));
+        Assert.All(choices, choice => Assert.InRange(choice.Name.Length, 1, 100));
+        return choices.Select(choice => choice.Name).ToArray();
+    }
+
+    private void HasPresets(params SavedRandomizerSettings[] presets)
+    {
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.Randomizer, It.IsNotNull<User?>())).Returns(true);
+        _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserBuilder().Build());
+        _mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(presets);
+    }
+
+    private AMixToFilter TwoBucketsOf(string name, MixEnum on, out SavedRandomizerSettings preset)
+    {
+        preset = new SavedRandomizerSettings(Name.From(name), new RandomSettings(), on, DrawPlan.From([
+            DrawBucket.From(1, 2, "level between D20-D22"), DrawBucket.From(2, 4, "level between S18-S22")
+        ]));
+        var mix = new AMixToFilter(on).With("Odin D20", "Odin II D21", "Odin III D22", "Good Night S18", "Paradoxx S19",
+            "Chimera S20", "Gargoyle S21", "Murdoch vs Otada S22");
+        mix.Answers(_mediator);
+        var dealer = new DealSaga(_mediator.Object, _currentUser.Object, new Dice(4), Mock.Of<IChartScoringLevelRepository>());
+        _mediator.Setup(m => m.Send(It.IsAny<DealDrawQuery>(), It.IsAny<CancellationToken>()))
+            .Returns((IRequest<OpenDraw> query, CancellationToken token) => dealer.Handle((DealDrawQuery)query, token));
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mix.Answer(new FindChartsQuery(on, "", null)).Charts!);
+        return mix;
     }
 
     [Fact]

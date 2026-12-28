@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
@@ -142,7 +143,8 @@ public sealed class PlayerMergeTests : IAsyncLifetime
     private async Task<(int Old, int Candidate, int[] Weeks)> Seed(int weeks, int boards)
     {
         var players = await Players("OLD#1", "NEW#2");
-        var snapshots = new EFOfficialSnapshotRepository(_fixture.DbContextFactory);
+        var snapshots = new EFOfficialSnapshotRepository(_fixture.DbContextFactory,
+            new MemoryCache(new MemoryCacheOptions()));
         var ids = new int[weeks];
         for (var week = 0; week < weeks; week++)
         {
@@ -164,7 +166,7 @@ public sealed class PlayerMergeTests : IAsyncLifetime
     }
 
     private async Task<int[]> Players(params string[] tags) =>
-        (await new EFOfficialSnapshotRepository(_fixture.DbContextFactory).EnsurePlayers(MixEnum.Phoenix2,
+        (await new EFOfficialSnapshotRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())).EnsurePlayers(MixEnum.Phoenix2,
             tags.Select(t => (t, (Uri?)null)).ToArray(), FirstWeek, CancellationToken.None))
         .Select(p => p.Id).ToArray();
 

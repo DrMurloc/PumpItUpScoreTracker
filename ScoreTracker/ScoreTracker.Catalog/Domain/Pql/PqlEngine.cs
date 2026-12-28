@@ -4,14 +4,21 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
 {
     private readonly Dictionary<PqlField, PqlColumn> _aboutThePlayer = new();
 
+    public PqlChartSet All { get; } = PqlChartSet.Of(mix.Charts.Count, _ => true);
+
     public PqlChartSet Find(PqlNode? node)
+    {
+        return Find(node, Find);
+    }
+
+    public PqlChartSet Find(PqlNode? node, Func<PqlCondition, PqlChartSet> find)
     {
         return node switch
         {
-            null => All(true),
-            PqlCondition condition => Find(condition),
-            PqlNot not => Find(not.Of).Not(),
-            PqlGroup group => Find(group),
+            null => All,
+            PqlCondition condition => find(condition),
+            PqlNot not => Find(not.Of, find).Not(),
+            PqlGroup group => Find(group, find),
             _ => throw new InvalidOperationException("Only a filter that could be read finds charts.")
         };
     }
@@ -20,30 +27,15 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
     {
         if (condition.Op.LeavesOut())
             return Find(new PqlCondition(condition.Field, condition.Op.Opposite()!.Value, condition.Values)).Not();
-        if (condition.Field.Kind == PqlKind.Level)
-            return condition.AsksWhetherKnown ? All(true) : Where(chart => FitsALevel(condition, chart));
+        if (condition.Field.Kind == PqlKind.Level) return condition.AsksWhetherKnown ? All : Levels(condition);
 
         var column = Column(condition.Field);
-        if (condition.AsksWhetherKnown) return Where(column.IsKnown);
-        var known = condition.Field.SpanOf != null ? Numbers(condition, column) : Names(condition, column);
-        return condition.Values.Any(value => value.IsNone)
-            ? Where(chart => !column.IsKnown(chart) || known(chart))
-            : Where(known);
+        if (condition.AsksWhetherKnown) return column.Known;
+        var found = condition.Field.SpanOf != null ? Numbers(condition, column) : Names(condition, column);
+        return condition.Values.Any(value => value.IsNone) ? found.Or(column.Known.Not()) : found;
     }
 
-    private PqlChartSet Find(PqlGroup group)
-    {
-        var found = Find(group.Items[0]);
-        for (var i = 1; i < group.Items.Count; i++)
-        {
-            var next = Find(group.Items[i]);
-            found = group.Joins[i - 1].IsAnd ? found.And(next) : found.Or(next);
-        }
-
-        return found;
-    }
-
-    private PqlColumn Column(PqlField field)
+    public PqlColumn Column(PqlField field)
     {
         if (!field.AboutThePlayer) return mix.Column(field);
         if (!_aboutThePlayer.TryGetValue(field, out var column))
@@ -52,68 +44,77 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
         return column;
     }
 
-    private PqlChartSet All(bool all)
+    private static PqlChartSet Find(PqlGroup group, Func<PqlNode, PqlChartSet> find)
     {
-        return Where(_ => all);
+        var found = find(group.Items[0]);
+        for (var i = 1; i < group.Items.Count; i++)
+        {
+            var next = find(group.Items[i]);
+            found = group.Joins[i - 1].IsAnd ? found.And(next) : found.Or(next);
+        }
+
+        return found;
     }
 
-    private PqlChartSet Where(Func<int, bool> holds)
+    private PqlChartSet Find(PqlGroup group, Func<PqlCondition, PqlChartSet> find)
     {
-        return PqlChartSet.Of(mix.Charts.Count, holds);
+        return Find(group, item => Find(item, find));
     }
 
-    private bool FitsALevel(PqlCondition condition, int chart)
+    private PqlChartSet Levels(PqlCondition condition)
     {
-        return condition.Values.Any(value =>
+        return PqlChartSet.Any(mix.Charts.Count, condition.Values.SelectMany(value =>
         {
             var asked = value.First.Level!.Value;
-            if (!asked.Side.Holds(mix.Charts[chart].Chart.Type)) return false;
-            if (asked.Number is not { } number) return true;
-            var level = mix.Levels[chart].Number;
-            return condition.Op switch
-            {
-                PqlOp.Above => level > number,
-                PqlOp.AtLeast => level >= number,
-                PqlOp.Below => level < number,
-                PqlOp.AtMost => level <= number,
-                _ => level >= number && level <= (value.Last?.Level!.Value.Number ?? number)
-            };
-        });
+            var folders = mix.Folders.Where(folder => asked.Side.IsOn(folder.Side) && Fits(folder.Number, condition.Op, value))
+                .Select(mix.In);
+            if (asked.Side.OneType() is not { } type) return folders;
+            return mix.Of(type) is { } those ? folders.Select(folder => folder.And(those)) : [];
+        }));
     }
 
-    private static Func<int, bool> Numbers(PqlCondition condition, PqlColumn column)
+    private static bool Fits(int level, PqlOp op, PqlValue value)
+    {
+        if (value.First.Level!.Value.Number is not { } number) return true;
+        return op switch
+        {
+            PqlOp.Above => level > number,
+            PqlOp.AtLeast => level >= number,
+            PqlOp.Below => level < number,
+            PqlOp.AtMost => level <= number,
+            _ => level >= number && level <= (value.Last?.Level!.Value.Number ?? number)
+        };
+    }
+
+    private static PqlChartSet Numbers(PqlCondition condition, PqlColumn column)
     {
         var spans = condition.Values.Where(value => !value.IsNone)
             .Select(value => (Low: (double)value.First.Number, High: (double)(value.Last ?? value.First).Number))
             .ToArray();
-        return condition.Op switch
+        return PqlChartSet.Of(column.Size, condition.Op switch
         {
             PqlOp.Above => chart => column.GoesAbove(chart, spans[0].Low),
             PqlOp.AtLeast => chart => column.Meets(chart, spans[0].Low, double.MaxValue),
             PqlOp.Below => chart => column.GoesBelow(chart, spans[0].Low),
             PqlOp.AtMost => chart => column.Meets(chart, double.MinValue, spans[0].Low),
             _ => chart => Array.Exists(spans, span => column.Meets(chart, span.Low, span.High))
-        };
+        });
     }
 
-    private Func<int, bool> Names(PqlCondition condition, PqlColumn column)
+    private PqlChartSet Names(PqlCondition condition, PqlColumn column)
     {
         var values = condition.Values.Where(value => !value.IsNone).ToArray();
-        if (condition.Op == PqlOp.Contains)
+        if (condition.Op.AsksForAPiece())
         {
             var piece = PqlText.Fold(values[0].First.Name!);
-            return chart => column.HoldsAny(chart, name => name.Contains(piece, StringComparison.Ordinal));
+            return PqlChartSet.Of(column.Size, column.ByName.Where(name => condition.Op == PqlOp.Contains
+                    ? name.Key.Contains(piece, StringComparison.Ordinal)
+                    : PqlPattern.Fits(name.Key, piece))
+                .Select(name => name.Value));
         }
 
-        if (condition.Op == PqlOp.Like)
-        {
-            var pattern = PqlText.Fold(values[0].First.Name!);
-            return chart => column.HoldsAny(chart, name => PqlPattern.Fits(name, pattern));
-        }
-
-        var wanted = values.SelectMany(value => Wanted(condition, value)).Select(PqlText.Same)
-            .ToHashSet(StringComparer.Ordinal);
-        return chart => column.HoldsAny(chart, wanted.Contains);
+        return PqlChartSet.Of(column.Size, values.SelectMany(value => Wanted(condition, value))
+            .Select(name => column.ChartsCalled(PqlText.Same(name))));
     }
 
     private IEnumerable<string> Wanted(PqlCondition condition, PqlValue value)

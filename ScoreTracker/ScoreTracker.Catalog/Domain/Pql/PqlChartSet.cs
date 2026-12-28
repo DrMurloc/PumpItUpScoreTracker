@@ -19,8 +19,25 @@ internal sealed class PqlChartSet
     {
         var set = new PqlChartSet(size);
         for (var i = 0; i < size; i++)
-            if (holds(i)) set._words[i / Bits] |= 1UL << (i % Bits);
+            if (holds(i)) set.Add(i);
         return set;
+    }
+
+    public static PqlChartSet Of(int size, IEnumerable<int[]> charts)
+    {
+        var set = new PqlChartSet(size);
+        foreach (var some in charts)
+        foreach (var chart in some)
+            set.Add(chart);
+        return set;
+    }
+
+    public static PqlChartSet Any(int size, IEnumerable<PqlChartSet> sets)
+    {
+        var any = new PqlChartSet(size);
+        foreach (var set in sets)
+            for (var i = 0; i < any._words.Length; i++) any._words[i] |= set._words[i];
+        return any;
     }
 
     public int Count => _words.Sum(BitOperations.PopCount);
@@ -28,6 +45,27 @@ internal sealed class PqlChartSet
     public bool Holds(int chart)
     {
         return (_words[chart / Bits] >> (chart % Bits) & 1) == 1;
+    }
+
+    public bool IsTheSameAs(PqlChartSet other)
+    {
+        return _words.AsSpan().SequenceEqual(other._words);
+    }
+
+    public int CountWith(PqlChartSet other)
+    {
+        var count = 0;
+        for (var i = 0; i < _words.Length; i++) count += BitOperations.PopCount(_words[i] & other._words[i]);
+        return count;
+    }
+
+    public int CountBetween(PqlChartSet whereItHolds, PqlChartSet whereItDoesNot)
+    {
+        var count = 0;
+        for (var i = 0; i < _words.Length; i++)
+            count += BitOperations.PopCount((_words[i] & whereItHolds._words[i]) |
+                                            (~_words[i] & whereItDoesNot._words[i]));
+        return count;
     }
 
     public PqlChartSet And(PqlChartSet other)
@@ -40,12 +78,22 @@ internal sealed class PqlChartSet
         return Each(other, (one, two) => one | two);
     }
 
+    public PqlChartSet Without(PqlChartSet other)
+    {
+        return Each(other, (one, two) => one & ~two);
+    }
+
     public PqlChartSet Not()
     {
         var turned = new PqlChartSet(_size);
         for (var i = 0; i < _words.Length; i++) turned._words[i] = ~_words[i];
         if (_size % Bits != 0) turned._words[^1] &= (1UL << (_size % Bits)) - 1;
         return turned;
+    }
+
+    private void Add(int chart)
+    {
+        _words[chart / Bits] |= 1UL << (chart % Bits);
     }
 
     private PqlChartSet Each(PqlChartSet other, Func<ulong, ulong, ulong> join)

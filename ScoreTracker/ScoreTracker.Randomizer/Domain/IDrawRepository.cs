@@ -3,6 +3,8 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Randomizer.Domain
 {
+    internal sealed record DrawOwner(Guid Slug, Guid? UserId, Guid? TournamentId);
+
     internal interface IDrawRepository
     {
         Task<DrawDto> ReplacePersonalDraw(Guid userId, MixEnum mix, IReadOnlyList<Guid> chartIds,
@@ -18,6 +20,11 @@ namespace ScoreTracker.Randomizer.Domain
         Task SetCardState(Guid drawId, Guid pullId, DrawCardState state, CancellationToken cancellationToken);
         Task<DrawDto> ClearVetoed(Guid drawId, CancellationToken cancellationToken);
         Task<DrawDto> AddChart(Guid drawId, Guid chartId, CancellationToken cancellationToken);
+        Task<DrawDto> Keep(Guid userId, OpenDraw draw, string? name, string? whosPlaying,
+            CancellationToken cancellationToken);
+
+        Task Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks, CancellationToken cancellationToken);
+        Task<DrawOwner?> GetOwner(Guid drawId, CancellationToken cancellationToken);
         Task<DrawDto?> GetDraw(Guid drawId, CancellationToken cancellationToken);
         Task<DrawDto?> GetActiveDraw(Guid? userId, Guid? tournamentId, CancellationToken cancellationToken);
         Task<DrawDto?> GetBySlug(Guid slug, CancellationToken cancellationToken);

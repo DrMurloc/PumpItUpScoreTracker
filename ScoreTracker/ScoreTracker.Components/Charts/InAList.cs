@@ -17,4 +17,8 @@ internal sealed record InAList
     public RenderFragment? Note { get; init; }
 
     public RenderFragment? Value { get; init; }
+
+    public bool IsOfADraw { get; init; }
+
+    public string? Also { get; init; }
 }

@@ -34,7 +34,7 @@
 @code {
     internal static readonly Playground Playground = new(typeof(ImportBar),
         new("Title") { Start = "Last import Tue 24 Nov, 9:48 pm" }, new("Note") { Start = "17 scores from the card NIGHTJAR." }, new("Button") { Start = "Import" },
-        new("Tone", "plain", "info", "good", "caution", "danger"), new("Busy"), new("Saved", "nobody knows", "a quarter", "half", "all"))
+        new("Tone", "plain", "info", "good", "caution", "danger"), new("Busy"), new("Disabled"), new("Saved", "nobody knows", "a quarter", "half", "all"))
     {
         Wide = true,
         Sets = turned => [("Part", turned["Saved"] switch { "a quarter" => .25, "half" => .5, "all" => 1.0, _ => null }), ("ChildContent", typeof(Examples.ImportBar.TheWayToTheOptions)), ("OnImport", new Named("Import"))]

@@ -1,0 +1,55 @@
+@using ScoreTracker.Web.Services
+
+<div class="sn-login" data-sn-login data-clarity-mask="true" inert="@(Import == null)">
+    @if (Import is { CouldNotUnlock: true })
+    {
+        <Notice Tone="Tone.Caution">@L["Couldn't unlock your saved password. Enter it to import."]</Notice>
+    }
+    @if (Import is { Failure: ImportFailure.OfficialSite, Error: { } outOfReach })
+    {
+        <Notice Tone="Tone.Caution" Live="true">@outOfReach</Notice>
+    }
+    @if (Import is { Cards.Count: > 1 } several)
+    {
+        <p class="ask" role="status">@L["Choose a game card, then press Import again."]</p>
+        <ChoiceCards T="string" Label="@L["Game Card"]" Items="_cards" Value="@(several.Card?.Id ?? "")" ValueChanged="id => several.Card = several.Cards.First(card => card.Id == id)" />
+    }
+    else
+    {
+        <LoginFields Value="@(Import is { } typed ? new PiuLogin(typed.Username, typed.Password, typed.Remembers) : new PiuLogin())" Error="@(Import is { Failure: ImportFailure.SignInRefused } refused ? refused.Error : null)" ValueChanged="HearAsync" OnEnter="GoAsync" data-focus />
+    }
+    <div class="go">
+        <Button Kind="Kind.Primary" Size="LibrarySize.Large" Icon="IconName.Upload" Disabled="@(Import is not { HasTypedLogin: true })" Busy="IsBusy" OnClick="GoAsync">@L["Import"]</Button>
+        <TextLink Href="/UploadPhoenixScores">@L["Import options"]</TextLink>
+    </div>
+    <p class="sn-small" data-sn-offline>@L["Importing needs a connection."]</p>
+</div>
+@if (Import != null)
+{
+    <PanelImportConsent @ref="_consent" />
+}
+
+@code {
+    private PanelImportConsent? _consent;
+    private IReadOnlyList<Choice<string>> _cards = [];
+
+    [Parameter] public ScoreImport? Import { get; set; }
+
+    [Parameter] public string Site { get; set; } = "";
+
+    [Parameter] public bool IsBusy { get; set; }
+
+    [Parameter] public EventCallback OnEnter { get; set; }
+
+    protected override void OnParametersSet() =>
+        _cards = Import?.Cards.Select(card => new Choice<string>(card.Id, card.GameTag) { Note = card.IsActive ? L["The active card on {0}", Site] : null }).ToArray() ?? [];
+
+    private async Task HearAsync(PiuLogin login)
+    {
+        if (Import is not { } import) return;
+        (import.Username, import.Password) = (login.Username, login.Password);
+        if (login.Remember != import.Remembers) import.Remembers = login.Remember && await import.MayRemember(_consent!.AskAsync);
+    }
+
+    private Task GoAsync() => Import is { HasTypedLogin: true } && !IsBusy ? OnEnter.InvokeAsync() : Task.CompletedTask;
+}

@@ -1,0 +1,7 @@
+<LevelMap Mix="MixEnum.Phoenix2" Folders="@(_isLooking ? SampleLevels.ArcadeOnly() : SampleLevels.Of(MixEnum.Phoenix2))" Lit="SampleLevels.S(20, 22)" Peeking="_isLooking" LeftOutBy="Arcade only">
+    <End><Button Size="Size.Small" OnClick="() => _isLooking = !_isLooking">@(_isLooking ? "Back" : "Look at “Arcade only”")</Button></End>
+</LevelMap>
+
+@code {
+    private bool _isLooking;
+}

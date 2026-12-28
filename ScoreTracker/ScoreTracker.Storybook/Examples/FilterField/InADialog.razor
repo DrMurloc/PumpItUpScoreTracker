@@ -1,0 +1,9 @@
+<Button Icon="IconName.Rules" Opens="pg-guide">How to filter</Button>
+<Dialog Id="pg-guide" Title="How to filter" Size="Size.Large">
+    <FilterField InFlow="true" Label="Try a filter" Ask="SampleHelp.AnswerAsync" @bind-Value="_filter" />
+    <p>Press what you want to change, or what comes next. What’s in the box behind stays as it is.</p>
+</Dialog>
+
+@code {
+    private string _filter = "level = S20 and passed = false";
+}

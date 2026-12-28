@@ -123,12 +123,12 @@ public sealed class RecapYearTests : RecapTestBase
     }
 
     [Theory]
-    [InlineData(true, "You know three of them", "and 1 more")]
-    [InlineData(false, null, "and 100 more")]
+    [InlineData(true, "You know three of them")]
+    [InlineData(false, null)]
     [Trait("Verifies", "Y26-004")]
     [Trait("Verifies", "DECK-014")]
     [Trait("Verifies", "DECK-015")]
-    public void WhoTheyKnowIsNamedToThoseWhoMaySeeThemAndCountedOtherwise(bool isYours, string? heading, string more)
+    public void WhoTheyKnowIsNamedToThoseWhoMaySeeThemAndCountedOtherwise(bool isYours, string? heading)
     {
         var (one, two, hidden) = (new RecapPerson(Guid.NewGuid(), "SOCKS", null), new RecapPerson(Guid.NewGuid(), "SHOES", null), Guid.NewGuid());
         var deck = DrawYear(AYear(Rebuild, 103, one.Id, hidden, two.Id), isYours, one, two);
@@ -136,8 +136,26 @@ public sealed class RecapYearTests : RecapTestBase
 
         Assert.Equal(heading, page.QuerySelector("h3") is { } h3 ? Words(h3) : null);
         Assert.Equal(new[] { "SOCKS", "SHOES" }, NamesIn(page));
-        Assert.Equal(more, Words(page.QuerySelector(".rest")!));
+        Assert.Equal(("and 100 more", "sh-year"), (Words(page.QuerySelector("button.and")!), page.QuerySelector("button.and")!.GetAttribute("data-whole")));
         Assert.DoesNotContain(hidden.ToString(), deck.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26-004")]
+    [Trait("Verifies", "DECK-030")]
+    public void EverybodyElseWhoHadThatYearComesBehindTheOnesTheyKnow()
+    {
+        var people = PeopleNamed([.. Enumerable.Range(0, 14).Select(i => $"MATE{i}"), "ZED", "ada"]);
+        var seen = SeenBy(DeckOf() with { Year = AYear(Rebuild, 103, [.. people[..14].Select(person => person.Id)]) }, true, people) with
+        {
+            Summaries = people.Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(person => person.Id, _ => new RecapSummary(false) { Year = KindOfYear2026.TheRebuild })
+        };
+
+        var whole = Behind(AskFor("sh-year", seen, LogIn), "sh-year").QuerySelector("[data-list]")!;
+
+        Assert.Equal(people[..14].Select(person => person.Name).Append("ada").Append("ZED"), NamesIn(whole));
+        Assert.Equal(["and 88 more", "86 private"], whole.QuerySelectorAll("p.and").Select(Words));
+        Assert.Equal(14, NamesIn(Behind(Draw(Seen(seen, LogIn)), "sh-year")).Count());
     }
 
     [Fact]

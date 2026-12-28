@@ -32,7 +32,8 @@ public sealed class WeeklyHighlightsRebuildTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
+    private EFOfficialSnapshotRepository Snapshots() =>
+        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
     private EFOfficialRecordRepository Records() => new(_fixture.DbContextFactory);
     private EFOfficialPlayerIdentityRepository Identity() => new(_fixture.DbContextFactory);
 

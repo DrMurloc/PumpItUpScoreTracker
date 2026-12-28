@@ -15,5 +15,7 @@ namespace ScoreTracker.Randomizer.Infrastructure.Entities
         [Required] public string Name { get; set; } = string.Empty;
         [Required] public string Json { get; set; } = "{}";
         [Required] public string Mix { get; set; } = "Phoenix";
+
+        public string? Plan { get; set; }
     }
 }

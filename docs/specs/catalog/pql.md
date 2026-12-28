@@ -9,9 +9,11 @@ A filter is a line of text that says which charts somebody wants. `level between
 single from S20 to S22 they haven't passed. PQL, the Pump Query Language, is the language it's written in. It can ask
 about a chart, about its song, about how hard it is, and about the player who asks. People save filters and send them
 to each other, so a filter is the same text in all nine languages of the site and finds the same charts wherever it's
-used. The pages themselves only ever call it a filter. This spec says what can be written, what each sign means, what
-a filter finds, and what happens to a text that isn't one. The field it's written in has a spec of its own, and each
-fact a filter asks about belongs to the spec named beside it.
+used. The pages themselves only ever call it a filter. Nobody has to know the language to use it: whoever writes a
+filter is shown what can come next and how many charts that leaves, and what's wrong comes with what would mend it.
+This spec says what can be written, what each sign means, what a filter finds, and how somebody is helped to write
+one. The field it's written in has a spec of its own, and each fact a filter asks about belongs to the spec named
+beside it.
 
 ## Requirements
 
@@ -386,3 +388,257 @@ A filter MUST go by the facts the chart list goes by, and a change MUST reach it
 - **AND** they have since recorded a pass on it
 - **WHEN** they ask the same filter again
 - **THEN** it no longer finds Good Night S20
+
+### Requirement: PQL-016 What isn't finished doesn't count yet
+While somebody writes a filter, the number of charts, the number at each level and the filter in words MUST belong to
+what's finished of it. A condition that's unfinished or can't be read MUST count as if it weren't there, and the
+answer MUST say what it left out. A quote or a bracket that's still open at the end MUST count as closed, and the
+answer MUST say when a number or a name at the caret may still go on, so that a page can wait with what it does. The
+answer MUST count the charts at every level twice: as the whole filter leaves them, and as its conditions that aren't
+about levels do, so that a map can show what another level would bring. The answer MUST also say what each piece of
+the text is: a field, a sign, a value, a level and its side, a joiner, a bracket, or a word nobody knows.
+
+| Written so far | Counts as |
+|---|---|
+| `level = S20 and pas` | `level = S20` |
+| `level between S20-` | an empty filter |
+| `songType in ('Remix'` | `songType in ('Remix')` |
+| `level = S20 and mkae = 5 and bpm > 180` | `level = S20 and bpm > 180` |
+| `bpm > 20`, the caret behind it | itself, and it may still go on: 200 |
+| `song contains 'lo`, the caret behind it | `song contains 'lo'`, and it may still go on |
+
+#### Scenario: on the way to a second condition
+- **GIVEN** Phoenix 2 holds 144 charts at S20
+- **WHEN** somebody has written `level = S20 and pas`
+- **THEN** the answer counts 144 charts, all of them at S20
+- **AND** it still counts the charts at every other level, for the map
+- **AND** it says that `pas` is left out
+
+### Requirement: PQL-017 What can come next, at every place
+At every place in a text the answer MUST list what can stand there, as the table says. Taking a row MUST write it in
+place of the word the caret is in, and MUST leave everything behind the caret as it was. The list MUST leave out a
+field that no chart of the mix has a fact for, what the mix never gives a player - a plate, a score or PUMBILITY on a
+mix with legacy scoring - everything about the player for somebody who isn't signed in, and a ready filter that finds
+nothing.
+
+| The caret is | What's listed, in this order |
+|---|---|
+| in an empty filter | the ten fields, the ready filters, up to three filters used last, all the fields, how to filter |
+| behind `and`, `or`, `not` or `(` | the ten fields, all the fields, `(` and `not` |
+| in letters where a field goes | what PQL-018 says |
+| behind a field | every sign it takes, each always in its place; for a field that's `true` or `false` also `= true` and `= false`, first of all on a phone |
+| in letters behind a field | the signs that start so or that the word means, and the value with its sign: `= 180`, `>= 180`, `<= 180`; `contains 'love'` |
+| behind a sign, on levels | every level the mix has, singles, doubles and co-ops apart, each side's own letter first; then the numbers for either side |
+| behind a sign, on names from a set | each of them, and `none` last where charts lack the fact; the best, hardest or newest first where they have an order; a badge with what it asks of you: "You turn sideways" for Twists |
+| behind a sign, on a song or an artist | with nothing written the ten most common artists, and no song; then the piece itself, and up to six names that hold it |
+| behind a sign, on a number or a length | the one that's written, five round ones, and the lowest and the highest there is on the mix |
+| in a list that holds something | the same, with what's in the list ticked, and `and` and `or`, which close it |
+| behind a finished condition | `and`, `or`, one more value, and `)` while a bracket is open; at a desk only once somebody asks for the list |
+| in letters behind a finished condition | `and` or `or` where they start so, then what PQL-018 says with `and` in front |
+| behind `no`, `not` or `without` and a word | the condition that leaves it out: `songType <> 'Remix'`, `passed = false` |
+
+| | For a player | Signed out |
+|---|---|---|
+| The ten fields | `level`, `passed`, `songType`, `grade`, `skill`, `bpm`, `song`, `version`, `channel`, `savedIn` | `level`, `songType`, `skill`, `bpm`, `song`, `version`, `channel`, `passDifficulty`, `artist`, `duration` |
+| The ready filters | `level between S20-S23 and passed = false`; `version = '1.03.0' and played = false`, with the mix's newest update; `savedIn = 'To Do' and passed = false` | `level between 15-17 and songType = 'Arcade'`; `debut = true`; `skill = 'Twists' and level between S16-S18` |
+
+#### Scenario: behind a sign
+- **GIVEN** Phoenix 2 holds 4,521 charts of Arcade songs, 227 of short cuts, 132 of remixes and 60 of full songs
+- **WHEN** somebody has written `songType = `
+- **THEN** the list offers `'Arcade'` with 4,521, `'Short Cut'` with 227, `'Remix'` with 132 and `'Full Song'` with 60
+
+#### Scenario: a mix without plates
+- **GIVEN** PlayerFive's mix in view is XX, which gives no plates
+- **WHEN** they open the list of all the fields
+- **THEN** `grade` is in it, and `plate` isn't
+
+### Requirement: PQL-018 What a word brings up
+Letters where a field goes MUST bring up at most twelve rows, in the table's order, each a field or a whole condition.
+A field that was found by another word than its name MUST show that word. Where nothing fits, the answer MUST say that
+there's no such thing here.
+
+| First to last | For example |
+|---|---|
+| a level the way players write it | `s20-22`: `level between S20-S22` |
+| everything a number alone can be the number of | `20`: `level = 20`, `level = S20`, `level = D20`, `scoringLevel >= 20` |
+| a condition the word stands for | `failed`: `played = true and passed = false`; `to do`: `savedIn = 'To Do'` |
+| a value or a song of that very name | `remix`: `songType = 'Remix'`; `good night`: `song = 'Good Night'` |
+| fields whose name starts so, the ten fields first | `so`: `songType`, `song` |
+| fields with such a word in their name, in the reader's word for them, or among the other words for them | `length`: `duration`; `speed`: `bpm` |
+| values, songs and artists that hold the letters | `love`: `song contains 'love'` |
+| a field a letter or two off, where nothing else fits | `chanel`: `channel` |
+
+#### Scenario: half a word
+- **GIVEN** songs of Phoenix 2 have "twist" in their name
+- **WHEN** somebody has written `twist`
+- **THEN** the list offers `skill = 'Twists'`, `skill = 'Bracket Twists'` and `song contains 'twist'`, in this order
+
+### Requirement: PQL-019 The number beside a row, its place, and the row Enter takes
+A row that finishes a condition MUST carry the number of charts the whole filter finds once the row is taken. A row
+that only goes on - a field, a sign, the first end of a span - MUST carry none. A row that would leave no chart MUST
+stay in the list and be marked. Names without an order MUST stand with the most common first, counted among the charts
+the rest of the filter leaves, and those that lead to nothing last. While a list is open its rows MUST keep their
+places. With letters written, Enter MUST take the first row in which they start a word, and none once what's written
+is whole; with none written, the first field, sign or name at a desk, and none on a phone.
+
+#### Scenario: one more in a list
+- **GIVEN** Phoenix 2 holds 132 charts of remixes and 60 of full songs
+- **WHEN** somebody has written `songType in ('Remix', `
+- **THEN** `'Remix'` is ticked, and `'Full Song'` carries 192
+
+#### Scenario: beside another condition
+- **GIVEN** Phoenix 2 holds 144 charts at S20, 23 of them with Bracket Twists and 20 with Brackets
+- **WHEN** somebody has written `level = S20 and skill = bra`
+- **THEN** `'Bracket Twists'` carries 23 and stands before `'Brackets'` with 20
+- **AND** Enter takes `'Bracket Twists'`
+
+#### Scenario: a level that's written already
+- **GIVEN** the list of levels is open
+- **WHEN** somebody has written `level = S20`
+- **THEN** Enter takes no row, and asks for the charts
+
+### Requirement: PQL-020 A press on a word that's there already
+A press on a word of a filter MUST list what could stand there instead, with what stands there now marked, beside the
+pieces of its condition and the filter without it. A row that would leave a text nobody can read MUST NOT be offered.
+
+| Pressed | What's listed |
+|---|---|
+| a field | the fields that take the same sign and the same value |
+| a sign | every sign of its field; the value stays where it can, so `= S20` turns into `between S20-S20` and asks for the other end |
+| a value, or one end of a span | what could stand there |
+| a list | its values, the ones in it ticked, to press as many as one likes |
+| `and` or `or` | both |
+| a bracket | the filter without that pair |
+| `not` | the condition turned round, `passed = false` for `not passed = true`, and the condition without `not` |
+
+#### Scenario: a condition that leaves nothing
+- **GIVEN** PlayerOne has passed every S20 of Phoenix 2, and has 1,734 other charts still to pass
+- **WHEN** they press `level` in `level = S20 and passed = false`
+- **THEN** the answer offers the pieces `level`, `=` and `S20`
+- **AND** it offers the filter without them, `passed = false`, with 1,734
+
+### Requirement: PQL-021 What's wrong, and what would mend it
+Of a text that can't be read (see PQL-011) the answer MUST say what's wrong first, in one line in the reader's
+language, and how many more things are. It MUST offer up to three mends, each as what would stand there and with the
+number of charts the filter then finds. What nothing can mend MUST be offered to be taken out. Where none of the
+site's lines fits, the line MUST be "Did you mean this?" over the mends. A condition the caret is still in MUST NOT be
+called wrong until somebody asks for the charts.
+
+| Written | The line | The mends |
+|---|---|---|
+| `songType = 'Remixx'` | `songType` has no `'Remixx'`. | `'Remix'` |
+| `channel = 'Twists'` | `'Twists'` belongs to `skill`. | `skill = 'Twists'` |
+| `chanel = 'K-Pop'` | There’s no `chanel` here. | `channel` |
+| `xyzzy` | There’s no `xyzzy` here. | take it out |
+| `20` | Singles, Doubles or both? | `level = 20`, `level = S20`, `level = D20` |
+| `180` | `180` of what? | `bpm >= 180`, `bpm <= 180`, `noteCount >= 180` |
+| `level 20` | What goes between `level` and `20`? | `level = 20`, `level >= 20`, `level <= 20` |
+| `level = S20 passed = true` | Should both fit, or is one enough? | `and passed = true`, `or passed = true` |
+| `songType >= 'Remix'` | `>=` needs an order, and `songType` has none. | `songType = 'Remix'`, `songType <> 'Remix'` |
+| `level between S20-D22` | `S20` and `D22` are on two sides. | `level in (S20-S22, D20-D22)`, `level between S20-S22`, `level between D20-D22` |
+| `level = S30` | Levels go from 1 to 29. | `S26` on Phoenix 2, its last one |
+| `bpm = 180,200` | Did you mean this? | `bpm in (180, 200)` |
+| `passed = false`, signed out | `passed` is about you. Sign in to use it. | take it out |
+
+#### Scenario: two mistakes
+- **GIVEN** somebody has left the field with `level = S20 and mkae = 5 and foo = 3` in it
+- **WHEN** the filter is read
+- **THEN** the answer says "There’s no `mkae` here." and that there's 1 more
+- **AND** it offers to take `mkae = 5` out
+
+### Requirement: PQL-022 What works, but may surprise
+A filter that can be read but may not mean what somebody thinks MUST come with one line that says so: the first of the
+table that applies, with the other filter and its number of charts where there is one.
+
+| When | The line, for example | The other filter |
+|---|---|---|
+| `and` stands beside `or`, and another way to read them finds other charts | Left to right it’s 67. The other way it’s 152. | that way, in brackets |
+| `not` covers several conditions | `not` covers all that follows. For the first alone it’s 722. | the first turned round |
+| two answers are asked of a field that has one: `level = S20 and level = S21` | No chart has two answers for `level`. Did you mean either? | `level between S20-S21` |
+| every chart fits | Every chart fits this. | - |
+| only another mix has a value it names | Phoenix 2 has no `'J-Music'`. Another mix has. | - |
+| none does | Nothing fits all of it. Without `level = S20` it’s 1,734. With one condition alone: No chart fits this. | without that condition |
+| none does, and a name is why | No song is called just `'goodnight'`. | the nearest names |
+| none does, and the level is above the mix's last | There’s no `S28` on Phoenix 2. The last one is `S26`. | `level = S26` |
+| a side brought other types along, and the filter names no type | 12 of these are Half-Double. | `… and type <> 'Half-Double'` |
+| charts are left out because nobody knows the fact | 37 more might fit, but their `bpm` isn’t known. | `bpm in (180, none)` |
+| the same about the player, where a chart they never passed could be meant too: `grade < 'AA'` | 1,734 more have no `grade` of yours. | `(grade < 'AA' or grade = none)` |
+| songs found by `bpm` reach other speeds as well: `level = D20 and bpm <= 150` | 4 of these change speed on the way. | `level = D20 and fastestBpm <= 150` |
+| a whole number is asked of a field with decimals: `level = S20 and scoringLevel = 21` | That’s 21.0 alone. From 21 to 21.9 it’s 29. | `level = S20 and scoringLevel between 21-21.9` |
+| the filter came by a link and asks about the player | This asks about you, whoever sent it. | - |
+
+#### Scenario: read from left to right
+- **GIVEN** Phoenix 2 holds 132 charts of remixes, 47 of them at 22 or above, and 20 of full songs at 22 or above
+- **WHEN** `songType = 'Remix' or songType = 'Full Song' and level >= 22` is asked on Phoenix 2
+- **THEN** the answer finds 67 charts, and says that the other way it's 152
+- **AND** the other filter is `songType = 'Remix' or (songType = 'Full Song' and level >= 22)`
+
+### Requirement: PQL-023 A filter in words, and its short names
+The answer MUST take a filter apart into the conditions between its outer `and`s, so that each can be said in the
+reader's language: in words, and as a short name for a small place. For each of them it MUST also hold the filter
+without that condition, and how many charts that finds. What stands in brackets is one of them. A value MUST keep the
+word it has in PQL, a badge, a channel and a tier too, so that it's found again in the text; only a short name says
+the kinds of songs in the reader's language.
+
+| Condition | In words | Short name |
+|---|---|---|
+| `level between S20-S22` | Level: S20 to S22 | the levels themselves |
+| `level = D` | Level: any Double | the same |
+| `passed = false` | Passed: no | Not passed |
+| `debut = false` | New in this mix: no | From older mixes |
+| `songType = 'Arcade'` | Song type: Arcade | Arcade only |
+| `songType notin ('Remix', 'Full Song')` | Song type: not Remix or Full Song | No remixes or full songs |
+| `channel = 'K-Pop'` | Channel: K-Pop | Only K-Pop |
+| `skill <> 'Twists'` | Skill: not Twists | No Twists |
+| `grade >= 'AA'` | Your grade: AA or better | Your grade AA or better |
+| `passDifficulty < 'Hard'` | Pass difficulty: easier than Hard | Pass difficulty easier than Hard |
+| `bpm between 180-200` | BPM: 180 to 200 | BPM 180 to 200 |
+| `song contains 'love'` | Song: with “love” in it | “love” |
+| `passDifficulty = none` | Pass difficulty: not known | Pass difficulty not known |
+| `savedIn = 'To Do'` | Saved in: To Do | On your To Do list |
+
+#### Scenario: what a condition costs
+- **GIVEN** Phoenix 2 holds 449 singles from S20 to S22, and PlayerOne hasn't passed 31 of them
+- **WHEN** `level between S20-S22 and passed = false` is asked for PlayerOne
+- **THEN** the answer holds two conditions, "Level: S20 to S22" and "Passed: no"
+- **AND** the filter without the second is `level between S20-S22`, with 449
+
+### Requirement: PQL-024 What's written for somebody
+What can only mean one thing MUST be written the way it's kept (see PQL-012), as soon as it's finished, as the table
+says. What has two meanings MUST stay as it is, and so MUST everything behind the caret.
+
+| When | What's written |
+|---|---|
+| a space, a comma, a sign or `)` ends something finished | `s20-22 ` becomes `level between S20-S22 `; `not passed ` becomes `passed = false `; `level != ` becomes `level <> `. A name that could still go on waits |
+| a comma follows a finished value | `level = S20,` becomes `level in (S20, ` |
+| `(` or `'` is written in front of other text | its other half as well, with the caret between them |
+| Enter, or the button that asks for the charts | the whole filter as it's kept; one that can't be read stays as it is, with the caret at what's wrong |
+| levels are picked on a map of all levels | the condition on levels anew, in its place or in front of the others, the shortest way it can be said: `level between 20-22` for both sides, `level >= S20`, `level <> CoOp`. All levels of the mix, or none, are no condition |
+
+#### Scenario: levels from the map
+- **GIVEN** a filter reads `level = S20 and passed = false`
+- **WHEN** S21 and S22 are picked on the map in place of S20
+- **THEN** it reads `level between S21-S22 and passed = false`
+
+#### Scenario: a filter without levels
+- **GIVEN** a filter reads `passed = false or debut = true`
+- **WHEN** S20 is picked on the map
+- **THEN** it reads `level = S20 and (passed = false or debut = true)`
+
+### Requirement: PQL-025 All the fields, and how to filter
+The list of all the fields MUST show those of PQL-017 in four groups - Chart, Song, How hard, You - and MUST find one
+by its name, by what it means in the reader's language, by another word for it, or by one of its values. A field in it
+MUST say what it holds, how many charts of the mix have a fact for it, a real chart as an example, its signs and its
+values, ready to be added to what's written. "How to filter" MUST explain PQL by filters that can be pressed, each
+with the number of charts it finds on the mix, and MUST let somebody try them without touching their own filter until
+they add one to it.
+
+#### Scenario: found by a value
+- **GIVEN** somebody has opened the list of all the fields
+- **WHEN** they search it for "remix"
+- **THEN** it shows `songType`, and says that "Remix" is why
+
+#### Scenario: trying a filter
+- **GIVEN** a player's filter is `level = S20`, and they have opened "How to filter"
+- **WHEN** they press the example `songType <> 'Remix'` there
+- **THEN** the example's charts are counted, and their own filter still reads `level = S20`

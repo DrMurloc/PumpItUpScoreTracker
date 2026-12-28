@@ -3,7 +3,6 @@ using Hangfire;
 using Hangfire.SqlServer;
 using MassTransit;
 using MediatR;
-using MediatR.Pipeline;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Localization;
@@ -23,7 +22,6 @@ using ScoreTracker.Domain.Services.Contracts;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
-using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.Identity.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
@@ -201,10 +199,6 @@ builder.Services.AddBlazorApplicationInsights()
     .AddHostedService<RecapsUpToDatePublisher>()
     .AddMediatR(o =>
     {
-        o.AddRequestPostProcessor<IRequestPostProcessor<SaveUserUiSettingCommand, Unit>,
-            UiSettingCacheEviction>();
-        o.AddRequestPostProcessor<IRequestPostProcessor<ClearUserUiSettingCommand, Unit>,
-            UiSettingCacheEviction>();
         o.RegisterServicesFromAssemblies(
             new[] { typeof(GetSavedChartsHandler).Assembly, typeof(MainLayout).Assembly }
                 .Concat(VerticalAssemblies.All()).ToArray());

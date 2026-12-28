@@ -46,7 +46,7 @@ internal sealed class PqlFactReader
                     TierOf(community.PassDifficulty, chart.Id), TierOf(community.ScoreDifficulty, chart.Id),
                     community.ScoringLevels.TryGetValue(chart.Id, out var level) ? level : null);
             }).ToArray();
-            return new PqlMix(facts, versions.Select(version => version.Name).ToArray(),
+            return new PqlMix(mix, facts, versions.Select(version => version.Name).ToArray(),
                 BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Union(facts.SelectMany(chart => chart.Skills))
                     .ToArray());
         }))!;

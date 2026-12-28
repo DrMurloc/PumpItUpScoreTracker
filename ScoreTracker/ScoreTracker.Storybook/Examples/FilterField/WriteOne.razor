@@ -1,0 +1,13 @@
+<div class="pg-write">
+    <FilterField Label="Filter charts" Ask="SampleHelp.AnswerAsync" @bind-Value="_filter" OnRun="Hear" Guide="pg-guide">
+        <End><Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Sort">Newest first</Button></End>
+    </FilterField>
+    <p class="pg-said">@_said</p>
+</div>
+
+@code {
+    private string _filter = "level between S20-S22";
+    private string _said = "Nothing has run yet.";
+
+    private void Hear(FilterRun run) => _said = $"{(run.By == RunBy.Enter ? "Ran" : "Left with")}: {(run.Text.Length == 0 ? "every chart" : run.Text)}, {run.Count:N0} charts.";
+}

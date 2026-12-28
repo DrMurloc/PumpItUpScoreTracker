@@ -1,0 +1,28 @@
+<div class="sn-just">
+    <SectionHead Title="@L["Just in"]" Count="@Run.Saved" />
+    <div class="sn-wall" role="list">
+        @foreach (var (saved, at) in Run.JustIn.Select((saved, at) => (saved, at)))
+        {
+            <span @key="saved.Turn" role="listitem" style="--i:@(saved.Turn >= _before ? at : 0)">
+                <Jacket Song="saved.Chart.Song" Size="ArtSize.Tile" Grey="saved.IsBroken" Eager="true" />
+                <ScoreTracker.Components.DifficultyBubble Chart="saved.Chart" Mix="Run.Before.Mix" aria-hidden="true" />
+                <span class="piu-hide">@_words.NameOf(saved.Chart)</span>
+                <b>@saved.Score?.ToString("N0")</b>@if (saved.By > 0) {@(" ")<small>+@saved.By.ToString("N0")</small>}
+            </span>
+        }
+    </div>
+</div>
+
+@code {
+    private SkylineWords _words = null!;
+    private int _before;
+    private int _shown;
+
+    [Parameter] [EditorRequired] public ImportRun Run { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _words = new SkylineWords(L, Run.Before);
+        if (_shown != Run.Saved) (_before, _shown) = (_shown, Run.Saved);
+    }
+}

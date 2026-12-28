@@ -13,4 +13,7 @@ namespace ScoreTracker.Components;
 [EventHandler("onchartopened", typeof(ChartOpenedEventArgs), true, true)]
 [EventHandler("onswitched", typeof(SwitchedEventArgs), true, true)]
 [EventHandler("onlightpicked", typeof(LightPickedEventArgs), true, true)]
+[EventHandler("onlevelspicked", typeof(LevelsPickedEventArgs), true, true)]
+[EventHandler("onoddspicked", typeof(OddsPickedEventArgs), true, true)]
+[EventHandler("onfilterasked", typeof(FilterAskedEventArgs), true, true)]
 public static class EventHandlers;

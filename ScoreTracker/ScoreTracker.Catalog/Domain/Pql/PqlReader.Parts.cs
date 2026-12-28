@@ -17,6 +17,14 @@ internal sealed partial class PqlReader
         .OrderByDescending(field => field.Words.Length)
         .ToArray();
 
+    private const int MostToLeaveOut = 2;
+    private const int MostAloneNumbers = 3;
+
+    public static bool IsNo(PqlPiece piece)
+    {
+        return LeavesOut.Contains(piece.Word);
+    }
+
     private readonly record struct NamedField(PqlField Field, PqlPlace Place, int Next, bool ByItsLabel = false,
         PqlSide Side = PqlSide.Either);
 
@@ -24,7 +32,7 @@ internal sealed partial class PqlReader
     {
         if (_depth == DeepestPart)
         {
-            Wrong(FilterMistakeKind.TooLong, 0, _source.Text.Length);
+            _problems.Add(TooLong(_source.Text.Length));
             _at = _pieces.Count;
             return Unread(0);
         }
@@ -45,11 +53,12 @@ internal sealed partial class PqlReader
             _at++;
             if (next is { Kind: not PqlPieceKind.Close })
             {
-                _edits.Add(new PqlEdit(piece.From, next.From, ""));
+                _edits.Add(new PqlEdit(piece.From, next.From, "", IsLate: true));
                 return ReadPart(before, join);
             }
 
-            Wrong(FilterMistakeKind.StillToCome, piece.From, piece.To);
+            Wrong(FilterMistakeKind.StillToCome, piece.From, piece.To,
+                PqlHelpLine.Of(PqlSays.PickWhatComesAfter, piece.Word), PqlFix.TakeOut(piece.From, piece.To));
             return Unread(piece.From);
         }
 
@@ -61,17 +70,10 @@ internal sealed partial class PqlReader
             return OnlyWithAPlayer(Finished(Answered(answer.Field, PqlFields.No), piece.From));
         }
 
-        if (LeavesOut.Contains(piece.Word) && next != null && !PqlSigns.StartsAt(_source.View, next.From))
+        if (IsNo(piece) && next != null && !PqlSigns.StartsAt(_source.View, next.From))
             return ReadWhatIsLeftOut(piece);
         if (piece.Word is "with" or "only" && next != null && !Ends(next) && next.Kind != PqlPieceKind.Sign)
-        {
-            _at++;
-            _edits.Add(new PqlEdit(piece.From, next.From, ""));
-            var part = ReadPart(null, null);
-            part.Place = part.Place with { From = piece.From };
-            return part;
-        }
-
+            return ReadBehindAFiller(piece, next);
         if (FieldAt(_at) is { } field) return ReadCondition(field);
         var level = PqlLevelText.At(_source.View, piece.From);
         if (level is { } alone && !PqlSigns.StartsAt(_source.View, AfterSpaces(alone.Place.To)))
@@ -93,26 +95,51 @@ internal sealed partial class PqlReader
         return ReadWithoutAField(piece, sign);
     }
 
+    private PqlNode ReadBehindAFiller(PqlPiece filler, PqlPiece next)
+    {
+        _at++;
+        var problems = _problems.Count;
+        var part = ReadPart(null, null);
+        ForgetTheFiller(new PqlEdit(filler.From, next.From, ""), problems);
+        part.Place = part.Place with { From = filler.From };
+        return part;
+    }
+
+    private void ForgetTheFiller(PqlEdit cut, int problems)
+    {
+        if (_problems.Count == problems) _edits.Add(cut);
+        foreach (var problem in _problems.Skip(problems))
+            problem.Reshape(fix => fix.Out != null ? fix : fix with { Edits = [..fix.Edits, cut] });
+    }
+
     private PqlNode ReadBrackets(PqlPiece open)
     {
         _at++;
         if (Peek() is not { } first)
         {
-            Wrong(FilterMistakeKind.StillToCome, open.From, open.To);
+            _ahead += ")";
+            StopsTooEarly(FilterMistakeKind.StillToCome, open.From, open.To,
+                PqlHelpLine.Of(PqlSays.PickWhatGoesBetweenBrackets), PqlFix.TakeOut(open.From, open.To));
             return Unread(open.From);
         }
 
         if (first.Kind == PqlPieceKind.Close)
         {
             _at++;
-            Wrong(FilterMistakeKind.EmptyBrackets, open.From, first.To);
+            Wrong(FilterMistakeKind.EmptyBrackets, open.From, first.To,
+                PqlHelpLine.Of(PqlSays.NothingBetweenBrackets), PqlFix.TakeOut(open.From, first.To));
             return Unread(open.From);
         }
 
         var inside = (PqlGroup)ReadGroup(isInBrackets: true);
         var close = Peek();
         if (close?.Kind == PqlPieceKind.Close) _at++;
-        else _edits.Add(new PqlEdit(LastEnd, LastEnd, ")"));
+        else
+        {
+            _edits.Add(new PqlEdit(LastEnd, LastEnd, ")", IsLate: true));
+            _ahead += ")";
+        }
+
         return new PqlGroup(inside.Items, inside.Joins)
         {
             HasItsBrackets = true,
@@ -126,14 +153,17 @@ internal sealed partial class PqlReader
         var next = Peek();
         if (next is { JoinsWithAnd: { } isAnd })
         {
-            if (join != null && join.IsAnd != isAnd) Wrong(FilterMistakeKind.AndOrOr, not.From, next.To);
-            _edits.Add(new PqlEdit(not.From, not.To, ""));
+            if (join != null && join.IsAnd != isAnd)
+                Wrong(FilterMistakeKind.AndOrOr, not.From, next.To, PqlHelpLine.Of(PqlSays.BothOrOne),
+                    PqlFix.Cut(not.From, next.To));
+            _edits.Add(new PqlEdit(not.From, not.To, "", IsLate: true));
             return ReadPart(null, null);
         }
 
         if (next == null || Ends(next))
         {
-            Wrong(FilterMistakeKind.StillToCome, not.From, not.To);
+            StopsTooEarly(FilterMistakeKind.StillToCome, not.From, not.To,
+                PqlHelpLine.Of(PqlSays.PickWhatComesAfter, not.Word), PqlFix.TakeOut(not.From, not.To));
             return Unread(not.From);
         }
 
@@ -156,7 +186,10 @@ internal sealed partial class PqlReader
 
         var group = (PqlGroup)ReadGroup(isInBrackets: true);
         PqlNode covered = group.Items is [not PqlGroup { HasItsBrackets: true }] ? group.Items[0] : group;
-        return new PqlNot(covered) { Place = new PqlPlace(not.From, group.Place.To) };
+        return new PqlNot(covered)
+        {
+            Place = new PqlPlace(not.From, group.Place.To), WordPlace = new PqlPlace(not.From, not.To)
+        };
     }
 
     private PqlNode ReadWhatIsLeftOut(PqlPiece no)
@@ -193,7 +226,8 @@ internal sealed partial class PqlReader
         _edits.Add(new PqlEdit(no.From, next.From, "(not "));
         _edits.Add(new PqlEdit(LastEnd, LastEnd, ")"));
         var place = new PqlPlace(no.From, LastEnd);
-        return new PqlGroup([new PqlNot(read) { Place = place }], []) { HasItsBrackets = true, Place = place };
+        return new PqlGroup([new PqlNot(read) { Place = place, WordPlace = new PqlPlace(no.From, no.To) }], [])
+            { HasItsBrackets = true, Place = place };
     }
 
     private static PqlOp? LeftOut(PqlOp op)
@@ -206,7 +240,18 @@ internal sealed partial class PqlReader
         var next = Peek()!;
         var end = next.Kind == PqlPieceKind.Text ? next.To : EndOfThePhrase();
         SeekTo(end);
-        Wrong(FilterMistakeKind.LeaveOutWhat, no.From, end);
+        var words = next.Kind == PqlPieceKind.Text ? next.Text : _source.Written(next.From, end);
+        _problems.Add(new PqlProblem(new FilterMistake(FilterMistakeKind.LeaveOutWhat, no.From, end), meanings =>
+        {
+            var meant = meanings.Of(words, leavesOut: true).Where(meaning => meaning.Condition != null).Take(MostToLeaveOut)
+                .Select(meaning => Fix(no.From, end, meaning.Written)).ToArray();
+            return meant.Length switch
+            {
+                0 => new PqlProposal(PqlHelpLine.Of(PqlSays.NoSuchThing, words), [PqlFix.TakeOut(no.From, end)]),
+                1 => new PqlProposal(PqlHelpLine.Of(PqlSays.DidYouMeanThis), meant),
+                _ => new PqlProposal(PqlHelpLine.Of(PqlSays.LeaveOutWhich), meant)
+            };
+        }));
         return Unread(no.From);
     }
 
@@ -218,7 +263,9 @@ internal sealed partial class PqlReader
         if (!level.Level.Exists)
         {
             if (level.Level.Side == PqlSide.Either) return ReadANumberAlone(level.Place.From);
-            Wrong(FilterMistakeKind.LevelOutOfRange, level.Place.From, level.Place.To);
+            Wrong(FilterMistakeKind.LevelOutOfRange, level.Place.From, level.Place.To, HowFarLevelsGo(level.Level.Side),
+                Fix(from, level.Place.To, PqlWriter.Write(new PqlCondition(PqlFields.Level,
+                    no == null ? PqlOp.Is : PqlOp.IsNot, [new PqlValue(PqlAtom.Of(LastOf(level.Level.Side)))]))));
             return Unread(from);
         }
 
@@ -233,7 +280,7 @@ internal sealed partial class PqlReader
         }
         else if (ReadADash(PqlFields.Level, false))
         {
-            var span = ReadTheOtherEnd(PqlFields.Level, value, isInAList: false);
+            var span = ReadTheOtherEnd(PqlFields.Level, value, isInAList: false, op);
             if (span == null) return Unread(from);
             value = span;
             op = no == null ? PqlOp.Between : PqlOp.NotIn;
@@ -241,8 +288,29 @@ internal sealed partial class PqlReader
 
         if (value.First.Level!.Value.Side != PqlSide.Either)
             return Finished(new PqlCondition(PqlFields.Level, op, [value]), from);
-        Wrong(FilterMistakeKind.WhichSide, from, LastEnd);
+        Wrong(FilterMistakeKind.WhichSide, from, LastEnd, PqlHelpLine.Of(PqlSays.WhichSide),
+            new[] { PqlSide.Either, PqlSide.Single, PqlSide.Double }
+                .Select(side => Fix(from, LastEnd,
+                    PqlWriter.Write(new PqlCondition(PqlFields.Level, op, [OnTheSide(value, side)])))).ToArray());
         return Unread(from);
+    }
+
+    private static PqlValue OnTheSide(PqlValue value, PqlSide side)
+    {
+        return new PqlValue(PqlAtom.Of(value.First.Level!.Value with { Side = side }),
+            value.Last is { } last ? PqlAtom.Of(last.Level!.Value with { Side = side }) : null);
+    }
+
+    private PqlLevel LastOf(PqlSide side)
+    {
+        return new PqlLevel(side, _words.LastLevelOf(side));
+    }
+
+    private static PqlHelpLine HowFarLevelsGo(PqlSide side)
+    {
+        return side == PqlSide.CoOp
+            ? new PqlHelpLine(PqlSays.CoOpsAreFor) { Numbers = [PqlLevel.FewestPlayers, PqlLevel.MostPlayers] }
+            : new PqlHelpLine(PqlSays.LevelsGo) { Numbers = [PqlLevel.Lowest, PqlLevel.Highest] };
     }
 
     private PqlUnread ReadANumberAlone(int from)
@@ -251,14 +319,22 @@ internal sealed partial class PqlReader
         var number = _pieces[index];
         _at = index + 1;
         var end = number.To;
+        string? upTo = null;
         if (Peek()?.Kind == PqlPieceKind.Dash && Peek(1) is { } other && other.Kind == number.Kind)
         {
             end = other.To;
+            upTo = _source.Written(other.From, other.To);
             _at += 2;
         }
 
         SkipToTheNextJoiner();
-        Wrong(FilterMistakeKind.NoFieldBeforeIt, from, end);
+        _problems.Add(new PqlProblem(new FilterMistake(FilterMistakeKind.NoFieldBeforeIt, from, end), meanings =>
+        {
+            var meant = meanings.OfANumber(number.Written, upTo).Take(MostAloneNumbers)
+                .Select(filter => Fix(from, end, filter)).ToArray();
+            return new PqlProposal(PqlHelpLine.Of(PqlSays.NumberOfWhat, _source.Written(from, end)),
+                meant.Length > 0 ? meant : [PqlFix.TakeOut(from, end)]);
+        }));
         return Unread(from);
     }
 
@@ -373,21 +449,35 @@ internal sealed partial class PqlReader
     {
         _conditions++;
         condition.Place = new PqlPlace(from, LastEnd);
+        KeepTrackOf(condition);
         Rewrite(condition.Place, PqlWriter.Write(condition));
         return condition;
     }
 
-    private void Rewrite(PqlPlace place, string by)
+    private void KeepTrackOf(PqlCondition condition)
     {
-        ForgetEditsIn(place);
-        Replace(place, by);
+        if (condition.Trace == null)
+        {
+            condition.Trace = new PqlTrace(condition.Field, condition.Place);
+            _traces.Add(condition.Trace);
+        }
+
+        condition.Trace.Place = condition.Place;
+        condition.Trace.Op = condition.Op;
+        condition.Trace.Values = condition.Values;
     }
 
-    private void Replace(PqlPlace place, string by)
+    private void Rewrite(PqlPlace place, string by, bool isLate = false)
+    {
+        ForgetEditsIn(place);
+        Replace(place, by, isLate);
+    }
+
+    private void Replace(PqlPlace place, string by, bool isLate = false)
     {
         var before = PqlText.IsLetterAt(by, 0) && PqlText.IsLetterAt(_source.View, place.From - 1) ? " " : "";
         var after = PqlText.IsLetterAt(by, by.Length - 1) && PqlText.IsLetterAt(_source.View, place.To) ? " " : "";
-        _edits.Add(new PqlEdit(place.From, place.To, before + by + after));
+        _edits.Add(new PqlEdit(place.From, place.To, before + by + after, isLate));
     }
 
     private void ForgetEditsIn(PqlPlace place)
@@ -398,7 +488,9 @@ internal sealed partial class PqlReader
     private PqlNode OnlyWithAPlayer(PqlCondition condition)
     {
         if (!condition.Field.AboutThePlayer || _isSignedIn) return condition;
-        Wrong(FilterMistakeKind.AsksAboutAPlayer, condition.Place.From, condition.Place.To);
+        Wrong(FilterMistakeKind.AsksAboutAPlayer, condition.Place.From, condition.Place.To,
+            PqlHelpLine.Of(PqlSays.IsAboutYou, condition.Field.Name),
+            PqlFix.TakeOut(condition.Place.From, condition.Place.To));
         return new PqlUnread { Place = condition.Place };
     }
 
@@ -426,7 +518,7 @@ internal sealed partial class PqlReader
         return piece.Kind switch
         {
             PqlPieceKind.Word => PqlFields.ByName.ContainsKey(piece.Word) || piece.Word == "not" ||
-                                 LeavesOut.Contains(piece.Word) ||
+                                 IsNo(piece) ||
                                  PqlLevelText.At(_source.View, piece.From)?.Place.To == piece.To,
             PqlPieceKind.Number => PqlLevelText.IsALevelInThePlural(_source.View, piece.From),
             _ => false

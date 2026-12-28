@@ -5,7 +5,7 @@ internal readonly record struct PqlName(string Written, string Folded);
 internal sealed class PqlNames
 {
     private readonly IReadOnlyDictionary<char, PqlName[]> _byFirstLetter;
-    private readonly IReadOnlySet<string> _folded;
+    private readonly IReadOnlyDictionary<string, string> _written;
 
     public PqlNames(IEnumerable<string> names)
     {
@@ -13,7 +13,7 @@ internal sealed class PqlNames
             .Where(name => name.Folded.Length > 0)
             .DistinctBy(name => name.Folded, StringComparer.Ordinal)
             .ToArray();
-        _folded = All.Select(name => name.Folded).ToHashSet(StringComparer.Ordinal);
+        _written = All.ToDictionary(name => name.Folded, name => name.Written, StringComparer.Ordinal);
         _byFirstLetter = All.GroupBy(name => name.Folded[0])
             .ToDictionary(names => names.Key, names => names.OrderByDescending(name => name.Folded.Length).ToArray());
     }
@@ -28,18 +28,32 @@ internal sealed class PqlNames
 
     public bool Knows(string said)
     {
-        return _folded.Contains(PqlText.Same(said));
+        return _written.ContainsKey(PqlText.Same(said));
+    }
+
+    public string? Written(string said)
+    {
+        return _written.GetValueOrDefault(PqlText.Same(said));
+    }
+
+    public bool GoesOnFrom(string typed)
+    {
+        var start = PqlText.Fold(typed).TrimEnd();
+        return start.Length > 0 && StartingWith(start[0]).Any(name =>
+            name.Folded.Length > start.Length && name.Folded.StartsWith(start, StringComparison.Ordinal));
     }
 }
 
 internal sealed class PqlWords
 {
+    private readonly IReadOnlyDictionary<string, string> _marks;
     private readonly PqlValues _skills;
     private readonly PqlValues _versions;
 
     public PqlWords(IReadOnlyList<string> versions, IReadOnlyList<string> skills, IEnumerable<string> songs,
-        IEnumerable<string> artists, int lastSingle, int lastDouble)
+        IEnumerable<string> artists, int lastSingle, int lastDouble, IReadOnlyDictionary<string, string> marks)
     {
+        _marks = marks;
         _versions = new PqlValues(versions, areVersions: true);
         _skills = new PqlValues(skills);
         Songs = new PqlNames(songs);
@@ -58,6 +72,9 @@ internal sealed class PqlWords
             .ToArray();
     }
 
+    public static PqlWords OfNoMix { get; } =
+        new([], [], [], [], PqlLevel.Highest, PqlLevel.Highest, new Dictionary<string, string>());
+
     public PqlNames Songs { get; }
 
     public PqlNames Artists { get; }
@@ -72,6 +89,14 @@ internal sealed class PqlWords
     {
         if (field == PqlFields.Version) return _versions;
         return field == PqlFields.Skill ? _skills : field.Values;
+    }
+
+    public PqlAtom Called(PqlField field, string value)
+    {
+        return PqlAtom.Of(value) with
+        {
+            Spelled = field == PqlFields.Plate ? _marks.GetValueOrDefault(value) : null
+        };
     }
 
     public PqlNames? NamesOf(PqlField field)

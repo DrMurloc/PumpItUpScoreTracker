@@ -7,7 +7,7 @@ namespace ScoreTracker.Domain.Events
 {
     [ExcludeFromCodeCoverage]
     public sealed record ImportStatusUpdatedEvent(Guid UserId, string Status,
-        IEnumerable<RecordedPhoenixScore> Scores, MixEnum Mix) : INotification
+        IEnumerable<RecordedPhoenixScore> Scores, MixEnum Mix, ImportStep? Step = null) : INotification
     {
     }
 }

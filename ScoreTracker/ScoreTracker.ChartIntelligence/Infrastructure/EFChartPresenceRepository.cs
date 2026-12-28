@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Domain;
 using ScoreTracker.ChartIntelligence.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 
@@ -13,11 +15,20 @@ internal sealed class EFChartPresenceRepository : IChartPresenceRepository
 {
     private const char DotSeparator = ';';
 
+    private static readonly TimeSpan ColumnsKept = TimeSpan.FromDays(1);
+
+    private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFChartPresenceRepository(IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFChartPresenceRepository(IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
     {
         _factory = factory;
+        _cache = cache;
+    }
+
+    private static string ColumnsKey(MixEnum mix)
+    {
+        return CacheKeys.Mix(nameof(EFChartPresenceRepository), mix, "Columns");
     }
 
     public async Task Replace(MixEnum mix, ChartPresenceCensusResult census, DateTimeOffset computedAt,
@@ -65,16 +76,22 @@ internal sealed class EFChartPresenceRepository : IChartPresenceRepository
             }), cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        _cache.Remove(ColumnsKey(mix));
     }
 
-    public async Task<ChartPresenceColumns> GetColumns(MixEnum mix, CancellationToken cancellationToken)
+    public Task<ChartPresenceColumns> GetColumns(MixEnum mix, CancellationToken cancellationToken)
+    {
+        return _cache.Keep(ColumnsKey(mix), ColumnsKept, () => ReadColumns(mix), cancellationToken);
+    }
+
+    private async Task<ChartPresenceColumns> ReadColumns(MixEnum mix)
     {
         var mixId = MixIds.For(mix);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        await using var database = await _factory.CreateDbContextAsync();
         var rows = await database.Set<ChartPumbilityPresenceColumnEntity>()
             .Where(e => e.MixId == mixId)
             .OrderByDescending(e => e.CountsBoardPlayers).ThenBy(e => e.ColumnOrder)
-            .ToArrayAsync(cancellationToken);
+            .ToArrayAsync();
         return new ChartPresenceColumns(
             rows.Select(e => new ChartPresenceColumnRow(e.CountsBoardPlayers, e.ColumnOrder, Name.From(e.Band),
                     e.Players, e.SitePlayers))

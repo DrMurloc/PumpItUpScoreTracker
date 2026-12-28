@@ -1,0 +1,22 @@
+namespace ScoreTracker.Catalog.Contracts;
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlHelpCondition(string Text, PqlMeaning Means, string Without, int CountWithout);
+
+[ExcludeFromCodeCoverage]
+public abstract record PqlMeaning;
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlAsks(string Field, string Sign, IReadOnlyList<PqlAsked> Values) : PqlMeaning;
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlTurnedRound(PqlMeaning Of) : PqlMeaning;
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlJoined(IReadOnlyList<PqlMeaning> All, IReadOnlyList<bool> WithAnd) : PqlMeaning;
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlAsked(PqlAskedEnd? First, PqlAskedEnd? Last = null);
+
+[ExcludeFromCodeCoverage]
+public sealed record PqlAskedEnd(string Text, decimal? Number = null);

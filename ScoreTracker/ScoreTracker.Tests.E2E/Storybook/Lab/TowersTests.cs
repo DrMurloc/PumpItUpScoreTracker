@@ -168,6 +168,20 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task WhileAnImportReadsALightGoesOverThemAndThePageOutlivesIt(Engine engine)
+    {
+        await OpenAsync("LiveTowers", engine);
+
+        await Sky.EvaluateAsync("sky => { sky.dataset.busy = ''; }");
+
+        await Page.WaitForFunctionAsync("() => [...document.querySelectorAll('#sky .tower')].every(tower => tower.getAnimations().some(light => light.currentTime > 2000))");
+        Assert.Equal("Singles", await Sky.Locator(".street").First.GetAttributeAsync("aria-label"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-022")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task WithLessMotionTheyAreSimplyOn(Engine engine)
     {
         await OpenStillAsync("LiveTowers", engine);

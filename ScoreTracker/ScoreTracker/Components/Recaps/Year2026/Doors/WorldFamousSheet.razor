@@ -61,21 +61,33 @@
             </div>
             @if (HasARest)
             {
-                <div class="@(_listed.Count > ManyInAList ? "rest many" : "rest")">
-                    @if (_listed.Count > 0)
+                <div class="@(_seen.Count > ManyInAList ? "rest many" : "rest")">
+                    @if (IsAList)
                     {
-                        <section class="with">
+                        <section class="with" data-list>
                             <h3><Say Text="@L["Up there with you"]" /></h3>
-                            <ul>
-                                @foreach (var person in _listed)
+                            @if (_seen.Count > 0)
+                            {
+                                <ul>
+                                    @foreach (var person in _seen)
+                                    {
+                                        <li><PersonDoor Of="person"><Face Of="person" /><b data-fit="@LinesOf(person)"><PersonName Of="person" /></b></PersonDoor></li>
+                                    }
+                                </ul>
+                            }
+                            @if (_others > _seen.Count)
+                            {
+                                <AndMore Count="_others - _seen.Count" Page="@Sheet" Text="@(_seen.Count > 0 ? null : _others == 1 ? L["{0} player"] : L["Recap: {0} players"])" />
+                                @if (Recap.NamesInFirst.Count > 0)
                                 {
-                                    <li><PersonDoor Of="person"><Face Of="person" /><b data-fit="@LinesOf(person)"><PersonName Of="person" /></b></PersonDoor></li>
+                                    <ul>
+                                        @foreach (var name in Recap.NamesInFirst)
+                                        {
+                                            <li><span class="on"><Face Of="name" /><b data-fit="@LinesOf(name)"><PersonName Of="name" /></b></span></li>
+                                        }
+                                    </ul>
                                 }
-                                @if (_others > _listed.Count)
-                                {
-                                    <li class="and"><Say Text="@L["and {0} more"]" With="[_others - _listed.Count]" /></li>
-                                }
-                            </ul>
+                            }
                         </section>
                     }
                     @if (_nextBest.Count > 0)
@@ -106,7 +118,6 @@
 
     private IReadOnlyList<IReadOnlyList<Sentence>> _foot = [];
     private int _inFull;
-    private IReadOnlyList<RecapPerson> _listed = [];
     private IReadOnlyList<(int Place, Chart Chart)> _nextBest = [];
     private int _others;
     private IReadOnlyList<(int Place, Chart Chart)> _places = [];
@@ -114,9 +125,11 @@
 
     [Parameter] [EditorRequired] public InTheWorld Of { get; set; } = null!;
 
-    private bool HasARest => _nextBest.Count + _listed.Count > 0;
+    private bool HasARest => IsAList || _nextBest.Count > 0;
 
-    private bool NamedWhereTheyStand => _others <= DrawnInFull && _seen.Count < 3;
+    private bool IsAList => _others > 0 && !NamedWhereTheyStand;
+
+    private bool NamedWhereTheyStand => _others == _seen.Count && _others < 3;
 
     protected override void OnParametersSet()
     {
@@ -127,8 +140,7 @@
         _others = Of.OthersInFirst ?? 0;
         _seen = _others > 0 ? Of.InFirstToo.Select(Recap.PersonOf).OfType<RecapPerson>().Take(_others).ToArray() : [];
         _inFull = _others <= DrawnInFull ? _others : Math.Min(DrawnInFull, _seen.Count);
-        _listed = NamedWhereTheyStand ? [] : _seen;
-        _nextBest = _places.Skip(1).Take(_listed.Count > 0 ? NextBestBesideAList : int.MaxValue).ToArray();
+        _nextBest = _places.Skip(1).Take(_seen.Count > 0 && IsAList ? NextBestBesideAList : int.MaxValue).ToArray();
         _foot = Foot().ToArray();
     }
 

@@ -37,6 +37,26 @@ public sealed class ChartSimilaritySagaTests
             _scoringLevels.Object, FakeDateTime.At(Now).Object);
     }
 
+    private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSimilarityEdge>>> RunOn(params Chart[] charts)
+    {
+        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(charts);
+        var written = new Dictionary<Guid, IReadOnlyList<ChartSimilarityEdge>>();
+        _similarity.Setup(s => s.ReplaceEdges(MixEnum.Phoenix,
+                It.IsAny<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSimilarityEdge>>>(), Now,
+                It.IsAny<CancellationToken>()))
+            .Callback((MixEnum _, IReadOnlyDictionary<Guid, IReadOnlyList<ChartSimilarityEdge>> edges,
+                DateTimeOffset _, CancellationToken _) =>
+            {
+                foreach (var (chartId, chartEdges) in edges) written.Add(chartId, chartEdges);
+            })
+            .Returns(Task.CompletedTask);
+
+        await BuildSaga().Consume(Context());
+
+        return written;
+    }
+
     private void SetupScoringLevels(IDictionary<Guid, double>? levels = null)
     {
         _scoringLevels.Setup(s => s.GetScoringLevels(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
@@ -108,8 +128,6 @@ public sealed class ChartSimilaritySagaTests
         var chartB = new ChartBuilder().WithSongName("Song B").WithType(ChartType.Single).WithLevel(20).Build();
         var coOp = new ChartBuilder().WithSongName("Song C").WithType(ChartType.CoOp).WithLevel(3).Build();
         SetupScoringLevels();
-        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { chartA, chartB, coOp });
         SetupBadges(new Dictionary<Guid, IReadOnlyDictionary<string, double>>
         {
             [chartA.Id] = new Dictionary<string, double> { ["bracket"] = 1.0 },
@@ -121,17 +139,30 @@ public sealed class ChartSimilaritySagaTests
             [chartB.Id] = Analysis(10)
         });
 
-        await BuildSaga().Consume(Context());
+        var written = await RunOn(chartA, chartB, coOp);
 
-        _similarity.Verify(s => s.ReplaceEdges(MixEnum.Phoenix, chartA.Id,
-            It.Is<IReadOnlyList<ChartSimilarityEdge>>(e => e.Count == 1 && e[0].SimilarChartId == chartB.Id),
-            Now, It.IsAny<CancellationToken>()), Times.Once);
-        _similarity.Verify(s => s.ReplaceEdges(MixEnum.Phoenix, chartB.Id,
-            It.Is<IReadOnlyList<ChartSimilarityEdge>>(e => e.Count == 1 && e[0].SimilarChartId == chartA.Id),
-            Now, It.IsAny<CancellationToken>()), Times.Once);
-        _similarity.Verify(s => s.ReplaceEdges(It.IsAny<MixEnum>(), coOp.Id,
-            It.IsAny<IReadOnlyList<ChartSimilarityEdge>>(), It.IsAny<DateTimeOffset>(),
-            It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(new[] { chartA.Id, chartB.Id }.Order(), written.Keys.Order());
+        Assert.Equal(chartB.Id, Assert.Single(written[chartA.Id]).SimilarChartId);
+        Assert.Equal(chartA.Id, Assert.Single(written[chartB.Id]).SimilarChartId);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
+    public async Task TheOrderTheChartsLoadInChangesNoScoreToTheLastDigit()
+    {
+        var charts = Enumerable.Range(0, 30).Select(i => new ChartBuilder().WithSongName($"Song {i}")
+            .WithType(ChartType.Single).WithLevel(20).Build()).ToArray();
+        SetupScoringLevels();
+        SetupBadges(charts.ToDictionary(c => c.Id, _ =>
+            (IReadOnlyDictionary<string, double>)new Dictionary<string, double> { ["bracket"] = 1.0 }));
+        SetupStepAnalyses(charts.Select((c, i) => (c.Id, Nps: 7.1m + i * 0.37m))
+            .ToDictionary(c => c.Id, c => Analysis(c.Nps)));
+
+        var written = await RunOn(charts);
+        var again = await RunOn(charts.Reverse().ToArray());
+
+        Assert.All(charts, c => Assert.Equal(written[c.Id].Select(e => (e.SimilarChartId, e.Score, e.IntensityScore)),
+            again[c.Id].Select(e => (e.SimilarChartId, e.Score, e.IntensityScore))));
     }
 
     [Fact]
@@ -141,8 +172,6 @@ public sealed class ChartSimilaritySagaTests
         var grind = new ChartBuilder().WithSongName("Grind").WithType(ChartType.Double).WithLevel(21).Build();
         var spikes = new ChartBuilder().WithSongName("Spikes").WithType(ChartType.Double).WithLevel(21).Build();
         SetupScoringLevels();
-        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { grind, spikes });
         SetupBadges(new Dictionary<Guid, IReadOnlyDictionary<string, double>>
         {
             [grind.Id] = new Dictionary<string, double> { ["bracket"] = 1.0 },
@@ -154,12 +183,9 @@ public sealed class ChartSimilaritySagaTests
             [spikes.Id] = Analysis(10, sustain: 0, tension: 60)
         });
 
-        await BuildSaga().Consume(Context());
+        var written = await RunOn(grind, spikes);
 
-        _similarity.Verify(s => s.ReplaceEdges(MixEnum.Phoenix, grind.Id,
-            It.Is<IReadOnlyList<ChartSimilarityEdge>>(e =>
-                e.Count == 1 && Math.Abs(e[0].IntensityScore - 0.4152436465) < 1e-6),
-            Now, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(0.4152436465, Assert.Single(written[grind.Id]).IntensityScore, 1e-6);
     }
 
     private (Chart Anchor, Chart[] Targets) SetupLivePool()
@@ -369,18 +395,12 @@ public sealed class ChartSimilaritySagaTests
         var chartA = new ChartBuilder().WithSongName("Song A").WithType(ChartType.Double).WithLevel(15).Build();
         var chartB = new ChartBuilder().WithSongName("Song B").WithType(ChartType.Double).WithLevel(15).Build();
         SetupScoringLevels();
-        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { chartA, chartB });
         SetupBadges(new Dictionary<Guid, IReadOnlyDictionary<string, double>>());
         SetupStepAnalyses(new Dictionary<Guid, ChartStepAnalysisRecord>());
 
-        await BuildSaga().Consume(Context());
+        var written = await RunOn(chartA, chartB);
 
-        _similarity.Verify(s => s.ReplaceEdges(MixEnum.Phoenix, chartA.Id,
-            It.Is<IReadOnlyList<ChartSimilarityEdge>>(e => e.Count == 0),
-            Now, It.IsAny<CancellationToken>()), Times.Once);
-        _similarity.Verify(s => s.ReplaceEdges(MixEnum.Phoenix, chartB.Id,
-            It.Is<IReadOnlyList<ChartSimilarityEdge>>(e => e.Count == 0),
-            Now, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(new[] { chartA.Id, chartB.Id }.Order(), written.Keys.Order());
+        Assert.All(written.Values, Assert.Empty);
     }
 }

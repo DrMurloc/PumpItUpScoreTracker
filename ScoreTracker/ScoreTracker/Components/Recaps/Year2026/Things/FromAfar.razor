@@ -1,7 +1,11 @@
-<div class="afar" style="@(Wide is { } wide ? Invariant($"--w:{wide:0.##}rem") : null)" aria-hidden="true" data-copy="@PartsOf(As)" data-times="@People"></div>
+@if (People <= DrawnAtMost)
+{
+    <div class="afar" style="@(Wide is { } wide ? Invariant($"--w:{wide:0.##}rem") : null)" aria-hidden="true" data-copy="@PartsOf(As)" data-times="@People"></div>
+}
 
 @code {
     private const int WaysToStand = 5;
+    private const int DrawnAtMost = 200;
 
     [Parameter] [EditorRequired] public int People { get; set; }
 

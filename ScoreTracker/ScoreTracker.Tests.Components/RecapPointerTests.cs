@@ -93,7 +93,8 @@ public sealed class RecapPointerTests : ComponentTestBase
         Assert.Equal(hasTheOldOne ? ["Open"] : [],
             page.FindAll($"a[href='/Player/{Owner.Id}/PhoenixRecap']").Select(open => open.TextContent.Trim()));
         Assert.Equal(hasTheOldOne, page.Markup.Contains("Your Phoenix Story is ready"));
-        Assert.DoesNotContain("2026", page.Markup);
+        Assert.DoesNotContain("Your 2026 is ready", page.Markup);
+        Assert.Empty(page.FindAll("a[href$='/Recap/2026']"));
         AssertRemembered(hasTheOldOne ? [OldKey] : []);
     }
 
