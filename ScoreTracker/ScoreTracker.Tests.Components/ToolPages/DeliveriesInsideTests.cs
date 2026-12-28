@@ -707,6 +707,15 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-024")]
+    public void AToolThatGetsSessionsHasNoSampleForScoresItNeverGets()
+    {
+        var page = OpenDeliveries(SetUp(WebhookMode.PiuGameSession));
+
+        Assert.Equal(new[] { "quiet", "tk-help" }, page.Find(".tp-code").Children.Select(part => part.ClassName));
+    }
+
+    [Fact]
     [Trait("Verifies", "HOOKS-016")]
     public void ThePageSaysThatADeliveryCanArriveTwice()
     {

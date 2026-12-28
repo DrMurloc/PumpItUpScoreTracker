@@ -186,7 +186,7 @@ public sealed class ToolReviewTests : ComponentTestBase
 
         await Press(Pressable(Card(page, "Set Planner"), "Approve"));
 
-        Assert.Equal([new ApproveToolCommand(planner.Id)], _sent);
+        Assert.Equal([new ApproveToolCommand(planner.Id, "Set Planner", planner.Description, planner.Url, planner.RepositoryUrl)], _sent);
         Assert.Equal([("Set Planner is listed", "ok")], Messages);
         Assert.Equal("Pad Finder", Words(Assert.Single(Cards(page)).QuerySelector("h3")!));
         Assert.Contains("Listed", Words(Row(page, "Set Planner").QuerySelector(".end")!));
@@ -259,6 +259,27 @@ public sealed class ToolReviewTests : ComponentTestBase
         Assert.Equal([("That tool doesn't exist, or isn't yours.", "danger")], Messages);
         Assert.Empty(Cards(page));
         Assert.Contains("Nothing waiting.", page.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "REVIEW-005")]
+    public async Task ToolThatChangedMeanwhileShowsWhatItSaysNow()
+    {
+        var planner = There(ToolsToReview.Waiting("Set Planner"));
+        var page = Open();
+        _answers = _ =>
+        {
+            Change(planner.Id, tool => tool with { Description = "Something else entirely." });
+            throw new Refused();
+        };
+
+        await Press(Pressable(Card(page, "Set Planner"), "Approve"));
+
+        Assert.Equal("danger", Assert.Single(Messages).Tone);
+        Assert.Contains("Something else entirely.", Words(Card(page, "Set Planner")));
+        _answers = _ => { };
+        await Press(Pressable(Card(page, "Set Planner"), "Approve"));
+        Assert.Equal("Something else entirely.", Assert.IsType<ApproveToolCommand>(_sent[^1]).Description);
     }
 
     [Fact]
@@ -358,7 +379,7 @@ public sealed class ToolReviewTests : ComponentTestBase
         await Press(Row(page, "Combo Radar").QuerySelector(".title")!);
 
         Assert.Equal("Ban PEPPERJACK from making tools?", Words(page.Find("dialog h2")));
-        Assert.Equal("Their tools can’t read anybody any more, from this moment, and they can’t make a new one until you lift this. Nothing is deleted: tools, keys, links and history stay as they are, and a listed tool stays listed. They aren’t told.", Words(page.Find("dialog .body p")));
+        Assert.Equal("Their tools can’t read anybody any more, from this moment, and they can’t make a new one until you lift this. Nothing is deleted: tools, keys, links and history stay as they are, and a listed tool stays listed.", Words(page.Find("dialog .body p")));
         Assert.Contains("Notes optional", Words(page.Find("dialog .body")));
         Assert.Contains("Kept with the ban. No page shows it.", Words(page.Find("dialog .body")));
         Assert.Empty(_sent);

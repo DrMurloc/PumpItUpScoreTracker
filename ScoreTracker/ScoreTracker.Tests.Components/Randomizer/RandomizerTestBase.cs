@@ -44,6 +44,9 @@ public abstract class RandomizerTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<KeepDrawCommand>(), It.IsAny<CancellationToken>()))
             .Returns((IRequest<DrawDto> asked, CancellationToken _) => Task.FromResult(Keep((KeepDrawCommand)asked)));
         Mediator.Setup(m => m.Send(It.IsAny<GetActiveDrawQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Kept);
+        Mediator.Setup(m => m.Send(It.IsAny<MarkCardsCommand>(), It.IsAny<CancellationToken>()))
+            .Returns((IRequest asked, CancellationToken _) => Mark((MarkCardsCommand)asked));
+        Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Presets.ToArray());
     }
 
     internal AMixToFilter Charts { get; private set; } = new();
@@ -51,6 +54,10 @@ public abstract class RandomizerTestBase : ComponentTestBase
     protected Hand Clock { get; } = new();
 
     protected DrawDto? Kept { get; set; }
+
+    protected List<SavedRandomizerSettings> Presets { get; } = [];
+
+    protected int Marks { get; private set; }
 
     protected int Saves { get; private set; }
 
@@ -66,9 +73,22 @@ public abstract class RandomizerTestBase : ComponentTestBase
     {
         if (SavesFail) throw new InvalidOperationException();
         Saves++;
-        return Kept = new DrawDto(Guid.NewGuid(), Kept?.Slug ?? asked.SlugOfAFirstOne ?? Guid.NewGuid(), asked.Draw.Mix, null,
-            asked.Draw.Cards.Select((card, i) => new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray(), Plan: asked.Draw.Plan);
+        return Kept = new DrawDto(Kept?.Id ?? Guid.NewGuid(), Kept?.Slug ?? asked.SlugOfAFirstOne ?? Guid.NewGuid(), asked.Draw.Mix, null,
+            asked.Draw.Cards.Select((card, i) => new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray(), asked.Name, asked.Draw.Plan, asked.WhosPlaying);
     }
+
+    private Task Mark(MarkCardsCommand asked)
+    {
+        if (SavesFail) throw new InvalidOperationException();
+        Marks++;
+        Assert.Equal(Kept!.Id, asked.DrawId);
+        Kept = Kept with { Cards = Kept.Cards.Select(card => asked.Marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray() };
+        return Task.CompletedTask;
+    }
+
+    protected DrawDto AKept(MixEnum mix, string? filter, params string[] cards) => new(Guid.NewGuid(), Guid.NewGuid(), mix, null,
+        cards.Select((card, i) => new DrawCardDto(Guid.NewGuid(), Charts.IdOf(card), i + 1, DrawCardState.None, filter == null ? null : 1)).ToArray(),
+        Plan: filter == null ? null : DrawPlan.From([DrawBucket.From(1, cards.Length, filter)]));
 
     internal void On(MixEnum mix, AMixToFilter? charts = null)
     {
@@ -158,6 +178,35 @@ public abstract class RandomizerTestBase : ComponentTestBase
         await page.FindAll(".rz-change .act").Single(button => button.TextContent == act).ClickAsync(new MouseEventArgs());
         Clock.Goes(2);
     }
+
+    protected static bool IsInAMatch(IRenderedFragment page) => page.FindAll(".rz-match").Count > 0 && page.Find(".rz:not(.rz-match)").HasAttribute("hidden");
+
+    protected static string[] InPlay(IRenderedFragment page) => page.FindAll(".rz-field > li").Select(card => $"{card.QuerySelector(".piu-hide")!.TextContent.Split(',')[0]}{Sign(card.GetAttribute("data-fate"))}").ToArray();
+
+    protected static string[] OutOfIt(IRenderedFragment page) => page.FindAll(".rz-out li").Select(card => card.QuerySelector("span[translate]")!.TextContent).ToArray();
+
+    protected async Task PressInTheMatchAsync(IRenderedFragment page, string words)
+    {
+        var card = page.FindAll(".rz-field > li").FirstOrDefault(card => card.TextContent.Contains(words))?.QuerySelector("button");
+        var button = page.FindAll(".rz-match button").FirstOrDefault(button => button.TextContent.Trim() == words || button.GetAttribute("aria-label")?.StartsWith(words) == true);
+        await (card ?? button)!.ClickAsync(new MouseEventArgs());
+    }
+
+    protected Task PickAsync(IRenderedFragment page, string mode) =>
+        page.Find(".rz-modes").QuerySelectorAll("label").Single(label => label.TextContent.Trim() == mode).QuerySelector("input")!.ChangeAsync(new ChangeEventArgs { Value = mode });
+
+    protected async Task StartAMatchAsync(IRenderedFragment page, string name = "", string one = "", string two = "")
+    {
+        await TurnAsync(page, StartAMatch.Name, true);
+        foreach (var (input, text) in new[] { name, one, two }.Select((text, i) => (i, text)))
+            await page.FindAll($"#{StartAMatch.Name} input")[input].ChangeAsync(new ChangeEventArgs { Value = text });
+        await page.Find($"#{StartAMatch.Name} .foot button").ClickAsync(new MouseEventArgs());
+    }
+
+    protected Task TurnAsync(IRenderedFragment page, string dialog, bool isOpen) =>
+        page.Find($"#{dialog}").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = dialog, Open = isOpen });
+
+    private static string Sign(string? fate) => fate switch { "protected" => " (protected)", "vetoed" => " (vetoed)", _ => "" };
 
     protected Task PressAsync(IRenderedFragment page, string words) =>
         page.FindAll("button").First(button => button.TextContent.Trim() == words || button.GetAttribute("aria-label") == words).ClickAsync(new MouseEventArgs());

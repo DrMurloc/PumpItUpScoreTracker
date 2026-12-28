@@ -1,6 +1,8 @@
 @using System.Text.Json
+@using Microsoft.AspNetCore.WebUtilities
 @using Microsoft.Extensions.Options
 @using ScoreTracker.Domain.Models
+@implements IAsyncDisposable
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
@@ -24,15 +26,45 @@
 }
 else
 {
-    <TheDraw @ref="_draw" Opens="opens" Density="_density" CameByLink="_cameByLink" OnChanged="KeepAsync">
+    <TheDraw @ref="_draw" Opens="opens" Density="_density" CameByLink="_cameByLink" IsAway="_isInMatch" OnChanged="KeepAsync">
         <Head Context="now">
-            <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules">
+            @{
+                var (waits, cards, kept) = (MatchOn(now.Lies) != null, now.Lies.Draw.Cards.Count, WhatIsKept(now.Lies));
+            }
+            <PageHead Title="@L["Chart Randomizer"]" Size="LibrarySize.Small" Note="@now.Rules" data-one-line>
                 <Actions>
+                    @if (waits)
+                    {
+                        <Button Kind="Kind.Secondary" Icon="IconName.Compete" OnClick="EnterAsync" data-at-a-desk>@L["Back to the match"]</Button>
+                    }
+                    else if (cards >= EnoughForAMatch)
+                    {
+                        <Button Kind="Kind.Quiet" Icon="IconName.Compete" Opens="@StartAMatch.Name" data-at-a-desk>@L["Start a match"]</Button>
+                    }
                     <Menu Label="@L["More"]">
-                        @now.OfTheDraw
+                        @if (waits)
+                        {
+                            <MenuItem Icon="IconName.Compete" OnClick="EnterAsync">@L["Back to the match"]</MenuItem>
+                        }
+                        @if (cards > 0)
+                        {
+                            <MenuItem Icon="@(waits ? IconName.Add : IconName.Compete)" Opens="@StartAMatch.Name">@L[waits ? "Start another match" : "Start a match"]</MenuItem>
+                        }
                         <MenuGroup>
-                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(now.Draw)" Said="@L["Link copied"]" OnClick="KeepWhatIsSharedAsync">@L["Copy a link to this draw"]</MenuItem>
-                            <MenuItem Icon="IconName.Copy" Copies="@now.InLines" Said="@L["Cards copied"]">@L["Copy the cards"]</MenuItem>
+                            @if (Me == null)
+                            {
+                                <MenuItem Icon="IconName.ToDo" Href="@SignInReturnUrl.Append("/Login", DrawLink.ForASignIn(kept.Draw))" Note="@L["Needs an account"]">@L["Save as preset"]</MenuItem>
+                            }
+                            else
+                            {
+                                <MenuItem Icon="IconName.ToDo" Opens="@SaveAsPreset.Name">@L["Save as preset"]</MenuItem>
+                                <MenuItem Icon="IconName.Save" Opens="@Presets.Name">@L["Presets"]</MenuItem>
+                            }
+                            @now.OfTheDraw
+                        </MenuGroup>
+                        <MenuGroup>
+                            <MenuItem Icon="IconName.Link" Copies="@LinkTo(kept.Draw)" Said="@L["Link copied"]" OnClick="KeepWhatIsSharedAsync">@L["Copy a link to this draw"]</MenuItem>
+                            <MenuItem Icon="IconName.Copy" Copies="@opens.Words.AsLines(kept.Draw)" Said="@L["Cards copied"]">@L["Copy the cards"]</MenuItem>
                         </MenuGroup>
                         <MenuGroup>
                             <MenuItem Icon="IconName.Compact" Checked="_density == UiDensity.Compact" OnClick="() => ShowAsAsync(UiDensity.Compact)">@L["Compact"]</MenuItem>
@@ -41,22 +73,48 @@ else
                     </Menu>
                 </Actions>
             </PageHead>
+            @if (waits)
+            {
+                <Button Kind="Kind.Secondary" Block="true" Icon="IconName.Compete" OnClick="EnterAsync" data-by-thumb>@L["Back to the match"]</Button>
+            }
+            <StartAMatch OnStart="StartAsync" />
+            @if (Me != null)
+            {
+                <SaveAsPreset Plan="now.Lies.Draw.Plan" Words="opens.Words" Mix="opens.Mix" />
+                <Presets Plan="now.Lies.Draw.Plan" Readings="opens.Readings" Words="opens.Words" Mix="opens.Mix" OnOpen="plan => _draw!.DealAsync(plan)" />
+            }
         </Head>
     </TheDraw>
+    @if (_isInMatch && MatchOn(Lies) is { } match)
+    {
+        <TheMatch Title="@(match.Name ?? L["Match"])" WhosPlaying="@match.WhosPlaying" Cards="CardsOf(opens, match)" Steps="match.Steps" Mix="opens.Mix" WayOut="@L["Back to the draw"]" Density="_density" DensityChanged="ShowAsAsync" OnMark="Take" OnLeave="LeaveAsync" />
+    }
 }
 
 @code {
     private const string DensityKey = "Density__ChartRandomizer";
+    private const string On = "on";
+    private const string Match = "match";
+    private const int EnoughForAMatch = 5;
+
+    private readonly Dictionary<int, OwnMatch> _matches = [];
 
     private OpenedDraw? _opens;
-    private OpenDraw _latest = null!;
-    private TheDraw _draw = null!;
+    private TheDraw? _draw;
+    private KeptDraw _latest = null!;
     private UiDensity _density = UiDensity.Compact;
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<RandomizerPage>? _self;
     private Guid _slug = Guid.NewGuid();
+    private Guid? _drawId;
     private bool _isKept;
     private bool _cameByLink;
+    private bool _isInMatch;
+    private bool _followsTheAddress;
 
     private User? Me => CurrentUser.IsLoggedIn ? CurrentUser.User : null;
+
+    private LyingDraw Lies => _draw?.Lies ?? _opens!.Draw;
 
     protected override async Task OnInitializedAsync()
     {
@@ -69,31 +127,113 @@ else
             await Keeper.SettledAsync(me.Id);
             kept = await Mediator.Send(new GetActiveDrawQuery(null));
             remembered = await UiSettings.GetSetting(RememberedSettings.Key);
-            _slug = kept?.Slug ?? _slug;
+            (_slug, _drawId) = (kept?.Slug ?? _slug, kept?.Id);
         }
 
         var opening = await new OpeningDraws(Mediator, mix, Me?.Id).OfAsync(Nav.Uri, kept, remembered, Json.Value);
         (_isKept, _cameByLink) = (opening.IsKept, opening.CameByLink);
-        _opens = await OpenedDraw.OfAsync(opening, Me?.Id, Mediator, new PqlWords(L, mix));
+        var opens = await OpenedDraw.OfAsync(opening, Me?.Id, Mediator, L);
+        if (_isKept && OwnMatch.Of(kept!) is { } match) _matches[opens.Draw.Whole] = match;
+        _isInMatch = _matches.Count > 0 && QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query).TryGetValue(On, out var on) && on == Match;
+        _opens = opens;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_opens == null || _followsTheAddress) return;
+        _followsTheAddress = true;
+        _self = DotNetObjectReference.Create(this);
+        _script = await Browser.InvokeAsync<IJSObjectReference>("import", TheDraw.Script);
+        await _script.InvokeVoidAsync("follow", _self, Shown);
+    }
+
+    [JSInvokable]
+    public string? Went(string? on)
+    {
+        _isInMatch = on == Match && MatchOn(Lies) != null;
+        StateHasChanged();
+        return Shown;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_script != null)
+            {
+                await _script.InvokeVoidAsync("unfollow");
+                await _script.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        _self?.Dispose();
+    }
+
+    private string? Shown => _isInMatch ? Match : null;
+
+    private OwnMatch? MatchOn(LyingDraw lies) => _matches.GetValueOrDefault(lies.Whole);
+
+    private KeptDraw WhatIsKept(LyingDraw lies) => KeptDraw.Of(lies, MatchOn(lies));
+
+    private IReadOnlyList<MatchCard> CardsOf(OpenedDraw opens, OwnMatch match) =>
+        MatchCard.Of(Lies.Draw.Cards.Select(card => (card.Id, card.ChartId, match.Marks.GetValueOrDefault(card.Id))), opens.Charts);
+
+    private async Task StartAsync(OwnMatch match)
+    {
+        _matches[Lies.Whole] = match;
+        await _draw!.TellWhatLiesThereAsync();
+        await EnterAsync();
+    }
+
+    private Task EnterAsync()
+    {
+        _isInMatch = true;
+        return GoAsync();
+    }
+
+    private async Task LeaveAsync()
+    {
+        if (!_isInMatch) return;
+        _isInMatch = false;
+        await GoAsync();
+    }
+
+    private async Task GoAsync()
+    {
+        if (_script != null) await _script.InvokeVoidAsync("go", Shown);
+    }
+
+    private void Take(IReadOnlyDictionary<Guid, DrawCardState> marks)
+    {
+        _matches[Lies.Whole] = MatchOn(Lies)!.With(marks);
+        if (Me is not { } me) return;
+        _latest = WhatIsKept(Lies);
+        _ = SaveAsync(me, _drawId is { } id ? Keeper.MarkAsync(me, id, marks) : Keeper.KeepAsync(me, _latest, _slug));
     }
 
     private string LinkTo(OpenDraw draw) => new Uri(new Uri(Nav.BaseUri), Me == null ? DrawLink.To(draw) : $"/Randomizer/Live/{_slug}").AbsoluteUri;
 
-    private Task KeepWhatIsSharedAsync() => _isKept ? Task.CompletedTask : _draw.TellWhatLiesThereAsync();
+    private Task KeepWhatIsSharedAsync() => _isKept ? Task.CompletedTask : _draw!.TellWhatLiesThereAsync();
 
-    private async Task KeepAsync(OpenDraw draw)
+    private async Task KeepAsync(LyingDraw lies)
     {
         if (Me is not { } me) return;
-        (_isKept, _latest) = (true, draw);
+        (_isKept, _latest) = (true, WhatIsKept(lies));
         _ = SaveTheLatestAsync(me);
         if (!_cameByLink) return;
         _cameByLink = false;
         await Browser.InvokeVoidAsync("history.replaceState", null, "", new Uri(Nav.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped));
     }
 
-    private async Task SaveTheLatestAsync(User me)
+    private Task SaveTheLatestAsync(User me) => SaveAsync(me, Keeper.KeepAsync(me, _latest, _slug));
+
+    private async Task SaveAsync(User me, Task<Guid?> saves)
     {
-        if (!await Keeper.KeepAsync(me, _latest, _slug)) Toasts.Fail(L["That didn’t save."], () => SaveTheLatestAsync(me));
+        if (await saves is { } id) _drawId = id;
+        else Toasts.Fail(L["That didn’t save."], () => SaveTheLatestAsync(me));
     }
 
     private async Task ShowAsAsync(UiDensity density)

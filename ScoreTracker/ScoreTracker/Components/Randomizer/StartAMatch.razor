@@ -1,0 +1,29 @@
+<Dialog Id="@Name" Title="@L["Start a match"]" Size="LibrarySize.Small" Open="_isOpen" OpenChanged="isOpen => _isOpen = isOpen">
+    <ChildContent>
+        <div class="rz-asks">
+            <TextField Label="@L["Event and round"]" Optional="true" Placeholder="@L["Friday Bracket, Quarterfinal 2"]" MaxLength="NamesOfDraws.MostLetters" @bind-Value="_event" OnEnter="StartAsync" data-focus />
+            <TextField Label="@L["First player"]" Optional="true" Placeholder="NEONPAD" MaxLength="NamesOfDraws.MostLetters" @bind-Value="_first" OnEnter="StartAsync" />
+            <TextField Label="@L["Second player"]" Optional="true" Placeholder="KAIJU7" MaxLength="NamesOfDraws.MostLetters" @bind-Value="_second" OnEnter="StartAsync" />
+        </div>
+    </ChildContent>
+    <Foot><Button Kind="Kind.Primary" Icon="IconName.Compete" OnClick="StartAsync">@L["Start"]</Button></Foot>
+</Dialog>
+
+@code {
+    public const string Name = "rz-start";
+
+    private string _event = "";
+    private string _first = "";
+    private string _second = "";
+    private bool _isOpen;
+
+    [Parameter] public EventCallback<OwnMatch> OnStart { get; set; }
+
+    private Task StartAsync()
+    {
+        if (!_isOpen || new[] { _event, _first, _second }.Any(text => text.Trim().Length > NamesOfDraws.MostLetters)) return Task.CompletedTask;
+        _isOpen = false;
+        var players = new[] { _first, _second }.Select(player => player.Trim()).Where(player => player.Length > 0).ToArray();
+        return OnStart.InvokeAsync(new OwnMatch(_event.Trim() is { Length: > 0 } name ? name : null, players.Length > 1 ? L["{0} vs {1}", players[0], players[1]] : players.FirstOrDefault()));
+    }
+}

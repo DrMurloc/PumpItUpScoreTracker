@@ -14,13 +14,16 @@
     </section>
     <div class="piu-grid tk-both">
         <CodeSample Title="@L["The tool asks"]" Lines="LinesOfEach" />
-        <div>
-            <CodeSample Title="@L["PIU Scores calls"]" Lines="LinesOfEach" Receives="true" />
-            <p class="quiet" data-clarity-mask="true">
-                @(Server is { } server ? L["It calls {0}.", server.Split("://", 2)[1]] : L["Give PIU Scores your server’s address, and its path fills in here."])
-                <TextLink Href="@Page.Address.At(ToolPart.Deliveries).ToString()">@(Server != null ? L["Change the address"] : L["Set it up"])</TextLink>
-            </p>
-        </div>
+        @if (!GetsSessions)
+        {
+            <div>
+                <CodeSample Title="@L["PIU Scores calls"]" Lines="LinesOfEach" Receives="true" />
+                <p class="quiet" data-clarity-mask="true">
+                    @(Server is { } server ? L["It calls {0}.", server.Split("://", 2)[1]] : L["Give PIU Scores your server’s address, and its path fills in here."])
+                    <TextLink Href="@Page.Address.At(ToolPart.Deliveries).ToString()">@(Server != null ? L["Change the address"] : L["Set it up"])</TextLink>
+                </p>
+            </div>
+        }
     </div>
     <div class="tk-foot">
         <p class="quiet">@L["A delivery can arrive twice: when your server got it but answered late or with an error, it is sent again. Its X-PIU-Delivery-Id stays the same, so skip one you’ve already seen. PIUGame session deliveries are never sent again."]</p>
@@ -34,6 +37,8 @@
     [CascadingParameter] public ToolPage Page { get; set; } = null!;
 
     private string? Server => Page.Standing.Tool.WebhookUrl;
+
+    private bool GetsSessions => Page.Standing.Tool.WebhookMode == WebhookMode.PiuGameSession;
 
     private string Guide => $"{Page.Address.At(ToolPart.Overview)}/guide?in={Page.Language.Key()}";
 }

@@ -13,8 +13,8 @@
 </SettingWindow>
 @if (Token is { } token)
 {
-    <CodeBlock Label="@L["API Token"]" Secret="true" Text="@token.ToString()" />
-    <CodeBlock Label="@L["Authorization header"]" Secret="true" Text="@HeaderOf(token)" />
+    <CodeBlock Label="@L["API Token"]" Secret="true" Text="@token.ToString()" data-clarity-mask="true" />
+    <CodeBlock Label="@L["Authorization header"]" Secret="true" Text="@HeaderOf(token)" data-clarity-mask="true" />
     <div class="ac-acts">
         @Documentation(Kind.Secondary, LibrarySize.Small)
         <ConfirmButton Kind="Kind.Quiet" Size="LibrarySize.Small" Tone="Tone.Caution" Question="@L["Replace your token?"]" Note="@L["Programs that use this one stop working."]"

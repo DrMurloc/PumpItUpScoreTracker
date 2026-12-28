@@ -1,0 +1,130 @@
+@using ScoreTracker.Randomizer.Contracts.Commands
+@inject IMediator Mediator
+@inject IJSRuntime Browser
+@inject NavigationManager Nav
+@inject Toasts Toasts
+@inject ILogger<Presets> Log
+
+<Dialog Id="@Name" Title="@L["Presets"]" Size="LibrarySize.Small" Flush="true" Load="@(_all == null ? Load.First : Load.Ready)" Open="_isOpen" OpenChanged="TurnedAsync">
+    @if (_all != null)
+    {
+        <div class="rz-presets" @ref="_rows">
+            @if (Here.Length == 0)
+            {
+                <EmptyState Words="@L["No presets yet"]" Note="@L["Save one from the menu, and it waits here."]" />
+            }
+            else
+            {
+                <ul class="piu-list" aria-label="@L["Presets"]">
+                    @foreach (var preset in Here)
+                    {
+                        <ListRow @key="@(preset.SettingsName.ToString())" Title="@preset.SettingsName" OnClick="() => OpenAsync(preset.Plan!)" @attributes="@(IsOnThePage(preset.Plan!) ? Picked : null)">
+                            <ChildContent><WhatItDraws Plan="preset.Plan!" Readings="Readings" Words="Words" Mix="Mix" /></ChildContent>
+                            <Actions>
+                                <CopyButton IconOnly="true" Label="@L["Copy link"]" Text="@LinkTo(preset)" Said="@L["Link copied"]" @onclick="() => ShareAsync(preset)" />
+                                <ConfirmButton Icon="IconName.Delete" Label="@L["Delete {0}", preset.SettingsName]" Question="@L["Delete {0}?", preset.SettingsName]" Yes="@L["Delete"]" No="@L["No, keep it"]" OnConfirm="() => DeleteAsync(preset)" />
+                            </Actions>
+                        </ListRow>
+                    }
+                </ul>
+            }
+            @if (Elsewhere.Length > 0)
+            {
+                <p class="elsewhere">@L["On other mixes: {0}", string.Join(", ", Elsewhere)]</p>
+            }
+        </div>
+    }
+</Dialog>
+
+@code {
+    public const string Name = "rz-presets";
+
+    private static readonly Dictionary<string, object> Picked = new() { [nameof(ListRow.Picked)] = true };
+
+    private readonly Dictionary<string, Guid> _links = [];
+
+    private IReadOnlyList<SavedRandomizerSettings>? _all;
+    private ElementReference _rows;
+    private bool _isOpen;
+    private bool _hasCome;
+
+    [Parameter] [EditorRequired] public DrawPlan Plan { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FilterReadings Readings { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public EventCallback<DrawPlan> OnOpen { get; set; }
+
+    private SavedRandomizerSettings[] Here => _all!.Where(preset => preset.Mix == Mix).OrderBy(preset => preset.SettingsName.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
+
+    private string[] Elsewhere => _all!.Where(preset => preset.Mix != Mix).GroupBy(preset => preset.Mix).OrderByDescending(mix => mix.Count()).ThenByDescending(mix => mix.Key).Select(mix => $"{mix.Key.GetName()} ({mix.Count()})").ToArray();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_hasCome) return;
+        _hasCome = false;
+        await Browser.InvokeVoidAsync("PIU.cameUp", _rows);
+    }
+
+    private async Task TurnedAsync(bool isOpen)
+    {
+        _isOpen = isOpen;
+        if (!isOpen) return;
+        var all = (await Mediator.Send(new GetRandomSettingsQuery())).Where(preset => preset.Plan != null).ToArray();
+        foreach (var bucket in all.Where(preset => preset.Mix == Mix).SelectMany(preset => preset.Plan!.Buckets)) await Readings.ReadAsync(bucket.Filter);
+        (_all, _hasCome) = (all, _all == null);
+        _links.Clear();
+    }
+
+    private bool IsOnThePage(DrawPlan plan)
+    {
+        return plan.Buckets.Count == Plan.Buckets.Count && AsItIsOnThePage(plan).Equals(Plan);
+    }
+
+    private DrawPlan AsItIsOnThePage(DrawPlan plan)
+    {
+        return DrawPlan.From(plan.Buckets.Zip(Plan.Buckets, (bucket, other) =>
+        {
+            var reading = Readings[bucket.Filter];
+            var read = bucket.Asking(reading.Filter, reading.Named);
+            return DrawBucket.From(other.Number, read.Cards, read.Filter, read.OneEach, read.Odds);
+        }), plan.Order, plan.OneChartPerSong, plan.ChartsCanComeTwice);
+    }
+
+    private Guid LinkIdOf(SavedRandomizerSettings preset)
+    {
+        var name = preset.SettingsName.ToString();
+        return preset.LinkId ?? (_links.TryGetValue(name, out var id) ? id : _links[name] = Guid.NewGuid());
+    }
+
+    private string LinkTo(SavedRandomizerSettings preset) => $"{Nav.BaseUri}Randomizer/Settings/{LinkIdOf(preset)}";
+
+    private Task OpenAsync(DrawPlan plan)
+    {
+        if (!_isOpen) return Task.CompletedTask;
+        _isOpen = false;
+        return OnOpen.InvokeAsync(plan);
+    }
+
+    private async Task ShareAsync(SavedRandomizerSettings preset)
+    {
+        try
+        {
+            await Mediator.Send(new CreateSettingsShareLinkCommand(preset.SettingsName, Mix, LinkIdOf(preset)));
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A preset got no link");
+            Toasts.Fail(L["That didn’t work."], () => ShareAsync(preset));
+        }
+    }
+
+    private async Task DeleteAsync(SavedRandomizerSettings preset)
+    {
+        await Mediator.Send(new DeleteRandomSettingsCommand(preset.SettingsName, Mix));
+        _all = _all!.Where(other => other != preset).ToArray();
+    }
+}

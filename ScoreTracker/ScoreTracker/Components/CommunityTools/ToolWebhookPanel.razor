@@ -88,7 +88,7 @@
             }
             else
             {
-                <div class="ct-reveal">
+                <div class="ct-reveal" data-clarity-mask="true">
                     <MudTextField T="string" @bind-Value="_headerValue" Label=@L["Value"]
                                   MaxLength="128" InputType="InputType.Password"
                                   UserAttributes="@PasswordManagerHints.NotALogin"></MudTextField>
@@ -117,7 +117,7 @@
             }
             else
             {
-                <div class="ct-reveal">
+                <div class="ct-reveal" data-clarity-mask="true">
                     <MudTextField T="string" @bind-Value="_verificationSecret" Label=@L["Secret"]
                                   MaxLength="128" InputType="InputType.Password"
                                   UserAttributes="@PasswordManagerHints.NotALogin"></MudTextField>
@@ -128,7 +128,7 @@
 
             @if (_generated is not null)
             {
-                <div class="ct-secret ct-secret-wrap mt-2">
+                <div class="ct-secret ct-secret-wrap mt-2" data-clarity-mask="true">
                     <pre>@_generated</pre>
                     <MudIconButton Class="ct-secret-copy" Icon="@Icons.Material.Filled.ContentCopy"
                                    Size="Size.Small" Color="Color.Default" aria-label=@L["Copy"]

@@ -132,10 +132,9 @@ namespace ScoreTracker.Randomizer.Application
         {
             if (!_currentUser.IsLoggedIn) throw new UserNotLoggedInException();
 
-            var whosPlaying = Written(request.WhosPlaying);
-            var draw = await _draws.Keep(_currentUser.User.Id, request.Draw, Written(request.Name),
-                whosPlaying?[..Math.Min(whosPlaying.Length, MostOfWhosPlaying)], request.SlugOfAFirstOne,
-                cancellationToken);
+            var draw = await _draws.Keep(_currentUser.User.Id, request.Draw,
+                Written(request.Name, NamesOfDraws.MostLetters), Written(request.WhosPlaying, MostOfWhosPlaying),
+                request.SlugOfAFirstOne, cancellationToken);
             _ = _mediator.Publish(new DrawUpdatedEvent(draw.Id, draw.Slug), CancellationToken.None);
             return draw;
         }
@@ -149,7 +148,7 @@ namespace ScoreTracker.Randomizer.Application
                 throw new NotAuthorizedException("mark the cards of somebody else's draw");
 
             await _draws.Mark(request.DrawId, request.Marks, cancellationToken);
-            await _mediator.Publish(new DrawUpdatedEvent(request.DrawId, owner.Slug), cancellationToken);
+            _ = _mediator.Publish(new DrawUpdatedEvent(request.DrawId, owner.Slug), CancellationToken.None);
         }
 
         public async Task<DrawDto?> Handle(GetActiveDrawQuery request, CancellationToken cancellationToken)
@@ -177,7 +176,8 @@ namespace ScoreTracker.Randomizer.Application
         {
             if (!_currentUser.IsLoggedIn) throw new UserNotLoggedInException();
 
-            return await _settings.EnsureShareToken(_currentUser.User.Id, request.SettingsName, cancellationToken);
+            return await _settings.EnsureShareToken(_currentUser.User.Id, request.SettingsName, request.Mix,
+                request.IdOfAFirstOne, cancellationToken);
         }
 
         public async Task Handle(PushDrawToDiscordCommand request, CancellationToken cancellationToken)
@@ -242,9 +242,9 @@ namespace ScoreTracker.Randomizer.Application
                 new[] { new RichBotLink("Spectate live", new Uri($"{SiteBase}/Randomizer/Live/{draw.Slug}")) });
         }
 
-        private static string? Written(string? words)
+        private static string? Written(string? words, int mostLetters)
         {
-            return string.IsNullOrWhiteSpace(words) ? null : words.Trim();
+            return words?.Trim() is { Length: > 0 } written ? written[..Math.Min(written.Length, mostLetters)] : null;
         }
 
         private async Task<DrawDto> AuthorizeDraw(Guid drawId, CancellationToken cancellationToken)

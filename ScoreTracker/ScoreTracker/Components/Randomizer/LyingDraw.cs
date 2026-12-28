@@ -8,6 +8,8 @@ public sealed record LyingDraw(OpenDraw Draw, NextDeal Next, int OnBoard, int De
     private ImmutableDictionary<int, (DrawBucket Bucket, int Cards)> _dealt =
         ImmutableDictionary<int, (DrawBucket, int)>.Empty;
 
+    public int Whole { get; init; }
+
     public ImmutableHashSet<int> Suggested { get; init; } = [];
 
     public ImmutableDictionary<int, string> Written { get; init; } = ImmutableDictionary<int, string>.Empty;

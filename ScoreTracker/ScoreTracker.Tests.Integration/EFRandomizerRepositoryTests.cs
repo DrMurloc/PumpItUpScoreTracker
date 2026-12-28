@@ -6,6 +6,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Queries;
+using ScoreTracker.Randomizer.Domain;
 using ScoreTracker.Randomizer.Infrastructure;
 using ScoreTracker.Randomizer.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -73,6 +74,143 @@ public sealed class EFRandomizerRepositoryTests : IAsyncLifetime
         Assert.Equal(["waits", "waits", "waits"], await PlansRead());
     }
 
+    [Fact]
+    [Trait("Verifies", "PRESET-001")]
+    [Trait("Verifies", "PRESET-002")]
+    [Trait("Verifies", "PRESET-007")]
+    public async Task OneNameOnTwoMixesIsTwoPresetsAndEachIsSavedAlone()
+    {
+        Assert.False(await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = S23"), MixEnum.Phoenix, default));
+        var link = await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix, null, default);
+
+        Assert.False(await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = S24"), MixEnum.Phoenix2, default));
+        Assert.True(await _settings.SavePreset(_user.Id, "finals", PlanOf("level = S25"), MixEnum.Phoenix2, default));
+
+        Assert.Equal(["Phoenix Finals level = S23", "Phoenix2 Finals level = S25"], await PresetsOf(_user.Id));
+        Assert.Equal("level = S23", (await Shared(link))!.Plan!.Buckets[0].Filter);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-002")]
+    public async Task APresetFromBeforeThereWerePlansKeepsItsSettingsWhenItIsSavedAgain()
+    {
+        await Save(20);
+        var json = await JsonOf("Finals");
+
+        Assert.True(await _settings.SavePreset(_user.Id, "FINALS", PlanOf("level = D26"), MixEnum.Phoenix2, default));
+
+        Assert.Equal(["Phoenix2 Finals level = D26"], await PresetsOf(_user.Id));
+        Assert.Equal(json, await JsonOf("Finals"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-005")]
+    [Trait("Verifies", "PRESET-007")]
+    public async Task DeletingAPresetLeavesTheOneOfItsNameOnAnotherMix()
+    {
+        await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = S23"), MixEnum.Phoenix, default);
+        await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = S24"), MixEnum.Phoenix2, default);
+        var (gone, stays) = (await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, null, default),
+            await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix, null, default));
+
+        await _settings.DeleteSettings(_user.Id, "finals", MixEnum.Phoenix2, default);
+        await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = S26"), MixEnum.Phoenix2, default);
+
+        Assert.Equal(["Phoenix Finals level = S23", "Phoenix2 Finals level = S26"], await PresetsOf(_user.Id));
+        Assert.Null(await Shared(gone));
+        Assert.NotNull(await Shared(stays));
+        Assert.NotEqual(gone, await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, null, default));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-006")]
+    public async Task APresetGetsItsLinkOnceAndKeepsIt()
+    {
+        await _settings.SavePreset(_user.Id, "Finals", Plan, MixEnum.Phoenix2, default);
+        var first = Guid.NewGuid();
+
+        Assert.Equal(first, await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, first, default));
+        Assert.Equal(first, await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, Guid.NewGuid(), default));
+        await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = D26"), MixEnum.Phoenix2, default);
+
+        Assert.Equal("level = D26", (await Shared(first))!.Plan!.Buckets[0].Filter);
+        Assert.Equal(first, (await _settings.Handle(new GetRandomSettingsQuery(), default)).Single().LinkId);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "PRESET-009")]
+    public async Task ACopyHoldsWhatIsSharedAndKeepsItsOwnLink(bool hasAPlan)
+    {
+        var friend = Guid.NewGuid();
+        await _settings.SavePreset(friend, "finals", PlanOf("level = S1"), MixEnum.Phoenix2, default);
+        await _settings.SavePreset(friend, "Finals", PlanOf("level = S2"), MixEnum.Phoenix, default);
+        var own = await _settings.EnsureShareToken(friend, "Finals", MixEnum.Phoenix2, null, default);
+        await Save(20);
+        if (hasAPlan) await _settings.SavePreset(_user.Id, "Finals", Plan, MixEnum.Phoenix2, default);
+        var link = await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, null, default);
+
+        Assert.True(await _settings.CopyPreset(friend, link, default));
+        await _settings.SavePreset(_user.Id, "Finals", PlanOf("level = S3"), MixEnum.Phoenix2, default);
+
+        Assert.Equal(["Phoenix Finals level = S2", $"Phoenix2 finals {(hasAPlan ? "level = D24" : "level = S20")}"], await PresetsOf(friend));
+        Assert.Equal(await JsonOf("Finals"), await JsonOf("finals", friend));
+        Assert.Equal(own, await _settings.EnsureShareToken(friend, "Finals", MixEnum.Phoenix2, null, default));
+        Assert.False(await _settings.CopyPreset(friend, Guid.NewGuid(), default));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-009")]
+    public async Task WhoeverCopiesTheirOwnKeepsOne()
+    {
+        await _settings.SavePreset(_user.Id, "Finals", Plan, MixEnum.Phoenix2, default);
+        var link = await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, null, default);
+
+        Assert.True(await _settings.CopyPreset(_user.Id, link, default));
+
+        Assert.Equal(["Phoenix2 Finals level = D24"], await PresetsOf(_user.Id));
+        Assert.NotNull(await Shared(link));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-001")]
+    public async Task TodaysPageSavesOverTheOneOnItsMixOrTheOnlyOneOfThatName()
+    {
+        await Save(20);
+        await SaveOnTodaysPage(MixEnum.Rise);
+        Assert.Equal(["Rise Finals level = S21"], await PresetsOf(_user.Id));
+
+        await _settings.SavePreset(_user.Id, "Finals", Plan, MixEnum.Phoenix2, default);
+        await SaveOnTodaysPage(MixEnum.Phoenix);
+        Assert.Equal(["Phoenix Finals level = S21", "Phoenix2 Finals level = D24", "Rise Finals level = S21"], await PresetsOf(_user.Id));
+
+        await SaveOnTodaysPage(MixEnum.Phoenix2);
+        Assert.Equal(["Phoenix Finals level = S21", "Phoenix2 Finals level = S21", "Rise Finals level = S21"], await PresetsOf(_user.Id));
+    }
+
+    private static DrawPlan PlanOf(string filter) => DrawPlan.From([DrawBucket.From(1, 4, filter)]);
+
+    private Task<SavedRandomizerSettings?> Shared(Guid link) => _settings.Handle(new GetSharedSettingsQuery(link), default);
+
+    private Task SaveOnTodaysPage(MixEnum mix)
+    {
+        var settings = new RandomSettings();
+        settings.LevelWeights[21] = 1;
+        return _settings.SaveSettings(_user.Id, "Finals", settings, mix, default);
+    }
+
+    private async Task<string[]> PresetsOf(Guid player)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var presets = await database.Set<UserRandomSettingsEntity>().Where(p => p.UserId == player).OrderBy(p => p.Mix).ToArrayAsync();
+        return presets.Select(preset =>
+        {
+            var plan = PlanJson.Read(preset.Plan) ?? OldSettings.ToPlan(JsonSerializer.Deserialize<RandomSettings>(preset.Json)!);
+            return $"{preset.Mix} {preset.Name} {plan.Buckets[0].Filter}";
+        }).ToArray();
+    }
+
     private async Task<string[]> PlansRead()
     {
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
@@ -93,7 +231,7 @@ public sealed class EFRandomizerRepositoryTests : IAsyncLifetime
         settings.LevelWeights[level] = 1;
         await _settings.SaveSettings(_user.Id, "Finals", settings, MixEnum.Phoenix2, default);
         await _settings.SaveTournamentSettings(_tournament, "Finals", settings, MixEnum.Phoenix2, default);
-        await _settings.EnsureShareToken(_user.Id, "Finals", default);
+        await _settings.EnsureShareToken(_user.Id, "Finals", MixEnum.Phoenix2, null, default);
     }
 
     private async Task SetPlan(string plan)
@@ -103,9 +241,10 @@ public sealed class EFRandomizerRepositoryTests : IAsyncLifetime
         await database.Set<TournamentRandomSettingsEntity>().ExecuteUpdateAsync(set => set.SetProperty(p => p.Plan, plan));
     }
 
-    private async Task<string> JsonOf(string name)
+    private async Task<string> JsonOf(string name, Guid? player = null)
     {
+        var owner = player ?? _user.Id;
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        return (await database.Set<UserRandomSettingsEntity>().SingleAsync(p => p.Name == name)).Json;
+        return (await database.Set<UserRandomSettingsEntity>().SingleAsync(p => p.UserId == owner && p.Mix == nameof(MixEnum.Phoenix2) && p.Name == name)).Json;
     }
 }

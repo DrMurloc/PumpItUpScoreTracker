@@ -18,4 +18,6 @@ public static class UiTopics
     public static string User(Guid userId) => $"user:{userId:N}";
 
     public const string Draws = "draws";
+
+    public static string Draw(Guid slug) => $"draw:{slug:N}";
 }

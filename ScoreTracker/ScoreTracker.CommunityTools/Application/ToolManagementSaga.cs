@@ -118,8 +118,12 @@ internal sealed class ToolManagementSaga :
                 outcome.RemoteBodySnippet);
 
         tool.MarkWebhookVerified(_dateTime.Now);
-        await _tools.Save(tool, cancellationToken);
-        return new WebhookVerificationResult(true, null, outcome.StatusCode, null);
+        if (await _tools.SaveVerification(tool, expected, cancellationToken))
+            return new WebhookVerificationResult(true, null, outcome.StatusCode, null);
+
+        await Manageable(request.ToolId, cancellationToken);
+        throw new ToolWebhookModeException(
+            "The address or the secret changed while your server was answering. Verify again.");
     }
 
     public async Task<Guid> Handle(CreateToolCommand request, CancellationToken cancellationToken)
@@ -175,14 +179,25 @@ internal sealed class ToolManagementSaga :
 
     public async Task Handle(SetToolWebhookCommand request, CancellationToken cancellationToken)
     {
+        await Manageable(request.ToolId, cancellationToken);
+        var target = await CheckedTarget(request.Url, cancellationToken);
+
         var tool = await Manageable(request.ToolId, cancellationToken);
+        var wasInSessionMode = tool.WebhookMode == WebhookMode.PiuGameSession;
         var connected = await _reach.CountConnectedPlayers(tool, cancellationToken);
-        tool.SetWebhook(request.Mode,
-            await CheckedTarget(request.Url, cancellationToken), connected,
+        tool.SetWebhook(request.Mode, target, connected,
             hasOutboundHeader: !string.IsNullOrWhiteSpace(
                 (await _secrets.GetOutboundHeader(request.ToolId, cancellationToken)).Name));
         tool.SetMixes(request.Mixes);
-        await _tools.Save(tool, cancellationToken);
+
+        if (wasInSessionMode || request.Mode != WebhookMode.PiuGameSession)
+        {
+            await _tools.Save(tool, cancellationToken);
+            return;
+        }
+
+        var alreadyConnected = await _tools.SaveUnlessConnected(tool, cancellationToken);
+        if (alreadyConnected > 0) throw Tool.AlreadyConnected(alreadyConnected);
     }
 
     public async Task Handle(RequestToolListingCommand request, CancellationToken cancellationToken)
@@ -195,6 +210,10 @@ internal sealed class ToolManagementSaga :
     public async Task Handle(ApproveToolCommand request, CancellationToken cancellationToken)
     {
         var tool = await AdminOnly(request.ToolId, cancellationToken);
+        if (!tool.ReadsAs(request.Name, request.Description, request.Url, request.RepositoryUrl))
+            throw new ToolListingException(
+                $"{tool.Name} changed after you opened this page, so it isn't listed. Read it again, then approve it.");
+
         tool.Approve(_dateTime.Now);
         await _tools.Save(tool, cancellationToken);
     }

@@ -40,6 +40,11 @@ to no tool.
 - **WHEN** PlayerOne imports Phoenix 2
 - **THEN** "Example Tracker" receives nothing
 
+#### Scenario: a banned maker's tool
+- **GIVEN** PlayerOne is connected to "Example Tracker", in PIUGame session mode with a verified URL, and its maker is banned from making tools
+- **WHEN** PlayerOne imports Phoenix 2
+- **THEN** "Example Tracker" receives nothing
+
 #### Scenario: a mix the tool did not choose
 - **GIVEN** "Example Tracker" chose Phoenix 2 as its only mix
 - **WHEN** PlayerOne imports Phoenix
@@ -88,7 +93,8 @@ give the tool what the table's last row says.
 ### Requirement: PGSESS-005 A connection that agreed to something else is refused
 A connection MUST be refused, granting nothing, when the tool is in PIUGame session mode but the player connected
 without the session warning, the tool having entered the mode after the page was loaded (see TOOLDIR-010). A player
-who accepted the session warning for a tool that has since left session mode MUST be connected.
+who accepted the session warning for a tool that has since left session mode MUST be connected. When a player connects
+and the maker enters the mode at the same moment, one of the two MUST be refused.
 
 #### Scenario: the tool changed mode while the page was open
 - **GIVEN** PlayerOne opened the invite page of "Example Tracker", and its maker then switched it to PIUGame session mode
@@ -97,8 +103,9 @@ who accepted the session warning for a tool that has since left session mode MUS
 
 ### Requirement: PGSESS-006 Entering session mode needs no connected players and a request header
 A tool MUST enter PIUGame session mode - from its deliveries (see HOOKS-003) - only while both checks in the table
-hold, the page and each refusal saying what the table gives. A tool already in the mode MUST NOT be refused either
-check when its maker saves it again, and leaving the mode MUST always be allowed.
+hold, the page and each refusal saying what the table gives. A direct connection MUST count while the maker is banned
+too, though the tool then reads nobody (see REVIEW-012). A tool already in the mode MUST NOT be refused either check
+when its maker saves it again, and leaving the mode MUST always be allowed.
 
 | Check on entering | Holds when | Otherwise |
 |---|---|---|
@@ -110,6 +117,10 @@ check when its maker saves it again, and leaving the mode MUST always be allowed
 - **WHEN** its maker opens the tool's deliveries
 - **THEN** the `PIUGame session` card is off
 - **AND** it says "Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected."
+#### Scenario: a banned maker's connected players
+- **GIVEN** "Example Planner" is in Score Push mode, three players besides its maker are connected to it, and its maker is banned from making tools
+- **WHEN** its maker saves PIUGame session as its mode
+- **THEN** the save is refused, and "Example Planner" stays in Score Push mode
 #### Scenario: no header saved
 - **GIVEN** "Example Tracker" is in Player ping mode with no connected players and no request header value saved
 - **WHEN** its maker selects PIUGame session and saves with the header's box empty
@@ -158,6 +169,11 @@ IMPHIST-011); score deliveries and test deliveries MUST NOT carry a session (see
 - **WHEN** PIU Scores' delivery retries run afterwards
 - **THEN** "Example Tracker" is not sent PlayerOne's session again
 
+#### Scenario: a server that answers with an error
+- **GIVEN** the server behind "Example Tracker" answers every request with a `503`
+- **WHEN** PlayerOne imports
+- **THEN** that server receives one request
+
 ### Requirement: PGSESS-010 A tool's failure never touches the player's import
 A session delivery that fails, times out or cannot reach the tool's server MUST NOT stop the next tool's session
 delivery, and MUST NOT end or change the player's import or be shown to the player (see IMPMAP-017).
@@ -170,7 +186,8 @@ delivery, and MUST NOT end or change the player's import or be shown to the play
 
 ### Requirement: PGSESS-011 No session goes to a public target where public targets are not allowed
 Where public webhook targets are not allowed, a session delivery to a target that is not local MUST NOT be sent (see
-DELIVERY-009), and MUST be recorded as "Delivery rejected" (see INSIGHT-007).
+DELIVERY-009), and MUST be recorded as "Delivery rejected" (see INSIGHT-007), as one to a private network is where
+those are not allowed (see DELIVERY-016).
 
 #### Scenario: a public target
 - **GIVEN** public webhook targets are not allowed, and "Example Tracker" in PIUGame session mode posts to `https://tools.example.com/session`

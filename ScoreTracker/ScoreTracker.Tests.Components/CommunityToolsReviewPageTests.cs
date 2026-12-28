@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.CommunityTools.Contracts;
@@ -128,8 +130,27 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
 
         cut.FindAll("button").First(b => b.TextContent.Contains("Approve")).Click();
 
-        _mediator.Verify(m => m.Send(It.Is<ApproveToolCommand>(c => c.ToolId == ToolId),
-            It.IsAny<CancellationToken>()), Times.Once);
+        _mediator.Verify(m => m.Send(new ApproveToolCommand(ToolId, "Planner", "Plans your sessions.",
+            "https://planner.example/", "https://github.com/tusa/planner"), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private sealed class Refused() : CommunityToolsException("It changed.");
+
+    [Fact]
+    [Trait("Verifies", "REVIEW-005")]
+    public async Task AToolThatChangedMeanwhileShowsWhatItSaysNow()
+    {
+        GivenAdmin(true);
+        GivenQueue(Pending());
+        var cut = Render();
+        _mediator.Setup(m => m.Send(It.IsAny<ApproveToolCommand>(), It.IsAny<CancellationToken>()))
+            .Callback(() => GivenQueue(Pending() with { Description = "Something else entirely." }))
+            .ThrowsAsync(new Refused());
+
+        await cut.FindAll("button").First(b => b.TextContent.Contains("Approve")).ClickAsync(new MouseEventArgs());
+
+        Assert.Contains("Something else entirely.", cut.Markup);
+        Assert.Equal("It changed.", Assert.Single(Services.GetRequiredService<MudBlazor.ISnackbar>().ShownSnackbars).Message);
     }
 
     [Fact]

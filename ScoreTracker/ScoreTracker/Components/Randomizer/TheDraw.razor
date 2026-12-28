@@ -7,9 +7,9 @@
 
 @{ var number = Board.Number; }
 
-<div @ref="_root" class="rz" data-settles data-form="@Form" data-rz-folded="@Mark(_map == Map.Folded)" data-rz-look="@(IsTable ? "row" : "tile")" data-rz-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)">
+<div @ref="_root" class="rz" hidden="@IsAway" data-settles data-form="@Form" data-rz-folded="@Mark(_map == Map.Folded)" data-rz-look="@(IsTable ? "row" : "tile")" data-rz-rows="@(Several ? Now.Draw.Plan.Buckets.Count : 0)">
     <PageFrame>
-        <div class="rz-head">@Head(new DrawHead(_words.Rules(Now.Draw.Plan), Now.AsItWasDealt(), InLines, OfTheDraw))</div>
+        <div class="rz-head">@Head(new DrawHead(_words.Rules(Now.Draw.Plan), Now, OfTheDraw))</div>
         <Dock>
             <Main>
                 <div class="rz-deck">
@@ -126,7 +126,7 @@
 <ChartDetailsDialog @bind-Visible="_isShowing" Chart="_shown" Mix="Mix"></ChartDetailsDialog>
 
 @code {
-    private const string Script = "./js/chart-randomizer.js";
+    public const string Script = "./js/chart-randomizer.js";
     private const int UsualFrom = 20;
     private const int UsualTo = 22;
     private const int ManyLevels = 3;
@@ -160,6 +160,7 @@
     private bool _isShowing;
     private bool _isGone;
     private bool _isAtADesk;
+    private bool _wasAway;
     private DateTimeOffset _drewAt;
     private Dictionary<Guid, int> _turns = [];
 
@@ -171,7 +172,11 @@
 
     [Parameter] public bool CameByLink { get; set; }
 
-    [Parameter] public EventCallback<OpenDraw> OnChanged { get; set; }
+    [Parameter] public bool IsAway { get; set; }
+
+    [Parameter] public EventCallback<LyingDraw> OnChanged { get; set; }
+
+    public LyingDraw Lies => Now;
 
     private enum Map
     {
@@ -206,12 +211,6 @@
 
     private string Form => _map == Map.Whole ? "whole" : Several ? "shut" : "small";
 
-    private string InLines => string.Join('\n', Now.Draw.Cards.Where(card => Charts.ContainsKey(card.ChartId)).Select((card, at) =>
-    {
-        var name = _words.NameOf(Charts[card.ChartId]);
-        return $"{at + 1}. {(card.State.IsVetoed() ? $"~~{name}~~" : name)}";
-    }));
-
     private RenderFragment Hint => @<p class="rz-how" hidden="@(!_isNew)">@L["Slide along the bars to pick your levels"]</p>;
 
     private RenderFragment OfTheDraw => @<text>
@@ -224,8 +223,7 @@
 
     protected override void OnInitialized()
     {
-        (_opened, Now) = (Opens, Opens.Draw);
-        _words = new DrawWords(L, new PqlWords(L, Mix), Readings, Charts);
+        (_opened, Now, _words) = (Opens, Opens.Draw, Opens.Words);
         _isNew = Now.Suggested.Count > 0;
         _map = _rest = _isNew ? Map.AtHand : Map.Folded;
         _filterAtStart = Board.Filter;
@@ -233,8 +231,21 @@
         _told = Now.AsItWasDealt();
     }
 
+    protected override void OnParametersSet()
+    {
+        if (!IsAway || _wasAway) return;
+        CloseMessage();
+        DropOffer();
+        _looked = null;
+    }
+
+    protected override bool ShouldRender() => !(IsAway && _wasAway);
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        var isBack = _wasAway && !IsAway;
+        _wasAway = IsAway;
+        if (isBack && _script != null) await _script.InvokeVoidAsync("again", _root);
         if (!firstRender) return;
         _self = DotNetObjectReference.Create(this);
         _script = await Browser.InvokeAsync<IJSObjectReference>("import", Script);
@@ -272,7 +283,7 @@
     public Task TellWhatLiesThereAsync()
     {
         _told = Now.AsItWasDealt();
-        return OnChanged.InvokeAsync(_told);
+        return OnChanged.InvokeAsync(Now);
     }
 
     public async ValueTask DisposeAsync()
@@ -432,16 +443,28 @@
         var pressedAt = Clock.Now;
         if (Now.Next.Comes == 0 || (Now.Next.IsTheWholeDraw && pressedAt - _drewAt < HalfASecond)) return;
         _drewAt = pressedAt;
-        var isAnew = Now.Next.IsTheWholeDraw;
-        var had = Now.Draw.Cards.Select(card => card.Id).ToHashSet();
-        CloseMessage();
         if (_offer?.IsForAll != true) DropOffer();
+        await DealAsync(Now, Now.Draw, Now.Next.IsTheWholeDraw);
+    }
+
+    public Task DealAsync(DrawPlan plan) => InTurnAsync(() =>
+    {
+        DropOffer();
+        var draw = new OpenDraw(Mix, plan, []);
+        return DealAsync(new LyingDraw(draw, Now.Next, plan.Buckets[0].Number, 0), draw, isAnew: true);
+    });
+
+    private async Task DealAsync(LyingDraw now, OpenDraw draw, bool isAnew)
+    {
+        var had = draw.Cards.Select(card => card.Id).ToHashSet();
+        CloseMessage();
         _steps.RememberTheDraw(Now);
         (_looked, _typed, _isNew) = (null, null, false);
         _map = _rest = Map.Folded;
-        var dealt = await Mediator.Send(new DealDrawQuery(Now.Draw));
+        var dealt = await Mediator.Send(new DealDrawQuery(draw));
         var fresh = dealt.Cards.Where(card => !had.Contains(card.Id)).ToArray();
-        await LayAndTellAsync(Now with { Deal = _steps.NextDeal() }, dealt, fresh.Select(card => card.Id).ToArray());
+        var deal = _steps.NextDeal();
+        await LayAndTellAsync(now with { Deal = deal, Whole = isAnew || fresh.Length == dealt.Cards.Count ? deal : now.Whole }, dealt, fresh.Select(card => card.Id).ToArray());
         _filterAtStart = Board.Filter;
         _aloud = L[isAnew ? "Drew {0}" : "New here: {0}", _words.Listed(fresh.Select(NameOf).ToArray())];
     }

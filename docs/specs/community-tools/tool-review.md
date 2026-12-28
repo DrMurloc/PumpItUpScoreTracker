@@ -101,16 +101,25 @@ appear here when a maker asks to be listed publicly."
 - **THEN** its card's Delivery reads "PIUGame session"
 - **AND** the card carries the PIUGame session warning
 
-### Requirement: REVIEW-005 Approve lists the tool
+### Requirement: REVIEW-005 Approve lists the tool as it was read
 Approve MUST make a tool awaiting review Public, record when it was approved, clear any reason it was turned down, say
 "{tool} is listed", and take it out of the queue, telling the maker nothing; from then on the directory lists it,
-except as REVIEW-008 says. A tool that is not awaiting review MUST NOT be approved.
+except as REVIEW-008 says. A tool that is not awaiting review MUST NOT be approved, and neither MUST one whose name,
+description, link or source link is no longer the one on the maintainer's page: they are told "{tool} changed after you
+opened this page, so it isn't listed. Read it again, then approve it.", in English in every locale, and the card then
+shows what the tool says now.
 
 #### Scenario: approving a tool
 - **GIVEN** "Example Planner" is awaiting review
 - **WHEN** the maintainer approves it
 - **THEN** the page says "Example Planner is listed"
 - **AND** "Example Planner" is Public and no longer in the queue
+
+#### Scenario: a description that changed meanwhile
+- **GIVEN** the maintainer's page shows "Example Planner" awaiting review, and its maker has changed its description since
+- **WHEN** the maintainer approves it
+- **THEN** "Example Planner" is still awaiting review
+- **AND** its card shows the new description
 
 ### Requirement: REVIEW-006 A tool is turned down with a reason its maker reads
 Reject MUST ask on the card itself "What should they change?", in up to 500 characters, with "The maker sees this on
@@ -202,8 +211,8 @@ isn't told." whenever the person viewing it is not the tool's maker, and MUST te
 
 ### Requirement: REVIEW-011 Ban maker bars an account from making tools
 "Ban {maker}", in a tool's opened row, MUST ask "Ban {maker} from making tools?", saying that their tools can't read
-anybody from that moment, that they can't make a new one until the ban is lifted, that nothing is deleted and a listed
-tool stays listed, and that they aren't told, with an optional Notes box of up to 1,000 characters. Confirming MUST
+anybody from that moment, that they can't make a new one until the ban is lifted, and that nothing is deleted and a
+listed tool stays listed, with an optional Notes box of up to 1,000 characters. Confirming MUST
 record the ban against the maker's account with when it was made and who made it, the notes trimmed and blank notes
 kept as none, then show "Maker banned" and "Lift ban" on every row of that maker's tools and say the message the table
 gives. The notes MUST NOT be shown on any page. Banning a maker already banned MUST keep the first ban as it was.
@@ -226,7 +235,7 @@ and MUST delete nothing.
 | | While the maker is banned |
 |---|---|
 | registering a new tool | refused: "You can't register a tool. If you think that's wrong, ask in the PIU Scores Discord.", in English in every locale |
-| the players each tool may read | none, its maker included (see SHARE-001) |
+| the players each tool may read | none, its maker included (see SHARE-001), and no session of theirs is handed to it (see PGSESS-001) |
 | each tool's connected players, wherever they are counted | 0 |
 | each tool's keys | keep authenticating (see APIAUTH-004) |
 | each tool's listing state and its place in the directory | unchanged (see REVIEW-008); the maker may still ask for a listing, and the maintainer approve it |

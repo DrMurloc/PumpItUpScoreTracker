@@ -3,198 +3,198 @@ prefix: PRESET
 claims:
   routes: [/Randomizer/Settings/{Token:guid}]
 ---
-# Saved settings - a player's randomizer presets and their share links
+# Presets - draws a player keeps under a name, and the links that share them
 
 ## Purpose
 
-A signed-in player keeps named saved settings for the Chart Randomizer: each one holds the draw settings as they
-stood when saved and the mix they draw from, so a warm-up set or a bracket's pool comes back with one pick. Saved
-settings are saved, listed, loaded and deleted in the randomizer's settings drawer on `/ChartRandomizer`, and any one
-of them can be shared through a settings link. The link opens `/Randomizer/Settings/{Token:guid}`, which anyone
-holding it can open without signing in to preview the settings, and a signed-in player can save a copy into their own
-saved settings - which is how one tournament organizer hands settings to another without any tournament between them.
-What each setting does to a draw is the draw settings spec's (see DRAWSET-001); a tournament's own presets (see
-TDRAW-006), the Discord `/piu random` command's preset option (see RANDAPI-011) and the account purge (see PURGE-004)
-have specs of their own, and the words the settings drawer writes are the Chart Randomizer's (see RAND-017).
+A signed-in player keeps presets for the Chart Randomizer: each holds a draw's plan (see DRAWPLAN-001) under a name,
+on the mix it was set on, so a warm-up set or a bracket's pool comes back with one press, dealt anew. Presets are
+saved from the page's menu on `/ChartRandomizer`, and listed, opened, shared and deleted in its Presets window. A
+preset's link opens `/Randomizer/Settings/{Token:guid}`, which anyone holding it can open without signing in to see
+what the preset draws, and a signed-in player can save a copy of it - which is how one tournament organizer hands a
+pool to another without any tournament between them. The page and its draw (see RAND-020), the Discord `/piu random`
+command's preset option (see RANDAPI-011) and the account purge (see PURGE-004) have specs of their own, a
+tournament's presets are the tournament draws', and the words the page writes are the Chart Randomizer's (see
+RAND-017).
 
 ## Requirements
 
-### Requirement: PRESET-001 Saved settings are a signed-in player's own, one per name
-Saved settings MUST belong to the signed-in player who saved them, and the randomizer MUST offer a visitor who is not
-signed in no saved-settings controls at all. A player MUST hold at most one saved setting per name, the name trimmed
-of surrounding spaces and never blank, and the settings drawer MUST treat two names that differ only in letter case
-as the same name. A saved setting MUST keep the draw settings as they stood when it was saved, as DRAWSET-003 says
-they travel - the version and channel picks as the exact sets picked (see VERSION-008, CHANNEL-014), the co-op
-scoring level bounds left empty - and the mix they draw from, whichever mix is in view when it is later loaded.
+### Requirement: PRESET-001 A preset is a signed-in player's own, one per name and mix
+A preset MUST belong to the signed-in player who saved it, and to the mix it was set on. A player MUST hold at most
+one for a name on each mix, two names that differ only in letter case being the same, the spaces around a name dropped
+and a blank one refused. A visitor who is not signed in MUST find "Save as preset" in the menu with "Needs an account"
+beside it, which leads to the sign-in and back to the page with their draw on it (see SIGNIN-008), and no Presets. A
+preset MUST keep what the table says.
 
-| What a saved setting keeps | Read back as |
+| What a preset keeps | Read back as |
 |---|---|
-| its name | as saved, trimmed |
-| the draw settings | as they stood at the last save, Min CoOp Scoring Level and Max CoOp Scoring Level empty |
-| the mix | the mix the panel drew from at the last save; a saved setting from before settings carried a mix reads as Phoenix |
+| its name | as saved, without the spaces around it |
+| its plan | as it stood on the page when it was saved, drawn or not; one from before there were plans is read as DRAWPLAN-012 says |
+| its mix | the mix in view when it was saved; one from before presets had a mix reads as Phoenix |
 
-#### Scenario: a mix travels with the settings
-- **GIVEN** PlayerOne saved "Bracket Warmup" while the panel drew from Phoenix 2
-- **WHEN** they load "Bracket Warmup" with Phoenix as the mix in view
-- **THEN** the panel draws from Phoenix 2
+#### Scenario: one name on two mixes
+- **GIVEN** PlayerOne's preset "Finals" on Phoenix deals from S23 to S25, and they have none on Phoenix 2
+- **WHEN** they save a draw from S24 to S26 as "Finals" with Phoenix 2 in view
+- **THEN** Phoenix 2 has a preset "Finals" from S24 to S26
+- **AND** the one on Phoenix still deals from S23 to S25
 
-#### Scenario: a visitor sees no saved settings
-- **GIVEN** a visitor who is not signed in opens `/ChartRandomizer`
-- **WHEN** they open the settings drawer
-- **THEN** there is no Saved Settings list, no Settings Name field and no Save button
+#### Scenario: a visitor has no presets
+- **GIVEN** a visitor who is not signed in is on `/ChartRandomizer`
+- **WHEN** they open the page's menu
+- **THEN** "Save as preset" says "Needs an account"
+- **AND** there is no Presets item
 
 ### Requirement: PRESET-002 Saving under a name, new or existing
-The settings drawer's footer MUST offer a signed-in player, outside a tournament, a Settings Name field and a button
-that reads "Save as new" while the name matches none of their saved settings and "Save" while it matches one, and
-that stays off while the name is blank. Pressing it MUST save the panel's settings and mix under that name, replacing
-the settings and mix of a saved setting already holding it, and MUST say "{0} Saved!" with the name. A saved setting
-MUST NOT be renamed: saving a loaded one under another name MUST add a new saved setting and leave the first as it
-was.
+"Save as preset" in the page's menu MUST ask for a name, and Save MUST keep the plan that's on the page under it, on
+the mix in view. The name MUST be proposed from what the draw asks for when it has one bucket, such as "S20–S22, Not
+passed", and be empty when it has several. Saving under the name of a preset the player has on that mix MUST replace
+that preset's plan. A preset MUST NOT be renamed.
+
+| The name | Then the page says |
+|---|---|
+| blank | "Give it a name.", and nothing is saved |
+| new | "Saved as preset: {0}" |
+| a preset the player has on the mix in view | "The preset {0} is this draw now" |
 
 #### Scenario: saving over an existing name
-- **GIVEN** PlayerTwo holds "Finals" drawing D24 to D26 on Phoenix 2, and has changed the panel to D25 to D27
-- **WHEN** they press "Save" with "Finals" in Settings Name
-- **THEN** the drawer says "Finals Saved!"
-- **AND** "Finals" now draws D25 to D27
+- **GIVEN** PlayerTwo's preset "Finals" draws from D24 to D26, and their page asks for D25 to D27 now
+- **WHEN** they press Save as preset, enter "finals" and press Save
+- **THEN** the page says "The preset finals is this draw now"
+- **AND** they still have one preset of that name, and it draws from D25 to D27
 
-### Requirement: PRESET-003 The Saved Settings list
-Outside a tournament, the settings drawer MUST show a signed-in player who holds at least one saved setting a "Saved
-Settings" list of all of them, on every mix, in name order, each with its name and a summary built as the table says,
-its parts joined by " · "; a player with none MUST see no list. Inside a tournament the list MUST hold that
-tournament's presets instead (see TDRAW-006).
+### Requirement: PRESET-003 The Presets window lists those of the mix in view, and what each draws
+The Presets window MUST list the player's presets on the mix in view, in name order, each with its name and what it
+draws as the table says, and MUST mark the one whose plan is on the page. A player with none there MUST read "No
+presets yet" and "Save one from the menu, and it waits here." Where the player has some on other mixes, the window
+MUST say at its foot how many there are on each, the mix with the most first: "On other mixes: Phoenix (5), Rise (1)".
+That line MUST NOT be pressable.
 
-| Summary part | Shown |
+| What a preset's row says | When |
 |---|---|
-| the mix's name | always |
-| `S<lowest>–<highest>` | when any singles level is picked: the lowest and highest picked |
-| `D<lowest>–<highest>` | when any doubles level is picked: the lowest and highest picked |
-| `Co-Op ×<players>` | when any co-op player count is picked: each count, joined by ",×" |
-| "{0} cards" | always, with Cards per draw |
-| "Not Passed" or "Passed" | when the draw keeps only charts the player has not passed, or only those they have |
-| "Repeats" | when repeat charts are allowed |
+| for each bucket its number and its levels, "5 from" S20 to S22, and in short words what else it asks for: "Arcade only, Not passed" | always; "any level" for a bucket that names none |
+| "1 each", or its Odds | where a bucket has them |
 
-#### Scenario: one list across mixes
-- **GIVEN** PlayerThree holds "Warmup" on Phoenix and "Stamina" on Phoenix 2
-- **WHEN** they open the settings drawer with Phoenix 2 as the mix in view
-- **THEN** the Saved Settings list shows "Stamina" then "Warmup", each with its own mix in its summary
+#### Scenario: presets on three mixes
+- **GIVEN** PlayerThree has the presets "Warmup" and "Stamina" on Phoenix 2, five on Phoenix and one on Rise
+- **WHEN** they open Presets with Phoenix 2 in view
+- **THEN** the window lists "Stamina" and then "Warmup"
+- **AND** its foot says "On other mixes: Phoenix (5), Rise (1)"
 
-### Requirement: PRESET-004 Choosing saved settings loads a copy
-Choosing a saved setting from the list MUST load its settings and its mix into the panel and put its name in Settings
-Name, and changes made to the panel afterwards MUST NOT change the saved setting until it is saved again (see
-PRESET-002). Clearing the list's choice MUST reset the panel to the default settings, its Mix kept (see DRAWSET-004).
+#### Scenario: all of them on another mix
+- **GIVEN** PlayerThree has five presets, all on Phoenix
+- **WHEN** they open Presets with Phoenix 2 in view
+- **THEN** the window says "No presets yet", and at its foot "On other mixes: Phoenix (5)"
+
+### Requirement: PRESET-012 Opening a preset draws from it
+A press on a preset MUST close the window and deal its plan at once, in place of the draw that lay there. The arrow
+MUST bring back the draw from before (see RAND-027). What's changed on the page afterwards MUST NOT change the preset
+until it's saved again (see PRESET-002).
+
+#### Scenario: Friday's pool
+- **GIVEN** three cards lie on PlayerFour's page, and their preset "Friday Pool" deals 7
+- **WHEN** they press "Friday Pool" in the Presets window
+- **THEN** the window is closed, and seven new cards lie there in place of the three
 
 #### Scenario: an edit that is not saved
-- **GIVEN** PlayerFour loads "Bracket Warmup", which makes 5 cards
-- **WHEN** they change the panel to 7 cards and close the drawer without saving
-- **THEN** "Bracket Warmup" still makes 5 cards
+- **GIVEN** PlayerFour has opened "Friday Pool", which deals 7 cards
+- **WHEN** they raise the number to 9 and draw
+- **THEN** "Friday Pool" still deals 7 cards the next time it's opened
 
-### Requirement: PRESET-005 Deleting takes a second tap
-Outside a tournament, a Delete button MUST show beside Save while Settings Name matches one of the player's saved
-settings; its first press MUST change it to "Tap again to delete" and delete nothing, and the second press MUST delete
-the saved setting Settings Name then matches, remove it from the list and empty Settings Name. Choosing another saved
-setting, or Reset, MUST put the button back to "Delete".
+### Requirement: PRESET-005 Deleting asks first
+Each preset in the window MUST have a button that deletes it, which MUST first ask "Delete {0}?" with its name and
+delete nothing. "Delete" MUST then delete the preset and take it out of the list, and "No, keep it" MUST leave it.
 
-#### Scenario: the first tap
-- **GIVEN** PlayerFive has "Old Pool" in Settings Name
-- **WHEN** they press "Delete" once
-- **THEN** the button reads "Tap again to delete"
-- **AND** "Old Pool" is still in the Saved Settings list
+#### Scenario: the first press
+- **GIVEN** PlayerFive has a preset "Old Pool"
+- **WHEN** they press its delete button once
+- **THEN** the row asks "Delete Old Pool?"
+- **AND** "Old Pool" is still a preset
 
-### Requirement: PRESET-006 Share these settings copies the settings link
-Outside a tournament, while a saved setting is chosen from the list or has just been saved, the drawer MUST offer a
-signed-in player a "Share these settings" button; pressing it MUST copy that saved setting's settings link,
-`/Randomizer/Settings/<its link id>` on PIU Scores, to the clipboard and say "Settings link copied — anyone can import
-a copy". A saved setting MUST be given its link id the first time it is shared, and every later share MUST copy the
-same link. Inside a tournament the button MUST NOT be offered.
+### Requirement: PRESET-006 Every preset has a link
+Each preset in the window MUST have a button that copies its link, `/Randomizer/Settings/<its link id>` on PIU Scores,
+and says "Link copied". A preset MUST be given its link id the first time its link is copied, and every later copy
+MUST be the same link. A tournament's presets MUST NOT have one.
 
 #### Scenario: sharing twice
-- **GIVEN** PlayerSix shared "Finals" yesterday
-- **WHEN** they press "Share these settings" on "Finals" today
-- **THEN** the link copied is the same one they copied yesterday
+- **GIVEN** PlayerSix copied the link to "Finals" yesterday
+- **WHEN** they copy it again today
+- **THEN** it's the same link
 
-### Requirement: PRESET-007 A settings link follows its saved setting until it is deleted
-A settings link MUST show its saved setting as last saved, from the next time the link is opened, for as long as the
-saved setting exists, and MUST stop finding it once it is deleted, as the table says.
+### Requirement: PRESET-007 A preset's link follows it until it is deleted
+A preset's link MUST show the preset as it was last saved, from the next time the link is opened, for as long as the
+preset exists, and MUST stop finding it once it is deleted, as the table says.
 
 | What the sharer does | The link they shared |
 |---|---|
-| saves the setting again under its name | keeps working, and shows the settings and mix just saved |
-| changes the panel without saving | still shows the settings as last saved |
-| deletes the setting | shows the invalid-link page (see PRESET-008) |
-| deletes the setting and saves a new one under the same name | still shows the invalid-link page; sharing the new one copies a new link |
-| has their account purged | shows the invalid-link page, the setting deleted with the account (see PRESET-011) |
+| saves the preset again under its name, on its mix | keeps working, and shows the plan just saved |
+| changes the draw on the page without saving, or saves it under that name on another mix | still shows the preset as last saved |
+| deletes the preset | shows the invalid-link page (see PRESET-008) |
+| deletes the preset and saves a new one under the same name | still shows the invalid-link page; the new one gets a link of its own |
+| has their account purged | shows the invalid-link page, the preset deleted with the account (see PRESET-011) |
 
 #### Scenario: a re-save reaches everyone holding the link
-- **GIVEN** PlayerSeven shared "Finals" drawing 5 cards, and then saved "Finals" again drawing 7 cards
+- **GIVEN** PlayerSeven shared "Finals" when it dealt 5 cards, and has saved it with 7 since
 - **WHEN** another organizer opens the link PlayerSeven shared
-- **THEN** the preview says "7 cards"
+- **THEN** the page says that it deals 7
 
-### Requirement: PRESET-008 Anyone holding a settings link can preview it
+### Requirement: PRESET-008 Anyone holding a preset's link can see what it draws
 `/Randomizer/Settings/{Token:guid}` MUST be open to anyone, signed in or not, under the page title "Shared Randomizer
-Settings". When its link id names a saved setting, the page MUST show the setting's name and, as chips, its mix and the
-level, co-op and card-count parts of PRESET-003's summary, and MUST NOT show who shared it. When its link id names none,
-the page MUST say "This settings link is invalid" and "Ask whoever shared it for a fresh link." An address whose link
-id is not a GUID is one no page answers (see PAGE-009). Every word the page writes MUST read in the page's language (see
-LANG-002).
-
-| Chip | Shown |
-|---|---|
-| the mix's name | always |
-| `S<lowest>–<highest>` | when any singles level is picked |
-| `D<lowest>–<highest>` | when any doubles level is picked |
-| `Co-Op ×<players>` | when any co-op player count is picked |
-| "{0} cards" | always |
+Settings". When its link id names a preset, the page MUST show the preset's name, its mix, and its plan in words: each
+bucket as PRESET-003 writes it, and every rule that isn't as usual (see RAND-026). It MUST NOT show who shared it.
+When its link id names none, the page MUST say "This settings link is invalid" and "Ask whoever shared it for a fresh
+link." An address whose link id is not a GUID is one no page answers (see PAGE-009). Every word the page writes MUST
+read in the page's language (see LANG-002).
 
 #### Scenario: a visitor previews a link
-- **GIVEN** PlayerEight shared "Bracket Warmup", drawing singles 20 to 23 on Phoenix 2, 5 cards
+- **GIVEN** PlayerEight shared "Bracket Warmup", which deals 5 cards on Phoenix 2 from `level between S20-S23 and songType = 'Arcade'`
 - **WHEN** a visitor who is not signed in opens its link
-- **THEN** the page shows "Bracket Warmup" with the chips Phoenix 2, S20–23 and 5 cards
+- **THEN** the page shows "Bracket Warmup", Phoenix 2, and "5 from" S20 to S23 with "Arcade only"
 - **AND** PlayerEight's name is nowhere on the page
 
-#### Scenario: a link to deleted settings
-- **GIVEN** the saved setting a link was made for has been deleted
+#### Scenario: a link to a deleted preset
+- **GIVEN** the preset a link was made for has been deleted
 - **WHEN** a visitor opens the link
 - **THEN** the page says "This settings link is invalid"
 
-### Requirement: PRESET-009 A signed-in player saves a copy into their own settings
-On a settings link that names a saved setting, a signed-in player MUST be offered "Save to my settings", which MUST
-save the settings and mix into the player's own saved settings under the same name, say "{0} Saved!" with the name and
-go to `/ChartRandomizer`. A saved setting of the player's own with the same name MUST be replaced without a warning,
-keeping its own settings link. The copy MUST be the player's own from then on: later saves by the sharer MUST NOT
+### Requirement: PRESET-009 A signed-in player saves a copy of their own
+On a link that names a preset, a signed-in player MUST be offered "Save to my settings", which MUST save the preset
+with its name, plan and mix as one of the player's own, say "{0} Saved!" with the name and go to `/ChartRandomizer`. A
+preset of the player's own with the same name on that mix MUST be replaced without a warning, keeping its own link.
+The mix in view MUST stay as it is. The copy MUST be the player's own from then on: later saves by the sharer MUST NOT
 change it, and sharing it MUST make a link of its own.
 
-| The player already holds | After "Save to my settings" |
+| The player already has | After "Save to my settings" |
 |---|---|
-| no saved setting with that name | a new saved setting with the shared name, settings and mix |
-| a saved setting with that name, ignoring letter case | that setting now holds the shared settings and mix; a link it was shared through shows them |
+| no preset with that name on the shared one's mix | a new one with the shared name, plan and mix |
+| one with that name there, ignoring letter case | that preset now holds the shared plan; a link it was shared through shows it |
 
-#### Scenario: importing a fellow organizer's settings
-- **GIVEN** PlayerNine holds no saved setting named "Bracket Warmup" and opens PlayerEight's link to it
+#### Scenario: a fellow organizer's pool
+- **GIVEN** PlayerNine has no preset named "Bracket Warmup" and opens PlayerEight's link to it
 - **WHEN** they press "Save to my settings"
 - **THEN** the page says "Bracket Warmup Saved!" and goes to `/ChartRandomizer`
-- **AND** "Bracket Warmup" is in PlayerNine's Saved Settings list
+- **AND** "Bracket Warmup" is among PlayerNine's presets
 
-#### Scenario: importing over a setting of the same name
-- **GIVEN** PlayerNine holds "Finals" drawing 3 cards, and opens a link to another player's "Finals" drawing 7 cards
+#### Scenario: a copy over a preset of the same name
+- **GIVEN** PlayerNine's preset "Finals" on Phoenix 2 deals 3 cards, and they open a link to another player's "Finals" on Phoenix 2, with 7
 - **WHEN** they press "Save to my settings"
-- **THEN** PlayerNine's "Finals" draws 7 cards
+- **THEN** PlayerNine's "Finals" deals 7 cards
 
 ### Requirement: PRESET-010 A visitor not signed in is sent to sign in
-On a settings link that names a saved setting, a visitor who is not signed in MUST see "Log in to save these settings
-to your library." and a Login button to `/Login` carrying no return address, so they land where SIGNIN-008 sends a
-sign-in with none rather than back on the link.
+On a link that names a preset, a visitor who is not signed in MUST see "Log in to save these settings to your
+library." and a Login button to `/Login` carrying no return address, so they land where SIGNIN-008 sends a sign-in
+with none rather than back on the link.
 
-#### Scenario: signing in from a settings link
-- **GIVEN** a visitor who is not signed in opens a settings link and presses Login
+#### Scenario: signing in from a preset's link
+- **GIVEN** a visitor who is not signed in opens a preset's link and presses Login
 - **WHEN** they sign in with Discord, whose identity PlayerTen's account holds
-- **THEN** they land on the home page, not on the settings link
+- **THEN** they land on the home page, not on the preset's link
 
-### Requirement: PRESET-011 What a merge, Your Data: Delete and the account purge do to saved settings
-A merge MUST NOT move saved settings: those of the account not kept MUST stay with it (see MERGE-010). Your Data:
-Delete MUST offer no item for saved settings. The account purge MUST delete every saved setting of the account it
-purges, and with them every settings link made for one (see PURGE-004).
+### Requirement: PRESET-011 What a merge, Your Data: Delete and the account purge do to presets
+A merge MUST NOT move presets: those of the account not kept MUST stay with it (see MERGE-010). Your Data: Delete MUST
+offer no item for presets. The account purge MUST delete every preset of the account it purges, and with them every
+link made for one (see PURGE-004).
 
 #### Scenario: a merge leaves the presets behind
-- **GIVEN** PlayerEleven's account not kept holds "Warmup" and the account kept holds no saved settings
+- **GIVEN** PlayerEleven's account not kept has the preset "Warmup" and the account kept has none
 - **WHEN** the merge completes
-- **THEN** the account kept has no Saved Settings list
+- **THEN** the account kept has no presets

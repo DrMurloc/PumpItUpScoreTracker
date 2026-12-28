@@ -48,8 +48,11 @@ internal sealed class ToolAccessSaga :
         if (tool.OwnerUserId != _currentUser.User.Id && !await _reach.CanTakePlayers(tool, cancellationToken))
             throw ToolDiscordRequiredException.ForPlayer(tool.Name.ToString());
 
-        await _tools.GrantShare(tool.Id, _currentUser.User.Id, ShareSource.Direct, _dateTime.Now,
-            cancellationToken);
+        if (await _tools.Connect(tool.Id, _currentUser.User.Id, request.AcceptedSessionSharing, _dateTime.Now,
+                cancellationToken)) return;
+
+        if (await _tools.GetOwnerId(tool.Id, cancellationToken) is null) throw new ToolNotFoundException();
+        throw new ToolConsentMismatchException();
     }
 
     public async Task Handle(DisconnectToolCommand request, CancellationToken cancellationToken)

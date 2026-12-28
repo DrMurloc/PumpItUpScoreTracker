@@ -197,6 +197,7 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         var client = new SessionDeliveryClient(Tools, new WebhookDeliveryClient(new HttpClient(), Options.Create(new CommunityToolsConfiguration())),
             Secrets,
             new EFToolActivityRepository(_fixture.DbContextFactory),
+            new EFToolMakerBanRepository(_fixture.DbContextFactory),
             Mock.Of<IDateTimeOffsetAccessor>(d => d.Now == Now),
             NullLogger<SessionDeliveryClient>.Instance);
 

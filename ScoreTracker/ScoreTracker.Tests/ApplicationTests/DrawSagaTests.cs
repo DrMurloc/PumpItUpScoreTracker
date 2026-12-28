@@ -310,11 +310,11 @@ public sealed class DrawSagaTests
     {
         LogIn();
         var (open, kept, slug) = (AnOpenDraw(), Draw(), Guid.NewGuid());
-        _draws.Setup(d => d.Keep(_user.Id, open, "Finals", It.Is<string>(who => who == new string('x', 250)),
-            slug, It.IsAny<CancellationToken>())).ReturnsAsync(kept);
+        _draws.Setup(d => d.Keep(_user.Id, open, new string('n', 100), new string('x', 250), slug,
+            It.IsAny<CancellationToken>())).ReturnsAsync(kept);
 
-        var result = await BuildSaga().Handle(new KeepDrawCommand(open, " Finals ", new string('x', 300), slug),
-            CancellationToken.None);
+        var result = await BuildSaga().Handle(new KeepDrawCommand(open, $" {new string('n', 120)} ",
+            new string('x', 300), slug), CancellationToken.None);
 
         Assert.Equal(kept, result);
         _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(kept.Id, kept.Slug), It.IsAny<CancellationToken>()), Times.Once);
@@ -373,6 +373,20 @@ public sealed class DrawSagaTests
         _draws.Verify(d => d.Mark(It.Is<Guid>(id => id != own), It.IsAny<IReadOnlyDictionary<Guid, DrawCardState>>(),
             It.IsAny<CancellationToken>()), Times.Never);
         _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(own, slug), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-006")]
+    [Trait("Verifies", "SPECTATE-006")]
+    public void AMarkDoesNotWaitForWhoeverWatches()
+    {
+        LogIn();
+        var (own, marks) = (Guid.NewGuid(), new Dictionary<Guid, DrawCardState> { [Guid.NewGuid()] = DrawCardState.Vetoed });
+        _draws.Setup(d => d.GetOwner(own, It.IsAny<CancellationToken>())).ReturnsAsync(new DrawOwner(Guid.NewGuid(), _user.Id, null));
+        _mediator.Setup(m => m.Publish(It.IsAny<DrawUpdatedEvent>(), It.IsAny<CancellationToken>()))
+            .Returns(new TaskCompletionSource().Task);
+
+        Assert.True(BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None).IsCompletedSuccessfully);
     }
 
     [Fact]
@@ -578,10 +592,10 @@ public sealed class DrawSagaTests
         LogIn();
         var token = Guid.NewGuid();
         _settings.Setup(s => s.EnsureShareToken(_user.Id, It.Is<Name>(n => (string)n == "favorites"),
-            It.IsAny<CancellationToken>())).ReturnsAsync(token);
+            MixEnum.Phoenix2, token, It.IsAny<CancellationToken>())).ReturnsAsync(token);
 
-        var result = await BuildSaga()
-            .Handle(new CreateSettingsShareLinkCommand("favorites"), CancellationToken.None);
+        var result = await BuildSaga().Handle(
+            new CreateSettingsShareLinkCommand("favorites", MixEnum.Phoenix2, token), CancellationToken.None);
 
         Assert.Equal(token, result);
     }

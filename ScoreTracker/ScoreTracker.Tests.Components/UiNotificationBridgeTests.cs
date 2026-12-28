@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Events;
+using ScoreTracker.Randomizer.Contracts.Events;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Services.UiNotifications;
 using Xunit;
@@ -45,5 +46,26 @@ public sealed class UiNotificationBridgeTests
 
         hub.Verify(h => h.PublishAsync(UiTopics.User(userId),
             It.IsAny<ScoreHighlightsCapturedEvent>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SPECTATE-006")]
+    public async Task ADrawsChangeGoesToWhoeverWatchesItAndToTodaysPages()
+    {
+        var hub = new UiNotificationHub();
+        var (slug, heard) = (Guid.NewGuid(), new List<string>());
+        Hear(UiTopics.Draw(slug), "its own");
+        Hear(UiTopics.Draw(Guid.NewGuid()), "another");
+        Hear(UiTopics.Draws, "today's");
+
+        await new DrawUpdatedUiBridge(hub).Handle(new DrawUpdatedEvent(Guid.NewGuid(), slug), CancellationToken.None);
+
+        Assert.Equal(["its own", "today's"], heard);
+
+        void Hear(string topic, string who) => hub.Subscribe<DrawUpdatedEvent>(topic, _ =>
+        {
+            heard.Add(who);
+            return Task.CompletedTask;
+        });
     }
 }

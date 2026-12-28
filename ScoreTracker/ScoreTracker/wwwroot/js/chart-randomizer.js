@@ -12,13 +12,17 @@ function measure() {
 }
 
 const FITS = { desk: { least: 10, from: 1, over: [15.25, 15.25] }, beside: { least: 8, large: 11.5, over: [18.5, 15.25] }, phone: { least: 6.25, from: 2, over: [18.5, 15.25] }, side: { least: 8, large: 11.5, over: [9, 9] } }, LARGE = 18.75, LINE = 3.125, BESIDE = 37.5, GAP = .625, SHAPE = 9 / 16;
-function sizeCards(page) {
-  const { cards, line } = page, by = em(), room = cards.clientWidth, places = line.childElementCount, rows = +page.home.dataset.rzRows; if (!room || !places) return;
-  const { least, large, over, from = Math.ceil((room / by + GAP) / (large + GAP)) } = FITS[stands() === DOCK ? innerWidth / by >= BESIDE ? 'beside' : 'phone' : stands()];
-  const gap = GAP * by, most = Math.max(1, Math.floor((room + gap) / (least * by + gap))), high = root.clientHeight - (over[rows ? 1 : 0] + rows * LINE) * by;
-  const wide = across => Math.min(LARGE * by, (room - (across - 1) * gap) / across), fits = across => Math.ceil(places / across) * (wide(across) * SHAPE + gap) - gap <= high;
+const fitting = () => FITS[stands() === DOCK ? innerWidth / em() >= BESIDE ? 'beside' : 'phone' : stands()];
+function fill(cards, places, high, largest = LARGE) {
+  const by = em(), room = cards.clientWidth, { least, large, from = Math.ceil((room / by + GAP) / (large + GAP)) } = fitting();
+  const gap = GAP * by, most = Math.max(1, Math.floor((room + gap) / (least * by + gap)));
+  const wide = across => Math.min(largest * by, (room - (across - 1) * gap) / across), fits = across => Math.ceil(places / across) * (wide(across) * SHAPE + gap) - gap <= high;
   let across = most; while (across > from && fits(across - 1)) across--; while (across < most && across < places && wide(across + 1) > wide(across) - 1) across++;
   cards.style.setProperty('--across', across); cards.style.setProperty('--card', `${wide(across) - .02}px`);
+}
+function sizeCards({ home, cards, line }) {
+  const places = line.childElementCount, rows = +home.dataset.rzRows; if (!cards.clientWidth || !places) return;
+  fill(cards, places, root.clientHeight - (fitting().over[rows ? 1 : 0] + rows * LINE) * em());
 }
 
 const PICTURE = 3.625, PLAIN = 1.125;
@@ -121,6 +125,7 @@ function listen(page) {
   const toasts = new MutationObserver(all => { if (all.some(({ addedNodes }) => [...addedNodes].some(node => node.classList?.contains('piu-toast') || node.classList?.contains('piu-toasts')))) offTheCard(page); }); toasts.observe(document.body, { childList: true, subtree: true });
   page.watches = [sizes, seen, toasts];
 
+  on(home, 'focusin', e => { if (e.target.closest('#rz-save [data-focus]')) e.target.select(); });
   on(line, 'focusin', e => { const li = e.target.closest('.rz-line > li'); page.held = li ? { li, at: [...line.children].indexOf(li) } : undefined; });
   on(document, 'focusin', e => { if (stands() === DESK && home.dataset.rzFolded !== undefined && e.target.matches('.rz-filter textarea')) page.tell('Unfold'); });
   on(document, 'toggle', e => { const pop = e.target; if (pop.dataset?.rzOf === undefined || e.newState !== 'open') return; if (pop.dataset.sheet === undefined) besideItsCard(page, pop); else glide(page, () => { const card = line.querySelector(`[data-card="${pop.dataset.rzOf}"]`)?.getBoundingClientRect(); return card ? Math.max(0, card.bottom + 8 - (innerHeight - pop.offsetHeight)) : 0; }); }, { capture: true });
@@ -168,6 +173,40 @@ export function start(home, server) {
   pages.set(home, page); measure(); page.tell('Stands', stands() === DESK); sizeCards(page); sizeDraw(page); settled(page); listen(page); document.fonts.ready.then(() => sizeDraw(page));
 }
 
-export function stop(home) {
-  const page = pages.get(home); if (!page) return; page.ends.abort(); for (const watch of page.watches) watch.disconnect(); for (const mark of ['rz', 'rzTight', 'rzInline', 'rzCarrying']) delete root.dataset[mark];
+export function again(home) {
+  PIU.cameUp(home); scrollTo({ top: 0, behavior: 'instant' }); [...home.querySelectorAll('[data-at-a-desk], [data-by-thumb]')].find(way => way.checkVisibility())?.focus({ preventScroll: true });
 }
+
+const ROOM_BELOW = .75, LARGE_ON_A_SCREEN = 40;
+function sizeField({ home, play }) {
+  const field = play.querySelector('.rz-field'), out = play.querySelector('.rz-out'), bar = home.querySelector('.piu-dock') ?? document.querySelector('.sh-slots'), by = em(); if (!play.clientWidth || !field) return;
+  const high = root.clientHeight - play.getBoundingClientRect().top - scrollY - (stands() === DOCK ? bar?.offsetHeight ?? 0 : 0) - (out ? out.offsetHeight + by : 0) - ROOM_BELOW * by;
+  fill(play, field.childElementCount, high, home.dataset.rzScreen === undefined ? LARGE : LARGE_ON_A_SCREEN);
+}
+export function play(home) {
+  const ends = new AbortController(), page = { home, play: home.querySelector('.rz-play'), ends }, size = () => sizeField(page), settle = () => { measure(); size(); };
+  pages.set(home, page); settle(); for (const [target, type] of [[window, 'resize'], [finger, 'change']]) target.addEventListener(type, settle, { signal: ends.signal });
+  const sizes = new ResizeObserver(size), seen = new MutationObserver(size), bars = new MutationObserver(size); for (const part of [page.play, home.querySelector('.rz-now, .rz-live')]) sizes.observe(part);
+  seen.observe(page.play, { childList: true, subtree: true }); bars.observe(root, { attributes: true, attributeFilter: ['class'] }); page.watches = [sizes, seen, bars];
+  if (!home.matches('.rz-match')) return; PIU.cameUp(home); scrollTo({ top: 0, behavior: 'instant' }); home.querySelector('h1').focus({ preventScroll: true });
+}
+
+export function stop(home) {
+  const page = pages.get(home); if (!page) return; pages.delete(home); page.ends.abort(); for (const watch of page.watches) watch.disconnect();
+  if (![...document.querySelectorAll('.rz')].some(other => pages.has(other))) for (const mark of ['rz', 'rzTight', 'rzInline', 'rzCarrying']) delete root.dataset[mark];
+}
+
+const ON = 'on'; let shown = null, isLeaving = false;
+const onNow = () => new URL(location.href).searchParams.get(ON), addressOn = on => { const at = new URL(location.href); if (on === null) at.searchParams.delete(ON); else at.searchParams.set(ON, on); return at.href; };
+const correct = on => { shown = on; if (onNow() !== on) history.replaceState(history.state, '', addressOn(on)); };
+export function follow(server, on) {
+  correct(on);
+  PIU.onBack(() => { isLeaving = false; const to = onNow(); if (to === shown) return false; shown = to; server.invokeMethodAsync('Went', to).then(correct); return true; });
+}
+export function go(on) {
+  if (on === shown || isLeaving) return;
+  if (on === null && history.state?.rzCame) { isLeaving = true; history.back(); return; }
+  if (on === null) { correct(on); return; }
+  shown = on; history[history.state?.piuDialog ? 'replaceState' : 'pushState']({ rzCame: true }, '', addressOn(on));
+}
+export function unfollow() { PIU.onBack(null); }
