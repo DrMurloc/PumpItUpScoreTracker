@@ -154,6 +154,7 @@ MUST show another mix instead, as the table says, while the mix pill still names
 | `/Pumbility/Phoenix1` | Phoenix 2's, shown only when Phoenix 2 is the mix in view (see PMBP1-001) |
 | the Phoenix recap | Phoenix's (see RECAP-001) |
 | a recap | the mixes of its year together, whatever the mix in view (see DECK-013) |
+| a tournament's page | each match on the mix it was drawn on, whatever the mix in view (see TDRAW-004) |
 | March of Murlocs' season and Rules pages | Phoenix's on every mix but Phoenix 2, and on Phoenix 2 too for an ended season it has no board of (see MOM-001); the Planner does not fall back |
 | `/Account` | Phoenix 2's in Hardmode and in RISE songs (see ACCOUNT-007, ACCOUNT-018), and in Your peers and Score colors and glow when the mix in view scores by letter grades (see PEERS-020) |
 | the home page | the mix its page is set to (see HOME-006) |

@@ -131,9 +131,9 @@ away, and scrolling up more than 8 pixels or reaching the top or the end of the 
 MUST open with the bottom nav shown. A page MUST be able to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the
 bottom nav is away, and MUST NOT add anything to the menus or the bottom nav. While a page takes the whole screen the
 app bar and the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Weekly
-Charts (see WEEKPAGE-002) and the Chart Randomizer (see RAND-016) dock a bar there. The Chart Randomizer's match mode
-(see RAND-030), left by "Back to the draw", and a tournament's Full screen (see TDRAW-013), left by "Exit full
-screen", are the two views that take the whole screen.
+Charts (see WEEKPAGE-002), the Chart Randomizer (see RAND-016) and a tournament's page (see TDRAW-021) dock a bar
+there. Match mode is the one view that takes the whole screen: the Chart Randomizer's (see RAND-030), left by "Back to
+the draw", and a tournament's (see TDRAW-025), left by the tournament's name.
 
 #### Scenario: scrolling a long page
 - **GIVEN** a player on a phone is at the top of `/ChartRandomizer`

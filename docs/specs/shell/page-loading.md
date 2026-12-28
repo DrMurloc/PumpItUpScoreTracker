@@ -199,6 +199,7 @@ cannot answer (the chart page's: see CPAGE-003).
 |---|---|
 | `/MixChanges/{from}/{to}` with a slug that names no mix | its default pair (see MIXDIFF-002) |
 | `/Randomizer/Live/{Slug}` for a draw that does not exist | its own message, as a page that succeeded (see SPECTATE-008) |
+| `/Tournament/{TournamentId}/Match/{Slug}` for a match that does not exist | the tournament's page (see TDRAW-021) |
 | `/MarchOfMurlocs/{SeasonId}` or `/MarchOfMurlocs/Session/{id}` for one that does not exist | as a page that succeeded (see MOM-022, MOMBRK-001) |
 
 #### Scenario: an unknown chart

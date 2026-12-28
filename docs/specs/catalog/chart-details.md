@@ -37,6 +37,7 @@ left.
 | `/OfficialLeaderboards`, `/OfficialLeaderboards/Players`, `/OfficialLeaderboards/Rankings`, `/PlayerRankings` and `/OfficialLeaderboards/Popularity` | the Official Leaderboards' charts |
 | `/Leaderboards/Rankings`, `/Leaderboards/Challenges` and `/Leaderboards/Numbers/{Number}` | the charts a row opens to, and the chart a Most Tries row names |
 | `/ChartRandomizer` and `/Randomizer/Live/{Slug:guid}` | a drawn chart |
+| `/Tournament/{TournamentId:guid}` and `/Tournament/{TournamentId:guid}/Match/{Slug:guid}` | a chart of the match that is large (see TDRAW-021) |
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the qualifier board's charts |
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the planner's and the session breakdown's charts |
 | `/Admin/Comments` and `/Community/Members` | a reported comment's `Open` |
@@ -54,7 +55,7 @@ pages - except on the pages in the table, and a chart opened again under another
 
 | Page | The mix the dialog shows |
 |---|---|
-| `/ChartRandomizer` and `/Randomizer/Live/{Slug:guid}` | the drawn chart's own mix |
+| `/ChartRandomizer`, `/Randomizer/Live/{Slug:guid}`, `/Tournament/{TournamentId:guid}` and `/Tournament/{TournamentId:guid}/Match/{Slug:guid}` | the drawn chart's own mix |
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the tournament's mix |
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |

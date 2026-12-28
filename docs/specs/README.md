@@ -69,7 +69,13 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SESSION-010 Titles you're working on (removed 2026-12-27): a title in the making is a card with its own way up. Replaced by BUILTON-006.
 - SESSION-011 Titles you earned (removed 2026-12-27): what a session moved stands as cards, the biggest first. Replaced by BUILTON-001.
 - SESSION-012 Highlights, or the scores that mattered (removed 2026-12-27): highlights are a tab of the plays. Replaced by SESSION-017.
+- SPECTATE-007 A tournament's matches are tabs (removed 2026-12-28): they are all on the tournament's own page. Replaced by TDRAW-019.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.
+- TDRAW-001 A tournament takes over the Chart Randomizer (removed 2026-12-28): a tournament has a page of its own. Replaced by TDRAW-017.
+- TDRAW-003 A viewer who is not staff gets no staff tools (removed 2026-12-28): everybody sees the matches, signed in or not. Replaced by TDRAW-017.
+- TDRAW-005 The match list, newest change first (removed 2026-12-28): the matches are cards, and a change moves none of them. Replaced by TDRAW-020.
+- TDRAW-009 Redrawing a match (removed 2026-12-28): a match has its own draw, where some of its cards can be new and the others stay. Replaced by TDRAW-024.
+- TDRAW-013 Full screen (removed 2026-12-28): match mode shows the players nothing but what they need. Replaced by TDRAW-025.
 - THEME-008 A community leaderboard colors each rating against its own members (removed 2026-12-26): the gem beside a rating says how high it is.
 - TOOLDIR-008 The connect dialog for a tool that reads scores (removed 2026-12-26): an invite page says what the tool gets and connects at one press, and a row in the directory asks on the spot. Replaced by TOOLDIR-019.
 - TOOLDIR-012 Review access lists who can read your scores (removed 2026-12-26): the page itself lists them, with nothing to open. Replaced by TOOLDIR-003.

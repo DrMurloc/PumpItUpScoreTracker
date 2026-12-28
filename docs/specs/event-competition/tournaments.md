@@ -9,14 +9,14 @@ claims:
 ## Purpose
 
 A tournament on PIU Scores is either listed - a tournament the maintainer curates, which partner tools read through
-`GET api/tournaments` and which can be highlighted under Compete in the menu - or unlisted, the small kind any signed-in
-player makes from the Chart Randomizer to run a bracket's draws. Whoever makes one is its Head TO, and brings helpers
-in by handing out invite links that make the person who follows one a TO or an Assistant; the Head TO and the
-maintainer manage the staff, the invite links and the Discord channel the tournament's draws are pushed to, from
-Manage tournament on the Chart Randomizer. This spec states who holds a role on a tournament and what each role may
-manage, the invite links and the page they open, the Discord channel setting, the listing the API serves, which
-tournaments are highlighted, and what deleting or merging an account does to a role. Running a tournament's draws -
-matches, presets, protect and veto, Full screen and Push to Discord - has its own spec (see TDRAW-002), as do the
+`GET api/tournaments` and which can be highlighted under Compete in the menu - or unlisted, the small kind any
+signed-in player makes from the Chart Randomizer to run a bracket's draws. Whoever makes one is its Head TO, and
+brings helpers in by handing out invite links that make the person who follows one a TO or an Assistant; the Head TO
+and the maintainer manage the staff, the invite links and the Discord channel the tournament's draws are pushed to,
+from Manage tournament on the Chart Randomizer. This spec states who holds a role on a tournament and what each role
+may manage, the invite links and the page they open, the Discord channel setting, the listing the API serves, which
+tournaments are highlighted, and what deleting or merging an account does to a role. A tournament's page and its
+draws - matches, presets, protect and veto, and Push to Discord - have a spec of their own (see TDRAW-017), as do the
 Chart Randomizer's own controls (see RAND-013), the March of Murlocs boards (see MOM-005) and a tournament's
 qualifiers (see QUAL-019). Discord's behavior is not described here.
 
@@ -113,7 +113,7 @@ follows it, as many times as it is followed, until it expires or is revoked (see
 | Who follows it | The link | What happens |
 |---|---|---|
 | a visitor who has not signed in | any | "Log in to join this tournament" and "Open this invite link again after logging in.", with a Login button to `/Login` carrying no return address (see SIGNIN-008) |
-| a signed-in player | one of a tournament's links, not expired | they take its role as TOURN-001 says, the page says "You're in! This tournament is now available on the randomizer." and opens `/ChartRandomizer?tournament=` with the tournament's id |
+| a signed-in player | one of a tournament's links, not expired | they take its role as TOURN-001 says, the page says "You're in! This tournament is now available on the randomizer." and opens the tournament's page (see TDRAW-017) |
 | a signed-in player | expired, revoked or never made | "This invite link is invalid or has expired" and "Ask the tournament organizer for a fresh link."; no role is granted |
 
 #### Scenario: an expired link
