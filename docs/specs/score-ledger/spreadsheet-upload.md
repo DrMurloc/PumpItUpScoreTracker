@@ -82,8 +82,8 @@ the table's order, with that check's reason, and the rows after it MUST still be
 - **THEN** that row fails with "Could not parse row"
 
 ### Requirement: SHEET-004 Song names the upload corrects
-Before a row's song is matched, its name MUST be corrected as the table says, ignoring capitals, so that spellings
-older script files carry still find their song.
+Before a row's song is matched, its name MUST be corrected as the table says, ignoring capitals, so that the spellings
+script files carry still find their song.
 
 | A `Song` cell that | Is read as |
 |---|---|
@@ -93,11 +93,18 @@ older script files carry still find their song.
 | starts with "Kasou Shinja" and contains "Short" | Kasou Shinja - SHORT CUT - |
 | is "Witch Doctor Num1" | Witch Doctor #1 |
 | ends with "End of a Dream" | Re:End of a Dream |
+| is "Dual Racing" | `Dual Racing <RED vs BLUE>` |
+| contains "Yoropiku Pikuyoro" | Yoropiku Pikuyoro ! |
 
 #### Scenario: an old script file
 - **GIVEN** PlayerFive's file has a row whose Song reads "Witch Doctor Num1"
 - **WHEN** they upload it on a mix that has Witch Doctor #1
 - **THEN** the row is read as a score on Witch Doctor #1
+
+#### Scenario: a title in two scripts
+- **GIVEN** PlayerFive's file has a C2 row whose Song reads "ヨロピク ピクヨロ！", then "Yoropiku Pikuyoro !" on a second line
+- **WHEN** they upload it on Phoenix 2
+- **THEN** the row is read as a score on the 2-player CO-OP of Yoropiku Pikuyoro !
 
 ### Requirement: SHEET-005 A file over 10 MB or one that cannot be read is refused
 A file over 10 MB MUST be refused before it is read, in Import options with "That's {its size}. The most is 10 MB."
