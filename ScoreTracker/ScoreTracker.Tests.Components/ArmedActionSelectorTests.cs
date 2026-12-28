@@ -8,7 +8,6 @@ namespace ScoreTracker.Tests.Components;
 public sealed class ArmedActionSelectorTests : ComponentTestBase
 {
     [Fact]
-    [Trait("Verifies", "TDRAW-013")]
     public void RendersProtectAndVetoOnly()
     {
         var cut = RenderComponent<ArmedActionSelector>();
@@ -27,7 +26,6 @@ public sealed class ArmedActionSelectorTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "TDRAW-013")]
     public void ClickingAnActionRaisesValueChanged()
     {
         ArmedAction? selected = null;

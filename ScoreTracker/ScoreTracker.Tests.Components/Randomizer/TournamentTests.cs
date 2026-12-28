@@ -173,7 +173,7 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Equal(["Quarterfinals #1", "Teams #1"], MatchesOn(page));
         Assert.Equal("Song 20 1 (vetoed)", CardsIn(page, "Teams #1")[0]);
 
-        await page.FindAll(".piu-fold .title").Single(row => row.TextContent == "Pools #1").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".piu-fold .title", row => row.TextContent == "Pools #1");
         Assert.Equal(["Pools #1 (large)", "Quarterfinals #1", "Teams #1"], MatchesOn(page));
         Assert.Equal(("Song 20 1 (vetoed)", 5, 0), (InPlay(page)[0], InPlay(page).Length, OutOfIt(page).Length));
         Assert.Equal("Done 2026-12-28T11:10:00Z", SaysOf(page, "Pools #1"));
@@ -295,7 +295,7 @@ public sealed class TournamentTests : TournamentTestBase
         var page = Open();
         await TurnAsync(page, NewMatch.Name, true);
         await page.Find("#rz-new input").ChangeAsync(new ChangeEventArgs { Value = "Pool C" });
-        await page.FindAll("#rz-new button.title")[^1].ClickAsync(new MouseEventArgs());
+        await PressAsync(page, "#rz-new button.title", row => row.TextContent == "Set it up on the page");
 
         Assert.Equal("go ?on=draw", Steps.Single());
         Assert.Equal(("Match #2", "Pool C", 0), (page.Find(".rz-head h1").TextContent, page.Find(".rz-head .piu-lede").TextContent, page.FindAll(".rz-head .piu-tag").Count));
@@ -310,7 +310,7 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Equal(("Match #2", "Pool C", $"turn {Newest!.Slug}?on=draw"), (Newest.Name, Newest.WhosPlaying, Steps[^1]));
         Assert.Single(page.FindAll(".rz-head .piu-tag"));
 
-        await page.Find(".rz-back").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-back");
         Assert.Equal(("Match #2 (large)", $"leave {Newest.Slug}", "Match #2 is ready"), (MatchesOn(page)[0], Steps[^1], Said.Single()));
     }
 
@@ -322,7 +322,7 @@ public sealed class TournamentTests : TournamentTestBase
         var page = Open("?on=draw");
         Assert.Equal(3, page.FindAll(".rz-line > [data-down]").Count);
 
-        await page.Find(".rz-back").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-back");
 
         Assert.Equal(("No matches yet", "leave ", 0, 0), (page.Find(".rz-none").TextContent, Steps.Single(), Sent.Count, Said.Length));
     }
@@ -337,7 +337,7 @@ public sealed class TournamentTests : TournamentTestBase
         var page = Open(At(match));
         await TurnAsync(page, EditMatch.Name, true);
         await WriteAsync(page, 0, "  ");
-        await page.FindAll("#rz-edit .foot button").Last().ClickAsync(new MouseEventArgs());
+        await PressAsync(page, "#rz-edit .foot button", button => button.TextContent.Trim() == "Save");
         Assert.Contains("Give it a name.", page.Find("#rz-edit").TextContent);
         Assert.Empty(Sent);
 
@@ -347,7 +347,7 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Equal("  Grand Final  ", page.FindAll("#rz-edit input")[0].GetAttribute("value"));
 
         await WriteAsync(page, 1, "PlayerTwo vs PlayerThree");
-        await page.FindAll("#rz-edit .foot button").Last().ClickAsync(new MouseEventArgs());
+        await PressAsync(page, "#rz-edit .foot button", button => button.TextContent.Trim() == "Save");
         Assert.Equal(("Grand Final", "PlayerTwo vs PlayerThree", match.Slug, match.UpdatedAt), (Now(match).Name, Now(match).WhosPlaying, Now(match).Slug, Now(match).UpdatedAt));
         page.WaitForAssertion(() => Assert.Equal("Grand Final (large)", MatchesOn(page)[0]));
     }
@@ -435,7 +435,7 @@ public sealed class TournamentTests : TournamentTestBase
         var match = AMatch("Quarterfinals #1", who: "PlayerTwo vs PlayerThree", marks: [(1, DrawCardState.Vetoed)]);
         var (page, watcher) = (Open(At(match)), Open(At(match)));
 
-        await page.FindAll(".rz-bar [role=menuitem]").Single(row => row.TextContent.Trim() == "Change the draw").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-bar [role=menuitem]", row => row.TextContent.Trim() == "Change the draw");
         Assert.Equal(($"go {match.Slug}?on=draw", MixEnum.Phoenix2), (Steps.Single(), page.FindComponent<TheDraw>().Instance.Opens.Mix));
         Assert.Equal(("Quarterfinals #1", "LIVE", "PlayerTwo vs PlayerThree"), (page.Find(".rz-head h1").TextContent, page.Find(".rz-head .piu-tag").TextContent.Trim(), page.Find(".rz-head .piu-lede").TextContent));
         Assert.Equal(Finals.Split(", "), CardsOn(page));
@@ -445,7 +445,7 @@ public sealed class TournamentTests : TournamentTestBase
         await OpenMenuAsync(page, 0, "Take out");
         watcher.WaitForAssertion(() => Assert.Equal(["Song 20 2 (vetoed)", "Song 20 3", "Tune 21 1", "Tune 21 2"], InPlay(watcher)));
 
-        await page.Find(".rz-back").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-back");
         Assert.Equal(("Quarterfinals #1 (large)", $"leave {match.Slug}"), (MatchesOn(page)[0], Steps[^1]));
         Assert.DoesNotContain(Said, words => words.EndsWith("is ready"));
     }
@@ -489,7 +489,7 @@ public sealed class TournamentTests : TournamentTestBase
         page.WaitForAssertion(() => Assert.Equal("Semifinals #1", page.Find(".rz-head h1").TextContent));
         Assert.True(page.Find(".rz-go > button").HasAttribute("aria-disabled"));
 
-        await page.Find(".rz-back").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-back");
         Assert.DoesNotContain(Said, words => words.EndsWith("is ready"));
     }
 
@@ -503,10 +503,10 @@ public sealed class TournamentTests : TournamentTestBase
         var page = Open($"{At(match)}?on=draw");
         Assert.Equal(5, page.FindComponent<TheDraw>().Instance.Lies.Draw.Plan.Buckets.Single().Cards);
         await OpenMenuAsync(page, 0, "Take out");
-        await page.Find(".rz-back").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-back");
 
-        await page.FindAll(".rz-bar [role=menuitem]").Single(row => row.TextContent.Trim() == "Change the draw").ClickAsync(new MouseEventArgs());
-        await page.Find(".rz-go > button").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".rz-bar [role=menuitem]", row => row.TextContent.Trim() == "Change the draw");
+        await PressAsync(page, ".rz-go > button");
 
         Assert.Equal(Finals.Split(", "), CardsOn(page));
         page.WaitForAssertion(() => Assert.Equal(Finals.Split(", "), NamesOf(Now(match))));
@@ -532,7 +532,7 @@ public sealed class TournamentTests : TournamentTestBase
 
         await ElsewhereAsync(match, now => now with { DoneAt = Clock.Now.AddHours(-1) });
         page.WaitForAssertion(() => Assert.Equal(["Pools #1", "Teams #1"], DoneOn(page)));
-        await page.FindAll(".piu-fold .title")[1].ClickAsync(new MouseEventArgs());
+        await PressAsync(page, ".piu-fold .title", row => row.TextContent == "Teams #1");
         await PressInTheBarAsync(page, "Restore");
         page.WaitForAssertion(() => Assert.Equal(["Teams #1 (large)"], MatchesOn(page)));
         Assert.Equal((null, Clock.Now), (Now(match).DoneAt, Now(match).UpdatedAt));
@@ -550,7 +550,7 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Empty(Sent);
 
         await TurnAsync(page, EditMatch.Name, true);
-        await page.Find("#rz-edit [data-yes]").ClickAsync(new MouseEventArgs());
+        await PressAsync(page, "#rz-edit [data-yes]");
         Assert.False(IsThere(match));
         page.WaitForAssertion(() => Assert.Equal((0, "leave ", "Pools #2 is deleted"), (MatchesOn(page).Length, Steps[0], Said.Single())));
         link.WaitForAssertion(() => Assert.Equal("No matches yet", link.Find(".rz-none").TextContent));
@@ -725,7 +725,7 @@ public sealed class TournamentTests : TournamentTestBase
 
     private string[] NamesOf(DrawDto match) => match.Cards.Select(card => Charts.NameOf(card.ChartId)).ToArray();
 
-    private static Task WriteAsync(IRenderedFragment page, int field, string text) => page.FindAll("#rz-edit input")[field].ChangeAsync(new ChangeEventArgs { Value = text });
+    private static Task WriteAsync(IRenderedFragment page, int field, string text) => page.InvokeAsync(() => page.FindAll("#rz-edit input")[field].ChangeAsync(new ChangeEventArgs { Value = text }));
 }
 
 internal static class Waits

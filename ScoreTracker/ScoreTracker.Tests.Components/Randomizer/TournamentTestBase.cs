@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AngleSharp.Dom;
 using Bunit;
 using MediatR;
 using Microsoft.AspNetCore.Components.Web;
@@ -145,17 +146,31 @@ public abstract class TournamentTestBase : RandomizerTestBase
     protected static string[] CardsIn(IRenderedFragment page, string match) => page.FindAll(".rz-one").Single(one => one.QuerySelector(".rz-name")!.TextContent == match).QuerySelectorAll(".piu-drawn")
         .Select(card => card.QuerySelector(".song")!.TextContent + (card.GetAttribute("data-fate") is { } fate ? $" ({fate})" : "")).ToArray();
 
-    protected Task PressTheMatchAsync(IRenderedFragment page, string match) =>
-        page.FindAll(".rz-one").Single(one => one.QuerySelector(".rz-name")!.TextContent == match).QuerySelector(".rz-open")!.ClickAsync(new MouseEventArgs());
+    protected static Task PressAsync(IRenderedFragment page, string what, Func<IElement, bool>? which = null) =>
+        page.InvokeAsync(() => page.FindAll(what).First(which ?? (_ => true)).ClickAsync(new MouseEventArgs()));
 
-    protected Task PressInTheBarAsync(IRenderedFragment page, string words) => page.FindAll(".rz-bar button").First(button => button.TextContent.Trim() == words).ClickAsync(new MouseEventArgs());
+    protected static Task PressTheMatchAsync(IRenderedFragment page, string match) => PressAsync(page, ".rz-one .rz-open", one => one.QuerySelector(".rz-name")!.TextContent == match);
+
+    protected static Task PressInTheBarAsync(IRenderedFragment page, string words) => PressAsync(page, ".rz-bar button", button => button.TextContent.Trim() == words);
+
+    protected new Task PressInTheMatchAsync(IRenderedFragment page, string words) => page.InvokeAsync(() => base.PressInTheMatchAsync(page, words));
+
+    protected new Task PickAsync(IRenderedFragment page, string mode) => page.InvokeAsync(() => base.PickAsync(page, mode));
+
+    protected new Task OpenMenuAsync(IRenderedFragment page, int card, string act) => page.InvokeAsync(() => base.OpenMenuAsync(page, card, act));
+
+    protected new Task DrawAsync(IRenderedFragment page) => page.InvokeAsync(() => base.DrawAsync(page));
+
+    protected new Task StrokeAsync(IRenderedFragment page, string levels) => page.InvokeAsync(() => base.StrokeAsync(page, levels));
+
+    protected new Task TurnAsync(IRenderedFragment page, string dialog, bool isOpen) => page.InvokeAsync(() => base.TurnAsync(page, dialog, isOpen));
 
     protected static bool OffersInTheBar(IRenderedFragment page, string words) => page.FindAll(".rz-bar button").Any(button => button.TextContent.Trim() == words);
 
     protected async Task PickARoundAsync(IRenderedFragment page, string round)
     {
         await TurnAsync(page, NewMatch.Name, true);
-        await page.FindAll($"#{NewMatch.Name} button.title").First(row => row.TextContent == round).ClickAsync(new MouseEventArgs());
+        await PressAsync(page, $"#{NewMatch.Name} button.title", row => row.TextContent == round);
     }
 
     protected async Task UndoAsync()
