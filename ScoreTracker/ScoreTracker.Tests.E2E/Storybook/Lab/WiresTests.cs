@@ -41,7 +41,7 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
         await WithoutALineAstrayAsync("a row opens", async () => { await Title("two").ClickAsync(); await Expect(Box("about-two")).ToBeVisibleAsync(); });
         await WithoutALineAstrayAsync("the words get longer", async () => { await PressAsync("words"); await Expect(Title("two")).ToContainTextAsync("every mix"); });
-        await WithoutALineAstrayAsync("a row asks", async () => { await Connect.ClickAsync(); await Expect(Button("Not now")).ToBeVisibleAsync(); await StillAsync(Box("row-asks")); });
+        await WithoutALineAstrayAsync("a row asks", async () => { await Connect.ClickAsync(); await Expect(Button("Not now")).ToBeVisibleAsync(); await StillAsync(Box("row-asks")); await Page.WaitForTimeoutAsync(600); });
         await WithoutALineAstrayAsync("a phone is folded", () => WidthAsync(390));
         await WithoutALineAstrayAsync("it's opened", () => WidthAsync(750));
         await WithoutALineAstrayAsync("a row comes", async () => { await PressAsync("seven"); await Expect(Wire("seven")).ToHaveCountAsync(1); });
