@@ -150,6 +150,7 @@ MUST be sent straight to its return address, or to the home page when there is n
 |---|---|
 | `/CommunityTools` | `/CommunityTools` |
 | `/CommunityTools/Invite/{code}`, from its "Sign in to continue" button only: the page itself opens for anyone (see TOOLDIR-014) | that invite's address |
+| `/ChartRandomizer`, from "Save as preset" (see PRESET-001) | the link that holds the visitor's draw (see RAND-028), without its cards where it would be longer than 1,000 letters |
 | `/Developers` | `/Developers` |
 | a tool's console (`/Developers/{toolId}` and the pages under it) | the console page the visitor opened |
 | any page, from a row of the search that says "Sign in" (see SEARCH-026) | the page the row names |
@@ -158,7 +159,7 @@ MUST be sent straight to its return address, or to the home page when there is n
 
 | Return address | Kept |
 |---|---|
-| a path on PIU Scores, starting with a single `/` | yes, with its query string |
+| a path on PIU Scores, starting with a single `/` | yes, with its query string and what stands behind a `#` |
 | a full address, a path starting `//` or `/\`, or anything not starting with `/` | no |
 | anything carrying a control character | no |
 | `/Login`, `/Welcome`, `/PiuGameLogin`, `/Setup` or a path under one of them, letter case ignored | no |

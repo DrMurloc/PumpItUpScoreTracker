@@ -3,18 +3,18 @@ prefix: RAND
 claims:
   routes: [/ChartRandomizer]
 ---
-# Chart Randomizer - say which charts, draw them, and change the draw card by card
+# Chart Randomizer - say which charts, draw them, then protect and veto
 
 ## Purpose
 
 `/ChartRandomizer` draws random charts for a set, a draft or a practice session. A player says which charts they want,
 with a stroke over a map of levels or with a filter, and how many, and gets them as cards in the order they're played.
 A draw can have several buckets, each with a number and charts of its own, and any single card can be swapped, kept,
-taken out or added by hand. Anyone can draw without signing in; a signed-in player keeps one draw on their account,
-with the plan it was dealt from and a spectate link. How a plan's cards are dealt (see DRAWPLAN-001), what a filter
-can ask (see PQL-001), presets (see PRESET-001), the live page a spectate link opens (see SPECTATE-001) and a
-tournament's matches (see TDRAW-002) each have their own spec; this one covers the page, its draw and what a player
-keeps.
+taken out or added by hand. In match mode two players protect and veto what was drawn, and nothing else is on the
+page. Anyone can draw without signing in; a signed-in player keeps one draw on their account, with the plan it was
+dealt from and a spectate link. How a plan's cards are dealt (see DRAWPLAN-001), what a filter can ask (see PQL-001),
+presets (see PRESET-001), the live page a spectate link opens (see SPECTATE-001) and a tournament's matches (see
+TDRAW-002) each have their own spec; this one covers the page, its draw and what a player keeps.
 
 ## Requirements
 
@@ -32,7 +32,8 @@ player MUST NOT count for them (see PQL-009), and the field MUST say that it nee
 ### Requirement: RAND-018 The page is always on the mix in view
 `/ChartRandomizer` MUST draw on the mix in view (see CURMIX-005), and the levels, the numbers and the cards on it MUST
 all be that mix's. What a player has kept on another mix MUST NOT show before that mix is in view, and opening the
-page MUST leave it as it is: their draw, and settings remembered from before (see RAND-004, RAND-019).
+page MUST leave it as it is: their draw, settings remembered from before, and their presets (see RAND-004, RAND-019,
+PRESET-003).
 
 #### Scenario: a draw from another mix
 - **GIVEN** PlayerOne's draw holds three Rise cards from S20 to S22, and their mix in view is Phoenix 2 now
@@ -73,7 +74,7 @@ says.
 |---|---|
 | they press Draw | the cards that were dealt take the place of the old ones in the same draw, on the mix in view, and its spectate link stays the same (see SPECTATE-001) |
 | they add, swap, keep, take out or move a card, change one of the plan's rules or take a step back | the change is kept at once |
-| they protect or veto a card, or take that back | the change is kept at once |
+| they start a match, mark a card, clear vetoes or restore a chart | the change is kept at once, the match's name and who is playing with it |
 | they open `/ChartRandomizer` again with the draw's mix in view, on any device signed in to the account | the draw comes back with its cards, their order and their marks |
 | they open it with another mix in view, or at an address that holds somebody else's draw | their own stays as it is until they change what lies there, which is their draw from then on |
 | they copy the link to what lies there, and it isn't kept yet (see RAND-019) | it's their draw now, so that the link shows it |
@@ -296,26 +297,33 @@ press on it MUST do nothing. Draw pressed twice within that time MUST deal once.
 - **THEN** three new cards are dealt, once
 
 ### Requirement: RAND-006 Cards keep their number and place when marked
-Every card MUST show its difficulty, its song name and its number in the draw, and in Comfortable and Compact its
-jacket too. A card MUST be in one of the three states in the table, and protecting, vetoing or undoing a card MUST
-NOT move any card or change any number.
+In match mode one of two choices MUST be on, Protect when a match starts, or Veto, and a press on a card MUST give it
+that mark, whatever mark it had. A press on a card that has the mark already MUST take it back, and a card that was
+protected before it was vetoed MUST be protected again. The arrow MUST take back the last of these presses, then the
+one before it, a clearing and a restoring (see RAND-031) among them. No mark MUST move a card or change a number. The
+signs are those of every drawn chart (see GAMELIB-033).
 
-| State | A Comfortable or Compact card | A Table row |
+| Mark | The card | Read aloud |
 |---|---|---|
-| none | the plain card | the plain row |
-| protected | a border and glow in the mix's color, and "Held" on the card | the song name in the mix's color, and "Held" |
-| vetoed | a red border, the jacket greyed, the song name struck through, and "Vetoed" on the card | the song name struck through, and "Vetoed" |
+| none | as it is | its song and its level |
+| protected | a green line around it, and a shield at its top right | "Protected" as well |
+| vetoed | grey, and a cross at its top right | "Vetoed" as well |
 
 #### Scenario: vetoing the third card
-- **GIVEN** a draw of five cards, none marked
-- **WHEN** PlayerSix vetoes card 3
-- **THEN** card 3 stays third, numbered 3, and reads "Vetoed"
-- **AND** cards 4 and 5 keep their numbers
+- **GIVEN** a match over five cards, none marked, with Veto on
+- **WHEN** PlayerSix presses the third card
+- **THEN** it turns grey with a cross, and is still the third card
+- **AND** the other four lie as they did
+
+#### Scenario: a veto that's taken back
+- **GIVEN** Chimera D22 was protected and then vetoed, and Veto is on
+- **WHEN** PlayerSix presses Chimera
+- **THEN** it is protected again
 
 ### Requirement: RAND-007 Compact and Table
 The page MUST show the cards in one of two sizes, Compact unless the player has chosen Table. A signed-in player's
 choice MUST be remembered for the page (`Density__ChartRandomizer`), and a Comfortable one from before MUST count as
-Compact; a visitor's MUST NOT be remembered.
+Compact; a visitor's MUST NOT be remembered. The draw and its match MUST be shown in the same size.
 
 | Size | How a card looks |
 |---|---|
@@ -327,16 +335,59 @@ Compact; a visitor's MUST NOT be remembered.
 - **WHEN** they raise the number to 12 and draw
 - **THEN** the pictures are smaller, and all twelve are in sight
 
-### Requirement: RAND-008 Clear vetoed removes the vetoed cards and renumbers the rest
-While at least one card is vetoed, the page MUST offer "Clear vetoed" with the number of vetoed cards beside it.
-Clear vetoed MUST remove every vetoed card and renumber the remaining cards from 1, keeping their order and their
-marks.
+### Requirement: RAND-030 A match shows the players the one thing to do
+"Start a match" - in the page's menu, and on a desktop beside the title once the draw has five cards - MUST ask for
+the event and round, a first player and a second player, all of which can stay empty, and MUST then lay out the draw
+in match mode: the match's name, or "Match", who is playing, "Protect a chart" or "Veto a chart" in large letters, the
+cards, and what the players need for marking them. Match mode MUST take the whole screen (see NAV-016), with nothing
+else on it but the two sizes (see RAND-007) and the way out, "Back to the draw", and MUST NOT say whose turn it is or
+how many marks are left. It MUST be a step of its own in the browser: Back leaves it, and a page that's loaded again
+is in match mode still when the draw is kept. While the match lasts (see RAND-032) the page MUST offer "Back to the
+match".
 
-#### Scenario: clearing two vetoes
-- **GIVEN** a draw of five cards with cards 2 and 4 vetoed and card 5 protected
-- **WHEN** PlayerEight presses "Clear vetoed (2)"
-- **THEN** three cards remain, numbered 1 to 3: the old cards 1, 3 and 5
-- **AND** card 3 is still "Held"
+#### Scenario: a quarterfinal
+- **GIVEN** PlayerOne has drawn seven cards on their laptop
+- **WHEN** they press Start a match, type "Friday Bracket, Quarterfinal 2", "PlayerTwo" and "PlayerThree", and press Start
+- **THEN** the page is headed "Friday Bracket, Quarterfinal 2" and "PlayerTwo vs PlayerThree", over "Protect a chart"
+- **AND** the filter, the map, the buckets and Draw are gone
+
+#### Scenario: out and in again
+- **GIVEN** PlayerOne is in match mode, with one chart vetoed
+- **WHEN** they press Back in their browser and then "Back to the match"
+- **THEN** match mode is there again, with the same chart vetoed
+
+### Requirement: RAND-031 Clear vetoes puts the vetoed charts in a list
+Clear vetoes MUST take every vetoed card out of the field and name it in a list under the field, headed "Vetoed"; the
+others close up in their order, and with no vetoed card in the field it MUST NOT be pressable. A press on a chart in
+the list MUST restore it: it's back in its place, without the veto. The draw MUST keep every card, cleared or not.
+When every card is in the list, the field MUST say "Every chart is vetoed".
+
+#### Scenario: thirteen cards, four of them vetoed
+- **GIVEN** a match over 13 cards, of which four are vetoed and two protected
+- **WHEN** PlayerSix presses Clear vetoes
+- **THEN** nine cards are in the field, and the four stand under "Vetoed"
+- **AND** the two protected ones still are
+
+#### Scenario: one of them comes back
+- **GIVEN** the second and the fifth card of a match were vetoed and cleared
+- **WHEN** PlayerSix presses the second one under "Vetoed"
+- **THEN** it's the second card again, and not vetoed
+
+### Requirement: RAND-032 A match lasts as long as its draw
+The marks, the match's name and who is playing MUST last until the whole draw is dealt anew, or until "Start another
+match" begins one over the same cards. A card that's swapped, added or taken out, or a single bucket that's dealt
+again, MUST NOT end the match: a new card comes without a mark. The arrow that brings back a draw (see RAND-027) MUST
+bring back its match, with its marks.
+
+#### Scenario: a Draw by mistake
+- **GIVEN** PlayerOne's match has two protected and two vetoed charts, and they are back at the draw
+- **WHEN** they press Draw, which deals seven new cards, and then the arrow
+- **THEN** the first seven cards lie there again, and "Back to the match" shows the four marks
+
+#### Scenario: a card nobody can play
+- **GIVEN** PlayerOne's match has one protected chart, and another chart turns out to be locked on their machine
+- **WHEN** they go back to the draw and swap that one
+- **THEN** the match goes on, with the new chart unmarked and the protected one still protected
 
 ### Requirement: RAND-012 Only a tournament's staff and the maintainer change a match's cards
 Protecting, vetoing, clearing vetoed cards, adding a chart and every other change to the cards of a tournament's match
@@ -383,13 +434,14 @@ data (see PURGE-004), and the matches of a tournament they ran MUST NOT be delet
 
 ### Requirement: RAND-016 On a phone the page docks its actions
 Below 960 pixels wide, and on a tablet held upright, `/ChartRandomizer` MUST dock its controls in the bar above the
-bottom nav (see NAV-016), as the table says, and Draw MUST be in it whatever else is open. On a phone held on its side
-the controls MUST stand beside the cards.
+bottom nav (see NAV-016), as the table says, and Draw MUST be in it whatever else is open but match mode. On a phone
+held on its side the controls MUST stand beside the cards.
 
 | The draw | The bar holds |
 |---|---|
 | one bucket | its filter, one row of bars for its levels, which folds away with every Draw, and under them the arrow back, the number of cards and Draw |
 | several buckets | the arrow back and Draw; a press on a bucket's row brings up that bucket's filter, the whole map and its number |
+| in match mode | the arrow back, Protect or Veto, and Clear vetoes |
 
 #### Scenario: a draw on a phone
 - **GIVEN** a visitor has a screen 390 pixels wide

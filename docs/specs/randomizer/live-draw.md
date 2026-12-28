@@ -10,9 +10,9 @@ claims:
 A draw the Chart Randomizer keeps has a spectate link: a signed-in player's own draw (see RAND-004) and each match a
 tournament's staff draw (see TDRAW-004); a visitor who is not signed in draws on the page alone and gets none (see
 RAND-001). The link opens `/Randomizer/Live/{Slug:guid}`, a read-only page that anyone holding the link can open
-without signing in, so a venue screen, a stream or the players waiting their turn can watch the cards as staff draw,
-protect and veto them. Each change shows on the page as it happens, and a tournament's matches appear as tabs.
-Drawing, protecting and vetoing are the Chart Randomizer's own (see RAND-022, RAND-006), copying the link is its
+without signing in, so a venue screen, a stream or the players waiting their turn can watch the cards as they are
+drawn, protected and vetoed. Each change shows on the page as it happens, and a tournament's matches appear as tabs.
+Drawing, protecting and vetoing are the Chart Randomizer's own (see RAND-022, RAND-030), copying the link is its
 menu's (see RAND-028), and the Push to Discord card that carries the link is the tournament draws spec's (see
 TDRAW-015).
 
@@ -25,7 +25,7 @@ never changed after, so the same link MUST follow the draw through every change 
 | The draw | Its spectate link |
 |---|---|
 | A player's own draw | one link for the player's one draw: every new draw they make, on any mix, replaces the cards under the same link |
-| A tournament match | one link per match, made when the match is created; a redraw, a card change, `Clear vetoed`, an added chart and a rename all keep it |
+| A tournament match | one link per match, made when the match is created; a redraw, a card change, clearing its vetoes, an added chart and a rename all keep it |
 | A deleted tournament match | its link no longer finds a draw (see SPECTATE-008) |
 | A player's own draw when their account is purged | deleted with the account (see RAND-014), so its link no longer finds a draw |
 
@@ -41,7 +41,7 @@ never changed after, so the same link MUST follow the draw through every change 
 
 ### Requirement: SPECTATE-002 Anyone with the link watches, and nobody changes the draw from it
 The page MUST open for anyone holding the link, signed in or not, and MUST NOT offer any way to change the draw: no
-protect, veto, undo, redraw, add or delete.
+protect, veto, undo, draw, swap, add or delete.
 
 #### Scenario: a visitor who is not signed in
 - **GIVEN** a visitor who is not signed in has the spectate link of a match
@@ -50,15 +50,16 @@ protect, veto, undo, redraw, add or delete.
 - **AND** the page has no control that changes a card
 
 ### Requirement: SPECTATE-003 The page's header
-The page MUST open with a heading, a `LIVE` badge beside it and a count line under it, and MUST show the legend
-`Held` and `Vetoed` at the end of the count line, its `<N>` counting the cards the page shows (see SPECTATE-004).
+The page MUST open with a heading, a `LIVE` badge beside it, a count line under it whose `<N>` counts the cards the
+page shows (see SPECTATE-004), and who is playing where somebody has said so.
 
 | Part | What it reads |
 |---|---|
 | Heading, a tournament match | the tournament's name, or `Live Draw` when the tournament's name cannot be read |
-| Heading, a player's own draw | `Live Draw` |
+| Heading, a player's own draw | the name of its match (see RAND-030), or `Live Draw` when there is no match or it has no name |
 | Count line, a tournament match | the match's name · the draw's mix · `<N> cards` |
 | Count line, a player's own draw | the draw's mix · `<N> cards` |
+| Who is playing | the players' names, as they were typed: "PlayerTwo vs PlayerThree" |
 
 #### Scenario: a match's header
 - **GIVEN** the tournament "Example Cup" has a match "Grand Final" holding five Phoenix 2 cards
@@ -67,21 +68,21 @@ The page MUST open with a heading, a `LIVE` badge beside it and a count line und
 - **AND** the count line reads "Grand Final · Phoenix 2 · 5 cards"
 
 ### Requirement: SPECTATE-004 The cards, in draw order, with their state in place
-The page MUST show the draw's cards as compact tiles in draw order, each with its song's jacket, its draw number, its
-difficulty bubble and its song's name, a held card wearing the `Held` chip and a vetoed card the `Vetoed` chip in its
-own place; a card whose chart is not in the draw's mix MUST be left out. Each tile's tooltip MUST read the song's name
-and the chart's difficulty, followed by " — Held" or " — Vetoed" for a card in that state.
+The page MUST show the draw's cards as match mode shows them in Compact (see RAND-006, RAND-007), in the order of play
+and as large as the screen holds all of them, each with its level, its song's name and its mark in its own place.
+Vetoed charts that were cleared MUST stand under the others, named after "Vetoed" (see RAND-031). A card whose chart
+is not in the draw's mix MUST be left out.
 
 | Case | What the page shows |
 |---|---|
-| The draw is still loading | six empty placeholder tiles |
+| The draw is still loading | six empty places in the shape of cards |
 | The draw holds no cards | "No cards drawn yet — hang tight." |
 
 #### Scenario: a veto stays in place
-- **GIVEN** a match's cards are numbered 1 to 5 and card 4 has been vetoed
+- **GIVEN** a match has five cards, and the fourth has been vetoed
 - **WHEN** a visitor opens the match's spectate link
-- **THEN** card 4 is still fourth, wearing the `Vetoed` chip
-- **AND** cards 1, 2, 3 and 5 show no chip
+- **THEN** the fourth card is still fourth, grey with a cross
+- **AND** the other four have no sign on them
 
 ### Requirement: SPECTATE-005 A card opens the chart details dialog
 Tapping a card MUST open the chart details dialog on that card's chart (see DETAILS-001), shown on the chart's own mix
@@ -98,16 +99,17 @@ Each change in the table MUST show on an open page without the spectator reloadi
 | A change to the draw being watched | What the page shows next |
 |---|---|
 | A new draw on a player's own draw, or a redraw of a match | the new cards |
-| A card protected, vetoed or set back | the card's new state, in its place |
-| `Clear vetoed` | the vetoed cards gone and the rest renumbered |
-| A chart added | the new card, numbered last |
+| A card protected or vetoed, or its mark taken back | the card's new state, in its place |
+| Vetoes cleared, or one of the charts restored | the vetoed charts under the others; the restored one back in its place |
+| A card swapped, added, taken out or moved | the cards as they lie now |
+| A match started or ended on a player's own draw | the new heading and who is playing |
 | A match renamed | the new name in the count line and its tab |
 | The match deleted | SPECTATE-008 |
 
 #### Scenario: staff veto a card
 - **GIVEN** a visitor has the spectate page of the match "Round 2" open
 - **WHEN** a staff member vetoes card 3 on the randomizer
-- **THEN** card 3 wears the `Vetoed` chip on the visitor's page without a reload
+- **THEN** card 3 turns grey with a cross on the visitor's page without a reload
 
 ### Requirement: SPECTATE-007 A tournament's matches are tabs
 When the match's tournament has more than one match, the page MUST show a tab for each, named for its match, most
@@ -144,9 +146,9 @@ when there is none.
 - **THEN** the page shows "This draw doesn't exist"
 
 ### Requirement: SPECTATE-010 The page's words are in the reader's language
-Every word the page writes - the `LIVE` badge, `Live Draw`, `<N> cards`, `Held`, `Vetoed`, the tooltips' state and the
-empty and missing-draw messages - MUST read in the reader's language (see LANG-002); tournament, match, song and mix
-names MUST read as written.
+Every word the page writes - the `LIVE` badge, `Live Draw`, `<N> cards`, "Vetoed", the marks as a screen reader says
+them and the empty and missing-draw messages - MUST read in the reader's language (see LANG-002); tournament, match,
+player, song and mix names MUST read as written.
 
 #### Scenario: a Spanish reader
 - **GIVEN** a visitor reads the site in Spanish, and a match holds five cards
