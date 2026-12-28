@@ -44,14 +44,14 @@ public sealed class BoardsEntered
             where held.Length > 0
             group (int)place.NewValue!.Value by (Board: board, Chart: chart, At: held.Max(kept => kept.At))
             into taken
-            select new WeeklyPlace(taken.Key.Board, taken.Key.At, BestIn(taken.Key.At, taken.Key.Chart, skyline.PlaysOn(taken.Key.Chart)), taken.Last())).ToArray();
+            select new WeeklyPlace(taken.Key.Board, taken.Key.At, BestIn(taken.Key.At, taken.Key.Chart, skyline.PlaysOn(taken.Key.Chart), taken.Key.Board.Score), taken.Last())).ToArray();
         _daily = (from board in boards.DailySteps
             where skyline.Charts.ContainsKey(board.ChartId)
             let chart = skyline.Charts[board.ChartId]
             let plays = skyline.PlaysOn(chart).Where(kept => PlayDay.Of(kept.Play.OccurredAt) == board.Day).ToArray()
             where plays.Length > 0
             let at = plays.Max(kept => kept.At)
-            select new DailyPlace(board, at, BestIn(at, chart, plays))).ToArray();
+            select new DailyPlace(board, at, BestIn(at, chart, plays, board.Score))).ToArray();
     }
 
     public IReadOnlyList<WeeklyPlace> WeeklyOf(SkylineSession session) => _weekly.Where(place => place.At == session.At)
@@ -74,5 +74,6 @@ public sealed class BoardsEntered
 
     private static int ChartsIn(IEnumerable<WeeklyPlace> places) => places.DistinctBy(place => place.Board.ChartId).Count();
 
-    private static SessionPlay BestIn(int session, Chart chart, IEnumerable<KeptPlay> plays) => new(0, plays.Where(kept => kept.At == session).MaxBy(kept => kept.Play.Score ?? 0)!.Play, chart);
+    private static SessionPlay BestIn(int session, Chart chart, IEnumerable<KeptPlay> plays, int entered) =>
+        new(0, plays.Where(kept => kept.At == session).OrderByDescending(kept => kept.Play.Score <= entered).ThenByDescending(kept => kept.Play.Score).First().Play, chart);
 }

@@ -86,6 +86,18 @@ public sealed class BoardsEnteredTests : BuiltOnTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BUILTON-021")]
+    public void AChartsScoreIsTheOneThatEnteredAndNotABetterOneFromAnotherWeek()
+    {
+        SomebodyWhoPlaysBoth();
+        var chart = Chart(D, 20, "Over two weeks");
+        Nights.Night(Monday, Again(chart).Scoring(971_000).On(Monday, Monday.AddDays(-3)), Again(chart).Scoring(955_000).On(Monday, Monday), Again(chart).Scoring(960_000).On(Monday, Monday.AddMinutes(10)));
+        Nights.Placed(chart, Monday.AddHours(1), 2, score: 960_000);
+
+        Assert.Equal(960_000, Assert.Single(Assert.IsType<BuiltWeekly>(Assert.Single(Read().Cards)).BestFirst).Best.Play.Score);
+    }
+
+    [Fact]
     [Trait("Verifies", "BUILTON-022")]
     [Trait("Verifies", "HILITE-018")]
     public void APlaceBelongsToTheNewestSessionThatHeldAPlayOfTheChartWhenItWasTaken()

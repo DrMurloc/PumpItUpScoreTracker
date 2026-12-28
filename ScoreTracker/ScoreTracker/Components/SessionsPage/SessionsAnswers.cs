@@ -43,7 +43,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
     public static async Task<SessionsAnswers?> ReadAsync(Guid player, Guid? linked, MixEnum inView, User? reader, DateTimeOffset now, IMediator mediator, FeatureGate features)
     {
         var whose = mediator.Send(new GetUserByIdQuery(player));
-        var settings = mediator.Send(new GetUserUiSettingsQuery(player));
+        var settings = SettingsAsync(player, mediator);
         var skyline = await FindAsync(player, linked, inView, settings, mediator);
         if (await whose is not { } user || !user.IsPublic && reader?.Id != user.Id) return null;
 
@@ -78,7 +78,19 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     public WhatItBuiltOn BuiltOnIn(SkylineSession session) => new(Skyline, session, SessionPlays.Of(Skyline, session, [], PhoenixBests));
 
-    private static bool MayBeOffered(IDictionary<string, string>? settings) => !HardmodeOptIn.IsOn(settings) && settings?.ContainsKey(HardmodeOffer.DismissedKey) != true;
+    private static bool MayBeOffered(IDictionary<string, string>? settings) => settings != null && !HardmodeOptIn.IsOn(settings) && !settings.ContainsKey(HardmodeOffer.DismissedKey);
+
+    private static async Task<IDictionary<string, string>?> SettingsAsync(Guid player, IMediator mediator)
+    {
+        try
+        {
+            return await mediator.Send(new GetUserUiSettingsQuery(player));
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
 
     private async Task<bool> JustCameInAsync(SkylineSession session, DateTimeOffset now, IMediator mediator) =>
         (await mediator.Send(new GetScoreSessionsQuery(Player.Id))).Any(stored => session.StoredIds.Contains(stored.Id) && !stored.IsAwaitingClose && now - stored.LastActivityAt < ScoreBatchPolicy.WorkExpectedWithin);
@@ -86,7 +98,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
     private static async Task<IReadOnlyDictionary<Guid, int>> PhoenixBestsAsync(Guid player, MixEnum mix, IMediator mediator) => mix != MixEnum.Phoenix2 ? NoScores
         : (await mediator.Send(new GetPhoenixRecordsQuery(player, MixEnum.Phoenix))).Where(best => best is { IsBroken: false, Score: not null }).GroupBy(best => best.ChartId).ToDictionary(chart => chart.Key, chart => chart.Max(best => (int)best.Score!.Value));
 
-    private static async Task<PlayerSkyline> FindAsync(Guid player, Guid? linked, MixEnum inView, Task<IDictionary<string, string>> settings, IMediator mediator)
+    private static async Task<PlayerSkyline> FindAsync(Guid player, Guid? linked, MixEnum inView, Task<IDictionary<string, string>?> settings, IMediator mediator)
     {
         var holding = linked is { } id ? (await mediator.Send(new GetScoreSessionsQuery(player))).FirstOrDefault(stored => stored.Id == id) : null;
         var skyline = await ReadAsync(player, holding?.Mix ?? inView, settings, mediator);
@@ -96,7 +108,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
         return newest == null ? skyline : await ReadAsync(player, newest.Mix, settings, mediator);
     }
 
-    private static async Task<PlayerSkyline> ReadAsync(Guid player, MixEnum mix, Task<IDictionary<string, string>> settings, IMediator mediator)
+    private static async Task<PlayerSkyline> ReadAsync(Guid player, MixEnum mix, Task<IDictionary<string, string>?> settings, IMediator mediator)
     {
         var history = mediator.Send(new GetSessionHistoryQuery(player, mix));
         var charts = mediator.Send(new GetChartsQuery(mix));
