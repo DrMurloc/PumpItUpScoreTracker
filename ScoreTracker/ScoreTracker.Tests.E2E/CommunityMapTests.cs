@@ -455,6 +455,34 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await IsAt(inside);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "CMAP-003")]
+    public async Task AWindowThatClosesLeavesTheAddressOfThePlaceBehindIt(bool withBack)
+    {
+        var window = _page.Locator("dialog[open]");
+        async Task OpensAndClosesOneAsync(bool isBack)
+        {
+            await _page.Locator("[data-cm-make]").ClickAsync();
+            await Expect(window).ToBeVisibleAsync();
+            if (isBack) await _page.EvaluateAsync("() => history.back()"); else await _page.Keyboard.PressAsync("Escape");
+            await Expect(window).ToHaveCountAsync(0);
+            await _page.WaitForTimeoutAsync(500);
+        }
+
+        await SignInAsync("PlayerOne");
+        await OpenAsync();
+        await OpensAndClosesOneAsync(false);
+        await Of("Europe").ClickAsync();
+        await IsAt($"{Page}?place=Europe");
+
+        await OpensAndClosesOneAsync(withBack);
+
+        await IsAt($"{Page}?place=Europe");
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Europe");
+    }
+
     [Fact]
     [Trait("Verifies", "CMAP-016")]
     public async Task NotNowOnAPhoneIsNotNowOnAComputerToo()

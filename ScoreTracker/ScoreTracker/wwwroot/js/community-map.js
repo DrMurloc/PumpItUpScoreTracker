@@ -236,13 +236,20 @@ function start(home) {
     const menu = document.querySelector('.sh-slots')?.offsetHeight ?? 0, low = now.getBoundingClientRect().bottom - innerHeight + menu + ABOVE_THE_MENU;
     if (low > 0) scrollBy({ top: Math.min(low, map.getBoundingClientRect().top - UNDER_THE_BAR), behavior: smoothly() });
   };
+  const { pathname } = location;
+  const keepTheAddress = () => {
+    PIU.step();
+    const address = new URL(location);
+    if (inside) address.searchParams.set('place', inside); else address.searchParams.delete('place');
+    if (address.pathname === pathname && address.href !== location.href) history.replaceState(history.state, '', address);
+  };
+  document.addEventListener('close', function closed() {
+    if (home.isConnected) keepTheAddress(); else document.removeEventListener('close', closed, true);
+  }, true);
   const turnTo = (level, key) => {
     const [wasInside, wasPicked] = [inside, picked];
     [inside, picked] = [level, key];
-    PIU.step();
-    const address = new URL(location);
-    if (level) address.searchParams.set('place', level); else address.searchParams.delete('place');
-    if (address.href !== location.href) history.replaceState(history.state, '', address);
+    keepTheAddress();
     if (level !== wasInside) at = 0;
 
     redraw();
