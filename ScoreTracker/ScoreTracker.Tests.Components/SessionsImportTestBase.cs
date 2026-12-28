@@ -42,7 +42,7 @@ public abstract class SessionsImportTestBase : LiveSessionsTestBase
         Device.Setup(d => d.Read(It.IsAny<CancellationToken>())).ReturnsAsync(() => OnDevice);
         Device.Setup(d => d.Write(It.IsAny<StoredCredentialBlob>(), It.IsAny<CancellationToken>())).Callback((StoredCredentialBlob blob, CancellationToken _) => OnDevice = blob).Returns(Task.CompletedTask);
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => asked.Mix == Nights.Mix ? Nights.History : (OtherNights?.Mix == asked.Mix ? OtherNights.History : SessionHistory.Empty));
-        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => (asked.Mix == Nights.Mix ? Nights : OtherNights ?? Nights).Charts);
+        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => (asked.Mix == Nights.Mix ? Nights : OtherNights ?? Nights).ChartsFor(asked));
         Answer<GetRecentSessionsQuery, RecentSessionsPage>(_ => new RecentSessionsPage(0, []));
         Answer<GetLastImportQuery, ImportAttemptRecord?>(asked => asked.Mix == InView ? LastRun : null);
         Answer<GetImportInProgressQuery, bool>(asked => IsRunning && asked.Mix == InView);

@@ -70,10 +70,11 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
     public string LeadOfALevel(SkylineNumber level) => Sentences.Joined(new[]
     {
         level.IsNewWhole ? L["Past {0} for the first time.", level.Whole].Value : level.Since is { } since ? Sentences.Ended(L["Past {0} since {1}", level.Whole, DayOf(since)], L) : null,
-        level.Kind == NumberKind.SinglesLevel ? L["It’s the average of the fifty best Singles passes, each counted by its level and score."] : L["It’s the average of the fifty best Doubles passes, each counted by its level and score."].Value
+        level.Kind == NumberKind.SinglesLevel ? L["It’s the average of the fifty best Singles passes, each counted by its level and score."]
+            : _words.HasHalfDoubles ? L["It’s the average of the fifty best Half-Doubles passes, each counted by its level and score."] : L["It’s the average of the fifty best Doubles passes, each counted by its level and score."].Value
     }.OfType<string>());
 
-    public string LeadOfAPlace(SkylineNumber place, SkylineSession session)
+    public string LeadOfAPlace(SkylineNumber place)
     {
         string board = place.Board switch
         {
@@ -81,7 +82,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
             OfficialPumbilityBoardNames.Doubles => L["Doubles PUMBILITY"],
             _ => L["PUMBILITY"]
         };
-        return Sentences.Joined(answers.Skyline.BoardOf(session) is { } day ? L["{0} on the game’s own {1} board, worked out against the board of {2}.", Counted.Place, board, BoardDayOf(day)] : L["{0} on the game’s own {1} board, worked out against the board as it stood then.", Counted.Place, board],
+        return Sentences.Joined(place.BoardOf is { } day ? L["{0} on the game’s own {1} board, worked out against the board of {2}.", Counted.Place, board, BoardDayOf(day)] : L["{0} on the game’s own {1} board, worked out against the board as it stood then.", Counted.Place, board],
             L["Everybody on it moves, so a place can fall between two sessions."]);
     }
 
@@ -95,7 +96,7 @@ public sealed class StoryWords(IStringLocalizer<App> L, SessionsAnswers answers)
 
     public string DaysOf(SkylineSession session) => _words.DaysOf(session);
 
-    public string DaysAndBoardOf(SkylineSession session) => answers.Skyline.BoardOf(session) is { } day ? L["{0}, board of {1}", DaysOf(session), BoardDayOf(day)] : DaysOf(session);
+    public string DaysAndBoardOf(SkylineSession session, string board) => answers.Skyline.BoardOf(session, board) is { } day ? L["{0}, board of {1}", DaysOf(session), BoardDayOf(day)] : DaysOf(session);
 
     public string NameOf(PassedFolder folder) => _words.NameOf(folder.Category, folder.Level);
 

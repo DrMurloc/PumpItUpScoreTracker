@@ -53,10 +53,10 @@ public sealed class SkylinePageTests : ComponentTestBase
         TheMixInViewIs(MixEnum.Phoenix2);
         Answer<GetUserByIdQuery, User?>(asked => asked.UserId == Reno ? Player(Reno, "Reno", _isPublic) : null);
         Answer<GetSessionHistoryQuery, SessionHistory>(asked => _played.GetValueOrDefault(asked.Mix)?.History ?? SessionHistory.Empty);
-        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => _played.GetValueOrDefault(asked.Mix)?.Charts ?? []);
+        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => _played.GetValueOrDefault(asked.Mix)?.ChartsFor(asked) ?? []);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(asked => _played.GetValueOrDefault(asked.Mix)?.Milestones ?? []);
         Answer<GetUserUiSettingsQuery, IDictionary<string, string>>(_ => new Dictionary<string, string>());
-        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(asked => new PlayerStatsRecord(asked.UserId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1));
+        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(asked => Stats(_played.GetValueOrDefault(asked.Mix)?.Milestones.LastOrDefault(each => each.Kind == MilestoneKind.PumbilityGain)?.NewValue ?? 0));
         Answer<GetScoreSessionsQuery, IReadOnlyList<ScoreSessionRecord>>(_ => _stored);
         Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => _highlights);
         Answer<GetTitleRarityQuery, TitleRarityRecord>(_ => new TitleRarityRecord(new Dictionary<Name, int>(), 0));

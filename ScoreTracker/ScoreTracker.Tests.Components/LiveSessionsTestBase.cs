@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
@@ -39,7 +40,8 @@ public abstract class LiveSessionsTestBase : BuiltOnTestBase
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(() => Nights.Mix);
         Answer<GetUserByIdQuery, User?>(_ => Person(Reno, "RENO"));
         Answer<GetSessionHistoryQuery, SessionHistory>(_ => Nights.History);
-        Answer<GetChartsQuery, IEnumerable<Chart>>(_ => Nights.Charts);
+        Answer<GetChartsQuery, IEnumerable<Chart>>(asked => Nights.ChartsFor(asked));
+        Answer<GetPlayerStatsQuery, PlayerStatsRecord>(_ => Nights.Today!);
         Answer<GetPlayerMilestonesQuery, IEnumerable<PlayerMilestoneRecord>>(_ => Nights.Milestones);
         Answer<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>(_ => Nights.Highlights.Concat(Highlights));
         Answer<GetPlayerBoardsQuery, PlayerBoards>(_ => Nights.Boards);

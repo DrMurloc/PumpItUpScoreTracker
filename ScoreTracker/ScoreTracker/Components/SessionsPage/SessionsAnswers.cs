@@ -41,9 +41,7 @@ public sealed record SessionsAnswers(User Player, bool IsYours, PlayerSkyline Sk
 
     public IReadOnlyList<SkylineNumber> Numbers => NumbersAreAfter is { } session ? Skyline.NumbersAfter(session) : [];
 
-    public DateTimeOffset? BoardOf => Skyline.BoardOf(Shown!);
-
-    public static async Task<SessionsAnswers?> ReadAsync(Guid player, Guid? linked, MixEnum inView, User? reader, DateTimeOffset now, IMediator mediator, FeatureGate features)
+    public static async Task<SessionsAnswers?> ReadAsync(Guid player, Guid? linked, MixEnum inView, User? reader, DateTimeOffset now, IMediator mediator, FeatureGate features, Guid? workedOut = null)
     {
         var whose = mediator.Send(new GetUserByIdQuery(player));
         var settings = SettingsAsync(player, mediator);

@@ -26,11 +26,13 @@ public sealed class PlayerSkyline
     private readonly IReadOnlyDictionary<string, IReadOnlyList<Move?>> _places;
     private readonly IReadOnlyList<Move?> _pumbility;
     private readonly IReadOnlyDictionary<ChartTypeCategory, IReadOnlyList<Move?>> _levels;
+    private readonly PlayerStatsRecord? _today;
     private readonly Func<SessionHistory, PlayerSkyline> _ofAnotherHistory;
 
     public PlayerSkyline(MixEnum mix, SessionHistory history, IReadOnlyDictionary<Guid, Chart> charts, IEnumerable<PlayerMilestoneRecord> milestones, PlayerStatsRecord? today = null,
         IEnumerable<ScoreHighlightRecord>? highlights = null, PlayerBoards? boards = null)
     {
+        _today = today;
         Mix = mix;
         Charts = charts;
         History = history;
@@ -52,11 +54,11 @@ public sealed class PlayerSkyline
         var recorded = milestones.ToArray();
         _ofAnotherHistory = told => new PlayerSkyline(mix, told, charts, recorded, today, highlights, boards);
         _milestones = recorded.Where(each => each.SessionId is { } id && sessionOf.ContainsKey(id)).OrderBy(each => each.OccurredAt).ToLookup(each => sessionOf[each.SessionId!.Value]);
-        _pumbility = MovesOf(MilestoneKind.PumbilityGain, today?.SkillRating);
+        _pumbility = MovesOf(MilestoneKind.PumbilityGain, stats => stats.SkillRating);
         _levels = new Dictionary<ChartTypeCategory, IReadOnlyList<Move?>>
         {
-            [ChartTypeCategory.Single] = MovesOf(MilestoneKind.SinglesCompetitiveGain, today?.SinglesCompetitiveLevel),
-            [ChartTypeCategory.Double] = MovesOf(MilestoneKind.DoublesCompetitiveGain, today?.DoublesCompetitiveLevel)
+            [ChartTypeCategory.Single] = MovesOf(MilestoneKind.SinglesCompetitiveGain, stats => stats.SinglesCompetitiveLevel),
+            [ChartTypeCategory.Double] = MovesOf(MilestoneKind.DoublesCompetitiveGain, stats => stats.DoublesCompetitiveLevel)
         };
         _pools = new Dictionary<PumbilityPool, WayUp>
         {
@@ -66,9 +68,9 @@ public sealed class PlayerSkyline
         };
         _places = new Dictionary<string, IReadOnlyList<Move?>>
         {
-            [OfficialPumbilityBoardNames.Combined] = MovesOf(MilestoneKind.OfficialPumbilityRank, today?.EstimatedPumbilityRank, OfficialPumbilityBoardNames.Combined),
-            [OfficialPumbilityBoardNames.Singles] = MovesOf(MilestoneKind.OfficialPumbilityRank, today?.EstimatedSinglesPumbilityRank, OfficialPumbilityBoardNames.Singles),
-            [OfficialPumbilityBoardNames.Doubles] = MovesOf(MilestoneKind.OfficialPumbilityRank, today?.EstimatedDoublesPumbilityRank, OfficialPumbilityBoardNames.Doubles)
+            [OfficialPumbilityBoardNames.Combined] = MovesOf(MilestoneKind.OfficialPumbilityRank, stats => stats.EstimatedPumbilityRank, OfficialPumbilityBoardNames.Combined),
+            [OfficialPumbilityBoardNames.Singles] = MovesOf(MilestoneKind.OfficialPumbilityRank, stats => stats.EstimatedSinglesPumbilityRank, OfficialPumbilityBoardNames.Singles),
+            [OfficialPumbilityBoardNames.Doubles] = MovesOf(MilestoneKind.OfficialPumbilityRank, stats => stats.EstimatedDoublesPumbilityRank, OfficialPumbilityBoardNames.Doubles)
         };
         Ladders = Ladder.Of(this);
         Hardmode = new WayUp(Sessions, MovesOf(MilestoneKind.HardmodePumbilityGain).Select(NeverDown).ToArray());
@@ -118,7 +120,8 @@ public sealed class PlayerSkyline
     public (int Place, int Players)? HardmodePlaceAfter(SkylineSession session) =>
         MilestonesOf(session).LastOrDefault(each => each.Kind == MilestoneKind.HardmodePumbilityGain)?.Detail?.Split('|') is [var place, var players] ? (int.Parse(place), int.Parse(players)) : null;
 
-    public DateTimeOffset? BoardOf(SkylineSession session) => HighlightsOf(session).Max(earned => earned.Detail?.OfficialAsOf);
+    public DateTimeOffset? BoardOf(SkylineSession session, string board) => session == Latest && _today != null ? _today.PumbilityBoardAsOf
+        : MilestonesOf(session).Any(each => each.Kind == MilestoneKind.OfficialPumbilityRank && each.Detail == board) ? HighlightsOf(session).Max(earned => earned.Detail?.OfficialAsOf) : null;
 
     public int SizeOf(PassedFolder folder) => _sizes[(folder.Category, folder.Level)];
 
@@ -162,7 +165,7 @@ public sealed class PlayerSkyline
     }
 
     private SkylineNumber? PlaceAfter(SkylineSession session) => BoardsOfTheWorld
-        .Select(board => _places[board][session.At] is { } move ? new SkylineNumber(NumberKind.World, move.To) { By = -move.By, From = move.From, Board = board } : null)
+        .Select(board => _places[board][session.At] is { } move ? new SkylineNumber(NumberKind.World, move.To) { By = -move.By, From = move.From, Board = board, BoardOf = BoardOf(session, board) } : null)
         .FirstOrDefault(number => number != null);
 
     private SkylineNumber? LevelAfter(SkylineSession session, ChartTypeCategory type)
@@ -171,13 +174,13 @@ public sealed class PlayerSkyline
 
         var moves = _levels[type].Take(session.At + 1).ToArray();
         var whole = (int)Math.Floor(move.To);
-        var above = Array.FindIndex(moves, some => some?.To >= whole);
+        var above = Array.FindLastIndex(moves, some => !(some?.To >= whole)) + 1;
         var wasSeen = moves[above] is { From: > NoLevel } passing ? passing.From < whole : Sessions[above] is { At: 0, Number: 1 };
         return new SkylineNumber(type == ChartTypeCategory.Single ? NumberKind.SinglesLevel : NumberKind.DoublesLevel, move.To)
         {
             By = move is { From: > NoLevel, By: >= AGain } ? move.By : 0,
             Whole = whole,
-            IsNewWhole = move.From > NoLevel && move.From < whole && above == session.At,
+            IsNewWhole = move.From > NoLevel && move.From < whole && moves.SkipLast(1).All(some => !(some?.To >= whole)),
             Since = wasSeen && above != session.At ? Sessions[above] : null,
             Way = WayOf(type).To(session).Where(step => step.After > NoLevel).Select(step => step.Before > NoLevel ? step : step with { Before = step.After }).ToArray(),
             Low = Math.Max(0, Math.Floor(moves.Min(some => some is { To: > NoLevel } ? some.To : move.To)) - .5),
@@ -185,13 +188,13 @@ public sealed class PlayerSkyline
         };
     }
 
-    private IReadOnlyList<Move?> MovesOf(MilestoneKind kind, double? today = null, string? board = null)
+    private IReadOnlyList<Move?> MovesOf(MilestoneKind kind, Func<PlayerStatsRecord, double?>? now = null, string? board = null)
     {
         var moves = new Move?[Sessions.Count];
         double? holds = null;
         for (var at = 0; at < moves.Length; at++)
         {
-            var own = _milestones[at].Where(each => each.Kind == kind && each.NewValue != null && (board == null || each.Detail == board)).ToArray();
+            var own = OwnOf(at);
             if (own.Length > 0) moves[at] = new Move(own[0].OldValue, own[^1].NewValue!.Value);
             else if (holds is { } still) moves[at] = new Move(still, still);
             holds = moves[at]?.To;
@@ -199,8 +202,10 @@ public sealed class PlayerSkyline
 
         var first = Array.FindIndex(moves, move => move != null);
         if (first > 0 && moves[first]!.From is { } before) moves[first - 1] = new Move(before, before);
-        if (first < 0 && moves.Length > 0 && today is { } now) moves[^1] = new Move(now, now);
+        if (now != null && _today != null && moves.Length > 0) moves[^1] = now(_today) is { } today ? new Move(OwnOf(moves.Length - 1) is [var own, ..] ? own.OldValue : today, today) : null;
         return moves;
+
+        PlayerMilestoneRecord[] OwnOf(int at) => _milestones[at].Where(each => each.Kind == kind && each.NewValue != null && (board == null || each.Detail == board)).ToArray();
     }
 
     private static Move? NeverDown(Move? move) => move?.By < 0 ? new Move(move.To, move.To) : move;
