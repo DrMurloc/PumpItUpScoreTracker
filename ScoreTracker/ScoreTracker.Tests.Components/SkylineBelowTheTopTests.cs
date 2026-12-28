@@ -367,7 +367,7 @@ public sealed class SkylineBelowTheTopTests : ComponentTestBase
 
         await JumpToAsync("");
         Assert.Equal(8, Cards(page).Length);
-        Assert.Equal("2026-07-12", page.Find(".sn-foot input[type=date]").GetAttribute("max"));
+        Assert.Equal(SessionDays.DayOf(Now).ToString("O"), page.Find(".sn-foot input[type=date]").GetAttribute("max"));
 
         Task JumpToAsync(string day) => page.Find(".sn-foot input[type=date]").ChangeAsync(new ChangeEventArgs { Value = day });
     }
