@@ -41,5 +41,6 @@ public sealed record Choice<T>([property: Says("What’s picked.")] T Value, [pr
     [Says("It starts with `Up`, as names do: “A to Z”.")]
     public bool StartsUp { get; init; }
 
-    internal bool ShowsOnlyItsIcon { get; init; }
+    [Says("In a `Segmented`: its icon alone. The words show under a mouse, and are read aloud.")]
+    public bool ShowsOnlyItsIcon { get; init; }
 }

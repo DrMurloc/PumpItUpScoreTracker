@@ -7,7 +7,7 @@ namespace ScoreTracker.Randomizer.Contracts
 {
     [ExcludeFromCodeCoverage]
     public sealed record SavedRandomizerSettings(Name SettingsName, RandomSettings Settings,
-        MixEnum Mix = MixEnum.Phoenix, DrawPlan? Plan = null)
+        MixEnum Mix = MixEnum.Phoenix, DrawPlan? Plan = null, Guid? LinkId = null)
     {
     }
 }

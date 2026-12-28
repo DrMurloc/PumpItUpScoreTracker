@@ -18,7 +18,8 @@ public sealed class OpeningDraws(IMediator mediator, MixEnum mix, Guid? userId)
 
     public async Task<OpeningDraw> OfAsync(string address, DrawDto? kept, string? remembered, JsonSerializerOptions json)
     {
-        if (DrawLink.Read(address, mix) is { } linked && await ReadAsync(linked) is { } sent) return new OpeningDraw(sent, CameByLink: true);
+        if (DrawLink.Read(address, mix) is { } linked && await ReadAsync(linked.Draw) is { } sent)
+            return new OpeningDraw(linked.HasItsCards ? sent : await mediator.Send(new DealDrawQuery(sent)), CameByLink: true);
 
         var settings = RememberedSettings.Read(remembered, json) is { } config && config.Mix == mix ? config.Settings : null;
         if (kept?.Mix == mix)

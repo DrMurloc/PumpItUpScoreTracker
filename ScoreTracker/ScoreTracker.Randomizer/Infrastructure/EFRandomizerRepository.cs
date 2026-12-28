@@ -25,15 +25,14 @@ namespace ScoreTracker.Randomizer.Infrastructure
             CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
-            var nameString = settingsName.ToString();
-            var entity = await database.Set<UserRandomSettingsEntity>().Where(u => u.UserId == userId && u.Name == nameString)
-                .FirstOrDefaultAsync(cancellationToken);
+            var named = await Named(database, userId, settingsName, cancellationToken);
+            var entity = named.FirstOrDefault(preset => IsOn(preset, mix)) ?? (named.Count == 1 ? named[0] : null);
 
             if (entity == null)
             {
                 await database.Set<UserRandomSettingsEntity>().AddAsync(new UserRandomSettingsEntity
                 {
-                    Name = nameString,
+                    Name = settingsName.ToString(),
                     UserId = userId,
                     Json = JsonSerializer.Serialize(settings),
                     Mix = mix.ToString()
@@ -49,12 +48,35 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await database.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task DeleteSettings(Guid userId, Name settingsName, CancellationToken cancellationToken)
+        public async Task<bool> SavePreset(Guid userId, Name name, DrawPlan plan, MixEnum mix,
+            CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
-            var nameString = settingsName.ToString();
-            var entities = await database.Set<UserRandomSettingsEntity>().Where(e => e.UserId == userId && e.Name == nameString)
-                .ToArrayAsync(cancellationToken);
+            var (preset, wasThere) = await NamedOrNew(database, userId, name, mix, cancellationToken);
+            preset.Plan = PlanJson.Write(plan);
+            await database.SaveChangesAsync(cancellationToken);
+            return wasThere;
+        }
+
+        public async Task<bool> CopyPreset(Guid userId, Guid linkId, CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            var shared = await database.Set<UserRandomSettingsEntity>().AsNoTracking()
+                .FirstOrDefaultAsync(preset => preset.ShareToken == linkId, cancellationToken);
+            if (shared == null) return false;
+
+            var (copy, _) = await NamedOrNew(database, userId, shared.Name, ParseMix(shared.Mix), cancellationToken);
+            (copy.Json, copy.Plan) = (shared.Json, shared.Plan);
+            await database.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
+        public async Task DeleteSettings(Guid userId, Name settingsName, MixEnum mix,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            var entities = (await Named(database, userId, settingsName, cancellationToken))
+                .Where(preset => IsOn(preset, mix));
             database.Set<UserRandomSettingsEntity>().RemoveRange(entities);
             await database.SaveChangesAsync(cancellationToken);
         }
@@ -99,16 +121,15 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await database.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<Guid> EnsureShareToken(Guid userId, Name settingsName, CancellationToken cancellationToken)
+        public async Task<Guid> EnsureShareToken(Guid userId, Name settingsName, MixEnum mix, Guid? idOfAFirstOne,
+            CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
-            var nameString = settingsName.ToString();
-            var entity = await database.Set<UserRandomSettingsEntity>()
-                .Where(u => u.UserId == userId && u.Name == nameString)
-                .FirstAsync(cancellationToken);
+            var entity = (await Named(database, userId, settingsName, cancellationToken))
+                .First(preset => IsOn(preset, mix));
             if (entity.ShareToken == null)
             {
-                entity.ShareToken = Guid.NewGuid();
+                entity.ShareToken = idOfAFirstOne ?? Guid.NewGuid();
                 await database.SaveChangesAsync(cancellationToken);
             }
 
@@ -121,7 +142,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var userId = currentUser.User.Id;
             return (await database.Set<UserRandomSettingsEntity>().Where(u => u.UserId == userId).ToArrayAsync(cancellationToken))
-                .Select(e => ToRecord(e.Name, e.Json, e.Mix, e.Plan));
+                .Select(e => ToRecord(e.Name, e.Json, e.Mix, e.Plan) with { LinkId = e.ShareToken });
         }
 
         public async Task<IEnumerable<SavedRandomizerSettings>> Handle(GetTournamentRandomSettingsQuery request,
@@ -141,6 +162,31 @@ namespace ScoreTracker.Randomizer.Infrastructure
             var entity = await database.Set<UserRandomSettingsEntity>()
                 .FirstOrDefaultAsync(u => u.ShareToken == request.ShareToken, cancellationToken);
             return entity == null ? null : ToRecord(entity.Name, entity.Json, entity.Mix, entity.Plan);
+        }
+
+        private static async Task<IReadOnlyList<UserRandomSettingsEntity>> Named(ChartAttemptDbContext database,
+            Guid userId, Name name, CancellationToken cancellationToken)
+        {
+            var nameString = name.ToString();
+            return (await database.Set<UserRandomSettingsEntity>()
+                    .Where(preset => preset.UserId == userId && preset.Name == nameString).ToArrayAsync(cancellationToken))
+                .Where(preset => Name.From(preset.Name) == name).ToArray();
+        }
+
+        private static async Task<(UserRandomSettingsEntity Preset, bool WasThere)> NamedOrNew(
+            ChartAttemptDbContext database, Guid userId, Name name, MixEnum mix, CancellationToken cancellationToken)
+        {
+            if ((await Named(database, userId, name, cancellationToken)).FirstOrDefault(preset => IsOn(preset, mix)) is
+                { } there) return (there, true);
+
+            var preset = new UserRandomSettingsEntity { UserId = userId, Name = name.ToString(), Mix = mix.ToString() };
+            database.Set<UserRandomSettingsEntity>().Add(preset);
+            return (preset, false);
+        }
+
+        private static bool IsOn(UserRandomSettingsEntity preset, MixEnum mix)
+        {
+            return ParseMix(preset.Mix) == mix;
         }
 
         private SavedRandomizerSettings ToRecord(string name, string json, string mix, string? plan)

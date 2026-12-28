@@ -9,6 +9,8 @@ using ScoreTracker.Web.Services.Navigation;
 
 namespace ScoreTracker.Web.Components.Randomizer;
 
+public sealed record LinkedDraw(OpenDraw Draw, bool HasItsCards);
+
 public static class DrawLink
 {
     public const string Page = "/ChartRandomizer";
@@ -17,13 +19,20 @@ public static class DrawLink
     private const char Between = '~', BetweenLevels = '_', BetweenParts = '-', BetweenCards = '.', IsKept = 'k';
     private const int LettersOfAnId = 22;
     private const int MostCards = 400;
+    private const int MostLettersOfASignIn = 1000;
 
     public static string To(OpenDraw draw)
     {
         return $"{MixChoices.AddressOf(draw.Mix, Page)}#{Write(draw)}";
     }
 
-    public static string Write(OpenDraw draw)
+    public static string ForASignIn(OpenDraw draw)
+    {
+        var page = MixChoices.AddressOf(draw.Mix, Page);
+        return new[] { To(draw), $"{page}#{Write(draw, withCards: false)}", page }.First(link => link.Length <= MostLettersOfASignIn || link == page);
+    }
+
+    public static string Write(OpenDraw draw, bool withCards = true)
     {
         var plan = draw.Plan;
         var places = plan.Buckets.Select((bucket, i) => (bucket.Number, Place: i + 1)).ToDictionary(one => one.Number, one => one.Place);
@@ -31,12 +40,12 @@ public static class DrawLink
         if (plan.Order != DrawOrder.Shuffled) parts.Add((Order, plan.Order.ToString()));
         if (!plan.OneChartPerSong) parts.Add((Song, No));
         if (plan.ChartsCanComeTwice) parts.Add((Twice, Yes));
-        parts.Add((Card, string.Join(BetweenCards, draw.Cards.Select(card =>
+        if (withCards) parts.Add((Card, string.Join(BetweenCards, draw.Cards.Select(card =>
             $"{Base64Url.EncodeToString(card.ChartId.ToByteArray())}{(card.Bucket is { } bucket ? places[bucket] : null)}{(card.IsKept ? IsKept : null)}"))));
         return string.Join('&', parts.Select(part => $"{part.Name}={Uri.EscapeDataString(part.Value)}"));
     }
 
-    public static OpenDraw? Read(string address, MixEnum mix)
+    public static LinkedDraw? Read(string address, MixEnum mix)
     {
         if (new Uri(address).Fragment is not { Length: > 1 } fragment) return null;
         try
@@ -45,8 +54,8 @@ public static class DrawLink
             var plan = DrawPlan.From(parts[Bucket].Select((bucket, i) => BucketOf(bucket!, i + 1)),
                 Enum.TryParse<DrawOrder>(parts[Order], out var order) ? order : DrawOrder.Shuffled, parts[Song] != No,
                 parts[Twice] == Yes);
-            return new OpenDraw(mix, plan, parts[Card].ToString().Split(BetweenCards, MostCards)
-                .Select(card => CardOf(card, plan)).OfType<OpenCard>().ToArray());
+            return new LinkedDraw(new OpenDraw(mix, plan, parts[Card].ToString().Split(BetweenCards, MostCards)
+                .Select(card => CardOf(card, plan)).OfType<OpenCard>().ToArray()), parts.ContainsKey(Card));
         }
         catch (Exception e) when (e is RandomizerException or FormatException or IndexOutOfRangeException or OverflowException)
         {

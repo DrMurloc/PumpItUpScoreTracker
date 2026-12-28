@@ -9,8 +9,8 @@ using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.Randomizer;
 
-public sealed class DrawWords(IStringLocalizer<App> L, PqlWords filters, FilterReadings readings,
-    IReadOnlyDictionary<Guid, Chart> charts)
+public sealed class DrawWords(IStringLocalizer<App> words, PqlWords filters, FilterReadings readings,
+    IReadOnlyDictionary<Guid, Chart> charts) : ChartWords(words)
 {
     private const int MostParts = 6;
 
@@ -68,29 +68,18 @@ public sealed class DrawWords(IStringLocalizer<App> L, PqlWords filters, FilterR
         return L[charts == 1 ? "{0} chart" : "{0} charts", charts.ToString("N0")];
     }
 
-    public string NameOf(Chart chart)
-    {
-        return $"{chart.Song.Name} {LevelOf(chart)}";
-    }
-
-    public string LevelOf(Chart chart)
-    {
-        return chart.Type == ChartType.CoOp ? L["Co-op ×{0}", chart.PlayerCount] : chart.DifficultyString;
-    }
-
     public string Listed(IReadOnlyList<string> names)
     {
         return names.Count < 2 ? string.Concat(names) : L["{0} and {1}", string.Join(", ", names.SkipLast(1)), names[^1]].Value;
     }
 
-    public string FactsOf(Song song)
+    public string AsLines(OpenDraw draw)
     {
-        return string.Join(" · ", new[]
+        return string.Join('\n', draw.Cards.Where(card => charts.ContainsKey(card.ChartId)).Select((card, at) =>
         {
-            song.Type == SongType.Arcade ? null : L[SongTypeText.Name(song.Type)].Value,
-            song.Bpm is { } bpm ? L["{0} BPM", BpmText.Of(bpm)].Value : null,
-            song.Duration > TimeSpan.Zero ? $"{(int)song.Duration.TotalMinutes}:{song.Duration.Seconds:00}" : null
-        }.OfType<string>());
+            var name = NameOf(charts[card.ChartId]);
+            return $"{at + 1}. {(card.State.IsVetoed() ? $"~~{name}~~" : name)}";
+        }));
     }
 
     public string? Rules(DrawPlan plan)

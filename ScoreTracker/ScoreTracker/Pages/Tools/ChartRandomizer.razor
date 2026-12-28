@@ -808,6 +808,8 @@ else
         if (CurrentUser.IsLoggedIn)
         {
             _personalSettings = (await Mediator.Send(new GetRandomSettingsQuery()))
+                .OrderByDescending(s => s.Mix == _mix)
+                .DistinctBy(s => s.SettingsName.ToString(), StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(s => s.SettingsName.ToString(), s => s, StringComparer.OrdinalIgnoreCase);
             _myTournaments = (await Mediator.Send(new GetMyTournamentsQuery())).ToArray();
 
@@ -1638,7 +1640,7 @@ else
 
         _busy = true;
         if (_contextTournamentId == null)
-            await Mediator.Send(new DeleteRandomSettingsCommand(_saveName));
+            await Mediator.Send(new DeleteRandomSettingsCommand(_saveName, _personalSettings[_saveName].Mix));
         else
             await Mediator.Send(new DeleteTournamentRandomSettingsCommand(_contextTournamentId.Value, _saveName));
         CurrentSettingsMap.Remove(_saveName);
@@ -1708,7 +1710,7 @@ else
     {
         if (string.IsNullOrWhiteSpace(_currentSettingsName)) return;
 
-        var token = await Mediator.Send(new CreateSettingsShareLinkCommand(_currentSettingsName));
+        var token = await Mediator.Send(new CreateSettingsShareLinkCommand(_currentSettingsName, _personalSettings[_currentSettingsName].Mix));
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText",
             $"{NavManager.BaseUri}Randomizer/Settings/{token}");
         Snackbar.Add(L["Settings link copied — anyone can import a copy"], Severity.Success);

@@ -1,0 +1,59 @@
+@{
+    var field = Cards.Where(card => card.State != DrawCardState.Cleared).ToArray();
+    var cleared = Cards.Where(card => card.State == DrawCardState.Cleared).ToArray();
+}
+<div class="rz-play">
+    @if (field.Length > 0)
+    {
+        <ol class="rz-field" aria-label="@L["Randomizer: The charts"]">
+            @foreach (var card in field)
+            {
+                <DrawnChart @key="card.Id" Chart="card.Chart" Mix="Mix" Density="Density" Number="card.Number" Fate="@(card.State switch { DrawCardState.Protected => ChartFate.Protected, DrawCardState.Vetoed => ChartFate.Vetoed, _ => ChartFate.Open })"
+                            OnPress="@(OnPress.HasDelegate ? EventCallback.Factory.Create(this, () => OnPress.InvokeAsync(card)) : default)" OnOpen="OnOpen" data-in-play="@card.Id" />
+            }
+        </ol>
+    }
+    else
+    {
+        <EmptyState Words="@L["Every chart is vetoed"]" Note="@(OnRestore.HasDelegate ? L["Restore one here, or go back to the draw."].Value : null)" />
+    }
+    @if (cleared.Length > 0)
+    {
+        <section class="rz-out" aria-label="@L["Randomizer: Vetoed (many)"]">
+            <p><b>@L["Randomizer: Vetoed (many)"]</b>@if (OnRestore.HasDelegate) {<text> @L["Press one to restore it"]</text>}</p>
+            <ul>
+                @foreach (var card in cleared)
+                {
+                    <li @key="card.Id">
+                        @if (OnRestore.HasDelegate)
+                        {
+                            <button type="button" aria-label="@L["Restore {0}", Words.NameOf(card.Chart)]" @onclick="() => OnRestore.InvokeAsync(card)">@Named(card)<Icon Name="IconName.Undo" /></button>
+                        }
+                        else
+                        {
+                            <span>@Named(card)</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<MatchCard> Cards { get; set; } = [];
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public UiDensity Density { get; set; } = UiDensity.Compact;
+
+    [Parameter] public EventCallback<MatchCard> OnPress { get; set; }
+
+    [Parameter] public EventCallback<MatchCard> OnRestore { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpen { get; set; }
+
+    private ChartWords Words => new(L);
+
+    private RenderFragment Named(MatchCard card) => @<text><ScoreTracker.Components.DifficultyBubble Chart="card.Chart" Mix="Mix" /><span translate="no">@card.Chart.Song.Name</span></text>;
+}

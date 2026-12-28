@@ -308,7 +308,7 @@ namespace ScoreTracker.Randomizer.Application
 
         public async Task Handle(DeleteRandomSettingsCommand request, CancellationToken cancellationToken)
         {
-            await _repo.DeleteSettings(_currentUser.User.Id, request.SettingsName, cancellationToken);
+            await _repo.DeleteSettings(_currentUser.User.Id, request.SettingsName, request.Mix, cancellationToken);
         }
 
         public async Task Handle(SaveUserRandomSettingsCommand request, CancellationToken cancellationToken)

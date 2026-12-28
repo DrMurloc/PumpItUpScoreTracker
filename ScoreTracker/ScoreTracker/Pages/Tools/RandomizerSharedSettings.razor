@@ -5,9 +5,18 @@
 @using ScoreTracker.Randomizer.Contracts
 @using ScoreTracker.Randomizer.Contracts.Commands
 @using ScoreTracker.Randomizer.Contracts.Queries
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Components.Randomizer
+@using ScoreTracker.Web.Services
 
 <PageTitle>@L["Shared Randomizer Settings"]</PageTitle>
+
+@if (_isNew)
+{
+    <SharedPreset LinkId="Token"></SharedPreset>
+    return;
+}
 
 <div class="rand-empty">
     @if (_loading)
@@ -48,10 +57,12 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
+@inject FeatureGate Features
 @code {
 
     [Parameter] public Guid Token { get; set; }
 
+    private bool _isNew;
     private bool _loading = true;
     private bool _busy;
     private SavedRandomizerSettings? _shared;
@@ -74,6 +85,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _isNew = Features.IsOn(FeatureToggle.Randomizer);
+        if (_isNew) return;
         _shared = await Mediator.Send(new GetSharedSettingsQuery(Token));
         _loading = false;
     }

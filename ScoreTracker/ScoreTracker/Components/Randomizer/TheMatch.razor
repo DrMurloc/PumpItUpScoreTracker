@@ -1,0 +1,114 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Browser
+
+<PageDock FocusMode="true"></PageDock>
+<div @ref="_root" class="rz rz-match" data-settles data-rz-look="@(Density == UiDensity.Table ? "row" : "tile")">
+    <PageFrame>
+        <header class="rz-now">
+            <div class="which">
+                <p><span class="piu-eyebrow" translate="no">@Title</span>@if (WhosPlaying != null) {<b class="who" translate="no">@WhosPlaying</b>}</p>
+                <Button Kind="Kind.Quiet" Size="LibrarySize.Small" Icon="IconName.Back" OnClick="OnLeave">@WayOut</Button>
+            </div>
+            <div class="now">
+                <h1 role="status" tabindex="-1">@L[Steps.Mode == DrawCardState.Protected ? "Protect a chart" : "Veto a chart"]</h1>
+                <Segmented T="UiDensity" Label="@L["Density"]" Items="Looks" Value="Density" ValueChanged="DensityChanged" />
+            </div>
+        </header>
+        <Dock>
+            <Main>
+                <div class="rz-modes">
+                    <IconButton Icon="IconName.Undo" Label="@L["Undo"]" Kind="Kind.Secondary" ShowsName="false" OnClick="() => SendAsync(Steps.GoBack(Cards))" aria-disabled="@(Steps.CanGoBack(Cards) ? null : "true")" />
+                    <Segmented T="DrawCardState" Label="@L["What a press does"]" Items="Modes" Value="Steps.Mode" Block="true" ValueChanged="mode => Steps.Mode = mode" />
+                    <Button Kind="Kind.Secondary" OnClick="ClearAsync" aria-disabled="@(Vetoed == 0 ? "true" : null)">@L["Clear vetoes"]</Button>
+                </div>
+            </Main>
+        </Dock>
+        <CardsInPlay Cards="Cards" Mix="Mix" Density="Density" OnPress="PressAsync" OnRestore="RestoreAsync" />
+        <p class="piu-hide" role="status">@_aloud</p>
+    </PageFrame>
+</div>
+
+@code {
+    private ElementReference _root;
+    private IJSObjectReference? _script;
+    private string? _aloud;
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string? WhosPlaying { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<MatchCard> Cards { get; set; } = [];
+
+    [Parameter] [EditorRequired] public MarkSteps Steps { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public string WayOut { get; set; } = "";
+
+    [Parameter] public UiDensity Density { get; set; } = UiDensity.Compact;
+
+    [Parameter] public EventCallback<UiDensity> DensityChanged { get; set; }
+
+    [Parameter] public EventCallback<IReadOnlyDictionary<Guid, DrawCardState>> OnMark { get; set; }
+
+    [Parameter] public EventCallback OnLeave { get; set; }
+
+    private int Vetoed => Cards.Count(card => card.State == DrawCardState.Vetoed);
+
+    private Choice<UiDensity>[] Looks =>
+    [
+        new(UiDensity.Compact, L["Compact"]) { Icon = IconName.Compact, ShowsOnlyItsIcon = true }, new(UiDensity.Table, L["Table"]) { Icon = IconName.Table, ShowsOnlyItsIcon = true }
+    ];
+
+    private Choice<DrawCardState>[] Modes =>
+    [
+        new(DrawCardState.Protected, L["Protect"]) { Icon = IconName.Protect }, new(DrawCardState.Vetoed, L["Veto"]) { Icon = IconName.Close }
+    ];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _script = await Browser.InvokeAsync<IJSObjectReference>("import", TheDraw.Script);
+        await _script.InvokeVoidAsync("play", _root);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_script == null) return;
+            await _script.InvokeVoidAsync("stop", _root);
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private Task PressAsync(MatchCard card)
+    {
+        var marks = Steps.Press(card);
+        _aloud = L[marks[card.Id] switch
+        {
+            DrawCardState.Protected => "{0} is protected",
+            DrawCardState.Vetoed => "{0} is vetoed",
+            _ => "{0}: mark taken back"
+        }, card.Chart.Song.Name];
+        return SendAsync(marks);
+    }
+
+    private Task ClearAsync()
+    {
+        if (Vetoed == 0) return Task.CompletedTask;
+        _aloud = L[Vetoed == 1 ? "{0} vetoed chart cleared" : "{0} vetoed charts cleared", Vetoed];
+        return SendAsync(Steps.Clear(Cards));
+    }
+
+    private Task RestoreAsync(MatchCard card)
+    {
+        _aloud = L["{0} is back", new ChartWords(L).NameOf(card.Chart)];
+        return SendAsync(Steps.Restore(card));
+    }
+
+    private Task SendAsync(IReadOnlyDictionary<Guid, DrawCardState> marks) => marks.Count == 0 ? Task.CompletedTask : OnMark.InvokeAsync(marks);
+}
