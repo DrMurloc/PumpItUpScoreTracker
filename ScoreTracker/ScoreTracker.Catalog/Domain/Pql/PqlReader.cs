@@ -276,7 +276,7 @@ internal sealed partial class PqlReader
                     Wrong(FilterMistakeKind.AndOrOr, join.Place.From, read.Place.To,
                         PqlHelpLine.Of(PqlSays.BothOrOne), AndOrOr(join.Place.From, read.Place.To));
                 if (join is { IsMissing: false }) Rewrite(read.Place, "");
-                else if (join != null) Rewrite(join.Place, "");
+                else if (join != null) Rewrite(join.Place, GapInPlaceOf(join.Place));
                 if (join is not { IsMissing: false }) join = read;
                 continue;
             }
@@ -284,7 +284,7 @@ internal sealed partial class PqlReader
             switch (piece.Kind)
             {
                 case PqlPieceKind.Dot:
-                    _edits.Add(new PqlEdit(piece.From, piece.To, GapInPlaceOf(piece)));
+                    _edits.Add(new PqlEdit(piece.From, piece.To, GapInPlaceOf(new PqlPlace(piece.From, piece.To))));
                     _at++;
                     continue;
                 case PqlPieceKind.Hash:
@@ -333,9 +333,9 @@ internal sealed partial class PqlReader
         return $"{before}{word}{after}";
     }
 
-    private string GapInPlaceOf(PqlPiece piece)
+    private string GapInPlaceOf(PqlPlace place)
     {
-        return PqlText.IsLetterAt(_source.View, piece.From - 1) && PqlText.IsLetterAt(_source.View, piece.To) ? " " : "";
+        return PqlText.IsLetterAt(_source.View, place.From - 1) && PqlText.IsLetterAt(_source.View, place.To) ? " " : "";
     }
 
     private void ReadNote(PqlPiece hash)

@@ -14,7 +14,7 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
         if (read.IsTooLong) return ThatIsTooLong(text, read);
 
         var whole = read.IsFine ? read.Kept : PqlWriter.Write(PqlTree.WithoutTheUnread(read.Tree));
-        var finished = context.Read(whole).Tree;
+        var finished = PqlTree.WithoutTheUnread(context.Read(whole).Tree);
         var charts = context.Find(finished);
         var isJudgedWhole = caret == null || question.Asked == PqlWish.Charts;
         var wrong = WhatIsWrong(text, read, isJudgedWhole ? null : caret);

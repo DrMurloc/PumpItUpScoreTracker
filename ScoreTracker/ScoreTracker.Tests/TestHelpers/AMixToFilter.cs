@@ -19,11 +19,13 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
     private readonly HashSet<Guid> _favorites = new();
     private readonly HashSet<Guid> _pumbility = new();
     private readonly HashSet<Guid> _toDo = new();
+    private PqlMix? _facts;
     private string[] _versions = ["1.00.0", "1.01.0", "1.02.0", "1.03.0"];
 
     public AMixToFilter WithVersions(params string[] versions)
     {
         _versions = versions;
+        _facts = null;
         return this;
     }
 
@@ -40,6 +42,7 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
             .WithLevel(int.Parse(level[letters.Length..]));
         var built = (chart?.Invoke(builder) ?? builder).Build();
         _charts.Add(new PqlChart(built, skills ?? [], nps, passDifficulty, scoreDifficulty, scoringLevel));
+        _facts = null;
         if (best != null) _bests[built.Id] = best;
         if (isToDo) _toDo.Add(built.Id);
         if (isFavorite) _favorites.Add(built.Id);
@@ -106,6 +109,6 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
 
     private PqlMix Facts()
     {
-        return new PqlMix(mix, _charts, _versions, Badges);
+        return _facts ??= new PqlMix(mix, _charts, _versions, Badges);
     }
 }

@@ -96,6 +96,12 @@ public sealed class PqlHelpTests
     [InlineData("level = S2|", true)]
     [InlineData("level = S|", true)]
     [InlineData("level = S20 and scoringLevel = 21|", true)]
+    [InlineData("s20-2|", true)]
+    [InlineData("level between S20-S2|", true)]
+    [InlineData("level between 20-2|", true)]
+    [InlineData("level between S2|", true)]
+    [InlineData("level between S2-S20|", false)]
+    [InlineData("level between S20-S22|", false)]
     [InlineData("level = S20|", false)]
     [InlineData("bpm > 20 |", false)]
     [InlineData("nps = 9.5|", false)]
@@ -323,6 +329,57 @@ public sealed class PqlHelpTests
             Assert.Equal(help.AllFields, help.Fields!.Fields.Count);
             Assert.All(RowsIn(help).Where(row => row is { Count: not null, Text: not null }),
                 row => Assert.Equal(row.Count, facts.Help(row.Text!, isSignedIn: isSignedIn).Count));
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-012")]
+    [Trait("Verifies", "PQL-016")]
+    public void WhateverIsTypedIsAnsweredWithEveryLetter()
+    {
+        string[][] parts =
+        [
+            ["level", "bpm", "song", "skill", "passed"], ["=", ">", "<>", "contains", "in ("],
+            ["S20", "20-22", "love", "Twists", "'or", "'and'", "')'", "none"], ["and", "or", "\n", ",", ";", ")"]
+        ];
+        string[] gaps = [" ", " ", " ", ""];
+        var random = new Random(565);
+        var wrong = new List<string>();
+
+        for (var i = 0; i < 150; i++)
+        {
+            var text = string.Concat(Enumerable.Range(0, 9).Select(place =>
+            {
+                var words = parts[random.Next(8) == 0 ? random.Next(parts.Length) : place % parts.Length];
+                return words[random.Next(words.Length)] + gaps[random.Next(gaps.Length)];
+            }));
+            var typed = Enumerable.Range(1, text.Length).Select(letters => text[..letters]);
+            wrong.AddRange(typed.Where(each => !StandsRightBehindAJoiner(each)).Select(WhatGoesWrongWith).OfType<string>()
+                .Take(1));
+        }
+
+        Assert.Empty(wrong);
+    }
+
+    private static bool StandsRightBehindAJoiner(string text)
+    {
+        return Phoenix2.Read(text).Source?.Pieces.LastOrDefault() is { IsAJoiner: true } joiner &&
+               joiner.To == text.Length;
+    }
+
+    private static string? WhatGoesWrongWith(string text)
+    {
+        try
+        {
+            var kept = Phoenix2.Help(text, text.Length, how: asked => asked with { Before = text[..^1] }).Whole;
+            var again = Phoenix2.Read(kept);
+            return again.IsFine && again.Kept == kept
+                ? null
+                : $"{text}: {kept} is kept, and read as {again.Kept}";
+        }
+        catch (Exception thrown)
+        {
+            return $"{text}: {thrown.Message}";
         }
     }
 
