@@ -104,6 +104,7 @@ public abstract class RandomizerTestBase : ComponentTestBase
         Answer<LayInOrderQuery, OpenDraw>(saga.Handle);
         Answer<GetPlanFromSettingsQuery, DrawPlan>(saga.Handle);
         Answer<GetDrawWithPlanQuery, DrawDto>(saga.Handle);
+        Answer<GetPlanOfAMatchQuery, DrawDto>(saga.Handle);
     }
 
     protected void SignIn()
@@ -211,7 +212,7 @@ public abstract class RandomizerTestBase : ComponentTestBase
     protected Task PressAsync(IRenderedFragment page, string words) =>
         page.FindAll("button").First(button => button.TextContent.Trim() == words || button.GetAttribute("aria-label") == words).ClickAsync(new MouseEventArgs());
 
-    private void Answer<TQuery, TAnswer>(Func<TQuery, CancellationToken, Task<TAnswer>> handle) where TQuery : IRequest<TAnswer> =>
+    protected void Answer<TQuery, TAnswer>(Func<TQuery, CancellationToken, Task<TAnswer>> handle) where TQuery : IRequest<TAnswer> =>
         Mediator.Setup(m => m.Send(It.IsAny<TQuery>(), It.IsAny<CancellationToken>())).Returns((IRequest<TAnswer> asked, CancellationToken cancelled) => handle((TQuery)asked, cancelled));
 
     protected sealed class Hand : IDateTimeOffsetAccessor

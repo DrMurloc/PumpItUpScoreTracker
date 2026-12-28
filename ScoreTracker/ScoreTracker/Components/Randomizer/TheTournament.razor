@@ -17,7 +17,7 @@
 @inject ILogger<TheTournament> Log
 
 @{
-    var (active, done, large) = (_matches.Active, _matches.Done, _matches.Find(_at.Match));
+    var (active, done, large, isAway) = (_matches.Active, _matches.Done, _matches.Find(_at.Match), _at.View != TournamentView.Matches);
     var title = large?.Name ?? (_at.View == TournamentView.Drawing ? NamesOfDraws.NextFor(OnThePage, _matches.Names) : null);
 }
 
@@ -25,7 +25,7 @@
 <RandomizerStyles />
 <TournamentStyles />
 
-<div @ref="_root" class="rz rz-tour" hidden="@(_at.View != TournamentView.Matches)" data-settles data-rz-screen data-more="@(active.Count(match => match != large) > 0 ? "" : null)">
+<div @ref="_root" class="rz rz-tour" hidden="@isAway" data-settles data-rz-screen data-more="@(active.Count(match => match != large) > 0 ? "" : null)">
     <PageFrame>
         <div class="rz-live">
             <PageHead Title="@Name" Size="LibrarySize.Small" data-one-line>
@@ -43,7 +43,7 @@
         {
             <Loading Skeleton="SkeletonShape.Tile" Count="6" />
         }
-        else
+        else if (!isAway)
         {
             if (active.Count > 0 || large != null)
             {
@@ -85,7 +85,7 @@
                 </Fold>
             }
         }
-        @if (MayOperate && _isRead)
+        @if (MayOperate && _isRead && !isAway)
         {
             <Dock>
                 <Main>
@@ -278,7 +278,11 @@ else if (_at.View == TournamentView.Drawing)
     public Task Shut() => _at is { View: TournamentView.Matches, Match: not null } ? LeaveAsync(new TournamentPlace(TournamentId)) : Task.CompletedTask;
 
     [JSInvokable]
-    public void CloseDetails() => Show(null);
+    public void CloseDetails()
+    {
+        Show(null);
+        StateHasChanged();
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -420,11 +424,13 @@ else if (_at.View == TournamentView.Drawing)
 
     private Task LeaveAsync(TournamentPlace to) => ShowAsync(to, "leave");
 
-    private Task ShowAsync(TournamentPlace to, string how)
+    private async Task ShowAsync(TournamentPlace to, string how)
     {
         var shows = ShowAsync(to);
         Tell(how, _at.Address);
-        return shows;
+        StateHasChanged();
+        await shows;
+        StateHasChanged();
     }
 
     private void Settle()

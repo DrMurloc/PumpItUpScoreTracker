@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
-using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Events;
 using ScoreTracker.Randomizer.Contracts.Queries;
@@ -26,7 +25,6 @@ public sealed class LiveDrawTests : RandomizerTestBase
     private static readonly string[] Seven = Enumerable.Range(1, 6).Select(i => $"Song 20 {i} S20").Append("Tune 21 1 D21").ToArray();
 
     private readonly Dictionary<Guid, DrawDto> _draws = [];
-    private readonly Guid _tournament = Guid.NewGuid();
     private int _reads;
 
     public LiveDrawTests()
@@ -39,7 +37,6 @@ public sealed class LiveDrawTests : RandomizerTestBase
         });
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<IEnumerable<Chart>> asked, CancellationToken cancelled) =>
             (await Mediator.Object.Send(new FindChartsQuery(((GetChartsQuery)asked).Mix, "", null), cancelled)).Charts!.Where(chart => ((GetChartsQuery)asked).ChartIds!.Contains(chart.Id)));
-        Mediator.Setup(m => m.Send(It.IsAny<GetTournamentDrawsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _draws.Values.Where(draw => draw.TournamentId == _tournament).ToArray());
     }
 
     [Theory]
@@ -186,55 +183,17 @@ public sealed class LiveDrawTests : RandomizerTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "SPECTATE-003")]
-    [Trait("Verifies", "SPECTATE-007")]
-    public async Task ATournamentsMatchesAreTabsAlsoTwoOfOneName()
-    {
-        var (first, twin, third) = (AMatch("Round 1"), AMatch("Round 1"), AMatch("Round 2"));
-
-        var page = Watch(first.Slug);
-
-        Assert.Equal(("Live Draw", "Round 1 · Phoenix 2 · 7 cards"), (page.Find("h1").TextContent, page.Find(".piu-lede").TextContent));
-        Assert.Equal(["Round 1", "Round 1", "Round 2"], TabsOn(page));
-        Assert.Equal([$"/Randomizer/Live/{twin.Slug}", $"/Randomizer/Live/{third.Slug}"], page.FindAll(".piu-chips a:not([aria-current])").Select(tab => tab.GetAttribute("href")));
-        Assert.Single(page.FindAll(".piu-chips a[aria-current]"));
-
-        Lies(third with { Name = "Grand Final" });
-        await ChangedAsync(third);
-        page.WaitForAssertion(() => Assert.Equal(["Round 1", "Round 1", "Grand Final"], TabsOn(page)));
-    }
-
-    [Fact]
-    [Trait("Verifies", "SPECTATE-003")]
-    [Trait("Verifies", "SPECTATE-007")]
-    public void AMatchIsHeadedByItsTournamentAndOneAloneHasNoTabs()
-    {
-        var match = AMatch("Grand Final");
-        Mediator.Setup(m => m.Send(It.Is<GetTournamentQuery>(asked => asked.TournamentId == _tournament), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TournamentConfiguration(_tournament, "Example Cup", new ScoringConfiguration(), false, false));
-
-        var page = Watch(match.Slug);
-
-        Assert.Equal(("Example Cup", "Grand Final · Phoenix 2 · 7 cards"), (page.Find("h1").TextContent, page.Find(".piu-lede").TextContent));
-        Assert.Empty(TabsOn(page));
-    }
-
-    [Fact]
     [Trait("Verifies", "SPECTATE-008")]
-    public async Task WhenTheMatchOnViewIsDeletedTheNextOneShowsAndAfterTheLastTheMessage()
+    public async Task ALinkWhoseDrawIsGoneSaysSo()
     {
-        var (first, second) = (AMatch("Round 1"), AMatch("Round 2"));
-        var page = Watch(first.Slug);
+        var draw = Lies(AKept(MixEnum.Phoenix2, null, Seven));
+        var page = Watch(draw.Slug);
 
-        _draws.Remove(first.Slug);
-        await ChangedAsync(first);
-        page.WaitForAssertion(() => Assert.EndsWith($"/Randomizer/Live/{second.Slug}", Services.GetRequiredService<NavigationManager>().Uri));
-        page.SetParametersAndRender(p => p.Add(s => s.Slug, second.Slug));
-        page.WaitForAssertion(() => Assert.StartsWith("Round 2", page.Find(".piu-lede").TextContent));
+        _draws.Remove(draw.Slug);
+        await ChangedAsync(draw);
 
-        _draws.Remove(second.Slug);
-        await ChangedAsync(second);
         page.WaitForAssertion(() => Assert.Contains("This draw doesn't exist", page.Markup));
+        Assert.Contains("This draw doesn't exist", Watch(draw.Slug).Markup);
     }
 
     [Fact]
@@ -254,8 +213,6 @@ public sealed class LiveDrawTests : RandomizerTestBase
 
     private DrawDto Lies(DrawDto draw) => _draws[draw.Slug] = draw;
 
-    private DrawDto AMatch(string name) => Lies(AKept(MixEnum.Phoenix2, null, Seven) with { TournamentId = _tournament, Name = name });
-
     private DrawDto Mark(DrawDto draw, int card, DrawCardState state) => Lies(_draws[draw.Slug] with { Cards = _draws[draw.Slug].Cards.Select((one, i) => i == card ? one with { State = state } : one).ToArray() });
 
     private Task ChangedAsync(DrawDto draw) => new DrawUpdatedUiBridge(Services.GetRequiredService<IUiNotificationHub>()).Handle(new DrawUpdatedEvent(draw.Id, draw.Slug), CancellationToken.None);
@@ -266,6 +223,4 @@ public sealed class LiveDrawTests : RandomizerTestBase
         page.WaitForElement(".rz-watch h1, .rz-watch .piu-empty");
         return page;
     }
-
-    private static string[] TabsOn(IRenderedFragment page) => page.FindAll(".piu-chips > *").Select(tab => tab.TextContent.Trim()).ToArray();
 }

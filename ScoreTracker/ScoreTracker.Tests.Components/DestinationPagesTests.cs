@@ -43,6 +43,7 @@ public sealed class DestinationPagesTests
         },
         ["one tournament's pages, or one season's or session's of March of Murlocs"] = new[]
         {
+            "/Tournament/{TournamentId:guid}", "/Tournament/{TournamentId:guid}/Match/{Slug:guid}",
             "/Tournament/{TournamentId:guid}/Qualifiers", "/Tournament/{TournamentId:guid}/Qualifiers/Admin",
             "/MarchOfMurlocs/{SeasonId:guid}", "/MarchOfMurlocs/Session/{SessionId:guid}",
             "/MarchOfMurlocs/Session/{SessionId:guid}/Edit", "/MarchOfMurlocs/Record/{BoardId:guid}"
