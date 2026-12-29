@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <Compile Include="..\ScoreTracker.Tests.Integration\Fixtures\SqlServerContainer.cs" Link="Support\SqlServerContainer.cs" />
+    <Compile Include="..\ScoreTracker.Tests.Integration\Fixtures\StatementLog.cs" Link="Support\StatementLog.cs" />
   </ItemGroup>
 
   <ItemGroup>

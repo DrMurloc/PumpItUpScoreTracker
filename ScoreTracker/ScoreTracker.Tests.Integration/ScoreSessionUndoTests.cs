@@ -1,12 +1,7 @@
-using MassTransit;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.DependencyInjection;
-using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
-using ScoreTracker.CompositionRoot;
-using ScoreTracker.Data.Configuration;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
@@ -34,34 +29,17 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
 
     private readonly SqlServerFixture _fixture;
     private readonly TestDataSeeder _seed;
-    private readonly ReadWatch _watch = new();
-    private readonly Mock<ICurrentUserAccessor> _user = new();
-    private readonly ServiceProvider _site;
+    private readonly TheSite _site;
     private readonly Dictionary<string, Guid> _charts = new();
     private readonly Dictionary<string, Guid> _sessions = new();
-    private DateTimeOffset _now = Start;
     private Guid _me;
 
     public ScoreSessionUndoTests(SqlServerFixture fixture)
     {
         _fixture = fixture;
         _seed = new TestDataSeeder(fixture.DbContextFactory);
-        var clock = new Mock<IDateTimeOffsetAccessor>();
-        clock.SetupGet(c => c.Now).Returns(() => _now);
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddMemoryCache();
-        services.AddMediatR(o => o.RegisterServicesFromAssemblies(VerticalAssemblies.All()));
-        services.AddInfrastructure(new AzureBlobConfiguration(), new SqlConfiguration { ConnectionString = fixture.ConnectionString }, new SendGridConfiguration());
-        services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(_watch));
-        services.AddSingleton(clock.Object);
-        services.AddSingleton(_user.Object);
-        services.AddSingleton(Mock.Of<IBus>());
-        services.AddSingleton(Mock.Of<IMessageScheduler>());
-        _site = services.BuildServiceProvider();
+        _site = new TheSite(fixture) { Now = Start };
     }
-
-    private IMediator Mediator => _site.GetRequiredService<IMediator>();
 
     public async Task InitializeAsync()
     {
@@ -74,8 +52,7 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
     private async Task<Guid> SignInAsANewPlayer()
     {
         var player = await _seed.SeedUserAsync();
-        _user.SetupGet(u => u.IsLoggedIn).Returns(true);
-        _user.SetupGet(u => u.User).Returns(new User(player, Name.From($"u_{player:N}"), true, null, new Uri("https://example.invalid/avatar.png"), null));
+        _site.Player = new User(player, Name.From($"u_{player:N}"), true, null, new Uri("https://example.invalid/avatar.png"), null);
         return player;
     }
 
@@ -90,7 +67,7 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
     private async Task<RecordObservedPlaysCommand.ObservedPlay> Played(string play, int minute)
     {
         var words = play.Split(' ');
-        var (chart, at) = (await Chart(words[0]), _now.AddHours(-2).AddMinutes(minute));
+        var (chart, at) = (await Chart(words[0]), _site.Now.AddHours(-2).AddMinutes(minute));
         return words[1] == "stagebreak"
             ? new RecordObservedPlaysCommand.ObservedPlay(chart, null, null, true, at, null, true)
             : new RecordObservedPlaysCommand.ObservedPlay(chart, int.Parse(words[1]), words.Contains("broken") ? null : Plate, words.Contains("broken"), at, null);
@@ -105,22 +82,22 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
 
     private async Task Import(string name, MixEnum mix, params string[] plays)
     {
-        _now = _now.AddDays(1);
-        var session = _sessions[name] = await Mediator.Send(new BeginScoreSessionCommand(_me, mix, ScoreJournalEntry.OfficialImportSource, "NIGHTJAR"));
+        _site.Now = _site.Now.AddDays(1);
+        var session = _sessions[name] = await _site.Send(new BeginScoreSessionCommand(_me, mix, ScoreJournalEntry.OfficialImportSource, "NIGHTJAR"));
         var played = await Played(plays);
         foreach (var play in played.Where((p, i) => !p.IsBroken || plays[i].EndsWith("kept", StringComparison.Ordinal)))
-            await Mediator.Send(new UpdatePhoenixBestAttemptCommand(play.ChartId, play.IsBroken, play.Score, play.Plate, KeepBestStats: true, Source: ScoreJournalEntry.OfficialImportSource,
+            await _site.Send(new UpdatePhoenixBestAttemptCommand(play.ChartId, play.IsBroken, play.Score, play.Plate, KeepBestStats: true, Source: ScoreJournalEntry.OfficialImportSource,
                 Mix: mix, SessionId: session, RecordedAt: play.PlayedAt, DeferAnnouncement: true));
-        await Mediator.Send(new RecordObservedPlaysCommand(_me, mix, ScoreJournalEntry.OfficialImportSource, session, played));
+        await _site.Send(new RecordObservedPlaysCommand(_me, mix, ScoreJournalEntry.OfficialImportSource, session, played));
     }
 
     private async Task Type(string name, MixEnum mix, string source, params string[] plays)
     {
-        _now = _now.AddDays(1);
+        _site.Now = _site.Now.AddDays(1);
         foreach (var play in await Played(plays))
         {
-            _now = _now.AddMinutes(1);
-            await Mediator.Send(new UpdatePhoenixBestAttemptCommand(play.ChartId, play.IsBroken, play.Score, play.Plate, Source: source, Mix: mix));
+            _site.Now = _site.Now.AddMinutes(1);
+            await _site.Send(new UpdatePhoenixBestAttemptCommand(play.ChartId, play.IsBroken, play.Score, play.Plate, Source: source, Mix: mix));
         }
 
         _sessions[name] = await Newest();
@@ -128,12 +105,12 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
 
     private async Task Sit(string name, MixEnum mix, params string[] plays)
     {
-        _now = _now.AddDays(1);
-        await Mediator.Send(new RecordSittingPlaysCommand(_me, mix, Sitting, await Played(plays), RecordBrokenAsBest: true));
+        _site.Now = _site.Now.AddDays(1);
+        await _site.Send(new RecordSittingPlaysCommand(_me, mix, Sitting, await Played(plays), RecordBrokenAsBest: true));
         _sessions[name] = await Newest();
     }
 
-    private async Task<Guid> Newest() => (await Mediator.Send(new GetScoreSessionsQuery(_me)))[0].Id;
+    private async Task<Guid> Newest() => (await _site.Send(new GetScoreSessionsQuery(_me)))[0].Id;
 
     private async Task RecordWithoutAPlay(string chart, int score, MixEnum mix)
     {
@@ -152,7 +129,7 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
         await Import("Phoenix import", MixEnum.Phoenix, "raised 970000", "climbed 940000", "phoenix-alone 955000");
         await Import("second import", MixEnum.Phoenix2, "raised 950000", "climbed 930000", "broken-before 820000", "new-here 905000", "steady 940000", "steady stagebreak",
             "before-the-history stagebreak", "only-broke stagebreak", "withdrawn 660000 broken kept");
-        await Mediator.Send(new DeleteBrokenRecordsCommand(_me, new[] { MixEnum.Phoenix2 }));
+        await _site.Send(new DeleteBrokenRecordsCommand(_me, new[] { MixEnum.Phoenix2 }));
         await Type("typed", MixEnum.Phoenix2, ScoreJournalEntry.ManualSource, "corrected 880000", "new-here 915000", "typed-alone 901000");
         await Type("upload", MixEnum.Phoenix2, ScoreJournalEntry.CsvSource, "climbed 925000", "uploaded-alone 890000");
         await Import("third import", MixEnum.Phoenix2, "raised 985000", "corrected 900000", "broken-before 810000");
@@ -171,7 +148,7 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
 
     private static string InWords(RecordedPhoenixScore record) => InWords((int?)record.Score, record.Plate, record.IsBroken);
 
-    private Task<IReadOnlyList<ScoreSessionUndoChange>?> WhatItSays(Guid session) => Mediator.Send(new GetScoreSessionUndoChangesQuery(_me, session));
+    private Task<IReadOnlyList<ScoreSessionUndoChange>?> WhatItSays(Guid session) => _site.Send(new GetScoreSessionUndoChangesQuery(_me, session));
 
     [Theory]
     [InlineData(false)]
@@ -194,7 +171,7 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
                 else if (chart.After == ScoreAfterUndo.GoesBack) expected[(mix, chart.ChartId)] = InWords(chart.Then!);
             seen.UnionWith(says.Select(chart => chart.After));
 
-            var undone = await Mediator.Send(new UndoScoreSessionCommand(me, session));
+            var undone = await _site.Send(new UndoScoreSessionCommand(me, session));
 
             Assert.Equal(ScoreSessionUndoOutcome.Undone, undone.Outcome);
             Assert.Equal(expected.OrderBy(r => r.Key), (await Records(me)).OrderBy(r => r.Key));
@@ -230,11 +207,11 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
     public async Task ASecondUndoFromAnotherTabChangesNothingAndTheWindowHasNothingToShow()
     {
         await AYearOfEveryKindOfSession();
-        await Mediator.Send(new UndoScoreSessionCommand(_me, _sessions["second import"]));
+        await _site.Send(new UndoScoreSessionCommand(_me, _sessions["second import"]));
         var before = await Records(_me);
 
         Assert.Null(await WhatItSays(_sessions["second import"]));
-        Assert.Equal(ScoreSessionUndoOutcome.NotFound, (await Mediator.Send(new UndoScoreSessionCommand(_me, _sessions["second import"]))).Outcome);
+        Assert.Equal(ScoreSessionUndoOutcome.NotFound, (await _site.Send(new UndoScoreSessionCommand(_me, _sessions["second import"]))).Outcome);
 
         Assert.Equal(before.OrderBy(r => r.Key), (await Records(_me)).OrderBy(r => r.Key));
     }
@@ -250,10 +227,10 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
         foreach (var session in _sessions.Values)
         {
             Assert.Null(await WhatItSays(session));
-            Assert.Equal(ScoreSessionUndoOutcome.NotFound, (await Mediator.Send(new UndoScoreSessionCommand(_me, session))).Outcome);
+            Assert.Equal(ScoreSessionUndoOutcome.NotFound, (await _site.Send(new UndoScoreSessionCommand(_me, session))).Outcome);
         }
 
-        Assert.Empty(await Mediator.Send(new GetScoreSessionsQuery(_me)));
+        Assert.Empty(await _site.Send(new GetScoreSessionsQuery(_me)));
         Assert.Equal(before.OrderBy(r => r.Key), (await Records(owner)).OrderBy(r => r.Key));
     }
 
@@ -261,12 +238,12 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
     [Trait("Verifies", "UNDO-007")]
     public async Task ASessionFromBeforeTheFloorIsRefusedByBothAlike()
     {
-        _now = ScoreSessionRecord.UndoFloor.AddDays(-3);
+        _site.Now = ScoreSessionRecord.UndoFloor.AddDays(-3);
         await Import("too old", MixEnum.Phoenix2, "raised 910000");
         var before = await Records(_me);
 
         Assert.Null(await WhatItSays(_sessions["too old"]));
-        Assert.Equal(ScoreSessionUndoOutcome.TooOld, (await Mediator.Send(new UndoScoreSessionCommand(_me, _sessions["too old"]))).Outcome);
+        Assert.Equal(ScoreSessionUndoOutcome.TooOld, (await _site.Send(new UndoScoreSessionCommand(_me, _sessions["too old"]))).Outcome);
         Assert.Equal(before, await Records(_me));
     }
 
@@ -281,15 +258,13 @@ public sealed class ScoreSessionUndoTests : IAsyncLifetime
         Assert.Equal(1, await StatementsOf(new GetScoreSessionsQuery(_me)));
         Assert.Equal(4, await StatementsOf(new GetScoreSessionUndoChangesQuery(_me, _sessions["small"])));
         Assert.Equal(4, await StatementsOf(new GetScoreSessionUndoChangesQuery(_me, _sessions["large"])));
-        await Mediator.Send(new GetChartsQuery(MixEnum.Phoenix2, IncludeGhosts: true));
+        await _site.Send(new GetChartsQuery(MixEnum.Phoenix2, IncludeGhosts: true));
         Assert.Equal(0, await StatementsOf(new GetChartsQuery(MixEnum.Phoenix2, IncludeGhosts: true)));
     }
 
     private async Task<int> StatementsOf<T>(IRequest<T> query)
     {
-        _site.GetRequiredService<IMemoryCache>().Remove(EFPhoenixRecordsRepository.ScoreCache(_me, MixEnum.Phoenix2, SeasonId.AllTime));
-        _watch.Reads.Clear();
-        await Mediator.Send(query);
-        return _watch.Reads.Count;
+        _site.Get<IMemoryCache>().Remove(EFPhoenixRecordsRepository.ScoreCache(_me, MixEnum.Phoenix2, SeasonId.AllTime));
+        return (await _site.Statements(() => _site.Send(query))).Count;
     }
 }
