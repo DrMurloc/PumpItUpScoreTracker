@@ -5,7 +5,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
 public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(storybook)
 {
-    private const string Rival = """[{"name":"TWISTR","tag":"#0212","mark":"rival","picture":"https://piu.test/face.png","to":"/Player/7"}]""";
     private const int Phone = 390;
     private const int AboveAKeyboard = 464;
 
@@ -268,12 +267,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/TierLists/Double/22");
-    }
-
-    private async Task TypeInTheSheetAsync(string words)
-    {
-        await Menu.TapAsync();
-        await TypeAsync(words);
     }
 
     [Fact]

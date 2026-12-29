@@ -50,7 +50,6 @@ public sealed class Graphs : LabPart
         {
             new("Notes", row => (row + 1) * 500), new("Good", row => -100 + row) { Number = true, Step = _ => 1 }, new("Bad", row => -50 - row * 10) { Number = true, Step = _ => 1 }
         }))));
-        builder.AddContent(10, Draw.Box("div id=year", Card("Charts played, by day", [], Draw.Part<BarGraph>(("Label", "Charts played, by day"), ("BarHead", "Day"), ("YAxis", new Axis { Name = "Charts" }), ("Bars", Enumerable.Range(1, 365).Select(day => new GraphBar($"{day}", day % 9 + 1)).ToArray())))));
         builder.AddMarkupContent(11, "<div style=\"height:60rem\"></div>");
     }
 

@@ -16,8 +16,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     private ILocator Import => Panel.Locator("[data-panel=import]");
 
-    private ILocator AtRest => Import.Locator("[data-panel=import-at-rest] button");
-
     private ILocator Button => Import.Locator("[data-panel=import-now]").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import Scores", Exact = true });
 
     private ILocator Tag => Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PLAYERONE Saved on this device" });

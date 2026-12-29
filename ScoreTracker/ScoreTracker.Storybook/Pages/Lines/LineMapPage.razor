@@ -32,7 +32,7 @@
     private static RenderFragment One(bool isSaid) => @<LineMap Label="Two lines" Start="Players" Middle="Site" End="Tool" In="@([Named("Invite links", isSaid ? "2 open" : null, isSaid ? "Whoever has one can connect" : null)])" Out="@([Named("Score Push", isSaid ? "On" : null, isSaid ? "Every import is sent" : null)])" />;
 
     private static RenderFragment LongWords => @<LineMap Label="Long words" Start="Players" Middle="Site" End="@(new MapStop("WWWWWWWWWWWWWWWWWWWW’s tool") { Href = "#" })"
-        In="@([Named("Invite links", "Broken", "Add a license, see https://docs.example.com/en/repositories/managingyourrepositorys/licensing/adding_a_license_to_a_repository") with { Kind = LineKind.Broken, Tone = Tone.Danger }])" Out="@([Named("Score Push", "On", "Every import is sent")])" />;
+        In="@([Named("Invite links", "Broken", "Add a license, see docs.example.com/en/repositories/managingyourrepositorys/licensing/adding_a_license_to_a_repository") with { Kind = LineKind.Broken, Tone = Tone.Danger }])" Out="@([Named("Score Push", "On", "Every import is sent")])" />;
 
     private static MapLine Named(string name, string? state, string? note) => new(name, name, LineKind.Picked, "#") { State = Said(state), Note = Said(note) };
 

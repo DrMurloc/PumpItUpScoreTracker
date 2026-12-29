@@ -189,14 +189,6 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
 
-    protected Task<string[]> WhatKeptItsOldSizeAsync(string parts) => Page.EvaluateAsync<string[]>("""
-        which => {
-          const parts = [...document.querySelectorAll(which)], sizes = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${at.width.toFixed()} by ${at.height.toFixed()}`; });
-          const now = sizes(); document.body.style.display = 'none'; document.body.getBoundingClientRect(); document.body.style.display = '';
-          const afresh = sizes(); return parts.map((part, i) => now[i] === afresh[i] ? '' : `${now[i]}, and ${afresh[i]} drawn afresh: ${part.outerHTML}`).filter(Boolean);
-        }
-        """, parts);
-
     protected async Task PullAsync(string id, float from, float by) => await PullDownFromAsync((await Box(id).BoundingBoxAsync())!.Y + from, by);
 
     protected async Task PullDownFromAsync(float y, float by)

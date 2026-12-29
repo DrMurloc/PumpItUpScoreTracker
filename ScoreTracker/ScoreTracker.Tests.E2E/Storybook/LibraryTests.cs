@@ -95,6 +95,26 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKPAGE-003")]
+    public async Task WithoutScriptsTheBoardsOfADeckStandOneUnderTheOther()
+    {
+        var page = await storybook.BlankAsync(Engine.Chrome, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = 390, Height = 844 }, JavaScriptEnabled = false }, _ => { });
+        await page.GotoAsync("/Lab/Decks");
+
+        var boards = page.Locator(".piu-swipeboards .lies");
+        await Expect(boards).ToHaveCountAsync(SampleWeek.Keys.Count);
+        var tops = new List<float>();
+        foreach (var at in new[] { 0, 1, 10, 35 })
+        {
+            await Expect(boards.Nth(at)).ToBeVisibleAsync();
+            tops.Add((await boards.Nth(at).BoundingBoxAsync())!.Y);
+        }
+
+        Assert.Equal(tops.Order().Distinct(), tops);
+        await page.CloseAsync();
+    }
+
+    [Fact]
     public async Task WhatAppearsIsMetOnceHoweverItIsPutTogether()
     {
         var page = await storybook.OpenAsync("/Components/Button", 1280, Engine.Chrome);

@@ -10,7 +10,6 @@ public sealed class Levels : LabPart
 {
     public const string Usual = "";
     public const string Suggested = "suggested";
-    public const string NoneAskedFor = "none asked for";
     public const string Slim = "slim";
     public const string Groups = "groups";
     public const string Arcade = "arcade";
@@ -35,7 +34,7 @@ public sealed class Levels : LabPart
 
     protected override void OnInitialized() => (_lit, _isSuggested, _isSlim, _isArcadeOnly) = (Look switch
     {
-        NoneAskedFor or Few => new HashSet<Folder>(),
+        Few => new HashSet<Folder>(),
         Groups => SampleLevels.D(21, 23),
         Suggested or Slim => SampleLevels.S(15, 18),
         _ => SampleLevels.S(15, 18).And(SampleLevels.D(21, 21))

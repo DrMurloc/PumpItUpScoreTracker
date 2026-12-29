@@ -6,7 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string AtFirst = "Daily Arcade S20  1";
+    private const string AtFirst = "Daily Arcade S20";
 
     private ILocator Says => Box("says");
 
@@ -16,7 +16,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task AnAnswerWithAnAddressWorksOnAPlainPageOpensInANewTabAndBackUndoesIt(Engine engine)
     {
-        const string answer = "#segments a:has-text('Weekly')", then = "Weekly Arcade S20  1";
+        const string answer = "#segments a:has-text('Weekly')", then = "Weekly Arcade S20";
         await OpenAsync("Links", engine);
         await Expect(Says).ToHaveTextAsync(AtFirst);
 
@@ -66,7 +66,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
             type('Full').click(); await until(() => picked() === 'Arcade,Full');
             """, "typed=Arcade-Full");
 
-        await Expect(Says).ToHaveTextAsync("Daily Arcade+Full S20  1");
+        await Expect(Says).ToHaveTextAsync("Daily Arcade+Full S20");
     }
 
     [Theory]
@@ -80,7 +80,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
             for (const folder of ['S21', 'S23', 'S24']) { step.click(); await until(() => name.textContent === folder); }
             """, "folder=S24");
 
-        await Expect(Says).ToHaveTextAsync("Daily Arcade S24  1");
+        await Expect(Says).ToHaveTextAsync("Daily Arcade S24");
         await Expect(Page.Locator("#folders .step").Nth(1)).ToHaveAccessibleNameAsync("Next: S25");
     }
 
@@ -92,7 +92,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Locator("#folders .now").FocusAsync();
 
         await Page.Keyboard.PressAsync("ArrowRight");
-        await Expect(Says).ToHaveTextAsync("Daily Arcade S21  1");
+        await Expect(Says).ToHaveTextAsync("Daily Arcade S21");
         await Page.WaitForLoadStateAsync();
 
         await Page.Locator("#folders .now").FocusAsync();
@@ -101,7 +101,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("PageDown");
         await ExpectFocusAsync("Double 21");
         await Page.Keyboard.PressAsync("Space");
-        await Expect(Says).ToHaveTextAsync("Daily Arcade D21  1");
+        await Expect(Says).ToHaveTextAsync("Daily Arcade D21");
     }
 
     [Theory]
@@ -113,7 +113,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveLinks", engine);
         await Page.Locator("#heard label:has-text('Monthly')").ClickAsync();
         await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/LiveLinks?period=Monthly");
-        await Expect(Says).ToHaveTextAsync("Monthly Arcade S20  1");
+        await Expect(Says).ToHaveTextAsync("Monthly Arcade S20");
 
         await Page.GoBackAsync();
 
