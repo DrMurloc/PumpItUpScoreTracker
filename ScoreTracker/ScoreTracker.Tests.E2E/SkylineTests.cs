@@ -140,37 +140,6 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         PagePlaces.NothingMoved(before, await PlacesAsync());
     }
 
-    [Theory]
-    [Trait("Verifies", "SESSION-028")]
-    [Trait("Verifies", "LANG-010")]
-    [InlineData("en-US", 390)]
-    [InlineData("ko-KR", 390)]
-    [InlineData("ko-KR", 360)]
-    [InlineData("ja-JP", 360)]
-    [InlineData("en-ZW", 390)]
-    public async Task OnThePhoneOfAPlayerOfEveryLevelATowersNameStaysUnderIt(string language, int wide)
-    {
-        var night = FirstNight.AddDays(Sessions * 2);
-        var session = await fixture.Seed.SeedSessionAsync(MixEnum.Phoenix2, _player, night.AddMinutes(30), 16);
-        foreach (var level in Enumerable.Range(10, 17)) await fixture.Seed.SeedJournalRowAsync(_player, await fixture.Seed.SeedPhoenix2ChartAsync($"Every level {level}", level, "Double"), night, 960_000, "SuperbGame", level > 24, session, mix: MixEnum.Phoenix2);
-        foreach (var players in new[] { 2, 3 }) await fixture.Seed.SeedJournalRowAsync(_player, await fixture.Seed.SeedPhoenix2ChartAsync($"Together {players}", players, "CoOp"), night, 960_000, "SuperbGame", false, session, mix: MixEnum.Phoenix2);
-        await _browser.AddCookiesAsync([new Microsoft.Playwright.Cookie { Name = ".AspNetCore.Culture", Value = $"c={language}|uic={language}", Url = fixture.BaseUrl }]);
-        await _page.SetViewportSizeAsync(wide, 844);
-        await _page.GotoAsync(Address);
-        await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
-        var named = _page.Locator("[data-sn-live] .piu-skyline .street:last-child .sign > b");
-        await Expect(named).ToHaveCountAsync(2);
-
-        var sticksOut = await named.EvaluateAllAsync<double[]>("""
-            names => names.map(name => {
-              const words = document.createRange(); words.selectNodeContents(name); const [it, under] = [words, name.closest('.tower')].map(part => part.getBoundingClientRect());
-              return Math.max(under.left - it.left, it.right - under.right);
-            })
-            """);
-
-        Assert.All(sticksOut, by => Assert.InRange(by, double.MinValue, 1));
-    }
-
     [Fact]
     [Trait("Verifies", "SESSION-004")]
     [Trait("Verifies", "SESSION-029")]

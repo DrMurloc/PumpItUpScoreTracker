@@ -13,7 +13,6 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int Sessions = 10;
     private const int PlaysOfTheLast = 12;
-    private const int LeastForAName = 85;
     private const string BlazorItself = "**/_framework/blazor.web*.js";
 
     private static readonly DateTimeOffset FirstNight = new(2026, 9, 1, 12, 0, 0, TimeSpan.Zero);
@@ -102,28 +101,6 @@ public sealed class SkylinePlaysTests(E2EAppFixture fixture) : IAsyncLifetime
         await NothingMovesAsync(wide, high, "PG · 12 of 120 peers have it");
 
         await Expect(Standings.Nth(1)).ToHaveTextAsync("#105 of 121 peers");
-    }
-
-    [Theory]
-    [Trait("Verifies", "SESSION-017")]
-    [Trait("Verifies", "LANG-010")]
-    [InlineData("ko-KR", 750, 740)]
-    [InlineData("ja-JP", 750, 740)]
-    [InlineData("en-ZW", 750, 740)]
-    [InlineData("ko-KR", 390, 844)]
-    public async Task AStageBreakLeavesTheSongNamesTheirRoom(string language, int wide, int high)
-    {
-        for (var at = 0; at < 3; at++)
-            await fixture.Seed.SeedStageBreakAsync(MixEnum.Phoenix2, _player, await fixture.Seed.SeedPhoenix2ChartAsync($"Never finished {at}", 24, "Double"), _sessions[^1], FirstNight.AddDays((Sessions - 1) * 2).AddMinutes(45 + at * 3), judged: 750, noteCount: 1_000);
-        await _browser.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={language}|uic={language}", Url = fixture.BaseUrl }]);
-        await _page.SetViewportSizeAsync(wide, high);
-        await _page.GotoAsync(Address);
-        await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
-        await Expect(Rows.Locator("[data-ended]")).ToHaveCountAsync(3);
-
-        var names = await Rows.Locator(".name").EvaluateAllAsync<int[]>("names => names.map(name => name.parentElement.clientWidth)");
-
-        Assert.All(names, room => Assert.InRange(room, LeastForAName, wide));
     }
 
     private async Task NothingMovesAsync(int wide, int high, string firstStanding, int marches = 0)

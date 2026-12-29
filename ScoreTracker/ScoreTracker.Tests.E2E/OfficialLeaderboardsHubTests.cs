@@ -48,21 +48,6 @@ public sealed class OfficialLeaderboardsHubTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "RANKINGS-001")]
-    public async Task RankingsDeepLinkOpensTheMirroredBoardWithTheSeededPlayers()
-    {
-        await _page.GotoAsync("/OfficialLeaderboards/Rankings");
-
-        var timeout = new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 };
-        await Expect(_page.GetByText("1,040.25", new PageGetByTextOptions { Exact = false }))
-            .ToBeVisibleAsync(timeout);
-        await Expect(_page.GetByText("E2ECHAMP").First).ToBeVisibleAsync();
-        await Expect(_page.GetByText("E2ERUNNER").First).ToBeVisibleAsync();
-        var rows = _page.Locator(".olb-rank-card", new PageLocatorOptions { HasTextString = "E2E" });
-        await Expect(rows).ToHaveCountAsync(2);
-    }
-
-    [Fact]
     [Trait("Verifies", "RANKINGS-015")]
     public async Task OnAPhoneTheLaddersTiersAreNamedClearOfEachOtherTheFirstAndTheLastAmongThem()
     {

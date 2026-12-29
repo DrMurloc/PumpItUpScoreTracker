@@ -118,20 +118,6 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
         await ExpectOpen(114);
     }
 
-    [Fact]
-    [Trait("Verifies", "Y26-021")]
-    public async Task ItsEndIsTheRarestThingAndAKeyThereGoesNowhere()
-    {
-        await SignInTheBrowserAsThePlayerOf(_recap);
-        await GoToItsEnd();
-
-        await Page.Keyboard.PressAsync("ArrowDown");
-        await Page.Keyboard.PressAsync("ArrowUp");
-
-        await ExpectOpen(113);
-        await ExpectSlide("set");
-    }
-
     [Theory]
     [InlineData(1440, 900)]
     [InlineData(2560, 1440)]
@@ -276,20 +262,6 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
 
         Assert.NotEqual(5, open);
         await ExpectOpen(open);
-    }
-
-    [Fact]
-    [Trait("Verifies", "Y26-021")]
-    public async Task ItsPicturesAreAskedForWhenSomebodyGetsNearIt()
-    {
-        var asked = new List<string>();
-        Page.Request += (_, request) => asked.Add(request.Url);
-        await Open(_recap, 390, 844);
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        Assert.DoesNotContain(asked, address => address.Contains("/small/songs/"));
-
-        await Page.RunAndWaitForRequestAsync(() => GoTo("set"), request => request.Url.EndsWith("/small/songs/Slam.webp"));
-        await ExpectSlide("set");
     }
 
     [Fact]

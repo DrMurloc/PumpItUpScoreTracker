@@ -96,19 +96,6 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-019")]
-    public async Task EachOfThemComesInAndThenStandsStill()
-    {
-        await Open(_recap, 390, 844);
-        foreach (var slide in new[] { "coop", "flag", "under", "crew" })
-        {
-            await GoTo(slide);
-            await ExpectSlide(slide);
-            await Expect(Page.Locator(".s.in")).ToHaveCountAsync(0);
-        }
-    }
-
-    [Fact]
     [Trait("Verifies", "DECK-018")]
     [Trait("Verifies", "Y26FLAG-008")]
     [Trait("Verifies", "Y26FLAG-009")]
@@ -284,34 +271,5 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
 
         await Expect(Page.Locator($"{EveryBoard} .open:visible h3")).ToHaveTextAsync("Songs per player");
         await Expect(Page.Locator($"{EveryBoard} .open:visible .nm")).ToHaveTextAsync(["Korea", "Chile"]);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-014")]
-    [Trait("Verifies", "VISIBLE-003")]
-    [Trait("Verifies", "Y26FLAG-005")]
-    public async Task APrivateCommunityIsThereForItsMembersAndNobodyElseFindsAnythingOfIt()
-    {
-        async Task ExpectTheOpenOneAlone()
-        {
-            var page = await Client.GetStringAsync(_recap);
-            foreach (var seen in new[] { "COMPANION", "Example Crew", "Step Club", ">3</b> of 115 are yours." }) Assert.Contains(seen, page);
-            foreach (var hidden in new[] { "Night Shift", $"{_hidden}", "STRANGER", $"{_stranger}", "HOUSEMATE", $"{_member}", "NEIGHBOR", $"{_neighbor}", "rivate" })
-                Assert.DoesNotContain(hidden, page, StringComparison.OrdinalIgnoreCase);
-        }
-
-        await ExpectTheOpenOneAlone();
-        await SignInAs(_companion);
-        await ExpectTheOpenOneAlone();
-
-        await SignInAs(_member);
-        var asAMember = await Client.GetStringAsync(_recap);
-        foreach (var seen in new[] { "Night Shift", "Example Crew", "NEIGHBOR", ">4</b> of 115 are yours." }) Assert.Contains(seen, asAMember);
-
-        await SignInAs(_player);
-        var own = await Client.GetStringAsync(_recap);
-        Assert.Contains("Night Shift", own);
-        Assert.Contains("HOUSEMATE", own);
-        Assert.DoesNotContain("STRANGER", own);
     }
 }

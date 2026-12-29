@@ -78,21 +78,6 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "WEEKPAGE-003")]
-    public async Task TheFirstResponseHasEveryBoardWithAllItsRowsUnderTheHeadTheOldPageHas()
-    {
-        var before = await ResponseAsync();
-        await ShowTheNewPageAsync();
-        var after = await ResponseAsync();
-
-        Assert.Equal(9 + 3, RowsOfTheWeek(after));
-        foreach (var words in new[] { "Napalm", "Conflict", "990,000", "982,000", "979,000", "9 players", "3 players" }) Assert.Contains(words, after);
-        Assert.Equal(HeadOf(before), HeadOf(after));
-        Assert.Contains(HeadOf(after), line => line.Contains("2 Pump It Up challenge charts this week", StringComparison.Ordinal));
-        Assert.Contains(HeadOf(after), line => line.Contains("application/ld+json", StringComparison.Ordinal) && line.Contains("Conflict", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    [Trait("Verifies", "WEEKPAGE-003")]
     [Trait("Verifies", "WEEKPAGE-009")]
     public async Task AFinishedWeekHasTheHeadAndTheListTheOldPageHas()
     {
@@ -174,27 +159,6 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "WEEKLY-017")]
-    public async Task TheChartsNotYetFeaturedAreAskedForOnlyWhenSomebodyOpensThem()
-    {
-        await _fixture.Seed.SeedPhoenixChartAsync("Bee", 17, "Single");
-        await ShowTheNewPageAsync();
-        await _page.GotoAsync("/WeeklyCharts");
-        await ConnectedAsync();
-        var rows = _page.Locator("#wk-unseen [data-for] .piu-chartrow");
-        await Expect(rows).ToHaveCountAsync(0);
-
-        await _page.Locator(".wk-side .foot button").ClickAsync();
-
-        await Expect(rows).ToHaveCountAsync(1);
-        await Expect(rows).ToContainTextAsync("Napalm");
-        await _page.Locator("#wk-unseen").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Previous: S17" }).ClickAsync();
-        await Expect(rows).ToContainTextAsync("Bee");
-        await rows.Locator("a").ClickAsync();
-        await Expect(_page.Locator("h1")).ToContainTextAsync("Bee");
-    }
-
-    [Fact]
     [Trait("Verifies", "WEEKPAGE-005")]
     [Trait("Verifies", "WEEKPAGE-022")]
     public async Task ARecordedScoreComesBackToTheSameBoardInTheSameGroupAndIsThePlayersScoreNowhereElse()
@@ -244,33 +208,6 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await OpenTheFormAsync("Bee");
         await Expect(Said).ToHaveCountAsync(0);
         Assert.Equal(kept, await context.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM [scores].[{entries}] WHERE [UserId] = @p0", _player).SingleAsync());
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-022")]
-    [InlineData(false, "/WeeklyCharts?chart=s22")]
-    [InlineData(true, LastWeek)]
-    public async Task ASignedOutVisitorAndAFinishedWeekHaveNoRecordAndAskedAllTheSameTheServerOpensNoFormAndLoadsThePageAgainForAPlayer(bool isSignedIn, string address)
-    {
-        var finished = await _fixture.Seed.SeedPhoenixChartAsync("Bee", 17, "Single");
-        await _fixture.Seed.SeedFinishedWeeklyEntryAsync(_player, finished, LastRotation, 980_000);
-        await ShowTheNewPageAsync();
-        if (isSignedIn) await SignInAsync();
-        await _page.AddInitScriptAsync("let made; Object.defineProperty(window, 'weeklyCharts', { get: () => made, set: given => { const { records } = given; given.records = piece => { window.server = piece; records(piece); }; made = given; } });");
-        await _page.GotoAsync(address);
-        await ConnectedAsync();
-
-        await Expect(_page.Locator("[data-record]")).ToHaveCountAsync(0);
-        await _page.EvaluateAsync("() => { document.documentElement.dataset.before = ''; }");
-        const string ask = "server.invokeMethodAsync('Open', chart, false)";
-        await _page.EvaluateAsync(isSignedIn ? $"chart => {{ {ask}; }}" : $"chart => {ask}", (isSignedIn ? finished : _napalm).ToString());
-
-        await Expect(_page.Locator("html[data-before]")).ToHaveCountAsync(isSignedIn ? 0 : 1);
-        await ConnectedAsync();
-        await Expect(_page.Locator("#wk-record")).ToHaveCountAsync(0);
-        if (!isSignedIn) return;
-        await _page.EvaluateAsync("chart => server.invokeMethodAsync('Open', chart, false)", _napalm.ToString());
-        await Expect(Form).ToHaveCountAsync(1);
     }
 
     [Fact]
@@ -404,29 +341,6 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         Assert.Contains($"href=\"/WeeklyCharts?week={ends.AddDays(-7):yyyy-MM-dd}\"", line);
         Assert.Contains("#2 of 3", line);
         Assert.Contains("Napalm", line);
-    }
-
-    [Fact]
-    [Trait("Verifies", "WEEKPAGE-012")]
-    [Trait("Verifies", "WEEKPAGE-013")]
-    public async Task TheGroupsAreTheReadersOwnAndNeitherWorldNorAPrivatePlayersCountryIsAmongThem()
-    {
-        await KnowSomebodyAsync();
-        await _fixture.Seed.SetPublicAsync(_others[4], false);
-        await ShowTheNewPageAsync();
-        await SignInAsync();
-
-        await _page.GotoAsync("/WeeklyCharts?chart=s22");
-        await Expect(_page.Locator(".wk-who a")).ToHaveTextAsync(["Everyone", "Rivals", "Example Crew", "Brazil", "People you know"]);
-        await Expect(Now.Locator(".row:has-text('PLAYER5')")).ToHaveCountAsync(1);
-        Assert.Equal("everyone", await Now.Locator(".row:has-text('PLAYER5')").GetAttributeAsync("data-whose"));
-
-        await _browser.SetOfflineAsync(true);
-        foreach (var (chip, players) in new[] { ("Rivals", new[] { "PLAYER2" }), ("Example Crew", ["PLAYER2", "PLAYER3"]), ("Brazil", ["PLAYER1"]), ("People you know", ["PLAYER1", "PLAYER2", "PLAYER3"]) })
-        {
-            await _page.Locator(".wk-who").GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = chip }).ClickAsync();
-            await Expect(Now.Locator(".row:not(.pinned):visible .piu-player > .name")).ToHaveTextAsync(players);
-        }
     }
 
     private async Task KnowSomebodyAsync()

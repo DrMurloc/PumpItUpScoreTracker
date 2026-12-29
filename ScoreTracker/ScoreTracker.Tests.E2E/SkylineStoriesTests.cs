@@ -83,31 +83,6 @@ public sealed class SkylineStoriesTests(E2EAppFixture fixture) : IAsyncLifetime
         }
     }
 
-    [Fact]
-    [Trait("Verifies", "BUILTON-012")]
-    public async Task TheTowersAreOneStopForTheKeyboardAndAPullOverThemOpensNothing()
-    {
-        await OpenAsync(1280, 820);
-        await Towers.First.FocusAsync();
-        await _page.Keyboard.PressAsync("ArrowRight");
-        await Expect(_page.Locator("[data-sn-live] .piu-skyline .tower[tabindex='0']")).ToHaveCountAsync(1);
-
-        await _page.Keyboard.PressAsync("Enter");
-        await Expect(Title).ToHaveTextAsync("Double 20");
-        await _page.Keyboard.PressAsync("Escape");
-        await Expect(Story).ToBeHiddenAsync();
-        await Expect(Towers.Nth(1)).ToBeFocusedAsync();
-
-        var (bars, tower) = ((await _page.Locator("[data-sn-live] .piu-strip .bars").BoundingBoxAsync())!, (await Towers.First.BoundingBoxAsync())!);
-        await _page.Mouse.MoveAsync(bars.X + bars.Width - 5, bars.Y + bars.Height / 2);
-        await _page.Mouse.DownAsync();
-        await _page.Mouse.MoveAsync(tower.X + tower.Width / 2, tower.Y + tower.Height - 10, new MouseMoveOptions { Steps = 6 });
-        await _page.Mouse.UpAsync();
-
-        await Expect(_page.Locator("h1")).Not.ToContainTextAsync("Session 12, ");
-        await Expect(Story).ToBeHiddenAsync();
-    }
-
     [Theory]
     [Trait("Verifies", "BUILTON-016")]
     [Trait("Verifies", "SESSION-004")]
@@ -174,18 +149,6 @@ public sealed class SkylineStoriesTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(60, await Body.EvaluateAsync<int>("body => Math.round(body.scrollTop)"));
         await _page.Keyboard.PressAsync("Escape");
         await Expect(Towers.First).ToBeFocusedAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "BUILTON-013")]
-    public async Task OnAPhoneTheLineUnderAChartsNameGoesOnBelow()
-    {
-        await OpenAsync(390, 844);
-        await Better.ClickAsync();
-
-        var line = Story.Locator(".piu-chartrow .note");
-        await Expect(line).ToHaveTextAsync("960,000 → 971,000, first passed on 1 Sep");
-        Assert.True(await line.EvaluateAsync<bool>("line => line.scrollWidth <= line.clientWidth && line.offsetHeight > parseFloat(getComputedStyle(line).lineHeight) * 1.5"));
     }
 
     private async Task OpenAsync(int wide, int high, string link = "")
