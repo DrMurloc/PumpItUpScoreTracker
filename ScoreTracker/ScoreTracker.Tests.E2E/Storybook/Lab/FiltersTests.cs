@@ -796,6 +796,32 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "CHOOSE-025")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task LettersTypedJustAsTheFieldAsksAgainAfterALostLineAreWhatItAsksAbout(Engine engine)
+    {
+        await OpenFieldAsync(engine);
+        await GoInAsync(phone: false);
+        await LoseTheLineAsync();
+        await Page.EvaluateAsync("""
+            () => {
+                const later = window.setTimeout;
+                let isTyped = false;
+                window.setTimeout = (act, wait, ...more) => later(() => {
+                    if (wait === 300 && !isTyped && !document.querySelector('[data-offline]')) isTyped = document.execCommand('insertText', false, 'level = S2');
+                    act(...more);
+                }, wait);
+            }
+            """);
+
+        await BringTheLineBackAsync();
+
+        await Expect(Text).ToHaveValueAsync("level = S2");
+        await ExpectRowAsync("level S20");
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHOOSE-025")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task WhatWasLookedAtWhenTheLineBrokeIsLookedAtNoLongerThanTheMouseRestsOnIt(Engine engine)
     {
         await OpenFieldAsync(engine, "Map");
