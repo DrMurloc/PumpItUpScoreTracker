@@ -5,7 +5,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string AfterTheSoftLoad = "Blazor.addEventListener('enhancedload', () => setTimeout(done, 50));";
+    private const string AfterTheSoftLoad = "Blazor.addEventListener('enhancedload', () => requestAnimationFrame(() => requestAnimationFrame(done)));";
 
     [Theory]
     [InlineData("leave", Engine.Chrome)]

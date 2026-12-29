@@ -316,7 +316,7 @@ needs no Docker.
 
 - **Run what your change touches:** `dotnet test ScoreTracker/ScoreTracker.Tests.E2E --filter
   "FullyQualifiedName~ThatTest"`. One page is `"DisplayName~%22Table%22"`, quotes and all: `Score` alone is in the name
-  of every test. The whole suite runs at the end of an epic's run, and on `main`, split over five machines by the names
+  of every test. The whole suite runs at the end of an epic's run, and on `main`, split over three machines by the names
   in `azure-pipelines.yml`.
 - **In another language:** `LOOK_IN=ko-KR` in front of the command. Do it once for each language when your component
   has new words, in Chrome (`&DisplayName~Chrome`). Its one false alarm is the mix picker's name in Japanese.

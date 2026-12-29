@@ -10,7 +10,7 @@
 #        SQL Server 2025 instance (ubuntu-latest ships Docker + Linux containers).
 #     2) run the Playwright E2E suite — the real web app on Kestrel against an
 #        ephemeral SQL Server, with WireMock standing in for phoenix.piugame.com.
-#     3) open every page of the storybook in Chrome's engine and in Safari's, on five machines. No Docker.
+#     3) open every page of the storybook in Chrome's engine and in Safari's, on three machines. No Docker.
 #   DeployProduction — main-branch runs only, as soon as Build has passed, and never for a change to only docs, skills
 #        or tools. A deployment job against the 'production' environment:
 #        applies pending EF migrations (efbundle), then zip-deploys the Web app.
@@ -272,25 +272,20 @@ stages:
   - job: StorybookTests
     displayName: 'Storybook (Linux, every page)'
     condition: and(succeeded(), ne(stageDependencies.Touched.Touched.outputs['scope.e2e'], 'false'))
-    # These machines have two cores, and the tests keep both busy: on one machine for each engine a hundred pages would
-    # take twenty minutes. The last one has both engines and takes whatever the others don't name.
+    # These machines have two cores, and the tests keep both busy, so they are split into three parts of about the same
+    # length. Most of it is opening every page, which each of them has a third of. The last one has both engines and
+    # takes whatever the others don't name.
     strategy:
       matrix:
-        Chrome_wide_pages:
+        Chrome_lab_and_phone_pages:
           browser: 'chromium'
-          tests: 'DisplayName!~Safari&DisplayName~1280&(FullyQualifiedName~EveryPageTests|FullyQualifiedName~LostPicturesTests)'
-        Chrome_lab_and_weekly:
-          browser: 'chromium'
-          tests: 'DisplayName!~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Weekly)'
+          tests: 'DisplayName!~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Weekly|(FullyQualifiedName~EveryPageTests&DisplayName!~1280))'
         Safari_pages:
           browser: 'webkit'
-          tests: 'DisplayName~Safari&(FullyQualifiedName~EveryPageTests|FullyQualifiedName~LostPicturesTests)'
-        Safari_lab_and_weekly:
-          browser: 'webkit'
-          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Weekly)'
+          tests: 'DisplayName~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Weekly'
         Everything_else:
           browser: 'chromium webkit'
-          tests: 'FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Weekly&((FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests)|(DisplayName!~Safari&DisplayName!~1280))'
+          tests: '((DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Weekly))|(DisplayName!~Safari&FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Weekly&(FullyQualifiedName!~EveryPageTests|DisplayName~1280)))'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -330,8 +325,8 @@ stages:
 
     # These machines have no graphics card. Safari's engine would draw through one made of software, which costs it more
     # than drawing by itself. And .NET doesn't measure what it compiles: that pays off after minutes, and until then the
-    # browsers want the core.
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --blame-hang-timeout 10m --blame-hang-dump-type none --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
+    # browsers want the core. Four classes run at once: eight suit a PC, and on two cores they take a tenth longer.
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(tests)" --blame-hang-timeout 10m --blame-hang-dump-type none --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory) -- xUnit.MaxParallelThreads=4
       displayName: 'Open every page of the storybook'
       env:
         WEBKIT_SKIA_ENABLE_CPU_RENDERING: 1
