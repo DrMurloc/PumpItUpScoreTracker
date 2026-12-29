@@ -283,5 +283,5 @@
   const again = () => lookAtAll(every(), fold, follow, hang); document.fonts?.ready.then(again); document.fonts?.addEventListener('loadingdone', again);
 
   const SOON = 300;
-  PIU.afterADrop(() => setTimeout(() => { for (const field of every()) { const s = of(field), { wish, leaves, isLaid } = s.how; if (field.dataset.looks !== undefined) send(field, { looks: s.looks }); if (s.isIn || !s.isRight) ask(field, { wish: wish === 'run' ? 'fits' : wish, leaves, isLaid }); } }, SOON));
+  PIU.afterADrop(() => setTimeout(() => { for (const field of every()) { const s = of(field), { wish, leaves, isLaid } = s.how; if (field.dataset.looks !== undefined) send(field, { looks: s.looks }); if (!s.soon && (s.isIn || !s.isRight)) ask(field, { wish: wish === 'run' ? 'fits' : wish, leaves, isLaid }); } }, SOON));
 })();
