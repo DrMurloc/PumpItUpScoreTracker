@@ -202,6 +202,16 @@ public sealed class PqlMendsTests
 
     [Fact]
     [Trait("Verifies", "PQL-022")]
+    public void WhereNothingFitsTheFirstEightConditionsAreTried()
+    {
+        var others = string.Join(" and ", Enumerable.Range(1, 8).Select(count => $"noteCount <> {count}"));
+
+        Assert.Equal(PqlSays.NothingFitsAllOfIt, Phoenix2.Help($"bpm > 9000 and level = S20 and {others}").Surprise!.Says.Says);
+        Assert.Equal(PqlSays.NoChartFits, Phoenix2.Help($"{others} and level = S20 and bpm > 9000").Surprise!.Says.Says);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-022")]
     public void OtherTypesAreNamedOnlyWhereTheSideHasItsOwn()
     {
         var older = new AMixToFilter(MixEnum.Fiesta).With("Odin D20", "Odin HD20", "Bee DP20", "Bee S20");

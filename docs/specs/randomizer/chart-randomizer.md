@@ -182,7 +182,9 @@ it.
 ### Requirement: RAND-023 Too few charts, and what would help
 When a bucket has fewer charts than cards, the page MUST say so beside it - "Only 2 charts fit.", "No chart fits all
 of this.", "No chart fits at S26." - and MUST offer what would help, each change with the number of charts it would
-leave: the changes that would be enough, or, where none would, those that get closer.
+leave: the changes that would be enough, or, where none would, those that get closer. Where several buckets have too
+few, the page MUST offer that for the first three of them, and in a long filter it MUST try the first eight conditions
+beside the levels.
 
 | Offered | When |
 |---|---|

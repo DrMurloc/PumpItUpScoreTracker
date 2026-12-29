@@ -20,6 +20,10 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<GetDrawWithPlanQuery, DrawDto>,
         IRequestHandler<GetPlanOfAMatchQuery, DrawDto>
     {
+        private const int MostBucketsHelped = 3;
+        private const int MostConditionsTried = 8;
+        private const int MostFiltersCompared = 8;
+
         private readonly Dealer _dealer = new(random);
 
         private Guid? Player => currentUser.IsLoggedIn ? currentUser.User.Id : null;
@@ -27,15 +31,17 @@ namespace ScoreTracker.Randomizer.Application
         public async Task<OpenDraw> Handle(DealDrawQuery request, CancellationToken cancellationToken)
         {
             var found = await Find(request.Draw, cancellationToken);
-            return CanBeRead(found) ? _dealer.Deal(await Lay(request.Draw, found, cancellationToken)) : request.Draw;
+            return CanBeRead(found)
+                ? _dealer.Deal(await Lay(request.Draw, found, SensesOf(request.Draw), cancellationToken))
+                : request.Draw;
         }
 
         public async Task<DealtCard?> Handle(DealCardQuery request, CancellationToken cancellationToken)
         {
             var found = await Find(request.Draw, cancellationToken);
             return CanBeRead(found)
-                ? _dealer.DealOne(await Lay(request.Draw, found, cancellationToken), request.Bucket, request.Place,
-                    request.InPlaceOf)
+                ? _dealer.DealOne(await Lay(request.Draw, found, SensesOf(request.Draw), cancellationToken),
+                    request.Bucket, request.Place, request.InPlaceOf)
                 : null;
         }
 
@@ -49,19 +55,22 @@ namespace ScoreTracker.Randomizer.Application
                         Mistake = charts.Mistake, Levels = charts.Levels ?? []
                     }).ToArray(), false, []);
 
-            var table = await Lay(request.Draw, found, cancellationToken);
+            var senses = SensesOf(request.Draw);
+            var table = await Lay(request.Draw, found, senses, cancellationToken);
             var survey = table.Look();
             var comes = survey.Comes.ToDictionary(part => part.Number, part => part.Can);
+            var helped = survey.Parts.Where(part => part.Due > part.Can).Take(MostBucketsHelped).ToArray();
             var buckets = new List<NextOfBucket>();
             foreach (var part in survey.Parts)
-                buckets.Add(await Say(table, part, comes.GetValueOrDefault(part.Number), cancellationToken));
+                buckets.Add(await Say(table, part, comes.GetValueOrDefault(part.Number), helped.Contains(part), senses,
+                    cancellationToken));
             return new NextDeal(buckets, survey.IsTheWholeDraw, _dealer.FaceDown(table, survey));
         }
 
         public async Task<OpenDraw> Handle(LayInOrderQuery request, CancellationToken cancellationToken)
         {
             var found = await Find(request.Draw, cancellationToken);
-            return _dealer.LayInOrder(await Lay(request.Draw, found, cancellationToken));
+            return _dealer.LayInOrder(await Lay(request.Draw, found, SensesOf(request.Draw), cancellationToken));
         }
 
         public Task<DrawPlan> Handle(GetPlanFromSettingsQuery request, CancellationToken cancellationToken)
@@ -126,14 +135,19 @@ namespace ScoreTracker.Randomizer.Application
             return found;
         }
 
-        private async Task<DrawTable> Lay(OpenDraw draw, IReadOnlyList<FoundCharts> found,
+        private Senses SensesOf(OpenDraw draw)
+        {
+            return new Senses(mediator, draw.Mix, Player);
+        }
+
+        private async Task<DrawTable> Lay(OpenDraw draw, IReadOnlyList<FoundCharts> found, Senses senses,
             CancellationToken cancellationToken)
         {
             var piles = draw.Plan.Buckets.Zip(found, PileOf).ToArray();
             var charts = (await Find(draw.Mix, "", cancellationToken)).Charts!.ToDictionary(chart => chart.Id);
             var fromSomethingElse = new HashSet<Guid>();
             foreach (var pile in piles)
-                fromSomethingElse.UnionWith(await DealtFromSomethingElse(draw, pile.Bucket, cancellationToken));
+                fromSomethingElse.UnionWith(await DealtFromSomethingElse(draw, pile.Bucket, senses, cancellationToken));
             var hasItsCoOpsInOrder = draw.Plan.Order != DrawOrder.Shuffled &&
                                      piles.Any(pile => pile.Charts.Any(chart => chart.Type == ChartType.CoOp));
             return new DrawTable(draw, charts, piles, fromSomethingElse, hasItsCoOpsInOrder
@@ -141,26 +155,20 @@ namespace ScoreTracker.Randomizer.Application
                 : new Dictionary<Guid, double>());
         }
 
-        private async Task<IReadOnlyCollection<Guid>> DealtFromSomethingElse(OpenDraw draw, DrawBucket bucket,
-            CancellationToken cancellationToken)
+        private static async Task<IReadOnlyCollection<Guid>> DealtFromSomethingElse(OpenDraw draw, DrawBucket bucket,
+            Senses senses, CancellationToken cancellationToken)
         {
             var other = new List<Guid>();
             foreach (var dealt in draw.Cards.Where(card => card.Bucket == bucket.Number)
                          .GroupBy(card => (card.From!.Filter, HasTheseOdds: card.From.HasTheOddsOf(bucket))))
-                if (!dealt.Key.HasTheseOdds || (dealt.Key.Filter != bucket.Filter &&
-                                                await WhatItAsks(draw.Mix, dealt.Key.Filter, cancellationToken) !=
-                                                await WhatItAsks(draw.Mix, bucket.Filter, cancellationToken)))
+                if (!dealt.Key.HasTheseOdds ||
+                    !await senses.AreTheSame(dealt.Key.Filter, bucket.Filter, cancellationToken))
                     other.AddRange(dealt.Select(card => card.Id));
             return other;
         }
 
-        private async Task<string> WhatItAsks(MixEnum mix, string filter, CancellationToken cancellationToken)
-        {
-            return FilterSense.Of(await mediator.Send(new GetPqlHelpQuery(mix, Player, filter), cancellationToken));
-        }
-
-        private async Task<NextOfBucket> Say(DrawTable table, PartOfTheDraw part, int comes,
-            CancellationToken cancellationToken)
+        private async Task<NextOfBucket> Say(DrawTable table, PartOfTheDraw part, int comes, bool isHelped,
+            Senses senses, CancellationToken cancellationToken)
         {
             var (bucket, pile) = (part.Pile.Bucket, part.Pile);
             var missing = part.Due - part.Can;
@@ -176,13 +184,13 @@ namespace ScoreTracker.Randomizer.Application
             if (missing == 0) return next;
 
             var ways = new List<(HelpfulChange Change, int Missing)>();
-            foreach (var way in await WaysOut(table.Draw.Mix, pile, noneLeft, cancellationToken))
+            foreach (var way in isHelped ? await WaysOut(table.Draw.Mix, pile, noneLeft, cancellationToken) : [])
             {
                 var found = await Find(table.Draw.Mix, way.Filter, cancellationToken);
                 if (found.Charts is not { Count: > 0 } charts) continue;
                 var other = PileOf(bucket, found);
-                var then = table.With(other, await DealtFromSomethingElse(table.Draw, other.Bucket, cancellationToken))
-                    .PartOf(part.Number);
+                var then = table.With(other, await DealtFromSomethingElse(table.Draw, other.Bucket, senses,
+                    cancellationToken)).PartOf(part.Number);
                 ways.Add((way with { Charts = charts.Count, Levels = found.Levels! }, then.Due - then.Can));
             }
 
@@ -203,7 +211,7 @@ namespace ScoreTracker.Randomizer.Application
             var filter = pile.Bucket.Filter;
             var help = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter), cancellationToken);
             var ways = help.Conditions
-                .Where(condition => pile.Levels.Count == 0 || !condition.Means.IsAboutLevels)
+                .Where(condition => pile.Levels.Count == 0 || !condition.Means.IsAboutLevels).Take(MostConditionsTried)
                 .Select(condition => new HelpfulChange(HelpfulChangeKind.WithoutACondition, condition.Without, 0, [],
                     condition)).ToList();
             if (noneLeft.Count > 0 && noneLeft.Count < pile.Levels.Count)
@@ -229,6 +237,28 @@ namespace ScoreTracker.Randomizer.Application
             bool IsNextTo(int one, int other)
             {
                 return other >= 0 && other < all.Count && all[one].Side == all[other].Side && levels.Contains(all[other]);
+            }
+        }
+
+        private sealed class Senses(IMediator mediator, MixEnum mix, Guid? player)
+        {
+            private readonly HashSet<string> _compared = [];
+            private readonly Dictionary<string, string> _known = [];
+
+            public async Task<bool> AreTheSame(string dealtFrom, string now, CancellationToken cancellationToken)
+            {
+                if (dealtFrom == now) return true;
+                if (!_compared.Contains(dealtFrom) && _compared.Count == MostFiltersCompared) return false;
+                _compared.Add(dealtFrom);
+                return await Of(dealtFrom, cancellationToken) == await Of(now, cancellationToken);
+            }
+
+            private async Task<string> Of(string filter, CancellationToken cancellationToken)
+            {
+                return _known.TryGetValue(filter, out var sense)
+                    ? sense
+                    : _known[filter] = FilterSense.Of(await mediator.Send(new GetPqlHelpQuery(mix, player, filter),
+                        cancellationToken));
             }
         }
     }

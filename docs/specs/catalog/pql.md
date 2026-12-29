@@ -548,7 +548,8 @@ called wrong until somebody asks for the charts.
 
 ### Requirement: PQL-022 What works, but may surprise
 A filter that can be read but may not mean what somebody thinks MUST come with one line that says so: the first of the
-table that applies, with the other filter and its number of charts where there is one.
+table that applies, with the other filter and its number of charts where there is one. Where nothing fits, the filter
+MUST be tried without each of its first eight conditions.
 
 | When | The line, for example | The other filter |
 |---|---|---|
