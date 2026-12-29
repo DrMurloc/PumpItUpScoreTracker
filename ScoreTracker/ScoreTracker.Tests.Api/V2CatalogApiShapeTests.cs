@@ -491,19 +491,46 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task OneChartsSkillsAreASubResource()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartSkillProfilesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
                 new ChartSkillProfile(ApiTestData.ChartId1, 50726, 8.4, 18.4, 122, 140, true,
-                    Array.Empty<ChartSkillCoverage>(), Array.Empty<ChartRarePattern>())
+                    new[] { new ChartSkillCoverage("twist_over90", 0.625, 1, 4, true) },
+                    new[] { new ChartRarePattern("bracket-5", 3) })
             });
 
         var result = await WithContext(new ChartsController(_mediator.Object))
             .GetChartSkills(ApiTestData.ChartId1);
 
-        Assert.IsType<ContentResult>(result);
+        JsonApproval.AssertWireShape("""
+            {
+              "chartId": "11111111-1111-1111-1111-111111111111",
+              "dataVersion": 50726,
+              "nps": 8.4,
+              "difficultyPrediction": 18.4,
+              "sustainTimeSeconds": 122,
+              "timeUnderTensionSeconds": 140,
+              "lastSegmentIsPeak": true,
+              "skills": [
+                {
+                  "name": "twist_over90",
+                  "fraction": 0.625,
+                  "top3Rank": 1,
+                  "practiceRank": 4,
+                  "inLastSegment": true
+                }
+              ],
+              "rarePatterns": [
+                {
+                  "name": "bracket-5",
+                  "count": 3
+                }
+              ]
+            }
+            """, result);
     }
 
     [Fact]
