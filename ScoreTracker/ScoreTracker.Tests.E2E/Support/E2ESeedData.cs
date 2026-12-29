@@ -236,12 +236,6 @@ public sealed class E2ESeedData
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task TurnToggleAsync(string toggle, string state, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.FeatureToggle.Where(t => t.Name == toggle).ExecuteUpdateAsync(set => set.SetProperty(t => t.State, state), cancellationToken);
-    }
-
     public async Task SeedToolsReadingEverybodyAsync(Guid player, params string[] names)
     {
         var maker = await SeedUserAsync("ToolMaker");
@@ -739,15 +733,6 @@ public sealed class E2ESeedData
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [scores].[TierListEntry] ([Id], [TierListName], [ChartId], [MixId], [Category], [Order]) VALUES ({Guid.NewGuid()}, {tierListName}, {chartId}, {MixIds.For(mix)}, {category}, {order})",
-            cancellationToken);
-    }
-
-    public async Task SeedScoringLevelAsync(Guid chartId, double scoringLevel, MixEnum mix = MixEnum.Phoenix,
-        CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[ChartScoringLevel] ([Id], [ChartId], [MixId], [ScoringLevel]) VALUES ({Guid.NewGuid()}, {chartId}, {MixIds.For(mix)}, {scoringLevel})",
             cancellationToken);
     }
 

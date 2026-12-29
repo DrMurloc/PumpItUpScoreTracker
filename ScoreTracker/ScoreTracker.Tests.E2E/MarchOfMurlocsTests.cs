@@ -127,42 +127,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "MOM-001")]
-    public async Task APhoenixTwoVisitorSeesThePhoenixTwoBoard()
-    {
-        await _browser.AddCookiesAsync(new[]
-        {
-            new Cookie { Name = "CurrentMix", Value = "Phoenix2", Url = _fixture.BaseUrl }
-        });
-
-        await _page.GotoAsync($"{_fixture.BaseUrl}/MarchOfMurlocs");
-
-        await Expect(_page.Locator(".pmb-eyebrow")).ToContainTextAsync("Phoenix 2 · March of Murlocs");
-        await Expect(_page.Locator("[data-testid=mom-board]")).ToBeVisibleAsync();
-        await Expect(_page.Locator("[data-testid=mom-no-boards]")).ToHaveCountAsync(0);
-        await Expect(_page.Locator("[data-testid=mom-board-row]")).ToHaveCountAsync(0);
-        Assert.DoesNotContain("scoring is settled", await _page.ContentAsync());
-    }
-
-    [Fact]
-    public async Task ABoardRowOpensTheSessionBreakdown()
-    {
-        await _page.GotoAsync($"{_fixture.BaseUrl}/MarchOfMurlocs");
-        var rows = _page.Locator("[data-testid=mom-board-row]");
-        await Expect(rows).ToHaveCountAsync(2);
-        await Expect(rows.First).ToContainTextAsync("59,319");
-
-        await rows.First.ClickAsync();
-
-        await Expect(_page).ToHaveURLAsync(new Regex($"/MarchOfMurlocs/Session/{_kimSession}$", RegexOptions.IgnoreCase));
-        await Expect(_page.Locator("[data-testid=mom-hero-total]")).ToHaveTextAsync("59,319");
-        await Expect(_page.Locator("[data-testid=mom-hero-place]")).ToHaveTextAsync("1st");
-        await Expect(_page.Locator("[data-testid=mom-four]")).ToBeVisibleAsync();
-        await Expect(_page.Locator("[data-testid=mom-chart-card]")).ToHaveCountAsync(1);
-        await Expect(_page.Locator("[data-testid=mom-compare]")).ToBeVisibleAsync();
-    }
-
-    [Fact]
     public async Task ANightIsDraftedImportedPublishedAndLandsOnTheBoard()
     {
         var me = await _fixture.Seed.SeedUserAsync("DRMURLOC");

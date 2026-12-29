@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
-using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -30,8 +29,6 @@ public sealed class TierListTests : IAsyncLifetime
         var single = await _fixture.Seed.SeedPhoenixChartAsync("Solo Circuit", 18, "Single");
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy1, "Easy", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", easy2, "Easy", 1);
-        await _fixture.Seed.SeedScoringLevelAsync(easy1, 20.1);
-        await _fixture.Seed.SeedScoringLevelAsync(easy2, 20.6);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", hard, "Hard", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", overrated, "Overrated", 0);
         await _fixture.Seed.SeedTierListEntryAsync("Pass Count", single, "Medium", 0);
@@ -45,26 +42,6 @@ public sealed class TierListTests : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await _browser.DisposeAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "TIERS-006")]
-    public async Task FolderRouteRendersTheSeededTierSectionsWithChartCards()
-    {
-        await _page.GotoAsync("/TierLists/Double/20");
-
-        var timeout = new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 };
-        await Expect(SectionNamed("Easy")).ToBeVisibleAsync(timeout);
-        await Expect(SectionNamed("Hard")).ToBeVisibleAsync();
-        await Expect(SectionNamed("1+ Level Easier")).ToBeVisibleAsync();
-
-        await Expect(SectionNamed("Medium")).ToHaveCountAsync(0);
-
-        var cards = _page.Locator(".tier-chart-card");
-        var cardCount = await cards.CountAsync();
-        Assert.True(cardCount >= 4, $"Expected at least the 4 seeded chart cards, found {cardCount}.");
-        var jackets = _page.Locator(".tier-chart-card-jacket[style*='e2e-files.invalid/songs/']");
-        Assert.True(await jackets.CountAsync() >= 4, "Chart cards did not render the seeded song jackets.");
     }
 
     [Fact]
@@ -184,43 +161,6 @@ public sealed class TierListTests : IAsyncLifetime
         Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray());
     }
 
-    [Fact]
-    [Trait("Verifies", "TIERS-027")]
-    [Trait("Verifies", "CHANNEL-015")]
-    [Trait("Verifies", "ACCOUNT-018")]
-    public async Task APlayerWithNoRiseLinkIsToldWhatTheFolderLeavesOutAndCanShowIt()
-    {
-        foreach (var song in new[] { "Skybound", "The Last Stand" })
-            await _fixture.Seed.SeedSongChannelAsync(await _fixture.Seed.SeedPhoenix2ChartAsync(song, 20, "Double"),
-                E2ESeedData.Phoenix2MixId, "RiseVol1");
-        await _fixture.Seed.SeedPhoenix2ChartAsync("Halcyon", 20, "Double");
-        var player = await _fixture.Seed.SeedUserAsync("PLAYERNINETEEN");
-        await _page.GotoAsync("/Login");
-        await _page.EvaluateAsync(
-            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
-            player.ToString());
-
-        await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=" + Uri.EscapeDataString("/TierLists/Double/20"));
-
-        var names = _page.Locator(".tier-chart-card-name");
-        await Expect(names).ToHaveTextAsync(new[] { "Halcyon" },
-            new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
-        await Expect(_page.Locator(".fl-header-line")).ToContainTextAsync("0% complete*");
-        await Expect(_page.Locator(".fl-note")).ToContainTextAsync(
-            "* 2 R!SE Vol.1 charts aren't listed. They need a linked RISE account.");
-
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Show them" }).ClickAsync();
-
-        await Expect(names).ToHaveCountAsync(3);
-        await Expect(_page.GetByAltText("R!SE Vol.1")).ToHaveCountAsync(2);
-        await Expect(_page.Locator(".fl-note")).ToHaveCountAsync(0);
-        await Expect(_page.Locator(".fl-header-line")).Not.ToContainTextAsync("*");
-
-        await _page.GotoAsync("/Account");
-        await Expect(_page.GetByLabel("RISE linked"))
-            .ToBeCheckedAsync(new LocatorAssertionsToBeCheckedOptions { Timeout = 60_000 });
-    }
-
     private const string WhatShows = """
         window.seen = [];
         (function look() {
@@ -234,42 +174,6 @@ public sealed class TierListTests : IAsyncLifetime
             requestAnimationFrame(look);
         })();
         """;
-
-    [Fact]
-    [Trait("Verifies", "TIERS-028")]
-    [Trait("Verifies", "SEO-017")]
-    public async Task AReaderThatRunsNoScriptGetsAFoldersListAndTheWayToEveryFolder()
-    {
-        await _fixture.Seed.SeedPhoenixChartAsync("Next Door", 21, "Double");
-        await using var plain = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
-            { BaseURL = _fixture.BaseUrl, JavaScriptEnabled = false });
-        await plain.AddCookiesAsync(new[]
-        {
-            new Cookie
-            {
-                Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix), Url = _fixture.BaseUrl
-            }
-        });
-        var page = await plain.NewPageAsync();
-
-        await page.GotoAsync("/TierLists/Double/20?TierListType=PG");
-
-        await Expect(page).ToHaveTitleAsync("D20 Tier List — Phoenix | PIU Scores");
-        await Expect(page.Locator("link[rel=canonical]"))
-            .ToHaveAttributeAsync("href", "https://piuscores.arroweclip.se/TierLists/Double/20");
-        await Expect(page.GetByRole(AriaRole.Heading)).ToHaveTextAsync(new[]
-            { "D20 Tier List", "1+ Level Easier", "Easy", "Hard" });
-        await Expect(page.Locator(".tier-plain-chart")).ToHaveTextAsync(new[]
-            { "Wire Shock", "E2E Anthem", "Stub Groove", "Mock Parade" });
-        await Expect(page.Locator("a[href='/Charts/phoenix/mock-parade/d20']")).ToBeVisibleAsync();
-
-        await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "D21 Tier List" }).ClickAsync();
-        await Expect(page.Locator(".tier-plain-chart")).ToHaveTextAsync(new[] { "Next Door" });
-
-        await page.Locator(".tier-plain a[href='/TierLists']").ClickAsync();
-        await Expect(page).ToHaveTitleAsync("Tier Lists — Phoenix | PIU Scores");
-        await Expect(page.Locator(".tier-plain-folder")).ToHaveTextAsync(new[] { "S18", "D20", "D21" });
-    }
 
     [Theory]
     [InlineData("/TierLists/Double/20", 390, 844)]

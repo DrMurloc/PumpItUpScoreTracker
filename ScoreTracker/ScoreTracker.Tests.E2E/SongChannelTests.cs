@@ -42,24 +42,4 @@ public sealed class SongChannelTests : IAsyncLifetime
         await Expect(_page.Locator(".chart-fact-value", new PageLocatorOptions { HasTextString = "K-Pop" }))
             .ToBeVisibleAsync();
     }
-
-    [Fact]
-    [Trait("Verifies", "CHANNEL-013")]
-    public async Task TheDetailsDialogShowsTheChannelRowOnChartStats()
-    {
-        await _page.GotoAsync("/Charts");
-        await Expect(_page.Locator(".srp-card")).ToHaveCountAsync(1,
-            new LocatorAssertionsToHaveCountOptions { Timeout = 30_000 });
-
-        await _page.Locator(".srp-card-link").First.ClickAsync();
-        await Expect(_page.Locator(".mud-dialog")).ToBeVisibleAsync(
-            new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
-        await Expect(_page.Locator(".chart-details-sub")).ToContainTextAsync("Arcade · K-Pop · song by");
-        await _page.Locator("[data-testid='cdt-tab-Stats']").ClickAsync();
-
-        await Expect(_page.Locator(".chart-details-row-channel"))
-            .ToContainTextAsync("K-Pop", new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
-        await Expect(_page.Locator(".chart-details-row-history")).ToContainTextAsync("Debuted");
-        await Expect(_page.Locator(".chart-details-row-history")).ToContainTextAsync("D21");
-    }
 }

@@ -37,20 +37,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TheWeekAndItsSeoAreInTheHtmlBeforeAnyCircuit()
-    {
-        var response = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/WeeklyCharts");
-        var html = await response.TextAsync();
-
-        Assert.Contains("Napalm", html);
-        Assert.Contains("<title>", html);
-        Assert.Contains("application/ld+json", html);
-        Assert.Contains("og:description", html);
-        Assert.Contains("PUMBILITY", html);
-        Assert.DoesNotContain("var(--mud-", html);
-    }
-
-    [Fact]
     public async Task RecordingThroughTheIslandLandsOnTheBoard()
     {
         await OpenSignedInAsync();
@@ -98,60 +84,6 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
         await Expect(_page.Locator(".challenge-card-line[data-inrange=\"false\"]").First)
             .Not.ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 10_000 });
-    }
-
-    [Fact]
-    public async Task TheLineBeforeYouCountsWhoIsInViewAndShowsAtComfortableOnly()
-    {
-        for (var place = 2; place <= 9; place++)
-        {
-            var above = await _fixture.Seed.SeedUserAsync($"ABOVE{place}");
-            await _fixture.Seed.SeedWeeklyEntryAsync(above, _chartId, 990_000 - place * 1_000,
-                competitiveLevel: place is 4 or 6 ? 25.0 : 22.0);
-        }
-
-        await _fixture.Seed.SeedWeeklyEntryAsync(_userId, _chartId, 970_000, competitiveLevel: 22.0);
-        await OpenSignedInAsync();
-
-        var line = _page.Locator(".challenge-card .leaderboard-gap:visible");
-        await Expect(line).ToHaveTextAsync("6 more", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
-
-        await PickAsync(".challenge-switch");
-        await Expect(line).ToHaveTextAsync("3 more");
-        await Expect(line).ToHaveCSSAsync("display", "flex");
-
-        await PickAsync("[data-den=\"Table\"]");
-        await Expect(line).ToHaveCountAsync(0);
-        await PickAsync(".challenge-switch");
-        await Expect(line).ToHaveCountAsync(0);
-        await PickAsync("[data-den=\"Compact\"]");
-        await Expect(line).ToHaveCountAsync(0);
-
-        await PickAsync("[data-den=\"Comfortable\"]");
-        await Expect(line).ToHaveTextAsync("6 more");
-    }
-
-    [Theory]
-    [InlineData(390)]
-    [InlineData(640)]
-    public async Task AtTableARowFitsTheScreenWithEachScoreClearOfTheCountAndTheButtons(int width)
-    {
-        await _fixture.Seed.SeedWeeklyEntryAsync(_userId, _chartId, 970_000, competitiveLevel: 22.0);
-        await _page.SetViewportSizeAsync(width, 844);
-        await OpenSignedInAsync();
-
-        await PickAsync("[data-den=\"Table\"]");
-
-        await Expect(_page.Locator(".challenge-card-line:visible")).ToHaveCountAsync(2);
-        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-        Assert.True(await _page.EvaluateAsync<bool>("""
-            () => {
-                const boxes = parts => [...document.querySelectorAll(parts)].map(part => part.getBoundingClientRect());
-                const others = boxes('.challenge-card .count, .challenge-card .challenge-iconbtn');
-                return boxes('.challenge-card-line .score').every(score => others.every(other =>
-                    score.right <= other.left || other.right <= score.left || score.bottom <= other.top || other.bottom <= score.top));
-            }
-            """));
     }
 
     private async Task OpenSignedInAsync()

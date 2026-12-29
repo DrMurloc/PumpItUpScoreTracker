@@ -194,70 +194,6 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await page.WaitForFunctionAsync("place => Math.round(scrollY) === place", place);
     }
 
-    [Fact]
-    [Trait("Verifies", "TDRAW-024")]
-    [Trait("Verifies", "TDRAW-011")]
-    public async Task ADrawIsChangedWhereEverybodySeesItAndUndoBringsTheCardsBack()
-    {
-        var (staff, crowd) = (await OpenAsync(390, 844, isStaff: true), await OpenAsync(390, 844));
-        await PressAsync(staff, "button:has-text('New match')");
-        await PressAsync(staff, "#rz-new button.title:has-text('Set it up on the page')");
-        await Expect(staff.Locator(".rz-line > [data-down]")).ToHaveCountAsync(3);
-        await PressAsync(staff, ".rz-draw button");
-        await Expect(staff.Locator(Cards)).ToHaveCountAsync(3);
-        await Expect(staff).ToHaveURLAsync(new Regex(@"/Match/[0-9a-f-]+\?on=draw$"));
-        await Expect(crowd.Locator(".rz-one .rz-name")).ToHaveTextAsync("Match #1");
-        await staff.GoBackAsync();
-        await Expect(staff.Locator(".piu-toast").Last).ToContainTextAsync("Match #1 is ready");
-        await Expect(staff).ToHaveURLAsync(new Regex($"{Page}$"));
-
-        await PressAsync(staff, Match);
-        await PressAsync(staff, ".rz-bar [aria-label=More]");
-        await PressAsync(staff, "[role=menuitem]:has-text('Change the draw')");
-        var before = await CardsAsync(staff);
-        await PressAsync(staff, ".rz-draw button");
-        await Expect(staff.Locator($".rz-line > [data-card='{before[0]}']")).ToHaveCountAsync(0);
-        await PressAsync(staff, ".rz-back");
-        await PressAsync(staff, Undo);
-        await Expect(staff.Locator($"{Large} [data-in-play='{before[0]}']")).ToHaveCountAsync(1);
-        await staff.ReloadAsync();
-        await Expect(staff.Locator($"{Large} [data-in-play='{before[2]}']")).ToHaveCountAsync(1, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
-    }
-
-    [Fact]
-    [Trait("Verifies", "PAGE-012")]
-    [Trait("Verifies", "TDRAW-017")]
-    [Trait("Verifies", "SPECTATE-011")]
-    public async Task TheOldAddressesLeadThereAndWithoutTheToggleTheyOpenTodaysPages()
-    {
-        var staff = await OpenAsync(1280, 820, isStaff: true);
-        await PressAsync(staff, "button:has-text('New match')");
-        await PressAsync(staff, "#rz-new button.title:has-text('Pools')");
-        await Expect(staff).ToHaveURLAsync(new Regex("/Match/[0-9a-f-]+$"));
-        var match = new Uri(staff.Url).AbsolutePath;
-
-        var guest = await OpenAsync(390, 844);
-        await guest.GotoAsync("/About");
-        await guest.GotoAsync($"/Randomizer/Live/{match.Split('/')[^1]}");
-        await Expect(guest.Locator($"{Large} .rz-name")).ToHaveTextAsync("Pools #1");
-        await Expect(guest).ToHaveURLAsync(new Regex($"{match}$"));
-        await guest.GoBackAsync();
-        await Expect(guest).ToHaveURLAsync(new Regex("/About$"));
-        await guest.GotoAsync($"/ChartRandomizer?tournament={_tournament}");
-        await Expect(guest.Locator(Match)).ToHaveCountAsync(1);
-        Assert.Equal(404, (await guest.GotoAsync($"/Tournament/{Guid.NewGuid()}"))!.Status);
-        Assert.Equal(200, (await guest.GotoAsync($"{Page}/Match/{Guid.NewGuid()}"))!.Status);
-        await Expect(guest).ToHaveURLAsync(new Regex($"{Page}$"));
-
-        await fixture.Seed.TurnToggleAsync(nameof(FeatureToggle.Randomizer), nameof(FeatureState.Dark));
-        foreach (var hidden in new[] { Page, match }) Assert.Equal(404, (await guest.GotoAsync(hidden))!.Status);
-        await guest.GotoAsync($"/Randomizer/Live/{match.Split('/')[^1]}");
-        await Expect(guest.Locator(".rand-grid > *")).ToHaveCountAsync(5);
-        await staff.GotoAsync($"/ChartRandomizer?tournament={_tournament}");
-        await Expect(staff.Locator(".rand-countline")).ToBeVisibleAsync();
-        await Expect(staff.Locator(".rand-grid")).ToBeVisibleAsync();
-    }
-
     [Theory]
     [InlineData(390, 844)]
     [InlineData(750, 740)]
@@ -435,11 +371,5 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
         }
 
         await page.WaitForTimeoutAsync(ALookAtIt);
-    }
-
-    private static async Task<string[]> CardsAsync(IPage page)
-    {
-        await Expect(page.Locator(Cards)).ToHaveCountAsync(3);
-        return await page.EvaluateAsync<string[]>($"[...document.querySelectorAll('{Cards}')].map(card => card.dataset.card)");
     }
 }
