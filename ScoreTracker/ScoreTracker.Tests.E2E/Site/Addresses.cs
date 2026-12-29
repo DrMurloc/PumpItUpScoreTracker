@@ -9,6 +9,8 @@ public sealed record Arrival(string? At = null, int Status = 200, KnownToday? Kn
 
 public sealed record KnownToday(string Because, IReadOnlyList<string> Wrong)
 {
+    public bool IsSeenIn(IReadOnlyList<string> seen) => seen.Any(each => Wrong.Any(each.Contains));
+
     public bool IsAllThatIs(IReadOnlyList<string> wrong) => wrong.All(said => Wrong.Any(said.Contains)) && Wrong.All(each => wrong.Any(said => said.Contains(each)));
 }
 

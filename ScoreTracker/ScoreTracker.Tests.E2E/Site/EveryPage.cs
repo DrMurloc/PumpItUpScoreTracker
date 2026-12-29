@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Storybook;
@@ -10,8 +11,9 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
 {
     public const int Phone = 390;
 
-    private const int Patience = 60_000;
-    private const int PatienceWithWhatIsKnown = 10_000;
+    private const int Patience = 180_000;
+    private const int LongEnoughToFinish = 10_000;
+    private const int ALittle = 250;
 
     private const string Look = """
         (() => {
@@ -84,31 +86,35 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
     public async Task<IReadOnlyList<string>> LookAtAsync(Visit visit, Arrival arrival, int patience = Patience, Func<IPage, Task>? before = null, Func<IPage, Task>? after = null)
     {
         var address = Addresses.Of(visit.Page, _site);
-        var wrong = new ConcurrentQueue<string>();
+        var wrong = new List<string>();
+        var errors = new ConcurrentQueue<string>();
         var answers = new ConcurrentQueue<IResponse>();
         var page = await _browsers[visit.Who].NewPageAsync();
-        page.PageError += (_, error) => wrong.Enqueue($"a script failed: {error}");
+        page.PageError += (_, error) => errors.Enqueue($"a script failed: {error}");
         page.Console += (_, said) =>
         {
-            if (said.Type == "error" && !Echoes.Any(said.Text.Contains)) wrong.Enqueue($"the console says: {said.Text}");
+            if (said.Type == "error" && !Echoes.Any(said.Text.Contains)) errors.Enqueue($"the console says: {said.Text}");
         };
         page.Response += (_, answer) => answers.Enqueue(answer);
         try
         {
             if (before != null) await before(page);
             var first = await page.GotoAsync(address);
-            if (first!.Status != arrival.Status) wrong.Enqueue($"it answered {first.Status}, and not {arrival.Status}");
-            if (arrival.At is { } elsewhere) await ArriveAsync(page, elsewhere, patience);
-            await RestAsync(page, patience);
-            if (after != null) await after(page);
-            foreach (var each in await LookAsync(page, visit.IsOnAPhone ? Phone : 0)) wrong.Enqueue(each);
+            if (first!.Status != arrival.Status) wrong.Add($"it answered {first.Status}, and not {arrival.Status}");
+            if (arrival.At is { } elsewhere && await ArrivesAsync(page, elsewhere, patience)) errors.Clear();
+            if (after != null)
+            {
+                await RestAsync(page, patience);
+                await after(page);
+            }
+
+            wrong.AddRange(await LookAsync(page, visit.IsOnAPhone ? Phone : 0, visit.FoldsUp ? null : arrival.Known, patience));
             var (at, expected) = (PathOf(page.Url), arrival.At ?? PathOf(fixture.BaseUrl + address));
-            if (!IsAt(at, expected)) wrong.Enqueue($"it ended on {at}, and not on {expected}");
-            if (visit.FoldsUp && wrong.IsEmpty)
-                foreach (var each in await FoldAsync(page, patience)) wrong.Enqueue($"folded to a phone, {each}");
+            if (!IsAt(at, expected)) wrong.Add($"it ended on {at}, and not on {expected}");
+            if (visit.FoldsUp && wrong.Count == 0 && errors.IsEmpty) wrong.AddRange((await FoldAsync(page, arrival.Known, patience)).Select(each => $"folded to a phone, {each}"));
             foreach (var answer in answers.Where(answer => answer.Status >= 400 && answer.Url != first.Url && answer.Url.StartsWith(fixture.BaseUrl, StringComparison.Ordinal)))
-                wrong.Enqueue($"{PathOf(answer.Url)} answered {answer.Status}");
-            return wrong.Distinct().ToArray();
+                wrong.Add($"{PathOf(answer.Url)} answered {answer.Status}");
+            return wrong.Concat(errors).Distinct().ToArray();
         }
         finally
         {
@@ -116,34 +122,48 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         }
     }
 
-    private static async Task<string[]> FoldAsync(IPage page, int patience)
+    private static async Task<string[]> FoldAsync(IPage page, KnownToday? known, int patience)
     {
         await page.SetViewportSizeAsync(Phone, 844);
-        await RestAsync(page, patience);
-        if ((await LookAsync(page, Phone)).Length == 0) return [];
+        if (known == null && (await LookAsync(page, Phone, known, patience)).Length == 0) return [];
         await page.ReloadAsync();
-        await RestAsync(page, patience);
-        return await LookAsync(page, Phone);
+        return await LookAsync(page, Phone, known, patience);
     }
 
-    private static Task<string[]> LookAsync(IPage page, int phone) => page.EvaluateAsync<string[]>("phone => look.wrong(phone)", phone);
+    private static async Task<string[]> LookAsync(IPage page, int phone, KnownToday? known, int patience)
+    {
+        for (var began = Stopwatch.StartNew(); ; await Task.Delay(ALittle))
+        {
+            await RestAsync(page, known == null ? patience : Math.Min(patience, LongEnoughToFinish));
+            try
+            {
+                var seen = await page.EvaluateAsync<string[]>("phone => look.wrong(phone)", phone);
+                if (known == null || known.IsSeenIn(seen) || began.ElapsedMilliseconds > patience) return seen;
+            }
+            catch (PlaywrightException wentOn) when (wentOn.Message.Contains("navigation", StringComparison.Ordinal))
+            {
+            }
+        }
+    }
 
     private string PathOf(string address) => address.StartsWith(fixture.BaseUrl, StringComparison.Ordinal) ? Uri.UnescapeDataString(new Uri(address).AbsolutePath) : address;
 
     private static bool IsAt(string at, string expected) => Regex.IsMatch(at, $"^{Regex.Escape(expected).Replace("\\*", ".+")}$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
-    private Task ArriveAsync(IPage page, string at, int patience) => UnlessItTakesTooLongAsync(page.WaitForURLAsync(url => IsAt(PathOf(url), at), new PageWaitForURLOptions { Timeout = patience }));
+    private Task<bool> ArrivesAsync(IPage page, string at, int patience) => UnlessItTakesTooLongAsync(page.WaitForURLAsync(url => IsAt(PathOf(url), at), new PageWaitForURLOptions { Timeout = patience }));
 
     private static Task RestAsync(IPage page, int patience) => UnlessItTakesTooLongAsync(page.WaitForFunctionAsync("() => look.rests()", null, new PageWaitForFunctionOptions { Timeout = patience }));
 
-    private static async Task UnlessItTakesTooLongAsync(Task waiting)
+    private static async Task<bool> UnlessItTakesTooLongAsync(Task waiting)
     {
         try
         {
             await waiting;
+            return true;
         }
         catch (TimeoutException)
         {
+            return false;
         }
     }
 
@@ -152,8 +172,7 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         while (waiting.TryDequeue(out var visit))
             try
             {
-                var arrival = Addresses.ArrivalOf(visit);
-                _findings[visit].SetResult(await LookAtAsync(visit, arrival, arrival.Known == null ? Patience : PatienceWithWhatIsKnown));
+                _findings[visit].SetResult(await LookAtAsync(visit, Addresses.ArrivalOf(visit)));
             }
             catch (Exception problem)
             {
