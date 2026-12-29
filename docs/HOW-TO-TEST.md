@@ -1,17 +1,27 @@
 # How to test it
 
-**Write the lowest test that would catch the break.** Go up a level only when the lower one would fake the very thing that
-might break.
+**Prove each thing once, at the level of whatever could break it.** If a lower test would already fail, don't write a
+higher one. That the lower one uses fakes is no reason: they all do. Two lower tests that prove it together count.
 
-| What might break | Where the test goes | Docker |
+Ask who does the thing you're proving:
+
+| Who does it | Where the test goes | Docker |
 |---|---|---|
-| A value type, a domain service, any pure rule | `ScoreTracker.Tests/DomainTests` | no |
-| A handler or a saga, its ports mocked | `ScoreTracker.Tests/ApplicationTests` | no |
-| A rule about the code itself | `ScoreTracker.Tests/ArchitectureTests` | no |
-| The exact JSON of a public endpoint. A failure means tools that use it would break | `ScoreTracker.Tests.Api` | no |
-| What a component shows and does | `ScoreTracker.Tests.Components`, with bUnit | no |
-| A repository, a migration, anything only SQL Server does | `ScoreTracker.Tests.Integration` | yes |
-| A whole journey: signing in, importing, a tier list | `ScoreTracker.Tests.E2E`, in a real browser | yes |
+| C# alone: a value in, an answer out | `ScoreTracker.Tests/DomainTests` | no |
+| A handler or a saga, once its mocked ports have answered: what it decides, saves and publishes | `ScoreTracker.Tests/ApplicationTests` | no |
+| The code's own shape | `ScoreTracker.Tests/ArchitectureTests` | no |
+| A public endpoint: its exact JSON. A failure means tools that use it would break | `ScoreTracker.Tests.Api` | no |
+| A page or a component: what it draws and hands to the browser, what it asks for, where it sends the reader | `ScoreTracker.Tests.Components`, with bUnit: the whole page, with its real children | no |
+| SQL Server, or another vertical over the bus: the rows, a migration, how many statements | `ScoreTracker.Tests.Integration`: a repository, or a real handler on real repositories | yes |
+| The running site, in its answer to one request: status, a redirect or a refusal no page decides, cookies, headers, the head, the statements that request takes | `ScoreTracker.Tests.E2E`, with an `HttpClient` and no page, like `NonComponentEndpointTests` | yes |
+| A script, or the browser itself: a key, a finger, a width, the focus, a lost line | `ScoreTracker.Tests.E2E/Storybook`, on made-up data | no |
+
+- **If two of them do it, each gets its own test.** A "Done when" line about a page usually splits this way.
+- **A page gets no browser test of its own.** Eight journeys go through the whole site in a browser: the first sign-in
+  with PIUGAME, importing, uploading a CSV, recording a score onto a board, asking for deletion and stopping it, merging
+  two accounts and undoing it, switching mix and language, and a toggle the owner flips. Another one is the owner's
+  question.
+- **How a page looks beside its mock gets no test.** The tester at the end of an epic looks.
 
 The folder says what kind of test it is. The one trait a test carries is `[Trait("Verifies", "<ID>")]`, for the requirement
 it proves ([SPECS.md](SPECS.md#tests-name-what-they-verify)).
@@ -31,7 +41,10 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 - **Never believe `--no-build` after a failed build.** It runs the last build that worked, and it's green.
 - **A component suite that takes three times as long as usual** is a busy PC, not a bug.
 - **A flaky test is broken.** Whoever meets a test that fails and then passes with nothing changed fixes it, in a commit of
-  its own: find the cause, fix it, and prove it by forcing the failure. A rerun only tells you which kind it is.
+  its own. First find out whose fault it is: one known cause in four was a real bug in the site. If it's the test's, and a
+  lower one would catch the same, write that one and delete this one. If it belongs where it is, fix the cause, and prove
+  it by forcing the failure. No cause found: it goes on the wrap-up, and only the owner deletes it. Never a skip, a
+  quarantine, or a rerun until it's green.
 
 ## Writing one
 
@@ -60,8 +73,12 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 
 **In a browser test:**
 
-- Nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only file upload is a
-  fake, so no browser test proves a real one.
+- In the storybook it's about a part of the library or a script of the site, never a page. One test for each behaviour, not
+  for each part that has it. In Chrome, and in Safari too only for the focus, Escape and Back, scrolling, sizes and the
+  browser's own lists.
+- Wait for a state, never for a time. The limit on a wait may be long.
+- On the whole site nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only
+  file upload is a fake, so no browser test proves a real one.
 - Seed a chart before expecting the home page. On an empty database it opens, then moves on to the setup page a moment
   later, so a check can pass here and fail in CI. World and the country communities don't exist until a player's profile is
   saved, either.
