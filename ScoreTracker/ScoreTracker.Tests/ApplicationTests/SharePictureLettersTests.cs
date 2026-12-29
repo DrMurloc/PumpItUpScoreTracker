@@ -49,6 +49,16 @@ public sealed class SharePictureLettersTests
         Assert.True(letters.MeasureText("\u0141ukasz") > letters.MeasureText("ukasz"));
     }
 
+    [Theory]
+    [InlineData("https://example.com/songs/conflict.png", 140, 80)]
+    [InlineData("https://example.com/letters/sss.png", 1920, 1080)]
+    public void AJacketIsKeptAsSmallAsItIsDrawn(string url, int width, int height)
+    {
+        using var kept = SkiaShareCardRenderer.AsItIsDrawn(url, new SKBitmap(1920, 1080));
+
+        Assert.Equal((width, height), (kept!.Width, kept.Height));
+    }
+
     [Fact]
     [Trait("Verifies", "DLIMG-011")]
     public async Task TheTextIsOnThePictureWhateverTheServerHas()

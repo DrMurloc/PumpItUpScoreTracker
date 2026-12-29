@@ -25,6 +25,7 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
 
     private const int FetchBatchSize = 8;
     private const int MostBytesOfRecapCardsKept = 30_000_000;
+    private const string Jackets = "/songs/";
 
     private static readonly TimeSpan RecapCardsKeptFor = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan LongestWaitForAPicture = TimeSpan.FromSeconds(4);
@@ -515,13 +516,23 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         return SKBitmap.Decode(png);
     }
 
+    public static SKBitmap? AsItIsDrawn(string url, SKBitmap? picture)
+    {
+        if (picture is null || !url.Contains(Jackets, StringComparison.OrdinalIgnoreCase)) return picture;
+
+        using (picture)
+        {
+            return picture.Resize(new SKSizeI(TileWidth, JacketHeight), SKFilterQuality.None);
+        }
+    }
+
     private static async Task<SKBitmap?> LoadImage(string url, CancellationToken cancellationToken)
     {
         if (ImageCache.TryGetValue(url, out var cached)) return cached;
         try
         {
             var bytes = await Http.GetByteArrayAsync(url, cancellationToken);
-            var bitmap = SKBitmap.Decode(bytes);
+            var bitmap = AsItIsDrawn(url, SKBitmap.Decode(bytes));
             ImageCache[url] = bitmap;
             return bitmap;
         }
