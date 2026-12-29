@@ -10,7 +10,7 @@
   const ask = (field, how = {}) => {
     if (field.dataset.live === undefined) return; const s = of(field), text = textOf(field), { wish = s.next ? 'next' : 'fits', before = null, isFresh = false, leaves = false, isLaid = s.isLaid, mended = null, fields = null } = how, caret = leaves ? null : placeOfTheCaret(field), isWhole = text.length <= MOST_IT_SENDS;
     clearTimeout(s.soon); s.soon = 0; leaveBehind(field); s.number++; s.asked = text; s.how = { wish, leaves, isLaid };
-    send(field, { number: s.number, text: text.slice(0, MOST_IT_SENDS), caret, before: isWhole && before?.length <= MOST_IT_SENDS ? before : null, from: s.pressed?.from, to: s.pressed?.to, wish: WISHES[wish], keeps: !isFresh && isListed(field), leaves, isLaid, mended, fields });
+    send(field, { number: s.number, text: text.slice(0, MOST_IT_SENDS), caret, before: isWhole && before?.length <= MOST_IT_SENDS ? before : null, from: s.pressed?.from, to: s.pressed?.to, wish: WISHES[wish], keeps: !isFresh && isListed(field), leaves, isLaid, mended, fields: fields ?? ($('.f-fields[data-shut]', field) ? false : null) });
   };
   const soon = (field, how) => { const s = of(field); clearTimeout(s.soon); s.later = how; s.soon = setTimeout(ask, PAUSE, field, how); };
   const whenRight = (field, act) => { const s = of(field); if (s.soon) ask(field, s.later); if (s.isRight) act(); else s.waits.push(act); };
@@ -283,5 +283,5 @@
   const again = () => lookAtAll(every(), fold, follow, hang); document.fonts?.ready.then(again); document.fonts?.addEventListener('loadingdone', again);
 
   const SOON = 300;
-  PIU.afterADrop(() => setTimeout(() => { for (const field of every()) { const s = of(field), { wish, leaves, isLaid } = s.how; if (s.isIn || !s.isRight) ask(field, { wish: wish === 'run' ? 'fits' : wish, leaves, isLaid }); } }, SOON));
+  PIU.afterADrop(() => setTimeout(() => { for (const field of every()) { const s = of(field), { wish, leaves, isLaid } = s.how; if (field.dataset.looks !== undefined) send(field, { looks: s.looks }); if (s.isIn || !s.isRight) ask(field, { wish: wish === 'run' ? 'fits' : wish, leaves, isLaid }); } }, SOON));
 })();

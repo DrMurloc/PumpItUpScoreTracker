@@ -21,10 +21,10 @@
   let stroke = null, isSpent = false; const FEWEST_SPREAD = 2, MOST_CARDS = 30;
   const strokeOn = map => stroke?.live && stroke.map === map && stroke.codes ? stroke : null, shown = map => { const on = strokeOn(map); return on ? new Set(beside(map, on.lane.dataset.row, on.codes)) : litOf(map); };
   const show = map => {
-    const lit = shown(map), folders = foldersIn(map), on = folders.filter(({ code }) => lit.has(code)), places = new Set(on.map(({ row, level }) => `${row}${level}`)), rows = ROWS.filter(row => on.some(folder => folder.row === row));
+    const lit = shown(map), folders = foldersIn(map), on = folders.filter(({ code }) => lit.has(code)), places = new Set(on.map(({ row, level }) => `${row}${level}`)), isAskedFor = of(map).to || strokeOn(map), rows = ROWS.filter(row => on.some(folder => folder.row === row));
     const stop = folders.find(({ code }) => code === of(map).at) ?? on[0] ?? folders[0];
     for (const { code, bar } of folders) { bar.setAttribute('aria-pressed', String(lit.has(code))); bar.tabIndex = code === stop.code ? 0 : -1; }
-    for (const button of all('.spread > button', map)) button.disabled = on.length < FEWEST_SPREAD || on.length > MOST_CARDS;
+    for (const button of all('.spread > button', map)) button.disabled = !isAskedFor || on.length < FEWEST_SPREAD || on.length > MOST_CARDS;
     for (const name of all('.name', map)) name.setAttribute('aria-pressed', String(rows.includes(name.dataset.row)));
     for (const cell of all('.spine > span', map)) for (const row of ROWS) cell.toggleAttribute(`data-${row}`, places.has(`${row}${row === PLAYERS ? cell.dataset.players : cell.dataset.level}`));
     map.dataset.rows = rows.join(' '); showCount(map, on.reduce((sum, { bar }) => sum + +bar.dataset.left, 0)); showArrows(map, lit); showOthers(map, lit);

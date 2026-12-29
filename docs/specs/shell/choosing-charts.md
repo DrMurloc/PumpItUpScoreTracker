@@ -109,8 +109,9 @@ whole map MUST show.
 
 ### Requirement: CHOOSE-007 One card from each level, or odds
 Where the page deals cards, the map MUST offer "1 each" and "Odds", one of them on at most, while 2 to 30 folders are
-lit. "1 each" MUST put a 1 on every lit bar. "Odds" MUST make each lit bar as tall as its share of the odds, MUST say
-the share, and MUST have a button for more and one for fewer on it. One part fewer than one MUST turn the level off.
+asked for, and not where all of them are lit because none is. "1 each" MUST put a 1 on every lit bar. "Odds" MUST make
+each lit bar as tall as its share of the odds, MUST say the share, and MUST have a button for more and one for fewer
+on it. One part fewer than one MUST turn the level off.
 
 #### Scenario: a level that comes more often
 - **GIVEN** S20, S21 and S22 are lit with the same odds
