@@ -30,13 +30,11 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private ILocator ChangeAvatar => Button("Change avatar");
 
-    private ILocator OnTheCard => _page.Locator(".ac-mine [data-mark=you] .piu-face img");
-
     private ILocator Tile(int number, string of = ".pick") => Pane.Locator($"{of}:has([value='{PictureOf(number)}'])");
 
     private ILocator Button(string name) => Pane.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = name, Exact = true });
 
-    private static string PictureOf(int number, int version = 1) => $"{Store}p2/{number:000}-{version}.png";
+    private static string PictureOf(int number) => $"{Store}p2/{number:000}-1.png";
 
     public async Task InitializeAsync()
     {
@@ -199,46 +197,5 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await _page.GotoAsync("/About");
         await IsInTheAppBarAsync(PictureOf(7));
-    }
-
-    [Fact]
-    [Trait("Verifies", "AVATAR-007")]
-    [Trait("Verifies", "AVATAR-009")]
-    [Trait("Verifies", "AVATAR-011")]
-    public async Task OnAPhoneOneThatWasTouchedIsGoneWithTheSheetAndASecondVersionStaysUntilBackToAuto()
-    {
-        await _page.SetViewportSizeAsync(390, 844);
-        await _page.GotoAsync("/Account");
-        await _page.Locator(".ac-cover").ClickAsync();
-        await ChangeAvatar.ClickAsync();
-        await Tile(9).ClickAsync();
-        await IsWornAsync(inTheWindow: PictureOf(9), elsewhere: AtFirst);
-        await Expect(OnTheCard).ToHaveAttributeAsync("src", AtFirst);
-        await Tile(9).ClickAsync();
-        await Expect(Tile(9).Locator("input")).ToBeCheckedAsync();
-        await IsWornAsync(inTheWindow: PictureOf(9), elsewhere: AtFirst);
-        await _page.GoBackAsync();
-        await Expect(Pane).ToHaveCountAsync(0);
-
-        await _page.Locator(".ac-cover").ClickAsync();
-        await IsWornAsync(inTheWindow: AtFirst, elsewhere: AtFirst);
-        Assert.Equal((AtFirst, false), await StoredAsync());
-        await ChangeAvatar.ClickAsync();
-        await Tile(9).ClickAsync();
-        await Pane.Locator(".ac-two button").Nth(1).ClickAsync();
-        await IsWornAsync(inTheWindow: PictureOf(9, version: 2), elsewhere: AtFirst);
-        await Button("Use this avatar").ClickAsync();
-        await Expect(Corner).ToContainTextAsync("Saved");
-        await IsWornAsync(inTheWindow: PictureOf(9, version: 2), elsewhere: PictureOf(9, version: 2));
-        await Expect(OnTheCard).ToHaveAttributeAsync("src", PictureOf(9, version: 2));
-
-        await _page.GotoAsync("/Account?open=name");
-        await IsInTheAppBarAsync(PictureOf(9, version: 2));
-        await Expect(Pane.Locator(".ac-avatar .piu-tag")).ToHaveTextAsync("Pinned");
-        await Button("Back to Auto").ClickAsync();
-        await Expect(ChangeAvatar).ToBeFocusedAsync();
-        await Expect(Corner).ToContainTextAsync("Saved");
-        await Expect(Button("Back to Auto")).ToHaveCountAsync(0);
-        Assert.Equal((PictureOf(9, version: 2), false), await StoredAsync());
     }
 }

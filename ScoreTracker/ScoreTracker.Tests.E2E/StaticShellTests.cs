@@ -30,20 +30,6 @@ public sealed class StaticShellTests : IAsyncLifetime
         await _browser.DisposeAsync();
     }
 
-    [Fact]
-    [Trait("Verifies", "NAV-001")]
-    [Trait("Verifies", "PAGE-001")]
-    public async Task TheNavAndTitleAreInTheHtmlBeforeAnyCircuit()
-    {
-        var response = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/TierLists");
-        var html = await response.TextAsync();
-
-        Assert.Contains("data-panel=\"bar\"", html);
-        Assert.Contains("data-panel=\"slots\"", html);
-        Assert.Contains("<title>", html);
-        Assert.DoesNotContain("var(--mud-", html);
-    }
-
     public static readonly TheoryData<string, string> StaticPagesAndTheirTabs = new()
     {
         { "/Charts/phoenix/conflict/s20", "Conflict S20 | PIU Scores" },

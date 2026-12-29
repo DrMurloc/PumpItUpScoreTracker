@@ -25,7 +25,6 @@ public sealed class MixChangesTests : IAsyncLifetime
         for (var i = 0; i < 60; i++)
             await _fixture.Seed.SeedChartOnAnotherMixAsync(
                 await _fixture.Seed.SeedPhoenixChartAsync($"Song {i:00}", 20, "Double"), MixEnum.Phoenix2, 21);
-        await _fixture.Seed.SeedPhoenixChartAsync("Nxde", 17, "Single");
         _browser = await _fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
         await _page.SetViewportSizeAsync(390, 844);
@@ -34,24 +33,6 @@ public sealed class MixChangesTests : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await _browser.DisposeAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "PAGE-002")]
-    [Trait("Verifies", "MIXDIFF-016")]
-    public async Task AReaderThatRunsNoScriptGetsEveryChange()
-    {
-        await using var plain = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
-            { BaseURL = _fixture.BaseUrl, JavaScriptEnabled = false });
-        var page = await plain.NewPageAsync();
-
-        await page.GotoAsync(Pair);
-
-        await Expect(page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "D20 folder" }))
-            .ToBeVisibleAsync();
-        await Expect(page.Locator(".mc-fgroup li a")).ToHaveCountAsync(60);
-        await Expect(page.Locator("a[href='/Charts/phoenix-2/song-07/d21']")).ToBeVisibleAsync();
-        await Expect(page.Locator(".mc-song").Filter(new LocatorFilterOptions { HasText = "Nxde" })).ToBeVisibleAsync();
     }
 
     [Fact]

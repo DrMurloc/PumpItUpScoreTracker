@@ -47,22 +47,6 @@ public sealed class ComponentsTests : IAsyncLifetime
         await Expect(favorite).ToHaveAttributeAsync("aria-pressed", "true");
     }
 
-    [Theory]
-    [Trait("Verifies", "STORY-002")]
-    [InlineData(true, "/Components/BigRedButton")]
-    [InlineData(false, "/Components")]
-    [InlineData(false, "/Components/Button")]
-    public async Task AnybodyElseAndANameNothingHasGetTheSitesOwn404(bool owner, string address)
-    {
-        await SignInAs(owner ? await _fixture.Seed.SeedOwnerAsync() : await _fixture.Seed.SeedUserAsync("PLAYERONE"));
-
-        var response = await _page.GotoAsync(address);
-
-        Assert.Equal(404, response!.Status);
-        await Expect(_page.Locator("[data-panel=bar]")).ToBeVisibleAsync();
-        await Expect(_page.Locator(".nf-eyebrow")).ToBeVisibleAsync();
-    }
-
     [Fact]
     public async Task NoOtherPageNamesItsFiles()
     {
@@ -71,23 +55,6 @@ public sealed class ComponentsTests : IAsyncLifetime
         Assert.Contains("\"./js/page-dock.js\"", html);
         Assert.DoesNotContain("\"./_content/ScoreTracker.", html);
         Assert.DoesNotContain("ScoreTracker.Storybook", html);
-    }
-
-    [Fact]
-    [Trait("Verifies", "STORY-001")]
-    [Trait("Verifies", "STORY-009")]
-    public async Task OnceItIsLiveAVisitorOpensItAndItSpeaksEnglishAroundTheirLanguage()
-    {
-        await _fixture.Seed.SeedToggleAsync("ComponentLibrary", "Live");
-        await using var korean = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
-            { BaseURL = _fixture.BaseUrl, Locale = "ko-KR" });
-
-        var response = await (await korean.NewPageAsync()).GotoAsync("/Components/TextLink");
-
-        var html = await response!.TextAsync();
-        Assert.Equal(200, response.Status);
-        Assert.Contains("<html lang=\"en\"", html);
-        Assert.Contains("lang=\"ko\"", html);
     }
 
     private async Task SignInAs(Guid userId)

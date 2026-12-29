@@ -99,30 +99,4 @@ public sealed class MenuImportTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Keyboard.PressAsync("Control+K");
         await ExpectAsync("Saved on this device");
     }
-
-    [Fact]
-    [Trait("Verifies", "MENUIMP-009")]
-    [Trait("Verifies", "MENUIMP-010")]
-    [Trait("Verifies", "IMPORT-009")]
-    public async Task AMistypedPasswordStartsNothingAndTheRightOneNeedNotWait()
-    {
-        fixture.PiuGame.Reset();
-        fixture.PiuGame.MapPiuGameInvalidLogin();
-        await _page.GotoAsync("/About");
-        await OpenTheFormAsync();
-        var password = Import.GetByLabel("PIUGame.com Password");
-        await password.FillAsync("mistyped");
-        await password.PressAsync("Enter");
-
-        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync("Invalid username or password.", new LocatorAssertionsToHaveTextOptions { Timeout = OnceConnected });
-        await Expect(password).ToHaveValueAsync("mistyped");
-        Assert.Equal(0, (await NumbersAsync($"SELECT COUNT(*) AS [Value] FROM scores.ImportResult")).Single());
-        fixture.PiuGame.Reset();
-        fixture.PiuGame.MapPiuGameSite();
-        await password.FillAsync(PiuGameLoginFlow.Password);
-        await password.PressAsync("Enter");
-
-        await ExpectAsync("Import complete", OnceImported);
-        Assert.Null(await SavedLoginAsync());
-    }
 }

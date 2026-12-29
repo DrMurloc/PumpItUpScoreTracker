@@ -376,11 +376,6 @@ public sealed class E2ESeedData
         return SeedCommunityAsync("World", "Public", Guid.Empty, members, cancellationToken);
     }
 
-    public Task SeedCommunityOfAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
-    {
-        return SeedCommunityAsync(name, "Private", Guid.Empty, members, cancellationToken);
-    }
-
     public Task<Guid> SeedCommunityAsync(string name, string privacy, Guid owner,
         CancellationToken cancellationToken = default)
     {
@@ -447,13 +442,6 @@ public sealed class E2ESeedData
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [scores].[PlayerHighlight] ([EventId], [UserId], [MixId], [OccurredAt], [SessionId], [Payload], [SchemaVersion]) VALUES ({Guid.NewGuid()}, {userId}, {MixIds.For(mix)}, {occurredAt}, {sessionId}, {JsonSerializer.Serialize(new[] { win }, WinsAsStored)}, {PlayerHighlightSchema.CurrentVersion})",
             cancellationToken);
-    }
-
-    public async Task LinkBoardPlayersAsync(Guid userId, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[OfficialPlayer] SET [UserId] = {userId}", cancellationToken);
     }
 
     public async Task SeedWeeklyChartAsync(Guid chartId, DateTimeOffset expiration,

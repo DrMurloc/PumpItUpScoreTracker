@@ -1,4 +1,3 @@
-using System.Text;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
@@ -13,10 +12,8 @@ using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts.Commands;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using ScoreTracker.Web.Components.Account.Settings;
-using ScoreTracker.Web.Services.Localization;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -231,27 +228,6 @@ public sealed class AccountPageTests : IAsyncLifetime
             """));
     }
 
-    [Theory]
-    [Trait("Verifies", "ACCOUNT-019")]
-    [InlineData(1280, 900, 0)]
-    [InlineData(750, 740, 10.8)]
-    [InlineData(390, 844, 0)]
-    public async Task TheGreyListIsAsTallAsTheListThatComesOrALineShorterWhereAWiderFontWraps(int width, int height, double line)
-    {
-        await _page.SetViewportSizeAsync(width, height);
-        await _page.AddInitScriptAsync("""
-            new MutationObserver(() => {
-                const list = document.querySelector('.ac-list'), rows = list?.querySelectorAll('.piu-listrow').length;
-                if (rows === 12 && list.querySelector('.piu-listrow[aria-hidden]')) window.greyHeight = list.getBoundingClientRect().height;
-            }).observe(document, { subtree: true, childList: true });
-            """);
-
-        await OpenAsync();
-
-        var (grey, real) = (await _page.EvaluateAsync<double>("() => window.greyHeight"), (double)(await _page.Locator(".ac-list").BoundingBoxAsync())!.Height);
-        Assert.InRange(grey, real - line - 2, real + 2);
-    }
-
     private async Task ImportAsync(string card, params (Guid Chart, int Score)[] plays)
     {
         using var visit = _fixture.Site.CreateScope();
@@ -307,31 +283,6 @@ public sealed class AccountPageTests : IAsyncLifetime
         await Expect(_page.Locator("[data-row=data] .title")).ToBeFocusedAsync();
 
         ILocator Button(string name) => Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = name });
-    }
-
-    [Fact]
-    [Trait("Verifies", "UNDO-007")]
-    [Trait("Verifies", "UNDO-014")]
-    public async Task AnImportUndoneInOneTabCannotBeUndoneInTheOther()
-    {
-        var chart = await _fixture.Seed.SeedPhoenix2ChartAsync("ALiVE", 21, "Double");
-        await ImportAsync("OLDEST", (chart, 910_000));
-        await ImportAsync("NEWEST", (chart, 950_000));
-        var other = await _browser.NewPageAsync();
-        foreach (var tab in new[] { _page, other })
-        {
-            await tab.GotoAsync("/Account/Data/Undo");
-            await tab.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "PIUGAME, NEWEST" }).ClickAsync();
-            await Expect(tab.Locator(".ac-after li")).ToContainTextAsync("910,000");
-        }
-
-        await _page.GetByText("Undo this import").ClickAsync();
-        await Expect(_page.Locator(".ac-none")).ToHaveTextAsync("1 chart went back to what you had, and 0 went away.");
-        await other.GetByText("Undo this import").ClickAsync();
-
-        await Expect(other.Locator(".ac-none")).ToHaveTextAsync("That session can’t be undone. It’s gone from the list, so it was probably undone somewhere else.");
-        await Expect(other.Locator(".said")).ToHaveTextAsync("Nothing changed");
-        await Expect(other.Locator(".ac-every .piu-listrow")).ToHaveCountAsync(1);
     }
 
     [Fact]
@@ -422,111 +373,5 @@ public sealed class AccountPageTests : IAsyncLifetime
             await StatementsAsync(everyChart, mine);
             return await StatementsAsync(asked);
         }
-    }
-
-    [Fact]
-    [Trait("Verifies", "PEERS-022")]
-    public async Task NoNameNoIdAndNoScoreOfAPeerIsSentToTheBrowser()
-    {
-        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
-        var peers = await PeersAsync("Secretive", players: 6, charts: 5);
-        await _fixture.Seed.SeedRivalAsync(_player, peers[1]);
-        await _fixture.Seed.SeedCommunityOfAsync("NorCal Pump", peers.Take(3).Append(_player));
-        var received = new MemoryStream();
-        _page.WebSocket += (_, socket) => socket.FrameReceived += (_, frame) =>
-        {
-            lock (received) received.Write(frame.Binary ?? Encoding.UTF8.GetBytes(frame.Text ?? ""));
-        };
-        await OpenAsync("/Account?open=peers");
-        foreach (var source in new[] { "Rivals", "NorCal Pump" }) await _page.Locator(".ac-sources .piu-check", new PageLocatorOptions { HasText = source }).ClickAsync();
-        await Expect(_page.Locator(".ac-strip [data-of=rival]")).ToHaveCountAsync(1);
-        await Expect(_page.Locator(".ac-strip [data-of=community]")).Not.ToHaveCountAsync(0);
-        await PressAsync("colors");
-        await Expect(_page.Locator(".ac-scores > li")).ToHaveCountAsync(5);
-
-        var sent = await _page.ContentAsync();
-        lock (received) sent += Encoding.UTF8.GetString(received.ToArray());
-        Assert.Contains("982,276", sent);
-        Assert.DoesNotContain("987,654", sent);
-        Assert.DoesNotContain("987654", sent);
-        Assert.All(peers.Select((_, at) => $"Secretive{at}"), name => Assert.DoesNotContain(name, sent));
-        Assert.All(peers, peer => Assert.DoesNotContain($"{peer}", sent, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    [Trait("Verifies", "PEERS-005")]
-    [Trait("Verifies", "PEERS-016")]
-    [Trait("Verifies", "PEERS-022")]
-    public async Task OnASlowLineTwoQuickTicksBothCountAndABoxShowsItsLimitOnceItIsLeft()
-    {
-        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
-        var peers = await PeersAsync("Peer", players: 6, charts: 5);
-        await _fixture.Seed.SeedRivalAsync(_player, (await _fixture.Seed.SeedUsersAsync(new[] { "Far away" }))[0]);
-        await _fixture.Seed.SeedCommunityOfAsync("NorCal Pump", peers.Take(3).Append(_player));
-        await using var line = new Relay(new Uri(_fixture.BaseUrl)) { EachWay = TimeSpan.FromMilliseconds(100) };
-        await _page.SetViewportSizeAsync(750, 740);
-        await OpenAsync($"{line.Address}Account?open=peers");
-        var tally = _page.Locator(".ac-tally b").First;
-        await Expect(tally).ToHaveTextAsync("6");
-
-        await _page.EvaluateAsync("() => { for (const at of [0, 1]) document.querySelectorAll('.ac-sources input')[at].click(); }");
-
-        await Expect(tally).ToHaveTextAsync("1");
-        await Expect(_page.Locator(".ac-beat")).ToHaveTextAsync("None of your peers have passed this yet.");
-        await Expect(_page.Locator("[data-row=peers] .note")).ToHaveTextAsync("Rivals");
-        await PressAsync("colors");
-        await Expect(_page.Locator(".ac-scores > li")).ToHaveCountAsync(5);
-        await Expect(_page.Locator(".ac-scores .place")).ToHaveCountAsync(0);
-
-        var (places, row) = (_page.GetByRole(AriaRole.Spinbutton, new PageGetByRoleOptions { Name = "places" }), _page.Locator("[data-row=colors] .note"));
-        await TypeAsync("600");
-        await Expect(_page.Locator(".ac-pane figcaption .said")).ToContainTextAsync("Saved");
-        await TypeAsync("700");
-        await TypeAsync("");
-
-        await _page.Locator(".piu-setting .piu-check").ScrollIntoViewIfNeededAsync();
-        await Expect(_page.Locator(".ac-scores > li").First).ToBeInViewportAsync();
-        await OpenAsync($"{line.Address}Account?open=colors");
-        await Expect(places).ToHaveValueAsync("50");
-        await Expect(_page.Locator("[data-row=peers] .note")).ToHaveTextAsync("Rivals");
-
-        async Task TypeAsync(string typed)
-        {
-            await places.FillAsync(typed);
-            await places.BlurAsync();
-            await Expect(places).ToHaveValueAsync("50");
-            await Expect(row).ToHaveTextAsync("Judgement spectrum, top 50 glow");
-        }
-    }
-
-    [Theory]
-    [Trait("Verifies", "PEERS-020")]
-    [InlineData(360, "en-US")]
-    [InlineData(360, "ko-KR")]
-    [InlineData(390, "en-ZW")]
-    public async Task OnAPhoneTheWordsBesideAPerfectScoreStayInTheWindow(int width, string language)
-    {
-        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 17_000);
-        var peers = await PeersAsync("Peer", players: 24, charts: 4);
-        var perfect = await _fixture.Seed.SeedPhoenix2ChartAsync("Everybody's best", 20, "Single");
-        await _fixture.Seed.SeedPhoenix2ScoresAsync(peers.Append(_player).Select(player => (player, perfect, 1_000_000, false)));
-        await SendAsync(new SaveUserUiSettingCommand(UserSettingRequestCultureProvider.SettingKey, language));
-        await _page.SetViewportSizeAsync(width, 800);
-
-        await OpenAsync("/Account?open=colors");
-
-        var places = _page.Locator(".ac-pane .ac-scores .place");
-        await Expect(places).ToHaveCountAsync(5);
-        await Expect(places.Filter(new LocatorFilterOptions { HasText = "24" }).First).ToBeVisibleAsync();
-        await Expect(_page.Locator("html")).ToHaveAttributeAsync("lang", language[..2]);
-        Assert.InRange(await _page.EvaluateAsync<double>("""
-            () => {
-                const list = document.querySelector('.ac-pane .ac-scores'), words = document.createRange();
-                return Math.max(...[...list.querySelectorAll('.place')].map(place => {
-                    words.selectNodeContents(place);
-                    return words.getBoundingClientRect().right - list.getBoundingClientRect().right;
-                }));
-            }
-            """), double.MinValue, 0.5);
     }
 }

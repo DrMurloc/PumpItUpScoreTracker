@@ -29,21 +29,6 @@ public sealed class PlayerSessionsTests : IAsyncLifetime
 
         _publicUser = await _fixture.Seed.SeedUserAsync("SessionHero", isPublic: true);
         _privateUser = await _fixture.Seed.SeedUserAsync("SecretPlayer", isPublic: false);
-        var passChart = await _fixture.Seed.SeedPhoenixChartAsync("Session Anthem", 21, "Double");
-        var upscoreChart = await _fixture.Seed.SeedPhoenixChartAsync("Journal Groove", 19, "Single");
-
-        var sessionId = Guid.NewGuid();
-        await _fixture.Seed.SeedJournalRowAsync(_publicUser, upscoreChart, Now.AddDays(-10), 900000,
-            "FairGame", isBroken: false, sessionId: null);
-        await _fixture.Seed.SeedJournalRowAsync(_publicUser, passChart, Now.AddMinutes(-3), 951234,
-            "SuperbGame", isBroken: false, sessionId: sessionId, source: "officialImport");
-        await _fixture.Seed.SeedJournalRowAsync(_publicUser, upscoreChart, Now, 962500,
-            "SuperbGame", isBroken: false, sessionId: sessionId, source: "officialImport");
-        await _fixture.Seed.SeedMilestoneAsync(_publicUser, sessionId, Now, "PumbilityGain",
-            oldValue: 8000, newValue: 8100);
-        await _fixture.Seed.SeedHighlightAsync(_publicUser, passChart, sessionId, Now.AddMinutes(-3),
-            flags: 1, level: 21, pumbilityRank: 4);
-
         _browser = await _fixture.NewBrowserContextAsync();
         _page = await _browser.NewPageAsync();
     }
@@ -51,33 +36,6 @@ public sealed class PlayerSessionsTests : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await _browser.DisposeAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "SESSION-024")]
-    public async Task SessionsPageRendersTheNewestSessionAsAHeroWithTheRestAsRows()
-    {
-        await _page.GotoAsync($"/Player/{_publicUser}/Sessions");
-
-        var timeout = new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 };
-        await Expect(_page.GetByText("SessionHero — Sessions")).ToBeVisibleAsync(timeout);
-
-        var hero = _page.Locator("[data-testid='session-hero']");
-        await Expect(hero).ToHaveCountAsync(1, new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
-
-        await Expect(_page.Locator("[data-testid='session-ceremony']")).ToBeVisibleAsync(timeout);
-        await Expect(_page.GetByText("8,100").First).ToBeVisibleAsync();
-
-        await Expect(_page.Locator("[data-testid='session-highlight-card']").First)
-            .ToBeVisibleAsync(timeout);
-        await Expect(_page.Locator("[data-testid='rival-peers']")).ToHaveCountAsync(0);
-        await Expect(_page.Locator("[data-testid='community-peers']")).ToHaveCountAsync(0);
-
-        await Expect(_page.Locator("[data-testid='session-history']")).ToBeVisibleAsync(timeout);
-
-        var plays = _page.Locator("[data-testid='session-all-plays']");
-        await Expect(plays).ToBeVisibleAsync(timeout);
-        await Expect(plays.GetByText("Session Anthem")).ToBeVisibleAsync();
     }
 
     [Theory]

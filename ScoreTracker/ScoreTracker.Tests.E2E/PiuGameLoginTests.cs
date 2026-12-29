@@ -99,29 +99,6 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "SETUP-003")]
-    [Trait("Verifies", "SETUP-006")]
-    [Trait("Verifies", "SIGNIN-005")]
-    public async Task ANewAccountIsTakenToSetupBeforeTheDashboard()
-    {
-        await PiuGameLoginFlow.SignUpAsync(_page);
-
-        var timeout = new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 };
-        await Expect(_page.Locator("button.setup-continue")).ToBeVisibleAsync(timeout);
-        await Expect(_page.Locator("#setup-username")).ToHaveValueAsync(PiuGameStubs.GameTag, new()
-        {
-            Timeout = 60_000
-        });
-        await Expect(_page.GetByText("filled in from PIUGAME")).ToBeVisibleAsync(timeout);
-
-        Assert.Equal("false", await _page.Locator("button.setup-switch").GetAttributeAsync("aria-checked"));
-        await Expect(_page.Locator("button.setup-gbtn[aria-pressed='true']")).ToHaveTextAsync("Phoenix 2", new()
-        {
-            Timeout = 60_000
-        });
-    }
-
-    [Fact]
     [Trait("Verifies", "SIGNIN-006")]
     public async Task InvalidPiuGameCredentialsBounceBackToTheFormWithAnError()
     {

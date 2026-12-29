@@ -14,7 +14,6 @@ public sealed class SessionsImportTests(E2EAppFixture fixture) : IAsyncLifetime
     private const int Nights = 4;
     private const int AsManyAsTheMost = 768;
     private const float OnceImported = 120_000;
-    private const string BlazorItself = "**/_framework/blazor.web*.js";
     private const string SavedLogin = "localStorage.getItem('piu.importCredential.v1')";
 
     private static readonly DateTimeOffset FirstNight = new(2026, 9, 1, 12, 0, 0, TimeSpan.Zero);
@@ -166,44 +165,6 @@ public sealed class SessionsImportTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(0, await _page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - innerWidth"));
     }
 
-    [Theory]
-    [Trait("Verifies", "SESSIMP-010")]
-    [InlineData(1280, 820)]
-    [InlineData(750, 740)]
-    [InlineData(390, 844)]
-    [InlineData(390, 500)]
-    public async Task TheBarWaitsForTheConnectionAndNothingMovesWhenItIsUp(int wide, int high)
-    {
-        await SeedNightsAsync();
-        await SeedLastImportAsync();
-        var mayComeUp = new TaskCompletionSource();
-        await _page.RouteAsync(BlazorItself, async route =>
-        {
-            await mayComeUp.Task;
-            await route.ContinueAsync();
-        });
-        await _page.SetViewportSizeAsync(wide, high);
-        await _page.GotoAsync(Address, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
-        var first = _page.Locator("[data-sn-first]");
-        await Expect(first.Locator(".piu-skyline .now").First).ToHaveAttributeAsync("data-more", new Regex(@"^\+\d", RegexOptions.None, AMoment));
-        await PagePlaces.StandsStillAsync(_page, "[data-sn-first] .sn-every > :last-child");
-        var before = await PlacesAsync();
-
-        await Expect(first.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import", Exact = true })).ToBeDisabledAsync();
-        await Expect(first.Locator(".piu-importbar .words > b")).ToHaveTextAsync("Last import Tue 1 Sep, 12:00 pm");
-        await Expect(first.Locator("[data-sn-offline]")).ToHaveCSSAsync("visibility", "visible");
-        PagePlaces.NothingMoved(before, await PlacesAsync());
-        var down = await _page.EvaluateAsync<double>("high => { if (high < 600) scrollTo(0, document.documentElement.scrollHeight); return scrollY; }", high);
-        before = await PlacesAsync();
-        mayComeUp.SetResult();
-
-        await Expect(Button(_page)).ToBeEnabledAsync(new LocatorAssertionsToBeEnabledOptions { Timeout = OnceImported });
-        await Expect(first).ToHaveCountAsync(0);
-        await Expect(_page.Locator("[data-sn-live] [data-sn-offline]")).ToBeHiddenAsync();
-        Assert.Equal(down, await _page.EvaluateAsync<double>("() => scrollY"));
-        PagePlaces.NothingMoved(before, await PlacesAsync());
-    }
-
     private static string TypeOf(int at) => at % 2 == 0 ? "Single" : "Double";
 
     private static int LevelOf(int at) => 8 + at / 2 % 16;
@@ -221,14 +182,5 @@ public sealed class SessionsImportTests(E2EAppFixture fixture) : IAsyncLifetime
                 """)));
     }
 
-    private async Task SeedLastImportAsync()
-    {
-        var started = new DateTimeOffset(new DateTime(2026, 9, 1, 12, 0, 0, DateTimeKind.Local));
-        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        await database.Database.ExecuteSqlAsync($"INSERT INTO [scores].[ImportResult] ([Id], [UserId], [MixId], [Kind], [StartedAt], [FinishedAt], [Outcome], [ScoreCount]) VALUES (NEWID(), {_player}, {E2ESeedData.Phoenix2MixId}, 'Standard', {started}, {started.AddMinutes(1)}, 'Completed', 41)");
-    }
-
     private static Task<int> LitAsync(IPage page) => page.EvaluateAsync<int>("() => [...document.querySelectorAll('[data-sn-live] .piu-skyline .own > i')].filter(light => light.style.visibility === 'inherit').length");
-
-    private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button");
 }

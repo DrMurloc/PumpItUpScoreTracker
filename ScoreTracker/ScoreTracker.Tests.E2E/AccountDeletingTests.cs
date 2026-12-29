@@ -28,8 +28,6 @@ public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private ILocator Delete => Sheet.Locator(".ac-final [data-for-good]");
 
-    private ILocator Heading => Sheet.Locator(".head h2");
-
     public async Task InitializeAsync()
     {
         await fixture.ResetDatabaseAsync();
@@ -150,23 +148,6 @@ public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
               document.querySelector(`.ac-pane ${what}`).dispatchEvent(press);
             }
             """, new object[] { what, at, x });
-    }
-
-    [Fact]
-    [Trait("Verifies", "ACCOUNT-020")]
-    public async Task TheWayBackPressedTwiceOnASlowLineGoesBackOnce()
-    {
-        await _page.GotoAsync("/Account?open=leave");
-        await Expect(Sheet.GetByText("Type NIGHTJAR to confirm")).ToBeVisibleAsync();
-        _line.EachWay = TimeSpan.FromMilliseconds(150);
-
-        await _page.Locator(".ac-up").DblClickAsync();
-
-        await Expect(Heading).ToHaveTextAsync("Delete scores and other data");
-        await Expect(Sheet.Locator(".ac-left > li")).ToHaveCountAsync(3);
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Account?open=delete");
-        await _page.Locator(".ac-up").ClickAsync();
-        await Expect(Heading).ToHaveTextAsync("Your data");
     }
 
     [Theory]

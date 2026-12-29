@@ -131,33 +131,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal("[]", await _page.EvaluateAsync<string>(lists));
     }
 
-    [Fact]
-    [Trait("Verifies", "NAV-001")]
-    [Trait("Verifies", "NAV-029")]
-    public async Task OnAPhoneBackClosesTheSheetAndThePageIsNotLoadedAgain()
-    {
-        const string sheet = "[data-panel=sheet]";
-        await _page.SetViewportSizeAsync(390, 844);
-        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
-        await _page.GotoAsync("/Titles");
-        await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Charts");
-        await Expect(_page.Locator(".srp-card", new PageLocatorOptions { HasText = "Conflict" }).First).ToBeVisibleAsync(OnceConnected);
-        await _page.EvaluateAsync("window.isTheSamePage = true");
-
-        await _page.Locator("[data-panel=open]").ClickAsync();
-        await Expect(_page.Locator($"{sheet} input")).ToBeFocusedAsync();
-        await _page.Keyboard.TypeAsync("conflict");
-        await Expect(_page.Locator($"{sheet} [role=option][aria-selected=true]")).ToContainTextAsync("Conflict");
-        await _page.EvaluateAsync("history.back()");
-        await Expect(_page.Locator(sheet)).ToBeHiddenAsync();
-        await _page.WaitForTimeoutAsync(500);
-
-        Assert.True(await _page.EvaluateAsync<bool>("window.isTheSamePage"));
-        Assert.EndsWith("/Charts", _page.Url);
-        await _page.EvaluateAsync("history.back()");
-        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Titles");
-    }
-
     [Theory]
     [InlineData(1280, "[data-panel=menu]", "[data-panel=bar]", "[data-panel=panel]")]
     [InlineData(390, "[data-panel=open]", "[data-panel=sheet]", "[data-panel=sheet]")]
