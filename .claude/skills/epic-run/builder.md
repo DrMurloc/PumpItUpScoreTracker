@@ -26,7 +26,7 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **Other docs wait,** unless this is a fix to something live: that corrects the ones it makes untrue.
 
-**Git.** Start at <sha>: <`main` | the pull request you build on>. Push every commit with `git push origin HEAD:refs/heads/<branch>`, never force, and check first that the pull request isn't merged. When your slow tests are green, open it against `main`, as a draft: what a player gets, what's hidden, the calls you made, what to run after the deploy, and "Builds on #<number>" when it does. Then report back: no build starts, so there's nothing to wait for. Never merge. The repo is public: no ticket text, no private paths, nothing about a security hole.
+**Git.** Start at <sha>: <`main` | the pull request you build on>. Push every commit with `git push origin HEAD:refs/heads/<branch>`, never force, and check first that the pull request isn't merged. When your slow tests are green, open it against `main`, as a draft: what a player gets, what's hidden, the calls you made, what to run after the deploy, and "Builds on #<number>" when it does. Then report back: no build starts, so there's nothing to wait for. Never merge. The repo is public: no ticket text, no private paths.
 
 **Stop at <95>% of the weekly limit** (`mcp__ccd_session_mgmt__get_usage`, before each commit), or when you're running out of room: push what's green and say what's left.
 
