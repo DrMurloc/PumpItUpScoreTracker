@@ -405,12 +405,12 @@
         return draw.Plan.Equals(_told.Plan) && draw.Cards.SequenceEqual(_told.Cards) ? Task.CompletedTask : TellWhatLiesThereAsync();
     }
 
-    private void Remember(string series = "")
+    private void Remember(string series = "", LyingDraw? was = null)
     {
         CloseMessage();
         DropOffer();
         _isNew = false;
-        _steps.Remember(Now, Clock.Now, series);
+        _steps.Remember(was ?? Now, Clock.Now, series);
     }
 
     private void CloseMessage()
@@ -535,7 +535,7 @@
             return;
         }
 
-        Remember($"{DrawSteps.Writing} {number} {reading.Also.Count}");
+        Remember($"{DrawSteps.Writing} {number} {reading.Also.Count}", Now.Writing(number, null));
         await LayAsync(WithLevelsOf(now, bucket, reading), now.Draw with { Plan = now.Draw.Plan.With(bucket.Asking(filter, reading.Named)) });
     }
 

@@ -35,6 +35,22 @@ public sealed class TheDrawTests : RandomizerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-027")]
+    public async Task OneStepBackBringsTheFilterBackThatTheCardsWereDealtFrom()
+    {
+        var page = await PageOfAsync("3 level between S15-S18");
+        var cards = CardsOn(page);
+
+        await WriteAsync(page, "level between D20-D22");
+        await PressAsync(page, "Undo");
+
+        Assert.Equal(cards, CardsOn(page));
+        Assert.Equal("level between S15-S18", FilterOn(page));
+        await DrawAsync(page);
+        Assert.All(CardsOn(page), card => Assert.Contains(" S1", card));
+    }
+
+    [Fact]
     [Trait("Verifies", "RAND-020")]
     public async Task LevelsNobodyChoseMakeWayForTheFirstStroke()
     {
