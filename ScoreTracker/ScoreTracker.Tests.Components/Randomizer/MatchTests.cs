@@ -254,8 +254,8 @@ public sealed class MatchTests : RandomizerTestBase
         await PressInTheMatchAsync(page, all[1]);
 
         await SavesAsync();
-        page.WaitForAssertion(() => Assert.Equal("That didn’t save.", JSInterop.Messages().Last().Words));
-        await JSInterop.PressInAMessage(page, "TryAgain", JSInterop.Messages().Last().Act);
+        var failed = await UntilItSaysItDidNotSaveAsync(page);
+        await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
         await SavesAsync();
         Assert.Equal("Finals", Kept.Name);
         Assert.Equal([DrawCardState.None, DrawCardState.Protected, DrawCardState.None, DrawCardState.None, DrawCardState.None], Kept.Cards.Select(card => card.State));
@@ -357,8 +357,7 @@ public sealed class MatchTests : RandomizerTestBase
         SavesFail = true;
         await PressInTheMatchAsync(page, InPlay(page)[0]);
         await SavesAsync();
-        await page.InvokeAsync(() => Assert.Contains(JSInterop.Messages(), message => message.Words == "That didn’t save."));
-        var failed = JSInterop.Messages().Last(message => message.Words == "That didn’t save.");
+        var failed = await UntilItSaysItDidNotSaveAsync(page);
 
         SavesFail = false;
         await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);

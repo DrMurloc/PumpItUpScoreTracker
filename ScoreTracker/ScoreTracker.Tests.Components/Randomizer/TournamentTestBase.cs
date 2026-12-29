@@ -205,7 +205,7 @@ public abstract class TournamentTestBase : RandomizerTestBase
 
     protected new Task OpenMenuAsync(IRenderedFragment page, int card, string act) => page.InvokeAsync(() => base.OpenMenuAsync(page, card, act));
 
-    protected new Task DrawAsync(IRenderedFragment page) => page.InvokeAsync(() => base.DrawAsync(page));
+    protected new Task DrawAsync(IRenderedFragment page) => page.InvokeAsync(() => PressDrawAsync(page));
 
     protected new Task StrokeAsync(IRenderedFragment page, string levels) => page.InvokeAsync(() => base.StrokeAsync(page, levels));
 
