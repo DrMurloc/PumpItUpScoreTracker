@@ -148,7 +148,8 @@ public sealed class E2ESeedData
             SongId = songId,
             OriginalMixId = mixId,
             Level = level,
-            Type = type
+            Type = type,
+            PlayerCount = type == "CoOp" ? level : 1
         });
         context.ChartMix.Add(new ChartMixEntity
         {
@@ -466,19 +467,19 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    public async Task SeedDailyStepAsync(Guid chartId, DateTimeOffset expiration, bool isLimbo = false, CancellationToken cancellationToken = default)
+    public async Task SeedDailyStepAsync(Guid chartId, DateTimeOffset expiration, bool isLimbo = false, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[DailyStepChart] ([ChartId], [MixId], [ForDate], [IsLimbo], [ExpirationDate]) VALUES ({chartId}, {PhoenixMixId}, {expiration.AddDays(-1)}, {isLimbo}, {expiration})",
+            $"INSERT INTO [scores].[DailyStepChart] ([ChartId], [MixId], [ForDate], [IsLimbo], [ExpirationDate]) VALUES ({chartId}, {MixIds.For(mix)}, {expiration.AddDays(-1)}, {isLimbo}, {expiration})",
             cancellationToken);
     }
 
-    public async Task SeedDailyEntryAsync(Guid userId, Guid chartId, int score, CancellationToken cancellationToken = default)
+    public async Task SeedDailyEntryAsync(Guid userId, Guid chartId, int score, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[DailyStepEntry] ([UserId], [ChartId], [MixId], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
+            $"INSERT INTO [scores].[DailyStepEntry] ([UserId], [ChartId], [MixId], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {MixIds.For(mix)}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
             cancellationToken);
     }
 
@@ -491,15 +492,15 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedNumberAsync(Guid userId, string number, double value, int? count = null, double? onMonday = null,
-        Guid? chartId = null, CancellationToken cancellationToken = default)
+        Guid? chartId = null, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count], [ChartId]) VALUES ({PhoenixMixId}, {number}, {userId}, {value}, {count}, {chartId})",
+            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count], [ChartId]) VALUES ({MixIds.For(mix)}, {number}, {userId}, {value}, {count}, {chartId})",
             cancellationToken);
         if (onMonday is { } figure)
             await context.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO [scores].[LeaderboardMonday] ([MixId], [Board], [UserId], [Value], [Monday]) VALUES ({PhoenixMixId}, {number}, {userId}, {figure}, {new DateOnly(2026, 12, 21)})",
+                $"INSERT INTO [scores].[LeaderboardMonday] ([MixId], [Board], [UserId], [Value], [Monday]) VALUES ({MixIds.For(mix)}, {number}, {userId}, {figure}, {new DateOnly(2026, 12, 21)})",
                 cancellationToken);
     }
 
@@ -622,12 +623,12 @@ public sealed class E2ESeedData
     }
 
     public async Task<string> SeedOfficialSnapshotAsync(Guid chartId, string chartBoardName,
-        DateTimeOffset sealedAt, CancellationToken cancellationToken = default)
+        DateTimeOffset sealedAt, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         var snapshot = new OfficialLeaderboardSnapshotEntity
         {
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             StartedAt = sealedAt.AddMinutes(-40),
             CompletedAt = sealedAt,
             Stage = "Sealed",
@@ -637,7 +638,7 @@ public sealed class E2ESeedData
         context.Set<OfficialLeaderboardSnapshotEntity>().Add(snapshot);
         var board = new OfficialLeaderboardEntity
         {
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             LeaderboardType = "Chart",
             Name = chartBoardName,
             ChartId = chartId,
@@ -646,15 +647,15 @@ public sealed class E2ESeedData
         };
         var pumbility = new OfficialLeaderboardEntity
         {
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             LeaderboardType = "Rating",
             Name = "PUMBILITY"
         };
         context.Set<OfficialLeaderboardEntity>().AddRange(board, pumbility);
         var champion = new OfficialPlayerEntity
-            { MixId = PhoenixMixId, Username = "E2ECHAMP", LastSeenAt = sealedAt };
+            { MixId = MixIds.For(mix), Username = "E2ECHAMP", LastSeenAt = sealedAt };
         var runnerUp = new OfficialPlayerEntity
-            { MixId = PhoenixMixId, Username = "E2ERUNNER", LastSeenAt = sealedAt };
+            { MixId = MixIds.For(mix), Username = "E2ERUNNER", LastSeenAt = sealedAt };
         context.Set<OfficialPlayerEntity>().AddRange(champion, runnerUp);
         await context.SaveChangesAsync(cancellationToken);
 
@@ -682,7 +683,7 @@ public sealed class E2ESeedData
         context.Set<OfficialWeeklyHighlightEntity>().Add(new OfficialWeeklyHighlightEntity
         {
             SnapshotId = snapshot.Id,
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             Kind = "ChartGradeFirst",
             SortOrder = 1,
             PlayerId = champion.Id,
