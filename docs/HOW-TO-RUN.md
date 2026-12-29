@@ -60,7 +60,7 @@ jobs, the Discord bot, imports a restart cut short, and filling the recaps. Taki
   jobs too.
 - **Both copies run the same version,** because they share the tables.
 - **On Linux behind Azure,** the new one also needs `ASPNETCORE_FORWARDEDHEADERS_ENABLED` = `true`. Azure ends https in
-  front of it, and without the setting every page redirects to itself.
+  front of it, and without the setting the site takes itself for an http one, so signing in with Discord or Google fails.
 
 ## Poking at the database directly
 

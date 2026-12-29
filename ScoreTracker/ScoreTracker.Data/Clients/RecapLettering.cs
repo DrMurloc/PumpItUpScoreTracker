@@ -83,7 +83,7 @@ internal sealed class RecapLettering
         return new SKFont(face, size) { Subpixel = true, Hinting = SKFontHinting.None, LinearMetrics = true };
     }
 
-    public static Lazy<SKTypeface> Font(string file)
+    private static Lazy<SKTypeface> Font(string file)
     {
         return new Lazy<SKTypeface>(() =>
         {
