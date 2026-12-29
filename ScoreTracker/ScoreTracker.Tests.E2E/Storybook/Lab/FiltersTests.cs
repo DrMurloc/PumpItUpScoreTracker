@@ -773,6 +773,72 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     }
 
     [Theory]
+    [Trait("Verifies", "CHOOSE-025")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheListOfAllFieldsClosedWithoutALineMakesWayForTheListAgain(Engine engine)
+    {
+        await OpenFieldAsync(engine);
+        await GoInAsync(phone: false);
+        await PressRowAsync("all", phone: false);
+        await Expect(Field.Locator(".f-fields")).ToBeVisibleAsync();
+
+        await LoseTheLineAsync();
+        await PressAsync(Field.Locator(".f-shut button"), phone: false);
+        await BringTheLineBackAsync();
+        await Page.Keyboard.TypeAsync("level = S2");
+
+        await ExpectRowAsync("level S20");
+        await Expect(Field.Locator(".f-fields")).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHOOSE-025")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task LettersTypedJustAsTheFieldAsksAgainAfterALostLineAreWhatItAsksAbout(Engine engine)
+    {
+        await OpenFieldAsync(engine);
+        await GoInAsync(phone: false);
+        await LoseTheLineAsync();
+        await Page.EvaluateAsync("""
+            () => {
+                const later = window.setTimeout;
+                let isTyped = false;
+                window.setTimeout = (act, wait, ...more) => later(() => {
+                    if (wait === 300 && !isTyped && !document.querySelector('[data-offline]')) isTyped = document.execCommand('insertText', false, 'level = S2');
+                    act(...more);
+                }, wait);
+            }
+            """);
+
+        await BringTheLineBackAsync();
+
+        await Expect(Text).ToHaveValueAsync("level = S2");
+        await ExpectRowAsync("level S20");
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHOOSE-025")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhatWasLookedAtWhenTheLineBrokeIsLookedAtNoLongerThanTheMouseRestsOnIt(Engine engine)
+    {
+        await OpenFieldAsync(engine, "Map");
+        await Text.ClickAsync();
+        await ExpectRowAsync("Twists");
+        await Row("Twists").HoverAsync();
+        await Expect(Box("map").Locator(".count")).ToHaveTextAsync("104 of 449 charts");
+
+        await LoseTheLineAsync();
+        await Page.Mouse.MoveAsync(5, 5);
+        await BringTheLineBackAsync();
+
+        await Expect(Box("looked")).ToHaveTextAsync("nothing");
+        await Expect(Box("map").Locator(".count")).ToHaveTextAsync("449 charts");
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ATextFromThePageStandsThereAtOnceAndLettersTypedAfterItWin(Engine engine)

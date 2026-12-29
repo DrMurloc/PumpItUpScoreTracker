@@ -1,5 +1,6 @@
 using MediatR;
 using ScoreTracker.Domain.Exceptions;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Domain.Services;
@@ -11,7 +12,6 @@ using ScoreTracker.Randomizer.Contracts.Queries;
 using ScoreTracker.Randomizer.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
-using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Randomizer.Application
 {
@@ -24,7 +24,7 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<ClearVetoedCardsCommand, DrawDto>,
         IRequestHandler<AddChartToDrawCommand, DrawDto>,
         IRequestHandler<KeepDrawCommand, DrawDto>,
-        IRequestHandler<MarkCardsCommand>,
+        IRequestHandler<MarkCardsCommand, bool>,
         IRequestHandler<GetActiveDrawQuery, DrawDto?>,
         IRequestHandler<SaveTournamentRandomSettingsCommand>,
         IRequestHandler<DeleteTournamentRandomSettingsCommand>,
@@ -39,10 +39,11 @@ namespace ScoreTracker.Randomizer.Application
         private readonly IMediator _mediator;
         private readonly IChartRepository _charts;
         private readonly IBotClient _bot;
+        private readonly IFeatureToggleReader _toggles;
         private readonly Staff _staff;
 
         public DrawSaga(IDrawRepository draws, IRandomizerRepository settings, ICurrentUserAccessor currentUser,
-            IMediator mediator, IChartRepository charts, IBotClient bot)
+            IMediator mediator, IChartRepository charts, IBotClient bot, IFeatureToggleReader toggles)
         {
             _draws = draws;
             _settings = settings;
@@ -50,6 +51,7 @@ namespace ScoreTracker.Randomizer.Application
             _mediator = mediator;
             _charts = charts;
             _bot = bot;
+            _toggles = toggles;
             _staff = new Staff(mediator, currentUser);
         }
 
@@ -140,7 +142,7 @@ namespace ScoreTracker.Randomizer.Application
             return draw;
         }
 
-        public async Task Handle(MarkCardsCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(MarkCardsCommand request, CancellationToken cancellationToken)
         {
             var owner = await _draws.GetOwner(request.DrawId, cancellationToken)
                         ?? throw new RandomizerException("This draw no longer exists.");
@@ -148,8 +150,9 @@ namespace ScoreTracker.Randomizer.Application
             if (owner.TournamentId == null && owner.UserId != _currentUser.User.Id)
                 throw new NotAuthorizedException("mark the cards of somebody else's draw");
 
-            await _draws.Mark(request.DrawId, request.Marks, cancellationToken);
+            var isMarked = await _draws.Mark(request.DrawId, request.Marks, cancellationToken);
             _ = _mediator.Publish(new DrawUpdatedEvent(request.DrawId, owner.Slug, owner.TournamentId), CancellationToken.None);
+            return isMarked;
         }
 
         public async Task<DrawDto?> Handle(GetActiveDrawQuery request, CancellationToken cancellationToken)
@@ -194,17 +197,20 @@ namespace ScoreTracker.Randomizer.Application
             if (channelId == null)
                 throw new RandomizerException("No Discord channel is configured for this tournament.");
 
-            var tournament = await _mediator.Send(new GetTournamentQuery(draw.TournamentId.Value), cancellationToken);
+            var isNew = _toggles.IsOnFor(FeatureToggle.Randomizer, _currentUser.User);
+            var tournament = isNew
+                ? await _mediator.Send(new GetTournamentNameQuery(draw.TournamentId.Value), cancellationToken)
+                : (await _mediator.Send(new GetTournamentQuery(draw.TournamentId.Value), cancellationToken)).Name.ToString();
             var charts = (await _charts.GetCharts(draw.Mix,
                     chartIds: draw.Cards.Select(c => c.ChartId).Distinct().ToArray(),
                     cancellationToken: cancellationToken))
                 .ToDictionary(c => c.Id);
 
-            var message = ComposeDrawCard(tournament.Name, draw, charts);
+            var message = ComposeDrawCard(tournament, isNew ? draw : draw with { WhosPlaying = null }, charts);
             await _bot.SendRichMessages(new[] { message }, new[] { channelId.Value }, cancellationToken);
         }
 
-        private static RichBotMessage ComposeDrawCard(Name tournamentName, DrawDto draw,
+        private static RichBotMessage ComposeDrawCard(string? tournamentName, DrawDto draw,
             IDictionary<Guid, Chart> charts)
         {
             var known = draw.Cards.Where(c => charts.ContainsKey(c.ChartId)).OrderBy(c => c.Order).ToArray();
@@ -236,7 +242,7 @@ namespace ScoreTracker.Randomizer.Application
             blocks.Add(new RichBotText($"{playing.Length} to play · {vetoed.Length} vetoed · {heldCount} held"));
 
             return new RichBotMessage(
-                new RichBotSection($"-# 🏆 {tournamentName}\n### {draw.Name}", null),
+                new RichBotSection($"-# 🏆 {tournamentName}\n### {draw.Name}{(draw.WhosPlaying == null ? "" : $"\n{draw.WhosPlaying}")}", null),
                 blocks,
                 $"#MIX|{draw.Mix}# {draw.Mix.GetName()} · Chart Randomizer",
                 draw.Mix.GetAccentColor(),

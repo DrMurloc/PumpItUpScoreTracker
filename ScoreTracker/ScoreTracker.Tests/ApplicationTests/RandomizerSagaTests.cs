@@ -128,7 +128,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-011")]
     public async Task GetIncludedRandomChartsExcludesChartsWithoutScoringLevelWhenUseScoringLevelsIsTrue()
     {
         var (accessor, userId) = UserAccessor();
@@ -153,7 +152,6 @@ public sealed class RandomizerSagaTests
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
     [Trait("Verifies", "DRAWSET-009")]
-    [Trait("Verifies", "DRAWSET-011")]
     public async Task AKeptScoringLevelWithNoFolderLeavesItsChartOutAndTheDrawGoesOn(MixEnum mix)
     {
         var (accessor, userId) = UserAccessor();
@@ -179,7 +177,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task GetIncludedRandomChartsAppliesLetterGradeFilterAgainstUserScores()
     {
         var (accessor, userId) = UserAccessor();
@@ -207,7 +204,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task GetIncludedRandomChartsClearStatusTrueRequiresClearedScore()
     {
         var (accessor, userId) = UserAccessor();
@@ -235,7 +231,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task ALetterPickedOnRiseIsReadOnRisesOwnLadder()
     {
         var (accessor, userId) = UserAccessor();
@@ -313,7 +308,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-017")]
     public async Task GetRandomChartsOrdersByDecreasingLevelWhenRequested()
     {
         var (accessor, userId) = UserAccessor();
@@ -407,7 +401,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "CHANNEL-014")]
     public async Task GetIncludedRandomChartsKeepsOnlyThePickedChannelsAndDropsSongsWithNoChannel()
     {
         var (accessor, userId) = UserAccessor();
@@ -428,7 +421,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "CHANNEL-014")]
     public async Task GetIncludedRandomChartsWithNoChannelPickedDrawsFromEveryChannelIncludingUnknown()
     {
         var (accessor, userId) = UserAccessor();

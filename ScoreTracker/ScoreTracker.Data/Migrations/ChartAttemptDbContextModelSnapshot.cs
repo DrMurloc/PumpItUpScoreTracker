@@ -2214,6 +2214,9 @@ namespace ScoreTracker.Data.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasDefaultValue("https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png");
 
+                    b.Property<bool>("SignsInWithToken")
+                        .HasColumnType("bit");
+
                     b.Property<string>("State")
                         .HasMaxLength(2)
                         .HasColumnType("nvarchar(2)");

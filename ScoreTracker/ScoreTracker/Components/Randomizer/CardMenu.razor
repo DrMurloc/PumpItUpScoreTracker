@@ -17,7 +17,7 @@
             @if (Of > 1)
             {
                 <section>
-                    <h3>@L["Order"]</h3>
+                    <h3>@L["Randomizer: Order"]</h3>
                     <div class="acts">
                         @Act(IconName.Back, L["Earlier"], EventCallback.Factory.Create(this, () => OnMove.InvokeAsync(Place - 1)), isOff: Place == 0)
                         @Act(IconName.On, L["Later"], EventCallback.Factory.Create(this, () => OnMove.InvokeAsync(Place + 1)), isOff: Place == Of - 1)

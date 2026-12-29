@@ -11,28 +11,28 @@ claims:
 A tournament draws its charts on one page, and everybody opens the same one. Every match that is on is a card with its
 charts in small, and a press makes it large, so a player waiting their turn, or a friend at home, sees what is drawn,
 protected and vetoed as it happens. The staff - the Head TO, the TOs and the Assistants - and the maintainer find
-their buttons on it: they draw a match from one of the tournament's presets, hand a phone to whoever protects and
-vetoes, and put the match away once it is played, from as many devices as they like at once. The page manages draws,
-not players: it keeps no list of them, no results, and nothing that leads from one match to another. Making a
-tournament (see TOURN-002), its staff and their invite links (see TOURN-001, TOURN-005) and its Discord channel (see
-TOURN-007) belong to the tournaments spec. How a draw deals its cards (see DRAWPLAN-001), the page a draw is made on
-(see RAND-020), match mode (see RAND-030) and the link to somebody's own draw (see SPECTATE-001) have specs of their
-own. Discord's behavior is not described here.
+their buttons on it: they set up what each round draws, draw a match from one of these presets, hand a phone to
+whoever protects and vetoes, and put the match away once it is played, from as many devices as they like at once. The
+page manages draws, not players: it keeps no list of them, no results, and nothing that leads from one match to
+another. Making a tournament (see TOURN-002), its staff and their invite links (see TOURN-001, TOURN-005) and its
+Discord channel (see TOURN-007) belong to the tournaments spec. How a draw deals its cards (see DRAWPLAN-001), the
+page a draw is made on (see RAND-020), match mode (see RAND-030) and the link to somebody's own draw (see
+SPECTATE-001) have specs of their own. Discord's behavior is not described here.
 
 ## Requirements
 
 ### Requirement: TDRAW-017 A tournament has one page, the same for everybody
 `/Tournament/{the tournament's id}` MUST open the tournament's page for anyone who has the address, signed in or not,
-and MUST show everybody what the table says; the buttons TDRAW-002 gives the staff MUST be the only difference.
-`/ChartRandomizer?tournament=` with a tournament's id MUST lead there, and an id no tournament has MUST be answered
-with the 404 page (see PAGE-012).
+and MUST show everybody what the table says; the buttons TDRAW-002 gives the staff, and the presets where TDRAW-030
+puts them, MUST be the only difference. `/ChartRandomizer?tournament=` with a tournament's id MUST lead there, and an
+id no tournament has MUST be answered with the 404 page (see PAGE-012).
 
 | Part of the page | What it holds |
 |---|---|
 | its head | the tournament's name, "LIVE" beside it while a match is active (see TDRAW-018), and Share (see TDRAW-028) |
 | the active matches | a card for each (see TDRAW-019); with none, "No active matches", or "No matches yet" before the first one |
 | "Done", with how many | the matches that are done (see TDRAW-022), folded away while a match is active |
-| "What each round draws" | folded away: the tournament's presets, each with what it draws (see PRESET-003) |
+| "What each round draws", for everybody who is not offered Presets (see TDRAW-006) | folded away: the presets that have a draw, each with what it draws (see PRESET-003) |
 
 #### Scenario: a player waiting their turn
 - **GIVEN** Bumble Bee Brawl has two active matches, and PlayerSix, who holds no role on it, was given its address
@@ -52,13 +52,19 @@ Staff, invite links and the tournament's Discord channel are the tournaments spe
 | Protect and veto, End match, Restore, Edit this match, Change the draw | yes | yes | yes | no |
 | Push to Discord | yes | yes | yes | no |
 | Delete a match | yes | yes | no | no |
-| Save or delete a preset | yes | yes | no | no |
+| Add, change, rename or delete a preset, and save a match's draw as one | yes | yes | no | no |
 
 #### Scenario: an Assistant corrects a name
 - **GIVEN** PlayerTwo is an Assistant on Bumble Bee Brawl, and "Pools #2" is large on their page
 - **WHEN** they open Edit this match
 - **THEN** they can change its name and who is playing
 - **AND** it offers no Delete match
+
+#### Scenario: an Assistant and the presets
+- **GIVEN** PlayerTwo is an Assistant on Bumble Bee Brawl, whose preset "Pools" draws 5 cards
+- **WHEN** they open its page
+- **THEN** it offers New match, and no Presets
+- **AND** "What each round draws" shows what "Pools" draws
 
 ### Requirement: TDRAW-018 A match is active until it is ended, or until a day passes without a change
 A match MUST be active from its draw until staff end it (see TDRAW-022) or until 24 hours have passed since its last
@@ -68,7 +74,8 @@ change, whichever comes first, and MUST be done from then on. Nothing else ends 
 |---|---|
 | its cards are drawn, swapped, added, taken out or put in another order | yes |
 | a chart is protected, vetoed, cleared or restored, or a mark is taken back | yes |
-| it is brought back from Done | yes |
+| it is brought back from Done with Restore | yes |
+| End match is taken back with Undo (see TDRAW-022) | no |
 | its name or who is playing is edited, or it is shared or pushed to Discord | no |
 
 #### Scenario: pools drawn the evening before
@@ -118,8 +125,9 @@ have an address of its own, `/Tournament/{the tournament's id}/Match/{the match'
 match changes: Back in the browser MUST go back one step, a reload MUST stay on the match, and the address of a match
 that is gone MUST open the tournament's page. Staff MUST find what they can do with a match on the large one alone:
 below 960 pixels wide in the bar above the bottom nav (see NAV-016), under the match's name, where New match stands
-while no match is large. A press on one of its charts MUST open the chart's details (see DETAILS-001). Where the
-match's mix is not the one in view, the mix's name MUST stand behind who is playing.
+while no match is large, but on a phone held on its side on the match itself, with New match at the top. A press on
+one of its charts MUST open the chart's details (see DETAILS-001). Where the match's mix is not the one in view, the
+mix's name MUST stand behind who is playing.
 
 | Charts that were vetoed and cleared (see RAND-031) | Where they are |
 |---|---|
@@ -142,7 +150,8 @@ tournament's presets, each with what it draws (see PRESET-003) and the number th
 drawn from last at the top, and "Set it up on the page" at the end. A press on a preset MUST make the match at once:
 its cards dealt from the preset, on the mix the preset was set on, whatever mix the person who presses it has in view.
 The page MUST then show the match large and say "{0} is ready" with its name and an Undo that takes the match away
-again.
+again: always for a Head TO, a TO and the maintainer, and for an Assistant within a minute of the draw and while
+nothing in the match has changed; after that an Assistant gets the message alone.
 
 | Case | What happens |
 |---|---|
@@ -150,6 +159,7 @@ again.
 | no chart fits the preset | its row says "Nothing to draw" and cannot be pressed |
 | the preset asks about scores, such as "Not passed" | the scores of the person who presses it count |
 | "Set it up on the page" is pressed | a draw opens with its cards face down, on the mix in view, and becomes a match with its first cards |
+| a preset still waits for its draw | a Head TO, a TO and the maintainer find it behind the others, with "Set the draw", which opens it and comes back to New match; an Assistant does not see it |
 | the window is closed before anything is pressed | who is playing is still there the next time it opens |
 | New match is pressed twice in a hurry | its window opens, and no match is made (see RAND-029) |
 
@@ -313,37 +323,65 @@ under it: the tournament's, or the large match's, with that name over the window
 - **THEN** the phone opens Bumble Bee Brawl's page with "Quarterfinals #1" large
 
 ### Requirement: TDRAW-006 The tournament's presets
-In a tournament, the settings drawer MUST offer the tournament's presets as "Tournament Settings" and not the player's
-own saved settings; picking one MUST load a copy of it to work with, leaving the preset as saved. A Head TO, TO or the
-maintainer MUST be able to save the drawer's settings under a Settings Name - its button reading "Save" when a preset
-of that name exists, ignoring letter case, and "Save as new" otherwise, a save under a preset's name replacing it -
-and to delete the named preset with Delete, which asks "Tap again to delete" first. A tournament's presets MUST NOT
-offer a share link. A tournament with none MUST show "No tournament presets yet — tune below and Save, so your staff
-and matches can use them." in their place.
+A tournament's presets MUST be its own. Each MUST have a name no other of them has, letter case ignored, and, once its
+draw is set, a plan (see DRAWPLAN-001) and the mix it was set on, and its row MUST say what it draws as PRESET-003
+does, and its mix where that is not the one in view. There MUST be at most 30 of them (see TDRAW-016). A Head TO, a TO
+and the maintainer MUST find them under Presets, in the order they were added but the usual rounds in the order they
+are played, and MUST be able to change them as the table says. A match that is drawn MUST keep its cards and its own
+draw, whatever becomes of its preset.
 
-#### Scenario: a TO replaces a preset
-- **GIVEN** Bumble Bee Brawl has a preset "Pool A" drawing S18 to S20
-- **WHEN** a TO loads it, widens it to S18 to S22 and presses Save
-- **THEN** the tournament has one preset named "Pool A", drawing S18 to S22
+| What they do | What happens |
+|---|---|
+| press a name: first those of their own presets on the mix in view (see PRESET-001), then Pools, Top 32, Top 16, Top 8, Quarterfinals, Semifinals and Finals | one of their own comes along as a copy, with its draw and its mix; a round is a name that waits for its draw. A name the tournament has is not offered |
+| type a name under New preset and press Add | the same; for a name the tournament has already, its row is shown and nothing is added |
+| press a preset, or Set the draw on one that waits | its draw opens (see TDRAW-031) |
+| delete a preset | one that has a draw asks "Delete {0}?" with its name first; one that waits for its draw goes at once |
+| press Save as preset on a match's draw (see TDRAW-024) | the match's buckets and rules are a preset of the tournament under the name given, in place of one that had it |
 
-### Requirement: TDRAW-007 Manage tournament
-Staff and the maintainer MUST reach Manage tournament from the gear in the header at 960 pixels wide and up, and from
-the gear in the page's bar below that. It MUST hold a Settings section for Head TOs, TOs and the maintainer whose Edit
-settings opens the settings drawer, and, for the Head TO and the maintainer, the Staff and Discord sections the
-tournaments spec describes (see TOURN-004, TOURN-005, TOURN-007).
+#### Scenario: a preset of one's own
+- **GIVEN** PlayerThree, a TO, has a preset of their own, "Warm-up", that draws 5 cards
+- **WHEN** they press "Warm-up" among the names, and later change their own to 7 cards
+- **THEN** the tournament's "Warm-up" draws 5 cards
 
-#### Scenario: a TO's Manage tournament
-- **GIVEN** PlayerThree is a TO on Bumble Bee Brawl
-- **WHEN** they open Manage tournament
-- **THEN** it offers Edit settings
-- **AND** it holds no Staff and no Discord section
+#### Scenario: a preset that goes after its match was drawn
+- **GIVEN** "Pools #1" was drawn from the preset "Pools"
+- **WHEN** a TO deletes "Pools"
+- **THEN** "Pools #1" keeps its name, its cards and its marks
+
+### Requirement: TDRAW-030 Before the first match, the presets are the page
+While a tournament has no match, a Head TO, a TO and the maintainer MUST see its presets on the page itself, in place
+of "No matches yet", with New match beside them. From its first match on they MUST find the same list in a window
+behind Presets, which stands in the page's head from 700 pixels wide and below that in its menu, which is there while
+no match is large.
+
+#### Scenario: the evening before
+- **GIVEN** PlayerOne has just made Bumble Bee Brawl and has one preset of their own, "Warm-up"
+- **WHEN** its page opens
+- **THEN** it offers "Warm-up" and then the seven usual rounds, each to be added with a press
+- **AND** it says nowhere that there are no matches
+
+### Requirement: TDRAW-031 A preset's draw is set on a page of its own, and is only a try until Save
+A preset MUST open as a draw on the Chart Randomizer (see RAND-020), under its name, with Save and "The cards here are
+only a try.", on the mix it was set on, or on the mix in view while it waits for its draw. Cards dealt there MUST be
+no match and nobody's own draw, and MUST NOT be seen by anyone else, so One more, Add a chart and the dots on a card
+are not offered there. Save MUST make the buckets and rules on the page the preset's and lead back to where the preset
+was opened; whoever leaves with a change that is not saved, by the page's way back or the browser's, MUST be told
+"{0} isn't saved", with a Save that still saves it. Rename, in the page's menu, MUST refuse a name that another preset
+of the tournament has, with "A preset with this name already exists.".
+
+#### Scenario: Back instead of Save
+- **GIVEN** the preset "Quarterfinals" draws 7 cards, and PlayerThree, a TO, has set it to 5 and not pressed Save
+- **WHEN** they press Back in their browser
+- **THEN** the tournament's page says "Quarterfinals isn't saved" and offers Save
+- **AND** "Quarterfinals" draws 7 cards for as long as nobody presses it
 
 ### Requirement: TDRAW-014 Push to Discord
-A tournament's head organizer, or the maintainer, sets the Discord channel its draws are pushed to (see TOURN-007);
-its staff push draws there. Where a tournament has a channel, its staff and the maintainer MUST be offered Push to
-Discord for the match the page shows, and pressing it MUST post that match's card (see TDRAW-015) to the channel as a
-new post each time and then say "Draw pushed to Discord", whether or not Discord took the post (see BOT-022). A
-personal draw MUST NOT push to Discord.
+The Head TO or the maintainer sets the Discord channel a tournament's matches are pushed to (see TOURN-007), and its
+staff push them there. Where a tournament has a channel, Push to Discord MUST be in the menu of a match that is large,
+active or done, and pressing it MUST post the match's card (see TDRAW-015) to the channel, as a new post each time,
+and say "Draw pushed to Discord", whether or not Discord took the post (see BOT-022). Where it has none, Push to
+Discord MUST NOT be offered, and a player's own draw MUST NOT be pushed. A channel that is set or cleared MUST show at
+once on the page it was done on, and on every other open page once that is loaded again.
 
 | Case | What happens |
 |---|---|
@@ -351,19 +389,20 @@ personal draw MUST NOT push to Discord.
 | The match was deleted since the page showed it | "This draw no longer exists."; nothing is posted |
 
 #### Scenario: pushing the draft
-- **GIVEN** Bumble Bee Brawl has a Discord channel, and "R1" is shown
-- **WHEN** an Assistant picks Push to Discord
-- **THEN** the channel receives "R1"'s card
+- **GIVEN** Bumble Bee Brawl has a Discord channel, and "Quarterfinals #1" is large on an Assistant's page
+- **WHEN** they pick Push to Discord from its menu
+- **THEN** the channel receives the card of "Quarterfinals #1"
 - **AND** the page says "Draw pushed to Discord"
 
 ### Requirement: TDRAW-015 The tournament draw card
 The card MUST name the tournament and the match and wear the match's mix's accent color, as the table says, written in
 English whatever the language and rendered as every card is (see BOT-017, BOT-018, BOT-019 and BOT-020). A card whose
-chart is not in the match's mix's catalog MUST be left out, and one that was vetoed and cleared counts as vetoed.
+chart is not in the match's mix's catalog MUST be left out, and one that was vetoed and cleared counts as vetoed. A
+name, and who is playing, MUST NOT notify anybody on Discord, whatever is typed there.
 
 | Part | What it holds |
 |---|---|
-| Header | a trophy and the tournament's name, small, above the match's name |
+| Header | a trophy and the tournament's name, small, above the match's name, and under it who is playing, when somebody wrote it |
 | One part per card not vetoed, in the match's order | the card's number, its difficulty and its song's name in bold, "· 🛡️ HELD" when it is protected, and the song's jacket |
 | When any card is vetoed | a divider, then "VETOED", small, above each vetoed card's difficulty and its song's name struck through, with no jacket |
 | Last | a divider, then "{to play} to play · {vetoed} vetoed · {held} held" |
@@ -371,9 +410,11 @@ chart is not in the match's mix's catalog MUST be left out, and one that was vet
 | Button | "Spectate live", opening the match (see TDRAW-021) |
 
 #### Scenario: a draft with a veto and a protect
-- **GIVEN** "R1" holds card 1 District 1 S17, card 2 Achluoias D24 vetoed and card 3 Gargoyle S19 protected
+- **GIVEN** in "Quarterfinals #1", PlayerThree vs PlayerFour, District 1 S17 is card 1
+- **AND** card 2 is Achluoias D24, vetoed, and card 3 is Gargoyle S19, protected
 - **WHEN** it is pushed to Discord
-- **THEN** the card lists card 1 and card 3, card 3 marked HELD, with Achluoias struck through under VETOED
+- **THEN** the card names "PlayerThree vs PlayerFour" under "Quarterfinals #1"
+- **AND** it lists card 1 and card 3, card 3 marked HELD, with Achluoias struck through under VETOED
 - **AND** its last line reads "2 to play · 1 vetoed · 1 held"
 
 ### Requirement: TDRAW-016 What a refused change says
@@ -385,8 +426,9 @@ take the staff's buttons away with it.
 |---|---|
 | The person holds no role on the tournament | "User is not authorized to operate this tournament's draws." |
 | The person is not a Head TO, a TO or the maintainer, for Delete match | "User is not authorized to delete this tournament's matches." |
-| The person is not a Head TO, a TO or the maintainer, for a preset's Save | "User is not authorized to manage this tournament's randomizer settings." |
+| The person is not a Head TO, a TO or the maintainer, for a change to a preset | "User is not authorized to manage this tournament's randomizer settings." |
 | The match no longer exists | "This draw no longer exists." |
+| The tournament has 30 presets, and this would be one more | "A tournament has 30 presets at most." |
 
 #### Scenario: a role removed mid-event
 - **GIVEN** PlayerFive's Assistant role on Bumble Bee Brawl was removed while their phone had its page open

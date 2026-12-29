@@ -1,6 +1,6 @@
 <Dialog Id="@Name" Title="@L["How cards are dealt"]" Size="LibrarySize.Small">
     <div class="rz-rules">
-        <Segmented T="DrawOrder" Label="@L["Order"]" Items="Orders" Value="Plan.Order" Block="true" ValueChanged="OnOrder" />
+        <Segmented T="DrawOrder" Label="@L["Randomizer: Order"]" Items="Orders" Value="Plan.Order" Block="true" ValueChanged="OnOrder" />
         <Switch Label="@L["One chart per song"]" Note="@L["A song comes once in a draw, whatever its levels"]" Value="Plan.OneChartPerSong" ValueChanged="isOn => OnPlan.InvokeAsync(Plan.WithOneChartPerSong(isOn))" />
         <Switch Label="@L["The same chart can come twice"]" Value="Plan.ChartsCanComeTwice" ValueChanged="isOn => OnPlan.InvokeAsync(Plan.WithChartsThatCanComeTwice(isOn))" />
     </div>

@@ -10,7 +10,7 @@
         <ul class="rz-levelbars" aria-label="@L["Charts at each level"]">
             @foreach (var (folder, charts) in _levels)
             {
-                <li data-side="@folder.Type.Category().ToString().ToLowerInvariant()" style="@FormattableString.Invariant($"--share:{(double)charts / _most:0.####}")"><ScoreTracker.Components.DifficultyBubble Type="folder.Type" Level="@(folder.Type == ChartType.CoOp ? null : folder.Level)" Players="@(folder.Type == ChartType.CoOp ? folder.Level : null)" Mix="Mix" Size="ArtSize.Tile" /><i></i><b>@charts.ToString("N0")</b></li>
+                <li data-side="@folder.Type.Category().ToString().ToLowerInvariant()" style="@FormattableString.Invariant($"--share:{(double)charts / _most:0.####}")"><ScoreTracker.Components.DifficultyBubble Type="folder.Type" Level="folder.Level" Mix="Mix" Size="ArtSize.Tile" /><i></i><b>@charts.ToString("N0")</b></li>
             }
         </ul>
     </div>

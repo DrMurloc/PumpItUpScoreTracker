@@ -32,12 +32,23 @@ public sealed class DrawSagaTests
     private readonly Mock<IMediator> _mediator = new();
     private readonly Mock<IChartRepository> _charts = new();
     private readonly Mock<IBotClient> _bot = new();
+    private readonly Mock<IFeatureToggleReader> _toggles = new();
     private readonly User _user = new UserBuilder().Build();
+
+    public DrawSagaTests()
+    {
+        TheNewRandomizerIs(true);
+    }
 
     private DrawSaga BuildSaga()
     {
         return new DrawSaga(_draws.Object, _settings.Object, _currentUser.Object, _mediator.Object,
-            _charts.Object, _bot.Object);
+            _charts.Object, _bot.Object, _toggles.Object);
+    }
+
+    private void TheNewRandomizerIs(bool isOn)
+    {
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.Randomizer, _user)).Returns(isOn);
     }
 
     private void LogIn(bool asAdmin = false)
@@ -363,16 +374,18 @@ public sealed class DrawSagaTests
             [Guid.NewGuid()] = DrawCardState.Cleared, [Guid.NewGuid()] = DrawCardState.None
         };
 
-        await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None);
+        Assert.False(await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None));
+        _draws.Setup(d => d.Mark(own, marks, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        Assert.True(await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None));
         await Assert.ThrowsAsync<NotAuthorizedException>(() =>
             BuildSaga().Handle(new MarkCardsCommand(somebodyElses, marks), CancellationToken.None));
         await Assert.ThrowsAsync<RandomizerException>(() =>
             BuildSaga().Handle(new MarkCardsCommand(Guid.NewGuid(), marks), CancellationToken.None));
 
-        _draws.Verify(d => d.Mark(own, marks, It.IsAny<CancellationToken>()), Times.Once);
+        _draws.Verify(d => d.Mark(own, marks, It.IsAny<CancellationToken>()), Times.Exactly(2));
         _draws.Verify(d => d.Mark(It.Is<Guid>(id => id != own), It.IsAny<IReadOnlyDictionary<Guid, DrawCardState>>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(own, slug), It.IsAny<CancellationToken>()), Times.Once);
+        _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(own, slug), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]
@@ -417,6 +430,8 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TDRAW-014")]
+    [Trait("Verifies", "TDRAW-015")]
     public async Task PushSendsThePlayOrderCardToTheConfiguredChannel()
     {
         LogIn();
@@ -433,13 +448,12 @@ public sealed class DrawSagaTests
             new DrawCardDto(Guid.NewGuid(), achluoias.Id, 2, DrawCardState.Vetoed),
             new DrawCardDto(Guid.NewGuid(), gargoyle.Id, 3, DrawCardState.Protected),
             new DrawCardDto(Guid.NewGuid(), chimera.Id, 4, DrawCardState.Cleared)
-        }, "R1 - Ada vs Kei");
+        }, "Quarterfinals #1", WhosPlaying: "Ada vs Kei");
         _draws.Setup(d => d.GetDraw(draw.Id, It.IsAny<CancellationToken>())).ReturnsAsync(draw);
         _mediator.Setup(m => m.Send(It.Is<GetTournamentDiscordChannelQuery>(q => q.TournamentId == tournamentId),
             It.IsAny<CancellationToken>())).ReturnsAsync((ulong?)42);
-        _mediator.Setup(m => m.Send(It.Is<GetTournamentQuery>(q => q.TournamentId == tournamentId),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TournamentConfiguration(new ScoringConfiguration()) { Name = "Bumble Bee Brawl" });
+        _mediator.Setup(m => m.Send(new GetTournamentNameQuery(tournamentId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Bumble Bee Brawl");
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, It.IsAny<IEnumerable<Guid>>(),
             It.IsAny<CancellationToken>())).ReturnsAsync(new[] { district, achluoias, gargoyle, chimera });
         RichBotMessage? sent = null;
@@ -457,8 +471,7 @@ public sealed class DrawSagaTests
 
         Assert.Equal(42UL, Assert.Single(channels!));
         Assert.NotNull(sent);
-        Assert.Contains("Bumble Bee Brawl", sent!.Header!.Markdown);
-        Assert.Contains("R1 - Ada vs Kei", sent.Header.Markdown);
+        Assert.Equal("-# 🏆 Bumble Bee Brawl\n### Quarterfinals #1\nAda vs Kei", sent!.Header!.Markdown);
 
         var blocks = sent.Blocks.ToList();
         var sections = blocks.OfType<RichBotSection>().ToArray();
@@ -474,6 +487,38 @@ public sealed class DrawSagaTests
         Assert.True(blocks.IndexOf(vetoes) > blocks.IndexOf(sections[1]));
         Assert.Contains("2 to play · 2 vetoed · 1 held", blocks.OfType<RichBotText>().Last().Markdown);
         Assert.Contains(draw.Slug.ToString(), Assert.Single(sent.Links).Url.ToString());
+    }
+
+    [Fact]
+    public async Task WithoutTheNewRandomizerAPushGoesByTheTournamentsSettingsAsBefore()
+    {
+        LogIn();
+        TheNewRandomizerIs(false);
+        var (withSettings, without) = (Guid.NewGuid(), Guid.NewGuid());
+        _mediator.Setup(m => m.Send(It.IsAny<GetTournamentDiscordChannelQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ulong?)42);
+        _mediator.Setup(m => m.Send(new GetTournamentQuery(withSettings), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TournamentConfiguration(new ScoringConfiguration()) { Name = "Bumble Bee Brawl" });
+        _mediator.Setup(m => m.Send(new GetTournamentQuery(without), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException());
+        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, It.IsAny<IEnumerable<Guid>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var draws = new[] { withSettings, without }.Select(tournament =>
+        {
+            RolesAre(tournament, new UserTournamentRole(tournament, _user.Id, TournamentRole.HeadTournamentOrganizer));
+            var draw = Draw(tournament) with { Name = "Quarterfinals #1", WhosPlaying = "Ada vs Kei" };
+            _draws.Setup(d => d.GetDraw(draw.Id, It.IsAny<CancellationToken>())).ReturnsAsync(draw);
+            return draw;
+        }).ToArray();
+
+        await BuildSaga().Handle(new PushDrawToDiscordCommand(draws[0].Id), CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            BuildSaga().Handle(new PushDrawToDiscordCommand(draws[1].Id), CancellationToken.None));
+
+        _bot.Verify(b => b.SendRichMessages(It.Is<IEnumerable<RichBotMessage>>(messages =>
+                messages.Single().Header!.Markdown == "-# 🏆 Bumble Bee Brawl\n### Quarterfinals #1"),
+            It.IsAny<IEnumerable<ulong>>(), It.IsAny<CancellationToken>()), Times.Once);
+        _bot.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -495,21 +540,23 @@ public sealed class DrawSagaTests
         _draws.Setup(d => d.GetDraw(draw.Id, It.IsAny<CancellationToken>())).ReturnsAsync(draw);
         _mediator.Setup(m => m.Send(It.IsAny<GetTournamentDiscordChannelQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ulong?)42);
-        _mediator.Setup(m => m.Send(It.IsAny<GetTournamentQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TournamentConfiguration(new ScoringConfiguration()) { Name = "Bumble Bee Brawl" });
+        _mediator.Setup(m => m.Send(It.IsAny<GetTournamentNameQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Bumble Bee Brawl");
         _charts.Setup(c => c.GetCharts(MixEnum.XX, null, null, It.IsAny<IEnumerable<Guid>>(),
             It.IsAny<CancellationToken>())).ReturnsAsync(new[] { played, vetoed });
 
         await BuildSaga().Handle(new PushDrawToDiscordCommand(draw.Id), CancellationToken.None);
 
         _bot.Verify(b => b.SendRichMessages(It.Is<IEnumerable<RichBotMessage>>(messages =>
-                messages.Single().Blocks.OfType<RichBotSection>().Single().Markdown == "`1` HD12 **Conflict**"
+                messages.Single().Header!.Markdown == "-# 🏆 Bumble Bee Brawl\n### R1 - Ada vs Kei"
+                && messages.Single().Blocks.OfType<RichBotSection>().Single().Markdown == "`1` HD12 **Conflict**"
                 && messages.Single().Blocks.OfType<RichBotText>()
                     .Any(t => t.Markdown == "-# VETOED\nHD10 ~~Achluoias~~")),
             It.IsAny<IEnumerable<ulong>>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "TDRAW-014")]
     public async Task PushWithoutAConfiguredChannelSendsNothing()
     {
         LogIn();
@@ -528,6 +575,7 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TDRAW-014")]
     public async Task PersonalDrawsCannotPushToDiscord()
     {
         LogIn();
@@ -539,6 +587,8 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TDRAW-002")]
+    [Trait("Verifies", "TDRAW-014")]
     public async Task PushRequiresAStaffRole()
     {
         LogIn();

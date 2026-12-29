@@ -6,6 +6,7 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 internal sealed class PqlSurprises
 {
     private const int MostWaysOut = 2;
+    private const int MostTried = 8;
 
     private readonly bool _cameByLink;
     private readonly IReadOnlyList<PqlCondition> _conditions;
@@ -198,7 +199,7 @@ internal sealed class PqlSurprises
                 ]);
         }
 
-        var ways = (_top.Count < 2 ? [] : _top)
+        var ways = (_top.Count < 2 ? [] : _top).Take(MostTried)
             .Select(part => (Part: part, Mend: _context.Mend(PqlMendWords.Without, PqlWriter.Write(part),
                 PqlPhrases.Drop(_read.Source!, part.Place))))
             .Where(way => way.Mend.Count > 0)

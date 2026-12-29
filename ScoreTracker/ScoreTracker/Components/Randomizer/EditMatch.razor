@@ -8,7 +8,7 @@
     <Foot>
         @if (OnDelete.HasDelegate)
         {
-            <ConfirmButton Kind="Kind.Quiet" Icon="IconName.Delete" Question="@L["Delete {0}?", Match.Name ?? ""]" Yes="@L["Delete"]" OnConfirm="DeleteAsync">@L["Delete"]</ConfirmButton>
+            <ConfirmButton Kind="Kind.Quiet" Icon="IconName.Delete" Question="@L["Randomizer: Delete {0}?", Match.Name ?? ""]" Yes="@L["Delete"]" OnConfirm="DeleteAsync">@L["Delete"]</ConfirmButton>
         }
         <Button Kind="Kind.Primary" OnClick="SaveAsync">@L["Save"]</Button>
     </Foot>

@@ -341,11 +341,11 @@ public sealed class PqlHelpTests
     {
         string[][] parts =
         [
-            ["level", "bpm", "song", "skill", "passed"], ["=", ">", "<>", "contains", "in ("],
-            ["S20", "20-22", "love", "Twists", "'or", "'and'", "')'", "none"], ["and", "or", "\n", ",", ";", ")"]
+            ["level", "bpm", "song", "skill", "passed"], ["=", ">", "<>", "contains", "in (", "between"],
+            ["S20", "20-22", "love", "Twists", "'or", "'and'", "')'", ")", "or", "none"], ["and", "or", "\n", ",", ";", ")"]
         ];
         string[] gaps = [" ", " ", " ", ""];
-        var random = new Random(565);
+        var random = new Random(637);
         var wrong = new List<string>();
 
         for (var i = 0; i < 150; i++)
@@ -356,17 +356,38 @@ public sealed class PqlHelpTests
                 return words[random.Next(words.Length)] + gaps[random.Next(gaps.Length)];
             }));
             var typed = Enumerable.Range(1, text.Length).Select(letters => text[..letters]);
-            wrong.AddRange(typed.Where(each => !StandsRightBehindAJoiner(each)).Select(WhatGoesWrongWith).OfType<string>()
-                .Take(1));
+            wrong.AddRange(typed.Select(WhatGoesWrongWith).OfType<string>().Take(1));
         }
 
         Assert.Empty(wrong);
     }
 
-    private static bool StandsRightBehindAJoiner(string text)
+    [Theory]
+    [Trait("Verifies", "PQL-017")]
+    [InlineData("song > or|")]
+    [InlineData("artist < and|")]
+    [InlineData("level contains 'x' or|")]
+    [InlineData("song> )|")]
+    [InlineData("song> a)|")]
+    [InlineData("song between love and n|")]
+    [InlineData("songType between 'Arcade' and r|")]
+    public void BehindASignTheFieldDoesNotTakeNothingIsOffered(string text)
     {
-        return Phoenix2.Read(text).Source?.Pieces.LastOrDefault() is { IsAJoiner: true } joiner &&
-               joiner.To == text.Length;
+        Assert.Empty(RowsIn(Phoenix2.HelpAt(text)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-016")]
+    public void AFilterAsLongAsOneMayBeIsStillAnswered()
+    {
+        var longest = $"song contains '{new string('x', 984)}'";
+
+        var behindIt = Phoenix2.Help(longest, longest.Length, how: asked => asked with { Asked = PqlWish.WhatComesNext });
+        var inTheFields = Phoenix2.Help(longest, longest.Length, how: asked => asked with { Search = "", Opened = "passed" });
+
+        Assert.Equal((1000, longest, true), (longest.Length, behindIt.Whole, behindIt.IsWhole));
+        Assert.Empty(RowsIn(behindIt));
+        Assert.Empty(inTheFields.Fields!.Fields.Single(field => field.Name == "passed").Inside!.Signs.Groups);
     }
 
     private static string? WhatGoesWrongWith(string text)

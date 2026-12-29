@@ -449,6 +449,15 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         return await GetUser(apiEntity.UserId, cancellationToken);
     }
 
+    public async Task<User?> GetUserWhoSignsInWithToken(Guid apiToken, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.User
+            .Where(u => u.SignsInWithToken && database.UserApiToken.Any(api => api.UserId == u.Id && api.Token == apiToken))
+            .Select(AsUser)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task SetUserApiToken(Guid userId, Guid apiToken, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);

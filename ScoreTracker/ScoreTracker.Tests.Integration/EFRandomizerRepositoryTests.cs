@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Moq;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Randomizer.Contracts;
@@ -101,6 +102,35 @@ public sealed class EFRandomizerRepositoryTests : IAsyncLifetime
 
         Assert.Equal(["Phoenix2 Finals level = D26"], await PresetsOf(_user.Id));
         Assert.Equal(json, await JsonOf("Finals"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-002")]
+    [Trait("Verifies", "PRESET-009")]
+    public async Task APlayerWithAHundredPresetsSavesNoOtherAndKeepsThemAll()
+    {
+        for (var number = 1; number <= 100; number++)
+            await _settings.SavePreset(_user.Id, $"Pool {number}", Plan, number % 2 == 0 ? MixEnum.Phoenix : MixEnum.Phoenix2, default);
+        var friend = Guid.NewGuid();
+        foreach (var name in new[] { "Pool 1", "Finals" }) await _settings.SavePreset(friend, name, PlanOf("level = S25"), MixEnum.Phoenix2, default);
+        var (same, another) = (await _settings.EnsureShareToken(friend, "Pool 1", MixEnum.Phoenix2, null, default),
+            await _settings.EnsureShareToken(friend, "Finals", MixEnum.Phoenix2, null, default));
+
+        var refusals = new[]
+        {
+            await Assert.ThrowsAsync<RandomizerException>(() => _settings.SavePreset(_user.Id, "Finals", Plan, MixEnum.Phoenix2, default)),
+            await Assert.ThrowsAsync<RandomizerException>(() => _settings.CopyPreset(_user.Id, another, default))
+        };
+        Assert.True(await _settings.SavePreset(_user.Id, "pool 3", PlanOf("level = S23"), MixEnum.Phoenix2, default));
+        Assert.True(await _settings.CopyPreset(_user.Id, same, default));
+
+        Assert.All(refusals, refusal => Assert.Equal("A player has 100 presets at most.", refusal.Message));
+        var kept = await PresetsOf(_user.Id);
+        Assert.Equal(100, kept.Length);
+        Assert.Contains("Phoenix2 Pool 3 level = S23", kept);
+        Assert.Contains("Phoenix2 Pool 1 level = S25", kept);
+        await SaveOnTodaysPage(MixEnum.Phoenix2);
+        Assert.Equal(101, (await PresetsOf(_user.Id)).Length);
     }
 
     [Fact]

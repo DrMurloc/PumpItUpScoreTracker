@@ -110,6 +110,17 @@ public sealed class PipelineTests
         Assert.All(new[] { "IntegrationTests", "E2ETests", "StorybookTests" }, slow => Assert.DoesNotContain(StageOf(slow), waitsFor));
     }
 
+    [Fact]
+    public void ProductionIsLookedAtAfterADeployAndByNobodyElse()
+    {
+        const string looks = "ScoreTracker.Tests.Production.csproj";
+        var stage = Assert.Single(Stages, each => each.Contains(looks, StringComparison.Ordinal));
+
+        Assert.StartsWith("CheckProduction\n", stage, StringComparison.Ordinal);
+        Assert.Contains("dependsOn: DeployProduction\n", stage);
+        Assert.Contains("EXPECTED_COMMIT: $(Build.SourceVersion)", stage);
+    }
+
     private static bool Picks(string filter, string test)
     {
         if (Parts(filter, '|') is { Count: > 1 } either) return either.Any(part => Picks(part, test));

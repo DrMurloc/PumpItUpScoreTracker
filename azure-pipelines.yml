@@ -14,6 +14,7 @@
 #   DeployProduction — main-branch runs only, as soon as Build has passed, and never for a change to only docs, skills
 #        or tools. A deployment job against the 'production' environment:
 #        applies pending EF migrations (efbundle), then zip-deploys the Web app.
+#   CheckProduction — after a deploy: a dozen questions to the live site, and red when it doesn't answer.
 #
 # The manual gate lives on the ENVIRONMENT, not in this file:
 #   Pipelines → Environments → production → Approvals and checks → add an Approval with
@@ -389,3 +390,44 @@ stages:
                 appType: 'webAppLinux'
                 appName: '$(linuxWebAppName)'
                 package: '$(Pipeline.Workspace)/drop/ScoreTracker.Web.zip'
+
+  # Is the site up, on this build, and do the pages and the API that matter answer? The one place that asks again before it
+  # says no: a restart takes a while, and the question is whether the site is down. These logs are public, so the checks
+  # print no header and no cookie, and keep no picture of a page. Red rolls nothing back: the database has moved on.
+  - stage: CheckProduction
+    displayName: 'Look at production'
+    dependsOn: DeployProduction
+    jobs:
+    - job: CheckProduction
+      displayName: 'Is the site up on this build?'
+      timeoutInMinutes: 15
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+      - checkout: self
+        fetchDepth: 1
+
+      - task: UseDotNet@2
+        displayName: 'Install .NET 10 SDK'
+        inputs:
+          packageType: 'sdk'
+          version: '10.0.x'
+
+      - script: |
+          dotnet build ScoreTracker/ScoreTracker.Tests.Production/ScoreTracker.Tests.Production.csproj -c $(buildConfiguration) || exit 1
+          pwsh ScoreTracker/ScoreTracker.Tests.Production/bin/$(buildConfiguration)/net10.0/playwright.ps1 install --with-deps chromium
+        displayName: 'Build the questions and fetch Chrome'
+
+      - script: dotnet test ScoreTracker/ScoreTracker.Tests.Production/ScoreTracker.Tests.Production.csproj -c $(buildConfiguration) --no-build --logger "console;verbosity=normal" --logger "trx;LogFileName=production.trx" --results-directory $(Agent.TempDirectory)
+        displayName: 'Ask the site'
+        env:
+          EXPECTED_COMMIT: $(Build.SourceVersion)
+
+      - task: PublishTestResults@2
+        displayName: 'Publish what it answered'
+        condition: always()
+        inputs:
+          testResultsFormat: 'VSTest'
+          testResultsFiles: '$(Agent.TempDirectory)/**/production.trx'
+          testRunTitle: 'Production'
+          failTaskOnFailedTests: true

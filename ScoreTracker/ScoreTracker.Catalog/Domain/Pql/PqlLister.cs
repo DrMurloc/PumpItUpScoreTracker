@@ -36,7 +36,8 @@ internal sealed partial class PqlLister
 
     public static PqlListed At(PqlContext context, string text, int caret, GetPqlHelpQuery question)
     {
-        var place = PqlReader.CaretIn(context.Read(text).Source!, caret, context.Words, context.IsSignedIn);
+        if (context.Read(text).Source is not { } source) return new PqlListed(new PqlHelpOffers(PqlShape.Rows, []));
+        var place = PqlReader.CaretIn(source, caret, context.Words, context.IsSignedIn);
         var standsOnSomething = place is
             {
                 Typed: "", At: PqlCaretAt.ASign or PqlCaretAt.AValue or PqlCaretAt.AList
@@ -57,7 +58,7 @@ internal sealed partial class PqlLister
             PqlCaretAt.ASign => BehindAField(),
             PqlCaretAt.BehindAFieldInLetters => BehindAFieldInLetters(),
             PqlCaretAt.Next => BehindACondition(),
-            _ => WhatItCouldBe()
+            _ => Field.TakesInSomeWay(_caret.Op) ? WhatItCouldBe() : Listed(PqlShape.Rows, [])
         };
     }
 

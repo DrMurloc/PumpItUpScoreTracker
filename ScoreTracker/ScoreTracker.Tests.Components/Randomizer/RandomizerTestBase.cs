@@ -10,6 +10,7 @@ using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Randomizer.Application;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
@@ -30,7 +31,9 @@ public abstract class RandomizerTestBase : ComponentTestBase
 
     protected RandomizerTestBase()
     {
-        JSInterop.SetupModule("./js/chart-randomizer.js").Mode = JSRuntimeMode.Loose;
+        Script = JSInterop.SetupModule("./js/chart-randomizer.js");
+        Script.Mode = JSRuntimeMode.Loose;
+        BrowserCopies(true);
         Services.AddSingleton<IDateTimeOffsetAccessor>(Clock);
         Services.AddSingleton(Options.Create(Json));
         Services.AddSingleton<IUiNotificationHub>(new UiNotificationHub());
@@ -45,9 +48,14 @@ public abstract class RandomizerTestBase : ComponentTestBase
             .Returns((IRequest<DrawDto> asked, CancellationToken _) => Task.FromResult(Keep((KeepDrawCommand)asked)));
         Mediator.Setup(m => m.Send(It.IsAny<GetActiveDrawQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Kept);
         Mediator.Setup(m => m.Send(It.IsAny<MarkCardsCommand>(), It.IsAny<CancellationToken>()))
-            .Returns((IRequest asked, CancellationToken _) => Mark((MarkCardsCommand)asked));
+            .Returns((IRequest<bool> asked, CancellationToken _) => Task.FromResult(Mark((MarkCardsCommand)asked)));
         Mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Presets.ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyTournamentsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
     }
+
+    private BunitJSModuleInterop Script { get; }
+
+    protected void BrowserCopies(bool may) => Script.Setup<bool>("copies", _ => true).SetResult(may);
 
     internal AMixToFilter Charts { get; private set; } = new();
 
@@ -77,13 +85,14 @@ public abstract class RandomizerTestBase : ComponentTestBase
             asked.Draw.Cards.Select((card, i) => new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray(), asked.Name, asked.Draw.Plan, asked.WhosPlaying);
     }
 
-    private Task Mark(MarkCardsCommand asked)
+    private bool Mark(MarkCardsCommand asked)
     {
         if (SavesFail) throw new InvalidOperationException();
         Marks++;
         Assert.Equal(Kept!.Id, asked.DrawId);
+        var isThere = Kept.Cards.Any(card => asked.Marks.ContainsKey(card.PullId));
         Kept = Kept with { Cards = Kept.Cards.Select(card => asked.Marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray() };
-        return Task.CompletedTask;
+        return isThere;
     }
 
     protected DrawDto AKept(MixEnum mix, string? filter, params string[] cards) => new(Guid.NewGuid(), Guid.NewGuid(), mix, null,

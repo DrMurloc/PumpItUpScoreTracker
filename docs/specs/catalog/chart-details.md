@@ -55,16 +55,16 @@ pages - except on the pages in the table, and a chart opened again under another
 
 | Page | The mix the dialog shows |
 |---|---|
-| `/ChartRandomizer`, `/Randomizer/Live/{Slug:guid}`, `/Tournament/{TournamentId:guid}` and `/Tournament/{TournamentId:guid}/Match/{Slug:guid}` | the drawn chart's own mix |
+| `/Randomizer/Live/{Slug:guid}`, `/Tournament/{TournamentId:guid}` and `/Tournament/{TournamentId:guid}/Match/{Slug:guid}` | the drawn chart's own mix |
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the tournament's mix |
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |
 | `/` and `/Home` | the chart's own mix: the one its widget shows, which is the widget's pinned mix when it has one (see HOME-006) |
 | `/MixChanges` | the mix MIXDIFF-009 names |
 
-#### Scenario: a randomizer draw across mixes
-- **GIVEN** PlayerOne's mix in view is Phoenix 2 and their randomizer draw holds a chart drawn from Phoenix
-- **WHEN** they open that chart's details
+#### Scenario: a draw on another mix
+- **GIVEN** PlayerOne's mix in view is Phoenix 2, and they follow the spectate link of a draw that holds Phoenix charts
+- **WHEN** they open the details of one of them
 - **THEN** the dialog shows the chart on Phoenix
 
 #### Scenario: a half-double from a widget pinned to Rise

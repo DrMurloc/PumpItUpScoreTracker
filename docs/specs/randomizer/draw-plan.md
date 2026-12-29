@@ -130,7 +130,7 @@ or Hardest first a kept one MUST take its place in that order (see DRAWPLAN-008)
 
 | Card | Its bucket |
 |---|---|
-| a kept one: dealt, and then kept by somebody | it counts toward its bucket's number as long as there's room in it, the bucket's filter finds the chart and, with 1 each, no other kept card has its level; when it doesn't count, it's one card more than the number |
+| a kept one: dealt, and then kept by somebody | it counts toward its bucket's number as long as there's room in it and, with 1 each, no other kept card has its level; its filter also has to find the chart once the bucket asks for something else or holds more cards than its number, and whenever everything is dealt anew; when it doesn't count, it's one card more than the number |
 | a picked one: a chart somebody added by name | it belongs to no bucket, and is one card more than all their numbers |
 
 #### Scenario: one that stays
@@ -139,12 +139,18 @@ or Hardest first a kept one MUST take its place in that order (see DRAWPLAN-008)
 - **THEN** Good Night S20 is still the first card
 - **AND** the two behind it are new
 
+#### Scenario: a chart that was passed meanwhile
+- **GIVEN** a plan deals 3 cards from `level = S20 and passed = false`, and PlayerThree has kept one of them and passed it since
+- **WHEN** they open the draw again
+- **THEN** the kept card still counts, and no card is missing
+
 ### Requirement: DRAWPLAN-010 Drawing again deals only what was changed
 When buckets were changed since their cards were dealt, Draw MUST deal only what the table says, and leave every other
-card as it lies. A new card MUST lie where one of its bucket's cards lay that goes, and at a random place once there's
-none left; with Easiest first or Hardest first the line is then put in order (see DRAWPLAN-008). When no bucket was
-changed, Draw MUST deal every card anew that doesn't stay (see DRAWPLAN-009), and MUST shuffle them over all their
-places, whichever buckets they come from.
+card as it lies. A new card MUST lie where one of its bucket's cards lay that goes, or where one of them lay face down
+(see RAND-022), and at a random place once there's none left; with Easiest first or Hardest first the line is then put
+in order (see DRAWPLAN-008). When no bucket was changed, or none that was has a chart left to deal, Draw MUST deal
+every card anew that doesn't stay (see DRAWPLAN-009), and MUST shuffle them over all their places, whichever buckets
+they come from.
 
 | What was changed | What goes | What comes |
 |---|---|---|
@@ -165,11 +171,11 @@ MUST change along with its cards, and 1 each goes off when it does.
 | What somebody does | What becomes of the draw |
 |---|---|
 | One more, for a bucket | one card more from it, the last in the line whatever the order; a bucket with 30 cards gets none |
-| Swap, for a dealt card | another chart of its bucket in its place, never the one that goes; with 1 each one of the same level, and the number stays |
+| Swap, for a dealt card | another chart of its bucket in its place, never the one that goes; with 1 each one of the same level, and the number stays; for a kept card that was one more than the number (see DRAWPLAN-009), the number is one higher from then on |
 | Take out, for a card | it goes; a bucket without a card goes with it |
 | a lower number for a bucket | its last cards go, and come back when the number is raised again right after |
 | a new bucket | its first card comes, at a random place in the line |
-| a bucket is taken out | its cards go |
+| a bucket is taken out | its cards go; its kept ones that were more than its number stay, as picked charts |
 | a chart is added by name | it's a picked chart, the last in the line; one that's in the draw already can't be added |
 
 #### Scenario: one more

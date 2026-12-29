@@ -1,3 +1,4 @@
+@using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Randomizer.Contracts.Commands
 @inject IMediator Mediator
 @inject Toasts Toasts
@@ -22,6 +23,8 @@
     [Parameter] [EditorRequired] public DrawWords Words { get; set; } = null!;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public EventCallback<(string Name, DrawPlan Plan)> OnSave { get; set; }
 
     protected override void OnParametersSet()
     {
@@ -54,7 +57,7 @@
 
         if (_name.Trim().Length > NamesOfDraws.MostLetters) return;
         _isOpen = false;
-        await SaveAsync(_name.Trim(), Plan);
+        await (OnSave.HasDelegate ? OnSave.InvokeAsync((_name.Trim(), Plan)) : SaveAsync(_name.Trim(), Plan));
     }
 
     private async Task SaveAsync(string name, DrawPlan plan)
@@ -63,6 +66,10 @@
         {
             var wasThere = await Mediator.Send(new SavePresetCommand(name, plan, Mix));
             Toasts.Say(L[wasThere ? "The preset {0} is this draw now" : "Saved as preset: {0}", name]);
+        }
+        catch (RandomizerException refusal)
+        {
+            Toasts.Fail(refusal.Message);
         }
         catch (Exception problem)
         {

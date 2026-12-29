@@ -488,8 +488,7 @@ public sealed class DiscordBotClient : IBotClient
             if (_configuration.RichScoreMessages)
                 try
                 {
-                    await channel.SendMessageAsync(components: components,
-                        flags: MessageFlags.ComponentsV2);
+                    await channel.PostAsync(components);
                     continue;
                 }
                 catch (Exception ex)
@@ -499,7 +498,7 @@ public sealed class DiscordBotClient : IBotClient
                 }
 
             foreach (var part in DiscordMessageSplitter.Split(replace(fallbackText)))
-                await channel.SendMessageAsync(part);
+                await channel.PostAsync(part);
         }
     }
 
@@ -535,7 +534,7 @@ public sealed class DiscordBotClient : IBotClient
             {
                 foreach (var part in DiscordMessageSplitter.Split(messageRetrieval(message)))
                 {
-                    var userMessage = await channel.SendMessageAsync(part);
+                    var userMessage = await channel.PostAsync(part);
                     if (process != null) process(message, userMessage);
                 }
             }

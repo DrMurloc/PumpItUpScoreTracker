@@ -1,0 +1,78 @@
+@inject IDateTimeOffsetAccessor Clock
+
+<div class="rz-their">
+    @if (Presets.Count > 0)
+    {
+        var next = Presets.FirstOrDefault(preset => preset.Waits);
+        <ul class="piu-list" aria-label="@L["Presets"]">
+            @foreach (var preset in Presets)
+            {
+                <ListRow @key="preset.Name" Title="@preset.Name" ChildContent="WhatIsSaidOf(preset)" OnClick="@(preset.Waits ? default : EventCallback.Factory.Create(this, () => OnOpen.InvokeAsync(preset)))" data-preset="@preset.Name">
+                    <Actions>
+                        @if (preset.Waits)
+                        {
+                            <Button Kind="@(preset == next ? Kind.Primary : Kind.Secondary)" OnClick="() => OnOpen.InvokeAsync(preset)">@L["Set the draw"]</Button>
+                            <IconButton Icon="IconName.Delete" Label="@L["Delete {0}", preset.Name]" OnClick="() => OnDelete.InvokeAsync(preset)" />
+                        }
+                        else
+                        {
+                            <ConfirmButton Icon="IconName.Delete" Label="@L["Delete {0}", preset.Name]" Question="@L["Randomizer: Delete {0}?", preset.Name]" Yes="@L["Delete"]" OnConfirm="() => OnDelete.InvokeAsync(preset)" />
+                        }
+                    </Actions>
+                </ListRow>
+            }
+        </ul>
+    }
+    @if (Names.Count > 0)
+    {
+        <div class="rz-names">
+            @foreach (var name in Names)
+            {
+                <button type="button" @key="name" @onclick="() => OnAdd.InvokeAsync(name)"><Icon Name="IconName.Add" />@name</button>
+            }
+        </div>
+    }
+    <div class="rz-pair">
+        <TextField Label="@L["New preset"]" Value="@_name" ValueChanged="Hear" Error="@_wrong" MaxLength="NamesOfDraws.MostLetters" OnEnter="AddAsync" />
+        <Button Kind="Kind.Secondary" OnClick="AddAsync">@L["Add"]</Button>
+    </div>
+</div>
+
+@code {
+    private static readonly TimeSpan HalfASecond = TimeSpan.FromSeconds(.5);
+
+    private string _name = "";
+    private string? _wrong;
+    private DateTimeOffset _addedAt;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<TournamentPreset> Presets { get; set; } = [];
+
+    [Parameter] [EditorRequired] public IReadOnlyList<string> Names { get; set; } = [];
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public EventCallback<string> OnAdd { get; set; }
+
+    [Parameter] public EventCallback<TournamentPreset> OnOpen { get; set; }
+
+    [Parameter] public EventCallback<TournamentPreset> OnDelete { get; set; }
+
+    private RenderFragment? WhatIsSaidOf(TournamentPreset preset) => preset.Plan is not { } plan ? null
+        : @<text><WhatItDraws Plan="plan" Readings="preset.Readings" Words="preset.Words" Mix="preset.Mix" />@if (preset.Mix != Mix) {<span class="rz-on-mix">@preset.Mix.GetName()</span>}</text>;
+
+    private void Hear(string name) => (_name, _wrong) = (name, null);
+
+    private Task AddAsync()
+    {
+        var name = _name.Trim();
+        if (name.Length > NamesOfDraws.MostLetters || Clock.Now - _addedAt < HalfASecond) return Task.CompletedTask;
+        if (name.Length == 0)
+        {
+            _wrong = L["Give it a name."];
+            return Task.CompletedTask;
+        }
+
+        (_name, _addedAt) = ("", Clock.Now);
+        return OnAdd.InvokeAsync(name);
+    }
+}

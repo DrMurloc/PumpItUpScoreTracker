@@ -34,7 +34,9 @@ const laid = seen => {
 export function open(page, dotnet, at) {
   [home, server, ends] = [page, dotnet, new AbortController()]; const on = (target, type, act, how = {}) => target.addEventListener(type, act, { signal: ends.signal, ...how });
   shown = now(); correct(at); PIU.onBack(wentBack); lay = lies();
-  const seen = new MutationObserver(laid), sizes = new ResizeObserver(() => { lay = lies(); }); seen.observe(home, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fate', 'hidden'] }); sizes.observe(home); on(ends.signal, 'abort', () => { seen.disconnect(); sizes.disconnect(); });
+  let stood = null; on(document, 'click', e => { const by = e.target.closest?.('.rz-names > button, .piu-listrow .acts > .piu-iconbtn'); if (by) stood = PIU.standing(by); }, { capture: true });
+  const goOn = () => { if (!stood || stood.line.isConnected) return; const place = stood; stood = null; if (document.activeElement === document.body) PIU.goOn(place); };
+  const seen = new MutationObserver(all => { laid(all); goOn(); }), sizes = new ResizeObserver(() => { lay = lies(); }); seen.observe(home, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fate', 'hidden'] }); sizes.observe(home); on(ends.signal, 'abort', () => { seen.disconnect(); sizes.disconnect(); });
 
   let isDue = false, isTouched = false; const look = () => { if (!isDue || isTouched || document.hidden) return; isDue = false; ask('Look').then(address => inTurn(() => { correct(address); shell.setDockState(false, address.endsWith(MARKING)); }), () => { isDue = true; }); }, due = () => { isDue = true; look(); };
   const clock = setInterval(due, A_MINUTE); on(ends.signal, 'abort', () => clearInterval(clock)); on(document, 'visibilitychange', look); on(document, 'components-reconnect-state-changed', e => { if (e.detail?.state === 'hide') due(); }, { capture: true });
@@ -44,8 +46,15 @@ export function open(page, dotnet, at) {
   const isOver = () => document.querySelector('dialog[open], .mud-dialog, [popover]:popover-open:not([popover=manual])') !== null; let wasOver = false; on(document, 'keydown', () => { wasOver = isOver(); }, { capture: true });
   on(document, 'keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !wasOver && !home.hidden) tell('Shut'); });
   on(document, 'openchanged', e => { if (e.target.id === 'rz-new' && e.detail.open && root.dataset.rz === 'desk') e.target.querySelector('input').focus(); });
-  on(document, 'keydown', e => { if (e.key !== 'Enter' || e.isComposing || !e.target.matches('#rz-new input')) return; if (root.dataset.rz === 'desk') document.querySelector('#rz-new .piu-listrow button')?.focus(); else e.target.blur(); });
+  on(document, 'keydown', e => { if (e.key !== 'Enter' || e.isComposing || !e.target.matches('#rz-new input')) return; e.preventDefault(); if (root.dataset.rz === 'desk') document.querySelector('#rz-new .piu-listrow button')?.focus(); else e.target.blur(); });
 }
+
+export const opens = id => inTurn(() => { const window = document.getElementById(id); if (window && !window.open) window.showModal(); });
+export function shows(name) {
+  const row = [...home.querySelectorAll('[data-preset]')].find(each => each.dataset.preset === name); if (!row) return;
+  row.scrollIntoView({ block: 'nearest', behavior: 'instant' }); pops(row, 1.03);
+}
+export const copies = text => navigator.clipboard.writeText(text).then(() => true, () => false);
 
 export function rise() { scrollTo({ top: 0, behavior: 'instant' }); }
 export function came(large, was) {

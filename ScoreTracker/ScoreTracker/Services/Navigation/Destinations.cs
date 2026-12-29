@@ -102,12 +102,22 @@ public static class Destinations
             Icons.Material.Filled.Casino,
             (l, _) => new(l["Saved Settings"], l["Your named settings for a draw"],
                 l["Search words: chart-randomizer-saved-settings"]))
-            { Under = "chart-randomizer", NeedsAccount = true },
+            { Under = "chart-randomizer", NeedsAccount = true, GoneWith = FeatureToggle.Randomizer },
+        new("chart-randomizer-presets", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
+            Icons.Material.Filled.Casino,
+            (l, _) => new(l["Presets"], l["Your named settings for a draw"],
+                l["Search words: chart-randomizer-presets"]))
+            { Under = "chart-randomizer", NeedsAccount = true, Toggle = FeatureToggle.Randomizer },
         new("chart-randomizer-run-as-tournament", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Casino,
             (l, _) => new(l["Run as tournament"], l["Run a bracket's draws with your staff"],
                 l["Search words: chart-randomizer-run-as-tournament"]))
-            { Under = "chart-randomizer", NeedsAccount = true },
+            { Under = "chart-randomizer", NeedsAccount = true, GoneWith = FeatureToggle.Randomizer },
+        new("chart-randomizer-tournaments", "/ChartRandomizer", DestinationGroup.SongsAndCharts,
+            Icons.Material.Filled.Casino,
+            (l, _) => new(l["Tournaments"], l["Run a bracket's draws with your staff"],
+                l["Search words: chart-randomizer-tournaments"]))
+            { Under = "chart-randomizer", NeedsAccount = true, Toggle = FeatureToggle.Randomizer },
         new("mix-changes", "/MixChanges", DestinationGroup.SongsAndCharts,
             Icons.Material.Filled.Compare,
             (l, _) => new(l["Mix Changes"], l["See what moved, arrived or left between two mixes"],

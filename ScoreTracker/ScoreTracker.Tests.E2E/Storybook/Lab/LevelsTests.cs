@@ -382,6 +382,26 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "CHOOSE-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAMixWithFewFoldersThereIsNothingToSpreadUntilLevelsAreAskedFor(Engine engine)
+    {
+        await OpenLevelsAsync("LiveFew", engine);
+        await using var hand = await Hand.OfAsync(Page, engine, phone: false);
+        var spreads = Map.Locator(".spread > button:disabled");
+        await Expect(Map.Locator(".bar[aria-pressed=true]")).ToHaveCountAsync(20);
+        await Expect(spreads).ToHaveCountAsync(2);
+
+        await StrokeAsync(hand, "s5", "s7");
+        await Expect(spreads).ToHaveCountAsync(0);
+        await hand.UpAsync();
+
+        await Expect(Heard).ToHaveTextAsync("S5 S6 S7");
+        await Expect(spreads).ToHaveCountAsync(0);
+    }
+
+    [Theory]
     [Trait("Verifies", "CHOOSE-008")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
