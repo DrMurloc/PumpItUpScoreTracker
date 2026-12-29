@@ -5,6 +5,8 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
 {
+    private const int LongerThanItGathers = 1_000;
+
     private ILocator Now => Page.Locator("#folders .now");
 
     private ILocator Heard => Box("heard");
@@ -13,16 +15,28 @@ public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Chrome)]
     public async Task FivePressesMoveTheNameAtOnceAndThePageHearsOfItOnce(Engine engine)
     {
-        await OpenAsync("LiveFolders", engine);
+        await OpenAsync("LiveFolders", engine, before: page => page.Clock.InstallAsync());
+        await StopTheClockAsync();
 
         await Page.EvaluateAsync("for (let press = 0; press < 5; press++) document.querySelectorAll('#folders .step')[1].click()");
 
         await Expect(Now).ToHaveAccessibleNameAsync("Folder: S26");
+        await Page.Clock.RunForAsync(LongerThanItGathers);
         await Expect(Heard).ToHaveTextAsync("S26");
-        await Page.WaitForTimeoutAsync(900);
+        await Page.Clock.RunForAsync(LongerThanItGathers);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("S26");
         Assert.Equal("true", await Page.Locator("#folders .step").Nth(1).GetAttributeAsync("aria-disabled"));
         await Expect(Page.Locator("#folders img.piu-bubble").First).ToHaveAttributeAsync("src", new System.Text.RegularExpressions.Regex("s26\\.png", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(1)));
+
+        await PressAsync("elsewhere");
+        await Expect(Now).ToHaveAccessibleNameAsync("Folder: D23");
+        await PressAsync("stubborn");
+        await Page.Locator("#folders .step").Nth(1).ClickAsync();
+        await Expect(Now).ToHaveAccessibleNameAsync("Folder: D24");
+        await Page.Clock.RunForAsync(LongerThanItGathers);
+        await Expect(Heard).ToHaveTextAsync("S26 D24");
+        await Expect(Now).ToHaveAccessibleNameAsync("Folder: D23");
     }
 
     [Theory]
@@ -44,39 +58,15 @@ public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Heard).ToHaveTextAsync("S12");
         await Expect(Page.Locator("#folders [popover]:popover-open")).ToHaveCountAsync(0);
         await Expect(Now).ToHaveAccessibleNameAsync("Folder: S12");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task EscapeClosesThePanelPicksNothingAndGoesBackToTheName(Engine engine)
-    {
-        await OpenAsync("LiveFolders", engine);
         await Now.ClickAsync();
-        await ExpectAtAsync("s19");
+        await ExpectAtAsync("s12");
         await Page.Keyboard.PressAsync("ArrowRight");
-
         await Page.Keyboard.PressAsync("Escape");
-
         await Expect(Now).ToBeFocusedAsync();
-        await Expect(Heard).ToHaveTextAsync("");
-        await Expect(Now).ToHaveAccessibleNameAsync("Folder: S19");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatThePageSaysWinsOverWhatWasPressed(Engine engine)
-    {
-        await OpenAsync("LiveFolders", engine);
-        await PressAsync("elsewhere");
-        await Expect(Now).ToHaveAccessibleNameAsync("Folder: D23");
-        await Expect(Page.Locator("#folders .what > b")).ToHaveTextAsync("D23");
-
-        await PressAsync("stubborn");
-        await Page.Locator("#folders .step").Nth(1).ClickAsync();
-        await Expect(Heard).ToHaveTextAsync("D24");
-        await Expect(Now).ToHaveAccessibleNameAsync("Folder: D23");
+        await RedrawAsync();
+        await Expect(Heard).ToHaveTextAsync("S12");
+        await Expect(Now).ToHaveAccessibleNameAsync("Folder: S12");
     }
 
     [Theory]
@@ -94,6 +84,13 @@ public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
 
         Assert.InRange(await Page.EvaluateAsync<double>("document.querySelector('#folders').getBoundingClientRect().top") - top, -2, 2);
         Assert.InRange(await Page.EvaluateAsync<double>("document.querySelector('#folders .piu-folderpicker').getBoundingClientRect().top") - top, -2, 2);
+
+        await OpenDialogAsync("inside");
+        await Page.EvaluateAsync("document.querySelector('#inside > .body').scrollTo({ top: 600, behavior: 'instant' })");
+        await Page.WaitForFunctionAsync("document.querySelector('#inside > .body').scrollTop > 500");
+        await Page.Locator("#inside .step").Nth(1).ClickAsync();
+        await Expect(Heard).ToHaveTextAsync("S20 S21");
+        await Page.WaitForFunctionAsync("document.querySelector('#inside > .body').scrollTop < 5");
     }
 
     [Theory]

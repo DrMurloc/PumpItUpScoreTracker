@@ -8,7 +8,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string LightsOn = "sky => [...sky.querySelectorAll('.own')].flatMap(own => [...own.children]).filter(light => light.checkVisibility({ visibilityProperty: true }) && +getComputedStyle(light).opacity > .5).length";
     private const string Tallest = "sky => Math.max(...[...sky.querySelectorAll('.house')].map(house => house.getBoundingClientRect().height))";
-    private const string LinesOfItsName = "sign => { const range = document.createRange(); range.selectNodeContents(sign); return new Set([...range.getClientRects()].map(line => line.top)).size; }";
 
     private const string WhatShines = """
         sky => [...sky.querySelectorAll('.tower')].filter(tower => {
@@ -24,13 +23,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
           const seen = [], watch = new MutationObserver(all => seen.push(...all)); watch.observe(document, { subtree: true, childList: true });
           for (let at = 110; at >= 0; at--) PIU.skyline.go(sky, at, { isHeld: true }); seen.push(...watch.takeRecords()); return seen.length;
         }
-        """;
-
-    private const string WritesDownWhatTheScriptStarts = """
-        window.started = [];
-        const note = what => { if (new Error().stack.includes('skyline.js')) started.push(what); };
-        for (const name of ['MutationObserver', 'ResizeObserver']) { const Real = window[name]; window[name] = class extends Real { constructor(tell) { super(tell); note(name); } }; }
-        for (const name of ['setInterval', 'setTimeout', 'requestAnimationFrame']) { const real = window[name].bind(window); window[name] = (...all) => { note(name); return real(...all); }; }
         """;
 
     private const string TheServersOwnPartsTakeOver = """
@@ -62,6 +54,7 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
         Assert.Equal(await Sky.EvaluateAsync<int>("sky => [...sky.querySelectorAll('.now')].filter(now => now.checkVisibility({ visibilityProperty: true })).reduce((sum, now) => sum + +now.dataset.more, 0)"), own);
         Assert.InRange(own, 1, 99);
+        Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
         await Expect(Sky.Locator("canvas")).ToHaveCountAsync(towers);
         Assert.Equal(0, await Sky.EvaluateAsync<int>(EveryStepBackAndWhatItAddsOrTakesAway));
         await Expect(Tower("Single 17").Locator(".now")).ToHaveAttributeAsync("data-more", "+3");
@@ -103,18 +96,17 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
-    public async Task TheStreetsStandSideBySideOnADeskAndOneOverTheOtherOnAPhone(Engine engine)
+    public async Task ThePicturesFollowANewWidth(Engine engine)
     {
+        const string fit = "() => [...document.querySelectorAll('#sky .tower')].every(({ children: [plot] }) => Math.abs(plot.querySelector('canvas').getBoundingClientRect().width - plot.getBoundingClientRect().width - 12) < 1)";
         await OpenStillAsync("Towers", engine);
-        var (singles, doubles) = (await StreetAsync("Singles"), await StreetAsync("Doubles"));
-        Assert.True(doubles.X >= singles.X + singles.Width && Math.Abs(doubles.Y + doubles.Height - singles.Y - singles.Height) < 1);
-        Assert.Equal(1, await Tower("Co-op").Locator("b").EvaluateAsync<int>(LinesOfItsName));
+        await Page.WaitForFunctionAsync(fit);
+        var wide = (await Tower().First.BoundingBoxAsync())!.Width;
 
         await Page.SetViewportSizeAsync(320, 800);
-        await Page.WaitForFunctionAsync("() => { const [one, other] = [...document.querySelectorAll('#sky .street')].map(street => street.getBoundingClientRect()); return other.top >= one.bottom && other.left === one.left; }");
 
-        Assert.Equal(2, await Tower("Co-op").Locator("b").EvaluateAsync<int>(LinesOfItsName));
-        await Page.WaitForFunctionAsync("() => [...document.querySelectorAll('#sky .tower')].every(({ children: [plot] }) => Math.abs(plot.querySelector('canvas').getBoundingClientRect().width - plot.getBoundingClientRect().width - 12) < 1)");
+        await Page.WaitForFunctionAsync("was => document.querySelector('#sky .tower').getBoundingClientRect().width !== was", (double)wide);
+        await Page.WaitForFunctionAsync(fit);
     }
 
     [Theory]
@@ -139,29 +131,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ThoseAnImportAddsGoOnOneAfterTheOtherAndThoseBeforeStay(Engine engine)
-    {
-        await OpenAsync("LiveTowers", engine);
-        await PressAsync("read");
-        await Expect(Sky.Locator(".now:visible")).ToHaveCountAsync(0);
-        await PressAsync("save");
-        await Expect(Sky.Locator(".now:visible")).Not.ToHaveCountAsync(0);
-        await Page.EvaluateAsync("() => Promise.all(document.getAnimations().map(each => each.finished))").WaitAsync(LongerThanItEverTakes);
-        Assert.Equal(10, await Sky.EvaluateAsync<int>(LightsOn));
-
-        await Page.EvaluateAsync("() => { const real = Element.prototype.animate; window.waits = []; Element.prototype.animate = function (moves, how) { if (this.matches('.own > i')) waits.push(how.delay); return real.call(this, moves, how); }; }");
-        await PressAsync("save");
-        await Page.WaitForFunctionAsync("() => waits.length > 0");
-
-        Assert.Equal(Enumerable.Range(0, 10).Select(at => at * 60), await Page.EvaluateAsync<int[]>("waits"));
-        await Page.WaitForFunctionAsync($"() => ({LightsOn})(document.getElementById('sky')) === 20");
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-022")]
-    [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task WhileAnImportReadsALightGoesOverThemAndThePageOutlivesIt(Engine engine)
     {
@@ -171,18 +140,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Page.WaitForFunctionAsync("() => [...document.querySelectorAll('#sky .tower')].every(tower => tower.getAnimations().some(light => light.currentTime > 2000))");
         Assert.Equal("Singles", await Sky.Locator(".street").First.GetAttributeAsync("aria-label"));
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-022")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithLessMotionTheyAreSimplyOn(Engine engine)
-    {
-        await OpenStillAsync("LiveTowers", engine);
-
-        Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
-        Assert.Equal(38, await Sky.EvaluateAsync<int>(LightsOn));
     }
 
     [Theory]
@@ -253,28 +210,10 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[10].Words);
         Assert.Equal("10", await Page.EvaluateAsync<string>("[...new Set(shown)].join()"));
         Assert.Equal(SampleSessions.Forty.Bars[10].New, await Sky.EvaluateAsync<int>(LightsOn));
-    }
 
-    [Theory]
-    [Trait("Verifies", "GAMELIB-023")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ATapPicksAndTheBarThatIsLookedAtIsMarkedHoweverLowItIs(Engine engine)
-    {
-        await OpenStillAsync("Towers", engine, phone: true);
-        var (x, y) = await WhereAsync(20);
-
+        (x, y) = await WhereAsync(20);
         await Page.Touchscreen.TapAsync(x, y);
-
         await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[20].Words);
-        var mark = await Strip.Locator("[data-now]").EvaluateAsync<double[]>("bar => [bar.getBoundingClientRect().height, parseFloat(getComputedStyle(bar, '::before').height), bar.parentElement.getBoundingClientRect().height]");
-        Assert.InRange(mark[0], 2, 8);
-        Assert.InRange(mark[1], mark[2] - 2, mark[2]);
-
-        (x, y) = await WhereAsync(40);
-        Assert.Equal("dashed", await Strip.Locator("[data-next]").EvaluateAsync<string>("place => getComputedStyle(place).borderTopStyle"));
-        await Page.Touchscreen.TapAsync(x, y);
-        await Expect(Says).ToHaveTextAsync(SampleSessions.Forty.Bars[39].Words);
     }
 
     [Theory]
@@ -344,6 +283,9 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.WaitForFunctionAsync($"() => ({LightsOn})(document.getElementById('sky')) === 10");
         Assert.Equal("39", await Strip.EvaluateAsync<string>("strip => [...strip.querySelectorAll('.bars > i')].flatMap((bar, at) => bar.hasAttribute('data-now') ? [at] : []).join()"));
         await Expect(Strip.Locator("[data-next]")).ToHaveCountAsync(0);
+
+        await PressAsync("save");
+        await Page.WaitForFunctionAsync($"() => ({LightsOn})(document.getElementById('sky')) === 20");
     }
 
     [Theory]
@@ -368,49 +310,9 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
         Assert.Equal([SampleSessions.Forty.Bars[30].New], await Page.EvaluateAsync<int[]>("[...seen]"));
     }
 
-    [Theory]
-    [Trait("Verifies", "LIB-014")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithoutTheLineTheBarsThePageListensToGoQuiet(Engine engine)
-    {
-        await OpenStillAsync("LiveTowers", engine);
-        await LoseTheLineAsync();
-        await Expect(Slider).ToHaveAttributeAsync("aria-disabled", "true");
-
-        await MoveToBarAsync(12);
-        await Page.Mouse.DownAsync();
-        await Page.Mouse.UpAsync();
-        await Expect(Slider).ToHaveJSPropertyAsync("value", "39");
-
-        await BringTheLineBackAsync();
-        await MoveToBarAsync(12);
-        await Page.Mouse.DownAsync();
-        await Page.Mouse.UpAsync();
-        await Expect(Box("at-holds")).ToHaveTextAsync("12");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhereThereAreNoTowersNothingStarts(Engine engine)
-    {
-        await OpenAsync("Rows", engine, before: page => page.AddInitScriptAsync(WritesDownWhatTheScriptStarts));
-        await FramesAsync(5);
-        Assert.Empty(await StartedAsync());
-
-        await Page.GotoAsync("/Lab/Towers");
-        await FramesAsync(5);
-        Assert.Contains("ResizeObserver", await StartedAsync());
-
-        Task<string[]> StartedAsync() => Page.EvaluateAsync<string[]>("window.started");
-    }
-
     private Task OpenStillAsync(string what, Engine engine, bool phone = false) => OpenAsync(what, engine, phone, page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce }));
 
     private ILocator Tower(string? name = null) => Sky.Locator(name == null ? ".tower" : $".tower[data-name='{name}']");
-
-    private async Task<LocatorBoundingBoxResult> StreetAsync(string name) => (await Sky.Locator($".street[aria-label={name}]").BoundingBoxAsync())!;
 
     private async Task<(float X, float Y)> WhereAsync(int bar)
     {

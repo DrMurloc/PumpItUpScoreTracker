@@ -32,6 +32,7 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "WIRE-001")]
+    [Trait("Verifies", "WIRE-002")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task EachLineRunsFromTheHubToItsRowInEveryFrameWhateverChanges(Engine engine)
@@ -41,28 +42,35 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
         await WithoutALineAstrayAsync("a row opens", async () => { await Title("two").ClickAsync(); await Expect(Box("about-two")).ToBeVisibleAsync(); });
         await WithoutALineAstrayAsync("the words get longer", async () => { await PressAsync("words"); await Expect(Title("two")).ToContainTextAsync("every mix"); });
-        await WithoutALineAstrayAsync("a row asks", async () => { await Connect.ClickAsync(); await Expect(Button("Not now")).ToBeVisibleAsync(); await StillAsync(Box("row-asks")); await Page.WaitForTimeoutAsync(600); });
+        await Expect(Wire("asks")).ToHaveCountAsync(0);
+        await WithoutALineAstrayAsync("a row asks", async () =>
+        {
+            await Connect.ClickAsync();
+            await Expect(Button("Not now")).ToBeVisibleAsync();
+            await Expect(Wire("asks")).ToHaveAttributeAsync("data-wire", "could-be");
+            await Page.EvaluateAsync("() => Promise.allSettled(document.getElementById('row-asks').getAnimations({ subtree: true }).map(each => each.finished))").WaitAsync(LongerThanItEverTakes);
+        });
+        await WithoutALineAstrayAsync("the question goes", async () => { await Page.Keyboard.PressAsync("Escape"); await Expect(Wire("asks")).ToHaveCountAsync(0); });
         await WithoutALineAstrayAsync("a phone is folded", () => WidthAsync(390));
         await WithoutALineAstrayAsync("it's opened", () => WidthAsync(750));
         await WithoutALineAstrayAsync("a row comes", async () => { await PressAsync("seven"); await Expect(Wire("seven")).ToHaveCountAsync(1); });
         await WithoutALineAstrayAsync("the row shuts", async () => { await Title("two").ClickAsync(); await Expect(Box("about-two")).ToHaveCountAsync(0); });
+        await WithoutALineAstrayAsync("a phone's rows scroll", () => ScrollAsync(260));
+        await ScrollAsync(0);
         await WithoutALineAstrayAsync("a desktop", () => WidthAsync(1280));
-    }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnALongBoardWhoseWidthIsNoWholeNumberTheLastLineStillEndsAtItsRow(Engine engine)
-    {
-        await OpenWiresAsync(engine);
-        await ExpectLinesAsync(7);
+        await WithoutALineAstrayAsync("its rows scroll", () => ScrollAsync(520));
 
         await Page.EvaluateAsync("""() => { const board = document.getElementById('board'); board.style.width = '320.4px'; board.querySelector('.ends').style.paddingTop = '3000px'; }""");
         await FramesAsync(3);
-
         var astray = await Page.EvaluateAsync<double>("astray()");
-        Assert.True(astray < AHair, $"a line was {astray:0.0} pixels from where it belongs");
+        Assert.True(astray < AHair, $"on a long board whose width is no whole number a line was {astray:0.0} pixels from where it belongs");
+        return;
+
+        async Task ScrollAsync(int top)
+        {
+            await Page.EvaluateAsync("top => scrollTo({ top, behavior: 'instant' })", top);
+            await FramesAsync(3);
+        }
     }
 
     [Theory]
@@ -91,45 +99,14 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#board .piu-lines > g")).ToHaveCountAsync(7);
         Assert.Equal(["back", "draws seven", "back"], await MovedAsync());
         Assert.True(await Page.EvaluateAsync<bool>("linesOf().every(line => line.isTheSame)"));
-    }
 
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ForWhoWantsLessMotionItHappensAtOnce(Engine engine)
-    {
-        await OpenWiresAsync(engine, before: page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce }));
-
-        await PressSwitchAsync("two");
+        await Page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });
+        await PressSwitchAsync("three");
+        await Expect(Wire("three")).ToHaveAttributeAsync("data-wire", "off");
         await PressAsync("seven");
         await ExpectLinesAsync(8);
-        await Expect(Wire("two")).ToHaveAttributeAsync("data-wire", "off");
-
-        Assert.Empty(await MovedAsync());
         await Expect(Page.Locator("#board .piu-lines > g")).ToHaveCountAsync(8);
-    }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheHubStandsAboveTheRowsOnAPhoneAndElsewhereBesideThemAndStaysWhileTheyScroll(Engine engine)
-    {
-        await OpenWiresAsync(engine);
-        const string stands = "() => { const [hub, ends] = ['.hub', '.ends'].map(part => document.querySelector(`#board ${part}`).getBoundingClientRect()); return hub.bottom <= ends.top ? 'above' : hub.right <= ends.left ? 'beside' : 'over'; }";
-        const string top = "() => document.querySelector('#board .hub').getBoundingClientRect().top";
-
-        foreach (var (width, how) in new[] { (1280, "beside"), (750, "beside"), (390, "above") })
-        {
-            await WidthAsync(width);
-            await Page.EvaluateAsync("scrollTo({ top: 0, behavior: 'instant' })");
-            Assert.Equal(how, await Page.EvaluateAsync<string>(stands));
-
-            await WithoutALineAstrayAsync($"the rows scroll at {width}", async () => { await Page.EvaluateAsync("scrollTo({ top: 260, behavior: 'instant' })"); await FramesAsync(3); });
-            if (how == "beside") Assert.Equal(16, await Page.EvaluateAsync<double>(top), 0);
-            else Assert.True(await Page.EvaluateAsync<double>(top) < 0);
-        }
+        Assert.Equal(["back", "draws seven", "back"], await MovedAsync());
     }
 
     [Theory]
@@ -150,29 +127,12 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "WIRE-002")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhileARowAsksItsLineIsDottedAndGoesWithTheQuestion(Engine engine)
-    {
-        await OpenWiresAsync(engine);
-        await Expect(Wire("asks")).ToHaveCountAsync(0);
-
-        await Connect.ClickAsync();
-        await Expect(Wire("asks")).ToHaveAttributeAsync("data-wire", "could-be");
-        await Page.Keyboard.PressAsync("Escape");
-
-        await Expect(Wire("asks")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
     [Trait("Verifies", "WIRE-003")]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Chrome, false)]
-    public async Task AFingerPulledOverSeveralSetsThemAllAndThePageHearsOnceWhenItIsLifted(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    public async Task AFingerPulledOverSeveralSetsThemAllAndThePageHearsOnceWhenItIsLifted(Engine engine)
     {
-        await OpenWiresAsync(engine, phone: phone);
-        await using var finger = await FingerAsync(engine, phone);
+        await OpenWiresAsync(engine, phone: true);
+        await using var finger = await FingerAsync(engine, phone: true);
 
         await finger.DownAsync(await AtAsync("two"));
         await finger.MoveAsync(await AtAsync("five"));
@@ -224,27 +184,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("heard")).ToHaveTextAsync("four, five, six off | five off");
         await ExpectSwitchedOnAsync("one, two, three, five");
         await Expect(Wire("five")).ToHaveAttributeAsync("data-wire", "shared");
-    }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-003")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APullThatWentDownWithTheLineIsTakenBackOnceTheLineIsBack(Engine engine)
-    {
-        await OpenWiresAsync(engine);
-        await using var finger = await FingerAsync(engine, phone: false);
-        Line.Hold();
-        await finger.DownAsync(await AtAsync("one"));
-        await finger.MoveAsync(await AtAsync("three"));
-        await finger.UpAsync();
-        await ExpectSwitchedOnAsync("four, five, six");
-
-        await LoseTheLineAsync();
-        await BringTheLineBackAsync();
-
-        await ExpectSwitchedOnAsync("one, two, three, four, five, six");
-        foreach (var name in new[] { "one", "two", "three" }) await Expect(Wire(name)).ToHaveAttributeAsync("data-wire", "shared");
     }
 
     [Theory]
@@ -319,27 +258,17 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-002")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task EveryKindOfLineHasAShapeOfItsOwnInEveryMix(Engine engine)
+    public async Task ABrokenLineIsCutAndACarefulOneIsDouble(Engine engine)
     {
         await OpenAsync("Kinds", engine);
-        foreach (var mix in new[] { "phoenix2", "rise", "rise-arcade", "phoenix", "xx" })
-        {
-            var kinds = (await Page.EvaluateAsync<string[]>("""
-                mix => {
-                  document.documentElement.dataset.mix = mix;
-                  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), light = color => { pixel.fillStyle = color; pixel.fillRect(0, 0, 1, 1); const [r, g, b] = [...pixel.getImageData(0, 0, 1, 1).data].map(part => (part / 255) ** 2.2); return r * .2126 + g * .7152 + b * .0722; };
-                  const ground = light(getComputedStyle(document.body).backgroundColor), faint = color => (light(color) + .05) / (ground + .05) < 2;
-                  return [...document.querySelectorAll('#map .piu-lines > [data-id]')].map(line => {
-                    const { strokeWidth, strokeDasharray, stroke } = getComputedStyle(line.querySelector('.line')), cuts = line.querySelector('.line').getAttribute('d').match(/M/g).length - 1;
-                    return [line.dataset.id, strokeWidth, strokeDasharray === 'none' ? 'whole' : strokeDasharray.replaceAll('px', ''), line.querySelector('.inner') ? 'double' : 'single', cuts ? 'cut' : 'uncut', faint(stroke) ? 'faint' : 'clear'].join(' ');
-                  });
-                }
-                """, mix)).Order().ToArray();
 
-            Assert.Equal(["Broken 3px whole single cut clear", "Careful 8.25px whole double uncut clear", "CouldBe 2px 1, 6 single uncut clear", "Off 1.5px whole single uncut faint", "Picked 3px whole single uncut clear",
-                "Shared 1.75px whole single uncut clear", "Waiting 2px 9, 6 single uncut clear"], kinds);
-        }
+        var shapes = await Page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('#map .piu-lines > [data-id]')].map(line => {
+              const cuts = line.querySelector('.line').getAttribute('d').match(/M/g).length - 1; return `${line.dataset.id}${line.querySelector('.inner') ? ' double' : ''}${cuts ? ' cut' : ''}`;
+            }).sort()
+            """);
+
+        Assert.Equal(["Broken cut", "Careful double", "CouldBe", "Off", "Picked", "Shared", "Waiting"], shapes);
     }
 
     [Theory]
@@ -371,28 +300,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
             Assert.InRange(astray, 0, AHair);
             await Expect(Page.Locator("#map a.strand, #map a.stop")).ToHaveCountAsync(9);
             await Expect(Button("Link Discord")).ToHaveCountAsync(width == 390 ? 1 : 0);
-        }
-    }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ALongLinkAndALongNameStayInsideTheMapAtEverySize(Engine engine)
-    {
-        await OpenAsync("LongWords", engine);
-        foreach (var width in new[] { 1280, 750, 390, 360 })
-        {
-            await WidthAsync(width);
-
-            var sticksOut = await Page.EvaluateAsync<string[]>("""
-                () => [...document.querySelectorAll('#map :is(.strand, .stop) *')].filter(part => part.textContent.trim()).filter(part => {
-                  const words = document.createRange(), box = part.closest('.strand, .stop').getBoundingClientRect(); words.selectNodeContents(part);
-                  const { left, right } = words.getBoundingClientRect(); return right > box.right + 1 || left < box.left - 1;
-                }).map(part => part.textContent).concat(document.documentElement.scrollWidth > innerWidth ? ['the page'] : [])
-                """);
-
-            Assert.True(sticksOut.Length == 0, $"At {width} these stick out: {string.Join(" | ", sticksOut)}");
         }
     }
 

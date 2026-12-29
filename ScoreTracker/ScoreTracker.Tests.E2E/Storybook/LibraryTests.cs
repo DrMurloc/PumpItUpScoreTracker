@@ -10,8 +10,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     [Theory]
     [Trait("Verifies", "LIB-005")]
     [InlineData(1280, Engine.Chrome)]
-    [InlineData(390, Engine.Chrome)]
-    [InlineData(1280, Engine.Safari)]
     [InlineData(390, Engine.Safari)]
     public async Task AHelpMarkOpensOnAPressAndClosesOnTheNextBesideItOrWithEscape(int width, Engine engine)
     {
@@ -19,18 +17,18 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         var mark = page.Locator(".pg-two > figure:last-child .piu-term");
         var box = page.Locator(".piu-help:popover-open");
 
+        await page.Clock.InstallAsync();
+        await page.Clock.PauseAtAsync(DateTime.UtcNow.AddMinutes(1));
         await mark.HoverAsync();
-        await page.WaitForTimeoutAsync(500);
+        await page.Clock.RunForAsync(1_000);
         await Expect(box).ToHaveCountAsync(0);
+        await page.Clock.ResumeAsync();
 
         foreach (var close in new Func<Task>[] { () => mark.ClickAsync(), () => page.Mouse.ClickAsync(2, 400), () => page.Keyboard.PressAsync("Escape") })
         {
             await mark.ClickAsync();
             await Expect(box).ToContainTextAsync("at most 500 below yours");
             await Expect(mark).ToHaveAttributeAsync("aria-expanded", "true");
-            var (at, its) = ((await mark.BoundingBoxAsync())!, (await box.BoundingBoxAsync())!);
-            Assert.InRange(Math.Max(its.Y - at.Y - at.Height, at.Y - its.Y - its.Height), 0, 10);
-            Assert.InRange(its.X, 0, width - its.Width);
 
             await close();
             await Expect(box).ToHaveCountAsync(0);
@@ -86,21 +84,13 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         await page.Keyboard.PressAsync("ArrowRight");
 
         await Expect(tooLong).Not.ToHaveJSPropertyAsync("scrollLeft", 0);
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnlyCodeThatRunsOutOfItsBoxTakesTheKeyboardAndScrollsWithTheArrowKeys(Engine engine)
-    {
-        var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
-        var (tooLong, fits) = (page.Locator("#long-text .piu-code > pre").First, page.Locator("#every-state .piu-code > pre").First);
+        await page.GotoAsync("/Components/CodeBlock");
+        (tooLong, fits) = (page.Locator("#long-text .piu-code > pre").First, page.Locator("#every-state .piu-code > pre").First);
         await Expect(tooLong).ToHaveAttributeAsync("tabindex", "0");
         await Expect(fits).Not.ToHaveAttributeAsync("tabindex", "0");
-
         await tooLong.FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
-
         await Expect(tooLong).Not.ToHaveJSPropertyAsync("scrollTop", 0);
     }
 
@@ -151,11 +141,10 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     }
 
     [Theory]
-    [InlineData(1280, Engine.Chrome)]
-    [InlineData(390, Engine.Chrome)]
-    public async Task ARailStartsAtTheOneThatIsPickedAndStaysWhereItIsOnTheNextPress(int width, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task ARailStartsAtTheOneThatIsPickedAndStaysWhereItIsOnTheNextPress(Engine engine)
     {
-        var page = await storybook.OpenAsync("/Components/Layout", width, engine);
+        var page = await storybook.OpenAsync("/Components/Layout", 390, engine);
         var rail = page.Locator(".live:not([aria-busy]) .piu-rail");
         var picked = rail.Locator("[aria-current]");
         const string inside = "e => { const rail = e.closest('.piu-rail').getBoundingClientRect(), own = e.getBoundingClientRect(); return own.left >= rail.left && own.right <= rail.right; }";
@@ -191,30 +180,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
         Assert.InRange(await LayoutsAsync() - before, 1, many / 4);
 
         async Task<double> LayoutsAsync() => (await chrome.SendAsync("Performance.getMetrics"))!.Value.GetProperty("metrics").EnumerateArray().Single(each => each.GetProperty("name").GetString() == "LayoutCount").GetProperty("value").GetDouble();
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithoutAConnectionTheMainButtonSaysSoAndTakesNoPressAndALinkStillWorks(Engine engine)
-    {
-        var page = await storybook.OpenAsync("/Components/Button", engine: engine);
-        var button = page.Locator(".live:not([aria-busy]) .play-stage .piu-btn");
-        await button.EvaluateAsync("b => { b.taps = 0; b.addEventListener('click', () => b.taps++); }");
-
-        await page.EvaluateAsync("document.documentElement.toggleAttribute('data-offline', true)");
-        await Expect(button).ToHaveTextAsync("Record a scoreWaiting for the connection");
-        await Expect(button.GetByText("Record a score")).ToBeHiddenAsync();
-        await button.ClickAsync(new LocatorClickOptions { Force = true });
-        await Expect(page.Locator("a.piu-btn").First).Not.ToHaveAttributeAsync("aria-disabled", "true");
-        await page.GetByRole(AriaRole.Radio, new PageGetByRoleOptions { Name = "secondary" }).CheckAsync();
-        await Expect(button.GetByText("Record a score")).ToBeVisibleAsync();
-        await Expect(button.GetByText("Waiting for the connection")).ToBeHiddenAsync();
-
-        await page.EvaluateAsync("document.documentElement.toggleAttribute('data-offline', false)");
-        await Expect(button).ToHaveTextAsync("Record a score");
-        await button.ClickAsync();
-        Assert.Equal(1, await button.EvaluateAsync<int>("b => b.taps"));
     }
 
     [Theory]

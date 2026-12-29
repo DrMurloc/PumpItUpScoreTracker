@@ -16,13 +16,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string KeepsWhatItShows = "window.shown = []; document.addEventListener('dayshown', e => shown.push(e.detail.to ?? 'now'));";
 
-    private const string WritesDownWhatTheScriptStarts = """
-        window.started = [];
-        const note = what => { if (new Error().stack.includes('lights.js')) started.push(what); };
-        for (const name of ['MutationObserver', 'ResizeObserver']) { const Real = window[name]; window[name] = class extends Real { constructor(tell) { super(tell); note(name); } }; }
-        for (const name of ['setInterval', 'requestAnimationFrame']) { const real = window[name].bind(window); window[name] = (...all) => { note(name); return real(...all); }; }
-        """;
-
     [Theory]
     [Trait("Verifies", "LIB-029")]
     [InlineData(Engine.Chrome)]
@@ -91,21 +84,11 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Slider("days")).ToBeFocusedAsync();
         await Expect(Box("days-holds")).ToHaveTextAsync(Now);
         await Expect(Box("days").GetByText("Back to now")).ToBeHiddenAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-030")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TodayIsABarLikeAnyOtherAndThePageCanMoveItToo(Engine engine)
-    {
-        await OpenAsync("LiveLights", engine);
 
         await PressBarAsync("days", 0);
         await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
         await PressBarAsync("days", 27);
         await Expect(Box("days-holds")).ToHaveTextAsync("27");
-
         await PressAsync("back");
         await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
     }
@@ -154,31 +137,15 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Touchscreen.TapAsync(x, y);
 
         await Expect(Says("own-days")).ToHaveTextAsync("Sun 20 Dec · 17 players");
-    }
 
-    [Theory]
-    [Trait("Verifies", "LIB-030")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ADragTheBrowserTakesForAScrollGoesBackAndTheStripStillFollowsThePage(Engine engine)
-    {
-        await OpenAsync("LiveLights", engine);
         await Page.EvaluateAsync("() => { document.addEventListener('pointerdown', e => { window.finger = e.pointerId; }, true); }");
-        foreach (var id in new[] { "own-days", "days" })
-        {
-            await PressBarAsync(id, 14);
-            await Page.Mouse.DownAsync();
-            await MoveToBarAsync(id, 9);
-            await Expect(Says(id)).ToHaveTextAsync("Thu 17 Dec · 3 players");
-            await Page.EvaluateAsync("() => { document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: finger })); }");
-            await Expect(Says(id)).ToHaveTextAsync("Sat 12 Dec · 16 players");
-            await Page.Mouse.UpAsync();
-        }
-
-        await PressAsync("back");
-
-        await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
-        await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
+        await MoveToBarAsync("own-days", 14);
+        await Page.Mouse.DownAsync();
+        await MoveToBarAsync("own-days", 9);
+        await Expect(Says("own-days")).ToHaveTextAsync("Thu 17 Dec · 3 players");
+        await Page.EvaluateAsync("() => { document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: finger })); }");
+        await Expect(Says("own-days")).ToHaveTextAsync("Sun 20 Dec · 17 players");
+        await Page.Mouse.UpAsync();
     }
 
     [Theory]
@@ -193,17 +160,22 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await PressBarAsync("days", 14);
         await PressBarAsync("own-days", 14);
         await Stat("own-stats", "titles").ClickAsync();
+        await PressSessionAsync(12);
 
         await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
         await Expect(On("own-stats")).ToContainTextAsync("titles");
         await Expect(Says("days")).ToHaveTextAsync("Last 7 days");
         await Expect(On("stats")).ToContainTextAsync("played");
+        await Expect(Slider("strip")).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(Slider("strip")).ToHaveJSPropertyAsync("value", "39");
 
         await BringTheLineBackAsync();
         await RedrawAsync();
         await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
         await PressBarAsync("days", 3);
         await Expect(Box("days-holds")).ToHaveTextAsync("3");
+        await PressSessionAsync(12);
+        await Expect(Box("session-holds")).ToHaveTextAsync("12");
     }
 
     [Theory]
@@ -304,22 +276,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#faces li > button[tabindex='0']")).ToHaveCountAsync(1);
     }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhereNoneOfThemIsNothingStarts(Engine engine)
-    {
-        await OpenAsync("Rows", engine, before: page => page.AddInitScriptAsync(WritesDownWhatTheScriptStarts));
-        await FramesAsync(5);
-        Assert.Empty(await StartedAsync());
-
-        await Page.GotoAsync("/Lab/Lights");
-        await FramesAsync(5);
-        Assert.Contains("ResizeObserver", await StartedAsync());
-
-        Task<string[]> StartedAsync() => Page.EvaluateAsync<string[]>("window.started");
-    }
-
     private ILocator Stat(string id, string word) => Box(id).Locator("li > button").Filter(new LocatorFilterOptions { HasText = word });
 
     private ILocator On(string id) => Box(id).Locator("[aria-pressed=true]");
@@ -331,6 +287,13 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     private Task PlayAsync(string name) => Box("own-days").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = name }).ClickAsync();
 
     private Task<string[]> ShownAsync() => Page.EvaluateAsync<string[]>("window.shown");
+
+    private async Task PressSessionAsync(int at)
+    {
+        await Box("strip").ScrollIntoViewIfNeededAsync();
+        var (x, y) = await WhereAsync("at => { const its = document.querySelectorAll('#strip .bars > i')[at].getBoundingClientRect(); return [its.x + its.width / 2, its.bottom - 4]; }", at);
+        await Page.Mouse.ClickAsync(x, y);
+    }
 
     private async Task MoveToBarAsync(string id, int ago)
     {

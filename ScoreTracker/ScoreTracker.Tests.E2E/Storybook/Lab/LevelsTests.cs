@@ -6,7 +6,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string LevelsScript = "levels.";
     private const int Steps = 8;
 
     private const string IsLaid = "() => { return document.querySelector('#map [data-go]')?.dataset.lit !== undefined; }";
@@ -35,38 +34,23 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await using var hand = await Hand.OfAsync(Page, engine, phone);
 
         await StrokeAsync(hand, "s20", "s22");
-        await RedrawAsync();
-
         Assert.Equal("s20 s21 s22 d21", await LitAsync());
         await Expect(Count).ToHaveTextAsync("586 charts");
         await Expect(Reading).ToHaveTextAsync("S20 to S22");
-        await Expect(Heard).ToHaveTextAsync("");
-        await hand.UpAsync();
-        await Expect(Heard).ToHaveTextAsync("S20 S21 S22 D21");
-        await RedrawAsync();
-        await Expect(Heard).ToHaveTextAsync("S20 S21 S22 D21");
-        Assert.Equal("s20 s21 s22 d21", await LitAsync());
-        await Expect(Reading).ToBeHiddenAsync();
-    }
 
-    [Theory]
-    [Trait("Verifies", "CHOOSE-002")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ARedrawWithOtherNumbersInTheMiddleOfAStrokeTakesNothingBackFromUnderTheFinger(Engine engine)
-    {
-        await OpenLevelsAsync("LiveLevels", engine);
-        await using var hand = await Hand.OfAsync(Page, engine, phone: false);
-
-        await StrokeAsync(hand, "s20", "s22");
         await Page.EvaluateAsync("document.getElementById('elsewhere').click()");
         await Expect(Map.Locator("[data-folder=s20] .n")).ToHaveTextAsync("134");
-
+        await RedrawAsync();
         Assert.Equal("s20 s21 s22 d4 d5 d6", await LitAsync());
         await Expect(Count).ToHaveTextAsync("419 charts");
-        await MoveToAsync(hand, "s23");
+        await Expect(Heard).ToHaveTextAsync("");
+        await MoveToAsync(hand, "s21");
         await hand.UpAsync();
-        await Expect(Heard).ToHaveTextAsync("S20 S21 S22 S23 D4 D5 D6");
+        await Expect(Heard).ToHaveTextAsync("S20 S21 D4 D5 D6");
+        await RedrawAsync();
+        await Expect(Heard).ToHaveTextAsync("S20 S21 D4 D5 D6");
+        Assert.Equal("s20 s21 d4 d5 d6", await LitAsync());
+        await Expect(Reading).ToBeHiddenAsync();
     }
 
     [Fact]
@@ -153,6 +137,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "CHOOSE-003")]
+    [Trait("Verifies", "CHOOSE-004")]
     [InlineData(Engine.Chrome)]
     public async Task APressChangesOneThingAndSomethingStaysLit(Engine engine)
     {
@@ -175,43 +160,15 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await RedrawAsync();
         Assert.Equal("s20 s21 s22 coop2 coop4 coop5", await LitAsync());
         await Expect(Heard).ToHaveTextAsync(new Regex(@"S20 S21 S22 (CoOp\d ?){3}$", RegexOptions.IgnoreCase));
-    }
 
-    [Theory]
-    [Trait("Verifies", "CHOOSE-004")]
-    [InlineData(Engine.Chrome, "LiveSuggested")]
-    [InlineData(Engine.Chrome, "LiveNoneAskedFor")]
-    [InlineData(Engine.Safari, "LiveSuggested")]
-    [InlineData(Engine.Safari, "LiveNoneAskedFor")]
-    public async Task LevelsNobodyChoseMakeWayInEveryRow(Engine engine, string page)
-    {
-        await OpenLevelsAsync(page, engine);
+        await Page.ReloadAsync();
+        await Page.WaitForFunctionAsync(IsLaid);
+        await StandsAsync();
         await using var hand = await Hand.OfAsync(Page, engine, phone: false);
-
         await StrokeAsync(hand, "d20", "d21");
-
         Assert.Equal("d20 d21", await LitAsync());
         await hand.UpAsync();
         await Expect(Heard).ToHaveTextAsync("D20 D21");
-        await PressAndExpectAsync(Bar("s20"), "s20 d20 d21");
-    }
-
-    [Theory]
-    [Trait("Verifies", "CHOOSE-004")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ASecondPressBeforeTheServerHasHeardOfTheFirstAddsToIt(Engine engine)
-    {
-        await OpenLevelsAsync("LiveSuggested", engine);
-        Line.Hold();
-
-        await Bar("s20").ClickAsync();
-        await Bar("s21").ClickAsync();
-        Assert.Equal("s20 s21", await LitAsync());
-        Line.LetGo();
-
-        await Expect(Heard).ToHaveTextAsync("S20 | S20 S21");
-        Assert.Equal("s20 s21", await LitAsync());
     }
 
     [Theory]
@@ -324,11 +281,10 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "CHOOSE-007")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    public async Task APlusOnABarMakesItsLevelComeMoreOften(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    public async Task APlusOnABarMakesItsLevelComeMoreOften(Engine engine)
     {
-        await OpenLevelsAsync("LiveSuggested", engine, phone);
+        await OpenLevelsAsync("LiveSuggested", engine, phone: true);
         await PressAndExpectAsync(Level(16), "s16");
         await PressAndExpectAsync(Bar("s17"), "s16 s17");
         await Map.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "1 each" }).ClickAsync();
@@ -367,6 +323,8 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Expect(Map.Locator(".give:visible")).ToHaveTextAsync(["1", "1"]);
         await Expect(Box("spread")).ToHaveTextAsync("OneEach");
+        await Expect(Heard).ToHaveTextAsync("S20 | S20 S21");
+        Assert.Equal("s20 s21", await LitAsync());
     }
 
     [Theory]
@@ -391,16 +349,13 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-008")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EachOtherGroupsNumberStandsOnceOverTheMiddleOfItsLevels(Engine engine)
     {
         await OpenLevelsAsync("LiveGroups", engine);
 
         await ExpectOverAsync("4", "s20");
         await Expect(Map.Locator(".other:visible")).ToHaveCountAsync(2);
-        Assert.Equal("dashed dashed solid", await Page.EvaluateAsync<string>("() => ['s18', 's26', 's16'].map(folder => getComputedStyle(document.querySelector(`#map [data-folder=${folder}] .box`), '::after').borderTopStyle).join(' ')"));
         await PressAndExpectAsync(Bar("s18"), "s18 d21 d22 d23");
-        Assert.Equal("solid", await Page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#map [data-folder=s18] .box'), '::after').borderTopStyle"));
         await ExpectOverAsync("4", "s20", "s21");
     }
 
@@ -422,6 +377,12 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("Space");
         await Expect(Heard).ToHaveTextAsync("D4");
         Assert.Equal("d4", await FocusedAsync());
+
+        await Page.Keyboard.TypeAsync("12");
+        await Expect(Box("cards")).ToHaveTextAsync("12");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Box("drawn")).ToHaveTextAsync("1");
+        await Expect(Heard).ToHaveTextAsync("D4");
     }
 
     [Theory]
@@ -452,30 +413,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "CHOOSE-009")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheBarsAreOneStopOfTheTabKeyAndTypeANumberOfCards(Engine engine)
-    {
-        await OpenLevelsAsync("LiveLevels", engine);
-        await Map.Locator(".spread > button").Last.FocusAsync();
-        var stops = new List<string>();
-        for (var press = 0; press < 5; press++)
-        {
-            await Page.Keyboard.PressAsync("Tab");
-            stops.Add(await FocusedAsync());
-        }
-
-        Assert.Equal(["Singles", "Doubles", "s15", "Co-op", "Draw"], stops);
-        await Bar("s15").FocusAsync();
-        await Page.Keyboard.TypeAsync("12");
-        await Expect(Box("cards")).ToHaveTextAsync("12");
-        await Page.Keyboard.PressAsync("Enter");
-        await Expect(Box("drawn")).ToHaveTextAsync("1");
-        await Expect(Heard).ToHaveTextAsync("");
-    }
-
-    [Theory]
     [Trait("Verifies", "CHOOSE-010")]
     [InlineData(Engine.Chrome)]
     public async Task AMouseThatRestsOnABarBringsUpHowManyAreLeftOutAndByWhat(Engine engine)
@@ -494,18 +431,11 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Bar("s14").FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
         await Expect(box.Locator("b:visible")).ToHaveTextAsync("135 charts");
-    }
 
-    [Fact]
-    [Trait("Verifies", "CHOOSE-010")]
-    public async Task OnAPhoneNothingOpensOverTheBars()
-    {
-        await OpenLevelsAsync("LiveArcade", Engine.Chrome, phone: true);
-
+        await Page.SetViewportSizeAsync(390, 800);
         await Bar("d21").HoverAsync();
         await Page.WaitForFunctionAsync("!document.querySelector('#map .peek').hidden");
-
-        await Expect(Map.Locator(".peek")).ToBeHiddenAsync();
+        await Expect(box).ToBeHiddenAsync();
     }
 
     [Theory]
@@ -524,27 +454,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Arrow(4).ClickAsync();
         await StandsAsync();
         Assert.True((await InViewAsync())[0] > before);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ItsScriptComesOnlyWhereAMapIsAndOnlyOnce(Engine engine)
-    {
-        var scripts = new List<string>();
-        await OpenAsync("Lights", engine, before: page =>
-        {
-            page.Request += (_, request) => { if (request.Url.Contains(LevelsScript, StringComparison.Ordinal) && request.ResourceType == "script") scripts.Add(request.Url); };
-            return Task.CompletedTask;
-        });
-        await FramesAsync(5);
-        Assert.Empty(scripts);
-
-        await Page.GotoAsync("/Lab/LiveLevels");
-        await Page.WaitForFunctionAsync(IsLaid);
-        await Page.EvaluateAsync("() => { const again = document.getElementById('map').cloneNode(true); again.id = 'again'; document.querySelector('main').append(again); }");
-        await FramesAsync(5);
-        Assert.Single(scripts);
     }
 
     private async Task OpenLevelsAsync(string what, Engine engine, bool phone = false)

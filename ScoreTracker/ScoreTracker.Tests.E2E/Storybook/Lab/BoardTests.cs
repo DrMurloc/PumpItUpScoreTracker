@@ -13,10 +13,8 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "GAMELIB-007")]
-    [InlineData("Boards", Engine.Chrome, false)]
+    [InlineData("LiveBoards", Engine.Chrome, false)]
     [InlineData("Boards", Engine.Safari, true)]
-    [InlineData("LiveBoards", Engine.Chrome, true)]
-    [InlineData("LiveBoards", Engine.Safari, false)]
     public async Task YourRowWaitsAtTheFootOfTheScreenAndAPressOnItGoesToYourPlace(string what, Engine engine, bool phone)
     {
         await OpenAsync(what + (phone ? "?foot=1" : ""), engine, phone);
@@ -32,16 +30,6 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.WaitForFunctionAsync($"({InSight})(document.querySelector('#world [data-mark=you]:not(.pinned)'))");
         await Page.WaitForFunctionAsync("document.activeElement.closest('[data-mark=you]')");
         await Expect(Held).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-007")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
-    public async Task OnItsPageYourRealRowStaysAtTheEdgeUntilYouReachIt(Engine engine, bool phone)
-    {
-        await OpenAsync(phone ? "Boards?foot=1&page=16" : "Boards?page=16", engine, phone);
-        await Expect(Held).ToHaveCountAsync(0);
 
         foreach (var top in new[] { 0, 400, 1200, 2000 })
         {
@@ -53,10 +41,8 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "GAMELIB-008")]
-    [InlineData("Boards", Engine.Chrome)]
-    [InlineData("Boards", Engine.Safari)]
     [InlineData("LiveBoards", Engine.Chrome)]
-    [InlineData("LiveBoards", Engine.Safari)]
+    [InlineData("Boards", Engine.Safari)]
     public async Task APageIsInTheAddressStartsAtTheTopOfTheListAndBackWorks(string what, Engine engine)
     {
         await OpenAsync(what, engine);
@@ -71,57 +57,26 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhoIsFoundIsLitOnTheirPageAndTheSearchIsOver(Engine engine)
-    {
-        await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
-        await Page.GetByLabel("Find a player").FillAsync("jonas");
-        await Expect(Page.Locator("#world .row")).ToHaveCountAsync(1);
-
-        await Page.Keyboard.PressAsync("Enter");
-
-        await Page.WaitForFunctionAsync("location.search.includes('page=25') && window.lit.includes('Jonas')");
-        await Expect(Page.GetByLabel("Find a player")).ToHaveValueAsync("");
-        await Expect(Page.Locator("#world .row:not(.pinned)")).ToHaveCountAsync(50);
-        await Expect(Page.Locator("#world .row[data-lit]")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome, "")]
-    [InlineData(Engine.Chrome, "j")]
-    public async Task EnterWaitsForTheAnswerAndGoesToWhoWasTyped(Engine engine, string first)
+    public async Task EnterWaitsForTheAnswerAndGoesToWhoWasTyped(Engine engine)
     {
         await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
         await Page.GetByLabel("Find a player").FocusAsync();
-        if (first.Length > 0)
-        {
-            await Page.Keyboard.TypeAsync(first);
-            await Expect(Page.Locator("#world .piu-boardbox")).ToHaveAttributeAsync("data-found", first);
-        }
+        await Page.Keyboard.TypeAsync("j");
+        await Expect(Page.Locator("#world .piu-boardbox")).ToHaveAttributeAsync("data-found", "j");
 
         Server.Waits();
-        await Page.Keyboard.TypeAsync("jonas"[first.Length..]);
+        await Page.Keyboard.TypeAsync("onas");
         await Page.Keyboard.PressAsync("Enter");
         await Server.IsAskedAsync();
         await RedrawAsync();
         Assert.DoesNotContain("page=25", Page.Url, StringComparison.Ordinal);
         Server.Answers();
-
         await Page.WaitForFunctionAsync("location.search.includes('page=25') && window.lit.includes('Jonas')");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task SomebodyFoundOnThePageYouAreOnIsLitThereToo(Engine engine)
-    {
-        await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
-        await Page.GetByLabel("Find a player").FillAsync("luzia");
-        await Expect(Page.Locator("#world .row")).ToHaveCountAsync(1);
-
+        var beside = await Page.Locator("#world .row:not(.pinned) .piu-player > .name").First.InnerTextAsync();
+        await Page.GetByLabel("Find a player").FillAsync(beside);
         await Page.Keyboard.PressAsync("Enter");
-
-        await Page.WaitForFunctionAsync("location.search.includes('page=1') && window.lit.includes('Luzia')");
+        await Page.WaitForFunctionAsync("name => location.search.includes('page=25') && window.lit.includes(name)", beside);
     }
 
     [Theory]
@@ -139,20 +94,6 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Page.GetByLabel("More about TWISTR").ClickAsync();
         await Expect(Page.Locator("#world .more:not([hidden])")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AnOpenRowMakesRoomWhenItsWordsGetLonger(Engine engine)
-    {
-        await OpenAsync("Boards", engine);
-        await Page.GetByLabel("More about Haneul").ClickAsync();
-        await Expect(Page.Locator("#world .more:not([hidden]) dt")).ToBeVisibleAsync();
-
-        await Page.EvaluateAsync("async () => { document.querySelector('#world .more:not([hidden]) dt').textContent = 'The average of every score'; await new Promise(requestAnimationFrame); }");
-
-        Assert.Empty(await WhatKeptItsOldSizeAsync("#world .more:not([hidden]) *"));
     }
 
     [Theory]

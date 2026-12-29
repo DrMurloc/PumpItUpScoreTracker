@@ -24,6 +24,10 @@ public sealed class Folders : LabPart
         builder.AddContent(4, Draw.Box("div id=ladder style=max-width:20rem", Draw.Part<TitleLadder>(("Name", "CO-OP"), ("Mix", MixEnum.Phoenix2), ("Steps", SampleTitles.Steps("CO-OP", "1:earned|2:earned|3:42|4|5|6|7|8|9|10|ADVANCED|EXPERT|MASTER")), ("Words", "2 of 13"),
             ("OnPick", EventCallback.Factory.Create<TitleStep>(this, step => _heard.Add(step.Words!))))));
         builder.AddMarkupContent(5, "<button id=\"after\">After</button>");
+        builder.AddMarkupContent(8, "<style>#inside>.body{padding-top:0}</style>");
+        builder.AddContent(6, Draw.Part<Button>(("id", "open-inside"), ("Opens", "inside"), ("ChildContent", Draw.Words("Open it in a dialog"))));
+        builder.AddContent(7, Draw.Part<Dialog>(("Id", "inside"), ("Title", "Pick a folder"), ("ChildContent", Draw.Box("div", Draw.All(
+            Draw.Part<FolderPicker>(("Mix", MixEnum.Phoenix2), ("Value", _folder), ("ValueChanged", EventCallback.Factory.Create<Folder>(this, Go))), Draw.Box("div style=height:150rem", Draw.Words("Its charts")))))));
     }
 
     private void Go(Folder folder)

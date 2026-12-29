@@ -10,6 +10,7 @@ public sealed class Lights : LabPart
     private readonly List<string> _days = [];
 
     private int _putOff;
+    private int _session = SampleSessions.Forty.Last;
     private int _more;
     private bool _asks = true;
     private SampleStat _stat;
@@ -18,13 +19,14 @@ public sealed class Lights : LabPart
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:10rem;overflow:hidden", Draw.All(Drawn, Holds("stats", _stat), Holds("days", _ago?.ToString() ?? "now"), Holds("heard", string.Join(" ", _days)), Holds("faces", _picked), Holds("asks", _putOff))));
+        builder.AddContent(0, Draw.Box("div style=height:12rem;overflow:hidden", Draw.All(Drawn, Holds("stats", _stat), Holds("days", _ago?.ToString() ?? "now"), Holds("heard", string.Join(" ", _days)), Holds("faces", _picked), Holds("asks", _putOff), Holds("session", _session))));
         builder.AddContent(1, Press("more", "Bigger numbers", () => _more = 100_000));
         builder.AddContent(2, Press("back", "Back to today", () => _ago = 0));
         builder.AddContent(3, Draw.Part<StatPicks<SampleStat>>(("id", "stats"), ("Label", "stats"), ("Items", Numbers), ("Value", _stat), ("ValueChanged", Hears<SampleStat>(stat => _stat = stat))));
         builder.AddContent(4, Draw.Part<DayBars>(("id", "days"), ("Days", SampleLights.Days()), ("Today", SampleLights.Today), ("Value", _ago), ("ValueChanged", Hears<int?>(Hear))));
         builder.AddContent(5, Draw.Part<StatPicks<SampleStat>>(("id", "own-stats"), ("Label", "own stats"), ("Items", SampleLights.Week)));
         builder.AddContent(6, Draw.Part<DayBars>(("id", "own-days"), ("Days", SampleLights.Days()), ("Today", SampleLights.Today)));
+        builder.AddContent(9, Draw.Part<SessionStrip>(("id", "strip"), ("Bars", SampleSessions.Forty.Bars), ("Value", _session), ("Label", "Which session is shown"), ("ValueChanged", Hears<int>(at => _session = at))));
         if (_asks)
             builder.AddContent(7, Draw.Part<AskBar>(("id", "ask"), ("Title", "Where in the United States?"), ("CanWait", true), ("ChildContent", Draw.Words("Pick your state, and your light goes on there.")),
                 ("Action", Draw.Part<Button>(("Kind", Kind.Primary), ("Size", Size.Small), ("ChildContent", Draw.Words("Set your state")))), ("OnNotNow", EventCallback.Factory.Create(this, PutOff))));

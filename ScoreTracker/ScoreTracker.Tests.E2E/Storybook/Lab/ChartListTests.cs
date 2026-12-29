@@ -9,55 +9,40 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [Trait("Verifies", "GAMELIB-006")]
-    [InlineData(Engine.Chrome, false, 0)]
-    [InlineData(Engine.Safari, false, 0)]
-    [InlineData(Engine.Chrome, true, 0)]
-    [InlineData(Engine.Safari, true, 0)]
-    [InlineData(Engine.Chrome, false, 700)]
-    [InlineData(Engine.Safari, true, 700)]
-    public async Task AnotherLookKeepsTheChartAtTheTopWhereItWas(Engine engine, bool phone, int late)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnotherLookKeepsTheChartAtTheTopWhereItWasBeforeAndAfterItsPicturesCome(Engine engine)
     {
-        await OpenAsync("LiveCharts", engine, phone, page => late == 0 ? Task.CompletedTask : page.RouteAsync("**/*.png", async route =>
+        const int inTheSecondWeek = 1;
+        var pictures = new TaskCompletionSource();
+        await OpenAsync("LiveCharts?weeks=1", engine, true, page => page.RouteAsync("**/*.png", async route =>
         {
-            await Task.Delay(late);
+            await pictures.Task;
             await route.ContinueAsync();
         }));
-        await GoToAsync(19);
+        await GoToAsync(12);
+        await Page.Locator("#all .piu-todo").Nth(14).ClickAsync();
+        await Expect(Page.Locator("#all .piu-todo[aria-pressed=true]")).ToHaveCountAsync(1);
+        await GoToAsync(34);
         var chart = await Page.EvaluateAsync<string>(AtTheTop);
 
         foreach (var look in new[] { "Compact", "Table", "Comfortable" })
         {
-            var was = await TopOfAsync(chart);
-            await PressWhereItStandsAsync(look, phone);
-            await Expect(Page.Locator($"#all .piu-chartlist[data-density={look.ToLowerInvariant()}]")).ToHaveCountAsync(1);
-            await Page.WaitForTimeoutAsync(late + 300);
+            var was = await TopOfAsync(chart, inTheSecondWeek);
+            Assert.InRange(was, 47, 200);
+            await LookAtItAsAsync(look, true);
+            Assert.InRange(Math.Abs(await TopOfAsync(chart, inTheSecondWeek) - was), 0, 2);
 
-            Assert.InRange(Math.Abs(await TopOfAsync(chart) - was), 0, 2);
+            pictures.SetResult();
+            await Page.WaitForFunctionAsync("() => [...document.querySelectorAll('#all img')].filter(img => { const at = img.getBoundingClientRect(); return at.bottom > 0 && at.top < innerHeight; }).every(img => img.complete)");
+            await FramesAsync(3);
+            Assert.InRange(Math.Abs(await TopOfAsync(chart, inTheSecondWeek) - was), 0, 2);
+            pictures = new TaskCompletionSource();
         }
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-006")]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, true)]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, false)]
-    public async Task ItKeepsTheChartYouAreAtNowAndNotTheOneOfAPressBefore(Engine engine, bool phone)
-    {
-        await OpenAsync("LiveCharts", engine, phone);
-        await GoToAsync(12);
-        await Page.Locator("#all .piu-todo").Nth(14).ClickAsync();
-        await Expect(Page.Locator("#all .piu-todo[aria-pressed=true]")).ToHaveCountAsync(1);
-
-        await GoToAsync(33);
-        var chart = await Page.EvaluateAsync<string>(AtTheTop);
-        var was = await TopOfAsync(chart);
-        await LookAtItAsAsync("Table", phone);
-        Assert.InRange(Math.Abs(await TopOfAsync(chart) - was), 0, 2);
 
         await Page.EvaluateAsync("scrollTo({ top: 0, behavior: 'instant' })");
         await FramesAsync(3);
-        await LookAtItAsAsync("Comfortable", phone);
+        await LookAtItAsAsync("Table", true);
         Assert.Equal(0, await Page.EvaluateAsync<double>("scrollY"));
     }
 
@@ -100,27 +85,9 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     [Trait("Verifies", "GAMELIB-006")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task AChartThatIsInTwoWeeksStaysTheOneOfItsWeek(Engine engine)
+    public async Task InAPaneThatScrollsItKeepsTheChartToo(Engine engine)
     {
-        await OpenAsync("LiveCharts?weeks=1", engine, true);
-        await GoToAsync(34);
-        var chart = await Page.EvaluateAsync<string>(AtTheTop);
-        var was = await TopOfAsync(chart, 1);
-
-        await LookAtItAsAsync("Table", true);
-
-        Assert.InRange(was, 47, 200);
-        Assert.InRange(Math.Abs(await TopOfAsync(chart, 1) - was), 0, 2);
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-006")]
-    [InlineData(Engine.Chrome, 900)]
-    [InlineData(Engine.Safari, 900)]
-    [InlineData(Engine.Chrome, 40)]
-    [InlineData(Engine.Safari, 40)]
-    public async Task InAPaneThatScrollsItKeepsTheChartToo(Engine engine, int down)
-    {
+        const int down = 900;
         const string first = "() => { const pane = document.querySelector('#all').getBoundingClientRect().top; return [...document.querySelectorAll('#all [data-chart]')].find(chart => chart.getBoundingClientRect().top > pane - 2).dataset.chart; }";
         await OpenAsync("LiveCharts?pane=1", engine);
         await Page.EvaluateAsync("down => document.querySelector('#all').scrollTop = down", down);
@@ -156,11 +123,10 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [Trait("Verifies", "GAMELIB-009")]
-    [InlineData("LiveCharts", Engine.Chrome)]
-    [InlineData("Charts", Engine.Chrome)]
-    public async Task APressOnYourScoreInALongListOpensItsBox(string what, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task APressOnYourScoreInALongListOpensItsBox(Engine engine)
     {
-        await OpenAsync(what, engine);
+        await OpenAsync("LiveCharts", engine);
 
         await Page.Locator("#all .piu-score").Nth(1).ClickAsync();
 

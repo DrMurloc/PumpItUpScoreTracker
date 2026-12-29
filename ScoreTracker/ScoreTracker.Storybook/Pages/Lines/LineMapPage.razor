@@ -15,6 +15,10 @@
     <Example Of="typeof(Examples.LineMap.InTrouble)" Title="What a line opens stands right after it. What the lines wait for is a button in the stop itself." Phone="true" />
 </Section>
 
+<Section Title="Hard cases">
+    <div class="pg-one">@LongWords</div>
+</Section>
+
 <Section Title="Do and don’t">
     <Duo>
         <Do Title="The state in words" Note="A name, how it stands, and one sentence."><div class="pg-one">@One(true)</div></Do>
@@ -26,6 +30,9 @@
     private static readonly MapStop Players = new("Players"), Site = new("PIU Scores"), Tool = new("Your tool");
 
     private static RenderFragment One(bool isSaid) => @<LineMap Label="Two lines" Start="Players" Middle="Site" End="Tool" In="@([Named("Invite links", isSaid ? "2 open" : null, isSaid ? "Whoever has one can connect" : null)])" Out="@([Named("Score Push", isSaid ? "On" : null, isSaid ? "Every import is sent" : null)])" />;
+
+    private static RenderFragment LongWords => @<LineMap Label="Long words" Start="Players" Middle="Site" End="@(new MapStop("WWWWWWWWWWWWWWWWWWWW’s tool") { Href = "#" })"
+        In="@([Named("Invite links", "Broken", "Add a license, see https://docs.example.com/en/repositories/managingyourrepositorys/licensing/adding_a_license_to_a_repository") with { Kind = LineKind.Broken, Tone = Tone.Danger }])" Out="@([Named("Score Push", "On", "Every import is sent")])" />;
 
     private static MapLine Named(string name, string? state, string? note) => new(name, name, LineKind.Picked, "#") { State = Said(state), Note = Said(note) };
 
