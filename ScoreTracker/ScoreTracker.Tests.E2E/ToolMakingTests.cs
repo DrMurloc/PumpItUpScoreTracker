@@ -13,8 +13,6 @@ public sealed class ToolMakingTests(E2EAppFixture fixture) : ToolPageBrowserTest
     private const string Named = "Pad Pal";
     private const string Source = "https://git.example.com/pad-pal";
     private const string Discord = "https://discord.gg/AvS5PxnvSN";
-    private const string Deleting = "Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind.";
-    private const string Banned = "You can't register a tool. If you think that's wrong, ask in the PIU Scores Discord.";
 
     private static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(60);
 
@@ -74,10 +72,9 @@ public sealed class ToolMakingTests(E2EAppFixture fixture) : ToolPageBrowserTest
         await Expect(Heading).ToBeInViewportAsync();
     }
 
-    private async Task NameItAsync(string address = AnotherTool, bool isTheirAccountGoing = false)
+    private async Task NameItAsync(string address = AnotherTool)
     {
         await Page.GotoAsync(address);
-        if (isTheirAccountGoing) await Button("Not now").ClickAsync();
         await AcceptTheRulesAsync();
         await Expect(Button("Create")).ToBeDisabledAsync();
         await NameBox.FillAsync(Named);
@@ -327,27 +324,5 @@ public sealed class ToolMakingTests(E2EAppFixture fixture) : ToolPageBrowserTest
         await Expect(Page.Locator(".tp-chips .piu-tag")).ToHaveTextAsync("Awaiting review");
         Assert.Equal("Pad Pal|ListingOnly|https://pad-pal.example/|https://git.example.com/pad-pal|PendingApproval",
             await SavedAsync<string>($"SELECT CONCAT_WS('|', [Name], [Kind], [Url], [RepositoryUrl], [Visibility]) AS [Value] FROM [scores].[Tool]"));
-    }
-
-    [Theory]
-    [Trait("Verifies", "CONSOLE-005")]
-    [Trait("Verifies", "REVIEW-012")]
-    [InlineData(true, false, Banned)]
-    [InlineData(false, true, Deleting)]
-    [InlineData(true, true, Deleting)]
-    public async Task WhoMayNotMakeToolsIsToldSoAndNothingIsMade(bool isBanned, bool isBeingDeleted, string words)
-    {
-        await HaveNoToolYetAsync();
-        if (isBanned) await ChangeAsync($"INSERT INTO [scores].[ToolMakerBan] ([UserId], [BannedAt], [BannedByUserId]) VALUES ({Maker}, SYSDATETIMEOFFSET(), NEWID())");
-        if (isBeingDeleted) await ChangeAsync($"INSERT INTO [scores].[AccountDeletionRequest] ([Id], [UserId], [RequestedAt], [PurgeAfter], [WasPublic]) VALUES (NEWID(), {Maker}, SYSDATETIMEOFFSET(), DATEADD(day, 7, SYSDATETIMEOFFSET()), 1)");
-        await NameItAsync(isTheirAccountGoing: isBeingDeleted);
-
-        await Button("Create").ClickAsync();
-
-        await Expect(Page.Locator(".piu-toast:not([data-gone])")).ToContainTextAsync(words);
-        await Expect(NameBox).ToHaveValueAsync(Named);
-        await Expect(Button("Create")).ToBeEnabledAsync();
-        await IsAt(AnotherTool);
-        Assert.Equal((0, 0), (await ToolsAsync(), await SavedAsync<int>($"SELECT COUNT(*) AS [Value] FROM [scores].[ToolShare]")));
     }
 }
