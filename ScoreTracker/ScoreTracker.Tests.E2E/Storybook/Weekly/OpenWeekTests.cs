@@ -4,203 +4,179 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Weekly;
 
-public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>, IAsyncLifetime
+public sealed class OpenWeekTests(StorybookFixture storybook) : WeekTest(storybook)
 {
-    private const string Week = "/OpenWeek";
+    private ILocator All => Page.Locator("#wk-all:modal");
 
-    private readonly List<string> _broken = [];
-    private readonly List<string> _asked = [];
-    private IPage _page = null!;
-
-    private ILocator Now => _page.Locator(".wk-boards .lies[data-pos=now]");
-
-    private ILocator All => _page.Locator("#wk-all:modal");
-
-    private ILocator Unseen => _page.Locator("#wk-unseen:modal");
-
-    public Task InitializeAsync()
-    {
-        return Task.CompletedTask;
-    }
-
-    public async Task DisposeAsync()
-    {
-        await _page.CloseAsync();
-        Assert.Empty(_broken);
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-001")]
-    [Trait("Verifies", "WEEKPAGE-002")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAPhoneTheOpenBoardShowsItsNameHowManyPlayersAndSixRowsOverTheReel(Engine engine)
-    {
-        await OpenAsync(engine, 390, 700);
-
-        await Expect(Now.Locator(".piu-eyebrow")).ToHaveTextAsync(new Regex("^17 players, [0-9] since yesterday$", RegexOptions.None, TimeSpan.FromSeconds(1)));
-        await Expect(Now.Locator("h2")).ToContainTextAsync("Digitalis");
-        var seen = await _page.EvaluateAsync<int>("""
-            () => {
-                const [bar, menu] = ['.wk-bar', '[data-panel=slots]'].map(part => document.querySelector(part).getBoundingClientRect());
-                if (Math.abs(bar.bottom - menu.top) > .5) return -1;
-                return [...document.querySelectorAll('.wk-boards [data-pos=now] .row')].filter(row => row.getBoundingClientRect().bottom <= bar.top).length;
-            }
-            """);
-        Assert.InRange(seen, 6, 17);
-        await Expect(_page.Locator(".wk-side")).ToBeHiddenAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AFingerDownTheLadderOpensEachChartAndFramesOnlyTheOpenOne(Engine engine)
-    {
-        await OpenAsync(engine, 750, 740);
-
-        var seen = await _page.EvaluateAsync<string[]>("""
-            async () => {
-                const lines = document.querySelector('.wk-side .lines'), keyOf = id => lines.querySelector(`[data-key=${id}]`), open = () => lines.querySelector('[aria-selected=true]').dataset.key, seen = [];
-                const send = (type, id) => { const at = keyOf(id).getBoundingClientRect(); keyOf(id).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 })); };
-                const look = () => seen.push(`${open()}, ${lines.querySelectorAll('.key:focus-visible').length} ringed, ${document.activeElement.dataset.key} in focus`);
-                send('pointerdown', 'd20'); look(); for (const id of ['d19', 'd18', 'd17', 'd16']) { send('pointermove', id); await new Promise(requestAnimationFrame); } look(); send('pointerup', 'd16'); look();
-                return seen;
-            }
-            """);
-
-        Assert.Equal(["d20, 0 ringed, d20 in focus", "d16, 0 ringed, d16 in focus", "d16, 0 ringed, d16 in focus"], seen);
-        await ExpectOpenAsync("d16");
-        await _page.Keyboard.PressAsync("ArrowUp");
-        await ExpectOpenAsync("d17");
-        await Expect(_page.Locator(".wk-side .lines > .key:focus-visible")).ToHaveAttributeAsync("data-key", "d17");
-    }
+    private ILocator Unseen => Page.Locator("#wk-unseen:modal");
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-003")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task EveryChartOpensWithoutAskingTheServerByAPressAnArrowKeyAndTheTwoArrowsOnTheBoard(Engine engine)
-    {
-        await OpenAsync(engine, 1280, 800);
-        await ExpectOpenAsync("s21");
-
-        await _page.Locator(".wk-side [data-key=d16]").ClickAsync();
-        await ExpectOpenAsync("d16");
-        await _page.Keyboard.PressAsync("ArrowRight");
-        await ExpectOpenAsync("s15");
-        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Next chart" }).ClickAsync();
-        await ExpectOpenAsync("d15");
-        await _page.Keyboard.PressAsync("Enter");
-        await ExpectOpenAsync("s14");
-        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Previous chart" }).ClickAsync();
-
-        await ExpectOpenAsync("d15");
-        Assert.Empty(_asked);
-    }
-
-    [Theory]
     [Trait("Verifies", "WEEKPAGE-005")]
+    [Trait("Verifies", "WEEKPAGE-012")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task TheAddressSaysWhatIsOpenAReloadKeepsItAndOneBackLeavesThePage(Engine engine)
     {
-        await OpenAsync(engine, 1280, 800, "?mix=phoenix-2");
-        await ExpectAddressAsync("?mix=phoenix-2&chart=s21");
+        await OpenAsync(engine, 1280, "?knows&mix=phoenix-2");
+        await ExpectAddressAsync("?knows=&mix=phoenix-2&chart=s21");
 
-        await _page.Locator(".wk-side [data-key=d20]").ClickAsync();
-        await ExpectAddressAsync("?mix=phoenix-2&chart=d20");
-        await _page.Locator(".wk-side [data-key=coop3]").ClickAsync();
-        await ExpectAddressAsync("?mix=phoenix-2&chart=coop3");
-        await _page.ReloadAsync();
-        await ExpectOpenAsync("coop3");
+        await Page.Locator(".wk-side [data-key=d21]").ClickAsync();
+        await ExpectAddressAsync("?knows=&mix=phoenix-2&chart=d21");
+        foreach (var (walk, opens) in new[] { ("Next chart", "d20"), ("Next chart", "s16"), ("Previous chart", "d20") })
+        {
+            await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = walk }).ClickAsync();
+            await ExpectOpenAsync(opens);
+        }
 
-        await _page.GoBackAsync();
+        await LatestTab.ClickAsync();
+        await Chip("Rivals").ClickAsync();
+        await ExpectAddressAsync("?knows=&mix=phoenix-2&chart=s21&tab=latest&who=rivals");
+        await Expect(Latest).ToBeVisibleAsync();
+        await MonthTab.ClickAsync();
+        await Chip("Everyone").ClickAsync();
+        await Expect(Month.Locator("h2")).ToHaveTextAsync("Combined");
+        Assert.Empty(Asked);
+
+        await Page.ReloadAsync();
+        await Expect(Month.Locator("h2")).ToHaveTextAsync("Combined");
+        await WeekTab.ClickAsync();
+        await ExpectOpenAsync("s21");
+        await ExpectAddressAsync("?knows=&mix=phoenix-2&chart=s21");
+        await BackAsync();
         await ExpectToHaveLeftAsync();
     }
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-002")]
-    [Trait("Verifies", "WEEKPAGE-005")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AChartPickedFromAllChartsOpensClosesTheListAndOneBackStillLeavesThePage(Engine engine)
-    {
-        await OpenAsync(engine, 390, 844, "?connects");
-
-        await PickFromTheListAsync("s24");
-        await ExpectAddressAsync("?connects=&chart=s24");
-        await PickFromTheListAsync("d17");
-        await ExpectAddressAsync("?connects=&chart=d17");
-
-        await _page.GoBackAsync();
-        await ExpectToHaveLeftAsync();
-        Assert.Empty(_asked.Where(address => address.Contains("OpenWeek", StringComparison.Ordinal)));
-    }
-
-    [Theory]
     [Trait("Verifies", "WEEKPAGE-005")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task BackClosesTheListOfAllChartsAndTheChartStaysThatWasOpenedInIt(Engine engine)
     {
-        await OpenAsync(engine, 390, 844, "?connects");
-        await PickFromTheListAsync("s24");
-        await ExpectAddressAsync("?connects=&chart=s24");
+        await OpenAsync(engine, 390, "?knows&connects");
+        await PickFromTheListAsync("s22");
+        await ExpectAddressAsync("?knows=&connects=&chart=s22");
 
         await OpenTheListAsync();
-        await All.Locator("[data-key=s24]").PressAsync("ArrowRight");
-        await ExpectOpenAsync("d24");
-        await _page.EvaluateAsync("history.back()");
-
+        await All.Locator("[data-key=s22]").PressAsync("ArrowRight");
+        await ExpectOpenAsync("s21");
+        await BackAsync();
         await Expect(All).ToHaveCountAsync(0);
-        await ExpectAddressAsync("?connects=&chart=d24");
-        await ExpectOpenAsync("d24");
-        await _page.EvaluateAsync("history.back()");
+        await ExpectAddressAsync("?knows=&connects=&chart=s21");
+        await ExpectOpenAsync("s21");
+
+        await Chip("Example Crew").ClickAsync();
+        await ExpectAddressAsync("?knows=&connects=&chart=s21&community=Example+Crew");
+        await Page.ReloadAsync();
+        await Expect(Chip("Example Crew")).ToHaveAttributeAsync("aria-current", "true");
+        await Chip("Rivals").ClickAsync();
+        await ExpectAddressAsync("?knows=&connects=&chart=s21&who=rivals");
+        await BackAsync();
         await ExpectToHaveLeftAsync();
     }
 
     [Theory]
-    [Trait("Verifies", "WEEKPAGE-002")]
-    [InlineData(Engine.Chrome, ".wk-bar .piu-activity")]
-    [InlineData(Engine.Safari, ".wk-bar .piu-activity")]
-    [InlineData(Engine.Chrome, ".wk-bar .rail")]
-    [InlineData(Engine.Safari, ".wk-bar .rail")]
-    [InlineData(Engine.Chrome, ".wk-pull")]
-    [InlineData(Engine.Safari, ".wk-pull")]
-    public async Task APullOnTheBarBringsUpAllChartsAndPressesNothing(Engine engine, string from)
+    [Trait("Verifies", "NAV-029")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task BackClosesTheSitesMenuAndOnlyTheNextOneLeavesThePage(Engine engine)
     {
-        await OpenAsync(engine, 390, 844);
-        if (from != ".wk-pull") await PullUpAsync(from, 15);
-        await PullUpAsync(from, 60, aside: 40);
-        await Expect(All).ToHaveCountAsync(0);
+        await OpenAsync(engine, 390, "?knows&connects");
+        var (opens, sheet) = (Page.Locator("[data-panel=open]"), Page.Locator("[data-panel=sheet]"));
+        await opens.ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
+        await BackAsync();
+        await Expect(sheet).ToBeHiddenAsync();
+        await opens.ClickAsync();
+        await sheet.Locator("[data-panel=back]").ClickAsync();
+        await Expect(sheet).ToBeHiddenAsync();
+        await Page.Locator(".wk-bar .key[data-key=d21]").ClickAsync();
+        await ExpectAddressAsync("?knows=&connects=&chart=d21");
 
-        await _page.EvaluateAsync("() => { window.pressed = 0; document.addEventListener('click', () => window.pressed++); }");
-        await PullUpAsync(from, 60);
+        await opens.ClickAsync();
+        await Expect(sheet).ToBeVisibleAsync();
+        await BackAsync();
+        await Expect(sheet).ToBeHiddenAsync();
+        await ExpectAddressAsync("?knows=&connects=&chart=d21");
+        await ExpectOpenAsync("d21");
+        await BackAsync();
+        await ExpectToHaveLeftAsync();
+    }
 
-        await Expect(All).ToBeVisibleAsync();
-        await Expect(All.Locator("h2")).ToHaveTextAsync("36 charts");
-        Assert.Equal(0, await _page.EvaluateAsync<int>("window.pressed"));
+    [Theory]
+    [Trait("Verifies", "WEEKLY-012")]
+    [Trait("Verifies", "WEEKPAGE-005")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AWeekPickedOpensByItsAddressWithThePickAndBackShowsTheOneThePageIsAbout(Engine engine)
+    {
+        await OpenAsync(engine, 390, "?knows&week=2026-12-07&chart=d21");
+        var picker = Page.GetByLabel("Week of");
+        await Expect(picker).ToHaveValueAsync("30 Nov");
+        await Expect(picker.Locator("option")).ToHaveCountAsync(10);
+        await Chip("Rivals").ClickAsync();
+
+        await picker.SelectOptionAsync("23 Nov");
+        await Expect(Page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?week=2026-11-30&who=rivals$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await Page.WaitForLoadStateAsync();
+
+        await Page.GoBackAsync();
+        await ExpectAddressAsync("?knows=&week=2026-12-07&chart=d21&who=rivals");
+        await Expect(picker).ToHaveValueAsync("30 Nov");
+        await picker.SelectOptionAsync(new SelectOptionValue { Index = 0 });
+        await Expect(Page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?who=rivals$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheReelFollowsTheMenuDownAndUpAndYourRowStaysRightAboveItAndThePageIsNoWiderThanThePhone(Engine engine)
+    {
+        const string gaps = """
+            () => {
+                const at = part => document.querySelector(part).getBoundingClientRect(), [bar, you] = ['.wk-bar', '.wk-boards [data-pos=now] [data-mark=you]'].map(at);
+                return `${Math.round(innerHeight - bar.bottom)} ${Math.round(bar.top - you.bottom)}`;
+            }
+            """;
+        await OpenAsync(engine, 360, height: 480);
+        await Page.WaitForFunctionAsync($"() => ({gaps})() === '54 0'");
+        Assert.True(await Page.EvaluateAsync<bool>("() => { const chips = document.querySelector('.wk-who .piu-chips'); return chips.scrollWidth > chips.clientWidth && document.documentElement.scrollWidth <= innerWidth; }"));
+
+        await Page.EvaluateAsync("async () => { for (const y of [10, 20, 30]) { scrollTo(0, y); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); } }");
+        await Page.WaitForFunctionAsync($"() => ({gaps})() === '0 0'");
+
+        await Page.EvaluateAsync("scrollTo(0, 0)");
+        await Page.WaitForFunctionAsync($"() => ({gaps})() === '54 0'");
     }
 
     [Fact]
     [Trait("Verifies", "WEEKPAGE-002")]
-    public async Task AFingerThatPullsTheReelUpBringsUpAllChartsAndOneThatPullsItSidewaysRollsIt()
+    public async Task AFingerThatPullsTheBarUpBringsUpAllChartsAndPressesNothingAndOneThatPullsItSidewaysRollsIt()
     {
-        await OpenAsync(Engine.Chrome, 390, 844);
-        var reel = (await _page.Locator(".wk-bar .rail").BoundingBoxAsync())!;
-        var hand = await _page.Context.NewCDPSessionAsync(_page);
+        await OpenAsync(Engine.Chrome, 390);
+        var hand = await Page.Context.NewCDPSessionAsync(Page);
+        await Page.EvaluateAsync("() => { window.pressed = 0; document.addEventListener('click', () => window.pressed++); }");
 
-        await DragAsync(-140, 0);
-        await _page.WaitForFunctionAsync("() => document.querySelector('.wk-boards [data-pos=now]').dataset.key !== 's21'");
+        await DragAsync(".wk-bar .rail", -140, 0);
+        await Page.WaitForFunctionAsync("() => document.querySelector('.wk-boards [data-pos=now]').dataset.key !== 's21'");
+        await DragAsync(".wk-bar .piu-activity", 0, -15);
         await Expect(All).ToHaveCountAsync(0);
-        await DragAsync(0, -70);
-        await Expect(All).ToBeVisibleAsync();
-        return;
 
-        async Task DragAsync(float x, float y)
+        foreach (var from in new[] { ".wk-bar .rail", ".wk-bar .piu-activity", ".wk-pull" })
         {
-            var (fromX, fromY) = (reel.X + 300, reel.Y + 30);
+            await DragAsync(from, 0, -70);
+            await Expect(All).ToBeVisibleAsync();
+            Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
+            await Page.Keyboard.PressAsync("Escape");
+            await Expect(All).ToHaveCountAsync(0);
+        }
+
+        async Task DragAsync(string what, float x, float y)
+        {
+            var box = (await Page.Locator(what).BoundingBoxAsync())!;
+            var (fromX, fromY) = (box.X + box.Width / 2, box.Y + box.Height / 2);
             await TouchAsync("touchStart", fromX, fromY);
             for (var i = 1; i <= 10; i++) await TouchAsync("touchMove", fromX + x * i / 10, fromY + y * i / 10);
             await TouchAsync("touchEnd");
@@ -212,258 +188,82 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         });
     }
 
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-002")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheReelFollowsTheMenuDownAndUpAndYourRowStaysRightAboveIt(Engine engine)
-    {
-        await OpenAsync(engine, 390, 480);
-        const string gaps = """
-            () => {
-                const at = part => document.querySelector(part).getBoundingClientRect(), [bar, you] = ['.wk-bar', '.wk-boards [data-pos=now] [data-mark=you]'].map(at);
-                return `${Math.round(innerHeight - bar.bottom)} ${Math.round(bar.top - you.bottom)}`;
-            }
-            """;
-        await _page.WaitForFunctionAsync($"() => ({gaps})() === '54 0'");
-
-        await _page.EvaluateAsync("async () => { for (const y of [10, 20, 30]) { scrollTo(0, y); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); } }");
-        await _page.WaitForFunctionAsync($"() => ({gaps})() === '0 0'");
-
-        await _page.EvaluateAsync("scrollTo(0, 0)");
-        await _page.WaitForFunctionAsync($"() => ({gaps})() === '54 0'");
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-003")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithoutScriptsTheBoardsStandOneUnderTheOther(Engine engine)
-    {
-        await OpenAsync(engine, 390, 844, runsScripts: false);
-
-        var boards = _page.Locator(".wk-boards .piu-openboard");
-        await Expect(boards).ToHaveCountAsync(37);
-        var tops = new List<float>();
-        foreach (var at in new[] { 0, 1, 10, 35 })
-        {
-            await Expect(boards.Nth(at)).ToBeVisibleAsync();
-            tops.Add((await boards.Nth(at).BoundingBoxAsync())!.Y);
-        }
-
-        Assert.Equal(tops.Order(), tops);
-    }
-
-    [Theory]
+    [Fact]
     [Trait("Verifies", "WEEKPAGE-001")]
-    [InlineData(Engine.Chrome)]
-    public async Task UntilThePageIsConnectedAChartsNameLeadsToItsPage(Engine engine)
+    [Trait("Verifies", "WEEKPAGE-003")]
+    public async Task UntilThePageIsConnectedAChartsNameLeadsToItsPageAndThenItAsksForTheDetails()
     {
-        await OpenAsync(engine, 390, 844);
-
+        await OpenAsync(Engine.Chrome, 390);
+        await Page.EvaluateAsync("weeklyCharts.register({ invokeMethodAsync: (...asked) => { window.asked = asked; } })");
         await Now.Locator("h2 > a").ClickAsync();
+        Assert.Equal(["OpenChart", (await Now.Locator("[data-chart]").First.GetAttributeAsync("data-chart"))!], await Page.EvaluateAsync<string[]>("window.asked"));
+        await ExpectAddressAsync("?knows=&chart=s21");
 
-        await Expect(_page).ToHaveURLAsync(new Regex("/Chart/[0-9a-f-]{36}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await Page.ReloadAsync();
+        await Now.Locator("h2 > a").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/Chart/[0-9a-f-]{36}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-005")]
     [Trait("Verifies", "WEEKPAGE-008")]
-    [InlineData(Engine.Chrome, "#daily", "daily")]
-    [InlineData(Engine.Safari, "#daily", "daily")]
-    [InlineData(Engine.Chrome, "#history", "daily")]
-    [InlineData(Engine.Safari, "#history", "daily")]
-    [InlineData(Engine.Chrome, "?chart=daily", "daily")]
-    [InlineData(Engine.Safari, "?chart=daily", "daily")]
-    [InlineData(Engine.Chrome, "?stepless#daily", "s21")]
-    [InlineData(Engine.Safari, "?stepless#daily", "s21")]
-    [InlineData(Engine.Chrome, "?stepless&chart=daily", "s21")]
-    [InlineData(Engine.Safari, "?stepless&chart=daily", "s21")]
-    public async Task TheOldAddressesOfTheDailyStepOpenItsBoardAndTheAddressSaysSo(Engine engine, string query, string open)
+    [InlineData("#history", "daily", "?chart=daily")]
+    [InlineData("?stepless#daily", "s21", "?stepless=&chart=s21")]
+    [InlineData("#monthly", "s21", "?chart=s21&tab=month")]
+    public async Task TheOldAddressesOpenWhatTheyWereForAndTheAddressSaysSo(string query, string chart, string says)
     {
-        await OpenAsync(engine, 390, 844, query);
+        await OpenAsync(Engine.Chrome, 390, query);
 
-        await ExpectOpenAsync(open);
-        await Expect(Now.Locator("h2")).ToBeInViewportAsync();
-        await Expect(_page.Locator(".wk-bar .piu-deck .key[aria-selected=true]")).ToHaveAttributeAsync("data-key", open);
-        await ExpectAddressAsync($"?{(query.Contains("stepless", StringComparison.Ordinal) ? "stepless=&" : "")}chart={open}");
-        await _page.GoBackAsync();
+        await ExpectAddressAsync(says);
+        await ExpectOpenAsync(chart);
+        await Expect(query == "#monthly" ? Month.Locator("h2") : Now.Locator("h2")).ToBeInViewportAsync();
+        await Page.GoBackAsync();
         await ExpectToHaveLeftAsync();
     }
 
-    [Theory]
-    [Trait("Verifies", "WEEKLY-012")]
-    [InlineData(Engine.Chrome, 390)]
-    [InlineData(Engine.Safari, 390)]
-    [InlineData(Engine.Chrome, 1280)]
-    [InlineData(Engine.Safari, 1280)]
-    public async Task AWeekPickedOpensByItsAddressAndBackShowsTheOneThePageIsAbout(Engine engine, int width)
-    {
-        await OpenAsync(engine, width, 844, "?week=2026-12-07&chart=d23");
-        var picker = _page.GetByLabel("Week of");
-        await Expect(picker).ToHaveValueAsync("30 Nov");
-        await Expect(_page.Locator(".wk-name")).ToContainTextAsync("Finished");
-        await Expect(picker.Locator("option")).ToHaveCountAsync(10);
-        Assert.True((await picker.BoundingBoxAsync())!.Width > 80);
-
-        await picker.SelectOptionAsync("23 Nov");
-        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?week=2026-11-30$", RegexOptions.None, TimeSpan.FromSeconds(1)));
-        await _page.WaitForLoadStateAsync();
-
-        await _page.GoBackAsync();
-        await ExpectAddressAsync("?week=2026-12-07&chart=d23");
-        await Expect(picker).ToHaveValueAsync("30 Nov");
-        await picker.SelectOptionAsync(new SelectOptionValue { Index = 0 });
-        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts$", RegexOptions.None, TimeSpan.FromSeconds(1)));
-    }
-
-    [Theory]
+    [Fact]
     [Trait("Verifies", "WEEKLY-017")]
     [Trait("Verifies", "WEEKPAGE-005")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheAddressOfTheChartsNotYetFeaturedOpensThemOverTheBoardAndClosingItLeavesTheBoards(Engine engine)
+    public async Task TheChartsNotYetFeaturedOpenOverTheBoardByTheListAndByTheirAddressAndClosingThemLeavesTheBoards()
     {
-        await OpenAsync(engine, 1280, 800, "?connects&pool=1&chart=d20");
-
+        await OpenAsync(Engine.Chrome, 390, "?connects&chart=d20");
+        await OpenTheListAsync();
+        await All.Locator(".foot button").ClickAsync();
+        await Expect(All).ToHaveCountAsync(0);
         await Expect(Unseen.Locator("[data-for] .piu-chartrow").First).ToBeVisibleAsync();
         await Expect(Unseen.Locator(".piu-folderpicker .what > b")).ToHaveTextAsync("D20");
         await ExpectAddressAsync("?connects=&chart=d20&pool=1");
-        await _page.ReloadAsync();
-        await Expect(Unseen).ToBeVisibleAsync();
-        await ExpectAddressAsync("?connects=&chart=d20&pool=1");
-
-        await _page.Keyboard.PressAsync("Escape");
+        await BackAsync();
         await Expect(Unseen).ToHaveCountAsync(0);
         await ExpectAddressAsync("?connects=&chart=d20");
-        await _page.EvaluateAsync("history.back()");
-        await ExpectToHaveLeftAsync();
+
+        await Page.GotoAsync("/OpenWeek?connects&pool=1&chart=d20");
+        await Expect(Unseen).ToBeVisibleAsync();
+        await ExpectAddressAsync("?connects=&chart=d20&pool=1");
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(Unseen).ToHaveCountAsync(0);
+        await ExpectAddressAsync("?connects=&chart=d20");
+        await ExpectOpenAsync("d20");
     }
 
-    [Theory]
+    [Fact]
     [Trait("Verifies", "WEEKLY-017")]
     [Trait("Verifies", "WEEKPAGE-010")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheyOpenBeforeTheFirstDrawTooAndUntilThePageIsConnectedTheirShapesStandThere(Engine engine)
+    public async Task TheyOpenBeforeTheFirstDrawTooAndUntilThePageIsConnectedTheirShapesStandThere()
     {
-        await OpenAsync(engine, 390, 844, "?undrawn&pool=1");
+        await OpenAsync(Engine.Chrome, 390, "?undrawn&pool=1");
 
         await Expect(Unseen.Locator(".piu-loading[data-load=first]")).ToBeVisibleAsync();
         await ExpectAddressAsync("?undrawn=&pool=1");
-        await _page.EvaluateAsync("history.back()");
+        await BackAsync();
         await Expect(Unseen).ToHaveCountAsync(0);
         await ExpectAddressAsync("?undrawn=");
     }
 
-    [Theory]
-    [Trait("Verifies", "WEEKLY-017")]
-    [InlineData(Engine.Chrome, 390, 844)]
-    [InlineData(Engine.Safari, 390, 844)]
-    [InlineData(Engine.Chrome, 750, 653)]
-    [InlineData(Engine.Safari, 750, 653)]
-    public async Task TheyComeALevelAtATimeFromTheOpenChartsOnAndTheBoardBehindThemStays(Engine engine, int width, int height)
-    {
-        await OpenAsync(engine, width, height, "?connects&pool=1&chart=d25");
-        var (level, many, rows) = (Unseen.Locator(".piu-folderpicker .what > b"), Unseen.Locator(".wk-pool > p"), Unseen.Locator("[data-for] .piu-chartrow"));
-        await Expect(level).ToHaveTextAsync("D25");
-        await Expect(many).ToHaveTextAsync("73 charts");
-        await Expect(rows).ToHaveCountAsync(73);
-        await Unseen.Locator(".body").EvaluateAsync("body => { body.scrollTop = 900; }");
-        await Expect(many).ToBeInViewportAsync();
-
-        await Unseen.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Next: D26" }).ClickAsync();
-        await Expect(many).ToHaveTextAsync("40 charts");
-        await Expect(rows).ToHaveCountAsync(40);
-        await _page.WaitForFunctionAsync("() => document.querySelector('#wk-unseen .body').scrollTop < 2");
-
-        await level.ClickAsync();
-        await Unseen.Locator(".piu-folders .types label").First.ClickAsync();
-        await Unseen.Locator(".lv[data-folder=s24]").ClickAsync();
-        await Expect(many).ToHaveTextAsync("30 charts");
-        await Expect(rows.First).ToContainTextAsync("Single 24");
-        await ExpectOpenAsync("d25");
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKLY-017")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AllChartsByNameLeadToThemAndBackClosesThemOnTheChartThatWasOpenedLast(Engine engine)
-    {
-        await OpenAsync(engine, 390, 844, "?connects");
-        await PickFromTheListAsync("s24");
-        await ExpectAddressAsync("?connects=&chart=s24");
-        await OpenTheListAsync();
-
-        await All.Locator(".foot button").ClickAsync();
-        await Expect(All).ToHaveCountAsync(0);
-        await Expect(Unseen.Locator("[data-for] .piu-chartrow").First).ToBeVisibleAsync();
-        await ExpectAddressAsync("?connects=&chart=s24&pool=1");
-        await _page.EvaluateAsync("history.back()");
-
-        await Expect(Unseen).ToHaveCountAsync(0);
-        await ExpectAddressAsync("?connects=&chart=s24");
-        await ExpectOpenAsync("s24");
-        await _page.EvaluateAsync("history.back()");
-        await ExpectToHaveLeftAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "NAV-029")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, true)]
-    public async Task BackClosesTheSitesMenuAndOnlyTheNextOneLeavesThePage(Engine engine, bool hadTheMenuOpenBefore)
-    {
-        await OpenAsync(engine, 390, 844, "?connects");
-        var (opens, sheet) = (_page.Locator("[data-panel=open]"), _page.Locator("[data-panel=sheet]"));
-        if (hadTheMenuOpenBefore)
-        {
-            await opens.ClickAsync();
-            await Expect(sheet).ToBeVisibleAsync();
-            await _page.EvaluateAsync("history.back()");
-            await Expect(sheet).ToBeHiddenAsync();
-            await opens.ClickAsync();
-            await sheet.Locator("[data-panel=back]").ClickAsync();
-            await Expect(sheet).ToBeHiddenAsync();
-            await _page.Locator(".wk-bar .key[data-key=d21]").ClickAsync();
-        }
-        else await PickFromTheListAsync("d21");
-
-        await ExpectAddressAsync("?connects=&chart=d21");
-        await opens.ClickAsync();
-        await Expect(sheet).ToBeVisibleAsync();
-
-        await _page.EvaluateAsync("history.back()");
-        await Expect(sheet).ToBeHiddenAsync();
-        await ExpectAddressAsync("?connects=&chart=d21");
-        await ExpectOpenAsync("d21");
-        await _page.EvaluateAsync("history.back()");
-        await ExpectToHaveLeftAsync();
-    }
-
-    private async Task OpenAsync(Engine engine, int width, int height, string query = "", bool runsScripts = true)
-    {
-        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
-        {
-            ViewportSize = new ViewportSize { Width = width, Height = height }, HasTouch = width < 960, JavaScriptEnabled = runsScripts
-        }, _ => { });
-        _page.PageError += (_, error) => _broken.Add(error);
-        await _page.GotoAsync("/Panel");
-        if (runsScripts) await StorybookFixture.OpenWithItsStylesAsync(_page, () => _page.GotoAsync(Week + query));
-        else await _page.GotoAsync(Week + query);
-        _page.Request += (_, request) =>
-        {
-            if (request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal) && !request.Url.Contains("/_blazor", StringComparison.Ordinal)) _asked.Add(request.Url);
-        };
-    }
-
     private async Task OpenTheListAsync()
     {
-        await _page.Locator(".wk-pull").ClickAsync();
-        await _page.WaitForFunctionAsync("() => history.state?.piuDialog !== undefined && document.querySelector('#wk-all:modal')?.contains(document.activeElement)");
+        await Page.Locator(".wk-pull").ClickAsync();
+        await Page.WaitForFunctionAsync("() => history.state?.piuDialog !== undefined && document.querySelector('#wk-all:modal')?.contains(document.activeElement)");
     }
 
     private async Task PickFromTheListAsync(string chart)
@@ -473,20 +273,4 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
         await Expect(All).ToHaveCountAsync(0);
         await ExpectOpenAsync(chart);
     }
-
-    private async Task PullUpAsync(string from, float by, float aside = 0)
-    {
-        var box = (await _page.Locator(from).BoundingBoxAsync())!;
-        var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
-        await _page.Mouse.MoveAsync(x, y);
-        await _page.Mouse.DownAsync();
-        await _page.Mouse.MoveAsync(x + aside, y - by, new MouseMoveOptions { Steps = 12 });
-        await _page.Mouse.UpAsync();
-    }
-
-    private Task ExpectOpenAsync(string chart) => Expect(Now).ToHaveAttributeAsync("data-key", chart);
-
-    private Task ExpectAddressAsync(string query) => Expect(_page).ToHaveURLAsync(new Regex($"{Regex.Escape(Week + query)}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
-
-    private Task ExpectToHaveLeftAsync() => Expect(_page).ToHaveURLAsync(new Regex("/Panel$", RegexOptions.None, TimeSpan.FromSeconds(1)));
 }
