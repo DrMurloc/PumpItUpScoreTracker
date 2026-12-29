@@ -251,7 +251,7 @@ public sealed class ChartRandomizerTests(E2EAppFixture fixture) : IAsyncLifetime
             await Expect(_page.Locator("dialog[open]")).ToHaveCountAsync(0);
         }
 
-        Assert.EndsWith("/ChartRandomizer", _page.Url);
+        await Expect(_page).ToHaveURLAsync(new Regex("/ChartRandomizer$"));
         var cards = await NamesAsync();
         await _page.ReloadAsync();
         await ReadyAsync();
