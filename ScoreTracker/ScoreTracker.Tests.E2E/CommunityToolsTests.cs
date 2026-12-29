@@ -152,7 +152,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await using var line = new Relay(new Uri(fixture.BaseUrl));
         await _browser.DisposeAsync();
-        _browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() });
+        _browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() });
         _page = await _browser.NewPageAsync();
         await OpenAsync(390, 844);
         var pressed = _page.Locator(which);

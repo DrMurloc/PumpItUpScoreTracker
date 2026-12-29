@@ -306,7 +306,7 @@ public sealed class RecapWholeSetTests(E2EAppFixture fixture) : RecapBrowserTest
     [Trait("Verifies", "DECK-016")]
     public async Task WithoutScriptsAll115CanBeReadOneUnderTheOther(int width, int height)
     {
-        await using var browser = await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+        await using var browser = await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions
             { BaseURL = Fixture.BaseUrl, JavaScriptEnabled = false, ViewportSize = new ViewportSize { Width = width, Height = height } });
         var page = await browser.NewPageAsync();
 

@@ -105,7 +105,7 @@ public sealed class RecapScreenTests(E2EAppFixture fixture) : RecapBrowserTestBa
     [Trait("Verifies", "DECK-016")]
     public async Task WithoutScriptsTheLampsTurnIt()
     {
-        await using var browser = await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = Fixture.BaseUrl, JavaScriptEnabled = false });
+        await using var browser = await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = Fixture.BaseUrl, JavaScriptEnabled = false });
         var page = await browser.NewPageAsync();
         await page.GotoAsync(_recap);
 

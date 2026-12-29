@@ -43,7 +43,7 @@ public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
         var old = await fixture.Seed.SeedXXChartAsync("Hi Bi", 18, "Single");
         await SqlAsync($"INSERT scores.BestAttempt (Id, UserId, ChartId, RecordedDate, LetterGrade, IsBroken, Score, MixId) VALUES (NEWID(), {_player}, {old}, SYSDATETIMEOFFSET(), 'S', 0, 990000, {MixIds.For(MixEnum.XX)})");
         _line = new Relay(new Uri(fixture.BaseUrl));
-        _browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _line.Address.ToString(), ViewportSize = new ViewportSize { Width = 1280, Height = 900 } });
+        _browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = _line.Address.ToString(), ViewportSize = new ViewportSize { Width = 1280, Height = 900 } });
         _browser.SetDefaultTimeout(30_000);
         _page = await _browser.NewPageAsync();
         await SignInAsync();

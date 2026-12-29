@@ -121,7 +121,7 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
     public async Task WhileTheConnectionIsLostBackToTheKeyLosesNothing(bool isOnAnotherLine)
     {
         await using var line = new Relay(new Uri(Fixture.BaseUrl));
-        await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        await SignInAsync(await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
         Page.Dialog += (_, question) => _ = question.AcceptAsync();
         await OpenAsync(Keys);
         var key = await MakeAKeyAsync();

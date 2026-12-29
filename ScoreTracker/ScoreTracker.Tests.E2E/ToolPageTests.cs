@@ -52,7 +52,7 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
     public async Task APressOrAStepBackWhileTheConnectionIsLostStillShowsWhatTheAddressSays()
     {
         await using var line = new Relay(new Uri(Fixture.BaseUrl));
-        await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        await SignInAsync(await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
         await OpenAsync(Address);
 
         await Page.LoseTheLineAsync(line);

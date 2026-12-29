@@ -145,7 +145,7 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
     public async Task WhileTheConnectionIsLostThePressOpensNothingAndAsksForNothing()
     {
         await using var line = new Relay(new Uri(Fixture.BaseUrl));
-        await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
+        await SignInAsync(await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() }));
         await StandInForDiscordAsync();
         await GiveItASourceAsync();
         await OpenAsync(Directory);

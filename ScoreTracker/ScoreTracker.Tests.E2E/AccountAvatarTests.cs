@@ -56,7 +56,7 @@ public sealed class AccountAvatarTests(E2EAppFixture fixture) : IAsyncLifetime
         }
 
         _line = new Relay(new Uri(fixture.BaseUrl));
-        _browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = _line.Address.ToString(), ViewportSize = new ViewportSize { Width = 750, Height = 740 } });
+        _browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = _line.Address.ToString(), ViewportSize = new ViewportSize { Width = 750, Height = 740 } });
         _browser.SetDefaultTimeout(60_000);
         await _browser.AddCookiesAsync([new Cookie { Name = "CurrentMix", Value = nameof(MixEnum.Phoenix2), Url = _line.Address.ToString() }]);
         await _browser.RouteAsync($"{Store}**", route =>

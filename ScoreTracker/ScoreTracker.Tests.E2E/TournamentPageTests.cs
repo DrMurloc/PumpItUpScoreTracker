@@ -335,7 +335,7 @@ public sealed class TournamentPageTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         var isTouched = width < 1000;
         var address = (site ?? new Uri(fixture.BaseUrl)).ToString();
-        var browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+        var browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions
         {
             BaseURL = address, HasTouch = isTouched, IsMobile = isTouched, ViewportSize = new ViewportSize { Width = width, Height = height }
         });

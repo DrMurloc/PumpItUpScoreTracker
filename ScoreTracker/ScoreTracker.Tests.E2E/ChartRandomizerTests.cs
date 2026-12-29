@@ -189,7 +189,7 @@ public sealed class ChartRandomizerTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         if (_browser != null) await _browser.DisposeAsync();
         _isTouched = width < 1000;
-        _browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+        _browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions
         {
             BaseURL = fixture.BaseUrl, HasTouch = _isTouched, IsMobile = _isTouched, ViewportSize = new ViewportSize { Width = width, Height = height }
         });

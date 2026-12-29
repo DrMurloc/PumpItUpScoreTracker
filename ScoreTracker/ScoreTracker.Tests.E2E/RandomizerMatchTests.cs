@@ -177,7 +177,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
     private async Task<IPage> OpenAsync(int width, int height, string address, bool isSignedIn = false, string ready = "html[data-rz] .rz-line [data-card]")
     {
         var isTouched = width < 1000;
-        var browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+        var browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions
         {
             BaseURL = fixture.BaseUrl, HasTouch = isTouched, IsMobile = isTouched, ViewportSize = new ViewportSize { Width = width, Height = height }
         });

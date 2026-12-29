@@ -360,7 +360,7 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
     public async Task WithoutScriptsTheSlidesStandFinishedOneUnderTheOther(string language, int width, int height)
     {
         var recap = await ARecap(name: "Somebody Who Typed A Very Long Name In Here");
-        await using var browser = await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+        await using var browser = await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions
             { BaseURL = Fixture.BaseUrl, JavaScriptEnabled = false, ViewportSize = new ViewportSize { Width = width, Height = height } });
         var page = await browser.NewPageAsync();
 

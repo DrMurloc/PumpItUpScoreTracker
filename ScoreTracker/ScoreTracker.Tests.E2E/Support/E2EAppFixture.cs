@@ -46,10 +46,10 @@ public sealed class E2EAppFixture : IAsyncLifetime
     private MsSqlContainer? _sqlContainer;
     private WebApplicationFactory<Program>? _factory;
     private IPlaywright? _playwright;
+    private IBrowser? _chromium;
     private Respawner? _respawner;
 
     public WireMockServer PiuGame { get; private set; } = null!;
-    public IBrowser Browser { get; private set; } = null!;
     public string BaseUrl { get; private set; } = string.Empty;
     public IDbContextFactory<ChartAttemptDbContext> DbContextFactory { get; private set; } = null!;
     public E2ESeedData Seed { get; private set; } = null!;
@@ -115,14 +115,17 @@ public sealed class E2EAppFixture : IAsyncLifetime
                 SchemasToInclude = new[] { "scores" }
             });
         }
+    }
 
+    private async Task<IBrowser> StartChromiumAsync()
+    {
         var exitCode = Microsoft.Playwright.Program.Main(new[] { "install", "chromium" });
         if (exitCode != 0)
             throw new InvalidOperationException($"`playwright install chromium` failed with exit code {exitCode}.");
 
         Assertions.SetDefaultExpectTimeout(OutlastsABusyMachine);
         _playwright = await Playwright.CreateAsync();
-        Browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        return await _playwright.Chromium.LaunchAsync();
     }
 
     private void KeepWithTheCache(IServiceCollection services, string store)
@@ -149,13 +152,20 @@ public sealed class E2EAppFixture : IAsyncLifetime
 
     public async Task<IBrowserContext> NewBrowserContextAsync(MixEnum? pickedMix = null)
     {
-        var context = await Browser.NewContextAsync(new BrowserNewContextOptions { BaseURL = BaseUrl });
+        var context = await NewBrowserContextAsync(new BrowserNewContextOptions());
         if (pickedMix is { } mix)
             await context.AddCookiesAsync(new[]
             {
                 new Cookie { Name = ShellModelFactory.MixCookieName, Value = mix.ToString(), Url = BaseUrl }
             });
         return context;
+    }
+
+    public async Task<IBrowserContext> NewBrowserContextAsync(BrowserNewContextOptions options)
+    {
+        _chromium ??= await StartChromiumAsync();
+        options.BaseURL ??= BaseUrl;
+        return await _chromium.NewContextAsync(options);
     }
 
     public async Task SignInAsync(IPage page, Guid player)
@@ -166,7 +176,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        if (Browser is not null) await Browser.DisposeAsync();
+        if (_chromium is not null) await _chromium.DisposeAsync();
         _playwright?.Dispose();
         if (_factory is not null) await _factory.DisposeAsync();
         _cache.Dispose();

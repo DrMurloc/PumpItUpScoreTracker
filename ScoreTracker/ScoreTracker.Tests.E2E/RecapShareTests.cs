@@ -32,7 +32,7 @@ public sealed class RecapShareTests(E2EAppFixture fixture) : RecapBrowserTestBas
 
     private async Task<string> SharedFromAPhone(string recap, bool isSignedIn)
     {
-        await using var phone = await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+        await using var phone = await Fixture.NewBrowserContextAsync(new BrowserNewContextOptions
         {
             BaseURL = Fixture.BaseUrl, HasTouch = true, IsMobile = true, ViewportSize = new ViewportSize { Width = 390, Height = 844 }
         });
