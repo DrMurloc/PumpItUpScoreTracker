@@ -96,6 +96,18 @@ public sealed class TheDrawTests : RandomizerTestBase
 
     [Fact]
     [Trait("Verifies", "RAND-020")]
+    public async Task ACoOpInTheListOfChartsIsShownByItsPlayers()
+    {
+        Charts.With("Song for two CoOp2");
+        var page = await PageOfAsync("1 type = CoOp");
+
+        await page.Find($"#{ChartsOfABucket.Name}").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = ChartsOfABucket.Name, Open = true });
+
+        Assert.Equal("Co-op, 2 players", page.Find(".rz-levelbars img.piu-bubble").GetAttribute("alt"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-020")]
     public async Task OneOfEachIsThreeCardsAndPressedAgainAnyLevel()
     {
         var page = await PageOfAsync("5 level between S20-S22");
