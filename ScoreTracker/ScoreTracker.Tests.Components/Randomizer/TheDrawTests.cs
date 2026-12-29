@@ -5,8 +5,12 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.TestHelpers;
+using ScoreTracker.Web;
+using ScoreTracker.Web.Components.Pql;
 using ScoreTracker.Web.Components.Randomizer;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace ScoreTracker.Tests.Components.Randomizer;
 
@@ -132,6 +136,32 @@ public sealed class TheDrawTests : RandomizerTestBase
         Assert.Equal("Take “Not passed” out of all 3", page.Find(".rz-offer button").GetAttribute("aria-label"));
         await page.Find(".rz-offer button").ClickAsync(new MouseEventArgs());
         Assert.All(RowsOn(page), row => Assert.DoesNotContain("Not passed", row));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-021")]
+    public async Task AConditionThatIsGoneGoesFromTheOthersWhateverElseTheyAskFor()
+    {
+        var page = await PageOfAsync("2 level = S20 and noteCount <> 5", "2 noteCount <> 5 and level = S21 and songType = 'Arcade'", "2 level = S22");
+
+        await WriteAsync(page, "level = S20");
+        await page.Find(".rz-offer button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["2 cards from S20", "2 cards from S21, Arcade only", "2 cards from S22"], RowsOn(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-020")]
+    public async Task WhatIsKnownOfAFilterGrowsWithItsLettersAndNotWithEachOfItsConditions()
+    {
+        var filter = string.Join(" and ", Enumerable.Range(1, 40).Select(notes => $"noteCount <> {notes}"));
+        var readings = new FilterReadings(Mediator.Object, new PqlWords(Services.GetRequiredService<IStringLocalizer<App>>(), MixEnum.Phoenix2), MixEnum.Phoenix2, null);
+        await readings.OpenAsync();
+
+        var reading = await readings.ReadAsync(filter);
+
+        Assert.Equal(40, reading.Also.Count);
+        Assert.InRange(reading.Also.Sum(asked => asked.ToString().Length), filter.Length, 5 * filter.Length);
     }
 
     [Fact]

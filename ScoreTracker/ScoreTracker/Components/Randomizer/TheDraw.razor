@@ -716,7 +716,7 @@
         foreach (var bucket in others.Select(other => plan.Find(other.Number)).OfType<DrawBucket>())
         {
             var reading = Readings[bucket.Filter];
-            if (gone != null && reading.Also.FirstOrDefault(each => each.Filter == gone.Filter) is { } its) reading = await Readings.ReadAsync(its.Without);
+            if (gone != null && IsAmong(reading.Also, gone)) reading = await Readings.WithoutAsync(bucket.Filter, gone);
             if (fresh != null && !IsAmong(reading.Also, fresh)) reading = await Readings.WithAsync(reading.Filter, fresh.Filter);
             plan = plan.With(bucket.Asking(reading.Filter, reading.Named));
         }
