@@ -7,6 +7,7 @@ namespace ScoreTracker.Tests.Production;
 public sealed class DeployedSite : IAsyncLifetime
 {
     private const int Tries = 3;
+    private const int AShortAnswer = 100;
     private static readonly TimeSpan BetweenTries = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan ARestartTakesAtMost = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan BetweenLooks = TimeSpan.FromSeconds(5);
@@ -67,8 +68,9 @@ public sealed class DeployedSite : IAsyncLifetime
             try
             {
                 var answer = await _http.GetAsync("/health");
-                said = $"{(int)answer.StatusCode} {await answer.Content.ReadAsStringAsync()}";
-                if (answer.IsSuccessStatusCode && JsonDocument.Parse(await answer.Content.ReadAsStringAsync()).RootElement.GetProperty("commit").GetString()!.StartsWith(expected, StringComparison.Ordinal)) return;
+                var words = await answer.Content.ReadAsStringAsync();
+                said = $"{(int)answer.StatusCode} {words[..Math.Min(words.Length, AShortAnswer)]}";
+                if (answer.IsSuccessStatusCode && JsonDocument.Parse(words).RootElement.GetProperty("commit").GetString()!.StartsWith(expected, StringComparison.Ordinal)) return;
             }
             catch (Exception gone) when (gone is HttpRequestException or TaskCanceledException or JsonException)
             {
