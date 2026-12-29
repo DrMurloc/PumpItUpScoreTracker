@@ -530,9 +530,25 @@ internal sealed class PiuGameApi : IPiuGameApi
                         retry + 1, MaxRetries + 1, delay);
                 if (delay > 0) await Task.Delay(delay, cancellationToken);
             }
+            catch (OperationCanceledException e)
+            {
+                throw new HttpRequestException($"{url} didn't answer in time", e);
+            }
     }
 
     private const int MaxRetries = 3;
+    private static readonly TimeSpan LongestWaitForAConnection = TimeSpan.FromSeconds(20);
+
+    private static HttpClient SessionClient(string baseUrl, CookieContainer cookies)
+    {
+        var client = new HttpClient(new SocketsHttpHandler
+        {
+            CookieContainer = cookies,
+            ConnectTimeout = LongestWaitForAConnection
+        });
+        client.DefaultRequestHeaders.Add("origin", baseUrl);
+        return client;
+    }
 
     private static void ThrowIfSsoBounced(HttpResponseMessage response)
     {
@@ -570,12 +586,7 @@ internal sealed class PiuGameApi : IPiuGameApi
     {
         var baseUrl = _urls.BaseUrlFor(mix);
         var cookieContainer = new CookieContainer();
-        var webRequestHandler = new HttpClientHandler
-        {
-            CookieContainer = cookieContainer
-        };
-        var client = new HttpClient(webRequestHandler);
-        client.DefaultRequestHeaders.Add("origin", baseUrl);
+        var client = SessionClient(baseUrl, cookieContainer);
 
         await WithRetries(() => client.GetAsync(baseUrl, cancellationToken), baseUrl, cancellationToken);
 
@@ -606,9 +617,7 @@ internal sealed class PiuGameApi : IPiuGameApi
         var baseUrl = _urls.BaseUrlFor(mix);
         var cookieContainer = new CookieContainer();
         cookieContainer.Add(new Uri(baseUrl), new Cookie("sid", sid));
-        var client = new HttpClient(new HttpClientHandler { CookieContainer = cookieContainer });
-        client.DefaultRequestHeaders.Add("origin", baseUrl);
-        return client;
+        return SessionClient(baseUrl, cookieContainer);
     }
 
     public async Task<PiuGameGetBestScoresResult> GetBestScores(MixEnum mix, HttpClient client, int page,

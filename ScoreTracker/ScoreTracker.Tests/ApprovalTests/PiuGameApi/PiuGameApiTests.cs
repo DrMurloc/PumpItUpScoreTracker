@@ -723,6 +723,21 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-017")]
+    public async Task ASiteThatNeverAnswersFailsLikeOneThatCannotBeReached()
+    {
+        var api = BuildApi("<html></html>");
+        var (client, attempts) = FlakyHttpClientReturning("<html></html>", failures: int.MaxValue,
+            () => new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout",
+                new TimeoutException()));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() =>
+            api.GetSongLeaderboard(MixEnum.Phoenix2, songId: "any", page: 1, CancellationToken.None, client));
+
+        Assert.Equal(4, attempts.Count);
+    }
+
+    [Fact]
     [Trait("Verifies", "CHECK-008")]
     public async Task GetPlayDataReadsPhoenixClearHeadlineAndExactPlateCounts()
     {
