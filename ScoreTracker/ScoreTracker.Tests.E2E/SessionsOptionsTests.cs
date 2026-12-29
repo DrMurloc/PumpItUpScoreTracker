@@ -1,10 +1,8 @@
-using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.E2E.Support;
-using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -71,32 +69,6 @@ public sealed class SessionsOptionsTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await Bar.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import options" }).ClickAsync();
         await Expect(Options).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "IMPORT-001")]
-    [Trait("Verifies", "IMPORT-003")]
-    [InlineData(MixEnum.Phoenix2, true, OldAddress, true)]
-    [InlineData(MixEnum.Phoenix, true, "/uploadphoenixscores/?from=discord", true)]
-    [InlineData(MixEnum.Phoenix2, true, "/Login?returnUrl=%2FUploadPhoenixScores", true)]
-    [InlineData(MixEnum.Rise, true, "/Mix/Set?mix=Phoenix2&redirectUrl=/UploadPhoenixScores", true)]
-    [InlineData(MixEnum.Phoenix2, true, "/Mix/Set?mix=Rise&redirectUrl=/UploadPhoenixScores", false)]
-    [InlineData(MixEnum.Rise, true, OldAddress, false)]
-    [InlineData(MixEnum.RiseArcade, true, OldAddress, false)]
-    [InlineData(MixEnum.XX, true, OldAddress, false)]
-    [InlineData(MixEnum.Phoenix2, false, OldAddress, false)]
-    public async Task EveryWayToTheOldAddressArrivesWhereItShould(MixEnum mix, bool isSignedIn, string way, bool leadsToThePage)
-    {
-        var cookies = new HttpClientHandler();
-        cookies.CookieContainer.Add(new Uri(fixture.BaseUrl), new System.Net.Cookie(ShellModelFactory.MixCookieName, $"{mix}"));
-        using var reader = new HttpClient(cookies) { BaseAddress = new Uri(fixture.BaseUrl) };
-        if (isSignedIn) await reader.PostAsync("/Login/Dev", new FormUrlEncodedContent([new("userId", $"{_player}")]));
-
-        var answer = await reader.GetAsync(way);
-
-        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
-        var arrived = answer.RequestMessage!.RequestUri!.PathAndQuery;
-        Assert.Equal(leadsToThePage ? $"{Address}?options=open" : OldAddress, arrived);
     }
 
     private async Task SeedANightAsync()

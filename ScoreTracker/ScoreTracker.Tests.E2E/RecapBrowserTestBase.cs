@@ -7,22 +7,18 @@ public abstract class RecapBrowserTestBase(E2EAppFixture fixture) : IAsyncLifeti
 {
     protected E2EAppFixture Fixture { get; } = fixture;
     protected IBrowserContext Browser { get; private set; } = null!;
-    protected HttpClient Client { get; private set; } = null!;
     protected IPage Page { get; private set; } = null!;
 
     public async Task InitializeAsync()
     {
         await Fixture.ResetDatabaseAsync();
         await SeedAsync();
-        Client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
-            { BaseAddress = new Uri(Fixture.BaseUrl) };
         Browser = await Fixture.NewBrowserContextAsync();
         Page = await Browser.NewPageAsync();
     }
 
     public async Task DisposeAsync()
     {
-        Client.Dispose();
         await Browser.DisposeAsync();
     }
 
@@ -34,12 +30,6 @@ public abstract class RecapBrowserTestBase(E2EAppFixture fixture) : IAsyncLifeti
         var player = await Fixture.Seed.SeedUserAsync(name, isPublic);
         await Fixture.Seed.SeedRecapAsync(player, deck);
         return $"/Player/{player}/Recap/2026";
-    }
-
-    protected async Task SignInAs(Guid userId)
-    {
-        using var answer = await Client.PostAsync("/Login/Dev",
-            new FormUrlEncodedContent(new Dictionary<string, string> { ["userId"] = userId.ToString() }));
     }
 
     protected Task SignInTheBrowserAs(Guid userId)

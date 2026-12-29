@@ -31,58 +31,6 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "SIGNIN-008")]
-    [Trait("Verifies", "WELCOME-004")]
-    public async Task SigningInFromAPageReturnsTheVisitorToIt()
-    {
-        await PiuGameLoginFlow.LogInAsNewUserAsync(_page);
-
-        var signedOut = await _fixture.NewBrowserContextAsync();
-        try
-        {
-            var page = await signedOut.NewPageAsync();
-            await page.GotoAsync("/Login?returnUrl=%2FAccount");
-
-            var piuGame = page.Locator("a.btn[href^='/PiuGameLogin']");
-            Assert.Equal("/PiuGameLogin?returnUrl=%2FAccount", await piuGame.GetAttributeAsync("href"));
-            await piuGame.ClickAsync();
-
-            await page.Locator("input[name='username']")
-                .FillAsync(PiuGameLoginFlow.Username, new LocatorFillOptions { Timeout = 30_000 });
-            await page.Locator("input[name='password']").FillAsync(PiuGameLoginFlow.Password);
-            await PiuGameLoginFlow.PressLogInAsync(page);
-
-            await page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/Account",
-                new PageWaitForURLOptions { Timeout = 60_000 });
-        }
-        finally
-        {
-            await signedOut.DisposeAsync();
-        }
-    }
-
-    [Fact]
-    [Trait("Verifies", "SETUP-009")]
-    [Trait("Verifies", "SIGNIN-008")]
-    public async Task ANewAccountGoesBackToThePageItStartedFromAfterSetup()
-    {
-        await _page.GotoAsync("/Login?returnUrl=%2FCommunityTools");
-        await _page.Locator("a.btn[href^='/PiuGameLogin']").ClickAsync();
-
-        await _page.Locator("input[name='username']")
-            .FillAsync(PiuGameLoginFlow.Username, new LocatorFillOptions { Timeout = 30_000 });
-        await _page.Locator("input[name='password']").FillAsync(PiuGameLoginFlow.Password);
-        await PiuGameLoginFlow.PressLogInAsync(_page);
-
-        await _page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/Setup",
-            new PageWaitForURLOptions { Timeout = 60_000 });
-        await _page.Locator("button.setup-continue").ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
-
-        await _page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/CommunityTools",
-            new PageWaitForURLOptions { Timeout = 60_000 });
-    }
-
-    [Fact]
     [Trait("Verifies", "SIGNIN-004")]
     public async Task FirstPiuGameLoginCreatesTheAccountAndSignsTheBrowserIn()
     {

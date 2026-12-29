@@ -1,7 +1,7 @@
 using System.Net;
 using ScoreTracker.Tests.E2E.Support;
 
-namespace ScoreTracker.Tests.E2E;
+namespace ScoreTracker.Tests.E2E.Http;
 
 [Collection("E2E")]
 public sealed class CultureResolutionTests : IAsyncLifetime

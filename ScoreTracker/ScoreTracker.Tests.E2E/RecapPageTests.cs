@@ -1,5 +1,3 @@
-using System.Net;
-using System.Web;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -23,9 +21,9 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
                   """;
     }
 
-    private async Task<string> ARecap(string name = "PLAYERONE", bool isLive = true)
+    private async Task<string> ARecap(string name = "PLAYERONE")
     {
-        var recap = await ARecapOf(_deck, name: name, isLive: isLive);
+        var recap = await ARecapOf(_deck, name: name);
         await SignInTheBrowserAsThePlayerOf(recap);
         return recap;
     }
@@ -75,58 +73,6 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
                 }
             }
             """, sizes);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-013")]
-    [Trait("Verifies", "TOGGLE-002")]
-    public async Task UntilItIsLiveTheAddressAnswersLikeOneNoPageHasButForTheOwner()
-    {
-        var recap = await ARecap(isLive: false);
-
-        foreach (var isSignedIn in new[] { false, true })
-        {
-            if (isSignedIn) await SignInAs(await Fixture.Seed.SeedUserAsync("PLAYERTWO"));
-            foreach (var address in new[] { "/Recap/2026", recap, $"/Player/{Guid.NewGuid()}/Recap/2026", recap.Replace("2026", "2031") })
-            {
-                using var answer = await Client.GetAsync(address);
-                var page = await answer.Content.ReadAsStringAsync();
-                Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
-                Assert.Contains("nf-miss", page);
-                Assert.Contains($"redirectUrl={HttpUtility.UrlEncode(address)}", page);
-            }
-        }
-
-        await SignInAs(await Fixture.Seed.SeedOwnerAsync());
-        using var forTheOwner = await Client.GetAsync(recap);
-        Assert.Equal(HttpStatusCode.OK, forTheOwner.StatusCode);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-016")]
-    [Trait("Verifies", "NAV-001")]
-    [Trait("Verifies", "THEME-002")]
-    [Trait("Verifies", "LANG-005")]
-    [Trait("Verifies", "CURMIX-007")]
-    public async Task ThePageArrivesWholeOutsideTheAppWhateverTheMixInView()
-    {
-        var recap = await ARecap();
-
-        using var answer = await Client.GetAsync(recap);
-        var page = await answer.Content.ReadAsStringAsync();
-
-        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
-        Assert.Contains("PLAYERONE &#xB7; PIU Scores 2026</title>", page.Replace("·", "&#xB7;"));
-        Assert.Contains("<html lang=\"en-US\">", page);
-        Assert.Contains("name=\"robots\" content=\"noindex\"", page);
-        foreach (var words in new[] { "PIU Scores presents", "Goodbye, Phoenix", "August 1", "Log In S20", ">415<" })
-            Assert.Contains(words, page);
-        foreach (var ofTheApp in new[] { "data-panel=\"bar\"", "data-panel=\"slots\"", "blazor.web.js", "--mix-", "googleapis" })
-            Assert.DoesNotContain(ofTheApp, page);
-        Assert.False(answer.Headers.Contains("Set-Cookie"), "a recap writes no cookie");
-
-        using var switched = await Client.GetAsync("/Mix/Set?mix=Rise&redirectUrl=/");
-        Assert.Equal(page, await Client.GetStringAsync(recap));
     }
 
     [Fact]

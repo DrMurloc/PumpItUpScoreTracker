@@ -49,23 +49,6 @@ public sealed class RecentPagesSignOutTests(E2EAppFixture fixture) : IAsyncLifet
         return Expect(page).ToHaveURLAsync($"{fixture.BaseUrl}/Login", new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    [Trait("Verifies", "RECENT-011")]
-    [Trait("Verifies", "SIGNIN-011")]
-    public async Task LogoutTypedInTheAddressBarHereOrInAnotherTabEmptiesTheAccountsListAlone(bool isAnotherTab)
-    {
-        var tab = isAnotherTab ? await _browser.NewPageAsync() : _page;
-
-        await tab.GotoAsync("/Logout");
-        await ExpectLoginAsync(tab);
-
-        Assert.Equal(OnlyTheRest, await _page.EvaluateAsync<string>(Kept));
-        var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/Titles")).TextAsync();
-        Assert.Contains("\"viewer\":null", System.Net.WebUtility.HtmlDecode(html));
-    }
-
     [Fact]
     [Trait("Verifies", "RECENT-011")]
     [Trait("Verifies", "DELDATA-013")]

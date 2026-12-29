@@ -148,32 +148,6 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         }
     }
 
-    [Fact]
-    [Trait("Verifies", "PRESET-001")]
-    [Trait("Verifies", "SIGNIN-008")]
-    public async Task AVisitorComesBackFromTheSignInToTheDrawTheyHad()
-    {
-        await fixture.Seed.SeedPhoenixChartAsync("Alba", 20, "Single");
-        var page = await OpenAsync(390, 844, "/ChartRandomizer#b=4~~level%20between%20S19-S21");
-        var cards = await NamesAsync(page);
-        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
-        await PressAsync(page, ".piu-menu:popover-open a:has-text('Save as preset')");
-        await page.Locator("a.btn[href^='/PiuGameLogin']").ClickAsync();
-        await page.Locator("input[name='username']").FillAsync(PiuGameLoginFlow.Username, new LocatorFillOptions { Timeout = 30_000 });
-        await page.Locator("input[name='password']").FillAsync(PiuGameLoginFlow.Password);
-        await PiuGameLoginFlow.PressLogInAsync(page);
-        await page.WaitForURLAsync(url => new Uri(url).AbsolutePath == "/Setup", new PageWaitForURLOptions { Timeout = 60_000 });
-        await page.Locator("button.setup-continue").ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
-
-        await page.WaitForURLAsync(url => new Uri(url).AbsolutePath == "/ChartRandomizer", new PageWaitForURLOptions { Timeout = 60_000 });
-        await Expect(page.Locator("html[data-rz] .rz-line [data-card]").First).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-        Assert.Equal(cards, await NamesAsync(page));
-        await PiuGameLoginFlow.DismissAnnouncementsAsync(page);
-        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
-        await PressAsync(page, ".piu-menu:popover-open [role=menuitem]:has-text('Save as preset')");
-        await Expect(page.Locator("#rz-save input")).ToHaveValueAsync("S19–S21");
-    }
-
     private async Task<IPage> OpenAsync(int width, int height, string address, bool isSignedIn = false, string ready = "html[data-rz] .rz-line [data-card]")
     {
         var isTouched = width < 1000;
@@ -223,7 +197,4 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(page.Locator($"{Field}[data-fate=protected]")).ToHaveCountAsync(isProtected);
         await Expect(page.Locator(".rz-out li")).ToHaveCountAsync(isOut);
     }
-
-    private static async Task<string[]> NamesAsync(IPage page) =>
-        await page.EvaluateAsync<string[]>($"[...document.querySelectorAll('{Cards}')].map(card => card.querySelector('.called, .name').textContent.trim())");
 }

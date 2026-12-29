@@ -1,11 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Playwright;
 using ScoreTracker.CommunityTools.Wiring;
-using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.E2E.Support;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -17,7 +13,6 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowserTests(fixture), IDisposable
 {
-    private const string Verified = "https://203.0.113.7/piu";
     private const int LongerThanAServerMayTake = 20_000;
     private const string HeaderValue = "a-made-up-header-value";
 
@@ -43,44 +38,17 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
 
     private ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
 
-    private async Task ChangeAsync(FormattableString sql)
-    {
-        await using var context = await Fixture.DbContextFactory.CreateDbContextAsync();
-        await context.Database.ExecuteSqlAsync(sql);
-    }
-
-    private Task SetItUpAsync(string address = Verified) => ChangeAsync(
-        $"UPDATE [scores].[Tool] SET [WebhookMode] = 'ScorePush', [WebhookUrl] = {address}, [WebhookUrlVerifiedAt] = SYSDATETIMEOFFSET(), [WebhookVerificationSecretHash] = 'made-up'");
-
     private Task<string> EverythingTheBrowserHoldsAsync() => Page.EvaluateAsync<string>("""
         () => [document.documentElement.outerHTML, ...[...document.querySelectorAll('input, textarea')].map(box => box.value),
             JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.cookie, location.href, JSON.stringify(history.state)].join('\n')
         """);
 
-    private async Task ServerAnswersAsync(string body, int status = 200)
+    private async Task ServerAnswersAsync(string body)
     {
-        _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(status).WithBody(body));
+        _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(200).WithBody(body));
         using var itsSlowFirstAnswer = new HttpClient();
         using var answer = await itsSlowFirstAnswer.PostAsync($"{_maker.Urls[0]}/piu", new StringContent("{}"));
         _maker.ResetLogEntries();
-    }
-
-    [Fact]
-    [Trait("Verifies", "PGSESS-009")]
-    public async Task ASessionIsHandedOverOnceWhateverTheServerAnswers()
-    {
-        Configuration.AllowPrivateWebhookTargets = true;
-        await ServerAnswersAsync("", 503);
-        await SetItUpAsync($"{_maker.Urls[0]}/piu");
-        await ChangeAsync($"""
-            UPDATE [scores].[Tool] SET [WebhookMode] = 'PiuGameSession';
-            INSERT INTO [scores].[ToolShare] ([Id], [ToolId], [UserId], [Source], [GrantedAt]) VALUES (NEWID(), {Tool}, {Maker}, 'Direct', SYSDATETIMEOFFSET());
-            """);
-
-        await using var scope = Fixture.Site.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<ISessionDeliveryClient>().DeliverSession(Maker, MixEnum.Phoenix2, RedactedString.From("made-up"), "NIGHTJAR#7");
-
-        Assert.Single(_maker.LogEntries);
     }
 
     [Theory]

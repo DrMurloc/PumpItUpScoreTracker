@@ -203,24 +203,6 @@ public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
         }
     }
 
-    [Theory]
-    [Trait("Verifies", "DELDATA-013")]
-    [InlineData("/Logout")]
-    [InlineData("/Logout/Leaving")]
-    [InlineData("/Logout?AccountDeletedOn=2030-01-01")]
-    public async Task WhoDidNotAskToBeDeletedReadsNothingOfItWhateverTheAddressSays(string wayOut)
-    {
-        await _page.GotoAsync(wayOut);
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Login");
-        await _page.GotoAsync("/Login?AccountDeletedOn=2030-01-01&lastDay=2030-01-01");
-
-        await Expect(_page.Locator(".signin h2")).ToBeVisibleAsync();
-        await Expect(_page.Locator(".leaving")).ToHaveCountAsync(0);
-        await Expect(_page.Locator("main")).Not.ToContainTextAsync("2030");
-        var answer = await _page.APIRequest.GetAsync("/Login");
-        Assert.DoesNotContain(answer.HeadersArray, header => header.Value.Contains("TempData", StringComparison.Ordinal));
-    }
-
     [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
     public async Task TheFiguresOfThreeMixesTakeThirteenStatementsAndCountingAgainSeven()

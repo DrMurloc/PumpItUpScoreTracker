@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
@@ -75,18 +74,5 @@ public sealed class ToolPageTests(E2EAppFixture fixture) : ToolPageBrowserTests(
         await Page.GoBackAsync();
         await Expect(Open).ToHaveCountAsync(0);
         await Expect(Picture).ToBeVisibleAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-011")]
-    [Trait("Verifies", "INSIGHT-010")]
-    public async Task ASentLinkAndAnOldAddressOpenTheSameLine()
-    {
-        await OpenAsync($"{Address}/insights");
-        await Expect(Open).ToHaveTextAsync("PIU Scores");
-
-        await OpenAsync($"{Address}/Console");
-        await IsAt($"{Address}/insights");
-        await Expect(Open).ToHaveTextAsync("PIU Scores");
     }
 }

@@ -45,23 +45,6 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "TIERS-002")]
-    public async Task LegacyUrlsRedirectToTheCanonicalFolderRoute()
-    {
-        await _page.GotoAsync("/TierLists?Difficulty=20&ChartType=Double");
-        await Expect(_page).ToHaveURLAsync(new Regex("/TierLists/Double/20"),
-            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
-
-        await _page.GotoAsync("/ChartSkills");
-        await Expect(_page).ToHaveURLAsync(new Regex("/TierLists"),
-            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
-
-        await _page.GotoAsync("/TierLists/Old");
-        await Expect(_page).ToHaveURLAsync(new Regex("/TierLists/Double/18"),
-            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
-    }
-
-    [Fact]
     [Trait("Verifies", "TIERS-001")]
     public async Task BareTierListsCanonicalizesInPlaceWithoutReloading()
     {

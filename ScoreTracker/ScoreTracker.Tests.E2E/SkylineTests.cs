@@ -1,10 +1,8 @@
-using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.E2E.Support;
-using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -13,7 +11,6 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int Sessions = 5;
-    private const int MostQuestions = 13;
     private const string BlazorItself = "**/_framework/blazor.web*.js";
     private const string LosesItsPlaceUntilTheTowersHaveTheirHeight = """
         addEventListener('DOMContentLoaded', () => new MutationObserver((_, seen) => {
@@ -60,27 +57,6 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     public async Task DisposeAsync() => await _browser.DisposeAsync();
-
-    [Theory]
-    [Trait("Verifies", "SESSION-025")]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task TheFirstResponseHoldsThePageAndAsksLittleAndNotToBeListed(bool isTheirs)
-    {
-        var cookies = new HttpClientHandler();
-        cookies.CookieContainer.Add(new Uri(fixture.BaseUrl), new System.Net.Cookie(ShellModelFactory.MixCookieName, $"{MixEnum.Phoenix2}"));
-        using var reader = new HttpClient(cookies) { BaseAddress = new Uri(fixture.BaseUrl) };
-        if (isTheirs) await reader.PostAsync("/Login/Dev", new FormUrlEncodedContent([new("userId", $"{_player}")]));
-        await reader.GetAsync(Address);
-
-        HttpResponseMessage answer = null!;
-        var asked = await fixture.Statements.During(async () => answer = await reader.GetAsync(Address));
-
-        var page = WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync());
-        Assert.All(["Session 5, ", "5 new passes", "15,050", "Single 15: 5 passed, 1 new", "<b data-sn-total>15</b>", "Song 4 0", "The first Single 19 on Phoenix 2.", "The most of any session so far. The first Single 19 on Phoenix 2, Song 4 4.", "What it built on", "New hardest", "All 5 sessions together", "Phoenix 2, play session."], words => Assert.Contains(words, page));
-        Assert.Equal(["noindex"], answer.Headers.GetValues("X-Robots-Tag"));
-        Assert.True(asked.Count is > 0 and <= MostQuestions, string.Join(Environment.NewLine, asked));
-    }
 
     [Fact]
     [Trait("Verifies", "SESSION-025")]

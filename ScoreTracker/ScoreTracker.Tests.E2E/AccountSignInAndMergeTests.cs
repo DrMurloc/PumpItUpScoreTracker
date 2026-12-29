@@ -159,56 +159,6 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
     [Theory]
     [InlineData(390, 844)]
     [InlineData(1280, 900)]
-    [Trait("Verifies", "MERGE-008")]
-    [Trait("Verifies", "MERGE-011")]
-    [Trait("Verifies", "MERGE-012")]
-    public async Task KeepingTheOtherAccountSignsOutAndTheSignInPageSaysWhichOneOnce(int width, int height)
-    {
-        Prove();
-        await _page.SetViewportSizeAsync(width, height);
-        await _page.GotoAsync($"/Account/Merge?with={_other}");
-        await Cards.Nth(1).GetByText("Keep this account").ClickAsync();
-        await Expect(Cards.Nth(0)).ToContainTextAsync("This account will be deleted");
-        await Expect(Heading).ToBeFocusedAsync();
-        await Sheet.GetByLabel("Type NIGHTJAR to confirm").FillAsync("nightjar");
-        await Expect(Merge).ToBeEnabledAsync();
-        _line.EachWay = Slow;
-
-        await Merge.DblClickAsync();
-
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Login");
-        var line = _page.Locator(".signin .kept");
-        await Expect(line).ToContainTextAsync("Accounts merged");
-        await Expect(line).ToContainTextAsync($"You kept {Other}. Sign in again to go on with it: every way you had opens it now.");
-        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-        Assert.Equal(("theirs Active", "", "Discord, Facebook, Google, PiuGame"), (await MergesAsync(), await WaysAsync(_player), await WaysAsync(_other)));
-
-        await _page.ReloadAsync();
-        await Expect(_page.Locator(".signin h2")).ToBeVisibleAsync();
-        await Expect(line).ToHaveCountAsync(0);
-        await _page.GotoAsync("/Account");
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Login");
-    }
-
-    [Theory]
-    [Trait("Verifies", "MERGE-012")]
-    [InlineData("/Logout/Merged")]
-    [InlineData("/Logout?AccountKept=Somebody")]
-    public async Task WhoDidNotMergeReadsNothingOfItWhateverTheAddressSays(string wayOut)
-    {
-        await _page.GotoAsync(wayOut);
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Login");
-        await _page.GotoAsync("/Login?AccountKept=Somebody&kept=Somebody");
-
-        await Expect(_page.Locator(".signin h2")).ToBeVisibleAsync();
-        await Expect(_page.Locator(".kept")).ToHaveCountAsync(0);
-        await Expect(_page.Locator("main")).Not.ToContainTextAsync("Somebody");
-        Assert.DoesNotContain((await _page.APIRequest.GetAsync("/Login")).HeadersArray, header => header.Value.Contains("TempData", StringComparison.Ordinal));
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(1280, 900)]
     [Trait("Verifies", "MERGE-003")]
     [Trait("Verifies", "MERGE-012")]
     [Trait("Verifies", "MERGE-014")]

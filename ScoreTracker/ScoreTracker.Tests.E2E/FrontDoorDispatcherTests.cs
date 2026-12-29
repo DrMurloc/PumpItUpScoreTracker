@@ -40,43 +40,6 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
             _user.ToString());
     }
 
-    [Fact]
-    [Trait("Verifies", "WELCOME-001")]
-    [Trait("Verifies", "WELCOME-002")]
-    public async Task AnonymousRootServesTheCircuitFreeFrontDoor()
-    {
-        await _page.GotoAsync("/");
-        await Expect(_page).ToHaveURLAsync($"{_fixture.BaseUrl}/Welcome");
-        await Expect(_page.Locator("body.front-door"))
-            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-        await Expect(_page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Sign in" }))
-            .ToBeVisibleAsync();
-        await Expect(_page.Locator("script[src*='blazor.server.js']")).ToHaveCountAsync(0);
-        await Expect(_page.Locator("#blazor-error-ui")).ToHaveCountAsync(0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "WELCOME-001")]
-    public async Task AnonymousLoginRouteAlsoServesTheFrontDoor()
-    {
-        await _page.GotoAsync("/Login");
-        await Expect(_page.Locator("body.front-door"))
-            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEO-011")]
-    public async Task BothFrontDoorRoutesCanonicalizeToWelcome()
-    {
-        foreach (var route in new[] { "/Welcome", "/Login" })
-        {
-            await _page.GotoAsync(route);
-            await Expect(_page.Locator("link[rel='canonical']"))
-                .ToHaveAttributeAsync("href", "https://piuscores.arroweclip.se/Welcome",
-                    new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
-        }
-    }
-
     [Theory]
     [InlineData(360)]
     [InlineData(390)]

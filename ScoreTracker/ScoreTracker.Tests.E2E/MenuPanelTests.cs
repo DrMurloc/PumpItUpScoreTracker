@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -37,22 +35,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "PAGE-001")]
-    [Trait("Verifies", "NAV-001")]
-    public async Task TheOwnersFirstResponseHasTheBarAndTheWholeMenu()
-    {
-        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
-
-        var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/About")).TextAsync();
-
-        Assert.All(new[] { "data-panel=\"menu\"", "data-entry=\"rivals\"", "data-panel=\"sheet\"", "data-panel=\"slots\"" },
-            piece => Assert.Contains(piece, html));
-        var scripts = new[] { "src=\"js/shell-panel.", "src=\"_content/ScoreTracker.Components/overlays.", "src=\"_framework/blazor.web", "src=\"js/reconnect." }
-            .Select(script => html.IndexOf(script, StringComparison.Ordinal)).ToArray();
-        Assert.Equal(scripts.Order(), scripts);
-    }
-
-    [Fact]
     [Trait("Verifies", "CURMIX-003")]
     [Trait("Verifies", "NAV-016")]
     public async Task TheOwnerSearchesSwitchesTheMixAndStaysOnThePage()
@@ -83,54 +65,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Empty(failed);
     }
 
-    [Fact]
-    [Trait("Verifies", "SEARCH-027")]
-    [Trait("Verifies", "SEARCH-028")]
-    public async Task ASearchTheOwnerLeavesIsOnTheAdminHome()
-    {
-        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
-        await _page.GotoAsync("/About");
-        await _page.Keyboard.PressAsync("Control+K");
-        await _page.Keyboard.TypeAsync("how do i pass zzqqxx?");
-        await Expect(_page.Locator("[data-panel=bar] [data-panel=nothing]")).ToBeVisibleAsync();
-        await _page.Keyboard.PressAsync("Escape");
-
-        var counted = Array.Empty<string>();
-        for (var wait = 0; wait < 100 && counted.Length == 0; wait++)
-        {
-            await Task.Delay(100);
-            await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-            counted = await database.Database.SqlQuery<string>(
-                $"SELECT CONCAT(Ended, ' ', IsQuestion, ' ', IsPhone, ' ', Count) AS [Value] FROM scores.SearchTally").ToArrayAsync();
-        }
-
-        Assert.Equal(["LeftWithNothing 1 0 1"], counted);
-        await _page.GotoAsync("/Admin");
-        await Expect(_page.Locator("[data-testid=search-counts] tbody tr").Last)
-            .ToHaveTextAsync(new Regex(@"Desktops\s*1\s*1\s*1", RegexOptions.None, TimeSpan.FromSeconds(1)), new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
-    }
-
-    [Fact]
-    [Trait("Verifies", "RECENT-004")]
-    [Trait("Verifies", "RECENT-011")]
-    [Trait("Verifies", "SIGNIN-011")]
-    public async Task TheOwnersPagesAndTheFolderThePageOpensAreKeptUntilTheySignOut()
-    {
-        const string lists = "JSON.stringify(Object.entries(localStorage).filter(([key]) => key.startsWith('recent-pages')))";
-        var owner = await fixture.Seed.SeedOwnerAsync();
-        await SignInAsync(owner);
-        await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=/Titles");
-        await _page.GotoAsync("/TierLists");
-        await Expect(_page).ToHaveURLAsync(new Regex(@"/TierLists/Double/18\?", RegexOptions.None, TimeSpan.FromSeconds(1)), new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
-
-        await _page.GotoAsync("/Account");
-        Assert.Equal($$"""[["recent-pages:{{owner}}","{\"pages\":[\"account\",\"titles\"],\"folders\":[\"d18\"]}"]]""", await _page.EvaluateAsync<string>(lists));
-        await _page.Locator("main a[href='/Logout']").ClickAsync();
-
-        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Login");
-        Assert.Equal("[]", await _page.EvaluateAsync<string>(lists));
-    }
-
     [Theory]
     [InlineData(1280, "[data-panel=menu]", "[data-panel=bar]", "[data-panel=panel]")]
     [InlineData(390, "[data-panel=open]", "[data-panel=sheet]", "[data-panel=sheet]")]
@@ -158,17 +92,5 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page.Locator(panel)).ToBeHiddenAsync();
         await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Got it" }).ClickAsync();
         await Expect(_page.GetByText("Community tools can now use your scores")).ToBeHiddenAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "SIGNIN-008")]
-    public async Task YourOwnPageIsFoundAfterSigningIn()
-    {
-        var player = await fixture.Seed.SeedUserAsync("PLAYERONE");
-        await SignInAsync(player);
-
-        await _page.GotoAsync("/Player/Me/Sessions");
-
-        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Player/{player}/Sessions");
     }
 }

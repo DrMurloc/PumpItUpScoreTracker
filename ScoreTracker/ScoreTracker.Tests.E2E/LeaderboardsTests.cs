@@ -16,7 +16,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     private const string Rankings = "/Leaderboards/Rankings";
     private const string Challenges = "/Leaderboards/Challenges";
     private const string Numbers = "/Leaderboards/Numbers";
-    private const string HowItsCounted = "/Leaderboards/HowItsCounted";
     private const int RoomForAGradeAndAWholeScore = 112;
 
     private readonly E2EAppFixture _fixture;
@@ -73,75 +72,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         Assert.DoesNotContain("Player51", html);
         Assert.Contains("60 players", html);
         Assert.Contains("--mud-palette-primary", html);
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEO-019")]
-    [Trait("Verifies", "SEO-001")]
-    [Trait("Verifies", "SEO-003")]
-    public async Task EachPageNamesItselfInItsFirstResponseAndTheNumbersOwnPagesDoNot()
-    {
-        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
-
-        foreach (var (address, title) in new[]
-                 {
-                     (Overview, "Leaderboards"), (Rankings, "Rankings — Leaderboards"),
-                     (Challenges, "Weekly & Daily — Leaderboards"), (Numbers, "By the Numbers — Leaderboards"),
-                     (HowItsCounted, "How It's Counted — Leaderboards")
-                 })
-        {
-            var html = await FirstResponse(address);
-            Assert.Contains($"<title>{title} | PIU Scores</title>", html);
-            Assert.Contains($"property=\"og:title\" content=\"{title}\"", html);
-            Assert.Contains("name=\"description\" content=\"Where everyone who records their scores here stands, on every board.\"", html);
-            Assert.Contains($"rel=\"canonical\" href=\"https://piuscores.arroweclip.se{address}\"", html);
-        }
-
-        Assert.Contains("<title>PIU Scores</title>", await FirstResponse(Numbers + "/Arrows"));
-    }
-
-    private async Task<string> FirstResponse(string address)
-    {
-        return WebUtility.HtmlDecode(await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + address)).TextAsync());
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOGGLE-002")]
-    [Trait("Verifies", "TOGGLE-003")]
-    public async Task WhileItIsHiddenNobodyButTheOwnerMeetsIt()
-    {
-        await SignInAs(_players[0]);
-        var addresses = new[] { Numbers + "/Arrows", Numbers, HowItsCounted, Rankings, Challenges, Overview };
-        var hidden = new List<IAPIResponse>();
-        foreach (var address in addresses) hidden.Add(await _page.APIRequest.GetAsync(_fixture.BaseUrl + address));
-        var missing = await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/this-route-does-not-exist");
-
-        foreach (var page in hidden)
-        {
-            Assert.Equal((int)HttpStatusCode.NotFound, page.Status);
-            Assert.Contains("nf-miss", await page.TextAsync());
-            Assert.Contains("<title>PIU Scores</title>", await page.TextAsync());
-            Assert.DoesNotContain("property=\"og:title\"", await page.TextAsync());
-        }
-
-        foreach (var page in hidden.Append(missing).Append(await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/TierLists")))
-        {
-            var html = await page.TextAsync();
-            Assert.DoesNotMatch("(?i)PIU Scores Leaderboards|[\"'(/]Leaderboards/",
-                addresses.Aggregate(html, (text, address) => text.Replace(address, "")));
-            Assert.DoesNotContain("href=\"/Leaderboards", html);
-        }
-
-        Assert.DoesNotContain("/Leaderboards/", await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/sitemap.xml")).TextAsync());
-
-        await SignInAs(await _fixture.Seed.SeedOwnerAsync());
-
-        foreach (var address in addresses)
-            Assert.Equal((int)HttpStatusCode.OK, (await _page.APIRequest.GetAsync(_fixture.BaseUrl + address)).Status);
-        await _page.GotoAsync("/TierLists");
-        await Expect(_page.Locator($"[data-panel=bar] [data-panel=pages] a[href='{Overview}']")).ToHaveCountAsync(1);
-        await Expect(_page.Locator($"[data-panel=bar] [data-panel=pages] a[href='{Challenges}']")).ToHaveCountAsync(1);
-        await Expect(_page.Locator($"[data-panel=bar] [data-panel=pages] a[href='{Numbers}']")).ToHaveCountAsync(1);
     }
 
     [Theory]

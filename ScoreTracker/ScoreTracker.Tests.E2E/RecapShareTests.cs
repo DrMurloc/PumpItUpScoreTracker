@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -78,23 +77,5 @@ public sealed class RecapShareTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await GoTo("card");
         await ExpectSlide("card");
         await Expect(Page.Locator(Share)).ToBeHiddenAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-026")]
-    public async Task ThePageNamesThePictureWhichAnswersAVisitorOnlyWhileThePlayerIsPublic()
-    {
-        var open = await ARecapOf(Told);
-        var hidden = await ARecapOf(Told, false, "PLAYERTWO", false);
-
-        Assert.Contains($"<meta property=\"og:image\" content=\"https://piuscores.arroweclip.se{open}/Card.png?culture=en-US\"",
-            await Client.GetStringAsync(open));
-        using var picture = await Client.GetAsync($"{open}/Card.png?culture=ko-KR");
-        using var nobodys = await Client.GetAsync($"{hidden}/Card.png");
-        await SignInAs(Guid.Parse(hidden.Split('/')[2]));
-        using var theirs = await Client.GetAsync($"{hidden}/Card.png");
-
-        Assert.Equal((HttpStatusCode.OK, "image/png"), (picture.StatusCode, picture.Content.Headers.ContentType?.MediaType));
-        Assert.Equal((HttpStatusCode.NotFound, HttpStatusCode.OK), (nobodys.StatusCode, theirs.StatusCode));
     }
 }

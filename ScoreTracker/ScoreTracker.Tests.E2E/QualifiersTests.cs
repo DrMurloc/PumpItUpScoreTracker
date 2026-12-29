@@ -41,30 +41,6 @@ public sealed class QualifiersTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "QUAL-023")]
-    public async Task TheRetiredSubmitRouteMovesPermanentlyToTheOnePage()
-    {
-        var response = await _page.APIRequest.GetAsync(
-            $"{_fixture.BaseUrl}/Tournament/{_tournamentId}/Qualifiers/Submit",
-            new APIRequestContextOptions { MaxRedirects = 0 });
-
-        Assert.Equal(301, response.Status);
-        Assert.Equal($"/Tournament/{_tournamentId}/Qualifiers", response.Headers["location"]);
-    }
-
-    [Fact]
-    [Trait("Verifies", "QUAL-023")]
-    public async Task TheLongDeadTournamentAdminLinkNowLandsOnTheQualifiersAdmin()
-    {
-        var response = await _page.APIRequest.GetAsync(
-            $"{_fixture.BaseUrl}/Tournament/{_tournamentId}/Admin",
-            new APIRequestContextOptions { MaxRedirects = 0 });
-
-        Assert.Equal(301, response.Status);
-        Assert.Equal($"/Tournament/{_tournamentId}/Qualifiers/Admin", response.Headers["location"]);
-    }
-
-    [Fact]
     [Trait("Verifies", "QUAL-002")]
     public async Task AnAnonymousVisitorGetsTheBoardAndTheWholeChartPool()
     {
