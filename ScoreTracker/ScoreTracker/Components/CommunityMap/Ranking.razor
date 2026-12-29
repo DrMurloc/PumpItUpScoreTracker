@@ -31,6 +31,8 @@
 
     [Parameter] [EditorRequired] public CommunityAnswers Answers { get; set; } = null!;
 
+    [Parameter] public IReadOnlyDictionary<Guid, int>? ChartsPlayed { get; set; }
+
     [Parameter] public BoardKind Kind { get; set; }
 
     [Parameter] public EventCallback<BoardKind> KindChanged { get; set; }
@@ -82,7 +84,7 @@
     {
         if (Kind is not (BoardKind.CoOp or BoardKind.NetScore)) yield return new BoardColumn(L["Last 7 days"], WeekOf) { Drop = 2 };
         if (Answers.Mix.UsesPhoenix2Pumbility()) yield return new BoardColumn(L["Communities: Title"], TitleOf) { Drop = 2 };
-        yield return new BoardColumn(L["Communities: Charts"], row => row.Here.Charts?.ToString("N0") ?? "—") { Drop = 1, Quiet = true };
+        yield return new BoardColumn(L["Communities: Charts"], ChartsOf) { Drop = 1, Quiet = true };
         yield return Kind switch
         {
             BoardKind.CoOp => new BoardColumn(L["Communities: Completion"], row => Answers.CoOpCompletion.TryGetValue(row.Here.User.Id, out var share) ? share.ToString("P0") : "—") { Quiet = true },
@@ -133,6 +135,8 @@
             <span translate="no">@(row.Title ?? "—")</span>
         }
     </span>;
+
+    private RenderFragment ChartsOf(RankedPlayer row) => @<text>@if (ChartsPlayed == null) {<i class="piu-skel" style="width: 2.5rem"></i>} else {@(ChartsPlayed.TryGetValue(row.Here.User.Id, out var charts) ? charts.ToString("N0") : "—")}</text>;
 
     private RenderFragment RatingOf(RankedPlayer row) => @<text>@if (row.Gem is { } gem) {<span class="cm-gem"><TitleBadge Name="@gem" Mix="Answers.Mix" Size="LibrarySize.Small" /></span>}@row.Rating.ToString("N0")</text>;
 

@@ -39,13 +39,14 @@ internal sealed class ActivityPictures(IMemoryCache cache, IServiceScopeFactory 
             var services = scope.ServiceProvider;
             var now = services.GetRequiredService<IDateTimeOffsetAccessor>().Now;
             var since = ActivityCounter.ReadsSince(now);
-            var sessions = await services.GetRequiredService<IPlayedSessionReader>()
+            var sessions = services.GetRequiredService<IPlayedSessionReader>()
                 .GetSessionsSince(mix, since, CancellationToken.None);
-            var gains = await services.GetRequiredService<IMediator>()
+            var gains = services.GetRequiredService<IMediator>()
                 .Send(new GetSessionGainsQuery(mix, since), CancellationToken.None);
-            var communities = await services.GetRequiredService<ICommunityRepository>()
+            var communities = services.GetRequiredService<ICommunityRepository>()
                 .GetEverybody(CancellationToken.None);
-            return ActivityCounter.Draw(now, sessions, gains, communities);
+            await Task.WhenAll(sessions, gains, communities);
+            return ActivityCounter.Draw(now, await sessions, await gains, await communities);
         }
         catch
         {
