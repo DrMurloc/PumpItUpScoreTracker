@@ -1,5 +1,6 @@
 using MediatR;
 using ScoreTracker.Domain.Exceptions;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Domain.Services;
@@ -38,10 +39,11 @@ namespace ScoreTracker.Randomizer.Application
         private readonly IMediator _mediator;
         private readonly IChartRepository _charts;
         private readonly IBotClient _bot;
+        private readonly IFeatureToggleReader _toggles;
         private readonly Staff _staff;
 
         public DrawSaga(IDrawRepository draws, IRandomizerRepository settings, ICurrentUserAccessor currentUser,
-            IMediator mediator, IChartRepository charts, IBotClient bot)
+            IMediator mediator, IChartRepository charts, IBotClient bot, IFeatureToggleReader toggles)
         {
             _draws = draws;
             _settings = settings;
@@ -49,6 +51,7 @@ namespace ScoreTracker.Randomizer.Application
             _mediator = mediator;
             _charts = charts;
             _bot = bot;
+            _toggles = toggles;
             _staff = new Staff(mediator, currentUser);
         }
 
@@ -193,13 +196,16 @@ namespace ScoreTracker.Randomizer.Application
             if (channelId == null)
                 throw new RandomizerException("No Discord channel is configured for this tournament.");
 
-            var tournament = await _mediator.Send(new GetTournamentNameQuery(draw.TournamentId.Value), cancellationToken);
+            var isNew = _toggles.IsOnFor(FeatureToggle.Randomizer, _currentUser.User);
+            var tournament = isNew
+                ? await _mediator.Send(new GetTournamentNameQuery(draw.TournamentId.Value), cancellationToken)
+                : (await _mediator.Send(new GetTournamentQuery(draw.TournamentId.Value), cancellationToken)).Name.ToString();
             var charts = (await _charts.GetCharts(draw.Mix,
                     chartIds: draw.Cards.Select(c => c.ChartId).Distinct().ToArray(),
                     cancellationToken: cancellationToken))
                 .ToDictionary(c => c.Id);
 
-            var message = ComposeDrawCard(tournament, draw, charts);
+            var message = ComposeDrawCard(tournament, isNew ? draw : draw with { WhosPlaying = null }, charts);
             await _bot.SendRichMessages(new[] { message }, new[] { channelId.Value }, cancellationToken);
         }
 
