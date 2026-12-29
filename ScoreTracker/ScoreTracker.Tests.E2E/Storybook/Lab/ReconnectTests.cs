@@ -161,17 +161,27 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [InlineData(Engine.Chrome, true)]
     public async Task TheCardOutlivesADialogThatThePageTakesAway(Engine engine, bool whileTheLineIsDown)
     {
-        var moment = Guid.NewGuid().ToString();
-        await OpenAsync($"LiveAnswers?moment={moment}", engine);
+        await OpenAsync("LiveAnswers", engine);
         await PressAsync("edit");
         await ExpectOpenAsync("edits");
-        await LoseTheLineInAsync(whileTheLineIsDown ? moment : null);
-        await BringTheLineBackAsync();
-        if (!whileTheLineIsDown)
+        if (whileTheLineIsDown)
         {
+            Server.Waits();
             await PressAsync("save-edits");
-            await Moment.Of(moment).LetItComeAsync();
+            await Expect(Box("begun")).ToHaveTextAsync("1");
         }
+
+        await LoseTheLineAsync();
+        if (whileTheLineIsDown)
+        {
+            await Box("undo-editing").ClickAsync(new LocatorClickOptions { Force = true });
+            await Expect(Page.Locator("#edits > .piu-reconnect:popover-open")).ToBeVisibleAsync();
+            Server.Answers();
+            await Server.RedrawAsync();
+        }
+
+        await BringTheLineBackAsync();
+        if (!whileTheLineIsDown) await PressAsync("save-edits");
 
         await Expect(Box("edits")).ToHaveCountAsync(0);
         await Expect(Page.Locator("[data-waits]")).ToHaveCountAsync(0);
@@ -182,22 +192,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         await BringTheLineBackAsync();
         await PressAsync("save");
         await Expect(Box("saved")).ToHaveTextAsync("1");
-        return;
-
-        async Task LoseTheLineInAsync(string? saving)
-        {
-            if (saving != null)
-            {
-                await PressAsync("save-edits");
-                await Expect(Box("begun")).ToHaveTextAsync("1");
-            }
-
-            await LoseTheLineAsync();
-            if (saving == null) return;
-            await Box("undo-editing").ClickAsync(new LocatorClickOptions { Force = true });
-            await Expect(Page.Locator("#edits > .piu-reconnect:popover-open")).ToBeVisibleAsync();
-            await Moment.Of(saving).LetItComeAsync();
-        }
     }
 
     [Theory]
@@ -240,7 +234,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Reload the page" }).ClickAsync();
 
         await Expect(Card).ToHaveCountAsync(0);
-        await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
         await PressAsync("save");
         await Expect(Box("saved")).ToHaveTextAsync("1");
     }

@@ -234,13 +234,14 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Chrome, true)]
     public async Task WhatTheServerSaysWhileTheLineIsDownShowsOnceItIsBackAndOnlyOnce(Engine engine, bool itsAnswerGotLost)
     {
-        var moment = Guid.NewGuid().ToString();
-        await OpenOnASlowMachineAsync(engine, moment: moment);
+        await OpenOnASlowMachineAsync(engine);
+        Server.Waits();
         await PressAsync("later");
         await Expect(Box("begun")).ToHaveTextAsync("1");
         if (itsAnswerGotLost) Line.Hold(onlyWhatIsSent: true);
         else await LoseTheLineAsync();
-        await Moment.Of(moment).LetItComeAsync();
+        Server.Answers();
+        await Server.RedrawAsync();
         await Expect(Messages).ToHaveCountAsync(itsAnswerGotLost ? 1 : 0);
         if (itsAnswerGotLost) await LoseTheLineAsync();
 
@@ -275,14 +276,15 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Chrome)]
     public async Task AnUndoTheServerRanWhileTheLineWasDownMakesRoomForWhatIsBack(Engine engine)
     {
-        var moment = Guid.NewGuid().ToString();
-        await OpenOnASlowMachineAsync(engine, moment: moment);
+        await OpenOnASlowMachineAsync(engine);
+        Server.Waits();
         await PressAsync("undo");
         await Undo.ClickAsync();
         await Expect(Box("begun")).ToHaveTextAsync("1");
 
         await LoseTheLineAsync();
-        await Moment.Of(moment).LetItComeAsync();
+        Server.Answers();
+        await Server.RedrawAsync();
         await BringTheLineBackAsync();
 
         await Expect(Messages).ToHaveTextAsync(["The set is back"], new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
@@ -323,9 +325,9 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
         Assert.All(real.Zip(pictures), pair => Assert.Equal(pair.First, pair.Second));
     }
 
-    private Task OpenOnASlowMachineAsync(Engine engine, bool phone = false, string? moment = null)
+    private Task OpenOnASlowMachineAsync(Engine engine, bool phone = false)
     {
-        return OpenAsync(moment == null ? "LiveAnswers" : $"LiveAnswers?moment={moment}", engine, phone, page => page.AddInitScriptAsync(MessagesStandAHundredTimesLonger));
+        return OpenAsync("LiveAnswers", engine, phone, page => page.AddInitScriptAsync(MessagesStandAHundredTimesLonger));
     }
 
     private async Task ExpectItCanBePressedAsync()

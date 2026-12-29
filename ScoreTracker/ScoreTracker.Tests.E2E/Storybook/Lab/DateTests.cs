@@ -24,7 +24,7 @@ public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Heard).ToHaveTextAsync("[2026-10-21], told 1");
         await Expect(Day).ToHaveValueAsync("2026-10-21");
         await Expect(Page.Locator("#day > .help")).ToHaveTextAsync("Wednesday, 21 Oct 2026");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("[2026-10-21], told 1");
     }
 
@@ -35,14 +35,14 @@ public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenOnASlowLineAsync();
         await Day.FocusAsync();
         await Page.Keyboard.TypeAsync("1021");
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Error).ToHaveCountAsync(0);
         Assert.True(await Day.EvaluateAsync<bool>("box => box.validity.badInput"));
 
         await Box("own").ClickAsync();
         await Expect(Error).ToHaveTextAsync("Type the whole day, or clear the box.");
         await Expect(Heard).ToHaveTextAsync("[], told 0");
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.True(await Day.EvaluateAsync<bool>("box => box.validity.badInput"));
 
         await Page.Locator("#day [data-clear]").ClickAsync();
@@ -63,7 +63,7 @@ public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
         await BringTheLineBackAsync();
 
         await Expect(Heard).ToHaveTextAsync("[2026-10-28], told 1");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Day).ToHaveValueAsync("2026-10-28");
     }
 

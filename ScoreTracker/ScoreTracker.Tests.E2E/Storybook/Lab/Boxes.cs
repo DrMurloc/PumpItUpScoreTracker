@@ -4,15 +4,13 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Boxes : ComponentBase, IDisposable
+public sealed class Boxes : LabPart
 {
     public const string Kept = "a secret the page had";
 
     private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret", "comment"];
 
     private readonly Dictionary<string, string> _texts = Names.ToDictionary(name => name, _ => "");
-    private Timer? _timer;
-    private int _ticks;
     private int _told;
     private int _entered;
     private int _came;
@@ -24,20 +22,13 @@ public sealed class Boxes : ComponentBase, IDisposable
 
     protected override void OnInitialized() => (_texts["song"], _texts["secret"]) = ("night", Kept);
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)), Draw.Box("p id=came", Draw.Words($"{_came} letters came")),
+        builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Drawn, Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)), Draw.Box("p id=came", Draw.Words($"{_came} letters came")),
             Draw.Box("p id=login-is", Draw.Words($"{_login.Username}, {_login.Password.Length} letters, {(_login.Remember ? "remembered" : "forgotten")}, entered {_entered}{(_asks ? ", asks" : "")}")),
             .. Names.Where(name => name != "secret").Select(name => Draw.Box($"p id=page-{name}", Draw.Words($"[{_texts[name]}]")))])));
         builder.AddContent(1, Typing("song", text => { _told++; _texts["song"] = text; }, ("InputType", TextType.Search)));
-        builder.AddContent(2, Typing("slow", async text => { await Task.Delay(700); _texts["slow"] = text; }));
+        builder.AddContent(2, Typing("slow", async text => { await AnswerAsync(); _texts["slow"] = text; }));
         builder.AddContent(3, Typing("trimmed", text => _texts["trimmed"] = text.Trim().ToUpperInvariant()));
         builder.AddContent(4, Typing("loaded", text => _texts["loaded"] = text));
         builder.AddContent(6, Typing("link", text => _texts["link"] = text, ("Note", "A link."), ("InputType", TextType.Url)));
@@ -88,12 +79,6 @@ public sealed class Boxes : ComponentBase, IDisposable
         _entered++;
         _came = _login.Password.Length;
         (_refused, _login) = ("piugame.com said no.", _login with { Password = "" });
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 
     private RenderFragment Typing(string name, Action<string> hears, params (string, object?)[] more) => Box(name, EventCallback.Factory.Create(this, hears), more);

@@ -29,7 +29,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Bar).ToHaveAttributeAsync("data-state", "asking");
         await Expect(Bar.Locator(".ask > b")).ToHaveTextAsync("Leave without saving 1 change?");
         await Expect(Button("Stay")).ToBeFocusedAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Bar).ToHaveAttributeAsync("data-state", "asking");
         await Page.Keyboard.PressAsync("Escape");
         await Expect(Bar).ToHaveAttributeAsync("data-state", "changed");
@@ -156,7 +156,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await ChangeTheNameAsync();
 
         await Page.EvaluateAsync("() => { setTimeout(() => { location.href = '/Lab/Plain'; }); }");
-        await TicksAsync(3);
+        await RedrawAsync();
         Assert.Equal(["beforeunload"], asked);
         await Expect(Name).ToHaveValueAsync("Score Bot 2");
         await Bar.Locator("[data-undo]").ClickAsync();
@@ -220,7 +220,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
         await Expect(Cards).ToBeFocusedAsync();
         await Expect(Page.Locator("#cards > .error")).ToHaveTextAsync("Pick 30 or fewer.");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Saved).ToHaveTextAsync("Score Bot, 7, True, saved 0");
 
         await Cards.FillAsync("6");
@@ -236,10 +236,14 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("LiveForms", engine);
         Line.EachWay = TimeSpan.FromMilliseconds(150);
+        Server.Waits();
         await Name.FillAsync("Bot");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Bar).ToHaveAttributeAsync("data-state", "saving");
+        await Server.IsAskedAsync();
         await Cards.FillAsync("8");
+        await Expect(Box("page-form")).ToHaveTextAsync("Bot, 8, 3, True");
+        Server.Answers();
         await Expect(Saved).ToHaveTextAsync("Bot, 7, True, saved 1");
         await Expect(Bar.Locator(".words")).ToHaveTextAsync("1 change");
 
@@ -250,7 +254,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
         await Bar.Locator("[data-save]").ClickAsync();
         await Expect(Name).ToBeFocusedAsync();
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Saved).ToHaveTextAsync("Bot, 8, True, saved 2");
         await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
     }
@@ -331,7 +335,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
         await Expect(Page.Locator("#month input")).ToBeFocusedAsync();
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Saved).ToHaveTextAsync("Score Bot, 7, True, saved 0");
     }
 

@@ -132,7 +132,7 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("pressed-holds")).ToHaveTextAsync("Single 11");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Tower("Single 11")).ToBeFocusedAsync();
         Assert.Equal(["Single 11"], await Sky.EvaluateAsync<string[]>("sky => [...sky.querySelectorAll('.tower[tabindex=\"0\"]')].map(tower => tower.dataset.name)"));
     }

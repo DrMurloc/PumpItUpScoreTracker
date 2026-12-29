@@ -12,12 +12,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string WhereABarIs = "([id, ago]) => { const at = document.querySelectorAll(`#${id} .bars > i`)[27 - ago].getBoundingClientRect(); return [at.x + at.width / 2, at.y + at.height - 1]; }";
     private const string WhereAFaceIs = "at => { const its = document.querySelectorAll('#faces li > button')[at].getBoundingClientRect(); return [its.x + its.width / 2, its.y + its.height / 2]; }";
-    private const string FramesUntilItRedrewThreeTimes = """
-        () => new Promise(done => {
-          const seen = [], ticks = document.getElementById('ticks'), from = +ticks.textContent;
-          const look = () => { const now = [...document.querySelectorAll('#stats [aria-pressed=true] > span')].map(on => on.textContent).join(' and '); if (seen.at(-1) !== now) seen.push(now); if (+ticks.textContent > from + 3) done(seen); else requestAnimationFrame(look); }; look();
-        })
-        """;
+    private const string TheStatThatIsOn = "[...document.querySelectorAll('#stats [aria-pressed=true] > span')].map(on => on.textContent).join(' and ')";
 
     private const string KeepsWhatItShows = "window.shown = []; document.addEventListener('dayshown', e => shown.push(e.detail.to ?? 'now'));";
 
@@ -46,7 +41,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(On("stats")).ToContainTextAsync("played");
         await Expect(Box("stats-holds")).ToHaveTextAsync("Played");
         foreach (var stat in new[] { "titles", "PUMBILITY", "passes" }) await Stat("stats", stat).ClickAsync();
-        Assert.Equal(["passes"], await Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes).WaitAsync(LongerThanItEverTakes));
+        Assert.Equal(["passes"], await WatchTwoRedrawsAsync(TheStatThatIsOn));
         await Expect(Box("stats-holds")).ToHaveTextAsync("Passes");
         await Expect(Box("stats")).ToHaveAttributeAsync("data-earned", "");
     }
@@ -205,7 +200,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(On("stats")).ToContainTextAsync("played");
 
         await BringTheLineBackAsync();
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
         await PressBarAsync("days", 3);
         await Expect(Box("days-holds")).ToHaveTextAsync("3");
@@ -223,7 +218,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
               PIU.lights.days(strip, [...document.querySelectorAll('#own-days .bars > i')].map((_, at) => ({ count: at, words: `+${at} titles` })), true); PIU.lights.go(strip, 7);
             }
             """);
-        await TicksAsync(2);
+        await RedrawAsync();
 
         var words = (await Box("own-stats").Locator("li:not([hidden]) > button").AllInnerTextsAsync()).Select(each => string.Join(' ', each.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))).ToArray();
         Assert.Equal(["9 played", "+1 title", "folders cleared"], words);
@@ -270,6 +265,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task APressBesideAFacePicksItAndOneAmongTheSmallLightsPicksOneOfThem(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
+        await Page.EvaluateAsync("() => Promise.allSettled(document.getElementById('faces').getAnimations({ subtree: true }).map(each => each.finished))").WaitAsync(LongerThanItEverTakes);
         Line.Hold();
         var (x, y) = await WhereAsync(WhereAFaceIs, 3);
 
@@ -302,7 +298,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("faces-holds")).ToHaveTextAsync("PADAWAN");
         await Page.Keyboard.PressAsync("ArrowLeft");
         await Expect(Box("faces-holds")).ToHaveTextAsync("TWISTR");
-        await TicksAsync(2);
+        await RedrawAsync();
 
         await Expect(Page.Locator("#faces li > button").Nth(1)).ToBeFocusedAsync();
         await Expect(Page.Locator("#faces li > button[tabindex='0']")).ToHaveCountAsync(1);

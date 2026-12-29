@@ -244,7 +244,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Row("grade").First.ClickAsync();
         Line.LetGo();
         await Expect(Row("passed").Locator("[data-typed]")).ToHaveTextAsync("p");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Text).ToHaveValueAsync("p");
     }
 
@@ -336,7 +336,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
             await Expect(Text).ToHaveValueAsync(before);
         }
 
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Text).ToHaveValueAsync("s20-22 ");
         Assert.Equal(7, await CaretAsync());
         await Expect(Count).ToHaveTextAsync("449 charts");
@@ -505,7 +505,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Foot("close").TapAsync();
         await PassAsync(166);
         await Row("and").TapAsync();
-        await TicksAsync(1);
+        await RedrawAsync();
         await ExpectLaidAsync(true);
         await Expect(Text).ToHaveValueAsync(filter);
         await Expect(Runs).ToHaveTextAsync("");
@@ -910,7 +910,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         Line.LetGo();
         await ComposeAsync(keyboard, "구");
         await ComposeAsync(keyboard, "국");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Text).ToHaveValueAsync("s20-22 국");
         await keyboard.SendAsync("Input.insertText", new Dictionary<string, object> { ["text"] = "국" });
 

@@ -5,28 +5,19 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Numbers : ComponentBase, IDisposable
+public sealed class Numbers : LabPart
 {
     private static readonly string[] Languages = ["en", "pt", "fr"];
 
     private readonly Dictionary<string, decimal?> _amounts = Languages.ToDictionary(language => language, _ => (decimal?)null);
-    private Timer? _timer;
-    private int _ticks;
     private int _told;
     private int? _cards = 7;
     private int _toldTheDay;
     private DateOnly? _day;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:12rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=page-cards", Draw.Words($"[{_cards}], told {_told}")), Draw.Box("p id=page-day", Draw.Words($"[{_day:yyyy-MM-dd}], told {_toldTheDay}")),
+        builder.AddContent(0, Draw.Box("div style=height:12rem;overflow:hidden", Draw.All([Drawn, Draw.Box("p id=page-cards", Draw.Words($"[{_cards}], told {_told}")), Draw.Box("p id=page-day", Draw.Words($"[{_day:yyyy-MM-dd}], told {_toldTheDay}")),
             .. Languages.Select(language => Draw.Box($"p id=page-{language}", Draw.Words($"[{_amounts[language]?.ToString(CultureInfo.InvariantCulture)}]")))])));
         builder.AddContent(1, Draw.Part<NumberField<int>>(("Label", "Cards per draw"), ("Min", 1), ("Max", 30), ("Buttons", true), ("Quick", new[] { 3, 10 }), ("Unit", "cards"), ("Value", _cards), ("id", "cards"), ("ValueChanged", EventCallback.Factory.Create<int?>(this, cards =>
         {
@@ -41,11 +32,5 @@ public sealed class Numbers : ComponentBase, IDisposable
             _day = day;
         }))));
         builder.AddMarkupContent(5, """<p><input id="own" aria-label="A box of the page" /></p><p style="height:60rem"></p>""");
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

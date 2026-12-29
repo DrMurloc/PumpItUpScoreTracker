@@ -5,13 +5,12 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Choices : ComponentBase, IDisposable
+public sealed class Choices : LabPart
 {
     public const string Failed = "That didn’t save.";
 
     private static readonly string[] Periods = ["Daily", "Weekly", "Monthly"];
     private static readonly string[] Types = ["Arcade", "Short cut", "Full song", "Remix"];
-    private static readonly TimeSpan TakesLong = TimeSpan.FromMilliseconds(700);
 
     private readonly Dictionary<string, object?> _holds = new()
     {
@@ -26,35 +25,22 @@ public sealed class Choices : ComponentBase, IDisposable
     private readonly Dictionary<string, SaveState> _saved = new() { ["row"] = SaveState.None, ["rowed"] = SaveState.None, ["folder"] = SaveState.None, ["folders"] = SaveState.None };
     private readonly Dictionary<string, int> _tries = [];
 
-    private Timer? _timer;
-    private TaskCompletionSource _answer = new();
-    private int _ticks;
     private bool _isWrong;
     private int _comments;
-
-    [Inject]
-    private NavigationManager Site { get; set; } = null!;
 
     [SupplyParameterFromQuery]
     public string? Period { get; set; }
 
     protected override void OnParametersSet() => _holds["address"] = Period ?? Periods[0];
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:12rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(_ticks)), .. _holds.Select(each => Draw.Box($"p id={each.Key}-holds style=margin:0", Draw.Words(Written(each.Value))))])));
+        builder.AddContent(0, Draw.Box("div style=height:12rem;overflow:hidden", Draw.All([Drawn, .. _holds.Select(each => Draw.Box($"p id={each.Key}-holds style=margin:0", Draw.Words(Written(each.Value))))])));
         builder.AddContent(1, One("taken", Segments("taken", picked => _holds["taken"] = picked)));
         builder.AddContent(2, One("refused", Segments("refused", _ => _isWrong = true, ("Error", _isWrong ? Failed : null))));
         builder.AddContent(3, One("slow", Segments("slow", async picked =>
         {
-            await Task.Delay(TakesLong);
+            await AnswerAsync();
             _holds["slow"] = picked;
         })));
         builder.AddContent(4, One("address", Segments("address", picked => Site.NavigateTo(Site.GetUriWithQueryParameter("period", picked)))));
@@ -70,8 +56,8 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(13, One("some", Tick("some", _ => { }, ("Mixed", true))));
         builder.AddContent(14, One("tab", Parts("tab", key => _holds["tab"] = key)));
         builder.AddContent(15, One("kept", Parts("kept", _ => { })));
-        builder.AddContent(16, One("row", Draw.Part<SettingRow>(("Label", "Record broken scores"), ("Saved", _saved["row"]), ("ChildContent", Segments("row", picked => SaveAsync("row", picked, _answer.Task), ("Label", ""))))));
-        builder.AddContent(17, One("rowed", Draw.Part<SettingRow>(("Label", "Difficulty glow"), ("Saved", _saved["rowed"]), ("ChildContent", Flip("rowed", on => SaveAsync("rowed", on, _answer.Task), ("Label", ""))))));
+        builder.AddContent(16, One("row", Draw.Part<SettingRow>(("Label", "Record broken scores"), ("Saved", _saved["row"]), ("ChildContent", Segments("row", picked => SaveAsync("row", picked), ("Label", ""))))));
+        builder.AddContent(17, One("rowed", Draw.Part<SettingRow>(("Label", "Difficulty glow"), ("Saved", _saved["rowed"]), ("ChildContent", Flip("rowed", on => SaveAsync("rowed", on), ("Label", ""))))));
         builder.AddContent(18, One("density", Draw.Part<DensitySwitch>(("RememberAs", "Lab"), ("Value", _holds["density"]), ("ValueChanged", Hears<UiDensity>(look => _holds["density"] = look)))));
         builder.AddContent(19, One("list", List("list", picked => _holds["list"] = picked)));
         builder.AddContent(20, One("shut", List("shut", _ => _isWrong = true, ("Error", _isWrong ? Failed : null))));
@@ -86,7 +72,6 @@ public sealed class Choices : ComponentBase, IDisposable
         builder.AddContent(37, One("line", Radios("line", picked => _holds["line"] = picked)));
         builder.AddContent(38, One("kept-line", Radios("kept-line", _ => { })));
         builder.AddMarkupContent(26, "<button id=\"after\">After</button>");
-        builder.AddContent(35, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, Answer)), ("id", "answer"), ("ChildContent", Draw.Words("Let it answer"))));
         builder.AddContent(34, Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, () => _comments = _comments * 1000 + 234)), ("id", "count"), ("ChildContent", Draw.Words("Count the comments"))));
         builder.AddContent(28, One("noted", Segments("noted", picked => _holds["noted"] = picked, ("Note", Equals(_holds["noted"], "Weekly") ? "It starts again on Monday." : null))));
         builder.AddContent(29, One("reasoned", Segments("reasoned", picked => _holds["reasoned"] = picked, ("Items", WithoutMonthlyOnceWeekly))));
@@ -150,26 +135,13 @@ public sealed class Choices : ComponentBase, IDisposable
         return Task.CompletedTask;
     };
 
-    private void Answer()
-    {
-        var answer = _answer;
-        _answer = new TaskCompletionSource();
-        answer.SetResult();
-    }
-
-    private async Task SaveAsync(string row, object to, Task? answer = null)
+    private async Task SaveAsync(string row, object to)
     {
         var was = _holds[row];
         (_holds[row], _saved[row]) = (to, SaveState.Saving);
-        await (answer ?? Task.Delay(TakesLong));
+        await AnswerAsync();
         _tries[row] = _tries.GetValueOrDefault(row) + 1;
         if (_tries[row] == 1) (_holds[row], _saved[row]) = (was, SaveState.Failed);
         else _saved[row] = SaveState.Saved;
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

@@ -9,13 +9,6 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
         window.said = id => { const bar = document.querySelector(`#${id} > .piu-listbar`); return bar && `${bar.querySelector('.order').textContent.trim()}: ${[...bar.querySelectorAll('.piu-chip')].filter(chip => chip.checkVisibility()).map(chip => chip.textContent.trim()).join(', ')}`; };
         """;
 
-    private const string UntilItRedrewThreeTimes = """
-        id => new Promise(done => {
-          const seen = [], ticks = document.getElementById('ticks'), from = +ticks.textContent;
-          const look = () => { const now = said(id); if (seen.at(-1) !== now) seen.push(now); if (+ticks.textContent > from + 3) done(seen); else requestAnimationFrame(look); }; look();
-        })
-        """;
-
     private const string AtFirst = "PUMBILITY, highest first: Level: S22, Not passed, Artist: USAO";
 
     private ILocator Panel => Box("taken").Locator("dialog[data-filters]");
@@ -319,5 +312,5 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     private Task ExpectSaidAsync(string id, string says, IPage? on = null) => (on ?? Page).WaitForFunctionAsync("([id, says]) => said(id) === says", new[] { id, says });
 
-    private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(UntilItRedrewThreeTimes, id).WaitAsync(LongerThanItEverTakes);
+    private Task<string[]> FramesAsync(string id) => WatchTwoRedrawsAsync($"said('{id}')");
 }

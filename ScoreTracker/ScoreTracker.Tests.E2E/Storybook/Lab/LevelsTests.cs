@@ -35,7 +35,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await using var hand = await Hand.OfAsync(Page, engine, phone);
 
         await StrokeAsync(hand, "s20", "s22");
-        await TicksAsync(2);
+        await RedrawAsync();
 
         Assert.Equal("s20 s21 s22 d21", await LitAsync());
         await Expect(Count).ToHaveTextAsync("586 charts");
@@ -43,7 +43,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Heard).ToHaveTextAsync("");
         await hand.UpAsync();
         await Expect(Heard).ToHaveTextAsync("S20 S21 S22 D21");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("S20 S21 S22 D21");
         Assert.Equal("s20 s21 s22 d21", await LitAsync());
         await Expect(Reading).ToBeHiddenAsync();
@@ -82,7 +82,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await hand.UpAsync();
 
         await Page.WaitForFunctionAsync("scrollY > 100");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("");
         Assert.Equal("s15 s16 s17 s18 d21", await LitAsync());
     }
@@ -102,7 +102,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await MoveToAsync(hand, "s24");
         await hand.UpAsync();
 
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("");
         Assert.Equal("s15 s16 s17 s18 d21", await LitAsync());
         await Bar("s19").ClickAsync();
@@ -172,7 +172,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAndExpectAsync(Name("d"), "coop2 coop3 coop4 coop5");
         await PressAndExpectAsync(Map.Locator("[data-players='3']"), "coop2 coop4 coop5");
         await PressAndExpectAsync(Name("s"), "s20 s21 s22 coop2 coop4 coop5");
-        await TicksAsync(1);
+        await RedrawAsync();
         Assert.Equal("s20 s21 s22 coop2 coop4 coop5", await LitAsync());
         await Expect(Heard).ToHaveTextAsync(new Regex(@"S20 S21 S22 (CoOp\d ?){3}$", RegexOptions.IgnoreCase));
     }
@@ -269,7 +269,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Bar("s16")).ToBeHiddenAsync();
         Assert.True(await Name("s").EvaluateAsync<bool>(hasMark));
         Assert.False(await Name("d").EvaluateAsync<bool>(hasMark));
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("");
         await Name("d").ClickAsync();
         await Expect(Bar("s16")).ToBeVisibleAsync();
@@ -435,7 +435,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.DownAsync("Shift");
         await Page.Keyboard.PressAsync("ArrowRight");
         await Page.Keyboard.PressAsync("ArrowRight");
-        await TicksAsync(1);
+        await RedrawAsync();
         Assert.Equal("s20 s21 s22 d21", await LitAsync());
         await Expect(Heard).ToHaveTextAsync("");
         await Page.Keyboard.UpAsync("Shift");
@@ -447,7 +447,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("Escape");
         Assert.Equal("s20 s21 s22 d21", await LitAsync());
         await Page.Keyboard.UpAsync("Shift");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Heard).ToHaveTextAsync("S20 S21 S22 D21");
     }
 

@@ -6,7 +6,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class OpenBoards : ComponentBase, IDisposable
+public sealed class OpenBoards : LabPart
 {
     private static readonly Column<WeekEntry>[] Columns =
     [
@@ -17,21 +17,12 @@ public sealed class OpenBoards : ComponentBase, IDisposable
 
     private readonly List<string> _heard = [];
 
-    private Timer? _timer;
-    private int _ticks;
     private string _open = "combined";
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("div class=in", Draw.All(
-            Draw.Box("div style=height:2rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Html(" "), Draw.Box("b id=heard", Draw.Words(string.Join(" ", _heard))))),
+            Draw.Box("div style=height:2rem;overflow:hidden", Draw.All(Drawn, Draw.Html(" "), Draw.Box("b id=heard", Draw.Words(string.Join(" ", _heard))))),
             Draw.Box("div id=docked", Draw.Part<MonthDeck>(Given)), Draw.Box("div id=beside", Draw.Part<MonthDeck>([.. Given, ("Size", Size.Large)])),
             Draw.Box("div id=board", Draw.Part<OpenBoard>(("Chart", SampleOpenBoard.Chart), ("Groups", Everybody), ("Eyebrow", "12 players"), ("Actions", Draw.Part<Button>(("Size", Size.Small), ("ChildContent", Draw.Words("Record")))),
                 ("ChildContent", Draw.Part<Board<WeekEntry>>(("Rows", SampleOpenBoard.Week), ("Columns", Columns), ("Top", 3), ("Count", SampleOpenBoard.Week.Count))),
@@ -48,11 +39,5 @@ public sealed class OpenBoards : ComponentBase, IDisposable
     {
         _heard.Add(open);
         _open = open;
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

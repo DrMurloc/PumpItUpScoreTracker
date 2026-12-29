@@ -32,7 +32,7 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 
         await PressAsync("again");
 
-        await Page.WaitForFunctionAsync("window.before === undefined && +document.querySelector('#ticks')?.textContent > 0");
+        await Page.WaitForFunctionAsync("window.before === undefined && document.querySelector('#redraws')");
         await ExpectClosedAsync("loaded");
     }
 

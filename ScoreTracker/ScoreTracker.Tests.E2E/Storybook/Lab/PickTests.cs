@@ -26,7 +26,7 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
 
         Line.LetGo();
         await Expect(Box("plate-holds")).ToHaveTextAsync("none");
-        await TicksAsync(2);
+        await RedrawAsync();
         await ExpectPickedAsync("plates");
         await Plate("Superb Game").ClickAsync();
         await Expect(Box("plate-holds")).ToHaveTextAsync("Superb Game");

@@ -364,7 +364,7 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         Line.LetGo();
         await Expect(Box("inside-holds")).ToHaveTextAsync("europe");
         await Expect(Box("picked-holds")).ToHaveTextAsync("es");
-        await TicksAsync(2);
+        await RedrawAsync();
 
         await Expect(Of("es")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(Of("fr")).ToBeVisibleAsync();

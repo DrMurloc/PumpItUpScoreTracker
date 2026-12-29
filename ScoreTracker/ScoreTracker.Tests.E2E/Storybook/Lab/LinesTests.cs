@@ -68,12 +68,12 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("asked")).ToHaveTextAsync("asked 0");
         await PressFoldAsync("imports");
         await Expect(Box("asked")).ToHaveTextAsync("asked 1");
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Box("imports")).ToHaveJSPropertyAsync("open", true);
 
         await PressFoldAsync("imports");
         await PressFoldAsync("imports");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("asked")).ToHaveTextAsync("asked 1");
     }
 
@@ -118,7 +118,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
         await PressAsync("other-folder");
         await FolderAsync("S21", open: false, news: false);
-        await TicksAsync(2);
+        await RedrawAsync();
         await FolderAsync("S21", open: false, news: false);
     }
 
@@ -129,7 +129,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("LiveLines", engine);
         await Expect(Box("played")).ToHaveTextAsync("3 h ago");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("played")).ToHaveTextAsync("3 h ago");
 
         await PressAsync("another");
@@ -158,7 +158,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.EvaluateAsync("pass(300)");
 
         await Expect(number).ToHaveTextAsync("18,737");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Page.EvaluateAsync("pass(1000)");
         await Expect(number).ToHaveTextAsync("18,737");
         await Expect(Page.Locator("#total .n > .piu-hide")).ToHaveTextAsync("18,737.55");

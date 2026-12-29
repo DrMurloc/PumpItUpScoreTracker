@@ -24,7 +24,7 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.TypeAsync("theendoftheworld", new KeyboardTypeOptions { Delay = TwelveASecond });
         await Expect(Chart).ToHaveValueAsync("theendoftheworld");
         await Expect(Page.Locator("#chart [role=status]:not([hidden])").First).ToHaveTextAsync("No chart called “theendoftheworld” in Phoenix 2");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Chart).ToHaveValueAsync("theendoftheworld");
     }
 
@@ -35,8 +35,13 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenOnASlowLineAsync(engine);
         await Chart.ClickAsync();
-        await Page.Keyboard.TypeAsync("odin", new KeyboardTypeOptions { Delay = TwelveASecond });
+        Server.Waits();
+        await Page.Keyboard.TypeAsync("odin");
         await Page.Keyboard.PressAsync("Enter");
+        await Server.IsAskedAsync();
+        await RedrawAsync();
+        await Expect(Box("page-chart")).ToHaveTextAsync("[], told 0");
+        Server.AnswersSoFar();
         await Expect(Box("page-chart")).ToHaveTextAsync("[Odin], told 1");
         await Expect(Chart).ToHaveValueAsync("Odin");
         await Expect(Open).ToHaveCountAsync(0);
@@ -45,8 +50,9 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.TypeAsync("al");
         await Page.Keyboard.PressAsync("Enter");
         await Page.Keyboard.TypeAsync("tale d");
+        Server.Answers();
         await Expect(Box("chart")).ToHaveAttributeAsync("data-found", "altale d");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("page-chart")).ToHaveTextAsync("[Odin], told 1");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("page-chart")).ToHaveTextAsync("[Altale], told 2");
@@ -64,7 +70,7 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("ArrowDown");
         await Page.Keyboard.PressAsync("ArrowDown");
         var marked = await Marked.GetAttributeAsync("data-name");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Marked).ToHaveAttributeAsync("data-name", marked!);
         await Expect(Chart).ToHaveAttributeAsync("aria-activedescendant", (await Marked.GetAttributeAsync("id"))!);
 
@@ -90,15 +96,18 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Page.Keyboard.TypeAsync("al");
         await Expect(Box("chart")).ToHaveAttributeAsync("data-found", "al");
+        Server.Waits();
         await Page.Keyboard.TypeAsync("t");
+        await Server.IsAskedAsync();
         await Page.Keyboard.PressAsync("Escape");
         await Expect(Open).ToHaveCountAsync(0);
-        await TicksAsync(4);
+        Server.Answers();
+        await RedrawAsync();
         await Expect(Open).ToHaveCountAsync(0);
         await Expect(Chart).ToHaveValueAsync("alt");
         await Page.Keyboard.PressAsync("Escape");
         await Expect(Chart).ToHaveValueAsync("Odin");
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Chart).ToHaveValueAsync("Odin");
         await Expect(Box("page-chart")).ToHaveTextAsync("[Odin], told 1");
     }
@@ -148,7 +157,7 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("chart")).ToHaveAttributeAsync("data-found", "odin");
         await Expect(Names).ToHaveTextAsync(["Odin"]);
         await Expect(Page.Locator("#chart [data-line-down]")).ToBeHiddenAsync();
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Box("page-chart")).ToHaveTextAsync("[], told 0");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("page-chart")).ToHaveTextAsync("[Odin], told 1");
@@ -254,7 +263,7 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Names).ToHaveTextAsync(["See"]);
 
         await PressEnterAsync(229);
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Box("page-chart")).ToHaveTextAsync("[], told 0");
         await PressEnterAsync(13);
         await Expect(Box("page-chart")).ToHaveTextAsync("[See], told 1");

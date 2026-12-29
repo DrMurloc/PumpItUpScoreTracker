@@ -25,7 +25,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
         await Expect(Open.Locator("b")).ToHaveTextAsync(["Doubles", "Doubles"]);
         await Expect(Box("heard")).ToHaveTextAsync("doubles");
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.Equal(["doubles", "doubles"], await Open.EvaluateAllAsync<string[]>("keys => keys.map(key => key.dataset.key)"));
     }
 
@@ -63,7 +63,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
         Assert.DoesNotContain("UTC", await Older.Last.Locator("time").InnerTextAsync());
         Line.LetGo();
         if (page != "LiveOpenBoards") return;
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Older).ToHaveCountAsync(EveryOlderScore);
     }
 
@@ -85,7 +85,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Page.Locator(".piu-board > .gap:visible")).ToHaveCountAsync(0);
         Assert.Equal("4", await Page.EvaluateAsync<string>("document.activeElement.closest('.row').querySelector('.place').textContent"));
         Line.LetGo();
-        if (page == "LiveOpenBoards") await TicksAsync(2);
+        if (page == "LiveOpenBoards") await RedrawAsync();
         await Expect(places).ToHaveTextAsync(all);
         await Expect(by).ToHaveTextAsync("Show the first 3");
         await by.ClickAsync();

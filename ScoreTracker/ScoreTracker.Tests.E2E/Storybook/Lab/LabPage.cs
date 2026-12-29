@@ -90,7 +90,6 @@ public sealed class LabPage : ComponentBase
             "LiveSettles" => Draw.Live<Settles>(),
             "LiveFilters" => Draw.Live<Filters>(),
             "LiveFiltersS20" => Draw.Live<Filters>(("Starts", Filters.S20)),
-            "LiveFiltersSlow" => Draw.Live<Filters>(("AnswersAfter", 200)),
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
             _ => Draw.Part<Rows>()

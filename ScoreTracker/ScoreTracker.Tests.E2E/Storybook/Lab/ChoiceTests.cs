@@ -13,13 +13,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         };
         """;
 
-    private const string FramesUntilItRedrewThreeTimes = """
-        id => new Promise(done => {
-          const seen = [], ticks = document.getElementById('ticks'), from = +ticks.textContent;
-          const look = () => { const now = shown(id); if (seen.at(-1) !== now) seen.push(now); if (+ticks.textContent > from + 3) done(seen); else requestAnimationFrame(look); }; look();
-        })
-        """;
-
     private const string IsAtTheEnd = "(row => row.scrollLeft > row.scrollWidth - row.clientWidth - 2 ? row.scrollLeft : 0)(document.querySelector('#tab .piu-tabs'))";
 
     private const string APressGivesTheFocusToWhatIsAroundTheButton = """
@@ -114,14 +107,17 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task APageThatTakesItsTimeOverAPickKeepsItOnThroughEveryRedraw(Engine engine)
     {
         await OpenChoicesAsync(engine);
+        Server.Waits();
 
         await PickAsync("slow", "Weekly");
         Assert.Equal(["Weekly"], await FramesAsync("slow"));
+        Server.AnswersSoFar();
         await Expect(Box("slow-holds")).ToHaveTextAsync("Weekly");
 
         await PickAsync("slow", "Monthly");
         await PickAsync("slow", "Daily");
         Assert.Equal(["Daily"], await FramesAsync("slow"));
+        Server.Answers();
         await Expect(Box("slow-holds")).ToHaveTextAsync("Daily");
     }
 
@@ -227,17 +223,19 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenChoicesAsync(engine);
         var says = Box(id).GetByRole(AriaRole.Status);
+        Server.Waits();
 
         await PickAsync(id, pick);
         await ExpectShownAsync(id, shows);
         await Expect(says).ToHaveTextAsync("Saving");
-        await PressAsync("answer");
+        await Server.IsAskedAsync();
+        Server.AnswersSoFar();
         await Expect(Box(id).GetByRole(AriaRole.Alert)).ToHaveTextAsync("That didn’t save. Try again");
         await ExpectShownAsync(id, back);
 
         await Box(id).GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" }).ClickAsync();
         await ExpectShownAsync(id, shows);
-        await PressAsync("answer");
+        Server.Answers();
         await Expect(says).ToHaveTextAsync("Saved");
         await Expect(Box(id).Locator(".said")).ToBeHiddenAsync();
         await ExpectShownAsync(id, shows);
@@ -578,7 +576,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         }
     }
 
-    private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes, id).WaitAsync(LongerThanItEverTakes);
+    private Task<string[]> FramesAsync(string id) => WatchTwoRedrawsAsync($"shown('{id}')");
 
     private static TheoryData<Engine, string, string, string, string> InChrome((string Id, string Pick, string Shows, string Then)[] all) => In([Engine.Chrome], all);
 

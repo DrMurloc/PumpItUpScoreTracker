@@ -19,9 +19,8 @@ public sealed class PatienceTests(StorybookFixture storybook) : LabTest(storyboo
         for (var turn = 0; turn < Lines; turn++)
         {
             said.Add(await line.InnerTextAsync());
-            var ticks = await Box("ticks").InnerTextAsync();
             await Page.Clock.RunForAsync(5_000);
-            await Expect(Box("ticks")).Not.ToHaveTextAsync(ticks);
+            await RedrawAsync();
         }
 
         Assert.Equal(Lines, said.Distinct().Count());

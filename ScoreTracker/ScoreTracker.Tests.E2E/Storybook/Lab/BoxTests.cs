@@ -33,7 +33,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(In(box)).ToHaveValueAsync(Sixteen);
         await Expect(Box($"page-{box}")).ToHaveTextAsync($"[{Sixteen}]");
 
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(In(box)).ToHaveValueAsync(Sixteen);
     }
 
@@ -45,19 +45,19 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenOnASlowLineAsync(engine);
         await TypeAsync("trimmed", "bay ");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Page.Keyboard.TypeAsync("ara");
         await Page.Keyboard.PressAsync("ArrowLeft");
         await Page.Keyboard.TypeAsync("e");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY AREA]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Page.Keyboard.TypeAsync("!");
         await Expect(In("trimmed")).ToHaveValueAsync("bay are!a");
 
         await In("link").ClickAsync();
         await Expect(In("trimmed")).ToHaveValueAsync("BAY ARE!A");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY ARE!A]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("trimmed")).ToHaveValueAsync("BAY ARE!A");
     }
 
@@ -134,7 +134,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(In("sends")).ToBeFocusedAsync();
 
         await Page.Keyboard.TypeAsync("well played", new KeyboardTypeOptions { Delay = TwelveASecond });
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("sends")).ToHaveValueAsync("well played");
         await Expect(Box("sent")).ToHaveTextAsync("good game.");
         await Page.Keyboard.PressAsync("Enter");
@@ -191,7 +191,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(count).ToHaveAttributeAsync("data-over", "");
         await Expect(Page.Locator("#note [data-aloud]")).ToHaveTextAsync("18 over");
         await Expect(Box("page-note")).ToHaveTextAsync($"[{pasted}]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("note")).ToHaveValueAsync(pasted);
         await Expect(count).ToHaveTextAsync("18 over");
 
@@ -213,7 +213,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box($"page-{box}")).ToHaveTextAsync($"[{new string('x', MostAMessageCarries)}]");
 
         await PasteAsync(box, new string('y', 40_000));
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Page.Locator($"#{box} > .error")).ToHaveCountAsync(0);
         await In("link").ClickAsync();
         await Expect(Page.Locator($"#{box} > .error")).ToHaveTextAsync("That’s 24,000 letters too many.");
@@ -239,7 +239,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#note .count")).ToHaveTextAsync("39,940 over");
         await Expect(Box("page-note")).ToHaveTextAsync($"[{new string('y', MostAMessageCarries)}]");
         await In("link").ClickAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("note")).ToHaveValueAsync(new string('y', 40_000));
         await Expect(Page.Locator("#note .count")).ToHaveTextAsync("39,940 over");
 
@@ -265,7 +265,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#loaded > .error")).ToHaveTextAsync("That’s 24,000 letters too many.");
         await Expect(Box("page-note")).ToHaveTextAsync($"[{new string('y', MostAMessageCarries)}]");
         await NoteEachDropAsync();
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(In("loaded")).ToHaveValueAsync(new string('y', 40_000));
         await Expect(Box("page-loaded")).ToHaveTextAsync("[before]");
         Assert.Equal(0, await Page.EvaluateAsync<int>("window.drops"));
@@ -281,7 +281,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(In("secret")).ToHaveAttributeAsync("type", "text");
         await Expect(Page.Locator("#secret button svg:visible")).ToHaveCountAsync(1);
         Assert.DoesNotContain(Boxes.Kept, await Page.ContentAsync(), StringComparison.Ordinal);
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("secret")).ToHaveAttributeAsync("type", "text");
 
         await PressAsync("another");
@@ -380,7 +380,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("import");
         await Expect(Box("login-is")).ToHaveTextAsync("NARAE, 0 letters, forgotten, entered 1");
         await Expect(Password).ToHaveValueAsync("");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Password).ToHaveValueAsync("");
         await Expect(Name).ToHaveValueAsync("NARAE");
     }
@@ -397,7 +397,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Password.FillAsync("stepmania");
         await Page.GetByText("Remember my password on this device").ClickAsync();
         await Expect(Box("login-is")).ToHaveTextAsync("TWISTR, 9 letters, forgotten, entered 0, asks");
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.False(await Page.EvaluateAsync<bool>("() => { window.looked = true; return window.wasTicked; }"));
         await Expect(Password).ToHaveValueAsync("stepmania");
 
@@ -436,7 +436,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("page-loaded")).ToHaveTextAsync($"[{Sixteen}]");
         await Expect(In("loaded")).ToHaveValueAsync(Sixteen);
         await Expect(Box("login-is")).ToHaveTextAsync("TWISTR, 9 letters, forgotten, entered 0");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("slow")).ToHaveValueAsync("before and after");
         await Expect(Box("sent")).ToHaveTextAsync("");
         await In("sends").PressAsync("Enter");

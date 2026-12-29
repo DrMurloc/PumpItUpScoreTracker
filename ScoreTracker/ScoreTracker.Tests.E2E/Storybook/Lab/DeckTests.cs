@@ -469,8 +469,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("elsewhere");
         await ExpectOpenAsync("d16");
         await ExpectOpenInTheReelAsync("d16");
-        var ticks = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("than => +document.querySelector('#ticks').textContent > than + 1", ticks);
+        await RedrawAsync();
 
         await ExpectOpenAsync("d16");
     }

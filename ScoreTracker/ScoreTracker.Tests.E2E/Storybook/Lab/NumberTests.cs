@@ -118,7 +118,7 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
         await BringTheLineBackAsync();
         await Expect(Box("page-cards")).ToHaveTextAsync("[9], told 1");
         await Expect(Box("page-en")).ToHaveTextAsync("[12.5]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Cards).ToHaveValueAsync("9");
     }
 
@@ -157,7 +157,7 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#en > .error")).ToContainTextAsync("letters too many.");
         Assert.Equal(53_333, (await In("en").InputValueAsync()).Length);
         await Expect(Offline).ToHaveCountAsync(0);
-        await TicksAsync(2);
+        await RedrawAsync();
     }
 
     private ILocator In(string id) => Page.Locator($"#{id} input");

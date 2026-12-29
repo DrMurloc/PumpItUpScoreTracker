@@ -5,26 +5,17 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Files : ComponentBase, IDisposable
+public sealed class Files : LabPart
 {
     private const long MostItReads = 10_000_000;
 
-    private Timer? _timer;
-    private int _ticks;
     private int _tries;
     private string _photo = "nothing";
     private string _scores = "nothing";
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=page-photo", Draw.Words(_photo)), Draw.Box("p id=page-scores", Draw.Words(_scores)))));
+        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All(Drawn, Draw.Box("p id=page-photo", Draw.Words(_photo)), Draw.Box("p id=page-scores", Draw.Words(_scores)))));
         builder.AddContent(1, Draw.Part<FileDrop>(("Label", "Photo"), ("id", "photo"), ("Accept", "image/*"), ("Camera", true), ("OnFile", EventCallback.Factory.Create<IBrowserFile?>(this, async file => _photo = await ReadAsync(file)))));
         builder.AddContent(2, Draw.Part<FileDrop>(("Label", "Scores"), ("id", "scores"), ("Accept", ".csv"), ("MaxMb", 1), ("OnFile", EventCallback.Factory.Create<IBrowserFile?>(this, async file =>
         {
@@ -41,11 +32,5 @@ public sealed class Files : ComponentBase, IDisposable
         using var memory = new MemoryStream();
         await stream.CopyToAsync(memory);
         return $"{file.Name}, {memory.Length == file.Size}";
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

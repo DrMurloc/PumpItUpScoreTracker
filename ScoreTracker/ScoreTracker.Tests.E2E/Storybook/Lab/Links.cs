@@ -7,15 +7,12 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Links : ComponentBase
+public sealed class Links : LabPart
 {
     private static readonly string[] Periods = ["Daily", "Weekly", "Monthly"];
     private static readonly string[] Types = ["Arcade", "Remix", "Full"];
     private static readonly Column<ChartItem>[] Columns = [new("Length", item => item.Chart.Song.Duration.ToString(@"m\:ss")) { Number = true, SortKey = item => item.Chart.Song.Duration }];
     private static readonly ChartItem[] Charts = SampleScores.All.Take(3).Select(score => score.In(MixEnum.Phoenix2)).ToArray();
-
-    [Inject]
-    private NavigationManager Site { get; set; } = null!;
 
     [SupplyParameterFromQuery]
     public string? Period { get; set; }
@@ -41,7 +38,7 @@ public sealed class Links : ComponentBase
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("p id=says", Draw.Words($"{At} {string.Join("+", Picked.Order())} {Level} {Sort} {Page ?? 1}")));
-        builder.AddContent(1, Draw.Box("b id=ticks", Draw.Words(RendererInfo.IsInteractive ? "live" : "plain")));
+        builder.AddContent(1, Drawn);
         builder.AddContent(2, One("segments", Draw.Part<Segmented<string>>(("Label", "Period"), ("Items", Named(Periods)), ("Value", At), ("ItemHref", (string period) => With("period", period)))));
         builder.AddContent(3, One("heard", Draw.Part<Segmented<string>>(("Label", "Heard"), ("Items", Named(Periods)), ("Value", At), ("ValueChanged", EventCallback.Factory.Create<string>(this, period => Site.NavigateTo(With("period", period)))))));
         builder.AddContent(4, One("chips", Draw.Part<ChoiceChips<string>>(("Label", "Song types"), ("Items", Named(Types)), ("Values", Picked), ("OneStays", true), ("ItemHref", (string type) => With("typed", string.Join('-', Picked.Contains(type) ? Picked.Where(each => each != type) : Picked.Append(type)))))));

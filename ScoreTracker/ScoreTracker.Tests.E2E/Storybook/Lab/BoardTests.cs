@@ -91,7 +91,7 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Chrome, "j")]
     public async Task EnterWaitsForTheAnswerAndGoesToWhoWasTyped(Engine engine, string first)
     {
-        await OpenAsync("LiveBoards?slow=150", engine, before: SayWhoIsLitAsync);
+        await OpenAsync("LiveBoards", engine, before: SayWhoIsLitAsync);
         await Page.GetByLabel("Find a player").FocusAsync();
         if (first.Length > 0)
         {
@@ -99,8 +99,13 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
             await Expect(Page.Locator("#world .piu-boardbox")).ToHaveAttributeAsync("data-found", first);
         }
 
+        Server.Waits();
         await Page.Keyboard.TypeAsync("jonas"[first.Length..]);
         await Page.Keyboard.PressAsync("Enter");
+        await Server.IsAskedAsync();
+        await RedrawAsync();
+        Assert.DoesNotContain("page=25", Page.Url, StringComparison.Ordinal);
+        Server.Answers();
 
         await Page.WaitForFunctionAsync("location.search.includes('page=25') && window.lit.includes('Jonas')");
     }

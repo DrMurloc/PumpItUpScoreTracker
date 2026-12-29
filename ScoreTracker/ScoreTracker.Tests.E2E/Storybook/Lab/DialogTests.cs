@@ -16,10 +16,9 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
         Assert.True(await IsOpenBeforeThePressIsOverAsync("words"));
         await PressAsync("typing");
-        var ticks = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.Keyboard.TypeAsync(Alphabet, new KeyboardTypeOptions { Delay = 45 });
+        await TypeWhileItIsDrawnAgainAsync(Alphabet);
 
-        await Page.WaitForFunctionAsync("ticks => +document.querySelector('#ticks').textContent >= ticks", ticks + 2);
+        await RedrawAsync();
         await Expect(Box("typed")).ToHaveTextAsync(Alphabet);
         await Expect(Box("typing")).ToHaveValueAsync(Alphabet);
         await Expect(Box("typing")).ToBeFocusedAsync();

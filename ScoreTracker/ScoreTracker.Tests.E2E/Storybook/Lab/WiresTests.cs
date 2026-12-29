@@ -71,9 +71,10 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task ALineMovesOnlyAfterAPressAndKeepsItsPlaceThroughEveryRedraw(Engine engine)
     {
         await OpenWiresAsync(engine, "?late=true");
+        await RedrawAsync();
         await ExpectLinesAsync(7);
         await Page.EvaluateAsync("linesOf().forEach(line => { line.isTheSame = true; })");
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.Empty(await MovedAsync());
         Assert.True(await Page.EvaluateAsync<bool>("linesOf().every(line => line.isTheSame)"));
 
@@ -176,10 +177,10 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await finger.DownAsync(await AtAsync("two"));
         await finger.MoveAsync(await AtAsync("five"));
         await ExpectSwitchedOnAsync("one, six");
-        await TicksAsync(2);
+        await RedrawAsync();
         await finger.MoveAsync(await AtAsync("four"));
         await ExpectSwitchedOnAsync("one, five, six");
-        await TicksAsync(2);
+        await RedrawAsync();
         await ExpectSwitchedOnAsync("one, five, six");
         await Expect(Box("heard")).ToHaveTextAsync("");
         await finger.UpAsync();
@@ -188,7 +189,7 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("heard")).ToHaveTextAsync("two, three, four off");
         await ExpectSwitchedOnAsync("one, five, six");
         Assert.Equal(0, await Page.EvaluateAsync<double>("scrollY"));
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("heard")).ToHaveTextAsync("two, three, four off");
     }
 
@@ -215,7 +216,7 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("heard")).ToHaveTextAsync("four, five, six off");
         await Expect(Wire("five")).ToHaveAttributeAsync("data-wire", "shared");
         foreach (var off in new[] { "four", "six" }) await Expect(Wire(off)).ToHaveAttributeAsync("data-wire", "off");
-        await TicksAsync(2);
+        await RedrawAsync();
 
         Assert.Equal(["one, two, three", "one, two, three, five"], await Page.EvaluateAsync<string[]>("shown"));
 
@@ -256,7 +257,7 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
         await UntilItIsHeardAsync(PullOverFourAndBackAsync, "heard", "three off");
         await Expect(Box("on")).ToHaveTextAsync("one, two, four, five, six");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Box("heard")).ToHaveTextAsync("three off");
         await ExpectSwitchedOnAsync("one, two, four, five, six");
 

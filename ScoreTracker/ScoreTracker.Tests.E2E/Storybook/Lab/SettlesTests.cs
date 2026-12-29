@@ -20,7 +20,7 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
         await PressAtAsync(x + 5, y - 5, phone);
         await PassAsync(499);
         await PressAtAsync(x, y, phone);
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Box("here-MilK")).ToBeVisibleAsync();
 
         await PassAsync(500);
@@ -88,7 +88,7 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
         await PressAsync("begin");
         await PassAsync(499);
         await PressAsync("begin");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Box("begun")).ToHaveTextAsync("0");
         await ExpectOpenAsync("sure");
 
@@ -109,7 +109,7 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
         await Page.Keyboard.UpAsync("Enter");
 
         await ExpectOpenAsync("sure");
-        await TicksAsync(1);
+        await RedrawAsync();
         await ExpectOpenAsync("sure");
         await Expect(Box("begun")).ToHaveTextAsync("0");
     }
@@ -124,7 +124,7 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
 
         var fresh = (await Box("fresh").BoundingBoxAsync())!;
         await PressAtAsync(fresh.X + fresh.Width - 5, fresh.Y + fresh.Height - 5, phone: false);
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Box("saved")).ToHaveTextAsync("0");
 
         await PassAsync(500);

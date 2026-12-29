@@ -5,12 +5,10 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Lights : ComponentBase, IDisposable
+public sealed class Lights : LabPart
 {
     private readonly List<string> _days = [];
 
-    private Timer? _timer;
-    private int _ticks;
     private int _putOff;
     private int _more;
     private bool _asks = true;
@@ -18,16 +16,9 @@ public sealed class Lights : ComponentBase, IDisposable
     private int? _ago;
     private string _picked = SampleLights.Crowd[0].Player.Name;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:10rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Holds("stats", _stat), Holds("days", _ago?.ToString() ?? "now"), Holds("heard", string.Join(" ", _days)), Holds("faces", _picked), Holds("asks", _putOff))));
+        builder.AddContent(0, Draw.Box("div style=height:10rem;overflow:hidden", Draw.All(Drawn, Holds("stats", _stat), Holds("days", _ago?.ToString() ?? "now"), Holds("heard", string.Join(" ", _days)), Holds("faces", _picked), Holds("asks", _putOff))));
         builder.AddContent(1, Press("more", "Bigger numbers", () => _more = 100_000));
         builder.AddContent(2, Press("back", "Back to today", () => _ago = 0));
         builder.AddContent(3, Draw.Part<StatPicks<SampleStat>>(("id", "stats"), ("Label", "stats"), ("Items", Numbers), ("Value", _stat), ("ValueChanged", Hears<SampleStat>(stat => _stat = stat))));
@@ -58,11 +49,5 @@ public sealed class Lights : ComponentBase, IDisposable
     {
         _putOff++;
         _asks = false;
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

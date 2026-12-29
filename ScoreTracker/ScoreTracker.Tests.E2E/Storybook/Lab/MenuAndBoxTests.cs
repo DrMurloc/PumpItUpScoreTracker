@@ -126,8 +126,8 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Box("more").FocusAsync();
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("done")).ToHaveTextAsync("1 filled, 0 done");
-        var ticks = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("ticks => +document.querySelector('#ticks').textContent > ticks + 1 && document.querySelector('#in-box').textContent === `tick ${document.querySelector('#ticks').textContent}`", ticks);
+        await RedrawAsync();
+        await Expect(Box("in-box")).ToHaveTextAsync("redraw 1");
         await Expect(Open).ToHaveCountAsync(1);
         await Expect(Box("more")).ToHaveAttributeAsync("aria-expanded", "true");
 
