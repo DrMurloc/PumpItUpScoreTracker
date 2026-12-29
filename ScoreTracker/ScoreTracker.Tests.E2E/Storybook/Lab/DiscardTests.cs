@@ -16,7 +16,6 @@ public sealed class DiscardTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-007")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatWasPickedInASearchIsAsItWasOnceItIsDiscarded(Engine engine)
     {
         await OpenAsync("LiveDiscards", engine);

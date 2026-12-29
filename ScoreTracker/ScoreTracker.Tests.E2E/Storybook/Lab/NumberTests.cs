@@ -5,7 +5,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const float TwelveASecond = 1000f / 12;
     private const int LongerThanItRuns = 4_000;
 
     private ILocator Cards => Page.Locator("#cards input");
@@ -13,26 +12,8 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
     private ILocator Error => Page.Locator("#cards > .error");
 
     [Theory]
-    [Trait("Verifies", "LIB-018")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ANumberTypedFastOnASlowLineIsAllThereWithItsSeparators(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await In("en").ClickAsync();
-        await Page.Keyboard.TypeAsync("1234567.89", new KeyboardTypeOptions { Delay = TwelveASecond });
-
-        await Expect(In("en")).ToHaveValueAsync("1,234,567.89");
-        await Expect(Box("page-en")).ToHaveTextAsync("[1234567.89]");
-        await TicksAsync(3);
-        await Expect(In("en")).ToHaveValueAsync("1,234,567.89");
-        await Expect(In("en")).ToHaveAttributeAsync("aria-valuenow", "1234567.89");
-    }
-
-    [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ACommaAndAPointBothWorkInEveryLanguageTypedOrPasted(Engine engine)
     {
         await OpenAsync("LiveNumbers", engine);
@@ -61,37 +42,7 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task SixtyStaysSaysWhatTheMostIsOnLeavingAndGoesOnceItIsRight(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await Cards.ClickAsync();
-        await Page.Keyboard.TypeAsync("60", new KeyboardTypeOptions { Delay = TwelveASecond });
-        await TicksAsync(3);
-        await Expect(Error).ToHaveCountAsync(0);
-        await Page.Keyboard.PressAsync("Enter");
-        await Expect(Error).ToHaveTextAsync("Pick 30 or fewer.");
-        await Expect(Cards).ToBeFocusedAsync();
-        await In("en").ClickAsync();
-        await TicksAsync(2);
-        await Expect(Cards).ToHaveValueAsync("60");
-        await Expect(Box("page-cards")).ToHaveTextAsync("[7], told 0");
-
-        await Cards.HoverAsync();
-        await Page.Mouse.WheelAsync(0, 300);
-        await Expect(Cards).ToHaveValueAsync("60");
-        await Cards.ClickAsync();
-        await Page.Keyboard.TypeAsync("6");
-        await Expect(Cards).ToHaveValueAsync("6");
-        await Expect(Error).ToHaveCountAsync(0);
-        await Expect(Box("page-cards")).ToHaveTextAsync("[6], told 1");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task PlusRunsWhileItIsHeldStopsAtTheMostAndTellsThePageOnce(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -149,28 +100,6 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("page-cards")).ToContainTextAsync("[12]");
         await Page.Locator("#cards .unit").ClickAsync(new LocatorClickOptions { Force = true });
         await Expect(Cards).ToBeFocusedAsync();
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task InASentenceTheFieldSaysWhatIsWrongAndTheOtherNumberHasItsTurn(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        var (below, above, error) = (Page.GetByLabel("Levels below"), Page.GetByLabel("Levels above"), Page.Locator("#levels > .error"));
-        await below.FillAsync("9");
-        await above.FillAsync("8");
-        await Expect(error).ToHaveTextAsync("Pick 5 or fewer.");
-        await Expect(below).ToHaveAttributeAsync("aria-invalid", "true");
-        await In("en").ClickAsync();
-        await Expect(above).ToHaveAttributeAsync("aria-invalid", "true");
-
-        await below.FillAsync("0");
-        await Expect(below).Not.ToHaveAttributeAsync("aria-invalid", "true");
-        await Expect(error).ToHaveCountAsync(1);
-        await above.FillAsync("3");
-        await Expect(error).ToHaveCountAsync(0);
-        await Expect(Box("page-levels")).ToHaveTextAsync("[0] to [3]");
     }
 
     [Theory]

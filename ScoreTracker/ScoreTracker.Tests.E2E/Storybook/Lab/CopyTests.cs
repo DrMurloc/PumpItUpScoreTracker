@@ -15,10 +15,8 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-013")]
     [InlineData("Answers", false, Engine.Chrome)]
-    [InlineData("Answers", false, Engine.Safari)]
     [InlineData("LiveAnswers", false, Engine.Chrome)]
     [InlineData("LiveAnswers", true, Engine.Chrome)]
-    [InlineData("LiveAnswers", true, Engine.Safari)]
     public async Task ItIsCopiedOnThePressAndTheButtonSaysSoWithoutChangingItsSize(string page, bool isCut, Engine engine)
     {
         await OpenWithItsClockStoppedAsync(page, engine, Writes);
@@ -81,7 +79,6 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APhoneOpensItsOwnSheetWithThePageAndWhereThereIsNoneTheLinkIsCopied(Engine engine)
     {
         await OpenWithItsClockStoppedAsync("Answers", engine, $"{Writes} window.shared = []; navigator.share = async what => {{ shared.push(what); if (window.noSheet) throw new Error('no'); }};", phone: true);

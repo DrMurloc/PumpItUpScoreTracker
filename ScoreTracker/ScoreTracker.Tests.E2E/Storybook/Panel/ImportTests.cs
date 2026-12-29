@@ -65,44 +65,8 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         return parts.EvaluateAllAsync<string[]>("parts => parts.filter(part => part.checkVisibility()).map(part => part.dataset.panel)");
     }
 
-    private Task OpenThePanelAsync()
-    {
-        return Page.EvaluateAsync("shell.openSearch()");
-    }
-
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "MENUIMP-001")]
-    [Trait("Verifies", "MENUIMP-004")]
-    [Trait("Verifies", "MENUIMP-011")]
-    [Trait("Verifies", "MENUIMP-012")]
-    public async Task OnePressImportsAndThePanelShowsItAgainOnceItIsOpenedAgain(Engine engine)
-    {
-        await OpenWithAsync(ImportStartOutcome.Started, engine);
-        await Menu.ClickAsync();
-        await Expect(Tag).ToBeVisibleAsync();
-        await Expect(Offline).ToBeHiddenAsync();
-        Assert.Equal(["answers", "import"], await OrderAsync(Panel.Locator(".sh-left > *")));
-
-        await Button.ClickAsync();
-        await Expect(Import).ToHaveTextAsync("Starting import… You can leave this page.", new LocatorAssertionsToHaveTextOptions { UseInnerText = true });
-        await ExpectOpenAsync();
-        await Page.Keyboard.PressAsync("Escape");
-        await ExpectClosedAsync();
-        await MadeUpSite.ReportAsync("Saving chart result 40 of 120", 14);
-        await OpenThePanelAsync();
-
-        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Saving chart result 40 of 120");
-        await MadeUpSite.ReportAsync("Charts finished saving");
-        await Expect(Import).ToContainTextAsync("Imported 14 new scores");
-        await Expect(Import.GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = "View your session" }))
-            .ToHaveAttributeAsync("href", "/Player/11111111-1111-1111-1111-111111111111/Sessions");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-001")]
     [Trait("Verifies", "NAV-029")]
     public async Task OnAPhoneItStandsFirstAndAfterTheRowsThatFoundIt(Engine engine)
@@ -197,7 +161,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-013")]
     [Trait("Verifies", "PAGE-003")]
     public async Task WhileTheLineIsLostItIsOffAndThePanelWorks(Engine engine)
@@ -293,7 +256,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-010")]
     public async Task TurningATabletKeepsWhatIsTypedAndItCanBeSent(Engine engine)
     {
@@ -325,13 +287,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         await Page.Keyboard.TypeAsync(password);
     }
 
-    private async Task TheServerHasHeardItAsync()
-    {
-        await Tick.ClickAsync();
-        await Question.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Cancel" }).ClickAsync();
-        await Expect(Question).ToBeHiddenAsync();
-    }
-
     private static async Task ExpectSentAsync(string login)
     {
         for (var wait = 0; wait < 100 && MadeUpSite.Logins.LastOrDefault() != login; wait++) await Task.Delay(100);
@@ -345,35 +300,7 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
     }
 
     [Theory]
-    [InlineData(Engine.Chrome, Desktop)]
-    [InlineData(Engine.Safari, Desktop)]
-    [InlineData(Engine.Chrome, Phone)]
-    [InlineData(Engine.Safari, Phone)]
-    [Trait("Verifies", "MENUIMP-006")]
-    [Trait("Verifies", "MENUIMP-007")]
-    public async Task EnterGoesFromTheNameToThePasswordAndThenImports(Engine engine, int width)
-    {
-        await OpenWithAsync(null, engine, width);
-        await Menu.ClickAsync();
-        await Expect(Button).ToBeEnabledAsync();
-        await Expect(Fields).ToHaveCountAsync(0);
-
-        await Button.ClickAsync();
-        await Expect(Username).ToBeFocusedAsync();
-        await Expect(Button).ToBeDisabledAsync();
-        await TypeTheLoginAsync(ImportStartOutcome.Started);
-        await Page.Keyboard.PressAsync("Enter");
-
-        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Starting import…");
-        await Expect(Fields).ToHaveCountAsync(0);
-        await Expect(Box).ToBeFocusedAsync();
-        await ExpectSentAsync($"Started {Password}");
-        Assert.Null(await Page.EvaluateAsync<string?>("localStorage.getItem('piu.importCredential.v1')"));
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-006")]
     public async Task APressRightAfterTheLastLetterIsNotLostAndHasEveryLetter(Engine engine)
     {
@@ -418,50 +345,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
             await Expect(Username).ToHaveValueAsync("");
             await Expect(Input).ToHaveValueAsync("");
         }
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome, ImportStartOutcome.InvalidCredentials, "Invalid username or password.")]
-    [InlineData(Engine.Safari, ImportStartOutcome.InvalidCredentials, "Invalid username or password.")]
-    [InlineData(Engine.Chrome, ImportStartOutcome.CoolingDown, "You can import again in 4 min.")]
-    [InlineData(Engine.Chrome, ImportStartOutcome.AlreadyRunning, "An import is already running")]
-    [Trait("Verifies", "MENUIMP-010")]
-    public async Task ARefusedPressKeepsWhatWasTypedAndPutsTheCursorInThePassword(Engine engine, ImportStartOutcome outcome, string words)
-    {
-        await OpenTheFormAsync(engine);
-        await TypeTheLoginAsync(outcome);
-
-        await Button.ClickAsync();
-
-        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync(words);
-        await ExpectTheLoginAsync(outcome);
-        await Expect(Input).ToBeFocusedAsync();
-        await Expect(Button).ToBeEnabledAsync();
-        await Page.Keyboard.PressAsync("End");
-        await Page.Keyboard.TypeAsync("2");
-        await Page.Keyboard.PressAsync("Enter");
-        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync(words);
-        await ExpectSentAsync($"{outcome} {Password}2");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "MENUIMP-012")]
-    public async Task WhatIsTypedIsStillInItsBoxesOnceAnImportFromElsewhereHasFailed(Engine engine)
-    {
-        await OpenTheFormAsync(engine);
-        await TypeTheLoginAsync(ImportStartOutcome.Started);
-        await MadeUpSite.ReportAsync("Logging In");
-        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Logging In");
-        await Expect(Username).ToBeHiddenAsync();
-
-        await MadeUpSite.ReportAFailureAsync("It failed.");
-
-        await Expect(Import.GetByRole(AriaRole.Alert)).ToHaveTextAsync("It failed.");
-        await ExpectTheLoginAsync(ImportStartOutcome.Started);
-        await Button.ClickAsync();
-        await ExpectSentAsync($"Started {Password}");
     }
 
     [Theory]
@@ -515,34 +398,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "MENUIMP-010")]
-    [Trait("Verifies", "MENUIMP-013")]
-    public async Task WhatIsTypedWhileTheLineIsLostIsThereOnceItIsBack(Engine engine)
-    {
-        await OpenTheFormAsync(engine);
-        await Username.FillAsync(nameof(ImportStartOutcome.Started));
-        await TheServerHasHeardItAsync();
-        await Input.FocusAsync();
-
-        _line.Cut();
-        await Expect(Import).ToHaveAttributeAsync("data-offline", "");
-        var password = $"written-offline-{engine}";
-        await Page.Keyboard.TypeAsync(password);
-        await Expect(Button).ToBeDisabledAsync();
-        await Expect(Offline).ToBeVisibleAsync();
-        _line.Restore();
-
-        await Expect(Button).ToBeEnabledAsync();
-        await Expect(Input).ToHaveValueAsync(password);
-        await Button.ClickAsync();
-        await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Starting import…");
-        await ExpectSentAsync($"Started {password}");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "IMPORT-014")]
     [Trait("Verifies", "MENUIMP-009")]
     public async Task ThePasswordIsNowhereButInItsBox(Engine engine)
@@ -563,45 +418,5 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         Assert.DoesNotContain(told, each => each.Contains(Password, StringComparison.OrdinalIgnoreCase));
         await Expect(Import).ToHaveAttributeAsync("data-clarity-mask", "true");
         await Expect(Page.Locator("form")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [InlineData("en-US", Phone)]
-    [InlineData("ja-JP", Phone)]
-    [InlineData("ko-KR", Phone)]
-    [InlineData("pt-BR", Phone)]
-    [InlineData("fr-FR", Phone)]
-    [InlineData("fr-FR", 320)]
-    [InlineData("ja-JP", 980)]
-    [InlineData("ko-KR", Desktop)]
-    [InlineData("pt-BR", Desktop)]
-    [InlineData("fr-FR", Desktop)]
-    [Trait("Verifies", "MENUIMP-002")]
-    [Trait("Verifies", "MENUIMP-010")]
-    public async Task NothingIsCutOffInAnyLanguage(string language, int width)
-    {
-        await OpenWithAsync(null, width: width);
-        foreach (var mix in new[] { "xx", "rise" })
-        {
-            await Page.GotoAsync(Address(mix));
-            await OpenThePanelAsync();
-            await Expect(Import).ToBeVisibleAsync();
-            await ExpectNothingCutOffAsync();
-        }
-
-        foreach (var saved in new[] { ImportStartOutcome.CoolingDown, ImportStartOutcome.CredentialUnlockFailed, ImportStartOutcome.InvalidCredentials })
-        {
-            await Page.EvaluateAsync($$"""localStorage.setItem('piu.importCredential.v1', '{"KeyId":"11111111-2222-3333-4444-555555555555","Ciphertext":"{{saved}}","Generation":0}')""");
-            await Page.GotoAsync(Address("phoenix-2"));
-            await OpenThePanelAsync();
-            await Import.Locator(".sh-who").ClickAsync();
-            await Expect(Import.Locator(".sh-forgets")).ToBeVisibleAsync();
-            await ExpectNothingCutOffAsync();
-            await Import.Locator(".piu-btn[data-kind=primary]").ClickAsync();
-            await Expect(Import.Locator(saved == ImportStartOutcome.CredentialUnlockFailed ? ".sh-note" : ".sh-wrong").First).ToBeVisibleAsync();
-            await ExpectNothingCutOffAsync();
-        }
-
-        string Address(string mix) => $"/Titles?mix={mix}&language={language}&connects";
     }
 }

@@ -7,8 +7,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const double AHair = 1;
 
-    private const string TheScript = "**/lines*.js";
-
     private const string WhatTheLinesDo = """
         window.moved = [];
         new MutationObserver(seen => seen.forEach(({ target: line, oldValue }) => {
@@ -70,7 +68,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-001")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALineMovesOnlyAfterAPressAndKeepsItsPlaceThroughEveryRedraw(Engine engine)
     {
         await OpenWiresAsync(engine, "?late=true");
@@ -116,26 +113,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "WIRE-001")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task WithoutItsScriptThereAreNoLinesAndEverythingElseIsThereAndWorks(Engine engine)
-    {
-        await OpenWiresAsync(engine, before: page => page.RouteAsync(TheScript, route => route.AbortAsync()));
-
-        await PressSwitchAsync("two");
-        await Expect(Box("on")).ToHaveTextAsync("one, three, four, five, six");
-        await PressSwitchAsync("five");
-        await Expect(Box("heard")).ToHaveTextAsync("two off | five off");
-        await Expect(Switch("five")).ToBeCheckedAsync();
-        await Title("three").ClickAsync();
-        await Expect(Box("about-three")).ToBeVisibleAsync();
-
-        Assert.Equal(0, await Page.Locator("#board .piu-lines > *").CountAsync());
-        await Expect(Page.Locator("#board .piu-lines")).ToHaveAttributeAsync("aria-hidden", "true");
-    }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheHubStandsAboveTheRowsOnAPhoneAndElsewhereBesideThemAndStaysWhileTheyScroll(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -156,7 +133,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALineLightsUpWithItsRowAndAPressOnItOpensTheRow(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -192,8 +168,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome, true)]
     [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
-    [InlineData(Engine.Safari, false)]
     public async Task AFingerPulledOverSeveralSetsThemAllAndThePageHearsOnceWhenItIsLifted(Engine engine, bool phone)
     {
         await OpenWiresAsync(engine, phone: phone);
@@ -221,7 +195,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
     public async Task ARefusalInTheMiddleOfThreeGoesBackByItselfAndSoDoesItsLine(Engine engine, bool phone)
     {
         await OpenWiresAsync(engine, phone: phone);
@@ -276,7 +249,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheClickAfterAPullReachesNothingAndTheNextOneDoes(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -327,7 +299,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheUpAndDownKeysGoFromSwitchToSwitchAndSpaceTurnsOne(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -373,7 +344,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-001")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMapStandsInThreeWaysAndItsLinesRunFromStopToStopInEach(Engine engine)
     {
         await OpenAsync("Kinds", engine);

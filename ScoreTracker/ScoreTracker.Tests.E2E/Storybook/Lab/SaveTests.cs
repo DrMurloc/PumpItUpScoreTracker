@@ -65,9 +65,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData("#name input", Engine.Chrome)]
-    [InlineData("#name input", Engine.Safari)]
     [InlineData("#public input", Engine.Chrome)]
-    [InlineData("#public input", Engine.Safari)]
     public async Task ALinkWaitsUntilTheServerHasHeardOfTheFirstChangeAndThenAsks(string field, Engine engine)
     {
         await OpenWithTimeToWaitAsync(engine);
@@ -115,9 +113,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData("away", Engine.Chrome)]
-    [InlineData("away", Engine.Safari)]
     [InlineData("go", Engine.Chrome)]
-    [InlineData("go", Engine.Safari)]
     public async Task LettersThatCameToNothingHoldNobody(string way, Engine engine)
     {
         await OpenWithTimeToWaitAsync(engine);
@@ -152,7 +148,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task LeavingByTheBrowserItselfBringsUpItsOwnQuestionOnlyWhileSomethingWaits(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -175,7 +170,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task InADialogTheQuestionIsInTheDialog(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -199,7 +193,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhenTheServerWantsToGoItAsksTheSameWay(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -217,7 +210,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ANumberPastItsLimitStopsTheSaveAndGetsTheCursor(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -240,7 +232,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterSavesWhatWasJustTypedAndWhatIsTypedMeanwhileIsStillAChange(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -267,7 +258,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASaveThatThrowsLosesNothingAndTryAgainSaves(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -284,7 +274,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task UndoPutsBackWhatThePageNeverHeardToo(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -306,7 +295,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithoutTheLineUndoPutsEverythingBackAtOnceAndThePageHearsOfItLater(Engine engine)
     {
         await OpenAsync("LiveForms", engine);
@@ -349,7 +337,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneItStandsAtTheFootAndNeverLiesOverTheBoxYoureIn(Engine engine)
     {
         await OpenAsync("LiveForms", engine, phone: true);

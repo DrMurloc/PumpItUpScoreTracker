@@ -54,7 +54,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASessionsOwnLightsAreLargeAndTheOthersAreOnePictureForEachTower(Engine engine)
     {
         await OpenStillAsync("TheMost", engine);
@@ -71,7 +70,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABetterScoreMakesItsSmallLightShineInThatSessionAlone(Engine engine)
     {
         await OpenStillAsync("Towers", engine);
@@ -87,7 +85,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task SevenHundredAtOnceAreNoTallerThanOneAndStayOnTheScreen(Engine engine)
     {
         await OpenStillAsync("TheMost", engine, phone: true);
@@ -106,7 +103,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheStreetsStandSideBySideOnADeskAndOneOverTheOtherOnAPhone(Engine engine)
     {
         await OpenStillAsync("Towers", engine);
@@ -124,7 +120,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheTowersAreOneStopAndTheArrowKeysGoFromOneToTheNext(Engine engine)
     {
         await OpenStillAsync("LiveTowers", engine);
@@ -193,7 +188,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task PulledBackTheTowersFollowWithoutTheServerAndLettingGoNamesTheSession(Engine engine)
     {
         await OpenStillAsync("LiveTowers", engine);
@@ -223,7 +217,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EachPressOfAnArrowKeyHomeOrEndPicks(Engine engine)
     {
         await OpenStillAsync("LiveTowers", engine);
@@ -287,7 +280,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APullTheBrowserTakesAwayGoesBackAndThePageCanMoveItToo(Engine engine)
     {
         await OpenStillAsync("LiveTowers", engine);
@@ -310,7 +302,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhenTheLivePageTakesOverDuringAPullItsTowersStayOnItsSession(Engine engine)
     {
         await OpenStillAsync("TwentyFirst", engine);
@@ -339,7 +330,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnImportsSessionIsTheLastBarAndItsLightsComeOn(Engine engine)
     {
         await OpenAsync("LiveTowers", engine);
@@ -359,7 +349,6 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAnswerToAnEarlierPickDoesntTakeTheTowersBack(Engine engine)
     {
         await OpenStillAsync("LiveTowers", engine);

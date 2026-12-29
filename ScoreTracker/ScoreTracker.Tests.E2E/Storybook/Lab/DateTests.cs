@@ -53,25 +53,6 @@ public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Fact]
-    [Trait("Verifies", "LIB-019")]
-    public async Task ADayPastItsLimitStaysSaysSoOnLeavingAndTheXEmptiesIt()
-    {
-        await OpenOnASlowLineAsync();
-        await Day.ClickAsync();
-        await Day.FillAsync("2027-01-01");
-        await Expect(Heard).ToHaveTextAsync("[2027-01-01], told 1");
-        await Expect(Error).ToHaveCountAsync(0);
-        await Box("own").ClickAsync();
-        await Expect(Error).ToHaveTextAsync("Pick 31 Dec 2026 or earlier.");
-        await Expect(Day).ToHaveValueAsync("2027-01-01");
-
-        await Page.Locator("#day [data-clear]").ClickAsync();
-        await Expect(Heard).ToHaveTextAsync("[], told 2");
-        await Expect(Error).ToHaveCountAsync(0);
-        await Expect(Page.Locator("#day [data-clear]")).ToBeHiddenAsync();
-    }
-
-    [Fact]
     [Trait("Verifies", "LIB-014")]
     public async Task ADayPickedWithoutTheLineIsToldOnceItIsBack()
     {

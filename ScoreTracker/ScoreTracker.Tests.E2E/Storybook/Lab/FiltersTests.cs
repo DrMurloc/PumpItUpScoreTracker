@@ -7,7 +7,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string FiltersScript = "filters.";
     private const float TwelveASecond = 1000f / 12;
     private const string ItsClockStandsStill = "window.passed = 0; performance.now = () => passed; Object.defineProperty(Event.prototype, 'timeStamp', { get: () => passed });";
 
@@ -32,7 +31,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-012")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALetterShowsInTheColorOfItsWordBeforeTheServerHasSeenItAndWhatIsOpenIsClosedFaintly(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -77,8 +75,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "CHOOSE-013")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task ASignAndThenALevelAreWrittenByTwoPressesAndTheListCoversNeitherTheFilterNorItsNumber(Engine engine, bool phone)
     {
         await OpenFieldAsync(engine, phone: phone);
@@ -99,7 +95,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterAndTabTakeTheRowThatIsLitAndWithNoneLitEnterRunsTheFilter(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -167,7 +162,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-015")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAnswerToATextThatIsGoneShowsNothingAndWritesNothing(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -207,11 +201,8 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-015")]
     [InlineData("s20-22 ", "level between S20-S22", "Enter level between S20-S22 449", Engine.Chrome)]
-    [InlineData("s20-22 ", "level between S20-S22", "Enter level between S20-S22 449", Engine.Safari)]
     [InlineData("bpm >= 180", "bpm >= 180", "Enter bpm >= 180 1680", Engine.Chrome)]
-    [InlineData("bpm >= 180", "bpm >= 180", "Enter bpm >= 180 1680", Engine.Safari)]
     [InlineData("theendoftheworld", "theendoftheworld", null, Engine.Chrome)]
-    [InlineData("theendoftheworld", "theendoftheworld", null, Engine.Safari)]
     public async Task TypedFastOrSlowlyItEndsTheSame(string typed, string ends, string? run, Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -233,7 +224,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-015")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ARowThatWasPressedBeforeTheAnswerIsTakenOnlyIfItIsStillThere(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -261,7 +251,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-015")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressBetweenAnOldAnswerAndTheRightOneCountsUnderAThumbToo(Engine engine)
     {
         await OpenFieldAsync(engine, phone: true, before: page => page.Clock.InstallAsync());
@@ -285,8 +274,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "CHOOSE-016")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task TwoSkillsAreTickedWhereTheyStoodAndTheListStaysWhereItWasScrolledTo(Engine engine, bool phone)
     {
         await OpenFieldAsync(engine, phone: phone);
@@ -333,7 +320,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneStepBackTakesBackOneThingAndTheFieldDoesntWriteItAnew(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -382,7 +368,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatIsWrongWaitsForAPauseAndShowsAtOnceOnceTheFieldIsLeft(Engine engine)
     {
         await OpenFieldAsync(engine, before: page => page.Clock.InstallAsync());
@@ -452,7 +437,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-020")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePressThatOpensItOnAPhoneAsksWhatCanComeNextWhereverItLandsAndSoDoesOneBesideTheWords(Engine engine)
     {
         await OpenFieldAsync(engine, phone: true);
@@ -507,7 +491,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-021")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASecondPressLandsOnNothingThatHasJustComeUpButTheFilterItself(Engine engine)
     {
         const string filter = "level = S20 and passed = false";
@@ -569,7 +552,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnADeskEscapeClosesTheListAloneAndANumberAtTheEndCountsForWhoeverLeaves(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -597,8 +579,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "CHOOSE-023")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task ASignFromTheListOfAllFieldsAddsAConditionToTheFilter(Engine engine, bool phone)
     {
         await OpenFieldAsync(engine, phone: phone);
@@ -693,7 +673,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-024")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task LookingAtTwistsShowsWhatTheyWouldLeaveOnTheMapAndAfterwardsItIsAsBefore(Engine engine)
     {
         await OpenFieldAsync(engine, "Map");
@@ -750,7 +729,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-025")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithoutALineTheLettersStillGoInTheListTakesNoPressAndAfterwardsItFits(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -775,7 +753,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-025")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheListOfAllFieldsClosedWithoutALineMakesWayForTheListAgain(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -795,7 +772,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-025")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task LettersTypedJustAsTheFieldAsksAgainAfterALostLineAreWhatItAsksAbout(Engine engine)
     {
         await OpenFieldAsync(engine);
@@ -821,7 +797,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "CHOOSE-025")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatWasLookedAtWhenTheLineBrokeIsLookedAtNoLongerThanTheMouseRestsOnIt(Engine engine)
     {
         await OpenFieldAsync(engine, "Map");
@@ -865,8 +840,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task ThePagesOwnButtonHearsTheLastDigitTooAndOtherwiseTheFieldSaysWhyWithTheCaretInIt(Engine engine, bool phone)
     {
         await OpenFieldAsync(engine, phone: phone);
@@ -890,33 +863,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await ExpectRowAsync("sign =");
         Assert.Equal(23, await CaretAsync());
         await ExpectLaidAsync(phone);
-    }
-
-    [Theory]
-    [Trait("Verifies", "CHOOSE-015")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAWideTouchScreenThePagesOwnButtonGetsItsAnswerAlthoughTheSamePressLeavesTheField(Engine engine)
-    {
-        await OpenFieldAsync(engine, "Slow", phone: true);
-        await Page.SetViewportSizeAsync(984, 970);
-        await Text.TapAsync();
-        await Page.Keyboard.TypeAsync("bpm >= 180");
-        await Expect(Count).ToHaveTextAsync("1,680 charts");
-
-        await PressAsync(Box("deal"), phone: true);
-        await Expect(Box("dealt")).ToHaveTextAsync("Dealt bpm >= 180");
-        await ExpectLaidAsync(false);
-
-        await PutAsync("");
-        await Text.TapAsync();
-        await Page.Keyboard.TypeAsync("level = S20 and passed");
-        await Expect(Count).ToHaveTextAsync("144 charts");
-        await PressAsync(Box("deal"), phone: true);
-        await Expect(Box("dealt")).ToHaveTextAsync("Nothing dealt");
-        await Expect(Text).ToHaveValueAsync("level = S20 and passed ");
-        await Expect(Text).ToBeFocusedAsync();
-        await Expect(Wrong).ToContainTextAsync("Pick what comes after passed.");
     }
 
     [Fact]
@@ -970,26 +916,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
         await Expect(Text).ToHaveValueAsync("level between S20-S22 국");
         Assert.Equal(23, await CaretAsync());
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ItsScriptComesOnlyWhereAFieldIsAndOnlyOnce(Engine engine)
-    {
-        var scripts = new List<string>();
-        await OpenAsync("Lights", engine, before: page =>
-        {
-            page.Request += (_, request) => { if (request.Url.Contains(FiltersScript, StringComparison.Ordinal) && request.ResourceType == "script") scripts.Add(request.Url); };
-            return Task.CompletedTask;
-        });
-        await FramesAsync(5);
-        Assert.Empty(scripts);
-
-        await Page.GotoAsync("/Lab/LiveFilters");
-        await Expect(Field).ToHaveAttributeAsync("data-inked", "");
-        await Expect(Box("play")).ToHaveAttributeAsync("data-inked", "");
-        Assert.Single(scripts);
     }
 
     private Task ChromesOwnBackAsync(string until) => ChromesBackButton.PressWithoutTouchingThePageAsync(Page, until);

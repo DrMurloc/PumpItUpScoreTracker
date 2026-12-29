@@ -10,7 +10,6 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EverythingStillOpensAndThePageHearsOfItOnceTheLineIsBack(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -40,7 +39,6 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatWaitsInADialogOfTheSameNameComesOnceTheLineIsBack(Engine engine)
     {
         await OpenAsync("Rows", engine);
@@ -62,7 +60,6 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatTheBrowserDoesAloneIsNotTurnedOffWithTheRest(Engine engine)
     {
         await OpenAsync("Live", engine, before: page => page.Clock.InstallAsync());

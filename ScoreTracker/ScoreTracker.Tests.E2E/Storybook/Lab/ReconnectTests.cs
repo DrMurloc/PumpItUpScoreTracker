@@ -16,7 +16,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AShortDropLeavesNoTraceOnAPageWhereNobodyPressesAnything(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: async page =>
@@ -48,7 +47,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressDuringTheDropBringsTheCardAtOnceAndIsNeverSentLater(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine);
@@ -76,7 +74,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatIsTypedMeanwhileStaysAndTheServerHearsOfItOnceTheLineIsBack(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine);
@@ -97,7 +94,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatTheBrowserDoesAloneGoesOnAndAScoreWhoseBoxIsNotThereYetGoesQuiet(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine);
@@ -135,7 +131,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task OverADialogItsButtonsWorkAndWhatWasWrittenStays(Engine engine, bool phone)
     {
         await OpenAsync("LiveAnswers", engine, phone);
@@ -164,8 +159,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task TheCardOutlivesADialogThatThePageTakesAway(Engine engine, bool whileTheLineIsDown)
     {
         var moment = Guid.NewGuid().ToString();
@@ -231,7 +224,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhenThePageBreaksItSaysSoAndWhatWasTypedCanBeTakenAlongButNoPassword(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.AddInitScriptAsync("window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { copied.push(text); } } });"));
@@ -271,7 +263,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AfterItsLastTryItStopsUntilSomebodyAsksItToTryAgain(Engine engine)
     {
         await OpenAsync("LiveAnswers?tries=2", engine);

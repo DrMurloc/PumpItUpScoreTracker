@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -136,6 +137,21 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
     private MixEnum[] MixesSavedTo(Guid chartId) => Mediator.Invocations
         .Select(i => i.Arguments[0]).OfType<UpdatePhoenixBestAttemptCommand>()
         .Where(c => c.ChartId == chartId).Select(c => c.Mix).ToArray();
+
+    [Theory]
+    [InlineData(true, "http://localhost/", 1)]
+    [InlineData(false, "http://localhost/Login", 0)]
+    [Trait("Verifies", "HOME-001")]
+    public void APlayerSeesTheirOwnPageAndAnybodyElseIsSentToSignIn(bool isSignedIn, string endsAt, int pages)
+    {
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(isSignedIn);
+        GivenAPageOnPhoenix2Holding();
+
+        var page = RenderPage();
+
+        Assert.Equal(endsAt, Services.GetRequiredService<FakeNavigationManager>().Uri);
+        Assert.Equal(pages, page.FindAll(".dash-pagetab.active").Count);
+    }
 
     [Fact]
     [Trait("Verifies", "DETAILS-002")]

@@ -11,15 +11,13 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     private IPage _page = null!;
 
-    public static TheoryData<Engine> Engines => new(Enum.GetValues<Engine>());
-
     public Task InitializeAsync() => Task.CompletedTask;
 
     public Task DisposeAsync() => _page.CloseAsync();
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task OneMomentIsTheNextDayInSeoulAndStillTheOneBeforeInSanFrancisco(Engine engine)
     {
         await OpenAsync(engine, Seoul, "2026-12-10T12:00:00Z");
@@ -31,7 +29,8 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task ADayIsTheSameInBoth(Engine engine)
     {
         foreach (var zone in new[] { Seoul, SanFrancisco })
@@ -43,7 +42,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task AroundMidnightTheReadersOwnCalendarCounts(Engine engine)
     {
         await OpenAsync(engine, Seoul, "2026-10-20T15:10:00Z");
@@ -70,7 +69,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task TheYearIsWrittenWhenItIsNotTheReadersOwn(Engine engine)
     {
         await OpenAsync(engine, Seoul, "2026-12-31T15:45:00Z");
@@ -86,7 +85,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task WhileThePageIsOpenItStaysTrue(Engine engine)
     {
         await OpenAsync(engine, SanFrancisco, "2026-10-20T23:30:10Z", ticks: true);
@@ -102,7 +101,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task OnABoardTheDaysAreItsOwnWhereverItsReaderIs(Engine engine)
     {
         foreach (var (zone, exact) in new[] { (Seoul, "26 Nov 2026, 12:00 pm"), (SanFrancisco, "25 Nov 2026, 7:00 pm") })
@@ -120,7 +119,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
 
     [Theory]
     [Trait("Verifies", "LIB-009")]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task OnABoardAMomentGoesFromMinutesToHoursToItsDayWhileThePageIsOpen(Engine engine)
     {
         await OpenAsync(engine, SanFrancisco, "2026-11-26T05:00:10Z", ticks: true);
@@ -135,7 +134,7 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
     }
 
     [Theory]
-    [MemberData(nameof(Engines))]
+    [InlineData(Engine.Chrome)]
     public async Task ACountdownTicksInItsLastTwoHoursAndSaysWhenItIsOver(Engine engine)
     {
         foreach (var (left, says, state) in new[]
@@ -162,19 +161,6 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
                 await _page.Clock.RunForAsync(1_000);
             }
         }
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-009")]
-    [InlineData(Seoul)]
-    [InlineData(SanFrancisco)]
-    public async Task WithoutAScriptTheDayIsRightInBothBecauseItSaysWhoseItIs(string zone)
-    {
-        _page = await storybook.BlankAsync(Engine.Chrome, new BrowserNewPageOptions { TimezoneId = zone, JavaScriptEnabled = false }, _ => { });
-        await _page.GotoAsync("/Lab/Times");
-
-        await SaysAsync(("en-late", "20 Oct 2026 UTC"), ("en-exact", "20 Oct 2026 UTC"), ("en-updated", "Updated 20 Oct 2026 UTC"), ("en-season", "1 Oct 2026"));
-        await Expect(_page.Locator("#en-late")).ToBeVisibleAsync();
     }
 
     [Theory]

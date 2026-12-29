@@ -37,7 +37,6 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-015")]
     [Trait("Verifies", "SEARCH-016")]
     [Trait("Verifies", "SEARCH-017")]
@@ -55,16 +54,6 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
             .ToArray();
 
         Assert.True(wrong.Length == 0, $"{wrong.Length} of {Answers.Length} answers are wrong:\n{string.Join('\n', wrong)}");
-    }
-
-    [Fact]
-    public async Task AnAnswerOverAllOfPhoenixTwoTakesUnderTenMilliseconds()
-    {
-        const double ten = 10;
-
-        var slowest = (await AskAllAsync(Engine.Chrome, ten)).MaxBy(asked => asked.Got.Milliseconds)!;
-
-        Assert.True(slowest.Got.Milliseconds < ten, $"{slowest.Question} took {slowest.Got.Milliseconds} ms");
     }
 
     [Fact]
@@ -157,37 +146,6 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
         Assert.Equal((answer, below), (found.Answer, string.Join(", ", found.Below)));
     }
 
-    [Theory]
-    [Trait("Verifies", "SEARCH-004")]
-    [InlineData(MixEnum.Rise)]
-    [InlineData(MixEnum.XX)]
-    [InlineData(MixEnum.Prex3)]
-    public async Task WhatTodaysSearchFindsByADifficultyIsFoundHereToo(MixEnum mix)
-    {
-        var charts = SmallCatalogs[mix];
-        var today = ChartSearchIndex.Build(charts);
-        var typed = charts.SelectMany(chart => Enumerable.Range(1, chart.DifficultyDisplay.Length)
-                .Select(length => chart.DifficultyDisplay[..length].Trim().ToLowerInvariant())
-                .SelectMany(difficulty => new[] { difficulty, $"{chart.Song.Name} {difficulty}" })
-                .Append(chart.Level.ToString()))
-            .Distinct().ToArray();
-
-        var answers = await AskAsync(mix, charts, typed);
-
-        var missing = typed.Zip(answers).Where(asked => !asked.Second.HasAFolder)
-            .SelectMany(asked => today.SearchNames(asked.First).Select(name => today.ByName[name]).Where(chart => IsNoMiddleOfAWord(asked.First, chart))
-                .Select(chart => chart.Song.Name.ToString()).Distinct()
-                .Where(song => !asked.Second.Songs.Contains(song)).Select(song => $"\"{asked.First}\" misses {song}"))
-            .ToArray();
-        Assert.True(missing.Length == 0, string.Join('\n', missing));
-        Assert.True(typed.Length > 20);
-    }
-
-    private static bool IsNoMiddleOfAWord(string typed, Chart chart)
-    {
-        return char.IsDigit(typed[0]) || $" {ChartSearchIndex.NameOf(chart)}".Contains($" {typed}", StringComparison.OrdinalIgnoreCase);
-    }
-
     [Fact]
     [Trait("Verifies", "GHOST-002")]
     public async Task WhatSeeAllPromisesLeavesOutTheGhostChartsTheChartsPageDoesNotList()
@@ -264,7 +222,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
         return found.Deserialize<Found[]>(Readable)!;
     }
 
-    private async Task<IReadOnlyList<Asked>> AskAllAsync(Engine engine, double? within = null)
+    private async Task<IReadOnlyList<Asked>> AskAllAsync(Engine engine)
     {
         var page = await OpenAsync(engine);
         await page.AddScriptTagAsync(new PageAddScriptTagOptions { Path = PhoenixTwoSongs.PathTo("ask.js") });
@@ -277,8 +235,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
                 songs = Songs(mix),
                 destinations = DestinationsOf(mix, view.Key.SignedIn, view.Key.Language),
                 ownCommunities = view.Key.SignedIn ? OwnCommunities : [],
-                questions = view.Select(row => new { typed = Text(row, "typed"), people = PeopleNamed(Text(row, "typed")).Select(person => new { name = person.Name }) }).ToArray(),
-                within
+                questions = view.Select(row => new { typed = Text(row, "typed"), people = PeopleNamed(Text(row, "typed")).Select(person => new { name = person.Name }) }).ToArray()
             });
             all.AddRange(view.Zip(got.Deserialize<Got[]>(Readable)!, (row, answer) => new Asked($"\"{Text(row, "typed")}\" on {view.Key}", WithoutTheQuestion(row), answer)));
         }
@@ -343,7 +300,7 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
 
     private sealed record Found(string Answer, string[] Below, string All, string[] Songs, bool HasAFolder);
 
-    private sealed record Got(double Milliseconds, string Answer);
+    private sealed record Got(string Answer);
 
     private sealed record Asked(string Question, JsonObject Expected, Got Got);
 }

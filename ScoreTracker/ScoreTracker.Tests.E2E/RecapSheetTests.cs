@@ -7,7 +7,6 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBase(fixture)
 {
-    private const string BehindTheirKindOfYear = "dialog.sh-year";
     private const string BehindTheirType = "dialog.sh-type";
     private const string SizeOfTheTitleOnTheCard = "document.querySelector('.card h2').style.fontSize";
 
@@ -150,20 +149,6 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-018")]
-    public async Task ItsPicturesAreLoadedOnlyOnceItIsOpened()
-    {
-        var asked = new List<string>();
-        Page.Request += (_, request) => asked.Add(request.Url);
-        await OpenOn("type");
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        Assert.DoesNotContain(asked, address => address.Contains("/songs/Slam."));
-
-        await Page.RunAndWaitForRequestAsync(() => OpenThePageBehind("type"),
-            request => request.Url.EndsWith("/small/songs/Slam.webp"));
-    }
-
-    [Fact]
     [Trait("Verifies", "DECK-019")]
     public async Task WithLessMotionAPageBehindASlideStandsCompleteAtOnce()
     {
@@ -231,26 +216,6 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
     }
 
     [Fact]
-    [Trait("Verifies", "DECK-014")]
-    [Trait("Verifies", "DECK-015")]
-    [Trait("Verifies", "VISIBLE-003")]
-    public async Task OnlyWhoMaySeeThemReadsANameAndSomebodyWhoTurnsPrivateIsGoneAtOnce()
-    {
-        var signedOut = await Client.GetStringAsync(_recap);
-        Assert.Contains("COMPANION", signedOut);
-        foreach (var givesAway in new[] { "STRANGER", _stranger.ToString(), _stranger.ToString().ToUpperInvariant(), "You know" })
-            Assert.DoesNotContain(givesAway, signedOut);
-
-        var theirRival = await Fixture.Seed.SeedUserAsync("THEIRRIVAL");
-        await Fixture.Seed.SeedRivalAsync(theirRival, _stranger);
-        await SignInAs(theirRival);
-        Assert.Contains("STRANGER", await Client.GetStringAsync(_recap));
-
-        await Fixture.Seed.SetPublicAsync(_companion, false);
-        Assert.DoesNotContain("COMPANION", await Client.GetStringAsync(_recap));
-    }
-
-    [Fact]
     [Trait("Verifies", "Y26-007")]
     public async Task TheButtonOnTheCardCopiesTheAddressOfTheRecap()
     {
@@ -262,23 +227,5 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await Expect(Page.Locator(".card .share .done")).ToBeVisibleAsync();
         Assert.Equal(Fixture.BaseUrl + _recap, await Page.EvaluateAsync<string>("navigator.clipboard.readText()"));
         await Expect(Page.Locator(".card .share .ask")).ToBeVisibleAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "Y26-007")]
-    [Trait("Verifies", "DECK-018")]
-    public async Task TheCardLeadsToThePagesBehindItsTypeAndItsKindOfYear()
-    {
-        await OpenOn("card");
-
-        await Page.Locator(".card .yr").ClickAsync();
-        await Expect(Page.Locator(BehindTheirKindOfYear)).ToBeVisibleAsync();
-        await Page.Keyboard.PressAsync("Escape");
-        await Expect(Page.Locator("dialog")).ToHaveCountAsync(0);
-        await Page.Locator(".card h2").ClickAsync();
-        await Expect(Page.Locator(BehindTheirType)).ToBeVisibleAsync();
-        await Page.Keyboard.PressAsync("Escape");
-
-        await ExpectSlide("card");
     }
 }

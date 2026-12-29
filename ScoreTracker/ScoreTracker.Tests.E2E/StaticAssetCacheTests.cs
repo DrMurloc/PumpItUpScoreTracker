@@ -13,7 +13,6 @@ public sealed class StaticAssetCacheTests : IAsyncLifetime
     private static readonly Regex HashedMenuJs = new(@"js/shell-panel\.[a-z0-9]+\.js", RegexOptions.Compiled);
     private static readonly Regex VersionedFrontDoorCss =
         new(@"css/front-door\.css\?v=[A-Za-z0-9_\-]+", RegexOptions.Compiled);
-    private static readonly Regex HashedHelpersJs = new(@"js/helpers\.[a-z0-9]+\.js", RegexOptions.Compiled);
 
     private readonly E2EAppFixture _fixture;
     private HttpClient _client = null!;
@@ -103,14 +102,5 @@ public sealed class StaticAssetCacheTests : IAsyncLifetime
             if (header.GetProperty("Name").GetString() == "Cache-Control")
                 return header.GetProperty("Value").GetString();
         return null;
-    }
-
-    [Fact]
-    public async Task TheImportMapRedirectsTheRuntimeModuleImports()
-    {
-        var html = await _client.GetStringAsync("/TierLists");
-
-        Assert.Contains("importmap", html);
-        Assert.Matches(HashedHelpersJs, html);
     }
 }

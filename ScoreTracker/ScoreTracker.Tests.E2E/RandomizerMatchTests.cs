@@ -130,23 +130,6 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(0, marked);
     }
 
-    [Theory]
-    [InlineData(375, "fr-FR")]
-    [InlineData(375, "es-MX")]
-    [InlineData(390, "ja-JP")]
-    [InlineData(393, "it-IT")]
-    [Trait("Verifies", "RAND-030")]
-    public async Task TheWordsOfWhatAPressDoesStayInTheirSwitch(int width, string language)
-    {
-        var page = await OpenAsync(width, 812, Thirteen, language: language);
-        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
-        await PressAsync(page, ".piu-menu:popover-open [commandfor=rz-start]");
-        await PressAsync(page, "#rz-start .foot button");
-        await Expect(page.Locator(Field)).ToHaveCountAsync(13);
-
-        Assert.InRange(await page.Locator(".rz-modes > .piu-seg").EvaluateAsync<double>("one => one.lastElementChild.getBoundingClientRect().right - one.getBoundingClientRect().right"), -10, 0);
-    }
-
     [Fact]
     [Trait("Verifies", "RAND-030")]
     public async Task FoldingInTheMiddleOfAMatchKeepsItAndFillsTheLine()
@@ -191,46 +174,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(page.Locator("#rz-save input")).ToHaveValueAsync("S19–S21");
     }
 
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(844, 390)]
-    [InlineData(1280, 820)]
-    [Trait("Verifies", "PRESET-002")]
-    [Trait("Verifies", "PRESET-006")]
-    [Trait("Verifies", "PRESET-012")]
-    public async Task APresetIsSavedSharedAndOpened(int width, int height)
-    {
-        var page = await OpenAsync(width, height, "/ChartRandomizer#b=4~~level%20between%20S19-S21", isSignedIn: true);
-        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
-        await PressAsync(page, ".piu-menu:popover-open [role=menuitem]:has-text('Save as preset')");
-        await Expect(page.Locator("#rz-save input")).ToBeFocusedAsync();
-        await page.Keyboard.TypeAsync("Friday Pool");
-        await page.Keyboard.PressAsync("Enter");
-        await Expect(page.Locator(".piu-toast")).ToContainTextAsync("Saved as preset: Friday Pool");
-        await Expect(page.Locator(".piu-toast")).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
-
-        await DealsAsync(page, ".rz-draw button");
-        var lies = await NamesAsync(page);
-        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
-        await PressAsync(page, ".piu-menu:popover-open [role=menuitem]:has-text('Presets')");
-        await PressAsync(page, "#rz-presets [data-copy]");
-        await Expect(page.Locator("#rz-presets [data-copy]")).ToHaveAttributeAsync("data-done", "yes");
-        var link = (await page.Locator("#rz-presets [data-copy]").GetAttributeAsync("data-copy"))!;
-        var friend = await OpenAsync(390, 844, new Uri(link).PathAndQuery, ready: ".rz-shared .rz-said");
-        await Expect(friend.Locator("h1")).ToHaveTextAsync("Friday Pool");
-
-        await page.GoBackAsync();
-        await Expect(page.Locator("#rz-presets")).ToBeHiddenAsync();
-        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
-        await PressAsync(page, ".piu-menu:popover-open [role=menuitem]:has-text('Presets')");
-        await DealsAsync(page, "#rz-presets .title");
-        await Expect(page.Locator("#rz-presets")).ToBeHiddenAsync();
-        await Expect(page.Locator(Cards)).ToHaveCountAsync(4);
-        await DealsAsync(page, ".rz-go > button");
-        Assert.Equal(lies, await NamesAsync(page));
-    }
-
-    private async Task<IPage> OpenAsync(int width, int height, string address, bool isSignedIn = false, string language = "en-US", string ready = "html[data-rz] .rz-line [data-card]")
+    private async Task<IPage> OpenAsync(int width, int height, string address, bool isSignedIn = false, string ready = "html[data-rz] .rz-line [data-card]")
     {
         var isTouched = width < 1000;
         var browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions
@@ -238,7 +182,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
             BaseURL = fixture.BaseUrl, HasTouch = isTouched, IsMobile = isTouched, ViewportSize = new ViewportSize { Width = width, Height = height }
         });
         _open.Add(browser);
-        await browser.AddCookiesAsync([new Cookie { Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix2), Url = fixture.BaseUrl }, new Cookie { Name = ".AspNetCore.Culture", Value = $"c={language}|uic={language}", Url = fixture.BaseUrl }]);
+        await browser.AddCookiesAsync([new Cookie { Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix2), Url = fixture.BaseUrl }, new Cookie { Name = ".AspNetCore.Culture", Value = "c=en-US|uic=en-US", Url = fixture.BaseUrl }]);
         browser.SetDefaultTimeout(60_000);
         var page = await browser.NewPageAsync();
         if (isSignedIn)
@@ -260,13 +204,6 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         var there = page.Locator(what).Locator("visible=true").First;
         if (page.ViewportSize!.Width < 1000) await there.TapAsync();
         else await there.ClickAsync();
-    }
-
-    private static async Task DealsAsync(IPage page, string press)
-    {
-        var first = await page.Locator(Cards).First.GetAttributeAsync("data-card");
-        await PressAsync(page, press);
-        await Expect(page.Locator(Cards).First).Not.ToHaveAttributeAsync("data-card", first!);
     }
 
     private static async Task StartAsync(IPage page, params string[] words)

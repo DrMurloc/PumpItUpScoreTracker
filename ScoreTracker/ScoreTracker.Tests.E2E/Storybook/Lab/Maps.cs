@@ -56,7 +56,6 @@ public sealed class Maps : ComponentBase, IDisposable
         builder.AddContent(3, Draw.Part<StatPicks<SampleStat>>(("id", "stats"), ("Label", "stats"), ("Items", SampleMap.On(null).Where(item => Stats.Contains(item.Value)).ToArray())));
         builder.AddContent(4, Draw.Part<LightMap>([.. Settings("us-wa"), ("You", "us-wa"), ("Waiting", new WaitingLight("Set your state", "homes") { AlsoInside = "us" })]));
         builder.AddContent(5, Draw.Part<DayBars>(("id", "days"), ("Days", SampleMap.Days(SampleStat.Played)), ("Today", SampleLights.Today)));
-        builder.AddContent(6, Draw.Part<LightDisc>(("id", "disc"), ("Lights", 4), ("Size", 60)));
         builder.AddContent(7, Draw.Part<PlayerFace>(("id", "face"), ("Player", SamplePlayers.Padawan)));
         builder.AddMarkupContent(8, $"""<script type="application/json" id="numbers">{JsonSerializer.Serialize(Numbers)}</script>{WiresThePartsTogether}""");
     }

@@ -466,6 +466,22 @@ public sealed class ToolKeyAndShareHandlerTests
         _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    [Trait("Verifies", "CONSOLE-005")]
+    public async Task SomebodyBannedWhoseAccountIsScheduledForDeletionIsToldOfTheDeletion()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PendingAccountDeletion(Now, Now.AddDays(7)));
+        _bans.Setup(b => b.GetBan(MakerId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ToolMakerBan(MakerId, Now, Guid.NewGuid(), null));
+
+        var refused = await Assert.ThrowsAsync<ToolListingException>(() => ManagementSaga()
+            .Handle(new CreateToolCommand("Planner"), CancellationToken.None));
+
+        Assert.Equal("Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind.", refused.Message);
+        _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private ToolMakerBanSaga BanSaga(bool asAdmin = true)
     {
         _currentUser.SetupGet(c => c.User).Returns(new ScoreTracker.Domain.Models.User(

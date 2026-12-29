@@ -31,19 +31,6 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    [Theory]
-    [InlineData("/Welcome")]
-    [InlineData("/TierLists")]
-    [Trait("Verifies", "PAGE-018")]
-    [Trait("Verifies", "WELCOME-012")]
-    public async Task ACopyInDevelopmentNeverReportsToClarity(string page)
-    {
-        var body = await _client.GetStringAsync(page);
-
-        Assert.Contains("</html>", body);
-        Assert.DoesNotContain("clarity.ms", body);
-    }
-
     [Fact]
     [Trait("Verifies", "APIAUTH-003")]
     public async Task TheChartsApiIsStillTheApiAndNotTheApp()

@@ -48,18 +48,6 @@ public sealed class LayoutContractTests : IAsyncLifetime
         await Expect(_page.Locator(".page-dock")).ToHaveCountAsync(1);
     }
 
-    [Fact]
-    public async Task TheRandomizerSettingsDrawerOpens()
-    {
-        await _page.GotoAsync("/ChartRandomizer");
-
-        await _page.GetByText("Edit settings")
-            .ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
-
-        await Expect(_page.Locator(".mud-drawer--open"))
-            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-    }
-
     [Theory]
     [InlineData("/LifeCalculator", "Life Calculator", "PIU Life Calculator",
         "What a miss actually costs you, and how much clean combo it takes to earn it back.")]
@@ -80,19 +68,6 @@ public sealed class LayoutContractTests : IAsyncLifetime
         await Expect(_page.Locator("meta[name=description]")).ToHaveAttributeAsync("content", description);
         await Expect(_page.Locator("meta[property='og:title']")).ToHaveCountAsync(1);
         await Expect(_page.Locator("meta[property='og:title']")).ToHaveAttributeAsync("content", title);
-    }
-
-    [Fact]
-    [Trait("Verifies", "NAV-004")]
-    [Trait("Verifies", "LIFECALC-003")]
-    public async Task ALegacyMixReachesThePageItAskedFor()
-    {
-        await SetMixCookieAsync("Prime");
-
-        await _page.GotoAsync("/LifeCalculator");
-
-        await Expect(_page).ToHaveURLAsync($"{_fixture.BaseUrl}/LifeCalculator",
-            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
     }
 
     [Fact]

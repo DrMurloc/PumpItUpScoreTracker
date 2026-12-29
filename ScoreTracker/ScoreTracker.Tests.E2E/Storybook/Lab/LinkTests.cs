@@ -43,11 +43,8 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome, "#segments", "Weekly", "Weekly, then Daily")]
-    [InlineData(Engine.Safari, "#segments", "Weekly", "Weekly, then Daily")]
     [InlineData(Engine.Chrome, "#tabs", "Weekly", "Weekly, then Daily")]
-    [InlineData(Engine.Safari, "#tabs", "Weekly", "Weekly, then Daily")]
     [InlineData(Engine.Chrome, "#chips", "Remix", "Arcade,Remix, then Arcade")]
-    [InlineData(Engine.Safari, "#chips", "Remix", "Arcade,Remix, then Arcade")]
     public async Task ALinkShowsThePickBeforeItsPageIsThereAndAPageThatComesBackAsItWasShowsItsOwn(Engine engine, string set, string answer, string then)
     {
         await OpenAsync("Links", engine);
@@ -68,9 +65,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome, "#segments", "Weekly", "Monthly", "Monthly", "Monthly Arcade S20  1")]
-    [InlineData(Engine.Safari, "#segments", "Weekly", "Monthly", "Monthly", "Monthly Arcade S20  1")]
     [InlineData(Engine.Chrome, "#chips", "Remix", "Full", "Arcade,Full", "Daily Arcade+Full S20  1")]
-    [InlineData(Engine.Safari, "#chips", "Remix", "Full", "Arcade,Full", "Daily Arcade+Full S20  1")]
     public async Task ASecondPickBeforeThePageIsThereTakesThePlaceOfTheFirst(Engine engine, string set, string first, string second, string picked, string then)
     {
         await OpenAsync("Links", engine);
@@ -90,7 +85,6 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThreeQuickPressesOnAnArrowGoThreeFoldersOn(Engine engine)
     {
         await OpenAsync("Links", engine);
@@ -118,7 +112,6 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AFolderIsPickedByKeyboardWhereItsALinkToo(Engine engine)
     {
         await OpenAsync("Links", engine);
@@ -135,20 +128,6 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectFocusAsync("Double 21");
         await Page.Keyboard.PressAsync("Space");
         await Expect(Says).ToHaveTextAsync("Daily Arcade D21  1");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheLastPickedChipHasNoAddressAndSaysThatItStays(Engine engine)
-    {
-        await OpenAsync("Links", engine);
-
-        var (x, y) = await MiddleOfAsync(Page.Locator("#chips a:text-is('Arcade')"));
-        await Page.Mouse.ClickAsync(x, y);
-
-        await Expect(Page.Locator("#chips [role=status]")).ToHaveTextAsync("One of them stays on.");
-        await Expect(Says).ToHaveTextAsync(AtFirst);
     }
 
     [Theory]

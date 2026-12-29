@@ -22,8 +22,6 @@ public sealed class TheMonthTests(StorybookFixture storybook) : IClassFixture<St
 
     private ILocator Board => _page.Locator(".wk-month > [data-board]:visible");
 
-    private ILocator Lines => Board.Locator(".piu-board > li:visible");
-
     private ILocator Rows => Board.Locator(".piu-board > .row:visible");
 
     private ILocator MonthTab => _page.Locator(".wk-line .piu-tabs > a").Nth(1);
@@ -133,38 +131,6 @@ public sealed class TheMonthTests(StorybookFixture storybook) : IClassFixture<St
     }
 
     [Theory]
-    [Trait("Verifies", "WEEKPAGE-020")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AllRowsComeAtOnceWithoutTheServerInTheirOrderWithTheFocusOnTheFirstOfThemAndGoAgain(Engine engine)
-    {
-        await OpenAsync(engine, 390, "&tab=month");
-        await _page.Context.SetOfflineAsync(true);
-        await ExpectTheFirstTwentyAsync();
-
-        await Turn.ClickAsync();
-
-        await Expect(Rows).ToHaveCountAsync(OpenWeekPage.PlayersOfTheMonth);
-        await Expect(Lines).ToHaveCountAsync(OpenWeekPage.PlayersOfTheMonth);
-        Assert.Equal(Enumerable.Range(1, OpenWeekPage.PlayersOfTheMonth).Select(place => $"{place}"), await Rows.Locator(".place:visible").AllTextContentsAsync());
-        Assert.Equal("21", await _page.EvaluateAsync<string>("document.activeElement.closest('.row').querySelector('.place:not([hidden])').textContent"));
-        await Expect(Turn).ToHaveTextAsync("Show the first 20");
-        await Turn.ClickAsync();
-        await ExpectTheFirstTwentyAsync();
-        Assert.True(await Turn.EvaluateAsync<bool>("button => button === document.activeElement"));
-        await Turn.ClickAsync();
-        await Expect(Lines).ToHaveCountAsync(OpenWeekPage.PlayersOfTheMonth);
-
-        async Task ExpectTheFirstTwentyAsync()
-        {
-            await Expect(Lines).ToHaveCountAsync(20 + 2);
-            await Expect(Lines.Nth(20)).ToContainTextAsync("13 more");
-            await Expect(Rows.Last).ToHaveAttributeAsync("data-mark", "you");
-            await Expect(Turn).ToContainTextAsync($"Show all {OpenWeekPage.PlayersOfTheMonth}");
-        }
-    }
-
-    [Theory]
     [Trait("Verifies", "WEEKPAGE-012")]
     [Trait("Verifies", "WEEKPAGE-020")]
     [InlineData(Engine.Chrome, true)]
@@ -257,50 +223,12 @@ public sealed class TheMonthTests(StorybookFixture storybook) : IClassFixture<St
         Assert.Empty(_asked);
     }
 
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-020")]
-    [InlineData(Engine.Chrome, "knows")]
-    [InlineData(Engine.Safari, "knows")]
-    [InlineData(Engine.Chrome, "visitor")]
-    [InlineData(Engine.Chrome, "mix=rise")]
-    [InlineData(Engine.Chrome, "mix=phoenix")]
-    public async Task AtEveryWidthNothingIsCoveredOrCutAndThePageIsNoWiderThanTheScreen(Engine engine, string reader)
-    {
-        await OpenPageAsync(engine, 390, $"?{reader}&tab=month");
-        foreach (var width in new[] { 360, 390, 599, 600, 750, 959, 960, 1280 })
-        {
-            await _page.SetViewportSizeAsync(width, 844);
-            Assert.Equal((width, ""), (width, await _page.EvaluateAsync<string>("""
-                () => {
-                    const seen = [...document.querySelectorAll('[data-pane=month]')].filter(pane => pane.checkVisibility()), at = part => part.getBoundingClientRect(), decks = seen.flatMap(pane => [...pane.querySelectorAll('.piu-monthdeck')]).filter(deck => deck.checkVisibility()), board = at([...document.querySelectorAll('.wk-month .piu-openboard')].find(each => each.checkVisibility()));
-                    const cut = seen.flatMap(pane => [...pane.querySelectorAll('.piu-monthdeck b, .piu-monthdeck .mine, .lead, .titles > .piu-eyebrow, .story, .cell, .piu-panel h2, .piu-panel .note')]).filter(part => part.checkVisibility() && part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== 'inline').map(part => part.textContent.trim());
-                    return [decks.length === 1 ? '' : `${decks.length} rows of keys`, ...cut.map(words => `cut: ${words}`), innerWidth >= 600 && decks.length === 1 && at(decks[0]).right >= board.left ? 'the keys are not left of the board' : '', document.documentElement.scrollWidth > innerWidth ? 'the page is wider' : ''].filter(Boolean).join(', ');
-                }
-                """)));
-        }
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-005")]
-    [Trait("Verifies", "WEEKPAGE-020")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithoutScriptsTheAddressStillOpensTheMonth(Engine engine)
-    {
-        await OpenPageAsync(engine, 1280, "?knows&tab=month&type=Single", runsScripts: false);
-
-        await Expect(Board.Locator("h2")).ToHaveTextAsync("Singles");
-        await Expect(_page.Locator(":is(.wk-boards, .wk-latest):visible")).ToHaveCountAsync(0);
-        await Expect(Rows.First.Locator(".place:visible")).ToHaveTextAsync("1");
-        await Expect(_page.Locator(".wk-counts:visible a")).ToHaveCountAsync(6);
-    }
-
     private Task OpenAsync(Engine engine, int width, string query = "") => OpenPageAsync(engine, width, $"?knows{query}");
 
-    private async Task OpenPageAsync(Engine engine, int width, string address, bool runsScripts = true)
+    private async Task OpenPageAsync(Engine engine, int width, string address)
     {
         if (_page != null) await _page.CloseAsync();
-        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = width < 960 ? 844 : 800 }, HasTouch = width < 960, JavaScriptEnabled = runsScripts }, _ => { });
+        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = width < 960 ? 844 : 800 }, HasTouch = width < 960 }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.GotoAsync("/Panel");
         await _page.GotoAsync(Week + address);

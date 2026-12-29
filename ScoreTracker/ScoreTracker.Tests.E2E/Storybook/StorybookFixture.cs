@@ -27,10 +27,10 @@ public sealed class StorybookFixture : IAsyncLifetime
         if (_open is not null) await _open.CloseAsync();
     }
 
-    public async Task<IPage> OpenAsync(string address, int width = 1280, Engine engine = Engine.Chrome, bool ownClipboard = false)
+    public async Task<IPage> OpenAsync(string address, int width = 1280, Engine engine = Engine.Chrome)
     {
         if (_open is not null) await _open.CloseAsync();
-        _open = await BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = 800 } }, _ => { }, ownClipboard);
+        _open = await BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = 800 } }, _ => { });
         await _open.GotoAsync(address);
         return _open;
     }

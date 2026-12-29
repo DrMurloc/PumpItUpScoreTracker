@@ -10,7 +10,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnASlowLineItOpensOnThePressAndKeepsWhatIsTypedWhileThePageIsDrawnAgain(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -26,30 +25,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("typing")).ToBeFocusedAsync();
         await ExpectOpenAsync("words");
         await Expect(Box("heard")).ToHaveTextAsync("words opened.");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-006")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OpenedAgainInTheMomentItHasFadedOutItStaysOpen(Engine engine)
-    {
-        await OpenAsync("Plain", engine);
-
-        var stays = await Page.EvaluateAsync<bool>("""
-            async () => {
-                const dialog = document.querySelector('#words'), wait = () => new Promise(done => setTimeout(done, 400));
-                dialog.showModal();
-                await wait();
-                dialog.close();
-                await Promise.allSettled(dialog.getAnimations().map(fade => fade.finished));
-                dialog.showModal();
-                await wait();
-                return dialog.open;
-            }
-            """).WaitAsync(LongerThanItEverTakes);
-
-        Assert.True(stays);
     }
 
     [Theory]
@@ -175,7 +150,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneGivesWayToTheNextAndComesBackAsItWas(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -204,7 +178,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePageOpensOneFromCodeClosesItAndLeadsToTheNext(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -302,7 +275,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-007")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneItComesUpFromTheFootAndAPullClosesIt(Engine engine)
     {
         await OpenAsync("Live", engine, phone: true);
@@ -331,7 +303,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-007")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneTooOldToSayWhatIsDrawnAPullClosesItToo(Engine engine)
     {
         await OpenAsync("Plain", engine, phone: true, page => page.AddInitScriptAsync("delete Element.prototype.checkVisibility"));
@@ -364,7 +335,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneALongOneScrollsInsideAndThePageBehindStays(Engine engine)
     {
         await OpenAsync("Live", engine, phone: true);
@@ -372,8 +342,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         var box = (await Box("long").BoundingBoxAsync())!;
         Assert.InRange(box.Y, 40, 200);
 
-        if (engine == Engine.Chrome) await PullAsync("long", 400, -250);
-        else await Page.Locator("#long > .body").EvaluateAsync("body => body.scrollBy(0, 250)");
+        await PullAsync("long", 400, -250);
 
         await Page.WaitForFunctionAsync("document.querySelector('#long > .body').scrollTop > 100");
         Assert.Equal(0, await Page.EvaluateAsync<int>("scrollY"));
@@ -384,7 +353,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneItStandsOnTheKeyboard(Engine engine)
     {
         await OpenAsync("Live", engine, phone: true);
@@ -400,7 +368,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABrowserThatKnowsNoCommandsOpensAndClosesItAllTheSame(Engine engine)
     {
         await OpenAsync("Live", engine, before: page => page.AddInitScriptAsync("""

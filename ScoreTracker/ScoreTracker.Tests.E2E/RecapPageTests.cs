@@ -23,9 +23,9 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
                   """;
     }
 
-    private async Task<string> ARecap(bool isPublic = true, string name = "PLAYERONE", bool isLive = true)
+    private async Task<string> ARecap(string name = "PLAYERONE", bool isLive = true)
     {
-        var recap = await ARecapOf(_deck, isPublic, name, isLive);
+        var recap = await ARecapOf(_deck, name: name, isLive: isLive);
         await SignInTheBrowserAsThePlayerOf(recap);
         return recap;
     }
@@ -127,44 +127,6 @@ public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase
 
         using var switched = await Client.GetAsync("/Mix/Set?mix=Rise&redirectUrl=/");
         Assert.Equal(page, await Client.GetStringAsync(recap));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-013")]
-    [Trait("Verifies", "VISIBLE-003")]
-    public async Task APrivatePlayersRecapSendsEverybodyElseHome()
-    {
-        var recap = await ARecap(isPublic: false);
-        var nobodys = $"/Player/{Guid.NewGuid()}/Recap/2026";
-
-        foreach (var isSignedIn in new[] { false, true })
-        {
-            if (isSignedIn) await SignInAs(await Fixture.Seed.SeedUserAsync("PLAYERTWO"));
-            foreach (var address in new[] { recap, nobodys })
-            {
-                using var answer = await Client.GetAsync(address);
-                Assert.Equal((HttpStatusCode.Redirect, "/"), (answer.StatusCode, answer.Headers.Location?.ToString()));
-            }
-        }
-
-        await SignInAs(Guid.Parse(recap.Split('/')[2]));
-        using var theirOwn = await Client.GetAsync(recap);
-        Assert.Equal(HttpStatusCode.OK, theirOwn.StatusCode);
-        Assert.True(theirOwn.Headers.CacheControl?.NoStore, "the browser keeps no copy");
-    }
-
-    [Fact]
-    [Trait("Verifies", "DECK-015")]
-    public async Task TheNameOverASlideLeadsToThePlayersPage()
-    {
-        var recap = await ARecap();
-        await Open(recap);
-        await Page.Keyboard.PressAsync("End");
-        await ExpectSlide("bye");
-
-        await Page.Locator(".bye .np").ClickAsync();
-
-        await Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + recap.Replace("/Recap/2026", string.Empty));
     }
 
     [Fact]

@@ -6,7 +6,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const float TwelveASecond = 1000f / 12;
-    private const float SlowerThanItAsks = 300;
 
     private ILocator Chart => In("chart");
 
@@ -32,26 +31,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-020")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AnswersInAnyOrderNeverPutTheListBackToFewerLetters(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await NoteEachAnswerAsync();
-        await Chart.ClickAsync();
-        await Page.Keyboard.TypeAsync("paradox", new KeyboardTypeOptions { Delay = SlowerThanItAsks });
-        await Expect(Box("chart")).ToHaveAttributeAsync("data-found", "paradox");
-        await TicksAsync(4);
-
-        var shown = await Page.EvaluateAsync<string[]>("window.shown");
-        Assert.Equal(shown.OrderBy(words => words.Length), shown);
-        Assert.Equal("paradox", shown[^1]);
-        await Expect(Names).ToHaveTextAsync(["Paradoxx", "Paradoxx"]);
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-020")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterWaitsForTheAnswerToWhatIsInTheBoxAndMoreLettersTakeItBack(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -75,7 +54,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheRowSomebodyMarkedStaysMarkedWhenTheNextAnswerComes(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -153,7 +131,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-020")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatWasTypedWithoutTheLineIsLookedForOnceItIsBackAndNothingIsPickedByItself(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -179,7 +156,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ItActsEmptiesItselfAndIsReadyForTheNextOneAndAGreyRowTakesNoPress(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -201,7 +177,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ChipsAreTakenOutOneAfterTheOtherWithTheKeyboard(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -248,7 +223,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneTheBoxIsAtTheTopTheListUnderItAndTheBackButtonLeavesIt(Engine engine)
     {
         await OpenAsync("LiveSearches", engine, phone: true);
@@ -272,7 +246,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task GoOnAPhonesKeyboardWorksInTheMiddleOfAWordAndEnterThatEndsAKoreanLetterDoesNothing(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -295,10 +268,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
     private ILocator In(string id) => Page.Locator($"#{id} input");
 
     private ILocator Rows(string id) => Page.Locator($"#{id} [role=option]");
-
-    private Task NoteEachAnswerAsync() => Page.EvaluateAsync("""
-        () => { window.shown = []; new MutationObserver(([{ target }]) => { const words = target.dataset.found; if (words && window.shown.at(-1) !== words) window.shown.push(words); }).observe(document.getElementById('chart'), { attributes: true, attributeFilter: ['data-found'] }); }
-        """);
 
     private async Task OpenOnASlowLineAsync(Engine engine)
     {

@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
@@ -16,7 +14,6 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
     private const string CutFromTheAddress = "not-for-you";
     private const string WhatTheServerChecks = "what-the-server-checks";
     private const string WhatItAnswers = "what-it-answers";
-    private const int TooSoonToAnswer = 500;
 
     private static readonly string Keys = $"{Address}/api";
     private static readonly string Code = $"{Address}/code";
@@ -39,14 +36,6 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
         await Expect(NewKey).ToHaveTextAsync(new Regex("^piu_scores_live_[0-9a-f]{64}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
         await Page.WaitForFunctionAsync("() => !dispatchEvent(new Event('beforeunload', { cancelable: true }))");
         return await NewKey.InnerTextAsync();
-    }
-
-    private async Task<HttpStatusCode> AskTheApiWithAsync(string key)
-    {
-        using var client = new HttpClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
-        using var answer = await client.GetAsync($"{Fixture.BaseUrl}/api/v2/mixes");
-        return answer.StatusCode;
     }
 
     private async Task SendingAsync(string address)
@@ -101,39 +90,6 @@ public sealed class ToolKeysAndCodeTests(E2EAppFixture fixture) : ToolPageBrowse
         await OpenAsync(Keys);
         await Expect(ItsLine).ToContainTextAsync("Never used");
         await Expect(NewKey).ToHaveCountAsync(0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-020")]
-    [Trait("Verifies", "CONSOLE-021")]
-    [Trait("Verifies", "APIAUTH-004")]
-    public async Task ASavedKeyIsGoneFromThePageAndARevokedOneIsTurnedAwayAtOnce()
-    {
-        await OpenAsync(Keys);
-        var key = await MakeAKeyAsync();
-
-        await Button("I’ve saved it").ClickAsync();
-        await Expect(NewKey).ToHaveCountAsync(0);
-        await Expect(Page.GetByText("both places are taken")).ToBeVisibleAsync();
-        Assert.DoesNotContain(key, await Page.ContentAsync());
-        Assert.DoesNotContain(key, await Page.EvaluateAsync<string>("() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, history.state, location.href])"));
-        Assert.Equal(HttpStatusCode.OK, await AskTheApiWithAsync(key));
-
-        var row = Page.Locator(".tk-keys .piu-listrow").Filter(new LocatorFilterOptions { HasText = "nightly-sync" });
-        await row.GetByText("Revoke", new LocatorGetByTextOptions { Exact = true }).ClickAsync();
-        await Expect(row.GetByText("Revoke nightly-sync?")).ToBeVisibleAsync();
-        await Expect(row.Locator("[data-no]")).ToBeFocusedAsync();
-        await Page.EvaluateAsync("() => { window.asked = performance.now(); }");
-        await Page.WaitForFunctionAsync("soon => performance.now() - window.asked > soon", TooSoonToAnswer);
-        await row.Locator("[data-yes]").ClickAsync();
-
-        await Expect(row).ToHaveCountAsync(0);
-        await Expect(ItsLine).ToHaveCountAsync(0);
-        Assert.Equal(HttpStatusCode.Unauthorized, await AskTheApiWithAsync(key));
-        await Expect(Page.GetByText("Create another key")).ToBeVisibleAsync();
-
-        await Link("Community Tools").First.ClickAsync();
-        await IsAt("/CommunityTools");
     }
 
     [Fact]

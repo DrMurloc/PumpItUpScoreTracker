@@ -270,6 +270,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-001")]
     [Trait("Verifies", "RANKINGS-003")]
     [Trait("Verifies", "RANKINGS-004")]
     public async Task Phoenix2RankingsFollowTheOfficialBoardWithDeltas()

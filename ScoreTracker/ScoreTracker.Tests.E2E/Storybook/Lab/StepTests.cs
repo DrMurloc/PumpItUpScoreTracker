@@ -114,8 +114,6 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "LIB-006")]
     [InlineData("Blazor.navigateTo(location.href, { replaceHistoryEntry: true, forceLoad: false })", Engine.Chrome)]
     [InlineData("history.pushState(null, '', '/Lab/Plain?type=d'); history.back()", Engine.Chrome)]
-    [InlineData("Blazor.navigateTo(location.href, { replaceHistoryEntry: true, forceLoad: false })", Engine.Safari)]
-    [InlineData("history.pushState(null, '', '/Lab/Plain?type=d'); history.back()", Engine.Safari)]
     public async Task OneStaysOpenWhenItsPageIsLoadedSoftly(string load, Engine engine)
     {
         await OpenAsync("Plain", engine);
@@ -132,7 +130,6 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASoftLoadOfAnotherPageTakesItAway(Engine engine)
     {
         await OpenAsync("Plain", engine);

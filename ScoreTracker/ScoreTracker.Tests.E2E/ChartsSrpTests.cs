@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
-using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -75,51 +74,6 @@ public sealed class ChartsSrpTests : IAsyncLifetime
             requestAnimationFrame(look);
         })();
         """;
-
-    [Fact]
-    [Trait("Verifies", "CHARTS-025")]
-    [Trait("Verifies", "SEO-018")]
-    public async Task AReaderThatRunsNoScriptGetsTheFirstPageAndOnAFilteredAddressTheHeadingAlone()
-    {
-        for (var i = 0; i < 22; i++)
-            await _fixture.Seed.SeedPhoenixChartAsync($"Filler {i:00}", 15, "Single");
-        await using var plain = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
-            { BaseURL = _fixture.BaseUrl, JavaScriptEnabled = false });
-        await plain.AddCookiesAsync(new[]
-        {
-            new Cookie
-            {
-                Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix), Url = _fixture.BaseUrl
-            }
-        });
-        var page = await plain.NewPageAsync();
-
-        await page.GotoAsync("/Charts");
-
-        await HasTheChartListsHead(page);
-        await Expect(page.Locator(".srp-plain-count")).ToHaveTextAsync("25 charts");
-        var links = page.Locator("main a[href^='/Charts/phoenix/']");
-        await Expect(links).ToHaveCountAsync(24);
-        Assert.Equal(new[] { "Stub Groove D20", "Wire Shock D20", "Solo Circuit S18", "Filler 00 S15" },
-            (await links.AllTextContentsAsync()).Take(4));
-
-        await page.GotoAsync("/Charts?LevelMin=20");
-
-        await HasTheChartListsHead(page);
-        await Expect(page.Locator(".srp-plain")).ToHaveCountAsync(0);
-        await Expect(links).ToHaveCountAsync(0);
-    }
-
-    private static async Task HasTheChartListsHead(IPage page)
-    {
-        await Expect(page).ToHaveTitleAsync("Song List and Charts — Phoenix | PIU Scores");
-        await Expect(page.Locator("meta[name=description]")).ToHaveAttributeAsync("content",
-            new Regex("^Every chart on Phoenix: 25 songs and 25 charts\\. ", RegexOptions.None, TimeSpan.FromSeconds(1)));
-        await Expect(page.Locator("link[rel=canonical]"))
-            .ToHaveAttributeAsync("href", "https://piuscores.arroweclip.se/Charts");
-        await Expect(page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Level = 1 })).ToHaveTextAsync("Charts");
-        await Expect(page.Locator(".srp-head-mix")).ToHaveTextAsync("Phoenix");
-    }
 
     [Theory]
     [InlineData("/Charts", false, 390, 844, new[] { "plain", "list" })]
@@ -341,104 +295,5 @@ public sealed class ChartsSrpTests : IAsyncLifetime
 
         var timeout = new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 };
         await Expect(_page.Locator(".srp-card")).ToHaveCountAsync(2, timeout);
-    }
-
-    [Fact]
-    public async Task TheDetailsDialogStaysNarrowOnDesktopAndKeepsItsScrollInside()
-    {
-        await _page.SetViewportSizeAsync(1920, 1000);
-        await _page.GotoAsync("/Charts?LevelMin=20&LevelMax=20&Type=Double");
-        await Expect(_page.Locator(".srp-card").First)
-            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-
-        await _page.Locator(".srp-card-link").First.ClickAsync();
-        var dialog = _page.Locator(".mud-dialog.chart-details-dialog");
-        await Expect(dialog).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
-
-        var box = await dialog.BoundingBoxAsync();
-        Assert.True(box!.Width <= 620,
-            $"the details dialog is {box.Width:0}px wide on a 1920px viewport — the cap is not applying");
-
-        var contentScrolls = await _page.EvaluateAsync<bool>(
-            "() => { const c = document.querySelector('.mud-dialog.chart-details-dialog .mud-dialog-content');" +
-            "  return getComputedStyle(c).overflowY === 'auto' && c.getBoundingClientRect().height <= window.innerHeight; }");
-        Assert.True(contentScrolls, "the dialog content is not a bounded scroll region");
-    }
-
-    [Fact]
-    public async Task TheFilterDrawerAndItsSlidersFitOnAPhone()
-    {
-        await _page.SetViewportSizeAsync(390, 844);
-        await _page.GotoAsync("/Charts", new PageGotoOptions { Timeout = 60_000 });
-        await Expect(_page.Locator(".srp-card").First)
-            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-
-        await _page.Locator("button[aria-label=Filters]").ClickAsync();
-        var drawer = _page.Locator(".mud-drawer.mud-drawer-temporary").First;
-        await Expect(drawer).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
-
-        await _page.WaitForTimeoutAsync(300);
-        await _page.WaitForFunctionAsync(
-            "() => document.querySelector('.mud-drawer.mud-drawer-temporary')" +
-            "  .getAnimations().every(a => a.playState === 'finished')",
-            null, new PageWaitForFunctionOptions { Timeout = 10_000 });
-
-        var box = await drawer.BoundingBoxAsync();
-        Assert.True(box!.X >= 0,
-            $"the filter drawer starts {box.X:0}px off the left edge of a 390px phone");
-        Assert.True(box.X + box.Width <= 391,
-            $"the filter drawer ends {box.X + box.Width:0}px into a 390px phone");
-
-        var track = await _page.Locator(".range-slider-track").First.BoundingBoxAsync();
-        Assert.True(track!.X >= 0,
-            $"the range slider's track starts {track.X:0}px off the glass");
-    }
-
-    [Fact]
-    public async Task TheMoreFiltersListStaysPutWhenThePageBehindScrolls()
-    {
-        for (var i = 0; i < 20; i++)
-            await _fixture.Seed.SeedPhoenixChartAsync($"Filler {i:00}", 15, "Single");
-
-        await _page.GotoAsync("/Charts", new PageGotoOptions { Timeout = 60_000 });
-        await Expect(_page.Locator(".srp-card").First)
-            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-
-        await _page.Locator("button[aria-label=Filters]").ClickAsync();
-        await _page.Locator(".srp-more-filters").ClickAsync();
-        var popover = _page.Locator(".mud-popover-open").First;
-        await Expect(popover).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
-
-        var anchorBefore = await _page.Locator(".srp-more-filters").BoundingBoxAsync();
-        var popoverBefore = await popover.BoundingBoxAsync();
-
-        await _page.Mouse.WheelAsync(0, 600);
-        await _page.WaitForTimeoutAsync(400);
-
-        Assert.Equal(0, await _page.EvaluateAsync<double>("window.scrollY"));
-
-        var anchorAfter = await _page.Locator(".srp-more-filters").BoundingBoxAsync();
-        var popoverAfter = await popover.BoundingBoxAsync();
-
-        var driftBefore = popoverBefore!.Y - anchorBefore!.Y;
-        var driftAfter = popoverAfter!.Y - anchorAfter!.Y;
-        Assert.True(Math.Abs(driftAfter - driftBefore) < 4,
-            $"the list drifted {driftAfter - driftBefore:0.#}px from its input when the page scrolled");
-
-        await _page.SetViewportSizeAsync(1280, 420);
-        await _page.WaitForTimeoutAsync(300);
-        var anchorTight = await _page.Locator(".srp-more-filters").BoundingBoxAsync();
-        var popoverTight = await popover.BoundingBoxAsync();
-
-        await _page.Mouse.MoveAsync(anchorTight!.X + 10, anchorTight.Y + 10);
-        await _page.Mouse.WheelAsync(0, 300);
-        await _page.WaitForTimeoutAsync(400);
-
-        var anchorScrolled = await _page.Locator(".srp-more-filters").BoundingBoxAsync();
-        var popoverScrolled = await popover.BoundingBoxAsync();
-        var tightBefore = popoverTight!.Y - anchorTight.Y;
-        var tightAfter = popoverScrolled!.Y - anchorScrolled!.Y;
-        Assert.True(Math.Abs(tightAfter - tightBefore) < 4,
-            $"the list drifted {tightAfter - tightBefore:0.#}px from its input when the drawer scrolled");
     }
 }

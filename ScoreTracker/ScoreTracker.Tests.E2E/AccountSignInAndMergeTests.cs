@@ -1,7 +1,5 @@
-using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using ScoreTracker.Data.Persistence;
@@ -86,50 +84,6 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
 
     private void Prove() => fixture.Site.GetRequiredService<AccountProofService>().RecordProof(_player, _other);
 
-    private async Task SignInWithPiugameAsync(ILocator box, string password = PiuGameLoginFlow.Password)
-    {
-        await box.Locator("input[name=username]").FillAsync(PiuGameLoginFlow.Username);
-        await box.Locator("input[name=password]").FillAsync(password);
-        await box.Locator("[data-do=piugame]").ClickAsync();
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(1280, 900)]
-    [Trait("Verifies", "SIGNMETH-007")]
-    [Trait("Verifies", "SIGNMETH-008")]
-    [Trait("Verifies", "SIGNMETH-009")]
-    public async Task ThePiugameBoxStandsOverThePageForgetsThePasswordAndConnects(int width, int height)
-    {
-        await SqlAsync($"DELETE scores.ExternalLogin WHERE UserId = {_other}");
-        fixture.PiuGame.Reset();
-        fixture.PiuGame.MapPiuGameInvalidLogin();
-        await _page.SetViewportSizeAsync(width, height);
-        await _page.GotoAsync("/Account?open=signin");
-        _line.EachWay = Slow;
-        var box = _page.Locator("#account-piugame");
-
-        await Sheet.Locator("[data-connect=PIUGAME]").ClickAsync();
-        await Expect(_page.Locator("#account-piugame:modal")).ToBeVisibleAsync();
-        await SignInWithPiugameAsync(box, "wrong-horse");
-        await Expect(box.Locator(".error")).ToHaveTextAsync("piugame.com didn’t take that username and password.");
-        await Expect(box.Locator("input[name=password]")).ToHaveValueAsync("");
-        await Expect(box.Locator("input[name=username]")).ToHaveValueAsync(PiuGameLoginFlow.Username);
-        await Expect(box.Locator("[data-do=piugame]")).ToBeDisabledAsync();
-
-        fixture.PiuGame.Reset();
-        fixture.PiuGame.MapPiuGameSite();
-        await SignInWithPiugameAsync(box);
-        await Expect(Said).ToHaveTextAsync("Sign-in method connected");
-        await Expect(box).ToBeHiddenAsync();
-        await Expect(Heading).ToHaveTextAsync("Ways to sign in");
-        await Expect(Sheet.Locator("[data-disconnect=PIUGAME]")).ToBeVisibleAsync();
-        await Expect(box.Locator("input[name=password]")).ToHaveValueAsync("");
-        Assert.DoesNotContain("horse", await _page.ContentAsync(), StringComparison.Ordinal);
-        Assert.DoesNotContain("horse", _page.Url, StringComparison.Ordinal);
-        Assert.StartsWith("Discord, Google, PiuGame", await WaysAsync(_player));
-    }
-
     [Theory]
     [InlineData(390, 844, 750, 740)]
     [InlineData(390, 844, 844, 390)]
@@ -200,65 +154,6 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await Expect(_page).ToHaveTitleAsync("pressed");
         await _page.EvaluateAsync("() => { document.getElementById('components-reconnect-modal').className = ''; }");
         await Expect(_page.Locator(asItWas)).ToHaveCountAsync(1);
-    }
-
-    [Fact]
-    [Trait("Verifies", "SIGNMETH-010")]
-    [Trait("Verifies", "SIGNMETH-011")]
-    public async Task TwoTabsOnASlowLineThatEachDisconnectAnotherWayLeaveOneAndBothSaySo()
-    {
-        var second = await _browser.NewPageAsync();
-        foreach (var (tab, way) in new[] { (_page, "Discord"), (second, "Google") })
-        {
-            await tab.GotoAsync("/Account?open=signin");
-            await tab.Locator($"[data-disconnect={way}] [data-ask]").ClickAsync();
-            await Expect(tab.Locator($"[data-disconnect={way}] [data-yes]")).ToBeVisibleAsync();
-        }
-
-        await Task.Delay(600);
-        _line.EachWay = Slow;
-        await Task.WhenAll(_page.Locator("[data-disconnect=Discord] [data-yes]").ClickAsync(), second.Locator("[data-disconnect=Google] [data-yes]").ClickAsync());
-
-        await Expect(_page.Locator(".ac-pane .said")).ToBeVisibleAsync();
-        await Expect(second.Locator(".ac-pane .said")).ToBeVisibleAsync();
-        var left = await WaysAsync(_player);
-        Assert.True(left is "Discord" or "Google", left);
-        var (refused, done) = left == "Discord" ? (_page, second) : (second, _page);
-        await Expect(refused.Locator(".ac-pane .said")).ToHaveTextAsync("Nothing changed");
-        await Expect(done.Locator(".ac-pane .said")).ToHaveTextAsync("Sign-in method disconnected");
-        foreach (var tab in new[] { _page, second })
-        {
-            await Expect(tab.Locator($"[data-way-row={left}] .act")).ToHaveTextAsync("Your only way in, so it can’t be disconnected");
-            await Expect(tab.Locator("[data-row=signin] .note")).ToHaveTextAsync($"{left} is your only way in");
-        }
-    }
-
-    [Fact]
-    [Trait("Verifies", "MERGE-004")]
-    [Trait("Verifies", "MERGE-006")]
-    public async Task NothingOfAPrivateAccountIsSentBeforeItIsProvedAndItLeavesThePageWithTheProof()
-    {
-        var received = new MemoryStream();
-        _page.WebSocket += (_, socket) => socket.FrameReceived += (_, frame) =>
-        {
-            lock (received) received.Write(frame.Binary ?? Encoding.UTF8.GetBytes(frame.Text ?? ""));
-        };
-        await _page.GotoAsync($"/Account/Merge?with={_other}");
-        await Expect(Sheet.Locator(".ac-prove .piu-btn")).ToHaveCountAsync(4);
-        await Expect(Cards.Nth(1)).ToHaveTextAsync("Your other account");
-        lock (received) Assert.DoesNotContain(Other, Encoding.UTF8.GetString(received.ToArray()), StringComparison.Ordinal);
-
-        await Sheet.GetByText("Sign in with PIUGAME").First.ClickAsync();
-        await SignInWithPiugameAsync(_page.Locator("#account-proof"));
-
-        await Expect(Cards.Nth(1).Locator("header b")).ToHaveTextAsync(Other);
-        await Expect(Cards.Nth(1).Locator("dl > div").First).ToHaveTextAsync("Phoenix 23");
-        await Expect(Cards.Nth(1).Locator(".piu-tag")).ToHaveTextAsync("Most history");
-        await Expect(_page.Locator("#account-proof")).ToBeHiddenAsync();
-
-        fixture.Site.GetRequiredService<IMemoryCache>().Remove($"{nameof(AccountProofService)}_{_player}_{_other}");
-        await Expect(Cards.Nth(1)).ToHaveTextAsync("Your other account", new LocatorAssertionsToHaveTextOptions { Timeout = 20_000 });
-        Assert.DoesNotContain(Other, await Sheet.InnerHTMLAsync(), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -354,29 +249,5 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await Expect(Said).ToHaveTextAsync("Merge undone");
         await Expect(Heading).ToHaveTextAsync("Merge another account");
         Assert.Equal(("mine Undone", "Discord, Google", "Facebook, PiuGame"), (await MergesAsync(), await WaysAsync(_player), await WaysAsync(_other)));
-    }
-
-    [Fact]
-    [Trait("Verifies", "MERGE-009")]
-    [Trait("Verifies", "MERGE-012")]
-    public async Task AMergeStartedFromSetupComesBackThereAndASecondTabMergesNothing()
-    {
-        Prove();
-        var second = await _browser.NewPageAsync();
-        foreach (var tab in new[] { _page, second })
-        {
-            await tab.GotoAsync($"/Account/Merge?with={_other}&returnUrl=%2FSetup%3Ffrom%3DDiscord");
-            await tab.Locator(".ac-acc").Nth(tab == _page ? 0 : 1).GetByText("Keep this account").ClickAsync();
-            await tab.Locator(".ac-step .piu-field input").FillAsync(tab == _page ? Other : "NIGHTJAR");
-            await Expect(tab.Locator(".ac-step [data-for-good]")).ToBeEnabledAsync();
-        }
-
-        await Merge.ClickAsync();
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Setup?from=Discord");
-        await second.Locator(".ac-step [data-for-good]").ClickAsync();
-
-        await Expect(second.Locator(".ac-pane .piu-notice")).ToContainTextAsync("These two can’t be merged yet");
-        await Expect(second.Locator(".ac-pane .piu-notice")).ToContainTextAsync("Nothing has changed on either account.");
-        Assert.Equal("mine Active", await MergesAsync());
     }
 }

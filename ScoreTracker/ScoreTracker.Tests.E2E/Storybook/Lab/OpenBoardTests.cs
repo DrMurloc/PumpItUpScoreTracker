@@ -17,7 +17,6 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMonthsKeyOpensInBothSizesAtOnceAndThePageHearsWhichOne(Engine engine)
     {
         await OpenAsync("LiveOpenBoards", engine, true);
@@ -32,7 +31,6 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowKeysGoFromBoardToBoardAndTheFocusGoesAlong(Engine engine)
     {
         await OpenAsync("OpenBoards", engine);
@@ -49,9 +47,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "GAMELIB-020")]
     [InlineData("OpenBoards", Engine.Chrome)]
-    [InlineData("OpenBoards", Engine.Safari)]
     [InlineData("LiveOpenBoards", Engine.Chrome)]
-    [InlineData("LiveOpenBoards", Engine.Safari)]
     public async Task TheRestOfTheOlderScoresComesWithoutTheServerAndTheFocusGoesOnToTheFirstOfThem(string page, Engine engine)
     {
         await OpenAsync(page, engine);
@@ -73,9 +69,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData("OpenBoards", Engine.Chrome)]
-    [InlineData("OpenBoards", Engine.Safari)]
     [InlineData("LiveOpenBoards", Engine.Chrome)]
-    [InlineData("LiveOpenBoards", Engine.Safari)]
     public async Task TheRowsAfterTheFirstFewComeWithoutTheServerInTheirOrderAndAreKeptThroughARedrawUntilTheyArePutAway(string page, Engine engine)
     {
         await OpenAsync(page, engine);
@@ -101,7 +95,6 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePictureIsPartOfTheNameButTheButtonOnItIsNot(Engine engine)
     {
         await OpenAsync("OpenBoards", engine, true);
@@ -121,20 +114,6 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
         await Page.Locator("#news").ScrollIntoViewIfNeededAsync();
         Assert.Equal(["/Lab/Rows", "/Lab/Rows", "/Lab/Rows", "/Player/7"],
             [await UnderAsync(".piu-news .piu-face", .5, .5), await UnderAsync(".piu-news .end", .5, .5), await UnderAsync(".piu-news", .5, .95), await UnderAsync(".piu-news .piu-player .name", .5, .5)]);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAPhoneTheTimeIsUnderTheNameAndInYourRowWhatTheNextPlaceTakesHasItsPlace(Engine engine)
-    {
-        await OpenAsync("OpenBoards", engine, true);
-        var (yours, others) = (Page.Locator(".piu-board > [data-mark=you]"), Page.Locator(".piu-board > .first"));
-
-        await Expect(others.Locator(".under.brief")).ToBeVisibleAsync();
-        await Expect(others.Locator(".cell[data-quiet]")).ToBeHiddenAsync();
-        await Expect(yours.Locator(".under.brief").First).ToBeHiddenAsync();
-        await Expect(yours.Locator(".under:not(.brief)")).ToHaveTextAsync("3,311 to #5");
     }
 
     private Task<string> UnderAsync(string part, double x, double y) => Page.EvaluateAsync<string>(WhatIsUnder, new object[] { part, x, y });

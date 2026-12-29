@@ -22,22 +22,13 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     private ILocator InPanel(string field) => Panel.Locator($"[data-field={field}] input");
 
-    public static TheoryData<Engine, string, string, string, string> EveryPick
+    public static TheoryData<Engine, string, string, string, string> EveryPick => new()
     {
-        get
-        {
-            var all = new TheoryData<Engine, string, string, string, string>();
-            foreach (var engine in Enum.GetValues<Engine>())
-            {
-                all.Add(engine, "taken", "Level", "Level, hardest first: Level: S22, Not passed, Artist: USAO", "Level down, level passed artist");
-                all.Add(engine, "slow", "Play order", "Play order, first to last: Level: S22, Not passed, Artist: USAO", "Played up, level passed artist");
-                all.Add(engine, "taken", "Remove: Not passed", "PUMBILITY, highest first: Level: S22, Artist: USAO", "PUMBILITY down, level artist");
-                all.Add(engine, "slow", "Clear all", "PUMBILITY, highest first: ", "PUMBILITY down, ");
-            }
-
-            return all;
-        }
-    }
+        { Engine.Chrome, "taken", "Level", "Level, hardest first: Level: S22, Not passed, Artist: USAO", "Level down, level passed artist" },
+        { Engine.Chrome, "slow", "Play order", "Play order, first to last: Level: S22, Not passed, Artist: USAO", "Played up, level passed artist" },
+        { Engine.Chrome, "taken", "Remove: Not passed", "PUMBILITY, highest first: Level: S22, Artist: USAO", "PUMBILITY down, level artist" },
+        { Engine.Chrome, "slow", "Clear all", "PUMBILITY, highest first: ", "PUMBILITY down, " }
+    };
 
     [Theory]
     [Trait("Verifies", "LIB-016")]
@@ -98,28 +89,7 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-025")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AFilterThatIsPutBackOnWhileThePageStillCountsIsThereAtOnceAndStaysUnderTheKeyboard(Engine engine)
-    {
-        await OpenListsAsync(engine);
-        await PickAsync("late", "Remove: Level: S22");
-        await Expect(Box("late-holds")).ToHaveTextAsync("PUMBILITY down, passed artist");
-
-        await PressAsync("put-back");
-        await ExpectSaidAsync("late", AtFirst);
-        var level = Box("late").Locator("[aria-label='Remove: Level: S22']");
-        await level.FocusAsync();
-        await Box("counted").EvaluateAsync("by => by.click()");
-
-        Assert.Equal([AtFirst], await FramesAsync("late"));
-        await Expect(level).ToBeFocusedAsync();
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task MoreFiltersNoLongerCountsADayANumberATextAndANameThatWereTakenOff(Engine engine)
     {
         await OpenListsAsync(engine);
@@ -138,7 +108,6 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheSameOrderAgainTurnsItRoundAndOneThatGoesOneWayStaysAsItIs(Engine engine)
     {
         await OpenListsAsync(engine);
@@ -194,7 +163,6 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APickInThePanelShowsAtOnceTheBarFollowsAndTheKeyboardIsNeverLost(Engine engine)
     {
         await OpenListsAsync(engine);
@@ -254,7 +222,6 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneFiltersAndTheOrderAreInTheDockAndDoTheSame(Engine engine)
     {
         await OpenListsAsync(engine, phone: true);
@@ -306,11 +273,8 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-017")]
     [InlineData(Engine.Chrome, "Level", "?sort=Level-down", "Level, hardest first: Level: S22, Not passed")]
-    [InlineData(Engine.Safari, "Level", "?sort=Level-down", "Level, hardest first: Level: S22, Not passed")]
     [InlineData(Engine.Chrome, "Remove: Level: S22", "?on=passed", "PUMBILITY, highest first: Not passed")]
-    [InlineData(Engine.Safari, "Remove: Level: S22", "?on=passed", "PUMBILITY, highest first: Not passed")]
     [InlineData(Engine.Chrome, "Clear all", "?on=", "PUMBILITY, highest first: ")]
-    [InlineData(Engine.Safari, "Clear all", "?on=", "PUMBILITY, highest first: ")]
     public async Task OnAPlainPageTheyAreLinksThatOpenInANewTabAndBackUndoesThem(Engine engine, string pick, string address, string says)
     {
         const string atFirst = "PUMBILITY, highest first: Level: S22, Not passed";

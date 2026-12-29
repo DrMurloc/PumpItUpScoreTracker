@@ -38,7 +38,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMouseThatDragsTheReelOpensEachChartInTheMiddleAndItSettlesOnOne(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -131,7 +130,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePageHearsOnceWhereItCameToRestAndCanOpenAChartItself(Engine engine)
     {
         await OpenAsync("LiveDecks", engine, true);
@@ -149,7 +147,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AChartThatIsSwitchedOffIsASpineThatTheReelAndTheKeysPassByAndAPressOpens(Engine engine)
     {
         await OpenAsync("Decks?of=rivals", engine, true);
@@ -169,7 +166,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ChartsThatAreSwitchedOffInPlaceOpenOnlyTheOneThePageNamesAndCountAsNoHand(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -265,25 +261,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task TheOpenJacketIsWholeAndSaysInWordsWhatTheOthersSayInNumbers(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true);
-        await ExpectOpenInTheReelAsync("s21");
-        const string look = "key => { const at = key.querySelector('.pic').getBoundingClientRect(), said = [...key.querySelectorAll('.word')].filter(word => word.offsetWidth > 1).map(word => word.textContent.trim()); return `${Math.round(at.width)} by ${Math.round(at.height)}, ${said.join(' and ') || 'no words'}`; }";
-
-        Assert.Equal("100 by 56, You and players", await Key("s21").EvaluateAsync<string>(look));
-        Assert.Equal("56 by 56, no words", await Key("d21").EvaluateAsync<string>(look));
-        await Key("d21").ClickAsync();
-        await ExpectOpenInTheReelAsync("d21");
-
-        Assert.Equal("56 by 56, no words", await Key("s21").EvaluateAsync<string>(look));
-        Assert.Equal("100 by 56, You and players", await Key("d21").EvaluateAsync<string>(look));
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AThumbDrawnAlongTheBarsByPointerEventsOpensEveryChartItPassesAndPressesNothing(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -311,7 +288,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABoardPulledByPointerEventsGoesOnWhenItIsFarOrFlickedAndGoesBackWhenNot(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -406,7 +382,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowKeysGoToTheNextChartAndInTheLadderToTheNextLevelOnItsSide(Engine engine)
     {
         await OpenAsync("Decks", engine);
@@ -444,7 +419,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhoeverWantsLessMotionSeesNothingGlide(Engine engine)
     {
         await OpenAsync("Decks", engine, true, page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce }));

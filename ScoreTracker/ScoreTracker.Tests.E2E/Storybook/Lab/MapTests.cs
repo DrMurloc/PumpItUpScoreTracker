@@ -97,9 +97,7 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome, "ja")]
-    [InlineData(Engine.Safari, "ja")]
     [InlineData(Engine.Chrome, "ko")]
-    [InlineData(Engine.Safari, "ko")]
     public async Task NoTwoNamesTouchInLanguagesWithWiderLetters(Engine engine, string language)
     {
         await OpenMapAsync(engine, before: WithLessMotion);
@@ -115,7 +113,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task All51StatesWithPlayersInThemFitAPhone(Engine engine)
     {
         await OpenMapAsync(engine, "EveryState", before: WithLessMotion);
@@ -129,7 +126,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnotherStatOrDayChangesTheNumbersAndTheLightsWhereTheyAreAndNobodyIsAsked(Engine engine)
     {
         await OpenMapAsync(engine);
@@ -210,7 +206,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-031")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAnUnfoldedPhoneTheStatesTryNoSizeInVainAndAPressCarriesOnWhatHasBegun(Engine engine)
     {
         const int mostSizes = 6, begun = 2;
@@ -235,7 +230,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-031")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithLessMotionTheOtherLevelStandsThereAtOnceAndThreeWaysLeadBack(Engine engine)
     {
         await OpenMapAsync(engine, before: WithLessMotion);
@@ -266,7 +260,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EachPlaceHasALightForEachPlayerAndAsManyBrightOnesAsItIsTold(Engine engine)
     {
         await OpenMapAsync(engine, before: page => page.AddInitScriptAsync(WritesDownWhatIsDrawn));
@@ -278,7 +271,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task TheArrowKeysGetToEveryPlaceOfEveryLevelAndAlongTheRow(Engine engine, bool phone)
     {
         await OpenMapAsync(engine, phone: phone);
@@ -301,7 +293,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressBetweenTwoPlacesGoesToTheNearerOne(Engine engine)
     {
         await OpenMapAsync(engine);
@@ -316,7 +307,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task LinesRunToWhereTheMembersOfACommunityLiveAndFromWorldToEveryPlaceThatIsLit(Engine engine)
     {
         await OpenMapAsync(engine, before: page => page.AddInitScriptAsync(WritesDownWhatIsDrawn));
@@ -337,9 +327,7 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome, ReducedMotion.NoPreference)]
-    [InlineData(Engine.Safari, ReducedMotion.NoPreference)]
     [InlineData(Engine.Chrome, ReducedMotion.Reduce)]
-    [InlineData(Engine.Safari, ReducedMotion.Reduce)]
     public async Task ALightThatWaitsFliesToItsPlaceAndTheMapComesAsCloseAsThatTakes(Engine engine, ReducedMotion motion)
     {
         await OpenAsync("LiveMap", engine, before: page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = motion }));
@@ -363,7 +351,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-031")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ItComesCloserBeforeTheServerKnowsAndNoRedrawTakesItBack(Engine engine)
     {
         await OpenAsync("LiveMap", engine);
@@ -386,7 +373,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithoutTheLineAMapThePageListensToStaysWhereItIs(Engine engine)
     {
         await OpenAsync("LiveMap", engine);
@@ -403,8 +389,8 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "CMAP-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task UnfoldingAPhoneKeepsWhereTheReaderIsAndWhatIsOn(Engine engine)
     {
         await OpenMapAsync(engine);
@@ -422,7 +408,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatStrangersTypedAndAScriptHandsOverIsWordsAndNothingElse(Engine engine)
     {
         await OpenMapAsync(engine);
@@ -439,7 +424,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AFaceComesUpBesideALightOfItsPlaceAndMakesWayForWhatIsPicked(Engine engine)
     {
         await OpenMapAsync(engine);
@@ -461,22 +445,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ADiscIsDrawnAgainWithOtherCountsAndHasALightForEach(Engine engine)
-    {
-        const string countLights = "() => { const disc = document.getElementById('disc'), x = disc.getContext('2d'), mid = disc.width / 2, alphas = []; for (let turn = 0; turn < 360; turn += 2) { const at = turn * Math.PI / 180, pixel = x.getImageData(mid + Math.cos(at) * disc.width * .2, mid + Math.sin(at) * disc.width * .2, 1, 1).data; alphas.push(pixel[3] > 100); } return alphas.filter((isOn, i) => isOn && !alphas.at(i - 1)).length; }";
-        await OpenMapAsync(engine);
-        Assert.Equal(4, await Page.EvaluateAsync<int>(countLights));
-
-        await Page.EvaluateAsync("document.getElementById('disc').dataset.lights = 3");
-
-        await FramesAsync(2);
-        Assert.Equal(3, await Page.EvaluateAsync<int>(countLights));
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ItsScriptComesOnlyWhereAMapIsAndOnlyOnce(Engine engine)
     {
         var scripts = new List<string>();

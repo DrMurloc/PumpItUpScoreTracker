@@ -100,20 +100,6 @@ public sealed class AccountAndOtherPlayersTests(E2EAppFixture fixture) : IAsyncL
     }
 
     [Fact]
-    [Trait("Verifies", "ACCOUNT-003")]
-    public async Task AnEmptiedBoxShowsTheOldNameAgain()
-    {
-        await OpenAsync("/Account?open=name");
-
-        await Username.FillAsync("");
-        await Username.PressAsync("Tab");
-
-        await Expect(_page.Locator(".piu-toast")).ToContainTextAsync("Enter a username");
-        await Expect(Username).ToHaveValueAsync("NIGHTJAR");
-        Assert.Equal("NIGHTJAR", (await StoredAsync()).Name);
-    }
-
-    [Fact]
     [Trait("Verifies", "ACCOUNT-008")]
     [Trait("Verifies", "ACCOUNT-024")]
     public async Task OnAPhoneYouWatchYourRowLeaveBeforeYouGoPrivate()

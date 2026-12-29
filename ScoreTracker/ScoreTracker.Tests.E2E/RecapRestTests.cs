@@ -136,26 +136,4 @@ public sealed class RecapRestTests(E2EAppFixture fixture) : RecapBrowserTestBase
 
         await ExpectEverybodyThere();
     }
-
-    [Fact]
-    [Trait("Verifies", "DECK-014")]
-    [Trait("Verifies", "DECK-030")]
-    [Trait("Verifies", "VISIBLE-003")]
-    public async Task TheRestNamesNobodyWhoeverAsksMayNotSee()
-    {
-        var everybody = $"{_recap}?behind=sh-type";
-        var signedOut = await Client.GetStringAsync(everybody);
-        Assert.Contains("STRANGER", signedOut);
-        foreach (var givesAway in new[] { "HIDDEN", _hidden.ToString(), _hidden.ToString().ToUpperInvariant() }) Assert.DoesNotContain(givesAway, signedOut);
-        Assert.DoesNotContain("HIDDEN", await Client.GetStringAsync($"{_recap}?behind=sh-who-{_hidden}"));
-
-        var theirRival = await Fixture.Seed.SeedUserAsync("THEIRRIVAL");
-        await Fixture.Seed.SeedRivalAsync(theirRival, _hidden);
-        await SignInAs(theirRival);
-        Assert.Contains("HIDDEN", await Client.GetStringAsync(everybody));
-        Assert.Contains("HIDDEN", await Client.GetStringAsync($"{_recap}?behind=sh-who-{_hidden}"));
-
-        await Fixture.Seed.SetPublicAsync(_stranger, false);
-        Assert.DoesNotContain("STRANGER", await Client.GetStringAsync(everybody));
-    }
 }

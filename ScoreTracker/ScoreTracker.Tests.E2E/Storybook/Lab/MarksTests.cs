@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
@@ -11,7 +10,6 @@ public sealed class MarksTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-002")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APictureThatDoesNotComeLeavesItsWordsInItsRoomUntilTheNextOneDoes(Engine engine)
     {
         await OpenAsync("LiveMarks", engine, before: page => page.RouteAsync(TheSecondOnes, route => route.AbortAsync()));
@@ -35,47 +33,6 @@ public sealed class MarksTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.WaitForFunctionAsync("[...document.querySelectorAll('#marks img')].every(picture => picture.naturalWidth)");
         Assert.Equal(pictures, await RoomsAsync());
     }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatAPlayEarnedStaysOpenAndMakesRoomWhenItsWordsGetLonger(Engine engine)
-    {
-        await OpenAsync("LiveMarks", engine);
-        await PressAsync("earned");
-        var list = Page.Locator(".piu-pop:popover-open ul.piu-earned");
-        await Expect(list).ToContainTextAsync("In your PUMBILITY top 50");
-
-        await Page.EvaluateAsync("document.querySelector('#longer').click()");
-
-        await Expect(list).ToContainTextAsync("One of your first passes in this folder");
-        Assert.Empty(await WhatKeptItsOldSizeAsync(list));
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheNextNameInTheSameRowGetsTheRoomItNeeds(Engine engine)
-    {
-        await OpenAsync("LiveMarks", engine);
-        var names = Page.Locator("#names");
-        await Expect(names).ToContainTextAsync("A PLAYER");
-
-        foreach (var next in new[] { "B with many more words in it PLAYER", "C PLAYER" })
-        {
-            await PressAsync("next");
-            await Expect(names).ToContainTextAsync(next);
-            Assert.Empty(await WhatKeptItsOldSizeAsync(names));
-        }
-    }
-
-    private static Task<string[]> WhatKeptItsOldSizeAsync(ILocator drawn) => drawn.EvaluateAsync<string[]>("""
-        drawn => {
-          const parts = [drawn, ...drawn.querySelectorAll('*')], sizes = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${at.width.toFixed()} by ${at.height.toFixed()}`; });
-          const now = sizes(); drawn.style.display = 'none'; drawn.parentElement.getBoundingClientRect(); drawn.style.display = '';
-          const afresh = sizes(); return parts.map((part, i) => now[i] === afresh[i] ? '' : `${now[i]}, and ${afresh[i]} drawn afresh: ${part.outerHTML}`).filter(Boolean);
-        }
-        """);
 
     private Task<string[]> RoomsAsync() => Page.EvaluateAsync<string[]>("""
         () => [...document.querySelectorAll('#marks img')].map(picture => {

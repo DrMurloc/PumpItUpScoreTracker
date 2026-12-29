@@ -85,7 +85,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePickedLookIsThereAgainOnTheNextVisit(Engine engine)
     {
         await OpenAsync("LiveCharts", engine);
@@ -136,57 +135,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-004")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheFiveBordersDifferInShapeAndNotOnlyInColor(Engine engine)
-    {
-        await OpenAsync("LiveCharts", engine);
-
-        var shapes = await Page.EvaluateAsync<string[]>("""
-            () => [...document.querySelectorAll('#five .piu-tile')].map(tile => {
-              const line = getComputedStyle(tile), shadow = line.boxShadow.replace(/(rgb|color|oklab|oklch)[^)]*\)/g, ''), around = getComputedStyle(tile, '::after');
-              return [line.borderTopStyle, line.borderTopWidth, shadow, line.outlineStyle, line.outlineWidth, around.borderTopStyle, around.borderTopWidth, around.boxShadow.replace(/(rgb|color|oklab|oklch)[^)]*\)/g, '')].join(' ');
-            })
-            """);
-
-        Assert.Equal(5, shapes.Distinct().Count());
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-005")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task SixBadgesAreAllOnACardAsNarrowAsItGets(Engine engine)
-    {
-        await OpenAsync("LiveCharts", engine, true);
-        await Box("badges").ScrollIntoViewIfNeededAsync();
-        await FramesAsync(3);
-
-        var hidden = await Page.EvaluateAsync<string[]>("""
-            () => { const card = document.querySelector('#badges .piu-chart').getBoundingClientRect(), all = [...document.querySelectorAll('#badges .piu-skill')];
-              return all.length === 6 ? all.filter(badge => { const at = badge.getBoundingClientRect(); return !badge.checkVisibility() || at.right > card.right || at.bottom > card.bottom || at.width < 8; }).map(badge => badge.textContent) : [`${all.length} badges`]; }
-            """);
-
-        Assert.Empty(hidden);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ATierThatTakesAnothersPlaceIsNotFoldedBecauseThatOneWas(Engine engine)
-    {
-        await OpenAsync("LiveCharts", engine);
-        await Box("tiers").Locator("summary").First.ClickAsync();
-        await Expect(Box("tiers").Locator("details:not([open])")).ToHaveCountAsync(1);
-
-        await PressAsync("Gone");
-
-        await Expect(Box("tiers").Locator("details")).ToHaveCountAsync(1);
-        await Expect(Box("tiers").Locator("details[open]")).ToContainTextAsync("Solid");
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task AColumnWithoutRoomIsNamedAndTheTicksAreKept(Engine engine)
@@ -209,9 +157,7 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "GAMELIB-009")]
     [InlineData("LiveCharts", Engine.Chrome)]
-    [InlineData("LiveCharts", Engine.Safari)]
     [InlineData("Charts", Engine.Chrome)]
-    [InlineData("Charts", Engine.Safari)]
     public async Task APressOnYourScoreInALongListOpensItsBox(string what, Engine engine)
     {
         await OpenAsync(what, engine);

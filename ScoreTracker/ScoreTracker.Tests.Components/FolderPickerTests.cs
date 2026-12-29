@@ -23,6 +23,7 @@ public sealed class FolderPickerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-003")]
     public async Task TheSteppersSkipStraightPastFoldersTheHostHasNothingFor()
     {
         (ChartTypeCategory Category, int Level)? picked = null;

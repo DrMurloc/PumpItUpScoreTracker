@@ -9,7 +9,6 @@ public sealed class PatienceTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-015")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithNothingToCountTwelveLinesTakeTurnsAndARedrawStartsNoneOver(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());

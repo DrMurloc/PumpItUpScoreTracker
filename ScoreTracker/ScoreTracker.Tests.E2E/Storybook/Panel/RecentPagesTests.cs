@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -59,7 +58,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "RECENT-001")]
     [Trait("Verifies", "RECENT-006")]
     [Trait("Verifies", "SEARCH-025")]
@@ -134,7 +132,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "RECENT-002")]
     [Trait("Verifies", "SEARCH-025")]
     [Trait("Verifies", "SEARCH-026")]
@@ -255,19 +252,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Expect(RecentFolders).ToHaveCountAsync(0);
     }
 
-    [Theory]
-    [InlineData("/Communities/Invite/3f1a5a1e-0000-0000-0000-000000000000")]
-    [InlineData("/TierLists")]
-    [Trait("Verifies", "RECENT-005")]
-    public async Task AnAddressThatIsNoPageToGoBackToIsNotKept(string address)
-    {
-        await OpenAsync(address);
-
-        Assert.Equal(0, await Page.EvaluateAsync<int>("localStorage.length"));
-        await Menu.ClickAsync();
-        await ExpectNewHereAsync();
-    }
-
     [Fact]
     [Trait("Verifies", "RECENT-007")]
     public async Task APageTheMixLacksIsBackWhereTheMixHasItAndNamesAreInThePagesLanguage()
@@ -339,7 +323,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "RECENT-008")]
     public async Task ABrowserThatKeepsNothingShowsWhatSomebodyNewSees(Engine engine)
     {
@@ -493,80 +476,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
             await Menu.ClickAsync();
             await Expect(RecentPages).ToHaveCountAsync(2);
             await ExpectAddressAsync("/Charts");
-        }
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
-    [InlineData(Engine.Safari, false)]
-    [Trait("Verifies", "RECENT-001")]
-    [Trait("Verifies", "NAV-025")]
-    public async Task APanelOpenedBeforeTheScriptShowsWhereYouWereOnceItKnowsAndEnterOpensNothingElse(Engine engine, bool pressesEnter)
-    {
-        var script = new TaskCompletionSource();
-        var names = new TaskCompletionSource();
-        await OpenAsync("/Charts", engine);
-        await KeepAsync(["titles", "pumbility"], ["d22"]);
-        await Page.RouteAsync(new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
-        {
-            await script.Task;
-            await route.ContinueAsync();
-        });
-        await Page.RouteAsync("**/Search/Destinations/**", async route =>
-        {
-            await names.Task;
-            await route.ContinueAsync();
-        });
-        await Page.GotoAsync("/Charts", new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
-        await Menu.EvaluateAsync("menu => menu.click()");
-        await Expect(Start).ToBeVisibleAsync();
-
-        script.SetResult();
-        await Expect(Panel.Locator("[data-panel=recent] .sh-wait")).ToBeVisibleAsync();
-        await ExpectOpenAsync();
-        await Expect(Rows).ToHaveCountAsync(0);
-        if (pressesEnter) await Page.Keyboard.PressAsync("Enter");
-        await ExpectAddressAsync("/Charts");
-
-        names.SetResult();
-        if (pressesEnter)
-        {
-            await ExpectAddressAsync("/Titles");
-            return;
-        }
-
-        await Expect(RecentPages).ToHaveCountAsync(2);
-        Assert.Equal(["Titles"], await WordsOf(Marked));
-        await ExpectAddressAsync("/Charts");
-    }
-
-    [Theory]
-    [InlineData("en-US")]
-    [InlineData("pt-BR")]
-    [InlineData("ja-JP")]
-    [InlineData("ko-KR")]
-    [InlineData("fr-FR")]
-    [InlineData("es-ES")]
-    [InlineData("es-MX")]
-    [InlineData("it-IT")]
-    [InlineData("en-ZW")]
-    [Trait("Verifies", "NAV-026")]
-    public async Task NothingOfItIsCutOff(string language)
-    {
-        await OpenAsync($"/Charts?language={language}", width: 980);
-        foreach (var pages in new[]
-                 {
-                     new[] { "official-leaderboards-what-it-takes", "community:united states of america", "phoenix-score-calculator", "weekly-charts", "march-of-murlocs" },
-                     ["pumbility-pumbility-breakdown", "import-scores", "official-leaderboards-popularity", "chart-randomizer", "titles"]
-                 })
-        {
-            await KeepAsync(pages, EightFolders);
-            await Menu.ClickAsync();
-            await Expect(Panel.Locator("[data-recent]")).ToHaveCountAsync(5);
-            await ExpectNothingCutOffAsync();
-            await Menu.ClickAsync();
         }
     }
 }

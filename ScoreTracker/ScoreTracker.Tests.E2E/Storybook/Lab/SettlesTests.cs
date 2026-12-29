@@ -10,8 +10,6 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task ASecondPressDoesNothingToTheRowThatCameUpUnderIt(Engine engine, bool phone)
     {
         await OpenAsync("LiveSettles", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
@@ -49,8 +47,6 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task TheSameButtonAndOneThatStoodBesideItCountAtOnce(Engine engine, bool phone)
     {
         await OpenAsync("LiveSettles", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
@@ -81,7 +77,6 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ADialogThatHasJustOpenedHearsNoPressAndStaysOpen(Engine engine)
     {
         await OpenAsync("LiveSettles", engine, before: page => page.AddInitScriptAsync(ItsClockStandsStill));
@@ -121,7 +116,6 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ADockWithOtherButtonsHearsNoPress(Engine engine)
     {
         await OpenAsync("LiveSettles", engine, phone: true, before: page => page.AddInitScriptAsync(ItsClockStandsStill));

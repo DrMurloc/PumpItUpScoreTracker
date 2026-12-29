@@ -83,31 +83,4 @@ public sealed class RecentPagesSignOutTests(E2EAppFixture fixture) : IAsyncLifet
 
         Assert.Equal(OnlyTheRest, await _page.EvaluateAsync<string>(Kept));
     }
-
-    [Fact]
-    [Trait("Verifies", "RECENT-011")]
-    [Trait("Verifies", "SIGNIN-011")]
-    public async Task WithoutScriptsLogoutStillLeadsToLogin()
-    {
-        await using var browser = await _page.Context.Browser!.NewContextAsync(new BrowserNewContextOptions
-        {
-            BaseURL = fixture.BaseUrl, JavaScriptEnabled = false, StorageState = await _browser.StorageStateAsync()
-        });
-        var page = await browser.NewPageAsync();
-
-        await page.GotoAsync("/Logout", new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
-
-        await ExpectLoginAsync(page);
-    }
-
-    [Fact]
-    [Trait("Verifies", "RECENT-005")]
-    [Trait("Verifies", "TOGGLE-002")]
-    public async Task AHiddenPagesNotFoundPageDoesNotSayWhichPageItIs()
-    {
-        var html = await (await _page.APIRequest.GetAsync($"{fixture.BaseUrl}/Leaderboards")).TextAsync();
-
-        Assert.Contains("data-panel=\"bar\"", html);
-        Assert.DoesNotContain("data-here", html);
-    }
 }

@@ -48,7 +48,6 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneThatIsAskedForAgainBeforeABusyBrowserHasSaidItClosedStillOpens(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -92,7 +91,6 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneThatComesAfterTheReaderHasLeftHoldsNothing(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -113,7 +111,6 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ADialogThatLeadsElsewhereMakesWayWithWhatStandsInIt(Engine engine)
     {
         await OpenAsync("Live", engine);

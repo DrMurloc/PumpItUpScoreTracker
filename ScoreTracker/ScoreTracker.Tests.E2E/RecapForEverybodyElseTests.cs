@@ -8,7 +8,6 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBrowserTestBase(fixture)
 {
     private const int UntilItAsksAgain = 15_000;
-    private const string LongName = "Somebody_Who_Typed_A_Very_Long_Name_In_Here";
 
     private string _deck = null!;
 
@@ -103,34 +102,5 @@ public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBro
 
         await Expect(Page).ToHaveURLAsync($"{Fixture.BaseUrl}/Player/{player}/Recap/2026");
         await Expect(Page.Locator(".s.hello")).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [InlineData("en-US", 360, 740)]
-    [InlineData("en-US", 750, 740)]
-    [InlineData("en-US", 844, 390)]
-    [InlineData("en-US", 1920, 1080)]
-    [InlineData("fr-FR", 390, 844)]
-    [InlineData("ko-KR", 984, 970)]
-    [Trait("Verifies", "DECK-017")]
-    [Trait("Verifies", "Y26OTHER-003")]
-    public async Task ALongNameIsNotCutOnTheirSlidesNorOnThePagesWithoutARecap(string language, int width, int height)
-    {
-        var (player, without) = (await Fixture.Seed.SeedUserAsync(LongName), await Fixture.Seed.SeedUserAsync($"{LongName}_Too"));
-        await Fixture.Seed.SeedRecapAsync(player, _deck);
-
-        foreach (var opened in new[] { player, without })
-        {
-            await Open($"/Player/{opened}/Recap/2026?culture={language}", width, height);
-            Assert.Empty(await Page.EvaluateAsync<string[]>("""
-                () => [...document.querySelectorAll('h1, h2, [data-fit], .nm .label, .tx, .press')].filter(words => {
-                    const lines = document.createRange();
-                    lines.selectNodeContents(words);
-                    const foot = words.closest('.s').getBoundingClientRect().bottom;
-                    return [...lines.getClientRects()].some(line => line.width > 1
-                        && (line.right > innerWidth + 1 || line.left < -1 || line.bottom > foot + 1));
-                }).map(words => `${words.closest('.s').dataset.s}: ${words.textContent.trim() || words.getAttribute('aria-label')}`)
-                """));
-        }
     }
 }

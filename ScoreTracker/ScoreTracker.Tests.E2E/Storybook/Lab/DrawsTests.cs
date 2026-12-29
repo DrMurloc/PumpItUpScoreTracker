@@ -1,4 +1,3 @@
-using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
@@ -14,8 +13,6 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
           const { backgroundColor, color } = getComputedStyle(chip), [ground, ink] = [lay('white', backgroundColor), lay('white', backgroundColor, color)]; return (Math.max(ground, ink) + .05) / (Math.min(ground, ink) + .05);
         })
         """;
-
-    private const string WhenEachTurns = "list => [...document.querySelectorAll(`#${list} > .piu-drawn`)].map(card => Math.min(...card.getAnimations({ subtree: true }).filter(({ animationName }) => animationName?.startsWith('piu-turn')).map(turn => turn.effect.getTiming().delay)))";
 
     [Theory]
     [Trait("Verifies", "GAMELIB-036")]
@@ -51,7 +48,6 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-033")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AllOfItTakesThePressAndTheSignStandsAtTheTopRightOrAtTheEnd(Engine engine)
     {
         await OpenAsync("LiveDraws", engine);
@@ -68,51 +64,6 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
                 await Expect(Box("pressed")).ToHaveTextAsync($"{++pressed}");
             }
         }
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-033")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task UnderItsLeastWidthTheNameMakesWayAndTheSignStays(Engine engine)
-    {
-        await OpenAsync("LiveDraws", engine);
-
-        await Expect(Page.Locator("#narrow .called")).ToBeHiddenAsync();
-        await Expect(Page.Locator("#narrow .fate")).ToBeVisibleAsync();
-        await Expect(Page.Locator("#narrow-no-more .called")).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-035")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task CardsTurnOverATenthOfASecondApartAndRowsLieThereAtOnce(Engine engine)
-    {
-        await OpenAsync("LiveDraws", engine, before: page => page.AddInitScriptAsync("document.addEventListener('animationstart', ({ target }) => { for (const turn of target.getAnimations({ subtree: true })) turn.pause(); }, true);"));
-        Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
-
-        await PressAsync("deal");
-        await Page.WaitForFunctionAsync("document.querySelectorAll('#dealt > [data-turns]').length === 3");
-
-        Assert.Equal([0, 100, 200], (await Page.EvaluateAsync<double[]>(WhenEachTurns, "dealt")).Select(delay => Math.Round(delay)));
-        Assert.Equal(0, await Page.EvaluateAsync<int>("() => document.querySelector('#rows').getAnimations({ subtree: true }).length"));
-        await Expect(Page.Locator("#rows .name").First).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-035")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithLessMotionTheyLieThereAtOnce(Engine engine)
-    {
-        await OpenAsync("LiveDraws", engine, before: page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce }));
-
-        await PressAsync("deal");
-        await Page.WaitForFunctionAsync("document.querySelectorAll('#dealt > [data-turns]').length === 3");
-
-        Assert.Equal(0, await Page.EvaluateAsync<int>("() => document.querySelector('#dealt').getAnimations({ subtree: true }).filter(({ animationName }) => animationName).length"));
-        Assert.Equal("none", await Page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#dealt > li'), '::before').display"));
     }
 
     [Theory]

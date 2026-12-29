@@ -14,9 +14,8 @@ public sealed class Lists : ComponentBase, IDisposable
 
     private static readonly (string Name, string Words, string? Value, int Charts)[] All = [("level", "Level", "S22", 9), ("passed", "Not passed", null, 7), ("artist", "Artist", "USAO", 5)];
 
-    private readonly Dictionary<string, HashSet<string>> _on = new() { ["taken"] = Every(), ["refused"] = Every(), ["slow"] = Every(), ["late"] = Every() };
-    private readonly Dictionary<string, SortBy> _sorts = new() { ["taken"] = Read(AtFirst), ["refused"] = Read(AtFirst), ["slow"] = Read(AtFirst), ["late"] = Read(AtFirst) };
-    private readonly TaskCompletionSource _counted = new();
+    private readonly Dictionary<string, HashSet<string>> _on = new() { ["taken"] = Every(), ["refused"] = Every(), ["slow"] = Every() };
+    private readonly Dictionary<string, SortBy> _sorts = new() { ["taken"] = Read(AtFirst), ["refused"] = Read(AtFirst), ["slow"] = Read(AtFirst) };
 
     private DateOnly? _day = new(2026, 10, 1);
     private int? _speed = 180;
@@ -51,12 +50,6 @@ public sealed class Lists : ComponentBase, IDisposable
             (_on["slow"], _sorts["slow"]) = (on, sort);
         })));
         builder.AddContent(3, Draw.Box("div id=links style=padding:.5rem", Links));
-        builder.AddContent(5, Draw.Box("div id=late style=padding:.5rem", Bar("late", (on, sort) =>
-        {
-            (_on["late"], _sorts["late"]) = (on, sort);
-            return _counted.Task;
-        })));
-        builder.AddContent(6, Draw.All(Press("put-back", () => _on["late"] = Every()), Press("counted", _counted.SetResult)));
         builder.AddContent(7, Draw.Box("div id=typed style=padding:.5rem", Draw.Part<ListBar>(("CountWords", "7 charts"), ("Filters", Typed.Where(field => field.IsOn).Select(field => new AppliedFilter(field.Name) { Off = EventCallback.Factory.Create(this, field.Off) }).ToArray()),
             ("ChildContent", Draw.Part<FilterPanel>(("CountWords", "Show 7 charts"), ("MoreFields", Draw.All(Typed.Select(field => field.Box).ToArray())))))));
         builder.AddContent(4, Draw.Part<PageFrame>(("ChildContent", Draw.Box("div id=taken style=display:grid;gap:1rem", Draw.All(Bar("taken", Take, Panel), List))), ("Foot", Draw.Part<Dock>())));
@@ -70,8 +63,6 @@ public sealed class Lists : ComponentBase, IDisposable
         ("Artist", _artist != null, () => _artist = null, Draw.Part<SearchPicker<string>>(("Label", "Artist"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)((_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]))), ("Value", _artist),
             ("ValueChanged", EventCallback.Factory.Create<string?>(this, artist => _artist = artist))))
     ];
-
-    private RenderFragment Press(string id, Action what) => Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, what)), ("id", id), ("ChildContent", Draw.Words(id)));
 
     private Task Take(HashSet<string> on, SortBy sort)
     {

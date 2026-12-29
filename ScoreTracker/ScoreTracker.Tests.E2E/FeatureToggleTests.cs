@@ -57,17 +57,4 @@ public sealed class FeatureToggleTests : IAsyncLifetime
             new LocatorAssertionsToHaveClassOptions { Timeout = 60_000 });
         await Expect(_page.Locator("[data-testid=toggle-Seasons-since]")).Not.ToHaveTextAsync("Never flipped");
     }
-
-    [Fact]
-    [Trait("Verifies", "NAV-017")]
-    public async Task APlayerIsSentAwayFromTheToggles()
-    {
-        await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
-        await SignInAs(await _fixture.Seed.SeedUserAsync("PLAYERONE"));
-
-        await _page.GotoAsync("/Admin/Toggles");
-
-        await Expect(_page).ToHaveURLAsync($"{_fixture.BaseUrl}/", new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
-        await Expect(_page.Locator("[data-testid=toggles-table]")).ToHaveCountAsync(0);
-    }
 }

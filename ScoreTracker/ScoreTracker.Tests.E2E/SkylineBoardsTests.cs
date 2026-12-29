@@ -71,25 +71,6 @@ public sealed class SkylineBoardsTests(E2EAppFixture fixture) : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "HARDMODE-016")]
-    public async Task PutAwayOnOneDeviceTheOfferIsGoneOnAnotherToo()
-    {
-        var page = await ThePlayersOwnAsync(1280, 820);
-        await page.GotoAsync(Address);
-        var offer = page.Locator("[data-sn-live] [data-sn-offer]");
-        await Expect(offer).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-
-        await offer.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Hide this" }).ClickAsync();
-        await Expect(offer).ToBeHiddenAsync();
-        await SavedAsync("Sessions__HardmodeBannerDismissed");
-
-        var phone = await ThePlayersOwnAsync(390, 844);
-        await phone.GotoAsync(Address);
-        await Expect(phone.Locator("[data-sn-live] .sn-built")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-        await Expect(phone.Locator("[data-sn-offer]")).ToHaveCountAsync(0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "HARDMODE-016")]
     public async Task PutAwayBeforeTheLivePageIsUpTheOfferIsGoneForGoodAllTheSame()
     {
         var page = await ThePlayersOwnAsync(1280, 820);

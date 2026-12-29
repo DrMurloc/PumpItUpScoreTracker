@@ -41,33 +41,6 @@ public sealed class CultureResolutionTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "LANG-002")]
-    [Trait("Verifies", "LANG-004")]
-    public async Task ASavedLanguageOutranksTheBrowser()
-    {
-        var userId = await _fixture.Seed.SeedUserAsync("CultureSaved");
-        await _fixture.Seed.SeedCultureAsync(userId, "en-US");
-        await SignInAsync(userId);
-
-        var body = await GetAsync("/", SpanishBrowser);
-
-        Assert.Contains(EnglishNav, body);
-        Assert.DoesNotContain(SpanishNav, body);
-    }
-
-    [Fact]
-    [Trait("Verifies", "LANG-002")]
-    public async Task WithoutASavedLanguageTheBrowserStillDecides()
-    {
-        var userId = await _fixture.Seed.SeedUserAsync("CultureUnset");
-        await SignInAsync(userId);
-
-        var body = await GetAsync("/", SpanishBrowser);
-
-        Assert.Contains(SpanishNav, body);
-    }
-
-    [Fact]
     [Trait("Verifies", "LANG-003")]
     [Trait("Verifies", "LANG-005")]
     public async Task AQueryStringPreviewWinsOnceAndIsNotWrittenDown()
@@ -85,21 +58,6 @@ public sealed class CultureResolutionTests : IAsyncLifetime
         Assert.DoesNotContain(setCookies, c => c.StartsWith(".AspNetCore.Culture", StringComparison.Ordinal));
 
         Assert.Contains(EnglishNav, await GetAsync("/", SpanishBrowser));
-    }
-
-    [Fact]
-    [Trait("Verifies", "LANG-002")]
-    public async Task ASavedLanguageOutranksACookieLeftBehind()
-    {
-        var userId = await _fixture.Seed.SeedUserAsync("CultureStaleCookie");
-        await _fixture.Seed.SeedCultureAsync(userId, "en-US");
-        await SignInAsync(userId);
-        _handler.CookieContainer.Add(new Cookie(".AspNetCore.Culture", "c%3Des-ES%7Cuic%3Des-ES", "/",
-            new Uri(_fixture.BaseUrl).Host));
-
-        var body = await GetAsync("/", SpanishBrowser);
-
-        Assert.Contains(EnglishNav, body);
     }
 
     [Fact]

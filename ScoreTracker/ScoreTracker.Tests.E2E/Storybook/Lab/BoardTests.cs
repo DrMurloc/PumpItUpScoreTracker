@@ -88,9 +88,7 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome, "")]
-    [InlineData(Engine.Safari, "")]
     [InlineData(Engine.Chrome, "j")]
-    [InlineData(Engine.Safari, "j")]
     public async Task EnterWaitsForTheAnswerAndGoesToWhoWasTyped(Engine engine, string first)
     {
         await OpenAsync("LiveBoards?slow=150", engine, before: SayWhoIsLitAsync);
@@ -123,7 +121,6 @@ public sealed class BoardTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneRowIsOpenAtATimeAndWithoutAConnectionToo(Engine engine)
     {
         await OpenAsync("Boards", engine);

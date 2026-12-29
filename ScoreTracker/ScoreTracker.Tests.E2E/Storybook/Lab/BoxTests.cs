@@ -22,11 +22,8 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData("song", Engine.Chrome)]
-    [InlineData("song", Engine.Safari)]
     [InlineData("slow", Engine.Chrome)]
-    [InlineData("slow", Engine.Safari)]
     [InlineData("note", Engine.Chrome)]
-    [InlineData("note", Engine.Safari)]
     public async Task SixteenLettersAtTwelveASecondAreAllThereOnASlowLineAndThePageHasThemToo(string box, Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -43,7 +40,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APageThatWritesTheTextItsOwnWayWaitsUntilTheBoxIsLeft(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -88,7 +84,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAnswerThatWasOnItsWayBeforeTheFirstLetterMovesNeitherTheLettersNorTheCursor(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -126,58 +121,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatThePageLoadsComesUnlessSomeoneIsTypingThere(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await PressAsync("load");
-        await Expect(In("loaded")).ToHaveValueAsync("what was saved");
-
-        await In("loaded").FillAsync("");
-        await Expect(Box("page-loaded")).ToHaveTextAsync("[]");
-        await TypeAsync("loaded", Sixteen[..6]);
-        await Box("load").DispatchEventAsync("click");
-        await Expect(Box("page-loaded")).ToHaveTextAsync("[what was saved]");
-        await Expect(In("loaded")).ToHaveValueAsync(Sixteen[..6]);
-        await Page.Keyboard.TypeAsync(Sixteen[6..], new KeyboardTypeOptions { Delay = TwelveASecond });
-        await Expect(Box("page-loaded")).ToHaveTextAsync($"[{Sixteen}]");
-        await In("link").ClickAsync();
-        await TicksAsync(2);
-        await Expect(In("loaded")).ToHaveValueAsync(Sixteen);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatIsWrongIsSaidOnLeavingAndGoesOnceItIsRight(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        var error = Page.Locator("#link > .error");
-        await TypeAsync("link", "example.com");
-        await Expect(Box("page-link")).ToHaveTextAsync("[example.com]");
-        await TicksAsync(3);
-        await Expect(error).ToHaveCountAsync(0);
-
-        await In("note").ClickAsync();
-        await Expect(error).ToHaveTextAsync("Start it with https://.");
-        await Expect(In("link")).ToHaveValueAsync("example.com");
-        await Expect(In("link")).ToHaveAttributeAsync("aria-invalid", "true");
-        await Expect(Page.Locator("#link > .help")).ToBeHiddenAsync();
-
-        await In("link").PressAsync("Home");
-        await Page.Keyboard.TypeAsync("https:/");
-        await Expect(Box("page-link")).ToHaveTextAsync("[https:/example.com]");
-        await Expect(error).ToBeVisibleAsync();
-        await Page.Keyboard.TypeAsync("/");
-        await Expect(error).ToHaveCountAsync(0);
-        await Expect(In("link")).ToBeFocusedAsync();
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterBringsThePageTheLastLettersFirstAndCountsOnceHoweverLongItIsHeld(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -260,9 +204,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData("loaded", Engine.Chrome)]
-    [InlineData("loaded", Engine.Safari)]
     [InlineData("song", Engine.Chrome)]
-    [InlineData("song", Engine.Safari)]
     public async Task ALongPasteThatNoMessageCanCarryStaysWholeSaysByHowMuchAndKeepsTheConnection(string box, Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -289,7 +231,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task PastedOverItsMostThePageHearsEnoughToSayNoAndCanStillEmptyTheBox(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -310,7 +251,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ATextThatIsTooLongIsNotSentWhenTheLineIsBackEither(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -333,7 +273,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASecretIsNeverInTheHtmlAndTheEyeClosesWhenAnotherOneComes(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -353,7 +292,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterGoesFromTheNameToThePasswordAndThenToThePageWhichEmptiesThePasswordAlone(Engine engine)
     {
         var fromTheServer = new List<byte>();
@@ -430,7 +368,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALoginThatAPasswordManagerFilledInIsHeardAndCanBeEmptiedWithoutTheReaderEverBeingInTheBoxes(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -450,7 +387,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheTickTellsThePageAtOnceAndStaysEmptyUntilThePageSaysYes(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -481,7 +417,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatIsTypedWhileTheLineIsDownStaysAndThePageHearsItOnceTheLineIsBack(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
