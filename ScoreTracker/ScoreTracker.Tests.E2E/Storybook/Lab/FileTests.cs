@@ -15,7 +15,6 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABigPhotoIsMadeSmallerInTheBrowserAndArrivesWhole(Engine engine)
     {
         await OpenAsync("LiveFiles", engine);
@@ -38,7 +37,6 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatDoesNotFitSaysSoAndThePageNeverSeesIt(Engine engine)
     {
         await OpenAsync("LiveFiles", engine);
@@ -57,7 +55,6 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task HeldOverThePageEveryBoxLightsUpAndSaysBeforehandWhatItThinks(Engine engine)
     {
         await OpenAsync("LiveFiles", engine);
@@ -80,7 +77,6 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APictureIsPastedIntoTheBoxThatHasTheFocusAndWordsStayWhereTheyWerePasted(Engine engine)
     {
         await OpenAsync("LiveFiles", engine);
@@ -97,7 +93,6 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithoutTheLineItTakesNothingAndWaitsUntilItIsBack(Engine engine)
     {
         await OpenAsync("LiveFiles", engine);

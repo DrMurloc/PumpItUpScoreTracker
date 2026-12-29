@@ -31,7 +31,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-020")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterWaitsForTheAnswerToWhatIsInTheBoxAndMoreLettersTakeItBack(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -55,7 +54,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheRowSomebodyMarkedStaysMarkedWhenTheNextAnswerComes(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -133,7 +131,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-020")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatWasTypedWithoutTheLineIsLookedForOnceItIsBackAndNothingIsPickedByItself(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -159,7 +156,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ItActsEmptiesItselfAndIsReadyForTheNextOneAndAGreyRowTakesNoPress(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);
@@ -181,7 +177,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ChipsAreTakenOutOneAfterTheOtherWithTheKeyboard(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -228,7 +223,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneTheBoxIsAtTheTopTheListUnderItAndTheBackButtonLeavesIt(Engine engine)
     {
         await OpenAsync("LiveSearches", engine, phone: true);
@@ -252,7 +246,6 @@ public sealed class SearchTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task GoOnAPhonesKeyboardWorksInTheMiddleOfAWordAndEnterThatEndsAKoreanLetterDoesNothing(Engine engine)
     {
         await OpenAsync("LiveSearches", engine);

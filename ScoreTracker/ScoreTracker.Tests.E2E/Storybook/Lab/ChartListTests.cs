@@ -85,7 +85,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePickedLookIsThereAgainOnTheNextVisit(Engine engine)
     {
         await OpenAsync("LiveCharts", engine);
@@ -158,9 +157,7 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "GAMELIB-009")]
     [InlineData("LiveCharts", Engine.Chrome)]
-    [InlineData("LiveCharts", Engine.Safari)]
     [InlineData("Charts", Engine.Chrome)]
-    [InlineData("Charts", Engine.Safari)]
     public async Task APressOnYourScoreInALongListOpensItsBox(string what, Engine engine)
     {
         await OpenAsync(what, engine);

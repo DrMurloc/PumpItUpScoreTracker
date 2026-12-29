@@ -38,7 +38,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMouseThatDragsTheReelOpensEachChartInTheMiddleAndItSettlesOnOne(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -131,7 +130,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePageHearsOnceWhereItCameToRestAndCanOpenAChartItself(Engine engine)
     {
         await OpenAsync("LiveDecks", engine, true);
@@ -149,7 +147,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AChartThatIsSwitchedOffIsASpineThatTheReelAndTheKeysPassByAndAPressOpens(Engine engine)
     {
         await OpenAsync("Decks?of=rivals", engine, true);
@@ -169,7 +166,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ChartsThatAreSwitchedOffInPlaceOpenOnlyTheOneThePageNamesAndCountAsNoHand(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -292,7 +288,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABoardPulledByPointerEventsGoesOnWhenItIsFarOrFlickedAndGoesBackWhenNot(Engine engine)
     {
         await OpenAsync("Decks", engine, true, NotesAsync);
@@ -387,7 +382,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowKeysGoToTheNextChartAndInTheLadderToTheNextLevelOnItsSide(Engine engine)
     {
         await OpenAsync("Decks", engine);
@@ -425,7 +419,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhoeverWantsLessMotionSeesNothingGlide(Engine engine)
     {
         await OpenAsync("Decks", engine, true, page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce }));

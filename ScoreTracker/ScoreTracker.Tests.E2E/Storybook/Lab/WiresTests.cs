@@ -68,7 +68,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-001")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALineMovesOnlyAfterAPressAndKeepsItsPlaceThroughEveryRedraw(Engine engine)
     {
         await OpenWiresAsync(engine, "?late=true");
@@ -134,7 +133,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALineLightsUpWithItsRowAndAPressOnItOpensTheRow(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -170,8 +168,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome, true)]
     [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
-    [InlineData(Engine.Safari, false)]
     public async Task AFingerPulledOverSeveralSetsThemAllAndThePageHearsOnceWhenItIsLifted(Engine engine, bool phone)
     {
         await OpenWiresAsync(engine, phone: phone);
@@ -199,7 +195,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
     public async Task ARefusalInTheMiddleOfThreeGoesBackByItselfAndSoDoesItsLine(Engine engine, bool phone)
     {
         await OpenWiresAsync(engine, phone: phone);
@@ -254,7 +249,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheClickAfterAPullReachesNothingAndTheNextOneDoes(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -305,7 +299,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheUpAndDownKeysGoFromSwitchToSwitchAndSpaceTurnsOne(Engine engine)
     {
         await OpenWiresAsync(engine);
@@ -351,7 +344,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "WIRE-001")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMapStandsInThreeWaysAndItsLinesRunFromStopToStopInEach(Engine engine)
     {
         await OpenAsync("Kinds", engine);

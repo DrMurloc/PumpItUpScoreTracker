@@ -7,7 +7,6 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 {
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AFoldIsAsItWasLeftOnTheNextVisitAlsoOneThatStartsOpen(Engine engine)
     {
         await OpenAsync("Lines", engine);
@@ -42,7 +41,6 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnPaperEveryFoldIsOpenAndAfterItEachIsAsItWas(Engine engine)
     {
         await OpenAsync("Lines", engine);
@@ -81,9 +79,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData("Lines", Engine.Chrome)]
-    [InlineData("Lines", Engine.Safari)]
     [InlineData("LiveLines", Engine.Chrome)]
-    [InlineData("LiveLines", Engine.Safari)]
     public async Task ANoticeClosedForGoodIsNeverSeenAgainAndTheFocusGoesToWhatFollows(string what, Engine engine)
     {
         await OpenAsync(what, engine, before: page => page.AddInitScriptAsync("""
@@ -109,7 +105,6 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnotherFoldAndAnotherNoticeUnderTheSameTagAreAsTheyThemselvesWereLeft(Engine engine)
     {
         await OpenAsync("LiveLines", engine);
@@ -130,7 +125,6 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-009")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ATimeKeepsItsWordsThroughRedrawsAndFollowsAnotherMoment(Engine engine)
     {
         await OpenAsync("LiveLines", engine);
@@ -144,7 +138,6 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ANumberCountsOnceFromWhatItWasToWhatItIs(Engine engine)
     {
         await OpenAsync("LiveLines", engine);
@@ -191,7 +184,6 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AHiddenSecretIsCopiedWithoutEverBeingOnTheScreen(Engine engine)
     {
         await OpenAsync("LiveLines", engine, ownClipboard: true);

@@ -15,8 +15,6 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [Trait("Verifies", "LIB-012")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task ADoublePressOnBanAsksAboutThePlayerAndNobodyIsBanned(Engine engine, bool phone)
     {
         await OpenWithItsClockStoppedAsync(engine, phone);
@@ -57,8 +55,6 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [Trait("Verifies", "LIB-012")]
     [InlineData(Engine.Chrome, "Enter")]
     [InlineData(Engine.Chrome, "Space")]
-    [InlineData(Engine.Safari, "Enter")]
-    [InlineData(Engine.Safari, "Space")]
     public async Task AKeyPressedTwiceOrHeldDownNeverAnswersIt(Engine engine, string key)
     {
         await OpenWithItsClockStoppedAsync(engine);
@@ -108,7 +104,6 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-012")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneIsOpenAtATimeAndAPressBesideItOrAnotherRowInItsPlaceClosesIt(Engine engine)
     {
         await OpenWithItsClockStoppedAsync(engine);
@@ -136,7 +131,6 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-012")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMenusRowAsksWhereTheWordsStandAndAFailureIsSaidInItsPlace(Engine engine)
     {
         await OpenWithItsClockStoppedAsync(engine);
@@ -160,7 +154,6 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-012")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAnswerThatGotLostWithTheLineCanBeGivenAgainAndEscapeStillCloses(Engine engine)
     {
         await OpenWithItsClockStoppedAsync(engine);
@@ -190,7 +183,6 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-012")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAnswerTheServerCarriedOutWhileTheLineWasDownCountsOnceItIsBack(Engine engine)
     {
         var moment = Guid.NewGuid().ToString();

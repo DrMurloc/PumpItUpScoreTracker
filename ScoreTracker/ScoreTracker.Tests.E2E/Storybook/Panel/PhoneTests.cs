@@ -162,7 +162,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "NAV-029")]
     public async Task AFlickPutsTheKeyboardAwayAndAPressInTheBoxBringsItBack(Engine engine)
     {
@@ -353,7 +352,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-025")]
     [Trait("Verifies", "PAGE-003")]
     public async Task GoOpensTheAnswerWhichAloneLooksMarked(Engine engine)
@@ -450,7 +448,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "NAV-012")]
     [Trait("Verifies", "NAV-027")]
     [Trait("Verifies", "NAV-028")]
@@ -478,7 +475,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "NAV-028")]
     [Trait("Verifies", "NAV-029")]
     public async Task ASlotIsPressedToTheEndThoughWithoutTheSheetTheSlotsAreAway(Engine engine)

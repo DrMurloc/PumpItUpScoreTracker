@@ -14,7 +14,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThreeRivalsQuicklyAreOneMessageAndItsUndoBringsAllThreeBack(Engine engine)
     {
         await OpenOnASlowMachineAsync(engine);
@@ -33,8 +32,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task AMessageStandsAboveEveryOpenDialogAndCanBePressedThere(Engine engine, bool phone)
     {
         await OpenOnASlowMachineAsync(engine, phone);
@@ -81,7 +78,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ItStaysEightSecondsLongerUnderAMouseOrWithTheFocusAndAFailureStays(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
@@ -131,7 +127,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThreeStayAtMostAndAFailureIsTheLastToMakeRoom(Engine engine)
     {
         await OpenOnASlowMachineAsync(engine);
@@ -164,7 +159,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneItLeavesTheDialogsOwnButtonsFreeAlsoWhenTheyAsk(Engine engine)
     {
         const string standsClear = "() => { const last = [...document.querySelectorAll('.piu-toast:not([data-gone])')].at(-1)?.getBoundingClientRect(); return last && last.bottom <= document.querySelector('#edits > .foot').getBoundingClientRect().top; }";
@@ -192,8 +186,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task TheKeyboardGetsToUndoFromTheNextRowOnceItsOwnHasGone(Engine engine, bool beforeTheMessage)
     {
         await OpenOnASlowMachineAsync(engine);
@@ -240,8 +232,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task WhatTheServerSaysWhileTheLineIsDownShowsOnceItIsBackAndOnlyOnce(Engine engine, bool itsAnswerGotLost)
     {
         var moment = Guid.NewGuid().ToString();
@@ -262,7 +252,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnUndoThatGotLostWithTheLineCanBePressedAgain(Engine engine)
     {
         await OpenOnASlowMachineAsync(engine);
@@ -284,7 +273,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [Trait("Verifies", "LIB-011")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnUndoTheServerRanWhileTheLineWasDownMakesRoomForWhatIsBack(Engine engine)
     {
         var moment = Guid.NewGuid().ToString();

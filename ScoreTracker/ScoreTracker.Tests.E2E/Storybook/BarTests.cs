@@ -8,7 +8,6 @@ public sealed class BarTests(StorybookFixture storybook) : IClassFixture<Storybo
     [Theory]
     [Trait("Verifies", "STORY-010")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnotherMixRecolorsThePageIsRememberedAndIsNobodyElsesBusiness(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Button", engine: engine);

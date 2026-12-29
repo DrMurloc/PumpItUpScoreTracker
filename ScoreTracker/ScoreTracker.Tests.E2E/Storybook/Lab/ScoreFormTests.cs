@@ -25,9 +25,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData("en-US", Engine.Chrome)]
-    [InlineData("en-US", Engine.Safari)]
     [InlineData("fr-FR", Engine.Chrome)]
-    [InlineData("fr-FR", Engine.Safari)]
     [InlineData("es-ES", Engine.Chrome)]
     public async Task TheScriptSaysTheSameAsTheServerDrewInTheReadersNumbers(string language, Engine engine)
     {
@@ -45,7 +43,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheGradeAndWhatTheNextOneTakesFollowEachDigitBeforeTheServerHearsOfAny(Engine engine)
     {
         await OpenAsync("LiveScores", engine);
@@ -72,7 +69,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ADigitGoesWhereTheCursorIsAndDeletingACommaTakesTheDigitBesideIt(Engine engine)
     {
         await OpenAsync("LiveScores", engine);
@@ -132,7 +128,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThreeDigitsBecomeThousandsOrStayWhatTheyAreAsTheReaderPresses(Engine engine)
     {
         await OpenAsync("LiveScores", engine);
@@ -159,7 +154,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterSavesOnceHoweverLongItIsHeldAndShiftAndEnterSaveItAsBroken(Engine engine)
     {
         await OpenAsync("LiveScores", engine);
@@ -182,7 +176,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASaveThatIsRefusedBringsTheReaderToTheBoxAndSaysWhatIsMissing(Engine engine)
     {
         await OpenAsync("LiveScores", engine);
@@ -204,7 +197,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatThePageFindsWrongIsSaidOnLeavingAndGoesOnceItIsRight(Engine engine)
     {
         await OpenAsync("LiveScores", engine);

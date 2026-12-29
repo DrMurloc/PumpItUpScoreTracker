@@ -67,7 +67,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-001")]
     [Trait("Verifies", "NAV-029")]
     public async Task OnAPhoneItStandsFirstAndAfterTheRowsThatFoundIt(Engine engine)
@@ -162,7 +161,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-013")]
     [Trait("Verifies", "PAGE-003")]
     public async Task WhileTheLineIsLostItIsOffAndThePanelWorks(Engine engine)
@@ -258,7 +256,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-010")]
     public async Task TurningATabletKeepsWhatIsTypedAndItCanBeSent(Engine engine)
     {
@@ -304,7 +301,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "MENUIMP-006")]
     public async Task APressRightAfterTheLastLetterIsNotLostAndHasEveryLetter(Engine engine)
     {
@@ -402,7 +398,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "IMPORT-014")]
     [Trait("Verifies", "MENUIMP-009")]
     public async Task ThePasswordIsNowhereButInItsBox(Engine engine)

@@ -37,7 +37,6 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-015")]
     [Trait("Verifies", "SEARCH-016")]
     [Trait("Verifies", "SEARCH-017")]

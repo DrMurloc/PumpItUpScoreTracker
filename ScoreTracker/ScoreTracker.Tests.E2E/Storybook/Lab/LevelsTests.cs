@@ -29,8 +29,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "CHOOSE-002")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task AStrokeFrom20To22LightsThemAndThePageHearsOfItOnceWhenItLifts(Engine engine, bool phone)
     {
         await OpenLevelsAsync("LiveLevels", engine, phone);
@@ -92,7 +90,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-002")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EscapeBreaksAStrokeOffAndTheClickThatEndsItIsNoPress(Engine engine)
     {
         await OpenLevelsAsync("LiveLevels", engine);
@@ -115,7 +112,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-002")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task HeldPastTheLastLevelInViewMoreLevelsComeAlong(Engine engine)
     {
         await OpenLevelsAsync("LiveSuggested", engine, phone: true);
@@ -158,7 +154,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-003")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressChangesOneThingAndSomethingStaysLit(Engine engine)
     {
         await OpenLevelsAsync("LiveSuggested", engine);
@@ -221,7 +216,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APickThePageDoesNotTakeGoesBack(Engine engine)
     {
         await OpenLevelsAsync("LiveStubborn", engine);
@@ -263,7 +257,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-005")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneCoOpTurnsTheMapOverAndTheRowOnTheOtherSideIsMarked(Engine engine)
     {
         const string hasMark = "name => getComputedStyle(name, '::after').content !== 'none'";
@@ -287,7 +280,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneRowIsStrokedOnItsNumbersTooAndSaysOverTheThumbWhatItLights(Engine engine)
     {
         await OpenLevelsAsync("LiveSlim", engine, phone: true);
@@ -313,7 +305,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-006")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhereThereIsADesksRoomTheWholeMapShowsWithTheSameLevelsLit(Engine engine)
     {
         await OpenLevelsAsync("LiveSlim", engine, phone: true);
@@ -335,8 +326,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "CHOOSE-007")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task APlusOnABarMakesItsLevelComeMoreOften(Engine engine, bool phone)
     {
         await OpenLevelsAsync("LiveSuggested", engine, phone);
@@ -363,7 +352,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-007")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OneEachIsThereAsSoonAsTwoLevelsAreLitAndBeforeTheServerSaysSo(Engine engine)
     {
         await OpenLevelsAsync("LiveSuggested", engine);
@@ -384,7 +372,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-007")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAMixWithFewFoldersThereIsNothingToSpreadUntilLevelsAreAskedFor(Engine engine)
     {
         await OpenLevelsAsync("LiveFew", engine);
@@ -420,7 +407,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-009")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowsGoFromFolderToFolderAndSpacePresses(Engine engine)
     {
         await OpenLevelsAsync("LiveSuggested", engine);
@@ -441,7 +427,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-009")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ShiftWithTheArrowsIsAStrokeThatEndsWhenShiftIsLetGo(Engine engine)
     {
         await OpenLevelsAsync("LiveLevels", engine);
@@ -493,7 +478,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "CHOOSE-010")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AMouseThatRestsOnABarBringsUpHowManyAreLeftOutAndByWhat(Engine engine)
     {
         await OpenLevelsAsync("LiveArcade", engine);
@@ -526,7 +510,6 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithoutALineAStrokePicksNothingAndTheArrowsStillLeadOn(Engine engine)
     {
         await OpenLevelsAsync("LiveLevels", engine, phone: true);

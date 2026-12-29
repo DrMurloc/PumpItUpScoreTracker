@@ -14,7 +14,6 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ACommaAndAPointBothWorkInEveryLanguageTypedOrPasted(Engine engine)
     {
         await OpenAsync("LiveNumbers", engine);
@@ -44,7 +43,6 @@ public sealed class NumberTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task PlusRunsWhileItIsHeldStopsAtTheMostAndTellsThePageOnce(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);

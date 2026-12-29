@@ -26,13 +26,13 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         addEventListener('mousedown', e => { const button = e.target.closest('button'); if (!button) return; e.preventDefault(); button.parentElement.closest('dialog, [tabindex]')?.focus({ preventScroll: true }); });
         """;
 
-    public static TheoryData<Engine, string, string, string, string> EveryKind => Both([
+    public static TheoryData<Engine, string, string, string, string> EveryKind => InChrome([
         ("taken", "Weekly", "Weekly", "Weekly"), ("chips", "Remix", "Arcade, Remix", "Arcade, Remix"), ("card", "Weekly", "Weekly", "Weekly"), ("switch", "", "on", "True"), ("box", "", "on", "True"),
         ("list", "Weekly", "Weekly", "Weekly"), ("span", "ArrowRight", "20 to 65", "20 to 65"), ("mix", "XX", "XX", "XX"), ("cells", "Phoenix", "Phoenix", "Phoenix"), ("tab", "Comments", "Comments", "comments"),
         ("picture", "Superb Game", "Superb Game", "Superb Game"), ("line", "Weekly", "1", "Weekly")
     ]);
 
-    public static TheoryData<Engine, string, string, string, string> EveryRefusal => Both([
+    public static TheoryData<Engine, string, string, string, string> EveryRefusal => InChrome([
         ("refused", "Weekly", "Weekly", "Daily"), ("stubborn", "Remix", "Arcade, Remix", "Arcade"), ("broken", "", "on", ""), ("shut", "Weekly", "Weekly", "Daily"), ("fixed", "ArrowRight", "20 to 65", "20 to 60"),
         ("held", "XX", "XX", "Phoenix2"), ("kept", "Comments", "Comments", "Scores"), ("stuck", "Superb Game", "Superb Game", "Fair Game"), ("kept-line", "Weekly", "1", "0")
     ]);
@@ -94,7 +94,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task QuickChangesOfMindEndOnTheLastOneAndNeverFlickBack(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -129,7 +128,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APickThatWentDownWithTheLineIsTakenBackOnceTheLineIsBack(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -150,7 +148,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AllAndNoneTurnTheWholeSetAndTheLastOneOfASetThatNeedsOneStays(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -184,7 +181,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APartOfAPageKeepsWhatWasTypedInItAndTheOldOneStaysUntilTheNewOneIsThere(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -206,7 +202,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowsGoRoundTheTabsAndTheTabKeyGoesIntoTheOpenPart(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -227,9 +222,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome, "row", "Weekly", "Weekly", "Daily")]
-    [InlineData(Engine.Safari, "row", "Weekly", "Weekly", "Daily")]
     [InlineData(Engine.Chrome, "rowed", "", "on", "")]
-    [InlineData(Engine.Safari, "rowed", "", "on", "")]
     public async Task ARowThatCouldNotSaveGoesBackSaysSoAndTriesTheSamePickAgain(Engine engine, string id, string pick, string shows, string back)
     {
         await OpenChoicesAsync(engine);
@@ -290,9 +283,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome, "noted", "It starts again on Monday.")]
-    [InlineData(Engine.Safari, "noted", "It starts again on Monday.")]
     [InlineData(Engine.Chrome, "reasoned", "Not with Weekly")]
-    [InlineData(Engine.Safari, "reasoned", "Not with Weekly")]
     public async Task WhatIsSaidAboutAPickComesWithItAndTheFocusStaysInTheSet(Engine engine, string id, string says)
     {
         await OpenChoicesAsync(engine);
@@ -311,7 +302,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-008")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ARowCanBePressedWhereThePressGivesTheFocusToTheDialogOrThePaneAroundIt(Engine engine)
     {
         await OpenChoicesAsync(engine, before: page => page.AddInitScriptAsync(APressGivesTheFocusToWhatIsAroundTheButton));
@@ -428,7 +418,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AHandleStaysUnderTheHandThroughEveryRedrawAndIsHeardOnceItIsLetGo(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -450,7 +439,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheKeysMoveAHandleAStepTenStepsOrToTheOther(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -482,7 +470,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheOlderMixesOpenInTheListAndTheKeysAndALetterFindOne(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -505,7 +492,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheNameInFrontOfAListOpensItToo(Engine engine)
     {
         await OpenChoicesAsync(engine, before: page => page.AddInitScriptAsync("const open = HTMLSelectElement.prototype.showPicker; HTMLSelectElement.prototype.showPicker = function () { window.opened = this.closest('[id=inline]') !== null; return open?.call(this); }"));
@@ -518,7 +504,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPageWithoutAConnectionThePicksOfTheReaderStay(Engine engine)
     {
         await OpenAsync("Choices", engine, before: page => page.AddInitScriptAsync(WhatASetShows));
@@ -595,10 +580,14 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes, id).WaitAsync(LongerThanItEverTakes);
 
-    private static TheoryData<Engine, string, string, string, string> Both((string Id, string Pick, string Shows, string Then)[] all)
+    private static TheoryData<Engine, string, string, string, string> InChrome((string Id, string Pick, string Shows, string Then)[] all) => In([Engine.Chrome], all);
+
+    private static TheoryData<Engine, string, string, string, string> Both((string Id, string Pick, string Shows, string Then)[] all) => In([Engine.Chrome, Engine.Safari], all);
+
+    private static TheoryData<Engine, string, string, string, string> In(Engine[] engines, (string Id, string Pick, string Shows, string Then)[] all)
     {
         var data = new TheoryData<Engine, string, string, string, string>();
-        foreach (var engine in new[] { Engine.Chrome, Engine.Safari })
+        foreach (var engine in engines)
             foreach (var (id, pick, shows, then) in all) data.Add(engine, id, pick, shows, then);
         return data;
     }

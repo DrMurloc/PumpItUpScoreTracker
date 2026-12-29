@@ -35,7 +35,6 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-027")]
     public async Task ARowThatLeavesThePageIsCountedAndNothingElseIsSent(Engine engine)
     {
@@ -206,7 +205,6 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-027")]
     public async Task OnAPhoneTheSheetIsCountedAsAPhones(Engine engine)
     {

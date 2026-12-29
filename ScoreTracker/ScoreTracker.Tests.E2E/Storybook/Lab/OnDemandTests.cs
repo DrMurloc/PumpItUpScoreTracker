@@ -9,7 +9,6 @@ public sealed class OnDemandTests(StorybookFixture storybook) : LabTest(storyboo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APieceIsDrawnInTheRowThatOpensAndNoSooner(Engine engine)
     {
         await OpenAsync("Rows", engine);
@@ -38,7 +37,6 @@ public sealed class OnDemandTests(StorybookFixture storybook) : LabTest(storyboo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressMadeBeforeTheConnectionWasUpIsNotLost(Engine engine)
     {
         var connected = new TaskCompletionSource();

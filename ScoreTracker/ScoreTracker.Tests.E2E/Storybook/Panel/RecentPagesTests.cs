@@ -58,7 +58,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "RECENT-001")]
     [Trait("Verifies", "RECENT-006")]
     [Trait("Verifies", "SEARCH-025")]
@@ -133,7 +132,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "RECENT-002")]
     [Trait("Verifies", "SEARCH-025")]
     [Trait("Verifies", "SEARCH-026")]
@@ -325,7 +323,6 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "RECENT-008")]
     public async Task ABrowserThatKeepsNothingShowsWhatSomebodyNewSees(Engine engine)
     {

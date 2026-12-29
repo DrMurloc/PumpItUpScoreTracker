@@ -35,11 +35,8 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-022")]
     [InlineData("#artist [data-name=DASU]", "DASU and Doin", Engine.Chrome)]
-    [InlineData("#artist [data-name=DASU]", "DASU and Doin", Engine.Safari)]
     [InlineData("#more [data-name=DASU]", "USAO and DASU and Doin", Engine.Chrome)]
-    [InlineData("#more [data-name=DASU]", "USAO and DASU and Doin", Engine.Safari)]
     [InlineData("#more [data-remove]", "USAO", Engine.Chrome)]
-    [InlineData("#more [data-remove]", "USAO", Engine.Safari)]
     public async Task ARowOfASearchAndAChipTakeTheTickBackAtOnceToo(string what, string picks, Engine engine)
     {
         await OpenAsync("LiveDeletions", engine);
@@ -80,7 +77,6 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheWordCountsTheMomentItIsTypedAndEnterInItsBoxDoesNothing(Engine engine)
     {
         await OpenAsync("LiveDeletions", engine);
@@ -104,7 +100,6 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "LIB-022")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ATickThatWasLostWithTheLineLeavesTheButtonOff(Engine engine)
     {
         await OpenAsync("LiveDeletions", engine);

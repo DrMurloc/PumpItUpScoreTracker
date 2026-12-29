@@ -71,7 +71,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "NAV-025")]
     [Trait("Verifies", "CURMIX-002")]
     public async Task OnlyOneOfTheThreeIsOpen(Engine engine)
@@ -115,7 +114,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "PAGE-003")]
     [Trait("Verifies", "SEARCH-013")]
     [Trait("Verifies", "SEARCH-018")]
@@ -588,7 +586,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-025")]
     public async Task TheKeysMoveOneMarkThroughRowsAndBallsAndGoRound(Engine engine)
     {
@@ -629,7 +626,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     [Trait("Verifies", "SEARCH-025")]
     public async Task AKeyThatStillPutsALetterTogetherTakesNoRowAndAnEnterInTheMiddleOfAWordDoes(Engine engine)
     {

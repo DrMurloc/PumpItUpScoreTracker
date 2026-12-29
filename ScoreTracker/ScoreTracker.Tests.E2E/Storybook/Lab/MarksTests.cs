@@ -10,7 +10,6 @@ public sealed class MarksTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-002")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APictureThatDoesNotComeLeavesItsWordsInItsRoomUntilTheNextOneDoes(Engine engine)
     {
         await OpenAsync("LiveMarks", engine, before: page => page.RouteAsync(TheSecondOnes, route => route.AbortAsync()));

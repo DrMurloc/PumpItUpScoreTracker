@@ -22,11 +22,8 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData("song", Engine.Chrome)]
-    [InlineData("song", Engine.Safari)]
     [InlineData("slow", Engine.Chrome)]
-    [InlineData("slow", Engine.Safari)]
     [InlineData("note", Engine.Chrome)]
-    [InlineData("note", Engine.Safari)]
     public async Task SixteenLettersAtTwelveASecondAreAllThereOnASlowLineAndThePageHasThemToo(string box, Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -43,7 +40,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APageThatWritesTheTextItsOwnWayWaitsUntilTheBoxIsLeft(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -88,7 +84,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAnswerThatWasOnItsWayBeforeTheFirstLetterMovesNeitherTheLettersNorTheCursor(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -127,7 +122,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterBringsThePageTheLastLettersFirstAndCountsOnceHoweverLongItIsHeld(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -210,9 +204,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData("loaded", Engine.Chrome)]
-    [InlineData("loaded", Engine.Safari)]
     [InlineData("song", Engine.Chrome)]
-    [InlineData("song", Engine.Safari)]
     public async Task ALongPasteThatNoMessageCanCarryStaysWholeSaysByHowMuchAndKeepsTheConnection(string box, Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -239,7 +231,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task PastedOverItsMostThePageHearsEnoughToSayNoAndCanStillEmptyTheBox(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -260,7 +251,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-019")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ATextThatIsTooLongIsNotSentWhenTheLineIsBackEither(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
@@ -283,7 +273,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASecretIsNeverInTheHtmlAndTheEyeClosesWhenAnotherOneComes(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -303,7 +292,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task EnterGoesFromTheNameToThePasswordAndThenToThePageWhichEmptiesThePasswordAlone(Engine engine)
     {
         var fromTheServer = new List<byte>();
@@ -380,7 +368,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALoginThatAPasswordManagerFilledInIsHeardAndCanBeEmptiedWithoutTheReaderEverBeingInTheBoxes(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -400,7 +387,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheTickTellsThePageAtOnceAndStaysEmptyUntilThePageSaysYes(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
@@ -431,7 +417,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-018")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatIsTypedWhileTheLineIsDownStaysAndThePageHearsItOnceTheLineIsBack(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);

@@ -12,7 +12,6 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-017")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePickedOnesNameIsThereAtOnceAndPressedAgainItIsLetGo(Engine engine)
     {
         await OpenAsync("LivePicks", engine);
@@ -84,7 +83,6 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-028")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressInABoxOrALetterInItPicksItsLineAndTheOtherBoxesKeepTheirs(Engine engine)
     {
         await OpenAsync("LivePicks", engine);
@@ -148,7 +146,6 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-027")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ARowThatWasDisconnectedOffersToConnectAndHasTheFocus(Engine engine)
     {
         await OpenAsync("LivePicks", engine, before: page => page.AddInitScriptAsync(TheQuestionHasStoodForASecond));

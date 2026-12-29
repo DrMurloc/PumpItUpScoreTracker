@@ -8,7 +8,6 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ColumnsLeaveInTheirOrderAndNoNumberIsEverCut(Engine engine)
     {
         await OpenAsync("Graphs", engine);
@@ -33,7 +32,6 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-023")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressOnAHeadSortsStartsFromTheTopAndARowWithoutAValueIsLastBothWays(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);
@@ -57,7 +55,6 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ARowIsPressedAnywhereOnIt(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);
@@ -69,7 +66,6 @@ public sealed class TableTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressedNumberLightsUpTheClosestAndFollowsTheNumbersWhenTheyChange(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);

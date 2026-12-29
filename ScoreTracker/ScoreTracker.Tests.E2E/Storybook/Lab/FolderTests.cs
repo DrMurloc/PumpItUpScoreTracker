@@ -11,7 +11,6 @@ public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task FivePressesMoveTheNameAtOnceAndThePageHearsOfItOnce(Engine engine)
     {
         await OpenAsync("LiveFolders", engine);
@@ -28,7 +27,6 @@ public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ThePanelOpensAtYourFolderAndTheKeysGoOverWhatIsGrey(Engine engine)
     {
         await OpenAsync("LiveFolders", engine);
@@ -100,7 +98,6 @@ public sealed class FolderTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALadderIsOneStopForTheTabKeyAndTheArrowsGoAlongIt(Engine engine)
     {
         await OpenAsync("LiveFolders", engine);

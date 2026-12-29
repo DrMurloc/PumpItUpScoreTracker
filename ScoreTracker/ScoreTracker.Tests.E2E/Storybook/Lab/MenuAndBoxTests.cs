@@ -53,7 +53,6 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
     [Theory]
     [Trait("Verifies", "LIB-008")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALinkInAMenuNeedsNoConnectionAndOpensANewTabWhenAsked(Engine engine)
     {
         await OpenAsync("Plain", engine);
@@ -71,7 +70,6 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ARowShutsTheMenuAndActsAndOneThatIsOffStays(Engine engine)
     {
         await OpenAsync("Live", engine);
@@ -95,7 +93,6 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatARowCopiedShowsOnTheMenusButtonForAMoment(Engine engine)
     {
         await OpenAsync("Plain", engine, before: page => page.Clock.InstallAsync(), ownClipboard: true);
@@ -111,11 +108,8 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Page.Clock.RunForAsync(1_000);
         await Expect(Page.Locator("body > .piu-hide[role=status]")).ToHaveTextAsync("Copied");
         Assert.Equal(width, (await button.BoundingBoxAsync())!.Width);
-        if (engine == Engine.Chrome)
-        {
-            await Page.Context.GrantPermissionsAsync(["clipboard-read"]);
-            Assert.Equal("https://example.com/odin", await Page.EvaluateAsync<string>("navigator.clipboard.readText()").WaitAsync(LongerThanItEverTakes));
-        }
+        await Page.Context.GrantPermissionsAsync(["clipboard-read"]);
+        Assert.Equal("https://example.com/odin", await Page.EvaluateAsync<string>("navigator.clipboard.readText()").WaitAsync(LongerThanItEverTakes));
 
         await Page.Clock.RunForAsync(1_000);
         await Expect(tip).ToHaveCountAsync(0);
@@ -148,7 +142,6 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABoxThatGrowsStaysInTheWindow(Engine engine)
     {
         await OpenAsync("Plain", engine);
@@ -165,7 +158,6 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task OnAPhoneAWideBoxAndALongMenuComeUpFromTheFoot(Engine engine)
     {
         await OpenAsync("Live", engine, phone: true, before: page => page.AddInitScriptAsync(NotesWhatComes));

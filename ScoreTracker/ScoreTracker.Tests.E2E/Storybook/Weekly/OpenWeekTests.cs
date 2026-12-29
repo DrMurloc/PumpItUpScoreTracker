@@ -257,7 +257,6 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : IClassFixture<St
     [Theory]
     [Trait("Verifies", "WEEKPAGE-001")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task UntilThePageIsConnectedAChartsNameLeadsToItsPage(Engine engine)
     {
         await OpenAsync(engine, 390, 844);

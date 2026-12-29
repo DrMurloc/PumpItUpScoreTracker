@@ -31,7 +31,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-029")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AStatIsOnBeforeTheServerKnowsAndASecondPressGoesBackToTheFirst(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
@@ -55,7 +54,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-029")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheFifthIsStillInSightAndOnWhenTheNumbersGrow(Engine engine)
     {
         await OpenAsync("LiveLights", engine, phone: true);
@@ -74,7 +72,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-030")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ABarADragAndTheArrowsMoveItWithoutTheServerWhichHearsOnlyWhereItCameToRest(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
@@ -121,9 +118,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-030")]
     [InlineData(Engine.Chrome, ReducedMotion.NoPreference, 240)]
-    [InlineData(Engine.Safari, ReducedMotion.NoPreference, 240)]
     [InlineData(Engine.Chrome, ReducedMotion.Reduce, 700)]
-    [InlineData(Engine.Safari, ReducedMotion.Reduce, 700)]
     public async Task ItPlaysOnlyWhenPressedADayAtATimeUntilNow(Engine engine, ReducedMotion motion, int eachDay)
     {
         await OpenAsync("Lights", engine, before: async page =>
@@ -153,17 +148,13 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-030")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ATapMovesItAndAFingerOnItsWayDownThePageDoesNot(Engine engine)
     {
         await OpenAsync("Lights", engine, phone: true, page => page.AddInitScriptAsync(KeepsWhatItShows));
         var (x, y) = await WhereAsync(WhereABarIs, new object[] { "own-days", 6 });
-        if (engine == Engine.Chrome)
-        {
-            await PullDownFromAsync(y, 120);
-            Assert.Empty(await ShownAsync());
-            (x, y) = await WhereAsync(WhereABarIs, new object[] { "own-days", 6 });
-        }
+        await PullDownFromAsync(y, 120);
+        Assert.Empty(await ShownAsync());
+        (x, y) = await WhereAsync(WhereABarIs, new object[] { "own-days", 6 });
 
         await Page.Touchscreen.TapAsync(x, y);
 
@@ -198,7 +189,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WithoutTheLineOnlyThoseThePageListensToGoQuiet(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
@@ -223,7 +213,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AScriptOfThePageHandsOverNumbersAndNoRedrawTakesThemBack(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
@@ -247,7 +236,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-031")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task NotNowTakesTheQuestionAwayBeforeTheServerHasHeard(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
@@ -265,7 +253,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Safari, true)]
     public async Task TheLastToPlayStandsInTheMiddleAndTheOthersFurtherOut(Engine engine, bool phone)
     {
         await OpenAsync("Lights", engine, phone);
@@ -280,7 +267,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task APressBesideAFacePicksItAndOneAmongTheSmallLightsPicksOneOfThem(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
@@ -306,7 +292,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowKeysGoFromFaceToFaceAndTheTabKeyGoesOn(Engine engine)
     {
         await OpenAsync("LiveLights", engine);

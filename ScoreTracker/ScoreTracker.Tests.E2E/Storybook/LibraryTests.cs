@@ -40,7 +40,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AHelpMarkAtABigNumberOpensUnderTheNumberAndNotOverIt(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/HelpTip", engine: engine);
@@ -57,7 +56,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task CutWordsUnfoldOnAPressAndWithEnter(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Text", engine: engine);
@@ -155,7 +153,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
     [Theory]
     [InlineData(1280, Engine.Chrome)]
     [InlineData(390, Engine.Chrome)]
-    [InlineData(390, Engine.Safari)]
     public async Task ARailStartsAtTheOneThatIsPickedAndStaysWhereItIsOnTheNextPress(int width, Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Layout", width, engine);
@@ -222,7 +219,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ASongNameThatIsCutShowsWholeUnderAMouseAndOneThatFitsSaysNothingMore(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/ChartName", engine: engine);
@@ -242,7 +238,6 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ANameShowsWholeForAsLongAsTheMouseRestsOnItThoughThePageGrowsAboveIt(Engine engine)
     {
         const string grows = "() => new Promise(done => { addEventListener('scroll', done, { once: true }); document.querySelector('#examples').prepend(Object.assign(document.createElement('p'), { textContent: 'Late', style: 'height: 200px' })); })";

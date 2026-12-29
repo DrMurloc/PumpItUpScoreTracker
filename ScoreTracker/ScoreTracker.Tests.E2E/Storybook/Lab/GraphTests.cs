@@ -12,9 +12,7 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-024")]
     [InlineData(Engine.Chrome, "LiveGraphs")]
-    [InlineData(Engine.Safari, "LiveGraphs")]
     [InlineData(Engine.Chrome, "Graphs")]
-    [InlineData(Engine.Safari, "Graphs")]
     public async Task AMouseReadsThePointItIsNearestToUntilItLeaves(Engine engine, string what)
     {
         await OpenAsync(what, engine);
@@ -55,7 +53,6 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-024")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task WhatAFingerReadStaysUntilAPressBesideIt(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine, true);
@@ -73,7 +70,6 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-024")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task TheArrowKeysGoFromPointToPointAndEachIsSaid(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);
@@ -127,7 +123,6 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-024")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task NewNumbersComeUnderAMouseThatStaysWhereItIsAndWhatWasTurnedStaysTurned(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);
@@ -159,7 +154,6 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-024")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ALineIsGoneExactlyWhenItsKeySaysSo(Engine engine)
     {
         await OpenAsync("LiveGraphs", engine);

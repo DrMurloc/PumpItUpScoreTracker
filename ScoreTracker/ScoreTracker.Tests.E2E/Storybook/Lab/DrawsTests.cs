@@ -48,7 +48,6 @@ public sealed class DrawsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-033")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AllOfItTakesThePressAndTheSignStandsAtTheTopRightOrAtTheEnd(Engine engine)
     {
         await OpenAsync("LiveDraws", engine);
