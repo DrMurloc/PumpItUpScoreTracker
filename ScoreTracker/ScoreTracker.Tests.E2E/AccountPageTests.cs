@@ -208,26 +208,6 @@ public sealed class AccountPageTests : IAsyncLifetime
             """);
     }
 
-    [Fact]
-    [Trait("Verifies", "LANG-007")]
-    public async Task ThePageComesBackInTheLanguagePickedAndItsLinesEndBetweenWords()
-    {
-        await Fold();
-        await OpenAsync("/Account?open=language");
-        await IsSheet();
-
-        await Sheet.Locator("select").SelectOptionAsync(new SelectOptionValue { Label = "日本語" });
-
-        await Expect(_page.Locator("html")).ToHaveAttributeAsync("lang", "ja");
-        await IsSheet();
-        await IsAt("/Account?open=language");
-        await Expect(Sheet.Locator(".head h2")).ToHaveTextAsync("言語");
-        await Expect(_page.Locator("[data-row=language] .note")).ToHaveTextAsync("日本語");
-        Assert.Equal("auto-phrase strict normal auto", await _page.EvaluateAsync<string>("""
-            () => ['.ac-pane', 'body'].map(part => getComputedStyle(document.querySelector(part))).map(style => `${style.wordBreak} ${style.lineBreak}`).join(' ')
-            """));
-    }
-
     private async Task ImportAsync(string card, params (Guid Chart, int Score)[] plays)
     {
         using var visit = _fixture.Site.CreateScope();

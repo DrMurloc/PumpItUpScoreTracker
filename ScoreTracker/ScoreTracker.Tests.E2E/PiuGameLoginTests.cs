@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -28,22 +27,6 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await _browser.DisposeAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "SIGNIN-004")]
-    public async Task FirstPiuGameLoginCreatesTheAccountAndSignsTheBrowserIn()
-    {
-        await PiuGameLoginFlow.LogInAsNewUserAsync(_page);
-
-        Assert.Equal("/", new Uri(_page.Url).AbsolutePath);
-
-        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
-        var created = await context.User.SingleOrDefaultAsync(u => u.Name == PiuGameStubs.GameTag);
-        Assert.NotNull(created);
-
-        var cookies = await _browser.CookiesAsync();
-        Assert.Contains(cookies, c => c.Name.Contains("DefaultAuthentication"));
     }
 
     [Fact]

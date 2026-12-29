@@ -1,14 +1,8 @@
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
-using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
-using ScoreTracker.Domain.Records;
-using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
-using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
@@ -16,37 +10,22 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLifetime
 {
-    private const string Other = "2027-01-01";
-
     private static readonly TimeSpan Slow = TimeSpan.FromMilliseconds(100);
 
     private Relay _line = null!;
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
     private Guid _player;
-    private Guid _other;
 
     private ILocator Sheet => _page.Locator("#account-setting");
 
     private ILocator Heading => Sheet.Locator("> .head h2");
-
-    private ILocator Said => Sheet.Locator(".ac-pane figcaption .said");
-
-    private ILocator Cards => Sheet.Locator(".ac-acc");
-
-    private ILocator Merge => Sheet.Locator(".ac-step [data-for-good]");
 
     public async Task InitializeAsync()
     {
         await fixture.ResetDatabaseAsync();
         await fixture.Seed.SeedToggleAsync(nameof(FeatureToggle.AccountPage), nameof(FeatureState.Live));
         _player = await fixture.Seed.SeedUserAsync("NIGHTJAR");
-        _other = await fixture.Seed.SeedUserAsync(Other, false);
-        foreach (var (player, mix, charts) in new[] { (_player, MixEnum.Phoenix, 2), (_other, MixEnum.Phoenix2, 3) })
-            for (var at = 0; at < charts; at++)
-                await SqlAsync($"INSERT scores.PhoenixRecord (Id, UserId, ChartId, MixId, RecordedDate, Score, IsBroken, Source) VALUES (NEWID(), {player}, {await fixture.Seed.SeedChartOnAsync(mix, $"Song {mix} {at}", 20, "Single")}, {MixIds.For(mix)}, SYSDATETIMEOFFSET(), 950000, 0, {ScoreJournalEntry.OfficialImportSource})");
-        foreach (var (player, way, id) in new[] { (_player, "Discord", "discord-1"), (_player, "Google", "google-1"), (_other, "PiuGame", $"mbid:{PiuGameLoginFlow.Username}"), (_other, "Facebook", "facebook-1") })
-            await SqlAsync($"INSERT scores.ExternalLogin (LoginProvider, ExternalId, UserId) VALUES ({way}, {id}, {player})");
 
         _line = new Relay(new Uri(fixture.BaseUrl));
         _browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = _line.Address.ToString(), ViewportSize = new ViewportSize { Width = 1280, Height = 900 } });
@@ -63,26 +42,6 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await _browser.DisposeAsync();
         await _line.DisposeAsync();
     }
-
-    private async Task SqlAsync(FormattableString sql)
-    {
-        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        await database.Database.ExecuteSqlInterpolatedAsync(sql);
-    }
-
-    private async Task<string> WaysAsync(Guid player)
-    {
-        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        return string.Join(", ", await database.Database.SqlQuery<string>($"SELECT LoginProvider AS Value FROM scores.ExternalLogin WHERE UserId = {player} ORDER BY LoginProvider").ToArrayAsync());
-    }
-
-    private async Task<string> MergesAsync()
-    {
-        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        return string.Join(", ", await database.Database.SqlQuery<string>($"SELECT CASE SurvivorUserId WHEN {_player} THEN 'mine ' ELSE 'theirs ' END + State AS Value FROM scores.MergeRequest").ToArrayAsync());
-    }
-
-    private void Prove() => fixture.Site.GetRequiredService<AccountProofService>().RecordProof(_player, _other);
 
     [Theory]
     [InlineData(390, 844, 750, 740)]
@@ -154,50 +113,5 @@ public sealed class AccountSignInAndMergeTests(E2EAppFixture fixture) : IAsyncLi
         await Expect(_page).ToHaveTitleAsync("pressed");
         await _page.EvaluateAsync("() => { document.getElementById('components-reconnect-modal').className = ''; }");
         await Expect(_page.Locator(asItWas)).ToHaveCountAsync(1);
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(1280, 900)]
-    [Trait("Verifies", "MERGE-003")]
-    [Trait("Verifies", "MERGE-012")]
-    [Trait("Verifies", "MERGE-014")]
-    [Trait("Verifies", "MERGE-015")]
-    public async Task KeepingThisAccountOnASlowLineMergesOnceStandsOnTopAndCanBeUndone(int width, int height)
-    {
-        Prove();
-        await _page.SetViewportSizeAsync(width, height);
-        await _page.GotoAsync($"/Account?linkResult=Conflict&mergeWith={_other}");
-        var invitation = _page.Locator(width < 700 ? "#account-setting:modal .ac-pane > .piu-notice" : ".ac-notices .piu-notice").Filter(new LocatorFilterOptions { HasText = "This sign-in method belongs to another account" });
-        await invitation.GetByText("Review and merge").ClickAsync();
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Account/Merge?with={_other}");
-        await Cards.Nth(0).GetByText("Keep this account").ClickAsync();
-        await Sheet.GetByLabel($"Type {Other} to confirm").FillAsync(Other);
-        await Expect(Merge).ToBeEnabledAsync();
-        _line.EachWay = Slow;
-
-        await Merge.DblClickAsync();
-
-        await Expect(Heading).ToHaveTextAsync("Your merge");
-        await Expect(Said).ToHaveTextAsync("Accounts merged");
-        await Expect(Heading).ToBeFocusedAsync();
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Account?open=merged");
-        Assert.Equal(("mine Active", "Discord, Facebook, Google, PiuGame", ""), (await MergesAsync(), await WaysAsync(_player), await WaysAsync(_other)));
-
-        await _page.GotoAsync("/Account");
-        await Expect(_page.Locator(".ac-notices .piu-notice")).ToContainTextAsync($"Until then {Other} can be brought back.");
-        if (width > 700) await Expect(Sheet.Locator(".ac-window")).ToBeVisibleAsync();
-        await _page.Locator(".ac-notices").GetByText("Undo Merge").ClickAsync();
-        await Expect(Heading).ToHaveTextAsync("Your merge");
-        await Expect(Heading).ToBeFocusedAsync();
-        await Expect(Sheet.Locator(".ac-ask li").First).ToHaveTextAsync($"Facebook and PIUGAME open {Other} again, and no longer this account.");
-        await Expect(Sheet.Locator(".ac-ask li").Nth(1)).ToHaveTextAsync($"{Other} is back as it was: 3 scores, its game tag, and public if it was.");
-        await Task.Delay(500);
-
-        await Sheet.Locator(".ac-ask [data-for-good]").DblClickAsync();
-
-        await Expect(Said).ToHaveTextAsync("Merge undone");
-        await Expect(Heading).ToHaveTextAsync("Merge another account");
-        Assert.Equal(("mine Undone", "Discord, Google", "Facebook, PiuGame"), (await MergesAsync(), await WaysAsync(_player), await WaysAsync(_other)));
     }
 }

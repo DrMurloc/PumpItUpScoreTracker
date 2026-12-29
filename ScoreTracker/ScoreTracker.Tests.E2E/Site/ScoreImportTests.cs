@@ -4,7 +4,7 @@ using ScoreTracker.Tests.E2E.Support;
 using ScoreTracker.Web.Services;
 using static Microsoft.Playwright.Assertions;
 
-namespace ScoreTracker.Tests.E2E;
+namespace ScoreTracker.Tests.E2E.Site;
 
 [Collection("E2E")]
 public sealed class ScoreImportTests : IAsyncLifetime

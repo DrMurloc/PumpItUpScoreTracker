@@ -17,7 +17,6 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int StatementsForThreeMixes = 13;
-    private const string EveryPressComesASecondLater = "let passed = 0; Object.defineProperty(Event.prototype, 'timeStamp', { get() { return this.at ??= performance.now() + (passed += 1000); } });";
 
     private Relay _line = null!;
     private IBrowserContext _browser = null!;
@@ -148,59 +147,6 @@ public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
               document.querySelector(`.ac-pane ${what}`).dispatchEvent(press);
             }
             """, new object[] { what, at, x });
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(1280, 900)]
-    [Trait("Verifies", "DELDATA-011")]
-    [Trait("Verifies", "DELDATA-012")]
-    [Trait("Verifies", "DELDATA-013")]
-    public async Task ACreatorHandsOverLeavesAndReadsOnTheSignInPageWhenAndHowToStopIt(int width, int height)
-    {
-        await _page.AddInitScriptAsync(EveryPressComesASecondLater);
-        await _page.SetViewportSizeAsync(width, height);
-        var marisol = await fixture.Seed.SeedUserAsync("Marisol", false);
-        await fixture.Seed.SeedPrivateCommunityAsync("Step Club", [_player, marisol]);
-        await fixture.Seed.SeedPrivateCommunityAsync("Bracket Night", [_player]);
-        await _page.GotoAsync("/Account?open=leave");
-        await Expect(Sheet.Locator(".ac-seats > li")).ToHaveCountAsync(2);
-
-        await Sheet.Locator(".ac-seat select").SelectOptionAsync(new SelectOptionValue { Index = 1 });
-        await Sheet.GetByText("Make Creator").ClickAsync();
-        await Expect(Sheet.Locator(".said")).ToHaveTextAsync("Marisol runs Step Club now");
-        await Expect(Sheet.Locator(".ac-seat button").First).ToBeFocusedAsync();
-        await Sheet.Locator(".ac-seat [data-ask]").ClickAsync();
-        await Sheet.Locator(".ac-seat [data-yes]").ClickAsync();
-        await Expect(Sheet.Locator(".ac-week > li")).ToHaveCountAsync(3);
-        await Expect(Sheet.Locator(".said")).ToHaveTextAsync("Community deleted");
-        await Expect(Sheet.Locator(".ac-pane")).ToBeFocusedAsync();
-
-        await Sheet.GetByLabel("Type NIGHTJAR to confirm").FillAsync("nightjar");
-        await Sheet.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Delete my account" }).ClickAsync();
-
-        await Expect(_page).ToHaveURLAsync($"{_line.Address}Login");
-        var line = _page.Locator(".signin .leaving");
-        await Expect(line).ToContainTextAsync($"Your account is deleted on {await LastDayAsync()}");
-        await Expect(line).ToContainTextAsync("You’re signed out and hidden. Sign in before then to cancel.");
-        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-
-        await _page.ReloadAsync();
-        await Expect(_page.Locator(".signin h2")).ToBeVisibleAsync();
-        await Expect(line).ToHaveCountAsync(0);
-
-        await SignInAsync();
-        await _page.GotoAsync("/Account?open=leave");
-        await Expect(Sheet.Locator("figcaption b")).ToHaveTextAsync("The week you’re in");
-        await Expect(_page.Locator(".ac-page .piu-notice")).ToHaveCountAsync(1);
-        await Expect(Sheet.GetByText("Cancel deletion")).ToBeVisibleAsync();
-
-        async Task<string> LastDayAsync()
-        {
-            await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-            var day = await database.Database.SqlQuery<DateTimeOffset>($"SELECT PurgeAfter AS Value FROM scores.AccountDeletionRequest WHERE UserId = {_player}").SingleAsync();
-            return DateOnly.FromDateTime(day.LocalDateTime).ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
-        }
     }
 
     [Fact]

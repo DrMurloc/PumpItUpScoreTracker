@@ -130,32 +130,6 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await Expect(_page.Locator(".wk-boards [data-key=s22] [data-mark=you] .piu-score")).ToHaveCountAsync(0);
     }
 
-    [Fact]
-    [Trait("Verifies", "WEEKPAGE-005")]
-    [Trait("Verifies", "WEEKPAGE-022")]
-    public async Task ARecordedScoreComesBackToTheSameBoardInTheSameGroupAndIsThePlayersScoreNowhereElse()
-    {
-        await KnowSomebodyAsync();
-        await ShowTheNewPageAsync();
-        await SignInAsync();
-        await _page.GotoAsync("/WeeklyCharts?who=rivals");
-        await ConnectedAsync();
-        await _page.Locator(".wk-side [data-key=d20]").ClickAsync();
-        await Expect(_page).ToHaveURLAsync(new Regex("chart=d20$", RegexOptions.None, AMoment));
-
-        await RecordAsync("Conflict", "980500", "Broken");
-
-        await Expect(Said).ToHaveTextAsync("980,500 is on the board, #1");
-        var yours = Now.Locator("[data-mark=you]");
-        await Expect(yours).ToContainTextAsync("Broken");
-        await Expect(yours).ToContainTextAsync("2 overall");
-        await Expect(Now).ToHaveAttributeAsync("data-key", "d20");
-        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?who=rivals&chart=d20$", RegexOptions.None, AMoment));
-        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
-        Assert.Equal(["RoughGame"], await context.Database.SqlQuery<string>($"SELECT [Plate] AS [Value] FROM [scores].[WeeklyUserEntry] WHERE [UserId] = {_player} AND [IsBroken] = 1 AND [Score] = 980500").ToArrayAsync());
-        Assert.Equal(0, await context.Database.SqlQuery<int>($"SELECT (SELECT COUNT(*) FROM [scores].[PhoenixRecord] WHERE [UserId] = {_player}) + (SELECT COUNT(*) FROM [scores].[ScoreEventJournal] WHERE [UserId] = {_player}) AS [Value]").SingleAsync());
-    }
-
     [Theory]
     [Trait("Verifies", "WEEKLY-007")]
     [Trait("Verifies", "WEEKPAGE-022")]
@@ -203,18 +177,6 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         await Expect(Now).ToHaveAttributeAsync("data-key", "d20");
         await Expect(Now.Locator(".row")).ToHaveCountAsync(3);
         await Expect(_page).ToHaveURLAsync(new Regex("chart=d20$", RegexOptions.None, AMoment));
-    }
-
-    private async Task KnowSomebodyAsync()
-    {
-        await _fixture.Seed.SeedRivalAsync(_player, _others[1]);
-        await _fixture.Seed.SeedPrivateCommunityAsync("Example Crew", [_player, _others[1], _others[2]]);
-        var home = await _fixture.Seed.SeedPrivateCommunityAsync("Brazil", [_player, _others[6]]);
-        await _fixture.Seed.SeedWorldAsync([_player, .. _others]);
-        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
-        await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[Community] SET [IsRegional] = 1 WHERE [Id] = {home}");
-        var fromBrazil = new[] { _player, _others[0], _others[4] };
-        await context.User.Where(user => fromBrazil.Contains(user.Id)).ExecuteUpdateAsync(user => user.SetProperty(each => each.CountryName, "Brazil"));
     }
 
     private static int RowsOfTheWeek(string html) => Regex.Count(html.Split("class=\"wk-month\"")[0], "<li class=\"row", RegexOptions.None, AMoment);

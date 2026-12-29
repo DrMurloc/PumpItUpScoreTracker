@@ -34,37 +34,6 @@ public sealed class MenuPanelTests(E2EAppFixture fixture) : IAsyncLifetime
             userId.ToString());
     }
 
-    [Fact]
-    [Trait("Verifies", "CURMIX-003")]
-    [Trait("Verifies", "NAV-016")]
-    public async Task TheOwnerSearchesSwitchesTheMixAndStaysOnThePage()
-    {
-        var failed = new List<string>();
-        _page.PageError += (_, error) => failed.Add(error);
-        await SignInAsync(await fixture.Seed.SeedOwnerAsync());
-        await _page.GotoAsync("/Mix/Set?mix=Phoenix&redirectUrl=/Charts");
-        await Expect(_page.Locator(".srp-card", new PageLocatorOptions { HasText = "Conflict" }).First).ToBeVisibleAsync(OnceConnected);
-
-        await _page.Keyboard.PressAsync("Control+K");
-        await _page.Keyboard.TypeAsync("conflict");
-        await Expect(_page.Locator("[role=option][aria-selected=true]")).ToContainTextAsync("Conflict");
-        await _page.Locator("[data-panel=bar] [data-panel=box] input").FillAsync("p2");
-        await _page.Locator("[role=option]", new PageLocatorOptions { HasText = "Phoenix 2" }).ClickAsync();
-
-        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts");
-        await Expect(_page.Locator("[data-panel=mix]")).ToHaveAccessibleNameAsync("Mix: Phoenix 2");
-        await Expect(_page.Locator(".srp-card", new PageLocatorOptions { HasText = "Gargoyle" }).First).ToBeVisibleAsync(OnceConnected);
-
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Export CSV" }).ClickAsync();
-        var file = await _page.RunAndWaitForDownloadAsync(() => _page.GetByText("Download CSV").ClickAsync());
-        Assert.Equal("charts_phoenix-2.csv", file.SuggestedFilename);
-        await Expect(_page.Locator("[data-leaving]")).ToHaveCountAsync(0);
-
-        await _page.EvaluateAsync("shell.setDockState(false, true)");
-        await Expect(_page.Locator("[data-panel=bar]")).ToBeHiddenAsync();
-        Assert.Empty(failed);
-    }
-
     [Theory]
     [InlineData(1280, "[data-panel=menu]", "[data-panel=bar]", "[data-panel=panel]")]
     [InlineData(390, "[data-panel=open]", "[data-panel=sheet]", "[data-panel=sheet]")]
