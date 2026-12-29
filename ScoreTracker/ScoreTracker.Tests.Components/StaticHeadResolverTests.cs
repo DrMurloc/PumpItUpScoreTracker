@@ -82,6 +82,7 @@ public sealed class StaticHeadResolverTests
     [InlineData("/PhoenixCalculator", MixEnum.Phoenix, "Phoenix", "phoenix")]
     [InlineData("/PhoenixCalculator", MixEnum.XX, "Phoenix 2", "phoenix-2")]
     [Trait("Verifies", "SEO-008")]
+    [Trait("Verifies", "PSCALC-006")]
     public async Task ThePhoenixCalculatorHeadIsOnePerMixAndSelfCanonical(string path, MixEnum viewerMix,
         string mixName, string canonicalSlug)
     {

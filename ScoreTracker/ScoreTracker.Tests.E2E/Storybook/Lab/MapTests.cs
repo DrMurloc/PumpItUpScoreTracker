@@ -403,6 +403,7 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "CMAP-014")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task UnfoldingAPhoneKeepsWhereTheReaderIsAndWhatIsOn(Engine engine)

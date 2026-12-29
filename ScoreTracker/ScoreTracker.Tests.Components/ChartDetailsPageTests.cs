@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Bunit;
+using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,13 +48,13 @@ public sealed class ChartDetailsPageTests : ComponentTestBase
             .ReturnsAsync(new TierListResult(Array.Empty<SongTierListEntry>(), false));
     }
 
-    private IRenderedComponent<ChartDetails> Open(MixEnum mix, ChartType type, int level, LegacySlot? slot = null)
+    private IRenderedComponent<ChartDetails> Open(MixEnum mix, ChartType type, int level, LegacySlot? slot = null, MixEnum? inView = null)
     {
         var chart = new Chart(Guid.NewGuid(), mix,
             new Song("Pop The Track", SongType.Arcade, new Uri("https://example.invalid/x.png"),
                 TimeSpan.FromMinutes(2), "J-Mi & Midi-D Ft. Hanna Stockzell", Bpm.From(160)),
             type, level, mix, null, 924, slot);
-        UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+        UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(inView ?? mix);
         Mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { chart });
         Mediator.Setup(m => m.Send(new GetChartsBySongQuery(mix, chart.Song.Name), It.IsAny<CancellationToken>()))
@@ -103,6 +104,20 @@ public sealed class ChartDetailsPageTests : ComponentTestBase
             },
             headings.Select(h => (h.TagName, h.TextContent)));
         Assert.All(headings, h => Assert.Contains("mud-typography-h5", h.ClassList));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CPAGE-006")]
+    public void AChartTheMixInViewDoesNotHoldIsReadOnItsOwnMixInEverySection()
+    {
+        var cut = Open(MixEnum.XX, ChartType.Double, 20, inView: MixEnum.Phoenix2);
+
+        Assert.Equal(new[] { "Chart Stats", "Step chart", "History", "Leaderboard", "Charts like this" },
+            cut.FindAll(".chart-section-head h2").Select(h => h.TextContent));
+        Assert.Equal(MixEnum.XX, cut.FindComponent<Stub<ChartRecordPanel>>().Instance.Parameters.Get(p => p.Mix));
+        Assert.Equal(MixEnum.XX, cut.FindComponent<Stub<ChartEvidenceSection>>().Instance.Parameters.Get(p => p.Mix));
+        Assert.Equal(MixEnum.XX, cut.FindComponent<Stub<ChartLeaderboardScopes>>().Instance.Parameters.Get(p => p.Mix));
+        Assert.Equal(MixEnum.XX, cut.FindComponent<Stub<SimilarChartsShelf>>().Instance.Parameters.Get(p => p.Mix));
     }
 
     [Fact]
