@@ -378,3 +378,14 @@ stages:
                 appType: 'webApp'
                 appName: '$(webAppName)'
                 package: '$(Pipeline.Workspace)/drop/ScoreTracker.Web.zip'
+
+            # A second copy of the site, on a Linux server. It's skipped until the pipeline itself has a variable
+            # linuxWebAppName (Pipelines → this pipeline → Edit → Variables). Not here: a value in this file wins.
+            - task: AzureWebApp@1
+              displayName: 'Deploy Web app to the Linux server (zip deploy)'
+              condition: and(succeeded(), ne(variables['linuxWebAppName'], ''))
+              inputs:
+                azureSubscription: '$(azureServiceConnection)'
+                appType: 'webAppLinux'
+                appName: '$(linuxWebAppName)'
+                package: '$(Pipeline.Workspace)/drop/ScoreTracker.Web.zip'
