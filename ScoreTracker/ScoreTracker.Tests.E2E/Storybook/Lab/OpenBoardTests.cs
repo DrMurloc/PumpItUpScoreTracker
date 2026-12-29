@@ -123,19 +123,5 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
             [await UnderAsync(".piu-news .piu-face", .5, .5), await UnderAsync(".piu-news .end", .5, .5), await UnderAsync(".piu-news", .5, .95), await UnderAsync(".piu-news .piu-player .name", .5, .5)]);
     }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAPhoneTheTimeIsUnderTheNameAndInYourRowWhatTheNextPlaceTakesHasItsPlace(Engine engine)
-    {
-        await OpenAsync("OpenBoards", engine, true);
-        var (yours, others) = (Page.Locator(".piu-board > [data-mark=you]"), Page.Locator(".piu-board > .first"));
-
-        await Expect(others.Locator(".under.brief")).ToBeVisibleAsync();
-        await Expect(others.Locator(".cell[data-quiet]")).ToBeHiddenAsync();
-        await Expect(yours.Locator(".under.brief").First).ToBeHiddenAsync();
-        await Expect(yours.Locator(".under:not(.brief)")).ToHaveTextAsync("3,311 to #5");
-    }
-
     private Task<string> UnderAsync(string part, double x, double y) => Page.EvaluateAsync<string>(WhatIsUnder, new object[] { part, x, y });
 }

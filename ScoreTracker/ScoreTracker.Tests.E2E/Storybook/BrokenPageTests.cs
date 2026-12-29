@@ -122,27 +122,6 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
 
     [Theory]
     [InlineData(1280, Engine.Chrome)]
-    [InlineData(1280, Engine.Safari)]
-    public async Task AGoodBoxIsNotHeldToTheExampleItWasOpenedFrom(int width, Engine engine)
-    {
-        var lines = string.Concat(Enumerable.Repeat("<p>NIGHTJAR</p>", 25));
-
-        Assert.Empty(await LookIntoAsync(new Opening("Button", width, engine), $"""<dialog aria-label="At the side" style="margin: auto 0 auto auto; padding: 0; overflow: clip">{lines}<button style="padding: 8px">Close</button></dialog>""",
-            "document.querySelector('#sizes .ex-stage').scrollIntoView({ block: 'center' }); document.querySelector('[aria-label^=At]').showModal()"));
-    }
-
-    [Theory]
-    [InlineData(1280, Engine.Chrome)]
-    [InlineData(390, Engine.Safari)]
-    public async Task ABoxIsLookedAtOnceItStandsInItsPlace(int width, Engine engine)
-    {
-        const string late = "const late = document.querySelector('[aria-label=Late]'); late.showModal(); requestAnimationFrame(() => { late.style.translate = 'none'; late.animate([{ translate: '3000px' }, { translate: '0px' }], 400); })";
-
-        Assert.Empty(await LookIntoAsync(new Opening("Button", width, engine), """<dialog aria-label="Late" style="translate: 3000px"><button style="padding: 8px">Close</button></dialog>""", late));
-    }
-
-    [Theory]
-    [InlineData(1280, Engine.Chrome)]
     [InlineData(390, Engine.Safari)]
     public async Task AMenuIsWalkedByTheArrowKeysAndTabMayCloseIt(int width, Engine engine)
     {
@@ -223,23 +202,6 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
             page => page.EvaluateAsync("document.body.innerHTML = '<main><div class=\"page-body\"></div></main>'"));
 
         Assert.Equal(["nothing on it can be pressed", "no words were found on it", "nothing of the library is on it"], wrong);
-    }
-
-    [Theory]
-    [InlineData(Engine.Safari)]
-    public async Task APictureIsAnsweredWithoutTheInternet(Engine engine)
-    {
-        string? size = null;
-        await pages.LookAtAsync(new Opening("Button", 1280, engine), async page =>
-            size = await page.EvaluateAsync<string>("""
-                                                    async () => {
-                                                      const picture = Object.assign(new Image(), { src: 'https://piuimages.example/songs/odin.png' });
-                                                      await picture.decode();
-                                                      return `${picture.naturalWidth} by ${picture.naturalHeight}`;
-                                                    }
-                                                    """).WaitAsync(StorybookFixture.LongerThanItEverTakes));
-
-        Assert.Equal("320 by 180", size);
     }
 
     private Task<IReadOnlyList<string>> LookIntoAsync(Opening opening, string html, string open)

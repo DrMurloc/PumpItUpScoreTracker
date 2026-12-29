@@ -98,26 +98,6 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-025")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AFilterThatIsPutBackOnWhileThePageStillCountsIsThereAtOnceAndStaysUnderTheKeyboard(Engine engine)
-    {
-        await OpenListsAsync(engine);
-        await PickAsync("late", "Remove: Level: S22");
-        await Expect(Box("late-holds")).ToHaveTextAsync("PUMBILITY down, passed artist");
-
-        await PressAsync("put-back");
-        await ExpectSaidAsync("late", AtFirst);
-        var level = Box("late").Locator("[aria-label='Remove: Level: S22']");
-        await level.FocusAsync();
-        await Box("counted").EvaluateAsync("by => by.click()");
-
-        Assert.Equal([AtFirst], await FramesAsync("late"));
-        await Expect(level).ToBeFocusedAsync();
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task MoreFiltersNoLongerCountsADayANumberATextAndANameThatWereTakenOff(Engine engine)

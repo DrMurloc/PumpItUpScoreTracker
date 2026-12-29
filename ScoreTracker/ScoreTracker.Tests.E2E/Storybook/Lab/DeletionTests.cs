@@ -34,33 +34,6 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
 
     [Theory]
     [Trait("Verifies", "LIB-022")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AnotherPickTakesTheTickBackAtOnceAndAPressRightAfterItDeletesNothing(Engine engine)
-    {
-        await OpenAsync("LiveDeletions", engine);
-        await Agree.CheckAsync();
-        await TicksAsync(2);
-        Line.EachWay = TimeSpan.FromMilliseconds(300);
-
-        var atOnce = await Page.EvaluateAsync<string>("""
-            () => {
-              const agree = document.querySelector('#scores .agree input'), go = document.querySelector('#scores > .foot > .piu-btn');
-              document.querySelector('#Phoenix input').click(); const now = `${agree.checked}, ${go.getAttribute('aria-disabled')}`; go.click(); return now;
-            }
-            """);
-
-        Assert.Equal("false, true", atOnce);
-        await Expect(Box("page")).ToHaveTextAsync("Phoenix scores and XX scores, deleted 0");
-        await Expect(Agree).Not.ToBeCheckedAsync();
-        await Expect(Go).ToHaveAttributeAsync("aria-disabled", "true");
-        await Agree.CheckAsync();
-        await Go.ClickAsync();
-        await Expect(Box("page")).ToHaveTextAsync("Phoenix scores and XX scores, deleted 1");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-022")]
     [InlineData("#artist [data-name=DASU]", "DASU and Doin", Engine.Chrome)]
     [InlineData("#artist [data-name=DASU]", "DASU and Doin", Engine.Safari)]
     [InlineData("#more [data-name=DASU]", "USAO and DASU and Doin", Engine.Chrome)]

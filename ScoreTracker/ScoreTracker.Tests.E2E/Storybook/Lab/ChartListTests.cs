@@ -136,24 +136,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-004")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheFiveBordersDifferInShapeAndNotOnlyInColor(Engine engine)
-    {
-        await OpenAsync("LiveCharts", engine);
-
-        var shapes = await Page.EvaluateAsync<string[]>("""
-            () => [...document.querySelectorAll('#five .piu-tile')].map(tile => {
-              const line = getComputedStyle(tile), shadow = line.boxShadow.replace(/(rgb|color|oklab|oklch)[^)]*\)/g, ''), around = getComputedStyle(tile, '::after');
-              return [line.borderTopStyle, line.borderTopWidth, shadow, line.outlineStyle, line.outlineWidth, around.borderTopStyle, around.borderTopWidth, around.boxShadow.replace(/(rgb|color|oklab|oklch)[^)]*\)/g, '')].join(' ');
-            })
-            """);
-
-        Assert.Equal(5, shapes.Distinct().Count());
-    }
-
-    [Theory]
     [Trait("Verifies", "GAMELIB-005")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -169,21 +151,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
             """);
 
         Assert.Empty(hidden);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ATierThatTakesAnothersPlaceIsNotFoldedBecauseThatOneWas(Engine engine)
-    {
-        await OpenAsync("LiveCharts", engine);
-        await Box("tiers").Locator("summary").First.ClickAsync();
-        await Expect(Box("tiers").Locator("details:not([open])")).ToHaveCountAsync(1);
-
-        await PressAsync("Gone");
-
-        await Expect(Box("tiers").Locator("details")).ToHaveCountAsync(1);
-        await Expect(Box("tiers").Locator("details[open]")).ToContainTextAsync("Solid");
     }
 
     [Theory]

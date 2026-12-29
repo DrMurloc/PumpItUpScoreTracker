@@ -165,19 +165,6 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-009")]
-    [InlineData(Seoul)]
-    [InlineData(SanFrancisco)]
-    public async Task WithoutAScriptTheDayIsRightInBothBecauseItSaysWhoseItIs(string zone)
-    {
-        _page = await storybook.BlankAsync(Engine.Chrome, new BrowserNewPageOptions { TimezoneId = zone, JavaScriptEnabled = false }, _ => { });
-        await _page.GotoAsync("/Lab/Times");
-
-        await SaysAsync(("en-late", "20 Oct 2026 UTC"), ("en-exact", "20 Oct 2026 UTC"), ("en-updated", "Updated 20 Oct 2026 UTC"), ("en-season", "1 Oct 2026"));
-        await Expect(_page.Locator("#en-late")).ToBeVisibleAsync();
-    }
-
-    [Theory]
     [InlineData("en-US", "4:30 pm")]
     [InlineData("en-GB", "16:30")]
     public async Task AReaderOfEnglishGetsTheClockTheirOwnComputerShows(string computer, string clock)

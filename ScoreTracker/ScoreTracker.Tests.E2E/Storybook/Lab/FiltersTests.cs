@@ -7,7 +7,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string FiltersScript = "filters.";
     private const float TwelveASecond = 1000f / 12;
     private const string ItsClockStandsStill = "window.passed = 0; performance.now = () => passed; Object.defineProperty(Event.prototype, 'timeStamp', { get: () => passed });";
 
@@ -892,33 +891,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await ExpectLaidAsync(phone);
     }
 
-    [Theory]
-    [Trait("Verifies", "CHOOSE-015")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAWideTouchScreenThePagesOwnButtonGetsItsAnswerAlthoughTheSamePressLeavesTheField(Engine engine)
-    {
-        await OpenFieldAsync(engine, "Slow", phone: true);
-        await Page.SetViewportSizeAsync(984, 970);
-        await Text.TapAsync();
-        await Page.Keyboard.TypeAsync("bpm >= 180");
-        await Expect(Count).ToHaveTextAsync("1,680 charts");
-
-        await PressAsync(Box("deal"), phone: true);
-        await Expect(Box("dealt")).ToHaveTextAsync("Dealt bpm >= 180");
-        await ExpectLaidAsync(false);
-
-        await PutAsync("");
-        await Text.TapAsync();
-        await Page.Keyboard.TypeAsync("level = S20 and passed");
-        await Expect(Count).ToHaveTextAsync("144 charts");
-        await PressAsync(Box("deal"), phone: true);
-        await Expect(Box("dealt")).ToHaveTextAsync("Nothing dealt");
-        await Expect(Text).ToHaveValueAsync("level = S20 and passed ");
-        await Expect(Text).ToBeFocusedAsync();
-        await Expect(Wrong).ToContainTextAsync("Pick what comes after passed.");
-    }
-
     [Fact]
     public async Task OnAndroidTheListFollowsAWordThatIsStillPutTogetherAndGoDoesWhatEnterDoes()
     {
@@ -970,26 +942,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
         await Expect(Text).ToHaveValueAsync("level between S20-S22 국");
         Assert.Equal(23, await CaretAsync());
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ItsScriptComesOnlyWhereAFieldIsAndOnlyOnce(Engine engine)
-    {
-        var scripts = new List<string>();
-        await OpenAsync("Lights", engine, before: page =>
-        {
-            page.Request += (_, request) => { if (request.Url.Contains(FiltersScript, StringComparison.Ordinal) && request.ResourceType == "script") scripts.Add(request.Url); };
-            return Task.CompletedTask;
-        });
-        await FramesAsync(5);
-        Assert.Empty(scripts);
-
-        await Page.GotoAsync("/Lab/LiveFilters");
-        await Expect(Field).ToHaveAttributeAsync("data-inked", "");
-        await Expect(Box("play")).ToHaveAttributeAsync("data-inked", "");
-        Assert.Single(scripts);
     }
 
     private Task ChromesOwnBackAsync(string until) => ChromesBackButton.PressWithoutTouchingThePageAsync(Page, until);

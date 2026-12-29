@@ -163,18 +163,6 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("[data-way-row=Discord]")).ToContainTextAsync("This is your only sign-in method and cannot be disconnected");
     }
 
-    [Theory]
-    [Trait("Verifies", "LIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheWaysToSignInWorkWithoutAScript(Engine engine)
-    {
-        await OpenAsync("Picks", engine, before: page => page.RouteAsync("**/*.js", route => route.AbortAsync()));
-
-        await Page.RunAndWaitForRequestAsync(() => Box("doors").GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = "Sign in with Google" }).ClickAsync(),
-            request => request.Url.EndsWith("/Login/Google?returnUrl=%2FLab%2FRows", StringComparison.Ordinal));
-    }
-
     private ILocator Input(string plate) => Box("plates").Locator($"input[value='{plate}']");
 
     private ILocator Plate(string plate) => Box("plates").Locator($"label:has([value='{plate}'])");

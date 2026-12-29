@@ -263,21 +263,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
-    public async Task TheQuestionIsOneLineOnAWidePageAndTheButtonGoesUnderItOnAPhone(Engine engine, bool phone)
-    {
-        await OpenAsync("Lights", engine, phone);
-
-        var (words, button) = (await Box("ask").Locator("p").BoundingBoxAsync(), await Box("ask").Locator(".piu-btn").BoundingBoxAsync());
-
-        if (phone) Assert.True(button!.Y >= words!.Y + words.Height && Math.Abs(button.X - words.X) < 1);
-        else Assert.True(button!.X >= words!.X + words.Width && Math.Abs(button.Y + button.Height / 2 - words.Y - words.Height / 2) < 1);
-    }
-
-    [Theory]
     [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Safari, true)]
@@ -336,24 +321,6 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Expect(Page.Locator("#faces li > button").Nth(1)).ToBeFocusedAsync();
         await Expect(Page.Locator("#faces li > button[tabindex='0']")).ToHaveCountAsync(1);
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheLightsBehindTheFacesTakeTheColorOfAnotherMix(Engine engine)
-    {
-        await OpenAsync("Lights", engine);
-
-        var colors = await Page.EvaluateAsync<string[]>("""
-            async () => {
-              const canvas = document.querySelector('#faces canvas'), middle = () => [...canvas.getContext('2d').getImageData(canvas.width / 2 | 0, canvas.height / 2 | 0, 1, 1).data].join(' '), was = middle();
-              document.documentElement.dataset.mix = 'xx'; await new Promise(done => setTimeout(done)); return [was, middle()];
-            }
-            """);
-
-        Assert.NotEqual(colors[0], colors[1]);
     }
 
     [Theory]

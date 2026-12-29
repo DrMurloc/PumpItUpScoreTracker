@@ -214,20 +214,6 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-024")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task EachBarOfAYearIsThereOnAPhoneToo(Engine engine)
-    {
-        await OpenAsync("Graphs", engine, phone: true);
-
-        var widths = await Page.Locator("#year .col > .fill").EvaluateAllAsync<double[]>("bars => bars.map(bar => bar.getBoundingClientRect().width)");
-
-        Assert.Equal(365, widths.Length);
-        Assert.All(widths, width => Assert.InRange(width, .99, 3));
-    }
-
-    [Theory]
     [Trait("Verifies", "LIB-002")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

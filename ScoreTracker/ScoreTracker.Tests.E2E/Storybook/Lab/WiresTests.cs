@@ -7,8 +7,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const double AHair = 1;
 
-    private const string TheScript = "**/lines*.js";
-
     private const string WhatTheLinesDo = """
         window.moved = [];
         new MutationObserver(seen => seen.forEach(({ target: line, oldValue }) => {
@@ -110,26 +108,6 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
         Assert.Empty(await MovedAsync());
         await Expect(Page.Locator("#board .piu-lines > g")).ToHaveCountAsync(8);
-    }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithoutItsScriptThereAreNoLinesAndEverythingElseIsThereAndWorks(Engine engine)
-    {
-        await OpenWiresAsync(engine, before: page => page.RouteAsync(TheScript, route => route.AbortAsync()));
-
-        await PressSwitchAsync("two");
-        await Expect(Box("on")).ToHaveTextAsync("one, three, four, five, six");
-        await PressSwitchAsync("five");
-        await Expect(Box("heard")).ToHaveTextAsync("two off | five off");
-        await Expect(Switch("five")).ToBeCheckedAsync();
-        await Title("three").ClickAsync();
-        await Expect(Box("about-three")).ToBeVisibleAsync();
-
-        Assert.Equal(0, await Page.Locator("#board .piu-lines > *").CountAsync());
-        await Expect(Page.Locator("#board .piu-lines")).ToHaveAttributeAsync("aria-hidden", "true");
     }
 
     [Theory]

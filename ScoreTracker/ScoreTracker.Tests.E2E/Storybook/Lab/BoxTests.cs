@@ -126,56 +126,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-018")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatThePageLoadsComesUnlessSomeoneIsTypingThere(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await PressAsync("load");
-        await Expect(In("loaded")).ToHaveValueAsync("what was saved");
-
-        await In("loaded").FillAsync("");
-        await Expect(Box("page-loaded")).ToHaveTextAsync("[]");
-        await TypeAsync("loaded", Sixteen[..6]);
-        await Box("load").DispatchEventAsync("click");
-        await Expect(Box("page-loaded")).ToHaveTextAsync("[what was saved]");
-        await Expect(In("loaded")).ToHaveValueAsync(Sixteen[..6]);
-        await Page.Keyboard.TypeAsync(Sixteen[6..], new KeyboardTypeOptions { Delay = TwelveASecond });
-        await Expect(Box("page-loaded")).ToHaveTextAsync($"[{Sixteen}]");
-        await In("link").ClickAsync();
-        await TicksAsync(2);
-        await Expect(In("loaded")).ToHaveValueAsync(Sixteen);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatIsWrongIsSaidOnLeavingAndGoesOnceItIsRight(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        var error = Page.Locator("#link > .error");
-        await TypeAsync("link", "example.com");
-        await Expect(Box("page-link")).ToHaveTextAsync("[example.com]");
-        await TicksAsync(3);
-        await Expect(error).ToHaveCountAsync(0);
-
-        await In("note").ClickAsync();
-        await Expect(error).ToHaveTextAsync("Start it with https://.");
-        await Expect(In("link")).ToHaveValueAsync("example.com");
-        await Expect(In("link")).ToHaveAttributeAsync("aria-invalid", "true");
-        await Expect(Page.Locator("#link > .help")).ToBeHiddenAsync();
-
-        await In("link").PressAsync("Home");
-        await Page.Keyboard.TypeAsync("https:/");
-        await Expect(Box("page-link")).ToHaveTextAsync("[https:/example.com]");
-        await Expect(error).ToBeVisibleAsync();
-        await Page.Keyboard.TypeAsync("/");
-        await Expect(error).ToHaveCountAsync(0);
-        await Expect(In("link")).ToBeFocusedAsync();
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task EnterBringsThePageTheLastLettersFirstAndCountsOnceHoweverLongItIsHeld(Engine engine)

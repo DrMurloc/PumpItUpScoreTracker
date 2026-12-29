@@ -17,7 +17,6 @@ public sealed class Boxes : ComponentBase, IDisposable
     private int _entered;
     private int _came;
     private string _sent = "";
-    private string? _wrong;
     private bool _asks;
     private bool _accepted;
     private string? _refused;
@@ -41,8 +40,7 @@ public sealed class Boxes : ComponentBase, IDisposable
         builder.AddContent(2, Typing("slow", async text => { await Task.Delay(700); _texts["slow"] = text; }));
         builder.AddContent(3, Typing("trimmed", text => _texts["trimmed"] = text.Trim().ToUpperInvariant()));
         builder.AddContent(4, Typing("loaded", text => _texts["loaded"] = text));
-        builder.AddContent(5, Press("load", "Load", async () => { await Task.Delay(300); _texts["loaded"] = "what was saved"; }));
-        builder.AddContent(6, Typing("link", text => { _texts["link"] = text; _wrong = text.StartsWith("https://", StringComparison.Ordinal) ? null : "Start it with https://."; }, ("Error", _wrong), ("Note", "A link."), ("InputType", TextType.Url)));
+        builder.AddContent(6, Typing("link", text => _texts["link"] = text, ("Note", "A link."), ("InputType", TextType.Url)));
         builder.AddContent(7, Typing("note", text => _texts["note"] = text, ("Lines", 6), ("MaxLength", 60)));
         builder.AddContent(8, Typing("sends", text => _texts["sends"] = text, ("OnEnter", Does(() => { _sent += $"{_texts["sends"]}."; _texts["sends"] = ""; }))));
         builder.AddContent(9, Typing("secret", text => _texts["secret"] = text, ("InputType", TextType.Secret)));

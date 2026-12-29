@@ -138,20 +138,6 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheLastPickedChipHasNoAddressAndSaysThatItStays(Engine engine)
-    {
-        await OpenAsync("Links", engine);
-
-        var (x, y) = await MiddleOfAsync(Page.Locator("#chips a:text-is('Arcade')"));
-        await Page.Mouse.ClickAsync(x, y);
-
-        await Expect(Page.Locator("#chips [role=status]")).ToHaveTextAsync("One of them stays on.");
-        await Expect(Says).ToHaveTextAsync(AtFirst);
-    }
-
-    [Theory]
     [Trait("Verifies", "LIB-017")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

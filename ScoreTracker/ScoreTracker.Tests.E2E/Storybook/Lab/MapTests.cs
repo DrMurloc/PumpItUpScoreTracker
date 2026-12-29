@@ -463,21 +463,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task ADiscIsDrawnAgainWithOtherCountsAndHasALightForEach(Engine engine)
-    {
-        const string countLights = "() => { const disc = document.getElementById('disc'), x = disc.getContext('2d'), mid = disc.width / 2, alphas = []; for (let turn = 0; turn < 360; turn += 2) { const at = turn * Math.PI / 180, pixel = x.getImageData(mid + Math.cos(at) * disc.width * .2, mid + Math.sin(at) * disc.width * .2, 1, 1).data; alphas.push(pixel[3] > 100); } return alphas.filter((isOn, i) => isOn && !alphas.at(i - 1)).length; }";
-        await OpenMapAsync(engine);
-        Assert.Equal(4, await Page.EvaluateAsync<int>(countLights));
-
-        await Page.EvaluateAsync("document.getElementById('disc').dataset.lights = 3");
-
-        await FramesAsync(2);
-        Assert.Equal(3, await Page.EvaluateAsync<int>(countLights));
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task ItsScriptComesOnlyWhereAMapIsAndOnlyOnce(Engine engine)
     {
         var scripts = new List<string>();

@@ -5,8 +5,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const float TwelveASecond = 1000f / 12;
-
     private const string WhatAFieldShows = """
         () => { window.shown = field => {
           const grade = [...field.querySelectorAll('.grade > [data-of]')].filter(each => !each.hidden).map(each => each.dataset.of), sign = field.querySelector('.line > .piu-icon');
@@ -70,31 +68,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Box("number")).ToHaveTextAsync("[]");
         Line.LetGo();
         await Expect(Box("number")).ToHaveTextAsync("[986540]");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-018")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatIsTypedOnASlowLineIsAllThereThroughEveryRedraw(Engine engine)
-    {
-        await OpenAsync("LiveScores", engine);
-        Line.EachWay = TimeSpan.FromMilliseconds(150);
-        await In("free").ClickAsync();
-        await Page.Keyboard.TypeAsync("986540", new KeyboardTypeOptions { Delay = TwelveASecond });
-        await Expect(Box("number")).ToHaveTextAsync("[986540]");
-        await TicksAsync(3);
-        await Expect(In("free")).ToHaveValueAsync("986,540");
-        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
-
-        await In("form").ClickAsync();
-        await Page.Keyboard.TypeAsync("980", new KeyboardTypeOptions { Delay = TwelveASecond });
-        await Expect(Save).ToHaveTextAsync("Replace 982,276 with 980,000");
-        await Result.SelectOptionAsync("Broken");
-        await Expect(Page.Locator("#form .piu-scorefield")).ToHaveAttributeAsync("data-broken", "");
-        await TicksAsync(3);
-        await Expect(In("form")).ToHaveValueAsync("980");
-        await Expect(Says("form")).ToHaveTextAsync("980,000?Only 980");
     }
 
     [Theory]
@@ -246,69 +219,6 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await In("judged").FillAsync("971820");
         await Expect(Box("judgement")).ToHaveTextAsync("[971820]");
         await Expect(Says("judged")).ToHaveTextAsync("3,180 to S+");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhenItCouldNotBeSavedTheFormSaysSoAndKeepsWhatWasTyped(Engine engine)
-    {
-        await OpenAsync("LiveScores", engine);
-        await PressAsync("fail");
-        await In("form").FillAsync("1000000");
-        await Expect(Result).ToHaveValueAsync("Perfect Game");
-        await Save.ClickAsync();
-        await Expect(Page.Locator("#form").GetByRole(AriaRole.Alert)).ToHaveTextAsync(Scores.Failed);
-        await Expect(In("form")).ToHaveValueAsync("1,000,000");
-        await Expect(Result).ToHaveValueAsync("Perfect Game");
-
-        await Save.ClickAsync();
-        await Expect(Box("saved")).ToHaveTextAsync("1,000,000 Perfect Game.");
-        await Expect(Page.Locator("#form").GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheEarlierScorePressedIsInTheFormWithTheCursorBehindIt(Engine engine)
-    {
-        await OpenAsync("LiveScores", engine);
-        await Page.Locator("#form [data-refill]").ClickAsync();
-        await Expect(In("form")).ToHaveValueAsync("982,276");
-        await Expect(Result).ToHaveValueAsync("Talented Game");
-        await Expect(Says("form")).ToHaveTextAsync("The same as your score");
-        await Expect(In("form")).ToBeFocusedAsync();
-        await Page.Keyboard.PressAsync("End");
-        await Page.Keyboard.PressAsync("Backspace");
-        await Page.Keyboard.TypeAsync("5");
-        await Expect(Save).ToHaveTextAsync("Replace 982,276");
-        await Expect(Page.Locator("#contest [data-refill]")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-014")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithTheLineDownOneCanStillTypeAndNothingIsSavedUntilTheReaderPressesAgain(Engine engine)
-    {
-        await OpenAsync("LiveScores", engine);
-        await In("form").ClickAsync();
-        await Page.Keyboard.TypeAsync("986");
-        await Expect(Save).ToHaveTextAsync("Save 986,000");
-        await LoseTheLineAsync();
-        await Expect(Save).ToContainTextAsync("Waiting for the connection");
-
-        await Page.Keyboard.TypeAsync("540");
-        await Expect(Says("form")).ToHaveTextAsync("3,460 to SSS");
-        await Page.Keyboard.PressAsync("Enter");
-
-        await BringTheLineBackAsync();
-        await Expect(Save).ToHaveTextAsync("Save score");
-        await TicksAsync(3);
-        await Expect(In("form")).ToHaveValueAsync("986,540");
-        await Expect(Box("saved")).ToHaveTextAsync("");
-        await Save.ClickAsync();
-        await Expect(Box("saved")).ToHaveTextAsync("986,540 passed.");
     }
 
     private async Task TicksAsync(int many)

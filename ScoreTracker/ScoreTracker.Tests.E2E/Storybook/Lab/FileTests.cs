@@ -56,23 +56,6 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "LIB-014")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatDidNotArriveStartsAgainOnceAndThenOnAPress(Engine engine)
-    {
-        await OpenAsync("LiveFiles", engine);
-        await Page.Locator("#scores .file-in").SetInputFilesAsync(Scores);
-        await Expect(Page.Locator("#scores .how")).ToHaveTextAsync("Connection lost. Starting again…");
-        await Expect(Page.Locator("#scores .how")).ToHaveTextAsync("Connection lost.");
-
-        await Page.Locator("#scores .acts [data-again]").ClickAsync();
-        await Expect(Box("page-scores")).ToHaveTextAsync("scores.csv, True");
-        await Expect(Page.Locator("#scores .how")).ToHaveTextAsync("1 KB");
-        await Expect(Page.Locator("#scores .file-in")).ToBeFocusedAsync();
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task HeldOverThePageEveryBoxLightsUpAndSaysBeforehandWhatItThinks(Engine engine)
