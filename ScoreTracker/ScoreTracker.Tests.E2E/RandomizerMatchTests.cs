@@ -130,6 +130,23 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(0, marked);
     }
 
+    [Theory]
+    [InlineData(375, "fr-FR")]
+    [InlineData(375, "es-MX")]
+    [InlineData(390, "ja-JP")]
+    [InlineData(393, "it-IT")]
+    [Trait("Verifies", "RAND-030")]
+    public async Task TheWordsOfWhatAPressDoesStayInTheirSwitch(int width, string language)
+    {
+        var page = await OpenAsync(width, 812, Thirteen, language: language);
+        await PressAsync(page, ".rz-head .piu-actions [popovertarget]");
+        await PressAsync(page, ".piu-menu:popover-open [commandfor=rz-start]");
+        await PressAsync(page, "#rz-start .foot button");
+        await Expect(page.Locator(Field)).ToHaveCountAsync(13);
+
+        Assert.InRange(await page.Locator(".rz-modes > .piu-seg").EvaluateAsync<double>("one => one.lastElementChild.getBoundingClientRect().right - one.getBoundingClientRect().right"), -10, 0);
+    }
+
     [Fact]
     [Trait("Verifies", "RAND-030")]
     public async Task FoldingInTheMiddleOfAMatchKeepsItAndFillsTheLine()
@@ -213,7 +230,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(lies, await NamesAsync(page));
     }
 
-    private async Task<IPage> OpenAsync(int width, int height, string address, bool isSignedIn = false, string ready = "html[data-rz] .rz-line [data-card]")
+    private async Task<IPage> OpenAsync(int width, int height, string address, bool isSignedIn = false, string language = "en-US", string ready = "html[data-rz] .rz-line [data-card]")
     {
         var isTouched = width < 1000;
         var browser = await fixture.Browser.NewContextAsync(new BrowserNewContextOptions
@@ -221,7 +238,7 @@ public sealed class RandomizerMatchTests(E2EAppFixture fixture) : IAsyncLifetime
             BaseURL = fixture.BaseUrl, HasTouch = isTouched, IsMobile = isTouched, ViewportSize = new ViewportSize { Width = width, Height = height }
         });
         _open.Add(browser);
-        await browser.AddCookiesAsync([new Cookie { Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix2), Url = fixture.BaseUrl }]);
+        await browser.AddCookiesAsync([new Cookie { Name = ShellModelFactory.MixCookieName, Value = nameof(MixEnum.Phoenix2), Url = fixture.BaseUrl }, new Cookie { Name = ".AspNetCore.Culture", Value = $"c={language}|uic={language}", Url = fixture.BaseUrl }]);
         browser.SetDefaultTimeout(60_000);
         var page = await browser.NewPageAsync();
         if (isSignedIn)
