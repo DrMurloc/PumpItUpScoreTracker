@@ -74,7 +74,8 @@ change, whichever comes first, and MUST be done from then on. Nothing else ends 
 |---|---|
 | its cards are drawn, swapped, added, taken out or put in another order | yes |
 | a chart is protected, vetoed, cleared or restored, or a mark is taken back | yes |
-| it is brought back from Done | yes |
+| it is brought back from Done with Restore | yes |
+| End match is taken back with Undo (see TDRAW-022) | no |
 | its name or who is playing is edited, or it is shared or pushed to Discord | no |
 
 #### Scenario: pools drawn the evening before
@@ -124,8 +125,9 @@ have an address of its own, `/Tournament/{the tournament's id}/Match/{the match'
 match changes: Back in the browser MUST go back one step, a reload MUST stay on the match, and the address of a match
 that is gone MUST open the tournament's page. Staff MUST find what they can do with a match on the large one alone:
 below 960 pixels wide in the bar above the bottom nav (see NAV-016), under the match's name, where New match stands
-while no match is large. A press on one of its charts MUST open the chart's details (see DETAILS-001). Where the
-match's mix is not the one in view, the mix's name MUST stand behind who is playing.
+while no match is large, but on a phone held on its side on the match itself, with New match at the top. A press on
+one of its charts MUST open the chart's details (see DETAILS-001). Where the match's mix is not the one in view, the
+mix's name MUST stand behind who is playing.
 
 | Charts that were vetoed and cleared (see RAND-031) | Where they are |
 |---|---|
@@ -148,7 +150,8 @@ tournament's presets, each with what it draws (see PRESET-003) and the number th
 drawn from last at the top, and "Set it up on the page" at the end. A press on a preset MUST make the match at once:
 its cards dealt from the preset, on the mix the preset was set on, whatever mix the person who presses it has in view.
 The page MUST then show the match large and say "{0} is ready" with its name and an Undo that takes the match away
-again.
+again: always for a Head TO, a TO and the maintainer, and for an Assistant within a minute of the draw and while
+nothing in the match has changed; after that an Assistant gets the message alone.
 
 | Case | What happens |
 |---|---|
@@ -348,7 +351,8 @@ draw, whatever becomes of its preset.
 ### Requirement: TDRAW-030 Before the first match, the presets are the page
 While a tournament has no match, a Head TO, a TO and the maintainer MUST see its presets on the page itself, in place
 of "No matches yet", with New match beside them. From its first match on they MUST find the same list in a window
-behind Presets, which stands in the page's head from 700 pixels wide and in its menu below that.
+behind Presets, which stands in the page's head from 700 pixels wide and below that in its menu, which is there while
+no match is large.
 
 #### Scenario: the evening before
 - **GIVEN** PlayerOne has just made Bumble Bee Brawl and has one preset of their own, "Warm-up"
@@ -376,7 +380,8 @@ The Head TO or the maintainer sets the Discord channel a tournament's matches ar
 staff push them there. Where a tournament has a channel, Push to Discord MUST be in the menu of a match that is large,
 active or done, and pressing it MUST post the match's card (see TDRAW-015) to the channel, as a new post each time,
 and say "Draw pushed to Discord", whether or not Discord took the post (see BOT-022). Where it has none, Push to
-Discord MUST NOT be offered, and a player's own draw MUST NOT be pushed.
+Discord MUST NOT be offered, and a player's own draw MUST NOT be pushed. A channel that is set or cleared MUST show at
+once on the page it was done on, and on every other open page once that is loaded again.
 
 | Case | What happens |
 |---|---|

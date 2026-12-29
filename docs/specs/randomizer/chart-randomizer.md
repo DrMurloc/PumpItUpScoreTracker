@@ -152,16 +152,16 @@ condition that's new in one bucket, or gone from it, MUST be offered to all the 
 
 ### Requirement: RAND-022 Draw says what it will do, and does just that
 Draw MUST deal as DRAWPLAN-010 says, and its button MUST say so before, as the table does. A card whose bucket asks
-for something else by now MUST step back: it stays in sight, dimmed, until the next Draw (see GAMELIB-034). Cards that
-are still to come, because a number was raised, MUST lie face down in the line, and a press on one MUST deal it there.
-While a filter can't be read (see PQL-011), Draw MUST deal nothing and MUST bring that filter up with what's wrong in
-it.
+for something else by now MUST step back: it stays in sight, dimmed, until the next Draw (see GAMELIB-034), and goes
+out of sight while no chart fits its bucket. Cards that are still to come, because a number was raised, MUST lie face
+down in the line, and a press on one MUST deal it there. While a filter can't be read (see PQL-011), Draw MUST deal
+nothing and MUST bring that filter up with what's wrong in it.
 
 | What Draw would deal | Its button |
 |---|---|
 | cards of one bucket that was changed | "Draw 3 from S20–S22", or "Draw 3" where there's no room for the levels |
-| cards of several, or, when none was changed, the whole draw anew | "Draw 7" |
-| nothing, because no chart fits | "Nothing to draw", and it can't be pressed |
+| cards of several, or, when none was changed or none that was has a chart left, the whole draw anew | "Draw 7" |
+| nothing, because no chart fits or every card stays (see DRAWPLAN-009) | "Nothing to draw", and it can't be pressed |
 
 #### Scenario: one bucket of two was changed
 - **GIVEN** PlayerSeven's draw holds 2 cards from D20 to D22 and 4 from S18 to S22
@@ -181,11 +181,19 @@ it.
 - **AND** the second bucket's filter comes up, and says that `songType` has no `'Remixx'`
 
 ### Requirement: RAND-023 Too few charts, and what would help
-When a bucket has fewer charts than cards, the page MUST say so beside it - "Only 2 charts fit.", "No chart fits all
-of this.", "No chart fits at S26." - and MUST offer what would help, each change with the number of charts it would
-leave: the changes that would be enough, or, where none would, those that get closer. Where several buckets have too
-few, the page MUST offer that for the first three of them, and in a long filter it MUST try the first eight conditions
-beside the levels.
+When a bucket has fewer charts to deal than cards, the page MUST say so beside it, with the first line of the first
+table that applies, and MUST offer what the second table says would help, each change with the number of charts it
+would leave: the changes that would be enough, or, where none would, those that get closer. Where several buckets have
+too few, the page MUST offer that for the first three of them, and in a long filter it MUST try the first eight
+conditions beside the levels.
+
+| What's missing | The page says |
+|---|---|
+| any chart at all | "No chart fits all of this."; "No chart has this level." for a filter that asks for levels alone |
+| with 1 each, a chart at a level | "No chart fits at S26." |
+| with 1 each, a chart at a level that isn't in the draw yet | "Every chart at S26 is in this draw already." |
+| charts for all the cards | "Only 2 charts fit." |
+| charts that aren't in the draw yet | "The other charts that fit are in this draw already." |
 
 | Offered | When |
 |---|---|
@@ -225,11 +233,12 @@ open the chart's details (see DETAILS-001).
 - **THEN** Murdoch vs Otada is the first card, and the other two follow in their order
 
 ### Requirement: RAND-025 The last place has One more and Add a chart
-Behind the last card the page MUST offer One more, while some bucket has a chart left, and Add a chart. One more MUST
-deal one card more (see DRAWPLAN-011), and with several buckets MUST first ask from which. Add a chart MUST open a
-search for a song by its name, which lists the mix's newest songs before anything is typed, and MUST offer every level
-the song has: a press on one adds that chart to the draw, marked "Picked", and a chart that's in the draw already
-can't be pressed.
+Behind the last card the page MUST offer One more, while some bucket has as many charts to deal as cards, and Add a
+chart. One more MUST deal one card more (see DRAWPLAN-011), and with several buckets MUST first ask from which; where
+that one has no other chart it MUST say "No other chart fits here.", and where it deals 30 cards already "30 cards are
+the most a bucket holds.". Add a chart MUST open a search for a song by its name, which lists the mix's newest songs
+before anything is typed, and MUST offer every level the song has: a press on one adds that chart to the draw, marked
+"Picked", and a chart that's in the draw already can't be pressed.
 
 #### Scenario: a chart by hand
 - **GIVEN** PlayerNine's draw holds three cards, none of them Gargoyle's
@@ -337,12 +346,13 @@ signs are those of every drawn chart (see GAMELIB-033).
 ### Requirement: RAND-007 Compact and Table
 The page MUST show the cards in one of two sizes, Compact unless the player has chosen Table. A signed-in player's
 choice MUST be remembered for the page (`Density__ChartRandomizer`), and a Comfortable one from before MUST count as
-Compact; a visitor's MUST NOT be remembered. The draw and its match MUST be shown in the same size.
+Compact; a visitor's MUST NOT be remembered. The draw and its match MUST be shown in the same size; the page behind a
+spectate link and a tournament's page always show pictures (see SPECTATE-004, TDRAW-019).
 
 | Size | How a card looks |
 |---|---|
-| Compact | its picture with its level and its song's name on it, no number, as large as the whole draw fits the screen |
-| Table | a row with its number in the order of play, its picture, its level, its song's name, its BPM and its length |
+| Compact | its picture with its level and its song's name on it, no number, as large as the whole draw fits the screen; below a smallest size the pictures don't shrink any more, and the page scrolls |
+| Table | a row with its number in the order of play, its picture, its level and its song's name, and in the draw, not in a match, its BPM and its length |
 
 #### Scenario: twelve cards on a desktop
 - **GIVEN** PlayerSeven's draw holds three cards on a screen of 1280 by 820 pixels
@@ -356,8 +366,8 @@ in match mode: the match's name, or "Match", who is playing, "Protect a chart" o
 cards, and what the players need for marking them. Match mode MUST take the whole screen (see NAV-016), with nothing
 else on it but the two sizes (see RAND-007) and the way out, "Back to the draw", and MUST NOT say whose turn it is or
 how many marks are left. It MUST be a step of its own in the browser: Back leaves it, and a page that's loaded again
-is in match mode still when the draw is kept. While the match lasts (see RAND-032) the page MUST offer "Back to the
-match".
+is in match mode still when the draw is kept and the match has a name, a player or a mark; without any of them it
+opens the draw. While the match lasts (see RAND-032) the page MUST offer "Back to the match".
 
 #### Scenario: a quarterfinal
 - **GIVEN** PlayerOne has drawn seven cards on their laptop

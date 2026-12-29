@@ -148,11 +148,12 @@ again, and MUST NOT look empty.
 - **AND** it doesn't say that there are none
 
 ### Requirement: LIB-011 A message can be read, and undone
-A message about something that happened MUST stay for eight seconds, longer while a finger or a mouse is on it, and one
-about a failure MUST stay until it is closed. At most three MUST show at once, the oldest making room. A message MUST
-stand above an open dialog, where it can be pressed, and on a phone clear of the dialog's own buttons. Where what
+A message about something that happened MUST stay for eight seconds, longer while a finger or a mouse is on it, and
+one about a failure MUST stay until it is closed. At most three MUST show at once, the oldest making room. A message
+MUST stand above an open dialog, where it can be pressed, and on a phone clear of the dialog's own buttons. Where what
 happened can be taken back, the message MUST offer Undo, and the Tab key MUST reach it from where the reader was, also
-when the row they pressed in is gone.
+when the row they pressed in is gone. A message can carry one button of its page instead, such as Redo or Save, and a
+page can take its message away before that, once something else was done that the message no longer fits.
 
 #### Scenario: three rivals, quickly
 - **GIVEN** PlayerFour removes three rivals within five seconds

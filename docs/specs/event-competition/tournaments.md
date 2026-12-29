@@ -211,9 +211,9 @@ tournament's own page.
 - **AND** a press on it opens Bumble Bee Brawl's page
 
 ### Requirement: TOURN-012 Manage tournament is the Head TO's
-Manage tournament MUST be in the menu of a tournament's page for its Head TO and the maintainer, and for nobody else.
-It MUST hold, in one window, the tournament's staff (see TOURN-004), its invite links (see TOURN-005) and its Discord
-channel (see TOURN-007), and what it is told MUST hold at once.
+Manage tournament MUST be in the menu of a tournament's page for its Head TO and the maintainer, and for nobody else,
+while no match is large (see TDRAW-021). It MUST hold, in one window, the tournament's staff (see TOURN-004), its
+invite links (see TOURN-005) and its Discord channel (see TOURN-007), and what it is told MUST hold at once.
 
 #### Scenario: a TO looks for the invites
 - **GIVEN** PlayerThree is a TO on Bumble Bee Brawl
