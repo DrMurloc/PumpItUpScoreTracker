@@ -23,9 +23,11 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : WeekTest(storybo
 
         await Page.Locator(".wk-side [data-key=d21]").ClickAsync();
         await ExpectAddressAsync("?knows=&mix=phoenix-2&chart=d21");
+        await ExpectOpenAsync("d21");
         foreach (var (walk, opens) in new[] { ("Next chart", "d20"), ("Next chart", "s16"), ("Previous chart", "d20") })
         {
             await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = walk }).ClickAsync();
+            await ExpectAddressAsync($"?knows=&mix=phoenix-2&chart={opens}");
             await ExpectOpenAsync(opens);
         }
 
@@ -111,7 +113,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : WeekTest(storybo
     [InlineData(Engine.Safari)]
     public async Task AWeekPickedOpensByItsAddressWithThePickAndBackShowsTheOneThePageIsAbout(Engine engine)
     {
-        await OpenAsync(engine, 390, "?knows&week=2026-12-07&chart=d21");
+        await OpenAsync(engine, 1280, "?knows&week=2026-12-07&chart=d21");
         var picker = Page.GetByLabel("Week of");
         await Expect(picker).ToHaveValueAsync("30 Nov");
         await Expect(picker.Locator("option")).ToHaveCountAsync(10);

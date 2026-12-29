@@ -616,6 +616,8 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         {
             if (losesTheKeyboard) await Page.EvaluateAsync("document.activeElement.blur()");
             await Page.SetViewportSizeAsync(width, height);
+            await Page.WaitForFunctionAsync("wide => innerWidth === wide && matchMedia(`(width: ${wide}px)`).matches", width);
+            await Page.EvaluateAsync("dispatchEvent(new Event('resize'))");
             await ExpectLaidAsync(isLaid);
 
             await Expect(List.Locator(".f-row[aria-checked=true]")).ToHaveCountAsync(2);

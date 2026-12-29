@@ -60,9 +60,12 @@ public abstract class WeekTest(StorybookFixture storybook) : IClassFixture<Story
 
     protected Task ExpectOpenAsync(string chart) => Expect(Now).ToHaveAttributeAsync("data-key", chart);
 
-    protected Task ExpectAddressAsync(string query) => Page.WaitForFunctionAsync("""
-        query => { const [now, should] = [location.search, query].map(each => new URLSearchParams(each)); now.sort(); should.sort(); return `${now}` === `${should}` && location.hash === ''; }
-        """, query);
+    protected Task ExpectAddressAsync(string query)
+    {
+        var parts = query.TrimStart('?').Split('&');
+        var inAnyOrder = string.Concat(parts.Select(part => $"(?=[^#]*[?&]{Regex.Escape(part)}(?:&|$))"));
+        return Expect(Page).ToHaveURLAsync(new Regex($"^{inAnyOrder}[^?#]*\\?[^&#]*(?:&[^&#]*){{{parts.Length - 1}}}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
 
     protected Task ExpectToHaveLeftAsync() => Expect(Page).ToHaveURLAsync(new Regex("/Panel$", RegexOptions.None, TimeSpan.FromSeconds(1)));
 }
