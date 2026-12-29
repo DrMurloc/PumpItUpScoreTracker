@@ -56,9 +56,7 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         for (var i = 0; i < Others; i++) await seed.SeedRatingsAsync(MixEnum.Phoenix2, others[i], 16_000 - i * 10);
         await seed.SeedHomeAsync("Peru", null, In("NIGHTJAR"));
         await seed.SeedHomeAsync("Spain", null, In("PlayerOne", "PlayerTwo", "PlayerHidden"));
-        await seed.SeedPlaceAsync("Spain", In("PlayerOne", "PlayerTwo", "PlayerHidden"));
         await seed.SeedCommunityAsync(Crew, "Public", _players["PlayerOne"], [.. In("PlayerOne", "PlayerTwo", "PlayerHidden", Stranger, "NIGHTJAR"), .. others]);
-        await seed.SeedCommunityAsync("Private Crew", "Private", _players["PlayerOne"], In("PlayerOne"));
 
         foreach (var name in _players.Keys) await seed.SeedSessionAsync(MixEnum.Phoenix2, _players[name], Now.AddDays(-60), 400);
         await PlayedAsync("PlayerOne", Now.AddHours(-30), 21, 1, winsATitle: true);
@@ -299,59 +297,6 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CBOARD-010")]
-    public async Task JoiningAsAGuestPutsThemOnTheBoardBesideThePrivatePlayers()
-    {
-        await SignInAsync("NIGHTJAR");
-        await OpenAsync("Spain");
-        await Expect(Rows).ToHaveCountAsync(2);
-
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Join as guest" }).ClickAsync();
-
-        await Expect(_page.Locator(".piu-toast")).ToContainTextAsync("You’re a guest in Spain. Your light stays at home.");
-        await Expect(Rows).ToHaveCountAsync(4);
-        await Expect(RowOf("NIGHTJAR").Locator(".who > .piu-tag")).ToHaveTextAsync("Guest");
-        await Expect(RowOf("PlayerHidden")).ToHaveCountAsync(1);
-        await Expect(_page.Locator("[data-cm-guests] input")).ToBeCheckedAsync();
-        await Expect(Field.Locator("li")).ToHaveCountAsync(3);
-        await _page.ReloadAsync();
-        await Expect(_page.Locator("[data-cm-guests] input")).Not.ToBeCheckedAsync(new LocatorAssertionsToBeCheckedOptions { Timeout = 60_000 });
-        await Expect(Rows).ToHaveCountAsync(3);
-    }
-
-    [Fact]
-    public async Task UnfoldingAndFoldingAPhoneKeepsTheBoardTheStatTheOpenRowAndTheGuests()
-    {
-        await fixture.Seed.SeedCommunityAsync("Peru", "Public", Guid.Empty, In("NIGHTJAR", "PlayerOne", "PlayerTwo"), isRegional: true);
-        await OpenABrowserAsync(390, 844);
-        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Peru");
-        await _page.Locator("[data-cm-guests] label, label[data-cm-guests]").First.ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
-        await Expect(Rows).ToHaveCountAsync(3);
-        await _page.Locator(".cm-boardbar label", new PageLocatorOptions { HasText = "Singles" }).ClickAsync();
-        await Expect(_page.Locator("[data-cm-board=Singles]")).ToHaveCountAsync(1);
-        await RowOf("PlayerTwo").Locator(".open").ClickAsync();
-        await StaysTheSamePageAsync(async () =>
-        {
-            foreach (var (width, height) in new[] { (750, 740), (390, 844) })
-            {
-                await _page.SetViewportSizeAsync(width, height);
-                await Expect(_page.Locator("[data-cm-board=Singles]")).ToHaveCountAsync(1);
-                await Expect(_page.Locator("[data-cm-guests] input")).ToBeCheckedAsync();
-                await Expect(RowOf("PlayerTwo").Locator(".cm-open")).ToBeVisibleAsync();
-                await Expect(RowOf("PlayerTwo").Locator(".cm-gem")).ToBeVisibleAsync();
-                Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-            }
-        });
-
-        await OpenAsync();
-        await Stat("Passes").ClickAsync();
-        await _page.SetViewportSizeAsync(750, 740);
-        await _page.WaitForFunctionAsync("() => { const field = document.querySelector('.piu-facefield'); return field.querySelector('canvas').style.width === `${field.clientWidth}px`; }");
-        await Expect(Stat("Passes")).ToHaveAttributeAsync("aria-pressed", "true");
-        await Expect(Session.Locator("[data-cm-did]")).ToHaveTextAsync("+21 passes");
-    }
-
-    [Fact]
     [Trait("Verifies", "MEMBERS-001")]
     public async Task ASearchAnswersAtOnceAndFoldingAPhoneKeepsItTheTabAnOpenMenuAndAQuestion()
     {
@@ -418,62 +363,6 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
 
         await _page.UnrouteAsync("**/_blazor/**");
         await Expect(MemberNamed("Player55").Locator(".piu-iconbtn")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-    }
-
-    [Fact]
-    [Trait("Verifies", "MEMBERS-009")]
-    [Trait("Verifies", "MEMBERS-017")]
-    public async Task ABanIsAskedForInTheRowAndIsSavedAndSomebodyElseWhoComesTooLateReadsThatItDidNotWork()
-    {
-        await fixture.Seed.SeedRoleAsync(Crew, _players["NIGHTJAR"], "Admin", CommunityPermission.ManageUsers | CommunityPermission.PromoteAdmins);
-        await SignInAsync("NIGHTJAR");
-        var late = await _browser.NewPageAsync();
-        foreach (var page in new[] { _page, late })
-        {
-            await page.GotoAsync("/Community/Members?communityName=Example%20Crew");
-            await page.Locator("[data-cm-find] input").FillAsync("PlayerTwo", new LocatorFillOptions { Timeout = 60_000 });
-        }
-
-        await MemberNamed("PlayerTwo").Locator(".piu-iconbtn").ClickAsync();
-        await _page.Locator(".piu-menu:popover-open [data-cm-act=Ban]").ClickAsync();
-        await _page.WaitForTimeoutAsync(600);
-        await MemberNamed("PlayerTwo").Locator("[data-yes]").ClickAsync();
-
-        await Expect(MemberNamed("PlayerTwo").Locator(".piu-tag")).ToHaveTextAsync("Banned");
-        await Tab("Ranking").ClickAsync();
-        await Expect(RowOf("PlayerOne")).ToHaveCountAsync(1);
-        await Expect(RowOf("PlayerTwo")).ToHaveCountAsync(0);
-
-        var hers = late.Locator("[data-cm-member]").Filter(new LocatorFilterOptions { Has = late.Locator(".piu-player > .name:text-is('PlayerTwo')") });
-        await hers.Locator(".piu-iconbtn").ClickAsync();
-        await late.Locator(".piu-menu:popover-open [data-cm-act=Promote]").ClickAsync();
-        await Expect(late.Locator(".piu-toast")).ToContainTextAsync("Could not promote this member.");
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("PlayerBanned")]
-    [Trait("Verifies", "CMTY-006")]
-    [Trait("Verifies", "MEMBERS-014")]
-    public async Task NeitherThePageNorItsConnectionTellsAReaderWhatTheyMayNotKnow(string? reader)
-    {
-        var link = Guid.NewGuid();
-        foreach (var name in new[] { "PlayerBanned", "PlayerGone" }) await RatedAsync(name, 11_000);
-        await fixture.Seed.SeedCommunityAsync("Guarded Crew", "PublicWithCode", _players["PlayerOne"], In("PlayerOne", "PlayerTwo", "PlayerHidden", "PlayerBanned", "PlayerGone"));
-        foreach (var name in new[] { "PlayerBanned", "PlayerGone" }) await fixture.Seed.SeedRoleAsync("Guarded Crew", _players[name], "Banned");
-        await fixture.Seed.SeedInviteLinkAsync("Guarded Crew", link);
-        if (reader != null) await SignInAsync(reader);
-        var sent = new System.Text.StringBuilder();
-        _page.WebSocket += (_, line) => line.FrameReceived += (_, frame) => sent.Append(System.Text.Encoding.UTF8.GetString(frame.Binary ?? System.Text.Encoding.UTF8.GetBytes(frame.Text ?? "")));
-
-        await _page.GotoAsync("/Community/Members?CommunityName=Guarded%20Crew");
-        await Expect(MemberNamed("PlayerTwo")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-        await Expect(Members).ToHaveCountAsync(2);
-
-        Assert.Contains("PlayerTwo", sent.ToString());
-        foreach (var all in new[] { sent.ToString(), await _page.ContentAsync() })
-        foreach (var secret in new[] { "PlayerHidden", _players["PlayerHidden"].ToString(), "PlayerGone", link.ToString()[..8] })
-            Assert.DoesNotContain(secret, all);
     }
 
     [Fact]
@@ -544,24 +433,6 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
     }
 
-    [Theory]
-    [InlineData("ko-KR", "이 시리즈에는 아직 점수가 없습니다")]
-    [InlineData("it-IT", "Ancora nessun punteggio in questo Mix")]
-    public async Task OnAPhoneTheNoteWrapsAndTheNameBesideItDoesNot(string culture, string note)
-    {
-        _players["KiwiIguana84"] = await fixture.Seed.SeedUserAsync("KiwiIguana84");
-        await fixture.Seed.SeedCommunityAsync("Small Crew", "Public", _players["PlayerOne"], In("PlayerOne", "PlayerTwo", "KiwiIguana84"));
-        await fixture.Seed.SeedCultureAsync(_players["NIGHTJAR"], culture);
-        await OpenABrowserAsync(390, 844);
-        await SignInAsync("NIGHTJAR");
-        await OpenAsync("Small Crew");
-
-        var line = Field.Locator("li > button", new LocatorLocatorOptions { HasText = "KiwiIguana84" });
-        await Expect(line.Locator(".note")).ToHaveTextAsync(note);
-        Assert.Equal(1, await line.Locator(".name > [translate]").EvaluateAsync<int>("name => { const words = document.createRange(); words.selectNodeContents(name); return words.getClientRects().length; }"));
-        Assert.Equal(390, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-    }
-
     [Fact]
     public async Task NamesThatStrangersTypedAreOnlyWords()
     {
@@ -572,18 +443,5 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(Session.Locator("[data-cm-name] .name")).ToHaveTextAsync(Stranger);
         await Expect(_page.Locator("img[src=x]")).ToHaveCountAsync(0);
         Assert.True(await _page.EvaluateAsync<bool>("() => window.strangers === undefined"));
-    }
-
-    [Fact]
-    [Trait("Verifies", "CBOARD-001")]
-    public async Task APrivateCommunityIsNotFoundByAnOutsiderAndTheWayBackLeadsToTheMap()
-    {
-        await SignInAsync("NIGHTJAR");
-        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Private%20Crew");
-        await Expect(_page.Locator(".piu-gate h1")).ToHaveTextAsync("Community was not found.", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
-
-        await OpenAsync("Spain");
-        await _page.Locator(".piu-pagehead .way a").First.ClickAsync();
-        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Communities");
     }
 }

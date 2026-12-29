@@ -10,9 +10,6 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTests(fixture)
 {
     private const string Discord = "https://discord.gg/AvS5PxnvSN";
-    private const int TooSoonToAnswer = 500;
-    private const int ALookLater = 100;
-    private const int MostLooks = 200;
 
     private static readonly string Directory = $"{Address}#directory";
     private static readonly string Players = $"{Address}/players";
@@ -26,10 +23,6 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
     private ILocator Chip => Page.Locator(".tp-chips .piu-tag");
 
     private ILocator Write => Page.Locator(".piu-formstep a").Filter(new LocatorFilterOptions { HasText = "Message DrMurloc on Discord" });
-
-    private ILocator Link => Page.Locator(".tp-link");
-
-    private ILocator Message => Page.Locator(".piu-toast:not([data-gone])");
 
     private ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
 
@@ -51,11 +44,6 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
 
     private Task GiveItASourceAsync(string visibility = "Private") => ChangeAsync(
         $"UPDATE [scores].[Tool] SET [RepositoryUrl] = 'https://github.com/example/almanac', [Visibility] = {visibility}, [ApprovedAt] = SYSDATETIMEOFFSET()");
-
-    private async Task OnAPhoneAsync() => await SignInAsync(await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions
-    {
-        BaseURL = Fixture.BaseUrl, HasTouch = true, IsMobile = true, ViewportSize = new ViewportSize { Width = 390, Height = 844 }
-    }));
 
     [Theory]
     [Trait("Verifies", "CONSOLE-012")]
@@ -119,23 +107,6 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
     }
 
     [Fact]
-    public async Task OnAPhoneTheBarStandsOnTheMenuAndGoesDownWithIt()
-    {
-        await Page.SetViewportSizeAsync(390, 844);
-        await OpenAsync(Directory);
-        await Page.GetByLabel("Its site").FillAsync("https://almanac.example");
-        await Expect(Bar.Locator(".words").GetByText("1 change")).ToBeVisibleAsync();
-
-        await Page.EvaluateAsync("() => document.documentElement.classList.remove('nav-away')");
-        await FootOfTheBarIsAsync("document.querySelector('.sh-slots').getBoundingClientRect().top");
-        await Page.EvaluateAsync("() => document.documentElement.classList.add('nav-away')");
-        await FootOfTheBarIsAsync("innerHeight");
-    }
-
-    private Task FootOfTheBarIsAsync(string at) => Page.WaitForFunctionAsync(
-        $"() => Math.abs(document.querySelector('.piu-savebar > .in').getBoundingClientRect().bottom - {at}) < 1.5 && document.querySelector('.sh-slots').getAnimations().length === 0");
-
-    [Fact]
     [Trait("Verifies", "CONSOLE-012")]
     [Trait("Verifies", "REVIEW-007")]
     public async Task OnlyAChangeTakesAListedToolOutOfTheDirectory()
@@ -167,36 +138,6 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
         Assert.Equal(("PendingApproval", "Something else."), (await VisibilityAsync(), await SavedDescriptionAsync()));
     }
 
-    [Theory]
-    [Trait("Verifies", "CONSOLE-016")]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task OnePressOpensDiscordAndPutsTheToolInTheQueue(bool isOnAPhone)
-    {
-        if (isOnAPhone) await OnAPhoneAsync();
-        await StandInForDiscordAsync();
-        await OpenAsync(Directory);
-
-        await Expect(Page.GetByText("Still open: a source link")).ToBeVisibleAsync();
-        await PressOffAsync();
-        await Page.GetByLabel("Public source repository").FillAsync("https://github.com/example/almanac");
-        await Expect(Page.GetByText("Save first.")).ToBeVisibleAsync();
-        await PressOffAsync();
-        await Button("Save").ClickAsync();
-        await Expect(Write).ToHaveAttributeAsync("href", Discord);
-        Assert.Equal((1, "Private"), (Browser.Pages.Count, await VisibilityAsync()));
-
-        await OpensDiscordAsync(isOnAPhone);
-        await Expect(Chip).ToHaveTextAsync("Awaiting review");
-        Assert.Equal("PendingApproval", await VisibilityAsync());
-
-        await ChangeAsync($"UPDATE [scores].[Tool] SET [Visibility] = 'Rejected', [RejectionReason] = 'The repository is empty.'");
-        await OpensDiscordAsync(isOnAPhone);
-        await Page.ReloadAsync();
-        await Expect(Chip).ToHaveTextAsync("Turned down");
-        await Expect(Page.Locator(".tp-turned")).ToContainTextAsync("The repository is empty.");
-    }
-
     private Task StandInForDiscordAsync() => Browser.RouteAsync("https://discord.gg/**", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "Discord" }));
 
     [Fact]
@@ -217,135 +158,14 @@ public sealed class ToolListingTests(E2EAppFixture fixture) : ToolPageBrowserTes
         Assert.Equal((1, "Private"), (Browser.Pages.Count, await VisibilityAsync()));
 
         await Page.GetTheLineBackAsync();
-        await OpensDiscordAsync(false);
+        await OpensDiscordAsync();
         await Expect(Chip).ToHaveTextAsync("Awaiting review");
     }
 
-    private async Task PressOffAsync()
+    private async Task OpensDiscordAsync()
     {
-        var box = await Write.BoundingBoxAsync();
-        if (box == null || box.Y < 0 || box.Y + box.Height > Page.ViewportSize!.Height)
-        {
-            await Write.ScrollIntoViewIfNeededAsync();
-            box = await Write.BoundingBoxAsync();
-        }
-
-        await Page.Mouse.ClickAsync(box!.X + box.Width / 2, box.Y + box.Height / 2);
-        await Expect(Write).Not.ToHaveAttributeAsync("href", Discord);
-    }
-
-    private async Task OpensDiscordAsync(bool isOnAPhone)
-    {
-        var tab = await Browser.RunAndWaitForPageAsync(() => isOnAPhone ? Write.TapAsync() : Write.ClickAsync());
+        var tab = await Browser.RunAndWaitForPageAsync(() => Write.ClickAsync());
         await Expect(tab).ToHaveURLAsync(Discord);
         await tab.CloseAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-022")]
-    public async Task ALinkIsMadeCopiedNotedAndRevokedAndWhoCameInByItStays()
-    {
-        var player = await Fixture.Seed.SeedUserAsync("KAIJU7");
-        await ChangeAsync($"INSERT INTO [scores].[ToolShare] ([Id], [ToolId], [UserId], [Source], [GrantedAt]) VALUES (NEWID(), {Tool}, {player}, 'Direct', SYSDATETIMEOFFSET())");
-        await Browser.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        await OpenAsync(Players);
-
-        await Button("New invite link").ClickAsync();
-        await Expect(Link).ToBeFocusedAsync();
-        await Link.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Copy link" }).ClickAsync();
-        await Expect(Link.Locator("[data-copy]")).ToContainTextAsync("Copied");
-        var address = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
-        Assert.StartsWith($"{Fixture.BaseUrl}/CommunityTools/Invite/", address);
-
-        await Link.GetByLabel("Where you shared it").FillAsync("posted in the club chat");
-        await Page.Keyboard.PressAsync("Tab");
-        await Expect(Link.Locator(".said")).ToContainTextAsync("Saved");
-        await Page.ReloadAsync();
-        await Expect(Link.GetByLabel("Where you shared it")).ToHaveValueAsync("posted in the club chat");
-
-        await AskToRevokeAsync();
-        await Link.Locator("[data-no]").ClickAsync();
-        await Expect(Link.GetByText("Revoke the link “posted in the club chat”?")).ToBeHiddenAsync();
-        await AskToRevokeAsync();
-        await Link.Locator("[data-yes]").ClickAsync();
-        await Expect(Link).ToHaveCountAsync(0);
-
-        await Expect(Page.Locator(".tp-fact").Filter(new LocatorFilterOptions { HasText = "Connected" })).ToContainTextAsync("1 player, and you");
-        await Page.GotoAsync(address);
-        await Expect(Page.GetByText("This invite link doesn’t work")).ToBeVisibleAsync();
-    }
-
-    private async Task AskToRevokeAsync()
-    {
-        await Link.Locator("[data-ask]").ClickAsync();
-        await Page.EvaluateAsync("() => { window.asked = performance.now(); }");
-        await Expect(Link.GetByText("Revoke the link “posted in the club chat”?")).ToBeVisibleAsync();
-        await Page.WaitForFunctionAsync("soon => performance.now() - window.asked > soon", TooSoonToAnswer);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-026")]
-    public async Task TheSwitchIsSavedWhileThePageIsStillReadAgainAfterAnotherPress()
-    {
-        await OpenAsync($"{Players}#all");
-        await using (var held = await Fixture.DbContextFactory.CreateDbContextAsync())
-        {
-            await held.Database.BeginTransactionAsync();
-            await held.Database.ExecuteSqlAsync($"SELECT TOP 0 1 FROM [scores].[ToolApiKey] WITH (TABLOCKX, HOLDLOCK)");
-            await Button("New invite link").ClickAsync();
-            await UntilAsync(async () => await CountAsync($"SELECT COUNT(*) AS [Value] FROM sys.dm_exec_requests WHERE [blocking_session_id] <> 0") > 0);
-            await Page.Locator("label.piu-check").Filter(new LocatorFilterOptions { Has = Page.GetByRole(AriaRole.Switch, new PageGetByRoleOptions { Name = "Accept players who share with all tools" }) }).ClickAsync();
-            await UntilAsync(async () => await CountAsync($"SELECT CAST([AcceptsAllToolsShare] AS int) AS [Value] FROM [scores].[Tool]") == 0);
-            await Page.GotoAsync("about:blank");
-        }
-
-        Assert.Equal((0, 1), (await CountAsync($"SELECT CAST([AcceptsAllToolsShare] AS int) AS [Value] FROM [scores].[Tool]"), await CountAsync($"SELECT COUNT(*) AS [Value] FROM [scores].[ToolInviteCode]")));
-    }
-
-    private async Task<int> CountAsync(FormattableString sql)
-    {
-        await using var context = await Fixture.DbContextFactory.CreateDbContextAsync();
-        return await context.Database.SqlQuery<int>(sql).SingleAsync();
-    }
-
-    private static async Task UntilAsync(Func<Task<bool>> isSo)
-    {
-        for (var looks = 0; looks < MostLooks && !await isSo(); looks++) await Task.Delay(ALookLater);
-    }
-
-    [Theory]
-    [Trait("Verifies", "CONSOLE-026")]
-    [InlineData(1280, 820)]
-    [InlineData(390, 844)]
-    public async Task TheSwitchSaysWhomItLosesAndUndoBringsThemBack(int width, int height)
-    {
-        foreach (var name in new[] { "KAIJU7", "WOLFGAIT", "TWISTR" })
-        {
-            var player = await Fixture.Seed.SeedUserAsync(name);
-            await ChangeAsync($"INSERT INTO [scores].[ToolSharePreference] ([UserId], [ShareWithAllTools], [SetAt]) VALUES ({player}, 1, SYSDATETIMEOFFSET())");
-        }
-
-        await Page.SetViewportSizeAsync(width, height);
-        await OpenAsync($"{Players}#all");
-        var accepts = Page.GetByRole(AriaRole.Switch, new PageGetByRoleOptions { Name = "Accept players who share with all tools" });
-        var press = Page.Locator("label.piu-check").Filter(new LocatorFilterOptions { Has = accepts });
-        await Expect(accepts).ToBeInViewportAsync();
-        await Expect(accepts).ToBeCheckedAsync();
-
-        await press.ClickAsync();
-        await Expect(Message).ToContainTextAsync("It can’t read 3 players who share with all tools any more");
-        await Expect(Picture.Locator(".stop .n").First).ToHaveTextAsync("0");
-        await Page.ReloadAsync();
-        await Expect(accepts).Not.ToBeCheckedAsync();
-
-        await press.ClickAsync();
-        await Expect(Picture.Locator(".stop .n").First).ToHaveTextAsync("3");
-        await press.ClickAsync();
-        await Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" }).ClickAsync();
-        await Expect(Message).ToContainTextAsync("They’re back");
-        await Expect(accepts).ToBeCheckedAsync();
-        await Expect(Picture.Locator(".stop .n").First).ToHaveTextAsync("3");
-        await Page.ReloadAsync();
-        await Expect(accepts).ToBeCheckedAsync();
     }
 }

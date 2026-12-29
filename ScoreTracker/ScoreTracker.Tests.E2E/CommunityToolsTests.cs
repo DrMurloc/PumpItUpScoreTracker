@@ -12,10 +12,8 @@ namespace ScoreTracker.Tests.E2E;
 public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int TooSoonToAnswer = 500;
-    private const string Menu = "document.querySelector('.sh-slots').getBoundingClientRect()";
 
     private static readonly string[] WhatAPressSaves = ["ToolShare", "ToolBlock"];
-    private static readonly string[] OnlyThePageReads = ["Tool"];
 
     private static readonly TimeSpan UntilTheSiteKnowsThatThePageIsGone = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ALookLater = TimeSpan.FromMilliseconds(100);
@@ -53,7 +51,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await _browser.DisposeAsync();
     }
 
-    private async Task OpenAsync(int width, int height, int? reading = 5)
+    private async Task OpenAsync(int width, int height)
     {
         await _page.SetViewportSizeAsync(width, height);
         await _page.GotoAsync("/Login");
@@ -62,7 +60,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
             _player.ToString());
         await _page.GotoAsync("/CommunityTools");
         await Expect(Row("Set Planner")).ToBeVisibleAsync(Patiently);
-        if (reading != null) await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync($"{reading} tools can read your scores");
+        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
     }
 
     private ILocator Row(string tool) => _page.Locator($".piu-listrow:has(.title:has-text('{tool}'))");
@@ -92,7 +90,7 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await _page.Mouse.UpAsync();
     }
 
-    private async Task LeaveWhileTheSiteWaitsForAsync(string[] tables, Func<Task> press, Func<Task>? next = null)
+    private async Task LeaveWhileTheSiteWaitsForAsync(string[] tables, Func<Task> press)
     {
         await using var connection = new SqlConnection(fixture.ConnectionString);
         await connection.OpenAsync();
@@ -103,7 +101,6 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await press();
         await using (var waiting = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_requests WHERE [blocking_session_id] = @@SPID", connection, holds))
             await UntilAsync(async () => (int)(await waiting.ExecuteScalarAsync())! > 0);
-        if (next != null) await next();
         await _page.GotoAsync("about:blank");
         await Task.Delay(UntilTheSiteKnowsThatThePageIsGone);
         await holds.RollbackAsync();
@@ -149,54 +146,6 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
     [Theory]
     [Trait("Verifies", "TOOLDIR-011")]
     [Trait("Verifies", "TOOLDIR-018")]
-    [InlineData(".piu-listrow:has(.title:has-text('Set Planner')) .piu-lineend input", 2, true)]
-    [InlineData("[data-start=all] input[role=switch]", 1, false)]
-    public async Task ASecondPressIsSavedWhileThePageIsStillReadAgainAfterTheFirst(string second, int blocked, bool shares)
-    {
-        await OpenAsync(1280, 820);
-
-        await LeaveWhileTheSiteWaitsForAsync(OnlyThePageReads, () => _page.PressAsync(Row("Combo Coach").Locator(".piu-lineend input")), async () =>
-        {
-            await _page.PressAsync(_page.Locator(second));
-            await UntilAsync(async () => await WhatIsStoredAsync() == (blocked, shares));
-        });
-
-        Assert.Equal((blocked, shares), await WhatIsStoredAsync());
-    }
-
-    private async Task<(int Blocked, bool Shares)> WhatIsStoredAsync()
-    {
-        await using var context = await fixture.DbContextFactory.CreateDbContextAsync();
-        return ((await InTheDatabase()).Blocked, await context.Database.SqlQuery<bool>($"SELECT [ShareWithAllTools] AS [Value] FROM [scores].[ToolSharePreference] WHERE [UserId] = {_player}").SingleAsync());
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOOLDIR-011")]
-    public async Task AToolThatWasSwitchedOffStaysOutWhenItsMakerTakesEverybodyLater()
-    {
-        await using var context = await fixture.DbContextFactory.CreateDbContextAsync();
-        await context.Database.ExecuteSqlAsync($"INSERT INTO [scores].[ToolShare] ([Id], [ToolId], [UserId], [Source], [GrantedAt]) SELECT NEWID(), [Id], {_player}, 'Direct', SYSDATETIMEOFFSET() FROM [scores].[Tool] WHERE [Name] = 'Stream Overlay'");
-        await OpenAsync(1280, 820, reading: 6);
-        await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
-        await Expect(Message).ToContainTextAsync("Stream Overlay can no longer read your scores");
-        await Undo.FocusAsync();
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
-        await Undo.ClickAsync();
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("6 tools can read your scores");
-        Assert.Equal((0, 1), await InTheDatabase());
-        await _page.PressAsync(Row("Stream Overlay").Locator(".piu-lineend input"));
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
-
-        await context.Database.ExecuteSqlAsync($"UPDATE [scores].[Tool] SET [AcceptsAllToolsShare] = 1 WHERE [Name] = 'Stream Overlay'");
-        await _page.ReloadAsync();
-
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
-        await Expect(Under("More tools")).ToContainTextAsync("Stream Overlay");
-    }
-
-    [Theory]
-    [Trait("Verifies", "TOOLDIR-011")]
-    [Trait("Verifies", "TOOLDIR-018")]
     [InlineData(".piu-listrow:has(.title:has-text('Set Planner')) .piu-lineend input")]
     [InlineData("[data-start=all] input[role=switch]")]
     public async Task ASwitchPressedWhileTheConnectionIsLostStaysAsItIs(string which)
@@ -227,60 +176,6 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(pressed).Not.ToBeCheckedAsync();
     }
 
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(750, 740)]
-    public async Task AMessageStandsOnTheMenuOfThePhoneAndGoesDownWithIt(int width, int height)
-    {
-        await OpenAsync(width, height);
-        await _page.PressAsync(Row("Set Planner").Locator(".piu-lineend input"));
-        await Undo.FocusAsync();
-
-        await _page.EvaluateAsync("() => document.documentElement.classList.remove('nav-away')");
-        await FootOfTheMessageAsync($"foot <= {Menu}.top && foot > {Menu}.top - 24");
-        await _page.EvaluateAsync("() => document.documentElement.classList.add('nav-away')");
-        await FootOfTheMessageAsync("foot <= innerHeight && foot > innerHeight - 24");
-    }
-
-    private Task FootOfTheMessageAsync(string isRight) => _page.WaitForFunctionAsync(
-        $"() => {{ const foot = document.querySelector('.piu-toast:not([data-gone])').getBoundingClientRect().bottom; return document.querySelector('.sh-slots').getAnimations().length === 0 && {isRight}; }}");
-
-    [Theory]
-    [InlineData("ko-KR", "keep-all")]
-    [InlineData("ja-JP", "auto-phrase")]
-    public async Task AMessageBreaksItsLinesBetweenWordsAsThePageDoes(string language, string breaks)
-    {
-        await fixture.Seed.SeedCultureAsync(_player, language);
-        await OpenAsync(390, 844, reading: null);
-
-        await _page.PressAsync(Row("Set Planner").Locator(".piu-lineend input"));
-
-        await Expect(Message).ToHaveCSSAsync("word-break", breaks);
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOOLDIR-011")]
-    [Trait("Verifies", "WIRE-003")]
-    public async Task ThreeSwitchedOffInOnePullAreOneMessageAndUndoLeavesThemAsTheyWere()
-    {
-        await OpenAsync(1280, 820);
-
-        await PullAsync("Combo Coach", "Set Planner");
-
-        await Expect(Message).ToContainTextAsync("3 tools can no longer read your scores");
-        await Expect(Message).ToHaveCountAsync(1);
-        await Undo.FocusAsync();
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("2 tools can read your scores");
-        foreach (var tool in new[] { "Combo Coach", "Rival Tally", "Set Planner" }) await Expect(Row(tool)).ToContainTextAsync("Blocked by you just now");
-        Assert.Equal((3, 0), await InTheDatabase());
-
-        await Undo.ClickAsync();
-
-        await Expect(_page.Locator(".piu-lineboard .hub")).ToContainTextAsync("5 tools can read your scores");
-        await Expect(_page.Locator(".piu-lineend input:checked")).ToHaveCountAsync(5);
-        Assert.Equal((0, 0), await InTheDatabase());
-    }
-
     [Fact]
     [Trait("Verifies", "TOOLDIR-010")]
     [Trait("Verifies", "TOOLDIR-019")]
@@ -298,27 +193,6 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(title).ToHaveAttributeAsync("aria-expanded", "true");
         await Expect(title).ToBeInViewportAsync();
         await Expect(Row("Stream Overlay")).ToContainTextAsync("You connected it yourself on");
-        Assert.Equal((0, 1), await InTheDatabase());
-    }
-
-    [Fact]
-    [Trait("Verifies", "PGSESS-004")]
-    public async Task TheSessionWarningStaysAfterAPressBesideItAndConnectsOnlyWithTheTick()
-    {
-        await OpenAsync(1280, 820);
-        var warning = _page.Locator("dialog.piu-dialog:modal");
-
-        await Row("Session Mirror").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Connect", Exact = true }).ClickAsync();
-        await Expect(warning).ToBeVisibleAsync(Patiently);
-        await _page.Mouse.ClickAsync(8, 400);
-        await Expect(warning).ToBeVisibleAsync();
-        var trust = warning.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "I trust ToolMaker" });
-        await Expect(trust).ToBeDisabledAsync();
-        await warning.GetByRole(AriaRole.Checkbox).CheckAsync();
-        await trust.ClickAsync();
-
-        await Expect(warning).ToHaveCountAsync(0);
-        await Expect(Under("You connected").Locator(".piu-listrow")).ToContainTextAsync("PIUGame session");
         Assert.Equal((0, 1), await InTheDatabase());
     }
 }

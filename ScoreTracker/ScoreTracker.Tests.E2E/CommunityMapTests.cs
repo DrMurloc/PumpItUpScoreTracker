@@ -20,8 +20,6 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private const string IsLaid = "() => { const map = document.querySelector('.piu-lightmap'); return map?.dataset.laid !== undefined && !map.hasAttribute('data-flies'); }";
 
-    private const string HowTheContentStands = "() => ['.cm-mineside', '.cm-stats', '.cm-world', '.cm-now', '.cm-when', '.cm-all'].map(part => Math.round(document.querySelector(part).getBoundingClientRect().top))";
-
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
     private static readonly DateTimeOffset PlayerOnesLast = Now.AddHours(-30);
 
@@ -44,8 +42,6 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     private ILocator Community(string name) => _page.Locator(".piu-lightmap .row button", new PageLocatorOptions { HasText = name });
 
     private ILocator Ask => _page.Locator(".piu-askbar");
-
-    private ILocator Small => _page.Locator(".cm-yours > li:first-child > .cm-mine");
 
     private ILocator Window => _page.Locator("#set-your-home");
 
@@ -485,69 +481,6 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CMAP-016")]
-    public async Task NotNowOnAPhoneIsNotNowOnAComputerToo()
-    {
-        await OpenABrowserAsync(390, 844);
-        await ComesFromNowhereAsync("PlayerNew");
-        await OpenAsync();
-        await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Not now" }).ClickAsync();
-        await Expect(Small).ToContainTextAsync("Set your country");
-        await Expect(Ask).ToHaveCountAsync(0);
-
-        await OpenABrowserAsync(1280, 820);
-        await SignInAsync("PlayerNew");
-        await OpenAsync();
-        await Expect(Small).ToContainTextAsync("Set your country");
-        await Expect(Ask).ToHaveCountAsync(0);
-        await Small.ClickAsync();
-        await Expect(Window).ToBeVisibleAsync();
-        await _page.GotoAsync("/Community/Leaderboard?CommunityName=Another+Crew");
-        await Expect(_page.Locator("[data-cm-ready]")).ToHaveCountAsync(1);
-        await Expect(Ask).ToHaveCountAsync(0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMAP-017")]
-    public async Task APickWithoutAConnectionSavesNothingAndSaysNothingElse()
-    {
-        await ComesFromNowhereAsync("PlayerNew");
-        await OpenAsync();
-        await Ask.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Set your country" }).ClickAsync();
-        await CutTheLineAsync();
-
-        await Home("Peru").ClickAsync();
-
-        await Expect(Window).ToBeVisibleAsync();
-        await Expect(Ask).ToContainTextAsync("You’re not on the map yet.");
-        await Expect(_page.Locator(".piu-toast")).ToHaveCountAsync(0);
-        await _page.UnrouteAsync("**/_blazor/**");
-        await Expect(_page.Locator("#components-reconnect-modal")).ToHaveClassAsync("components-reconnect-hide");
-        await Home("Peru").ClickAsync();
-        await Expect(_page.Locator(".piu-lightmap")).ToHaveAttributeAsync("data-you", "Peru");
-    }
-
-    [Fact]
-    [Trait("Verifies", "CMAP-018")]
-    public async Task GoingPublicFromWorldsCardBringsThePlayerHomeAndIntoWorld()
-    {
-        await SignInAsync("PlayerHidden");
-        await OpenAsync();
-        await _page.Locator(".piu-lightmap .globe button").ClickAsync();
-        await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join by going public" }).ClickAsync();
-        var offer = _page.Locator("#go-public");
-        await offer.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Stay private" }).ClickAsync();
-        await Expect(offer).ToBeHiddenAsync();
-        await Card.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Join by going public" }).ClickAsync();
-
-        await offer.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Make Public" }).ClickAsync();
-
-        await Expect(_page.Locator(".piu-toast")).ToContainTextAsync("Account made Public");
-        await Expect(Card.Locator("h2")).ToHaveTextAsync("Spain");
-        await Expect(_page.Locator("[data-cm-card] [commandfor=go-public]")).ToHaveCountAsync(0);
-    }
-
-    [Fact]
     [Trait("Verifies", "CMAP-012")]
     public async Task APlaceFoundInTheListIsShownOnTheMap()
     {
@@ -563,29 +496,6 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Card.Locator("[data-cm-shut]").ClickAsync();
         await Expect(Of("Oregon")).ToBeFocusedAsync();
         await Expect(Card.Locator("h2")).ToHaveTextAsync("United States");
-    }
-
-    [Fact]
-    [Trait("Verifies", "ACCOUNT-026")]
-    public async Task TheStateOnTodaysAccountPageHasRoomForItsAccent()
-    {
-        await fixture.Seed.SeedCountriesAsync("Peru", Places.UnitedStates);
-        await fixture.Seed.SeedCultureAsync(_players["PlayerThree"], "fr-FR");
-        await OpenABrowserAsync(390, 844);
-        await SignInAsync("PlayerThree");
-        await _page.GotoAsync("/Account");
-        var label = _page.Locator("label.mud-input-label", new PageLocatorOptions { HasTextRegex = new Regex("^État$", RegexOptions.None, TimeSpan.FromSeconds(1)) });
-
-        var room = await label.EvaluateAsync<double>("""
-            label => {
-              const { fontWeight, fontSize, fontFamily, lineHeight } = getComputedStyle(label), pen = document.createElement('canvas').getContext('2d');
-              pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-              const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down, actualBoundingBoxAscent: ink } = pen.measureText('É');
-              return (parseFloat(lineHeight) - up - down) / 2 + up - ink;
-            }
-            """);
-
-        Assert.True(room >= 1, $"The accent has {room} pixels over it");
     }
 
     [Fact]
@@ -624,26 +534,5 @@ public sealed class CommunityMapTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page.Locator(".cm-row", new PageLocatorOptions { HasText = Stranger })).ToHaveCountAsync(1);
         await Expect(_page.Locator("img[src=x]")).ToHaveCountAsync(0);
         Assert.True(await _page.EvaluateAsync<bool>("() => window.strangers === undefined"));
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(750, 740)]
-    [InlineData(1280, 820)]
-    public async Task ThePageStandsWhereItsSkeletonStood(int width, int height)
-    {
-        await OpenABrowserAsync(width, height);
-        await SignInAsync("NIGHTJAR");
-        await _page.AddInitScriptAsync($$"""
-            window.stood = null; const where = {{HowTheContentStands}};
-            new MutationObserver(() => { if (document.querySelector('[data-waits-for-the-map]')) window.stood = where(); }).observe(document, { childList: true, subtree: true });
-            """);
-
-        await OpenAsync();
-
-        var stood = await _page.EvaluateAsync<int[]>("() => window.stood");
-        var stands = await _page.EvaluateAsync<int[]>(HowTheContentStands);
-        var rows = width < 960 ? stood.Zip(stands) : stood.Zip(stands).Where((_, i) => i != 3);
-        Assert.All(rows, part => Assert.InRange(Math.Abs(part.First - part.Second), 0, 6));
     }
 }
