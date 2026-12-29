@@ -459,10 +459,12 @@ else if (_at.View is TournamentView.Drawing or TournamentView.Setting)
     {
         var read = ++_reads;
         var own = !MayManage ? [] : (await Mediator.Send(new GetRandomSettingsQuery())).Where(preset => preset.Mix == _mix && preset.Plan != null).OrderBy(preset => preset.SettingsName.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
-        var kept = (await Mediator.Send(new GetTournamentRandomSettingsQuery(TournamentId))).ToArray();
+        var kept = (await Mediator.Send(new GetTournamentRandomSettingsQuery(TournamentId))).Take(SavedRandomizerSettings.MostOfATournament).ToArray();
         var (presets, words) = (new List<TournamentPreset>(), new Dictionary<MixEnum, (FilterReadings Readings, DrawWords Words)>());
         foreach (var preset in kept)
         {
+            await Task.Yield();
+            if (_isGone) return;
             if (!words.TryGetValue(preset.Mix, out var said))
             {
                 var filters = new PqlWords(L, preset.Mix);

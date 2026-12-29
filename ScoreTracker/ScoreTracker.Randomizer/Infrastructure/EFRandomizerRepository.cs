@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -116,6 +117,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             {
                 if (Named(presets, name) != null) return false;
 
+                MakeSureThereIsRoom(presets);
                 all.Add(APreset(tournamentId, name, mix, plan == null ? PlanJson.OfANameThatWaits : PlanJson.Write(plan)));
                 return true;
             }, cancellationToken);
@@ -128,6 +130,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
             {
                 if (Named(presets, name) is not { } there)
                 {
+                    MakeSureThereIsRoom(presets);
                     all.Add(APreset(tournamentId, name, mix, PlanJson.Write(plan)));
                     return false;
                 }
@@ -225,6 +228,13 @@ namespace ScoreTracker.Randomizer.Infrastructure
             return presets.FirstOrDefault(preset => name == preset.Name);
         }
 
+        private static void MakeSureThereIsRoom(IReadOnlyCollection<TournamentRandomSettingsEntity> presets)
+        {
+            if (presets.Count >= SavedRandomizerSettings.MostOfATournament)
+                throw new RandomizerException(
+                    $"A tournament has {SavedRandomizerSettings.MostOfATournament} presets at most.");
+        }
+
         private static TournamentRandomSettingsEntity APreset(Guid tournamentId, Name name, MixEnum mix, string plan)
         {
             return new TournamentRandomSettingsEntity
@@ -247,10 +257,13 @@ namespace ScoreTracker.Randomizer.Infrastructure
         {
             if ((await Named(database, userId, name, cancellationToken)).FirstOrDefault(preset => IsOn(preset, mix)) is
                 { } there) return (there, true);
+            if (await database.Set<UserRandomSettingsEntity>().CountAsync(preset => preset.UserId == userId,
+                    cancellationToken) >= SavedRandomizerSettings.MostOfAPlayer)
+                throw new RandomizerException($"A player has {SavedRandomizerSettings.MostOfAPlayer} presets at most.");
 
-            var preset = new UserRandomSettingsEntity { UserId = userId, Name = name.ToString(), Mix = mix.ToString() };
-            database.Set<UserRandomSettingsEntity>().Add(preset);
-            return (preset, false);
+            var added = new UserRandomSettingsEntity { UserId = userId, Name = name.ToString(), Mix = mix.ToString() };
+            database.Set<UserRandomSettingsEntity>().Add(added);
+            return (added, false);
         }
 
         private static bool IsOn(UserRandomSettingsEntity preset, MixEnum mix)

@@ -7,6 +7,7 @@ using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
+using ScoreTracker.Randomizer.Contracts.Queries;
 using ScoreTracker.Randomizer.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -338,6 +339,48 @@ public sealed class TournamentSetupTests : TournamentTestBase
         page.WaitForAssertion(() => Assert.Equal("No matches yet", page.Find(".rz-none").TextContent));
         Assert.Empty(page.FindAll(".rz-first, .rz[data-made], [commandfor=rz-new]"));
         Assert.Equal("level = S20", Rounds.Single().Plan!.Buckets.Single().Filter);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TDRAW-006")]
+    [Trait("Verifies", "TDRAW-016")]
+    public async Task APresetTooManyIsRefusedAndWhatIsReadIsNeverMoreThanThirty()
+    {
+        Holds(TournamentRole.TournamentOrganizer);
+        Rounds.AddRange(Enumerable.Range(1, 40).Select(number => ARound($"Round {number}", "level = S20", 5)));
+        var page = Open();
+        Assert.Equal(30, page.FindAll(".rz-their .piu-listrow").Count);
+        Refusal = new RandomizerException("A tournament has 30 presets at most.");
+
+        await TypeAsync(page, "One more");
+
+        Assert.Equal(["A tournament has 30 presets at most."], Said);
+        Assert.Equal(40, Rounds.Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TDRAW-006")]
+    public async Task APageThatIsGoneWorksNoFurtherPresetOut()
+    {
+        Rounds.AddRange(Enumerable.Range(1, 20).Select(number => ARound($"Round {number}", $"level = S20 and noteCount <> {number}", 5)));
+        var (asked, isGone) = (0, new TaskCompletionSource());
+        Mediator.Setup(m => m.Send(It.IsAny<GetNextDealQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() =>
+        {
+            if (++asked == 2)
+                SynchronizationContext.Current!.Post(_ =>
+                {
+                    DisposeComponents();
+                    isGone.SetResult();
+                }, null);
+            return new NextDeal([], true, []);
+        });
+        Address($"/Tournament/{Tournament}");
+
+        RenderComponent<TheTournament>(p => p.Add(t => t.TournamentId, Tournament).Add(t => t.Name, "Bumble Bee Brawl"));
+
+        await isGone.Task.WaitAsync(TimeSpan.FromSeconds(20));
+        await Renderer.Dispatcher.InvokeAsync(() => { });
+        Assert.Equal(2, asked);
     }
 
     [Theory]

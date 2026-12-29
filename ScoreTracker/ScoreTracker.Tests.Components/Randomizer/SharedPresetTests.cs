@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
@@ -54,6 +55,23 @@ public sealed class SharedPresetTests : RandomizerTestBase
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Save to my settings").ClickAsync(new MouseEventArgs());
 
         Assert.Equal("<b>Bracket</b> Warmup Saved!", JSInterop.Messages().Single().Words);
+        Assert.EndsWith("/ChartRandomizer", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-002")]
+    [Trait("Verifies", "PRESET-009")]
+    public async Task ACopyTooManyIsRefusedOnThePageAndTheButtonStillWorks()
+    {
+        SignIn();
+        Mediator.SetupSequence(m => m.Send(new CopyPresetCommand(_link), It.IsAny<CancellationToken>())).ThrowsAsync(new RandomizerException("A player has 100 presets at most.")).ReturnsAsync(true);
+        var page = Open();
+        Task SaveAsync() => page.FindAll("button").Single(button => button.TextContent.Trim() == "Save to my settings").ClickAsync(new MouseEventArgs());
+
+        await SaveAsync();
+        Assert.Equal("A player has 100 presets at most.", JSInterop.Messages().Single().Words);
+        await SaveAsync();
+
         Assert.EndsWith("/ChartRandomizer", Services.GetRequiredService<NavigationManager>().Uri);
     }
 

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Moq;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Randomizer.Contracts;
@@ -49,6 +50,30 @@ public sealed class EFTournamentPresetTests : IAsyncLifetime
         var row = await database.Set<TournamentRandomSettingsEntity>().SingleAsync(preset => preset.Name == "Pools");
         Assert.Equal("{}", row.Json);
         Assert.Equal(0, JsonDocument.Parse(row.Plan!).RootElement.GetProperty("Buckets").GetArrayLength());
+    }
+
+    [Fact]
+    [Trait("Verifies", "TDRAW-006")]
+    [Trait("Verifies", "TDRAW-016")]
+    public async Task ATournamentWithThirtyPresetsTakesNoOtherAndKeepsThemAll()
+    {
+        for (var number = 1; number <= 30; number++) await _presets.AddTournamentPreset(_tournament, $"Round {number}", MixEnum.Phoenix2, null, default);
+
+        var refusals = new[]
+        {
+            await Assert.ThrowsAsync<RandomizerException>(() => _presets.AddTournamentPreset(_tournament, "Round 31", MixEnum.Phoenix2, Five, default)),
+            await Assert.ThrowsAsync<RandomizerException>(() => _presets.SaveTournamentPreset(_tournament, "Round 31", Five, MixEnum.Phoenix2, default))
+        };
+        await _presets.AddTournamentPreset(_tournament, "round 30", MixEnum.Phoenix2, null, default);
+        Assert.True(await _presets.SaveTournamentPreset(_tournament, "ROUND 30", Seven, MixEnum.Phoenix2, default));
+
+        Assert.All(refusals, refusal => Assert.Equal("A tournament has 30 presets at most.", refusal.Message));
+        var kept = await Read();
+        Assert.Equal((30, "Round 30 Phoenix2 7 level = S21"), (kept.Length, kept[^1]));
+        await _presets.AddTournamentPreset(Guid.NewGuid(), "Round 31", MixEnum.Phoenix2, null, default);
+        await _presets.DeleteTournamentSettings(_tournament, "Round 1", default);
+        await _presets.AddTournamentPreset(_tournament, "Round 31", MixEnum.Phoenix2, null, default);
+        Assert.Equal("Round 31 Phoenix2 waits", (await Read())[^1]);
     }
 
     [Fact]

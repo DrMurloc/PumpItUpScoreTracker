@@ -322,9 +322,10 @@ under it: the tournament's, or the large match's, with that name over the window
 ### Requirement: TDRAW-006 The tournament's presets
 A tournament's presets MUST be its own. Each MUST have a name no other of them has, letter case ignored, and, once its
 draw is set, a plan (see DRAWPLAN-001) and the mix it was set on, and its row MUST say what it draws as PRESET-003
-does, and its mix where that is not the one in view. A Head TO, a TO and the maintainer MUST find them under Presets,
-in the order they were added but the usual rounds in the order they are played, and MUST be able to change them as the
-table says. A match that is drawn MUST keep its cards and its own draw, whatever becomes of its preset.
+does, and its mix where that is not the one in view. There MUST be at most 30 of them (see TDRAW-016). A Head TO, a TO
+and the maintainer MUST find them under Presets, in the order they were added but the usual rounds in the order they
+are played, and MUST be able to change them as the table says. A match that is drawn MUST keep its cards and its own
+draw, whatever becomes of its preset.
 
 | What they do | What happens |
 |---|---|
@@ -422,6 +423,7 @@ take the staff's buttons away with it.
 | The person is not a Head TO, a TO or the maintainer, for Delete match | "User is not authorized to delete this tournament's matches." |
 | The person is not a Head TO, a TO or the maintainer, for a change to a preset | "User is not authorized to manage this tournament's randomizer settings." |
 | The match no longer exists | "This draw no longer exists." |
+| The tournament has 30 presets, and this would be one more | "A tournament has 30 presets at most." |
 
 #### Scenario: a role removed mid-event
 - **GIVEN** PlayerFive's Assistant role on Bumble Bee Brawl was removed while their phone had its page open

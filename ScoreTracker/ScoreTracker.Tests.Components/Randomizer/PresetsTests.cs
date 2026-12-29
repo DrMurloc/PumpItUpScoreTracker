@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Moq;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
@@ -206,6 +207,18 @@ public sealed class PresetsTests : RandomizerTestBase
         await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
 
         page.WaitForAssertion(() => Assert.Equal("Saved as preset: Finals", JSInterop.Messages().Last().Words));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESET-002")]
+    public async Task APlayerWithAsManyPresetsAsThereCanBeReadsWhyNoneIsAdded()
+    {
+        var page = await PageOfAsync("3 level between S20-S22");
+        Mediator.Setup(m => m.Send(It.IsAny<SavePresetCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new RandomizerException("A player has 100 presets at most."));
+
+        await SaveAsync(page, "Finals");
+
+        Assert.Equal("A player has 100 presets at most.", JSInterop.Messages().Last().Words);
     }
 
     private void AddPreset(string name, MixEnum mix, params string[] buckets) => AddPreset(name, mix, DrawPlan.From(buckets.Select((bucket, i) =>

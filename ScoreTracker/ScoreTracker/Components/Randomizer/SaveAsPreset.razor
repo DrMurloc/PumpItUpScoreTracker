@@ -1,3 +1,4 @@
+@using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Randomizer.Contracts.Commands
 @inject IMediator Mediator
 @inject Toasts Toasts
@@ -65,6 +66,10 @@
         {
             var wasThere = await Mediator.Send(new SavePresetCommand(name, plan, Mix));
             Toasts.Say(L[wasThere ? "The preset {0} is this draw now" : "Saved as preset: {0}", name]);
+        }
+        catch (RandomizerException refusal)
+        {
+            Toasts.Fail(refusal.Message);
         }
         catch (Exception problem)
         {
