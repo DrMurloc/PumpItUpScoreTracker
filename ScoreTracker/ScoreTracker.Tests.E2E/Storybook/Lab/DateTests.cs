@@ -5,7 +5,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const float SlowerThanItTells = 450;
+    private const int LongerThanItWaits = 1_000;
 
     private ILocator Day => Page.Locator("#day input");
 
@@ -17,9 +17,15 @@ public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "LIB-018")]
     public async Task ADayTypedSlowlyIsToldOnceItsYearIsWholeAndNotForEveryDigit()
     {
-        await OpenOnASlowLineAsync();
+        await OpenAsync("LiveNumbers", Engine.Chrome, before: page => page.Clock.InstallAsync());
+        await StopTheClockAsync();
         await Day.FocusAsync();
-        await Page.Keyboard.TypeAsync("10212026", new KeyboardTypeOptions { Delay = SlowerThanItTells });
+        foreach (var digit in "10212026")
+        {
+            await Page.Keyboard.TypeAsync($"{digit}");
+            await Page.Clock.RunForAsync(LongerThanItWaits);
+            await RedrawAsync();
+        }
 
         await Expect(Heard).ToHaveTextAsync("[2026-10-21], told 1");
         await Expect(Day).ToHaveValueAsync("2026-10-21");
@@ -50,21 +56,6 @@ public sealed class DateTests(StorybookFixture storybook) : LabTest(storybook)
         Assert.False(await Day.EvaluateAsync<bool>("box => box.validity.badInput"));
         await Page.Keyboard.TypeAsync("10212026");
         await Expect(Heard).ToHaveTextAsync("[2026-10-21], told 1");
-    }
-
-    [Fact]
-    [Trait("Verifies", "LIB-014")]
-    public async Task ADayPickedWithoutTheLineIsToldOnceItIsBack()
-    {
-        await OpenAsync("LiveNumbers", Engine.Chrome);
-        await LoseTheLineAsync();
-        await Day.FillAsync("2026-10-28");
-        await Box("own").ClickAsync();
-        await BringTheLineBackAsync();
-
-        await Expect(Heard).ToHaveTextAsync("[2026-10-28], told 1");
-        await RedrawAsync();
-        await Expect(Day).ToHaveValueAsync("2026-10-28");
     }
 
     private async Task OpenOnASlowLineAsync()

@@ -8,13 +8,16 @@ public sealed class Boxes : LabPart
 {
     public const string Kept = "a secret the page had";
 
-    private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret", "comment"];
+    private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret"];
 
     private readonly Dictionary<string, string> _texts = Names.ToDictionary(name => name, _ => "");
     private int _told;
     private int _entered;
     private int _came;
+    private int? _cards = 7;
+    private DateOnly? _day;
     private string _sent = "";
+    private string _looked = "";
     private bool _asks;
     private bool _accepted;
     private string? _refused;
@@ -26,6 +29,7 @@ public sealed class Boxes : LabPart
     {
         builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Drawn, Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)), Draw.Box("p id=came", Draw.Words($"{_came} letters came")),
             Draw.Box("p id=login-is", Draw.Words($"{_login.Username}, {_login.Password.Length} letters, {(_login.Remember ? "remembered" : "forgotten")}, entered {_entered}{(_asks ? ", asks" : "")}")),
+            Draw.Box("p id=page-cards", Draw.Words($"[{_cards}]")), Draw.Box("p id=page-day", Draw.Words($"[{_day:yyyy-MM-dd}]")), Draw.Box("p id=page-finder", Draw.Words($"[{_looked}]")),
             .. Names.Where(name => name != "secret").Select(name => Draw.Box($"p id=page-{name}", Draw.Words($"[{_texts[name]}]")))])));
         builder.AddContent(1, Typing("song", text => { _told++; _texts["song"] = text; }, ("InputType", TextType.Search)));
         builder.AddContent(2, Typing("slow", async text => { await AnswerAsync(); _texts["slow"] = text; }));
@@ -57,14 +61,18 @@ public sealed class Boxes : LabPart
             Import();
             return Task.CompletedTask;
         }));
-        builder.AddContent(15, Draw.Part<Button>(("Opens", "asks"), ("id", "open-asks"), ("ChildContent", Draw.Words("Comment"))));
-        builder.AddContent(16, Draw.Part<Dialog>(("Id", "asks"), ("Title", "Comment"), ("Closes", CloseRule.AskFirst), ("ChildContent", Draw.All(Typing("comment", text => _texts["comment"] = text, ("Lines", 3), ("data-focus", ""))))));
-        builder.AddContent(17, Press("another-chart", "Another chart", () =>
-        {
-            _texts["comment"] = "the other chart's";
-            return Task.CompletedTask;
-        }));
+        builder.AddContent(15, Draw.Part<NumberField<int>>(("Label", "Cards"), ("id", "cards"), ("Min", 1), ("Max", 30), ("Buttons", true), ("Value", _cards), ("ValueChanged", EventCallback.Factory.Create<int?>(this, cards => _cards = cards))));
+        builder.AddContent(16, Draw.Part<DateField>(("Label", "Day"), ("id", "day"), ("Value", _day), ("ValueChanged", EventCallback.Factory.Create<DateOnly?>(this, day => _day = day))));
+        builder.AddContent(17, Draw.Part<SearchPicker<string>>(("Label", "Finder"), ("id", "finder"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)FindAsync)));
         builder.AddMarkupContent(18, """<p><input id="own" aria-label="A box of the page" /></p>""");
+    }
+
+    private async Task<IReadOnlyList<Found<string>>> FindAsync(string words, CancellationToken stop)
+    {
+        await AnswerAsync();
+        _looked = words;
+        StateHasChanged();
+        return [new Found<string>(words, FoundKind.Plain, words)];
     }
 
     private void Hear(PiuLogin login)

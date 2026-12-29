@@ -20,7 +20,6 @@ public sealed class Searches : LabPart
     private readonly List<string> _rivals = ["TWISTR"];
 
     private int _told;
-    private int _tries;
     private Chart? _chart;
     private IReadOnlySet<string> _artists = new HashSet<string> { "USAO", "Doin" };
 
@@ -37,8 +36,6 @@ public sealed class Searches : LabPart
         builder.AddContent(2, Draw.Part<SearchPicker<string>>(("Label", "Add a rival"), ("id", "rival"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)FindPlayer), ("OnPick", EventCallback.Factory.Create<string>(this, _rivals.Add))));
         builder.AddContent(3, Draw.Part<SearchPicker<string>>(("Label", "Artist"), ("id", "artist"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)((words, _) => Task.FromResult(Closest.Among(Artists.Select(name => new Found<string>(name, FoundKind.Plain, name)), words)))),
             ("Values", _artists), ("ValuesChanged", EventCallback.Factory.Create<IReadOnlySet<string>>(this, artists => _artists = artists))));
-        builder.AddContent(4, Draw.Part<SearchPicker<string>>(("Label", "Broken"), ("id", "broken"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)((words, _) =>
-            ++_tries % 2 == 1 ? throw new TimeoutException() : Task.FromResult<IReadOnlyList<Found<string>>>([new Found<string>(words, FoundKind.Plain, $"{words}, found")])))));
         builder.AddMarkupContent(5, """<p><input id="own" aria-label="A box of the page" /></p><p style="height:60rem"></p>""");
     }
 

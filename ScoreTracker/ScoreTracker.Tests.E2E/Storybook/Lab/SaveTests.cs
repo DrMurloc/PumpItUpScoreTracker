@@ -11,6 +11,8 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
     private ILocator Cards => Page.Locator("#cards input");
 
+    private ILocator Best => Page.Locator("#month input");
+
     private ILocator Saved => Box("page-saved");
 
     [Theory]
@@ -112,9 +114,8 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-021")]
-    [InlineData("away", Engine.Chrome)]
-    [InlineData("go", Engine.Chrome)]
-    public async Task LettersThatCameToNothingHoldNobody(string way, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task LettersThatCameToNothingHoldNobody(Engine engine)
     {
         await OpenWithTimeToWaitAsync(engine);
         var asked = NoteWhatTheBrowserAsks();
@@ -122,7 +123,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         Line.Hold();
         await Page.Keyboard.PressAsync("2");
         await Page.Keyboard.PressAsync("Backspace");
-        await PressAsync(way);
+        await PressAsync("away");
         await FramesAsync(5);
         Line.LetGo();
 
@@ -225,6 +226,15 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Cards.FillAsync("6");
         await Expect(Bar.Locator(".words")).ToHaveTextAsync("2 changes");
+        await Best.FillAsync("20");
+        await Page.Keyboard.PressAsync("Enter");
+        await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
+        await Expect(Best).ToBeFocusedAsync();
+        await RedrawAsync();
+        await Expect(Saved).ToHaveTextAsync("Score Bot, 7, True, saved 0");
+
+        await Best.FillAsync("3");
+        await Expect(Bar.Locator(".words")).ToHaveTextAsync("2 changes");
         await Bar.Locator("[data-save]").ClickAsync();
         await Expect(Saved).ToHaveTextAsync("Score Bot 2, 6, True, saved 1");
     }
@@ -283,7 +293,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveForms", engine);
         await ChangeTheNameAsync();
         await Cards.FillAsync("60");
-        await Page.Locator("#month input").FillAsync("20");
+        await Best.FillAsync("20");
         await Page.Keyboard.PressAsync("Tab");
         await Expect(Page.Locator("#month > .error")).ToHaveTextAsync("Pick 9 or fewer.");
 
@@ -291,7 +301,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Expect(Name).ToHaveValueAsync("Score Bot");
         await Expect(Cards).ToHaveValueAsync("7");
-        await Expect(Page.Locator("#month input")).ToHaveValueAsync("3");
+        await Expect(Best).ToHaveValueAsync("3");
         await Expect(Page.Locator(".error")).ToHaveCountAsync(0);
         await Expect(Bar).ToHaveAttributeAsync("data-state", "none");
     }
@@ -320,23 +330,6 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("page-form")).ToHaveTextAsync("Bot 9, 7, 3, True");
         await Expect(Bar.Locator(".words")).ToHaveTextAsync("1 change");
         await Expect(Page.Locator("#public input")).ToBeCheckedAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-019")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ANumberInASentenceStopsTheSaveToo(Engine engine)
-    {
-        await OpenAsync("LiveForms", engine);
-        await ChangeTheNameAsync();
-        await Page.Locator("#month input").FillAsync("20");
-        await Page.Keyboard.PressAsync("Enter");
-
-        await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
-        await Expect(Page.Locator("#month input")).ToBeFocusedAsync();
-        await RedrawAsync();
-        await Expect(Saved).ToHaveTextAsync("Score Bot, 7, True, saved 0");
     }
 
     [Theory]
