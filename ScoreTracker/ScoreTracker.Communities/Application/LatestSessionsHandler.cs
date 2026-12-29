@@ -25,10 +25,11 @@ internal sealed class LatestSessionsHandler(
         CancellationToken cancellationToken)
     {
         var reader = currentUser.IsLoggedIn ? currentUser.User.Id : (Guid?)null;
-        var picture = await pictures.Get(request.Mix, cancellationToken);
+        var pictureRead = pictures.Get(request.Mix, cancellationToken);
         var (people, seenIn) = request.CommunityName is { } name
-            ? await InOne(name, picture, reader, cancellationToken)
-            : await OnTheMap(picture, reader, cancellationToken);
+            ? await InOne(name, pictureRead, reader, cancellationToken)
+            : await OnTheMap(pictureRead, reader, cancellationToken);
+        var picture = await pictureRead;
 
         var players = people.Values.Where(user => seenIn.Contains(user.Id)).ToArray();
         var wins = reader is { } id && people.GetValueOrDefault(id) is { } you
@@ -48,9 +49,11 @@ internal sealed class LatestSessionsHandler(
     }
 
     private async Task<(IReadOnlyDictionary<Guid, User> People, ILookup<Guid, Name?> SeenIn)> OnTheMap(
-        ActivityPicture picture, Guid? reader, CancellationToken cancellationToken)
+        Task<ActivityPicture> pictureRead, Guid? reader, CancellationToken cancellationToken)
     {
-        var seenIn = finder.ReadBy(reader, await communities.GetEverybody(cancellationToken))
+        var everybodyRead = communities.GetEverybody(cancellationToken);
+        var picture = await pictureRead;
+        var seenIn = finder.ReadBy(reader, await everybodyRead)
             .SelectMany(community => community.People.Members
                 .Where(member => picture.Sessions.Contains(member.UserId) && community.People.IsAtHome(member) &&
                                  community.People.IsSeenBy(reader, member))
@@ -60,9 +63,10 @@ internal sealed class LatestSessionsHandler(
     }
 
     private async Task<(IReadOnlyDictionary<Guid, User> People, ILookup<Guid, Name?> SeenIn)> InOne(Name name,
-        ActivityPicture picture, Guid? reader, CancellationToken cancellationToken)
+        Task<ActivityPicture> pictureRead, Guid? reader, CancellationToken cancellationToken)
     {
         var community = await mediator.Send(new GetCommunityQuery(name), cancellationToken);
+        var picture = await pictureRead;
         var people = await Read(community.MemberIds.Where(picture.Sessions.Contains), reader, cancellationToken);
         var members = CommunityPeople.Of(community, people.Values);
         return (people, members.Members.Where(member => members.IsSeenBy(reader, member))

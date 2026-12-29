@@ -34,6 +34,8 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
 
     public IReadOnlyDictionary<Guid, Chart> Charts { get; private init; } = new Dictionary<Guid, Chart>();
 
+    public required Task<IReadOnlyDictionary<Guid, int>> ChartsPlayed { get; init; }
+
     public IReadOnlyDictionary<Guid, double> CoOpCompletion { get; private set; } = new Dictionary<Guid, double>();
 
     public bool HasNetScore { get; } = Mix.UsesLegacyScoring();
@@ -70,7 +72,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         var activityRead = mediator.Send(new GetActivityEverywhereQuery(mix));
         var peopleRead = mediator.Send(new GetUsersByIdsQuery(community.MemberIds.Union(banned).ToArray()));
         var boardRead = mediator.Send(new GetCommunityLeaderboardQuery(community.Name, mix));
-        var countsRead = mediator.Send(new GetCommunityPlayCountsQuery(community.Name, mix));
+        var chartsPlayed = mediator.Send(new GetCommunityPlayCountsQuery(community.Name, mix));
         var latestRead = mediator.Send(new GetLatestSessionsQuery(mix, community.Name));
         var weekAgoRead = mediator.Send(new GetRankingAWeekAgoQuery(mix, community.Name, false));
         var flags = (await mediator.Send(new GetCountriesQuery())).ToDictionary(country => country.Name.ToString(), country => country.ImagePath.ToString());
@@ -79,7 +81,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         var activity = await activityRead;
         var groups = activity.Communities.Select(each => MapGroup.Of(each, l["World"],
             each.Place is { IsCountry: true } country ? flags.GetValueOrDefault(country.Name) : null, reader)).DistinctBy(group => group.Key).ToArray();
-        var (board, counts, latest) = ((await boardRead).DistinctBy(row => row.UserId).ToDictionary(row => row.UserId), await countsRead, await latestRead);
+        var (board, latest) = ((await boardRead).DistinctBy(row => row.UserId).ToDictionary(row => row.UserId), await latestRead);
         var sessions = latest.ToLookup(session => session.Player.UserId);
         var isYours = reader != null && community.MemberIds.Contains(reader.Id);
         var people = (await peopleRead).ToLookup(user => banned.Contains(user.Id));
@@ -87,6 +89,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
         return new CommunityAnswers(mix, reader, now, activity.Today, community,
             groups.FirstOrDefault(group => group.Community!.Name == community.Name) ?? MapGroup.Of(MapAnswers.NobodyIn(community.Name, community.Place, community.PrivacyType), l["World"], null, reader), groups)
         {
+            ChartsPlayed = chartsPlayed,
             Living = people[false].Count(user => !IsAGuest(user)),
             Players = people[false].Where(user => user.IsPublic || isYours).Select(Tell).ToArray(),
             Banned = people[true].Where(user => user.IsPublic || isYours).Select(Tell).ToArray(),
@@ -105,7 +108,7 @@ public sealed record CommunityAnswers(MixEnum Mix, User? Reader, DateTimeOffset 
             var days = played.Select(session => activity.Today.DayNumber - session.Day.DayNumber).ToHashSet();
             return new PlayerHere(user, user.Id == reader?.Id, IsAGuest(user), user.Country?.ToString() is { } country ? flags.GetValueOrDefault(country) : null)
             {
-                Row = board.GetValueOrDefault(user.Id), Charts = counts.TryGetValue(user.Id, out var charts) ? charts : null, Sessions = played, DaysPlayed = days,
+                Row = board.GetValueOrDefault(user.Id), Sessions = played, DaysPlayed = days,
                 Played = days.Contains(0) ? Light.Bright : played.Any(session => session.At > now.AddDays(-7)) ? Light.Lit : Light.Dim
             };
         }

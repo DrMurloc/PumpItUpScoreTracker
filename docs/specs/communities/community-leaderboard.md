@@ -114,7 +114,8 @@ the community, and the viewer may see none of them, the board MUST say "Only mem
 ### Requirement: CBOARD-005 What a row shows
 Each row MUST show, in columns under a header row the board shows only when it has a row, the figures the table gives
 for its board; the PUMBILITY and the CO-OP Rating MUST be written as RATING-015 says for a community's leaderboard,
-and a figure the page holds nothing for MUST read "—".
+and a figure the page holds nothing for MUST read "—". The page MUST NOT wait for "Charts": where the count takes
+longer than everything else, the column MUST fill in once it's there.
 
 | Header | On Combined, Singles and Doubles | On CoOp | On a legacy mix |
 |---|---|---|---|
@@ -130,6 +131,12 @@ and a figure the page holds nothing for MUST read "—".
 - **GIVEN** on Phoenix, PlayerEight's PUMBILITY is 12,867.40, their competitive level 20.6, and their play history holds 42 charts
 - **WHEN** a visitor opens their community's leaderboard
 - **THEN** PlayerEight's row reads 42, 20.60 and 12,867
+
+#### Scenario: a count that takes long
+- **GIVEN** counting the charts of PlayerEight's community takes nine seconds, and everything else one
+- **WHEN** a visitor opens its leaderboard
+- **THEN** PlayerEight's row stands there after one second with 20.60 and 12,867
+- **AND** the 42 comes in eight seconds later
 
 ### Requirement: CBOARD-006 Co-op completion pools every player count
 A player's co-op completion MUST be the share of the mix's co-op charts, for 2 to 5 players together, on which they

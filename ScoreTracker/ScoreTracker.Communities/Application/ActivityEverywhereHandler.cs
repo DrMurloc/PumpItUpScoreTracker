@@ -23,12 +23,16 @@ internal sealed class ActivityEverywhereHandler(
         CancellationToken cancellationToken)
     {
         var reader = currentUser.IsLoggedIn ? currentUser.User.Id : (Guid?)null;
-        var picture = await pictures.Get(request.Mix, cancellationToken);
-        var everybody = finder.ReadBy(reader, await communities.GetEverybody(cancellationToken));
-        var stats = reader != null && request.Mix.HasPumbility()
-            ? (await playerStats.GetEveryonesStats(request.Mix, cancellationToken)).Select(player => player.Ratings)
-                .ToDictionary(ratings => ratings.UserId)
-            : new Dictionary<Guid, PlayerStatsRecord>();
+        var pictureRead = pictures.Get(request.Mix, cancellationToken);
+        var everybodyRead = communities.GetEverybody(cancellationToken);
+        var statsRead = reader != null && request.Mix.HasPumbility()
+            ? playerStats.GetEveryonesStats(request.Mix, cancellationToken)
+            : null;
+        var picture = await pictureRead;
+        var everybody = finder.ReadBy(reader, await everybodyRead);
+        var stats = statsRead == null
+            ? new Dictionary<Guid, PlayerStatsRecord>()
+            : (await statsRead).Select(player => player.Ratings).ToDictionary(ratings => ratings.UserId);
         var showsPlaces = finder.ShowsPlaces;
 
         return new ActivityEverywhereRecord(picture.Today,

@@ -40,9 +40,9 @@ Say who could do it, through which page or address, and what they'd get: see or 
 
 - **Open once it deploys:** fixed before it merges, or before the next deploy if it already has. A hidden page's address still answers.
 - **Only the owner can reach it today:** fixed before Live.
-- **Already open in production before the run:** a line on the wrap-up, unless the run itself fixes it. Push nothing about it until the owner can deploy: the repo is public, and the fix shows the hole.
+- **Already open in production before the run:** a line on the wrap-up, unless the run itself fixes it.
 
-Only the owner can leave one open. Findings stay in the epic's folder, never in the repo, a commit message or a pull request.
+Only the owner can leave one open.
 
 ## One pull request on its own
 

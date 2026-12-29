@@ -63,7 +63,7 @@
                 <Tabs Label="@answers.Group.Name" Items="TabsOf(answers)" Value="@AddressOf(_opens, answers)" />
                 <div class="cm-body" data-on="@NameOf(_opens)">
                     <div data-cm-part="@NameOf(CommunityTab.Ranking)">
-                        <Ranking Answers="answers" Kind="_kind" KindChanged="TurnToAsync" WithGuests="_withGuests" WithGuestsChanged="ShowGuestsAsync" Page="_at" PageHref="AddressOf">
+                        <Ranking Answers="answers" ChartsPlayed="_chartsPlayed" Kind="_kind" KindChanged="TurnToAsync" WithGuests="_withGuests" WithGuestsChanged="ShowGuestsAsync" Page="_at" PageHref="AddressOf">
                             <Opened Context="player"><OpenedRow Player="player" Kind="_kind" Answers="answers" IsOpen="_opened.Contains(player.Here.User.Id)" /></Opened>
                         </Ranking>
                         @if (!answers.Group.IsPlace && WithoutScores.Length > 0)
@@ -112,6 +112,7 @@
     private string _name = "";
     private CommunityAnswers? _answers;
     private CommunityNumbers? _numbers;
+    private IReadOnlyDictionary<Guid, int>? _chartsPlayed;
     private IReadOnlyList<FaceHere> _faces = [];
     private string _places = "";
     private string _words = "";
@@ -189,6 +190,24 @@
         }).ToArray();
         _numbers = CommunityNumbers.Of(_answers, here, _turn, _answers.Now, glows, L);
         Place();
+        _ = FillInAsync(answers.ChartsPlayed);
+    }
+
+    private async Task FillInAsync(Task<IReadOnlyDictionary<Guid, int>> chartsPlayed)
+    {
+        IReadOnlyDictionary<Guid, int>? counted = null;
+        try
+        {
+            counted = await chartsPlayed;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "Counting the charts played failed");
+        }
+
+        if (chartsPlayed != _answers?.ChartsPlayed) return;
+        _chartsPlayed = counted ?? _chartsPlayed ?? new Dictionary<Guid, int>();
+        if (_isRead) StateHasChanged();
     }
 
     private async Task ReadTheBoardAsync(CommunityAnswers answers, BoardKind kind, bool withGuests)

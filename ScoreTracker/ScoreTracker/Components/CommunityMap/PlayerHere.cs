@@ -10,8 +10,6 @@ public sealed record PlayerHere(User User, bool IsYou, bool IsGuest, string? Fla
 {
     public CommunityLeaderboardRecord? Row { get; init; }
 
-    public int? Charts { get; init; }
-
     public IReadOnlyList<LatestSessionRecord> Sessions { get; init; } = [];
 
     public IReadOnlyCollection<int> DaysPlayed { get; init; } = [];
