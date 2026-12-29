@@ -340,6 +340,8 @@ public sealed class PqlWordsTests : PqlTestBase
         { Asks("bpm", "notlike", new PqlAskedEnd("%")), "BPM: not known", "BPM not known" },
         { new PqlAsks("passDifficulty", "=", [new PqlAsked(null)]), "Pass difficulty: not known", "Pass difficulty not known" },
         { new PqlAsks("passDifficulty", "<>", [new PqlAsked(null)]), "Pass difficulty: known", "Pass difficulty known" },
+        { new PqlAsks("passDifficulty", "notin", [new PqlAsked(new PqlAskedEnd("Hard")), new PqlAsked(null)]), "Pass difficulty: known, not Hard", "Pass difficulty known, not Hard" },
+        { new PqlAsks("passDifficulty", "notin", [new PqlAsked(new PqlAskedEnd("Hard")), new PqlAsked(null), new PqlAsked(new PqlAskedEnd("Very Hard"))]), "Pass difficulty: known, not Hard or Very Hard", "Pass difficulty known, not Hard or Very Hard" },
         { new PqlAsks("grade", "=", [new PqlAsked(null)]), "Your grade: none yet", "Your grade none yet" },
         { Asks("savedIn", "=", new PqlAskedEnd("To Do")), "Saved in: To Do", "On your To Do list" },
         { new PqlJoined([Asks("grade", "<", new PqlAskedEnd("AA")), new PqlAsks("grade", "=", [new PqlAsked(null)])], [false]), "Your grade: worse than AA or Your grade: none yet", "Your grade: worse than AA or Your grade: none yet" },

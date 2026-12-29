@@ -164,7 +164,7 @@ internal sealed partial class PqlReader
         var (op, place) = (sign.Value.Op, sign.Value.Place);
         PqlCaret Signed(PqlCaret caret) => In(caret) with { Op = op, SignPlace = place };
         SeekTo(place.To);
-        if (!field.Takes(op) && op is not (PqlOp.Like or PqlOp.NotLike))
+        if (!field.TakesInSomeWay(op))
         {
             var stop = NextEnd(_at);
             if (Peek() is not { } value) return Signed(Here(PqlCaretAt.ASign)) with { From = place.From };

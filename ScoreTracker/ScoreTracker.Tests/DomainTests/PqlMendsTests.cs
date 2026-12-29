@@ -259,6 +259,15 @@ public sealed class PqlMendsTests
         Assert.Equal(written, help.WrittenCaret is { } caret ? help.Text.Insert(caret, "|") : null);
     }
 
+    [Fact]
+    [Trait("Verifies", "PQL-024")]
+    public void ASpaceInPlaceOfEverythingLeavesASpace()
+    {
+        var help = Phoenix2.Help(" ", 1, how: question => question with { Before = "bpm = 180," });
+
+        Assert.Equal((" ", null), (help.Text, help.WrittenCaret));
+    }
+
     [Theory]
     [Trait("Verifies", "PQL-024")]
     [InlineData("level = S20 and", "level = S20|", true)]
@@ -301,6 +310,9 @@ public sealed class PqlMendsTests
     [InlineData(" passed = false and level >= S20 and level <= S22", "D20", "passed = false and level = D20")]
     [InlineData("type = 'Single' and passed = false", "D20", "level = D20 and passed = false")]
     [InlineData("level = S20 and mka", "S21", "level = S21")]
+    [InlineData("level = S20 or passed = false", "S21", "level = S21 and (level = S20 or passed = false)")]
+    [InlineData("level = S21 and (level = S20 or passed = false)", "S22", "level = S22 and (level = S20 or passed = false)")]
+    [InlineData("level = S21 and (level = S20 or passed = false)", "", "(level = S20 or passed = false)")]
     public void LevelsFromTheMapAreWrittenTheShortestWay(string text, string picked, string written)
     {
         var help = WholeMix.Help(text, how: question => question with { Levels = Levels(picked) });

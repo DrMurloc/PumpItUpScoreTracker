@@ -419,7 +419,7 @@ At every place in a text the answer MUST list what can stand there, as the table
 place of the word the caret is in, and MUST leave everything behind the caret as it was. The list MUST leave out a
 field that no chart of the mix has a fact for, what the mix never gives a player - a plate, a score or PUMBILITY on a
 mix with legacy scoring - everything about the player for somebody who isn't signed in, and a ready filter that finds
-nothing.
+nothing. Behind a sign its field doesn't take, such as `song > `, it MUST NOT offer a value.
 
 | The caret is | What's listed, in this order |
 |---|---|
@@ -595,6 +595,7 @@ the kinds of songs in the reader's language.
 | `bpm between 180-200` | BPM: 180 to 200 | BPM 180 to 200 |
 | `song contains 'love'` | Song: with “love” in it | “love” |
 | `passDifficulty = none` | Pass difficulty: not known | Pass difficulty not known |
+| `passDifficulty notin ('Hard', none)` | Pass difficulty: known, not Hard | Pass difficulty known, not Hard |
 | `savedIn = 'To Do'` | Saved in: To Do | On your To Do list |
 
 #### Scenario: what a condition costs
@@ -624,6 +625,11 @@ says. What has two meanings MUST stay as it is, and so MUST everything behind th
 - **GIVEN** a filter reads `passed = false or debut = true`
 - **WHEN** S20 is picked on the map
 - **THEN** it reads `level = S20 and (passed = false or debut = true)`
+
+#### Scenario: another pick, beside levels inside an or
+- **GIVEN** a filter reads `level = S21 and (level = S20 or passed = false)`, S21 picked on the map
+- **WHEN** S22 is picked there
+- **THEN** it reads `level = S22 and (level = S20 or passed = false)`
 
 ### Requirement: PQL-025 All the fields, and how to filter
 The list of all the fields MUST show those of PQL-017 in four groups - Chart, Song, How hard, You - and MUST find one

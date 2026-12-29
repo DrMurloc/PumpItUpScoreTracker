@@ -46,6 +46,11 @@ internal sealed class PqlField(string name, string label, PqlKind kind)
         return op.AsksForTheWhole() || (HasAnOrder && op.NeedsAnOrder()) || (HoldsNames && op.AsksForAPiece());
     }
 
+    public bool TakesInSomeWay(PqlOp op)
+    {
+        return Takes(op) || op is PqlOp.Like or PqlOp.NotLike;
+    }
+
     public override string ToString()
     {
         return Name;
