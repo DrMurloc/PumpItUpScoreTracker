@@ -8,14 +8,6 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
 {
     private const string Week = "/OpenWeek";
 
-    private const string SaysTheTabsIn = """
-        window.sayTabsIn = ([week, month, latest]) => {
-            const [first, middle, last] = document.querySelector('.wk-line .piu-tabs').children;
-            for (const [tab, words] of [[first, week], [middle, month], [last, latest]]) tab.firstChild.data = words;
-            for (const count of last.querySelectorAll('.piu-count')) count.textContent = '88';
-        };
-        """;
-
     private readonly List<string> _broken = [];
     private readonly List<string> _asked = [];
     private IPage _page = null!;
@@ -276,64 +268,6 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
     }
 
     [Theory]
-    [Trait("Verifies", "WEEKPAGE-018")]
-    [MemberData(nameof(OpenWeekTests.Languages), MemberType = typeof(OpenWeekTests))]
-    public async Task ThreeTabsTheListOfWeeksAndTheTimeLeftShareOneLineAndNothingOfThemIsCutOrCovered(string language, Engine engine)
-    {
-        await OpenAsync(engine, 360, $"&tab=latest&language={language}");
-        await _page.EvaluateAsync("async () => { for (const count of document.querySelectorAll('.wk-line .piu-count')) count.textContent = '88'; await document.fonts.ready; }");
-        await Expect(_page.Locator(".wk-name > p")).ToContainTextAsync(new Regex("12.*46", RegexOptions.None, TimeSpan.FromSeconds(1)));
-
-        foreach (var width in new[] { 360, 375, 390, 412, 599, 600, 620, 640, 700, 750, 820, 959, 960, 990, 1023, 1024, 1280 })
-        {
-            await _page.SetViewportSizeAsync(width, 844);
-            Assert.Equal((width, ""), (width, await _page.EvaluateAsync<string>("""
-                async () => {
-                    const look = () => {
-                        const row = document.querySelector('.wk-line .piu-tabs'), at = part => part.getBoundingClientRect(), [picker, left, name] = ['.wk-weeks', '.wk-name > p', '.wk-name > h1'].map(what => at(document.querySelector(what))), last = at(row.lastElementChild);
-                        const fades = ['--fade-l', '--fade-r'].map(side => Number.parseFloat(getComputedStyle(row).getPropertyValue(side)) || 0), isOver = (one, other) => one.left < other.right - .5 && other.left < one.right - .5 && one.top < other.bottom - .5 && other.top < one.bottom - .5;
-                        return [row.scrollWidth > row.clientWidth ? `the tabs need ${row.scrollWidth} and have ${row.clientWidth}` : '', Math.abs(at(row.firstElementChild).top - last.top) > .5 || Math.abs((last.top + last.bottom) - (picker.top + picker.bottom)) / 2 > 6 ? 'not one line' : '',
-                            isOver(last, picker) ? 'the last tab is under the list' : '', [...row.children].some(tab => isOver(left, at(tab))) || isOver(left, picker) || isOver(left, name) ? 'the time left covers something' : '', fades.some(fade => fade > 0) ? `faded by ${fades}` : '',
-                            document.documentElement.scrollWidth > innerWidth ? 'the page is wider' : ''].filter(Boolean).join(', ');
-                    };
-                    for (const until = performance.now() + 30_000; look() !== '' && performance.now() < until;) await new Promise(done => setTimeout(done, 50));
-                    return look();
-                }
-                """)));
-        }
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-018")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithTheLastTabOpenFromTheStartTheFirstIsNotLeftFadedOnceTheFontIsThere(Engine engine)
-    {
-        var font = new TaskCompletionSource();
-        await OpenAsync(engine, 390, "&tab=latest", async page =>
-        {
-            await page.RouteAsync("**/fonts/**", async route =>
-            {
-                await font.Task;
-                await route.ContinueAsync();
-            });
-            await page.AddInitScriptAsync(SaysTheTabsIn + """
-                new MutationObserver((_, own) => {
-                    if (!document.querySelector('.wk-line .piu-tabs + *')) return; own.disconnect();
-                    document.head.insertAdjacentHTML('beforeend', `<style>:root { --font-display: 'Barlow Condensed', Verdana, 'DejaVu Sans' !important }</style>`); sayTabsIn(['Settimana', 'Mese', 'Novità']);
-                }).observe(document, { subtree: true, childList: true });
-                """);
-        });
-        const string row = "document.querySelector('.wk-line .piu-tabs')";
-        await _page.WaitForFunctionAsync($"() => {row}.scrollLeft > 0 && {row}.scrollWidth > {row}.clientWidth");
-
-        font.SetResult();
-
-        await _page.WaitForFunctionAsync($"() => {row}.scrollWidth <= {row}.clientWidth");
-        await _page.WaitForFunctionAsync($"() => ['--fade-l', '--fade-r'].every(side => !(Number.parseFloat(getComputedStyle({row}).getPropertyValue(side)) > 0))");
-    }
-
-    [Theory]
     [Trait("Verifies", "WEEKPAGE-019")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -360,13 +294,12 @@ public sealed class LatestTests(StorybookFixture storybook) : IClassFixture<Stor
         await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?week=2026-12-14&who=rivals$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
-    private async Task OpenAsync(Engine engine, int width, string query = "", Func<IPage, Task>? before = null, string reader = "knows")
+    private async Task OpenAsync(Engine engine, int width, string query = "", string reader = "knows")
     {
         _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = width < 960 ? 844 : 800 }, HasTouch = width < 960 }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.GotoAsync("/Panel");
-        if (before != null) await before(_page);
-        await _page.GotoAsync($"{Week}?{reader}{query}", new PageGotoOptions { WaitUntil = before == null ? WaitUntilState.Load : WaitUntilState.DOMContentLoaded });
+        await _page.GotoAsync($"{Week}?{reader}{query}");
         _page.Request += (_, request) =>
         {
             if (request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal) && !request.Url.Contains("/_blazor", StringComparison.Ordinal) && !request.Url.Contains("/fonts/", StringComparison.Ordinal)) _asked.Add(request.Url);

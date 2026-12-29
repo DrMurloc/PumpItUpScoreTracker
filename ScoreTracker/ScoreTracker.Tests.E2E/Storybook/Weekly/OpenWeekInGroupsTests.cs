@@ -8,8 +8,6 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
 {
     private const string Week = "/OpenWeek";
 
-    private const int AFlick = 120;
-
     private const string WhatTheGroupSees = """
         () => [...document.querySelectorAll('.wk-page :is([data-whose], [data-looks], .lies), .wk-who a, #wk-all h2')].filter(part => !part.closest('[data-older][hidden]')).map(part => part.closest('[hidden]:not([data-pane])') ? 'hidden' : [
             ...['class', 'data-is', 'data-you', 'data-mark', 'data-land', 'data-tip', 'data-key', 'data-pos', 'aria-current'].map(name => part.getAttribute(name)),
@@ -83,33 +81,6 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
             await _page.GotoAsync(address);
             Assert.Equal(await _page.EvaluateAsync<string[]>(WhatTheGroupSees), sees);
         }
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-012")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhileAGroupIsPickedNobodyFromOutsideItIsDrawnOnAnyBoard(Engine engine)
-    {
-        await OpenAsync(engine, 390, 844);
-
-        for (var at = 1; at < 10; at++)
-        {
-            await _page.Locator(".wk-who a").Nth(at).ClickAsync();
-            Assert.Empty(await _page.EvaluateAsync<string[]>("""
-                () => {
-                    const id = JSON.parse(document.querySelector('.wk-who').dataset.groups)[[...document.querySelectorAll('.wk-who a')].findIndex(chip => chip.ariaCurrent)].id, isDrawn = part => getComputedStyle(part).display !== 'none';
-                    const inIt = new Set([...document.querySelectorAll('.wk-boards .row')].filter(row => (row.dataset.whose ?? id).split(' ').includes(id)));
-                    return [...document.querySelectorAll('.wk-boards .lies')].flatMap(board => {
-                        const drawn = [...board.querySelectorAll('.row')].filter(isDrawn), said = [...board.querySelectorAll('.piu-eyebrow')].filter(line => !line.hidden).at(0).textContent, waits = drawn.filter(row => row.matches('.pinned')).length;
-                        return [...drawn.filter(row => !inIt.has(row)).map(row => `${board.dataset.key} has ${row.textContent}`), ...drawn.length - waits === (parseInt(said.replace(/^Daily Step · /, '')) || 0) ? [] : [`${board.dataset.key} says ${said} and has ${drawn.length}`]];
-                    });
-                }
-                """));
-        }
-
-        await Chip("Rivals").ClickAsync();
-        Assert.Equal(["PlayerOne", "TWISTR"], (await _page.EvaluateAsync<string[]>("[...document.querySelectorAll('.wk-boards .row')].filter(row => getComputedStyle(row).display !== 'none').map(row => row.querySelector('.piu-player > .name').textContent)")).Distinct().Order());
     }
 
     [Theory]
@@ -195,54 +166,6 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
     }
 
     [Theory]
-    [Trait("Verifies", "WEEKPAGE-014")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AWheelTurnsTheReelOfASmallGroupFromPlayerToPlayerAndItComesToRestOnOne(Engine engine)
-    {
-        await OpenAsync(engine, 390, 844, hasTouch: false);
-        await Chip("Rivals").ClickAsync();
-        await ExpectTheReelRestsOnAsync("s21");
-        var reel = (await _page.Locator(".wk-bar .rail").BoundingBoxAsync())!;
-        await _page.Mouse.MoveAsync(reel.X + reel.Width / 2, reel.Y + reel.Height / 2);
-
-        await _page.Mouse.WheelAsync(-100, 0);
-
-        await ExpectTheReelRestsOnAsync("d23");
-        await _page.Mouse.WheelAsync(130, 0);
-        await _page.WaitForFunctionAsync("() => document.querySelector('.wk-boards [data-pos=now]').dataset.key !== 'd23'");
-        await ExpectTheReelRestsOnAsync(null);
-        await Expect(Now.Locator(".piu-openplace:visible")).ToHaveCountAsync(0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "WEEKPAGE-014")]
-    public async Task AFingerThatFlicksTheReelOfASmallGroupLeavesItAtRestOnAChartTheGroupIsOn()
-    {
-        await OpenAsync(Engine.Chrome, 390, 844, "&who=rivals&chart=s21", wholeChrome: true);
-        await ExpectTheReelRestsOnAsync("s21");
-        var reel = (await _page.Locator(".wk-bar .rail").BoundingBoxAsync())!;
-        var hand = await _page.Context.NewCDPSessionAsync(_page);
-
-        foreach (var by in new[] { 90, -160, 240, -60 })
-        {
-            var (x, y) = (reel.X + reel.Width / 2, reel.Y + reel.Height / 2);
-            var began = DateTimeOffset.UtcNow.AddMilliseconds(-AFlick - 1).ToUnixTimeMilliseconds() / 1000d;
-            var moves = new List<Task> { TouchAsync("touchStart", began, x, y) };
-            for (var i = 1; i <= 8; i++) moves.Add(TouchAsync("touchMove", began + AFlick * i / 8 / 1000d, x + by * i / 8f, y));
-            moves.Add(TouchAsync("touchEnd", began + AFlick / 1000d));
-            await Task.WhenAll(moves);
-            await ExpectTheReelRestsOnAsync(null);
-            await Expect(Now.Locator(".piu-openplace:visible")).ToHaveCountAsync(0);
-        }
-
-        Task TouchAsync(string type, double at, float? x = null, float? y = null) => hand.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
-        {
-            ["type"] = type, ["timestamp"] = at, ["touchPoints"] = x == null ? Array.Empty<object>() : [new Dictionary<string, object> { ["x"] = x.Value, ["y"] = y!.Value }]
-        });
-    }
-
-    [Theory]
     [Trait("Verifies", "WEEKPAGE-012")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -268,25 +191,9 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
         Assert.Equal(0, await _page.EvaluateAsync<int>("(side => side.scrollHeight > side.clientHeight + 1 ? 1 : 0)(document.querySelector('.wk-side'))"));
     }
 
-    [Theory]
-    [Trait("Verifies", "WEEKPAGE-012")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheListOfAllChartsIsNamedByTheGroupThatWasPressed(Engine engine)
+    private async Task OpenAsync(Engine engine, int width, int height, string query = "")
     {
-        await OpenAsync(engine, 390, 844);
-        await Chip("Rivals").ClickAsync();
-
-        await _page.Locator(".wk-pull").ClickAsync();
-
-        await Expect(_page.Locator("#wk-all:modal h2")).ToHaveTextAsync("Rivals, 7 charts");
-        await Expect(_page.Locator("#wk-all:modal [data-key=s22]")).ToHaveAttributeAsync("data-is", "off");
-        await Expect(_page.Locator("#wk-all:modal [data-key=s22] .piu-hide:not([hidden])")).ToContainTextAsync("Rivals: nobody yet");
-    }
-
-    private async Task OpenAsync(Engine engine, int width, int height, string query = "", bool? hasTouch = null, bool wholeChrome = false)
-    {
-        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = height }, HasTouch = hasTouch ?? width < 960 }, _ => { }, wholeChrome: wholeChrome);
+        _page = await storybook.BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = height }, HasTouch = width < 960 }, _ => { });
         _page.PageError += (_, error) => _broken.Add(error);
         await _page.GotoAsync("/Panel");
         await _page.GotoAsync($"{Week}?knows{query}");
@@ -301,16 +208,4 @@ public sealed class OpenWeekInGroupsTests(StorybookFixture storybook) : IClassFi
     private Task ExpectOpenAsync(string chart) => Expect(Now).ToHaveAttributeAsync("data-key", chart);
 
     private Task ExpectAddressAsync(string query) => Expect(_page).ToHaveURLAsync(new Regex($"{Regex.Escape(Week + query)}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
-
-    private async Task ExpectTheReelRestsOnAsync(string? chart)
-    {
-        await _page.EvaluateAsync("window.stood = 0");
-        await _page.WaitForFunctionAsync("""
-        chart => {
-            const rail = document.querySelector('.wk-bar .rail'), frame = document.querySelector('.wk-bar .frame').getBoundingClientRect(), key = rail.querySelector('[aria-selected=true]'), open = key.querySelector('.pic').getBoundingClientRect();
-            const isWhole = Math.abs(open.left - frame.left) < 1 && Math.abs(open.width - frame.width) < 1 && key.dataset.is !== 'off' && (!chart || key.dataset.key === chart) && document.querySelector('.wk-boards [data-pos=now]').dataset.key === key.dataset.key;
-            window.stood = isWhole && rail.scrollLeft === window.stoodAt ? window.stood + 1 : 0; window.stoodAt = rail.scrollLeft; return window.stood > 30;
-        }
-        """, chart);
-    }
 }

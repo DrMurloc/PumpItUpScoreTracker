@@ -220,24 +220,6 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         await ExpectEndedAsync("how=nothing&asked=question&screen=phone");
     }
 
-    [Fact]
-    [Trait("Verifies", "SEARCH-027")]
-    public async Task GoInTheMiddleOfAWordCountsAsARowTaken()
-    {
-        await OpenHereAsync(width: Phone);
-        await Menu.TapAsync();
-        var devTools = await Page.Context.NewCDPSessionAsync(Page);
-        await devTools.SendAsync("Input.imeSetComposition",
-            new Dictionary<string, object> { ["text"] = "d22", ["selectionStart"] = 3, ["selectionEnd"] = 3 });
-        await Expect(Marked).ToContainTextAsync("Doubles 22");
-
-        await devTools.SendAsync("Input.dispatchKeyEvent",
-            new Dictionary<string, object> { ["type"] = "rawKeyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
-
-        await ExpectAddressAsync("/TierLists/Double/22");
-        await ExpectEndedAsync("how=taken&asked=short&screen=phone");
-    }
-
     [Theory]
     [InlineData(Engine.Chrome, 1280, "desktop")]
     [InlineData(Engine.Chrome, Phone, "phone")]

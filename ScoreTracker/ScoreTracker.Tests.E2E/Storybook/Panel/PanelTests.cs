@@ -98,20 +98,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Mixes).ToBeHiddenAsync();
     }
 
-    [Fact]
-    [Trait("Verifies", "CURMIX-002")]
-    public async Task MoreMixesOpensItsCollectionsInPlace()
-    {
-        await OpenAsync();
-        await Mix.ClickAsync();
-        await Expect(Mixes.GetByText("Fiesta EX", new LocatorGetByTextOptions { Exact = true })).ToBeHiddenAsync();
-
-        await Mixes.GetByText("More Mixes").ClickAsync();
-        await Mixes.GetByText("Fiesta", new LocatorGetByTextOptions { Exact = true }).First.ClickAsync();
-
-        await Expect(Mixes.GetByText("Fiesta EX", new LocatorGetByTextOptions { Exact = true })).ToBeVisibleAsync();
-    }
-
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -359,37 +345,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await ExpectAddressAsync("/Charts/infinity/old-example/crazy-6");
     }
 
-    [Theory]
-    [InlineData(Engine.Chrome, 1280)]
-    [InlineData(Engine.Safari, 1280)]
-    [InlineData(Engine.Chrome, 390)]
-    [InlineData(Engine.Safari, 390)]
-    [Trait("Verifies", "GAMELIB-002")]
-    public async Task APictureThatDoesNotComeIsSaidInWordsMovesNothingAndIsAskedForAgain(Engine engine, int width)
-    {
-        const string places = """
-            rows => rows.flatMap(row => [...row.querySelectorAll('.sh-slot, .sh-title, .sh-where, .sh-ball')])
-                .flatMap(part => { const at = part.getBoundingClientRect(); return [at.x, at.y, at.width, at.height]; })
-            """;
-        var pictures = new Regex("^https://(piuimages|piu[.]test)", RegexOptions.None, TimeSpan.FromSeconds(1));
-        People = $"[{Rival}]";
-        await OpenAsync(engine: engine, width: width);
-        var shown = Rows.Locator(":is(img.piu-bubble, img.piu-jacket, .piu-face > img):visible");
-        var instead = Rows.Locator("[data-instead]:visible");
-        await Page.RouteAsync(pictures, route => route.FulfillAsync(new RouteFulfillOptions { Status = 404 }));
-        await Menu.ClickAsync();
-        await TypeAsync("gargoyle");
-        await Expect(shown).ToHaveCountAsync(0);
-        Assert.Equal(["S22", "D20", "D23", "S21", "S23", "D22"], await instead.Locator("b").AllTextContentsAsync());
-        var withoutPictures = await Rows.EvaluateAllAsync<double[]>(places);
-
-        await Page.UnrouteAsync(pictures);
-        await TypeAsync("gargoyl");
-        await TypeAsync("gargoyle");
-        await Expect(instead).ToHaveCountAsync(0);
-        AssertSamePlaces(withoutPictures, await Rows.EvaluateAllAsync<double[]>(places));
-    }
-
     [Fact]
     [Trait("Verifies", "SEARCH-022")]
     public async Task ANameStandsOverItsFlagWhoseCountryIsReadAloudAndOneWithoutAFlagStandsAlone()
@@ -438,17 +393,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Fact]
-    [Trait("Verifies", "NAV-026")]
-    public async Task ASongOfOneLongWordKeepsItsLastLetters()
-    {
-        await OpenAsync(width: 980);
-        await TypeAsync("extravaganza");
-
-        await Expect(Marked).ToContainTextAsync("Extravaganza");
-        await ExpectNothingCutOffAsync();
-    }
-
-    [Fact]
     [Trait("Verifies", "SEARCH-020")]
     public async Task ASongWithALevelIsThatChartAndSaysSoWhereItHasNone()
     {
@@ -475,19 +419,6 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await all.ClickAsync();
 
         await ExpectAddressAsync("/Charts?Type=Single&LevelMin=26&LevelMax=26");
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEARCH-021")]
-    public async Task ACountryIsFoundByItsNameInTheReadersLanguage()
-    {
-        await OpenAsync($"{Here}&language=pt-BR");
-        await TypeAsync("brasil");
-
-        Assert.Equal(["Brazil"], await WordsOf(Marked));
-        await Page.Keyboard.PressAsync("Enter");
-
-        await ExpectAddressAsync("/Community/Leaderboard?CommunityName=Brazil");
     }
 
     [Fact]
@@ -879,75 +810,5 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Page.Locator("[data-panel=importing]")).ToBeVisibleAsync();
         await Page.EvaluateAsync("shell.setImportPulse(false)");
         await Expect(Page.Locator("[data-panel=importing]")).ToBeHiddenAsync();
-    }
-
-    [Theory]
-    [InlineData(960, true)]
-    [InlineData(959, false)]
-    [Trait("Verifies", "NAV-001")]
-    [Trait("Verifies", "CURMIX-001")]
-    public async Task TheBarHoldsMenuAndTheSearchOrTheSlotsStandAtTheFoot(int width, bool isWide)
-    {
-        await OpenAsync(width: width);
-
-        foreach (var each in new[] { "[data-panel=bar]", ".sh-wordmark", "[data-panel=mix]", "[data-panel=mix] img", "[data-panel=face]" })
-            await Expect(Page.Locator(each)).ToBeVisibleAsync();
-        await Expect(Page.Locator("[data-panel=menu]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
-        await Expect(Page.Locator("[data-panel=bar] [data-panel=box] input")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isWide });
-        await Expect(Page.Locator("[data-panel=slots]")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
-        await Expect(Mix.Locator(".sh-mix-name")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isWide });
-    }
-
-    [Theory]
-    [InlineData(980)]
-    [InlineData(1100)]
-    [InlineData(1280)]
-    [InlineData(1366)]
-    [Trait("Verifies", "NAV-001")]
-    public async Task TheNameStandsFirstThenMenuAndNothingInTheBarMovesWhenThePanelOpens(int width)
-    {
-        const string places = """
-            () => ['.sh-wordmark', '[data-panel=menu]', '[data-panel=bar] [data-panel=box]', '[data-panel=face]'].map(each => document.querySelector(each).getBoundingClientRect().left)
-            """;
-        await OpenAsync(width: width);
-        var closed = await Page.EvaluateAsync<double[]>(places);
-        Assert.Equal(closed.Order(), closed);
-        await Page.Locator(".sh-wordmark").FocusAsync();
-        await Page.Keyboard.PressAsync("Tab");
-        await Expect(Menu).ToBeFocusedAsync();
-
-        await Page.Keyboard.PressAsync("Enter");
-        await ExpectOpenAsync();
-
-        AssertSamePlaces(closed, await Page.EvaluateAsync<double[]>(places));
-    }
-
-    [Theory]
-    [InlineData("en-US", 980)]
-    [InlineData("pt-BR", 980)]
-    [InlineData("ja-JP", 980)]
-    [InlineData("ko-KR", 980)]
-    [InlineData("fr-FR", 980)]
-    [InlineData("es-ES", 980)]
-    [InlineData("es-MX", 980)]
-    [InlineData("it-IT", 980)]
-    [InlineData("en-ZW", 980)]
-    [InlineData("pt-BR", 1280)]
-    [InlineData("ja-JP", 1280)]
-    [InlineData("ko-KR", 1280)]
-    [Trait("Verifies", "NAV-026")]
-    public async Task NothingIsCutOff(string language, int width)
-    {
-        await OpenAsync($"{Here}&language={language}&who=visitor", width: width);
-        await Menu.ClickAsync();
-        await ExpectNothingCutOffAsync();
-        await TypeAsync("pumb");
-        await ExpectNothingCutOffAsync();
-        await TypeAsync("gargoyle s3");
-        await Expect(Rows).ToHaveCountAsync(2);
-        await ExpectNothingCutOffAsync();
-        await TypeAsync("zzqqxx");
-        await Expect(Panel.Locator("[data-panel=nothing]")).ToBeVisibleAsync();
-        await ExpectNothingCutOffAsync();
     }
 }

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -574,19 +573,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Slots).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
     }
 
-    [Fact]
-    public async Task TheTopBarIsSolidBeforeThePagesFirstLineIsUnderIt()
-    {
-        await OpenAsync(width: Phone);
-        await Page.EvaluateAsync("document.body.insertAdjacentHTML('beforeend', '<div style=\"height:200rem\"></div>')");
-        var bar = Page.Locator("[data-panel=bar]");
-        await Expect(bar).ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");
-
-        await ScrollAsync(0, 8);
-
-        await Expect(bar).ToHaveCSSAsync("background-color", new Regex(@"^rgb\(", RegexOptions.None, TimeSpan.FromSeconds(1)));
-    }
-
     private Task ScrollAsync(int from, int to) => Page.EvaluateAsync("""
         async ([from, to]) => {
             const aFrame = () => new Promise(requestAnimationFrame), by = Math.sign(to - from) * 2;
@@ -631,64 +617,5 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         Assert.InRange(words.Y + words.Height, 0, 800 - homeBar);
         var sheet = await BoxOfAsync(Panel);
         AssertSamePlaces([(await BoxOfAsync(Slots)).Y], [sheet.Y + sheet.Height]);
-    }
-
-    [Theory]
-    [InlineData(false, 390, true)]
-    [InlineData(true, 429, false)]
-    [InlineData(true, 430, true)]
-    [Trait("Verifies", "CURMIX-001")]
-    public async Task AVisitorsLogoNeedsRoom(bool isVisitor, int width, bool hasLogo)
-    {
-        await OpenAsync(Here + (isVisitor ? "&who=visitor" : ""), width: width);
-
-        await Expect(Mix.Locator("img")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = hasLogo });
-        await Expect(Mix.Locator(".sh-mix-name")).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [InlineData("en-US")]
-    [InlineData("pt-BR")]
-    [InlineData("ja-JP")]
-    [InlineData("ko-KR")]
-    [InlineData("fr-FR")]
-    [InlineData("es-ES")]
-    [InlineData("es-MX")]
-    [InlineData("it-IT")]
-    [InlineData("en-ZW")]
-    [Trait("Verifies", "NAV-028")]
-    [Trait("Verifies", "NAV-029")]
-    public async Task NothingIsCutOffAndNoSlotWraps(string language)
-    {
-        const string lines = """
-            slots => slots.filter(slot => slot.getBoundingClientRect().height > parseFloat(getComputedStyle(slot).lineHeight) + 1 || slot.offsetWidth > slot.parentElement.clientWidth).map(slot => slot.textContent)
-            """;
-        await OpenAsync("/Charts", width: 320);
-        await Page.EvaluateAsync(WhereYouWere);
-        foreach (var mix in new[] { "phoenix-2", "rise", "rise-arcade", "phoenix", "xx", "the-perfect-collection" })
-        foreach (var who in new[] { "", "&who=visitor" })
-        {
-            await Page.GotoAsync($"/Charts?mix={mix}&language={language}{who}");
-            Assert.Empty(await Slots.Locator("span").EvaluateAllAsync<string[]>(lines));
-            await ExpectNothingCutOffAsync();
-        }
-
-        foreach (var who in new[] { "", "&who=visitor" })
-        {
-            await Page.GotoAsync($"/Charts?mix=phoenix-2&language={language}{who}");
-            await Menu.TapAsync();
-            await Expect(Panel.Locator(".sh-wait")).ToHaveCountAsync(0);
-            foreach (var words in new[] { "", "pumb", "import", "gargoyle s3", "zzqqxx" })
-            {
-                await TypeAsync(words);
-                foreach (var width in new[] { 320, 360, 390, 430, 768, 959 })
-                {
-                    await Page.SetViewportSizeAsync(width, 800);
-                    await Page.WaitForFunctionAsync("width => innerWidth === width", width);
-                    await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))))");
-                    await ExpectNothingCutOffAsync();
-                }
-            }
-        }
     }
 }

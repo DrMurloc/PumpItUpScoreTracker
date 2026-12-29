@@ -152,7 +152,7 @@ public sealed class OpenWeekPage : ComponentBase
     {
         var last = CurrentUser.IsLoggedIn ? SampleWeek.Keys.Take(14).Select((key, at) => new PastStep(key.Chart with { Mix = mix },
             new DailyStepHistoryRecord(Now.Date.AddDays(-2 * at - 1).AddHours(5), key.Chart.Id, at == 4, at % 5 + 1, at + 5, 950_000 - at * 4_100, at == 3 ? null : PhoenixPlate.FairGame, at == 3))).ToArray() : [];
-        return new TodaysStep(BoardOf(SampleWeek.Keys.Single(key => key.Daily), mix), Asks("limbo"), Now.AddHours(2.5), last);
+        return new TodaysStep(BoardOf(SampleWeek.Keys.Single(key => key.Daily), mix), false, Now.AddHours(2.5), last);
     }
 
     private WeekView AsItHappened(WeekView week)
