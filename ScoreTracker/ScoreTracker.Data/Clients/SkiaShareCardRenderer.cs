@@ -25,6 +25,7 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
 
     private const int FetchBatchSize = 8;
     private const int MostBytesOfRecapCardsKept = 30_000_000;
+    private const string Jackets = "/songs/";
 
     private static readonly TimeSpan RecapCardsKeptFor = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan LongestWaitForAPicture = TimeSpan.FromSeconds(4);
@@ -105,21 +106,21 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
                 canvas.DrawRoundRect(stampRect, 8, 8, stampBorder);
             }
 
-            canvas.DrawText(card.Stamp, stampRect.Left + 12, stampRect.MidY + 6, stampPaint);
+            stampPaint.Draw(canvas, card.Stamp, stampRect.Left + 12, stampRect.MidY + 6);
         }
 
         var titleRoom = Width - Pad - stampWidth - 12 - x;
         var titleText = card.Title;
         while (titlePaint.MeasureText(titleText) > titleRoom && titlePaint.TextSize > 22) titlePaint.TextSize -= 2;
         if (titlePaint.MeasureText(titleText) > titleRoom) titleText = Ellipsize(titleText, titlePaint, titleRoom);
-        canvas.DrawText(titleText, x, y + 32, titlePaint);
-        canvas.DrawText(card.Subtitle, x, y + 58, subtitlePaint);
+        titlePaint.Draw(canvas, titleText, x, y + 32);
+        subtitlePaint.Draw(canvas, card.Subtitle, x, y + 58);
         y = HeaderHeight;
 
         foreach (var row in card.Rows)
         {
             using var rowPaint = TextPaint(row.ColorHex, 20, true);
-            canvas.DrawText(row.Name, Pad, y + 24, rowPaint);
+            rowPaint.Draw(canvas, row.Name, Pad, y + 24);
             y += RowLabelHeight;
             x = Pad;
             foreach (var tile in row.Tiles)
@@ -148,7 +149,7 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             canvas.DrawLine(Pad, y + 4, Width - Pad, y + 4, line);
         }
 
-        canvas.DrawText(card.LinkUrl, Pad, y + 40, subtitlePaint);
+        subtitlePaint.Draw(canvas, card.LinkUrl, Pad, y + 40);
         var qr = RenderQr(card.LinkUrl);
         canvas.DrawBitmap(qr, SKRect.Create(Width - Pad - QrSize, y + 12, QrSize, QrSize));
 
@@ -230,8 +231,8 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             if (tile.Caption != null)
                 using (var captionPaint = TextPaint(card.InkHex, 12, true))
                 {
-                    canvas.DrawText(Ellipsize(tile.Caption, captionPaint, rect.Width - 14),
-                        rect.Left + 7, bandY + 16, captionPaint);
+                    captionPaint.Draw(canvas, Ellipsize(tile.Caption, captionPaint, rect.Width - 14),
+                        rect.Left + 7, bandY + 16);
                 }
 
             bandY += BandHeight;
@@ -378,12 +379,12 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
                 canvas.DrawRoundRect(new SKRoundRect(box, 8), border);
             }
 
-            canvas.DrawText(chip.Label, box.Left + 6, box.Bottom - 4.5f, chipText);
+            chipText.Draw(canvas, chip.Label, box.Left + 6, box.Bottom - 4.5f);
             x += width + 4;
         }
     }
 
-    private static int MeasureLegendHeight(IReadOnlyList<TierListShareCard.LegendEntry>? legend, SKPaint paint)
+    private static int MeasureLegendHeight(IReadOnlyList<TierListShareCard.LegendEntry>? legend, ShareLetters paint)
     {
         if (legend is not { Count: > 0 }) return 0;
         var rows = 1;
@@ -403,11 +404,11 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         return rows * LegendRowHeight + 4;
     }
 
-    private static float EntryWidth(TierListShareCard.LegendEntry entry, SKPaint paint) =>
+    private static float EntryWidth(TierListShareCard.LegendEntry entry, ShareLetters paint) =>
         14 + 6 + paint.MeasureText(entry.Label) + 20;
 
     private static int DrawLegend(SKCanvas canvas, IReadOnlyList<TierListShareCard.LegendEntry>? legend,
-        SKPaint paint, int top)
+        ShareLetters paint, int top)
     {
         if (legend is not { Count: > 0 }) return 0;
         var x = (float)Pad;
@@ -430,14 +431,14 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
                 canvas.DrawRoundRect(new SKRoundRect(SKRect.Create(x, y + 4, 14, 14), 4), swatch);
             }
 
-            canvas.DrawText(entry.Label, x + 20, y + 15, paint);
+            paint.Draw(canvas, entry.Label, x + 20, y + 15);
             x += width;
         }
 
         return y - top + LegendRowHeight;
     }
 
-    private static string Ellipsize(string text, SKPaint paint, float maxWidth)
+    private static string Ellipsize(string text, ShareLetters paint, float maxWidth)
     {
         if (paint.MeasureText(text) <= maxWidth) return text;
         var kept = text;
@@ -452,7 +453,7 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         var width = text.MeasureText(label) + 10;
         var box = SKRect.Create(right - width, bottom - BoxHeight, width, BoxHeight);
         DrawBox(canvas, box, hex);
-        canvas.DrawText(label, box.Left + 5, box.Bottom - 5, text);
+        text.Draw(canvas, label, box.Left + 5, box.Bottom - 5);
         return box.Left - 4;
     }
 
@@ -481,7 +482,7 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         var width = text.MeasureText(label) + 10;
         var box = SKRect.Create(left, bottom - BoxHeight, width, BoxHeight);
         DrawBox(canvas, box, borderHex);
-        canvas.DrawText(label, box.Left + 5, box.Bottom - 5, text);
+        text.Draw(canvas, label, box.Left + 5, box.Bottom - 5);
         return box.Right;
     }
 
@@ -502,17 +503,9 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         _ => null
     };
 
-    private static SKPaint TextPaint(string hex, float size, bool bold)
+    private static ShareLetters TextPaint(string hex, float size, bool bold)
     {
-        return new SKPaint
-        {
-            Color = SKColor.Parse(hex),
-            TextSize = size,
-            IsAntialias = true,
-            Typeface = SKTypeface.FromFamilyName("Arial",
-                bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
-                SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
-        };
+        return new ShareLetters(SKColor.Parse(hex), size, bold, SKTypeface.FromFamilyName("Arial", bold ? SKFontStyle.Bold : SKFontStyle.Normal));
     }
 
     private static SKBitmap RenderQr(string url)
@@ -523,13 +516,23 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         return SKBitmap.Decode(png);
     }
 
+    public static SKBitmap? AsItIsDrawn(string url, SKBitmap? picture)
+    {
+        if (picture is null || !url.Contains(Jackets, StringComparison.OrdinalIgnoreCase)) return picture;
+
+        using (picture)
+        {
+            return picture.Resize(new SKSizeI(TileWidth, JacketHeight), SKFilterQuality.None);
+        }
+    }
+
     private static async Task<SKBitmap?> LoadImage(string url, CancellationToken cancellationToken)
     {
         if (ImageCache.TryGetValue(url, out var cached)) return cached;
         try
         {
             var bytes = await Http.GetByteArrayAsync(url, cancellationToken);
-            var bitmap = SKBitmap.Decode(bytes);
+            var bitmap = AsItIsDrawn(url, SKBitmap.Decode(bytes));
             ImageCache[url] = bitmap;
             return bitmap;
         }

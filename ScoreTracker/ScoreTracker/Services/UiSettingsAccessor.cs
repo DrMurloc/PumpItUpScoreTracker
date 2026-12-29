@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using System.Security.Cryptography;
+using MediatR;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.Identity.Contracts.Events;
@@ -54,8 +55,15 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
             return setting.TryGetValue(key, out var value) ? value : null;
         }
 
-        var browserValue = await _browserStorage.GetAsync<string>(key);
-        return browserValue.Success ? browserValue.Value : null;
+        try
+        {
+            var browserValue = await _browserStorage.GetAsync<string>(key);
+            return browserValue.Success ? browserValue.Value : null;
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
     }
 
     public async Task SetSetting(string key, string value, CancellationToken cancellationToken = default)

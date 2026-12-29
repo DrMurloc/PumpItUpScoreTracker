@@ -182,7 +182,8 @@ public sealed class RecapFillTests : RecapSagaTestBase
 
         Assert.Contains("RecurringJob.RemoveIfExists(\"rebuild-recaps\");", host);
         Assert.Equal(host.IndexOf("rebuild-recaps", StringComparison.Ordinal), host.LastIndexOf("rebuild-recaps", StringComparison.Ordinal));
-        Assert.Contains(".AddHostedService<RecapsUpToDatePublisher>()", host);
+        Assert.Contains(".AddHostedService<RecapsUpToDatePublisher>()",
+            SourceTree.ReadAllText("ScoreTracker/ScoreTracker/HostedServices/OneCopyOnly.cs"));
     }
 
     [Fact]
