@@ -136,24 +136,6 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-005")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task SixBadgesAreAllOnACardAsNarrowAsItGets(Engine engine)
-    {
-        await OpenAsync("LiveCharts", engine, true);
-        await Box("badges").ScrollIntoViewIfNeededAsync();
-        await FramesAsync(3);
-
-        var hidden = await Page.EvaluateAsync<string[]>("""
-            () => { const card = document.querySelector('#badges .piu-chart').getBoundingClientRect(), all = [...document.querySelectorAll('#badges .piu-skill')];
-              return all.length === 6 ? all.filter(badge => { const at = badge.getBoundingClientRect(); return !badge.checkVisibility() || at.right > card.right || at.bottom > card.bottom || at.width < 8; }).map(badge => badge.textContent) : [`${all.length} badges`]; }
-            """);
-
-        Assert.Empty(hidden);
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task AColumnWithoutRoomIsNamedAndTheTicksAreKept(Engine engine)

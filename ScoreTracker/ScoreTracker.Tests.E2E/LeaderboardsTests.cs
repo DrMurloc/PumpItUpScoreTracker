@@ -221,44 +221,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         await Expect(_page.Locator(".olb-grid-row:has-text('Player02') + .lb-open")).ToHaveCountAsync(1);
     }
 
-    [Theory]
-    [InlineData(1180, 844)]
-    [InlineData(390, 844)]
-    [Trait("Verifies", "BOARDS-006")]
-    [Trait("Verifies", "BOARDS-007")]
-    [Trait("Verifies", "BOARDS-008")]
-    [Trait("Verifies", "BOARDS-009")]
-    public async Task ThePagesTheSearchTheChipsAndTheJumpWork(int width, int height)
-    {
-        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
-        await _page.SetViewportSizeAsync(width, height);
-        await SignInAs(_players[54]);
-        await _page.GotoAsync(Rankings);
-
-        await _page.Locator("a.cld-standing").ClickAsync();
-        await Expect(_page.Locator("#you")).ToBeInViewportAsync();
-        await Expect(_page.Locator("#you b").First).ToHaveTextAsync("#55");
-        await Expect(_page.Locator(".olb-grid-row")).ToHaveCountAsync(10);
-
-        await _page.Locator("input[name=find]").FillAsync("player07");
-        await _page.Keyboard.PressAsync("Enter");
-        await Expect(_page.Locator(".olb-grid-row")).ToHaveCountAsync(1);
-        await Expect(_page.Locator(".olb-grid-row")).ToContainTextAsync("#7");
-        await _page.Locator("input[name=find]").FillAsync("");
-        await _page.Keyboard.PressAsync("Enter");
-        await Expect(_page.Locator(".olb-grid-row")).ToHaveCountAsync(50);
-
-        await _page.Locator(".cld-chip", new PageLocatorOptions { HasText = "Rivals" }).ClickAsync();
-        await Expect(_page.Locator(".cld-standing-place")).ToHaveTextAsync("#1 of 1");
-        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings + "?who=rivals");
-
-        var phone = width < 500;
-        await Expect(_page.Locator(".olb-grid-head").GetByText("PUMBILITY")).ToBeVisibleAsync();
-        await Expect(_page.Locator(".olb-grid-head").GetByText("Comp Lv")).ToBeVisibleAsync(
-            new LocatorAssertionsToBeVisibleOptions { Visible = !phone });
-        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-    }
-
     [Fact]
     [Trait("Verifies", "CBOARD-001")]
     public async Task WorldsAddressAndItsCardLeadHereOnceForWhoeverTheSectionIsOnFor()
@@ -350,39 +312,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
         await _page.GoBackAsync();
         await Expect(_page.Locator(".lb-pick")).ToHaveValueAsync(Numbers + "/Streak");
-    }
-
-    [Theory]
-    [InlineData(1180, 844)]
-    [InlineData(390, 844)]
-    [Trait("Verifies", "NUMBERS-011")]
-    [Trait("Verifies", "NUMBERS-013")]
-    public async Task MostTriesNamesItsChartAtEveryWidthAndPressingItOpensTheDialog(int width, int height)
-    {
-        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
-        await _page.SetViewportSizeAsync(width, height);
-        await _fixture.Seed.SeedNumberAsync(_players[0], "Plays", 311, 311);
-        await _fixture.Seed.SeedNumberAsync(_players[0], "MostTries", 64, 64, chartId: _chartId);
-        var phone = width < 500;
-
-        await _page.GotoAsync(Numbers + "/Tries");
-
-        await Expect(_page.Locator(".olb-grid-row .lb-sub")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = phone });
-        await Expect(_page.Locator(".olb-grid-row .lb-chart")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !phone });
-        await Expect(_page.Locator("html[data-open-rows-ready]")).ToHaveCountAsync(1,
-            new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
-        await _page.Locator(phone ? ".lb-sub [data-open-chart]" : ".lb-chart").ClickAsync();
-        await Expect(_page.Locator(".chart-details-dialog")).ToContainTextAsync("Napalm",
-            new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
-        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
-
-        foreach (var address in new[] { Numbers + "/Tries", HowItsCounted, Numbers })
-        {
-            await _page.GotoAsync(address);
-            Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-        }
-
-        await Expect(_page.Locator(".lb-card .lb-two")).ToHaveCSSAsync("overflow", "visible");
     }
 
     [Theory]

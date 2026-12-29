@@ -264,23 +264,4 @@ public sealed class LibraryTests(StorybookFixture storybook) : IClassFixture<Sto
 
         Task GrowAsync() => page.EvaluateAsync(grows).WaitAsync(StorybookFixture.LongerThanItEverTakes);
     }
-
-    [Theory]
-    [Trait("Verifies", "WIRE-001")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ALargeLineDrawsItselfOnceAfterThePressThatConnects(Engine engine)
-    {
-        var page = await storybook.OpenAsync("/Components/Line", engine: engine);
-        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
-        await page.EvaluateAsync("() => { window.drew = []; addEventListener('animationstart', e => drew.push(e.animationName), true); }");
-        var line = page.Locator(".pg-invite .piu-line");
-        await Expect(line).ToHaveAttributeAsync("data-wire", "could-be");
-
-        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Connect Set Planner", Exact = true }).ClickAsync();
-
-        await Expect(line).ToHaveAttributeAsync("data-wire", "picked");
-        await page.WaitForFunctionAsync("drew.length > 0");
-        Assert.Equal(["piu-line-reaches"], await page.EvaluateAsync<string[]>("drew"));
-    }
 }

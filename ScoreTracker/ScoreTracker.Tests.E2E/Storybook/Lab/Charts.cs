@@ -45,10 +45,6 @@ public sealed class Charts : ComponentBase, IDisposable
         ChartGroup[]? weeks = Weeks == null ? null : [new("Week of 19 Oct", all[..20]) { Folds = false }, new("Week of 12 Oct", [.. all[20..30], .. all[..10]]) { Folds = false }, new("Week of 5 Oct", all[30..]) { Folds = false }];
         builder.AddContent(1, Draw.Box(Pane == null ? "div id=all" : "div id=all style=height:18rem;margin-top:26rem;overflow:auto", Draw.Part<ChartList>(("Items", all), ("Groups", weeks), ("Density", _density), ("Columns", Columns), ("Shown", _shown), ("Empty", "No charts"),
             ("OnToDo", EventCallback.Factory.Create<ChartItem>(this, item => _ = _toDo.Remove(Name(item.Chart)) || _toDo.Add(Name(item.Chart)))))));
-        builder.AddContent(4, Draw.Box("div id=badges style=width:9.25rem", Draw.Part<ChartCard>(("Item", Item(Forty[4]) with
-        {
-            Note = "1:53 long", Skills = [new("Bracket Drills", SkillKind.Brackets) { Core = true }, new("Mid-6 Doubles", SkillKind.DoublesTech), new("Difficulty Spike", SkillKind.None), new("Footswitches", SkillKind.Tech), new("Stamina", SkillKind.StaminaAndRuns), new("Far Twists", SkillKind.Twists)]
-        }))));
         builder.AddMarkupContent(5, "<div style=\"height:60rem\"></div>");
     }
 

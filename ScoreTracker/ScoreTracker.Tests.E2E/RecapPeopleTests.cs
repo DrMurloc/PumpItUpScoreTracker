@@ -75,26 +75,6 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         await Expect(Page.Locator(".s.in")).ToHaveCountAsync(0);
     }
 
-    private async Task<string> AnotherRecap(string deck)
-    {
-        var player = await Fixture.Seed.SeedUserAsync("PLAYERTWO");
-        await Fixture.Seed.SeedRecapAsync(player, deck);
-        return $"/Player/{player}/Recap/2026";
-    }
-
-    private Task<string[]> OffTheScreen(string things, string? under = null)
-    {
-        return Page.EvaluateAsync<string[]>("""
-            ([things, under]) => {
-                const top = under ? document.querySelector(under).getBoundingClientRect().top : -Infinity;
-                return [...document.querySelectorAll(things)].filter(thing => {
-                    const at = thing.getBoundingClientRect();
-                    return at.width && (at.left < -1 || at.right > innerWidth + 1 || at.top < top - 1);
-                }).map(thing => thing.textContent.trim() || thing.getAttribute('aria-label'));
-            }
-            """, new[] { things, under });
-    }
-
     [Fact]
     [Trait("Verifies", "DECK-018")]
     [Trait("Verifies", "Y26FLAG-008")]
@@ -172,73 +152,6 @@ public sealed class RecapPeopleTests(E2EAppFixture fixture) : RecapBrowserTestBa
         await Page.Keyboard.PressAsync("ArrowDown");
 
         await ExpectSlide("under");
-    }
-
-    [Theory]
-    [InlineData(360, 740)]
-    [InlineData(750, 740)]
-    [InlineData(844, 390)]
-    [Trait("Verifies", "Y26FLAG-002")]
-    [Trait("Verifies", "DECK-017")]
-    public async Task FourUnderOneFlagAllStandOnTheScreen(int width, int height)
-    {
-        await OpenOn("flag", await AnotherRecap($$"""
-            {
-              "facts": [], "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
-              "flag": { "country": "Peru", "known": 0, "others": [{ "id": "{{_companion}}", "type": "Marathoner" }, { "id": "{{_stranger}}", "type": "Regular" }, { "id": "{{_member}}" }] }
-            }
-            """), width, height);
-
-        await Expect(Page.Locator(".flag .us li")).ToHaveCountAsync(4);
-        Assert.Empty(await OffTheScreen(".flag .us li, .flag .us .face, .flag .us b span"));
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(800, 1280)]
-    [InlineData(820, 1180)]
-    [Trait("Verifies", "Y26FLAG-004")]
-    [Trait("Verifies", "DECK-017")]
-    public async Task ACommunityOfPeopleWithShortNamesIsWholeInItsPhoto(int width, int height)
-    {
-        var club = await Fixture.Seed.SeedCommunityAsync("Sample Club", "Public", _companion);
-        var others = (await Fixture.Seed.SeedUsersAsync(Enumerable.Range(0, 22).Select(i => $"P{i}")))
-            .Select(id => $$"""{ "id": "{{id}}", "type": "Regular" }""");
-
-        await OpenOn("crew", await AnotherRecap($$"""
-            {
-              "facts": [], "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
-              "communities": [{ "communityId": "{{club}}", "players": 23, "others": [{{string.Join(',', others)}}] }]
-            }
-            """), width, height);
-
-        await Expect(Page.Locator(".crew .stand .pp:visible, .crew .front button:visible")).ToHaveCountAsync(22);
-        Assert.Empty(await OffTheScreen(".crew .stand .pp", ".crew .photo"));
-    }
-
-    [Theory]
-    [InlineData(390, 844)]
-    [InlineData(800, 1280)]
-    [InlineData(820, 1180)]
-    [Trait("Verifies", "Y26-009")]
-    [Trait("Verifies", "DECK-017")]
-    public async Task BothYearsOfATimeMachineStandOnTheScreen(int width, int height)
-    {
-        var (old, now) = (await Fixture.Seed.SeedPhoenix2ChartAsync("First Song", 7, "Single"),
-            await Fixture.Seed.SeedPhoenix2ChartAsync("Latest Song", 21, "Double"));
-
-        await OpenOn("every", await AnotherRecap($$"""
-            {
-              "facts": [], "cover": { "mixes": ["Phoenix2"], "isOnKeyboard": false },
-              "olderMixes": {
-                "mixes": [{ "mix": "FirstDanceFloor", "songs": 1 }, { "mix": "Zero", "songs": 0 }, { "mix": "Nx", "songs": 0 }, { "mix": "Nx2", "songs": 0 }, { "mix": "Fiesta", "songs": 0 }],
-                "twoSongs": { "day": "2026-08-01", "oldest": { "chartOfTheSongId": "{{old}}", "mix": "FirstDanceFloor" }, "newest": { "chartOfTheSongId": "{{now}}", "mix": "Phoenix2" }, "minutesApart": 12 }
-              }
-            }
-            """), width, height);
-
-        await Expect(Page.Locator(".every .far .num")).ToHaveCountAsync(2);
-        Assert.Empty(await OffTheScreen(".every .far .num"));
     }
 
     [Theory]

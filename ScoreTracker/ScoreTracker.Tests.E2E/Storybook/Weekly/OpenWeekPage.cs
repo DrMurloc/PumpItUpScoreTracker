@@ -92,7 +92,6 @@ public sealed class OpenWeekPage : ComponentBase
         builder.AddComponentParameter(18, nameof(WeekPage.Tab), (string?)Http.Request.Query["tab"]);
         builder.AddComponentParameter(19, nameof(WeekPage.OfTheMonth), (string?)Http.Request.Query["type"]);
         builder.AddComponentParameter(20, nameof(WeekPage.Recorded), (string?)Http.Request.Query["recorded"]);
-        builder.AddComponentParameter(23, nameof(WeekPage.IsMaintainer), Asks("maintains"));
         builder.AddComponentParameter(13, nameof(WeekPage.Flags), new Dictionary<Name, Uri> { [Home] = new(SamplePlayers.FlagOf(Home)) });
         builder.CloseComponent();
         builder.AddMarkupContent(14, "</div></main>");
@@ -119,7 +118,6 @@ public sealed class OpenWeekPage : ComponentBase
     private WeekView WeekOn(MixEnum mix)
     {
         var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
-        if (Asks("tallest")) boards[0] = boards[0] with { Chart = boards[0].Chart with { Level = 29 } };
         if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
         return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddMinutes(12 * 60 + 46.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
     }
