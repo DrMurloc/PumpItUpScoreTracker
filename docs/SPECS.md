@@ -76,7 +76,7 @@ on a Monday.
 
 A test that proves a requirement names it: `[Trait("Verifies", "WEEKLY-001")]`, one trait for each it proves.
 
-- Any suite CI runs counts. A browser journey proves how the parts fit together, so it need not name one.
+- Any suite CI runs counts. A journey through the whole site proves how the parts fit together, so it names none.
 - `dotnet test --filter "Verifies=WEEKLY-001"` runs one requirement's tests.
 - The traits are the only map from rules to tests. Code carries no comment naming a rule ([CLAUDE.md](../CLAUDE.md#comments)).
 - **Every new or changed requirement brings its test in the same pull request.** `RequirementCoverageTests` holds the specs

@@ -2,7 +2,7 @@
 prefix: SIGNIN
 claims:
   routes: [/PiuGameLogin]
-  api: [GET Login/{providerName}, GET Login/{providerName}/Callback, GET Login/PiuGame, POST Login/PiuGame, GET Logout, GET Logout/Refresh, GET Player/Me, GET Player/Me/{page}]
+  api: [GET Login/{providerName}, GET Login/{providerName}/Callback, GET Login/PiuGame, POST Login/PiuGame, POST Login/Token, GET Logout, GET Logout/Refresh, GET Player/Me, GET Player/Me/{page}]
   events: [UserCreatedEvent]
 ---
 # Sign-in - signing in with Discord, Google or PIUGAME, and signing out
@@ -25,7 +25,7 @@ the sign-in methods on `/Account`, merging accounts and deleting an account have
 PIU Scores MUST offer the sign-in methods in the table and no other, and MUST NOT have a sign-up form or a site
 password: an account is made by its first sign-in (see SIGNIN-005). A method name in a sign-in address other than
 those in the table MUST be answered `400` and sign no one in, and a name from the table in another letter case MUST
-sign no one in either.
+sign no one in either. An account marked for it can sign in without a page as well (see SIGNIN-013).
 
 | Method | Where it starts | Offered on a page |
 |---|---|---|
@@ -227,3 +227,21 @@ of those saves itself.
 - **WHEN** they change their username to "StepQueen" on `/Account` on the laptop
 - **THEN** on the next page the laptop loads, the chart comment box says it posts as "StepQueen"
 - **AND** on the phone the chart comment box still says it posts as "PlayerOne"
+
+### Requirement: SIGNIN-013 A marked account signs in with its personal token
+`POST Login/Token` MUST sign the browser in to the account whose personal token (see ACCOUNT-013) comes with it, sent as
+the API takes one (see APIAUTH-002), when that account is marked for it in the database, and MUST answer `204`. It's how
+the site is checked as a signed-in player after a deploy. No page and no endpoint MUST set the mark or show it. Every
+other request - no token, one nobody holds, one of an account without the mark, or the maintainer's own - MUST be
+answered `404` and sign no one in.
+
+#### Scenario: a marked account
+- **GIVEN** PlayerOne's account is marked for it, and PlayerOne has a personal token
+- **WHEN** a request to `POST Login/Token` carries that token
+- **THEN** the answer is `204`, and the next page it opens is PlayerOne's
+
+#### Scenario: an account nobody marked
+- **GIVEN** PlayerTwo has a personal token, and their account isn't marked
+- **WHEN** a request to `POST Login/Token` carries that token
+- **THEN** the answer is `404`, the same as for a token nobody holds
+- **AND** no one is signed in

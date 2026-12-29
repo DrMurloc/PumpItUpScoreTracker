@@ -284,3 +284,13 @@ where the site runs in production (`ASPNETCORE_ENVIRONMENT`), and nowhere else, 
 - **GIVEN** the site runs in development
 - **WHEN** someone, or a browser test, opens `/TierLists`
 - **THEN** the page doesn't load the Microsoft Clarity script
+
+### Requirement: PAGE-019 The site says whether it's up, and which build is running
+`GET /health` MUST answer anybody, on the live site too, with `status` and `commit`: the commit the running build was made
+from. `status` MUST be `Healthy`, with `200`, when the database answered a question within five seconds, and `Unhealthy`,
+with `503`, when it didn't. The answer MUST say nothing else, no error among it.
+
+#### Scenario: right after a deploy
+- **GIVEN** a build of commit `4f2c81d` has just been deployed, and the database answers
+- **WHEN** somebody opens `/health`
+- **THEN** the answer is `200`, with `Healthy` and `4f2c81d`

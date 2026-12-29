@@ -9,6 +9,7 @@ namespace ScoreTracker.Identity.Application
 {
     internal sealed class ApiTokenHandler : IRequestHandler<GetUserApiTokenQuery, Guid?>,
         IRequestHandler<GetUserByApiTokenQuery, User?>,
+        IRequestHandler<GetUserWhoSignsInWithTokenQuery, User?>,
         IRequestHandler<SetApiTokenCommand, Guid>
     {
         private readonly IUserRepository _users;
@@ -28,6 +29,12 @@ namespace ScoreTracker.Identity.Application
         public async Task<User?> Handle(GetUserByApiTokenQuery request, CancellationToken cancellationToken)
         {
             return await _users.GetUserByApiToken(request.ApiToken, cancellationToken);
+        }
+
+        public async Task<User?> Handle(GetUserWhoSignsInWithTokenQuery request, CancellationToken cancellationToken)
+        {
+            var user = await _users.GetUserWhoSignsInWithToken(request.ApiToken, cancellationToken);
+            return user is { IsAdmin: false } ? user : null;
         }
 
         public async Task<Guid> Handle(SetApiTokenCommand request, CancellationToken cancellationToken)

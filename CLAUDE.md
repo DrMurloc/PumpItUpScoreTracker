@@ -126,4 +126,4 @@ Accepted, so don't report them, and don't add to them:
 
 ## Tests
 
-Read [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) before writing one. In short: the lowest level that would catch the break; xUnit and Moq and nothing else; SQL Server is never faked; a test that proves a requirement carries `[Trait("Verifies", "<ID>")]`; and a new architecture test starts with nothing breaking it.
+Read [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) before writing one. In short: each thing once, at the lowest level that would catch the break; xUnit and Moq and nothing else; SQL Server is never faked; a test that proves a requirement carries `[Trait("Verifies", "<ID>")]`; and a new architecture test starts with nothing breaking it.

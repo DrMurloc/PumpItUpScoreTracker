@@ -26,4 +26,6 @@ public sealed class UserEntity
 
     [Required]
     public int DeepScansRemaining { get; set; } = DeepScanAllowance.PerMonth;
+
+    [Required] public bool SignsInWithToken { get; set; }
 }
