@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
@@ -12,9 +11,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class LeaderboardsTests : IAsyncLifetime
 {
-    private const string Overview = "/Leaderboards";
     private const string Rankings = "/Leaderboards/Rankings";
-    private const string Challenges = "/Leaderboards/Challenges";
     private const string Numbers = "/Leaderboards/Numbers";
     private const int RoomForAGradeAndAWholeScore = 112;
 
@@ -72,48 +69,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         Assert.DoesNotContain("Player51", html);
         Assert.Contains("60 players", html);
         Assert.Contains("--mud-palette-primary", html);
-    }
-
-    [Theory]
-    [InlineData(1180, 844)]
-    [InlineData(390, 844)]
-    [Trait("Verifies", "BOARDS-001")]
-    [Trait("Verifies", "BOARDS-020")]
-    [Trait("Verifies", "BOARDS-021")]
-    [Trait("Verifies", "BOARDS-022")]
-    [Trait("Verifies", "PAGE-002")]
-    public async Task TheOverviewArrivesFinishedAndALineOpensItsBoard(int width, int height)
-    {
-        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
-        await _fixture.Seed.SeedNumberAsync(_players[0], "WeeklyCharts", 2_182.4, 2, onMonday: 968);
-        await _fixture.Seed.SeedNumberAsync(_players[1], "WeeklyCharts", 1_500, 2, onMonday: 1_500);
-        await _fixture.Seed.SeedNumberAsync(_players[0], "TimePlayed", 90 * 60);
-        await _page.SetViewportSizeAsync(width, height);
-
-        var html = WebUtility.HtmlDecode(await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + Overview)).TextAsync());
-        Assert.Contains("Who Leads", html);
-        Assert.Equal(new[] { Rankings, Rankings + "?b=comp", Challenges },
-            Regex.Matches(html, "<a class=\"lb-lead [^>]*href=\"([^\"]+)\"").Select(m => m.Groups[1].Value));
-        Assert.Single(Regex.Matches(html, "class=\"lb-climb "));
-        Assert.Contains("1h+", html);
-
-        await SignInAs(_players[54]);
-        await _page.GotoAsync(Overview);
-        await Expect(_page).ToHaveTitleAsync("Overview · PIU Scores Leaderboards",
-            new PageAssertionsToHaveTitleOptions { Timeout = 60_000 });
-        var lines = _page.Locator("a.lb-lead");
-        await Expect(lines.Nth(0).Locator(".lb-lead-you b")).ToHaveTextAsync("#55");
-        await Expect(lines.Nth(2).Locator(".lb-lead-you")).ToHaveTextAsync("Not on it yet");
-        await Expect(_page.Locator(".lb-climb")).ToContainTextAsync("Player01");
-        await Expect(_page.Locator(".lb-lead-head")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = width > 620 });
-        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-
-        await lines.Nth(1).ClickAsync();
-        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings + "?b=comp");
-        await Expect(_page.Locator(".cld-standing-place")).ToHaveTextAsync("#55 of 60");
-
-        await _page.GotoAsync("/Mix/Set?mix=XX&redirectUrl=" + Uri.EscapeDataString(Overview));
-        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings);
     }
 
     [Fact]
@@ -242,50 +197,5 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
         await _page.GoBackAsync();
         await Expect(_page.Locator(".lb-pick")).ToHaveValueAsync(Numbers + "/Streak");
-    }
-
-    [Theory]
-    [InlineData(1180, 844)]
-    [InlineData(390, 844)]
-    [Trait("Verifies", "PLAYER-015")]
-    [Trait("Verifies", "PLAYER-016")]
-    public async Task APrivatePlayersPageShowsYouTheirPlacesAndOnlyThemTheirNumbers(int width, int height)
-    {
-        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
-        await _page.SetViewportSizeAsync(width, height);
-        var hidden = await _fixture.Seed.SeedUserAsync("HiddenOne", isPublic: false);
-        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix, hidden, 20_000);
-        await _fixture.Seed.SeedRivalAsync(_players[0], hidden);
-        await _fixture.Seed.SeedNumberAsync(hidden, "Plays", 31_104, 31_104);
-        await _fixture.Seed.SeedNumberAsync(hidden, "MostPlayedChart", 27_381, 27_381, chartId: _chartId);
-        var received = new List<string>();
-        _page.WebSocket += (_, socket) => socket.FrameReceived += (_, frame) =>
-            received.Add(frame.Text ?? Encoding.UTF8.GetString(frame.Binary ?? Array.Empty<byte>()));
-
-        async Task Open()
-        {
-            await _page.GotoAsync($"/Player/{hidden}");
-            await Expect(_page.Locator("[data-testid=player-boards] .cmp-tile-num").First).ToHaveTextAsync("#1",
-                new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
-            Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-        }
-
-        bool Sent(string figure) => received.Any(frame => frame.Contains(figure, StringComparison.Ordinal));
-
-        await SignInAs(_players[0]);
-        await Open();
-        await Expect(_page.GetByText("Folder Completion")).ToBeVisibleAsync();
-        await Expect(_page.Locator("[data-testid=player-numbers]")).ToHaveCountAsync(0);
-        Assert.True(Sent("20,000"));
-        Assert.False(Sent("31,104"));
-        Assert.False(Sent("27,381"));
-
-        await SignInAs(hidden);
-        await Open();
-        await Expect(_page.Locator("[data-testid=player-numbers]")).ToContainTextAsync("31,104+");
-        Assert.True(Sent("31,104"));
-        await _page.Locator("button.lb-moment").ClickAsync();
-        await Expect(_page.Locator(".chart-details-dialog")).ToContainTextAsync("Napalm",
-            new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
     }
 }

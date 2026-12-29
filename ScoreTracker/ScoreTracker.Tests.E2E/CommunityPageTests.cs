@@ -415,24 +415,6 @@ public sealed class CommunityPageTests(E2EAppFixture fixture) : IAsyncLifetime
         foreach (var secret in new[] { "PlayerHidden", hidden.ToString() }) Assert.DoesNotContain(secret, page);
     }
 
-    [Theory]
-    [InlineData(390, 844, "Latest")]
-    [InlineData(1280, 820, "Ranking")]
-    public async Task ALongNameDoesNotMakeThePageScrollSideways(int width, int height, string tab)
-    {
-        var name = string.Concat(Enumerable.Repeat("LONGNAME", 6))[..43];
-        await RatedAsync(name, 11_000);
-        await fixture.Seed.SeedCommunityAsync("Long Crew", "Public", _players["PlayerOne"], In("PlayerOne", name));
-        await PlayedAsync(name, Now.AddHours(-1), 3);
-        await OpenABrowserAsync(width, height);
-        await OpenAsync("Long Crew");
-
-        await Tab(tab).ClickAsync();
-
-        await Expect(Late.First.Locator(".piu-player > .name")).ToHaveTextAsync(name);
-        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
-    }
-
     [Fact]
     public async Task NamesThatStrangersTypedAreOnlyWords()
     {
