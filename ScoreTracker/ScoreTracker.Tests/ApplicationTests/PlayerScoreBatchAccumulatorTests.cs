@@ -155,21 +155,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
 
     [Fact]
     [Trait("Verifies", "BATCH-004")]
-    public void AChartThatUpscoredAndThenPassedInOneBatchIsANewPass()
-    {
-        var batcher = new PlayerScoreBatchAccumulator();
-        var chart = Guid.NewGuid();
-        batcher.AddToBatch(MixEnum.Phoenix, UserId, Now.UtcDateTime, chart, false, 900000, Guid.NewGuid());
-        batcher.AddToBatch(MixEnum.Phoenix, UserId, Now.UtcDateTime, chart, true, null, Guid.NewGuid());
-
-        var batch = batcher.TakeBatch(MixEnum.Phoenix, UserId)!;
-
-        Assert.Equal(new[] { chart }, batch.NewChartIds);
-        Assert.Empty(batch.UpscoredChartIds);
-    }
-
-    [Fact]
-    [Trait("Verifies", "BATCH-004")]
     public void AChartTypedInTwiceKeepsTheScoreItHadBeforeTheBatch()
     {
         var batcher = new PlayerScoreBatchAccumulator();

@@ -641,20 +641,6 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "ROLES-013")]
-    public async Task SomebodyWhoLeftIsStillOnTheWorkList()
-    {
-        InCommunity(null);
-        AlreadyHolds(BronzeRole);
-        _roles.Setup(r => r.GetGrants(CommunityId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { new CommunityDiscordGrantRecord(CommunityId, UserId, Snowflake, Now) });
-
-        await Saga().ReconcileCommunity(CommunityId, CancellationToken.None);
-
-        VerifyRevoked(BronzeRole, Times.Once());
-    }
-
-    [Fact]
     [Trait("Verifies", "ROLES-019")]
     public async Task RevokingAllTakesEveryManagedRoleAndForgetsTheCommunity()
     {

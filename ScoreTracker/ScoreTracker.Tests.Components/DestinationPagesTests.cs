@@ -73,6 +73,7 @@ public sealed class DestinationPagesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-001")]
     public void EveryDestinationOnTheSiteOpensAPage()
     {
         var lost = Destinations.All.SelectMany(d => d.AlsoAt.Prepend(d.Address)).Where(a => a.StartsWith('/'))

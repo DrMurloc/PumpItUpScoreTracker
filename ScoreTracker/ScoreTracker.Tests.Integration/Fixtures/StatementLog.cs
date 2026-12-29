@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Data.Common;
 using System.Diagnostics;
 
-namespace ScoreTracker.Tests.E2E.Support;
+namespace ScoreTracker.Tests.Integration.Fixtures;
 
 public sealed class StatementLog : IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>
 {

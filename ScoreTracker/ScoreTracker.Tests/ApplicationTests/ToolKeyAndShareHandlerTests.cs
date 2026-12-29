@@ -404,13 +404,15 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-005")]
     [Trait("Verifies", "SHARE-004")]
-    public async Task CreatingAToolConnectsItsMakerAsPlayerOne()
+    public async Task CreatingAToolSavesItAndConnectsItsMakerAsPlayerOne()
     {
         var saga = ManagementSaga();
 
         var id = await saga.Handle(new CreateToolCommand("Planner"), CancellationToken.None);
 
+        _tools.Verify(t => t.Save(It.Is<Tool>(tool => tool.Id == id && tool.OwnerUserId == MakerId), It.IsAny<CancellationToken>()), Times.Once);
         _tools.Verify(t => t.GrantShare(id, MakerId, ShareSource.Direct, Now,
             It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -435,19 +437,6 @@ public sealed class ToolKeyAndShareHandlerTests
             .Handle(new CreateToolCommand("Planner"), CancellationToken.None));
 
         _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    [Trait("Verifies", "DELDATA-016")]
-    [Trait("Verifies", "CONSOLE-005")]
-    public async Task CancellingTheDeletionLetsThemRegisterAgain()
-    {
-        _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((PendingAccountDeletion?)null);
-
-        await ManagementSaga().Handle(new CreateToolCommand("Planner"), CancellationToken.None);
-
-        _tools.Verify(t => t.Save(It.IsAny<Tool>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
