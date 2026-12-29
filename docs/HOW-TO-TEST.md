@@ -15,12 +15,15 @@ Ask who does the thing you're proving:
 | SQL Server, or another vertical over the bus: the rows, a migration, how many statements | `ScoreTracker.Tests.Integration`: a repository, or a real handler on real repositories | yes |
 | The running site, in its answer to one request: status, a redirect or a refusal no page decides, cookies, headers, the head, the statements that request takes | `ScoreTracker.Tests.E2E`, with an `HttpClient` and no page, like `NonComponentEndpointTests` | yes |
 | A script, or the browser itself: a key, a finger, a width, the focus, a lost line | `ScoreTracker.Tests.E2E/Storybook`, on made-up data | no |
+| Production, once it's deployed: it's up, on the new build, and what matters answers | `ScoreTracker.Tests.Production`, against the live site | no |
 
 - **If two of them do it, each gets its own test.** A "Done when" line about a page usually splits this way.
 - **A page gets no browser test of its own.** Eight journeys go through the whole site in a browser: the first sign-in
   with PIUGAME, importing, uploading a CSV, recording a score onto a board, asking for deletion and stopping it, merging
   two accounts and undoing it, switching mix and language, and a toggle the owner flips. Another one is the owner's
   question.
+- **Production gets a few questions after each deploy,** never more than fifteen: a new one replaces one. They read and
+  never save, and only `main`'s pipeline asks them. By hand: `SITE=<address> dotnet test ScoreTracker/ScoreTracker.Tests.Production`.
 - **How a page looks beside its mock gets no test.** The tester at the end of an epic looks.
 
 The folder says what kind of test it is. The one trait a test carries is `[Trait("Verifies", "<ID>")]`, for the requirement

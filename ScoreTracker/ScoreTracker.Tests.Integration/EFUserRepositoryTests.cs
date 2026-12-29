@@ -477,6 +477,25 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNIN-013")]
+    public async Task OnlyAnAccountMarkedInTheDatabaseIsFoundByItsTokenAndSavingItKeepsTheMark()
+    {
+        var marked = await _seed.SeedUserAsync(name: "Marked");
+        var unmarked = await _seed.SeedUserAsync(name: "Unmarked");
+        var (token, unmarkedsToken) = (Guid.NewGuid(), Guid.NewGuid());
+        await BuildRepository().SetUserApiToken(marked, token);
+        await BuildRepository().SetUserApiToken(unmarked, unmarkedsToken);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+            await database.User.Where(user => user.Id == marked).ExecuteUpdateAsync(user => user.SetProperty(u => u.SignsInWithToken, true));
+
+        await BuildRepository().SaveUser((await BuildRepository().GetUser(marked))!);
+
+        Assert.Equal(marked, (await BuildRepository().GetUserWhoSignsInWithToken(token))?.Id);
+        Assert.Null(await BuildRepository().GetUserWhoSignsInWithToken(unmarkedsToken));
+        Assert.Null(await BuildRepository().GetUserWhoSignsInWithToken(Guid.NewGuid()));
+    }
+
+    [Fact]
     public async Task GetUserByApiTokenReturnsNullWhenTokenIsUnknown()
     {
         var retrieved = await BuildRepository().GetUserByApiToken(Guid.NewGuid());

@@ -17,6 +17,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Configuration;
+using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Localization;
 
@@ -284,6 +285,20 @@ public sealed class LoginController : Controller
         left.Leave(_currentUser.User.Id, new SignInTriedAsProof(providerName));
 
         return LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/Account" : returnUrl);
+    }
+
+    [HttpPost("Token")]
+    public async Task<IActionResult> SignInWithToken([FromHeader(Name = "Authorization")] string? authorization)
+    {
+        var credential = ApiCredential.Parse(authorization);
+        if (credential is not { Failure: null, Kind: ApiCredentialKind.Basic } ||
+            !Guid.TryParse(credential.Secret, out var token)) return NotFound();
+
+        var user = await _mediator.Send(new GetUserWhoSignsInWithTokenQuery(token), HttpContext.RequestAborted);
+        if (user == null) return NotFound();
+
+        await _currentUser.SetCurrentUser(user);
+        return NoContent();
     }
 
     [HttpPost("Dev")]

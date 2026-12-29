@@ -51,6 +51,7 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
+SiteHealth.AddTo(builder.Services);
 builder.Services.Configure<JsonSerializerOptions>(o =>
 {
     o.Converters.Add(Name.Converter);
@@ -398,6 +399,7 @@ app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
 
 
 app.MapDefaultEndpoints();
+app.MapHealthChecks(SiteHealth.Address, SiteHealth.Answer);
 app.MapStaticAssets();
 app.MapRazorPages();
 app.MapRazorComponents<App>()
