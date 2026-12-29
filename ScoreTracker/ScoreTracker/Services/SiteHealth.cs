@@ -9,6 +9,7 @@ namespace ScoreTracker.Web.Services;
 public sealed class SiteHealth(IMediator mediator) : IHealthCheck
 {
     public const string Address = "/health";
+    private const string Database = "database";
 
     private static readonly TimeSpan LongestAnswer = TimeSpan.FromSeconds(5);
 
@@ -17,12 +18,13 @@ public sealed class SiteHealth(IMediator mediator) : IHealthCheck
 
     public static HealthCheckOptions Answer { get; } = new()
     {
+        Predicate = check => check.Name == Database,
         ResponseWriter = (context, report) => context.Response.WriteAsJsonAsync(new { status = report.Status.ToString(), commit = Commit })
     };
 
     public static void AddTo(IServiceCollection services)
     {
-        services.AddHealthChecks().AddCheck<SiteHealth>("database", null, [], LongestAnswer);
+        services.AddHealthChecks().AddCheck<SiteHealth>(Database, null, [], LongestAnswer);
     }
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)

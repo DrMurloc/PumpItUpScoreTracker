@@ -26,7 +26,8 @@ public sealed class DeployedSite : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await WaitForTheNewBuildAsync();
-        var charts = await _http.GetStringAsync("/Charts");
+        var charts = "";
+        await UnlessItIsDownAsync(async () => charts = await _http.GetStringAsync("/Charts"));
         AChartsPage = Regex.Match(charts, "href=\"(?<page>/Charts/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9]+)\"", RegexOptions.None, OneLook).Groups["page"].Value;
         Assert.True(AChartsPage.Length > 0, "/Charts links to no chart.");
 
