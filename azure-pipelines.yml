@@ -279,18 +279,18 @@ stages:
         Chrome_wide_pages:
           browser: 'chromium'
           tests: 'DisplayName!~Safari&DisplayName~1280&(FullyQualifiedName~EveryPageTests|FullyQualifiedName~LostPicturesTests)'
-        Chrome_lab_and_menu:
+        Chrome_lab_and_weekly:
           browser: 'chromium'
-          tests: 'DisplayName!~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
+          tests: 'DisplayName!~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Weekly)'
         Safari_pages:
           browser: 'webkit'
           tests: 'DisplayName~Safari&(FullyQualifiedName~EveryPageTests|FullyQualifiedName~LostPicturesTests)'
-        Safari_lab_and_menu:
+        Safari_lab_and_weekly:
           browser: 'webkit'
-          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Panel)'
+          tests: 'DisplayName~Safari&(FullyQualifiedName~Storybook.Lab|FullyQualifiedName~Storybook.Weekly)'
         Everything_else:
           browser: 'chromium webkit'
-          tests: 'FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Panel&((FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests)|(DisplayName!~Safari&DisplayName!~1280))'
+          tests: 'FullyQualifiedName!~Storybook.Lab&FullyQualifiedName!~Storybook.Weekly&((FullyQualifiedName!~EveryPageTests&FullyQualifiedName!~LostPicturesTests)|(DisplayName!~Safari&DisplayName!~1280))'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
