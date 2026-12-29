@@ -1,18 +1,10 @@
-using MassTransit;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Moq;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Commands;
 using ScoreTracker.Catalog.Contracts.Queries;
-using ScoreTracker.CompositionRoot;
-using ScoreTracker.Data.Configuration;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.Domain.Services;
-using ScoreTracker.Domain.Services.Contracts;
 using ScoreTracker.ScoreLedger.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -29,16 +21,16 @@ public sealed class FindChartsTests : IAsyncLifetime
 
     private readonly SqlServerFixture _fixture;
     private readonly TestDataSeeder _seed;
-    private readonly ReadWatch _watch = new();
+    private readonly TheSite _site;
     private Guid _player;
     private Guid _s20;
     private Guid _s21;
-    private ServiceProvider _services = null!;
 
     public FindChartsTests(SqlServerFixture fixture)
     {
         _fixture = fixture;
         _seed = new TestDataSeeder(fixture.DbContextFactory);
+        _site = new TheSite(fixture) { Now = Today };
     }
 
     public async Task InitializeAsync()
@@ -50,20 +42,9 @@ public sealed class FindChartsTests : IAsyncLifetime
         await _seed.SeedGhostChartAsync(20);
         await _seed.AddToMixAsync(_s20, MixIds.For(MixEnum.XX), 20);
         await _seed.AddToMixAsync(_s21, MixIds.For(MixEnum.XX), 21);
-        _services = new ServiceCollection().AddLogging().AddMemoryCache()
-            .AddMediatR(o => o.RegisterServicesFromAssemblies(VerticalAssemblies.All()))
-            .AddInfrastructure(new AzureBlobConfiguration(),
-                new SqlConfiguration { ConnectionString = _fixture.ConnectionString }, new SendGridConfiguration())
-            .AddTransient<IScoreProjector, ScoreProjector>()
-            .AddSingleton<IDateTimeOffsetAccessor>(new FixedClock(Today))
-            .AddSingleton(Mock.Of<ICurrentUserAccessor>())
-            .AddSingleton(Mock.Of<IRandomNumberGenerator>())
-            .AddSingleton(Mock.Of<IBus>())
-            .AddSingleton<IDbContextFactory<ChartAttemptDbContext>>(_watch.On(_fixture))
-            .BuildServiceProvider();
     }
 
-    public async Task DisposeAsync() => await _services.DisposeAsync();
+    public async Task DisposeAsync() => await _site.DisposeAsync();
 
     [Theory]
     [InlineData(MixEnum.Phoenix, "PhoenixRecord")]
@@ -72,24 +53,23 @@ public sealed class FindChartsTests : IAsyncLifetime
     [Trait("Verifies", "PQL-015")]
     public async Task AFilterCostsNoStatementButThePlayersBestsAndTheirListsOnce(MixEnum mix, string bests)
     {
-        Assert.Equal(new[] { _s20, _s21 }.Order(), (await Find("", mix: mix)).Order());
-        Assert.NotEmpty(_watch.Reads);
+        Assert.NotEmpty(await _site.Statements(async () => Assert.Equal(new[] { _s20, _s21 }.Order(), (await Find("", mix: mix)).Order())));
 
-        _watch.Reads.Clear();
-        Assert.Equal([_s20], await Find("level = S20 and song notlike 'x%' and passDifficulty = none", mix: mix));
-        Assert.Empty(_watch.Reads);
+        Assert.Empty(await _site.Statements(async () =>
+            Assert.Equal([_s20], await Find("level = S20 and song notlike 'x%' and passDifficulty = none", mix: mix))));
 
         const string aboutThePlayer = "passed = false and savedIn = none and countsIn = none";
-        Assert.Equal(2, (await Find(aboutThePlayer, _player, mix)).Length);
-        Assert.Single(_watch.Of(bests));
-        Assert.Single(_watch.Of("SavedChart"));
-        Assert.Equal(2, _watch.Reads.Count);
+        var ofThePlayer = await _site.Statements(async () => Assert.Equal(2, (await Find(aboutThePlayer, _player, mix)).Length));
+        Assert.Equal(2, ofThePlayer.Count);
+        Assert.Single(ofThePlayer, sql => sql.Contains($"[scores].[{bests}]"));
+        Assert.Single(ofThePlayer, sql => sql.Contains("[scores].[SavedChart]"));
 
-        _watch.Reads.Clear();
-        foreach (var field in new[]
-                     { "passed = false", "played = false", "grade = none", "score = none", "recordedDays = none" })
-            Assert.Equal(2, (await Find($"{aboutThePlayer} and {field}", _player, mix)).Length);
-        Assert.Empty(_watch.Reads);
+        Assert.Empty(await _site.Statements(async () =>
+        {
+            foreach (var field in new[]
+                         { "passed = false", "played = false", "grade = none", "score = none", "recordedDays = none" })
+                Assert.Equal(2, (await Find($"{aboutThePlayer} and {field}", _player, mix)).Length);
+        }));
     }
 
     [Fact]
@@ -97,16 +77,16 @@ public sealed class FindChartsTests : IAsyncLifetime
     [Trait("Verifies", "PQL-017")]
     public async Task ALetterOfAFilterCostsNoStatementOnceThePlayerIsKnown()
     {
-        async Task<PqlHelp> Help(string text) => await _services.GetRequiredService<IMediator>()
-            .Send(new GetPqlHelpQuery(MixEnum.Phoenix, _player, text, text.Length) { Search = "" });
+        Task<PqlHelp> Help(string text) => _site.Send(new GetPqlHelpQuery(MixEnum.Phoenix, _player, text, text.Length) { Search = "" });
 
-        Assert.Equal(2, (await Help("")).Count);
-        Assert.Single(_watch.Of("SavedChart"));
+        var first = await _site.Statements(async () => Assert.Equal(2, (await Help("")).Count));
+        Assert.Single(first, sql => sql.Contains("[scores].[SavedChart]"));
 
-        _watch.Reads.Clear();
-        foreach (var text in new[] { "p", "passed = ", "passed = false and savedIn = ", "countsIn = none and s20" })
-            Assert.NotNull((await Help(text)).List);
-        Assert.Empty(_watch.Reads);
+        Assert.Empty(await _site.Statements(async () =>
+        {
+            foreach (var text in new[] { "p", "passed = ", "passed = false and savedIn = ", "countsIn = none and s20" })
+                Assert.NotNull((await Help(text)).List);
+        }));
     }
 
     [Fact]
@@ -114,7 +94,7 @@ public sealed class FindChartsTests : IAsyncLifetime
     [Trait("Verifies", "PQL-015")]
     public async Task WhatAPlayerDoesShowsWithTheirNextFilter()
     {
-        var lists = _services.GetRequiredService<IChartListRepository>();
+        var lists = _site.Get<IChartListRepository>();
         Assert.Equal(2, (await Find("passed = false and savedIn = none and countsIn = none", _player)).Length);
 
         await lists.SaveChart(_player, ChartListType.ToDo, _s20, CancellationToken.None);
@@ -123,7 +103,7 @@ public sealed class FindChartsTests : IAsyncLifetime
         await lists.RemoveChart(_player, ChartListType.ToDo, _s20, CancellationToken.None);
         Assert.Empty(await Find("savedIn = 'To Do'", _player));
 
-        await _services.GetRequiredService<IPhoenixRecordRepository>().UpdateBestAttempt(MixEnum.Phoenix, _player,
+        await _site.Get<IPhoenixRecordRepository>().UpdateBestAttempt(MixEnum.Phoenix, _player,
             new RecordedPhoenixScore(_s21, PhoenixScore.From(990_000), PhoenixPlate.SuperbGame, false, Today));
         Assert.Equal([_s21], await Find("passed = true and plate = 'SG' and recordedDays = 0", _player));
         Assert.Equal([_s21], await Find("countsIn = 'PUMBILITY'", _player));
@@ -134,8 +114,8 @@ public sealed class FindChartsTests : IAsyncLifetime
     [Trait("Verifies", "PQL-015")]
     public async Task ABestOnAnOldMixShowsAndGoesWithTheNextFilter()
     {
-        var attempts = _services.GetRequiredService<IXXChartAttemptRepository>();
-        var charts = (await _services.GetRequiredService<IChartRepository>().GetCharts(MixEnum.XX)).ToArray();
+        var attempts = _site.Get<IXXChartAttemptRepository>();
+        var charts = (await _site.Get<IChartRepository>().GetCharts(MixEnum.XX)).ToArray();
 
         async Task Record()
         {
@@ -160,7 +140,7 @@ public sealed class FindChartsTests : IAsyncLifetime
 
         await Record();
         Assert.Equal(2, (await Find("played = true", _player, MixEnum.XX)).Length);
-        await _services.GetRequiredService<IAccountPurgeRepository>().DeleteAllForUser(_player);
+        await _site.Get<IAccountPurgeRepository>().DeleteAllForUser(_player);
         Assert.Empty(await Find("played = true", _player, MixEnum.XX));
     }
 
@@ -168,7 +148,7 @@ public sealed class FindChartsTests : IAsyncLifetime
     [Trait("Verifies", "PQL-015")]
     public async Task ACatalogThatChangesShowsWithTheNextFilter()
     {
-        var charts = _services.GetRequiredService<IChartRepository>();
+        var charts = _site.Get<IChartRepository>();
         Assert.Equal(2, (await Find("noteCount = none and channel = none")).Length);
 
         await charts.UpdateNoteCount(MixEnum.Phoenix, _s20, 1234);
@@ -176,17 +156,14 @@ public sealed class FindChartsTests : IAsyncLifetime
 
         var songId = await charts.CreateSong("Brand New", "Brand New", new Uri("https://example.invalid/new.png"),
             SongType.Arcade, TimeSpan.FromMinutes(2), "Someone", Bpm.From(180));
-        await _services.GetRequiredService<IMediator>()
-            .Send(new SetSongChannelCommand(MixEnum.Phoenix, songId, Channel.KPop));
-        var version = await _services.GetRequiredService<IMediator>()
-            .Send(new CreateMixVersionCommand(MixEnum.Phoenix, "2.13.0", null));
+        await _site.Send(new SetSongChannelCommand(MixEnum.Phoenix, songId, Channel.KPop));
+        var version = await _site.Send(new CreateMixVersionCommand(MixEnum.Phoenix, "2.13.0", null));
         var added = await charts.CreateChart(MixEnum.Phoenix, songId, ChartType.Double, 22, "Channel",
             new Uri("https://example.invalid/video"), "Stepper", version);
         charts.ClearCache();
         Assert.Equal([added], await Find("version = '2.13.0' and channel = 'K-Pop' and song = brand new"));
 
-        await _services.GetRequiredService<IMediator>()
-            .Send(new SetSongChannelCommand(MixEnum.Phoenix, songId, Channel.Xross));
+        await _site.Send(new SetSongChannelCommand(MixEnum.Phoenix, songId, Channel.Xross));
         Assert.Equal([added], await Find("channel = 'Xross'"));
 
         await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
@@ -201,7 +178,7 @@ public sealed class FindChartsTests : IAsyncLifetime
 
     private async Task<Guid[]> Find(string filter, Guid? userId = null, MixEnum mix = MixEnum.Phoenix)
     {
-        var found = await _services.GetRequiredService<IMediator>().Send(new FindChartsQuery(mix, filter, userId));
+        var found = await _site.Send(new FindChartsQuery(mix, filter, userId));
         Assert.Null(found.Mistake);
         return found.Charts!.Select(chart => chart.Id).ToArray();
     }

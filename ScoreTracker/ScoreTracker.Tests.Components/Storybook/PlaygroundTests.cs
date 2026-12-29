@@ -86,7 +86,7 @@ public sealed class PlaygroundTests : StorybookTestBase
     [Fact]
     public void APageHasThePlaygroundItsStoryNames()
     {
-        Problems.None(Stories.All.Select(story => Open(story.Name).FindComponents<Play>().Count == (story.Playground == null ? 0 : 1) ? null
+        Problems.None(Stories.All.Select(story => Drawn(story.Name).Playgrounds == (story.Playground == null ? 0 : 1) ? null
             : $"{story.Title} {(story.Playground == null ? "has a <Play /> and no Playground in Stories" : "has a Playground in Stories and no <Play /> on its page")}"));
     }
 

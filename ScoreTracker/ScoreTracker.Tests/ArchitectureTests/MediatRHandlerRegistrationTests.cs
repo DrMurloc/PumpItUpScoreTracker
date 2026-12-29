@@ -1,13 +1,18 @@
-﻿using System;
+using System;
 using System.Linq;
-using System.Reflection;
 using MassTransit;
 using MediatR;
 using ScoreTracker.CompositionRoot;
 using Xunit;
 
-namespace ScoreTracker.Tests.Integration;
+namespace ScoreTracker.Tests.ArchitectureTests;
 
+/// <summary>
+///     The host scans <see cref="VerticalAssemblies" /> for MediatR handlers, and nothing else registers them. A
+///     vertical that is missing there builds, starts and draws its pages, and every request to it throws "no service
+///     for IRequestHandler" the first time somebody uses it. Component tests mock <c>IMediator</c>, so they don't see
+///     it. The verticals to compare with come from <see cref="ReferencedVerticals" />.
+/// </summary>
 public sealed class MediatRHandlerRegistrationTests
 {
     private static readonly Type[] HandlerInterfaces =
@@ -28,23 +33,12 @@ public sealed class MediatRHandlerRegistrationTests
                && type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IConsumer<>));
     }
 
-    private static Assembly[] VerticalAssembliesInSolution()
-    {
-        var root = typeof(VerticalModelContributions).Assembly;
-        return root.GetReferencedAssemblies()
-            .Where(name => name.Name is not null
-                           && name.Name.StartsWith("ScoreTracker.", StringComparison.Ordinal))
-            .Select(Assembly.Load)
-            .Where(a => a.GetTypes().Any(t => t.Namespace?.EndsWith(".Wiring", StringComparison.Ordinal) == true))
-            .ToArray();
-    }
-
     [Fact]
     public void EveryVerticalWithHandlersIsInTheHostsScan()
     {
         var scanned = VerticalAssemblies.All().ToHashSet();
 
-        var missing = VerticalAssembliesInSolution()
+        var missing = ReferencedVerticals.All()
             .Where(a => a.GetTypes().Any(IsHandler))
             .Where(a => !scanned.Contains(a))
             .Select(a => a.GetName().Name)
@@ -58,7 +52,7 @@ public sealed class MediatRHandlerRegistrationTests
     [Fact]
     public void TheScanFindsTheVerticalsAndTheirHandlers()
     {
-        var verticals = VerticalAssembliesInSolution();
+        var verticals = ReferencedVerticals.All();
 
         Assert.True(verticals.Length >= 10, $"Only found {verticals.Length} vertical assemblies.");
         Assert.Contains(verticals, a => a.GetName().Name == "ScoreTracker.CommunityTools");

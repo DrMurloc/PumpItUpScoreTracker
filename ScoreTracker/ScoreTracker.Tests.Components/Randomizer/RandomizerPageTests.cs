@@ -193,8 +193,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         SavesFail = true;
         await OpenMenuAsync(page, 0, "Later");
         Assert.Equal(0, await SavesAsync());
-        await page.InvokeAsync(() => Assert.Contains(JSInterop.Messages(), message => message.Words == "That didn’t save."));
-        var failed = JSInterop.Messages().Last(message => message.Words == "That didn’t save.");
+        var failed = await UntilItSaysItDidNotSaveAsync(page);
 
         SavesFail = false;
         await OpenMenuAsync(page, 1, "Later");
@@ -442,8 +441,6 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         settings.DoubleLevelWeights[doubles] = 1;
         return JsonSerializer.Serialize(new { Settings = settings, Mix = mix });
     }
-
-    private static string? LinkOn(IRenderedFragment page) => page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).GetAttribute("data-copy");
 
     private static Task CopyTheLinkAsync(IRenderedFragment page) => page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
 }

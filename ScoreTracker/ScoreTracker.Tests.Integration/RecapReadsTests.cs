@@ -1,11 +1,7 @@
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using ScoreTracker.CompositionRoot;
-using ScoreTracker.Data.Configuration;
-using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -33,25 +29,13 @@ public sealed class RecapReadsTests : IAsyncLifetime
     private readonly SqlServerFixture _fixture;
     private readonly TestDataSeeder _seed;
     private readonly ReadWatch _watch = new();
-    private readonly ServiceProvider _site;
+    private readonly TheSite _site;
 
     public RecapReadsTests(SqlServerFixture fixture)
     {
         _fixture = fixture;
         _seed = new TestDataSeeder(fixture.DbContextFactory);
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddMemoryCache();
-        services.AddMediatR(o => o.RegisterServicesFromAssemblies(VerticalAssemblies.All()));
-        services.AddInfrastructure(new AzureBlobConfiguration(),
-            new SqlConfiguration { ConnectionString = fixture.ConnectionString }, new SendGridConfiguration());
-        services.ConfigureDbContext<ChartAttemptDbContext>(o => o.AddInterceptors(_watch));
-        services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>(d =>
-            d.Now == new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)));
-        services.AddSingleton(Mock.Of<IBus>());
-        services.AddSingleton(Mock.Of<IMessageScheduler>());
-        services.AddTransient<RecapSaga>();
-        _site = services.BuildServiceProvider();
+        _site = new TheSite(fixture, _watch);
     }
 
     public Task InitializeAsync() => _fixture.ResetAsync();
@@ -65,14 +49,14 @@ public sealed class RecapReadsTests : IAsyncLifetime
         await _seed.AddToMixAsync(chart, TestDataSeeder.Phoenix2MixId, 20);
         var play = new ScoreJournalEntry(Played, ScoreJournalEntry.OfficialImportSource, player, chart, 950_000,
             PhoenixPlate.FairGame, false, MixEnum.Phoenix2, Judgements: new JudgementCounts(900, 40, 5, 2, 3));
-        await _site.GetRequiredService<IScoreJournalRepository>().AppendObservations(new[]
+        await _site.Get<IScoreJournalRepository>().AppendObservations(new[]
         {
             play, play with { Mix = MixEnum.Phoenix }, play with { Mix = MixEnum.Phoenix, OccurredAt = Played.AddYears(-1) }
         }, CancellationToken.None);
-        await _site.GetRequiredService<IPhoenixRecordRepository>().UpdateBestAttempt(MixEnum.Phoenix2, player,
+        await _site.Get<IPhoenixRecordRepository>().UpdateBestAttempt(MixEnum.Phoenix2, player,
             new RecordedPhoenixScore(chart, 950_000, PhoenixPlate.FairGame, false, Played));
 
-        await _site.GetRequiredService<IPlayerHistoryRepository>().WriteHistory(MixEnum.Phoenix2,
+        await _site.Get<IPlayerHistoryRepository>().WriteHistory(MixEnum.Phoenix2,
             new PlayerRatingRecord(player, Played, 17, 17, 17, 0, 12), CancellationToken.None);
 
         var boards = new EFOfficialSnapshotRepository(_fixture.DbContextFactory,
@@ -97,7 +81,7 @@ public sealed class RecapReadsTests : IAsyncLifetime
         await GivenANewcomerWithARecordAndAPlaceOnABoard();
         _watch.Reads.Clear();
 
-        await _site.GetRequiredService<RecapSaga>().Consume(Mock.Of<ConsumeContext<BringRecapsUpToDateCommand>>(c =>
+        await _site.Get<RecapSaga>().Consume(Mock.Of<ConsumeContext<BringRecapsUpToDateCommand>>(c =>
             c.Message == new BringRecapsUpToDateCommand()));
 
         var whoIsBehind = Assert.Single(_watch.Of("ScoreSession"), sql => sql.Contains("[scores].[User]"));

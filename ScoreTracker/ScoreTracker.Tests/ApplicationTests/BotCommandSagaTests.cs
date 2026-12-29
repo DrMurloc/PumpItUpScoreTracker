@@ -365,8 +365,9 @@ public sealed class BotCommandSagaTests
         _feeds.Setup(f => f.GetForChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
+                new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.DailyStep, MixEnum.Phoenix2, "pt-BR"),
                 new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.WeeklyCharts, MixEnum.Phoenix2),
-                new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.DailyStep, MixEnum.Phoenix2)
+                new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.WeeklyCharts, MixEnum.Phoenix)
             });
         _communities.Setup(c => c.GetChannelCommunities(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new ChannelCommunityInfo(Name.From("SoCal Pump"), false) });
@@ -374,7 +375,13 @@ public sealed class BotCommandSagaTests
         var reply = await Saga().Handle(Invoke(new[] { "feeds" }, new Dictionary<string, string>()),
             CancellationToken.None);
 
-        Assert.NotNull(reply.Card);
+        Assert.Equal(("### This channel receives", "Remove one with /piu unregister"),
+            (reply.Card!.Header!.Markdown, reply.Card.Footer));
+        Assert.Equal(new[]
+        {
+            "📅 Weekly Charts — **Phoenix**", "📅 Weekly Charts — **Phoenix 2**",
+            "☀️ Daily Step — **Phoenix 2** · Português", "👥 Community — **SoCal Pump**"
+        }, Assert.Single(reply.Card.Blocks.OfType<RichBotText>()).Markdown.Split('\n'));
     }
 
     [Fact]
