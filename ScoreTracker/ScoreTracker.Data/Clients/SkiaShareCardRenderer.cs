@@ -30,6 +30,9 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
     private static readonly TimeSpan LongestWaitForAPicture = TimeSpan.FromSeconds(4);
     private static readonly MemoryCache RecapCards = new(new MemoryCacheOptions { SizeLimit = MostBytesOfRecapCardsKept });
 
+    private static readonly Lazy<SKTypeface> Bold = new(() => ArialOr("barlow-condensed-700", SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold)));
+    private static readonly Lazy<SKTypeface> Plain = new(() => ArialOr("barlow-condensed-600", SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal)));
+
     private static readonly HttpClient Http = new();
     private static readonly ConcurrentDictionary<string, SKBitmap?> ImageCache = new();
 
@@ -509,10 +512,13 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             Color = SKColor.Parse(hex),
             TextSize = size,
             IsAntialias = true,
-            Typeface = SKTypeface.FromFamilyName("Arial",
-                bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
-                SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
+            Typeface = (bold ? Bold : Plain).Value
         };
+    }
+
+    public static SKTypeface ArialOr(string ours, SKTypeface? whatTheServerGave)
+    {
+        return whatTheServerGave is { FamilyName: "Arial" } arial ? arial : RecapLettering.Font(ours).Value;
     }
 
     private static SKBitmap RenderQr(string url)
