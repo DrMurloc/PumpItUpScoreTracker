@@ -87,10 +87,14 @@ public abstract class TournamentTestBase : RandomizerTestBase
             await TellAsync(match);
             return match;
         });
-        Does<MarkCardsCommand>(asked => ChangeAsync(asked, asked.DrawId, match => match with
+        Answer<MarkCardsCommand, bool>(async (asked, _) =>
         {
-            Cards = match.Cards.Select(card => asked.Marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray(), UpdatedAt = Clock.Now
-        }));
+            await ChangeAsync(asked, asked.DrawId, match => match with
+            {
+                Cards = match.Cards.Select(card => asked.Marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray(), UpdatedAt = Clock.Now
+            });
+            return true;
+        });
         Does<KeepMatchCommand>(asked => ChangeAsync(asked, asked.DrawId, match =>
         {
             var marks = match.Cards.ToDictionary(card => card.PullId, card => card.State);

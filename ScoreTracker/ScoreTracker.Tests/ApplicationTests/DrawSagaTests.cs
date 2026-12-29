@@ -374,16 +374,18 @@ public sealed class DrawSagaTests
             [Guid.NewGuid()] = DrawCardState.Cleared, [Guid.NewGuid()] = DrawCardState.None
         };
 
-        await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None);
+        Assert.False(await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None));
+        _draws.Setup(d => d.Mark(own, marks, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        Assert.True(await BuildSaga().Handle(new MarkCardsCommand(own, marks), CancellationToken.None));
         await Assert.ThrowsAsync<NotAuthorizedException>(() =>
             BuildSaga().Handle(new MarkCardsCommand(somebodyElses, marks), CancellationToken.None));
         await Assert.ThrowsAsync<RandomizerException>(() =>
             BuildSaga().Handle(new MarkCardsCommand(Guid.NewGuid(), marks), CancellationToken.None));
 
-        _draws.Verify(d => d.Mark(own, marks, It.IsAny<CancellationToken>()), Times.Once);
+        _draws.Verify(d => d.Mark(own, marks, It.IsAny<CancellationToken>()), Times.Exactly(2));
         _draws.Verify(d => d.Mark(It.Is<Guid>(id => id != own), It.IsAny<IReadOnlyDictionary<Guid, DrawCardState>>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(own, slug), It.IsAny<CancellationToken>()), Times.Once);
+        _mediator.Verify(m => m.Publish(new DrawUpdatedEvent(own, slug), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]

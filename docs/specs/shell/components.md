@@ -195,7 +195,9 @@ give again once it is back.
 
 ### Requirement: LIB-013 Copying never waits for the server
 A button that copies MUST copy on the press itself, also while the connection is down, and MUST say on the button that
-it did. When the browser doesn't allow it, the text MUST open under the button, already selected.
+it did. When the browser doesn't allow it, the text MUST open under the button, already selected. A link the server has
+yet to make - a new invite (see TOURN-005), or the link of a draw that isn't kept yet (see RAND-028) - MUST be copied
+once it's made, and MUST be called copied only when it was.
 
 #### Scenario: copied without a connection
 - **GIVEN** the live connection is down

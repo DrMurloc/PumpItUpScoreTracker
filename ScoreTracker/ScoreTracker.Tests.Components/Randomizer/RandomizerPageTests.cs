@@ -230,7 +230,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         var cards = CardsOn(page);
         Assert.Equal(0, Saves);
 
-        var link = LinkOn(page);
+        var link = LinkOn(page)!;
         Assert.StartsWith("http://localhost/Mix/Set?mix=Phoenix2&redirectUrl=%2fChartRandomizer#", link);
         DisposeComponents();
         Address($"/ChartRandomizer{link[link.IndexOf('#')..]}");
@@ -258,7 +258,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         await DrawAsync(page);
         Assert.Equal(1, await SavesAsync());
         Assert.Equal(own.Slug, Kept!.Slug);
-        Assert.Equal("/ChartRandomizer", JSInterop.Invocations["history.replaceState"].Single().Arguments[2]);
+        Assert.Single(JSInterop.Invocations["dropTheLink"]);
     }
 
     [Fact]
@@ -268,14 +268,47 @@ public sealed class RandomizerPageTests : RandomizerTestBase
     {
         SignIn();
         var page = Page();
-        var link = LinkOn(page);
+        Assert.Null(LinkOn(page));
 
-        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
+        await CopyTheLinkAsync(page);
 
         Assert.Equal(1, await SavesAsync());
-        Assert.Equal($"http://localhost/Randomizer/Live/{Kept!.Slug}", link);
-        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
-        Assert.Equal(1, Saves);
+        var link = $"http://localhost/Randomizer/Live/{Kept!.Slug}";
+        Assert.Equal(link, JSInterop.Invocations["copies"].Single().Arguments[0]);
+        Assert.Equal("Link copied", JSInterop.Messages().Single().Words);
+        Assert.Equal(link, LinkOn(page));
+        await CopyTheLinkAsync(page);
+        Assert.Equal((1, 1), (Saves, JSInterop.Invocations["copies"].Count));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "RAND-028")]
+    public async Task OnASecondPageTheLinkIsTheOneOfTheDrawTheFirstPageKept()
+    {
+        SignIn();
+        var (first, second) = (Page(), Page());
+        await DrawAsync(first);
+        Assert.Equal(1, await SavesAsync());
+
+        await CopyTheLinkAsync(second);
+
+        Assert.Equal(LinkOn(first), LinkOn(second));
+        Assert.Equal(LinkOn(first), JSInterop.Invocations["copies"].Single().Arguments[0]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-028")]
+    public async Task ALinkTheBrowserWouldNotCopyIsNotCalledCopiedAndIsThereForTheNextPress()
+    {
+        SignIn();
+        BrowserCopies(false);
+        var page = Page();
+
+        await CopyTheLinkAsync(page);
+
+        Assert.Equal("That didn’t work.", JSInterop.Messages().Single().Words);
+        Assert.EndsWith($"/Randomizer/Live/{Kept!.Slug}", LinkOn(page));
     }
 
     [Fact]
@@ -286,7 +319,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         SignIn();
         var page = Page();
         await page.Find(".rz-go .rz-number input").ChangeAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "2" });
-        await page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
+        await CopyTheLinkAsync(page);
         Assert.Equal((1, 2), (await SavesAsync(), Kept!.Cards.Count));
 
         await PressAsync(page, "Undo");
@@ -410,5 +443,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         return JsonSerializer.Serialize(new { Settings = settings, Mix = mix });
     }
 
-    private static string LinkOn(IRenderedFragment page) => page.FindAll(".piu-menu [data-copy]").Single(row => row.TextContent.Contains("Copy a link")).GetAttribute("data-copy")!;
+    private static string? LinkOn(IRenderedFragment page) => page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).GetAttribute("data-copy");
+
+    private static Task CopyTheLinkAsync(IRenderedFragment page) => page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).ClickAsync(new MouseEventArgs());
 }

@@ -24,7 +24,7 @@ namespace ScoreTracker.Randomizer.Application
         IRequestHandler<ClearVetoedCardsCommand, DrawDto>,
         IRequestHandler<AddChartToDrawCommand, DrawDto>,
         IRequestHandler<KeepDrawCommand, DrawDto>,
-        IRequestHandler<MarkCardsCommand>,
+        IRequestHandler<MarkCardsCommand, bool>,
         IRequestHandler<GetActiveDrawQuery, DrawDto?>,
         IRequestHandler<SaveTournamentRandomSettingsCommand>,
         IRequestHandler<DeleteTournamentRandomSettingsCommand>,
@@ -142,7 +142,7 @@ namespace ScoreTracker.Randomizer.Application
             return draw;
         }
 
-        public async Task Handle(MarkCardsCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(MarkCardsCommand request, CancellationToken cancellationToken)
         {
             var owner = await _draws.GetOwner(request.DrawId, cancellationToken)
                         ?? throw new RandomizerException("This draw no longer exists.");
@@ -150,8 +150,9 @@ namespace ScoreTracker.Randomizer.Application
             if (owner.TournamentId == null && owner.UserId != _currentUser.User.Id)
                 throw new NotAuthorizedException("mark the cards of somebody else's draw");
 
-            await _draws.Mark(request.DrawId, request.Marks, cancellationToken);
+            var isMarked = await _draws.Mark(request.DrawId, request.Marks, cancellationToken);
             _ = _mediator.Publish(new DrawUpdatedEvent(request.DrawId, owner.Slug, owner.TournamentId), CancellationToken.None);
+            return isMarked;
         }
 
         public async Task<DrawDto?> Handle(GetActiveDrawQuery request, CancellationToken cancellationToken)

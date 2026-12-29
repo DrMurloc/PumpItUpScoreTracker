@@ -22,8 +22,11 @@ public sealed class DrawKeeperTests
     private readonly List<MarkCardsCommand> _marked = [];
     private readonly User _player = new(Guid.NewGuid(), Name.From("PlayerOne"), true, null, new Uri("https://example.com/one.png"), null);
     private readonly DrawKeeper _keeper;
+    private bool _cardIsThere = true;
 
     private static DrawDto Kept { get; } = new(Guid.NewGuid(), Guid.NewGuid(), MixEnum.Phoenix2, null, []);
+
+    private static KeptAs As { get; } = new(Kept.Id, Kept.Slug);
 
     public DrawKeeperTests()
     {
@@ -38,10 +41,10 @@ public sealed class DrawKeeperTests
                 return _saves[^1].Task;
             }
         });
-        _mediator.Setup(m => m.Send(It.IsAny<MarkCardsCommand>(), It.IsAny<CancellationToken>())).Returns((IRequest asked, CancellationToken _) =>
+        _mediator.Setup(m => m.Send(It.IsAny<MarkCardsCommand>(), It.IsAny<CancellationToken>())).Returns((IRequest<bool> asked, CancellationToken _) =>
         {
             _marked.Add((MarkCardsCommand)asked);
-            return Task.CompletedTask;
+            return Task.FromResult(_cardIsThere);
         });
     }
 
@@ -63,7 +66,7 @@ public sealed class DrawKeeperTests
         _saves[1].SetResult(Kept);
 
         await opensAgain;
-        Assert.Equal(Kept.Id, await kept);
+        Assert.Equal(As, await kept);
         Assert.Equal([first.Draw, third.Draw], _asked.Select(save => save.Draw));
         Assert.Equal(("Finals", "PlayerOne vs PlayerTwo"), (_asked[1].Name, _asked[1].WhosPlaying));
         _currentUser.Verify(user => user.SetScopedUser(_player), Times.Exactly(2));
@@ -82,7 +85,7 @@ public sealed class DrawKeeperTests
         var kept = _keeper.KeepAsync(_player, ADraw(2), Guid.NewGuid());
         await SavesAsync(2);
         _saves[1].SetResult(Kept);
-        Assert.Equal(Kept.Id, await kept);
+        Assert.Equal(As, await kept);
     }
 
     [Fact]
@@ -105,14 +108,14 @@ public sealed class DrawKeeperTests
         var (one, other) = (Guid.NewGuid(), Guid.NewGuid());
         _ = _keeper.KeepAsync(_player, ADraw(1), Guid.NewGuid());
         await SavesAsync(1);
-        _ = _keeper.MarkAsync(_player, Kept.Id, Marks((one, DrawCardState.Protected)));
-        _ = _keeper.MarkAsync(_player, Kept.Id, Marks((other, DrawCardState.Vetoed)));
-        var kept = _keeper.MarkAsync(_player, Kept.Id, Marks((one, DrawCardState.None)));
+        _ = _keeper.MarkAsync(_player, As, Marks((one, DrawCardState.Protected)));
+        _ = _keeper.MarkAsync(_player, As, Marks((other, DrawCardState.Vetoed)));
+        var kept = _keeper.MarkAsync(_player, As, Marks((one, DrawCardState.None)));
         Assert.Empty(_marked);
 
         _saves[0].SetResult(Kept);
 
-        Assert.Equal(Kept.Id, await kept);
+        Assert.Equal(As, await kept);
         var marks = Assert.Single(_marked);
         Assert.Equal(Kept.Id, marks.DrawId);
         Assert.Equal([(one, DrawCardState.None), (other, DrawCardState.Vetoed)], marks.Marks.Select(mark => (mark.Key, mark.Value)));
@@ -124,7 +127,7 @@ public sealed class DrawKeeperTests
     {
         _ = _keeper.KeepAsync(_player, ADraw(1), Guid.NewGuid());
         await SavesAsync(1);
-        _ = _keeper.MarkAsync(_player, Kept.Id, Marks((Guid.NewGuid(), DrawCardState.Protected)));
+        _ = _keeper.MarkAsync(_player, As, Marks((Guid.NewGuid(), DrawCardState.Protected)));
         var kept = _keeper.KeepAsync(_player, ADraw(2), Guid.NewGuid());
 
         _saves[0].SetResult(Kept);
@@ -141,12 +144,26 @@ public sealed class DrawKeeperTests
     {
         _ = _keeper.KeepAsync(_player, ADraw(1), Guid.NewGuid());
         await SavesAsync(1);
-        var marks = _keeper.MarkAsync(_player, Kept.Id, Marks((Guid.NewGuid(), DrawCardState.Protected)));
+        var marks = _keeper.MarkAsync(_player, As, Marks((Guid.NewGuid(), DrawCardState.Protected)));
 
         _saves[0].SetException(new InvalidOperationException());
 
         Assert.Null(await marks);
         Assert.Single(_marked);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    public async Task AMarkOnACardThatIsGoneIsNotKeptAndTheWholeDrawIsWhatHelps()
+    {
+        _cardIsThere = false;
+
+        Assert.Null(await _keeper.MarkAsync(_player, As, Marks((Guid.NewGuid(), DrawCardState.Vetoed))));
+
+        var kept = _keeper.KeepAsync(_player, ADraw(1), Guid.NewGuid());
+        await SavesAsync(1);
+        _saves[0].SetResult(Kept);
+        Assert.Equal(As, await kept);
     }
 
     private static Dictionary<Guid, DrawCardState> Marks(params (Guid Card, DrawCardState State)[] marks) => marks.ToDictionary(mark => mark.Card, mark => mark.State);

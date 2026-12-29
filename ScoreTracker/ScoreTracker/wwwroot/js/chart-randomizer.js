@@ -198,17 +198,27 @@ export function stop(home) {
   if (![...document.querySelectorAll('.rz')].some(other => pages.has(other))) for (const mark of ['rz', 'rzTight', 'rzInline', 'rzCarrying']) delete root.dataset[mark];
 }
 
-const ON = 'on'; let shown = null, isLeaving = false;
+export const copies = text => navigator.clipboard.writeText(text).then(() => true, () => false);
+
+const ON = 'on'; let shown = null, isLeaving = false, isLinkGone = false;
 const onNow = () => new URL(location.href).searchParams.get(ON), addressOn = on => { const at = new URL(location.href); if (on === null) at.searchParams.delete(ON); else at.searchParams.set(ON, on); return at.href; };
 const correct = on => { shown = on; if (onNow() !== on) history.replaceState(history.state, '', addressOn(on)); };
+const withoutTheLink = () => {
+  const { state } = history, at = location.pathname + location.search;
+  history.replaceState({ ...state, ...state?.piuDialog && { piuDialog: new URL(at, location.href).href }, rzLinkGone: true }, '', at);
+};
+export function dropTheLink() { isLinkGone = true; withoutTheLink(); }
 export function follow(server, on) {
-  correct(on);
-  PIU.onBack(() => { isLeaving = false; const to = onNow(); if (to === shown) return false; shown = to; server.invokeMethodAsync('Went', to).then(correct); return true; });
+  isLinkGone = !!history.state?.rzLinkGone; correct(on);
+  PIU.onBack(() => {
+    isLeaving = false; const to = onNow(), isOnTheLink = isLinkGone && location.hash !== ''; if (isOnTheLink) withoutTheLink();
+    if (to === shown) return isOnTheLink; shown = to; server.invokeMethodAsync('Went', to).then(correct); return true;
+  });
 }
 export function go(on) {
   if (on === shown || isLeaving) return;
   if (on === null && history.state?.rzCame) { isLeaving = true; history.back(); return; }
   if (on === null) { correct(on); return; }
-  shown = on; history[history.state?.piuDialog ? 'replaceState' : 'pushState']({ rzCame: true }, '', addressOn(on));
+  shown = on; history[history.state?.piuDialog ? 'replaceState' : 'pushState']({ rzCame: true, rzLinkGone: isLinkGone }, '', addressOn(on));
 }
 export function unfollow() { PIU.onBack(null); }

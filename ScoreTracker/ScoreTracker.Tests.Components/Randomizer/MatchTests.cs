@@ -240,6 +240,27 @@ public sealed class MatchTests : RandomizerTestBase
         Assert.All(Kept.Cards, card => Assert.Equal(DrawCardState.None, card.State));
     }
 
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    public async Task AMarkOnCardsAnotherDeviceHasReplacedSaysSoAndTriedAgainTheWholeDrawIsKept()
+    {
+        SignIn();
+        var page = await PageOfAsync("5 level between S20-S22");
+        await StartAMatchAsync(page, "Finals");
+        await SavesAsync();
+        var all = InPlay(page);
+        Kept = AKept(MixEnum.Phoenix2, "level = D20", "Tune 20 1 D20") with { Id = Kept!.Id, Slug = Kept.Slug };
+
+        await PressInTheMatchAsync(page, all[1]);
+
+        await SavesAsync();
+        page.WaitForAssertion(() => Assert.Equal("That didn’t save.", JSInterop.Messages().Last().Words));
+        await JSInterop.PressInAMessage(page, "TryAgain", JSInterop.Messages().Last().Act);
+        await SavesAsync();
+        Assert.Equal("Finals", Kept.Name);
+        Assert.Equal([DrawCardState.None, DrawCardState.Protected, DrawCardState.None, DrawCardState.None, DrawCardState.None], Kept.Cards.Select(card => card.State));
+    }
+
     [Theory]
     [InlineData("?on=match")]
     [InlineData("?on=something")]

@@ -242,7 +242,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
                 .SetProperty(d => d.UpdatedAt, d => takesBackTheEnd ? d.UpdatedAt : now), cancellationToken);
         }
 
-        public async Task Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks,
+        public async Task<bool> Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks,
             CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -250,14 +250,14 @@ namespace ScoreTracker.Randomizer.Infrastructure
             {
                 PullId = mark.Key, State = mark.Value.ToString()
             }));
-            await database.Database.ExecuteSqlAsync($"""
+            return await database.Database.ExecuteSqlAsync($"""
                 UPDATE card SET State = mark.State
                 FROM scores.RandomizerDrawCard card
                 JOIN scores.RandomizerDraw draw ON draw.Id = card.DrawId
                 JOIN OPENJSON({states}) WITH (PullId uniqueidentifier, State nvarchar(20)) mark ON mark.PullId = card.PullId
                 WHERE card.DrawId = {drawId} AND (draw.TournamentId IS NULL OR (draw.DoneAt IS NULL AND draw.UpdatedAt > {ADayAgo}));
                 IF @@ROWCOUNT > 0 UPDATE scores.RandomizerDraw SET UpdatedAt = {clock.Now} WHERE Id = {drawId};
-                """, cancellationToken);
+                """, cancellationToken) > 0;
         }
 
         public async Task<DrawOwner?> GetOwner(Guid drawId, CancellationToken cancellationToken)

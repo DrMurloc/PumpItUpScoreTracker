@@ -75,6 +75,7 @@ says.
 | they press Draw | the cards that were dealt take the place of the old ones in the same draw, on the mix in view, and its spectate link stays the same (see SPECTATE-001) |
 | they add, swap, keep, take out or move a card, change one of the plan's rules or take a step back | the change is kept at once |
 | they start a match, mark a card, clear vetoes or restore a chart | the change is kept at once, the match's name and who is playing with it |
+| they mark a card on one device, and another device has dealt the draw anew since | the mark is not kept, and the page says "That didn’t save."; trying again keeps the draw as it lies on the first device, with its marks |
 | they open `/ChartRandomizer` again with the draw's mix in view, on any device signed in to the account | the draw comes back with its cards, their order and their marks |
 | they open it with another mix in view, or at an address that holds somebody else's draw | their own stays as it is until they change what lies there, which is their draw from then on |
 | they copy the link to what lies there, and it isn't kept yet (see RAND-019) | it's their draw now, so that the link shows it |
@@ -270,11 +271,12 @@ draws.
 The page's menu MUST offer the two copies in the table. A visitor's link MUST bring its draw's mix into view, as a
 pick from the mix pill does (see CURMIX-003), and MUST open that draw for whoever follows it. A chart in it that the
 mix doesn't have MUST be left out, and an address with a plan that can't be read MUST open the page as if it held
-none.
+none. Once a signed-in player has changed a draw they came to by a link, the address MUST be the page's own again, and
+one Back in the browser MUST lead off the page.
 
 | Item | What it copies | Then it says |
 |---|---|---|
-| "Copy a link to this draw", signed in | the spectate link of the player's draw (see SPECTATE-001) | "Link copied" |
+| "Copy a link to this draw", signed in | the spectate link of the player's draw (see SPECTATE-001); one that isn't kept yet is kept first (see RAND-004) | "Link copied" |
 | "Copy a link to this draw", not signed in | a link that holds the draw itself: its mix, its plan, and its cards in their order, with the ones that are kept or picked | "Link copied" |
 | "Copy the cards" | a line for each card, in the order of play: its number, its song and its level; a vetoed one between `~~` | "Cards copied" |
 
@@ -288,6 +290,16 @@ none.
 - **WHEN** a friend with Phoenix 2 in view opens that link
 - **THEN** the same four cards lie on their page, in the same order
 - **AND** Rise is their mix in view now
+
+#### Scenario: one page beside another
+- **GIVEN** PlayerTen has no draw yet and has `/ChartRandomizer` open twice, and has drawn on the first page
+- **WHEN** they press "Copy a link to this draw" on the second
+- **THEN** the link opens their draw, with the cards of the second page
+
+#### Scenario: Back after a friend's draw
+- **GIVEN** PlayerTen followed a friend's link from another page and added a chart to the draw
+- **WHEN** they close Add a chart and press Back in their browser once
+- **THEN** they are on the page they came from
 
 ### Requirement: RAND-029 A second press does nothing to what has just appeared
 For half a second after something new has come under a finger - a window, a question, another bar, other cards - a

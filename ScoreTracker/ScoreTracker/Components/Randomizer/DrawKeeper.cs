@@ -6,11 +6,13 @@ using ScoreTracker.Randomizer.Contracts.Commands;
 
 namespace ScoreTracker.Web.Components.Randomizer;
 
+public sealed record KeptAs(Guid Id, Guid Slug);
+
 public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> log)
 {
     private readonly Dictionary<Guid, Keeping> _players = [];
 
-    public Task<Guid?> KeepAsync(User player, KeptDraw draw, Guid slug)
+    public Task<KeptAs?> KeepAsync(User player, KeptDraw draw, Guid slug)
     {
         return TakeAsync(player, keeping =>
         {
@@ -19,11 +21,11 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
         });
     }
 
-    public Task<Guid?> MarkAsync(User player, Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks)
+    public Task<KeptAs?> MarkAsync(User player, KeptAs draw, IReadOnlyDictionary<Guid, DrawCardState> marks)
     {
         return TakeAsync(player, keeping =>
         {
-            keeping.DrawId = drawId;
+            keeping.KeptAs = draw;
             foreach (var (card, state) in marks) keeping.Marks[card] = state;
         });
     }
@@ -36,7 +38,7 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
         }
     }
 
-    private Task<Guid?> TakeAsync(User player, Action<Keeping> take)
+    private Task<KeptAs?> TakeAsync(User player, Action<Keeping> take)
     {
         lock (_players)
         {
@@ -52,7 +54,7 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
         }
     }
 
-    private async Task<Guid?> KeepTheLatestAsync(User player, Keeping keeping)
+    private async Task<KeptAs?> KeepTheLatestAsync(User player, Keeping keeping)
     {
         var isKept = true;
         while (true)
@@ -62,7 +64,7 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
             {
                 if (keeping.IsWaiting) continue;
                 _players.Remove(player.Id);
-                return isKept ? keeping.DrawId : null;
+                return isKept ? keeping.KeptAs : null;
             }
         }
     }
@@ -85,11 +87,11 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
             var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
             if (latest is not var ((draw, name, whosPlaying), slug))
             {
-                await mediator.Send(new MarkCardsCommand(keeping.DrawId!.Value, marks));
-                return isKept;
+                return await mediator.Send(new MarkCardsCommand(keeping.KeptAs!.Id, marks)) && isKept;
             }
 
-            keeping.DrawId = (await mediator.Send(new KeepDrawCommand(draw, name, whosPlaying, slug))).Id;
+            var kept = await mediator.Send(new KeepDrawCommand(draw, name, whosPlaying, slug));
+            keeping.KeptAs = new KeptAs(kept.Id, kept.Slug);
             return true;
         }
         catch (Exception problem)
@@ -105,10 +107,10 @@ public sealed class DrawKeeper(IServiceScopeFactory scopes, ILogger<DrawKeeper> 
 
         public Dictionary<Guid, DrawCardState> Marks { get; set; } = [];
 
-        public Guid? DrawId { get; set; }
+        public KeptAs? KeptAs { get; set; }
 
         public bool IsWaiting => Latest != null || Marks.Count > 0;
 
-        public Task<Guid?> Works { get; set; } = Task.FromResult<Guid?>(null);
+        public Task<KeptAs?> Works { get; set; } = Task.FromResult<KeptAs?>(null);
     }
 }

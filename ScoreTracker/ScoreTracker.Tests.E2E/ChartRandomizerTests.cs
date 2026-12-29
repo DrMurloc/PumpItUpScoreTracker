@@ -210,6 +210,57 @@ public sealed class ChartRandomizerTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Equal(cards, await NamesAsync());
     }
 
+    [Theory]
+    [InlineData("a window", 390, 844)]
+    [InlineData("a window", 1280, 820)]
+    [InlineData("a second window", 1280, 820)]
+    [InlineData("Back in a second window", 1280, 820)]
+    [InlineData("a match", 390, 844)]
+    [Trait("Verifies", "RAND-028")]
+    public async Task OnceAFriendsDrawWasChangedOneBackLeadsOffThePage(string where, int width, int height)
+    {
+        await OpenAsync(width, height);
+        var link = (await _page.Locator(".piu-menu [data-copy*='/Mix/Set']").GetAttributeAsync("data-copy"))!;
+        await OpenAsync(width, height, isSignedIn: true);
+        await _page.GotoAsync("/Charts");
+        await _page.GotoAsync("/ChartRandomizer" + new Uri(link).Fragment);
+        await ReadyAsync();
+
+        if (where == "a match")
+        {
+            await InTheMenuAsync("Start a match");
+            await PressAsync("#rz-start .foot button");
+            await Expect(_page.Locator(".rz-match")).ToBeVisibleAsync();
+            await PressAsync(".rz-match button:has-text('Back to the draw')");
+            await Expect(_page.Locator(".rz-match")).ToHaveCountAsync(0);
+        }
+        else
+        {
+            await InTheMenuAsync("How cards are dealt");
+            await PressAsync("dialog[open] label:has-text('Easiest first')");
+            await Expect(_page).Not.ToHaveURLAsync(new Regex("#"));
+            await _page.Keyboard.PressAsync("Escape");
+            await Expect(_page.Locator("dialog[open]")).ToHaveCountAsync(0);
+        }
+
+        if (where.EndsWith("a second window"))
+        {
+            await InTheMenuAsync("How cards are dealt");
+            if (where.StartsWith("Back")) await _page.EvaluateAsync("history.back()");
+            else await _page.Keyboard.PressAsync("Escape");
+            await Expect(_page.Locator("dialog[open]")).ToHaveCountAsync(0);
+        }
+
+        Assert.EndsWith("/ChartRandomizer", _page.Url);
+        var cards = await NamesAsync();
+        await _page.ReloadAsync();
+        await ReadyAsync();
+        Assert.Equal(cards, await NamesAsync());
+
+        await _page.EvaluateAsync("history.back()");
+        await Expect(_page).ToHaveURLAsync(new Regex("/Charts"));
+    }
+
     [Fact]
     [Trait("Verifies", "RAND-016")]
     [Trait("Verifies", "NAV-016")]
@@ -282,6 +333,12 @@ public sealed class ChartRandomizerTests(E2EAppFixture fixture) : IAsyncLifetime
         var there = _page.Locator(what).Locator("visible=true").First;
         if (_finger == null) await there.ClickAsync();
         else await there.TapAsync();
+    }
+
+    private async Task InTheMenuAsync(string words)
+    {
+        await PressAsync(".rz-head .piu-actions button[popovertarget]");
+        await PressAsync($".piu-menu:popover-open > :has-text('{words}')");
     }
 
     private async Task StrokeAsync(string from, string to)
