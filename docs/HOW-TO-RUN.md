@@ -50,6 +50,18 @@ The AppHost passes on the sections named in `forwardedSections`, in
   INSERT INTO scores.FeatureToggle (Name, State, ChangedAt) VALUES ('Seasons', 'Live', SYSDATETIMEOFFSET())
   ```
 
+## A second copy beside the live site
+
+Two copies of the site can share one database, to try out a new server before players move to it. The new one gets
+`Standby` = `true`. It answers pages and imports like the live one, and leaves alone what only one copy may do: recurring
+jobs, the Discord bot, imports a restart cut short, and filling the recaps. Taking the setting out starts all of it.
+
+- **`PreventRecurringJobs` can't do this.** The schedule is in the database both share, so it would park the live site's
+  jobs too.
+- **Both copies run the same version,** because they share the tables.
+- **On Linux behind Azure,** the new one also needs `ASPNETCORE_FORWARDEDHEADERS_ENABLED` = `true`. Azure ends https in
+  front of it, and without the setting every page redirects to itself.
+
 ## Poking at the database directly
 
 While the AppHost runs: `localhost,14330`, user `sa`, password `LocalDev_Passw0rd!`.

@@ -219,7 +219,8 @@ working.". API Documentation MUST open `/swagger` in a new tab. What a token rea
 A choice the site remembers for a viewer - a density, a tab, a filter, the mix, a language, the Site colors, the
 Hardmode switch - MUST be kept as the table says, and a choice made in a browser while signed out MUST NOT be carried
 onto the account on sign-in. A saved choice MUST answer from the next page load, on any device the player is signed in
-on, and choices saved at the same moment MUST all be kept, on an account that had none saved included. Four are kept
+on, and choices saved at the same moment MUST all be kept, on an account that had none saved included. A choice kept in
+a browser that the site can't read any more MUST count as never made, with the page working as usual. Four are kept
 differently as well, as their own specs say: the mix, which the browser also remembers (see CURMIX-003), the language,
 which the browser remembers for a visitor who is not signed in (see LANG-005), the step chart's choices, which only
 the browser keeps (see STEPS-010), and the Chart Randomizer's density and remembered settings, which it keeps only for
@@ -240,6 +241,12 @@ a signed-in player (see RAND-005, RAND-007).
 - **GIVEN** a visitor who is not signed in picks the Compact density on `/Charts`, and their account has no density saved
 - **WHEN** they sign in and open `/Charts`
 - **THEN** the page shows the default density
+
+#### Scenario: a choice from before the site moved
+- **GIVEN** a visitor who is not signed in picked the Compact density on `/Charts`, and the site has since moved to a new server
+- **WHEN** they open `/Charts`
+- **THEN** the page opens with the default density
+- **AND** a density they pick now is remembered
 
 ### Requirement: ACCOUNT-015 `POST Preferences/Set` saves a page's presentation choice
 `POST Preferences/Set` MUST take a form `key` and `value` from a signed-in player and save it on their account (see

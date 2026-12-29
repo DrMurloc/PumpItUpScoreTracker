@@ -216,12 +216,18 @@ there is one, the byline in a box at the right; then each section, named in its 
 the list's order; then the legend; then a footer with the address of the page the picture came from and a QR code of
 that address. A title too long for its room MUST shrink before it is cut short with "…", and never run under the
 byline. A tier list's header MUST carry the folder's difficulty bubble and its cards none; every other surface's cards
-MUST each carry their own, with its glow (see HMLIST-010), except a chart the page shows with no bubble art.
+MUST each carry their own, with its glow (see HMLIST-010), except a chart the page shows with no bubble art. All of its
+text MUST be drawn whichever fonts the server has.
 
 #### Scenario: a section of thirteen charts
 - **GIVEN** a tier list section holds thirteen charts
 - **WHEN** a visitor downloads the image
 - **THEN** that section takes three rows on the image, six, six and one
+
+#### Scenario: a server without fonts
+- **GIVEN** the site runs on a server that has no fonts of its own
+- **WHEN** a visitor downloads the image
+- **THEN** its title, its sections' names and its address are there to read
 
 ### Requirement: DLIMG-012 Art that cannot be fetched is left out
 A jacket, grade, plate or bubble the image cannot fetch MUST be left blank and the rest of the image still made, and a
