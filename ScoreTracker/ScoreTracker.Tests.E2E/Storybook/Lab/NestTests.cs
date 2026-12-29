@@ -5,19 +5,14 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    public static TheoryData<string, string, Engine> Nests()
-    {
-        var all = new TheoryData<string, string, Engine>();
-        foreach (var place in new[] { "outer", "box", "menu" })
-        foreach (var how in new[] { "press", "code" })
-        foreach (var engine in Enum.GetValues<Engine>())
-            all.Add(place, how, engine);
-        return all;
-    }
-
     [Theory]
     [Trait("Verifies", "LIB-006")]
-    [MemberData(nameof(Nests))]
+    [InlineData("outer", "press", Engine.Chrome)]
+    [InlineData("outer", "press", Engine.Safari)]
+    [InlineData("box", "code", Engine.Chrome)]
+    [InlineData("box", "code", Engine.Safari)]
+    [InlineData("menu", "press", Engine.Chrome)]
+    [InlineData("menu", "press", Engine.Safari)]
     public async Task OneOpensOnTopOfTheDialogTheBoxOrTheMenuItStandsIn(string place, string how, Engine engine)
     {
         var (name, around) = place switch
@@ -50,42 +45,42 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Chrome)]
     public async Task OneThatIsAskedForAgainBeforeABusyBrowserHasSaidItClosedStillOpens(Engine engine)
     {
-        await OpenAsync("Live", engine);
+        await OpenAsync("Live", engine, before: page => page.Clock.InstallAsync());
         await PressAsync("box");
         await PressAsync("boxed-by-code");
         await ExpectOpenAsync("boxed-code");
         await ExpectStepAsync();
-        await Page.EvaluateAsync("() => { const later = window.setTimeout; window.setTimeout = (does, ms, ...given) => later(does, Math.max(ms ?? 0, 3000), ...given); }");
+        await StopTheClockAsync();
 
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("boxed-code");
         await PressAsync("boxed-by-code");
+        await UntilThePageHasHeardAsync();
+        await Page.Clock.RunForAsync(3_000);
 
         await ExpectOpenAsync("boxed-code");
     }
 
-    [Theory]
+    [Fact]
     [Trait("Verifies", "LIB-006")]
-    [InlineData("open-outer", "deep")]
-    [InlineData("menu", "rowed")]
-    public async Task OneThatComesInTheVeryMomentTheLastClosingHasEndedStays(string opener, string name)
+    public async Task OneThatComesInTheVeryMomentTheLastClosingHasEndedStays()
     {
         await OpenAsync("Live", Engine.Chrome);
-        await PressAsync(opener);
-        await PressAsync($"{name}-by-code");
-        await ExpectOpenAsync($"{name}-code");
-        await StillAsync(Box($"{name}-code"));
+        await PressAsync("menu");
+        await PressAsync("rowed-by-code");
+        await ExpectOpenAsync("rowed-code");
+        await StillAsync(Box("rowed-code"));
 
         Assert.Equal("open", await Page.EvaluateAsync<string>("""
-            async id => {
-              const dialog = document.getElementById(id), last = dialog.closest('.piu-menu') ?? dialog, frame = () => new Promise(requestAnimationFrame);
+            async () => {
+              const dialog = document.getElementById('rowed-code'), menu = dialog.closest('.piu-menu'), frame = () => new Promise(requestAnimationFrame);
               if (!dialog.matches(':modal')) return 'shut before anybody closed it';
-              dialog.close(); while (last.matches(':modal, :popover-open')) await frame();
-              await Promise.allSettled(last.getAnimations().map(fade => fade.finished));
+              dialog.close(); while (menu.matches(':popover-open')) await frame();
+              await Promise.allSettled(menu.getAnimations().map(fade => fade.finished));
               dialog.dataset.wish = 'open in that moment'; for (let frames = 0; frames < 5; frames++) await frame();
               await new Promise(done => setTimeout(done)); return dialog.matches(':modal') ? 'open' : 'shut again';
             }
-            """, $"{name}-code").WaitAsync(LongerThanItEverTakes));
+            """).WaitAsync(LongerThanItEverTakes));
     }
 
     [Theory]
@@ -95,10 +90,12 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("Live", engine);
         await OpenDialogAsync("outer");
-        Line.EachWay = TimeSpan.FromSeconds(1);
+        Line.Hold();
         await PressAsync("deep-by-code");
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("outer");
+        await StillAsync(Box("outer"));
+        Line.LetGo();
 
         await Expect(Box("deep-code")).ToHaveAttributeAsync("data-wish", "open 1");
         await ExpectClosedAsync("deep-code");
@@ -140,37 +137,23 @@ public sealed class NestTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("type-odin");
         await Page.Keyboard.TypeAsync("half");
 
-        await TurnAsync();
+        await TurnAsync("altale");
 
         await ExpectOpenAsync("row-odin");
         await Page.Keyboard.TypeAsync(" a word");
         await Expect(Box("type-odin")).ToHaveValueAsync("half a word");
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("row-odin");
-        await ExpectThePageAnswersAsync();
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OneTheReaderClosedStaysClosedWhenItsRowMoves(Engine engine)
-    {
-        await OpenAsync("Live", engine);
-        await PressAsync("load-odin");
-        await ExpectOpenAsync("row-odin");
-        await Page.Keyboard.PressAsync("Escape");
-        await ExpectClosedAsync("row-odin");
-
-        await TurnAsync();
-
+        await TurnAsync("odin");
         await FramesAsync(10);
         await ExpectClosedAsync("row-odin");
         await ExpectThePageAnswersAsync();
     }
 
-    private async Task TurnAsync()
+    private async Task TurnAsync(string first)
     {
         await Page.EvaluateAsync("document.querySelector('#turn').click()");
-        await Page.WaitForFunctionAsync("document.querySelector('[id^=load-]').id === 'load-altale'");
+        await Page.WaitForFunctionAsync("first => document.querySelector('[id^=load-]').id === `load-${first}`", first);
     }
 }

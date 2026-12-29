@@ -27,28 +27,14 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
 
         await Expect(Question).ToContainTextAsync("Ban Haneul from Bay Area Pump?");
         await Expect(Question.Locator("[data-no]")).ToBeFocusedAsync();
-        await HalfASecondPassesAsync();
-        await Expect(Box("banned")).ToHaveTextAsync("");
-        await Yes.ClickAsync();
-        await Expect(Box("banned")).ToHaveTextAsync("Haneul");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-012")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ASlowDoublePressLeavesTheQuestionOpenAndNobodyIsBanned(Engine engine)
-    {
-        await OpenWithItsClockStoppedAsync(engine);
-        await Ban("Haneul").ClickAsync();
-        await Expect(Yes).ToContainTextAsync("Ban Haneul");
-
         await Page.EvaluateAsync("window.passed += 450");
         await Yes.ClickAsync();
         await RedrawAsync();
-
         await Expect(Question).ToContainTextAsync("Ban Haneul from Bay Area Pump?");
         await Expect(Box("banned")).ToHaveTextAsync("");
+        await HalfASecondPassesAsync();
+        await Yes.ClickAsync();
+        await Expect(Box("banned")).ToHaveTextAsync("Haneul");
     }
 
     [Theory]

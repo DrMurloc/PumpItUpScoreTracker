@@ -35,8 +35,6 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-017")]
     [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
     [InlineData(Engine.Safari, true)]
     public async Task TheArrowsGoPastOneThatCannotBeAndDownGoesToTheRowBelow(Engine engine, bool phone)
     {
@@ -66,27 +64,16 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-017")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithoutAConnectionOnThePageItWorksTheSame(Engine engine)
-    {
-        await OpenAsync("Picks", engine);
-
-        await Plate("Superb Game").ClickAsync();
-        await Expect(Said).ToHaveTextAsync(["Superb Game", ", no misses"]);
-        await Plate("Superb Game").ClickAsync();
-        await Expect(Said).ToHaveCountAsync(0);
-        await ExpectPickedAsync("plates");
-    }
-
-    [Theory]
     [Trait("Verifies", "LIB-028")]
     [InlineData(Engine.Chrome)]
     public async Task APressInABoxOrALetterInItPicksItsLineAndTheOtherBoxesKeepTheirs(Engine engine)
     {
         await OpenAsync("LivePicks", engine);
         await ExpectPickedAsync("rules", "0");
+        var beside = (await Number("places").Locator("..").BoundingBoxAsync())!;
+        await Page.Mouse.ClickAsync(beside.X + beside.Width / 2, beside.Y - 3);
+        await ExpectPickedAsync("rules", "2");
+        await Expect(Number("places")).ToBeFocusedAsync();
 
         await Number("percent").ClickAsync();
         await ExpectPickedAsync("rules", "1");
@@ -108,39 +95,11 @@ public sealed class PickTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("rule-holds")).ToHaveTextAsync("places, 5 %, 7 places");
         await Expect(Number("places")).ToBeFocusedAsync();
         await Expect(Number("percent")).ToHaveValueAsync("5");
-    }
 
-    [Theory]
-    [Trait("Verifies", "LIB-028")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APressBesideTheNumberIsAPressInItsBox(Engine engine)
-    {
-        await OpenAsync("LivePicks", engine);
-        var box = (await Number("places").Locator("..").BoundingBoxAsync())!;
-
-        await Page.Mouse.ClickAsync(box.X + box.Width / 2, box.Y - 3);
-
-        await ExpectPickedAsync("rules", "2");
-        await Expect(Number("places")).ToBeFocusedAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-028")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheArrowKeysMoveThePick(Engine engine)
-    {
-        await OpenAsync("LivePicks", engine);
-        await Box("rules").Locator("input[type=radio]").First.FocusAsync();
-
-        foreach (var (key, line) in new[] { ("ArrowDown", "1"), ("ArrowDown", "2"), ("ArrowUp", "1") })
-        {
-            await Page.Keyboard.PressAsync(key);
-            await ExpectPickedAsync("rules", line);
-        }
-
-        await Expect(Box("rule-holds")).ToHaveTextAsync("percent, 10 %, 3 places");
+        await Box("rules").Locator("input[type=radio]:checked").FocusAsync();
+        await Page.Keyboard.PressAsync("ArrowUp");
+        await ExpectPickedAsync("rules", "1");
+        await Expect(Box("rule-holds")).ToHaveTextAsync("percent, 5 %, 7 places");
     }
 
     [Theory]

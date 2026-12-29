@@ -109,21 +109,11 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await RedrawAsync();
         await Expect(In("free")).ToHaveValueAsync("986,540");
         await Expect(Box("number")).ToHaveTextAsync("[986540]");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APastedNumberInAnyWidthIsTheNumber(Engine engine)
-    {
-        await OpenAsync("LiveScores", engine);
-        await In("free").ClickAsync();
-
-        await Page.Keyboard.InsertTextAsync("\uff19\uff18\uff16\uff0c\uff15\uff14\uff10");
-
-        await Expect(In("free")).ToHaveValueAsync("986,540");
-        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
-        await Expect(Box("number")).ToHaveTextAsync("[986540]");
+        await In("free").SelectTextAsync();
+        await Page.Keyboard.InsertTextAsync("\uff19\uff19\uff11\uff0c\uff10\uff10\uff10");
+        await Expect(In("free")).ToHaveValueAsync("991,000");
+        await Expect(Box("number")).ToHaveTextAsync("[991000]");
     }
 
     [Theory]

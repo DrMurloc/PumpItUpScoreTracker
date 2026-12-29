@@ -26,15 +26,19 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
 
         await Expect(Box("rivals")).ToHaveTextAsync("TWISTR, BRACKETS, Rocío");
         await Expect(Messages).ToHaveTextAsync(["All 3 are back"]);
+
+        await PressAsync("pull");
+        await Expect(Messages.Last).ToHaveTextAsync("Switched off 3Undo");
+        await PressAsync("take-away");
+        await Expect(Undo).ToHaveCountAsync(0);
     }
 
     [Theory]
     [Trait("Verifies", "LIB-011")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    public async Task AMessageStandsAboveEveryOpenDialogAndCanBePressedThere(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    public async Task AMessageStandsAboveEveryOpenDialogAndCanBePressedThere(Engine engine)
     {
-        await OpenOnASlowMachineAsync(engine, phone);
+        await OpenOnASlowMachineAsync(engine);
         await OpenDialogAsync("box");
         await PressAsync("undo-inside");
         await ExpectItCanBePressedAsync();
@@ -50,29 +54,13 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("inner");
         await OpenDialogAsync("next");
-        await Undo.ClickAsync();
-        await Expect(Box("saved")).ToHaveTextAsync("2");
-        await ExpectOpenAsync("next");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-011")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhenItsDialogClosesTheMessageGoesOnInThePage(Engine engine)
-    {
-        await OpenOnASlowMachineAsync(engine);
-        await OpenDialogAsync("box");
-        await PressAsync("undo-inside");
         await ExpectItCanBePressedAsync();
 
         await Page.Keyboard.PressAsync("Escape");
-        await ExpectClosedAsync("box");
+        await ExpectClosedAsync("next");
         await ExpectItCanBePressedAsync();
         await Undo.ClickAsync();
-
-        await Expect(Box("saved")).ToHaveTextAsync("1");
-        await Expect(Messages).ToHaveTextAsync(["The set is back"]);
+        await Expect(Box("saved")).ToHaveTextAsync("2");
     }
 
     [Theory]
@@ -105,23 +93,6 @@ public sealed class MessageTests(StorybookFixture storybook) : LabTest(storybook
         await Undo.ClickAsync();
         await Expect(Messages).ToHaveCountAsync(0);
         await Expect(Box("saved")).ToHaveTextAsync("1");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-011")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ThreeInOneGoAreOneMessageAndItGoesWhenThePageTakesItAway(Engine engine)
-    {
-        await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
-        await StopTheClockAsync();
-
-        await PressAsync("pull");
-        for (var wait = 0; wait < 300 && await Messages.CountAsync() < 1; wait++) await Page.Clock.RunForAsync(100);
-        await Expect(Messages).ToHaveTextAsync(["Switched off 3Undo"]);
-        await PressAsync("take-away");
-
-        await Expect(Messages).ToHaveCountAsync(0);
     }
 
     [Theory]

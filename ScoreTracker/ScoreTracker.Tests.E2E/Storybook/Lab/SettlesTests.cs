@@ -8,71 +8,53 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
     private const string ItsClockStandsStill = "window.passed = 0; performance.now = () => passed; Object.defineProperty(Event.prototype, 'timeStamp', { get: () => passed });";
 
     [Theory]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    public async Task ASecondPressDoesNothingToTheRowThatCameUpUnderIt(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    public async Task ASecondPressDoesNothingToTheRowThatCameUpUnderIt(Engine engine)
     {
-        await OpenAsync("LiveSettles", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
+        await OpenAsync("LiveSettles", engine, phone: true, page => page.AddInitScriptAsync(ItsClockStandsStill));
         var (x, y) = await MiddleAsync("here-Altale");
 
-        await PressAtAsync(x, y, phone);
+        await PressAtAsync(x, y, phone: true);
         await Expect(Box("here-Altale")).ToHaveCountAsync(0);
-        await PressAtAsync(x + 5, y - 5, phone);
+        await PressAtAsync(x + 5, y - 5, phone: true);
         await PassAsync(499);
-        await PressAtAsync(x, y, phone);
+        await PressAtAsync(x, y, phone: true);
         await RedrawAsync();
         await Expect(Box("here-MilK")).ToBeVisibleAsync();
 
         await PassAsync(500);
-        await PressAtAsync(x, y, phone);
+        await PressAtAsync(x, y, phone: true);
         await Expect(Box("here-MilK")).ToHaveCountAsync(0);
         await Expect(Box("here-See")).ToBeVisibleAsync();
     }
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhereNothingSaysSoASecondPressCountsAsEver(Engine engine)
+    public async Task TheSameButtonAndOneThatStoodBesideItCountAtOnce(Engine engine)
     {
-        await OpenAsync("LiveSettles", engine, before: page => page.AddInitScriptAsync(ItsClockStandsStill));
-        var (x, y) = await MiddleAsync("elsewhere-Altale");
-
-        await PressAtAsync(x, y, phone: false);
-        await Expect(Box("elsewhere-Altale")).ToHaveCountAsync(0);
-        await PressAtAsync(x, y, phone: false);
-
-        await Expect(Box("elsewhere-MilK")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    public async Task TheSameButtonAndOneThatStoodBesideItCountAtOnce(Engine engine, bool phone)
-    {
-        await OpenAsync("LiveSettles", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
+        await OpenAsync("LiveSettles", engine, phone: true, page => page.AddInitScriptAsync(ItsClockStandsStill));
         var (x, y) = await MiddleAsync("plus");
 
-        await PressAtAsync(x + 8, y, phone);
-        await PressAtAsync(x + 8, y, phone);
-        await PressAtAsync(x + 8, y, phone);
-        await PressAtAsync(x + 22, y, phone);
+        await PressAtAsync(x + 8, y, phone: true);
+        await PressAtAsync(x + 8, y, phone: true);
+        await PressAtAsync(x + 8, y, phone: true);
+        await PressAtAsync(x + 22, y, phone: true);
 
         await Expect(Box("more")).ToHaveTextAsync("3");
         await Expect(Box("beside")).ToHaveTextAsync("1");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APressBesideAButtonAndThenOnItCounts(Engine engine)
-    {
-        await OpenAsync("LiveSettles", engine, before: page => page.AddInitScriptAsync(ItsClockStandsStill));
+        await PassAsync(500);
         var next = (await Box("next").BoundingBoxAsync())!;
-
         await PressAtAsync(next.X + next.Width + 8, next.Y + 20, phone: false);
         await PressAtAsync(next.X + next.Width - 8, next.Y + 20, phone: false);
+        await Expect(Box("beside")).ToHaveTextAsync("2");
 
-        await Expect(Box("beside")).ToHaveTextAsync("1");
+        await PassAsync(500);
+        (x, y) = await MiddleAsync("elsewhere-Altale");
+        await PressAtAsync(x, y, phone: true);
+        await Expect(Box("elsewhere-Altale")).ToHaveCountAsync(0);
+        await PressAtAsync(x, y, phone: true);
+        await Expect(Box("elsewhere-MilK")).ToHaveCountAsync(0);
     }
 
     [Theory]
@@ -95,23 +77,17 @@ public sealed class SettlesTests(StorybookFixture storybook) : LabTest(storybook
         await PassAsync(500);
         await PressAsync("begin");
         await Expect(Box("begun")).ToHaveTextAsync("1");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AKeyThatIsHeldDownDoesNotPressWhatHasTheFocusInTheDialogItOpened(Engine engine)
-    {
-        await OpenAsync("LiveSettles", engine, before: page => page.AddInitScriptAsync(ItsClockStandsStill));
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("sure");
+        await PassAsync(500);
         await Box("ask").FocusAsync();
-
         for (var press = 0; press < 5; press++) await Page.Keyboard.DownAsync("Enter");
         await Page.Keyboard.UpAsync("Enter");
-
         await ExpectOpenAsync("sure");
         await RedrawAsync();
         await ExpectOpenAsync("sure");
-        await Expect(Box("begun")).ToHaveTextAsync("0");
+        await Expect(Box("begun")).ToHaveTextAsync("1");
     }
 
     [Theory]

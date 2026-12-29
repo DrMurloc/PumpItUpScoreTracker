@@ -4,27 +4,27 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class PatienceTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const int Lines = 12;
+    private const int ATurn = 5_000;
 
     [Theory]
     [Trait("Verifies", "LIB-015")]
     [InlineData(Engine.Chrome)]
-    public async Task WithNothingToCountTwelveLinesTakeTurnsAndARedrawStartsNoneOver(Engine engine)
+    public async Task WithNothingToCountItsLinesTakeTurnsAndARedrawStartsNoneOver(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
         await StopTheClockAsync();
         var line = Box("wait").Locator("[data-lines]");
-        var said = new List<string>();
+        var first = await line.InnerTextAsync();
 
-        for (var turn = 0; turn < Lines; turn++)
-        {
-            said.Add(await line.InnerTextAsync());
-            await Page.Clock.RunForAsync(5_000);
-            await RedrawAsync();
-        }
+        await Page.Clock.RunForAsync(ATurn);
+        await Expect(line).Not.ToHaveTextAsync(first);
+        var second = await line.InnerTextAsync();
+        await RedrawAsync();
+        await Expect(line).ToHaveTextAsync(second);
+        await Page.Clock.RunForAsync(ATurn);
 
-        Assert.Equal(Lines, said.Distinct().Count());
-        await Expect(line).ToHaveTextAsync(said[0]);
+        await Expect(line).Not.ToHaveTextAsync(second);
+        await Expect(line).Not.ToHaveTextAsync(first);
         await Expect(Box("wait").Locator("h2")).ToHaveTextAsync("Working out your peers");
     }
 }

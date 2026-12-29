@@ -67,7 +67,7 @@ public sealed class Shelf : LabPart
     {
         _loaded = false;
         StateHasChanged();
-        await Task.Delay(1);
+        await Task.Yield();
         Leave();
     }
 

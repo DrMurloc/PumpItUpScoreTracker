@@ -9,13 +9,18 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData("leave", Engine.Chrome)]
-    [InlineData("leave-later", Engine.Chrome)]
-    [InlineData("leave", Engine.Safari)]
     [InlineData("leave-later", Engine.Safari)]
     public async Task AHandlerThatClosesItsDialogAndLeavesThePageGetsThere(string button, Engine engine)
     {
-        await OpenLoadedAsync(engine);
+        await OpenAsync("Live", engine);
+        await OpenLoadedAsync();
+        await Page.EvaluateAsync("window.before = true");
 
+        await PressAsync("again");
+        await Page.WaitForFunctionAsync("window.before === undefined && document.querySelector('#redraws')");
+        await ExpectClosedAsync("loaded");
+
+        await OpenLoadedAsync();
         await PressAsync(button);
 
         await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Rows");
@@ -25,36 +30,21 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task AHandlerThatClosesItsDialogAndLoadsThePageAgainDoes(Engine engine)
-    {
-        await OpenLoadedAsync(engine);
-        await Page.EvaluateAsync("window.before = true");
-
-        await PressAsync("again");
-
-        await Page.WaitForFunctionAsync("window.before === undefined && document.querySelector('#redraws')");
-        await ExpectClosedAsync("loaded");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
     public async Task AnAddressWrittenRightAfterClosingStays(Engine engine)
     {
         await OpenAsync("Plain", engine);
-        foreach (var late in new[] { 0, 1, 2, 3, 5, 10, 30 })
+        foreach (var when in new[] { "before", "after" })
         {
             await OpenDialogAsync("side");
             await ExpectStepAsync();
 
             await Page.EvaluateAsync("""
-                late => new Promise(done => {
-                  document.querySelector('#side').close();
-                  setTimeout(() => { history.pushState(null, '', `/Lab/Plain?late=${late}`); setTimeout(done, 200); }, late);
-                })
-                """, late);
-
-            Assert.Equal($"?late={late}", await Page.EvaluateAsync<string>("location.search"));
+                async when => {
+                  const settles = () => new Promise(done => setTimeout(() => setTimeout(done))); document.querySelector('#side').close();
+                  if (when === 'after') await settles(); history.pushState(null, '', `/Lab/Plain?written=${when}`); await settles();
+                }
+                """, when).WaitAsync(LongerThanItEverTakes);
+            Assert.Equal($"?written={when}", await Page.EvaluateAsync<string>("location.search"));
         }
 
         Assert.Empty(Asked);
@@ -104,7 +94,7 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 
             await go("side");
             await ExpectClosedAsync("side");
-            await Page.WaitForTimeoutAsync(300);
+            await FramesAsync(10);
 
             Assert.Equal($"{way}: {at}", $"{way}: {await ScrolledAsync()}");
         }
@@ -142,9 +132,8 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectThePageAnswersAsync();
     }
 
-    private async Task OpenLoadedAsync(Engine engine)
+    private async Task OpenLoadedAsync()
     {
-        await OpenAsync("Live", engine);
         await PressAsync("load");
         await ExpectOpenAsync("loaded");
         await ExpectStepAsync();

@@ -46,11 +46,10 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [Trait("Verifies", "GAMELIB-020")]
-    [InlineData("OpenBoards", Engine.Chrome)]
-    [InlineData("LiveOpenBoards", Engine.Chrome)]
-    public async Task TheRestOfTheOlderScoresComesWithoutTheServerAndTheFocusGoesOnToTheFirstOfThem(string page, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task TheRestOfTheOlderScoresComesWithoutTheServerAndTheFocusGoesOnToTheFirstOfThem(Engine engine)
     {
-        await OpenAsync(page, engine);
+        await OpenAsync("LiveOpenBoards", engine);
         await Expect(Older).ToHaveCountAsync(4);
         await Expect(TheRest).ToContainTextAsync("29 more");
         Line.Hold();
@@ -62,17 +61,15 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
         Assert.Equal(await Older.Nth(4).Locator(".name").TextContentAsync(), await Page.EvaluateAsync<string>("document.activeElement.querySelector('.name').textContent"));
         Assert.DoesNotContain("UTC", await Older.Last.Locator("time").InnerTextAsync());
         Line.LetGo();
-        if (page != "LiveOpenBoards") return;
         await RedrawAsync();
         await Expect(Older).ToHaveCountAsync(EveryOlderScore);
     }
 
     [Theory]
-    [InlineData("OpenBoards", Engine.Chrome)]
-    [InlineData("LiveOpenBoards", Engine.Chrome)]
-    public async Task TheRowsAfterTheFirstFewComeWithoutTheServerInTheirOrderAndAreKeptThroughARedrawUntilTheyArePutAway(string page, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task TheRowsAfterTheFirstFewComeWithoutTheServerInTheirOrderAndAreKeptThroughARedrawUntilTheyArePutAway(Engine engine)
     {
-        await OpenAsync(page, engine);
+        await OpenAsync("LiveOpenBoards", engine);
         var (places, by) = (Page.Locator(".piu-board > .row:visible > .place"), Page.Locator(".piu-openboard > .after > [data-rows]:visible"));
         await Expect(places).ToHaveTextAsync(["1", "2", "3", "6"]);
         await Expect(Page.Locator(".piu-board > .gap:visible")).ToContainTextAsync("2 more");
@@ -85,7 +82,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Page.Locator(".piu-board > .gap:visible")).ToHaveCountAsync(0);
         Assert.Equal("4", await Page.EvaluateAsync<string>("document.activeElement.closest('.row').querySelector('.place').textContent"));
         Line.LetGo();
-        if (page == "LiveOpenBoards") await RedrawAsync();
+        await RedrawAsync();
         await Expect(places).ToHaveTextAsync(all);
         await Expect(by).ToHaveTextAsync("Show the first 3");
         await by.ClickAsync();
@@ -95,21 +92,13 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    public async Task ThePictureIsPartOfTheNameButTheButtonOnItIsNot(Engine engine)
+    public async Task APressOnThePictureOrAnywhereInARowOfTheLatestLeadsWhereItsNameDoesAndTheOtherLinksKeepTheirOwn(Engine engine)
     {
         await OpenAsync("OpenBoards", engine, true);
         var name = await Page.Locator(".piu-openboard h2 > .name").GetAttributeAsync("href");
 
         Assert.StartsWith("/Chart/", name);
         Assert.Equal([name, name, "Record"], [await UnderAsync(".stage", .5, .2), await UnderAsync(".stage .piu-bubble", .5, .5), await UnderAsync(".stage .piu-btn", .5, .5)]);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ARowOfTheLatestLeadsToItsBoardWhereverItIsPressedAndTheNameToThePlayer(Engine engine)
-    {
-        await OpenAsync("OpenBoards", engine, true);
 
         await Page.Locator("#news").ScrollIntoViewIfNeededAsync();
         Assert.Equal(["/Lab/Rows", "/Lab/Rows", "/Lab/Rows", "/Player/7"],

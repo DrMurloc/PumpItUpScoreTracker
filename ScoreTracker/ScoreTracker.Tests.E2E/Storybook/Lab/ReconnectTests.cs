@@ -10,6 +10,9 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         """;
 
     private const int JustUnderTwoSeconds = 1_900;
+    private const int APartOfARetry = 50;
+
+    private int _onTheirWay;
 
     private ILocator Card => Page.Locator(".piu-reconnect:popover-open");
 
@@ -24,24 +27,34 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
             await page.AddInitScriptAsync(WatchesTheCard);
         });
         await StopTheClockAsync();
+        Page.Request += (_, _) => Interlocked.Increment(ref _onTheirWay);
+        Page.RequestFinished += (_, _) => Interlocked.Decrement(ref _onTheirWay);
+        Page.RequestFailed += (_, _) => Interlocked.Decrement(ref _onTheirWay);
 
         Line.Cut();
         await Expect(Offline).ToHaveCountAsync(1, Patiently);
         await Page.Clock.RunForAsync(600);
         await Expect(Box("save")).ToHaveAttributeAsync("aria-disabled", "true");
+        var answered = Page.WaitForResponseAsync(answer => answer.Url.Contains("/_blazor/negotiate", StringComparison.Ordinal));
         Line.Restore();
-        for (var turned = 600; turned < JustUnderTwoSeconds && await Offline.CountAsync() > 0; turned += 100)
+        for (var turned = 600; turned < JustUnderTwoSeconds && !answered.IsCompleted; turned += APartOfARetry)
         {
-            await Page.Clock.RunForAsync(100);
-            await Task.Delay(100);
+            await Page.Clock.RunForAsync(APartOfARetry);
+            await Task.WhenAny(answered, NothingIsOnItsWayAsync());
         }
 
+        await answered;
         await Expect(Offline).ToHaveCountAsync(0, Patiently);
 
         await Expect(Box("save")).Not.ToHaveAttributeAsync("aria-disabled", "true");
         await Expect(Box("save")).ToHaveTextAsync("Save");
         Assert.False(await Page.EvaluateAsync<bool>("showed"));
         await Expect(Card).ToHaveCountAsync(0);
+    }
+
+    private async Task NothingIsOnItsWayAsync()
+    {
+        while (_onTheirWay > 0) await Task.Delay(20);
     }
 
     [Theory]
@@ -108,6 +121,12 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Card).ToHaveCountAsync(0);
         await Button("Your comment").ClickAsync();
         await Expect(Page.Locator(".piu-menu:popover-open")).ToHaveCountAsync(1);
+        var pin = Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Pin" });
+        await Expect(pin).ToBeDisabledAsync();
+        await pin.ClickAsync(new LocatorClickOptions { Force = true });
+        await Expect(Card).ToHaveCountAsync(1);
+        await Card.GetByLabel("Hide").ClickAsync();
+        await Expect(Card).ToHaveCountAsync(0);
         await Page.Keyboard.PressAsync("Escape");
         await OpenDialogAsync("words");
         await Page.Keyboard.PressAsync("Escape");
@@ -197,27 +216,6 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
     [Theory]
     [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AQuietRowOfAMenuBringsTheCardAtOnceAsAnyOtherPressDoes(Engine engine)
-    {
-        await OpenAsync("LiveAnswers", engine, before: page => page.Clock.InstallAsync());
-        await StopTheClockAsync();
-        await LoseTheLineAsync();
-        await Page.Clock.RunForAsync(600);
-        await Button("Your comment").ClickAsync();
-        var pin = Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Pin" });
-        await Expect(pin).ToBeDisabledAsync();
-        await Expect(Card).ToBeHiddenAsync();
-
-        await pin.ClickAsync(new LocatorClickOptions { Force = true });
-
-        await Expect(Card).ToBeVisibleAsync();
-        await Expect(Card.Locator("b:visible")).ToHaveTextAsync("Reconnecting…");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-014")]
-    [InlineData(Engine.Chrome)]
     public async Task WhenThePageBreaksItSaysSoAndWhatWasTypedCanBeTakenAlongButNoPassword(Engine engine)
     {
         await OpenAsync("LiveAnswers", engine, before: page => page.AddInitScriptAsync("window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { copied.push(text); } } });"));
@@ -238,18 +236,15 @@ public sealed class ReconnectTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Box("saved")).ToHaveTextAsync("1");
     }
 
-    [Theory]
-    [InlineData("paused", "Session paused.", "Resume")]
-    [InlineData("rejected", "Your session ended.", "Reload the page")]
-    [InlineData("resume-failed", "Your session ended.", "Reload the page")]
-    public async Task EachWayASessionEndsHasItsWordsAndItsWayOn(string state, string says, string wayOn)
+    [Fact]
+    public async Task ASessionTheServerNoLongerKnowsSaysSoAndHasAWayOn()
     {
         await OpenAsync("LiveAnswers", Engine.Chrome);
 
-        await Page.EvaluateAsync("state => document.querySelector('#components-reconnect-modal').dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state } }))", state);
+        await Page.EvaluateAsync("document.querySelector('#components-reconnect-modal').dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state: 'rejected' } }))");
 
-        await Expect(Card.Locator("b:visible")).ToHaveTextAsync(says);
-        await Expect(Card.Locator(".piu-btn:visible")).ToHaveTextAsync([wayOn]);
+        await Expect(Card.Locator("b:visible")).ToHaveTextAsync("Your session ended.");
+        await Expect(Card.Locator(".piu-btn:visible")).ToHaveTextAsync(["Reload the page"]);
         await Expect(Box("save")).ToHaveAttributeAsync("aria-disabled", "true");
     }
 

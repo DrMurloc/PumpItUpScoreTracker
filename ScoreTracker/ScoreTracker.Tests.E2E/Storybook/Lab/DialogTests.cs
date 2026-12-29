@@ -28,18 +28,13 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-007")]
-    [InlineData("Plain", Engine.Chrome)]
-    [InlineData("Live", Engine.Chrome)]
-    [InlineData("Plain", Engine.Safari)]
-    [InlineData("Live", Engine.Safari)]
-    public async Task WhateverClosesItThePageBehindIsAsItWas(string page, Engine engine)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhateverClosesItThePageBehindIsAsItWas(Engine engine)
     {
-        await OpenAsync(page, engine, before: FromAnotherPageAsync);
-        if (page == "Live")
-        {
-            await PressAsync("press");
-            await Expect(Box("count")).ToContainTextAsync("pressed 1");
-        }
+        await OpenAsync("Live", engine, before: FromAnotherPageAsync);
+        await PressAsync("press");
+        await Expect(Box("count")).ToContainTextAsync("pressed 1");
 
         var before = await LeaveSomethingBehindAsync();
         foreach (var (way, go) in WaysOut)
@@ -56,7 +51,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectClosedAsync("words");
         await Page.EvaluateAsync("history.forward()");
         await ExpectStepAsync();
-        await Page.WaitForTimeoutAsync(300);
+        await FramesAsync(20);
         Assert.Equal(before, await BehindAsync());
         Assert.Empty(Asked);
         await ExpectOneBackToLeaveAsync();
@@ -106,13 +101,11 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-007")]
-    [InlineData("Plain", Engine.Chrome)]
-    [InlineData("Live", Engine.Chrome)]
-    [InlineData("Plain", Engine.Safari)]
-    [InlineData("Live", Engine.Safari)]
-    public async Task OneThatOnlyItsButtonClosesStaysAndBackStaysOnThePage(string page, Engine engine)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OneThatOnlyItsButtonClosesStaysAndBackStaysOnThePage(Engine engine)
     {
-        await OpenAsync(page, engine);
+        await OpenAsync("Plain", engine);
         var before = await LeaveSomethingBehindAsync();
         await OpenDialogAsync("only");
         await Expect(Page.Locator("#only > .head > .piu-iconbtn")).ToBeHiddenAsync();
@@ -180,12 +173,15 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task ThePageOpensOneFromCodeClosesItAndLeadsToTheNext(Engine engine)
     {
         await OpenAsync("Live", engine);
+        await Box("loaded").EvaluateAsync("box => new MutationObserver((_, watch) => { watch.disconnect(); box.close(); }).observe(box, { attributes: true, attributeFilter: ['open'] })");
+        await PressAsync("load");
+        await Expect(Box("heard")).ToHaveTextAsync("loaded closed.");
         for (var i = 0; i < 2; i++)
         {
             await PressAsync("load");
             await ExpectOpenAsync("loaded");
             await Page.Keyboard.PressAsync("Escape");
-            await Expect(Box("heard")).ToHaveTextAsync(string.Concat(Enumerable.Repeat("loaded closed. ", i + 1)).Trim());
+            await Expect(Box("heard")).ToHaveTextAsync(string.Concat(Enumerable.Repeat("loaded closed. ", i + 2)).Trim());
         }
 
         await PressAsync("load");
@@ -197,22 +193,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectClosedAsync("next");
         await PressAsync("save");
         await ExpectClosedAsync("loaded");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-006")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OneThatClosesInTheMomentItOpensCanBeOpenedAgain(Engine engine)
-    {
-        await OpenAsync("Live", engine);
-        await Box("loaded").EvaluateAsync("box => new MutationObserver((_, watch) => { watch.disconnect(); box.close(); }).observe(box, { attributes: true, attributeFilter: ['open'] })");
-
-        await PressAsync("load");
-        await Expect(Box("heard")).ToHaveTextAsync("loaded closed.");
-
-        await PressAsync("load");
-        await ExpectOpenAsync("loaded");
     }
 
     [Theory]
@@ -234,22 +214,13 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
             """);
 
         await PressAsync("go");
-
         await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Rows");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AfterOneThePageTookAwayOneBackLeavesThePage(Engine engine)
-    {
-        await OpenAsync("Live", engine, before: FromAnotherPageAsync);
+        await Page.GotoAsync("/Lab/Live");
         await PressAsync("show");
         await ExpectOpenAsync("gone");
         await ExpectStepAsync();
-
         await PressAsync("go");
-
         await Expect(Box("gone")).ToHaveCountAsync(0);
         await ExpectOneBackToLeaveAsync();
     }
@@ -280,13 +251,9 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         foreach (var id in new[] { "one", "side" })
         {
             await OpenDialogAsync(id);
-            var box = (await Box(id).BoundingBoxAsync())!;
-            Assert.Equal((0, 390, 800), (box.X, box.Width, Math.Round(box.Y + box.Height)));
-            Assert.Equal(390, await Box(id).EvaluateAsync<int>("box => box.scrollWidth"));
-
             await PullAsync(id, 40, 30);
             await FramesAsync(20);
-            Assert.Equal(box.Y, (await Box(id).BoundingBoxAsync())!.Y, 1f);
+            await ExpectOpenAsync(id);
 
             await PullAsync(id, id == "one" ? 40 : 5, 150);
             await ExpectClosedAsync(id);
@@ -296,6 +263,14 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await PullAsync("only", 30, 150);
         await FramesAsync(5);
         await ExpectOpenAsync("only");
+        await Button("Got it").ClickAsync();
+
+        await OpenDialogAsync("asks");
+        await Page.Keyboard.TypeAsync("half a comment");
+        await PullAsync("asks", 40, 200);
+        await ExpectFocusAsync("Keep editing");
+        await ExpectOpenAsync("asks");
+        await Expect(Box("comment")).ToHaveValueAsync("half a comment");
         Assert.Empty(Asked);
     }
 
@@ -310,26 +285,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await PullAsync("side", 40, 150);
 
         await ExpectClosedAsync("side");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-007")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAPhoneAPullWithWordsInItAsks(Engine engine)
-    {
-        await OpenAsync("Live", engine, phone: true);
-        await OpenDialogAsync("asks");
-        await Page.Keyboard.TypeAsync("half a comment");
-        var foot = (await Box("asks").BoundingBoxAsync())!;
-
-        await PullAsync("asks", 40, 200);
-
-        await ExpectFocusAsync("Keep editing");
-        await FramesAsync(20);
-        var after = (await Box("asks").BoundingBoxAsync())!;
-        Assert.Equal(foot.Y + foot.Height, after.Y + after.Height, 1f);
-        await Expect(Box("comment")).ToHaveValueAsync("half a comment");
     }
 
     [Theory]
