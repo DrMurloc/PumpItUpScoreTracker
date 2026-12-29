@@ -1,11 +1,14 @@
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using Bunit;
+using Moq;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Services;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Shell;
@@ -32,6 +35,21 @@ public sealed class PanelShellTests : PanelTestBase
     private static string[] KindsOfBalls(IRenderedComponent<PanelShell> shell)
     {
         return shell.FindAll("template[data-any-level]").Select(ball => ball.GetAttribute("data-empty")!["ball-".Length..]).ToArray();
+    }
+
+    [Theory]
+    [Trait("Verifies", "HMLIST-010")]
+    [Trait("Verifies", "HMLIST-011")]
+    [InlineData(true, null, 1)]
+    [InlineData(false, null, 1)]
+    [InlineData(true, "True", 0)]
+    public async Task TheSearchKnowsWhyABallGlowsUnlessThePlayerSwitchedItOff(bool isSignedIn, string? hides, int reasons)
+    {
+        UiSettings.Setup(settings => settings.GetSetting(DifficultyGlow.SettingKey, It.IsAny<CancellationToken>())).ReturnsAsync(hides);
+
+        var shell = await RenderAsync(isSignedIn: isSignedIn);
+
+        Assert.Equal(reasons, shell.FindAll("template[data-glows][data-rare][data-held]").Count);
     }
 
     [Theory]
