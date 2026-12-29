@@ -57,9 +57,9 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
             JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.cookie, location.href, JSON.stringify(history.state)].join('\n')
         """);
 
-    private async Task ServerAnswersAsync(string body)
+    private async Task ServerAnswersAsync(string body, int status = 200)
     {
-        _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(200).WithBody(body));
+        _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(status).WithBody(body));
         using var itsSlowFirstAnswer = new HttpClient();
         using var answer = await itsSlowFirstAnswer.PostAsync($"{_maker.Urls[0]}/piu", new StringContent("{}"));
         _maker.ResetLogEntries();
@@ -70,7 +70,7 @@ public sealed class ToolDeliveriesTests(E2EAppFixture fixture) : ToolPageBrowser
     public async Task ASessionIsHandedOverOnceWhateverTheServerAnswers()
     {
         Configuration.AllowPrivateWebhookTargets = true;
-        _maker.Given(Request.Create().UsingAnyMethod()).RespondWith(Response.Create().WithStatusCode(503));
+        await ServerAnswersAsync("", 503);
         await SetItUpAsync($"{_maker.Urls[0]}/piu");
         await ChangeAsync($"""
             UPDATE [scores].[Tool] SET [WebhookMode] = 'PiuGameSession';
