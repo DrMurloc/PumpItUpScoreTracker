@@ -69,19 +69,18 @@ public sealed class StoryFrameTests : StorybookTestBase
     [Trait("Verifies", "STORY-006")]
     public void TheCodeUnderAnExampleIsTheFileThatDrawsIt(string page)
     {
-        foreach (var example in Open(page).FindComponents<Example>().Where(example => !example.Instance.NoCode))
+        foreach (var (example, code) in Drawn(page).Examples.Where(example => example.Code != null))
         {
-            var file = $"ScoreTracker/{example.Instance.Of.FullName!.Replace("ScoreTracker.Storybook.", "ScoreTracker.Storybook/").Replace("Examples.", "Examples/").Replace($".{example.Instance.Of.Name}", $"/{example.Instance.Of.Name}")}.razor";
+            var file = $"ScoreTracker/{example.FullName!.Replace("ScoreTracker.Storybook.", "ScoreTracker.Storybook/").Replace("Examples.", "Examples/").Replace($".{example.Name}", $"/{example.Name}")}.razor";
 
-            Assert.Equal(SourceTree.ReadAllText(file).ReplaceLineEndings("\n").TrimEnd(),
-                example.Find("[data-pane=razor] code").TextContent);
+            Assert.Equal(SourceTree.ReadAllText(file).ReplaceLineEndings("\n").TrimEnd(), code);
         }
     }
 
     [Fact]
     public void EveryExampleFileIsOnAPage()
     {
-        var shown = Stories.All.SelectMany(story => Open(story.Name).FindComponents<Example>()).Select(example => example.Instance.Of)
+        var shown = Stories.All.SelectMany(story => Drawn(story.Name).Examples).Select(example => example.Of)
             .Concat(Stories.All.Where(story => story.Playground != null).SelectMany(story => InPlayground(story.Playground!)));
 
         Assert.Equal(typeof(Stories).Assembly.GetTypes().Where(type => type.Namespace?.StartsWith("ScoreTracker.Storybook.Examples.", StringComparison.Ordinal) == true

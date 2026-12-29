@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
+using AngleSharp.Html.Parser;
 using Bunit;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
@@ -46,11 +47,18 @@ public sealed class RecapTitleLettersTests : RecapTestBase
         return RecapWords.WithoutMarks(words.TextContent);
     }
 
-    private static IEnumerable<string> TitlesOf(IRenderedFragment deck)
+    private static IEnumerable<string> TitlesOf(IParentNode deck)
     {
-        return deck.FindAll(InTheTitleFace).Concat(deck.FindAll("template")
+        return deck.QuerySelectorAll(InTheTitleFace).Concat(deck.QuerySelectorAll("template")
                 .SelectMany(page => ((IHtmlTemplateElement)page).Content.QuerySelectorAll(InTheTitleFace)))
             .Select(TitleWordsIn);
+    }
+
+    private string[] ReadAndLetGo(IRenderedFragment page)
+    {
+        var titles = TitlesOf(new HtmlParser().ParseDocument(page.Markup)).ToArray();
+        DisposeComponents();
+        return titles;
     }
 
     private static IEnumerable<RecapDeck> DecksWithEveryTitle()
@@ -202,7 +210,7 @@ public sealed class RecapTitleLettersTests : RecapTestBase
     {
         In(language);
         var letters = LettersOf(font);
-        var titles = RecapsWithEveryTitle().Select(Draw).Append(APageWithSomebodyPrivate()).SelectMany(TitlesOf).Distinct()
+        var titles = RecapsWithEveryTitle().SelectMany(recap => ReadAndLetGo(Draw(recap))).Concat(ReadAndLetGo(APageWithSomebodyPrivate())).Distinct()
             .Where(words => Ours.IsMatch(words)).ToArray();
 
         Assert.True(titles.Length >= 250, $"only {titles.Length} titles to look at");

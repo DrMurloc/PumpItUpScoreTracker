@@ -1,10 +1,8 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Bunit;
 using Microsoft.AspNetCore.Components;
 using ScoreTracker.Components;
 using ScoreTracker.Storybook;
-using ScoreTracker.Storybook.Frame;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Storybook;
@@ -29,22 +27,20 @@ public sealed class EveryComponentTests : StorybookTestBase
     [Trait("Verifies", "STORY-007")]
     public void EveryComponentHasAPageAnExampleAndWordsForEachOfItsFewSettings()
     {
-        var examples = Stories.All.ToDictionary(story => story, story => ExamplesOn(Open(story.Name)).ToArray());
-
         Assert.NotEmpty(Library);
         Problems.None(Library.SelectMany(component =>
         {
             var page = Stories.All.SingleOrDefault(story => story.Components.Contains(component));
-            return Missing(component, page, page == null ? [] : examples[page]);
+            return Missing(component, page, page == null ? [] : Drawn(page.Name).Shows);
         }));
     }
 
     [Fact]
     public void AStateShowsAComponentAndSoDoesCodeThatIsOnlyRead()
     {
-        Assert.Contains("<HelpTip />", ExamplesOn(Open("HelpTip")));
-        Assert.Contains(ExamplesOn(Open("Usage")), text => text.Contains("<OnDemand Context=\"name\">", StringComparison.Ordinal));
-        Assert.DoesNotContain("<Button />", ExamplesOn(Open("Panel")));
+        Assert.Contains("<HelpTip />", Drawn("HelpTip").Shows);
+        Assert.Contains(Drawn("Usage").Shows, text => text.Contains("<OnDemand Context=\"name\">", StringComparison.Ordinal));
+        Assert.DoesNotContain("<Button />", Drawn("Panel").Shows);
     }
 
     [Theory]
@@ -69,13 +65,6 @@ public sealed class EveryComponentTests : StorybookTestBase
         Problems.None(Library.SelectMany(component => Settings.Of(component).Parameters
             .Where(setting => OneNameOneType.TryGetValue(setting.Name, out var type) && setting.Type.TrimEnd('?') != type)
             .Select(setting => $"{Settings.NameOf(component)}.{setting.Name} is {setting.Type}, and everywhere else it's {OneNameOneType[setting.Name]}")));
-    }
-
-    private static IEnumerable<string> ExamplesOn(IRenderedFragment page)
-    {
-        return page.FindComponents<Example>().Select(example => ExampleFile.TextOf(example.Instance.Of))
-            .Concat(page.FindComponents<Snippet>().Select(snippet => ExampleFile.TextOf(snippet.Instance.Of)))
-            .Concat(page.FindComponents<State>().SelectMany(state => state.FindComponents<ComponentBase>()).Select(drawn => $"<{Settings.NameOf(drawn.Instance.GetType())} />"));
     }
 
     private static IEnumerable<string> Missing(Type component, Story? page, IReadOnlyList<string> examples)
