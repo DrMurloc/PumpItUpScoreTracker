@@ -136,17 +136,31 @@ public sealed class EFDrawRepositoryTests : IAsyncLifetime
         var kept = await Keep(draw);
         var somebodyElses = await _draws.Keep(Guid.NewGuid(), others, null, null, null, default);
 
-        await _draws.Mark(kept.Id, new Dictionary<Guid, DrawCardState>
+        Assert.True(await _draws.Mark(kept.Id, new Dictionary<Guid, DrawCardState>
         {
             [draw.Cards[0].Id] = DrawCardState.Protected, [draw.Cards[1].Id] = DrawCardState.Cleared,
             [others.Cards[0].Id] = DrawCardState.Vetoed
-        }, default);
+        }, default));
 
         Assert.Equal([DrawCardState.Protected, DrawCardState.Cleared, DrawCardState.None],
             (await _draws.GetDraw(kept.Id, default))!.Cards.Select(card => card.State));
         Assert.Equal(DrawCardState.None, (await _draws.GetDraw(somebodyElses.Id, default))!.Cards[0].State);
         Assert.Equal((kept.Slug, _player, null), await _draws.GetOwner(kept.Id, default) is { } owner
             ? (owner.Slug, owner.UserId, owner.TournamentId) : default);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
+    public async Task AMarkOnCardsThatAnotherDeviceHasReplacedFindsNone()
+    {
+        var (first, second) = (ADraw(3), ADraw(2));
+        var kept = await Keep(first);
+        await Keep(second);
+        var before = (await _draws.GetDraw(kept.Id, default))!;
+
+        Assert.False(await _draws.Mark(kept.Id, new Dictionary<Guid, DrawCardState> { [first.Cards[0].Id] = DrawCardState.Vetoed }, default));
+        Assert.Equal(before.Cards, (await _draws.GetDraw(kept.Id, default))!.Cards);
+        Assert.True(await _draws.Mark(kept.Id, new Dictionary<Guid, DrawCardState> { [second.Cards[0].Id] = DrawCardState.None }, default));
     }
 
     [Fact]

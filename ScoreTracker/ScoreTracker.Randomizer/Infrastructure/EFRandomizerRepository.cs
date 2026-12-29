@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -109,14 +110,57 @@ namespace ScoreTracker.Randomizer.Infrastructure
             await database.SaveChangesAsync(cancellationToken);
         }
 
+        public Task AddTournamentPreset(Guid tournamentId, Name name, MixEnum mix, DrawPlan? plan,
+            CancellationToken cancellationToken)
+        {
+            return InTurn(tournamentId, (all, presets) =>
+            {
+                if (Named(presets, name) != null) return false;
+
+                MakeSureThereIsRoom(presets);
+                all.Add(APreset(tournamentId, name, mix, plan == null ? PlanJson.OfANameThatWaits : PlanJson.Write(plan)));
+                return true;
+            }, cancellationToken);
+        }
+
+        public Task<bool> SaveTournamentPreset(Guid tournamentId, Name name, DrawPlan plan, MixEnum mix,
+            CancellationToken cancellationToken)
+        {
+            return InTurn(tournamentId, (all, presets) =>
+            {
+                if (Named(presets, name) is not { } there)
+                {
+                    MakeSureThereIsRoom(presets);
+                    all.Add(APreset(tournamentId, name, mix, PlanJson.Write(plan)));
+                    return false;
+                }
+
+                (there.Plan, there.Mix) = (PlanJson.Write(plan), mix.ToString());
+                return true;
+            }, cancellationToken);
+        }
+
+        public Task<bool> RenameTournamentPreset(Guid tournamentId, Name name, Name newName,
+            CancellationToken cancellationToken)
+        {
+            return InTurn(tournamentId, (_, presets) =>
+            {
+                var preset = Named(presets, name);
+                if (Named(presets, newName) is { } other && other != preset) return false;
+
+                if (preset != null) preset.Name = newName.ToString();
+                return true;
+            }, cancellationToken);
+        }
+
         public async Task DeleteTournamentSettings(Guid tournamentId, Name settingsName,
             CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var nameString = settingsName.ToString();
-            var entities = await database.Set<TournamentRandomSettingsEntity>()
+            var entities = (await database.Set<TournamentRandomSettingsEntity>()
                 .Where(t => t.TournamentId == tournamentId && t.Name == nameString)
-                .ToArrayAsync(cancellationToken);
+                .ToArrayAsync(cancellationToken)).Where(t => settingsName == t.Name);
             database.Set<TournamentRandomSettingsEntity>().RemoveRange(entities);
             await database.SaveChangesAsync(cancellationToken);
         }
@@ -150,7 +194,7 @@ namespace ScoreTracker.Randomizer.Infrastructure
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             return (await database.Set<TournamentRandomSettingsEntity>()
-                    .Where(t => t.TournamentId == request.TournamentId)
+                    .Where(t => t.TournamentId == request.TournamentId).OrderBy(t => t.Id)
                     .ToArrayAsync(cancellationToken))
                 .Select(t => ToRecord(t.Name, t.Json, t.Mix, t.Plan));
         }
@@ -162,6 +206,41 @@ namespace ScoreTracker.Randomizer.Infrastructure
             var entity = await database.Set<UserRandomSettingsEntity>()
                 .FirstOrDefaultAsync(u => u.ShareToken == request.ShareToken, cancellationToken);
             return entity == null ? null : ToRecord(entity.Name, entity.Json, entity.Mix, entity.Plan);
+        }
+
+        private async Task<bool> InTurn(Guid tournamentId,
+            Func<DbSet<TournamentRandomSettingsEntity>, IReadOnlyList<TournamentRandomSettingsEntity>, bool> change,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+            var all = database.Set<TournamentRandomSettingsEntity>();
+            var changed = change(all, await all.FromSql($"""
+                SELECT * FROM scores.TournamentRandomSettings WITH (UPDLOCK, HOLDLOCK) WHERE TournamentId = {tournamentId}
+                """).ToArrayAsync(cancellationToken));
+            await database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return changed;
+        }
+
+        private static TournamentRandomSettingsEntity? Named(IEnumerable<TournamentRandomSettingsEntity> presets, Name name)
+        {
+            return presets.FirstOrDefault(preset => name == preset.Name);
+        }
+
+        private static void MakeSureThereIsRoom(IReadOnlyCollection<TournamentRandomSettingsEntity> presets)
+        {
+            if (presets.Count >= SavedRandomizerSettings.MostOfATournament)
+                throw new RandomizerException(
+                    $"A tournament has {SavedRandomizerSettings.MostOfATournament} presets at most.");
+        }
+
+        private static TournamentRandomSettingsEntity APreset(Guid tournamentId, Name name, MixEnum mix, string plan)
+        {
+            return new TournamentRandomSettingsEntity
+            {
+                TournamentId = tournamentId, Name = name.ToString(), Mix = mix.ToString(), Plan = plan
+            };
         }
 
         private static async Task<IReadOnlyList<UserRandomSettingsEntity>> Named(ChartAttemptDbContext database,
@@ -178,10 +257,13 @@ namespace ScoreTracker.Randomizer.Infrastructure
         {
             if ((await Named(database, userId, name, cancellationToken)).FirstOrDefault(preset => IsOn(preset, mix)) is
                 { } there) return (there, true);
+            if (await database.Set<UserRandomSettingsEntity>().CountAsync(preset => preset.UserId == userId,
+                    cancellationToken) >= SavedRandomizerSettings.MostOfAPlayer)
+                throw new RandomizerException($"A player has {SavedRandomizerSettings.MostOfAPlayer} presets at most.");
 
-            var preset = new UserRandomSettingsEntity { UserId = userId, Name = name.ToString(), Mix = mix.ToString() };
-            database.Set<UserRandomSettingsEntity>().Add(preset);
-            return (preset, false);
+            var added = new UserRandomSettingsEntity { UserId = userId, Name = name.ToString(), Mix = mix.ToString() };
+            database.Set<UserRandomSettingsEntity>().Add(added);
+            return (added, false);
         }
 
         private static bool IsOn(UserRandomSettingsEntity preset, MixEnum mix)

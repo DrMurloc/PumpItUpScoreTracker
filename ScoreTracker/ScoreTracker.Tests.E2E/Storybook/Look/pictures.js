@@ -25,7 +25,7 @@ Object.assign(window.look, (() => {
     for (const picture of pictures) picture.loading = 'eager';
     while (!pictures.every(picture => picture.complete && picture.naturalWidth)) await frames(1);
     await document.fonts.ready;
-    await frames(1);
+    await frames(3);
     const parts = all('main *').filter(part => !part.closest(NOT_A_PART)).map(part => [part, placeOf(part)]);
 
     const drawn = pictures.filter(picture => shown(picture) || shown(partOf(picture)));

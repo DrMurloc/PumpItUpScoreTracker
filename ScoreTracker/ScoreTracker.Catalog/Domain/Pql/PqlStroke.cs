@@ -23,9 +23,7 @@ internal sealed class PqlStroke(PqlContext context)
         if (read.Tree == null) return by;
         var top = PqlTree.BetweenTheOuterAnds(read.Tree);
         var mine = top.Where(part => PqlLevels.IsAboutLevels(part, context.Mix, _nobody)).ToArray();
-        var asksElsewhere = top.Except(mine).SelectMany(PqlTree.ConditionsOf)
-            .Any(condition => condition.Field == PqlFields.Level);
-        if (mine.Length == 0 || asksElsewhere)
+        if (mine.Length == 0)
             return by == "" ? text.Trim() : $"{by} and {InFront(read.Kept)}";
 
         text = PqlPhrases.CutAll(context, text, mine.Skip(1).Select(part => part.Place));

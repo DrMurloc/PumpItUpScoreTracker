@@ -48,13 +48,15 @@ preset MUST keep what the table says.
 "Save as preset" in the page's menu MUST ask for a name, and Save MUST keep the plan that's on the page under it, on
 the mix in view. The name MUST be proposed from what the draw asks for when it has one bucket, such as "S20–S22, Not
 passed", and be empty when it has several. Saving under the name of a preset the player has on that mix MUST replace
-that preset's plan. A preset MUST NOT be renamed.
+that preset's plan. A preset MUST NOT be renamed. A player MUST have at most 100 presets, those on all mixes counted:
+one more MUST be refused, in English whatever the page's language, and every preset they have stays as it is.
 
 | The name | Then the page says |
 |---|---|
 | blank | "Give it a name.", and nothing is saved |
 | new | "Saved as preset: {0}" |
-| a preset the player has on the mix in view | "The preset {0} is this draw now" |
+| a preset the player has on the mix in view | "The preset {0} is this draw now", also with 100 presets |
+| new, and the player has 100 presets | "A player has 100 presets at most.", and nothing is saved |
 
 #### Scenario: saving over an existing name
 - **GIVEN** PlayerTwo's preset "Finals" draws from D24 to D26, and their page asks for D25 to D27 now
@@ -167,6 +169,7 @@ change it, and sharing it MUST make a link of its own.
 |---|---|
 | no preset with that name on the shared one's mix | a new one with the shared name, plan and mix |
 | one with that name there, ignoring letter case | that preset now holds the shared plan; a link it was shared through shows it |
+| 100 presets, and none with that name there | refused as PRESET-002 says; the page stays |
 
 #### Scenario: a fellow organizer's pool
 - **GIVEN** PlayerNine has no preset named "Bracket Warmup" and opens PlayerEight's link to it

@@ -16,6 +16,7 @@ using ScoreTracker.Randomizer.Contracts.Events;
 using ScoreTracker.Randomizer.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.Randomizer;
 using ScoreTracker.Web.Services.UiNotifications;
 using Xunit;
@@ -38,6 +39,37 @@ public abstract class TournamentTestBase : RandomizerTestBase
         Answer<GetTournamentDrawsQuery, IEnumerable<DrawDto>>((_, _) => Read(_kept.Values.ToArray().AsEnumerable()));
         Answer<GetDrawBySlugQuery, DrawDto?>((asked, _) => Read(_kept.GetValueOrDefault(asked.Slug)));
         Answer<GetTournamentRandomSettingsQuery, IEnumerable<SavedRandomizerSettings>>((_, _) => Task.FromResult(Rounds.ToArray().AsEnumerable()));
+        Answer<GetTournamentDiscordChannelQuery, ulong?>((_, _) => Task.FromResult(Channel));
+        Does<AddTournamentPresetCommand>(async asked =>
+        {
+            Sent.Add(asked);
+            await ArriveAsync();
+            if (RoundAt(asked.Name) < 0) Rounds.Add(new SavedRandomizerSettings(asked.Name, new RandomSettings(), asked.Mix, asked.Plan));
+        });
+        Answer<SaveTournamentPresetCommand, bool>(async (asked, _) =>
+        {
+            Sent.Add(asked);
+            await ArriveAsync();
+            var at = RoundAt(asked.Name);
+            if (at < 0) Rounds.Add(new SavedRandomizerSettings(asked.Name, new RandomSettings(), asked.Mix, asked.Plan));
+            else Rounds[at] = Rounds[at] with { Mix = asked.Mix, Plan = asked.Plan };
+            return at >= 0;
+        });
+        Answer<RenameTournamentPresetCommand, bool>(async (asked, _) =>
+        {
+            Sent.Add(asked);
+            await ArriveAsync();
+            var (at, other) = (RoundAt(asked.Name), RoundAt(asked.NewName));
+            if (other >= 0 && other != at) return false;
+            Rounds[at] = Rounds[at] with { SettingsName = asked.NewName };
+            return true;
+        });
+        Does<DeleteTournamentRandomSettingsCommand>(async asked =>
+        {
+            Sent.Add(asked);
+            await ArriveAsync();
+            Rounds.RemoveAt(RoundAt(asked.SettingsName));
+        });
         Answer<GetTournamentRolesQuery, IEnumerable<UserTournamentRole>>((_, _) => Task.FromResult(_role is { } role ? [new UserTournamentRole(Tournament, Owner.Id, role)] : Enumerable.Empty<UserTournamentRole>()));
         Answer<GetChartsQuery, IEnumerable<Chart>>((asked, _) => Task.FromResult(Charts.Answer(new FindChartsQuery(asked.Mix, "", null)).Charts!.Where(chart => asked.ChartIds!.Contains(chart.Id))));
         Answer<DrawMatchCommand, DrawDto>(async (asked, cancelled) =>
@@ -55,10 +87,14 @@ public abstract class TournamentTestBase : RandomizerTestBase
             await TellAsync(match);
             return match;
         });
-        Does<MarkCardsCommand>(asked => ChangeAsync(asked, asked.DrawId, match => match with
+        Answer<MarkCardsCommand, bool>(async (asked, _) =>
         {
-            Cards = match.Cards.Select(card => asked.Marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray(), UpdatedAt = Clock.Now
-        }));
+            await ChangeAsync(asked, asked.DrawId, match => match with
+            {
+                Cards = match.Cards.Select(card => asked.Marks.TryGetValue(card.PullId, out var state) ? card with { State = state } : card).ToArray(), UpdatedAt = Clock.Now
+            });
+            return true;
+        });
         Does<KeepMatchCommand>(asked => ChangeAsync(asked, asked.DrawId, match =>
         {
             var marks = match.Cards.ToDictionary(card => card.PullId, card => card.State);
@@ -78,6 +114,8 @@ public abstract class TournamentTestBase : RandomizerTestBase
     protected Guid Tournament { get; } = Guid.NewGuid();
 
     protected List<SavedRandomizerSettings> Rounds { get; } = [];
+
+    protected ulong? Channel { get; set; }
 
     protected List<IBaseRequest> Sent { get; } = [];
 
@@ -130,8 +168,16 @@ public abstract class TournamentTestBase : RandomizerTestBase
     {
         Address($"/Tournament/{Tournament}{at}");
         var page = RenderComponent<TheTournament>(p => p.Add(t => t.TournamentId, Tournament).Add(t => t.Name, "Bumble Bee Brawl"));
-        page.WaitForState(() => page.FindAll(".rz-tour > .piu-page .piu-loading").Count == 0);
+        page.WaitForState(() => page.FindAll(".rz-tour > .piu-page > .in > .piu-loading").Count == 0);
         return page;
+    }
+
+    protected string TitleOf(IRenderedFragment page) => page.FindComponent<Microsoft.AspNetCore.Components.Web.PageTitle>().Instance.ChildContent is { } title ? Render(title).Markup : "";
+
+    protected string OpenedAt(IRenderedFragment page)
+    {
+        page.WaitForAssertion(() => Assert.NotEmpty(JSInterop.Invocations["open"]));
+        return (string)JSInterop.Invocations["open"].Last().Arguments[2]!;
     }
 
     protected static string At(DrawDto match) => $"/Match/{match.Slug}";
@@ -183,6 +229,8 @@ public abstract class TournamentTestBase : RandomizerTestBase
     protected static SavedRandomizerSettings ARound(string name, string filter, int cards, MixEnum mix = MixEnum.Phoenix2) =>
         new(name, new RandomSettings(), mix, DrawPlan.From([DrawBucket.From(1, cards, filter)]));
 
+    private int RoundAt(Name name) => Rounds.FindIndex(round => round.SettingsName == name);
+
     private async Task<T> Read<T>(T kept)
     {
         Reads++;
@@ -219,7 +267,7 @@ public abstract class TournamentTestBase : RandomizerTestBase
 
     private Task TellAsync(DrawDto match) => new DrawUpdatedUiBridge(Services.GetRequiredService<IUiNotificationHub>()).Handle(new DrawUpdatedEvent(match.Id, match.Slug, match.TournamentId), CancellationToken.None);
 
-    private void Does<TCommand>(Func<TCommand, Task> handle) where TCommand : IRequest =>
+    protected void Does<TCommand>(Func<TCommand, Task> handle) where TCommand : IRequest =>
         Mediator.Setup(m => m.Send(It.IsAny<TCommand>(), It.IsAny<CancellationToken>())).Returns((IRequest asked, CancellationToken _) => handle((TCommand)asked));
 
     private static DrawCardDto[] CardsOf(OpenDraw draw) => draw.Cards.Select((card, i) => new DrawCardDto(card.Id, card.ChartId, i + 1, card.State, card.Bucket, card.IsKept)).ToArray();

@@ -1,3 +1,4 @@
+@using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Randomizer.Contracts.Commands
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
@@ -68,14 +69,22 @@
     {
         if (_isSaving) return;
         _isSaving = true;
-        if (await Mediator.Send(new CopyPresetCommand(LinkId)))
+        try
         {
-            Toasts.Say(L["{0} Saved!", _preset!.SettingsName.ToString()]);
-            Nav.NavigateTo(DrawLink.Page);
+            if (await Mediator.Send(new CopyPresetCommand(LinkId)))
+            {
+                Toasts.Say(L["{0} Saved!", _preset!.SettingsName.ToString()]);
+                Nav.NavigateTo(DrawLink.Page);
+            }
+            else
+            {
+                _isMissing = true;
+            }
         }
-        else
+        catch (RandomizerException refusal)
         {
-            _isMissing = true;
+            Toasts.Fail(refusal.Message);
+            _isSaving = false;
         }
     }
 }

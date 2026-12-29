@@ -15,6 +15,9 @@ namespace ScoreTracker.Randomizer.Infrastructure
 
         private sealed record KeptOdds(string Side, int Level, int Parts);
 
+        public static readonly string OfANameThatWaits =
+            JsonSerializer.Serialize(new Kept([], nameof(DrawOrder.Shuffled), true, false));
+
         public static string Write(DrawPlan plan)
         {
             return JsonSerializer.Serialize(new Kept(plan.Buckets.Select(bucket => new KeptBucket(bucket.Number,

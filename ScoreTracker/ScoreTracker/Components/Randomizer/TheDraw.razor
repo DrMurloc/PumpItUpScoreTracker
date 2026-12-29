@@ -74,27 +74,30 @@
                     @if (spot is { Card: { } card, Chart: { } chart })
                     {
                         <DrawnChart @key="card.Id" Chart="chart" Mix="Mix" Density="Density" Number="at + 1" Note="@_words.FactsOf(chart.Song)" Stays="@(card.IsPicked ? CardStay.Picked : card.IsKept ? CardStay.Kept : CardStay.No)" SteppedBack="Now.Next.StepsBack(card.Id)" Turns="@(_turns.TryGetValue(card.Id, out var turn) ? turn : null)"
-                                    Opens="@MenuOf(card.Id)" OnMenu="() => _asked = card.Id" OnOpen="Show" data-card="@card.Id" data-in="@card.Bucket" />
+                                    Opens="@(IsATry ? null : MenuOf(card.Id))" OnMenu="() => _asked = card.Id" OnOpen="Show" data-card="@card.Id" data-in="@card.Bucket" />
                     }
                     else if (spot.Down is { } down)
                     {
                         <DrawnChart @key="down" Mix="Mix" Density="Density" Number="at + 1" OnPress="() => TurnOverAsync(down)" data-in="@down.Bucket" />
                     }
                 }
-                <li class="rz-more" @key="@("more")">
-                    @if (Now.Next.Buckets.Any(bucket => bucket is { Missing: 0, Mistake: null, Charts: > 0 }))
-                    {
-                        @if (Several)
+                @if (!IsATry)
+                {
+                    <li class="rz-more" @key="@("more")">
+                        @if (Now.Next.Buckets.Any(bucket => bucket is { Missing: 0, Mistake: null, Charts: > 0 }))
                         {
-                            <button type="button" popovertarget="rz-from" aria-expanded="false"><Icon Name="IconName.Add" /><span>@L["One more"]</span></button>
+                            @if (Several)
+                            {
+                                <button type="button" popovertarget="rz-from" aria-expanded="false"><Icon Name="IconName.Add" /><span>@L["One more"]</span></button>
+                            }
+                            else
+                            {
+                                <button type="button" @onclick="() => OneMoreAsync(number)"><Icon Name="IconName.Add" /><span>@L["One more"]</span></button>
+                            }
                         }
-                        else
-                        {
-                            <button type="button" @onclick="() => OneMoreAsync(number)"><Icon Name="IconName.Add" /><span>@L["One more"]</span></button>
-                        }
-                    }
-                    <button type="button" commandfor="@AddAChart.Name" command="show-modal"><Icon Name="IconName.Add" /><span>@L["Add a chart"]</span></button>
-                </li>
+                        <button type="button" commandfor="@AddAChart.Name" command="show-modal"><Icon Name="IconName.Add" /><span>@L["Add a chart"]</span></button>
+                    </li>
+                }
             </ol>
         </div>
         @if (Several)
@@ -176,6 +179,8 @@
 
     [Parameter] public bool IsMade { get; set; }
 
+    [Parameter] public bool IsATry { get; set; }
+
     [Parameter] public DrawSteps? Steps { get; set; }
 
     [Parameter] public EventCallback<LyingDraw> OnChanged { get; set; }
@@ -229,7 +234,7 @@
     {
         (_opened, Now, _words, _steps) = (Opens, Opens.Draw, Opens.Words, Steps ?? _steps);
         _isNew = Now.Suggested.Count > 0;
-        _map = _rest = _isNew ? Map.AtHand : Map.Folded;
+        _map = _rest = _isNew || IsATry ? Map.AtHand : Map.Folded;
         _filterAtStart = Board.Filter;
         if (Now.IsSettled) _steps.Note(Now);
         _told = Now.AsItWasDealt();
@@ -400,12 +405,12 @@
         return draw.Plan.Equals(_told.Plan) && draw.Cards.SequenceEqual(_told.Cards) ? Task.CompletedTask : TellWhatLiesThereAsync();
     }
 
-    private void Remember(string series = "")
+    private void Remember(string series = "", LyingDraw? was = null)
     {
         CloseMessage();
         DropOffer();
         _isNew = false;
-        _steps.Remember(Now, Clock.Now, series);
+        _steps.Remember(was ?? Now, Clock.Now, series);
     }
 
     private void CloseMessage()
@@ -437,7 +442,28 @@
 
     private async Task DrawAsync()
     {
-        if (!MayDraw) return;
+        if (!MayDraw || !await IsReadAsync()) return;
+        await InTurnAsync(() =>
+        {
+            OfferToAll();
+            return DealAsync();
+        });
+    }
+
+    public async Task<DrawPlan?> WhatItAsksAsync()
+    {
+        if (!await IsReadAsync())
+        {
+            StateHasChanged();
+            return null;
+        }
+
+        await InTurnAsync(() => Task.CompletedTask);
+        return Now.Draw.Plan;
+    }
+
+    private async Task<bool> IsReadAsync()
+    {
         if (Now.Stuck is { } stuck && stuck != Board.Number)
         {
             await InTurnAsync(() =>
@@ -448,17 +474,9 @@
             await Task.Yield();
         }
 
-        if (!await _field.RunAsync())
-        {
-            _map = Map.Whole;
-            return;
-        }
-
-        await InTurnAsync(() =>
-        {
-            OfferToAll();
-            return DealAsync();
-        });
+        if (await _field.RunAsync()) return true;
+        _map = Map.Whole;
+        return false;
     }
 
     private async Task DealAsync()
@@ -517,7 +535,7 @@
             return;
         }
 
-        Remember($"{DrawSteps.Writing} {number} {reading.Also.Count}");
+        Remember($"{DrawSteps.Writing} {number} {reading.Also.Count}", Now.Writing(number, null));
         await LayAsync(WithLevelsOf(now, bucket, reading), now.Draw with { Plan = now.Draw.Plan.With(bucket.Asking(filter, reading.Named)) });
     }
 
@@ -571,7 +589,7 @@
         {
             CardSpread.OneEach => L["One card from each level"],
             CardSpread.Odds => L["The heights are the odds. Every level is as likely as the next"],
-            _ => bucket.OneEach ? L["Any level"] : L["Every chart is as likely as the next"]
+            _ => bucket.OneEach ? L["Randomizer: Any level (small)"] : L["Every chart is as likely as the next"]
         };
     });
 
@@ -698,7 +716,7 @@
         foreach (var bucket in others.Select(other => plan.Find(other.Number)).OfType<DrawBucket>())
         {
             var reading = Readings[bucket.Filter];
-            if (gone != null && reading.Also.FirstOrDefault(each => each.Filter == gone.Filter) is { } its) reading = await Readings.ReadAsync(its.Without);
+            if (gone != null && IsAmong(reading.Also, gone)) reading = await Readings.WithoutAsync(bucket.Filter, gone);
             if (fresh != null && !IsAmong(reading.Also, fresh)) reading = await Readings.WithAsync(reading.Filter, fresh.Filter);
             plan = plan.With(bucket.Asking(reading.Filter, reading.Named));
         }

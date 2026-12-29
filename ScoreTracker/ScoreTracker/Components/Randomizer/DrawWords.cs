@@ -43,7 +43,7 @@ public sealed class DrawWords(IStringLocalizer<App> words, PqlWords filters, Fil
 
     public string Asks(DrawBucket bucket)
     {
-        var asks = L["{0} from {1}", bucket.Cards, LevelsOf(bucket)].Value;
+        var asks = L["Randomizer: {0} from {1}", bucket.Cards, LevelsOf(bucket)].Value;
         return Also(bucket) is { Length: > 0 } also ? $"{asks}, {also}" : asks;
     }
 

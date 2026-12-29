@@ -222,8 +222,8 @@ onto the account on sign-in. A saved choice MUST answer from the next page load,
 on, and choices saved at the same moment MUST all be kept, on an account that had none saved included. Four are kept
 differently as well, as their own specs say: the mix, which the browser also remembers (see CURMIX-003), the language,
 which the browser remembers for a visitor who is not signed in (see LANG-005), the step chart's choices, which only
-the browser keeps (see STEPS-010), and the Chart Randomizer's density and remembered settings, which it keeps only for
-a signed-in player (see RAND-005, RAND-007).
+the browser keeps (see STEPS-010), and the Chart Randomizer's density and draw, which it keeps only for a signed-in
+player (see RAND-004, RAND-007).
 
 | The viewer | Where the choice is kept |
 |---|---|

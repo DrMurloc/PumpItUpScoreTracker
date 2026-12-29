@@ -75,6 +75,7 @@ says.
 | they press Draw | the cards that were dealt take the place of the old ones in the same draw, on the mix in view, and its spectate link stays the same (see SPECTATE-001) |
 | they add, swap, keep, take out or move a card, change one of the plan's rules or take a step back | the change is kept at once |
 | they start a match, mark a card, clear vetoes or restore a chart | the change is kept at once, the match's name and who is playing with it |
+| they mark a card on one device, and another device has dealt the draw anew since | the mark is not kept, and the page says "That didn’t save."; trying again keeps the draw as it lies on the first device, with its marks |
 | they open `/ChartRandomizer` again with the draw's mix in view, on any device signed in to the account | the draw comes back with its cards, their order and their marks |
 | they open it with another mix in view, or at an address that holds somebody else's draw | their own stays as it is until they change what lies there, which is their draw from then on |
 | they copy the link to what lies there, and it isn't kept yet (see RAND-019) | it's their draw now, so that the link shows it |
@@ -151,16 +152,16 @@ condition that's new in one bucket, or gone from it, MUST be offered to all the 
 
 ### Requirement: RAND-022 Draw says what it will do, and does just that
 Draw MUST deal as DRAWPLAN-010 says, and its button MUST say so before, as the table does. A card whose bucket asks
-for something else by now MUST step back: it stays in sight, dimmed, until the next Draw (see GAMELIB-034). Cards that
-are still to come, because a number was raised, MUST lie face down in the line, and a press on one MUST deal it there.
-While a filter can't be read (see PQL-011), Draw MUST deal nothing and MUST bring that filter up with what's wrong in
-it.
+for something else by now MUST step back: it stays in sight, dimmed, until the next Draw (see GAMELIB-034), and goes
+out of sight while no chart fits its bucket. Cards that are still to come, because a number was raised, MUST lie face
+down in the line, and a press on one MUST deal it there. While a filter can't be read (see PQL-011), Draw MUST deal
+nothing and MUST bring that filter up with what's wrong in it.
 
 | What Draw would deal | Its button |
 |---|---|
 | cards of one bucket that was changed | "Draw 3 from S20–S22", or "Draw 3" where there's no room for the levels |
-| cards of several, or, when none was changed, the whole draw anew | "Draw 7" |
-| nothing, because no chart fits | "Nothing to draw", and it can't be pressed |
+| cards of several, or, when none was changed or none that was has a chart left, the whole draw anew | "Draw 7" |
+| nothing, because no chart fits or every card stays (see DRAWPLAN-009) | "Nothing to draw", and it can't be pressed |
 
 #### Scenario: one bucket of two was changed
 - **GIVEN** PlayerSeven's draw holds 2 cards from D20 to D22 and 4 from S18 to S22
@@ -180,9 +181,19 @@ it.
 - **AND** the second bucket's filter comes up, and says that `songType` has no `'Remixx'`
 
 ### Requirement: RAND-023 Too few charts, and what would help
-When a bucket has fewer charts than cards, the page MUST say so beside it - "Only 2 charts fit.", "No chart fits all
-of this.", "No chart fits at S26." - and MUST offer what would help, each change with the number of charts it would
-leave: the changes that would be enough, or, where none would, those that get closer.
+When a bucket has fewer charts to deal than cards, the page MUST say so beside it, with the first line of the first
+table that applies, and MUST offer what the second table says would help, each change with the number of charts it
+would leave: the changes that would be enough, or, where none would, those that get closer. Where several buckets have
+too few, the page MUST offer that for the first three of them, and in a long filter it MUST try the first eight
+conditions beside the levels.
+
+| What's missing | The page says |
+|---|---|
+| any chart at all | "No chart fits all of this."; "No chart has this level." for a filter that asks for levels alone |
+| with 1 each, a chart at a level | "No chart fits at S26." |
+| with 1 each, a chart at a level that isn't in the draw yet | "Every chart at S26 is in this draw already." |
+| charts for all the cards | "Only 2 charts fit." |
+| charts that aren't in the draw yet | "The other charts that fit are in this draw already." |
 
 | Offered | When |
 |---|---|
@@ -222,11 +233,12 @@ open the chart's details (see DETAILS-001).
 - **THEN** Murdoch vs Otada is the first card, and the other two follow in their order
 
 ### Requirement: RAND-025 The last place has One more and Add a chart
-Behind the last card the page MUST offer One more, while some bucket has a chart left, and Add a chart. One more MUST
-deal one card more (see DRAWPLAN-011), and with several buckets MUST first ask from which. Add a chart MUST open a
-search for a song by its name, which lists the mix's newest songs before anything is typed, and MUST offer every level
-the song has: a press on one adds that chart to the draw, marked "Picked", and a chart that's in the draw already
-can't be pressed.
+Behind the last card the page MUST offer One more, while some bucket has as many charts to deal as cards, and Add a
+chart. One more MUST deal one card more (see DRAWPLAN-011), and with several buckets MUST first ask from which; where
+that one has no other chart it MUST say "No other chart fits here.", and where it deals 30 cards already "30 cards are
+the most a bucket holds.". Add a chart MUST open a search for a song by its name, which lists the mix's newest songs
+before anything is typed, and MUST offer every level the song has: a press on one adds that chart to the draw, marked
+"Picked", and a chart that's in the draw already can't be pressed.
 
 #### Scenario: a chart by hand
 - **GIVEN** PlayerNine's draw holds three cards, none of them Gargoyle's
@@ -268,11 +280,12 @@ draws.
 The page's menu MUST offer the two copies in the table. A visitor's link MUST bring its draw's mix into view, as a
 pick from the mix pill does (see CURMIX-003), and MUST open that draw for whoever follows it. A chart in it that the
 mix doesn't have MUST be left out, and an address with a plan that can't be read MUST open the page as if it held
-none.
+none. Once a signed-in player has changed a draw they came to by a link, the address MUST be the page's own again, and
+one Back in the browser MUST lead off the page.
 
 | Item | What it copies | Then it says |
 |---|---|---|
-| "Copy a link to this draw", signed in | the spectate link of the player's draw (see SPECTATE-001) | "Link copied" |
+| "Copy a link to this draw", signed in | the spectate link of the player's draw (see SPECTATE-001); one that isn't kept yet is kept first (see RAND-004) | "Link copied" |
 | "Copy a link to this draw", not signed in | a link that holds the draw itself: its mix, its plan, and its cards in their order, with the ones that are kept or picked | "Link copied" |
 | "Copy the cards" | a line for each card, in the order of play: its number, its song and its level; a vetoed one between `~~` | "Cards copied" |
 
@@ -286,6 +299,16 @@ none.
 - **WHEN** a friend with Phoenix 2 in view opens that link
 - **THEN** the same four cards lie on their page, in the same order
 - **AND** Rise is their mix in view now
+
+#### Scenario: one page beside another
+- **GIVEN** PlayerTen has no draw yet and has `/ChartRandomizer` open twice, and has drawn on the first page
+- **WHEN** they press "Copy a link to this draw" on the second
+- **THEN** the link opens their draw, with the cards of the second page
+
+#### Scenario: Back after a friend's draw
+- **GIVEN** PlayerTen followed a friend's link from another page and added a chart to the draw
+- **WHEN** they close Add a chart and press Back in their browser once
+- **THEN** they are on the page they came from
 
 ### Requirement: RAND-029 A second press does nothing to what has just appeared
 For half a second after something new has come under a finger - a window, a question, another bar, other cards - a
@@ -323,12 +346,13 @@ signs are those of every drawn chart (see GAMELIB-033).
 ### Requirement: RAND-007 Compact and Table
 The page MUST show the cards in one of two sizes, Compact unless the player has chosen Table. A signed-in player's
 choice MUST be remembered for the page (`Density__ChartRandomizer`), and a Comfortable one from before MUST count as
-Compact; a visitor's MUST NOT be remembered. The draw and its match MUST be shown in the same size.
+Compact; a visitor's MUST NOT be remembered. The draw and its match MUST be shown in the same size; the page behind a
+spectate link and a tournament's page always show pictures (see SPECTATE-004, TDRAW-019).
 
 | Size | How a card looks |
 |---|---|
-| Compact | its picture with its level and its song's name on it, no number, as large as the whole draw fits the screen |
-| Table | a row with its number in the order of play, its picture, its level, its song's name, its BPM and its length |
+| Compact | its picture with its level and its song's name on it, no number, as large as the whole draw fits the screen; below a smallest size the pictures don't shrink any more, and the page scrolls |
+| Table | a row with its number in the order of play, its picture, its level and its song's name, and in the draw, not in a match, its BPM and its length |
 
 #### Scenario: twelve cards on a desktop
 - **GIVEN** PlayerSeven's draw holds three cards on a screen of 1280 by 820 pixels
@@ -342,8 +366,8 @@ in match mode: the match's name, or "Match", who is playing, "Protect a chart" o
 cards, and what the players need for marking them. Match mode MUST take the whole screen (see NAV-016), with nothing
 else on it but the two sizes (see RAND-007) and the way out, "Back to the draw", and MUST NOT say whose turn it is or
 how many marks are left. It MUST be a step of its own in the browser: Back leaves it, and a page that's loaded again
-is in match mode still when the draw is kept. While the match lasts (see RAND-032) the page MUST offer "Back to the
-match".
+is in match mode still when the draw is kept and the match has a name, a player or a mark; without any of them it
+opens the draw. While the match lasts (see RAND-032) the page MUST offer "Back to the match".
 
 #### Scenario: a quarterfinal
 - **GIVEN** PlayerOne has drawn seven cards on their laptop
@@ -410,17 +434,6 @@ as is how a Head TO brings helpers in with invite links (see TOURN-005).
 - **GIVEN** PlayerFifteen's Assistant role on "Example Cup" was removed while their phone had "Round 1" open
 - **WHEN** PlayerFifteen vetoes Chimera on that phone
 - **THEN** Chimera stays unmarked for everyone else watching the match
-
-### Requirement: RAND-013 Run as tournament makes a tournament from the page
-A signed-in player MUST be offered "Run as tournament" on their own randomizer, which takes a Tournament Name and
-Create, Create staying off while the name is blank. Create MUST make the tournament as TOURN-002 says, with the player
-its Head TO, and MUST open the tournament's page. A visitor who is not signed in MUST NOT be offered it.
-
-#### Scenario: starting a small bracket
-- **GIVEN** PlayerThirteen holds no tournament role
-- **WHEN** they press "Run as tournament", enter "Example Weekly", and press Create
-- **THEN** the page of "Example Weekly" opens, its header reading "Example Weekly"
-- **AND** PlayerThirteen is its Head TO
 
 ### Requirement: RAND-014 The account purge takes a player's draw and leaves the tournaments' matches
 When a player's account is purged, their draw and all its cards MUST be deleted with the rest of their randomizer

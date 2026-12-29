@@ -78,6 +78,35 @@ public sealed class TournamentRoleSagaTests
             t => t.CreateUnlistedTournament(It.IsAny<TournamentRecord>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [InlineData(TournamentRole.HeadTournamentOrganizer, false, true)]
+    [InlineData(null, true, true)]
+    [InlineData(TournamentRole.TournamentOrganizer, false, false)]
+    [InlineData(TournamentRole.Assistant, false, false)]
+    [InlineData(null, false, false)]
+    [Trait("Verifies", "TOURN-001")]
+    [Trait("Verifies", "TOURN-012")]
+    public async Task WhatManageTournamentHoldsIsTheHeadsAndTheMaintainersAlone(TournamentRole? role, bool isTheMaintainer, bool isAllowed)
+    {
+        LogIn(isTheMaintainer);
+        var tournament = Guid.NewGuid();
+        RolesAre(tournament, role is { } held ? [new UserTournamentRole(tournament, _user.Id, held)] : []);
+        Func<Task>[] all =
+        [
+            () => BuildSaga().Handle(new GetTournamentRoleInvitesQuery(tournament), CancellationToken.None),
+            () => BuildSaga().Handle(new CreateTournamentRoleInviteCommand(tournament, TournamentRole.Assistant, null), CancellationToken.None),
+            () => BuildSaga().Handle(new DeleteTournamentRoleInviteCommand(tournament, Guid.NewGuid()), CancellationToken.None),
+            () => BuildSaga().Handle(new RemoveTournamentRoleCommand(tournament, Guid.NewGuid()), CancellationToken.None),
+            () => BuildSaga().Handle(new SetTournamentDiscordChannelCommand(tournament, 42), CancellationToken.None)
+        ];
+
+        foreach (var ask in all)
+            if (isAllowed) await ask();
+            else await Assert.ThrowsAsync<NotAuthorizedException>(ask);
+
+        Assert.Equal(isAllowed ? all.Length : 0, _tournaments.Invocations.Count);
+    }
+
     [Fact]
     [Trait("Verifies", "TOURN-004")]
     public async Task HeadOrganizerRemovesAStaffMembersRole()

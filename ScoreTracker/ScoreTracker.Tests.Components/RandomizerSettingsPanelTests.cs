@@ -44,7 +44,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-005")]
     public async Task CountPresetWritesTheSettingsCount()
     {
         var settings = new RandomSettings();
@@ -56,7 +55,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-007")]
     public void TheSongTypesReadAsWords()
     {
         var cut = Render(new RandomSettings());
@@ -69,7 +67,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     [InlineData(RandomSettings.ResultsOrdering.Randomized, "Randomized")]
     [InlineData(RandomSettings.ResultsOrdering.IncreasingLevel, "Increasing Level")]
     [InlineData(RandomSettings.ResultsOrdering.DecreasingLevel, "Decreasing Level")]
-    [Trait("Verifies", "DRAWSET-017")]
     public async Task TheResultOrdersReadAsWords(RandomSettings.ResultsOrdering order, string words)
     {
         var cut = Render(new RandomSettings { Ordering = order });
@@ -106,7 +103,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-019")]
     public async Task AdvancedShowsSectionsWithoutTogglesAndNoWeightRowsInSliderMode()
     {
         var cut = Render(WithSinglesRange(15, 18));
@@ -118,7 +114,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-008")]
     public async Task OpeningTheSelectorHighlightsSliderLevelsWithoutEngagingWeightedMode()
     {
         var settings = WithSinglesRange(15, 18);
@@ -133,7 +128,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-008")]
     public async Task TogglingALevelInTheSelectorEngagesWeightedMode()
     {
         var settings = WithSinglesRange(15, 18);
@@ -150,7 +144,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-008")]
     public async Task BackToSlidersTakesTwoTapsAndSnapsToTheContiguousRange()
     {
         var settings = WithSinglesRange(15, 15);
@@ -171,7 +164,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-007")]
     public async Task SongTypeChipsLiveInBasicAndTheLastActiveTypeCannotBeRemoved()
     {
         var settings = WithSinglesRange(15, 18);
@@ -197,8 +189,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-012")]
-    [Trait("Verifies", "DRAWSET-019")]
     public void PersonalScoreFiltersAreGatedOffPhoenixScoring()
     {
         var settings = new RandomSettings { ClearStatus = false };
@@ -222,7 +212,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     [InlineData(MixEnum.RiseArcade, PhoenixLetters)]
     [InlineData(MixEnum.Phoenix2, PhoenixLetters)]
     [InlineData(MixEnum.Phoenix, PhoenixLetters)]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task ThePersonalScoreFiltersOfferTheMixsOwnLettersFromAUp(MixEnum mix, string letters)
     {
         var settings = new RandomSettings();
@@ -242,7 +231,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix2, MixEnum.Rise, "S")]
     [InlineData(MixEnum.Phoenix2, MixEnum.RiseArcade, "AA+, S")]
     [InlineData(MixEnum.Phoenix, MixEnum.Phoenix2, "AA+, S")]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task ChangingTheMixDropsTheLettersTheNewOneDoesNotHave(MixEnum from, MixEnum to, string kept)
     {
         var settings = new RandomSettings { ClearStatus = true };
@@ -258,8 +246,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-002")]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task ChangingToAMixWithLegacyScoringClearsThePersonalScoreFilters()
     {
         var settings = new RandomSettings { ClearStatus = true };
@@ -280,7 +266,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-012")]
     public async Task LoggedOutHidesPersonalScoreFiltersEntirely()
     {
         var cut = Render(new RandomSettings(), loggedIn: false);
@@ -291,7 +276,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-019")]
     public async Task AllowRepeatsLivesInAdvancedNow()
     {
         var settings = new RandomSettings();
@@ -394,7 +378,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHANNEL-014")]
     public async Task ChannelChipsWriteTheExactSetIntoTheSettingsAndTheHintSaysSo()
     {
         SeedChannels(Channel.Original, Channel.KPop, Channel.WorldMusic, Channel.Xross);
@@ -413,7 +396,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHANNEL-014")]
     public async Task AllAndClearSetAndEmptyTheChannelPicks()
     {
         SeedChannels(Channel.Original, Channel.KPop);
@@ -437,7 +419,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-014")]
     public async Task BucketAddWaitsForALevelAndWritesThePickedLevels()
     {
         var settings = WithSinglesRange(15, 18);
@@ -456,7 +437,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DRAWSET-014")]
     public async Task ABucketKeyThatIsNotABucketRendersAsARemovableRow()
     {
         var settings = WithSinglesRange(15, 18);

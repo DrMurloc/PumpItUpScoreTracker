@@ -23,7 +23,7 @@ namespace ScoreTracker.Randomizer.Domain
         Task<DrawDto> Keep(Guid userId, OpenDraw draw, string? name, string? whosPlaying, Guid? slugOfAFirstOne,
             CancellationToken cancellationToken);
 
-        Task Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks, CancellationToken cancellationToken);
+        Task<bool> Mark(Guid drawId, IReadOnlyDictionary<Guid, DrawCardState> marks, CancellationToken cancellationToken);
         Task<DrawOwner?> GetOwner(Guid drawId, CancellationToken cancellationToken);
         Task<DrawDto?> GetDraw(Guid drawId, CancellationToken cancellationToken);
         Task<DrawDto?> GetActiveDraw(Guid? userId, Guid? tournamentId, CancellationToken cancellationToken);

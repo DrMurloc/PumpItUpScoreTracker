@@ -7,7 +7,7 @@ using ScoreTracker.Web.Components.Pql;
 
 namespace ScoreTracker.Web.Components.Randomizer;
 
-public sealed record AlsoAsked(string Filter, string Without, string Words);
+public sealed record AlsoAsked(string Filter, string Words);
 
 public sealed record FilterReading(string Filter, int Count, IReadOnlySet<Folder> Levels, IReadOnlyList<FolderCount> Folders,
     IReadOnlyList<AlsoAsked> Also)
@@ -50,6 +50,11 @@ public sealed class FilterReadings(IMediator mediator, PqlWords words, MixEnum m
         return Take(await mediator.Send(new GetPqlHelpQuery(mix, userId, filter) { Add = more }));
     }
 
+    public async Task<FilterReading> WithoutAsync(string filter, AlsoAsked asked)
+    {
+        return await ReadAsync((await AskAsync(filter)).Conditions.First(condition => condition.Text == asked.Filter).Without);
+    }
+
     public FilterReading Take(PqlHelp help)
     {
         var levels = help.Levels.Where(level => level.IsNamed).Select(level => FolderOf(level.Level))
@@ -58,7 +63,7 @@ public sealed class FilterReadings(IMediator mediator, PqlWords words, MixEnum m
         return _read[help.Whole] = new FilterReading(help.Whole, help.Count, levels,
             _charts.Select(folder => new FolderCount(folder.Key, folder.Value, left.GetValueOrDefault(folder.Key))).ToArray(),
             help.Conditions.Where(condition => levels.Count == 0 || !condition.Means.IsAboutLevels)
-                .Select(condition => new AlsoAsked(condition.Text, condition.Without, words.InShort(condition))).ToArray());
+                .Select(condition => new AlsoAsked(condition.Text, words.InShort(condition))).ToArray());
     }
 
     public Folder FolderOf(FilterLevel level)

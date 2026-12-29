@@ -1,0 +1,76 @@
+<TheDraw @ref="_draw" Opens="Opens" Density="Density" IsMade="true" IsATry="true">
+    <Head Context="now">
+        <button type="button" class="rz-back" @onclick="OnLeave"><Icon Name="IconName.Back" /><span translate="no">@WayOut</span></button>
+        <PageHead Title="@Name" Size="LibrarySize.Small" Note="@L["The cards here are only a try."]" data-one-line>
+            <Actions>
+                <Button Kind="Kind.Primary" Busy="_isSaving" OnClick="SaveAsync">@L["Save"]</Button>
+                <Menu Label="@L["More"]">
+                    <MenuItem Icon="IconName.Edit" Opens="@Rename">@L["Rename"]</MenuItem>
+                    @now.OfTheDraw
+                </Menu>
+            </Actions>
+        </PageHead>
+        <Dialog Id="@Rename" Title="@L["Rename"]" Size="LibrarySize.Small" Open="_isRenaming" OpenChanged="Turned">
+            <ChildContent>
+                <TextField Label="@L["Name"]" Value="@_name" ValueChanged="Hear" Error="@_wrong" MaxLength="NamesOfDraws.MostLetters" OnEnter="RenameAsync" data-focus />
+            </ChildContent>
+            <Foot><Button Kind="Kind.Primary" OnClick="RenameAsync">@L["Save"]</Button></Foot>
+        </Dialog>
+    </Head>
+</TheDraw>
+
+@code {
+    public const string Rename = "rz-rename";
+
+    private TheDraw? _draw;
+    private string _name = "";
+    private string? _wrong;
+    private bool _isRenaming;
+    private bool _isSaving;
+
+    [Parameter] [EditorRequired] public string Name { get; set; } = "";
+
+    [Parameter] [EditorRequired] public OpenedDraw Opens { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string WayOut { get; set; } = "";
+
+    [Parameter] public UiDensity Density { get; set; } = UiDensity.Compact;
+
+    [Parameter] public EventCallback<DrawPlan> OnSave { get; set; }
+
+    [Parameter] [EditorRequired] public Func<string, Task<bool>> OnRename { get; set; } = null!;
+
+    [Parameter] public EventCallback OnLeave { get; set; }
+
+    public DrawPlan Plan => (_draw?.Lies ?? Opens.Draw).Draw.Plan;
+
+    protected override void OnParametersSet()
+    {
+        if (!_isRenaming) (_name, _wrong) = (Name, null);
+    }
+
+    private void Turned(bool isOpen)
+    {
+        _isRenaming = isOpen;
+        if (!isOpen) (_name, _wrong) = (Name, null);
+    }
+
+    private void Hear(string name) => (_name, _wrong) = (name, null);
+
+    private async Task SaveAsync()
+    {
+        if (_isSaving) return;
+        _isSaving = true;
+        if (await _draw!.WhatItAsksAsync() is { } plan) await OnSave.InvokeAsync(plan);
+        _isSaving = false;
+    }
+
+    private async Task RenameAsync()
+    {
+        var name = _name.Trim();
+        if (name.Length == 0) _wrong = L["Give it a name."];
+        if (!_isRenaming || name.Length is 0 or > NamesOfDraws.MostLetters) return;
+        if (await OnRename(name)) _isRenaming = false;
+        else _wrong = L["A preset with this name already exists."];
+    }
+}

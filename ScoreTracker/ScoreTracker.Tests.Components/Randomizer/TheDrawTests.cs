@@ -5,8 +5,12 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.TestHelpers;
+using ScoreTracker.Web;
+using ScoreTracker.Web.Components.Pql;
 using ScoreTracker.Web.Components.Randomizer;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 
 namespace ScoreTracker.Tests.Components.Randomizer;
 
@@ -28,6 +32,22 @@ public sealed class TheDrawTests : RandomizerTestBase
         await page.Find(".rz-offer button").ClickAsync(new MouseEventArgs());
         Assert.Equal("level between S20-S22 and passed = false", FilterOn(page));
         Assert.Equal("Draw 3", DrawSays(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-027")]
+    public async Task OneStepBackBringsTheFilterBackThatTheCardsWereDealtFrom()
+    {
+        var page = await PageOfAsync("3 level between S15-S18");
+        var cards = CardsOn(page);
+
+        await WriteAsync(page, "level between D20-D22");
+        await PressAsync(page, "Undo");
+
+        Assert.Equal(cards, CardsOn(page));
+        Assert.Equal("level between S15-S18", FilterOn(page));
+        await DrawAsync(page);
+        Assert.All(CardsOn(page), card => Assert.Contains(" S1", card));
     }
 
     [Fact]
@@ -72,6 +92,18 @@ public sealed class TheDrawTests : RandomizerTestBase
 
         Assert.Equal(["6", "6"], page.FindAll(".rz-levelbars > li > b").Select(number => number.TextContent));
         Assert.Equal(12, page.FindAll($"#{ChartsOfABucket.Name} .piu-chartrow").Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-020")]
+    public async Task ACoOpInTheListOfChartsIsShownByItsPlayers()
+    {
+        Charts.With("Song for two CoOp2");
+        var page = await PageOfAsync("1 type = CoOp");
+
+        await page.Find($"#{ChartsOfABucket.Name}").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = ChartsOfABucket.Name, Open = true });
+
+        Assert.Equal("Co-op, 2 players", page.Find(".rz-levelbars img.piu-bubble").GetAttribute("alt"));
     }
 
     [Fact]
@@ -132,6 +164,32 @@ public sealed class TheDrawTests : RandomizerTestBase
         Assert.Equal("Take “Not passed” out of all 3", page.Find(".rz-offer button").GetAttribute("aria-label"));
         await page.Find(".rz-offer button").ClickAsync(new MouseEventArgs());
         Assert.All(RowsOn(page), row => Assert.DoesNotContain("Not passed", row));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-021")]
+    public async Task AConditionThatIsGoneGoesFromTheOthersWhateverElseTheyAskFor()
+    {
+        var page = await PageOfAsync("2 level = S20 and noteCount <> 5", "2 noteCount <> 5 and level = S21 and songType = 'Arcade'", "2 level = S22");
+
+        await WriteAsync(page, "level = S20");
+        await page.Find(".rz-offer button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["2 cards from S20", "2 cards from S21, Arcade only", "2 cards from S22"], RowsOn(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-020")]
+    public async Task WhatIsKnownOfAFilterGrowsWithItsLettersAndNotWithEachOfItsConditions()
+    {
+        var filter = string.Join(" and ", Enumerable.Range(1, 40).Select(notes => $"noteCount <> {notes}"));
+        var readings = new FilterReadings(Mediator.Object, new PqlWords(Services.GetRequiredService<IStringLocalizer<App>>(), MixEnum.Phoenix2), MixEnum.Phoenix2, null);
+        await readings.OpenAsync();
+
+        var reading = await readings.ReadAsync(filter);
+
+        Assert.Equal(40, reading.Also.Count);
+        Assert.InRange(reading.Also.Sum(asked => asked.ToString().Length), filter.Length, 5 * filter.Length);
     }
 
     [Fact]

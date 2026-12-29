@@ -378,8 +378,9 @@ namespace ScoreTracker.EventCompetition.Infrastructure
             return (await (from r in database.Set<TournamentRoleEntity>()
                         join t in database.Set<TournamentEntity>() on r.TournamentId equals t.Id
                         where r.UserId == userId
+                        orderby r.Id
                         select new { t.Id, t.Name, r.Role, t.IsUnlisted })
-                    .ToArrayAsync(cancellationToken))
+                    .ToArrayAsync(cancellationToken)).DistinctBy(x => x.Id)
                 .Select(x => new TournamentRoleListing(x.Id, x.Name, Enum.Parse<TournamentRole>(x.Role),
                     x.IsUnlisted))
                 .ToArray();

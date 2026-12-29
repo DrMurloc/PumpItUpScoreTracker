@@ -231,6 +231,55 @@ public sealed class DealSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-023")]
+    public async Task WhatWouldHelpIsWorkedOutForTheFirstThreeBucketsThatLackCharts()
+    {
+        var next = await Next(new OpenDraw(MixEnum.Phoenix2,
+            Plan((2, "level = S20"), (9, "level = S18"), (9, "level = S22"), (9, "level = D18"), (9, "level = D22")), []));
+
+        Assert.Equal([0, 3, 3, 3, 3], next.Buckets.Select(bucket => bucket.Missing));
+        Assert.Equal([0, 1, 1, 1, 0], next.Buckets.Select(bucket => bucket.WouldHelp.Count));
+        Assert.Equal(6, next.Buckets[4].CardsThatWouldDo);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-023")]
+    public async Task OfALongFilterTheFirstEightConditionsAreTried()
+    {
+        var conditions = string.Join(" and ", Enumerable.Range(1, 40).Select(count => $"noteCount <> {count}"));
+        var plan = Plan(Enumerable.Range(1, 30).Select(_ => (2, $"level = S20 and {conditions} and debut = false")).ToArray());
+
+        var early = await Next(new OpenDraw(MixEnum.Phoenix2, Plan((2, $"debut = false and level = S20 and {conditions}")), []));
+        _mediator.Invocations.Clear();
+        var late = await Next(new OpenDraw(MixEnum.Phoenix2, plan, []));
+
+        Assert.Equal("debut = false", Assert.Single(early.Buckets[0].WouldHelp).Condition!.Text);
+        Assert.All(late.Buckets, bucket => Assert.Equal((2, 0), (bucket.Missing, bucket.WouldHelp.Count)));
+        Assert.InRange(_mediator.Invocations.Count, 31, 31 + 3 * 12);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DRAWPLAN-010")]
+    public async Task KeptCardsFromManyFiltersAreComparedWithEightOfThem()
+    {
+        var draw = await Deal(Plan((12, "level = S20 or level = S21")));
+        var now = DrawBucket.From(1, 12, "level in (S20, S21)");
+        draw = draw with
+        {
+            Plan = draw.Plan.With(now), Cards = draw.Cards.Select((card, i) => card with
+            {
+                IsKept = true, From = DrawBucket.From(1, 12, i == 0 ? "level in (S21, S20)" : $"level in (S20, S21) and noteCount <> {i}")
+            }).ToArray()
+        };
+        _mediator.Invocations.Clear();
+
+        var dealt = await Deal(draw);
+
+        Assert.Equal(draw.Cards, dealt.Cards);
+        Assert.InRange(_mediator.Invocations.Count, 1, 11);
+    }
+
+    [Fact]
     [Trait("Verifies", "DRAWPLAN-011")]
     public async Task ANewBucketsFirstCardLiesAnywhereAndItsNumberStays()
     {

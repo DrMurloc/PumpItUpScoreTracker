@@ -52,7 +52,7 @@ internal sealed partial class PqlHands(PqlContext context)
         }
 
         if (!char.IsWhiteSpace(plain[^1]) && plain[^1] is not (',' or ')')) return null;
-        return AListFromAComma(head, tail, was, plain) ?? Changed(Mended(head));
+        return AListFromAComma(head, tail, plain) ?? Changed(Mended(head));
     }
 
     public (PqlTake Take, bool Runs) Run(string text)
@@ -120,9 +120,9 @@ internal sealed partial class PqlHands(PqlContext context)
         return new PqlTake($"{head}'{(isInFrontOfAnother && !opensAgain ? " " : "")}{tail}", caret);
     }
 
-    private PqlTake? AListFromAComma(string head, string tail, string was, string plain)
+    private PqlTake? AListFromAComma(string head, string tail, string plain)
     {
-        var afterAComma = plain == " " && was.Length > 0 && PqlText.Plain(was[^1..]) == ",";
+        var afterAComma = plain == " " && head.Length > 1 && PqlText.Plain(head[^2..^1]) == ",";
         var hasASpace = afterAComma || EndsWithACommaAndASpace().IsMatch(plain);
         if (!hasASpace && !plain.EndsWith(',')) return null;
         var bare = head[..^(hasASpace ? 2 : 1)];

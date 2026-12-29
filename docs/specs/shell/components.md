@@ -148,11 +148,12 @@ again, and MUST NOT look empty.
 - **AND** it doesn't say that there are none
 
 ### Requirement: LIB-011 A message can be read, and undone
-A message about something that happened MUST stay for eight seconds, longer while a finger or a mouse is on it, and one
-about a failure MUST stay until it is closed. At most three MUST show at once, the oldest making room. A message MUST
-stand above an open dialog, where it can be pressed, and on a phone clear of the dialog's own buttons. Where what
+A message about something that happened MUST stay for eight seconds, longer while a finger or a mouse is on it, and
+one about a failure MUST stay until it is closed. At most three MUST show at once, the oldest making room. A message
+MUST stand above an open dialog, where it can be pressed, and on a phone clear of the dialog's own buttons. Where what
 happened can be taken back, the message MUST offer Undo, and the Tab key MUST reach it from where the reader was, also
-when the row they pressed in is gone.
+when the row they pressed in is gone. A message can carry one button of its page instead, such as Redo or Save, and a
+page can take its message away before that, once something else was done that the message no longer fits.
 
 #### Scenario: three rivals, quickly
 - **GIVEN** PlayerFour removes three rivals within five seconds
@@ -195,7 +196,9 @@ give again once it is back.
 
 ### Requirement: LIB-013 Copying never waits for the server
 A button that copies MUST copy on the press itself, also while the connection is down, and MUST say on the button that
-it did. When the browser doesn't allow it, the text MUST open under the button, already selected.
+it did. When the browser doesn't allow it, the text MUST open under the button, already selected. A link the server has
+yet to make - a new invite (see TOURN-005), or the link of a draw that isn't kept yet (see RAND-028) - MUST be copied
+once it's made, and MUST be called copied only when it was.
 
 #### Scenario: copied without a connection
 - **GIVEN** the live connection is down
