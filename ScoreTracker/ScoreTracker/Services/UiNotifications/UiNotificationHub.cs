@@ -10,20 +10,21 @@ public sealed class UiNotificationHub : IUiNotificationHub
     public IDisposable Subscribe<T>(string topic, Func<T, Task> handler)
     {
         var key = (typeof(T), topic);
+        var listener = new Listener<T>(handler);
         _subscribers.AddOrUpdate(key,
-            _ => ImmutableHashSet.Create<object>(handler),
-            (_, set) => set.Add(handler));
-        return new Subscription(() => Remove(key, handler));
+            _ => ImmutableHashSet.Create<object>(listener),
+            (_, set) => set.Add(listener));
+        return new Subscription(() => Remove(key, listener));
     }
 
     public async Task PublishAsync<T>(string topic, T message)
     {
-        if (!_subscribers.TryGetValue((typeof(T), topic), out var handlers)) return;
-        await Task.WhenAll(handlers.Select(async handler =>
+        if (!_subscribers.TryGetValue((typeof(T), topic), out var listeners)) return;
+        await Task.WhenAll(listeners.Select(async listener =>
         {
             try
             {
-                await ((Func<T, Task>)handler)(message);
+                await ((Listener<T>)listener).HearAsync(message);
             }
             catch
             {
@@ -31,9 +32,29 @@ public sealed class UiNotificationHub : IUiNotificationHub
         }));
     }
 
-    private void Remove((Type, string) key, object handler)
+    private void Remove((Type, string) key, object listener)
     {
-        _subscribers.AddOrUpdate(key, _ => ImmutableHashSet<object>.Empty, (_, set) => set.Remove(handler));
+        _subscribers.AddOrUpdate(key, _ => ImmutableHashSet<object>.Empty, (_, set) => set.Remove(listener));
+    }
+
+    private sealed class Listener<T>
+    {
+        private readonly Func<T, Task> _handler;
+        private readonly ExecutionContext _ownContext;
+
+        public Listener(Func<T, Task> handler)
+        {
+            _handler = handler;
+            _ownContext = ExecutionContext.Capture() ??
+                          throw new InvalidOperationException("A listener needs a context of its own.");
+        }
+
+        public Task HearAsync(T message)
+        {
+            var heard = Task.CompletedTask;
+            ExecutionContext.Run(_ownContext, _ => heard = _handler(message), null);
+            return heard;
+        }
     }
 
     private sealed class Subscription : IDisposable
