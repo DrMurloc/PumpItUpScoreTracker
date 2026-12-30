@@ -105,6 +105,8 @@ public sealed class LabPage : ComponentBase
             "LiveCrewMap" => Draw.Live<CrewMap>(),
             "Nights" => Draw.Part<Nights>(),
             "LiveRankings" => Draw.Part<Rankings>(),
+            "LivePlainList" => Draw.Part<PlainLists>(),
+            "LivePlainListToTheEnd" => Draw.Part<PlainLists>(("GivesWayAtItsEnd", true)),
             "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
             _ => Draw.Part<Rows>()
         }));
