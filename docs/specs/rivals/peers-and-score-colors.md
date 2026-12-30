@@ -54,7 +54,7 @@ being measured; a source with nobody in it on that mix or type MUST count nobody
 | Rivals | "Everyone on your rivals list, also those who only stand on the official boards." | every rival the player holds (see RIVAL-002), board-only rivals included (see PEERS-008) |
 | Competitive level | "Players within half a level of you." | the player's competitive peers for the chart's type (see RATING-009), on the mix's singles and doubles types only (see RATING-003) |
 | PUMBILITY peers | "Players whose PUMBILITY is at most 500 below yours or 250 above." | the player's PUMBILITY peers for the chart's type (see PMBPLAY-007), board players included, on the mix's singles and doubles types only, on a mix that plays by Phoenix 2's PUMBILITY rules, and only when the player measured is the viewer |
-| each community, under Your communities; for a player in none, "You aren't in one yet. You join your country's when you pick a country, and World when you go public." | none | the community's members other than those it has banned (see MEMBERS-009), while the player is still a member of it (see CMTY-008); of a country they are a guest of (see PLACE-005), its public members only |
+| each community, under Your communities; for a player in none, "You aren't in one yet. You join your country's when you pick a country, and World when you go public." | none | the community's members other than those it has banned (see MEMBERS-009), while the player is still a member of it (see CMTY-008); of World, and of a country they are a guest of (see PLACE-005), its public members only |
 
 #### Scenario: one player in two sources
 - **GIVEN** PlayerThree ticks Rivals and the community Night Owls, and PlayerFour is both their rival and a Night Owls member
