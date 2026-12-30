@@ -229,6 +229,10 @@ namespace ScoreTracker.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
+                    b.Property<decimal?>("SongStartsAt")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
                     b.Property<string>("VideoUrl")
                         .IsRequired()
                         .HasMaxLength(64)
