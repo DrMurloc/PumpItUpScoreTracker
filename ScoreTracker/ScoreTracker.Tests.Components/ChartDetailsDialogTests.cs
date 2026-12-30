@@ -124,6 +124,18 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("iframe.chart-details-video")));
     }
 
+    [Fact]
+    [Trait("Verifies", "DETAILS-014")]
+    public void MoreInfoLeadsToTheChartsPage()
+    {
+        var chart = SetupChart(null);
+
+        var cut = RenderDialog(chart);
+
+        cut.WaitForAssertion(() => Assert.Equal(ChartSlugs.CanonicalPath(chart), cut.FindAll("a").Single(link => link.TextContent.Trim() == "More info").GetAttribute("href")));
+        Assert.EndsWith("/anchor/", ChartSlugs.CanonicalPath(chart)[..(ChartSlugs.CanonicalPath(chart).LastIndexOf('/') + 1)]);
+    }
+
     private Chart SetupPairedChart(bool partnerInMix)
     {
         var chart = ChartSlugsTests.BuildChart(song: "Uh-Heung",

@@ -289,6 +289,7 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Single(Sent);
         Assert.Equal(6, Newest!.Cards.Count);
         Assert.Equal("Only 6 charts fit.", Said.Single());
+        Assert.True(page.Find(".rz-tour").HasAttribute("data-settles"));
     }
 
     [Fact]

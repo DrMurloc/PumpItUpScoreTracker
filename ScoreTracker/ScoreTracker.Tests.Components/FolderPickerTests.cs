@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using MudBlazor;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components;
 using Xunit;
@@ -36,6 +38,33 @@ public sealed class FolderPickerTests : ComponentTestBase
         await cut.FindAll("button.mud-icon-button")[1].ClickAsync(new MouseEventArgs());
 
         Assert.Equal((ChartTypeCategory.Double, 25), picked);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-003")]
+    public async Task ThePanelStaysOpenWhileTheTypeIsSwitchedAndTheLevelShutsIt()
+    {
+        var picked = new List<(ChartTypeCategory Category, int Level)>();
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<MudPopoverProvider>(0);
+            builder.CloseComponent();
+            builder.OpenComponent<FolderPicker>(1);
+            builder.AddAttribute(2, nameof(FolderPicker.Category), ChartTypeCategory.Double);
+            builder.AddAttribute(3, nameof(FolderPicker.Level), (int?)20);
+            builder.AddAttribute(4, nameof(FolderPicker.FolderChanged), EventCallback.Factory.Create<(ChartTypeCategory, int)>(this, picked.Add));
+            builder.CloseComponent();
+        });
+        await cut.Find(".folder-picker-anchor button").ClickAsync(new MouseEventArgs());
+
+        await cut.FindAll(".folder-picker-types button").Single(type => type.TextContent == "Singles").ClickAsync(new MouseEventArgs());
+        Assert.Empty(picked);
+        Assert.Equal("true", cut.Find(".folder-picker-anchor button").GetAttribute("aria-expanded"));
+
+        await cut.FindAll(".folder-picker-level").Single(level => level.TextContent == "18").ClickAsync(new MouseEventArgs());
+        Assert.Equal([(ChartTypeCategory.Single, 18)], picked);
+        Assert.Equal("false", cut.Find(".folder-picker-anchor button").GetAttribute("aria-expanded"));
+        Assert.Empty(cut.FindAll(".folder-picker-level"));
     }
 
     [Fact]
