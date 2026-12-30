@@ -77,13 +77,16 @@ document.addEventListener('click', e => {
     walks.set(dialog, { stays: isAtTheTabs(pane, placeOf(about, pane)), by: dialog.contains(at) ? at : null, back: at.matches(TABS) ? '.cd-about > .piu-tabs > [aria-selected=true]' : at.matches(WALKS) ? `${WALKS}:enabled` : HEADING });
 });
 
+let isLater = false;
 PIU.arrives('.cd-about', about => {
+    if (!isLater || !about.isConnected) return;
     const dialog = about.closest('dialog'), { stays = false, by, back } = walks.get(dialog) ?? {};
-    for (const pane of dialog.querySelectorAll(':scope > .body, :scope > .body > .column')) pane.scrollTop = 0;
+    for (const pane of dialog.querySelectorAll(':scope > .body, :scope > .body > .column')) { pane.style.overflowAnchor = stays ? 'none' : ''; pane.scrollTop = 0; }
     dialog.toggleAttribute('data-low', stays); keepsUp.disconnect();
     if (stays) { const pane = paneOf(about), at = placeOf(about, pane); places.set(about, at); pane.scrollTop = at; keepsUp.observe(dialog.querySelector('.cd-lead')); }
     if (by && (!by.isConnected || by.disabled)) (dialog.querySelector(back) ?? dialog.querySelector(HEADING)).focus({ preventScroll: true });
 });
+isLater = true;
 
 document.addEventListener('songpicked', e => {
     const steps = e.target.closest('dialog')?.querySelector('.cd-steps [data-stepchart]');

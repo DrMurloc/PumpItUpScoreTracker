@@ -1,3 +1,5 @@
+using static Microsoft.Playwright.Assertions;
+
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class ChartDetailsScriptTests(StorybookFixture storybook) : LabTest(storybook)
@@ -27,6 +29,93 @@ public sealed class ChartDetailsScriptTests(StorybookFixture storybook) : LabTes
         await CallAsync<object>("landAt(about, 0, 'a chart that is not among them')");
         await ExpectFocusAsync("chart-t");
     }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-023")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAPhoneAReaderAtTheTabsStaysThereWithEveryNextChartAndNeverSeesItSomewhereElse(Engine engine)
+    {
+        await OpenWalksAsync(engine);
+        await Page.EvaluateAsync("""
+            () => {
+              const body = document.querySelector('#chart > .body'); window.whereTheTabsAre = () => Math.round(document.querySelector('.cd-about').getBoundingClientRect().top - body.getBoundingClientRect().top);
+              body.scrollTop += whereTheTabsAre(); document.getElementById('stats').focus({ preventScroll: true });
+              window.seen = new Set(); const look = () => { seen.add(whereTheTabsAre()); requestAnimationFrame(look); }; look();
+            }
+            """);
+
+        for (var i = 0; i < 3; i++) await Page.Keyboard.PressAsync("j");
+        await ExpectTheChartAsync("Paradoxx");
+        Assert.Equal(new[] { 0 }, await Page.EvaluateAsync<int[]>("[...seen]"));
+        await Expect(Box("stats")).ToBeFocusedAsync();
+
+        await Page.Locator(".cd-lead").EvaluateAsync("lead => { lead.style.height = '1300px'; }");
+        await FramesAsync(5);
+        Assert.Equal(0, await Page.EvaluateAsync<int>("whereTheTabsAre()"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-023")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task FromAnywhereAboveTheTabsTheNextChartBeginsAtItsTopAndTheFocusStaysOnTheButtonsUntilTheListEnds(Engine engine)
+    {
+        await OpenWalksAsync(engine);
+        await Page.EvaluateAsync("document.querySelector('#chart > .body').scrollTop = 200");
+        var next = Page.Locator(".piu-walk[data-way=next]");
+        await next.FocusAsync();
+
+        await next.ClickAsync();
+        await ExpectTheChartAsync("Altale");
+        Assert.Equal(0, await Page.EvaluateAsync<int>("document.querySelector('#chart > .body').scrollTop"));
+        await Expect(next).ToBeFocusedAsync();
+
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectTheChartAsync("INFINITY");
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectTheChartAsync("Paradoxx");
+        await Expect(next).ToBeDisabledAsync();
+        await Expect(Page.Locator(".piu-walk[data-way=previous]")).ToBeFocusedAsync();
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task JAndKLeadOnOnlyWhenNothingIsTypedNoMenuIsOpenNoOtherKeyIsHeldAndNoQuestionStandsThere()
+    {
+        await OpenWalksAsync(Engine.Chrome);
+        await Page.EvaluateAsync("document.body.dispatchEvent(new Event('keydown', { bubbles: true }))");
+        foreach (var keys in new[] { "Control+j", "Alt+j", "Meta+j", "k" }) await Page.Keyboard.PressAsync(keys);
+        await Button("More").ClickAsync();
+        await Page.Keyboard.PressAsync("j");
+        await Page.Keyboard.PressAsync("Escape");
+        await Box("comment").Locator("input").FillAsync("a j");
+        await Page.Keyboard.PressAsync("j");
+        await Page.Locator("#chart .head .piu-h2").FocusAsync();
+        await Page.Keyboard.PressAsync("j");
+        await Expect(Button("Keep editing")).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("j");
+        await Button("Keep editing").ClickAsync();
+        await TicksAsync(2);
+        await ExpectTheChartAsync("Odin");
+        await Expect(Box("comment").Locator("input")).ToHaveValueAsync("a jj");
+
+        await Page.Locator("#chart .head .piu-h2").FocusAsync();
+        await Page.Keyboard.PressAsync("j");
+        await Button("Discard").ClickAsync();
+        await ExpectTheChartAsync("Altale");
+        await Page.Keyboard.PressAsync("k");
+        await ExpectTheChartAsync("Odin");
+    }
+
+    private async Task OpenWalksAsync(Engine engine)
+    {
+        await OpenAsync("LiveWalks", engine, phone: true);
+        await Page.EvaluateAsync("async () => { await import('/js/chart-details.js'); }");
+        await OpenDialogAsync("chart");
+    }
+
+    private Task ExpectTheChartAsync(string song) => Expect(Page.Locator("#chart .titles > .piu-h2")).ToHaveTextAsync(song);
 
     private Task<T> CallAsync<T>(string what) => Page.EvaluateAsync<T>($"async () => {{ const about = document.querySelector('.cd-about'); return (await import('/js/chart-details.js')).{what}; }}");
 }
