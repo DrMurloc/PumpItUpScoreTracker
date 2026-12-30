@@ -1,0 +1,15 @@
+<Button Icon="IconName.Edit" Opens="half-a-comment">Write a comment</Button>
+<Dialog Id="half-a-comment" Title="Odin" Eyebrow="Comments" Closes="CloseRule.AskFirst" Ask="Discard this comment?" Size="Size.Small">
+    <Lead><DifficultyBubble Chart="SampleCharts.Odin" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent>
+        <CommentBox Audience="SampleComments.Public" You="SamplePlayers.Nightjar" OnSend="words => _said = SampleComments.FromYou(words)" />
+        @if (_said != null)
+        {
+            <Comment Item="_said" />
+        }
+    </ChildContent>
+</Dialog>
+
+@code {
+    private CommentItem? _said;
+}

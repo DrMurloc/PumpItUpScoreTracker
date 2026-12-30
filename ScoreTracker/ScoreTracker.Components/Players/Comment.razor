@@ -1,0 +1,326 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Rendering
+@using Microsoft.Extensions.Logging
+@attribute [Says("One comment and the answers under it. Its page says who may do what, with the item. A link to a site nobody checked is marked, and pressed it names the site first, in the comment.")]
+@attribute [AnswersKey("Tab", "Name, place in the steps, links, Helpful, Reply, More.")]
+@attribute [AnswersKey("Escape", "Closes the menu, and says no to what it asks.")]
+@inject IStringLocalizer L
+@inject ILogger<Comment> Log
+@inject Toasts Toasts
+
+<article @attributes="More" class="piu-comment" tabindex="-1" aria-labelledby="@($"{_id}-by")" aria-current="@(CameFor == Item.Id ? "true" : null)" data-came="@((CameFor == Item.Id).When())" data-note="@Item.IsNote.When()" data-answer="@IsAnswer.When()">
+    @if (CameFor == Item.Id)
+    {
+        <i data-came-for hidden></i>
+    }
+    @if (Item.Gone != CommentGone.StillThere)
+    {
+        <PlayerFace Player="Nobody" Size="FaceSize" Hidden="true" />
+        <p class="stub" id="@($"{_id}-by")">@Stub</p>
+    }
+    else
+    {
+        @if (Item.IsNote) {@CommentBox.Lock} else {<PlayerFace Player="By" Size="FaceSize" Hidden="true" />}
+        <div class="say">
+            <header class="by" id="@($"{_id}-by")">
+                @if (Item.IsNote) {<span class="piu-hide">@L["Your note"]</span>} else {<PlayerName Player="By" Mark="Item.Mark" Face="false" Flag="false" />}
+                <Time At="Item.At" />
+                @if (Item.IsEdited) {<span class="edited">@L["(edited)"]</span>}
+                @if (Item.IsNote && HasMenu) {@Dots}
+            </header>
+            @if (_does == Doing.Edits)
+            {
+                <CommentBox For="CommentUse.Edit" Audience="Here" You="By" Value="@CommentPart.TextOf(Item.Original?.Words ?? Item.Words)" OnSend="EditAsync" OnCancel="Stop" data-focus />
+            }
+            else
+            {
+                <div @key="CommentPart.TextOf(Words)" class="words" lang="@(ReadsTheOriginal ? Item.Original!.Tag : null)">
+                    <div class="cut" tabindex="-1">@Place@foreach (var part in Words) {@Said(part)}</div>
+                    <Button Kind="Kind.Quiet" Size="Size.Small" hidden data-all data-local>@L["Read all"]</Button>
+                </div>
+                @if (Item.Original is { } original)
+                {
+                    <p class="read"><span>@(_readsTheOriginal ? L["Original"] : L["Translated from {0}", original.Language])</span> <button type="button" @onclick="() => _readsTheOriginal = !_readsTheOriginal">@(_readsTheOriginal ? L["Show translation"] : L["Show original"])</button></p>
+                }
+                else if (Item.IsQueued)
+                {
+                    <p class="read">@L["Queued for translation"]</p>
+                }
+                @if (Words.Any(IsUnchecked))
+                {
+                    <div class="leave" role="group" aria-labelledby="@($"{_id}-l")" hidden>
+                        <p id="@($"{_id}-l")">@L["This link goes to a site I don't know anything about:"]</p>
+                        <b class="to" translate="no"></b>
+                        <p>@L["Make sure you trust it before you go."]</p>
+                        <div class="piu-actions" data-end><Button Kind="Kind.Quiet" Size="Size.Small" data-stay data-local>@L["Stay here"]</Button><Button Size="Size.Small" Href="#" target="_blank" rel="@Rel" data-go>@L["Open anyway"]</Button></div>
+                    </div>
+                }
+            }
+            @if (May(CommentRights.Like) || Item.Likes > 0 || HasMenu)
+            {
+                <div class="foot" data-asks data-bare="@Item.IsNote.When()" hidden="@(_does == Doing.Edits)">
+                    @if (May(CommentRights.Like))
+                    {
+                        <Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Helpful" Count="Likes" OnClick="LikeAsync" aria-pressed="@(IsLiked ? "true" : "false")" data-like>@L["Helpful"]</Button>
+                    }
+                    else if (Item.Likes > 0)
+                    {
+                        <span class="votes">@IconArt.Draw(IconName.Helpful)<span class="piu-hide">@($"{L["Helpful"]}: ")</span>@Item.Likes.ToString("N0")</span>
+                    }
+                    @if (May(CommentRights.Answer))
+                    {
+                        <Button Kind="Kind.Quiet" Size="Size.Small" OnClick="() => _isAnswering = true" data-reply>@L["Reply"]</Button>
+                    }
+                    @if (!Item.IsNote && HasMenu) {@Dots}
+                    @if (May(CommentRights.Delete))
+                    {
+                        <ConfirmButton id="@($"{_id}-delete")" Question="@L["Delete this comment?"]" Note="@L["It stops showing. Anyone who replied keeps their reply."]" No="@L["Cancel"]" Yes="@L["Delete"]" OnConfirm="() => ActAsync(CommentDeed.Delete)" />
+                    }
+                    @if (May(CommentRights.Remove))
+                    {
+                        <ConfirmButton id="@($"{_id}-remove")" Question="@L["Remove this comment?"]" Note="@L["It stops showing, and the thread keeps its shape. The author is not told."]" No="@L["Cancel"]" Yes="@L["Remove"]" OnConfirm="() => ActAsync(CommentDeed.Remove)" />
+                    }
+                </div>
+            }
+            @if (_does == Doing.Reports)
+            {
+                <form class="report" novalidate data-focus data-only-looks @onsubmit="ReportAsync">
+                    <RadioList T="string" Label="@L["Why are you reporting this?"]" Items="Reasons" Value="_reason!" ValueChanged="reason => _reason = reason" Error="@_wrong" />
+                    <div class="piu-actions" data-end><Button Kind="Kind.Quiet" Size="Size.Small" Disabled="_isReporting" OnClick="Stop" data-cancel>@L["Cancel"]</Button><Button Size="Size.Small" Busy="_isReporting" Disabled="_reason == null" type="submit">@L["Report"]</Button></div>
+                </form>
+            }
+            else if (_does == Doing.Thanks)
+            {
+                <p class="thanks" role="status" tabindex="-1" data-takes-focus>@IconArt.Draw(IconName.Done)<span>@L["Thanks — a moderator will take a look."]</span></p>
+            }
+        </div>
+    }
+    @if (Item.Answers.Count > 0)
+    {
+        <div class="answers">
+            <CascadingValue Value="Item">
+                @foreach (var answer in Item.Answers)
+                {
+                    <Comment @key="answer.Id" Item="answer" You="You" Reasons="Reasons" CameFor="CameFor" OnAct="OnAct" OnStep="OnStep" data-new="@((answer.Id == _written.Id).When())" />
+                }
+            </CascadingValue>
+        </div>
+    }
+    @if (_isAnswering)
+    {
+        <CommentBox For="CommentUse.Answer" Audience="Here" You="You" OnSend="AnswerAsync" OnCancel="() => _isAnswering = false" data-focus />
+    }
+</article>
+
+@code {
+    private const string Rel = "noopener noreferrer nofollow ugc";
+    private const string AfterTheScheme = "://";
+
+    private static readonly PlayerCard Nobody = new("") { HasLeft = true };
+
+    private readonly string _id = $"comment-{Guid.NewGuid():N}"[..16];
+    private readonly JustWritten _written = new();
+
+    private Doing _does;
+    private bool _isAnswering;
+    private bool _readsTheOriginal;
+    private bool? _liked;
+    private string? _reason;
+    private bool _isReporting;
+    private string? _wrong;
+
+    [CascadingParameter]
+    private CommentItem? AnswerTo { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Author, words, time, votes, answers, and what the reader may do.")]
+    public CommentItem Item { get; set; } = null!;
+
+    [Parameter]
+    [Says("The reader, beside the box for an answer.")]
+    public PlayerCard? You { get; set; }
+
+    [Parameter]
+    [Says("What a comment can be reported for, in this order.")]
+    public IReadOnlyList<Choice<string>> Reasons { get; set; } = [];
+
+    [Parameter]
+    [Says("The `Id` of the comment the reader came for. This one, or an answer under it, is marked and brought into view.")]
+    public Guid? CameFor { get; set; }
+
+    [Parameter]
+    [Says("Everything the reader does here. It’s awaited. Throw a `RefusedException` when it may not be, and its words are said where it was pressed, for a vote in a Toast.")]
+    public EventCallback<CommentAct> OnAct { get; set; }
+
+    [Parameter]
+    [Says("Its place in the steps was pressed, with the second. Without it that’s only a label: for a mix without steps.")]
+    public EventCallback<decimal> OnStep { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsAnswer => AnswerTo != null;
+
+    private ArtSize FaceSize => IsAnswer ? ArtSize.Row : ArtSize.Tile;
+
+    private PlayerCard By => Item.By ?? (Item.IsNote ? You : null) ?? Nobody;
+
+    private Audience Here => new("", "") { IsNotes = Item.IsNote };
+
+    private bool ReadsTheOriginal => _readsTheOriginal && Item.Original != null;
+
+    private IReadOnlyList<CommentPart> Words => ReadsTheOriginal ? Item.Original!.Words : Item.Words;
+
+    private bool IsLiked => _liked ?? Item.IsLiked;
+
+    private int Likes => Item.Likes + (IsLiked ? 1 : 0) - (Item.IsLiked ? 1 : 0);
+
+    private bool HasMenu => (Item.May & (CommentRights.Edit | CommentRights.Delete | CommentRights.Report | CommentRights.Remove)) != 0;
+
+    private string Stub => Item.Gone switch
+    {
+        CommentGone.Removed => L["Removed by a moderator"],
+        CommentGone.WithItsAccount => L["Comment from a deleted user"],
+        _ => L["Deleted"]
+    };
+
+    protected override void OnParametersSet() => _written.Look(Item.Answers);
+
+    private bool May(CommentRights right) => Item.May.HasFlag(right);
+
+    private void Stop() => _does = Doing.Nothing;
+
+    private Task ActAsync(CommentDeed deed) => OnAct.InvokeAsync(new CommentAct(deed) { To = Item });
+
+    private async Task AnswerAsync(string text)
+    {
+        _written.Begin(Item.Answers);
+        try
+        {
+            await OnAct.InvokeAsync(new CommentAct(CommentDeed.Answer) { To = Item, Text = text });
+        }
+        finally
+        {
+            _written.End();
+        }
+
+        _isAnswering = false;
+    }
+
+    private async Task EditAsync(string text)
+    {
+        await OnAct.InvokeAsync(new CommentAct(CommentDeed.Edit) { To = Item, Text = text });
+        _readsTheOriginal = false;
+        Stop();
+    }
+
+    private async Task LikeAsync()
+    {
+        if (_liked != null) return;
+        _liked = !Item.IsLiked;
+        try
+        {
+            await ActAsync(Item.IsLiked ? CommentDeed.TakeLikeBack : CommentDeed.Like);
+        }
+        catch (RefusedException refused)
+        {
+            Toasts.Fail(refused.Message);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A vote for a comment wasn’t saved");
+            Toasts.Fail(L["That didn’t save."]);
+        }
+        finally
+        {
+            _liked = null;
+        }
+    }
+
+    private async Task ReportAsync()
+    {
+        if (_isReporting || _reason == null) return;
+        (_isReporting, _wrong) = (true, null);
+        try
+        {
+            await OnAct.InvokeAsync(new CommentAct(CommentDeed.Report) { To = Item, Reason = _reason, ReadTheOriginal = ReadsTheOriginal });
+            _does = Doing.Thanks;
+        }
+        catch (RefusedException refused)
+        {
+            _wrong = refused.Message;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A comment wasn’t reported");
+            _wrong = L["That didn’t work."];
+        }
+        finally
+        {
+            _isReporting = false;
+        }
+    }
+
+    private void StartReport() => (_does, _reason, _wrong) = (Doing.Reports, null, null);
+
+    private RenderFragment Dots => @<span class="piu-tail" hidden="@(_does == Doing.Edits)"><Menu Label="@L["More"]">
+        <Opener><IconButton Icon="IconName.More" Label="@L["More"]" ShowsName="false" Size="@(Item.IsNote ? Size.Small : Size.Medium)" /></Opener>
+        <ChildContent>
+            @if (May(CommentRights.Edit)) {<MenuItem Icon="IconName.Edit" OnClick="() => _does = Doing.Edits">@L["Edit"]</MenuItem>}
+            @if (May(CommentRights.Report)) {<MenuItem Icon="IconName.Wrong" OnClick="StartReport">@L["Report"]</MenuItem>}
+            @if (May(CommentRights.Delete)) {<MenuItem Icon="IconName.Delete" Tone="Tone.Danger" Opens="@($"{_id}-delete")">@L["Delete"]</MenuItem>}
+            @if (May(CommentRights.Remove)) {<MenuItem Icon="IconName.Visible" Tone="Tone.Danger" Opens="@($"{_id}-remove")">@L["Remove comment"]</MenuItem>}
+        </ChildContent>
+    </Menu></span>;
+
+    private RenderFragment? Place
+    {
+        get
+        {
+            if (Item.Second is not { } second) return null;
+            var time = TimeSpan.FromSeconds((double)Math.Floor(second)).ToString(@"m\:ss", CultureInfo.InvariantCulture);
+            return OnStep.HasDelegate
+                ? @<text><button type="button" class="step" aria-label="@L["At {0}, see it in the steps", time]" @onclick="() => OnStep.InvokeAsync(second)">@time</button>@(" ")</text>
+                : @<text><span class="step">@time</span>@(" ")</text>;
+        }
+    }
+
+    private RenderFragment Said(CommentPart part) => part switch
+    {
+        { Href: null } => @<text>@part.Words</text>,
+        { IsTrusted: true } => @<TextLink Href="@part.Href" NewTab="true" rel="@Rel" />,
+        _ => Marked(part)
+    };
+
+    private static bool IsUnchecked(CommentPart part) => part is { Href: not null, IsTrusted: false };
+
+    private RenderFragment Marked(CommentPart part) => builder =>
+    {
+        var host = part.Words.IndexOf(AfterTheScheme, StringComparison.Ordinal) is >= 0 and var at ? at + AfterTheScheme.Length : 0;
+        builder.OpenElement(0, "a");
+        builder.AddAttribute(1, "class", "piu-link");
+        builder.AddAttribute(2, "href", part.Href);
+        builder.AddAttribute(3, "target", "_blank");
+        builder.AddAttribute(4, "rel", Rel);
+        builder.AddAttribute(5, "aria-describedby", $"{_id}-l");
+        builder.AddAttribute(6, "data-address", "");
+        builder.AddAttribute(7, "data-unchecked", "");
+        builder.OpenElement(8, "span");
+        builder.AddAttribute(9, "class", "keep");
+        builder.AddContent(10, IconArt.Draw(IconName.Careful));
+        builder.AddContent(11, part.Words[..host]);
+        builder.CloseElement();
+        builder.AddContent(12, (RenderFragment)(address => TextLink.Break(address, part.Words[host..])));
+        builder.CloseElement();
+    };
+
+    private enum Doing
+    {
+        Nothing,
+        Edits,
+        Reports,
+        Thanks
+    }
+}

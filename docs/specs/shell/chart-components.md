@@ -83,3 +83,13 @@ what it added and what is next only what the page hands it. A broken run MUST NO
 - **GIVEN** 988,643 was the best and 991,204 is saved
 - **WHEN** the page hands over both, with a gain of 2.4 PUMBILITY
 - **THEN** both scores stand there, with +2.4 PUMBILITY
+
+### Requirement: CHARTKIT-006 A comment is never lost
+A comment MUST keep its words when it can't be sent, when the reader cancels a question and when the rules open first.
+One that is too long MUST be kept whole and say by how much, and MUST NOT be sent until it fits. Who will read it MUST
+be said beside the box.
+
+#### Scenario: it doesn't send
+- **GIVEN** PlayerThree has written a comment of 400 letters
+- **WHEN** they press Comment and it fails
+- **THEN** the words are still in the box, with the reason under them

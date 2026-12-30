@@ -95,6 +95,9 @@ public sealed class LabPage : ComponentBase
             "LiveDraws" => Draw.Live<Draws>(),
             "LiveFilms" => Draw.Live<Films>(),
             "LiveRecords" => Draw.Live<Records>(),
+            "LiveTalks" => Draw.Live<Talks>(),
+            "LiveFirstWords" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private)),
+            "LiveReport" => Draw.Live<Talks>(("FromAReport", true)),
             "Films" => Draw.Part<Films>(),
             "FilmThatPlays" => Draw.Part<ChartVideo>(("Song", SampleCharts.Odin.Song), ("Source", "https://www.youtube.com/embed/odin"), ("Plays", true)),
             _ => Draw.Part<Rows>()

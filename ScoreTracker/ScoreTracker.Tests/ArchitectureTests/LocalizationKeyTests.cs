@@ -61,6 +61,9 @@ public sealed class LocalizationKeyTests
             "ScoreTracker/ScoreTracker.Components/Charts/GoalWords.cs",
             "ScoreTracker/ScoreTracker.Components/Charts/GradeGoals.razor",
             "ScoreTracker/ScoreTracker.Components/Charts/SongLine.razor",
+            "ScoreTracker/ScoreTracker.Components/Players/Comment.razor",
+            "ScoreTracker/ScoreTracker.Components/Players/CommentBox.razor",
+            "ScoreTracker/ScoreTracker.Components/Players/CommentThread.razor",
             "ScoreTracker/ScoreTracker.Components/Scores/ResultCard.razor",
             "ScoreTracker/ScoreTracker.Components/Scores/ScoreInPlace.razor",
             "ScoreTracker/ScoreTracker/Components/ChartDetails/"

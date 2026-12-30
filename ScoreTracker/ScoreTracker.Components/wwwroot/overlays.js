@@ -10,7 +10,7 @@
   const first = new WeakMap(), wrote = new WeakSet(); let writing = null;
   const pickerOf = field => field.matches('[role=combobox]') ? field.closest('.piu-picker') : null;
   const valueOf = field => /^(checkbox|radio)$/.test(field.type) ? field.checked : pickerOf(field) ? `${pickerOf(field).dataset.pick} ${field.value}` : field.value;
-  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d), writesIn = d => writing?.closest(DIALOG) === d;
+  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d && !field.closest('[data-only-looks]')), writesIn = d => writing?.closest(DIALOG) === d;
   const rememberField = field => first.set(field, valueOf(field)), remember = d => fieldsOf(d).forEach(field => { if (!wrote.has(d) || !first.has(field)) rememberField(field); });
   const isChanged = field => first.has(field) && first.get(field) !== valueOf(field), changed = d => fieldsOf(d).filter(isChanged);
   const unsaved = d => d.matches(ASKS) && wrote.has(d) && changed(d).length > 0;

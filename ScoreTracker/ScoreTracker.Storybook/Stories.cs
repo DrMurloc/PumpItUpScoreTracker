@@ -930,6 +930,16 @@ public static class Stories
             Playground = PlaystyleTagPage.Playground,
             Picture = PlaystyleTagPage.Picture
         },
+        new("Comment", "Comment", typeof(CommentPage), GameComponents, "Players")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The talk about a chart: who it’s for, a box to write in, and the comments with their answers. A note is one only you read.",
+            OtherWords = "discussion thread reply post notes vote helpful report moderate translate language link text box composer rules chat",
+            Components = [typeof(CommentThread), typeof(Comment), typeof(CommentBox), typeof(CommentRules)],
+            Records = [typeof(CommentItem), typeof(CommentPart), typeof(CommentOriginal), typeof(Audience), typeof(CommentAct), typeof(PlayerCard), typeof(Choice<>)],
+            Picture = CommentPage.Picture,
+            PictureWidth = 420
+        },
         new("FaceField", "Face field", typeof(FaceFieldPage), GameComponents, "Lights")
         {
             Lede = "The faces of one community: the last to play in the middle, and the further out, the longer ago.",
