@@ -43,7 +43,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
             document.getElementById('blazor-error-ui').style.display = 'block';
             document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="dash-widget-error">Broke</div><p class="much-too-wide" style="min-width: 5000px">Wide</p>');
             await new Promise(requestAnimationFrame);
-            """), "the console says: Half a page", "a script failed: Error: Tripped", "/js/gone.js answered 404", "it shows the error bar", "a widget on it broke", "pixels wide on a phone of 390: <p.much-too-wide>");
+            """), "the console says: Half a page", "a script failed: Uncaught Error: Tripped", "/js/gone.js answered 404", "it shows the error bar", "a widget on it broke", "pixels wide on a phone of 390: <p.much-too-wide>");
         AssertNames(await LookAtAsync(charts, "document.querySelector('main').replaceChildren()"), "there is nothing on it");
         AssertNames(await LookAtAsync(new Visit("/{*NotFoundPath}", Who.SomebodySignedOutOnAPhone)), "it answered 404, and not 200");
         AssertNames(await LookAtAsync(new Visit("/Home", Who.SomebodySignedOutOnAPhone)), "it ended on /Login, and not on /Home");

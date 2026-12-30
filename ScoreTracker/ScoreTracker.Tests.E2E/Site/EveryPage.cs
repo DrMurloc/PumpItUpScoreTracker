@@ -17,7 +17,13 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
 
     private const string Look = """
         (() => {
-          let changed = performance.now();
+          let changed = performance.now(), asks = 0, leaves = false;
+          const errors = [], say = console.error, ask = window.fetch;
+          console.error = (...said) => { say(...said); if (!`${said[0]}`.includes('Circuit has been shut down')) errors.push(`the console says: ${said.join(' ')}`); };
+          window.fetch = (...asked) => { asks++; return ask(...asked).finally(() => { asks--; }); };
+          addEventListener('error', failed => { if (failed.message) errors.push(`a script failed: ${failed.message}`); });
+          addEventListener('unhandledrejection', failed => { errors.push(`a script failed: ${failed.reason}`); });
+          addEventListener('beforeunload', () => { leaves = true; });
           const main = () => document.querySelector('main') ?? document.body;
           const isOurs = () => location.hostname === '127.0.0.1';
           const inTheApp = () => !!document.querySelector('[data-panel=bar]');
@@ -40,9 +46,9 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
               if (!main().innerText.trim() && !main().querySelector('img, svg, canvas, input')) waits.push('there is nothing on it');
               return waits;
             },
-            rests: () => document.readyState === 'complete' && document.fonts.status === 'loaded' && !look.waitsFor().length && performance.now() - changed > 500,
+            rests: () => document.readyState === 'complete' && document.fonts.status === 'loaded' && !asks && !leaves && !look.waitsFor().length && performance.now() - changed > 500,
             wrong(phone) {
-              const wrong = look.waitsFor();
+              const wrong = [...errors, ...look.waitsFor()];
               if (look.broke()) wrong.push('it shows the error bar');
               if (document.querySelector('.dash-widget-error')) wrong.push('a widget on it broke');
               const wide = document.documentElement.scrollWidth;
@@ -56,7 +62,6 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         })();
         """;
 
-    private static readonly string[] Echoes = ["Failed to load resource", "Circuit has been shut down due to error"];
     private static readonly int SideBySide = Math.Clamp(Environment.ProcessorCount, 4, 8);
 
     private readonly MadeUpInternet _internet = new();
@@ -87,34 +92,28 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
     {
         var address = Addresses.Of(visit.Page, _site);
         var wrong = new List<string>();
-        var errors = new ConcurrentQueue<string>();
         var answers = new ConcurrentQueue<IResponse>();
         var page = await _browsers[visit.Who].NewPageAsync();
-        page.PageError += (_, error) => errors.Enqueue($"a script failed: {error}");
-        page.Console += (_, said) =>
-        {
-            if (said.Type == "error" && !Echoes.Any(said.Text.Contains)) errors.Enqueue($"the console says: {said.Text}");
-        };
         page.Response += (_, answer) => answers.Enqueue(answer);
         try
         {
             if (before != null) await before(page);
             var first = await page.GotoAsync(address);
             if (first!.Status != arrival.Status) wrong.Add($"it answered {first.Status}, and not {arrival.Status}");
-            if (arrival.At is { } elsewhere && await ArrivesAsync(page, elsewhere, patience)) errors.Clear();
+            if (arrival.At is { } elsewhere) await ArriveAsync(page, elsewhere, patience);
             if (after != null)
             {
                 await RestAsync(page, patience);
                 await after(page);
             }
 
-            wrong.AddRange(await LookAsync(page, visit.IsOnAPhone ? Phone : 0, visit.FoldsUp ? null : arrival.Known, patience));
+            wrong.AddRange(await LookAsync(page, visit.IsOnAPhone ? Phone : 0, visit.FoldsUp ? null : arrival.Known, after == null ? patience : ALittle));
             var (at, expected) = (PathOf(page.Url), arrival.At ?? PathOf(fixture.BaseUrl + address));
             if (!IsAt(at, expected)) wrong.Add($"it ended on {at}, and not on {expected}");
-            if (visit.FoldsUp && wrong.Count == 0 && errors.IsEmpty) wrong.AddRange((await FoldAsync(page, arrival.Known, patience)).Select(each => $"folded to a phone, {each}"));
+            if (visit.FoldsUp && wrong.Count == 0) wrong.AddRange((await FoldAsync(page, arrival.Known, patience)).Select(each => $"folded to a phone, {each}"));
             foreach (var answer in answers.Where(answer => answer.Status >= 400 && answer.Url != first.Url && answer.Url.StartsWith(fixture.BaseUrl, StringComparison.Ordinal)))
                 wrong.Add($"{PathOf(answer.Url)} answered {answer.Status}");
-            return wrong.Concat(errors).Distinct().ToArray();
+            return wrong.Distinct().ToArray();
         }
         finally
         {
@@ -150,20 +149,18 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
 
     private static bool IsAt(string at, string expected) => Regex.IsMatch(at, $"^{Regex.Escape(expected).Replace("\\*", ".+")}$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
-    private Task<bool> ArrivesAsync(IPage page, string at, int patience) => UnlessItTakesTooLongAsync(page.WaitForURLAsync(url => IsAt(PathOf(url), at), new PageWaitForURLOptions { Timeout = patience }));
+    private Task ArriveAsync(IPage page, string at, int patience) => UnlessItTakesTooLongAsync(page.WaitForURLAsync(url => IsAt(PathOf(url), at), new PageWaitForURLOptions { Timeout = patience }));
 
     private static Task RestAsync(IPage page, int patience) => UnlessItTakesTooLongAsync(page.WaitForFunctionAsync("() => look.rests()", null, new PageWaitForFunctionOptions { Timeout = patience }));
 
-    private static async Task<bool> UnlessItTakesTooLongAsync(Task waiting)
+    private static async Task UnlessItTakesTooLongAsync(Task waiting)
     {
         try
         {
             await waiting;
-            return true;
         }
         catch (TimeoutException)
         {
-            return false;
         }
     }
 
