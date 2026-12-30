@@ -1,0 +1,67 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("Nothing in it can be pressed.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-factsbox piu-life">
+    <dl>
+        @foreach (var (mix, events) in Mixes)
+        {
+            <div>
+                <dt>@mix.GetName()</dt>
+                @foreach (var what in events)
+                {
+                    <dd data-undated="@((what.Day == null && what.Patch == null).When())">
+                        @if (what.Day != null || what.Patch != null)
+                        {
+                            <span class="day">@if (what.Day is { } day) {<time datetime="@($"{day:yyyy-MM-dd}")">@Days.InWords(day)</time>}@if (what.Day != null && what.Patch != null) {@(", ")}@what.Patch</span>
+                        }
+                        <Tag Words="@NameOf(what.Kind)" Tone="@(what.Kind == LifeEventKind.Revived ? Tone.Good : Tone.Plain)" />
+                        @if (what.Level is { } level)
+                        {
+                            <span class="now"><DifficultyBubble Chart="AsItWas(mix, level)" Mix="mix" />@if (what.Harder != 0) {<Change By="what.Harder" Of="ChangeKind.Difficulty" />}</span>
+                        }
+                    </dd>
+                }
+            </div>
+        }
+    </dl>
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("What happened, the oldest first. What follows on the same mix stands under one name.")]
+    public IReadOnlyList<LifeEvent> Events { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The chart. Its bubbles are Single’s, Double’s or another’s.")]
+    public Chart Chart { get; set; } = null!;
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlyList<(MixEnum Mix, List<LifeEvent> Events)> Mixes
+    {
+        get
+        {
+            var mixes = new List<(MixEnum Mix, List<LifeEvent> Events)>();
+            foreach (var what in Events)
+                if (mixes.Count > 0 && mixes[^1].Mix == what.Mix) mixes[^1].Events.Add(what);
+                else mixes.Add((what.Mix, [what]));
+            return mixes;
+        }
+    }
+
+    private Chart AsItWas(MixEnum mix, int level) => Chart with { Mix = mix, Level = level, Slot = mix == Chart.Mix ? Chart.Slot : null, PlayerCountOverride = Chart.PlayerCount };
+
+    private string NameOf(LifeEventKind kind) => kind switch
+    {
+        LifeEventKind.Debuted => L["Debuted"],
+        LifeEventKind.Rerated => L["Rerated"],
+        LifeEventKind.Removed => L["Removed"],
+        _ => L["Revived"]
+    };
+}

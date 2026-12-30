@@ -664,6 +664,15 @@ public static class Stories
             Picture = ScoreFormPage.Picture,
             PictureWidth = 420
         },
+        new("ChartLife", "Chart life", typeof(ChartLifePage), GameComponents, "Scores")
+        {
+            Lede = "What happened to a chart on each mix, the oldest first.",
+            OtherWords = "history debut rerated removed revived level change patch version mixes timeline",
+            Components = [typeof(ChartLife)],
+            Records = [typeof(LifeEvent)],
+            Picture = ChartLifePage.Picture,
+            PictureWidth = 380
+        },
         new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
         {
             Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",
