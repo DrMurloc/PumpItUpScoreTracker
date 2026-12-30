@@ -6,12 +6,10 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Decks : ComponentBase, IDisposable
+public sealed class Decks : LabPart
 {
     private readonly List<string> _heard = [];
 
-    private Timer? _timer;
-    private int _ticks;
     private string _open = SampleWeek.Open;
 
     [SupplyParameterFromQuery]
@@ -19,17 +17,10 @@ public sealed class Decks : ComponentBase, IDisposable
 
     private IReadOnlyList<DeckKey> Keys => Of == "rivals" ? SampleWeek.KeysOfRivals : SampleWeek.Keys;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("div class=in", Draw.All(
-            Draw.Box("div style=height:2rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Html(" "), Draw.Box("b id=heard", Draw.Words(string.Join(" ", _heard))))),
+            Draw.Box("div style=height:2rem;overflow:hidden", Draw.All(Drawn, Draw.Html(" "), Draw.Box("b id=heard", Draw.Words(string.Join(" ", _heard))))),
             Draw.Part<Button>(("id", "elsewhere"), ("ChildContent", Draw.Words("Open D16")), ("OnClick", EventCallback.Factory.Create(this, () => _open = "d16"))),
             Draw.Box("div id=ladder style=width:21rem", Draw.Part<WeekDeck>([.. Given, ("Mix", MixEnum.Phoenix2), ("Size", DeckSize.Ladder)])),
             Draw.Box("div id=line", Draw.Part<ActivityLine>(Given)),
@@ -48,11 +39,5 @@ public sealed class Decks : ComponentBase, IDisposable
     {
         _heard.Add(open);
         _open = open;
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

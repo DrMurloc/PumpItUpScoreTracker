@@ -4,19 +4,20 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Boxes : ComponentBase, IDisposable
+public sealed class Boxes : LabPart
 {
     public const string Kept = "a secret the page had";
 
-    private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret", "comment"];
+    private static readonly string[] Names = ["song", "slow", "trimmed", "loaded", "link", "note", "sends", "secret"];
 
     private readonly Dictionary<string, string> _texts = Names.ToDictionary(name => name, _ => "");
-    private Timer? _timer;
-    private int _ticks;
     private int _told;
     private int _entered;
     private int _came;
+    private int? _cards = 7;
+    private DateOnly? _day;
     private string _sent = "";
+    private string _looked = "";
     private bool _asks;
     private bool _accepted;
     private string? _refused;
@@ -24,20 +25,14 @@ public sealed class Boxes : ComponentBase, IDisposable
 
     protected override void OnInitialized() => (_texts["song"], _texts["secret"]) = ("night", Kept);
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)), Draw.Box("p id=came", Draw.Words($"{_came} letters came")),
+        builder.AddContent(0, Draw.Box("div style=height:14rem;overflow:hidden", Draw.All([Drawn, Draw.Box("p id=told", Draw.Words($"told {_told}")), Draw.Box("p id=sent", Draw.Words(_sent)), Draw.Box("p id=came", Draw.Words($"{_came} letters came")),
             Draw.Box("p id=login-is", Draw.Words($"{_login.Username}, {_login.Password.Length} letters, {(_login.Remember ? "remembered" : "forgotten")}, entered {_entered}{(_asks ? ", asks" : "")}")),
+            Draw.Box("p id=page-cards", Draw.Words($"[{_cards}]")), Draw.Box("p id=page-day", Draw.Words($"[{_day:yyyy-MM-dd}]")), Draw.Box("p id=page-finder", Draw.Words($"[{_looked}]")),
             .. Names.Where(name => name != "secret").Select(name => Draw.Box($"p id=page-{name}", Draw.Words($"[{_texts[name]}]")))])));
         builder.AddContent(1, Typing("song", text => { _told++; _texts["song"] = text; }, ("InputType", TextType.Search)));
-        builder.AddContent(2, Typing("slow", async text => { await Task.Delay(700); _texts["slow"] = text; }));
+        builder.AddContent(2, Typing("slow", async text => { await AnswerAsync(); _texts["slow"] = text; }));
         builder.AddContent(3, Typing("trimmed", text => _texts["trimmed"] = text.Trim().ToUpperInvariant()));
         builder.AddContent(4, Typing("loaded", text => _texts["loaded"] = text));
         builder.AddContent(6, Typing("link", text => _texts["link"] = text, ("Note", "A link."), ("InputType", TextType.Url)));
@@ -66,14 +61,18 @@ public sealed class Boxes : ComponentBase, IDisposable
             Import();
             return Task.CompletedTask;
         }));
-        builder.AddContent(15, Draw.Part<Button>(("Opens", "asks"), ("id", "open-asks"), ("ChildContent", Draw.Words("Comment"))));
-        builder.AddContent(16, Draw.Part<Dialog>(("Id", "asks"), ("Title", "Comment"), ("Closes", CloseRule.AskFirst), ("ChildContent", Draw.All(Typing("comment", text => _texts["comment"] = text, ("Lines", 3), ("data-focus", ""))))));
-        builder.AddContent(17, Press("another-chart", "Another chart", () =>
-        {
-            _texts["comment"] = "the other chart's";
-            return Task.CompletedTask;
-        }));
+        builder.AddContent(15, Draw.Part<NumberField<int>>(("Label", "Cards"), ("id", "cards"), ("Min", 1), ("Max", 30), ("Buttons", true), ("Value", _cards), ("ValueChanged", EventCallback.Factory.Create<int?>(this, cards => _cards = cards))));
+        builder.AddContent(16, Draw.Part<DateField>(("Label", "Day"), ("id", "day"), ("Value", _day), ("ValueChanged", EventCallback.Factory.Create<DateOnly?>(this, day => _day = day))));
+        builder.AddContent(17, Draw.Part<SearchPicker<string>>(("Label", "Finder"), ("id", "finder"), ("Search", (Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>>)FindAsync)));
         builder.AddMarkupContent(18, """<p><input id="own" aria-label="A box of the page" /></p>""");
+    }
+
+    private async Task<IReadOnlyList<Found<string>>> FindAsync(string words, CancellationToken stop)
+    {
+        await AnswerAsync();
+        _looked = words;
+        StateHasChanged();
+        return [new Found<string>(words, FoundKind.Plain, words)];
     }
 
     private void Hear(PiuLogin login)
@@ -88,12 +87,6 @@ public sealed class Boxes : ComponentBase, IDisposable
         _entered++;
         _came = _login.Password.Length;
         (_refused, _login) = ("piugame.com said no.", _login with { Password = "" });
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 
     private RenderFragment Typing(string name, Action<string> hears, params (string, object?)[] more) => Box(name, EventCallback.Factory.Create(this, hears), more);

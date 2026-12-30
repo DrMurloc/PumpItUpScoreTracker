@@ -316,7 +316,7 @@ needs no Docker.
 
 - **Run what your change touches:** `dotnet test ScoreTracker/ScoreTracker.Tests.E2E --filter
   "FullyQualifiedName~ThatTest"`. One page is `"DisplayName~%22Table%22"`, quotes and all: `Score` alone is in the name
-  of every test. The whole suite runs at the end of an epic's run, and on `main`, split over five machines by the names
+  of every test. The whole suite runs at the end of an epic's run, and on `main`, split over three machines by the names
   in `azure-pipelines.yml`.
 - **In another language:** `LOOK_IN=ko-KR` in front of the command. Do it once for each language when your component
   has new words, in Chrome (`&DisplayName~Chrome`). Its one false alarm is the mix picker's name in Japanese.
@@ -341,9 +341,16 @@ needs no Docker.
 
 ### The lab
 
-Pages of the suite's own, where Blazor starts as it does on the site: `/Lab/Plain`, `/Lab/Live`, which draws itself
-again every 0.4 seconds, and more for single subjects. A test there derives from `LabTest`.
+Pages of the suite's own, where Blazor starts as it does on the site: `/Lab/Plain`, `/Lab/Live`, which has a server
+behind it, and more for single subjects. They rest until the test asks. A test there derives from `LabTest`.
 
+- **A new page** is a component that derives from `LabPart`, with `Drawn` somewhere on it, and one line in `LabPage`:
+  `Draw.Live<Yours>()` under a name that starts with `Live`, `Draw.Part<Yours>()` without a server.
+- **`RedrawAsync()`** waits until the page has heard everything so far, draws it again and waits until that shows. For a
+  redraw in the middle of something, `TypeWhileItIsDrawnAgainAsync(words)`, or `Server.RedrawAsync()`, which doesn't wait
+  for the browser. `WatchAsync(what, meanwhile)` writes down everything a part shows in between, frame by frame.
+- **Its server answers at once.** What takes its time on the site says `await AnswerAsync()` in the lab page. After
+  `Server.Waits()` it takes until `Server.Answers()`, and `Server.IsAskedAsync()` waits until the page has asked.
 - **`OpenAsync("Live", engine, phone: true)`** opens the page behind a line that takes 75 ms each way. `Line.Cut()`
   takes the line away and `Line.Restore()` gives it back. `Line.Hold()` keeps everything on its way until
   `Line.LetGo()`: for what a reader does before the answer.

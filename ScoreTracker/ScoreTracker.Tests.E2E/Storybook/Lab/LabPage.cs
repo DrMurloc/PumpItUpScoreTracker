@@ -42,7 +42,6 @@ public sealed class LabPage : ComponentBase
             "Boards" => Draw.Part<Boards>(),
             "LiveFolders" => Draw.Live<Folders>(),
             "LiveBoxes" => Draw.Live<Boxes>(),
-            "Boxes" => Draw.Part<Boxes>(),
             "LiveNumbers" => Draw.Live<Numbers>(),
             "LiveSearches" => Draw.Live<Searches>(),
             "LiveFiles" => Draw.Live<Files>(),
@@ -58,12 +57,10 @@ public sealed class LabPage : ComponentBase
             "LiveChoices" => Draw.Live<Choices>(),
             "LiveWires" => Draw.Live<Wires>(),
             "Kinds" => Wires.EveryKind,
-            "LongWords" => Wires.LongWords,
             "Lists" => Draw.Part<Lists>(),
             "LiveLists" => Draw.Live<Lists>(),
             "StillScores" => Draw.Part<StillScores>(),
             "LiveScores" => Draw.Live<Scores>(),
-            "Picks" => Draw.Part<Picks>(),
             "LivePicks" => Draw.Live<Picks>(),
             "Decks" => Draw.Part<Decks>(),
             "LiveDecks" => Draw.Live<Decks>(),
@@ -81,7 +78,6 @@ public sealed class LabPage : ComponentBase
             "LiveMap" => Draw.Live<Maps>(("IsLive", true)),
             "LiveLevels" => Draw.Live<Levels>(),
             "LiveSuggested" => Draw.Live<Levels>(("Look", Levels.Suggested)),
-            "LiveNoneAskedFor" => Draw.Live<Levels>(("Look", Levels.NoneAskedFor)),
             "LiveFew" => Draw.Live<Levels>(("Look", Levels.Few)),
             "LiveSlim" => Draw.Live<Levels>(("Look", Levels.Slim)),
             "LiveGroups" => Draw.Live<Levels>(("Look", Levels.Groups)),
@@ -90,12 +86,11 @@ public sealed class LabPage : ComponentBase
             "LiveSettles" => Draw.Live<Settles>(),
             "LiveFilters" => Draw.Live<Filters>(),
             "LiveFiltersS20" => Draw.Live<Filters>(("Starts", Filters.S20)),
-            "LiveFiltersSlow" => Draw.Live<Filters>(("AnswersAfter", 200)),
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

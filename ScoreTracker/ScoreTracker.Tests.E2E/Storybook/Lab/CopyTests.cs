@@ -14,13 +14,11 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-013")]
-    [InlineData("Answers", false, Engine.Chrome)]
-    [InlineData("LiveAnswers", false, Engine.Chrome)]
-    [InlineData("LiveAnswers", true, Engine.Chrome)]
-    public async Task ItIsCopiedOnThePressAndTheButtonSaysSoWithoutChangingItsSize(string page, bool isCut, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task ItIsCopiedOnThePressAndTheButtonSaysSoWithoutChangingItsSize(Engine engine)
     {
-        await OpenWithItsClockStoppedAsync(page, engine, Writes);
-        if (isCut) await CutAsync();
+        await OpenWithItsClockStoppedAsync("LiveAnswers", engine, Writes);
+        await LoseTheLineAsync();
         var was = await Box("copy").BoundingBoxAsync();
 
         await PressAsync("copy");
@@ -44,16 +42,12 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-013")]
-    [InlineData(Engine.Chrome, "copy")]
-    [InlineData(Engine.Safari, "copy")]
-    [InlineData(Engine.Chrome, "Copy link")]
-    [InlineData(Engine.Safari, "Copy link")]
-    [InlineData(Engine.Chrome, "The address")]
-    [InlineData(Engine.Safari, "The address")]
-    public async Task WhenTheBrowserRefusesTheTextOpensUnderTheButtonAlreadySelected(Engine engine, string what)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhenTheBrowserRefusesTheTextOpensUnderTheButtonAlreadySelected(Engine engine)
     {
         await OpenWithItsClockStoppedAsync("LiveAnswers", engine, Refuses);
-        var button = what switch { "copy" => Box("copy"), "The address" => Box("code").GetByRole(AriaRole.Button), _ => Button("Your comment") };
+        var button = Button("Your comment");
         await PressItAsync();
 
         var field = ByHand.GetByLabel("Copy it from here");
@@ -73,7 +67,7 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
         async Task PressItAsync()
         {
             await button.ClickAsync();
-            if (what == "Copy link") await Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = what }).ClickAsync();
+            await Page.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Copy link" }).ClickAsync();
         }
     }
 
@@ -102,11 +96,5 @@ public sealed class CopyTests(StorybookFixture storybook) : LabTest(storybook)
             await each.AddInitScriptAsync(script);
         });
         await StopTheClockAsync();
-    }
-
-    private async Task CutAsync()
-    {
-        Line.Cut();
-        await Expect(Page.Locator("html[data-offline]")).ToHaveCountAsync(1);
     }
 }

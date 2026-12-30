@@ -4,14 +4,12 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Shelf : ComponentBase, IDisposable
+public sealed class Shelf : LabPart
 {
     private static readonly string[] Names = ["odin", "altale"];
     private static int _made;
 
     private readonly string _born = $"{Interlocked.Increment(ref _made)}";
-    private Timer? _timer;
-    private int _ticks;
     private int _pressed;
     private int _filled;
     private int _done;
@@ -23,20 +21,10 @@ public sealed class Shelf : ComponentBase, IDisposable
     private string _heard = "";
     private string _typed = "";
 
-    [Inject]
-    private NavigationManager Site { get; set; } = null!;
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("p id=count", Draw.Words($"made {_born}, pressed {_pressed}")));
-        builder.AddContent(1, Draw.Box("div style=height:6rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("b id=heard", Draw.Words(_heard)),
+        builder.AddContent(1, Draw.Box("div style=height:6rem;overflow:hidden", Draw.All(Drawn, Draw.Box("b id=heard", Draw.Words(_heard)),
             Draw.Box("b id=typed", Draw.Words(_typed)), Draw.Box("b id=done", Draw.Words($"{_filled} filled, {_done} done")))));
         builder.AddMarkupContent(5, """<p><input id="word" aria-label="A word" /></p><details id="fold"><summary>More</summary>Inside</details>""");
         builder.AddContent(6, Press("press", "Press", () => _pressed++));
@@ -46,7 +34,7 @@ public sealed class Shelf : ComponentBase, IDisposable
             builder.AddContent(9, Draw.Part<Button>(("Opens", name), ("id", $"open-{name}"), ("ChildContent", Draw.Words($"Open {name}"))));
 
         builder.AddContent(10, Dialog("words", "Words", Draw.All(Typing("typing", "input"),
-            Draw.Box("ul id=rows style=height:12rem;overflow:hidden", Draw.All(Enumerable.Range(1, 3 + _ticks % 4).Select(row => Draw.Box("li", Draw.Words($"row {row}"))).ToArray()))), ("Size", Size.Small), ("Foot", Closing("Cancel"))));
+            Draw.Box("ul id=rows style=height:12rem;overflow:hidden", Draw.All(Enumerable.Range(1, 3 + Redraws % 4).Select(row => Draw.Box("li", Draw.Words($"row {row}"))).ToArray()))), ("Size", Size.Small), ("Foot", Closing("Cancel"))));
         builder.AddContent(11, Dialog("asks", "Asks", Draw.All(Typing("comment", "textarea"), Draw.Html("""<p id="beneath">Beneath</p>""")),
             ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Foot", Closing("Cancel"))));
         builder.AddContent(12, Dialog("only", "Only", Draw.Words("Said once."), ("Closes", CloseRule.OnlyByButton), ("Foot", Closing("Got it"))));
@@ -61,7 +49,7 @@ public sealed class Shelf : ComponentBase, IDisposable
         if (_there) builder.AddContent(19, FromCode("gone", true, _ => { }, Press("go", "Go", () => _there = false)));
 
         builder.AddContent(20, Draw.Part<Popover>(("Label", "Rest between charts"), ("OnOpened", Does(() => _filled++)), ("Opener", Opener("more", "More")),
-            ("ChildContent", Draw.All(Draw.Box("p id=in-box", Draw.Words($"tick {_ticks}")), Draw.Html("""<input aria-label="Rest" />""")))));
+            ("ChildContent", Draw.All(Draw.Box("p id=in-box", Draw.Words($"redraw {Redraws}")), Draw.Html("""<input aria-label="Rest" />""")))));
         builder.AddContent(21, Draw.Part<Popover>(("Label", "Your peers"), ("Wide", true), ("Opener", Opener("wide", "Wide")), ("ChildContent", Draw.Words("94 of them."))));
         builder.AddContent(22, Draw.Part<Menu>(("Label", "Your comment"), ("ChildContent", Draw.All(
             Row("Edit", ("OnClick", Does(() => _done++))), Row("Copy link", ("Copies", "https://example.com/odin")), Row("Report", ("Disabled", true), ("Why", "You did already")), Row("Delete", ("Tone", Tone.Danger), ("Opens", "words"))))));
@@ -75,17 +63,11 @@ public sealed class Shelf : ComponentBase, IDisposable
         builder.AddMarkupContent(30, """<div style="height: 3000px"></div>""");
     }
 
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
-
     private async Task SaveThenLeaveAsync()
     {
         _loaded = false;
         StateHasChanged();
-        await Task.Delay(1);
+        await Task.Yield();
         Leave();
     }
 
@@ -105,7 +87,7 @@ public sealed class Shelf : ComponentBase, IDisposable
 
     private async Task LoadThenOpenAsync()
     {
-        await Task.Delay(100);
+        await AnswerAsync();
         _loaded = true;
     }
 
@@ -113,7 +95,7 @@ public sealed class Shelf : ComponentBase, IDisposable
         [("Open", open), ("OpenChanged", EventCallback.Factory.Create<bool>(this, now => { changed(now); Hear(name, now); })), .. more]);
 
     private RenderFragment Dialog(string name, string title, RenderFragment body, params (string Setting, object?)[] more) => Draw.Part<Dialog>(
-        [("Id", name), ("Title", $"{title}, tick {_ticks}"), ("ChildContent", body), .. more.Any(each => each.Setting == "OpenChanged") ? [] : new (string, object?)[] { ("OpenChanged", EventCallback.Factory.Create<bool>(this, now => Hear(name, now))) }, .. more]);
+        [("Id", name), ("Title", $"{title}, redraw {Redraws}"), ("ChildContent", body), .. more.Any(each => each.Setting == "OpenChanged") ? [] : new (string, object?)[] { ("OpenChanged", EventCallback.Factory.Create<bool>(this, now => Hear(name, now))) }, .. more]);
 
     private void Hear(string name, bool open) => _heard += $"{name} {(open ? "opened" : "closed")}. ";
 

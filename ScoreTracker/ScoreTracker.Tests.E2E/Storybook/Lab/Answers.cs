@@ -7,7 +7,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Answers : ComponentBase, IDisposable
+public sealed class Answers : LabPart
 {
     public const string Link = "https://example.com/odin";
 
@@ -16,8 +16,6 @@ public sealed class Answers : ComponentBase, IDisposable
 
     private readonly List<string> _members = ["Luzia", "Haneul", "Mateo", "Kiri"];
     private readonly List<string> _banned = [];
-    private Timer? _timer;
-    private int _ticks;
     private int _saved;
     private int _tries;
     private int _turn;
@@ -31,22 +29,12 @@ public sealed class Answers : ComponentBase, IDisposable
     private string _token = "";
     private Action? _takeAway;
 
-    [SupplyParameterFromQuery(Name = "moment")]
-    public string? WaitsFor { get; set; }
-
     [Inject]
     private Toasts Toasts { get; set; } = null!;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("p id=told style=height:3rem;overflow:hidden;margin:0", Draw.All(Told("ticks", _ticks), Told("saved", _saved), Told("banned", string.Join(", ", _banned)), Told("rivals", string.Join(", ", _rivals)), Told("typed", _typed), Told("begun", _begun), Told("letters", _token.Length))));
+        builder.AddContent(0, Draw.Box("p id=told style=height:3rem;overflow:hidden;margin:0", Draw.All(Drawn, Told("saved", _saved), Told("banned", string.Join(", ", _banned)), Told("rivals", string.Join(", ", _rivals)), Told("typed", _typed), Told("begun", _begun), Told("letters", _token.Length))));
         builder.AddContent(1, Draw.Box("div class=piu-actions", Draw.All(Press("say", "Say it", () => Toasts.Say("The draw is on Discord")), Press("fail", "Fail", () => Toasts.Fail("Couldn’t save the draw.", Save)),
             Press("go", "Go", () => Toasts.Go("Import finished.", "See them", "/Lab/Rows")), Press("save", "Save", () => _saved++, ("Kind", Kind.Primary)), Press("break", "Break", () => throw new InvalidOperationException()),
             Press("full", "Full screen", () => _isFull = true), Press("edit", "Edit", () => _isEditing = true), Press("undo", "Delete a set", DeleteASet), Press("later", "Say it later", SayItLaterAsync), Press("goes-first", "The row goes first", () => _goesFirst = true),
@@ -115,12 +103,6 @@ public sealed class Answers : ComponentBase, IDisposable
         builder.CloseElement();
     };
 
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
-
     private void Remove(string rival)
     {
         _rivals = [.. _rivals.Where(each => each != rival)];
@@ -134,7 +116,7 @@ public sealed class Answers : ComponentBase, IDisposable
         return Task.CompletedTask;
     }
 
-    private Task BanAsync(string member) => InItsMomentAsync(() =>
+    private Task BanAsync(string member) => InItsTimeAsync(() =>
     {
         _members.Remove(member);
         _banned.Add(member);
@@ -154,27 +136,25 @@ public sealed class Answers : ComponentBase, IDisposable
         return Task.CompletedTask;
     }
 
-    private Task SayItLaterAsync() => InItsMomentAsync(() =>
+    private Task SayItLaterAsync() => InItsTimeAsync(() =>
     {
         Toasts.Go("Import finished.", "See them", "/Lab/Rows");
         DeleteASet();
     });
 
-    private Task SaveAndCloseAsync() => InItsMomentAsync(() => _isEditing = false);
+    private Task SaveAndCloseAsync() => InItsTimeAsync(() => _isEditing = false);
 
     private void DeleteASet() => Toasts.Undo("Deleted a set", Save, "The set is back");
 
-    private Task Save() => InItsMomentAsync(() => _saved++);
+    private Task Save() => InItsTimeAsync(() => _saved++);
 
-    private async Task InItsMomentAsync(Action work)
+    private async Task InItsTimeAsync(Action work)
     {
         _begun++;
         StateHasChanged();
-        var moment = Moment.Of(WaitsFor);
-        await moment.Comes;
+        await AnswerAsync();
         work();
         StateHasChanged();
-        moment.Passes();
     }
 
     private static RenderFragment Told(string id, object words) => Draw.Box($"b id={id}", Draw.Words(words));
