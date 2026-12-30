@@ -96,7 +96,7 @@
     <MudText Typo="Typo.overline">@L["Charts like this"]</MudText>
     <SimilarChartsCompactGrid ChartId="Chart.Id" Mix="Mix" Active="Active"
                               OnChartSelected="OnSimilarChartSelected"></SimilarChartsCompactGrid>
-    <MudLink Href="@PiuCenterUrl" Target="_blank" Typo="Typo.caption" Class="chart-details-piucenter">@L["View full chart on PIU Center"]</MudLink>
+    <MudLink Href="@PiuCenterAddress.Of(Chart, _externalKey)" Target="_blank" Typo="Typo.caption" Class="chart-details-piucenter">@L["View full chart on PIU Center"]</MudLink>
 }
 
 <style>
@@ -278,11 +278,8 @@
     private IReadOnlyList<HistoryGroup> HistoryGroups()
     {
         if (Chart == null) return Array.Empty<HistoryGroup>();
-        var events = _history?.Events is { Count: > 0 } known
-            ? known
-            : new[] { new ChartHistoryEvent(Chart.OriginalMix, ChartHistoryEventKind.Debuted, Chart.Debut, (int)Chart.Level, 0) };
         var groups = new List<(MixEnum Mix, List<ChartHistoryEvent> Events)>();
-        foreach (var e in events)
+        foreach (var e in ChartLifeEvents.Of(Chart, _history))
         {
             if (groups.Count > 0 && groups[^1].Mix == e.Mix) groups[^1].Events.Add(e);
             else groups.Add((e.Mix, new List<ChartHistoryEvent> { e }));
@@ -355,26 +352,5 @@
             TierListCategory.Underrated => L["1+ Level Harder"],
             _ => L["Not Rated"]
         };
-    }
-
-    private string PiuCenterUrl
-    {
-        get
-        {
-            if (_externalKey != null)
-                return $"https://www.piucenter.com/chart/{Uri.EscapeDataString(_externalKey)}";
-            if (Chart == null) return "https://www.piucenter.com/chart";
-            var suffix = Chart.Song.Type switch
-            {
-                SongType.Remix => "REMIX",
-                SongType.ShortCut => "SHORTCUT",
-                SongType.FullSong => "FULLSONG",
-                _ => "ARCADE"
-            };
-            var key =
-                $"{Chart.Song.Name}_-_{Chart.Song.Artist}_{Chart.Type.GetShortHand()}{(int)Chart.Level}_{suffix}"
-                    .Replace(' ', '_');
-            return $"https://www.piucenter.com/chart/{Uri.EscapeDataString(key)}";
-        }
     }
 }

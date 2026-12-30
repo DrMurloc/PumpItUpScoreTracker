@@ -1,0 +1,46 @@
+@using PlayColumn = ScoreTracker.Components.Column<ScoreTracker.Web.Components.ChartDetails.ShownPlay>
+@using ScoreTracker.Domain.Records
+
+@if (Opened.Plays.HasFailed)
+{
+    <Notice Tone="Tone.Danger">
+        <ChildContent>@L["Something went wrong."]</ChildContent>
+        <Actions><Button Size="LibrarySize.Small" OnClick="OnAsk">@L["Try again"]</Button></Actions>
+    </Notice>
+}
+else
+{
+    <Table T="ShownPlay" Label="@($"{L["Score History"]}, {Opened.Chart.Song.Name} {Opened.Chart.DifficultyString}")" Columns="_columns" Items="_plays" Load="@(Opened.Plays.IsHere ? Load.Ready : Opened.Plays.Value == null ? Load.First : Load.Refreshing)" />
+}
+
+@code {
+    private IReadOnlyList<PlayColumn> _columns = [];
+    private IReadOnlyList<ShownPlay> _plays = [];
+
+    [Parameter] [EditorRequired] public OpenedChart Opened { get; set; } = null!;
+
+    [Parameter] public EventCallback OnAsk { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        _columns =
+        [
+            new(L["When"], shown => @<text><Time At="shown.Play.OccurredAt" As="TimeStyle.Ago" /><small>@shown.Play.Mix.GetName()</small></text>),
+            new(L["Score"], ScoreOf),
+            .. Opened.Mix.UsesLegacyScoring() ? [] : new PlayColumn[] { new(L["Against your best"], AgainstYourBest) { Number = true } }
+        ];
+        return OnAsk.InvokeAsync();
+    }
+
+    protected override void OnParametersSet() => _plays = ShownPlay.NewestFirst(Opened.Plays.Value ?? [], Opened.Mix, Opened.Best.Value);
+
+    private RenderFragment ScoreOf(ShownPlay shown) => shown.Play.IsStageBroken
+        ? @<text>@HowFar(shown.Play)</text>
+        : @<span class="got"><Score Value="ScoreEntries.Of(shown.Play)" Mix="shown.Play.Mix" Size="LibrarySize.Small" />@if (shown.IsYourBest) {<Tag Words="@L["Best"]" Tone="Tone.Good" />}</span>;
+
+    private RenderFragment AgainstYourBest(ShownPlay shown) => @<text>@if (shown.IsTheFirstPass) {@L["Account: New pass"]} else if (shown.Better is { } better) {<Change By="better" />}</text>;
+
+    private string HowFar(ScoreJournalEntry play) => play.Mix == Opened.Mix && StageBreakProgress.PercentIn(play.Judgements?.NoteCount, Opened.Chart.NoteCount) is { } percent
+        ? L["Stage break · {0}% in", percent]
+        : L["Stage break"];
+}

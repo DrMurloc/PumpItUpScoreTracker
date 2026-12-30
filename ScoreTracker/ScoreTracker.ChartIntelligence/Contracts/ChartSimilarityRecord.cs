@@ -9,6 +9,13 @@ public sealed record ChartSimilarityRecord(
     IReadOnlyList<ChartSharedBadgeRecord> SharedBadges)
 {
     public const double MatchFloor = 0.55;
+
+    private const double SmallestShareToName = 0.15;
+
+    private const int MostBadgesToName = 3;
+
+    public IEnumerable<ChartSharedBadgeRecord> BadgesToName =>
+        SharedBadges.Where(badge => badge.Coverage >= SmallestShareToName).Take(MostBadgesToName);
 }
 
 [ExcludeFromCodeCoverage]

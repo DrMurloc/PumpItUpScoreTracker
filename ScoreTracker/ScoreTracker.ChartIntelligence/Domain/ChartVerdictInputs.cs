@@ -1,5 +1,6 @@
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ChartIntelligence.Domain;
 
@@ -20,7 +21,8 @@ internal sealed record ChartVerdictInputs(
     MixEnum DebutMix,
     IReadOnlyList<MixLevel> MixLevels,
     CruxEvidence? Crux = null,
-    IReadOnlyDictionary<MixEnum, VersionStamp>? MixReleases = null);
+    IReadOnlyDictionary<MixEnum, VersionStamp>? MixReleases = null,
+    IReadOnlyList<PhoenixScore>? PassingScores = null);
 
 [ExcludeFromCodeCoverage]
 internal sealed record BadgeEvidence(string Badge, string DisplayName, double Coverage);

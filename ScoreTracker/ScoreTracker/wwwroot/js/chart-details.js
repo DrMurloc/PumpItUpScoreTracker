@@ -19,6 +19,15 @@ export function turnTo(about) {
     about.querySelector('.piu-tabs > [aria-selected=true]')?.focus({ preventScroll: true });
 }
 
+export const topOf = about => paneOf(about).scrollTop;
+
+export function landAt(about, top, chart) {
+    const dialog = about.closest('dialog');
+    dialog.querySelectorAll(':scope > .body, :scope > .body > .column').forEach(pane => { pane.scrollTop = 0; });
+    paneOf(about).scrollTop = top;
+    (about.querySelector(`.like [data-chart="${chart}"] .name`) ?? dialog.querySelector('.titles > .piu-h2')).focus({ preventScroll: true });
+}
+
 export function goTo(steps, second) {
     bringTo(steps.querySelector('[data-stepchart]'), second);
 }

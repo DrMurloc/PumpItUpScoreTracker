@@ -1,11 +1,10 @@
-@using ScoreTracker.Application.Commands
-@using ScoreTracker.Domain.Records
-@inject IMediator Mediator
-@inject Toasts Toasts
 @inject NavigationManager Site
-@inject ILogger<ChartActs> Log
 
 <div class="cd-acts">
+    @if (CameFrom != null)
+    {
+        <NextChart Way="ChartWay.Back" Song="CameFrom" OnClick="OnBack" data-leaves />
+    }
     @if (!IsSignedIn)
     {
         <Button Icon="IconName.SignIn" Kind="Kind.Primary" Size="LibrarySize.Large" Href="@SignInReturnUrl.Append("/Login", $"/{Site.ToBaseRelativePath(Site.Uri)}")">@L["Sign in"]</Button>
@@ -18,56 +17,16 @@
 </div>
 
 @code {
-    [Parameter] [EditorRequired] public OpenedChart Opened { get; set; } = null!;
-
     [Parameter] public bool IsSignedIn { get; set; }
 
-    [Parameter] public bool IsToDo { get; set; }
+    [Parameter] public Func<ChartListType, bool?> IsOn { get; set; } = _ => null;
 
-    [Parameter] public EventCallback<Guid> OnToDo { get; set; }
+    [Parameter] public EventCallback<ChartListType> OnTurn { get; set; }
 
-    [Parameter] public EventCallback OnAgain { get; set; }
+    [Parameter] public Song? CameFrom { get; set; }
 
-    private bool ThePageKeeps(ChartListType list) => list == ChartListType.ToDo && OnToDo.HasDelegate;
-
-    private bool? IsOn(ChartListType list) => ThePageKeeps(list) ? IsToDo : Opened.Lists.Value?.Contains(list);
+    [Parameter] public EventCallback OnBack { get; set; }
 
     private RenderFragment ListButton(IconName icon, string words, ChartListType list) =>
-        @<IconButton Icon="icon" Label="@words" Kind="Kind.Secondary" Size="LibrarySize.Large" Pressed="@(IsOn(list) ?? false)" OnClick="() => TurnAsync(list)" />;
-
-    private async Task TurnAsync(ChartListType list)
-    {
-        var chart = Opened.Chart.Id;
-        try
-        {
-            if (ThePageKeeps(list))
-            {
-                await OnToDo.InvokeAsync(chart);
-                return;
-            }
-
-            if (Opened.Lists.HasFailed) await OnAgain.InvokeAsync();
-            if (Opened.Lists.Value is not { } lists) return;
-            if (lists.Remove(list)) await PutBackIfItFails(() => Mediator.Send(new RemoveChartFromListCommand(list, chart)), () => lists.Add(list));
-            else if (lists.Add(list)) await PutBackIfItFails(() => Mediator.Send(new SaveChartToListCommand(list, chart)), () => lists.Remove(list));
-        }
-        catch (Exception problem)
-        {
-            Log.LogError(problem, "A chart's list wasn't changed from its details");
-            Toasts.Fail(L["Something went wrong."]);
-        }
-    }
-
-    private static async Task PutBackIfItFails(Func<Task> send, Action putBack)
-    {
-        try
-        {
-            await send();
-        }
-        catch
-        {
-            putBack();
-            throw;
-        }
-    }
+        @<IconButton Icon="icon" Label="@words" Kind="Kind.Secondary" Size="LibrarySize.Large" Pressed="@(IsOn(list) ?? false)" OnClick="() => OnTurn.InvokeAsync(list)" />;
 }

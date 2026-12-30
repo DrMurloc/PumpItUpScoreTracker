@@ -2,15 +2,23 @@ using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Services;
+
+using PeerStanding = ScoreTracker.Domain.Models.PeerStanding;
 
 namespace ScoreTracker.Web.Components.ChartDetails;
 
 public sealed record ShownVideo(ChartVideoInformation? Video, Chart? Partner);
 
-public sealed record HowHard(PassVsScoreVerdict? Verdict, BubbleGlow Glow);
+public sealed record HowHard(PassVsScoreVerdict? Verdict, BubbleGlow Glow)
+{
+    public TierListCategory? ToPass { get; init; }
+
+    public TierListCategory? ToScore { get; init; }
+}
 
 public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? knownScore)
 {
@@ -19,6 +27,8 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
     public MixEnum Mix { get; } = mix;
 
     public RecordedPhoenixScore? KnownScore { get; } = mix.UsesLegacyScoring() ? null : knownScore;
+
+    public PeerStanding? KnownStanding { get; init; }
 
     public Answer<ShownVideo> Video { get; } = new();
 
@@ -32,7 +42,11 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
 
     public Answer<HowHard> HowHard { get; } = new();
 
-    public Answer<HashSet<ChartListType>> Lists { get; } = new();
+    public Answer<bool> HasPlayed { get; } = new();
+
+    public StatsOfAChart Stats { get; } = new();
+
+    public Answer<IReadOnlyList<ScoreJournalEntry>> Plays { get; } = new();
 
     public bool KeepsRoomForTheHalves { get; private set; }
 
@@ -46,9 +60,13 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
 
     public bool ShowsTheRest => ShowsYours && (KnownScore != null || !Best.IsOnItsWay) && !HowHard.IsOnItsWay;
 
+    public bool ShowsTheTabs => ShowsTheRest && !HasPlayed.IsOnItsWay;
+
     public bool MayHaveSteps { get; } = mix.HasOfficialSite() && chart.Type.Category() != ChartTypeCategory.CoOp;
 
     public bool HasSteps => Line.Value != null || Line.IsOnItsWay && MayHaveSteps;
+
+    public bool HasPlays => HasPlayed.Value || HasPlayed.IsOnItsWay && KnownScore != null;
 
     public RecordedPhoenixScore? BestInPoints => Best.IsHere ? Best.Value?.InPoints : KnownScore;
 

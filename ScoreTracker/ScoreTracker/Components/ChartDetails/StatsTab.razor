@@ -1,0 +1,125 @@
+@using System.Globalization
+@using ScoreTracker.ChartIntelligence.Contracts
+
+<StatsStyles />
+<div class="cd-stats">
+    @if (Opened.Stats.AreOnTheirWay || Opened.HowHard.IsOnItsWay)
+    {
+        <i class="piu-skel cd-late"></i>
+    }
+    else
+    {
+        @if (Opened.Stats.HaveFailed || Opened.HowHard.HasFailed)
+        {
+            <Notice Tone="Tone.Danger">
+                <ChildContent>@L["Something went wrong."]</ChildContent>
+                <Actions><Button Size="LibrarySize.Small" OnClick="OnAsk">@L["Try again"]</Button></Actions>
+            </Notice>
+        }
+        @if (Life.Count > 0)
+        {
+            <section>
+                <h3 class="piu-h3">@L["History"]</h3>
+                <ChartLife Chart="Opened.Chart" Events="Life" />
+            </section>
+        }
+        <div class="facts">
+            @if (Facts().ToArray() is { Length: > 0 } facts)
+            {
+                <FactRows Items="facts" />
+            }
+            @if (Opened.Stats.Skills.Value is { Count: > 0 } skills)
+            {
+                <div class="skills">
+                    @foreach (var (name, group) in new[] { (L["Core Skills"].Value, skills.Where(skill => skill.Core).ToArray()), (L["Features"].Value, skills.Where(skill => !skill.Core).ToArray()) })
+                    {
+                        @if (group.Length > 0)
+                        {
+                            <div role="group" aria-label="@name"><span aria-hidden="true">@name</span>@foreach (var skill in group) {<SkillTag Name="@skill.Name" Category="skill.Category" Core="skill.Core" Rare="skill.Rare" Amount="@skill.Amount" Parts="skill.Parts" />}</div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+        <ChartPumbilityPresence Presence="Opened.Stats.Presence.Value" Chart="Opened.Chart" />
+        @if (Grades is { } grades)
+        {
+            <GraphCard Title="@L["Grades"]" Size="LibrarySize.Small" Answer="@Said(grades)">
+                <BarGraph Label="@($"{L["Grades"]}, {Opened.Chart.Song.Name} {Opened.Chart.DifficultyString}")" BarHead="@L["Grade"]" Bars="grades.Bars" YAxis="@(new Axis { Name = L["Players"] })" />
+            </GraphCard>
+        }
+        <section class="like">
+            <h3 class="piu-h3">@L["Charts like this"] <HelpTip Label="@L["Charts like this"]" Text="@L["From the similarity graph — evidence-weighted, rebuilt nightly."]" /></h3>
+            @if (Opened.Mix.UsesLegacyScoring())
+            {
+                <p class="cd-note">@L["Charts are compared on Phoenix, Phoenix 2 and RISE."]</p>
+            }
+            else if (Opened.Stats.Alike.IsOnItsWay)
+            {
+                <Loading Load="Load.First" Skeleton="SkeletonShape.ChartRow" Count="4" />
+            }
+            else if (Opened.Stats.Alike.IsHere)
+            {
+                <CascadingValue Value="Colors.Colors"><ChartsLikeIt Chart="Opened.Chart" Mix="Opened.Mix" Alike="Opened.Stats.Alike.Value ?? []" Analysis="Opened.Stats.Analysis.Value" IsSignedIn="IsSignedIn" IsToDo="IsToDo" OnToDo="OnToDo" OnOpen="OnOpen" /></CascadingValue>
+            }
+        </section>
+        <span class="there"><TextLink Href="@PiuCenterAddress.Of(Opened.Chart, Opened.Stats.Analysis.Value?.ExternalKey)" NewTab="true">@L["View full chart on PIU Center"]</TextLink></span>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public OpenedChart Opened { get; set; } = null!;
+
+    [Parameter] public int? OfficialPlace { get; set; }
+
+    [Parameter] public int? OfficialFolderPlace { get; set; }
+
+    [Parameter] public bool IsSignedIn { get; set; }
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public Func<Guid, bool?> IsToDo { get; set; } = _ => null;
+
+    [Parameter] public EventCallback<Guid> OnToDo { get; set; }
+
+    [Parameter] public EventCallback<AlikeChart> OnOpen { get; set; }
+
+    [Parameter] public EventCallback OnAsk { get; set; }
+
+    private IReadOnlyList<LifeEvent> Life => (Opened.Stats.Findings.Value?.Life ?? []).Select(LifeOf).ToArray();
+
+    private ShownGrades? Grades => Opened.Stats.Findings.Value?.Population is { } population
+        ? ShownGrades.Of(Opened.Mix, population.PassesByGrade, Opened.BestInPoints is { IsBroken: false, Score: { } best } ? best.LetterGradeFor(Opened.Mix) : null)
+        : null;
+
+    protected override Task OnInitializedAsync() => OnAsk.InvokeAsync();
+
+    private IEnumerable<Fact> Facts()
+    {
+        var chart = Opened.Chart;
+        if (chart.Song.Channel is { } channel) yield return new Fact(L["Channel"], @<TextLink Href="@($"/Charts?Channel={channel}")" data-leaves>@L[channel.GetLabelKey()]</TextLink>);
+        if (Places().ToArray() is { Length: > 0 } places) yield return new Fact(L["Played"], @<span class="lines">@foreach (var place in places) {<span>@place</span>}</span>);
+        if (TierOf(Opened.HowHard.Value?.ToPass) is { } toPass) yield return new Fact(L["PQL: Pass difficulty"], toPass);
+        if (TierOf(Opened.HowHard.Value?.ToScore) is { } toScore) yield return new Fact(L["PQL: Score difficulty"], toScore);
+        if (Opened.Stats.Findings.Value?.Population is { } population && (int)Math.Round(population.PassRate * 100) is > 0 and var rate) yield return new Fact(L["Pass rate"], L["{0}% of {1}", rate, population.ScoresTracked.ToString("N0")]);
+        if (ChartStats.NotesPerSecond(chart) is { } pace) yield return new Fact(L["PQL: Notes per second"], pace.ToString("0.0"));
+        if (chart.Song.Duration > TimeSpan.Zero) yield return new Fact(L["Length"], chart.Song.Duration.ToString(@"m\:ss", CultureInfo.InvariantCulture));
+    }
+
+    private IEnumerable<string> Places()
+    {
+        if (OfficialPlace is { } overall) yield return $"{L["Popularity overall"]} · {L["#{0}", overall.ToString("N0")]}";
+        if (OfficialFolderPlace is { } inTheFolder) yield return $"{L["Popularity in {0}", Opened.Chart.DifficultyString]} · {L["#{0}", inTheFolder.ToString("N0")]}";
+    }
+
+    private RenderFragment? TierOf(TierListCategory? tier) => tier is null or TierListCategory.Unrecorded ? null : @<Tag Words="@L[TierListSections.NameOf(tier.Value)]" Tier="Enum.Parse<TierColor>(tier.Value.ToString())" />;
+
+    private string Said(ShownGrades grades) => grades.IsYours
+        ? L["{0} of {1} have {2} or better, and so do you.", grades.HaveIt.ToString("N0"), grades.Passes.ToString("N0"), grades.Grade.GetName()]
+        : L["Half of them have {0} or better.", grades.Grade.GetName()];
+
+    private static LifeEvent LifeOf(ChartHistoryEvent known) => new(known.Mix, Enum.Parse<LifeEventKind>(known.Kind.ToString()))
+    {
+        Day = known.Stamp?.ReleaseDate, Patch = known.Stamp is { } stamp ? VersionStampText.Patch(stamp) : null, Level = known.Level, Harder = known.Delta
+    };
+}

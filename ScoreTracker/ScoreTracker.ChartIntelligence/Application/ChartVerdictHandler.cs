@@ -112,7 +112,8 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
 
         return new ChartVerdictInputs(passTier, scoreTier, letterPercentiles, averagesByLevel, passesByLevel,
             clearPlates, medianClearScore, records.Length, clears.Length, badgeWeights, tensionFraction,
-            mix, chart.OriginalMix, mixLevels, crux, index.Releases);
+            mix, chart.OriginalMix, mixLevels, crux, index.Releases,
+            clears.Select(r => r.Record.Score!.Value).ToArray());
     }
 
     private async Task<TierListCategory?> TierCategory(MixEnum mix, string tierListName, Guid chartId,

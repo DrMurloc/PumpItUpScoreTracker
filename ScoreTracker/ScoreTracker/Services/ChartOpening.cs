@@ -41,6 +41,11 @@ public sealed class ChartOpening(IMediator mediator, ICurrentUserAccessor curren
         return steps == null ? EndedRuns.None : EndedRuns.On(line.Hardest, EndedRuns.Place(steps, breaks));
     }
 
+    public async Task<bool> HasPlayed(Chart chart, CancellationToken cancellationToken = default)
+    {
+        return Viewer != null && await mediator.Send(new HasPlayedChartQuery(chart.Id), cancellationToken);
+    }
+
     public async Task<OwnBest> Best(Chart chart, MixEnum mix, CancellationToken cancellationToken = default)
     {
         if (Viewer == null) return OwnBest.None;
