@@ -67,7 +67,7 @@ internal sealed class EFChartRepository : IChartRepository
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var rows = await database.Set<ChartVideoEntity>()
-                .Select(v => new { v.ChartId, v.VideoUrl, v.ChannelName, v.Side })
+                .Select(v => new { v.ChartId, v.VideoUrl, v.ChannelName, v.Side, v.SongStartsAt })
                 .ToArrayAsync(cancellationToken);
             var chartsOnUrl = rows.GroupBy(r => r.VideoUrl, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
@@ -79,7 +79,8 @@ internal sealed class EFChartRepository : IChartRepository
                 var partner = side != null && chartsOnUrl[r.VideoUrl].Length == 2
                     ? chartsOnUrl[r.VideoUrl].Single(o => o.ChartId != r.ChartId).ChartId
                     : default(Guid?);
-                return new ChartVideoInformation(r.ChartId, new Uri(r.VideoUrl), r.ChannelName, side, partner);
+                return new ChartVideoInformation(r.ChartId, new Uri(r.VideoUrl), r.ChannelName, side, partner,
+                    r.SongStartsAt);
             });
 
             if (chartVideos.Count > 0)
@@ -129,6 +130,7 @@ internal sealed class EFChartRepository : IChartRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var entity = await database.Set<ChartVideoEntity>().FirstOrDefaultAsync(c => c.ChartId == id, cancellationToken);
         var oldUrl = entity?.VideoUrl;
+        var isAnotherVideo = !string.Equals(oldUrl, videoUrl.ToString(), StringComparison.Ordinal);
         if (entity == null)
         {
             await database.Set<ChartVideoEntity>().AddAsync(new ChartVideoEntity
@@ -142,11 +144,12 @@ internal sealed class EFChartRepository : IChartRepository
         {
             entity.VideoUrl = videoUrl.ToString();
             entity.ChannelName = channelName;
+            if (isAnotherVideo) entity.SongStartsAt = null;
         }
 
         await database.SaveChangesAsync(cancellationToken);
 
-        if (!string.Equals(oldUrl, videoUrl.ToString(), StringComparison.Ordinal))
+        if (isAnotherVideo)
             await ApplyVideoRegistration(database, id, oldUrl, videoUrl.ToString(), cancellationToken);
     }
 
