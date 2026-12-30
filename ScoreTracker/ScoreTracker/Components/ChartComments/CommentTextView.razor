@@ -1,5 +1,6 @@
 @namespace ScoreTracker.Web.Components.ChartComments
 @using ScoreTracker.ChartComments.Contracts
+@using ScoreTracker.Components
 
 @foreach (var span in Body)
 {
@@ -15,7 +16,8 @@
         case CommentSpanKind.Link:
             <a class="cmt-link cmt-link-untrusted" href="@span.Url" target="_blank"
                rel="noopener noreferrer nofollow ugc"
-               @onclick="() => OnUntrustedLink.InvokeAsync(span.Url)" @onclick:preventDefault="true">@span.Text</a>
+               @onclick="() => OnUntrustedLink.InvokeAsync(span.Url)" @onclick:preventDefault="true"
+               @onmouseup="released => ReleasedAsync(released, span.Url)" @onauxclick:preventDefault="OnUntrustedLink.HasDelegate">@span.Text</a>
             break;
         default:
             @span.Text
@@ -24,7 +26,12 @@
 }
 
 @code {
+    private const long MiddleButton = 1;
+
     [Parameter] public IReadOnlyList<CommentSpan> Body { get; set; } = Array.Empty<CommentSpan>();
 
     [Parameter] public EventCallback<string?> OnUntrustedLink { get; set; }
+
+    private Task ReleasedAsync(MouseEventArgs released, string? url) =>
+        released.Button == MiddleButton ? OnUntrustedLink.InvokeAsync(url) : Task.CompletedTask;
 }

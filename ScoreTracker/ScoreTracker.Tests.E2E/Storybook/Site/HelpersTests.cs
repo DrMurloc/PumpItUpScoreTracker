@@ -24,6 +24,24 @@ public sealed class HelpersTests(StorybookFixture storybook) : LabTest(storybook
     }
 
     [Theory]
+    [Trait("Verifies", "CLINK-007")]
+    [InlineData(Engine.Chrome)]
+    public async Task ALinkInACommentThatIsNotTrustedAsksWithEitherButtonAndOpensNothing(Engine engine)
+    {
+        await OpenAsync("LiveUnknownLink", engine);
+        var opened = new List<string>();
+        Page.Context.Page += (_, page) => opened.Add(page.Url);
+        var link = Page.Locator("#comment a");
+
+        await link.ClickAsync(new LocatorClickOptions { Button = MouseButton.Middle });
+        await Assertions.Expect(Box("asked")).ToHaveTextAsync("https://stepcharts.example.net/x 1");
+        await link.ClickAsync();
+        await Assertions.Expect(Box("asked")).ToHaveTextAsync("https://stepcharts.example.net/x 2");
+
+        Assert.Empty(opened);
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     public async Task AFileOfTheServersIsSavedUnderItsName(Engine engine)
     {
