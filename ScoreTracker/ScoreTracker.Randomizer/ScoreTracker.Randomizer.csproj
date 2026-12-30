@@ -30,7 +30,7 @@
     <ProjectReference Include="..\ScoreTracker.Data\ScoreTracker.Data.csproj" />
     <!-- Cross-vertical contracts: tournament roles authorize tournament-context draws/settings. -->
     <ProjectReference Include="..\ScoreTracker.EventCompetition\ScoreTracker.EventCompetition.csproj" />
-    <!-- Cross-vertical contracts: a bucket's filter finds its charts there (ADR-007, D6). -->
+    <!-- Cross-vertical contracts: a bucket's filter finds its charts there. -->
     <ProjectReference Include="..\ScoreTracker.Catalog\ScoreTracker.Catalog.csproj" />
     <!-- Transitional (relocated from Catalog at the randomizer overhaul): GetRandomChartsQuery
          stays in Application (MatchSaga sends it) until the Match subsystem is deleted, and

@@ -41,11 +41,9 @@ In `ScoreTracker/`:
 2. **Its look.** `bring.js <group>.css` brings the mock's stylesheet without its comments, and says which colors in it
    still need a token.
 3. **Its script,** by hand, only what the component needs. Words come from the site, not from the script.
-4. **Its words** go through `L[...]`, and land in all nine language files with the component
-   ([LOCALIZATION.md](LOCALIZATION.md)). Only an epic that's still behind its toggle may wait: it lists its own folders
-   and files in `WaitingForLanguages`. **A word the site has with another meaning gets an entry of its own,** with a name
-   in front. `L["Clear"]` empties a box and `L["Table: Clear"]` lets go of a number, and most languages need two words
-   for that. Its English is "Clear" all the same, and that's what your tests expect.
+4. **Its words** go through `L[...]`
+   ([LOCALIZATION.md](LOCALIZATION.md)). **A word the site has with another meaning gets an entry of its own,** with a name
+   in front. `L["Clear"]` empties a box and `L["Table: Clear"]` lets go of a number. Its English is "Clear" all the same, and that's what your tests expect.
 5. **The examples.** Their text is plain English, no `L`. A link goes to `#`. Players and scores are made up
    (STORY-008): take them from the `Sample…` classes.
 6. **The page.** Sections are `<Section Title>`, with `<Example Of="typeof(Examples.Button.Sizes)" Row="true" />`
@@ -73,8 +71,7 @@ Three places:
    "secondary", "quiet"), …);`
 3. In `Stories.cs`, on its story: `Playground = ButtonPage.Playground`.
 
-A knob is the name of a setting. Its type, and what it is when nobody sets it, are read from the component, and so is
-what the code leaves out.
+A knob is the name of a setting.
 
 | You write | You get |
 |---|---|
@@ -95,7 +92,7 @@ what the code leaves out.
 
 - **Classes in the settings part:** `Classes = LayoutPage.Classes` on the story.
 - **Records in the settings:** `Records = [typeof(Fact)]` on the story, and `[Says]` on the record and each of its parts
-  (`[property: Says]` in a primary constructor). A test asks for every record a setting names.
+  (`[property: Says]` in a primary constructor).
 - **A service in the settings:** `[Says]` on its methods, and its class on the story.
 - **Something closed, drawn open:** `Drawn="true"` on an `<Example>`, or `data-drawn` on a figure. `data-drawn="alone"`
   leaves out the button that opens it, and `data-shut` around a part keeps its boxes shut.
@@ -131,20 +128,19 @@ The browser opens everything itself, on the press. The server only hears of it.
   with a number, `data-wish="open 3"`, and the script grants it once.
 - **One dialog at a time.** When a button in a dialog opens another, the first makes way and waits. `OnBack` gives the
   second an arrow that leads back to it.
-- **Words that would be lost:** `Closes="CloseRule.AskFirst"` is all. The script remembers every field when the dialog
-  opens, and "Discard" puts the old values back with `input` and `change`, so `@bind` hears them.
+- **Words that would be lost:** `Closes="CloseRule.AskFirst"` is all.
 - **On a phone** a dialog, a `Wide` box and a menu of eight rows or more come up from the foot and can be pulled down,
   without a line from you.
 - **A dialog can stand in another one, in a small box or in a menu,** and opens on top of it. Every way out means the
   one on top. Escape closes the box first, then the dialog under it.
 - **A box that's drawn only when it's asked for:** draw the `Popover` on the press, with the `id` the button names
-  already, and `piu.js` opens it as it arrives. `OwnScore` does, or a list of 500 charts would carry 500 boxes.
+  already, and `piu.js` opens it as it arrives. `OwnScore` does.
 
 ### The step in the history
 
 The first dialog that opens on a page puts one step into the browser's history, so Back closes the dialog and the reader
 stays on the page. **The step stays when the dialog closes.** The next one takes it over, and a Back that finds nothing
-open goes one further. Taking it back on closing would undo whatever the page did next.
+open goes one further.
 
 - **A dialog with an address of its own** writes it into that step once it's open: `history.replaceState(history.state,
   '', address)`. Closing it puts the page's address back.
@@ -181,8 +177,7 @@ scripts: look for a name before you give it out.
    name. A `HelpTip` with a picture needs the mix as a `<CascadingValue>`. A jacket among the first things on a page is
    `Eager`.
 
-**A script may copy a row that Razor drew** and fill it. Copy it from a `<template>`, never from the page: a row on the
-page may have lost its picture, and the copy would stay without one.
+**A script may copy a row that Razor drew** and fill it. Copy it from a `<template>`, never from the page.
 
 ## What's there to use
 
@@ -209,7 +204,7 @@ page may have lost its picture, and the copy would stay without one.
   its thousands, and one that's missing is a dash. A cell with more than words in it is `score => @<b>…</b>`.
 - **A head that sorts is drawn by `Sorting`,** in a table and in a list of charts.
 - **A graph stands in a `GraphCard` and tells it what it shows.** The card makes the table, the key and the line for one
-  point from that, so nothing is typed twice. A point nobody has is `null`, and with too few of them the card's `TooFew`
+  point from that. A point nobody has is `null`, and with too few of them the card's `TooFew`
   says what's missing.
 - **A name finds its numbers by what it is, never by its place.** A line has its own name, and a key you hand in for it
   has the same one: with `On` it can be pressed. A piece of a bar finds its key by its color, so an empty piece can stay
@@ -252,7 +247,7 @@ page may have lost its picture, and the copy would stay without one.
 - **The focus after a row has gone** is on the next one. In a script of your own, `PIU.standing(button)` before the
   press remembers where it stood, and `PIU.goOn(place)` moves the focus to what's left there.
 - **When the line drops,** whatever needs the server goes quiet half a second later, and words typed meanwhile are told
-  to the server again. You write nothing for it.
+  to the server again.
 
 **A box somebody types in**
 
@@ -305,8 +300,7 @@ page may have lost its picture, and the copy would stay without one.
   `Input…` calls: the framework throws that task away, so a save that breaks is heard by nobody. `PickTests` has a line
   for each part. Give yours one.
 - **A choice that's a link** needs `:is(.piu-seg, .piu-tabs, .piu-chips) a[href]` around it, or `PIU.follow(link)` in
-  your script. It shows the pick, waits for one frame and then lets the link go: Safari draws nothing more once the next
-  page is on its way.
+  your script. It shows the pick, waits for one frame and then lets the link go.
 - **What stands around a control doesn't come and go with its pick,** or Blazor draws it anew and the focus is gone.
 
 ## The suite that opens every page
@@ -316,8 +310,7 @@ needs no Docker.
 
 - **Run what your change touches:** `dotnet test ScoreTracker/ScoreTracker.Tests.E2E --filter
   "FullyQualifiedName~ThatTest"`. One page is `"DisplayName~%22Table%22"`, quotes and all: `Score` alone is in the name
-  of every test. The whole suite runs at the end of an epic's run, and on `main`, split over three machines by the names
-  in `azure-pipelines.yml`.
+  of every test.
 - **In another language:** `LOOK_IN=ko-KR` in front of the command. Do it once for each language when your component
   has new words, in Chrome (`&DisplayName~Chrome`). Its one false alarm is the mix picker's name in Japanese.
 - **It says** "Button at 390 pixels in Safari's engine: a finger has only 20 by 30 pixels: `<button …>` “x”, under
@@ -380,7 +373,7 @@ list uses it again: `NextRowTests` takes yours with two lines.
 **Razor and Blazor**
 
 - **`class` on a library component is overwritten by its own.** Put an element around it.
-- **The link is `<TextLink>`,** because `<link>` is an HTML element that can't hold anything.
+- **The link is `<TextLink>`.**
 - **Beside a named slot the rest needs its name too:** with `<Lead>` or `<Foot>` in a `GraphCard`, the graph goes into
   `<ChildContent>`.
 - **Razor inside Razor goes one deep.** A column whose cell is `@<b>…</b>` can't be written in an attribute of something
@@ -410,8 +403,7 @@ list uses it again: `NextRowTests` takes yours with two lines.
 
 **Styles**
 
-- **One shape of rule is out:** `:has(…)` on the left and anything at all at the right end (`>*`, `>:not(…)`) makes a
-  phone restyle the whole page whenever something appears. Give the right side a class or an attribute by name.
+- **One shape of rule is out:** `:has(…)` on the left and anything at all at the right end (`>*`, `>:not(…)`). Give the right side a class or an attribute by name.
 - **A grid that's aligned by its baseline keeps its old widths in Safari** when words change in place or the web font
   comes late. Align it at the start, or make it a flex row. `stale.js` finds such lines.
 - **What a page centers in a grid needs `grid-template-columns: minmax(0, 1fr)`,** or the column grows with what's in
@@ -453,7 +445,6 @@ list uses it again: `NextRowTests` takes yours with two lines.
   `sessionStorage`, and read it afterwards.
 - **A `float` handed to the page by Playwright doesn't arrive as a number.** Cast it to `double`.
 - **To type as a phone or in Korean,** use Chrome's DevTools, as `BoxTests` does.
-- **A test that fails only on a busy machine** can be forced here with `one-core.ps1`.
 
 **What GitHub checks**
 
