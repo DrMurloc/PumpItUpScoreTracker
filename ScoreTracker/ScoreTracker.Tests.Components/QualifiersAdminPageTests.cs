@@ -62,10 +62,10 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         Services.AddSingleton(_mediator.Object);
     }
 
-    private void GivenRefused()
+    private void GivenRefused(Exception refusal)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetQualifiersAdminQuery>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new NotAuthorizedException("manage this tournament's qualifiers"));
+            .ThrowsAsync(refusal);
         Services.AddSingleton(_mediator.Object);
     }
 
@@ -92,11 +92,14 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     private static QualifierAdminPlay ImportedPlay(Chart chart, int score = 970000, double rating = 950) =>
         new(chart, score, rating, SubmissionSource.OfficialImport, null, FirstSeen);
 
-    [Fact]
+    public static TheoryData<Exception> Refusals => new() { new NotAuthorizedException("manage this tournament's qualifiers"), new UserNotLoggedInException() };
+
+    [Theory]
+    [MemberData(nameof(Refusals), DisableDiscoveryEnumeration = true)]
     [Trait("Verifies", "QUAL-019")]
-    public void ANonOrganizerIsRefusedRatherThanShownTheField()
+    public void WhoeverRunsNoTournamentIsRefusedSignedInOrNot(Exception refusal)
     {
-        GivenRefused();
+        GivenRefused(refusal);
 
         var page = Render();
 

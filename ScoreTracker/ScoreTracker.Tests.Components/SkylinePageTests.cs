@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -173,16 +174,21 @@ public sealed class SkylinePageTests : ComponentTestBase
         Assert.True(page.Find(".piu-skyline").HasAttribute("data-live"));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "SESSION-001")]
-    public void AnybodyElseLeavesAPrivatePageWithoutLearningWhoseItIs()
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void AnybodyElseLeavesAPrivatePageWithoutLearningWhoseItIsSignedInOrNot(bool isSignedIn, bool isTheFirstResponse)
     {
         Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
         _isPublic = false;
         FourNights();
-        SignedInAs(Guid.NewGuid());
+        if (isSignedIn) SignedInAs(Guid.NewGuid());
+        else CurrentUser.SetupGet(c => c.User).Throws<UserNotLoggedInException>();
 
-        var page = FirstResponse();
+        IRenderedFragment page = isTheFirstResponse ? FirstResponse() : Live();
 
         page.MarkupMatches("");
         Assert.EndsWith("/", Address);

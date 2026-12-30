@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Domain.Models;
@@ -172,19 +174,30 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "QUAL-013")]
-    public void NoPhotoUrlReachesThePlayerMarkup()
+    public async Task NotEvenAnOrganizerSeesAPhotoHereWhereverThePageCouldGetOne()
     {
         var chart = BuildChart("Alpha", 22);
+        var photo = new Uri("https://piu.test/qualifiers/secret-shot.png");
         var entry = new QualifierEntry(Name.From("player"), true, 1300.25, new[]
         {
             new QualifierPlay(chart, 990000, 1300.25, SubmissionSource.Manual)
         });
         GivenBoard(new QualifierBoard(Config(new[] { chart }), Name.From("Test Cup"),
             new[] { entry }, Array.Empty<Name>(), null, false, false, Array.Empty<Guid>()));
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        CurrentUser.SetupGet(c => c.IsLoggedInAsAdmin).Returns(true);
+        CurrentUser.SetupGet(c => c.User).Returns(Owner);
+        _mediator.Setup(m => m.Send(It.IsAny<GetQualifiersAdminQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new QualifierAdminView(Config(new[] { chart }), Name.From("Test Cup"),
+                new[] { new QualifierAdminEntry(entry.UserName, true, entry.Total, _clock.Object.Now, new[] { new QualifierAdminPlay(chart, 990000, 1300.25, SubmissionSource.Manual, photo, _clock.Object.Now) }) },
+                Array.Empty<Name>(), Array.Empty<QualifierDuplicateGroup>()));
 
         var page = Render();
+        await page.Find("[aria-label='Show Submissions']").ClickAsync(new MouseEventArgs());
 
-        Assert.DoesNotContain("qualifiers/", page.Markup);
+        Assert.Contains("Alpha", page.Find(".qual-breakdown").TextContent);
+        Assert.DoesNotContain("secret-shot", page.Markup);
+        _mediator.Verify(m => m.Send(It.IsAny<GetQualifiersAdminQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
