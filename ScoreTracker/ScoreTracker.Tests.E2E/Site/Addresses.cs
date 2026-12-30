@@ -9,8 +9,6 @@ public sealed record Arrival(string? At = null, int Status = 200, KnownToday? Kn
 
 public sealed record KnownToday(string Because, IReadOnlyList<string> Wrong)
 {
-    public bool IsSeenIn(IReadOnlyList<string> seen) => seen.Any(each => Wrong.Any(each.Contains));
-
     public bool IsAllThatIs(IReadOnlyList<string> wrong) => wrong.All(said => Wrong.Any(said.Contains)) && Wrong.All(each => wrong.Any(said => said.Contains(each)));
 }
 
@@ -18,8 +16,6 @@ internal static partial class Addresses
 {
     private const string LatestOfACommunity = "/Community/Leaderboard?Tab=Latest";
     private const string ForTheOwnerAlone = "/Admin";
-
-    private static readonly string[] TooWide = ["pixels wide on a phone"];
 
     private static readonly Who[] Everybody = Enum.GetValues<Who>();
     private static readonly Who[] WhoeverIsSignedIn = [Who.TheOwnerOnADesktop, Who.APlayerOnAPhone];
@@ -74,16 +70,20 @@ internal static partial class Addresses
         On(AVisitor, new Arrival("/Welcome"), "/", "/Pumbility/Hardmode", "/Pumbility/Phoenix1"),
         On(AVisitor, new Arrival("/Login"), "/Account", "/Account/Merge", "/CommunityTools", "/Developers", "/Developers/{ToolId:guid}", "/Developers/{ToolId:guid}/api", "/Developers/{ToolId:guid}/code",
             "/Developers/{ToolId:guid}/insights", "/Developers/{ToolId:guid}/players", "/Developers/{ToolId:guid}/webhooks", "/Home", "/Setup", "/UploadPhoenixScores", "/UploadXXScores"),
-        Broken(Everybody, "a player's name or a song's that is one long word doesn't break", TooWide, "/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}", "/Player/{UserIdParam:guid}", "/Tournament/{TournamentId:guid}/Qualifiers"),
-        Broken(OnAPhone, "a player's name that is one long word doesn't break, until the new Sessions page is Live", TooWide, "/Player/{UserIdParam:guid}/Sessions"),
-        Broken(WhoeverIsSignedIn, "a song's name that is one long word doesn't break", TooWide, "/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown"),
-        Broken([Who.TheOwnerOnADesktop], "a rival's name that is one long word doesn't break", TooWide, "/Rivals"),
-        Broken(OnAPhone, "it doesn't say how wide it is, so a phone shows it as small as a desktop does", TooWide, "/Privacy"),
+        Broken(Everybody, "a song's name that is one long word doesn't break", SticksOut("<div.chart-hero-id>"), "/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}"),
+        Broken(OnAPhone, "a player's name that is one long word doesn't break", SticksOut("<div.ph-identity>"), "/Player/{UserIdParam:guid}"),
+        Broken([Who.TheOwnerOnADesktop], "a player's name that is one long word doesn't break, and stands beside the reader's own too", SticksOut("<div.ph-identity>", "<span.rvl-h2h-who>"), "/Player/{UserIdParam:guid}"),
+        Broken([Who.APlayerOnAPhone], "a player's name that is one long word doesn't break", SticksOut("<div.olb-rank-card.olb-row-me> > <span>"), "/Tournament/{TournamentId:guid}/Qualifiers"),
+        Broken([Who.TheOwnerOnADesktop, Who.SomebodySignedOutOnAPhone], "a player's name that is one long word doesn't break", SticksOut("<div.olb-rank-card> > <span>"), "/Tournament/{TournamentId:guid}/Qualifiers"),
+        Broken(OnAPhone, "a player's name that is one long word doesn't break, until the new Sessions page is Live", SticksOut("<div.d-flex.align-center.gap-3.mb-3> > <div>"), "/Player/{UserIdParam:guid}/Sessions"),
+        Broken(WhoeverIsSignedIn, "a song's name that is one long word doesn't break", SticksOut("<span.bd-nodata-names>"), "/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown"),
+        Broken([Who.TheOwnerOnADesktop], "a rival's name that is one long word doesn't break", SticksOut("<div.rvl-row>"), "/Rivals"),
+        Broken(OnAPhone, "it doesn't say how wide it is, so a phone shows it as small as a desktop does", [$"pixels wide on a phone of {EveryPage.Phone}"], "/Privacy"),
         Broken(AVisitor, "it asks who is signed in before it sends a visitor to sign in, until the new Account page is Live", Dies("UserNotLoggedInException"), "/Account/Data/Delete", "/Account/Data/Undo"),
         Broken(AVisitor, "it asks for the reader's To Do list before it sends a visitor away", Dies("UserNotLoggedInException"), "/Pumbility", "/Pumbility/Breakdown", "/Pumbility/Pool"),
         Broken([Who.APlayerOnAPhone], "nobody but its maker has the tool, and the page doesn't expect that, until the new Community Tools pages are Live", Dies("ToolNotFoundException"),
             "/Developers/{ToolId:guid}/code", "/Developers/{ToolId:guid}/players"),
-        Broken([Who.APlayerOnAPhone], "nobody but its maker has the tool, and the page waits for it forever, until the new Community Tools pages are Live", ["something on it is still loading", "there is nothing on it"],
+        Broken([Who.APlayerOnAPhone], "nobody but its maker has the tool, and the page waits for it forever, until the new Community Tools pages are Live", ["still loading: ", "there is nothing on it"],
             "/Developers/{ToolId:guid}", "/Developers/{ToolId:guid}/api", "/Developers/{ToolId:guid}/insights", "/Developers/{ToolId:guid}/webhooks")
     }.SelectMany(each => each).ToDictionary(each => each.Visit, each => each.Arrival);
 
@@ -117,6 +117,8 @@ internal static partial class Addresses
     private static IEnumerable<((string Page, Who Who) Visit, Arrival Arrival)> On(Who[] visitors, Arrival arrival, params string[] pages) => pages.SelectMany(page => visitors.Select(who => ((page, who), arrival)));
 
     private static IEnumerable<((string Page, Who Who) Visit, Arrival Arrival)> Broken(Who[] visitors, string because, string[] wrong, params string[] pages) => On(visitors, new Arrival(Known: new KnownToday(because, wrong)), pages);
+
+    private static string[] SticksOut(params string[] what) => what.Select(each => $"{each} sticks out of a phone").ToArray();
 
     private static string[] Dies(string of) => ["it shows the error bar", of];
 

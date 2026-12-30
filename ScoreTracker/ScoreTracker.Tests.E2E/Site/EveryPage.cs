@@ -27,8 +27,9 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
           const main = () => document.querySelector('main') ?? document.body;
           const isOurs = () => location.hostname === '127.0.0.1';
           const inTheApp = () => !!document.querySelector('[data-panel=bar]');
-          const isLoading = one => one.matches(inTheApp() ? '.mud-progress-circular, .mud-skeleton, [aria-busy=true]' : '.live[aria-busy]') && one.checkVisibility();
-          const named = one => `<${one.localName}${one.id ? `#${one.id}` : ''}${[...one.classList].map(name => `.${name}`).join('')}>`;
+          const LOADERS = '.mud-progress-circular, .mud-progress-linear.mud-progress-indeterminate, .mud-skeleton, .patience-card, .title-skeleton, .piu-patience, .piu-skel, [aria-busy=true]';
+          const isLoading = one => one.matches(inTheApp() ? LOADERS : '.live[aria-busy]') && one.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+          const named = one => `${one.id || one.classList.length || !one.parentElement ? '' : `${named(one.parentElement)} > `}<${one.localName}${one.id ? `#${one.id}` : ''}${[...one.classList].map(name => `.${name}`).join('')}>`;
           const rightOf = one => one.getBoundingClientRect().right;
           const isCutOff = one => { for (let around = one; around && around !== document.body; around = around.parentElement) if (getComputedStyle(around).position === 'fixed' || around !== one && getComputedStyle(around).overflowX !== 'visible') return true; };
           addEventListener('DOMContentLoaded', () => {
@@ -41,8 +42,7 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
               const waits = [];
               if (look.broke() || !isOurs()) return waits;
               if (inTheApp() && document.querySelector('head > title[data-first]')) waits.push('its live connection never came up');
-              const loading = [...main().querySelectorAll('*')].find(isLoading);
-              if (loading) waits.push(`something on it is still loading: ${named(loading)}`);
+              for (const one of main().querySelectorAll('*')) if (isLoading(one)) waits.push(`still loading: ${named(one)}`);
               if (!main().innerText.trim() && !main().querySelector('img, svg, canvas, input')) waits.push('there is nothing on it');
               return waits;
             },
@@ -53,8 +53,9 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
               if (document.querySelector('.dash-widget-error')) wrong.push('a widget on it broke');
               const wide = document.documentElement.scrollWidth;
               if (phone && isOurs() && wide > phone) {
-                const from = [...document.body.querySelectorAll('*')].filter(one => rightOf(one) > phone + 1 && !(rightOf(one.parentElement) > phone + 1) && !isCutOff(one)).slice(0, 3).map(named);
-                wrong.push(`it is ${wide} pixels wide on a phone of ${phone}: ${from.join(', ')}`);
+                const out = [...document.body.querySelectorAll('*')].filter(one => rightOf(one) > phone + 1 && !(rightOf(one.parentElement) > phone + 1) && !isCutOff(one));
+                wrong.push(...out.map(one => `${named(one)} sticks out of a phone`));
+                if (!out.length) wrong.push(`it is ${wide} pixels wide on a phone of ${phone}`);
               }
               return wrong;
             }
@@ -90,16 +91,33 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
 
     public async Task<IReadOnlyList<string>> LookAtAsync(Visit visit, Arrival arrival, int patience = Patience, Func<IPage, Task>? before = null, Func<IPage, Task>? after = null)
     {
-        var address = Addresses.Of(visit.Page, _site);
-        var wrong = new List<string>();
-        var answers = new ConcurrentQueue<IResponse>();
-        var page = await _browsers[visit.Who].NewPageAsync();
-        page.Response += (_, answer) => answers.Enqueue(answer);
-        try
+        return await CloseAsync(await OpenAsync(visit, arrival, patience, before, after));
+    }
+
+    private async Task OpenAllAsync(ConcurrentQueue<Visit> waiting)
+    {
+        Opened? last = null;
+        while (waiting.TryDequeue(out var visit))
         {
+            var opened = await OpenAsync(visit, Addresses.ArrivalOf(visit), Patience);
+            if (last != null) await LookAgainAsync(last);
+            last = opened;
+        }
+
+        if (last != null) await LookAgainAsync(last);
+    }
+
+    private async Task<Opened> OpenAsync(Visit visit, Arrival arrival, int patience, Func<IPage, Task>? before = null, Func<IPage, Task>? after = null)
+    {
+        var opened = new Opened(await _browsers[visit.Who].NewPageAsync(), visit, arrival) { Phone = visit.IsOnAPhone ? Phone : 0 };
+        await TryAsync(opened, async page =>
+        {
+            page.Response += (_, answer) => opened.Answers.Enqueue(answer);
             if (before != null) await before(page);
+            var address = Addresses.Of(visit.Page, _site);
             var first = await page.GotoAsync(address);
-            if (first!.Status != arrival.Status) wrong.Add($"it answered {first.Status}, and not {arrival.Status}");
+            opened.First = first!.Url;
+            if (first.Status != arrival.Status) opened.Wrong.Add($"it answered {first.Status}, and not {arrival.Status}");
             if (arrival.At is { } elsewhere) await ArriveAsync(page, elsewhere, patience);
             if (after != null)
             {
@@ -107,37 +125,57 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
                 await after(page);
             }
 
-            wrong.AddRange(await LookAsync(page, visit.IsOnAPhone ? Phone : 0, visit.FoldsUp ? null : arrival.Known, after == null ? patience : ALittle));
+            opened.Wrong.AddRange(await LookAsync(opened, visit.FoldsUp ? null : arrival.Known, after == null ? patience : ALittle));
             var (at, expected) = (PathOf(page.Url), arrival.At ?? PathOf(fixture.BaseUrl + address));
-            if (!IsAt(at, expected)) wrong.Add($"it ended on {at}, and not on {expected}");
-            if (visit.FoldsUp && wrong.Count == 0) wrong.AddRange((await FoldAsync(page, arrival.Known, patience)).Select(each => $"folded to a phone, {each}"));
-            foreach (var answer in answers.Where(answer => answer.Status >= 400 && answer.Url != first.Url && answer.Url.StartsWith(fixture.BaseUrl, StringComparison.Ordinal)))
-                wrong.Add($"{PathOf(answer.Url)} answered {answer.Status}");
-            return wrong.Distinct().ToArray();
-        }
-        finally
-        {
-            await page.CloseAsync();
-        }
+            if (!IsAt(at, expected)) opened.Wrong.Add($"it ended on {at}, and not on {expected}");
+            if (visit.FoldsUp && opened.Wrong.Count == 0) opened.Wrong.AddRange(await FoldAsync(opened, patience));
+        });
+        return opened;
     }
 
-    private static async Task<string[]> FoldAsync(IPage page, KnownToday? known, int patience)
+    private async Task LookAgainAsync(Opened opened)
     {
-        await page.SetViewportSizeAsync(Phone, 844);
-        if (known == null && (await LookAsync(page, Phone, known, patience)).Length == 0) return [];
-        await page.ReloadAsync();
-        return await LookAsync(page, Phone, known, patience);
+        await TryAsync(opened, async _ => opened.Wrong.AddRange(await LookAsync(opened, null, opened.Arrival.Known == null ? Patience : LongEnoughToFinish)));
+        _findings[opened.Visit].SetResult(await CloseAsync(opened));
     }
 
-    private static async Task<string[]> LookAsync(IPage page, int phone, KnownToday? known, int patience)
+    private async Task<IReadOnlyList<string>> CloseAsync(Opened opened)
+    {
+        await TryAsync(opened, page => page.CloseAsync());
+        var missing = opened.Answers.Where(answer => answer.Status >= 400 && answer.Url != opened.First && answer.Url.StartsWith(fixture.BaseUrl, StringComparison.Ordinal));
+        return opened.Wrong.Concat(missing.Select(answer => $"{PathOf(answer.Url)} answered {answer.Status}")).Distinct().ToArray();
+    }
+
+    private static async Task TryAsync(Opened opened, Func<IPage, Task> what)
+    {
+        try
+        {
+            await what(opened.Page);
+        }
+        catch (Exception problem)
+        {
+            opened.Wrong.Add($"nobody could look at it: {problem.Message}");
+        }
+    }
+
+    private static async Task<string[]> FoldAsync(Opened opened, int patience)
+    {
+        opened.Phone = Phone;
+        await opened.Page.SetViewportSizeAsync(Phone, 844);
+        if (opened.Arrival.Known == null && (await LookAsync(opened, null, patience)).Length == 0) return [];
+        await opened.Page.ReloadAsync();
+        return await LookAsync(opened, opened.Arrival.Known, patience);
+    }
+
+    private static async Task<string[]> LookAsync(Opened opened, KnownToday? known, int patience)
     {
         for (var began = Stopwatch.StartNew(); ; await Task.Delay(ALittle))
         {
-            await RestAsync(page, known == null ? patience : Math.Min(patience, LongEnoughToFinish));
+            await RestAsync(opened.Page, known == null ? patience : Math.Min(patience, LongEnoughToFinish));
             try
             {
-                var seen = await page.EvaluateAsync<string[]>("phone => look.wrong(phone)", phone);
-                if (known == null || known.IsSeenIn(seen) || began.ElapsedMilliseconds > patience) return seen;
+                var seen = await opened.Page.EvaluateAsync<string[]>("phone => look.wrong(phone)", opened.Phone);
+                if (known == null || known.IsAllThatIs(seen) || began.ElapsedMilliseconds > patience) return seen;
             }
             catch (PlaywrightException wentOn) when (wentOn.Message.Contains("navigation", StringComparison.Ordinal))
             {
@@ -164,19 +202,6 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         }
     }
 
-    private async Task OpenAllAsync(ConcurrentQueue<Visit> waiting)
-    {
-        while (waiting.TryDequeue(out var visit))
-            try
-            {
-                _findings[visit].SetResult(await LookAtAsync(visit, Addresses.ArrivalOf(visit)));
-            }
-            catch (Exception problem)
-            {
-                _findings[visit].SetResult([$"nobody could look at it: {problem.Message}"]);
-            }
-    }
-
     private async Task<IBrowserContext> NewBrowserAsync(Who who)
     {
         var isPhone = who != Who.TheOwnerOnADesktop;
@@ -192,5 +217,16 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         await fixture.SignInAsync(page, who == Who.TheOwnerOnADesktop ? _site.Owner : _site.Player);
         await page.CloseAsync();
         return browser;
+    }
+
+    private sealed record Opened(IPage Page, Visit Visit, Arrival Arrival)
+    {
+        public int Phone { get; set; }
+
+        public string First { get; set; } = "";
+
+        public List<string> Wrong { get; } = [];
+
+        public ConcurrentQueue<IResponse> Answers { get; } = new();
     }
 }
