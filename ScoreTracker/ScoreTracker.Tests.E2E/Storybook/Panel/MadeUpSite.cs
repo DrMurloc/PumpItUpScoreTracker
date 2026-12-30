@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using MudBlazor.Services;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Communities.Contracts.Queries;
@@ -56,7 +57,7 @@ public static class MadeUpSite
             .AddCascadingValue<IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>())
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>()
             .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
-            .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>();
+            .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>().AddMudServices();
     }
 
     public static void UseTheLanguageAskedFor(this WebApplication app)
@@ -168,16 +169,16 @@ public static class MadeUpSite
         }
     }
 
-    private sealed class MadeUpAnswers : IMediator
+    private sealed class MadeUpAnswers : MadeUpMediator
     {
         private static readonly string[] Everybodys =
         {
             "World", "Brazil", "Canada", "Chile", "France", "Germany", "Indonesia", "Korea", "New Zealand", "Spain", "United States of America"
         };
 
-        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        protected override object AnswerTo(object request)
         {
-            object answer = request switch
+            return request switch
             {
                 GetChartsQuery { ChartIds: { } asked } week => SampleWeek.Keys.Select(key => key.Chart with { Mix = week.Mix }).Where(chart => asked.Contains(chart.Id)).DistinctBy(chart => chart.Id).ToArray(),
                 GetChartsQuery charts => PhoenixTwoSongs.ChartsOn(charts.Mix),
@@ -197,40 +198,13 @@ public static class MadeUpSite
                 StartOfficialImportCommand { Source: StoredCredentialSource { Ciphertext: var end } } => EndingIn(end),
                 StartOfficialImportCommand { Source: TypedCredentialSource typed } => EndingIn(typed.Username.Reveal(), typed.Password.Reveal()),
                 StoreImportCredentialCommand => new StoredImportCredential(Guid.NewGuid(), nameof(ImportStartOutcome.CoolingDown)),
-                _ => throw new NotSupportedException($"Nobody made up an answer to {request.GetType().Name}.")
+                _ => throw Nobody(request)
             };
-            return Task.FromResult((TResponse)answer);
         }
 
-        public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest
+        protected override bool Hears(object command)
         {
-            return request is ForgetAllImportCredentialsCommand or RegisterWeeklyChartScoreCommand or RecordDailyStepScoreCommand ? Task.CompletedTask : throw new NotSupportedException();
-        }
-
-        public Task<object?> Send(object request, CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException();
-        }
-
-        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException();
-        }
-
-        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException();
-        }
-
-        public Task Publish(object notification, CancellationToken cancellationToken = default)
-        {
-            throw new NotSupportedException();
-        }
-
-        public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)
-            where TNotification : INotification
-        {
-            throw new NotSupportedException();
+            return command is ForgetAllImportCredentialsCommand or RegisterWeeklyChartScoreCommand or RecordDailyStepScoreCommand;
         }
 
         private static IEnumerable<SampleEntry> YoursOn(DeckKey key) => SampleWeek.BoardOf(key).Where(entry => entry.Mark == PlayerMark.You);

@@ -289,6 +289,27 @@ public sealed class TowersTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "SESSIMP-005")]
+    [InlineData(Engine.Chrome)]
+    public async Task HoweverManyAnImportSavesAtOnceTheirLightsAreAllOnWithinTwoSeconds(Engine engine)
+    {
+        await OpenAsync("LiveFirstImport", engine, phone: true);
+        Assert.Equal(0, await Sky.EvaluateAsync<int>(LightsOn));
+        await Page.EvaluateAsync("""
+            () => {
+              window.longest = 0; const sky = document.getElementById('sky');
+              const look = () => { for (const { effect } of sky.getAnimations({ subtree: true })) { const { endTime } = effect.getComputedTiming(); if (Number.isFinite(endTime)) window.longest = Math.max(window.longest, endTime); } requestAnimationFrame(look); };
+              look();
+            }
+            """);
+
+        await PressAsync("all");
+
+        await Page.WaitForFunctionAsync($"() => ({LightsOn})(document.getElementById('sky')) === 768 && !document.getElementById('sky').getAnimations({{ subtree: true }}).length");
+        Assert.InRange(await Page.EvaluateAsync<double>("window.longest"), 1, 2_000);
+    }
+
+    [Theory]
     [Trait("Verifies", "GAMELIB-023")]
     [InlineData(Engine.Chrome)]
     public async Task AnAnswerToAnEarlierPickDoesntTakeTheTowersBack(Engine engine)

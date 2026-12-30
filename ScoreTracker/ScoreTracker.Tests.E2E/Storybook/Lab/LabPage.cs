@@ -77,6 +77,7 @@ public sealed class LabPage : ComponentBase
             "Towers" => Draw.Part<Towers>(),
             "TwentyFirst" => Draw.Part<Towers>(("OpensOn", 20)),
             "LiveTowers" => Draw.Live<Towers>(("IsLive", true)),
+            "LiveFirstImport" => Draw.Live<Towers>(("IsLive", true), ("AreAllAtOnce", true)),
             "TheMost" => Draw.Part<Towers>(("Sessions", SampleSessions.TheMost)),
             "AllAtOnce" => Draw.Part<Towers>(("Sessions", SampleSessions.AllAtOnce)),
             "Map" => Draw.Part<Maps>(),
@@ -95,6 +96,8 @@ public sealed class LabPage : ComponentBase
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
             "LiveAccount" => Draw.Live<Accounts>(),
+            "Nights" => Draw.Part<Nights>(),
+            "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
             _ => Draw.Part<Rows>()
         }));
         builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html(What == "LiveAccount" ? TheSitesOwnCard : """<div id="components-reconnect-modal"></div>"""));

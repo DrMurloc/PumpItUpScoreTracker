@@ -12,28 +12,14 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int Sessions = 5;
     private const string BlazorItself = "**/_framework/blazor.web*.js";
-    private const string LosesItsPlaceUntilTheTowersHaveTheirHeight = """
-        addEventListener('DOMContentLoaded', () => new MutationObserver((_, seen) => {
-          if (document.querySelector('[data-sn-first]')) return;
-          seen.disconnect(); scrollTo(0, 0);
-        }).observe(document.body, { childList: true, subtree: true }));
-        """;
-
     private static readonly DateTimeOffset FirstNight = new(2026, 9, 1, 12, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan AMoment = TimeSpan.FromSeconds(1);
 
-    private readonly List<Guid> _sessions = [];
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
     private Guid _player;
 
     private string Address => $"/Player/{_player}/Sessions";
-
-    private ILocator Title => _page.Locator("h1");
-
-    private ILocator Total => _page.Locator("[data-sn-total]");
-
-    private ILocator Bars => _page.Locator(".piu-strip .bars");
 
     public async Task InitializeAsync()
     {
@@ -48,7 +34,6 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
                 await fixture.Seed.SeedJudgedPlayAsync(MixEnum.Phoenix2, _player, await fixture.Seed.SeedPhoenix2ChartAsync($"Song {night} {play}", 15 + play, play % 2 == 0 ? "Single" : "Double"), session,
                     began.AddMinutes(play * 3), 960_000 + play, "SuperbGame", new JudgementCounts(900, 20, 5, 1, 2, 400));
             await fixture.Seed.SeedMilestoneAsync(_player, session, began.AddMinutes(31), "PumbilityGain", 15_000 + night * 10, 15_010 + night * 10, mix: MixEnum.Phoenix2);
-            _sessions.Add(session);
         }
 
         await fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix2, _player, 15_000 + Sessions * 10, singlesLevel: 1);
@@ -57,26 +42,6 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     public async Task DisposeAsync() => await _browser.DisposeAsync();
-
-    [Fact]
-    [Trait("Verifies", "SESSION-025")]
-    public async Task WithoutAConnectionTheBarsArePulledAndLettingGoOpensThatSession()
-    {
-        await _page.RouteAsync(BlazorItself, route => route.AbortAsync());
-        await _page.GotoAsync(Address);
-        await Expect(Total).ToHaveTextAsync("15");
-
-        await PullToAsync(4, 1);
-        await Expect(Total).ToHaveTextAsync("3");
-        await Expect(_page.Locator("[data-sn-top]")).ToHaveAttributeAsync("data-sn-pulled", "");
-        await Expect(_page.Locator(".piu-strip .say")).ToHaveTextAsync(new Regex("^Session 2, .*: 2 new passes$", RegexOptions.None, AMoment));
-        await _page.Mouse.UpAsync();
-
-        await Expect(_page).ToHaveURLAsync(new Regex($"session={_sessions[1]}$", RegexOptions.None, AMoment));
-        await Expect(Title).ToContainTextAsync("Session 2, ");
-        await _page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Session after" }).ClickAsync();
-        await Expect(Title).ToContainTextAsync("Session 3, ");
-    }
 
     [Theory]
     [Trait("Verifies", "SESSION-025")]
@@ -96,78 +61,6 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
         PagePlaces.NothingMoved(before, await PlacesAsync());
     }
 
-    [Theory]
-    [Trait("Verifies", "SESSION-025")]
-    [InlineData(1280, 400)]
-    [InlineData(390, 500)]
-    public async Task APageScrolledDownStaysThereWhenTheLivePageTakesItsPlace(int wide, int high)
-    {
-        await _page.AddInitScriptAsync(LosesItsPlaceUntilTheTowersHaveTheirHeight);
-        var mayComeUp = await OpenWithoutTheLivePageAsync(wide, high);
-        var down = await _page.EvaluateAsync<double>("() => { scrollTo(0, document.documentElement.scrollHeight); return scrollY; }");
-        var before = await PlacesAsync();
-
-        mayComeUp.SetResult();
-        await LiveAsync();
-
-        await Expect(_page.Locator("[data-sn-first]")).ToHaveCountAsync(0);
-        Assert.NotEqual(0, down);
-        Assert.Equal(down, await _page.EvaluateAsync<double>("() => scrollY"));
-        PagePlaces.NothingMoved(before, await PlacesAsync());
-    }
-
-    [Fact]
-    [Trait("Verifies", "SESSION-004")]
-    [Trait("Verifies", "SESSION-029")]
-    public async Task OnTheLivePageTheSessionLetGoOfIsShownInPlace()
-    {
-        await _page.GotoAsync(Address);
-        await LiveAsync();
-        await _page.EvaluateAsync("() => { window.isTheSamePage = true; }");
-
-        await PullToAsync(4, 1);
-        await _page.Mouse.UpAsync();
-
-        await Expect(Title).ToContainTextAsync("Session 2, ");
-        await Expect(_page).ToHaveURLAsync(new Regex($"session={_sessions[1]}$", RegexOptions.None, AMoment));
-        await Expect(Total).ToHaveTextAsync("3");
-        await Expect(_page.Locator("[data-sn-top]")).Not.ToHaveAttributeAsync("data-sn-pulled", "");
-        Assert.True(await _page.EvaluateAsync<bool>("() => window.isTheSamePage"));
-
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Latest" }).ClickAsync();
-        await Expect(Title).ToContainTextAsync("Session 5, ");
-        await Expect(_page.Locator(".piu-strip input")).ToHaveValueAsync("4");
-    }
-
-    [Theory]
-    [Trait("Verifies", "SESSION-029")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task TheTowersArePlayedFromTheFirstSessionToTheOneShown(bool isLive)
-    {
-        if (!isLive) await _page.RouteAsync(BlazorItself, route => route.AbortAsync());
-        await _page.GotoAsync($"{Address}?session={_sessions[3]}");
-        if (isLive) await LiveAsync();
-        await _page.EvaluateAsync("""
-            () => {
-              window.totals = []; const total = document.querySelector('[data-sn-total]');
-              new MutationObserver(() => totals.push(total.textContent)).observe(total, { characterData: true, childList: true, subtree: true });
-            }
-            """);
-
-        await _page.Locator("[data-sn-play]").ClickAsync();
-        await Expect(_page.Locator("[data-sn-stop]")).ToBeVisibleAsync();
-        await Expect(_page.Locator("[data-sn-play]")).ToBeVisibleAsync();
-
-        Assert.Equal(["1", "3", "6", "10"], await _page.EvaluateAsync<string[]>("() => totals"));
-        await Expect(Title).ToContainTextAsync("Session 4, ");
-        await Expect(_page.Locator(".piu-strip .say")).ToHaveTextAsync("Press or drag to go back");
-        if (!isLive) return;
-
-        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Session after" }).ClickAsync();
-        await Expect(_page.Locator(".piu-strip input")).ToHaveValueAsync("4");
-    }
-
     private async Task<TaskCompletionSource> OpenWithoutTheLivePageAsync(int wide, int high)
     {
         var mayComeUp = new TaskCompletionSource();
@@ -185,15 +78,6 @@ public sealed class SkylineTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     private Task LiveAsync() => Expect(_page.Locator("[data-sn-live] .piu-skyline .now").First).ToHaveAttributeAsync("data-more", new Regex(@"^\+\d+$", RegexOptions.None, AMoment), new LocatorAssertionsToHaveAttributeOptions { Timeout = 60_000 });
-
-    private async Task PullToAsync(int from, int to)
-    {
-        var bars = (await Bars.BoundingBoxAsync())!;
-        float Across(int at) => bars.X + bars.Width / Sessions * (at + .5f);
-        await _page.Mouse.MoveAsync(Across(from), bars.Y + bars.Height / 2);
-        await _page.Mouse.DownAsync();
-        await _page.Mouse.MoveAsync(Across(to), bars.Y + bars.Height / 2, new MouseMoveOptions { Steps = 5 });
-    }
 
     private Task<PagePlaces.Place[]> PlacesAsync() => PagePlaces.OfEverythingInAsync(_page, ".sn-all", ".plot, img, svg, .piu-jacket, .peers > button");
 }

@@ -138,6 +138,11 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Expect(Open).ToHaveCountAsync(0);
         await Expect(Box("more")).ToHaveAttributeAsync("aria-expanded", "false");
         await Expect(Box("done")).ToHaveTextAsync("1 filled, 0 done");
+
+        await PressAsync("wide");
+        await PressAsync("board");
+        await ExpectOpenAsync("loaded");
+        await Expect(Open).ToHaveCountAsync(0);
     }
 
     [Theory]

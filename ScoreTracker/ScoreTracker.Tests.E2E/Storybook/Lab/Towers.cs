@@ -22,11 +22,18 @@ public sealed class Towers : LabPart
     public bool IsLive { get; set; }
 
     [Parameter]
+    public bool AreAllAtOnce { get; set; }
+
+    [Parameter]
     public int? OpensOn { get; set; }
 
     private IReadOnlyList<SessionBar> Bars => _isIn ? Sessions.Bars : Sessions.Bars.SkipLast(1).ToArray();
 
-    protected override void OnInitialized() => _at = OpensOn ?? Sessions.Last;
+    protected override void OnInitialized()
+    {
+        if (AreAllAtOnce) (Sessions, _saved) = (SampleSessions.AllAtOnce, 0);
+        _at = OpensOn ?? Sessions.Last;
+    }
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
@@ -35,6 +42,7 @@ public sealed class Towers : LabPart
             builder.AddContent(0, Draw.Box("div style=height:5rem;overflow:hidden", Draw.All(Drawn, Holds("at", _at), Holds("pressed", _pressed), Holds("heard", string.Join(' ', _heard)))));
             builder.AddContent(1, Press("read", "Read again", () => _saved = 0));
             builder.AddContent(2, Press("save", "Save ten", Save));
+            builder.AddContent(8, Press("all", "Save them all", () => _saved = Sessions.NewIn(Sessions.Last)));
             builder.AddContent(3, Press("fifth", "Go to the fifth", () => _at = 4));
             builder.AddContent(4, Press("before", "Before the last came in", () => (_saved, _isIn, _at) = (0, false, 20)));
         }
