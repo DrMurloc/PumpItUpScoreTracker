@@ -11,13 +11,13 @@ else if (Walked != null)
 <div class="cd-acts">
     @if (!IsSignedIn)
     {
-        <Button Icon="IconName.SignIn" Kind="Kind.Primary" Size="LibrarySize.Large" Href="@SignInReturnUrl.Append("/Login", $"/{Site.ToBaseRelativePath(Site.Uri)}")">@L["Sign in"]</Button>
+        <Button Icon="IconName.SignIn" Kind="Kind.Primary" Href="@SignInReturnUrl.Append("/Login", $"/{Site.ToBaseRelativePath(Site.Uri)}")">@L["Sign in"]</Button>
     }
     else
     {
         @if (OnRecord.HasDelegate)
         {
-            <Button Icon="IconName.Add" Kind="Kind.Primary" Size="LibrarySize.Large" OnClick="OnRecord" data-record>@L["Record"]</Button>
+            <Button Icon="IconName.Add" Kind="Kind.Primary" OnClick="OnRecord" data-record>@L["Record"]</Button>
         }
         @ListButton(IconName.ToDo, L["To Do"], ChartListType.ToDo)
         @ListButton(IconName.Favorite, L["Favorite"], ChartListType.Favorite)
