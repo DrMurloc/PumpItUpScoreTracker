@@ -7,6 +7,8 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Queries;
+using ScoreTracker.OfficialMirror.Contracts;
+using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.Rivals.Contracts;
 using ScoreTracker.Rivals.Contracts.Queries;
@@ -21,6 +23,7 @@ namespace ScoreTracker.Rivals.Application;
 internal sealed class PeerStandingReader : IPeerStandingReader,
     IRequestHandler<GetPeerStandingsQuery, IReadOnlyDictionary<Guid, PeerStanding>>,
     IRequestHandler<GetPeerStandingsForScoresQuery, IReadOnlyDictionary<ScoreOnChart, PeerStanding>>,
+    IRequestHandler<GetScoresAmongPeersQuery, ScoresAmongPeers>,
     IRequestHandler<GetMyPeerRosterQuery, PeerList>,
     IRequestHandler<GetPeerSourceCatalogQuery, PeerSourceCatalog>,
     IRequestHandler<GetMyPeersInCountsQuery, PeersInCounts>
@@ -135,6 +138,113 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         }
 
         return result;
+    }
+
+    public async Task<ScoresAmongPeers> Handle(GetScoresAmongPeersQuery request, CancellationToken cancellationToken)
+    {
+        var (mix, chartId, scores) = request;
+        if (mix.UsesLegacyScoring()) return ScoresAmongPeers.None;
+        if (!_currentUser.IsLoggedIn)
+        {
+            var everybody = await EverybodysRows(mix, chartId, cancellationToken);
+            return Among(scores, everybody, everybody.Passes.Select(pass => pass.PlayerKey).ToHashSet(),
+                Array.Empty<PeerStandingCalculator.SourceMembers>(), null);
+        }
+
+        var me = _currentUser.User.Id;
+        var aheadRead = JustAhead(me, mix, chartId, cancellationToken);
+        var peersRead = PeersOnOneChart(me, mix, chartId, cancellationToken);
+        await Task.WhenAll(aheadRead, peersRead);
+
+        var ahead = await aheadRead;
+        return await peersRead is var (peers, rows)
+            ? Among(ahead == null ? scores : scores.Append(ahead.ScoreToPass), rows, peers.Union, peers.Sources, ahead)
+            : ScoresAmongPeers.None with { JustAhead = ahead };
+    }
+
+    private static ScoresAmongPeers Among(IEnumerable<PhoenixScore> scores, ChartRows rows,
+        IReadOnlySet<PeerVoice> peers, IReadOnlyList<PeerStandingCalculator.SourceMembers> sources, PlayerAhead? ahead)
+    {
+        return new ScoresAmongPeers(
+            scores.Distinct().ToDictionary(score => score, score => PeerStandingCalculator.Compute(score, rows.Passes,
+                rows.Broken, sources, peers, rows.OfficialAsOf)),
+            MiddleScore.Among(PeerStandingCalculator.BestOf(rows.Passes, peers).Values
+                .Select(pass => PhoenixScore.From(pass.Score))),
+            ahead);
+    }
+
+    private async Task<(ResolvedPeers Peers, ChartRows Rows)?> PeersOnOneChart(Guid me, MixEnum mix, Guid chartId,
+        CancellationToken cancellationToken)
+    {
+        var selection = await ReadSelection(me, cancellationToken);
+        var chart = (await _charts.GetCharts(mix, chartIds: new[] { chartId }, cancellationToken: cancellationToken))
+            .FirstOrDefault();
+        if (!selection.Any || chart == null) return null;
+
+        var peers = await ResolvePeers(me, mix, chart.Type, selection, cancellationToken);
+        if (peers.Union.Count == 0) return (peers, ChartRows.None);
+        var rows = await ReadRows(me, mix, peers, new[] { chartId }, cancellationToken);
+        return (peers, rows[chartId].Without(PeerVoice.Account(me)));
+    }
+
+    private async Task<ChartRows> EverybodysRows(MixEnum mix, Guid chartId, CancellationToken cancellationToken)
+    {
+        return await _cache.GetOrCreateAsync(RowsKey(mix, "Everybody", chartId), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = ScoresTtl;
+            var passes = (await _scores.GetEveryonesScores(mix, chartId, cancellationToken))
+                .Where(score => score is { IsPublic: true, IsBroken: false });
+            return ChartRows.None with
+            {
+                Passes = passes.Select(score => new PeerStandingCalculator.PeerPass(PeerVoice.Account(score.UserId),
+                    score.Score, false)).ToArray()
+            };
+        }) ?? ChartRows.None;
+    }
+
+    private async Task<PlayerAhead?> JustAhead(Guid me, MixEnum mix, Guid chartId, CancellationToken cancellationToken)
+    {
+        var mine = (await _scores.GetBestScoresWithGhosts(mix, me, cancellationToken))
+            .FirstOrDefault(best => best.ChartId == chartId);
+        if (mine is not { Score: { } best, IsBroken: false }) return null;
+
+        var edgesRead = _rivals.GetRivalsOwnedBy(me, cancellationToken);
+        var clubsRead = _communities.GetUserCommunityMembers(me, cancellationToken);
+        await Task.WhenAll(edgesRead, clubsRead);
+
+        var edges = await edgesRead;
+        var rivals = edges.Select(edge => edge.TargetUserId).OfType<Guid>().ToHashSet();
+        var clubmates = (await clubsRead).Values.SelectMany(members => members).ToHashSet();
+        var onTheSite = (await _scores.GetPlayerScores(mix, rivals.Union(clubmates).Where(id => id != me).ToArray(),
+                new[] { chartId }, cancellationToken))
+            .Where(score => score.IsPublic)
+            .Select(score => new PlayerAhead(score.UserId, score.UserName.ToString(), null, score.Score,
+                rivals.Contains(score.UserId), clubmates.Contains(score.UserId)));
+        var onTheBoards = (await OnTheBoards(mix, chartId, edges.Select(edge => edge.TargetTag).OfType<string>().ToArray(),
+                cancellationToken))
+            .Select(score => new PlayerAhead(null, score.Tag, score.Avatar, score.Score, true, false));
+
+        var closest = onTheSite.Concat(onTheBoards)
+            .Where(player => player.Score > best && player.Score < PhoenixScore.Max)
+            .OrderBy(player => player.Score).ThenByDescending(player => player.IsRival)
+            .FirstOrDefault();
+        if (closest?.UserId is not { } userId) return closest;
+        return await _users.GetUser(userId, cancellationToken) is { IsPublic: true } user
+            ? closest with { Avatar = user.ProfileImage }
+            : null;
+    }
+
+    private async Task<IReadOnlyList<OfficialTagScore>> OnTheBoards(MixEnum mix, Guid chartId, IReadOnlyList<string> tags,
+        CancellationToken cancellationToken)
+    {
+        if (tags.Count == 0) return Array.Empty<OfficialTagScore>();
+        return await _cache.GetOrCreateAsync(RowsKey(mix, string.Join('|', tags.Order()), chartId, "BoardRivals"),
+            async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = ScoresTtl;
+                return (await _mediator.Send(new GetOfficialScoresForTagsQuery(mix, tags, new[] { chartId }),
+                    cancellationToken)).Scores;
+            }) ?? Array.Empty<OfficialTagScore>();
     }
 
     public async Task<PeerList> Handle(GetMyPeerRosterQuery request, CancellationToken cancellationToken)
@@ -566,6 +676,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         return set;
     }
 
-    private static string RowsKey(MixEnum mix, string setKey, Guid chartId) =>
-        CacheKeys.Viewer(nameof(PeerStandingReader), mix, SeasonId.AllTime, "Rows", setKey, chartId);
+    private static string RowsKey(MixEnum mix, string setKey, Guid chartId, string rows = "Rows") =>
+        CacheKeys.Viewer(nameof(PeerStandingReader), mix, SeasonId.AllTime, rows, setKey, chartId);
 }
