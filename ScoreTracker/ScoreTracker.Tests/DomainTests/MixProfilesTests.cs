@@ -145,6 +145,21 @@ public sealed class MixProfilesTests
         Assert.Equal(mix.HasOfficialBoards(), depth != null);
     }
 
+    [Theory]
+    [MemberData(nameof(EveryMix))]
+    public void OnlyAMixWithOfficialBoardsSaysHowManyRowsAChartsHas(MixEnum mix)
+    {
+        int? rows = mix switch
+        {
+            MixEnum.Phoenix2 => 300,
+            MixEnum.Phoenix => 100,
+            _ => null
+        };
+
+        Assert.Equal(rows, MixProfiles.For(mix).OfficialChartBoardDepth);
+        Assert.Equal(mix.HasOfficialBoards(), rows != null);
+    }
+
     [Fact]
     [Trait("Verifies", "PSCALC-003")]
     public void RiseGradesOnItsOwnLadderWithMarksAndItsOwnLetters()

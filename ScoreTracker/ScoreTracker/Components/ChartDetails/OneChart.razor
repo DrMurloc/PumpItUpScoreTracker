@@ -52,7 +52,7 @@
                                     <div class="cd-panel" data-panel="@tab">@if (opened.Line.Value is { } line) {<StepsTab Chart="opened.Chart" Mix="opened.Mix" HasMarkers="line.HasMarkers" Asked="_spot" OnThread="ShowTheThreadAsync" />} else {<i class="piu-skel cd-late"></i>}</div>
                                     break;
                                 default:
-                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" /></div>
+                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" /></div>
                                     break;
                             }
                         </Tabs>
