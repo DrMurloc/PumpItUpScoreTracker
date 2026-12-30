@@ -8,6 +8,8 @@ internal sealed record ScoreWords(string More, string Perfect, string Under, str
 {
     private static readonly JsonSerializerOptions WithoutTheMissing = new(JsonSerializerOptions.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
+    public string? OverAPassBesideAnOffer { get; init; }
+
     public string? Top { get; init; }
 
     public string? OneGreatFrom { get; init; }

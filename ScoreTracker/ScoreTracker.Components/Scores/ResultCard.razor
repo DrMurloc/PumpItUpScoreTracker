@@ -7,7 +7,7 @@
 
 <article @attributes="More" class="piu-result" tabindex="-1" aria-label="@Aloud">
     <div class="now">
-        <OwnScore Chart="Chart" Score="Now" Mix="Mix" Standing="@(IsBroken || IsLetters ? null : Standing)" Size="Size.Large" Plain="true" CountsFrom="@(Way == ResultWay.Better ? Before!.Number : null)" />
+        <OwnScore Chart="Chart" Score="Now" Mix="Mix" Standing="@(IsBroken || IsLetters ? null : Standing)" Size="Size.Large" Plain="true" CountsFrom="@(Way == ResultWay.Better ? Had!.Number : null)" />
         @if (Plain is { } plain)
         {
             <p class="plain">@plain</p>
@@ -71,7 +71,7 @@
     public ScoreEntry Now { get; set; } = null!;
 
     [Parameter]
-    [Says("What it replaced.")]
+    [Says("What it replaced. A pass whose score nobody knows is nothing to compare with.")]
     public ScoreEntry? Before { get; set; }
 
     [Parameter]
@@ -107,31 +107,33 @@
 
     private bool IsBroken => Now.Result.IsBroken;
 
+    private ScoreEntry? Had => Before is { Result.IsBroken: false } && (IsLetters ? Before.Grade != null : Before.Number != null) ? Before : null;
+
     private bool IsAFirst => IsGood && Now.Result.Plate == PhoenixPlate.PerfectGame && Before?.Result.Plate != PhoenixPlate.PerfectGame;
 
     private bool IsGood => Way is ResultWay.First or ResultWay.Better;
 
     private bool IsNext => !IsBroken && Next != null && Now.Number != null;
 
-    private int By => Now.Number is { } now && Before?.Number is { } before ? now - before : 0;
+    private int By => Now.Number is { } now && Had?.Number is { } had ? now - had : 0;
 
-    private int Step => IsLetters && Now.Grade is { } now && Before?.Grade is { } before && now != before ? now - before : By;
+    private int Step => IsLetters && Now.Grade is { } now && Had?.Grade is { } had && now != had ? now - had : By;
 
     private ResultWay Way => IsBroken ? ResultWay.Broken
-        : Before == null || Before.Result.IsBroken ? ResultWay.First
+        : Had == null ? ResultWay.First
         : Step > 0 ? ResultWay.Better
         : Step < 0 ? ResultWay.Lower
         : ResultWay.Same;
 
-    private bool IsAnotherLetter => IsLetters && Now.Grade != Before?.Grade;
+    private bool IsAnotherLetter => IsLetters && Now.Grade != Had?.Grade;
 
-    private string Had => (IsLetters && (IsBroken || IsAnotherLetter) ? null : Before!.Number?.ToString("N0")) ?? Before!.Grade!.Value.GetName();
+    private string Replaced => (IsLetters && (IsBroken || IsAnotherLetter) ? null : Had!.Number?.ToString("N0")) ?? Had!.Grade!.Value.GetName();
 
     private string? Plain => Way switch
     {
-        ResultWay.Broken when Before is not { Result.IsBroken: false } => null,
-        ResultWay.Broken or ResultWay.Lower => L["Chart Details: Replaced {0}", Had],
-        ResultWay.Same when Now == Before => L["Same as before. Nothing changed"],
+        ResultWay.Broken when Had == null => null,
+        ResultWay.Broken or ResultWay.Lower => L["Chart Details: Replaced {0}", Replaced],
+        ResultWay.Same when Now == Had => L["Same as before. Nothing changed"],
         ResultWay.Same => Now.Result.Plate is { } plate ? L["Same score, now with {0}", plate.GetName(Mix)] : null,
         _ => Now.Number == null ? L["Passed"] : null
     };
@@ -142,7 +144,7 @@
         {
             var all = new List<(string, string, string?)>();
             if (IsBroken) return all;
-            if (Way == ResultWay.Better) all.Add((IsAnotherLetter ? Now.Grade!.Value.GetName() : $"+{By:N0}", L["Chart Details: was {0}", Had], "up"));
+            if (Way == ResultWay.Better) all.Add((IsAnotherLetter ? Now.Grade!.Value.GetName() : $"+{By:N0}", L["Chart Details: was {0}", Replaced], "up"));
             if (Worth is > 0 and var worth) all.Add((worth.ToString("N0"), L["worth"], null));
             var gain = Gains.WithoutNoise(Gain ?? 0);
             if (Math.Abs(gain) >= Gains.Smallest) all.Add((gain > 0 ? $"+{Gains.Written(gain)}" : $"−{Gains.Written(gain)}", L["PUMBILITY"], gain > 0 ? "up" : "down"));

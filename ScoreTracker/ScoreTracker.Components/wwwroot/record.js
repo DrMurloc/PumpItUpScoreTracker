@@ -38,12 +38,12 @@
   const read = field => {
     const { max, exact, free } = field.dataset, isFree = free !== undefined, box = $(':scope > .slot input', field), digits = digitsOf(box.value), number = +digits, places = isAtTheTop(digits) ? MOST : USUALLY;
     const isWhole = digits !== '' && (isFree || digits === exact || digits.length >= places), offer = !isWhole && (digits.length === TOGETHER || digits === TOP) && number >= LEAST_WORTH_ZEROS ? number * 1000 : null;
-    return { box, digits, number, isWhole, offer, isTooHigh: isWhole && number > +max, left: isWhole || isFree ? 0 : places - digits.length };
+    const isTooHigh = isWhole && number > +max; return { box, digits, number, isWhole, offer, isTooHigh, counts: isWhole && !isTooHigh ? number : offer, left: isWhole || isFree ? 0 : places - digits.length };
   };
   const tappedIn = form => $('.pick > input:checked', form);
   const isBroken = field => {
     const form = field.closest(REC); if (!form) return field.dataset.broken !== undefined; if (form.dataset.letters !== undefined) return $('.broke input', form).checked;
-    const { number, isWhole } = read(field), isTop = isWhole && number === +field.dataset.max, tapped = tappedIn(form)?.value; return !isTop && (tapped === undefined || isWhole && tapped === form.dataset.top);
+    const { top, kept } = form.dataset, { counts } = read(field), tapped = tappedIn(form)?.value; return counts !== +field.dataset.max && (counts !== null && tapped === top ? kept : tapped) === undefined;
   };
 
   const lineOf = (field, { box, digits, number, isWhole, offer, isTooHigh, left }) => {
@@ -51,7 +51,7 @@
     if (isTooHigh) return { wrong: words.tooHigh.replace('{0}', written(+max, comma)) };
     if (refused !== undefined && !hasTyped && !digits) return { wrong: words.first };
     if (said && !isWriting) return { wrong: said, isSaid: true };
-    if (offer !== null) return { offer: [words.offer, offer], only: [words.only, number] };
+    if (offer !== null) return { offer: [words.offer, offer], text: overPass !== undefined && isBroken(field) ? words.overAPassBesideAnOffer : undefined, only: [words.only, number] };
     if (digits && !isWhole) return isHere && (refused === undefined || hasTyped) ? {} : { text: left === 1 ? words.oneShort : words.short.replace('{0}', left), only: [words.only, number] };
     if (!isWhole) return free !== undefined && overPass !== undefined && isBroken(field) ? { text: words.overAPass } : {};
     const isBetter = best !== null && (better === 'lower' ? number < best : number > best);
@@ -86,7 +86,7 @@
   };
   const saveOf = form => document.querySelector(`[data-saves][form="${CSS.escape(form.id)}"]`);
   const weigh = form => {
-    const save = form && saveOf(form); if (!save) return; const field = $(FIELD, form), { isWhole, offer, isTooHigh } = read(field), isReady = !isTooHigh && (form.dataset.letters !== undefined ? !!tappedIn(form) : isWhole || offer !== null);
+    const save = form && saveOf(form); if (!save) return; const field = $(FIELD, form), { isTooHigh, counts } = read(field), isReady = form.dataset.letters !== undefined ? !isTooHigh && !!tappedIn(form) : counts !== null;
     if (isReady) save.removeAttribute('aria-disabled'); else save.setAttribute('aria-disabled', 'true'); save.toggleAttribute('data-breaks', isReady && isBroken(field));
   };
   const write = (box, digits, before) => {
@@ -131,7 +131,7 @@
   PIU.tapped = repaint;
   PIU.staysTapped = pick => {
     const form = pick.closest(REC), broke = form && $('.broke input', form); if (!form) return false; if (broke) { broke.click(); return true; }
-    const { number, isWhole } = read($(FIELD, form)); return isWhole && number === +$(FIELD, form).dataset.max && form.dataset.byPlate === undefined;
+    const field = $(FIELD, form); return read(field).counts === +field.dataset.max && form.dataset.byPlate === undefined;
   };
   PIU.arrives('[data-saves]', save => weigh(save.form));
   PIU.arrives(`${REC}[data-focus]`, form => $('.digits > input', form).focus({ preventScroll: true }));

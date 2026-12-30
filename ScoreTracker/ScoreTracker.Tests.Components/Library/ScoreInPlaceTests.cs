@@ -229,6 +229,57 @@ public sealed class ScoreInPlaceTests : ComponentTestBase
         Assert.Equal([Mine], _saved);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 7)]
+    [InlineData(MixEnum.Rise, 3)]
+    [Trait("Verifies", "CHARTKIT-004")]
+    public async Task ANumberItOffersCountsForWhatCanBeTappedAndForWhatIsSaved(MixEnum mix, int allButThePerfectGame)
+    {
+        var form = Draw(mix: mix);
+        await TypeAsync(form, "999");
+        Assert.Equal(["Perfect Game"], Off(form));
+        await TapAsync(form, "Perfect Game");
+        Assert.Null(Tapped(form));
+        await SaveAsync(form);
+
+        await TypeAsync(form, "1000");
+        Assert.Equal(("Perfect Game", allButThePerfectGame), (Tapped(form), Off(form).Count));
+        await SaveAsync(form);
+        Assert.Equal([new ScoreEntry(999_000, ScoreResult.Broken), new ScoreEntry(1_000_000)], _saved);
+
+        await TypeAsync(form, "");
+        Assert.Null(Tapped(form));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTKIT-004")]
+    public async Task APerfectGameThatWasTappedFirstLetsGoOfThreeDigitsUnderIt()
+    {
+        var form = Draw();
+        await TypeAsync(form, "99");
+        await TapAsync(form, "Perfect Game");
+        Assert.Equal("Perfect Game", Tapped(form));
+
+        await TypeAsync(form, "999");
+        Assert.Null(Tapped(form));
+        await SaveAsync(form);
+
+        Assert.Equal([new ScoreEntry(999_000, ScoreResult.Broken)], _saved);
+    }
+
+    [Fact]
+    public async Task ThreeDigitsSayThatAPassGoesBesideWhatTheyOffer()
+    {
+        var form = Draw(p => p.Add(f => f.Before, Mine));
+        await TypeAsync(form, "986");
+        Assert.Equal("986,000?Replaces a passOnly 986", Redrawn(form));
+
+        await TapAsync(form, "Superb Game");
+        Assert.Equal("986,000?Only 986", Redrawn(form));
+        await TypeAsync(form, "1000");
+        Assert.Equal("1,000,000?Only 1,000", Redrawn(form));
+    }
+
     [Fact]
     public async Task ThreeDigitsAreSavedAsThousands()
     {
