@@ -1,11 +1,14 @@
 @namespace ScoreTracker.Web.Components.Leaderboards
 @using MediatR
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Leaderboards.Contracts
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.ScoreLedger.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @inject IMediator Mediator
@@ -44,6 +47,10 @@ else
 
     [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
 
+    [Parameter] public ChartScored? Scored { get; set; }
+
+    [Parameter] public bool IsLookingAtOne { get; set; }
+
     private const int Shown = 12;
     private const int PoolSize = 50;
 
@@ -51,10 +58,31 @@ else
 
     private IReadOnlyList<TopChart>? _charts;
     private int? _held;
+    private ChartScored? _heard;
+    private bool _isBehind;
 
     private bool IsYours => CurrentUser.IsLoggedIn && CurrentUser.User.Id == UserId;
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync()
+    {
+        _heard = Scored;
+        return ReadAsync();
+    }
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (Scored is { } scored && scored != _heard && scored.Mix == Mix && IsYours)
+        {
+            (_heard, _isBehind) = (scored, true);
+            _charts = _charts?.Select(top => top.Chart.Id == scored.Chart ? WithBest(top.Chart, scored.Best) ?? top : top).ToArray();
+        }
+
+        if (!_isBehind || IsLookingAtOne) return Task.CompletedTask;
+        _isBehind = false;
+        return ReadAsync();
+    }
+
+    private async Task ReadAsync()
     {
         var players = await Mediator.Send(new GetPlayersVisibilityQuery(new[] { UserId }));
         if (!players.TryGetValue(UserId, out var player) || !player.CanView)
@@ -69,7 +97,6 @@ else
     private async Task<IReadOnlyList<TopChart>> MostValuable()
     {
         var charts = await ChartCatalog.GetCharts(Mix);
-        var scoring = ScoringConfiguration.PumbilityScoring(Mix, false);
         ChartType? type = Board switch
         {
             LeaderboardKind.SinglesPumbility => PumbilityPools.SinglesOn(Mix),
@@ -79,11 +106,24 @@ else
         var pool = (await Mediator.Send(new GetTop50ForPlayerQuery(UserId, type, PoolSize, Mix))).ToArray();
         _held = pool.Length;
         return pool.Take(Shown)
-            .Select(s => new TopChart(charts[s.ChartId],
-                @<LetterGradeIcon Grade="s.Score!.Value.LetterGradeFor(Mix)" Mix="Mix" Height="15"/>,
-                scoring.GetScore(charts[s.ChartId], s.Score!.Value, s.Plate ?? PhoenixPlate.RoughGame, s.IsBroken).ToString("N2")))
+            .Select(s => ByItsValue(charts[s.ChartId], s, s.Score!.Value))
             .ToArray();
     }
+
+    private TopChart ByItsValue(Chart chart, RecordedPhoenixScore best, PhoenixScore score) => new(chart,
+        @<LetterGradeIcon Grade="score.LetterGradeFor(Mix)" Mix="Mix" Height="15"/>,
+        ScoringConfiguration.PumbilityScoring(Mix, false).GetScore(chart, score, best.Plate ?? PhoenixPlate.RoughGame, best.IsBroken).ToString("N2"));
+
+    private TopChart ByItsScore(Chart chart, XXChartAttempt best) => new(chart,
+        @<LetterGradeIcon LegacyGrade="best.LetterGrade" IsBroken="best.IsBroken" Mix="Mix" Height="15"/>,
+        best.Score is { } score ? ((int)score).ToString("N0") : null);
+
+    private TopChart? WithBest(Chart chart, OwnBest best) => best switch
+    {
+        { InLetters: { } letters } when Board == LeaderboardKind.NetScore => ByItsScore(chart, letters),
+        { InPoints: { Score: { } score } points } when Board != LeaderboardKind.NetScore => ByItsValue(chart, points, score),
+        _ => null
+    };
 
     private async Task<IReadOnlyList<TopChart>> HighestScores()
     {
@@ -92,9 +132,7 @@ else
             .OrderByDescending(b => b.BestAttempt!.Score == null ? -1 : (int)b.BestAttempt.Score.Value)
             .ThenByDescending(b => b.BestAttempt!.LetterGrade)
             .Take(Shown)
-            .Select(b => new TopChart(b.Chart,
-                @<LetterGradeIcon LegacyGrade="b.BestAttempt!.LetterGrade" IsBroken="b.BestAttempt.IsBroken" Mix="Mix" Height="15"/>,
-                b.BestAttempt!.Score is { } score ? ((int)score).ToString("N0") : null))
+            .Select(b => ByItsScore(b.Chart, b.BestAttempt!))
             .ToArray();
     }
 }

@@ -21,13 +21,13 @@
                 <LeaderboardStreak Mix="Mix" UserId="userId" OnOpenChart="OpenChart"/>
                 break;
             default:
-                <LeaderboardTopCharts Mix="Mix" Board="Board" UserId="userId" OnOpenChart="OpenChart"/>
+                <LeaderboardTopCharts Mix="Mix" Board="Board" UserId="userId" OnOpenChart="OpenChart" Scored="_scored" IsLookingAtOne="_detailsOpen"/>
                 break;
         }
     </div>
 }
 
-<ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_details" Mix="Mix"/>
+<ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_details" Mix="Mix" OnScored="scored => _scored = scored"/>
 
 @code {
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
@@ -38,6 +38,7 @@
     private DotNetObjectReference<LeaderboardOpenRows>? _self;
     private Chart? _details;
     private bool _detailsOpen;
+    private ChartScored? _scored;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
