@@ -57,8 +57,8 @@ public sealed class StepChartBreaksShapeTests
                 new ChartStageBreakRecord(100, false, false),
                 new ChartStageBreakRecord(101, false, true),
                 new ChartStageBreakRecord(111, false, false, Misses: 51, IsWalkOff: true),
-                new ChartStageBreakRecord(100, true, false, "PerfectGame", "SSS+"),
-                new ChartStageBreakRecord(100, true, false, "PerfectGame"),
+                new ChartStageBreakRecord(100, true, false, "Perfect Game", "SSS+"),
+                new ChartStageBreakRecord(100, true, false, "Perfect Game"),
                 new ChartStageBreakRecord(99, false, false)
             }, 2, 4));
 
