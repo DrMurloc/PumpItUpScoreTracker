@@ -1,0 +1,15 @@
+<Panel Flush="true">
+    <CommentThread Items="_comments" You="SamplePlayers.Nightjar" Audiences="SampleComments.Yours" Reasons="SampleComments.Reasons" Needs="_needs" OnAct="Take" />
+</Panel>
+
+@code {
+    private IReadOnlyList<CommentItem> _comments = [SampleComments.Barefoot];
+    private CommentNeeds _needs = CommentNeeds.Rules | CommentNeeds.Private;
+
+    private async Task Take(CommentAct act)
+    {
+        await Task.Delay(500);
+        if (act.Deed == CommentDeed.Agree) _needs &= ~act.Needs;
+        if (act.Deed == CommentDeed.Post) _comments = [SampleComments.FromYou(act.Text), .. _comments];
+    }
+}

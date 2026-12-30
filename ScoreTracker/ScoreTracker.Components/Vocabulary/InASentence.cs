@@ -23,6 +23,22 @@ internal static class InASentence
         builder.AddContent(4, sentence[at..]);
     };
 
+    public static RenderFragment Names(string sentence, params string[] names) => builder =>
+    {
+        var at = 0;
+        foreach (var (from, to, name) in names.Select((name, number) => (Place: Place(sentence, $"{{{number}}}", 0), Name: name)).Where(each => each.Place != null).Select(each => (each.Place!.Value.From, each.Place.Value.To, each.Name)).OrderBy(each => each.From))
+        {
+            builder.AddContent(0, sentence[at..from]);
+            builder.OpenElement(1, "b");
+            builder.AddAttribute(2, "translate", "no");
+            builder.AddContent(3, name);
+            builder.CloseElement();
+            at = to;
+        }
+
+        builder.AddContent(4, sentence[at..]);
+    };
+
     private static (int From, int To)? Place(string sentence, string? part, int after) =>
         string.IsNullOrEmpty(part) || sentence.IndexOf(part, after, StringComparison.Ordinal) is not (>= 0 and var from) ? null : (from, from + part.Length);
 }

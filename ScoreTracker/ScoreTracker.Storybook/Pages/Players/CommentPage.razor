@@ -1,0 +1,114 @@
+<style>
+.pg-tab{max-width:35rem;margin:0 auto}
+.pg-top .state{align-items:start}
+.pg-top .state-part>*,.pg-one{width:100%;text-align:start}
+.pg-one{align-self:start}
+.pg-held .piu-dialog{height:36rem;grid-template-rows:auto auto minmax(0,1fr)}
+.pg-held .piu-dialog>.body{overflow:auto;overscroll-behavior:contain}
+.pg-asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.5rem 1rem;align-items:start;margin-bottom:1.5rem}
+</style>
+
+<Example Of="typeof(Examples.Comment.AWholeThread)" Title="Pick who it’s for, write one, answer one, read them in another language, delete yours. It all works." Live="true" />
+
+<Section Title="Who it’s for">
+    <p>It decides what’s read and where a new one goes. Notes are gold, and only you read them.</p>
+    <div class="pg-top"><States Min="290">
+        <State Label="Your notes" Note="No votes, no answers, no translation, and no order to pick."><Panel Flush="true"><CommentThread Items="SampleComments.YourNotes" You="Me" Audiences="Three" Audience="SampleComments.Notes" /></Panel></State>
+        <State Label="No notes yet"><Panel Flush="true"><CommentThread Items="Nothing" You="Me" Audiences="Three" Audience="SampleComments.Notes" /></Panel></State>
+        <State Label="Nothing in a community yet"><Panel Flush="true"><CommentThread Items="Nothing" You="Me" Audiences="Three" Audience="SampleComments.BayAreaPump" /></Panel></State>
+        <State Label="In twenty communities" Note="More than five names are a list."><Panel Flush="true"><CommentThread Items="Nothing" You="Me" Audiences="SampleComments.OfManyCommunities" Audience="SampleComments.OfManyCommunities[2]" /></Panel></State>
+        <State Label="Where you can’t post" Note="Muted, or there for a report. You still read it, find one helpful, and delete your own."><Panel Flush="true"><CommentThread Items="Closed" You="Me" Audiences="[SampleComments.Public, SampleComments.Notes, SampleComments.SeoulSteps]" Audience="SampleComments.SeoulSteps" Reasons="SampleComments.Reasons" /></Panel></State>
+        <State Label="Signed out" Note="For reading, in the language you pick."><Panel Flush="true"><CommentThread Items="ForVisitors" Order="CommentOrder.Top" Languages="SampleComments.Languages" /></Panel></State>
+        <State Label="Signed out, and nothing there"><Panel Flush="true"><CommentThread Items="Nothing" /></Panel></State>
+        <State Label="On its way"><Panel Flush="true"><CommentThread Items="Nothing" You="Me" Audiences="Three" Load="Load.First" /></Panel></State>
+        <State Label="Read again" Note="Another audience takes no press until it’s there."><Panel Flush="true"><CommentThread Items="Closed" You="Me" Audiences="Three" Load="Load.Refreshing" /></Panel></State>
+    </States></div>
+</Section>
+
+<Section Title="Writing one">
+    <p>One line until it’s pressed. It grows with your words, and says who will read them. They stay when sending fails.</p>
+    <Example Of="typeof(Examples.Comment.TheFirstTryFails)" Title="Press Comment. The first try fails, the second works." Live="true" />
+    <div class="pg-top"><States Min="290">
+        <State Label="At rest"><CommentBox Audience="SampleComments.Public" You="Me" /></State>
+        <State Label="For a community" Note="Whose name it goes under, and to whom."><CommentBox Audience="SampleComments.BayAreaPump" You="Me" Value="Who’s there on Friday?" /></State>
+        <State Label="A note"><CommentBox Audience="SampleComments.Notes" You="Me" Value="Left foot first." /></State>
+        <State Label="An answer"><CommentBox For="CommentUse.Answer" Audience="SampleComments.Public" You="Me" /></State>
+        <State Label="Close to the 500 letters" Note="It counts the last fifty."><CommentBox Audience="SampleComments.Public" You="Me" Value="@SampleComments.NearlyFull" /></State>
+        <State Label="Too long" Note="Nothing you paste is cut. It can’t be sent until it fits."><CommentBox Audience="SampleComments.Public" You="Me" Value="@SampleComments.TooLong" /></State>
+        <State Label="While it’s sent"><CommentBox Audience="SampleComments.Public" You="Me" Value="Is it me or is the last run faster than the first?" Busy="true" /></State>
+        <State Label="It was refused" Note="The reason is under your words, and they stay."><CommentBox Audience="SampleComments.BayAreaPump" You="Me" Value="Is it me or is the last run faster than the first?" Error="@SampleComments.Refused" /></State>
+        <State Label="Where you can’t post"><CommentBox Audience="SampleComments.SeoulSteps" You="Me" /></State>
+        <State Label="Signed out"><CommentBox Audience="SampleComments.Public" /></State>
+    </States></div>
+</Section>
+
+<Section Title="Before the first one">
+    <p>Asked once, when the line is first pressed under Public or a community. Never for a note.</p>
+    <Example Of="typeof(Examples.Comment.BeforeTheFirstOne)" Title="Press the line. Tick both, and Continue. Cancel puts the line back." Live="true" />
+    <Example Of="typeof(Examples.Comment.TheRulesAlone)" Title="The rules were read long ago, and the profile turned private since." Narrow="true" />
+    <div class="pg-top"><States Min="290">
+        <State Label="Only the rules" Note="In a community, or with a public profile."><CommentRules /></State>
+    </States></div>
+</Section>
+
+<Section Title="Every state">
+    <div class="pg-top"><States Min="290">
+        <State Label="At rest"><Comment Item="SampleComments.Barefoot" /></State>
+        <State Label="You found it helpful"><Comment Item="@(SampleComments.Barefoot with { Likes = 1, IsLiked = true })" /></State>
+        <State Label="Yours, edited" Note="Its votes are only a number."><Comment Item="@(SampleComments.Shoes with { IsEdited = true })" /></State>
+        <State Label="Yours, asking" Note="Delete closed the menu. The question is here."><div data-held="asking" data-held-part=".piu-confirm"><Comment Item="SampleComments.Shoes" /></div></State>
+        <State Label="It couldn’t be deleted"><div data-held="failed" data-held-part=".piu-confirm"><Comment Item="SampleComments.Shoes" /></div></State>
+        <State Label="With an answer" Note="An answer has none of its own."><Comment Item="SampleComments.Answered" /></State>
+        <State Label="From a private profile" Note="The name leads nowhere."><Comment Item="SampleComments.TheBracketRun" /></State>
+        <State Label="Translated" Note="The original is one press away."><Comment Item="SampleComments.FromKorean" /></State>
+        <State Label="Its translation isn’t there yet"><Comment Item="SampleComments.NotTranslatedYet" /></State>
+        <State Label="Links and lines" Note="Shown as it was typed. A site we know opens at once."><Comment Item="SampleComments.ItsVideo" /></State>
+        <State Label="A site nobody checked" Note="Press it: it asks here."><Comment Item="SampleComments.DrawnFeet" /></State>
+        <State Label="More than eight lines"><Comment Item="SampleComments.TheLongest" /></State>
+        <State Label="A place in the steps" Note="With no steps in this mix it’s a label."><Comment Item="SampleComments.TheBracketRun" OnStep="_ => { }" /></State>
+        <State Label="For a visitor"><Comment Item="SampleComments.ForAVisitor(SampleComments.TheBracketRun)" /></State>
+        <State Label="A note"><Comment Item="SampleComments.YourNotes[0]" /></State>
+        <State Label="Reached by keyboard"><div data-held="focus" data-held-part="[data-like]"><Comment Item="SampleComments.Barefoot" /></div></State>
+    </States></div>
+</Section>
+
+<Section Title="The menu">
+    <div class="pg-top"><States Min="190">
+        <State Label="On yours"><div data-drawn="alone"><Menu Label="More on yours"><MenuItem Icon="IconName.Edit">Edit</MenuItem><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></div></State>
+        <State Label="On anyone else’s"><div data-drawn="alone"><Menu Label="More on another"><MenuItem Icon="IconName.Wrong">Report</MenuItem></Menu></div></State>
+        <State Label="For a moderator"><div data-drawn="alone"><Menu Label="More for a moderator"><MenuItem Icon="IconName.Wrong">Report</MenuItem><MenuItem Icon="IconName.Visible" Tone="Tone.Danger">Remove comment</MenuItem></Menu></div></State>
+    </States></div>
+    <p>What’s asked is asked in the comment itself, and never in a dialog.</p>
+    <div class="pg-asks">
+        <Example Of="typeof(Examples.Comment.BeingReported)" Title="Report asks why, under the comment." Live="true" />
+        <Example Of="typeof(Examples.Comment.BeingEdited)" Title="Edit has your words as you wrote them." Live="true" />
+        <Example Of="typeof(Examples.Comment.BeingAnswered)" Title="Reply opens a box under it." Live="true" />
+        <Example Of="typeof(Examples.Comment.AskedAboutASite)" Title="A site nobody checked is named before it opens." Live="true" />
+    </div>
+    <div class="pg-top"><States Min="290">
+        <State Label="A moderator, asking"><div data-held="asking" data-held-part=".piu-confirm"><Comment Item="@(SampleComments.HardPads with { May = SampleComments.AsAModerator })" /></div></State>
+    </States></div>
+</Section>
+
+<Section Title="When one is gone">
+    <Example Of="typeof(Examples.Comment.WhenOneIsGone)" Title="The answers keep their place. A comment nobody answered leaves nothing behind." />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.Comment.TwentyAtATime)" Title="Twenty at a time, and the answers under one are never cut. The button is under the twentieth." Phone="true" Flush="true" Live="true" />
+    <div class="pg-held"><Example Of="typeof(Examples.Comment.FromAReport)" Title="Opened from a report, by a moderator. The one you came for is marked and in view." Phone="true" Flush="true" Drawn="true" /></div>
+</Section>
+
+@code {
+    private static readonly PlayerCard Me = SamplePlayers.Nightjar;
+
+    private static readonly IReadOnlyList<Audience> Three = SampleComments.Yours.Take(3).ToArray();
+
+    private static readonly IReadOnlyList<CommentItem> Nothing = [];
+
+    private static readonly IReadOnlyList<CommentItem> Closed = [SampleComments.By(SamplePlayers.Narae, "Friday after nine, the machine by the window.", 5) with { Likes = 2, May = SampleComments.WhereYouCantPost }];
+
+    private static readonly IReadOnlyList<CommentItem> ForVisitors = new[] { SampleComments.TheBracketRun, SampleComments.Barefoot }.Select(SampleComments.ForAVisitor).ToArray();
+
+    internal static readonly RenderFragment Picture = @<Panel Flush="true"><div class="piu-comments"><Comment Item="SampleComments.TheBracketRun" /><Comment Item="SampleComments.YourNotes[0]" /></div></Panel>;
+}

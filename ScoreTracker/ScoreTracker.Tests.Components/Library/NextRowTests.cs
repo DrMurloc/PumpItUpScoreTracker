@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.Components.Library;
 
 public sealed class NextRowTests : ComponentTestBase
 {
-    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|graph|sort|filters|levels)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.Compiled, TimeSpan.FromSeconds(10));
+    private static readonly Regex EachDrawingsOwn = new("(?<=[\" ])(pop|help|own|folder|row|name|why|ask|field|login|seg|set|tick|flip|tabs|search|file|pick|graph|sort|filters|levels|comment|say|rules|menu)-[0-9a-f]+(?=(-[a-zA-Z0-9-]+)?[\" ])|(?<= blazor:on[a-z]+=\")[0-9]+(?=\")|(?<= blazor:elementReference=\")[0-9a-f-]*(?=\")", RegexOptions.Compiled, TimeSpan.FromSeconds(10));
 
     private static readonly Func<string, CancellationToken, Task<IReadOnlyList<Found<string>>>> NothingYet = (_, _) => Task.FromResult<IReadOnlyList<Found<string>>>([]);
 
@@ -123,6 +123,8 @@ public sealed class NextRowTests : ComponentTestBase
         [typeof(Skyline)] = [("Streets", SampleSessions.Forty.Streets, SampleSessions.MostlyDoubles.Streets), ("Mix", MixEnum.Phoenix2, MixEnum.Phoenix), ("Label", "Charts passed", "Everything passed so far"), ("At", 39, 2), ("Live", true, false), ("Busy", false, true)],
         [typeof(SessionStrip)] = [("Bars", SampleSessions.Forty.Bars, SampleSessions.MostlyDoubles.Bars), ("Value", 39, 2), ("Label", "Which session is shown", "Session"), ("Moves", "sky", "towers"), ("Note", "Press or drag to go back", null), ("From", "23 Aug", null), ("To", "22 Nov", "10 Sep"), ("Next", true, false)],
         [typeof(NightSky)] = [("Columns", SampleSessions.Forty.Night(39), SampleSessions.Forty.Night(3))],
+        [typeof(Comment)] = [("Item", SampleComments.FromKorean, SampleComments.Shoes), ("CameFor", SampleComments.FromKorean.Id, null)],
+        [typeof(CommentThread)] = [("Items", SampleComments.Reported, SampleComments.YourNotes), ("Audiences", SampleComments.Yours, SampleComments.OfManyCommunities), ("Audience", SampleComments.BayAreaPump, SampleComments.Notes), ("Order", CommentOrder.Newest, null), ("Languages", SampleComments.Languages, Array.Empty<Choice<string>>()), ("Needs", CommentNeeds.Rules, CommentNeeds.None), ("You", SamplePlayers.Nightjar, SamplePlayers.Haneul)],
         [typeof(Table<SampleScore>)] = [("Label", "Your best charts", "Played last"), ("Columns", Best, Best[..1]), ("Items", SampleScores.TopFifty.Take(3).ToArray(), SampleScores.TopFifty.Skip(2).Take(3).ToArray()), ("RowMark", (SampleScore score) => score.Rank == 3 ? RowMark.Picked : RowMark.None, null)],
         [typeof(LineGraph)] = [("Label", "PUMBILITY, by week", "Singles level, by week"), ("Series", SampleGraphs.YourPumbility, SampleGraphs.SinglesLevel), ("XAxis", SampleGraphs.Weeks, SampleGraphs.Weeks), ("YAxis", SampleGraphs.Pumbility, SampleGraphs.SinglesLevels), ("Threshold", new GraphMark(17_800, "DIAMOND LV.5"), null)],
         [typeof(BarGraph)] = [("Label", "Your top 50, by level", "Your night and TWISTR’s"), ("BarHead", "Level", "Chart"), ("Bars", SampleBars.ByLevel, SampleBars.TwoNights), ("YAxis", SampleGraphs.Charts, SampleBars.OfTheRun), ("Horizontal", false, true)],
