@@ -33,6 +33,7 @@ public sealed class FirstResponseTests(E2EAppFixture fixture) : IAsyncLifetime
             .Select(script => html.IndexOf(script, StringComparison.Ordinal)).ToArray();
         Assert.All(scripts, place => Assert.True(place > 0, "a script of the menu's is missing"));
         Assert.Equal(scripts.Order(), scripts);
+        Assert.All(["src=\"js/dashboard-grid.", "src=\"js/credential-storage."], script => Assert.Contains(script, html));
     }
 
     [Fact]
