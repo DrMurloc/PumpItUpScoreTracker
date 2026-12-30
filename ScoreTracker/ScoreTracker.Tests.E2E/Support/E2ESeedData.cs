@@ -245,31 +245,16 @@ public sealed class E2ESeedData
                 """);
     }
 
-    public async Task SeedRecapAsync(Guid userId, string deck, string summary = "{}",
+    public async Task SeedRecapAsync(Guid userId, string deck,
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         var workedOutAt = DateTimeOffset.UtcNow;
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {workedOutAt})",
+            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {"{}"}, {deck}, {workedOutAt})",
             cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [scores].[RecapPart] ([Edition], [UserId], [MadeBy], [WorkedOutAt], [IsCompared]) VALUES ({"2026"}, {userId}, {RulesOf2026.MadeBy}, {workedOutAt}, {true})",
-            cancellationToken);
-    }
-
-    public async Task SeedRecapSummaryAsync(Guid userId, string summary, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[Recap] SET [Summary] = {summary} WHERE [Edition] = {"2026"} AND [UserId] = {userId}", cancellationToken);
-    }
-
-    public async Task SeedWhatRecapsShareAsync(string shared, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[RecapEdition] ([Edition], [Shared], [WorkedOutAt]) VALUES ({"2026"}, {shared}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
             cancellationToken);
     }
 

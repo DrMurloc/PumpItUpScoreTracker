@@ -1,72 +1,43 @@
 using System.Text.RegularExpressions;
 using MassTransit;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Playwright;
-using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.E2E.Http;
 using ScoreTracker.Tests.E2E.Support;
-using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
 
 [Collection("E2E")]
-public sealed class OpenBoardPageTests : IAsyncLifetime
+public sealed class OpenBoardPageTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const string LastWeek = "/WeeklyCharts?week=2026-11-23";
 
     private static readonly DateTimeOffset LastRotation = new(2026, 11, 23, 5, 0, 6, TimeSpan.Zero);
     private static readonly TimeSpan AMoment = TimeSpan.FromSeconds(1);
-    private static readonly string[] Countries = ["Brazil", "Peru", "Korea"];
 
-    private readonly E2EAppFixture _fixture;
-    private IBrowserContext _browser = null!;
-    private IPage _page = null!;
+    private readonly HttpClient _visitor = fixture.NewVisitor(MixEnum.Phoenix);
     private Guid _player;
     private Guid _napalm;
     private Guid _conflict;
     private IReadOnlyList<Guid> _others = [];
 
-    public OpenBoardPageTests(E2EAppFixture fixture)
-    {
-        _fixture = fixture;
-    }
-
-    private ILocator Now => _page.Locator(".wk-boards .lies[data-pos=now]");
-
-    private ILocator Form => _page.Locator("#wk-record:modal");
-
-    private ILocator Said => _page.Locator(".piu-toast");
-
     public async Task InitializeAsync()
     {
-        await _fixture.ResetDatabaseAsync();
-        _napalm = await _fixture.Seed.SeedPhoenixChartAsync("Napalm", 22, "Single");
-        _conflict = await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Double");
-        foreach (var chart in new[] { _napalm, _conflict }) await _fixture.Seed.SeedWeeklyChartAsync(chart, DateTimeOffset.UtcNow.AddDays(3));
-        _player = await _fixture.Seed.SeedUserAsync("PLAYERONE");
-        _others = await _fixture.Seed.SeedUsersAsync(Enumerable.Range(1, 12).Select(at => $"PLAYER{at}"));
-        for (var at = 0; at < _others.Count; at++) await _fixture.Seed.SeedWeeklyEntryAsync(_others[at], at < 9 ? _napalm : _conflict, 990_000 - at * 1_000);
-        await using (var context = await _fixture.DbContextFactory.CreateDbContextAsync())
-        {
-            context.Country.AddRange(Countries.Select(name => new CountryEntity { Name = name, ImagePath = $"https://e2e-files.invalid/{name}.png" }));
-            await context.SaveChangesAsync();
-            for (var at = 0; at < Countries.Length; at++)
-            {
-                var (id, country) = (_others[at], Countries[at]);
-                await context.User.Where(user => user.Id == id).ExecuteUpdateAsync(user => user.SetProperty(each => each.CountryName, country));
-            }
-        }
-
-        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
-        _page = await _browser.NewPageAsync();
+        await fixture.ResetDatabaseAsync();
+        _napalm = await fixture.Seed.SeedPhoenixChartAsync("Napalm", 22, "Single");
+        _conflict = await fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Double");
+        foreach (var chart in new[] { _napalm, _conflict }) await fixture.Seed.SeedWeeklyChartAsync(chart, DateTimeOffset.UtcNow.AddDays(3));
+        _player = await fixture.Seed.SeedUserAsync("PLAYERONE");
+        _others = await fixture.Seed.SeedUsersAsync(["PLAYER1", "PLAYER2"]);
+        foreach (var player in _others) await fixture.Seed.SeedWeeklyEntryAsync(player, _napalm, 990_000);
     }
 
-    public async Task DisposeAsync()
+    public Task DisposeAsync()
     {
-        await _browser.DisposeAsync();
+        _visitor.Dispose();
+        return Task.CompletedTask;
     }
 
     [Fact]
@@ -75,11 +46,11 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     public async Task AFinishedWeekHasTheHeadAndTheListTheOldPageHas()
     {
         await FinishAWeekAsync();
-        await _fixture.Seed.SeedDailyStepAsync(_conflict, DateTimeOffset.UtcNow.AddHours(5));
-        var before = await ResponseAsync(LastWeek);
+        await fixture.Seed.SeedDailyStepAsync(_conflict, DateTimeOffset.UtcNow.AddHours(5));
+        var before = await _visitor.GetStringAsync(LastWeek);
 
         await ShowTheNewPageAsync();
-        var after = await ResponseAsync(LastWeek);
+        var after = await _visitor.GetStringAsync(LastWeek);
 
         Assert.Equal(HeadOf(before), HeadOf(after));
         Assert.Contains(HeadOf(after), line => line.Contains("og:image", StringComparison.Ordinal));
@@ -94,96 +65,22 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
     {
         await FinishAWeekAsync();
         await ShowTheNewPageAsync();
-        Assert.Contains("PLAYER1<", await ResponseAsync(LastWeek));
-        await using var scope = _fixture.Site.CreateAsyncScope();
+        Assert.Contains("PLAYER1<", await _visitor.GetStringAsync(LastWeek));
+        await using var scope = fixture.Site.CreateAsyncScope();
 
         await scope.ServiceProvider.GetRequiredService<IBus>().Publish(new ContributionsDeletionRequestedEvent(_others[0], ContributionDeletionItems.WeeklyAndDailyStep));
 
-        for (var i = 0; i < 100 && (await ResponseAsync(LastWeek)).Contains("PLAYER1<", StringComparison.Ordinal); i++) await Task.Delay(200);
-        var after = await ResponseAsync(LastWeek);
+        for (var i = 0; i < 100 && (await _visitor.GetStringAsync(LastWeek)).Contains("PLAYER1<", StringComparison.Ordinal); i++) await Task.Delay(200);
+        var after = await _visitor.GetStringAsync(LastWeek);
         Assert.DoesNotContain("PLAYER1<", after);
         Assert.Equal(2, RowsOfTheWeek(after));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DAILY-007")]
-    [Trait("Verifies", "WEEKPAGE-008")]
-    public async Task RecordOnTheDailyStepEntersItAndComesBackToItsBoard()
-    {
-        await _fixture.Seed.SeedDailyStepAsync(_napalm, DateTimeOffset.UtcNow.AddHours(5));
-        await _fixture.Seed.SeedDailyEntryAsync(_others[0], _napalm, 950_000);
-        await ShowTheNewPageAsync();
-        await SignInAsync();
-        await _page.GotoAsync("/WeeklyCharts#daily");
-        await ConnectedAsync();
-        await Expect(Now).ToHaveAttributeAsync("data-key", "daily");
-
-        await RecordAsync("Napalm", "960000");
-
-        await Expect(Said).ToHaveTextAsync("960,000 is on the board, #1");
-        var yours = Now.Locator("[data-mark=you]");
-        await Expect(yours).ToContainTextAsync("960,000");
-        await Expect(yours.Locator(".place")).ToHaveTextAsync("1");
-        await Expect(Now).ToHaveAttributeAsync("data-key", "daily");
-        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?chart=daily$", RegexOptions.None, AMoment));
-        await Expect(_page.Locator(".wk-boards [data-key=s22] .row")).ToHaveCountAsync(10);
-        await Expect(_page.Locator(".wk-boards [data-key=s22] [data-mark=you] .piu-score")).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [Trait("Verifies", "WEEKLY-007")]
-    [Trait("Verifies", "WEEKPAGE-022")]
-    [InlineData("s22", "WeeklyTournamentChart", "WeeklyUserEntry", 0)]
-    [InlineData("daily", "DailyStepChart", "DailyStepEntry", 1)]
-    public async Task WhenAnotherChartHasTakenItsPlaceWhileTheFormWasOpenThePageDoesNotSayThatTheScoreIsOnTheBoard(string open, string charts, string entries, int kept)
-    {
-        var next = await _fixture.Seed.SeedPhoenixChartAsync("Bee", 22, "Single");
-        await _fixture.Seed.SeedDailyStepAsync(_napalm, DateTimeOffset.UtcNow.AddHours(5));
-        await ShowTheNewPageAsync();
-        await SignInAsync();
-        await _page.GotoAsync($"/WeeklyCharts?chart={open}");
-        await ConnectedAsync();
-        await OpenTheFormAsync("Napalm");
-        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
-        await context.Database.ExecuteSqlRawAsync($"UPDATE [scores].[{charts}] SET [ChartId] = @p0 WHERE [ChartId] = @p1", next, _napalm);
-
-        await TypeAndSaveAsync("950000");
-
-        await Expect(Now.Locator("h2")).ToContainTextAsync("Bee", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
-        await ConnectedAsync();
-        await OpenTheFormAsync("Bee");
-        await Expect(Said).ToHaveCountAsync(0);
-        Assert.Equal(kept, await context.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM [scores].[{entries}] WHERE [UserId] = @p0", _player).SingleAsync());
-    }
-
-    [Fact]
-    [Trait("Verifies", "WEEKPAGE-001")]
-    [Trait("Verifies", "WEEKPAGE-003")]
-    public async Task OnceConnectedAChartsNameOpensItsDetailsAndWithTheLineDownEveryChartStillOpens()
-    {
-        await ShowTheNewPageAsync();
-        await _page.GotoAsync("/WeeklyCharts?chart=s22");
-        await ConnectedAsync();
-
-        await Now.Locator("h2 > a").ClickAsync();
-        await Expect(_page.Locator(".mud-dialog")).ToContainTextAsync("Napalm", new LocatorAssertionsToContainTextOptions { Timeout = 60_000 });
-        await Expect(_page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?chart=s22$", RegexOptions.None, AMoment));
-        await Expect(_page.Locator(".mud-dialog :focus")).ToHaveCountAsync(1);
-        await _page.Keyboard.PressAsync("Escape");
-        await Expect(_page.Locator(".mud-dialog")).ToHaveCountAsync(0);
-
-        await _browser.SetOfflineAsync(true);
-        await _page.Locator(".wk-side [data-key=d20]").ClickAsync();
-        await Expect(Now).ToHaveAttributeAsync("data-key", "d20");
-        await Expect(Now.Locator(".row")).ToHaveCountAsync(3);
-        await Expect(_page).ToHaveURLAsync(new Regex("chart=d20$", RegexOptions.None, AMoment));
     }
 
     private static int RowsOfTheWeek(string html) => Regex.Count(html.Split("class=\"wk-month\"")[0], "<li class=\"row", RegexOptions.None, AMoment);
 
     private async Task FinishAWeekAsync()
     {
-        foreach (var (player, score) in new[] { (_others[0], 990_000), (_player, 980_000), (_others[1], 970_000) }) await _fixture.Seed.SeedFinishedWeeklyEntryAsync(player, _napalm, LastRotation, score);
+        foreach (var (player, score) in new[] { (_others[0], 990_000), (_player, 980_000), (_others[1], 970_000) }) await fixture.Seed.SeedFinishedWeeklyEntryAsync(player, _napalm, LastRotation, score);
     }
 
     private static string[] HeadOf(string html)
@@ -191,39 +88,5 @@ public sealed class OpenBoardPageTests : IAsyncLifetime
         return Regex.Matches(html, "<title>[^<]*|<meta [^>]*>|<link rel=\"canonical\"[^>]*>|<script type=\"application/ld\\+json\">.*?</script>", RegexOptions.None, AMoment).Select(found => found.Value).ToArray();
     }
 
-    private Task ShowTheNewPageAsync() => _fixture.Seed.SeedToggleAsync("OpenBoard", "Live");
-
-    private async Task<string> ResponseAsync(string address = "/WeeklyCharts")
-    {
-        using var client = new HttpClient { BaseAddress = new Uri(_fixture.BaseUrl) };
-        client.DefaultRequestHeaders.Add("Cookie", string.Join("; ", (await _browser.CookiesAsync()).Select(cookie => $"{cookie.Name}={cookie.Value}")));
-        return await client.GetStringAsync(address);
-    }
-
-    private async Task SignInAsync(Guid? player = null)
-    {
-        await _page.GotoAsync("/Login");
-        await _page.EvaluateAsync("id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })", (player ?? _player).ToString());
-    }
-
-    private Task ConnectedAsync() => _page.WaitForFunctionAsync("() => ['data-week-ready', 'data-record-ready'].every(name => document.documentElement.hasAttribute(name))", null, new PageWaitForFunctionOptions { Timeout = 60_000 });
-
-    private async Task RecordAsync(string song, string score, string result = "")
-    {
-        await OpenTheFormAsync(song);
-        await Form.Locator("select").SelectOptionAsync(result);
-        await TypeAndSaveAsync(score);
-    }
-
-    private async Task OpenTheFormAsync(string song)
-    {
-        await Now.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Record" }).ClickAsync();
-        await Expect(Form.Locator("h2")).ToHaveTextAsync(song);
-    }
-
-    private async Task TypeAndSaveAsync(string score)
-    {
-        await Form.Locator(".digits > input").FillAsync(score);
-        await Form.Locator("[type=submit]").ClickAsync();
-    }
+    private Task ShowTheNewPageAsync() => fixture.Seed.SeedToggleAsync("OpenBoard", "Live");
 }

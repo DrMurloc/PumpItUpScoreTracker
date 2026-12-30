@@ -62,6 +62,20 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
         await ExpectNothingSaidAsync();
     }
 
+    [Theory]
+    [Trait("Verifies", "DAILY-007")]
+    [InlineData("s22", "false")]
+    [InlineData("daily", "true")]
+    public async Task RecordSaysWhichChartAndWhetherItIsTheDailyStep(string board, string isTheDailyStep)
+    {
+        await OpenAsync(Engine.Chrome, 390, $"?knows&chart={board}");
+        await Page.EvaluateAsync("weeklyCharts.records({ invokeMethodAsync: (...asked) => { window.asked = asked.map(String); } })");
+
+        await Now.Locator("[data-record]").ClickAsync();
+
+        Assert.Equal(["Open", (await Now.Locator("[data-chart]").First.GetAttributeAsync("data-chart"))!, isTheDailyStep], await Page.EvaluateAsync<string[]>("window.asked"));
+    }
+
     private async Task ExpectNothingSaidAsync()
     {
         await Expect(Said).ToHaveCountAsync(0);

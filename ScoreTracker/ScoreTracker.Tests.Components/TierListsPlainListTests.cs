@@ -97,6 +97,7 @@ public sealed class TierListsPlainListTests : ComponentTestBase
 
         var page = Open("Single", 20);
 
+        page.HasWhatItsScriptLooksFor(".tier-lists > .tier-plain[data-plain-list] li a", "script[src*='js/plain-list.js']");
         Assert.Equal(new[] { "S20 Tier List" }, Texts(page.Find(".tier-plain"), "h1"));
         Assert.Contains("Phoenix 2", page.Find(".tier-plain").TextContent);
         var sections = page.FindAll(".tier-section");

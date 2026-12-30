@@ -122,6 +122,27 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Page.Locator("#tabs a").First).ToHaveAttributeAsync("aria-current", "page");
     }
 
+    [Theory]
+    [Trait("Verifies", "CHARTS-002")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALivePageThatWroteItsAddressByItselfHearsBackAndForwardWithoutBeingLoadedAgain(Engine engine)
+    {
+        await OpenAsync("LiveLinks", engine);
+        await Page.EvaluateAsync("() => { window.isTheSamePage = true; }");
+        foreach (var page in new[] { 2, 3 })
+        {
+            await Button($"Page {page}").ClickAsync();
+            await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/LiveLinks?page={page}");
+        }
+
+        await Page.GoBackAsync();
+        await Expect(Box("went")).ToHaveTextAsync("?page=2");
+        await Page.GoForwardAsync();
+        await Expect(Box("went")).ToHaveTextAsync("?page=3");
+        Assert.True(await Page.EvaluateAsync<bool>("window.isTheSamePage === true"));
+    }
+
     [Fact]
     public async Task APressWhileTheLaterScriptsAreStillOnTheirWayBreaksNothing()
     {

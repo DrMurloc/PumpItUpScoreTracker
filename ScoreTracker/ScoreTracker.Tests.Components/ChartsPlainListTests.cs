@@ -68,6 +68,7 @@ public sealed class ChartsPlainListTests : ComponentTestBase
             row.QuerySelector("a")!.TextContent, row.QuerySelector("a")!.GetAttribute("href")!
         }.Concat(row.QuerySelectorAll("div").Select(d => d.TextContent)))));
         Assert.Single(page.FindAll("live"));
+        page.HasWhatItsScriptLooksFor(".srp > .srp-plain[data-plain-list][data-gives-way-at-end] li a", "script[src*='js/plain-list.js']");
     }
 
     [Fact]

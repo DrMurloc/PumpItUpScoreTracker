@@ -319,6 +319,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         Assert.Equal(new[] { "#", "Player", "SSS / SS / S / A", "Net Score", "" }, Texts(cut.Find(".olb-grid-head").Children));
         Assert.Equal(new[] { "4 / 1,001 / 2 / 1,585", "12,345,678" }, Cells(cut.Find(".olb-grid-row")));
         Assert.Equal(row.Player.Id.ToString(), cut.Find("[data-open-row]").GetAttribute("data-open-row"));
+        cut.HasWhatItsScriptLooksFor(".olb-grid-row [data-open-row]", "script[src*='js/open-rows.js']");
     }
 
     [Theory]
