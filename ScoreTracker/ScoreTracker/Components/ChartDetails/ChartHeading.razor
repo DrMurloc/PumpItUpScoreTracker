@@ -2,7 +2,7 @@
 {
     <button type="button" class="where" data-leaves @onclick="OnBack"><Icon Name="IconName.Back" /><span>@BackTo(song)</span></button>
 }
-<h2 class="piu-h2" tabindex="-1"><a class="page" href="@Chart.CanonicalPath()" data-leaves><span translate="no">@Chart.Song.Name</span><Icon Name="IconName.Next" /><span class="piu-hide">, @L["Open its page"]</span></a></h2>
+<h2 class="piu-h2" tabindex="-1"><a class="page" href="@Chart.CanonicalPath()"><span translate="no">@Chart.Song.Name</span><Icon Name="IconName.Next" /><span class="piu-hide">, @L["Open its page"]</span></a></h2>
 
 @code {
     [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;

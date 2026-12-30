@@ -97,7 +97,7 @@
     private IEnumerable<Fact> Facts()
     {
         var chart = Opened.Chart;
-        if (chart.Song.Channel is { } channel) yield return new Fact(L["Channel"], @<TextLink Href="@($"/Charts?Channel={channel}")" data-leaves>@L[channel.GetLabelKey()]</TextLink>);
+        if (chart.Song.Channel is { } channel) yield return new Fact(L["Channel"], @<TextLink Href="@($"/Charts?Channel={channel}")">@L[channel.GetLabelKey()]</TextLink>);
         if (Places().ToArray() is { Length: > 0 } places) yield return new Fact(L["Played"], @<span class="lines">@foreach (var place in places) {<span>@place</span>}</span>);
         if (TierOf(Opened.HowHard.Value?.ToPass) is { } toPass) yield return new Fact(L["PQL: Pass difficulty"], toPass);
         if (TierOf(Opened.HowHard.Value?.ToScore) is { } toScore) yield return new Fact(L["PQL: Score difficulty"], toScore);

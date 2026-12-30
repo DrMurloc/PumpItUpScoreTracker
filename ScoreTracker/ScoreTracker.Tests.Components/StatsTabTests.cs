@@ -43,7 +43,7 @@ public sealed class StatsTabTests : OneChartTestBase
         Assert.Equal(["History", "Channel", "Played", "Pass difficulty", "Score difficulty", "Pass rate", "Notes per second", "Length", "Core Skills", "PUMBILITY top 50s by title", "Grades", "Charts like this", "View full chart on PIU Center"],
             stats.QuerySelectorAll(".piu-h3, dt:not(.piu-life dt), .skills > div > span:first-child, .chart-overline, .piu-graphcard .title, .there").Select(NameOf));
         Assert.Equal(["Channel: World Music", "Popularity overall · #1,393 Popularity in S20 · #11", "Hard", "Medium", "75% of 12", "9.8", "2:00"], stats.QuerySelectorAll(".piu-factrows dd").Select(fact => fact.QuerySelector(".lines") is { } lines ? string.Join(' ', lines.Children.Select(Plain)) : Plain(fact)));
-        Assert.Equal(("/Charts?Channel=WorldMusic", true), (stats.QuerySelector("dd a")!.GetAttribute("href"), stats.QuerySelector("dd a")!.HasAttribute("data-leaves")));
+        Assert.Equal("/Charts?Channel=WorldMusic", stats.QuerySelector("dd a")!.GetAttribute("href"));
     }
 
     [Theory]
