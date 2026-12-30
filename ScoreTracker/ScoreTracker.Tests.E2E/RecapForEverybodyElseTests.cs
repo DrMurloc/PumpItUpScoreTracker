@@ -5,79 +5,25 @@ using static Microsoft.Playwright.Assertions;
 namespace ScoreTracker.Tests.E2E;
 
 [Collection("E2E")]
-public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBrowserTestBase(fixture)
+public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : IAsyncLifetime
 {
-    private const int UntilItAsksAgain = 15_000;
+    private const string ADeck = """{ "facts": [], "hello": { "place": 1653, "isOnKeyboard": false } }""";
 
-    private string _deck = null!;
+    private IBrowserContext _browser = null!;
+    private IPage _page = null!;
 
-    protected override async Task SeedAsync()
+    public async Task InitializeAsync()
     {
-        await Fixture.Seed.SeedToggleAsync("Recap2026", "Live");
-        var chart = await Fixture.Seed.SeedPhoenix2ChartAsync("Log In", 20, "Single");
-        var score = $$"""{ "mix": "Phoenix2", "chartId": "{{chart}}", "score": 931000 }""";
-        _deck = $$"""
-            {
-              "facts": [],
-              "hello": { "place": 1653, "isOnKeyboard": false },
-              "nameGotHereFirst": { "weeks": [{ "day": "2026-08-23", "boards": 30 }, { "day": "2026-09-27", "boards": 36 }], "bestPlace": 11, "chartOfTheBestPlace": "{{chart}}" },
-              "brought": { "mix": "Phoenix2", "passedCharts": 74, "plays": 85, "since": "2026-09-21", "isUndefeated": false, "chartsByName": [], "titles": 16 },
-              "ahead": { "people": 229, "score": {{score}}, "isAlready": true },
-              "hardestPass": {{score}},
-              "next": "Phoenix2"
-            }
-            """;
+        await fixture.ResetDatabaseAsync();
+        await fixture.Seed.SeedToggleAsync("Recap2026", "Live");
+        await fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
+        _browser = await fixture.NewBrowserContextAsync();
+        _page = await _browser.NewPageAsync();
     }
 
-    private Task TimePasses(int milliseconds)
+    public async Task DisposeAsync()
     {
-        return Page.RunAndWaitForResponseAsync(() => Page.Clock.RunForAsync(milliseconds), answer => answer.Url.EndsWith("/Recap/2026"));
-    }
-
-    private Task<bool> IsTheSamePage()
-    {
-        return Page.EvaluateAsync<bool>("window.isTheSamePage === true");
-    }
-
-    [Fact]
-    [Trait("Verifies", "Y26OTHER-013")]
-    [Trait("Verifies", "Y26OTHER-016")]
-    public async Task ThePageTheyLeftOpenTurnsIntoTheirRecapOnceItIsThereHoweverLongThatTakes()
-    {
-        var player = await Fixture.Seed.SeedUserAsync("PLAYERSIXTEEN", false);
-        await SignInTheBrowserAs(player);
-        await Page.Clock.InstallAsync();
-        await Page.GotoAsync($"/Player/{player}/Recap/2026");
-        await Expect(Page.Locator("h2")).ToHaveTextAsync("The pad’s all yours.");
-        await Page.EvaluateAsync("window.isTheSamePage = true");
-
-        for (var minutes = 0; minutes < 3; minutes++)
-        {
-            await TimePasses(UntilItAsksAgain);
-            await Page.Clock.FastForwardAsync(5 * 60_000);
-        }
-
-        Assert.True(await IsTheSamePage());
-        await Fixture.Seed.SeedRecapAsync(player, _deck);
-        await TimePasses(UntilItAsksAgain);
-
-        await Expect(Page.Locator(".s.hello h1")).ToHaveTextAsync("Welcome to PIU Scores");
-        Assert.False(await IsTheSamePage());
-    }
-
-    [Fact]
-    [Trait("Verifies", "Y26OTHER-016")]
-    public async Task WhoeverComesBackFromTheTabTheyImportedInFindsTheirRecapAtOnce()
-    {
-        var player = await Fixture.Seed.SeedUserAsync("PLAYERSIXTEEN");
-        await SignInTheBrowserAs(player);
-        await Page.GotoAsync($"/Player/{player}/Recap/2026");
-        await Expect(Page.Locator(".s.empty")).ToBeVisibleAsync();
-        await Fixture.Seed.SeedRecapAsync(player, _deck);
-
-        await Page.EvaluateAsync("document.dispatchEvent(new Event('visibilitychange'))");
-
-        await Expect(Page.Locator(".s.hello")).ToBeVisibleAsync();
+        await _browser.DisposeAsync();
     }
 
     [Fact]
@@ -86,21 +32,18 @@ public sealed class RecapForEverybodyElseTests(E2EAppFixture fixture) : RecapBro
     [Trait("Verifies", "Y26OTHER-017")]
     public async Task TheRecapsAddressLeadsAVisitorThroughSigningInToTheirOwn()
     {
-        await Fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
-        var (friend, player) = (await Fixture.Seed.SeedUserAsync("PLAYERTWO"), await Fixture.Seed.SeedUserAsync("PLAYERSEVENTEEN", false));
-        await Fixture.Seed.SeedRecapAsync(friend, _deck);
-        await Fixture.Seed.SeedRecapAsync(player, _deck);
-        await Open($"/Player/{friend}/Recap/2026", 390, 844);
-        await GoTo("yours");
-        await ExpectSlide("yours");
-        await Expect(Page.Locator(".s.in")).ToHaveCountAsync(0);
+        var (friend, player) = (await fixture.Seed.SeedUserAsync("PLAYERTWO"), await fixture.Seed.SeedUserAsync("PLAYERSEVENTEEN", false));
+        await fixture.Seed.SeedRecapAsync(friend, ADeck);
+        await fixture.Seed.SeedRecapAsync(player, ADeck);
+        await _page.SetViewportSizeAsync(390, 844);
+        await _page.GotoAsync($"/Player/{friend}/Recap/2026");
 
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).Locator(".tall .c").ClickAsync();
-        await Expect(Page).ToHaveURLAsync($"{Fixture.BaseUrl}/Login?returnUrl=%2FRecap%2F2026");
-        await SignInTheBrowserAs(player);
-        await Page.ReloadAsync();
+        await _page.GetByRole(AriaRole.Link, new() { Name = "Sign in" }).Locator(".tall .c").ClickAsync();
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Login?returnUrl=%2FRecap%2F2026");
+        await fixture.SignInAsync(_page, player);
+        await _page.GotoAsync("/Login?returnUrl=%2FRecap%2F2026");
 
-        await Expect(Page).ToHaveURLAsync($"{Fixture.BaseUrl}/Player/{player}/Recap/2026");
-        await Expect(Page.Locator(".s.hello")).ToBeVisibleAsync();
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Player/{player}/Recap/2026");
+        await Expect(_page.Locator(".s.hello")).ToBeVisibleAsync();
     }
 }

@@ -62,4 +62,17 @@ public sealed class RecapTests(E2EAppFixture fixture) : IAsyncLifetime
         using var onAnotherMix = fixture.NewVisitor(MixEnum.Rise);
         Assert.Equal(page, await onAnotherMix.GetStringAsync(_recap));
     }
+
+    [Fact]
+    [Trait("Verifies", "DECK-030")]
+    public async Task ItsScriptComesWithItAndGetsAPageBehindASlideAloneWhenItAsks()
+    {
+        var page = await _visitor.GetStringAsync(_recap);
+        Assert.Contains("<script type=\"module\" src=\"/js/recap.js", page);
+        Assert.Contains("<script type=\"text/html\" data-behind=\"sh-year\">", page);
+
+        var behind = await _visitor.GetStringAsync($"{_recap}?behind=sh-year");
+        Assert.StartsWith("<template data-behind=\"sh-year\">", behind.TrimStart());
+        Assert.DoesNotContain("<html", behind);
+    }
 }
