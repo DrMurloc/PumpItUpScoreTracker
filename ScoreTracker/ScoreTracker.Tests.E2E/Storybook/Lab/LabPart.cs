@@ -5,6 +5,8 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public abstract class LabPart : ComponentBase
 {
+    private ExecutionContext _own = null!;
+
     [Inject]
     private protected NavigationManager Site { get; set; } = null!;
 
@@ -19,18 +21,22 @@ public abstract class LabPart : ComponentBase
 
     protected override void OnAfterRender(bool firstRender)
     {
-        if (firstRender) Server.HasUp(this);
+        if (!firstRender) return;
+        _own = ExecutionContext.Capture()!;
+        Server.HasUp(this);
     }
 
     protected Task AnswerAsync() => Server.AnswerAsync();
 
     internal async Task<int> RedrawAsync()
     {
-        await InvokeAsync(() =>
+        var drawn = Task.CompletedTask;
+        ExecutionContext.Run(_own, _ => drawn = InvokeAsync(() =>
         {
             Redraws++;
             StateHasChanged();
-        });
+        }), null);
+        await drawn;
         return Redraws;
     }
 }
