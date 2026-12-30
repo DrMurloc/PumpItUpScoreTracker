@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Moq;
+using ScoreTracker.ChartIntelligence.Contracts;
+using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
@@ -197,6 +199,20 @@ public sealed class RecordingInChartDetailsTests : OneChartTestBase
         Assert.EndsWith("955,000", Plain(dialog, "[data-panel=History] tbody tr .got"));
 
         string[] Tabs() => dialog.FindAll("[role=tab]").Select(Plain).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "RECORD-015")]
+    public async Task AFirstPassUnderEveryOtherIsMarkedAndCountedInTheGrades()
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartVerdictQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new PopulationVerdict(20, .85) { PassesByGrade = new Dictionary<PhoenixLetterGrade, int> { [PhoenixLetterGrade.SS] = 7, [PhoenixLetterGrade.AA] = 10 } }]);
+        var dialog = OpenOn(DetailsTab.Stats);
+        Assert.Equal("Half of them have AA or better.", Plain(dialog, ".piu-graphcard .answer"));
+
+        await RecordAsync(dialog, "612000", "Rough Game");
+
+        Assert.Equal("18 of 18 have C or better, and so do you.", Plain(dialog, ".piu-graphcard .answer"));
     }
 
     [Fact]
