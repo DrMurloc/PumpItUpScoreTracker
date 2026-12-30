@@ -37,6 +37,7 @@ public sealed class MatchTests : RandomizerTestBase
         await PressInTheMatchAsync(page, "Back to the draw");
         Assert.False(IsInAMatch(page));
         Assert.False(Services.GetRequiredService<PageDockService>().FocusMode);
+        Assert.Equal(new[] { "match", null }, JSInterop.Invocations["go"].Select(call => call.Arguments[0]));
         Assert.Equal(cards, CardsOn(page));
     }
 
