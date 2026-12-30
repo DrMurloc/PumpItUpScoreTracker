@@ -124,7 +124,7 @@
                     Loading="_monthlyLoading" Subtitle="@_monthlySubtitle"
                     CommunityUserIds="_communityIds" RivalUserIds="_rivalIds" TypeChanged="LoadMonthly"/>
 
-<ChartDetailsDialog @bind-Visible="_chartOpen" @bind-Visible:after="ComeBackAsync" Chart="_detailsChart" Mix="Mix" List="InTheWeek" OnScored="PutInAsync"/>
+<ChartDetailsDialog @bind-Visible="_chartOpen" @bind-Visible:after="ComeBack" Chart="_detailsChart" Mix="Mix" List="InTheWeek" OnScored="PutIn"/>
 
 <MudDialog @bind-Visible="_rotateOpen" Options="_dialogOptions">
     <TitleContent><MudText Typo="Typo.h6">@L["Process Weekly Charts"]</MudText></TitleContent>
@@ -327,17 +327,15 @@
 
     private IEnumerable<ChartInList> InTheWeek() => Week.Where(_detailsCharts.ContainsKey).Select(chart => new ChartInList(_detailsCharts[chart]));
 
-    private Task PutInAsync(ChartScored scored)
+    private void PutIn(ChartScored scored)
     {
         _hasNewScores |= OnTheOpenBoard && (scored.Chart == _detailsChart?.Id || Week.Contains(scored.Chart));
-        return ComeBackAsync();
+        ComeBack();
     }
 
-    private async Task ComeBackAsync()
+    private void ComeBack()
     {
-        if (_chartOpen || !_hasNewScores) return;
-        _hasNewScores = false;
-        await JS.InvokeVoidAsync("weeklyCharts.readAgain");
+        if (!_chartOpen && _hasNewScores) NavManager.Refresh(forceReload: true);
     }
 
     [JSInvokable]

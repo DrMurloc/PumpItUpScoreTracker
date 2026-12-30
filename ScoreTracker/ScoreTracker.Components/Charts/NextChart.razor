@@ -1,7 +1,7 @@
 @namespace ScoreTracker.Components
 @using ScoreTracker.SharedKernel.Models
 @attribute [Says("Where there’s room its name and its key stand beside the picture. Where there isn’t they’re only read aloud.")]
-@attribute [AnswersKey("J, K", "Next and Previous, wherever the focus is, unless somebody is typing. In an open dialog, that dialog’s own.")]
+@attribute [AnswersKey("J, K", "Next and Previous, wherever the focus is, unless somebody is typing or a menu is open. In an open dialog, that dialog’s own, and never while it asks something.")]
 @inject IStringLocalizer L
 
 <button type="button" @attributes="More" class="piu-walk" data-way="@Way.Name()" data-key="@Key" aria-keyshortcuts="@Key" disabled="@(Song == null)" @onclick="OnClick">

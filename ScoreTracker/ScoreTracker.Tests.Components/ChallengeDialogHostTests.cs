@@ -1,4 +1,5 @@
 using Bunit;
+using Bunit.TestDoubles;
 using MassTransit;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -216,9 +217,9 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
         Assert.Equal(["Halcyon", "Conflict"], host.Handed());
 
         await host.SaveInDetailsAsync(other, 991_204);
-        Assert.Empty(JSInterop.Invocations["weeklyCharts.readAgain"]);
+        Assert.Empty(Services.GetRequiredService<FakeNavigationManager>().History);
         await host.CloseDetailsAsync();
 
-        Assert.Equal(isTheOpenBoard ? 1 : 0, JSInterop.Invocations["weeklyCharts.readAgain"].Count);
+        Assert.Equal(isTheOpenBoard, Services.GetRequiredService<FakeNavigationManager>().History.Any(way => way.Options.ForceLoad));
     }
 }

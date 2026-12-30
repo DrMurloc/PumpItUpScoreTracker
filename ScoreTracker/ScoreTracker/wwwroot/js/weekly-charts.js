@@ -12,7 +12,6 @@
     register(piece) { live = piece; root.setAttribute('data-week-ready', ''); },
     openFolder: () => (open === 'daily' ? unseen.dataset.daily : open)?.replace(/-\d+$/, ''),
     records(piece) { form = piece; root.setAttribute('data-record-ready', ''); if (recorded) piece.invokeMethodAsync('Say', recorded); recorded = ''; },
-    readAgain() { history.replaceState(history.state, '', addressOf(open)); setTimeout(() => location.reload()); },
     recorded(what) { const at = new URL(addressOf(open)); at.searchParams.set('recorded', what); history.replaceState(history.state, '', at.href); setTimeout(() => location.reload()); }
   };
 
