@@ -107,6 +107,58 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhatLeadsOnInsideItAsksForTheWordsItWouldTakeAwayAndThenGoesThere(Engine engine)
+    {
+        await OpenAsync("LiveOnwards", engine);
+        var (comment, answer) = (Page.Locator("#comment textarea"), Page.Locator("#answer textarea"));
+        await OpenDialogAsync("chart");
+        foreach (var id in new[] { "next", "cancel", "thread" }) await PressAsync(id);
+        await Expect(Box("went")).ToHaveTextAsync("next. cancel. thread. ");
+
+        await comment.ClickAsync();
+        await Page.Keyboard.TypeAsync("half a comment");
+        await Page.GetByRole(AriaRole.Tab, new PageGetByRoleOptions { Name = "Steps" }).ClickAsync();
+        await Expect(comment).ToBeHiddenAsync();
+        await PressAsync("next");
+        await ExpectItAsksAsync();
+        await Button("Keep editing").ClickAsync();
+        await Expect(comment).ToBeFocusedAsync();
+        await Expect(comment).ToHaveValueAsync("half a comment");
+        await PressAsync("cancel");
+        await Expect(Box("went")).ToHaveTextAsync("next. cancel. thread. cancel. ");
+
+        await answer.ClickAsync();
+        await Page.Keyboard.TypeAsync("half an answer");
+        await PressAsync("thread");
+        await ExpectItAsksAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(answer).ToBeFocusedAsync();
+        await PressAsync("thread");
+        await ExpectItAsksAsync();
+        await Button("Discard").ClickAsync();
+        await Expect(Box("went")).ToHaveTextAsync("next. cancel. thread. cancel. thread. ");
+        await Expect(answer).ToHaveValueAsync("");
+        await Expect(comment).ToHaveValueAsync("half a comment");
+
+        await PressAsync("next");
+        await ExpectItAsksAsync();
+        await Button("Discard").ClickAsync();
+        await Expect(Box("went")).ToHaveTextAsync("next. cancel. thread. cancel. thread. next. ");
+        await Expect(comment).ToHaveValueAsync("");
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("chart");
+
+        async Task ExpectItAsksAsync()
+        {
+            await ExpectFocusAsync("Keep editing");
+            await Expect(Page.Locator("#chart > .foot > .ask")).ToContainTextAsync("Discard this comment?");
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-007")]
     [InlineData("Plain", Engine.Chrome)]
     [InlineData("Live", Engine.Chrome)]
     [InlineData("Plain", Engine.Safari)]

@@ -7,6 +7,7 @@ using Moq;
 using ScoreTracker.Application.Queries;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.ChartComments.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Domain.Models;
@@ -49,6 +50,7 @@ public abstract class OneChartTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetScoreWorthsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScoreWorths.None);
         Mediator.Setup(m => m.Send(It.IsAny<GetLimboChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync((IReadOnlySet<Guid>)new HashSet<Guid>());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartCommentMarksQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         this.RenderInteractive();
     }
 

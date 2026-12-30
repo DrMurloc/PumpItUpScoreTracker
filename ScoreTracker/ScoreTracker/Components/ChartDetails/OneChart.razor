@@ -18,7 +18,7 @@
 {
     <ChartDetailsStyles />
     <div class="piu-page cd-around" data-mix="@(_siteColors is { } mix ? Palettes.SlugFor(mix) : null)">
-        <Dialog @key="_openings" @ref="_dialog" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@L["Discard this comment?"]" data-cd>
+        <Dialog @key="_openings" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@L["Discard this comment?"]" data-cd>
             <Lead><span class="cd-light" aria-hidden="true" style="background-image:url('@opened.Chart.Song.ImagePath')"></span><ScoreTracker.Components.DifficultyBubble Chart="opened.Chart" Mix="Mix" /></Lead>
             <Heading><ChartHeading Chart="opened.Chart" /></Heading>
             <ChildContent>
@@ -78,7 +78,6 @@
     private ChartTalk _talk = null!;
     private ThreadPick? _thread;
     private SpotPick? _spot;
-    private Dialog? _dialog;
     private ElementReference _about;
     private IJSObjectReference? _script;
     private bool _comesUp;
@@ -100,7 +99,7 @@
         _wasVisible = Visible;
         if (!Visible || Chart == null || !isAnOpening && _handedOver == (Chart.Id, Mix)) return;
         _handedOver = (Chart.Id, Mix);
-        if (!isAnOpening && _dialog != null && (await _dialog.StaysAsync() || !Visible)) return;
+        if (!isAnOpening && (await StaysWithTheirWordsAsync() || !Visible)) return;
         if (isAnOpening) (_openings, _tab) = (_openings + 1, null);
         _board = new BoardPick(BoardScope) { Community = BoardScope == LeaderboardScope.Community ? BoardCommunity : null, Subject = BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null, IsSupplemented = BoardScope == LeaderboardScope.Official && BoardSupplemented };
         await OpenAsync(new OpenedChart(Chart, Mix, Score), isAnOpening && (FocusCommentId != null || InitialCommentAudience != null) ? new ThreadPick(FocusCommentId, InitialCommentAudience) : null);
@@ -226,9 +225,11 @@
         return TurnToAsync(DetailsTab.Steps);
     }
 
+    private Task<bool> StaysWithTheirWordsAsync(string? within = null) => Browser.InvokeAsync<bool>("PIU.stays", Timeout.InfiniteTimeSpan, _about, within).AsTask();
+
     private async Task ShowTheThreadAsync(ThreadPick thread)
     {
-        if (thread.Audience != _talk.Audience && await _dialog!.StaysAsync(".piu-comments")) return;
+        if (thread.Audience != _talk.Audience && await StaysWithTheirWordsAsync(".piu-comments")) return;
         (_thread, _comesUp) = (thread, true);
         await TurnToAsync(DetailsTab.Comments);
     }

@@ -223,7 +223,7 @@
   view?.addEventListener('resize', keys); view?.addEventListener('scroll', keys);
   new ResizeObserver(() => { if (!openDialog()) root.toggleAttribute('data-bar', innerWidth > root.clientWidth); }).observe(root);
 
-  Object.assign(PIU, { step, lies, liesNoMore, rememberField, putBack, stays: (id, within) => leaves(document.getElementById(id), within), onBack: turns => { turnsPage = turns; } }); step();
+  Object.assign(PIU, { step, lies, liesNoMore, rememberField, putBack, stays: (el, within) => leaves(el.closest(DIALOG), within), onBack: turns => { turnsPage = turns; } }); step();
   PIU.arrives(`${DIALOG}[data-wish]`, grant);
   PIU.arrives(`${DIALOG}[open]`, d => { if (d.matches(':modal')) return; d.removeAttribute('open'); d.showModal(); if (writesIn(d)) writing.focus(); });
 })();

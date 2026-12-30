@@ -21,7 +21,8 @@
     .cd-steps .stepchart-chip > small { font: inherit; font-weight: 500; }
     .cd-steps .stepchart-chip-active { border-color: var(--on-line); background: var(--on); color: var(--mix-ink); }
     .cd-steps .stepchart-chip:active { background: var(--press); }
-    .cd-steps :is(.stepchart-toolbar button, .stepchart-chip, .stepchart-scroll, .sc-scope-chip, .sc-step, .sc-x, .sc-act, .sc-thread):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .cd-steps :is(.stepchart-toolbar button, .stepchart-chip, .sc-scope-chip, .sc-step, .sc-x, .sc-act, .sc-thread):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    .cd-steps .stepchart-scroll:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
     .cd-steps .sc-bar { gap: .5rem; min-height: 2rem; margin: 0; }
     .cd-steps .sc-bar-note { font-size: var(--type-note); line-height: 1.35; }

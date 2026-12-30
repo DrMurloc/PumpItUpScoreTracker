@@ -218,13 +218,70 @@ public sealed class OneChartTests : OneChartTestBase
 
     [Theory]
     [Trait("Verifies", "DETAILS-007")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void ItOffersTheTabsItHasAndNoOther(bool isSignedIn)
+    [Trait("Verifies", "DETAILS-008")]
+    [Trait("Verifies", "STEPS-001")]
+    [InlineData(true, true, "Scores|Comments|Steps")]
+    [InlineData(false, true, "Scores|Comments|Steps")]
+    [InlineData(false, false, "Scores|Comments")]
+    public void ItOffersTheTabsItHasAndNoOther(bool isSignedIn, bool hasSteps, string tabs)
     {
         if (isSignedIn) TheirBestIs(Best(984_156));
+        if (hasSteps) Mediator.Setup(m => m.Send(It.IsAny<GetSongLineQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(AFewBars);
 
-        Assert.Equal(["Scores"], Open().FindAll("[role=tab]").Select(Plain));
+        Assert.Equal(tabs.Split('|'), Open().FindAll("[role=tab]").Select(Plain));
+    }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-010")]
+    [InlineData(true, "Steps")]
+    [InlineData(false, "Scores")]
+    public async Task ARememberedStepsTabWaitsForTheStepsAndGivesWayOnlyWhereThereAreNone(bool hasSteps, string tab)
+    {
+        UiSettings.Setup(s => s.GetSetting("ChartDetails__Tab", It.IsAny<CancellationToken>(), It.IsAny<Guid?>())).ReturnsAsync("Steps");
+        var line = Waits<GetSongLineQuery, SongLineRecord?>();
+        var dialog = Open(more: p => p.Add(d => d.Score, Best(984_156)));
+        Assert.Equal("Steps", Plain(dialog, "[role=tab][aria-selected=true]"));
+        Mediator.Verify(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        await dialog.InvokeAsync(() => line.SetResult(hasSteps ? AFewBars : null));
+
+        dialog.WaitForAssertion(() => Assert.Equal(tab, Plain(dialog, "[role=tab][aria-selected=true]")));
+    }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-001")]
+    [InlineData(true, CloseRule.AskFirst)]
+    [InlineData(false, CloseRule.Freely)]
+    public void SomebodyWhoCanWriteIsAskedBeforeWordsAreLost(bool isSignedIn, CloseRule closes)
+    {
+        if (isSignedIn) SignIn();
+
+        var dialog = Open();
+
+        Assert.Equal((closes, "Discard this comment?"), (dialog.FindComponent<Dialog>().Instance.Closes, dialog.FindComponent<Dialog>().Instance.Ask));
+        Assert.True(dialog.Find(".titles a").HasAttribute("data-leaves"));
+        Assert.True(dialog.Find("[data-panel=Leaderboard]").HasAttribute("data-only-looks"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-001")]
+    [InlineData(true, "1950")]
+    [InlineData(false, "Kugutsu")]
+    public void AnotherChartAsksForHalfWrittenWordsFirstAndOnlyOnce(bool stays, string shown)
+    {
+        SignIn();
+        var asked = JSInterop.Setup<bool>("PIU.stays", _ => true).SetResult(stays);
+        var dialog = Open();
+        Assert.Empty(asked.Invocations);
+
+        foreach (var _ in Enumerable.Range(0, 2)) dialog.SetParametersAndRender(p => p.Add(d => d.Chart, Kugutsu));
+
+        Assert.StartsWith(shown, Plain(dialog, ".titles"));
+        Assert.Single(asked.Invocations);
+        dialog.SetParametersAndRender(p => p.Add(d => d.Visible, false));
+        dialog.SetParametersAndRender(p => p.Add(d => d.Visible, true));
+        Assert.StartsWith("Kugutsu", Plain(dialog, ".titles"));
+        Assert.Single(asked.Invocations);
     }
 
     [Theory]
@@ -458,6 +515,8 @@ public sealed class OneChartTests : OneChartTestBase
 
         Assert.Empty(Open(mix: mix).FindAll(".cd-yours > .goals"));
     }
+
+    private static readonly Chart Kugutsu = Named("Kugutsu", 21);
 
     private static readonly SongLineRecord AFewBars = new([new SongLineBar(1, SectionDifficulty.Hardest)], new HardestPart(1m, 3m, null), 3m, true);
 

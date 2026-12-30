@@ -319,7 +319,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-008")]
     public void AVisitorWhoHasNotSignedInIsOfferedCommentsAsTheFirstTab()
     {
         var cut = RenderDialog(SetupChart(null));

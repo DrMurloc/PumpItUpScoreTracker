@@ -14,7 +14,7 @@ public static class CommentItems
             By = isNote || comment.Deletion != null ? null : AuthorOf(comment),
             Mark = comment.ViewerIsAuthor ? PlayerMark.You : PlayerMark.None,
             IsNote = isNote,
-            Words = PartsOf(comment.Body),
+            Words = comment.Deletion == null ? PartsOf(comment.Body) : [],
             Original = translation is { BodyIsTranslated: true } ? new CommentOriginal(PartsOf(translation.OriginalBody), CommentOffers.LanguageOf(translation.SourceLanguage)) { Tag = translation.SourceLanguage } : null,
             IsQueued = translation is { BodyIsTranslated: false, Pending: true },
             IsEdited = comment.EditedAt != null,
