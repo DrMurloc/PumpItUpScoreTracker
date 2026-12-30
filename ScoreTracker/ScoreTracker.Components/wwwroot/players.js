@@ -72,11 +72,11 @@
   }, true);
   document.addEventListener('click', e => {
     const by = near(e, 'button'), menu = by?.closest('.piu-menu'); if (!by) return; if (e.isTrusted) pressed = menu ? PIU.openerOf(menu) : by;
-    if (by.matches('[data-cancel]')) goBack(by.form); if (by.matches('[data-reply]')) $(':scope > form textarea', by.closest('.piu-comment'))?.focus();
+    if (by.matches('[data-cancel], .piu-commentrules [type=button]')) goBack(by.form); if (by.matches('[data-reply]')) $(':scope > form textarea', by.closest('.piu-comment'))?.focus();
     if (by.matches('.piu-comment [data-all]')) { by.hidden = true; by.parentElement.dataset.whole = ''; by.previousElementSibling.focus({ preventScroll: true }); }
   }, true);
   PIU.arrives(`${ASKED}[data-focus]`, form => {
-    if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, pressed); toTheEnd(to); show(form);
+    if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, openers.get(pressed.closest('.piu-commentrules')) ?? pressed); toTheEnd(to); show(form);
   });
   PIU.arrives('[data-takes-focus]', el => { if (isLost() || document.activeElement.contains(el)) el.focus({ preventScroll: true }); });
 

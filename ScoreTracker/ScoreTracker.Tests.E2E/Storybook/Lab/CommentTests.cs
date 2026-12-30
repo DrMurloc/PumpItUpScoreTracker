@@ -109,6 +109,28 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     [Trait("Verifies", "CHARTKIT-006")]
+    public async Task TheRulesAReplyAsksForLeadToItsBoxAndEveryCancelBackToReply(Engine engine)
+    {
+        await OpenAsync("LiveFirstWords", engine);
+        await OpenDialogAsync("chart");
+        var reply = Page.Locator("[data-reply]").First;
+        await reply.ClickAsync();
+        await Expect(Page.Locator(".piu-comment > .piu-commentrules > .title")).ToBeFocusedAsync();
+        await Page.Locator(".piu-commentrules").GetByText("Cancel").ClickAsync();
+        await Expect(reply).ToBeFocusedAsync();
+
+        await Page.Keyboard.PressAsync("Enter");
+        foreach (var tick in new[] { 0, 1 }) await Page.Locator(".piu-commentrules input").Nth(tick).CheckAsync();
+        await Button("Continue").ClickAsync();
+        await Expect(Page.Locator(".piu-comment > form textarea")).ToBeFocusedAsync();
+        await Page.Locator(".piu-comment > form [data-cancel]").ClickAsync();
+        await Expect(reply).ToBeFocusedAsync();
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "CHARTKIT-006")]
     [Trait("Verifies", "LIB-007")]
     public async Task WordsAskBeforeTheyAreLostWhateverStandsInTheBoxsPlace(Engine engine)
     {

@@ -107,7 +107,11 @@
             </CascadingValue>
         </div>
     }
-    @if (_isAnswering)
+    @if (_isAnswering && Needs != CommentNeeds.None)
+    {
+        <CommentRules Needs="Needs" OnAgree="AgreeAsync" OnCancel="() => _isAnswering = false" data-focus />
+    }
+    else if (_isAnswering)
     {
         <CommentBox For="CommentUse.Answer" Audience="Here" You="You" OnSend="AnswerAsync" OnCancel="() => _isAnswering = false" data-focus />
     }
@@ -149,6 +153,10 @@
     [Parameter]
     [Says("The `Id` of the comment the reader came for. This one, or an answer under it, is marked and brought into view.")]
     public Guid? CameFor { get; set; }
+
+    [Parameter]
+    [Says("What the reader has yet to agree to before they write here. Reply asks for it first, and the box comes once it’s `None`.")]
+    public CommentNeeds Needs { get; set; }
 
     [Parameter]
     [Says("Everything the reader does here. It’s awaited. Throw a `RefusedException` when it may not be, and its words are said where it was pressed, for a vote in a Toast.")]
@@ -193,6 +201,8 @@
     private void Stop() => _does = Doing.Nothing;
 
     private Task ActAsync(CommentDeed deed) => OnAct.InvokeAsync(new CommentAct(deed) { To = Item });
+
+    private Task AgreeAsync(CommentNeeds needs) => OnAct.InvokeAsync(new CommentAct(CommentDeed.Agree) { Needs = needs });
 
     private async Task AnswerAsync(string text)
     {

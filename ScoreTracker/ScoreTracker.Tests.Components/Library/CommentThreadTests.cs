@@ -95,6 +95,27 @@ public sealed class CommentThreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-010")]
+    [Trait("Verifies", "COMMENT-011")]
+    public async Task ReplyAsksForWhatIsLeftToAgreeToAndTheBoxComesAfterIt()
+    {
+        var thread = Draw(p => p.Add(t => t.Audiences, SampleComments.Yours).Add(t => t.Audience, SampleComments.Public).Add(t => t.Needs, CommentNeeds.Rules | CommentNeeds.Private));
+
+        await thread.Find("[data-reply]").ClickAsync(new MouseEventArgs());
+        Assert.Equal((1, 2, 0), (thread.FindAll(".piu-comment > .piu-commentrules").Count, thread.FindAll(".piu-commentrules input").Count, thread.FindAll(".piu-comment textarea").Count));
+        await thread.FindAll(".piu-commentrules button")[0].ClickAsync(new MouseEventArgs());
+        Assert.Empty(thread.FindAll(".piu-commentrules"));
+
+        await thread.Find("[data-reply]").ClickAsync(new MouseEventArgs());
+        foreach (var tick in new[] { 0, 1 }) await thread.FindAll(".piu-commentrules input")[tick].ChangeAsync(new ChangeEventArgs { Value = true });
+        await thread.Find(".piu-commentrules").SubmitAsync();
+        thread.SetParametersAndRender(p => p.Add(t => t.Needs, CommentNeeds.None));
+
+        Assert.Equal([new CommentAct(CommentDeed.Agree) { Needs = CommentNeeds.Rules | CommentNeeds.Private }], _acts);
+        Assert.Equal((0, 1), (thread.FindAll(".piu-commentrules").Count, thread.FindAll(".piu-comment > form textarea").Count));
+    }
+
+    [Fact]
     [Trait("Verifies", "CHARTKIT-006")]
     public async Task ComingForACommentLeavesTheAnswerThatIsBeingWrittenToIt()
     {
