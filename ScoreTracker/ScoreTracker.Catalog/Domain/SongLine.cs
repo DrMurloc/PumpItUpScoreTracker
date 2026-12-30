@@ -12,7 +12,7 @@ internal static class SongLine
     private const decimal NotableWindow = 1.5m;
     private const decimal NearlyHardWindow = 3m;
 
-    public static SongLineRecord? Of(StepChartPayload steps)
+    public static SongLineRecord? Of(StepChartPayload steps, StepChartVerdict verdict)
     {
         var end = steps.Rows.Select(row => row.T).Concat(steps.Holds.Select(hold => hold.E)).DefaultIfEmpty().Max();
         if (end <= 0) return null;
@@ -31,7 +31,7 @@ internal static class SongLine
             stepsIn.Select((count, bar) => new SongLineBar(Math.Max(LowestBar, count / (double)most),
                 DifficultyOf(steps.Segments.LastOrDefault(section => section.S <= (bar + .5m) * seconds)))).ToArray(),
             spike == null ? null : new HardestPart(spike.S, spike.E, spike.B is [var skill, ..] ? BadgeLabels.DisplayName(skill) : null),
-            end);
+            end, verdict.Visibility.HasMarkers(verdict.NoteCount));
 
         SectionDifficulty DifficultyOf(PayloadSegment? section)
         {

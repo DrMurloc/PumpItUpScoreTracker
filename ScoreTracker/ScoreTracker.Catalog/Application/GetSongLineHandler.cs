@@ -23,8 +23,8 @@ internal sealed class GetSongLineHandler(IChartStepChartRepository stepCharts, I
             {
                 entry.AbsoluteExpirationRelativeToNow = KeptAsLongAsItsSteps;
                 return StepChartPayloadCodec.Decode(banked.Payload) is { } steps
-                       && StepChartPayloadCodec.VerdictFor(steps, request.Mix) is { Visibility: not StepChartVisibility.Excluded }
-                    ? SongLine.Of(steps)
+                       && StepChartPayloadCodec.VerdictFor(steps, request.Mix) is { Visibility: not StepChartVisibility.Excluded } verdict
+                    ? SongLine.Of(steps, verdict)
                     : null;
             });
     }
