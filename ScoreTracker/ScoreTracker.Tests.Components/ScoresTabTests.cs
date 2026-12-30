@@ -99,7 +99,7 @@ public sealed class ScoresTabTests : OneChartTestBase
 
         var dialog = Open(more: p => p.Add(d => d.BoardScope, LeaderboardScope.CompetitivePeers).Add(d => d.BoardSubject, Friend));
 
-        Assert.Equal(("Like Friend", "Friend is #2 of 2"), (dialog.Find(".cd-line option[data-on]").GetAttribute("value"), Plain(dialog, ".cd-line .many")));
+        Assert.Equal(("Players like Friend", "Friend is #2 of 2"), (dialog.Find(".cd-line option[data-on]").GetAttribute("value"), Plain(dialog, ".cd-line .many")));
     }
 
     [Fact]

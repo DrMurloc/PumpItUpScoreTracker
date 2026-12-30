@@ -189,7 +189,7 @@ else
     private string NameOf(BoardPick pick) => pick switch
     {
         { IsYourPeers: true } => L["Account: Your peers"],
-        { Scope: LeaderboardScope.CompetitivePeers, Subject: not null } => L["Like {0}", _subject!],
+        { Scope: LeaderboardScope.CompetitivePeers, Subject: not null } => L["Players like {0}", _subject!],
         { Scope: LeaderboardScope.CompetitivePeers } => L["Competitive level ±0.5"],
         { Scope: LeaderboardScope.PumbilityPeers } => L["PUMBILITY peers"],
         { Scope: LeaderboardScope.Rivals } => L["Rivals"],
