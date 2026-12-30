@@ -200,6 +200,7 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
         await EnterAsync(page);
 
         Assert.True(IsAskingForTheLogin(page));
+        page.HasWhatItsScriptLooksFor("dialog [data-sn-login] [data-focus] [name=username]", "[data-sn-login] [name=password]", "[data-sn-login] > .piu-login > .error");
         Assert.Equal(("Invalid username or password.", "player", "The first 2 passes"), (page.Find(".piu-login > .error").TextContent, page.Find("[name=username]").GetAttribute("value"), Headline(page)));
         TheSiteAnswers(ImportStartOutcome.Started);
         await EnterAsync(page);
@@ -350,6 +351,7 @@ public sealed class SessionsImportStartTests : SessionsImportTestBase
         await EnterAsync(page);
 
         Assert.Equal("Choose a game card, then press Import again.", page.Find(".sn-login > .ask").TextContent);
+        page.HasWhatItsScriptLooksFor("[data-sn-login] > .ask", "[data-sn-login] input[data-on]");
         Assert.Equal(["FIVEALT", "FIVEMAINThe active card on piugame.com"], page.FindAll(".piu-card-choice").Select(card => card.TextContent.Trim()));
         Assert.Equal("FIVEMAIN", page.Find(".piu-card-choice:has(input[data-on]) > b").TextContent);
         Assert.Empty(page.FindAll(".piu-login"));

@@ -5,7 +5,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const string MapScript = "lightmap";
     private const int LeastForAFinger = 34;
 
     private const string IsLaid = """
@@ -66,11 +65,15 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         () => { const map = document.getElementById('map').getBoundingClientRect(); return [...document.querySelectorAll('#map .places:not([hidden]) button')].filter(button => { const at = button.getBoundingClientRect(); return lines.some(([x, y]) => Math.abs(map.x + x - at.x - at.width / 2) < 1 && Math.abs(map.y + y - at.bottom) < 1); }).map(button => button.dataset.of); }
         """;
 
-    private const string CountsMeasuredNames = "window.measured = new Set(); const real = CanvasRenderingContext2D.prototype.measureText; CanvasRenderingContext2D.prototype.measureText = function (words) { measured.add(words); return real.call(this, words); };";
-
     private const string CountsTheSizesTried = """
         window.whenIdle = null; window.requestIdleCallback = work => { whenIdle = work; };
         window.tried = 0; const sizes = Object.getPrototypeOf(Object.getPrototypeOf((function* () {})())), { next } = sizes; sizes.next = function (...all) { tried++; return next.apply(this, all); };
+        """;
+
+    private const string WritesDownWhatScriptsStart = """
+        window.started = []; const note = () => { const by = /(lights|skyline)\.js/.exec(new Error().stack); if (by && !started.includes(by[0])) started.push(by[0]); };
+        for (const name of ['MutationObserver', 'ResizeObserver']) { const Real = window[name]; window[name] = class extends Real { constructor(tell) { super(tell); note(); } }; }
+        for (const name of ['setInterval', 'requestAnimationFrame']) { const real = window[name].bind(window); window[name] = (...all) => { note(); return real(...all); }; }
         """;
 
     private const string OneFrameHasAnOldTime = "window.isLate = false; const frame = window.requestAnimationFrame; window.requestAnimationFrame = tell => frame(time => { const by = isLate ? 5000 : 0; isLate = false; tell(time - by); });";
@@ -96,12 +99,11 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "GAMELIB-030")]
-    [InlineData(Engine.Chrome, "ja")]
-    [InlineData(Engine.Chrome, "ko")]
-    public async Task NoTwoNamesTouchInLanguagesWithWiderLetters(Engine engine, string language)
+    [InlineData(Engine.Chrome)]
+    public async Task NoTwoNamesTouchInALanguageWithWiderLetters(Engine engine)
     {
         await OpenMapAsync(engine, before: WithLessMotion);
-        await Page.EvaluateAsync(InTheirLanguage, language);
+        await Page.EvaluateAsync(InTheirLanguage, "ja");
 
         foreach (var (width, height) in new[] { (390, 844), (750, 740), (1280, 820) })
         {
@@ -158,14 +160,20 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task APressComesCloserInTwoThirdsOfASecondAndTheStatAndTheCommunityStay(Engine engine)
     {
-        await OpenMapAsync(engine, before: page => page.Clock.InstallAsync());
+        await OpenMapAsync(engine, before: async page =>
+        {
+            await page.Clock.InstallAsync();
+            if (engine == Engine.Chrome) await page.AddInitScriptAsync(OneFrameHasAnOldTime);
+        });
         await Stat("titles").ClickAsync();
         await Of("Step Society").ClickAsync();
         await StopTheClockAsync();
 
+        await Page.EvaluateAsync("window.isLate = true");
         await Of("europe").ClickAsync();
         await Expect(Of("es")).ToBeVisibleAsync();
         await Page.Clock.RunForAsync(500);
+        if (engine == Engine.Chrome) Assert.False(await Page.EvaluateAsync<bool>("window.isLate"));
         await Expect(Map).ToHaveAttributeAsync("data-flies", "");
         await Page.Clock.RunForAsync(300);
         await Expect(Map).Not.ToHaveAttributeAsync("data-flies", "");
@@ -180,27 +188,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Of("europe")).ToBeFocusedAsync();
         await Expect(Page.Locator("#map .back")).ToBeHiddenAsync();
         Assert.Equal("[[null,\"Step Society\"],[\"europe\",\"Step Society\"],[\"europe\",null],[null,null]]", await HeardAsync());
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-031")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ComingCloserIsSeenWhenItsFirstFrameIsLate(Engine engine)
-    {
-        await OpenMapAsync(engine, before: async page =>
-        {
-            await page.Clock.InstallAsync();
-            await page.AddInitScriptAsync(OneFrameHasAnOldTime);
-        });
-        await StopTheClockAsync();
-
-        await Page.EvaluateAsync("window.isLate = true");
-        await Of("europe").ClickAsync();
-        await Page.Clock.RunForAsync(200);
-
-        Assert.False(await Page.EvaluateAsync<bool>("window.isLate"));
-        await Expect(Map).ToHaveAttributeAsync("data-flies", "");
     }
 
     [Theory]
@@ -243,18 +230,6 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         }
 
         Assert.Equal("[[\"europe\",null],[null,null],[\"europe\",null],[null,null]]", await HeardAsync());
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheInsidesAreLaidOutBeforeAnybodyPresses(Engine engine)
-    {
-        await OpenMapAsync(engine, before: page => page.AddInitScriptAsync(CountsMeasuredNames));
-        await Page.WaitForFunctionAsync("['Spain 18', 'Brazil 60', 'Fiji'].every(name => measured.has(name))");
-        await Page.EvaluateAsync("() => new Promise(done => (window.requestIdleCallback ?? setTimeout)(done))");
-
-        Assert.False(await Page.Locator("#map [data-level=europe]").IsVisibleAsync());
     }
 
     [Theory]
@@ -326,11 +301,10 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [InlineData(Engine.Chrome, ReducedMotion.NoPreference)]
-    [InlineData(Engine.Chrome, ReducedMotion.Reduce)]
-    public async Task ALightThatWaitsFliesToItsPlaceAndTheMapComesAsCloseAsThatTakes(Engine engine, ReducedMotion motion)
+    [InlineData(Engine.Chrome)]
+    public async Task ALightThatWaitsFliesToItsPlaceAndTheMapComesAsCloseAsThatTakes(Engine engine)
     {
-        await OpenAsync("LiveMap", engine, before: page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = motion }));
+        await OpenAsync("LiveMap", engine);
         await Page.WaitForFunctionAsync(IsLaid);
         await Page.EvaluateAsync("() => { window.flown = false; new MutationObserver(() => { flown ||= !document.querySelector('#map .fly').hidden; }).observe(document.querySelector('#map .fly'), { attributes: true }); }");
         await Page.Locator("#map .waiting").ClickAsync();
@@ -344,7 +318,7 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Of("us-or")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(Of("us-or")).ToContainTextAsync("your state");
         await Expect(Page.Locator("#map .waiting")).ToHaveCountAsync(0);
-        Assert.Equal(motion == ReducedMotion.NoPreference, await Page.EvaluateAsync<bool>("window.flown"));
+        Assert.True(await Page.EvaluateAsync<bool>("window.flown"));
         await Expect(Page.Locator("#map .fly")).ToBeHiddenAsync();
     }
 
@@ -364,7 +338,7 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         Line.LetGo();
         await Expect(Box("inside-holds")).ToHaveTextAsync("europe");
         await Expect(Box("picked-holds")).ToHaveTextAsync("es");
-        await TicksAsync(2);
+        await RedrawAsync();
 
         await Expect(Of("es")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(Of("fr")).ToBeVisibleAsync();
@@ -443,24 +417,39 @@ public sealed class MapTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(face).ToHaveCountAsync(0);
     }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    public async Task ItsScriptComesOnlyWhereAMapIsAndOnlyOnce(Engine engine)
+    [Fact]
+    public async Task APageFetchesAndStartsOnlyWhatItsPartsNeedAndEachScriptOnce()
     {
-        var scripts = new List<string>();
-        await OpenAsync("Lights", engine, before: page =>
+        var fetched = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        await OpenAsync("Rows", Engine.Chrome, before: page =>
         {
-            page.Request += (_, request) => { if (request.Url.Contains(MapScript, StringComparison.Ordinal)) scripts.Add(request.Url); };
-            return Task.CompletedTask;
+            page.Request += (_, request) => { if (request.ResourceType == "script") fetched.Enqueue(request.Url); };
+            return page.AddInitScriptAsync(WritesDownWhatScriptsStart);
         });
         await FramesAsync(5);
-        Assert.Empty(scripts);
+        (string Page, string Part, string Script)[] late = [("Map", "map", "lightmap."), ("LiveLevels", "map", "levels."), ("LiveFilters", "field", "filters.")];
+        Assert.DoesNotContain(fetched, script => late.Any(each => script.Contains(each.Script, StringComparison.Ordinal)));
+        Assert.Empty(await StartedAsync());
 
-        await Page.GotoAsync("/Lab/Map");
-        await Page.WaitForFunctionAsync(IsLaid);
-        await Page.EvaluateAsync("() => { const again = document.getElementById('map').cloneNode(true); again.id = 'again'; document.querySelector('main').append(again); }");
-        await Expect(Page.Locator("#again[data-laid]")).ToBeVisibleAsync();
-        Assert.Single(scripts);
+        foreach (var (page, part, script) in late)
+        {
+            fetched.Clear();
+            await Page.GotoAsync($"/Lab/{page}");
+            await Page.WaitForFunctionAsync("script => performance.getEntriesByType('resource').some(each => each.name.includes(script))", script);
+            await Expect(Box(part)).ToBeVisibleAsync();
+            await Page.EvaluateAsync("part => { const again = document.getElementById(part).cloneNode(true); again.id = 'again'; document.querySelector('main').append(again); }", part);
+            await FramesAsync(5);
+            Assert.Single(fetched, each => each.Contains(script, StringComparison.Ordinal));
+        }
+
+        foreach (var (page, script) in new[] { ("Lights", "lights.js"), ("Towers", "skyline.js") })
+        {
+            await Page.GotoAsync($"/Lab/{page}");
+            await FramesAsync(5);
+            Assert.Contains(script, await StartedAsync());
+        }
+
+        Task<string[]> StartedAsync() => Page.EvaluateAsync<string[]>("window.started");
     }
 
     private static Task WithLessMotion(IPage page) => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });

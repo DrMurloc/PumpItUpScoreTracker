@@ -122,6 +122,27 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "WEEKPAGE-003")]
+    [Trait("Verifies", "WEEKPAGE-009")]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.Live)]
+    public void OfAFinishedWeekSearchEnginesGetItsOwnChartsOnBoth(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, state);
+        var then = WeekOf.Chart(ChartType.Double, 20, "Bee");
+        Answer<GetChartsQuery, IEnumerable<Chart>>([_chart, then]);
+        Mediator.Setup(m => m.Send(It.Is<GetWeeklyBoardQuery>(asked => asked.WeekStart == LastRotation), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new WeeklyBoardView([new WeeklyBoardChartSummary(then.Id, LastRotation, 0, [], null, false, [], 0)], false, false));
+        Mediator.Setup(m => m.Send(It.Is<GetWeekQuery>(asked => asked.Week == DateOnly.FromDateTime(LastRotation.UtcDateTime)), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(WeekOf.Boards(new WeekBoard(then, [WeekOf.Row(1, WeekOf.Player("PlayerOne"), 990_000)])) with { FinishedOn = LastRotation });
+
+        var list = ListOf(Open($"?week={LastRotation:yyyy-MM-dd}"));
+
+        Assert.Contains("Bee", list);
+        Assert.DoesNotContain("Hi Bi", list);
+    }
+
+    [Theory]
     [Trait("Verifies", "WEEKPAGE-002")]
     [Trait("Verifies", "HMLIST-010")]
     [Trait("Verifies", "HMLIST-011")]

@@ -78,7 +78,7 @@
   PIU.arrives(`${ASKED}[data-focus]`, form => {
     if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, pressed); toTheEnd(to); show(form);
   });
-  PIU.arrives('[data-takes-focus]', el => { if (isLost()) el.focus({ preventScroll: true }); });
+  PIU.arrives('[data-takes-focus]', el => { if (isLost() || document.activeElement.contains(el)) el.focus({ preventScroll: true }); });
 
   const close = () => { for (const each of document.querySelectorAll(`${LEAVE}:not([hidden])`)) each.hidden = true; };
   const ask = e => {

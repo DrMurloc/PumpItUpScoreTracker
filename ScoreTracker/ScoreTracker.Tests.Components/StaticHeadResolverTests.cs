@@ -14,6 +14,8 @@ using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.EventCompetition.Contracts;
+using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -48,6 +50,38 @@ public sealed class StaticHeadResolverTests
         localizer.Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
             .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
         return localizer.Object;
+    }
+
+    private static readonly Guid Winter = Guid.Parse("0d6c1f0a-2b57-4e0e-8a6b-5f1d3c9e7a42");
+
+    [Theory]
+    [InlineData("/MarchOfMurlocs", MixEnum.Phoenix, MixEnum.Phoenix, true, "/MarchOfMurlocs")]
+    [InlineData("/MarchOfMurlocs", MixEnum.Phoenix2, MixEnum.Phoenix2, true, "/MarchOfMurlocs")]
+    [InlineData("/MarchOfMurlocs", MixEnum.XX, MixEnum.Phoenix, true, "/MarchOfMurlocs")]
+    [InlineData("/MarchOfMurlocs/0d6c1f0a-2b57-4e0e-8a6b-5f1d3c9e7a42", MixEnum.Phoenix2, MixEnum.Phoenix2, false, "/MarchOfMurlocs/0d6c1f0a-2b57-4e0e-8a6b-5f1d3c9e7a42")]
+    [Trait("Verifies", "SEO-009")]
+    public async Task AMarchOfMurlocsSeasonsHeadNamesItAndCountsTheSessionsOfTheBoardsItsPageShows(string path, MixEnum viewerMix, MixEnum asked, bool isLive, string canonical)
+    {
+        var season = new MoMSeasonSummary(Winter, "Winter 2026", DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(80), isLive);
+        MoMBoardView Board(ChartType type, int sessions) => new(Guid.NewGuid(), type, MixEnum.Phoenix, TimeSpan.FromMinutes(105),
+            Enumerable.Range(1, sessions).Select(place => new MoMBoardRow(place, Guid.NewGuid(), Guid.NewGuid(), null, 1, 48_123, 30, 21.4, TimeSpan.Zero, DateTimeOffset.UnixEpoch, null)).ToArray(), null);
+        _mediator.Setup(m => m.Send(new GetMoMSeasonPageQuery(asked, path == "/MarchOfMurlocs" ? null : Winter), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MoMSeasonPage(season, [Board(ChartType.Double, 2), Board(ChartType.Single, 1)], null, null));
+
+        var head = await Build().Resolve(path, viewerMix, CancellationToken.None);
+
+        Assert.Equal(("March of Murlocs · Winter 2026", $"https://piuscores.arroweclip.se{canonical}"), (head!.Title, head.Canonical));
+        Assert.EndsWith("3 sessions on the Winter 2026 boards.", head.Description);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-009")]
+    public async Task TheRulesOfMarchOfMurlocsHaveAHeadOfTheirOwn()
+    {
+        var head = await Build().Resolve("/MarchOfMurlocs/Rules", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("March of Murlocs · How March of Murlocs works", "https://piuscores.arroweclip.se/MarchOfMurlocs/Rules"), (head!.Title, head.Canonical));
+        Assert.StartsWith("One session of 1 hour 45 minutes.", head.Description);
     }
 
     [Theory]

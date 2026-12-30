@@ -33,6 +33,15 @@ public sealed class OnDemandTests(StorybookFixture storybook) : LabTest(storyboo
         await Expect(In("altale")).ToHaveTextAsync("altale, pressed 1");
         await Row("odin").ClickAsync();
         await Expect(In("odin")).ToHaveTextAsync("odin, pressed 0");
+
+        foreach (var _ in new[] { "the first time", "again" })
+        {
+            await Button("Open paradoxx").ClickAsync();
+            await In("paradoxx").ClickAsync();
+            await Expect(In("paradoxx")).ToHaveTextAsync("paradoxx, pressed 1");
+            await Page.Keyboard.PressAsync("Escape");
+            await Expect(In("paradoxx")).ToHaveCountAsync(0);
+        }
     }
 
     [Theory]
@@ -59,22 +68,6 @@ public sealed class OnDemandTests(StorybookFixture storybook) : LabTest(storyboo
         await Expect(In("paradoxx")).ToHaveTextAsync("paradoxx, pressed 0");
         await Expect(In("odin")).ToHaveTextAsync("odin, pressed 0");
         await Expect(Pieces).ToHaveCountAsync(2);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APieceInADialogGoesWhenTheDialogDoes(Engine engine)
-    {
-        await OpenAsync("Rows", engine);
-        for (var i = 0; i < 2; i++)
-        {
-            await Button("Open paradoxx").ClickAsync();
-            await In("paradoxx").ClickAsync();
-            await Expect(In("paradoxx")).ToHaveTextAsync("paradoxx, pressed 1");
-            await Page.Keyboard.PressAsync("Escape");
-            await Expect(In("paradoxx")).ToHaveCountAsync(0);
-        }
     }
 
     private ILocator Row(string name) => Button($"Details of {name}");

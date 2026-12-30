@@ -36,25 +36,6 @@ internal static class PiuGameLoginFlow
             .ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
         await page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/",
             new PageWaitForURLOptions { Timeout = 60_000 });
-
-        await DismissAnnouncementsAsync(page);
-    }
-
-    public static async Task DismissAnnouncementsAsync(IPage page)
-    {
-        var acknowledge = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Got it" });
-        try
-        {
-            await acknowledge.WaitForAsync(new LocatorWaitForOptions { Timeout = 5_000 });
-        }
-        catch (TimeoutException)
-        {
-            return;
-        }
-
-        await acknowledge.ClickAsync();
-        await page.Locator("div.mud-overlay-scrim")
-            .WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Hidden, Timeout = 10_000 });
     }
 
     public static async Task OpenFormAsync(IPage page)

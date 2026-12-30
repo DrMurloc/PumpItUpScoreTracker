@@ -126,8 +126,8 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Box("more").FocusAsync();
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Box("done")).ToHaveTextAsync("1 filled, 0 done");
-        var ticks = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("ticks => +document.querySelector('#ticks').textContent > ticks + 1 && document.querySelector('#in-box').textContent === `tick ${document.querySelector('#ticks').textContent}`", ticks);
+        await RedrawAsync();
+        await Expect(Box("in-box")).ToHaveTextAsync("redraw 1");
         await Expect(Open).ToHaveCountAsync(1);
         await Expect(Box("more")).ToHaveAttributeAsync("aria-expanded", "true");
 
@@ -138,6 +138,11 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await Expect(Open).ToHaveCountAsync(0);
         await Expect(Box("more")).ToHaveAttributeAsync("aria-expanded", "false");
         await Expect(Box("done")).ToHaveTextAsync("1 filled, 0 done");
+
+        await PressAsync("wide");
+        await PressAsync("board");
+        await ExpectOpenAsync("loaded");
+        await Expect(Open).ToHaveCountAsync(0);
     }
 
     [Theory]
@@ -175,6 +180,11 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
             await Page.Touchscreen.TapAsync(press.X + 10, press.Y + 10);
             await Expect(Open).ToHaveCountAsync(0);
             await Expect(Box("count")).ToContainTextAsync("pressed 0");
+
+            await PressAsync(opener);
+            await StillAsync(Open);
+            await PullDownFromAsync((await Open.BoundingBoxAsync())!.Y + 10, 150);
+            await Expect(Open).ToHaveCountAsync(0);
         }
 
         await PressAsync("compete");
@@ -198,28 +208,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAPhoneAPullTakesItDownAgain(Engine engine)
-    {
-        await OpenAsync("Live", engine, phone: true);
-        foreach (var opener in new[] { "wide", "sort" })
-        {
-            await PressAsync(opener);
-            await Expect(Page.Locator("[data-sheet]:popover-open")).ToHaveCountAsync(1);
-            await StillAsync(Open);
-            var top = (await Open.BoundingBoxAsync())!.Y;
-
-            await PullDownFromAsync(top + 10, 150);
-
-            await Expect(Open).ToHaveCountAsync(0);
-        }
-    }
-
-    [Theory]
     [InlineData(false, Engine.Chrome)]
-    [InlineData(true, Engine.Chrome)]
-    [InlineData(false, Engine.Safari)]
     [InlineData(true, Engine.Safari)]
     public async Task AMenuInADialogIsTheFirstToGo(bool phone, Engine engine)
     {

@@ -158,10 +158,14 @@ public sealed class TournamentTests : TournamentTestBase
     [Trait("Verifies", "TDRAW-021")]
     public async Task APressMakesAMatchLargeAndEachStepHasItsAddress()
     {
+        Holds(TournamentRole.Assistant);
         var (one, two, done) = (AMatch("Quarterfinals #1", drawn: 3), AMatch("Teams #1", drawn: 5, marks: [(0, DrawCardState.Cleared)]), AMatch("Pools #1", drawn: 90, ended: 50, marks: [(0, DrawCardState.Cleared)]));
         var page = Open();
+        Assert.Single(JSInterop.Invocations["play"]);
+        page.HasWhatItsScriptLooksFor(".rz-tour[data-settles] .rz-live", ".rz-tour .rz-on:not([data-large]) > .rz-one[data-match] .rz-open");
 
         await PressTheMatchAsync(page, "Quarterfinals #1");
+        page.HasWhatItsScriptLooksFor(".rz-on[data-large] > .rz-one[data-large] .rz-open");
         Assert.Equal(["Quarterfinals #1 (large)", "Teams #1"], MatchesOn(page));
         Assert.Empty(CardsIn(page, "Teams #1"));
         Assert.Equal("Quarterfinals #1 · Bumble Bee Brawl", TitleOf(page));
@@ -184,12 +188,20 @@ public sealed class TournamentTests : TournamentTestBase
 
         await page.InvokeAsync(page.Instance.Shut);
         Assert.Equal([$"go {one.Slug}", $"go {done.Slug}", $"turn {two.Slug}", "leave ", "leave "], Steps);
+        Assert.Equal([(one.Slug, null), (two.Slug, one.Slug), (null, two.Slug), (done.Slug, null), (null, done.Slug)], Came());
         Assert.Equal("Bumble Bee Brawl", TitleOf(page));
 
         Assert.EndsWith(At(two), await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}{At(two)}")));
         Assert.Equal("Teams #1 (large)", MatchesOn(page)[0]);
+        Assert.Equal((two.Slug, (Guid?)null), Came()[^1]);
+        Assert.Empty(JSInterop.Invocations["rise"]);
+        Assert.EndsWith("?on=match", await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}{At(two)}?on=match")));
+        Assert.Single(JSInterop.Invocations["rise"]);
         Assert.Equal($"/Tournament/{Tournament}", await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}/Match/{Guid.NewGuid()}")));
         Assert.Equal(["Quarterfinals #1", "Teams #1"], MatchesOn(page));
+        Assert.Equal(((Guid?)null, two.Slug), Came()[^1]);
+
+        (Guid? Large, Guid? Was)[] Came() => JSInterop.Invocations["came"].Select(call => ((Guid?)call.Arguments[0], (Guid?)call.Arguments[1])).ToArray();
     }
 
     [Theory]
@@ -289,6 +301,7 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.Single(Sent);
         Assert.Equal(6, Newest!.Cards.Count);
         Assert.Equal("Only 6 charts fit.", Said.Single());
+        Assert.True(page.Find(".rz-tour").HasAttribute("data-settles"));
     }
 
     [Fact]

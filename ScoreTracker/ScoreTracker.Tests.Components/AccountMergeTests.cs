@@ -192,6 +192,7 @@ public sealed class AccountMergeTests : AccountTestBase
 
         Assert.Equal("NJAR #0024 The other one Its scores show once you’ve proved it’s yours.", Cards(page)[1]);
         Assert.Equal("Show that NJAR #0024 is yours Sign in to it one of its own ways. You stay signed in as NIGHTJAR.", Flat(page.Find(".ac-step > div")));
+        Assert.Single(page.FindAll(".ac-step[data-from-the-top] h3[data-starts][tabindex='-1']"));
         var back = Uri.EscapeDataString($"/Account/Merge?with={Nightjar24.Id}");
         Assert.Equal(new[] { "Discord", "Facebook", "Google" }.Select(way => $"/Login/{way}/Verify?returnUrl={back}"), page.FindAll(".ac-prove a").Select(way => way.GetAttribute("href")));
         Assert.Equal("account-proof", page.Find(".ac-prove button").GetAttribute("commandfor"));

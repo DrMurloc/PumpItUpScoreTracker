@@ -6,7 +6,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Maps : ComponentBase, IDisposable
+public sealed class Maps : LabPart
 {
     public const string Stranger = "<img src=x onerror=window.strangers=1>";
 
@@ -23,8 +23,6 @@ public sealed class Maps : ComponentBase, IDisposable
 
     private static readonly SampleStat[] Stats = [SampleStat.Played, SampleStat.Titles, SampleStat.Pumbility];
 
-    private Timer? _timer;
-    private int _ticks;
     private string? _inside;
     private string? _picked;
     private string? _home;
@@ -35,18 +33,11 @@ public sealed class Maps : ComponentBase, IDisposable
     [Parameter]
     public IReadOnlyList<LightPlace>? Places { get; set; }
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender && IsLive) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         if (IsLive)
         {
-            builder.AddContent(0, Draw.Box("div style=height:5rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Holds("inside", _inside), Holds("picked", _picked), Holds("home", _home))));
+            builder.AddContent(0, Draw.Box("div style=height:5rem;overflow:hidden", Draw.All(Drawn, Holds("inside", _inside), Holds("picked", _picked), Holds("home", _home))));
             builder.AddContent(1, Draw.Part<LightMap>([.. Settings(_home), ("Inside", _inside), ("InsideChanged", Hears(inside => _inside = inside)), ("Value", _picked), ("ValueChanged", Hears(picked => _picked = picked)), ("You", _home),
                 ("Waiting", _home == null ? new WaitingLight("Set your country", "homes") : null)]));
             builder.AddContent(2, Draw.Part<Dialog>(("Id", "homes"), ("Title", "Set your country"), ("ChildContent", Draw.All(Lives("ca", "Canada"), Lives("us-or", "Oregon")))));
@@ -75,10 +66,4 @@ public sealed class Maps : ComponentBase, IDisposable
     private RenderFragment Lives(string key, string name) => Draw.Part<Button>(("id", $"lives-{key}"), ("ClosesDialog", true), ("OnClick", EventCallback.Factory.Create(this, () => _home = key)), ("ChildContent", Draw.Words(name)));
 
     private EventCallback<string?> Hears(Action<string?> hear) => EventCallback.Factory.Create(this, hear);
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

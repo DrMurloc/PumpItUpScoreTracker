@@ -45,7 +45,8 @@ public sealed class PanelBarTests : PanelTestBase
     [Trait("Verifies", "NAV-009")]
     public async Task YourFaceOpensYourPageImportAccountAndLogout()
     {
-        var rows = (await RenderAsync()).FindAll("[data-panel=own] > a");
+        var bar = await RenderAsync();
+        var rows = bar.FindAll("[data-panel=own] > a");
 
         Assert.Equal(new[]
         {
@@ -53,6 +54,8 @@ public sealed class PanelBarTests : PanelTestBase
             ("Logout", "/Logout")
         }, rows.Select(row => (Words(row).Replace("PlayerSixYour", "PlayerSix Your"), row.GetAttribute("href"))));
         Assert.Equal("https://piu.test/six.png", rows[0].QuerySelector("img")!.GetAttribute("src"));
+        Assert.All(new[] { "own", "face" }, part => Assert.Equal("PlayerSix", bar.Find($".sh-bar [data-panel={part}]").GetAttribute("aria-label")));
+        bar.HasWhatItsScriptLooksFor("[data-panel=own] [data-own] .piu-face > img", "[data-panel=face] .piu-face > img", "[data-panel=own] [data-own] > span:not(.piu-face)");
     }
 
     [Fact]

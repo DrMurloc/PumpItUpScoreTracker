@@ -6,12 +6,10 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Towers : ComponentBase, IDisposable
+public sealed class Towers : LabPart
 {
     private readonly List<int> _heard = [];
 
-    private Timer? _timer;
-    private int _ticks;
     private int _saved = SampleSessions.AllAtOnce.NewIn(0);
     private int _at;
     private bool _isIn = true;
@@ -24,26 +22,27 @@ public sealed class Towers : ComponentBase, IDisposable
     public bool IsLive { get; set; }
 
     [Parameter]
+    public bool AreAllAtOnce { get; set; }
+
+    [Parameter]
     public int? OpensOn { get; set; }
 
     private IReadOnlyList<SessionBar> Bars => _isIn ? Sessions.Bars : Sessions.Bars.SkipLast(1).ToArray();
 
-    protected override void OnInitialized() => _at = OpensOn ?? Sessions.Last;
-
-    protected override void OnAfterRender(bool firstRender)
+    protected override void OnInitialized()
     {
-        if (firstRender && IsLive) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
+        if (AreAllAtOnce) (Sessions, _saved) = (SampleSessions.AllAtOnce, 0);
+        _at = OpensOn ?? Sessions.Last;
     }
-
-    public void Dispose() => _timer?.Dispose();
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         if (IsLive)
         {
-            builder.AddContent(0, Draw.Box("div style=height:5rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Holds("at", _at), Holds("pressed", _pressed), Holds("heard", string.Join(' ', _heard)))));
+            builder.AddContent(0, Draw.Box("div style=height:5rem;overflow:hidden", Draw.All(Drawn, Holds("at", _at), Holds("pressed", _pressed), Holds("heard", string.Join(' ', _heard)))));
             builder.AddContent(1, Press("read", "Read again", () => _saved = 0));
             builder.AddContent(2, Press("save", "Save ten", Save));
+            builder.AddContent(8, Press("all", "Save them all", () => _saved = Sessions.NewIn(Sessions.Last)));
             builder.AddContent(3, Press("fifth", "Go to the fifth", () => _at = 4));
             builder.AddContent(4, Press("before", "Before the last came in", () => (_saved, _isIn, _at) = (0, false, 20)));
         }
@@ -67,11 +66,5 @@ public sealed class Towers : ComponentBase, IDisposable
     {
         _heard.Add(at);
         _at = at;
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

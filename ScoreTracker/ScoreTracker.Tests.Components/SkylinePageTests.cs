@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -173,20 +174,42 @@ public sealed class SkylinePageTests : ComponentTestBase
         Assert.True(page.Find(".piu-skyline").HasAttribute("data-live"));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "SESSION-001")]
-    public void AnybodyElseLeavesAPrivatePageWithoutLearningWhoseItIs()
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void AnybodyElseLeavesAPrivatePageWithoutLearningWhoseItIsSignedInOrNot(bool isSignedIn, bool isTheFirstResponse)
     {
         Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
         _isPublic = false;
         FourNights();
-        SignedInAs(Guid.NewGuid());
+        if (isSignedIn) SignedInAs(Guid.NewGuid());
+        else CurrentUser.SetupGet(c => c.User).Throws<UserNotLoggedInException>();
 
-        var page = FirstResponse();
+        IRenderedFragment page = isTheFirstResponse ? FirstResponse() : Live();
 
         page.MarkupMatches("");
         Assert.EndsWith("/", Address);
         Assert.DoesNotContain("Player", Address);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SESSION-025")]
+    public void TheLivePageDrawsWhatTheFirstScreenDrewAndNothingThatWouldMoveIt()
+    {
+        Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
+        FourNights();
+
+        var live = Drawn(Live());
+        var first = Drawn(FirstResponse());
+
+        Assert.Contains("piu-hide: Single 15: 10 passed, 4 new", first);
+        Assert.Equal(first, live);
+
+        static string[] Drawn(IRenderedFragment page) => page.FindAll(".sn-all *").Where(each => each.Closest("dialog, style") == null)
+            .Select(each => $"{each.ClassName}: {(each.ChildElementCount == 0 ? each.TextContent.Trim() : "")}").ToArray();
     }
 
     [Theory]

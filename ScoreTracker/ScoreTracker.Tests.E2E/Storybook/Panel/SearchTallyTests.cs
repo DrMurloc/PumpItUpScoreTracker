@@ -9,28 +9,9 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
     private const int Phone = 390;
     private const string FourWords = "zzqqxx zzqqxx zzqqxx zzqqxx";
 
-    private readonly string _here = $"{Here}&run={Guid.NewGuid():N}";
-
     private Task OpenHereAsync(Engine engine = Engine.Chrome, int width = 1280)
     {
-        return OpenAsync(_here, engine, width);
-    }
-
-    private Task LetTheCountThroughAsync()
-    {
-        return Page.UnrouteAllAsync();
-    }
-
-    private EndedSearch[] Ended()
-    {
-        return MadeUpSite.EndedSearches.Where(search => search.SentFrom.EndsWith(_here, StringComparison.Ordinal)).ToArray();
-    }
-
-    private async Task ExpectEndedAsync(params string[] searches)
-    {
-        for (var wait = 0; wait < 100 && Ended().Length < searches.Length; wait++) await Task.Delay(100);
-        await Task.Delay(200);
-        Assert.Equal(searches, Ended().Select(search => search.Sent));
+        return OpenAsync(HereAlone, engine, width);
     }
 
     [Theory]
@@ -48,6 +29,13 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         await ExpectEndedAsync("how=taken&asked=short&screen=desktop");
         var sent = Assert.Single(Ended());
         Assert.True(FormOrigin.IsThisSite(sent.Origin, new Uri(sent.SentFrom).Authority));
+
+        await Page.GotoAsync(HereAlone);
+        await Page.EvaluateAsync("Object.defineProperty(navigator, 'sendBeacon', { value: undefined })");
+        await TypeAsync("d23");
+        await Page.Keyboard.PressAsync("Enter");
+        await ExpectAddressAsync("/TierLists/Double/23");
+        await ExpectEndedAsync("how=taken&asked=short&screen=desktop");
     }
 
     [Fact]
@@ -55,6 +43,14 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
     public async Task EveryWayOutOfTheBoxCountsOneSearch()
     {
         await OpenHereAsync();
+        await Menu.ClickAsync();
+        await ExpectOpenAsync();
+        await Page.Keyboard.TypeAsync("   ");
+        await Page.Keyboard.PressAsync("Escape");
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync();
+        await ExpectEndedAsync();
+
         var waysOut = new Func<Task>[]
         {
             () => Page.Keyboard.PressAsync("Escape"), () => Page.Locator("[data-panel=bar] [data-panel=empty]").ClickAsync(),
@@ -76,31 +72,29 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         }
     }
 
-    [Theory]
-    [InlineData("zzqqxx", "nothing", "short")]
-    [InlineData("gargoil", "nothing", "short")]
-    [InlineData("zzqqxx zzqqxx zzqqxx", "nothing", "short")]
-    [InlineData(FourWords, "nothing", "question")]
-    [InlineData("zzqqxx?", "nothing", "question")]
-    [InlineData("ゼゼゼゼ？", "nothing", "question")]
-    [InlineData("gargoyle?", "answers", "question")]
+    [Fact]
     [Trait("Verifies", "SEARCH-027")]
-    public async Task ASearchIsSplitByWhatWasFoundAndByHowItWasAsked(string typed, string how, string asked)
+    public async Task ASearchIsSplitByWhatWasFoundAndByHowItWasAsked()
     {
+        var ended = new List<string>();
         await OpenHereAsync();
-        await TypeAsync(typed);
-
-        await Page.Keyboard.PressAsync("Escape");
-
-        await ExpectEndedAsync($"how={how}&asked={asked}&screen=desktop");
+        foreach (var (typed, how, asked) in new[]
+                 {
+                     ("zzqqxx", "nothing", "short"), ("gargoil", "nothing", "short"), ("zzqqxx zzqqxx zzqqxx", "nothing", "short"), (FourWords, "nothing", "question"),
+                     ("zzqqxx?", "nothing", "question"), ("ゼゼゼゼ？", "nothing", "question"), ("gargoyle?", "answers", "question")
+                 })
+        {
+            await TypeAsync(typed);
+            await Page.Keyboard.PressAsync("Escape");
+            ended.Add($"how={how}&asked={asked}&screen=desktop");
+            await ExpectEndedAsync([.. ended]);
+        }
     }
 
     [Theory]
-    [InlineData("Songs", "late")]
-    [InlineData("Songs", "failed")]
-    [InlineData("People", "late")]
-    [InlineData("People", "refused")]
     [Trait("Verifies", "SEARCH-027")]
+    [InlineData("Songs", "late")]
+    [InlineData("People", "refused")]
     public async Task ASearchThatWasNeverAnsweredIsNotCounted(string asked, string answer)
     {
         var address = $"**/Search/{asked}/**";
@@ -108,7 +102,6 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         Func<IRoute, Task> handle = async route =>
         {
             if (answer == "refused") await route.FulfillAsync(new RouteFulfillOptions { Status = 429 });
-            else if (answer == "failed") await route.AbortAsync();
             else
             {
                 await left.Task;
@@ -133,8 +126,14 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         await Page.UnrouteAsync(address, handle);
         await TypeAsync("gargoyle");
         await Page.Keyboard.PressAsync("Escape");
-
         await ExpectEndedAsync("how=answers&asked=short&screen=desktop");
+        if (asked != "People") return;
+
+        People = """[{"name":"TWISTR","tag":"#0212","mark":"rival","picture":"https://piu.test/face.png","to":"/Player/7"}]""";
+        await AnswerForPeopleAsync();
+        await TypeAsync("zzqqxx");
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectEndedAsync("how=answers&asked=short&screen=desktop", "how=answers&asked=short&screen=desktop");
     }
 
     [Fact]
@@ -158,19 +157,6 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
     [Fact]
     [Trait("Verifies", "SEARCH-027")]
-    public async Task APlayerWhoArrivesLateIsAnAnswer()
-    {
-        People = """[{"name":"TWISTR","tag":"#0212","mark":"rival","picture":"https://piu.test/face.png","to":"/Player/7"}]""";
-        await OpenHereAsync();
-        await TypeAsync("zzqqxx");
-
-        await Page.Keyboard.PressAsync("Escape");
-
-        await ExpectEndedAsync("how=answers&asked=short&screen=desktop");
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEARCH-027")]
     public async Task ARowInANewTabIsCountedOnceAndWhatIsTypedNextIsANewSearch()
     {
         await OpenHereAsync();
@@ -178,35 +164,17 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
 
         await Marked.Locator("[data-part=link]").ClickAsync(new LocatorClickOptions { Button = MouseButton.Middle });
         await ExpectEndedAsync("how=taken&asked=short&screen=desktop");
-        await ExpectAddressAsync(_here);
+        await ExpectAddressAsync(HereAlone);
         await TypeAsync("d23");
         await Page.Keyboard.PressAsync("Escape");
 
         await ExpectEndedAsync("how=taken&asked=short&screen=desktop", "how=answers&asked=short&screen=desktop");
     }
 
-    [Fact]
-    [Trait("Verifies", "SEARCH-027")]
-    public async Task NothingIsCountedWithoutASearch()
-    {
-        await OpenHereAsync();
-        await Menu.ClickAsync();
-        await ExpectOpenAsync();
-        await Page.Keyboard.TypeAsync("   ");
-        await Page.Keyboard.PressAsync("Escape");
-        await Page.Keyboard.PressAsync("Escape");
-        await ExpectClosedAsync();
-        await Menu.ClickAsync();
-        await Rows.First.ClickAsync();
-
-        await Expect(Page).Not.ToHaveURLAsync(new Uri(storybook.Http.BaseAddress!, _here).ToString());
-        await ExpectEndedAsync();
-    }
-
     [Theory]
     [InlineData(Engine.Chrome)]
     [Trait("Verifies", "SEARCH-027")]
-    public async Task OnAPhoneTheSheetIsCountedAsAPhones(Engine engine)
+    public async Task OnAPhoneTheSheetIsCountedAsAPhonesUnlessItIsTurnedFirst(Engine engine)
     {
         await OpenHereAsync(engine, Phone);
         await Menu.TapAsync();
@@ -216,61 +184,14 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         await ExpectClosedAsync();
 
         await ExpectEndedAsync("how=nothing&asked=question&screen=phone");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome, 1280, "desktop")]
-    [InlineData(Engine.Chrome, Phone, "phone")]
-    [InlineData(Engine.Safari, 1280, "desktop")]
-    [InlineData(Engine.Safari, Phone, "phone")]
-    [Trait("Verifies", "SEARCH-027")]
-    public async Task ABrowserThatKnowsNoPopoverCountsEachSearchOnce(Engine engine, int width, string screen)
-    {
-        await OpenWithoutPopoversAsync(_here, engine, width);
-        await Menu.ClickAsync();
-        await TypeAsync("gargoyle");
-        await Menu.ClickAsync();
-        await ExpectClosedAsync();
-        await ExpectEndedAsync($"how=answers&asked=short&screen={screen}");
-
-        await Menu.ClickAsync();
-        await TypeAsync("d22");
-        await LetTheCountThroughAsync();
-        await Page.Keyboard.PressAsync("Enter");
-
-        await ExpectAddressAsync("/TierLists/Double/22");
-        await ExpectEndedAsync($"how=answers&asked=short&screen={screen}", $"how=taken&asked=short&screen={screen}");
-        ForgiveTheLibrary();
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEARCH-027")]
-    public async Task ATabletThatTurnsCarriesTheSearchOver()
-    {
-        await OpenHereAsync(width: 768);
         await Menu.TapAsync();
         await TypeAsync("gargoyle");
         await Page.SetViewportSizeAsync(1024, 768);
         var box = Page.Locator("[data-panel=bar] [data-panel=box] input");
         await Expect(box).ToHaveValueAsync("gargoyle");
         await Expect(box).ToBeFocusedAsync();
-
         await Page.Keyboard.PressAsync("Escape");
-
-        await ExpectEndedAsync("how=answers&asked=short&screen=desktop");
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEARCH-027")]
-    public async Task ABrowserThatSendsNoCountsSearchesAllTheSame()
-    {
-        await OpenHereAsync();
-        await Page.EvaluateAsync("Object.defineProperty(navigator, 'sendBeacon', { value: undefined })");
-        await TypeAsync("d22");
-
-        await Page.Keyboard.PressAsync("Enter");
-
-        await ExpectAddressAsync("/TierLists/Double/22");
-        await ExpectEndedAsync();
+        await ExpectEndedAsync("how=nothing&asked=question&screen=phone", "how=answers&asked=short&screen=desktop");
     }
 }

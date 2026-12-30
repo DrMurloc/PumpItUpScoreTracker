@@ -7,7 +7,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Charts : ComponentBase, IDisposable
+public sealed class Charts : LabPart
 {
     private static readonly Column<ChartItem>[] Columns =
     [
@@ -18,8 +18,6 @@ public sealed class Charts : ComponentBase, IDisposable
 
     private readonly HashSet<string> _toDo = [];
 
-    private Timer? _timer;
-    private int _ticks;
     private UiDensity _density;
     private IReadOnlySet<string> _shown = new HashSet<string> { "Length", "Artist", "BPM" };
 
@@ -29,29 +27,16 @@ public sealed class Charts : ComponentBase, IDisposable
     [SupplyParameterFromQuery]
     public string? Pane { get; set; }
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("div style=position:sticky;top:0;z-index:9;display:flex;height:3rem;overflow:hidden;background:var(--mix-bg)", Draw.All(
-            Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Part<DensitySwitch>(("RememberAs", "Lab"), ("Value", _density), ("ValueChanged", EventCallback.Factory.Create<UiDensity>(this, look => _density = look))),
+            Drawn, Draw.Part<DensitySwitch>(("RememberAs", "Lab"), ("Value", _density), ("ValueChanged", EventCallback.Factory.Create<UiDensity>(this, look => _density = look))),
             Draw.Part<ColumnPicker<ChartItem>>(("Columns", Columns), ("Shown", _shown), ("ShownChanged", EventCallback.Factory.Create<IReadOnlySet<string>>(this, shown => _shown = shown)), ("RememberAs", "lab-columns")))));
         var all = Forty.Select(Item).ToArray();
         ChartGroup[]? weeks = Weeks == null ? null : [new("Week of 19 Oct", all[..20]) { Folds = false }, new("Week of 12 Oct", [.. all[20..30], .. all[..10]]) { Folds = false }, new("Week of 5 Oct", all[30..]) { Folds = false }];
         builder.AddContent(1, Draw.Box(Pane == null ? "div id=all" : "div id=all style=height:18rem;margin-top:26rem;overflow:auto", Draw.Part<ChartList>(("Items", all), ("Groups", weeks), ("Density", _density), ("Columns", Columns), ("Shown", _shown), ("Empty", "No charts"),
             ("OnToDo", EventCallback.Factory.Create<ChartItem>(this, item => _ = _toDo.Remove(Name(item.Chart)) || _toDo.Add(Name(item.Chart)))))));
         builder.AddMarkupContent(5, "<div style=\"height:60rem\"></div>");
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 
     private ChartItem Item(SampleScore score)

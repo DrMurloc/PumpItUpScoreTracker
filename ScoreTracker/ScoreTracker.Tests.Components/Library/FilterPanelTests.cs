@@ -30,7 +30,7 @@ public sealed class FilterPanelTests : ComponentTestBase
     {
         var panel = RenderComponent<FilterPanel>(p => p.Add(f => f.CountWords, "Show 12 charts").Add(f => f.RememberAs, "Charts__MoreFilters")
             .Add<FilterGroup>(f => f.Fields, g => g.Add(x => x.Title, "Your scores").AddChildContent("<i>Passed</i>")).Add(f => f.MoreFields, "<i>Step artist</i>"));
-        var more = panel.Find("details");
+        var more = panel.Find("details.piu-filtermore");
 
         Assert.Equal(("Charts__MoreFilters", false), (more.GetAttribute("data-remember"), more.HasAttribute("open")));
         Assert.Equal(("More filters", "Step artist"), (more.QuerySelector("summary > span")!.TextContent, more.QuerySelector("summary + .piu-filtergroup")!.TextContent));

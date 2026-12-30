@@ -51,7 +51,7 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
             """, what);
 
         Assert.Equal("false, true", atOnce);
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Box("page-plays")).ToHaveTextAsync($"picked {picks}, deleted nothing");
     }
 
@@ -70,7 +70,7 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
         await Expect(Go).ToHaveTextAsync("Select what to delete");
         await PressThoughItIsOffAsync(Go);
         await Expect(Page.Locator("#XX input")).ToBeFocusedAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("page")).ToHaveTextAsync(", deleted 0");
     }
 
@@ -90,7 +90,7 @@ public sealed class DeletionTests(StorybookFixture storybook) : LabTest(storyboo
 
         await Word.FillAsync("nightjar");
         await Page.Keyboard.PressAsync("Enter");
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Box("page")).ToHaveTextAsync("XX scores, deleted 0");
         await GoToo.ClickAsync();
         await Expect(Box("page")).ToHaveTextAsync("XX scores, deleted 100");

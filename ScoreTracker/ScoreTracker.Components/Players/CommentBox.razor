@@ -17,15 +17,16 @@ else
     {
         <p @attributes="More" class="piu-commentbox" data-shut>@L["You can't post here right now."]</p>
     }
-    <form @key="_turn" @attributes="@(Audience.MayPost ? More : null)" class="piu-commentbox" hidden="@(!Audience.MayPost)" novalidate tabindex="-1" data-for="@For.Name()" data-note="@Audience.IsNotes.When()" data-open="@StandsOpen.When()" data-failed="@((Wrong != null).When())" data-takes-focus="@((_turn > 0).When())" @onsubmit="SendAsync">
+    var turn = _turn;
+    <form @key="turn" @attributes="@(Audience.MayPost ? More : null)" class="piu-commentbox" hidden="@(!Audience.MayPost)" novalidate tabindex="-1" data-for="@For.Name()" data-note="@Audience.IsNotes.When()" data-open="@StandsOpen.When()" data-failed="@((Wrong != null).When())" data-takes-focus="@((turn > 0).When())" @onsubmit="SendAsync">
         @if (For != CommentUse.Edit)
         {
             @(Audience.IsNotes ? Lock : Faces.Of(You))
         }
         <div class="in piu-field">
-            <label class="piu-box" data-text @onwriting="HearWriting">
+            <label class="piu-box" data-text @onwriting="writing => HearWriting(turn, writing)">
                 <textarea id="@_id" rows="1" readonly="@IsBusy" placeholder="@Placeholder" aria-label="@(For == CommentUse.Edit ? L["Edit"] : Placeholder)" aria-describedby="@Described"
-                          data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync"></textarea>
+                          data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="typed => HearAsync(turn, typed)"></textarea>
             </label>
             <div class="foot">
                 @if (Wrong != null)
@@ -143,15 +144,18 @@ else
 
     private int? Live(int count) => RendererInfo.IsInteractive ? count : null;
 
-    private Task HearAsync(string? typed)
+    private Task HearAsync(int turn, string? typed)
     {
-        if (!_typed.Hear(typed)) return Task.CompletedTask;
+        if (turn != _turn || !_typed.Hear(typed)) return Task.CompletedTask;
         _wrong = null;
         _typed.Tell(_typed.Text);
         return ValueChanged.InvokeAsync(_typed.Text);
     }
 
-    private void HearWriting(WritingEventArgs writing) => _typed.Hear(writing);
+    private void HearWriting(int turn, WritingEventArgs writing)
+    {
+        if (turn == _turn) _typed.Hear(writing);
+    }
 
     private async Task SendAsync()
     {

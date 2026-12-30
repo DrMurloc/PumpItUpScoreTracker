@@ -174,11 +174,14 @@ public sealed class RecapFlagTests : RecapTestBase
     [Trait("Verifies", "Y26FLAG-007")]
     public void EveryBoardIsListedTheBestPlaceFirstWithTheOwnFlagWhereverItStands()
     {
-        var page = Behind(DrawFlag(new FlagSlide(Ours, Hidden(6, null), 0), Boards((GroupBoard2026.BestScores, 8),
+        var deck = DrawFlag(new FlagSlide(Ours, Hidden(6, null), 0), Boards((GroupBoard2026.BestScores, 8),
             (GroupBoard2026.WeeklyCharts, 2), (GroupBoard2026.CoOpsPassedTogether, 1)) with
         {
             CoOpsByPlayers = new Dictionary<int, int> { [2] = 115, [3] = 29 }
-        }), "sh-boards");
+        });
+        var page = Behind(deck, "sh-boards");
+
+        Assert.Equal("sh-boards#flags", deck.Find(".flag .all").GetAttribute("data-sheet"));
 
         Assert.Equal("Flags", Words(page.QuerySelector("h2")!));
         Assert.Equal(new[] { "Co-ops passed together", "Weekly Charts", "Best scores on the site" }, page.QuerySelectorAll("label.line").Select(Words));

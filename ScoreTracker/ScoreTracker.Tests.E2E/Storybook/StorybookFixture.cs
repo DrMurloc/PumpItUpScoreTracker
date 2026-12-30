@@ -8,10 +8,11 @@ public sealed class StorybookFixture : IAsyncLifetime
 
     private const int LongestWaitOnABusyMachine = 180_000;
     private const int MostTries = 3;
-    private const string LostAStyleSheet = """
+    private const string NotesALostScript = "addEventListener('error', e => { if (e.target.localName === 'script') window.lostAScript = true; }, true);";
+    private const string LostAFile = """
         () => {
           const isEmpty = link => { try { return !link.sheet.cssRules.length; } catch { return true; } };
-          return [...document.querySelectorAll('link[rel=stylesheet]')].some(link => link.href.startsWith(location.origin) && isEmpty(link));
+          return window.lostAScript === true || [...document.querySelectorAll('link[rel=stylesheet]')].some(link => link.href.startsWith(location.origin) && isEmpty(link));
         }
         """;
 
@@ -35,10 +36,10 @@ public sealed class StorybookFixture : IAsyncLifetime
         return _open;
     }
 
-    public static async Task OpenWithItsStylesAsync(IPage page, Func<Task> open)
+    public static async Task OpenWithItsFilesAsync(IPage page, Func<Task> open)
     {
         await open();
-        for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAStyleSheet); tries++) await open();
+        for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAFile); tries++) await open();
     }
 
     public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false, bool backButton = false)
@@ -47,11 +48,12 @@ public sealed class StorybookFixture : IAsyncLifetime
         options.IgnoreHTTPSErrors = true;
         var page = backButton ? await _storybook.InAChromeWithItsBackButtonAsync(options) : await NewPageAsync();
         page.SetDefaultTimeout(LongestWaitOnABusyMachine);
+        await page.AddInitScriptAsync(NotesALostScript);
         page.Request += (_, request) =>
         {
             if (IsOutside(request.Url) && !MadeUpInternet.Answers(request.Url, request.ResourceType)) asksTheInternet(request.Url);
         };
-        if (RunningStorybook.HasTooFewLinesForTheInternet(engine)) await page.RouteAsync(IsOutside, MadeUpInternet.AnswerAsync);
+        if (RunningStorybook.HasTooFewLinesForTheInternet(engine)) await page.Context.RouteAsync(IsOutside, MadeUpInternet.AnswerAsync);
         return page;
 
         async Task<IPage> NewPageAsync()

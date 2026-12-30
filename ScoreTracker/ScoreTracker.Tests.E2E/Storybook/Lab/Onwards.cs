@@ -5,28 +5,19 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Onwards : ComponentBase, IDisposable
+public sealed class Onwards : LabPart
 {
     private readonly Dictionary<string, string> _texts = new() { ["comment"] = "", ["answer"] = "" };
 
     private ElementReference _inside;
-    private Timer? _timer;
-    private int _ticks;
     private string _went = "";
 
     [Inject]
     private IJSRuntime Browser { get; set; } = null!;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("b id=ticks", Draw.Words(_ticks)));
+        builder.AddContent(0, Drawn);
         builder.AddContent(1, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Odin D23"))));
         builder.AddContent(2, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"),
             ("ChildContent", Draw.All(Went, Draw.Html("""<a id="player" href="/Lab/Rows">PLAYERTWO</a> <a id="beside" href="/Lab/Rows" target="_blank">Beside</a> <a id="file" href="data:text/plain,x" download="x.txt">File</a> <a id="here" href="#">Here</a>"""), Draw.Part<Tabs>(("Label", "Odin D23"), ("Items", new[] { new TabItem("Comments", "comments"), new TabItem("Steps", "steps") }), ("ChildContent", (RenderFragment<string>)Inside)))),
@@ -51,11 +42,5 @@ public sealed class Onwards : ComponentBase, IDisposable
     private async Task GoToTheThreadAsync()
     {
         if (!await Browser.InvokeAsync<bool>("PIU.stays", _inside, ".answers")) _went += "thread. ";
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

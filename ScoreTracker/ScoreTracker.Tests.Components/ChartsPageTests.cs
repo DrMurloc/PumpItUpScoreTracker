@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -207,6 +208,25 @@ public sealed class ChartsPageTests : ComponentTestBase
             Assert.Equal(string.Empty, cut.FindAll(".srp-drawer input")[0].GetAttribute("value") ?? string.Empty);
             Assert.Empty(cut.FindAll(".srp-facet-chip-on"));
         });
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHARTS-003")]
+    [InlineData("Difficulty=20&ChartType=Double", "Level 20|Double")]
+    [InlineData("SongName=wire&SongArtist=BanYa", "Song Name: “wire”|BanYa")]
+    [InlineData("ScoreState=passed", "Passed")]
+    [InlineData("ScoreState=broken", "Failed")]
+    [InlineData("ScoreState=notpassed", "Failed")]
+    [InlineData("ScoreState=ungraded", "Unplayed")]
+    [InlineData("Difficulty=20&ChartType=Double&SongName=wire&LevelMin=22&LevelMax=23&Type=Single&Song=bee", "Song Name: “bee”|Level 22–23|Single")]
+    public void TheOldPagesNamesAreReadWhereTheNewOneIsAbsent(string asked, string chips)
+    {
+        SignIn();
+        Services.GetRequiredService<FakeNavigationManager>().NavigateTo($"/Charts?{asked}");
+
+        var cut = RenderComponent<Charts>();
+
+        cut.WaitForAssertion(() => Assert.Equal(chips, string.Join('|', Chips(cut))));
     }
 
     [Fact]

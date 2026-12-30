@@ -392,6 +392,28 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         Assert.Equal("3 tools can read your scores", Hub(page));
     }
 
+    [Theory]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task APageThatIsLeftBeforeTheFirstIsAnsweredStopsNoneOfThem(bool isTheUndo)
+    {
+        var pulled = new[] { Add("Combo Coach"), Add("Set Planner"), Add("Step Stats") };
+        var page = Open();
+        if (isTheUndo) await Pull(page, false, pulled);
+        Mediator.Invocations.Clear();
+        _answers = new TaskCompletionSource();
+
+        var press = isTheUndo ? PressInAMessage(page, "PutBack", Messages[^1].Act) : Pull(page, false, pulled);
+        DisposeComponents();
+        _answers.SetResult();
+        await press;
+
+        var sent = Mediator.Invocations.Where(call => call.Arguments[0] is BlockToolCommand or UnblockToolCommand).ToArray();
+        Assert.Equal(3, sent.Length);
+        Assert.All(sent, call => Assert.False(((CancellationToken)call.Arguments[1]).CanBeCanceled));
+    }
+
     [Fact]
     [Trait("Verifies", "TOOLDIR-011")]
     [Trait("Verifies", "TOOLDIR-018")]
@@ -614,7 +636,9 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
         Assert.Equal(["Connect Stream Overlay"], _sent);
         Assert.Equal(["Stream Overlay"], RowsUnder(page, "You connected"));
-        Assert.Equal("true", RowOf(page, "Stream Overlay").QuerySelector(".title")!.GetAttribute("aria-expanded"));
+        var title = RowOf(page, "Stream Overlay").QuerySelector(".title")!;
+        Assert.Equal("true", title.GetAttribute("aria-expanded"));
+        Assert.IsType<ElementReference>(JSInterop.VerifyFocusAsyncInvoke().Arguments[0]).ShouldBeElementReferenceTo(title);
         Assert.Contains("You connected it yourself on", RowOf(page, "Stream Overlay").TextContent);
         Assert.Equal("Stream Overlay can now read your scores", Messages[^1].Words);
     }

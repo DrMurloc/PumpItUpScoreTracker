@@ -30,6 +30,31 @@ public sealed class SegmentedTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIB-016")]
+    public async Task OfTwoPicksThePageIsStillBusyWithTheLastOneStays()
+    {
+        var answers = new Dictionary<string, TaskCompletionSource> { ["w"] = new(), ["m"] = new() };
+        IRenderedComponent<Segmented<string>> set = null!;
+        set = Draw(p => p.Add(s => s.ValueChanged, EventCallback.Factory.Create<string>(this, async picked =>
+        {
+            await answers[picked].Task;
+            set.SetParametersAndRender(p => p.Add(s => s.Value, picked));
+        })), [new("d", "Daily"), new("w", "Weekly"), new("m", "Monthly")]);
+
+        var first = set.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "Weekly" });
+        var second = set.FindAll("input")[2].ChangeAsync(new ChangeEventArgs { Value = "Monthly" });
+        set.WaitForAssertion(() => Assert.Equal("Monthly", Picked(set)));
+
+        answers["w"].SetResult();
+        await first;
+        set.WaitForAssertion(() => Assert.Equal("Monthly", Picked(set)));
+
+        answers["m"].SetResult();
+        await second;
+        set.WaitForAssertion(() => Assert.Equal(("Monthly", "m"), (Picked(set), set.Instance.Value)));
+    }
+
+    [Fact]
     public async Task ThePageHearsTheValueAndNotTheWords()
     {
         var heard = new List<string>();

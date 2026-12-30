@@ -287,6 +287,90 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Equal("Personalized", PickedView(cut));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-001")]
+    [Trait("Verifies", "TIERS-028")]
+    public void TheBareAddressOpensTheLastFolderAndIsRewrittenInPlace(bool signedIn)
+    {
+        _signedIn = signedIn;
+        var charts = OnePerLevel(MixEnum.Phoenix2, 23, 24);
+        RanksEverything(charts);
+        Remembers("TierLists__ChartType", "Double");
+        Remembers("TierLists__Level", "23");
+        Remembers("TierLists__ListType", "Score");
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, "/TierLists");
+
+        AssertShows(cut, 23, "Score");
+        Assert.Equal("/TierLists/Double/23?TierListType=Score", Assert.Single(JSInterop.Invocations["history.replaceState"]).Arguments[2]);
+        Assert.Equal(0, Steps());
+        Assert.Equal("/TierLists", Assert.Single(Services.GetRequiredService<FakeNavigationManager>().History).Uri);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-025")]
+    public async Task TheFolderSomebodyStepsToIsTheOneRememberedForTheNextVisit(bool signedIn)
+    {
+        _signedIn = signedIn;
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        AssertShows(cut, 24, "Score");
+        UiSettings.Invocations.Clear();
+
+        await PressNextFolder(cut);
+
+        AssertShows(cut, 25, "Score");
+        UiSettings.Verify(s => s.SetSetting("TierLists__Level", "25", It.IsAny<CancellationToken>()), Times.Once);
+        UiSettings.Verify(s => s.SetSetting("TierLists__ChartType", "Double", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private void Remembers(string setting, string value) =>
+        UiSettings.Setup(s => s.GetSetting(setting, It.IsAny<CancellationToken>(), It.IsAny<Guid?>())).ReturnsAsync(value);
+
+    [Fact]
+    [Trait("Verifies", "TIERS-017")]
+    public async Task ACardsJacketOpensThatChartsDetailsOnTheMixInViewAndTheWorldBoard()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        cut.WaitForState(() => cut.FindAll(".tier-chart-card-jacket").Count == 1);
+        Assert.False(cut.FindComponent<ChartDetailsDialog>().Instance.Visible);
+
+        await cut.Find(".tier-chart-card-jacket").ClickAsync(new MouseEventArgs());
+
+        var details = cut.FindComponent<ChartDetailsDialog>().Instance;
+        Assert.Equal((true, charts[0].Id, MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.World), (details.Visible, details.Chart!.Id, details.Mix, details.BoardScope));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DLIMG-001")]
+    public async Task DownloadOpensItsDialogAndTheFileComesOnlyOncePressedThere()
+    {
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24);
+        RanksEverything(charts);
+        Mediator.Setup(m => m.Send(It.IsAny<GetTierListShareCardQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([1]);
+        var browser = JSInterop.SetupModule("./js/helpers.js");
+        browser.Mode = JSRuntimeMode.Loose;
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        cut.WaitForState(() => cut.FindAll(".tier-chart-card-jacket").Count == 1);
+
+        await cut.Find("button[aria-label=Download]").ClickAsync(new MouseEventArgs());
+        var dialog = cut.FindComponent<ShareCardSettingsDialog>().Instance;
+        Assert.True(dialog.Visible);
+        Assert.Matches("^TierList_Phoenix2_Double24_.+[.]png$", dialog.FileName);
+        Assert.Empty(browser.Invocations);
+
+        await cut.InvokeAsync(() => dialog.OnDownload.InvokeAsync(new ShareCardDownloadRequest(ShareCardOptions.Default, _ => { }, CancellationToken.None)));
+
+        Assert.Equal(dialog.FileName, Assert.Single(browser.Invocations["downloadFileFromStream"]).Arguments[0]);
+    }
+
     [Fact]
     [Trait("Verifies", "TIERS-001")]
     [Trait("Verifies", "TIERS-021")]
@@ -830,8 +914,10 @@ public sealed class TierListPageTests : ComponentTestBase
         return RenderFolder(MixEnum.Rise, charts, Pass(charts[0], 965_000));
     }
 
-    private IRenderedComponent<ChartSkills> RenderFolder(MixEnum mix, Chart[] charts,
-        params RecordedPhoenixScore[] scores)
+    private IRenderedComponent<ChartSkills> RenderFolder(MixEnum mix, Chart[] charts, params RecordedPhoenixScore[] scores) =>
+        RenderFolder(mix, charts, $"/TierLists/{charts[0].Type.Category()}/24?TierListType=Score", scores);
+
+    private IRenderedComponent<ChartSkills> RenderFolder(MixEnum mix, Chart[] charts, string address, params RecordedPhoenixScore[] scores)
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(_signedIn);
         if (_signedIn)
@@ -868,8 +954,7 @@ public sealed class TierListPageTests : ComponentTestBase
             .ReturnsAsync(new HashSet<Guid>());
 
         this.RenderInteractive();
-        var folder = charts[0].Type.Category().ToString();
-        Services.GetRequiredService<NavigationManager>().NavigateTo($"/TierLists/{folder}/24?TierListType=Score");
+        Services.GetRequiredService<NavigationManager>().NavigateTo(address);
         return RenderComponent<ChartSkills>();
     }
 

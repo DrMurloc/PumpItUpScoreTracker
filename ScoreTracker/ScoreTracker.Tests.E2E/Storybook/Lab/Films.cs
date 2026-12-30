@@ -7,7 +7,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Films : ComponentBase, IDisposable
+public sealed class Films : LabPart
 {
     private static readonly (Song Song, string Source)[] Charts =
     [
@@ -16,22 +16,13 @@ public sealed class Films : ComponentBase, IDisposable
 
     private static readonly IReadOnlyList<SongBar>[] Bars = [SampleSongLines.NineteenFifty, SampleSongLines.Paradoxx];
 
-    private Timer? _timer;
-    private int _ticks;
     private int _at;
     private string _goal = "SSS";
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         var (song, source) = Charts[_at];
-        builder.AddContent(0, Draw.Box("div style=height:2rem;overflow:hidden", Draw.Box("b id=ticks", Draw.Words(_ticks))));
+        builder.AddContent(0, Draw.Box("div style=height:2rem;overflow:hidden", Drawn));
         builder.AddMarkupContent(1, """<p><input id="word" aria-label="A word" /></p>""");
         builder.AddContent(2, Draw.Part<ChartVideo>(("id", "film"), ("Song", song), ("Source", source), ("From", 73.4)));
         builder.AddContent(3, Draw.Box("div style=width:min(400px,100%);padding-top:1rem", Draw.Part<SongLine>(("Bars", Bars[_at]), ("Length", 120.0), ("Hardest", new HardestPart(60, 80)), ("Video", "film"), ("StartsAt", 12.4))));
@@ -45,10 +36,4 @@ public sealed class Films : ComponentBase, IDisposable
     }
 
     private static RenderFragment Lines(string side) => Draw.Html(string.Concat(Enumerable.Range(1, 60).Select(line => $"<p>{side} {line}</p>")));
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

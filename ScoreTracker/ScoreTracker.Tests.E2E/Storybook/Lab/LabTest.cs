@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -18,6 +19,8 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     private protected Relay Line { get; private set; } = null!;
 
+    private protected Server Server => Server.Behind(Line.Address);
+
     protected IPage Page { get; private set; } = null!;
 
     protected IReadOnlyList<string> Asked => _asked;
@@ -35,6 +38,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     public Task InitializeAsync()
     {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
         Line = new Relay(storybook.Http.BaseAddress!);
         return Task.CompletedTask;
     }
@@ -43,6 +47,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
     {
         await Page.CloseAsync();
         await Page.Context.CloseAsync();
+        Server.Forget(Line.Address);
         await Line.DisposeAsync();
         Assert.True(_broken.Count == 0, string.Join("\n", _broken));
     }
@@ -60,8 +65,15 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
         await Page.AddInitScriptAsync("window.drops = 0; addEventListener('components-reconnect-state-changed', e => { if (e.detail.state !== 'hide') window.drops++; }, true)");
         if (before != null) await before(Page);
-        await Page.GotoAsync($"/Lab/{what}");
-        if (what.StartsWith("Live", StringComparison.Ordinal)) await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
+        await StorybookFixture.OpenWithItsFilesAsync(Page, () => Page.GotoAsync($"/Lab/{what}"));
+        if (what.StartsWith("Live", StringComparison.Ordinal))
+        {
+            await Expect(Box("redraws")).ToHaveCountAsync(1);
+            await FramesAsync(2);
+        }
+
+        await Page.EvaluateAsync("() => document.fonts.ready.then(() => { })").WaitAsync(LongerThanItEverTakes);
+
         Line.EachWay = TimeSpan.FromMilliseconds(75);
         Page.Request += (_, request) =>
         {
@@ -91,7 +103,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
             await Page.WaitForFunctionAsync("([by, words, drops]) => document.getElementById(by).textContent === words || window.drops > +drops", new[] { by, words, $"{drops}" });
             if (await Page.EvaluateAsync<int>("window.drops") == drops) return;
             await Expect(Offline).ToHaveCountAsync(0, Patiently);
-            await TicksAsync(2);
+            await RedrawAsync();
             if (await Box(by).InnerTextAsync() == words) return;
         }
     }
@@ -140,21 +152,46 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })").WaitAsync(LongerThanItEverTakes);
 
-    protected async Task TicksAsync(int many)
+    protected async Task RedrawAsync()
     {
-        var from = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
+        await UntilThePageHasHeardAsync();
+        await ExpectRedrawAsync(await Server.RedrawAsync());
     }
 
-    protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
+    protected async Task UntilThePageHasHeardAsync()
+    {
+        await Expect(Box("redraws")).ToHaveCountAsync(1);
+        await Page.EvaluateAsync($"() => DotNet.invokeMethodAsync('{typeof(LabPart).Assembly.GetName().Name}', '{nameof(LabPart.HearsYou)}')").WaitAsync(LongerThanItEverTakes);
+    }
 
-    protected Task<string[]> WhatKeptItsOldSizeAsync(string parts) => Page.EvaluateAsync<string[]>("""
-        which => {
-          const parts = [...document.querySelectorAll(which)], sizes = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${at.width.toFixed()} by ${at.height.toFixed()}`; });
-          const now = sizes(); document.body.style.display = 'none'; document.body.getBoundingClientRect(); document.body.style.display = '';
-          const afresh = sizes(); return parts.map((part, i) => now[i] === afresh[i] ? '' : `${now[i]}, and ${afresh[i]} drawn afresh: ${part.outerHTML}`).filter(Boolean);
+    protected Task ExpectRedrawAsync(int redraw) => Page.WaitForFunctionAsync("redraw => +document.getElementById('redraws').textContent >= redraw", redraw, new PageWaitForFunctionOptions { PollingInterval = 50 });
+
+    protected async Task TypeWhileItIsDrawnAgainAsync(string words)
+    {
+        foreach (var letter in words)
+        {
+            await Page.Keyboard.TypeAsync($"{letter}");
+            await Server.RedrawAsync();
         }
-        """, parts);
+    }
+
+    protected async Task<string[]> WatchAsync(string what, Func<Task> meanwhile)
+    {
+        await Page.EvaluateAsync($$"""
+            () => { const seen = window.seen = [], look = () => { if (window.seen !== seen) return; const now = {{what}}; if (seen.at(-1) !== now) seen.push(now); requestAnimationFrame(look); }; look(); }
+            """);
+        await meanwhile();
+        await FramesAsync(2);
+        return await Page.EvaluateAsync<string[]>("() => { const seen = window.seen; window.seen = null; return seen; }");
+    }
+
+    protected Task<string[]> WatchTwoRedrawsAsync(string what) => WatchAsync(what, async () =>
+    {
+        await RedrawAsync();
+        await RedrawAsync();
+    });
+
+    protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
 
     protected async Task PullAsync(string id, float from, float by) => await PullDownFromAsync((await Box(id).BoundingBoxAsync())!.Y + from, by);
 

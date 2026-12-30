@@ -4,7 +4,7 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Graphs : ComponentBase, IDisposable
+public sealed class Graphs : LabPart
 {
     private const int Rows = 40;
 
@@ -16,24 +16,15 @@ public sealed class Graphs : ComponentBase, IDisposable
     private static readonly GraphKey[] BothOn = [new(Mark.Line, "You") { On = true }, new(Mark.Dashed, "TWISTR") { On = true }];
     private static readonly string[] Many = Enumerable.Range(1, 13).Select(player => $"P{player}").ToArray();
 
-    private Timer? _timer;
-    private int _ticks;
     private int _more;
     private string _picked = "";
     private bool _waits;
     private bool _hasFew;
     private bool _isAlone;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=display:flex;gap:1rem;height:2.5rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Press("more", () => _more += 100), Press("anew", () => _waits = !_waits), Press("few", () => _hasFew = !_hasFew), Press("alone", () => _isAlone = !_isAlone), Draw.Box("b id=picked", Draw.Words(_picked)))));
+        builder.AddContent(0, Draw.Box("div style=display:flex;gap:1rem;height:2.5rem;overflow:hidden", Draw.All(Drawn, Press("more", () => _more += 100), Press("anew", () => _waits = !_waits), Press("few", () => _hasFew = !_hasFew), Press("alone", () => _isAlone = !_isAlone), Draw.Box("b id=picked", Draw.Words(_picked)))));
         GraphLine yours = new("You", Yours.Select(point => point + _more).ToArray()), theirs = new("TWISTR", Theirs, LineLook.Dashed, "mix-ink-muted");
         builder.AddContent(1, Draw.Box("div id=weeks", Card("PUMBILITY", BothOn, Draw.Part<LineGraph>(("Label", "PUMBILITY, by week"), ("XAxis", Weeks), ("YAxis", new Axis(17_200, 18_200)),
             ("Series", _isAlone ? new[] { yours } : new[] { yours, theirs })), ("Load", _waits ? Load.First : Load.Ready), ("TooFew", _hasFew ? "Needs 10 weeks, you have 4." : null))));
@@ -59,17 +50,10 @@ public sealed class Graphs : ComponentBase, IDisposable
         {
             new("Notes", row => (row + 1) * 500), new("Good", row => -100 + row) { Number = true, Step = _ => 1 }, new("Bad", row => -50 - row * 10) { Number = true, Step = _ => 1 }
         }))));
-        builder.AddContent(10, Draw.Box("div id=year", Card("Charts played, by day", [], Draw.Part<BarGraph>(("Label", "Charts played, by day"), ("BarHead", "Day"), ("YAxis", new Axis { Name = "Charts" }), ("Bars", Enumerable.Range(1, 365).Select(day => new GraphBar($"{day}", day % 9 + 1)).ToArray())))));
         builder.AddMarkupContent(11, "<div style=\"height:60rem\"></div>");
     }
 
     private double Worth(int level, int grade) => level * 8 - grade * 5 + _more / 10.0 + .4;
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 
     private static RenderFragment Card(string title, IReadOnlyList<GraphKey> keys, RenderFragment graph, params (string, object?)[] more) =>
         Draw.Part<GraphCard>([("Title", title), ("Answer", "What it says."), ("Help", (HelpText)"How to read it."), ("Keys", keys), ("ChildContent", graph), .. more]);

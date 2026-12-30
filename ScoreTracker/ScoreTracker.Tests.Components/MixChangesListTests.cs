@@ -76,6 +76,7 @@ public sealed class MixChangesListTests : ComponentTestBase
             }
         });
 
+        page.HasWhatItsScriptLooksFor(".mc > .mc-lists[data-plain-list] li a", "script[src*='js/plain-list.js']");
         Assert.Equal(new[] { "Re-rated" }, Texts(page.Find(".mc-lists"), "h2"));
         Assert.Equal(new[] { "S21 folder", "D20 folder", "D25 folder", "CoOp ×2 folder" },
             Texts(page.Find(".mc-lists"), "h3"));

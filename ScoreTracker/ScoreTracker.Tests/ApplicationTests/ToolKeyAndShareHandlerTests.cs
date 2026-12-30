@@ -775,6 +775,22 @@ public sealed class ToolKeyAndShareHandlerTests
         Assert.True(record.CanTakePlayers);
     }
 
+    [Theory]
+    [Trait("Verifies", "CONSOLE-027")]
+    [InlineData("its maker", true)]
+    [InlineData("the maintainer", true)]
+    [InlineData("somebody else", false)]
+    public async Task AToolOpensForItsMakerAndTheMaintainerAndForNobodyElse(string who, bool opens)
+    {
+        var reader = who switch { "its maker" => MakerId, "the maintainer" => AdminId, _ => OtherMakerId };
+        _currentUser.SetupGet(c => c.User).Returns(new ScoreTracker.Domain.Models.User(reader, Name.From("Somebody"), true, null, new Uri("https://example.com/a.png"), null));
+        _tools.Setup(t => t.CountKeysFor(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, int>());
+
+        var tool = await ManagementSaga().Handle(new GetToolQuery(ToolId), CancellationToken.None);
+
+        Assert.Equal(opens ? ToolId : null, tool?.Id);
+    }
+
     [Fact]
     [Trait("Verifies", "REVIEW-003")]
     public async Task AskingToBeListedNeedsTheMakersDiscordLinked()
