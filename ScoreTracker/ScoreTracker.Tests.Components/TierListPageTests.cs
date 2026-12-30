@@ -308,6 +308,26 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Equal("/TierLists", Assert.Single(Services.GetRequiredService<FakeNavigationManager>().History).Uri);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-025")]
+    public async Task TheFolderSomebodyStepsToIsTheOneRememberedForTheNextVisit(bool signedIn)
+    {
+        _signedIn = signedIn;
+        var charts = OnePerLevel(MixEnum.Phoenix2, 24, 25);
+        RanksEverything(charts);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        AssertShows(cut, 24, "Score");
+        UiSettings.Invocations.Clear();
+
+        await PressNextFolder(cut);
+
+        AssertShows(cut, 25, "Score");
+        UiSettings.Verify(s => s.SetSetting("TierLists__Level", "25", It.IsAny<CancellationToken>()), Times.Once);
+        UiSettings.Verify(s => s.SetSetting("TierLists__ChartType", "Double", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private void Remembers(string setting, string value) =>
         UiSettings.Setup(s => s.GetSetting(setting, It.IsAny<CancellationToken>(), It.IsAny<Guid?>())).ReturnsAsync(value);
 

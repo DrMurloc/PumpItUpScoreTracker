@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using ScoreTracker.Tests.ArchitectureTests;
 using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Services.Contracts;
 using Xunit;
@@ -33,6 +34,18 @@ public sealed class PreferencesControllerTests
     public async Task NoOtherSettingCanBeWrittenThisWay(string? key, string? value)
     {
         Assert.IsType<BadRequestResult>(await new PreferencesController(_settings.Object).Set(key, value));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-015")]
+    public void TheWeeklyPagesScriptPostsBothToThisAddress()
+    {
+        var script = SourceTree.ReadAllText("ScoreTracker/ScoreTracker/wwwroot/js/challenge-board.js");
+        var post = typeof(PreferencesController).GetMethod(nameof(PreferencesController.Set))!.GetCustomAttribute<HttpPostAttribute>()!;
+
+        Assert.Matches($@"fetch\('/{typeof(PreferencesController).GetCustomAttribute<RouteAttribute>()!.Template}/{post.Template}', \{{\s+method: 'POST'", script);
+        Assert.Contains("persist('Density__WeeklyCharts', ", script);
+        Assert.Contains("persist('WeeklyCharts__RelevantPlayers', ", script);
     }
 
     [Fact]

@@ -11,6 +11,7 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
     [Theory]
     [Trait("Verifies", "CHARTS-003")]
     [Trait("Verifies", "INSIGHT-010")]
+    [Trait("Verifies", "MOM-025")]
     [Trait("Verifies", "PMBCALC-005")]
     [Trait("Verifies", "QUAL-023")]
     [Trait("Verifies", "TIERS-002")]
