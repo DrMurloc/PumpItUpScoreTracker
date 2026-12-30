@@ -89,9 +89,24 @@ public sealed class CommentThreadTests : ComponentTestBase
 
         Assert.Equal([new CommentAct(CommentDeed.Agree) { Needs = CommentNeeds.Private }], _acts);
         Assert.Equal("Heels off.", thread.Find("textarea").GetAttribute("value"));
-        Assert.True(thread.Find(".room > form").HasAttribute("data-focus"));
+        Assert.False(thread.Find(".room > div").HasAttribute("hidden"));
 
         AngleSharp.Dom.IElement Line() => thread.Find(".room > button");
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTKIT-006")]
+    public async Task ComingForACommentLeavesTheAnswerThatIsBeingWrittenToIt()
+    {
+        var thread = Draw();
+        await thread.Find("[data-reply]").ClickAsync(new MouseEventArgs());
+        await thread.Find(".piu-comment textarea").ChangeAsync(new ChangeEventArgs { Value = "Shoes, but" });
+
+        thread.SetParametersAndRender(p => p.Add(t => t.CameFor, SampleComments.Barefoot.Id));
+        Assert.Equal(("Shoes, but", 1), (thread.Find(".piu-comment textarea").GetAttribute("value"), thread.FindAll("[data-came] > [data-came-for]").Count));
+        thread.SetParametersAndRender(p => p.Add(t => t.CameFor, null));
+
+        Assert.Equal(("Shoes, but", 0), (thread.Find(".piu-comment textarea").GetAttribute("value"), thread.FindAll("[data-came-for]").Count));
     }
 
     [Fact]
@@ -101,7 +116,7 @@ public sealed class CommentThreadTests : ComponentTestBase
         thread = Draw(answers: act => thread!.SetParametersAndRender(p => p.Add(t => t.Items, [SampleComments.Barefoot, SampleComments.FromYou(act.Text)])));
         await thread.Find("textarea").ChangeAsync(new ChangeEventArgs { Value = "Heels off." });
 
-        await thread.Find(".room > form").SubmitAsync();
+        await thread.Find(".room form").SubmitAsync();
 
         Assert.Equal([new CommentAct(CommentDeed.Post) { Text = "Heels off." }], _acts);
         Assert.Equal("Heels off.", thread.Find("[data-new] .cut").TextContent);

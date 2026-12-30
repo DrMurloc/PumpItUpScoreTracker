@@ -254,6 +254,7 @@ a.piu-playstyle:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .piu-comment .leave>.to{display:block;margin-block:.25rem;font-size:var(--type-body);font-weight:600;overflow-wrap:anywhere}
 .piu-comment .leave>.piu-actions{margin-top:.5rem}
 .piu-commentbox{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.75rem;min-width:0;margin:0}
+.piu-commentbox[hidden]{display:none}
 .piu-commentbox[data-out],.piu-commentbox[data-for=edit]{grid-template-columns:minmax(0,1fr)}
 .piu-commentbox>.piu-face{--face:2rem;margin-top:.25rem}
 .piu-commentbox[data-for=answer]>.piu-face{--face:1.5rem;margin-top:.5rem}

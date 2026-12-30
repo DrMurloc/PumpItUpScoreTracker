@@ -11,13 +11,13 @@
 {
     <div @attributes="More" class="piu-commentbox" data-out><Button Icon="IconName.SignIn" Block="true" Href="@SignInReturnUrl.Append("/Login", $"/{Site.ToBaseRelativePath(Site.Uri)}")">@L["Sign in to add a comment"]</Button></div>
 }
-else if (!Audience.MayPost)
-{
-    <p @attributes="More" class="piu-commentbox" data-shut>@L["You can't post here right now."]</p>
-}
 else
 {
-    <form @key="_turn" @attributes="More" class="piu-commentbox" novalidate tabindex="-1" data-for="@For.Name()" data-note="@Audience.IsNotes.When()" data-open="@StandsOpen.When()" data-failed="@((Wrong != null).When())" data-takes-focus="@((_turn > 0).When())" @onsubmit="SendAsync">
+    @if (!Audience.MayPost)
+    {
+        <p @attributes="More" class="piu-commentbox" data-shut>@L["You can't post here right now."]</p>
+    }
+    <form @key="_turn" @attributes="@(Audience.MayPost ? More : null)" class="piu-commentbox" hidden="@(!Audience.MayPost)" novalidate tabindex="-1" data-for="@For.Name()" data-note="@Audience.IsNotes.When()" data-open="@StandsOpen.When()" data-failed="@((Wrong != null).When())" data-takes-focus="@((_turn > 0).When())" @onsubmit="SendAsync">
         @if (For != CommentUse.Edit)
         {
             @(Audience.IsNotes ? Lock : Faces.Of(You))
@@ -64,7 +64,7 @@ else
 
     [Parameter]
     [EditorRequired]
-    [Says("Who will read it. It’s said beside the box, and for notes there’s a lock for a face. Where the reader may not post, a line says so in the box’s place.")]
+    [Says("Who will read it. It’s said beside the box, and for notes there’s a lock for a face. Where the reader may not post, a line says so in the box’s place, and the words wait behind it.")]
     public Audience Audience { get; set; } = null!;
 
     [Parameter]
@@ -88,7 +88,7 @@ else
     public string? Error { get; set; }
 
     [Parameter]
-    [Says("After a pause in typing, once it’s sent and after Cancel. Keep it, and the words come back where another box takes this one’s place.")]
+    [Says("After a pause in typing, once it’s sent and after Cancel. `@bind-Value` uses it.")]
     public EventCallback<string> ValueChanged { get; set; }
 
     [Parameter]

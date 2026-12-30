@@ -14,7 +14,7 @@
         </div>
     }
     <div class="room">
-        @if (You != null && Now.MayPost && Needs != CommentNeeds.None)
+        @if (IsOwed)
         {
             @if (_asks)
             {
@@ -25,10 +25,7 @@
                 <button type="button" class="piu-commentbox" data-takes-focus="@_wasAsked.When()" @onclick="() => _asks = true">@Faces.Of(You)<span class="piu-box" data-typed="@((_draft.Length > 0).When())">@(_draft.Length > 0 ? _draft : L["Add a comment…"])</span></button>
             }
         }
-        else
-        {
-            <CommentBox Audience="Now" You="You" Value="@_draft" ValueChanged="Keep" OnSend="PostAsync" data-focus="@_hasAgreed.When()" />
-        }
+        <div hidden="@IsOwed"><CommentBox Audience="Now" You="You" @bind-Value="_draft" OnSend="PostAsync" /></div>
     </div>
     @if (Order != null || Languages.Count > 0)
     {
@@ -54,7 +51,7 @@
             {
                 @foreach (var comment in Items)
                 {
-                    <Comment @key="(comment.Id, HasTheOneTheyCameFor(comment))" Item="comment" You="You" Reasons="Reasons" CameFor="CameFor" OnAct="OnAct" OnStep="OnStep" data-new="@((comment.Id == _written.Id).When())" />
+                    <Comment @key="comment.Id" Item="comment" You="You" Reasons="Reasons" CameFor="CameFor" OnAct="OnAct" OnStep="OnStep" data-new="@((comment.Id == _written.Id).When())" />
                 }
             }
         </div>
@@ -80,7 +77,6 @@
     private string _draft = "";
     private bool _asks;
     private bool _wasAsked;
-    private bool _hasAgreed;
     private bool _isGettingMore;
 
     [Parameter]
@@ -121,7 +117,7 @@
     public IReadOnlyList<Choice<string>> Reasons { get; set; } = [];
 
     [Parameter]
-    [Says("The comment a report or a place in the steps led to: marked, and brought into view as soon as it’s there and can be seen.")]
+    [Says("The comment a report or a place in the steps led to: marked, and brought into view as soon as it can be seen. Set it to null once the reader has moved on, and the same one can be come for again.")]
     public Guid? CameFor { get; set; }
 
     [Parameter]
@@ -161,6 +157,8 @@
 
     private Audience Now => Audience ?? Audiences.FirstOrDefault() ?? Everyone;
 
+    private bool IsOwed => You != null && Now.MayPost && Needs != CommentNeeds.None;
+
     private Choice<string>[] Names => Audiences.Select(audience => new Choice<string>(audience.Id, audience.Name) { Group = audience.Group, Note = audience.IsNotes ? L["Only you can see this"].Value : null }).ToArray();
 
     private Choice<CommentOrder>[] Orders => [new(CommentOrder.Top, L["Top"]), new(CommentOrder.Newest, L["Newest"])];
@@ -180,18 +178,14 @@
         if (Now.Id != _for)
         {
             _for = Now.Id;
-            (_asks, _wasAsked, _hasAgreed) = (false, false, false);
+            (_asks, _wasAsked) = (false, false);
             _written.Forget();
         }
 
         _written.Look(Items);
     }
 
-    private bool HasTheOneTheyCameFor(CommentItem comment) => CameFor is { } id && (comment.Id == id || comment.Answers.Any(answer => answer.Id == id));
-
     private Task TurnToAsync(string id) => AudienceChanged.InvokeAsync(Audiences.First(audience => audience.Id == id));
-
-    private void Keep(string words) => (_draft, _hasAgreed) = (words, false);
 
     private async Task PostAsync(string text)
     {
@@ -208,7 +202,6 @@
 
     private async Task AgreeAsync(CommentNeeds needs)
     {
-        _hasAgreed = true;
         await OnAct.InvokeAsync(new CommentAct(CommentDeed.Agree) { Needs = needs });
         _asks = false;
     }

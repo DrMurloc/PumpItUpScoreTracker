@@ -9,6 +9,8 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
     private const string ASentence = "Stand a little further back than feels right and keep your knees soft. ";
     private const string Question = "#chart > .foot > .ask";
 
+    private static readonly LocatorAssertionsToBeInViewportOptions Whole = new() { Ratio = 1 };
+
     private ILocator Words => Page.Locator(".room textarea");
 
     private ILocator Send => Page.Locator(".room [data-send]");
@@ -93,6 +95,48 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
 
         await Expect(Words).ToBeFocusedAsync();
         await Expect(Page.Locator(".room .whom")).ToHaveTextAsync("Posting to Public as NIGHTJAR");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    [Trait("Verifies", "CHARTKIT-006")]
+    [Trait("Verifies", "LIB-007")]
+    public async Task WordsAskBeforeTheyAreLostWhateverStandsInTheBoxsPlace(Engine engine)
+    {
+        await OpenAsync("LiveFirstWords", engine);
+        await OpenDialogAsync("chart");
+        await PickAudienceAsync("Notes");
+        await Expect(Words).ToBeVisibleAsync();
+        await Words.ClickAsync();
+        await Page.Keyboard.TypeAsync("Left foot fi");
+
+        await PickAudienceAsync("Public");
+        await Expect(FirstLine).ToContainTextAsync("Left foot fi");
+        await ExpectItAsksAsync();
+        await FirstLine.ClickAsync();
+        await Expect(Page.Locator(".piu-commentrules > .title")).ToBeFocusedAsync();
+        await ExpectItAsksAsync();
+        foreach (var tick in await Page.Locator(".piu-commentrules input").AllAsync()) await tick.CheckAsync();
+        await Button("Continue").ClickAsync();
+        await Expect(Words).ToBeFocusedAsync();
+        await Expect(Words).ToHaveValueAsync("Left foot fi");
+        await ExpectItAsksAsync();
+
+        await PickAudienceAsync("Friday Bracket");
+        await Expect(Page.Locator(".room [data-shut]")).ToBeVisibleAsync();
+        await Expect(Words).ToBeHiddenAsync();
+        await ExpectItAsksAsync();
+        await PickAudienceAsync("Public");
+        await Expect(Words).ToHaveValueAsync("Left foot fi");
+        await Expect(Send).ToBeVisibleAsync();
+        await ExpectItAsksAsync();
+
+        await Page.Keyboard.PressAsync("Escape");
+        await Button("Discard").ClickAsync();
+        await ExpectClosedAsync("chart");
+        await OpenDialogAsync("chart");
+        await Expect(Words).ToHaveValueAsync("");
     }
 
     [Theory]
@@ -193,9 +237,19 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
     {
         await OpenAsync("LiveReport", engine, phone: true);
         await OpenDialogAsync("chart");
-        await Expect(Page.Locator("[data-came]")).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+        await Expect(Page.Locator("[data-came]")).ToBeInViewportAsync(Whole);
         await Expect(Page.Locator("[data-came] .cut")).ToHaveTextAsync("Selling two hard pads, barely used. Write to me.");
         await Expect(Page.Locator("[data-all]:visible")).ToHaveCountAsync(0);
+
+        await Page.Locator("#chart > .body").EvaluateAsync("body => { body.scrollTop = 0; }");
+        await Expect(Page.Locator("[data-came]")).Not.ToBeInViewportAsync(Whole);
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("chart");
+        await Button("Move on").ClickAsync();
+        await Button("Come for it").ClickAsync();
+        await Expect(Button("Move on")).ToBeVisibleAsync();
+        await OpenDialogAsync("chart");
+        await Expect(Page.Locator("[data-came]")).ToBeInViewportAsync(Whole);
 
         await Page.Locator(".who select").SelectOptionAsync(new SelectOptionValue { Label = "Public" });
         var all = Page.Locator("[data-all]:visible");
@@ -219,6 +273,16 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
         await Page.Keyboard.PressAsync("Enter");
 
         await Expect(Page.Locator(".piu-comments > .piu-comment").Nth(6).Locator("a[href], button").First).ToBeFocusedAsync();
+    }
+
+    private Task PickAudienceAsync(string name) => Page.Locator(".who label", new PageLocatorOptions { HasText = name }).ClickAsync();
+
+    private async Task ExpectItAsksAsync()
+    {
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(Page.Locator(Question)).ToContainTextAsync("Discard this comment?");
+        await Button("Keep editing").ClickAsync();
+        await Expect(Button("Keep editing")).ToBeHiddenAsync();
     }
 
     private async Task PickAsync(ILocator comment, string row)

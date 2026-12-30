@@ -63,6 +63,15 @@ public sealed class CommentTests : ComponentTestBase
     }
 
     [Fact]
+    public void OneWithoutAnAuthorIsNeverTheReaders()
+    {
+        var comment = Draw(SampleComments.Barefoot with { By = null });
+
+        Assert.Equal("Someone who left", comment.Find(".piu-player > .name").TextContent);
+        Assert.DoesNotContain("NIGHTJAR", comment.Markup);
+    }
+
+    [Fact]
     public void WhatWasWrittenIsShownAsTextWithItsLines()
     {
         var comment = Draw(SampleComments.Barefoot with { Words = [new CommentPart("**drill** <img src=x onerror=alert(1)>\n\njavascript:alert(1) "), new CommentPart("[here](")] });

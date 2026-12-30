@@ -15,7 +15,7 @@ public sealed class Talks : ComponentBase, IDisposable
         [
             SampleComments.DrawnFeet, SampleComments.Shoes, SampleComments.TheLongest, SampleComments.By(SamplePlayers.Jonas, "Another: http://other.example.org/x", 2), .. SampleComments.AboutParadoxx.Take(5)
         ],
-        [SampleComments.BayAreaPump.Id] = SampleComments.Reported
+        [SampleComments.BayAreaPump.Id] = SampleComments.Reported, [SampleComments.Notes.Id] = SampleComments.YourNotes
     });
 
     private Timer? _timer;
@@ -27,6 +27,7 @@ public sealed class Talks : ComponentBase, IDisposable
     private int _shown = AtOnce;
     private int _tries;
     private CommentNeeds _needs;
+    private Guid? _cameFor;
 
     [Parameter]
     public CommentNeeds Needs { get; set; }
@@ -37,7 +38,7 @@ public sealed class Talks : ComponentBase, IDisposable
     protected override void OnInitialized()
     {
         _needs = Needs;
-        if (FromAReport) _audience = SampleComments.BayAreaPump;
+        if (FromAReport) (_audience, _cameFor) = (SampleComments.BayAreaPump, SampleComments.HardPads.Id);
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -50,11 +51,12 @@ public sealed class Talks : ComponentBase, IDisposable
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("div style=height:4rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=acts", Draw.Words(_acts)))));
-        builder.AddContent(1, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Odin D23"))));
-        builder.AddContent(2, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Flush", true), ("ChildContent", Draw.Part<CommentThread>(
+        builder.AddContent(1, Draw.Part<Button>(("id", "come"), ("OnClick", EventCallback.Factory.Create(this, () => _cameFor = _cameFor == null ? SampleComments.HardPads.Id : null)), ("ChildContent", Draw.Words(_cameFor == null ? "Come for it" : "Move on"))));
+        builder.AddContent(3, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Odin D23"))));
+        builder.AddContent(4, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Flush", true), ("ChildContent", Draw.Part<CommentThread>(
             ("Items", _talk.In(_audience, _order).Take(_shown).ToArray()), ("HasMore", _audience == SampleComments.Public && _shown == AtOnce), ("OnMore", EventCallback.Factory.Create(this, () => _shown += AtOnce)), ("You", SamplePlayers.Nightjar), ("Audiences", SampleComments.Yours), ("Audience", _audience),
             ("AudienceChanged", EventCallback.Factory.Create<Audience>(this, audience => _audience = audience)), ("Order", _order), ("OrderChanged", EventCallback.Factory.Create<CommentOrder>(this, order => _order = order)), ("Languages", SampleComments.Languages), ("ReadIn", _readIn),
-            ("ReadInChanged", EventCallback.Factory.Create<string?>(this, language => _readIn = language)), ("Needs", _needs), ("Reasons", SampleComments.Reasons), ("CameFor", FromAReport ? SampleComments.HardPads.Id : null), ("OnAct", EventCallback.Factory.Create<CommentAct>(this, TakeAsync))))));
+            ("ReadInChanged", EventCallback.Factory.Create<string?>(this, language => _readIn = language)), ("Needs", _audience.IsNotes ? CommentNeeds.None : _needs), ("Reasons", SampleComments.Reasons), ("CameFor", _cameFor), ("OnAct", EventCallback.Factory.Create<CommentAct>(this, TakeAsync))))));
     }
 
     private async Task TakeAsync(CommentAct act)

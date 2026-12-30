@@ -10,6 +10,10 @@
 @inject Toasts Toasts
 
 <article @attributes="More" class="piu-comment" tabindex="-1" aria-labelledby="@($"{_id}-by")" aria-current="@(CameFor == Item.Id ? "true" : null)" data-came="@((CameFor == Item.Id).When())" data-note="@Item.IsNote.When()" data-answer="@IsAnswer.When()">
+    @if (CameFor == Item.Id)
+    {
+        <i data-came-for hidden></i>
+    }
     @if (Item.Gone != CommentGone.StillThere)
     {
         <PlayerFace Player="Nobody" Size="FaceSize" Hidden="true" />
@@ -161,7 +165,7 @@
 
     private ArtSize FaceSize => IsAnswer ? ArtSize.Row : ArtSize.Tile;
 
-    private PlayerCard By => Item.By ?? You ?? Nobody;
+    private PlayerCard By => Item.By ?? (Item.IsNote ? You : null) ?? Nobody;
 
     private Audience Here => new("", "") { IsNotes = Item.IsNote };
 

@@ -52,6 +52,8 @@
   const $ = (what, within) => within.querySelector(what), near = (e, what) => e.target.closest?.(what) ?? null, came = new WeakSet(), openers = new WeakMap(); let pressed = null, left = null;
   const isLost = () => { const at = document.activeElement; return !at || at.matches('body, dialog'); }, show = (el, block = 'nearest') => el.scrollIntoView({ block, behavior: PIU.calm() ? 'instant' : 'smooth' });
 
+  const toTheEnd = box => { box.focus({ preventScroll: true }); if (box.matches('textarea')) box.setSelectionRange(box.value.length, box.value.length); };
+
   const weigh = form => {
     const words = $('textarea', form).value, send = $('[data-send]', form), isReady = words.trim() !== '' && words.length <= +$('.count', form).dataset.left;
     if (isReady) send.removeAttribute('aria-disabled'); else send.setAttribute('aria-disabled', 'true');
@@ -61,10 +63,11 @@
   document.addEventListener('focusin', e => { const form = near(e, `${BOX} textarea`)?.form; if (form) form.dataset.open = ''; });
   document.addEventListener('keydown', e => { const box = e.key === 'Enter' && (e.ctrlKey || e.metaKey) && near(e, `${BOX} textarea`); if (box) { e.preventDefault(); $('[data-send]', box.form).click(); } });
 
+  const goOnWriting = rules => { const box = rules.closest('.room')?.querySelector(`${BOX} textarea`); if (box) PIU.goTo(() => !rules.isConnected && box.checkVisibility() && box, () => { if (isLost()) toTheEnd(box); }); };
   const goBack = form => { const by = openers.get(form); if (by) PIU.goTo(() => !form.isConnected && by.checkVisibility() && by, () => { if (isLost()) by.focus({ preventScroll: true }); }); };
   addEventListener('submit', e => {
     const form = e.target; if (!form.matches?.(ASKED)) return; e.preventDefault(); const send = $('[type=submit]', form);
-    if (!send.matches('[aria-disabled=true], [aria-busy=true]')) { goBack(form); return; }
+    if (!send.matches('[aria-disabled=true], [aria-busy=true]')) { if (form.matches('.piu-commentrules')) goOnWriting(form); else goBack(form); return; }
     e.stopImmediatePropagation(); if (!send.matches('[aria-busy=true]')) $('textarea', form)?.focus();
   }, true);
   document.addEventListener('click', e => {
@@ -73,7 +76,7 @@
     if (by.matches('.piu-comment [data-all]')) { by.hidden = true; by.parentElement.dataset.whole = ''; by.previousElementSibling.focus({ preventScroll: true }); }
   }, true);
   PIU.arrives(`${ASKED}[data-focus]`, form => {
-    if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, pressed); to.focus({ preventScroll: true }); if (to.matches('textarea')) to.setSelectionRange(to.value.length, to.value.length); show(form);
+    if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, pressed); toTheEnd(to); show(form);
   });
   PIU.arrives('[data-takes-focus]', el => { if (isLost()) el.focus({ preventScroll: true }); });
 
@@ -97,7 +100,7 @@
     if (!c.offsetHeight) return; places.unobserve(c); const roof = roofOf(c); if (!roof) { c.scrollIntoView({ block: 'center' }); return; }
     const at = c.getBoundingClientRect(), room = roof.getBoundingClientRect(); roof.scrollTop += at.top - room.top - Math.max(0, (room.height - at.height) / 2);
   })));
-  once('.piu-comment[data-came]', c => places.observe(c));
-  const cuts = new ResizeObserver(seen => requestAnimationFrame(() => seen.forEach(({ target: cut }) => { cut.nextElementSibling.hidden = cut.scrollHeight - cut.clientHeight < parseFloat(getComputedStyle(cut).lineHeight) * A_LINE; })));
+  once('[data-came-for]', mark => places.observe(mark.closest('.piu-comment')));
+  const cuts = new ResizeObserver(seen => requestAnimationFrame(() => seen.forEach(({ target: cut }) => { const all = cut.nextElementSibling; if (all) all.hidden = cut.scrollHeight - cut.clientHeight < parseFloat(getComputedStyle(cut).lineHeight) * A_LINE; })));
   PIU.arrives('.piu-comment .cut', cut => cuts.observe(cut));
 })();
