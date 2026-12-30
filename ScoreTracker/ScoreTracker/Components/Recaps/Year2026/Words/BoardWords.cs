@@ -17,7 +17,7 @@ public static class BoardWords
             GroupBoard2026.WorldBoards => L["Names on the world's boards"],
             GroupBoard2026.DaysInARow => L["Days in a row on a pad"],
             GroupBoard2026.PerfectGames => L["Perfect Games per player"],
-            GroupBoard2026.HardPasses => L["Passes at 24 and up per player"],
+            GroupBoard2026.HardPasses => L["Passes at 24 and up"],
             GroupBoard2026.Songs => L["Songs per player"],
             GroupBoard2026.Days => L["Days on a pad per player"],
             GroupBoard2026.FullSongsAndRemixes => L["Full Songs and Remixes"],
