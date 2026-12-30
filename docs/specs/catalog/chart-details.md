@@ -148,8 +148,8 @@ chart's comment panel.
 Each opening MUST start on the tab the opening page names in the table, otherwise on the tab the viewer last picked
 (DETAILS-011), otherwise on `Scores`; a tab this chart does not offer MUST give way to `Scores`. The `Scores` tab MUST
 open on the board the table names, World where it names none. The opening tab MUST be settled once per opening, and
-the viewer's own tab changes MUST stand until the dialog closes; going on to another chart (DETAILS-017) that doesn't
-offer the open tab MUST show `Scores`, and the tab again on the next chart that has it.
+the viewer's own tab changes MUST stand until the dialog closes; going on to another chart (DETAILS-017, DETAILS-023)
+that doesn't offer the open tab MUST show `Scores`, and the tab again on the next chart that has it.
 
 | Opened from | Tab | Board |
 |---|---|---|
@@ -365,3 +365,44 @@ A viewer who is not signed in MUST have every public player counted in place of 
 - **GIVEN** three players passed a D23, and PlayerOne has passed eleven D23s, mostly with an S
 - **WHEN** they open its details
 - **THEN** S is picked, and it reads "You usually get S on D23"
+
+### Requirement: DETAILS-023 Previous and Next follow the list the chart came from
+Opened from a list, the dialog MUST say the chart's place in it over the song's name - "7 of 24 in S21" where every
+chart of the list is of one folder, else "7 of 24" - and MUST have a Previous and a Next at its foot, each with the
+picture of the chart it leads to, in the order the page showed the list when the dialog opened. The keys J and K MUST
+do the same while nothing is being typed. Either MUST show its chart whole, on the tab that's open (DETAILS-010), and
+MUST ask first when a score or a comment would be lost. At the ends of the list the one that leads nowhere MUST be
+off. The table names the lists; opened from anywhere else, the dialog MUST have none of this.
+
+| Page | The list |
+|---|---|
+| `/TierLists` and its folder pages, and the Personalized Breakdown | the charts in view, tier by tier |
+| `/Charts` | the page of results in view |
+| `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` and `/Pumbility/Hardmode` | the list or the grid the chart stands in |
+| `/Titles` | the title's charts |
+| `/WeeklyCharts` | the week's charts, in their order |
+| `/Player/{UserIdParam:guid}` and `/Player/{UserIdParam:guid}/Sessions` | the list or the session the chart stands in |
+| `/MixChanges` | the tab's charts |
+| `/OfficialLeaderboards/Popularity`, and a player's Top 50 on `/OfficialLeaderboards/Players` | the list the chart stands in |
+| `/MarchOfMurlocs/Session/{SessionId:guid}` | the session's charts |
+| `/Tournament/{TournamentId:guid}/Qualifiers` | the board's charts |
+
+#### Scenario: through a folder
+- **GIVEN** PlayerOne opened the seventh of 24 S21s in view on a tier list
+- **WHEN** they choose Next
+- **THEN** the eighth shows, and it reads "8 of 24 in S21"
+
+#### Scenario: a chart by itself
+- **GIVEN** a visitor opens a drawn chart on `/ChartRandomizer`
+- **WHEN** the dialog opens
+- **THEN** it has no place in a list, no Previous and no Next
+
+### Requirement: DETAILS-024 The page behind shows what changed
+A score saved in the dialog, and a chart put on or taken off To Do or Favorites there, MUST show on the page behind as
+soon as it's done, wherever that page shows the player's score on that chart or that list, for every chart gone to
+with Previous and Next, and MUST NOT move or close anything the player left open there.
+
+#### Scenario: a score on the PUMBILITY page
+- **GIVEN** PlayerOne has a chart at 976,358 in their pool on `/Pumbility`
+- **WHEN** they record 991,204 on it in its details and close them
+- **THEN** its card shows 991,204
