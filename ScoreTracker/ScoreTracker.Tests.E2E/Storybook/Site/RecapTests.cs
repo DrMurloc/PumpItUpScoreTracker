@@ -380,10 +380,11 @@ public sealed class RecapTests(StorybookFixture storybook) : RecapTest(storybook
         const int untilItAsksAgain = 15_000;
         await OpenRecapAsync(engine, Recaps.Waiting, before: page => page.Clock.InstallAsync());
         await Page.EvaluateAsync("() => { window.isTheSamePage = true; }");
+        await AskedAgainAsync(StopTheClockAsync);
         for (var times = 0; times < 3; times++)
         {
-            await AskedAgainAsync();
-            await Page.Clock.FastForwardAsync(5 * 60_000);
+            await AskedAgainAsync(() => Page.Clock.RunForAsync(untilItAsksAgain));
+            await AskedAgainAsync(() => Page.Clock.FastForwardAsync(5 * 60_000));
         }
 
         Assert.True(await Page.EvaluateAsync<bool>("window.isTheSamePage"));
@@ -394,6 +395,6 @@ public sealed class RecapTests(StorybookFixture storybook) : RecapTest(storybook
         await Expect(Page.Locator(".s.opening h2")).ToHaveTextAsync("Your year");
         Assert.False(await Page.EvaluateAsync<bool>("window.isTheSamePage === true"));
 
-        Task AskedAgainAsync() => Page.RunAndWaitForResponseAsync(() => Page.Clock.RunForAsync(untilItAsksAgain), answer => answer.Url.EndsWith($"/{Recaps.Waiting}", StringComparison.Ordinal));
+        Task AskedAgainAsync(Func<Task> asTimePasses) => Page.RunAndWaitForResponseAsync(asTimePasses, answer => answer.Url.EndsWith($"/{Recaps.Waiting}", StringComparison.Ordinal));
     }
 }

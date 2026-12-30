@@ -69,6 +69,7 @@ public sealed class RecapTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         var page = await _visitor.GetStringAsync(_recap);
         Assert.Contains("<script type=\"module\" src=\"/js/recap.js", page);
+        Assert.Contains("<link rel=\"stylesheet\" href=\"/css/recap.css", page);
         Assert.Contains("<script type=\"text/html\" data-behind=\"sh-year\">", page);
 
         var behind = await _visitor.GetStringAsync($"{_recap}?behind=sh-year");
