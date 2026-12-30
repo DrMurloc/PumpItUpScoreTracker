@@ -100,12 +100,25 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         Opened? last = null;
         while (waiting.TryDequeue(out var visit))
         {
-            var opened = await OpenAsync(visit, Addresses.ArrivalOf(visit), Patience);
+            var opened = await OpenOrSayWhyNotAsync(visit);
             if (last != null) await LookAgainAsync(last);
             last = opened;
         }
 
         if (last != null) await LookAgainAsync(last);
+    }
+
+    private async Task<Opened?> OpenOrSayWhyNotAsync(Visit visit)
+    {
+        try
+        {
+            return await OpenAsync(visit, Addresses.ArrivalOf(visit), Patience);
+        }
+        catch (Exception problem)
+        {
+            _findings[visit].SetResult([$"nobody could open a window for it: {problem.Message}"]);
+            return null;
+        }
     }
 
     private async Task<Opened> OpenAsync(Visit visit, Arrival arrival, int patience, Func<IPage, Task>? before = null, Func<IPage, Task>? after = null)
