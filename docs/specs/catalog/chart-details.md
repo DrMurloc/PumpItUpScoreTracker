@@ -187,10 +187,11 @@ ACCOUNT-014) - one choice for the dialog wherever it opens - and the tab an open
 
 ### Requirement: DETAILS-013 Comments and Steps hand off to each other
 When the dialog offers both the `Comments` and `Steps` tabs, choosing a comment's time chip (see STEPCMT-006) on
-`Comments` MUST switch to `Steps` at that second of the step chart, and choosing `Open in Comments` on the `Steps` tab's
-comment panel (see STEPCMT-015) MUST switch to `Comments` standing in that comment's audience (see COMMENT-002) with the
-comment focused; on a chart with no step chart a time chip
-MUST be a label that does nothing. A thread opened this way MUST be for that opening only.
+`Comments` MUST switch to `Steps` at that second of the step chart, and choosing `Open in Comments` on the `Steps`
+tab's comment panel (see STEPCMT-015) MUST switch to `Comments` standing in that comment's audience (see COMMENT-002)
+with the comment focused; on a chart with no step chart a time chip MUST be a label that does nothing. While `Steps`
+is open, a time chosen on the song's line (DETAILS-019) MUST bring the step chart to the same second. A thread opened
+this way MUST be for that opening only.
 
 #### Scenario: a time chip
 - **GIVEN** a comment on a chart with a step chart points 33 seconds into the chart
