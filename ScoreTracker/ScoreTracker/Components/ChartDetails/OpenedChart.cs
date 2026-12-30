@@ -30,6 +30,8 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
 
     public PeerStanding? KnownStanding { get; set; }
 
+    public bool MayHavePlays { get; init; } = knownScore != null;
+
     public string? Aim { get; set; }
 
     public int Saves { get; private set; }
@@ -70,7 +72,7 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
 
     public bool HasSteps => Line.Value != null || Line.IsOnItsWay && MayHaveSteps;
 
-    public bool HasPlays => HasPlayed.Value || HasPlayed.IsOnItsWay && KnownScore != null;
+    public bool HasPlays => HasPlayed.Value || HasPlayed.IsOnItsWay && MayHavePlays;
 
     public RecordedPhoenixScore? BestInPoints => Best.IsHere ? Best.Value?.InPoints : KnownScore;
 

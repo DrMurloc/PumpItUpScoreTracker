@@ -1,6 +1,6 @@
 import { bringTo } from './step-chart.js';
 
-const LOW = .6, SHOWS = 260, AROUND = 8, TABS = '.cd-about > .piu-tabs > [role=tab]', CAME = '.piu-comment[data-came]';
+const LOW = .6, SHOWS = 260, AROUND = 8, TABS = '.cd-about > .piu-tabs > [role=tab]', CAME = '.piu-comment[data-came]', WALKS = '.piu-walk[data-key]', HEADING = '.titles > .piu-h2';
 
 const paneOf = about => { const body = about.closest('dialog').querySelector(':scope > .body'), column = about.parentElement; return getComputedStyle(column).overflowY === 'visible' ? body : column; };
 const placeOf = (el, pane) => el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
@@ -25,7 +25,7 @@ export function landAt(about, top, chart) {
     const dialog = about.closest('dialog');
     dialog.querySelectorAll(':scope > .body, :scope > .body > .column').forEach(pane => { pane.scrollTop = 0; });
     paneOf(about).scrollTop = top;
-    (about.querySelector(`.like [data-chart="${chart}"] .name`) ?? dialog.querySelector('.titles > .piu-h2')).focus({ preventScroll: true });
+    (about.querySelector(`.like [data-chart="${chart}"] .name`) ?? dialog.querySelector(HEADING)).focus({ preventScroll: true });
 }
 
 export function comeTo(about, what) {
@@ -58,6 +58,31 @@ document.addEventListener('click', e => {
     if (!tab) return;
     const about = tab.closest('.cd-about'), pane = paneOf(about), at = placeOf(about, pane);
     if (pane.scrollTop < at && pane.getBoundingClientRect().bottom - tab.getBoundingClientRect().bottom < SHOWS) requestAnimationFrame(() => pane.scrollTo({ top: at, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
+});
+
+const walks = new WeakMap(), places = new WeakMap(), isAtTheTabs = (pane, at) => pane.scrollTop > 0 && pane.scrollTop >= at - 1;
+
+const keepsUp = new ResizeObserver(seen => {
+    for (const { target: lead } of seen) {
+        const about = lead.closest('dialog[data-low]')?.querySelector('.cd-about'); if (!about) continue;
+        const pane = paneOf(about), was = places.get(about), at = placeOf(about, pane); places.set(about, at);
+        if (isAtTheTabs(pane, was)) pane.scrollTop += at - was;
+    }
+});
+
+document.addEventListener('click', e => {
+    const dialog = e.target.closest?.('dialog[data-cd]'), about = dialog?.querySelector('.cd-about'); if (!about) return;
+    if (!e.target.closest(WALKS)) { walks.delete(dialog); return; }
+    const pane = paneOf(about), at = document.activeElement;
+    walks.set(dialog, { stays: isAtTheTabs(pane, placeOf(about, pane)), by: dialog.contains(at) ? at : null, back: at.matches(TABS) ? '.cd-about > .piu-tabs > [aria-selected=true]' : at.matches(WALKS) ? `${WALKS}:enabled` : HEADING });
+});
+
+PIU.arrives('.cd-about', about => {
+    const dialog = about.closest('dialog'), { stays = false, by, back } = walks.get(dialog) ?? {};
+    for (const pane of dialog.querySelectorAll(':scope > .body, :scope > .body > .column')) pane.scrollTop = 0;
+    dialog.toggleAttribute('data-low', stays); keepsUp.disconnect();
+    if (stays) { const pane = paneOf(about), at = placeOf(about, pane); places.set(about, at); pane.scrollTop = at; keepsUp.observe(dialog.querySelector('.cd-lead')); }
+    if (by && (!by.isConnected || by.disabled)) (dialog.querySelector(back) ?? dialog.querySelector(HEADING)).focus({ preventScroll: true });
 });
 
 document.addEventListener('songpicked', e => {

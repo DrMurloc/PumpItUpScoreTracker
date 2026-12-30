@@ -21,6 +21,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Components.ChartDetails;
+using ScoreTracker.Web.Services;
 using Xunit;
 using static ScoreTracker.Web.Components.ChartDetailsDialog;
 using PeerStanding = ScoreTracker.Domain.Models.PeerStanding;
@@ -147,13 +148,13 @@ public sealed class RecordingInChartDetailsTests : OneChartTestBase
     [Trait("Verifies", "HISTORY-016")]
     public async Task TheGoalReachedLeadsAndDoneGoesBackToEverythingAsItIsNow()
     {
-        var (plays, told) = (new List<ScoreJournalEntry> { APlay(988_643) }, 0);
+        var (plays, told) = (new List<ScoreJournalEntry> { APlay(988_643) }, new List<ChartScored>());
         _records[NineteenFifty.Id] = Best(988_643);
         Mediator.Setup(m => m.Send(It.IsAny<HasPlayedChartQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartScoreJourneyQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => plays.ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => [On(Guid.NewGuid(), "PlayerTwo", 990_500), On(Owner.Id, "Owner", _records[NineteenFifty.Id]!.Score!.Value)]);
-        var dialog = Open(more: p => p.Add(d => d.Score, Best(988_643)).Add(d => d.Standing, Among(10)).Add(d => d.OnScoreRecorded, () => told++));
+        var dialog = Open(more: p => p.Add(d => d.Score, Best(988_643)).Add(d => d.Standing, Among(10)).Add(d => d.OnScored, told.Add));
         await PressAsync(dialog, "[role=tab]:last-child");
         await PressAsync(dialog, "[role=tab]");
         Assert.Equal("You’re #2 of 2", Plain(dialog, ".cd-line .many"));
@@ -170,7 +171,7 @@ public sealed class RecordingInChartDetailsTests : OneChartTestBase
         Assert.Equal(("What you aimed forSSS", "991,204"), (Plain(dialog, ".piu-result .say"), Plain(dialog, ".piu-result .now .n")));
         Assert.Equal(["+2,561 was 988,643", "351 worth", "+2.5 PUMBILITY"], dialog.FindAll(".piu-result .gains > div").Select(gain => $"{gain.QuerySelector("dd")!.TextContent} {gain.QuerySelector("dt")!.TextContent}"));
         Assert.Equal("12 Greats from SSS+", Plain(dialog, ".piu-result .next"));
-        Assert.Equal((1, 0), (told, dialog.FindAll("[data-record]").Count));
+        Assert.Equal((new ChartScored(NineteenFifty.Id, MixEnum.Phoenix2, new OwnBest(_records[NineteenFifty.Id], null), Among(3)), 0), (told.Single(), dialog.FindAll("[data-record]").Count));
 
         await PressAsync(dialog, ".piu-result .piu-btn[data-kind=primary]");
 
@@ -296,7 +297,7 @@ public sealed class RecordingInChartDetailsTests : OneChartTestBase
     {
         var (ledger, told) = (new TaskCompletionSource(), 0);
         _theLedger = () => ledger.Task;
-        var dialog = Open(more: p => p.Add(d => d.OnScoreRecorded, () => told++));
+        var dialog = Open(more: p => p.Add(d => d.OnScored, _ => told++));
         await PressAsync(dialog, "[data-record]");
         await TypeAsync(dialog, "991204");
         var (first, second) = (dialog.Find(".piu-rec").SubmitAsync(), dialog.Find(".piu-rec").SubmitAsync());
@@ -332,7 +333,7 @@ public sealed class RecordingInChartDetailsTests : OneChartTestBase
         Assert.StartsWith("Back to 1950Kugutsu", Plain(dialog, ".titles"));
 
         await RecordAsync(dialog, "955000", "Fair Game");
-        await PressAsync(dialog, ".cd-acts > :first-child");
+        await PressAsync(dialog, ".foot > .piu-walk");
 
         Assert.Contains("955,000", Plain(dialog, ".like .piu-chartrow"));
         Assert.Contains("984,156", Plain(dialog, ".cd-yours"));

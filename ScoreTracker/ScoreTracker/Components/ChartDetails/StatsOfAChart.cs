@@ -20,6 +20,8 @@ public sealed class StatsOfAChart
 
     public Answer<IReadOnlyList<AlikeChart>> Alike { get; } = new();
 
+    public Answer<OfficialPlaces> Places { get; } = new();
+
     public bool AreOnTheirWay => Findings.IsOnItsWay || Skills.IsOnItsWay || Presence.IsOnItsWay || Analysis.IsOnItsWay;
 
     public void PutIn(Guid chart, RecordedPhoenixScore? best, PeerStanding? standing)

@@ -10,6 +10,8 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
+@inject IUserReader Users
+@inject FeatureGate Features
 @inject ScoreColorPreferences Preferences
 @inject ChartOpening Opening
 @inject ChartStats Statistics
@@ -24,17 +26,17 @@
     <div class="piu-page cd-around" data-mix="@(_siteColors is { } mix ? Palettes.SlugFor(mix) : null)">
         <Dialog @key="_openings" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@(_recording is { Saved: null } ? L["Leave without saving?"] : L["Discard this comment?"])" AskNote="@(_recording is { Saved: null } ? L["Your score stays as it is."].Value : null)" data-cd data-doing="@Doing">
             <Lead><span class="cd-light" aria-hidden="true" style="background-image:url('@opened.Chart.Song.ImagePath')"></span><ScoreTracker.Components.DifficultyBubble Chart="opened.Chart" Mix="Mix" /></Lead>
-            <Heading><ChartHeading Chart="opened.Chart" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" /></Heading>
+            <Heading><ChartHeading Chart="opened.Chart" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" Place="Walked?.Place" SaysIt="_hasWalked" /></Heading>
             <ChildContent>
                 <div class="cd-lead" @key="opened">
-                    <ChartFilm Opened="opened" Plays="AutoPlay" />
+                    <ChartFilm Opened="opened" Plays="AutoPlay && Visible" />
                     @if (_recording is { } recording)
                     {
                         <RecordAScore @key="recording" Recording="recording" SavesIn="@_savesIn" Colors="_colors" OnSave="typed => SaveAsync(recording, typed)" OnDone="@(() => StopRecording(".cd-yours button.piu-score, [data-record]"))" />
                     }
                     else if (opened.ShowsYours)
                     {
-                        <YourScore Opened="opened" KnownStanding="@(_wayBack == null && opened.Saves == 0 ? Standing : opened.KnownStanding)" IsSignedIn="CurrentUser.IsLoggedIn" Colors="_colors" OnBoard="ShowBoard" OnAgain="() => AskYoursAsync(opened)" />
+                        <YourScore Opened="opened" KnownStanding="@(IsThePages(opened) && opened.Saves == 0 ? Standing : opened.KnownStanding)" IsSignedIn="CurrentUser.IsLoggedIn" Colors="_colors" OnBoard="ShowBoard" OnAgain="() => AskYoursAsync(opened)" />
                     }
                     @if (_recording == null && opened.ShowsTheRest)
                     {
@@ -60,13 +62,13 @@
                                     <div class="cd-panel" data-panel="@tab">@if (opened.Line.Value is { } line) {<StepsTab Chart="opened.Chart" Mix="opened.Mix" HasMarkers="line.HasMarkers" Asked="_spot" OnThread="ShowTheThreadAsync" />} else {<i class="piu-skel cd-late"></i>}</div>
                                     break;
                                 case nameof(DetailsTab.Stats):
-                                    <div class="cd-panel" data-panel="@tab"><StatsTab Opened="opened" OfficialPlace="@(_wayBack == null ? OfficialPlace : null)" OfficialFolderPlace="@(_wayBack == null ? OfficialFolderPlace : null)" IsSignedIn="CurrentUser.IsLoggedIn" Colors="_colors" IsToDo="chart => IsOn(chart, ChartListType.ToDo)" OnToDo="chart => TurnAsync(chart, ChartListType.ToDo)" OnOpen="StepIntoAsync" OnAsk="() => AskForTheStatsAsync(opened)" /></div>
+                                    <div class="cd-panel" data-panel="@tab"><StatsTab Opened="opened" OfficialPlace="@(IsThePages(opened) ? OfficialPlace : opened.Stats.Places.Value?.Overall)" OfficialFolderPlace="@(IsThePages(opened) ? OfficialFolderPlace : opened.Stats.Places.Value?.InTheFolder)" IsSignedIn="CurrentUser.IsLoggedIn" Colors="_colors" IsToDo="chart => IsOn(chart, ChartListType.ToDo)" OnToDo="chart => TurnAsync(chart, ChartListType.ToDo)" OnOpen="StepIntoAsync" OnAsk="() => AskForTheStatsAsync(opened)" /></div>
                                     break;
                                 case nameof(DetailsTab.History):
                                     <div class="cd-panel" data-panel="@tab"><HistoryTab Opened="opened" OnAsk="() => AskOnceAsync(opened, opened.Plays, () => PlaysAsync(opened))" /></div>
                                     break;
                                 default:
-                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" Saves="opened.Saves" /></div>
+                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" @bind-Asked="_board" People="_people" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" Saves="opened.Saves" /></div>
                                     break;
                             }
                         </Tabs>
@@ -81,7 +83,7 @@
                 }
                 else
                 {
-                    <ChartActs IsSignedIn="CurrentUser.IsLoggedIn" OnRecord="@(_recording == null ? EventCallback.Factory.Create(this, () => RecordAsync(opened)) : default)" IsOn="list => IsOn(opened.Chart.Id, list)" OnTurn="list => TurnAsync(opened.Chart.Id, list)" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" />
+                    <ChartActs IsSignedIn="CurrentUser.IsLoggedIn" OnRecord="@(_recording == null ? EventCallback.Factory.Create(this, () => RecordAsync(opened)) : default)" IsOn="list => IsOn(opened.Chart.Id, list)" OnTurn="list => TurnAsync(opened.Chart.Id, list)" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" Walked="Walked" OnWalk="WalkAsync" />
                 }
             </Foot>
         </Dialog>
@@ -101,6 +103,9 @@
     private (Guid Chart, MixEnum Mix)? _handedOver;
     private ChartTalk _talk = null!;
     private SavedCharts _saved = null!;
+    private PeopleOnBoards _people = null!;
+    private WalkedList? _walked;
+    private bool _hasWalked;
     private WayBack? _wayBack;
     private Landing? _landing;
     private ThreadPick? _thread;
@@ -113,6 +118,8 @@
     private string? _comesTo;
 
     private string? Doing => _recording switch { null => null, { Saved: null } => "form", _ => "result" };
+
+    private WalkedList? Walked => _wayBack == null ? _walked : null;
 
     private IReadOnlyList<TabItem> Offered =>
     [
@@ -138,7 +145,8 @@
         if (!isAnOpening && (await StaysWithTheirWordsAsync() || !Visible)) return;
         if (isAnOpening) (_openings, _tab) = (_openings + 1, null);
         _board = new BoardPick(BoardScope) { Community = BoardScope == LeaderboardScope.Community ? BoardCommunity : null, Subject = BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null, IsSupplemented = BoardScope == LeaderboardScope.Official && BoardSupplemented };
-        (_wayBack, _saved) = (null, new SavedCharts(Mediator));
+        (_wayBack, _saved, _people) = (null, new SavedCharts(Mediator), new PeopleOnBoards(Mediator, CurrentUser, Users, Features));
+        (_walked, _hasWalked) = (WalkedList.From(List?.Invoke(), Chart.Id), false);
         await OpenAsync(new OpenedChart(Chart, Mix, Score), isAnOpening && (FocusCommentId != null || InitialCommentAudience != null) ? new ThreadPick(FocusCommentId, InitialCommentAudience) : null);
     }
 
@@ -229,7 +237,7 @@
         await PutInAsync(opened);
         recording.Saved = SavedScore.Of(typed, opened, before);
         StateHasChanged();
-        await Task.WhenAll(AsShownNow(opened).Select(AskAgainAsync).Append(TellThePageAsync()));
+        await Task.WhenAll(AsShownNow(opened).Select(AskAgainAsync).Append(opened.Best.Value is { } best ? TellThePageAsync(OnScored, new ChartScored(opened.Chart.Id, opened.Mix, best, opened.AmongOthers.Value?.Standing)) : Task.CompletedTask));
     }
 
     private async Task<string?> WhyItIsNotSavedAsync(OpenedChart opened, ScoreEntry typed)
@@ -252,7 +260,9 @@
         var among = best == null ? null : await OrNothingAsync(async () => await Opening.AmongOthers(chart, mix, best.InPoints));
         if (ReferenceEquals(opened, _opened) && Open is { } open) _tab = open;
         foreach (var shown in AsShownNow(opened)) shown.Keep(best, among);
-        foreach (var shown in new[] { _opened, _wayBack?.To }) if (shown?.Mix == mix && best != null) shown.Stats.PutIn(chart.Id, best.InPoints, among?.Standing);
+        if (best == null) return;
+        foreach (var shown in new[] { _opened, _wayBack?.To }) if (shown?.Mix == mix) shown.Stats.PutIn(chart.Id, best.InPoints, among?.Standing);
+        _walked?.PutIn(chart.Id, best.InPoints, among?.Standing);
     }
 
     private IEnumerable<OpenedChart> AsShownNow(OpenedChart opened) =>
@@ -266,15 +276,15 @@
         StateHasChanged();
     }
 
-    private async Task TellThePageAsync()
+    private async Task TellThePageAsync<T>(EventCallback<T> page, T what)
     {
         try
         {
-            await OnScoreRecorded.InvokeAsync();
+            await page.InvokeAsync(what);
         }
         catch (Exception problem)
         {
-            Log.LogError(problem, "The page behind a chart's details didn't take in a score saved there");
+            Log.LogError(problem, "The page behind a chart's details didn't take in what was changed there");
         }
     }
 
@@ -300,7 +310,8 @@
             AskOnceAsync(opened, stats.Skills, async () => await Statistics.Skills(chart, mix)),
             AskOnceAsync(opened, stats.Presence, () => Statistics.Presence(chart, mix)),
             AskOnceAsync(opened, stats.Analysis, () => Statistics.Analysis(chart)),
-            AskOnceAsync(opened, stats.Alike, async () => await Statistics.Alike(chart, mix)));
+            AskOnceAsync(opened, stats.Alike, async () => await Statistics.Alike(chart, mix)),
+            Walked?.Here.OfficialPlaces is { } places && !IsThePages(opened) ? AskOnceAsync(opened, stats.Places, async () => await places()) : Task.CompletedTask);
     }
 
     private async Task<IReadOnlyList<ScoreJournalEntry>?> PlaysAsync(OpenedChart opened) => (await Mediator.Send(new GetChartScoreJourneyQuery(opened.Chart.Id))).ToArray();
@@ -345,28 +356,35 @@
         }
     }
 
-    private bool ThePageKeeps(Guid chart, ChartListType list) => list == ChartListType.ToDo && OnToDo.HasDelegate && chart == Chart?.Id;
+    private bool IsThePages(OpenedChart opened) => _wayBack == null && opened.Chart.Id == Chart?.Id;
 
-    private bool? IsOn(Guid chart, ChartListType list) => ThePageKeeps(chart, list) ? IsToDo : _saved.Has(chart, list);
+    private bool? IsOn(Guid chart, ChartListType list) => _saved.Has(chart, list) ?? (list == ChartListType.ToDo && OnToDo.HasDelegate && chart == Chart?.Id ? IsToDo : null);
 
     private async Task TurnAsync(Guid chart, ChartListType list)
     {
         try
         {
-            if (!ThePageKeeps(chart, list) && _saved.Lists.HasFailed) await AskForTheListsAsync();
+            if (_saved.Lists.HasFailed) await AskForTheListsAsync();
+            else await _saved.Lists.ComesAsync();
             if (IsOn(chart, list) is not { } wasOn) return;
-            if (list == ChartListType.ToDo && OnToDo.HasDelegate)
-            {
-                await OnToDo.InvokeAsync(chart);
-                _saved.Put(chart, list, !wasOn);
-            }
-            else await _saved.TurnAsync(chart, list, !wasOn);
+            await _saved.TurnAsync(chart, list, !wasOn);
         }
         catch (Exception problem)
         {
             Log.LogError(problem, "A chart's list wasn't changed from its details");
             Toasts.Fail(L["Something went wrong."]);
+            return;
         }
+
+        await TellThePageAsync(OnListed, new ChartListed(chart, list, IsOn(chart, list) == true));
+    }
+
+    private Task WalkAsync(int by)
+    {
+        if (_opened is not { } from || Walked is not { } walked || !walked.Walk(by)) return Task.CompletedTask;
+        _hasWalked = true;
+        var (chart, score, standing) = (walked.Here.Chart, walked.Here.Score, walked.Here.Standing);
+        return OpenAsync(new OpenedChart(chart, from.Mix, score) { KnownStanding = standing, MayHavePlays = from.HasPlays || score != null });
     }
 
     private async Task StepIntoAsync(AlikeChart alike)

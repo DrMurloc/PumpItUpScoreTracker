@@ -40,6 +40,12 @@ public abstract class ChartDetailsSettings : ComponentBase
 
     [Parameter] public EventCallback OnScoreRecorded { get; set; }
 
+    [Parameter] public Func<IEnumerable<ChartInList>>? List { get; set; }
+
+    [Parameter] public EventCallback<ChartScored> OnScored { get; set; }
+
+    [Parameter] public EventCallback<ChartListed> OnListed { get; set; }
+
     [Parameter] public int? OfficialPlace { get; set; }
 
     [Parameter] public int? OfficialFolderPlace { get; set; }

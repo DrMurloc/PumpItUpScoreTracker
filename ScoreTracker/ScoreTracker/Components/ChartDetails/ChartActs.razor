@@ -1,10 +1,14 @@
 @inject NavigationManager Site
 
+@if (CameFrom != null)
+{
+    <NextChart Way="ChartWay.Back" Song="CameFrom" OnClick="OnBack" data-leaves />
+}
+else if (Walked != null)
+{
+    <NextChart Way="ChartWay.Previous" Song="Walked.Previous" OnClick="() => OnWalk.InvokeAsync(-1)" data-leaves />
+}
 <div class="cd-acts">
-    @if (CameFrom != null)
-    {
-        <NextChart Way="ChartWay.Back" Song="CameFrom" OnClick="OnBack" data-leaves />
-    }
     @if (!IsSignedIn)
     {
         <Button Icon="IconName.SignIn" Kind="Kind.Primary" Size="LibrarySize.Large" Href="@SignInReturnUrl.Append("/Login", $"/{Site.ToBaseRelativePath(Site.Uri)}")">@L["Sign in"]</Button>
@@ -19,6 +23,10 @@
         @ListButton(IconName.Favorite, L["Favorite"], ChartListType.Favorite)
     }
 </div>
+@if (Walked != null)
+{
+    <NextChart Way="ChartWay.Next" Song="Walked.Next" OnClick="() => OnWalk.InvokeAsync(1)" data-leaves />
+}
 
 @code {
     [Parameter] public bool IsSignedIn { get; set; }
@@ -32,6 +40,10 @@
     [Parameter] public Song? CameFrom { get; set; }
 
     [Parameter] public EventCallback OnBack { get; set; }
+
+    [Parameter] public WalkedList? Walked { get; set; }
+
+    [Parameter] public EventCallback<int> OnWalk { get; set; }
 
     private RenderFragment ListButton(IconName icon, string words, ChartListType list) =>
         @<IconButton Icon="icon" Label="@words" Kind="Kind.Secondary" Size="LibrarySize.Large" Pressed="@(IsOn(list) ?? false)" OnClick="() => OnTurn.InvokeAsync(list)" />;

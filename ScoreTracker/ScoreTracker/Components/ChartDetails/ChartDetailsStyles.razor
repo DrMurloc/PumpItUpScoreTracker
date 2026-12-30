@@ -19,10 +19,12 @@
     dialog.piu-dialog[data-cd] > .head .page > .piu-icon { width: 1.375rem; height: 1.375rem; margin-inline-start: .0625rem; vertical-align: -.1875rem; color: var(--mix-primary); }
     @@media (hover: hover) { dialog.piu-dialog[data-cd] > .head .page:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
     dialog.piu-dialog[data-cd] > .head .page:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-    dialog.piu-dialog[data-cd] > .head .where { position: relative; display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; margin-bottom: .125rem; padding: 0; border: 0; background: none; font: 600 var(--type-dense)/1.2 var(--font-display); letter-spacing: .01em; text-align: start; color: var(--mix-primary); cursor: pointer; }
-    dialog.piu-dialog[data-cd] > .head .where::after { content: ""; position: absolute; inset: -.75rem -.5rem -.25rem; }
-    dialog.piu-dialog[data-cd] > .head .where > .piu-icon { flex: none; width: 1rem; height: 1rem; }
-    dialog.piu-dialog[data-cd] > .head .where:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
+    dialog.piu-dialog[data-cd] > .head p.where { margin: 0 0 .125rem; font: 600 var(--type-small)/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--mix-ink) 78%, transparent); font-variant-numeric: tabular-nums; }
+    dialog.piu-dialog[data-cd] > .head p.where > b { color: var(--mix-ink); }
+    dialog.piu-dialog[data-cd] > .head button.where { position: relative; display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; margin-bottom: .125rem; padding: 0; border: 0; background: none; font: 600 var(--type-dense)/1.2 var(--font-display); letter-spacing: .01em; text-align: start; color: var(--mix-primary); cursor: pointer; }
+    dialog.piu-dialog[data-cd] > .head button.where::after { content: ""; position: absolute; inset: -.75rem -.5rem -.25rem; }
+    dialog.piu-dialog[data-cd] > .head button.where > .piu-icon { flex: none; width: 1rem; height: 1rem; }
+    dialog.piu-dialog[data-cd] > .head button.where:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
     dialog.piu-dialog[data-cd] > .head > .piu-iconbtn { align-self: start; color: var(--mix-ink); }
 
     .cd-film { margin-inline: calc(var(--in) * -1); background: var(--mix-bg); }
@@ -98,7 +100,8 @@
 
     @@media (max-width: 699.98px) {
         dialog.piu-dialog[data-cd] { grid-template-rows: auto minmax(0, 1fr) auto; }
-        .cd-about[data-waits] { visibility: hidden; }
+        dialog.piu-dialog[data-cd][data-low] > .body { overflow-anchor: none; }
+        dialog.piu-dialog[data-cd]:not([data-low]) .cd-about[data-waits] { visibility: hidden; }
         dialog.piu-dialog[data-cd] > .grab { position: absolute; z-index: 1; inset: .3125rem 0 auto; margin-inline: auto; background: color-mix(in srgb, var(--mix-ink) 46%, transparent); }
         dialog.piu-dialog[data-cd] > .head { padding-block: 1.125rem .5rem; }
         dialog.piu-dialog[data-cd]:not([data-doing]) .cd-about { min-height: calc(min(95dvh, 100dvh - 32px) - 8.4rem); }
@@ -109,6 +112,7 @@
     @@media (min-width: 700px) {
         dialog.piu-dialog[data-cd] { --in: 1.125rem; container-type: size; }
         dialog.piu-dialog[data-cd] > .head { padding-block: .75rem; border-bottom: 1px solid var(--line); }
+        .piu-walk ~ .cd-acts { flex: 0 1 auto; }
         .cd-acts > .piu-btn { flex: none; min-width: 9rem; }
         dialog.piu-dialog[data-cd] > .foot:has(> [data-saves]) { justify-content: center; }
         dialog.piu-dialog[data-cd][data-doing=result] .cd-song { display: none; }
