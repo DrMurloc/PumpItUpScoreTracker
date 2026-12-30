@@ -5,7 +5,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Talks : ComponentBase, IDisposable
+public sealed class Talks : LabPart
 {
     private const int AtOnce = 6;
 
@@ -18,8 +18,6 @@ public sealed class Talks : ComponentBase, IDisposable
         [SampleComments.BayAreaPump.Id] = SampleComments.Reported, [SampleComments.Notes.Id] = SampleComments.YourNotes
     });
 
-    private Timer? _timer;
-    private int _ticks;
     private string _acts = "";
     private Audience _audience = SampleComments.Public;
     private CommentOrder _order = CommentOrder.Newest;
@@ -41,16 +39,9 @@ public sealed class Talks : ComponentBase, IDisposable
         if (FromAReport) (_audience, _cameFor) = (SampleComments.BayAreaPump, SampleComments.HardPads.Id);
     }
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:4rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=acts", Draw.Words(_acts)))));
+        builder.AddContent(0, Draw.Box("div style=height:4rem;overflow:hidden", Draw.All(Drawn, Draw.Box("p id=acts", Draw.Words(_acts)))));
         builder.AddContent(1, Draw.Part<Button>(("id", "come"), ("OnClick", EventCallback.Factory.Create(this, () => _cameFor = _cameFor == null ? SampleComments.HardPads.Id : null)), ("ChildContent", Draw.Words(_cameFor == null ? "Come for it" : "Move on"))));
         builder.AddContent(3, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Odin D23"))));
         builder.AddContent(4, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Flush", true), ("ChildContent", Draw.Part<CommentThread>(
@@ -61,16 +52,10 @@ public sealed class Talks : ComponentBase, IDisposable
 
     private async Task TakeAsync(CommentAct act)
     {
-        await Task.Delay(100);
+        await AnswerAsync();
         _acts += $"{act.Deed} {act.Text.Length}. ";
         if (act.Deed == CommentDeed.Post && ++_tries == 1) throw new RefusedException(SampleComments.Refused);
         _needs &= ~act.Needs;
         _talk.Take(act, _audience);
-    }
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
     }
 }

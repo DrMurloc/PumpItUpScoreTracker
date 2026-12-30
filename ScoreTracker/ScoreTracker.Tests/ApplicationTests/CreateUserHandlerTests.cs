@@ -43,4 +43,17 @@ public sealed class CreateUserHandlerTests
             b => b.Publish(It.Is<UserCreatedEvent>(e => e.UserId == result.Id), It.IsAny<CancellationToken>()),
             Times.Once);
     }
+
+    [Fact]
+    [Trait("Verifies", "SIGNIN-005")]
+    public async Task ANewAccountStartsPrivate()
+    {
+        var users = new Mock<IUserRepository>();
+        var handler = new CreateUserHandler(users.Object, Mock.Of<IBus>());
+
+        var result = await handler.Handle(new CreateUserCommand(Name.From("test-user")), CancellationToken.None);
+
+        users.Verify(u => u.SaveUser(It.Is<User>(saved => !saved.IsPublic), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.False(result.IsPublic);
+    }
 }

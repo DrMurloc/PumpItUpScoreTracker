@@ -4,29 +4,20 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Settles : ComponentBase, IDisposable
+public sealed class Settles : LabPart
 {
     private readonly List<string> _here = ["Odin", "Altale", "MilK", "See"];
     private readonly List<string> _elsewhere = ["Odin", "Altale", "MilK", "See"];
 
-    private Timer? _timer;
-    private int _ticks;
     private int _more;
     private int _beside;
     private int _begun;
     private int _saved;
     private bool _isOver;
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("p id=told style=height:2rem;margin:0;overflow:hidden", Draw.All(Told("ticks", _ticks), Told("more", _more), Told("beside", _beside), Told("begun", _begun), Told("saved", _saved))));
+        builder.AddContent(0, Draw.Box("p id=told style=height:2rem;margin:0;overflow:hidden", Draw.All(Drawn, Told("more", _more), Told("beside", _beside), Told("begun", _begun), Told("saved", _saved))));
         builder.AddContent(1, Draw.Box("div data-settles", Draw.All(
             Rows("here", _here),
             Draw.Box("div style=display:flex", Draw.All(Small("plus", "+", () => _more++), Small("next", "→", () => _beside++))),
@@ -60,10 +51,4 @@ public sealed class Settles : ComponentBase, IDisposable
     };
 
     private RenderFragment Press(string id, string words, Action press) => Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, press)), ("id", id), ("ChildContent", Draw.Words(words)));
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

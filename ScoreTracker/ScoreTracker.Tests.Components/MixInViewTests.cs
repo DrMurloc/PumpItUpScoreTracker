@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using Moq;
 using ScoreTracker.Domain.Models;
@@ -11,6 +13,8 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web;
+using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using Xunit;
@@ -51,11 +55,11 @@ public sealed class MixInViewTests
             _shell).BuildAsync(http);
     }
 
-    private Task<MixEnum> WhatThePageReads()
+    private Task<MixEnum> WhatThePageReads(ShellContext? shell = null)
     {
         return new UiSettingsAccessor(_mediator.Object, _currentUser.Object,
             new ProtectedLocalStorage(Mock.Of<IJSRuntime>(), new EphemeralDataProtectionProvider()),
-            _shell).GetSelectedMix();
+            shell ?? _shell).GetSelectedMix();
     }
 
     [Theory]
@@ -103,6 +107,21 @@ public sealed class MixInViewTests
         SignIn(saved);
 
         Assert.Equal(seen, await WhatThePageReads());
+    }
+
+    [Fact]
+    [Trait("Verifies", "CURMIX-005")]
+    [Trait("Verifies", "CURMIX-007")]
+    public async Task TheLivePageReadsTheMixOfTheBrowserThatItsFirstAnswerWasBuiltOn()
+    {
+        var shell = await LoadAPage("XX");
+        var live = new ShellContext();
+        using var circuit = new Bunit.TestContext();
+        circuit.Services.AddSingleton(live).AddSingleton(Mock.Of<IStringLocalizer<App>>());
+
+        circuit.RenderComponent<ShellMixSeed>(p => p.Add(seed => seed.CurrentMix, shell.CurrentMix));
+
+        Assert.Equal(MixEnum.XX, await WhatThePageReads(live));
     }
 
     [Fact]

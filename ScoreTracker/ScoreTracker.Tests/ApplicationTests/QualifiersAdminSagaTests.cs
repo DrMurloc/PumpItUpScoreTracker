@@ -91,6 +91,21 @@ public sealed class QualifiersAdminSagaTests
 
     [Fact]
     [Trait("Verifies", "QUAL-019")]
+    public async Task SomebodyNotSignedInReadsNothingAndDeletesNothing()
+    {
+        var chart = new ChartBuilder().WithLevel(20).Build();
+        var config = Config(new[] { chart });
+        var harness = Build(config, new[] { Entry(config, "victim", null, (chart.Id, 950000, true)) }, TournamentRole.TournamentOrganizer, loggedIn: false);
+
+        await Assert.ThrowsAsync<UserNotLoggedInException>(() => harness.Saga.Handle(new GetQualifiersAdminQuery(TournamentId), CancellationToken.None));
+        await Assert.ThrowsAsync<UserNotLoggedInException>(() => harness.Saga.Handle(new DeleteQualifierEntryCommand(TournamentId, Name.From("victim")), CancellationToken.None));
+        await Assert.ThrowsAsync<UserNotLoggedInException>(() => harness.Saga.Handle(new DeleteQualifierSubmissionCommand(TournamentId, Name.From("victim"), chart.Id), CancellationToken.None));
+
+        harness.Repository.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public async Task AnAssistantIsNotEnoughToReadTheAdminView()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();

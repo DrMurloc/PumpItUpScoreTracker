@@ -18,8 +18,6 @@ public sealed class E2ESeedData
 
     public static readonly Guid XXMixId = Guid.Parse("20F8CCF8-94B1-418D-B923-C375B042BDA8");
 
-    public static readonly Guid InfinityMixId = Guid.Parse("363B8D21-2DDE-4CE0-A54E-2AEE2B7280A2");
-
     public static readonly Guid Phoenix2MixId = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
     public static readonly Guid RiseMixId = Guid.Parse("8FF3F8AA-3870-4FFB-85F6-97340E091506");
@@ -71,13 +69,6 @@ public sealed class E2ESeedData
     {
         await EnsureMixAsync(XXMixId, "XX", cancellationToken);
         return await SeedChartAsync(XXMixId, songName, level, type, cancellationToken);
-    }
-
-    public async Task<Guid> SeedLegacyChartAsync(Guid mixId, string mixName, string songName, int level,
-        string type, CancellationToken cancellationToken = default)
-    {
-        await EnsureMixAsync(mixId, mixName, cancellationToken);
-        return await SeedChartAsync(mixId, songName, level, type, cancellationToken);
     }
 
     public async Task<Guid> SeedPhoenixChartAsync(string songName, int level, string type,
@@ -148,7 +139,8 @@ public sealed class E2ESeedData
             SongId = songId,
             OriginalMixId = mixId,
             Level = level,
-            Type = type
+            Type = type,
+            PlayerCount = type == "CoOp" ? level : 1
         });
         context.ChartMix.Add(new ChartMixEntity
         {
@@ -221,13 +213,6 @@ public sealed class E2ESeedData
         return OwnerId;
     }
 
-    public async Task SetPublicAsync(Guid userId, bool isPublic, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.User.Where(u => u.Id == userId)
-            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsPublic, isPublic), cancellationToken);
-    }
-
     public async Task SeedToggleAsync(string toggle, string state, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
@@ -251,31 +236,16 @@ public sealed class E2ESeedData
                 """);
     }
 
-    public async Task SeedRecapAsync(Guid userId, string deck, string summary = "{}",
+    public async Task SeedRecapAsync(Guid userId, string deck,
         CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         var workedOutAt = DateTimeOffset.UtcNow;
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {workedOutAt})",
+            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {"{}"}, {deck}, {workedOutAt})",
             cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [scores].[RecapPart] ([Edition], [UserId], [MadeBy], [WorkedOutAt], [IsCompared]) VALUES ({"2026"}, {userId}, {RulesOf2026.MadeBy}, {workedOutAt}, {true})",
-            cancellationToken);
-    }
-
-    public async Task SeedRecapSummaryAsync(Guid userId, string summary, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[Recap] SET [Summary] = {summary} WHERE [Edition] = {"2026"} AND [UserId] = {userId}", cancellationToken);
-    }
-
-    public async Task SeedWhatRecapsShareAsync(string shared, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[RecapEdition] ([Edition], [Shared], [WorkedOutAt]) VALUES ({"2026"}, {shared}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
             cancellationToken);
     }
 
@@ -295,13 +265,6 @@ public sealed class E2ESeedData
     }
 
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
-
-    public async Task ForgetSeenAnnouncementsAsync(Guid userId, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[UserSettings] SET [UiSettings] = {"{}"} WHERE [UserId] = {userId}", cancellationToken);
-    }
 
     public async Task SeedCultureAsync(Guid userId, string culture, CancellationToken cancellationToken = default)
     {
@@ -392,13 +355,6 @@ public sealed class E2ESeedData
         return community;
     }
 
-    public async Task SeedRoleAsync(string community, Guid player, string role, CommunityPermission permissions = CommunityPermission.None)
-    {
-        await using var context = await _factory.CreateDbContextAsync();
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[CommunityMembership] SET [Role] = {role}, [Permissions] = {(int)permissions} WHERE [UserId] = {player} AND [CommunityId] = (SELECT [Id] FROM [scores].[Community] WHERE [Name] = {community})");
-    }
-
     public Task SeedPlaceAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)
     {
         return SeedCommunityAsync(name, "Public", Guid.Empty, members, cancellationToken, isRegional: true);
@@ -466,19 +422,19 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    public async Task SeedDailyStepAsync(Guid chartId, DateTimeOffset expiration, bool isLimbo = false, CancellationToken cancellationToken = default)
+    public async Task SeedDailyStepAsync(Guid chartId, DateTimeOffset expiration, bool isLimbo = false, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[DailyStepChart] ([ChartId], [MixId], [ForDate], [IsLimbo], [ExpirationDate]) VALUES ({chartId}, {PhoenixMixId}, {expiration.AddDays(-1)}, {isLimbo}, {expiration})",
+            $"INSERT INTO [scores].[DailyStepChart] ([ChartId], [MixId], [ForDate], [IsLimbo], [ExpirationDate]) VALUES ({chartId}, {MixIds.For(mix)}, {expiration.AddDays(-1)}, {isLimbo}, {expiration})",
             cancellationToken);
     }
 
-    public async Task SeedDailyEntryAsync(Guid userId, Guid chartId, int score, CancellationToken cancellationToken = default)
+    public async Task SeedDailyEntryAsync(Guid userId, Guid chartId, int score, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[DailyStepEntry] ([UserId], [ChartId], [MixId], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
+            $"INSERT INTO [scores].[DailyStepEntry] ([UserId], [ChartId], [MixId], [Score], [Plate], [IsBroken], [CompetitiveLevel], [Source]) VALUES ({userId}, {chartId}, {MixIds.For(mix)}, {score}, {"FairGame"}, {false}, {18.0}, {0})",
             cancellationToken);
     }
 
@@ -491,15 +447,15 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedNumberAsync(Guid userId, string number, double value, int? count = null, double? onMonday = null,
-        Guid? chartId = null, CancellationToken cancellationToken = default)
+        Guid? chartId = null, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count], [ChartId]) VALUES ({PhoenixMixId}, {number}, {userId}, {value}, {count}, {chartId})",
+            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count], [ChartId]) VALUES ({MixIds.For(mix)}, {number}, {userId}, {value}, {count}, {chartId})",
             cancellationToken);
         if (onMonday is { } figure)
             await context.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO [scores].[LeaderboardMonday] ([MixId], [Board], [UserId], [Value], [Monday]) VALUES ({PhoenixMixId}, {number}, {userId}, {figure}, {new DateOnly(2026, 12, 21)})",
+                $"INSERT INTO [scores].[LeaderboardMonday] ([MixId], [Board], [UserId], [Value], [Monday]) VALUES ({MixIds.For(mix)}, {number}, {userId}, {figure}, {new DateOnly(2026, 12, 21)})",
                 cancellationToken);
     }
 
@@ -622,12 +578,12 @@ public sealed class E2ESeedData
     }
 
     public async Task<string> SeedOfficialSnapshotAsync(Guid chartId, string chartBoardName,
-        DateTimeOffset sealedAt, CancellationToken cancellationToken = default)
+        DateTimeOffset sealedAt, MixEnum mix = MixEnum.Phoenix, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         var snapshot = new OfficialLeaderboardSnapshotEntity
         {
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             StartedAt = sealedAt.AddMinutes(-40),
             CompletedAt = sealedAt,
             Stage = "Sealed",
@@ -637,7 +593,7 @@ public sealed class E2ESeedData
         context.Set<OfficialLeaderboardSnapshotEntity>().Add(snapshot);
         var board = new OfficialLeaderboardEntity
         {
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             LeaderboardType = "Chart",
             Name = chartBoardName,
             ChartId = chartId,
@@ -646,15 +602,15 @@ public sealed class E2ESeedData
         };
         var pumbility = new OfficialLeaderboardEntity
         {
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             LeaderboardType = "Rating",
             Name = "PUMBILITY"
         };
         context.Set<OfficialLeaderboardEntity>().AddRange(board, pumbility);
         var champion = new OfficialPlayerEntity
-            { MixId = PhoenixMixId, Username = "E2ECHAMP", LastSeenAt = sealedAt };
+            { MixId = MixIds.For(mix), Username = "E2ECHAMP", LastSeenAt = sealedAt };
         var runnerUp = new OfficialPlayerEntity
-            { MixId = PhoenixMixId, Username = "E2ERUNNER", LastSeenAt = sealedAt };
+            { MixId = MixIds.For(mix), Username = "E2ERUNNER", LastSeenAt = sealedAt };
         context.Set<OfficialPlayerEntity>().AddRange(champion, runnerUp);
         await context.SaveChangesAsync(cancellationToken);
 
@@ -682,7 +638,7 @@ public sealed class E2ESeedData
         context.Set<OfficialWeeklyHighlightEntity>().Add(new OfficialWeeklyHighlightEntity
         {
             SnapshotId = snapshot.Id,
-            MixId = PhoenixMixId,
+            MixId = MixIds.For(mix),
             Kind = "ChartGradeFirst",
             SortOrder = 1,
             PlayerId = champion.Id,
@@ -700,31 +656,6 @@ public sealed class E2ESeedData
         });
         await context.SaveChangesAsync(cancellationToken);
         return champion.Username;
-    }
-
-    public async Task SeedRestOfOfficialRankingAsync(int rows, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        var held = await context.Set<OfficialLeaderboardPlacementEntity>()
-            .Join(context.Set<OfficialLeaderboardEntity>().Where(b => b.LeaderboardType == "Rating"),
-                p => p.LeaderboardId, b => b.Id, (p, _) => p)
-            .OrderBy(p => p.Place)
-            .ToArrayAsync(cancellationToken);
-        var last = held[^1];
-        var players = Enumerable.Range(held.Length + 1, rows - held.Length)
-            .Select(place => new OfficialPlayerEntity
-                { MixId = PhoenixMixId, Username = $"RANKED#{place}", LastSeenAt = DateTimeOffset.UtcNow })
-            .ToArray();
-        context.Set<OfficialPlayerEntity>().AddRange(players);
-        await context.SaveChangesAsync(cancellationToken);
-
-        context.Set<OfficialLeaderboardPlacementEntity>().AddRange(players.Select((player, below) =>
-            new OfficialLeaderboardPlacementEntity
-            {
-                SnapshotId = last.SnapshotId, LeaderboardId = last.LeaderboardId, PlayerId = player.Id,
-                Place = last.Place + below + 1, Score = last.Score - below - 1
-            }));
-        await context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task SeedTierListEntryAsync(string tierListName, Guid chartId, string category, int order,

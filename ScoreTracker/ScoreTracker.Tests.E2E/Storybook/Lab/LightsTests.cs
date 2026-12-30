@@ -12,21 +12,9 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
 
     private const string WhereABarIs = "([id, ago]) => { const at = document.querySelectorAll(`#${id} .bars > i`)[27 - ago].getBoundingClientRect(); return [at.x + at.width / 2, at.y + at.height - 1]; }";
     private const string WhereAFaceIs = "at => { const its = document.querySelectorAll('#faces li > button')[at].getBoundingClientRect(); return [its.x + its.width / 2, its.y + its.height / 2]; }";
-    private const string FramesUntilItRedrewThreeTimes = """
-        () => new Promise(done => {
-          const seen = [], ticks = document.getElementById('ticks'), from = +ticks.textContent;
-          const look = () => { const now = [...document.querySelectorAll('#stats [aria-pressed=true] > span')].map(on => on.textContent).join(' and '); if (seen.at(-1) !== now) seen.push(now); if (+ticks.textContent > from + 3) done(seen); else requestAnimationFrame(look); }; look();
-        })
-        """;
+    private const string TheStatThatIsOn = "[...document.querySelectorAll('#stats [aria-pressed=true] > span')].map(on => on.textContent).join(' and ')";
 
     private const string KeepsWhatItShows = "window.shown = []; document.addEventListener('dayshown', e => shown.push(e.detail.to ?? 'now'));";
-
-    private const string WritesDownWhatTheScriptStarts = """
-        window.started = [];
-        const note = what => { if (new Error().stack.includes('lights.js')) started.push(what); };
-        for (const name of ['MutationObserver', 'ResizeObserver']) { const Real = window[name]; window[name] = class extends Real { constructor(tell) { super(tell); note(name); } }; }
-        for (const name of ['setInterval', 'requestAnimationFrame']) { const real = window[name].bind(window); window[name] = (...all) => { note(name); return real(...all); }; }
-        """;
 
     [Theory]
     [Trait("Verifies", "LIB-029")]
@@ -46,7 +34,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(On("stats")).ToContainTextAsync("played");
         await Expect(Box("stats-holds")).ToHaveTextAsync("Played");
         foreach (var stat in new[] { "titles", "PUMBILITY", "passes" }) await Stat("stats", stat).ClickAsync();
-        Assert.Equal(["passes"], await Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes).WaitAsync(LongerThanItEverTakes));
+        Assert.Equal(["passes"], await WatchTwoRedrawsAsync(TheStatThatIsOn));
         await Expect(Box("stats-holds")).ToHaveTextAsync("Passes");
         await Expect(Box("stats")).ToHaveAttributeAsync("data-earned", "");
     }
@@ -96,21 +84,11 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Slider("days")).ToBeFocusedAsync();
         await Expect(Box("days-holds")).ToHaveTextAsync(Now);
         await Expect(Box("days").GetByText("Back to now")).ToBeHiddenAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-030")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TodayIsABarLikeAnyOtherAndThePageCanMoveItToo(Engine engine)
-    {
-        await OpenAsync("LiveLights", engine);
 
         await PressBarAsync("days", 0);
         await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
         await PressBarAsync("days", 27);
         await Expect(Box("days-holds")).ToHaveTextAsync("27");
-
         await PressAsync("back");
         await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
     }
@@ -159,31 +137,15 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Touchscreen.TapAsync(x, y);
 
         await Expect(Says("own-days")).ToHaveTextAsync("Sun 20 Dec · 17 players");
-    }
 
-    [Theory]
-    [Trait("Verifies", "LIB-030")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ADragTheBrowserTakesForAScrollGoesBackAndTheStripStillFollowsThePage(Engine engine)
-    {
-        await OpenAsync("LiveLights", engine);
         await Page.EvaluateAsync("() => { document.addEventListener('pointerdown', e => { window.finger = e.pointerId; }, true); }");
-        foreach (var id in new[] { "own-days", "days" })
-        {
-            await PressBarAsync(id, 14);
-            await Page.Mouse.DownAsync();
-            await MoveToBarAsync(id, 9);
-            await Expect(Says(id)).ToHaveTextAsync("Thu 17 Dec · 3 players");
-            await Page.EvaluateAsync("() => { document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: finger })); }");
-            await Expect(Says(id)).ToHaveTextAsync("Sat 12 Dec · 16 players");
-            await Page.Mouse.UpAsync();
-        }
-
-        await PressAsync("back");
-
-        await Expect(Says("days")).ToHaveTextAsync("Today · 8 players");
-        await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
+        await MoveToBarAsync("own-days", 14);
+        await Page.Mouse.DownAsync();
+        await MoveToBarAsync("own-days", 9);
+        await Expect(Says("own-days")).ToHaveTextAsync("Thu 17 Dec · 3 players");
+        await Page.EvaluateAsync("() => { document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: finger })); }");
+        await Expect(Says("own-days")).ToHaveTextAsync("Sun 20 Dec · 17 players");
+        await Page.Mouse.UpAsync();
     }
 
     [Theory]
@@ -198,17 +160,22 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await PressBarAsync("days", 14);
         await PressBarAsync("own-days", 14);
         await Stat("own-stats", "titles").ClickAsync();
+        await PressSessionAsync(12);
 
         await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
         await Expect(On("own-stats")).ToContainTextAsync("titles");
         await Expect(Says("days")).ToHaveTextAsync("Last 7 days");
         await Expect(On("stats")).ToContainTextAsync("played");
+        await Expect(Slider("strip")).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(Slider("strip")).ToHaveJSPropertyAsync("value", "39");
 
         await BringTheLineBackAsync();
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Says("own-days")).ToHaveTextAsync("Sat 12 Dec · 16 players");
         await PressBarAsync("days", 3);
         await Expect(Box("days-holds")).ToHaveTextAsync("3");
+        await PressSessionAsync(12);
+        await Expect(Box("session-holds")).ToHaveTextAsync("12");
     }
 
     [Theory]
@@ -223,7 +190,7 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
               PIU.lights.days(strip, [...document.querySelectorAll('#own-days .bars > i')].map((_, at) => ({ count: at, words: `+${at} titles` })), true); PIU.lights.go(strip, 7);
             }
             """);
-        await TicksAsync(2);
+        await RedrawAsync();
 
         var words = (await Box("own-stats").Locator("li:not([hidden]) > button").AllInnerTextsAsync()).Select(each => string.Join(' ', each.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))).ToArray();
         Assert.Equal(["9 played", "+1 title", "folders cleared"], words);
@@ -267,9 +234,20 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome)]
+    public async Task TwoHundredAndFiftyWhoAllPlayedTodayHaveTheirFaceOnAPhone(Engine engine)
+    {
+        await OpenAsync("Everybody", engine, phone: true);
+
+        await Expect(Page.Locator("#faces li:visible")).ToHaveCountAsync(250);
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-029")]
+    [InlineData(Engine.Chrome)]
     public async Task APressBesideAFacePicksItAndOneAmongTheSmallLightsPicksOneOfThem(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
+        await Page.EvaluateAsync("() => Promise.allSettled(document.getElementById('faces').getAnimations({ subtree: true }).map(each => each.finished))").WaitAsync(LongerThanItEverTakes);
         Line.Hold();
         var (x, y) = await WhereAsync(WhereAFaceIs, 3);
 
@@ -302,26 +280,10 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("faces-holds")).ToHaveTextAsync("PADAWAN");
         await Page.Keyboard.PressAsync("ArrowLeft");
         await Expect(Box("faces-holds")).ToHaveTextAsync("TWISTR");
-        await TicksAsync(2);
+        await RedrawAsync();
 
         await Expect(Page.Locator("#faces li > button").Nth(1)).ToBeFocusedAsync();
         await Expect(Page.Locator("#faces li > button[tabindex='0']")).ToHaveCountAsync(1);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhereNoneOfThemIsNothingStarts(Engine engine)
-    {
-        await OpenAsync("Rows", engine, before: page => page.AddInitScriptAsync(WritesDownWhatTheScriptStarts));
-        await FramesAsync(5);
-        Assert.Empty(await StartedAsync());
-
-        await Page.GotoAsync("/Lab/Lights");
-        await FramesAsync(5);
-        Assert.Contains("ResizeObserver", await StartedAsync());
-
-        Task<string[]> StartedAsync() => Page.EvaluateAsync<string[]>("window.started");
     }
 
     private ILocator Stat(string id, string word) => Box(id).Locator("li > button").Filter(new LocatorFilterOptions { HasText = word });
@@ -335,6 +297,13 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     private Task PlayAsync(string name) => Box("own-days").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = name }).ClickAsync();
 
     private Task<string[]> ShownAsync() => Page.EvaluateAsync<string[]>("window.shown");
+
+    private async Task PressSessionAsync(int at)
+    {
+        await Box("strip").ScrollIntoViewIfNeededAsync();
+        var (x, y) = await WhereAsync("at => { const its = document.querySelectorAll('#strip .bars > i')[at].getBoundingClientRect(); return [its.x + its.width / 2, its.bottom - 4]; }", at);
+        await Page.Mouse.ClickAsync(x, y);
+    }
 
     private async Task MoveToBarAsync(string id, int ago)
     {

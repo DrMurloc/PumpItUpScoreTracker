@@ -7,6 +7,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -22,7 +23,9 @@ using ScoreTracker.Web.Components.Leaderboards;
 using ScoreTracker.Web.Pages.Leaderboards;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.HomeDashboard;
+using ScoreTracker.Web.Services.Theming;
 using Xunit;
+using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
@@ -99,6 +102,20 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     }
 
     private static string[] Cells(IElement row) => Texts(row.Children.Skip(2).Take(row.Children.Length - 3));
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [Trait("Verifies", "PAGE-002")]
+    public void TheAnswerBringsTheMixsOwnColorsWithIt(MixEnum mix)
+    {
+        Services.GetRequiredService<ShellContext>().ThemeMix = mix;
+
+        var cut = Open(Board(LeaderboardKind.Pumbility, 60), mix);
+
+        Assert.Equal(RenderComponent<MudThemeProvider>(p => p.Add(t => t.Theme, MixThemes.ThemeFor(mix))).Markup, cut.FindComponent<MudThemeProvider>().Markup);
+        Assert.Contains("--mud-palette-primary:", cut.Markup);
+    }
 
     [Theory]
     [InlineData(1, "1 player so far")]
@@ -302,6 +319,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         Assert.Equal(new[] { "#", "Player", "SSS / SS / S / A", "Net Score", "" }, Texts(cut.Find(".olb-grid-head").Children));
         Assert.Equal(new[] { "4 / 1,001 / 2 / 1,585", "12,345,678" }, Cells(cut.Find(".olb-grid-row")));
         Assert.Equal(row.Player.Id.ToString(), cut.Find("[data-open-row]").GetAttribute("data-open-row"));
+        cut.HasWhatItsScriptLooksFor(".olb-grid-row [data-open-row]", "script[src*='js/open-rows.js']");
     }
 
     [Theory]

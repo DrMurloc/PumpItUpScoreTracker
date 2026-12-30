@@ -5,28 +5,19 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Picks : ComponentBase, IDisposable
+public sealed class Picks : LabPart
 {
     private static readonly Choice<string>[] Rules = [new("off", "Nothing glows"), new("percent", "Top {0} %"), new("places", "Top {0} places")];
 
     private readonly Dictionary<string, int?> _numbers = new() { ["percent"] = 10, ["places"] = 3 };
 
     private HashSet<SignInWay> _connected = [SignInWay.Discord, SignInWay.Google];
-    private Timer? _timer;
-    private int _ticks;
     private string? _plate = "Fair Game";
     private string _rule = "off";
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:6rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("p id=plate-holds", Draw.Words(_plate ?? "none")),
+        builder.AddContent(0, Draw.Box("div style=height:6rem;overflow:hidden", Draw.All(Drawn, Draw.Box("p id=plate-holds", Draw.Words(_plate ?? "none")),
             Draw.Box("p id=rule-holds", Draw.Words($"{_rule}, {_numbers["percent"]} %, {_numbers["places"]} places")))));
         builder.AddContent(1, Draw.Box("div id=plates style=padding:.5rem", Draw.Part<PicturePick>(("Label", "Plate"), ("Art", ArtKind.Plate), ("Mix", (MixEnum?)MixEnum.Phoenix2), ("Value", _plate),
             ("IsOff", (string plate) => plate == "Extreme Game"), ("ValueChanged", EventCallback.Factory.Create<string?>(this, plate => _plate = plate)))));
@@ -38,10 +29,4 @@ public sealed class Picks : ComponentBase, IDisposable
     }
 
     private RenderFragment Box(string rule) => Draw.Part<NumberField<int>>(("Label", rule), ("Inline", true), ("Min", (int?)1), ("Max", (int?)50), ("Value", _numbers.GetValueOrDefault(rule)), ("ValueChanged", EventCallback.Factory.Create<int?>(this, number => _numbers[rule] = number)));
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

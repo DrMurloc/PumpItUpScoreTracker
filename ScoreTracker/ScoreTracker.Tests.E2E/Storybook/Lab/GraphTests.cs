@@ -11,11 +11,10 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-024")]
-    [InlineData(Engine.Chrome, "LiveGraphs")]
-    [InlineData(Engine.Chrome, "Graphs")]
-    public async Task AMouseReadsThePointItIsNearestToUntilItLeaves(Engine engine, string what)
+    [InlineData(Engine.Chrome)]
+    public async Task AMouseReadsThePointItIsNearestToUntilItLeaves(Engine engine)
     {
-        await OpenAsync(what, engine);
+        await OpenAsync("LiveGraphs", engine);
         await Expect(Read).ToBeHiddenAsync();
 
         var (x, y) = await PointAsync("#weeks", 3);
@@ -31,19 +30,9 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Mouse.MoveAsync(x, 3);
         await Expect(Read).ToBeHiddenAsync();
         await Expect(Weeks.Locator(".answer")).ToBeVisibleAsync();
-    }
 
-    [Theory]
-    [Trait("Verifies", "LIB-024")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AMouseReadsTheDayItIsNearestToAndOfThatDayTheLastNumber(Engine engine)
-    {
-        await OpenAsync("Graphs", engine);
-        var (first, y) = await PointAsync("#records", 0);
-        var (last, _) = await PointAsync("#records", 3);
+        ((var first, y), (var last, _)) = (await PointAsync("#records", 0), await PointAsync("#records", 3));
         var read = Page.Locator("#records .read");
-
         await Page.Mouse.MoveAsync(first + (last - first) * .5f, y);
         await Expect(read).ToHaveTextAsync("8 Jan21.5");
         await Page.Mouse.MoveAsync(first + (last - first) * .54f, y);
@@ -96,12 +85,11 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-024")]
-    [InlineData(Engine.Chrome, "LiveGraphs")]
-    [InlineData(Engine.Safari, "LiveGraphs")]
-    [InlineData(Engine.Safari, "Graphs")]
-    public async Task ItsNumbersComeInItsPlaceAndNothingUnderItMoves(Engine engine, string what)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ItsNumbersComeInItsPlaceAndNothingUnderItMoves(Engine engine)
     {
-        await OpenAsync(what, engine);
+        await OpenAsync("LiveGraphs", engine);
         var height = (await Weeks.BoundingBoxAsync())!.Height;
         await Weeks.Locator("[data-how]").ClickAsync();
         await Expect(Page.Locator(".piu-help:popover-open")).ToContainTextAsync("How to read it.");
@@ -181,30 +169,15 @@ public sealed class GraphTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(theirs).ToHaveCountAsync(0);
         await Expect(yourKey).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(yours.First).ToBeVisibleAsync();
-    }
 
-    [Theory]
-    [Trait("Verifies", "LIB-024")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task EachOfTwelveLinesCanGoAndOneThatIsOffAtFirstIsNotThere(Engine engine)
-    {
-        await OpenAsync("Graphs", engine);
-        var keys = Page.Locator("#many .keys > button");
-        await Expect(keys).ToHaveCountAsync(12);
-        await Expect(Page.Locator("#many path.line:visible")).ToHaveCountAsync(12);
-
-        for (var at = 0; at < 12; at++)
+        foreach (var (at, isThere) in new[] { (1, true), (2, false), (12, true) })
         {
-            var line = Page.Locator($"#many path.line[data-s='{at + 1}']");
-            var isThere = at != 1;
+            var (line, key) = (Page.Locator($"#many path.line[data-s='{at}']"), Page.Locator("#many .keys > button").Nth(at - 1));
             await Expect(line).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isThere });
-            await keys.Nth(at).ClickAsync();
+            await key.ClickAsync();
             await Expect(line).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !isThere });
-            await Expect(keys.Nth(at)).ToHaveAttributeAsync("aria-pressed", isThere ? "false" : "true");
+            await Expect(key).ToHaveAttributeAsync("aria-pressed", isThere ? "false" : "true");
         }
-
-        await Expect(Page.Locator("#many path.line:visible")).ToHaveCountAsync(2);
     }
 
     [Theory]

@@ -263,6 +263,8 @@ public sealed class DirectoryInsideTests : ToolPageTestBase
         Assert.Equal((Discord, "_blank", "noopener", "primary", null), (button.GetAttribute("href"), button.GetAttribute("target"), button.GetAttribute("rel"), button.GetAttribute("data-kind"), Why(page)));
         Assert.Equal("DrMurloc looks at every tool before it’s listed. This opens Discord and puts yours in the review queue.", Texts(page, ".tp-fact > p")[^1]);
 
+        page.HasWhatItsScriptLooksFor(".tp-asks > a[target=_blank]");
+
         await button.ClickAsync(new MouseEventArgs());
 
         Assert.Equal(new[] { new RequestToolListingCommand(Id) }, _sent);

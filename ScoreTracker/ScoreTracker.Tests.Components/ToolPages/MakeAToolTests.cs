@@ -17,11 +17,13 @@ public sealed class MakeAToolTests : ToolPageTestBase
 {
     private readonly List<CreateToolCommand> _sent = new();
     private Func<Task<Guid>> _answer = () => Task.FromResult(Id);
+    private CancellationToken _stops;
 
     public MakeAToolTests()
     {
-        Mediator.Setup(m => m.Send(It.IsAny<CreateToolCommand>(), It.IsAny<CancellationToken>())).Returns((IRequest<Guid> asked, CancellationToken _) =>
+        Mediator.Setup(m => m.Send(It.IsAny<CreateToolCommand>(), It.IsAny<CancellationToken>())).Returns((IRequest<Guid> asked, CancellationToken stops) =>
         {
+            _stops = stops;
             _sent.Add((CreateToolCommand)asked);
             return _answer();
         });
@@ -188,6 +190,24 @@ public sealed class MakeAToolTests : ToolPageTestBase
 
         Assert.Single(_sent);
         Assert.Equal($"{Address}/api?new", At);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CONSOLE-005")]
+    [Trait("Verifies", "CONSOLE-008")]
+    public async Task WhoLeavesWhileItIsMadeDoesNotStopItHalfway()
+    {
+        var making = new TaskCompletionSource<Guid>();
+        _answer = () => making.Task;
+        var page = await AtItsNameAsync();
+        await TypeAsync(page, "Name", "Pad Pal");
+        var create = CreateAsync(page);
+
+        DisposeComponents();
+
+        Assert.False(_stops.IsCancellationRequested);
+        making.SetResult(Id);
+        await create;
     }
 
     [Fact]

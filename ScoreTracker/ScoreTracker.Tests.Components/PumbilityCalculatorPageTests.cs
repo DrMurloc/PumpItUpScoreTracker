@@ -72,6 +72,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     {
         var page = RenderPhoenix2();
 
+        page.HasWhatItsScriptLooksFor("[data-pc-page] button[data-pc-type-button='Double']");
         var blocks = page.FindAll("[data-pc-type]");
         Assert.Equal(new[] { "Single", "Double", "Single", "Double" }, blocks.Select(b => b.GetAttribute("data-pc-type")));
         Assert.All(blocks.Where(b => b.GetAttribute("data-pc-type") == "Single"), b => Assert.False(b.HasAttribute("hidden")));

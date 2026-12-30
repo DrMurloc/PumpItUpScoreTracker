@@ -27,28 +27,14 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
 
         await Expect(Question).ToContainTextAsync("Ban Haneul from Bay Area Pump?");
         await Expect(Question.Locator("[data-no]")).ToBeFocusedAsync();
-        await HalfASecondPassesAsync();
-        await Expect(Box("banned")).ToHaveTextAsync("");
-        await Yes.ClickAsync();
-        await Expect(Box("banned")).ToHaveTextAsync("Haneul");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-012")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ASlowDoublePressLeavesTheQuestionOpenAndNobodyIsBanned(Engine engine)
-    {
-        await OpenWithItsClockStoppedAsync(engine);
-        await Ban("Haneul").ClickAsync();
-        await Expect(Yes).ToContainTextAsync("Ban Haneul");
-
         await Page.EvaluateAsync("window.passed += 450");
         await Yes.ClickAsync();
-        await TicksAsync(1);
-
+        await RedrawAsync();
         await Expect(Question).ToContainTextAsync("Ban Haneul from Bay Area Pump?");
         await Expect(Box("banned")).ToHaveTextAsync("");
+        await HalfASecondPassesAsync();
+        await Yes.ClickAsync();
+        await Expect(Box("banned")).ToHaveTextAsync("Haneul");
     }
 
     [Theory]
@@ -185,15 +171,16 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
     [InlineData(Engine.Chrome)]
     public async Task AnAnswerTheServerCarriedOutWhileTheLineWasDownCountsOnceItIsBack(Engine engine)
     {
-        var moment = Guid.NewGuid().ToString();
-        await OpenWithItsClockStoppedAsync(engine, moment: moment);
+        await OpenWithItsClockStoppedAsync(engine);
+        Server.Waits();
         await Ban("Haneul").ClickAsync();
         await HalfASecondPassesAsync();
         await Yes.ClickAsync();
         await Expect(Box("begun")).ToHaveTextAsync("1");
 
         await LoseTheLineAsync();
-        await Moment.Of(moment).LetItComeAsync();
+        Server.Answers();
+        await Server.RedrawAsync();
         await BringTheLineBackAsync();
 
         await Expect(Box("banned")).ToHaveTextAsync("Haneul");
@@ -203,8 +190,8 @@ public sealed class QuestionTests(StorybookFixture storybook) : LabTest(storyboo
 
     private ILocator Ban(string member) => Button($"Ban {member}").First;
 
-    private Task OpenWithItsClockStoppedAsync(Engine engine, bool phone = false, string? moment = null) =>
-        OpenAsync(moment == null ? "LiveAnswers" : $"LiveAnswers?moment={moment}", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
+    private Task OpenWithItsClockStoppedAsync(Engine engine, bool phone = false) =>
+        OpenAsync("LiveAnswers", engine, phone, page => page.AddInitScriptAsync(ItsClockStandsStill));
 
     private Task HalfASecondPassesAsync() => Page.EvaluateAsync("window.passed += 500");
 }

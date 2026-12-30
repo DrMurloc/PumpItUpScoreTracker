@@ -18,6 +18,7 @@ using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Tests.ArchitectureTests;
 using ScoreTracker.Web.Components.Account;
 using ScoreTracker.Web.Components.Account.Settings;
 using ScoreTracker.Web.Pages;
@@ -302,12 +303,19 @@ public sealed class AccountPageTests : AccountTestBase
         Assert.Equal(("", "/UploadPhoenixScores"), (card.QuerySelector(".ac-from p")!.TextContent.Trim(), card.QuerySelector(".ac-from > a")!.GetAttribute("href")));
         Assert.Empty(OpenRows(page));
 
-        var change = page.Find(".ac-cover");
+        var change = page.Find("#account-page [data-opens=name]");
         Assert.Equal(("Change your name, picture and country", "Change"), (change.GetAttribute("aria-label"), change.TextContent.Trim()));
         await change.ClickAsync(new MouseEventArgs());
 
         Assert.Equal(new[] { "name" }, OpenRows(page));
         Assert.Contains("/Account?open=name", Assert.Single(Script.Invocations["show"]).Arguments[0]!.ToString());
+    }
+
+    [Fact]
+    [Trait("Verifies", "PAGE-006")]
+    public void TheSitesReconnectCardIsNoPopoverSoAnOpenSheetCanTakeItIn()
+    {
+        Assert.Contains("""<div id="components-reconnect-modal" data-nosnippet aria-live="assertive">""", SourceTree.ReadAllText("ScoreTracker/ScoreTracker/App.razor"));
     }
 
     [Fact]

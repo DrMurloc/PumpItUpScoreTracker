@@ -39,6 +39,8 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
         Assert.Equal("Every light is a player. Sign in to find yours.", page.Find(".piu-askbar p").TextContent);
         Assert.Equal("/Login?returnUrl=%2FCommunities", page.Find(".piu-askbar a").GetAttribute("href"));
         foreach (var part in new[] { "[data-cm-lede]", ".piu-statpicks", ".piu-lightmap", ".piu-daybars", "[data-cm-tick]", ".cm-row" }) Assert.Single(page.FindAll(part));
+        page.HasWhatItsScriptLooksFor("[data-cm] [data-cm-map].piu-lightmap", "[data-cm-stats] [data-cm-covers]", "[data-cm-stats] [data-cm-rank=world]", "[data-cm-now] [data-cm-tick]", "[data-cm-days]", "[data-cm-aloud]");
+        Assert.Contains("./js/community-map.js", JSInterop.Invocations["import"].Select(script => script.Arguments[0]));
         Assert.Empty(page.FindAll("[data-cm-make], .cm-mine"));
         Assert.All(page.FindAll("[data-cm-card]"), card => Assert.Empty(Buttons(card)));
         Assert.DoesNotContain("Join", page.Find(".cm-row").TextContent);
@@ -330,6 +332,7 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
 
         Assert.Equal(["Late Crew 1 member", "Example Crew #5of 76", "United States #10of 157", "Washington #1of 4", "Oregon Guest"], Yours(page));
         Assert.Equal("/Community/Leaderboard?CommunityName=Example+Crew", page.FindAll("a.cm-mine")[1].GetAttribute("href"));
+        page.HasWhatItsScriptLooksFor("a.cm-mine > canvas[data-cm-disc]", "a.cm-mine .note [data-cm-lit-of]");
         Assert.Equal("Washington", page.Find(".piu-lightmap").GetAttribute("data-you"));
         Assert.Equal([true, true, true, true, false], page.FindAll(".cm-mine canvas").Select(disc => disc.HasAttribute("data-you")));
     }

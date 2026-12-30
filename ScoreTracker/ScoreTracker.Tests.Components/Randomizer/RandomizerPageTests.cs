@@ -185,6 +185,29 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
     [Fact]
     [Trait("Verifies", "RAND-004")]
+    public async Task OpenedAgainWhileASaveIsUnderWayThePageWaitsForItAndShowsEveryCard()
+    {
+        SignIn();
+        Kept = AKept(MixEnum.Phoenix2, "level = S20", "Song 20 1 S20", "Song 20 2 S20", "Song 20 3 S20");
+        var page = Page();
+        var mayEnd = new TaskCompletionSource();
+        SavesMayEnd = mayEnd.Task;
+        for (var i = 0; i < 3; i++) await page.Find(".rz-more button").ClickAsync(new MouseEventArgs());
+        var dealt = CardsOn(page);
+        Assert.Equal(6, dealt.Length);
+        DisposeComponents();
+
+        var again = RenderComponent<RandomizerPage>();
+        Assert.Empty(again.FindAll(".rz-line"));
+        mayEnd.SetResult();
+        again.WaitForElement(".rz-line");
+
+        Assert.Equal(dealt, CardsOn(again));
+        Assert.Equal("Draw 6", DrawSays(again));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RAND-004")]
     public async Task ASaveThatFailedIsTriedAgainWithWhatLiesThereByNow()
     {
         SignIn();

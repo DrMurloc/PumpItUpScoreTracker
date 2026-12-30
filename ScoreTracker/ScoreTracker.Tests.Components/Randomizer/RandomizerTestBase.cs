@@ -45,7 +45,11 @@ public abstract class RandomizerTestBase : ComponentTestBase
             Charts.With($"Song {level} {i} S{level}", $"Tune {level} {i} D{level}");
         On(MixEnum.Phoenix2);
         Mediator.Setup(m => m.Send(It.IsAny<KeepDrawCommand>(), It.IsAny<CancellationToken>()))
-            .Returns((IRequest<DrawDto> asked, CancellationToken _) => Task.FromResult(Keep((KeepDrawCommand)asked)));
+            .Returns(async (IRequest<DrawDto> asked, CancellationToken _) =>
+            {
+                await SavesMayEnd;
+                return Keep((KeepDrawCommand)asked);
+            });
         Mediator.Setup(m => m.Send(It.IsAny<GetActiveDrawQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => Kept);
         Mediator.Setup(m => m.Send(It.IsAny<MarkCardsCommand>(), It.IsAny<CancellationToken>()))
             .Returns((IRequest<bool> asked, CancellationToken _) => Task.FromResult(Mark((MarkCardsCommand)asked)));
@@ -76,6 +80,8 @@ public abstract class RandomizerTestBase : ComponentTestBase
     }
 
     protected bool SavesFail { get; set; }
+
+    protected Task SavesMayEnd { get; set; } = Task.CompletedTask;
 
     private DrawDto Keep(KeepDrawCommand asked)
     {

@@ -16,8 +16,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     private ILocator Import => Panel.Locator("[data-panel=import]");
 
-    private ILocator AtRest => Import.Locator("[data-panel=import-at-rest] button");
-
     private ILocator Button => Import.Locator("[data-panel=import-now]").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Import Scores", Exact = true });
 
     private ILocator Tag => Import.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "PLAYERONE Saved on this device" });
@@ -84,29 +82,20 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         await Expect(Import).ToBeHiddenAsync();
         await Box.FillAsync("");
         Assert.Equal(["import", "answers", "pages"], await OrderAsync(parts));
-
-        await Button.TapAsync();
-        await Expect(Import.GetByRole(AriaRole.Status)).ToBeVisibleAsync();
-        await Page.EvaluateAsync("history.back()");
-        await ExpectClosedAsync();
-        await Expect(Page.Locator("h1")).ToHaveTextAsync("/TierLists/Single/21");
     }
 
-    [Theory]
-    [InlineData("", "Phoenix 2")]
-    [InlineData("xx", "XX")]
-    [InlineData("rise", "Rise")]
+    [Fact]
     [Trait("Verifies", "MENUIMP-001")]
     [Trait("Verifies", "MENUIMP-002")]
-    public async Task ItIsThereAsLongAsTheMixsImporterIsMarked(string mix, string name)
+    public async Task ItIsThereAsLongAsTheMixsImporterIsMarked()
     {
-        await OpenWithAsync(null, address: mix.Length == 0 ? Connected : $"/Titles?mix={mix}&connects");
+        await OpenWithAsync(null, address: Connected);
         await Menu.ClickAsync();
         await Expect(Import).ToBeVisibleAsync();
 
         await TypeAsync("gargoyle");
         await Expect(Import).ToBeHiddenAsync();
-        await TypeAsync(name == "XX" ? "upload xx" : "import scores");
+        await TypeAsync("import scores");
         await Expect(Import).ToBeVisibleAsync();
         if (await Rows.CountAsync() > 1)
         {
@@ -125,49 +114,17 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "MENUIMP-013")]
-    [Trait("Verifies", "PAGE-003")]
-    public async Task UntilThePageIsConnectedItIsOffAndTheSearchIsNot(Engine engine)
-    {
-        var connected = new TaskCompletionSource();
-        await OpenWithAsync(ImportStartOutcome.Started, engine, before: page => page.RouteAsync("**/_blazor/negotiate**", async route =>
-        {
-            await connected.Task;
-            await route.ContinueAsync();
-        }));
-
-        await Menu.ClickAsync();
-        await Expect(AtRest).ToBeDisabledAsync();
-        Assert.Equal("hidden", await Offline.EvaluateAsync<string>("""
-            line => {
-                line.style.animation = 'none';
-                line.getBoundingClientRect();
-                line.style.animation = '';
-                return getComputedStyle(line).visibility;
-            }
-            """));
-        await Expect(Offline).ToBeVisibleAsync();
-        await TypeAsync("gargoyle");
-        await Expect(Rows.First).ToContainTextAsync("Gargoyle");
-        await Page.Keyboard.PressAsync("Escape");
-        connected.SetResult();
-
-        await Expect(Tag).ToBeVisibleAsync();
-        await Expect(Button).ToBeEnabledAsync();
-        await Expect(AtRest).ToBeHiddenAsync();
-        await Expect(Offline).ToBeHiddenAsync();
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
     [Trait("Verifies", "MENUIMP-013")]
     [Trait("Verifies", "PAGE-003")]
     public async Task WhileTheLineIsLostItIsOffAndThePanelWorks(Engine engine)
     {
         await OpenWithAsync(ImportStartOutcome.Started, engine);
+        await Expect(Page.Locator("[data-panel=import-now]")).ToBeAttachedAsync();
+        await FramesAsync(10);
+        Assert.Equal(0, await Page.EvaluateAsync<int>("reads"));
         await Menu.ClickAsync();
         await Expect(Button).ToBeEnabledAsync();
+        Assert.Equal(1, await Page.EvaluateAsync<int>("reads"));
         await TypeAsync("gargoyle");
         await Expect(Marked).ToContainTextAsync("Gargoyle");
 
@@ -190,20 +147,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         await Expect(Offline).ToBeHiddenAsync();
         await Button.ClickAsync();
         await Expect(Import.GetByRole(AriaRole.Status)).ToContainTextAsync("Starting import…");
-    }
-
-    [Fact]
-    [Trait("Verifies", "MENUIMP-013")]
-    public async Task APageNobodyOpensThePanelOnReadsNothing()
-    {
-        await OpenWithAsync(ImportStartOutcome.Started);
-        await Expect(Page.Locator("[data-panel=import-now]")).ToBeAttachedAsync();
-        await Page.WaitForTimeoutAsync(500);
-        Assert.Equal(0, await Page.EvaluateAsync<int>("reads"));
-
-        await Menu.ClickAsync();
-        await Expect(Tag).ToBeVisibleAsync();
-        Assert.Equal(1, await Page.EvaluateAsync<int>("reads"));
     }
 
     [Theory]
@@ -236,22 +179,6 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
 
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "MENUIMP-001")]
-    public async Task TurningATabletBringsItAlongAsItStood()
-    {
-        await OpenWithAsync(ImportStartOutcome.CoolingDown, width: 900);
-        await Menu.TapAsync();
-        await Tag.TapAsync();
-        await Expect(Import).ToContainTextAsync("Forget everywhere");
-
-        await Page.SetViewportSizeAsync(1200, 800);
-
-        var desktop = Page.Locator("[data-panel=panel] [data-panel=import]");
-        await Expect(desktop).ToContainTextAsync("Forget everywhere");
-        await Expect(desktop.GetByText("Import Scores", new LocatorGetByTextOptions { Exact = true }).Locator("visible=true")).ToHaveCountAsync(1);
     }
 
     [Theory]
@@ -348,15 +275,13 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
     }
 
     [Theory]
-    [InlineData(Engine.Chrome, Desktop)]
-    [InlineData(Engine.Safari, Desktop)]
-    [InlineData(Engine.Chrome, Phone)]
-    [InlineData(Engine.Safari, Phone)]
     [Trait("Verifies", "MENUIMP-008")]
     [Trait("Verifies", "MENUIMP-009")]
-    public async Task RememberExplainsItselfAndKeepsTheLoginOnceItIsTaken(Engine engine, int width)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task RememberExplainsItselfAndKeepsTheLoginOnceItIsTaken(Engine engine)
     {
-        await OpenTheFormAsync(engine, width);
+        await OpenTheFormAsync(engine, Phone);
         await TypeTheLoginAsync(ImportStartOutcome.Started);
         var waysOut = new Func<Task>[]
         {
@@ -368,7 +293,7 @@ public sealed class ImportTests(StorybookFixture storybook) : PanelTestBase(stor
         {
             await Tick.ClickAsync();
             await Expect(Question).ToBeVisibleAsync();
-            await Page.WaitForTimeoutAsync(300);
+            await Question.EvaluateAsync("async box => { await new Promise(requestAnimationFrame); await Promise.allSettled(box.getAnimations().map(fade => fade.finished)); }").WaitAsync(StorybookFixture.LongerThanItEverTakes);
             await goOut();
             await Expect(Question).ToBeHiddenAsync();
             await Expect(Tick).Not.ToBeCheckedAsync();

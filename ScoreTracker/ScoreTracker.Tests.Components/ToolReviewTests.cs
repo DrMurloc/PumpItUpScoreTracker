@@ -338,6 +338,7 @@ public sealed class ToolReviewTests : ComponentTestBase
         Assert.Equal(["Listed 675 players", "Turned down 1 player", "Awaiting review 1,113 players", "Site only Not listed", "Not listed 0 players"], page.FindAll(".piu-lineboard .end").Select(Words));
         Assert.Equal(["No source published", "No Discord linked, so it takes nobody · No source published"], page.FindAll(".piu-lineboard .words > .note").Select(Words));
         Assert.All(_tools, tool => Assert.Equal($"/Developers/{tool.Id}", Pressable(Row(page, tool.Name), "Manage").GetAttribute("href")));
+        page.HasWhatItsScriptLooksFor("#tool-review .piu-listrow[id] a[href^='/Developers/']");
     }
 
     [Fact]

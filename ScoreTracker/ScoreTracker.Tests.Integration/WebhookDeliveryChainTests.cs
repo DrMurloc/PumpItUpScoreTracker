@@ -97,19 +97,23 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         };
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "DELIVERY-002")]
-    public async Task ADeliveryReachesTheMakerAndTheQueueRecordsIt()
+    [Trait("Verifies", "HOOKS-015")]
+    [InlineData(false, "\"test\":false")]
+    [InlineData(true, "\"test\":true")]
+    public async Task ADeliveryReachesTheMakerAndSaysWhetherItIsATestAndTheQueueRecordsIt(bool isTest, string says)
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
             .RespondWith(Response.Create().WithStatusCode(200));
         var tool = await GivenAConnectedTool();
 
-        await Dispatcher().Dispatch(tool, Player(), null, OneChange(), false, false,
+        await Dispatcher().Dispatch(tool, Player(), null, OneChange(), false, isTest,
             CancellationToken.None);
 
         var sent = _maker.LogEntries.Single().RequestMessage;
         Assert.Equal("s3cret", sent.Headers!["X-Planner-Token"].Single());
+        Assert.Contains(says, sent.Body);
         Assert.Contains("MURLOC#1", sent.Body);
         Assert.Contains("999231", sent.Body);
 

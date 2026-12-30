@@ -108,8 +108,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
         var cut = Render(query);
 
         var sent = Assert.Single(Nav.History);
-        Assert.Equal("/Leaderboards/Rankings", sent.Uri);
-        Assert.True(sent.Options.ForceLoad);
+        Assert.Equal(("/Leaderboards/Rankings", true, true), (sent.Uri, sent.Options.ForceLoad, sent.Options.ReplaceHistoryEntry));
         Assert.Empty(cut.FindAll(".olb-grid-row"));
         _mediator.VerifyNoOtherCalls();
     }

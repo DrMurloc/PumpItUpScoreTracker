@@ -59,6 +59,8 @@ public sealed class LiveDrawTests : RandomizerTestBase
         Assert.Equal(["Song 20 1 (protected)", "Song 20 2", "Song 20 3", "Song 20 4 (vetoed)", "Song 20 5", "Song 20 6", "Tune 21 1"], InPlay(page));
         Assert.Empty(page.FindAll(".rz-modes, .piu-dock, .rz-out, .piu-chips"));
         Assert.Equal("tile", page.Find(".rz-field > li").GetAttribute("data-look"));
+        Assert.Single(JSInterop.Invocations["play"]);
+        page.HasWhatItsScriptLooksFor(".rz-watch[data-rz-screen] .rz-live", ".rz-watch .rz-play > .rz-field");
     }
 
     [Fact]

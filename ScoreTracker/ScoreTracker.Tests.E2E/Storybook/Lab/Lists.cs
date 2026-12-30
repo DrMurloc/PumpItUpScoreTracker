@@ -4,28 +4,21 @@ using ScoreTracker.Components;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Lists : ComponentBase, IDisposable
+public sealed class Lists : LabPart
 {
     private const string AtFirst = "PUMBILITY down";
-
-    private static readonly TimeSpan TakesLong = TimeSpan.FromMilliseconds(700);
 
     private static readonly Choice<string>[] Orders = [new("PUMBILITY", "PUMBILITY"), new("Level", "Level") { Down = "hardest first", Up = "easiest first" }, new("Played", "Play order") { Up = "first to last" }];
 
     private static readonly (string Name, string Words, string? Value, int Charts)[] All = [("level", "Level", "S22", 9), ("passed", "Not passed", null, 7), ("artist", "Artist", "USAO", 5)];
 
-    private readonly Dictionary<string, HashSet<string>> _on = new() { ["taken"] = Every(), ["refused"] = Every(), ["slow"] = Every() };
-    private readonly Dictionary<string, SortBy> _sorts = new() { ["taken"] = Read(AtFirst), ["refused"] = Read(AtFirst), ["slow"] = Read(AtFirst) };
+    private readonly Dictionary<string, HashSet<string>> _on = new() { ["taken"] = Every(), ["refused"] = Every() };
+    private readonly Dictionary<string, SortBy> _sorts = new() { ["taken"] = Read(AtFirst), ["refused"] = Read(AtFirst) };
 
     private DateOnly? _day = new(2026, 10, 1);
     private int? _speed = 180;
     private string _name = "gargo";
     private string? _artist = "NIMGO";
-    private Timer? _timer;
-    private int _ticks;
-
-    [Inject]
-    private NavigationManager Site { get; set; } = null!;
 
     [SupplyParameterFromQuery]
     public string? Sort { get; set; }
@@ -33,22 +26,10 @@ public sealed class Lists : ComponentBase, IDisposable
     [SupplyParameterFromQuery]
     public string? On { get; set; }
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All([Draw.Box("b id=ticks", Draw.Words(RendererInfo.IsInteractive ? _ticks : "plain")), .. _on.Keys.Select(name => Draw.Box($"p id={name}-holds style=margin:0", Draw.Words(Holds(name))))])));
+        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All([Drawn, .. _on.Keys.Select(name => Draw.Box($"p id={name}-holds style=margin:0", Draw.Words(Holds(name))))])));
         builder.AddContent(1, Draw.Box("div id=refused style=padding:.5rem", Bar("refused", (_, _) => Task.CompletedTask)));
-        builder.AddContent(2, Draw.Box("div id=slow style=padding:.5rem", Bar("slow", async (on, sort) =>
-        {
-            await Task.Delay(TakesLong);
-            (_on["slow"], _sorts["slow"]) = (on, sort);
-        })));
         builder.AddContent(3, Draw.Box("div id=links style=padding:.5rem", Links));
         builder.AddContent(7, Draw.Box("div id=typed style=padding:.5rem", Draw.Part<ListBar>(("CountWords", "7 charts"), ("Filters", Typed.Where(field => field.IsOn).Select(field => new AppliedFilter(field.Name) { Off = EventCallback.Factory.Create(this, field.Off) }).ToArray()),
             ("ChildContent", Draw.Part<FilterPanel>(("CountWords", "Show 7 charts"), ("MoreFields", Draw.All(Typed.Select(field => field.Box).ToArray())))))));
@@ -111,10 +92,4 @@ public sealed class Lists : ComponentBase, IDisposable
     private static SortBy Read(string written) => new(written.Split(' ', '-')[0], written.EndsWith("down", StringComparison.Ordinal));
 
     private string With(string name, string value) => new Uri(Site.GetUriWithQueryParameter(name, value)).PathAndQuery;
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

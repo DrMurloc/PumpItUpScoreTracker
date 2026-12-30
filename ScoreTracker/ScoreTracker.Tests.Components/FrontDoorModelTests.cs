@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -93,6 +95,26 @@ public sealed class FrontDoorModelTests
         };
         await page.OnGetAsync(CancellationToken.None);
         return page;
+    }
+
+    [Theory]
+    [Trait("Verifies", "WELCOME-001")]
+    [Trait("Verifies", "SIGNIN-008")]
+    [InlineData("", "/")]
+    [InlineData("?returnUrl=%2FPlayer%2FMe%2FRecap", "/Player/Me/Recap")]
+    [InlineData("?returnUrl=https%3A%2F%2Felsewhere.example%2F", "/")]
+    public async Task SomebodySignedInIsLedOnToWhereTheyWereGoingOrHome(string asked, string leadsTo)
+    {
+        var page = new FrontDoorModel(_mediator.Object, Options.Create(new DevAuthConfiguration()), new MemoryCache(new MemoryCacheOptions()), Mock.Of<IDateTimeOffsetAccessor>(),
+            new DifficultyGlow(_hardmode.Object, Mock.Of<IUiSettingsAccessor>(), Mock.Of<ICurrentUserAccessor>()))
+        {
+            PageContext = new PageContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity("Cookies")), Request = { Path = "/Login", QueryString = new QueryString(asked) } } }
+        };
+
+        var answer = await page.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(leadsTo, Assert.IsType<LocalRedirectResult>(answer).Url);
+        _mediator.VerifyNoOtherCalls();
     }
 
     [Fact]
