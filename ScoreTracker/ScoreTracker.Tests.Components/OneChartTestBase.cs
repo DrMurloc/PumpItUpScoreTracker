@@ -25,6 +25,7 @@ using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Services;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
+using PeerStanding = ScoreTracker.Domain.Models.PeerStanding;
 
 namespace ScoreTracker.Tests.Components;
 
@@ -38,6 +39,7 @@ public abstract class OneChartTestBase : ComponentTestBase
     {
         Toggles.Set(FeatureToggle.ChartDetails, FeatureState.Live);
         Services.AddScoped<ChartOpening>();
+        Services.AddScoped<ChartStats>();
         Users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<User>());
         Services.AddSingleton(Users.Object);
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
@@ -51,6 +53,11 @@ public abstract class OneChartTestBase : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetLimboChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync((IReadOnlySet<Guid>)new HashSet<Guid>());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartCommentMarksQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartVerdictQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartIdentityQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, ChartIdentityRecord>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetSimilarChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartStepAnalysesQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, ChartStepAnalysisRecord>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Guid, PeerStanding>());
         this.RenderInteractive();
     }
 
@@ -86,6 +93,23 @@ public abstract class OneChartTestBase : ComponentTestBase
             p.Add(d => d.Chart, chart ?? NineteenFifty).Add(d => d.Mix, mix).Add(d => d.Visible, true);
             more?.Invoke(p);
         });
+
+    protected IRenderedComponent<ChartDetailsDialog> OpenOn(ChartDetailsDialog.DetailsTab tab, Chart? chart = null, MixEnum mix = MixEnum.Phoenix2, Action<ComponentParameterCollectionBuilder<ChartDetailsDialog>>? more = null) =>
+        Open(chart, mix, p =>
+        {
+            p.Add(d => d.InitialTab, tab);
+            more?.Invoke(p);
+        });
+
+    protected void AreAlike(params (Chart Chart, double Score)[] matches) => AreAlike(NineteenFifty, matches);
+
+    protected void AreAlike(Chart to, params (Chart Chart, double Score)[] matches)
+    {
+        Mediator.Setup(m => m.Send(It.Is<GetSimilarChartsQuery>(q => q.ChartId == to.Id), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(matches.Select(match => new ChartSimilarityRecord(match.Chart.Id, match.Score, .8, .8, [new("bracket", .5), new("drill", .08), new("run", .3), new("jump", .2), new("jack", .16)])).ToArray());
+        var ids = matches.Select(match => match.Chart.Id).ToHashSet();
+        Mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.ChartIds != null && q.ChartIds.Any() && ids.IsSupersetOf(q.ChartIds)), It.IsAny<CancellationToken>())).ReturnsAsync(matches.Select(match => match.Chart).ToArray());
+    }
 
     protected static string Plain(IElement element) => string.Join(' ', element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 

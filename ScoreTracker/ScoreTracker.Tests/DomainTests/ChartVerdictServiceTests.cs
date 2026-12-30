@@ -412,6 +412,17 @@ public sealed class ChartVerdictServiceTests
         Assert.Equal(71 / 115.0, rate.PassRate, 1e-9);
     }
 
+    [Theory]
+    [Trait("Verifies", "CSTATS-019")]
+    [InlineData(MixEnum.Phoenix2, PhoenixLetterGrade.SSPlus)]
+    [InlineData(MixEnum.Rise, PhoenixLetterGrade.SS)]
+    public void ThePassesAreCountedByTheGradeTheyEarnOnTheMix(MixEnum mix, PhoenixLetterGrade grade)
+    {
+        var population = ChartVerdictService.ComputeFacets(Inputs(currentMix: mix) with { PassingScores = [985_000, 989_000, 962_000] }).OfType<PopulationVerdict>().Single();
+
+        Assert.Equal((2, 3), (population.PassesByGrade[grade], population.PassesByGrade.Values.Sum()));
+    }
+
     [Fact]
     [Trait("Verifies", "CSTATS-013")]
     public void FacetsArriveInSalienceOrder()

@@ -112,6 +112,7 @@ public sealed class ChartVerdictHandlerTests
         var population = facets.OfType<PopulationVerdict>().Single();
         Assert.Equal(3, population.ScoresTracked);
         Assert.Equal(2 / 3.0, population.PassRate, 1e-9);
+        Assert.Equal(2, population.PassesByGrade.Values.Sum());
     }
 
     [Fact]

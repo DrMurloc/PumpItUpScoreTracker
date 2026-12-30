@@ -220,13 +220,14 @@ public sealed class OneChartTests : OneChartTestBase
     [Trait("Verifies", "DETAILS-007")]
     [Trait("Verifies", "DETAILS-008")]
     [Trait("Verifies", "STEPS-001")]
-    [InlineData(true, true, "Scores|Comments|Steps")]
-    [InlineData(false, true, "Scores|Comments|Steps")]
-    [InlineData(false, false, "Scores|Comments")]
+    [InlineData(true, true, "Scores|Comments|Steps|Stats|History")]
+    [InlineData(false, true, "Scores|Comments|Steps|Stats")]
+    [InlineData(false, false, "Scores|Comments|Stats")]
     public void ItOffersTheTabsItHasAndNoOther(bool isSignedIn, bool hasSteps, string tabs)
     {
         if (isSignedIn) TheirBestIs(Best(984_156));
         if (hasSteps) Mediator.Setup(m => m.Send(It.IsAny<GetSongLineQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(AFewBars);
+        Mediator.Setup(m => m.Send(It.IsAny<HasPlayedChartQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         Assert.Equal(tabs.Split('|'), Open().FindAll("[role=tab]").Select(Plain));
     }
@@ -288,7 +289,7 @@ public sealed class OneChartTests : OneChartTestBase
     [Trait("Verifies", "DETAILS-010")]
     [Trait("Verifies", "DETAILS-011")]
     [InlineData(null, "Steps")]
-    [InlineData(ChartDetailsDialog.DetailsTab.Stats, null)]
+    [InlineData(ChartDetailsDialog.DetailsTab.History, null)]
     public void ATabThisChartDoesNotOfferGivesWayToScoresAndIsRememberedAsItWas(ChartDetailsDialog.DetailsTab? asked, string? remembered)
     {
         SignIn();
