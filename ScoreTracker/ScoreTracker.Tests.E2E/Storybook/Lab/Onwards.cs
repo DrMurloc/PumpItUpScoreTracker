@@ -29,7 +29,7 @@ public sealed class Onwards : ComponentBase, IDisposable
         builder.AddContent(0, Draw.Box("b id=ticks", Draw.Words(_ticks)));
         builder.AddContent(1, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Odin D23"))));
         builder.AddContent(2, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"),
-            ("ChildContent", Draw.All(Went, Draw.Part<Tabs>(("Label", "Odin D23"), ("Items", new[] { new TabItem("Comments", "comments"), new TabItem("Steps", "steps") }), ("ChildContent", (RenderFragment<string>)Inside)))),
+            ("ChildContent", Draw.All(Went, Draw.Html("""<a id="player" href="/Lab/Rows">PLAYERTWO</a> <a id="beside" href="/Lab/Rows" target="_blank">Beside</a> <a id="file" href="data:text/plain,x" download="x.txt">File</a> <a id="here" href="#">Here</a>"""), Draw.Part<Tabs>(("Label", "Odin D23"), ("Items", new[] { new TabItem("Comments", "comments"), new TabItem("Steps", "steps") }), ("ChildContent", (RenderFragment<string>)Inside)))),
             ("Foot", Draw.All(Leads("next", "", () => _went += "next. "), Leads("cancel", ".answers", () => _went += "cancel. "), Draw.Part<Button>(("id", "thread"), ("OnClick", EventCallback.Factory.Create(this, GoToTheThreadAsync)), ("ChildContent", Draw.Words("Another thread")))))));
     }
 

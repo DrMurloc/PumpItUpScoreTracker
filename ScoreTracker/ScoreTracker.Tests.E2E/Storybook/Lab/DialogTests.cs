@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -155,6 +156,45 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
             await ExpectFocusAsync("Keep editing");
             await Expect(Page.Locator("#chart > .foot > .ask")).ToContainTextAsync("Discard this comment?");
         }
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALinkThatLeavesThePageAsksForHalfWrittenWordsAndOneThatLosesNothingDoesNot(Engine engine)
+    {
+        await OpenAsync("LiveOnwards", engine);
+        await OpenDialogAsync("chart");
+        await Box("player").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/Lab/Rows$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+
+        await Page.GotoAsync("/Lab/LiveOnwards");
+        await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
+        await Page.EvaluateAsync("""
+            window.passed = [];
+            document.addEventListener('click', e => { const link = e.target.closest('a'); if (link && (link.id !== 'player' || e.ctrlKey)) { e.preventDefault(); passed.push(link.id); } });
+            """);
+        await OpenDialogAsync("chart");
+        var comment = Page.Locator("#comment textarea");
+        await comment.ClickAsync();
+        await Page.Keyboard.TypeAsync("half a comment");
+
+        foreach (var id in new[] { "beside", "file", "here" }) await Box(id).ClickAsync();
+        await Box("player").ClickAsync(new LocatorClickOptions { Modifiers = [KeyboardModifier.Control] });
+        Assert.Equal(["beside", "file", "here", "player"], await Page.EvaluateAsync<string[]>("passed"));
+        await Expect(Page.Locator("#chart > .foot > .ask")).ToBeHiddenAsync();
+
+        await Box("player").ClickAsync();
+        await ExpectFocusAsync("Keep editing");
+        await Button("Keep editing").ClickAsync();
+        await Expect(comment).ToBeFocusedAsync();
+        await Expect(comment).ToHaveValueAsync("half a comment");
+
+        await Box("player").ClickAsync();
+        await ExpectFocusAsync("Keep editing");
+        await Button("Discard").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/Lab/Rows$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
     [Theory]

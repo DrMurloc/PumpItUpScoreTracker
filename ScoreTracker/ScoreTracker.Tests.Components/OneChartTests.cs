@@ -259,7 +259,6 @@ public sealed class OneChartTests : OneChartTestBase
         var dialog = Open();
 
         Assert.Equal((closes, "Discard this comment?"), (dialog.FindComponent<Dialog>().Instance.Closes, dialog.FindComponent<Dialog>().Instance.Ask));
-        Assert.True(dialog.Find(".titles a").HasAttribute("data-leaves"));
         Assert.True(dialog.Find("[data-panel=Leaderboard]").HasAttribute("data-only-looks"));
     }
 

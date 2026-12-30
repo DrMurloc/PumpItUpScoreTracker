@@ -60,7 +60,7 @@
     public bool AtSide { get; set; }
 
     [Parameter]
-    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`. With `AskFirst` a button or a link in it with `data-leaves` asks too, before it does what it does: Next, or a form’s Cancel. Name the part it takes away, `data-leaves=\".the-form\"`, and only words in there count. A script asks the same with `PIU.stays(element, part)`, where the page puts something else in the dialog by itself, and hears whether the reader stays with their words.")]
+    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`. With `AskFirst` a link in it that leaves the page asks too, and so does a button with `data-leaves`, before it does what it does: Next, or a form’s Cancel. Name the part it takes away, `data-leaves=\".the-form\"`, and only words in there count. A script asks the same with `PIU.stays(element, part)`, where the page puts something else in the dialog by itself, and hears whether the reader stays with their words.")]
     public CloseRule Closes { get; set; }
 
     [Parameter]

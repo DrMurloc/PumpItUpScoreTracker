@@ -1,6 +1,6 @@
 (() => {
   const root = document.documentElement, phone = matchMedia('(max-width: 699.98px)');
-  const DIALOG = 'dialog.piu-dialog', ASKS = `${DIALOG}[data-asks-first]`, LOCKED = '[data-only]', FIELD = ':is(input:not([type=hidden]), textarea, select)';
+  const DIALOG = 'dialog.piu-dialog', ASKS = `${DIALOG}[data-asks-first]`, LOCKED = '[data-only]', ONWARD = 'a[href]:not([target], [download], [href^="#"]), [data-leaves]', FIELD = ':is(input:not([type=hidden]), textarea, select)';
   const FLOAT = '.piu-float[popover]', SHEET = `${FLOAT}[data-sheet]`, ROW = ':scope > [role^=menuitem]';
   const all = (what, within = document) => [...within.querySelectorAll(what)], part = (box, name) => box.querySelector(`:scope > ${name}`);
   const openDialogs = () => all(`${DIALOG}:modal`), openDialog = () => openDialogs().at(-1), openFloats = () => all(`${FLOAT}:popover-open`);
@@ -133,7 +133,7 @@
     const at = e.target; if (!at.closest) return; const d = at.closest(DIALOG);
     if (only && e.detail || at.closest('.piu-menu > [aria-disabled=true]:not([data-waits])')) { only = false; stop(e); return; }
     if (d && at.closest('[command=close]') && unsaved(d)) { ask(d); stop(e); return; }
-    const on = d && PIU.isPlain(e) ? at.closest('[data-leaves]') : null;
+    const on = d && PIU.isPlain(e) ? at.closest(ONWARD) : null;
     if (on && lost(d, on.dataset.leaves).length > 0) { stop(e); leaves(d, on.dataset.leaves).then(isStaying => { if (isStaying) return; on.focus({ preventScroll: true }); on.click(); }); return; }
     if (at === began && beside(at, e)) leave(at);
     if (d?.matches('[data-asking]')) { if (at.closest('[data-discard]')) discard(d); else if (at.closest('[data-keep], .body')) goOn(d); }
