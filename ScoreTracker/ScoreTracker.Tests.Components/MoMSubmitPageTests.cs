@@ -168,7 +168,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MOMREC-009")]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task TheNightThatIsPickedInTheDialogGoesIntoTheDraftAndThePageShowsIt()
     {
         var night = new DateTimeOffset(2026, 7, 12, 20, 0, 0, TimeSpan.Zero);

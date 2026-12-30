@@ -1,12 +1,15 @@
+using System.Reflection;
 using Bunit;
 using MediatR;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Moq;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components.CommunityTools.Wires.ToolPages;
+using ScoreTracker.Web.Controllers;
 using ScoreTracker.Web.Pages.CommunityTools;
 using ScoreTracker.Web.Services.ToolCode;
 using Xunit;
@@ -90,6 +93,8 @@ public sealed class CodeInsideTests : ToolPageTestBase
         Assert.Equal(new[] { "Download the guide", "Download the schema" }, files.Select(file => file.TextContent.Trim()));
         Assert.Equal(new[] { $"{Address}/guide?in=typescript", "/swagger/v1/swagger.json" }, files.Select(file => file.GetAttribute("href")));
         Assert.Equal(new[] { "", "piu-scores-openapi.json" }, files.Select(file => file.GetAttribute("download")));
+        Assert.Equal($"{Address}/guide".Replace(Id.ToString(), "{toolId:guid}"),
+            typeof(ToolGuideController).GetMethod(nameof(ToolGuideController.Guide))!.GetCustomAttributes<HttpMethodAttribute>().Single().Template);
     }
 
     [Theory]

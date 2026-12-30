@@ -217,6 +217,23 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "TOURN-004")]
+    [Trait("Verifies", "TOURN-006")]
+    public async Task ARoleGivenOrTakenShowsAtOnceWhereTheRolesWereReadBefore()
+    {
+        var (tournament, player) = (Guid.NewGuid(), Guid.NewGuid());
+        var site = BuildRepository();
+        async Task<TournamentRole[]> RolesAsync() => (await site.Handle(new GetTournamentRolesQuery(tournament), CancellationToken.None)).Select(role => role.Role).ToArray();
+        Assert.Empty(await RolesAsync());
+
+        await site.SetRole(tournament, player, TournamentRole.Assistant, CancellationToken.None);
+        Assert.Equal([TournamentRole.Assistant], await RolesAsync());
+
+        await site.RevokeRole(tournament, player, CancellationToken.None);
+        Assert.Empty(await RolesAsync());
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOURN-004")]
     public async Task RevokeRoleRemovesTheRoleEntry()
     {
         var tournamentId = Guid.NewGuid();
