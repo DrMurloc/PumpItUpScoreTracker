@@ -1,5 +1,20 @@
+@if (CameFrom is { } song)
+{
+    <button type="button" class="where" data-leaves @onclick="OnBack"><Icon Name="IconName.Back" /><span>@BackTo(song)</span></button>
+}
 <h2 class="piu-h2" tabindex="-1"><a class="page" href="@Chart.CanonicalPath()"><span translate="no">@Chart.Song.Name</span><Icon Name="IconName.Next" /><span class="piu-hide">, @L["Open its page"]</span></a></h2>
 
 @code {
     [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] public Song? CameFrom { get; set; }
+
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private RenderFragment BackTo(Song song)
+    {
+        string name = song.Name, words = L["Back to {0}", name];
+        var at = words.IndexOf(name, StringComparison.Ordinal);
+        return @<text>@words[..at]<span translate="no">@name</span>@words[(at + name.Length)..]</text>;
+    }
 }

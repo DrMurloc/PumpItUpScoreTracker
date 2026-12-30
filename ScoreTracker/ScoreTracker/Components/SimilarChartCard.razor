@@ -94,9 +94,7 @@
         </text>;
 
     internal IReadOnlyList<(string Label, string Value)> Reasons =>
-        Record.SharedBadges
-            .Where(b => b.Coverage >= MinimumReasonCoverage)
-            .Take(MaximumReasons)
+        Record.BadgesToName
             .Select(b => (L[BadgeLabels.DisplayName(b.Badge)].ToString(),
                 $"{(int)Math.Round(b.Coverage * 100)}%"))
             .ToArray();
@@ -118,7 +116,4 @@
     }
 
     private static string Percent(double fraction) => $"{(int)Math.Round(fraction * 100)}%";
-
-    internal const double MinimumReasonCoverage = 0.15;
-    internal const int MaximumReasons = 3;
 }

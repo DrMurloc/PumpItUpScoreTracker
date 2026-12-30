@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components;
 
@@ -16,67 +17,107 @@ public static class IdentityChips
         return identity.Chips.Select(chip => ToChip(chip, showCoverage, localizer)).ToArray();
     }
 
+    public static IReadOnlyList<Skill> ToSkills(ChartIdentityRecord? identity, TierListCategory? band,
+        IStringLocalizer localizer)
+    {
+        var skills = (identity?.Chips ?? Array.Empty<IdentityChipRecord>())
+            .Where(chip => band == null || chip.Kind != IdentityChipKind.Speed)
+            .Select(chip => ToSkill(chip, localizer))
+            .ToList();
+        if (band is not { } speed) return skills;
+        var isClaim = SpeedBandLabels.IsClaim(speed);
+        skills.Insert(isClaim ? 0 : skills.Count,
+            new Skill(localizer[SpeedBandLabels.KeyOf(speed)].Value, SkillKind.None) { Core = isClaim });
+        return skills;
+    }
+
+    private static Skill ToSkill(IdentityChipRecord chip, IStringLocalizer localizer)
+    {
+        var isCore = chip.Tier == IdentityTier.Identity;
+        return new Skill(NameOf(chip, localizer), KindOf(FamilyOf(chip)))
+        {
+            Core = isCore,
+            Rare = chip.Kind == IdentityChipKind.Unique,
+            Amount = MetricOf(chip, !isCore) is { } metric and not "0%" ? metric : null,
+            Parts = PartsOf(chip).Select(part => new SkillPart(localizer[part.DisplayName].Value, KindOf(part.Family)))
+                .ToArray()
+        };
+    }
+
+    public static SkillKind KindOf(BadgeCategory? family)
+    {
+        return family switch
+        {
+            BadgeCategory.Brackets => SkillKind.Brackets,
+            BadgeCategory.Twists => SkillKind.Twists,
+            BadgeCategory.StaminaAndRuns => SkillKind.StaminaAndRuns,
+            BadgeCategory.Tech => SkillKind.Tech,
+            BadgeCategory.DoublesTech => SkillKind.DoublesTech,
+            _ => SkillKind.None
+        };
+    }
+
     private static TierListChartCard.CardSkillChip ToChip(IdentityChipRecord chip, bool showCoverage,
         IStringLocalizer localizer)
     {
-        var identity = chip.Tier == IdentityTier.Identity;
-        switch (chip.Kind)
+        var name = NameOf(chip, localizer);
+        return new TierListChartCard.CardSkillChip(
+            chip.Kind == IdentityChipKind.Unique ? $"✦ {name}" : name,
+            ClassFor(chip),
+            MetricOf(chip, showCoverage),
+            chip.Tier == IdentityTier.Identity,
+            chip.Kind == IdentityChipKind.HardSection
+                ? PartsOf(chip).Select(b => new TierListChartCard.CardSkillChipPart(
+                    localizer[b.DisplayName].Value, BadgeCategoryClasses.For(b.Family))).ToArray()
+                : null);
+    }
+
+    private static string NameOf(IdentityChipRecord chip, IStringLocalizer localizer)
+    {
+        return chip.Kind switch
         {
-            case IdentityChipKind.Spike:
-                return new TierListChartCard.CardSkillChip(
-                    localizer["Difficulty Spike"].Value, "chip-spike",
-                    chip.Detail == null ? null : Signed(chip.Detail.Value), identity);
+            IdentityChipKind.Spike => localizer["Difficulty Spike"],
+            IdentityChipKind.HardSection => localizer["Hardest {0}s:", Seconds(chip.Detail)],
+            IdentityChipKind.LongestRun => localizer["Longest run: {0}s", Seconds(chip.Detail)],
+            _ => localizer[chip.DisplayName]
+        };
+    }
 
-            case IdentityChipKind.HardSection:
-                return new TierListChartCard.CardSkillChip(
-                    localizer["Hardest {0}s:", Seconds(chip.Detail)].Value, "chip-section", null, identity,
-                    (chip.Badges ?? Array.Empty<IdentityChipBadge>())
-                    .Select(b => new TierListChartCard.CardSkillChipPart(
-                        localizer[b.DisplayName].Value, BadgeCategoryClasses.For(b.Family)))
-                    .ToArray());
+    private static BadgeCategory? FamilyOf(IdentityChipRecord chip)
+    {
+        return chip.Kind switch
+        {
+            IdentityChipKind.Spike or IdentityChipKind.HardSection or IdentityChipKind.Speed => null,
+            IdentityChipKind.LongestRun => BadgeCategory.StaminaAndRuns,
+            IdentityChipKind.Width => BadgeCategory.DoublesTech,
+            IdentityChipKind.Twist => chip.Badge == IdentityClaimKeys.TwistHeavy
+                ? BadgeCategory.Twists
+                : BadgeCategory.StaminaAndRuns,
+            IdentityChipKind.Holds => chip.Badge == IdentityClaimKeys.HoldHeavy
+                ? BadgeCategory.Tech
+                : BadgeCategory.StaminaAndRuns,
+            _ => chip.Family
+        };
+    }
 
-            case IdentityChipKind.LongestRun:
-                return new TierListChartCard.CardSkillChip(
-                    localizer["Longest run: {0}s", Seconds(chip.Detail)].Value,
-                    BadgeCategoryClasses.For(BadgeCategory.StaminaAndRuns), null, identity);
+    private static string? MetricOf(IdentityChipRecord chip, bool showCoverage)
+    {
+        return chip.Detail is not { } detail
+            ? null
+            : chip.Kind switch
+            {
+                IdentityChipKind.Spike => Signed(detail),
+                IdentityChipKind.Unique or IdentityChipKind.Core or IdentityChipKind.Fallback when showCoverage =>
+                    Percent(detail),
+                _ => null
+            };
+    }
 
-            case IdentityChipKind.Width:
-                return new TierListChartCard.CardSkillChip(
-                    localizer[chip.DisplayName].Value,
-                    BadgeCategoryClasses.For(BadgeCategory.DoublesTech), null, identity);
-
-            case IdentityChipKind.Speed:
-                return new TierListChartCard.CardSkillChip(
-                    localizer[chip.DisplayName].Value,
-                    chip.Badge == IdentityClaimKeys.VeryFast ? "chip-speed-fast" : "chip-speed-slow",
-                    null, identity);
-
-            case IdentityChipKind.Twist:
-                return new TierListChartCard.CardSkillChip(
-                    localizer[chip.DisplayName].Value,
-                    BadgeCategoryClasses.For(chip.Badge == IdentityClaimKeys.TwistHeavy
-                        ? BadgeCategory.Twists
-                        : BadgeCategory.StaminaAndRuns),
-                    null, identity);
-
-            case IdentityChipKind.Holds:
-                return new TierListChartCard.CardSkillChip(
-                    localizer[chip.DisplayName].Value,
-                    BadgeCategoryClasses.For(chip.Badge == IdentityClaimKeys.HoldHeavy
-                        ? BadgeCategory.Tech
-                        : BadgeCategory.StaminaAndRuns),
-                    null, identity);
-
-            case IdentityChipKind.Unique:
-                return new TierListChartCard.CardSkillChip(
-                    $"✦ {localizer[chip.DisplayName].Value}", ClassFor(chip),
-                    showCoverage && chip.Detail != null ? Percent(chip.Detail.Value) : null, identity);
-
-            default:
-                return new TierListChartCard.CardSkillChip(
-                    localizer[chip.DisplayName].Value, ClassFor(chip),
-                    showCoverage && chip.Detail != null ? Percent(chip.Detail.Value) : null, identity);
-        }
+    private static IReadOnlyList<IdentityChipBadge> PartsOf(IdentityChipRecord chip)
+    {
+        return chip.Kind == IdentityChipKind.HardSection && chip.Badges != null
+            ? chip.Badges
+            : Array.Empty<IdentityChipBadge>();
     }
 
     public static IReadOnlyList<TierListChartCard.CardSkillChip> WithSpeedBand(
@@ -109,9 +150,12 @@ public static class IdentityChips
 
     private static string ClassFor(IdentityChipRecord chip)
     {
-        var family = BadgeCategoryClasses.For(chip.Family);
+        var family = BadgeCategoryClasses.For(FamilyOf(chip));
         var kind = chip.Kind switch
         {
+            IdentityChipKind.Spike => "chip-spike",
+            IdentityChipKind.HardSection => "chip-section",
+            IdentityChipKind.Speed => chip.Badge == IdentityClaimKeys.VeryFast ? "chip-speed-fast" : "chip-speed-slow",
             IdentityChipKind.Unique => "chip-unique",
             IdentityChipKind.Fallback => "chip-fallback",
             _ => string.Empty

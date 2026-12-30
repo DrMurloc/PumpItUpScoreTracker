@@ -13,7 +13,7 @@
         }
         else if (Points is { } points)
         {
-            <OwnScore Chart="Opened.Chart" Score="EntryOf(points)" Mix="Opened.Mix" Size="LibrarySize.Large" ShowPlace="true" Standing="_inTheBox" Colors="Colors.Colors" Plain="@(Opened.AmongOthers.HasFailed && _standing == null)" OnOpenBoard="OpenAsync" />
+            <OwnScore Chart="Opened.Chart" Score="ScoreEntries.Of(points)" Mix="Opened.Mix" Size="LibrarySize.Large" ShowPlace="true" Standing="_inTheBox" Colors="Colors.Colors" Plain="@(Opened.AmongOthers.HasFailed && _standing == null)" OnOpenBoard="OpenAsync" />
         }
         else if (Opened.Best.IsOnItsWay)
         {
@@ -98,13 +98,6 @@
         _standing = Opened.AmongOthers.IsHere ? Opened.AmongOthers.Value!.Standing ?? (IsBroken ? Opened.AmongOthers.Value.Goals?.Picked.Standing : null) : KnownStanding;
         _inTheBox = _standing != null ? PeersInTheBox.Of(_standing, L) : Opened.AmongOthers.IsOnItsWay ? ScoreTracker.Components.PeerStanding.OnItsWay : null;
     }
-
-    private static ScoreEntry EntryOf(RecordedPhoenixScore best) => best switch
-    {
-        { Score: { } score } => new ScoreEntry(score, best.IsBroken ? ScoreResult.Broken : best.Plate),
-        { IsBroken: true } => ScoreEntry.Broken,
-        _ => ScoreEntry.Passed
-    };
 
     private string? NoteOf(ChartGoals goals) => goals switch
     {

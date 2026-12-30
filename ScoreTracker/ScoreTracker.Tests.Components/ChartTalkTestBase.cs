@@ -40,8 +40,6 @@ public abstract class ChartTalkTestBase : OneChartTestBase
 
     protected void HasSteps(bool withMarkers = true) => Mediator.Setup(m => m.Send(It.IsAny<GetSongLineQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Steps with { HasMarkers = withMarkers });
 
-    protected IRenderedComponent<ChartDetailsDialog> OpenOn(ChartDetailsDialog.DetailsTab tab) => Open(more: p => p.Add(d => d.InitialTab, tab));
-
     protected static CommentThread Thread(IRenderedFragment dialog) => dialog.FindComponent<CommentThread>().Instance;
 
     protected static StepChartCommentPanel Panel(IRenderedFragment dialog) => dialog.FindComponent<StepChartCommentPanel>().Instance;

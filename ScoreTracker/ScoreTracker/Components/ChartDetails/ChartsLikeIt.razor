@@ -1,0 +1,68 @@
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.ChartIntelligence.Contracts
+
+@if (Alike.Count == 0)
+{
+    <p class="cd-note">@L["No similar charts for this one yet."]</p>
+}
+else
+{
+    <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0" aria-label="@L["Charts like this"]">
+        @foreach (var alike in Alike)
+        {
+            <ChartRow @key="alike.Chart.Id" Item="ItemOf(alike)" OnOpen="() => OnOpen.InvokeAsync(alike)" End="@(IsSignedIn ? Bookmark(alike.Chart) : null)">
+                <Under>
+                    <div class="same">
+                        <span>
+                            <b>@L["{0}% alike", Percent(alike.Match.Score)]</b>
+                            @if (alike.Match.BadgesToName.ToArray() is { Length: > 0 } badges)
+                            {
+                                <span>@L["Matched on"]</span>
+                                @foreach (var badge in badges)
+                                {
+                                    <SkillTag Name="@L[BadgeLabels.DisplayName(badge.Badge)]" Category="IdentityChips.KindOf(BadgeLabels.CategoryFor(badge.Badge))" Amount="@($"{Percent(badge.Coverage)}%")" />
+                                }
+                            }
+                        </span>
+                        <span>@foreach (var (name, here, there) in Measures(alike)) {<span>@L[name] <b>@here → @there</b></span>@(" ")}</span>
+                    </div>
+                </Under>
+            </ChartRow>
+        }
+    </div></div>
+}
+
+@code {
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<AlikeChart> Alike { get; set; } = [];
+
+    [Parameter] public ChartStepAnalysisRecord? Analysis { get; set; }
+
+    [Parameter] public bool IsSignedIn { get; set; }
+
+    [Parameter] public Func<Guid, bool?> IsToDo { get; set; } = _ => null;
+
+    [Parameter] public EventCallback<Guid> OnToDo { get; set; }
+
+    [Parameter] public EventCallback<AlikeChart> OnOpen { get; set; }
+
+    private ChartItem ItemOf(AlikeChart alike) => new(alike.Chart, Mix)
+    {
+        ShowScore = IsSignedIn, Score = alike.Best == null ? null : ScoreEntries.Of(alike.Best), Standing = alike.Standing == null ? null : PeersInTheBox.Of(alike.Standing, L)
+    };
+
+    private RenderFragment Bookmark(Chart chart) => @<IconButton Icon="IconName.ToDo" Label="@L["To Do"]" Size="LibrarySize.Small" ShowsName="false" Pressed="IsToDo(chart.Id) ?? false" OnClick="() => OnToDo.InvokeAsync(chart.Id)" />;
+
+    private IEnumerable<(string Name, string Here, string There)> Measures(AlikeChart alike)
+    {
+        if (ChartStats.NotesPerSecond(Chart) is { } pace && ChartStats.NotesPerSecond(alike.Chart) is { } theirs) yield return ("NPS", pace.ToString("0.0"), theirs.ToString("0.0"));
+        var own = ChartIntensityFacts.For(Chart, Analysis);
+        if (own?.SustainFraction is { } sustain && alike.Intensity?.SustainFraction is { } theirSustain) yield return ("Sustain", $"{Percent(sustain)}%", $"{Percent(theirSustain)}%");
+        if (own?.BurstFraction is { } bursts && alike.Intensity?.BurstFraction is { } theirBursts) yield return ("Bursts", $"{Percent(bursts)}%", $"{Percent(theirBursts)}%");
+    }
+
+    private static int Percent(double share) => (int)Math.Round(share * 100);
+}

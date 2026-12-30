@@ -83,4 +83,10 @@ public enum ChartHistoryEventKind
 public sealed record MixLevelRecord(MixEnum Mix, int Level, VersionStamp? AddedIn = null);
 
 [ExcludeFromCodeCoverage]
-public sealed record PopulationVerdict(int ScoresTracked, double PassRate) : ChartVerdictFacet;
+public sealed record PopulationVerdict(int ScoresTracked, double PassRate) : ChartVerdictFacet
+{
+    private static readonly IReadOnlyDictionary<PhoenixLetterGrade, int> NoPasses =
+        new Dictionary<PhoenixLetterGrade, int>();
+
+    public IReadOnlyDictionary<PhoenixLetterGrade, int> PassesByGrade { get; init; } = NoPasses;
+}

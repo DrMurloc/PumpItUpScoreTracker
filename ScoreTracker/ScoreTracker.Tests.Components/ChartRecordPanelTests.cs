@@ -146,4 +146,20 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
                 It.IsAny<CancellationToken>()), Times.Never);
         });
     }
+
+    [Fact]
+    [Trait("Verifies", "HISTORY-010")]
+    public void TheirPlaysStandUnderTheirRecordTheOldestFirstAndWithoutAnyNothingDoes()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetXXBestChartAttemptQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new BestXXChartAttempt(MakeChart(MixEnum.Prime2), null));
+        Assert.Empty(RenderPanel(MixEnum.Prime2).FindAll(".score-journey, .score-journey-empty"));
+        var first = new ScoreJournalEntry(new DateTimeOffset(2026, 3, 4, 0, 0, 0, TimeSpan.Zero), ScoreJournalEntry.OfficialImportSource, Guid.NewGuid(), ChartId, 912_000, PhoenixPlate.FairGame, false);
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartScoreJourneyQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { first, first with { OccurredAt = first.OccurredAt.AddDays(70), Score = 935_000, Mix = MixEnum.Phoenix2 } }.AsEnumerable());
+
+        var plays = RenderPanel(MixEnum.Prime2).FindAll(".score-journey-row").Select(row => string.Join(' ', new[] { ".score-journey-date", ".mud-chip", ".score-journey-score" }.Select(part => row.QuerySelector(part)!.TextContent.Trim())));
+
+        Assert.Equal(new[] { "2026-03-04 Phoenix 912,000", "2026-05-13 Phoenix 2 935,000" }, plays);
+    }
 }

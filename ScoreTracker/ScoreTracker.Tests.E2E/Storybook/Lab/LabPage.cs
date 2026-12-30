@@ -120,6 +120,7 @@ public sealed class LabPage : ComponentBase
             "LiveTalks" => Draw.Live<Talks>(),
             "LiveFirstWords" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private)),
             "LiveOnwards" => Draw.Live<Onwards>(),
+            "ChartBeside" => Draw.Part<ChartBeside>(),
             "Steps" => Draw.Part<StepCharts>(),
             "LiveReport" => Draw.Live<Talks>(("FromAReport", true)),
             "Films" => Draw.Part<Films>(),

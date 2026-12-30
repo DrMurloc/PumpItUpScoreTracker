@@ -1,6 +1,7 @@
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ChartIntelligence.Domain;
 
@@ -34,7 +35,11 @@ internal static class ChartVerdictService
         if (PlateResidual(inputs) is { } plates) facets.Add(plates);
         if (History(inputs) is { } history) facets.Add(history);
         facets.Add(new PopulationVerdict(inputs.ScoresTracked,
-            inputs.ScoresTracked == 0 ? 0 : (double)inputs.PassCount / inputs.ScoresTracked));
+            inputs.ScoresTracked == 0 ? 0 : (double)inputs.PassCount / inputs.ScoresTracked)
+        {
+            PassesByGrade = (inputs.PassingScores ?? Array.Empty<PhoenixScore>())
+                .CountBy(score => score.LetterGradeFor(inputs.CurrentMix)).ToDictionary()
+        });
         return facets;
     }
 

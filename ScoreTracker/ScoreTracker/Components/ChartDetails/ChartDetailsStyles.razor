@@ -19,6 +19,10 @@
     dialog.piu-dialog[data-cd] > .head .page > .piu-icon { width: 1.375rem; height: 1.375rem; margin-inline-start: .0625rem; vertical-align: -.1875rem; color: var(--mix-primary); }
     @@media (hover: hover) { dialog.piu-dialog[data-cd] > .head .page:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
     dialog.piu-dialog[data-cd] > .head .page:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+    dialog.piu-dialog[data-cd] > .head .where { position: relative; display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; margin-bottom: .125rem; padding: 0; border: 0; background: none; font: 600 var(--type-dense)/1.2 var(--font-display); letter-spacing: .01em; text-align: start; color: var(--mix-primary); cursor: pointer; }
+    dialog.piu-dialog[data-cd] > .head .where::after { content: ""; position: absolute; inset: -.75rem -.5rem -.25rem; }
+    dialog.piu-dialog[data-cd] > .head .where > .piu-icon { flex: none; width: 1rem; height: 1rem; }
+    dialog.piu-dialog[data-cd] > .head .where:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
     dialog.piu-dialog[data-cd] > .head > .piu-iconbtn { align-self: start; color: var(--mix-ink); }
 
     .cd-film { margin-inline: calc(var(--in) * -1); background: var(--mix-bg); }
@@ -57,6 +61,12 @@
     .cd-about > .piu-tabs { --reach: clamp(5px, 12.5cqi - 1.875rem, min(.875rem, 14px)); position: sticky; top: 0; z-index: var(--layer-sticky); max-width: none; margin-inline: calc(var(--in) * -1); padding-inline: calc(var(--in) - var(--reach)); background: linear-gradient(var(--line) 0 0) 0 100%/100% 1px no-repeat var(--mix-surface); }
     .cd-panel { --dock: 0px; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; min-width: 0; padding-block: .5rem 0; }
     .cd-panel > .piu-boardbox { margin-inline: calc(var(--in) * -1); }
+    .cd-panel > .piu-tablebox { width: auto; margin: -.5rem calc(var(--in) * -1) 0; }
+    .cd-panel > .piu-tablebox .piu-table :is(th, td) { --end: var(--in); }
+    .cd-panel > .piu-tablebox .piu-time { display: inline-block; }
+    .cd-panel > .piu-tablebox .piu-time::first-letter { text-transform: uppercase; }
+    .cd-panel > .piu-tablebox small { display: block; font-size: var(--type-note); color: var(--mix-ink-muted); }
+    .cd-panel .got { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
     .cd-talk { --thread-side: var(--in); display: grid; grid-template-columns: minmax(0, 1fr); margin: -.5rem calc(var(--in) * -1) 0; }
     .cd-talk > .piu-notice { margin: .875rem var(--in) 0; }
     .cd-panel > .cd-late { height: 20rem; }
