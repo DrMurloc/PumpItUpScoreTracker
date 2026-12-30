@@ -636,7 +636,9 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
         Assert.Equal(["Connect Stream Overlay"], _sent);
         Assert.Equal(["Stream Overlay"], RowsUnder(page, "You connected"));
-        Assert.Equal("true", RowOf(page, "Stream Overlay").QuerySelector(".title")!.GetAttribute("aria-expanded"));
+        var title = RowOf(page, "Stream Overlay").QuerySelector(".title")!;
+        Assert.Equal("true", title.GetAttribute("aria-expanded"));
+        Assert.IsType<ElementReference>(JSInterop.VerifyFocusAsyncInvoke().Arguments[0]).ShouldBeElementReferenceTo(title);
         Assert.Contains("You connected it yourself on", RowOf(page, "Stream Overlay").TextContent);
         Assert.Equal("Stream Overlay can now read your scores", Messages[^1].Words);
     }

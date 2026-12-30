@@ -195,6 +195,23 @@ public sealed class SkylinePageTests : ComponentTestBase
         Assert.DoesNotContain("Player", Address);
     }
 
+    [Fact]
+    [Trait("Verifies", "SESSION-025")]
+    public void TheLivePageDrawsWhatTheFirstScreenDrewAndNothingThatWouldMoveIt()
+    {
+        Toggles.Set(FeatureToggle.Skyline, FeatureState.Live);
+        FourNights();
+
+        var live = Drawn(Live());
+        var first = Drawn(FirstResponse());
+
+        Assert.Contains("piu-hide: Single 15: 10 passed, 4 new", first);
+        Assert.Equal(first, live);
+
+        static string[] Drawn(IRenderedFragment page) => page.FindAll(".sn-all *").Where(each => each.Closest("dialog, style") == null)
+            .Select(each => $"{each.ClassName}: {(each.ChildElementCount == 0 ? each.TextContent.Trim() : "")}").ToArray();
+    }
+
     [Theory]
     [Trait("Verifies", "SESSION-001")]
     [InlineData(true)]

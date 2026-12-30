@@ -1,5 +1,6 @@
 using Microsoft.Playwright;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -30,7 +31,7 @@ public sealed class MixAndLanguageTests(E2EAppFixture fixture) : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "CURMIX-003")]
     [Trait("Verifies", "LANG-007")]
-    public async Task TheMixAndTheLanguageAPlayerPicksAreThoseOfTheNextPageToo()
+    public async Task TheMixAndTheLanguageAPlayerPicksAreThoseOfTheNextPageTooAndSoIsAVisitorsMix()
     {
         await _page.GotoAsync("/Charts");
         await Expect(_page.GetByAltText("Gargoyle").First).ToBeVisibleAsync();
@@ -49,5 +50,11 @@ public sealed class MixAndLanguageTests(E2EAppFixture fixture) : IAsyncLifetime
         await Expect(_page.Locator("html")).ToHaveAttributeAsync("lang", "ja");
         await Expect(Mix).ToContainTextAsync("Phoenix");
         await Expect(_page.GetByAltText("Conflict").First).ToBeVisibleAsync();
+
+        await using var visitor = await fixture.NewBrowserContextAsync(MixEnum.Phoenix);
+        var page = await visitor.NewPageAsync();
+        await page.GotoAsync("/Charts");
+        await Expect(page.GetByAltText("Conflict").First).ToBeVisibleAsync();
+        await Expect(page.GetByAltText("Gargoyle")).ToHaveCountAsync(0);
     }
 }
