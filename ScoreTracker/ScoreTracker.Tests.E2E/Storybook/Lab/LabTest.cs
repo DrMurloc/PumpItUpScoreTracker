@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -37,6 +38,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
 
     public Task InitializeAsync()
     {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
         Line = new Relay(storybook.Http.BaseAddress!);
         return Task.CompletedTask;
     }
