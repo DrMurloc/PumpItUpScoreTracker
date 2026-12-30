@@ -14,7 +14,10 @@ public sealed record ChartStepChartRecord(
     IReadOnlyList<decimal> TickTimes,
     IReadOnlyList<StepChartSegmentRecord> Segments,
     IReadOnlyList<StepChartRangeRecord> RangesOfInterest,
-    int? Meter = null);
+    int? Meter = null)
+{
+    public bool HasMarkers => Visibility.HasMarkers(NoteCount);
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record StepChartRowRecord(decimal Time, int PanelMask, int LeftFootMask, int Quant, decimal? Beat);

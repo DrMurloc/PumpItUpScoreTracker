@@ -43,6 +43,9 @@ public interface IScoreReader
     Task<IEnumerable<UserPhoenixScore>> GetPhoenixScores(MixEnum mix, IEnumerable<Guid> userIds, Guid chartId,
         CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<UserPhoenixScore>> GetEveryonesScores(MixEnum mix, Guid chartId,
+        CancellationToken cancellationToken = default);
+
     Task<int> GetClearCount(MixEnum mix, Guid userId, ChartType chartType, DifficultyLevel level,
         CancellationToken cancellationToken = default);
 
