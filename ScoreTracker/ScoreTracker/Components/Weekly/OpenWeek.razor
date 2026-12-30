@@ -10,7 +10,7 @@
     @((MarkupString)$"<script type=\"application/ld+json\">{_forSearchEngines}</script>")
 }
 <WeekPage Week="_week" Mix="Mix" Theme="Shell.ThemeMix" Now="Clock.Now" Reader="_reader" IsMaintainer="CurrentUser.IsLoggedInAsAdmin" Asked="@Chart" Crowd="@Who" Community="@Community" Tab="@Tab" OfTheMonth="@Type" Recorded="@Recorded" Flags="_flags" />
-<ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" />
+<ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="Mix" OnTheOpenBoard="true" Week="_week.Boards.Select(board => board.Chart.Id).Distinct().ToArray()" />
 <RecordAScore @rendermode="RenderModes.Interactive" Mix="Mix" Theme="Shell.ThemeMix" />
 <NotYetFeatured @rendermode="RenderModes.Interactive" Mix="Mix" />
 

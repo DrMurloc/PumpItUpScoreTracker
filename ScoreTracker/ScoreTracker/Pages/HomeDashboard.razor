@@ -104,6 +104,7 @@ else if (_loaded)
         {
             var ordered = _selectedPage.Widgets.OrderBy(w => w.Ordinal).ToArray();
             <CascadingValue Value="_toDoChange">
+            <CascadingValue Value="_scored">
             <div class="dash-grid">
                 @foreach (var widget in ordered)
                 {
@@ -123,6 +124,7 @@ else if (_loaded)
                     </div>
                 }
             </div>
+            </CascadingValue>
             </CascadingValue>
         }
     }
@@ -289,7 +291,7 @@ else if (_loaded)
         <ChartDetailsDialog @bind-Visible="_showChartDetails" Chart="_detailsChart"
                             Mix="@(_detailsChart?.Mix ?? EffectiveMixFor(_selectedPage))"
                             IsToDo="_detailsChart != null && _todos != null && _todos.Contains(_detailsChart.Id)"
-                            OnToDo="ToggleToDo"/>
+                            OnToDo="ToggleToDo" OnListed="PutOnList" OnScored="scored => _scored = scored"/>
     }
 
     <MudDialog @bind-Visible="_showConfigure" Options="CompactDialog">
@@ -452,6 +454,7 @@ else if (_loaded)
     private Chart? _detailsChart;
     private ISet<Guid>? _todos;
     private ToDoChange? _toDoChange;
+    private ChartScored? _scored;
 
     private async Task OpenChartDetails(ChartClickContext context)
     {
@@ -462,6 +465,13 @@ else if (_loaded)
             .ToHashSet();
         _detailsChart = context.Chart;
         _showChartDetails = true;
+    }
+
+    private void PutOnList(ChartListed listed)
+    {
+        if (_todos == null || listed.List != ChartListType.ToDo) return;
+        listed.PutOn(ChartListType.ToDo, _todos);
+        _toDoChange = new ToDoChange(listed.Chart, listed.IsOn);
     }
 
     private async Task ToggleToDo(Guid chartId)

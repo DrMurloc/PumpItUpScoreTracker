@@ -277,6 +277,8 @@ else
         _sections = Build();
     }
 
+    public IEnumerable<ChartInList> InView() => _sections.Where(section => !_collapsed.Contains(section.Key)).SelectMany(section => section.Rows).Select(row => new ChartInList(row.Chart));
+
     private async Task SetCollapsed(string key, bool collapsed)
     {
         if (collapsed) _collapsed.Add(key);

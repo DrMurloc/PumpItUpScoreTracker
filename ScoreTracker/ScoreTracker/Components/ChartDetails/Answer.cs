@@ -2,7 +2,8 @@ namespace ScoreTracker.Web.Components.ChartDetails;
 
 public sealed class Answer<T>
 {
-    private bool _wasAsked;
+    private int _times;
+    private Task _coming = Task.CompletedTask;
 
     public T? Value { get; private set; }
 
@@ -12,14 +13,41 @@ public sealed class Answer<T>
 
     public bool IsOnItsWay => !IsHere && !HasFailed;
 
-    public bool IsStillToAsk => !_wasAsked || HasFailed;
+    public bool IsStillToAsk => _times == 0 || HasFailed;
 
-    public async Task ComeAsync(Func<Task<T?>> ask)
+    public Task ComeAsync(Func<Task<T?>> ask)
     {
-        (_wasAsked, IsHere, HasFailed) = (true, false, false);
-        Value = await ask();
-        IsHere = true;
+        return _coming = AskAsync(ask);
     }
 
-    public void Fail() => HasFailed = true;
+    public async Task<bool> ComesAsync()
+    {
+        await Task.WhenAny(_coming);
+        return IsHere;
+    }
+
+    public void Put(T? value)
+    {
+        _times++;
+        (Value, IsHere, HasFailed) = (value, true, false);
+    }
+
+    public void Fail()
+    {
+        (Value, IsHere, HasFailed) = (default, false, true);
+    }
+
+    private async Task AskAsync(Func<Task<T?>> ask)
+    {
+        var mine = ++_times;
+        (IsHere, HasFailed) = (false, false);
+        try
+        {
+            var value = await ask();
+            if (mine == _times) (Value, IsHere) = (value, true);
+        }
+        catch when (mine != _times)
+        {
+        }
+    }
 }

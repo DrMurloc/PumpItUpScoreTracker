@@ -1111,4 +1111,40 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             Assert.Contains("Competitive", cut.Markup);
         });
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task ChartDetailsGoesThroughThePlayersTop50OrTheirPlacementsWhicheverTheChartStandsIn()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var (best, second, last) = (MakeChart("1948", ChartType.Double, 29), MakeChart("1949", ChartType.Double, 28), MakeChart("1950", ChartType.Double, 27));
+        var cut = await RenderPlayer(MixEnum.Phoenix2,
+            ProfileWith([Placement(last, 300, 9), Placement(second, 390, 2), Placement(best, 400, 4)], new OfficialPlayerPoolRecord("All", 400m, true)),
+            new[] { best, second, last }.ToDictionary(chart => chart.Id));
+
+        await cut.Find(".olb-player-top50 .tier-chart-card-compact").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["1948", "1949", "1950"], cut.Handed());
+
+        await cut.FindAll(".olb-board-table .mud-table-sort-label")[0].ClickAsync(new MouseEventArgs());
+        await cut.Find(".olb-board-table a").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["1949", "1948", "1950"], cut.Handed());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task ChartDetailsGoesThroughThePopularityListTheChartStandsIn()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var charts = Enumerable.Range(1, 7).Select(at => MakeChart($"Song {at}", ChartType.Single, 14)).ToArray();
+        _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(charts.Select((chart, at) => new OfficialPopularityRecord(chart.Id, at + 1, at + 1, new[] { at + 1, at + 1 })).ToArray());
+        var cut = RenderComponent<HubPopularity>(p => p.Add(x => x.Mix, MixEnum.Phoenix2).Add(x => x.Charts, charts.ToDictionary(chart => chart.Id)));
+
+        await cut.FindAll(".olb-pop-card")[1].ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Song 1", "Song 2", "Song 3"], cut.Handed());
+        await cut.FindAll(".olb-pop-card")[^1].ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Song 5", "Song 6", "Song 7"], cut.Handed());
+        await cut.Find(".olb-poprow a").ClickAsync(new MouseEventArgs());
+        Assert.Equal(charts.Select(chart => chart.Song.Name.ToString()), cut.Handed());
+    }
 }

@@ -68,9 +68,9 @@
   document.addEventListener('focusout', e => { if (e.target.matches?.(LINE) && !PIU.isPlaying(document.getElementById(e.target.dataset.video))) show(e.target, null); });
 })();
 (() => {
-  const TYPES = 'input:not([type=radio], [type=checkbox], [type=button]), textarea, select, [contenteditable]';
+  const BUSY = 'input:not([type=radio], [type=checkbox], [type=button]), textarea, select, [contenteditable], [role^=menu], [role=listbox]';
   document.addEventListener('keydown', e => {
-    const key = e.key.toUpperCase(); if (key !== 'J' && key !== 'K' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest?.(TYPES)) return;
+    const key = e.key?.toUpperCase(); if (key !== 'J' && key !== 'K' || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest?.(BUSY) || document.querySelector('.piu-float:popover-open')) return;
     const within = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document, by = [...within.querySelectorAll(`.piu-walk[data-key="${key}"]:enabled`)].find(each => each.checkVisibility());
     if (by) { e.preventDefault(); by.click(); }
   });

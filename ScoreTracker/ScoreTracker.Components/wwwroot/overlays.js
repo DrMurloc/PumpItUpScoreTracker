@@ -10,12 +10,14 @@
   const first = new WeakMap(), wrote = new WeakSet(); let writing = null;
   const pickerOf = field => field.matches('[role=combobox]') ? field.closest('.piu-picker') : null;
   const valueOf = field => /^(checkbox|radio)$/.test(field.type) ? field.checked : pickerOf(field) ? `${pickerOf(field).dataset.pick} ${field.value}` : field.value;
-  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d && !field.closest('[data-only-looks]')), writesIn = d => writing?.closest(DIALOG) === d;
+  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d && !field.closest('[data-only-looks]')), isSaving = field => !!field.closest('form[aria-busy=true]'), writesIn = d => writing?.closest(DIALOG) === d;
   const rememberField = field => first.set(field, valueOf(field)), remember = d => fieldsOf(d).forEach(field => { if (!wrote.has(d) || !first.has(field)) rememberField(field); });
   const isChanged = field => first.has(field) && first.get(field) !== valueOf(field), changed = d => fieldsOf(d).filter(isChanged);
-  const lost = (d, within) => d.matches(ASKS) && wrote.has(d) ? changed(d).filter(field => !within || field.closest(within)) : [], unsaved = d => lost(d).length > 0;
+  const lost = (d, within) => d.matches(ASKS) && wrote.has(d) ? changed(d).filter(field => !isSaving(field) && (!within || field.closest(within))) : [], unsaved = d => lost(d).length > 0;
   const onward = new WeakMap(), stays = d => { onward.get(d)?.tell(true); onward.delete(d); };
   const ask = (d, wish) => { stays(d); if (wish) onward.set(d, wish); d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
+  const asksForNothing = d => { const wish = onward.get(d); return !lost(d).some(field => !wish || wish.fields.includes(field)); };
+  const askNoMore = d => { stays(d); d.removeAttribute('data-asking'); d.querySelector('.head .piu-h2').focus({ preventScroll: true }); };
   const goOn = d => {
     stays(d); d.removeAttribute('data-asking'); const left = lost(d), field = left.length > 0 && !left.includes(writing) ? left[0] : writesIn(d) ? writing : fieldsOf(d)[0];
     const part = field.closest('[role=tabpanel][hidden]'); if (part) document.getElementById(part.getAttribute('aria-labelledby')).click(); field.focus();
@@ -86,8 +88,9 @@
     const wishes = seen.filter(x => x.attributeName === 'data-wish').map(x => x.target);
     wishes.sort((a, b) => b.dataset.wish.localeCompare(a.dataset.wish)).forEach(grant);
     seen.forEach(({ attributeName, target }) => { if (attributeName !== 'open' || !target.matches(DIALOG)) return; if (!target.open && target.matches(':modal')) stay(target); else turned.add(target); });
+    all(`${ASKS}[data-asking]:modal`).filter(asksForNothing).forEach(askNoMore);
     if (turned.size || stepped && !openDialog()) { clearTimeout(soon); soon = setTimeout(settle); }
-  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-wish'] });
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-wish', 'aria-busy'] });
   addEventListener('click', () => { if (turned.size) { clearTimeout(soon); settle(); } }, true);
 
   let over = []; const lying = () => { over = over.filter(({ box }) => box.isConnected); return over; }, topmost = () => { const lies = lying().at(-1), d = openDialog(); return lies && (!d || d.contains(lies.box)) ? lies : null; };

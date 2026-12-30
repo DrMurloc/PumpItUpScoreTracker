@@ -14,7 +14,7 @@
             @foreach (var (goal, at) in Goals.Select((goal, at) => (goal, at)))
             {
                 <label @key="goal.Id" class="stop" data-mark="@goal.Mark.Word()">
-                    <InputRadio TValue="string" Value="goal.Id" aria-label="@NameOf(goal)" data-on="@((goal.Id == Picked).When())" />
+                    <InputRadio TValue="string" Value="goal.Id" aria-label="@NameOf(goal)" data-on="@((goal.Id == Picked).When())" onclick="@Pressing(goal.Id)" />
                     <span class="to">@Drawn(goal)</span>
                     <span class="dashes" aria-hidden="true">@foreach (var dash in Dashes[at]) {<i style="--k:@dash"></i>}</span>
                 </label>
@@ -70,7 +70,7 @@
     public int? Best { get; set; }
 
     [Parameter]
-    [Says("Another one was picked.")]
+    [Says("One was picked, also when it’s the one that was lit already.")]
     public EventCallback<string> ValueChanged { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
@@ -110,6 +110,8 @@
     }
 
     private Task PickAsync(string? id) => id == null ? Task.CompletedTask : TellAsync(_pick, id, EventCallback.Factory.Create<string?>(this, picked => ValueChanged.InvokeAsync(picked)));
+
+    private EventCallback<MouseEventArgs> Pressing(string id) => ValueChanged.HasDelegate ? EventCallback.Factory.Create<MouseEventArgs>(this, () => id == Picked ? PickAsync(id) : Task.CompletedTask) : default;
 
     private string NameOf(GradeGoal goal) => goal.Greats is { } greats ? $"{Words.NameOf(goal)}, {Words.Greats(greats)}" : Words.NameOf(goal);
 

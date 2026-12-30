@@ -175,6 +175,8 @@
 
     [Parameter] public Energy Energy { get; set; } = Energy.Great;
 
+    [Parameter] public int Reading { get; set; }
+
     [Parameter] public EventCallback<Energy> OnEnergyChanged { get; set; }
 
     [Parameter] public ISet<Guid> ToDos { get; set; } = new HashSet<Guid>();
@@ -207,6 +209,7 @@
 
     private ChartType? _loadedPool;
     private Energy _loadedEnergy = Energy.Great;
+    private int _loadedReading;
     private bool _loaded;
     private bool _settingsRead;
 
@@ -334,7 +337,7 @@
             await ReadSettings();
         }
 
-        if (_loaded && _loadedPool == Pool && _loadedEnergy == Energy)
+        if (_loaded && _loadedPool == Pool && _loadedEnergy == Energy && _loadedReading == Reading)
         {
             Flip();
             return;
@@ -344,6 +347,7 @@
         _loaded = true;
         _loadedPool = Pool;
         _loadedEnergy = Energy;
+        _loadedReading = Reading;
         _pendingPeers = null;
         _pendingPeerOnlyGains = null;
         _card.Forget();
@@ -351,6 +355,7 @@
         _reloading = !first;
         var pool = Pool;
         var energy = Energy;
+        var reading = Reading;
         var peers = await Mediator.Send(new GetPumbilityPeersPageQuery(CurrentUser.User.Id, Page.Mix, pool, energy));
         if (_skills.Count == 0) await ReadIdentity();
         var peerOnlyGains = _projectPhoenix1 ? null : await ReadPeerOnlyGains(pool, energy);
@@ -360,7 +365,7 @@
             _clubmates = await Glow.GetMyCommunityMemberIds();
         }
 
-        if (pool != _loadedPool || energy != _loadedEnergy) return;
+        if (pool != _loadedPool || energy != _loadedEnergy || reading != _loadedReading) return;
 
         _pendingPeers = peers;
         _pendingPeerOnlyGains = peerOnlyGains;
@@ -473,6 +478,15 @@
         PeerGrouping.Rarity => L["Rarity"],
         _ => L["Prevalence"]
     };
+
+    public IEnumerable<ChartInList> InView() => _list?.InView() ?? [];
+
+    public void PutIn(ChartScored scored)
+    {
+        _standings = scored.PutIn(_standings);
+        if (scored.Best.InPoints is not { } best) return;
+        (_peers, _shownPage) = (_peers?.With(best), _shownPage?.With(best));
+    }
 
     private async Task SetDensity(UiDensity density)
     {

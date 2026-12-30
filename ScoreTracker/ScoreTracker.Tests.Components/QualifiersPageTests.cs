@@ -17,6 +17,7 @@ using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Services;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -322,5 +323,15 @@ public sealed class QualifiersPageTests : ComponentTestBase
         Assert.Contains("1,206.89", page.Find(".qual-you-total-value").TextContent);
         Assert.Contains("Need To Pass", page.Find(".qual-you-gap").TextContent);
         Assert.DoesNotContain("Leading The Field", page.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public void ChartDetailsGoesThroughTheBoardsCharts()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        GivenBoard(new QualifierBoard(Config([BuildChart("Beta", 23), BuildChart("Alpha", 22)]), Name.From("Test Cup"), [], [], null, false, false, []));
+
+        Assert.Equal(["Alpha", "Beta"], Render().Handed());
     }
 }

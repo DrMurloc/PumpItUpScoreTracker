@@ -6,8 +6,8 @@ namespace ScoreTracker.Components;
 [Says("What a play came to. The result is a plate, `ScoreResult.Broken` or neither, so a broken play can’t have a plate. Where only that is known, it’s `ScoreEntry.Passed` or `ScoreEntry.Broken`.")]
 public sealed record ScoreEntry
 {
-    public static readonly ScoreEntry Passed = new(null, null, default, null);
-    public static readonly ScoreEntry Broken = new(null, null, ScoreResult.Broken, null);
+    public static readonly ScoreEntry Passed = new(default(ScoreResult));
+    public static readonly ScoreEntry Broken = new(ScoreResult.Broken);
 
     public ScoreEntry(PhoenixScore number, ScoreResult result = default)
         : this(number, null, number == PhoenixScore.Max && !result.IsBroken ? PhoenixPlate.PerfectGame : result, null)
@@ -21,6 +21,11 @@ public sealed record ScoreEntry
 
     public ScoreEntry(XXLetterGrade grade, XXScore? number = null, bool isBroken = false)
         : this(number, Enum.Parse<PhoenixLetterGrade>(grade.ToString()), isBroken ? ScoreResult.Broken : default, null)
+    {
+    }
+
+    public ScoreEntry(ScoreResult result)
+        : this(null, null, result, null)
     {
     }
 

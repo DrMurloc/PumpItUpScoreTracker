@@ -49,7 +49,7 @@
         }
 
         <div class="@(_busy ? "sbd-busy" : null)">
-            <SessionHero Breakdown="_model.Hero" OnOpenChart="OpenChart" MoM="_momOnRamp"
+            <SessionHero @ref="_hero" Breakdown="_model.Hero" OnOpenChart="OpenChart" MoM="_momOnRamp"
                          OnOpenBreakdown="OpenBreakdown" OnOpenBoard="OpenBoard"></SessionHero>
         </div>
 
@@ -67,7 +67,7 @@
         <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart"
                             Mix="_model.Hero.Group.Mix"
                             BoardScope="_boardScope" BoardCommunity="_boardCommunity" BoardSubject="UserIdParam"
-                            InitialTab="_boardTab">
+                            InitialTab="_boardTab" List="() => _hero!.InTheSession()">
         </ChartDetailsDialog>
 
         <ScoreBreakdownDialog @bind-Visible="_breakdownOpen" Chart="_breakdownScore?.Chart"
@@ -208,6 +208,8 @@
     private ChartLeaderboardScopes.LeaderboardScope _boardScope = ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers;
     private Name? _boardCommunity;
     private ChartDetailsDialog.DetailsTab? _boardTab;
+
+    private SessionHero? _hero;
 
     private void OpenChart(Chart chart)
     {

@@ -1,6 +1,5 @@
 @using BoardColumn = ScoreTracker.Components.Column<ScoreTracker.Web.Components.ChartDetails.ScoreOnBoard>
 @using ScoreTracker.Domain.Records
-@using ScoreTracker.Identity.Contracts.Queries
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUserReader Users
@@ -23,7 +22,7 @@ else
         else
         {
             <div class="whose" @onpointerdown="AskForTheOthersAsync" @onfocusin="AskForTheOthersAsync">
-                <Select T="BoardPick" Label="@L["Whose scores"]" Inline="true" Items="_boards" Value="_pick" ValueChanged="PickAsync" />
+                <Select T="BoardPick" Label="@L["Whose scores"]" Inline="true" Items="_boards" Value="_pick" ValueChanged="PickOneAsync" />
             </div>
             <span class="many" role="status">@(_shown == null ? null : WhereYouAre(_shown))</span>
             @if (_shown?.Rows.Count > RowsOnAPage)
@@ -56,11 +55,9 @@ else
     private const string TheirSite = "piugame.com";
     private const string OnItsWay = "…";
 
-    private readonly Dictionary<BoardPick, Task<BoardAnswer>> _answers = [];
-    private readonly Dictionary<BoardPick, ShownBoard> _read = [];
-    private readonly Dictionary<Guid, User?> _people = [];
-    private readonly Dictionary<Name, Uri?> _flags = [];
-
+    private Dictionary<BoardPick, Task<BoardAnswer>> _answers = [];
+    private Dictionary<BoardPick, ShownBoard> _read = [];
+    private int _saves;
     private ChartBoards _asks = null!;
     private IReadOnlyList<BoardColumn> _columns = [];
     private PeerSourceSelection _peers = PeerSourceSelection.Nothing;
@@ -87,9 +84,15 @@ else
 
     [Parameter] [EditorRequired] public BoardPick Asked { get; set; } = BoardPick.World;
 
+    [Parameter] public EventCallback<BoardPick> AskedChanged { get; set; }
+
+    [Parameter] [EditorRequired] public PeopleOnBoards People { get; set; } = null!;
+
     [Parameter] public Guid? Subject { get; set; }
 
     [Parameter] public RecordedPhoenixScore? Best { get; set; }
+
+    [Parameter] public int Saves { get; set; }
 
     private Guid? Viewer => CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
 
@@ -103,13 +106,15 @@ else
 
     protected override void OnInitialized()
     {
-        _asks = new ChartBoards(Mediator, CurrentUser, Users, Features);
+        _saves = Saves;
+        _asks = new ChartBoards(Mediator, CurrentUser, Users, Features, People);
         _columns = [new(L["Score"], entry => @<Score Value="entry.Score" Mix="entry.Mix" Size="LibrarySize.Small" />)];
         _boards = [ChoiceOf(BoardPick.World)];
     }
 
     protected override async Task OnParametersSetAsync()
     {
+        if (_saves != Saves && !Mix.UsesLegacyScoring()) await ReadAfterASaveAsync();
         if (ReferenceEquals(Asked, _asked) || Mix.UsesLegacyScoring()) return;
         var isTheFirst = _asked == null;
         _asked = Asked;
@@ -145,6 +150,31 @@ else
         _isRead = true;
         Offer();
         await Task.WhenAll(ShowAsync(NearestTo(_asked!), 1), _wantsTheOthers ? ReadTheOthersAsync() : Task.CompletedTask);
+    }
+
+    private async Task ReadAfterASaveAsync()
+    {
+        _saves = Saves;
+        if (!_isRead)
+        {
+            await ReadAsync();
+            return;
+        }
+
+        (_isRead, _isTurning) = (false, true);
+        try
+        {
+            await _asks.ReadTheScoresAsync();
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The board of a chart wasn't read again after a score was saved in its details");
+            (_hasFailed, _isTurning) = (true, false);
+            return;
+        }
+
+        (_isRead, _wantsTheOthers, _answers, _read) = (true, false, [], []);
+        await ShowAsync(_pick, _page);
     }
 
     private async Task ReadThePeersAsync()
@@ -227,7 +257,7 @@ else
 
     private string? WhereYouAre(ShownBoard board) => (board.YourPlace, board.SubjectsPlace) switch
     {
-        ({ } yours, _) => L["You’re #{0} of {1}", yours.ToString("N0"), board.Passed.ToString("N0")],
+        ({ } yours, _) => L["Chart Details: You’re #{0} of {1}", yours.ToString("N0"), board.Passed.ToString("N0")],
         (_, { } theirs) => L["{0} is #{1} of {2}", theirs.Name, theirs.Place.ToString("N0"), board.Passed.ToString("N0")],
         _ when board.Passed == 0 => null,
         _ => HowMany(board)
@@ -257,8 +287,9 @@ else
 
     private async Task<ShownBoard> ReadAsync(BoardPick pick)
     {
+        var read = _read;
         var answer = await AskAsync(pick);
-        return _read[pick] = _read.GetValueOrDefault(pick) ?? new ShownBoard(pick, answer, _asks.Rank(answer, answer.RivalTags ?? _asks.TagsOfRivals));
+        return read[pick] = read.GetValueOrDefault(pick) ?? new ShownBoard(pick, answer, _asks.Rank(answer, answer.RivalTags ?? _asks.TagsOfRivals));
     }
 
     private Task AskForTheOthersAsync()
@@ -287,6 +318,12 @@ else
 
         Offer();
         StateHasChanged();
+    }
+
+    private async Task PickOneAsync(BoardPick pick)
+    {
+        _asked = pick;
+        await Task.WhenAll(PickAsync(pick), AskedChanged.InvokeAsync(pick));
     }
 
     private Task PickAsync(BoardPick pick)
@@ -319,16 +356,7 @@ else
         }
     }
 
-    private async Task MeetAsync(IEnumerable<BoardRow> rows)
-    {
-        var strangers = rows.Where(row => row.Score.UserId != Guid.Empty && !_people.ContainsKey(row.Score.UserId)).ToArray();
-        if (strangers.Length == 0) return;
-        var met = await _asks.PeopleOnAsync(strangers);
-        foreach (var row in strangers) _people[row.Score.UserId] = met.GetValueOrDefault(row.Score.UserId);
-        var countries = met.Values.Select(player => player.Country).OfType<Name>().Where(country => !_flags.ContainsKey(country)).Distinct().ToArray();
-        if (countries.Length == 0) return;
-        foreach (var (country, flag) in await Mediator.Send(new GetCountryImagesQuery(countries))) _flags[country] = flag;
-    }
+    private Task MeetAsync(IEnumerable<BoardRow> rows) => People.MeetAsync(rows.Select(row => row.Score.UserId));
 
     private ScoreOnBoard EntryOf(ShownBoard board, BoardRow row, int at) => new(CardOf(board, row), Mix, new ScoreEntry(row.Score.Score, row.Score.IsBroken ? ScoreResult.Broken : row.Score.Plate))
     {
@@ -349,8 +377,8 @@ else
     {
         var (name, isOfTheirs) = (row.Score.UserName.ToString(), board.Answer.Scope == LeaderboardScope.Official || row.Score.UserId == Guid.Empty);
         if (isOfTheirs) return new PlayerCard(name) { Picture = board.Answer.Avatars.GetValueOrDefault(name)?.ToString() ?? ShellModelFactory.DefaultAvatar };
-        return _people.GetValueOrDefault(row.Score.UserId) is { } player
-            ? PlayerCards.Of(player, player.Country is { } country ? _flags.GetValueOrDefault(country)?.ToString() : null, Viewer)
+        return People[row.Score.UserId] is { } player
+            ? PlayerCards.Of(player, People.FlagOf(player)?.ToString(), Viewer)
             : new PlayerCard(name);
     }
 

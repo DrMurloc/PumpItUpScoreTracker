@@ -650,12 +650,13 @@ else
         </div>
     </MudDrawer>
     </MudLayout>
-    <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"
+    <ChartDetailsDialog @bind-Visible="_detailsOpen" @bind-Visible:after="ComeBackFromDetails" Chart="_detailsChart" Mix="_currentMix"
                         Score="_detailsChart != null && _scores.TryGetValue(_detailsChart.Id, out var detailsScore) ? detailsScore : null"
                         Standing="_detailsChart != null && _standings.TryGetValue(_detailsChart.Id, out var detailsStanding) ? detailsStanding : null"
                         BoardScope="_detailsBoardScope" BoardCommunity="_detailsBoardCommunity" InitialTab="_detailsTab"
                         IsToDo="_detailsChart != null && _todos.Contains(_detailsChart.Id)"
-                        OnToDo="ToggleToDo" OnScoreRecorded="RefreshScores"></ChartDetailsDialog>
+                        OnToDo="ToggleToDo" OnScoreRecorded="RefreshScores"
+                        List="HoldTheList" OnScored="PutIn" OnListed="listed => listed.PutOn(ChartListType.ToDo, _todos)"></ChartDetailsDialog>
     <ShareCardSettingsDialog @bind-Visible="_downloadOpen" SignedIn="CurrentUser.IsLoggedIn"
                              PhoenixScoring="!IsLegacy" OffersPumbility="PumbilityAvailable && !IsLegacy"
                              SampleBuilder="BuildSampleCard" OnDownload="DownloadImage"
@@ -1170,6 +1171,45 @@ else
 
     private bool HasStanding(Guid chartId) => _standings.TryGetValue(chartId, out var s) && s.HasCohort;
 
+    private HashSet<Guid>? _heldInView;
+
+    private IEnumerable<ChartInList> HoldTheList()
+    {
+        _heldInView = _groups.SelectMany(group => group.Entries).Where(ShouldChartShow).Select(entry => entry.ChartId).ToHashSet();
+        return _groups.Where(group => !_collapsedTiers.Contains(group.Key))
+            .SelectMany(group => group.Entries.Where(ShouldChartShow))
+            .Select(entry => new ChartInList(_charts[entry.ChartId])
+            {
+                Score = _scores.TryGetValue(entry.ChartId, out var score) ? score : null,
+                Standing = _standings.GetValueOrDefault(entry.ChartId)
+            });
+    }
+
+    private void PutIn(ChartScored scored)
+    {
+        if (scored.Best.InLetters is { } letters)
+        {
+            _legacyGrades[scored.Chart] = letters.LetterGrade;
+            _scores[scored.Chart] = new RecordedPhoenixScore(scored.Chart, null, null, letters.IsBroken, letters.RecordedOn);
+        }
+        else if (scored.Best.InPoints is { } points)
+        {
+            _scores[scored.Chart] = points;
+        }
+
+        _standings = scored.PutIn(_standings);
+        SumUpTheFolder();
+        BuildLamps();
+        if (!_detailsOpen) RegroupEntries();
+    }
+
+    private void ComeBackFromDetails()
+    {
+        if (_detailsOpen || _heldInView == null) return;
+        _heldInView = null;
+        RegroupEntries();
+    }
+
     private async Task RefreshScores()
     {
         if (!CurrentUser.IsLoggedIn) return;
@@ -1508,7 +1548,7 @@ else
     }
 
     private bool ShouldChartShow(SongTierListEntry entry) =>
-        PassesFilters(entry) && !IsLeftOutWithoutRiseLink(entry.ChartId);
+        _heldInView?.Contains(entry.ChartId) ?? (PassesFilters(entry) && !IsLeftOutWithoutRiseLink(entry.ChartId));
 
     private bool PassesFilters(SongTierListEntry entry)
     {
@@ -1913,7 +1953,7 @@ else
         _title = IsLegacy || _charts.Count == 0
             ? L["PIU Tier List"]
             : $"{TierListText.Title(TierListText.Heading(L, _folder, _level, _currentMix), _currentMix)} | {L["PIU Scores"]}";
-        _folderScores = _scores.Where(kv => _charts.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        SumUpTheFolder();
         _lacksRiseLink = CurrentUser.IsLoggedIn && _offersRiseChannel &&
                          !RiseLink.IsLinked(_riseLinkChoice, _scores.Values, _allCharts);
 
@@ -1941,22 +1981,6 @@ else
         _hasTitleProgress = CurrentUser.IsLoggedIn
                          && FolderTitleTrack.HasTitleProgress(_currentMix, _folder.TypeOn(_currentMix), _level, _allCharts, _scores);
 
-        if (CurrentUser.IsLoggedIn)
-        {
-            var passed = FolderLevelRecord.PassedScores(_folderScores.Values);
-            _folderLevel = FolderLevelRecord.For(_currentMix, _folder.TypeOn(_currentMix), _level, _charts.Values, passed);
-            _folderGrades = _charts.Values
-                .Select(c => passed.TryGetValue(c.Id, out var score) ? score : (int?)null)
-                .Where(s => s != null)
-                .Select(s => PhoenixScore.From(s!.Value).LetterGradeFor(_currentMix))
-                .OrderByDescending(g => g)
-                .ToArray();
-        }
-        else
-        {
-            _folderLevel = null;
-            _folderGrades = Array.Empty<PhoenixLetterGrade>();
-        }
         if (IsLegacy)
         {
             _finalEntries = _communityEntries.Where(e => _charts.ContainsKey(e.ChartId)).ToArray();
@@ -2038,6 +2062,20 @@ else
 
         BuildLamps();
         StateHasChanged();
+    }
+
+    private void SumUpTheFolder()
+    {
+        _folderScores = _scores.Where(kv => _charts.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        if (!CurrentUser.IsLoggedIn) return;
+        var passed = FolderLevelRecord.PassedScores(_folderScores.Values);
+        _folderLevel = FolderLevelRecord.For(_currentMix, _folder.TypeOn(_currentMix), _level, _charts.Values, passed);
+        _folderGrades = _charts.Values
+            .Select(c => passed.TryGetValue(c.Id, out var score) ? score : (int?)null)
+            .Where(s => s != null)
+            .Select(s => PhoenixScore.From(s!.Value).LetterGradeFor(_currentMix))
+            .OrderByDescending(g => g)
+            .ToArray();
     }
 
     private void BuildLamps()

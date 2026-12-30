@@ -156,6 +156,25 @@ public sealed class GetScoreWorthsHandlerTests
         Assert.Equal(ScoreWorths.None, await Ask(990_000));
     }
 
+    [Theory]
+    [InlineData(984_156, 991_204, false)]
+    [InlineData(984_156, 912_000, false)]
+    [InlineData(930_000, 991_204, false)]
+    [InlineData(984_156, 991_204, true)]
+    public async Task WhatASaveAddedIsWhatAPerfectGameWouldAddBeforeItLessWhatItWouldAddAfter(int before, int after, bool isBroken)
+    {
+        Fifty(20);
+        Best(_chart, before, PhoenixPlate.MarvelousGame);
+        var (left, total) = ((await Ask(PhoenixScore.Max)).ByScore[PhoenixScore.Max].Gain, Total());
+
+        _bests.RemoveAt(_bests.Count - 1);
+        Best(_chart, after, isBroken ? null : PhoenixPlate.SuperbGame, isBroken);
+
+        Assert.Equal(Total() - total, left - (await Ask(PhoenixScore.Max)).ByScore[PhoenixScore.Max].Gain, 6);
+
+        double Total() => _bests.Where(best => !best.IsBroken).Select(Worth).OrderDescending().Take(50).Sum();
+    }
+
     [Fact]
     public async Task AMixWithoutPumbilityIsNeverPriced()
     {

@@ -167,6 +167,8 @@
 
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
+    public IEnumerable<ChartInList> InTheSession() => OrderedPlays.Select(play => play.Score.Chart).OfType<Chart>().Select(chart => new ChartInList(chart));
+
     private sealed record OrderedPlay(SessionScore Score, string? ThreadClass, int? AttemptNumber);
 
     private int _visiblePlays = InitialPlays;

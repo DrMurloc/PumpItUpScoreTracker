@@ -183,6 +183,8 @@
 
     [Parameter] public IReadOnlyList<PoolEntry> ScoredOutsidePool { get; set; } = Array.Empty<PoolEntry>();
 
+    [Parameter] public IReadOnlyDictionary<Guid, PoolEntry> FirstScores { get; set; } = new Dictionary<Guid, PoolEntry>();
+
     [Parameter] public int QualifyingCount { get; set; }
 
     [Parameter] public EventCallback<Chart> OnOpen { get; set; }
@@ -236,7 +238,7 @@
             var rows = Folder
                 .Where(c => Charts.ContainsKey(c.ChartId))
                 .Select((c, i) => new Row(Charts[c.ChartId], i + 1, c.Holders,
-                    scores.GetValueOrDefault(c.ChartId),
+                    scores.GetValueOrDefault(c.ChartId) ?? FirstScores.GetValueOrDefault(c.ChartId),
                     pooled.Contains(c.ChartId) ? HardmodeState.InPool
                         : scores.ContainsKey(c.ChartId) ? HardmodeState.OutsidePool
                         : HardmodeState.NotPlayed))
@@ -255,6 +257,10 @@
             }
         }
     }
+
+    public IEnumerable<ChartInList> InView() => Sections.Where(section => !_collapsed.Contains(section.Key)).SelectMany(section => section.Rows).Select(row => new ChartInList(row.Chart));
+
+    public void PutIn(ChartScored scored) => _standings = scored.PutIn(_standings);
 
     private static string StateClass(HardmodeState state) => state switch
     {

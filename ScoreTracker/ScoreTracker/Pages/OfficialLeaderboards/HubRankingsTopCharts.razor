@@ -72,6 +72,8 @@ else
 
     private sealed record Section(TierListCategory Tier, IReadOnlyList<OfficialPlayerChartRecord> Rows);
 
+    public IEnumerable<Guid> InView() => (IsCoOp ? _fifty : _sections.SelectMany(section => section.Rows)).Select(placement => placement.ChartId);
+
     private int _poolCount;
     private IReadOnlyList<OfficialPlayerChartRecord> _fifty = Array.Empty<OfficialPlayerChartRecord>();
     private IReadOnlyList<Section> _sections = Array.Empty<Section>();

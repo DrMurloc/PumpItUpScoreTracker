@@ -607,7 +607,8 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
     [Fact]
     [Trait("Verifies", "BUILTON-013")]
     [Trait("Verifies", "SESSION-018")]
-    public async Task AChartOpensOverTheStoryWhichIsThereAgainOnceItIsClosed()
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task AChartOpensOverTheStoryWithTheOthersOfItsListAndTheStoryIsThereAgainOnceItIsClosed()
     {
         Nights.Night(At(8, 1), Nights.New(D, 20, 2));
         var page = Live();
@@ -616,6 +617,7 @@ public sealed class SessionStoriesTests : LiveSessionsTestBase
         await story.QuerySelector(".piu-chartrow .name")!.ClickAsync(new MouseEventArgs());
         Assert.False(IsOpen(page));
         Assert.Equal((true, MixEnum.Phoenix2, Reno), (OfStories(page).Get(dialog => dialog.Visible), OfStories(page).Get(dialog => dialog.Mix), OfStories(page).Get(dialog => dialog.BoardSubject)));
+        Assert.Equal(story.QuerySelectorAll(".piu-chartrow .name").Select(name => name.FirstChild!.TextContent), OfStories(page).Get(dialog => dialog.List)!().Select(each => each.Chart.Song.Name.ToString()));
 
         await page.InvokeAsync(() => OfStories(page).Get(dialog => dialog.VisibleChanged).InvokeAsync(false));
         Assert.True(IsOpen(page));

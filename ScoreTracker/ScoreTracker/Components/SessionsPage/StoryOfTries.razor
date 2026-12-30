@@ -15,7 +15,7 @@
         }
     </ol>
 </StoryPart>
-<Button Block="true" OnClick="() => Around.OnChart.InvokeAsync(Chart)">@L["Open the chart"]</Button>
+<Button Block="true" OnClick="() => Around.OnChart.InvokeAsync(new ChartOfAStory(Chart, null))">@L["Open the chart"]</Button>
 
 @code {
     [CascadingParameter] private StoryAround Around { get; set; } = null!;

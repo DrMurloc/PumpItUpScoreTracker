@@ -190,6 +190,8 @@ else
 
     [CascadingParameter] private ToDoChange? ToDoChange { get; set; }
 
+    [CascadingParameter] private ChartScored? Scored { get; set; }
+
     private static readonly IReadOnlyList<MixEnum> Supported =
         WidgetRegistry.TryGet("suggested-charts")!.SupportedMixes;
 
@@ -210,6 +212,7 @@ else
     {
         var signature = $"{Widget.Id}|{Widget.ConfigJson}|{Widget.SizePreset}|{EffectiveMix}|{RefreshToken}";
         var pickAgain = FollowBookmark();
+        FollowScore();
         if (signature == _loadedFor && !pickAgain) return;
         _loadedFor = signature;
         await LoadAsync();
@@ -323,6 +326,19 @@ else
         var shown = _sections.SelectMany(s => s.Rows).ToArray();
         return isToDo ? shown.All(r => r.Chart.Id != chartId) : _drawnFromMore && shown.Length == 0;
     }
+
+    private ChartScored? _followedScore;
+
+    private void FollowScore()
+    {
+        if (Scored == _followedScore) return;
+        _followedScore = Scored;
+        if (Scored is not { Best.InPoints: { } best } || Scored.Mix != _mix) return;
+        (_picked, _sections) = (WithScore(_picked, best), WithScore(_sections, best));
+    }
+
+    private static List<SuggestionSection> WithScore(IEnumerable<SuggestionSection> sections, RecordedPhoenixScore best) =>
+        sections.Select(s => s with { Rows = s.Rows.Select(r => r.Chart.Id == best.ChartId ? r with { Score = best } : r).ToList() }).ToList();
 
     private void HideUnmarked() =>
         _sections = _picked

@@ -10,7 +10,7 @@
             <div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0" aria-label="@_words.NameOf(Open)">
                 @foreach (var (play, isJoined, isLate) in half)
                 {
-                    <PlayRow @key="play.At" Play="play" Joined="isJoined" Late="isLate" Words="_words" Mix="Answers.Skyline.Mix" Standings="Later.Standings" Colors="Colors" IsYours="Answers.IsYours" OnChart="@(IsLive ? EventCallback.Factory.Create<Chart>(this, chart => _dialogs!.OpenChart(chart)) : default)" OnBoard="request => _dialogs!.OpenBoard(request)" OnBreakdown="score => _dialogs!.OpenBreakdown(score)" />
+                    <PlayRow @key="play.At" Play="play" Joined="isJoined" Late="isLate" Words="_words" Mix="Answers.Skyline.Mix" Standings="Later.Standings" Colors="Colors" IsYours="Answers.IsYours" OnChart="@(IsLive ? EventCallback.Factory.Create<Chart>(this, chart => _dialogs!.OpenChart(chart, Answers.Plays.Of(Open))) : default)" OnBoard="request => _dialogs!.OpenBoard(request, Answers.Plays.Of(Open))" OnBreakdown="score => _dialogs!.OpenBreakdown(score)" />
                 }
             </div></div>
         }

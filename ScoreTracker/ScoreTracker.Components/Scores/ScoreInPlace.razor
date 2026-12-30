@@ -4,13 +4,13 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
-@attribute [Says("With `data-focus` the cursor is in the number as soon as the form stands on the page. A `ScoreForm` is the other one: a number and a list in two boxes, where a contest’s score goes.")]
+@attribute [Says("With `data-focus` the cursor is in the number as soon as the form stands on the page, and what’s typed takes the place of the number it opened on. A `ScoreForm` is the other one: a number and a list in two boxes, where a contest’s score goes.")]
 @attribute [AnswersKey("Enter", "Saves.")]
 @attribute [AnswersKey("Arrow keys", "Move along the plates, and tap.")]
 @attribute [AnswersKey("Space", "Takes the tapped plate off. On a letter it says that it broke, and again that it didn’t.")]
 @inject IStringLocalizer L
 
-<form @attributes="More" id="@Id" class="piu-rec" novalidate data-letters="@IsLetters.When()" data-row="@Row" data-top="@Top" data-kept="@(IsPerfect && _tapped != Top ? _tapped : null)" data-by-plate="@_isByPlate.When()" @onsubmit="SaveAsync">
+<form @attributes="More" id="@Id" class="piu-rec" novalidate data-letters="@IsLetters.When()" data-row="@Row" data-top="@Top" data-kept="@(IsPerfect && _tapped != Top ? _tapped : null)" data-by-plate="@_isByPlate.When()" aria-busy="@(IsBusy ? "true" : null)" @onsubmit="SaveAsync">
     <div @key="Chart.Id" class="ask">
         <CascadingValue Value="Asked">
             <ScoreField @ref="_field" Label="@L["Score"]" Mix="Mix" Value="_starts" />

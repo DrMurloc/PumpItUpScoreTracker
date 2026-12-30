@@ -1,6 +1,7 @@
 using System.Globalization;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Storybook;
@@ -35,6 +36,18 @@ public sealed class GradeGoalsTests : ComponentTestBase
         Assert.Equal(["SSS+"], heard);
         Assert.Equal(3, goals.FindAll(".takes").Count);
         Assert.Equal("15 Greats from SSS+", goals.FindAll(".takes > .need")[1].TextContent.Trim());
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTKIT-003")]
+    public async Task TheOneThatIsLitAlreadyCanBePickedToo()
+    {
+        var heard = new List<string>();
+        var goals = Draw([Sss, SssPlus], p => p.Add(g => g.Value, "SSS").Add(g => g.ValueChanged, EventCallback.Factory.Create<string>(this, heard.Add)));
+
+        foreach (var at in new[] { 1, 0 }) await goals.FindAll("input")[at].ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["SSS"], heard);
     }
 
     [Fact]

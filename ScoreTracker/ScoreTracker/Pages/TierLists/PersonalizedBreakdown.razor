@@ -189,7 +189,7 @@ else
                             </MudMenuItem>
                         </MudMenu>
                     </div>
-                    <ProjectionSpread Rows="_spreadRows" Mix="_currentMix" ChartSelected="OpenChart"
+                    <ProjectionSpread Rows="_spreadRows" Mix="_currentMix" ChartSelected="chart => OpenChart(chart, InTheSpread)"
                                       RailBy="@(_spreadSort == "Mine" ? ProjectionSpread.SpreadRail.Mine : ProjectionSpread.SpreadRail.Projected)"></ProjectionSpread>
                     <div class="bd-spread-legend">
                         <span><span class="bd-legend-dot"></span> @L["Projected Score"]</span>
@@ -213,9 +213,7 @@ else
                     {
                         continue;
                     }
-                    var shown = _showAllGroups.Contains(group.Key)
-                        ? group.Movers
-                        : group.Movers.Take(InitialMoversShown).ToArray();
+                    var shown = Shown(group.Key, group.Movers);
                     <div class="bd-mover-group">
                         <div class="bd-group-head">
                             <MudText Typo="Typo.subtitle1">@group.Title</MudText>
@@ -230,10 +228,10 @@ else
                             var expanded = _expandedCharts.Contains(mover.ChartId);
                             <div class="bd-mover" role="button" tabindex="0" @onclick="() => ToggleExpanded(mover.ChartId)">
                                 <span class="bd-jacket" style="background-image:url('@chart.Song.ImagePath')"
-                                      @onclick:stopPropagation="true" @onclick="() => OpenChart(chart)"></span>
+                                      @onclick:stopPropagation="true" @onclick="() => OpenChart(chart, AmongTheMovers)"></span>
                                 <span class="bd-mover-song">
                                     <span class="bd-mover-name" @onclick:stopPropagation="true"
-                                          @onclick="() => OpenChart(chart)">@chart.Song.Name</span>
+                                          @onclick="() => OpenChart(chart, AmongTheMovers)">@chart.Song.Name</span>
                                     <span class="bd-pair">
                                         @if (mover.ProjectedScore != null)
                                         {
@@ -367,7 +365,8 @@ else
             </section>
         }
     </div>
-    <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
+    <ChartDetailsDialog @bind-Visible="_detailsOpen" @bind-Visible:after="ComeBackFromDetails" Chart="_detailsChart" Mix="_currentMix"
+                        List="_detailsList" OnScored="PutIn"></ChartDetailsDialog>
 }
 <style>
     .bd-page {
@@ -1136,10 +1135,45 @@ else
         await UiSettings.SetSetting(SpreadSortKey, sort);
     }
 
-    private void OpenChart(Chart chart)
+    private Func<IEnumerable<ChartInList>>? _detailsList;
+    private bool _hasNewScores;
+
+    private void OpenChart(Chart chart, Func<IEnumerable<ChartInList>> list)
     {
         _detailsChart = chart;
+        _detailsList = list;
         _detailsOpen = true;
+    }
+
+    private IEnumerable<ChartInList> InTheSpread() => _spreadRows.Select(row => new ChartInList(row.Chart));
+
+    private IEnumerable<ChartInList> AmongTheMovers() => MoverGroups.SelectMany(group => Shown(group.Key, group.Movers))
+        .Where(mover => _charts.ContainsKey(mover.ChartId)).Select(mover => new ChartInList(_charts[mover.ChartId]));
+
+    private IEnumerable<ChartInList> AmongTheGaps() => _gaps.Select(gap => gap.Chart).Concat(_notPlayed.Select(row => row.Chart)).Select(chart => new ChartInList(chart));
+
+    private IReadOnlyList<BreakdownChartRecord> Shown(string group, IReadOnlyList<BreakdownChartRecord> movers) =>
+        _showAllGroups.Contains(group) ? movers : movers.Take(InitialMoversShown).ToArray();
+
+    private void PutIn(ChartScored scored)
+    {
+        if (scored.Best.InPoints is not { } best) return;
+        _scores[scored.Chart] = best;
+        _hasNewScores = true;
+        if (best.Score is { } mine)
+        {
+            _gaps = _gaps.Select(gap => gap.Chart.Id == scored.Chart ? gap with { Mine = mine, Delta = (int)mine - gap.Projected } : gap).ToArray();
+            _spreadRows = _spreadRows.Select(row => row.Chart.Id == scored.Chart ? row with { Mine = mine } : row).ToArray();
+        }
+
+        ComeBackFromDetails();
+    }
+
+    private void ComeBackFromDetails()
+    {
+        if (_detailsOpen || !_hasNewScores) return;
+        _hasNewScores = false;
+        RebuildViews();
     }
 
     private static readonly IDictionary<TierListCategory, string> TierNames = new Dictionary<TierListCategory, string>
@@ -1235,7 +1269,7 @@ else
     private string BandHigh => (_breakdown!.CompetitiveLevel + _breakdown.CompetitiveWindow).ToString("N1");
 
     private RenderFragment NameCell(Chart chart) =>
-        @<span class="bd-gap-name" role="button" tabindex="0" @onclick="() => OpenChart(chart)">
+        @<span class="bd-gap-name" role="button" tabindex="0" @onclick="() => OpenChart(chart, AmongTheGaps)">
             <span class="bd-jacket-sm" style="background-image:url('@chart.Song.ImagePath')"></span>
             <span class="bd-gap-title">@chart.Song.Name</span>
         </span>;

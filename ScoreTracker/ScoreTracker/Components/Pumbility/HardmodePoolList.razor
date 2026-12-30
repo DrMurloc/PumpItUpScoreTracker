@@ -208,6 +208,10 @@
         }
     }
 
+    public IEnumerable<ChartInList> InView() => Sections.Where(section => !_collapsed.Contains(section.Key)).SelectMany(section => section.Rows).Select(row => new ChartInList(row.Chart));
+
+    public void PutIn(ChartScored scored) => _standings = scored.PutIn(_standings);
+
     private static int Band(double value, double mean, double deviation)
     {
         if (deviation <= 0) return 2;

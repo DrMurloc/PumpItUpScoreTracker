@@ -530,4 +530,19 @@ public sealed class SkylineBelowTheTopTests : LiveSessionsTestBase
         Assert.Equal(["Before sessions"], Cards(page));
         Mediator.Verify(m => m.Send(It.IsAny<GetPeerStandingsForScoresQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task ChartDetailsGoesThroughEveryChartOfTheSessionAlsoThoseNotDrawnYet()
+    {
+        Nights.Night(At(6, 1), Passes(12));
+        var page = Live();
+        Assert.Equal(8, page.FindAll(".sn-plays .piu-chartrow").Count);
+
+        await page.Find(".sn-plays .piu-chartrow .name").ClickAsync(new MouseEventArgs());
+
+        var handed = page.Handed();
+        Assert.Equal(12, handed.Length);
+        Assert.Equal(page.FindAll(".sn-plays .piu-chartrow .name").Select(name => name.FirstChild!.TextContent), handed[..8]);
+    }
 }

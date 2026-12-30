@@ -9,6 +9,8 @@ using Moq;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
+using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Components.MoM;
 using ScoreTracker.Web.Pages.Competition.MoM;
 using Xunit;
 
@@ -99,5 +101,18 @@ public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
         Assert.Empty(cut.FindAll("[data-testid=mom-hero-place]"));
         Assert.Contains("Draft", cut.Find(".mom-chip-draft").TextContent);
         Assert.Equal("Points", cut.Find(".sbd-tally-k").TextContent.Trim());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task ChartDetailsGoesThroughTheSessionsChartsAsTheyAreSorted()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var cut = Render();
+        Assert.Equal(_view.Charts.Select(played => played.Chart.Chart.Song.Name.ToString()), cut.Handed());
+
+        await cut.InvokeAsync(() => cut.FindComponent<MoMChartList>().Instance.OnSort.InvokeAsync(MoMChartList.ChartSort.Score));
+
+        Assert.Equal(_view.Charts.OrderByDescending(played => (int)played.Chart.Score).Select(played => played.Chart.Chart.Song.Name.ToString()), cut.Handed());
     }
 }

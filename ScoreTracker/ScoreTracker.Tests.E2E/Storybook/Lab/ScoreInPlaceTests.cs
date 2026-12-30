@@ -159,6 +159,28 @@ public sealed class ScoreInPlaceTests(StorybookFixture storybook) : LabTest(stor
         await Expect(Box("saved")).ToHaveTextAsync("991,204, Superb Game.");
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Safari, false)]
+    [InlineData(Engine.Safari, true)]
+    public async Task WhatIsTypedTakesThePlaceOfTheNumberItOpenedOn(Engine engine, bool isPressedFirst)
+    {
+        await OpenAsync("LiveSavesInADialog", engine);
+        await OpenDialogAsync("chart");
+        var number = Page.Locator("#form .digits > input");
+        await Expect(number).ToBeFocusedAsync();
+        if (isPressedFirst) await number.ClickAsync();
+
+        await Page.Keyboard.TypeAsync("991204");
+        await Expect(number).ToHaveValueAsync("991,204");
+
+        await number.ClickAsync();
+        await Page.Keyboard.PressAsync("End");
+        await Page.Keyboard.PressAsync("Backspace");
+        await Expect(number).ToHaveValueAsync("991,20");
+    }
+
     private async Task ExpectSaveAsync(string form, string words, bool isOff = false)
     {
         await Expect(Save(form)).ToHaveAccessibleNameAsync(words);

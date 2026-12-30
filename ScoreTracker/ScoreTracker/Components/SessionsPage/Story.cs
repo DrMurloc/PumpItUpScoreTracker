@@ -12,7 +12,9 @@ public sealed record TowerStory(SessionsAnswers Answers, Tower Tower) : Story(An
 
 public sealed record NumberStory(SessionsAnswers Answers, SkylineNumber Number) : Story(Answers);
 
-public sealed record StoryAround(LaterAnswers Later, ScoreColorSettings Colors, EventCallback<Chart> OnChart, EventCallback<SkylineSession> OnSession);
+public sealed record StoryAround(LaterAnswers Later, ScoreColorSettings Colors, EventCallback<ChartOfAStory> OnChart, EventCallback<SkylineSession> OnSession);
+
+public sealed record ChartOfAStory(Chart Chart, IEnumerable<SessionPlay>? Among);
 
 public sealed record StorySession(SkylineSession Session, string Words, string? Note = null);
 

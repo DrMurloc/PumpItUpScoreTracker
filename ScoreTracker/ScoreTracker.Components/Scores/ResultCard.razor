@@ -5,7 +5,7 @@
 @attribute [ReadsVariable("--bleed", "1.125rem", "How far the band of a reached goal goes on both sides, to the edge of what the card stands in. That’s a dialog’s body, unless the page says otherwise.")]
 @inject IStringLocalizer L
 
-<article @attributes="More" class="piu-result" tabindex="-1" aria-label="@Aloud">
+<article @attributes="More" class="piu-result" data-long="@IsLong.When()" tabindex="-1" aria-label="@Aloud">
     <div class="now">
         <OwnScore Chart="Chart" Score="Now" Mix="Mix" Standing="@(IsBroken || IsLetters ? null : Standing)" Size="Size.Large" Plain="true" CountsFrom="@(Way == ResultWay.Better ? Had!.Number : null)" />
         @if (Plain is { } plain)
@@ -46,6 +46,8 @@
 </article>
 
 @code {
+    private const int SevenDigits = 1_000_000;
+
     private enum ResultWay
     {
         First,
@@ -107,6 +109,8 @@
 
     private bool IsBroken => Now.Result.IsBroken;
 
+    private bool IsLong => IsLetters && Now.Number >= SevenDigits;
+
     private ScoreEntry? Had => Before is { Result.IsBroken: false } && (IsLetters ? Before.Grade != null : Before.Number != null) ? Before : null;
 
     private bool IsAFirst => IsGood && Now.Result.Plate == PhoenixPlate.PerfectGame && Before?.Result.Plate != PhoenixPlate.PerfectGame;
@@ -131,9 +135,9 @@
 
     private string? Plain => Way switch
     {
+        _ when Now == Before => L["Same as before. Nothing changed"],
         ResultWay.Broken when Had == null => null,
         ResultWay.Broken or ResultWay.Lower => L["Chart Details: Replaced {0}", Replaced],
-        ResultWay.Same when Now == Had => L["Same as before. Nothing changed"],
         ResultWay.Same => Now.Result.Plate is { } plate ? L["Same score, now with {0}", plate.GetName(Mix)] : null,
         _ => Now.Number == null ? L["Passed"] : null
     };

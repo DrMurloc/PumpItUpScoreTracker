@@ -170,6 +170,7 @@
 .piu-result>.now{display:grid;gap:.5rem;padding:.125rem var(--by) .875rem}
 .piu-result>.now>.piu-score{--n:min(3.75rem,16.4cqi);--g:min(3rem,13.2cqi);--p:min(1.625rem,7.2cqi);--w:min(6rem,26cqi);column-gap:min(.75rem,3cqi)}
 .piu-result>.now>.piu-score[data-full]{--n:min(3.75rem,14.6cqi)}
+.piu-result[data-long]>.now>.piu-score{--n:min(3.75rem,12cqi)}
 .piu-result>.now>.piu-score>.n{text-shadow:none}
 .piu-result>.now>.plain{margin:0;font-size:var(--type-body);line-height:1.4;color:var(--mix-ink-muted)}
 .piu-result>.gains{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0 var(--by) 1rem}

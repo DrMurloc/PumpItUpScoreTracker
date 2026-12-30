@@ -56,18 +56,14 @@ public sealed record BoardAnswer(LeaderboardScope Scope, IReadOnlyList<UserPhoen
 }
 
 public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor currentUser, IUserReader users,
-    FeatureGate features)
+    FeatureGate features, PeopleOnBoards? known = null)
 {
-    private const string WorldCommunity = "World";
-
     private Guid _chartId;
-    private IReadOnlyDictionary<Guid, Name> _communitiesById = new Dictionary<Guid, Name>();
-    private IReadOnlySet<Guid> _clubmates = new HashSet<Guid>();
+    private ReadersCommunities _communities = ReadersCommunities.None;
     private bool _isLimboChart;
-    private Task<User?>? _me;
     private MixEnum _mix;
     private readonly Dictionary<bool, OfficialChartBoardRecord?> _officialBoards = new();
-    private IReadOnlySet<Name> _places = new HashSet<Name>();
+    private PeopleOnBoards _people = known ?? new PeopleOnBoards(mediator, currentUser, users, features);
     private IReadOnlySet<PeerVoice>? _pumbilityPeers;
     private IReadOnlySet<Guid> _rivalUserIds = new HashSet<Guid>();
     private IReadOnlyList<RivalSubject> _rivals = Array.Empty<RivalSubject>();
@@ -75,9 +71,9 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
 
     public Chart? Chart { get; private set; }
 
-    public IReadOnlyList<Name> Communities { get; private set; } = Array.Empty<Name>();
+    public IReadOnlyList<Name> Communities => _communities.Clubs;
 
-    public IReadOnlySet<Name> Regions { get; private set; } = new HashSet<Name>();
+    public IReadOnlySet<Name> Regions => _communities.Regions;
 
     public IReadOnlySet<string> TagsOfRivals => _rivals.Where(r => r.Tag != null).Select(r => r.Tag!)
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -92,13 +88,21 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
         (_chartId, _mix) = (chartId, mix);
         _officialBoards.Clear();
         _pumbilityPeers = null;
-        _me = null;
+        _people = known ?? new PeopleOnBoards(mediator, currentUser, users, features);
         return Chart = (await mediator.Send(new GetChartsQuery(mix, ChartIds: new[] { chartId }))).FirstOrDefault();
     }
 
     public async Task ReadAsync()
     {
-        await Task.WhenAll(ReadWorldAsync(), ReadLimboAsync(), ReadCommunitiesAsync(), ReadRivalsAsync());
+        await Task.WhenAll(ReadTheScoresAsync(), ReadLimboAsync(), ReadCommunitiesAsync(), ReadRivalsAsync());
+    }
+
+    public async Task ReadTheScoresAsync()
+    {
+        _world = (await mediator.Send(new GetPhoenixScoresForChartQuery(_chartId, _mix)))
+            .Where(s => s.IsPublic)
+            .OrderByDescending(s => (int)s.Score)
+            .ToArray();
     }
 
     public bool Has(LeaderboardScope scope, Guid? subject)
@@ -139,8 +143,8 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
         if (peers.Rivals) boards.Add((LeaderboardScope.Rivals, null));
         if (peers.CompetitiveLevel) boards.Add((LeaderboardScope.CompetitivePeers, null));
         if (peers.Pumbility) boards.Add((LeaderboardScope.PumbilityPeers, null));
-        boards.AddRange(_communitiesById.Where(c => peers.CommunityIds.Contains(c.Key)).Select(c =>
-            c.Value == WorldCommunity ? (LeaderboardScope.World, (Name?)null) : (LeaderboardScope.Community, c.Value)));
+        boards.AddRange(_communities.ById.Where(c => peers.CommunityIds.Contains(c.Key)).Select(c =>
+            c.Value == PeopleOnBoards.WorldCommunity ? (LeaderboardScope.World, (Name?)null) : (LeaderboardScope.Community, c.Value)));
         return boards.Where(board => Has(board.Scope, null) || board.Community != null).ToArray();
     }
 
@@ -172,7 +176,7 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
                 var (name, isNoAccount) = (score.UserName.ToString(), score.UserId == Guid.Empty);
                 rows.Add(new BoardRow(tiePlace,
                     ThemeScales.PlaceFraction(tiePlace, total),
-                    score, score.UserId == Viewer, _clubmates.Contains(score.UserId),
+                    score, score.UserId == Viewer, _communities.Clubmates.Contains(score.UserId),
                     isNoAccount ? rivalTags.Contains(name) : _rivalUserIds.Contains(score.UserId),
                     isNoAccount && answer.OfficialNames.Contains(name),
                     answer.SupplementedTags.Contains(name)));
@@ -188,14 +192,6 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
         return (await users.GetUsers(rows.Select(r => r.Score.UserId).Distinct())).ToDictionary(u => u.Id);
     }
 
-    private async Task ReadWorldAsync()
-    {
-        _world = (await mediator.Send(new GetPhoenixScoresForChartQuery(_chartId, _mix)))
-            .Where(s => s.IsPublic)
-            .OrderByDescending(s => (int)s.Score)
-            .ToArray();
-    }
-
     private async Task ReadLimboAsync()
     {
         _isLimboChart = (await mediator.Send(new GetLimboChartsQuery(_mix))).Contains(_chartId);
@@ -203,35 +199,12 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
 
     private async Task ReadCommunitiesAsync()
     {
-        if (!currentUser.IsLoggedIn) return;
-        var communities = (await mediator.Send(new GetMyCommunitiesQuery())).ToArray();
-        _communitiesById = communities.ToDictionary(c => c.CommunityId, c => c.CommunityName);
-        _places = communities.Where(c => c.IsRegional).Select(c => c.CommunityName).ToHashSet();
-        Communities = communities
-            .Where(c => !c.IsRegional && c.CommunityName != WorldCommunity)
-            .Select(c => c.CommunityName).ToArray();
-        var countries = communities.Where(c => c.IsRegional && !c.IsBigRegionOrState);
-        if (features.IsOn(FeatureToggle.CommunityMap))
-        {
-            var home = (await MeAsync())?.Country;
-            countries = countries.Where(c => c.CommunityName == home);
-        }
-
-        Regions = countries.Select(c => c.CommunityName).ToHashSet();
-        var members = await Task.WhenAll(Communities.Select(community =>
-            mediator.Send(new GetCommunityMembersQuery(community))));
-        _clubmates = members.SelectMany(each => each).ToHashSet();
-    }
-
-    private Task<User?> MeAsync()
-    {
-        return _me is null or { IsFaulted: true } ? _me = users.GetUser(currentUser.User.Id) : _me;
+        _communities = await _people.CommunitiesAsync();
     }
 
     private async Task ReadRivalsAsync()
     {
-        if (!currentUser.IsLoggedIn) return;
-        _rivals = await mediator.Send(new GetMyRivalsQuery(_mix)) ?? Array.Empty<RivalSubject>();
+        _rivals = await _people.RivalsAsync(_mix);
         _rivalUserIds = _rivals.Where(r => r.UserId != null).Select(r => r.UserId!.Value).ToHashSet();
     }
 
@@ -295,7 +268,7 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
 
         return new BoardAnswer(LeaderboardScope.Official, board.Entries
             .Select(e => new UserPhoenixScore(
-                e.Player.UserId is { } id && (id == Viewer || _clubmates.Contains(id) || _rivalUserIds.Contains(id))
+                e.Player.UserId is { } id && (id == Viewer || _communities.Clubmates.Contains(id) || _rivalUserIds.Contains(id))
                     ? id
                     : Guid.Empty,
                 _chartId, e.Player.Username, e.Score, null, false))
@@ -313,7 +286,7 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
     {
         if (community is not { } name) return new BoardAnswer(scope, Array.Empty<UserPhoenixScore>());
         var scores = await mediator.Send(new GetPhoenixRecordsForCommunityQuery(name, _chartId, _mix));
-        if (scope == LeaderboardScope.Community && _places.Contains(name) && (await MeAsync())?.Country != name)
+        if (scope == LeaderboardScope.Community && _communities.Places.Contains(name) && (await _people.ReaderAsync())?.Country != name)
             scores = scores.Where(score => score.IsPublic || score.UserId == Viewer);
         return new BoardAnswer(scope, scores.ToArray());
     }

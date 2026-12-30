@@ -142,6 +142,10 @@
         _standings = await standingsTask;
     }
 
+    public IEnumerable<ChartInList> InView() => _list?.InView() ?? [];
+
+    public void PutIn(ChartScored scored) => _standings = scored.PutIn(_standings);
+
     private async Task SetDensity(UiDensity density)
     {
         _density = density;

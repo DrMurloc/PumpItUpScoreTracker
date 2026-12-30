@@ -1,0 +1,33 @@
+@inject NavigationManager Site
+
+@if (Recording.Saved is { } saved)
+{
+    <CascadingValue Value="Colors.Colors">
+        <ResultCard Chart="Chart" Mix="Mix" Now="saved.Now" Before="Recording.Before" Standing="@(saved.Standing == null ? null : PeersInTheBox.Of(saved.Standing, L))" Worth="saved.Worth" Gain="saved.Gain" Reached="saved.Reached" Next="saved.Next">
+            <Actions>
+                <Button Kind="Kind.Primary" OnClick="OnDone">@L["Done"]</Button>
+                <ShareButton Label="@L["Randomizer: Share"]" Title="@($"{Chart.Song.Name} {Chart.DifficultyString}")" Href="@Site.ToAbsoluteUri(Chart.CanonicalPath()).ToString()" />
+            </Actions>
+        </ResultCard>
+    </CascadingValue>
+}
+else
+{
+    <ScoreInPlace Chart="Chart" Mix="Mix" Before="Recording.Before" Starts="Recording.Before" GreatCosts="@(Chart.NoteCount is > 0 and var notes ? new PointsInNotes(notes).CostOf(Judgment.Great) : null)" SavesIn="@SavesIn" Error="@Recording.Error" OnSave="OnSave" data-focus />
+}
+
+@code {
+    [Parameter] [EditorRequired] public Recording Recording { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string SavesIn { get; set; } = "";
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public EventCallback<ScoreEntry> OnSave { get; set; }
+
+    [Parameter] public EventCallback OnDone { get; set; }
+
+    private Chart Chart => Recording.Opened.Chart;
+
+    private MixEnum Mix => Recording.Opened.Mix;
+}

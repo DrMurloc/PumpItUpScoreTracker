@@ -103,7 +103,7 @@ else
                     </MudButtonGroup>
                 </span>
             </div>
-            <MoMChartList Charts="v.Charts" Density="_density" Sort="_sort" Mix="v.Mix" OnOpen="ShowChart" OnSort="SetSort"></MoMChartList>
+            <MoMChartList @ref="_session" Charts="v.Charts" Density="_density" Sort="_sort" Mix="v.Mix" OnOpen="ShowChart" OnSort="SetSort"></MoMChartList>
         </div>
         <div class="sbd-section">
             <div class="sbd-section-head">
@@ -114,7 +114,7 @@ else
         </div>
         <MoMCompareSection Session="v" IsOwn="_isOwn" OnTargetChanged="t => _compareTarget = t"></MoMCompareSection>
     </MudPaper>
-    <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="v.Mix"></ChartDetailsDialog>
+    <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="v.Mix" List="() => _session!.InView()"></ChartDetailsDialog>
     <ShareCardSettingsDialog @bind-Visible="_downloadOpen" SignedIn="CurrentUser.IsLoggedIn" PhoenixScoring="true"
                              OffersPumbility="true" HideListBoundaries="true" CornerLabel="@L["Session points"]"
                              SampleBuilder="BuildSampleCard" OnDownload="DownloadImage" FileName="@FileName"></ShareCardSettingsDialog>
@@ -140,6 +140,7 @@ else
     private Guid? _compareTarget;
     private bool _detailsOpen;
     private Chart? _detailsChart;
+    private MoMChartList? _session;
     private bool _downloadOpen;
 
     private string Date => (_view?.PublishedAt ?? Clock.Now).ToString("yyyy-MM-dd");

@@ -47,7 +47,7 @@ public sealed class OneChartTests : OneChartTestBase
         var all = typeof(ChartDetailsSettings).GetProperties().Where(p => p.IsDefined(typeof(ParameterAttribute), false)).Select(p => p.Name).Order().ToArray();
 
         var dialog = Open(more: p => p.Add(d => d.VisibleChanged, _ => { }).Add(d => d.BoardScope, LeaderboardScope.Community).Add(d => d.BoardCommunity, Name.From("Club")).Add(d => d.BoardSupplemented, true)
-            .Add(d => d.BoardSubject, Guid.NewGuid()).Add(d => d.AutoPlay, true).Add(d => d.Score, Best(984_156)).Add(d => d.Standing, Among()).Add(d => d.IsToDo, true).Add(d => d.OnToDo, _ => { }).Add(d => d.OnScoreRecorded, () => { })
+            .Add(d => d.BoardSubject, Guid.NewGuid()).Add(d => d.AutoPlay, true).Add(d => d.Score, Best(984_156)).Add(d => d.Standing, Among()).Add(d => d.IsToDo, true).Add(d => d.OnToDo, _ => { }).Add(d => d.OnScoreRecorded, () => { }).Add(d => d.List, () => []).Add(d => d.OnScored, _ => { }).Add(d => d.OnListed, _ => { })
             .Add(d => d.OfficialPlace, 1).Add(d => d.OfficialFolderPlace, 2).Add(d => d.InitialTab, ChartDetailsDialog.DetailsTab.Stats).Add(d => d.FocusCommentId, Guid.NewGuid()).Add(d => d.InitialCommentAudience, ScoreTracker.ChartComments.Contracts.CommentAudience.Public));
 
         var handed = isNew ? dialog.FindComponent<Bunit.TestDoubles.Stub<OneChart>>().Instance.Parameters.Keys : dialog.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsOfToday>>().Instance.Parameters.Keys;
@@ -173,7 +173,7 @@ public sealed class OneChartTests : OneChartTestBase
         Assert.Equal(which != "best", Plain(dialog, ".cd-yours").Contains("984,156"));
         Assert.Equal(which == "boards" ? 0 : 1, dialog.FindAll(".piu-board > .row").Count);
         Assert.Contains("song by SLAM", Plain(dialog, ".cd-known"));
-        Assert.Equal(2, dialog.FindAll(".cd-acts button").Count);
+        Assert.Equal(2, dialog.FindAll(".cd-acts .piu-iconbtn").Count);
         Assert.Equal(which is "best" or "peers" or "boards" ? 1 : 0, dialog.FindAll("dialog button").Count(button => button.TextContent == "Try again"));
         Assert.DoesNotContain("Raw words", dialog.Markup);
     }
@@ -362,7 +362,7 @@ public sealed class OneChartTests : OneChartTestBase
         var dialog = Open();
         Assert.Equal([isThere, isThere], Pressed(dialog));
 
-        foreach (var at in new[] { 0, 1 }) await dialog.FindAll(".cd-acts button")[at].ClickAsync(new MouseEventArgs());
+        foreach (var at in new[] { 0, 1 }) await dialog.FindAll(".cd-acts .piu-iconbtn")[at].ClickAsync(new MouseEventArgs());
 
         Assert.Equal([!isThere, !isThere], Pressed(dialog));
         foreach (var list in new[] { ChartListType.ToDo, ChartListType.Favorite })
@@ -374,17 +374,20 @@ public sealed class OneChartTests : OneChartTestBase
 
     [Fact]
     [Trait("Verifies", "DETAILS-016")]
-    public async Task APageThatKeepsToDoItselfIsToldAndItsWordCounts()
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task WhatThePageKnowsOfToDoStandsUntilTheListsComeAndItHearsOfEveryChange()
     {
         SignIn();
-        var told = new List<Guid>();
-        var dialog = Open(more: p => p.Add(d => d.IsToDo, true).Add(d => d.OnToDo, told.Add));
+        var (lists, told) = (Waits<GetSavedChartsQuery, IEnumerable<SavedChartRecord>>(), new List<ChartListed>());
+        var dialog = Open(more: p => p.Add(d => d.IsToDo, true).Add(d => d.OnToDo, _ => Assert.Fail("The page would save it a second time")).Add(d => d.OnListed, told.Add));
         Assert.Equal([true, false], Pressed(dialog));
+        await dialog.InvokeAsync(() => lists.SetResult([new SavedChartRecord(ChartListType.ToDo, NineteenFifty.Id)]));
 
-        await dialog.Find(".cd-acts button").ClickAsync(new MouseEventArgs());
+        foreach (var button in new[] { 0, 1 }) await dialog.FindAll(".cd-acts .piu-iconbtn")[button].ClickAsync(new MouseEventArgs());
 
-        Assert.Equal([NineteenFifty.Id], told);
-        Mediator.Verify(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal([new ChartListed(NineteenFifty.Id, ChartListType.ToDo, false), new ChartListed(NineteenFifty.Id, ChartListType.Favorite, true)], told);
+        Assert.Equal([false, true], Pressed(dialog));
+        Mediator.Verify(m => m.Send(new RemoveChartFromListCommand(ChartListType.ToDo, NineteenFifty.Id), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -394,7 +397,7 @@ public sealed class OneChartTests : OneChartTestBase
         Mediator.Setup(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("Raw words"));
         var dialog = Open();
 
-        await dialog.FindAll(".cd-acts button")[1].ClickAsync(new MouseEventArgs());
+        await dialog.FindAll(".cd-acts .piu-iconbtn")[1].ClickAsync(new MouseEventArgs());
 
         Assert.Equal([false, false], Pressed(dialog));
         Assert.Contains("Something went wrong.", $"{JSInterop.Invocations["PIU.toast"].Single().Arguments[1]}");
@@ -526,7 +529,7 @@ public sealed class OneChartTests : OneChartTestBase
 
     private static string PickedBoard(IRenderedFragment dialog) => dialog.Find(".cd-line option[data-on]").GetAttribute("value")!;
 
-    private static bool[] Pressed(IRenderedFragment dialog) => dialog.FindAll(".cd-acts button").Select(button => button.GetAttribute("aria-pressed") == "true").ToArray();
+    private static bool[] Pressed(IRenderedFragment dialog) => dialog.FindAll(".cd-acts .piu-iconbtn").Select(button => button.GetAttribute("aria-pressed") == "true").ToArray();
 
     private TaskCompletionSource<TAnswer> Waits<TQuestion, TAnswer>() where TQuestion : IRequest<TAnswer>
     {

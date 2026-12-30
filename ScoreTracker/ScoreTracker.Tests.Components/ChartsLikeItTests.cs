@@ -163,12 +163,12 @@ public sealed class ChartsLikeItTests : OneChartTestBase
     public async Task ABookmarkInARowAndTheOneAtTheFootAreTheSame(bool doesThePageKeepThem)
     {
         SignIn();
-        var told = new List<Guid>();
+        var told = new List<ChartListed>();
         Mediator.Setup(m => m.Send(It.IsAny<GetSavedChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([new SavedChartRecord(ChartListType.Favorite, Kugutsu.Id)]);
         AreAlike((Kugutsu, .67));
         var dialog = OpenOn(DetailsTab.Stats, more: p =>
         {
-            if (doesThePageKeepThem) p.Add(d => d.IsToDo, true).Add(d => d.OnToDo, told.Add);
+            if (doesThePageKeepThem) p.Add(d => d.IsToDo, true).Add(d => d.OnToDo, _ => { }).Add(d => d.OnListed, told.Add);
         });
 
         await Rows(dialog).Single().QuerySelector(".piu-iconbtn")!.ClickAsync(new MouseEventArgs());
@@ -176,8 +176,8 @@ public sealed class ChartsLikeItTests : OneChartTestBase
         await PressAsync(dialog, "Kugutsu");
 
         Assert.Equal(["true", "true"], dialog.FindAll(".cd-acts .piu-iconbtn").Select(button => button.GetAttribute("aria-pressed")));
-        Assert.Equal(doesThePageKeepThem ? [Kugutsu.Id] : [], told);
-        Mediator.Verify(m => m.Send(new SaveChartToListCommand(ChartListType.ToDo, Kugutsu.Id), It.IsAny<CancellationToken>()), doesThePageKeepThem ? Times.Never : Times.Once);
+        Assert.Equal(doesThePageKeepThem ? [new ChartListed(Kugutsu.Id, ChartListType.ToDo, true)] : [], told);
+        Mediator.Verify(m => m.Send(new SaveChartToListCommand(ChartListType.ToDo, Kugutsu.Id), It.IsAny<CancellationToken>()), Times.Once);
         Mediator.Verify(m => m.Send(It.IsAny<GetSavedChartsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 

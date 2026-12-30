@@ -134,7 +134,7 @@ else
                 }
             </MudStack>
             <div class="olb-player-top50">
-                <HubRankingsTopCharts Profile="_profile" TypeFilter="@_pool" Charts="Charts" OnOpen="OpenChart"/>
+                <HubRankingsTopCharts @ref="_topFifty" Profile="_profile" TypeFilter="@_pool" Charts="Charts" OnOpen="chart => OpenChart(chart, () => _topFifty!.InView())"/>
             </div>
         }
 
@@ -163,7 +163,7 @@ else
             }
         </MudStack>
 
-        <MudTable T="OfficialPlayerChartRecord" Items="FilteredPlacements" Dense="true" Elevation="0"
+        <MudTable @ref="_placements" T="OfficialPlayerChartRecord" Items="FilteredPlacements" Dense="true" Elevation="0"
                   Breakpoint="Breakpoint.None" RowsPerPage="25"
                   RowClassFunc="@((r, _) => r.IsSupplemented ? "olb-row-supp" : string.Empty)"
                   Class="olb-board-table olb-sticky-first olb-pager-tight">
@@ -204,7 +204,7 @@ else
                     @if (Charts.TryGetValue(context.ChartId, out var chart))
                     {
                         <MudLink title="@L["Chart Details"]" Class="olb-chartlink" Style="cursor:pointer;gap:4px"
-                                 Underline="Underline.None" OnClick="() => OpenChart(chart.Id)">
+                                 Underline="Underline.None" OnClick="() => OpenChart(chart.Id, () => (_placements!.FilteredItems ?? []).Select(placement => placement.ChartId))">
                             <DifficultyBubble Chart="chart" Small="true"/>
                             <SongImage Song="chart.Song" Small="true"/>
                             <MudText Typo="Typo.body2">@chart.Song.Name</MudText>
@@ -223,7 +223,7 @@ else
 
 <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="Mix"
                     BoardScope="ChartLeaderboardScopes.LeaderboardScope.Official"
-                    BoardSupplemented="Supplemented"></ChartDetailsDialog>
+                    BoardSupplemented="Supplemented" List="InTheList"></ChartDetailsDialog>
 
 @code {
     [Parameter] public MixEnum Mix { get; set; }
@@ -289,10 +289,17 @@ else
         _pool = pool;
     }
 
-    private void OpenChart(Guid chartId)
+    private HubRankingsTopCharts? _topFifty;
+    private MudTable<OfficialPlayerChartRecord>? _placements;
+    private Func<IEnumerable<Guid>> _among = () => [];
+
+    private IEnumerable<ChartInList> InTheList() => _among().Where(Charts.ContainsKey).Select(chart => new ChartInList(Charts[chart]));
+
+    private void OpenChart(Guid chartId, Func<IEnumerable<Guid>> among)
     {
         if (!Charts.TryGetValue(chartId, out var chart)) return;
         _detailsChart = chart;
+        _among = among;
         _detailsOpen = true;
     }
 

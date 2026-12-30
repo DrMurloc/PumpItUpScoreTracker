@@ -10,6 +10,7 @@ using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Web.Services;
 
@@ -18,7 +19,10 @@ public sealed record OwnBest(RecordedPhoenixScore? InPoints, XXChartAttempt? InL
     public static OwnBest None { get; } = new(null, null);
 }
 
-public sealed record BestAmongOthers(ScoreWorth? Worth, PeerStanding? Standing, ChartGoals? Goals);
+public sealed record BestAmongOthers(ScoreWorth? Worth, PeerStanding? Standing, ChartGoals? Goals)
+{
+    public double LeftToGain { get; init; }
+}
 
 public sealed class ChartOpening(IMediator mediator, ICurrentUserAccessor currentUser)
 {
@@ -62,7 +66,10 @@ public sealed class ChartOpening(IMediator mediator, ICurrentUserAccessor curren
         return new BestAmongOthers(
             passed is { } own ? worths.ByScore.GetValueOrDefault(own) : null,
             passed is { } mine ? peers.Standings.GetValueOrDefault(mine) : null,
-            ChartGoals.For(mix, chart.NoteCount, best, worths, peers));
+            ChartGoals.For(mix, chart.NoteCount, best, worths, peers))
+        {
+            LeftToGain = worths.ByScore.GetValueOrDefault(PhoenixScore.Max)?.Gain ?? 0
+        };
     }
 
     private async Task<(ScoreWorths Worths, ScoresAmongPeers Peers)> Scores(Chart chart, MixEnum mix,

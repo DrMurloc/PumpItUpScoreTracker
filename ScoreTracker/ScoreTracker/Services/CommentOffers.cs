@@ -44,6 +44,16 @@ public static class CommentOffers
         };
     }
 
+    public static string NameOf(CommentScopeRecord scope, IStringLocalizer L)
+    {
+        return scope.Audience switch
+        {
+            { IsPublic: true } => L["Public"],
+            { IsPrivate: true } => L["Chart Details: Notes"],
+            _ => scope.Label
+        };
+    }
+
     public static string LanguageOf(string? tag)
     {
         if (string.IsNullOrWhiteSpace(tag)) return string.Empty;

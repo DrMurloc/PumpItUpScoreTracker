@@ -140,6 +140,8 @@
 
     private string Plays(int plays) => NumberText.Of(LeaderboardKind.Plays, plays, L);
 
+    public IEnumerable<ChartInList> InView() => Facts.Where(fact => Charts.ContainsKey(fact.ChartId)).Select(fact => new ChartInList(Charts[fact.ChartId]));
+
     private IEnumerable<Fact> Facts
     {
         get

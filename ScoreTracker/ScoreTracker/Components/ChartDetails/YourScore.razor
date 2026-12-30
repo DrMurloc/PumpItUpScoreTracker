@@ -7,9 +7,9 @@
         {
             <p class="none">@L["Sign in to see your score here."]</p>
         }
-        else if (Letters is { } letters)
+        else if (Letters != null)
         {
-            <Score Value="@(new ScoreEntry(letters.LetterGrade, letters.Score, letters.IsBroken))" Mix="Opened.Mix" Size="LibrarySize.Large" />
+            <Score Value="@ScoreEntries.Of(Opened.Best.Value)" Mix="Opened.Mix" Size="LibrarySize.Large" />
         }
         else if (Points is { } points)
         {
@@ -109,7 +109,7 @@
 
     private Task OpenAsync(PeerBoard board) => OnBoard.InvokeAsync(PeerBoardRequest.For(Opened.Chart.Id, _standing!.Sources[_inTheBox!.Boards.ToList().IndexOf(board)]));
 
-    private RenderFragment Drawn(ChartGoals goals) => @<GradeGoals Goals="ShownGoals.Of(goals)" Mix="Opened.Mix" Value="@ShownGoals.IdOf(goals.Picked)" Best="@(goals.Way == GoalWay.Up ? (int?)Points!.Score : null)" Note="@NoteOf(goals)" Help="@WhatAGreatCosts" />;
+    private RenderFragment Drawn(ChartGoals goals) => @<GradeGoals Goals="ShownGoals.Of(goals)" Mix="Opened.Mix" Value="@ShownGoals.IdOf(ShownGoals.Named(goals, Opened.Aim) ?? goals.Picked)" ValueChanged="aim => Opened.Aim = aim" Best="@(goals.Way == GoalWay.Up ? (int?)Points!.Score : null)" Note="@NoteOf(goals)" Help="@WhatAGreatCosts" />;
 
     private RenderFragment ItFailed => @<p class="none">@L["Something went wrong."] <Button Size="LibrarySize.Small" OnClick="OnAgain">@L["Try again"]</Button></p>;
 

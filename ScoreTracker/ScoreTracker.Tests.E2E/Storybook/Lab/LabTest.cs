@@ -49,7 +49,7 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         await Page.Context.CloseAsync();
         Server.Forget(Line.Address);
         await Line.DisposeAsync();
-        Assert.Empty(_broken);
+        Assert.True(_broken.Count == 0, string.Join("\n", _broken));
     }
 
     protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null, bool ownClipboard = false, bool wholeChrome = false, bool backButton = false)
