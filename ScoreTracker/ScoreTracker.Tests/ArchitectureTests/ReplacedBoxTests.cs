@@ -39,7 +39,7 @@ public sealed class ReplacedBoxTests
 
     private static readonly Regex Start = new(@"<(?<ends>/)?(?<name>[A-Za-z][\w.]*)", RegexOptions.None, AMoment);
 
-    private static readonly Regex Key = new(@"\s@key=""@?\(*(?<of>\w+)", RegexOptions.None, AMoment);
+    private static readonly Regex Key = new(@"\s@key=""@?\(*(?<of>\w*)", RegexOptions.None, AMoment);
 
     private static readonly Regex NotForText = new(@"\stype=""(?:checkbox|radio|file|range|hidden|color|button|submit|reset|image)""", RegexOptions.None, AMoment);
 
@@ -64,6 +64,8 @@ public sealed class ReplacedBoxTests
     [Fact]
     public void WhatABoxHasHeardIsReplacedOnlyWithTheBox()
     {
+        Assert.Matches(WhatItHeard, SourceTree.ReadAllText(TheCommentBox));
+
         var alone = UiSource.FilesAnywhere(".razor").Select(file => (File: file, Text: SourceTree.ReadAllText(file))).Where(component => !BoxesIn(component.Text).Any())
             .SelectMany(component => WhatItHeard.Matches(component.Text).Select(field => $"{component.File}: {field.Groups["name"].Value}")).ToArray();
 
@@ -76,6 +78,7 @@ public sealed class ReplacedBoxTests
     [InlineData("""<form @key="turn"><textarea @bind:get="Shown" @bind:set="HearAsync"></textarea></form>""", 1)]
     [InlineData("""<form @key="turn"><label @onwriting="HearWriting"><input type="text" @bind:get="Shown" @bind:set="text => HearAsync(turn, text)" /></label></form>""", 1)]
     [InlineData("""<input @key="_turn" @bind="_text" @bind:event="oninput" />""", 1)]
+    [InlineData("""<form @key="@($"box-{_turn}")"><textarea @bind="_text"></textarea></form>""", 1)]
     [InlineData("""<div @key="@_turn"><p>Name</p><input @oninput="Hear" /></div>""", 1)]
     [InlineData("""<form @key="turn"><label @onwriting="writing => Hear(turn, writing)"><textarea @bind:get="Shown" @bind:set="text => HearAsync(turn, text)"></textarea></label></form>""", 0)]
     [InlineData("""@foreach (var row in _rows) {<li @key="row.Id"><input @bind="row.Name" /></li>}""", 0)]
@@ -121,9 +124,9 @@ public sealed class ReplacedBoxTests
 
     private sealed record ReplacedBox(int Line, string Key, IReadOnlyList<(string Name, string Does)> Handlers)
     {
-        private bool IsKeyedByALocal => char.IsLower(Key[0]);
+        private bool IsKeyedByALocal => Key.Length > 0 && char.IsLower(Key[0]);
 
         public IEnumerable<string> WhatIsWrong() => Handlers.Where(handler => !IsKeyedByALocal || !Regex.IsMatch(handler.Does, $@"\b{Regex.Escape(Key)}\b", RegexOptions.None, AMoment))
-            .Select(handler => IsKeyedByALocal ? $"{handler.Name}=\"{handler.Does}\" doesn't name {Key}, the draw it's from" : $"{handler.Name}=\"{handler.Does}\", and the key is {Key}, which has moved on by then");
+            .Select(handler => IsKeyedByALocal ? $"{handler.Name}=\"{handler.Does}\" doesn't name {Key}, the draw it's from" : $"{handler.Name}=\"{handler.Does}\", and the key is {(Key.Length > 0 ? Key : "put together on the spot")}, no local taken while drawing");
     }
 }
