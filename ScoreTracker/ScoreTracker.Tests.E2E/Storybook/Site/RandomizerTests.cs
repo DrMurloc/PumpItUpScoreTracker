@@ -30,6 +30,8 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         await OpenMenu.GetByText(words).ClickAsync();
     }
 
+    private Task UntilTheMatchIsUpAsync() => Expect(Match.Locator("h1")).ToBeFocusedAsync();
+
     private async Task OnTheCardAsync(int card, string act)
     {
         await DotsOf(card).FocusAsync();
@@ -116,7 +118,7 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         await InTheMenuAsync("Start a match");
         await Expect(Match).ToHaveCountAsync(1);
         await ExpectAddressAsync("?on=match");
-        await Expect(Match.Locator("h1")).ToBeFocusedAsync();
+        await UntilTheMatchIsUpAsync();
 
         await Page.GoBackAsync();
         await Expect(Match).ToHaveCountAsync(0);
@@ -129,7 +131,7 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
 
         await Page.ReloadAsync();
         await Expect(Box("redraws")).ToHaveCountAsync(1);
-        await Expect(Match).ToHaveCountAsync(1);
+        await UntilTheMatchIsUpAsync();
         await Button("Back to the draw").ClickAsync();
         await Expect(Match).ToHaveCountAsync(0);
         await ExpectAddressAsync();
@@ -146,7 +148,7 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         await Page.Locator(".rz-head [popovertarget]").TapAsync();
         await PassAsync(1_000);
         await OpenMenu.GetByText("Start a match").TapAsync();
-        await Expect(Match.Locator("h1")).ToBeFocusedAsync();
+        await UntilTheMatchIsUpAsync();
 
         await Page.EvaluateAsync("() => document.querySelectorAll('.rz-match .rz-field button')[8].scrollIntoView({ block: 'center', behavior: 'instant' })");
         var card = (await Field.Nth(8).BoundingBoxAsync())!;
@@ -210,6 +212,7 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         {
             await InTheMenuAsync("Start a match");
             await ExpectAddressAsync("?on=match");
+            await UntilTheMatchIsUpAsync();
             await Button("Back to the draw").ClickAsync();
             await Expect(Match).ToHaveCountAsync(0);
         }
