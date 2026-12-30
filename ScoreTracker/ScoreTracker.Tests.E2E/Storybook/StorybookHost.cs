@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
@@ -46,22 +45,11 @@ public static class StorybookHost
         app.UseRequestLocalization("en-US");
         app.UseTheLanguageAskedFor();
         app.UseAntiforgery();
-        app.Use(KeepsWhatItFetched);
         app.MapStaticAssets(Assets);
         app.MapMadeUpSite();
         app.MapRazorComponents<WhateverIsAsked>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
         app.MapFallback(() => Results.Text("Nobody made up this page.", statusCode: StatusCodes.Status404NotFound));
         return app;
-    }
-
-    private static Task KeepsWhatItFetched(HttpContext http, RequestDelegate next)
-    {
-        if (http.GetEndpoint()?.Metadata.GetMetadata<StaticAssetDescriptor>() != null) http.Response.OnStarting(() =>
-        {
-            http.Response.Headers.CacheControl = "max-age=86400, immutable";
-            return Task.CompletedTask;
-        });
-        return next(http);
     }
 }
 
