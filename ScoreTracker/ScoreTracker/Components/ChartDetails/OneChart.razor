@@ -68,7 +68,7 @@
                                     <div class="cd-panel" data-panel="@tab"><HistoryTab Opened="opened" OnAsk="() => AskOnceAsync(opened, opened.Plays, () => PlaysAsync(opened))" /></div>
                                     break;
                                 default:
-                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" @bind-Asked="_board" People="_people" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" Saves="opened.Saves" /></div>
+                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" @bind-Asked="_board" People="_people" Subject="BoardSubject" Best="opened.BestInPoints" Saves="opened.Saves" /></div>
                                     break;
                             }
                         </Tabs>

@@ -105,6 +105,23 @@ public sealed class ScoresTabTests : OneChartTestBase
         Assert.Equal(("Players like Friend", "Friend is #2 of 2"), (dialog.Find(".cd-line option[data-on]").GetAttribute("value"), Plain(dialog, ".cd-line .many")));
     }
 
+    [Theory]
+    [Trait("Verifies", "CHARTLB-020")]
+    [InlineData(LeaderboardScope.Rivals, "Rivals")]
+    [InlineData(LeaderboardScope.World, "World")]
+    [InlineData(LeaderboardScope.Community, "Club")]
+    public void WhicheverBoardAnotherPlayersPageAsksForTheirPeersAreInTheListToo(LeaderboardScope asked, string shown)
+    {
+        SignIn();
+        Everybody();
+        Users.Setup(u => u.GetUser(Friend, It.IsAny<CancellationToken>())).ReturnsAsync(Person(Friend, "Friend"));
+
+        var dialog = Open(more: p => p.Add(d => d.BoardScope, asked).Add(d => d.BoardCommunity, Name.From("Club")).Add(d => d.BoardSubject, Friend));
+
+        Assert.Equal(shown, dialog.Find(".cd-line option[data-on]").GetAttribute("value"));
+        Assert.Contains("Players like Friend", dialog.FindAll(".cd-line option").Select(row => row.GetAttribute("value")));
+    }
+
     [Fact]
     public void WhoIsMarkedAndWhatStandsUnderAreTheBoards()
     {
