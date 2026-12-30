@@ -106,11 +106,10 @@ public sealed class ChartTalk(IMediator mediator, ICurrentUserAccessor currentUs
         return ReadAsync();
     }
 
-    public async Task ReadInAsync(string? locale)
+    public Task KeepReadingInAsync(string? locale)
     {
         ReadIn = locale;
-        await uiSettings.SetSetting(ReadInSettingKey, locale ?? string.Empty);
-        await ReadAsync();
+        return uiSettings.SetSetting(ReadInSettingKey, locale ?? string.Empty);
     }
 
     public Task<string?> WordsOfAsync(Guid comment)

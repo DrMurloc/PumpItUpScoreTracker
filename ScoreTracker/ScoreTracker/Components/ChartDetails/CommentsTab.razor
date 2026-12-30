@@ -13,7 +13,7 @@
         </Notice>
     }
     <CommentThread Items="_items" HasMore="Talk.Page.HasMore" OnMore="() => ReadAsync(Load.Refreshing, Talk.ReadMoreAsync)" Load="_load" You="_you" Audiences="Audiences" Audience="Now" AudienceChanged="TurnToAsync"
-                   Order="Order" OrderChanged="SortByAsync" Languages="Languages" ReadIn="@Talk.ReadIn" ReadInChanged="language => ReadAsync(Load.Refreshing, () => Talk.ReadInAsync(language))"
+                   Order="Order" OrderChanged="SortByAsync" Languages="Languages" ReadIn="@Talk.ReadIn" ReadInChanged="language => ReadAsync(Load.Refreshing, () => ReadInAsync(language))"
                    Needs="Needs" Reasons="_reasons" CameFor="_cameFor" OnAct="DoAsync" OnStep="OnStep" />
 </div>
 
@@ -92,6 +92,12 @@
     }
 
     private Task SortByAsync(CommentOrder order) => ReadAsync(Load.Refreshing, () => Talk.SortByAsync(order == CommentOrder.Top ? CommentSort.Top : CommentSort.Newest));
+
+    private async Task ReadInAsync(string? language)
+    {
+        await Talk.KeepReadingInAsync(language);
+        await Talk.ReadAsync();
+    }
 
     private async Task ReadAsync(Load how, Func<Task> read)
     {

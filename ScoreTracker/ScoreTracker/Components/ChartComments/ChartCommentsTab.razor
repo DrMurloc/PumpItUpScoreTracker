@@ -529,11 +529,13 @@ else
 
     private string? _pendingLink;
 
-    private Task SelectReadIn(string value)
+    private async Task SelectReadIn(string value)
     {
         var picked = string.IsNullOrEmpty(value) ? null : value;
+        if (picked == _talk.ReadIn) return;
 
-        return picked == _talk.ReadIn ? Task.CompletedTask : Load(_talk.ReadInAsync(picked));
+        await _talk.KeepReadingInAsync(picked);
+        await Load(_talk.ReadAsync());
     }
 
     private string SortLabel(CommentSort sort)
