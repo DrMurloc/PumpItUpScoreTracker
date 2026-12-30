@@ -2,22 +2,17 @@
 @using System.Globalization
 @using MediatR
 @using Microsoft.JSInterop
-@using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.ChartComments.Contracts
 @using ScoreTracker.ChartComments.Contracts.Commands
 @using ScoreTracker.ChartComments.Contracts.Queries
 @using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Domain.SecondaryPorts
-@using ScoreTracker.SharedKernel.Enums
-@using ScoreTracker.SharedKernel.Models
-@using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services.Contracts
 @implements IAsyncDisposable
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 @inject IJSRuntime JS
-@inject ISnackbar Snackbar
 
 @if (CurrentUser.IsLoggedIn)
 {
@@ -36,7 +31,7 @@
     </div>
 }
 <div class="sc-panel" @ref="_root" data-testid="sc-panel">
-    <LinkInterstitial Url="@_pendingLink" OnDismiss="() => _pendingLink = null"></LinkInterstitial>
+    @Leaving(new StepChartLeaving(_pendingLink, EventCallback.Factory.Create(this, () => _pendingLink = null)))
     @if (_pick is { } pick)
     {
         <div class="sc-panel-head">
@@ -54,22 +49,11 @@
                 <a href="/Login">@L["Sign in to comment on {0}", Second(pick)]</a>
             </div>
         }
-        else if (!CanPostHere)
-        {
-            <div class="sc-signin" data-testid="sc-cannot-post">@L["You can't post here right now."]</div>
-        }
-        else if (_consent.NeedsAnything)
-        {
-            <CommentRulesCard NeedsTerms="_consent.NeedsTerms"
-                              NeedsPublicIdentityConsent="_consent.NeedsPublicIdentityConsent"
-                              OnAccepted="AcceptTerms"></CommentRulesCard>
-        }
         else
         {
-            <CommentComposer StartOpen="true" ShowAvatar="false" ShowCancel="false"
-                             Placeholder="@(IsNotes ? L["Note on {0}…", Second(pick)] : L["Comment on {0}…", Second(pick)])"
-                             SubmitLabel="@(IsNotes ? L["Save note"] : L["Comment"])" TestId="sc-composer"
-                             OnSubmit="Post" OnCancel="CancelPick"></CommentComposer>
+            @Writing(new StepChartWriting(Second(pick), Scope, IsNotes, CanPostHere, _consent,
+                EventCallback.Factory.Create<string>(this, Post), EventCallback.Factory.Create<bool>(this, AcceptTerms),
+                EventCallback.Factory.Create(this, CancelPick)))
         }
     }
     else if (Current is not { } current)
@@ -114,13 +98,6 @@
             <a href="#" class="sc-thread" data-testid="sc-thread" @onclick="() => OpenThread(current)"
                @onclick:preventDefault="true">@(OpensDialog ? L["Open thread"] : L["Open in Comments"]) ›</a>
         </div>
-    }
-    @if (OpensDialog && _dialogChart != null)
-    {
-        <ChartDetailsDialog Chart="_dialogChart" Mix="Mix" Visible="_dialogOpen"
-                            VisibleChanged="open => _dialogOpen = open"
-                            InitialTab="ChartDetailsDialog.DetailsTab.Comments"
-                            FocusCommentId="_focusId" InitialCommentAudience="_focusAudience"></ChartDetailsDialog>
     }
 </div>
 
@@ -563,20 +540,20 @@
     private bool _expanded;
     private string? _scopeOpen;
     private string? _pendingLink;
-    private Chart? _dialogChart;
-    private bool _dialogOpen;
-    private Guid? _focusId;
-    private CommentAudience? _focusAudience;
 
     [Parameter] [EditorRequired] public Guid ChartId { get; set; }
-
-    [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
     [Parameter] public bool Active { get; set; } = true;
 
     [Parameter] public bool OpensDialog { get; set; }
 
     [Parameter] public EventCallback<(Guid CommentId, CommentAudience Audience)> OnOpenThread { get; set; }
+
+    [Parameter] [EditorRequired] public Action<string> OnRefused { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public RenderFragment<StepChartWriting> Writing { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public RenderFragment<StepChartLeaving> Leaving { get; set; } = null!;
 
     private CommentRecord? Current => _cur is { } id ? _marks.FirstOrDefault(m => m.Id == id) : null;
 
@@ -590,8 +567,9 @@
 
     private int StackIndex => Current is { } current ? Stack.ToList().FindIndex(m => m.Id == current.Id) + 1 : 0;
 
-    private string ScopeLabel =>
-        _scopes.FirstOrDefault(s => s.Audience == _audience) is { } scope ? LabelFor(scope) : L["Public"].Value;
+    private CommentScopeRecord? Scope => _scopes.FirstOrDefault(s => s.Audience == _audience);
+
+    private string ScopeLabel => Scope is { } scope ? LabelFor(scope) : L["Public"].Value;
 
     private string LabelFor(CommentScopeRecord scope)
     {
@@ -608,7 +586,7 @@
         return _counts.TryGetValue(audience, out var count) ? count : 0;
     }
 
-    private bool CanPostHere => _scopes.FirstOrDefault(s => s.Audience == _audience)?.CanPost ?? true;
+    private bool CanPostHere => Scope?.CanPost ?? true;
 
     private bool CanVote(CommentRecord comment)
     {
@@ -813,16 +791,7 @@
     private async Task Post(string text)
     {
         if (_pick is not { } second) return;
-        Guid id;
-        try
-        {
-            id = await Mediator.Send(new PostCommentCommand(ChartId, _audience, text, second));
-        }
-        catch (CommentNotAllowedException exception)
-        {
-            Snackbar.Add(exception.Message, Severity.Warning);
-            return;
-        }
+        var id = await Mediator.Send(new PostCommentCommand(ChartId, _audience, text, second));
 
         _pick = null;
         await LoadMarks();
@@ -843,7 +812,7 @@
         }
         catch (CommentNotAllowedException exception)
         {
-            Snackbar.Add(exception.Message, Severity.Warning);
+            OnRefused(exception.Message);
             return;
         }
 
@@ -866,20 +835,9 @@
         await LoadMarks();
     }
 
-    private async Task OpenThread(CommentRecord comment)
+    private Task OpenThread(CommentRecord comment)
     {
-        var audience = comment.IsNote ? CommentAudience.Private : _audience;
-        if (!OpensDialog)
-        {
-            await OnOpenThread.InvokeAsync((comment.Id, audience));
-            return;
-        }
-
-        _dialogChart ??= (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { ChartId }))).FirstOrDefault();
-        if (_dialogChart == null) return;
-        _focusId = comment.Id;
-        _focusAudience = audience.Kind == CommentAudienceKind.Public ? null : audience;
-        _dialogOpen = true;
+        return OnOpenThread.InvokeAsync((comment.Id, comment.IsNote ? CommentAudience.Private : _audience));
     }
 
     public async ValueTask DisposeAsync()

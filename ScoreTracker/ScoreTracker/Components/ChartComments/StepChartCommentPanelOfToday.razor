@@ -1,0 +1,86 @@
+@namespace ScoreTracker.Web.Components.ChartComments
+@using MediatR
+@using ScoreTracker.ChartComments.Contracts
+@using ScoreTracker.Domain.Exceptions
+@using ScoreTracker.SharedKernel.Enums
+@inject IMediator Mediator
+@inject ISnackbar Snackbar
+
+<StepChartCommentPanel ChartId="ChartId" Active="Active" OpensDialog="OpensDialog" OnOpenThread="OpenThread" OnRefused="Say">
+    <Leaving Context="link"><LinkInterstitial Url="@link.Url" OnDismiss="link.OnStay"></LinkInterstitial></Leaving>
+    <Writing Context="writing">
+        @if (!writing.MayPost)
+        {
+            <div class="sc-signin" data-testid="sc-cannot-post">@L["You can't post here right now."]</div>
+        }
+        else if (writing.Consent.NeedsAnything)
+        {
+            <CommentRulesCard NeedsTerms="writing.Consent.NeedsTerms"
+                              NeedsPublicIdentityConsent="writing.Consent.NeedsPublicIdentityConsent"
+                              OnAccepted="writing.OnAgree"></CommentRulesCard>
+        }
+        else
+        {
+            <CommentComposer StartOpen="true" ShowAvatar="false" ShowCancel="false"
+                             Placeholder="@(writing.IsNote ? L["Note on {0}…", writing.Second] : L["Comment on {0}…", writing.Second])"
+                             SubmitLabel="@(writing.IsNote ? L["Save note"] : L["Comment"])" TestId="sc-composer"
+                             OnSubmit="text => Post(writing, text)" OnCancel="writing.OnCancel"></CommentComposer>
+        }
+    </Writing>
+</StepChartCommentPanel>
+@if (OpensDialog && _dialogChart != null)
+{
+    <ChartDetailsDialog Chart="_dialogChart" Mix="Mix" Visible="_dialogOpen"
+                        VisibleChanged="open => _dialogOpen = open"
+                        InitialTab="ChartDetailsDialog.DetailsTab.Comments"
+                        FocusCommentId="_focusId" InitialCommentAudience="_focusAudience"></ChartDetailsDialog>
+}
+
+@code {
+    private Chart? _dialogChart;
+    private bool _dialogOpen;
+    private Guid? _focusId;
+    private CommentAudience? _focusAudience;
+
+    [Parameter] [EditorRequired] public Guid ChartId { get; set; }
+
+    [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
+
+    [Parameter] public bool Active { get; set; } = true;
+
+    [Parameter] public bool OpensDialog { get; set; }
+
+    [Parameter] public EventCallback<(Guid CommentId, CommentAudience Audience)> OnOpenThread { get; set; }
+
+    private void Say(string why)
+    {
+        Snackbar.Add(why, Severity.Warning);
+    }
+
+    private async Task Post(StepChartWriting writing, string text)
+    {
+        try
+        {
+            await writing.OnPost.InvokeAsync(text);
+        }
+        catch (CommentNotAllowedException exception)
+        {
+            Say(exception.Message);
+        }
+    }
+
+    private async Task OpenThread((Guid CommentId, CommentAudience Audience) thread)
+    {
+        if (!OpensDialog)
+        {
+            await OnOpenThread.InvokeAsync(thread);
+            return;
+        }
+
+        _dialogChart ??= (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { ChartId }))).FirstOrDefault();
+        if (_dialogChart == null) return;
+        _focusId = thread.CommentId;
+        _focusAudience = thread.Audience.Kind == CommentAudienceKind.Public ? null : thread.Audience;
+        _dialogOpen = true;
+    }
+}

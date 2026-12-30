@@ -104,9 +104,14 @@
                     <ChartStepsTab Chart="ViewChart" Mix="Mix"
                                    Visibility="@_stepChart.Visibility.ToString()"
                                    Active="IsLive(DetailsTab.Steps)"
-                                   OnOpenThread="OpenThreadFromStrip"
                                    @ref="_stepsTab"
-                                   @key="(ViewChart.Id, nameof(ChartStepsTab))"></ChartStepsTab>
+                                   @key="(ViewChart.Id, nameof(ChartStepsTab))">
+                        <Comments>
+                            <StepChartCommentPanelOfToday ChartId="ViewChart.Id" Mix="Mix"
+                                                          Active="IsLive(DetailsTab.Steps)"
+                                                          OnOpenThread="OpenThreadFromStrip"></StepChartCommentPanelOfToday>
+                        </Comments>
+                    </ChartStepsTab>
                 </div>
             }
             <div class="@PanelClass(DetailsTab.History)">
