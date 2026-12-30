@@ -19,7 +19,7 @@
         <IconButton Icon="icon" Label="@(Label ?? Yes)" Size="Size" Disabled="Disabled" @attributes="Asks" />
     }
     <span class="ask" id="@_id" role="group" aria-labelledby="@($"{_id}-q")" aria-describedby="@(Note == null ? null : $"{_id}-n")" hidden>
-        <span class="words"><b id="@($"{_id}-q")">@Question</b>@if (Note != null) {<small id="@($"{_id}-n")">@Note</small>}<b class="wrong" role="alert">@IconArt.Draw(IconName.Wrong)<span>@(Error == Unnamed ? L["That didn’t work."] : Error)</span></b></span>
+        <span class="words"><b id="@($"{_id}-q")">@Question</b>@if (Note != null) {<small id="@($"{_id}-n")">@Note</small>}<b class="wrong" role="alert">@IconArt.Draw(IconName.Wrong)<span>@(_refusal ?? (Error == Unnamed ? L["That didn’t work."].Value : Error))</span></b></span>
         <span class="answers"><Button Size="Size" data-no data-local>@(No == Keep ? L["Keep"] : No)</Button><Button Kind="Kind.Primary" Tone="Tone" Size="Size" OnClick="Answer" data-yes><span class="yes">@Yes</span><span class="again">@L["Try again"]</span></Button></span>
     </span>
 </span>
@@ -30,6 +30,7 @@
 
     private readonly string _id = $"ask-{Guid.NewGuid():N}"[..12];
 
+    private string? _refusal;
     private string? _answer;
     private int _answers;
     private bool _isRunning;
@@ -89,7 +90,7 @@
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
-    [Says("After Yes. The answer shows it’s working until this has run.")]
+    [Says("After Yes. The answer shows it’s working until this has run. Throw a `RefusedException` when it may not be, and its words are said in the question’s place.")]
     public EventCallback OnConfirm { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
@@ -108,8 +109,14 @@
             await OnConfirm.InvokeAsync();
             _answer = $"ok {++_answers}";
         }
+        catch (RefusedException refused)
+        {
+            _refusal = refused.Message;
+            _answer = $"failed {++_answers}";
+        }
         catch (Exception problem)
         {
+            _refusal = null;
             Log.LogError(problem, "What a question asked for failed");
             _answer = $"failed {++_answers}";
         }

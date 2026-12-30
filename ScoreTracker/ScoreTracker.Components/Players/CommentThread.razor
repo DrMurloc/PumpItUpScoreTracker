@@ -1,0 +1,223 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The whole talk about one chart: who it’s for, the box, the order, the language and the comments. Give it a `@key` for each chart, so words written about one never stand under another.")]
+@attribute [AnswersKey("Left, Right", "On the row of names, and on Top and Newest: picks the one beside it.")]
+@attribute [AnswersKey("Tab", "Who it’s for, the box, the order, the language, then the comments.")]
+@attribute [ReadsVariable("--thread-side", "1rem", "The space at its left and right, .75rem where it’s narrow.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-thread" aria-label="@L["Comments"]" aria-busy="@(Load == Load.Ready ? null : "true")" data-load="@Load.Word()">
+    @if (Audiences.Count > 1)
+    {
+        <div class="who" data-way="@Way" data-only-looks>
+            @if (Way != AsAList) {<Segmented T="string" Label="@L["Who it’s for"]" Items="Names" Value="@Now.Id" ValueChanged="TurnToAsync" />}
+            @if (Way != AsARow) {<Select T="string" Label="@L["Who it’s for"]" Items="Names" Value="@Now.Id" ValueChanged="TurnToAsync" />}
+        </div>
+    }
+    <div class="room">
+        @if (IsOwed)
+        {
+            @if (_asks)
+            {
+                <CommentRules Needs="Needs" OnAgree="AgreeAsync" OnCancel="() => (_asks, _wasAsked) = (false, true)" data-focus />
+            }
+            else
+            {
+                <button type="button" class="piu-commentbox" data-takes-focus="@_wasAsked.When()" @onclick="() => _asks = true">@Faces.Of(You)<span class="piu-box" data-typed="@((_draft.Length > 0).When())">@(_draft.Length > 0 ? _draft : L["Add a comment…"])</span></button>
+            }
+        }
+        <div hidden="@IsOwed"><CommentBox Audience="Now" You="You" @bind-Value="_draft" OnSend="PostAsync" /></div>
+    </div>
+    @if (Order != null || Languages.Count > 0)
+    {
+        <div class="how" data-only-looks>
+            @if (Order is { } order) {<Segmented Label="@L["Sort"]" Size="Size.Small" Items="Orders" Value="order" ValueChanged="OrderChanged" />}
+            @if (Languages.Count > 0) {<Select T="string?" Label="@L["Read in"]" Inline="true" NoneWords="@L["Automatic"]" Items="Tongues" Value="ReadIn" ValueChanged="ReadInChanged" />}
+        </div>
+    }
+    <div class="lists">
+        <div class="piu-comments">
+            @if (Load == Load.First)
+            {
+                <span class="piu-hide" role="status">@L["Loading"]</span>
+                @Grey("8rem", "100%", "58%")
+                @Grey("6.5rem", "74%")
+                @Grey("9rem", "94%", "41%")
+            }
+            else if (Items.Count == 0)
+            {
+                <p class="none">@(You == null ? L["Nothing here yet."] : Now.IsNotes ? L["Notes you write here are only ever visible to you."] : L["Nothing here yet. Share what you know about this chart."])</p>
+            }
+            else
+            {
+                @foreach (var comment in Items)
+                {
+                    <Comment @key="comment.Id" Item="comment" You="You" Reasons="Reasons" CameFor="CameFor" OnAct="OnAct" OnStep="OnStep" data-new="@((comment.Id == _written.Id).When())" />
+                }
+            }
+        </div>
+    </div>
+    @if (HasMore && Load != Load.First)
+    {
+        <div class="piu-more"><Button Busy="_isGettingMore" OnClick="GetMoreAsync">@L["Show more comments"]</Button></div>
+    }
+</section>
+
+@code {
+    private const string AsARow = "row";
+    private const string AsAList = "list";
+    private const int MostInARow = 5;
+    private const double LetterHeight = 17;
+    private const double AroundAName = 32;
+
+    private static readonly Audience Everyone = new("", "");
+
+    private readonly JustWritten _written = new();
+
+    private string _for = "";
+    private string _draft = "";
+    private bool _asks;
+    private bool _wasAsked;
+    private bool _isGettingMore;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The comments of the audience that’s picked, in their order, each with its answers and with what the reader may do.")]
+    public IReadOnlyList<CommentItem> Items { get; set; } = [];
+
+    [Parameter]
+    [Says("There are more of them: “Show more comments”.")]
+    public bool HasMore { get; set; }
+
+    [Parameter]
+    [Says("Who the reader can read and write for: Public, their notes, then their communities. Up to five short names are in a row, more are a list. None for somebody who isn’t signed in.")]
+    public IReadOnlyList<Audience> Audiences { get; set; } = [];
+
+    [Parameter]
+    [Says("What’s read, and where a new one goes. Without it the first of them.")]
+    public Audience? Audience { get; set; }
+
+    [Parameter]
+    [Says("`Top` or `Newest`. Leave it out where there’s nothing to sort.")]
+    public CommentOrder? Order { get; set; }
+
+    [Parameter]
+    [Says("The languages comments can be read in, by their own names. Without any, nothing asks for one.")]
+    public IReadOnlyList<Choice<string>> Languages { get; set; } = [];
+
+    [Parameter]
+    [Says("The one that’s picked. Null is Automatic: the page’s own.")]
+    public string? ReadIn { get; set; }
+
+    [Parameter]
+    [Says("What the reader has yet to agree to before they write here: `Rules`, `Private` or both. The box asks when it’s first pressed.")]
+    public CommentNeeds Needs { get; set; }
+
+    [Parameter]
+    [Says("What a comment can be reported for.")]
+    public IReadOnlyList<Choice<string>> Reasons { get; set; } = [];
+
+    [Parameter]
+    [Says("The comment a report or a place in the steps led to: marked, and brought into view as soon as it can be seen. Set it to null once the reader has moved on, and the same one can be come for again.")]
+    public Guid? CameFor { get; set; }
+
+    [Parameter]
+    [Says("`First` is three grey comments, `Refreshing` dims what’s there. `Replacing` too, and takes no press: for another audience.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("The reader. Without anybody it’s for reading only, with a button to sign in.")]
+    public PlayerCard? You { get; set; }
+
+    [Parameter]
+    [Says("Another audience was picked. The words in the box stay in it.")]
+    public EventCallback<Audience> AudienceChanged { get; set; }
+
+    [Parameter]
+    [Says("Another order.")]
+    public EventCallback<CommentOrder> OrderChanged { get; set; }
+
+    [Parameter]
+    [Says("Another language, or null for Automatic.")]
+    public EventCallback<string?> ReadInChanged { get; set; }
+
+    [Parameter]
+    [Says("“Show more comments”.")]
+    public EventCallback OnMore { get; set; }
+
+    [Parameter]
+    [Says("Everything the reader does, a new comment and what they agreed to included. It’s awaited: read the comments again in it. Throw a `RefusedException` when it may not be, and its words are said where it was pressed. What was typed stays, whatever is thrown.")]
+    public EventCallback<CommentAct> OnAct { get; set; }
+
+    [Parameter]
+    [Says("A place in the steps was pressed, with its second. Without it the times are only labels: for a mix without steps.")]
+    public EventCallback<decimal> OnStep { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private Audience Now => Audience ?? Audiences.FirstOrDefault() ?? Everyone;
+
+    private bool IsOwed => You != null && Now.MayPost && Needs != CommentNeeds.None;
+
+    private Choice<string>[] Names => Audiences.Select(audience => new Choice<string>(audience.Id, audience.Name) { Group = audience.Group, Note = audience.IsNotes ? L["Only you can see this"].Value : null }).ToArray();
+
+    private Choice<CommentOrder>[] Orders => [new(CommentOrder.Top, L["Top"]), new(CommentOrder.Newest, L["Newest"])];
+
+    private IReadOnlyList<Choice<string?>> Tongues => Languages.Select(language => new Choice<string?>(language.Value, language.Words)).ToArray();
+
+    private string Way => Audiences.Count > MostInARow ? AsAList : Audiences.Sum(audience => Letters.Ems(audience.Name) * LetterHeight + AroundAName) switch
+    {
+        < 240 => AsARow,
+        < 296 => "row-320",
+        < 468 => "row-500",
+        _ => AsAList
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (Now.Id != _for)
+        {
+            _for = Now.Id;
+            (_asks, _wasAsked) = (false, false);
+            _written.Forget();
+        }
+
+        _written.Look(Items);
+    }
+
+    private Task TurnToAsync(string id) => AudienceChanged.InvokeAsync(Audiences.First(audience => audience.Id == id));
+
+    private async Task PostAsync(string text)
+    {
+        _written.Begin(Items);
+        try
+        {
+            await OnAct.InvokeAsync(new CommentAct(CommentDeed.Post) { Text = text });
+        }
+        finally
+        {
+            _written.End();
+        }
+    }
+
+    private async Task AgreeAsync(CommentNeeds needs)
+    {
+        await OnAct.InvokeAsync(new CommentAct(CommentDeed.Agree) { Needs = needs });
+        _asks = false;
+    }
+
+    private async Task GetMoreAsync()
+    {
+        _isGettingMore = true;
+        try
+        {
+            await OnMore.InvokeAsync();
+        }
+        finally
+        {
+            _isGettingMore = false;
+        }
+    }
+
+    private static RenderFragment Grey(params string[] lines) => @<div class="piu-comment" aria-hidden="true"><span class="piu-face piu-skel" style="--face:2rem"></span><div class="say grey">@foreach (var wide in lines) {<span class="piu-skel" style="width:@wide"></span>}</div></div>;
+}

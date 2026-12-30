@@ -1,0 +1,91 @@
+@namespace ScoreTracker.Components
+@using Microsoft.Extensions.Logging
+@attribute [Says("The thread shows it by itself, where the box will be. Cancel puts it away, and nothing is agreed to.")]
+@attribute [AnswersKey("Tab", "The ticks, Cancel, Continue.")]
+@inject IStringLocalizer L
+@inject ILogger<CommentRules> Log
+
+<form @attributes="More" class="piu-commentrules" novalidate aria-labelledby="@(HasRules ? _id : null)" data-only-looks @onsubmit="AgreeAsync">
+    @if (HasRules)
+    {
+        <h3 class="title" id="@_id" tabindex="-1">@L["DrMurloc's Rules for Comments"]</h3>
+        <p>@L["PIU Scores exists to bring the Pump It Up community together across distance and language. Comments are where you share what you know and help each other get better at the game."]</p>
+        <ol>
+            <li><b>@L["Your community moderates itself."]</b><p>@L["Community comments belong to that community, and its admins handle them. I stay out of it, except for hate, discrimination, or threats. The rule is \"Don't Be An Asshole\" — where exactly that line sits is your admins' call."]</p></li>
+            <li><b>@L["Public comments are mine."]</b><p>@L["I read generously; different cultures and different people communicate differently. But a public comment reported for bad faith, discrimination, or hate is very likely to come down."]</p></li>
+            <li><b>@L["Step artists and the PIU devs are community too."]</b><p>@L["They're players, same as us. Joking about someone's charting habits is fine. Insults and bad-faith accusations are not."]</p></li>
+            <li><b>@L["I'm one person."]</b><p>@L["I would far rather build features for you than investigate community drama. We play this game because it's fun. Keep it fun."]</p></li>
+        </ol>
+    }
+    <div class="ticks">
+        @if (HasRules)
+        {
+            <Checkbox Label="@L["I've read these, and I'll keep it fun."]" @bind-Value="_hasRead" />
+        }
+        @if (IsPrivate)
+        {
+            <Checkbox Label="@L["My profile is private. I understand my username, avatar, and country will be visible on public comments."]" @bind-Value="_showsThem" />
+        }
+    </div>
+    @if (_wrong != null)
+    {
+        <p class="error" role="alert">@IconArt.Draw(IconName.Wrong)<span>@_wrong</span></p>
+    }
+    <div class="acts">
+        <Button Kind="Kind.Quiet" Size="Size.Small" Disabled="_isSending" OnClick="OnCancel">@L["Cancel"]</Button>
+        <Button Kind="Kind.Primary" Size="Size.Small" Busy="_isSending" Disabled="!IsTicked" type="submit">@L["Continue"]</Button>
+    </div>
+</form>
+
+@code {
+    private readonly string _id = $"rules-{Guid.NewGuid():N}"[..14];
+
+    private bool _hasRead;
+    private bool _showsThem;
+    private bool _isSending;
+    private string? _wrong;
+
+    [Parameter]
+    [Says("`Rules` are the four rules and their tick. `Private` is the tick of somebody whose profile is private. Continue waits for every tick there is.")]
+    public CommentNeeds Needs { get; set; } = CommentNeeds.Rules;
+
+    [Parameter]
+    [Says("Continue, with what was agreed to. It’s awaited. Throw, and it says that it didn’t save, with a `RefusedException` in your words.")]
+    public EventCallback<CommentNeeds> OnAgree { get; set; }
+
+    [Parameter]
+    [Says("Cancel.")]
+    public EventCallback OnCancel { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool HasRules => Needs.HasFlag(CommentNeeds.Rules);
+
+    private bool IsPrivate => Needs.HasFlag(CommentNeeds.Private);
+
+    private bool IsTicked => (!HasRules || _hasRead) && (!IsPrivate || _showsThem);
+
+    private async Task AgreeAsync()
+    {
+        if (_isSending || !IsTicked) return;
+        (_isSending, _wrong) = (true, null);
+        try
+        {
+            await OnAgree.InvokeAsync(Needs);
+        }
+        catch (RefusedException refused)
+        {
+            _wrong = refused.Message;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The comment rules weren’t agreed to");
+            _wrong = L["That didn’t save."];
+        }
+        finally
+        {
+            _isSending = false;
+        }
+    }
+}

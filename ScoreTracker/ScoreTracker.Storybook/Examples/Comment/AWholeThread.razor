@@ -1,0 +1,34 @@
+<Panel Title="Comments on Gargoyle D20" Flush="true">
+    <CommentThread Items="_talk.In(_audience, _order, _readIn)" You="SamplePlayers.Nightjar"
+                   Audiences="SampleComments.Yours" Audience="_audience" AudienceChanged="Turn"
+                   Order="@(_audience.IsNotes ? null : _order)" OrderChanged="order => _order = order"
+                   Languages="@(_audience.IsNotes ? [] : SampleComments.Languages)" @bind-ReadIn="_readIn"
+                   Reasons="SampleComments.Reasons" Load="_load" OnAct="Take" OnStep="second => _step = second" />
+</Panel>
+@if (_step is { } at)
+{
+    <p class="piu-text" role="status">The steps would open at second @at.</p>
+}
+
+@code {
+    private readonly SampleTalk _talk = SampleTalk.AboutGargoyle();
+
+    private Audience _audience = SampleComments.Public;
+    private CommentOrder _order;
+    private string? _readIn;
+    private Load _load;
+    private decimal? _step;
+
+    private async Task Turn(Audience audience)
+    {
+        _load = Load.Replacing;
+        await Task.Delay(350);
+        (_audience, _load) = (audience, Load.Ready);
+    }
+
+    private async Task Take(CommentAct act)
+    {
+        await Task.Delay(600);
+        _talk.Take(act, _audience);
+    }
+}

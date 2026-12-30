@@ -1,0 +1,22 @@
+<div class="pg-one">
+    @if (_said == null)
+    {
+        <CommentBox Audience="SampleComments.Public" You="SamplePlayers.Nightjar" Value="0:48 works without the bar if you keep your heels off." OnSend="Send" />
+    }
+    else
+    {
+        <Comment Item="_said" />
+    }
+</div>
+
+@code {
+    private int _tries;
+    private CommentItem? _said;
+
+    private async Task Send(string words)
+    {
+        await Task.Delay(900);
+        if (++_tries == 1) throw new RefusedException("It didn’t send. Your words are still here.");
+        _said = SampleComments.FromYou(words);
+    }
+}

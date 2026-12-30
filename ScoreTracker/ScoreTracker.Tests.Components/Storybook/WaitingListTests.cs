@@ -12,12 +12,8 @@ public sealed class WaitingListTests : StorybookTestBase
             "Board", "Segmented", "DensitySwitch", "ChoiceChips", "Switch", "ChartDetails"),
         new("Layout", "the side goes under the main part", "Segmented", "SectionHead", "ChartRow", "StackBar", "FactRows"),
         new("IconButton", "See how far each one reaches", "Phones and desktops"),
-        new("Dialog", "Every dialog comes up from the bottom, where the thumb is.", "FilterPanel", "PageHead", "ChartCard", "CommentBox"),
-        new("Dialog", "Typed words aren’t lost to a stray press.", "DifficultyBubble", "CommentBox"),
-        new("Menu", "What you rarely do, out of the way.", "Comment", "ConfirmButton"),
         new("Menu", "A short menu stays small, beside the finger.", "Comment", "ChartHead", "PageHead", "ChartCard", "ListBar"),
         new("ConfirmButton", "The other buttons step aside while it asks.", "DrawBoard"),
-        new("ConfirmButton", "Open the three dots and press Delete.", "Comment"),
         new("PatienceCard", "so one row is enough.", "Widget", "WidgetGrid"),
         new("Dock", "What a press on a chart does", "DrawBoard"),
         new("GraphCard", "Most held at DIAMOND, usually around #12.", "SpreadGraph"),
@@ -26,7 +22,6 @@ public sealed class WaitingListTests : StorybookTestBase
         new("DifficultyBubble", "Named after the place it’s in, so a list never has to pick a number.", "ChartRow", "ChartTile", "ChartCard", "ChartHead"),
         new("SkillTag", "Each opens the charts that have it too.", "ChartHead"),
         new("Segmented", "Which one to use", "Tabs or segments"),
-        new("Tabs", "Bar or no bar for this one?", "CommentThread"),
         new("Tabs", "has the whole answer.", "Tabs or segments"),
         new("OwnScore", "A line in it opens that board.", "ChartDetails")
     ];

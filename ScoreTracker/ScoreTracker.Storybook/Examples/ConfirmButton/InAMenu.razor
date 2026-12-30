@@ -1,0 +1,18 @@
+@if (_isThere)
+{
+    <div class="pg-comment"><Comment Item="SampleComments.Shoes" You="SamplePlayers.Nightjar" OnAct="Take" /></div>
+}
+else
+{
+    <EmptyState Small="true" Words="No comments." />
+}
+
+@code {
+    private bool _isThere = true;
+
+    private async Task Take(CommentAct act)
+    {
+        await Task.Delay(600);
+        _isThere = act.Deed != CommentDeed.Delete;
+    }
+}
