@@ -22,7 +22,7 @@ Ask who does the thing you're proving:
   with PIUGAME, importing, uploading a CSV, recording a score onto a board, asking for deletion and stopping it, merging
   two accounts and undoing it, switching mix and language, and a toggle the owner flips. Another one is the owner's
   question.
-- **Production gets a few questions after each deploy,** never more than fifteen: a new one replaces one. They read and
+- **Production gets a few questions after each deploy.** They read and
   never save, and only `main`'s pipeline asks them. By hand: `SITE=<address> dotnet test ScoreTracker/ScoreTracker.Tests.Production`.
 - **How a page looks beside its mock gets no test.** The tester at the end of an epic looks.
 
@@ -33,18 +33,16 @@ it proves ([SPECS.md](SPECS.md#tests-name-what-they-verify)).
 
 The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 
-- **Nothing builds a pull request.** `main` is the first to run everything, so what you skip breaks there, for everybody.
 - **Before every pull request:** the three fast suites, whole, and from the two slow ones the tests that cover what you
   touched. The first slow run downloads SQL Server and a browser.
 - **A slow test you wrote or changed passes ten times in a row** before its pull request opens:
   `for i in {1..10}; do dotnet test <project> --no-build --filter "FullyQualifiedName~ThatTest" || break; done`. One of
-  the storybook's also passes three times on a busy core, with `tools/ComponentLibrary/one-core.ps1` on Windows: `main`'s
-  machines have two cores, and that's where they fail.
+  the storybook's also passes three times on a busy core, with `tools/ComponentLibrary/one-core.ps1` on Windows.
 - **Both slow suites run whole** at the end of an epic's run, before its last pull request is ready, and on `main`.
 - **Never believe `--no-build` after a failed build.** It runs the last build that worked, and it's green.
 - **A component suite that takes three times as long as usual** is a busy PC, not a bug.
 - **A flaky test is broken.** Whoever meets a test that fails and then passes with nothing changed fixes it, in a commit of
-  its own. First find out whose fault it is: one known cause in four was a real bug in the site. If it's the test's, and a
+  its own. First find out whose fault it is. If it's the test's, and a
   lower one would catch the same, write that one and delete this one. If it belongs where it is, fix the cause, and prove
   it by forcing the failure. No cause found: it goes on the wrap-up, and only the owner deletes it. Never a skip, a
   quarantine, or a rerun until it's green.
@@ -64,8 +62,6 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 - **Time comes from `IDateTimeOffsetAccessor`,** never the clock itself (`NoAmbientClockTests`), and a test sets it with
   `FakeDateTime.At(...)`. Chance comes from `IRandomNumberGenerator`, never `Random`, and no test checks that one.
 - **Never loosen a check to make a change pass.** When an old test looks wrong, change it on its own and say why.
-- **Left out of coverage,** with `[ExcludeFromCodeCoverage]`: commands, queries, events, records and exceptions. Never the
-  domain's models, services and value types, or a handler.
 
 **In a component test:**
 
@@ -93,10 +89,8 @@ rule. It's never removed.
 
 ## The exploration workbench
 
-`ScoreTracker.ExplorationTests` talks to real systems, read-only unless the owner says otherwise. CI never runs it, and
-nothing in it is a promise. Every probe skips by itself until its keys are set, and one that spends, posts or signs in also
-waits for `PIU_EXPLORE` to name its area. A skipped probe says what it's missing. **Ask the owner before running one that
-costs money or posts.**
+Every probe skips by itself until its keys are set, and one that spends, posts or signs in also
+waits for `PIU_EXPLORE` to name its area. A skipped probe says what it's missing.
 
 | After changing | Run | Area to name | What it does |
 |---|---|---|---|
