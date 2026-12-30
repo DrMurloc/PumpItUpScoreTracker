@@ -6,7 +6,7 @@
         <ResultCard Chart="Chart" Mix="Mix" Now="saved.Now" Before="Recording.Before" Standing="@(saved.Standing == null ? null : PeersInTheBox.Of(saved.Standing, L))" Worth="saved.Worth" Gain="saved.Gain" Reached="saved.Reached" Next="saved.Next">
             <Actions>
                 <Button Kind="Kind.Primary" OnClick="OnDone">@L["Done"]</Button>
-                <ShareButton Label="@L["Share"]" Title="@($"{Chart.Song.Name} {Chart.DifficultyString}")" Href="@Site.ToAbsoluteUri(Chart.CanonicalPath()).ToString()" />
+                <ShareButton Label="@L["Randomizer: Share"]" Title="@($"{Chart.Song.Name} {Chart.DifficultyString}")" Href="@Site.ToAbsoluteUri(Chart.CanonicalPath()).ToString()" />
             </Actions>
         </ResultCard>
     </CascadingValue>
