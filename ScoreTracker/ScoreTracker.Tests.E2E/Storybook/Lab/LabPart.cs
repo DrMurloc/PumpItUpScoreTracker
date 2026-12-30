@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -5,7 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public abstract class LabPart : ComponentBase
 {
-    private ExecutionContext _own = null!;
+    private CultureInfo _language = null!;
 
     [Inject]
     private protected NavigationManager Site { get; set; } = null!;
@@ -22,7 +23,7 @@ public abstract class LabPart : ComponentBase
     protected override void OnAfterRender(bool firstRender)
     {
         if (!firstRender) return;
-        _own = ExecutionContext.Capture()!;
+        _language = CultureInfo.CurrentUICulture;
         Server.HasUp(this);
     }
 
@@ -30,13 +31,12 @@ public abstract class LabPart : ComponentBase
 
     internal async Task<int> RedrawAsync()
     {
-        var drawn = Task.CompletedTask;
-        ExecutionContext.Run(_own, _ => drawn = InvokeAsync(() =>
+        await InvokeAsync(() =>
         {
+            CultureInfo.CurrentUICulture = _language;
             Redraws++;
             StateHasChanged();
-        }), null);
-        await drawn;
+        });
         return Redraws;
     }
 }
