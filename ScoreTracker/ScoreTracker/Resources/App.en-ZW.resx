@@ -11456,6 +11456,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>Urgmrmurg mrglblarg glorgmurg argl</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>Urgmrmurg mrglblarg glorgmurg, mrp {0}, glgrgl 1 morp romurg PIU Mgrlgmrg.</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>Urgmrmurg mrglblarg glorgmurg, mrp {0}, glgrgl {1} morp romurg PIU Mgrlgmrg.</value>
   </data>

@@ -11455,6 +11455,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>Données du classement officiel uniquement</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>Données du classement officiel, au {0}, avec 1 joueur de PIU Scores.</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>Données du classement officiel, au {0}, avec {1} joueurs de PIU Scores.</value>
   </data>

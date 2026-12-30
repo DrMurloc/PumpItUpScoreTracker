@@ -11425,6 +11425,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>Somente dados do placar oficial</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>Dados do placar oficial, em {0}, com 1 jogador do PIU Scores.</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>Dados do placar oficial, em {0}, com {1} jogadores do PIU Scores.</value>
   </data>

@@ -334,6 +334,23 @@ public sealed class ScoresTabTests : OneChartTestBase
 
     private static string[] Names(IRenderedFragment dialog) => dialog.FindAll(".piu-board > .row .who .name").Select(Plain).ToArray();
 
+    [Theory]
+    [Trait("Verifies", "SUPPL-004")]
+    [InlineData(0, null)]
+    [InlineData(1, "1 player from PIU Scores.")]
+    [InlineData(2, "2 players from PIU Scores.")]
+    public void TheOfficialBoardSaysHowManyPlayersWereFoldedIn(int folded, string? says)
+    {
+        var board = TheirBoard(4);
+        Mediator.Setup(m => m.Send(It.IsAny<GetOfficialChartBoardQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(board with { Entries = board.Entries.Select((entry, at) => entry with { IsSupplemented = at < folded }).ToArray() });
+
+        var under = Plain(Open(more: p => p.Add(d => d.BoardScope, LeaderboardScope.Official).Add(d => d.BoardSupplemented, true)), ".cd-note").Split(", with ");
+
+        Assert.StartsWith("Official board data, as of 10 Jul", under[0]);
+        Assert.Equal(says, under.ElementAtOrDefault(1));
+    }
+
     private static OfficialChartBoardRecord TheirBoard(int rows) =>
         new(When, Enumerable.Range(1, rows).Select(at => new OfficialChartBoardEntryRecord(at, new OfficialPlayerRecord(at, $"PLAYER{at}#{at:0000}", null, null), 1_000_000 - at)).ToArray());
 
