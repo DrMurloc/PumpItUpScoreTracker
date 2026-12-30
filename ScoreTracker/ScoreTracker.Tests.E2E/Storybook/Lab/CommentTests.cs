@@ -24,7 +24,7 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [InlineData(Engine.Chrome)]
     [Trait("Verifies", "CHARTKIT-006")]
-    public async Task ACommentThatIsRefusedKeepsItsWordsAndTheNextTryPostsThem(Engine engine)
+    public async Task ACommentThatIsRefusedKeepsItsWordsAndOnceItIsSentTheyStayGone(Engine engine)
     {
         await OpenAsync("LiveTalks", engine);
         await OpenDialogAsync("chart");
@@ -44,9 +44,14 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
         Server.Waits();
         await Page.Keyboard.PressAsync("Control+Enter");
         await Server.IsAskedAsync();
+        Line.Hold(onlyWhatIsSent: true);
+        await Words.BlurAsync();
         Server.Answers();
         await Expect(Page.Locator(".piu-comment[data-new]")).ToBeFocusedAsync();
         await Expect(Page.Locator(".piu-comment[data-new] .cut")).ToHaveTextAsync($"{words} Go.");
+        await Expect(Words).ToHaveValueAsync("");
+        Line.LetGo();
+        await RedrawAsync();
         await Expect(Words).ToHaveValueAsync("");
         await Expect(Send).ToBeHiddenAsync();
         await Expect(Box("acts")).ToHaveTextAsync("Post 400. Post 404.");
