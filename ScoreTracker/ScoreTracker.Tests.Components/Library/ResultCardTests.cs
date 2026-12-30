@@ -80,6 +80,18 @@ public sealed class ResultCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTKIT-005")]
+    public void APassWhoseScoreNobodyKnowsIsNothingToCompareWith()
+    {
+        var pass = Draw(Better, ScoreEntry.Passed, p => p.Add(c => c.Worth, 360.4).Add(c => c.Reached, Sss));
+
+        Assert.Empty(pass.FindAll(".plain, [data-count-from]"));
+        Assert.Equal(["360 worth"], Gains(pass));
+        Assert.Equal("What you aimed forSSS", pass.Find(".moment > .say").TextContent);
+        Assert.Empty(Draw(new ScoreEntry(948_310, ScoreResult.Broken), ScoreEntry.Passed).FindAll(".plain"));
+    }
+
+    [Fact]
     public void OnXxTheLetterDecidesAndThenTheNumber()
     {
         var before = new ScoreEntry(XXLetterGrade.A, 12_640_500);

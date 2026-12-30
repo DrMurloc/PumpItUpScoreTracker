@@ -18,7 +18,7 @@ internal sealed record ScoreLook(MixEnum Mix, ScoreEntry? Before, ScoreKeep Keep
     {
         if (typed.IsTooHigh) return new ScoreLine(string.Format(words.TooHigh, typed.Limit.ToString("N0")), IsWrong: true);
         if ((IsAsked && typed.Digits.Length == 0 ? words.First : Error) is { } wrong) return new ScoreLine(wrong, IsWrong: true);
-        if (typed.Offer is { } offer) return new ScoreLine(Offer: offer, Only: typed.Number);
+        if (typed.Offer is { } offer) return new ScoreLine(IsBroken && ReplacesAPass ? words.OverAPassBesideAnOffer ?? "" : "", Offer: offer, Only: typed.Number);
         if (typed.Value is { } number) return LineOf(number, typed.IsFree, words);
         if (typed.Digits.Length == 0) return new ScoreLine(typed.IsFree && IsBroken && ReplacesAPass ? words.OverAPass : "");
         return new ScoreLine(typed.Left == 1 ? words.OneShort : string.Format(words.Short, typed.Left), Only: typed.Number);

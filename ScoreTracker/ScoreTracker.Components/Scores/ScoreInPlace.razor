@@ -10,7 +10,7 @@
 @attribute [AnswersKey("Space", "Takes the tapped plate off. On a letter it says that it broke, and again that it didn’t.")]
 @inject IStringLocalizer L
 
-<form @attributes="More" id="@Id" class="piu-rec" novalidate data-letters="@IsLetters.When()" data-row="@Row" data-top="@Top" data-by-plate="@_isByPlate.When()" @onsubmit="SaveAsync">
+<form @attributes="More" id="@Id" class="piu-rec" novalidate data-letters="@IsLetters.When()" data-row="@Row" data-top="@Top" data-kept="@(IsPerfect && _tapped != Top ? _tapped : null)" data-by-plate="@_isByPlate.When()" @onsubmit="SaveAsync">
     <div @key="Chart.Id" class="ask">
         <CascadingValue Value="Asked">
             <ScoreField @ref="_field" Label="@L["Score"]" Mix="Mix" Value="_starts" />
@@ -107,7 +107,7 @@
 
     private string Rule => IsLetters ? L["Tap the letter you got. Tap it again if it broke."] : HasAPlateForEveryPass ? L["No plate means broken."] : L["Nothing tapped means broken."];
 
-    private bool IsPerfect => !IsLetters && _typed.Value == TypedScore.Highest;
+    private bool IsPerfect => !IsLetters && _typed.Counts == TypedScore.Highest;
 
     private string? Tapped => IsPerfect ? Top : CannotBe(_tapped) ? null : _tapped;
 
@@ -136,7 +136,7 @@
             var goals = new GoalWords(L);
             return ScoreWords.Of(L) with
             {
-                OverAPass = L["Replaces a pass"], Top = L["Every step Perfect"], APerfectGame = goals.APerfectGame,
+                OverAPass = L["Replaces a pass"], OverAPassBesideAnOffer = L["Replaces a pass"], Top = L["Every step Perfect"], APerfectGame = goals.APerfectGame,
                 OneGreat = goals.Greats(1), Greats = L["{0} Greats"], OneGreatFrom = goals.OneGreatFrom, GreatsFrom = goals.GreatsFrom
             };
         }
@@ -157,13 +157,13 @@
         _tapped = IsLetters ? entry?.Grade?.GetName() : entry is not { Result.IsBroken: false } ? null : entry.Result.Plate?.GetName() ?? PlainPass?.Id;
     }
 
-    private bool CannotBe(string? id) => !IsLetters && _typed.Value != null && IsPerfect != (id == Top);
+    private bool CannotBe(string? id) => !IsLetters && _typed.Counts != null && IsPerfect != (id == Top);
 
     private void Hear(TypedScore typed)
     {
         var wasPerfect = IsPerfect;
         (_typed, _isByPlate) = (typed, false);
-        if (_tapped == Top && !IsPerfect && (wasPerfect || typed.Value != null)) _tapped = null;
+        if (_tapped == Top && !IsPerfect && (wasPerfect || typed.Counts != null)) _tapped = null;
         StateHasChanged();
     }
 
@@ -180,7 +180,7 @@
         }
         else if (!IsPerfect)
         {
-            _tapped = id;
+            _tapped = CannotBe(id) ? null : id;
             if (id != Top || _typed.Digits.Length > 0) return;
             _field!.Write(TypedScore.Highest);
             _isByPlate = true;

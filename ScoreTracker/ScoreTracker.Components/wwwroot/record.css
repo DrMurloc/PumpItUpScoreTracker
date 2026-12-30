@@ -154,6 +154,7 @@
 .piu-rec:not([data-letters]):has(.pick :checked) .unsaid{visibility:hidden}
 .piu-rec[data-letters] .piu-picks>.label{display:none}
 .piu-rec[data-letters] .unsaid{margin-top:-.25rem}
+@container rec (max-width:26rem){.piu-rec .piu-scorefield:has(.line>.piu-btn+span)>.below>.piu-tail{display:none}}
 @container rec (max-width:19rem){.piu-rec .piu-scorefield>.slot{grid-template-columns:3.25rem minmax(0,1fr)}.piu-rec .piu-picks .pick>.piu-art{--art:1.125rem}}
 @media(prefers-reduced-motion:no-preference){.piu-rec .got>.is{animation:piu-got .28s cubic-bezier(.2,1.4,.4,1)}@keyframes piu-got{from{scale:.4;opacity:0}}}
 .piu-btn[data-saves]{min-height:var(--control-large);transition:opacity var(--fast)}

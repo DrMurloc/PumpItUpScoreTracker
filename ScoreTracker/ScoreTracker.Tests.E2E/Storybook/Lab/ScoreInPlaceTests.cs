@@ -67,6 +67,50 @@ public sealed class ScoreInPlaceTests(StorybookFixture storybook) : LabTest(stor
     }
 
     [Theory]
+    [InlineData("999", null, AsBroken, "999,000?Replaces a passOnly 999", "999,000, Broken.")]
+    [InlineData("999", "Perfect Game", AsBroken, "999,000?Replaces a passOnly 999", "999,000, Broken.")]
+    [InlineData("986", "Superb Game", AsAScore, "986,000?Only 986", "986,000, Superb Game.")]
+    [InlineData("1000", null, AsAScore, "1,000,000?Only 1,000", "1,000,000, Perfect Game.")]
+    [InlineData("1000", "Superb Game", AsAScore, "1,000,000?Only 1,000", "1,000,000, Perfect Game.")]
+    [Trait("Verifies", "CHARTKIT-004")]
+    public async Task AnOfferedNumberIsSavedAsSaveSaid(string typed, string? tapped, string words, string line, string saved)
+    {
+        await OpenAsync("LiveRecords", Engine.Chrome);
+        Line.Hold();
+        await Number.FillAsync(typed);
+        if (tapped != null) await Pick("plates", tapped).ClickAsync();
+        await ExpectSaveAsync("plates", words);
+        await Expect(Page.Locator("#plates .line")).ToHaveTextAsync(line);
+
+        Line.LetGo();
+        await TicksAsync(2);
+        await ExpectSaveAsync("plates", words);
+        await Expect(Page.Locator("#plates .line")).ToHaveTextAsync(line);
+        await Save("plates").ClickAsync();
+
+        await Expect(Box("saved")).ToHaveTextAsync(saved);
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    public async Task ThePlateAFullScoreTookThePlaceOfCountsAgainAsSoonAsTheNumberChanges(Engine engine)
+    {
+        await OpenAsync("LiveRecords", engine);
+        await Pick("plates", "Superb Game").ClickAsync();
+        await Number.FillAsync("1000000");
+        await Expect(Pick("plates", "Perfect Game")).ToBeCheckedAsync();
+        Line.Hold();
+
+        await Number.FillAsync("986540");
+        await ExpectSaveAsync("plates", AsAScore);
+
+        Line.LetGo();
+        await Expect(Pick("plates", "Superb Game")).ToBeCheckedAsync();
+        await Save("plates").ClickAsync();
+        await Expect(Box("saved")).ToHaveTextAsync("986,540, Superb Game.");
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     public async Task ALetterSaysThatItBrokeAndTakesItBackWithoutLettingGo(Engine engine)
     {

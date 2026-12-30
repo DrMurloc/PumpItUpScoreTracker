@@ -30,6 +30,8 @@ internal sealed record TypedScore(string Digits, bool IsExact, bool IsFree = fal
 
     public int? Offer => !IsWhole && (Digits.Length == Together || Digits == StartOfTheHighest) && Number >= LeastWorthZeros ? Number * Zeros : null;
 
+    public int? Counts => Value ?? Offer;
+
     public bool IsTooHigh => IsWhole && Number > Limit;
 
     public int? Value => IsWhole && !IsTooHigh ? Number : null;
