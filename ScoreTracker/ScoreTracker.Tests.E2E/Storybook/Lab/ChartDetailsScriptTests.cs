@@ -96,7 +96,7 @@ public sealed class ChartDetailsScriptTests(StorybookFixture storybook) : LabTes
         await Expect(Button("Keep editing")).ToBeFocusedAsync();
         await Page.Keyboard.PressAsync("j");
         await Button("Keep editing").ClickAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await ExpectTheChartAsync("Odin");
         await Expect(Box("comment").Locator("input")).ToHaveValueAsync("a jj");
 

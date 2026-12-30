@@ -6,25 +6,16 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Walks : ComponentBase, IDisposable
+public sealed class Walks : LabPart
 {
     private static readonly Song[] Songs = [SampleCharts.Odin.Song, SampleCharts.Altale.Song, SampleCharts.Infinity.Song, SampleCharts.Paradoxx.Song];
 
-    private Timer? _timer;
-    private int _ticks;
     private int _at;
     private string _word = "";
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("b id=ticks", Draw.Words(_ticks)));
+        builder.AddContent(0, Drawn);
         builder.AddContent(1, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Open"))));
         builder.AddContent(2, Draw.Part<Dialog>(("Id", "chart"), ("Title", $"{Songs[_at].Name}"), ("Flush", true), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("data-cd", ""),
             ("Heading", Draw.Box("h2 class=piu-h2 tabindex=-1", Draw.Words(Songs[_at].Name))),
@@ -47,10 +38,4 @@ public sealed class Walks : ComponentBase, IDisposable
     };
 
     private RenderFragment Leads(ChartWay way, int by) => Draw.Part<NextChart>(("Way", way), ("Song", Songs.ElementAtOrDefault(_at + by)), ("OnClick", EventCallback.Factory.Create(this, () => _at += by)), ("data-leaves", ""));
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

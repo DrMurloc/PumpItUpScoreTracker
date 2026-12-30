@@ -51,7 +51,7 @@ public static class MadeUpSite
         return services.AddHttpContextAccessor().AddMemoryCache()
             .AddScoped<IMediator, MadeUpAnswers>()
             .AddScoped<ICurrentUserAccessor, WhoeverIsAsked>()
-            .AddSingleton<IFeatureToggleReader, EverythingIsOn>()
+            .AddSingleton<IFeatureToggleReader, EverythingIsOn>().AddSingleton<IUserReader, NobodyIsLookedUp>()
             .AddSingleton<IStringLocalizer<App>>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)))
             .AddScoped<IHardmodeChartReader, WhatGlowsInTheSamples>().AddScoped<DifficultyGlow>().AddScoped<ScoreColorPreferences>().AddTransient<ChartOpening>().AddTransient<ChartStats>()
@@ -90,6 +90,25 @@ public static class MadeUpSite
     public static MixEnum MixOf(string? slug)
     {
         return ChartSlugs.TryParseMixSlug(slug, out var mix) ? mix : MixEnum.Phoenix2;
+    }
+
+    private sealed class NobodyIsLookedUp : IUserReader
+    {
+        public Task<User?> GetUser(Guid userId, CancellationToken cancellationToken = default) => Task.FromResult<User?>(null);
+
+        public Task<IEnumerable<User>> GetUsers(IEnumerable<Guid> userIds, CancellationToken cancellationToken = default) => Task.FromResult<IEnumerable<User>>([]);
+
+        public Task<IReadOnlyList<User>> GetUsersAndPublicOnesFrom(Name country, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<User>>([]);
+
+        public Task<IReadOnlyList<Guid>> GetPublicUserIdsFrom(Name country, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
+
+        public Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<User>>([]);
+
+        public Task<IReadOnlyList<User>> GetUsersByGameTags(IReadOnlyCollection<string> gameTags, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<User>>([]);
+
+        public Task<IReadOnlyDictionary<Guid, string>> GetExternalLogins(IEnumerable<Guid> userIds, string loginProviderName, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+
+        public Task<IReadOnlyDictionary<Guid, string>> GetUiSetting(string setting, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
     }
 
     private sealed class WhatGlowsInTheSamples : IHardmodeChartReader
