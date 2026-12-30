@@ -36,7 +36,7 @@ else
 
     private RenderFragment ScoreOf(ShownPlay shown) => shown.Play.IsStageBroken
         ? @<text>@HowFar(shown.Play)</text>
-        : @<span class="got"><Score Value="ScoreEntries.Of(shown.Play)" Mix="shown.Play.Mix" Size="LibrarySize.Small" />@if (shown.IsYourBest) {<Tag Words="@L["Best"]" Tone="Tone.Good" />}</span>;
+        : @<span class="got"><Score Value="ScoreEntries.Of(shown.Play)" Mix="shown.Play.Mix" Size="LibrarySize.Small" />@if (shown.IsYourBest) {<Tag Words="@L["Chart Details: Best"]" Tone="Tone.Good" />}</span>;
 
     private RenderFragment AgainstYourBest(ShownPlay shown) => @<text>@if (shown.IsTheFirstPass) {@L["Account: New pass"]} else if (shown.Better is { } better) {<Change By="better" />}</text>;
 
