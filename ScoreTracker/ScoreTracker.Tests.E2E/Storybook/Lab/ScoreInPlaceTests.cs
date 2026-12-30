@@ -7,12 +7,26 @@ public sealed class ScoreInPlaceTests(StorybookFixture storybook) : LabTest(stor
 {
     private const string AsBroken = "Save as broken";
     private const string AsAScore = "Save score";
+    private const string RightOfItsText = "word => { const text = document.createRange(); text.selectNodeContents(word); return text.getBoundingClientRect().right; }";
 
     private ILocator Number => Page.Locator("#plates .digits > input");
 
     private ILocator Save(string form) => Page.Locator($"#{form} [data-saves]");
 
     private ILocator Pick(string form, string name) => Page.Locator($"#{form} .pick > [value='{name}']");
+
+    [Theory]
+    [InlineData("ko-KR", Engine.Chrome)]
+    [InlineData("ko-KR", Engine.Safari)]
+    public async Task TheWordUnderTheGradeLeavesTheNumberFree(string language, Engine engine)
+    {
+        await OpenAsync($"LiveRecords?language={language}&connects", engine, phone: true);
+        await Number.FillAsync("964500");
+        var word = Page.Locator("#plates .got > .no");
+        await Expect(word).ToBeVisibleAsync();
+
+        Assert.InRange((await Number.BoundingBoxAsync())!.X - await word.EvaluateAsync<float>(RightOfItsText), 1, 60);
+    }
 
     [Theory]
     [InlineData(Engine.Chrome)]
