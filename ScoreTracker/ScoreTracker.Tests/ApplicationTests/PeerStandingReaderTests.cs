@@ -486,6 +486,7 @@ public sealed class PeerStandingReaderTests
         var countryman = Guid.NewGuid();
         var club = Guid.NewGuid();
         var region = Guid.NewGuid();
+        _currentUser.SetupGet(c => c.User).Returns(new UserBuilder().WithId(Me).WithCountry("United States").Build());
         _settings[PeerSourceSelection.SettingKey] = new PeerSourceSelection(false, false, false,
             new HashSet<Guid> { club, region }).Serialize();
         _communities.Setup(c => c.GetUserCommunities(Me, It.IsAny<CancellationToken>()))
