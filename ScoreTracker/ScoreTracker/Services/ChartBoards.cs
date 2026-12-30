@@ -64,8 +64,10 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
     private IReadOnlyDictionary<Guid, Name> _communitiesById = new Dictionary<Guid, Name>();
     private IReadOnlySet<Guid> _clubmates = new HashSet<Guid>();
     private bool _isLimboChart;
+    private Task<User?>? _me;
     private MixEnum _mix;
     private readonly Dictionary<bool, OfficialChartBoardRecord?> _officialBoards = new();
+    private IReadOnlySet<Name> _places = new HashSet<Name>();
     private IReadOnlySet<PeerVoice>? _pumbilityPeers;
     private IReadOnlySet<Guid> _rivalUserIds = new HashSet<Guid>();
     private IReadOnlyList<RivalSubject> _rivals = Array.Empty<RivalSubject>();
@@ -90,6 +92,7 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
         (_chartId, _mix) = (chartId, mix);
         _officialBoards.Clear();
         _pumbilityPeers = null;
+        _me = null;
         return Chart = (await mediator.Send(new GetChartsQuery(mix, ChartIds: new[] { chartId }))).FirstOrDefault();
     }
 
@@ -203,13 +206,14 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
         if (!currentUser.IsLoggedIn) return;
         var communities = (await mediator.Send(new GetMyCommunitiesQuery())).ToArray();
         _communitiesById = communities.ToDictionary(c => c.CommunityId, c => c.CommunityName);
+        _places = communities.Where(c => c.IsRegional).Select(c => c.CommunityName).ToHashSet();
         Communities = communities
             .Where(c => !c.IsRegional && c.CommunityName != WorldCommunity)
             .Select(c => c.CommunityName).ToArray();
         var countries = communities.Where(c => c.IsRegional && !c.IsBigRegionOrState);
         if (features.IsOn(FeatureToggle.CommunityMap))
         {
-            var home = (await users.GetUser(currentUser.User.Id))?.Country;
+            var home = (await MeAsync())?.Country;
             countries = countries.Where(c => c.CommunityName == home);
         }
 
@@ -217,6 +221,11 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
         var members = await Task.WhenAll(Communities.Select(community =>
             mediator.Send(new GetCommunityMembersQuery(community))));
         _clubmates = members.SelectMany(each => each).ToHashSet();
+    }
+
+    private Task<User?> MeAsync()
+    {
+        return _me is null or { IsFaulted: true } ? _me = users.GetUser(currentUser.User.Id) : _me;
     }
 
     private async Task ReadRivalsAsync()
@@ -277,6 +286,7 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
 
     private async Task<BoardAnswer> OfficialAsync(bool supplemented)
     {
+        if (!_mix.HasOfficialBoards()) return new BoardAnswer(LeaderboardScope.Official, Array.Empty<UserPhoenixScore>());
         if (!_officialBoards.TryGetValue(supplemented, out var board) || board == null)
             _officialBoards[supplemented] = board =
                 await mediator.Send(new GetOfficialChartBoardQuery(_mix, _chartId, supplemented));
@@ -301,9 +311,11 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
 
     private async Task<BoardAnswer> CommunityAsync(LeaderboardScope scope, Name? community)
     {
-        return new BoardAnswer(scope, community is { } name
-            ? (await mediator.Send(new GetPhoenixRecordsForCommunityQuery(name, _chartId, _mix))).ToArray()
-            : Array.Empty<UserPhoenixScore>());
+        if (community is not { } name) return new BoardAnswer(scope, Array.Empty<UserPhoenixScore>());
+        var scores = await mediator.Send(new GetPhoenixRecordsForCommunityQuery(name, _chartId, _mix));
+        if (scope == LeaderboardScope.Community && _places.Contains(name) && (await MeAsync())?.Country != name)
+            scores = scores.Where(score => score.IsPublic || score.UserId == Viewer);
+        return new BoardAnswer(scope, scores.ToArray());
     }
 
     private static IReadOnlyDictionary<string, Uri?> AvatarsOf(IEnumerable<(string Name, Uri? Avatar)> pictures)

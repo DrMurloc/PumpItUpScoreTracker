@@ -68,7 +68,8 @@ public sealed record MixProfile(
     MixFeatures Features,
     TimeSpan SittingWindow,
     PumbilityRules Pumbility,
-    int? OfficialRankingDepth);
+    int? OfficialRankingDepth,
+    int? OfficialChartBoardDepth = null);
 
 public static class MixProfiles
 {
@@ -108,13 +109,13 @@ public static class MixProfiles
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
             new MixArt("Phoenix", null, HasHalfDoubleBubble: false),
             MixFeatures.Phoenix with { ChabalaTierList = true }, QuarterHourSitting,
-            PumbilityRules.Phoenix, OfficialRankingDepth: 1000);
+            PumbilityRules.Phoenix, OfficialRankingDepth: 1000, OfficialChartBoardDepth: 100);
         all[MixEnum.Phoenix2] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix2,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
             new MixArt("Phoenix2", null, HasHalfDoubleBubble: true),
             MixFeatures.Phoenix with { Hardmode = true, Phoenix1Carryover = true, RiseLink = true },
-            QuarterHourSitting, PumbilityRules.Phoenix2, OfficialRankingDepth: 7000);
+            QuarterHourSitting, PumbilityRules.Phoenix2, OfficialRankingDepth: 7000, OfficialChartBoardDepth: 300);
         all[MixEnum.Rise] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Rise, AwardSet.RiseMarks, OfficialSite: null, Platform.Keyboard,
             HasLifebarModel: false, new[] { ChartType.Single, ChartType.HalfDouble },

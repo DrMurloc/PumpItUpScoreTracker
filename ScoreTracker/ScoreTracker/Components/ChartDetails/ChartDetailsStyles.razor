@@ -63,6 +63,11 @@
     .cd-line > .whose { min-width: 0; margin-left: calc(-.5rem - 1px); }
     .cd-line > .whose > .piu-field > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .cd-line > .many { margin-left: auto; text-align: end; font-size: var(--type-note); line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--mix-ink-muted); }
+    @@container details (max-width: 28rem) {
+        .cd-line[data-wide] { flex-wrap: wrap; align-content: start; row-gap: 0; height: 3.0625rem; margin-bottom: -.5625rem; }
+        .cd-line[data-wide] > .whose { flex: 1 1 60%; }
+        .cd-line[data-wide] > .many { order: 1; flex: 0 0 100%; margin: 0; text-align: start; }
+    }
     .cd-line > .piu-iconbtn { flex: none; margin: -.3125rem -.5625rem -.3125rem 0; }
     .cd-line > .piu-iconbtn:first-child { margin: 0 0 0 -.5625rem; }
     .cd-line:has(> .piu-iconbtn:first-child) { position: absolute; z-index: 1; }

@@ -42,7 +42,7 @@
                     @if (Open is { } open)
                     {
                         <Tabs Label="@opened.Chart.Song.Name" Items="Offered" Value="@open.ToString()" ValueChanged="PickAsync" Context="tab">
-                            <div class="cd-panel" data-panel="@tab"><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" /></div>
+                            <div class="cd-panel" data-panel="@tab"><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" /></div>
                         </Tabs>
                     }
                 </div>
