@@ -62,6 +62,7 @@
     .cd-known > span { position: relative; min-width: 0; text-wrap: pretty; }
     .cd-known > span::before { position: absolute; right: 100%; width: .75rem; text-align: center; content: "·"; content: "·" / ""; }
 
+    .cd-about::before { content: ""; display: block; position: sticky; top: 0; z-index: var(--layer-sticky); height: 2.75rem; margin: 0 calc(var(--in) * -1) -2.75rem; background: var(--mix-surface); }
     .cd-about > .piu-tabs { --reach: clamp(5px, 12.5cqi - 1.875rem, min(.875rem, 14px)); position: sticky; top: 0; z-index: var(--layer-sticky); max-width: none; margin-inline: calc(var(--in) * -1); padding-inline: calc(var(--in) - var(--reach)); background: linear-gradient(var(--line) 0 0) 0 100%/100% 1px no-repeat var(--mix-surface); }
     .cd-panel { --dock: 0px; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; min-width: 0; padding-block: .5rem 0; }
     .cd-panel > .piu-boardbox { margin-inline: calc(var(--in) * -1); }

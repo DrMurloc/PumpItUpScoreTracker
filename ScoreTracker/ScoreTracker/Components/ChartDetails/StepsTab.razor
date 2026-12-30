@@ -69,5 +69,5 @@
 
     private static CommentNeeds NeedsOf(CommentConsentRecord consent) => (consent.NeedsTerms ? CommentNeeds.Rules : CommentNeeds.None) | (consent.NeedsPublicIdentityConsent ? CommentNeeds.Private : CommentNeeds.None);
 
-    private Audience AudienceOf(StepChartWriting writing) => new(writing.Audience?.Audience.ToString() ?? "", writing.Audience?.Label ?? L["Public"].Value) { IsNotes = writing.IsNote, MayPost = writing.MayPost };
+    private Audience AudienceOf(StepChartWriting writing) => new(writing.Audience?.Audience.ToString() ?? "", writing.Audience is { } audience ? CommentOffers.NameOf(audience, L) : L["Public"].Value) { IsNotes = writing.IsNote, MayPost = writing.MayPost };
 }

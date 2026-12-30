@@ -41,7 +41,7 @@
 
     private IReadOnlyList<CommentScopeRecord> Scopes => _you == null || Talk.Scopes.Count > 0 ? Talk.Scopes : EverybodysOwn;
 
-    private Audience[] Audiences => Scopes.Select(scope => new Audience(IdOf(scope), scope.Label) { IsNotes = scope.Audience.IsPrivate, MayPost = scope.CanPost, Group = scope.Audience.Kind == CommentAudienceKind.Community ? L["Communities"].Value : null }).ToArray();
+    private Audience[] Audiences => Scopes.Select(scope => new Audience(IdOf(scope), CommentOffers.NameOf(scope, L)) { IsNotes = scope.Audience.IsPrivate, MayPost = scope.CanPost, Group = scope.Audience.Kind == CommentAudienceKind.Community ? L["Communities"].Value : null }).ToArray();
 
     private Audience Now => Audiences.FirstOrDefault(audience => audience.Id == Talk.Audience.ToString()) ?? new Audience(Talk.Audience.ToString(), L["Public"]) { MayPost = Talk.MayPostHere };
 

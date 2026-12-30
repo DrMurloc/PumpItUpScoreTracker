@@ -279,6 +279,14 @@ public sealed class CommentsTabTests : ChartTalkTestBase
         Mediator.Verify(m => m.Send(It.Is<GetChartCommentsQuery>(q => q.Audience == Crew && q.TakeRoots == 500), It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public void PublicAndNotesAreNamedByTheSiteAndACommunityByItself()
+    {
+        Audiences(new CommentScopeRecord(CommentAudience.Public, "Everybody"), new CommentScopeRecord(CommentAudience.Private, "Yours"), new CommentScopeRecord(Crew, "Step Club"));
+
+        Assert.Equal(["Public", "Notes", "Step Club"], Thread(OpenOn(DetailsTab.Comments)).Audiences.Select(audience => audience.Name));
+    }
+
     private static Task TurnToAsync(IRenderedFragment dialog, string name) => dialog.InvokeAsync(() => Thread(dialog).AudienceChanged.InvokeAsync(Thread(dialog).Audiences.Single(audience => audience.Name == name)));
 
     private static async Task WriteAsync(IRenderedFragment dialog, string words)
