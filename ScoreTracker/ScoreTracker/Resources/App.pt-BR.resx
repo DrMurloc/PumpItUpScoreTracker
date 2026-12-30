@@ -12208,8 +12208,8 @@
   <data name="Passes" xml:space="preserve">
     <value>passes</value>
   </data>
-  <data name="Passes at 24 and up per player" xml:space="preserve">
-    <value>Passes no 24+ por jogador</value>
+  <data name="Passes at 24 and up" xml:space="preserve">
+    <value>Passes no 24+</value>
   </data>
   <data name="Passes by competitive level" xml:space="preserve">
     <value>Passes por nível competitivo</value>

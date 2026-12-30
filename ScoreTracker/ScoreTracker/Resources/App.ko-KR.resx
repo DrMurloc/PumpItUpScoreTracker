@@ -12208,8 +12208,8 @@
   <data name="Passes" xml:space="preserve">
     <value>클리어 수</value>
   </data>
-  <data name="Passes at 24 and up per player" xml:space="preserve">
-    <value>1인당 24레벨 이상 클리어</value>
+  <data name="Passes at 24 and up" xml:space="preserve">
+    <value>24레벨 이상 클리어</value>
   </data>
   <data name="Passes by competitive level" xml:space="preserve">
     <value>경쟁 레벨별 클리어</value>

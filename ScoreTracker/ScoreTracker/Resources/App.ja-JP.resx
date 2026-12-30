@@ -12240,8 +12240,8 @@
   <data name="Passes" xml:space="preserve">
 	  <value>クリア</value>
   </data>
-  <data name="Passes at 24 and up per player" xml:space="preserve">
-    <value>1人あたりの​24以上クリア数</value>
+  <data name="Passes at 24 and up" xml:space="preserve">
+    <value>24以上のクリア数</value>
   </data>
   <data name="Passes by competitive level" xml:space="preserve">
     <value>競技レベル別クリア</value>
@@ -23757,7 +23757,7 @@
     <value>ワイワイ勢{0}人</value>
   </data>
   <data name="{0} pass" xml:space="preserve">
-    <value>{0}譜面</value>
+    <value>{0}回</value>
   </data>
   <data name="{0} pass in this folder" xml:space="preserve">
     <value>このフォルダ {0} 通過</value>
@@ -23796,7 +23796,7 @@
     <value>{0}譜面クリア。</value>
   </data>
   <data name="{0} passes" xml:space="preserve">
-    <value>{0}譜面</value>
+    <value>{0}回</value>
   </data>
   <data name="{0} passes between them" xml:space="preserve">
     <value>全員のクリア合計 {0}</value>

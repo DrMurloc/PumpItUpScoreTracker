@@ -160,8 +160,8 @@ better place.
 
 ### Requirement: Y26FLAG-011 The twenty-one boards
 Each board MUST be counted as the table says, over Phoenix 2 in the time the recap covers, a day being each player's
-own (see Y26BADGE-009). The boards from "Perfect Games per player" to "Days on a pad per player" MUST take the player
-in the middle of the group, or halfway between the two in the middle, and those below them the average over the group.
+own (see Y26BADGE-009). The boards named "per player" MUST take the player in the middle of the group, or halfway
+between the two in the middle, and those from "Full Songs and Remixes" down the average over the group.
 
 | Board | What's counted |
 |---|---|
@@ -171,7 +171,7 @@ in the middle of the group, or halfway between the two in the middle, and those 
 | Days in a row on a pad | the longest run of days with a dated play by any of them; for a flag, plays on Phoenix since 1 July 2026 and people who only play Phoenix count too |
 | Co-ops passed together | the co-ops one of them or more has passed |
 | Perfect Games per player | charts with a Perfect Game |
-| Passes at 24 and up per player | singles and doubles passed at level 24 or higher |
+| Passes at 24 and up | singles and doubles passed at level 24 or higher, everybody's added up, so one that two of them passed counts twice |
 | Songs per player | dated plays |
 | Days on a pad per player | days with a dated play |
 | Full Songs and Remixes | what Are We There Yet? measures |

@@ -13,7 +13,6 @@ internal sealed class Groups
         new Dictionary<GroupBoard2026, Func<YearForOthers, double>>
         {
             [GroupBoard2026.PerfectGames] = player => player.PerfectGames,
-            [GroupBoard2026.HardPasses] = player => player.HardPasses,
             [GroupBoard2026.Songs] = player => player.DatedPlays,
             [GroupBoard2026.Days] = player => player.DaysOnPhoenix2.Length
         };
@@ -91,6 +90,7 @@ internal sealed class Groups
         yield return (GroupBoard2026.WorldBoards, Together(players, player => player.WorldBoards));
         yield return (GroupBoard2026.CoOpsPassedTogether, Together(players, player => player.Charts
             .Where(chart => chart.IsPassed && _crowd.Charts.All.GetValueOrDefault(chart.ChartId)?.Type == ChartType.CoOp).Select(chart => chart.ChartId)));
+        yield return (GroupBoard2026.HardPasses, players.Sum(player => player.HardPasses));
         foreach (var (board, numberOf) in Numbers)
             yield return (board, Middle.Of(players.Select(numberOf)));
         foreach (var (board, shareOf) in Shares)
