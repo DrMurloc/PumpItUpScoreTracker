@@ -8,6 +8,7 @@ using ScoreTracker.Tests.E2E.Storybook.Site;
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 [Route("/Lab/{What}")]
+[Route("/Lab/{What}/Match/{Match}")]
 public sealed class LabPage : ComponentBase
 {
     private const string LikeTheSite = """
@@ -110,6 +111,7 @@ public sealed class LabPage : ComponentBase
             "Calculator" => Draw.Part<Calculators>(),
             "LiveRandomizer" => Draw.Live<Randomizers>(),
             "LiveWatchedDraw" => Draw.Live<WatchedDraws>(),
+            "LiveBracket" => Draw.Live<Brackets>(),
             "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
             _ => Draw.Part<Rows>()
         }));

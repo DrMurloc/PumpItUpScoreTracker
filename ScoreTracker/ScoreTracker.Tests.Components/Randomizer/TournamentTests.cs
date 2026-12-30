@@ -160,8 +160,11 @@ public sealed class TournamentTests : TournamentTestBase
     {
         var (one, two, done) = (AMatch("Quarterfinals #1", drawn: 3), AMatch("Teams #1", drawn: 5, marks: [(0, DrawCardState.Cleared)]), AMatch("Pools #1", drawn: 90, ended: 50, marks: [(0, DrawCardState.Cleared)]));
         var page = Open();
+        Assert.Single(JSInterop.Invocations["play"]);
+        page.HasWhatItsScriptLooksFor(".rz-tour[data-settles] .rz-live", ".rz-tour .rz-on:not([data-large]) > .rz-one[data-match] .rz-open");
 
         await PressTheMatchAsync(page, "Quarterfinals #1");
+        page.HasWhatItsScriptLooksFor(".rz-on[data-large] > .rz-one[data-large] .rz-open");
         Assert.Equal(["Quarterfinals #1 (large)", "Teams #1"], MatchesOn(page));
         Assert.Empty(CardsIn(page, "Teams #1"));
         Assert.Equal("Quarterfinals #1 · Bumble Bee Brawl", TitleOf(page));
