@@ -184,7 +184,7 @@ public sealed class ScoresTabTests : OneChartTestBase
     [InlineData("Peru", FeatureState.Live, "Friend|Owner")]
     [InlineData("Peru", FeatureState.Dark, "Friend|Owner")]
     [InlineData("Brazil", FeatureState.Live, "Friend|QuietShoes|Owner")]
-    public void OfAPlaceYouAreAGuestOfYourPeersHoldOnlyWhoIsPublic(string home, FeatureState map, string players)
+    public async Task OfAPlaceYouAreAGuestOfYourPeersHoldOnlyWhoIsPublic(string home, FeatureState map, string players)
     {
         SignIn();
         Everybody();
@@ -192,7 +192,7 @@ public sealed class ScoresTabTests : OneChartTestBase
         Toggles.Set(FeatureToggle.CommunityMap, map);
 
         var dialog = Open();
-        dialog.Find(".cd-line select").Change("Account: Your peers");
+        await dialog.Find(".cd-line select").ChangeAsync(new ChangeEventArgs { Value = "Account: Your peers" });
 
         Assert.Equal(players.Split('|'), Names(dialog));
         Assert.Equal(home == "Brazil", dialog.Markup.Contains("QuietShoes"));
