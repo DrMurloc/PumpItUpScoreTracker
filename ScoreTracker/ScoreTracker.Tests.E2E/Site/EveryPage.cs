@@ -14,6 +14,7 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
     private const int Patience = 180_000;
     private const int LongEnoughToFinish = 10_000;
     private const int ALittle = 250;
+    private const string LeftBehind = "net::ERR_ABORTED";
 
     private const string Look = """
         (() => {
@@ -113,6 +114,10 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         await TryAsync(opened, async page =>
         {
             page.Response += (_, answer) => opened.Answers.Enqueue(answer);
+            page.RequestFailed += (_, lost) =>
+            {
+                if (lost.Failure != LeftBehind && lost.Url.StartsWith(fixture.BaseUrl, StringComparison.Ordinal)) opened.Lost.Enqueue($"{PathOf(lost.Url)} never came: {lost.Failure}");
+            };
             if (before != null) await before(page);
             var address = Addresses.Of(visit.Page, _site);
             var first = await page.GotoAsync(address);
@@ -143,7 +148,7 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
     {
         await TryAsync(opened, page => page.CloseAsync());
         var missing = opened.Answers.Where(answer => answer.Status >= 400 && answer.Url != opened.First && answer.Url.StartsWith(fixture.BaseUrl, StringComparison.Ordinal));
-        return opened.Wrong.Concat(missing.Select(answer => $"{PathOf(answer.Url)} answered {answer.Status}")).Distinct().ToArray();
+        return opened.Wrong.Concat(missing.Select(answer => $"{PathOf(answer.Url)} answered {answer.Status}")).Concat(opened.Lost).Distinct().ToArray();
     }
 
     private static async Task TryAsync(Opened opened, Func<IPage, Task> what)
@@ -228,5 +233,7 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
         public List<string> Wrong { get; } = [];
 
         public ConcurrentQueue<IResponse> Answers { get; } = new();
+
+        public ConcurrentQueue<string> Lost { get; } = new();
     }
 }

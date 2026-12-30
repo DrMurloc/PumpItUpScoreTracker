@@ -50,6 +50,7 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
         AssertNames(await LookAtAsync(charts, $"document.querySelector('main').insertAdjacentHTML('beforeend', '{stuck}<div class=\"busy\" aria-busy=\"true\">Compiling</div>')"),
             Loaders.Append("busy").Select(loader => $"still loading: <div.{loader.Replace(' ', '.')}>").ToArray());
         AssertNames(await LookAtAsync(charts, "document.querySelector('main').replaceChildren()"), "there is nothing on it");
+        AssertNames(await pages.LookAtAsync(charts, new Arrival(), NotLong, before: page => page.RouteAsync("**/piu.*js", route => route.AbortAsync())), "never came: net::ERR_FAILED", "PIU is not defined");
         AssertNames(await LookAtAsync(new Visit("/{*NotFoundPath}", Who.SomebodySignedOutOnAPhone)), "it answered 404, and not 200");
         AssertNames(await LookAtAsync(new Visit("/Home", Who.SomebodySignedOutOnAPhone)), "it ended on /Login, and not on /Home");
     }
