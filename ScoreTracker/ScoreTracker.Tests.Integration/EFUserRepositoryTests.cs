@@ -82,6 +82,20 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
+    public async Task OfThousandsAskedForThePublicAccountsAreNamed()
+    {
+        var (first, second) = (await Account("Peru", true), await Account(null, true));
+        var hidden = await Account("Peru", false);
+        await Account("Peru", true);
+        var strangers = Enumerable.Range(0, 5_000).Select(_ => Guid.NewGuid());
+
+        var players = await Users.GetPublicUserIds([.. strangers, first, second, hidden]);
+
+        Assert.Equal(new[] { first, second }.Order(), players.Order());
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKPAGE-015")]
     public async Task WhoeverIsAskedForComesTogetherWithThePublicAccountsOfACountryAndAPrivateOneOnlyWhenAskedFor()
     {

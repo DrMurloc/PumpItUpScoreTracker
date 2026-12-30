@@ -74,6 +74,8 @@ public sealed class PeersInCountsTests
         _rivals.Setup(r => r.GetRivalsOwnedBy(Me, It.IsAny<CancellationToken>())).ReturnsAsync(() => _edges.ToArray());
         _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Select(id => new UserBuilder().WithId(id).Build()).ToArray());
+        _users.Setup(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyCollection<Guid> among, CancellationToken _) => among.ToArray());
         _communities.Setup(c => c.GetUserCommunities(Me, It.IsAny<CancellationToken>())).ReturnsAsync(new[]
         {
             new CommunityOverviewRecord("World", CommunityPrivacyType.Public, 9, true, World), new CommunityOverviewRecord("Brazil", CommunityPrivacyType.Public, 9, true, Country),

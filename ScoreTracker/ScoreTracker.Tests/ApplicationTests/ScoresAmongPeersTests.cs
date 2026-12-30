@@ -113,9 +113,8 @@ public sealed class ScoresAmongPeersTests
         _communities.Setup(c => c.GetUserCommunities(Me, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new CommunityOverviewRecord(community, CommunityPrivacyType.Public, 4, isRegional, id)]);
         _communities.Setup(c => c.GetMembers(community, It.IsAny<CancellationToken>())).ReturnsAsync(members.Append(Me).ToArray());
-        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Select(player => new UserBuilder().WithId(player)
-                .WithIsPublic(_bests.All(best => best.UserId != player || best.IsPublic)).Build()).ToArray());
+        _users.Setup(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyCollection<Guid> among, CancellationToken _) => among.Where(player => _bests.All(best => best.UserId != player || best.IsPublic)).ToArray());
     }
 
     private void MyBestIs(int score, bool isBroken = false)
@@ -283,15 +282,28 @@ public sealed class ScoresAmongPeersTests
         var backHome = (await Ask(955_000)).Standings[955_000];
 
         Assert.Equal([(4, 4), (3, 3), (3, 3), (4, 4)], new[] { atHome, asAGuest, fromNowhere, backHome }.Select(standing => (standing.Place, standing.Cohort)));
-        _users.Verify(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()), Times.Once);
+        _users.Verify(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PEERS-003")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OfWorldOnlyThePublicPlayersCount(bool isRegional)
+    {
+        ILiveIn("Brazil");
+        TheyAreIn("World", isRegional, Somebody(990_000), Somebody(970_000, false), Somebody(960_000));
+
+        var standing = (await Ask(955_000)).Standings[955_000];
+
+        Assert.Equal((3, 3), (standing.Place, standing.Cohort));
     }
 
     [Theory]
     [Trait("Verifies", "PEERS-003")]
     [InlineData("Brazil", true)]
     [InlineData("Night Owls", false)]
-    [InlineData("World", true)]
-    public async Task AtHomeInACommunityAndInWorldEveryMemberCountsAndNobodyIsLookedUp(string community, bool isRegional)
+    public async Task OfOnesOwnCountryAndOfAClubEveryMemberCountsAndNobodyIsLookedUp(string community, bool isRegional)
     {
         ILiveIn("Brazil");
         TheyAreIn(community, isRegional, Somebody(990_000), Somebody(970_000, false), Somebody(960_000));
@@ -299,7 +311,7 @@ public sealed class ScoresAmongPeersTests
         var standing = (await Ask(955_000)).Standings[955_000];
 
         Assert.Equal((4, 4), (standing.Place, standing.Cohort));
-        _users.Verify(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
+        _users.Verify(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
