@@ -73,6 +73,7 @@ public sealed class LabPage : ComponentBase
             "OpenBoards" => Draw.Part<OpenBoards>(),
             "LiveOpenBoards" => Draw.Live<OpenBoards>(),
             "Lights" => Draw.Part<Lights>(),
+            "Everybody" => Draw.Part<FaceField<FieldPlayer>>(("id", "faces"), ("Players", Enumerable.Range(1, 250).Select(at => new FieldPlayer(new PlayerCard($"Player{at:000}")) { Played = Light.Bright }).ToArray())),
             "LiveLights" => Draw.Live<Lights>(),
             "Towers" => Draw.Part<Towers>(),
             "TwentyFirst" => Draw.Part<Towers>(("OpensOn", 20)),
@@ -96,6 +97,7 @@ public sealed class LabPage : ComponentBase
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
             "LiveAccount" => Draw.Live<Accounts>(),
+            "LiveCrew" => Draw.Live<Crews>(),
             "Nights" => Draw.Part<Nights>(),
             "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
             _ => Draw.Part<Rows>()

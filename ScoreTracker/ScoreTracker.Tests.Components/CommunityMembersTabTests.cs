@@ -121,6 +121,7 @@ public sealed class CommunityMembersTabTests : CommunityPageTestBase
 
         var page = OpenMembers();
 
+        page.HasWhatItsScriptLooksFor("[data-cm-part=members] [data-cm-find] input", "[data-cm-part=members] [data-cm-roster] > [data-cm-nobody]", "[data-cm-part=members] [data-cm-more] .label");
         Assert.Equal(onAMember, Acts(RowWith(page, "PlayerSix")));
         Assert.Equal(onAnAdmin, Acts(RowWith(page, "PlayerFour")));
         Assert.Equal(onABanned, Acts(Roster(page).SingleOrDefault(row => NameIn(row) == "PlayerSeven")));

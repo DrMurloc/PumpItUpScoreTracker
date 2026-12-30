@@ -234,6 +234,16 @@ public sealed class LightsTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "GAMELIB-029")]
     [InlineData(Engine.Chrome)]
+    public async Task TwoHundredAndFiftyWhoAllPlayedTodayHaveTheirFaceOnAPhone(Engine engine)
+    {
+        await OpenAsync("Everybody", engine, phone: true);
+
+        await Expect(Page.Locator("#faces li:visible")).ToHaveCountAsync(250);
+    }
+
+    [Theory]
+    [Trait("Verifies", "GAMELIB-029")]
+    [InlineData(Engine.Chrome)]
     public async Task APressBesideAFacePicksItAndOneAmongTheSmallLightsPicksOneOfThem(Engine engine)
     {
         await OpenAsync("LiveLights", engine);
