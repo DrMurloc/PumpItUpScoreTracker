@@ -6,7 +6,6 @@ namespace ScoreTracker.ChartIntelligence.Contracts;
 [ExcludeFromCodeCoverage]
 public abstract record ChartVerdictFacet;
 
-[ExcludeFromCodeCoverage]
 public sealed record PassVsScoreVerdict(TierListCategory PassTier, TierListCategory ScoreTier)
     : ChartVerdictFacet
 {
