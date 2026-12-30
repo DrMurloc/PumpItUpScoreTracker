@@ -5,22 +5,25 @@ prefix: DETAILS
 
 ## Purpose
 
-Chart Details is the one dialog a chart opens in from the lists across the site: the tier lists, the chart search,
-the home page, the PUMBILITY section, the Official Leaderboards, the challenge boards, the randomizer and more. It
-opens over the page rather than leaving it, and holds the chart's video, its identity line, the player's own score and
-To Do bookmark where the page offers them, and up to five tabs - `Comments`, `Leaderboard`, `Chart Stats`, `Steps`
-and `Score History` - with the last tab picked remembered for next time. From `Chart Stats` a player can step into a
-similar chart without leaving the dialog, and `More info` leads to the chart's own page. This spec owns the dialog's
-frame: when it opens, which tabs it offers and opens on, and how they hand off to each other. What each tab shows -
-the chart's leaderboard, its stats and similar charts, its step chart, its comments and notes, and the player's Score
-History - is stated by those features' own specs, as is the chart's video (see VIDEO-004).
+Chart Details is the one dialog a chart opens in from the lists across the site: the tier lists, the chart search, the
+home page, the PUMBILITY section, the Official Leaderboards, the challenge boards, the randomizer and more. It opens
+over the page rather than leaving it, and on a phone it comes up from the bottom. It starts with the chart's video and
+the whole song in one line, then the player's own score and what the next grade takes, and holds up to five tabs -
+`Scores`, `Comments`, `Steps`, `Stats` and `History` - with the last tab picked remembered for next time. At its foot
+a player records a score, marks the chart To Do or a Favorite, and goes on to the next chart of the list they came
+from. From `Stats` they can step into a similar chart without leaving the dialog, and the song's name leads to the
+chart's own page. This spec owns the dialog's frame: when it opens, what stands above the tabs, which tabs it offers
+and opens on, and how they hand off to each other. What each tab shows - the chart's leaderboard, its stats and
+similar charts, its step chart, its comments and notes, and the player's Score History - is stated by those features'
+own specs, as are the chart's video (see VIDEO-004) and recording a score (see RECORD-001).
 
 ## Requirements
 
 ### Requirement: DETAILS-001 The pages that open the dialog
 Choosing a chart on the pages in the table MUST open the chart details dialog over the page, leaving the page and its
-address as they were. The dialog MUST close from its `Close` button or the Escape key, back onto the page as it was
-left.
+address as they were. The dialog MUST close as LIB-007 says - from its `Close` button, the Escape key, the browser's
+Back or a press beside it, and on a phone by pulling it down - back onto the page as it was left, and MUST ask first
+when a score or a comment would be lost.
 
 | Page | |
 |---|---|
@@ -71,21 +74,30 @@ pages - except on the pages in the table, and a chart opened again under another
 - **GIVEN** PlayerTwo's home page shows Phoenix 2, and its Suggested Charts widget is pinned to Rise and lists a half-double
 - **WHEN** they open that half-double's details
 - **THEN** the dialog shows it on Rise
-- **AND** a score they save in its Score History is recorded on Rise (see RECORD-001)
+- **AND** a score they save in it is recorded on Rise (see RECORD-001)
 
-### Requirement: DETAILS-003 The header reads the same on every tab
-Above the tabs the dialog MUST show, in this order: the chart's video when it has one (see VIDEO-004 and VIDEO-006),
-the chart's difficulty and song name, and the chart's identity line (DETAILS-004). The header MUST stay the same
-whichever tab is open.
+### Requirement: DETAILS-003 What stands beside the tabs, whichever is open
+Over the tabs, or to their left on a screen wide enough for both, the dialog MUST show what the table says, in its
+order, and it MUST stay the same whichever tab is open. What the page that opened it knows already MUST show at once,
+and the rest as it comes, each in its own place without moving what's there.
+
+| Piece | Shown |
+|---|---|
+| the chart's difficulty and its song's name, which leads to its page (DETAILS-018) | always |
+| the chart's video, or its picture where it has none (see VIDEO-004 and VIDEO-006) | always |
+| the song in one line (DETAILS-019), with where runs ended (DETAILS-020) | when the chart has a step chart on the mix the dialog shows (see STEPS-001) |
+| the player's own score (DETAILS-015) and what the next grade takes (DETAILS-021, DETAILS-022) | always |
+| the chart's Pass Difficulty sentence (see CSTATS-012), and on a chart whose bubble glows (see HMLIST-010) why it does | when there's something to say |
+| the identity line (DETAILS-004) | always |
 
 #### Scenario: switching tabs
-- **GIVEN** a visitor has Uh-Heung S22 open in the dialog on its `Leaderboard` tab
-- **WHEN** they switch to `Chart Stats`
-- **THEN** the video, the title and the identity line above the tabs are unchanged
+- **GIVEN** a visitor has Uh-Heung S22 open in the dialog on its `Scores` tab
+- **WHEN** they switch to `Stats`
+- **THEN** the video, the song's line, their score and the identity line are unchanged
 
 ### Requirement: DETAILS-004 The identity line
-Under the title the dialog MUST show one line of the chart's facts, the pieces in the table's order joined by " · ",
-each piece shown only when its condition holds, in the page's language.
+Under the player's score the dialog MUST show one line of the chart's facts, the pieces in the table's order joined by
+" · ", each piece shown only when its condition holds, in the page's language.
 
 | Piece | Shown | Reads |
 |---|---|---|
@@ -106,55 +118,22 @@ each piece shown only when its condition holds, in the page's language.
 - **WHEN** a visitor opens its details
 - **THEN** the identity line reads "Full Song · song by msgoon"
 
-### Requirement: DETAILS-005 The player's own score in the header
-When the page that opened the dialog passes the viewer's best on the chart - the tier lists do - the dialog MUST show
-that score under the identity line, colored and with its standing (see PEERS-011, PEERS-021). Choosing one of
-its standing's sources MUST switch the dialog to the `Leaderboard` tab on that source's board, for that opening only:
-the next opening MUST start on the board the page asks for (DETAILS-010).
-
-#### Scenario: a standing source opens its board
-- **GIVEN** PlayerOne opens a chart from `/TierLists` and their best there carries a Competitive Peers standing
-- **WHEN** they choose the standing's Competitive Peers source
-- **THEN** the dialog shows the `Leaderboard` tab on the Competitive Peers board
-
-#### Scenario: the next opening
-- **GIVEN** PlayerOne switched the board to Competitive Peers from the standing, then closed the dialog
-- **WHEN** they open the same chart again from `/TierLists`
-- **THEN** the board opens on World
-
-### Requirement: DETAILS-006 The To Do bookmark
-The dialog MUST show a To Do bookmark beside the title only to a signed-in player, and only when the page that opened
-it keeps the player's To Do list in step: `/Charts`, `/TierLists` and its folder pages, `/`, `/Home`, `/Pumbility`,
-`/Pumbility/Breakdown` and `/Pumbility/Pool`. Its hint MUST read "On ToDo List" when the chart is on the list and "Add
-to ToDo List" when it is not, and choosing it MUST add the chart to the player's To Do list or take it off (see
-CHARTS-021).
-
-#### Scenario: a page that keeps the list
-- **GIVEN** PlayerOne is signed in and Uh-Heung S22 is not on their To Do list
-- **WHEN** they open its details from `/Charts`
-- **THEN** the bookmark beside the title reads "Add to ToDo List"
-
-#### Scenario: a page that does not
-- **GIVEN** PlayerOne is signed in
-- **WHEN** they open a chart's details from `/Titles`
-- **THEN** no bookmark shows beside the title
-
 ### Requirement: DETAILS-007 The tabs and their order
 The dialog MUST offer the tabs in the table, in the table's order, each only when its condition holds; switching tabs
-MUST keep every tab as it was left - a board's scope, say - until the dialog closes.
+MUST keep every tab as it was left - a board that was picked, say - until the dialog closes.
 
 | Tab | Offered | Holds |
 |---|---|---|
+| `Scores` | always | the chart's leaderboard (see CHARTLB-020) |
 | `Comments` | always | the chart's comments and the viewer's personal notes |
-| `Leaderboard` | always | the chart's leaderboard |
-| `Chart Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019, POPULAR-017) |
 | `Steps` | when the chart has a step chart on the mix the dialog shows (see STEPS-001) | the chart's step chart |
-| `Score History` | to a signed-in player | the player's Score History on the chart (see HISTORY-010) and the Record Score form (see RECORD-001); a score saved there from `/TierLists` refreshes the tier list's cards |
+| `Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019, POPULAR-017) |
+| `History` | to a signed-in player who has played the chart, on any mix that shares it | the player's Score History on the chart (see HISTORY-010) |
 
 #### Scenario: a signed-out visitor
 - **GIVEN** a signed-out visitor opens a chart with no step chart on the mix in view
 - **WHEN** the dialog opens
-- **THEN** the tabs read `Comments`, `Leaderboard` and `Chart Stats`, with no `Score History`
+- **THEN** the tabs read `Scores`, `Comments` and `Stats`, with no `History`
 
 ### Requirement: DETAILS-008 Comments are for everyone
 The dialog MUST offer the `Comments` tab to every viewer, signed in or not, and the `Steps` tab MUST carry the step
@@ -163,68 +142,48 @@ chart's comment panel.
 #### Scenario: a signed-out visitor
 - **GIVEN** a visitor who has not signed in
 - **WHEN** they open a chart's details
-- **THEN** the dialog's first tab is `Comments`
+- **THEN** the dialog offers `Comments`, and its Public thread can be read
 
 ### Requirement: DETAILS-010 The tab and board the dialog opens on
 Each opening MUST start on the tab the opening page names in the table, otherwise on the tab the viewer last picked
-(DETAILS-011), otherwise on `Leaderboard`; a tab the dialog does not offer that opening MUST give way to `Leaderboard`,
-`Steps` being judged, for this, by the chart the dialog showed before: a remembered `Steps` gives way on the dialog's
-first opening on a page and after a chart without a step chart, and after a chart with one it stays picked even when
-this chart has none, leaving no panel to show. The `Leaderboard` tab MUST open on the board the table names, World
-where it names none. The opening tab MUST be settled once per opening, and the viewer's own tab changes MUST stand
-until the dialog closes.
+(DETAILS-011), otherwise on `Scores`; a tab this chart does not offer MUST give way to `Scores`. The `Scores` tab MUST
+open on the board the table names, World where it names none. The opening tab MUST be settled once per opening, and
+the viewer's own tab changes MUST stand until the dialog closes; going on to another chart (DETAILS-017) that doesn't
+offer the open tab MUST show `Scores`, and the tab again on the next chart that has it.
 
 | Opened from | Tab | Board |
 |---|---|---|
 | a reported comment's `Open` on `/Admin/Comments` or `/Community/Members`, or `Open thread` on the chart page | `Comments`, standing in the comment's audience (see COMMENT-002) with the comment focused | |
-| `/MixChanges` | `Chart Stats` (see MIXDIFF-009) | |
-| a standing's source on `/TierLists`, `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` or `/Player/{UserIdParam:guid}/Sessions` | `Leaderboard` | that source's board |
+| `/MixChanges` | `Stats` (see MIXDIFF-009) | |
+| a standing's source on `/TierLists`, `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` or `/Player/{UserIdParam:guid}/Sessions` | `Scores` | that source's board |
 | any other choice on `/Player/{UserIdParam:guid}/Sessions` | | Competitive Peers, for the player the page belongs to |
 | any other choice on `/Pumbility` | | PUMBILITY peers on a mix that plays by Phoenix 2's PUMBILITY rules, Competitive Peers on any other |
 | `/OfficialLeaderboards`, `/OfficialLeaderboards/Players`, `/OfficialLeaderboards/Rankings` or `/PlayerRankings` | | Official board, with PIU Scores players folded in (see SUPPL-007) when the section's `PIU Scores Supplemented` switch is on |
 | `/OfficialLeaderboards/Popularity` | | World, with the Official board folding PIU Scores players in (see SUPPL-007) when the section's `PIU Scores Supplemented` switch is on |
 
 #### Scenario: a remembered tab
-- **GIVEN** PlayerOne last picked `Chart Stats` in the dialog
+- **GIVEN** PlayerOne last picked `Stats` in the dialog
 - **WHEN** they open a chart's details from `/Titles`
-- **THEN** the dialog opens on `Chart Stats`
+- **THEN** the dialog opens on `Stats`
 
 #### Scenario: a remembered tab the chart does not have
-- **GIVEN** PlayerOne last picked `Steps`
-- **WHEN** the first details they open on `/Titles` are of a chart with no step chart on the mix in view
-- **THEN** the dialog opens on `Leaderboard`
+- **GIVEN** PlayerOne last picked `Steps`, on a chart with a step chart
+- **WHEN** they open a chart with no step chart on the mix in view
+- **THEN** the dialog opens on `Scores`
 
 #### Scenario: from the Official Leaderboards
 - **GIVEN** a visitor is on `/OfficialLeaderboards/Players` with nothing remembered
 - **WHEN** they open a chart from a player's top 50
-- **THEN** the dialog opens on `Leaderboard` showing the Official board
+- **THEN** the dialog opens on `Scores` showing the Official board
 
 ### Requirement: DETAILS-011 The last tab picked is remembered
 Every change of tab inside the dialog MUST be remembered as the viewer's last pick under `ChartDetails__Tab` (see
 ACCOUNT-014) - one choice for the dialog wherever it opens - and the tab an opening page names MUST NOT be remembered.
 
 #### Scenario: a pick carries to another page
-- **GIVEN** PlayerOne switched the dialog to `Score History` on `/Charts`
-- **WHEN** they later open a chart's details from `/Rivals`
-- **THEN** the dialog opens on `Score History`
-
-### Requirement: DETAILS-012 Stepping into a similar chart
-Choosing one of the charts like this one on the `Chart Stats` tab (see SIMILAR-015) MUST show that chart in the same
-dialog, on the same tab, with a "Back to {song}" link above the video that returns to the chart the page opened. While
-the dialog shows the stepped-into chart it MUST NOT show the To Do bookmark, the player's own score or the official
-popularity places, and its `Comments` tab MUST open with no comment focused. Closing the dialog, or the page opening
-another chart, MUST end the step.
-
-#### Scenario: stepping in
-- **GIVEN** PlayerOne has Anchor's chart open on `Chart Stats`, which lists TRICKL4SH 220 as a chart like it
-- **WHEN** they choose TRICKL4SH 220
-- **THEN** the dialog shows TRICKL4SH 220 on `Chart Stats`
-- **AND** a "Back to Anchor" link shows above it
-
-#### Scenario: reopening
-- **GIVEN** PlayerOne stepped from Anchor's chart into TRICKL4SH 220, then closed the dialog
-- **WHEN** they open Anchor's chart again
-- **THEN** the dialog shows Anchor's chart with no "Back to" link
+- **GIVEN** PlayerOne switched the dialog to `History` on `/Charts`
+- **WHEN** they later open the details of a chart they have played from `/Rivals`
+- **THEN** the dialog opens on `History`
 
 ### Requirement: DETAILS-013 Comments and Steps hand off to each other
 When the dialog offers both the `Comments` and `Steps` tabs, choosing a comment's time chip (see STEPCMT-006) on
@@ -243,11 +202,165 @@ MUST be a label that does nothing. A thread opened this way MUST be for that ope
 - **WHEN** they open the same chart again and switch to `Comments`
 - **THEN** no comment is focused
 
-### Requirement: DETAILS-014 More info leads to the chart page
-The dialog MUST show a `More info` link that leads to the chart page of the chart the dialog shows, at that chart's
-address on the mix it was handed on (see CPAGE-001), the stepped-into chart included.
+### Requirement: DETAILS-015 The player's own score, wherever the dialog opens
+The dialog MUST show the viewer's own best on the chart, on the mix it shows, as the table says, wherever it was
+opened from. A score MUST be colored and have its standing (see PEERS-011, PEERS-021), and choosing one of its
+standing's sources MUST switch the dialog to the `Scores` tab on that source's board, for that opening only.
 
-#### Scenario: from a stepped-into chart
+| The viewer | It shows |
+|---|---|
+| has passed it | the score, and on a mix with a PUMBILITY what it's worth, with "#{place} in your top 50" or "Not in your top 50" |
+| has only a broken run | the run, marked broken, and "You haven’t passed it yet" |
+| has a letter grade on an older mix | the grade, broken or not, and the score where one was given, with no standing |
+| has no record on it | "Not played" |
+| is not signed in | "Sign in to see your score here." |
+
+#### Scenario: from a page that shows no scores
+- **GIVEN** PlayerOne's best on a D23 is 988,643, worth 357 and #16 in their top 50
+- **WHEN** they open it from `/OfficialLeaderboards/Popularity`
+- **THEN** the dialog shows 988,643 with its standing, 357 PUMBILITY and "#16 in your top 50"
+
+#### Scenario: a standing source opens its board
+- **GIVEN** PlayerOne's best on a chart carries a Competitive Peers standing
+- **WHEN** they choose the standing's Competitive Peers source in the dialog
+- **THEN** the dialog shows the `Scores` tab on the Competitive Peers board
+
+#### Scenario: the next opening
+- **GIVEN** PlayerOne switched the board to Competitive Peers from the standing, then closed the dialog
+- **WHEN** they open the same chart again from `/TierLists`
+- **THEN** the board opens on World
+
+### Requirement: DETAILS-016 To Do and Favorite
+To a signed-in player the dialog MUST offer a To Do and a Favorite button at its foot, wherever it was opened from,
+each showing whether the chart is on that list. A press MUST add the chart to the list or take it off (see
+CHARTS-021). A viewer who is not signed in MUST find `Sign in` in their place.
+
+#### Scenario: a page without a To Do list
+- **GIVEN** PlayerOne is signed in and Uh-Heung S22 is on neither list
+- **WHEN** they open it from `/Titles` and press Favorite
+- **THEN** Uh-Heung S22 is in their Favorites
+- **AND** the button shows that it is
+
+### Requirement: DETAILS-017 Stepping into a similar chart, and back
+Choosing one of the charts like this one on the `Stats` tab (see SIMILAR-015) MUST show that chart whole in the same
+dialog, on the same tab, with a "Back to {song}" over its name and at the foot that returns to the chart the page
+opened. Closing the dialog, or the page opening another chart, MUST end the step.
+
+#### Scenario: stepping in
+- **GIVEN** PlayerOne has Anchor's chart open on `Stats`, which lists TRICKL4SH 220 as a chart like it
+- **WHEN** they choose TRICKL4SH 220
+- **THEN** the dialog shows TRICKL4SH 220 on `Stats`, with their own score on it
+- **AND** "Back to Anchor" shows over its name
+
+#### Scenario: reopening
+- **GIVEN** PlayerOne stepped from Anchor's chart into TRICKL4SH 220, then closed the dialog
+- **WHEN** they open Anchor's chart again
+- **THEN** the dialog shows Anchor's chart with no "Back to"
+
+### Requirement: DETAILS-018 The song's name leads to the chart page
+The song's name at the top of the dialog MUST be a link to the chart page of the chart the dialog shows, at that
+chart's address on the mix it was handed on (see CPAGE-001), a chart stepped into included.
+
+#### Scenario: from a chart stepped into
 - **GIVEN** PlayerOne stepped from Anchor's chart into TRICKL4SH 220
-- **WHEN** they choose `More info`
+- **WHEN** they choose the song's name
 - **THEN** the chart page for TRICKL4SH 220 opens
+
+### Requirement: DETAILS-019 The whole song in one line
+Under the video the dialog MUST draw the chart's step chart as one line of at most 90 bars, each as high as its share
+of the steps, its hard sections and its Difficulty Spike marked as the step chart's own map marks them (see
+STEPS-013). Where the chart has a Difficulty Spike (see STEPS-012), "Hardest {time}" MUST name when it starts, with
+the skill it's labelled with where there's room. A press on the line MUST play the video from there, and a press on a
+named time three seconds before it, as VIDEO-013 says; where the video can't be played from a second, both MUST show
+the same and answer no press. While the video plays the line MUST show where it is.
+
+#### Scenario: the hardest part
+- **GIVEN** a chart's Difficulty Spike starts at 0:58, and its song starts 12.40 seconds into its video
+- **WHEN** a visitor presses "Hardest 0:58"
+- **THEN** the video plays from second 67 of it, three seconds before the spike
+
+#### Scenario: a video whose song start isn't known
+- **GIVEN** the same chart on a video whose song start isn't known
+- **WHEN** a visitor opens its details
+- **THEN** "Hardest 0:58" shows, and can't be pressed
+
+### Requirement: DETAILS-020 Where runs ended, on the song's line
+On a chart whose step chart has markers (see STEPS-014) the line MUST carry a mark wherever a run ended (see
+STEPS-015), the viewer's own apart from the others', and beside it MUST say what the table says of them. Where fewer
+than five runs were placed, no stretch is crowded; else the hardest part is crowded when at least four of them, and 34
+in 100, ended inside it, and any other 12 seconds by the same numbers. A signed-in viewer's own latest run that ended
+MUST be named as "You {time}".
+
+| The runs | It reads |
+|---|---|
+| the hardest part is crowded | "{n} of {all} stage breaks here", beside "Hardest", {n} being those inside it |
+| another stretch is, and the hardest part isn't | "Runs often end {time}", when the most crowded one starts, a time to play from (DETAILS-019) |
+| anything else | "{n} runs ended early", or "{n} run ended early" for one |
+| none | nothing |
+
+#### Scenario: they end where it's hardest
+- **GIVEN** 26 runs were placed on a chart, and 14 of them ended inside its Difficulty Spike
+- **WHEN** a visitor opens its details
+- **THEN** it reads "14 of 26 stage breaks here" beside "Hardest"
+
+#### Scenario: the run before
+- **GIVEN** PlayerOne's run on a chart ended at 1:36 three months ago, and another at 1:14 two days ago
+- **WHEN** they open its details
+- **THEN** it reads "You 1:14"
+
+#### Scenario: a chart hardly anybody breaks on
+- **GIVEN** 1 run was placed on a chart
+- **WHEN** a visitor opens its details
+- **THEN** it reads "1 run ended early"
+
+### Requirement: DETAILS-021 What the next grade takes, in Greats
+To a player whose best on the chart is a pass below 1,000,000 on a Phoenix-scored mix, the dialog MUST offer the goals
+of the table to pick from, up to four, the lowest picked, and for the picked one say how many Greats fewer it takes:
+the fewest that could do it, counting that the game rounds a score down (see PSCALC-001). Beside it MUST stand the
+points, the PUMBILITY and the place it would bring (see PEERS-011), and where the best has its judgments and one kind
+of them would make up the points by itself, that kind: "or your 2 Misses". Where the chart's number of notes isn't
+known, the points MUST stand in place of the Greats.
+
+| Goal | Offered |
+|---|---|
+| the next grades above the player's | the next three, or all of them when only one or two are left |
+| a Perfect Game | when fewer than three grades are left |
+| a rival or a member of one of the player's communities | the closest one ahead, when they stand before the last goal |
+
+#### Scenario: four Greats
+- **GIVEN** a chart of 904 notes, so that a Great costs 440 points, and PlayerOne's best of 988,643 with 2 Misses
+- **WHEN** they open its details
+- **THEN** SSS is picked and it reads "4 Greats from SSS", with "1,357 points, or your 2 Misses"
+
+#### Scenario: the last Greats
+- **GIVEN** a chart of 955 notes, and PlayerOne's best of 994,582 with 942 Perfects and 13 Greats
+- **WHEN** they pick the Perfect Game in its details
+- **THEN** it reads "13 Greats from a Perfect Game"
+
+#### Scenario: a chart without a note count
+- **GIVEN** a chart whose number of notes isn't known, and PlayerOne's best of 949,820
+- **WHEN** they open its details
+- **THEN** it reads "180 to AAA"
+
+### Requirement: DETAILS-022 What a grade leaves room for, on a chart not passed yet
+To a viewer without a pass on the chart, on a Phoenix-scored mix, the dialog MUST offer the grade of the table with
+the two above it and the one below, and for the picked one say how many Greats a run may have and still get it: the
+points between 1,000,000 and the grade over what one Great costs, rounded down.
+
+| The grade it starts from | When |
+|---|---|
+| the one half of the viewer's peers who passed the chart have or better, with "Half of {n} peers got {score} or better" | at least five of them passed it |
+| the one the player usually gets in the chart's folder, with "You usually get {grade} on {folder}" | not that many, and the player has passed three charts of the folder |
+| S | otherwise |
+
+A viewer who is not signed in MUST have every public player counted in place of peers.
+
+#### Scenario: a chart many peers passed
+- **GIVEN** 23 of PlayerOne's peers passed a D23, half of them with 952,300 or better, and PlayerOne didn't
+- **WHEN** they open its details
+- **THEN** AAA is picked, and it reads "Half of 23 peers got 952,300 or better"
+
+#### Scenario: hardly anybody passed it
+- **GIVEN** three players passed a D23, and PlayerOne has passed eleven D23s, mostly with an S
+- **WHEN** they open its details
+- **THEN** S is picked, and it reads "You usually get S on D23"

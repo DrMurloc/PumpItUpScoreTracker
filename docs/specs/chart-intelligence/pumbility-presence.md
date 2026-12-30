@@ -13,15 +13,15 @@ those top 50s, beside the rest of its folder. A daily job counts the players on 
 the board players of the official PUMBILITY board - and stores the count; the chart page and the chart details dialog
 draw it for anyone, and a signed-in player on the ladder also sees their own title and the chart's spot in their own
 top 50. The official boards are read through the mirror of the official PIU site, whose behavior is not described
-here; where the graph sits on the chart page and on the dialog's `Chart Stats` tab belongs to those surfaces (see
-CPAGE-011, CSTATS-019).
+here; where the graph sits on the chart page and on the dialog's `Stats` tab belongs to those surfaces (see CPAGE-011,
+CSTATS-019).
 
 ## Requirements
 
 ### Requirement: PRESENCE-001 Where the graph shows, and when it shows nothing
 The graph MUST show, to anyone, signed in or not, in the chart page's hero (see CPAGE-011) and on the chart details
-dialog's `Chart Stats` tab (see CSTATS-019), for the chart on the mix that surface shows it on. It MUST show nothing at
-all, heading included, as the table says.
+dialog's `Stats` tab (see CSTATS-019), for the chart on the mix that surface shows it on. It MUST show nothing at all,
+heading included, as the table says.
 
 | Case | The graph |
 |---|---|
@@ -33,7 +33,7 @@ all, heading included, as the table says.
 
 #### Scenario: a chart on Rise
 - **GIVEN** a visitor's mix in view is Rise
-- **WHEN** they open a chart's details dialog on `Chart Stats`
+- **WHEN** they open a chart's details dialog on `Stats`
 - **THEN** no "PUMBILITY top 50s by title" graph shows
 
 #### Scenario: a chart below level 10
@@ -280,7 +280,7 @@ says, and in both a bar for a title that holds the chart MUST never draw shorter
 
 #### Scenario: the dialog on a wide screen
 - **GIVEN** a visitor's window is 1,400px wide
-- **WHEN** they open a D23's details dialog on `Chart Stats`
+- **WHEN** they open a D23's details dialog on `Stats`
 - **THEN** the graph's titles run down, #50 on the left and #1 on the right
 
 ### Requirement: PRESENCE-016 The legend
