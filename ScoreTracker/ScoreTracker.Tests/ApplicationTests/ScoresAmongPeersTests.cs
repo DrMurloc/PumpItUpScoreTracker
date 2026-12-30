@@ -199,6 +199,28 @@ public sealed class ScoresAmongPeersTests
         Assert.Null((await Ask()).JustAhead);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "VISIBLE-002")]
+    public async Task WhatHalfHaveIsNobodysExactScore(bool isLoggedIn)
+    {
+        _currentUser.SetupGet(c => c.IsLoggedIn).Returns(isLoggedIn);
+        PeersAre(Somebody(990_412), Somebody(980_377), Somebody(971_163, isPublic: !isLoggedIn), Somebody(960_218), Somebody(950_944));
+
+        Assert.Equal(new MiddleScore(971_000, 5), (await Ask()).HalfHave);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    public void EveryGradeBeginsOnAFullThousandSoWhatHalfHaveKeepsItsGrade(MixEnum mix)
+    {
+        Assert.All(PhoenixLetterGradeHelperMethods.LadderFor(mix),
+            grade => Assert.Equal(0, grade.GetMinimumScoreFor(mix) % 1_000));
+    }
+
     [Fact]
     public async Task NobodyIsAheadOfAPlayerWithoutAPassOrOnceOnlyPerfectGamesAre()
     {

@@ -29,6 +29,7 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
     IRequestHandler<GetMyPeersInCountsQuery, PeersInCounts>
 {
     private const string WorldCommunity = "World";
+    private const int FullThousand = 1_000;
     private static readonly TimeSpan BandTtl = TimeSpan.FromHours(1);
     private static readonly TimeSpan ScoresTtl = TimeSpan.FromMinutes(15);
 
@@ -165,11 +166,12 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
     private static ScoresAmongPeers Among(IEnumerable<PhoenixScore> scores, ChartRows rows,
         IReadOnlySet<PeerVoice> peers, IReadOnlyList<PeerStandingCalculator.SourceMembers> sources, PlayerAhead? ahead)
     {
+        var middle = MiddleScore.Among(PeerStandingCalculator.BestOf(rows.Passes, peers).Values
+            .Select(pass => PhoenixScore.From(pass.Score)));
         return new ScoresAmongPeers(
             scores.Distinct().ToDictionary(score => score, score => PeerStandingCalculator.Compute(score, rows.Passes,
                 rows.Broken, sources, peers, rows.OfficialAsOf)),
-            MiddleScore.Among(PeerStandingCalculator.BestOf(rows.Passes, peers).Values
-                .Select(pass => PhoenixScore.From(pass.Score))),
+            middle == null ? null : middle with { Score = middle.Score / FullThousand * FullThousand },
             ahead);
     }
 
