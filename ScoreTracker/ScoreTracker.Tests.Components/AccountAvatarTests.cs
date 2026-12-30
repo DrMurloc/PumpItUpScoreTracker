@@ -121,7 +121,8 @@ public sealed class AccountAvatarTests : AccountTestBase
         Assert.Equal((Jeanne, "Your avatar"), (OnTheCard(page), page.Find(".ac-avatar > img").GetAttribute("alt")));
         Assert.Equal((Jeanne, Jeanne), (OnTheRow(page), InTheList(page)));
         Assert.Equal((state, line), (State(page), page.Find(".ac-avatar .ac-note").TextContent));
-        Assert.Equal(buttons.Split('|'), page.FindAll(".ac-avatar .piu-btn").Select(button => button.TextContent.Trim()));
+        Assert.Equal(buttons.Split('|'), page.FindAll(".ac-you > .ac-avatar .piu-btn").Select(button => button.TextContent.Trim()));
+        Assert.Equal(isPinned ? ["Back to Auto"] : [], page.FindAll("[data-auto]").Select(button => button.TextContent.Trim()));
     }
 
     [Fact]

@@ -222,13 +222,6 @@ public sealed class E2ESeedData
         return OwnerId;
     }
 
-    public async Task SetPublicAsync(Guid userId, bool isPublic, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.User.Where(u => u.Id == userId)
-            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsPublic, isPublic), cancellationToken);
-    }
-
     public async Task SeedToggleAsync(string toggle, string state, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);

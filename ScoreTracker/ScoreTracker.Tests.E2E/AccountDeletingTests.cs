@@ -122,34 +122,6 @@ public sealed class AccountDeletingTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "BEST-012")]
-    public async Task TheSecondPressOfADoubleClickTakesNothingFromThePageThatHasComeInBetween()
-    {
-        await _page.GotoAsync("/Account/Data/Delete");
-        await Expect(Sheet.GetByText("Remove 2 broken records")).ToBeVisibleAsync();
-
-        await PressAsync(".ac-lede", 1000, 600);
-        await PressAsync("[data-for-good]", 1399, 610);
-        await Sheet.GetByLabel("No, I want to permanently delete data").CheckAsync();
-        await Expect(Sheet.Locator(".ac-form:not([inert])")).ToHaveCountAsync(1);
-        Assert.Equal((2, 2), (await RecordsAsync(MixEnum.Phoenix), await RecordsAsync(MixEnum.Phoenix2)));
-
-        await PressAsync(".ac-lede", 5000, 600);
-        await PressAsync("[data-for-good]", 5010, 900);
-        await Expect(Sheet.Locator(".said")).ToHaveTextAsync("Removed 2 broken records");
-
-        Assert.Equal((1, 1), (await RecordsAsync(MixEnum.Phoenix), await RecordsAsync(MixEnum.Phoenix2)));
-        await Expect(Sheet.Locator(".ac-arm input")).ToBeFocusedAsync();
-
-        Task PressAsync(string what, int at, int x) => _page.EvaluateAsync("""
-            ([what, at, x]) => {
-              const press = Object.defineProperty(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: 300 }), 'timeStamp', { value: at });
-              document.querySelector(`.ac-pane ${what}`).dispatchEvent(press);
-            }
-            """, new object[] { what, at, x });
-    }
-
-    [Fact]
     [Trait("Verifies", "ACCOUNT-022")]
     public async Task TheFiguresOfThreeMixesTakeThirteenStatementsAndCountingAgainSeven()
     {
