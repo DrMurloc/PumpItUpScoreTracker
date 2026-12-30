@@ -1,6 +1,6 @@
 @namespace ScoreTracker.Web.Components.ChartComments
-@using System.Globalization
 @using ScoreTracker.ChartComments.Contracts
+@using CommentRights = ScoreTracker.Components.CommentRights
 
 <div class="cmt @(IsReply ? "cmt-reply" : null) @(IsNote ? "cmt-note" : null) @(IsFocused ? "cmt-focused" : null)"
      data-testid="@($"comment-{Comment.Id}")" id="@($"comment-{Comment.Id}")">
@@ -39,7 +39,7 @@
                     <span class="cmt-badge cmt-badge-tr" data-testid="@($"translated-{Comment.Id}")">
                         @(_showOriginal
                             ? L["Original"]
-                            : L["Translated from {0}", LanguageName(translated.SourceLanguage)])
+                            : L["Translated from {0}", CommentOffers.LanguageOf(translated.SourceLanguage)])
                     </span>
                 }
                 else if (Comment.Translation is { Pending: true })
@@ -91,18 +91,18 @@
             else if (Reporting)
             {
                 <CommentReportPanel CommentId="Comment.Id"
-                                    OnSubmit="reason => OnReportSubmit.InvokeAsync((Comment, reason, ViewedLocale))"
+                                    OnSubmit="reason => OnReportSubmit.InvokeAsync((Comment, reason, _showOriginal))"
                                     OnCancel="() => OnCancelReport.InvokeAsync()"></CommentReportPanel>
             }
             else if (!IsNote)
             {
                 <div class="cmt-foot">
                     <button type="button" class="cmt-act @(Comment.ViewerVoted ? "cmt-act-on" : null)"
-                            disabled="@(!CanVote)" data-testid="@($"vote-{Comment.Id}")"
+                            disabled="@(!May(CommentRights.Like))" data-testid="@($"vote-{Comment.Id}")"
                             aria-label="@L["Helpful"]" @onclick="() => OnVote.InvokeAsync(Comment)">
                         ▲ @Comment.Votes
                     </button>
-                    @if (CanReply)
+                    @if (May(CommentRights.Answer))
                     {
                         <button type="button" class="cmt-act" data-testid="@($"reply-{Comment.Id}")"
                                 @onclick="() => OnReply.InvokeAsync(Comment)">@L["Reply"]</button>
@@ -115,18 +115,18 @@
                         </button>
                     }
                     <MudSpacer></MudSpacer>
-                    @if (Comment.ViewerMayModerate)
+                    @if (May(CommentRights.Remove))
                     {
                         <MudMenu Icon="@Icons.Material.Filled.Shield" Size="Size.Small" Dense="true"
                                  Color="Color.Primary" AriaLabel="@L["Moderate"]">
                             <MudMenuItem OnClick="() => OnRemove.InvokeAsync(Comment)">@L["Remove comment"]</MudMenuItem>
                         </MudMenu>
                     }
-                    @if (Comment.ViewerIsAuthor)
+                    @if (May(CommentRights.Delete))
                     {
                         @Menu()
                     }
-                    else if (CanInteract)
+                    else if (May(CommentRights.Report))
                     {
                         <MudMenu Icon="@Icons.Material.Filled.MoreHoriz" Size="Size.Small" Dense="true"
                                  AriaLabel="@L["More"]" data-testid="@($"other-{Comment.Id}")">
@@ -158,7 +158,7 @@
 
     [Parameter] public EventCallback<CommentRecord> OnReport { get; set; }
 
-    [Parameter] public EventCallback<(CommentRecord Comment, CommentReportReason Reason, string? ViewedLocale)> OnReportSubmit { get; set; }
+    [Parameter] public EventCallback<(CommentRecord Comment, CommentReportReason Reason, bool ReadTheOriginal)> OnReportSubmit { get; set; }
 
     [Parameter] public EventCallback OnCancelReport { get; set; }
 
@@ -188,23 +188,10 @@
             ? translation.OriginalBody
             : Comment.Body;
 
-    private string? ViewedLocale =>
-        Comment.Translation is { BodyIsTranslated: true } viewed && !_showOriginal ? viewed.BodyLocale : null;
-
-    private static string LanguageName(string? tag)
+    private bool May(CommentRights right)
     {
-        if (string.IsNullOrWhiteSpace(tag)) return string.Empty;
-        try
-        {
-            return CultureInfo.GetCultureInfo(tag).NativeName;
-        }
-        catch (CultureNotFoundException)
-        {
-            return tag;
-        }
+        return CommentOffers.To(Comment, IsNote, IsReply, CanInteract, CanWrite).HasFlag(right);
     }
-
-    private bool CanVote => CanInteract && !IsNote && !Comment.ViewerIsAuthor;
 
     private static string SecondLabel(decimal second)
     {
@@ -212,13 +199,11 @@
         return $"{whole / 60}:{whole % 60:00}";
     }
 
-    private bool CanReply => CanInteract && CanWrite && !IsNote && !IsReply;
-
     private RenderFragment Menu()
     {
         return @<MudMenu Icon="@Icons.Material.Filled.MoreHoriz" Size="Size.Small" Dense="true"
                          AriaLabel="@L["More"]" data-testid="@($"own-{Comment.Id}")">
-                   @if (CanWrite)
+                   @if (May(CommentRights.Edit))
                    {
                        <MudMenuItem OnClick="() => OnEdit.InvokeAsync(Comment)">@L["Edit"]</MudMenuItem>
                    }
