@@ -63,12 +63,14 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
         await Page.AddInitScriptAsync("window.drops = 0; addEventListener('components-reconnect-state-changed', e => { if (e.detail.state !== 'hide') window.drops++; }, true)");
         if (before != null) await before(Page);
-        await Page.GotoAsync($"/Lab/{what}");
+        await StorybookFixture.OpenWithItsFilesAsync(Page, () => Page.GotoAsync($"/Lab/{what}"));
         if (what.StartsWith("Live", StringComparison.Ordinal))
         {
             await Expect(Box("redraws")).ToHaveCountAsync(1);
             await FramesAsync(2);
         }
+
+        await Page.EvaluateAsync("() => document.fonts.ready.then(() => { })").WaitAsync(LongerThanItEverTakes);
 
         Line.EachWay = TimeSpan.FromMilliseconds(75);
         Page.Request += (_, request) =>

@@ -180,7 +180,11 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
 
         Assert.Equal(["one, two, three", "one, two, three, five"], await Page.EvaluateAsync<string[]>("shown"));
 
+        Server.Waits();
         await PressSwitchAsync("five");
+        await Server.IsAskedAsync();
+        await Expect(Wire("five")).ToHaveAttributeAsync("data-wire", "off");
+        Server.Answers();
         await Expect(Box("heard")).ToHaveTextAsync("four, five, six off | five off");
         await ExpectSwitchedOnAsync("one, two, three, five");
         await Expect(Wire("five")).ToHaveAttributeAsync("data-wire", "shared");

@@ -45,7 +45,7 @@ public abstract class WeekTest(StorybookFixture storybook) : IClassFixture<Story
         Page.PageError += (_, error) => _broken.Add(error);
         await Page.GotoAsync("/Panel");
         if (before != null) await before(Page);
-        await StorybookFixture.OpenWithItsStylesAsync(Page, () => Page.GotoAsync($"/OpenWeek{query}"));
+        await StorybookFixture.OpenWithItsFilesAsync(Page, () => Page.GotoAsync($"/OpenWeek{query}"));
         Page.Request += (_, request) =>
         {
             if (request.Url.StartsWith("http://127.0.0.1", StringComparison.Ordinal) && !request.Url.Contains("/_blazor", StringComparison.Ordinal) && !request.Url.Contains("/fonts/", StringComparison.Ordinal)) _asked.Add(request.Url);
