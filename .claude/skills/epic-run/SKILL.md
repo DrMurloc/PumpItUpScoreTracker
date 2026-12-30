@@ -1,73 +1,88 @@
 ---
 name: epic-run
-description: How anything gets built here, from idea to live - product scoping, architecture, tickets and their specs, the run, the wrap-up, more rounds, going live. Use it for "let's scope X", "break this down", "send it", "run the epic", "pick the run back up", "check it on real data", "make it live", an urgent fix (a run of one), or "review this PR".
+description: How anything gets built here, from idea to live. Use it for "let's scope X", "break this down", "send it", "run the epic", "pick the run back up", "make it live", an urgent fix, or "review this PR".
 argument-hint: "[an idea, an epic, a ticket or a pull request]"
 ---
 
-# The epic run
+# From idea to live
 
-| Stage | Who | What comes out | Before the next one |
-|---|---|---|---|
-| 1. Product scoping | the owner and you | `epic.md`, approved mocks, then their languages | nothing open about what it does |
-| 2. Architecture | you propose, the owner decides | an ADR when it's big; risky unknowns tried | the owner's yes |
-| 3. Epic shape | you propose, the owner decides | tickets in order, their specs; what could stop the run, settled | "send it" |
-| 4. The run | builders, a reviewer per pull request | each ticket built, hidden | every ticket built or skipped |
-| 5. Wrap-up | two reviewers, a tester, a builder | what must be fixed, fixed | the owner merges, and tests it in production |
-| 6. More rounds | the owner says what's missing | new tickets, same toggle: back to 3 | "make it live" |
-| 7. Going live | you, then the owner | docs; later the clean-up | tickets closed |
+**The contract is the tickets' requirements, the ADR and the mocks.** Build that, no less and no more. Anything short of it or beyond it goes back from the reviewer to the builder, or else in the wrap-up ticket. Claude never changes the contract during a run without the owner's sign-off.
 
-Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. From "send it" on, nothing waits for them.
+**Build working software.** What we agreed on has to work in production, for real users. Leave out fixes for what might break or might confuse someone. Security problems always get fixed.
 
-**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks and their languages, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted. In a cloud session, read [cloud.md](cloud.md) before anything else.
+**Prefer the simple fix,** in the code and in these instructions. Change or remove what went wrong before adding anything.
 
-**The toggle:** whatever players would see as new sits behind one: a member of `FeatureToggle` that the first ticket adds, one for each effort ([feature-toggles.md](../../../docs/specs/shell/feature-toggles.md)). Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it, on `/Admin/Toggles`. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
+An urgent fix is the same run with one ticket.
 
-## Working software
+## 1. Scope
 
-The contract is what we agreed: the ask, the acceptance criteria, the locked decisions and the reviewed spec. Wondering what people might want belongs before that. After it, anything new gets one question: **without it, would what we agreed fail for a real player, in production, if it were Live today?**
+- Settle what we're building before anything else.
+- The owner decides whether it gets a toggle.
+- Find the unknowns now. Read production through the exploration tests, `az` and Clarity.
+- Ask now whatever could stop the run later, as a numbered list at the end of a reply.
 
-- **Yes:** do the smallest thing that makes it work, and say who hits it, doing what, with what data.
-- **No:** drop it. Don't build it, ask about it, note it or file it. "Might want", "might confuse" and "might break" are a no.
-- **Confusing** counts only when the page says something false or someone can't finish what we agreed.
-- **A security hole, lost data or a change we can't undo** counts before anyone hits it.
-- **If the contract itself is wrong,** ask once, fix the contract, then build. During a run, the question goes on the wrap-up ticket instead.
-- **Use real data** to confirm a suspected bug or a complex change. Most questions about it are settled in scoping.
+## 2. Mocks, when the screen changes
 
-## The run
+- Several agents each mock a different angle. The owner picks, and one final mock combines the picks.
+- A mock looks like the finished product. It includes a phone (390 by 844), an unfolded phone (750 by 740) and a desktop.
+- Once it's approved, agents write its texts in the nine languages, at about the same length.
 
-- **One builder per ticket** ([builder.md](builder.md)), in a worktree of its own, with one pull request into `main`. It plans its own work. The owner may ask for a second look at a plan; don't start one yourself. An epic's own brief or handbook adds what the epic needs, never more slow tests or a wait for CI.
-- **Two tickets in flight, never more.** A ticket is in flight from its builder's start until its review's fixes are pushed. The next one starts when there's room and the pull request it builds on is open.
-- **Each ticket builds on the one before,** so the last pull request holds them all. When one gets its fixes, wake the builder above it to merge them in before anything builds on that one.
-- **The nine language files change once in a run,** in the last ticket's last commit, so epics in flight at the same time don't keep conflicting in them ([languages.md](languages.md), "Into the code, once").
-- **Only the owner merges,** when they like, and the run never waits for it. A pull request opens as a draft. Mark it ready when its fixes are in and the tests its change touches pass here, so nothing merges half done. Once one has merged, build from `main`.
-- **Nothing builds a pull request,** only `main`, so there are no checks to wait for. Its builder has run the tests its change touches, and the review starts as soon as it opens. When a merge turns `main` red, what the owner sends back goes to the builder at once.
-- **One review per pull request** ([review.md](review.md), "Mid-run"). Pass on only what's on its send-back list, all at once, to the builder that built it, and check the fixes yourself. There's no second review. The last ticket goes straight to the final review.
-- **Nobody stops to ask.** In doubt, take the simplest way that keeps to the ticket. A question that has to be answered before it goes live is a line in `wrap-up.md`. A ticket that can't be built is skipped, with the ones that need it. Keep rolling forward.
-- **Never without a yes from before the run:** touching production, spending money, posting anything outside this repo, a change to stored data that can't be undone, an edit to `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` or the UX guidelines.
-- **It ends early** when nothing left can be built, when the owner says hold on, or at 95% of the weekly limit (`mcp__ccd_session_mgmt__get_usage`, before starting an agent). Agents push what's finished, and the log says where each one stopped.
-- **You'll be compacted, more than once.** Update `run-log.md` ([template](run-log.md)) after every step. After each compaction, read this file and the log again, then check the pull requests and your running agents before you act.
+## 3. Architecture
 
-## The wrap-up
+- For a big change, propose an ADR. The owner approves it.
+- **An ADR holds high-level technical decisions,** particularly changes to patterns or infrastructure, or how a larger effort fits into the codebase's architecture.
+- It holds no feature details. The tickets hold the feature requirements.
+- It doesn't prescribe low-level details, so it doesn't over-dictate to Claude.
+- It isn't governance, and lasts as long as the ticket does. The codebase's docs never reference ADRs or tickets, but an ADR can result in a change to the docs.
+- It's a technical contract that builders and reviewers must reference and hold to. Just like with feature decisions, what comes short of it or goes beyond it is sent back or goes in the wrap-up ticket.
 
-`wrap-up.md` starts with the first line that needs it, under four headings:
+## 4. Tickets
 
-1. **Must be fixed:** who hits it, doing what, with what data, and the smallest fix.
-2. **Only the owner can answer:** what keeps it from going live, with a recommendation.
-3. **To check on real data:** what a run in the cloud couldn't, with the page or the query, and what it should show.
-4. **To run after the deploy.**
+- Write the tickets and specs after the architecture.
+- New shared components come first.
+- Put everything a builder needs in the epic's folder: tickets, the ADR, mocks, translations, and any seed data beyond the base database.
+- Show the owner the list, in order.
 
-When the last ticket is built, the final review reads everything built in the epic, and a tester runs the site and clicks through it, in every language ([review.md](review.md), "Final"). Nobody does that earlier. Then ask the working software question of each line under 1. Yes: the smallest fix. No: move the line to the end of the file, under "Dropped". Always fixed, without asking: security, lost data, what can't be undone, something live that got worse, and anything players would see that nobody asked for, which comes out.
+## 5. The run
 
-One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). It's ready when both slow suites have passed here, whole, with the fixes and the newest `main` in it: nothing else runs them before the merge. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
+- With a toggle, what people see goes behind it, one for the whole effort: Dark, Semi-Dark (only the owner) or Live. What's there today doesn't change until Live.
+- Don't stop to ask. Questions go in the wrap-up ticket.
+- Keep a run log that you could pick up from after compacting.
+- Give each ticket its own builder and reviewer. At most two tickets are in progress at once.
+- When in doubt, the mock wins, then the ticket, then the spec.
+- Run only the slow tests that cover what changed. Fix a flaky test when you find it. Never wait for GitHub.
+- Don't change production unless the owner allowed it before the run.
 
-**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit before the run, unless the run itself fixes it. Those bugs go on the wrap-up and nowhere else: nobody brings one up in the chat, builds one, or offers to, unless the owner picks it. The questions come last, numbered, each with a recommendation. No ideas.
+## 6. Review of each ticket
 
-## Going live
+- Is everything the ticket asks for built? Does it work well enough to start the next one? With a toggle, is it behind it?
+- Also send back what isn't safe to merge or build on. Other real problems go in the wrap-up ticket.
 
-On "make it live", one pull request corrects the docs the work made untrue. The words stay as approved, and their languages came in with the last ticket. An epic that still has a line in `WaitingForLanguages` (`LocalizationKeyTests`) gets them first, by [languages.md](languages.md), and the line goes. `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines are the owner's: propose the words, don't change them. Once that's deployed, the owner flips the toggle.
+## 7. Final review and QA
 
-When the owner says it's done: one pull request takes the toggle out and moves the ADR to `docs/adr/archive/`. Then close the tickets, file the epic's folder with the finished ones, and remove the worktrees after a look at each.
+- Put the translations in the code now, not earlier.
+- Review everything the effort built, and correct the specs that drifted.
+- Run all the tests once. The slow ones can run in the cloud.
+- A QA agent runs the app on production-like data and clicks through it: the tickets, the mocks, the languages. It fixes what's plainly wrong, notes what could go either way, and brings back screenshots of what's new.
 
-## A run of one
+## 8. Wrap-up
 
-An urgent fix, or any single ticket. Scope it in one message: what's wrong or wanted, what a player will see, what could stop it. Write its one ticket file. On "go", build it yourself, by [builder.md](builder.md). A fix to something live isn't hidden, so it brings its line in the spec; something new gets a toggle. The languages are the last commit. One reviewer takes all three final briefs. Fix what passes the question above, run both slow suites whole if code changed, and report. No wrap-up ticket.
+- One ticket holds the questions and the real problems found, old bugs included. No ideas.
+- The owner goes through it at the end. More rounds follow if it isn't ready to go live.
+
+## 9. Going live
+
+- With a toggle, the owner tests it in production on Semi-Dark. Tell them what's ready, what isn't behind the toggle, and what they have to click.
+- Once it's Live, delete the toggle, the old version and dead code. Close the tickets and file the epic's folder.
+
+## Facts
+
+- **The epic's folder** is `notes/epics/<epic>/`, with `notes` beside the main checkout, and `notes/done/` once it's finished. Drive has the same folders in "PIU Scores tickets", and a Tickets sheet with every ticket's state.
+- **Specs** wait in the epic's folder. Each ticket's pull request brings its own.
+- **The database:** one for everybody, the newest `PumpItUp-<date>` ([HOW-TO-RUN.md](../../../docs/HOW-TO-RUN.md), last section). Never copy it. A ticket's own tables and rows may go in; scores and accounts stay as they are.
+- **The app:** a PC runs one copy at a time.
+- **A toggle in code:** `@attribute [BehindToggle(FeatureToggle.<X>)]` on a page, `Features.IsOn(FeatureToggle.<X>)` around a part of one, and `IFeatureToggleReader.IsOnFor(toggle, null)` where nobody's looking.
+- **Slow tests:** a migration needs `MigrationSmokeTests` and `AccountPurgeTests`. A whole run on this PC starts when `docker ps --filter name=testcontainers-ryuk` lists nothing.
+- **Languages:** the first ticket lists the epic's new folders in `WaitingForLanguages` (`LocalizationKeyTests`). The last one fills the nine `App.*.resx` files and takes that line out.
+- **Pull requests:** one for each ticket, from a worktree of its own. Only the owner merges.
+- **In the cloud** there's no `notes` folder and no copy of production. Download the epic's folder to `notes/epics/<epic>/` and Drive's "Cloud base" to `notes/cloud-base/`, both beside the checkout. Then run `bash ../notes/cloud-base/setup.sh ../notes/epics/<epic>/sample.sql` in the background. The database is called `ScoreTracker`. Run the tests with `LANG=en_US.UTF-8`. The machine can be wiped, so save the run log and the wrap-up to Drive after every step.
