@@ -55,21 +55,26 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
         await WithoutALineAstrayAsync("it's opened", () => WidthAsync(750));
         await WithoutALineAstrayAsync("a row comes", async () => { await PressAsync("seven"); await Expect(Wire("seven")).ToHaveCountAsync(1); });
         await WithoutALineAstrayAsync("the row shuts", async () => { await Title("two").ClickAsync(); await Expect(Box("about-two")).ToHaveCountAsync(0); });
-        await WithoutALineAstrayAsync("a phone's rows scroll", () => ScrollAsync(260));
-        await ScrollAsync(0);
+        await ScrollAsync(260, "a phone whose rows have scrolled");
+        await ScrollAsync(0, "a phone whose rows are back");
         await WithoutALineAstrayAsync("a desktop", () => WidthAsync(1280));
-        await WithoutALineAstrayAsync("its rows scroll", () => ScrollAsync(520));
+        await ScrollAsync(520, "a desktop whose rows have scrolled");
 
         await Page.EvaluateAsync("""() => { const board = document.getElementById('board'); board.style.width = '320.4px'; board.querySelector('.ends').style.paddingTop = '3000px'; }""");
-        await FramesAsync(3);
-        var astray = await Page.EvaluateAsync<double>("astray()");
-        Assert.True(astray < AHair, $"on a long board whose width is no whole number a line was {astray:0.0} pixels from where it belongs");
+        await ExpectNoLineAstrayAsync("a long board whose width is no whole number");
         return;
 
-        async Task ScrollAsync(int top)
+        async Task ScrollAsync(int top, string on)
         {
             await Page.EvaluateAsync("top => scrollTo({ top, behavior: 'instant' })", top);
+            await ExpectNoLineAstrayAsync(on);
+        }
+
+        async Task ExpectNoLineAstrayAsync(string on)
+        {
             await FramesAsync(3);
+            var astray = await Page.EvaluateAsync<double>("astray()");
+            Assert.True(astray < AHair, $"on {on} a line is {astray:0.0} pixels from where it belongs");
         }
     }
 
