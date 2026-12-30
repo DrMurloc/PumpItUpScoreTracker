@@ -6,3 +6,11 @@ public enum StepChartVisibility
     StepsOnly = 1,
     Full = 2
 }
+
+public static class StepChartMarkers
+{
+    public static bool HasMarkers(this StepChartVisibility visibility, int? noteCount)
+    {
+        return visibility == StepChartVisibility.Full && noteCount > 0;
+    }
+}

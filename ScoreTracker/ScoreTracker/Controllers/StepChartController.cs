@@ -6,6 +6,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Controllers;
 
@@ -19,7 +20,7 @@ namespace ScoreTracker.Web.Controllers;
 ///         </item>
 ///         <item>
 ///             the <b>pins</b> move with every import and carry the viewer's own runs, so they
-///             cache privately and briefly. Pins are placed and clustered HERE — the client
+///             cache privately and briefly. Pins are placed and clustered on the server — the client
 ///             draws times, it never touches a judgement count (STEPS-015).
 ///         </item>
 ///     </list>
@@ -75,75 +76,48 @@ public class StepChartController : Controller
         Response.Headers.CacheControl = "private, max-age=300";
 
         var record = await _mediator.Send(new GetChartStepChartQuery(chartId, parsedMix), cancellationToken);
-        if (record is not { Visibility: StepChartVisibility.Full } || record.NoteCount is not > 0)
-            return Json(Empty());
+        if (record is not { HasMarkers: true }) return Json(Empty());
 
         var viewerId = _currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null;
         var result = await _mediator.Send(new GetChartStageBreaksQuery(chartId, parsedMix, viewerId),
             cancellationToken);
-        var breaks = result.Breaks;
-        if (breaks.Count == 0 && result.Unplaced == 0 && result.FinishedFails == 0) return Json(Empty());
+        if (result.Breaks.Count == 0 && result.Unplaced == 0 && result.FinishedFails == 0) return Json(Empty());
 
-        var events = record.Rows.Select(r => r.Time)
-            .Concat(record.TickTimes)
-            .OrderBy(t => t)
-            .ToArray();
-
-        var life = new List<decimal>();
-        var walk = new List<decimal>();
-        var pass = new List<(decimal Time, string? Plate, string? Grade)>();
-        var yours = new List<decimal>();
-        foreach (var row in breaks)
-        {
-            var walkedOff = row.IsWalkOff;
-            var judged = walkedOff
-                ? Math.Max(1, row.Judged - StageBreakCauseSolver.WalkOffMissFloor)
-                : row.Judged;
-            var time = BreakPositionSolver.Place(judged, events, record.NoteCount.Value);
-            if (time == null) continue;
-            if (row.IsNonLifebarBreak) pass.Add((time.Value, row.PassPlate, row.PassGrade));
-            else if (walkedOff) walk.Add(time.Value);
-            else life.Add(time.Value);
-            if (row.IsViewer) yours.Add(time.Value);
-        }
-
-        var pins = BreakPositionSolver.Cluster(life)
-            .Select(c => new
-            {
-                t = c.Time, n = c.Count, from = c.From, to = c.To, cause = "life",
-                cmds = Array.Empty<string>()
-            })
-            .Concat(BreakPositionSolver.Cluster(walk)
-                .Select(c => new
-                {
-                    t = c.Time, n = c.Count, from = c.From, to = c.To, cause = "walk",
-                    cmds = Array.Empty<string>()
-                }))
-            .Concat(BreakPositionSolver.Cluster(pass.Select(p => p.Time))
-                .Select(c => new
-                {
-                    t = c.Time, n = c.Count, from = c.From, to = c.To, cause = "pass",
-                    cmds = pass.Where(p => p.Time >= c.From && p.Time <= c.To)
-                        .SelectMany(p => CommandArt(p.Plate, p.Grade))
-                        .Distinct()
-                        .Take(3)
-                        .ToArray()
-                }))
+        var runs = EndedRuns.Place(record, result.Breaks);
+        var pins = Pins(runs, RunEnding.Life, "life")
+            .Concat(Pins(runs, RunEnding.WalkOff, "walk"))
+            .Concat(Pins(runs, RunEnding.StagePass, "pass"))
             .OrderBy(p => p.t)
             .ToArray();
 
         return Json(new
         {
-            total = life.Count + walk.Count + pass.Count,
-            life = life.Count,
-            walk = walk.Count,
-            pass = pass.Count,
+            total = runs.Count,
+            life = runs.Count(r => r.Ending == RunEnding.Life),
+            walk = runs.Count(r => r.Ending == RunEnding.WalkOff),
+            pass = runs.Count(r => r.Ending == RunEnding.StagePass),
             unplaced = result.Unplaced,
             finished = result.FinishedFails,
-            yours = yours.OrderBy(t => t).ToArray(),
+            yours = runs.Where(r => r.IsViewer).Select(r => r.Time).OrderBy(t => t).ToArray(),
             pins
         });
     }
+
+    private static IEnumerable<Pin> Pins(IReadOnlyList<EndedRun> runs, RunEnding ending, string cause)
+    {
+        var ended = runs.Where(r => r.Ending == ending).ToArray();
+        return BreakPositionSolver.Cluster(ended.Select(r => r.Time))
+            .Select(c => new Pin(c.Time, c.Count, c.From, c.To, cause,
+                ending != RunEnding.StagePass
+                    ? Array.Empty<string>()
+                    : ended.Where(r => r.Time >= c.From && r.Time <= c.To)
+                        .SelectMany(r => CommandArt(r.PassPlate, r.PassGrade))
+                        .Distinct()
+                        .Take(3)
+                        .ToArray()));
+    }
+
+    private sealed record Pin(decimal t, int n, decimal from, decimal to, string cause, string[] cmds);
 
     /// <summary>
     ///     The command-window art stems for a break's named targets, both when both were named

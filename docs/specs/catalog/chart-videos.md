@@ -9,8 +9,9 @@ A chart can have one video: a recording of the chart being played, banked agains
 page, on the similar-chart cards, in the chart details dialog and in a few Discord posts. Many singles videos film two
 charts of one song side by side, so a video two singles charts share carries a stored side for each, and the chart
 details dialog captions which half is the chart being viewed. The maintainer sets a chart's video on `/Admin`, and a
-chart added through Bulk Add Charts arrives with its video. The videos are played in YouTube's embedded player; what
-YouTube does inside that player is not described here.
+chart added through Bulk Add Charts arrives with its video. Where the song starts in the video is kept beside it,
+because many videos begin on the song select screen. The videos are played in YouTube's embedded player; what YouTube
+does inside that player is not described here.
 
 ## Requirements
 
@@ -178,11 +179,32 @@ value MUST read as no side, so only that chart's caption is lost.
 The maintainer MUST set a chart's video and its channel name under Update Chart on `/Admin` (see NAV-021), and a chart
 Bulk Add Charts creates MUST arrive with the video its batch names (see BULKADD-011). A video Update Chart saves MUST
 show on every surface VIDEO-001 names from the next time it is read after the page says "Chart saved", and a batch's
-videos as BULKADD-015 says. A video changed any other way MUST show once every chart's video is read afresh: at once
-when the maintainer chooses Clear Cache (see CATALOG-013), and otherwise up to 14 days later or after the site
-restarts. The channel name MUST be shown nowhere but Update Chart.
+videos as BULKADD-015 says. A video or a song start changed any other way MUST show once every chart's video is read
+afresh: at once when the maintainer chooses Clear Cache (see CATALOG-013), and otherwise up to 14 days later or after
+the site restarts. The channel name MUST be shown nowhere but Update Chart.
 
 #### Scenario: a new video shows at once
 - **GIVEN** the chart page for Uh-Heung S22 shows its jacket with no play button
 - **WHEN** the maintainer saves a video for Uh-Heung S22 under Update Chart and the page says "Chart saved"
 - **THEN** the next visitor to open that chart page finds the jacket playable
+
+### Requirement: VIDEO-012 Where the song starts is kept with a chart's video
+Beside a chart's video the site MUST keep the second of the video at which second 0 of the chart's step chart falls,
+to a hundredth, or nothing when it isn't known. It belongs to the chart on its video, not to the video: two charts
+that share one MUST each have their own. It MUST be set as the table says and never guessed.
+
+| What happens | The song's start |
+|---|---|
+| a chart gets its first video | not known |
+| Update Chart saves another video address on a chart | emptied, on that chart alone |
+| Update Chart saves the same address again | unchanged |
+
+#### Scenario: two charts, two starts
+- **GIVEN** Uh-Heung S17 and S22 share a video, and S22's steps begin a second after S17's
+- **WHEN** each chart's song start is read
+- **THEN** S22's is a second later than S17's
+
+#### Scenario: a better video
+- **GIVEN** a chart's video has its song start at 12.40 seconds
+- **WHEN** the maintainer saves another video address on it
+- **THEN** its song start is not known

@@ -115,6 +115,12 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
         return GetPhoenixScores(mix, userIds, chartId, cancellationToken);
     }
 
+    Task<IEnumerable<UserPhoenixScore>> IScoreReader.GetEveryonesScores(MixEnum mix, Guid chartId,
+        CancellationToken cancellationToken)
+    {
+        return GetRecordedUserScores(mix, chartId, cancellationToken);
+    }
+
     Task<int> IScoreReader.GetClearCount(MixEnum mix, Guid userId, ChartType chartType, DifficultyLevel level,
         CancellationToken cancellationToken)
     {

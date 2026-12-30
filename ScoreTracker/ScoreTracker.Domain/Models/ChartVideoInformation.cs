@@ -8,6 +8,7 @@ public sealed record ChartVideoInformation(
     Uri VideoUrl,
     Name ChannelName,
     VideoSide? Side = null,
-    Guid? PartnerChartId = null)
+    Guid? PartnerChartId = null,
+    decimal? SongStartsAt = null)
 {
 }
