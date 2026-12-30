@@ -4,6 +4,7 @@
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.ScoreLedger.Contracts.Queries
+@using Microsoft.AspNetCore.Components.Sections
 @using DetailsTab = ScoreTracker.Web.Components.ChartDetailsDialog.DetailsTab
 @inherits ChartDetailsSettings
 @inject IMediator Mediator
@@ -21,17 +22,21 @@
 {
     <ChartDetailsStyles />
     <div class="piu-page cd-around" data-mix="@(_siteColors is { } mix ? Palettes.SlugFor(mix) : null)">
-        <Dialog @key="_openings" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@L["Discard this comment?"]" data-cd>
+        <Dialog @key="_openings" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@(_recording is { Saved: null } ? L["Leave without saving?"] : L["Discard this comment?"])" AskNote="@(_recording is { Saved: null } ? L["Your score stays as it is."].Value : null)" data-cd data-doing="@Doing">
             <Lead><span class="cd-light" aria-hidden="true" style="background-image:url('@opened.Chart.Song.ImagePath')"></span><ScoreTracker.Components.DifficultyBubble Chart="opened.Chart" Mix="Mix" /></Lead>
             <Heading><ChartHeading Chart="opened.Chart" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" /></Heading>
             <ChildContent>
                 <div class="cd-lead" @key="opened">
                     <ChartFilm Opened="opened" Plays="AutoPlay" />
-                    @if (opened.ShowsYours)
+                    @if (_recording is { } recording)
                     {
-                        <YourScore Opened="opened" KnownStanding="@(_wayBack == null ? Standing : opened.KnownStanding)" IsSignedIn="CurrentUser.IsLoggedIn" Colors="_colors" OnBoard="ShowBoard" OnAgain="() => AskYoursAsync(opened)" />
+                        <RecordAScore @key="recording" Recording="recording" SavesIn="@_savesIn" Colors="_colors" OnSave="typed => SaveAsync(recording, typed)" OnDone="@(() => StopRecording(".cd-yours button.piu-score, [data-record]"))" />
                     }
-                    @if (opened.ShowsTheRest)
+                    else if (opened.ShowsYours)
+                    {
+                        <YourScore Opened="opened" KnownStanding="@(_wayBack == null && opened.Saves == 0 ? Standing : opened.KnownStanding)" IsSignedIn="CurrentUser.IsLoggedIn" Colors="_colors" OnBoard="ShowBoard" OnAgain="() => AskYoursAsync(opened)" />
+                    }
+                    @if (_recording == null && opened.ShowsTheRest)
                     {
                         @if (HowHardOf(opened) is { } howHard)
                         {
@@ -61,14 +66,24 @@
                                     <div class="cd-panel" data-panel="@tab"><HistoryTab Opened="opened" OnAsk="() => AskOnceAsync(opened, opened.Plays, () => PlaysAsync(opened))" /></div>
                                     break;
                                 default:
-                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" /></div>
+                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" Subject="@(BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null)" Best="opened.BestInPoints" Saves="opened.Saves" /></div>
                                     break;
                             }
                         </Tabs>
                     }
                 </div>
             </Beside>
-            <Foot><ChartActs IsSignedIn="CurrentUser.IsLoggedIn" IsOn="list => IsOn(opened.Chart.Id, list)" OnTurn="list => TurnAsync(opened.Chart.Id, list)" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" /></Foot>
+            <Foot>
+                @if (_recording is { Saved: null } writing)
+                {
+                    <Button Kind="Kind.Quiet" Disabled="writing.IsSaving" OnClick="@(() => StopRecording("[data-record]"))" data-leaves=".piu-rec">@L["Cancel"]</Button>
+                    <SectionOutlet SectionName="@_savesIn" />
+                }
+                else
+                {
+                    <ChartActs IsSignedIn="CurrentUser.IsLoggedIn" OnRecord="@(_recording == null ? EventCallback.Factory.Create(this, () => RecordAsync(opened)) : default)" IsOn="list => IsOn(opened.Chart.Id, list)" OnTurn="list => TurnAsync(opened.Chart.Id, list)" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" />
+                }
+            </Foot>
         </Dialog>
     </div>
 }
@@ -93,6 +108,11 @@
     private ElementReference _about;
     private IJSObjectReference? _script;
     private bool _comesUp;
+    private readonly string _savesIn = $"save-{Guid.NewGuid():N}"[..13];
+    private Recording? _recording;
+    private string? _comesTo;
+
+    private string? Doing => _recording switch { null => null, { Saved: null } => "form", _ => "result" };
 
     private IReadOnlyList<TabItem> Offered =>
     [
@@ -124,12 +144,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_opened == null || _script != null && !_comesUp && _landing == null) return;
-        var (comesUp, landing) = (_comesUp, _landing);
-        (_comesUp, _landing) = (false, null);
+        if (_opened == null || _script != null && !_comesUp && _landing == null && _comesTo == null) return;
+        var (comesUp, landing, comesTo) = (_comesUp, _landing, _comesTo);
+        (_comesUp, _landing, _comesTo) = (false, null, null);
         _script ??= await Browser.InvokeAsync<IJSObjectReference>("import", "./js/chart-details.js");
         if (comesUp) await _script.InvokeVoidAsync("turnTo", _about);
         if (landing != null) await _script.InvokeVoidAsync("landAt", _about, landing.Top, landing.OnTheRowOf);
+        if (comesTo != null) await _script.InvokeVoidAsync("comeTo", _about, comesTo);
     }
 
     private async Task ReadTheSettingsAsync()
@@ -158,7 +179,7 @@
 
     private Task OpenAsync(OpenedChart opened, ThreadPick? thread = null)
     {
-        _opened = opened;
+        (_opened, _recording) = (opened, null);
         (_talk, _thread, _spot) = (new ChartTalk(Mediator, CurrentUser, UiSettings, opened.Chart.Id), thread, null);
         SettleTheTab();
         var asked = Task.WhenAll(
@@ -183,6 +204,91 @@
         await AskAsync(opened, opened.Best, async () => await Opening.Best(opened.Chart, opened.Mix));
         if (opened.Best.IsHere) await AskAsync(opened, opened.AmongOthers, async () => await Opening.AmongOthers(opened.Chart, opened.Mix, opened.Best.Value!.InPoints));
         else opened.AmongOthers.Fail();
+    }
+
+    private async Task RecordAsync(OpenedChart opened)
+    {
+        if (opened.Best.HasFailed) await AskYoursAsync(opened);
+        if (await opened.Best.ComesAsync() && ReferenceEquals(opened, _opened)) (_recording, _comesTo) = (_recording ?? new Recording(opened), ".piu-rec");
+    }
+
+    private void StopRecording(string goesTo) => (_recording, _comesTo) = (null, goesTo);
+
+    private async Task SaveAsync(Recording recording, ScoreEntry typed)
+    {
+        var (opened, before) = (recording.Opened, recording.Opened.AmongOthers.Value);
+        (recording.IsSaving, recording.Error) = (true, null);
+        recording.Error = await WhyItIsNotSavedAsync(opened, typed);
+        if (recording.Error != null)
+        {
+            recording.IsSaving = false;
+            if (!Visible || !ReferenceEquals(recording, _recording)) Toasts.Fail(recording.Error);
+            return;
+        }
+
+        await PutInAsync(opened);
+        recording.Saved = SavedScore.Of(typed, opened, before);
+        StateHasChanged();
+        await Task.WhenAll(AsShownNow(opened).Select(AskAgainAsync).Append(TellThePageAsync()));
+    }
+
+    private async Task<string?> WhyItIsNotSavedAsync(OpenedChart opened, ScoreEntry typed)
+    {
+        try
+        {
+            return await new ScoreRecorder(Mediator, CurrentUser).TrySaveAsync(opened.Chart.Id, opened.Mix, typed) ? null : L["An import is running on this mix. Save again once it finishes."].Value;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A score typed in a chart's details wasn't saved");
+            return L["There was an error while recording the score"];
+        }
+    }
+
+    private async Task PutInAsync(OpenedChart opened)
+    {
+        var (chart, mix) = (opened.Chart, opened.Mix);
+        var best = await OrNothingAsync(async () => await Opening.Best(chart, mix));
+        var among = best == null ? null : await OrNothingAsync(async () => await Opening.AmongOthers(chart, mix, best.InPoints));
+        if (ReferenceEquals(opened, _opened) && Open is { } open) _tab = open;
+        foreach (var shown in AsShownNow(opened)) shown.Keep(best, among);
+        foreach (var shown in new[] { _opened, _wayBack?.To }) if (shown?.Mix == mix && best != null) shown.Stats.PutIn(chart.Id, best.InPoints, among?.Standing);
+    }
+
+    private IEnumerable<OpenedChart> AsShownNow(OpenedChart opened) =>
+        new[] { opened, _opened, _wayBack?.To }.OfType<OpenedChart>().Distinct().Where(shown => shown.Chart.Id == opened.Chart.Id && shown.Mix == opened.Mix);
+
+    private async Task AskAgainAsync(OpenedChart opened)
+    {
+        if (!opened.Plays.IsStillToAsk) await AskAsync(opened, opened.Plays, () => PlaysAsync(opened));
+        if (!opened.Stats.Presence.IsHere || await OrNothingAsync(() => Statistics.Presence(opened.Chart, opened.Mix)) is not { } presence) return;
+        opened.Stats.Presence.Put(presence);
+        StateHasChanged();
+    }
+
+    private async Task TellThePageAsync()
+    {
+        try
+        {
+            await OnScoreRecorded.InvokeAsync();
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The page behind a chart's details didn't take in a score saved there");
+        }
+    }
+
+    private async Task<T?> OrNothingAsync<T>(Func<Task<T?>> ask)
+    {
+        try
+        {
+            return await ask();
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A chart's details went on without {Answer} after a score was saved", typeof(T).Name);
+            return default;
+        }
     }
 
     private Task AskForTheStatsAsync(OpenedChart opened)
@@ -282,7 +388,7 @@
     private void GoBack()
     {
         if (_wayBack is not { } way) return;
-        (_opened, _talk, _tab, _wayBack) = (way.To, way.Talk, way.Tab, null);
+        (_opened, _recording, _talk, _tab, _wayBack) = (way.To, null, way.Talk, way.Tab, null);
         (_thread, _spot, _landing) = (null, null, new Landing(way.Top, way.OnTheRowOf));
     }
 

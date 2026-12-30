@@ -98,7 +98,15 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
 
     public async Task ReadAsync()
     {
-        await Task.WhenAll(ReadWorldAsync(), ReadLimboAsync(), ReadCommunitiesAsync(), ReadRivalsAsync());
+        await Task.WhenAll(ReadTheScoresAsync(), ReadLimboAsync(), ReadCommunitiesAsync(), ReadRivalsAsync());
+    }
+
+    public async Task ReadTheScoresAsync()
+    {
+        _world = (await mediator.Send(new GetPhoenixScoresForChartQuery(_chartId, _mix)))
+            .Where(s => s.IsPublic)
+            .OrderByDescending(s => (int)s.Score)
+            .ToArray();
     }
 
     public bool Has(LeaderboardScope scope, Guid? subject)
@@ -186,14 +194,6 @@ public sealed class ChartBoards(IMediator mediator, ICurrentUserAccessor current
     public async Task<IReadOnlyDictionary<Guid, User>> PeopleOnAsync(IEnumerable<BoardRow> rows)
     {
         return (await users.GetUsers(rows.Select(r => r.Score.UserId).Distinct())).ToDictionary(u => u.Id);
-    }
-
-    private async Task ReadWorldAsync()
-    {
-        _world = (await mediator.Send(new GetPhoenixScoresForChartQuery(_chartId, _mix)))
-            .Where(s => s.IsPublic)
-            .OrderByDescending(s => (int)s.Score)
-            .ToArray();
     }
 
     private async Task ReadLimboAsync()

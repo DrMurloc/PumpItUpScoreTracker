@@ -11,6 +11,10 @@
     }
     else
     {
+        @if (OnRecord.HasDelegate)
+        {
+            <Button Icon="IconName.Add" Kind="Kind.Primary" Size="LibrarySize.Large" OnClick="OnRecord" data-record>@L["Record"]</Button>
+        }
         @ListButton(IconName.ToDo, L["To Do"], ChartListType.ToDo)
         @ListButton(IconName.Favorite, L["Favorite"], ChartListType.Favorite)
     }
@@ -18,6 +22,8 @@
 
 @code {
     [Parameter] public bool IsSignedIn { get; set; }
+
+    [Parameter] public EventCallback OnRecord { get; set; }
 
     [Parameter] public Func<ChartListType, bool?> IsOn { get; set; } = _ => null;
 

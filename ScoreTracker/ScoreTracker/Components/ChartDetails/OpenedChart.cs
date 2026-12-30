@@ -26,9 +26,13 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
 
     public MixEnum Mix { get; } = mix;
 
-    public RecordedPhoenixScore? KnownScore { get; } = mix.UsesLegacyScoring() ? null : knownScore;
+    public RecordedPhoenixScore? KnownScore { get; private set; } = mix.UsesLegacyScoring() ? null : knownScore;
 
-    public PeerStanding? KnownStanding { get; init; }
+    public PeerStanding? KnownStanding { get; set; }
+
+    public string? Aim { get; set; }
+
+    public int Saves { get; private set; }
 
     public Answer<ShownVideo> Video { get; } = new();
 
@@ -69,6 +73,17 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
     public bool HasPlays => HasPlayed.Value || HasPlayed.IsOnItsWay && KnownScore != null;
 
     public RecordedPhoenixScore? BestInPoints => Best.IsHere ? Best.Value?.InPoints : KnownScore;
+
+    public void Keep(OwnBest? best, BestAmongOthers? among)
+    {
+        Saves++;
+        if (best != null && best != Best.Value) HasPlayed.Put(true);
+        (KnownScore, KnownStanding) = (best?.InPoints, null);
+        if (best == null) Best.Fail();
+        else Best.Put(best);
+        if (among == null) AmongOthers.Fail();
+        else AmongOthers.Put(among);
+    }
 
     public void Draw()
     {

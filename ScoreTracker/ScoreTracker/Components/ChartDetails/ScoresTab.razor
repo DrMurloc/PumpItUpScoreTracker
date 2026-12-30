@@ -56,11 +56,12 @@ else
     private const string TheirSite = "piugame.com";
     private const string OnItsWay = "…";
 
-    private readonly Dictionary<BoardPick, Task<BoardAnswer>> _answers = [];
-    private readonly Dictionary<BoardPick, ShownBoard> _read = [];
     private readonly Dictionary<Guid, User?> _people = [];
     private readonly Dictionary<Name, Uri?> _flags = [];
 
+    private Dictionary<BoardPick, Task<BoardAnswer>> _answers = [];
+    private Dictionary<BoardPick, ShownBoard> _read = [];
+    private int _saves;
     private ChartBoards _asks = null!;
     private IReadOnlyList<BoardColumn> _columns = [];
     private PeerSourceSelection _peers = PeerSourceSelection.Nothing;
@@ -91,6 +92,8 @@ else
 
     [Parameter] public RecordedPhoenixScore? Best { get; set; }
 
+    [Parameter] public int Saves { get; set; }
+
     private Guid? Viewer => CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
 
     private int? EntryBar => _shown is { Pick: { Scope: LeaderboardScope.Official, IsSupplemented: false }, YourRow: < 0 } board && board.Rows.Count >= MixProfiles.For(Mix).OfficialChartBoardDepth ? board.Rows[^1].Score.Score : null;
@@ -103,6 +106,7 @@ else
 
     protected override void OnInitialized()
     {
+        _saves = Saves;
         _asks = new ChartBoards(Mediator, CurrentUser, Users, Features);
         _columns = [new(L["Score"], entry => @<Score Value="entry.Score" Mix="entry.Mix" Size="LibrarySize.Small" />)];
         _boards = [ChoiceOf(BoardPick.World)];
@@ -110,6 +114,7 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        if (_saves != Saves && !Mix.UsesLegacyScoring()) await ReadAfterASaveAsync();
         if (ReferenceEquals(Asked, _asked) || Mix.UsesLegacyScoring()) return;
         var isTheFirst = _asked == null;
         _asked = Asked;
@@ -145,6 +150,31 @@ else
         _isRead = true;
         Offer();
         await Task.WhenAll(ShowAsync(NearestTo(_asked!), 1), _wantsTheOthers ? ReadTheOthersAsync() : Task.CompletedTask);
+    }
+
+    private async Task ReadAfterASaveAsync()
+    {
+        _saves = Saves;
+        if (!_isRead)
+        {
+            await ReadAsync();
+            return;
+        }
+
+        (_isRead, _isTurning) = (false, true);
+        try
+        {
+            await _asks.ReadTheScoresAsync();
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The board of a chart wasn't read again after a score was saved in its details");
+            (_hasFailed, _isTurning) = (true, false);
+            return;
+        }
+
+        (_isRead, _wantsTheOthers, _answers, _read) = (true, false, [], []);
+        await ShowAsync(_pick, _page);
     }
 
     private async Task ReadThePeersAsync()
@@ -257,8 +287,9 @@ else
 
     private async Task<ShownBoard> ReadAsync(BoardPick pick)
     {
+        var read = _read;
         var answer = await AskAsync(pick);
-        return _read[pick] = _read.GetValueOrDefault(pick) ?? new ShownBoard(pick, answer, _asks.Rank(answer, answer.RivalTags ?? _asks.TagsOfRivals));
+        return read[pick] = read.GetValueOrDefault(pick) ?? new ShownBoard(pick, answer, _asks.Rank(answer, answer.RivalTags ?? _asks.TagsOfRivals));
     }
 
     private Task AskForTheOthersAsync()

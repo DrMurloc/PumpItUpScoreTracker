@@ -52,6 +52,8 @@
     .cd-yours > .goals > .piu-skel { position: absolute; inset: .375rem 0 auto; height: 2.5rem; }
     .cd-yours > .goals > .piu-skel + .piu-skel { inset: 3.75rem 40% auto 0; height: 1.75rem; }
 
+    .cd-lead > .piu-result { --bleed: var(--in); }
+
     .cd-says { margin: 0; font-size: var(--type-dense); line-height: 1.4; text-wrap: pretty; }
     .cd-known { display: flex; flex-wrap: wrap; column-gap: .75rem; overflow: clip; margin: 0; font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); }
     .cd-says + .cd-known { margin-top: -.5rem; }
@@ -99,12 +101,21 @@
         .cd-about[data-waits] { visibility: hidden; }
         dialog.piu-dialog[data-cd] > .grab { position: absolute; z-index: 1; inset: .3125rem 0 auto; margin-inline: auto; background: color-mix(in srgb, var(--mix-ink) 46%, transparent); }
         dialog.piu-dialog[data-cd] > .head { padding-block: 1.125rem .5rem; }
-        .cd-about { min-height: calc(min(95dvh, 100dvh - 32px) - 8.4rem); }
+        dialog.piu-dialog[data-cd]:not([data-doing]) .cd-about { min-height: calc(min(95dvh, 100dvh - 32px) - 8.4rem); }
+        dialog.piu-dialog[data-cd][data-doing=form] { height: fit-content; }
+        dialog.piu-dialog[data-cd][data-doing] .cd-film, dialog.piu-dialog[data-cd][data-doing=form] .cd-about { display: none; }
+        dialog.piu-dialog[data-cd][data-doing] .cd-lead { padding-top: .75rem; }
     }
     @@media (min-width: 700px) {
         dialog.piu-dialog[data-cd] { --in: 1.125rem; container-type: size; }
         dialog.piu-dialog[data-cd] > .head { padding-block: .75rem; border-bottom: 1px solid var(--line); }
         .cd-acts > .piu-btn { flex: none; min-width: 9rem; }
+        dialog.piu-dialog[data-cd] > .foot:has(> [data-saves]) { justify-content: center; }
+        dialog.piu-dialog[data-cd][data-doing=result] .cd-song { display: none; }
+    }
+    @@media (max-height: 780px) and (min-width: 700px) {
+        dialog.piu-dialog[data-cd][data-doing=result] .cd-film { display: none; }
+        dialog.piu-dialog[data-cd][data-doing=result] .cd-lead { padding-top: .75rem; }
     }
     @@media (min-width: 900px) and (min-height: 520.02px) {
         dialog.piu-dialog[data-cd] > .head .piu-h2 { font-size: var(--type-head); }

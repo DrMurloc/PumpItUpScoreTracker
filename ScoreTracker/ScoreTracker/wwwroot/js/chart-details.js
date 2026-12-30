@@ -28,6 +28,12 @@ export function landAt(about, top, chart) {
     (about.querySelector(`.like [data-chart="${chart}"] .name`) ?? dialog.querySelector('.titles > .piu-h2')).focus({ preventScroll: true });
 }
 
+export function comeTo(about, what) {
+    const part = about.closest('dialog').querySelector(what);
+    part?.scrollIntoView({ block: 'nearest' });
+    part?.focus({ preventScroll: true });
+}
+
 export function goTo(steps, second) {
     bringTo(steps.querySelector('[data-stepchart]'), second);
 }

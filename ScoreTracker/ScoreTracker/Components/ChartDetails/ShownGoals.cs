@@ -18,7 +18,12 @@ public static class ShownGoals
         return goal.Player is { } player ? $"@{player.Name}" : goal.Grade?.GetName() ?? PerfectGame;
     }
 
-    private static GradeGoal Of(ChartGoal goal)
+    public static ChartGoal? Named(ChartGoals? goals, string? id)
+    {
+        return id == null ? null : goals?.All.FirstOrDefault(goal => IdOf(goal) == id);
+    }
+
+    public static GradeGoal Of(ChartGoal goal)
     {
         return new GradeGoal(IdOf(goal), goal.Score)
         {
