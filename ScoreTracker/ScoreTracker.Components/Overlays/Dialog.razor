@@ -1,9 +1,11 @@
 @namespace ScoreTracker.Components
+@using Microsoft.JSInterop
 @attribute [Says("The browser’s own `<dialog>`, so the page behind can’t be reached and the focus comes back to what opened it.")]
 @attribute [AnswersKey("Tab", "Stays inside.")]
 @attribute [AnswersKey("Escape", "Closes it, or asks. Pressed again while it asks, goes back to writing.")]
 @attribute [AnswersKey("Back", "Closes it, or asks. You stay on the page.")]
 @inject IStringLocalizer L
+@inject IJSRuntime Browser
 
 <dialog @attributes="More" class="piu-dialog" id="@Name" data-width="@(Beside == null ? Size.Word() : "two")" data-side="@(AtSide ? "right" : null)"
         data-asks-first="@Asks.When()" data-only="@OnlyByButton.When()" closedby="@(OnlyByButton ? "none" : null)" aria-labelledby="@(Heading == null ? $"{Name}-t" : null)" aria-label="@(Heading == null ? null : Title)"
@@ -60,7 +62,7 @@
     public bool AtSide { get; set; }
 
     [Parameter]
-    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`.")]
+    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`. With `AskFirst` a button or a link in it with `data-leaves` asks too, before it does what it does: Next, or a form’s Cancel. Name the part it takes away, `data-leaves=\".the-form\"`, and only words in there count.")]
     public CloseRule Closes { get; set; }
 
     [Parameter]
@@ -109,6 +111,9 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    [Says("The same question from code, before you put something else in the dialog: `if (await dialog.StaysAsync()) return;`. It asks when something typed isn’t saved, and answers whether the reader stays with it.")]
+    public Task<bool> StaysAsync(string? within = null) => Browser.InvokeAsync<bool>("PIU.stays", Timeout.InfiniteTimeSpan, Name, within).AsTask();
 
     private string Name => Id ?? _name;
 

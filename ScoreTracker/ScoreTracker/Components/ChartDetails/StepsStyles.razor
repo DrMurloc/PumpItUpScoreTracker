@@ -1,0 +1,72 @@
+<style>
+    .cd-steps { --strip: min(23.75rem, 48svh); --map: 4rem; min-width: 0; }
+    .cd-steps > .stepchart-compact { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+    .cd-steps .stepchart-caveat { margin: 0; padding: .5rem .75rem; border: 0; border-radius: var(--round-2); background: var(--fill-1); font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); }
+
+    .cd-steps .stepchart-toolbar { flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin: 0; }
+    .cd-steps .stepchart-modes { border: 0; border-radius: var(--round-2); background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--line-strong); overflow: visible; }
+    .cd-steps .stepchart-modes button { position: relative; min-height: 2rem; padding: .1875rem .75rem; border: 0; border-radius: var(--round-2); font: 600 var(--type-body)/1.15 var(--font-display); letter-spacing: .012em; color: var(--mix-ink-muted); -webkit-tap-highlight-color: transparent; }
+    .cd-steps .stepchart-modes button[aria-pressed=true], .cd-steps .stepchart-av button[aria-pressed=true] { background: var(--on); box-shadow: inset 0 0 0 1px var(--on-line); color: var(--mix-ink); }
+    .cd-steps .stepchart-av { gap: .25rem; border: 0; overflow: visible; }
+    .cd-steps .stepchart-av button { position: relative; min-width: 2rem; min-height: 2rem; padding: .1875rem .5rem; border-radius: var(--round-2); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 var(--type-body)/1.15 var(--font-display); color: var(--mix-ink); -webkit-tap-highlight-color: transparent; }
+    .cd-steps .stepchart-av-value { min-width: 3.625rem; padding: 0; border: 0; font: 600 var(--type-body)/1 var(--font-display); }
+    .cd-steps .stepchart-toolbar button::after { content: ""; position: absolute; inset: -.375rem -.125rem; }
+    .cd-steps .stepchart-toolbar button:active { background: var(--press); }
+
+    .cd-steps .stepchart-chips { flex-wrap: nowrap; gap: .5rem; margin: 0 calc(var(--in) * -1); padding: .125rem var(--in); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, black var(--in), black calc(100% - var(--in)), transparent); }
+    .cd-steps .stepchart-chips:empty { display: none; }
+    .cd-steps .stepchart-chip { flex: none; gap: .375rem; min-height: 2rem; padding: .125rem .75rem; border: 1px solid var(--line-strong); background: transparent; font: 600 var(--type-body)/1.15 var(--font-display); letter-spacing: .012em; color: var(--mix-ink-muted); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .cd-steps .stepchart-chip > i { width: 9px; height: 9px; background: var(--diff-medium); }
+    .cd-steps .stepchart-chip-spike > i { background: var(--diff-very-hard); }
+    .cd-steps .stepchart-chip > small { font: inherit; font-weight: 500; }
+    .cd-steps .stepchart-chip-active { border-color: var(--on-line); background: var(--on); color: var(--mix-ink); }
+    .cd-steps .stepchart-chip:active { background: var(--press); }
+    .cd-steps :is(.stepchart-toolbar button, .stepchart-chip, .stepchart-scroll, .sc-scope-chip, .sc-step, .sc-x, .sc-act, .sc-thread):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+    .cd-steps .sc-bar { gap: .5rem; min-height: 2rem; margin: 0; }
+    .cd-steps .sc-bar-note { font-size: var(--type-note); line-height: 1.35; }
+    .cd-steps .sc-scope-chip { position: relative; min-height: 2rem; padding: .1875rem .625rem; border: 0; border-radius: var(--round-2); background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 var(--type-body)/1.15 var(--font-display); }
+    .cd-steps .sc-scope-chip::after { content: ""; position: absolute; inset: -.375rem 0; }
+    .cd-steps .sc-scope-menu { border-color: var(--line-strong); border-radius: var(--round-2); background: var(--mix-surface); }
+    .cd-steps .sc-scope-menu button { justify-content: flex-start; min-height: 2.75rem; border-radius: var(--round-1); font: 600 var(--type-body)/1.15 var(--font-display); }
+
+    .cd-steps .stepchart-viewer { isolation: isolate; gap: .5rem; justify-content: center; }
+    .cd-steps .stepchart-viewer::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--map) + .5rem) 0 0; border-radius: var(--round-2); background: var(--mix-bg); box-shadow: inset 0 0 0 1px var(--line); }
+    .cd-steps .stepchart-scroll { height: var(--strip); max-width: calc(100% - var(--map) - .5rem); margin-inline: auto; border: 0; border-radius: 0; background: none; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; scrollbar-gutter: auto; }
+    .cd-steps .stepchart-minicol { position: static; flex: none; }
+    .cd-steps .stepchart-minimap { box-sizing: border-box; width: var(--map); height: var(--strip); border: 1px solid var(--line); border-radius: var(--round-2); background: var(--mix-bg); }
+    .cd-steps .stepchart-second { border-top-color: var(--line-strong); }
+    .cd-steps .stepchart-second > span { border-color: var(--line-strong); border-radius: var(--round-1); font-family: var(--font-display); font-weight: 600; }
+    .cd-steps .stepchart-tip { inset: auto; margin: 0; border-color: var(--line-strong); border-radius: var(--round-2); font-size: var(--type-dense); overflow: visible; }
+
+    .cd-steps .stepchart-legend { gap: .125rem .75rem; margin: 0; font-size: var(--type-small); line-height: 1.4; }
+    .cd-steps .stepchart-legend-entry { gap: .25rem; }
+    .cd-steps .stepchart-legend-entry i { border-radius: 50%; }
+
+    .cd-steps .sc-panel { left: 0 !important; width: 100% !important; margin-bottom: -1px; max-height: var(--strip); overflow: auto; overscroll-behavior: contain; padding: .5rem .75rem .625rem; border: 1px solid var(--line-strong); border-radius: 0 0 var(--round-2) var(--round-2); background: var(--mix-surface); font-size: var(--type-dense); box-shadow: none; }
+    .cd-steps .sc-panel:has(.sc-scope-menu) { overflow: visible; }
+    .cd-steps .sc-panel-head { gap: .5rem; min-height: 2rem; }
+    .cd-steps :is(.sc-step, .sc-x) { position: relative; width: 2rem; height: 2rem; border: 0; border-radius: var(--round-2); font-size: 1.125rem; color: var(--mix-ink); }
+    .cd-steps :is(.sc-step, .sc-x)::after { content: ""; position: absolute; inset: -.375rem; }
+    .cd-steps .sc-step { box-shadow: inset 0 0 0 1px var(--line-strong); }
+    .cd-steps .sc-x { margin-right: -.375rem; font-size: var(--type-body); }
+    .cd-steps .sc-chip { padding: .125rem .375rem; border: 0; border-radius: var(--round-1); background: var(--on); box-shadow: inset 0 0 0 1px var(--on-line); font: 600 var(--type-dense)/1.3 var(--font-display); }
+    .cd-steps .sc-chip > i { display: none; }
+    .cd-steps .sc-chip-you { background: color-mix(in srgb, var(--step-you) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--step-you) 55%, transparent); }
+    .cd-steps .sc-name { font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .cd-steps :is(.sc-pager, .sc-meta, .sc-badge) { font-size: var(--type-note); }
+    .cd-steps .sc-badge { padding: .0625rem .5rem; letter-spacing: 0; }
+    .cd-steps .sc-body { margin-top: .25rem; font-size: var(--type-body); line-height: 1.45; }
+    .cd-steps .sc-foot { gap: .25rem; min-height: 2rem; margin-top: .125rem; font-size: var(--type-note); }
+    .cd-steps .sc-act { position: relative; min-height: 2rem; margin-left: -.375rem; padding: .125rem .375rem; border-radius: var(--round-2); font: 600 var(--type-body)/1.15 var(--font-display); }
+    .cd-steps .sc-act::after { content: ""; position: absolute; inset: -.375rem 0; }
+    .cd-steps .sc-act-on { color: var(--mix-ink); background: var(--on); box-shadow: inset 0 0 0 1px var(--on-line); margin-left: 0; }
+    .cd-steps .sc-thread { position: relative; font: 600 var(--type-body)/1.15 var(--font-display); }
+    .cd-steps .sc-thread::after { content: ""; position: absolute; inset: -.75rem -.25rem; }
+    .cd-steps .sc-empty { display: grid; align-items: center; min-height: 2rem; font-size: var(--type-dense); }
+    .cd-steps .sc-panel > .piu-notice { margin-bottom: .5rem; }
+    .cd-steps .sc-panel > .piu-notice .to { display: block; overflow-wrap: anywhere; }
+    .cd-steps .room { margin-top: .5rem; }
+    .cd-steps .room .piu-commentrules { padding: .75rem; border: 0; }
+    .cd-steps .room .piu-commentbox textarea { max-height: 7rem; }
+</style>

@@ -46,6 +46,10 @@ public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? 
 
     public bool ShowsTheRest => ShowsYours && (KnownScore != null || !Best.IsOnItsWay) && !HowHard.IsOnItsWay;
 
+    public bool MayHaveSteps { get; } = mix.HasOfficialSite() && chart.Type.Category() != ChartTypeCategory.CoOp;
+
+    public bool HasSteps => Line.Value != null || Line.IsOnItsWay && MayHaveSteps;
+
     public RecordedPhoenixScore? BestInPoints => Best.IsHere ? Best.Value?.InPoints : KnownScore;
 
     public void Draw()

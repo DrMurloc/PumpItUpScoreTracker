@@ -46,7 +46,7 @@
     </div>
     @if (Opened.AmongOthers.Value?.Goals is { } goals)
     {
-        <div class="goals" data-kept="@(Opened.KeepsRoomForTheGoals ? "" : null)">@Drawn(goals)</div>
+        <div class="goals" data-only-looks data-kept="@(Opened.KeepsRoomForTheGoals ? "" : null)">@Drawn(goals)</div>
     }
     else if (Opened.AmongOthers.HasFailed && !Opened.Best.HasFailed)
     {

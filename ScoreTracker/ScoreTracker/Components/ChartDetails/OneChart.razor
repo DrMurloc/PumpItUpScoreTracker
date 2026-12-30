@@ -11,13 +11,14 @@
 @inject ScoreColorPreferences Preferences
 @inject ChartOpening Opening
 @inject DifficultyGlow Glows
+@inject IJSRuntime Browser
 @inject ILogger<OneChart> Log
 
 @if (_opened is { } opened)
 {
     <ChartDetailsStyles />
     <div class="piu-page cd-around" data-mix="@(_siteColors is { } mix ? Palettes.SlugFor(mix) : null)">
-        <Dialog @key="_openings" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" data-cd>
+        <Dialog @key="_openings" @ref="_dialog" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@L["Discard this comment?"]" data-cd>
             <Lead><span class="cd-light" aria-hidden="true" style="background-image:url('@opened.Chart.Song.ImagePath')"></span><ScoreTracker.Components.DifficultyBubble Chart="opened.Chart" Mix="Mix" /></Lead>
             <Heading><ChartHeading Chart="opened.Chart" /></Heading>
             <ChildContent>
@@ -38,11 +39,22 @@
                 </div>
             </ChildContent>
             <Beside>
-                <div class="cd-about" @key="opened" data-waits="@(opened.ShowsTheRest ? null : "")">
+                <div class="cd-about" @key="opened" @ref="_about" data-waits="@(opened.ShowsTheRest ? null : "")">
                     @if (Open is { } open)
                     {
                         <Tabs Label="@opened.Chart.Song.Name" Items="Offered" Value="@open.ToString()" ValueChanged="PickAsync" Context="tab">
-                            <div class="cd-panel" data-panel="@tab"><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" /></div>
+                            @switch (tab)
+                            {
+                                case nameof(DetailsTab.Comments):
+                                    <div class="cd-panel" data-panel="@tab"><CommentsTab Talk="_talk" Asked="_thread" OnStep="@(opened.HasSteps ? EventCallback.Factory.Create<decimal>(this, ShowTheStepsAsync) : default)" /></div>
+                                    break;
+                                case nameof(DetailsTab.Steps):
+                                    <div class="cd-panel" data-panel="@tab">@if (opened.Line.Value is { } line) {<StepsTab Chart="opened.Chart" Mix="opened.Mix" HasMarkers="line.HasMarkers" Asked="_spot" OnThread="ShowTheThreadAsync" />} else {<i class="piu-skel cd-late"></i>}</div>
+                                    break;
+                                default:
+                                    <div class="cd-panel" data-panel="@tab" data-only-looks><ScoresTab Chart="opened.Chart" Mix="opened.Mix" Asked="_board" /></div>
+                                    break;
+                            }
                         </Tabs>
                     }
                 </div>
@@ -62,21 +74,45 @@
     private BoardPick _board = BoardPick.World;
     private ScoreColorSettings _colors = ScoreColorSettings.Default;
     private MixEnum? _siteColors;
+    private (Guid Chart, MixEnum Mix)? _handedOver;
+    private ChartTalk _talk = null!;
+    private ThreadPick? _thread;
+    private SpotPick? _spot;
+    private Dialog? _dialog;
+    private ElementReference _about;
+    private IJSObjectReference? _script;
+    private bool _comesUp;
 
-    private IReadOnlyList<TabItem> Offered => [new TabItem(L["Scores"], nameof(DetailsTab.Leaderboard))];
+    private IReadOnlyList<TabItem> Offered =>
+    [
+        new TabItem(L["Scores"], nameof(DetailsTab.Leaderboard)),
+        new TabItem(L["Comments"], nameof(DetailsTab.Comments)),
+        .. _opened is { HasSteps: true } ? [new TabItem(L["Steps"], nameof(DetailsTab.Steps))] : Array.Empty<TabItem>()
+    ];
 
     private DetailsTab? Open => _tab is null || Offered.Any(tab => tab.AddressOrKey == _tab.ToString()) ? _tab : DetailsTab.Leaderboard;
 
     protected override void OnInitialized() => _ = ReadTheSettingsAsync();
 
-    protected override Task OnParametersSetAsync()
+    protected override async Task OnParametersSetAsync()
     {
         var isAnOpening = Visible && !_wasVisible;
         _wasVisible = Visible;
-        if (!Visible || Chart == null || !isAnOpening && Chart.Id == _opened?.Chart.Id && Mix == _opened.Mix) return Task.CompletedTask;
+        if (!Visible || Chart == null || !isAnOpening && _handedOver == (Chart.Id, Mix)) return;
+        _handedOver = (Chart.Id, Mix);
+        if (!isAnOpening && _dialog != null && (await _dialog.StaysAsync() || !Visible)) return;
         if (isAnOpening) (_openings, _tab) = (_openings + 1, null);
         _board = new BoardPick(BoardScope) { Community = BoardScope == LeaderboardScope.Community ? BoardCommunity : null, Subject = BoardScope == LeaderboardScope.CompetitivePeers ? BoardSubject : null, IsSupplemented = BoardScope == LeaderboardScope.Official && BoardSupplemented };
-        return OpenAsync(new OpenedChart(Chart, Mix, Score));
+        await OpenAsync(new OpenedChart(Chart, Mix, Score), isAnOpening && (FocusCommentId != null || InitialCommentAudience != null) ? new ThreadPick(FocusCommentId, InitialCommentAudience) : null);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_opened == null || _script != null && !_comesUp) return;
+        var comesUp = _comesUp;
+        _comesUp = false;
+        _script ??= await Browser.InvokeAsync<IJSObjectReference>("import", "./js/chart-details.js");
+        if (comesUp) await _script.InvokeVoidAsync("turnTo", _about);
     }
 
     private async Task ReadTheSettingsAsync()
@@ -103,9 +139,10 @@
         if (_opened != null) _tab ??= InitialTab ?? (_knowsTheSettings ? _remembered ?? DetailsTab.Leaderboard : null);
     }
 
-    private Task OpenAsync(OpenedChart opened)
+    private Task OpenAsync(OpenedChart opened, ThreadPick? thread = null)
     {
         _opened = opened;
+        (_talk, _thread, _spot) = (new ChartTalk(Mediator, CurrentUser, UiSettings, opened.Chart.Id), thread, null);
         SettleTheTab();
         var asked = Task.WhenAll(
             AskAsync(opened, opened.Video, () => VideoAsync(opened)),
@@ -174,16 +211,31 @@
         return howHard.Verdict == null && reason == null ? null : @<text>@if (howHard.Verdict != null) {<VerdictSentence Facet="howHard.Verdict" />@(" ")}@reason</text>;
     }
 
-    private async Task PickAsync(string picked)
+    private Task PickAsync(string picked) => TurnToAsync(Enum.Parse<DetailsTab>(picked));
+
+    private async Task TurnToAsync(DetailsTab tab)
     {
-        var tab = Enum.Parse<DetailsTab>(picked);
         if (tab == Open) return;
         (_tab, _remembered) = (tab, tab);
-        await UiSettings.SetSetting(TabSettingKey, picked);
+        await UiSettings.SetSetting(TabSettingKey, tab.ToString());
+    }
+
+    private Task ShowTheStepsAsync(decimal second)
+    {
+        (_spot, _comesUp) = (new SpotPick(second), true);
+        return TurnToAsync(DetailsTab.Steps);
+    }
+
+    private async Task ShowTheThreadAsync(ThreadPick thread)
+    {
+        if (thread.Audience != _talk.Audience && await _dialog!.StaysAsync(".piu-comments")) return;
+        (_thread, _comesUp) = (thread, true);
+        await TurnToAsync(DetailsTab.Comments);
     }
 
     private void ShowBoard(PeerBoardRequest request)
     {
+        _comesUp = Open != DetailsTab.Leaderboard;
         _board = new BoardPick(request.Scope) { Community = request.Community, Subject = request.Subject };
         _tab = DetailsTab.Leaderboard;
     }

@@ -44,7 +44,8 @@
   const longOf = line => +line.dataset.long;
   const show = (line, at) => { const now = line.querySelector(':scope > .now'); now.hidden = at === null; if (at !== null) now.style.left = `${100 * at / longOf(line)}%`; };
   const say = (line, at) => { line.setAttribute('aria-valuenow', Math.floor(at)); line.setAttribute('aria-valuetext', clock(at)); };
-  const play = (line, at) => { say(line, at); PIU.playFrom(document.getElementById(line.dataset.video), +line.dataset.starts + at); };
+  const pick = (by, at) => by.dispatchEvent(new CustomEvent('songpicked', { bubbles: true, detail: at }));
+  const play = (line, at) => { say(line, at); pick(line, at); PIU.playFrom(document.getElementById(line.dataset.video), +line.dataset.starts + at); };
   const put = (line, at) => { spots.set(line, at); show(line, at); };
   document.addEventListener('filmat', e => {
     const video = e.target.closest('.piu-video'); if (!video?.id) return;
@@ -54,7 +55,7 @@
     }
   });
   document.addEventListener('click', e => {
-    const by = e.target.closest?.('[data-plays-from]'); if (by) { PIU.playFrom(document.getElementById(by.dataset.video), +by.dataset.playsFrom); return; }
+    const by = e.target.closest?.('[data-plays-from]'); if (by) { PIU.playFrom(document.getElementById(by.dataset.video), +by.dataset.playsFrom); if (by.dataset.at) pick(by, +by.dataset.at); return; }
     const line = e.target.closest?.(LINE); if (!line) return;
     const { left, width } = line.getBoundingClientRect(); play(line, hold((e.clientX - left) / width, 0, 1) * longOf(line));
   });

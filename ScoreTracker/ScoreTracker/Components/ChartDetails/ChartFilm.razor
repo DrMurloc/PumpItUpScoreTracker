@@ -31,9 +31,7 @@
 
     private EndedRuns? Runs => Opened.Runs.HasFailed ? EndedRuns.None : Opened.Runs.Value;
 
-    private bool HasALine => Opened.Line.Value != null || Opened.KeepsRoomForTheLine && MayHaveALine;
-
-    private bool MayHaveALine => Opened.Mix.HasOfficialSite() && Opened.Chart.Type.Category() != ChartTypeCategory.CoOp;
+    private bool HasALine => Opened.Line.Value != null || Opened.KeepsRoomForTheLine && Opened.MayHaveSteps;
 
     private static string LabelOf(Chart chart) => $"{chart.Type.GetShortHand()}{chart.Level}";
 
