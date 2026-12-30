@@ -88,6 +88,7 @@ public sealed class SitemapControllerTests
         var pages = XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc")
             .Select(e => new Uri(e.Value).AbsolutePath).ToArray();
         Assert.Equal("/LifeCalculator", pages[^1]);
+        Assert.Contains("/MarchOfMurlocs/Rules", pages);
         Assert.DoesNotContain("/PhoenixToXXCalculator", pages);
     }
 

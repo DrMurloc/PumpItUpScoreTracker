@@ -240,6 +240,7 @@ public sealed class LeaderboardNumberBoardPageTests : LeaderboardNumbersTestBase
         Assert.Equal(Path + "/Arrows?who=rivals", options[0].GetAttribute("value"));
         Assert.Equal((Path + "/Days?who=rivals", "Days Played"),
             options.Where(o => o.HasAttribute("selected")).Select(o => (o.GetAttribute("value")!, Text(o))).Single());
+        Assert.Equal("const picked = this.value; this.value = this.querySelector('[selected]').value; location.href = picked;", cut.Find(".lb-pick").GetAttribute("onchange"));
         Assert.Equal(("← All numbers", Path), (Text(cut.Find(".lb-bar a.lb-link")), cut.Find(".lb-bar a.lb-link").GetAttribute("href")!));
         Assert.Equal(new GetLeaderboardQuery(mix, LeaderboardKind.DaysPlayed, new LeaderboardFilter(LeaderboardCrowd.Rivals), "neon", 2), _asked);
         Assert.Equal("By the Numbers", cut.Find(".olb-section-nav a[aria-current=page]").TextContent.Trim());
