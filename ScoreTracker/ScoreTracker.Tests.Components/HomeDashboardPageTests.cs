@@ -347,6 +347,25 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-011")]
+    public async Task AWidgetThatWasDraggedTradesPlacesOrGoesToTheEnd()
+    {
+        var (first, second) = (SuggestedCharts(null), WeeklyCharts(null));
+        GivenAPageOnPhoenix2Holding(first, second);
+        var page = RenderPage();
+        await page.Find("button[title='Edit']").ClickAsync(new MouseEventArgs());
+        page.HasWhatItsScriptLooksFor($".dash-cell[data-widget-id='{first.Id}'] .dash-drag-handle", $".dash-cell[data-widget-id='{second.Id}'] .dash-drag-handle");
+        var dashboard = page.FindComponent<HomeDashboard>();
+        Assert.Same(dashboard.Instance, ((Microsoft.JSInterop.DotNetObjectReference<HomeDashboard>)Assert.Single(JSInterop.Invocations["dashboardGrid.init"]).Arguments[1]!).Value);
+
+        await page.InvokeAsync(() => dashboard.Instance.OnWidgetSwapped($"{first.Id}", $"{second.Id}"));
+        await page.InvokeAsync(() => dashboard.Instance.OnWidgetMovedToEnd($"{first.Id}"));
+
+        Mediator.Verify(m => m.Send(new SwapHomePageWidgetsCommand(first.Id, second.Id), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(new MoveHomePageWidgetCommand(first.Id, int.MaxValue), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "HOME-008")]
     public async Task EveryTextOfTheAddWidgetsPanelIsReadFromThePagesLanguage()
     {

@@ -623,6 +623,8 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.Equal(("12", "[S] ADVANCED LV.7"), (sessions[1][3][2].GetString(), wins[sessions[1][4][0].GetInt32()][1].GetString()));
         Assert.Single(page.FindAll(".cm-hearth > [data-cm-session]"));
         Assert.Single(page.FindAll("[data-cm-pool] [data-cm-pattern=face]"));
+        page.HasWhatItsScriptLooksFor("[data-cm-one] [data-cm-stats] [data-cm-covers]", ".piu-facefield[data-cm-field]", ".cm-body[data-on=ranking] > [data-cm-part=ranking] [data-cm-board=Combined]", "[data-cm-part=latest] [data-cm-feed]",
+            "[data-cm-part=members]", "[data-cm-one] > [data-cm-aloud]");
     }
 
     [Theory]

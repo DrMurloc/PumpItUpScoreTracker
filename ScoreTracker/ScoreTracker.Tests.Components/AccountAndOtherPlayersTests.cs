@@ -313,7 +313,7 @@ public sealed class AccountAndOtherPlayersTests : AccountTestBase
         (ToolsIConnected, Tools, IShareWithAllTools) = (new[] { "PIU Tracker", "Rank Bot" }, new[] { "A", "B", "C", "D" }, true);
         var page = Open("/Account?open=visibility");
         Assert.Equal(new[] { "Public|Everyone, signed in or not.|Now", "Private|Only you, members of your communities, and players who have you as a rival.|" },
-            page.FindAll(".piu-card-choice").Select(card => $"{card.QuerySelector("b")!.TextContent}|{card.QuerySelector("p")!.TextContent}|{card.QuerySelector(".picture")?.TextContent}"));
+            page.FindAll(".ac-cards .piu-card-choice").Select(card => $"{card.QuerySelector("b")!.TextContent}|{card.QuerySelector("p")!.TextContent}|{card.QuerySelector(".picture")?.TextContent}"));
         Assert.Equal("Pick the other one to see what would change. Nothing changes until you say so.", page.Find(".ac-pane > .ac-note").TextContent);
         await Look(page, BorrowedEyes.You);
 

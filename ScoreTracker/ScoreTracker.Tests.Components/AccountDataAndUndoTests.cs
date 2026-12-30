@@ -196,7 +196,7 @@ public sealed class AccountDataAndUndoTests : AccountTestBase
         await Press(page, "Undo");
 
         Assert.Equal(("Undo an import", "Your scores, once it’s undone"), (page.Find("dialog .head h2").TextContent, Heading(page)));
-        Assert.StartsWith("PIUGAME, NIGHTJAR 22 Dec 2026 UTC · Phoenix 2", Flat(page.Find(".ac-ask h3")));
+        Assert.StartsWith("PIUGAME, NIGHTJAR 22 Dec 2026 UTC · Phoenix 2", Flat(page.Find("#account-setting[data-led] .ac-ask[data-from-the-top] h3[tabindex='-1']")));
         Assert.Equal("data", Assert.Single(page.FindAll(".ac-list [data-open]")).GetAttribute("data-row"));
         Assert.Contains("Address = /Account?open=undo, Row = data", Script.Invocations["show"][^1].Arguments[0]!.ToString());
         Assert.Empty(Undone);

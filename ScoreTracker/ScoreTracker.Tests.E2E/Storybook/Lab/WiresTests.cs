@@ -196,6 +196,33 @@ public sealed class WiresTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [Trait("Verifies", "TOOLDIR-018")]
+    [InlineData(Engine.Chrome)]
+    public async Task WithoutAConnectionASwitchThatIsPressedOrPulledStaysAsItIs(Engine engine)
+    {
+        const string all = "one, two, three, four, five, six";
+        await OpenWiresAsync(engine);
+        await using var finger = await FingerAsync(engine, phone: false);
+        await LoseTheLineAsync();
+
+        await PressSwitchAsync("three");
+        await Expect(Switch("three")).ToHaveAttributeAsync("aria-disabled", "true");
+        await finger.DownAsync(await AtAsync("two"));
+        await finger.MoveAsync(await AtAsync("five"));
+        await finger.UpAsync();
+        await ExpectSwitchedOnAsync(all);
+
+        await BringTheLineBackAsync();
+        await RedrawAsync();
+        await Expect(Box("heard")).ToHaveTextAsync("");
+        await ExpectSwitchedOnAsync(all);
+        await Expect(Switch("three")).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await PressSwitchAsync("three");
+        await Expect(Box("heard")).ToHaveTextAsync("three off");
+    }
+
+    [Theory]
     [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome)]
     public async Task TheClickAfterAPullReachesNothingAndTheNextOneDoes(Engine engine)

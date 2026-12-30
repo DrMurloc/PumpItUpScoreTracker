@@ -50,7 +50,7 @@ public sealed class Shelf : LabPart
 
         builder.AddContent(20, Draw.Part<Popover>(("Label", "Rest between charts"), ("OnOpened", Does(() => _filled++)), ("Opener", Opener("more", "More")),
             ("ChildContent", Draw.All(Draw.Box("p id=in-box", Draw.Words($"redraw {Redraws}")), Draw.Html("""<input aria-label="Rest" />""")))));
-        builder.AddContent(21, Draw.Part<Popover>(("Label", "Your peers"), ("Wide", true), ("Opener", Opener("wide", "Wide")), ("ChildContent", Draw.Words("94 of them."))));
+        builder.AddContent(21, Draw.Part<Popover>(("Label", "Your peers"), ("Wide", true), ("Opener", Opener("wide", "Wide")), ("ChildContent", Draw.All(Draw.Words("94 of them."), Press("board", "Their board", () => _loaded = true)))));
         builder.AddContent(22, Draw.Part<Menu>(("Label", "Your comment"), ("ChildContent", Draw.All(
             Row("Edit", ("OnClick", Does(() => _done++))), Row("Copy link", ("Copies", "https://example.com/odin")), Row("Report", ("Disabled", true), ("Why", "You did already")), Row("Delete", ("Tone", Tone.Danger), ("Opens", "words"))))));
         builder.AddContent(23, Draw.Part<Menu>(("Label", "Compete"), ("Opener", Opener("compete", "Compete")), ("ChildContent", Draw.All(Row("Rivals", ("Href", "/Lab/Plain?rivals")), Row("Weekly Charts", ("Href", "/Lab/Plain?weekly"))))));

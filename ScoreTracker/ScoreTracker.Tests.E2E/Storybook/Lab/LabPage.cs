@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
 using ScoreTracker.Storybook;
+using ScoreTracker.Tests.E2E.Storybook.Site;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -14,6 +15,11 @@ public sealed class LabPage : ComponentBase
                                        <script>Blazor.start({ circuit: { reconnectionOptions: { maxRetries: Number(new URLSearchParams(location.search).get('tries') ?? 200), retryIntervalMilliseconds: 150 } } });</script>
                                        </body></html>
                                        """;
+
+    private const string TheSitesOwnCard = """
+                                           <style>#components-reconnect-modal:is(:not([class]), [class=""], .components-reconnect-hide) { display: none } body > #components-reconnect-modal { position: fixed; bottom: 1rem; z-index: 9 }</style>
+                                           <div id="components-reconnect-modal"><p>Reconnecting…</p><button type="button" onclick="Blazor.reconnect()">Try again</button></div>
+                                           """;
 
     [Parameter]
     public string What { get; set; } = "";
@@ -67,10 +73,12 @@ public sealed class LabPage : ComponentBase
             "OpenBoards" => Draw.Part<OpenBoards>(),
             "LiveOpenBoards" => Draw.Live<OpenBoards>(),
             "Lights" => Draw.Part<Lights>(),
+            "Everybody" => Draw.Part<FaceField<FieldPlayer>>(("id", "faces"), ("Players", Enumerable.Range(1, 250).Select(at => new FieldPlayer(new PlayerCard($"Player{at:000}")) { Played = Light.Bright }).ToArray())),
             "LiveLights" => Draw.Live<Lights>(),
             "Towers" => Draw.Part<Towers>(),
             "TwentyFirst" => Draw.Part<Towers>(("OpensOn", 20)),
             "LiveTowers" => Draw.Live<Towers>(("IsLive", true)),
+            "LiveFirstImport" => Draw.Live<Towers>(("IsLive", true), ("AreAllAtOnce", true)),
             "TheMost" => Draw.Part<Towers>(("Sessions", SampleSessions.TheMost)),
             "AllAtOnce" => Draw.Part<Towers>(("Sessions", SampleSessions.AllAtOnce)),
             "Map" => Draw.Part<Maps>(),
@@ -88,9 +96,18 @@ public sealed class LabPage : ComponentBase
             "LiveFiltersS20" => Draw.Live<Filters>(("Starts", Filters.S20)),
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
+            "LiveAccount" => Draw.Live<Accounts>(),
+            "LiveTool" => Draw.Live<Tools>(),
+            "LiveReviews" => Draw.Live<Reviews>(),
+            "LiveDashboard" => Draw.All(Draw.Html("""<script src="js/dashboard-grid.js"></script>"""), Draw.Live<Dashboards>()),
+            "LiveDownload" => Draw.Live<Downloads>(),
+            "LiveCrew" => Draw.Live<Crews>(),
+            "LiveCrewMap" => Draw.Live<CrewMap>(),
+            "Nights" => Draw.Part<Nights>(),
+            "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));
+        builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" or "LiveTool" ? Draw.Part<ReconnectCard>() : Draw.Html(What == "LiveAccount" ? TheSitesOwnCard : """<div id="components-reconnect-modal"></div>"""));
         builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
     }
 }

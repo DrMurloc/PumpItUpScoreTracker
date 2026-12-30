@@ -222,13 +222,6 @@ public sealed class E2ESeedData
         return OwnerId;
     }
 
-    public async Task SetPublicAsync(Guid userId, bool isPublic, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.User.Where(u => u.Id == userId)
-            .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsPublic, isPublic), cancellationToken);
-    }
-
     public async Task SeedToggleAsync(string toggle, string state, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
@@ -296,13 +289,6 @@ public sealed class E2ESeedData
     }
 
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
-
-    public async Task ForgetSeenAnnouncementsAsync(Guid userId, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[UserSettings] SET [UiSettings] = {"{}"} WHERE [UserId] = {userId}", cancellationToken);
-    }
 
     public async Task SeedCultureAsync(Guid userId, string culture, CancellationToken cancellationToken = default)
     {
@@ -391,13 +377,6 @@ public sealed class E2ESeedData
                 cancellationToken);
 
         return community;
-    }
-
-    public async Task SeedRoleAsync(string community, Guid player, string role, CommunityPermission permissions = CommunityPermission.None)
-    {
-        await using var context = await _factory.CreateDbContextAsync();
-        await context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE [scores].[CommunityMembership] SET [Role] = {role}, [Permissions] = {(int)permissions} WHERE [UserId] = {player} AND [CommunityId] = (SELECT [Id] FROM [scores].[Community] WHERE [Name] = {community})");
     }
 
     public Task SeedPlaceAsync(string name, IEnumerable<Guid> members, CancellationToken cancellationToken = default)

@@ -40,6 +40,13 @@ public sealed class MixThemesTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-003")]
+    public void AMixsClassOnThePageIsNamedAsTheScriptOfTheAccountPageNamesIt()
+    {
+        Assert.All(MixThemes.ThemedMixes, mix => Assert.Equal($"theme-{Palettes.SlugFor(mix)}", MixThemes.CssClassFor(mix)));
+    }
+
+    [Fact]
     [Trait("Verifies", "THEME-016")]
     public void EverySkillFamilyHasAColorInTheLibrary()
     {
