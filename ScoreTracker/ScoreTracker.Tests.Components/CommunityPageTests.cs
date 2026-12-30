@@ -625,6 +625,7 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         Assert.Single(page.FindAll("[data-cm-pool] [data-cm-pattern=face]"));
         page.HasWhatItsScriptLooksFor("[data-cm-one] [data-cm-stats] [data-cm-covers]", ".piu-facefield[data-cm-field]", ".cm-body[data-on=ranking] > [data-cm-part=ranking] [data-cm-board=Combined]", "[data-cm-part=latest] [data-cm-feed]",
             "[data-cm-part=members]", "[data-cm-one] > [data-cm-aloud]");
+        Assert.Contains("./js/community-page.js", JSInterop.Invocations["import"].Select(script => script.Arguments[0]));
     }
 
     [Theory]

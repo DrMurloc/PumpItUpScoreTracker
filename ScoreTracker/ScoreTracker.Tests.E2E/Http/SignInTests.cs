@@ -1,5 +1,11 @@
 using System.Net;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
 using ScoreTracker.Tests.E2E.Support;
+using ScoreTracker.Web.Accessors;
 
 namespace ScoreTracker.Tests.E2E.Http;
 
@@ -61,6 +67,43 @@ public sealed class SignInTests(E2EAppFixture fixture) : IAsyncLifetime
         using var answer = await _visitor.GetAsync("/Player/Me/Sessions");
 
         Assert.Equal((HttpStatusCode.Redirect, $"/Player/{player}/Sessions"), (answer.StatusCode, answer.Headers.Location?.OriginalString));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SIGNIN-012")]
+    public async Task ASignInIsMadeAgainFromTheAccountAsItStandsAndTheNextPageCarriesIt()
+    {
+        var player = await fixture.Seed.SeedUserAsync("PLAYERONE");
+        await _visitor.SignInAsync(player);
+        await using (var context = await fixture.DbContextFactory.CreateDbContextAsync())
+            await context.User.Where(user => user.Id == player).ExecuteUpdateAsync(change => change.SetProperty(user => user.Name, "LAPWING").SetProperty(user => user.IsPublic, false));
+        Assert.DoesNotContain("LAPWING", await _visitor.ReadAsync("/About"));
+
+        using var answer = await _visitor.GetAsync("/Logout/Refresh");
+
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.Equal(("LAPWING", false), CarriedBy(answer));
+        var next = await _visitor.ReadAsync("/About");
+        Assert.Contains("LAPWING", next);
+        Assert.DoesNotContain("PLAYERONE", next);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SIGNIN-012")]
+    public async Task WhoIsNotSignedInHasNoSignInToMakeAgain()
+    {
+        using var answer = await _visitor.GetAsync("/Logout/Refresh");
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+        Assert.Contains("\"viewer\":null", await _visitor.ReadAsync("/Titles"));
+    }
+
+    private (string Name, bool IsPublic) CarriedBy(HttpResponseMessage answer)
+    {
+        var signIn = fixture.Site.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get("DefaultAuthentication");
+        var cookie = SetCookieHeaderValue.ParseList(answer.Headers.GetValues("Set-Cookie").ToList()).Last(each => each.Name == signIn.Cookie.Name && each.Value.Length > 0);
+        var carried = signIn.TicketDataFormat.Unprotect($"{cookie.Value}")!.Principal.GetUser();
+        return ($"{carried.Name}", carried.IsPublic);
     }
 
     private async Task<string?> SignInWithPiugameAsync(HttpClient visitor, string returnUrl)

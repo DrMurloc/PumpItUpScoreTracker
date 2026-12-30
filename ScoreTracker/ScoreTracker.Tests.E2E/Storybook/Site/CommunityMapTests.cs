@@ -231,7 +231,6 @@ public sealed class CommunityMapTests(StorybookFixture storybook) : SiteTest(sto
     [Theory]
     [Trait("Verifies", "CMAP-008")]
     [Trait("Verifies", "CMAP-015")]
-    [Trait("Verifies", "CMAP-017")]
     [InlineData(Engine.Chrome)]
     public async Task NewNumbersSendTheLightToTheirPlaceAndThePageBackToNow(Engine engine)
     {
@@ -247,6 +246,24 @@ public sealed class CommunityMapTests(StorybookFixture storybook) : SiteTest(sto
         await Expect(Card.Locator("h2")).ToHaveTextAsync("Peru");
         await Expect(Covers).ToHaveTextAsync("Latin America, last 7 days");
         await IsAt("LiveCrewMap?place=Latin+America");
+    }
+
+    [Theory]
+    [Trait("Verifies", "CMAP-017")]
+    [InlineData(Engine.Chrome)]
+    public async Task APickedHomeHasTheReadersLightOnInItNow(Engine engine)
+    {
+        await OpenAsync(engine, isCalm: false);
+        await PickADayAsync(3);
+        await Expect(Covers).Not.ToHaveTextAsync("Last 7 days");
+
+        await PressAsync("lives-in-oregon");
+
+        await Expect(Level).ToHaveAttributeAsync("data-level", Places.UnitedStates);
+        await Expect(Of("Oregon")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(Card.Locator("h2")).ToHaveTextAsync("Oregon");
+        await Expect(Covers).ToHaveTextAsync("United States, last 7 days");
+        await IsAt("LiveCrewMap?place=United+States+of+America");
     }
 
     [Theory]

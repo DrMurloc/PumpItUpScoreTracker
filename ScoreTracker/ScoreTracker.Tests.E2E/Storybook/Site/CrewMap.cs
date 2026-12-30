@@ -22,6 +22,7 @@ public sealed class CrewMap : SitePart
     private MapTurn _turn = new(0, null);
     private string _words = "";
     private string? _inside;
+    private string? _home;
     private bool _hasScript;
     private bool _asksForTheState;
 
@@ -50,13 +51,13 @@ public sealed class CrewMap : SitePart
     {
         builder.AddContent(0, All(HidesAsTheSiteDoes, Draw.Part<MapStyles>()));
         if (_answers is not { } answers || !_hasScript) return;
-        builder.AddContent(1, Draw.Box("div style=height:4rem;overflow:hidden", All(Drawn, Press("Turn to Peru", () => TurnTo("Peru"), ("id", "peru")), Press("Make one", () => { }, ("Opens", "make"), ("id", "open-make")), Press("Set your home", () => _asksForTheState = false, ("Opens", "home"), ("id", "open-home")))));
+        builder.AddContent(1, Draw.Box("div style=height:4rem;overflow:hidden", All(Drawn, Press("Turn to Peru", () => TurnTo("Peru"), ("id", "peru")), Press("Live in Oregon", () => LiveIn("Oregon"), ("id", "lives-in-oregon")), Press("Make one", () => { }, ("Opens", "make"), ("id", "open-make")), Press("Set your home", () => _asksForTheState = false, ("Opens", "home"), ("id", "open-home")))));
         builder.AddContent(2, Element("div", All(
             Draw.Html("<p data-cm-lede></p>"),
             Draw.Part<StatPicks<string>>(("Label", "What lights the map"), ("Items", answers.Stats.Select(stat => new Choice<string>(stat.ToString(), "")).ToArray()), ("Value", nameof(ActivityStat.Played)), ("data-cm-stats", ""),
                 ("Covers", Draw.Html("<span data-cm-covers></span>")), ("End", All(answers.OnTheMap.Where(group => group.Inside.Count > 0).Prepend(answers.World).Select(group => Element("a", Draw.Words(group.Name), null, ("href", $"/Lab/Rows?{group.Key}"), ("data-cm-rank", group.Key))).ToArray()))),
             Draw.Box("div class=cm-world", Draw.Part<LightMap>(("Label", "Where people play"), ("Places", answers.OnTheMap.Select(OnTheMap).ToArray()), ("World", AtTheFoot(answers.World)), ("Communities", answers.Communities.Select(AtTheFoot).ToArray()),
-                ("Legend", new LightLegend("today", "last 7 days", "before")), ("Inside", _inside), ("data-cm-map", ""))),
+                ("Legend", new LightLegend("today", "last 7 days", "before")), ("Inside", _inside), ("You", _home), ("data-cm-map", ""))),
             Draw.Box("div class=cm-now data-cm-now", All([
                 .. answers.Groups.Where(group => group.Kind == GroupKind.World || group.Counted.Players > 0).Select(group => Draw.Part<GroupCard>(("Group", group), ("Answers", answers), ("Ranking", $"/Lab/Rows?{group.Key}"))),
                 Draw.Part<LatestRow>(("Lines", _numbers.Lines), ("Mix", MixEnum.Phoenix2), ("Charts", answers.Charts))
@@ -70,7 +71,13 @@ public sealed class CrewMap : SitePart
             Press("Not now", () => TurnTo("Oregon"), ("ClosesDialog", true), ("id", "not-now"))))));
     }
 
-    private void TurnTo(string place)
+    private void LiveIn(string place)
+    {
+        _home = place;
+        TurnTo(null);
+    }
+
+    private void TurnTo(string? place)
     {
         _turn = new MapTurn(_turn.Number + 1, place);
         _numbers = MapNumbers.Of(_answers!, _turn, SampleCrews.Now);

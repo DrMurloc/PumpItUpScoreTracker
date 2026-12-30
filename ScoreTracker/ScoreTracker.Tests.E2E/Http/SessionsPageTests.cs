@@ -52,7 +52,7 @@ public sealed class SessionsPageTests(E2EAppFixture fixture) : IAsyncLifetime
         var asked = await fixture.Statements.During(async () => answer = await reader.GetAsync(Address));
 
         var page = WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync());
-        Assert.All(["Session 5, ", "Song 4 0"], words => Assert.Contains(words, page));
+        Assert.All(["Session 5, ", "Song 4 0", "src=\"js/sessions."], part => Assert.Contains(part, page));
         Assert.Equal(["noindex"], answer.Headers.GetValues("X-Robots-Tag"));
         Assert.True(asked.Count is > 0 and <= MostQuestions, string.Join(Environment.NewLine, asked));
     }
