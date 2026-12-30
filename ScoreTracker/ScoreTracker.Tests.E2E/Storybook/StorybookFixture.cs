@@ -53,7 +53,7 @@ public sealed class StorybookFixture : IAsyncLifetime
         {
             if (IsOutside(request.Url) && !MadeUpInternet.Answers(request.Url, request.ResourceType)) asksTheInternet(request.Url);
         };
-        if (RunningStorybook.HasTooFewLinesForTheInternet(engine)) await page.RouteAsync(IsOutside, MadeUpInternet.AnswerAsync);
+        if (RunningStorybook.HasTooFewLinesForTheInternet(engine)) await page.Context.RouteAsync(IsOutside, MadeUpInternet.AnswerAsync);
         return page;
 
         async Task<IPage> NewPageAsync()

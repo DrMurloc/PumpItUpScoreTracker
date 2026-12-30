@@ -86,10 +86,15 @@ what it added and what is next only what the page hands it. A broken run MUST NO
 
 ### Requirement: CHARTKIT-006 A comment is never lost
 A comment MUST keep its words when it can't be sent, when the reader cancels a question and when the rules open first.
-One that is too long MUST be kept whole and say by how much, and MUST NOT be sent until it fits. Who will read it MUST
-be said beside the box.
+One that is too long MUST be kept whole and say by how much, and MUST NOT be sent until it fits. Once it's sent, the box
+MUST be empty and stay empty. Who will read it MUST be said beside the box.
 
 #### Scenario: it doesn't send
 - **GIVEN** PlayerThree has written a comment of 400 letters
 - **WHEN** they press Comment and it fails
 - **THEN** the words are still in the box, with the reason under them
+
+#### Scenario: it's sent
+- **GIVEN** PlayerThree has pressed Comment and then somewhere else on the page
+- **WHEN** the comment is saved
+- **THEN** it stands among the others, and the box is empty
