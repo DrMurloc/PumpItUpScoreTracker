@@ -141,7 +141,7 @@ else
         </div>
     </div>
 
-    <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="_mix"/>
+    <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="_mix" Week="_board.Charts.Select(summary => summary.ChartId).ToArray()"/>
 }
 
 @inject IMediator Mediator

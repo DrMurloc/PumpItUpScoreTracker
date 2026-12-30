@@ -3,7 +3,7 @@
 @if (_story is { } story)
 {
     <Dialog @key="_opened" Id="@Sheet" Title="@_words.TitleOf(story)" AtSide="true" Open="_isOpen" OpenChanged="isOpen => _isOpen = isOpen" data-sn-story>
-        <CascadingValue Value="new StoryAround(Later, Colors, EventCallback.Factory.Create<Chart>(this, OpenChart), EventCallback.Factory.Create<SkylineSession>(this, ShowAsync))">
+        <CascadingValue Value="new StoryAround(Later, Colors, EventCallback.Factory.Create<ChartOfAStory>(this, OpenChart), EventCallback.Factory.Create<SkylineSession>(this, ShowAsync))">
             <div class="sn-story">
                 @switch (story)
                 {
@@ -48,10 +48,10 @@
         StateHasChanged();
     }
 
-    private void OpenChart(Chart chart)
+    private void OpenChart(ChartOfAStory opened)
     {
         (_isOpen, _waitsForAChart) = (false, true);
-        _dialogs!.OpenChart(chart);
+        _dialogs!.OpenChart(opened.Chart, opened.Among);
     }
 
     private void ComeBack()

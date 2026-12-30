@@ -40,7 +40,7 @@
     private RenderFragment Plays => @<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0" aria-label="@Title">
         @foreach (var (row, at) in Rows.Select((row, at) => (row, at)))
         {
-            <ChartRow @key="at" Item="@(new ChartItem(row.Play.Chart, Mix) { ShowScore = false, Note = row.Note })" OnOpen="Around.OnChart">
+            <ChartRow @key="at" Item="@(new ChartItem(row.Play.Chart, Mix) { ShowScore = false, Note = row.Note })" OnOpen="chart => Around.OnChart.InvokeAsync(new ChartOfAStory(chart, Rows.Select(other => other.Play)))">
                 <End>
                     @if (row.Gain is { } gain)
                     {

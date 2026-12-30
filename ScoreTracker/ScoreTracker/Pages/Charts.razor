@@ -216,7 +216,8 @@ else
     <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_mix"
                         IsToDo="_todoCharts.Contains(_detailsChart.Id)"
                         OnToDo="ToggleToDo"
-                        OfficialPlace="_detailsPlace" OfficialFolderPlace="_detailsFolderPlace"></ChartDetailsDialog>
+                        OfficialPlace="_detailsPlace" OfficialFolderPlace="_detailsFolderPlace"
+                        List="() => _results.Select(InList)" OnScored="PutIn" OnListed="PutOnList"></ChartDetailsDialog>
 }
 
 <MudLayout>
@@ -1221,6 +1222,34 @@ else
         _detailsFolderPlace = await OfficialFolderPlace(result);
     }
 
+    private ChartInList InList(ChartSearchResult result) => new(result.Chart)
+    {
+        OfficialPlaces = async () => new OfficialPlaces(OfficialPlace(result), await OfficialFolderPlace(result))
+    };
+
+    private void PutIn(ChartScored scored)
+    {
+        PutIn(scored.Chart, scored.Best switch
+        {
+            { InLetters: { } letters } => new ChartSearchMyState(null, null, null, letters.LetterGrade, letters.Score, letters.IsBroken, !letters.IsBroken, letters.RecordedOn),
+            { InPoints: { } points } => new ChartSearchMyState(points.Score, points.Score?.LetterGradeFor(_mix), points.Plate, null, null, points.IsBroken, !points.IsBroken, points.RecordedDate),
+            _ => null
+        });
+    }
+
+    private void PutIn(Guid chart, ChartSearchMyState? my)
+    {
+        _results = _results
+            .Select(r => r.Chart.Id == chart ? r with { My = my } : r)
+            .ToList();
+    }
+
+    private void PutOnList(ChartListed listed)
+    {
+        listed.PutOn(ChartListType.ToDo, _todoCharts);
+        listed.PutOn(ChartListType.Favorite, _favoriteCharts);
+    }
+
     private async Task ApplyChange(bool resetPage = true)
     {
         if (resetPage) _pageNumber = 1;
@@ -2068,9 +2097,7 @@ else
             result.PhoenixScore == null ? null : (int)result.PhoenixScore.Value,
             result.PhoenixGrade, result.Plate, result.LegacyGrade, result.LegacyScore, result.IsBroken,
             !result.IsBroken, Clock.Now);
-        _results = _results
-            .Select(r => r.Chart.Id == target.Chart.Id ? r with { My = my } : r)
-            .ToList();
+        PutIn(target.Chart.Id, my);
         Snackbar.Add(L["Recorded {0}", $"{target.Chart.Song.Name} {target.Chart.DifficultyDisplay}"].Value,
             Severity.Success);
     }

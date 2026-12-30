@@ -171,7 +171,7 @@ else
                 <div class="olb-pop-trio">
                     @foreach (var (record, chart) in _known.Take(3))
                     {
-                        <div class="olb-pop-card" role="button" tabindex="0" @onclick="() => OpenDetails(chart)">
+                        <div class="olb-pop-card" role="button" tabindex="0" @onclick="() => OpenDetails(chart, _known.Take(3))">
                             <div class="olb-pop-jacket" style="background-image:url('@chart.Song.ImagePath')">
                                 <span class="olb-pop-bubble"><DifficultyBubble Chart="chart" Small="true"/></span>
                             </div>
@@ -191,7 +191,7 @@ else
                 <div class="olb-pop-trio">
                     @foreach (var (record, chart) in _known.TakeLast(3))
                     {
-                        <div class="olb-pop-card" role="button" tabindex="0" @onclick="() => OpenDetails(chart)">
+                        <div class="olb-pop-card" role="button" tabindex="0" @onclick="() => OpenDetails(chart, _known.TakeLast(3))">
                             <div class="olb-pop-jacket" style="background-image:url('@chart.Song.ImagePath')">
                                 <span class="olb-pop-bubble"><DifficultyBubble Chart="chart" Small="true"/></span>
                             </div>
@@ -216,7 +216,7 @@ else
                     @foreach (var (record, chart) in _movers)
                     {
                         <button type="button" class="olb-pop-mover" title="@L["Chart Details"]"
-                                @onclick="() => OpenDetails(chart)">
+                                @onclick="() => OpenDetails(chart, _movers)">
                             <DifficultyBubble Chart="chart" Small="true"/>
                             <b>@chart.Song.Name</b>
                             @if (record.PreviousPlace == null)
@@ -336,7 +336,7 @@ else
                     </MudTd>
                     <MudTd>
                         <MudLink title="@L["Chart Details"]" Class="olb-chartlink" Style="cursor:pointer"
-                                 Underline="Underline.None" OnClick="() => OpenDetails(context.Chart)">
+                                 Underline="Underline.None" OnClick="() => OpenDetails(context.Chart, Shown)">
                             <DifficultyBubble Chart="context.Chart" Small="true"/>
                             <SongImage Song="context.Chart.Song" Small="true"/>
                             <MudText Typo="Typo.body1" Class="olb-song-text"><b>@context.Chart.Song.Name</b></MudText>
@@ -363,7 +363,7 @@ else
                         <MudTooltip Text="@L["Chart Details"]">
                             <MudIconButton Icon="@Icons.Material.Filled.Info" Size="Size.Small"
                                            aria-label="@L["Chart Details"]"
-                                           OnClick="() => OpenDetails(context.Chart)"/>
+                                           OnClick="() => OpenDetails(context.Chart, Shown)"/>
                         </MudTooltip>
                     </MudTd>
                 </RowTemplate>
@@ -376,7 +376,7 @@ else
 }
 
 <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="Mix"
-                    BoardSupplemented="Supplemented"></ChartDetailsDialog>
+                    BoardSupplemented="Supplemented" List="() => _among.Select(each => new ChartInList(each.Chart))"></ChartDetailsDialog>
 
 @code {
     [Parameter] public MixEnum Mix { get; set; }
@@ -389,6 +389,7 @@ else
     private int? _folderLevel;
     private bool _detailsOpen;
     private Chart? _detailsChart;
+    private IEnumerable<(OfficialPopularityRecord Rec, Chart Chart)> _among = [];
     private IReadOnlyList<OfficialPopularityRecord> _popularity = Array.Empty<OfficialPopularityRecord>();
     private (OfficialPopularityRecord Rec, Chart Chart)[] _known =
         Array.Empty<(OfficialPopularityRecord, Chart)>();
@@ -410,6 +411,8 @@ else
             ? _popularity
             : _popularity.Where(r => Charts.TryGetValue(r.ChartId, out var c) &&
                                      c.Type.Category() == _folder && (int)c.Level == _folderLevel.Value);
+
+    private IEnumerable<(OfficialPopularityRecord Rec, Chart Chart)> Shown => VisibleRows.Select(row => (row.Rec, row.Chart));
 
     private IEnumerable<Row> VisibleRows =>
         Visible.Where(r => Charts.ContainsKey(r.ChartId)).Select(r => new Row(r, Charts[r.ChartId]));
@@ -516,9 +519,10 @@ else
             .ToArray();
     }
 
-    private void OpenDetails(Chart chart)
+    private void OpenDetails(Chart chart, IEnumerable<(OfficialPopularityRecord Rec, Chart Chart)> among)
     {
         _detailsChart = chart;
+        _among = among;
         _detailsOpen = true;
     }
 

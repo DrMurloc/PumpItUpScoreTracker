@@ -32,15 +32,16 @@
                                 Page="ctx.Page" Charts="ctx.Charts"></PumbilityBreakdown>
         </section>
 
-        <PumbilityPoolSection Page="ctx.Page" Charts="ctx.Charts"
+        <PumbilityPoolSection @ref="_pool" Page="ctx.Page" Charts="ctx.Charts"
                               ToDos="_todos" OnToDo="ToggleToDo" OnOpen="ShowChartDetails"
                               OnOpenBoard="@(r => OpenBoard(r, ctx.Charts))"></PumbilityPoolSection>
 
-        <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="ctx.Mix"
+        <ChartDetailsDialog @bind-Visible="_detailsOpen" @bind-Visible:after="() => ComeBackAsync(ctx)" Chart="_detailsChart" Mix="ctx.Mix"
                             BoardScope="@(_detailsBoardScope ?? ChartLeaderboardScopes.LeaderboardScope.World)"
                             BoardCommunity="_detailsBoardCommunity" InitialTab="_detailsTab"
                             IsToDo="_detailsChart != null && _todos.Contains(_detailsChart.Id)"
-                            OnToDo="ToggleToDo"></ChartDetailsDialog>
+                            OnToDo="ToggleToDo" List="() => _pool!.InView()" OnScored="scored => PutInAsync(scored, ctx)"
+                            OnListed="listed => listed.PutOn(ChartListType.ToDo, _todos)"></ChartDetailsDialog>
     </Body>
 </PumbilitySectionFrame>
 
@@ -54,6 +55,24 @@
         foreach (var saved in (await Mediator.Send(new GetSavedChartsQuery()))
                  .Where(c => c.ListType == ChartListType.ToDo))
             _todos.Add(saved.ChartId);
+    }
+
+    private PumbilityPoolSection? _pool;
+    private bool _hasNewScores;
+
+    private Task PutInAsync(ChartScored scored, PumbilitySectionFrame.SectionContext section)
+    {
+        section.PutIn(scored);
+        _pool?.PutIn(scored);
+        _hasNewScores = true;
+        return ComeBackAsync(section);
+    }
+
+    private async Task ComeBackAsync(PumbilitySectionFrame.SectionContext section)
+    {
+        if (_detailsOpen || !_hasNewScores) return;
+        _hasNewScores = false;
+        await section.ReadAgain();
     }
 
     private void ShowChartDetails(Chart chart)

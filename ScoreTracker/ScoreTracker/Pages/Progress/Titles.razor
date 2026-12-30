@@ -158,7 +158,7 @@ else
                        TrackedPlayers="_trackedPlayers" OnClosed="Deselect"
                        Chart="ChartFor(_selected)" Best="BestFor(_selected)" OnOpenChart="OpenChart"></TitleDetailDrawer>
 
-    <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
+    <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix" List="InTheLadder" OnScored="PutIn"></ChartDetailsDialog>
 }
 
 @inject IMediator Mediator
@@ -324,6 +324,15 @@ else
         return label.Length > suffix.Length && label.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
             ? label[..^suffix.Length]
             : label;
+    }
+
+    private IEnumerable<ChartInList> InTheLadder() =>
+        (_sections.SelectMany(s => s.Rails).FirstOrDefault(r => _selected != null && r.Rungs.Contains(_selected))?.Rungs ?? [])
+        .Select(ChartFor).OfType<Chart>().Select(chart => new ChartInList(chart));
+
+    private void PutIn(ChartScored scored)
+    {
+        if (scored.Best.InPoints is { } best) _bestByChart = new Dictionary<Guid, RecordedPhoenixScore>(_bestByChart) { [scored.Chart] = best };
     }
 
     private void OpenChart(Chart chart)

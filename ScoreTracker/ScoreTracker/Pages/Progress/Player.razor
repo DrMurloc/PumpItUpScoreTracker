@@ -135,8 +135,8 @@ else if (_profile != null)
 
     @if (Features.IsOn(FeatureToggle.Leaderboards) && _standings?.InNumbers is { } inNumbers)
     {
-        <PlayerNumbersCard InNumbers="inNumbers" Mix="_currentMix" UserId="UserIdParam" IsYou="_profile.Visibility.IsYou"
-                           Charts="_charts" OnOpenChart="OpenChart"></PlayerNumbersCard>
+        <PlayerNumbersCard @ref="_numbers" InNumbers="inNumbers" Mix="_currentMix" UserId="UserIdParam" IsYou="_profile.Visibility.IsYou"
+                           Charts="_charts" OnOpenChart="chart => OpenChart(chart, () => _numbers!.InView())"></PlayerNumbersCard>
     }
 
     <MudPaper Class="pa-4 mb-4">
@@ -150,15 +150,16 @@ else if (_profile != null)
     @if (ShowsHeadToHead)
     {
         <MudPaper Class="pa-4 mb-4" data-testid="head-to-head">
-            <HeadToHead Record="_headToHead" Charts="_charts" YourAvatar="@MyAvatar" Mix="_currentMix"
+            <HeadToHead @ref="_compared" JustScored="_justScored" Record="_headToHead" Charts="_charts" YourAvatar="@MyAvatar" Mix="_currentMix"
                         Folder="_compareFolder" FolderLevel="_compareLevel"
-                        FolderChanged="OnFolderChanged" OnOpenChart="OpenChart"></HeadToHead>
+                        FolderChanged="OnFolderChanged" OnOpenChart="chart => OpenChart(chart, () => _compared!.InView())"></HeadToHead>
         </MudPaper>
     }
 
     @if (ShowsHeadToHead || _standings?.InNumbers != null)
     {
-        <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
+        <ChartDetailsDialog @bind-Visible="_detailsOpen" @bind-Visible:after="ComeBackAsync" Chart="_detailsChart" Mix="_currentMix"
+                            List="_detailsList" OnScored="PutInAsync"></ChartDetailsDialog>
     }
 
     @if (_profile.Visibility.IsPublic || _profile.Visibility.IsYou)
@@ -304,9 +305,37 @@ else if (_profile != null)
             _compareLevel == null ? null : DifficultyLevel.From(_compareLevel.Value)));
     }
 
-    private void OpenChart(Chart chart)
+    private HeadToHead? _compared;
+    private PlayerNumbersCard? _numbers;
+    private Func<IEnumerable<ChartInList>>? _detailsList;
+    private IReadOnlyDictionary<Guid, RivalHeadToHeadRow> _justScored = new Dictionary<Guid, RivalHeadToHeadRow>();
+
+    private void OpenChart(Chart chart, Func<IEnumerable<ChartInList>> list)
     {
         _detailsChart = chart;
+        _detailsList = list;
         _detailsOpen = true;
+    }
+
+    private Task PutInAsync(ChartScored scored)
+    {
+        if (_headToHead?.Rows.FirstOrDefault(row => row.ChartId == scored.Chart) is not { } compared) return Task.CompletedTask;
+        _justScored = new Dictionary<Guid, RivalHeadToHeadRow>(_justScored)
+        {
+            [scored.Chart] = scored.Best switch
+            {
+                { InLetters: { } letters } => compared with { YourLegacyGrade = letters.LetterGrade, YourIsBroken = letters.IsBroken },
+                { InPoints: { } points } => compared with { YourScore = points.Score, YourPlate = points.Plate, YourIsBroken = points.IsBroken },
+                _ => compared
+            }
+        };
+        return ComeBackAsync();
+    }
+
+    private async Task ComeBackAsync()
+    {
+        if (_detailsOpen || _justScored.Count == 0) return;
+        await LoadHeadToHead();
+        _justScored = new Dictionary<Guid, RivalHeadToHeadRow>();
     }
 }

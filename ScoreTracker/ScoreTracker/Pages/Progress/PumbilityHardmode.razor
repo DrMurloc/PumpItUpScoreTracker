@@ -59,17 +59,18 @@
                 <p class="pmb-block-lede">
                     @L["The charts your Hardmode number is the sum of, banded by what each is worth to you."]
                 </p>
-                <HardmodePoolList Mix="ctx.Mix" Charts="ctx.Charts" Pool="_page.Pool"
-                                  Pool_="ctx.Pool" OnOpen="OpenChart"></HardmodePoolList>
+                <HardmodePoolList @ref="_poolList" Mix="ctx.Mix" Charts="ctx.Charts" Pool="_page.Pool"
+                                  Pool_="ctx.Pool" OnOpen="chart => OpenChart(chart, () => _poolList!.InView())"></HardmodePoolList>
             </section>
 
-            <HardmodeQualifyingSection Mix="ctx.Mix" Charts="ctx.Charts" Pool="_page.Pool"
+            <HardmodeQualifyingSection @ref="_qualifying" FirstScores="_firstScores" Mix="ctx.Mix" Charts="ctx.Charts" Pool="_page.Pool"
                                        ScoredOutsidePool="_page.ScoredOutsidePool"
                                        QualifyingCount="_page.QualifyingCharts"
-                                       OnOpen="OpenChart"></HardmodeQualifyingSection>
+                                       OnOpen="chart => OpenChart(chart, () => _qualifying!.InView())"></HardmodeQualifyingSection>
         }
 
-        <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_selected" Mix="ctx.Mix"></ChartDetailsDialog>
+        <ChartDetailsDialog @bind-Visible="_detailsOpen" @bind-Visible:after="ComeBackAsync" Chart="_selected" Mix="ctx.Mix"
+                            List="_list" OnScored="PutInAsync"></ChartDetailsDialog>
     </Body>
 </PumbilitySectionFrame>
 
@@ -106,6 +107,7 @@
     {
         if (!CurrentUser.IsLoggedIn) return;
         _page = await Mediator.Send(new GetHardmodePageQuery(CurrentUser.User.Id, _mix, _pool));
+        _firstScores = new Dictionary<Guid, PoolEntry>();
         StateHasChanged();
     }
 
@@ -120,10 +122,38 @@
         return _page?.Rails.Where(r => r.Pool == ladder).ToArray() ?? Array.Empty<TitleRail>();
     }
 
-    private void OpenChart(Chart chart)
+    private HardmodePoolList? _poolList;
+    private HardmodeQualifyingSection? _qualifying;
+    private Func<IEnumerable<ChartInList>>? _list;
+    private IReadOnlyDictionary<Guid, PoolEntry> _firstScores = new Dictionary<Guid, PoolEntry>();
+    private bool _hasNewScores;
+
+    private void OpenChart(Chart chart, Func<IEnumerable<ChartInList>> list)
     {
         _selected = chart;
+        _list = list;
         _detailsOpen = true;
+    }
+
+    private Task PutInAsync(ChartScored scored)
+    {
+        if (scored.Best.InPoints is { Score: { } score } best)
+        {
+            _page = _page?.With(best);
+            _firstScores = new Dictionary<Guid, PoolEntry>(_firstScores) { [scored.Chart] = new(0, scored.Chart, score, best.Plate, best.IsBroken, best.RecordedDate, 0) };
+        }
+
+        _poolList?.PutIn(scored);
+        _qualifying?.PutIn(scored);
+        _hasNewScores = true;
+        return ComeBackAsync();
+    }
+
+    private async Task ComeBackAsync()
+    {
+        if (_detailsOpen || !_hasNewScores) return;
+        _hasNewScores = false;
+        await Load();
     }
 
 }

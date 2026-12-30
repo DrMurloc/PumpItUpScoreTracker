@@ -61,7 +61,8 @@
 </div>
 
 <ChartDetailsDialog @bind-Visible="_open" Chart="_chart" Mix="Mix"
-                    InitialTab="ChartDetailsDialog.DetailsTab.Stats"></ChartDetailsDialog>
+                    InitialTab="ChartDetailsDialog.DetailsTab.Stats"
+                    List="() => Songs.SelectMany(song => song.Charts).Concat(LooseCharts).Select(chart => new ChartInList(chart))"></ChartDetailsDialog>
 
 @code {
     [Parameter] [EditorRequired] public IReadOnlyList<MixDiffSongRecord> Songs { get; set; } = Array.Empty<MixDiffSongRecord>();

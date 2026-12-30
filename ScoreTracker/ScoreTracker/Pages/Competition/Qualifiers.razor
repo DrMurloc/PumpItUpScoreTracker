@@ -195,7 +195,7 @@ else
             <MudText Typo="Typo.caption">@L["Best Of Count", _board.Configuration.PlayCount, _board.Configuration.Charts.Count]</MudText>
         </MudStack>
         <div class="qual-pool @(_board.Configuration.Charts.Count > 6 ? "qual-pool-many" : "")">
-            @foreach (var chart in _board.Configuration.Charts.OrderBy(c => c.Level).ThenBy(c => c.Type))
+            @foreach (var chart in InOrder)
             {
                 var state = StateFor(chart.Id);
                 <button type="button" class="qual-card qual-card-@state.Slug"
@@ -252,7 +252,7 @@ else
     </MudStack>
 }
 
-<ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" AutoPlay="true"
+<ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" AutoPlay="true" List="() => InOrder.Select(chart => new ChartInList(chart))"
                     Mix="_board?.Configuration.Mix ?? MixEnum.Phoenix"></ChartDetailsDialog>
 
 <QualifierSubmitDialog @bind-Visible="_submitOpen" Chart="_submitChart" TournamentId="TournamentId"
@@ -263,7 +263,7 @@ else
     <DialogContent>
         <MudText Typo="Typo.subtitle1">@L["Which Chart Did You Play"]</MudText>
         <MudList T="string">
-            @foreach (var chart in _board?.Configuration.Charts.OrderBy(c => c.Level).ThenBy(c => c.Type) ?? Enumerable.Empty<Chart>())
+            @foreach (var chart in InOrder)
             {
                 <MudListItem T="string" OnClick="() => OpenSubmit(chart)">
                     <span class="qual-pick">
@@ -287,6 +287,8 @@ else
     private QualifierBoard? _board;
     private TournamentRole? _myRole;
     private Chart? _detailsChart;
+
+    private IEnumerable<Chart> InOrder => _board?.Configuration.Charts.OrderBy(c => c.Level).ThenBy(c => c.Type) ?? Enumerable.Empty<Chart>();
     private bool _detailsOpen;
     private Chart? _submitChart;
     private bool _submitOpen;

@@ -124,7 +124,7 @@
                     Loading="_monthlyLoading" Subtitle="@_monthlySubtitle"
                     CommunityUserIds="_communityIds" RivalUserIds="_rivalIds" TypeChanged="LoadMonthly"/>
 
-<ChartDetailsDialog @bind-Visible="_chartOpen" Chart="_detailsChart" Mix="Mix"/>
+<ChartDetailsDialog @bind-Visible="_chartOpen" @bind-Visible:after="ComeBackAsync" Chart="_detailsChart" Mix="Mix" List="InTheWeek" OnScored="PutInAsync"/>
 
 <MudDialog @bind-Visible="_rotateOpen" Options="_dialogOptions">
     <TitleContent><MudText Typo="Typo.h6">@L["Process Weekly Charts"]</MudText></TitleContent>
@@ -153,6 +153,8 @@
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
     [Parameter] public bool OnTheOpenBoard { get; set; }
+
+    [Parameter] public IReadOnlyList<Guid> Week { get; set; } = [];
 
     private static readonly DialogOptions _dialogOptions = new()
         { FullWidth = true, MaxWidth = MaxWidth.ExtraSmall, CloseOnEscapeKey = true };
@@ -205,6 +207,8 @@
 
     private bool _chartOpen;
     private Chart? _detailsChart;
+    private IReadOnlyDictionary<Guid, Chart> _detailsCharts = new Dictionary<Guid, Chart>();
+    private bool _hasNewScores;
 
     private bool _rotateOpen;
 
@@ -314,11 +318,26 @@
     public async Task OpenChart(string chartId)
     {
         if (!Guid.TryParse(chartId, out var id)) return;
-        var charts = await ChartCatalog.GetCharts(Mix);
-        _detailsChart = charts.GetValueOrDefault(id);
+        _detailsCharts = await ChartCatalog.GetCharts(Mix);
+        _detailsChart = _detailsCharts.GetValueOrDefault(id);
         if (_detailsChart == null) return;
         _chartOpen = true;
         await InvokeAsync(StateHasChanged);
+    }
+
+    private IEnumerable<ChartInList> InTheWeek() => Week.Where(_detailsCharts.ContainsKey).Select(chart => new ChartInList(_detailsCharts[chart]));
+
+    private Task PutInAsync(ChartScored scored)
+    {
+        _hasNewScores |= OnTheOpenBoard && (scored.Chart == _detailsChart?.Id || Week.Contains(scored.Chart));
+        return ComeBackAsync();
+    }
+
+    private async Task ComeBackAsync()
+    {
+        if (_chartOpen || !_hasNewScores) return;
+        _hasNewScores = false;
+        await JS.InvokeVoidAsync("weeklyCharts.readAgain");
     }
 
     [JSInvokable]

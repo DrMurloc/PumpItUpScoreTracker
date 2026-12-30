@@ -77,7 +77,7 @@ else
             }
             else
             {
-                <MudTable T="CompareRow" Items="VisibleRows" Breakpoint="Breakpoint.None" Dense="true"
+                <MudTable @ref="_table" T="CompareRow" Items="VisibleRows" Breakpoint="Breakpoint.None" Dense="true"
                           RowsPerPage="50" RowClassFunc="@((r, _) => r.OneSided ? "rvl-cmp-unshared" : string.Empty)"
                           Class="olb-board-table olb-pager-tight rvl-cmp-table" data-testid="rival-compare-table">
                     <HeaderContent>
@@ -95,6 +95,7 @@ else
                         </MudTh>
                     </HeaderContent>
                     <RowTemplate>
+                        @{ var row = JustScored.GetValueOrDefault(context.Row.ChartId) ?? context.Row; }
                         <MudTd>
                             @if (context.Chart is { } chart)
                             {
@@ -114,51 +115,51 @@ else
                             }
                         </MudTd>
                         <MudTd Style="text-align:right">
-                            @if (!HasYours(context.Row))
+                            @if (!HasYours(row))
                             {
                                 <span class="rvl-muted rvl-cmp-score">—</span>
                             }
                             else
                             {
-                                <span class="@YoursClass(context.Row) sbd-score-stack">
-                                    @if (context.Row.YourLegacyGrade != null)
+                                <span class="@YoursClass(row) sbd-score-stack">
+                                    @if (row.YourLegacyGrade != null)
                                     {
-                                        <LetterGradeIcon LegacyGrade="context.Row.YourLegacyGrade"
-                                                         IsBroken="context.Row.YourIsBroken" Height="18"></LetterGradeIcon>
+                                        <LetterGradeIcon LegacyGrade="row.YourLegacyGrade"
+                                                         IsBroken="row.YourIsBroken" Height="18"></LetterGradeIcon>
                                     }
                                     else
                                     {
-                                        <ScoreBreakdown Score="@(context.Row.YourScore == null ? null : PhoenixScore.From(context.Row.YourScore.Value))"
-                                                        Plate="context.Row.YourPlate" IsBroken="context.Row.YourIsBroken"
+                                        <ScoreBreakdown Score="@(row.YourScore == null ? null : PhoenixScore.From(row.YourScore.Value))"
+                                                        Plate="row.YourPlate" IsBroken="row.YourIsBroken"
                                                         Mix="Mix" OneLine="true" ShowScore="true" Tooltip="false"></ScoreBreakdown>
                                     }
                                 </span>
                             }
                         </MudTd>
                         <MudTd Style="text-align:right">
-                            @if (!HasTheirs(context.Row))
+                            @if (!HasTheirs(row))
                             {
                                 <span class="rvl-muted rvl-cmp-score">—</span>
                             }
                             else
                             {
-                                <span class="@TheirsClass(context.Row) sbd-score-stack">
-                                    @if (context.Row.TheirLegacyGrade != null)
+                                <span class="@TheirsClass(row) sbd-score-stack">
+                                    @if (row.TheirLegacyGrade != null)
                                     {
-                                        <LetterGradeIcon LegacyGrade="context.Row.TheirLegacyGrade"
-                                                         IsBroken="context.Row.TheirIsBroken" Height="18"></LetterGradeIcon>
+                                        <LetterGradeIcon LegacyGrade="row.TheirLegacyGrade"
+                                                         IsBroken="row.TheirIsBroken" Height="18"></LetterGradeIcon>
                                     }
                                     else
                                     {
-                                        <ScoreBreakdown Score="@(context.Row.TheirScore == null ? null : PhoenixScore.From(context.Row.TheirScore.Value))"
-                                                        Plate="context.Row.TheirPlate" IsBroken="context.Row.TheirIsBroken"
+                                        <ScoreBreakdown Score="@(row.TheirScore == null ? null : PhoenixScore.From(row.TheirScore.Value))"
+                                                        Plate="row.TheirPlate" IsBroken="row.TheirIsBroken"
                                                         Mix="Mix" OneLine="true" ShowScore="true" Tooltip="false"></ScoreBreakdown>
                                     }
                                 </span>
                             }
                         </MudTd>
                         <MudTd Style="text-align:right" Class="rvl-cmp-diff-col">
-                            <span class="@DeltaClass(context.Row)">@Delta(context.Row)</span>
+                            <span class="@DeltaClass(row)">@Delta(row)</span>
                         </MudTd>
                     </RowTemplate>
                     <PagerContent>
@@ -172,6 +173,7 @@ else
 
 @code {
     [Parameter] public RivalHeadToHeadRecord? Record { get; set; }
+    [Parameter] public IReadOnlyDictionary<Guid, RivalHeadToHeadRow> JustScored { get; set; } = new Dictionary<Guid, RivalHeadToHeadRow>();
     [Parameter] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
     [Parameter] public string YourAvatar { get; set; } = DefaultAvatar;
 
@@ -192,6 +194,10 @@ else
         e.Key is "Enter" or " " ? OnOpenChart.InvokeAsync(chart) : Task.CompletedTask;
 
     private const string DefaultAvatar = "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
+
+    private MudTable<CompareRow>? _table;
+
+    public IEnumerable<ChartInList> InView() => (_table?.FilteredItems ?? []).Select(row => row.Chart).OfType<Chart>().Select(chart => new ChartInList(chart));
 
     private bool _showUnshared;
 

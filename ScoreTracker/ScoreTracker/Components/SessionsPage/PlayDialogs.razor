@@ -1,7 +1,7 @@
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Domain.Records
 
-<ChartDetailsDialog @bind-Visible="_showsChart" @bind-Visible:after="ChartTurnedAsync" Chart="_chart" Mix="Mix" BoardScope="_scope" BoardCommunity="_community" BoardSubject="Player" InitialTab="_tab" />
+<ChartDetailsDialog @bind-Visible="_showsChart" @bind-Visible:after="ChartTurnedAsync" Chart="_chart" Mix="Mix" BoardScope="_scope" BoardCommunity="_community" BoardSubject="Player" InitialTab="_tab" List="_list" />
 <ScoreBreakdownDialog @bind-Visible="_showsBreakdown" Chart="_play?.Chart" Mix="Mix" Score="_play?.Play.Score" Plate="_play?.Plate" IsBroken="_play?.IsBroken ?? false"
                       Judgements="_play?.Play.Judgements" PlayedAt="_play?.Play.OccurredAt" SourceLabel="@SourceOf(_play?.Play.Source)" />
 
@@ -11,6 +11,7 @@
     private ChartLeaderboardScopes.LeaderboardScope _scope;
     private Name? _community;
     private ChartDetailsDialog.DetailsTab? _tab;
+    private Func<IEnumerable<ChartInList>>? _list;
     private SessionPlay? _play;
     private bool _showsBreakdown;
 
@@ -22,9 +23,9 @@
 
     [Parameter] public EventCallback OnChartClosed { get; set; }
 
-    public void OpenChart(Chart chart) => Open(chart, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers, null, null);
+    public void OpenChart(Chart chart, IEnumerable<SessionPlay>? among = null) => Open(chart, among, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers, null, null);
 
-    public void OpenBoard(PeerBoardRequest request) => Open(Charts[request.ChartId], request.Scope, request.Community, ChartDetailsDialog.DetailsTab.Leaderboard);
+    public void OpenBoard(PeerBoardRequest request, IEnumerable<SessionPlay> among) => Open(Charts[request.ChartId], among, request.Scope, request.Community, ChartDetailsDialog.DetailsTab.Leaderboard);
 
     public void OpenBreakdown(SessionPlay play)
     {
@@ -32,9 +33,10 @@
         StateHasChanged();
     }
 
-    private void Open(Chart chart, ChartLeaderboardScopes.LeaderboardScope scope, Name? community, ChartDetailsDialog.DetailsTab? tab)
+    private void Open(Chart chart, IEnumerable<SessionPlay>? among, ChartLeaderboardScopes.LeaderboardScope scope, Name? community, ChartDetailsDialog.DetailsTab? tab)
     {
         (_chart, _scope, _community, _tab, _showsChart) = (chart, scope, community, tab, true);
+        _list = among == null ? null : () => among.Select(play => new ChartInList(play.Chart));
         StateHasChanged();
     }
 

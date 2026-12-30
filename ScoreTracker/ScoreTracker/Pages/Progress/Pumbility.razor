@@ -11,15 +11,16 @@
 
 <PumbilitySectionFrame Active="play">
     <Body Context="ctx">
-        <PeersSection Page="ctx.Page" Charts="ctx.Charts" Pool="ctx.Pool" Energy="ctx.Energy" OnEnergyChanged="ctx.ChangeEnergy"
+        <PeersSection @ref="_targets" Reading="ctx.Reading" Page="ctx.Page" Charts="ctx.Charts" Pool="ctx.Pool" Energy="ctx.Energy" OnEnergyChanged="ctx.ChangeEnergy"
                       ToDos="_todos" OnToDo="ToggleToDo" OnOpen="ShowChartDetails"
                       OnOpenBoard="@(r => OpenBoard(r, ctx.Charts))"></PeersSection>
 
-        <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="ctx.Mix"
+        <ChartDetailsDialog @bind-Visible="_detailsOpen" @bind-Visible:after="() => ComeBackAsync(ctx)" Chart="_detailsChart" Mix="ctx.Mix"
                             BoardScope="@(_detailsBoardScope ?? (ctx.Mix.UsesPhoenix2Pumbility() ? ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers : ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers))"
                             BoardCommunity="_detailsBoardCommunity" InitialTab="_detailsTab"
                             IsToDo="_detailsChart != null && _todos.Contains(_detailsChart.Id)"
-                            OnToDo="ToggleToDo"></ChartDetailsDialog>
+                            OnToDo="ToggleToDo" List="() => _targets!.InView()" OnScored="scored => PutInAsync(scored, ctx)"
+                            OnListed="listed => listed.PutOn(ChartListType.ToDo, _todos)"></ChartDetailsDialog>
     </Body>
 </PumbilitySectionFrame>
 
@@ -36,6 +37,24 @@
         foreach (var saved in (await Mediator.Send(new GetSavedChartsQuery()))
                  .Where(c => c.ListType == ChartListType.ToDo))
             _todos.Add(saved.ChartId);
+    }
+
+    private PeersSection? _targets;
+    private bool _hasNewScores;
+
+    private Task PutInAsync(ChartScored scored, PumbilitySectionFrame.SectionContext section)
+    {
+        section.PutIn(scored);
+        _targets?.PutIn(scored);
+        _hasNewScores = true;
+        return ComeBackAsync(section);
+    }
+
+    private async Task ComeBackAsync(PumbilitySectionFrame.SectionContext section)
+    {
+        if (_detailsOpen || !_hasNewScores) return;
+        _hasNewScores = false;
+        await section.ReadAgain();
     }
 
     private void ShowChartDetails(Chart chart)

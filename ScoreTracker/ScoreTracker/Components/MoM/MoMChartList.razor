@@ -126,6 +126,8 @@ else
     [Parameter] public EventCallback<Chart> OnOpen { get; set; }
     [Parameter] public EventCallback<ChartSort> OnSort { get; set; }
 
+    public IEnumerable<ChartInList> InView() => Sorted.Select(played => new ChartInList(played.Chart.Chart));
+
     private IReadOnlyList<MoMTimedChart> Sorted => Sort switch
     {
         ChartSort.Points => Charts.OrderByDescending(c => c.Chart.SessionScore).ToArray(),

@@ -50,7 +50,7 @@ else if (!HeroFromBody)
 
 @if (_page != null)
 {
-    @Body(new SectionContext(_page, _charts, _currentMix, _pool, _energy, ChangeEnergy, ChangePool))
+    @Body(new SectionContext(_page, _charts, _currentMix, _pool, _energy, ChangeEnergy, ChangePool, _reading, PutIn, ReadAgainAsync))
 }
 else if (_mixKnown)
 {
@@ -60,7 +60,7 @@ else if (_mixKnown)
 @code {
     public sealed record SectionContext(PumbilityPageRecord Page, IReadOnlyDictionary<Guid, Chart> Charts,
         MixEnum Mix, ChartType? Pool, Energy Energy, Func<Energy, Task> ChangeEnergy,
-        Func<ChartType?, Task> ChangePool);
+        Func<ChartType?, Task> ChangePool, int Reading, Action<ChartScored> PutIn, Func<Task> ReadAgain);
 
     public const string PoolSettingKey = "Pumbility__Pool";
 
@@ -94,6 +94,7 @@ else if (_mixKnown)
     private IReadOnlyList<PumbilityPoolPicker.PoolOption> _pools = Array.Empty<PumbilityPoolPicker.PoolOption>();
     private ChartType? _pool;
     private Energy _energy = Energy.Great;
+    private int _reading;
 
     private string MixName => _currentMix.GetName();
 
@@ -160,6 +161,17 @@ else if (_mixKnown)
                 new PumbilityPoolPicker.PoolOption(PumbilityPools.DoublesOn(_currentMix), L["Doubles"],
                     _page.Totals.Doubles)
             };
+    }
+
+    private void PutIn(ChartScored scored)
+    {
+        if (scored.Best.InPoints is { } best) _page = _page?.With(best);
+    }
+
+    private async Task ReadAgainAsync()
+    {
+        await Load();
+        _reading++;
     }
 
     private async Task ChangePool(ChartType? pool)
