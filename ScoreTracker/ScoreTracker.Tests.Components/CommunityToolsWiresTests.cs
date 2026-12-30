@@ -392,6 +392,28 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         Assert.Equal("3 tools can read your scores", Hub(page));
     }
 
+    [Theory]
+    [Trait("Verifies", "TOOLDIR-011")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task APageThatIsLeftBeforeTheFirstIsAnsweredStopsNoneOfThem(bool isTheUndo)
+    {
+        var pulled = new[] { Add("Combo Coach"), Add("Set Planner"), Add("Step Stats") };
+        var page = Open();
+        if (isTheUndo) await Pull(page, false, pulled);
+        Mediator.Invocations.Clear();
+        _answers = new TaskCompletionSource();
+
+        var press = isTheUndo ? PressInAMessage(page, "PutBack", Messages[^1].Act) : Pull(page, false, pulled);
+        DisposeComponents();
+        _answers.SetResult();
+        await press;
+
+        var sent = Mediator.Invocations.Where(call => call.Arguments[0] is BlockToolCommand or UnblockToolCommand).ToArray();
+        Assert.Equal(3, sent.Length);
+        Assert.All(sent, call => Assert.False(((CancellationToken)call.Arguments[1]).CanBeCanceled));
+    }
+
     [Fact]
     [Trait("Verifies", "TOOLDIR-011")]
     [Trait("Verifies", "TOOLDIR-018")]

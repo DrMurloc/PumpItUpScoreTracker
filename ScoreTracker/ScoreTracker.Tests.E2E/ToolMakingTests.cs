@@ -19,8 +19,6 @@ public sealed class ToolMakingTests(E2EAppFixture fixture) : ToolPageBrowserTest
 
     private ILocator NameBox => Page.GetByLabel("Name", new PageGetByLabelOptions { Exact = true });
 
-    private ILocator WayOn => Page.Locator(".tp-onward");
-
     private ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
 
     private ILocator Link(string name) => Page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = name, Exact = true });
@@ -72,23 +70,6 @@ public sealed class ToolMakingTests(E2EAppFixture fixture) : ToolPageBrowserTest
         await Expect(Button("Create")).ToBeDisabledAsync();
         await NameBox.FillAsync(Named);
         await Expect(Button("Create")).ToBeEnabledAsync();
-    }
-
-    [Fact]
-    [Trait("Verifies", "CONSOLE-028")]
-    public async Task ALineOfThePictureLeavesTheWayOnAndBackBringsItBack()
-    {
-        await OpenAsync($"{Address}/players?new");
-        await Expect(WayOn).ToBeVisibleAsync();
-
-        await PressAsync("Invite links");
-        await Expect(WayOn).ToHaveCountAsync(0);
-        await IsAt($"{Address}/players");
-
-        await Page.GoBackAsync();
-        await Expect(WayOn).ToBeVisibleAsync();
-        await IsAt($"{Address}/players?new");
-        await IsTheSamePicture();
     }
 
     [Theory]

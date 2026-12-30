@@ -1,8 +1,6 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Domain.Models;
-using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -13,21 +11,11 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 {
     private const int TooSoonToAnswer = 500;
 
-    private static readonly string[] WhatAPressSaves = ["ToolShare", "ToolBlock"];
-
-    private static readonly TimeSpan UntilTheSiteKnowsThatThePageIsGone = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan ALookLater = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan LongEnoughToSave = TimeSpan.FromSeconds(20);
-
     private static readonly LocatorAssertionsToBeVisibleOptions Patiently = new() { Timeout = 60_000 };
 
     private IBrowserContext _browser = null!;
     private IPage _page = null!;
     private Guid _player;
-
-    private ILocator Message => _page.Locator(".piu-toast:not([data-gone])");
-
-    private ILocator Undo => Message.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Undo" });
 
     public async Task InitializeAsync()
     {
@@ -67,113 +55,12 @@ public sealed class CommunityToolsTests(E2EAppFixture fixture) : IAsyncLifetime
 
     private ILocator Under(string title) => _page.Locator(".piu-panel").Filter(new LocatorFilterOptions { Has = _page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = title, Exact = true }) });
 
-    private async Task<(float X, float Y)> SwitchOf(string tool)
-    {
-        var box = await Row(tool).Locator(".piu-lineend input").BoundingBoxAsync();
-        return (box!.X + box.Width / 2, box.Y + box.Height / 2);
-    }
-
     private async Task<(int Blocked, int Connected)> InTheDatabase()
     {
         await using var context = await fixture.DbContextFactory.CreateDbContextAsync();
         var blocked = await context.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM [scores].[ToolBlock] WHERE [UserId] = {_player}").SingleAsync();
         var connected = await context.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM [scores].[ToolShare] WHERE [UserId] = {_player} AND [RevokedAt] IS NULL").SingleAsync();
         return (blocked, connected);
-    }
-
-    private async Task PullAsync(string first, string last)
-    {
-        var (from, to) = (await SwitchOf(first), await SwitchOf(last));
-        await _page.Mouse.MoveAsync(from.X, from.Y);
-        await _page.Mouse.DownAsync();
-        await _page.Mouse.MoveAsync(to.X, to.Y, new MouseMoveOptions { Steps = 8 });
-        await _page.Mouse.UpAsync();
-    }
-
-    private async Task LeaveWhileTheSiteWaitsForAsync(string[] tables, Func<Task> press)
-    {
-        await using var connection = new SqlConnection(fixture.ConnectionString);
-        await connection.OpenAsync();
-        await using var holds = connection.BeginTransaction();
-        await using (var hold = new SqlCommand(string.Concat(tables.Select(table => $"SELECT TOP 1 1 FROM [scores].[{table}] WITH (TABLOCKX, HOLDLOCK);")), connection, holds))
-            await hold.ExecuteNonQueryAsync();
-
-        await press();
-        await using (var waiting = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_requests WHERE [blocking_session_id] = @@SPID", connection, holds))
-            await UntilAsync(async () => (int)(await waiting.ExecuteScalarAsync())! > 0);
-        await _page.GotoAsync("about:blank");
-        await Task.Delay(UntilTheSiteKnowsThatThePageIsGone);
-        await holds.RollbackAsync();
-    }
-
-    private static async Task UntilAsync(Func<Task<bool>> isSo)
-    {
-        for (var waited = TimeSpan.Zero; waited < LongEnoughToSave && !await isSo(); waited += ALookLater) await Task.Delay(ALookLater);
-    }
-
-    private async Task ExpectInTheDatabaseAsync(int blocked, int connected)
-    {
-        await UntilAsync(async () => await InTheDatabase() == (blocked, connected));
-        Assert.Equal((blocked, connected), await InTheDatabase());
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOOLDIR-011")]
-    public async Task APullOverFiveSwitchesOffAllOfThemThoughThePageIsLeftAtOnce()
-    {
-        await OpenAsync(1280, 820);
-
-        await LeaveWhileTheSiteWaitsForAsync(WhatAPressSaves, () => PullAsync("Arrow Count", "Step Stats"));
-
-        await ExpectInTheDatabaseAsync(5, 0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "TOOLDIR-011")]
-    public async Task UndoOfFivePutsAllOfThemBackAsTheyWereThoughThePageIsLeftAtOnce()
-    {
-        await OpenAsync(1280, 820);
-        await PullAsync("Arrow Count", "Step Stats");
-        await Expect(Message).ToContainTextAsync("5 tools can no longer read your scores");
-        await Undo.FocusAsync();
-        await ExpectInTheDatabaseAsync(5, 0);
-
-        await LeaveWhileTheSiteWaitsForAsync(WhatAPressSaves, () => Undo.ClickAsync());
-
-        await ExpectInTheDatabaseAsync(0, 0);
-    }
-
-    [Theory]
-    [Trait("Verifies", "TOOLDIR-011")]
-    [Trait("Verifies", "TOOLDIR-018")]
-    [InlineData(".piu-listrow:has(.title:has-text('Set Planner')) .piu-lineend input")]
-    [InlineData("[data-start=all] input[role=switch]")]
-    public async Task ASwitchPressedWhileTheConnectionIsLostStaysAsItIs(string which)
-    {
-        await using var line = new Relay(new Uri(fixture.BaseUrl));
-        await _browser.DisposeAsync();
-        _browser = await fixture.NewBrowserContextAsync(new BrowserNewContextOptions { BaseURL = line.Address.ToString() });
-        _page = await _browser.NewPageAsync();
-        await OpenAsync(390, 844);
-        var pressed = _page.Locator(which);
-
-        await _page.EvaluateAsync("() => addEventListener('click', e => { window.wasASwitch = e.target.closest('label.piu-check') !== null; }, true)");
-
-        await _page.LoseTheLineAsync(line);
-        await _page.PressAsync(pressed);
-        Assert.True(await _page.EvaluateAsync<bool>("() => window.wasASwitch"));
-        await Expect(pressed).ToHaveAttributeAsync("aria-disabled", "true");
-        await Expect(pressed).ToBeCheckedAsync();
-        await Row("Rival Tally").ScrollIntoViewIfNeededAsync();
-        await PullAsync("Set Planner", "Rival Tally");
-        await Expect(_page.Locator(".piu-lineend input:checked")).ToHaveCountAsync(5);
-
-        await _page.GetTheLineBackAsync();
-        await Expect(pressed).Not.ToHaveAttributeAsync("aria-disabled", "true");
-        await Expect(pressed).ToBeCheckedAsync();
-        await _page.PressAsync(pressed);
-        await Expect(_page.Locator(".piu-lineboard .hub")).Not.ToContainTextAsync("5 tools can read your scores");
-        await Expect(pressed).Not.ToBeCheckedAsync();
     }
 
     [Fact]

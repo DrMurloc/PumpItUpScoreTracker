@@ -242,6 +242,24 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-021")]
     [InlineData(Engine.Chrome)]
+    public async Task AMistakeThatOnlySavingFindsGetsTheCursor(Engine engine)
+    {
+        await OpenAsync("LiveForms", engine);
+        await Name.FillAsync(Forms.Taken);
+        await Cards.FillAsync("8");
+        await Expect(Bar.Locator(".words")).ToHaveTextAsync("2 changes");
+
+        await Bar.Locator("[data-save]").ClickAsync();
+
+        await Expect(Page.Locator("#name > .error")).ToHaveTextAsync("That name is taken.");
+        await Expect(Name).ToBeFocusedAsync();
+        await Expect(Bar.Locator("[data-fix]")).ToHaveTextAsync("1 thing to fix");
+        await Expect(Saved).ToHaveTextAsync("Score Bot, 7, True, saved 0");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-021")]
+    [InlineData(Engine.Chrome)]
     public async Task EnterSavesWhatWasJustTypedAndWhatIsTypedMeanwhileIsStillAChange(Engine engine)
     {
         await OpenAsync("LiveForms", engine);

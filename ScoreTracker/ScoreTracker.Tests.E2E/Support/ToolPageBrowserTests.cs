@@ -66,15 +66,6 @@ public abstract class ToolPageBrowserTests : IAsyncLifetime
             """);
     }
 
-    protected async Task OpenAsync(string address)
-    {
-        await Page.GotoAsync(address);
-        await Expect(Picture).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
-        await Picture.EvaluateAsync("picture => { picture.isTheSameOne = true; }");
-    }
-
-    protected Task IsTheSamePicture() => Expect(Picture).ToHaveJSPropertyAsync("isTheSameOne", true);
-
     protected Task IsAt(string address) => Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + address);
 
     protected Task PressAsync(string words) => Picture.Locator("a").Filter(new LocatorFilterOptions { HasText = words }).ClickAsync();

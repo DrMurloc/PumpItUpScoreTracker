@@ -376,6 +376,7 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
         Assert.Equal((Id, WebhookMode.ScorePush, "https://almanac.example", MixEnum.Phoenix2), (last.ToolId, last.Mode, last.Url, Assert.Single(last.Mixes)));
         Assert.Equal(new[] { "done", "done", "done", "done", "done", "open" }, Steps(page));
         Assert.Equal(("saved", "Not verified — nothing is being sent", 1), (Bar(page), Proof(page), TimesSentToVerify));
+        Assert.Equal("Verify", page.Find("#verify button").TextContent.Trim());
         Assert.Equal((null, "primary"), (WhyNoVerify(page), Button(page, "Verify").GetAttribute("data-kind")));
         Assert.Equal("https://almanac.example/", Typed(page, ServerAddress));
     }
