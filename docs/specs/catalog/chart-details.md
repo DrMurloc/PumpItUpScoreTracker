@@ -15,7 +15,7 @@ from. From `Stats` they can step into a similar chart without leaving the dialog
 chart's own page. This spec owns the dialog's frame: when it opens, what stands above the tabs, which tabs it offers
 and opens on, and how they hand off to each other. What each tab shows - the chart's leaderboard, its stats and
 similar charts, its step chart, its comments and notes, and the player's Score History - is stated by those features'
-own specs, as are the chart's video (see VIDEO-004) and recording a score (see RECORD-001).
+own specs, as are the chart's video (see VIDEO-004) and recording a score (see RECORD-014).
 
 ## Requirements
 
@@ -74,7 +74,7 @@ pages - except on the pages in the table, and a chart opened again under another
 - **GIVEN** PlayerTwo's home page shows Phoenix 2, and its Suggested Charts widget is pinned to Rise and lists a half-double
 - **WHEN** they open that half-double's details
 - **THEN** the dialog shows it on Rise
-- **AND** a score they save in it is recorded on Rise (see RECORD-001)
+- **AND** a score they save in it is recorded on Rise (see RECORD-014)
 
 ### Requirement: DETAILS-003 What stands beside the tabs, whichever is open
 Over the tabs, or to their left on a screen wide enough for both, the dialog MUST show what the table says, in its

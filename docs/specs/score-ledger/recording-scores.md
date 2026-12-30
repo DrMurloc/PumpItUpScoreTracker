@@ -8,27 +8,27 @@ claims:
 ## Purpose
 
 A signed-in player types a score in one form, the Record Score form, wherever the site offers it: the chart page, the
-Score History tab of a chart's details dialog, the Quick Record button on a chart card on `/Charts`, and the Quick
-Record widget on the home page. A tool does the same for a player with `POST api/phoenixScores`, using that player's
-personal token (see APIAUTH-001). A typed score is the player's own word: it replaces their record on the chart, lower
-or not (see BEST-003), and it is announced the way every typed score is (see BATCH-003). Typing is one of the ways
-scores reach PIU Scores (see IMPORT-002); importing from a PIUGAME account, uploading a spreadsheet, uploading XX
-letter grades and the Plays API each have their own spec, as do what becomes a player's record on a chart, a score's
-date, the grades and awards each mix hands out, saving while an official import runs (see IMPORT-013), the Quick
-Record widget's own steps (see QUICKREC-004), Score History, and the API's credentials and conventions. The tools that
-call the API are not described here.
+Quick Record button on a chart card on `/Charts`, and the Quick Record widget on the home page. In a chart's details
+they type it where their score stands (see RECORD-014). A tool does the same for a player with
+`POST api/phoenixScores`, using that player's personal token (see APIAUTH-001). A typed score is the player's own
+word: it replaces their record on the chart, lower or not (see BEST-003), and it is announced the way every typed
+score is (see BATCH-003). Typing is one of the ways scores reach PIU Scores (see IMPORT-002); importing from a PIUGAME
+account, uploading a spreadsheet, uploading XX letter grades and the Plays API each have their own spec, as do what
+becomes a player's record on a chart, a score's date, the grades and awards each mix hands out, saving while an
+official import runs (see IMPORT-013), the Quick Record widget's own steps (see QUICKREC-004), Score History, and the
+API's credentials and conventions. The tools that call the API are not described here.
 
 ## Requirements
 
 ### Requirement: RECORD-001 One form, wherever a player types a score
 A player MUST type their record on a chart through the Record Score form, which MUST be offered where the table says
-and nowhere else, only to a signed-in player, and MUST record to the mix that place shows. The Weekly Charts and Daily
-Step record dialogs are not this form and do not set the player's record (see WEEKPAGE-022, DAILY-007).
+and nowhere else, only to a signed-in player, and MUST record to the mix that place shows. A chart's details dialog
+has a form of its own, which sets the same record (see RECORD-014). The Weekly Charts and Daily Step record dialogs
+are not this form and do not set the player's record (see WEEKPAGE-022, DAILY-007).
 
 | Where | How the form is reached | Records to |
 |---|---|---|
 | The chart page | the pencil beside "Your best" (see RECORD-009) | the chart page's mix |
-| A chart's details dialog | the Score History tab (see DETAILS-007), under "Manual score edit" | the dialog's mix |
 | `/Charts` | the Quick Record button (a pencil) on a chart card, in the Comfortable density only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the chart's mix on the page |
 | The home page | the Quick Record widget, after a chart is picked (see QUICKREC-004) | the widget's mix (see QUICKREC-002) |
 
@@ -137,7 +137,7 @@ After a save, each place MUST confirm it as the table says, whether or not the r
 | Where | After a save |
 |---|---|
 | The chart page | "Score recorded for {song}"; the panel goes back to "Your best", showing the saved record and the chart's Score History again |
-| A chart's details dialog | "Score recorded for {song}"; the Score History above the form shows the save |
+| A chart's details dialog | what the save brought (see RECORD-015) |
 | `/Charts` | the dialog closes, "Recorded {song} {difficulty}" shows, and the chart's card shows the saved score, grade, plate and broken at once, as the form sent them |
 | The Quick Record widget | its own confirmation (see QUICKREC-005) |
 
@@ -238,3 +238,48 @@ A call that passes every check MUST be answered `200` with no body, whether or n
 - **GIVEN** PlayerOne's Phoenix record on a chart is 950,000, Fair Game
 - **WHEN** their tool posts 900,000 with `KeepBestStats=true`
 - **THEN** the answer is `200` with no body
+
+### Requirement: RECORD-014 In Chart Details a player taps the plate they got
+A signed-in player MUST find `Record` at the foot of a chart's details, wherever the dialog was opened. It MUST put
+the form in the place of their score, on the dialog's mix, filled with their record there, and `Cancel` MUST put the
+score back, asking first when something was typed. What a save sends MUST follow the table, and RECORD-005 to
+RECORD-007 MUST hold for it.
+
+| Mix | What there is to tap | Nothing tapped |
+|---|---|---|
+| Phoenix, Phoenix 2, Rise Arcade | RG, FG, TG, MG, SG, EG, UG, PG | a broken run; the button reads "Save as broken" |
+| Rise | Passed, NM, FC, PG | a broken run; the button reads "Save as broken" |
+| XX and the mixes before it | the letter grades from F to SSS; a second tap on the same one says it broke, a third takes that back | Save stays off; the score is optional |
+
+On a Phoenix-scored mix Save MUST stay off until a score from 0 to 1,000,000 is typed, 1,000,000 MUST be a Perfect
+Game by itself, and no lower score can be one. A pass kept without a plate MUST open with nothing tapped, except on
+Rise, where it MUST open on Passed. A save that would put a broken run in the place of a pass MUST say "Replaces a
+pass" first.
+
+#### Scenario: a pass
+- **GIVEN** PlayerOne's best on a Phoenix 2 chart is 988,643, Marvelous Game
+- **WHEN** they press `Record`, type 991,204, tap SG and save
+- **THEN** their record is 991,204, Superb Game
+
+#### Scenario: nothing tapped
+- **GIVEN** PlayerOne has no record on a Phoenix 2 chart
+- **WHEN** they press `Record`, type 845,000 and tap nothing
+- **THEN** the button reads "Save as broken"
+- **AND** pressed, their record is a broken 845,000
+
+#### Scenario: a pass on Rise without a mark
+- **GIVEN** PlayerTwo has the dialog open on Rise
+- **WHEN** they type 930,000, tap Passed and save
+- **THEN** their record is a pass of 930,000 with no mark
+
+### Requirement: RECORD-015 What Chart Details shows after a save
+After a save the dialog MUST show, in the score's place, the saved score beside the best before it, and for a pass
+what it's worth, the PUMBILITY it added and what the next grade takes. When the player had picked a goal (see
+DETAILS-021) and reached it, that MUST lead: "What you aimed for". A broken run MUST show the run and nothing of
+those. `Done` MUST go back to the score as it now stands, with everything about it - its standing, the boards, the
+goals and `History` - as after the save.
+
+#### Scenario: the goal reached
+- **GIVEN** PlayerOne picked SSS on a chart, with a best of 988,643
+- **WHEN** they save 991,204
+- **THEN** it leads with "What you aimed for", with 991,204 beside 988,643
