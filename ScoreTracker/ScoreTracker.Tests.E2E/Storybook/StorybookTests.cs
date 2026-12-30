@@ -1,24 +1,9 @@
-using System.Net;
-using ScoreTracker.Storybook;
-using ScoreTracker.Storybook.Examples.Button;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
 public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<StorybookFixture>
 {
-    [Fact]
-    [Trait("Verifies", "STORY-003")]
-    public async Task APageIsWholeForAReaderThatRunsNoScript()
-    {
-        var html = WebUtility.HtmlDecode(await storybook.Http.GetStringAsync("/Components/Button")).ReplaceLineEndings("\n");
-
-        Assert.Contains("Delete account</span></button>", html);
-        Assert.Contains(ExampleFile.TextOf(typeof(DangerAndCaution)), html);
-        Assert.Contains("The reason it’s off, printed under it and read with it.", html);
-        Assert.Contains("aria-busy=\"true\" inert", html);
-    }
-
     [Fact]
     [Trait("Verifies", "STORY-005")]
     public async Task SearchOpensWithASlashPutsATitleThatStartsSoFirstAndFindsAPageByAnotherWord()

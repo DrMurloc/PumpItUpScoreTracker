@@ -22,7 +22,6 @@ public sealed class RecordedScoreTests(E2EAppFixture fixture) : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await fixture.ResetDatabaseAsync();
-        await fixture.Seed.SeedToggleAsync(nameof(FeatureToggle.OpenBoard), nameof(FeatureState.Live));
         _player = await fixture.Seed.SeedUserAsync("PLAYERONE");
         var rival = await fixture.Seed.SeedUserAsync("PLAYER1");
         await fixture.Seed.SeedRivalAsync(_player, rival);
@@ -47,6 +46,7 @@ public sealed class RecordedScoreTests(E2EAppFixture fixture) : IAsyncLifetime
     [Trait("Verifies", "WEEKPAGE-022")]
     public async Task ARecordedScoreComesBackToTheSameBoardInTheSameGroupAndIsThePlayersScoreNowhereElse()
     {
+        await fixture.Seed.SeedToggleAsync(nameof(FeatureToggle.OpenBoard), nameof(FeatureState.Live));
         await _page.GotoAsync("/WeeklyCharts?who=rivals");
         await _page.WaitForFunctionAsync("() => ['data-week-ready', 'data-record-ready'].every(name => document.documentElement.hasAttribute(name))");
         await _page.Locator(".wk-side [data-key=d20]").ClickAsync();
@@ -65,5 +65,18 @@ public sealed class RecordedScoreTests(E2EAppFixture fixture) : IAsyncLifetime
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         Assert.Equal(["RoughGame"], await database.Database.SqlQuery<string>($"SELECT [Plate] AS [Value] FROM [scores].[WeeklyUserEntry] WHERE [UserId] = {_player} AND [IsBroken] = 1 AND [Score] = 980500").ToArrayAsync());
         Assert.Equal(0, await database.Database.SqlQuery<int>($"SELECT (SELECT COUNT(*) FROM [scores].[PhoenixRecord] WHERE [UserId] = {_player}) + (SELECT COUNT(*) FROM [scores].[ScoreEventJournal] WHERE [UserId] = {_player}) AS [Value]").SingleAsync());
+    }
+
+    [Fact]
+    public async Task SoItDoesOnTodaysPageForAsLongAsThatIsWherePlayersRecord()
+    {
+        await _page.GotoAsync("/WeeklyCharts");
+        await _page.WaitForFunctionAsync("() => document.documentElement.hasAttribute('data-challenge-ready')");
+        await _page.Locator("[data-challenge-record]").First.ClickAsync();
+        var form = _page.Locator(".mud-dialog");
+        await form.Locator("input").First.FillAsync("987654");
+        await form.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Submit" }).ClickAsync();
+
+        await Expect(_page.Locator(".challenge-card-line.mine").First).ToContainTextAsync("987,654");
     }
 }
