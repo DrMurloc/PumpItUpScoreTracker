@@ -59,6 +59,8 @@ public sealed class ModerationQueueTests : TestContext
         Services.AddSingleton<IStringLocalizer<App>>(new PassThroughLocalizer());
         Services.AddScoped<ChartScoringLevels>();
         Services.AddHardmodeStub();
+        Services.AddSingleton<IFeatureToggleReader>(new FakeFeatureToggles());
+        Services.AddScoped<FeatureGate>();
 
         _currentUser.Setup(u => u.IsLoggedIn).Returns(true);
         _currentUser.SetupGet(u => u.User).Returns(Admin);

@@ -207,7 +207,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-006")]
     public void TheToDoBookmarkIsAbsentWhereNoHostHandlesIt()
     {
         SignIn();
@@ -218,7 +217,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-006")]
     public void TheToDoBookmarkAppearsWhereAHostHandlesIt()
     {
         SignIn();
@@ -237,7 +235,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-005")]
+    [Trait("Verifies", "DETAILS-015")]
     public async Task ThePopoverLinesBoardDoesNotOutliveTheOpening()
     {
         SignIn();
@@ -277,7 +275,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-010")]
     public void TheSharedBoardRendersInsideTheDialogAndIsTheDefaultTab()
     {
         var cut = RenderDialog(SetupChart(null));
@@ -300,7 +297,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-010")]
     public void InitialTabDecidesWhereTheDialogOpens()
     {
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Stats);
@@ -314,7 +310,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-007")]
     public void SignedOutThereIsNoScoreHistoryTab()
     {
         var cut = RenderDialog(SetupChart(null));
@@ -353,7 +348,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-012")]
+    [Trait("Verifies", "DETAILS-017")]
     [Trait("Verifies", "SIMILAR-015")]
     public void TappingASimilarChartSwapsTheDialogAndLeavesACrumbBack()
     {
@@ -399,7 +394,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-007")]
     [Trait("Verifies", "STEPS-001")]
     public void StepsTabAppearsOnlyWhenATimelineIsBanked()
     {
@@ -411,7 +405,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-007")]
     [Trait("Verifies", "STEPS-001")]
     public void NoTimelineMeansNoStepsTab()
     {
