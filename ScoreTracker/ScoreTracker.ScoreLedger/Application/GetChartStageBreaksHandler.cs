@@ -24,9 +24,10 @@ internal sealed class GetChartStageBreaksHandler(
 
         return new ChartStageBreaksRecord(
             (read?.Rows ?? Array.Empty<ChartStageBreakRow>())
-            .Select(r => new ChartStageBreakRecord(r.Judgements.NoteCount, r.IsNonLifebarBreak,
-                request.ViewerId != null && r.UserId == request.ViewerId, r.PassPlate, r.PassGrade,
-                r.Judgements.Misses, r.IsWalkOff))
+            .Select(r => (Row: r, IsViewer: request.ViewerId != null && r.UserId == request.ViewerId))
+            .Select(r => new ChartStageBreakRecord(r.Row.Judgements.NoteCount, r.Row.IsNonLifebarBreak, r.IsViewer,
+                r.Row.PassPlate, r.Row.PassGrade, r.Row.Judgements.Misses, r.Row.IsWalkOff,
+                r.IsViewer ? r.Row.OccurredAt : null))
             .ToArray(),
             read?.Unplaced ?? 0,
             read?.FinishedFails ?? 0);

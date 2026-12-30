@@ -236,6 +236,13 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
             .ToArray();
     }
 
+    public async Task<bool> HasPlayed(Guid userId, Guid chartId, CancellationToken cancellationToken)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ScoreEventJournalEntity>()
+            .AnyAsync(e => e.UserId == userId && e.ChartId == chartId, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ScoreJournalEntry>> GetEveryPlay(Guid userId, MixEnum mix,
         CancellationToken cancellationToken)
     {
@@ -320,14 +327,14 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
             .Select(j => new
             {
                 j.UserId, j.Perfects, j.Greats, j.Goods, j.Bads, j.Misses, j.IsNonLifebarBreak,
-                j.IsWalkOff, j.PassPlate, j.PassGrade
+                j.IsWalkOff, j.PassPlate, j.PassGrade, j.OccurredAt
             })
             .ToArrayAsync(cancellationToken);
         return new ChartStageBreaksRead(rows
             .Select(r => new ChartStageBreakRow(r.UserId,
                 new JudgementCounts(r.Perfects!.Value, r.Greats ?? 0, r.Goods ?? 0, r.Bads ?? 0,
                     r.Misses ?? 0),
-                r.IsNonLifebarBreak, r.PassPlate, r.PassGrade, r.IsWalkOff))
+                r.IsNonLifebarBreak, r.PassPlate, r.PassGrade, r.IsWalkOff, r.OccurredAt))
             .ToArray(), unplaced, finishedFails);
     }
 
