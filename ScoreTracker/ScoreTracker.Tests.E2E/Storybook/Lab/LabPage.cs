@@ -93,6 +93,9 @@ public sealed class LabPage : ComponentBase
             "LiveFiltersSlow" => Draw.Live<Filters>(("AnswersAfter", 200)),
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
+            "LiveFilms" => Draw.Live<Films>(),
+            "Films" => Draw.Part<Films>(),
+            "FilmThatPlays" => Draw.Part<ChartVideo>(("Song", SampleCharts.Odin.Song), ("Source", "https://www.youtube.com/embed/odin"), ("Plays", true)),
             _ => Draw.Part<Rows>()
         }));
         builder.AddContent(2, What is "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" ? Draw.Part<ReconnectCard>() : Draw.Html("""<div id="components-reconnect-modal"></div>"""));

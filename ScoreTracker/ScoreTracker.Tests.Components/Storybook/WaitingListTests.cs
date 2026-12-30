@@ -12,7 +12,6 @@ public sealed class WaitingListTests : StorybookTestBase
             "Board", "Segmented", "DensitySwitch", "ChoiceChips", "Switch", "ChartDetails"),
         new("Layout", "the side goes under the main part", "Segmented", "SectionHead", "ChartRow", "StackBar", "FactRows"),
         new("IconButton", "See how far each one reaches", "Phones and desktops"),
-        new("IconButton", "On a picture", "ChartVideo"),
         new("Dialog", "Every dialog comes up from the bottom, where the thumb is.", "FilterPanel", "PageHead", "ChartCard", "CommentBox"),
         new("Dialog", "Typed words aren’t lost to a stray press.", "DifficultyBubble", "CommentBox"),
         new("Menu", "What you rarely do, out of the way.", "Comment", "ConfirmButton"),

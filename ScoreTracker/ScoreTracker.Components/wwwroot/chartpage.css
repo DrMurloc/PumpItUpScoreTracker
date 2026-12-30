@@ -72,32 +72,6 @@ a.piu-skill:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
   .piu-charthead[data-size] .title{flex-wrap:wrap}
   .piu-charthead[data-size] .title>.name{flex:0 0 100%}
 }
-.piu-video{display:grid;gap:.375rem;width:var(--video,24.4375rem);max-width:100%;min-width:0}
-.piu-video[data-size=card]{--video:12rem}
-.piu-video[data-size=fill]{--video:100%}
-.piu-video>.screen{position:relative;aspect-ratio:16/9;border-radius:var(--round-3);overflow:hidden;background:var(--mix-surface-muted)}
-.piu-video>.screen>.piu-jacket{--jacket:100%;height:100%;border-radius:0}
-.piu-video .start{position:absolute;top:.5rem;right:.5rem;border-color:var(--line-strong)}
-.piu-video .start>.piu-icon{width:2rem;height:2rem}
-.piu-video[data-size=card] .start{top:.375rem;right:.375rem}
-.piu-video[data-size=card] .start>.piu-icon{width:1.375rem;height:1.375rem}
-.piu-video .start::after{inset:-60rem;translate:none;width:auto;height:auto}
-.piu-video .start>.wait,.piu-video .start[aria-busy=true]>.piu-icon{display:none}
-.piu-video .start[aria-busy=true]>.wait{display:grid}
-.piu-video .player{position:absolute;inset:0}
-.piu-video .player:focus-visible{outline:0}
-.piu-video>.screen:has(>.player:focus-visible){outline:2px solid var(--ring);outline-offset:2px}
-.piu-video:not([data-state=playing]) .player,.piu-video[data-state=playing] .start{visibility:hidden}
-.piu-video .player>*{position:absolute;inset:0;width:100%;height:100%;border:0}
-.piu-video>.line{display:flex;align-items:flex-start;gap:.375rem;margin:0;text-align:start;text-wrap:pretty;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
-.piu-video>.halves{margin:0;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
-.piu-video>.halves>[aria-hidden]{display:flex;justify-content:space-between;gap:.75rem}
-.piu-video>.halves i{font-size:.75rem;font-style:normal}
-.piu-video>.halves [data-own]{color:var(--mix-ink);font-weight:500}
-.piu-video>.halves [data-own] i{color:var(--mix-primary)}
-.piu-video>.shut{justify-self:end;margin:-.25rem -.5rem -.25rem 0}
-.piu-video:not([data-state=playing])>.shut{display:none}
-.piu-video>.line[hidden]{display:none}
 .piu-stepchart{--strip:min(23.75rem,62svh);position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;width:100%;min-width:0;container-type:inline-size}
 .piu-stepchart[data-size=large]{--strip:min(37.5rem,72svh)}
 dialog .piu-stepchart{--strip:min(23.75rem,48svh)}
