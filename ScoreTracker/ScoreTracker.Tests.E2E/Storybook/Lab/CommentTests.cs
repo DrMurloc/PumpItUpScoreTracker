@@ -164,6 +164,7 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
     [Theory]
     [InlineData(Engine.Chrome)]
     [Trait("Verifies", "LIB-007")]
+    [Trait("Verifies", "CHARTKIT-006")]
     public async Task OnlyWordsThatWerentSentAskBeforeTheDialogCloses(Engine engine)
     {
         await OpenAsync("LiveTalks", engine);
