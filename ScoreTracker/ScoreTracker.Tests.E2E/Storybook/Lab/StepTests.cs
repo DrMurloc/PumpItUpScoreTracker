@@ -44,6 +44,7 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
                   if (when === 'after') await settles(); history.pushState(null, '', `/Lab/Plain?written=${when}`); await settles();
                 }
                 """, when).WaitAsync(LongerThanItEverTakes);
+            await FramesAsync(20);
             Assert.Equal($"?written={when}", await Page.EvaluateAsync<string>("location.search"));
         }
 

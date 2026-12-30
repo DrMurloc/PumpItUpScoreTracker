@@ -745,10 +745,14 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await ExpectLaidAsync(phone);
         if (!phone) return;
 
-        await HalfASecondLaterAsync();
-        await Foot("run").TapAsync();
-        await RedrawAsync();
+        await Page.Keyboard.PressAsync("ControlOrMeta+a");
+        await Page.Keyboard.TypeAsync("level = S20 and passed ");
+        await ExpectRowAsync("sign =");
+        await Expect(Wrong).ToBeHiddenAsync();
+        await PressAsync(Foot("run"), phone);
         await Expect(Wrong).ToContainTextAsync("Pick what comes after passed.");
+        await Expect(Text).ToHaveValueAsync("level = S20 and passed ");
+        await RedrawAsync();
         await ExpectLaidAsync(true);
         Assert.Equal(23, await CaretAsync());
         await Expect(Runs).ToHaveTextAsync("");
