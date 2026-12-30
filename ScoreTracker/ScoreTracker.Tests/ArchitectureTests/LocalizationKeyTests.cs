@@ -53,7 +53,14 @@ public sealed class LocalizationKeyTests
     ///     lists the folders its new pages and components go in, and going live deletes the line. Deleting it is
     ///     what prints the list of texts to translate, and deleting the toggle without it fails the build here.
     /// </summary>
-    private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new();
+    private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new()
+    {
+        [FeatureToggle.ChartDetails] = new[]
+        {
+            "ScoreTracker/ScoreTracker.Components/Charts/ChartVideo.razor",
+            "ScoreTracker/ScoreTracker/Components/ChartDetails/"
+        }
+    };
 
     private static readonly Regex ShippedSource = new(
         @"^ScoreTracker/(?!ScoreTracker\.(?:Tests|ExplorationTests|AppHost)).*\.(?:cs|razor|cshtml)$",

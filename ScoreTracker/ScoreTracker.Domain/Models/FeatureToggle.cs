@@ -32,7 +32,10 @@ public enum FeatureToggle
     Skyline,
 
     [FeatureToggleInfo("New Chart Randomizer")]
-    Randomizer
+    Randomizer,
+
+    [FeatureToggleInfo("New Chart Details")]
+    ChartDetails
 }
 
 [AttributeUsage(AttributeTargets.Field)]

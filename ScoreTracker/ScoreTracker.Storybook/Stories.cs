@@ -713,6 +713,15 @@ public static class Stories
             Playground = JacketPage.Playground,
             Picture = JacketPage.Picture
         },
+        new("ChartVideo", "Chart video", typeof(ChartVideoPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "A chart’s video, in the place of its picture.",
+            OtherWords = "youtube watch play player movie film clip embed half side",
+            Components = [typeof(ChartVideo)],
+            Picture = ChartVideoPage.Picture,
+            PictureWidth = 420
+        },
         new("ChartName", "Chart name", typeof(ChartNamePage), GameComponents, "Charts")
         {
             Lede = "A chart in one line: bubble, picture and song name, and it opens the chart.",

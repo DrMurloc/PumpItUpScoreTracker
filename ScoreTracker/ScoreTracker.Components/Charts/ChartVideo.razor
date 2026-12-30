@@ -1,0 +1,82 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("One plays at a time. “Close video” puts the picture back. It stops by itself when its dialog closes, when the page shows another video in its place, or when another one starts. Nothing of the site ever lies over YouTube’s player.")]
+@attribute [AnswersKey("Enter, Space", "Plays it, and moves on into the player.")]
+@attribute [ReadsVariable("--video", "24.4375rem", "How wide it is, and the strip under it. Never wider than its box.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-video" data-size="@(Size == ArtSize.Card ? "card" : null)" data-fills="@Fills.When()" data-half="@Half?.Name()">
+    <div class="screen">
+        <Jacket Song="Song" Shape="JacketShape.Cover" Eager="true" />
+        @if (Source != null)
+        {
+            <div @key="(Source, From, Song.Name, OwnLabel)" class="reel" data-state="ready" data-film="@Film" data-from="@From.Plain()" data-song="@Song.Name" data-plays="@Plays.When()">
+                <button type="button" class="piu-iconbtn start" aria-label="@L["Watch {0}", Song.Name]" data-watch data-local>@IconArt.Draw(IconName.Watch)<span class="wait">@WaitingMark.OnACard</span></button>
+            </div>
+        }
+    </div>
+    @if (Half is { } half)
+    {
+        <p class="halves"><span class="piu-hide">@(half == VideoSide.Left ? L["This chart is on the left side of the video"] : L["This chart is on the right side of the video"])</span><span aria-hidden="true">@Label(VideoSide.Left)@Label(VideoSide.Right)</span></p>
+    }
+    @if (Source != null)
+    {
+        @if (!Fills)
+        {
+            <Button Kind="Kind.Quiet" Size="ScoreTracker.Components.Size.Small" Icon="IconName.Close" data-unwatch data-local>@L["Close video"]</Button>
+        }
+        <p class="line" role="status" hidden>@L["No connection. Press again when you’re back."]</p>
+    }
+</div>
+
+@code {
+    private const string AsWeSteerIt = "autoplay=1&enablejsapi=1&playsinline=1";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Its picture is there until it plays.")]
+    public Song Song { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The video’s address, as YouTube has it for a frame: `https://www.youtube.com/embed/…`. `null` is the picture alone, with nothing to press.")]
+    public string? Source { get; set; }
+
+    [Parameter]
+    [Says("The second it starts at. YouTube only starts on whole ones, so it’s up to a second early and never late.")]
+    public double From { get; set; }
+
+    [Parameter]
+    [Says("`Left` or `Right`: which half is this chart, when one video shows two.")]
+    public VideoSide? Half { get; set; }
+
+    [Parameter]
+    [Says("This chart, under its half: `S21`.")]
+    public string? OwnLabel { get; set; }
+
+    [Parameter]
+    [Says("The other chart, under the other half. When nobody knows it, that half stays empty.")]
+    public string? PartnerLabel { get; set; }
+
+    [Parameter]
+    [Says("`Page` is 391 wide at most, `Card` 192.")]
+    public ArtSize Size { get; set; } = ArtSize.Page;
+
+    [Parameter]
+    [Says("From edge to edge of its box, with square corners and without “Close video”: the top of a dialog, which closes itself.")]
+    public bool Fills { get; set; }
+
+    [Parameter]
+    [Says("It starts by itself as it arrives. Only where the reader has asked for it already, by pressing a video’s own row.")]
+    public bool Plays { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Film => $"{Source}{(Source!.Contains('?') ? '&' : '?')}{AsWeSteerIt}";
+
+    private RenderFragment Label(VideoSide side) => (side == Half ? OwnLabel : PartnerLabel) is { } label
+        ? side == VideoSide.Left ? @<span data-own="@((side == Half).When())"><i>▲</i>@label</span> : @<span data-own="@((side == Half).When())">@label<i>▲</i></span>
+        : @<span data-own="@((side == Half).When())"></span>;
+}

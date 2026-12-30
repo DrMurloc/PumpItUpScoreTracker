@@ -1,0 +1,42 @@
+<style>
+.pg-mid{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;align-items:start}
+.pg-sizes{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start}
+.pg-dialog{width:min(34rem,100%);margin-inline:auto;border:1px solid var(--line);border-radius:var(--round-3);overflow:hidden}
+@@container stage (max-width:32rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<Example Of="typeof(Examples.ChartVideo.APress)" Title="Nothing of the video loads before you press play. Then it’s where the picture was, from the second its song starts." />
+
+<Section Title="Two charts, one video">
+    <Example Of="typeof(Examples.ChartVideo.TwoCharts)" Title="Each chart is under its half, before it plays and while it does. The one you’re on has the color." />
+</Section>
+
+<Section Title="At the top of a dialog">
+    <p>From edge to edge, and the dialog’s own way out closes the video too. Opened from a video’s own row it plays by itself: that’s <code>Plays</code>.</p>
+    <Example Of="typeof(Examples.ChartVideo.FromEdgeToEdge)" Flush="true" />
+</Section>
+
+<Section Title="Two sizes">
+    <Example Of="typeof(Examples.ChartVideo.TwoSizes)" Title="Page is 391 wide, or as wide as the phone. Card is 192." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="200">
+        <State Label="Ready"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" /></State>
+        <State Label="Under a mouse"><div data-held="hover" data-held-part=".start"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" /></div></State>
+        <State Label="Under a finger"><div data-held="active" data-held-part=".start"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" /></div></State>
+        <State Label="Reached by keyboard"><div data-held="focus" data-held-part=".start"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" /></div></State>
+        <State Label="Loading"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" data-force="loading" /></State>
+        <State Label="No connection"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" data-force="offline" /></State>
+        <State Label="Only one of the two is known"><ChartVideo Song="Infinity" Source="@SampleVideos.InfinityS18AndS21" Size="ArtSize.Card" Half="VideoSide.Left" OwnLabel="S18" /></State>
+        <State Label="No video known"><ChartVideo Song="Infinity" Source="@null" Size="ArtSize.Card" /></State>
+        <State Label="No picture"><ChartVideo Song="SampleCharts.WithoutAPicture.Song" Source="@SampleVideos.InfinityD23" Size="ArtSize.Card" /></State>
+    </States>
+</Section>
+
+@code {
+    private static readonly Song Infinity = SampleCharts.Infinity.Song;
+
+    internal static readonly RenderFragment Picture = @<ChartVideo Song="SampleCharts.Infinity.Song" Source="@SampleVideos.InfinityD23" />;
+}
