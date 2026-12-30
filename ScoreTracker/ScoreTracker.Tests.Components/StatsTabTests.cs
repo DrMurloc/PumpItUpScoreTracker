@@ -88,13 +88,15 @@ public sealed class StatsTabTests : OneChartTestBase
 
     [Theory]
     [Trait("Verifies", "CSTATS-019")]
-    [InlineData(984_156, false, "7 of 9 have SS or better, and so do you.", "SSS+:0|SSS:2|SS+:0|SS:5|S+:0|S:2", "grade-ss")]
-    [InlineData(996_000, false, "1 of 9 have SSS+ or better, and so do you.", "SSS+:1|SSS:2|SS+:0|SS:5|S+:0|S:2", "grade-sssplus")]
-    [InlineData(984_156, true, "Half of them have SS or better.", "SSS+:0|SSS:2|SS+:0|SS:5|S+:0|S:2", null)]
-    public void TheGradesSayHowManyGotEachAndWhichIsTheirs(int best, bool isBroken, string says, string bars, string? theirs)
+    [InlineData(984_156, 2, false, "7 of 9 have SS or better, and so do you.", "SSS+:0|SSS:2|SS+:0|SS:5|S+:0|S:2", "grade-ss")]
+    [InlineData(996_000, 2, false, "1 of 10 have SSS+ or better, and so do you.", "SSS+:1|SSS:2|SS+:0|SS:5|S+:0|S:2", "grade-sssplus")]
+    [InlineData(812_000, 2, false, "10 of 10 have A or better, and so do you.", "SSS+:0|SSS:2|SS+:0|SS:5|S+:0|S:2|AAA+:0|AAA:0|AA+:0|AA:0|A+:0|A:1", "grade-a")]
+    [InlineData(984_156, 2, true, "Half of them have SS or better.", "SSS+:0|SSS:2|SS+:0|SS:5|S+:0|S:2", null)]
+    [InlineData(984_156, 7, true, "Half of them have SS or better.", "SSS+:0|SSS:2|SS+:0|SS:5|S+:0|S:7", null)]
+    public void TheGradesSayHowManyGotEachAndWhichIsTheirs(int best, int haveS, bool isBroken, string says, string bars, string? theirs)
     {
         TheirBestIs(Best(best, isBroken: isBroken));
-        Tracked(12, 9, (PhoenixLetterGrade.SSS, 2), (PhoenixLetterGrade.SS, 5), (PhoenixLetterGrade.S, 2));
+        Tracked(20, 7 + haveS, (PhoenixLetterGrade.SSS, 2), (PhoenixLetterGrade.SS, 5), (PhoenixLetterGrade.S, haveS));
 
         var dialog = OpenOn(DetailsTab.Stats);
 
