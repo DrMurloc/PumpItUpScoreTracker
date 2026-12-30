@@ -1,0 +1,22 @@
+<style>
+.pg-many{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18.5rem),1fr));gap:1rem;align-items:start}
+</style>
+
+<Example Of="typeof(Examples.ResultCard.TheGoalReached)" Title="What it’s worth, what it added, the goal and what’s next each stand there only when the page knows them." Narrow="true" />
+
+<Section Title="A Perfect Game">
+    <p>The first one on a chart says so by itself. The number has the color it has among your peers.</p>
+    <Example Of="typeof(Examples.ResultCard.APerfectGame)" Narrow="true" />
+</Section>
+
+<Section Title="Nothing to celebrate">
+    <Example Of="typeof(Examples.ResultCard.NothingToCelebrate)" Title="A broken run, a lower score and the same one with a better plate. Each says what changed and nothing more." />
+</Section>
+
+<Section Title="Other mixes">
+    <Example Of="typeof(Examples.ResultCard.OtherMixes)" Title="Rise, a better letter on XX, and a first one without a number." />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<Panel style="--bleed:1rem"><ResultCard Chart="SampleCharts.CapriceOfDjOtada" Mix="MixEnum.Phoenix2" Now="SampleRecords.Better" Before="SampleRecords.Mine" Worth="360.4" Gain="2.82" /></Panel>;
+}

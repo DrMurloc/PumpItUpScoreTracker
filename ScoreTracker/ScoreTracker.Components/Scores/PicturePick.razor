@@ -35,6 +35,10 @@
     public MixEnum? Mix { get; set; }
 
     [Parameter]
+    [Says("One more before the first plate or grade, printed as its name: “Passed” on Rise, which has no plate for a plain pass.")]
+    public PictureChoice? First { get; set; }
+
+    [Parameter]
     [Says("Any other set, in your order: an id, a name, a picture or something drawn, and if there is one a mark such as “Now” and a second version of the picture.")]
     public IReadOnlyList<PictureChoice>? Items { get; set; }
 
@@ -71,17 +75,18 @@
     {
         _all = Items?.Select(item => new One(item.Id, item.Name, Own: item)).ToArray() ?? Art switch
         {
-            ArtKind.Grade => GradesOf(Its).Select(grade => new One(grade.GetName(), grade.GetName())).ToArray(),
+            ArtKind.Grade => Grades(Its).Select(grade => new One(grade.GetName(), grade.GetName())).ToArray(),
             ArtKind.Plate => Its.AwardsOf().Select(plate => new One(plate.GetName(), plate.GetName(Its), TakesOf(plate))).ToArray(),
             _ => throw new InvalidOperationException("A PicturePick needs plates, grades or Items of your own.")
         };
+        if (First is { } first) _all = [new One(first.Id, first.Name, first.Note, IsWords: true), .. _all];
         var cannotBe = Value is { } value && CannotBe(value) ? value : null;
         if (cannotBe == _toldThatItCannotBe) return;
         _toldThatItCannotBe = cannotBe;
         if (cannotBe != null) await TellAsync(_pick, null, ValueChanged);
     }
 
-    private static IEnumerable<PhoenixLetterGrade> GradesOf(MixEnum mix) => mix.UsesLegacyScoring() ? Enum.GetNames<XXLetterGrade>().Select(Enum.Parse<PhoenixLetterGrade>) : PhoenixLetterGradeHelperMethods.LadderFor(mix);
+    internal static IEnumerable<PhoenixLetterGrade> Grades(MixEnum mix) => mix.UsesLegacyScoring() ? Enum.GetNames<XXLetterGrade>().Select(Enum.Parse<PhoenixLetterGrade>) : PhoenixLetterGradeHelperMethods.LadderFor(mix);
 
     private string TakesOf(PhoenixPlate plate)
     {
@@ -135,9 +140,11 @@
 
     private static string NameOf(One one) => string.Join(", ", new[] { one.Name, one.Takes, one.Own?.Mark, one.Own?.Second == null ? null : Versions }.OfType<string>());
 
-    private RenderFragment Inside(One one) => one.Own is not { } own
+    private RenderFragment Inside(One one) => one.IsWords
+        ? @<span class="piu-art" data-words data-kind="plate" aria-hidden="true">@one.Name</span>
+        : one.Own is not { } own
         ? @<GameArt Art="Art!.Value" Name="@one.Name" Mix="Its" Hidden="true" />
         : @<text>@if (own.Drawn != null) {<span class="pic" aria-hidden="true">@own.Drawn</span>} else {<img src="@own.Picture" alt="" loading="lazy" decoding="async" />}<span class="name" translate="no">@own.Name</span>@if (own.Second != null) {<span class="mark" data-n>@Versions</span>}@if (own.Mark != null) {<span class="mark">@own.Mark</span>}</text>;
 
-    private sealed record One(string Id, string Name, string? Takes = null, PictureChoice? Own = null);
+    private sealed record One(string Id, string Name, string? Takes = null, PictureChoice? Own = null, bool IsWords = false);
 }

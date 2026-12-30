@@ -71,6 +71,10 @@ else
     public bool Plain { get; set; }
 
     [Parameter]
+    [Says("The score it was. The number counts from there once, as it arrives.")]
+    public int? CountsFrom { get; set; }
+
+    [Parameter]
     [Says("A group’s line was pressed. Without it, that board opens in `ChartDetails`.")]
     public EventCallback<PeerBoard> OnOpenBoard { get; set; }
 
@@ -94,7 +98,7 @@ else
 
     protected override void OnParametersSet()
     {
-        _drawn = new DrawnScore(Score, Mix);
+        _drawn = new DrawnScore(Score, Mix, CountsFrom: CountsFrom);
         _progress = Score is { Number: { } number, Result.IsBroken: false } && !Mix.UsesLegacyScoring() ? GradeProgress.Of(PhoenixScore.From(number), Mix) : null;
         _ink = _progress == null ? default : (Colors ?? Theirs ?? ScoreColors.Usual).InkOf(Place, Standing?.Of ?? 0, _progress);
     }

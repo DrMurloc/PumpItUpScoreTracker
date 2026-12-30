@@ -58,8 +58,11 @@ public sealed class LocalizationKeyTests
         [FeatureToggle.ChartDetails] = new[]
         {
             "ScoreTracker/ScoreTracker.Components/Charts/ChartVideo.razor",
+            "ScoreTracker/ScoreTracker.Components/Charts/GoalWords.cs",
             "ScoreTracker/ScoreTracker.Components/Charts/GradeGoals.razor",
             "ScoreTracker/ScoreTracker.Components/Charts/SongLine.razor",
+            "ScoreTracker/ScoreTracker.Components/Scores/ResultCard.razor",
+            "ScoreTracker/ScoreTracker.Components/Scores/ScoreInPlace.razor",
             "ScoreTracker/ScoreTracker/Components/ChartDetails/"
         }
     };

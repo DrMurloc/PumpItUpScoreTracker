@@ -1,0 +1,218 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Sections
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
+@attribute [Says("With `data-focus` the cursor is in the number as soon as the form stands on the page. A `ScoreForm` is the other one: a number and a list in two boxes, where a contest’s score goes.")]
+@attribute [AnswersKey("Enter", "Saves.")]
+@attribute [AnswersKey("Arrow keys", "Move along the plates, and tap.")]
+@attribute [AnswersKey("Space", "Takes the tapped plate off. On a letter it says that it broke, and again that it didn’t.")]
+@inject IStringLocalizer L
+
+<form @attributes="More" id="@Id" class="piu-rec" novalidate data-letters="@IsLetters.When()" data-row="@Row" data-top="@Top" data-by-plate="@_isByPlate.When()" @onsubmit="SaveAsync">
+    <div @key="Chart.Id" class="ask">
+        <CascadingValue Value="Asked">
+            <ScoreField @ref="_field" Label="@L["Score"]" Mix="Mix" Value="_starts" />
+        </CascadingValue>
+        <PicturePick Label="@(IsLetters ? L["Grade"] : L["Plate"])" Art="@(IsLetters ? ArtKind.Grade : ArtKind.Plate)" Mix="Mix" First="PlainPass" Value="@Tapped" ValueChanged="Tap" IsOff="CannotBe" />
+        <p class="unsaid">@Rule</p>
+        @if (IsLetters)
+        {
+            <span class="broke" hidden><Checkbox Label="@L["Broken"]" @bind-Value="_broke" /></span>
+        }
+    </div>
+    @if (Error != null)
+    {
+        <Notice Tone="Tone.Danger" Live="true">@Error</Notice>
+    }
+    @if (SavesIn == null)
+    {
+        <div class="foot">@Save</div>
+    }
+</form>
+@if (SavesIn != null)
+{
+    <SectionContent SectionName="@SavesIn">@Save</SectionContent>
+}
+
+@code {
+    private const string Passed = "Passed";
+
+    private static readonly string Top = PhoenixPlate.PerfectGame.GetName();
+
+    private readonly string _id = $"rec-{Guid.NewGuid():N}"[..12];
+
+    private ScoreField? _field;
+    private Guid _chart;
+    private int? _starts;
+    private string? _tapped;
+    private bool _broke;
+    private TypedScore _typed = TypedScore.Nothing;
+    private bool _isByPlate;
+    private bool _isSaving;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The chart. With another one the form begins again.")]
+    public Chart Chart { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What there is to tap: the plates, on Rise “Passed” before its three marks, and on XX and older the letters. There the number may be left out.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("The score that goes when this one is saved. It’s under the number, and pressed it’s in the form.")]
+    public ScoreEntry? Before { get; set; }
+
+    [Parameter]
+    [Says("What stands in it from the beginning. Without it, nothing.")]
+    public ScoreEntry? Starts { get; set; }
+
+    [Parameter]
+    [Says("How many points a Great costs on this chart. Then the line under the number says “9 Greats from SSS+”, else “3,796 to SSS+”.")]
+    public double? GreatCosts { get; set; }
+
+    [Parameter]
+    [Says("The `SectionName` of the `SectionOutlet` where Save goes, in a dialog’s foot. Without it, Save is under the plates.")]
+    public string? SavesIn { get; set; }
+
+    [Parameter]
+    [Says("While it saves. It can’t be pressed twice.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Why it didn’t save. What was typed stays.")]
+    public string? Error { get; set; }
+
+    [Parameter]
+    [Says("Save was pressed: the number and the plate, or Broken when nothing is tapped. On Rise, “Passed” is an entry with neither. On XX and older it’s the letter, broken or not, with the number when there is one.")]
+    public EventCallback<ScoreEntry> OnSave { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Id => More?.GetValueOrDefault("id") as string ?? _id;
+
+    private bool IsBusy => Busy || _isSaving;
+
+    private bool IsLetters => Mix.UsesLegacyScoring();
+
+    private bool HasAPlateForEveryPass => Mix.AwardsOf().Contains(PhoenixPlate.RoughGame);
+
+    private PictureChoice? PlainPass => IsLetters || HasAPlateForEveryPass ? null : new PictureChoice(Passed, L["Passed"]) { Note = L["with a miss or more"] };
+
+    private string? Row => PlainPass == null ? null : "short";
+
+    private string Rule => IsLetters ? L["Tap the letter you got. Tap it again if it broke."] : HasAPlateForEveryPass ? L["No plate means broken."] : L["Nothing tapped means broken."];
+
+    private bool IsPerfect => !IsLetters && _typed.Value == TypedScore.Highest;
+
+    private string? Tapped => IsPerfect ? Top : CannotBe(_tapped) ? null : _tapped;
+
+    private bool IsBroken => IsLetters ? _broke : Tapped == null;
+
+    private ScoreEntry? Entry => IsLetters
+        ? _tapped == null || _typed.IsTooHigh ? null : new ScoreEntry(Enum.Parse<XXLetterGrade>(_tapped), _typed.Value is { } points ? XXScore.From(points) : null, _broke)
+        : _typed.Value is { } number ? new ScoreEntry(number, Result) : null;
+
+    private ScoreResult Result => Tapped switch
+    {
+        null => ScoreResult.Broken,
+        Passed => default,
+        var plate => PhoenixPlateHelperMethods.TryParse(plate)
+    };
+
+    private ScoreAsked Asked => new(Before, ScoreKeep.Typed, false, IsBroken, IsBusy, Hear, EventCallback.Factory.Create(this, Refill))
+    {
+        Stands = new ScoreStands(Words, GreatCosts, Award) { Letters = IsLetters ? Letters : null, Placeholder = IsLetters ? L["Score, if you like"] : null }
+    };
+
+    private ScoreWords Words
+    {
+        get
+        {
+            var goals = new GoalWords(L);
+            return ScoreWords.Of(L) with
+            {
+                OverAPass = L["Replaces a pass"], Top = L["Every step Perfect"], APerfectGame = goals.APerfectGame,
+                OneGreat = goals.Greats(1), Greats = L["{0} Greats"], OneGreatFrom = goals.OneGreatFrom, GreatsFrom = goals.GreatsFrom
+            };
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (_chart == Chart.Id) return;
+        _chart = Chart.Id;
+        Put(Starts);
+        _starts = Starts?.Number;
+        (_typed, _isByPlate) = (TypedScore.Of(_starts, IsLetters), false);
+    }
+
+    private void Put(ScoreEntry? entry)
+    {
+        _broke = entry is { Result.IsBroken: true };
+        _tapped = IsLetters ? entry?.Grade?.GetName() : entry is not { Result.IsBroken: false } ? null : entry.Result.Plate?.GetName() ?? PlainPass?.Id;
+    }
+
+    private bool CannotBe(string? id) => !IsLetters && _typed.Value != null && IsPerfect != (id == Top);
+
+    private void Hear(TypedScore typed)
+    {
+        var wasPerfect = IsPerfect;
+        (_typed, _isByPlate) = (typed, false);
+        if (_tapped == Top && !IsPerfect && (wasPerfect || typed.Value != null)) _tapped = null;
+        StateHasChanged();
+    }
+
+    private void Tap(string? id)
+    {
+        if (IsLetters)
+        {
+            if (id != null) (_tapped, _broke) = (id, false);
+        }
+        else if (_isByPlate)
+        {
+            _tapped = id;
+            _field!.Write(null);
+        }
+        else if (!IsPerfect)
+        {
+            _tapped = id;
+            if (id != Top || _typed.Digits.Length > 0) return;
+            _field!.Write(TypedScore.Highest);
+            _isByPlate = true;
+        }
+    }
+
+    private void Refill()
+    {
+        Put(Before);
+        _field!.Write(Before!.Number);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (IsBusy) return;
+        if (_typed.Offer is { } offer) _field!.Write(offer);
+        if (Entry is not { } entry) return;
+
+        _isSaving = true;
+        try
+        {
+            await OnSave.InvokeAsync(entry);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private RenderFragment Save => @<button type="submit" form="@Id" class="piu-btn" data-kind="primary" data-saves aria-disabled="true" aria-busy="@(IsBusy ? "true" : null)"><span class="label"><span class="score">@L["Save score"]</span><span class="broken">@L["Save as broken"]</span><span class="saving">@L["Saving"]</span></span></button>;
+
+    private RenderFragment Letters => @<text>@foreach (var grade in PicturePick.Grades(Mix)) {<span @key="grade" class="is">@GameMarks.Letter(grade, Mix, isLazy: true)</span>}</text>;
+
+    private RenderFragment Award => @<span class="got" aria-hidden="true">@if (!IsLetters) {@if (PlainPass is { } pass) {<span class="is">@pass.Name</span>}@foreach (var plate in Mix.AwardsOf()) {<span @key="plate" class="is">@GameMarks.Plate(plate, Mix, isRead: false, isLazy: true)</span>}}<span class="no">@L["Broken"]</span></span>;
+}

@@ -1,0 +1,40 @@
+<style>
+.live:has(dialog[data-inline]){display:grid;grid-template-columns:minmax(0,1fr)}
+.ex-stage dialog[data-inline]{position:static;justify-self:center;margin:0;opacity:1;translate:none}
+.pg-form{width:100%}
+</style>
+
+<Example Of="typeof(Examples.ScoreInPlace.InADialog)" Title="Type a score and tap the plate you got. Tap nothing, and it’s a run that broke: Save says so. Your score, pressed, stands in the form." Live="true" />
+
+<Section Title="On Rise">
+    <p>Rise marks only the best passes, so a plain pass is one to tap as well.</p>
+    <Example Of="typeof(Examples.ScoreInPlace.OnRise)" Narrow="true" Live="true" />
+</Section>
+
+<Section Title="On XX and older">
+    <p>There the letter is the score, and the number may be left out. A second tap on the same letter says that it broke, a third takes that back.</p>
+    <Example Of="typeof(Examples.ScoreInPlace.InLetters)" Narrow="true" Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="Nothing typed"><div class="pg-form">@Form(null)</div></State>
+        <State Label="Nothing tapped" Note="It’s broken, and it would take a pass’s place"><div class="pg-form">@Form(new ScoreEntry(948_310, ScoreResult.Broken))</div></State>
+        <State Label="Under your score"><div class="pg-form">@Form(new ScoreEntry(984_576, PhoenixPlate.TalentedGame))</div></State>
+        <State Label="The same as your score"><div class="pg-form">@Form(SampleRecords.Mine)</div></State>
+        <State Label="Over it" Note="The next grade, counted in Greats"><div class="pg-form">@Form(SampleRecords.Better)</div></State>
+        <State Label="A full score" Note="A Perfect Game by itself, and nothing else"><div class="pg-form">@Form(SampleRecords.Perfect)</div></State>
+        <State Label="While it saves"><div class="pg-form"><ScoreInPlace Chart="SampleCharts.CapriceOfDjOtada" Mix="MixEnum.Phoenix2" Starts="SampleRecords.Better" Busy="true" /></div></State>
+        <State Label="It didn’t save"><div class="pg-form"><ScoreInPlace Chart="SampleCharts.CapriceOfDjOtada" Mix="MixEnum.Phoenix2" Starts="SampleRecords.Better" Error="That didn’t save. What you typed is still here." /></div></State>
+        <State Label="Under a mouse"><div class="pg-form" data-held="hover" data-held-part=".pick:nth-child(6)">@Form(null)</div></State>
+        <State Label="Under a finger"><div class="pg-form" data-held="active" data-held-part=".pick:nth-child(6)">@Form(null)</div></State>
+        <State Label="Reached by keyboard"><div class="pg-form" data-held="focus" data-held-part=".pick:nth-child(5)">@Form(SampleRecords.Better)</div></State>
+        <State Label="A letter that broke"><div class="pg-form"><ScoreInPlace Chart="SampleCharts.CapriceOfDjOtada" Mix="MixEnum.XX" Starts="new ScoreEntry(XXLetterGrade.A, isBroken: true)" /></div></State>
+    </States>
+</Section>
+
+@code {
+    private static RenderFragment Form(ScoreEntry? starts) => @<ScoreInPlace Chart="SampleCharts.CapriceOfDjOtada" Mix="MixEnum.Phoenix2" Before="SampleRecords.Mine" Starts="starts" GreatCosts="SampleRecords.AGreatCosts" />;
+
+    internal static readonly RenderFragment Picture = Form(SampleRecords.Better);
+}

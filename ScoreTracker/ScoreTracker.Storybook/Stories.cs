@@ -664,6 +664,25 @@ public static class Stories
             Picture = ScoreFormPage.Picture,
             PictureWidth = 420
         },
+        new("ScoreInPlace", "Score in place", typeof(ScoreInPlacePage), GameComponents, "Scores")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where your score stands you type the new one, and tap the plate you got. Nothing tapped is broken.",
+            OtherWords = "record score entry submit quick record add score input plate picker broken passed letter inline no box",
+            Components = [typeof(ScoreInPlace)],
+            Records = [typeof(ScoreEntry)],
+            Picture = ScoreInPlacePage.Picture,
+            PictureWidth = 380
+        },
+        new("ResultCard", "Result card", typeof(ResultCardPage), GameComponents, "Scores")
+        {
+            Lede = "What stands where the form was, once a score is saved: the new one beside the one before, and what it brought.",
+            OtherWords = "saved recorded after save gain worth pumbility goal reached next grade perfect game celebrate result screen",
+            Components = [typeof(ResultCard)],
+            Records = [typeof(ScoreEntry), typeof(PeerStanding), typeof(GradeGoal)],
+            Picture = ResultCardPage.Picture,
+            PictureWidth = 380
+        },
         new("ChartLife", "Chart life", typeof(ChartLifePage), GameComponents, "Scores")
         {
             Lede = "What happened to a chart on each mix, the oldest first.",
