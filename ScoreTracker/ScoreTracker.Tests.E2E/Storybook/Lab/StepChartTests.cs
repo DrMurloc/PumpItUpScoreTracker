@@ -45,8 +45,7 @@ public sealed class StepChartTests(StorybookFixture storybook) : LabTest(storybo
         await OpenDialogAsync("chart");
         await SayAsync((8, "first"), (31, "middle"), (47, "last"));
 
-        var line = (await Page.Locator("#chart .bars").BoundingBoxAsync())!;
-        await Page.Mouse.ClickAsync(line.X + line.Width / 2, line.Y + 4);
+        await PressTheMiddleOfTheLineAsync();
         await ExpectMiddleAsync(30);
         await ExpectSaidAsync("middle");
 
@@ -56,11 +55,13 @@ public sealed class StepChartTests(StorybookFixture storybook) : LabTest(storybo
 
         await Page.EvaluateAsync("document.querySelector('.cd-steps').hidden = true");
         await FramesAsync(5);
-        await Page.Mouse.ClickAsync(line.X + line.Width / 2, line.Y + 4);
+        await PressTheMiddleOfTheLineAsync();
         await FramesAsync(5);
+        await ExpectOpenAsync("chart");
         await Page.EvaluateAsync("document.querySelector('.cd-steps').hidden = false");
         await FramesAsync(5);
         await ExpectMiddleAsync(45);
+        await ExpectSaidAsync("last");
     }
 
     [Fact]
@@ -105,8 +106,14 @@ public sealed class StepChartTests(StorybookFixture storybook) : LabTest(storybo
             """, comments.Select(comment => new[] { $"{comment.At}", comment.Id }).ToArray());
     }
 
+    private async Task PressTheMiddleOfTheLineAsync()
+    {
+        var line = Page.Locator("#chart .bars");
+        await line.ClickAsync(new LocatorClickOptions { Position = new Position { X = (await line.BoundingBoxAsync())!.Width / 2, Y = 4 } });
+    }
+
     private Task ExpectSaidAsync(string id) => Page.WaitForFunctionAsync("id => window.said === id", id);
 
     private Task ExpectMiddleAsync(double second) => Page.WaitForFunctionAsync(
-        "second => { const view = inner.stepChartView, middle = view.tOf(view.box.scrollTop + (view.box.clientHeight - view.panelEl.offsetHeight) / 2); return Math.abs(middle - second) < .3; }", second);
+        "second => { const view = inner.stepChartView, middle = view.tOf(view.box.scrollTop + (view.box.clientHeight - view.panelEl.offsetHeight) / 2); return Math.abs(middle - second) < .1; }", second);
 }
