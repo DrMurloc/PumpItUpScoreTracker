@@ -80,6 +80,14 @@ public sealed class ResultCardTests : ComponentTestBase
     }
 
     [Fact]
+    public void ABrokenRunThatWasThereAlreadySaysThatNothingChanged()
+    {
+        var broken = new ScoreEntry(948_310, ScoreResult.Broken);
+
+        Assert.Equal("Same as before. Nothing changed", Draw(broken, broken).Find(".plain").TextContent);
+    }
+
+    [Fact]
     [Trait("Verifies", "CHARTKIT-005")]
     public void APassWhoseScoreNobodyKnowsIsNothingToCompareWith()
     {

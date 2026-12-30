@@ -213,6 +213,8 @@ public sealed class ScoreInPlaceTests : ComponentTestBase
         Assert.Equal(("948,310", null), (TextIn(form), Tapped(form)));
 
         Assert.Null(Tapped(Draw(p => p.Add(f => f.Starts, new ScoreEntry(970_512)))));
+        var withoutANumber = Draw(p => p.Add(f => f.Starts, new ScoreEntry((ScoreResult)PhoenixPlate.FairGame)));
+        Assert.Equal((LetGo, "Fair Game"), (TextIn(withoutANumber), Tapped(withoutANumber)));
     }
 
     [Fact]
@@ -304,7 +306,7 @@ public sealed class ScoreInPlaceTests : ComponentTestBase
         var saving = SaveAsync(form);
         await SaveAsync(form);
         Assert.Single(_saved);
-        Assert.Equal("true", form.Find("[data-saves]").GetAttribute("aria-busy"));
+        Assert.Equal(["true", "true"], form.FindAll("form, [data-saves]").Select(part => part.GetAttribute("aria-busy")));
 
         answer.SetResult();
         await saving;

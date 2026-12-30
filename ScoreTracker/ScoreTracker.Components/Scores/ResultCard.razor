@@ -131,9 +131,9 @@
 
     private string? Plain => Way switch
     {
+        _ when Now == Before => L["Same as before. Nothing changed"],
         ResultWay.Broken when Had == null => null,
         ResultWay.Broken or ResultWay.Lower => L["Chart Details: Replaced {0}", Replaced],
-        ResultWay.Same when Now == Had => L["Same as before. Nothing changed"],
         ResultWay.Same => Now.Result.Plate is { } plate ? L["Same score, now with {0}", plate.GetName(Mix)] : null,
         _ => Now.Number == null ? L["Passed"] : null
     };

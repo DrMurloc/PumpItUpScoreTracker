@@ -60,12 +60,16 @@
     public bool AtSide { get; set; }
 
     [Parameter]
-    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`. With `AskFirst` a link in it that leaves the page asks too, and so does a button with `data-leaves`, before it does what it does: Next, or a form’s Cancel. Name the part it takes away, `data-leaves=\".the-form\"`, and only words in there count. A script asks the same with `PIU.stays(element, part)`, where the page puts something else in the dialog by itself, and hears whether the reader stays with their words.")]
+    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`. With `AskFirst` a link in it that leaves the page asks too, and so does a button with `data-leaves`, before it does what it does: Next, or a form’s Cancel. Name the part it takes away, `data-leaves=\".the-form\"`, and only words in there count. What a form is saving isn’t asked for. A script asks the same with `PIU.stays(element, part)`, where the page puts something else in the dialog by itself, and hears whether the reader stays with their words.")]
     public CloseRule Closes { get; set; }
 
     [Parameter]
     [Says("The question for `AskFirst`. Its answers are always “Keep editing” and “Discard”.")]
     public string? Ask { get; set; }
+
+    [Parameter]
+    [Says("A line under the question, for what stays as it is.")]
+    public string? AskNote { get; set; }
 
     [Parameter]
     [Says("`First` shows grey shapes in the body. The title and the way out are there already.")]
@@ -136,7 +140,7 @@
 
     private RenderFragment Columns => @<text><div class="column">@ChildContent</div><div class="column">@Beside</div></text>;
 
-    private RenderFragment Question => @<div class="ask" role="group" aria-labelledby="@($"{Name}-q")"><span class="words"><b id="@($"{Name}-q")">@(Ask ?? L["Leave without saving?"])</b></span><span class="answers"><Button data-keep data-local>@L["Keep editing"]</Button><Button Kind="Kind.Primary" Tone="Tone.Danger" data-discard data-local>@L["Discard"]</Button></span></div>;
+    private RenderFragment Question => @<div class="ask" role="group" aria-labelledby="@($"{Name}-q")"><span class="words"><b id="@($"{Name}-q")">@(Ask ?? L["Leave without saving?"])</b>@if (AskNote != null) {<small>@AskNote</small>}</span><span class="answers"><Button data-keep data-local>@L["Keep editing"]</Button><Button Kind="Kind.Primary" Tone="Tone.Danger" data-discard data-local>@L["Discard"]</Button></span></div>;
 
     private RenderFragment Shapes => Flush
         ? @<Loading Skeleton="SkeletonShape.BoardRow" Count="5" />

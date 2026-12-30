@@ -95,6 +95,7 @@ public sealed class LabPage : ComponentBase
             "LiveDraws" => Draw.Live<Draws>(),
             "LiveFilms" => Draw.Live<Films>(),
             "LiveRecords" => Draw.Live<Records>(),
+            "LiveSavesInADialog" => Draw.Live<SavesInADialog>(),
             "LiveTalks" => Draw.Live<Talks>(),
             "LiveFirstWords" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private)),
             "LiveOnwards" => Draw.Live<Onwards>(),

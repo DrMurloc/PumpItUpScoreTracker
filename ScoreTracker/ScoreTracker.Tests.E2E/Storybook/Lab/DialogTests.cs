@@ -161,6 +161,37 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [Theory]
     [Trait("Verifies", "LIB-007")]
     [InlineData(Engine.Chrome)]
+    public async Task WhatAFormInItIsSavingIsNotAskedForAndTheQuestionThatStandsThereGoes(Engine engine)
+    {
+        await OpenAsync("LiveSavesInADialog", engine);
+        var (question, x) = (Page.Locator("#chart > .foot > .ask"), Page.Locator("#chart > .head > .piu-iconbtn"));
+        await OpenDialogAsync("chart");
+        await Page.Keyboard.TypeAsync("991204");
+        Line.Hold();
+        await Page.Locator("[data-saves]").ClickAsync();
+        await x.ClickAsync();
+        await Expect(question).ToBeVisibleAsync();
+        await ExpectFocusAsync("Keep editing");
+
+        Line.LetGo();
+        await Expect(question).ToBeHiddenAsync();
+        await ExpectOpenAsync("chart");
+        await PressAsync("fail");
+        await Expect(Page.Locator("#form [role=alert]")).ToBeVisibleAsync();
+        await x.ClickAsync();
+        await ExpectFocusAsync("Keep editing");
+        await Button("Keep editing").ClickAsync();
+        await Page.Locator("[data-saves]").ClickAsync();
+        await Expect(Page.Locator("#form[aria-busy=true]")).ToBeVisibleAsync();
+
+        await x.ClickAsync();
+
+        await ExpectClosedAsync("chart");
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-007")]
+    [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ALinkThatLeavesThePageAsksForHalfWrittenWordsAndOneThatLosesNothingDoesNot(Engine engine)
     {
