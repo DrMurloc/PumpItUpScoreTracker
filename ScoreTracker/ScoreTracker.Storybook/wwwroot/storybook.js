@@ -420,6 +420,7 @@
     if (video.dataset.force === 'offline') { $(':scope > .line', video).hidden = false; return; }
     $('.reel', video).dataset.state = 'loading'; $('.start', video).setAttribute('aria-busy', 'true');
   });
+  $$('[data-line-at]').forEach(box => { const line = $('.bars', box), now = $('.now', line); now.hidden = false; now.style.left = `${100 * box.dataset.lineAt / line.dataset.long}%`; });
   PIU.arrives('.live:not([inert]) [data-begins-by]', box => $(box.dataset.beginsBy, box)?.click());
   PIU.arrives('.live:not([inert])', live => { const box = live.closest('[data-asks-at]'); if (box) PIU.asks($$('.piu-confirm', live)[box.dataset.asksAt]); });
   $$('[data-card]').forEach(place => {

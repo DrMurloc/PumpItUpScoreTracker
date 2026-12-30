@@ -25,7 +25,7 @@ public sealed class PickTests : ComponentTestBase
         get
         {
             var data = new TheoryData<string, bool>();
-            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList", "LineBoard", "A pull", "StatPicks", "DayBars", "FaceField", "LightMap", "LightMapInside", "SessionStrip", "LevelMap", "Odds" })
+            foreach (var part in new[] { "Segmented", "ChoiceChips", "All", "ChoiceCards", "Switch", "Checkbox", "Select", "MixPicker", "RangeSlider", "Tabs", "PicturePick", "RadioList", "LineBoard", "A pull", "StatPicks", "DayBars", "FaceField", "LightMap", "LightMapInside", "SessionStrip", "LevelMap", "Odds", "GradeGoals" })
                 foreach (var atOnce in new[] { true, false }) data.Add(part, atOnce);
             return data;
         }
@@ -52,6 +52,7 @@ public sealed class PickTests : ComponentTestBase
         "RangeSlider" => page.Find("input").ChangeAsync(new ChangeEventArgs { Value = "65" }),
         "Tabs" => page.FindAll("[role=tab]")[1].ClickAsync(new MouseEventArgs()),
         "PicturePick" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "Fair Game" }),
+        "GradeGoals" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "rival" }),
         "RadioList" => page.FindAll("input")[1].ChangeAsync(new ChangeEventArgs { Value = "1" }),
         "A pull" => page.Find(".ends").TriggerEventAsync("onswitched", new SwitchedEventArgs { Ids = ["d", "w"], On = false }),
         "LightMap" => page.Find("[data-hears]").TriggerEventAsync("onlightpicked", new LightPickedEventArgs { Number = 1, To = "ca" }),
@@ -74,6 +75,7 @@ public sealed class PickTests : ComponentTestBase
         "MixPicker" => Drawn<MixPicker>(("Mixes", Mixes.All), ("Value", MixEnum.Phoenix2), ("ValueChanged", Breaks<MixEnum?>(atOnce))),
         "RangeSlider" => Drawn<RangeSlider>(("Min", 0.0), ("Max", 100.0), ("Value", new NumberSpan(60)), ("ValueChanged", Breaks<NumberSpan>(atOnce))),
         "PicturePick" => Drawn<PicturePick>(("Art", ArtKind.Plate), ("Mix", MixEnum.Phoenix2), ("ValueChanged", Breaks<string?>(atOnce))),
+        "GradeGoals" => Drawn<GradeGoals>(("Goals", SampleGoals.AfterAPass), ("Mix", MixEnum.Phoenix2), ("ValueChanged", Breaks<string>(atOnce))),
         "RadioList" => Drawn<RadioList<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),
         "LineBoard" or "A pull" => Drawn<LineBoard>(("ChildContent", (RenderFragment)Ends), ("OnSwitch", Breaks<SwitchedLines>(atOnce))),
         "StatPicks" => Drawn<StatPicks<string>>(("Items", Periods), ("Value", "d"), ("ValueChanged", Breaks<string>(atOnce))),

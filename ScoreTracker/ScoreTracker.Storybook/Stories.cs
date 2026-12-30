@@ -722,6 +722,34 @@ public static class Stories
             Picture = ChartVideoPage.Picture,
             PictureWidth = 420
         },
+        new("SongLine", "Song line", typeof(SongLinePage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "A whole song in one line: where it’s hard, where runs end, and where its video is.",
+            OtherWords = "density timeline scrub seek progress bar hardest part breaks fail histogram video time map",
+            Components = [typeof(SongLine)],
+            Records = [typeof(SongBar), typeof(HardestPart), typeof(RunEnd)],
+            Picture = SongLinePage.Picture,
+            PictureWidth = 420
+        },
+        new("GradeGoals", "Grade goals", typeof(GradeGoalsPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "What the next grade takes, counted in Greats, and what it brings.",
+            OtherWords = "next grade aim target progress greats missing points away rival pumbility goal",
+            Components = [typeof(GradeGoals)],
+            Records = [typeof(GradeGoal), typeof(GreatsInstead)],
+            Picture = GradeGoalsPage.Picture,
+            PictureWidth = 420
+        },
+        new("NextChart", "Next chart", typeof(NextChartPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "The button to the chart after this one, with its picture.",
+            OtherWords = "previous next back step walk through list arrow keys j k pager",
+            Components = [typeof(NextChart)],
+            Picture = NextChartPage.Picture
+        },
         new("ChartName", "Chart name", typeof(ChartNamePage), GameComponents, "Charts")
         {
             Lede = "A chart in one line: bubble, picture and song name, and it opens the chart.",

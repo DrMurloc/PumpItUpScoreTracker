@@ -1,0 +1,20 @@
+<div class="pg-open"><Button Opens="whole-chart">Open a chart and its board</Button></div>
+
+<Dialog Id="whole-chart" Eyebrow="Phoenix 2" Title="1950" Flush="true">
+    <Lead><DifficultyBubble Chart="SampleCharts.NineteenFiftyLower" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent>
+        <ChartVideo id="whole-film" Song="SampleCharts.NineteenFiftyLower.Song" Source="@SampleVideos.NineteenFiftyS16AndS20" From="SampleVideos.NineteenFiftyS20Starts" Half="VideoSide.Right" OwnLabel="S20" PartnerLabel="S16" Fills="true" />
+        <div class="pg-column">
+            <SongLine Bars="SampleSongLines.NineteenFifty" Length="SampleSongLines.NineteenFiftyLasts" Hardest="SampleSongLines.AnchorRun" Runs="SampleSongLines.WhereItIsHardest" EndHere="14" Video="whole-film" StartsAt="SampleVideos.NineteenFiftyS20Starts" />
+            <GradeGoals Goals="SampleGoals.AfterAPass" Mix="MixEnum.Phoenix2" Best="SampleGoals.Best" Help="@SampleGoals.AGreatHere" />
+        </div>
+    </ChildContent>
+    <Beside><Board Rows="_first" Columns="_score" Count="_first.Length" Empty="Nobody has played this yet." aria-label="Best scores" /></Beside>
+    <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Close</Button></Foot>
+</Dialog>
+
+@code {
+    private static readonly SampleEntry[] _first = SampleChartBoard.CapriceOfDjOtada.Take(50).ToArray();
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
+}

@@ -1,0 +1,28 @@
+using Microsoft.AspNetCore.Components;
+
+namespace ScoreTracker.Components;
+
+internal static class InASentence
+{
+    public static RenderFragment Bold(string sentence, string part, string? name = null) => builder =>
+    {
+        var known = Place(sentence, name, 0);
+        var bold = Place(sentence, part, 0);
+        if (bold is { } first && known is { } taken && first.From < taken.To && taken.From < first.To) bold = Place(sentence, part, taken.To);
+        var at = 0;
+        foreach (var ((from, to), isBold) in new[] { (Is: bold, IsBold: true), (Is: known, IsBold: false) }.Where(each => each.Is != null).Select(each => (each.Is!.Value, each.IsBold)).OrderBy(each => each.Value.From))
+        {
+            builder.AddContent(0, sentence[at..from]);
+            builder.OpenElement(1, isBold ? "b" : "span");
+            if (!isBold) builder.AddAttribute(2, "translate", "no");
+            builder.AddContent(3, sentence[from..to]);
+            builder.CloseElement();
+            at = to;
+        }
+
+        builder.AddContent(4, sentence[at..]);
+    };
+
+    private static (int From, int To)? Place(string sentence, string? part, int after) =>
+        string.IsNullOrEmpty(part) || sentence.IndexOf(part, after, StringComparison.Ordinal) is not (>= 0 and var from) ? null : (from, from + part.Length);
+}

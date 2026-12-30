@@ -2,8 +2,8 @@
 html{scroll-padding-top:80px;background:var(--mix-bg);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);background-attachment:fixed;color:var(--mix-ink);font:400 16px/1.6 var(--font-body);overflow-x:clip;min-height:100vh}
 .page-body :is(p,li,td,dd,figcaption)>a:not([class],.ex-stage *,dialog *){color:var(--mix-primary);text-underline-offset:3px;text-decoration-thickness:1px}
-.doc code,.doc kbd{-webkit-box-decoration-break:clone;box-decoration-break:clone;font:500 .86em/1.4 var(--font-code);background:var(--mix-surface-muted);border-radius:4px;padding:.12em .38em;overflow-wrap:anywhere}
-.doc kbd{border:1px solid var(--line-strong);border-bottom-width:2px;white-space:nowrap}
+.doc code,.doc kbd:not(.piu-key){-webkit-box-decoration-break:clone;box-decoration-break:clone;font:500 .86em/1.4 var(--font-code);background:var(--mix-surface-muted);border-radius:4px;padding:.12em .38em;overflow-wrap:anywhere}
+.doc kbd:not(.piu-key){border:1px solid var(--line-strong);border-bottom-width:2px;white-space:nowrap}
 
 :where(header).bar{position:fixed;inset:0 0 auto;height:56px;z-index:60;display:flex;align-items:center;gap:12px;padding:0 20px;background:color-mix(in srgb,var(--mix-nav) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
 :where(header).bar .brand{display:flex;align-items:center;gap:10px;font:700 22px/1 var(--font-display);letter-spacing:.01em;color:var(--mix-ink);text-decoration:none;white-space:nowrap}

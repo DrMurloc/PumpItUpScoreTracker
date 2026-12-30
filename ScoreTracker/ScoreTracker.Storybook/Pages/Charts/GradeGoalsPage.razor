@@ -1,0 +1,32 @@
+<style>.pg-goals{width:100%}</style>
+
+<Example Of="typeof(Examples.GradeGoals.AfterAPass)" Title="Each dash is a Great less. Press another grade, or Rocío: the words under it say what that takes and brings." Narrow="true" Live="true" />
+
+<Section Title="Before a pass">
+    <p>Then a dash is a Great you may hit and still get there. When there are too many to draw, each stands for a few of them, and the “?” says so.</p>
+    <Example Of="typeof(Examples.GradeGoals.BeforeAPass)" Narrow="true" />
+</Section>
+
+<Section Title="When nobody knows how many notes it has">
+    <p>One dash for each, and points in place of Greats.</p>
+    <Example Of="typeof(Examples.GradeGoals.WithoutNotes)" Narrow="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="300">
+        <State Label="At rest"><div class="pg-goals">@Goals("SSS")</div></State>
+        <State Label="Under a mouse"><div class="pg-goals" data-held="hover" data-held-part=".stop:nth-child(3)">@Goals("SSS")</div></State>
+        <State Label="Under a finger"><div class="pg-goals" data-held="active" data-held-part=".stop:nth-child(3)">@Goals("SSS")</div></State>
+        <State Label="Reached by keyboard"><div class="pg-goals" data-held="focus" data-held-part=".stop:nth-child(1)">@Goals("SSS")</div></State>
+        <State Label="A player picked"><div class="pg-goals">@Goals("rival")</div></State>
+        <State Label="A Perfect Game picked"><div class="pg-goals">@Goals("pg")</div></State>
+        <State Label="Five Greats a dash"><div class="pg-goals"><GradeGoals Goals="SampleGoals.FarAway" Mix="MixEnum.Phoenix2" Best="SampleGoals.LowBest" /></div></State>
+        <State Label="One left"><div class="pg-goals"><GradeGoals Goals="SampleGoals.AfterAPass.TakeLast(1).ToArray()" Mix="MixEnum.Phoenix2" Best="SampleGoals.Best" /></div></State>
+    </States>
+</Section>
+
+@code {
+    private static RenderFragment Goals(string picked) => @<GradeGoals Goals="SampleGoals.AfterAPass" Mix="MixEnum.Phoenix2" Best="SampleGoals.Best" Help="@SampleGoals.AGreatHere" Value="@picked" />;
+
+    internal static readonly RenderFragment Picture = Goals("SSS");
+}

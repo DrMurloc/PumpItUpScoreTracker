@@ -37,5 +37,40 @@
   document.addEventListener('close', e => { if (film && e.target.contains(film.reel)) stop(); }, true);
   addEventListener('online', () => document.querySelectorAll(`${VIDEO} > .line`).forEach(line => { line.hidden = true; }));
   PIU.arrives(`${VIDEO} .reel[data-plays]`, reel => play(reel, +reel.dataset.from));
-  Object.assign(PIU, { playFrom });
+  Object.assign(PIU, { playFrom, isPlaying: video => !!film && !!video && video.contains(film.reel) });
+})();
+(() => {
+  const LINE = '.piu-song > .bars[data-video]', STEP = 5, LEAP = 20, spots = new WeakMap(), hold = (at, from, to) => Math.max(from, Math.min(to, at)), clock = at => `${Math.floor(at / 60)}:${String(Math.floor(at % 60)).padStart(2, '0')}`;
+  const longOf = line => +line.dataset.long;
+  const show = (line, at) => { const now = line.querySelector(':scope > .now'); now.hidden = at === null; if (at !== null) now.style.left = `${100 * at / longOf(line)}%`; };
+  const say = (line, at) => { line.setAttribute('aria-valuenow', Math.floor(at)); line.setAttribute('aria-valuetext', clock(at)); };
+  const play = (line, at) => { say(line, at); PIU.playFrom(document.getElementById(line.dataset.video), +line.dataset.starts + at); };
+  const put = (line, at) => { spots.set(line, at); show(line, at); };
+  document.addEventListener('filmat', e => {
+    const video = e.target.closest('.piu-video'); if (!video?.id) return;
+    for (const line of document.querySelectorAll(`${LINE}[data-video="${CSS.escape(video.id)}"]`)) {
+      if (e.detail === null) { show(line, null); continue; }
+      const at = hold(e.detail - line.dataset.starts, 0, longOf(line)); put(line, at); if (document.activeElement !== line) say(line, at);
+    }
+  });
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.('[data-plays-from]'); if (by) { PIU.playFrom(document.getElementById(by.dataset.video), +by.dataset.playsFrom); return; }
+    const line = e.target.closest?.(LINE); if (!line) return;
+    const { left, width } = line.getBoundingClientRect(); play(line, hold((e.clientX - left) / width, 0, 1) * longOf(line));
+  });
+  document.addEventListener('keydown', e => {
+    const line = e.target.closest?.(LINE); if (!line || e.altKey || e.ctrlKey || e.metaKey) return; const at = spots.get(line) ?? 0;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(line, at); return; }
+    const to = { ArrowRight: at + STEP, ArrowUp: at + STEP, ArrowLeft: at - STEP, ArrowDown: at - STEP, PageUp: at + LEAP, PageDown: at - LEAP, Home: 0, End: longOf(line) - STEP }[e.key]; if (to === undefined) return;
+    e.preventDefault(); const next = hold(to, 0, longOf(line) - 1); put(line, next); if (PIU.isPlaying(document.getElementById(line.dataset.video))) play(line, next); else say(line, next);
+  });
+  document.addEventListener('focusout', e => { if (e.target.matches?.(LINE) && !PIU.isPlaying(document.getElementById(e.target.dataset.video))) show(e.target, null); });
+})();
+(() => {
+  const TYPES = 'input:not([type=radio], [type=checkbox], [type=button]), textarea, select, [contenteditable]';
+  document.addEventListener('keydown', e => {
+    const key = e.key.toUpperCase(); if (key !== 'J' && key !== 'K' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.closest?.(TYPES)) return;
+    const within = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document, by = [...within.querySelectorAll(`.piu-walk[data-key="${key}"]:enabled`)].find(each => each.checkVisibility());
+    if (by) { e.preventDefault(); by.click(); }
+  });
 })();
