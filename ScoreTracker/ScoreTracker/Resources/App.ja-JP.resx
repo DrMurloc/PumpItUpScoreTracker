@@ -12240,8 +12240,8 @@
   <data name="Passes" xml:space="preserve">
 	  <value>クリア</value>
   </data>
-  <data name="Passes at 24 and up per player" xml:space="preserve">
-    <value>1人あたりの​24以上クリア数</value>
+  <data name="Passes at 24 and up" xml:space="preserve">
+    <value>24以上のクリア数</value>
   </data>
   <data name="Passes by competitive level" xml:space="preserve">
     <value>競技レベル別クリア</value>
