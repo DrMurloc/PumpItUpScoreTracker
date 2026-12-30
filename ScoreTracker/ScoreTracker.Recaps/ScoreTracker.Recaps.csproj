@@ -30,7 +30,7 @@
     <ProjectReference Include="..\ScoreTracker.Domain\ScoreTracker.Domain.csproj" />
     <!-- Transitional (P5): the single ChartAttemptDbContext still lives in ScoreTracker.Data. -->
     <ProjectReference Include="..\ScoreTracker.Data\ScoreTracker.Data.csproj" />
-    <!-- Vertical→vertical contracts: which setting is the Hardmode switch (ADR-004, D1).
+    <!-- Vertical→vertical contracts: which setting is the Hardmode switch.
          The only link to another vertical; everything else comes through Domain's ports and events. -->
     <ProjectReference Include="..\ScoreTracker.PlayerProgress\ScoreTracker.PlayerProgress.csproj" />
   </ItemGroup>

@@ -1,6 +1,6 @@
 # The languages
 
-For an epic, this is the last step of mocking: the owner has approved the English, and nothing is cut into tickets yet. The texts wait in the epic's folder, and go into the code once, with the last ticket. How they look is checked once, on the finished pages, in the final review ([review.md](review.md)).
+For an epic, this is the last step of mocking: the owner has approved the English, and nothing is cut into tickets yet.
 
 A run of one, or a round with only a few new texts, skips this. The builder of its last ticket translates them as the last commit ([builder.md](builder.md)).
 
@@ -20,7 +20,7 @@ The first one, `piu-scores-leaderboards/languages/` in the notes, has the word c
 > - **Say what the English says,** no more and no less, in a sentence a player there would write. If one seems wrong, translate it as it stands and tell me.
 > - **Keep each text about as long as the English,** as well as you can, above all on buttons, headings and labels. A Korean or Japanese character counts as two. Never bend the language for it.
 > - **Don't open pages or take screenshots.** The final review looks at the finished pages in your language.
-> - **A word the site has already:** if it means something else here, this feature gets an entry of its own, `<Feature>: <text>`. If it's wrong wherever it's used, correct it. If players can live with it, leave it.
+> - **A word the site has already:** if it means something else here, this feature gets an entry of its own, `<Feature>: <text>`.
 >
 > Stop when you'd be happy to see it live. Report the texts that stay clearly longer than the English, up to ten words a player might choose differently, and any English that isn't true.
 
@@ -33,10 +33,4 @@ The first one, `piu-scores-leaderboards/languages/` in the notes, has the word c
 
 ## Into the code, once
 
-Every epic adds to the same nine `App.*.resx` files, so with several in flight, each pull request that touches them conflicts with the others. A run touches them once ([builder.md](builder.md) has the steps):
-
-1. **The first ticket** lists the folders of the epic's new pages and components in `WaitingForLanguages` (`LocalizationKeyTests`), under its toggle. The tests then pass without the entries, and everything can merge.
-2. **The tickets between** leave the nine files alone, but for the few texts that can't wait.
-3. **The last ticket's last commit** brings every text of the run and takes the line out. That's before the final review, whose tester looks at every language.
-
-Another round under the same toggle does the same.
+A run touches the nine `App.*.resx` files once ([builder.md](builder.md) has the steps).

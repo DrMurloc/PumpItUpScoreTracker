@@ -1,7 +1,6 @@
 # UX guidelines
 
-The design rules, and why. The game's words are in [DOMAIN.md](DOMAIN.md), and what one page does is in its spec. This page
-changes only when the owner has approved the words.
+The design rules, and why. The game's words are in [DOMAIN.md](DOMAIN.md), and what one page does is in its spec.
 
 ## 1. Themes
 
