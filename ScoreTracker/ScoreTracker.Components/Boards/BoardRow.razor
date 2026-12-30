@@ -77,7 +77,9 @@ else
 
     private string? Way => _look.WayTo(Entry);
 
-    private bool Goes => Held && (OnOpen.HasDelegate || Way != null);
+    private EventCallback? Press => _look.GoTo(Entry);
+
+    private bool Goes => Held && (OnOpen.HasDelegate || Way != null || Press != null);
 
     private bool HasEnd => InABoard == null ? Opens : _look.HasEnds;
 
@@ -100,7 +102,7 @@ else
 
     private bool HasColumn(int at) => !_look.Columns[at].InAGroup || _groups?.All.Any(_look.IsNarrowed) == true;
 
-    private RenderFragment Row => @<li @attributes="Marks" data-press="@((Opens || Way != null || Goes).When())">
+    private RenderFragment Row => @<li @attributes="Marks" data-press="@((Opens || Way != null || Press != null || Goes).When())">
         @PlacesHere
         <span class="change">@if (!_look.IsStill && Entry.Place is { } place) {<Change By="@(Entry.Was - place)" Of="ChangeKind.Places" />}</span>
         <span class="who"><PlayerName Player="Entry.Player" Plain="Goes" Face="Size != Size.Small" Flag="Size != Size.Small" />@PlayerSigns.In(_groups, MarkIn, L, Entry.Player, "piu-sign gives")@if (Entry.Tag != null) {<Tag Words="@Entry.Tag" />}</span>
@@ -139,10 +141,10 @@ else
 
     private RenderFragment PlacesHere => @<text>@foreach (var (at, whose) in _groups.Each(PlaceIn)) {<span @attributes="whose" class="place" data-top="@((at <= First).When())">@(at?.ToString("N0") ?? Figure.Dash)</span>}</text>;
 
-    private RenderFragment End => @<text>@if (Opens) {<button type="button" class="open" aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Open || _look.OpensByItself ? _more : null)" aria-label="@L["More about {0}", Entry.Player.Name]" @onclick="OnOpen">@IconArt.Draw(IconName.Expand)</button>} else if (Way != null && !Held) {<a class="go" href="@Way" data-way-to="@Entry.Player.Name" aria-label="@L["Show {0} in the list", Entry.Player.Name]" @onclick="_look.Left">@IconArt.Draw(IconName.On)</a>}</text>;
+    private RenderFragment End => @<text>@if (Opens) {<button type="button" class="open" aria-expanded="@(Open ? "true" : "false")" aria-controls="@(Open || _look.OpensByItself ? _more : null)" aria-label="@L["More about {0}", Entry.Player.Name]" @onclick="OnOpen">@IconArt.Draw(IconName.Expand)</button>} else if (Way != null && !Held) {<a class="go" href="@Way" data-way-to="@Entry.Player.Name" aria-label="@L["Show {0} in the list", Entry.Player.Name]" @onclick="_look.Left">@IconArt.Draw(IconName.On)</a>} else if (Press is { } press && !Held) {<button type="button" class="go" data-way-to="@Entry.Player.Name" aria-label="@L["Show {0} in the list", Entry.Player.Name]" @onclick="press">@IconArt.Draw(IconName.On)</button>}</text>;
 
     private RenderFragment GoToYourPlace => @<text>@if (Way != null) {<a class="go" href="@Way">@Words</a>}
- else {<button type="button" class="go" @onclick="OnOpen">@Words</button>}</text>;
+ else {<button type="button" class="go" @onclick="Press ?? OnOpen">@Words</button>}</text>;
 
     private RenderFragment Words => @<text><span>@L["Go to your place"]</span>@IconArt.Draw(_look.IsAbove ? IconName.Up : IconName.Down)</text>;
 

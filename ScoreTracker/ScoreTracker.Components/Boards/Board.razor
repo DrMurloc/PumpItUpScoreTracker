@@ -75,7 +75,7 @@
             }
             @if (HasPages)
             {
-                <Pager Page="Page" Count="Count" PageHref="PageHref" />
+                <Pager Page="Page" Count="Count" PageHref="PageHref" PageChanged="PageChanged" />
             }
             @if (_signs.Count > 0)
             {
@@ -139,6 +139,10 @@
     public Func<int, string>? PageHref { get; set; }
 
     [Parameter]
+    [Says("In place of addresses, inside a dialog: another page was pressed, or the way to somebody’s place on one.")]
+    public EventCallback<int> PageChanged { get; set; }
+
+    [Parameter]
     [Says("Set it and “Find a player” is above. Pressing someone found goes to their page and lights their row.")]
     public Func<string, CancellationToken, Task<IReadOnlyList<Found<T>>>>? Find { get; set; }
 
@@ -182,7 +186,7 @@
 
     private Load LoadNow => Load == Load.Ready && _finder.IsLooking ? Load.Refreshing : Load;
 
-    private bool HasPages => PageHref != null && !IsAWidget && !IsSearched && Count > RowsOnAPage;
+    private bool HasPages => (PageHref != null || PageChanged.HasDelegate) && !IsAWidget && !IsSearched && Count > RowsOnAPage;
 
     private string? SeesAll => IsAWidget && !IsSmall && _shown.Count < Count ? PageHref?.Invoke(1) : null;
 
@@ -228,6 +232,10 @@
             WayTo = entry => IsAWidget || entry.Place is not { } place ? null
                 : ReferenceEquals(entry, _held) ? PageHref?.Invoke(YourPage)
                 : IsSearched ? PageHref?.Invoke(PageOf(entry.Row ?? place))
+                : null,
+            GoTo = entry => IsAWidget || !PageChanged.HasDelegate || entry.Place is not { } place ? null
+                : ReferenceEquals(entry, _held) ? EventCallback.Factory.Create(this, () => GoAsync(YourPage))
+                : IsSearched ? EventCallback.Factory.Create(this, () => GoAsync(PageOf(entry.Row ?? place)))
                 : null
         };
         PutAside(all);
@@ -300,6 +308,12 @@
         if (!await _finder.AskAsync(name, Find!)) return;
         if (_finder.Problem != null) Log.LogError(_finder.Problem, "A search on a board failed");
         Arrange();
+    }
+
+    private Task GoAsync(int page)
+    {
+        if (IsSearched) Clear();
+        return PageChanged.InvokeAsync(page);
     }
 
     private void Clear()

@@ -299,6 +299,23 @@ public sealed class BoardTests : ComponentTestBase
         });
     }
 
+    [Fact]
+    [Trait("Verifies", "GAMELIB-007")]
+    public async Task WithoutAddressesItsPagesAndTheWayToSomebodyArePressed()
+    {
+        var turned = new List<int>();
+        var board = RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, SampleRanking.All.Take(50).ToArray()).Add(b => b.Columns, Pumbility).Add(b => b.You, You).Add(b => b.Count, 3018).Add(b => b.PageChanged, turned.Add)
+            .Add(b => b.Find, (_, _) => Task.FromResult<IReadOnlyList<Found<SampleEntry>>>([new(SampleRanking.All[120], FoundKind.Player, SampleRanking.All[120].Player.Name)])));
+
+        Assert.Empty(board.FindAll(".piu-pager a, .pinned a.go"));
+        await board.Find(".pinned button.go").ClickAsync(new MouseEventArgs());
+        await board.Find(".top input").ChangeAsync(new ChangeEventArgs { Value = SampleRanking.All[120].Player.Name });
+        await board.Find("button.go[data-way-to]").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal([(You.Place!.Value - 1) / 50 + 1, 3], turned);
+        Assert.Empty(board.FindAll("button.go[data-way-to]"));
+    }
+
     private static SampleEntry With(PlayerCard player, PlayerMark mark) => SampleRanking.Of(player) with { Mark = mark };
 
     private IRenderedComponent<Board<SampleEntry>> Whole(SampleEntry[] rows) => RenderComponent<Board<SampleEntry>>(p => p.Add(b => b.Rows, rows).Add(b => b.Columns, Pumbility).Add(b => b.You, You).Add(b => b.Count, rows.Length));
