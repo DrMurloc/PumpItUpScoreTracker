@@ -49,7 +49,8 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
             },
             rests: () => document.readyState === 'complete' && document.fonts.status === 'loaded' && !asks && !leaves && !look.waitsFor().length && performance.now() - changed > 500,
             wrong(phone) {
-              const wrong = [...errors, ...look.waitsFor()];
+              const isAnEcho = said => look.broke() && said.includes("not in the 'Connected' State");
+              const wrong = [...errors.filter(said => !isAnEcho(said)), ...look.waitsFor()];
               if (look.broke()) wrong.push('it shows the error bar');
               if (document.querySelector('.dash-widget-error')) wrong.push('a widget on it broke');
               const wide = document.documentElement.scrollWidth;
