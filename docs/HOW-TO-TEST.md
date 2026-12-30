@@ -78,8 +78,8 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 - A [lab](HOW-TO-BUILD-COMPONENTS.md#the-lab) page holds one part and rests until the test asks. Its server answers when
   the test says so, never after a time.
 - Every page of the site is opened by three visitors: the owner on a desktop, a player and somebody signed out on a phone.
-  A new address with a value in it needs a line in that test's table, `Addresses`. For one page:
-  `--filter "DisplayName~%22/Charts%22"`.
+  A new address with a value in it, or one that sends a visitor to sign in, needs a line in that test's table, `Addresses`.
+  For one page: `--filter "DisplayName~%22/Charts%22"`.
 - Wait for a state, never for a time. The limit on a wait may be long.
 - On the whole site nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only
   file upload is a fake, so no browser test proves a real one.
