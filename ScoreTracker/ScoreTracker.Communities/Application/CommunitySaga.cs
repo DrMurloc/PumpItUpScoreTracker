@@ -884,8 +884,13 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var community = await _finder.Find(request.CommuityName, cancellationToken);
         if (community == null) return Array.Empty<UserPhoenixScore>();
 
-        return await _scores.GetPhoenixScores(request.Mix, community.MemberIds, request.ChartId,
+        var viewerIsMember = _currentUser.IsLoggedIn && community.MemberIds.Contains(_currentUser.User.Id);
+        if (!viewerIsMember && community.PrivacyType == CommunityPrivacyType.Private)
+            return Array.Empty<UserPhoenixScore>();
+
+        var scores = await _scores.GetPhoenixScores(request.Mix, community.MemberIds, request.ChartId,
             cancellationToken);
+        return viewerIsMember ? scores : scores.Where(score => score.IsPublic).ToArray();
     }
 
     public async Task<IEnumerable<CommunityOverviewRecord>> Handle(GetPublicCommunitiesQuery request,
