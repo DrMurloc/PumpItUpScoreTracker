@@ -13,16 +13,16 @@ Ask who does the thing you're proving:
 | A public endpoint: its exact JSON. A failure means tools that use it would break | `ScoreTracker.Tests.Api` | no |
 | A page or a component: what it draws and hands to the browser, what it asks for, where it sends the reader | `ScoreTracker.Tests.Components`, with bUnit: the whole page, with its real children | no |
 | SQL Server, or another vertical over the bus: the rows, a migration, how many statements | `ScoreTracker.Tests.Integration`: a repository, or a real handler on real repositories | yes |
-| The running site, in its answer to one request: status, a redirect or a refusal no page decides, cookies, headers, the head, the statements that request takes | `ScoreTracker.Tests.E2E`, with an `HttpClient` and no page, like `NonComponentEndpointTests` | yes |
+| The running site, in its answer to one request: status, a redirect or a refusal no page decides, cookies, headers, the head, the statements that request takes | `ScoreTracker.Tests.E2E/Http`, without a browser | yes |
 | A script, or the browser itself: a key, a finger, a width, the focus, a lost line | `ScoreTracker.Tests.E2E/Storybook`, on made-up data | no |
 | Production, once it's deployed: it's up, on the new build, and what matters answers | `ScoreTracker.Tests.Production`, against the live site | no |
 
 - **If two of them do it, each gets its own test.** A "Done when" line about a page usually splits this way.
-- **A page gets no browser test of its own.** Eight journeys go through the whole site in a browser: the first sign-in
-  with PIUGAME, importing, uploading a CSV, recording a score onto a board, asking for deletion and stopping it, merging
-  two accounts and undoing it, switching mix and language, and a toggle the owner flips. Another one is the owner's
-  question.
-- **Production gets a few questions after each deploy.** They read and
+- **A page gets no browser test of its own.** `Tests.E2E/Site` opens every page and finds new ones by itself. Beside it
+  are eight journeys: the first sign-in with PIUGAME, importing, uploading a CSV, recording a score onto a board, asking
+  for deletion and stopping it, merging two accounts and undoing it, switching mix and language, and a toggle the owner
+  flips. Another one is the owner's question (`WhoOpensABrowserTests`).
+- **Production gets a few questions after each deploy,** a closed list. They read and
   never save, and only `main`'s pipeline asks them. By hand: `SITE=<address> dotnet test ScoreTracker/ScoreTracker.Tests.Production`.
 - **How a page looks beside its mock gets no test.** The tester at the end of an epic looks.
 
@@ -75,10 +75,15 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 - In the storybook it's about a part of the library or a script of the site, never a page. One test for each behaviour, not
   for each part that has it. In Chrome, and in Safari too only for the focus, Escape and Back, scrolling, sizes and the
   browser's own lists.
+- A [lab](HOW-TO-BUILD-COMPONENTS.md#the-lab) page holds one part and rests until the test asks. Its server answers when
+  the test says so, never after a time.
+- Every page of the site is opened by three visitors: the owner on a desktop, a player and somebody signed out on a phone.
+  A new address with a value in it needs a line in that test's table, `Addresses`. For one page:
+  `--filter "DisplayName~%22/Charts%22"`.
 - Wait for a state, never for a time. The limit on a wait may be long.
 - On the whole site nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only
   file upload is a fake, so no browser test proves a real one.
-- Seed a chart before expecting the home page. On an empty database it opens, then moves on to the setup page a moment
+- Seed a chart before expecting the home page. On an empty database it opens, then moves on to `/Dev/Populate` a moment
   later, so a check can pass here and fail in CI. World and the country communities don't exist until a player's profile is
   saved, either.
 - Don't measure anything that holds a jacket: jackets never load there, so its size is wrong.
