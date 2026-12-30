@@ -72,41 +72,6 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "BOARDS-001")]
-    [Trait("Verifies", "BOARDS-010")]
-    public async Task ARowOpensBeneathItselfOverTheLiveConnectionAndItsChartOpensTheDialog()
-    {
-        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
-        await _page.GotoAsync(Rankings);
-        await Expect(_page).ToHaveTitleAsync("Rankings · PIU Scores Leaderboards",
-            new PageAssertionsToHaveTitleOptions { Timeout = 60_000 });
-        await Expect(_page.Locator("html[data-open-rows-ready]")).ToHaveCountAsync(1,
-            new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
-        var opener = _page.Locator("[data-open-row]").First;
-
-        await opener.ClickAsync();
-
-        var opened = _page.Locator(".olb-grid-row:has-text('Player01') + .lb-open");
-        await Expect(opened.Locator(".lb-foot")).ToHaveTextAsync("Their top 1 of 1, by what each adds.",
-            new LocatorAssertionsToHaveTextOptions { Timeout = 30_000 });
-        await Expect(opener).ToHaveAttributeAsync("aria-expanded", "true");
-        await opened.Locator(".tier-chart-card").ClickAsync();
-        await Expect(_page.Locator(".chart-details-dialog")).ToContainTextAsync("Napalm",
-            new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
-        await _page.Locator(".chart-details-dialog")
-            .GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Close" }).ClickAsync();
-        await Expect(_page.Locator(".chart-details-dialog")).ToHaveCountAsync(0);
-
-        await _page.Locator("[data-open-row]").Nth(1).ClickAsync();
-        await Expect(_page.Locator(".olb-grid-row:has-text('Player02') + .lb-open")).ToHaveCountAsync(1);
-        await opener.ClickAsync();
-
-        await Expect(opened).ToHaveCountAsync(0);
-        await Expect(opener).ToHaveAttributeAsync("aria-expanded", "false");
-        await Expect(_page.Locator(".olb-grid-row:has-text('Player02') + .lb-open")).ToHaveCountAsync(1);
-    }
-
-    [Fact]
     [Trait("Verifies", "CBOARD-001")]
     public async Task WorldsAddressAndItsCardLeadHereOnceForWhoeverTheSectionIsOnFor()
     {
