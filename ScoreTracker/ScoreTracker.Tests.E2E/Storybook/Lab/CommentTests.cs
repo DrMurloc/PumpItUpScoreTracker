@@ -172,7 +172,7 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
         await Page.Locator(".who label").Nth(1).ClickAsync();
         await Page.Locator(".who label").Nth(0).ClickAsync();
         await Page.Locator(".how .piu-seg label").Nth(0).ClickAsync();
-        await Expect(Page.Locator(".how .piu-seg input").Nth(0)).ToBeCheckedAsync();
+        await Expect(Page.Locator(".piu-comments > .piu-comment").First).ToContainTextAsync("My first 26");
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("chart");
 
