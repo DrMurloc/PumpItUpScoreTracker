@@ -590,6 +590,25 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-025")]
+    public async Task AnAnnouncementThatOpensByItselfClosesThePanel()
+    {
+        await OpenAsync();
+        await Menu.ClickAsync();
+        await TypeAsync("gar");
+
+        await Page.EvaluateAsync("""
+            () => {
+                document.querySelector('main').insertAdjacentHTML('beforeend', '<div class="mud-dialog-container" tabindex="-1"><button type="button" id="got-it">Got it</button></div>');
+                document.querySelector('#got-it').focus();
+            }
+            """);
+
+        await ExpectClosedAsync();
+        await Expect(Page.Locator("#got-it")).ToBeFocusedAsync();
+    }
+
+    [Fact]
     [Trait("Verifies", "SEARCH-025")]
     public async Task ThePointerMarksARowAndAPressAnywhereOnItTakesIt()
     {
