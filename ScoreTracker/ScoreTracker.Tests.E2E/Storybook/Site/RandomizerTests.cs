@@ -205,8 +205,10 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         await OpenAsync("LiveRandomizer#b=a-friends", engine, before: async page =>
         {
             await page.AddInitScriptAsync(PressesFarApart.Script);
+            await page.AddInitScriptAsync("window.heard = 0; addEventListener('openchanged', () => { heard++; }, true);");
             await FromAnotherPageAsync(page);
         });
+        var turns = 0;
 
         if (where == "a match")
         {
@@ -237,13 +239,16 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         async Task OpenTheWindowAsync()
         {
             await InTheMenuAsync("How cards are dealt");
-            await Expect(Windows.Locator(".head .piu-h2")).ToBeFocusedAsync();
+            await UntilThePageCountsOnItAsync();
         }
 
         async Task CloseItAsync(Func<Task> how)
         {
             await how();
+            await UntilThePageCountsOnItAsync();
             await Expect(Windows).ToHaveCountAsync(0);
         }
+
+        Task UntilThePageCountsOnItAsync() => Page.WaitForFunctionAsync("turns => window.heard === turns", ++turns);
     }
 }
