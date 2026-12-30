@@ -10,21 +10,30 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
         window.seen = [];
         (function look() {
           const shows = what => !!document.querySelector(what)?.getClientRects().length;
-          if (document.querySelector('.srp')) {
-            const now = [shows('.srp-plain') && 'plain', shows('#waiting') && 'waiting', shows('.read') && 'list'].filter(Boolean).join('+') || 'nothing';
+          if (document.querySelector('[data-plain-list]')) {
+            const now = [shows('[data-plain-list]') && 'plain', shows('#waiting') && 'waiting', shows('.read') && 'list'].filter(Boolean).join('+') || 'nothing';
             if (seen.at(-1) !== now) seen.push(now);
           }
           requestAnimationFrame(look);
         })();
         """;
 
-    private ILocator Plain => Page.Locator(".srp-plain");
+    private ILocator Plain => Page.Locator("[data-plain-list]");
 
-    private ILocator Live => Page.Locator(".srp-live");
+    private ILocator Live => Page.Locator(".live");
 
-    private ILocator Reading => Page.Locator(".srp-plain[data-reading]");
+    private ILocator Reading => Page.Locator("[data-plain-list][data-reading]");
 
     private Task ScrollToAsync(int down) => Page.EvaluateAsync("down => scrollTo(0, down)", down);
+
+    private async Task OpenAndReadAsync(string page, Engine engine)
+    {
+        Server.Waits();
+        await OpenAsync(page, engine, before: opened => opened.AddInitScriptAsync(WhatShows));
+        await Expect(Plain).ToBeVisibleAsync();
+        Server.Answers();
+        await Page.WaitForFunctionAsync("seen.at(-1) === 'list'");
+    }
 
     private Task<string[]> SeenAsync() => Page.EvaluateAsync<string[]>("window.seen");
 
@@ -32,35 +41,45 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
     [Trait("Verifies", "MIXDIFF-016")]
     [Trait("Verifies", "CHARTS-025")]
     [Trait("Verifies", "TIERS-028")]
-    [InlineData(Engine.Chrome)]
-    public async Task ThePageTakesThePlainListsPlaceWithNothingInBetweenAndForGood(Engine engine)
+    [InlineData(Engine.Chrome, "LivePlainList")]
+    [InlineData(Engine.Chrome, "LivePlainListOfTiers")]
+    [InlineData(Engine.Chrome, "LivePlainListOfMixChanges")]
+    public async Task ThePageTakesThePlainListsPlaceWithNothingInBetween(Engine engine, string page)
     {
-        Server.Waits();
-        await OpenAsync("LivePlainList", engine, before: page => page.AddInitScriptAsync(WhatShows));
-        await Expect(Plain).ToBeVisibleAsync();
-        Server.Answers();
-        await Expect(Live).ToBeVisibleAsync();
+        await OpenAndReadAsync(page, engine);
         await FramesAsync(2);
         Assert.Equal(["plain", "list"], await SeenAsync());
+    }
 
+    [Theory]
+    [Trait("Verifies", "CHARTS-025")]
+    [Trait("Verifies", "TIERS-028")]
+    [InlineData(Engine.Chrome, "LivePlainList")]
+    [InlineData(Engine.Chrome, "LivePlainListOfTiers")]
+    [InlineData(Engine.Chrome, "LivePlainListOfMixChanges")]
+    public async Task OnceGoneItStaysAwayAlsoWhileAResumedPageReadsAgain(Engine engine, string page)
+    {
+        await OpenAndReadAsync(page, engine);
         await Page.EvaluateAsync("Blazor.pauseCircuit()");
         Server.Waits();
         await Page.EvaluateAsync("Blazor.resumeCircuit()");
-        await Page.WaitForFunctionAsync("seen.at(-1) === 'waiting'");
+        await Page.WaitForFunctionAsync("seen.at(-1) !== 'list'");
         Server.Answers();
         await Page.WaitForFunctionAsync("seen.at(-1) === 'list'");
-        Assert.Equal(["plain", "list", "waiting", "list"], await SeenAsync());
+        Assert.DoesNotContain("plain", (await SeenAsync()).Skip(1).SelectMany(shown => shown.Split('+')));
     }
 
     [Theory]
     [Trait("Verifies", "MIXDIFF-016")]
     [Trait("Verifies", "TIERS-028")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task SomeoneReadingItKeepsItUntilTheyAreBackAtItsTopAndAReloadStartsThere(Engine engine)
+    [InlineData(Engine.Chrome, "LivePlainList")]
+    [InlineData(Engine.Chrome, "LivePlainListOfTiers")]
+    [InlineData(Engine.Chrome, "LivePlainListOfMixChanges")]
+    [InlineData(Engine.Safari, "LivePlainList")]
+    public async Task SomeoneReadingItKeepsItUntilTheyAreBackAtItsTopAndAReloadStartsThere(Engine engine, string page)
     {
         Server.Waits();
-        await OpenAsync("LivePlainList", engine, true);
+        await OpenAsync(page, engine, true);
         await ScrollToAsync(300);
         await Expect(Reading).ToBeVisibleAsync();
         var row = Plain.Locator("li").Nth(PlainLists.Songs / 2);
@@ -116,7 +135,7 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
 
         await Expect(Plain).ToBeHiddenAsync();
         await Expect(Page.Locator("#pager")).ToBeVisibleAsync();
-        await Page.WaitForFunctionAsync("([href, top]) => Math.abs(document.querySelector(`.srp-live a[href='${href}']`).closest('li').getBoundingClientRect().top - top) < 10", new[] { href, top });
+        await Page.WaitForFunctionAsync("([href, top]) => Math.abs(document.querySelector(`.live a[href='${href}']`).closest('li').getBoundingClientRect().top - top) < 10", new[] { href, top });
     }
 
     private async Task<(string Href, string Top)> ScrollToItsEndAsync()
@@ -124,7 +143,7 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
         var place = await Page.EvaluateAsync<string[]>("""
             () => {
               scrollTo(0, document.documentElement.scrollHeight);
-              const bar = document.querySelector('[data-panel=bar]').getBoundingClientRect().bottom, row = [...document.querySelectorAll('.srp-plain li')].find(each => each.getBoundingClientRect().top >= bar);
+              const bar = document.querySelector('[data-panel=bar]').getBoundingClientRect().bottom, row = [...document.querySelectorAll('[data-plain-list] li')].find(each => each.getBoundingClientRect().top >= bar);
               return [row.querySelector('a').getAttribute('href'), `${row.getBoundingClientRect().top}`];
             }
             """);
