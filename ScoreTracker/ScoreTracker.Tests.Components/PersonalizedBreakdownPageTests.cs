@@ -16,6 +16,7 @@ using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Pages.TierLists;
 using ScoreTracker.Web.Services.Contracts;
 using Xunit;
@@ -202,4 +203,27 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
                 TimeSpan.FromSeconds(125), "BanYa", Bpm.From(160, 160)),
             ScoreTracker.SharedKernel.Enums.ChartType.Double, 18, MixEnum.Phoenix, "SUNNY", 700);
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task ChartDetailsGoesThroughTheListAChartStandsInAndAScoreSavedThereMovesItOnceTheyAreClosed()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var cut = RenderPage(movers: true);
+        await cut.Find(".bd-mover-name").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Hardest for your level", "Middling"], cut.Handed());
+        await cut.CloseDetailsAsync();
+        await cut.FindAll(".bd-gap-name").Single(name => name.TextContent.Contains("Middling")).ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Easiest for your level", "Middling", "Hardest for your level"], cut.Handed());
+
+        await cut.SaveInDetailsAsync(cut.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsDialog>>().Instance.Parameters.Get(d => d.Chart)!, 999_000);
+        Assert.Equal(["Easiest for your level −45,000", "Middling +59,000", "Hardest for your level +55,000"], Gaps(cut));
+
+        await cut.CloseDetailsAsync();
+        Assert.Equal(["Easiest for your level −45,000", "Hardest for your level +55,000", "Middling +59,000"], Gaps(cut));
+    }
+
+    private static string[] Gaps(IRenderedFragment cut) => cut.FindAll(".bd-gap-row").Where(row => row.QuerySelector(".bd-gap-fill") != null)
+        .Select(row => $"{row.QuerySelector(".bd-gap-title")!.TextContent} {string.Concat(row.QuerySelector(".bd-gap-num")!.TextContent.Where(c => char.IsDigit(c) || ",+−".Contains(c)))}").ToArray();
 }

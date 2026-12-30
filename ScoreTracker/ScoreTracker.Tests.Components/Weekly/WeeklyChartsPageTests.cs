@@ -215,4 +215,19 @@ public sealed class WeeklyChartsPageTests : ComponentTestBase
     {
         Mediator.Setup(m => m.Send(It.IsAny<TQuestion>(), It.IsAny<CancellationToken>())).ReturnsAsync(answer);
     }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-023")]
+    [InlineData(FeatureState.Live)]
+    [InlineData(FeatureState.Dark)]
+    public void ChartDetailsAreHandedTheWeeksChartsInTheirOrder(FeatureState openBoard)
+    {
+        Toggles.Set(FeatureToggle.OpenBoard, openBoard);
+        var (d20, daily) = (WeekOf.Chart(ChartType.Double, 20), WeekOf.Chart(ChartType.Single, 17));
+        Answer<GetWeekQuery, WeekView>(WeekOf.Boards(new WeekBoard(d20, []), new WeekBoard(_chart, [])) with { Daily = WeekOf.Daily(new WeekBoard(daily, [])) });
+        Answer<GetChartsQuery, IEnumerable<Chart>>([_chart, d20]);
+        Answer<GetWeeklyBoardQuery, WeeklyBoardView>(new WeeklyBoardView([.. new[] { d20, _chart }.Select(chart => new WeeklyBoardChartSummary(chart.Id, WeekOf.End, 0, [], null, false, [], 0))], true, false));
+
+        Assert.Equal([d20.Id, _chart.Id], Open().FindComponent<Bunit.TestDoubles.Stub<ChallengeDialogHost>>().Instance.Parameters.Get(host => host.Week));
+    }
 }

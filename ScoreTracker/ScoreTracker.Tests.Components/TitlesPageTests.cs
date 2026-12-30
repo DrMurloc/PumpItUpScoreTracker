@@ -378,4 +378,23 @@ public sealed class TitlesPageTests : ComponentTestBase
 
         Assert.DoesNotContain("with-art", Pip(page, "[DRILL] Lv.7").ClassList);
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task ChartDetailsGoesThroughTheChartsOfTheTitlesLadderAndAScoreSavedThereStandsOnTheCard()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var drillEight = TitleChart("Rock the house", "https://piu.test/rock.png", ChartType.Double, 22);
+        WithCharts(XxSingleBoss, drillEight, DrillSeven);
+        this.RenderInteractive();
+        var page = Render();
+        await Pip(page, "[DRILL] Lv.7").ClickAsync(new MouseEventArgs());
+        await page.Find(".title-drawer .tier-chart-card-jacket").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["Sorceress Elise", "Rock the house"], page.Handed());
+        await page.SaveInDetailsAsync(DrillSeven, 991_204);
+
+        Assert.Contains("991,204", page.Find(".title-drawer .tier-chart-card").TextContent);
+    }
 }

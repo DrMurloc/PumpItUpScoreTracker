@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using MudBlazor;
+using ScoreTracker.Application.Commands;
 using ScoreTracker.Application.Queries;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -889,4 +890,62 @@ public sealed class TierListPageTests : ComponentTestBase
                 TimeSpan.FromSeconds(125), "BanYa", Bpm.From(160, 160), channel),
             type, 24, mix, "SUNNY", 700);
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task ChartDetailsGoesThroughTheChartsInViewTierByTierAndNotThoseOfAFoldedTier()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var cut = RenderFolder(MixEnum.Phoenix2, Songs("Conflict", "Digitalis", "Halcyon"));
+        Assert.Equal(["Digitalis", "Halcyon", "Conflict"], cut.Handed());
+
+        await cut.Find(".tier-section-header").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["Conflict"], cut.Handed());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task AScoreSavedInChartDetailsShowsAtOnceAndMovesItsCardOnlyOnceTheyAreClosed()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        UiSettings.Setup(s => s.GetSetting("TierLists__GroupBy", It.IsAny<CancellationToken>(), It.IsAny<Guid?>())).ReturnsAsync("Score Ranking");
+        var charts = Songs("Conflict", "Digitalis");
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[0], 972_000));
+        await cut.Find(".tier-chart-card-jacket").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Conflict", "Digitalis"], cut.Handed());
+
+        await cut.SaveInDetailsAsync(charts[1], 991_204);
+        Assert.Contains("991,204", cut.FindAll(".tier-chart-card")[1].TextContent);
+        Assert.Equal(2, cut.FindAll(".tier-section").Count);
+
+        await cut.CloseDetailsAsync();
+        Assert.Contains("No peer has passed it", Assert.Single(cut.FindAll(".tier-section-name")).TextContent);
+
+        await cut.SaveInDetailsAsync(charts[0], 960_000, isBroken: true);
+        Assert.Equal(2, cut.FindAll(".tier-section").Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task AChartTakenOffToDoInChartDetailsLeavesTheFilteredListOnlyOnceTheyAreClosed()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var charts = Songs("Conflict", "Digitalis");
+        UiSettings.Setup(s => s.GetSetting(FilterSettingsKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>())).ReturnsAsync("{\"ToDo\":true}");
+        Mediator.Setup(m => m.Send(It.IsAny<GetSavedChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(charts.Select(chart => new SavedChartRecord(ChartListType.ToDo, chart.Id)).ToArray());
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+        await cut.Find(".tier-chart-card-jacket").ClickAsync(new MouseEventArgs());
+        cut.Handed();
+
+        await cut.ListedAsync(charts[0], ChartListType.ToDo, false);
+        Assert.Equal(["Conflict", "Digitalis"], Listed(cut));
+
+        await cut.CloseDetailsAsync();
+        Assert.Equal(["Digitalis"], Listed(cut));
+        Mediator.Verify(m => m.Send(It.IsAny<RemoveChartFromListCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static Chart[] Songs(params string[] songs) => songs.Select(song => ChartOn(MixEnum.Phoenix2, ChartType.Double, song)).ToArray();
 }

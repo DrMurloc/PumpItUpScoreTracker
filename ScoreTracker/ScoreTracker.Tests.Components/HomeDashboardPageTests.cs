@@ -401,4 +401,26 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
         Assert.Equal(WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo }), held[^1].ConfigJson);
         Assert.Equal("To Do", page.FindAll(".dash-widget-title").Last().TextContent.Trim());
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task AScoreSavedInChartDetailsStandsOnTheSuggestionOfItsMixAndABookmarkLeadsToTheList()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var id = GivenOneChart(ChartType.Single, MixEnum.Phoenix2, MixEnum.Phoenix);
+        Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([new RecordedPhoenixScore(id, 955_000, null, false, DateTimeOffset.UnixEpoch)]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetSavedChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        GivenAPageOnPhoenix2Holding(SuggestedCharts(null), SuggestedCharts(MixEnum.Phoenix));
+        var page = RenderPage();
+        Assert.Equal(2, page.FindAll(".dash-target-row").Count(row => row.TextContent.Contains("955,000")));
+        await page.Find(".dash-target-row").ClickAsync(new MouseEventArgs());
+        var chart = page.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsDialog>>().Instance.Parameters.Get(d => d.Chart)!;
+
+        await page.SaveInDetailsAsync(chart, 991_204);
+        await page.ListedAsync(chart, ChartListType.ToDo, true);
+
+        Assert.Equal([true, false], page.FindAll(".dash-target-row").Select(row => row.TextContent.Contains("991,204")));
+        Assert.True(page.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsDialog>>().Instance.Parameters.Get(d => d.IsToDo));
+        Mediator.Verify(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

@@ -387,4 +387,17 @@ public sealed class SessionHeroTests : ComponentTestBase
         return new RecentSessionsPage.ScoreEventRecord(chartId, at, score, "Fair Game", false, "seed",
             Session, classification, null);
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public void ChartDetailsGoesThroughAllTheChartsOfTheSessionInTheOrderOfItsPlays()
+    {
+        var charts = Enumerable.Range(10, 12).Select(level => ChartAt(ChartType.Single, level)).ToArray();
+        var rows = charts.Select((chart, at) => Row(chart.Id, Start.AddMinutes(at), 950_000, ScoreEventClassification.NewPass)).ToArray();
+        var session = FullBreakdown() with { Charts = charts.ToDictionary(chart => chart.Id), Scores = charts.Zip(rows).Select(each => new SessionScore(each.Second, each.First, HighlightFlags.None, null)).ToArray() };
+
+        var hero = RenderComponent<SessionHero>(p => p.Add(h => h.Breakdown, session));
+
+        Assert.Equal(Enumerable.Range(10, 12).Reverse(), hero.Instance.InTheSession().Select(each => (int)each.Chart.Level));
+    }
 }

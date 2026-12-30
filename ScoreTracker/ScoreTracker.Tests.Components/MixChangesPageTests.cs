@@ -496,4 +496,17 @@ public sealed class MixChangesPageTests : ComponentTestBase
         Assert.DoesNotContain("KyleTT", page.Markup);
         Assert.DoesNotContain("not final", page.Markup);
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public void ChartDetailsGoesThroughTheTabsChartsSongBySong()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        Chart One(string song, int level) => Make(Guid.NewGuid(), song, ChartType.Single, level, MixEnum.Phoenix2);
+        var (easy, hard, added) = (One("Halcyon", 9), One("Halcyon", 17), One("Conflict", 20));
+
+        var sheet = RenderComponent<MixChangesSongSheet>(p => p.Add(s => s.Songs, [new MixDiffSongRecord(easy.Song, [easy, hard])]).Add(s => s.LooseCharts, [added]).Add(s => s.Mix, MixEnum.Phoenix2));
+
+        Assert.Equal(["Halcyon", "Halcyon", "Conflict"], sheet.Handed());
+    }
 }

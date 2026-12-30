@@ -337,4 +337,48 @@ public sealed class PlayerPageTests : ComponentTestBase
         Assert.Contains("17,412", cut.Markup);
         Assert.Single(cut.FindComponents<PumbilityLevelBadge>());
     }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task ChartDetailsGoesThroughTheComparisonAsItIsSortedAndAScoreSavedThereSortsItAgainOnceTheyAreClosed()
+    {
+        var charts = new[] { "Bee", "Conflict", "Digitalis" }.Select(song => PlayedChart with { Id = Guid.NewGuid(), Song = PlayedChart.Song with { Name = song } }).ToArray();
+        var record = new RivalHeadToHeadRecord(new HeadToHeadSubject(TargetId, "Reno", null), 0, 3, 3,
+            charts.Select((chart, at) => new RivalHeadToHeadRow(chart.Id, 950_000 + 10_000 * at, 990_000, RivalScoreSource.Site)).Reverse().ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(charts);
+        Mediator.Setup(m => m.Send(It.IsAny<GetPlayerHeadToHeadQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => record);
+        GivenViewer(Guid.NewGuid());
+        var page = Render();
+        await page.FindAll("[data-testid=rival-compare-table] .mud-table-sort-label")[1].ClickAsync(new MouseEventArgs());
+        await page.Find(".rvl-cmp-chart").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["Bee", "Conflict", "Digitalis"], page.Handed());
+
+        await page.SaveInDetailsAsync(charts[0], 995_000);
+        Assert.Equal(["Bee 995,000", "Conflict 960,000", "Digitalis 970,000"], Yours(page));
+
+        record = record with { YouAhead = 1, TheyAhead = 2, Rows = record.Rows.Select(row => row.ChartId == charts[0].Id ? row with { YourScore = 995_000 } : row).ToArray() };
+        await page.CloseDetailsAsync();
+        Assert.Equal(["Conflict 960,000", "Digitalis 970,000", "Bee 995,000"], Yours(page));
+        Assert.StartsWith("1", page.Find(".rvl-tile-win").TextContent.Trim());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    public async Task ChartDetailsGoesThroughTheChartsOfInNumbers()
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        var rarest = PlayedChart with { Id = Guid.NewGuid(), Song = PlayedChart.Song with { Name = "Conflict" } };
+        GivenStandings(new PlayerInNumbers(new NumberFigures { Plays = 12, MostPlayedChart = new ChartFact(PlayedChart.Id, 4), RarestPass = new ChartFact(rarest.Id, 2) }, []));
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([PlayedChart, rarest]);
+        GivenYourOwnPage();
+        var page = Render();
+
+        await page.Find(".lb-moment").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["Paradoxx", "Conflict"], page.Handed());
+    }
+
+    private static string[] Yours(IRenderedFragment page) => page.FindAll("[data-testid=rival-compare-table] tbody tr")
+        .Select(row => $"{row.QuerySelector(".rvl-cmp-song")!.TextContent} {string.Concat(row.QuerySelectorAll("td")[1].TextContent.Where(c => char.IsDigit(c) || c == ','))}").ToArray();
 }

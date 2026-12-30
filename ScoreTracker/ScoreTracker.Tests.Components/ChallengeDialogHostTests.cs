@@ -16,6 +16,7 @@ using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Components;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Commands;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
@@ -197,5 +198,27 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
         Mediator.Verify(m => m.Send(It.Is<RecordDailyStepScoreCommand>(c =>
             c.Mix == MixEnum.Rise && c.Score == (PhoenixScore)880_000 && c.IsBroken && c.Plate == null),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DETAILS-023")]
+    [Trait("Verifies", "DETAILS-024")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChartDetailsGoesThroughTheWeekAndAPageThatShowsYourBestIsReadAgainOnceTheyAreClosed(bool isTheOpenBoard)
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        var chart = GivenChart(MixEnum.Phoenix2, ChartType.Single, 21);
+        var other = chart with { Id = Guid.NewGuid(), Song = chart.Song with { Name = "Halcyon" } };
+        Mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Phoenix2), It.IsAny<CancellationToken>())).ReturnsAsync([chart, other]);
+        var host = RenderComponent<ChallengeDialogHost>(p => p.Add(h => h.Mix, MixEnum.Phoenix2).Add(h => h.OnTheOpenBoard, isTheOpenBoard).Add(h => h.Week, [other.Id, chart.Id]));
+        await host.InvokeAsync(() => host.Instance.OpenChart(chart.Id.ToString()));
+        Assert.Equal(["Halcyon", "Conflict"], host.Handed());
+
+        await host.SaveInDetailsAsync(other, 991_204);
+        Assert.Empty(JSInterop.Invocations["weeklyCharts.readAgain"]);
+        await host.CloseDetailsAsync();
+
+        Assert.Equal(isTheOpenBoard ? 1 : 0, JSInterop.Invocations["weeklyCharts.readAgain"].Count);
     }
 }

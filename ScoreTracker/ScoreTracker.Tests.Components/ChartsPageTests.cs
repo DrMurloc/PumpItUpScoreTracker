@@ -7,6 +7,7 @@ using Bunit;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Application.Commands;
 using ScoreTracker.Application.Queries;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -1119,5 +1120,48 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.Equal(new[] { Channel.KPop, Channel.Xross }, _lastQuery!.Channels));
         Assert.Contains("K-Pop", cut.Markup);
         Assert.Contains("Xross", cut.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-023")]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task ChartDetailsGoesThroughThePageOfResultsAndWhatIsChangedThereShowsOnTheCards()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        SignIn();
+        var page = new ChartSearchResultPage([MakeResult("District 1", 21), MakeResult("Bee", 23)], 2);
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(page);
+        var cut = RenderComponent<Charts>();
+        await cut.Find(".srp-card-link").ClickAsync(new MouseEventArgs());
+        Assert.Equal(["District 1", "Bee"], cut.Handed());
+        var bee = page.Results[1].Chart;
+
+        await cut.SaveInDetailsAsync(bee, 991_204, PhoenixPlate.SuperbGame);
+        await cut.ListedAsync(bee, ChartListType.ToDo, true);
+        await cut.ListedAsync(bee, ChartListType.Favorite, true);
+
+        var (first, second) = (cut.FindComponents<ChartSearchCard>()[0], cut.FindComponents<ChartSearchCard>()[1]);
+        Assert.Contains("991,204", second.Markup);
+        Assert.DoesNotContain("991,204", first.Markup);
+        Assert.Equal((true, true, false, false), (second.Instance.IsToDo, second.Instance.IsFavorite, first.Instance.IsToDo, first.Instance.IsFavorite));
+        _mediator.Verify(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mediator.Verify(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-024")]
+    public async Task ALetterSavedInChartDetailsOnXxStandsOnItsCard()
+    {
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        SignIn();
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.XX);
+        var result = MakeResult("District 1", 21, MixEnum.XX);
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ChartSearchResultPage([result], 1));
+        var cut = RenderComponent<Charts>();
+        await cut.Find(".srp-card-link").ClickAsync(new MouseEventArgs());
+
+        await cut.ScoredAsync(result.Chart, new OwnBest(null, new XXChartAttempt(XXLetterGrade.S, true, 12_640_500, DateTimeOffset.UnixEpoch)));
+
+        Assert.Equal((XXLetterGrade.S, 12_640_500, true), (cut.FindComponent<ChartSearchCard>().Instance.Result.My!.LegacyGrade, cut.FindComponent<ChartSearchCard>().Instance.Result.My!.LegacyScore, cut.FindComponent<ChartSearchCard>().Instance.Result.My!.IsBroken));
     }
 }
