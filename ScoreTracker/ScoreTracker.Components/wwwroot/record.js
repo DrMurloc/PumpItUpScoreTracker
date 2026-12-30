@@ -123,7 +123,7 @@
     if (!save.matches('[aria-disabled=true], [aria-busy=true]') && list.value !== form.dataset.broken) { list.value = form.dataset.broken; list.dispatchEvent(new Event('change', { bubbles: true })); }
     save.click();
   });
-  let sent = null; const asItCame = new WeakSet();
+  let sent = null, isFinger = false; const asItCame = new WeakSet();
   const repaint = part => { const form = part.closest(REC); if (form) paint($(FIELD, form)); };
   document.addEventListener('change', e => {
     if (e.target.matches?.(`${REC} .broke input`)) repaint(e.target); else if (e.target.matches?.(`${REC}:has(.broke :checked) .pick > input`)) $('.broke input', e.target.closest(REC)).click();
@@ -136,7 +136,9 @@
   PIU.arrives('[data-saves]', save => weigh(save.form));
   PIU.arrives(`${REC}[data-focus]`, form => { const box = $('.digits > input', form); box.focus({ preventScroll: true }); box.select(); asItCame.add(box); });
   document.addEventListener('input', e => asItCame.delete(e.target));
-  document.addEventListener('click', e => { if (asItCame.delete(e.target)) setTimeout(() => e.target.select()); });
+  document.addEventListener('pointerdown', e => { isFinger = e.pointerType === 'touch'; }, true);
+  document.addEventListener('mousedown', e => { if (!isFinger && document.activeElement === e.target && asItCame.has(e.target)) e.preventDefault(); });
+  document.addEventListener('click', e => { if (asItCame.delete(e.target)) e.target.select(); });
   PIU.arrives('.piu-result', card => { if (sent && !sent.isConnected && document.activeElement === document.body) card.focus({ preventScroll: true }); sent = null; });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && e.target.closest?.(REC)) e.preventDefault(); });
   addEventListener('submit', e => {
