@@ -37,7 +37,7 @@ public sealed class ScoreInPlaceTests(StorybookFixture storybook) : LabTest(stor
         await Pick("plates", "Superb Game").ClickAsync();
         await ExpectSaveAsync("plates", AsBroken);
         Line.LetGo();
-        await TicksAsync(2);
+        await RedrawAsync();
         await ExpectSaveAsync("plates", AsBroken);
         await Save("plates").ClickAsync();
 
@@ -83,7 +83,7 @@ public sealed class ScoreInPlaceTests(StorybookFixture storybook) : LabTest(stor
         await Expect(Page.Locator("#plates .line")).ToHaveTextAsync(line);
 
         Line.LetGo();
-        await TicksAsync(2);
+        await RedrawAsync();
         await ExpectSaveAsync("plates", words);
         await Expect(Page.Locator("#plates .line")).ToHaveTextAsync(line);
         await Save("plates").ClickAsync();
@@ -132,7 +132,7 @@ public sealed class ScoreInPlaceTests(StorybookFixture storybook) : LabTest(stor
         await ExpectSaveAsync("letters", AsAScore);
         await Pick("letters", "S").ClickAsync();
         Line.LetGo();
-        await TicksAsync(2);
+        await RedrawAsync();
         await ExpectSaveAsync("letters", AsBroken);
         await Page.Keyboard.PressAsync("Enter");
 

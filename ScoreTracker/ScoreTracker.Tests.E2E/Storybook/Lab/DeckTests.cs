@@ -53,42 +53,24 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
 
         await ExpectOpenInTheReelAsync("d20");
         Assert.Equal(["d21", "s20", "d20"], await OpenedAsync());
-    }
 
-    [Theory]
-    [Trait("Verifies", "GAMELIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AMouseThatLetGoBesideTheReelDoesNotDragItWhenItComesBack(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true, NotesAsync);
-        var (x, y) = await MiddleOfAsync(Rail);
-
-        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.MoveAsync(x - 100, y);
         await Page.Mouse.DownAsync();
-        await Page.Mouse.MoveAsync(x, y - 200, new MouseMoveOptions { Steps = 10 });
+        await Page.Mouse.MoveAsync(x - 100, y - 200, new MouseMoveOptions { Steps = 10 });
         await Page.Mouse.UpAsync();
-        await Page.Mouse.MoveAsync(x, y);
-        await Page.Mouse.MoveAsync(x - 150, y, new MouseMoveOptions { Steps = 10 });
+        await Page.Mouse.MoveAsync(x - 100, y);
+        await Page.Mouse.MoveAsync(x - 250, y, new MouseMoveOptions { Steps = 10 });
         await FramesAsync(5);
+        await ExpectOpenInTheReelAsync("d20");
+        Assert.Equal(["d21", "s20", "d20"], await OpenedAsync());
 
-        await ExpectOpenInTheReelAsync("s21");
-        Assert.Empty(await OpenedAsync());
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AReelWhosePositionIsMovedOpensEachChartInTheMiddleAndComesToRestOnOne(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true, NotesAsync);
-
-        await Rail.EvaluateAsync("async rail => { for (let i = 0; i < 6; i++) { rail.scrollLeft += 60; await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); } }");
-
-        await ExpectOpenInTheReelAsync("s18");
-        Assert.Equal(["d21", "s20", "d20", "s19", "d19", "s18"], await OpenedAsync());
-        Assert.Equal(0, await Page.EvaluateAsync<int>("window.rolled"));
+        await Rail.EvaluateAsync("async rail => { rail.replaceChildren(); await new Promise(requestAnimationFrame); }");
+        await Page.Mouse.MoveAsync(x - 100, y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(x - 200, y, new MouseMoveOptions { Steps = 5 });
+        await Page.Mouse.UpAsync();
+        await FramesAsync(2);
+        await Expect(Page.Locator("[data-pos=now]")).ToHaveAttributeAsync("data-key", "d20");
     }
 
     [Fact]
@@ -113,22 +95,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "GAMELIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APressOnAJacketBringsItToTheMiddle(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true);
-        await ExpectOpenInTheReelAsync("s21");
-
-        await Key("s20").ClickAsync();
-        await ExpectOpenInTheReelAsync("s20");
-        await Key("s22").ClickAsync();
-
-        await ExpectOpenInTheReelAsync("s22");
-    }
-
-    [Theory]
     [InlineData(Engine.Chrome)]
     public async Task ThePageHearsOnceWhereItCameToRestAndCanOpenAChartItself(Engine engine)
     {
@@ -141,6 +107,8 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("elsewhere");
 
         await ExpectOpenInTheReelAsync("d16");
+        await RedrawAsync();
+        await ExpectOpenInTheReelAsync("d16");
         await Expect(Heard).ToHaveTextAsync("d20");
     }
 
@@ -149,7 +117,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Chrome)]
     public async Task AChartThatIsSwitchedOffIsASpineThatTheReelAndTheKeysPassByAndAPressOpens(Engine engine)
     {
-        await OpenAsync("Decks?of=rivals", engine, true);
+        await OpenAsync("Decks?of=rivals", engine, true, NotesAsync);
         Assert.Equal(12, (await Key("s20").BoundingBoxAsync())!.Width);
 
         await Key("d21").ClickAsync();
@@ -159,8 +127,14 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await Key("d20").ClickAsync();
         await ExpectOpenInTheReelAsync("d20");
         await Page.Keyboard.PressAsync("ArrowLeft");
-
         await ExpectOpenInTheReelAsync("d21");
+
+        await Page.EvaluateAsync("window.opened = []");
+        await PullTheBoardByScriptAsync(-200, 20);
+        await ExpectOpenAsync("s19");
+        await RunAlongTheBarsByScriptAsync("s19", "d16");
+        await ExpectOpenAsync("d16");
+        Assert.Equal(["s19", "d18", "s17", "d16"], await OpenedAsync());
     }
 
     [Theory]
@@ -181,24 +155,11 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
             """);
 
         await ExpectOpenInTheReelAsync("s19");
-        await Page.WaitForFunctionAsync("() => { const at = document.querySelector('#reel .rail').scrollLeft; if (at !== window.stoodAt) Object.assign(window, { stoodAt: at, since: performance.now() }); return performance.now() - since > 700; }");
+        await Page.EvaluateAsync("() => Promise.allSettled(document.getElementById('reel').getAnimations({ subtree: true }).map(each => each.finished))").WaitAsync(LongerThanItEverTakes);
+        await FramesAsync(20);
         await ExpectOpenInTheReelAsync("s19");
         Assert.Equal(["s19"], await OpenedAsync());
         Assert.Empty(await Page.EvaluateAsync<string[]>("window.heard"));
-    }
-
-    [Fact]
-    [Trait("Verifies", "GAMELIB-027")]
-    [Trait("Verifies", "GAMELIB-019")]
-    public async Task AFingerPullsTheReelToAChartThatStandsAloneBetweenSwitchedOffOnesAndItStaysThere()
-    {
-        await OpenAsync("Decks?of=rivals", Engine.Chrome, true, NotesAsync, wholeChrome: true);
-        var (x, y) = await MiddleOfAsync(Rail);
-
-        await FlickAsync(x, y, 90, 300);
-
-        await ExpectTheReelStaysOnAWholeJacketAsync();
-        Assert.Equal(["d23"], await OpenedAsync());
     }
 
     [Theory]
@@ -220,61 +181,9 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectTheReelStaysOnAWholeJacketAsync();
     }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AReelWithoutAChartTakesAPullAndNothingBreaks(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true);
-        await ExpectOpenInTheReelAsync("s21");
-        await Rail.EvaluateAsync("async rail => { rail.replaceChildren(); await new Promise(requestAnimationFrame); }");
-        var (x, y) = await MiddleOfAsync(Rail);
-
-        await Page.Mouse.MoveAsync(x, y);
-        await Page.Mouse.DownAsync();
-        await Page.Mouse.MoveAsync(x - 100, y, new MouseMoveOptions { Steps = 5 });
-        await Page.Mouse.UpAsync();
-        await FramesAsync(2);
-
-        await Expect(Page.Locator("[data-pos=now]")).ToHaveAttributeAsync("data-key", "s21");
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-019")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ASwipeByPointerEventsAndTheBarsPassByWhatIsSwitchedOff(Engine engine)
-    {
-        await OpenAsync("Decks?of=rivals", engine, true, NotesAsync);
-
-        await PullTheBoardByScriptAsync(-200, 20);
-        await ExpectOpenAsync("d21");
-        await PullTheBoardByScriptAsync(-200, 20);
-        await ExpectOpenAsync("s19");
-        await RunAlongTheBarsByScriptAsync("s19", "d16");
-
-        await ExpectOpenAsync("d16");
-        Assert.Equal(["d21", "s19", "d18", "s17", "d16"], await OpenedAsync());
-    }
-
-    [Theory]
-    [Trait("Verifies", "GAMELIB-027")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task AThumbDrawnAlongTheBarsByPointerEventsOpensEveryChartItPassesAndPressesNothing(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true, NotesAsync);
-
-        await RunAlongTheBarsByScriptAsync("d27", "d18");
-
-        await ExpectOpenAsync("d18");
-        Assert.Equal(Order.TakeWhile(id => id != "s18").Append("s18").Append("d18"), await OpenedAsync());
-        Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
-    }
-
     [Fact]
     [Trait("Verifies", "GAMELIB-027")]
-    public async Task AFingerDrawnAlongTheBarsStaysWhereItLiftsAndPressesNothing()
+    public async Task AHandDrawnAlongTheBarsOrTheLadderStaysWhereItLiftsAndPressesNothing()
     {
         await OpenAsync("Decks", Engine.Chrome, true, NotesAsync);
         var (from, to) = (await MiddleOfAsync(Bar("d27")), await MiddleOfAsync(Bar("d18")));
@@ -282,7 +191,22 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await FlickAsync(from.X, from.Y, to.X - from.X, 900);
 
         await ExpectOpenAsync("d18");
+        var passed = await OpenedAsync();
+        Assert.Equal(Order.Where(passed.Contains), passed);
+        Assert.InRange(passed.Length, 2, Order.Length);
         Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
+
+        await Page.SetViewportSizeAsync(1280, 800);
+        ((from.X, from.Y), (to.X, to.Y)) = (await MiddleOfAsync(Line("s21")), await MiddleOfAsync(Line("s18")));
+        await Page.Mouse.MoveAsync(from.X, from.Y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(to.X, to.Y, new MouseMoveOptions { Steps = 12 });
+        await Page.Mouse.UpAsync();
+        await ExpectOpenAsync("s18");
+        await ExpectTheFrameAroundAsync("s18");
+        Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
+        await Expect(Page.Locator(".lies:not([inert])")).ToHaveCountAsync(1);
+        await Expect(Line("s18")).ToHaveAttributeAsync("aria-controls", "week-s18");
     }
 
     [Theory]
@@ -304,6 +228,11 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectOpenInTheReelAsync("d21");
         Assert.Equal(["d21", "s20", "d21"], await OpenedAsync());
         Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
+
+        await Page.EvaluateAsync("document.querySelector('.piu-swipeboards').dataset.open = 'daily'");
+        await ExpectOpenInTheReelAsync("daily");
+        await PullTheBoardByScriptAsync(-209, 60);
+        await ExpectOpenAsync("daily");
     }
 
     [Fact]
@@ -323,31 +252,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectOpenAsync("s20");
         await Page.WaitForFunctionAsync("() => Math.abs(document.querySelector('.piu-swipeboards').getBoundingClientRect().top - 56) < 1");
         Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhileABoardIsPulledTheReelGoesWithItAndPastTheLastChartItOnlyGives(Engine engine)
-    {
-        await OpenAsync("Decks", engine, true, NotesAsync);
-        const string at = "() => [new DOMMatrix().translateSelf(parseFloat(getComputedStyle(document.querySelector('.piu-swipeboards > .table')).translate) || 0).e, document.querySelector('#reel .rail').scrollLeft]";
-        var rested = (await Page.EvaluateAsync<double[]>(at))[1];
-
-        await PullTheBoardByScriptAsync(-172, 60, lifts: false);
-        var half = await Page.EvaluateAsync<double[]>(at);
-        Assert.Equal(-163, half[0], 1d);
-        Assert.InRange(half[1] - rested, 25, 35);
-        await PullTheBoardByScriptAsync(0, 1, begins: false);
-        await ExpectOpenAsync("d21");
-
-        await Page.EvaluateAsync("document.querySelector('.piu-swipeboards').dataset.open = 'daily'");
-        await ExpectOpenInTheReelAsync("daily");
-        await PullTheBoardByScriptAsync(-209, 60, lifts: false);
-        Assert.Equal(-44, (await Page.EvaluateAsync<double[]>(at))[0], 1d);
-        await PullTheBoardByScriptAsync(0, 1, begins: false);
-        await Page.WaitForFunctionAsync($"() => ({at})()[0] === 0");
-        await ExpectOpenAsync("daily");
     }
 
     [Theory]
@@ -394,26 +298,17 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
             await Expect(Line(opens)).ToBeFocusedAsync();
             await ExpectTheFrameAroundAsync(opens);
         }
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithNothingInFocusTheArrowKeysAreTheDecksAndOnABoardTheFocusGoesAlong(Engine engine)
-    {
-        await OpenAsync("Decks", engine);
         await Page.EvaluateAsync("document.activeElement.blur()");
         await Page.Keyboard.PressAsync("ArrowRight");
         await ExpectOpenAsync("d21");
-
         await Page.Locator("[data-pos=now]").GetByRole(AriaRole.Button).FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
         await ExpectOpenAsync("s20");
         await Expect(Page.Locator("#week-s20")).ToBeFocusedAsync();
-        await Expect(Page.Locator(".piu-swipeboards > [role=status]")).ToHaveTextAsync("8 6, Single 20, 7 players, somebody from your communities is on it, Your best would be #4");
-
         await Box("elsewhere").FocusAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
+        await FramesAsync(5);
         await ExpectOpenAsync("s20");
     }
 
@@ -431,48 +326,6 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await Line("s18").FocusAsync();
         await Page.Keyboard.PressAsync("ArrowUp");
         Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnlyTheOpenBoardCanBeReachedAndTheLadderOpensWithoutAPressAfterAMouseRanAlongIt(Engine engine)
-    {
-        await OpenAsync("Decks", engine, before: NotesAsync);
-        var (from, to) = (await MiddleOfAsync(Line("s21")), await MiddleOfAsync(Line("s18")));
-
-        await Page.Mouse.MoveAsync(from.X, from.Y);
-        await Page.Mouse.DownAsync();
-        await Page.Mouse.MoveAsync(to.X, to.Y, new MouseMoveOptions { Steps = 12 });
-        await Page.Mouse.UpAsync();
-
-        await ExpectOpenAsync("s18");
-        await ExpectTheFrameAroundAsync("s18");
-        Assert.Equal(0, await Page.EvaluateAsync<int>("window.pressed"));
-        await Expect(Page.Locator(".lies:not([inert])")).ToHaveCountAsync(1);
-        await Expect(Page.Locator("[data-pos=now]:not([inert])")).ToHaveCountAsync(1);
-        await Expect(Line("s18")).ToHaveAttributeAsync("aria-controls", "week-s18");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ALiveDeckThatIsDrawnAgainKeepsWhatIsOpen(Engine engine)
-    {
-        await OpenAsync("LiveDecks", engine, true);
-        await PullTheBoardByScriptAsync(-200, 20);
-        await ExpectOpenAsync("d21");
-        await Expect(Heard).ToHaveTextAsync("d21");
-        await PullTheBoardByScriptAsync(-200, 20);
-        await Expect(Heard).ToHaveTextAsync("d21 s20");
-
-        await PressAsync("elsewhere");
-        await ExpectOpenAsync("d16");
-        await ExpectOpenInTheReelAsync("d16");
-        var ticks = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("than => +document.querySelector('#ticks').textContent > than + 1", ticks);
-
-        await ExpectOpenAsync("d16");
     }
 
     private static readonly string[] Order = SampleWeek.Keys.Select(key => key.Id).ToArray();

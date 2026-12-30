@@ -33,7 +33,7 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task NothingIsAskedOfYouTubeBeforeAPressAndThenItPlaysWhereThePictureWasFromThePagesSecond(Engine engine)
     {
         await OpenWithAMadeUpPlayerAsync(engine);
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.DoesNotContain(Asked, address => address.StartsWith(YouTube, StringComparison.Ordinal));
         var picture = (await Page.Locator("#film > .screen").BoundingBoxAsync())!;
 
@@ -41,7 +41,7 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Expect(Page.Locator("#film .reel[data-state=playing]")).ToHaveCountAsync(1);
         await Page.EvaluateAsync("document.querySelector('iframe').isTheOne = true");
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.Equal(["https://www.youtube.com/embed/odin?autoplay=1&enablejsapi=1&playsinline=1&start=73"], Asked.Where(address => address.StartsWith(YouTube, StringComparison.Ordinal)));
         Assert.True(await Page.EvaluateAsync<bool>("document.querySelector('iframe').isTheOne"));
         var frame = (await Frames.BoundingBoxAsync())!;
@@ -168,7 +168,7 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("j");
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("box");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Button("Watch Odin")).ToBeVisibleAsync();
 
         await Page.Keyboard.PressAsync("j");
@@ -186,7 +186,7 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Page.GetByRole(AriaRole.Radio, new PageGetByRoleOptions { Name = "SSS+, 15 Greats" }).ClickAsync();
         await Expect(words).ToHaveTextAsync("15 Greats from SSS+");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(words).ToHaveTextAsync("15 Greats from SSS+");
 
         await Page.Keyboard.PressAsync("ArrowLeft");

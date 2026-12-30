@@ -25,7 +25,7 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Photo.Locator(".how")).ToContainTextAsync("made smaller from");
         Assert.Equal("2400 by 1600", await Photo.EvaluateAsync<string>("async drop => { const photo = await createImageBitmap(drop.querySelector('.file-in').files[0]); return `${photo.width} by ${photo.height}`; }"));
         await Expect(Photo.Locator(".pic > img[data-mine]")).ToBeVisibleAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Photo.Locator(".pic > img[data-mine]")).ToBeVisibleAsync();
 
         await Button("Remove").First.ClickAsync();
@@ -102,7 +102,7 @@ public sealed class FileTests(StorybookFixture storybook) : LabTest(storybook)
         await BringTheLineBackAsync();
 
         await Expect(Photo.Locator(".file-in")).Not.ToHaveAttributeAsync("aria-disabled", "true");
-        await TicksAsync(1);
+        await RedrawAsync();
         await Expect(Photo).ToHaveAttributeAsync("data-drop", "empty");
         await Photo.Locator(".file-in").SetInputFilesAsync(await PhotoAsync("small.jpg", 300, 200));
         await Expect(Box("page-photo")).ToHaveTextAsync("small.jpg, True");

@@ -124,12 +124,29 @@ public sealed class ScoreBreakdownDialogTests : ComponentTestBase
         Assert.All(pictures, p => Assert.Contains("/letters/Rise/", p.Value.GetString()));
     }
 
+    [Fact]
+    [Trait("Verifies", "PSCALC-008")]
+    public void TheScriptIsHandedThePlayAndTheWordsForItsNextLetter()
+    {
+        var (dialog, _, _) = OpenAndCatchWhatTheScriptIsHanded(MixEnum.Rise);
+
+        dialog.WaitForAssertion(() => Assert.Single(Engine.Invocations["renderNextLetter"]));
+        var handed = Engine.Invocations["renderNextLetter"].Single().Arguments;
+        Assert.Equal("""{"p":789,"gr":29,"gd":10,"bd":3,"m":7,"c":367,"score":962400}""", JsonSerializer.Serialize(handed[1]));
+        Assert.Equal(
+            """{"label":"How close were you to the next letter?","points":"{0} points","best":"This is the best grade there is.","get":"Get a {0} with","morePerfects":"{0} more Perfects","fewerMisses":"{0} fewer Misses","fewerBads":"{0} fewer Bads","fewerGoods":"{0} fewer Goods","fewerGreats":"{0} fewer Greats","moreCombo":"{0} more Combo"}""",
+            JsonSerializer.Serialize(handed[2], JsonSerializerOptions.Web));
+    }
+
     private static readonly JudgementCounts RisePlay = new(789, 29, 10, 3, 7, 367);
+
+    private BunitJSModuleInterop Engine { get; set; } = null!;
 
     private (IRenderedFragment Dialog, JsonElement Constants, object? Mix) OpenAndCatchWhatTheScriptIsHanded(MixEnum mix)
     {
         var script = JSInterop.SetupModule("./js/score-breakdown.js");
-        script.SetupModule("createScoreBreakdown", _ => true);
+        Engine = script.SetupModule("createScoreBreakdown", _ => true);
+        Engine.Mode = JSRuntimeMode.Loose;
 
         var dialog = RenderDialog(962_400, RisePlay, mix: mix);
 

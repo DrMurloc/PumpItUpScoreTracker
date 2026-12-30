@@ -21,8 +21,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Weekly;
 [Route("/OpenWeek")]
 public sealed class OpenWeekPage : ComponentBase
 {
-    public const int PlayersOfTheMonth = 178;
-
+    private const int PlayersOfTheMonth = 60;
     private const int YourPlaceInTheMonth = 34;
     private const string Home = "United States";
 
@@ -33,9 +32,9 @@ public sealed class OpenWeekPage : ComponentBase
     private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
     private static readonly DateTimeOffset[] Finished = [.. Enumerable.Range(1, 9).Select(at => new DateTimeOffset(2026, 12, 21, 5, 0, 0, TimeSpan.Zero).AddDays(-7 * at))];
 
-    private static readonly string[] Crews = ["Example Crew", "Second Crew", "Third Crew", "Fourth Crew", "Fifth Crew", "Sixth Crew"];
+    private static readonly string[] Crews = ["Example Crew", "Quiet Crew"];
 
-    private static readonly string[] WithBestsFromBefore = ["d25", "s22", "s21", "s16", "s14"];
+    private static readonly DeckKey[] FiveCharts = [.. SampleWeek.Keys.Where(key => key.Id is "s22" or "s21" or "d21" or "d20" or "s16")];
 
     private static readonly (User Player, WeekAcquaintance As, string[] Crews)[] FromBefore = Enumerable.Range(0, 14).Select(at =>
     {
@@ -50,9 +49,8 @@ public sealed class OpenWeekPage : ComponentBase
 
     public static IReadOnlyList<string> NamesFromBefore(string group) => FromBefore.Where(each => group switch
     {
-        "Everyone" or "People you know" => true,
+        "Everyone" => true,
         "Rivals" => each.As.IsRival,
-        Home => each.As.IsFromYourCountry,
         _ => each.Crews.Contains(group)
     }).Select(each => each.Player.Name.ToString()).ToArray();
 
@@ -117,14 +115,14 @@ public sealed class OpenWeekPage : ComponentBase
 
     private WeekView WeekOn(MixEnum mix)
     {
-        var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).ToArray();
+        var boards = FiveCharts.Select(key => BoardOf(key, mix)).ToArray();
         if (Asks("knows")) foreach (var (player, known, crews) in FromBefore) _known[player.Id] = (known, crews);
         return new WeekView(boards.Select(board => WithBests(board, _known.ContainsKey)).ToArray(), Now.AddMinutes(12 * 60 + 46.5), boards.Single(board => board.Rows.Count == 17).Chart.Id) { FinishedWeeks = Finished, Daily = Asks("stepless") ? null : StepOn(mix), Month = MonthOn(mix) };
     }
 
     private WeekView FinishedOn(MixEnum mix)
     {
-        var boards = KeysOn(mix).Select(key => BoardOf(key, mix)).Where(board => board.Rows.Count > 0).Select(board => board with
+        var boards = FiveCharts.Select(key => BoardOf(key, mix)).Where(board => board.Rows.Count > 0).Select(board => board with
         {
             Rows = board.Rows.Select(row => row with { ScoreSetAt = null, IsImported = false }).ToArray(), Yours = board.Yours == null ? null : new WeekStanding(board.Yours.Place)
         }).ToArray();
@@ -133,7 +131,7 @@ public sealed class OpenWeekPage : ComponentBase
 
     private MonthView MonthOn(MixEnum mix)
     {
-        var charts = KeysOn(mix).Select(key => key.Chart).Where(chart => chart.Type != ChartType.CoOp).Take(5).Append(SampleCharts.NineteenFifty).Select(chart => chart with { Mix = mix }).ToArray();
+        var charts = FiveCharts.Select(key => key.Chart).Append(SampleCharts.NineteenFifty).Select(chart => chart with { Mix = mix }).ToArray();
         var players = SampleRanking.All.Where(entry => entry.Mark == PlayerMark.None).Skip(1_200).Take(PlayersOfTheMonth).Select((entry, at) => at == YourPlaceInTheMonth - 1 && CurrentUser.IsLoggedIn ? CurrentUser.User : PlayerOf(entry.Player with { IsPrivate = at % 23 == 7 })).ToArray();
         foreach (var (player, at) in players.Select((player, at) => (player, at)).Where(each => each.player.Id != CurrentUser.User.Id))
         {
@@ -148,7 +146,7 @@ public sealed class OpenWeekPage : ComponentBase
 
     private TodaysStep StepOn(MixEnum mix)
     {
-        var last = CurrentUser.IsLoggedIn ? SampleWeek.Keys.Take(14).Select((key, at) => new PastStep(key.Chart with { Mix = mix },
+        var last = CurrentUser.IsLoggedIn ? SampleWeek.Keys.Take(3).Select((key, at) => new PastStep(key.Chart with { Mix = mix },
             new DailyStepHistoryRecord(Now.Date.AddDays(-2 * at - 1).AddHours(5), key.Chart.Id, at == 4, at % 5 + 1, at + 5, 950_000 - at * 4_100, at == 3 ? null : PhoenixPlate.FairGame, at == 3))).ToArray() : [];
         return new TodaysStep(BoardOf(SampleWeek.Keys.Single(key => key.Daily), mix), false, Now.AddHours(2.5), last);
     }
@@ -160,8 +158,6 @@ public sealed class OpenWeekPage : ComponentBase
         var told = new WhatHappened(reader, Asks("knows") ? _known.ContainsKey : null, Now).In(week);
         return Asks("monday") ? told with { LastWeek = new LastWeeksBest(Finished[0], week.Boards[4].Chart, 2, 7) } : told;
     }
-
-    private static IEnumerable<DeckKey> KeysOn(MixEnum mix) => mix == MixEnum.Rise ? SampleWeek.KeysOnRise : SampleWeek.Keys.Where(key => !key.Daily);
 
     private WeekBoard BoardOf(DeckKey key, MixEnum mix)
     {
@@ -177,7 +173,7 @@ public sealed class OpenWeekPage : ComponentBase
         if (!CurrentUser.IsLoggedIn) return board;
         var (me, best) = (CurrentUser.User, PhoenixScore.From(964_211));
         var isOnIt = board.Rows.Any(row => row.UserId == me.Id);
-        var pool = SampleWeek.Keys.Any(key => key.Chart.Id == board.Chart.Id && WithBestsFromBefore.Contains(key.Id)) ? FromBefore.Select((each, at) => new BestFromBefore(each.Player, 971_000 - at * 1_213, Now.AddDays(-20 - at * 9))) : [];
+        var pool = Asks("knows") ? FromBefore.Select((each, at) => new BestFromBefore(each.Player, 971_000 - at * 1_213, Now.AddDays(-20 - at * 9))) : [];
         var before = board.Rows.Count > 3 ? [] : pool.Where(each => isKnown(each.Player.Id)).Concat(isOnIt || !pool.Any() ? [] : [new BestFromBefore(me, best, Now.AddDays(-31))]).OrderByDescending(each => each.Score).ToArray();
         return board with
         {
@@ -188,7 +184,7 @@ public sealed class OpenWeekPage : ComponentBase
     private void Meet(Guid player, DeckKey key, int at)
     {
         var isKnown = at == 1 && key.Sign != PlayerMark.None;
-        var crews = Crews.Where((_, crew) => (isKnown && key.Sign == PlayerMark.Community && crew == 0) || (at + 1) % (crew + 4) == 0).ToArray();
+        var crews = Crews.Where((_, crew) => (isKnown && key.Sign == PlayerMark.Community && crew == 0) || (at + 1) % (3 * crew + 4) == 0).ToArray();
         var known = new WeekAcquaintance(isKnown && key.Sign == PlayerMark.Rival, crews.Length > 0, at % 5 == 2);
         if (known.IsRival || known.SharesACommunity || known.IsFromYourCountry) _known[player] = (known, crews);
     }
@@ -197,8 +193,7 @@ public sealed class OpenWeekPage : ComponentBase
     {
         if (!Asks("knows")) return week;
         var groups = Crews.Select(crew => (WeekCrowd.Community, (Name?)crew, Has: (Func<Guid, bool>)(player => _known.TryGetValue(player, out var known) && known.Crews.Contains(crew))))
-            .Prepend((WeekCrowd.Rivals, null, player => _known.TryGetValue(player, out var known) && known.As.IsRival))
-            .Append((WeekCrowd.Country, null, player => _known.TryGetValue(player, out var known) && known.As.IsFromYourCountry)).Append((WeekCrowd.Known, null, _known.ContainsKey));
+            .Prepend((WeekCrowd.Rivals, null, player => _known.TryGetValue(player, out var known) && known.As.IsRival));
         return week with
         {
             Known = _known.ToDictionary(known => known.Key, known => known.Value.As),

@@ -8,6 +8,7 @@ public sealed class LongWordsTests(EveryPage pages) : IClassFixture<EveryPage>
         foreach (var page in new[] { "Climb", "Tries", "BuiltCard", "SessionCard", "ImportBar", "FilterField" })
         foreach (var (width, engine) in new[] { (390, Engine.Chrome), (390, Engine.Safari), (1280, Engine.Safari) })
             all.Add(page, width, engine);
+        foreach (var page in new[] { "Board", "FactRows", "SectionHead" }) all.Add(page, 390, Engine.Safari);
         return all;
     }
 

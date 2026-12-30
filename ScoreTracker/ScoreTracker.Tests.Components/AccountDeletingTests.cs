@@ -96,6 +96,7 @@ public sealed class AccountDeletingTests : AccountTestBase
     {
         var page = Open("/Account?open=delete");
         await Tick(page, Armed);
+        Assert.Single(page.FindAll(".ac-arm input[checked]"));
         return page;
     }
 

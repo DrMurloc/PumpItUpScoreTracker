@@ -38,6 +38,7 @@ public sealed class TournamentSetupTests : TournamentTestBase
 
         Assert.Equal(("Presets", "What each round draws"), (page.Find(".rz-first h2").TextContent, page.Find(".rz-first .note").TextContent));
         Assert.Equal(["finals", "one of each", "Warm-up", ..TheRounds.SkipLast(1)], NamesIn(page));
+        page.HasWhatItsScriptLooksFor(".rz-names > button", "#rz-new input", "#rz-new .piu-listrow button");
         Assert.Empty(page.FindAll(".rz-none, #rz-rounds, [commandfor=rz-rounds]"));
         Assert.Equal(["secondary", "secondary"], page.FindAll("[command=show-modal][commandfor=rz-new]").Select(button => button.GetAttribute("data-kind") ?? "secondary"));
     }
@@ -97,6 +98,7 @@ public sealed class TournamentSetupTests : TournamentTestBase
 
         await TypeAsync(page, " warm-UP ");
         Assert.Equal((4, "Warm-up"), (Sent.Count, JSInterop.Invocations["shows"].Single().Arguments[0]));
+        page.HasWhatItsScriptLooksFor("[data-preset='Warm-up']");
         await TypeAsync(page, "Losers’ round");
         Assert.Equal("Losers’ round: Set the draw", RowsIn(page)[^1]);
         await PressAsync(page, ".rz-pair .piu-btn");

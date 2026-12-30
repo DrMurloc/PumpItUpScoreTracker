@@ -5,6 +5,7 @@ using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Queries;
@@ -88,13 +89,15 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
         Assert.Empty(cut.FindAll("[data-testid=sessions-loading]"));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "SESSION-001")]
-    public void APrivatePlayerGoesHomeWithoutPaintingTheirName()
+    [InlineData(true)]
+    [InlineData(false)]
+    public void APrivatePlayersPageSendsAnybodyElseHomeWithoutPaintingTheirNameSignedInOrNot(bool isSignedIn)
     {
-        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
-        CurrentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), Name.From("Viewer"), true, null,
-            new Uri("https://piu.test/viewer.png"), null));
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(isSignedIn);
+        if (isSignedIn) CurrentUser.SetupGet(c => c.User).Returns(Owner);
+        else CurrentUser.SetupGet(c => c.User).Throws<UserNotLoggedInException>();
         GivenUserRead(Task.FromResult<User?>(Player(false)));
         GivenRecentSessionsRead(Task.FromResult(NoSessions()));
 

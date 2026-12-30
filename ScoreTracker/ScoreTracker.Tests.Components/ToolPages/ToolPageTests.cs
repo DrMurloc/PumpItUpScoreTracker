@@ -46,6 +46,7 @@ public sealed class ToolPageTests : ToolPageTestBase
         Assert.Equal(new[] { $"{Address}/players", $"{Address}/insights", $"{Address}/code" }, page.FindAll("a.stop").Select(stop => stop.GetAttribute("href")));
         Assert.Equal(2 * 14, page.FindAll(".piu-smallbars > i").Count);
         Assert.NotNull(page.Find("[data-strand^=key]").GetAttribute("data-back"));
+        page.HasWhatItsScriptLooksFor("#tool-page .piu-linemap .shows .piu-h2");
     }
 
     [Fact]

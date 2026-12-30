@@ -229,6 +229,7 @@ public sealed class CommunityMapHomeTests : CommunityMapTestBase
         await Pick(page, UnitedStates);
 
         Assert.Equal(("Set your state", says), (Title(page), page.Find(".cm-say").TextContent));
+        page.HasWhatItsScriptLooksFor("dialog [data-cm-asking][tabindex='-1']");
         Assert.Equal(Places.States.Select(state => state.Name), Homes(page));
         Assert.False(WasClosed(page));
         Assert.Null(YourLight(page));

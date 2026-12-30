@@ -35,6 +35,9 @@
   <ItemGroup>
     <Compile Include="..\ScoreTracker.Tests.Integration\Fixtures\SqlServerContainer.cs" Link="Support\SqlServerContainer.cs" />
     <Compile Include="..\ScoreTracker.Tests.Integration\Fixtures\StatementLog.cs" Link="Support\StatementLog.cs" />
+    <!-- A player's nights, as the component tests make them up. -->
+    <Compile Include="..\ScoreTracker.Tests.Components\SkylineNights.cs" Link="Storybook\Site\SkylineNights.cs" />
+    <Compile Include="..\ScoreTracker.Tests.Components\HardmodeBoardPage.cs" Link="Storybook\Site\HardmodeBoardPage.cs" />
   </ItemGroup>
 
   <ItemGroup>

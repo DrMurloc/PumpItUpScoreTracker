@@ -193,6 +193,7 @@ public sealed class KeysInsideTests : ToolPageTestBase
         Assert.Equal(new object[] { "leave-the-key", Address }, WhileAKeyIsNotSaved.VerifyInvoke("start").Arguments);
         Assert.Equal("Leave without this key? You haven’t said that you have it. It can’t be shown again, so you’d have to make a new one.", $"{Text(page, "#leave-the-key h2")} {Text(page, "#leave-the-key .tp-reads")}");
         Assert.Equal(Here, page.Find("#leave-the-key [data-to-key]").GetAttribute("href"));
+        page.HasWhatItsScriptLooksFor("#leave-the-key [data-gives-up][data-local]");
 
         await Button(page, "I’ve saved it").ClickAsync(new MouseEventArgs());
         Assert.Empty(page.FindAll("#leave-the-key"));

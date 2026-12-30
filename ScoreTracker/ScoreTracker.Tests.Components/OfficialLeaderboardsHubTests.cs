@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -336,6 +338,55 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
         Assert.Equal(ranks, string.Join(' ', cut.FindAll(".olb-tier-table tbody tr td:first-child")
             .Select(td => td.TextContent.Trim())));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 7000, "#7000 - - - #1000 - #500 - #100 - #10 - #1")]
+    [InlineData(MixEnum.Phoenix2, 6000, "#6000 - - #1000 - #500 - #100 - #10 - #1")]
+    [Trait("Verifies", "RANKINGS-015")]
+    public void OnAPhoneTheGraphNamesTheFirstAndTheLastTierAndTheLandmarksBetween(MixEnum mix, int rows, string named)
+    {
+        var ladder = RenderWhatItTakes(mix, rows, rows).FindComponents<IComponent>().First(part => part.Instance.GetType().Name.StartsWith("ApexChart`", StringComparison.Ordinal)).Instance;
+
+        var onAPhone = Assert.Single(JsonSerializer.SerializeToNode(ladder.GetType().GetProperty("Options")!.GetValue(ladder), JsonSerializerOptions.Web)!["responsive"]!.AsArray())!;
+        Assert.Equal(700, onAPhone["breakpoint"]!.GetValue<int>());
+        Assert.Equal(named, string.Join(' ', onAPhone["options"]!["xaxis"]!["overwriteCategories"]!.AsArray().Select(tier => tier!.GetValue<string>() is { Length: > 0 } words ? words : "-")));
+    }
+
+    private static readonly DateTimeOffset ReadAt = new(2026, 12, 22, 16, 40, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData(typeof(ThisWeek), "This Week", true)]
+    [InlineData(typeof(Rankings), "Rankings", true)]
+    [InlineData(typeof(Players), "Players", false)]
+    [InlineData(typeof(Popularity), "Popularity", true)]
+    [InlineData(typeof(WhatItTakes), "What It Takes", true)]
+    [Trait("Verifies", "OFFICIAL-001")]
+    public void EveryPageOfTheSectionWearsItsHeaderAndTheFiveTabsWithItsOwnFilled(Type page, string tab, bool isRead)
+    {
+        ComponentFactories.AddStub<HubThisWeek>();
+        ComponentFactories.AddStub<HubRankings>();
+        ComponentFactories.AddStub<HubPlayers>();
+        ComponentFactories.AddStub<HubPopularity>();
+        ComponentFactories.AddStub<HubWhatItTakes>();
+        UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
+        _mediator.Setup(m => m.Send(new GetLastLeaderboardImportTimestampQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>())).ReturnsAsync(isRead ? ReadAt : null);
+
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent(0, page);
+            builder.CloseComponent();
+        });
+
+        Assert.Equal("Official Leaderboards", cut.Find("h4").TextContent);
+        Assert.Equal($"Last Updated · {(isRead ? ReadAt.ToLocalTime().ToString("g") : "—")}", cut.Find(".olb-subtitle").TextContent.Trim());
+        Assert.Equal(new[]
+        {
+            ("/OfficialLeaderboards", "This Week"), ("/OfficialLeaderboards/Rankings", "Rankings"), ("/OfficialLeaderboards/Players", "Players"),
+            ("/OfficialLeaderboards/Popularity", "Popularity"), ("/OfficialLeaderboards/WhatItTakes", "What It Takes")
+        }, cut.FindAll(".olb-section-nav a").Select(link => (link.GetAttribute("href")!, link.TextContent.Trim())));
+        Assert.Equal(tab, Assert.Single(cut.FindAll(".olb-section-nav a.mud-button-filled")).TextContent.Trim());
+        Assert.Equal($"{tab} · Official Leaderboards", Render(cut.FindComponent<PageTitle>().Instance.ChildContent!).Markup);
     }
 
     [Fact]

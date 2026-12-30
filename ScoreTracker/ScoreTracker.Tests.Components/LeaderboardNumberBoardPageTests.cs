@@ -137,6 +137,7 @@ public sealed class LeaderboardNumberBoardPageTests : LeaderboardNumbersTestBase
         Assert.NotNull(rows[0].QuerySelector(".lb-who .lb-sub > .lb-on"));
         Assert.Contains("https://example.com/paradoxx.png", rows[0].QuerySelector(".lb-chart i")!.GetAttribute("style"));
         Assert.Empty(rows[1].QuerySelectorAll("[data-open-chart]"));
+        cut.HasWhatItsScriptLooksFor("script[src*='js/open-rows.js']");
         Assert.StartsWith("--olb-grid-cols:66px minmax(150px,1.7fr) minmax(0,1.7fr) 1fr 1fr 4px;", cut.Find(".lb-rows").GetAttribute("style"));
         Assert.Equal(LeaderboardKind.MostTries, cut.FindComponent<Stub<LeaderboardOpenRows>>().Instance.Parameters.Get(r => r.Board));
         Assert.Empty(cut.FindAll("[data-open-row]"));
@@ -240,6 +241,7 @@ public sealed class LeaderboardNumberBoardPageTests : LeaderboardNumbersTestBase
         Assert.Equal(Path + "/Arrows?who=rivals", options[0].GetAttribute("value"));
         Assert.Equal((Path + "/Days?who=rivals", "Days Played"),
             options.Where(o => o.HasAttribute("selected")).Select(o => (o.GetAttribute("value")!, Text(o))).Single());
+        Assert.Equal("const picked = this.value; this.value = this.querySelector('[selected]').value; location.href = picked;", cut.Find(".lb-pick").GetAttribute("onchange"));
         Assert.Equal(("← All numbers", Path), (Text(cut.Find(".lb-bar a.lb-link")), cut.Find(".lb-bar a.lb-link").GetAttribute("href")!));
         Assert.Equal(new GetLeaderboardQuery(mix, LeaderboardKind.DaysPlayed, new LeaderboardFilter(LeaderboardCrowd.Rivals), "neon", 2), _asked);
         Assert.Equal("By the Numbers", cut.Find(".olb-section-nav a[aria-current=page]").TextContent.Trim());

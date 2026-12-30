@@ -35,13 +35,16 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
         await Send.ClickAsync();
 
         await Expect(Page.Locator(".room .error")).ToHaveTextAsync(SampleComments.Refused);
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Words).ToHaveValueAsync(words);
         await Words.PressAsync("End");
         await Page.Keyboard.TypeAsync(" Go.");
         await Expect(Page.Locator(".room .error")).ToHaveCountAsync(0);
         await Expect(Send).ToBeVisibleAsync();
+        Server.Waits();
         await Page.Keyboard.PressAsync("Control+Enter");
+        await Server.IsAskedAsync();
+        Server.Answers();
         await Expect(Page.Locator(".piu-comment[data-new]")).ToBeFocusedAsync();
         await Expect(Page.Locator(".piu-comment[data-new] .cut")).ToHaveTextAsync($"{words} Go.");
         await Expect(Words).ToHaveValueAsync("");

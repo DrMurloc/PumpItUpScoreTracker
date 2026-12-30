@@ -52,24 +52,6 @@ internal static class PiuGameStubs
                 .WithBody("<!DOCTYPE html><html><body></body></html>"));
     }
 
-    public static void MapPiuGameInvalidLogin(this WireMockServer server)
-    {
-        server.Given(Request.Create().WithPath("/bbs/login_check.php").UsingPost())
-            .RespondWith(Response.Create()
-                .WithStatusCode(200)
-                .WithHeader("Set-Cookie", $"sid={SessionId}; Path=/")
-                .WithBody("OK"));
-
-        server.Given(Request.Create().WithPath("/my_page/title.php").UsingGet())
-            .RespondWith(Response.Create()
-                .WithStatusCode(200)
-                .WithHeader("Content-Type", "text/html; charset=utf-8")
-                .WithBody("<html><body><div class=\"login_wrap\"></div></body></html>"));
-
-        server.Given(Request.Create().WithPath("/").UsingGet())
-            .RespondWith(Response.Create().WithStatusCode(200).WithBody("<html></html>"));
-    }
-
     private static IResponseBuilder HtmlFixture(string fileName)
     {
         return Response.Create()

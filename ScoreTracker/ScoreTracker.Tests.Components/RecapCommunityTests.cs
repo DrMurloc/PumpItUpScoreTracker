@@ -50,6 +50,7 @@ public sealed class RecapCommunityTests : RecapTestBase
         Assert.Equal("Three players on Phoenix 2.", Words(deck.Find(".crew .many")));
         Assert.Equal("1st of 27 communities: Songs per player and Days on a pad per player.", Words(deck.Find(".crew .ground > b")));
         Assert.Equal(new[] { "1st" }, LabelsIn(deck.Find(".crew .ground")));
+        Assert.Equal("sh-boards#crew", deck.Find(".crew .ground").GetAttribute("data-sheet"));
         Assert.Equal(new[] { "", "PLAYERTWO", "You" }, deck.FindAll(".crew .big b").Select(Words).Order());
     }
 

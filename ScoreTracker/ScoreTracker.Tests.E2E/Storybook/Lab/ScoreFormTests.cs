@@ -106,24 +106,14 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await keyboard.SendAsync("Input.insertText", new Dictionary<string, object> { ["text"] = "\uff19\uff18\uff16\uff15\uff14\uff10" });
         await Expect(In("free")).ToHaveValueAsync("986,540");
         await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("free")).ToHaveValueAsync("986,540");
         await Expect(Box("number")).ToHaveTextAsync("[986540]");
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APastedNumberInAnyWidthIsTheNumber(Engine engine)
-    {
-        await OpenAsync("LiveScores", engine);
-        await In("free").ClickAsync();
-
-        await Page.Keyboard.InsertTextAsync("\uff19\uff18\uff16\uff0c\uff15\uff14\uff10");
-
-        await Expect(In("free")).ToHaveValueAsync("986,540");
-        await Expect(Says("free")).ToHaveTextAsync("3,460 to SSS");
-        await Expect(Box("number")).ToHaveTextAsync("[986540]");
+        await In("free").SelectTextAsync();
+        await Page.Keyboard.InsertTextAsync("\uff19\uff19\uff11\uff0c\uff10\uff10\uff10");
+        await Expect(In("free")).ToHaveValueAsync("991,000");
+        await Expect(Box("number")).ToHaveTextAsync("[991000]");
     }
 
     [Theory]
@@ -133,7 +123,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await OpenAsync("LiveScores", engine);
         await In("free").ClickAsync();
         await Page.Keyboard.TypeAsync("986");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("number")).ToHaveTextAsync("[]");
 
         await Says("free").GetByText("986,000").ClickAsync();
@@ -147,7 +137,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Box("number")).ToHaveTextAsync("[986]");
         await Expect(Says("free")).ToHaveTextAsync("499,014 to D");
         await Expect(In("free")).ToBeFocusedAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("free")).ToHaveValueAsync("986");
         await Expect(Says("free")).ToHaveTextAsync("499,014 to D");
     }
@@ -170,7 +160,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await Page.Keyboard.PressAsync("Shift+Enter");
         await Expect(Box("saved")).ToHaveTextAsync("986,540 Talented Game. 991,000 Broken.");
         await Expect(Result).ToHaveValueAsync("Broken");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Box("saved")).ToHaveTextAsync("986,540 Talented Game. 991,000 Broken.");
     }
 
@@ -203,7 +193,7 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await In("judged").ClickAsync();
         await Page.Keyboard.TypeAsync("871820");
         await Expect(Box("judgement")).ToHaveTextAsync("[871820]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Says("judged")).ToHaveTextAsync("28,180 to A+");
 
         await In("free").ClickAsync();
@@ -211,11 +201,5 @@ public sealed class ScoreFormTests(StorybookFixture storybook) : LabTest(storybo
         await In("judged").FillAsync("971820");
         await Expect(Box("judgement")).ToHaveTextAsync("[971820]");
         await Expect(Says("judged")).ToHaveTextAsync("3,180 to S+");
-    }
-
-    private async Task TicksAsync(int many)
-    {
-        var from = int.Parse(await Box("ticks").InnerTextAsync());
-        await Page.WaitForFunctionAsync("until => +document.getElementById('ticks').textContent >= until", from + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
     }
 }
