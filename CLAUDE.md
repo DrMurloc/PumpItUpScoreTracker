@@ -9,22 +9,21 @@ PIU Scores: a Blazor Server site and MVC API for tracking Pump It Up scores, lea
 ## Docs
 
 - **What each feature does:** `docs/specs/`, kept the way [docs/SPECS.md](docs/SPECS.md) says. To find one, run `git grep "^# " docs/specs`, or search for the page, endpoint or job it claims.
-- **The standing rules:** `docs/ARCHITECTURE.md`, "Architecture conventions" below, and [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) for anything on screen. They change only when the owner has approved the words.
-- **One effort's technical decisions:** `docs/adr/`. An ADR is never cited as a standing rule. It moves to `docs/adr/archive/` when its effort is done.
+- **The standing rules:** `docs/ARCHITECTURE.md`, "Architecture conventions" below, and [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) for anything on screen.
 - **How to** [run it](docs/HOW-TO-RUN.md), [test it](docs/HOW-TO-TEST.md), [build a component](docs/HOW-TO-BUILD-COMPONENTS.md), [name things](docs/DOMAIN.md), [translate it](docs/LOCALIZATION.md).
-- **When they change:** a spec is written before the work that builds it, and each pull request carries its own part. Some drift during a run is fine, and the final review corrects it. The other docs are brought up to date once, when the work goes live.
+- **When they change:** a spec is written before the work that builds it, and each pull request carries its own part. The other docs are brought up to date once, when the work goes live. Every doc but a spec changes only when the owner has approved the words.
 - **What no doc holds:** a list of every project, table, job, page or spec (the code is the list), or history (git has it). Don't add another kind of doc without asking.
 
 ### Ticket skills
 
-`.claude/skills/epic-run/` is the owner's workflow, from idea to live. An outside contributor's session doesn't run it. Its tickets, mocks, logs and review findings live outside the repo, in the owner's notes: the repo is public, and a finding may be a security hole.
+`.claude/skills/epic-run/` is the owner's workflow, from idea to live. An outside contributor's session doesn't run it. Its tickets, mocks and logs live outside the repo, in the owner's notes.
 
 ## Commands
 
 From the repo root. The solution is `ScoreTracker/ScoreTracker.sln`.
 
 - **Run:** `dotnet run --project ScoreTracker/ScoreTracker.AppHost`. It needs Docker, starts SQL Server, applies migrations and lets you sign in without a password.
-- **Build:** `dotnet build ScoreTracker/ScoreTracker.sln -c Debug`. Never Release while the app may be running: it leaves the app on mismatched files, and the errors look like real bugs.
+- **Build:** `dotnet build ScoreTracker/ScoreTracker.sln -c Debug`. Never Release while the app may be running.
 - **Fast tests, no Docker:** `dotnet test` on `ScoreTracker/ScoreTracker.Tests`, `ScoreTracker/ScoreTracker.Tests.Api` and `ScoreTracker/ScoreTracker.Tests.Components`.
 - **Slow tests, Docker:** `dotnet test` on `ScoreTracker/ScoreTracker.Tests.Integration` and `ScoreTracker/ScoreTracker.Tests.E2E`.
 - **Exploration:** `ScoreTracker.ExplorationTests` is a workbench, not a test suite. It talks to real systems, read-only unless the owner says otherwise, and CI never runs it. Ask before running a probe that costs money, posts or signs in, and say what it costs.
@@ -32,17 +31,15 @@ From the repo root. The solution is `ScoreTracker/ScoreTracker.sln`.
 
 ## Architecture conventions
 
-The working rules behind `docs/ARCHITECTURE.md`. A test named here explains its own rule. This section changes only when the owner has approved the words.
+The working rules behind `docs/ARCHITECTURE.md`. A test named here explains its own rule.
 
 ### Layers and packages
 
-`SharedKernel <- Domain <- Application <- Data <- verticals <- Web <- CompositionRoot`
-
-- **A new package, or a project reference against this order, is a question for the owner.** Tests hold the order for SharedKernel, Domain and Application (`LayerDependencyTests`) and the packages for the rest (`ProjectReferenceTests`).
+- **A new package, or a project reference against the order in `docs/ARCHITECTURE.md`, is a question for the owner.** Tests hold the order for SharedKernel, Domain and Application (`LayerDependencyTests`) and the packages for the rest (`ProjectReferenceTests`).
 - **Only `Contracts/` and `Wiring/` are public** in a vertical (`VerticalBoundaryTests`). MassTransit's scan skips internal types, so a vertical registers its own consumers through a hook listed in `VerticalConsumers.AddAll`.
 - **A vertical that talks to a remote system owns its client.** A client from the factory gives up after 30 seconds, so a long download makes its own `HttpClient`.
 - **Nothing that ships can spend money on a language model without `ClaudeApi:ApiKey`.** The one-at-a-time port, `ILanguageModelClient`, has no implementation on purpose: a handler that needs it stops the app from starting.
-- **Unfinished work ships behind a toggle.** One per epic, listed in `FeatureToggle` (Domain) and set on `/Admin/Toggles`: Dark, Semi-Dark (the owner only) or Live. A gate asks `FeatureGate.IsOn`, or `IFeatureToggleReader.IsOnFor` outside a page, and never compares states. What reaches people without a page waits for Live.
+- **Not every change gets a toggle: the owner decides that during scoping.** One per epic, listed in `FeatureToggle` (Domain) and set on `/Admin/Toggles`: Dark, Semi-Dark (the owner only) or Live. A gate asks `FeatureGate.IsOn`, or `IFeatureToggleReader.IsOnFor` outside a page, and never compares states. What reaches people without a page waits for Live.
 
 ### Messages
 
@@ -93,7 +90,7 @@ Each is a mistake that gives no error, and no test or spec holds it.
 - **A score's source is only a label.** Typed, uploaded, tool and imported scores take the same path.
 - **A field that means the wrong thing is redefined,** never given a twin beside it.
 - **Imported history is never deleted.** Filter it when reading.
-- **Every SQL statement costs about 30 ms in production,** because the app and the database are in different regions. Count statements before reading query plans.
+- **Every SQL statement costs about 30 ms in production.** Count statements before reading query plans.
 - **Two indexes on the same columns both need a name,** or the next migration drops the first.
 - **SQL run through `ExecuteSqlRaw` can't hold a literal `{`.** Pass JSON as a parameter.
 - **Writing to the cache always passes an expiry.** Without one the entry never leaves.
@@ -126,4 +123,4 @@ Accepted, so don't report them, and don't add to them:
 
 ## Tests
 
-Read [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) before writing one. In short: each thing once, at the lowest level that would catch the break; xUnit and Moq and nothing else; SQL Server is never faked; a test that proves a requirement carries `[Trait("Verifies", "<ID>")]`; and a new architecture test starts with nothing breaking it.
+Read [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) before writing one. In short: each thing once, at the lowest level that would catch the break; xUnit and Moq and nothing else; SQL Server is never faked; and a test that proves a requirement carries `[Trait("Verifies", "<ID>")]`.

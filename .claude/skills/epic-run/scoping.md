@@ -18,11 +18,10 @@ What are we building, for whom, and what changes for them? It's never skipped; f
 
 How does it fit what's here? Read the code it changes, `docs/ARCHITECTURE.md` and `CLAUDE.md`.
 
-- **Recommend an ADR** for a new technology, a new project, a new link between verticals, or a big new feature: `docs/adr/ADR-NNN-<slug>.md`, about a page. It waits in the epic's folder, and the first ticket commits it. It guides this work only, and is never cited as a standing rule. Anything smaller gets a few lines in `epic.md`.
+- **Recommend an ADR** for a new technology, a new project, a new link between verticals, or a big new feature: about a page, in the epic's folder. It holds high-level technical decisions, no feature details and no low-level ones. It isn't governance and lasts as long as its ticket. It's a contract that builders and reviewers hold to. Anything smaller gets a few lines in `epic.md`.
 - **Settle, either way:** what's shared and what's copied on purpose; new tables and who owns them; how each part stays hidden, Discord, webhooks, API answers and jobs included; every change to stored data, and how to undo it.
 - **Try the risky unknowns now:** a piugame page nobody has read, the shape of real rows, what a library does. A builder may still check something small mid-run, but the important ones are settled here.
 - **Use the words** `docs/DOMAIN.md` has. A new one is a question.
-- `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines change only if the owner says yes to the exact words.
 
 ## 3. Epic shape
 
@@ -30,7 +29,7 @@ Cut it into tickets. Each one works, merges alone and fits one builder. Order th
 
 **New components come before all of them,** in a ticket of their own, so any other page that needs one gets it sooner. Look up every part the mock uses in `ScoreTracker.Components` and in the open tickets: what neither has goes into that first ticket, with its storybook page, and no page ticket makes one.
 
-**The languages come after all of them:** the last ticket brings the whole run's into the code, and says so under "Done when". The first one lists the epic's new folders in `WaitingForLanguages` ([languages.md](languages.md), "Into the code, once").
+**The languages come after all of them:** the last ticket brings the whole run's into the code, and says so under "Done when". The first one lists the epic's new folders in `WaitingForLanguages`.
 
 > **T3 - what it gives a player**
 > **Ask:** one or two sentences.
@@ -38,12 +37,12 @@ Cut it into tickets. Each one works, merges alone and fits one builder. Order th
 > **Mock:** which file, which part.
 > **Specs:** the requirements it brings in.
 > **Goes in:** verticals, tables, what it reuses.
-> **Hidden by:** the toggle, and where; or "a live fix".
+> **Hidden by:** the toggle, and where; or "nothing".
 > **Builds on:** T2. **Leaves out:** what someone might expect and won't get.
 
-**Write the specs now,** from the mocks and the details, the way `docs/SPECS.md` says: every requirement the epic adds, changes or removes, ready to commit, sorted by the ticket that builds it. They wait in the epic's folder, and each ticket's pull request carries its own part, so `main` never describes something that isn't there. Each part passes the spec checks by itself: it names no requirement a later ticket brings. The owner reads them with the tickets.
+**Write the specs now,** from the mocks and the details, the way `docs/SPECS.md` says: every requirement the epic adds, changes or removes, ready to commit, sorted by the ticket that builds it. They wait in the epic's folder, and each ticket's pull request carries its own part. Each part passes the spec checks by itself: it names no requirement a later ticket brings. The owner reads them with the tickets.
 
-**Save sample rows** when the run will be in the cloud, which has no copy of production: `sample.sql`, in the epic's folder. It goes on top of the base rows every cloud machine gets, which already hold songs, charts, and players with their scores: the README in Drive's "Cloud base" folder lists them. Bring only what the tickets need and the base lacks. Take its shape from the local copy: a few rows for every case a ticket names, the odd ones too (an empty field, an old mix, a player with nothing). A song it adds keeps its jacket's real address: without a picture, a chart card looks broken when it isn't. The people are made up: no real name, tag, email, token or login. Load it once into an empty, migrated database, after the base, to see that it goes in. Then put the whole folder in Drive, the mock's own files included: nothing else on this computer reaches the cloud.
+**Save sample rows** when the run will be in the cloud, which has no copy of production: `sample.sql`, in the epic's folder. It goes on top of the base rows every cloud machine gets, which already hold songs, charts, and players with their scores: the README in Drive's "Cloud base" folder lists them. Bring only what the tickets need and the base lacks. Take its shape from the local copy: a few rows for every case a ticket names, the odd ones too (an empty field, an old mix, a player with nothing). A song it adds keeps its jacket's real address: without a picture, a chart card looks broken when it isn't. No real name, tag, email, token or login. Load it once into an empty, migrated database, after the base, to see that it goes in. Then put the whole folder in Drive, the mock's own files included: nothing else on this computer reaches the cloud.
 
 **What could stop this run?** Settle each one, or cut the ticket that needs it:
 

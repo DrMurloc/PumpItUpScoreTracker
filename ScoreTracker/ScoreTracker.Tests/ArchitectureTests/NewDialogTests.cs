@@ -7,7 +7,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Nothing of MudBlazor's stands inside a <c>&lt;Dialog&gt;</c> of the component library (ADR-003, D8). The
+///     Nothing of MudBlazor's stands inside a <c>&lt;Dialog&gt;</c> of the component library. The
 ///     browser puts that dialog above everything else on the page and makes the rest dead, while MudBlazor draws its
 ///     lists, menus and messages at the end of the page: they'd open behind the dialog, where nobody can press them.
 ///     So a dialog moves to the library when everything in it has, and a page's messages move with its first one.

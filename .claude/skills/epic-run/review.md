@@ -1,6 +1,6 @@
 # The reviews
 
-Reviewers read and report; the tester uses the site and reports. They change no code, post nothing, and never run a whole slow suite: the wrap-up's builder does. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
+Reviewers read and report; the tester uses the site and reports. They change no code, post nothing, and never run a whole slow suite. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
 
 **A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording or docs. How a language looks on the page is the tester's, nobody else's, and a text with no languages yet isn't a finding before the last ticket. Finding nothing is a good answer.
 
@@ -9,11 +9,11 @@ Reviewers read and report; the tester uses the site and reports. They change no 
 1. **Is it behind the toggle?** With `<toggle>` off, is a player shown, given or sent anything they aren't today? Pages, menus, widgets, Discord, webhooks, API answers, jobs. For a live fix: anything beyond the fix.
 2. **Is the ticket built, and does it work well enough to build the next one on?** Take "Done when" line by line, beside the mock.
 
-**Send back** only what makes it unsafe to merge or to build on:
+**Send back** anything short of the contract or beyond it, and what makes it unsafe to merge or to build on:
 - something new shows with the toggle off, something live got worse, or a live fix doesn't work;
 - stored data could be lost or damaged;
 - a security hole that's open once it deploys;
-- a "Done when" line the next ticket needs is missing or doesn't work;
+- a "Done when" line is missing or doesn't work;
 - logic copied that was meant to be shared.
 
 **For the wrap-up:** anything else that would keep the feature from working, or from being secure, once it's Live.
@@ -26,7 +26,7 @@ Answer: safe to merge? Safe to build on? Then the two lists.
 
 **Is it secure?** The section below, for every page, address, job, post and stored field it added or changed, hidden or not.
 
-**Does it work when you use it?** The tester's, and the one time in an epic that somebody runs the site and clicks through it. Start it from the last pull request's branch the way [HOW-TO-RUN.md](../../../docs/HOW-TO-RUN.md) says, which also says how to set the toggle. A PC can run one copy at a time, so look first whether another session has it up.
+**Does it work when you use it?** The tester's, and the one time in an epic that somebody runs the site and clicks through it. Start it from the last pull request's branch. [HOW-TO-RUN.md](../../../docs/HOW-TO-RUN.md) says how to set the toggle.
 
 1. **With the toggle off,** signed in and signed out, nothing new shows.
 2. **With it Live,** go through every mock, and every "Done when" line a player can see, at the mocks' three sizes. Press every button and link. Try the odd cases too: an empty board, one of something, signed out, an error, each game. It looks and behaves like the mock, with nothing cut off, overlapping, empty or broken.
@@ -40,7 +40,6 @@ Say who could do it, through which page or address, and what they'd get: see or 
 
 - **Open once it deploys:** fixed before it merges, or before the next deploy if it already has. A hidden page's address still answers.
 - **Only the owner can reach it today:** fixed before Live.
-- **Already open in production before the run:** a line on the wrap-up, unless the run itself fixes it.
 
 Only the owner can leave one open.
 
