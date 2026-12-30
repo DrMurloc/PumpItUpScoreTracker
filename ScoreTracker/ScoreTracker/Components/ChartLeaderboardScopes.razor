@@ -1,22 +1,10 @@
 ﻿@using MediatR
-@using ScoreTracker.Catalog.Contracts.Queries
-@using ScoreTracker.Communities.Contracts.Queries
-@using ScoreTracker.Domain.Records
 @using ScoreTracker.Domain.SecondaryPorts
-@using ScoreTracker.Domain.Services.Contracts
-@using ScoreTracker.OfficialMirror.Contracts
-@using ScoreTracker.OfficialMirror.Contracts.Queries
-@using ScoreTracker.PlayerProgress.Contracts.Queries
-@using ScoreTracker.Rivals.Contracts
-@using ScoreTracker.Rivals.Contracts.Queries
-@using ScoreTracker.ScoreLedger.Contracts.Queries
 
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Domain.Models
-@using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Services.HomeDashboard
-@using ScoreTracker.Web.Services.Theming
 @namespace ScoreTracker.Web.Components
 
 <div class="cld-scopes">
@@ -40,10 +28,10 @@
     </div>
 }
 
-@if (_scope == LeaderboardScope.Community && _myCommunities.Count > 1)
+@if (_scope == LeaderboardScope.Community && _boards.Communities.Count > 1)
 {
     <div class="cld-sub" data-testid="cld-community-picker">
-        @foreach (var community in _myCommunities)
+        @foreach (var community in _boards.Communities)
         {
             <button type="button" class="@CommunityClass(community)"
                     @onclick="() => SelectCommunity(community)">@community</button>
@@ -57,7 +45,7 @@
 }
 else if (!_rows.Any())
 {
-    <div class="cld-empty" data-testid="cld-empty">@EmptyText</div>
+    <div class="cld-empty" data-testid="cld-empty">@_answer?.WhyEmpty(L)</div>
 }
 else
 {
@@ -175,38 +163,21 @@ else
 
     private (LeaderboardScope Scope, Name? Community, Guid? Subject)? _appliedInitial;
 
-    private sealed record Row(int Place, double Percentile, UserPhoenixScore Score, bool IsMe,
-        bool IsCommunity, bool IsRival, bool IsOfficial, bool IsSupplemented);
-
-    private Chart? _chart;
+    private ChartBoards _boards = null!;
+    private BoardAnswer? _answer;
     private bool _loading = true;
     private (Guid Chart, MixEnum Mix)? _loadedFor;
     private LeaderboardScope _scope;
     private Name? _community;
-    private IReadOnlyList<Name> _myCommunities = Array.Empty<Name>();
-    private IReadOnlySet<Name> _regionalCommunities = new HashSet<Name>();
-    private UserPhoenixScore[] _world = Array.Empty<UserPhoenixScore>();
-    private IReadOnlySet<Guid> _clubmates = new HashSet<Guid>();
-    private IReadOnlyList<RivalSubject> _rivals = Array.Empty<RivalSubject>();
-    private IReadOnlySet<Guid> _rivalUserIds = new HashSet<Guid>();
     private IReadOnlySet<string> _rivalTags = new HashSet<string>();
-    private bool _isLimboChart;
-    private IReadOnlySet<PeerVoice>? _pumbilityPeers;
-
-    private IReadOnlySet<string> _pumbilityBoardNames = new HashSet<string>();
-
-    private DateTimeOffset? _pumbilityBoardAsOf;
-    private OfficialChartBoardRecord? _officialBoard;
-    private IReadOnlySet<string> _officialSupplementedTags = new HashSet<string>();
-    private Dictionary<string, Uri?> _boardAvatars = new(StringComparer.OrdinalIgnoreCase);
-    private DateTimeOffset? _officialAsOf => _officialBoard?.AsOf;
-    private IReadOnlySet<Guid> _officialRivalEdges = new HashSet<Guid>();
-    private DateTimeOffset? _rivalOfficialAsOf;
-    private int _rivalsWithoutAScore;
-    private IReadOnlySet<Guid> _communityUserIds = new HashSet<Guid>();
-    private List<Row> _rows = new();
+    private IReadOnlyList<BoardRow> _rows = Array.Empty<BoardRow>();
     private IReadOnlyDictionary<Guid, User> _users = new Dictionary<Guid, User>();
     private int? _myPlace;
+
+    protected override void OnInitialized()
+    {
+        _boards = new ChartBoards(Mediator, CurrentUser, Users, Features);
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -222,17 +193,12 @@ else
         _loadedFor = (ChartId, Mix);
         _appliedInitial = (InitialScope, InitialCommunity, Subject);
         _scope = InitialScope;
-        _officialBoard = null;
-        _pumbilityPeers = null;
-        _pumbilityBoardNames = new HashSet<string>();
-        _pumbilityBoardAsOf = null;
-        _boardAvatars = new Dictionary<string, Uri?>(StringComparer.OrdinalIgnoreCase);
         await LoadChartAsync();
     }
 
     private async Task ApplyInitialAsync()
     {
-        if (InitialCommunity is { } community && _myCommunities.Contains(community)) _community = community;
+        if (InitialCommunity is { } community && _boards.Communities.Contains(community)) _community = community;
         _scope = IsAvailable(InitialScope) ? InitialScope : LeaderboardScope.World;
         await BuildRowsAsync();
     }
@@ -240,41 +206,12 @@ else
     private async Task LoadChartAsync()
     {
         _loading = true;
-        _chart = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { ChartId }))).FirstOrDefault();
-        await ChartLoaded.InvokeAsync(_chart);
-        _world = (await Mediator.Send(new GetPhoenixScoresForChartQuery(ChartId, Mix)))
-            .Where(s => s.IsPublic)
-            .OrderByDescending(s => (int)s.Score)
-            .ToArray();
-
-        _isLimboChart = (await Mediator.Send(new GetLimboChartsQuery(Mix))).Contains(ChartId);
-
+        await ChartLoaded.InvokeAsync(await _boards.TurnToAsync(ChartId, Mix));
+        await _boards.ReadAsync();
         if (CurrentUser.IsLoggedIn)
-        {
-            var communities = (await Mediator.Send(new GetMyCommunitiesQuery())).ToArray();
-            _myCommunities = communities
-                .Where(c => !c.IsRegional && c.CommunityName != WorldCommunity)
-                .Select(c => c.CommunityName).ToArray();
-            var countries = communities.Where(c => c.IsRegional && !c.IsBigRegionOrState);
-            if (Features.IsOn(FeatureToggle.CommunityMap))
-            {
-                var home = (await Users.GetUser(CurrentUser.User.Id))?.Country;
-                countries = countries.Where(c => c.CommunityName == home);
-            }
-
-            _regionalCommunities = countries.Select(c => c.CommunityName).ToHashSet();
-            _community = InitialCommunity is { } asked && _myCommunities.Contains(asked)
+            _community = InitialCommunity is { } asked && _boards.Communities.Contains(asked)
                 ? asked
-                : _myCommunities.FirstOrDefault();
-
-            var clubmates = new HashSet<Guid>();
-            foreach (var community in _myCommunities)
-                clubmates.UnionWith(await Mediator.Send(new GetCommunityMembersQuery(community)));
-            _clubmates = clubmates;
-
-            _rivals = await Mediator.Send(new GetMyRivalsQuery(Mix)) ?? Array.Empty<RivalSubject>();
-            _rivalUserIds = _rivals.Where(r => r.UserId != null).Select(r => r.UserId!.Value).ToHashSet();
-        }
+                : _boards.Communities.FirstOrDefault();
 
         if (!IsAvailable(_scope)) _scope = LeaderboardScope.World;
         await BuildRowsAsync();
@@ -303,161 +240,15 @@ else
     private async Task BuildRowsAsync()
     {
         _loading = true;
-        var scores = await ScoresForScopeAsync();
-        var myId = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
-
-        _rows = new List<Row>();
-        var total = scores.Count;
-        var place = 1;
-        var byScore = scores.GroupBy(s => (s.IsBroken, Score: (int)s.Score));
-        foreach (var tie in _scope == LeaderboardScope.LowestPassing
-                     ? byScore.OrderBy(g => g.Key.IsBroken).ThenBy(g => g.Key.Score)
-                     : byScore.OrderBy(g => g.Key.IsBroken).ThenByDescending(g => g.Key.Score))
-        {
-            var tiePlace = place;
-            foreach (var score in tie.OrderBy(s => s.RecordedAt ?? DateTimeOffset.MaxValue))
-            {
-                _rows.Add(new Row(tiePlace,
-                    ThemeScales.PlaceFraction(tiePlace, total),
-                    score, score.UserId == myId, _communityUserIds.Contains(score.UserId),
-                    IsRivalRow(score), IsOfficialRow(score), IsSupplementedRow(score)));
-                place++;
-            }
-        }
-
-        _users = (await Users.GetUsers(_rows.Select(r => r.Score.UserId).Distinct()))
-            .ToDictionary(u => u.Id);
+        _answer = await _boards.AskAsync(_scope, _community, Subject, OfficialSupplemented);
+        _rivalTags = _answer.RivalTags ?? _rivalTags;
+        _rows = _boards.Rank(_answer, _rivalTags);
+        _users = await _boards.PeopleOnAsync(_rows);
         _myPlace = _rows.FirstOrDefault(r => r.IsMe)?.Place;
         _loading = false;
     }
 
-    private async Task<IReadOnlyList<UserPhoenixScore>> ScoresForScopeAsync()
-    {
-        switch (_scope)
-        {
-            case LeaderboardScope.CompetitivePeers:
-            {
-                if (_chart == null) return Array.Empty<UserPhoenixScore>();
-                var peers = (await Mediator.Send(new GetCompetitivePlayersQuery(_chart.Type, Mix, Subject))).ToHashSet();
-                _communityUserIds = _clubmates;
-                return _world.Where(s => peers.Contains(s.UserId)).ToArray();
-            }
-            case LeaderboardScope.PumbilityPeers:
-            {
-                if (_chart == null) return Array.Empty<UserPhoenixScore>();
-                _pumbilityPeers ??= (await Mediator.Send(new GetPumbilityPeersQuery(_chart.Type, Mix))).ToHashSet();
-                _communityUserIds = _clubmates;
-                var me = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
-                var siteRows = _world.Where(s => _pumbilityPeers.Contains(PeerVoice.Account(s.UserId)) || s.UserId == me);
-
-                var boardTags = _pumbilityPeers.Where(p => p.IsFromBoard && p.Tag != null)
-                    .Select(p => p.Tag!).ToArray();
-                if (boardTags.Length == 0) return siteRows.ToArray();
-
-                var mirrored = await Mediator.Send(new GetOfficialScoresForTagsQuery(Mix, boardTags,
-                    new[] { ChartId }));
-                _pumbilityBoardAsOf = mirrored.AsOf;
-                _pumbilityBoardNames = mirrored.Scores.Select(r => r.Tag).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                foreach (var mirroredScore in mirrored.Scores)
-                    _boardAvatars[mirroredScore.Tag] = mirroredScore.Avatar;
-                return siteRows
-                    .Concat(mirrored.Scores.Select(r => new UserPhoenixScore(Guid.Empty, ChartId, r.Tag, r.Score,
-                        null, false)))
-                    .ToArray();
-            }
-            case LeaderboardScope.LowestPassing:
-            {
-                _communityUserIds = _clubmates;
-                return (await Mediator.Send(new GetLowestPassingScoresQuery(ChartId, Mix))).ToArray();
-            }
-            case LeaderboardScope.Rivals:
-            {
-                var rivalScores = await Mediator.Send(new GetRivalScoresForChartsQuery(Mix, new[] { ChartId }));
-                _rivalOfficialAsOf = rivalScores.OfficialAsOf;
-                var rivalRows = rivalScores.ByChart.TryGetValue(ChartId, out var found)
-                    ? found
-                    : Array.Empty<RivalChartScore>();
-                _rivalsWithoutAScore = Math.Max(0, _rivals.Count - rivalRows.Count);
-                _officialRivalEdges = rivalRows.Where(r => r.Source == RivalScoreSource.Official)
-                    .Select(r => r.EdgeId).ToHashSet();
-
-                _communityUserIds = _clubmates;
-                _rivalTags = rivalRows.Where(r => r.UserId == null).Select(r => r.DisplayName)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                foreach (var ghost in rivalRows.Where(r => r.UserId == null))
-                    _boardAvatars[ghost.DisplayName] = ghost.Avatar;
-                var mine = CurrentUser.IsLoggedIn
-                    ? _world.Where(s => s.UserId == CurrentUser.User.Id).ToArray()
-                    : Array.Empty<UserPhoenixScore>();
-                return rivalRows
-                    .Select(r => new UserPhoenixScore(r.UserId ?? Guid.Empty, ChartId, r.DisplayName, r.Score,
-                        r.Plate, r.IsBroken))
-                    .Concat(mine)
-                    .ToArray();
-            }
-            case LeaderboardScope.Official:
-            {
-                _officialBoard ??= await Mediator.Send(new GetOfficialChartBoardQuery(Mix, ChartId,
-                    OfficialSupplemented));
-                if (_officialBoard is not { Entries.Count: > 0 }) return Array.Empty<UserPhoenixScore>();
-                _communityUserIds = _clubmates;
-
-                _rivalTags = _rivals.Where(r => r.Tag != null).Select(r => r.Tag!)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                _officialSupplementedTags = _officialBoard.Entries.Where(e => e.IsSupplemented)
-                    .Select(e => e.Player.Username).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-                foreach (var entry in _officialBoard.Entries)
-                    _boardAvatars[entry.Player.Username] = entry.Player.AvatarUrl;
-
-                var viewer = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
-                return _officialBoard.Entries
-                    .Select(e => new UserPhoenixScore(
-                        e.Player.UserId is { } id
-                        && (id == viewer || _clubmates.Contains(id) || _rivalUserIds.Contains(id))
-                            ? id
-                            : Guid.Empty,
-                        ChartId, e.Player.Username, e.Score, null, false))
-                    .ToArray();
-            }
-            case LeaderboardScope.Region:
-            {
-                if (_regionalCommunities.Count == 0) return Array.Empty<UserPhoenixScore>();
-                _communityUserIds = _clubmates;
-                return await CommunityScoresAsync(_regionalCommunities.First());
-            }
-            case LeaderboardScope.Community:
-                _communityUserIds = _clubmates;
-                return _community == null
-                    ? Array.Empty<UserPhoenixScore>()
-                    : await CommunityScoresAsync(_community.Value);
-            default:
-                _communityUserIds = _clubmates;
-                return _world;
-        }
-    }
-
-    private async Task<IReadOnlyList<UserPhoenixScore>> CommunityScoresAsync(Name community)
-    {
-        return (await Mediator.Send(new GetPhoenixRecordsForCommunityQuery(community, ChartId, Mix))).ToArray();
-    }
-
-    private const string WorldCommunity = "World";
-
-    private bool IsAvailable(LeaderboardScope scope) => scope switch
-    {
-        LeaderboardScope.Region => _regionalCommunities.Count > 0,
-        LeaderboardScope.Community => _myCommunities.Count > 0,
-        LeaderboardScope.Rivals => _rivals.Count > 0,
-        LeaderboardScope.CompetitivePeers => ChartHasPeers && (CurrentUser.IsLoggedIn || Subject != null),
-        LeaderboardScope.PumbilityPeers => ChartHasPeers && Mix.UsesPhoenix2Pumbility() && CurrentUser.IsLoggedIn,
-        LeaderboardScope.Official => Mix.HasOfficialBoards(),
-        LeaderboardScope.LowestPassing => _isLimboChart,
-        _ => true
-    };
-
-    private bool ChartHasPeers => _chart?.Type is { } type && type.Category() != ChartTypeCategory.CoOp &&
-                                  MixProfiles.For(Mix).ChartTypes.Contains(type);
+    private bool IsAvailable(LeaderboardScope scope) => _boards.Has(scope, Subject);
 
     private string ScopeClass(LeaderboardScope scope) =>
         _scope == scope || (scope == LeaderboardScope.CompetitivePeers && IsPeerScope(_scope))
@@ -473,16 +264,14 @@ else
     private string CommunityClass(Name community) =>
         _community == community ? "cld-chip cld-chip-on" : "cld-chip";
 
-    private bool ShowsSiteIdentity(Row row) => _scope != LeaderboardScope.Official;
+    private bool ShowsSiteIdentity(BoardRow row) => _scope != LeaderboardScope.Official;
 
-    private string? AvatarFor(Row row)
+    private string? AvatarFor(BoardRow row)
     {
         if (_scope == LeaderboardScope.Official)
-            return _boardAvatars.TryGetValue(row.Score.UserName.ToString(), out var mirrored)
-                ? mirrored?.ToString() ?? DefaultAvatar
-                : DefaultAvatar;
+            return _answer?.Avatars.GetValueOrDefault(row.Score.UserName.ToString())?.ToString() ?? DefaultAvatar;
         if (row.Score.UserId == Guid.Empty)
-            return _boardAvatars.TryGetValue(row.Score.UserName.ToString(), out var board)
+            return _answer != null && _answer.Avatars.TryGetValue(row.Score.UserName.ToString(), out var board)
                 ? board?.ToString() ?? DefaultAvatar
                 : null;
         return _users.TryGetValue(row.Score.UserId, out var user) ? user.ProfileImage.ToString() : null;
@@ -491,21 +280,7 @@ else
     private const string DefaultAvatar =
         "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
-    private bool IsRivalRow(UserPhoenixScore score) =>
-        score.UserId != Guid.Empty
-            ? _rivalUserIds.Contains(score.UserId)
-            : _rivalTags.Contains(score.UserName.ToString());
-
-    private bool IsSupplementedRow(UserPhoenixScore score) =>
-        _scope == LeaderboardScope.Official && _officialSupplementedTags.Contains(score.UserName.ToString());
-
-    private bool IsOfficialRow(UserPhoenixScore score) =>
-        score.UserId == Guid.Empty
-        && ((_scope == LeaderboardScope.Rivals && _officialRivalEdges.Count > 0)
-            || (_scope == LeaderboardScope.PumbilityPeers
-                && _pumbilityBoardNames.Contains(score.UserName.ToString())));
-
-    private string RowClass(Row row) =>
+    private string RowClass(BoardRow row) =>
         CommunityGlowReader.RowClass(row.IsMe, row.IsRival, row.IsCommunity,
             "weekly-lb-me", "weekly-lb-community");
 
@@ -526,33 +301,24 @@ else
         _ => L["World"]
     };
 
-    private string EmptyText => _scope switch
-    {
-        LeaderboardScope.Official => L["The official site doesn't publish a board for this chart."],
-        LeaderboardScope.PumbilityPeers when _pumbilityPeers is { Count: 0 } =>
-            L["You have no PUMBILITY peers for this type yet — a pool of {0} charts lights them up.",
-                PeerGroup.PumbilityProjectionGate],
-        _ => L["Nobody here has played this yet."]
-    };
-
     private string? RivalFootnote
     {
         get
         {
             if (_scope == LeaderboardScope.Official)
-                return _officialAsOf is { } officialAsOf
+                return _answer?.OfficialAsOf is { } officialAsOf
                     ? L["Official board data, as of {0}.", officialAsOf.ToString("d MMM")].Value
                     : null;
             if (_scope == LeaderboardScope.PumbilityPeers)
-                return _pumbilityBoardAsOf is { } peerAsOf
+                return _answer?.OfficialAsOf is { } peerAsOf
                     ? L["* Official board data, as of {0}.", peerAsOf.ToString("d MMM")].Value
                     : null;
             if (_scope != LeaderboardScope.Rivals) return null;
             var parts = new List<string>();
-            if (_rivalOfficialAsOf is { } asOf)
+            if (_answer?.OfficialAsOf is { } asOf)
                 parts.Add(L["* Official board data, as of {0}.", asOf.ToString("d MMM")].Value);
-            if (_rivalsWithoutAScore > 0)
-                parts.Add(L["{0} more rivals have not played this.", _rivalsWithoutAScore].Value);
+            if (_answer is { RivalsWithoutAScore: > 0 and var away })
+                parts.Add(L["{0} more rivals have not played this.", away].Value);
             return parts.Count == 0 ? null : string.Join(" · ", parts);
         }
     }

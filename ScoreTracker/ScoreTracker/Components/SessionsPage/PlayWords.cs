@@ -71,10 +71,7 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
 
     public string? StandingOf(SessionPlay play, PeerStanding? standing) => PeerStandingText.Standing(standing, play.Play.Score == PhoenixScore.Max, L);
 
-    public ScoreTracker.Components.PeerStanding InTheBox(PeerStanding standing) => new(standing.PeerCount, standing.Passed, standing.Better, standing.Sources.Select(BoardOf).ToArray())
-    {
-        Broke = standing.Broke, PerfectGames = standing.PerfectGames, OfficialAsOf = standing.OfficialAsOf
-    };
+    public ScoreTracker.Components.PeerStanding InTheBox(PeerStanding standing) => PeersInTheBox.Of(standing, L);
 
     private IEnumerable<PlayMark> Marks(SessionPlay play)
     {
@@ -113,18 +110,4 @@ public sealed class PlayWords(IStringLocalizer<App> L, SessionsAnswers answers)
     }
 
     private static string Try(SessionPlay play, string itself, Func<string, string> since) => play.FirstTriedOn is { } day ? since(SessionDays.Short(day)) : itself;
-
-    private PeerBoard BoardOf(PeerStandingSource source)
-    {
-        var (group, name) = source switch
-        {
-            { Kind: PeerSourceKind.Rivals } => (PeerGroup.Rivals, L["Rivals"]),
-            { Kind: PeerSourceKind.CompetitiveLevel } => (PeerGroup.CompetitiveLevel, L["Competitive level ±0.5"]),
-            { Kind: PeerSourceKind.Pumbility } => (PeerGroup.Pumbility, L["PUMBILITY peers"]),
-            { IsWorld: true } => (PeerGroup.World, source.CommunityName ?? L["Community"]),
-            { IsRegional: true } => (PeerGroup.Country, source.CommunityName ?? L["Community"]),
-            _ => (PeerGroup.Community, source.CommunityName ?? L["Community"].Value)
-        };
-        return new PeerBoard(group, name, source.Members, source.Passed, source.Better) { FromOfficialBoards = source.FromOfficialBoard };
-    }
 }
