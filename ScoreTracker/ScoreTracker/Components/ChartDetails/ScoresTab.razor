@@ -257,7 +257,7 @@ else
 
     private string? WhereYouAre(ShownBoard board) => (board.YourPlace, board.SubjectsPlace) switch
     {
-        ({ } yours, _) => L["You’re #{0} of {1}", yours.ToString("N0"), board.Passed.ToString("N0")],
+        ({ } yours, _) => L["Chart Details: You’re #{0} of {1}", yours.ToString("N0"), board.Passed.ToString("N0")],
         (_, { } theirs) => L["{0} is #{1} of {2}", theirs.Name, theirs.Place.ToString("N0"), board.Passed.ToString("N0")],
         _ when board.Passed == 0 => null,
         _ => HowMany(board)
