@@ -26,7 +26,7 @@
     <ProjectReference Include="..\ScoreTracker.Domain\ScoreTracker.Domain.csproj" />
     <!-- Transitional (P5): the single ChartAttemptDbContext still lives in ScoreTracker.Data. -->
     <ProjectReference Include="..\ScoreTracker.Data\ScoreTracker.Data.csproj" />
-    <!-- Vertical→vertical contracts: how many of a chart's notes are hold ticks (ADR-002, D1).
+    <!-- Vertical→vertical contracts: how many of a chart's notes are hold ticks.
          The only link to another vertical; everything else comes through Domain's ports and events. -->
     <ProjectReference Include="..\ScoreTracker.Catalog\ScoreTracker.Catalog.csproj" />
   </ItemGroup>
