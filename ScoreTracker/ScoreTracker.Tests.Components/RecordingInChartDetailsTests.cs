@@ -340,6 +340,61 @@ public sealed class RecordingInChartDetailsTests : OneChartTestBase
         Assert.Empty(dialog.FindAll(".piu-result"));
     }
 
+    [Theory]
+    [Trait("Verifies", "RECORD-015")]
+    [Trait("Verifies", "DETAILS-015")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AScoreSavedOnAChartSteppedIntoMovesThePlaceOfTheOneItCameFrom(bool endsAfterGoingBack)
+    {
+        var (kugutsu, ledger) = (Named("Kugutsu", 21), new TaskCompletionSource());
+        AreAlike((kugutsu, .8));
+        _records[NineteenFifty.Id] = Best(984_156);
+        Mediator.Setup(m => m.Send(It.IsAny<GetScoreWorthsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((GetScoreWorthsQuery q, CancellationToken _) => new ScoreWorths(q.Scores.Distinct().ToDictionary(score => score,
+                score => new ScoreWorth(WorthOf(score), 0, 1 + _records.Count(other => other.Key != q.ChartId && other.Value?.Score > score))), null));
+        var dialog = OpenOn(DetailsTab.Stats);
+        Assert.EndsWith("#1 in your top 50", Plain(dialog, ".cd-yours .worth"));
+        await dialog.InvokeAsync(() => dialog.FindComponent<ChartRow>().Instance.OnOpen.InvokeAsync());
+
+        if (endsAfterGoingBack) _theLedger = () => ledger.Task;
+        var saving = RecordAsync(dialog, "991204", "Superb Game");
+        if (endsAfterGoingBack) await PressAsync(dialog, ".titles .where");
+        await dialog.InvokeAsync(ledger.SetResult);
+        await saving;
+        if (!endsAfterGoingBack) await PressAsync(dialog, ".foot > .piu-walk");
+
+        Assert.Contains("984,156", Plain(dialog, ".cd-yours"));
+        Assert.EndsWith("#2 in your top 50", Plain(dialog, ".cd-yours .worth"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "RECORD-015")]
+    [Trait("Verifies", "CHARTLB-020")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ABoardThatFailsAfterASaveComesBackWithTheNewScore(bool byAnotherBoard)
+    {
+        var isDown = false;
+        _records[NineteenFifty.Id] = Best(984_156);
+        Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixScoresForChartQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => isDown ? throw new InvalidOperationException() : [On(Guid.NewGuid(), "PlayerTwo", 990_500), On(Owner.Id, "Owner", _records[NineteenFifty.Id]!.Score!.Value)]);
+        Mediator.Setup(m => m.Send(It.IsAny<GetCompetitivePlayersQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([Owner.Id]);
+        var dialog = Open();
+        await dialog.Find(".cd-line .whose").PointerDownAsync(new PointerEventArgs());
+        Assert.Equal("You’re #2 of 2", Plain(dialog, ".cd-line .many"));
+
+        isDown = true;
+        await RecordAsync(dialog, "991204", "Superb Game");
+        Assert.Single(dialog.FindAll(".cd-panel .piu-notice"));
+        isDown = false;
+        if (byAnotherBoard) await dialog.Find(".cd-line select").ChangeAsync(new ChangeEventArgs { Value = "Competitive level ±0.5" });
+        else await PressAsync(dialog, ".cd-panel .piu-notice button");
+
+        Assert.Equal(byAnotherBoard ? "You’re #1 of 1" : "You’re #1 of 2", Plain(dialog, ".cd-line .many"));
+        Assert.Contains("991,204", Plain(dialog, ".piu-board > .row[data-you], .piu-board > .row"));
+    }
+
     [Fact]
     public async Task RecordPressedBeforeTheirRecordIsThereWaitsForIt()
     {

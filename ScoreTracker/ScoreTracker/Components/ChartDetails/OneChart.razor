@@ -237,7 +237,7 @@
         await PutInAsync(opened);
         recording.Saved = SavedScore.Of(typed, opened, before);
         StateHasChanged();
-        await Task.WhenAll(AsShownNow(opened).Select(AskAgainAsync).Append(opened.Best.Value is { } best ? TellThePageAsync(OnScored, new ChartScored(opened.Chart.Id, opened.Mix, best, opened.AmongOthers.Value?.Standing)) : Task.CompletedTask));
+        await Task.WhenAll(AsShownNow(opened).Select(AskAgainAsync).Concat(BesideIt(opened).Select(AskTheirPlaceAgainAsync)).Append(opened.Best.Value is { } best ? TellThePageAsync(OnScored, new ChartScored(opened.Chart.Id, opened.Mix, best, opened.AmongOthers.Value?.Standing)) : Task.CompletedTask));
     }
 
     private async Task<string?> WhyItIsNotSavedAsync(OpenedChart opened, ScoreEntry typed)
@@ -267,6 +267,16 @@
 
     private IEnumerable<OpenedChart> AsShownNow(OpenedChart opened) =>
         new[] { opened, _opened, _wayBack?.To }.OfType<OpenedChart>().Distinct().Where(shown => shown.Chart.Id == opened.Chart.Id && shown.Mix == opened.Mix);
+
+    private IEnumerable<OpenedChart> BesideIt(OpenedChart opened) =>
+        new[] { _opened, _wayBack?.To }.OfType<OpenedChart>().Distinct().Where(shown => shown.Chart.Id != opened.Chart.Id && shown.Mix == opened.Mix);
+
+    private async Task AskTheirPlaceAgainAsync(OpenedChart beside)
+    {
+        if (beside.Best.Value is not { } best || await OrNothingAsync(async () => await Opening.AmongOthers(beside.Chart, beside.Mix, best.InPoints)) is not { } among) return;
+        beside.AmongOthers.Put(among);
+        StateHasChanged();
+    }
 
     private async Task AskAgainAsync(OpenedChart opened)
     {
