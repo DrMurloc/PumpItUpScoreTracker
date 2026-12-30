@@ -4,7 +4,7 @@
 @inject IJSRuntime Browser
 @inject ILogger<CommentsTab> Log
 
-<div class="cd-talk" inert="@(_load == Load.First && !_hasFailed)" @ref="_box">
+<div class="cd-talk" @ref="_box">
     @if (_hasFailed)
     {
         <Notice Tone="Tone.Danger" Live="true">
@@ -14,7 +14,7 @@
     }
     <CommentThread Items="_items" HasMore="Talk.Page.HasMore" OnMore="() => ReadAsync(Load.Refreshing, Talk.ReadMoreAsync)" Load="_load" You="_you" Audiences="Audiences" Audience="Now" AudienceChanged="TurnToAsync"
                    Order="Order" OrderChanged="SortByAsync" Languages="Languages" ReadIn="@Talk.ReadIn" ReadInChanged="language => ReadAsync(Load.Refreshing, () => ReadInAsync(language))"
-                   Needs="Needs" Reasons="_reasons" CameFor="_cameFor" OnAct="DoAsync" OnStep="OnStep" />
+                   Needs="Needs" Reasons="_reasons" CameFor="_cameFor" OnAct="DoAsync" OnStep="OnStep" inert="@(_load == Load.First ? "" : null)" />
 </div>
 
 @code {

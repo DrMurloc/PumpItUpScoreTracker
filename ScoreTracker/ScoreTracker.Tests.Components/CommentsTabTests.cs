@@ -171,6 +171,20 @@ public sealed class CommentsTabTests : ChartTalkTestBase
         Assert.Equal((0, 1), (dialog.FindAll(".cd-talk > .piu-notice").Count, Thread(dialog).Items.Count));
     }
 
+    [Fact]
+    [Trait("Verifies", "COMMENT-010")]
+    public async Task NobodyCanWriteBeforeItIsKnownWhatTheyHaveToAgreeToAlsoWhenThatFails()
+    {
+        Fails<GetCommentConsentQuery, CommentConsentRecord>();
+        var dialog = OpenOn(DetailsTab.Comments);
+        Assert.Single(dialog.FindAll(".piu-thread[inert]"));
+
+        Mediator.Setup(m => m.Send(It.IsAny<GetCommentConsentQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new CommentConsentRecord(true, false));
+        await dialog.Find(".cd-talk > .piu-notice button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal((0, CommentNeeds.Rules), (dialog.FindAll(".piu-thread[inert]").Count, Thread(dialog).Needs));
+    }
+
     [Theory]
     [Trait("Verifies", "COMMENT-010")]
     [Trait("Verifies", "COMMENT-011")]
