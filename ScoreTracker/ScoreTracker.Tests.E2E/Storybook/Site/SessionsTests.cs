@@ -261,7 +261,10 @@ public sealed class SessionsTests(StorybookFixture storybook) : LabTest(storyboo
 
     private async Task ReadOnToSessionThreeAsync()
     {
+        await Page.EvaluateAsync("scrollTo(0, 100)");
         await Page.Locator("[data-number=Pumbility]").ClickAsync();
+        await ExpectOpenAsync("sn-story");
+        Assert.True(await DownAsync() > 0);
         await Story.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Session 3", Exact = true }).ClickAsync();
         await ShowsAsync(3);
         await ExpectClosedAsync("sn-story");

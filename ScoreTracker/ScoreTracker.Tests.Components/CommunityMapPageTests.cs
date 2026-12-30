@@ -332,6 +332,7 @@ public sealed class CommunityMapPageTests : CommunityMapTestBase
 
         Assert.Equal(["Late Crew 1 member", "Example Crew #5of 76", "United States #10of 157", "Washington #1of 4", "Oregon Guest"], Yours(page));
         Assert.Equal("/Community/Leaderboard?CommunityName=Example+Crew", page.FindAll("a.cm-mine")[1].GetAttribute("href"));
+        page.HasWhatItsScriptLooksFor("a.cm-mine > canvas[data-cm-disc]", "a.cm-mine .note [data-cm-lit-of]");
         Assert.Equal("Washington", page.Find(".piu-lightmap").GetAttribute("data-you"));
         Assert.Equal([true, true, true, true, false], page.FindAll(".cm-mine canvas").Select(disc => disc.HasAttribute("data-you")));
     }
