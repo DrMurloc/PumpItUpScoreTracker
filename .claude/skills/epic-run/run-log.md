@@ -2,7 +2,7 @@
 
 *Copy this into the epic's folder and update it after every step. After a compaction, read `.claude/skills/epic-run/SKILL.md` first, then this.*
 
-**Now:** <running | stopped, and why | finished>. `<toggle>` is <Dark | Semi-Dark | Live>. Weekly limit: <n>% at <time>; stop at 95%.
+**Now:** <running | stopped, and why | finished>. `<toggle>` is <Dark | Semi-Dark | Live>.
 **Allowed before the run:** <production, spending, posting, data changes - or nothing>
 **Next:** <the next step, and what it waits on>
 

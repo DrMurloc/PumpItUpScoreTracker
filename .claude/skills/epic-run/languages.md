@@ -1,6 +1,6 @@
 # The languages
 
-For an epic, this is the last step of mocking: the owner has approved the English, and nothing is cut into tickets yet. The texts wait in the epic's folder, and go into the code once, with the last ticket. How they look is checked once, on the finished pages, in the final review ([review.md](review.md)).
+For an epic, this is the last step of mocking: the owner has approved the English, and nothing is cut into tickets yet.
 
 A run of one, or a round with only a few new texts, skips this. The builder of its last ticket translates them as the last commit ([builder.md](builder.md)).
 
@@ -33,10 +33,4 @@ The first one, `piu-scores-leaderboards/languages/` in the notes, has the word c
 
 ## Into the code, once
 
-Every epic adds to the same nine `App.*.resx` files, so with several in flight, each pull request that touches them conflicts with the others. A run touches them once ([builder.md](builder.md) has the steps):
-
-1. **The first ticket** lists the folders of the epic's new pages and components in `WaitingForLanguages` (`LocalizationKeyTests`), under its toggle. The tests then pass without the entries, and everything can merge.
-2. **The tickets between** leave the nine files alone, but for the few texts that can't wait.
-3. **The last ticket's last commit** brings every text of the run and takes the line out. That's before the final review, whose tester looks at every language.
-
-Another round under the same toggle does the same.
+A run touches the nine `App.*.resx` files once ([builder.md](builder.md) has the steps).

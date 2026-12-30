@@ -16,6 +16,4 @@ It starts Docker, gets the right .NET SDK, makes the database, and loads the bas
 
 **Sample rows stand in for real data.** What they can't answer, nobody guesses: it's a line in `wrap-up.md`, under "To check on real data".
 
-**GitHub:** the owner's "send it" is the yes to push each ticket's branch, `claude/<epic>-<ticket>`, and to open its draft pull request. `gh pr` is refused here, and the refusal says which `gh api` address does the same.
-
-**The weekly limit can't be read here.** A session that reaches it just stops, so leave that line out of the builder's brief and have every commit pushed.
+**GitHub:** the owner's "send it" is the yes to push each ticket's branch, `claude/<epic>-<ticket>`, and to open its pull request. `gh pr` is refused here, and the refusal says which `gh api` address does the same.
