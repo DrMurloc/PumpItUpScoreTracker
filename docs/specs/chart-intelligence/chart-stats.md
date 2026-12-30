@@ -8,15 +8,15 @@ prefix: CSTATS
 Chart Stats tells anyone looking at a chart, signed in or not, what the players PIU Scores tracks have done on it and
 what has happened to it across mixes. On the chart page it is the plain-language sentences and the Pass Difficulty,
 Score Difficulty and Plates chips in the hero, the Scores tracked and Pass rate the hero's fact tiles print, the Chart
-Stats section's four graphs - Passes by competitive level, Scores by competitive level, Letter grades on this board and
-Plates earned - and the levels the chart has held on every mix that carries it; in the chart details dialog it is the
-`Chart Stats` tab. This spec owns a chart's tracked scores and pass rate and a chart's life across mixes. Where the
+Stats section's four graphs - Passes by competitive level, Scores by competitive level, Letter grades on this board
+and Plates earned - and the levels the chart has held on every mix that carries it; in the chart details dialog it is
+the `Stats` tab. This spec owns a chart's tracked scores and pass rate and a chart's life across mixes. Where the
 chart page lays these out is the chart page's (see CPAGE-007, CPAGE-010, CPAGE-011, CPAGE-017), the description the
 numbers feed is the SEO spec's (see SEO-006), and the tab's Played row is the official popularity spec's (see
 POPULAR-017). The tier lists the sentences read are the community tier lists' (see CTIER-001), Difficulty By Letter is
 the scoring levels spec's (see SCLVL-009), and the skill chips, the PUMBILITY top 50s by title and the similar charts
-are their own specs' (see SKILLS-001, PRESENCE-001, SIMILAR-015). All of it reads the mix the chart is shown on, except
-Difficulty By Letter, which a chart keeps once for every mix (see SCLVL-012).
+are their own specs' (see SKILLS-001, PRESENCE-001, SIMILAR-015). All of it reads the mix the chart is shown on,
+except Difficulty By Letter, which a chart keeps once for every mix (see SCLVL-012).
 
 ## Requirements
 
@@ -290,41 +290,58 @@ missing from any other mix MUST read as nothing there.
 - **WHEN** its life is read
 - **THEN** it reads Debuted on Exceed and nothing more
 
-### Requirement: CSTATS-018 The Chart Stats tab's History row
-The dialog's `Chart Stats` tab MUST show a History row listing the chart's life as events (see CSTATS-017), and a chart
-without a life across mixes MUST read one Debuted event, on its debut mix, at its debut patch, with its level on the mix
-shown. Each event MUST read its mix, the day its patch shipped where known, the patch as `v` and its number where the
-patch is numbered, the event as a tag - `Debuted`, `Rerated`, `Removed` or `Revived` - its level as type letters and
-level, such as `D19`, where it has one, and "▲ +1" or "▼ -1" where its level moved. At 600 pixels wide or less, the row
-MUST put its label above the events, each mix on a line of its own and its events indented beneath it; wider, each event
-MUST be one line that names its mix.
+### Requirement: CSTATS-018 The Stats tab's History
+The dialog's `Stats` tab MUST start with a History listing the chart's life as events (see CSTATS-017), and a chart
+without a life across mixes MUST read one Debuted event, on its debut mix, at its debut patch, with its level on the
+mix shown. Each event MUST read its mix, the day its patch shipped where known, the patch as `v` and its number where
+the patch is numbered, the event as a tag - `Debuted`, `Rerated`, `Removed` or `Revived` - its level as type letters
+and level, such as `D19`, where it has one, and "▲ +1" or "▼ -1" where its level moved. At 600 pixels wide or less,
+the row MUST put its label above the events, each mix on a line of its own and its events indented beneath it; wider,
+each event MUST be one line that names its mix.
 
 #### Scenario: a revival
 - **GIVEN** a chart's life reads Removed on Phoenix at v1.00.0, shipped Jul 4, 2023, then Revived on Phoenix at v2.00.0, shipped May 27, 2024, at D18, one level below the mix before
-- **WHEN** a visitor opens its `Chart Stats` tab in English
+- **WHEN** a visitor opens its `Stats` tab in English
 - **THEN** one line reads Phoenix, Jul 4, 2023, v1.00.0 and `Removed`, with no level
 - **AND** the next reads Phoenix, May 27, 2024, v2.00.0, `Revived`, D18 and "▼ -1"
 
-### Requirement: CSTATS-019 What the Chart Stats tab holds
-The dialog's `Chart Stats` tab MUST hold, in this order: the History row (see CSTATS-018); the Channel row (see
-CHANNEL-013); the Played row where it has one (see POPULAR-017); the chart's tiers (see CSTATS-020); every skill chip
-the chart wears on the mix, with its Speed band (see SKILLS-001, SKILLS-021); its place in the PUMBILITY top 50s by
-title (see PRESENCE-001); "Charts like this" with the charts like it (see SIMILAR-015); and "View full chart on PIU
-Center", opening in a new tab the chart's page on PIU Center - by the key its banked PIU Center analysis names, and
-otherwise by a key built from the song's name and artist, the chart's type letters and level and the song's type.
+### Requirement: CSTATS-019 What the Stats tab holds
+The dialog's `Stats` tab MUST hold what the table says, in its order, each piece only where there's something to say,
+and under it "View full chart on PIU Center", opening in a new tab the chart's page on PIU Center - by the key its
+banked PIU Center analysis names, and otherwise by a key built from the song's name and artist, the chart's type
+letters and level and the song's type.
+
+| Piece | |
+|---|---|
+| History | the chart's life across the mixes (see CSTATS-018) |
+| Channel | the song's channel (see CHANNEL-013) |
+| Played | its official popularity places (see POPULAR-017) |
+| Pass difficulty, Score difficulty | its tiers (see CSTATS-020) |
+| Pass rate | "{rate}% of {scores}" (see CSTATS-001) |
+| Notes per second | the chart's notes over its song's length, to one decimal |
+| Length | the song's, in minutes and seconds |
+| Core Skills and Features | every skill chip the chart wears on the mix, with its Speed band (see SKILLS-001, SKILLS-021) |
+| PUMBILITY top 50s by title | its place in them (see PRESENCE-001) |
+| Grades | how many players got each grade (see CSTATS-006), from five passes on, with the viewer's own marked |
+| Charts like this | the charts like it (see SIMILAR-015) |
 
 #### Scenario: a chart PIU Center has not analysed
 - **GIVEN** a chart with no banked PIU Center analysis
-- **WHEN** a visitor picks "View full chart on PIU Center" on its `Chart Stats` tab
+- **WHEN** a visitor picks "View full chart on PIU Center" on its `Stats` tab
 - **THEN** PIU Center opens in a new tab at a chart key built from the chart's song, artist, type, level and song type
 
+#### Scenario: a chart three players passed
+- **GIVEN** a chart with 4 tracked scores, 3 of them passes
+- **WHEN** a visitor opens its `Stats` tab
+- **THEN** it reads "75% of 4", and there are no Grades
+
 ### Requirement: CSTATS-020 The tab's tiers
-The `Chart Stats` tab MUST show "Pass Difficulty: {tier}" and "Score Difficulty: {tier}" as chips in their tiers'
-colors (see THEME-009), read from the mix's stored Pass list and Scores list (see CTIER-001), each where the chart
-holds a tier other than Not Rated on that list, Medium included, the tiers named as TIERS-006 names them. On Phoenix 2,
-a list with no Phoenix 2 entries at all MUST be read from Phoenix's (see CTIER-005).
+The `Stats` tab MUST show the chart's tier beside "Pass difficulty" and beside "Score difficulty", as a chip in its
+tier's color (see THEME-009), read from the mix's stored Pass list and Scores list (see CTIER-001), each where the
+chart holds a tier other than Not Rated on that list, Medium included, the tiers named as TIERS-006 names them. On
+Phoenix 2, a list with no Phoenix 2 entries at all MUST be read from Phoenix's (see CTIER-005).
 
 #### Scenario: Medium is shown
 - **GIVEN** a chart is Medium on both the stored Pass list and the stored Scores list on Phoenix
-- **WHEN** a visitor opens its `Chart Stats` tab
-- **THEN** the tab shows "Pass Difficulty: Medium" and "Score Difficulty: Medium"
+- **WHEN** a visitor opens its `Stats` tab
+- **THEN** the tab shows Medium beside "Pass difficulty" and beside "Score difficulty"

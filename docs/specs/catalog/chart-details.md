@@ -128,7 +128,7 @@ MUST keep every tab as it was left - a board that was picked, say - until the di
 | `Comments` | always | the chart's comments and the viewer's personal notes |
 | `Steps` | when the chart has a step chart on the mix the dialog shows (see STEPS-001) | the chart's step chart |
 | `Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019, POPULAR-017) |
-| `History` | to a signed-in player who has played the chart, on any mix that shares it | the player's Score History on the chart (see HISTORY-010) |
+| `History` | to a signed-in player who has played the chart, on any mix that shares it | the player's Score History on the chart (see HISTORY-016) |
 
 #### Scenario: a signed-out visitor
 - **GIVEN** a signed-out visitor opens a chart with no step chart on the mix in view

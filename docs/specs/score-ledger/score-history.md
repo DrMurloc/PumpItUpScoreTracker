@@ -217,12 +217,12 @@ the chart has no note count; a walk-off's {N} MUST count its judged notes less 5
 - **THEN** the play reads "Stage break · 47% in"
 
 ### Requirement: HISTORY-010 The Score History on a chart
-A signed-in player MUST see their own Score History on a chart in the chart details dialog's Score History tab (see
-DETAILS-007) and on the chart page under their record (see RECORD-009); a visitor who is not signed in MUST NOT see
-one, and it MUST show only the signed-in player's own plays. It MUST list every play in the player's history on that chart in every mix
-that shares its id (see CATALOG-005), oldest first, each as the table says, and MUST NOT show plates. With no plays
-the tab MUST say "No scores recorded on this chart yet." and the chart page MUST show nothing there. A play kept by a
-save from the form beside it MUST appear in the list as soon as it is saved.
+A signed-in player MUST see their own Score History on a chart on the chart page under their record (see RECORD-009),
+and in the chart details dialog as HISTORY-016 says; a visitor who is not signed in MUST NOT see one, and it MUST show
+only the signed-in player's own plays. It MUST list every play in the player's history on that chart in every mix that
+shares its id (see CATALOG-005), oldest first, each as the table says, and MUST NOT show plates. With no plays the
+chart page MUST show nothing there. A play kept by a save from the form beside it MUST appear in the list as soon as
+it is saved.
 
 | The play | It shows |
 |---|---|
@@ -234,14 +234,14 @@ save from the form beside it MUST appear in the list as soon as it is saved.
 
 #### Scenario: a chart played on two mixes
 - **GIVEN** PlayerTen passed a returning song's D20 on Phoenix with 912,000 in 2026-03, then stage broke it once and passed it with 935,000 on Phoenix 2
-- **WHEN** PlayerTen opens that chart's Score History tab on Phoenix 2
+- **WHEN** PlayerTen opens that chart's page on Phoenix 2
 - **THEN** it lists the Phoenix 912,000, the Phoenix 2 stage break, then the Phoenix 2 935,000
 - **AND** each shows its date and its mix's name
 
 #### Scenario: nothing played yet
 - **GIVEN** PlayerTen has no plays on an S18
-- **WHEN** they open its Score History tab
-- **THEN** it says "No scores recorded on this chart yet."
+- **WHEN** they open its page
+- **THEN** no Score History shows under their record
 
 ### Requirement: HISTORY-011 How a play is classified
 A play MUST be classified against the plays on the same chart in the same mix that were records and came before it,
@@ -315,3 +315,21 @@ again MUST fill in what is still missing.
 - **WHEN** the maintainer chooses it again
 - **THEN** the other 1,000 are filled in
 - **AND** the first 900 are as they were
+
+### Requirement: HISTORY-016 The Score History in Chart Details
+The chart details dialog's `History` tab (see DETAILS-007) MUST list the same plays HISTORY-010 lists, newest first,
+each with its day, its mix, its score with the grade and the plate it earned, and against the best the player had on
+that mix before it: how many points better or worse, "New pass" for the first pass, and nothing for a broken run or a
+stage break. A stage break MUST read as HISTORY-010 says. A score saved in the dialog MUST be at the top as soon as
+it's saved.
+
+#### Scenario: a better score
+- **GIVEN** PlayerTen passed a D20 on Phoenix 2 with 912,000 in March and with 935,000 in May
+- **WHEN** they open its `History` tab
+- **THEN** May's play is first, with +23,000
+- **AND** March's reads "New pass"
+
+#### Scenario: nothing on this mix
+- **GIVEN** PlayerTen played a returning song's S18 on Phoenix only
+- **WHEN** they open its details on Phoenix 2
+- **THEN** `History` is there and lists the Phoenix plays

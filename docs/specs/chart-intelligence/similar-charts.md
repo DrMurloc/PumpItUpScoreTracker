@@ -12,8 +12,8 @@ Every chart on Phoenix, Phoenix 2, Rise and Rise Arcade has a short list of the 
 problem: the same step patterns, at the same kind of intensity. Every day a job compares each chart with the charts
 near its level and keeps its twenty closest, the similarity graph. Readers find them under "Charts like this" on the
 chart page, where they can reorder them by difficulty, narrow what the chart is compared against or ask for the least
-alike, and on the chart details dialog's `Chart Stats` tab; the `/piu chart` card and Suggested Charts read the graph
-too, and the API works its answer out when asked. Similarity is measured only from PIU Center's analysis of each chart,
+alike, and on the chart details dialog's `Stats` tab; the `/piu chart` card and Suggested Charts read the graph too,
+and the API works its answer out when asked. Similarity is measured only from PIU Center's analysis of each chart,
 which PIU Scores banks (see PIUC-010); how PIU Center analyses a chart is not described here. A chart PIU Center never
 analysed has no similar charts, which is why the shelf can say there isn't enough data yet.
 
@@ -89,7 +89,7 @@ every surface MUST leave out a similar chart that mix does not hold.
 |---|---|
 | Charts like this on the chart page, once its live connection is up | the shelf (see SIMILAR-006 to SIMILAR-014) |
 | Charts like this in the chart page's first response | the matches, best first, as links (see CPAGE-019) |
-| Charts like this on the chart details dialog's `Chart Stats` tab | the matches, best first (see SIMILAR-015) |
+| Charts like this on the chart details dialog's `Stats` tab | the matches, best first (see SIMILAR-015) |
 | The `/piu chart` card's "Similar charts" (see BOT-013) | the first five similar charts, best first, whatever their score, each with its match percentage |
 | Suggested Charts' Hot Streak goal (see SUGGEST-016) | matches only |
 | `GET api/v2/charts/{chartId}/similar` | worked out when asked, never read from the graph (see SIMILAR-016) |
@@ -269,14 +269,14 @@ when none scores, the shelf MUST go on showing the charts it showed. `Clear` MUS
 - **THEN** the shelf shows the six of them least like it, with no "Didn't quite make the cut"
 
 ### Requirement: SIMILAR-015 The chart details dialog shows the matches
-The chart details dialog's `Chart Stats` tab MUST show, under "Charts like this", the chart's matches on the dialog's
-mix, best first, each as its jacket with its difficulty bubble, six to a row and three on a screen narrower than 500
-pixels, and "No similar charts for this one yet." when it has none; choosing one MUST step into it as DETAILS-017
-states.
+The chart details dialog's `Stats` tab MUST show, under "Charts like this", the chart's matches on the dialog's mix,
+best first, each as a row with its picture, difficulty and song, the player's own score on it, and why it matches: how
+alike it is in percent and up to three skills they share (see SIMILAR-006). It MUST say "No similar charts for this
+one yet." when it has none; choosing one MUST step into it as DETAILS-017 states.
 
 #### Scenario: only charts under the floor
 - **GIVEN** a chart's similar charts all score under 0.55
-- **WHEN** a player opens its `Chart Stats` tab
+- **WHEN** a player opens its `Stats` tab
 - **THEN** the tab says "No similar charts for this one yet."
 
 ### Requirement: SIMILAR-016 `GET api/v2/charts/{chartId}/similar`
