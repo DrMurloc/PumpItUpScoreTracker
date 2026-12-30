@@ -173,7 +173,7 @@ public sealed class OneChartTests : OneChartTestBase
         Assert.Equal(which != "best", Plain(dialog, ".cd-yours").Contains("984,156"));
         Assert.Equal(which == "boards" ? 0 : 1, dialog.FindAll(".piu-board > .row").Count);
         Assert.Contains("song by SLAM", Plain(dialog, ".cd-known"));
-        Assert.Equal(2, dialog.FindAll(".cd-acts button").Count);
+        Assert.Equal(2, dialog.FindAll(".cd-acts .piu-iconbtn").Count);
         Assert.Equal(which is "best" or "peers" or "boards" ? 1 : 0, dialog.FindAll("dialog button").Count(button => button.TextContent == "Try again"));
         Assert.DoesNotContain("Raw words", dialog.Markup);
     }
@@ -362,7 +362,7 @@ public sealed class OneChartTests : OneChartTestBase
         var dialog = Open();
         Assert.Equal([isThere, isThere], Pressed(dialog));
 
-        foreach (var at in new[] { 0, 1 }) await dialog.FindAll(".cd-acts button")[at].ClickAsync(new MouseEventArgs());
+        foreach (var at in new[] { 0, 1 }) await dialog.FindAll(".cd-acts .piu-iconbtn")[at].ClickAsync(new MouseEventArgs());
 
         Assert.Equal([!isThere, !isThere], Pressed(dialog));
         foreach (var list in new[] { ChartListType.ToDo, ChartListType.Favorite })
@@ -381,7 +381,7 @@ public sealed class OneChartTests : OneChartTestBase
         var dialog = Open(more: p => p.Add(d => d.IsToDo, true).Add(d => d.OnToDo, told.Add));
         Assert.Equal([true, false], Pressed(dialog));
 
-        await dialog.Find(".cd-acts button").ClickAsync(new MouseEventArgs());
+        await dialog.Find(".cd-acts .piu-iconbtn").ClickAsync(new MouseEventArgs());
 
         Assert.Equal([NineteenFifty.Id], told);
         Mediator.Verify(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -394,7 +394,7 @@ public sealed class OneChartTests : OneChartTestBase
         Mediator.Setup(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("Raw words"));
         var dialog = Open();
 
-        await dialog.FindAll(".cd-acts button")[1].ClickAsync(new MouseEventArgs());
+        await dialog.FindAll(".cd-acts .piu-iconbtn")[1].ClickAsync(new MouseEventArgs());
 
         Assert.Equal([false, false], Pressed(dialog));
         Assert.Contains("Something went wrong.", $"{JSInterop.Invocations["PIU.toast"].Single().Arguments[1]}");
@@ -526,7 +526,7 @@ public sealed class OneChartTests : OneChartTestBase
 
     private static string PickedBoard(IRenderedFragment dialog) => dialog.Find(".cd-line option[data-on]").GetAttribute("value")!;
 
-    private static bool[] Pressed(IRenderedFragment dialog) => dialog.FindAll(".cd-acts button").Select(button => button.GetAttribute("aria-pressed") == "true").ToArray();
+    private static bool[] Pressed(IRenderedFragment dialog) => dialog.FindAll(".cd-acts .piu-iconbtn").Select(button => button.GetAttribute("aria-pressed") == "true").ToArray();
 
     private TaskCompletionSource<TAnswer> Waits<TQuestion, TAnswer>() where TQuestion : IRequest<TAnswer>
     {

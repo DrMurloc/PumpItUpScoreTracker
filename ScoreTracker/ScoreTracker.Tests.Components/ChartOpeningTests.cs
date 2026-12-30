@@ -53,13 +53,13 @@ public sealed class ChartOpeningTests
             .ReturnsAsync(new ScoresAmongPeers(new Dictionary<PhoenixScore, PeerStanding> { [984_156] = standing }, null,
                 new PlayerAhead(Guid.NewGuid(), "PlayerTwo", null, 984_403, true, false)));
         _mediator.Setup(m => m.Send(It.Is<GetScoreWorthsQuery>(q => q.UserId == Viewer.Id && q.Scores.Contains(984_156) && q.Scores.Contains(984_404)), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ScoreWorths(new Dictionary<PhoenixScore, ScoreWorth> { [984_156] = worth }, null));
+            .ReturnsAsync(new ScoreWorths(new Dictionary<PhoenixScore, ScoreWorth> { [984_156] = worth, [PhoenixScore.Max] = new(357.5, 10.64, 1) }, null));
         var opening = Opening(Viewer);
 
         var yours = await opening.Best(Chart, MixEnum.Phoenix2);
         var among = await opening.AmongOthers(Chart, MixEnum.Phoenix2, yours.InPoints);
 
-        Assert.Equal((best, worth, standing), (yours.InPoints, among.Worth, among.Standing));
+        Assert.Equal((best, worth, standing, 10.64), (yours.InPoints, among.Worth, among.Standing, among.LeftToGain));
         Assert.Equal("PlayerTwo", among.Goals!.All[0].Player!.Name);
     }
 
