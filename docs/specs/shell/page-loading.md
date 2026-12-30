@@ -99,8 +99,9 @@ once, then one every three seconds; when all twelve fail, the card MUST offer to
 While a page's live connection is in trouble, a card MUST show in the corner under the app bar, leaving the page
 uncovered and undimmed, and MUST read as the table says for the connection's state; the card MUST be hidden while the
 connection is up. While the menu's panel is open the card MUST stand at the bottom right, and an open sheet MUST cover
-it (see NAV-026, NAV-029). While a sheet or a box of `/Account` is open (see ACCOUNT-021), the card MUST stand on top of
-it, at the bottom right, and its button MUST answer.
+it (see NAV-026, NAV-029). While a dialog is open that keeps the rest of the page from being pressed, such as Chart
+Details or a sheet of `/Account` (see ACCOUNT-021), the card MUST stand on top of it, at the bottom right, and its button
+MUST answer. What's typed in that dialog MUST still be there once the connection is back.
 
 | The live connection | Title | Second line | Button |
 |---|---|---|---|

@@ -38,6 +38,60 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
     }
 
     [Theory]
+    [Trait("Verifies", "PAGE-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheSitesCardStandsOverAnOpenDialogAndLeavesItAsItWas(Engine engine)
+    {
+        await OpenAsync("LiveDropped", engine, phone: true);
+        var (over, number) = (Page.Locator("dialog:modal .reconnect-over:popover-open"), Page.Locator("#form .digits > input"));
+        await OpenDialogAsync("chart");
+        await number.FillAsync("986540");
+
+        for (var drop = 0; drop < 2; drop++)
+        {
+            Line.Cut();
+            await over.GetByText("Reconnecting…").ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+
+            Line.Restore();
+            await Expect(Page.Locator(".reconnect-over")).ToHaveCountAsync(0, Patiently);
+            await Expect(number).ToHaveValueAsync("986,540");
+            await RedrawAsync();
+        }
+
+        await Page.Locator("#chart [data-saves]").ClickAsync();
+        await Expect(Page.Locator("#form [role=alert]")).ToHaveTextAsync("It didn’t save.");
+    }
+
+    [Theory]
+    [Trait("Verifies", "PAGE-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheSitesCardGoesWithTheDialogAndTryAgainCanBePressedOverIt(Engine engine)
+    {
+        await OpenAsync("LiveDropped", engine);
+        Line.Cut();
+        await Expect(Lost).ToHaveCountAsync(1, Patiently);
+        await Expect(Page.Locator(".reconnect-over")).ToHaveCountAsync(0);
+
+        await OpenDialogAsync("chart");
+        await Expect(Page.Locator("dialog:modal .reconnect-over:popover-open")).ToHaveCountAsync(1);
+        await Page.EvaluateAsync("""
+            () => {
+              Blazor.reconnect = () => { window.pressed = true; return Promise.resolve(true); }; const card = document.getElementById('components-reconnect-modal');
+              card.className = 'components-reconnect-failed'; card.dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state: 'failed' } }));
+            }
+            """);
+        await Page.Locator(".reconnect-over").GetByText("Try again").ClickAsync();
+        Assert.True(await Page.EvaluateAsync<bool>("pressed"));
+
+        await Page.Keyboard.PressAsync("Escape");
+        await ExpectClosedAsync("chart");
+        await Expect(Page.Locator(".reconnect-over")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("#components-reconnect-modal")).ToBeVisibleAsync();
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     public async Task WhatWaitsInADialogOfTheSameNameComesOnceTheLineIsBack(Engine engine)
     {
