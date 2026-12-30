@@ -66,7 +66,7 @@
                     }
                     @if (May(CommentRights.Answer))
                     {
-                        <Button Kind="Kind.Quiet" Size="Size.Small" OnClick="() => _does = Doing.Answers" data-reply>@L["Reply"]</Button>
+                        <Button Kind="Kind.Quiet" Size="Size.Small" OnClick="() => _isAnswering = true" data-reply>@L["Reply"]</Button>
                     }
                     @if (!Item.IsNote && HasMenu) {@Dots}
                     @if (May(CommentRights.Delete))
@@ -103,9 +103,9 @@
             </CascadingValue>
         </div>
     }
-    @if (_does == Doing.Answers)
+    @if (_isAnswering)
     {
-        <CommentBox For="CommentUse.Answer" Audience="Here" You="You" OnSend="AnswerAsync" OnCancel="Stop" data-focus />
+        <CommentBox For="CommentUse.Answer" Audience="Here" You="You" OnSend="AnswerAsync" OnCancel="() => _isAnswering = false" data-focus />
     }
 </article>
 
@@ -119,6 +119,7 @@
     private readonly JustWritten _written = new();
 
     private Doing _does;
+    private bool _isAnswering;
     private bool _readsTheOriginal;
     private bool? _liked;
     private string? _reason;
@@ -201,7 +202,7 @@
             _written.End();
         }
 
-        Stop();
+        _isAnswering = false;
     }
 
     private async Task EditAsync(string text)
@@ -260,7 +261,7 @@
 
     private void StartReport() => (_does, _reason, _wrong) = (Doing.Reports, null, null);
 
-    private RenderFragment Dots => @<span class="piu-tail"><Menu Label="@L["More"]">
+    private RenderFragment Dots => @<span class="piu-tail" hidden="@(_does == Doing.Edits)"><Menu Label="@L["More"]">
         <Opener><IconButton Icon="IconName.More" Label="@L["More"]" ShowsName="false" Size="@(Item.IsNote ? Size.Small : Size.Medium)" /></Opener>
         <ChildContent>
             @if (May(CommentRights.Edit)) {<MenuItem Icon="IconName.Edit" OnClick="() => _does = Doing.Edits">@L["Edit"]</MenuItem>}
@@ -314,7 +315,6 @@
     private enum Doing
     {
         Nothing,
-        Answers,
         Edits,
         Reports,
         Thanks

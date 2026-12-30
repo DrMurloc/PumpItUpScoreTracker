@@ -205,6 +205,31 @@ public sealed class CommentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTKIT-006")]
+    public async Task AHalfWrittenAnswerOutlivesAReportThatIsCancelled()
+    {
+        var comment = Draw(SampleComments.Barefoot);
+        await comment.Find("[data-reply]").ClickAsync(new MouseEventArgs());
+        await comment.Find("textarea").ChangeAsync(new ChangeEventArgs { Value = "Shoes, but" });
+
+        await Row(comment, "Report").ClickAsync(new MouseEventArgs());
+        await comment.Find(".report [data-cancel]").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(comment.FindAll(".report"));
+        Assert.Equal("Shoes, but", comment.Find("textarea").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task WhileANoteIsEditedNothingElseCanBeAskedOfIt()
+    {
+        var note = Draw(SampleComments.YourNotes[0]);
+
+        await Row(note, "Edit").ClickAsync(new MouseEventArgs());
+
+        Assert.True(note.Find(".by > .piu-tail").HasAttribute("hidden"));
+    }
+
+    [Fact]
     public async Task ItsTimeLeadsToTheStepsWhereThereAreAny()
     {
         var at = new List<decimal>();
