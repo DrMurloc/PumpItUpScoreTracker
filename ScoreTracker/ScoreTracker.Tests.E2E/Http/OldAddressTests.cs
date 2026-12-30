@@ -24,6 +24,8 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
     [InlineData($"/Tournament/{Id}/Qualifiers/Submit", $"/Tournament/{Id}/Qualifiers")]
     [InlineData($"/Tournament/{Id}/Admin", $"/Tournament/{Id}/Qualifiers/Admin")]
     [InlineData($"/Developers/{Id}/Console", $"/Developers/{Id}/insights")]
+    [InlineData("/Tournaments/MarchOfMurlocs", "/MarchOfMurlocs")]
+    [InlineData($"/Tournament/Stamina/{Id}", $"/Tournament/{Id}/Qualifiers")]
     public async Task ItLeadsToTheNewOneForGood(string old, string now)
     {
         using var visitor = fixture.NewVisitor();

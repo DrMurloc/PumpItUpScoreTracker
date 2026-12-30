@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Caching.Memory;
-using ScoreTracker.Tests.E2E.Support;
 
-namespace ScoreTracker.Tests.E2E;
+namespace ScoreTracker.Tests.E2E.Support;
 
 public sealed class SeedGuardedCacheTests
 {

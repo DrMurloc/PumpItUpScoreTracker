@@ -18,8 +18,6 @@ public sealed class E2ESeedData
 
     public static readonly Guid XXMixId = Guid.Parse("20F8CCF8-94B1-418D-B923-C375B042BDA8");
 
-    public static readonly Guid InfinityMixId = Guid.Parse("363B8D21-2DDE-4CE0-A54E-2AEE2B7280A2");
-
     public static readonly Guid Phoenix2MixId = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
     public static readonly Guid RiseMixId = Guid.Parse("8FF3F8AA-3870-4FFB-85F6-97340E091506");
@@ -71,13 +69,6 @@ public sealed class E2ESeedData
     {
         await EnsureMixAsync(XXMixId, "XX", cancellationToken);
         return await SeedChartAsync(XXMixId, songName, level, type, cancellationToken);
-    }
-
-    public async Task<Guid> SeedLegacyChartAsync(Guid mixId, string mixName, string songName, int level,
-        string type, CancellationToken cancellationToken = default)
-    {
-        await EnsureMixAsync(mixId, mixName, cancellationToken);
-        return await SeedChartAsync(mixId, songName, level, type, cancellationToken);
     }
 
     public async Task<Guid> SeedPhoenixChartAsync(string songName, int level, string type,
@@ -665,31 +656,6 @@ public sealed class E2ESeedData
         });
         await context.SaveChangesAsync(cancellationToken);
         return champion.Username;
-    }
-
-    public async Task SeedRestOfOfficialRankingAsync(int rows, CancellationToken cancellationToken = default)
-    {
-        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
-        var held = await context.Set<OfficialLeaderboardPlacementEntity>()
-            .Join(context.Set<OfficialLeaderboardEntity>().Where(b => b.LeaderboardType == "Rating"),
-                p => p.LeaderboardId, b => b.Id, (p, _) => p)
-            .OrderBy(p => p.Place)
-            .ToArrayAsync(cancellationToken);
-        var last = held[^1];
-        var players = Enumerable.Range(held.Length + 1, rows - held.Length)
-            .Select(place => new OfficialPlayerEntity
-                { MixId = PhoenixMixId, Username = $"RANKED#{place}", LastSeenAt = DateTimeOffset.UtcNow })
-            .ToArray();
-        context.Set<OfficialPlayerEntity>().AddRange(players);
-        await context.SaveChangesAsync(cancellationToken);
-
-        context.Set<OfficialLeaderboardPlacementEntity>().AddRange(players.Select((player, below) =>
-            new OfficialLeaderboardPlacementEntity
-            {
-                SnapshotId = last.SnapshotId, LeaderboardId = last.LeaderboardId, PlayerId = player.Id,
-                Place = last.Place + below + 1, Score = last.Score - below - 1
-            }));
-        await context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task SeedTierListEntryAsync(string tierListName, Guid chartId, string category, int order,

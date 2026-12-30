@@ -1,8 +1,7 @@
 using System.Reflection;
 using ScoreTracker.OfficialMirror.Wiring;
-using ScoreTracker.Tests.E2E.Support;
 
-namespace ScoreTracker.Tests.E2E;
+namespace ScoreTracker.Tests.E2E.Support;
 
 public sealed class PiuGameStubCoverageTests
 {
