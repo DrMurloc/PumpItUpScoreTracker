@@ -40,7 +40,8 @@ public sealed class Films : ComponentBase, IDisposable
         builder.AddContent(6, Draw.Part<Dialog>(("Id", "box"), ("Title", "Another one"), ("ChildContent", Draw.Part<ChartVideo>(("id", "inside"), ("Song", SampleCharts.Infinity.Song), ("Source", "https://www.youtube.com/embed/infinity"), ("Fills", true)))));
         builder.AddContent(7, Draw.Part<Button>(("Opens", "wide"), ("id", "open-wide"), ("ChildContent", Draw.Words("Open two columns"))));
         builder.AddContent(8, Draw.Part<Dialog>(("Id", "wide"), ("Title", "Two columns"), ("ChildContent", Lines("Left")), ("Beside", Lines("Right"))));
-        builder.AddContent(9, Draw.Part<GradeGoals>(("Goals", SampleGoals.AfterAPass), ("Mix", MixEnum.Phoenix2), ("Best", (int?)SampleGoals.Best), ("Value", _goal), ("ValueChanged", EventCallback.Factory.Create<string>(this, goal => _goal = goal))));
+        builder.AddContent(9, Draw.Box("div id=row", Draw.Part<SongLine>(("Bars", SampleSongLines.NineteenFifty), ("Length", 120.0), ("Hardest", SampleSongLines.AnchorRun), ("Runs", SampleSongLines.SomewhereElse), ("OftenEndAt", (double?)34.7), ("YouEndedAt", (double?)83))));
+        builder.AddContent(10, Draw.Part<GradeGoals>(("Goals", SampleGoals.AfterAPass), ("Mix", MixEnum.Phoenix2), ("Best", (int?)SampleGoals.Best), ("Value", _goal), ("ValueChanged", EventCallback.Factory.Create<string>(this, goal => _goal = goal))));
     }
 
     private static RenderFragment Lines(string side) => Draw.Html(string.Concat(Enumerable.Range(1, 60).Select(line => $"<p>{side} {line}</p>")));

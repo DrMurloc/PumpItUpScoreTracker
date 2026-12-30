@@ -24,7 +24,7 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
 
     private ILocator Slider => Page.GetByRole(AriaRole.Slider);
 
-    private ILocator Mark => Page.Locator(".piu-song .now");
+    private ILocator Mark => Page.Locator(".piu-song > [data-video] > .now");
 
     [Theory]
     [Trait("Verifies", "CHARTKIT-001")]
@@ -134,6 +134,28 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Slider).ToHaveAttributeAsync("aria-valuetext", "0:45");
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhatDoesNotFitUnderTheBarsStepsAsideWholeAndTheSkillFirst(Engine engine)
+    {
+        await OpenAsync("Films", engine);
+
+        var rows = await Page.EvaluateAsync<string[]>("""
+            async () => {
+              await document.fonts.ready;
+              const box = document.getElementById('row'), row = box.querySelector('.spots'), whole = part => part.checkVisibility() && part.getBoundingClientRect().bottom <= part.parentElement.getBoundingClientRect().bottom + 2;
+              return [[700, 'You 1:23'], [400, 'You 1:23'], [400, 'In a language with longer words 1:23']].map(([width, you]) => {
+                box.style.width = `${width}px`; row.querySelector('.mine > span').textContent = you;
+                const seen = [...row.querySelectorAll('.spot > span:not(.why), .why > small, .mine > span, .end')].filter(whole), at = seen.map(part => part.getBoundingClientRect()), fits = at.every((part, i) => part.right <= (at[i + 1]?.left ?? row.getBoundingClientRect().right + 1));
+                return `${fits ? '' : 'over each other: '}${seen.map(part => part.textContent).join(', ')}`;
+              });
+            }
+            """);
+
+        Assert.Equal(new[] { "Hardest 1:46, Anchor Run, Runs often end 0:34, You 1:23, 2:00", "Hardest 1:46, Runs often end 0:34, You 1:23", "Hardest 1:46, Runs often end 0:34" }, rows);
+    }
+
     [Fact]
     public async Task JGoesToTheNextChartUnlessSomebodyIsTypingOrADialogIsOpen()
     {
@@ -203,7 +225,7 @@ public sealed class FilmTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     private Task ExpectTheMarkAsync(double second) => Page.WaitForFunctionAsync("""
-        second => { const mark = document.querySelector('.piu-song .now'); return !mark.hidden && Math.abs(parseFloat(mark.style.left) - second / 1.2) < .01; }
+        second => { const mark = document.querySelector('.piu-song > [data-video] > .now'); return !mark.hidden && Math.abs(parseFloat(mark.style.left) - second / 1.2) < .01; }
         """, second);
 
     private async Task ExpectToldAsync(params string[] commands)

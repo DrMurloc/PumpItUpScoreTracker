@@ -94,6 +94,7 @@ public sealed class LabPage : ComponentBase
             "LiveFiltersMap" => Draw.Live<Filters>(("Starts", Filters.WithAMap)),
             "LiveDraws" => Draw.Live<Draws>(),
             "LiveFilms" => Draw.Live<Films>(),
+            "Films" => Draw.Part<Films>(),
             "FilmThatPlays" => Draw.Part<ChartVideo>(("Song", SampleCharts.Odin.Song), ("Source", "https://www.youtube.com/embed/odin"), ("Plays", true)),
             _ => Draw.Part<Rows>()
         }));
