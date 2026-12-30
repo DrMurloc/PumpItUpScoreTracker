@@ -28,6 +28,7 @@ using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Navigation;
 using ScoreTracker.Web.Services.Search;
+using ScoreTracker.Web.Services.Theming;
 using ScoreTracker.Web.Services.UiNotifications;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Commands;
@@ -53,7 +54,7 @@ public static class MadeUpSite
             .AddSingleton<IFeatureToggleReader, EverythingIsOn>()
             .AddSingleton<IStringLocalizer<App>>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)))
-            .AddScoped<IHardmodeChartReader, WhatGlowsInTheSamples>().AddScoped<DifficultyGlow>()
+            .AddScoped<IHardmodeChartReader, WhatGlowsInTheSamples>().AddScoped<DifficultyGlow>().AddScoped<ScoreColorPreferences>().AddTransient<ChartOpening>()
             .AddCascadingValue<IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>())
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>()
             .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
