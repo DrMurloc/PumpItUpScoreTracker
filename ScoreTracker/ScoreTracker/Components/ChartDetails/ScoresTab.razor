@@ -1,0 +1,365 @@
+@using BoardColumn = ScoreTracker.Components.Column<ScoreTracker.Web.Components.ChartDetails.ScoreOnBoard>
+@using ScoreTracker.Domain.Records
+@using ScoreTracker.Identity.Contracts.Queries
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUserReader Users
+@inject FeatureGate Features
+@inject ScoreColorPreferences Preferences
+@inject IJSRuntime Browser
+@inject ILogger<ScoresTab> Log
+
+@if (Mix.UsesLegacyScoring())
+{
+    <EmptyState Small="true" Words="@L["{0} is scored in letters, so there’s no board.", Mix.GetName()]" />
+}
+else
+{
+    <div class="cd-line" data-wide="@(!_finds && NameOf(_pick).Length > LongestBesideAPlace ? "" : null)" @ref="_line">
+        @if (_finds)
+        {
+            <IconButton Icon="IconName.Back" Label="@L["Back to the board"]" ShowsName="false" OnClick="() => _finds = false" />
+        }
+        else
+        {
+            <div class="whose" @onpointerdown="AskForTheOthersAsync" @onfocusin="AskForTheOthersAsync">
+                <Select T="BoardPick" Label="@L["Whose scores"]" Inline="true" Items="_boards" Value="_pick" ValueChanged="PickAsync" />
+            </div>
+            <span class="many" role="status">@(_shown == null ? null : WhereYouAre(_shown))</span>
+            @if (_shown?.Rows.Count > RowsOnAPage)
+            {
+                <IconButton Icon="IconName.Search" Label="@L["Find a player"]" OnClick="() => (_finds, _comesUp) = (true, true)" />
+            }
+        }
+    </div>
+    @if (_hasFailed)
+    {
+        <Notice Tone="Tone.Danger">
+            <ChildContent>@L["Something went wrong."]</ChildContent>
+            <Actions><Button Size="LibrarySize.Small" OnClick="AgainAsync">@L["Try again"]</Button></Actions>
+        </Notice>
+    }
+    else
+    {
+        <Board @key="_finds" T="ScoreOnBoard" Rows="_rows" Columns="_columns" You="_you ?? NotOnIt" Gap="@WhatItTakes" Count="@(_shown?.Rows.Count ?? 0)" Page="_page" PageChanged="TurnAsync" Find="@(_finds ? FindAsync : null)"
+               Load="@(_shown == null ? Load.First : _isTurning ? Load.Refreshing : Load.Ready)" Empty="@(_shown?.Answer.WhyEmpty(L) ?? "")" aria-label="@($"{Chart.Song.Name} {Chart.DifficultyString}, {NameOf(_pick)}")" />
+        @if (_shown is { } shown)
+        {
+            <p class="cd-note">@Under(shown)</p>
+        }
+    }
+}
+
+@code {
+    private const int RowsOnAPage = 50;
+    private const int LongestBesideAPlace = 24;
+    private const string TheirSite = "piugame.com";
+    private const string OnItsWay = "…";
+
+    private readonly Dictionary<BoardPick, Task<BoardAnswer>> _answers = [];
+    private readonly Dictionary<BoardPick, ShownBoard> _read = [];
+    private readonly Dictionary<Guid, User?> _people = [];
+    private readonly Dictionary<Name, Uri?> _flags = [];
+
+    private ChartBoards _asks = null!;
+    private IReadOnlyList<BoardColumn> _columns = [];
+    private PeerSourceSelection _peers = PeerSourceSelection.Nothing;
+    private string? _subjectsName;
+    private IReadOnlyList<Choice<BoardPick>> _boards = [];
+    private BoardPick _pick = BoardPick.World;
+    private BoardPick? _asked;
+    private ShownBoard? _shown;
+    private IReadOnlyList<ScoreOnBoard> _rows = [];
+    private ScoreOnBoard? _you;
+    private int _page = 1;
+    private int _turns;
+    private bool _isTurning;
+    private bool _finds;
+    private bool _isRead;
+    private bool _hasFailed;
+    private bool _wantsTheOthers;
+    private bool _comesUp;
+    private ElementReference _line;
+
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public BoardPick Asked { get; set; } = BoardPick.World;
+
+    [Parameter] public Guid? Subject { get; set; }
+
+    [Parameter] public RecordedPhoenixScore? Best { get; set; }
+
+    private Guid? Viewer => CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
+
+    private int? EntryBar => _shown is { Pick: { Scope: LeaderboardScope.Official, IsSupplemented: false }, YourRow: < 0 } board && board.Rows.Count >= MixProfiles.For(Mix).OfficialChartBoardDepth ? board.Rows[^1].Score.Score : null;
+
+    private ScoreOnBoard? NotOnIt => CurrentUser.IsLoggedIn && Best is { IsBroken: false, Score: { } score } && score < EntryBar
+        ? new ScoreOnBoard(new PlayerCard(CurrentUser.User.GameTag?.ToString().Replace(" ", "") ?? CurrentUser.User.Name.ToString()) { Picture = CurrentUser.User.ProfileImage.ToString() }, Mix, new ScoreEntry(score, (PhoenixPlate?)null))
+        : null;
+
+    private string? WhatItTakes => NotOnIt == null ? null : L["{0} gets you on it", (EntryBar!.Value + 1).ToString("N0")].Value;
+
+    protected override void OnInitialized()
+    {
+        _asks = new ChartBoards(Mediator, CurrentUser, Users, Features);
+        _columns = [new(L["Score"], entry => @<Score Value="entry.Score" Mix="entry.Mix" Size="LibrarySize.Small" />)];
+        _boards = [ChoiceOf(BoardPick.World)];
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(Asked, _asked) || Mix.UsesLegacyScoring()) return;
+        var isTheFirst = _asked == null;
+        _asked = Asked;
+        if (isTheFirst) await ReadAsync();
+        else if (_isRead) await PickAsync(NearestTo(Asked));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_comesUp) return;
+        _comesUp = false;
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/chart-details.js");
+        await script.InvokeVoidAsync("bringUp", _line);
+    }
+
+    private Task AgainAsync() => _isRead ? PickAsync(_pick) : ReadAsync();
+
+    private async Task ReadAsync()
+    {
+        _hasFailed = false;
+        try
+        {
+            await _asks.TurnToAsync(Chart.Id, Mix);
+            await Task.WhenAll(_asks.ReadAsync(), ReadThePeersAsync(), ReadTheSubjectAsync());
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The boards of a chart weren't read for its details");
+            _hasFailed = true;
+            return;
+        }
+
+        _isRead = true;
+        Offer();
+        await Task.WhenAll(ShowAsync(NearestTo(_asked!), 1), _wantsTheOthers ? ReadTheOthersAsync() : Task.CompletedTask);
+    }
+
+    private async Task ReadThePeersAsync()
+    {
+        if (CurrentUser.IsLoggedIn) _peers = await Preferences.GetSources();
+    }
+
+    private async Task ReadTheSubjectAsync()
+    {
+        if (Subject is { } subject && subject != Viewer) _subjectsName = (await Users.GetUser(subject))?.Name.ToString();
+    }
+
+    private BoardPick NearestTo(BoardPick asked)
+    {
+        var pick = asked.Scope switch
+        {
+            LeaderboardScope.Community when _asks.Communities.Count > 0 => new BoardPick(LeaderboardScope.Community) { Community = asked.Community is { } community && _asks.Communities.Contains(community) ? community : _asks.Communities[0] },
+            LeaderboardScope.Community => BoardPick.World,
+            LeaderboardScope.CompetitivePeers when asked.Subject == Viewer => new BoardPick(LeaderboardScope.CompetitivePeers),
+            LeaderboardScope.Official when !_asks.Has(LeaderboardScope.Official, null) => BoardPick.World,
+            _ => asked
+        };
+        return _boards.Any(board => board.Value == pick) ? pick : BoardPick.World;
+    }
+
+    private void Offer() => _boards = Offered().Select(ChoiceOf).ToArray();
+
+    private IEnumerable<BoardPick> Offered()
+    {
+        yield return BoardPick.World;
+        if (_subjectsName != null && _asks.Has(LeaderboardScope.CompetitivePeers, Subject)) yield return new BoardPick(LeaderboardScope.CompetitivePeers) { Subject = Subject };
+        if (_asks.BoardsOf(_peers).Count > 0) yield return BoardPick.YourPeers;
+        if (_asks.Has(LeaderboardScope.Rivals, null)) yield return new BoardPick(LeaderboardScope.Rivals);
+        if (_asks.Has(LeaderboardScope.LowestPassing, null)) yield return new BoardPick(LeaderboardScope.LowestPassing);
+        foreach (var community in _asks.Communities) yield return new BoardPick(LeaderboardScope.Community) { Community = community };
+        if (_asks.Has(LeaderboardScope.Region, null)) yield return new BoardPick(LeaderboardScope.Region);
+        if (_asks.Has(LeaderboardScope.CompetitivePeers, null)) yield return new BoardPick(LeaderboardScope.CompetitivePeers);
+        if (_asks.Has(LeaderboardScope.PumbilityPeers, null)) yield return new BoardPick(LeaderboardScope.PumbilityPeers);
+        yield return new BoardPick(LeaderboardScope.Official);
+        if (_asks.Has(LeaderboardScope.Official, null)) yield return new BoardPick(LeaderboardScope.Official) { IsSupplemented = true };
+    }
+
+    private Choice<BoardPick> ChoiceOf(BoardPick pick) => new(pick, NameOf(pick))
+    {
+        Note = _read.TryGetValue(pick, out var board) ? PlaceOn(board) : OnItsWay,
+        Group = pick switch
+        {
+            { Scope: LeaderboardScope.Community or LeaderboardScope.Region } => L["Communities"],
+            { Scope: LeaderboardScope.CompetitivePeers, Subject: null } or { Scope: LeaderboardScope.PumbilityPeers } => L["Like you"],
+            { Scope: LeaderboardScope.Official } => TheirSite,
+            _ => null
+        }
+    };
+
+    private string NameOf(BoardPick pick) => pick switch
+    {
+        { IsYourPeers: true } => L["Account: Your peers"],
+        { Scope: LeaderboardScope.CompetitivePeers, Subject: not null } => L["Players like {0}", _subjectsName!],
+        { Scope: LeaderboardScope.CompetitivePeers } => L["Competitive level ±0.5"],
+        { Scope: LeaderboardScope.PumbilityPeers } => L["PUMBILITY peers"],
+        { Scope: LeaderboardScope.Rivals } => L["Rivals"],
+        { Scope: LeaderboardScope.LowestPassing } => L["Lowest Passing"],
+        { Scope: LeaderboardScope.Community, Community: { } community } => community,
+        { Scope: LeaderboardScope.Region } => _asks.Regions.First(),
+        { Scope: LeaderboardScope.Official, IsSupplemented: true } => L["Official board, with PIU Scores"],
+        { Scope: LeaderboardScope.Official } => L["Official board"],
+        _ => L["World"]
+    };
+
+    private string PlaceOn(ShownBoard board) => (board.YourPlace, board.SubjectsPlace, board.Pick) switch
+    {
+        ({ } yours, _, _) => L["#{0} of {1}", yours.ToString("N0"), board.Passed.ToString("N0")],
+        (_, { } theirs, _) => L["{0} is #{1} of {2}", theirs.Name, theirs.Place.ToString("N0"), board.Passed.ToString("N0")],
+        _ when board.Answer.HasNoPeers => L["No peers yet."],
+        (_, _, { Scope: LeaderboardScope.Official }) when board.Rows.Count == 0 => L["No board"],
+        _ when board.Passed == 0 => L["Weekly Charts: Nobody yet"],
+        (_, _, { Scope: LeaderboardScope.Official, IsSupplemented: false }) => L["Top {0}", board.Passed.ToString("N0")],
+        _ => HowMany(board)
+    };
+
+    private string? WhereYouAre(ShownBoard board) => (board.YourPlace, board.SubjectsPlace) switch
+    {
+        ({ } yours, _) => L["You’re #{0} of {1}", yours.ToString("N0"), board.Passed.ToString("N0")],
+        (_, { } theirs) => L["{0} is #{1} of {2}", theirs.Name, theirs.Place.ToString("N0"), board.Passed.ToString("N0")],
+        _ when board.Passed == 0 => null,
+        _ => HowMany(board)
+    };
+
+    private string HowMany(ShownBoard board) => board.Pick.Scope is LeaderboardScope.Official or LeaderboardScope.LowestPassing
+        ? L["Library: {0} players", board.Passed.ToString("N0")]
+        : L["{0} passed", board.Passed.ToString("N0")];
+
+    private RenderFragment Under(ShownBoard board)
+    {
+        var folded = board.Rows.Count(row => row.IsSupplemented);
+        string prefix = folded == 0 ? L["Official board data, as of {0}."] : L["Official board data, as of {0}, with {1} players from PIU Scores.", "{0}", folded.ToString("N0")];
+        var asOf = board.Answer.Scope == LeaderboardScope.Official || board.Rows.Any(row => row.IsOfficial) ? board.Answer.OfficialAsOf : null;
+        var away = board.Answer.RivalsWithoutAScore;
+        return @<text>@if (asOf is { } day) {<Time At="day" As="TimeStyle.Day" Prefix="@prefix" />@(" ")}@if (away > 0) {@(away == 1 ? L["One more rival has not played this."] : L["{0} more rivals have not played this.", away])}</text>;
+    }
+
+    private Task<BoardAnswer> AskAsync(BoardPick pick)
+    {
+        if (_answers.TryGetValue(pick, out var asked) && !asked.IsFaulted) return asked;
+        return _answers[pick] = pick.IsYourPeers ? AskAmongYourPeersAsync() : _asks.AskAsync(pick.Scope, pick.Community, pick.Subject, pick.IsSupplemented);
+    }
+
+    private async Task<BoardAnswer> AskAmongYourPeersAsync() =>
+        _asks.Merge(await Task.WhenAll(_asks.BoardsOf(_peers).Select(board => AskAsync(new BoardPick(board.Scope) { Community = board.Community }))));
+
+    private async Task<ShownBoard> ReadAsync(BoardPick pick)
+    {
+        var answer = await AskAsync(pick);
+        return _read[pick] = _read.GetValueOrDefault(pick) ?? new ShownBoard(pick, answer, _asks.Rank(answer, answer.RivalTags ?? _asks.TagsOfRivals));
+    }
+
+    private Task AskForTheOthersAsync()
+    {
+        if (_wantsTheOthers) return Task.CompletedTask;
+        _wantsTheOthers = true;
+        return _isRead ? ReadTheOthersAsync() : Task.CompletedTask;
+    }
+
+    private Task ReadTheOthersAsync()
+    {
+        return Task.WhenAll(_boards.Select(board => board.Value).Where(pick => !_read.ContainsKey(pick)).Select(PlaceAsync));
+    }
+
+    private async Task PlaceAsync(BoardPick pick)
+    {
+        try
+        {
+            await ReadAsync(pick);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A place on a chart's board wasn't read for its details");
+            return;
+        }
+
+        Offer();
+        StateHasChanged();
+    }
+
+    private Task PickAsync(BoardPick pick)
+    {
+        _comesUp = true;
+        return ShowAsync(pick, 1);
+    }
+
+    private Task TurnAsync(int page) => ShowAsync(_pick, page);
+
+    private async Task ShowAsync(BoardPick pick, int page)
+    {
+        var turn = ++_turns;
+        (_pick, _finds, _isTurning, _hasFailed) = (pick, false, true, false);
+        try
+        {
+            var board = await ReadAsync(pick);
+            var rows = board.Rows.Select((row, at) => (Row: row, At: at)).Skip((page - 1) * RowsOnAPage).Take(RowsOnAPage).ToArray();
+            await MeetAsync(rows.Select(each => each.Row).Concat(board.YourRow < 0 ? [] : [board.Rows[board.YourRow]]));
+            if (turn != _turns) return;
+            (_shown, _page, _isTurning) = (board, page, false);
+            _rows = rows.Select(each => EntryOf(board, each.Row, each.At)).ToArray();
+            _you = board.YourRow < 0 ? null : EntryOf(board, board.Rows[board.YourRow], board.YourRow);
+            Offer();
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A board of a chart wasn't read for its details");
+            if (turn == _turns) (_hasFailed, _isTurning) = (true, false);
+        }
+    }
+
+    private async Task MeetAsync(IEnumerable<BoardRow> rows)
+    {
+        var strangers = rows.Where(row => row.Score.UserId != Guid.Empty && !_people.ContainsKey(row.Score.UserId)).ToArray();
+        if (strangers.Length == 0) return;
+        var met = await _asks.PeopleOnAsync(strangers);
+        foreach (var row in strangers) _people[row.Score.UserId] = met.GetValueOrDefault(row.Score.UserId);
+        var countries = met.Values.Select(player => player.Country).OfType<Name>().Where(country => !_flags.ContainsKey(country)).Distinct().ToArray();
+        if (countries.Length == 0) return;
+        foreach (var (country, flag) in await Mediator.Send(new GetCountryImagesQuery(countries))) _flags[country] = flag;
+    }
+
+    private ScoreOnBoard EntryOf(ShownBoard board, BoardRow row, int at) => new(CardOf(board, row), Mix, new ScoreEntry(row.Score.Score, row.Score.IsBroken ? ScoreResult.Broken : row.Score.Plate))
+    {
+        Place = row.Place,
+        Row = at + 1,
+        Tag = row.IsOfficial ? L["Official board"].Value : row.IsSupplemented ? L["PIU Scores"].Value : null,
+        Mark = row switch
+        {
+            { IsMe: true } => PlayerMark.You,
+            { IsRival: true, IsCommunity: true } => PlayerMark.Both,
+            { IsRival: true } => PlayerMark.Rival,
+            { IsCommunity: true } => PlayerMark.Community,
+            _ => PlayerMark.None
+        }
+    };
+
+    private PlayerCard CardOf(ShownBoard board, BoardRow row)
+    {
+        var (name, isOfTheirs) = (row.Score.UserName.ToString(), board.Answer.Scope == LeaderboardScope.Official || row.Score.UserId == Guid.Empty);
+        if (isOfTheirs) return new PlayerCard(name) { Picture = board.Answer.Avatars.GetValueOrDefault(name)?.ToString() ?? ShellModelFactory.DefaultAvatar };
+        return _people.GetValueOrDefault(row.Score.UserId) is { } player
+            ? PlayerCards.Of(player, player.Country is { } country ? _flags.GetValueOrDefault(country)?.ToString() : null, Viewer)
+            : new PlayerCard(name);
+    }
+
+    private async Task<IReadOnlyList<Found<ScoreOnBoard>>> FindAsync(string words, CancellationToken stop)
+    {
+        var board = _shown!;
+        await MeetAsync(board.Rows.Where(row => !row.Score.IsPublic));
+        var found = Closest.Among(board.Rows.Select((row, at) => new Found<(BoardRow Row, int At)>((row, at), FoundKind.Player, CardOf(board, row).Name)), words);
+        await MeetAsync(found.Take(RowsOnAPage).Select(each => each.Item.Row));
+        return found.Select(each => new Found<ScoreOnBoard>(EntryOf(board, each.Item.Row, each.Item.At), FoundKind.Player, each.Name)).ToArray();
+    }
+}

@@ -411,10 +411,10 @@ level down and then by song name.
 - **THEN** it lists the S21, the D20 and then the S22, with 981,770 beside it
 
 ### Requirement: SUGGEST-026 To Do follows the bookmark at once
-When the bookmark in a chart details dialog on the home page (see DETAILS-006) takes a chart off the player's To Do list, a
-To Do widget MUST drop its row at once and keep every other row where it is, and putting that chart back on the list MUST
-return it to its place. A chart marked there that the widget does not hold MUST make the widget pick again, and so MUST
-taking off the last row of a hand drawn from more charts than it lists.
+When the bookmark in a chart details dialog on the home page (see DETAILS-016) takes a chart off the player's To Do
+list, a To Do widget MUST drop its row at once and keep every other row where it is, and putting that chart back on
+the list MUST return it to its place. A chart marked there that the widget does not hold MUST make the widget pick
+again, and so MUST taking off the last row of a hand drawn from more charts than it lists.
 
 #### Scenario: one off a full hand
 - **GIVEN** PlayerSix's To Do widget lists twelve of forty charts

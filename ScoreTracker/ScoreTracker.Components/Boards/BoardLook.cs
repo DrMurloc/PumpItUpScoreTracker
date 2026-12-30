@@ -37,6 +37,8 @@ internal sealed class BoardLook<T> where T : BoardEntry
 
     public Func<T, string?> WayTo { get; init; } = _ => null;
 
+    public Func<T, EventCallback?> GoTo { get; init; } = _ => null;
+
     public EventCallback Left { get; init; }
 
     public bool IsAbove { get; init; }

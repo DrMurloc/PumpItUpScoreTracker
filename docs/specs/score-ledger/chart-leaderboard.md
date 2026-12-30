@@ -5,24 +5,24 @@ prefix: CHARTLB
 
 ## Purpose
 
-Every chart has one leaderboard, the same one in the Leaderboard section of the chart's page and on the `Leaderboard`
-tab of Chart Details. A row of chips picks whose scores it ranks - World, Region, Community, Rivals, Peers, the
-Official board and, on the few charts flagged for it, Lowest Passing - and each choice is ranked as a board of its
-own, with the viewer's place on it named above the rows. Anyone can read World, the Official board and Lowest
-Passing without signing in, and Competitive Peers where the page names the player whose peers to show; the other
-boards are about a signed-in viewer's own country, communities, rivals and peers. Which board a host opens on is the
-host's (see CPAGE-018 and DETAILS-010). The Official board and the official rows mixed into the Rivals and PUMBILITY
-peers boards come from PIU Scores' mirror of the official PIU site's chart boards; the official site's own behavior
-is not described here. Who is in a community (see CMTY-007, CMTY-012, CMTY-013), who a player's rivals (see
-RIVAL-017) and peers are (see RATING-009, PMBPLAY-007) and how a row is marked as yours, a rival's or a clubmate's
-(see VISIBLE-005) are their own features' rules, which this board reads.
+Every chart has one leaderboard, the same one in the Leaderboard section of the chart's page and on the `Scores` tab
+of Chart Details. A row of chips, or in Chart Details one list, picks whose scores it ranks - World, Region,
+Community, Rivals, Peers, the Official board and, on the few charts flagged for it, Lowest Passing - and each choice
+is ranked as a board of its own, with the viewer's place on it named above the rows. Anyone can read World, the
+Official board and Lowest Passing without signing in, and Competitive Peers where the page names the player whose
+peers to show; the other boards are about a signed-in viewer's own country, communities, rivals and peers. Which board
+a host opens on is the host's (see CPAGE-018 and DETAILS-010). The Official board and the official rows mixed into the
+Rivals and PUMBILITY peers boards come from PIU Scores' mirror of the official PIU site's chart boards; the official
+site's own behavior is not described here. Who is in a community (see CMTY-007, CMTY-012, CMTY-013), who a player's
+rivals (see RIVAL-017) and peers are (see RATING-009, PMBPLAY-007) and how a row is marked as yours, a rival's or a
+clubmate's (see VISIBLE-005) are their own features' rules, which this board reads.
 
 ## Requirements
 
 ### Requirement: CHARTLB-001 The chips and when each can be chosen
-The leaderboard MUST show its chips in the order of the table, each under its label. A chip whose board is not
-available MUST be shown greyed and MUST NOT be choosable, except Lowest Passing and Official board, which MUST NOT be
-shown at all where they are not available.
+The leaderboard on a chart's page MUST show its chips in the order of the table, each under its label. A chip whose
+board is not available MUST be shown greyed and MUST NOT be choosable, except Lowest Passing and Official board, which
+MUST NOT be shown at all where they are not available.
 
 | Chip | Label | Available when |
 |---|---|---|
@@ -330,3 +330,27 @@ and showing the same chart on another mix MUST build the leaderboard again for t
 - **GIVEN** an S21 is on Phoenix and Phoenix 2, and PlayerOne's best on it is 980,000 on Phoenix and 930,000 on Phoenix 2
 - **WHEN** a visitor opens its leaderboard on Phoenix 2
 - **THEN** PlayerOne's row on World reads 930,000
+
+### Requirement: CHARTLB-020 In Chart Details the boards are one list
+On the chart details dialog's `Scores` tab the boards MUST stand in one list to pick from in place of the chips (see
+CHARTLB-001), each with the viewer's place on it, "#{place} of {rows}", or with how many are on it, and the same
+boards MUST be there. A board that isn't there for the viewer MUST be left out, except the PUMBILITY peers board of a
+player without peers, which MUST say why it's empty (see CHARTLB-014). On a mix with official boards the Official
+board MUST be there twice, as the game has it and with PIU Scores players folded in (see SUPPL-007). A board MUST show
+fifty rows at a time, MUST keep the viewer's own row in sight (see GAMELIB-007) with "Go to your place" to its page,
+and one of more than fifty MUST have a search for a player by name.
+
+#### Scenario: picking by place
+- **GIVEN** PlayerOne is #50 of 122 in World and #34 of 96 among their peers on a chart
+- **WHEN** they open the list of boards in its details
+- **THEN** World reads "#50 of 122" and the peers' board "#34 of 96"
+
+#### Scenario: finding somebody
+- **GIVEN** a chart's World board holds 122 rows
+- **WHEN** a visitor searches it for "luz"
+- **THEN** only the players with "luz" in their name are listed, each with their own place
+
+#### Scenario: a guest
+- **GIVEN** a visitor is not signed in
+- **WHEN** they open the list of boards of a Phoenix 2 chart
+- **THEN** it holds World and the two Official boards

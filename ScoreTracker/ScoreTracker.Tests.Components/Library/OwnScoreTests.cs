@@ -67,6 +67,7 @@ public sealed class OwnScoreTests : ComponentTestBase
         var score = RenderComponent<OwnScore>(p => p.Add(s => s.Chart, SampleCharts.Odin).Add(s => s.Score, new ScoreEntry(982_276, PhoenixPlate.TalentedGame)).Add(s => s.Mix, MixEnum.Phoenix2).Add(s => s.Standing, NinthOf94)
             .Add(s => s.OnOpenBoard, EventCallback.Factory.Create<PeerBoard>(this, board => opened = board)));
 
+        Assert.All(score.FindAll(".groups > .row"), row => Assert.True(row.HasAttribute("data-shut")));
         await score.FindAll(".groups > .row")[1].ClickAsync(new MouseEventArgs());
 
         Assert.Equal(NinthOf94.Boards[1], opened);

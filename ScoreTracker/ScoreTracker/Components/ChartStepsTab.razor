@@ -1,9 +1,7 @@
 @namespace ScoreTracker.Web.Components
 @using Microsoft.JSInterop
-@using ScoreTracker.ChartComments.Contracts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
-@using ScoreTracker.Web.Components.ChartComments
 @using ScoreTracker.Web.Services
 @inject IJSRuntime JS
 @inject IStringLocalizer<App> L
@@ -25,8 +23,7 @@
         </div>
     </div>
     <div class="stepchart-chips" data-stepchart-chips></div>
-    <StepChartCommentPanel ChartId="Chart.Id" Mix="Mix" Active="Active" OnOpenThread="OnOpenThread"
-                           @key="(Chart.Id, nameof(StepChartCommentPanel))"></StepChartCommentPanel>
+    @Comments
     <div class="stepchart-viewer">
         <div class="stepchart-scroll" data-stepchart-scroll tabindex="0" aria-label="@L["Step chart"]"></div>
         <div class="stepchart-minicol">
@@ -44,7 +41,7 @@
 
     [Parameter] public bool Active { get; set; }
 
-    [Parameter] public EventCallback<(Guid CommentId, CommentAudience Audience)> OnOpenThread { get; set; }
+    [Parameter] [EditorRequired] public RenderFragment Comments { get; set; } = default!;
 
     private ElementReference _root;
     private IJSObjectReference? _module;

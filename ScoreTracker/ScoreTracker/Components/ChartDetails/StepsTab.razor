@@ -1,0 +1,73 @@
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.ChartComments.Contracts
+@using ScoreTracker.Web.Components.ChartComments
+@using Audience = ScoreTracker.Components.Audience
+@inject ICurrentUserAccessor CurrentUser
+@inject Toasts Toasts
+@inject IJSRuntime Browser
+
+<StepsStyles />
+<div class="cd-steps" @ref="_steps">
+    <ChartStepsTab Chart="Chart" Mix="Mix" Visibility="@((HasMarkers ? StepChartVisibility.Full : StepChartVisibility.StepsOnly).ToString())" Active="true">
+        <Comments>
+            <StepChartCommentPanel ChartId="Chart.Id" OnOpenThread="thread => OnThread.InvokeAsync(new ThreadPick(thread.CommentId, thread.Audience) { TakesTheFocus = true })" OnRefused="why => Toasts.Fail(why)">
+                <Leaving Context="link">
+                    @if (link.Url is { } url)
+                    {
+                        <Notice Tone="Tone.Caution" Live="true" Title="@L["This link goes to a site I don't know anything about:"]">
+                            <ChildContent><b class="to" translate="no">@(Uri.TryCreate(url, UriKind.Absolute, out var address) ? address.Host : url)</b> @L["Make sure you trust it before you go."]</ChildContent>
+                            <Actions>
+                                <Button Kind="Kind.Quiet" Size="LibrarySize.Small" OnClick="link.OnStay">@L["Stay here"]</Button>
+                                <span @onclick="() => link.OnStay.InvokeAsync()"><Button Size="LibrarySize.Small" Href="@url" target="_blank" rel="noopener noreferrer nofollow ugc">@L["Open anyway"]</Button></span>
+                            </Actions>
+                        </Notice>
+                    }
+                </Leaving>
+                <Writing Context="writing">
+                    <div class="room">
+                        @if (IsOwed(writing))
+                        {
+                            <CommentRules Needs="NeedsOf(writing.Consent)" OnAgree="needs => Refusals.SayWhereItWasPressed(() => writing.OnAgree.InvokeAsync(needs.HasFlag(CommentNeeds.Private)))" OnCancel="writing.OnCancel" />
+                        }
+                        <div hidden="@IsOwed(writing)">
+                            <CommentBox Audience="AudienceOf(writing)" You="_you" Open="true" Hint="@(writing.IsNote ? L["Note on {0}…", writing.Second] : L["Comment on {0}…", writing.Second])"
+                                        OnSend="text => Refusals.SayWhereItWasPressed(() => writing.OnPost.InvokeAsync(text))" OnCancel="writing.OnCancel" />
+                        </div>
+                    </div>
+                </Writing>
+            </StepChartCommentPanel>
+        </Comments>
+    </ChartStepsTab>
+</div>
+
+@code {
+    private PlayerCard? _you;
+    private SpotPick? _shown;
+    private ElementReference _steps;
+
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public bool HasMarkers { get; set; }
+
+    [Parameter] public SpotPick? Asked { get; set; }
+
+    [Parameter] public EventCallback<ThreadPick> OnThread { get; set; }
+
+    protected override void OnInitialized() => _you = CurrentUser.IsLoggedIn ? PlayerCards.Of(CurrentUser.User, null, CurrentUser.User.Id) : null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Asked == null || ReferenceEquals(Asked, _shown)) return;
+        _shown = Asked;
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/chart-details.js");
+        await script.InvokeVoidAsync("goTo", _steps, _shown.Second);
+    }
+
+    private static bool IsOwed(StepChartWriting writing) => writing.MayPost && writing.Consent.NeedsAnything;
+
+    private static CommentNeeds NeedsOf(CommentConsentRecord consent) => (consent.NeedsTerms ? CommentNeeds.Rules : CommentNeeds.None) | (consent.NeedsPublicIdentityConsent ? CommentNeeds.Private : CommentNeeds.None);
+
+    private Audience AudienceOf(StepChartWriting writing) => new(writing.Audience?.Audience.ToString() ?? "", writing.Audience?.Label ?? L["Public"].Value) { IsNotes = writing.IsNote, MayPost = writing.MayPost };
+}

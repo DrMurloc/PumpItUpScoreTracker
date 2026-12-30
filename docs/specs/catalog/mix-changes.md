@@ -170,9 +170,9 @@ with no chart to list MUST read "Nothing matches these filters. Clear one to see
 ### Requirement: MIXDIFF-009 Arrived and Left list songs as cards, then the charts that came or went alone
 The `Arrived` and `Left` tabs MUST each open with the notice the table gives, then one card per song - its jacket,
 name, artist and the difficulty of each of its charts, by type and then level - in song-name order without regard to
-letter case, a song that left shown dimmed. The charts added to or removed from songs that stayed MUST follow under the
-heading the table gives, ordered by song name and then by type and level. Choosing any chart on either tab MUST open
-the chart details dialog on its `Chart Stats` tab (see DETAILS-010), for the chart on `To` in `Arrived` and on `From`
+letter case, a song that left shown dimmed. The charts added to or removed from songs that stayed MUST follow under
+the heading the table gives, ordered by song name and then by type and level. Choosing any chart on either tab MUST
+open the chart details dialog on its `Stats` tab (see DETAILS-010), for the chart on `To` in `Arrived` and on `From`
 in `Left`. In each notice {c} MUST count only the charts of the songs that arrived or left.
 
 | Tab | Notice | Heading over the charts added or removed, when there are any |

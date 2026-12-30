@@ -1,6 +1,4 @@
 using Bunit;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using Xunit;
 
@@ -37,16 +35,11 @@ public sealed class SongLineTests : ComponentTestBase
     }
 
     [Fact]
-    public async Task ANamedTimePlaysThreeSecondsBeforeItAndThePageHearsWhichOne()
+    public void ANamedTimePlaysThreeSecondsBeforeItAndSaysWhichOneItIs()
     {
-        var heard = new List<double>();
-        var spots = Draw(p => p.Add(l => l.Video, "film").Add(l => l.StartsAt, 12.4).Add(l => l.OftenEndAt, 2).Add(l => l.OnSpot, EventCallback.Factory.Create<double>(this, heard.Add))).FindAll("button.spot");
+        var spots = Draw(p => p.Add(l => l.Video, "film").Add(l => l.StartsAt, 12.4).Add(l => l.OftenEndAt, 2)).FindAll("button.spot");
 
-        Assert.Equal([("film", "69.4"), ("film", "12.4")], spots.Select(spot => (spot.GetAttribute("data-video"), spot.GetAttribute("data-plays-from"))));
-
-        await spots[0].ClickAsync(new MouseEventArgs());
-
-        Assert.Equal([60d], heard);
+        Assert.Equal([("film", "69.4", "60"), ("film", "12.4", "2")], spots.Select(spot => (spot.GetAttribute("data-video"), spot.GetAttribute("data-plays-from"), spot.GetAttribute("data-at"))));
     }
 
     [Theory]

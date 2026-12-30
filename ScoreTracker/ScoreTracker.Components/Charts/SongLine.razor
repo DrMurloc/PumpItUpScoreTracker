@@ -1,7 +1,7 @@
 @namespace ScoreTracker.Components
 @using System.Globalization
 @using System.Text
-@attribute [Says("The browser starts the video and moves it, and shows where it is. The server never hears of that.")]
+@attribute [Says("The browser starts the video and moves it, and shows where it is. The server never hears of that. Something beside it that follows the song, as the steps do, listens for the event `songpicked`: the reader picked a second, on the line or by one of its named times.")]
 @attribute [AnswersKey("Left / Right", "Five seconds back or on.")]
 @attribute [AnswersKey("Page Up / Page Down", "Twenty seconds on or back.")]
 @attribute [AnswersKey("Home, End", "The start, and nearly the end.")]
@@ -82,10 +82,6 @@
     [Says("The second of the video the song starts at. When nobody knows it, leave out the `Video` too.")]
     public double StartsAt { get; set; }
 
-    [Parameter]
-    [Says("One of the named times was pressed, with its second. The video is on its way there already, three seconds before it.")]
-    public EventCallback<double> OnSpot { get; set; }
-
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
@@ -107,7 +103,7 @@
     private static string Clock(double at) => TimeSpan.FromSeconds(Math.Floor(at)).ToString(@"m\:ss", CultureInfo.InvariantCulture);
 
     private RenderFragment Spot(string words, double at, string? skill) => Plays
-        ? @<button type="button" class="spot" data-video="@Video" data-plays-from="@((StartsAt + Math.Max(0, at - Before)).Plain())" data-local @onclick="@(OnSpot.HasDelegate ? EventCallback.Factory.Create(this, () => OnSpot.InvokeAsync(at)) : default)">@IconArt.Draw(IconName.Watch)@Named(words, at, skill)</button>
+        ? @<button type="button" class="spot" data-video="@Video" data-plays-from="@((StartsAt + Math.Max(0, at - Before)).Plain())" data-at="@at.Plain()" data-local>@IconArt.Draw(IconName.Watch)@Named(words, at, skill)</button>
         : @<span class="spot">@Named(words, at, skill)</span>;
 
     private static RenderFragment Named(string words, double at, string? skill) =>

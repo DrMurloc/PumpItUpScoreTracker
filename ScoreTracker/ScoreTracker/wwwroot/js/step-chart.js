@@ -17,7 +17,7 @@ export async function mount(root) {
     var payload = await fetchJson('/Charts/StepChart/' + chartId + '?mix=' + encodeURIComponent(mix));
     if (!payload || !payload.rows ||
         (payload.rows.length === 0 && (!payload.holds || payload.holds.length === 0))) {
-        var section = root.closest('section') || root;
+        var section = (compact ? null : root.closest('section')) || root;
         section.hidden = true;
         ready(null);
         return;
@@ -55,7 +55,7 @@ export async function mount(root) {
 
     var level = parseInt(root.getAttribute('data-level') || '0', 10);
 
-    var box = root.querySelector('[data-stepchart-scroll]');
+    var box = ownPart(root, '[data-stepchart-scroll]');
     if (!box) return;
     box.innerHTML = '';
     var inner = document.createElement('div');
@@ -69,13 +69,13 @@ export async function mount(root) {
         strings: strings, payload: payload, colors: COL,
         isPhoenix2: isPhoenix2, mode: 'arrow', token: token,
         marks: [], markGroups: [], cur: null, pick: null, transientAt: null, pinned: false,
-        host: null, panelEl: null, hoverGroup: null
+        host: null, panelEl: null, hoverGroup: null, aim: null
     };
     root.stepChartView = view;
     view.measureAvail = function () {
-        var viewer = root.querySelector('.stepchart-viewer');
-        if (!viewer) return null;
-        var minicol = root.querySelector('.stepchart-minicol');
+        var viewer = ownPart(root, '.stepchart-viewer');
+        if (!viewer || (viewer.clientWidth === 0 && root.closest('dialog'))) return null;
+        var minicol = ownPart(root, '.stepchart-minicol');
         var w = viewer.clientWidth;
         if (minicol && minicol.offsetWidth > 0)
             w -= minicol.offsetWidth + (parseFloat(getComputedStyle(viewer).columnGap) || 14);
@@ -104,7 +104,7 @@ export async function mount(root) {
 
     window.addEventListener('resize', remeasure);
     if (window.ResizeObserver) {
-        var viewerEl = root.querySelector('.stepchart-viewer');
+        var viewerEl = ownPart(root, '.stepchart-viewer');
         if (viewerEl) new ResizeObserver(remeasure).observe(viewerEl);
     }
     setTimeout(remeasure, 300);
@@ -120,7 +120,7 @@ export async function mount(root) {
     initComments(view);
 
     if (root.getAttribute('data-visibility') === 'StepsOnly') {
-        var caveat = root.querySelector('[data-stepchart-caveat]');
+        var caveat = ownPart(root, '[data-stepchart-caveat]');
         if (caveat) caveat.hidden = false;
     }
 
@@ -134,6 +134,16 @@ export async function mount(root) {
 
     highlightChips(view);
     ready(view);
+}
+
+function ownParts(root, what) {
+    return Array.prototype.slice.call(root.querySelectorAll(what)).filter(function (part) {
+        return part.closest('[data-stepchart]') === root;
+    });
+}
+
+function ownPart(root, what) {
+    return ownParts(root, what)[0] || null;
 }
 
 function applyScale(view) {
@@ -184,8 +194,8 @@ function relayoutStrip(view) {
 }
 
 function initAv(view) {
-    var host = view.root.querySelector('[data-stepchart-av-value]');
-    var buttons = Array.prototype.slice.call(view.root.querySelectorAll('[data-stepchart-av]'));
+    var host = ownPart(view.root, '[data-stepchart-av-value]');
+    var buttons = ownParts(view.root, '[data-stepchart-av]');
     if (!host || buttons.length === 0) return;
 
     function show() {
@@ -227,7 +237,7 @@ function assistVelocity(level) {
 }
 
 function readStrings(root) {
-    var block = root.querySelector('[data-stepchart-strings]');
+    var block = ownPart(root, '[data-stepchart-strings]');
     try { return block ? JSON.parse(block.textContent) : {}; } catch (e) { return {}; }
 }
 
@@ -529,7 +539,7 @@ function holdColorFor(view, hold) {
 }
 
 function initModes(view) {
-    var buttons = Array.prototype.slice.call(view.root.querySelectorAll('[data-stepchart-mode]'));
+    var buttons = ownParts(view.root, '[data-stepchart-mode]');
     if (buttons.length === 0) return;
 
     var saved = null;
@@ -611,7 +621,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 function initMinimap(view) {
-    var canvas = view.root.querySelector('[data-stepchart-minimap]');
+    var canvas = ownPart(view.root, '[data-stepchart-minimap]');
     if (!canvas) return;
 
     var W = canvas.clientWidth || 92, H = canvas.clientHeight || 600;
@@ -718,7 +728,7 @@ function sectionLabel(view, section) {
 }
 
 function buildChips(view) {
-    var host = view.root.querySelector('[data-stepchart-chips]');
+    var host = ownPart(view.root, '[data-stepchart-chips]');
     if (!host) return;
     host.innerHTML = '';
     view.chipSpans = [];
@@ -769,7 +779,7 @@ function escapeHtml(text) {
 }
 
 function renderLegend(view) {
-    var host = view.root.querySelector('[data-stepchart-legend]');
+    var host = ownPart(view.root, '[data-stepchart-legend]');
     if (!host) return;
     host.innerHTML = '';
     if (view.mode === 'foot') {
@@ -811,7 +821,14 @@ function bindPinTips(view) {
     var tip = document.createElement('div');
     tip.className = 'stepchart-tip';
     tip.hidden = true;
-    document.body.appendChild(tip);
+    var overlaid = view.root.closest('dialog') !== null;
+    if (overlaid) tip.popover = 'manual';
+    (overlaid ? view.root : document.body).appendChild(tip);
+
+    function showTip(on) {
+        tip.hidden = !on;
+        if (overlaid && on !== tip.matches(':popover-open')) tip.togglePopover(on);
+    }
 
     view.box.addEventListener('mousemove', function (e) {
         var rect = view.box.getBoundingClientRect();
@@ -832,12 +849,12 @@ function bindPinTips(view) {
             if (group !== view.hoverGroup) { view.hoverGroup = group; view.repaint(); }
             if (group) {
                 tip.innerHTML = markTipHtml(view, group);
-                tip.hidden = false;
+                showTip(true);
                 tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 12) + 'px';
                 tip.style.top = (e.clientY + 14) + 'px';
                 return;
             }
-            tip.hidden = true;
+            showTip(false);
             return;
         }
         hoverSecond(view, x, y, false);
@@ -863,12 +880,12 @@ function bindPinTips(view) {
         }
 
         tip.innerHTML = '<div class="stepchart-tip-time">' + range + '</div>' + body;
-        tip.hidden = false;
+        showTip(true);
         tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 12) + 'px';
         tip.style.top = (e.clientY + 14) + 'px';
     });
     view.box.addEventListener('mouseleave', function () {
-        tip.hidden = true;
+        showTip(false);
         hoverSecond(view, 0, 0, false);
         if (view.hoverGroup) { view.hoverGroup = null; view.repaint(); }
     });
@@ -1075,8 +1092,8 @@ function layoutPanel(view) {
     var panel = view.panelEl;
     if (panel) {
         var root = view.root;
-        var viewer = root.querySelector('.stepchart-viewer');
-        var minicol = root.querySelector('.stepchart-minicol');
+        var viewer = ownPart(root, '.stepchart-viewer');
+        var minicol = ownPart(root, '.stepchart-minicol');
         var box = view.box;
         if (viewer && box.offsetParent) {
             var left = viewer.offsetLeft + box.offsetLeft;
@@ -1111,7 +1128,7 @@ function repaintAll(view) {
 
 function followStrip(view, force) {
     if (!view.host || view.pick != null || (view.pinned && !force) || !view.markGroups.length) return;
-    var center = viewportCenter(view);
+    var center = view.aim != null ? view.aim : viewportCenter(view);
     var best = null, bestDistance = Infinity;
     view.markGroups.forEach(function (group) {
         var d = Math.abs(group.t - center);
@@ -1119,7 +1136,7 @@ function followStrip(view, force) {
     });
     if (!best || best.items.some(function (mark) { return mark.id === view.cur; })) return;
     view.cur = best.items[0].id;
-    view.transientAt = null;
+    if (view.aim == null) view.transientAt = null;
     repaintAll(view);
     view.host.invokeMethodAsync('OnFollow', view.cur);
 }
@@ -1132,6 +1149,7 @@ function boxPoint(view, e) {
 function pickSecond(view, t) {
     if (!view.host) return;
     view.pick = t;
+    view.aim = null;
     view.transientAt = null;
     hoverSecond(view, 0, 0, false);
     repaintAll(view);
@@ -1141,6 +1159,7 @@ function pickSecond(view, t) {
 function selectGroup(view, group, tell) {
     view.cur = group.items[0].id;
     view.pinned = true;
+    view.aim = null;
     view.transientAt = null;
     centerOn(view, group.t);
     repaintAll(view);
@@ -1182,7 +1201,7 @@ function initComments(view) {
         });
     });
     ['wheel', 'touchmove', 'keydown'].forEach(function (name) {
-        box.addEventListener(name, function () { view.pinned = false; }, { passive: true });
+        box.addEventListener(name, function () { view.pinned = false; view.aim = null; }, { passive: true });
     });
 
     box.addEventListener('click', function (e) {
@@ -1264,6 +1283,7 @@ export async function selectMark(panelElement, id) {
     if (!group) return;
     view.cur = id;
     view.pinned = true;
+    view.aim = null;
     view.transientAt = null;
     view.pick = null;
     centerOn(view, group.t);
@@ -1279,6 +1299,17 @@ export async function selectSecond(panelElement, t) {
     view.pinned = true;
     centerOn(view, t);
     repaintAll(view);
+}
+
+export async function bringTo(panelElement, t) {
+    var view = await viewFor(panelElement);
+    if (!view) return;
+    view.aim = t;
+    view.transientAt = t;
+    view.pinned = true;
+    centerOn(view, t);
+    repaintAll(view);
+    followStrip(view, true);
 }
 
 export async function clearPick(panelElement) {

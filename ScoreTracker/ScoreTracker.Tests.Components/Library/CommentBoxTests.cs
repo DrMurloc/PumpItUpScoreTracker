@@ -31,6 +31,16 @@ public sealed class CommentBoxTests : ComponentTestBase
         Assert.Equal(isNote, box.FindAll(".piu-face.own").Count == 1);
     }
 
+    [Fact]
+    public void OneThatWasAskedForStandsOpenAndSaysWhatItIsAbout()
+    {
+        var box = RenderComponent<CommentBox>(p => p.Add(b => b.Audience, SampleComments.Public).Add(b => b.You, SamplePlayers.Nightjar).Add(b => b.Open, true).Add(b => b.Hint, "Comment on 0:33…"));
+
+        Assert.Equal(("Comment on 0:33…", "Comment on 0:33…"), (Words(box).GetAttribute("placeholder"), Words(box).GetAttribute("aria-label")));
+        Assert.True(box.Find("form").HasAttribute("data-open"));
+        Assert.False(RenderComponent<CommentBox>(p => p.Add(b => b.Audience, SampleComments.Public).Add(b => b.You, SamplePlayers.Nightjar)).Find("form").HasAttribute("data-open"));
+    }
+
     [Theory]
     [InlineData(true, SampleComments.Refused)]
     [InlineData(false, "It didn’t send. Your words are still here.")]

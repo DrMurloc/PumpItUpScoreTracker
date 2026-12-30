@@ -1,0 +1,52 @@
+@using ScoreTracker.Catalog.Contracts
+@using HardestPart = ScoreTracker.Components.HardestPart
+
+<div class="cd-film" data-kept="@(Opened.KeepsRoomForTheHalves ? "" : null)">
+    <ChartVideo id="@_id" Song="Opened.Chart.Song" Source="@Video?.VideoUrl.ToString()" From="StartsAt" Half="Video?.Side" OwnLabel="@LabelOf(Opened.Chart)" PartnerLabel="@(Opened.Video.Value?.Partner is { } partner ? LabelOf(partner) : null)" Fills="true" Plays="Plays" />
+    @if (HasALine)
+    {
+        <div class="cd-song" data-kept="@(Opened.KeepsRoomForTheRuns ? "" : null)">
+            @if (Opened.Line.Value is { } line && !Opened.Video.IsOnItsWay && Runs is { } runs)
+            {
+                <SongLine Bars="BarsOf(line)" Length="(double)line.End" Hardest="HardestOf(line)" Runs="runs.All.Select(RunOf).ToArray()" EndHere="@(runs.HardestPartIsCrowded ? runs.InHardestPart : null)" OftenEndAt="(double?)runs.OftenEndAt" YouEndedAt="(double?)runs.YoursEndedAt" Video="@(Video?.SongStartsAt == null ? null : _id)" StartsAt="StartsAt" />
+            }
+            else if (Opened.Line.IsOnItsWay || Opened.Runs.IsOnItsWay)
+            {
+                <i class="piu-skel cd-late"></i>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _id = $"film-{Guid.NewGuid():N}"[..13];
+
+    [Parameter] [EditorRequired] public OpenedChart Opened { get; set; } = null!;
+
+    [Parameter] public bool Plays { get; set; }
+
+    private ChartVideoInformation? Video => Opened.Video.Value?.Video;
+
+    private double StartsAt => (double)(Video?.SongStartsAt ?? 0);
+
+    private EndedRuns? Runs => Opened.Runs.HasFailed ? EndedRuns.None : Opened.Runs.Value;
+
+    private bool HasALine => Opened.Line.Value != null || Opened.KeepsRoomForTheLine && Opened.MayHaveSteps;
+
+    private static string LabelOf(Chart chart) => $"{chart.Type.GetShortHand()}{chart.Level}";
+
+    private static SongBar[] BarsOf(SongLineRecord line) => line.Bars.Select(bar => new SongBar(bar.Height) { How = HowOf(bar.Difficulty) }).ToArray();
+
+    private static Hardness HowOf(SectionDifficulty difficulty) => difficulty switch
+    {
+        SectionDifficulty.Hardest => Hardness.Hardest,
+        SectionDifficulty.Hard => Hardness.Hard,
+        _ => Hardness.Usual
+    };
+
+    private HardestPart? HardestOf(SongLineRecord line) => line.Hardest is { } part
+        ? new HardestPart((double)part.Start, (double)part.End) { Skill = part.Skill is { } skill ? L[skill].Value : null }
+        : null;
+
+    private static RunEnd RunOf(EndedRun run) => new((double)run.Time) { Yours = run.IsViewer };
+}

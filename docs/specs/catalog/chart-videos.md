@@ -26,7 +26,7 @@ only on the surfaces below.
 | A card on the chart page's similar-charts shelf (see SIMILAR-006) | a play button over the card's art (VIDEO-003) |
 | The chart details dialog | the video at the top of the dialog (VIDEO-004) |
 | The Discord card for `/piu random`, `/piu suggest`, and the Weekly Charts lineup posted when a board rotates | a "Video" link after each chart that has one (VIDEO-005) |
-| A tier list chart card, the similar charts on the chart details dialog's `Chart Stats` tab (see SIMILAR-015), `/piu chart`, the Daily Step posts, the API | nothing |
+| A tier list chart card, the similar charts on the chart details dialog's `Stats` tab (see SIMILAR-015), `/piu chart`, the Daily Step posts, the API | nothing |
 
 #### Scenario: a chart with no video
 - **GIVEN** a chart has no video
@@ -65,20 +65,21 @@ response carries (see CPAGE-008), and choosing a card's art MUST do nothing.
 - **AND** the chart page does not change
 
 ### Requirement: VIDEO-004 The chart details dialog leads with the video
-The chart details dialog MUST show the video of the chart it is showing above the chart's title, on every tab (see
-DETAILS-003), a similar chart it has stepped into (see DETAILS-012) included. Opened from a qualifier board
-(`/Tournament/{TournamentId}/Qualifiers`), the dialog MUST set every video it shows to start at once; opened anywhere
-else, it MUST NOT start one. A chart with no video MUST show the rest of the dialog unchanged.
+The chart details dialog MUST show the chart's picture with a play button in its middle at its top (see DETAILS-003),
+a chart it has stepped into (see DETAILS-017) included. Pressing the picture anywhere MUST play the chart's video in
+its place, set to start at once, and nothing of the video MUST load before that. Opened from a qualifier board
+(`/Tournament/{TournamentId}/Qualifiers`), the dialog MUST play every video it shows by itself; opened anywhere else,
+it MUST NOT. A chart with no video MUST show its picture with no play button.
 
 #### Scenario: from a qualifier board
 - **GIVEN** a tournament's qualifier board lists Uh-Heung S22, which has a video
 - **WHEN** PlayerOne opens that chart's details from the board
-- **THEN** the dialog shows the video, set to start at once
+- **THEN** the video plays
 
 #### Scenario: from a tier list
 - **GIVEN** Uh-Heung S22 has a video
 - **WHEN** a visitor opens its details from a tier list
-- **THEN** the dialog shows the video above the title, not started
+- **THEN** its picture stands at the top with a play button, and nothing was asked of YouTube
 
 ### Requirement: VIDEO-005 Discord posts link the video
 In the Discord posts VIDEO-001 names, each chart that has a video MUST be followed by a link labelled "Video", in the
@@ -92,17 +93,17 @@ of each post reads is stated elsewhere (see RANDAPI-010, BOT-016, FEEDS-013).
 - **AND** the third carries none
 
 ### Requirement: VIDEO-006 The chart details dialog captions which half of a shared video is this chart
-When a chart's video is read with a side (see VIDEO-010), the chart details dialog MUST show one caption row between
-the video and the title, each half's label sitting under the half of the video it names, as the table says; a video
-read with no side MUST show no caption. A label MUST be the chart's type shorthand and its level on the mix the dialog
-shows, so a change of mix relabels the levels but never swaps the halves. The caption MUST be shown in the chart
-details dialog alone.
+When a chart's video is read with a side (see VIDEO-010), the chart details dialog MUST show a strip right under the
+video, as wide as it and cut in the middle where the video is, each label standing in the middle of the half it names,
+as the table says; a video read with no side MUST show no caption. A label MUST be the chart's type shorthand and its
+level on the mix the dialog shows, so a change of mix relabels the levels but never swaps the halves. The caption MUST
+be shown in the chart details dialog alone.
 
 | Case | The caption |
 |---|---|
 | The left half | ▲ and then the label: `▲ S17` |
 | The right half | the label and then ▲: `S22 ▲` |
-| The viewed chart's half | in the main text color, its ▲ in the mix's accent color |
+| The viewed chart's half | lit, its label in the main text color and its ▲ in the mix's accent color |
 | The other chart's half | the other chart's label, muted |
 | The other chart is not on the mix the dialog shows | the viewed chart's half alone; the other half is empty |
 | For screen readers | "This chart is on the left side of the video" or "This chart is on the right side of the video" in place of the row |
@@ -208,3 +209,19 @@ that share one MUST each have their own. It MUST be set as the table says and ne
 - **GIVEN** a chart's video has its song start at 12.40 seconds
 - **WHEN** the maintainer saves another video address on it
 - **THEN** its song start is not known
+
+### Requirement: VIDEO-013 The dialog plays a video from where the song starts
+In the chart details dialog a video whose chart has its song start (see VIDEO-012) MUST start there and not at its
+beginning, to the second below, and a time of the song asked for (see DETAILS-019) MUST be played at that time after
+the song's start: from the second below when the video starts with it, exactly when it's already playing. Without the
+song's start the video MUST start at its beginning, and no time of the song can be asked for.
+
+#### Scenario: past the song select screen
+- **GIVEN** a chart's song starts 12.40 seconds into its video
+- **WHEN** a visitor presses play in its details
+- **THEN** the video starts at second 12
+
+#### Scenario: not known
+- **GIVEN** a chart's video has no song start
+- **WHEN** a visitor presses play in its details
+- **THEN** the video starts at its beginning

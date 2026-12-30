@@ -1,0 +1,5 @@
+<h2 class="piu-h2" tabindex="-1"><a class="page" href="@Chart.CanonicalPath()"><span translate="no">@Chart.Song.Name</span><Icon Name="IconName.Next" /><span class="piu-hide">, @L["Open its page"]</span></a></h2>
+
+@code {
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+}

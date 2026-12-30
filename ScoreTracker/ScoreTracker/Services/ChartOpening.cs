@@ -13,46 +13,54 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Web.Services;
 
-public sealed record ChartOpened(SongLineRecord? Line, EndedRuns Runs, bool HasPlayed, RecordedPhoenixScore? Best,
-    ScoreWorth? Worth, PeerStanding? Standing, ChartGoals? Goals);
+public sealed record OwnBest(RecordedPhoenixScore? InPoints, XXChartAttempt? InLetters)
+{
+    public static OwnBest None { get; } = new(null, null);
+}
+
+public sealed record BestAmongOthers(ScoreWorth? Worth, PeerStanding? Standing, ChartGoals? Goals);
 
 public sealed class ChartOpening(IMediator mediator, ICurrentUserAccessor currentUser)
 {
-    public async Task<ChartOpened> Ask(Chart chart, MixEnum mix, CancellationToken cancellationToken = default)
+    private Guid? Viewer => currentUser.IsLoggedIn ? currentUser.User.Id : null;
+
+    public async Task<SongLineRecord?> Line(Chart chart, MixEnum mix, CancellationToken cancellationToken = default)
     {
-        var viewer = currentUser.IsLoggedIn ? currentUser.User.Id : (Guid?)null;
-        var best = viewer == null || mix.UsesLegacyScoring()
-            ? null
-            : await mediator.Send(new GetPhoenixRecordQuery(chart.Id, mix), cancellationToken);
+        return await mediator.Send(new GetSongLineQuery(chart.Id, mix), cancellationToken);
+    }
 
-        var song = Song(chart, mix, viewer, cancellationToken);
-        var played = mediator.Send(new HasPlayedChartQuery(chart.Id), cancellationToken);
-        var scores = Scores(chart, mix, viewer, best, cancellationToken);
-        await Task.WhenAll(song, played, scores);
+    public async Task<EndedRuns> Runs(Chart chart, MixEnum mix, SongLineRecord? line,
+        CancellationToken cancellationToken = default)
+    {
+        if (line is not { HasMarkers: true }) return EndedRuns.None;
 
-        var (line, runs) = await song;
-        var (worths, peers) = await scores;
+        var breaks = (await mediator.Send(new GetChartStageBreaksQuery(chart.Id, mix, Viewer), cancellationToken)).Breaks;
+        if (breaks.Count == 0) return EndedRuns.None;
+
+        var steps = await mediator.Send(new GetChartStepChartQuery(chart.Id, mix), cancellationToken);
+        return steps == null ? EndedRuns.None : EndedRuns.On(line.Hardest, EndedRuns.Place(steps, breaks));
+    }
+
+    public async Task<OwnBest> Best(Chart chart, MixEnum mix, CancellationToken cancellationToken = default)
+    {
+        if (Viewer == null) return OwnBest.None;
+        return mix.UsesLegacyScoring()
+            ? new OwnBest(null, (await mediator.Send(new GetXXBestChartAttemptQuery(chart.Id, mix), cancellationToken)).BestAttempt)
+            : new OwnBest(await mediator.Send(new GetPhoenixRecordQuery(chart.Id, mix), cancellationToken), null);
+    }
+
+    public async Task<BestAmongOthers> AmongOthers(Chart chart, MixEnum mix, RecordedPhoenixScore? best,
+        CancellationToken cancellationToken = default)
+    {
+        var (worths, peers) = await Scores(chart, mix, best, cancellationToken);
         var passed = best is { Score: not null, IsBroken: false } ? best.Score : null;
-        return new ChartOpened(line, runs, await played, best,
+        return new BestAmongOthers(
             passed is { } own ? worths.ByScore.GetValueOrDefault(own) : null,
             passed is { } mine ? peers.Standings.GetValueOrDefault(mine) : null,
             ChartGoals.For(mix, chart.NoteCount, best, worths, peers));
     }
 
-    private async Task<(SongLineRecord? Line, EndedRuns Runs)> Song(Chart chart, MixEnum mix, Guid? viewer,
-        CancellationToken cancellationToken)
-    {
-        var line = await mediator.Send(new GetSongLineQuery(chart.Id, mix), cancellationToken);
-        if (line is not { HasMarkers: true }) return (line, EndedRuns.None);
-
-        var breaks = (await mediator.Send(new GetChartStageBreaksQuery(chart.Id, mix, viewer), cancellationToken)).Breaks;
-        if (breaks.Count == 0) return (line, EndedRuns.None);
-
-        var steps = await mediator.Send(new GetChartStepChartQuery(chart.Id, mix), cancellationToken);
-        return (line, steps == null ? EndedRuns.None : EndedRuns.On(line.Hardest, EndedRuns.Place(steps, breaks)));
-    }
-
-    private async Task<(ScoreWorths Worths, ScoresAmongPeers Peers)> Scores(Chart chart, MixEnum mix, Guid? viewer,
+    private async Task<(ScoreWorths Worths, ScoresAmongPeers Peers)> Scores(Chart chart, MixEnum mix,
         RecordedPhoenixScore? best, CancellationToken cancellationToken)
     {
         if (mix.UsesLegacyScoring()) return (ScoreWorths.None, ScoresAmongPeers.None);
@@ -60,7 +68,7 @@ public sealed class ChartOpening(IMediator mediator, ICurrentUserAccessor curren
         var scores = ChartGoals.ScoresToAskFor(mix).ToList();
         if (best is { Score: { } own, IsBroken: false }) scores.Add(own);
         var peers = await mediator.Send(new GetScoresAmongPeersQuery(mix, chart.Id, scores), cancellationToken);
-        if (viewer is not { } me) return (ScoreWorths.None, peers);
+        if (Viewer is not { } me) return (ScoreWorths.None, peers);
 
         if (peers.JustAhead is { } ahead) scores.Add(ahead.ScoreToPass);
         return (await mediator.Send(new GetScoreWorthsQuery(me, chart.Id, mix, scores), cancellationToken), peers);

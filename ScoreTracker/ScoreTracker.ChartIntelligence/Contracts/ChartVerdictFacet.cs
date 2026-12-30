@@ -6,9 +6,17 @@ namespace ScoreTracker.ChartIntelligence.Contracts;
 [ExcludeFromCodeCoverage]
 public abstract record ChartVerdictFacet;
 
-[ExcludeFromCodeCoverage]
 public sealed record PassVsScoreVerdict(TierListCategory PassTier, TierListCategory ScoreTier)
-    : ChartVerdictFacet;
+    : ChartVerdictFacet
+{
+    public static PassVsScoreVerdict? Of(TierListCategory? pass, TierListCategory? score)
+    {
+        if (pass is null or TierListCategory.Unrecorded || score is null or TierListCategory.Unrecorded) return null;
+        return pass == TierListCategory.Medium && score == TierListCategory.Medium
+            ? null
+            : new PassVsScoreVerdict(pass.Value, score.Value);
+    }
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record PassBandVerdict(int LowerLevel, int UpperLevel) : ChartVerdictFacet;
