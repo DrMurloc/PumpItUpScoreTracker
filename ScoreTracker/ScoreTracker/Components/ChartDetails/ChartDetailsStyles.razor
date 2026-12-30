@@ -107,6 +107,9 @@
         .cd-yours .worth { flex: 0 1 auto; min-width: 0; }
         .cd-yours .worth > small { text-wrap: balance; }
     }
+    @@container lead (max-width: 22rem) {
+        .cd-yours > .now { column-gap: .5rem; }
+    }
     @@container lead (max-width: 21rem) {
         .cd-yours .piu-score[data-size=large] { --g: 1.375rem; --p: .8125rem; --w: 2.625rem; --n: 1.625rem; }
         .cd-yours .piu-score > .place { font-size: var(--type-dense); }
