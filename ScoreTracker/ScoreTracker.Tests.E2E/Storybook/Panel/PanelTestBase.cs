@@ -8,6 +8,8 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<
 {
     protected const string Here = "/TierLists/Single/21?mix=phoenix-2";
 
+    protected readonly string HereAlone = $"{Here}&run={Guid.NewGuid():N}";
+
     private const double HalfAPixel = 0.5;
 
     private readonly List<string> _broken = [];
@@ -25,6 +27,8 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<
     protected ILocator Menu => _page.Locator(_isPhone ? "[data-panel=open]" : "[data-panel=menu]");
 
     protected ILocator Panel => _page.Locator(_isPhone ? "[data-panel=sheet]" : "[data-panel=panel]");
+
+    protected ILocator Back => Panel.Locator("[data-panel=back]");
 
     protected ILocator Box => Surface.Locator("[data-panel=box] input");
 
@@ -101,6 +105,19 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<
         await Box.FillAsync(text);
         await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToHaveCountAsync(0);
     }
+
+    protected Task LetTheCountThroughAsync() => _page.UnrouteAllAsync();
+
+    protected EndedSearch[] Ended() => MadeUpSite.EndedSearches.Where(search => search.SentFrom.EndsWith(HereAlone, StringComparison.Ordinal)).ToArray();
+
+    protected async Task ExpectEndedAsync(params string[] searches)
+    {
+        for (var until = DateTime.UtcNow + StorybookFixture.LongerThanItEverTakes; Ended().Length < searches.Length && DateTime.UtcNow < until;) await Task.Delay(20);
+        await FramesAsync(5);
+        Assert.Equal(searches, Ended().Select(search => search.Sent));
+    }
+
+    protected Task FramesAsync(int many) => _page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
 
     protected static async Task<string[]> WordsOf(ILocator rows, string part = ":is([data-part=name], .piu-player > .name)")
     {

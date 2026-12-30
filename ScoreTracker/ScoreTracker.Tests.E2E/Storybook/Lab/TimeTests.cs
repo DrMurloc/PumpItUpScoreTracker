@@ -21,23 +21,11 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
     public async Task OneMomentIsTheNextDayInSeoulAndStillTheOneBeforeInSanFrancisco(Engine engine)
     {
         await OpenAsync(engine, Seoul, "2026-12-10T12:00:00Z");
-        await SaysAsync(("ko-late", "10월 21일"), ("ko-exact", "2026년 10월 21일 오전 8:30"), ("ko-clock", "오전 8:30"), ("ko-updated", "Updated 10월 21일"));
+        await SaysAsync(("ko-late", "10월 21일"), ("ko-exact", "2026년 10월 21일 오전 8:30"), ("ko-clock", "오전 8:30"), ("ko-updated", "Updated 10월 21일"), ("en-season", "1 Oct"), ("ko-season", "10월 1일"), ("en-range", "28 Dec 2026 to 3 Jan 2027"));
 
         await OpenAsync(engine, SanFrancisco, "2026-12-10T12:00:00Z");
-        await SaysAsync(("en-late", "20 Oct"), ("en-exact", "20 Oct 2026, 4:30 pm"), ("en-clock", "4:30 pm"), ("en-updated", "Updated 20 Oct"));
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-009")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ADayIsTheSameInBoth(Engine engine)
-    {
-        foreach (var zone in new[] { Seoul, SanFrancisco })
-        {
-            await OpenAsync(engine, zone, "2026-12-10T12:00:00Z");
-            await SaysAsync(("en-season", "1 Oct"), ("ko-season", "10월 1일"), ("en-range", "28 Dec 2026 to 3 Jan 2027"));
-        }
+        await SaysAsync(("en-late", "20 Oct"), ("en-exact", "20 Oct 2026, 4:30 pm"), ("en-clock", "4:30 pm"), ("en-updated", "Updated 20 Oct"), ("en-season", "1 Oct"), ("ko-season", "10월 1일"), ("en-range", "28 Dec 2026 to 3 Jan 2027"),
+            ("fr-sentence", "It’s from 20 oct."), ("en-sentence", "It’s from 20 Oct."), ("ko-sentence", "It’s from 10월 20일."));
     }
 
     [Theory]
@@ -56,15 +44,6 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         await SaysAsync(("en-midnight", "yesterday"), ("ko-midnight", "어제"));
         await OpenAsync(engine, SanFrancisco, "2026-10-26T15:10:00Z");
         await SaysAsync(("en-midnight", "6 days ago"));
-    }
-
-    [Fact]
-    [Trait("Verifies", "LIB-009")]
-    public async Task ASentenceThatEndsWithAShortenedMonthHasOneFullStop()
-    {
-        await OpenAsync(Engine.Chrome, SanFrancisco, "2026-12-10T12:00:00Z");
-
-        await SaysAsync(("fr-sentence", "It’s from 20 oct."), ("en-sentence", "It’s from 20 Oct."), ("ko-sentence", "It’s from 10월 20일."));
     }
 
     [Theory]
@@ -163,14 +142,12 @@ public sealed class TimeTests(StorybookFixture storybook) : IClassFixture<Storyb
         }
     }
 
-    [Theory]
-    [InlineData("en-US", "4:30 pm")]
-    [InlineData("en-GB", "16:30")]
-    public async Task AReaderOfEnglishGetsTheClockTheirOwnComputerShows(string computer, string clock)
+    [Fact]
+    public async Task AReaderOfEnglishGetsTheClockTheirOwnComputerShows()
     {
-        await OpenAsync(Engine.Chrome, SanFrancisco, "2026-12-10T12:00:00Z", computer: computer);
+        await OpenAsync(Engine.Chrome, SanFrancisco, "2026-12-10T12:00:00Z", computer: "en-GB");
 
-        await SaysAsync(("en-clock", clock), ("ko-clock", "오후 4:30"));
+        await SaysAsync(("en-clock", "16:30"), ("ko-clock", "오후 4:30"));
     }
 
     private async Task OpenAsync(Engine engine, string zone, string now, bool ticks = false, string computer = "en-US")

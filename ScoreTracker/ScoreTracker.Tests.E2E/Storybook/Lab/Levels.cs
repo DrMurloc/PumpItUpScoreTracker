@@ -6,11 +6,10 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Levels : ComponentBase, IDisposable
+public sealed class Levels : LabPart
 {
     public const string Usual = "";
     public const string Suggested = "suggested";
-    public const string NoneAskedFor = "none asked for";
     public const string Slim = "slim";
     public const string Groups = "groups";
     public const string Arcade = "arcade";
@@ -21,8 +20,6 @@ public sealed class Levels : ComponentBase, IDisposable
 
     private readonly List<string> _heard = [];
 
-    private Timer? _timer;
-    private int _ticks;
     private int _drawn;
     private int _cards;
     private bool _isSlim;
@@ -37,22 +34,15 @@ public sealed class Levels : ComponentBase, IDisposable
 
     protected override void OnInitialized() => (_lit, _isSuggested, _isSlim, _isArcadeOnly) = (Look switch
     {
-        NoneAskedFor or Few => new HashSet<Folder>(),
+        Few => new HashSet<Folder>(),
         Groups => SampleLevels.D(21, 23),
         Suggested or Slim => SampleLevels.S(15, 18),
         _ => SampleLevels.S(15, 18).And(SampleLevels.D(21, 21))
     }, Look == Suggested, Look == Slim, Look == Arcade);
 
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
-
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Holds("heard", string.Join(" | ", _heard)), Holds("drawn", _drawn), Holds("cards", _cards), Holds("spread", _spread))));
+        builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All(Drawn, Holds("heard", string.Join(" | ", _heard)), Holds("drawn", _drawn), Holds("cards", _cards), Holds("spread", _spread))));
         builder.AddContent(1, Draw.Part<LevelMap>(("id", "map"), ("Mix", MixEnum.Phoenix2), ("Folders", _isArcadeOnly ? SampleLevels.ArcadeOnly() : Look == Few ? SampleLevels.Of(MixEnum.Phoenix2).Take(AsManyAsAnOldMixHas).ToArray() : SampleLevels.Of(MixEnum.Phoenix2)), ("Lit", _lit), ("Suggested", _isSuggested), ("Slim", _isSlim),
             ("Spread", _spread), ("Odds", _odds), ("LeftOutBy", _isArcadeOnly ? "Arcade only" : null), ("Others", Look == Groups ? new LevelGroup[] { new(SampleLevels.S(23, 26), 1), new(SampleLevels.S(18, 22), 4) } : []),
             ("LitChanged", EventCallback.Factory.Create<IReadOnlySet<Folder>>(this, Hear)), ("SpreadChanged", EventCallback.Factory.Create<CardSpread>(this, spread => _spread = spread)), ("OddsChanged", EventCallback.Factory.Create<IReadOnlyDictionary<Folder, int>>(this, odds => _odds = odds)),
@@ -71,10 +61,4 @@ public sealed class Levels : ComponentBase, IDisposable
     private static RenderFragment Holds(string id, object holds) => Draw.Box($"p id={id} style=margin:0", Draw.Words(holds));
 
     private RenderFragment Press(string id, string words, Action press) => Draw.Part<Button>(("OnClick", EventCallback.Factory.Create(this, press)), ("id", id), ("ChildContent", Draw.Words(words)));
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

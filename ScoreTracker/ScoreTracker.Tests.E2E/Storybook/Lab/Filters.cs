@@ -6,7 +6,7 @@ using ScoreTracker.Storybook;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
-public sealed class Filters : ComponentBase, IDisposable
+public sealed class Filters : LabPart
 {
     public const string Empty = "";
     public const string S20 = "level = S20";
@@ -15,9 +15,7 @@ public sealed class Filters : ComponentBase, IDisposable
     private readonly List<string> _heard = [];
     private readonly List<string> _runs = [];
 
-    private Timer? _timer;
     private FilterField? _field;
-    private int _ticks;
     private string _filter = "";
     private string? _looked;
     private string _dealt = "";
@@ -25,22 +23,12 @@ public sealed class Filters : ComponentBase, IDisposable
     [Parameter]
     public string Starts { get; set; } = Empty;
 
-    [Parameter]
-    public int AnswersAfter { get; set; }
-
     protected override void OnInitialized() => _filter = Starts;
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender) _timer = new Timer(_ => InvokeAsync(Tick), null, 400, 400);
-    }
-
-    public void Dispose() => _timer?.Dispose();
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         var hasAMap = Starts == WithAMap;
-        builder.AddContent(0, Draw.Box("div style=height:9rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Holds("heard", string.Join(" | ", _heard)), Holds("runs", string.Join(" | ", _runs)), Holds("looked", _looked ?? "nothing"), Holds("dealt", _dealt))));
+        builder.AddContent(0, Draw.Box("div style=height:9rem;overflow:hidden", Draw.All(Drawn, Holds("heard", string.Join(" | ", _heard)), Holds("runs", string.Join(" | ", _runs)), Holds("looked", _looked ?? "nothing"), Holds("dealt", _dealt))));
         builder.AddContent(1, Draw.Part<Button>(("id", "deal"), ("OnClick", EventCallback.Factory.Create(this, DealAsync)), ("ChildContent", Draw.Words("Deal"))));
         builder.OpenElement(2, "input");
         builder.AddAttribute(2, "id", "put");
@@ -55,9 +43,9 @@ public sealed class Filters : ComponentBase, IDisposable
         builder.AddMarkupContent(8, """<button id="after">After</button><div style="height:3000px"></div>""");
     }
 
-    private Func<FilterQuestion, CancellationToken, Task<FilterHelp>> Ask => AnswersAfter == 0 ? SampleHelp.AnswerAsync : async (question, token) =>
+    private Func<FilterQuestion, CancellationToken, Task<FilterHelp>> Ask => async (question, token) =>
     {
-        await Task.Delay(AnswersAfter, token);
+        await AnswerAsync().WaitAsync(token);
         return await SampleHelp.AnswerAsync(question, token);
     };
 
@@ -88,10 +76,4 @@ public sealed class Filters : ComponentBase, IDisposable
     }
 
     private async Task DealAsync() => _dealt = await _field!.RunAsync() ? $"Dealt {_filter}" : "Nothing dealt";
-
-    private void Tick()
-    {
-        _ticks++;
-        StateHasChanged();
-    }
 }

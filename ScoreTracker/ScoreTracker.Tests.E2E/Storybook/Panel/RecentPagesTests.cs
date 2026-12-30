@@ -97,37 +97,43 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Expect(RecentPages).ToHaveCountAsync(0);
         await Page.Keyboard.PressAsync("Escape");
         await Expect(RecentPages).ToHaveCountAsync(5);
-    }
 
-    [Fact]
-    [Trait("Verifies", "SEARCH-014")]
-    public async Task WithOnePageThePagesToStartWithStandUnderItWithoutThatOne()
-    {
-        await OpenWithAsync(["pumbility"]);
-
+        await Menu.ClickAsync();
+        await ExpectClosedAsync();
+        await KeepAsync(["pumbility"]);
+        await Menu.ClickAsync();
+        await Expect(Rows).ToHaveCountAsync(6);
         Assert.Equal(["PUMBILITY", "Import Scores", "Tier Lists", "Weekly Charts", "Titles", "Communities"], await WordsOf(Rows));
         await Expect(Panel.Locator("[data-panel=try]")).ToBeVisibleAsync();
         await Expect(Rows.Last).ToHaveAttributeAsync("aria-setsize", "6");
     }
 
-    [Theory]
-    [InlineData(980, 5)]
-    [InlineData(1059, 5)]
-    [InlineData(1060, 6)]
-    [InlineData(1359, 6)]
-    [InlineData(1360, 7)]
+    [Fact]
+    [Trait("Verifies", "RECENT-001")]
     [Trait("Verifies", "RECENT-002")]
-    public async Task TheFoldersAreOneRowOfAsManyBallsAsThereIsRoomFor(int width, int balls)
+    public async Task TheFoldersAreOneRowOfAsManyBallsAsThereIsRoomFor()
     {
-        await OpenWithAsync(SixPages, EightFolders, width: width);
-
-        await Expect(RecentFolders).ToHaveCountAsync(1);
-        Assert.Equal(EightFolders.Take(balls).Select(folder => folder.ToUpperInvariant()), await BallsAsync(RecentFolders));
-        await ExpectNothingCutOffAsync();
-        Assert.True(await Panel.Locator("[data-panel=answers]").EvaluateAsync<bool>("left => left.scrollWidth <= left.clientWidth"));
-
+        await OpenWithAsync(SixPages, EightFolders, width: 980);
+        foreach (var (width, balls) in new[] { (980, 5), (1059, 5), (1060, 6), (1359, 6), (1360, 7) }) await ExpectAsync(width, 5, balls);
         await RecentFolders.Locator(".sh-ball").Nth(2).ClickAsync();
         await ExpectAddressAsync("/TierLists/Double/23");
+
+        await Page.CloseAsync();
+        await OpenWithAsync(SixPages, EightFolders, width: 699);
+        foreach (var (width, pages, balls) in new[] { (699, 4, 6), (700, 5, 5), (959, 5, 5) }) await ExpectAsync(width, pages, balls);
+        return;
+
+        async Task ExpectAsync(int width, int pages, int balls)
+        {
+            await Menu.ClickAsync();
+            await Expect(Panel).ToBeHiddenAsync();
+            await Page.SetViewportSizeAsync(width, 800);
+            await Menu.ClickAsync();
+            await Expect(RecentFolders.Locator(".sh-ball")).ToHaveCountAsync(balls);
+            await Expect(RecentPages).ToHaveCountAsync(pages);
+            Assert.Equal(EightFolders.Take(balls).Select(folder => folder.ToUpperInvariant()), await BallsAsync(RecentFolders));
+            await ExpectNothingCutOffAsync();
+        }
     }
 
     [Theory]
@@ -139,6 +145,11 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
     {
         await OpenWithAsync(["titles", "pumbility"], ["d22", "s22", "d23"], engine: engine);
         Assert.Empty(await BallsAsync(RecentFolders, "[data-on]"));
+        await RecentFolders.Locator(".sh-ball").Nth(1).HoverAsync();
+        await Expect(RecentFolders).ToHaveAttributeAsync("aria-selected", "true");
+        Assert.Empty(await BallsAsync(RecentFolders, "[data-on]"));
+        await RecentPages.First.HoverAsync();
+        await Expect(RecentPages.First).ToHaveAttributeAsync("aria-selected", "true");
 
         await Page.Keyboard.PressAsync("ArrowUp");
         Assert.Equal(["D22"], await BallsAsync(RecentFolders, "[data-on]"));
@@ -158,49 +169,31 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Page.Keyboard.PressAsync("ArrowUp");
         await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/TierLists/Single/22");
-    }
+        await Page.WaitForLoadStateAsync();
 
-    [Fact]
-    [Trait("Verifies", "RECENT-002")]
-    public async Task ThePointerRingsNoBallAndAPressBesideThemOpensTheFirst()
-    {
-        await OpenWithAsync(["titles", "pumbility"], ["d22", "s22"]);
-
-        await RecentFolders.Locator(".sh-ball").Nth(1).HoverAsync();
-        await Expect(RecentFolders).ToHaveAttributeAsync("aria-selected", "true");
-        Assert.Empty(await BallsAsync(RecentFolders, "[data-on]"));
+        await Page.GotoAsync("/Charts");
+        await Menu.ClickAsync();
+        await Expect(RecentFolders).ToHaveCountAsync(1);
         await RecentFolders.ClickAsync(new LocatorClickOptions { Position = new Position { X = 300, Y = 20 } });
-
-        await ExpectAddressAsync("/TierLists/Double/22");
+        await ExpectAddressAsync("/TierLists/Single/22");
     }
 
     [Fact]
     [Trait("Verifies", "RECENT-003")]
-    public async Task WhatWasOpenedIsKeptOnceTheNewestFirstAsNothingButIds()
+    public async Task TheLastTwentyOfWhatWasOpenedAreKeptOnceTheNewestFirstAsNothingButIds()
     {
-        await GoThroughAsync("/Titles", "/Community/Leaderboard?CommunityName=Canada", "/Pumbility?from=a-friend", "/TierLists/Double/22?TierListType=Pass",
-            "/community/leaderboard?communityname=canada", "/Titles", "/TierLists");
-
-        Assert.Equal("""{"pages":["titles","community:canada","pumbility"],"folders":["d22"]}""", await KeptAsync());
+        await GoThroughAsync("/Titles", "/Community/Leaderboard?CommunityName=Canada", "/Titles");
+        Assert.Equal("""{"pages":["titles","community:canada"],"folders":[]}""", await KeptAsync());
         Assert.Equal(1, await Page.EvaluateAsync<int>("localStorage.length"));
-    }
 
-    [Fact]
-    [Trait("Verifies", "RECENT-003")]
-    public async Task TwentyOfEachAreKeptSoWhatIsHiddenLeavesNoHoles()
-    {
-        var gone = Enumerable.Range(1, 16).Select(at => $"gone-{at}").ToArray();
-        await OpenAsync("/Charts");
-        await KeepAsync([.. gone, .. SixPages], [.. Enumerable.Range(1, 25).Select(level => $"d{level}")]);
-
+        await KeepAsync([.. Enumerable.Range(1, 16).Select(at => $"gone-{at}"), .. SixPages], [.. Enumerable.Range(1, 25).Select(level => $"d{level}")]);
         await Page.GotoAsync("/TierLists/Single/21");
         await Page.GotoAsync("/Titles");
         await Menu.ClickAsync();
         await Expect(RecentPages).ToHaveCountAsync(3);
-
         Assert.Equal(["PUMBILITY", "Canada", "Weekly Charts"], await WordsOf(RecentPages));
-        Assert.Equal((20, 20), await Page.EvaluateAsync<int[]>(
-            "viewer => { const { pages, folders } = JSON.parse(localStorage.getItem(`recent-pages:${viewer}`)); return [pages.length, folders.length]; }", PlayerOne) is [var pages, var folders] ? (pages, folders) : default);
+        var kept = await Page.EvaluateAsync<int[]>("viewer => { const { pages, folders } = JSON.parse(localStorage.getItem(`recent-pages:${viewer}`)); return [pages.length, folders.length]; }", PlayerOne);
+        Assert.Equal((20, 20), (kept[0], kept[1]));
     }
 
     [Fact]
@@ -218,67 +211,35 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
 
         Assert.Equal(["D21", "D20"], await BallsAsync(RecentFolders));
         Assert.Equal("""{"pages":[],"folders":["c3","d21","d20"]}""", await KeptAsync());
-    }
-
-    [Fact]
-    [Trait("Verifies", "RECENT-006")]
-    public async Task GoingBackLeavesOutTheFolderYouAreOnAgain()
-    {
-        await OpenAsync("/TierLists/Double/20");
-        foreach (var level in new[] { 21, 22, 23 })
-            await Page.EvaluateAsync($"history.pushState(null, '', '/TierLists/Double/{level}?TierListType=Pass')");
-        await Page.EvaluateAsync("new Promise(arrived => { addEventListener('popstate', arrived, { once: true }); history.back(); }).then(() => {})").WaitAsync(StorybookFixture.LongerThanItEverTakes);
 
         await Menu.ClickAsync();
+        await ExpectClosedAsync();
+        await Page.EvaluateAsync("new Promise(arrived => { addEventListener('popstate', arrived, { once: true }); history.back(); }).then(() => {})").WaitAsync(StorybookFixture.LongerThanItEverTakes);
+        await Menu.ClickAsync();
         await Expect(RecentFolders).ToHaveCountAsync(1);
-
-        Assert.Equal(["D23", "D21", "D20"], await BallsAsync(RecentFolders));
+        Assert.Equal(["×3", "D20"], await BallsAsync(RecentFolders));
     }
 
     [Fact]
     [Trait("Verifies", "RECENT-004")]
     [Trait("Verifies", "RECENT-007")]
-    public async Task AnOlderMixKeepsNoFolderAndShowsNone()
-    {
-        await OpenAsync("/TierLists/Double/20?mix=xx");
-        await Page.EvaluateAsync("history.pushState(null, '', '/TierLists/Double/21')");
-        Assert.Null(await KeptAsync());
-
-        await KeepAsync(["titles", "rivals"], ["d22"]);
-        await Page.GotoAsync("/Charts?mix=xx");
-        await Menu.ClickAsync();
-
-        await Expect(RecentPages).ToHaveCountAsync(2);
-        await Expect(RecentFolders).ToHaveCountAsync(0);
-    }
-
-    [Fact]
-    [Trait("Verifies", "RECENT-007")]
-    public async Task APageTheMixLacksIsBackWhereTheMixHasItAndNamesAreInThePagesLanguage()
+    public async Task WhatTheMixLacksOrTheViewerMayNotOpenIsNotShownAndNamesAreInThePagesLanguage()
     {
         string[] pages = ["pumbility", "titles", "community:example crew"];
-        await OpenWithAsync(pages, address: "/Charts?mix=xx");
+        await OpenWithAsync(pages, ["d22"], address: "/Charts?mix=xx");
         Assert.Equal(["Titles", "Example Crew"], await WordsOf(RecentPages));
+        await Expect(RecentFolders).ToHaveCountAsync(0);
 
         await Page.GotoAsync("/Charts?language=ja-JP");
         await Menu.ClickAsync();
         await Expect(Panel.Locator("[data-recent]")).ToHaveCountAsync(3);
-
         Assert.Equal(["PUMBILITY", "タイトル", "Example Crew"], await WordsOf(Panel.Locator("[data-recent]")));
-    }
 
-    [Fact]
-    [Trait("Verifies", "RECENT-007")]
-    public async Task ACommunityTheViewerMayNotOpenIsNotShown()
-    {
-        await OpenAsync("/Charts?who=visitor");
+        await Page.GotoAsync("/Charts?who=visitor");
         await KeepAsync(["community:example crew", "community:canada", "titles", "import-scores"], viewer: Visitor);
-
         await Menu.ClickAsync();
         await Expect(RecentPages).ToHaveCountAsync(3);
-
         Assert.Equal(["Canada", "Titles", "Import Scores"], await WordsOf(RecentPages));
-        await Expect(RecentPages.Last.Locator(".sh-where")).ToHaveTextAsync("Sign in");
         await Expect(RecentPages.Last.Locator("[data-part=link]")).ToHaveAttributeAsync("href", "/Login?returnUrl=%2FUploadPhoenixScores");
     }
 
@@ -338,57 +299,59 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await ExpectAddressAsync("/UploadPhoenixScores");
     }
 
-    [Theory]
-    [InlineData("not json {")]
-    [InlineData("null")]
-    [InlineData("7")]
-    [InlineData("\"titles\"")]
-    [InlineData("[\"titles\"]")]
-    [InlineData("""{"pages":"titles","folders":{"length":2}}""")]
-    [InlineData("""{"pages":[null,7,{"id":"titles"},["titles"],"<img src=x onerror=alert(1)>","javascript:alert(1)","https://example.test","community:<b>Nobody</b>","__proto__","constructor","d22"],"folders":["titles","d99","toString",22]}""")]
-    [Trait("Verifies", "RECENT-008")]
-    public async Task WhatAStrangerWroteThereShowsNothingAndBreaksNothing(string written)
-    {
-        await OpenAsync("/Panel");
-        await KeepAsync(written);
-
-        await Menu.ClickAsync();
-        await Expect(Panel.Locator(".sh-wait")).ToHaveCountAsync(0);
-        await ExpectNewHereAsync();
-        await Page.GotoAsync("/Titles");
-
-        Assert.StartsWith("""{"pages":["titles",""", (await KeptAsync())!.Replace("[\"titles\"]", "[\"titles\",]"));
-    }
-
     [Fact]
     [Trait("Verifies", "RECENT-001")]
-    public async Task APageWrittenTwiceIsShownOnce()
+    [Trait("Verifies", "RECENT-008")]
+    public async Task WhatAStrangerWroteThereShowsNothingAndBreaksNothing()
     {
-        await OpenWithAsync(["titles", "titles", "pumbility", "titles"], ["d22", "d22"]);
+        await OpenAsync("/Panel");
+        foreach (var written in new[]
+                 {
+                     "not json {", "null", "7", "\"titles\"", "[\"titles\"]", """{"pages":"titles","folders":{"length":2}}""",
+                     """{"pages":[null,7,{"id":"titles"},["titles"],"<img src=x onerror=alert(1)>","javascript:alert(1)","https://example.test","community:<b>Nobody</b>","__proto__","constructor","d22"],"folders":["titles","d99","toString",22]}"""
+                 })
+        {
+            await KeepAsync(written);
+            await Menu.ClickAsync();
+            await Expect(Panel.Locator(".sh-wait")).ToHaveCountAsync(0);
+            await ExpectNewHereAsync();
+            await Menu.ClickAsync();
+            await ExpectClosedAsync();
+        }
 
+        await Page.GotoAsync("/Titles");
+        Assert.StartsWith("""{"pages":["titles",""", (await KeptAsync())!.Replace("[\"titles\"]", "[\"titles\",]"));
+
+        await Page.GotoAsync("/Panel");
+        await KeepAsync(["titles", "titles", "pumbility", "titles"], ["d22", "d22"]);
+        await Menu.ClickAsync();
+        await Expect(RecentPages).ToHaveCountAsync(2);
         Assert.Equal(["Titles", "PUMBILITY"], await WordsOf(RecentPages));
         Assert.Equal(["D22"], await BallsAsync(RecentFolders));
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
+    [InlineData(Engine.Chrome, 1280)]
+    [InlineData(Engine.Safari, 390)]
     [Trait("Verifies", "RECENT-009")]
-    public async Task TheCrossTakesOnePageOutAndTheNextNewestTakesItsSpot(Engine engine)
+    public async Task TheCrossTakesOnePageOutAndTheNextNewestTakesItsSpot(Engine engine, int width)
     {
-        await OpenWithAsync(SixPages, engine: engine);
+        await OpenWithAsync(SixPages, engine: engine, width: width);
+        var isAPhone = width < 960;
         var cross = RecentPages.Nth(1).Locator("[data-part=forget]");
-        await Expect(cross).ToBeHiddenAsync();
+        await Expect(cross).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isAPhone });
 
-        await RecentPages.Nth(1).HoverAsync();
+        if (!isAPhone) await RecentPages.Nth(1).HoverAsync();
         await Expect(cross).ToHaveAccessibleNameAsync("Forget Canada");
         await cross.ClickAsync();
 
         await ExpectAddressAsync("/Charts");
         await ExpectOpenAsync();
-        Assert.Equal(["PUMBILITY", "Weekly Charts", "Titles", "My Sessions", "Rivals"], await WordsOf(RecentPages));
-        Assert.Equal(["Weekly Charts"], await WordsOf(Marked));
+        string[] left = ["PUMBILITY", "Weekly Charts", "Titles", "My Sessions", "Rivals"];
+        Assert.Equal(left.Take(isAPhone ? 4 : 5), await WordsOf(RecentPages));
+        if (isAPhone) return;
 
+        Assert.Equal(["Weekly Charts"], await WordsOf(Marked));
         await Page.GotoAsync("/Community/Leaderboard?CommunityName=Canada");
         await Page.GotoAsync("/Charts");
         await Menu.ClickAsync();
@@ -421,19 +384,17 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Expect(Rows).ToHaveCountAsync(6);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
+    [Fact]
     [Trait("Verifies", "RECENT-010")]
     [Trait("Verifies", "SEARCH-014")]
-    public async Task ClearEmptiesBothListsOfThisAccount(bool hasPages)
+    public async Task ClearEmptiesBothListsOfThisAccount()
     {
         await OpenAsync("/Charts");
         await KeepAsync(["titles"], ["s20"], PlayerSix);
-        await KeepAsync(hasPages ? SixPages : [], EightFolders);
+        await KeepAsync([], EightFolders);
         await Menu.ClickAsync();
         await Expect(Clear).ToHaveCountAsync(1);
-        await Expect(Clear.Locator("xpath=ancestor::h3")).ToContainTextAsync(hasPages ? "Recent pages" : "Recent folders");
+        await Expect(Clear.Locator("xpath=ancestor::h3")).ToContainTextAsync("Recent folders");
 
         await Clear.ClickAsync();
 

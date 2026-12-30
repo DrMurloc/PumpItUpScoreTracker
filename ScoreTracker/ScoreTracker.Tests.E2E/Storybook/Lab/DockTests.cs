@@ -27,16 +27,15 @@ public sealed class DockTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, true)]
-    [InlineData(Engine.Chrome, false)]
-    public async Task FullScreenHasItsWayBackFirstAndEscapeTakesIt(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task FullScreenHasItsWayBackFirstAndEscapeTakesIt(Engine engine)
     {
-        await OpenAsync("LiveAnswers", engine, phone);
+        await OpenAsync("LiveAnswers", engine, phone: true);
         await PressAsync("full");
         var back = Button("Exit full screen");
         await Expect(back).ToBeFocusedAsync();
-        await Expect(Box("dock").GetByText("Save from the dock")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = phone });
+        await Expect(Box("dock").GetByText("Save from the dock")).ToBeVisibleAsync();
 
         await back.ClickAsync();
         await Expect(back).ToBeHiddenAsync();

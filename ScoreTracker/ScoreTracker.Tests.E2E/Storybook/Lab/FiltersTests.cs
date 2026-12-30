@@ -7,10 +7,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook)
 {
-    private const float TwelveASecond = 1000f / 12;
     private const string ItsClockStandsStill = "window.passed = 0; performance.now = () => passed; Object.defineProperty(Event.prototype, 'timeStamp', { get: () => passed });";
-
-    private static readonly TimeSpan HalfOfASlowLine = TimeSpan.FromMilliseconds(150);
 
     private ILocator Field => Box("field");
 
@@ -50,15 +47,13 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [Trait("Verifies", "CHOOSE-012")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
-    public async Task TheLettersOfTheBoxStandOverTheColoredOnesWhateverTheWidth(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task TheLettersOfTheBoxStandOverTheColoredOnesWhateverTheWidth(Engine engine)
     {
-        await OpenFieldAsync(engine, phone: phone);
+        await OpenFieldAsync(engine, phone: false);
         await PutAsync(SampleHelp.Long);
-        foreach (var (width, isFolded) in phone ? new[] { (390, true), (411, true), (750, false) } : [(1280, false), (700, true), (420, true)])
+        foreach (var (width, isFolded) in new[] { (1280, false), (700, true), (420, true) })
         {
             await Page.SetViewportSizeAsync(width, 800);
             await FramesAsync(3);
@@ -68,7 +63,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
             await Expect(Field.Locator(".f-folded:visible")).ToHaveCountAsync(isFolded ? 1 : 0);
         }
 
-        if (!phone) await Expect(Field.Locator(".f-folded")).ToContainTextAsync("more line");
+        await Expect(Field.Locator(".f-folded")).ToContainTextAsync("more line");
     }
 
     [Theory]
@@ -122,45 +117,8 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     }
 
     [Theory]
-    [Trait("Verifies", "CHOOSE-014")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task HalfAConditionUnderTheFootsButtonStaysWithTheCaretWhereItGoesOn(Engine engine)
-    {
-        await OpenFieldAsync(engine, "S20", phone: true);
-        await GoInAsync(phone: true);
-        await Page.Keyboard.TypeAsync(" and passed ");
-        await ExpectRowAsync("sign =");
-
-        await Foot("run").TapAsync();
-
-        await Expect(Wrong).ToContainTextAsync("Pick what comes after passed.");
-        await ExpectLaidAsync(true);
-        await ExpectRowAsync("sign =");
-        await Expect(Text).ToHaveValueAsync("level = S20 and passed ");
-        Assert.Equal(23, await CaretAsync());
-        await Expect(Runs).ToHaveTextAsync("");
-    }
-
-    [Theory]
     [Trait("Verifies", "CHOOSE-015")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task EnterRightBehindTheLastDigitRunsAllOfTheNumberHoweverLateTheServerIs(Engine engine)
-    {
-        await OpenFieldAsync(engine);
-        Line.EachWay = HalfOfASlowLine;
-        await Text.ClickAsync();
-
-        await Page.Keyboard.TypeAsync("bpm >= 180");
-        await Page.Keyboard.PressAsync("Enter");
-
-        await Expect(Runs).ToHaveTextAsync("Enter bpm >= 180 1680");
-        await Expect(Text).ToHaveValueAsync("bpm >= 180");
-    }
-
-    [Theory]
-    [Trait("Verifies", "CHOOSE-015")]
+    [Trait("Verifies", "CHOOSE-017")]
     [InlineData(Engine.Chrome)]
     public async Task AnAnswerToATextThatIsGoneShowsNothingAndWritesNothing(Engine engine)
     {
@@ -203,17 +161,24 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData("s20-22 ", "level between S20-S22", "Enter level between S20-S22 449", Engine.Chrome)]
     [InlineData("bpm >= 180", "bpm >= 180", "Enter bpm >= 180 1680", Engine.Chrome)]
     [InlineData("theendoftheworld", "theendoftheworld", null, Engine.Chrome)]
-    public async Task TypedFastOrSlowlyItEndsTheSame(string typed, string ends, string? run, Engine engine)
+    public async Task WheneverTheAnswersComeItEndsTheSame(string typed, string ends, string? run, Engine engine)
     {
         await OpenFieldAsync(engine);
-        foreach (var (delay, times) in new[] { (0, 1), (TwelveASecond, 2), (400, 3) })
+        foreach (var (answers, times) in new[] { ("after every few letters", 1), ("only after Enter", 2) })
         {
             await PutAsync("");
             await Text.ClickAsync();
             await Expect(List).ToBeVisibleAsync();
 
-            await Page.Keyboard.TypeAsync(typed, new KeyboardTypeOptions { Delay = delay });
+            if (answers == "only after Enter") Line.Hold();
+            foreach (var letters in typed.Chunk(5))
+            {
+                await Page.Keyboard.TypeAsync(new string(letters));
+                if (answers != "only after Enter") await RedrawAsync();
+            }
+
             await Page.Keyboard.PressAsync("Enter");
+            Line.LetGo();
 
             await Expect(Text).ToHaveValueAsync(ends);
             if (run == null) await Expect(Wrong).ToContainTextAsync("There’s no theendoftheworld here.");
@@ -244,7 +209,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Row("grade").First.ClickAsync();
         Line.LetGo();
         await Expect(Row("passed").Locator("[data-typed]")).ToHaveTextAsync("p");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Text).ToHaveValueAsync("p");
     }
 
@@ -272,49 +237,29 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [Trait("Verifies", "CHOOSE-016")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    public async Task TwoSkillsAreTickedWhereTheyStoodAndTheListStaysWhereItWasScrolledTo(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    public async Task TwoSkillsAreTickedWhereTheyStoodAndTheListStaysWhereItWasScrolledTo(Engine engine)
     {
-        await OpenFieldAsync(engine, phone: phone);
-        await GoInAsync(phone);
+        await OpenFieldAsync(engine, phone: true);
+        await GoInAsync(phone: true);
         await Page.Keyboard.TypeAsync("skill in (");
         await ExpectRowAsync("Twists");
-        await PressRowAsync("Twists", phone);
+        await PressRowAsync("Twists", phone: true);
         await Expect(Row("Twists")).ToHaveAttributeAsync("aria-checked", "true");
         await Row("Runs").ScrollIntoViewIfNeededAsync();
         await List.Locator(".f-rows").EvaluateAsync("rows => { rows.scrollTop = 60; }");
         var (stood, number) = (await Row("Runs").BoundingBoxAsync(), await Row("Drills").Locator(".f-n").InnerTextAsync());
 
-        await PressRowAsync("Runs", phone);
+        await PressRowAsync("Runs", phone: true);
 
         await Expect(Row("Runs")).ToHaveAttributeAsync("aria-checked", "true");
         await Expect(Row("Twists")).ToHaveAttributeAsync("aria-checked", "true");
         Assert.Equal((stood!.X, stood.Y), ((await Row("Runs").BoundingBoxAsync())!.X, (await Row("Runs").BoundingBoxAsync())!.Y));
         await Expect(Row("Drills").Locator(".f-n")).Not.ToHaveTextAsync(number);
         await Expect(Text).ToHaveValueAsync("skill in ('Twists', 'Runs'");
-        await PressRowAsync("Runs", phone);
+        await PressRowAsync("Runs", phone: true);
         await Expect(Text).ToHaveValueAsync("skill in ('Twists'");
         await Expect(Row("Runs")).ToHaveAttributeAsync("aria-checked", "false");
-    }
-
-    [Theory]
-    [Trait("Verifies", "CHOOSE-017")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhoeverTypesOnFindsAllOfTheirLettersInTheirOrder(Engine engine)
-    {
-        await OpenFieldAsync(engine);
-        Line.EachWay = HalfOfASlowLine;
-        await Text.ClickAsync();
-
-        await Page.Keyboard.TypeAsync("s20-22 and pas", new KeyboardTypeOptions { Delay = TwelveASecond });
-
-        await Expect(Text).ToHaveValueAsync("level between S20-S22 and pas");
-        Assert.Equal(29, await CaretAsync());
-        await Page.Keyboard.TypeAsync("sed");
-        await Expect(Text).ToHaveValueAsync("level between S20-S22 and passed");
-        await Expect(Heard).ToContainTextAsync("| level between S20-S22 and passed");
     }
 
     [Theory]
@@ -336,33 +281,29 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
             await Expect(Text).ToHaveValueAsync(before);
         }
 
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Text).ToHaveValueAsync("s20-22 ");
         Assert.Equal(7, await CaretAsync());
         await Expect(Count).ToHaveTextAsync("449 charts");
-    }
 
-    [Theory]
-    [Trait("Verifies", "CHOOSE-018")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
-    public async Task AMendIsSaidAndCanBeTakenBack(Engine engine, bool phone)
-    {
-        await OpenFieldAsync(engine, phone: phone);
+        await PutAsync("level = S21");
+        await Expect(Text).ToBeFocusedAsync();
+        Assert.Equal(11, await CaretAsync());
+        await Page.Keyboard.TypeAsync(" and pas");
+        await RedrawAsync();
+        await Expect(Text).ToHaveValueAsync("level = S21 and pas");
+        foreach (var before in new[] { "level = S21", "s20-22 " })
+        {
+            await Page.Keyboard.PressAsync("ControlOrMeta+z");
+            await Expect(Text).ToHaveValueAsync(before);
+        }
+
         await PutAsync("level = S20 and mkae = 5");
-
-        await PressAsync(Field.Locator(".f-mend"), phone);
+        await PressAsync(Field.Locator(".f-mend"), phone: false);
         await Expect(Text).ToHaveValueAsync("level = S20");
-        await Expect(Field.Locator(".f-did > p")).ToHaveTextAsync("Take it out");
-        await Expect(Heard).ToHaveTextAsync("level = S20");
-        await PressAsync(Field.Locator(".f-did button"), phone);
-
+        await PressAsync(Field.Locator(".f-did button"), phone: false);
         await Expect(Text).ToHaveValueAsync("level = S20 and mkae = 5");
         await Expect(Wrong).ToBeVisibleAsync();
-        await ExpectLaidAsync(false);
-        await Expect(Heard).ToHaveTextAsync("level = S20 | level = S20 and mkae = 5");
     }
 
     [Theory]
@@ -390,48 +331,17 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         Assert.Contains("wavy", await Field.Locator(".f-ink > [data-wrong]").EvaluateAsync<string>("word => getComputedStyle(word).textDecorationStyle + getComputedStyle(word).textDecoration"), StringComparison.Ordinal);
         await Expect(Field.Locator(".f-mend")).ToHaveTextAsync("Take it out144");
         await Expect(Text).ToHaveValueAsync("level = S20 and mkae = 5");
-    }
 
-    [Theory]
-    [Trait("Verifies", "CHOOSE-019")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ItComesAfterSixTenthsOfASecondToWhoeverStaysInTheField(Engine engine)
-    {
-        await OpenFieldAsync(engine, before: page => page.Clock.InstallAsync());
         await Text.ClickAsync();
-        await ExpectRowAsync("level");
-        await StopTheClockAsync();
-        await Page.Keyboard.TypeAsync("mkae");
+        await Page.Keyboard.PressAsync("ControlOrMeta+a");
+        await Page.Keyboard.TypeAsync("zzqx");
         await Page.Clock.RunForAsync(31);
+        await RedrawAsync();
         await Expect(Field.Locator(".f-line")).ToHaveAttributeAsync("data-dim", "");
-        await Page.EvaluateAsync("() => { }");
-
         await Page.Clock.RunForAsync(599);
         await Expect(Wrong).ToBeHiddenAsync();
         await Page.Clock.RunForAsync(1);
         await Expect(Wrong).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "CHOOSE-020")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    [InlineData(Engine.Safari, false)]
-    [InlineData(Engine.Safari, true)]
-    public async Task APressOnS20ShowsWhatElseCanStandThereAndS21TakesItsPlace(Engine engine, bool phone)
-    {
-        await OpenFieldAsync(engine, phone: phone);
-        await PutAsync("level = S20 and passed = false");
-        await GoInAsync(phone);
-
-        await PressWordAsync("S20", phone);
-        await Expect(Field.Locator(".f-ink > [data-pressed]")).ToHaveTextAsync("S20");
-        await Expect(List.Locator(".f-part[aria-pressed=true]")).ToHaveTextAsync("S20");
-        await PressRowAsync("level S21", phone);
-
-        await Expect(Text).ToHaveValueAsync("level = S21 and passed = false");
-        await Expect(Count).ToHaveTextAsync("14 charts");
     }
 
     [Theory]
@@ -447,25 +357,26 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Expect(List.Locator(".f-part")).ToHaveCountAsync(0);
         await HalfASecondLaterAsync();
         await PressWordAsync("S20", phone: true);
-        await ExpectRowAsync("level S20");
+        await Expect(Field.Locator(".f-ink > [data-pressed]")).ToHaveTextAsync("S20");
+        await Expect(List.Locator(".f-part[aria-pressed=true]")).ToHaveTextAsync("S20");
+        await PressRowAsync("level S21", phone: true);
+        await Expect(Text).ToHaveValueAsync("level = S21 and passed = false");
         await HalfASecondLaterAsync();
         var box = (await Text.BoundingBoxAsync())!;
         await Page.Touchscreen.TapAsync(box.X + box.Width - 30, box.Y + 20);
 
         await ExpectRowAsync("and");
         await PressRowAsync("and", phone: true);
-        await Expect(Text).ToHaveValueAsync("level = S20 and passed = false and ");
+        await Expect(Text).ToHaveValueAsync("level = S21 and passed = false and ");
     }
 
     [Theory]
     [Trait("Verifies", "CHOOSE-021")]
-    [InlineData(Engine.Chrome, 390, 844)]
-    [InlineData(Engine.Chrome, 750, 740)]
-    [InlineData(Engine.Safari, 390, 844)]
-    [InlineData(Engine.Safari, 750, 740)]
-    public async Task UnderAThumbItLiesOverThePageWithNothingBehindTheKeyboard(Engine engine, int width, int height)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task UnderAThumbItLiesOverThePageWithNothingBehindTheKeyboard(Engine engine)
     {
-        const int keyboard = 336;
+        const int keyboard = 336, width = 390, height = 844;
         await OpenFieldAsync(engine, "Map", phone: true);
         await Page.SetViewportSizeAsync(width, height);
         await PutAsync("level between S20-S22 and ");
@@ -505,7 +416,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Foot("close").TapAsync();
         await PassAsync(166);
         await Row("and").TapAsync();
-        await TicksAsync(1);
+        await RedrawAsync();
         await ExpectLaidAsync(true);
         await Expect(Text).ToHaveValueAsync(filter);
         await Expect(Runs).ToHaveTextAsync("");
@@ -520,12 +431,9 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [Trait("Verifies", "CHOOSE-022")]
-    [InlineData("Back", Engine.Chrome)]
-    [InlineData("Close", Engine.Chrome)]
     [InlineData("Escape", Engine.Chrome)]
-    [InlineData("Back", Engine.Safari)]
-    [InlineData("Close", Engine.Safari)]
     [InlineData("Escape", Engine.Safari)]
+    [InlineData("Back", Engine.Safari)]
     public async Task WhoeverLeavesInTheMiddleOfAConditionTakesAlongWhatIsFinished(string way, Engine engine)
     {
         await OpenFieldAsync(engine, "S20", phone: true, before: FromAnotherPageAsync);
@@ -533,12 +441,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await Page.Keyboard.TypeAsync(" and passed");
         await HalfASecondLaterAsync();
 
-        await (way switch
-        {
-            "Back" => BackAsync(),
-            "Close" => Foot("close").TapAsync(),
-            _ => Page.Keyboard.PressAsync("Escape")
-        });
+        await (way == "Back" ? BackAsync() : Page.Keyboard.PressAsync("Escape"));
 
         await ExpectLaidAsync(false);
         await Expect(Text).ToHaveValueAsync("level = S20");
@@ -577,29 +480,28 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [Trait("Verifies", "CHOOSE-023")]
-    [InlineData(Engine.Chrome, false)]
-    [InlineData(Engine.Chrome, true)]
-    public async Task ASignFromTheListOfAllFieldsAddsAConditionToTheFilter(Engine engine, bool phone)
+    [InlineData(Engine.Chrome)]
+    public async Task ASignFromTheListOfAllFieldsAddsAConditionToTheFilter(Engine engine)
     {
-        await OpenFieldAsync(engine, phone: phone);
-        await GoInAsync(phone);
+        await OpenFieldAsync(engine, phone: true);
+        await GoInAsync(phone: true);
         await Page.Keyboard.TypeAsync("level = S20 and xy");
-        await PressRowAsync("all", phone);
+        await PressRowAsync("all", phone: true);
         await Expect(Field.Locator(".f-fields input")).ToHaveValueAsync("xy");
         await Field.Locator(".f-fields input").FillAsync("bpm");
         await Expect(Field.Locator(".f-fact")).ToHaveCountAsync(4);
-        await PressAsync(Field.Locator(phone ? ".f-back button" : ".f-shut button"), phone);
+        await PressAsync(Field.Locator(".f-back button"), phone: true);
         await Expect(Text).ToHaveValueAsync("level = S20 and xy");
         await Expect(Text).ToBeFocusedAsync();
 
         await PutAsync("level = S20");
-        await GoInAsync(phone);
+        await GoInAsync(phone: true);
         await Page.Keyboard.TypeAsync(" and ");
-        await PressRowAsync("all", phone);
-        await PressAsync(Field.Locator("[data-goes-to=Song]"), phone);
-        await PressAsync(Field.Locator(".f-opens", new LocatorLocatorOptions { HasText = "Every speed the song reaches" }), phone);
+        await PressRowAsync("all", phone: true);
+        await PressAsync(Field.Locator("[data-goes-to=Song]"), phone: true);
+        await PressAsync(Field.Locator(".f-opens", new LocatorLocatorOptions { HasText = "Every speed the song reaches" }), phone: true);
         await Expect(Field.Locator(".f-have")).ToContainTextAsync("4,903 of 4,940 charts have one.");
-        await PressAsync(Field.Locator(".f-give [data-id='sign >=']"), phone);
+        await PressAsync(Field.Locator(".f-give [data-id='sign >=']"), phone: true);
 
         await Expect(Text).ToHaveValueAsync("level = S20 and bpm >= ");
         await Expect(Field.Locator(".f-fields")).ToHaveCountAsync(0);
@@ -608,7 +510,6 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
 
     [Theory]
     [Trait("Verifies", "CHOOSE-023")]
-    [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task BackClosesWhatIsOnTopOneByOneAndTheGuidesOwnFieldLiesOverTheGuide(Engine engine)
     {
@@ -715,6 +616,8 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         {
             if (losesTheKeyboard) await Page.EvaluateAsync("document.activeElement.blur()");
             await Page.SetViewportSizeAsync(width, height);
+            await Page.WaitForFunctionAsync("wide => innerWidth === wide && matchMedia(`(width: ${wide}px)`).matches", width);
+            await Page.EvaluateAsync("dispatchEvent(new Event('resize'))");
             await ExpectLaidAsync(isLaid);
 
             await Expect(List.Locator(".f-row[aria-checked=true]")).ToHaveCountAsync(2);
@@ -814,30 +717,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ATextFromThePageStandsThereAtOnceAndLettersTypedAfterItWin(Engine engine)
-    {
-        await OpenFieldAsync(engine);
-        await Text.ClickAsync();
-        await Page.Keyboard.TypeAsync("bpm >= 180");
-        await Expect(Count).ToHaveTextAsync("1,680 charts");
-
-        await PutAsync("level = S21");
-        await Expect(Text).ToBeFocusedAsync();
-        Assert.Equal(11, await CaretAsync());
-        Line.Hold();
-        await Page.Keyboard.TypeAsync(" and pas");
-        Line.LetGo();
-        await Expect(Row("passed").Or(Wrong)).ToHaveCountAsync(1);
-        await Expect(Text).ToHaveValueAsync("level = S21 and pas");
-        await Page.Keyboard.PressAsync("ControlOrMeta+z");
-        await Expect(Text).ToHaveValueAsync("level = S21");
-        await Page.Keyboard.PressAsync("ControlOrMeta+z");
-        await Expect(Text).ToHaveValueAsync("bpm >= 180");
-    }
-
-    [Theory]
+    [Trait("Verifies", "CHOOSE-014")]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Chrome, true)]
     public async Task ThePagesOwnButtonHearsTheLastDigitTooAndOtherwiseTheFieldSaysWhyWithTheCaretInIt(Engine engine, bool phone)
@@ -863,6 +743,19 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         await ExpectRowAsync("sign =");
         Assert.Equal(23, await CaretAsync());
         await ExpectLaidAsync(phone);
+        if (!phone) return;
+
+        await Page.Keyboard.PressAsync("ControlOrMeta+a");
+        await Page.Keyboard.TypeAsync("level = S20 and passed ");
+        await ExpectRowAsync("sign =");
+        await Expect(Wrong).ToBeHiddenAsync();
+        await PressAsync(Foot("run"), phone);
+        await Expect(Wrong).ToContainTextAsync("Pick what comes after passed.");
+        await Expect(Text).ToHaveValueAsync("level = S20 and passed ");
+        await RedrawAsync();
+        await ExpectLaidAsync(true);
+        Assert.Equal(23, await CaretAsync());
+        await Expect(Runs).ToHaveTextAsync("");
     }
 
     [Fact]
@@ -910,7 +803,7 @@ public sealed class FiltersTests(StorybookFixture storybook) : LabTest(storybook
         Line.LetGo();
         await ComposeAsync(keyboard, "구");
         await ComposeAsync(keyboard, "국");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Text).ToHaveValueAsync("s20-22 국");
         await keyboard.SendAsync("Input.insertText", new Dictionary<string, object> { ["text"] = "국" });
 

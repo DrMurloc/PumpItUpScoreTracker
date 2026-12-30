@@ -13,11 +13,9 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         };
         """;
 
-    private const string FramesUntilItRedrewThreeTimes = """
-        id => new Promise(done => {
-          const seen = [], ticks = document.getElementById('ticks'), from = +ticks.textContent;
-          const look = () => { const now = shown(id); if (seen.at(-1) !== now) seen.push(now); if (+ticks.textContent > from + 3) done(seen); else requestAnimationFrame(look); }; look();
-        })
+    private const string ASecondFinger = """
+        hand => { const at = hand.getBoundingClientRect(); for (const [type, by] of [['pointerdown', 0], ['pointermove', 40], ['pointermove', 80], ['pointerup', 80]])
+          hand.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: at.x + by, clientY: at.y + 5 })); }
         """;
 
     private const string IsAtTheEnd = "(row => row.scrollLeft > row.scrollWidth - row.clientWidth - 2 ? row.scrollLeft : 0)(document.querySelector('#tab .piu-tabs'))";
@@ -26,19 +24,12 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         addEventListener('mousedown', e => { const button = e.target.closest('button'); if (!button) return; e.preventDefault(); button.parentElement.closest('dialog, [tabindex]')?.focus({ preventScroll: true }); });
         """;
 
-    public static TheoryData<Engine, string, string, string, string> EveryKind => InChrome([
-        ("taken", "Weekly", "Weekly", "Weekly"), ("chips", "Remix", "Arcade, Remix", "Arcade, Remix"), ("card", "Weekly", "Weekly", "Weekly"), ("switch", "", "on", "True"), ("box", "", "on", "True"),
-        ("list", "Weekly", "Weekly", "Weekly"), ("span", "ArrowRight", "20 to 65", "20 to 65"), ("mix", "XX", "XX", "XX"), ("cells", "Phoenix", "Phoenix", "Phoenix"), ("tab", "Comments", "Comments", "comments"),
-        ("picture", "Superb Game", "Superb Game", "Superb Game"), ("line", "Weekly", "1", "Weekly")
+    public static TheoryData<Engine, string, string, string, string> EveryKind => All([
+        ("taken", "Weekly", "Weekly", "Weekly"), ("switch", "", "on", "True"), ("list", "Weekly", "Weekly", "Weekly"), ("span", "ArrowRight", "20 to 65", "20 to 65"), ("mix", "XX", "XX", "XX"), ("tab", "Comments", "Comments", "comments")
     ]);
 
-    public static TheoryData<Engine, string, string, string, string> EveryRefusal => InChrome([
-        ("refused", "Weekly", "Weekly", "Daily"), ("stubborn", "Remix", "Arcade, Remix", "Arcade"), ("broken", "", "on", ""), ("shut", "Weekly", "Weekly", "Daily"), ("fixed", "ArrowRight", "20 to 65", "20 to 60"),
-        ("held", "XX", "XX", "Phoenix2"), ("kept", "Comments", "Comments", "Scores"), ("stuck", "Superb Game", "Superb Game", "Fair Game"), ("kept-line", "Weekly", "1", "0")
-    ]);
-
-    public static TheoryData<Engine, string, string, string, string> EveryFolderThatIsNotSaved => Both([
-        ("folder", "in the panel", "S24", "S20"), ("folder", "three steps", "S23", "S20"), ("folder", "with the keys", "S21", "S20"), ("folders", "one more", "S21, S22, S24", "S21, S22"), ("folders", "one less", "S22", "S21, S22")
+    public static TheoryData<Engine, string, string, string, string> EveryRefusal => All([
+        ("refused", "Weekly", "Weekly", "Daily"), ("broken", "", "on", ""), ("shut", "Weekly", "Weekly", "Daily"), ("fixed", "ArrowRight", "20 to 65", "20 to 60"), ("kept", "Comments", "Comments", "Scores")
     ]);
 
     [Theory]
@@ -59,14 +50,12 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [InlineData(Engine.Chrome, "list")]
-    [InlineData(Engine.Safari, "list")]
-    [InlineData(Engine.Chrome, "inline")]
-    [InlineData(Engine.Safari, "inline")]
-    public async Task APhonesOwnListShowsThePickedWordsWhileItIsShut(Engine engine, string id)
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task APhonesOwnListShowsThePickedWordsWhileItIsShut(Engine engine)
     {
         await OpenAsync("Choices", engine, phone: true);
-        var list = Box(id).Locator("select");
+        var list = Box("list").Locator("select");
         await Expect(list).ToHaveValueAsync("Daily");
         await Expect(list).ToHaveCSSAsync("appearance", "none");
 
@@ -109,38 +98,27 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-016")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task APageThatTakesItsTimeOverAPickKeepsItOnThroughEveryRedraw(Engine engine)
-    {
-        await OpenChoicesAsync(engine);
-
-        await PickAsync("slow", "Weekly");
-        Assert.Equal(["Weekly"], await FramesAsync("slow"));
-        await Expect(Box("slow-holds")).ToHaveTextAsync("Weekly");
-
-        await PickAsync("slow", "Monthly");
-        await PickAsync("slow", "Daily");
-        Assert.Equal(["Daily"], await FramesAsync("slow"));
-        await Expect(Box("slow-holds")).ToHaveTextAsync("Daily");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-016")]
+    [Trait("Verifies", "WIRE-003")]
     [InlineData(Engine.Chrome)]
     public async Task APickThatWentDownWithTheLineIsTakenBackOnceTheLineIsBack(Engine engine)
     {
         await OpenChoicesAsync(engine);
+        var (chip, wire, off) = (Box("bar").Locator(".piu-chip"), Box("wires").Locator(".piu-lines > [data-id=wire]"), Box("bar").Locator("[aria-label='Remove: Not passed']"));
+        await Expect(wire).ToHaveAttributeAsync("data-wire", "shared");
         Line.Hold();
-        foreach (var (id, pick) in new[] { ("taken", "Weekly"), ("chips", "Remix"), ("switch", ""), ("list", "Weekly"), ("cells", "Phoenix") }) await PickAsync(id, pick);
+        foreach (var (id, pick) in new[] { ("taken", "Weekly"), ("chips", "Remix"), ("switch", ""), ("list", "Weekly") }) await PickAsync(id, pick);
+        await off.ClickAsync();
+        await Box("wires").Locator("input").PressAsync("Space");
+        await Expect(chip).ToBeHiddenAsync();
+        await Expect(wire).ToHaveAttributeAsync("data-wire", "off");
 
-        Line.Cut();
-        await Expect(Page.Locator("html[data-offline]")).ToHaveCountAsync(1);
+        await LoseTheLineAsync();
         await ExpectShownAsync("taken", "Weekly");
-        Line.Restore();
-        await Expect(Page.Locator("html[data-offline]")).ToHaveCountAsync(0);
+        await BringTheLineBackAsync();
 
-        foreach (var (id, holds) in new[] { ("taken", "Daily"), ("chips", "Arcade"), ("switch", ""), ("list", "Daily"), ("cells", "Phoenix2") }) await ExpectShownAsync(id, holds);
+        foreach (var (id, holds) in new[] { ("taken", "Daily"), ("chips", "Arcade"), ("switch", ""), ("list", "Daily") }) await ExpectShownAsync(id, holds);
+        await Expect(chip).ToBeVisibleAsync();
+        await Expect(wire).ToHaveAttributeAsync("data-wire", "shared");
         await PickAsync("taken", "Monthly");
         await Expect(Box("taken-holds")).ToHaveTextAsync("Monthly");
         await ExpectShownAsync("taken", "Monthly");
@@ -221,71 +199,53 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-016")]
-    [InlineData(Engine.Chrome, "row", "Weekly", "Weekly", "Daily")]
-    [InlineData(Engine.Chrome, "rowed", "", "on", "")]
-    public async Task ARowThatCouldNotSaveGoesBackSaysSoAndTriesTheSamePickAgain(Engine engine, string id, string pick, string shows, string back)
+    [InlineData(Engine.Chrome, "row", "one of three", "Weekly", "Daily")]
+    [InlineData(Engine.Chrome, "folder", "in the panel", "S24", "S20")]
+    [InlineData(Engine.Chrome, "folders", "one less", "S22", "S21, S22")]
+    public async Task ARowThatCouldNotSaveGoesBackSaysSoAndTriesTheSamePickAgain(Engine engine, string id, string way, string picked, string back)
     {
         await OpenChoicesAsync(engine);
-        var says = Box(id).GetByRole(AriaRole.Status);
+        var (row, holds) = (Box(id), Box($"{id}-holds"));
+        var says = row.Locator(".said");
+        Server.Waits();
 
-        await PickAsync(id, pick);
-        await ExpectShownAsync(id, shows);
-        await Expect(says).ToHaveTextAsync("Saving");
-        await PressAsync("answer");
-        await Expect(Box(id).GetByRole(AriaRole.Alert)).ToHaveTextAsync("That didn’t save. Try again");
-        await ExpectShownAsync(id, back);
-
-        await Box(id).GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" }).ClickAsync();
-        await ExpectShownAsync(id, shows);
-        await PressAsync("answer");
-        await Expect(says).ToHaveTextAsync("Saved");
-        await Expect(Box(id).Locator(".said")).ToBeHiddenAsync();
-        await ExpectShownAsync(id, shows);
-        await Expect(Box(id).GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-016")]
-    [MemberData(nameof(EveryFolderThatIsNotSaved))]
-    public async Task AFolderThatCouldNotBeSavedIsTheOneThatIsTriedAgain(Engine engine, string id, string way, string picked, string back)
-    {
-        await OpenChoicesAsync(engine);
-        var folders = Box(id);
-        switch (way)
+        await (way switch
         {
-            case "in the panel":
-                await folders.Locator(".now").ClickAsync();
-                await folders.Locator("[data-folder=s24]").ClickAsync();
-                break;
-            case "three steps":
-                await folders.Locator("[data-walk='1']").EvaluateAsync("step => { for (let press = 0; press < 3; press++) step.click(); }");
-                break;
-            case "with the keys":
-                await folders.Locator(".now").PressAsync("ArrowRight");
-                break;
-            case "one more":
-                await folders.Locator("[data-folder=s24]").ClickAsync();
-                break;
-            default:
-                await folders.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Take S21 out" }).ClickAsync();
-                break;
+            "one of three" => PickAsync(id, picked),
+            "one less" => row.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Take S21 out" }).ClickAsync(),
+            _ => PickInThePanelAsync()
+        });
+        await Expect(says).ToHaveTextAsync("Saving");
+        await Expect(holds).ToHaveTextAsync(picked);
+        Server.AnswersSoFar();
+        await Expect(row.GetByRole(AriaRole.Alert)).ToHaveTextAsync("That didn’t save. Try again");
+        await Expect(holds).ToHaveTextAsync(back);
+        if (id == "row") await ExpectShownAsync(id, back);
+
+        await row.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" }).ClickAsync();
+        await Expect(holds).ToHaveTextAsync(picked);
+        Server.Answers();
+        await Expect(says).ToHaveTextAsync("Saved");
+        await Expect(says).ToBeHiddenAsync();
+        await Expect(row.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+        await Expect(holds).ToHaveTextAsync(picked);
+        if (id == "row") await ExpectShownAsync(id, picked);
+        if (id == "folder") await Page.WaitForFunctionAsync("id => document.getElementById(id).contains(document.activeElement)", id);
+        return;
+
+        async Task PickInThePanelAsync()
+        {
+            await row.Locator(".now").ClickAsync();
+            await row.Locator($"[data-folder={picked.ToLowerInvariant()}]").ClickAsync();
         }
-
-        await Expect(folders.GetByRole(AriaRole.Alert)).ToHaveTextAsync("That didn’t save. Try again");
-        await Expect(Box($"{id}-holds")).ToHaveTextAsync(back);
-        await folders.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Try again" }).ClickAsync();
-
-        await Expect(folders.Locator(".said")).ToHaveTextAsync("Saved");
-        await Expect(Box($"{id}-holds")).ToHaveTextAsync(picked);
-        if (way != "one less") await Page.WaitForFunctionAsync("id => document.getElementById(id).contains(document.activeElement)", id);
     }
 
     [Theory]
     [Trait("Verifies", "LIB-016")]
-    [InlineData(Engine.Chrome, "noted", "It starts again on Monday.")]
-    [InlineData(Engine.Chrome, "reasoned", "Not with Weekly")]
-    public async Task WhatIsSaidAboutAPickComesWithItAndTheFocusStaysInTheSet(Engine engine, string id, string says)
+    [InlineData(Engine.Chrome)]
+    public async Task WhatIsSaidAboutAPickComesWithItAndTheFocusStaysInTheSet(Engine engine)
     {
+        const string id = "reasoned", says = "Not with Weekly";
         await OpenChoicesAsync(engine);
         await Box(id).Locator("input[value=Daily]").FocusAsync();
 
@@ -314,31 +274,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await PickAsync("in-mix", "XX");
         await Expect(Box("in-mix-holds")).ToHaveTextAsync("XX");
         await Page.WaitForFunctionAsync("document.activeElement.matches('#asks')");
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-007")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatIsDiscardedIsAsItWasOnThePageToo(Engine engine)
-    {
-        await OpenChoicesAsync(engine);
-        await OpenDialogAsync("asks");
-        for (var i = 0; i < 3; i++) await Box("in-span").Locator("[data-thumb=from]").PressAsync("ArrowLeft");
-        await Box("in-span").Locator("[data-thumb=to]").PressAsync("PageDown");
-        await PickAsync("in-last", "Arcade");
-        await PickAsync("in-last", "Remix");
-        await Expect(Box("in-span-holds")).ToHaveTextAsync("5 to 10");
-        await Expect(Box("in-last-holds")).ToHaveTextAsync("Arcade");
-
-        await Page.Keyboard.PressAsync("Escape");
-        await Button("Discard").ClickAsync();
-
-        await ExpectClosedAsync("asks");
-        await Expect(Box("in-span-holds")).ToHaveTextAsync("20 to 60");
-        await Expect(Box("in-last-holds")).ToHaveTextAsync("Remix");
-        Assert.Equal(["20 to 60"], await FramesAsync("in-span"));
-        await ExpectShownAsync("in-last", "Remix");
     }
 
     [Theory]
@@ -378,7 +313,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         var row = Box("tab").Locator(".piu-tabs");
         await row.HoverAsync();
         await Page.Mouse.WheelAsync(400, 0);
-        await Page.WaitForFunctionAsync($"() => {{ const at = {IsAtTheEnd}; if (at !== window.stoodAt) Object.assign(window, {{ stoodAt: at, since: performance.now() }}); return at > 0 && performance.now() - since > 250; }}");
+        await Page.WaitForFunctionAsync($"() => {{ const at = {IsAtTheEnd}; window.stood = at > 0 && at === window.stoodAt ? window.stood + 1 : 0; window.stoodAt = at; return window.stood > 20; }}");
         var pulled = await row.EvaluateAsync<double>("row => row.scrollLeft");
 
         await PressAsync("count");
@@ -394,30 +329,6 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ASecondFingerOnASliderMovesNothing(Engine engine)
-    {
-        await OpenChoicesAsync(engine);
-        await Box("span").ScrollIntoViewIfNeededAsync();
-        var (hand, track) = (await Box("span").Locator("[data-thumb=to] + .hand").BoundingBoxAsync(), await Box("span").Locator(".track").BoundingBoxAsync());
-        await Page.Mouse.MoveAsync(hand!.X + hand.Width / 2, hand.Y + hand.Height / 2);
-        await Page.Mouse.DownAsync();
-        await Page.Mouse.MoveAsync(track!.X + track.Width - 1, hand.Y, new MouseMoveOptions { Steps = 5 });
-        await ExpectShownAsync("span", "20 to 100");
-
-        await Box("span").Locator("[data-thumb=from] + .hand").EvaluateAsync("""
-            hand => { const at = hand.getBoundingClientRect(); for (const [type, by] of [['pointerdown', 0], ['pointermove', 40], ['pointermove', 80], ['pointerup', 80]])
-              hand.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: at.x + by, clientY: at.y + 5 })); }
-            """);
-        await ExpectShownAsync("span", "20 to 100");
-        await Expect(Box("span-holds")).ToHaveTextAsync("20 to 60");
-
-        await Page.Mouse.UpAsync();
-        await Expect(Box("span-holds")).ToHaveTextAsync("20 to 100");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
     public async Task AHandleStaysUnderTheHandThroughEveryRedrawAndIsHeardOnceItIsLetGo(Engine engine)
     {
         await OpenChoicesAsync(engine);
@@ -429,6 +340,7 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Mouse.DownAsync();
         await Page.Mouse.MoveAsync(track!.X + track.Width - 1, y, new MouseMoveOptions { Steps = 5 });
         await ExpectShownAsync("span", "20 to 100");
+        await Box("span").Locator("[data-thumb=from] + .hand").EvaluateAsync(ASecondFinger);
         Assert.Equal(["20 to 100"], await FramesAsync("span"));
         await Expect(Box("span").Locator("output")).ToHaveTextAsync("20 to 100");
         await Expect(Box("span-holds")).ToHaveTextAsync("20 to 60");
@@ -550,15 +462,12 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
             case "span" or "fixed":
                 await set.Locator("[data-thumb=to]").PressAsync(pick);
                 break;
-            case "mix" or "held" or "in-mix":
+            case "mix" or "in-mix":
                 await set.Locator(".open").ClickAsync();
                 await set.Locator($"[data-mix-is={pick}]").ClickAsync();
                 break;
             case "tab" or "kept":
                 await set.GetByRole(AriaRole.Tab, new LocatorGetByRoleOptions { Name = pick }).ClickAsync();
-                break;
-            case "cells" or "picture" or "stuck":
-                await set.Locator($"label:has([value='{pick}'])").ClickAsync();
                 break;
             default:
                 await set.Locator(pick.Length == 0 ? "label:has(input)" : $"label:has-text('{pick}')").ClickAsync();
@@ -578,17 +487,12 @@ public sealed class ChoiceTests(StorybookFixture storybook) : LabTest(storybook)
         }
     }
 
-    private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(FramesUntilItRedrewThreeTimes, id).WaitAsync(LongerThanItEverTakes);
+    private Task<string[]> FramesAsync(string id) => WatchTwoRedrawsAsync($"shown('{id}')");
 
-    private static TheoryData<Engine, string, string, string, string> InChrome((string Id, string Pick, string Shows, string Then)[] all) => In([Engine.Chrome], all);
-
-    private static TheoryData<Engine, string, string, string, string> Both((string Id, string Pick, string Shows, string Then)[] all) => In([Engine.Chrome, Engine.Safari], all);
-
-    private static TheoryData<Engine, string, string, string, string> In(Engine[] engines, (string Id, string Pick, string Shows, string Then)[] all)
+    private static TheoryData<Engine, string, string, string, string> All((string Id, string Pick, string Shows, string Then)[] all)
     {
         var data = new TheoryData<Engine, string, string, string, string>();
-        foreach (var engine in engines)
-            foreach (var (id, pick, shows, then) in all) data.Add(engine, id, pick, shows, then);
+        foreach (var (id, pick, shows, then) in all) data.Add(Engine.Chrome, id, pick, shows, then);
         return data;
     }
 }

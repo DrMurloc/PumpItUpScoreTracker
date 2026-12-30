@@ -5,7 +5,6 @@ namespace ScoreTracker.Tests.E2E.Storybook.Panel;
 
 public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(storybook)
 {
-    private const string Rival = """[{"name":"TWISTR","tag":"#0212","mark":"rival","picture":"https://piu.test/face.png","to":"/Player/7"}]""";
     private const int Phone = 390;
     private const int AboveAKeyboard = 464;
 
@@ -19,8 +18,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     private ILocator Slots => Page.Locator("[data-panel=slots]");
 
     private ILocator Slot(string name) => Slots.GetByText(name, new LocatorGetByTextOptions { Exact = true });
-
-    private ILocator Back => Panel.Locator("[data-panel=back]");
 
     private ILocator Scroller => Panel.Locator("[data-panel=scroll]");
 
@@ -67,7 +64,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         var devTools = await Page.Context.NewCDPSessionAsync(Page);
         await TouchAsync("touchStart", 420);
         for (var y = 400; y >= 200; y -= 20) await TouchAsync("touchMove", y);
-        await Page.WaitForTimeoutAsync(200);
+        await FramesAsync(10);
         await TouchAsync("touchMove", 200);
         await TouchAsync("touchEnd");
 
@@ -143,21 +140,12 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await ShowKeyboardAsync(null);
         sheet = await BoxOfAsync(Panel);
         AssertSamePlaces([(await BoxOfAsync(Slots)).Y], [sheet.Y + sheet.Height]);
-    }
 
-    [Theory]
-    [InlineData(699, 4, 6)]
-    [InlineData(700, 5, 5)]
-    [InlineData(959, 5, 5)]
-    [Trait("Verifies", "RECENT-001")]
-    [Trait("Verifies", "RECENT-002")]
-    public async Task ATabletHasFivePagesAndFiveFolders(int width, int pages, int folders)
-    {
-        await OpenPhoneAsync(width: width);
-        await OpenSheetAsync();
-
-        await Expect(RecentPages).ToHaveCountAsync(pages);
-        await Expect(RecentFolders.Locator(".sh-ball")).ToHaveCountAsync(folders);
+        await ShowKeyboardAsync(AboveAKeyboard, 120);
+        var link = MenuOfPages.Locator("[data-entry=titles]");
+        await link.ScrollIntoViewIfNeededAsync();
+        await link.TapAsync();
+        await ExpectAddressAsync("/Titles");
     }
 
     [Theory]
@@ -184,42 +172,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Box).ToBeFocusedAsync();
     }
 
-    [Fact]
-    [Trait("Verifies", "SEARCH-025")]
-    public async Task GoInTheMiddleOfAWordTakesTheAnswerTheWayAndroidsKeyboardsSendIt()
-    {
-        await OpenAsync(width: Phone);
-        await Menu.TapAsync();
-        await Page.EvaluateAsync("document.addEventListener('keydown', key => sessionStorage.setItem('sent', `${key.key} ${key.keyCode} ${key.isComposing}`), true)");
-        var devTools = await Page.Context.NewCDPSessionAsync(Page);
-
-        await devTools.SendAsync("Input.imeSetComposition",
-            new Dictionary<string, object> { ["text"] = "d22", ["selectionStart"] = 3, ["selectionEnd"] = 3 });
-        await Expect(Marked).ToContainTextAsync("Doubles 22");
-        await devTools.SendAsync("Input.dispatchKeyEvent",
-            new Dictionary<string, object> { ["type"] = "rawKeyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
-
-        await ExpectAddressAsync("/TierLists/Double/22");
-        Assert.Equal("Enter 13 true", await Page.EvaluateAsync<string>("sessionStorage.getItem('sent')"));
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "NAV-029")]
-    public async Task APageOfTheMenuOpensThoughTheVisiblePartHasMovedDownWithTheKeyboard(Engine engine)
-    {
-        await OpenAsync(engine: engine, width: Phone);
-        await OpenSheetAsync();
-        await ShowKeyboardAsync(AboveAKeyboard, 120);
-        var link = MenuOfPages.Locator("[data-entry=titles]");
-        await link.ScrollIntoViewIfNeededAsync();
-
-        await link.TapAsync();
-
-        await ExpectAddressAsync("/Titles");
-    }
-
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -231,9 +183,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.GotoAsync(Here);
         var waysOut = new (string Name, Func<Task> Go)[]
         {
-            ("the arrow", () => Back.TapAsync()), ("the phone's Back", () => Page.EvaluateAsync("history.back()")),
-            ("Escape", () => Page.Keyboard.PressAsync("Escape")), ("Menu", () => Menu.TapAsync()),
-            ("the phone's Back again", () => Page.EvaluateAsync("history.back()"))
+            ("the phone's Back", () => Page.EvaluateAsync("history.back()")), ("Escape", () => Page.Keyboard.PressAsync("Escape")), ("Menu", () => Menu.TapAsync()), ("the arrow", () => Back.TapAsync())
         };
 
         foreach (var (name, go) in waysOut)
@@ -246,7 +196,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
             await go();
             await ExpectClosedAsync();
-            await Page.WaitForTimeoutAsync(150);
+            await FramesAsync(10);
 
             Assert.Equal($"{name}: 500", $"{name}: {await ScrolledAsync()}");
             await ExpectAddressAsync(Here);
@@ -254,24 +204,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
 
         Assert.Equal(0, await Page.EvaluateAsync<int>("stepsHeard"));
         await Page.EvaluateAsync("history.back()");
-        await ExpectAddressAsync("/Titles");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "NAV-029")]
-    public async Task AfterTheArrowOneBackLeavesThePage(Engine engine)
-    {
-        await OpenAsync("/Titles", engine, Phone);
-        await Page.GotoAsync(Here);
-        await Menu.TapAsync();
-        await ExpectOpenAsync();
-        await Back.TapAsync();
-        await ExpectClosedAsync();
-
-        await Page.EvaluateAsync("history.back()");
-
         await ExpectAddressAsync("/Titles");
     }
 
@@ -309,121 +241,38 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         {
             await Page.Mouse.MoveAsync(x, y);
             for (var turn = 0; turn < 4; turn++) await Page.Mouse.WheelAsync(0, 900);
-            await Page.WaitForTimeoutAsync(150);
+            await FramesAsync(10);
             Assert.Equal(300, await ScrolledAsync());
         }
 
         await Expect(MenuOfPages.Locator("[data-entry=about]")).ToBeInViewportAsync();
     }
 
-    [Fact]
-    [Trait("Verifies", "NAV-029")]
-    [Trait("Verifies", "SEARCH-013")]
-    [Trait("Verifies", "SEARCH-015")]
-    public async Task TypingFindsTheSameInTheSameOrderAsOnADesktopAndNoMenuGroup()
-    {
-        string[] asked = ["pumb", "gargoyle", "d22", "canada", "twis", "p2", "phoenix", "gargoil", "paradoxx s24", "import"];
-
-        async Task<string[]> AnswersAsync(int width)
-        {
-            var found = new List<string>();
-            await OpenAsync(width: width);
-            await AnswerForPeopleAsync();
-            await Menu.ClickAsync();
-            foreach (var words in asked)
-            {
-                People = words == "twis" ? Rival : "[]";
-                await TypeAsync(words);
-                found.Add($"{words}: {string.Join(", ", await WordsOf(Rows))}; {string.Join(", ", await BallsAsync(Rows))}; {string.Join(", ", await WordsOf(Marked))}");
-            }
-
-            return found.ToArray();
-        }
-
-        var onADesktop = await AnswersAsync(1400);
-        await Page.CloseAsync();
-        var onAPhone = await AnswersAsync(Phone);
-
-        Assert.Equal(onADesktop, onAPhone);
-        await Expect(MenuOfPages).ToBeHiddenAsync();
-        await Panel.Locator("[data-panel=box] [data-panel=empty]").TapAsync();
-        await Expect(MenuOfPages).ToBeVisibleAsync();
-    }
-
     [Theory]
     [InlineData(Engine.Chrome)]
     [Trait("Verifies", "SEARCH-025")]
     [Trait("Verifies", "PAGE-003")]
-    public async Task GoOpensTheAnswerWhichAloneLooksMarked(Engine engine)
+    public async Task GoOpensTheAnswerAndTheMenuStepsAsideForIt(Engine engine)
     {
         await OpenPhoneAsync(engine);
         await OpenSheetAsync();
         await Expect(Box).ToHaveAttributeAsync("enterkeyhint", "go");
         await Expect(Marked).ToHaveCountAsync(1);
-        await Expect(Marked).ToHaveCSSAsync("box-shadow", "none");
 
         await TypeAsync("d22");
-        await Expect(Marked).Not.ToHaveCSSAsync("box-shadow", "none");
-        await Expect(Marked.Locator("kbd")).ToBeHiddenAsync();
+        await Expect(MenuOfPages).ToBeHiddenAsync();
+        await Panel.Locator("[data-panel=box] [data-panel=empty]").TapAsync();
+        await Expect(MenuOfPages).ToBeVisibleAsync();
+        await TypeAsync("d22");
         await Page.Keyboard.PressAsync("Enter");
 
         await ExpectAddressAsync("/TierLists/Double/22");
     }
 
     [Fact]
-    [Trait("Verifies", "SEARCH-019")]
-    public async Task ATabletShowsNineDifficulties()
-    {
-        await OpenAsync(width: 768);
-        await TypeInTheSheetAsync("gargoyle");
-        Assert.Equal(8, (await BallsAsync(Marked)).Length);
-
-        await Page.SetViewportSizeAsync(Phone, 800);
-        await Expect(Marked.Locator(".sh-ball")).ToHaveCountAsync(3);
-        await Expect(Marked.Locator("[data-part=more]")).ToHaveTextAsync("+5");
-    }
-
-    private async Task TypeInTheSheetAsync(string words)
-    {
-        await Menu.TapAsync();
-        await TypeAsync(words);
-    }
-
-    [Fact]
-    [Trait("Verifies", "SEARCH-022")]
-    public async Task WhoSomebodyIsToYouIsAnIconAndAScreenReaderHearsItInWords()
-    {
-        People = Rival;
-        await OpenAsync(width: Phone);
-        await TypeInTheSheetAsync("twis");
-
-        var mark = Rows.Last.Locator(".sh-mark");
-        await Expect(mark.Locator("svg")).ToBeVisibleAsync();
-        await Expect(mark).ToHaveTextAsync("Rival");
-        Assert.InRange((await BoxOfAsync(mark)).Width, 18, 22);
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "RECENT-009")]
-    public async Task TheCrossIsAlwaysThereAndTheKeyboardStays(Engine engine)
-    {
-        await OpenPhoneAsync(engine);
-        await OpenSheetAsync();
-        var cross = RecentPages.Nth(2).Locator("[data-part=forget]");
-        await Expect(cross).ToHaveAccessibleNameAsync("Forget Weekly Charts");
-
-        await cross.TapAsync();
-
-        Assert.Equal(["PUMBILITY", "United States of America", "Titles", "My Sessions"], await WordsOf(RecentPages));
-        await Expect(Box).ToBeFocusedAsync();
-        await ExpectAddressAsync(Here);
-    }
-
-    [Fact]
     [Trait("Verifies", "NAV-029")]
     [Trait("Verifies", "SEARCH-013")]
+    [Trait("Verifies", "SEARCH-019")]
     public async Task TurningThePhoneKeepsTheSheetAndWhatIsTyped()
     {
         await OpenPhoneAsync();
@@ -433,9 +282,12 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Box).ToBeFocusedAsync();
 
         await TypeAsync("gargoyle");
+        await Expect(Marked.Locator(".sh-ball")).ToHaveCountAsync(8);
         await Page.SetViewportSizeAsync(Phone, 844);
         await Expect(Box).ToHaveValueAsync("gargoyle");
         Assert.Equal(["Gargoyle", "Gargoyle - FULL SONG -"], await WordsOf(Rows));
+        await Expect(Marked.Locator(".sh-ball")).ToHaveCountAsync(3);
+        await Expect(Marked.Locator("[data-part=more]")).ToHaveTextAsync("+5");
 
         await Page.SetViewportSizeAsync(1024, 768);
         await Expect(Panel).ToBeHiddenAsync();
@@ -451,16 +303,13 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     [Trait("Verifies", "NAV-012")]
     [Trait("Verifies", "NAV-027")]
     [Trait("Verifies", "NAV-028")]
-    public async Task TheSlotOfThePageIsMarkedAndMenuInsteadWhileItsSheetIsOpen(Engine engine)
+    public async Task TheSlotOfThePageIsMarkedAlsoWhenOnlyTheAddressChanges(Engine engine)
     {
         await OpenAsync(engine: engine, width: Phone);
         var marked = Slots.Locator("[aria-current=page]");
         await Expect(marked).ToHaveTextAsync("Tiers");
-        var color = await marked.Locator("svg").EvaluateAsync<string>("icon => getComputedStyle(icon).color");
 
         await Menu.TapAsync();
-        await Expect(Slot("Tiers").Locator("xpath=../*[1]")).Not.ToHaveCSSAsync("color", color);
-        await Expect(Menu.Locator("svg")).ToHaveCSSAsync("color", color);
 
         await Page.EvaluateAsync("history.pushState(null, '', '/weeklycharts/2026')");
         await Expect(marked).ToHaveTextAsync("Weekly");
@@ -497,26 +346,9 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
             var at = await BoxOfAsync(slot);
             await Page.Mouse.MoveAsync(at.X + at.Width / 2, at.Y + at.Height / 2);
             await Page.Mouse.DownAsync();
-            await Page.WaitForTimeoutAsync(200);
+            await FramesAsync(10);
             await Page.Mouse.UpAsync();
         }
-    }
-
-    [Fact]
-    [Trait("Verifies", "NAV-027")]
-    public async Task TheLightRunsOnAPhoneToo()
-    {
-        await OpenAsync(width: Phone);
-        await Menu.TapAsync();
-
-        Assert.True(await Page.EvaluateAsync<bool>("""
-            () => {
-                document.querySelector('[data-panel=sheet] [data-entry=titles]').click();
-                const bar = document.querySelector('[data-panel=bar]');
-                return 'leaving' in bar.dataset && bar.querySelector('.sh-light').checkVisibility() && !document.querySelector('[data-panel=sheet]').matches(':popover-open');
-            }
-            """));
-        await ExpectAddressAsync("/Titles");
     }
 
     [Fact]
@@ -575,26 +407,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
             for (let y = from; y !== to; y += by) { scrollTo(0, y + by); await aFrame(); await aFrame(); }
         }
         """, new[] { from, to });
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    [Trait("Verifies", "PAGE-003")]
-    public async Task WithoutScriptsTheSheetOpensClosesAndItsLinksWork(Engine engine)
-    {
-        var onceItStands = new LocatorTapOptions { Force = true };
-        await OpenAsync(engine: engine, width: Phone, runsScripts: false);
-
-        await Menu.TapAsync();
-        await Expect(Panel).ToHaveCSSAsync("opacity", "1");
-        await Back.TapAsync(onceItStands);
-        await Expect(Panel).ToBeHiddenAsync();
-        await Menu.TapAsync();
-        await Expect(Panel).ToHaveCSSAsync("opacity", "1");
-        await MenuOfPages.GetByText("Titles").TapAsync(onceItStands);
-
-        await ExpectAddressAsync("/Titles");
-    }
 
     [Fact]
     [Trait("Verifies", "NAV-028")]

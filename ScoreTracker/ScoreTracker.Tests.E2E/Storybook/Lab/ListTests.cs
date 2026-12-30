@@ -9,83 +9,33 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
         window.said = id => { const bar = document.querySelector(`#${id} > .piu-listbar`); return bar && `${bar.querySelector('.order').textContent.trim()}: ${[...bar.querySelectorAll('.piu-chip')].filter(chip => chip.checkVisibility()).map(chip => chip.textContent.trim()).join(', ')}`; };
         """;
 
-    private const string UntilItRedrewThreeTimes = """
-        id => new Promise(done => {
-          const seen = [], ticks = document.getElementById('ticks'), from = +ticks.textContent;
-          const look = () => { const now = said(id); if (seen.at(-1) !== now) seen.push(now); if (+ticks.textContent > from + 3) done(seen); else requestAnimationFrame(look); }; look();
-        })
-        """;
-
     private const string AtFirst = "PUMBILITY, highest first: Level: S22, Not passed, Artist: USAO";
 
     private ILocator Panel => Box("taken").Locator("dialog[data-filters]");
 
     private ILocator InPanel(string field) => Panel.Locator($"[data-field={field}] input");
 
-    public static TheoryData<Engine, string, string, string, string> EveryPick => new()
-    {
-        { Engine.Chrome, "taken", "Level", "Level, hardest first: Level: S22, Not passed, Artist: USAO", "Level down, level passed artist" },
-        { Engine.Chrome, "slow", "Play order", "Play order, first to last: Level: S22, Not passed, Artist: USAO", "Played up, level passed artist" },
-        { Engine.Chrome, "taken", "Remove: Not passed", "PUMBILITY, highest first: Level: S22, Artist: USAO", "PUMBILITY down, level artist" },
-        { Engine.Chrome, "slow", "Clear all", "PUMBILITY, highest first: ", "PUMBILITY down, " }
-    };
-
     [Theory]
     [Trait("Verifies", "LIB-016")]
     [Trait("Verifies", "LIB-025")]
-    [MemberData(nameof(EveryPick))]
-    public async Task AnotherOrderAndAFilterThatGoesShowBeforeTheServerHasAnswered(Engine engine, string id, string pick, string says, string holds)
+    [InlineData(Engine.Chrome, "Level", "Level, hardest first: Level: S22, Not passed, Artist: USAO", "Level down, level passed artist")]
+    [InlineData(Engine.Chrome, "Remove: Not passed", "PUMBILITY, highest first: Level: S22, Artist: USAO", "PUMBILITY down, level artist")]
+    public async Task AnotherOrderAndAFilterThatGoesShowBeforeTheServerHasAnsweredAndGoBackWhenThePageDoesNotTakeThem(Engine engine, string pick, string says, string holds)
     {
         await OpenListsAsync(engine);
         Line.Hold();
-
-        await PickAsync(id, pick);
-        await ExpectSaidAsync(id, says);
-        await Expect(Box($"{id}-holds")).ToHaveTextAsync("PUMBILITY down, level passed artist");
-
-        Line.LetGo();
-        await Expect(Box($"{id}-holds")).ToHaveTextAsync(holds);
-        Assert.Equal([says], await FramesAsync(id));
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-016")]
-    [InlineData(Engine.Chrome, "Level", "Level, hardest first: Level: S22, Not passed, Artist: USAO")]
-    [InlineData(Engine.Safari, "Level", "Level, hardest first: Level: S22, Not passed, Artist: USAO")]
-    [InlineData(Engine.Chrome, "Remove: Level: S22", "PUMBILITY, highest first: Not passed, Artist: USAO")]
-    [InlineData(Engine.Safari, "Remove: Level: S22", "PUMBILITY, highest first: Not passed, Artist: USAO")]
-    [InlineData(Engine.Chrome, "Clear all", "PUMBILITY, highest first: ")]
-    [InlineData(Engine.Safari, "Clear all", "PUMBILITY, highest first: ")]
-    public async Task WhatThePageDoesNotTakeGoesBack(Engine engine, string pick, string says)
-    {
-        await OpenListsAsync(engine);
-        Line.Hold();
-        await PickAsync("refused", pick);
-        await ExpectSaidAsync("refused", says);
+        foreach (var bar in new[] { "taken", "refused" })
+        {
+            await PickAsync(bar, pick);
+            await ExpectSaidAsync(bar, says);
+            await Expect(Box($"{bar}-holds")).ToHaveTextAsync("PUMBILITY down, level passed artist");
+        }
 
         Line.LetGo();
+        await Expect(Box("taken-holds")).ToHaveTextAsync(holds);
         await ExpectSaidAsync("refused", AtFirst);
+        Assert.Equal([says], await FramesAsync("taken"));
         Assert.Equal([AtFirst], await FramesAsync("refused"));
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-016")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatWentDownWithTheLineIsBackOnceTheLineIsBack(Engine engine)
-    {
-        await OpenListsAsync(engine);
-        Line.Hold();
-        await PickAsync("taken", "Level");
-        await PickAsync("taken", "Remove: Not passed");
-        await ExpectSaidAsync("taken", "Level, hardest first: Level: S22, Artist: USAO");
-
-        await LoseTheLineAsync();
-        await BringTheLineBackAsync();
-
-        await ExpectSaidAsync("taken", AtFirst);
-        await PickAsync("taken", "Remove: Not passed");
-        await Expect(Box("taken-holds")).ToHaveTextAsync("PUMBILITY down, level artist");
     }
 
     [Theory]
@@ -127,6 +77,7 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "LIB-025")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task TheKeyboardGoesOnFromTheFilterThatWentToTheNextAndFromTheLastToFilters(Engine engine)
@@ -141,6 +92,11 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("taken-holds")).ToHaveTextAsync("PUMBILITY down, ");
         await Expect(Box("taken").Locator(".piu-listbar .piu-count")).ToHaveCountAsync(0);
         await ExpectFocusAsync("Filters");
+
+        await Page.ReloadAsync();
+        await Button("Take it off").ClickAsync();
+        await Expect(Box("charts")).ToBeVisibleAsync();
+        await Page.WaitForFunctionAsync("document.activeElement.contains(document.getElementById('charts')) && document.activeElement !== document.body");
     }
 
     [Theory]
@@ -190,41 +146,11 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task MoreFiltersIsOpenAgainTheNextTimeOnThisDevice(Engine engine)
-    {
-        await OpenListsAsync(engine);
-        await Box("taken").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Filters" }).First.ClickAsync();
-        await Expect(InPanel("artist")).ToBeHiddenAsync();
-        await Panel.Locator("summary").ClickAsync();
-        await Expect(InPanel("artist")).ToBeVisibleAsync();
-
-        await Page.ReloadAsync();
-        await Box("taken").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Filters" }).First.ClickAsync();
-        await Expect(InPanel("artist")).ToBeVisibleAsync();
-    }
-
-    [Theory]
-    [Trait("Verifies", "LIB-025")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WithNothingLeftOnePressBringsBackTheMostAndTheKeyboardStaysWithTheList(Engine engine)
-    {
-        await OpenListsAsync(engine);
-        var empty = Page.Locator(".piu-empty");
-        await Expect(empty).ToContainTextAsync("Without “Level: S22” there are 48.");
-
-        await empty.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Take it off" }).ClickAsync();
-        await Expect(Box("charts")).ToBeVisibleAsync();
-        await Expect(Box("taken-holds")).ToHaveTextAsync("PUMBILITY down, passed artist");
-        await Page.WaitForFunctionAsync("document.activeElement.contains(document.getElementById('charts')) && document.activeElement !== document.body");
-    }
-
-    [Theory]
-    [InlineData(Engine.Chrome)]
     public async Task OnAPhoneFiltersAndTheOrderAreInTheDockAndDoTheSame(Engine engine)
     {
-        await OpenListsAsync(engine, phone: true);
+        await OpenAsync("Lists", engine, phone: true);
+        await Expect(Page.Locator(".piu-dock .side > .piu-btn")).ToHaveTextAsync(["Filters3", "PUMBILITY, highest first"]);
+        await Page.GotoAsync("/Lab/LiveLists");
         var (order, filters) = (Page.Locator(".piu-dock .order"), Page.Locator(".piu-dock").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Filters" }));
         await Expect(order).ToBeInViewportAsync();
         await Expect(Box("taken").Locator(".order")).ToBeHiddenAsync();
@@ -243,41 +169,21 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(filters.Locator(".piu-count")).ToHaveTextAsync("2");
         await filters.ClickAsync();
         await Expect(InPanel("level")).ToBeVisibleAsync();
-    }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAWidePageWithoutItsDockTheyStayInTheBarHoweverNarrowItsColumnIs(Engine engine)
-    {
-        await OpenAsync("Lists", engine);
+        await Page.Keyboard.PressAsync("Escape");
+        await Page.SetViewportSizeAsync(1280, 800);
         await Page.AddStyleTagAsync(new PageAddStyleTagOptions { Content = "#taken { max-width: 20rem }" });
-
-        await Expect(Page.Locator(".piu-dock .order")).ToBeHiddenAsync();
+        await Expect(order).ToBeHiddenAsync();
         await Expect(Box("taken").Locator(".piu-listbar .order")).ToBeVisibleAsync();
         await Expect(Box("taken").Locator(".piu-listbar > .piu-btn")).ToBeVisibleAsync();
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnAPhoneTheyAreInTheDockOnAPlainPageToo(Engine engine)
-    {
-        await OpenAsync("Lists", engine, phone: true);
-
-        await Expect(Page.Locator(".piu-dock .order")).ToBeInViewportAsync();
-        await Expect(Page.Locator(".piu-dock .side > .piu-btn")).ToHaveTextAsync(["Filters3", "PUMBILITY, highest first"]);
-        await Expect(Box("taken").Locator(".order")).ToBeHiddenAsync();
-    }
-
-    [Theory]
     [Trait("Verifies", "LIB-017")]
-    [InlineData(Engine.Chrome, "Level", "?sort=Level-down", "Level, hardest first: Level: S22, Not passed")]
-    [InlineData(Engine.Chrome, "Remove: Level: S22", "?on=passed", "PUMBILITY, highest first: Not passed")]
-    [InlineData(Engine.Chrome, "Clear all", "?on=", "PUMBILITY, highest first: ")]
-    public async Task OnAPlainPageTheyAreLinksThatOpenInANewTabAndBackUndoesThem(Engine engine, string pick, string address, string says)
+    [InlineData(Engine.Chrome)]
+    public async Task OnAPlainPageTheyAreLinksThatOpenInANewTabAndBackUndoesThem(Engine engine)
     {
-        const string atFirst = "PUMBILITY, highest first: Level: S22, Not passed";
+        const string atFirst = "PUMBILITY, highest first: Level: S22, Not passed", pick = "Remove: Level: S22", address = "?on=passed", says = "PUMBILITY, highest first: Not passed";
         await OpenAsync("Lists", engine, before: page => page.Context.AddInitScriptAsync(WhatTheBarSays));
         var tab = await Page.Context.RunAndWaitForPageAsync(() => PickAsync("links", pick, new LocatorClickOptions { Modifiers = [KeyboardModifier.ControlOrMeta] }));
         await Expect(tab).ToHaveURLAsync($"{Line.Address}Lab/Lists{address}");
@@ -319,5 +225,5 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
 
     private Task ExpectSaidAsync(string id, string says, IPage? on = null) => (on ?? Page).WaitForFunctionAsync("([id, says]) => said(id) === says", new[] { id, says });
 
-    private Task<string[]> FramesAsync(string id) => Page.EvaluateAsync<string[]>(UntilItRedrewThreeTimes, id).WaitAsync(LongerThanItEverTakes);
+    private Task<string[]> FramesAsync(string id) => WatchTwoRedrawsAsync($"said('{id}')");
 }

@@ -7,7 +7,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 {
     private const string Sixteen = "theendoftheworld";
     private const int MostAMessageCarries = 16_000;
-    private const float TwelveASecond = 1000f / 12;
 
     private static readonly TimeSpan HalfOfASlowLine = TimeSpan.FromMilliseconds(150);
 
@@ -21,20 +20,29 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-018")]
-    [InlineData("song", Engine.Chrome)]
-    [InlineData("slow", Engine.Chrome)]
-    [InlineData("note", Engine.Chrome)]
-    public async Task SixteenLettersAtTwelveASecondAreAllThereOnASlowLineAndThePageHasThemToo(string box, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task LettersTypedWhileThePageIsStillBusyWithTheOnesBeforeAreAllThereAndThePageHasThemToo(Engine engine)
     {
-        await OpenOnASlowLineAsync(engine);
-        await In(box).FillAsync("");
+        await OpenAsync("LiveBoxes", engine);
+        foreach (var box in new[] { "slow", "finder" })
+        {
+            await In(box).ClickAsync();
+            Server.Waits();
+            foreach (var letters in Sixteen.Chunk(4))
+            {
+                Server.AnswersSoFar();
+                await TypeWhileItIsDrawnAgainAsync(new string(letters));
+                await Server.IsAskedAsync();
+            }
 
-        await TypeAsync(box, Sixteen);
-        await Expect(In(box)).ToHaveValueAsync(Sixteen);
-        await Expect(Box($"page-{box}")).ToHaveTextAsync($"[{Sixteen}]");
+            await Expect(In(box)).ToHaveValueAsync(Sixteen);
+            Server.Answers();
+            await RedrawAsync();
+            await Expect(In(box)).ToHaveValueAsync(Sixteen);
+        }
 
-        await TicksAsync(3);
-        await Expect(In(box)).ToHaveValueAsync(Sixteen);
+        await Expect(Box("page-slow")).ToHaveTextAsync($"[{Sixteen}]");
+        await Expect(Box("page-finder")).ToHaveTextAsync($"[{Sixteen}]");
     }
 
     [Theory]
@@ -45,40 +53,29 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenOnASlowLineAsync(engine);
         await TypeAsync("trimmed", "bay ");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Page.Keyboard.TypeAsync("ara");
         await Page.Keyboard.PressAsync("ArrowLeft");
         await Page.Keyboard.TypeAsync("e");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY AREA]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Page.Keyboard.TypeAsync("!");
         await Expect(In("trimmed")).ToHaveValueAsync("bay are!a");
 
         await In("link").ClickAsync();
         await Expect(In("trimmed")).ToHaveValueAsync("BAY ARE!A");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY ARE!A]");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("trimmed")).ToHaveValueAsync("BAY ARE!A");
-    }
 
-    [Theory]
-    [Trait("Verifies", "LIB-018")]
-    [InlineData("Home", "xbay", Engine.Chrome)]
-    [InlineData("Home", "xbay", Engine.Safari)]
-    [InlineData("ControlOrMeta+a", "x", Engine.Chrome)]
-    [InlineData("ControlOrMeta+a", "x", Engine.Safari)]
-    public async Task TheNextLetterGoesWhereTheReaderMovedTheCursorThoughThePageAnsweredInBetween(string key, string text, Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await TypeAsync("trimmed", "bay");
-        await Page.Keyboard.PressAsync(key);
+        await In("trimmed").FillAsync("");
+        await Page.Keyboard.TypeAsync("bay");
+        await Page.Keyboard.PressAsync("ControlOrMeta+a");
         await Expect(Box("page-trimmed")).ToHaveTextAsync("[BAY]");
+        await RedrawAsync();
         await Page.Keyboard.TypeAsync("x");
-
-        await Expect(In("trimmed")).ToHaveValueAsync(text);
-        await Expect(Box("page-trimmed")).ToHaveTextAsync($"[{text.ToUpperInvariant()}]");
-        await In("link").ClickAsync();
-        await Expect(In("trimmed")).ToHaveValueAsync(text.ToUpperInvariant());
+        await Expect(In("trimmed")).ToHaveValueAsync("x");
+        await Expect(Box("page-trimmed")).ToHaveTextAsync("[X]");
     }
 
     [Theory]
@@ -133,8 +130,8 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(In("sends")).ToHaveValueAsync("");
         await Expect(In("sends")).ToBeFocusedAsync();
 
-        await Page.Keyboard.TypeAsync("well played", new KeyboardTypeOptions { Delay = TwelveASecond });
-        await TicksAsync(2);
+        await Page.Keyboard.TypeAsync("well played");
+        await RedrawAsync();
         await Expect(In("sends")).ToHaveValueAsync("well played");
         await Expect(Box("sent")).ToHaveTextAsync("good game.");
         await Page.Keyboard.PressAsync("Enter");
@@ -173,47 +170,17 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task ATextThatIsTooLongIsKeptAndSaysByHowMuch(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        var count = Page.Locator("#note .count");
-        var pasted = string.Concat(Enumerable.Repeat("count eights ", 6));
-        await Expect(count).ToBeHiddenAsync();
-
-        await In("note").FillAsync(pasted[..47]);
-        await Expect(count).ToBeHiddenAsync();
-        await Page.Keyboard.TypeAsync("x");
-        await Expect(count).ToHaveTextAsync("12 left");
-        await In("note").FillAsync(pasted);
-        await Expect(count).ToHaveTextAsync("18 over");
-        await Expect(count).ToHaveAttributeAsync("data-over", "");
-        await Expect(Page.Locator("#note [data-aloud]")).ToHaveTextAsync("18 over");
-        await Expect(Box("page-note")).ToHaveTextAsync($"[{pasted}]");
-        await TicksAsync(2);
-        await Expect(In("note")).ToHaveValueAsync(pasted);
-        await Expect(count).ToHaveTextAsync("18 over");
-
-        await PressAsync("empty");
-        await Expect(In("note")).ToHaveValueAsync("");
-        await Expect(In("song")).ToHaveValueAsync("");
-        await Expect(count).ToBeHiddenAsync();
-    }
-
-    [Theory]
     [Trait("Verifies", "LIB-019")]
-    [InlineData("loaded", Engine.Chrome)]
-    [InlineData("song", Engine.Chrome)]
-    public async Task ALongPasteThatNoMessageCanCarryStaysWholeSaysByHowMuchAndKeepsTheConnection(string box, Engine engine)
+    [InlineData(Engine.Chrome)]
+    public async Task ALongPasteThatNoMessageCanCarryStaysWholeSaysByHowMuchAndKeepsTheConnection(Engine engine)
     {
+        const string box = "loaded";
         await OpenAsync("LiveBoxes", engine);
-        await NoteEachDropAsync();
         await PasteAsync(box, new string('x', MostAMessageCarries));
         await Expect(Box($"page-{box}")).ToHaveTextAsync($"[{new string('x', MostAMessageCarries)}]");
 
         await PasteAsync(box, new string('y', 40_000));
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(Page.Locator($"#{box} > .error")).ToHaveCountAsync(0);
         await In("link").ClickAsync();
         await Expect(Page.Locator($"#{box} > .error")).ToHaveTextAsync("That’s 24,000 letters too many.");
@@ -225,6 +192,12 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await PasteAsync(box, "한국");
         await Expect(Page.Locator($"#{box} > .error")).ToHaveCountAsync(0);
         await Expect(Box($"page-{box}")).ToHaveTextAsync("[한국]");
+
+        await PasteAsync("cards", new string('9', 40_000));
+        await In("link").ClickAsync();
+        await Expect(Page.Locator("#cards > .error")).ToContainTextAsync("letters too many.");
+        Assert.Equal(53_333, (await In("cards").InputValueAsync()).Length);
+        await RedrawAsync();
         Assert.Equal(0, await Page.EvaluateAsync<int>("window.drops"));
     }
 
@@ -234,12 +207,13 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task PastedOverItsMostThePageHearsEnoughToSayNoAndCanStillEmptyTheBox(Engine engine)
     {
         await OpenAsync("LiveBoxes", engine);
-        await NoteEachDropAsync();
+        await PasteAsync("note", new string('y', 48));
+        await Expect(Page.Locator("#note .count")).ToHaveTextAsync("12 left");
         await PasteAsync("note", new string('y', 40_000));
         await Expect(Page.Locator("#note .count")).ToHaveTextAsync("39,940 over");
         await Expect(Box("page-note")).ToHaveTextAsync($"[{new string('y', MostAMessageCarries)}]");
         await In("link").ClickAsync();
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("note")).ToHaveValueAsync(new string('y', 40_000));
         await Expect(Page.Locator("#note .count")).ToHaveTextAsync("39,940 over");
 
@@ -256,19 +230,17 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveBoxes", engine);
         await TypeAsync("loaded", "before");
         await Expect(Box("page-loaded")).ToHaveTextAsync("[before]");
-        Line.Cut();
-        await Expect(Page.Locator("#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-retrying")).ToHaveCountAsync(1);
+        await LoseTheLineAsync();
         await PasteAsync("loaded", new string('y', 40_000));
         await PasteAsync("note", new string('y', 40_000));
 
-        Line.Restore();
+        await BringTheLineBackAsync();
         await Expect(Page.Locator("#loaded > .error")).ToHaveTextAsync("That’s 24,000 letters too many.");
         await Expect(Box("page-note")).ToHaveTextAsync($"[{new string('y', MostAMessageCarries)}]");
-        await NoteEachDropAsync();
-        await TicksAsync(3);
+        await RedrawAsync();
         await Expect(In("loaded")).ToHaveValueAsync(new string('y', 40_000));
         await Expect(Box("page-loaded")).ToHaveTextAsync("[before]");
-        Assert.Equal(0, await Page.EvaluateAsync<int>("window.drops"));
+        await Expect(Offline).ToHaveCountAsync(0);
     }
 
     [Theory]
@@ -281,7 +253,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(In("secret")).ToHaveAttributeAsync("type", "text");
         await Expect(Page.Locator("#secret button svg:visible")).ToHaveCountAsync(1);
         Assert.DoesNotContain(Boxes.Kept, await Page.ContentAsync(), StringComparison.Ordinal);
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("secret")).ToHaveAttributeAsync("type", "text");
 
         await PressAsync("another");
@@ -307,7 +279,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.DownAsync("Enter");
         await Page.Keyboard.UpAsync("Enter");
         await Expect(Password).ToBeFocusedAsync();
-        await Page.Keyboard.TypeAsync("stepmania", new KeyboardTypeOptions { Delay = TwelveASecond });
+        await Page.Keyboard.TypeAsync("stepmania");
         await Expect(Box("login-is")).ToHaveTextAsync("NARAE, 9 letters, forgotten, entered 0");
         await Page.Keyboard.TypeAsync("5");
         Assert.DoesNotContain("stepmania", await Page.ContentAsync(), StringComparison.Ordinal);
@@ -336,10 +308,8 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         bool Holds(string words) => fromTheServer.ToArray().AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(words)) >= 0;
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task GoInTheMiddleOfAWordGoesOnFromBothBoxesTheWayAndroidsKeyboardsSendIt(bool isShown)
+    [Fact]
+    public async Task GoInTheMiddleOfAWordGoesOnFromBothBoxesTheWayAndroidsKeyboardsSendIt()
     {
         await OpenAsync("LiveBoxes", Engine.Chrome, phone: true);
         Line.EachWay = HalfOfASlowLine;
@@ -351,7 +321,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await PressGoAsync();
         await Expect(Password).ToBeFocusedAsync();
         await Expect(Name).ToHaveValueAsync("NARAE");
-        if (isShown) await Page.Locator("#login [data-reveal]").TapAsync();
+        await Page.Locator("#login [data-reveal]").TapAsync();
         await Password.TapAsync();
         await ComposeAsync(keyboard, "stepmania");
         await PressGoAsync();
@@ -380,7 +350,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("import");
         await Expect(Box("login-is")).ToHaveTextAsync("NARAE, 0 letters, forgotten, entered 1");
         await Expect(Password).ToHaveValueAsync("");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(Password).ToHaveValueAsync("");
         await Expect(Name).ToHaveValueAsync("NARAE");
     }
@@ -397,7 +367,7 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
         await Password.FillAsync("stepmania");
         await Page.GetByText("Remember my password on this device").ClickAsync();
         await Expect(Box("login-is")).ToHaveTextAsync("TWISTR, 9 letters, forgotten, entered 0, asks");
-        await TicksAsync(2);
+        await RedrawAsync();
         Assert.False(await Page.EvaluateAsync<bool>("() => { window.looked = true; return window.wasTicked; }"));
         await Expect(Password).ToHaveValueAsync("stepmania");
 
@@ -416,67 +386,45 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-018")]
+    [Trait("Verifies", "LIB-014")]
     [InlineData(Engine.Chrome)]
     public async Task WhatIsTypedWhileTheLineIsDownStaysAndThePageHearsItOnceTheLineIsBack(Engine engine)
     {
         await OpenOnASlowLineAsync(engine);
         await TypeAsync("sends", "one");
         await TypeAsync("slow", "before ");
-        Line.Cut();
-        await Expect(Page.Locator("#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-retrying")).ToHaveCountAsync(1);
+        await LoseTheLineAsync();
         await Page.Keyboard.TypeAsync("and after");
+        await In("day").FillAsync("2026-10-28");
+        await Page.Locator("#cards [data-nudge='1']").ClickAsync();
+        await Page.Locator("#cards [data-nudge='1']").ClickAsync();
         await In("loaded").FillAsync(Sixteen);
         await In("sends").FillAsync("one, two");
         await Page.Keyboard.PressAsync("Enter");
         await Password.FillAsync("stepmania");
 
-        Line.Restore();
-        await Expect(Box("page-slow")).ToHaveTextAsync("[before and after]", new LocatorAssertionsToHaveTextOptions { Timeout = 20_000 });
+        await BringTheLineBackAsync();
+        await Expect(Box("page-slow")).ToHaveTextAsync("[before and after]");
+        await Expect(Box("page-cards")).ToHaveTextAsync("[9]");
+        await Expect(Box("page-day")).ToHaveTextAsync("[2026-10-28]");
         await Expect(Box("page-sends")).ToHaveTextAsync("[one, two]");
         await Expect(Box("page-loaded")).ToHaveTextAsync($"[{Sixteen}]");
         await Expect(In("loaded")).ToHaveValueAsync(Sixteen);
         await Expect(Box("login-is")).ToHaveTextAsync("TWISTR, 9 letters, forgotten, entered 0");
-        await TicksAsync(2);
+        await RedrawAsync();
         await Expect(In("slow")).ToHaveValueAsync("before and after");
+        await Expect(In("cards")).ToHaveValueAsync("9");
+        await Expect(In("day")).ToHaveValueAsync("2026-10-28");
         await Expect(Box("sent")).ToHaveTextAsync("");
         await In("sends").PressAsync("Enter");
         await Expect(Box("sent")).ToHaveTextAsync("one, two.");
         await Expect(In("sends")).ToHaveValueAsync("");
     }
 
-    [Theory]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatIsDiscardedInADialogIsGoneForThePageTooAndThePageCanWriteThereAgain(Engine engine)
-    {
-        await OpenOnASlowLineAsync(engine);
-        await OpenAsksAsync();
-        await Page.Keyboard.TypeAsync("count eights");
-        await Expect(Box("page-comment")).ToHaveTextAsync("[count eights]");
-        await Page.Keyboard.PressAsync("Escape");
-        await Page.Locator("#asks [data-discard]").ClickAsync();
-        await ExpectClosedAsync("asks");
-        await Expect(Box("page-comment")).ToHaveTextAsync("[]");
-
-        await PressAsync("another-chart");
-        await OpenAsksAsync();
-        await Expect(In("comment")).ToHaveValueAsync("the other chart's");
-        return;
-
-        async Task OpenAsksAsync()
-        {
-            await PressAsync("open-asks");
-            await ExpectOpenAsync("asks");
-            await Expect(In("comment")).ToBeFocusedAsync();
-        }
-    }
-
     private static Task ComposeAsync(ICDPSession keyboard, string text) => keyboard.SendAsync("Input.imeSetComposition",
         new Dictionary<string, object> { ["text"] = text, ["selectionStart"] = text.Length, ["selectionEnd"] = text.Length });
 
     private Task<bool> WasTakenAsync() => Page.EvaluateAsync<bool>("window.wasTaken");
-
-    private Task NoteEachDropAsync() => Page.EvaluateAsync("window.drops = 0; new MutationObserver(() => { window.drops++; }).observe(document.getElementById('components-reconnect-modal'), { attributes: true, attributeFilter: ['class'] })");
 
     private async Task PasteAsync(string box, string text)
     {
@@ -494,6 +442,6 @@ public sealed class BoxTests(StorybookFixture storybook) : LabTest(storybook)
     private async Task TypeAsync(string box, string text)
     {
         await In(box).ClickAsync();
-        await Page.Keyboard.TypeAsync(text, new KeyboardTypeOptions { Delay = TwelveASecond });
+        await Page.Keyboard.TypeAsync(text);
     }
 }

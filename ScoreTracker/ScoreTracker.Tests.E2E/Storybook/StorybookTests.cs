@@ -21,30 +21,21 @@ public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<S
 
     [Fact]
     [Trait("Verifies", "STORY-005")]
-    public async Task SearchOpensWithASlashAndFindsAPageByAnotherWord()
+    public async Task SearchOpensWithASlashPutsATitleThatStartsSoFirstAndFindsAPageByAnotherWord()
     {
         var page = await storybook.OpenAsync("/Components");
-
-        await page.Keyboard.PressAsync("/");
-        await page.Keyboard.TypeAsync("tooltip");
-        await Expect(page.Locator("#find-list [aria-selected=true] b")).ToHaveTextAsync("Help tip");
-        await page.Keyboard.PressAsync("Enter");
-
-        await Expect(page).ToHaveURLAsync($"{storybook.Http.BaseAddress}Components/HelpTip");
-    }
-
-    [Fact]
-    [Trait("Verifies", "STORY-005")]
-    public async Task ATitleThatStartsWithWhatWasTypedComesFirstAndASlashInABoxIsASlash()
-    {
-        var page = await storybook.OpenAsync("/Components/TextLink");
 
         await page.Keyboard.PressAsync("/");
         await page.Keyboard.TypeAsync("ico");
         await Expect(page.Locator("#find-list a").First).ToContainTextAsync("Icon");
         await page.Keyboard.TypeAsync("/n");
-
         await Expect(page.Locator("#find-box")).ToHaveValueAsync("ico/n");
+
+        await page.Locator("#find-box").FillAsync("tooltip");
+        await Expect(page.Locator("#find-list [aria-selected=true] b")).ToHaveTextAsync("Help tip");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page).ToHaveURLAsync($"{storybook.Http.BaseAddress}Components/HelpTip");
     }
 
     [Theory]
