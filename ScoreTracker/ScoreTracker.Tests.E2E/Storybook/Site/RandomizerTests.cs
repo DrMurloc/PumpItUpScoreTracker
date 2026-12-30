@@ -237,7 +237,7 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         async Task OpenTheWindowAsync()
         {
             await InTheMenuAsync("How cards are dealt");
-            await ExpectStepAsync();
+            await Expect(Windows.Locator(".head .piu-h2")).ToBeFocusedAsync();
         }
 
         async Task CloseItAsync(Func<Task> how)
