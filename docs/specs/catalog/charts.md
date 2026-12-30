@@ -466,7 +466,7 @@ purged (see PURGE-004); Your Data offers no way to delete them alone.
 | Surface | Toggles |
 |---|---|
 | a `/Charts` card's heart and bookmark | Favorites and To Do |
-| the chart details dialog's bookmark, on the pages that show it (see DETAILS-006) | To Do |
+| the buttons at the foot of the chart details dialog (see DETAILS-016) | Favorites and To Do |
 | a tier list's chart cards (see TIERS-016) | To Do |
 | the chart lists of `/Pumbility`, `/Pumbility/Breakdown` and `/Pumbility/Pool` (see PMBPLAY-023, PMBBRK-018) | To Do |
 

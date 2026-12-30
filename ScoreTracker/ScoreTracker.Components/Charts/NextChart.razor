@@ -1,0 +1,58 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("Where there’s room its name and its key stand beside the picture. Where there isn’t they’re only read aloud.")]
+@attribute [AnswersKey("J, K", "Next and Previous, wherever the focus is, unless somebody is typing. In an open dialog, that dialog’s own.")]
+@inject IStringLocalizer L
+
+<button type="button" @attributes="More" class="piu-walk" data-way="@Way.Name()" data-key="@Key" aria-keyshortcuts="@Key" disabled="@(Song == null)" @onclick="OnClick">
+    <span class="pic">
+        @if (Song != null)
+        {
+            <Jacket Song="Song" Shape="JacketShape.Cover" Eager="true" />
+        }
+        @IconArt.Draw(Arrow)
+    </span>
+    <span class="who">
+        @if (Way == ChartWay.Back && Song != null)
+        {
+            @Around(L["Back to {0}", Song.Name])
+        }
+        else
+        {
+            <small>@(Way == ChartWay.Next ? L["Next"] : L["Previous"])@if (Key != null) {<kbd class="piu-key" aria-hidden="true">@Key</kbd>}</small>
+            @if (Song != null)
+            {
+                <b translate="no">@Song.Name</b>
+            }
+        }
+    </span>
+</button>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The song of the chart it leads to. `null` is the end of the list: it’s off, and keeps its place.")]
+    public Song? Song { get; set; }
+
+    [Parameter]
+    [Says("`Next`, `Previous`, or `Back` to the chart the reader came from.")]
+    public ChartWay Way { get; set; }
+
+    [Parameter]
+    [Says("Pressed, or its key was.")]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? Key => Way switch { ChartWay.Next => "J", ChartWay.Previous => "K", _ => null };
+
+    private IconName Arrow => Way switch { ChartWay.Next => IconName.Next, ChartWay.Previous => IconName.Previous, _ => IconName.Back };
+
+    private RenderFragment Around(string words)
+    {
+        var at = words.IndexOf(Song!.Name, StringComparison.Ordinal);
+        var (before, after) = (words[..at].Trim(), words[(at + ((string)Song.Name).Length)..].Trim());
+        return @<text>@if (before.Length > 0) {<small>@before</small>}<b translate="no">@Song.Name</b>@if (after.Length > 0) {<small>@after</small>}</text>;
+    }
+}

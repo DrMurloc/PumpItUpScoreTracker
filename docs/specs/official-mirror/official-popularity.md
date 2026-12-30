@@ -265,8 +265,8 @@ columns or the place history, keeping the difficulty and the jacket.
 
 ### Requirement: POPULAR-017 A chart's popularity places in its details
 For a chart of a mix scored the Phoenix way, the details opened from `/Charts` MUST read the chart's places as the
-table says, under `Played` on the `Chart Stats` tab, the ranking being read once per visit to the page for each mix
-its results show, and MUST show neither line for a chart not on the ranking.
+table says, under `Played` on the `Stats` tab, the ranking being read once per visit to the page for each mix its
+results show, and MUST show neither line for a chart not on the ranking.
 
 | Line | The place |
 |---|---|

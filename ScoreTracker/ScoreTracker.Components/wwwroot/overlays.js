@@ -1,6 +1,6 @@
 (() => {
   const root = document.documentElement, phone = matchMedia('(max-width: 699.98px)');
-  const DIALOG = 'dialog.piu-dialog', ASKS = `${DIALOG}[data-asks-first]`, LOCKED = '[data-only]', FIELD = ':is(input:not([type=hidden]), textarea, select)';
+  const DIALOG = 'dialog.piu-dialog', ASKS = `${DIALOG}[data-asks-first]`, LOCKED = '[data-only]', ONWARD = 'a[href]:not([target], [download], [href^="#"]), [data-leaves]', FIELD = ':is(input:not([type=hidden]), textarea, select)';
   const FLOAT = '.piu-float[popover]', SHEET = `${FLOAT}[data-sheet]`, ROW = ':scope > [role^=menuitem]';
   const all = (what, within = document) => [...within.querySelectorAll(what)], part = (box, name) => box.querySelector(`:scope > ${name}`);
   const openDialogs = () => all(`${DIALOG}:modal`), openDialog = () => openDialogs().at(-1), openFloats = () => all(`${FLOAT}:popover-open`);
@@ -10,12 +10,17 @@
   const first = new WeakMap(), wrote = new WeakSet(); let writing = null;
   const pickerOf = field => field.matches('[role=combobox]') ? field.closest('.piu-picker') : null;
   const valueOf = field => /^(checkbox|radio)$/.test(field.type) ? field.checked : pickerOf(field) ? `${pickerOf(field).dataset.pick} ${field.value}` : field.value;
-  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d), writesIn = d => writing?.closest(DIALOG) === d;
+  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d && !field.closest('[data-only-looks]')), writesIn = d => writing?.closest(DIALOG) === d;
   const rememberField = field => first.set(field, valueOf(field)), remember = d => fieldsOf(d).forEach(field => { if (!wrote.has(d) || !first.has(field)) rememberField(field); });
   const isChanged = field => first.has(field) && first.get(field) !== valueOf(field), changed = d => fieldsOf(d).filter(isChanged);
-  const unsaved = d => d.matches(ASKS) && wrote.has(d) && changed(d).length > 0;
-  const ask = d => { d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
-  const goOn = d => { d.removeAttribute('data-asking'); (writesIn(d) ? writing : fieldsOf(d)[0]).focus(); };
+  const lost = (d, within) => d.matches(ASKS) && wrote.has(d) ? changed(d).filter(field => !within || field.closest(within)) : [], unsaved = d => lost(d).length > 0;
+  const onward = new WeakMap(), stays = d => { onward.get(d)?.tell(true); onward.delete(d); };
+  const ask = (d, wish) => { stays(d); if (wish) onward.set(d, wish); d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
+  const goOn = d => {
+    stays(d); d.removeAttribute('data-asking'); const left = lost(d), field = left.length > 0 && !left.includes(writing) ? left[0] : writesIn(d) ? writing : fieldsOf(d)[0];
+    const part = field.closest('[role=tabpanel][hidden]'); if (part) document.getElementById(part.getAttribute('aria-labelledby')).click(); field.focus();
+  };
+  const leaves = (d, within) => new Promise(tell => { const fields = lost(d, within); if (fields.length > 0) ask(d, { fields, tell }); else tell(false); });
   const leave = d => { if (d.matches(LOCKED)) return; if (unsaved(d)) ask(d); else d.close(); };
   const putOneBack = field => {
     const was = first.get(field); if (pickerOf(field)) { PIU.putThePickBack(field, was); return; } if (typeof was === 'boolean') field.checked = was; else field.value = was;
@@ -26,7 +31,10 @@
     for (const field of [...those.filter(each => !wasOff(each)), ...those.filter(each => wasOff(each))]) putOneBack(field);
     for (const field of fields.filter(isChanged)) putOneBack(field);
   };
-  const discard = d => { putBack(fieldsOf(d)); d.close(); };
+  const discard = d => {
+    const wish = onward.get(d); if (!wish) { putBack(fieldsOf(d)); d.close(); return; }
+    onward.delete(d); d.removeAttribute('data-asking'); putBack(wish.fields); wish.tell(false);
+  };
   for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => {
     const d = e.target.closest?.(DIALOG); if (!d) return;
     if (e.target.matches(FIELD)) writing = e.target; if (d.matches(ASKS)) remember(d);
@@ -67,7 +75,7 @@
     if (field) field.focus(); else if (!d.contains(at) || at === d || at.closest('.head') || d.matches(LOCKED)) d.querySelector('.head .piu-h2').focus({ preventScroll: true });
   };
   const closed = d => {
-    PIU.tell(d, d.id, false); d.removeAttribute('data-asking'); d.removeAttribute('data-keys');
+    PIU.tell(d, d.id, false); stays(d); d.removeAttribute('data-asking'); d.removeAttribute('data-keys');
     all(`${DIALOG}:modal`, d).forEach(inner => inner.close()); const menu = d.closest('.piu-menu'); if (menu?.matches(':popover-open')) menu.hidePopover();
   };
   const turned = new Set(), up = new WeakMap(), named = d => `${location.pathname} ${d.id}`; let soon = 0;
@@ -125,6 +133,8 @@
     const at = e.target; if (!at.closest) return; const d = at.closest(DIALOG);
     if (only && e.detail || at.closest('.piu-menu > [aria-disabled=true]:not([data-waits])')) { only = false; stop(e); return; }
     if (d && at.closest('[command=close]') && unsaved(d)) { ask(d); stop(e); return; }
+    const on = d && PIU.isPlain(e) ? at.closest(ONWARD) : null;
+    if (on && lost(d, on.dataset.leaves).length > 0) { stop(e); leaves(d, on.dataset.leaves).then(isStaying => { if (isStaying) return; on.focus({ preventScroll: true }); on.click(); }); return; }
     if (at === began && beside(at, e)) leave(at);
     if (d?.matches('[data-asking]')) { if (at.closest('[data-discard]')) discard(d); else if (at.closest('[data-keep], .body')) goOn(d); }
     if (at.closest('[data-shut]')) at.closest(FLOAT)?.hidePopover();
@@ -213,7 +223,7 @@
   view?.addEventListener('resize', keys); view?.addEventListener('scroll', keys);
   new ResizeObserver(() => { if (!openDialog()) root.toggleAttribute('data-bar', innerWidth > root.clientWidth); }).observe(root);
 
-  Object.assign(PIU, { step, lies, liesNoMore, rememberField, putBack, onBack: turns => { turnsPage = turns; } }); step();
+  Object.assign(PIU, { step, lies, liesNoMore, rememberField, putBack, stays: (el, within) => leaves(el.closest(DIALOG), within), onBack: turns => { turnsPage = turns; } }); step();
   PIU.arrives(`${DIALOG}[data-wish]`, grant);
   PIU.arrives(`${DIALOG}[open]`, d => { if (d.matches(':modal')) return; d.removeAttribute('open'); d.showModal(); if (writesIn(d)) writing.focus(); });
 })();

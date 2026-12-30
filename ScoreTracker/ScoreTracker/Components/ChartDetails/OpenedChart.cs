@@ -1,0 +1,62 @@
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.ChartIntelligence.Contracts;
+using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Web.Services;
+
+namespace ScoreTracker.Web.Components.ChartDetails;
+
+public sealed record ShownVideo(ChartVideoInformation? Video, Chart? Partner);
+
+public sealed record HowHard(PassVsScoreVerdict? Verdict, BubbleGlow Glow);
+
+public sealed class OpenedChart(Chart chart, MixEnum mix, RecordedPhoenixScore? knownScore)
+{
+    public Chart Chart { get; } = chart;
+
+    public MixEnum Mix { get; } = mix;
+
+    public RecordedPhoenixScore? KnownScore { get; } = mix.UsesLegacyScoring() ? null : knownScore;
+
+    public Answer<ShownVideo> Video { get; } = new();
+
+    public Answer<SongLineRecord> Line { get; } = new();
+
+    public Answer<EndedRuns> Runs { get; } = new();
+
+    public Answer<OwnBest> Best { get; } = new();
+
+    public Answer<BestAmongOthers> AmongOthers { get; } = new();
+
+    public Answer<HowHard> HowHard { get; } = new();
+
+    public Answer<HashSet<ChartListType>> Lists { get; } = new();
+
+    public bool KeepsRoomForTheHalves { get; private set; }
+
+    public bool KeepsRoomForTheLine { get; private set; }
+
+    public bool KeepsRoomForTheRuns { get; private set; }
+
+    public bool KeepsRoomForTheGoals { get; private set; }
+
+    public bool ShowsYours => KnownScore != null || !Video.IsOnItsWay && !Line.IsOnItsWay;
+
+    public bool ShowsTheRest => ShowsYours && (KnownScore != null || !Best.IsOnItsWay) && !HowHard.IsOnItsWay;
+
+    public bool MayHaveSteps { get; } = mix.HasOfficialSite() && chart.Type.Category() != ChartTypeCategory.CoOp;
+
+    public bool HasSteps => Line.Value != null || Line.IsOnItsWay && MayHaveSteps;
+
+    public RecordedPhoenixScore? BestInPoints => Best.IsHere ? Best.Value?.InPoints : KnownScore;
+
+    public void Draw()
+    {
+        KeepsRoomForTheHalves |= KnownScore != null && Video.IsOnItsWay;
+        KeepsRoomForTheLine |= KnownScore != null && Line.IsOnItsWay;
+        KeepsRoomForTheRuns |= Runs.IsOnItsWay;
+        KeepsRoomForTheGoals |= AmongOthers.IsOnItsWay;
+    }
+}

@@ -34,6 +34,7 @@ public static class SampleCharts
     public static readonly Chart BeethovenInfluenza = S("Beethoven Influenza", 21);
     public static readonly Chart Stager = S("STAGER", 19);
     public static readonly Chart NineteenFifty = S("1950", 25);
+    public static readonly Chart NineteenFiftyLower = S("1950", 20);
     public static readonly Chart IoliteSky = D("Iolite Sky", 21);
     public static readonly Chart PrimaMateria = S("PRiMA MATERiA", 21);
 

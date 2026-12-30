@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace ScoreTracker.Catalog.Infrastructure.Entities;
 
@@ -13,4 +14,6 @@ internal sealed class ChartVideoEntity
 
     [MaxLength(8)]
     public string? Side { get; set; }
+
+    [Precision(6, 2)] public decimal? SongStartsAt { get; set; }
 }

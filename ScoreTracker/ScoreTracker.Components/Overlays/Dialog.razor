@@ -5,8 +5,8 @@
 @attribute [AnswersKey("Back", "Closes it, or asks. You stay on the page.")]
 @inject IStringLocalizer L
 
-<dialog @attributes="More" class="piu-dialog" id="@Name" data-width="@Size.Word()" data-side="@(AtSide ? "right" : null)"
-        data-asks-first="@Asks.When()" data-only="@OnlyByButton.When()" closedby="@(OnlyByButton ? "none" : null)" aria-labelledby="@($"{Name}-t")"
+<dialog @attributes="More" class="piu-dialog" id="@Name" data-width="@(Beside == null ? Size.Word() : "two")" data-side="@(AtSide ? "right" : null)"
+        data-asks-first="@Asks.When()" data-only="@OnlyByButton.When()" closedby="@(OnlyByButton ? "none" : null)" aria-labelledby="@(Heading == null ? $"{Name}-t" : null)" aria-label="@(Heading == null ? null : Title)"
         data-wish="@_wish" @onopenchanged="Heard" @onopenchanged:stopPropagation="true">
     <span class="grab" aria-hidden="true"></span>
     <div class="head">
@@ -15,11 +15,11 @@
             <IconButton Icon="IconName.Back" Label="@L["Back"]" ShowsName="false" OnClick="OnBack" data-back data-local />
         }
         @Lead
-        <div class="titles">@if (Eyebrow != null) {<p class="piu-eyebrow">@Eyebrow</p>}<h2 class="piu-h2" id="@($"{Name}-t")" tabindex="-1">@Title</h2></div>
+        <div class="titles">@(Heading ?? Words)</div>
         @End
         <button type="button" class="piu-iconbtn" aria-label="@L["Close"]" commandfor="@Name" command="close">@IconArt.Draw(IconName.Close)</button>
     </div>
-    <div class="body" data-flush="@Flush.When()"><CascadingValue TValue="DockOfThePage" Value="null" IsFixed="true">@(Load == Load.First ? Shapes : ChildContent)</CascadingValue></div>
+    <div class="body" data-flush="@Flush.When()"><CascadingValue TValue="DockOfThePage" Value="null" IsFixed="true">@(Load == Load.First ? Shapes : Beside == null ? ChildContent : Columns)</CascadingValue></div>
     @if (Foot != null || Asks)
     {
         <div class="foot">@Foot@if (Asks) {@Question}</div>
@@ -52,7 +52,7 @@
     public string? Eyebrow { get; set; }
 
     [Parameter]
-    [Says("`Small` 420, `Medium` 560, `Large` 760.")]
+    [Says("`Small` 420, `Medium` 560, `Large` 760. With something in `Beside` it’s 1,080.")]
     public Size Size { get; set; }
 
     [Parameter]
@@ -60,7 +60,7 @@
     public bool AtSide { get; set; }
 
     [Parameter]
-    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`.")]
+    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`. With `AskFirst` a link in it that leaves the page asks too, and so does a button with `data-leaves`, before it does what it does: Next, or a form’s Cancel. Name the part it takes away, `data-leaves=\".the-form\"`, and only words in there count. A script asks the same with `PIU.stays(element, part)`, where the page puts something else in the dialog by itself, and hears whether the reader stays with their words.")]
     public CloseRule Closes { get; set; }
 
     [Parameter]
@@ -80,8 +80,16 @@
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
+    [Says("A second column. Each of the two scrolls by itself, and the dialog keeps one height whatever is in them. On a phone this one stands under the first, and both scroll as one.")]
+    public RenderFragment? Beside { get; set; }
+
+    [Parameter]
     [Says("Before the title: a bubble, a face.")]
     public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("In the title’s place, for a name that leads somewhere or has more over it than a line. Its heading is an `<h2 class=\"piu-h2\" tabindex=\"-1\">`, where the focus goes. `Title` is still what’s read aloud.")]
+    public RenderFragment? Heading { get; set; }
 
     [Parameter]
     [Says("After the title: Previous and Next.")]
@@ -123,6 +131,10 @@
         _open = e.Open;
         return OpenChanged.InvokeAsync(e.Open);
     }
+
+    private RenderFragment Words => @<text>@if (Eyebrow != null) {<p class="piu-eyebrow">@Eyebrow</p>}<h2 class="piu-h2" id="@($"{Name}-t")" tabindex="-1">@Title</h2></text>;
+
+    private RenderFragment Columns => @<text><div class="column">@ChildContent</div><div class="column">@Beside</div></text>;
 
     private RenderFragment Question => @<div class="ask" role="group" aria-labelledby="@($"{Name}-q")"><span class="words"><b id="@($"{Name}-q")">@(Ask ?? L["Leave without saving?"])</b></span><span class="answers"><Button data-keep data-local>@L["Keep editing"]</Button><Button Kind="Kind.Primary" Tone="Tone.Danger" data-discard data-local>@L["Discard"]</Button></span></div>;
 

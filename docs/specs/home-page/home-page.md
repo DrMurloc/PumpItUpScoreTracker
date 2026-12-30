@@ -124,13 +124,13 @@ which is the widget's pinned mix when it has one (see DETAILS-002).
 - **THEN** its Weekly Charts widget shows the Phoenix 2 board
 
 ### Requirement: HOME-007 Edit mode
-The `Edit` button MUST put the home page in edit mode and `Done` MUST leave it; every page load MUST open outside
-edit mode. Edit mode MUST show the controls in the table, and only there; outside it a widget's chart MUST open the
-chart details dialog with the To Do bookmark kept in step (see DETAILS-006), and in edit mode choosing a chart MUST
-open nothing. What a widget adds to its own title bar - a chart it holds, a mix pill, a warning mark, its own buttons -
-MUST show only outside edit mode; a refresh button a widget type carries, such as Suggested Charts' shuffle on every goal
-but To Do (see SUGGEST-024), MUST show in both. The `Not a good suggestion?` button, through which a player tells Suggested Charts a chart does not suit them,
-shows on a suggested chart only in edit mode (see SUGGEST-021).
+The `Edit` button MUST put the home page in edit mode and `Done` MUST leave it; every page load MUST open outside edit
+mode. Edit mode MUST show the controls in the table, and only there; outside it a widget's chart MUST open the chart
+details dialog with the To Do bookmark kept in step (see DETAILS-016), and in edit mode choosing a chart MUST open
+nothing. What a widget adds to its own title bar - a chart it holds, a mix pill, a warning mark, its own buttons -
+MUST show only outside edit mode; a refresh button a widget type carries, such as Suggested Charts' shuffle on every
+goal but To Do (see SUGGEST-024), MUST show in both. The `Not a good suggestion?` button, through which a player tells
+Suggested Charts a chart does not suit them, shows on a suggested chart only in edit mode (see SUGGEST-021).
 
 | Where | Controls in edit mode |
 |---|---|

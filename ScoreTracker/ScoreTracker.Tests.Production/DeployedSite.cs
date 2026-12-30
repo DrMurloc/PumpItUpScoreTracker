@@ -8,6 +8,7 @@ public sealed class DeployedSite : IAsyncLifetime
 {
     private const int Tries = 3;
     private const int AShortAnswer = 100;
+    private const string OurDomain = "arroweclip.se";
     private static readonly TimeSpan BetweenTries = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan ARestartTakesAtMost = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan BetweenLooks = TimeSpan.FromSeconds(5);
@@ -45,7 +46,12 @@ public sealed class DeployedSite : IAsyncLifetime
 
     public Task<HttpResponseMessage> AskAsync(string address) => _http.GetAsync(address);
 
-    public Task<IBrowserContext> NewVisitorAsync() => _browser!.NewContextAsync(new BrowserNewContextOptions { BaseURL = _http.BaseAddress!.ToString() });
+    public async Task<IBrowserContext> NewVisitorAsync()
+    {
+        var visitor = await _browser!.NewContextAsync(new BrowserNewContextOptions { BaseURL = _http.BaseAddress!.ToString() });
+        await visitor.RouteAsync(IsFromOutside, asked => asked.AbortAsync());
+        return visitor;
+    }
 
     public static async Task UnlessItIsDownAsync(Func<Task> look)
     {
@@ -59,6 +65,12 @@ public sealed class DeployedSite : IAsyncLifetime
             {
                 await Task.Delay(BetweenTries);
             }
+    }
+
+    private bool IsFromOutside(string address)
+    {
+        var host = new Uri(address).Host;
+        return host != _http.BaseAddress!.Host && !host.EndsWith(OurDomain, StringComparison.Ordinal);
     }
 
     private async Task WaitForTheNewBuildAsync()

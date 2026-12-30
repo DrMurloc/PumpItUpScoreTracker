@@ -7,10 +7,13 @@ using Bunit;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
 using ScoreTracker.ChartComments.Contracts;
 using ScoreTracker.ChartComments.Contracts.Commands;
 using ScoreTracker.ChartComments.Contracts.Queries;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.ChartComments;
@@ -74,14 +77,19 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
             null, null, replyRecords, null, second, note);
     }
 
-    private IRenderedComponent<StepChartCommentPanel> Render(
-        Action<ComponentParameterCollectionBuilder<StepChartCommentPanel>>? more = null)
+    private IRenderedComponent<StepChartCommentPanelOfToday> Render(
+        Action<ComponentParameterCollectionBuilder<StepChartCommentPanelOfToday>>? more = null)
     {
-        return RenderComponent<StepChartCommentPanel>(p =>
+        return RenderComponent<StepChartCommentPanelOfToday>(p =>
         {
             p.Add(c => c.ChartId, Chart).Add(c => c.Active, true);
             more?.Invoke(p);
         });
+    }
+
+    private static StepChartCommentPanel Strip(IRenderedFragment panel)
+    {
+        return panel.FindComponent<StepChartCommentPanel>().Instance;
     }
 
     [Fact]
@@ -149,7 +157,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Assert.Empty(panel.FindAll("[data-testid='sc-scope-item-Notes']"));
         Assert.DoesNotContain("Only you", menu.TextContent);
 
-        await panel.InvokeAsync(() => panel.Instance.OnPick(33.45m));
+        await panel.InvokeAsync(() => Strip(panel).OnPick(33.45m));
         await panel.Find("[data-testid='sc-scope-compose']").ClickAsync(new MouseEventArgs());
 
         Assert.Equal("Personal Notes", panel.Find("[data-testid='sc-scope-item-Notes']").TextContent.Trim());
@@ -214,7 +222,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Marks(first, quadA, quadB);
         var panel = Render();
 
-        await panel.InvokeAsync(() => panel.Instance.OnFollow(quadA.Id));
+        await panel.InvokeAsync(() => Strip(panel).OnFollow(quadA.Id));
 
         Assert.Equal("0:33", panel.Find("[data-testid='sc-second']").TextContent.Trim());
         Assert.Equal("1/2", panel.Find("[data-testid='sc-pager']").TextContent.Trim());
@@ -251,7 +259,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
             .ReturnsAsync(Guid.NewGuid());
         var panel = Render();
 
-        await panel.InvokeAsync(() => panel.Instance.OnPick(33.45m));
+        await panel.InvokeAsync(() => Strip(panel).OnPick(33.45m));
 
         var head = panel.Find(".sc-panel .sc-panel-head");
         Assert.Equal("0:33", panel.Find("[data-testid='sc-pick']").TextContent.Trim());
@@ -279,7 +287,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<PostCommentCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Guid.NewGuid());
         var panel = Render();
-        await panel.InvokeAsync(() => panel.Instance.OnPick(33.45m));
+        await panel.InvokeAsync(() => Strip(panel).OnPick(33.45m));
 
         await panel.Find("[data-testid='sc-scope-compose']").ClickAsync(new MouseEventArgs());
         await panel.Find("[data-testid='sc-scope-item-Notes']").ClickAsync(new MouseEventArgs());
@@ -305,7 +313,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     {
         Marks(Mark(29m, "The drills start here.", "ERRLENA"));
         var panel = Render();
-        await panel.InvokeAsync(() => panel.Instance.OnPick(40m));
+        await panel.InvokeAsync(() => Strip(panel).OnPick(40m));
 
         await panel.Find("[data-testid='sc-pick-cancel']").ClickAsync(new MouseEventArgs());
 
@@ -320,7 +328,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         CurrentUser.Setup(u => u.IsLoggedIn).Returns(false);
         var panel = Render();
 
-        await panel.InvokeAsync(() => panel.Instance.OnPick(33.45m));
+        await panel.InvokeAsync(() => Strip(panel).OnPick(33.45m));
 
         Assert.Contains("Sign in to comment on 0:33", panel.Find("[data-testid='sc-signin']").TextContent);
         Assert.Empty(panel.FindAll("[data-testid='sc-composer']"));
@@ -343,5 +351,27 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Assert.NotNull(opened);
         Assert.Equal(note.Id, opened!.Value.CommentId);
         Assert.True(opened.Value.Audience.IsPrivate);
+    }
+
+    [Fact]
+    [Trait("Verifies", "STEPCMT-012")]
+    [Trait("Verifies", "STEPCMT-014")]
+    public async Task WhatIsRefusedSaysItsOwnSentenceAndLeavesAnEmptyComposer()
+    {
+        Marks(Mark(33.455m, "This quad is a bracket."));
+        Mediator.Setup(m => m.Send(It.IsAny<VoteOnCommentCommand>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new CommentNotAllowedException("That comment is no longer there."));
+        Mediator.Setup(m => m.Send(It.IsAny<PostCommentCommand>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new CommentNotAllowedException("You can't comment in this community right now."));
+        var panel = Render();
+
+        await panel.Find("[data-testid='sc-vote']").ClickAsync(new MouseEventArgs());
+        await panel.InvokeAsync(() => Strip(panel).OnPick(33.45m));
+        await panel.Find("[data-testid='sc-composer']").InputAsync(new ChangeEventArgs { Value = "Mine" });
+        await panel.Find("[data-testid='sc-composer-submit']").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(["That comment is no longer there.", "You can't comment in this community right now."],
+            Services.GetRequiredService<ISnackbar>().ShownSnackbars.Select(said => said.Message));
+        Assert.Equal("", panel.Find("[data-testid='sc-composer']").GetAttribute("value") ?? "");
     }
 }

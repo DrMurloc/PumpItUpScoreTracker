@@ -7,6 +7,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.Leaderboards;
+using ScoreTracker.Web.Services;
 using ScoreTracker.WeeklyChallenge.Contracts;
 
 namespace ScoreTracker.Web.Components.Weekly;
@@ -98,16 +99,7 @@ public sealed class WeekInGroups
 
     public PlayerCard CardOf(User? player)
     {
-        if (player == null) return new PlayerCard("") { HasLeft = true };
-        var hasAPage = player.IsPublic || player.Id == _reader?.Id;
-        return new PlayerCard(player.Name)
-        {
-            Picture = player.ProfileImage.ToString(),
-            Country = player.Country is { } country ? LeaderboardBoard.ShortNameOf(country) : null,
-            Flag = FlagOf(player.Country),
-            IsPrivate = !hasAPage,
-            Href = hasAPage ? $"/Player/{player.Id}" : null
-        };
+        return player == null ? new PlayerCard("") { HasLeft = true } : PlayerCards.Of(player, FlagOf(player.Country), _reader?.Id);
     }
 
     public string? FlagOf(Name? country) => country is { } home ? _flags.GetValueOrDefault(home)?.ToString() : null;

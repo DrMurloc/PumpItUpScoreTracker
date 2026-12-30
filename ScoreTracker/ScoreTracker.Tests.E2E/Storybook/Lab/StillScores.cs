@@ -23,6 +23,11 @@ public sealed class StillScores : ComponentBase
             foreach (var keep in Enum.GetValues<ScoreKeep>())
                 foreach (var typed in new ScoreEntry[] { new(982_276), new(991_000), new(940_000), new(1_000_000), new(991_000, ScoreResult.Broken), new(940_000, ScoreResult.Broken) })
                     builder.AddContent(3, Draw.Part<FilledScoreForm>(("Chart", SampleCharts.Odin), ("Mix", MixEnum.Phoenix2), ("Before", before), ("Keep", keep), ("Typed", typed)));
+        foreach (var typed in new ScoreEntry[] { new(940_000, PhoenixPlate.FairGame), new(982_276, PhoenixPlate.SuperbGame), new(986_540, PhoenixPlate.SuperbGame), new(994_900, PhoenixPlate.SuperbGame), new(998_000, PhoenixPlate.SuperbGame), new(1_000_000), Broken })
+            foreach (var costs in new double?[] { null, SampleRecords.AGreatCosts })
+                builder.AddContent(5, Draw.Part<ScoreInPlace>(("Chart", SampleCharts.Odin), ("Mix", MixEnum.Phoenix2), ("Before", Passed), ("Starts", typed), ("GreatCosts", costs)));
+        foreach (var typed in new ScoreEntry[] { new(XXLetterGrade.S), new(XXLetterGrade.S, 12_000_000), new(XXLetterGrade.S, 12_640_500), new(XXLetterGrade.S, 13_000_000), new(XXLetterGrade.F, isBroken: true), new(XXLetterGrade.F, 12_000_000, true) })
+            builder.AddContent(6, Draw.Part<ScoreInPlace>(("Chart", SampleCharts.Odin), ("Mix", MixEnum.XX), ("Before", SampleRecords.MyLetter), ("Starts", typed)));
         builder.AddContent(4, Draw.Part<FilledScoreForm>(("Chart", SampleCharts.Odin), ("Mix", MixEnum.Phoenix2), ("Before", Passed), ("Keep", ScoreKeep.Higher), ("KeepsThePass", true), ("Typed", new ScoreEntry(991_000, ScoreResult.Broken))));
     }
 }

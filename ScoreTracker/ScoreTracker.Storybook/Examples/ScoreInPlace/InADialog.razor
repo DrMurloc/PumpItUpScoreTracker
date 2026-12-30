@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Components.Sections
+
+<Dialog Eyebrow="Phoenix 2" Title="Caprice of DJ Otada" Foot="@(_saved == null ? Buttons : null)" data-inline>
+    <Lead><DifficultyBubble Chart="_chart" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <ChildContent>
+        @if (_saved == null)
+        {
+            <ScoreInPlace Chart="_chart" Mix="MixEnum.Phoenix2" Before="_before" GreatCosts="SampleRecords.AGreatCosts" SavesIn="save" OnSave="SaveAsync" />
+        }
+        else
+        {
+            <ResultCard Chart="_chart" Mix="MixEnum.Phoenix2" Now="_saved" Before="_before" Worth="WorthOf(_saved)" Gain="WorthOf(_saved) - WorthOf(_before)" Reached="Reached" Next="SampleRecords.NextAfter(_saved)">
+                <Actions><Button Kind="Kind.Primary" OnClick="Again">Done</Button></Actions>
+            </ResultCard>
+        }
+    </ChildContent>
+</Dialog>
+
+@code {
+    private static readonly Chart _chart = SampleCharts.CapriceOfDjOtada;
+
+    private ScoreEntry _before = SampleRecords.Mine;
+    private ScoreEntry? _saved;
+
+    private RenderFragment Buttons => @<text><Button Kind="Kind.Quiet">Cancel</Button><SectionOutlet SectionName="save" /></text>;
+
+    private GradeGoal? Reached => _before.Number < SampleRecords.Sss.Score && _saved!.Number >= SampleRecords.Sss.Score ? SampleRecords.Sss : null;
+
+    private static double WorthOf(ScoreEntry entry) => SampleRecords.WorthOf(_chart, entry);
+
+    private async Task SaveAsync(ScoreEntry score)
+    {
+        await Task.Delay(500);
+        _saved = score;
+    }
+
+    private void Again() => (_before, _saved) = (_saved!, null);
+}

@@ -27,7 +27,11 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - DAILY-012 Your Daily Step History (removed 2026-12-27): it stands under the Daily Step's board. Replaced by WEEKPAGE-008.
 - DECK-005 `rebuild-recaps` works everybody out every day (removed 2026-12-26): each recap is worked out once and follows its player after that. Replaced by DECK-027.
 - DECK-006 One run at a time, and never an older recap over a newer one (removed 2026-12-26): no run works everybody out any more. Replaced by DECK-028.
+- DETAILS-005 The player's own score in the header (removed 2026-12-30): the player's score stands in the dialog wherever it opens. Replaced by DETAILS-015.
+- DETAILS-006 The To Do bookmark (removed 2026-12-30): To Do and Favorite stand at its foot wherever it opens. Replaced by DETAILS-016.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
+- DETAILS-012 Stepping into a similar chart (removed 2026-12-30): a chart stepped into shows everything, with the way back at the foot. Replaced by DETAILS-017.
+- DETAILS-014 More info leads to the chart page (removed 2026-12-30): the song's name is the link. Replaced by DETAILS-018.
 - DRAWSET-002 The mix the settings panel draws from (removed 2026-12-28): the panel is gone, and the page draws on the mix in view. Replaced by RAND-018.
 - DRAWSET-003 What travels with the settings (removed 2026-12-28): a preset holds a plan. Replaced by DRAWPLAN-001.
 - DRAWSET-004 The defaults, and settings that would pick nothing (removed 2026-12-28): the page opens with a draw on it. Replaced by RAND-019.

@@ -25,7 +25,7 @@ internal static class ChartVerdictService
     public static IReadOnlyList<ChartVerdictFacet> ComputeFacets(ChartVerdictInputs inputs)
     {
         var facets = new List<ChartVerdictFacet>();
-        if (PassVsScore(inputs) is { } passVsScore) facets.Add(passVsScore);
+        if (PassVsScoreVerdict.Of(inputs.PassTier, inputs.ScoreTier) is { } passVsScore) facets.Add(passVsScore);
         if (LetterWall(inputs) is { } wall) facets.Add(wall);
         if (YieldKnee(inputs) is { } knee) facets.Add(knee);
         if (StyleFingerprint(inputs) is { } style) facets.Add(style);
@@ -36,20 +36,6 @@ internal static class ChartVerdictService
         facets.Add(new PopulationVerdict(inputs.ScoresTracked,
             inputs.ScoresTracked == 0 ? 0 : (double)inputs.PassCount / inputs.ScoresTracked));
         return facets;
-    }
-
-    private static PassVsScoreVerdict? PassVsScore(ChartVerdictInputs inputs)
-    {
-        if (Recorded(inputs.PassTier) is not { } pass || Recorded(inputs.ScoreTier) is not { } score)
-            return null;
-        return pass == TierListCategory.Medium && score == TierListCategory.Medium
-            ? null
-            : new PassVsScoreVerdict(pass, score);
-
-        static TierListCategory? Recorded(TierListCategory? tier)
-        {
-            return tier is null or TierListCategory.Unrecorded ? null : tier;
-        }
     }
 
     private static LetterWallVerdict? LetterWall(ChartVerdictInputs inputs)

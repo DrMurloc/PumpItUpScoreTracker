@@ -1,0 +1,171 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("The number counts up from the score before, and the light over a goal runs once, as the card arrives. With less motion neither does. The focus goes from the form to the card, and there it’s read aloud as one sentence.")]
+@attribute [ReadsVariable("--bleed", "1.125rem", "How far the band of a reached goal goes on both sides, to the edge of what the card stands in. That’s a dialog’s body, unless the page says otherwise.")]
+@inject IStringLocalizer L
+
+<article @attributes="More" class="piu-result" tabindex="-1" aria-label="@Aloud">
+    <div class="now">
+        <OwnScore Chart="Chart" Score="Now" Mix="Mix" Standing="@(IsBroken || IsLetters ? null : Standing)" Size="Size.Large" Plain="true" CountsFrom="@(Way == ResultWay.Better ? Had!.Number : null)" />
+        @if (Plain is { } plain)
+        {
+            <p class="plain">@plain</p>
+        }
+    </div>
+    @if (Gained.Count > 0)
+    {
+        <dl class="gains">
+            @foreach (var (value, name, way) in Gained)
+            {
+                <div data-way="@way"><dt>@name</dt><dd>@value</dd></div>
+            }
+        </dl>
+    }
+    @if (Moment is { } moment)
+    {
+        <div class="moment" data-kind="@(IsAFirst ? "perfect" : null)">
+            <span class="art" aria-hidden="true">@if (IsAFirst) {<GameArt Art="ArtKind.Plate" Name="@PhoenixPlate.PerfectGame.GetName()" Mix="Mix" Hidden="true" />} else {@IconArt.Draw(IconName.Popularity)}</span>
+            <span class="say"><span class="piu-eyebrow">@moment.Over</span><b class="words">@InASentence.Bold(moment.Words, "", Reached?.Player?.Name)</b></span>
+        </div>
+        <i class="light" aria-hidden="true"></i>
+    }
+    @if (IsNext || Actions != null)
+    {
+        <div class="end">
+            @if (IsNext)
+            {
+                <p class="next">@Words.From(Next!, Now.Number!.Value)</p>
+            }
+            @if (Actions != null)
+            {
+                <Actions>@Actions</Actions>
+            }
+        </div>
+    }
+</article>
+
+@code {
+    private enum ResultWay
+    {
+        First,
+        Better,
+        Same,
+        Lower,
+        Broken
+    }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What was played.")]
+    public Chart Chart { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Which grades and plates.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What was saved.")]
+    public ScoreEntry Now { get; set; } = null!;
+
+    [Parameter]
+    [Says("What it replaced. A pass whose score nobody knows is nothing to compare with.")]
+    public ScoreEntry? Before { get; set; }
+
+    [Parameter]
+    [Says("Its place among your peers, for its color, as on `OwnScore`.")]
+    public PeerStanding? Standing { get; set; }
+
+    [Parameter]
+    [Says("PUMBILITY for this score.")]
+    public double? Worth { get; set; }
+
+    [Parameter]
+    [Says("What it added to your total. Nothing shows for none.")]
+    public double? Gain { get; set; }
+
+    [Parameter]
+    [Says("The goal you had picked, once this score reaches it: “What you aimed for”. A first Perfect Game says so by itself.")]
+    public GradeGoal? Reached { get; set; }
+
+    [Parameter]
+    [Says("What’s next, in the words of `GradeGoals`: “9 Greats from SSS+”.")]
+    public GradeGoal? Next { get; set; }
+
+    [Parameter]
+    [Says("What to do now: Done, Share.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private GoalWords Words => new(L);
+
+    private bool IsLetters => Mix.UsesLegacyScoring();
+
+    private bool IsBroken => Now.Result.IsBroken;
+
+    private ScoreEntry? Had => Before is { Result.IsBroken: false } && (IsLetters ? Before.Grade != null : Before.Number != null) ? Before : null;
+
+    private bool IsAFirst => IsGood && Now.Result.Plate == PhoenixPlate.PerfectGame && Before?.Result.Plate != PhoenixPlate.PerfectGame;
+
+    private bool IsGood => Way is ResultWay.First or ResultWay.Better;
+
+    private bool IsNext => !IsBroken && Next != null && Now.Number != null;
+
+    private int By => Now.Number is { } now && Had?.Number is { } had ? now - had : 0;
+
+    private int Step => IsLetters && Now.Grade is { } now && Had?.Grade is { } had && now != had ? now - had : By;
+
+    private ResultWay Way => IsBroken ? ResultWay.Broken
+        : Had == null ? ResultWay.First
+        : Step > 0 ? ResultWay.Better
+        : Step < 0 ? ResultWay.Lower
+        : ResultWay.Same;
+
+    private bool IsAnotherLetter => IsLetters && Now.Grade != Had?.Grade;
+
+    private string Replaced => (IsLetters && (IsBroken || IsAnotherLetter) ? null : Had!.Number?.ToString("N0")) ?? Had!.Grade!.Value.GetName();
+
+    private string? Plain => Way switch
+    {
+        ResultWay.Broken when Had == null => null,
+        ResultWay.Broken or ResultWay.Lower => L["Chart Details: Replaced {0}", Replaced],
+        ResultWay.Same when Now == Had => L["Same as before. Nothing changed"],
+        ResultWay.Same => Now.Result.Plate is { } plate ? L["Same score, now with {0}", plate.GetName(Mix)] : null,
+        _ => Now.Number == null ? L["Passed"] : null
+    };
+
+    private IReadOnlyList<(string Value, string Name, string? Way)> Gained
+    {
+        get
+        {
+            var all = new List<(string, string, string?)>();
+            if (IsBroken) return all;
+            if (Way == ResultWay.Better) all.Add((IsAnotherLetter ? Now.Grade!.Value.GetName() : $"+{By:N0}", L["Chart Details: was {0}", Replaced], "up"));
+            if (Worth is > 0 and var worth) all.Add((worth.ToString("N0"), L["worth"], null));
+            var gain = Gains.WithoutNoise(Gain ?? 0);
+            if (Math.Abs(gain) >= Gains.Smallest) all.Add((gain > 0 ? $"+{Gains.Written(gain)}" : $"−{Gains.Written(gain)}", L["PUMBILITY"], gain > 0 ? "up" : "down"));
+            return all;
+        }
+    }
+
+    private (string Over, string Words)? Moment => IsAFirst ? (L["Perfect Game"], L["Your first on this chart"])
+        : IsGood && Reached is { } goal ? (L["What you aimed for"], goal.Player == null ? Words.NameOf(goal) : L["Chart Details: Past {0}", Words.NameOf(goal)])
+        : null;
+
+    private string Aloud
+    {
+        get
+        {
+            var drawn = new DrawnScore(Now, Mix);
+            string? broken = IsBroken ? L["Broken"] : null;
+            var score = string.Join(", ", new[] { Now.Number?.ToString("N0"), drawn.Letter?.GetName(), drawn.Plate?.GetName(Mix), broken }.OfType<string>());
+            var moment = Moment is { } reached ? $"{reached.Over}: {reached.Words}" : null;
+            string?[] all = [$"{Chart.Song.Name}, {Bubble.AloudOf(Chart, Mix, L)}", score, Plain, .. Gained.Select(gain => $"{gain.Value} {gain.Name}"), moment];
+            return string.Join(". ", all.OfType<string>());
+        }
+    }
+}

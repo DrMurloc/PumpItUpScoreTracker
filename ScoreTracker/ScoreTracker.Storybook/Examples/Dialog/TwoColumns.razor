@@ -1,0 +1,25 @@
+<div class="pg-open"><Button Opens="whole-chart">Open a chart and its board</Button></div>
+
+<Dialog Id="whole-chart" Title="1950" Flush="true">
+    <Lead><DifficultyBubble Chart="SampleCharts.NineteenFiftyLower" Mix="MixEnum.Phoenix2" Size="ArtSize.Card" /></Lead>
+    <Heading><p class="piu-eyebrow">Phoenix 2</p><h2 class="piu-h2" tabindex="-1"><TextLink Href="#" Arrow="Arrow.On">1950</TextLink></h2></Heading>
+    <ChildContent>
+        <ChartVideo id="whole-film" Song="SampleCharts.NineteenFiftyLower.Song" Source="@SampleVideos.NineteenFiftyS16AndS20" From="SampleVideos.NineteenFiftyS20Starts" Half="VideoSide.Right" OwnLabel="S20" PartnerLabel="S16" Fills="true" />
+        <div class="pg-column">
+            <SongLine Bars="SampleSongLines.NineteenFifty" Length="SampleSongLines.NineteenFiftyLasts" Hardest="SampleSongLines.AnchorRun" Runs="SampleSongLines.WhereItIsHardest" EndHere="14" Video="whole-film" StartsAt="SampleVideos.NineteenFiftyS20Starts" />
+            <GradeGoals Goals="SampleGoals.AfterAPass" Mix="MixEnum.Phoenix2" Best="SampleGoals.Best" Help="@SampleGoals.AGreatHere" />
+        </div>
+    </ChildContent>
+    <Beside><Board Rows="_all.Skip((_page - 1) * PerPage).Take(PerPage).ToArray()" Columns="_score" Count="_all.Count" Page="_page" PageChanged="page => _page = page" Empty="Nobody has played this yet." aria-label="Best scores" /></Beside>
+    <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Close</Button></Foot>
+</Dialog>
+
+@code {
+    private const int PerPage = 50;
+
+    private static readonly IReadOnlyList<SampleEntry> _all = SampleChartBoard.CapriceOfDjOtada;
+
+    private static readonly Column<SampleEntry>[] _score = [new("Score", entry => @<Score Value="SampleChartBoard.Of(entry)" Mix="entry.Mix" Size="Size.Small" />)];
+
+    private int _page = 1;
+}

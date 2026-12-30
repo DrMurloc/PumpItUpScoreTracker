@@ -1,0 +1,193 @@
+@namespace ScoreTracker.Components
+@using Microsoft.Extensions.Logging
+@attribute [Says("One line until it’s pressed, and it grows with the words. They stay there until they’re sent: also when that fails. Nothing pasted is cut, and one that’s too long says by how much.")]
+@attribute [AnswersKey("Ctrl Enter", "Sends it.")]
+@attribute [AnswersKey("Enter", "A new line.")]
+@inject IStringLocalizer L
+@inject ILogger<CommentBox> Log
+@inject NavigationManager Site
+
+@if (You == null)
+{
+    <div @attributes="More" class="piu-commentbox" data-out><Button Icon="IconName.SignIn" Block="true" Href="@SignInReturnUrl.Append("/Login", $"/{Site.ToBaseRelativePath(Site.Uri)}")">@L["Sign in to add a comment"]</Button></div>
+}
+else
+{
+    @if (!Audience.MayPost)
+    {
+        <p @attributes="More" class="piu-commentbox" data-shut>@L["You can't post here right now."]</p>
+    }
+    <form @key="_turn" @attributes="@(Audience.MayPost ? More : null)" class="piu-commentbox" hidden="@(!Audience.MayPost)" novalidate tabindex="-1" data-for="@For.Name()" data-note="@Audience.IsNotes.When()" data-open="@StandsOpen.When()" data-failed="@((Wrong != null).When())" data-takes-focus="@((_turn > 0).When())" @onsubmit="SendAsync">
+        @if (For != CommentUse.Edit)
+        {
+            @(Audience.IsNotes ? Lock : Faces.Of(You))
+        }
+        <div class="in piu-field">
+            <label class="piu-box" data-text @onwriting="HearWriting">
+                <textarea id="@_id" rows="1" readonly="@IsBusy" placeholder="@Placeholder" aria-label="@(For == CommentUse.Edit ? L["Edit"] : Placeholder)" aria-describedby="@Described"
+                          data-heard="@Live(_typed.Heard)" data-put="@Live(_typed.Puts)" @bind:get="Shown" @bind:set="HearAsync"></textarea>
+            </label>
+            <div class="foot">
+                @if (Wrong != null)
+                {
+                    <p class="error" id="@($"{_id}-e")" role="alert">@IconArt.Draw(IconName.Wrong)<span>@Wrong</span></p>
+                }
+                <span @key="_typed.Puts" class="count" data-left="@Most" data-words="@($"{Under}|{Over}")" hidden="@(Left > CountsFrom)" data-over="@((Left < 0).When())">@string.Format(Left < 0 ? Over : Under, Math.Abs(Left).ToString("N0"))</span>
+                @if (For == CommentUse.New)
+                {
+                    <span class="whom" id="@($"{_id}-n")">@if (Audience.IsNotes) {@IconArt.Draw(IconName.Private)@L["Only you can see this"]} else {@InASentence.Names(L["Posting to {0} as {1}"], Audience.Name, You.Name)}</span>
+                }
+                <span class="acts">
+                    <Button Kind="Kind.Quiet" Size="Size.Small" Disabled="IsBusy" OnClick="CancelAsync" data-cancel>@L["Cancel"]</Button>
+                    <Button Size="Size.Small" Busy="IsBusy" type="submit" aria-disabled="true" data-send>@Send</Button>
+                </span>
+            </div>
+            <span class="piu-hide" role="status" data-aloud></span>
+        </div>
+    </form>
+}
+
+@code {
+    internal const int Most = 500;
+
+    private const int CountsFrom = 50;
+
+    internal static readonly RenderFragment Lock = @<span class="piu-face own" aria-hidden="true">@IconArt.Draw(IconName.Private)</span>;
+
+    private readonly string _id = $"say-{Guid.NewGuid():N}"[..12];
+
+    private Typed<string> _typed = new(text => text);
+    private bool _beganOpen;
+    private bool _isSending;
+    private string? _wrong;
+    private int _turn;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Who will read it. It’s said beside the box, and for notes there’s a lock for a face. Where the reader may not post, a line says so in the box’s place, and the words wait behind it.")]
+    public Audience Audience { get; set; } = null!;
+
+    [Parameter]
+    [Says("Who is writing. Without anybody it’s a button to sign in with.")]
+    public PlayerCard? You { get; set; }
+
+    [Parameter]
+    [Says("`New`, `Answer` or `Edit`. The last two stand open, and an edit has no face.")]
+    public CommentUse For { get; set; }
+
+    [Parameter]
+    [Says("The words in it. For an edit, what was written.")]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    [Says("What the empty box says, in place of “Add a comment…”: “Comment on 0:33…”.")]
+    public string? Hint { get; set; }
+
+    [Parameter]
+    [Says("Open from the start, with its buttons, for a box the reader asked for already. An answer and an edit always are.")]
+    public bool Open { get; set; }
+
+    [Parameter]
+    [Says("While it’s sent. The words stay, and can’t be changed.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Why it wasn’t sent, under the words.")]
+    public string? Error { get; set; }
+
+    [Parameter]
+    [Says("After a pause in typing, once it’s sent and after Cancel. `@bind-Value` uses it.")]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    [Says("The words, once its button is pressed. It’s awaited, and then the box is empty. Throw a `RefusedException` and its words stand under theirs. Anything else that’s thrown says that it didn’t send.")]
+    public EventCallback<string> OnSend { get; set; }
+
+    [Parameter]
+    [Says("Cancel was pressed. It has emptied the box already.")]
+    public EventCallback OnCancel { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsBusy => Busy || _isSending;
+
+    private bool StandsOpen => For != CommentUse.New || Open || _beganOpen && _turn == 0;
+
+    private string? Wrong => _wrong ?? Error;
+
+    private string Words => _typed.Text.Trim();
+
+    private int Left => Most - _typed.LastPut.Length;
+
+    private string Under => L["Library: {0} left"];
+
+    private string Over => L["{0} over"];
+
+    private string? Shown => RendererInfo.IsInteractive || _typed.Text.Length > 0 ? _typed.Text : null;
+
+    private string? Described => string.Join(' ', new[] { Wrong == null ? null : $"{_id}-e", For == CommentUse.New ? $"{_id}-n" : null }.OfType<string>()) is { Length: > 0 } ids ? ids : null;
+
+    private string Placeholder => Hint ?? (For == CommentUse.Answer ? L["Reply…"] : Audience.IsNotes ? L["Add a note…"] : L["Add a comment…"]);
+
+    private string Send => For switch
+    {
+        CommentUse.Answer => L["Reply"],
+        CommentUse.Edit => L["Save"],
+        _ => Audience.IsNotes ? L["Save note"] : L["Comment"]
+    };
+
+    protected override void OnInitialized() => _beganOpen = Value.Length > 0 || Error != null;
+
+    protected override void OnParametersSet() => _typed.Take(Value);
+
+    private int? Live(int count) => RendererInfo.IsInteractive ? count : null;
+
+    private Task HearAsync(string? typed)
+    {
+        if (!_typed.Hear(typed)) return Task.CompletedTask;
+        _wrong = null;
+        _typed.Tell(_typed.Text);
+        return ValueChanged.InvokeAsync(_typed.Text);
+    }
+
+    private void HearWriting(WritingEventArgs writing) => _typed.Hear(writing);
+
+    private async Task SendAsync()
+    {
+        if (IsBusy || Words.Length == 0 || _typed.Text.Length > Most) return;
+        (_isSending, _wrong) = (true, null);
+        try
+        {
+            await OnSend.InvokeAsync(Words);
+            await EmptyAsync();
+        }
+        catch (RefusedException refused)
+        {
+            _wrong = refused.Message;
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A comment wasn’t sent");
+            _wrong = L["It didn’t send. Your words are still here."];
+        }
+        finally
+        {
+            _isSending = false;
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        await EmptyAsync();
+        await OnCancel.InvokeAsync();
+    }
+
+    private async Task EmptyAsync()
+    {
+        await ValueChanged.InvokeAsync("");
+        _wrong = null;
+        _typed = new Typed<string>(text => text);
+        _turn++;
+    }
+}

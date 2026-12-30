@@ -1,0 +1,43 @@
+<style>
+.pg-film{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;width:min(24.4375rem,100%);margin-inline:auto}
+.pg-lines{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem}
+.pg-phone{width:min(22.375rem,100%)}
+.pg-small{width:min(20.5rem,100%)}
+.pg-phone+div{margin-top:1.75rem}
+.pg-held{width:100%}
+</style>
+
+<Example Of="typeof(Examples.SongLine.UnderItsVideo)" Title="Press the line or Hardest, and the video plays from there. While it does, the line shows where it is." />
+
+<Section Title="Where runs end">
+    <p>Each tick is a run that ended early. Yours are larger. The words say what the ticks show: many where it’s hardest, many somewhere else, or how many there are.</p>
+    <Example Of="typeof(Examples.SongLine.WhereRunsEnd)" />
+</Section>
+
+<Section Title="Without a video to play">
+    <p>No video, or nobody knows where in it the song starts: the same picture, and nothing to press.</p>
+    <Example Of="typeof(Examples.SongLine.APicture)" />
+</Section>
+
+<Section Title="Where it’s narrow">
+    <p>The row stays one row. What doesn’t fit steps aside whole: first how long the song is, then what the hardest part is made of.</p>
+    <Example Of="typeof(Examples.SongLine.OnAPhone)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="280">
+        <State Label="Ready">@Line</State>
+        <State Label="Under a mouse"><div class="pg-held" data-held="hover" data-held-part=".spot">@Line</div></State>
+        <State Label="Under a finger"><div class="pg-held" data-held="active" data-held-part=".spot">@Line</div></State>
+        <State Label="The line, reached by keyboard"><div class="pg-held" data-held="focus" data-held-part=".bars">@Line</div></State>
+        <State Label="Playing" Note="The video is at 1:21"><div class="pg-held" data-line-at="81">@Line</div></State>
+        <State Label="No hardest part known"><SongLine Bars="SampleSongLines.NineteenFifty" Length="SampleSongLines.NineteenFiftyLasts" Runs="SampleSongLines.One" Video="film" /></State>
+        <State Label="No run ended yet"><SongLine Bars="SampleSongLines.NineteenFifty" Length="SampleSongLines.NineteenFiftyLasts" Hardest="SampleSongLines.AnchorRun" Video="film" /></State>
+    </States>
+</Section>
+
+@code {
+    private static readonly RenderFragment Line = @<SongLine Bars="SampleSongLines.NineteenFifty" Length="SampleSongLines.NineteenFiftyLasts" Hardest="@(SampleSongLines.AnchorRun with { Skill = null })" Runs="SampleSongLines.One" Video="film" StartsAt="SampleVideos.NineteenFiftyS20Starts" />;
+
+    internal static readonly RenderFragment Picture = @<SongLine Bars="SampleSongLines.NineteenFifty" Length="SampleSongLines.NineteenFiftyLasts" Hardest="SampleSongLines.AnchorRun" Runs="SampleSongLines.WhereItIsHardest" EndHere="14" />;
+}

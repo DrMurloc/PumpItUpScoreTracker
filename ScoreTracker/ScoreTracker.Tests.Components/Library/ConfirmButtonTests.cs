@@ -100,6 +100,16 @@ public sealed class ConfirmButtonTests : ComponentTestBase
         Assert.Equal("ok 2", ban.Find(".piu-confirm").GetAttribute("data-answer"));
     }
 
+    [Fact]
+    public async Task WhyItWasRefusedIsSaidInThePagesOwnWords()
+    {
+        var ban = Draw(p => p.Add(b => b.Error, "Couldn’t ban Haneul.").Add(b => b.OnConfirm, () => throw new RefusedException("Haneul left an hour ago.")));
+
+        await Yes(ban).ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(("failed 1", "Haneul left an hour ago."), (ban.Find(".piu-confirm").GetAttribute("data-answer"), ban.Find("[role=alert]").TextContent));
+    }
+
     private IRenderedComponent<ConfirmButton> Draw(Action<ComponentParameterCollectionBuilder<ConfirmButton>>? more = null) => RenderComponent<ConfirmButton>(p =>
     {
         p.Add(b => b.Question, "Ban Haneul from Bay Area Pump?").Add(b => b.Yes, "Ban Haneul").AddChildContent("Ban");

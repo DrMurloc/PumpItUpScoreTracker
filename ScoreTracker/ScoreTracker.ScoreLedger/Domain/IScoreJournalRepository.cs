@@ -20,6 +20,8 @@ internal interface IScoreJournalRepository
     Task<IReadOnlyList<ScoreJournalEntry>> GetChartHistories(Guid userId, IEnumerable<Guid> chartIds,
         CancellationToken cancellationToken);
 
+    Task<bool> HasPlayed(Guid userId, Guid chartId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ScoreJournalEntry>> GetEveryPlay(Guid userId, MixEnum mix, CancellationToken cancellationToken);
 
     Task<IReadOnlySet<Guid>> GetChartsPassedOnOtherMixes(Guid userId, MixEnum mix, CancellationToken cancellationToken);
@@ -71,7 +73,7 @@ internal sealed record JournalSessionRows(
     IReadOnlyList<ScoreJournalEntry> Rows);
 
 internal sealed record ChartStageBreakRow(Guid UserId, JudgementCounts Judgements, bool IsNonLifebarBreak,
-    string? PassPlate = null, string? PassGrade = null, bool IsWalkOff = false);
+    string? PassPlate = null, string? PassGrade = null, bool IsWalkOff = false, DateTimeOffset OccurredAt = default);
 
 internal sealed record ChartStageBreaksRead(IReadOnlyList<ChartStageBreakRow> Rows, int Unplaced,
     int FinishedFails = 0);

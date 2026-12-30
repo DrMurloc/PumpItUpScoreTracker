@@ -16,8 +16,6 @@ else
 }
 
 @code {
-    private const decimal Smallest = .01m;
-
     private decimal _size;
     private string _written = "";
 
@@ -50,7 +48,7 @@ else
 
     private string? SizeWord => Size?.Name();
 
-    private bool IsNone => _size < Smallest;
+    private bool IsNone => _size < Gains.Smallest;
 
     private bool IsUp => By > 0;
 

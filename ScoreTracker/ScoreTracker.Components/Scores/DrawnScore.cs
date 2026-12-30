@@ -7,7 +7,7 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Components;
 
-internal sealed record DrawnScore(ScoreEntry Value, MixEnum Mix, ScoreParts Show = ScoreParts.Full)
+internal sealed record DrawnScore(ScoreEntry Value, MixEnum Mix, ScoreParts Show = ScoreParts.Full, int? CountsFrom = null)
 {
     private const string Dot = " · ";
     private const string DotOnTheFirstLine = "\u00a0· ";
@@ -46,14 +46,15 @@ internal sealed record DrawnScore(ScoreEntry Value, MixEnum Mix, ScoreParts Show
             builder.OpenElement(4, "span");
             builder.AddAttribute(5, "class", "n");
             builder.AddAttribute(6, "data-word", (!HasNumber).When());
-            builder.AddContent(7, HasNumber ? Value.Number!.Value.ToString("N0") : IsBroken ? l["Broken"] : l["Passed"]);
+            builder.AddAttribute(7, "data-count-from", HasNumber ? CountsFrom : null);
+            builder.AddContent(8, HasNumber ? Value.Number!.Value.ToString("N0") : IsBroken ? l["Broken"] : l["Passed"]);
             builder.CloseElement();
         }
 
         if (!IsBroken || !(HasArt || HasNumber)) return;
-        builder.OpenElement(8, "span");
-        builder.AddAttribute(9, "class", GradeAlone ? "piu-hide" : "broken");
-        builder.AddContent(10, l["Broken"]);
+        builder.OpenElement(9, "span");
+        builder.AddAttribute(10, "class", GradeAlone ? "piu-hide" : "broken");
+        builder.AddContent(11, l["Broken"]);
         builder.CloseElement();
     };
 

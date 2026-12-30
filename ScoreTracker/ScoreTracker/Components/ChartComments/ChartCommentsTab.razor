@@ -1,23 +1,18 @@
 @namespace ScoreTracker.Web.Components.ChartComments
 @using MediatR
 @using ScoreTracker.ChartComments.Contracts
-@using ScoreTracker.ChartComments.Contracts.Commands
-@using ScoreTracker.ChartComments.Contracts.Queries
-@using ScoreTracker.Communities.Contracts.Queries
 @using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Domain.SecondaryPorts
-@using System.Globalization
-@using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Services.Contracts
 @inject IMediator Mediator
 @inject IUiSettingsAccessor UiSettings
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 
-@if (_scopes.Count > 1)
+@if (_talk.Scopes.Count > 1)
 {
     <div class="cld-scopes" role="tablist">
-        @foreach (var scope in _scopes)
+        @foreach (var scope in _talk.Scopes)
         {
             var s = scope;
             <button type="button" class="@ScopeClass(s)" data-testid="@($"cmt-scope-{s.Label}")"
@@ -34,41 +29,41 @@
 }
 else
 {
-    @if (!IsNotes && (_page.TotalRoots > 1 || ReadInLocales.Count > 0))
+    @if (!_talk.IsNotes && (_talk.Page.TotalRoots > 1 || _talk.ReadInLocales.Count > 0))
     {
         <div class="cmt-subbar">
-            @if (_page.TotalRoots > 1)
+            @if (_talk.Page.TotalRoots > 1)
             {
                 <MudMenu Dense="true" AriaLabel="@L["Sort"]">
                     <ActivatorContent>
                         <span class="cmt-tmenu" data-testid="cmt-sort">@L["Sort"]:
-                            <b>@SortLabel(_sort)</b> <span class="cmt-car">▾</span></span>
+                            <b>@SortLabel(_talk.Sort)</b> <span class="cmt-car">▾</span></span>
                     </ActivatorContent>
                     <ChildContent>
                         <MudMenuItem data-testid="cmt-sort-top"
-                                     OnClick="() => SelectSort(CommentSort.Top)">@Ticked(_sort == CommentSort.Top, L["Top"])</MudMenuItem>
+                                     OnClick="() => SelectSort(CommentSort.Top)">@Ticked(_talk.Sort == CommentSort.Top, L["Top"])</MudMenuItem>
                         <MudMenuItem data-testid="cmt-sort-newest"
-                                     OnClick="() => SelectSort(CommentSort.Newest)">@Ticked(_sort == CommentSort.Newest, L["Newest"])</MudMenuItem>
+                                     OnClick="() => SelectSort(CommentSort.Newest)">@Ticked(_talk.Sort == CommentSort.Newest, L["Newest"])</MudMenuItem>
                     </ChildContent>
                 </MudMenu>
             }
             <MudSpacer></MudSpacer>
-            @if (ReadInLocales.Count > 0)
+            @if (_talk.ReadInLocales.Count > 0)
             {
                 <MudMenu Dense="true" AriaLabel="@L["Read in"]">
                     <ActivatorContent>
                         <span class="cmt-tmenu" data-testid="cmt-read-in">@L["Read in"]:
-                            <b>@(_preferredLocale == null ? L["Automatic"] : RenderingLocaleName(_preferredLocale))</b>
+                            <b>@(_talk.ReadIn == null ? L["Automatic"] : CommentOffers.LanguageToReadIn(_talk.ReadIn))</b>
                             <span class="cmt-car">▾</span></span>
                     </ActivatorContent>
                     <ChildContent>
                         <MudMenuItem data-testid="cmt-read-in-auto"
-                                     OnClick="() => SelectReadIn(string.Empty)">@Ticked(_preferredLocale == null, L["Automatic"])</MudMenuItem>
-                        @foreach (var locale in ReadInLocales)
+                                     OnClick="() => SelectReadIn(string.Empty)">@Ticked(_talk.ReadIn == null, L["Automatic"])</MudMenuItem>
+                        @foreach (var locale in _talk.ReadInLocales)
                         {
                             var l = locale;
                             <MudMenuItem data-testid="@($"cmt-read-in-{l}")"
-                                         OnClick="() => SelectReadIn(l)">@Ticked(_preferredLocale == l, RenderingLocaleName(l))</MudMenuItem>
+                                         OnClick="() => SelectReadIn(l)">@Ticked(_talk.ReadIn == l, CommentOffers.LanguageToReadIn(l))</MudMenuItem>
                         }
                     </ChildContent>
                 </MudMenu>
@@ -78,31 +73,31 @@ else
 
     @if (CurrentUser.IsLoggedIn)
     {
-        @if (!CanPostHere)
+        @if (!_talk.MayPostHere)
         {
             <div class="cmt-cannot-post" data-testid="cmt-cannot-post">@L["You can't post here right now."]</div>
         }
-        else if (_consent.NeedsAnything)
+        else if (_talk.Consent.NeedsAnything)
         {
-            <CommentRulesCard NeedsTerms="_consent.NeedsTerms"
-                              NeedsPublicIdentityConsent="_consent.NeedsPublicIdentityConsent"
+            <CommentRulesCard NeedsTerms="_talk.Consent.NeedsTerms"
+                              NeedsPublicIdentityConsent="_talk.Consent.NeedsPublicIdentityConsent"
                               OnAccepted="AcceptTerms"></CommentRulesCard>
         }
         else
         {
-            <CommentComposer Placeholder="@(IsNotes ? L["Add a note…"] : L["Add a comment…"])"
-                             SubmitLabel="@(IsNotes ? L["Save note"] : L["Comment"])"
-                             AudienceNote="@AudienceNote" AvatarUrl="@AvatarUrl" ShowAvatar="!IsNotes"
+            <CommentComposer Placeholder="@(_talk.IsNotes ? L["Add a note…"] : L["Add a comment…"])"
+                             SubmitLabel="@(_talk.IsNotes ? L["Save note"] : L["Comment"])"
+                             AudienceNote="@AudienceNote" AvatarUrl="@AvatarUrl" ShowAvatar="!_talk.IsNotes"
                              TestId="cmt-root-composer" OnSubmit="Post"></CommentComposer>
         }
     }
 
-    @if (_page.Roots.Count == 0)
+    @if (_talk.Page.Roots.Count == 0)
     {
         <div class="cmt-empty">@EmptyText</div>
     }
 
-    @foreach (var root in _page.Roots)
+    @foreach (var root in _talk.Page.Roots)
     {
         @if (_editing == root.Id)
         {
@@ -110,8 +105,8 @@ else
         }
         else
         {
-            <CommentRow Comment="root" IsNote="IsNotes" CanInteract="CurrentUser.IsLoggedIn"
-                        CanWrite="CanPostHere"
+            <CommentRow Comment="root" IsNote="_talk.IsNotes" CanInteract="CurrentUser.IsLoggedIn"
+                        CanWrite="_talk.MayPostHere"
                         IsFocused="@(FocusCommentId == root.Id)" Confirming="ConfirmingFor(root.Id)"
                         Reporting="@(_reporting == root.Id)"
                         OnVote="Vote" OnReply="StartReply" OnEdit="StartEdit" OnDelete="AskToDelete"
@@ -136,7 +131,7 @@ else
             else
             {
                 <CommentRow Comment="reply" IsReply="true" CanInteract="CurrentUser.IsLoggedIn"
-                            CanWrite="CanPostHere"
+                            CanWrite="_talk.MayPostHere"
                             IsFocused="@(FocusCommentId == reply.Id)" Confirming="ConfirmingFor(reply.Id)"
                             Reporting="@(_reporting == reply.Id)"
                             OnVote="Vote" OnEdit="StartEdit" OnDelete="AskToDelete" OnRemove="AskToRemove"
@@ -148,7 +143,7 @@ else
         }
     }
 
-    @if (_page.HasMore)
+    @if (_talk.Page.HasMore)
     {
         <div class="cmt-more">
             <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="ShowMore"
@@ -510,25 +505,15 @@ else
 </style>
 
 @code {
-    private const int PageSize = 20;
-
-    private const int FocusTake = 500;
-
+    private ChartTalk _talk = null!;
     private (int Request, CommentAudience? Audience, Guid? Focus)? _applied;
 
-    private CommentPageRecord _page = new(Array.Empty<CommentRecord>(), 0, false);
-    private IReadOnlyList<CommentScopeRecord> _scopes = Array.Empty<CommentScopeRecord>();
-    private CommentConsentRecord _consent = new(false, false);
-    private CommentAudience _audience = CommentAudience.Public;
-    private CommentSort _sort = CommentSort.Top;
     private Guid? _replyingTo;
     private Guid? _reporting;
     private (Guid Id, CommentRow.CommentAction Action)? _confirming;
     private Guid _editing = Guid.Empty;
     private string? _editingText;
-    private int _take = PageSize;
     private bool _loading = true;
-    private (Guid Chart, CommentAudience Audience, CommentSort Sort, int Take)? _loadedFor;
 
     [Parameter] public Guid ChartId { get; set; }
 
@@ -544,49 +529,13 @@ else
 
     private string? _pendingLink;
 
-    private const string ReadInSettingKey = "Comments__ReadIn";
-
-    private string? _preferredLocale;
-    private bool _readInLoaded;
-
-    private bool IsNotes => _audience.IsPrivate;
-
-    private IReadOnlyList<string> ReadInLocales =>
-        _page.TranslationOffered || PageRenderingLocales.Count > 0
-            ? new[] { Translations.Contracts.TranslationTarget.Pivot }
-                .Concat(Translations.Contracts.TranslationTarget.All)
-                .OrderBy(locale => locale, StringComparer.Ordinal)
-                .ToArray()
-            : Array.Empty<string>();
-
-    private IReadOnlyList<string> PageRenderingLocales => _page.Roots
-        .SelectMany(root => root.Replies.Prepend(root))
-        .Where(comment => comment.Translation != null)
-        .SelectMany(comment => comment.Translation!.AvailableLocales)
-        .Distinct()
-        .ToArray();
-
     private async Task SelectReadIn(string value)
     {
         var picked = string.IsNullOrEmpty(value) ? null : value;
-        if (picked == _preferredLocale) return;
+        if (picked == _talk.ReadIn) return;
 
-        _preferredLocale = picked;
-        await UiSettings.SetSetting(ReadInSettingKey, picked ?? string.Empty);
-        await Reload();
-    }
-
-    private static string RenderingLocaleName(string locale)
-    {
-        var primary = locale.Split('-')[0];
-        try
-        {
-            return CultureInfo.GetCultureInfo(primary).NativeName;
-        }
-        catch (CultureNotFoundException)
-        {
-            return locale;
-        }
+        await _talk.KeepReadingInAsync(picked);
+        await Load(_talk.ReadAsync());
     }
 
     private string SortLabel(CommentSort sort)
@@ -606,7 +555,7 @@ else
 
     private string? AvatarUrl => CurrentUser.IsLoggedIn ? CurrentUser.User.ProfileImage.ToString() : null;
 
-    private string AudienceNote => IsNotes
+    private string AudienceNote => _talk.IsNotes
         ? L["Only you can see this"]
         : L["Posting to {0} as {1}", ScopeLabel, CurrentUser.User.Name.ToString()];
 
@@ -614,7 +563,7 @@ else
     {
         get
         {
-            if (IsNotes) return L["Notes you write here are only ever visible to you."];
+            if (_talk.IsNotes) return L["Notes you write here are only ever visible to you."];
 
             return CurrentUser.IsLoggedIn
                 ? L["Nothing here yet. Share what you know about this chart."]
@@ -623,13 +572,16 @@ else
     }
 
     private string ScopeLabel =>
-        _scopes.FirstOrDefault(s => s.Audience == _audience)?.Label.ToString() ?? L["Public"].Value;
-
-    private bool CanPostHere => _scopes.FirstOrDefault(s => s.Audience == _audience)?.CanPost ?? true;
+        _talk.Scopes.FirstOrDefault(s => s.Audience == _talk.Audience)?.Label.ToString() ?? L["Public"].Value;
 
     private string ScopeClass(CommentScopeRecord scope)
     {
-        return scope.Audience == _audience ? "cld-chip cld-chip-on" : "cld-chip";
+        return scope.Audience == _talk.Audience ? "cld-chip cld-chip-on" : "cld-chip";
+    }
+
+    protected override void OnInitialized()
+    {
+        _talk = new ChartTalk(Mediator, CurrentUser, UiSettings, ChartId);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -639,92 +591,48 @@ else
         if (handoff != _applied)
         {
             _applied = handoff;
-            if (InitialAudience is { } initial)
-            {
-                _audience = initial;
-                _replyingTo = null;
-            }
-
-            if (FocusCommentId != null) _take = FocusTake;
+            if (InitialAudience != null) _replyingTo = null;
+            _talk.ComeFor(FocusCommentId, InitialAudience);
         }
 
-        if (!_readInLoaded)
-        {
-            _readInLoaded = true;
-            var stored = await UiSettings.GetSetting(ReadInSettingKey);
-            _preferredLocale = string.IsNullOrWhiteSpace(stored) ? null : stored;
-        }
-
-        if (_scopes.Count == 0 && CurrentUser.IsLoggedIn)
-        {
-            _scopes = await Mediator.Send(new GetMyCommentScopesQuery());
-            await AddModeratorScopeIfNeeded();
-        }
-
-        var key = (ChartId, _audience, _sort, _take);
-        if (_loadedFor == key) return;
-        _loadedFor = key;
-        await Load();
+        await _talk.MeetTheReaderAsync(InitialAudience);
+        if (!_talk.IsAskedFor) await Load(_talk.ReadAsync());
     }
 
-    private async Task AddModeratorScopeIfNeeded()
-    {
-        if (InitialAudience is not { Kind: CommentAudienceKind.Community, CommunityId: { } clubId })
-            return;
-        if (!CurrentUser.User.IsAdmin || _scopes.Any(s => s.Audience == InitialAudience)) return;
-
-        var names = await Mediator.Send(new GetCommunityNamesQuery(new[] { clubId }));
-        var label = names.TryGetValue(clubId, out var name) ? name : Name.From("Community");
-        _scopes = _scopes.Append(new CommentScopeRecord(InitialAudience.Value, label, CanPost: false)).ToArray();
-    }
-
-    private async Task Load()
+    private async Task Load(Task reading)
     {
         _loading = true;
-        _consent = await Mediator.Send(new GetCommentConsentQuery(_audience));
-        _page = await Mediator.Send(new GetChartCommentsQuery(ChartId, _audience, _sort, _take,
-            CultureInfo.CurrentUICulture.Name, _preferredLocale));
+        await reading;
         _loading = false;
     }
 
-    private async Task SelectScope(CommentScopeRecord scope)
+    private Task SelectScope(CommentScopeRecord scope)
     {
-        if (scope.Audience == _audience) return;
-        _audience = scope.Audience;
+        if (scope.Audience == _talk.Audience) return Task.CompletedTask;
         _replyingTo = null;
-        _take = PageSize;
-        if (_audience.IsPrivate) _sort = CommentSort.Newest;
-        await Reload();
+
+        return Load(_talk.TurnToAsync(scope.Audience));
     }
 
-    private async Task SelectSort(CommentSort sort)
+    private Task SelectSort(CommentSort sort)
     {
-        if (_sort == sort) return;
-        _sort = sort;
-        await Reload();
+        return _talk.Sort == sort ? Task.CompletedTask : Load(_talk.SortByAsync(sort));
     }
 
-    private async Task ShowMore()
+    private Task ShowMore()
     {
-        _take += PageSize;
-        await Reload();
-    }
-
-    private async Task Reload()
-    {
-        _loadedFor = (ChartId, _audience, _sort, _take);
-        await Load();
+        return Load(_talk.ReadMoreAsync());
     }
 
     private Task Post(string text)
     {
-        return Dispatch(new PostCommentCommand(ChartId, _audience, text));
+        return Dispatch(() => _talk.PostAsync(text));
     }
 
     private Task Reply(Guid rootId, string text)
     {
         _replyingTo = null;
-        return Dispatch(new ReplyToCommentCommand(rootId, text));
+        return Dispatch(() => _talk.AnswerAsync(rootId, text));
     }
 
     private void StartReply(CommentRecord comment)
@@ -737,26 +645,16 @@ else
         _reporting = _reporting == comment.Id ? null : comment.Id;
     }
 
-    private async Task SubmitReport((CommentRecord Comment, CommentReportReason Reason, string? ViewedLocale) request)
+    private async Task SubmitReport((CommentRecord Comment, CommentReportReason Reason, bool ReadTheOriginal) request)
     {
         _reporting = null;
-        try
-        {
-            await Mediator.Send(new ReportCommentCommand(request.Comment.Id, request.Reason,
-                request.ViewedLocale));
-        }
-        catch (CommentNotAllowedException exception)
-        {
-            Snackbar.Add(exception.Message, Severity.Warning);
-            return;
-        }
-
-        Snackbar.Add(L["Thanks — a moderator will take a look."].Value, Severity.Success);
+        if (await IsDone(() => _talk.ReportAsync(request.Comment, request.Reason, request.ReadTheOriginal)))
+            Snackbar.Add(L["Thanks — a moderator will take a look."].Value, Severity.Success);
     }
 
     private async Task StartEdit(CommentRecord comment)
     {
-        _editingText = await Mediator.Send(new GetMyCommentTextQuery(comment.Id));
+        _editingText = await _talk.WordsOfAsync(comment.Id);
         _editing = _editingText == null ? Guid.Empty : comment.Id;
     }
 
@@ -764,17 +662,16 @@ else
     {
         return @<CommentComposer Reply="reply" StartOpen="true" InitialText="@_editingText"
                                  Placeholder="@L["Add a comment…"]" SubmitLabel="@L["Save"]"
-                                 AvatarUrl="@AvatarUrl" ShowAvatar="!IsNotes" TestId="cmt-edit-composer"
+                                 AvatarUrl="@AvatarUrl" ShowAvatar="!_talk.IsNotes" TestId="cmt-edit-composer"
                                  OnSubmit="@(text => SaveEdit(comment.Id, text))"
                                  OnCancel="CancelEdit"></CommentComposer>;
     }
 
     private Task SaveEdit(Guid commentId, string text)
     {
-        _editing = Guid.Empty;
-        _editingText = null;
+        CancelEdit();
 
-        return Dispatch(new EditCommentCommand(commentId, text));
+        return Dispatch(() => _talk.EditAsync(commentId, text));
     }
 
     private void CancelEdit()
@@ -785,7 +682,7 @@ else
 
     private Task Vote(CommentRecord comment)
     {
-        return Dispatch(new VoteOnCommentCommand(comment.Id, !comment.ViewerVoted));
+        return Dispatch(() => _talk.VoteAsync(comment.Id, !comment.ViewerVoted));
     }
 
     private void AskToDelete(CommentRecord comment)
@@ -802,9 +699,9 @@ else
     {
         _confirming = null;
 
-        return request.Action == CommentRow.CommentAction.Remove
-            ? Dispatch(new RemoveCommentCommand(request.Comment.Id))
-            : Dispatch(new DeleteCommentCommand(request.Comment.Id));
+        return Dispatch(() => request.Action == CommentRow.CommentAction.Remove
+            ? _talk.RemoveAsync(request.Comment.Id)
+            : _talk.DeleteAsync(request.Comment.Id));
     }
 
     private CommentRow.CommentAction? ConfirmingFor(Guid commentId)
@@ -814,36 +711,25 @@ else
 
     private Task AcceptTerms(bool consentedToPublicIdentity)
     {
-        return Dispatch(new AcceptCommentTermsCommand(consentedToPublicIdentity));
+        return Dispatch(() => _talk.AgreeAsync(consentedToPublicIdentity));
     }
 
-    private async Task Dispatch<TRequest>(TRequest request) where TRequest : IRequest
+    private async Task Dispatch(Func<Task> send)
+    {
+        if (await IsDone(send)) await Load(_talk.ReadAsync());
+    }
+
+    private async Task<bool> IsDone(Func<Task> send)
     {
         try
         {
-            await Mediator.Send(request);
+            await send();
+            return true;
         }
         catch (CommentNotAllowedException exception)
         {
             Snackbar.Add(exception.Message, Severity.Warning);
-            return;
+            return false;
         }
-
-        await Reload();
-    }
-
-    private async Task Dispatch<TResponse>(IRequest<TResponse> request)
-    {
-        try
-        {
-            await Mediator.Send(request);
-        }
-        catch (CommentNotAllowedException exception)
-        {
-            Snackbar.Add(exception.Message, Severity.Warning);
-            return;
-        }
-
-        await Reload();
     }
 }

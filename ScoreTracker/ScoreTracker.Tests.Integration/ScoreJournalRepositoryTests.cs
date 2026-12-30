@@ -822,8 +822,26 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var passRow = Assert.Single(rows, r => r.IsNonLifebarBreak);
         Assert.Equal(userA, passRow.UserId);
         Assert.Equal(703, passRow.Judgements.NoteCount);
+        Assert.Equal(Now, passRow.OccurredAt);
         var lifeRow = Assert.Single(rows, r => !r.IsNonLifebarBreak);
         Assert.Equal(125, lifeRow.Judgements.NoteCount);
+    }
+
+    [Fact]
+    public async Task APlayerHasPlayedAChartOnceAPlayOfItIsKeptOnAnyMix()
+    {
+        var player = await _seed.SeedUserAsync();
+        var somebodyElse = await _seed.SeedUserAsync();
+        var chart = await _seed.SeedChartAsync();
+        var repo = BuildRepository();
+        await repo.AppendObservations(new[]
+        {
+            Entry(player, chart, Now, 0, isBroken: true) with { IsStageBroken = true, IsBest = false },
+            Entry(somebodyElse, await _seed.SeedChartAsync(), Now, 950000, mix: MixEnum.Phoenix2)
+        }, CancellationToken.None);
+
+        Assert.True(await repo.HasPlayed(player, chart, CancellationToken.None));
+        Assert.False(await repo.HasPlayed(somebodyElse, chart, CancellationToken.None));
     }
 
     private static ScoreJournalEntry Entry(Guid userId, Guid chartId, DateTimeOffset at, int score,

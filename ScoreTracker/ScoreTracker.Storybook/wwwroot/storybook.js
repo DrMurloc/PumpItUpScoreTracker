@@ -416,6 +416,11 @@
     const { force } = question.dataset, yes = $('[data-yes]', question); PIU.asks(question, true); if (force === 'failed') $('.ask', question).dataset.failed = '';
     if (force === 'busy') { PIU.working(yes, true); $('[data-no]', question).disabled = true; }
   });
+  PIU.arrives('.piu-video:is([data-force=loading], [data-force=offline])', video => {
+    if (video.dataset.force === 'offline') { $(':scope > .line', video).hidden = false; return; }
+    $('.reel', video).dataset.state = 'loading'; $('.start', video).setAttribute('aria-busy', 'true');
+  });
+  $$('[data-line-at]').forEach(box => { const line = $('.bars', box), now = $('.now', line); now.hidden = false; now.style.left = `${100 * box.dataset.lineAt / line.dataset.long}%`; });
   PIU.arrives('.live:not([inert]) [data-begins-by]', box => $(box.dataset.beginsBy, box)?.click());
   PIU.arrives('.live:not([inert])', live => { const box = live.closest('[data-asks-at]'); if (box) PIU.asks($$('.piu-confirm', live)[box.dataset.asksAt]); });
   $$('[data-card]').forEach(place => {

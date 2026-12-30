@@ -71,6 +71,10 @@ else
     public bool Plain { get; set; }
 
     [Parameter]
+    [Says("The score it was. The number counts from there once, as it arrives.")]
+    public int? CountsFrom { get; set; }
+
+    [Parameter]
     [Says("A group’s line was pressed. Without it, that board opens in `ChartDetails`.")]
     public EventCallback<PeerBoard> OnOpenBoard { get; set; }
 
@@ -94,7 +98,7 @@ else
 
     protected override void OnParametersSet()
     {
-        _drawn = new DrawnScore(Score, Mix);
+        _drawn = new DrawnScore(Score, Mix, CountsFrom: CountsFrom);
         _progress = Score is { Number: { } number, Result.IsBroken: false } && !Mix.UsesLegacyScoring() ? GradeProgress.Of(PhoenixScore.From(number), Mix) : null;
         _ink = _progress == null ? default : (Colors ?? Theirs ?? ScoreColors.Usual).InkOf(Place, Standing?.Of ?? 0, _progress);
     }
@@ -139,7 +143,7 @@ else
         <div class="groups">
             @foreach (var board in standing.Boards)
             {
-                <button type="button" class="row" @onclick="() => OnOpenBoard.InvokeAsync(board)">@SignOf(board.Group)<span class="what">@board.Name@if (board.NotPassed > 0 || board.FromOfficialBoards > 0) {<small>@if (board.NotPassed > 0) {<span>@(board.NotPassed == 1 ? L["1 hasn’t passed it"] : L["{0} haven’t passed it", board.NotPassed])</span>}@if (board.NotPassed > 0 && board.FromOfficialBoards > 0) {@(", ")}@if (board.FromOfficialBoards > 0) {<span>@L["{0} from the official boards", board.FromOfficialBoards]</span>}</small>}</span><b data-none="@((board.Passed == 0).When())">@says(board)</b>@IconArt.Draw(IconName.Next)</button>
+                <button type="button" class="row" data-shut @onclick="() => OnOpenBoard.InvokeAsync(board)">@SignOf(board.Group)<span class="what">@board.Name@if (board.NotPassed > 0 || board.FromOfficialBoards > 0) {<small>@if (board.NotPassed > 0) {<span>@(board.NotPassed == 1 ? L["1 hasn’t passed it"] : L["{0} haven’t passed it", board.NotPassed])</span>}@if (board.NotPassed > 0 && board.FromOfficialBoards > 0) {@(", ")}@if (board.FromOfficialBoards > 0) {<span>@L["{0} from the official boards", board.FromOfficialBoards]</span>}</small>}</span><b data-none="@((board.Passed == 0).When())">@says(board)</b>@IconArt.Draw(IconName.Next)</button>
             }
         </div>
     }</text>;

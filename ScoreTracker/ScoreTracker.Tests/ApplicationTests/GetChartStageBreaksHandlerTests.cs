@@ -19,6 +19,7 @@ public sealed class GetChartStageBreaksHandlerTests
     private static readonly Guid ChartId = Guid.NewGuid();
     private static readonly Guid Viewer = Guid.NewGuid();
     private static readonly Guid Stranger = Guid.NewGuid();
+    private static readonly DateTimeOffset At = new(2026, 9, 1, 20, 15, 0, TimeSpan.Zero);
 
     private readonly Mock<IScoreJournalRepository> _journal = new();
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
@@ -40,9 +41,9 @@ public sealed class GetChartStageBreaksHandlerTests
     {
         SetupRows(
             new ChartStageBreakRow(Viewer, new JudgementCounts(700, 2, 0, 0, 1), true,
-                "PerfectGame", "SSS+"),
+                "PerfectGame", "SSS+", OccurredAt: At),
             new ChartStageBreakRow(Stranger, new JudgementCounts(100, 0, 0, 5, 20), false,
-                IsWalkOff: true));
+                IsWalkOff: true, OccurredAt: At));
 
         var result = await Build().Handle(new GetChartStageBreaksQuery(ChartId, MixEnum.Phoenix2, Viewer),
             CancellationToken.None);
@@ -62,6 +63,8 @@ public sealed class GetChartStageBreaksHandlerTests
         Assert.Equal(20, rows[1].Misses);
         Assert.False(rows[0].IsWalkOff);
         Assert.True(rows[1].IsWalkOff);
+        Assert.Equal(At, rows[0].ViewerPlayedAt);
+        Assert.Null(rows[1].ViewerPlayedAt);
     }
 
     [Fact]

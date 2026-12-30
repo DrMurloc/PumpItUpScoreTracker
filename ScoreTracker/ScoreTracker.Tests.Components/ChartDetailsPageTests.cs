@@ -35,7 +35,7 @@ public sealed class ChartDetailsPageTests : ComponentTestBase
         ComponentFactories.AddStub<ChartVideoPlayer>();
         ComponentFactories.AddStub<ChartRecordPanel>();
         ComponentFactories.AddStub<ChartEvidenceSection>();
-        ComponentFactories.AddStub<StepChartCommentPanel>();
+        ComponentFactories.AddStub<StepChartCommentPanelOfToday>();
         ComponentFactories.AddStub<ChartLeaderboardScopes>();
         ComponentFactories.AddStub<SimilarChartsStaticGrid>();
         ComponentFactories.AddStub<SimilarChartsShelf>();

@@ -115,6 +115,15 @@ public sealed class LabPage : ComponentBase
             "LiveWatchedDraw" => Draw.Live<WatchedDraws>(),
             "LiveBracket" => Draw.Live<Brackets>(),
             "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
+            "LiveFilms" => Draw.Live<Films>(),
+            "LiveRecords" => Draw.Live<Records>(),
+            "LiveTalks" => Draw.Live<Talks>(),
+            "LiveFirstWords" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private)),
+            "LiveOnwards" => Draw.Live<Onwards>(),
+            "Steps" => Draw.Part<StepCharts>(),
+            "LiveReport" => Draw.Live<Talks>(("FromAReport", true)),
+            "Films" => Draw.Part<Films>(),
+            "FilmThatPlays" => Draw.Part<ChartVideo>(("Song", SampleCharts.Odin.Song), ("Source", "https://www.youtube.com/embed/odin"), ("Plays", true)),
             _ => Draw.Part<Rows>()
         }));
         builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" or "LiveTool" ? Draw.Part<ReconnectCard>() : Draw.Html(What == "LiveAccount" ? TheSitesOwnCard : """<div id="components-reconnect-modal"></div>"""));

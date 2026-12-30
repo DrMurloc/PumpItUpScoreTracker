@@ -95,6 +95,18 @@ html[data-bar]:has(dialog.piu-dialog:modal){scrollbar-gutter:stable}
 html:has(dialog.piu-dialog:modal:not([data-side])){overflow:hidden}
 @media(max-width:699.98px){html:has(dialog.piu-dialog:modal){overflow:hidden}}
 @media(min-width:700px) and (min-height:520.02px){dialog.piu-dialog:is([data-scrim=light],[data-side=right])::backdrop{background:color-mix(in srgb,var(--mix-bg) 48%,transparent)}}
+.piu-dialog[data-width=two]{--w:1080px}
+dialog.piu-dialog[data-width=two]{height:min(800px,calc(100dvh - 48px));max-height:calc(100dvh - 48px)}
+.piu-dialog>.body>.column{min-width:0}
+.piu-dialog>.body:not([data-flush])>.column+.column{margin-top:1rem}
+@media(max-width:699.98px),(max-height:520px){dialog.piu-dialog[data-width=two]{height:min(95dvh,calc(100dvh - 32px));max-height:calc(100dvh - 32px)}}
+@container (min-width:41.5rem){
+  .piu-dialog[data-width=two]>.body:has(>.column){display:grid;grid-template:minmax(0,1fr)/minmax(0,1.12fr) minmax(0,1fr);padding:0;overflow:hidden}
+  .piu-dialog>.body>.column{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+  .piu-dialog>.body:not([data-flush])>.column{padding:1rem 1.125rem}
+  .piu-dialog>.body:not([data-flush])>.column+.column{margin-top:0}
+  .piu-dialog>.body>.column+.column{border-inline-start:1px solid var(--line)}
+}
 dialog.piu-dialog[data-keys]{margin-bottom:var(--keys);max-height:calc(100dvh - var(--keys) - 4px)}
 .piu-dialog>.foot>.ask{display:none;flex:1 1 100%;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;min-width:0}
 .piu-dialog>.foot>.ask>.words{display:grid;gap:.125rem;min-width:0;flex:1 1 9rem}

@@ -117,20 +117,31 @@ public sealed class GroupsTests
     [Trait("Verifies", "Y26FLAG-011")]
     public void PerPlayerIsThePlayerInTheMiddleOrHalfwayBetweenTwo()
     {
-        var hard = new ChartBuilder().WithSongName("Vacuum").WithLevel(24).Build();
-        var tooEasy = new ChartBuilder().WithSongName("Cleaner").WithLevel(23).Build();
-        RecapPlayer With(int perfectGames, int songs, int days, bool passedHard = false) => new RecapPlayerBuilder().From("Peru")
+        RecapPlayer With(int perfectGames, int songs, int days) => new RecapPlayerBuilder().From("Peru")
             .Played(Enumerable.Range(0, songs).Select(i => new RecapPlayBuilder().On(Songs[i]).At(Evening.AddDays(i % days).AddMinutes(i)).Build()))
-            .Passed(Songs.Take(perfectGames), 1_000_000).Passed(passedHard ? [hard, tooEasy] : [tooEasy]).Build();
+            .Passed(Songs.Take(perfectGames), 1_000_000).Build();
 
-        var five = new[] { With(0, 1, 1), With(1, 2, 1, true), With(7, 9, 3, true), With(9, 40, 7, true), With(12, 60, 8) };
-        Assert.Equal([7, 1, 9, 3], FiguresOf(FlagsOf(five)));
-        Assert.Equal([4, .5, 5.5, 2], FiguresOf(FlagsOf([.. five, With(0, 1, 1)])));
+        var five = new[] { With(0, 1, 1), With(1, 2, 1), With(7, 9, 3), With(9, 40, 7), With(12, 60, 8) };
+        Assert.Equal([7, 9, 3], FiguresOf(FlagsOf(five)));
+        Assert.Equal([4, 5.5, 2], FiguresOf(FlagsOf([.. five, With(0, 1, 1)])));
 
         static double[] FiguresOf(GroupBoards<string> flags) => new[]
         {
-            GroupBoard2026.PerfectGames, GroupBoard2026.HardPasses, GroupBoard2026.Songs, GroupBoard2026.Days
+            GroupBoard2026.PerfectGames, GroupBoard2026.Songs, GroupBoard2026.Days
         }.Select(board => FigureOf(flags, board)!.Value).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FLAG-011")]
+    public void PassesAtTwentyFourAndUpAreEverybodysAddedUpEvenWhenMostHaveNone()
+    {
+        var hard = AMadeUpYear.Charts(2, 24);
+        var tooEasy = AMadeUpYear.Charts(3, 23);
+        var withoutADatedPlay = new RecapPlayerBuilder().From("Peru").Passed(hard).Build();
+
+        var flags = FlagsOf([.. Five("Peru"), From("Peru").Passed(hard).Passed(tooEasy), From("Peru").Passed(hard[0]), withoutADatedPlay]);
+
+        Assert.Equal(3, FigureOf(flags, GroupBoard2026.HardPasses));
     }
 
     [Fact]

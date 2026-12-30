@@ -27,6 +27,29 @@ public sealed class DialogTests : ComponentTestBase
     }
 
     [Fact]
+    public void WithSomethingBesideItHasTwoColumnsOnceItHasLoaded()
+    {
+        var dialog = RenderComponent<Dialog>(p => p.Add(d => d.Title, "Odin").Add(d => d.Load, Load.First).AddChildContent("<p>The video</p>").Add(d => d.Beside, "<p>The board</p>"));
+
+        Assert.Equal(("two", 0), (dialog.Find("dialog").GetAttribute("data-width"), dialog.FindAll(".column").Count));
+
+        dialog.SetParametersAndRender(p => p.Add(d => d.Load, Load.Ready));
+
+        Assert.Equal(["The video", "The board"], dialog.FindAll(".body > .column").Select(column => column.TextContent));
+    }
+
+    [Fact]
+    [Trait("Verifies", "LIB-006")]
+    public void WithAHeadingOfItsOwnItIsStillNamedAfterItsTitle()
+    {
+        var dialog = RenderComponent<Dialog>(p => p.Add(d => d.Title, "1950").Add(d => d.Eyebrow, "Phoenix 2").Add(d => d.Heading, "<h2 tabindex=\"-1\"><a href=\"/Chart\">1950 ›</a></h2>"));
+
+        Assert.Equal(("1950", null), (dialog.Find("dialog").GetAttribute("aria-label"), dialog.Find("dialog").GetAttribute("aria-labelledby")));
+        Assert.Equal("1950 ›", dialog.Find(".titles").TextContent);
+        Assert.Equal("/Chart", dialog.Find(".titles > h2 > a").GetAttribute("href"));
+    }
+
+    [Fact]
     public void WithoutAnIdItHasOneOfItsOwnAndItsXClosesIt()
     {
         var two = RenderComponent<Actions>(p => p.AddChildContent<Dialog>(d => d.Add(x => x.Title, "One")).AddChildContent<Dialog>(d => d.Add(x => x.Title, "Two")));

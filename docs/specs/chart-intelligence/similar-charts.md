@@ -271,7 +271,7 @@ when none scores, the shelf MUST go on showing the charts it showed. `Clear` MUS
 ### Requirement: SIMILAR-015 The chart details dialog shows the matches
 The chart details dialog's `Chart Stats` tab MUST show, under "Charts like this", the chart's matches on the dialog's
 mix, best first, each as its jacket with its difficulty bubble, six to a row and three on a screen narrower than 500
-pixels, and "No similar charts for this one yet." when it has none; choosing one MUST step into it as DETAILS-012
+pixels, and "No similar charts for this one yet." when it has none; choosing one MUST step into it as DETAILS-017
 states.
 
 #### Scenario: only charts under the floor

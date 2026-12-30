@@ -1,0 +1,139 @@
+@using ScoreTracker.ChartComments.Contracts
+@using Audience = ScoreTracker.Components.Audience
+@inject ICurrentUserAccessor CurrentUser
+@inject IJSRuntime Browser
+@inject ILogger<CommentsTab> Log
+
+<div class="cd-talk" @ref="_box">
+    @if (_hasFailed)
+    {
+        <Notice Tone="Tone.Danger" Live="true">
+            <ChildContent>@L["Something went wrong."]</ChildContent>
+            <Actions><Button Size="LibrarySize.Small" OnClick="() => ReadAsync(Load.Replacing, MeetAndReadAsync)">@L["Try again"]</Button></Actions>
+        </Notice>
+    }
+    <CommentThread Items="_items" HasMore="Talk.Page.HasMore" OnMore="() => ReadAsync(Load.Refreshing, Talk.ReadMoreAsync)" Load="_load" You="_you" Audiences="Audiences" Audience="Now" AudienceChanged="TurnToAsync"
+                   Order="Order" OrderChanged="SortByAsync" Languages="Languages" ReadIn="@Talk.ReadIn" ReadInChanged="language => ReadAsync(Load.Refreshing, () => ReadInAsync(language))"
+                   Needs="Needs" Reasons="_reasons" CameFor="_cameFor" OnAct="DoAsync" OnStep="OnStep" inert="@(_load == Load.First ? "" : null)" />
+</div>
+
+@code {
+    private static readonly CommentScopeRecord[] EverybodysOwn = [new(CommentAudience.Public, Name.From("Public")), new(CommentAudience.Private, Name.From("Notes"))];
+
+    private PlayerCard? _you;
+    private IReadOnlyList<Choice<string>> _reasons = [];
+    private IReadOnlyList<CommentItem> _items = [];
+    private CommentAudience? _itemsAreFor;
+    private Load _load = Load.First;
+    private bool _hasFailed;
+    private int _readings;
+    private ThreadPick? _asked;
+    private bool _wasAsked;
+    private Guid? _cameFor;
+    private bool _lands;
+    private ElementReference _box;
+
+    [Parameter] [EditorRequired] public ChartTalk Talk { get; set; } = null!;
+
+    [Parameter] public ThreadPick? Asked { get; set; }
+
+    [Parameter] public EventCallback<decimal> OnStep { get; set; }
+
+    private IReadOnlyList<CommentScopeRecord> Scopes => _you == null || Talk.Scopes.Count > 0 ? Talk.Scopes : EverybodysOwn;
+
+    private Audience[] Audiences => Scopes.Select(scope => new Audience(IdOf(scope), scope.Label) { IsNotes = scope.Audience.IsPrivate, MayPost = scope.CanPost, Group = scope.Audience.Kind == CommentAudienceKind.Community ? L["Communities"].Value : null }).ToArray();
+
+    private Audience Now => Audiences.FirstOrDefault(audience => audience.Id == Talk.Audience.ToString()) ?? new Audience(Talk.Audience.ToString(), L["Public"]) { MayPost = Talk.MayPostHere };
+
+    private CommentOrder? Order => Talk.IsNotes || Talk.Page.TotalRoots < 2 ? null : Talk.Sort == CommentSort.Top ? CommentOrder.Top : CommentOrder.Newest;
+
+    private Choice<string>[] Languages => Talk.IsNotes ? [] : Talk.ReadInLocales.Select(locale => new Choice<string>(locale, CommentOffers.LanguageToReadIn(locale))).ToArray();
+
+    private bool ShowsWhoTheyAre => _itemsAreFor is { IsPublic: true } ? !Talk.Consent.NeedsPublicIdentityConsent : CurrentUser.IsLoggedIn && CurrentUser.User.IsPublic;
+
+    private CommentNeeds Needs => Talk.IsNotes ? CommentNeeds.None
+        : (Talk.Consent.NeedsTerms ? CommentNeeds.Rules : CommentNeeds.None) | (Talk.Audience.IsPublic && !ShowsWhoTheyAre ? CommentNeeds.Private : CommentNeeds.None);
+
+    protected override void OnInitialized()
+    {
+        _you = CurrentUser.IsLoggedIn ? PlayerCards.Of(CurrentUser.User, null, CurrentUser.User.Id) : null;
+        _reasons = CommentOffers.Reasons.Select(reason => new Choice<string>(reason.ToString(), CommentOffers.NameOf(reason, L))).ToArray();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_wasAsked && ReferenceEquals(Asked, _asked)) return;
+        (_asked, _wasAsked, _cameFor) = (Asked, true, null);
+        Talk.ComeFor(Asked?.Comment, Asked?.Audience);
+        await ReadAsync(Talk.Audience == _itemsAreFor ? Load.Refreshing : Load.Replacing, MeetAndReadAsync);
+        (_cameFor, _lands) = (_asked?.Comment, _asked?.Comment != null);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_lands) return;
+        _lands = false;
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", "./js/chart-details.js");
+        await script.InvokeVoidAsync("landOn", _box, _asked!.TakesTheFocus);
+    }
+
+    private static string IdOf(CommentScopeRecord scope) => scope.Audience.ToString();
+
+    private async Task MeetAndReadAsync()
+    {
+        await Talk.MeetTheReaderAsync(_asked?.Audience);
+        await Talk.ReadAsync();
+    }
+
+    private Task TurnToAsync(Audience audience)
+    {
+        _cameFor = null;
+        return ReadAsync(Load.Replacing, () => Talk.TurnToAsync(Scopes.First(scope => IdOf(scope) == audience.Id).Audience));
+    }
+
+    private Task SortByAsync(CommentOrder order) => ReadAsync(Load.Refreshing, () => Talk.SortByAsync(order == CommentOrder.Top ? CommentSort.Top : CommentSort.Newest));
+
+    private async Task ReadInAsync(string? language)
+    {
+        await Talk.KeepReadingInAsync(language);
+        await Talk.ReadAsync();
+    }
+
+    private async Task ReadAsync(Load how, Func<Task> read)
+    {
+        var reading = ++_readings;
+        (_load, _hasFailed) = (_itemsAreFor == null ? Load.First : how, false);
+        try
+        {
+            await read();
+            if (reading == _readings) (_items, _itemsAreFor) = (Talk.Page.Roots.Select(root => CommentItems.Of(root, Talk.IsNotes, CurrentUser.IsLoggedIn, Talk.MayPostHere)).ToArray(), Talk.Audience);
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "The comments on a chart weren't read for its details");
+            if (reading == _readings) _hasFailed = true;
+        }
+
+        if (reading == _readings) _load = _itemsAreFor == Talk.Audience ? Load.Ready : Load.First;
+    }
+
+    private async Task DoAsync(CommentAct act)
+    {
+        await Refusals.SayWhereItWasPressed(() => SendAsync(act));
+        if (act.Deed != CommentDeed.Report) await ReadAsync(Load.Refreshing, Talk.ReadAsync);
+    }
+
+    private Task SendAsync(CommentAct act) => act.Deed switch
+    {
+        CommentDeed.Post => Talk.PostAsync(act.Text),
+        CommentDeed.Answer => Talk.AnswerAsync(act.To!.Id, act.Text),
+        CommentDeed.Edit => Talk.EditAsync(act.To!.Id, act.Text),
+        CommentDeed.Delete => Talk.DeleteAsync(act.To!.Id),
+        CommentDeed.Remove => Talk.RemoveAsync(act.To!.Id),
+        CommentDeed.Like or CommentDeed.TakeLikeBack => Talk.VoteAsync(act.To!.Id, act.Deed == CommentDeed.Like),
+        CommentDeed.Report => Talk.ReportAsync(RecordOf(act.To!), Enum.Parse<CommentReportReason>(act.Reason!), act.ReadTheOriginal),
+        _ => Talk.AgreeAsync(act.Needs.HasFlag(CommentNeeds.Private))
+    };
+
+    private CommentRecord RecordOf(CommentItem item) => Talk.Page.Roots.SelectMany(root => root.Replies.Prepend(root)).First(comment => comment.Id == item.Id);
+}

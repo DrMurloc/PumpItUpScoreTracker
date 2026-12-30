@@ -1,0 +1,111 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text
+@attribute [Says("The browser starts the video and moves it, and shows where it is. The server never hears of that. Something beside it that follows the song, as the steps do, listens for the event `songpicked`: the reader picked a second, on the line or by one of its named times.")]
+@attribute [AnswersKey("Left / Right", "Five seconds back or on.")]
+@attribute [AnswersKey("Page Up / Page Down", "Twenty seconds on or back.")]
+@attribute [AnswersKey("Home, End", "The start, and nearly the end.")]
+@attribute [AnswersKey("Enter, Space", "Plays the video from there.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-song">
+    <div @key="_bars" class="bars" data-video="@Video" data-starts="@StartsAt.Plain()" data-long="@Length.Plain()" role="@(Plays ? "slider" : null)" tabindex="@(Plays ? 0 : null)" aria-label="@(Plays ? L["Play the video from here"] : null)"
+         aria-valuemin="@(Plays ? 0 : null)" aria-valuemax="@(Plays ? (int)Length : null)" aria-valuenow="@(Plays ? 0 : null)" aria-valuetext="@(Plays ? Clock(0) : null)" data-local="@Plays.When()">@((MarkupString)_bars)@((MarkupString)_marks)<i class="now" hidden></i></div>
+    <div class="spots">
+        @if (Hardest is { } hardest)
+        {
+            @Spot(L["Hardest {0}", Clock(hardest.From)], hardest.From, hardest.Skill)
+        }
+        @if (EndHere is { } here)
+        {
+            <span class="ends">@L["{0} of {1} stage breaks here", here.ToString("N0"), Runs.Count.ToString("N0")]</span>
+        }
+        else if (OftenEndAt is { } often)
+        {
+            @Spot(L["Runs often end {0}", Clock(often)], often, null)
+        }
+        else if (Runs.Count(run => !run.Yours) is > 0 and var many)
+        {
+            <span class="ends">@(many == 1 ? L["{0} run ended early", many] : L["{0} runs ended early", many.ToString("N0")])</span>
+        }
+        @if (YouEndedAt is { } yours)
+        {
+            <span class="mine"><span>@L["Chart Details: You {0}", Clock(yours)]</span></span>
+        }
+        <span class="end">@Clock(Length)</span>
+    </div>
+</div>
+
+@code {
+    private const double Before = 3;
+    private const double Gap = .12;
+    private const double Tall = 100;
+
+    private string _bars = "";
+    private string _marks = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The song in up to 90 equal pieces, from its start to its end.")]
+    public IReadOnlyList<SongBar> Bars { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How long the song is, in seconds.")]
+    public double Length { get; set; }
+
+    [Parameter]
+    [Says("Its hardest part, if it has one: “Hardest 0:58 Bracket Runs”.")]
+    public HardestPart? Hardest { get; set; }
+
+    [Parameter]
+    [Says("Where runs ended. Without the three below it says how many of the others’ did.")]
+    public IReadOnlyList<RunEnd> Runs { get; set; } = [];
+
+    [Parameter]
+    [Says("How many of them ended inside the hardest part, where many did: “14 of 26 stage breaks here”.")]
+    public int? EndHere { get; set; }
+
+    [Parameter]
+    [Says("Where many ended somewhere else: “Runs often end 1:04”.")]
+    public double? OftenEndAt { get; set; }
+
+    [Parameter]
+    [Says("Where the reader’s own last one ended: “You 2:18”.")]
+    public double? YouEndedAt { get; set; }
+
+    [Parameter]
+    [Says("The `id` of the `ChartVideo` it plays. Without it the line is a picture: nothing on it can be pressed.")]
+    public string? Video { get; set; }
+
+    [Parameter]
+    [Says("The second of the video the song starts at. When nobody knows it, leave out the `Video` too.")]
+    public double StartsAt { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Plays => Video != null;
+
+    protected override void OnParametersSet()
+    {
+        var bars = new StringBuilder($"<svg viewBox=\"0 0 {Bars.Count} {Tall}\" preserveAspectRatio=\"none\" aria-hidden=\"true\">");
+        foreach (var (bar, at) in Bars.Select((bar, at) => (bar, at)))
+            bars.Append(CultureInfo.InvariantCulture, $"<rect x=\"{(at + Gap).Plain()}\" y=\"{(Tall * (1 - bar.Height)).Plain()}\" width=\"{(1 - 2 * Gap).Plain()}\" height=\"{(Tall * bar.Height).Plain()}\"{(bar.How == Hardness.Usual ? "" : $" data-how=\"{bar.How.Name()}\"")}/>");
+        _bars = bars.Append("</svg>").ToString();
+        var marks = new StringBuilder(Hardest == null ? "" : $"<i class=\"most\" style=\"left:{Along(Hardest.From)};width:{Along(Hardest.To - Hardest.From)}\"></i>");
+        foreach (var run in Runs) marks.Append(run.Yours ? "<i class=\"run\" data-mine" : "<i class=\"run\"").Append(" style=\"left:").Append(Along(run.At)).Append("\"></i>");
+        _marks = marks.ToString();
+    }
+
+    private string Along(double at) => (100 * at / Length).Percent();
+
+    private static string Clock(double at) => TimeSpan.FromSeconds(Math.Floor(at)).ToString(@"m\:ss", CultureInfo.InvariantCulture);
+
+    private RenderFragment Spot(string words, double at, string? skill) => Plays
+        ? @<button type="button" class="spot" data-video="@Video" data-plays-from="@((StartsAt + Math.Max(0, at - Before)).Plain())" data-at="@at.Plain()" data-local>@IconArt.Draw(IconName.Watch)@Named(words, at, skill)</button>
+        : @<span class="spot">@Named(words, at, skill)</span>;
+
+    private static RenderFragment Named(string words, double at, string? skill) =>
+        @<text><span>@InASentence.Bold(words, words.Replace(Clock(at), "").Trim())</span>@if (skill != null) {<span class="why">@(" ")<small>@skill</small></span>}</text>;
+}

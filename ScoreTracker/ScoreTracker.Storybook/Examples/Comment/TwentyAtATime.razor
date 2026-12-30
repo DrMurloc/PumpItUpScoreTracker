@@ -1,0 +1,16 @@
+<CommentThread Items="_all.Take(_shown).ToArray()" HasMore="_all.Count > _shown" OnMore="Next" You="SamplePlayers.Nightjar"
+               Audiences="SampleComments.Yours" Order="CommentOrder.Newest" Reasons="SampleComments.Reasons" />
+
+@code {
+    private const int AtOnce = 20;
+
+    private readonly IReadOnlyList<CommentItem> _all = SampleComments.AboutParadoxx;
+
+    private int _shown = AtOnce;
+
+    private async Task Next()
+    {
+        await Task.Delay(600);
+        _shown += AtOnce;
+    }
+}

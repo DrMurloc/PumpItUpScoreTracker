@@ -664,6 +664,34 @@ public static class Stories
             Picture = ScoreFormPage.Picture,
             PictureWidth = 420
         },
+        new("ScoreInPlace", "Score in place", typeof(ScoreInPlacePage), GameComponents, "Scores")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "Where your score stands you type the new one, and tap the plate you got. Nothing tapped is broken.",
+            OtherWords = "record score entry submit quick record add score input plate picker broken passed letter inline no box",
+            Components = [typeof(ScoreInPlace)],
+            Records = [typeof(ScoreEntry)],
+            Picture = ScoreInPlacePage.Picture,
+            PictureWidth = 380
+        },
+        new("ResultCard", "Result card", typeof(ResultCardPage), GameComponents, "Scores")
+        {
+            Lede = "What stands where the form was, once a score is saved: the new one beside the one before, and what it brought.",
+            OtherWords = "saved recorded after save gain worth pumbility goal reached next grade perfect game celebrate result screen",
+            Components = [typeof(ResultCard)],
+            Records = [typeof(ScoreEntry), typeof(PeerStanding), typeof(GradeGoal)],
+            Picture = ResultCardPage.Picture,
+            PictureWidth = 380
+        },
+        new("ChartLife", "Chart life", typeof(ChartLifePage), GameComponents, "Scores")
+        {
+            Lede = "What happened to a chart on each mix, the oldest first.",
+            OtherWords = "history debut rerated removed revived level change patch version mixes timeline",
+            Components = [typeof(ChartLife)],
+            Records = [typeof(LifeEvent)],
+            Picture = ChartLifePage.Picture,
+            PictureWidth = 380
+        },
         new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
         {
             Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",
@@ -712,6 +740,43 @@ public static class Stories
             Components = [typeof(Jacket)],
             Playground = JacketPage.Playground,
             Picture = JacketPage.Picture
+        },
+        new("ChartVideo", "Chart video", typeof(ChartVideoPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "A chart’s video, in the place of its picture.",
+            OtherWords = "youtube watch play player movie film clip embed half side",
+            Components = [typeof(ChartVideo)],
+            Picture = ChartVideoPage.Picture,
+            PictureWidth = 420
+        },
+        new("SongLine", "Song line", typeof(SongLinePage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "A whole song in one line: where it’s hard, where runs end, and where its video is.",
+            OtherWords = "density timeline scrub seek progress bar hardest part breaks fail histogram video time map",
+            Components = [typeof(SongLine)],
+            Records = [typeof(SongBar), typeof(HardestPart), typeof(RunEnd)],
+            Picture = SongLinePage.Picture,
+            PictureWidth = 420
+        },
+        new("GradeGoals", "Grade goals", typeof(GradeGoalsPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "What the next grade takes, counted in Greats, and what it brings.",
+            OtherWords = "next grade aim target progress greats missing points away rival pumbility goal",
+            Components = [typeof(GradeGoals)],
+            Records = [typeof(GradeGoal), typeof(GreatsInstead)],
+            Picture = GradeGoalsPage.Picture,
+            PictureWidth = 420
+        },
+        new("NextChart", "Next chart", typeof(NextChartPage), GameComponents, "Charts")
+        {
+            WorksWith = WorksWith.TheScript,
+            Lede = "The button to the chart after this one, with its picture.",
+            OtherWords = "previous next back step walk through list arrow keys j k pager",
+            Components = [typeof(NextChart)],
+            Picture = NextChartPage.Picture
         },
         new("ChartName", "Chart name", typeof(ChartNamePage), GameComponents, "Charts")
         {
@@ -864,6 +929,16 @@ public static class Stories
             Components = [typeof(PlaystyleTag)],
             Playground = PlaystyleTagPage.Playground,
             Picture = PlaystyleTagPage.Picture
+        },
+        new("Comment", "Comment", typeof(CommentPage), GameComponents, "Players")
+        {
+            WorksWith = WorksWith.TheConnection,
+            Lede = "The talk about a chart: who it’s for, a box to write in, and the comments with their answers. A note is one only you read.",
+            OtherWords = "discussion thread reply post notes vote helpful report moderate translate language link text box composer rules chat",
+            Components = [typeof(CommentThread), typeof(Comment), typeof(CommentBox), typeof(CommentRules)],
+            Records = [typeof(CommentItem), typeof(CommentPart), typeof(CommentOriginal), typeof(Audience), typeof(CommentAct), typeof(PlayerCard), typeof(Choice<>)],
+            Picture = CommentPage.Picture,
+            PictureWidth = 420
         },
         new("FaceField", "Face field", typeof(FaceFieldPage), GameComponents, "Lights")
         {

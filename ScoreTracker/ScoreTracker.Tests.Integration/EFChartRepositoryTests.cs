@@ -338,6 +338,86 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal(lower, videos[higher].PartnerChartId);
     }
 
+    private async Task<(Guid Lower, Guid Higher)> CreatePairWithSongStartsAsync(EFChartRepository writer,
+        Uri shared, decimal lowerStart, decimal higherStart)
+    {
+        await _seed.EnsurePhoenixMixAsync();
+        var songId = await CreateSongAsync(writer, "Uh-Heung");
+        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 17,
+            "NEVSISTER", shared, "EXC");
+        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
+            "NEVSISTER", shared, "EXC");
+
+        await using var ctx = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await ctx.Database.ExecuteSqlAsync($"""
+            UPDATE scores.ChartVideo
+            SET SongStartsAt = CASE ChartId WHEN {lower} THEN {lowerStart} ELSE {higherStart} END
+            WHERE ChartId IN ({lower}, {higher})
+            """);
+        return (lower, higher);
+    }
+
+    [Fact]
+    [Trait("Verifies", "VIDEO-012")]
+    public async Task ChartsOnOneVideoEachHaveTheirOwnSongStartEvenBeforeTheVideoBegins()
+    {
+        var (lower, higher) = await CreatePairWithSongStartsAsync(BuildRepository(),
+            new Uri("https://www.youtube.com/embed/nnnnnnnnnnn"), -0.35m, 0.65m);
+
+        var videos = (await BuildRepository().GetChartVideoInformation(new[] { lower, higher }))
+            .ToDictionary(v => v.ChartId);
+
+        Assert.Equal(-0.35m, videos[lower].SongStartsAt);
+        Assert.Equal(0.65m, videos[higher].SongStartsAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "VIDEO-012")]
+    public async Task AnotherVideoEmptiesTheSongStartOfThatChartAlone()
+    {
+        var writer = BuildRepository();
+        var (lower, higher) = await CreatePairWithSongStartsAsync(writer,
+            new Uri("https://www.youtube.com/embed/ooooooooooo"), 12.40m, 13.40m);
+
+        await writer.SetChartVideo(higher, new Uri("https://www.youtube.com/embed/ppppppppppp"), "NEVSISTER");
+
+        var videos = (await BuildRepository().GetChartVideoInformation(new[] { lower, higher }))
+            .ToDictionary(v => v.ChartId);
+        Assert.Equal(12.40m, videos[lower].SongStartsAt);
+        Assert.Null(videos[higher].SongStartsAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "VIDEO-012")]
+    public async Task TheSameVideoSavedAgainKeepsTheSongStart()
+    {
+        var writer = BuildRepository();
+        var shared = new Uri("https://www.youtube.com/embed/qqqqqqqqqqq");
+        var (_, higher) = await CreatePairWithSongStartsAsync(writer, shared, 12.40m, 13.40m);
+
+        await writer.SetChartVideo(higher, shared, "FIXED CHANNEL");
+
+        var video = Assert.Single(await BuildRepository().GetChartVideoInformation(new[] { higher }));
+        Assert.Equal(13.40m, video.SongStartsAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "VIDEO-012")]
+    public async Task AChartsFirstVideoComesWithoutASongStart()
+    {
+        var writer = BuildRepository();
+        var updated = await _seed.SeedPhoenixChartAsync();
+        var songId = await CreateSongAsync(writer, "Amphitryon");
+        var added = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 7,
+            "NEVSISTER", new Uri("https://www.youtube.com/embed/rrrrrrrrrrr"), "EXC");
+
+        await writer.SetChartVideo(updated, new Uri("https://www.youtube.com/embed/sssssssssss"), "NEVSISTER");
+
+        var videos = (await BuildRepository().GetChartVideoInformation(new[] { updated, added })).ToArray();
+        Assert.Equal(2, videos.Length);
+        Assert.All(videos, v => Assert.Null(v.SongStartsAt));
+    }
+
     [Fact]
     public async Task SetSongCultureNameThenGetEnglishLookupResolvesKoreanToEnglish()
     {

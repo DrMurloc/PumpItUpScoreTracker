@@ -6,7 +6,7 @@ namespace ScoreTracker.Tests.Components.Storybook;
 
 public sealed class WordsTests : StorybookTestBase
 {
-    private static readonly Regex CodeInAValue = new(@"^\w*\.[A-Z]\w*\(\)$|^(?:System|Microsoft|ScoreTracker)\.[A-Z][\w.`]*(?:\[.*)?$", RegexOptions.None, TimeSpan.FromSeconds(1));
+    private static readonly Regex CodeInAValue = new(@"^\w*\.[A-Z]\w*\(\)$|^(?:System|Microsoft|ScoreTracker)\.[A-Z][\w.`]*(?:\[.*)?$");
 
     private static readonly Regex NotForReaders = new(
         @"\bMud(?:Blazor|[A-Z]\w+)|\bApexCharts\b|\b[Tt]oday[’']s (?:site|page|app|code)\b|\bToday (?:it|there|the site|we)\b|" +

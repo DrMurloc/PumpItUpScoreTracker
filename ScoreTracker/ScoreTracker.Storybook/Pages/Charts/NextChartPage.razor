@@ -1,0 +1,29 @@
+<style>
+.pg-foot{display:flex;align-items:center;gap:.5rem;padding:.75rem}
+.pg-foot>.piu-actions{flex:none;flex-wrap:nowrap;margin-inline:auto}
+.pg-one{display:grid;justify-items:center;width:100%}
+</style>
+
+<Example Of="typeof(Examples.NextChart.InAFoot)" Title="A press leads to the chart in the picture. J and K do the same." Flush="true" />
+
+<Section Title="The way back">
+    <p>After one of the charts like this one, it leads to where you came from.</p>
+    <Example Of="typeof(Examples.NextChart.WayBack)" Flush="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="150">
+        <State Label="At rest"><div class="pg-one"><NextChart Song="Next" /></div></State>
+        <State Label="Under a mouse"><div class="pg-one"><NextChart Song="Next" data-force="hover" /></div></State>
+        <State Label="Under a finger"><div class="pg-one"><NextChart Song="Next" data-force="active" /></div></State>
+        <State Label="Reached by keyboard"><div class="pg-one"><NextChart Song="Next" data-force="focus" /></div></State>
+        <State Label="The last one"><div class="pg-one"><NextChart Song="@null" /></div></State>
+        <State Label="No picture"><div class="pg-one"><NextChart Song="SampleCharts.WithoutAPicture.Song" /></div></State>
+    </States>
+</Section>
+
+@code {
+    private static readonly Song Next = SampleSongs.Named("Gargoyle - FULL SONG -");
+
+    internal static readonly RenderFragment Picture = @<Actions><NextChart Way="ChartWay.Previous" Song="@SampleSongs.Named("Good Night - FULL SONG -")" /><NextChart Song="Next" /></Actions>;
+}

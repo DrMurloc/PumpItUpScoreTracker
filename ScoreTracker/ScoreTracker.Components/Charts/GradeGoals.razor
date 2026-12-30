@@ -1,0 +1,134 @@
+@namespace ScoreTracker.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@inherits ChoiceBase
+@attribute [Says("A set of radio buttons. A pick shows at once. Of the words every field has it takes two: `Note`, one line about all of the goals, in place of “940,000 or better”, and `Help`, what a Great costs on this chart, behind a “?”. What a dash stands for is added there by itself.")]
+@attribute [AnswersKey("Arrow keys", "Move the pick along the row.")]
+@attribute [AnswersKey("Tab", "Leaves the row.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-goals">
+    <div class="road" role="radiogroup" aria-label="@L["What you’re aiming for"]" style="grid-template-columns:@Columns" data-picks="@Heard" data-drawings="@Drawings" data-local="@((!ValueChanged.HasDelegate).When())" @onpicked="Hear">
+        <InputRadioGroup TValue="string" Name="@_id" Value="@Picked" ValueChanged="PickAsync" ValueExpression="() => Label">
+            @foreach (var (goal, at) in Goals.Select((goal, at) => (goal, at)))
+            {
+                <label @key="goal.Id" class="stop" data-mark="@goal.Mark.Word()">
+                    <InputRadio TValue="string" Value="goal.Id" aria-label="@NameOf(goal)" data-on="@((goal.Id == Picked).When())" />
+                    <span class="to">@Drawn(goal)</span>
+                    <span class="dashes" aria-hidden="true">@foreach (var dash in Dashes[at]) {<i style="--k:@dash"></i>}</span>
+                </label>
+            }
+        </InputRadioGroup>
+    </div>
+    <div class="words" role="status">
+        @foreach (var goal in Goals)
+        {
+            <div @key="goal.Id" class="takes">
+                <p class="need">@(Best is { } best ? Words.From(goal, best) : Words.Before(goal))@if (Tip != null) {<HelpTip Label="@L["Greats"]" Text="Tip" />}</p>
+                @if (goal.Gain > 0)
+                {
+                    <p class="gives"><b>+@Gains.Written(goal.Gain.Value)</b> @L["PUMBILITY"]</p>
+                }
+                @if (MoreOf(goal) is { } more)
+                {
+                    <p class="more">@more</p>
+                }
+                @if (goal.Place is { Place: { } place } stands)
+                {
+                    <p class="then">@L["#{0} of {1}", place.ToString("N0"), stands.Of.ToString("N0")]</p>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const int MostDashes = 34;
+
+    private static readonly int[] Units = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500];
+
+    private readonly string _id = $"goal-{Guid.NewGuid():N}"[..13];
+    private readonly Pick<string?> _pick = new();
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Up to four, the nearest first: the one that takes the fewest Greats, or leaves room for the fewest.")]
+    public IReadOnlyList<GradeGoal> Goals { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose grades and plates are drawn.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("The picked one’s `Id`. Without it, it’s the first that isn’t a player.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [Says("The reader’s best, once it’s a pass. Without it the words say what a run may cost: “Room for 165 Greats at AA+”.")]
+    public int? Best { get; set; }
+
+    [Parameter]
+    [Says("Another one was picked.")]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private GoalWords Words => new(L);
+
+    private string? Picked => Goals.Any(goal => goal.Id == _pick.Or(Value)) ? _pick.Or(Value) : (Goals.FirstOrDefault(goal => goal.Player == null) ?? Goals.FirstOrDefault())?.Id;
+
+    private IReadOnlyList<int> Steps => Goals.Select((goal, at) => goal.Greats is { } greats ? Math.Max(1, greats - (at == 0 ? 0 : Goals[at - 1].Greats ?? 0)) : 1).ToArray();
+
+    private int Unit => Units.FirstOrDefault(unit => (Goals.LastOrDefault()?.Greats ?? 0) / (double)unit <= MostDashes, Units[^1]);
+
+    private string Columns => string.Join(' ', Steps.Select(steps => $"minmax(3rem,{steps}fr)"));
+
+    private IReadOnlyList<IEnumerable<int>> Dashes
+    {
+        get
+        {
+            var (unit, drawn) = (Unit, 0);
+            return Steps.Select(steps =>
+            {
+                var many = Math.Max(1, (int)Math.Round(steps / (double)unit, MidpointRounding.AwayFromZero));
+                return Enumerable.Range((drawn += many) - many, many);
+            }).ToArray();
+        }
+    }
+
+    private HelpText? Tip
+    {
+        get
+        {
+            var words = string.Join(' ', new[] { Help?.In(L).Text, Unit > 1 ? L["Each dash is {0} Greats.", Unit].Value : null }.OfType<string>());
+            if (words.Length == 0) return null;
+            return words;
+        }
+    }
+
+    private Task PickAsync(string? id) => id == null ? Task.CompletedTask : TellAsync(_pick, id, EventCallback.Factory.Create<string?>(this, picked => ValueChanged.InvokeAsync(picked)));
+
+    private string NameOf(GradeGoal goal) => goal.Greats is { } greats ? $"{Words.NameOf(goal)}, {Words.Greats(greats)}" : Words.NameOf(goal);
+
+    private RenderFragment Drawn(GradeGoal goal) => goal.Player is { } player ? Faces.Of(player)
+        : goal.Grade is { } grade ? GameMarks.Letter(grade, Mix, isRead: false)
+        : GameMarks.Plate(PhoenixPlate.PerfectGame, Mix, isRead: false);
+
+    private string PointsTo(GradeGoal goal) => (goal.Score - Best ?? 0).ToString("N0");
+
+    private string? MoreOf(GradeGoal goal) => goal.Greats == null ? Best == null ? Note : null
+        : Best == null ? Note ?? L["{0} or better", goal.Score.ToString("N0")]
+        : (goal.Instead?.Of, goal.Instead?.Need, goal.Instead?.Have) switch
+        {
+            (null, _, _) => L["{0} points", PointsTo(goal)],
+            (Judgment.Miss, 1, 1) => L["{0} points, or your one Miss", PointsTo(goal)],
+            (Judgment.Miss, var need, var have) when need == have => L["{0} points, or your {1} Misses", PointsTo(goal), have!],
+            (Judgment.Miss, var need, var have) => L["{0} points, or {1} of your {2} Misses", PointsTo(goal), need!, have!],
+            (_, 1, 1) => L["{0} points, or your one Good", PointsTo(goal)],
+            (_, var need, var have) when need == have => L["{0} points, or your {1} Goods", PointsTo(goal), have!],
+            (_, var need, var have) => L["{0} points, or {1} of your {2} Goods", PointsTo(goal), need!, have!]
+        };
+}

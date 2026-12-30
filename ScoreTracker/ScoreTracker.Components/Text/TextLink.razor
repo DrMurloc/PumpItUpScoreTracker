@@ -4,7 +4,7 @@
 @inject IStringLocalizer L
 
 <a @attributes="More" class="piu-link" href="@Href" data-quiet="@Quiet.When()" data-arrow="@Arrow.Word()" data-address="@((_address != null).When())"
-   aria-current="@(IsCurrent ? "page" : null)" target="@(NewTab ? "_blank" : null)" rel="@(NewTab ? "noopener" : null)">@Inside</a>
+   aria-current="@(IsCurrent ? "page" : null)" target="@(NewTab ? "_blank" : null)" rel="@(NewTab ? More?.GetValueOrDefault("rel") ?? "noopener" : null)">@Inside</a>
 
 @code {
     private const int LongestTiedWord = 23;
@@ -81,7 +81,7 @@
         builder.CloseElement();
     };
 
-    private static void Break(RenderTreeBuilder builder, string address)
+    internal static void Break(RenderTreeBuilder builder, string address)
     {
         builder.OpenRegion(2);
         var from = 0;
