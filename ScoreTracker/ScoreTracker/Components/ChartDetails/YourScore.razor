@@ -1,0 +1,142 @@
+@using ScoreTracker.PlayerProgress.Contracts
+@using ScoreTracker.Rivals.Contracts
+
+<section class="cd-yours" aria-label="@L["PQL: Your score"]">
+    <div class="now" data-kept="@(Opened.KeepsRoomForTheGoals && IsPassed ? "" : null)">
+        @if (!IsSignedIn)
+        {
+            <p class="none">@L["Sign in to see your score here."]</p>
+        }
+        else if (Letters is { } letters)
+        {
+            <Score Value="@(new ScoreEntry(letters.LetterGrade, letters.Score, letters.IsBroken))" Mix="Opened.Mix" Size="LibrarySize.Large" />
+        }
+        else if (Points is { } points)
+        {
+            <OwnScore Chart="Opened.Chart" Score="EntryOf(points)" Mix="Opened.Mix" Size="LibrarySize.Large" ShowPlace="true" Standing="_inTheBox" Colors="Colors.Colors" Plain="@(Opened.AmongOthers.HasFailed && _standing == null)" OnOpenBoard="OpenAsync" />
+        }
+        else if (Opened.Best.IsOnItsWay)
+        {
+            <i class="piu-skel cd-late"></i>
+        }
+        else if (Opened.Best.HasFailed)
+        {
+            @ItFailed
+        }
+        else
+        {
+            <p class="none">@L["Not played"]</p>
+        }
+        @if (IsBroken)
+        {
+            <small class="yet">@L["You haven’t passed it yet"]</small>
+        }
+        else if (Opened.AmongOthers.Value?.Worth is { Pumbility: > 0 } worth)
+        {
+            @WorthOf(worth)
+        }
+        else if (IsPassed && Opened.AmongOthers.IsOnItsWay && Opened.Mix.HasPumbility())
+        {
+            @if (_standing == null)
+            {
+                <span class="place" data-ghost aria-hidden="true"></span>
+            }
+            <span class="worth" data-ghost aria-hidden="true"><ValueTag Value="000" Unit="@L["PUMBILITY"]" /><small>@L["#{0} in your top 50", 50]</small></span>
+        }
+    </div>
+    @if (Opened.AmongOthers.Value?.Goals is { } goals)
+    {
+        <div class="goals" data-kept="@(Opened.KeepsRoomForTheGoals ? "" : null)">@Drawn(goals)</div>
+    }
+    else if (Opened.AmongOthers.HasFailed && !Opened.Best.HasFailed)
+    {
+        <div class="goals" data-kept>@ItFailed</div>
+    }
+    else if (Opened.AmongOthers.IsOnItsWay && (Points != null || Opened.Best.IsHere) && ChartGoals.For(Opened.Mix, Opened.Chart.NoteCount, Points, ScoreWorths.None, ScoresAmongPeers.None) is { } theirPlace)
+    {
+        <div class="goals" data-kept aria-busy="true"><div data-ghost inert aria-hidden="true">@Drawn(theirPlace)</div><i class="piu-skel cd-late"></i><i class="piu-skel cd-late"></i></div>
+    }
+</section>
+
+@code {
+    private readonly string _worth = $"worth-{Guid.NewGuid():N}"[..14];
+
+    private PeerStanding? _standing;
+    private ScoreTracker.Components.PeerStanding? _inTheBox;
+
+    [Parameter] [EditorRequired] public OpenedChart Opened { get; set; } = null!;
+
+    [Parameter] public PeerStanding? KnownStanding { get; set; }
+
+    [Parameter] public bool IsSignedIn { get; set; }
+
+    [Parameter] public ScoreColorSettings Colors { get; set; } = ScoreColorSettings.Default;
+
+    [Parameter] public EventCallback<PeerBoardRequest> OnBoard { get; set; }
+
+    [Parameter] public EventCallback OnAgain { get; set; }
+
+    private XXChartAttempt? Letters => Opened.Best.Value?.InLetters;
+
+    private RecordedPhoenixScore? Points => Opened.BestInPoints;
+
+    private bool IsBroken => Letters is { IsBroken: true } || Points is { IsBroken: true };
+
+    private bool IsPassed => Points is { IsBroken: false };
+
+    private HelpText? WhatAGreatCosts
+    {
+        get
+        {
+            if (Opened.Chart.NoteCount is not (> 0 and var notes)) return null;
+            return L["This chart has {0} notes, so a Great costs {1} points. A Good costs as much as two Greats, and a Bad or a Miss more.", notes.ToString("N0"), new PointsInNotes(notes).CostOf(Judgment.Great).ToString("N0")].Value;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _standing = Opened.AmongOthers.IsHere ? Opened.AmongOthers.Value!.Standing ?? (IsBroken ? Opened.AmongOthers.Value.Goals?.Picked.Standing : null) : KnownStanding;
+        _inTheBox = _standing != null ? PeersInTheBox.Of(_standing, L) : Opened.AmongOthers.IsOnItsWay ? ScoreTracker.Components.PeerStanding.OnItsWay : null;
+    }
+
+    private static ScoreEntry EntryOf(RecordedPhoenixScore best) => best switch
+    {
+        { Score: { } score } => new ScoreEntry(score, best.IsBroken ? ScoreResult.Broken : best.Plate),
+        { IsBroken: true } => ScoreEntry.Broken,
+        _ => ScoreEntry.Passed
+    };
+
+    private string? NoteOf(ChartGoals goals) => goals switch
+    {
+        { HalfHave: { } half } when IsSignedIn => L["Half of {0} peers got {1} or better", half.Of.ToString("N0"), ((int)half.Score).ToString("N0")].Value,
+        { HalfHave: { } half } => L["Half of {0} players got {1} or better", half.Of.ToString("N0"), ((int)half.Score).ToString("N0")].Value,
+        { Usual: { } usual } => L["You usually get {0} on {1}", usual.GetName(), Opened.Chart.DifficultyString].Value,
+        _ => null
+    };
+
+    private Task OpenAsync(PeerBoard board) => OnBoard.InvokeAsync(PeerBoardRequest.For(Opened.Chart.Id, _standing!.Sources[_inTheBox!.Boards.ToList().IndexOf(board)]));
+
+    private RenderFragment Drawn(ChartGoals goals) => @<GradeGoals Goals="ShownGoals.Of(goals)" Mix="Opened.Mix" Value="@ShownGoals.IdOf(goals.Picked)" Best="@(goals.Way == GoalWay.Up ? (int?)Points!.Score : null)" Note="@NoteOf(goals)" Help="@WhatAGreatCosts" />;
+
+    private RenderFragment ItFailed => @<p class="none">@L["Something went wrong."] <Button Size="LibrarySize.Small" OnClick="OnAgain">@L["Try again"]</Button></p>;
+
+    private RenderFragment WorthOf(ScoreWorth worth)
+    {
+        var (whole, place) = (worth.Pumbility.ToString("N0"), worth.PlaceInTop50);
+        return @<text>
+            <button type="button" class="worth" popovertarget="@_worth" aria-expanded="false" data-local>
+                <ValueTag Value="@whole" Unit="@L["PUMBILITY"]" Hollow="@(place == null)" />
+                <small>@(place is { } at ? InBold(L["#{0} in your top 50", at], $"#{at}") : InBold(L["Not in your top 50"], ""))</small>
+            </button>
+            <Popover id="@_worth" Label="@L["PUMBILITY"]" data-place="bottom end">
+                <p class="words">@(place is { } nth ? InBold(L["This score is worth {0}. Your PUMBILITY is your fifty best charts added up, and this is #{1} of them.", whole, nth], whole) : InBold(L["This score is worth {0}. Your PUMBILITY is your fifty best charts added up, and they’re all worth more than this one.", whole], whole))</p>
+            </Popover>
+        </text>;
+    }
+
+    private static RenderFragment InBold(string words, string part)
+    {
+        var at = part.Length == 0 ? -1 : words.IndexOf(part, StringComparison.Ordinal);
+        return at < 0 ? @<text>@words</text> : @<text>@words[..at]<b>@part</b>@words[(at + part.Length)..]</text>;
+    }
+}

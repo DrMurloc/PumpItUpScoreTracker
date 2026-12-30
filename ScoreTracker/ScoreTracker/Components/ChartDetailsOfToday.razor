@@ -1,0 +1,414 @@
+@namespace ScoreTracker.Web.Components
+@inherits ChartDetailsSettings
+@using static ScoreTracker.Web.Components.ChartDetailsDialog
+@using MediatR
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.ChartComments.Contracts
+@using ScoreTracker.ChartIntelligence.Contracts.Queries
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.Records
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.ScoreLedger.Contracts.Commands
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Services.Contracts
+@using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+@using Microsoft.Extensions.Options
+@using ScoreTracker.Web.Components.ChartComments
+@using ScoreTracker.Web.Configuration
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+
+<MudDialog Visible="Visible" VisibleChanged="VisibleChanged" Options="_options" Class="chart-details-dialog">
+    <DialogContent>
+        @if (ViewChart != null)
+        {
+            @if (IsDrilled && Chart != null)
+            {
+                <MudButton Size="Size.Small" Variant="Variant.Text" Class="chart-details-crumb"
+                           StartIcon="@Icons.Material.Filled.ArrowBack"
+                           OnClick="BackToAnchor">@L["Back to {0}", Chart.Song.Name]</MudButton>
+            }
+            @if (!string.IsNullOrWhiteSpace(_videoUrl))
+            {
+                <iframe class="chart-details-video" src="@EmbedUrl" allow="@(AutoPlay ? "autoplay; encrypted-media" : "encrypted-media")" allowfullscreen></iframe>
+                @if (_video?.Side is { } side)
+                {
+                    <VideoSideCaption Side="side" OwnLabel="@SideLabel(ViewChart)"
+                                      PartnerLabel="@(_videoPartner == null ? null : SideLabel(_videoPartner))"></VideoSideCaption>
+                }
+            }
+            <div class="chart-details-title">
+                <DifficultyBubble Chart="ViewChart"></DifficultyBubble>
+                <MudText Typo="Typo.h5">@ViewChart.Song.Name</MudText>
+                <MudSpacer></MudSpacer>
+                @if (!IsDrilled && CurrentUser.IsLoggedIn && Chart != null && OnToDo.HasDelegate)
+                {
+                    <MudTooltip Text="@(IsToDo ? L["On ToDo List"] : L["Add to ToDo List"])">
+                        <MudIconButton Icon="@(IsToDo ? Icons.Material.Filled.Bookmark : Icons.Material.Outlined.BookmarkBorder)"
+                                       Color="@(IsToDo ? Color.Info : Color.Default)"
+                                       OnClick="() => OnToDo.InvokeAsync(Chart.Id)"
+                                       aria-label="@L["To Do"]"></MudIconButton>
+                    </MudTooltip>
+                }
+            </div>
+            <div class="chart-details-sub">@string.Join(" · ", ChartFacts.Of(ViewChart, L))</div>
+            @if (!IsDrilled && Score?.Score != null)
+            {
+                <div class="chart-details-score">
+                    <PeerScore Score="Score.Score.Value" IsBroken="Score.IsBroken" Mix="Mix" Plate="Score.Plate"
+                               Standing="Standing" Chart="Chart" OnOpenBoard="ShowBoard"></PeerScore>
+                </div>
+            }
+            <div class="chart-details-tabs" role="tablist">
+                @foreach (var tab in AvailableTabs)
+                {
+                    var t = tab;
+                    <button type="button" role="tab" class="@TabClass(t)" data-testid="@($"cdt-tab-{t}")"
+                            aria-selected="@((_tab == t).ToString().ToLowerInvariant())"
+                            @onclick="() => SelectTab(t)">@TabLabel(t)</button>
+                }
+            </div>
+            <div class="@PanelClass(DetailsTab.Comments)">
+                <ChartCommentsTab ChartId="ViewChart.Id" Active="IsLive(DetailsTab.Comments)"
+                                  FocusCommentId="@(IsDrilled ? null : _stripFocus ?? FocusCommentId)"
+                                  InitialAudience="@(IsDrilled ? null : _stripAudience ?? InitialCommentAudience)"
+                                  FocusRequest="_stripRequest"
+                                  OnAnchorClick="@(_stepChart != null ? EventCallback.Factory.Create<decimal>(this, SelectSecondOnStrip) : default)"
+                                  @key="(ViewChart.Id, nameof(ChartCommentsTab))"></ChartCommentsTab>
+            </div>
+            <div class="@PanelClass(DetailsTab.Leaderboard)">
+                <ChartLeaderboardScopes ChartId="ViewChart.Id" Mix="Mix"
+                                        Active="IsLive(DetailsTab.Leaderboard)"
+                                        InitialScope="_boardOverride?.Scope ?? BoardScope"
+                                        InitialCommunity="_boardOverride?.Community ?? BoardCommunity"
+                                        Subject="BoardSubjectInForce"
+                                        OfficialSupplemented="BoardSupplemented"
+                                        @key="(ViewChart.Id, Mix, BoardSupplemented)"></ChartLeaderboardScopes>
+            </div>
+            <div class="@PanelClass(DetailsTab.Stats)">
+                <ChartStatsTab Chart="ViewChart" Mix="Mix"
+                               OfficialPlace="@(IsDrilled ? null : OfficialPlace)"
+                               OfficialFolderPlace="@(IsDrilled ? null : OfficialFolderPlace)"
+                               Active="IsLive(DetailsTab.Stats)"
+                               OnSimilarChartSelected="Drill"
+                               @key="(ViewChart.Id, nameof(ChartStatsTab))"></ChartStatsTab>
+            </div>
+            @if (_stepChart != null)
+            {
+                <div class="@PanelClass(DetailsTab.Steps)">
+                    <ChartStepsTab Chart="ViewChart" Mix="Mix"
+                                   Visibility="@_stepChart.Visibility.ToString()"
+                                   Active="IsLive(DetailsTab.Steps)"
+                                   OnOpenThread="OpenThreadFromStrip"
+                                   @ref="_stepsTab"
+                                   @key="(ViewChart.Id, nameof(ChartStepsTab))"></ChartStepsTab>
+                </div>
+            }
+            <div class="@PanelClass(DetailsTab.History)">
+                <ChartScoreHistoryTab Chart="ViewChart" Mix="Mix" ShowHeading="false"
+                                      OnScoreRecorded="OnScoreRecorded"
+                                      Active="IsLive(DetailsTab.History)"
+                                      @key="(ViewChart.Id, nameof(ChartScoreHistoryTab))"></ChartScoreHistoryTab>
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        @if (ViewChart != null)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.OpenInNew"
+                       Href="@ChartSlugs.CanonicalPath(ViewChart)">@L["More info"]</MudButton>
+        }
+        <MudSpacer></MudSpacer>
+        <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Close"
+                   OnClick="Close">@L["Close"]</MudButton>
+    </DialogActions>
+</MudDialog>
+<style>
+    .mud-dialog.chart-details-dialog {
+        max-width: 572px;
+    }
+
+    .mud-dialog.chart-details-dialog .mud-dialog-content {
+        max-height: min(70vh, 720px);
+        overflow-y: auto;
+    }
+
+    .chart-details-video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: 0;
+    }
+
+    .chart-details-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0 2px;
+    }
+
+    .chart-details-sub {
+        color: var(--mud-palette-text-secondary);
+        font-size: .82rem;
+        line-height: 1.45;
+        margin: 0 0 4px;
+    }
+
+    .chart-details-score {
+        margin: 2px 0;
+    }
+
+    .chart-details-tabs {
+        display: flex;
+        gap: 2px;
+        margin-top: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: var(--mud-palette-surface);
+        border-top: 1px solid var(--mud-palette-lines-default);
+        border-bottom: 1px solid var(--mud-palette-lines-default);
+    }
+
+    .chart-details-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .chart-details-tab {
+        appearance: none;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--mud-palette-text-secondary);
+        font: inherit;
+        font-size: .82rem;
+        padding: 10px 12px 8px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .chart-details-tab:hover {
+        color: var(--mud-palette-text-primary);
+    }
+
+    .chart-details-tab-on {
+        color: var(--mud-palette-primary);
+        border-bottom-color: var(--mud-palette-primary);
+    }
+
+    .chart-details-tab:focus-visible {
+        outline: 2px solid var(--mud-palette-primary);
+        outline-offset: -2px;
+    }
+
+    .chart-details-panel {
+        padding-top: 12px;
+    }
+
+    .chart-details-panel-hidden {
+        display: none;
+    }
+
+    .chart-details-crumb {
+        margin-bottom: 2px;
+    }
+
+    .chart-details-dialog .mud-typography-overline {
+        display: block;
+        border-top: 1px solid var(--mud-palette-lines-default);
+        padding-top: 10px;
+        margin-top: 12px;
+    }
+
+</style>
+
+@code {
+    private readonly DialogOptions _options = new()
+        { CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.False };
+    private Guid _loadedChartId = Guid.Empty;
+    private MixEnum? _loadedMix;
+    private string? _videoUrl;
+    private ChartVideoInformation? _video;
+    private ChartStepChartRecord? _stepChart;
+    private Chart? _videoPartner;
+    private DetailsTab _tab = DetailsTab.Leaderboard;
+    private DetailsTab? _remembered;
+    private ChartStepsTab? _stepsTab;
+    private Guid? _stripFocus;
+    private CommentAudience? _stripAudience;
+    private int _stripRequest;
+    private bool _wasVisible;
+    private Guid _anchorId = Guid.Empty;
+    private Chart? _drilled;
+
+    private Chart? ViewChart => _drilled ?? Chart;
+
+    private bool IsDrilled => _drilled != null;
+
+    private Guid? BoardSubjectInForce => _boardOverride is { } line ? line.Subject : BoardSubject;
+
+    private (ChartLeaderboardScopes.LeaderboardScope Scope, Name? Community, Guid ChartId, Guid? Subject)? _boardOverride;
+
+    private async Task ShowBoard(PeerBoardRequest request)
+    {
+        _boardOverride = (request.Scope, request.Community, request.ChartId, request.Subject);
+        await SelectTab(DetailsTab.Leaderboard);
+    }
+
+    private string? EmbedUrl => string.IsNullOrWhiteSpace(_videoUrl) || !AutoPlay
+        ? _videoUrl
+        : _videoUrl + (_videoUrl.Contains('?') ? "&" : "?") + "autoplay=1";
+
+    private IReadOnlyList<DetailsTab> AvailableTabs
+    {
+        get
+        {
+            var tabs = new List<DetailsTab>();
+            tabs.Add(DetailsTab.Comments);
+            tabs.Add(DetailsTab.Leaderboard);
+            tabs.Add(DetailsTab.Stats);
+            if (_stepChart != null) tabs.Add(DetailsTab.Steps);
+            if (CurrentUser.IsLoggedIn) tabs.Add(DetailsTab.History);
+
+            return tabs;
+        }
+    }
+
+    private bool IsLive(DetailsTab tab)
+    {
+        return Visible && _tab == tab;
+    }
+
+    private string TabClass(DetailsTab tab)
+    {
+        return _tab == tab ? "chart-details-tab chart-details-tab-on" : "chart-details-tab";
+    }
+
+    private string PanelClass(DetailsTab tab)
+    {
+        return _tab == tab ? "chart-details-panel" : "chart-details-panel chart-details-panel-hidden";
+    }
+
+    private string TabLabel(DetailsTab tab)
+    {
+        return tab switch
+        {
+            DetailsTab.Comments => L["Comments"],
+            DetailsTab.Stats => L["Chart Stats"],
+            DetailsTab.Steps => L["Steps"],
+            DetailsTab.History => L["Score History"],
+            _ => L["Leaderboard"]
+        };
+    }
+
+    private async Task SelectTab(DetailsTab tab)
+    {
+        if (_tab == tab) return;
+        _tab = tab;
+        _remembered = tab;
+        await UiSettings.SetSetting(TabSettingKey, tab.ToString());
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var stored = await UiSettings.GetSetting(TabSettingKey);
+        if (Enum.TryParse<DetailsTab>(stored, out var restored)) _remembered = restored;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_boardOverride is { } held && held.ChartId != Chart?.Id) _boardOverride = null;
+        if (!Visible)
+        {
+            _wasVisible = false;
+            _drilled = null;
+            _boardOverride = null;
+            ClearStripHandoff();
+            return;
+        }
+
+        if (Chart == null) return;
+        if (!_wasVisible)
+        {
+            _wasVisible = true;
+            ResolveOpeningTab();
+        }
+
+        if (Chart.Id != _anchorId)
+        {
+            _anchorId = Chart.Id;
+            _drilled = null;
+            ClearStripHandoff();
+        }
+
+        if (ViewChart!.Id == _loadedChartId && Mix == _loadedMix) return;
+        await LoadChart(ViewChart.Id);
+    }
+
+    private async Task LoadChart(Guid chartId)
+    {
+        _loadedChartId = chartId;
+        _loadedMix = Mix;
+        _stepChart = await Mediator.Send(new GetChartStepChartQuery(chartId, Mix));
+        _video = (await Mediator.Send(new GetChartVideosQuery(new[] { chartId }))).FirstOrDefault();
+        _videoUrl = _video?.VideoUrl.ToString();
+        _videoPartner = _video is { Side: not null, PartnerChartId: { } partnerId }
+            ? (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { partnerId }))).FirstOrDefault()
+            : null;
+    }
+
+    private static string SideLabel(Chart chart)
+    {
+        return $"{chart.Type.GetShortHand()}{chart.Level}";
+    }
+
+    private async Task Drill(Chart chart)
+    {
+        if (chart.Id == ViewChart?.Id) return;
+        _drilled = chart;
+        await LoadChart(chart.Id);
+    }
+
+    private async Task BackToAnchor()
+    {
+        _drilled = null;
+        if (Chart != null) await LoadChart(Chart.Id);
+    }
+
+    private void ResolveOpeningTab()
+    {
+        if (InitialTab is { } forced) _tab = forced;
+        else if (_remembered is { } remembered) _tab = remembered;
+
+        if (!AvailableTabs.Contains(_tab)) _tab = DetailsTab.Leaderboard;
+    }
+
+    private async Task OpenThreadFromStrip((Guid CommentId, CommentAudience Audience) target)
+    {
+        _stripFocus = target.CommentId;
+        _stripAudience = target.Audience;
+        _stripRequest++;
+        await SelectTab(DetailsTab.Comments);
+    }
+
+    private void ClearStripHandoff()
+    {
+        _stripFocus = null;
+        _stripAudience = null;
+    }
+
+    private async Task SelectSecondOnStrip(decimal second)
+    {
+        if (_stepChart == null) return;
+        await SelectTab(DetailsTab.Steps);
+        if (_stepsTab != null) await _stepsTab.SelectSecond(second);
+    }
+
+    private Task Close()
+    {
+        return VisibleChanged.InvokeAsync(false);
+    }
+}
