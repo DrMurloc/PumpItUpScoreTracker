@@ -99,6 +99,7 @@ public sealed class LabPage : ComponentBase
             "LiveAccount" => Draw.Live<Accounts>(),
             "LiveTool" => Draw.Live<Tools>(),
             "LiveReviews" => Draw.Live<Reviews>(),
+            "LiveDashboard" => Draw.All(Draw.Html("""<script src="js/dashboard-grid.js"></script>"""), Draw.Live<Dashboards>()),
             "LiveCrew" => Draw.Live<Crews>(),
             "LiveCrewMap" => Draw.Live<CrewMap>(),
             "Nights" => Draw.Part<Nights>(),
