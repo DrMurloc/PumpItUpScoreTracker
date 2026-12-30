@@ -70,7 +70,6 @@ on a Monday.
   real.
 - **No history:** no pull request, issue or ticket numbers, and no status.
 - **Safe to publish:** no key, token or connection string, nobody's email, real name or login, and no internal address.
-  Say who may do what, never how to get around it. A limit that would help someone abuse a feature is said only to exist.
 
 ## Tests name what they verify
 

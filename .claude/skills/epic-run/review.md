@@ -40,7 +40,6 @@ Say who could do it, through which page or address, and what they'd get: see or 
 
 - **Open once it deploys:** fixed before it merges, or before the next deploy if it already has. A hidden page's address still answers.
 - **Only the owner can reach it today:** fixed before Live.
-- **Already open in production before the run:** a line on the wrap-up, unless the run itself fixes it.
 
 Only the owner can leave one open.
 

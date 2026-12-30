@@ -60,8 +60,6 @@ When the last ticket is built, the final review reads everything built in the ep
 
 One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). It's ready when both slow suites have passed here, whole, with the fixes and the newest `main` in it: nothing else runs them before the merge. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
 
-**After a run in the cloud,** the owner checks heading 3 locally. No pull request waits for it.
-
 **The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit before the run, unless the run itself fixes it. Those bugs go on the wrap-up and nowhere else: nobody brings one up in the chat, builds one, or offers to, unless the owner picks it. The questions come last, numbered, each with a recommendation. No ideas.
 
 ## Going live
