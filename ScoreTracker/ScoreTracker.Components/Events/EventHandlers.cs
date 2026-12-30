@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 
 namespace ScoreTracker.Components;
 
@@ -17,5 +16,4 @@ namespace ScoreTracker.Components;
 [EventHandler("onlevelspicked", typeof(LevelsPickedEventArgs), true, true)]
 [EventHandler("onoddspicked", typeof(OddsPickedEventArgs), true, true)]
 [EventHandler("onfilterasked", typeof(FilterAskedEventArgs), true, true)]
-[EventHandler("onauxclick", typeof(MouseEventArgs), true, true)]
 public static class EventHandlers;
