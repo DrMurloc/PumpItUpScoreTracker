@@ -57,7 +57,7 @@ public static class MadeUpSite
             .AddCascadingValue<IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>())
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<PanelModelFactory>()
             .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
-            .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>().AddMudServices();
+            .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>().AddScoped<PageDockService>().AddMudServices();
     }
 
     public static void UseTheLanguageAskedFor(this WebApplication app)

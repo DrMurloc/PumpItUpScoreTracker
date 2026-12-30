@@ -22,6 +22,9 @@ public sealed class TheDrawTests : RandomizerTestBase
     {
         SignIn();
         var page = await PageOfAsync("3 level between S20-S22 and passed = false");
+        Assert.Single(JSInterop.Invocations["start"]);
+        page.HasWhatItsScriptLooksFor(".rz[data-settles][data-form][data-rz-look='tile'][data-rz-rows='0'] .rz-head", ".rz-deck > .rz-board", ".rz-deck > .rz-go .rz-draw .label .whole", ".rz-draw .label .short",
+            ".rz-cards > .rz-line > [data-card] .dots button", ".rz-cards > .rz-line > .rz-more");
 
         await StrokeAsync(page, "s21 s22 s23");
 
