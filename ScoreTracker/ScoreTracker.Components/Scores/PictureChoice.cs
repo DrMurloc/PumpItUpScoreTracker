@@ -14,6 +14,9 @@ public sealed record PictureChoice([property: Says("What’s picked.")] string I
     [Says("The address of a second version of the picture. A 2 stands on the first one, and the page offers both.")]
     public string? Second { get; init; }
 
+    [Says("What it takes, after its name: “with a miss or more”.")]
+    public string? Note { get; init; }
+
     [Says("A word on the picture: “Now”.")]
     public string? Mark { get; init; }
 

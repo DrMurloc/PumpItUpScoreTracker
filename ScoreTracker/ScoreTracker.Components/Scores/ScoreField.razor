@@ -1,4 +1,5 @@
 @namespace ScoreTracker.Components
+@using System.Globalization
 @using System.Text.Json
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Enums
@@ -44,21 +45,25 @@
 
     internal override bool IsWrongByItself => _line.IsWrong && _line.Words != Error;
 
+    private ScoreStands? Stands => Form?.Stands;
+
+    private bool IsFree => Stands != null && Mix.UsesLegacyScoring();
+
     private bool IsBroken => Form?.IsBroken == true;
 
     private bool IsBusy => Form?.IsBusy == true;
 
     private string? Shown => RendererInfo.IsInteractive || _box.Text.Length > 0 ? _box.Text : null;
 
-    private ScoreWords Words => ScoreWords.Of(L);
+    private ScoreWords Words => Stands?.Words ?? ScoreWords.Of(L);
 
-    private IReadOnlyList<PhoenixLetterGrade> Ladder => PhoenixLetterGradeHelperMethods.LadderFor(Mix);
+    private IReadOnlyList<PhoenixLetterGrade> Ladder => IsFree ? [] : PhoenixLetterGradeHelperMethods.LadderFor(Mix);
 
     private string Lines => JsonSerializer.Serialize(Ladder.Reverse().Select(grade => new object[] { (int)grade.GetMinimumScoreFor(Mix), grade.GetName() }));
 
     private IReadOnlyDictionary<string, object> Marked => More.With(
-        ("data-max", TypedScore.Highest), ("data-comma", TypedScore.Comma), ("data-lines", Lines), ("data-words", JsonSerializer.Serialize(Words, JsonSerializerOptions.Web)),
-        ("data-best", _look?.Best), ("data-over-pass", _look?.ReplacesAPass.When()), ("data-better", _look?.Keep.Word()), ("data-broken", IsBroken.When()), ("data-said", Error), ("data-refused", _isAsked.When()),
+        ("data-max", _typed.Limit), ("data-comma", TypedScore.Comma), ("data-lines", Lines), ("data-words", Words.ForTheScript),
+        ("data-best", _look?.Best), ("data-over-pass", _look?.ReplacesAPass.When()), ("data-better", _look?.Keep.Word()), ("data-broken", (IsBroken && Stands == null).When()), ("data-free", IsFree.When()), ("data-great", Stands?.GreatCosts?.ToString(CultureInfo.InvariantCulture)), ("data-said", Error), ("data-refused", _isAsked.When()),
         ("data-exact", _meant), ("data-guess", (!_drawn.IsWhole && _drawn.Nearest != null).When()), ("data-offer", (_line.Offer != null).When()));
 
     protected override void OnParametersSet()
@@ -84,7 +89,7 @@
 
     protected void StartWith(string text)
     {
-        _typed = TypedScore.Of(text);
+        _typed = TypedScore.Of(text, isFree: IsFree);
         _box.Put(_typed.Text);
         Look();
     }
@@ -94,14 +99,14 @@
         var puts = _box.Puts;
         change();
         if (_box.Puts == puts) return false;
-        _typed = TypedScore.Exactly(_box.Text);
+        _typed = TypedScore.Exactly(_box.Text, IsFree);
         (_meant, _isAsked) = (_typed.IsExact ? _typed.Digits : null, false);
         return true;
     }
 
     private void Look()
     {
-        var look = new ScoreLook(Mix, Form?.Before, Form?.Keep ?? ScoreKeep.Typed, Form?.KeepsThePass == true, IsBroken, Error, _isAsked);
+        var look = new ScoreLook(Mix, Form?.Before, Form?.Keep ?? ScoreKeep.Typed, Form?.KeepsThePass == true, IsBroken, Error, _isAsked, Stands?.GreatCosts);
         if (look == _look && _drawnPut == _box.Puts) return;
         (_look, _drawnPut, _drawn, _line) = (look, _box.Puts, _typed, look.LineOf(_typed, Words));
         _drawings++;
@@ -110,7 +115,7 @@
     private Task HearAsync(string? text)
     {
         if (!_box.Hear(text)) return Task.CompletedTask;
-        var typed = TypedScore.Of(_box.Text, _meant);
+        var typed = TypedScore.Of(_box.Text, _meant, IsFree);
         if (!typed.IsExact) _meant = null;
         if (typed.Digits != _typed.Digits) _isAsked = false;
         return TellAsync(typed);
@@ -119,7 +124,7 @@
     private Task HearWritingAsync(WritingEventArgs writing)
     {
         if (writing.ThatIsAll) _meant = _typed.Digits;
-        return Settle(() => _box.Hear(writing)) || writing.ThatIsAll ? TellAsync(TypedScore.Of(_box.Text, _meant)) : Task.CompletedTask;
+        return Settle(() => _box.Hear(writing)) || writing.ThatIsAll ? TellAsync(TypedScore.Of(_box.Text, _meant, IsFree)) : Task.CompletedTask;
     }
 
     private Task TellAsync(TypedScore typed)
@@ -138,11 +143,12 @@
     private RenderFragment Box => @<text>
         <span class="piu-box slot" data-disabled="@Disabled.When()" @onwriting="HearWritingAsync">
             <span class="digits">
-                <input id="@_id" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" disabled="@Disabled" readonly="@IsBusy" aria-labelledby="@NamedBy" aria-invalid="@(_line.IsWrong ? "true" : null)" aria-describedby="@(Under == null ? $"{_id}-l" : $"{_id}-l {_id}-n")"
+                <input id="@_id" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="@Stands?.Placeholder" disabled="@Disabled" readonly="@IsBusy" aria-labelledby="@NamedBy" aria-invalid="@(_line.IsWrong ? "true" : null)" aria-describedby="@(Under == null ? $"{_id}-l" : $"{_id}-l {_id}-n")"
                        data-heard="@Live(_box.Heard)" data-put="@Live(_box.Puts)" @bind:get="Shown" @bind:set="HearAsync" />
                 <span @key="_drawings" class="rest" aria-hidden="true">@Rest(_drawn)</span>
             </span>
-            <span class="grade">@foreach (var grade in Ladder) {<span @key="grade" data-of="@grade.GetName()" hidden="@(grade != _look!.GradeOf(_drawn))">@GameMarks.Letter(grade, Mix, IsBroken, isLazy: true)</span>}</span>
+            <span class="grade">@foreach (var grade in Ladder) {<span @key="grade" data-of="@grade.GetName()" hidden="@(grade != _look!.GradeOf(_drawn))">@GameMarks.Letter(grade, Mix, IsBroken && Stands == null, isLazy: true)</span>}@Stands?.Letters</span>
+            @Stands?.Award
         </span>
         <div class="below">
             <div @key="_drawings" class="line" id="@($"{_id}-l")">@Said(_line)</div>
@@ -153,18 +159,26 @@
 
     private static RenderFragment Rest(TypedScore typed) => @<text>@if (typed.Left > 0) {<i>@typed.Text</i>@for (var at = typed.Digits.Length; at < typed.Digits.Length + typed.Left; at++) {@if (typed.IsBeforeAComma(at)) {<b>@TypedScore.Comma</b>}<u>0</u>}}</text>;
 
-    private RenderFragment Said(ScoreLine line) => @<text>@IconArt.Draw(IconName.Wrong, mark: line.IsWrong ? "" : "hidden")@if (line.Offer is { } offer) {<button type="button" class="piu-btn" data-kind="secondary" data-size="small" data-local data-fill="@offer"><span class="label">@string.Format(Words.Offer, offer.ToString("N0"))</span></button>}@if (line.Words.Length > 0) {<span>@Bold(line.Words, line.Number)</span>}@if (line.Only is { } only) {<button type="button" class="piu-btn" data-kind="quiet" data-size="small" data-local data-only><span class="label">@string.Format(Words.Only, only.ToString("N0"))</span></button>}</text>;
+    private RenderFragment Said(ScoreLine line) => @<text>@IconArt.Draw(IconName.Wrong, mark: line.IsWrong ? "" : "hidden")@if (line.Offer is { } offer) {<button type="button" class="piu-btn" data-kind="secondary" data-size="small" data-local data-fill="@offer"><span class="label">@string.Format(Words.Offer, offer.ToString("N0"))</span></button>}@if (line.Words.Length > 0) {<span>@(line.Bold is { } part ? InASentence.Bold(line.Words, part) : Bold(line.Words, line.Number))</span>}@if (line.Only is { } only) {<button type="button" class="piu-btn" data-kind="quiet" data-size="small" data-local data-only><span class="label">@string.Format(Words.Only, only.ToString("N0"))</span></button>}</text>;
 
     private RenderFragment? Earlier
     {
         get
         {
-            if (Form?.Before is not { Number: { } number } before) return null;
+            if (Form?.Before is not { } before || (before.Number == null && !IsFree)) return null;
             string words = before.Result.IsBroken ? L["Broken now at {0}"] : L["Your score {0}"];
+            var number = before.Number;
             return Form.Keep == ScoreKeep.Typed
-                ? @<button type="button" class="piu-tail" data-refill aria-label="@L["{0}, change it", string.Format(words, number.ToString("N0"))]" disabled="@IsBusy" @onclick="Form.Refill">@Bold(words, number)@IconArt.Draw(IconName.Edit)</button>
+                ? @<button type="button" class="piu-tail" data-refill aria-label="@(IsFree ? null : L["{0}, change it", string.Format(words, number!.Value.ToString("N0"))].Value)" disabled="@IsBusy" @onclick="Form.Refill">@(IsFree ? WithItsLetter(words, before) : Bold(words, number))@IconArt.Draw(IconName.Edit)</button>
                 : @<span class="piu-tail">@Bold(words, number)</span>;
         }
+    }
+
+    private RenderFragment WithItsLetter(string words, ScoreEntry before)
+    {
+        var parts = words.Split("{0}", 2);
+        var press = L["{0}, change it"].Value.Split("{0}", 2);
+        return @<text><span class="piu-hide">@press[0]</span>@parts[0]@if (before.Grade is { } grade) {@GameMarks.Letter(grade, Mix, before.Result.IsBroken)}@if (before.Number is { } number) {@(" ")<b>@number.ToString("N0")</b>}@parts[^1]<span class="piu-hide">@press[^1]</span></text>;
     }
 
     private static RenderFragment Bold(string words, int? number)

@@ -53,3 +53,33 @@ stands for when it's more than one.
 - **GIVEN** SSS, SSS+ and a Perfect Game to pick from, with SSS picked at 4 Greats
 - **WHEN** the reader presses SSS+
 - **THEN** SSS+ is picked, and the words under the row are SSS+'s
+
+### Requirement: CHARTKIT-004 A score is typed where it will stand
+The form that stands in the place of a score MUST take the number at the score's own size, with its grade beside it as
+soon as there is one, and the plates of the mix in one row to tap, one or none. A second tap on the same plate MUST
+take it off. With none tapped the entry MUST be broken, the grade MUST turn grey and the button MUST say so before
+it's pressed. 1,000,000 MUST be a Perfect Game by itself, and no other number can be one.
+
+#### Scenario: nothing tapped
+- **GIVEN** the form for a Phoenix 2 chart holds 986,540
+- **WHEN** no plate is tapped
+- **THEN** the button reads "Save as broken", and pressed it hands over 986,540, broken
+
+#### Scenario: a tap that's taken back
+- **GIVEN** the form holds 991,204 with Superb Game tapped
+- **WHEN** the reader taps Superb Game again
+- **THEN** no plate is tapped, and the entry is broken
+
+#### Scenario: a full score
+- **GIVEN** the form holds nothing
+- **WHEN** 1,000,000 is typed
+- **THEN** Perfect Game is tapped, and the other plates can't be
+
+### Requirement: CHARTKIT-005 A saved score says what it brought
+What stands in a score's place after a save MUST show the new score beside the one before, and of what it's worth,
+what it added and what is next only what the page hands it. A broken run MUST NOT be congratulated.
+
+#### Scenario: a better score
+- **GIVEN** 988,643 was the best and 991,204 is saved
+- **WHEN** the page hands over both, with a gain of 2.4 PUMBILITY
+- **THEN** both scores stand there, with +2.4 PUMBILITY

@@ -2,6 +2,8 @@ namespace ScoreTracker.Components;
 
 public static class Gains
 {
+    public const decimal Smallest = .01m;
+
     private const int NoiseFloor = 6;
 
     private static readonly decimal[] Scales = [1m, 10m, 100m];
