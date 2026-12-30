@@ -7,7 +7,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Six rules in azure-pipelines.yml that give no error when they stop holding. A change to what only draws the
+///     Seven rules in azure-pipelines.yml that give no error when they stop holding. A change to what only draws the
 ///     site (<see cref="UiSource" />) doesn't start the integration suite, because it never reaches a database. And
 ///     the storybook's browser tests run in a job of their own with the engines of Chrome and Safari, whenever the
 ///     other browser tests do: the two jobs split one project by namespace, so a filter that no longer matches would
@@ -17,7 +17,8 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     cancels the older ones only when it deploys itself, or a merge of docs would stop the code before it from
 ///     shipping: a whole run while its build stage is unfinished, and after that only its slow suites, because it may
 ///     be deploying. It looks for both stages by name. And the deploy waits for the build with the fast suites, never
-///     for a slow one: the owner sees that it failed, and decides.
+///     for a slow one: the owner sees that it failed, and decides. Last, the step for a second server is skipped until
+///     the pipeline names one, and the name isn't in the file, where it would win over that one.
 /// </summary>
 public sealed class PipelineTests
 {
@@ -66,6 +67,15 @@ public sealed class PipelineTests
             var test = $"{name}.Any(width: {width}, engine: {engine})";
             Assert.True(machines.Where(machine => Picks(machine.Tests, test)).ToArray() is [var only] && only.Browsers.Contains(browser), $"{test} has to run on one machine, with {browser}.");
         }
+    }
+
+    [Fact]
+    public void ASecondServerIsLeftOutUntilThePipelineNamesOne()
+    {
+        var step = Assert.Single(Pipeline.Split("- task: "), part => part.Contains("$(linuxWebAppName)", StringComparison.Ordinal));
+
+        Assert.Contains("condition: and(succeeded(), ne(variables['linuxWebAppName'], ''))", step);
+        Assert.DoesNotContain("linuxWebAppName:", Pipeline);
     }
 
     [Fact]

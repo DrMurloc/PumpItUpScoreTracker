@@ -231,6 +231,7 @@ public sealed class PresetsTests : RandomizerTestBase
         await TurnAsync(page, Window, true);
         await page.FindAll("#rz-presets .piu-listrow .title").Single(title => title.TextContent.Trim() == name).ClickAsync(new MouseEventArgs());
         Clock.Goes(2);
+        UntilThePageKnowsItIsKept(page);
     }
 
     private async Task SaveAsync(IRenderedFragment page, string name)

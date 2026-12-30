@@ -380,6 +380,17 @@ stages:
                 appName: '$(webAppName)'
                 package: '$(Pipeline.Workspace)/drop/ScoreTracker.Web.zip'
 
+            # A second copy of the site, on a Linux server. It's skipped until the pipeline itself has a variable
+            # linuxWebAppName (Pipelines → this pipeline → Edit → Variables). Not here: a value in this file wins.
+            - task: AzureWebApp@1
+              displayName: 'Deploy Web app to the Linux server (zip deploy)'
+              condition: and(succeeded(), ne(variables['linuxWebAppName'], ''))
+              inputs:
+                azureSubscription: '$(azureServiceConnection)'
+                appType: 'webAppLinux'
+                appName: '$(linuxWebAppName)'
+                package: '$(Pipeline.Workspace)/drop/ScoreTracker.Web.zip'
+
   # Is the site up, on this build, and do the pages and the API that matter answer? The one place that asks again before it
   # says no: a restart takes a while, and the question is whether the site is down. These logs are public, so the checks
   # print no header and no cookie, and keep no picture of a page. Red rolls nothing back: the database has moved on.

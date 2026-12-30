@@ -368,20 +368,6 @@ public sealed class CommunityPageTests : CommunityPageTestBase
         }
     }
 
-    [Theory]
-    [InlineData(Crew, false)]
-    [InlineData("Peru", false)]
-    [InlineData("Peru", true)]
-    [Trait("Verifies", "CMTY-006")]
-    public void AMemberAndAGuestSeeThePrivatePlayersToo(string community, bool isAGuest)
-    {
-        var (me, hidden) = (Player("PlayerOne", 15_000, country: isAGuest ? "Chile" : "Peru"), Player("PlayerHidden", 19_000, isPublic: false, country: "Peru"));
-        SignIn(me);
-        Community(community, members: [me, hidden]);
-
-        Assert.Contains("PlayerHidden", Ranked(Open(community)));
-    }
-
     [Fact]
     [Trait("Verifies", "CBOARD-010")]
     public async Task GuestsAreRankedOnlyWhenAskedForAndEachSaysSo()

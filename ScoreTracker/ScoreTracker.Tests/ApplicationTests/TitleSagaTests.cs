@@ -42,16 +42,18 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "TITLE-013")]
+    [Trait("Verifies", "TITLE-001")]
     public async Task TitleProgressForPhoenixStillBuildsFromThePhoenixList()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new SagaContext(MixEnum.Phoenix, chart);
         ctx.GivenBestScores(Score(chart.Id, 950000));
 
-        var progress = await ctx.Saga.Handle(new GetTitleProgressQuery(MixEnum.Phoenix), CancellationToken.None);
+        var progress =
+            (await ctx.Saga.Handle(new GetTitleProgressQuery(MixEnum.Phoenix), CancellationToken.None)).ToArray();
 
-        Assert.NotEmpty(progress);
+        Assert.Contains(progress, p => p.Title.Name == "Intermediate Lv. 1");
+        Assert.DoesNotContain(progress, p => p.Title.Name == "[S] INTERMEDIATE LV.1");
     }
 
     [Theory]

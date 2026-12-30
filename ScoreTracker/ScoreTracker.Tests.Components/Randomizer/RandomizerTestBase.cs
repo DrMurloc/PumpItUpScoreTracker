@@ -160,9 +160,34 @@ public abstract class RandomizerTestBase : ComponentTestBase
 
     protected async Task DrawAsync(IRenderedFragment page)
     {
+        await PressDrawAsync(page);
+        UntilThePageKnowsItIsKept(page);
+    }
+
+    protected async Task PressDrawAsync(IRenderedFragment page)
+    {
         await page.Find(".rz-draw button").ClickAsync(new MouseEventArgs());
         Clock.Goes(2);
     }
+
+    protected void UntilThePageKnowsItIsKept(IRenderedFragment page)
+    {
+        if (CurrentUser.Object.IsLoggedIn) page.WaitForAssertion(() => Assert.Contains("/Randomizer/Live/", LinkOn(page)));
+    }
+
+    private protected async Task<MessageOnThePage> UntilItSaysItDidNotSaveAsync(IRenderedFragment page)
+    {
+        for (var looks = 0; looks < 3000; looks++)
+        {
+            var failed = await page.InvokeAsync(() => JSInterop.Messages().LastOrDefault(message => message.Words == "That didn’t save."));
+            if (failed != null) return failed;
+            await Task.Delay(10);
+        }
+
+        throw new TimeoutException("The page never said that a save failed.");
+    }
+
+    protected static string? LinkOn(IRenderedFragment page) => page.FindAll(".piu-menu button").Single(row => row.TextContent.Contains("Copy a link")).GetAttribute("data-copy");
 
     protected async Task StrokeAsync(IRenderedFragment page, string levels)
     {

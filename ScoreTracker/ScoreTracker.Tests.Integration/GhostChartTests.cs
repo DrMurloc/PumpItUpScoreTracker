@@ -1,17 +1,11 @@
-using MassTransit;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Infrastructure;
-using ScoreTracker.CompositionRoot;
-using ScoreTracker.Data.Configuration;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.Domain.Services;
-using ScoreTracker.Domain.Services.Contracts;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Infrastructure;
@@ -127,9 +121,9 @@ public sealed class GhostChartTests : IAsyncLifetime
         foreach (var chartId in new[] { _ordinary, _ghost })
             await Records().UpdateBestAttempt(MixEnum.Rise, _userId, new RecordedPhoenixScore(chartId,
                 PhoenixScore.From(991_500), null, IsBroken: false, RecordedAt));
-        await using var services = Services();
+        await using var site = Site();
 
-        var suggested = (await services.GetRequiredService<IMediator>().Send(new GetRecommendedChartsQuery(
+        var suggested = (await site.Send(new GetRecommendedChartsQuery(
             ChartType: null, LevelOffset: 0, MixEnum.Rise,
             Enum.GetValues<RecommendationCategory>().ToHashSet()))).ToArray();
 
@@ -144,13 +138,12 @@ public sealed class GhostChartTests : IAsyncLifetime
     public async Task AMarkedChartIsToDoOnTheMixThatHoldsItUntilPassedThereAndNeverWhereItIsAGhost()
     {
         await _seed.AddToMixAsync(_ghost, MixIds.For(MixEnum.Rise), 23);
-        await using var services = Services();
+        await using var site = Site();
         foreach (var chartId in new[] { _ordinary, _ghost })
-            await services.GetRequiredService<IChartListRepository>()
-                .SaveChart(_userId, ChartListType.ToDo, chartId, CancellationToken.None);
+            await site.Get<IChartListRepository>().SaveChart(_userId, ChartListType.ToDo, chartId, CancellationToken.None);
 
         async Task<IEnumerable<Guid>> ToDo(MixEnum mix, bool includePassed) =>
-            (await services.GetRequiredService<IMediator>().Send(new GetRecommendedChartsQuery(ChartType: null,
+            (await site.Send(new GetRecommendedChartsQuery(ChartType: null,
                 LevelOffset: 0, mix, new HashSet<RecommendationCategory> { RecommendationCategory.ToDo },
                 IncludePassed: includePassed))).Select(s => s.ChartId);
 
@@ -159,21 +152,11 @@ public sealed class GhostChartTests : IAsyncLifetime
         Assert.Equal(new[] { _ghost }, await ToDo(MixEnum.Rise, includePassed: false));
     }
 
-    private ServiceProvider Services()
+    private TheSite Site() => new(_fixture)
     {
-        var player = new User(_userId, "PlayerOne", true, null, new Uri("https://example.invalid/avatar.png"), null);
-        var services = new ServiceCollection();
-        services.AddLogging().AddMemoryCache()
-            .AddMediatR(o => o.RegisterServicesFromAssemblies(VerticalAssemblies.All()))
-            .AddInfrastructure(new AzureBlobConfiguration(),
-                new SqlConfiguration { ConnectionString = _fixture.ConnectionString }, new SendGridConfiguration())
-            .AddTransient<IScoreProjector, ScoreProjector>()
-            .AddSingleton<IDateTimeOffsetAccessor>(new FixedClock(RecordedAt.AddDays(60)))
-            .AddSingleton(Mock.Of<ICurrentUserAccessor>(u => u.IsLoggedIn && u.User == player))
-            .AddSingleton(Mock.Of<IRandomNumberGenerator>())
-            .AddSingleton(Mock.Of<IBus>());
-        return services.BuildServiceProvider();
-    }
+        Now = RecordedAt.AddDays(60),
+        Player = new User(_userId, "PlayerOne", true, null, new Uri("https://example.invalid/avatar.png"), null)
+    };
 
     [Fact]
     [Trait("Verifies", "GHOST-004")]

@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using Bunit;
 using ScoreTracker.Storybook;
 using Xunit;
 
@@ -17,7 +16,7 @@ public sealed class WordsTests : StorybookTestBase
     [MemberData(nameof(Pages))]
     public void NoPageTalksAboutTodaysSiteMudBlazorOrADecision(string page)
     {
-        Assert.Empty(NotForReaders.Matches(Open(page).Markup).Select(m => m.Value));
+        Assert.Empty(NotForReaders.Matches(Drawn(page).Markup).Select(m => m.Value));
     }
 
     [Theory]
@@ -34,7 +33,7 @@ public sealed class WordsTests : StorybookTestBase
     [MemberData(nameof(Pages))]
     public void NothingOnAPageHasCodeWhereItsValueShouldBe(string page)
     {
-        Assert.Empty(Open(page).FindAll("*").SelectMany(part => part.Attributes).Where(each => CodeInAValue.IsMatch(each.Value)).Select(each => $"{each.Name}={each.Value}").Distinct());
+        Assert.Empty(Drawn(page).Attributes.Where(each => CodeInAValue.IsMatch(each.Value)).Select(each => $"{each.Name}={each.Value}").Distinct());
     }
 
     [Theory]
@@ -50,7 +49,7 @@ public sealed class WordsTests : StorybookTestBase
     [MemberData(nameof(Pages))]
     public void EveryLinkToAnotherPageLeadsToOne(string page)
     {
-        var addresses = Open(page).FindAll("a[href]").Select(a => a.GetAttribute("href")!.Split('#', '?')[0])
+        var addresses = Drawn(page).Attributes.Where(each => each.Name == "href").Select(each => each.Value.Split('#', '?')[0])
             .Where(href => href.StartsWith("/Components", StringComparison.Ordinal)).Distinct();
 
         Assert.All(addresses, href => Assert.Contains(Stories.All, story => story.Href == href));

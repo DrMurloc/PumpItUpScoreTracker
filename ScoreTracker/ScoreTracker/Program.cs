@@ -49,6 +49,8 @@ using ScoreTracker.Web.Swagger;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+AnyServer.SpeaksEnglishByDefault();
+
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 SiteHealth.AddTo(builder.Services);
@@ -115,8 +117,9 @@ builder.Services.AddHangfire(cfg => cfg
         PrepareSchemaIfNecessary = true,
         QueuePollInterval = TimeSpan.FromSeconds(15)
     }));
-builder.Services.AddHangfireServer();
+builder.Services.AddWhatOnlyOneCopyDoes(builder.Configuration);
 builder.Services.AddTransient<RecurringJobRunner>();
+builder.Services.AddWhatIisDoesOnWindows();
 var signIn = builder.Services.AddAuthentication("DefaultAuthentication")
     .AddCookie("DefaultAuthentication", o =>
     {
@@ -195,11 +198,8 @@ builder.Services.AddBlazorApplicationInsights()
     .AddSingleton<DrawKeeper>()
     .AddHttpContextAccessor()
     .AddHttpClient()
-    .AddHostedService<BotHostedService>()
     .AddHostedService<ChartPageCacheWarmer>()
     .AddHostedService<PeerScoreCacheWarmer>()
-    .AddHostedService<StartupRecoveryPublisher>()
-    .AddHostedService<RecapsUpToDatePublisher>()
     .AddMediatR(o =>
     {
         o.RegisterServicesFromAssemblies(
@@ -251,6 +251,8 @@ builder.Services.AddCookiePolicy(opts =>
 });
 
 var app = builder.Build();
+
+if (!OperatingSystem.IsWindows()) app.UseResponseCompression();
 
 app.Use(async (context, next) =>
 {
@@ -378,16 +380,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("submit-translation-batches",       r => r.PublishSubmitTranslationBatches(),        "0 9 * * *"),
     ("collect-translation-batches",      r => r.PublishCollectTranslationBatches(),       "30 * * * *")
 };
-if (builder.Configuration["PreventRecurringJobs"] == "true")
-{
-    foreach (var (id, job, _) in recurringJobs)
-        RecurringJob.AddOrUpdate(id, job, "0 0 1 1 *");
-}
-else
-{
-    foreach (var (id, job, cron) in recurringJobs)
-        RecurringJob.AddOrUpdate(id, job, cron);
-}
+app.Services.GetRequiredService<IRecurringJobManager>().Schedule(recurringJobs, builder.Configuration);
 
 RecurringJob.RemoveIfExists("refresh-folder-share-cards");
 RecurringJob.RemoveIfExists("purge-community-highlights");
