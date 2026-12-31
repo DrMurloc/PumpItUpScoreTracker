@@ -1293,6 +1293,7 @@ export async function selectMark(panelElement, id) {
 export async function bringTo(panelElement, t) {
     var view = await viewFor(panelElement);
     if (!view) return;
+    for (var i = 0; i < 100 && !view.box.clientHeight; i++) await new Promise(function (resolve) { setTimeout(resolve, 50); });
     view.aim = t;
     view.transientAt = t;
     view.pinned = true;

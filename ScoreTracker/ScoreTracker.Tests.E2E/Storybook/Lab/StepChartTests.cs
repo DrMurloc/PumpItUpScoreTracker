@@ -81,6 +81,24 @@ public sealed class StepChartTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-013")]
+    public async Task ATimeAskedForBeforeTheStepsAreShownIsGoneToOnceTheyAre()
+    {
+        await OpenWithStepsAsync();
+        await OpenDialogAsync("chart");
+        await SayAsync((8, "first"), (31, "middle"));
+        await Page.EvaluateAsync("document.querySelector('.cd-steps').hidden = true");
+        await FramesAsync(5);
+
+        await Page.EvaluateAsync("() => { import('/js/step-chart.js').then(steps => steps.bringTo(inner, 30)); }");
+        await FramesAsync(5);
+        await Page.EvaluateAsync("document.querySelector('.cd-steps').hidden = false");
+
+        await ExpectMiddleAsync(30);
+        await ExpectSaidAsync("middle");
+    }
+
+    [Fact]
     public async Task WhatAMarkerSaysStandsOverTheDialogAndGoesWithIt()
     {
         await OpenWithStepsAsync();
