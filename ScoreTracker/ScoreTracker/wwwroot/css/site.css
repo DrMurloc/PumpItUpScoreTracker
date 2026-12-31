@@ -1508,6 +1508,25 @@ html.focus-mode .shell-main {
     cursor: pointer;
 }
 
+button.tier-chart-card {
+    align-items: stretch;
+    width: 100%;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+}
+
+:is(button.tier-chart-card-jacket, button.tier-table-jacket) {
+    display: block;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+}
+
 .tier-chart-card-jacket::after {
     content: "";
     position: absolute;

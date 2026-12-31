@@ -448,9 +448,9 @@ else
                                 var score = _scores.TryGetValue(chart.Id, out var rowScore) ? rowScore : null;
                                 <tr class="@RowClass(chart.Id, score)">
                                     <td class="tier-table-jacket-cell">
-                                        <div class="tier-table-jacket" role="button" tabindex="0"
-                                             @onclick="() => OpenDetails(chart.Id)"
-                                             style="background-image:url('@chart.Song.ImagePath')"></div>
+                                        <button type="button" class="tier-table-jacket"
+                                                @onclick="() => OpenDetails(chart.Id)"
+                                                style="background-image:url('@chart.Song.ImagePath')"></button>
                                     </td>
                                     <td>@chart.Song.Name <RiseMark Channel="chart.Song.Channel"></RiseMark></td>
                                     <td>@chart.DifficultyString</td>
