@@ -16841,7 +16841,7 @@
     <value>Los estados son nuevos aquí. Quien elija uno primero lo pone en el mapa, y todo el mundo sigue contando igual para Estados Unidos.</value>
   </data>
   <data name="Stats" xml:space="preserve">
-    <value>Estadísticas</value>
+    <value>Datos</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>Estado</value>
@@ -23783,7 +23783,7 @@
     <value>{0} de {1} scores idénticos</value>
   </data>
   <data name="{0} of {1} stage breaks here" xml:space="preserve">
-    <value>{0} de {1} stage breaks, aquí</value>
+    <value>{0} de {1} breaks aquí</value>
   </data>
   <data name="{0} of {1} tracked players" xml:space="preserve">
     <value>{0} de {1} jugadores registrados</value>

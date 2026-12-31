@@ -23849,7 +23849,7 @@
     <value>{0} scores identiques sur {1}</value>
   </data>
   <data name="{0} of {1} stage breaks here" xml:space="preserve">
-    <value>{0} stage breaks sur {1} ici</value>
+    <value>{0} breaks sur {1} ici</value>
   </data>
   <data name="{0} of {1} tracked players" xml:space="preserve">
     <value>{0} joueurs suivis sur {1}</value>

@@ -23851,7 +23851,7 @@
     <value>{0} pu {1} magrub romagl</value>
   </data>
   <data name="{0} of {1} stage breaks here" xml:space="preserve">
-    <value>{0} mrgl {1} mrpmurg arglglorg blubmorg</value>
+    <value>{0} mrgl {1} blubmorg</value>
   </data>
   <data name="{0} of {1} tracked players" xml:space="preserve">
     <value>{0} mrgl {1} mrplglmagl morp</value>

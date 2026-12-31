@@ -140,6 +140,7 @@ public sealed class LabPage : ComponentBase
             "Steps" => Draw.Part<StepCharts>(),
             "LiveReport" => Draw.Live<Talks>(("FromAReport", true)),
             "Films" => Draw.Part<Films>(),
+            "DetailsWords" => Draw.Part<DetailsWords>(),
             "Life" => Draw.Part<ChartLife>(("Chart", SampleCharts.IoliteSky), ("Events", SampleLives.BackAgain)),
             "FilmThatPlays" => Draw.Part<ChartVideo>(("Song", SampleCharts.Odin.Song), ("Source", "https://www.youtube.com/embed/odin"), ("Plays", true)),
             _ => Draw.Part<Rows>()
