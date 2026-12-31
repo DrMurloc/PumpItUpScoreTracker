@@ -7,23 +7,31 @@ public sealed class ChartDetailsScriptTests(StorybookFixture storybook) : LabTes
 {
     [Theory]
     [Trait("Verifies", "DETAILS-001")]
-    [InlineData(Engine.Chrome, true, false, "100% in 420")]
-    [InlineData(Engine.Chrome, false, false, "32px in 420")]
-    [InlineData(Engine.Chrome, true, true, "100% in 0")]
-    [InlineData(Engine.Safari, true, false, "100% in 420")]
-    public async Task ItSlidesInFromBelowThePhoneAndStandsThereAtOnceWithLessMotion(Engine engine, bool isPhone, bool wantsLessMotion, string comes)
+    [InlineData(Engine.Chrome, true, "100% in 420")]
+    [InlineData(Engine.Chrome, false, "32px in 420")]
+    [InlineData(Engine.Safari, true, "100% in 420")]
+    public async Task ItSlidesInFromBelowThePhoneAndComesUpALittleOnAWiderScreen(Engine engine, bool isPhone, string comes)
     {
-        await OpenAsync("LiveFirstWordsInDetails", engine, isPhone, page => page.EmulateMediaAsync(new PageEmulateMediaOptions
-        {
-            ReducedMotion = wantsLessMotion ? ReducedMotion.Reduce : ReducedMotion.NoPreference
-        }));
+        await OpenAsync("LiveFirstWordsInDetails", engine, isPhone);
         await Page.EvaluateAsync("() => { chart.addEventListener('transitionrun', e => { if (e.target !== chart || e.propertyName !== 'translate') return; const run = chart.getAnimations().find(each => each.transitionProperty === 'translate').effect; window.comes = `${run.getKeyframes()[0].translate.split(' ')[1]} in ${Math.round(run.getTiming().duration)}`; }); }");
 
         await OpenDialogAsync("chart");
 
+        await Page.WaitForFunctionAsync("window.comes !== undefined");
         Assert.Equal(comes, await Page.EvaluateAsync<string>("window.comes"));
         await StillAsync(Box("chart"));
         Assert.Equal("0px", await Page.EvaluateAsync<string>("getComputedStyle(chart).translate.replace('none', '0px')"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-001")]
+    public async Task ForAReaderWhoAskedForLessMotionItStandsThereAtOnce()
+    {
+        await OpenAsync("LiveFirstWordsInDetails", Engine.Chrome, phone: true, page => page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce }));
+
+        await OpenDialogAsync("chart");
+
+        Assert.True(await Page.EvaluateAsync<bool>("Math.max(...getComputedStyle(chart).transitionDuration.split(',').map(parseFloat)) < .001"));
     }
 
     [Theory]
