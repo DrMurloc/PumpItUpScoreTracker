@@ -97,6 +97,20 @@ public sealed class OneChartTests : OneChartTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-019")]
+    public void AChartWithoutASongLineLeavesNoGapUnderItsVideo()
+    {
+        SignIn();
+        var line = Waits<GetSongLineQuery, SongLineRecord?>();
+        var dialog = Open(more: p => p.Add(d => d.Score, Best(984_156)));
+        Assert.Single(dialog.FindAll(".cd-song"));
+
+        dialog.InvokeAsync(() => line.SetResult(null));
+
+        dialog.WaitForAssertion(() => Assert.Empty(dialog.FindAll(".cd-song")));
+    }
+
+    [Fact]
     [Trait("Verifies", "DETAILS-003")]
     [Trait("Verifies", "DETAILS-018")]
     public void WhatThePageKnowsIsThereAtOnceAndTheRestComesToItsOwnPlace()

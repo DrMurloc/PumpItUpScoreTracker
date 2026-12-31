@@ -11,6 +11,8 @@ public interface IUserReader
 
     Task<IReadOnlyList<User>> GetUsersAndPublicOnesFrom(Name country, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Guid>> GetPublicUserIds(IReadOnlyCollection<Guid> among, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Guid>> GetPublicUserIdsFrom(Name country, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default);

@@ -142,22 +142,22 @@ marked `rel="noopener noreferrer nofollow ugc"`.
 
 ### Requirement: CLINK-007 A link PIU Scores does not trust is marked and warns before it opens
 A link PIU Scores does not trust MUST be marked and MUST respond to a click as the table says for each surface, and
-clicking it MUST NOT open the site. A mark is the mix's secondary color with a "⚠" after the link. The warning
-MUST name the link's parsed host, never the link's text, and MUST read "This link goes to a site I don't know
-anything about:", the host, then "Make sure you trust it before you go.", with two buttons: "Stay here" closes the
-warning and opens nothing, and "Open anyway" opens the link in a new tab and closes the warning; its close icon closes
-it too. Clicking another such link while the warning shows MUST make the warning name that link's host.
+clicking it, with the middle button too, MUST NOT open the site. The warning MUST name the link's parsed host, never the
+link's text, and MUST read "This link goes to a site I don't know anything about:", the host, then "Make sure you trust
+it before you go.", with two buttons: "Stay here" closes the warning and opens nothing, and "Open anyway" opens the link
+in a new tab and closes the warning. Clicking another such link while the warning shows MUST make the warning name that
+link's host.
 
 | Surface | Marked | Clicking it |
 |---|---|---|
-| the Comments tab of the chart details dialog | yes | shows the warning above the thread |
-| the step chart's comment panel | yes | shows the warning at the top of the panel |
+| the Comments tab of the chart details dialog | yes, with a caution sign before it | shows the warning in the comment, under its words; Escape closes it too |
+| the step chart's comment panel | yes, with a "⚠" after it | shows the warning at the top of the panel |
 | Reported comments (`/Admin/Comments`) | no, it shows like any other link | opens nothing and shows no warning |
 
 #### Scenario: an unknown site
 - **GIVEN** PlayerTen's comment links to `https://stepcharts.example.net/x`
 - **WHEN** a reader clicks the link in the chart details dialog's Comments tab
-- **THEN** no tab opens, and the warning above the thread names `stepcharts.example.net`
+- **THEN** no tab opens, and the warning in the comment names `stepcharts.example.net`
 
 #### Scenario: opening anyway
 - **GIVEN** the warning names `stepcharts.example.net`

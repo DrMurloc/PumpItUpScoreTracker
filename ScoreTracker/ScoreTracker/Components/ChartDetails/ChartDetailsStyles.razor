@@ -63,7 +63,7 @@
     .cd-known > span::before { position: absolute; right: 100%; width: .75rem; text-align: center; content: "·"; content: "·" / ""; }
 
     .cd-about::before { content: ""; display: block; position: sticky; top: 0; z-index: var(--layer-sticky); height: 2.75rem; margin: 0 calc(var(--in) * -1) -2.75rem; background: var(--mix-surface); }
-    .cd-about > .piu-tabs { --reach: clamp(5px, 12.5cqi - 1.875rem, min(.875rem, 14px)); position: sticky; top: 0; z-index: var(--layer-sticky); max-width: none; margin-inline: calc(var(--in) * -1); padding-inline: calc(var(--in) - var(--reach)); background: linear-gradient(var(--line) 0 0) 0 100%/100% 1px no-repeat var(--mix-surface); }
+    .cd-about > .piu-tabs { --reach: clamp(5px, 12.5cqi - 2.6rem, min(.875rem, 14px)); position: sticky; top: 0; z-index: var(--layer-sticky); max-width: none; margin-inline: calc(var(--in) * -1); padding-inline: calc(var(--in) - var(--reach)); background: linear-gradient(var(--line) 0 0) 0 100%/100% 1px no-repeat var(--mix-surface); }
     .cd-panel { --dock: 0px; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; min-width: 0; padding-block: .5rem 0; }
     .cd-panel > .piu-boardbox { margin-inline: calc(var(--in) * -1); }
     .cd-panel > .piu-tablebox { width: auto; margin: -.5rem calc(var(--in) * -1) 0; }
@@ -76,6 +76,7 @@
     .cd-talk > .piu-notice { margin: .875rem var(--in) 0; }
     .cd-panel > .cd-late { height: 20rem; }
     .cd-panel .piu-board { scroll-margin-top: 6.25rem; }
+    .cd-talk :is(.piu-commentbox, .piu-commentrules) { scroll-margin-top: 3.25rem; }
     .cd-panel > .piu-boardbox .piu-board[data-holds] > [data-mark=you]:not(.pinned) { top: 2.75rem; z-index: 2; }
     .cd-line { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; }
     .cd-line > .whose { min-width: 0; margin-left: calc(-.5rem - 1px); }

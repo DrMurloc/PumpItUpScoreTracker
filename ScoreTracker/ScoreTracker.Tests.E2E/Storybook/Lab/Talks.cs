@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using ScoreTracker.Components;
 using ScoreTracker.Storybook;
+using ScoreTracker.Web.Components.ChartDetails;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -33,6 +34,9 @@ public sealed class Talks : LabPart
     [Parameter]
     public bool FromAReport { get; set; }
 
+    [Parameter]
+    public bool InChartDetails { get; set; }
+
     protected override void OnInitialized()
     {
         _needs = Needs;
@@ -44,11 +48,14 @@ public sealed class Talks : LabPart
         builder.AddContent(0, Draw.Box("div style=height:4rem;overflow:hidden", Draw.All(Drawn, Draw.Box("p id=acts", Draw.Words(_acts)))));
         builder.AddContent(1, Draw.Part<Button>(("id", "come"), ("OnClick", EventCallback.Factory.Create(this, () => _cameFor = _cameFor == null ? SampleComments.HardPads.Id : null)), ("ChildContent", Draw.Words(_cameFor == null ? "Come for it" : "Move on"))));
         builder.AddContent(3, Draw.Part<Button>(("id", "open-chart"), ("Opens", "chart"), ("ChildContent", Draw.Words("Odin D23"))));
-        builder.AddContent(4, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Flush", true), ("ChildContent", Draw.Part<CommentThread>(
+        builder.AddContent(4, Draw.Part<Dialog>(("Id", "chart"), ("Title", "Odin D23"), ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Flush", true), ("data-cd", InChartDetails ? "" : null), ("ChildContent", InItsPlace(Draw.Part<CommentThread>(
             ("Items", _talk.In(_audience, _order).Take(_shown).ToArray()), ("HasMore", _audience == SampleComments.Public && _shown == AtOnce), ("OnMore", EventCallback.Factory.Create(this, () => _shown += AtOnce)), ("You", SamplePlayers.Nightjar), ("Audiences", SampleComments.Yours), ("Audience", _audience),
             ("AudienceChanged", EventCallback.Factory.Create<Audience>(this, audience => _audience = audience)), ("Order", _order), ("OrderChanged", EventCallback.Factory.Create<CommentOrder>(this, order => _order = order)), ("Languages", SampleComments.Languages), ("ReadIn", _readIn),
-            ("ReadInChanged", EventCallback.Factory.Create<string?>(this, language => _readIn = language)), ("Needs", _audience.IsNotes ? CommentNeeds.None : _needs), ("Reasons", SampleComments.Reasons), ("CameFor", _cameFor), ("OnAct", EventCallback.Factory.Create<CommentAct>(this, TakeAsync))))));
+            ("ReadInChanged", EventCallback.Factory.Create<string?>(this, language => _readIn = language)), ("Needs", _audience.IsNotes ? CommentNeeds.None : _needs), ("Reasons", SampleComments.Reasons), ("CameFor", _cameFor), ("OnAct", EventCallback.Factory.Create<CommentAct>(this, TakeAsync)))))));
     }
+
+    private RenderFragment InItsPlace(RenderFragment thread) => !InChartDetails ? thread : Draw.All(Draw.Part<ChartDetailsStyles>(), Draw.Box("div class=cd-lead", Draw.Box("div style=height:20rem", Draw.Words("The video"))), Draw.Box("div class=cd-about", Draw.All(
+        Draw.Html("""<div class="piu-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">Comments</button></div>"""), Draw.Box("div class=cd-panel", Draw.Box("div class=cd-talk", thread)))));
 
     private async Task TakeAsync(CommentAct act)
     {

@@ -292,18 +292,16 @@ missing from any other mix MUST read as nothing there.
 
 ### Requirement: CSTATS-018 The Stats tab's History
 The dialog's `Stats` tab MUST start with a History listing the chart's life as events (see CSTATS-017), and a chart
-without a life across mixes MUST read one Debuted event, on its debut mix, at its debut patch, with its level on the
-mix shown. Each event MUST read its mix, the day its patch shipped where known, the patch as `v` and its number where
-the patch is numbered, the event as a tag - `Debuted`, `Rerated`, `Removed` or `Revived` - its level as type letters
-and level, such as `D19`, where it has one, and "▲ +1" or "▼ -1" where its level moved. At 600 pixels wide or less,
-the row MUST put its label above the events, each mix on a line of its own and its events indented beneath it; wider,
-each event MUST be one line that names its mix.
+without a life across mixes MUST read one Debuted event, on its debut mix, at its debut patch, with its level on the mix
+shown. Its events MUST stand under one naming of their mix, and each MUST read the day its patch shipped where known,
+the patch as `v` and its number where the patch is numbered, the event as a tag - `Debuted`, `Rerated`, `Removed` or
+`Revived` - its level as a difficulty bubble where it has one, and "▲ 1" or "▼ 1" where its level moved.
 
 #### Scenario: a revival
-- **GIVEN** a chart's life reads Removed on Phoenix at v1.00.0, shipped Jul 4, 2023, then Revived on Phoenix at v2.00.0, shipped May 27, 2024, at D18, one level below the mix before
+- **GIVEN** a chart's life reads Removed on Phoenix at v1.00.0, shipped 4 Jul 2023, then Revived on Phoenix at v2.00.0, shipped 27 May 2024, at D18, one level below the mix before
 - **WHEN** a visitor opens its `Stats` tab in English
-- **THEN** one line reads Phoenix, Jul 4, 2023, v1.00.0 and `Removed`, with no level
-- **AND** the next reads Phoenix, May 27, 2024, v2.00.0, `Revived`, D18 and "▼ -1"
+- **THEN** under Phoenix the first line reads 4 Jul 2023, v1.00.0 and `Removed`, with no level
+- **AND** the next reads 27 May 2024, v2.00.0, `Revived`, D18 and "▼ 1"
 
 ### Requirement: CSTATS-019 What the Stats tab holds
 The dialog's `Stats` tab MUST hold what the table says, in its order, each piece only where there's something to say,
@@ -317,12 +315,12 @@ letters and level and the song's type.
 | Channel | the song's channel (see CHANNEL-013) |
 | Played | its official popularity places (see POPULAR-017) |
 | Pass difficulty, Score difficulty | its tiers (see CSTATS-020) |
-| Pass rate | "{rate}% of {scores}" (see CSTATS-001) |
+| Pass rate | "{rate}% of {scores}" (see CSTATS-001), from 1% on |
 | Notes per second | the chart's notes over its song's length, to one decimal |
 | Length | the song's, in minutes and seconds |
 | Core Skills and Features | every skill chip the chart wears on the mix, with its Speed band (see SKILLS-001, SKILLS-021) |
 | PUMBILITY top 50s by title | its place in them (see PRESENCE-001) |
-| Grades | how many players got each grade (see CSTATS-006), from five passes on, with the viewer's own marked |
+| Grades | how many players' bests passed with each grade, from five passes on, with the viewer's own marked |
 | Charts like this | the charts like it (see SIMILAR-015) |
 
 #### Scenario: a chart PIU Center has not analysed

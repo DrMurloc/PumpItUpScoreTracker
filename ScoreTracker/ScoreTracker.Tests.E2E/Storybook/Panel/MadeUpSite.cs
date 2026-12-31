@@ -100,6 +100,8 @@ public static class MadeUpSite
 
         public Task<IReadOnlyList<User>> GetUsersAndPublicOnesFrom(Name country, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<User>>([]);
 
+        public Task<IReadOnlyList<Guid>> GetPublicUserIds(IReadOnlyCollection<Guid> among, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
+
         public Task<IReadOnlyList<Guid>> GetPublicUserIdsFrom(Name country, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Guid>>([]);
 
         public Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<User>>([]);

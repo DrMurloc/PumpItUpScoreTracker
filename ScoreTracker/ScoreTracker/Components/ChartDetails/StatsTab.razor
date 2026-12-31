@@ -41,7 +41,7 @@
                 </div>
             }
         </div>
-        <ChartPumbilityPresence Presence="Opened.Stats.Presence.Value" Chart="Opened.Chart" />
+        <ChartPumbilityPresence Presence="Presence" Chart="Opened.Chart" />
         @if (Grades is { } grades)
         {
             <GraphCard Title="@L["Grades"]" Size="LibrarySize.Small" Answer="@Said(grades)">
@@ -91,6 +91,10 @@
     private ShownGrades? Grades => Opened.Stats.Findings.Value?.Population is { } population
         ? ShownGrades.Of(Opened.Mix, population.PassesByGrade, Opened.BestInPoints is { IsBroken: false, Score: { } best } ? best.LetterGradeFor(Opened.Mix) : null)
         : null;
+
+    private ChartPumbilityPresenceRecord? Presence => Opened.Stats.Presence.Value is { Viewer: { } viewer } graph && Opened.AmongOthers.IsHere
+        ? graph with { Viewer = viewer with { Spot = Opened.AmongOthers.Value?.Worth?.PlaceInTop50 } }
+        : Opened.Stats.Presence.Value;
 
     protected override Task OnInitializedAsync() => OnAsk.InvokeAsync();
 

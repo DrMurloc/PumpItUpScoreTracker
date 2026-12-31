@@ -11456,6 +11456,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>Urgmrmurg mrglblarg glorgmurg argl</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>Urgmrmurg mrglblarg glorgmurg, mrp {0}, glgrgl 1 morp romurg PIU Mgrlgmrg.</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>Urgmrmurg mrglblarg glorgmurg, mrp {0}, glgrgl {1} morp romurg PIU Mgrlgmrg.</value>
   </data>
@@ -23848,7 +23851,7 @@
     <value>{0} pu {1} magrub romagl</value>
   </data>
   <data name="{0} of {1} stage breaks here" xml:space="preserve">
-    <value>{0} mrgl {1} mrpmurg arglglorg blubmorg</value>
+    <value>{0} mrgl {1} blubmorg</value>
   </data>
   <data name="{0} of {1} tracked players" xml:space="preserve">
     <value>{0} mrgl {1} mrplglmagl morp</value>

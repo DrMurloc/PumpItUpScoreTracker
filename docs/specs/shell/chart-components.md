@@ -13,9 +13,10 @@ stated in its own spec (see LIB-001), as are the other parts for scores and char
 ## Requirements
 
 ### Requirement: CHARTKIT-001 A video loads when it's asked for
-Nothing of a chart's video MUST load from outside before the reader presses play. It MUST play where the picture was,
-from the second the page names, and a video two charts share MUST say under it which half is whose. A chart without a
-video MUST show its picture and no play button.
+Nothing of a chart's video MUST load from outside before the reader presses play, except where the page has it start by
+itself, as the board of `/Tournament/{TournamentId:guid}/Qualifiers` does. It MUST play where the picture was, from the
+second the page names, and a video two charts share MUST say under it which half is whose. A chart without a video MUST
+show its picture and no play button.
 
 #### Scenario: a page with a video
 - **GIVEN** a page about Odin D23, which has a video
@@ -44,10 +45,10 @@ show the same and answer nothing.
 - **THEN** nothing happens, and it isn't a stop for the Tab key
 
 ### Requirement: CHARTKIT-003 The way to a grade has one goal picked
-The way to a grade MUST offer up to four goals in a row, a grade, a Perfect Game or a player, with one picked, and
-under them what the picked one takes and brings. Between two goals it MUST draw a dash for each step, or for 2, 5, 10,
-20, 25, 50, 100, 200 or 500 of them so that no more than about 34 are drawn, and the words MUST say how many a dash
-stands for when it's more than one.
+The way to a grade MUST offer up to four goals in a row, a grade, a Perfect Game or a player, with one lit, and under
+them what the lit one takes and brings. Pressing one MUST pick it, the one that's lit already as well. Between two goals
+it MUST draw a dash for each step, or for 2, 5, 10, 20, 25, 50, 100, 200 or 500 of them so that no more than about 34
+are drawn, and the words MUST say how many a dash stands for when it's more than one.
 
 #### Scenario: another goal
 - **GIVEN** SSS, SSS+ and a Perfect Game to pick from, with SSS picked at 4 Greats
@@ -56,9 +57,11 @@ stands for when it's more than one.
 
 ### Requirement: CHARTKIT-004 A score is typed where it will stand
 The form that stands in the place of a score MUST take the number at the score's own size, with its grade beside it as
-soon as there is one, and the plates of the mix in one row to tap, one or none. A second tap on the same plate MUST
-take it off. With none tapped the entry MUST be broken, the grade MUST turn grey and the button MUST say so before
-it's pressed. 1,000,000 MUST be a Perfect Game by itself, and no other number can be one.
+soon as there is one, and the plates of the mix in one row to tap, one or none. A second tap on the same plate MUST take
+it off. With none tapped the entry MUST be broken, the grade MUST turn grey and the button MUST say so before it's
+pressed. 1,000,000 MUST be a Perfect Game by itself, and no other number can be one. On Rise "Passed" MUST stand before
+its three marks. A mix scored by letter grade MUST have its letters in place of the plates, and nothing can be saved
+there until one is tapped.
 
 #### Scenario: nothing tapped
 - **GIVEN** the form for a Phoenix 2 chart holds 986,540

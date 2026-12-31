@@ -100,6 +100,23 @@ public sealed class ScoresAmongPeersTests
         return _club[^1];
     }
 
+    private void ILiveIn(string? country)
+    {
+        var me = new UserBuilder().WithId(Me);
+        _currentUser.SetupGet(c => c.User).Returns((country == null ? me : me.WithCountry(country)).Build());
+    }
+
+    private void TheyAreIn(string community, bool isRegional, params Guid[] members)
+    {
+        var id = Guid.NewGuid();
+        _settings[PeerSourceSelection.SettingKey] = new PeerSourceSelection(false, false, false, new HashSet<Guid> { id }).Serialize();
+        _communities.Setup(c => c.GetUserCommunities(Me, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new CommunityOverviewRecord(community, CommunityPrivacyType.Public, 4, isRegional, id)]);
+        _communities.Setup(c => c.GetMembers(community, It.IsAny<CancellationToken>())).ReturnsAsync(members.Append(Me).ToArray());
+        _users.Setup(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyCollection<Guid> among, CancellationToken _) => among.Where(player => _bests.All(best => best.UserId != player || best.IsPublic)).ToArray());
+    }
+
     private void MyBestIs(int score, bool isBroken = false)
     {
         _bests.Add(new UserPhoenixScore(Me, _chart.Id, "me", score, null, isBroken));
@@ -247,6 +264,54 @@ public sealed class ScoresAmongPeersTests
         Assert.Empty(among.Standings);
         Assert.Null(among.HalfHave);
         Assert.NotNull(among.JustAhead);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PEERS-003")]
+    public async Task OfACountrySomebodyIsAGuestOfOnlyThePublicPlayersCount()
+    {
+        TheyAreIn("Brazil", true, Somebody(990_000), Somebody(970_000, false), Somebody(960_000));
+
+        ILiveIn("Brazil");
+        var atHome = (await Ask(955_000)).Standings[955_000];
+        ILiveIn("France");
+        var asAGuest = (await Ask(955_000)).Standings[955_000];
+        ILiveIn(null);
+        var fromNowhere = (await Ask(955_000)).Standings[955_000];
+        ILiveIn("Brazil");
+        var backHome = (await Ask(955_000)).Standings[955_000];
+
+        Assert.Equal([(4, 4), (3, 3), (3, 3), (4, 4)], new[] { atHome, asAGuest, fromNowhere, backHome }.Select(standing => (standing.Place, standing.Cohort)));
+        _users.Verify(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PEERS-003")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OfWorldOnlyThePublicPlayersCount(bool isRegional)
+    {
+        ILiveIn("Brazil");
+        TheyAreIn("World", isRegional, Somebody(990_000), Somebody(970_000, false), Somebody(960_000));
+
+        var standing = (await Ask(955_000)).Standings[955_000];
+
+        Assert.Equal((3, 3), (standing.Place, standing.Cohort));
+    }
+
+    [Theory]
+    [Trait("Verifies", "PEERS-003")]
+    [InlineData("Brazil", true)]
+    [InlineData("Night Owls", false)]
+    public async Task OfOnesOwnCountryAndOfAClubEveryMemberCountsAndNobodyIsLookedUp(string community, bool isRegional)
+    {
+        ILiveIn("Brazil");
+        TheyAreIn(community, isRegional, Somebody(990_000), Somebody(970_000, false), Somebody(960_000));
+
+        var standing = (await Ask(955_000)).Standings[955_000];
+
+        Assert.Equal((4, 4), (standing.Place, standing.Cohort));
+        _users.Verify(u => u.GetPublicUserIds(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

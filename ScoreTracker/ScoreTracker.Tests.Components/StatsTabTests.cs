@@ -9,8 +9,11 @@ using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using Xunit;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -44,6 +47,22 @@ public sealed class StatsTabTests : OneChartTestBase
             stats.QuerySelectorAll(".piu-h3, dt:not(.piu-life dt), .skills > div > span:first-child, .chart-overline, .piu-graphcard .title, .there").Select(NameOf));
         Assert.Equal(["Channel: World Music", "Popularity overall · #1,393 Popularity in S20 · #11", "Hard", "Medium", "75% of 12", "9.8", "2:00"], stats.QuerySelectorAll(".piu-factrows dd").Select(fact => fact.QuerySelector(".lines") is { } lines ? string.Join(' ', lines.Children.Select(Plain)) : Plain(fact)));
         Assert.Equal("/Charts?Channel=WorldMusic", stats.QuerySelector("dd a")!.GetAttribute("href"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    public void WithATieInTheTopFiftyTheGraphSaysTheSamePlaceAsTheScore()
+    {
+        TheirBestIs(Best(984_156));
+        Mediator.Setup(m => m.Send(It.IsAny<GetScoreWorthsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ScoreWorths(new Dictionary<PhoenixScore, ScoreWorth> { [984_156] = new(346.86, 0, 18) }, null));
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartPumbilityPresenceQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ChartPumbilityPresenceRecord(
+            [new PumbilityPresenceColumn("PLATINUM LV.5", "PLATINUM", 5, 100, 3, null, [4, 9, 20], null, null)], null, [], new PumbilityPresenceViewer(0, 19), When));
+
+        var dialog = OpenOn(DetailsTab.Stats);
+
+        Assert.EndsWith("#18 in your top 50", Plain(dialog, ".cd-yours .worth"));
+        Assert.Contains("it's #18 in your top 50.", Plain(dialog, $"{Stats} .presence"));
+        Assert.DoesNotContain("#19", Plain(dialog, $"{Stats} .presence"));
     }
 
     [Theory]

@@ -1985,27 +1985,44 @@ public sealed class CommunitySagaTests
             It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact]
-    public async Task PhoenixRecordsForACommunityReadsItsMembersScores()
+    [Theory]
+    [Trait("Verifies", "CHARTLB-002")]
+    [Trait("Verifies", "CMTY-006")]
+    [InlineData(CommunityPrivacyType.Private, "a member", new[] { 994_000, 981_000 })]
+    [InlineData(CommunityPrivacyType.Private, "a banned player", new int[0])]
+    [InlineData(CommunityPrivacyType.Private, "another player", new int[0])]
+    [InlineData(CommunityPrivacyType.Private, "a visitor", new int[0])]
+    [InlineData(CommunityPrivacyType.Public, "a member", new[] { 994_000, 981_000 })]
+    [InlineData(CommunityPrivacyType.Public, "a banned player", new[] { 994_000 })]
+    [InlineData(CommunityPrivacyType.PublicWithCode, "another player", new[] { 994_000 })]
+    [InlineData(CommunityPrivacyType.Public, "a visitor", new[] { 994_000 })]
+    public async Task ACommunitysMembersSeeItsWholeBoardAndAnybodyElseItsPublicPlayersOrNothingOfAPrivateOne(
+        CommunityPrivacyType privacy, string who, int[] seen)
     {
-        var ctx = new HandlerContext();
-        var member = Guid.NewGuid();
-        var chartId = Guid.NewGuid();
-        var community = new Community(Name.From("Murlocs"), Guid.Empty, CommunityPrivacyType.Public,
-            new[] { member }, Array.Empty<Community.ChannelConfiguration>(),
-            new Dictionary<Guid, DateOnly?>(), false);
+        var (viewer, open, hidden, chartId) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var ctx = new HandlerContext(viewer, who != "a visitor");
+        CommunityMember In(Guid player, CommunityRole role) => new(player, role, CommunityPermission.None, null, null);
+        var members = new List<CommunityMember> { In(open, CommunityRole.Member), In(hidden, CommunityRole.Member) };
+        if (who == "a member") members.Add(In(viewer, CommunityRole.Member));
+        if (who == "a banned player") members.Add(In(viewer, CommunityRole.Banned));
         ctx.Communities.Setup(c => c.GetCommunityByName(It.Is<Name>(n => (string)n == "Murlocs"),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(community);
-        ctx.Scores.Setup(s => s.GetPhoenixScores(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(), chartId,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { new UserPhoenixScore(member, chartId, Name.From("MURLOC"), 994_000, null, false) });
+            .ReturnsAsync(new Community(Name.From("Murlocs"), Guid.Empty, privacy, members,
+                Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(), false,
+                CommunityPermission.None, null));
+        ctx.Scores.Setup(s => s.GetPhoenixScores(MixEnum.Phoenix, It.Is<IEnumerable<Guid>>(ids => ids.Contains(open) && ids.Contains(hidden)),
+                chartId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new UserPhoenixScore(open, chartId, Name.From("MURLOC"), 994_000, null, false),
+                new UserPhoenixScore(hidden, chartId, Name.From("Anonymous"), 981_000, null, false, false)
+            });
 
         var result = await ctx.Saga.Handle(
             new GetPhoenixRecordsForCommunityQuery("Murlocs", chartId, MixEnum.Phoenix),
             CancellationToken.None);
 
-        Assert.Single(result);
+        Assert.Equal(seen, result.Select(score => (int)score.Score));
     }
 
     [Fact]

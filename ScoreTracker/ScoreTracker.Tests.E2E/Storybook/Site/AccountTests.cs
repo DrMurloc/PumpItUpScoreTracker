@@ -313,17 +313,14 @@ public sealed class AccountTests(StorybookFixture storybook) : LabTest(storybook
     [InlineData(Engine.Chrome)]
     public async Task ALostLineIsSaidOnTopOfTheOpenSheetAndItsButtonCanBePressed(Engine engine)
     {
-        const string asItWas = "body > #components-reconnect-modal:not([popover]) + script";
         await OpenAsync("LiveAccount?open=signin", engine, phone: true);
-        var card = Box("components-reconnect-modal");
+        var (card, over) = (Box("components-reconnect-modal"), Page.Locator("dialog:modal > .reconnect-over"));
         await ExpectOpenAsync(SheetId);
-        await Expect(Page.Locator(asItWas)).ToHaveCountAsync(1);
 
         Line.Cut();
-        await Expect(Page.Locator($"#{SheetId}:modal > #components-reconnect-modal")).ToContainTextAsync("Reconnecting…");
-        await card.GetByText("Reconnecting…").ClickAsync();
+        await over.GetByText("Reconnecting…").ClickAsync();
         await CloseAsync();
-        await Expect(Page.Locator(asItWas)).ToHaveCountAsync(1);
+        await Expect(over).ToHaveCountAsync(0);
         await Expect(card).ToBeVisibleAsync();
         await BringTheLineBackAsync();
         await Expect(card).ToBeHiddenAsync();
@@ -331,11 +328,8 @@ public sealed class AccountTests(StorybookFixture storybook) : LabTest(storybook
         await Row("signin").ClickAsync();
         await InPane("Connect").ClickAsync();
         await ExpectOpenAsync("account-box");
-        await Page.EvaluateAsync("() => { Blazor.reconnect = async () => { document.title = 'pressed'; return true; }; document.getElementById('components-reconnect-modal').className = 'components-reconnect-failed'; }");
-        await Expect(Page.Locator("#account-box:modal > #components-reconnect-modal")).ToBeVisibleAsync();
-        await card.GetByText("Try again").ClickAsync();
+        await Page.EvaluateAsync("() => { Blazor.reconnect = async () => { document.title = 'pressed'; return true; }; const card = document.getElementById('components-reconnect-modal'); card.className = 'components-reconnect-failed'; card.dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state: 'failed' } })); }");
+        await Page.Locator("#account-box:modal > .reconnect-over").GetByText("Try again").ClickAsync();
         await Expect(Page).ToHaveTitleAsync("pressed");
-        await Page.EvaluateAsync("() => { document.getElementById('components-reconnect-modal').className = ''; }");
-        await Expect(Page.Locator(asItWas)).ToHaveCountAsync(1);
     }
 }

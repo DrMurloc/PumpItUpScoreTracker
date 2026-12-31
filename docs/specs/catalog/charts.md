@@ -457,16 +457,17 @@ score at once: passed when it is a pass, otherwise as CHARTS-023 says.
 ### Requirement: CHARTS-021 A player keeps two lists of charts, Favorites and To Do
 Each signed-in player MUST have a Favorites list and a To Do list, each holding a chart at most once, readable and
 changeable only by that player; a chart is kept by its identity, so it MUST stay on a list on every mix that holds it
-(see CATALOG-005). The surfaces in the table MUST add a chart to a list and take it off again, and every other page
-MUST only read them. An add or a removal MUST say so - "Added to Favorites!", "Removed from Favorites!", "Added to ToDo
-List!" or "Removed from ToDo List!" - on every page but the home page, which says nothing. A merge MUST NOT move a
-merged-away account's lists to the account kept (see MERGE-010), and an account's lists MUST be deleted when it is
-purged (see PURGE-004); Your Data offers no way to delete them alone.
+(see CATALOG-005). The surfaces in the table MUST add a chart to a list and take it off again, and every other page MUST
+only read them. An add or a removal MUST say so - "Added to Favorites!", "Removed from Favorites!", "Added to ToDo
+List!" or "Removed from ToDo List!" - on every page but the home page, and MUST say nothing in the chart details dialog,
+whose buttons show it. A merge MUST NOT move a merged-away account's lists to the account kept (see MERGE-010), and an
+account's lists MUST be deleted when it is purged (see PURGE-004); Your Data offers no way to delete them alone.
 
 | Surface | Toggles |
 |---|---|
 | a `/Charts` card's heart and bookmark | Favorites and To Do |
 | the buttons at the foot of the chart details dialog (see DETAILS-016) | Favorites and To Do |
+| each row of "Charts like this" in the chart details dialog (see SIMILAR-015) | To Do |
 | a tier list's chart cards (see TIERS-016) | To Do |
 | the chart lists of `/Pumbility`, `/Pumbility/Breakdown` and `/Pumbility/Pool` (see PMBPLAY-023, PMBBRK-018) | To Do |
 

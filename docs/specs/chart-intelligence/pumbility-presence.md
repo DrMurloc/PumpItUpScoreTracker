@@ -192,7 +192,8 @@ PRESENCE-014 joins a list. Where no title rates the chart, the line MUST NOT sho
 A signed-in player whose stored combined Phoenix 2 PUMBILITY, read when the graph is read, stands on one of the chart's
 titles MUST see that title marked as theirs and a line reading "You're {title}: it's {spot} in your top 50." or, when the
 chart is not in their top 50, "You're {title}: it isn't in your top 50."; the spot MUST come from their own top 50
-worked out when the graph is read, by the rule in PRESENCE-004, never from the stored count. Their spot MUST be drawn as
+worked out when the graph is read, by the rule in PRESENCE-004, never from the stored count; in Chart Details it MUST
+be the place the player's score shows there (see DETAILS-015). Their spot MUST be drawn as
 a diamond on their title, with a "You" legend key, only when the chart is in their top 50. A visitor not signed in, and
 a player under BRONZE, MUST see no line and no mark.
 

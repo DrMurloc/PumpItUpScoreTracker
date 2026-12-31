@@ -134,7 +134,7 @@ else
 
     private async Task ReadAsync()
     {
-        _hasFailed = false;
+        (_hasFailed, _isTurning, _answers, _read) = (false, true, [], []);
         try
         {
             await _asks.TurnToAsync(Chart.Id, Mix);
@@ -143,7 +143,7 @@ else
         catch (Exception problem)
         {
             Log.LogError(problem, "The boards of a chart weren't read for its details");
-            _hasFailed = true;
+            (_hasFailed, _isTurning) = (true, false);
             return;
         }
 
@@ -270,7 +270,12 @@ else
     private RenderFragment Under(ShownBoard board)
     {
         var folded = board.Rows.Count(row => row.IsSupplemented);
-        string prefix = folded == 0 ? L["Official board data, as of {0}."] : L["Official board data, as of {0}, with {1} players from PIU Scores.", "{0}", folded.ToString("N0")];
+        string prefix = folded switch
+        {
+            0 => L["Official board data, as of {0}."],
+            1 => L["Official board data, as of {0}, with 1 player from PIU Scores."],
+            _ => L["Official board data, as of {0}, with {1} players from PIU Scores.", "{0}", folded.ToString("N0")]
+        };
         var asOf = board.Answer.Scope == LeaderboardScope.Official || board.Rows.Any(row => row.IsOfficial) ? board.Answer.OfficialAsOf : null;
         var away = board.Answer.RivalsWithoutAScore;
         return @<text>@if (asOf is { } day) {<Time At="day" As="TimeStyle.Day" Prefix="@prefix" />@(" ")}@if (away > 0) {@(away == 1 ? L["One more rival has not played this."] : L["{0} more rivals have not played this.", away])}</text>;
@@ -323,7 +328,7 @@ else
     private async Task PickOneAsync(BoardPick pick)
     {
         _asked = pick;
-        await Task.WhenAll(PickAsync(pick), AskedChanged.InvokeAsync(pick));
+        await Task.WhenAll(_isRead ? PickAsync(pick) : ReadAsync(), AskedChanged.InvokeAsync(pick));
     }
 
     private Task PickAsync(BoardPick pick)

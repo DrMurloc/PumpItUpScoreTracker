@@ -1,3 +1,4 @@
+using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
@@ -108,12 +109,49 @@ public sealed class ChartDetailsScriptTests(StorybookFixture storybook) : LabTes
         await ExpectTheChartAsync("Odin");
     }
 
+    [Theory]
+    [Trait("Verifies", "CHARTKIT-006")]
+    [InlineData(Engine.Chrome, "[data-reply]", ".piu-comment > form")]
+    [InlineData(Engine.Safari, "[data-reply]", ".piu-comment > form")]
+    [InlineData(Engine.Chrome, "button.piu-commentbox", ".room form")]
+    [InlineData(Engine.Safari, "button.piu-commentbox", ".room form")]
+    public async Task TheBoxTheRulesLeadToStandsWholeUnderThePinnedTabs(Engine engine, string opens, string box)
+    {
+        await OpenAsync("LiveFirstWordsInDetails", engine, phone: true);
+        await OpenDialogAsync("chart");
+        await Page.Locator(opens).First.ClickAsync();
+        await ExpectUnderTheTabsAsync(".piu-commentrules > .title");
+        foreach (var tick in new[] { 0, 1 }) await Page.Locator(".piu-commentrules input").Nth(tick).CheckAsync();
+
+        await Button("Continue").ClickAsync();
+
+        await Expect(Page.Locator($"{box} textarea")).ToBeFocusedAsync();
+        await ExpectUnderTheTabsAsync(box);
+    }
+
+    [Theory]
+    [Trait("Verifies", "STEPCMT-011")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task BesideTheStepsTheRulesScrollInTheirPanelAlsoWhileItsMenuIsOpen(bool isPhone)
+    {
+        await OpenAsync("StepsRules", Engine.Chrome, isPhone);
+
+        var (room, panel) = (await Page.Locator(".room").BoundingBoxAsync(), await Page.Locator(".sc-panel").BoundingBoxAsync());
+
+        Assert.True(room!.Y + room.Height <= panel!.Y + panel.Height);
+        await Button("Continue").ScrollIntoViewIfNeededAsync();
+        await Expect(Button("Continue")).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+    }
+
     private async Task OpenWalksAsync(Engine engine)
     {
         await OpenAsync("LiveWalks", engine, phone: true);
         await Page.EvaluateAsync("async () => { await import('/js/chart-details.js'); }");
         await OpenDialogAsync("chart");
     }
+
+    private Task ExpectUnderTheTabsAsync(string what) => Page.WaitForFunctionAsync("what => { const under = document.querySelector(what)?.getBoundingClientRect().top - document.querySelector('.piu-tabs').getBoundingClientRect().bottom; return under >= 0 && under < 300; }", what, new PageWaitForFunctionOptions { Timeout = 10_000 });
 
     private Task ExpectTheChartAsync(string song) => Expect(Page.Locator("#chart .titles > .piu-h2")).ToHaveTextAsync(song);
 

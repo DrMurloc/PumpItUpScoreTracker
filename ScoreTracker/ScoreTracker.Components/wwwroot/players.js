@@ -63,7 +63,7 @@
   document.addEventListener('focusin', e => { const form = near(e, `${BOX} textarea`)?.form; if (form) form.dataset.open = ''; });
   document.addEventListener('keydown', e => { const box = e.key === 'Enter' && (e.ctrlKey || e.metaKey) && near(e, `${BOX} textarea`); if (box) { e.preventDefault(); $('[data-send]', box.form).click(); } });
 
-  const goOnWriting = rules => { const box = rules.closest('.room')?.querySelector(`${BOX} textarea`); if (box) PIU.goTo(() => !rules.isConnected && box.checkVisibility() && box, () => { if (isLost()) toTheEnd(box); }); };
+  const goOnWriting = rules => { const box = rules.closest('.room')?.querySelector(`${BOX} textarea`); if (box) PIU.goTo(() => !rules.isConnected && box.checkVisibility() && box, () => { if (isLost()) { toTheEnd(box); show(box.form); } }); };
   const goBack = form => { const by = openers.get(form); if (by) PIU.goTo(() => !form.isConnected && by.checkVisibility() && by, () => { if (isLost()) by.focus({ preventScroll: true }); }); };
   addEventListener('submit', e => {
     const form = e.target; if (!form.matches?.(ASKED)) return; e.preventDefault(); const send = $('[type=submit]', form);
@@ -72,11 +72,11 @@
   }, true);
   document.addEventListener('click', e => {
     const by = near(e, 'button'), menu = by?.closest('.piu-menu'); if (!by) return; if (e.isTrusted) pressed = menu ? PIU.openerOf(menu) : by;
-    if (by.matches('[data-cancel]')) goBack(by.form); if (by.matches('[data-reply]')) $(':scope > form textarea', by.closest('.piu-comment'))?.focus();
+    if (by.matches('[data-cancel], .piu-commentrules [type=button]')) goBack(by.form); if (by.matches('[data-reply]')) $(':scope > form textarea', by.closest('.piu-comment'))?.focus();
     if (by.matches('.piu-comment [data-all]')) { by.hidden = true; by.parentElement.dataset.whole = ''; by.previousElementSibling.focus({ preventScroll: true }); }
   }, true);
   PIU.arrives(`${ASKED}[data-focus]`, form => {
-    if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, pressed); toTheEnd(to); show(form);
+    if (!pressed) return; const to = $('textarea, .title, input', form); openers.set(form, openers.get(pressed.closest('.piu-commentrules')) ?? pressed); toTheEnd(to); show(form);
   });
   PIU.arrives('[data-takes-focus]', el => { if (isLost() || document.activeElement.contains(el)) el.focus({ preventScroll: true }); });
 

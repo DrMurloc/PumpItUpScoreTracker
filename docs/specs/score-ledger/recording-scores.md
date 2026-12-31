@@ -100,7 +100,7 @@ The cases in the table MUST hold.
 |---|---|
 | a lower score, or a broken run over a pass | the typed result replaces the record |
 | a broken run on a Phoenix-scored mix with a plate picked | the broken run, with no plate (see BEST-005) |
-| a broken 0 on a Phoenix-scored mix | nothing: the record is unchanged, and the form still confirms the save (see BEST-006) |
+| a broken 0 on a Phoenix-scored mix | nothing: the record is unchanged, and the form still confirms the save (see BEST-006), or in Chart Details says that nothing changed (see RECORD-015) |
 | exactly the record's score, plate and broken on a Phoenix-scored mix | nothing changes; the record keeps its date (see BEST-004) |
 | exactly the record's grade, broken and score on an older mix | the record is written again, dated the moment of saving (see BEST-004) |
 | an older mix's record saved with the score field empty | the record keeps no score |
@@ -240,10 +240,11 @@ A call that passes every check MUST be answered `200` with no body, whether or n
 - **THEN** the answer is `200` with no body
 
 ### Requirement: RECORD-014 In Chart Details a player taps the plate they got
-A signed-in player MUST find `Record` at the foot of a chart's details, wherever the dialog was opened. It MUST put
-the form in the place of their score, on the dialog's mix, filled with their record there, and `Cancel` MUST put the
-score back, asking first when something was typed. What a save sends MUST follow the table, and RECORD-005 to
-RECORD-007 MUST hold for it.
+A signed-in player MUST find `Record` at the foot of a chart's details, wherever the dialog was opened. It MUST put the
+form in the place of their score, on the dialog's mix, filled with their record there, and `Cancel` MUST put the score
+back, asking first when a number was typed or a plate tapped, but not when a plate was only taken off. What a save sends
+MUST follow the table, and RECORD-005 to RECORD-007 MUST hold for it. A save that fails MUST say so in the form with
+what was typed still in it, or in a message once the dialog is closed or shows another chart.
 
 | Mix | What there is to tap | Nothing tapped |
 |---|---|---|
@@ -251,10 +252,10 @@ RECORD-007 MUST hold for it.
 | Rise | Passed, NM, FC, PG | a broken run; the button reads "Save as broken" |
 | XX and the mixes before it | the letter grades from F to SSS; a second tap on the same one says it broke, a third takes that back | Save stays off; the score is optional |
 
-On a Phoenix-scored mix Save MUST stay off until a score from 0 to 1,000,000 is typed, 1,000,000 MUST be a Perfect
-Game by itself, and no lower score can be one. A pass kept without a plate MUST open with nothing tapped, except on
-Rise, where it MUST open on Passed. A save that would put a broken run in the place of a pass MUST say "Replaces a
-pass" first.
+On a Phoenix-scored mix Save MUST stay off until a score from 0 to 1,000,000 is typed, three digits MUST count as
+thousands, so 991 saves 991,000, 1,000,000 MUST be a Perfect Game by itself, and no lower score can be one. A pass kept
+without a plate MUST open with nothing tapped, except on Rise, where it MUST open on Passed. A save that would put a
+broken run in the place of a pass MUST say "Replaces a pass" first.
 
 #### Scenario: a pass
 - **GIVEN** PlayerOne's best on a Phoenix 2 chart is 988,643, Marvelous Game
@@ -273,13 +274,27 @@ pass" first.
 - **THEN** their record is a pass of 930,000 with no mark
 
 ### Requirement: RECORD-015 What Chart Details shows after a save
-After a save the dialog MUST show, in the score's place, the saved score beside the best before it, and for a pass
-what it's worth, the PUMBILITY it added and what the next grade takes. When the player had picked a goal (see
-DETAILS-021) and reached it, that MUST lead: "What you aimed for". A broken run MUST show the run and nothing of
-those. `Done` MUST go back to the score as it now stands, with everything about it - its standing, the boards, the
-goals and `History` - as after the save.
+After a save the dialog MUST show, in the score's place, the saved score with what the table says of it, and for a pass
+what it's worth, the PUMBILITY it added or took away and what the next grade takes; a broken run MUST show none of
+those. A goal that the player had pressed (see DETAILS-021) and a better score reached MUST lead: "What you aimed for".
+A first Perfect Game on the chart MUST lead instead, whatever was aimed for: "Your first on this chart". `Share` MUST
+hand on the chart page's address, and `Done` MUST go back to the score as it now stands, with everything about it - its
+standing, the boards, the goals and `History` - as after the save.
+
+| The save | It reads |
+|---|---|
+| a better pass | "+{points}", "was {score}" |
+| a lower pass, or a broken run over a pass | "Replaced {score}" |
+| the same score with another plate | "Same score, now with {plate}" |
+| nothing that changes the record (see RECORD-005) | "Same as before. Nothing changed" |
+| a first pass, or a broken run where there was no pass | nothing more |
 
 #### Scenario: the goal reached
-- **GIVEN** PlayerOne picked SSS on a chart, with a best of 988,643
+- **GIVEN** PlayerOne pressed SSS on a chart, with a best of 988,643
 - **WHEN** they save 991,204
-- **THEN** it leads with "What you aimed for", with 991,204 beside 988,643
+- **THEN** it leads with "What you aimed for", with 991,204, "+2,561" and "was 988,643"
+
+#### Scenario: a correction downward
+- **GIVEN** PlayerOne's best on a chart is 988,643
+- **WHEN** they save 968,643 as a pass
+- **THEN** it reads "Replaced 988,643", with the PUMBILITY it took away

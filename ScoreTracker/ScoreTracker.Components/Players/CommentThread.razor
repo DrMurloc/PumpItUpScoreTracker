@@ -51,7 +51,7 @@
             {
                 @foreach (var comment in Items)
                 {
-                    <Comment @key="comment.Id" Item="comment" You="You" Reasons="Reasons" CameFor="CameFor" OnAct="OnAct" OnStep="OnStep" data-new="@((comment.Id == _written.Id).When())" />
+                    <Comment @key="comment.Id" Item="comment" You="You" Reasons="Reasons" CameFor="CameFor" Needs="@(IsOwed ? Needs : CommentNeeds.None)" OnAct="OnAct" OnStep="OnStep" data-new="@((comment.Id == _written.Id).When())" />
                 }
             }
         </div>
@@ -109,7 +109,7 @@
     public string? ReadIn { get; set; }
 
     [Parameter]
-    [Says("What the reader has yet to agree to before they write here: `Rules`, `Private` or both. The box asks when it’s first pressed.")]
+    [Says("What the reader has yet to agree to before they write here: `Rules`, `Private` or both. The box asks when it’s first pressed, and so does Reply.")]
     public CommentNeeds Needs { get; set; }
 
     [Parameter]

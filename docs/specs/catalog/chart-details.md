@@ -79,7 +79,11 @@ pages - except on the pages in the table, and a chart opened again under another
 ### Requirement: DETAILS-003 What stands beside the tabs, whichever is open
 Over the tabs, or to their left on a screen wide enough for both, the dialog MUST show what the table says, in its
 order, and it MUST stay the same whichever tab is open. What the page that opened it knows already MUST show at once,
-and the rest as it comes, each in its own place without moving what's there.
+and the rest as it comes, each in its own place without moving what's there, and a piece that turns out not to be there
+MUST leave no gap. While the player records a score, the form (see RECORD-014) and then what the save did (see
+RECORD-015) MUST stand in the score's place until `Done`. The chart's sentence and the identity line MUST make way for
+both of them and the song's line for the second; on a phone the video MUST make way for both too, and the tabs for the
+form.
 
 | Piece | Shown |
 |---|---|
@@ -120,7 +124,8 @@ Under the player's score the dialog MUST show one line of the chart's facts, the
 
 ### Requirement: DETAILS-007 The tabs and their order
 The dialog MUST offer the tabs in the table, in the table's order, each only when its condition holds; switching tabs
-MUST keep every tab as it was left - a board that was picked, say - until the dialog closes.
+MUST keep every tab as it was left while the same chart is shown. Going on to another chart MUST keep only which tab is
+open and which board was picked, until the dialog closes.
 
 | Tab | Offered | Holds |
 |---|---|---|
@@ -159,7 +164,7 @@ that doesn't offer the open tab MUST show `Scores`, and the tab again on the nex
 | any other choice on `/Player/{UserIdParam:guid}/Sessions` | | Competitive Peers, for the player the page belongs to |
 | any other choice on `/Pumbility` | | PUMBILITY peers on a mix that plays by Phoenix 2's PUMBILITY rules, Competitive Peers on any other |
 | `/OfficialLeaderboards`, `/OfficialLeaderboards/Players`, `/OfficialLeaderboards/Rankings` or `/PlayerRankings` | | Official board, with PIU Scores players folded in (see SUPPL-007) when the section's `PIU Scores Supplemented` switch is on |
-| `/OfficialLeaderboards/Popularity` | | World, with the Official board folding PIU Scores players in (see SUPPL-007) when the section's `PIU Scores Supplemented` switch is on |
+| `/OfficialLeaderboards/Popularity` | | World |
 
 #### Scenario: a remembered tab
 - **GIVEN** PlayerOne last picked `Stats` in the dialog
@@ -178,7 +183,8 @@ that doesn't offer the open tab MUST show `Scores`, and the tab again on the nex
 
 ### Requirement: DETAILS-011 The last tab picked is remembered
 Every change of tab inside the dialog MUST be remembered as the viewer's last pick under `ChartDetails__Tab` (see
-ACCOUNT-014) - one choice for the dialog wherever it opens - and the tab an opening page names MUST NOT be remembered.
+ACCOUNT-014) - one choice for the dialog wherever it opens - and the tab an opening page names, or `Scores` opened by a
+standing's source (DETAILS-015), MUST NOT be remembered.
 
 #### Scenario: a pick carries to another page
 - **GIVEN** PlayerOne switched the dialog to `History` on `/Charts`
@@ -210,7 +216,7 @@ standing's sources MUST switch the dialog to the `Scores` tab on that source's b
 
 | The viewer | It shows |
 |---|---|
-| has passed it | the score, and on a mix with a PUMBILITY what it's worth, with "#{place} in your top 50" or "Not in your top 50" |
+| has passed it | the score, and where the chart pays PUMBILITY what it's worth, with "#{place} in your top 50" or "Not in your top 50" |
 | has only a broken run | the run, marked broken, and "You haven’t passed it yet" |
 | has a letter grade on an older mix | the grade, broken or not, and the score where one was given, with no standing |
 | has no record on it | "Not played" |
@@ -232,9 +238,10 @@ standing's sources MUST switch the dialog to the `Scores` tab on that source's b
 - **THEN** the board opens on World
 
 ### Requirement: DETAILS-016 To Do and Favorite
-To a signed-in player the dialog MUST offer a To Do and a Favorite button at its foot, wherever it was opened from,
-each showing whether the chart is on that list. A press MUST add the chart to the list or take it off (see
-CHARTS-021). A viewer who is not signed in MUST find `Sign in` in their place.
+To a signed-in player the dialog MUST offer a To Do and a Favorite button at its foot, wherever it was opened from, each
+showing whether the chart is on that list. A press MUST add the chart to the list or take it off (see CHARTS-021). A
+viewer who is not signed in MUST find `Sign in` in their place. While a score is being typed only the form's own buttons
+MUST stand there.
 
 #### Scenario: a page without a To Do list
 - **GIVEN** PlayerOne is signed in and Uh-Heung S22 is on neither list
@@ -244,8 +251,9 @@ CHARTS-021). A viewer who is not signed in MUST find `Sign in` in their place.
 
 ### Requirement: DETAILS-017 Stepping into a similar chart, and back
 Choosing one of the charts like this one on the `Stats` tab (see SIMILAR-015) MUST show that chart whole in the same
-dialog, on the same tab, with a "Back to {song}" over its name and at the foot that returns to the chart the page
-opened. Closing the dialog, or the page opening another chart, MUST end the step.
+dialog, on the same tab, with a "Back to {song}" over its name and at the foot that returns to the chart they first
+stepped from, however many steps on. The chart stepped into MUST show no popularity places (see POPULAR-017). Closing
+the dialog, or the page opening another chart, MUST end the step.
 
 #### Scenario: stepping in
 - **GIVEN** PlayerOne has Anchor's chart open on `Stats`, which lists TRICKL4SH 220 as a chart like it
@@ -286,11 +294,11 @@ the same and answer no press. While the video plays the line MUST show where it 
 - **THEN** "Hardest 0:58" shows, and can't be pressed
 
 ### Requirement: DETAILS-020 Where runs ended, on the song's line
-On a chart whose step chart has markers (see STEPS-014) the line MUST carry a mark wherever a run ended (see
-STEPS-015), the viewer's own apart from the others', and beside it MUST say what the table says of them. Where fewer
-than five runs were placed, no stretch is crowded; else the hardest part is crowded when at least four of them, and 34
-in 100, ended inside it, and any other 12 seconds by the same numbers. A signed-in viewer's own latest run that ended
-MUST be named as "You {time}".
+On a chart whose step chart has markers (see STEPS-014) the line MUST carry a mark wherever a run ended (see STEPS-015),
+the viewer's own apart from the others', and beside it MUST say what the table says of them. Where fewer than five runs
+were placed, no stretch is crowded; else the hardest part is crowded when at least four of them, and 34 in 100, ended
+inside it, and any other 12 seconds by the same numbers. A signed-in viewer's own latest run that ended MUST be named as
+"You {time}", beside the others and not counted among those "ended early".
 
 | The runs | It reads |
 |---|---|
@@ -316,17 +324,18 @@ MUST be named as "You {time}".
 
 ### Requirement: DETAILS-021 What the next grade takes, in Greats
 To a player whose best on the chart is a pass below 1,000,000 on a Phoenix-scored mix, the dialog MUST offer the goals
-of the table to pick from, up to four, the lowest picked, and for the picked one say how many Greats fewer it takes:
-the fewest that could do it, counting that the game rounds a score down (see PSCALC-001). Beside it MUST stand the
-points, the PUMBILITY and the place it would bring (see PEERS-011), and where the best has its judgments and one kind
-of them would make up the points by itself, that kind: "or your 2 Misses". Where the chart's number of notes isn't
-known, the points MUST stand in place of the Greats.
+of the table to pick from, up to four, the lowest grade picked, and for the picked one say how many Greats fewer it
+takes: the fewest that could do it, counting that the game rounds a score down (see PSCALC-001). Beside it MUST stand
+the points, the PUMBILITY and the place it would bring (see PEERS-011), and where the best has its judgments and its
+Misses, or else its Goods, would make up the points by themselves, how many of them: "or your 2 Misses", "or 1 of your 2
+Misses". Bads MUST NOT be named. Where the chart's number of notes isn't known, the points MUST stand in place of the
+Greats.
 
 | Goal | Offered |
 |---|---|
 | the next grades above the player's | the next three, or all of them when only one or two are left |
 | a Perfect Game | when fewer than three grades are left |
-| a rival or a member of one of the player's communities | the closest one ahead, when they stand before the last goal |
+| a rival or a member of one of the player's communities, their profile public, or a board-only rival | the closest one ahead, when they stand before the last goal |
 
 #### Scenario: four Greats
 - **GIVEN** a chart of 904 notes, so that a Great costs 440 points, and PlayerOne's best of 988,643 with 2 Misses
@@ -344,9 +353,10 @@ known, the points MUST stand in place of the Greats.
 - **THEN** it reads "180 to AAA"
 
 ### Requirement: DETAILS-022 What a grade leaves room for, on a chart not passed yet
-To a viewer without a pass on the chart, on a Phoenix-scored mix, the dialog MUST offer the grade of the table with
-the two above it and the one below, and for the picked one say how many Greats a run may have and still get it: the
-points between 1,000,000 and the grade over what one Great costs, rounded down.
+To a viewer without a pass on the chart, on a Phoenix-scored mix, the dialog MUST offer the grade of the table, picked,
+with the two above it and the one below, where there are any, and for the picked one say how many Greats a run may have
+and still get it: the points between 1,000,000 and the grade over what one Great costs, rounded down. Where the chart's
+number of notes isn't known, it MUST read "{score} gets you {grade}".
 
 | The grade it starts from | When |
 |---|---|
@@ -354,12 +364,13 @@ points between 1,000,000 and the grade over what one Great costs, rounded down.
 | the one the player usually gets in the chart's folder, with "You usually get {grade} on {folder}" | not that many, and the player has passed three charts of the folder |
 | S | otherwise |
 
-A viewer who is not signed in MUST have every public player counted in place of peers.
+The half's score MUST be rounded down to a full thousand, so it gives no player's own away. A viewer who is not signed
+in MUST have every public player counted in place of peers, and read "players" there.
 
 #### Scenario: a chart many peers passed
 - **GIVEN** 23 of PlayerOne's peers passed a D23, half of them with 952,300 or better, and PlayerOne didn't
 - **WHEN** they open its details
-- **THEN** AAA is picked, and it reads "Half of 23 peers got 952,300 or better"
+- **THEN** AAA is picked, and it reads "Half of 23 peers got 952,000 or better"
 
 #### Scenario: hardly anybody passed it
 - **GIVEN** three players passed a D23, and PlayerOne has passed eleven D23s, mostly with an S
@@ -369,21 +380,24 @@ A viewer who is not signed in MUST have every public player counted in place of 
 ### Requirement: DETAILS-023 Previous and Next follow the list the chart came from
 Opened from a list, the dialog MUST say the chart's place in it over the song's name - "7 of 24 in S21" where every
 chart of the list is of one folder, else "7 of 24" - and MUST have a Previous and a Next at its foot, each with the
-picture of the chart it leads to, in the order the page showed the list when the dialog opened. The keys J and K MUST
-do the same while nothing is being typed. Either MUST show its chart whole, on the tab that's open (DETAILS-010), and
-MUST ask first when a score or a comment would be lost. At the ends of the list the one that leads nowhere MUST be
-off. The table names the lists; opened from anywhere else, the dialog MUST have none of this.
+picture of the chart it leads to, in the order the page showed the list when the dialog opened, charts the player had
+filtered out or folded away left out. The keys J and K MUST do the same, except while something is typed, in a menu,
+with Ctrl, Alt or Cmd held, or under a question. Either MUST show its chart whole, on the tab that's open (DETAILS-010)
+and the board that was picked, and MUST ask first when a comment would be lost. At the ends of the list the one that
+leads nowhere MUST be off. The table names the lists. Opened from anywhere else, from a list of one chart, or on a chart
+stepped into (DETAILS-017), the dialog MUST have none of this, and while a score is being typed no Previous and no Next.
 
 | Page | The list |
 |---|---|
-| `/TierLists` and its folder pages, and the Personalized Breakdown | the charts in view, tier by tier |
+| `/TierLists` and its folder pages | the charts in view, tier by tier |
+| the Personalized Breakdown | the spread, the movers or the gaps, whichever the chart stands in |
 | `/Charts` | the page of results in view |
 | `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` and `/Pumbility/Hardmode` | the list or the grid the chart stands in |
-| `/Titles` | the title's charts |
+| `/Titles` | the charts of the title's ladder |
 | `/WeeklyCharts` | the week's charts, in their order |
 | `/Player/{UserIdParam:guid}` and `/Player/{UserIdParam:guid}/Sessions` | the list or the session the chart stands in |
 | `/MixChanges` | the tab's charts |
-| `/OfficialLeaderboards/Popularity`, and a player's Top 50 on `/OfficialLeaderboards/Players` | the list the chart stands in |
+| `/OfficialLeaderboards/Popularity`, and a player's Top 50 and placements on `/OfficialLeaderboards/Players` | the list the chart stands in |
 | `/MarchOfMurlocs/Session/{SessionId:guid}` | the session's charts |
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the board's charts |
 
@@ -399,8 +413,9 @@ off. The table names the lists; opened from anywhere else, the dialog MUST have 
 
 ### Requirement: DETAILS-024 The page behind shows what changed
 A score saved in the dialog, and a chart put on or taken off To Do or Favorites there, MUST show on the page behind as
-soon as it's done, wherever that page shows the player's score on that chart or that list, for every chart gone to
-with Previous and Next, and MUST NOT move or close anything the player left open there.
+soon as it's done, wherever that page shows the player's score on that chart or that list, for every chart gone to with
+Previous and Next, and MUST NOT move or close anything the player left open there. A list the score puts in another
+order, and the board on `/WeeklyCharts`, MUST follow once the dialog is closed.
 
 #### Scenario: a score on the PUMBILITY page
 - **GIVEN** PlayerOne has a chart at 976,358 in their pool on `/Pumbility`

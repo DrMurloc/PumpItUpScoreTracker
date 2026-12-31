@@ -11455,6 +11455,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>Données du classement officiel uniquement</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>Données du classement officiel, au {0}, avec 1 joueur de PIU Scores.</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>Données du classement officiel, au {0}, avec {1} joueurs de PIU Scores.</value>
   </data>
@@ -23846,7 +23849,7 @@
     <value>{0} scores identiques sur {1}</value>
   </data>
   <data name="{0} of {1} stage breaks here" xml:space="preserve">
-    <value>{0} stage breaks sur {1} ici</value>
+    <value>{0} breaks sur {1} ici</value>
   </data>
   <data name="{0} of {1} tracked players" xml:space="preserve">
     <value>{0} joueurs suivis sur {1}</value>

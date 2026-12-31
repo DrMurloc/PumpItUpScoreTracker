@@ -37,10 +37,10 @@ public sealed class PeerStatementsTests(SqlServerFixture fixture) : IAsyncLifeti
     [Theory]
     [Trait("Verifies", "ACCOUNT-022")]
     [Trait("Verifies", "PEERS-022")]
-    [InlineData(2, 50, true, 14, 3, 15, 3)]
-    [InlineData(9, 54, true, 14, 3, 15, 3)]
-    [InlineData(2, 50, false, 15, 3, 7, 0)]
-    [InlineData(9, 54, false, 15, 3, 7, 0)]
+    [InlineData(2, 50, true, 15, 3, 16, 3)]
+    [InlineData(9, 54, true, 15, 3, 16, 3)]
+    [InlineData(2, 50, false, 16, 3, 7, 0)]
+    [InlineData(9, 54, false, 16, 3, 7, 0)]
     public async Task YourPeersAndScoreColorsTakeAFewStatementsHoweverManyPeersAndCharts(int players, int charts, bool isEverybodyTicked, int peersAtFirst, int peersAgain, int colorsAtFirst, int colorsAgain)
     {
         await PeersWithScoresAsync(players, charts);

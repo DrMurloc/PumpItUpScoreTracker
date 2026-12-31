@@ -4,6 +4,7 @@ using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
 using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Site;
+using ScoreTracker.Web.Components.ChartDetails;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -18,9 +19,18 @@ public sealed class LabPage : ComponentBase
                                        """;
 
     private const string TheSitesOwnCard = """
-                                           <style>#components-reconnect-modal:is(:not([class]), [class=""], .components-reconnect-hide) { display: none } body > #components-reconnect-modal { position: fixed; bottom: 1rem; z-index: 9 }</style>
-                                           <div id="components-reconnect-modal"><p>Reconnecting…</p><button type="button" onclick="Blazor.reconnect()">Try again</button></div>
-                                           """;
+                                                 <link rel="stylesheet" href="css/site.css" />
+                                                 <div id="components-reconnect-modal" aria-live="assertive"><div class="reconnect-card">
+                                                 <div class="reconnect-state reconnect-on-show"><p class="reconnect-title">Reconnecting…</p><span id="components-reconnect-current-attempt"></span></div>
+                                                 <div class="reconnect-state reconnect-on-failed"><p class="reconnect-title">Couldn't reconnect.</p><button type="button" class="reconnect-btn" onclick="Blazor.reconnect().then(ok => ok || Blazor.resumeCircuit())">Try again</button></div>
+                                                 </div></div>
+                                                 """;
+
+    private const string TheSitesOwnStart = """
+                                            <script src="_framework/blazor.web.js" autostart="false"></script>
+                                            <script src="js/reconnect.js"></script>
+                                            </body></html>
+                                            """;
 
     [Parameter]
     public string What { get; set; } = "";
@@ -102,6 +112,7 @@ public sealed class LabPage : ComponentBase
             "LiveReviews" => Draw.Live<Reviews>(),
             "LiveDashboard" => Draw.All(Draw.Html("""<script src="js/dashboard-grid.js"></script>"""), Draw.Live<Dashboards>()),
             "LiveDownload" => Draw.Live<Downloads>(),
+            "LiveUnknownLink" => Draw.Live<UnknownLinks>(),
             "LiveCrew" => Draw.Live<Crews>(),
             "LiveCrewMap" => Draw.Live<CrewMap>(),
             "Nights" => Draw.Part<Nights>(),
@@ -117,19 +128,24 @@ public sealed class LabPage : ComponentBase
             "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),
             "LiveFilms" => Draw.Live<Films>(),
             "LiveRecords" => Draw.Live<Records>(),
-            "LiveSavesInADialog" => Draw.Live<SavesInADialog>(),
+            "LiveSavesInADialog" or "LiveDropped" => Draw.Live<SavesInADialog>(),
             "LiveTalks" => Draw.Live<Talks>(),
             "LiveFirstWords" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private)),
+            "LiveFirstWordsInDetails" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private), ("InChartDetails", true)),
+            "StepsRules" => Draw.All(Draw.Part<StepsStyles>(), Draw.Box("div class=cd-steps", Draw.Box("div class=sc-panel", Draw.All(Draw.Html("""<div class="sc-panel-head"><div class="sc-scope-menu" style="position:absolute"><button type="button">Public</button></div></div>"""),
+                Draw.Box("div class=room", Draw.Part<CommentRules>(("Needs", CommentNeeds.Rules | CommentNeeds.Private))))))),
             "LiveOnwards" => Draw.Live<Onwards>(),
             "ChartBeside" => Draw.Part<ChartBeside>(),
             "LiveWalks" => Draw.Live<Walks>(),
             "Steps" => Draw.Part<StepCharts>(),
             "LiveReport" => Draw.Live<Talks>(("FromAReport", true)),
             "Films" => Draw.Part<Films>(),
+            "DetailsWords" => Draw.Part<DetailsWords>(),
+            "Life" => Draw.Part<ChartLife>(("Chart", SampleCharts.IoliteSky), ("Events", SampleLives.BackAgain)),
             "FilmThatPlays" => Draw.Part<ChartVideo>(("Song", SampleCharts.Odin.Song), ("Source", "https://www.youtube.com/embed/odin"), ("Plays", true)),
             _ => Draw.Part<Rows>()
         }));
-        builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" or "LiveTool" ? Draw.Part<ReconnectCard>() : Draw.Html(What == "LiveAccount" ? TheSitesOwnCard : """<div id="components-reconnect-modal"></div>"""));
-        builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
+        builder.AddContent(2, What is "LiveBoxes" or "LiveFilters" or "LiveFiltersMap" or "LiveLevels" or "LiveTowers" or "Answers" or "LiveAnswers" or "LiveChoices" or "LiveScores" or "LiveLights" or "LiveMap" or "LiveNumbers" or "LiveSearches" or "LiveFiles" or "LiveForms" or "LiveDeletions" or "LiveDiscards" or "LiveWires" or "LiveLists" or "LiveTool" ? Draw.Part<ReconnectCard>() : Draw.Html(What is "LiveAccount" or "LiveDropped" ? TheSitesOwnCard : """<div id="components-reconnect-modal"></div>"""));
+        builder.AddMarkupContent(3, $"""{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{(What is "LiveAccount" or "LiveDropped" ? TheSitesOwnStart : LikeTheSite)}""");
     }
 }

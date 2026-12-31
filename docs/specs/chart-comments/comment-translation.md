@@ -160,9 +160,9 @@ comment's row is on screen. What a report records of a translation is CMOD-001's
 - **AND** the mark reads "Original" and the action reads Show translation
 
 ### Requirement: CXLATE-009 "Queued for translation" promises only what is coming
-Where the translation pipeline has its API key (`ClaudeApi:ApiKey`), a comment MUST show "Queued for translation"
-beside its author's name, over its words as written, exactly when every condition below holds, and otherwise MUST NOT;
-a comment that shows it offers no Show original.
+Where the translation pipeline has its API key (`ClaudeApi:ApiKey`), a comment MUST show "Queued for translation" under
+its words as written, exactly when every condition below holds, and otherwise MUST NOT; a comment that shows it offers
+no Show original.
 
 | The badge shows only when all of these hold |
 |---|

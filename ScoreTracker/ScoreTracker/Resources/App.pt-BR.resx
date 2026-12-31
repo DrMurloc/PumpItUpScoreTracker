@@ -11425,6 +11425,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>Somente dados do placar oficial</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>Dados do placar oficial, em {0}, com 1 jogador do PIU Scores.</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>Dados do placar oficial, em {0}, com {1} jogadores do PIU Scores.</value>
   </data>
@@ -16838,7 +16841,7 @@
     <value>Os estados são novidade aqui. Quem escolhe um primeiro coloca esse estado no mapa, e todo mundo continua contando para os Estados Unidos.</value>
   </data>
   <data name="Stats" xml:space="preserve">
-    <value>Estatísticas</value>
+    <value>Dados</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>Status</value>
@@ -23780,7 +23783,7 @@
     <value>{0} de {1} pontuações idênticas</value>
   </data>
   <data name="{0} of {1} stage breaks here" xml:space="preserve">
-    <value>{0} de {1} breaks foram aqui</value>
+    <value>{0} de {1} breaks aqui</value>
   </data>
   <data name="{0} of {1} tracked players" xml:space="preserve">
     <value>{0} de {1} jogadores registrados</value>

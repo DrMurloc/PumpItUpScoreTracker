@@ -39,7 +39,7 @@ With the switch on, each page of the section MUST read as the table says.
 | Players, `/OfficialLeaderboards/Players` | the names it offers also take every board tag that holds a supplemented row in the latest sealed week; a player's tiles, placements, PUMBILITY pools and week-by-week history count their supplemented rows (see OPLAYER-016) |
 | Popularity, `/OfficialLeaderboards/Popularity` | the same official ranking, with the note POPULAR-015 gives |
 | What It Takes, `/OfficialLeaderboards/WhatItTakes` | its tab leaves the section's row (see OFFICIAL-002); opened by its address, the page shows the official cutlines (see RANKINGS-012) |
-| a chart's details opened from This Week, Rankings, Players or Popularity | the chart's Official board with PIU Scores players folded in (see DETAILS-010, SUPPL-007) |
+| a chart's details opened from This Week, Rankings or Players | they open on the chart's Official board with PIU Scores players folded in (see DETAILS-010, SUPPL-007); both readings of it are in their list of boards whatever the switch says (see CHARTLB-020) |
 
 #### Scenario: What It Takes keeps its official cutlines
 - **GIVEN** a visitor has the switch on
@@ -58,9 +58,9 @@ with no supplemented row MUST show no line.
 - **THEN** the page says "46 players added · 890 scores, rolled up" followed by 2026-11-22 in the page's date format
 
 ### Requirement: SUPPL-004 A supplemented row wears a dashed edge, never a background
-A supplemented row MUST be marked as the table says, with a dashed left edge in the mix's secondary color, and MUST
-NOT change the row's background, so the glow that marks your own row, a rival's or a community member's still shows on
-it. Where the table names the key, the key "Rows with this edge come from the player's PIU Scores account, not the
+A supplemented row MUST be marked as the table says, the edge a dashed one at its left in the mix's secondary color, and
+MUST NOT change the row's background, so the glow that marks your own row, a rival's or a community member's still shows
+on it. Where the table names the key, the key "Rows with this edge come from the player's PIU Scores account, not the
 official board." MUST be shown with the rows whenever one of them is marked, and MUST NOT be shown otherwise.
 
 | Where | The mark | The key |
@@ -68,7 +68,7 @@ official board." MUST be shown with the rows whenever one of them is marked, and
 | a Rankings row whose player is on that ranking only through supplemented rows | the edge, and a `PIU Scores` chip beside the player's name (see OPLAYER-002) whose tooltip reads "From their PIU Scores account, not the official board" | no |
 | a Players placement that is a supplemented row | the edge | yes, above the placements |
 | the Players header, when every chart placement the player holds is supplemented | the `PIU Scores` chip | no |
-| a supplemented row on a chart's Official board in the chart details dialog | the edge | yes, under the rows |
+| a supplemented row on a chart's Official board in the chart details dialog | a `PIU Scores` tag beside the player's name, and no edge | no: the line under the rows counts them (see CHARTLB-011) |
 | a This Week highlight | none | no |
 
 #### Scenario: your own supplemented row
@@ -196,7 +196,7 @@ Every read in the table MUST use the official rows only, whatever the switch say
 | the Official Scores tier list | CTIER-011 |
 | Hardmode's Official Boards list, its rows and its playstyles | BOARDS-013, RANKINGS-021 |
 | a player's place in the world, the boards that had a newcomer's name first, and the world's boards a flag or a community is on, in a recap | DECK-011, Y26OTHER-004, Y26FLAG-011 |
-| a chart's Official board in the chart details dialog opened anywhere outside This Week, Rankings, Players and Popularity | DETAILS-010 |
+| "Official board" in the chart details dialog's list, beside "Official board, with PIU Scores" | CHARTLB-020 |
 | every `api/v2/official/*` read that is not asked for the supplemented reading | SUPPL-012 |
 
 #### Scenario: the digest stays official

@@ -571,14 +571,41 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
     private async Task<IReadOnlySet<PeerVoice>> CommunityMembers(CommunityOverviewRecord community, Guid exclude,
         CancellationToken cancellationToken)
     {
-        var members = await _cache.GetOrCreateAsync(
+        var members = CountsPublicOnesOnly(community, exclude)
+            ? await PublicMembers(community, cancellationToken)
+            : await Members(community, cancellationToken);
+        return members.Where(id => id != exclude).Select(PeerVoice.Account).ToHashSet();
+    }
+
+    private bool CountsPublicOnesOnly(CommunityOverviewRecord community, Guid player)
+    {
+        if (!community.IsRegional && !IsWorld(community)) return false;
+        var home = _currentUser.IsLoggedIn && _currentUser.User.Id == player ? _currentUser.User.Country : null;
+        return home != community.CommunityName;
+    }
+
+    private async Task<IReadOnlyCollection<Guid>> Members(CommunityOverviewRecord community,
+        CancellationToken cancellationToken)
+    {
+        return await _cache.GetOrCreateAsync(
             $"{nameof(PeerStandingReader)}__Members__{community.CommunityId}",
             async entry =>
             {
                 entry.AbsoluteExpirationRelativeToNow = BandTtl;
                 return (await _communities.GetMembers(community.CommunityName, cancellationToken)).ToHashSet();
             }) ?? new HashSet<Guid>();
-        return members.Where(id => id != exclude).Select(PeerVoice.Account).ToHashSet();
+    }
+
+    private async Task<IReadOnlyCollection<Guid>> PublicMembers(CommunityOverviewRecord community,
+        CancellationToken cancellationToken)
+    {
+        return await _cache.GetOrCreateAsync(
+            $"{nameof(PeerStandingReader)}__PublicMembers__{community.CommunityId}",
+            async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = ScoresTtl;
+                return await _users.GetPublicUserIds(await Members(community, cancellationToken), cancellationToken);
+            }) ?? Array.Empty<Guid>();
     }
 
     private sealed record ChartRows(IReadOnlyList<PeerStandingCalculator.PeerPass> Passes,

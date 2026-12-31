@@ -54,7 +54,7 @@ body {
     letter-spacing: .02em;
 }
 
-#components-reconnect-modal {
+:is(#components-reconnect-modal, .reconnect-over) {
     display: none;
     position: fixed;
     inset: auto;
@@ -65,15 +65,27 @@ body {
     pointer-events: none;
 }
 
-#components-reconnect-modal.components-reconnect-show,
-#components-reconnect-modal.components-reconnect-paused,
-#components-reconnect-modal.components-reconnect-failed,
-#components-reconnect-modal.components-reconnect-resume-failed,
-#components-reconnect-modal.components-reconnect-rejected {
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-show,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-paused,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-failed,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-resume-failed,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-rejected {
     display: flex;
 }
 
-#components-reconnect-modal .reconnect-card {
+:is(#components-reconnect-modal, .reconnect-over)[popover] {
+    inset: auto .5rem .5rem auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+}
+
+body:has(.reconnect-over) #components-reconnect-modal {
+    visibility: hidden;
+}
+
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-card {
     display: flex;
     gap: 12px;
     padding: 12px 15px;
@@ -87,36 +99,36 @@ body {
     pointer-events: auto;
 }
 
-#components-reconnect-modal.components-reconnect-failed .reconnect-card,
-#components-reconnect-modal.components-reconnect-resume-failed .reconnect-card,
-#components-reconnect-modal.components-reconnect-rejected .reconnect-card {
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-failed .reconnect-card,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-resume-failed .reconnect-card,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-rejected .reconnect-card {
     border-left: 3px solid var(--mix-secondary);
 }
 
-#components-reconnect-modal.components-reconnect-paused .reconnect-card {
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-paused .reconnect-card {
     border-left: 3px solid var(--mix-accent);
 }
 
-#components-reconnect-modal .reconnect-state { display: none; }
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-state { display: none; }
 
-#components-reconnect-modal.components-reconnect-show .reconnect-on-show,
-#components-reconnect-modal.components-reconnect-paused .reconnect-on-paused,
-#components-reconnect-modal.components-reconnect-failed .reconnect-on-failed,
-#components-reconnect-modal.components-reconnect-resume-failed .reconnect-on-resume-failed,
-#components-reconnect-modal.components-reconnect-rejected .reconnect-on-rejected {
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-show .reconnect-on-show,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-paused .reconnect-on-paused,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-failed .reconnect-on-failed,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-resume-failed .reconnect-on-resume-failed,
+:is(#components-reconnect-modal, .reconnect-over).components-reconnect-rejected .reconnect-on-rejected {
     display: flex;
     gap: 12px;
     align-items: flex-start;
 }
 
-#components-reconnect-modal .reconnect-body {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-body {
     display: flex;
     flex-direction: column;
     gap: 3px;
     min-width: 0;
 }
 
-#components-reconnect-modal .reconnect-title {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-title {
     margin: 0;
     font-family: var(--font-display);
     font-size: 1.15rem;
@@ -125,21 +137,21 @@ body {
     line-height: 1.15;
 }
 
-#components-reconnect-modal .reconnect-sub {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-sub {
     margin: 0;
     font-size: .78rem;
     color: var(--mix-ink-muted);
 }
 
-#components-reconnect-modal .reconnect-retry-line {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-retry-line {
     font-variant-numeric: tabular-nums;
 }
 
-#components-reconnect-modal:not(.components-reconnect-retrying) .reconnect-retry-line {
+:is(#components-reconnect-modal, .reconnect-over):not(.components-reconnect-retrying) .reconnect-retry-line {
     display: none;
 }
 
-#components-reconnect-modal .reconnect-spinner {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-spinner {
     display: block;
     width: 20px;
     height: 20px;
@@ -156,10 +168,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #components-reconnect-modal .reconnect-spinner { animation-duration: 3s; }
+    :is(#components-reconnect-modal, .reconnect-over) .reconnect-spinner { animation-duration: 3s; }
 }
 
-#components-reconnect-modal .reconnect-btn {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-btn {
     margin-top: 8px;
     align-self: flex-start;
     padding: 6px 14px;
@@ -173,7 +185,7 @@ body {
     cursor: pointer;
 }
 
-#components-reconnect-modal .reconnect-btn:hover {
+:is(#components-reconnect-modal, .reconnect-over) .reconnect-btn:hover {
     background: color-mix(in srgb, var(--mix-primary) 85%, var(--mix-ink));
 }
 

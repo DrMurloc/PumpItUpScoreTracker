@@ -11456,6 +11456,9 @@
   <data name="Official board data only" xml:space="preserve">
     <value>公式ボードのデータのみ</value>
   </data>
+  <data name="Official board data, as of {0}, with 1 player from PIU Scores." xml:space="preserve">
+    <value>公式ボードのデータ（{0} 時点）に、PIU Scoresのプレイヤー1人を加えています。</value>
+  </data>
   <data name="Official board data, as of {0}, with {1} players from PIU Scores." xml:space="preserve">
     <value>公式ボードのデータ（{0} 時点）に、PIU Scoresのプレイヤー{1}人を加えています。</value>
   </data>
