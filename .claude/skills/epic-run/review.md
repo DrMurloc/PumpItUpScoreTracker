@@ -29,7 +29,7 @@ Answer: safe to merge? Safe to build on? Then the two lists.
 **Does it work when you use it?** The tester's, and the one time in an epic that somebody runs the site and clicks through it. Start it from the last pull request's branch. [HOW-TO-RUN.md](../../../docs/HOW-TO-RUN.md) says how to set the toggle.
 
 1. **With the toggle off,** signed in and signed out, nothing new shows.
-2. **With it Live,** go through every mock, and every "Done when" line a player can see, at the mocks' three sizes. Press every button and link. Try the odd cases too: an empty board, one of something, signed out, an error, each game. It looks and behaves like the mock, with nothing cut off, overlapping, empty or broken.
+2. **With it Live,** go through every mock, and every "Done when" line a player can see, at the mocks' four sizes. Press every button and link. Try the odd cases too: an empty board, one of something, signed out, an error, each game. It looks and behaves like the mock, with nothing cut off, overlapping, empty or broken.
 3. **In every language,** once through the main screens, starting with the long texts the translators listed. Cut off, running over or still in English is a finding. What doesn't fit gets a shorter true word.
 
 ## Security

@@ -70,4 +70,23 @@
     .cd-steps .room { max-height: calc(var(--strip) - 3.75rem); margin: .5rem -.25rem 0; padding-inline: .25rem; overflow: auto; overscroll-behavior: contain; }
     .cd-steps .room .piu-commentrules { padding: .75rem; border: 0; }
     .cd-steps .room .piu-commentbox textarea { max-height: 7rem; }
+
+    @@media (max-height: 520px) and (min-width: 560px) {
+        .cd-steps { --strip: calc(100dvh - 11.875rem); }
+        .cd-steps .stepchart-controls { display: flex; gap: .5rem; margin: -.125rem calc(var(--in) * -1); padding: .125rem var(--in); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, black var(--in), black calc(100% - var(--in)), transparent); }
+        .cd-steps .stepchart-toolbar { flex: none; flex-wrap: nowrap; }
+        .cd-steps .stepchart-chips { flex: none; margin: 0; padding: 0; overflow: visible; mask-image: none; }
+        .cd-steps :is(.stepchart-caveat, .sc-bar, .stepchart-legend) { order: 1; }
+        .cd-steps .sc-panel:has(> .sc-body:not(.sc-body-full)) { display: flex; align-items: center; gap: .5rem; padding: .125rem .5rem; }
+        .cd-steps .sc-panel:has(> .sc-body:not(.sc-body-full)) > .sc-panel-head { flex: none; flex-wrap: nowrap; max-width: 70%; }
+        .cd-steps .sc-panel > .sc-body:not(.sc-body-full) { flex: 1; min-width: 0; margin: 0; font-size: var(--type-dense); -webkit-line-clamp: 1; }
+        .cd-steps .sc-panel:has(> .sc-body:not(.sc-body-full)) :is(.sc-foot, .sc-meta-head) { display: none; }
+        .cd-steps .sc-panel:has(> .sc-empty) { padding-block: 0; }
+        .cd-steps .sc-bar .sc-scope-menu { top: auto; bottom: calc(100% + 4px); }
+        .cd-steps .sc-panel:has(.room), .cd-steps .room { max-height: none; }
+        .cd-steps .room .piu-commentbox textarea { height: 2.75rem; min-height: 0; }
+        dialog:not([data-doing=result]):has(.piu-song > .bars[data-video]) .cd-steps .stepchart-minicol { display: none; }
+        dialog:not([data-doing=result]):has(.piu-song > .bars[data-video]) .cd-steps .stepchart-scroll { max-width: 100%; }
+        dialog:not([data-doing=result]):has(.piu-song > .bars[data-video]) .cd-steps .stepchart-viewer::before { inset: 0; }
+    }
 </style>

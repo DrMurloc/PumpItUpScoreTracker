@@ -105,7 +105,8 @@ comment pointing at a second wears on the Comments tab; only the comment that st
 ### Requirement: STEPCMT-007 The bar under the section chips
 For a signed-in reader, a bar MUST sit under the step chart's section chips with the line "Double-click a spot to leave
 a comment", or "Double-tap a spot to leave a comment" on a device without a pointer that hovers, and a filter on its
-right; a signed-out reader MUST see no bar. The filter MUST be shown only when at least one of the reader's comment
+right; in the Chart Details dialog on a phone held on its side it MUST sit under the strip instead. A signed-out reader
+MUST see no bar. The filter MUST be shown only when at least one of the reader's comment
 chips holds a comment that points at a second on this chart - the reader's own notes alone counting for Personal Notes -
 and MUST list only those chips, each by its name alone: "Public", "Personal Notes" or the community's name. The filter
 MUST name the chip in view and show it in the mix's primary color in its list, and its glyph MUST turn gold on Personal
@@ -141,7 +142,8 @@ yet." when the step chart carries none. Tapping a marker MUST center it and show
 every comment the step chart carries in order, the reader's notes among them, scroll the strip to each and stop at the
 first and the last. After a marker tap or a ‹ › press the panel MUST keep that comment until the next wheel, touch
 scroll or key press on the strip, and while a second is being written about it MUST NOT follow the strip at all. For
-the comment shown, the panel MUST read as the table says.
+the comment shown, the panel MUST read as the table says; in the Chart Details dialog on a phone held on its side it
+MUST read in one row, without the age and the foot, until a tap on the body unfolds it.
 
 | Part | Reads |
 |---|---|

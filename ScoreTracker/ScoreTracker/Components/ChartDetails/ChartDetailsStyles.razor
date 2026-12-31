@@ -7,7 +7,7 @@
     dialog.piu-dialog[data-cd] { translate: 0 2rem; }
     dialog.piu-dialog[data-cd][open] { translate: 0; transition: opacity calc(var(--slow) * .7), translate var(--slow) cubic-bezier(.32, .72, 0, 1); }
     @@starting-style { dialog.piu-dialog[data-cd][open] { translate: 0 2rem; } }
-    @@media (max-width: 699.98px) {
+    @@media (max-width: 699.98px), (max-height: 520px) {
         dialog.piu-dialog[data-cd]:not([open]) { translate: 0 100%; }
         @@starting-style { dialog.piu-dialog[data-cd][open] { translate: 0 100%; } }
     }
@@ -107,14 +107,16 @@
     .cd-acts { flex: 1; display: flex; justify-content: center; gap: .5rem; min-width: 0; }
     .cd-acts > .piu-btn { min-height: var(--control-large); flex: 0 1 12rem; }
 
+    @@media (max-width: 699.98px), (max-height: 520px) {
+        dialog.piu-dialog[data-cd]:not([data-low]) .cd-about[data-waits] { visibility: hidden; }
+        dialog.piu-dialog[data-cd][data-doing] .cd-film, dialog.piu-dialog[data-cd][data-doing=form] .cd-about { display: none; }
+    }
     @@media (max-width: 699.98px) {
         dialog.piu-dialog[data-cd] { grid-template-rows: auto minmax(0, 1fr) auto; }
-        dialog.piu-dialog[data-cd]:not([data-low]) .cd-about[data-waits] { visibility: hidden; }
         dialog.piu-dialog[data-cd] > .grab { position: absolute; z-index: 1; inset: .3125rem 0 auto; margin-inline: auto; background: color-mix(in srgb, var(--mix-ink) 46%, transparent); }
         dialog.piu-dialog[data-cd] > .head { padding-block: 1.125rem .5rem; }
         dialog.piu-dialog[data-cd]:not([data-doing]) .cd-about { min-height: calc(min(95dvh, 100dvh - 32px) - 8.4rem); }
         dialog.piu-dialog[data-cd][data-doing=form] { height: fit-content; }
-        dialog.piu-dialog[data-cd][data-doing] .cd-film, dialog.piu-dialog[data-cd][data-doing=form] .cd-about { display: none; }
         dialog.piu-dialog[data-cd][data-doing] .cd-lead { padding-top: .75rem; }
     }
     @@media (min-width: 700px) {
@@ -135,13 +137,6 @@
         .cd-lead { gap: 1rem; }
         .cd-says + .cd-known { margin-top: -.75rem; }
     }
-    @@media (max-height: 520px) and (min-width: 700px) {
-        dialog.piu-dialog[data-cd] { height: calc(100dvh - 16px); }
-        dialog.piu-dialog[data-cd] > .head { padding-block: .375rem; }
-        dialog.piu-dialog[data-cd] > .head .piu-h2 { font-size: var(--type-title); }
-        dialog.piu-dialog[data-cd] > .head > .piu-bubble { --bubble: 2.5rem; }
-        dialog.piu-dialog[data-cd] > .foot { padding-block: .25rem; }
-    }
     @@container lead (min-width: 21rem) {
         .cd-yours > .now { flex-wrap: nowrap; }
         .cd-yours > .now > .piu-score { flex: none; }
@@ -154,5 +149,81 @@
     @@container lead (max-width: 21rem) {
         .cd-yours .piu-score[data-size=large] { --g: 1.375rem; --p: .8125rem; --w: 2.625rem; --n: 1.625rem; }
         .cd-yours .piu-score > .place { font-size: var(--type-dense); }
+    }
+
+    @@media (max-height: 520px) and (min-width: 560px) {
+        dialog.piu-dialog[data-cd][data-width] { --in: .75rem; --under: 4.875rem; --beside: min(22.5rem, 45vw); --film: min(100vw - var(--beside), (100dvh - var(--under)) * 16 / 9); grid-template: auto minmax(0, 1fr) auto / var(--film) minmax(0, 1fr); width: 100vw; height: calc(100dvh - var(--keys, 0px)); max-height: none; margin: 0; border: 0; border-radius: 0; overflow: clip; }
+        dialog.piu-dialog[data-cd][data-width]:has(.cd-film[data-kept], .cd-film .halves) { --under: 6.5rem; }
+        dialog.piu-dialog[data-cd] > .grab { display: none; }
+        dialog.piu-dialog[data-cd] > :is(.head, .body, .foot) { grid-column: 2; min-width: 0; }
+        dialog.piu-dialog[data-cd][data-keys]:not([data-doing]) > .foot { display: none; }
+
+        dialog.piu-dialog[data-cd][data-width] > .body { position: static; display: block; overflow: hidden auto; }
+        dialog.piu-dialog[data-cd][data-width] > .body > .column { overflow: visible; border: 0; }
+        .cd-lead { container: none; gap: .3125rem; padding-block: .25rem 0; overflow-x: visible; }
+        .cd-lead > :is(.cd-film, .cd-yours) { container: lead / inline-size; }
+        .cd-says + .cd-known { margin-top: -.25rem; }
+        .cd-known { line-height: 1.35; }
+        .cd-yours .piu-goals { gap: .3125rem; }
+
+        .cd-film { position: absolute; box-sizing: border-box; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: center; width: var(--film); margin: 0; border-inline-end: 1px solid var(--line); }
+        .cd-film > .piu-video { flex: none; }
+        .cd-song, .cd-song[data-kept] { flex: 0 1 6.75rem; display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; height: auto; padding: .375rem var(--in) .25rem; }
+        .cd-song > .piu-song { flex: 1; display: flex; flex-direction: column; }
+        .cd-song > .piu-song > .bars { flex: 1 1 1.75rem; min-height: 1.75rem; height: auto; }
+        .cd-song > .piu-song > .bars > svg { position: absolute; inset: 0; }
+        .cd-song > .piu-song > .spots { margin-top: .4375rem; }
+
+        dialog.piu-dialog[data-cd] > .head { gap: .5rem; padding: .25rem .25rem .25rem var(--in); border-bottom: 1px solid var(--line); }
+        dialog.piu-dialog[data-cd] > .head > .titles { gap: 0; }
+        dialog.piu-dialog[data-cd] > .head > .piu-bubble { --bubble: 2.25rem; margin-block: 0; }
+        dialog.piu-dialog[data-cd] > .head .piu-h2 { font-size: 1.1875rem; line-height: 1.1; }
+        dialog.piu-dialog[data-cd] > .head .page > .piu-icon { width: 1.125rem; height: 1.125rem; }
+        dialog.piu-dialog[data-cd] > .head > .piu-iconbtn { align-self: center; }
+
+        dialog.piu-dialog[data-cd]:not([data-doing]) .cd-about { min-height: calc(100dvh - 5.75rem); }
+        .cd-about::before { height: 2.375rem; margin-bottom: -2.375rem; }
+        .cd-about > .piu-tabs, .cd-about > .piu-tabs > [role=tab] { height: 2.375rem; min-height: 0; }
+        .cd-panel > .piu-boardbox .piu-board[data-holds] > [data-mark=you]:not(.pinned) { top: 2.375rem; }
+
+        dialog.piu-dialog[data-cd] > .foot { flex-wrap: nowrap; gap: .375rem; padding: .25rem .5rem calc(.25rem + env(safe-area-inset-bottom, 0px)); }
+        dialog.piu-dialog[data-cd] > .foot > .cd-acts { flex: 1 1 auto; gap: .375rem; }
+        .cd-acts > .piu-btn { flex: 1 1 5rem; min-width: max-content; min-height: 2.5rem; padding-inline: .625rem; }
+        .cd-acts > .piu-iconbtn { width: 2.5rem; height: 2.5rem; }
+        dialog.piu-dialog[data-cd] > .foot > .piu-walk { flex: none; }
+        dialog.piu-dialog[data-cd] > .foot > .piu-walk > .pic { width: 3rem; height: 2.5rem; }
+        dialog.piu-dialog[data-cd] > .foot > .piu-walk > .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+        dialog.piu-dialog[data-cd][data-width][data-doing=form] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+        dialog.piu-dialog[data-cd][data-doing=form] > .head { grid-area: 1 / 1; }
+        dialog.piu-dialog[data-cd][data-doing=form] > .head > .piu-iconbtn { display: none; }
+        dialog.piu-dialog[data-cd][data-doing=form] > .foot { grid-area: 1 / 2; min-width: max-content; padding-inline: 0 var(--in); border-top: 0; border-bottom: 1px solid var(--line); background: none; }
+        dialog.piu-dialog[data-cd][data-doing=form] > .foot > .piu-btn { flex: none; min-width: 0; min-height: 2.5rem; }
+        dialog.piu-dialog[data-cd][data-doing=form] > .foot > [data-saves] { min-width: 10rem; }
+        dialog.piu-dialog[data-cd][data-doing=form] > .body { grid-area: 2 / 1 / 3 / 3; }
+        .cd-lead > .piu-rec > .ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); column-gap: 1.5rem; align-items: start; }
+        .cd-lead > .piu-rec > .ask > .unsaid { grid-column: 2; }
+        .cd-lead > .piu-rec .digits > :is(input, .rest) { font-size: min(3rem, 5.75cqi); }
+
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot > .ask { flex-wrap: nowrap; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot > .ask > .answers { flex: none; flex-wrap: nowrap; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot > .ask > .answers > .piu-btn { flex: none; min-height: 2.5rem; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .head { visibility: hidden; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot { grid-area: 1 / 1 / 2 / 3; min-width: 0; padding-inline: var(--in); }
+
+        dialog.piu-dialog[data-cd][data-width][data-doing=result] { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+        dialog.piu-dialog[data-cd][data-doing=result] > :is(.head, .body, .foot) { grid-column: 1; }
+        dialog.piu-dialog[data-cd][data-width][data-doing=result] > .body { display: grid; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); overflow: hidden; }
+        dialog.piu-dialog[data-cd][data-width][data-doing=result] > .body > .column { overflow: hidden auto; }
+        dialog.piu-dialog[data-cd][data-width][data-doing=result] > .body > .column + .column { border-inline-start: 1px solid var(--line); }
+        .cd-lead > .piu-result > .now { padding-bottom: .25rem; }
+        .cd-lead > .piu-result > .gains { margin-bottom: .25rem; }
+        .cd-lead > .piu-result > .moment { padding-block: .25rem; }
+        .cd-lead > .piu-result > .moment > .art > .piu-art { --art: 1.75rem; }
+        .cd-lead > .piu-result > .end { row-gap: .25rem; padding-block: .375rem .25rem; }
+    }
+    @@media (max-height: 520px) and (min-width: 560px) and (max-width: 739.98px) {
+        dialog.piu-dialog[data-cd] > .foot > .piu-walk > .pic { width: 2.5rem; }
+        .cd-acts > [data-record] > .piu-icon { display: none; }
     }
 </style>
