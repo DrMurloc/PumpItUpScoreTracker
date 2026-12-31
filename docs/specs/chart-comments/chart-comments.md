@@ -29,9 +29,10 @@ MUST read the same whichever mix the dialog shows it on.
 
 ### Requirement: COMMENT-002 Which comment chips a player may read and post to
 The `Comments` tab MUST offer each viewer the chips the table gives them, each chip both choosing what is read and
-choosing where a new comment goes, and MUST offer no other. A community's comments MUST be readable by its members
-and, from a report, by the maintainer. A chip a player may read but not post to MUST keep its thread readable and
-MUST show "You can't post here right now." where the composer would be.
+choosing where a new comment goes, and MUST offer no other. They MUST stand in a row, or in a list to pick from where
+there are more than five or their names don't fit one. A community's comments MUST be readable by its members and, from
+a report, by the maintainer. A chip a player may read but not post to MUST keep its thread readable and MUST show "You
+can't post here right now." where the composer would be.
 
 | Viewer | Chips offered | May post to |
 |---|---|---|
@@ -55,8 +56,9 @@ MUST show "You can't post here right now." where the composer would be.
 
 ### Requirement: COMMENT-003 The chips read Public, Notes, then communities by name
 The chips MUST be listed `Public` first, `Notes` second, then the player's communities in name order, and a chip the
-maintainer is given from a report (see COMMENT-002) last; `Public` and `Notes` MUST read so in every locale. The tab
-MUST open on `Public` unless the page that opened it names another audience (see DETAILS-010).
+maintainer is given from a report (see COMMENT-002) last; `Public` and `Notes` MUST be in the page's language, a
+community's name as it's written. The tab MUST open on `Public` unless the page that opened it names another audience
+(see DETAILS-010).
 
 #### Scenario: two communities
 - **GIVEN** PlayerFive belongs to Zed Crew and Alpha Club
@@ -66,7 +68,8 @@ MUST open on `Public` unless the page that opened it names another audience (see
 
 ### Requirement: COMMENT-004 A visitor who is not signed in reads Public and does nothing else
 A visitor who is not signed in MUST read the Public thread and MUST NOT be offered a composer, a reply, an edit, a
-delete, a report or a vote; a vote count MUST show as an inert number. An empty thread MUST read as the table says.
+delete, a report or a vote; "Sign in to add a comment" MUST stand where the composer would be, and a vote count above
+zero MUST show as an inert number. An empty thread MUST read as the table says.
 
 | Thread | Empty, it reads |
 |---|---|
@@ -78,7 +81,7 @@ delete, a report or a vote; a vote count MUST show as an inert number. An empty 
 - **GIVEN** no one has commented on Bee D17
 - **WHEN** a visitor who is not signed in opens its `Comments` tab
 - **THEN** the tab reads "Nothing here yet."
-- **AND** no composer is shown
+- **AND** "Sign in to add a comment" shows where the composer would be
 
 ### Requirement: COMMENT-006 Top or Newest, and replies in the order they were written
 A thread MUST list its comments in the order chosen under `Sort` - `Top` when the tab opens, by `Helpful` votes, most
@@ -94,11 +97,11 @@ when the player goes back to `Public` or a community.
 
 ### Requirement: COMMENT-007 Twenty comments at a time, replies never cut
 A thread MUST show the first 20 comments that start it, each with all of its replies - a deleted comment that shows
-nothing still counting toward the 20 - and "Show more comments" while more remain, each press showing 20 more. When
-the dialog opens on one comment, from a report or from the step chart, the first 500 MUST be shown and that comment
-MUST be marked with a bar down its left edge. A thread MUST be read when the tab opens and again when a chip, the sort
-or "Show more comments" is chosen and after the reader's own post, reply, edit, delete, vote or removal goes through,
-and MUST NOT change by itself in between.
+nothing still counting toward the 20 - and "Show more comments" while more remain, each press showing 20 more. When the
+dialog opens on one comment, from a report or from the step chart, the first 500 MUST be shown and that comment MUST be
+tinted and brought into view, with the focus on it when it was opened from the step chart. A thread MUST be read when
+the tab opens and again when a chip, the sort or "Show more comments" is chosen and after the reader's own post, reply,
+edit, delete, vote or removal goes through, and MUST NOT change by itself in between.
 
 #### Scenario: the twenty-first comment
 - **GIVEN** Public holds 21 comments on a chart, the oldest with 12 replies
@@ -125,51 +128,48 @@ the composer MUST read as NOTE-002 says.
 ### Requirement: COMMENT-009 A comment holds at most 500 characters
 A comment, a reply, a note and an edit of any of them MUST be kept as plain text in the form CLINK-001 gives, its links
 tidied as CLINK-003 says, and MUST hold at least one and at most 500 characters in that form. Every composer - for a
-comment, a reply, a note or an edit - MUST take no more than 500 characters, a paste cut at the 500th.
+comment, a reply, a note or an edit - MUST keep a longer text whole, a paste included, say "{n} over", and send nothing
+until it fits.
 
 #### Scenario: a long paste
 - **GIVEN** PlayerTen has copied a 520-character description of a chart's drills
 - **WHEN** they paste it into the composer
-- **THEN** the composer holds its first 500 characters
-- **AND** it says "0 left"
+- **THEN** the composer holds all 520 characters and says "20 over"
+- **AND** it can't be sent
 
 ### Requirement: COMMENT-010 The comment rules are agreed to once
-A signed-in player who has not agreed to the current comment rules MUST, on `Public` or a community chip they may
-post to, find the card "DrMurloc's Rules for Comments" where the composer would be, with "I've read these, and I'll
-keep it fun." to tick and `Continue` off until it is ticked; continuing MUST keep the agreement and put the composer
-in the card's place. The card MUST NOT be asked again until the rules are revised, and MUST NOT be asked on `Notes`
-(see NOTE-003).
+A signed-in player who has not agreed to the current comment rules MUST, on `Public` or a community chip they may post
+to, get the card "DrMurloc's Rules for Comments" in the composer's place when they press the composer or `Reply`, with
+"I've read these, and I'll keep it fun." to tick, `Continue` off until it is ticked, and `Cancel`, which leads back to
+what they pressed. Continuing MUST keep the agreement and put the composer in the card's place, in view and ready to
+type in. The card MUST NOT be asked again until the rules are revised, and MUST NOT be asked on `Notes` (see NOTE-003).
 
 #### Scenario: the first comment
 - **GIVEN** PlayerEleven has never commented
-- **WHEN** they stand on the Public chip
-- **THEN** the rules card shows where the composer would be
+- **WHEN** they press the composer on the Public chip
+- **THEN** the rules card shows in its place
 - **AND** `Continue` stays off until "I've read these, and I'll keep it fun." is ticked
+
+#### Scenario: the first reply
+- **GIVEN** PlayerEleven has never commented
+- **WHEN** they press `Reply` on a public comment, tick what the rules card asks for and press `Continue`
+- **THEN** the composer for the reply stands under that comment
 
 ### Requirement: COMMENT-011 A private profile confirms what a public comment shows
 A player whose profile is private MUST, on the `Public` chip and until they have confirmed it once, find on the rules
-card "My profile is private. I understand my username, avatar, and country will be visible on public comments." to
-tick, with `Continue` off until it is ticked. A confirmation MUST be kept for good, even if the profile later turns
-public and private again; a public profile and a community chip MUST NOT ask for it.
+card (see COMMENT-010) "My profile is private. I understand my username, avatar, and country will be visible on public
+comments." to tick, with `Continue` off until it is ticked. A confirmation MUST be kept for good, even if the profile
+later turns public and private again; a public profile and a community chip MUST NOT ask for it.
 
 #### Scenario: a private player who already agreed to the rules
 - **GIVEN** PlayerTwelve's profile is private and they agreed to the rules when they first posted in Step Club
-- **WHEN** they stand on the Public chip
+- **WHEN** they press the composer on the Public chip
 - **THEN** the card asks only for "My profile is private. I understand my username, avatar, and country will be visible on public comments."
 
 ### Requirement: COMMENT-012 What a comment shows of its author
-A public or community comment MUST show its author's username as it now reads and the avatar they wear (see
-AVATAR-002), whatever their profile's privacy, with when it was posted and "(edited)" once it has been edited (a
-personal note shows neither name nor avatar, see NOTE-004). When it was posted MUST read as the table says, the date
-written year-month-day whatever the page's language.
-
-| Posted | Reads |
-|---|---|
-| under a minute ago | "just now" |
-| under an hour ago | "{n}m ago" |
-| under a day ago | "{n}h ago" |
-| under 30 days ago | "{n}d ago" |
-| 30 days ago or more | the date, as year-month-day |
+A public or community comment MUST show its author's username as it now reads and the avatar they wear (see AVATAR-002),
+whatever their profile's privacy, with when it was posted and "(edited)" once it has been edited (a personal note shows
+neither name nor avatar, see NOTE-004). When it was posted MUST read as LIB-009 says.
 
 #### Scenario: a private player's public comment
 - **GIVEN** PlayerThirteen's profile is private and they posted on Public three hours ago
@@ -187,14 +187,14 @@ MUST be refused, as COMMENT-019 says, once that comment is deleted. A personal n
 - **THEN** the reply is under PlayerFourteen's comment in Step Club's thread and in no other
 
 ### Requirement: COMMENT-014 One Helpful vote per player, never on your own
-A signed-in player MUST be able to vote another player's standing comment or reply `Helpful` with its ▲ and take the
-vote back, holding at most one vote per comment, and MUST NOT vote on their own or on a deleted comment (a note: see
-NOTE-005); a mute or a content lock MUST NOT stop a vote. A comment MUST show its count of votes, and the player's
-own vote lit.
+A signed-in player MUST be able to vote another player's standing comment or reply `Helpful` with its button and take
+the vote back, holding at most one vote per comment, and MUST NOT vote on their own or on a deleted comment (a note: see
+NOTE-005); a mute or a content lock MUST NOT stop a vote. A comment MUST show its count of votes once it has one, and
+the player's own vote lit.
 
 #### Scenario: voting twice
 - **GIVEN** PlayerSixteen has voted PlayerSeventeen's comment `Helpful`, and it shows 3
-- **WHEN** PlayerSixteen presses its ▲ again
+- **WHEN** PlayerSixteen presses its `Helpful` again
 - **THEN** the comment shows 2 and PlayerSixteen's vote is gone
 
 ### Requirement: COMMENT-015 Only the author edits, and the old words are kept
@@ -220,9 +220,9 @@ comment.
 - **THEN** the comment stops showing
 
 ### Requirement: COMMENT-017 How a deleted comment shows
-A deleted reply MUST show nothing, a deleted comment that starts a thread MUST show as the table says only while a
-reply under it still shows, and a thread with nothing left showing MUST disappear. A deleted comment MUST show a "?"
-where the avatar would be, and no author's name, no words, no votes and no actions.
+A deleted reply MUST show nothing, a deleted comment that starts a thread MUST show as the table says only while a reply
+under it still shows, and a thread with nothing left showing MUST disappear. A deleted comment MUST show the outline of
+a person where the avatar would be, and no author's name, no words, no votes and no actions.
 
 | Deleted by | It reads |
 |---|---|
@@ -246,10 +246,10 @@ to every reader (see CXLATE-008), and a deleted comment nothing.
 
 | Reader | Offered |
 |---|---|
-| a visitor who is not signed in | the vote count, inert |
-| a signed-in player, on another player's comment | its ▲ `Helpful` vote; `Reply` as COMMENT-013 says; `⋯` with `Report` (see CMOD-001) |
-| the author | the vote count, inert; `Reply` as COMMENT-013 says; `⋯` with `Edit` as COMMENT-015 says and `Delete` |
-| a moderator of the comment, never on their own | also the shield with `Remove comment` (see CMOD-005) |
+| a visitor who is not signed in | the vote count above zero, inert |
+| a signed-in player, on another player's comment | its `Helpful` vote; `Reply` as COMMENT-013 says; `⋯` with `Report` (see CMOD-001) |
+| the author | the vote count above zero, inert; `Reply` as COMMENT-013 says; `⋯` with `Edit` as COMMENT-015 says and `Delete` |
+| a moderator of the comment, never on their own | also `Remove comment` in `⋯` (see CMOD-005) |
 
 #### Scenario: another player's comment
 - **GIVEN** PlayerTwo is signed in and reads PlayerThree's public comment
@@ -258,9 +258,10 @@ to every reader (see CXLATE-008), and a deleted comment nothing.
 
 ### Requirement: COMMENT-019 A refused comment says why, in English
 A post, reply, edit, delete or vote that is refused MUST change nothing, MUST say why as the table says, in English in
-every locale, and MUST leave the thread as it was read; a refused post, reply or edit MUST leave its composer empty or
-closed, the words typed not kept. Any other failure MUST show as a failure inside the live connection does (see
-PAGE-008).
+every locale, and MUST leave the thread as it was read; a refused post, reply or edit MUST leave its composer open, with
+the words typed in it and the reason under them. One that fails otherwise MUST keep its words too and say "It didn’t
+send. Your words are still here.", and a vote "That didn’t save."; any other failure MUST show as a failure inside the
+live connection does (see PAGE-008).
 
 | Refused because | It says |
 |---|---|

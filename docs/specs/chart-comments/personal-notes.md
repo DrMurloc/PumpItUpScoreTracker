@@ -72,7 +72,7 @@ composer while its other chips read as COMMENT-002 says.
 ### Requirement: NOTE-004 A note's row, and the order notes read in
 A note's row MUST show no avatar and no author name: only its age, "(edited)" once it has been edited, its time chip
 when it points at a second of the chart (see STEPCMT-006), its words, and a `⋯` menu holding `Edit` and `Delete`. It
-MUST NOT show a vote count, `Reply`, `Report` or a moderator's shield. The `Notes` list MUST read newest first and MUST
+MUST NOT show a vote count, `Reply`, `Report` or `Remove comment`. The `Notes` list MUST read newest first and MUST
 offer no `Sort` menu.
 
 #### Scenario: two notes
@@ -88,7 +88,7 @@ author MUST be able to edit or delete it.
 #### Scenario: the maintainer's own note
 - **GIVEN** the maintainer keeps a note on Conflict S20
 - **WHEN** they open their `Notes` chip on that chart
-- **THEN** the note's row carries `Edit` and `Delete` and no moderator's shield
+- **THEN** the note's row carries `Edit` and `Delete` and no `Remove comment`
 
 ### Requirement: NOTE-006 A note is never translated
 A note MUST NOT be handed to the translation pipeline, when it is saved or when it is edited (see CXLATE-001), and

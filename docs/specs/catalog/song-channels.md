@@ -215,12 +215,12 @@ there.
 ### Requirement: CHANNEL-013 The chart page and the chart details dialog name the channel
 The chart page MUST show a Channel fact, the song's channel by name, on the mix it shows the chart in (see CPAGE-010),
 and the chart details dialog MUST name it on its identity line (see DETAILS-004) and, on its `Stats` tab, in a Channel
-row whose chip opens `/Charts?Channel=<token>`, which shows the mix in view. None of them MUST show anything for a
-song with no channel on that mix.
+row whose link opens `/Charts?Channel=<token>`, which shows the mix in view. None of them MUST show anything for a song
+with no channel on that mix.
 
-#### Scenario: following the chip
+#### Scenario: following the link
 - **GIVEN** a chart's song sits in World Music on the mix the dialog shows
-- **WHEN** a visitor opens the dialog's `Stats` tab and follows the Channel chip
+- **WHEN** a visitor opens the dialog's `Stats` tab and follows the Channel link
 - **THEN** `/Charts?Channel=WorldMusic` opens with World Music picked
 
 ### Requirement: CHANNEL-015 R!SE Vol.1 needs a linked RISE account

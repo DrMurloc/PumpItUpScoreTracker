@@ -85,8 +85,9 @@ stay open, with what was typed in it, while the page behind it changes.
 A dialog MUST close by its X, by Escape, by a press beside it and by the browser's Back, which MUST leave the reader on
 the page, and on a phone by pulling it down. When something typed in it isn't saved, each of these MUST ask first, in
 the dialog's own foot, and so MUST a link in it that leaves the page and a button in it that would take the words away.
-A link that opens beside the page MUST NOT ask. What is discarded there MUST be as it was when the dialog opened, on the
-page too.
+A link that opens beside the page MUST NOT ask, and words on their way to being saved MUST NOT be asked for. A question
+MUST go away once there's nothing left to ask it for. What is discarded there MUST be as it was when the dialog opened,
+on the page too.
 
 #### Scenario: nothing typed
 - **GIVEN** a dialog with an empty box

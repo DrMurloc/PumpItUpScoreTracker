@@ -67,7 +67,8 @@ Each board MUST rank, for the chart on the mix the leaderboard is shown on, the 
 every row it holds, Lowest Passing excepted (see CHARTLB-017). A public player's row from PIU Scores MUST be their
 all-time best on the chart (see BEST-001), and a best with no score MUST NOT be a row. World, Region, Community and
 Competitive Peers MUST read only records kept as a score out of 1,000,000, so on a mix scored by letter grade (see
-CATALOG-002) they hold no rows.
+CATALOG-002) they hold no rows. Region and Community, which only a member has, MUST hold their private members' bests
+too.
 
 | Board | A public player's best is on it when they are |
 |---|---|
@@ -115,11 +116,11 @@ the one the table gives for that source.
 - **THEN** the leaderboard shows the Community board on Night Owls
 
 ### Requirement: CHARTLB-005 One Peers chip over two boards
-On a mix that plays by Phoenix 2's PUMBILITY rules, for a signed-in viewer on a chart of a type the mix keeps in Singles
-or Doubles (see CATALOG-008), the Peers chip MUST open the Competitive Peers board, and a row under the chips MUST offer "Competitive" and "PUMBILITY"
-to switch between the Competitive Peers and PUMBILITY peers boards, with the Peers chip lit on either; choosing the
-Peers chip while either is shown MUST change nothing. Anywhere else there MUST be no such row and no PUMBILITY peers
-board, and the chip MUST be the Competitive Peers board alone.
+On the chart's page, on a mix that plays by Phoenix 2's PUMBILITY rules, for a signed-in viewer on a chart of a type the
+mix keeps in Singles or Doubles (see CATALOG-008), the Peers chip MUST open the Competitive Peers board, and a row under
+the chips MUST offer "Competitive" and "PUMBILITY" to switch between the Competitive Peers and PUMBILITY peers boards,
+with the Peers chip lit on either; choosing the Peers chip while either is shown MUST change nothing. Anywhere else
+there MUST be no such row and no PUMBILITY peers board, and the chip MUST be the Competitive Peers board alone.
 
 #### Scenario: switching pools on Phoenix 2
 - **GIVEN** PlayerOne is signed in with the leaderboard of an S21 open on Phoenix 2
@@ -132,9 +133,9 @@ board, and the chip MUST be the Competitive Peers board alone.
 - **THEN** the Competitive Peers board is shown with no row under the chips
 
 ### Requirement: CHARTLB-006 Picking a community
-On the Community board, a viewer who belongs to more than one community other than World and the places (see
-PLACE-001) MUST find a row under the chips with one button per such community, the one shown lit, and choosing one
-MUST rank that community's board; a viewer with only one MUST NOT find the row.
+On the Community board of the chart's page, a viewer who belongs to more than one community other than World and the
+places (see PLACE-001) MUST find a row under the chips with one button per such community, the one shown lit, and
+choosing one MUST rank that community's board; a viewer with only one MUST NOT find the row.
 
 #### Scenario: two communities
 - **GIVEN** PlayerOne belongs to Night Owls and Pump Crew, and the Community board shows Night Owls
@@ -161,10 +162,11 @@ Every board MUST be ranked on its own rows, its places counting from 1, as the t
 - **THEN** PlayerTwo is in first place and PlayerOne in second
 
 ### Requirement: CHARTLB-008 The viewer's place on the board
-Each printed place MUST be colored by its share of the board's rows (see THEME-007). Where the board holds the
-viewer's own row, a line above the rows MUST read "#{place} of {rows}" in its place's color, followed by the board's
-name: the chip's label, "Competitive Peers" on the Competitive Peers board and "PUMBILITY peers" on the PUMBILITY
-peers board.
+Each printed place MUST be colored by its share of the board's rows (see THEME-007). Where the board holds the viewer's
+own row, a line above the rows MUST read "#{place} of {rows}" in its place's color, followed by the board's name: the
+chip's label, "Competitive Peers" on the Competitive Peers board and "PUMBILITY peers" on the PUMBILITY peers board. In
+Chart Details no place MUST be colored, and the line MUST read "You’re #{place} of {passes}" beside the list of boards,
+without the board's name (see CHARTLB-020).
 
 #### Scenario: fourth on a club board
 - **GIVEN** the Night Owls board on Conflict S20 holds 8 rows and PlayerOne's is fourth
@@ -175,13 +177,14 @@ peers board.
 ### Requirement: CHARTLB-009 What a row shows
 A row MUST show its place, its player and its score on one line with the grade the score earns on the mix (see
 PSCALC-002) and its plate, a broken run with the broken grade. A public player's row from PIU Scores MUST show the
-player's avatar and name, with their country's flag behind the name where they have a country; a board player's row
-MUST show their board tag and the avatar the mirror holds for them, or a placeholder avatar where it holds none. A
-1,000,000 pass with no plate MUST show the Perfect Game plate on every board but the Official board.
+player's avatar and name, with their country's flag behind the name where they have a country; a board player's row MUST
+show their board tag and the avatar the mirror holds for them, or a placeholder avatar where it holds none. A 1,000,000
+pass with no plate MUST show the Perfect Game plate on every board but the Official board, and in Chart Details on that
+one too.
 
 #### Scenario: a mirrored Perfect Game
 - **GIVEN** the official board of an S21 holds BOARDONE#1234 at 1,000,000
-- **WHEN** a visitor views the Official board
+- **WHEN** a visitor views the Official board on the chart's page
 - **THEN** the row shows BOARDONE#1234 at 1,000,000 with no plate
 
 ### Requirement: CHARTLB-010 Marked rows
@@ -211,12 +214,13 @@ player's row there MUST carry no mark for any other viewer.
 
 ### Requirement: CHARTLB-011 The Official board
 The Official board MUST rank the chart's mirrored official board (see OPLAYER-005), taking each row as the table says,
-and MUST name every row by its board tag, never by a PIU Scores name. Under the rows it MUST read "Official board
-data, as of {day month}." with the snapshot's date, and its rows MUST NOT carry the asterisk (see CHARTLB-012). Where
-the host asks for PIU Scores players folded in (see SUPPL-007), the folded-in rows MUST carry an edge and the board
-MUST explain it under the rows: "Rows with this edge come from the player's PIU Scores account, not the official
-board." The board MUST be read the first time it is chosen and kept until another chart or mix is shown, or the host's
-choice to fold players in changes.
+and MUST name every row by its board tag, never by a PIU Scores name. Under the rows it MUST read "Official board data,
+as of {day month}." with the snapshot's date, and its rows MUST NOT carry the asterisk (see CHARTLB-012). Where the host
+asks for PIU Scores players folded in (see SUPPL-007), the folded-in rows MUST carry an edge and the board MUST explain
+it under the rows: "Rows with this edge come from the player's PIU Scores account, not the official board." In Chart
+Details those rows MUST carry a "PIU Scores" tag instead, and the words under the rows MUST end in "with {n} players
+from PIU Scores", or "with 1 player from PIU Scores". The board MUST be read the first time it is chosen and kept until
+another chart or mix is shown, or the host's choice to fold players in changes.
 
 | A mirrored row's | On the board |
 |---|---|
@@ -224,7 +228,7 @@ choice to fold players in changes.
 | score | the row's score, a pass |
 | avatar | the row's avatar (see CHARTLB-009) |
 | linked account | the row's marks (see CHARTLB-010) |
-| folded-in flag | the edge |
+| folded-in flag | the edge, or in Chart Details the tag |
 | place | not used: the board ranks the scores itself |
 | (none) | no plate |
 
@@ -235,11 +239,13 @@ choice to fold players in changes.
 - **AND** reads "Official board data, as of 14 Nov." under them
 
 ### Requirement: CHARTLB-012 Official rows on a live board carry an asterisk
-A board player's row on the Rivals or PUMBILITY peers board MUST carry "*" after its name, titled "Official board
-data", and those boards MUST read "* Official board data, as of {day month}." under their rows, with the date of the
-mirror's latest snapshot, whenever the viewer has a board-only rival (on Rivals, on a mix scored the Phoenix way) or a
+A board player's row on the Rivals or PUMBILITY peers board MUST carry "*" after its name, titled "Official board data",
+and those boards MUST read "* Official board data, as of {day month}." under their rows, with the date of the mirror's
+latest snapshot, whenever the viewer has a board-only rival (on Rivals, on a mix scored the Phoenix way) or a
 board-player peer (on PUMBILITY peers), even one with no score on the chart. A row from a PIU Scores account MUST NOT
-carry the asterisk, whatever its name.
+carry the asterisk, whatever its name. In Chart Details such a row MUST carry an "Official board" tag in place of the
+asterisk, and the note, which reads as the Official board's own (see CHARTLB-011), MUST show only while the board holds
+one.
 
 #### Scenario: a board peer
 - **GIVEN** PlayerOne's PUMBILITY peers on Phoenix 2 include the board player BOARDTWO#5678, whose score on the chart in the mirror's snapshot of 14 Nov is 995,000
@@ -248,10 +254,11 @@ carry the asterisk, whatever its name.
 - **AND** the board reads "* Official board data, as of 14 Nov." under the rows
 
 ### Requirement: CHARTLB-013 The Rivals board
-The Rivals board MUST rank the viewer's rivals' scores on the chart (see RIVAL-017), board-only rivals'
-mirrored scores among them, together with the viewer's own best where the viewer is public. Where some of the
-viewer's rivals on the mix have no row on the chart, it MUST read "{n} more rivals have not played this." under the
-rows, after the official note (see CHARTLB-012) and joined to it by " · " when both show.
+The Rivals board MUST rank the viewer's rivals' scores on the chart (see RIVAL-017), board-only rivals' mirrored scores
+among them, together with the viewer's own best where the viewer is public. Where some of the viewer's rivals on the mix
+have no row on the chart, it MUST read "{n} more rivals have not played this." under the rows, after the official note
+(see CHARTLB-012) and joined to it by " · " when both show. In Chart Details nothing MUST join the two, and a single
+rival MUST read "One more rival has not played this."
 
 #### Scenario: rivals who have not played it
 - **GIVEN** PlayerOne has five rivals on Phoenix, none of them board-only, two of them have scores on Conflict S20, and PlayerOne's own best on it is 940,000
@@ -332,18 +339,27 @@ and showing the same chart on another mix MUST build the leaderboard again for t
 - **THEN** PlayerOne's row on World reads 930,000
 
 ### Requirement: CHARTLB-020 In Chart Details the boards are one list
-On the chart details dialog's `Scores` tab the boards MUST stand in one list to pick from in place of the chips (see
-CHARTLB-001), each with the viewer's place on it, "#{place} of {rows}", or with how many are on it, and the same
-boards MUST be there. A board that isn't there for the viewer MUST be left out, except the PUMBILITY peers board of a
-player without peers, which MUST say why it's empty (see CHARTLB-014). On a mix with official boards the Official
-board MUST be there twice, as the game has it and with PIU Scores players folded in (see SUPPL-007). A board MUST show
-fifty rows at a time, MUST keep the viewer's own row in sight (see GAMELIB-007) with "Go to your place" to its page,
-and one of more than fifty MUST have a search for a player by name.
+On the chart details dialog's `Scores` tab the boards MUST stand in one list to pick from in place of the chips and the
+rows under them (see CHARTLB-001, CHARTLB-005, CHARTLB-006), each of the viewer's communities under its own name, and a
+board that isn't there for the viewer MUST be left out. The table says what the list has besides. Each board in it MUST
+read the viewer's place, "#{place} of {passes}", which counts the passes on the board and not its broken runs, or how
+many are on it for a viewer without a pass there. A board MUST show fifty rows at a time, MUST keep the viewer's own row
+in sight (see GAMELIB-007) with "Go to your place" to its page, and one of more than fifty MUST have a search for a
+player by name. On a mix scored by letter grade (see CATALOG-002) "{mix} is scored in letters, so there’s no board."
+MUST stand in place of the list.
+
+| Board | |
+|---|---|
+| "Your peers" | everybody the player counts as a peer (see PEERS-003), in one board, while any source is ticked. A private player who is a peer by competitive level or PUMBILITY alone isn't on it, though a score's standing counts them (see PEERS-007), and of World and a country the player is a guest of it holds the public members only |
+| "Players like {name}" | the Competitive Peers board of the player whose peers the page names (see DETAILS-010) |
+| PUMBILITY peers, of a player without any | there, and it says why it's empty (see CHARTLB-014) |
+| "Official board" | on every mix scored the Phoenix way, reading "No board" where the chart has none. A signed-in player whose pass is below the last row of a full one, as the game shows it, reads "{score} gets you on it" under it |
+| "Official board, with PIU Scores" | on a mix with official boards, wherever the dialog was opened from: the same with PIU Scores players folded in (see SUPPL-007) |
 
 #### Scenario: picking by place
-- **GIVEN** PlayerOne is #50 of 122 in World and #34 of 96 among their peers on a chart
+- **GIVEN** PlayerOne is #50 of the 122 who passed a chart in World and #34 of 96 among their peers
 - **WHEN** they open the list of boards in its details
-- **THEN** World reads "#50 of 122" and the peers' board "#34 of 96"
+- **THEN** World reads "#50 of 122" and "Your peers" reads "#34 of 96"
 
 #### Scenario: finding somebody
 - **GIVEN** a chart's World board holds 122 rows

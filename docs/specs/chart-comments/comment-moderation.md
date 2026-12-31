@@ -8,14 +8,14 @@ claims:
 ## Purpose
 
 Communities moderate their own comments, the maintainer moderates public ones, and the worst reports reach the
-maintainer from inside a community as well. A signed-in player reports someone else's comment with one of six
-reasons, and the reason alone decides who sees the report. A community's moderators - its creator and every admin
-holding "Moderate comments (remove/mute)" (see MEMBERS-003) - work their reports in the Reported comments section of
-the community's Members page, remove comments from the comment's shield, and mute members so they keep reading but
-stop writing there. The maintainer works every report that reaches them on `/Admin/Comments`, removes any comment
-anywhere, and locks an account from a report instead of muting it. Reports and the shield live in a chart's Comments
-tab, which every viewer is offered (see DETAILS-008). How a removed comment then reads in its thread is COMMENT-017's, which comment chips a player has is
-COMMENT-002's, and what the content lock does is ACCOUNT-017's.
+maintainer from inside a community as well. A signed-in player reports someone else's comment with one of six reasons,
+and the reason alone decides who sees the report. A community's moderators - its creator and every admin holding
+"Moderate comments (remove/mute)" (see MEMBERS-003) - work their reports in the Reported comments section of the
+community's Members page, remove comments from the comment's `⋯` menu, and mute members so they keep reading but stop
+writing there. The maintainer works every report that reaches them on `/Admin/Comments`, removes any comment anywhere,
+and locks an account from a report instead of muting it. Reports and removals are made in a chart's Comments tab, which
+every viewer is offered (see DETAILS-008). How a removed comment then reads in its thread is COMMENT-017's, which
+comment chips a player has is COMMENT-002's, and what the content lock does is ACCOUNT-017's.
 
 ## Requirements
 
@@ -92,20 +92,20 @@ community comment's author who has left the community MUST be moderated as a mem
 
 #### Scenario: a member made an admin while the thread was open
 - **GIVEN** PlayerSeven, an admin of Step Club holding "Moderate comments (remove/mute)", opened a thread while PlayerEight was a member, and PlayerEight has since been made an admin
-- **WHEN** PlayerSeven removes PlayerEight's comment from its shield
+- **WHEN** PlayerSeven removes PlayerEight's comment from its `⋯` menu
 - **THEN** the tab says "You cannot remove that comment."
 - **AND** the comment still stands
 
-### Requirement: CMOD-005 The shield offers Remove, asked first
-A standing comment or reply MUST carry the "Moderate" shield exactly when CMOD-004 lets the viewer remove it and the
-viewer is not its author - a personal note never carries one - and the shield MUST hold one choice, "Remove comment";
-a moderator MUST NOT be offered a way to change someone else's words. "Remove comment" MUST first ask, in place under
-the comment, "Remove this comment?" with "It stops showing, and the thread keeps its shape. The author is not told.",
-"Cancel" and "Remove", and MUST send nothing until "Remove" is pressed. A removal MUST reload the thread.
+### Requirement: CMOD-005 Remove is in the menu, asked first
+The `⋯` menu of a standing comment or reply MUST hold "Remove comment" exactly when CMOD-004 lets the viewer remove it
+and the viewer is not its author - a personal note's never does; a moderator MUST NOT be offered a way to change someone
+else's words. "Remove comment" MUST first ask, in place under the comment, "Remove this comment?" with "It stops
+showing, and the thread keeps its shape. The author is not told.", "Cancel" and "Remove", and MUST send nothing until
+"Remove" is pressed. A removal MUST reload the thread.
 
-#### Scenario: removing from the shield
+#### Scenario: removing from the menu
 - **GIVEN** PlayerNine created Step Club and reads PlayerTen's Step Club comment
-- **WHEN** they choose "Remove comment" on its shield
+- **WHEN** they choose "Remove comment" in its `⋯` menu
 - **THEN** the comment asks "Remove this comment?" and stays standing until they press "Remove"
 
 ### Requirement: CMOD-006 Removing a comment closes every report on it

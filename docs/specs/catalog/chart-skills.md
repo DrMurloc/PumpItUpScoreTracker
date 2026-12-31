@@ -291,8 +291,9 @@ arrows bear it out as the table says, a chart with no banked share keeping the b
 - **THEN** Bracket Jumps is not among its Core Skills or Features
 
 ### Requirement: SKILLS-020 How each chip reads
-Each chip MUST read, show its number and take its family as the table says, in the page's language; the number a
-badge chip may show MUST appear only on a tier list's cards while its Show Skill Metric switch is on (see TIERS-012).
+Each chip MUST read, show its number and take its family as the table says, in the page's language; the number a badge
+chip may show MUST appear only on a tier list's cards while its Show Skill Metric switch is on (see TIERS-012), and,
+unless it's 0%, on the Features of Chart Details' `Stats` tab (see CSTATS-019).
 
 | Chip | Reads | Number | Family |
 |---|---|---|---|

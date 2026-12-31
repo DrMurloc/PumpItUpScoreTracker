@@ -72,7 +72,7 @@ narrow for the rail (see STEPS-009) in a slim lane past the strip's edge that st
 | The reader's own note | in gold, the color of the reader's own runs |
 | The marker the panel is showing | filled in the mix's primary color, with a hairline across the arrows at its second; a note's stays gold and unfilled, its hairline gold |
 | A second being written about | a "+" bubble and a hairline in the mix's primary color, and on a strip that fits the rail its time beside the arrows |
-| A second the Comments tab's time chip pointed at, with no marker of the chip in view there | a hairline across the arrows at that second |
+| A second the Comments tab's time chip pointed at, or in Chart Details one chosen on the song's line (see DETAILS-013), with no marker of the chip in view there | a hairline across the arrows at that second |
 
 #### Scenario: two comments on one quad
 - **GIVEN** PlayerOne and PlayerTwo each posted a public comment at 33.455 seconds on Altale S21
@@ -174,11 +174,12 @@ on a touch screen while giving up the browser's own double-tap zoom.
 
 ### Requirement: STEPCMT-011 The panel's composer
 A second picked by a signed-in reader MUST turn the panel into a composer: its head the time chip, a chip listing every
-one of the reader's comment chips, and ✕, which leaves the composer; below it the line "Comment on {0}…" with the
-button "Comment", or "Note on {0}…" with "Save note" on Personal Notes, the chip's glyph turning gold there. The panel
-MUST say "You can't post here right now." instead of the composer where the chip in view does not take the reader's
-posts (see COMMENT-002), and MUST show the comment rules for the reader to accept first where the Comments tab would
-(see COMMENT-010, COMMENT-011).
+one of the reader's comment chips, and ✕, which leaves the composer; below it the line "Comment on {0}…" with the button
+"Comment", or "Note on {0}…" with "Save note" on Personal Notes, the chip's glyph turning gold there. The panel MUST say
+"You can't post here right now." instead of the composer where the chip in view does not take the reader's posts (see
+COMMENT-002), and MUST show the comment rules for the reader to accept first where the Comments tab would (see
+COMMENT-010, COMMENT-011). In Chart Details the composer MUST also have `Cancel` and say who will read the comment, and
+what doesn't fit the panel MUST scroll in it.
 
 #### Scenario: writing a note
 - **GIVEN** PlayerOne picked 33.455 seconds and the chip in view is Personal Notes
@@ -188,7 +189,8 @@ posts (see COMMENT-002), and MUST show the comment rules for the reader to accep
 ### Requirement: STEPCMT-012 A post from the panel
 Posting from the composer MUST post the comment to the chip in view at the second picked, then close the composer,
 reload the markers and the filter's counts, and show the new comment, centered. A post that is refused MUST show the
-refusal's own sentence as a warning and leave the composer open, with the words typed gone.
+refusal's own sentence as a warning and leave the composer open, with the words typed gone, and in Chart Details still
+in it.
 
 #### Scenario: a public comment
 - **GIVEN** PlayerOne picked 33.455 seconds on the Public chip

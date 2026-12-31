@@ -318,15 +318,17 @@ again MUST fill in what is still missing.
 
 ### Requirement: HISTORY-016 The Score History in Chart Details
 The chart details dialog's `History` tab (see DETAILS-007) MUST list the same plays HISTORY-010 lists, newest first,
-each with its day, its mix, its score with the grade and the plate it earned, and against the best the player had on
-that mix before it: how many points better or worse, "New pass" for the first pass, and nothing for a broken run or a
-stage break. A stage break MUST read as HISTORY-010 says. A score saved in the dialog MUST be at the top as soon as
-it's saved.
+each with how long ago it was, or its day once a week has passed, its mix, its score with the grade and the plate it
+earned, and against the best the player had on that mix before it: how many points better or worse, "New pass" for the
+first pass, and nothing for a broken run or a stage break. On a mix scored by letter grade the list MUST NOT hold the
+plays against the best before them. Where there's more than one play, the one that is the player's best on the mix the
+dialog shows MUST be tagged "Best". A stage break MUST read as HISTORY-010 says. A score saved in the dialog MUST be at
+the top as soon as it's saved.
 
 #### Scenario: a better score
 - **GIVEN** PlayerTen passed a D20 on Phoenix 2 with 912,000 in March and with 935,000 in May
 - **WHEN** they open its `History` tab
-- **THEN** May's play is first, with +23,000
+- **THEN** May's play is first, tagged "Best", with +23,000
 - **AND** March's reads "New pass"
 
 #### Scenario: nothing on this mix

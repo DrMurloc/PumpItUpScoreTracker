@@ -270,9 +270,12 @@ when none scores, the shelf MUST go on showing the charts it showed. `Clear` MUS
 
 ### Requirement: SIMILAR-015 The chart details dialog shows the matches
 The chart details dialog's `Stats` tab MUST show, under "Charts like this", the chart's matches on the dialog's mix,
-best first, each as a row with its picture, difficulty and song, the player's own score on it, and why it matches: how
-alike it is in percent and up to three skills they share (see SIMILAR-006). It MUST say "No similar charts for this
-one yet." when it has none; choosing one MUST step into it as DETAILS-017 states.
+best first, each as a row with its picture, difficulty and song and why it matches: how alike it is in percent, up to
+three skills they share, and their NPS, Sustain and Bursts, the chart asked about first, each as SIMILAR-007 shows it. A
+signed-in player's row MUST also hold their own score on it with its standing (see PEERS-011) and a To Do button (see
+CHARTS-021), and MUST read "Not played" where they have none. It MUST say "No similar charts for this one yet." when it
+has none, and on a mix scored by letter grade "Charts are compared on Phoenix, Phoenix 2 and RISE."; choosing one MUST
+step into it as DETAILS-017 states.
 
 #### Scenario: only charts under the floor
 - **GIVEN** a chart's similar charts all score under 0.55
