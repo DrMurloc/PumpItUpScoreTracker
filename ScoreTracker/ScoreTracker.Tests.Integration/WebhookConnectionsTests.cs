@@ -25,6 +25,13 @@ public sealed class WebhookConnectionsTests : IDisposable
         return new WebhookDeliveryClient(WebhookConnections.Client(configuration), configuration);
     }
 
+    private async Task WakeTheMakerAsync()
+    {
+        using var patient = new HttpClient();
+        using var _ = await patient.PostAsync($"{_maker.Url}/piu", new StringContent("{}"));
+        _maker.ResetLogEntries();
+    }
+
     private static Task<WebhookDeliveryOutcome> Deliver(WebhookDeliveryClient client, string url) => client.Post(new Uri(url), "{}", "d-1", null, null, CancellationToken.None);
 
     [Theory]
@@ -51,10 +58,11 @@ public sealed class WebhookConnectionsTests : IDisposable
     public async Task WhereTheyAreAllowedItIsDelivered()
     {
         _maker.Given(Request.Create().WithPath("/piu").UsingPost()).RespondWith(Response.Create().WithStatusCode(200));
+        await WakeTheMakerAsync();
 
         var outcome = await Deliver(Build(allowsPrivate: true), $"http://localhost:{_maker.Ports[0]}/piu");
 
-        Assert.True(outcome.Succeeded);
+        Assert.Equal((true, WebhookFailureReason.None), (outcome.Succeeded, outcome.Reason));
         Assert.Single(_maker.LogEntries);
     }
 
