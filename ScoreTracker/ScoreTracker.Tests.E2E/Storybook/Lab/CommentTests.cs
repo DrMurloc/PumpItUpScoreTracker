@@ -116,6 +116,7 @@ public sealed class CommentTests(StorybookFixture storybook) : LabTest(storybook
         var reply = Page.Locator("[data-reply]").First;
         await reply.ClickAsync();
         await Expect(Page.Locator(".piu-comment > .piu-commentrules > .title")).ToBeFocusedAsync();
+        Assert.True(await Page.Locator(".piu-comment > .piu-commentrules").EvaluateAsync<bool>("rules => rules.getBoundingClientRect().left === rules.parentElement.querySelector(':scope > .say').getBoundingClientRect().left"));
         await Page.Locator(".piu-commentrules").GetByText("Cancel").ClickAsync();
         await Expect(reply).ToBeFocusedAsync();
 

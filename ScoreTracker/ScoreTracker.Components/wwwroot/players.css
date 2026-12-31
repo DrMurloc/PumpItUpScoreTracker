@@ -229,7 +229,8 @@ a.piu-playstyle:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .piu-comment .votes{display:inline-flex;align-items:center;gap:.25rem;min-height:2rem;padding:0 .5rem 0 .71875rem;font:600 var(--type-dense)/1 var(--font-display);font-variant-numeric:tabular-nums;color:var(--mix-ink-muted)}
 .piu-comment .votes>.piu-icon{width:1.125rem;height:1.125rem}
 .piu-comment>.stub{margin:0;align-self:center;font-size:var(--type-body);line-height:1.5;color:var(--mix-ink-muted)}
-.piu-comment>:is(.answers,.piu-commentbox){grid-column:2}
+.piu-comment>:is(.answers,.piu-commentbox,.piu-commentrules){grid-column:2}
+.piu-comment>.piu-commentrules{margin-block:.375rem .5rem}
 .piu-comment>.answers{display:grid;grid-template-columns:minmax(0,1fr);gap:.375rem;padding-top:.25rem}
 .piu-comment>.answers>.piu-comment{column-gap:.5rem}
 .piu-comment[data-lit]{animation:piu-lit 1.6s var(--ease)}

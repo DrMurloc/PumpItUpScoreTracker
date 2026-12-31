@@ -67,7 +67,7 @@
     .cd-steps .sc-empty { display: grid; align-items: center; min-height: 2rem; font-size: var(--type-dense); }
     .cd-steps .sc-panel > .piu-notice { margin-bottom: .5rem; }
     .cd-steps .sc-panel > .piu-notice .to { display: block; overflow-wrap: anywhere; }
-    .cd-steps .room { margin-top: .5rem; }
+    .cd-steps .room { max-height: calc(var(--strip) - 3.75rem); margin: .5rem -.25rem 0; padding-inline: .25rem; overflow: auto; overscroll-behavior: contain; }
     .cd-steps .room .piu-commentrules { padding: .75rem; border: 0; }
     .cd-steps .room .piu-commentbox textarea { max-height: 7rem; }
 </style>

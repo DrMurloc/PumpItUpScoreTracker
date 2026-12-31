@@ -4,6 +4,7 @@ using ScoreTracker.Components;
 using ScoreTracker.Components.Theming;
 using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Site;
+using ScoreTracker.Web.Components.ChartDetails;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -130,6 +131,9 @@ public sealed class LabPage : ComponentBase
             "LiveSavesInADialog" or "LiveDropped" => Draw.Live<SavesInADialog>(),
             "LiveTalks" => Draw.Live<Talks>(),
             "LiveFirstWords" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private)),
+            "LiveFirstWordsInDetails" => Draw.Live<Talks>(("Needs", CommentNeeds.Rules | CommentNeeds.Private), ("InChartDetails", true)),
+            "StepsRules" => Draw.All(Draw.Part<StepsStyles>(), Draw.Box("div class=cd-steps", Draw.Box("div class=sc-panel", Draw.All(Draw.Html("""<div class="sc-panel-head"><div class="sc-scope-menu" style="position:absolute"><button type="button">Public</button></div></div>"""),
+                Draw.Box("div class=room", Draw.Part<CommentRules>(("Needs", CommentNeeds.Rules | CommentNeeds.Private))))))),
             "LiveOnwards" => Draw.Live<Onwards>(),
             "ChartBeside" => Draw.Part<ChartBeside>(),
             "LiveWalks" => Draw.Live<Walks>(),

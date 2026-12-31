@@ -63,7 +63,7 @@
   document.addEventListener('focusin', e => { const form = near(e, `${BOX} textarea`)?.form; if (form) form.dataset.open = ''; });
   document.addEventListener('keydown', e => { const box = e.key === 'Enter' && (e.ctrlKey || e.metaKey) && near(e, `${BOX} textarea`); if (box) { e.preventDefault(); $('[data-send]', box.form).click(); } });
 
-  const goOnWriting = rules => { const box = rules.closest('.room')?.querySelector(`${BOX} textarea`); if (box) PIU.goTo(() => !rules.isConnected && box.checkVisibility() && box, () => { if (isLost()) toTheEnd(box); }); };
+  const goOnWriting = rules => { const box = rules.closest('.room')?.querySelector(`${BOX} textarea`); if (box) PIU.goTo(() => !rules.isConnected && box.checkVisibility() && box, () => { if (isLost()) { toTheEnd(box); show(box.form); } }); };
   const goBack = form => { const by = openers.get(form); if (by) PIU.goTo(() => !form.isConnected && by.checkVisibility() && by, () => { if (isLost()) by.focus({ preventScroll: true }); }); };
   addEventListener('submit', e => {
     const form = e.target; if (!form.matches?.(ASKED)) return; e.preventDefault(); const send = $('[type=submit]', form);
