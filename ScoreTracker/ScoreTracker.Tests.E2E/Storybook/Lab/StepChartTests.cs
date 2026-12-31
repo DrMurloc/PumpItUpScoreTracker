@@ -65,6 +65,40 @@ public sealed class StepChartTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-007")]
+    public async Task HiddenBehindAnotherTabItKeepsItsPlaceAlsoOutsideADialog()
+    {
+        await OpenWithStepsAsync();
+        await Page.WaitForFunctionAsync("() => outer.stepChartView?.box.scrollHeight > 2000");
+        await Page.EvaluateAsync("() => { outer.stepChartView.box.scrollTop = 900; }");
+
+        await Page.EvaluateAsync("() => { page.style.display = 'none'; }");
+        await FramesAsync(5);
+        await Page.EvaluateAsync("() => { page.style.display = ''; }");
+        await FramesAsync(5);
+
+        Assert.Equal(900, await Page.EvaluateAsync<double>("() => outer.stepChartView.box.scrollTop"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DETAILS-013")]
+    public async Task ATimeAskedForBeforeTheStepsAreShownIsGoneToOnceTheyAre()
+    {
+        await OpenWithStepsAsync();
+        await OpenDialogAsync("chart");
+        await SayAsync((8, "first"), (31, "middle"));
+        await Page.EvaluateAsync("document.querySelector('.cd-steps').hidden = true");
+        await FramesAsync(5);
+
+        await Page.EvaluateAsync("() => { import('/js/step-chart.js').then(steps => steps.bringTo(inner, 30)); }");
+        await FramesAsync(5);
+        await Page.EvaluateAsync("document.querySelector('.cd-steps').hidden = false");
+
+        await ExpectMiddleAsync(30);
+        await ExpectSaidAsync("middle");
+    }
+
+    [Fact]
     public async Task WhatAMarkerSaysStandsOverTheDialogAndGoesWithIt()
     {
         await OpenWithStepsAsync();

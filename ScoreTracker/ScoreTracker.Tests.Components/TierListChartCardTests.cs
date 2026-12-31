@@ -99,6 +99,26 @@ public sealed class TierListChartCardTests : ComponentTestBase
         Assert.DoesNotContain("jacket-playable", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(UiDensity.Comfortable)]
+    [InlineData(UiDensity.Compact)]
+    [Trait("Verifies", "TIERS-017")]
+    public async Task ItsPictureIsAButtonOfTheBrowsersOwnSoEnterAndSpacePressIt(UiDensity density)
+    {
+        var opened = Guid.Empty;
+        var chart = ProbeChart();
+        var cut = RenderComponent<TierListChartCard>(p => p
+            .Add(x => x.Chart, chart)
+            .Add(x => x.Density, density)
+            .Add(x => x.ShowToDo, false)
+            .Add(x => x.OnOpen, id => opened = id));
+
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(chart.Id, opened);
+        Assert.Empty(cut.FindAll("[role=button]"));
+    }
+
     [Fact]
     public void TheNameComesBeforeTheScoreInTheReadingOrder()
     {

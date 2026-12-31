@@ -363,10 +363,11 @@ see none.
 - **AND** the card wears the To Do border
 
 ### Requirement: TIERS-017 A chart opens its details
-Pressing a chart's jacket, the strip over it or a Compact jacket, or a Table row's jacket or Details button, MUST
-open Chart Details on that chart, on the mix in view and on its World board (see DETAILS-001 and DETAILS-010);
-pressing the player's score MUST open its standing instead (see PEERS-012), and a source's line there MUST open
-Chart Details on that source's board. A score recorded from the dialog MUST show on the page as soon as it is saved.
+Pressing a chart's jacket, the strip over it or a Compact jacket, or a Table row's jacket or Details button, MUST open
+Chart Details on that chart, on the mix in view and on its World board (see DETAILS-001 and DETAILS-010), and a jacket
+MUST be pressed with Enter or Space too; pressing the player's score MUST open its standing instead (see PEERS-012), and
+a source's line there MUST open Chart Details on that source's board. A score recorded from the dialog MUST show on the
+page as soon as it is saved.
 
 #### Scenario: a score recorded from the dialog
 - **GIVEN** PlayerThirteen has no score on Altale D20

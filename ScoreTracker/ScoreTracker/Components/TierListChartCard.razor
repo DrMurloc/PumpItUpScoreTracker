@@ -10,9 +10,9 @@
 @if (Density == UiDensity.Compact)
 {
     <MudTooltip Text="@CompactTooltip" ShowOnFocus="true">
-        <div class="tier-chart-card tier-chart-card-compact @StateClass" role="button" tabindex="0"
-             aria-label="@CompactTooltip"
-             @onclick="() => OnOpen.InvokeAsync(Chart.Id)">
+        <button type="button" class="tier-chart-card tier-chart-card-compact @StateClass"
+                aria-label="@CompactTooltip"
+                @onclick="() => OnOpen.InvokeAsync(Chart.Id)">
             <div class="tier-chart-card-jacket tier-chart-card-compact-jacket"
                  style="background-image:url('@Chart.Song.ImagePath')">
                 <div class="tier-chart-card-bubble">
@@ -47,15 +47,15 @@
                     </div>
                 }
             </div>
-        </div>
+        </button>
     </MudTooltip>
 }
 else
 {
 <div class="tier-chart-card @StateClass" title="@StateTitle">
-    <div class="tier-chart-card-jacket" role="button" tabindex="0"
-         @onclick="() => OnOpen.InvokeAsync(Chart.Id)"
-         style="background-image:url('@Chart.Song.ImagePath')">
+    <button type="button" class="tier-chart-card-jacket"
+            @onclick="() => OnOpen.InvokeAsync(Chart.Id)"
+            style="background-image:url('@Chart.Song.ImagePath')">
         <div class="tier-chart-card-bubble">
             <DifficultyBubble Chart="Chart" Small="true"></DifficultyBubble>
         </div>
@@ -63,7 +63,7 @@ else
         {
             <RiseMark Channel="Chart.Song.Channel"></RiseMark>
         }
-    </div>
+    </button>
     <div class="tier-chart-card-head" @onclick="() => OnOpen.InvokeAsync(Chart.Id)">
     <div class="tier-chart-card-headlines">
         @if (ShowName || (CornerBadge != null && !HasScoreLine))

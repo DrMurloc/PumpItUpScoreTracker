@@ -19,6 +19,7 @@ public sealed class GetSavedChartsHandler : IRequestHandler<GetSavedChartsQuery,
     public async Task<IEnumerable<SavedChartRecord>> Handle(GetSavedChartsQuery request,
         CancellationToken cancellationToken)
     {
+        if (!_currentUser.IsLoggedIn) return [];
         return await _chartLists.GetSavedChartsByUser(_currentUser.User.Id, cancellationToken);
     }
 }

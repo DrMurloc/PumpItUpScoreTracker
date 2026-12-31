@@ -79,9 +79,7 @@ else
         }
         else if (_talk.Consent.NeedsAnything)
         {
-            <CommentRulesCard NeedsTerms="_talk.Consent.NeedsTerms"
-                              NeedsPublicIdentityConsent="_talk.Consent.NeedsPublicIdentityConsent"
-                              OnAccepted="AcceptTerms"></CommentRulesCard>
+            @RulesCard
         }
         else
         {
@@ -115,7 +113,11 @@ else
                         OnCancelReport="() => _reporting = null"
                         OnUntrustedLink="ShowInterstitial" OnAnchorClick="OnAnchorClick" @key="root.Id"></CommentRow>
         }
-        @if (_replyingTo == root.Id)
+        @if (_replyingTo == root.Id && _talk.Consent.NeedsAnything)
+        {
+            @RulesCard
+        }
+        else if (_replyingTo == root.Id)
         {
             <CommentComposer Reply="true" StartOpen="true" Placeholder="@L["Reply…"]"
                              SubmitLabel="@L["Reply"]" AvatarUrl="@AvatarUrl"
@@ -588,7 +590,8 @@ else
     {
         if (!Active) return;
         var handoff = (FocusRequest, InitialAudience, FocusCommentId);
-        if (handoff != _applied)
+        var isHandedOver = handoff != _applied;
+        if (isHandedOver)
         {
             _applied = handoff;
             if (InitialAudience != null) _replyingTo = null;
@@ -596,7 +599,7 @@ else
         }
 
         await _talk.MeetTheReaderAsync(InitialAudience);
-        if (!_talk.IsAskedFor) await Load(_talk.ReadAsync());
+        if (!_talk.IsAskedFor || isHandedOver && FocusCommentId != null) await Load(_talk.ReadAsync());
     }
 
     private async Task Load(Task reading)
@@ -708,6 +711,11 @@ else
     {
         return _confirming is { } pending && pending.Id == commentId ? pending.Action : null;
     }
+
+    private RenderFragment RulesCard =>
+        @<CommentRulesCard NeedsTerms="_talk.Consent.NeedsTerms"
+                           NeedsPublicIdentityConsent="_talk.Consent.NeedsPublicIdentityConsent"
+                           OnAccepted="AcceptTerms"></CommentRulesCard>;
 
     private Task AcceptTerms(bool consentedToPublicIdentity)
     {
