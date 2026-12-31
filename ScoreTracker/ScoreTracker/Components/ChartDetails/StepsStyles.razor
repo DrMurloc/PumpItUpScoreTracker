@@ -82,8 +82,11 @@
         .cd-steps .sc-panel > .sc-body:not(.sc-body-full) { flex: 1; min-width: 0; margin: 0; font-size: var(--type-dense); -webkit-line-clamp: 1; }
         .cd-steps .sc-panel:has(> .sc-body:not(.sc-body-full)) :is(.sc-foot, .sc-meta-head) { display: none; }
         .cd-steps .sc-panel:has(> .sc-empty) { padding-block: 0; }
-        dialog:has(.piu-song > .bars[data-video]) .cd-steps .stepchart-minicol { display: none; }
-        dialog:has(.piu-song > .bars[data-video]) .cd-steps .stepchart-scroll { max-width: 100%; }
-        dialog:has(.piu-song > .bars[data-video]) .cd-steps .stepchart-viewer::before { inset: 0; }
+        .cd-steps .sc-bar .sc-scope-menu { top: auto; bottom: calc(100% + 4px); }
+        .cd-steps .sc-panel:has(.room), .cd-steps .room { max-height: none; }
+        .cd-steps .room .piu-commentbox textarea { height: 2.75rem; min-height: 0; }
+        dialog:not([data-doing=result]):has(.piu-song > .bars[data-video]) .cd-steps .stepchart-minicol { display: none; }
+        dialog:not([data-doing=result]):has(.piu-song > .bars[data-video]) .cd-steps .stepchart-scroll { max-width: 100%; }
+        dialog:not([data-doing=result]):has(.piu-song > .bars[data-video]) .cd-steps .stepchart-viewer::before { inset: 0; }
     }
 </style>

@@ -152,7 +152,7 @@
     }
 
     @@media (max-height: 520px) and (min-width: 560px) {
-        dialog.piu-dialog[data-cd][data-width] { --in: .75rem; --under: 4.875rem; --beside: min(22.5rem, 45vw); --film: min(100vw - var(--beside), (100dvh - var(--under)) * 16 / 9); grid-template: auto minmax(0, 1fr) auto / var(--film) minmax(0, 1fr); width: 100vw; height: calc(100dvh - var(--keys, 0px)); max-height: none; margin: 0; border: 0; border-radius: 0; }
+        dialog.piu-dialog[data-cd][data-width] { --in: .75rem; --under: 4.875rem; --beside: min(22.5rem, 45vw); --film: min(100vw - var(--beside), (100dvh - var(--under)) * 16 / 9); grid-template: auto minmax(0, 1fr) auto / var(--film) minmax(0, 1fr); width: 100vw; height: calc(100dvh - var(--keys, 0px)); max-height: none; margin: 0; border: 0; border-radius: 0; overflow: clip; }
         dialog.piu-dialog[data-cd][data-width]:has(.cd-film[data-kept], .cd-film .halves) { --under: 6.5rem; }
         dialog.piu-dialog[data-cd] > .grab { display: none; }
         dialog.piu-dialog[data-cd] > :is(.head, .body, .foot) { grid-column: 2; min-width: 0; }
@@ -202,10 +202,12 @@
         dialog.piu-dialog[data-cd][data-doing=form] > .foot > [data-saves] { min-width: 10rem; }
         dialog.piu-dialog[data-cd][data-doing=form] > .body { grid-area: 2 / 1 / 3 / 3; }
         .cd-lead > .piu-rec > .ask { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); column-gap: 1.5rem; align-items: start; }
+        .cd-lead > .piu-rec > .ask > .unsaid { grid-column: 2; }
+        .cd-lead > .piu-rec .digits > :is(input, .rest) { font-size: min(3rem, 5.75cqi); }
 
-        dialog.piu-dialog[data-cd][data-asking] > .foot > .ask { flex-wrap: nowrap; }
-        dialog.piu-dialog[data-cd][data-asking] > .foot > .ask > .answers { flex: none; flex-wrap: nowrap; }
-        dialog.piu-dialog[data-cd][data-asking] > .foot > .ask > .answers > .piu-btn { flex: none; min-height: 2.5rem; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot > .ask { flex-wrap: nowrap; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot > .ask > .answers { flex: none; flex-wrap: nowrap; }
+        dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot > .ask > .answers > .piu-btn { flex: none; min-height: 2.5rem; }
         dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .head { visibility: hidden; }
         dialog.piu-dialog[data-cd][data-asking][data-doing=form] > .foot { grid-area: 1 / 1 / 2 / 3; min-width: 0; padding-inline: var(--in); }
 
