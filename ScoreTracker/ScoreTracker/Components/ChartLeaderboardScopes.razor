@@ -169,7 +169,6 @@ else
     private (Guid Chart, MixEnum Mix)? _loadedFor;
     private LeaderboardScope _scope;
     private Name? _community;
-    private IReadOnlySet<string> _rivalTags = new HashSet<string>();
     private IReadOnlyList<BoardRow> _rows = Array.Empty<BoardRow>();
     private IReadOnlyDictionary<Guid, User> _users = new Dictionary<Guid, User>();
     private int? _myPlace;
@@ -241,8 +240,7 @@ else
     {
         _loading = true;
         _answer = await _boards.AskAsync(_scope, _community, Subject, OfficialSupplemented);
-        _rivalTags = _answer.RivalTags ?? _rivalTags;
-        _rows = _boards.Rank(_answer, _rivalTags);
+        _rows = _boards.Rank(_answer, _answer.RivalTags ?? _boards.TagsOfRivals);
         _users = await _boards.PeopleOnAsync(_rows);
         _myPlace = _rows.FirstOrDefault(r => r.IsMe)?.Place;
         _loading = false;

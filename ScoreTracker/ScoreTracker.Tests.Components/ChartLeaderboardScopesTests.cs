@@ -798,6 +798,28 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
+    public void APeerFromTheOfficialBoardWhoIsARivalIsMarkedWithoutAnotherBoardOpenedFirst()
+    {
+        SignedInAs(Guid.NewGuid());
+        _mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new RivalSubject(Guid.NewGuid(), null, "URUSA#9487", "URUSA", null, true, RivalCapabilities.OfficialStandings, When)
+            });
+        _mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { PeerVoice.FromBoard(11, "URUSA#9487") });
+        _mediator.Setup(m => m.Send(It.IsAny<GetOfficialScoresForTagsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OfficialTagScores(When,
+                new[] { new OfficialTagScore("URUSA#9487", ChartId, 3, 995_000) }));
+
+        var dialog = RenderDialog(MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers);
+
+        dialog.WaitForAssertion(() =>
+            Assert.Contains("is-rival", Assert.Single(dialog.FindAll(".weekly-lb-row")).ClassName));
+    }
+
+    [Fact]
     [Trait("Verifies", "CHARTLB-009")]
     public void ABoardPeerWearsTheFaceTheMirrorSwept()
     {
