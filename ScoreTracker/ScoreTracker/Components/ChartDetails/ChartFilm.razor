@@ -31,7 +31,7 @@
 
     private EndedRuns? Runs => Opened.Runs.HasFailed ? EndedRuns.None : Opened.Runs.Value;
 
-    private bool HasALine => Opened.Line.Value != null || Opened.KeepsRoomForTheLine && Opened.MayHaveSteps;
+    private bool HasALine => Opened.Line.Value != null || Opened.KeepsRoomForTheLine && Opened.HasSteps;
 
     private static string LabelOf(Chart chart) => $"{chart.Type.GetShortHand()}{chart.Level}";
 
