@@ -24,8 +24,8 @@ Choosing a chart on the pages in the table MUST open the chart details dialog ov
 address as they were. On a phone it MUST slide in from below the screen and out the same way, and on a wider screen come
 up a little as it fades in, in under half a second; for a reader who asked for less motion it MUST stand there at once.
 The dialog MUST close as LIB-007 says - from its `Close` button, the Escape key, the browser's Back or a press beside
-it, and on a phone by pulling it down - back onto the page as it was left, and MUST ask first when a score or a comment
-would be lost.
+it, and on a phone held upright by pulling it down - back onto the page as it was left, and MUST ask first when a score
+or a comment would be lost.
 
 | Page | |
 |---|---|
@@ -87,6 +87,11 @@ RECORD-015) MUST stand in the score's place until `Done`. The chart's sentence a
 both of them and the song's line for the second; on a phone the video MUST make way for both too, and the tabs for the
 form.
 
+On a phone held on its side, and in any window as low, the dialog MUST fill the screen, with the video and the song's
+line always in sight on the left and everything else beside them. There the form MUST have the whole width, with
+`Cancel`, `Save score` and the question before a score is lost at the top of the screen, and what the save did MUST
+stand to the left of the tabs. Turning the phone MUST NOT stop a video that plays.
+
 | Piece | Shown |
 |---|---|
 | the chart's difficulty and its song's name, which leads to its page (DETAILS-018) | always |
@@ -100,6 +105,11 @@ form.
 - **GIVEN** a visitor has Uh-Heung S22 open in the dialog on its `Scores` tab
 - **WHEN** they switch to `Stats`
 - **THEN** the video, the song's line, their score and the identity line are unchanged
+
+#### Scenario: a phone on its side
+- **GIVEN** a visitor holds their phone on its side, 844 by 340 pixels, with Uh-Heung S22 open in the dialog
+- **WHEN** they scroll down its `Comments`
+- **THEN** the video and the song's line stay where they are
 
 ### Requirement: DETAILS-004 The identity line
 Under the player's score the dialog MUST show one line of the chart's facts, the pieces in the table's order joined by

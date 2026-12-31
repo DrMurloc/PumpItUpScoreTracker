@@ -221,7 +221,9 @@ chart whose sections carry no levels MUST show no chips.
 Beside the strip a map MUST draw the whole chart's arrow density second by second and, when its sections carry levels,
 color each second by its section: the Difficulty Spike red, a section at or above the notable level's yellow, a section
 within 3 levels below it green, and any other uncolored. It MUST outline the part the strip shows, follow the strip as
-it scrolls, and choosing a point on it MUST center the strip there.
+it scrolls, and choosing a point on it MUST center the strip there. In the Chart Details dialog on a phone held on its
+side, the song's line beside the strip MUST take the map's place where the video can be played from it (see
+DETAILS-003).
 
 #### Scenario: jumping down the chart
 - **GIVEN** a visitor is at the top of a chart's step chart
