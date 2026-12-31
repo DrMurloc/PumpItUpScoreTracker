@@ -412,6 +412,50 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
+    public void AChartWithoutStepsOpensOnScoresAndTheNextOneWithThemOnStepsAgain()
+    {
+        RememberedTab(ChartDetailsDialog.DetailsTab.Steps);
+        SetupStepChart();
+        var cut = RenderDialog(SetupChart(null));
+        Assert.Equal("Steps", PickedTab(cut));
+
+        NoStepChart();
+        Show(cut, SetupChart(null));
+        Assert.Equal("Leaderboard", PickedTab(cut));
+
+        SetupStepChart();
+        Show(cut, SetupChart(null));
+        Assert.Equal("Steps", PickedTab(cut));
+    }
+
+    private void RememberedTab(ChartDetailsDialog.DetailsTab tab)
+    {
+        _uiSettings.Setup(s => s.GetSetting("ChartDetails__Tab", It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .ReturnsAsync(tab.ToString());
+    }
+
+    private void NoStepChart()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartStepChartQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ChartStepChartRecord?)null);
+    }
+
+    private static void Show(IRenderedFragment cut, Chart chart)
+    {
+        var dialog = cut.FindComponent<ChartDetailsDialog>();
+        dialog.SetParametersAndRender(p => p.Add(c => c.Visible, false));
+        dialog.SetParametersAndRender(p => p.Add(c => c.Chart, chart).Add(c => c.Visible, true));
+    }
+
+    private static string PickedTab(IRenderedFragment cut)
+    {
+        var picked = Assert.Single(cut.FindAll("[role=tab][aria-selected=true]")).GetAttribute("data-testid")!;
+        Assert.Single(cut.FindAll(".chart-details-panel:not(.chart-details-panel-hidden)"));
+        return picked["cdt-tab-".Length..];
+    }
+
+    [Fact]
     [Trait("Verifies", "STEPS-001")]
     public void NoTimelineMeansNoStepsTab()
     {

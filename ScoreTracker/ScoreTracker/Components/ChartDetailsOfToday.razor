@@ -69,7 +69,7 @@
                 {
                     var t = tab;
                     <button type="button" role="tab" class="@TabClass(t)" data-testid="@($"cdt-tab-{t}")"
-                            aria-selected="@((_tab == t).ToString().ToLowerInvariant())"
+                            aria-selected="@((ShownTab == t).ToString().ToLowerInvariant())"
                             @onclick="() => SelectTab(t)">@TabLabel(t)</button>
                 }
             </div>
@@ -240,6 +240,7 @@
     private ChartStepChartRecord? _stepChart;
     private Chart? _videoPartner;
     private DetailsTab _tab = DetailsTab.Leaderboard;
+    private bool _knowsItsSteps;
     private DetailsTab? _remembered;
     private ChartStepsTab? _stepsTab;
     private Guid? _stripFocus;
@@ -282,19 +283,22 @@
         }
     }
 
+    private DetailsTab ShownTab =>
+        _knowsItsSteps && !AvailableTabs.Contains(_tab) ? DetailsTab.Leaderboard : _tab;
+
     private bool IsLive(DetailsTab tab)
     {
-        return Visible && _tab == tab;
+        return Visible && ShownTab == tab;
     }
 
     private string TabClass(DetailsTab tab)
     {
-        return _tab == tab ? "chart-details-tab chart-details-tab-on" : "chart-details-tab";
+        return ShownTab == tab ? "chart-details-tab chart-details-tab-on" : "chart-details-tab";
     }
 
     private string PanelClass(DetailsTab tab)
     {
-        return _tab == tab ? "chart-details-panel" : "chart-details-panel chart-details-panel-hidden";
+        return ShownTab == tab ? "chart-details-panel" : "chart-details-panel chart-details-panel-hidden";
     }
 
     private string TabLabel(DetailsTab tab)
@@ -357,7 +361,9 @@
     {
         _loadedChartId = chartId;
         _loadedMix = Mix;
+        _knowsItsSteps = false;
         _stepChart = await Mediator.Send(new GetChartStepChartQuery(chartId, Mix));
+        _knowsItsSteps = true;
         _video = (await Mediator.Send(new GetChartVideosQuery(new[] { chartId }))).FirstOrDefault();
         _videoUrl = _video?.VideoUrl.ToString();
         _videoPartner = _video is { Side: not null, PartnerChartId: { } partnerId }
@@ -387,8 +393,6 @@
     {
         if (InitialTab is { } forced) _tab = forced;
         else if (_remembered is { } remembered) _tab = remembered;
-
-        if (!AvailableTabs.Contains(_tab)) _tab = DetailsTab.Leaderboard;
     }
 
     private async Task OpenThreadFromStrip((Guid CommentId, CommentAudience Audience) target)
