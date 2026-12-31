@@ -21,9 +21,11 @@ own specs, as are the chart's video (see VIDEO-004) and recording a score (see R
 
 ### Requirement: DETAILS-001 The pages that open the dialog
 Choosing a chart on the pages in the table MUST open the chart details dialog over the page, leaving the page and its
-address as they were. The dialog MUST close as LIB-007 says - from its `Close` button, the Escape key, the browser's
-Back or a press beside it, and on a phone by pulling it down - back onto the page as it was left, and MUST ask first
-when a score or a comment would be lost.
+address as they were. On a phone it MUST slide in from below the screen and out the same way, and on a wider screen come
+up a little as it fades in, in under half a second; for a reader who asked for less motion it MUST stand there at once.
+The dialog MUST close as LIB-007 says - from its `Close` button, the Escape key, the browser's Back or a press beside
+it, and on a phone by pulling it down - back onto the page as it was left, and MUST ask first when a score or a comment
+would be lost.
 
 | Page | |
 |---|---|

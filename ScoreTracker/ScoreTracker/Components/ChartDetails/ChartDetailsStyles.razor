@@ -4,6 +4,13 @@
     .cd-around:lang(ko) { word-break: keep-all; }
 
     dialog.piu-dialog[data-cd] { --in: 1rem; }
+    dialog.piu-dialog[data-cd] { translate: 0 2rem; }
+    dialog.piu-dialog[data-cd][open] { translate: 0; transition: opacity calc(var(--slow) * .7), translate var(--slow) cubic-bezier(.32, .72, 0, 1); }
+    @@starting-style { dialog.piu-dialog[data-cd][open] { translate: 0 2rem; } }
+    @@media (max-width: 699.98px) {
+        dialog.piu-dialog[data-cd]:not([open]) { translate: 0 100%; }
+        @@starting-style { dialog.piu-dialog[data-cd][open] { translate: 0 100%; } }
+    }
     dialog.piu-dialog[data-cd] > .body > .column { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
     dialog.piu-dialog[data-cd] > .body > .column + .column { margin-top: 0; }
     .cd-lead { container: lead / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .625rem; min-width: 0; padding: 0 var(--in) .375rem; overflow-x: clip; }
