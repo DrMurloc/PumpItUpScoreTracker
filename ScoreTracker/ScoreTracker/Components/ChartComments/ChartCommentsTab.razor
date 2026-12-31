@@ -79,9 +79,7 @@ else
         }
         else if (_talk.Consent.NeedsAnything)
         {
-            <CommentRulesCard NeedsTerms="_talk.Consent.NeedsTerms"
-                              NeedsPublicIdentityConsent="_talk.Consent.NeedsPublicIdentityConsent"
-                              OnAccepted="AcceptTerms"></CommentRulesCard>
+            @RulesCard
         }
         else
         {
@@ -115,7 +113,11 @@ else
                         OnCancelReport="() => _reporting = null"
                         OnUntrustedLink="ShowInterstitial" OnAnchorClick="OnAnchorClick" @key="root.Id"></CommentRow>
         }
-        @if (_replyingTo == root.Id)
+        @if (_replyingTo == root.Id && _talk.Consent.NeedsAnything)
+        {
+            @RulesCard
+        }
+        else if (_replyingTo == root.Id)
         {
             <CommentComposer Reply="true" StartOpen="true" Placeholder="@L["Reply…"]"
                              SubmitLabel="@L["Reply"]" AvatarUrl="@AvatarUrl"
@@ -708,6 +710,11 @@ else
     {
         return _confirming is { } pending && pending.Id == commentId ? pending.Action : null;
     }
+
+    private RenderFragment RulesCard =>
+        @<CommentRulesCard NeedsTerms="_talk.Consent.NeedsTerms"
+                           NeedsPublicIdentityConsent="_talk.Consent.NeedsPublicIdentityConsent"
+                           OnAccepted="AcceptTerms"></CommentRulesCard>;
 
     private Task AcceptTerms(bool consentedToPublicIdentity)
     {

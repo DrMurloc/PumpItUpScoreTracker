@@ -74,6 +74,12 @@ public sealed class CommentSagaTests
         _renderings.Setup(r => r.AnyFor(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
         _translationClient.SetupGet(c => c.IsConfigured).Returns(true);
+        Agreed(new CommentConsent(Now, CommentSaga.TermsVersion, null));
+    }
+
+    private void Agreed(CommentConsent? consent)
+    {
+        _consents.Setup(c => c.GetFor(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(consent);
     }
 
     private CommentSaga Subject()
@@ -620,6 +626,45 @@ public sealed class CommentSagaTests
             CancellationToken.None)).NeedsPublicIdentityConsent);
         Assert.True((await Subject().Handle(new GetCommentConsentQuery(CommentAudience.Public),
             CancellationToken.None)).NeedsPublicIdentityConsent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "COMMENT-010")]
+    [Trait("Verifies", "COMMENT-019")]
+    public async Task WithoutTheRulesAgreedToAPostAndAReplyAreRefusedAndANoteIsNot()
+    {
+        Agreed(null);
+        var root = Comment.Post(ChartId, Guid.NewGuid(), CommentAudience.Public, "hard at the end", Now);
+        _comments.Setup(c => c.GetById(root.Id, It.IsAny<CancellationToken>())).ReturnsAsync(root);
+
+        await RefusedAsync(new PostCommentCommand(ChartId, CommentAudience.Public, "words"));
+        await RefusedAsync(new ReplyToCommentCommand(root.Id, "words"));
+        await Subject().Handle(new PostCommentCommand(ChartId, CommentAudience.Private, "left foot"), CancellationToken.None);
+
+        _comments.Verify(c => c.Save(It.IsAny<Comment>(), It.IsAny<CancellationToken>()), Times.Once);
+        _comments.Verify(c => c.Save(It.Is<Comment>(saved => saved.Audience.IsPrivate), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "COMMENT-011")]
+    [Trait("Verifies", "COMMENT-019")]
+    public async Task APrivatePlayerWhoHasNotConfirmedWhatShowsIsRefusedOnPublicOnly()
+    {
+        _currentUser.SetupGet(c => c.User).Returns(_viewer with { IsPublic = false });
+        Communities(("Murloc Lab", ClubId, false));
+
+        await RefusedAsync(new PostCommentCommand(ChartId, CommentAudience.Public, "words"));
+        await Subject().Handle(new PostCommentCommand(ChartId, CommentAudience.Community(ClubId), "words"), CancellationToken.None);
+
+        _comments.Verify(c => c.Save(It.IsAny<Comment>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private async Task RefusedAsync(object command)
+    {
+        var refusal = await Assert.ThrowsAsync<CommentNotAllowedException>(() => command is ReplyToCommentCommand reply
+            ? Subject().Handle(reply, CancellationToken.None)
+            : Subject().Handle((PostCommentCommand)command, CancellationToken.None));
+        Assert.Equal("Agree to the comment rules first.", refusal.Message);
     }
 
     [Fact]

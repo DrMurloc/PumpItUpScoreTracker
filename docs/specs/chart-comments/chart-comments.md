@@ -142,7 +142,8 @@ A signed-in player who has not agreed to the current comment rules MUST, on `Pub
 to, get the card "DrMurloc's Rules for Comments" in the composer's place when they press the composer or `Reply`, with
 "I've read these, and I'll keep it fun." to tick, `Continue` off until it is ticked, and `Cancel`, which leads back to
 what they pressed. Continuing MUST keep the agreement and put the composer in the card's place, in view and ready to
-type in. The card MUST NOT be asked again until the rules are revised, and MUST NOT be asked on `Notes` (see NOTE-003).
+type in. A post or a reply sent without the agreement MUST be refused (see COMMENT-019). The card MUST NOT be asked
+again until the rules are revised, and MUST NOT be asked on `Notes` (see NOTE-003).
 
 #### Scenario: the first comment
 - **GIVEN** PlayerEleven has never commented
@@ -158,8 +159,9 @@ type in. The card MUST NOT be asked again until the rules are revised, and MUST 
 ### Requirement: COMMENT-011 A private profile confirms what a public comment shows
 A player whose profile is private MUST, on the `Public` chip and until they have confirmed it once, find on the rules
 card (see COMMENT-010) "My profile is private. I understand my username, avatar, and country will be visible on public
-comments." to tick, with `Continue` off until it is ticked. A confirmation MUST be kept for good, even if the profile
-later turns public and private again; a public profile and a community chip MUST NOT ask for it.
+comments." to tick, with `Continue` off until it is ticked. A post or a reply sent there without it MUST be refused (see
+COMMENT-019). A confirmation MUST be kept for good, even if the profile later turns public and private again; a public
+profile and a community chip MUST NOT ask for it.
 
 #### Scenario: a private player who already agreed to the rules
 - **GIVEN** PlayerTwelve's profile is private and they agreed to the rules when they first posted in Step Club
@@ -268,6 +270,7 @@ live connection does (see PAGE-008).
 | the comment was deleted or removed since the thread was read | "That comment is no longer there." |
 | the player has since left the community, or been banned from it | "You are not a member of that community." |
 | the player has since been muted in that community | "You can't comment in this community right now." |
+| the player has yet to agree to the comment rules, or to confirm what a public comment shows (see COMMENT-010, COMMENT-011) | "Agree to the comment rules first." |
 | the account is content-locked | as ACCOUNT-017 says |
 
 #### Scenario: replying to a comment deleted meanwhile

@@ -75,6 +75,7 @@ internal sealed class CommentSaga :
         var author = RequireSignedIn();
         await EnsureMayWriteTo(request.Audience, author, cancellationToken);
         await EnsureMayPostTo(request.Audience, cancellationToken);
+        await EnsureHasAgreedFor(request.Audience, cancellationToken);
 
         var comment = Comment.Post(request.ChartId, author, request.Audience, request.Text, _clock.Now,
             request.AnchorAt);
@@ -98,6 +99,7 @@ internal sealed class CommentSaga :
 
         await EnsureMayWriteTo(root.Audience, author, cancellationToken);
         await EnsureMayPostTo(root.Audience, cancellationToken);
+        await EnsureHasAgreedFor(root.Audience, cancellationToken);
 
         var reply = Comment.Reply(root, author, request.Text, _clock.Now);
         if (!reply.Audience.IsPrivate) reply.StampTranslationQueued(_clock.Now);
@@ -479,4 +481,9 @@ internal sealed class CommentSaga :
         throw new CommentNotAllowedException("You are not a member of that community.");
     }
 
+    private async Task EnsureHasAgreedFor(CommentAudience audience, CancellationToken cancellationToken)
+    {
+        if ((await Handle(new GetCommentConsentQuery(audience), cancellationToken)).NeedsAnything)
+            throw new CommentNotAllowedException("Agree to the comment rules first.");
+    }
 }

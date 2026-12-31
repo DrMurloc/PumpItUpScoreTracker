@@ -473,6 +473,32 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-010")]
+    [Trait("Verifies", "COMMENT-011")]
+    public async Task ReplyAsksForWhatIsOwedFirstAndThenTakesTheWords()
+    {
+        Consent(true, true);
+        Page(Comment("the drill at 2:01"));
+        _mediator.Setup(m => m.Send(It.IsAny<AcceptCommentTermsCommand>(), It.IsAny<CancellationToken>()))
+            .Callback(() => Consent(false, false)).Returns(Task.CompletedTask);
+        var page = Render();
+
+        await page.Find("[data-testid^='reply-']").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(2, page.FindComponents<CommentRulesCard>().Count);
+        Assert.Empty(page.FindAll("[data-testid='cmt-reply-composer']"));
+
+        var asked = page.FindComponents<CommentRulesCard>()[1];
+        foreach (var owed in asked.FindComponents<MudCheckBox<bool>>())
+            await page.InvokeAsync(() => owed.Instance.ValueChanged.InvokeAsync(true));
+        await asked.Find("[data-testid='cmt-rules-continue']").ClickAsync(new MouseEventArgs());
+
+        Assert.Empty(page.FindComponents<CommentRulesCard>());
+        Assert.Single(page.FindAll("[data-testid='cmt-reply-composer']"));
+        _mediator.Verify(m => m.Send(new AcceptCommentTermsCommand(true), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "CLINK-007")]
     public async Task AnUnknownHostIsWarnedAboutBeforeItIsOpened()
     {
