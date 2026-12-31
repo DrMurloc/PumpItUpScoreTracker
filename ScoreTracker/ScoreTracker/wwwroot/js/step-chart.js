@@ -74,7 +74,7 @@ export async function mount(root) {
     root.stepChartView = view;
     view.measureAvail = function () {
         var viewer = ownPart(root, '.stepchart-viewer');
-        if (!viewer || (viewer.clientWidth === 0 && root.closest('dialog'))) return null;
+        if (!viewer || viewer.clientWidth === 0) return null;
         var minicol = ownPart(root, '.stepchart-minicol');
         var w = viewer.clientWidth;
         if (minicol && minicol.offsetWidth > 0)
@@ -1156,14 +1156,14 @@ function pickSecond(view, t) {
     view.host.invokeMethodAsync('OnPick', t);
 }
 
-function selectGroup(view, group, tell) {
+function selectGroup(view, group) {
     view.cur = group.items[0].id;
     view.pinned = true;
     view.aim = null;
     view.transientAt = null;
     centerOn(view, group.t);
     repaintAll(view);
-    if (tell && view.host) view.host.invokeMethodAsync('OnSelect', view.cur);
+    if (view.host) view.host.invokeMethodAsync('OnSelect', view.cur);
 }
 
 function hoverSecond(view, x, y, show) {
@@ -1207,7 +1207,7 @@ function initComments(view) {
     box.addEventListener('click', function (e) {
         var p = boxPoint(view, e);
         var group = hitMark(view, p.x, p.y);
-        if (group) selectGroup(view, group, true);
+        if (group) selectGroup(view, group);
     });
     box.addEventListener('dblclick', function (e) {
         var p = boxPoint(view, e);
@@ -1287,17 +1287,6 @@ export async function selectMark(panelElement, id) {
     view.transientAt = null;
     view.pick = null;
     centerOn(view, group.t);
-    repaintAll(view);
-}
-
-export async function selectSecond(panelElement, t) {
-    var view = await viewFor(panelElement);
-    if (!view) return;
-    var group = view.markGroups.filter(function (g) { return Math.abs(g.t - t) < 0.0005; })[0];
-    if (group) { selectGroup(view, group, false); return; }
-    view.transientAt = t;
-    view.pinned = true;
-    centerOn(view, t);
     repaintAll(view);
 }
 

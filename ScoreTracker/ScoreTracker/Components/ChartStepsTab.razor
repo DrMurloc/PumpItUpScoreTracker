@@ -57,7 +57,7 @@
         if (_pendingSecond is { } second)
         {
             _pendingSecond = null;
-            await _module.InvokeVoidAsync("selectSecond", _root, second);
+            await _module.InvokeVoidAsync("bringTo", _root, second);
         }
     }
 
@@ -69,6 +69,6 @@
             return;
         }
 
-        await _module.InvokeVoidAsync("selectSecond", _root, second);
+        await _module.InvokeVoidAsync("bringTo", _root, second);
     }
 }

@@ -65,6 +65,22 @@ public sealed class StepChartTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-007")]
+    public async Task HiddenBehindAnotherTabItKeepsItsPlaceAlsoOutsideADialog()
+    {
+        await OpenWithStepsAsync();
+        await Page.WaitForFunctionAsync("() => outer.stepChartView?.box.scrollHeight > 2000");
+        await Page.EvaluateAsync("() => { outer.stepChartView.box.scrollTop = 900; }");
+
+        await Page.EvaluateAsync("() => { page.style.display = 'none'; }");
+        await FramesAsync(5);
+        await Page.EvaluateAsync("() => { page.style.display = ''; }");
+        await FramesAsync(5);
+
+        Assert.Equal(900, await Page.EvaluateAsync<double>("() => outer.stepChartView.box.scrollTop"));
+    }
+
+    [Fact]
     public async Task WhatAMarkerSaysStandsOverTheDialogAndGoesWithIt()
     {
         await OpenWithStepsAsync();

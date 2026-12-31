@@ -499,6 +499,21 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-015")]
+    public void EveryHandoverReadsTheThreadAgainSoAJustWrittenCommentIsThere()
+    {
+        var page = RenderComponent<ChartCommentsTab>(p => p.Add(c => c.ChartId, Chart).Add(c => c.Active, true)
+            .Add(c => c.FocusCommentId, Guid.NewGuid()).Add(c => c.InitialAudience, CommentAudience.Public).Add(c => c.FocusRequest, 1));
+        var written = Comment("just now, from the steps");
+        Page(written);
+
+        page.SetParametersAndRender(p => p.Add(c => c.FocusCommentId, written.Id).Add(c => c.FocusRequest, 2));
+
+        Assert.Single(page.FindAll($"#comment-{written.Id}.cmt-focused"));
+        _mediator.Verify(m => m.Send(It.IsAny<GetChartCommentsQuery>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
     [Trait("Verifies", "CLINK-007")]
     public async Task AnUnknownHostIsWarnedAboutBeforeItIsOpened()
     {

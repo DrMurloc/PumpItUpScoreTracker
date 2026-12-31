@@ -590,7 +590,8 @@ else
     {
         if (!Active) return;
         var handoff = (FocusRequest, InitialAudience, FocusCommentId);
-        if (handoff != _applied)
+        var isHandedOver = handoff != _applied;
+        if (isHandedOver)
         {
             _applied = handoff;
             if (InitialAudience != null) _replyingTo = null;
@@ -598,7 +599,7 @@ else
         }
 
         await _talk.MeetTheReaderAsync(InitialAudience);
-        if (!_talk.IsAskedFor) await Load(_talk.ReadAsync());
+        if (!_talk.IsAskedFor || isHandedOver && FocusCommentId != null) await Load(_talk.ReadAsync());
     }
 
     private async Task Load(Task reading)
