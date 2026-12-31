@@ -54,6 +54,6 @@ Cut it into tickets. Each one works, merges alone and fits one builder. Order th
 6. any touch of production;
 7. something that can't hide behind the toggle;
 8. a new project, package or link between verticals the ADR doesn't cover;
-9. other open work in the same files, or too little of the weekly limit left.
+9. other open work in the same files.
 
 Show the tickets as a table, then ask for "send it".
