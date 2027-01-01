@@ -96,7 +96,7 @@ public sealed class ManageTournamentTests : TournamentTestBase
 
         Assert.Equal(new CreateTournamentRoleInviteCommand(Tournament, TournamentRole.Assistant, Clock.Now.AddDays(7)), Sent.Single());
         var link = $"http://localhost/Tournament/Join/{_invites.Single().Token}";
-        Assert.Equal(link, JSInterop.Invocations["copies"].Single().Arguments[0]);
+        Assert.Equal(link, this.Calls("copies").Single().Arguments[0]);
         Assert.Equal(["Link copied"], Said);
         var row = page.Find("#rz-manage .piu-listrow");
         Assert.Equal(("Assistant", link, "Link copied"), (row.QuerySelector(".title")!.TextContent, row.QuerySelector("[data-copy]")!.GetAttribute("data-copy"), row.QuerySelector("[data-copy]")!.GetAttribute("data-said")));

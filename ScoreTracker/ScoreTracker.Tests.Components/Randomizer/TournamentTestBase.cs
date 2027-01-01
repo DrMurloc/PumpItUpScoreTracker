@@ -125,9 +125,9 @@ public abstract class TournamentTestBase : RandomizerTestBase
 
     protected Exception? Refusal { get; set; }
 
-    protected string[] Said => JSInterop.Invocations["PIU.toast"].Select(shown => JsonSerializer.SerializeToElement(shown.Arguments[1]).GetProperty("Words").GetString()!).ToArray();
+    protected string[] Said => this.Calls("PIU.toast").Select(shown => JsonSerializer.SerializeToElement(shown.Arguments[1]).GetProperty("Words").GetString()!).ToArray();
 
-    protected string[] Steps => JSInterop.Invocations.Where(call => call.Identifier is "go" or "leave" or "turn").Select(call => $"{call.Identifier} {((string)call.Arguments[0]!).Replace($"/Tournament/{Tournament}", "").Replace("/Match/", "")}").ToArray();
+    protected string[] Steps => this.Calls().Where(call => call.Identifier is "go" or "leave" or "turn").Select(call => $"{call.Identifier} {((string)call.Arguments[0]!).Replace($"/Tournament/{Tournament}", "").Replace("/Match/", "")}").ToArray();
 
     protected void Holds(TournamentRole? role)
     {
@@ -176,8 +176,8 @@ public abstract class TournamentTestBase : RandomizerTestBase
 
     protected string OpenedAt(IRenderedFragment page)
     {
-        page.WaitForAssertion(() => Assert.NotEmpty(JSInterop.Invocations["open"]));
-        return (string)JSInterop.Invocations["open"].Last().Arguments[2]!;
+        page.WaitForAssertion(() => Assert.NotEmpty(this.Calls("open")));
+        return (string)this.Calls("open").Last().Arguments[2]!;
     }
 
     protected static string At(DrawDto match) => $"/Match/{match.Slug}";
@@ -221,7 +221,7 @@ public abstract class TournamentTestBase : RandomizerTestBase
 
     protected async Task UndoAsync()
     {
-        var shown = JSInterop.Invocations["PIU.toast"][^1];
+        var shown = this.Calls("PIU.toast")[^1];
         var presses = shown.Arguments[0]!.GetType().GetProperty("Value")!.GetValue(shown.Arguments[0])!;
         await Renderer.Dispatcher.InvokeAsync(() => (Task)presses.GetType().GetMethod("PutBack")!.Invoke(presses, [new[] { JsonSerializer.SerializeToElement(shown.Arguments[1]).GetProperty("Act").GetInt32() }])!);
     }

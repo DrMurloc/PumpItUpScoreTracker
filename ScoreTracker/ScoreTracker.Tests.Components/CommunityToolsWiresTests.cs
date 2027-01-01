@@ -82,7 +82,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetMyToolsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<ToolRecord>());
     }
 
-    private MessageOnThePage[] Messages => JSInterop.Messages();
+    private MessageOnThePage[] Messages => MessagesOnThePage.Messages(this);
 
     private string Location => Services.GetRequiredService<NavigationManager>().Uri;
 
@@ -137,7 +137,7 @@ public sealed class CommunityToolsWiresTests : ComponentTestBase
 
     private static IElement ButtonIn(IElement around, string words) => around.QuerySelectorAll("button, a").Single(button => button.TextContent.Trim() == words);
 
-    private Task PressInAMessage(IRenderedFragment page, string does, params int[] acts) => JSInterop.PressInAMessage(page, does, acts);
+    private Task PressInAMessage(IRenderedFragment page, string does, params int[] acts) => MessagesOnThePage.PressInAMessage(this, page, does, acts);
 
     private static string NoteOf(IRenderedFragment page, string tool) => RowOf(page, tool).QuerySelector(".note")?.TextContent.Trim() ?? "";
 

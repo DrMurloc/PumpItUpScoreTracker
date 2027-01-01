@@ -268,7 +268,7 @@ public sealed class DirectoryInsideTests : ToolPageTestBase
         await button.ClickAsync(new MouseEventArgs());
 
         Assert.Equal(new[] { new RequestToolListingCommand(Id) }, _sent);
-        Assert.Equal("It’s in the review queue", Assert.Single(JSInterop.Messages()).Words);
+        Assert.Equal("It’s in the review queue", Assert.Single(this.Messages()).Words);
         Assert.Equal(("Awaiting review", "waiting"), (Text(page, ".tp-chips .piu-tag"), Steps(page)[^1]));
         Assert.Equal("Waiting on a human — give them a nudge", Text(page, ".tp-fact b:not([translate])"));
         Assert.Empty(page.FindAll(".tp-turned"));
@@ -320,7 +320,7 @@ public sealed class DirectoryInsideTests : ToolPageTestBase
 
         await Act(page, Write).ClickAsync(new MouseEventArgs());
 
-        Assert.Equal(("Link your Discord first.", "danger"), (JSInterop.Messages().Single().Words, JSInterop.Messages().Single().Tone));
+        Assert.Equal(("Link your Discord first.", "danger"), (this.Messages().Single().Words, this.Messages().Single().Tone));
         Assert.Equal(("Not listed", null), (Text(page, ".tp-chips .piu-tag"), Act(page, Write).GetAttribute("aria-busy")));
         Mediator.Verify(m => m.Send(It.IsAny<GetToolPageQuery>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
