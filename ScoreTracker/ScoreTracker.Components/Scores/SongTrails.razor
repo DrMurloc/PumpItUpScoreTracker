@@ -5,6 +5,7 @@
 @attribute [Says("The large drawing for a song’s page. The mixes’ names stay in sight while the page scrolls. One chart by itself is a `LevelTrail`.")]
 @attribute [AnswersKey("Tab", "From chart to chart.")]
 @attribute [AnswersKey("Enter", "Opens the chart.")]
+@attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. The mixes’ names stay right under it.")]
 @inject IStringLocalizer L
 
 <section aria-label="@TrailWords.Drawing(L)" @attributes="More" class="piu-songtrails" data-olds="@((_olds.Length > 0).When())" data-few="@((_mains.Length + _besides.Length < FewMixes).When())" style="--places:@Tracks(false);--few-places:@_thinOlds @Tracks(true)">
@@ -181,7 +182,7 @@
         RenderFragment words = @<span class="piu-hide">@TrailWords.OfARow(chart, shown, L)</span>;
         return OnOpen.HasDelegate
             ? @<button type="button" class="hit" @onclick="() => OnOpen.InvokeAsync(chart.Chart)">@words</button>
-            : @<a class="hit" href="/Chart/@chart.Chart.Id">@words</a>;
+            : @<a class="hit" href="@chart.Chart.CanonicalPath()">@words</a>;
     }
 
     private static string? Kind(DrawnBest? best) => best is not { } mine ? null : mine.IsPassed ? "passed" : "broken";

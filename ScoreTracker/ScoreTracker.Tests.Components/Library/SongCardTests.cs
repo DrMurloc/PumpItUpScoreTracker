@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -27,7 +29,7 @@ public sealed class SongCardTests : ComponentTestBase
         Assert.Equal(["passed", null], card.FindAll(".ball").Select(ball => ball.GetAttribute("data-state")));
         Assert.Equal(["S 18 26", "D 24 27 29", "HD 24 26 28"], card.FindAll(".others > span").Select(kind => kind.TextContent));
         Assert.Empty(card.FindAll(".others > em"));
-        Assert.Equal($"/Chart/{SampleTrails.AllOf1948[1].Chart.Id}", card.Find(".ball").GetAttribute("href"));
+        Assert.Equal("/Charts/phoenix-2/1948/s21", card.Find(".ball").GetAttribute("href"));
     }
 
     [Fact]
@@ -40,6 +42,17 @@ public sealed class SongCardTests : ComponentTestBase
         Assert.Equal("Not on Phoenix 2:", card.Find(".others > em").TextContent);
         Assert.Equal(["HD 24 26 28"], card.FindAll(".others > span").Select(kind => kind.TextContent));
         Assert.Equal(["Phoenix, 2023", "on Phoenix 2"], card.FindAll(".life > p > *").Select(words => words.TextContent));
+    }
+
+    [Fact]
+    public async Task APressOnOneOfItsChartsHandsThePageThatChart()
+    {
+        Chart? opened = null;
+        var songs = RenderComponent<SongList>(p => p.Add(l => l.Items, [Asked]).Add(l => l.WithSongs, SampleSongItems.MixesWithSongs).Add(l => l.OnOpen, EventCallback.Factory.Create<Chart>(this, chart => opened = chart)));
+
+        await songs.FindAll("button.ball")[1].ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(Asked.Charts[1].Chart, opened);
     }
 
     [Theory]
@@ -121,6 +134,15 @@ public sealed class SongCardTests : ComponentTestBase
         }
 
         Assert.Equal((6, 6, 6), (In(UiDensity.Comfortable).FindAll(".piu-songcard").Count, In(UiDensity.Compact).FindAll(".piu-songtile").Count, In(UiDensity.Table).FindAll(".piu-songrow").Count));
+    }
+
+    [Fact]
+    public void TheTableCountsEveryChartOfASongUntilSomethingIsAskedAndThenWhatFits()
+    {
+        string Count(SongItem item) => RenderComponent<SongCard>(p => p.Add(c => c.Item, item).Add(c => c.WithSongs, SampleSongItems.MixesWithSongs).Add(c => c.Density, UiDensity.Table)).FindAll(".n")[^1].TextContent;
+
+        Assert.Equal("Charts 10", Count(SampleSongItems.Of(SampleTrails.AllOf1948, Phoenix2, 2023)));
+        Assert.Equal("Charts 2", Count(Asked));
     }
 
     [Fact]

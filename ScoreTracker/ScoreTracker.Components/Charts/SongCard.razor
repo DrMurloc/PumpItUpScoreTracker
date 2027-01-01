@@ -28,7 +28,7 @@ else if (Density == UiDensity.Table)
         <span class="life">@MixStrip.Drawn(Item, WithSongs, L)<small>@WhatBecameOfIt</small></span>
         <span class="n"><span class="piu-hide">@L["BPM"]</span>@(" ")@(Credits.Speed(Item.Song.Bpm, L) ?? Figure.Dash)</span>
         <span class="n"><span class="piu-hide">@L["Length"]</span>@(" ")@(Item.Song.Duration > TimeSpan.Zero ? Item.Song.Duration.ToString(@"m\:ss") : Figure.Dash)</span>
-        <span class="n"><span class="piu-hide">@L["Charts"]</span>@(" ")@Item.Charts.Count.ToString("N0")</span>
+        <span class="n"><span class="piu-hide">@L["Charts"]</span>@(" ")@HowMany.ToString("N0")</span>
     </div>
 }
 else
@@ -41,7 +41,14 @@ else
             <div class="balls">
                 @foreach (var chart in Charts.Take(Most))
                 {
-                    <a @key="chart.Chart.Id" class="ball" href="/Chart/@chart.Chart.Id" data-chart="@chart.Chart.Id" data-state="@chart.News().FirstOrDefault().Slug()"><span class="piu-hide">@Item.Song.Name@ChartWords.After(chart, chart.News().FirstOrDefault(), false, L)</span>@Ball(chart)</a>
+                    @if (OnOpen.HasDelegate)
+                    {
+                        <button @key="chart.Chart.Id" type="button" class="ball" data-chart="@chart.Chart.Id" data-state="@chart.News().FirstOrDefault().Slug()" @onclick="() => OnOpen.InvokeAsync(chart.Chart)">@Named(chart)</button>
+                    }
+                    else
+                    {
+                        <a @key="chart.Chart.Id" class="ball" href="@chart.Chart.CanonicalPath()" data-chart="@chart.Chart.Id" data-state="@chart.News().FirstOrDefault().Slug()">@Named(chart)</a>
+                    }
                 }
                 @if (Charts.Count > Most)
                 {
@@ -86,6 +93,10 @@ else
     [Says("Its artist with links to their pages, in place of the name as it’s credited.")]
     public RenderFragment? By { get; set; }
 
+    [Parameter]
+    [Says("One of its charts was pressed. Without it, `ChartDetails` opens over the page.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
@@ -100,6 +111,8 @@ else
         SongType.Remix => L["Remix"].Value,
         _ => null
     };
+
+    private int HowMany => Item.Charts.Count + (Item.Lit == null ? Item.Others.Count : 0);
 
     private string WhatBecameOfIt => SongWords.WhatBecameOfIt(Item, Debut, L);
 
@@ -119,6 +132,8 @@ else
     }
 
     private RenderFragment Who => @<span class="who"><a class="name" href="@Item.Href" translate="no">@Item.Song.Name</a><span class="by">@if (By != null) {@By} else if (Credits.Known(Item.Song.Artist) is { } artist) {<span translate="no">@artist</span>} else {@SongWords.NoArtist(L)}</span></span>;
+
+    private RenderFragment Named(ChartItem chart) => @<text><span class="piu-hide">@Item.Song.Name@ChartWords.After(chart, chart.News().FirstOrDefault(), false, L)</span>@Ball(chart)</text>;
 
     private static RenderFragment Ball(ChartItem chart) => ChartBubble.Of(chart.Chart, chart.Mix, false, false, null, null, true);
 

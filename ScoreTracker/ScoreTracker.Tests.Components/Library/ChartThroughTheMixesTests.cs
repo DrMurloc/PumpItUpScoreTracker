@@ -82,6 +82,18 @@ public sealed class ChartThroughTheMixesTests : ComponentTestBase
     }
 
     [Fact]
+    public void WithItsCreditsACardKeepsItsBadgesAtTheFootBesideItsButtonsAndACardOfADrawHasThemAbove()
+    {
+        IRenderedComponent<ChartCard> WithButtons(bool credits) => RenderComponent<ChartCard>(p => p.Add(c => c.Item, Slam with { Trail = null, Debut = Extra, ShowCredits = credits, Skills = [new("Runs", SkillKind.StaminaAndRuns)] })
+            .Add(c => c.OnToDo, EventCallback.Factory.Create<bool>(this, _ => { })).Add(c => c.Actions, "<button class=\"record\"></button>"));
+
+        Assert.Equal(["start skills", "record", "piu-iconbtn piu-todo"], WithButtons(true).FindAll(".foot > *").Select(part => part.ClassName));
+        Assert.Empty(WithButtons(true).FindAll(".more"));
+        Assert.Equal(["record", "piu-iconbtn piu-todo"], WithButtons(false).FindAll(".foot > *").Select(part => part.ClassName));
+        Assert.Single(WithButtons(false).FindAll(".more > .skills"));
+    }
+
+    [Fact]
     public void AChartWithoutAScoreHereSaysYourNewestFromAnotherMixAndNamesTheMixItIsReadOn()
     {
         var (card, row) = (Card(Extravaganza), Row(Extravaganza));

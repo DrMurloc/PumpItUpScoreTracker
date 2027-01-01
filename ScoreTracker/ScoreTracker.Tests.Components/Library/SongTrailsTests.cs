@@ -63,7 +63,7 @@ public sealed class SongTrailsTests : ComponentTestBase
         await song.FindAll(".chart > .hit")[5].ClickAsync(new MouseEventArgs());
 
         Assert.Equal(SampleTrails.Passacaglia[5].Chart, opened);
-        Assert.Equal($"/Chart/{SampleTrails.Passacaglia[0].Chart.Id}", link.GetAttribute("href"));
+        Assert.Equal("/Charts/phoenix-2/passacaglia/s4", link.GetAttribute("href"));
         Assert.All(song.FindAll(".chart"), row => Assert.Single(row.QuerySelectorAll("a, button")));
     }
 

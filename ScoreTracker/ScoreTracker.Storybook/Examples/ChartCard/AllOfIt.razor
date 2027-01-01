@@ -1,0 +1,21 @@
+@inherits MyCharts
+<div class="piu-charts">
+    @foreach (var item in Cards)
+    {
+        <ChartCard Item="item" OnToDo="@Save(item.Chart.Song.Name)">
+            <Actions><IconButton Icon="IconName.Add" Label="Record a score" Size="Size.Small" ShowsName="false" /></Actions>
+        </ChartCard>
+    }
+</div>
+
+@code {
+    private static IEnumerable<ChartItem> Cards =>
+    [
+        From(SampleTrails.SlamS18, MixEnum.Extra, [new("Runs", SkillKind.StaminaAndRuns), new("Fast", SkillKind.None)]),
+        From(SampleTrails.NeoCatharsis, MixEnum.Phoenix, [new("Brackets", SkillKind.Brackets), new("Bracket Twists", SkillKind.Brackets), new("Bursty", SkillKind.None)]),
+        From(SampleTrails.NewOne, MixEnum.Phoenix2, [new("Twists", SkillKind.Twists)]),
+        From(SampleTrails.StormS2, MixEnum.Zero, [])
+    ];
+
+    private static ChartItem From(ChartTrail trail, MixEnum debut, IReadOnlyList<Skill> skills) => trail.In(MixEnum.Phoenix2) with { Trail = null, Debut = debut, Skills = skills };
+}
