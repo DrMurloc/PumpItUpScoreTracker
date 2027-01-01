@@ -34,15 +34,4 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
 
         Assert.Equal((HttpStatusCode.MovedPermanently, now), (answer.StatusCode, answer.Headers.Location?.OriginalString));
     }
-
-    [Fact]
-    [Trait("Verifies", "CHLIST-008")]
-    public async Task TheStepArtistsPageLeadsToTheChartListForNow()
-    {
-        using var visitor = fixture.NewVisitor();
-
-        using var answer = await visitor.GetAsync("/stepartists?Page=2");
-
-        Assert.Equal((HttpStatusCode.Redirect, "/Charts"), (answer.StatusCode, answer.Headers.Location?.OriginalString));
-    }
 }

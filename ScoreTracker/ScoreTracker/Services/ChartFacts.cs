@@ -8,13 +8,17 @@ public static class ChartFacts
 {
     public static IReadOnlyList<string> Of(Chart chart, IStringLocalizer L)
     {
-        var pieces = new List<string> { L[SongTypeText.Name(chart.Song.Type)].Value };
-        if (chart.Song.Channel is { } channel) pieces.Add(L[channel.GetLabelKey()].Value);
-        pieces.Add(L["song by {0}", chart.Song.Artist].Value);
-        if (chart.StepArtist != null && chart.StepArtist.ToString() != "Unknown")
-            pieces.Add(L["steps by {0}", chart.StepArtist].Value);
-        if (chart.Song.Bpm is { } bpm) pieces.Add(L["{0} BPM", BpmText.Of(bpm)].Value);
-        if (chart.NoteCount is > 0) pieces.Add(L["{0} notes", chart.NoteCount.Value.ToString("N0")].Value);
+        return Of(chart, L, words => words, sentence => string.Format(sentence, chart.Song.Artist), sentence => string.Format(sentence, chart.StepArtist));
+    }
+
+    public static IReadOnlyList<T> Of<T>(Chart chart, IStringLocalizer L, Func<string, T> plain, Func<string, T> byWhom, Func<string, T> whoseSteps)
+    {
+        var pieces = new List<T> { plain(L[SongTypeText.Name(chart.Song.Type)]) };
+        if (chart.Song.Channel is { } channel) pieces.Add(plain(L[channel.GetLabelKey()]));
+        pieces.Add(byWhom(L["song by {0}"]));
+        if (chart.StepArtist != null && chart.StepArtist.ToString() != "Unknown") pieces.Add(whoseSteps(L["steps by {0}"]));
+        if (chart.Song.Bpm is { } bpm) pieces.Add(plain(L["{0} BPM", BpmText.Of(bpm)]));
+        if (chart.NoteCount is > 0) pieces.Add(plain(L["{0} notes", chart.NoteCount.Value.ToString("N0")]));
         return pieces;
     }
 }

@@ -42,14 +42,23 @@ public sealed class ListedCharts(IStringLocalizer<App> L, ShownList list, ListNo
         return result.Badges.Select(badge => new Skill(L[badge.DisplayName], IdentityChips.KindOf(badge.Category))).ToArray();
     }
 
+    public static ChartItem ItemOf(Chart chart, IReadOnlyList<ChartOnAMix> life, MixEnum inView, bool isOfSeveral, PlayersCharts? theirs)
+    {
+        return new ChartItem(chart, chart.Mix)
+        {
+            Debut = isOfSeveral ? null : chart.OriginalMix, Trail = isOfSeveral ? TrailOf(life) : null, SongHref = chart.Song.PagePath(),
+            NamesItsMix = isOfSeveral && chart.Mix != inView, ShowScore = theirs != null, Score = ScoreOf(life.FirstOrDefault(on => on.Mix == chart.Mix)?.My),
+            Yours = theirs?.StatesOf(chart.Id) ?? []
+        };
+    }
+
     private ChartItem ItemOf(ChartSearchResult result, UiDensity look)
     {
         var (chart, note) = (result.Chart, notes.Of(list.Asked.Sort, result));
         var isByBpm = list.Asked.Sort == ChartSearchSort.Bpm && look == UiDensity.Comfortable;
-        return new ChartItem(chart, chart.Mix)
+        return ItemOf(chart, result.Life, list.Mix, list.IsOfSeveral, list.Reader == null ? null : list.Theirs) with
         {
-            Debut = list.IsOfSeveral ? null : chart.OriginalMix, Trail = list.IsOfSeveral ? TrailOf(result.Life) : null, SongHref = chart.Song.PagePath(),
-            NamesItsMix = list.NamesTheMixOf(chart), ShowScore = list.Reader != null, Score = ScoreOf(result.My), Yours = list.StatesOf(chart.Id),
+            Score = ScoreOf(result.My),
             Skills = look == UiDensity.Comfortable && !list.IsOfSeveral ? SkillsOf(result, L) : [], ShowCredits = look != UiDensity.Compact, IsSortedByBpm = isByBpm,
             Note = isByBpm ? null : note
         };

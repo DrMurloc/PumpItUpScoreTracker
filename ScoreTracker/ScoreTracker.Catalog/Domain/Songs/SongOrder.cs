@@ -17,8 +17,13 @@ internal static class SongOrder
         return charts.OrderBy(each => Array.IndexOf(Types, chartOf(each).Type)).ThenBy(each => (int)chartOf(each).Level);
     }
 
+    public static Chart ReadOn(this ChartLineage chart, IReadOnlyList<MixEnum> mixesInReadingOrder)
+    {
+        return mixesInReadingOrder.Select(chart.In).OfType<Chart>().FirstOrDefault() ?? chart.On.InReadingOrder(on => on.Mix).First();
+    }
+
     public static Chart ReadOn(this ChartLineage chart, MixEnum mix)
     {
-        return chart.In(mix) ?? chart.On.InReadingOrder(on => on.Mix).First();
+        return chart.ReadOn([mix]);
     }
 }

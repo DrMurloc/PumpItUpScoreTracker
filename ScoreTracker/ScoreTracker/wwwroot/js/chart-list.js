@@ -1,6 +1,6 @@
 const FIRST = '[data-cl-first]', LIVE = '[data-cl-live]', CHART = '.piu-songcard .ball, .piu-chart .name, .piu-tile, .piu-chartrow .name, .cl-table th > a', CONTROLS = 'button, input', CAN_HAVE_THE_FOCUS = 'a[href], button, input', FIELD = 'input[type=search]', BAR = '.piu-mixbar';
 const A_WORD = 4000, NEAR_THE_TOP = 160, TOPS = 'chart-list-tops', A_YEAR = 31536000, SOON = 300;
-const first = document.querySelector(FIRST), here = () => location.pathname + location.search, calmly = top => scrollTo({ top, behavior: 'instant' });
+const first = document.querySelector(FIRST), here = () => location.pathname + location.search, isHere = address => address.replace(/\?$/, '') === here(), calmly = top => scrollTo({ top, behavior: 'instant' });
 
 const tops = (() => { try { return JSON.parse(sessionStorage.getItem(TOPS)) ?? {}; } catch { return {}; } })();
 const step = () => history.state?.chartList ?? '', anew = () => ({ chartList: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` });
@@ -11,10 +11,13 @@ if (!step()) history.replaceState({ ...history.state, ...anew() }, '');
 addEventListener('pointerdown', e => { if (e.target.closest?.(`${BAR} .strip`)) window.pageDock?.hold(true); });
 for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => window.pageDock?.hold(false));
 
+const showTheListOneIsOn = page => { const on = page.querySelector('.cl-tabs > [aria-current]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 16; };
+if (first) showTheListOneIsOn(first);
+
 let typed = 0, isLeft = false;
 const isUnderADialog = () => history.state?.piuDialog !== undefined && document.querySelector('dialog:modal') !== null;
 function write(address, isTyped) {
-  const goesOn = isTyped && !history.state?.piuDialog && Date.now() - typed < A_WORD; typed = isTyped ? Date.now() : 0; if (address === here()) return;
+  const goesOn = isTyped && !history.state?.piuDialog && Date.now() - typed < A_WORD; typed = isTyped ? Date.now() : 0; if (isHere(address)) return;
   if (goesOn) { history.replaceState(history.state, '', address); return; }
   const isBelow = isUnderADialog(); if (!isLeft) leave();
   history.scrollRestoration = 'manual'; history[history.state?.piuDialog ? 'replaceState' : 'pushState'](anew(), '', address);
@@ -30,7 +33,7 @@ first?.addEventListener('mixeslooked', e => { given.look = e.detail.to; });
 first?.addEventListener('input', e => { if (e.target.matches(FIELD)) given.words = e.target.value; });
 function takeOver(live) {
   const down = scrollY, was = document.activeElement, by = live.querySelectorAll(CAN_HAVE_THE_FOCUS)[placeIn(first, CAN_HAVE_THE_FOCUS, was)], field = live.querySelector(FIELD), marked = by && by === field ? [was.selectionStart, was.selectionEnd] : null;
-  first.remove(); if (scrollY !== down) calmly(down);
+  first.remove(); showTheListOneIsOn(live); if (scrollY !== down) calmly(down);
   if (given.words !== null) { field.value = given.words; field.dispatchEvent(new Event('input', { bubbles: true })); }
   if (by) { by.focus({ preventScroll: true }); if (marked) by.setSelectionRange(...marked); }
   if (given.press >= 0) live.querySelectorAll(CONTROLS)[given.press].click();
@@ -40,7 +43,7 @@ if (first) PIU.arrives(LIVE, live => { if (first.isConnected) takeOver(live); })
 
 export function start(live, server) {
   let waiting = 0;
-  const correct = () => { const { address } = live.dataset; if (!waiting && !history.state?.piuDialog && address !== here()) history.replaceState(history.state, '', address); };
+  const correct = () => { const { address } = live.dataset; if (!waiting && !history.state?.piuDialog && !isHere(address)) history.replaceState(history.state, '', address); };
   const ask = (what, ...given) => { waiting++; return server.invokeMethodAsync(what, ...given).finally(() => { waiting--; }).then(correct); };
 
   const wrote = () => write(live.dataset.address, live.dataset.writes.endsWith('typed'));
@@ -61,7 +64,7 @@ export function start(live, server) {
     const link = e.target.closest('a[href]'); if (!link || !PIU.isPlain(e) || link.closest('[data-offline], dialog')) return;
     if (link.matches(CHART)) { e.preventDefault(); const chart = link.closest('[data-chart]') ?? link.querySelector('[data-chart]'); server.invokeMethodAsync('Open', chart.dataset.chart, +live.dataset.list).then(isOpen => { if (!isOpen) location.assign(link.href); }); return; }
     const to = new URL(link.href); if (to.pathname !== new URL(live.dataset.address, location.href).pathname) return;
-    e.preventDefault(); const address = to.pathname + to.search; if (address === here()) { calmly(0); return; } write(address); ask('GoTo', address);
+    e.preventDefault(); const address = to.pathname + (to.search || (link.href.endsWith('?') ? '?' : '')); if (isHere(address)) { calmly(0); return; } write(address); ask('GoTo', address);
   });
 
 }

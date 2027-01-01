@@ -63,6 +63,6 @@ public sealed class MixController : Controller
     {
         if (address?.Split('?', 2) is not [var path, var query]) return address;
         var keys = QueryHelpers.ParseQuery(query);
-        return MixesLookedAt.Count(keys.Remove) > 0 ? QueryHelpers.AddQueryString(path, keys) : address;
+        return MixesLookedAt.Count(keys.Remove) > 0 ? ChartListAddress.PastAnOldRedirect(QueryHelpers.AddQueryString(path, keys)) : address;
     }
 }

@@ -63,9 +63,9 @@ public sealed class SongListPageTests : ComponentTestBase
 
     private static Chart OnPhoenix2(string song, ChartType type, int level) => AChart(ASong(song, "Novasonic"), type, Phoenix2, null, On(Phoenix2, level)).Chart;
 
-    private static SongListPage TwoSongs(GetSongListQuery asked) => new([new SongInAList(OfSlam[0].Song, [XX, Phoenix2], OfSlam[..2], OfSlam[2..]), new SongInAList(ASong("Bee", "BanYa"), [Prex3], [OnPhoenix2("Bee", ChartType.Single, 20)], [])], 2, 1, Known)
+    private static SongListPage TwoSongs(GetSongListQuery asked) => new([new SongInAList(OfSlam[0].Song, [XX, Phoenix2], OfSlam[..2], OfSlam[2..]) { Credit = By("Novasonic") }, new SongInAList(ASong("Bee", "BanYa"), [Prex3], [OnPhoenix2("Bee", ChartType.Single, 20)], [])], 2, 1, Known)
     {
-        Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "", EachList = new Dictionary<Listed, int> { [Listed.Charts] = 1_274, [Listed.Songs] = 2 }
+        Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "", EachList = new Dictionary<Listed, int> { [Listed.Charts] = 1_274, [Listed.Songs] = 2, [Listed.SongArtists] = 31, [Listed.StepArtists] = 9 }
     };
 
     private static SongListPage None(GetSongListQuery asked) => new([], 0, 1, Known) { Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "" };
@@ -101,6 +101,8 @@ public sealed class SongListPageTests : ComponentTestBase
         Assert.Equal([("Slam", "/Songs/slam"), ("Bee", "/Songs/bee")], page.FindAll(".piu-songcard .name").Select(name => (Read(name), name.GetAttribute("href")!)));
         Assert.Equal(["/Charts/phoenix-2/slam/s18", "/Charts/phoenix-2/slam/d22"], page.FindAll(".piu-songcard")[0].QuerySelectorAll(".ball").Select(ball => ball.GetAttribute("href")));
         Assert.Equal(["passed", null], page.FindAll(".piu-songcard")[0].QuerySelectorAll(".ball").Select(ball => ball.GetAttribute("data-state")));
+        Assert.Equal(["Novasonic", "Artist unknown"], page.FindAll(".piu-songcard .by").Select(Read));
+        Assert.Equal("/Artists/novasonic", page.Find(".piu-songcard .by a").GetAttribute("href"));
         Assert.Contains("XX, 2019", Read(page.FindAll(".piu-songcard .life")[0]));
         Assert.Contains("2 songs with", Read(page.Find(".cl-search")));
         Assert.Empty(page.FindAll(".piu-quick, .cl-csv"));
@@ -117,10 +119,10 @@ public sealed class SongListPageTests : ComponentTestBase
         var page = First("?Mixes=All&You=1&Text=slam&Filter=level > S10&Sort=First mix&Page=2");
 
         var tabs = page.FindAll(".cl-tabs > a");
-        Assert.Equal(["Charts1,274", "Songs"], tabs.Select(Read));
-        Assert.Equal(["/Charts?Mixes=All&Text=slam&Filter=level > S10&You=1", "/Songs?Mixes=All&Text=slam&Filter=level > S10&You=1&Sort=First mix"], tabs.Select(tab => Decoded(tab.GetAttribute("href"))));
-        Assert.Equal([null, "page"], tabs.Select(tab => tab.GetAttribute("aria-current")));
-        Assert.Equal([("Charts1,274", "false"), ("Songs2", "true")], page.FindAll(".cl-others > a").Select(list => (Read(list), list.GetAttribute("aria-checked")!)));
+        Assert.Equal(["Charts1,274", "Songs", "Song Artists31", "Step Artists9"], tabs.Select(Read));
+        Assert.Equal(["/Charts?Mixes=All&Text=slam&Filter=level > S10&You=1", "/Songs?Mixes=All&Text=slam&Filter=level > S10&You=1&Sort=First mix", "/Artists?Mixes=All&Text=slam&Filter=level > S10&You=1", "/StepArtists?Mixes=All&Text=slam&Filter=level > S10&You=1"], tabs.Select(tab => Decoded(tab.GetAttribute("href"))));
+        Assert.Equal([null, "page", null, null], tabs.Select(tab => tab.GetAttribute("aria-current")));
+        Assert.Equal([("Charts1,274", "false"), ("Songs2", "true"), ("Song Artists31", "false"), ("Step Artists9", "false")], page.FindAll(".cl-others > a").Select(list => (Read(list), list.GetAttribute("aria-checked")!)));
         Assert.Equal((Listed.Songs, "slam", "level > S10"), (_counted.Single().Of, _counted.Single().Text, _counted.Single().Filter));
         Assert.Contains("31 songs", page.Markup);
     }
@@ -219,7 +221,7 @@ public sealed class SongListPageTests : ComponentTestBase
     [InlineData("?Mixes=xx,prime&Filter=level = S29", "No song on these mixes fits")]
     public void WhereNothingFitsItSaysThatNoSongDoesAndNamesThoseOfOtherMixes(string query, string says)
     {
-        _answers = asked => asked.Mixes.Count > 2 && !query.Contains("All") ? new SongListPage([new SongInAList(ASong("Adios", "Everglow"), [Prime2, XX], [AChart(ASong("Adios", "Everglow"), ChartType.Single, XX, null, On(XX, 10)).Chart], [])], 1, 1, Known) : None(asked);
+        _answers = asked => asked.Mixes.Count > 2 && !query.Contains("All") ? new([new SongInAList(ASong("Adios", "Everglow"), [Prime2, XX], [AChart(ASong("Adios", "Everglow"), ChartType.Single, XX, null, On(XX, 10)).Chart], [])], 1, 1, Known) : None(asked);
 
         var page = Live(query);
 

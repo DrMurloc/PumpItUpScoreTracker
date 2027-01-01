@@ -72,14 +72,25 @@ internal sealed class PqlFactReader
             .Union(charts.SelectMany(chart => chart.Skills)).ToArray(), PqlHistory.Of(catalog));
     }
 
-    public async Task<PqlPlayer> GetPlayer(PqlMixes mixes, Guid userId, IReadOnlyCollection<PqlField> asked,
+    public Task<PqlPlayer> GetPlayer(PqlMixes mixes, Guid userId, IReadOnlyCollection<PqlField> asked,
+        CancellationToken cancellationToken)
+    {
+        return GetPlayer(mixes.Each, userId, asked, cancellationToken);
+    }
+
+    public Task<PqlPlayer> GetPlayersRecord(IReadOnlyCollection<MixEnum> mixes, Guid userId, CancellationToken cancellationToken)
+    {
+        return GetPlayer(mixes, userId, [PqlFields.SavedIn, PqlFields.CountsIn, PqlFields.Passed, PqlFields.PassedOn], cancellationToken);
+    }
+
+    private async Task<PqlPlayer> GetPlayer(IReadOnlyCollection<MixEnum> mixes, Guid userId, IReadOnlyCollection<PqlField> asked,
         CancellationToken cancellationToken)
     {
         var player = PqlPlayer.Nobody;
         var asksElsewhere = asked.Contains(PqlFields.PassedOn);
         if (asksElsewhere || asked.Any(field => field.AsksAboutTheBest))
         {
-            var bests = await _facts.GetBests(asksElsewhere ? Enum.GetValues<MixEnum>() : mixes.Each, userId,
+            var bests = await _facts.GetBests(asksElsewhere ? Enum.GetValues<MixEnum>() : mixes, userId,
                 cancellationToken);
             player = player with { Bests = Dated(bests), PassedOn = asksElsewhere ? PassedOn(bests) : player.PassedOn };
         }
@@ -87,7 +98,7 @@ internal sealed class PqlFactReader
         if (asked.Contains(PqlFields.CountsIn))
         {
             var pools = new Dictionary<MixEnum, IReadOnlySet<Guid>>();
-            foreach (var mix in mixes.Each.Where(mix => player.Bests.GetValueOrDefault(mix) is not { Count: 0 }))
+            foreach (var mix in mixes.Where(mix => player.Bests.GetValueOrDefault(mix) is not { Count: 0 }))
                 pools[mix] = await _pools.GetChartsInPool(mix, userId, cancellationToken);
             player = player with { Pumbility = pools };
         }

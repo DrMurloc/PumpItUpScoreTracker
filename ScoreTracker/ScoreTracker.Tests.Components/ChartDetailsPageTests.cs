@@ -110,6 +110,26 @@ public sealed class ChartDetailsPageTests : ComponentTestBase
         Mediator.Verify(m => m.Send(It.IsAny<GetSongOfAChartQuery>(), It.IsAny<CancellationToken>()), state == FeatureState.Live ? Times.Once : Times.Never);
     }
 
+    [Theory]
+    [Trait("Verifies", "ARTIST-008")]
+    [Trait("Verifies", "CPAGE-009")]
+    [Trait("Verifies", "TOGGLE-003")]
+    [InlineData(FeatureState.Live, "/Artists/max /StepArtists/exc")]
+    [InlineData(FeatureState.SemiDark, "")]
+    public void EachPersonInItsCreditsLeadsToTheirPageWhereTheyHaveOne(FeatureState state, string leadTo)
+    {
+        Toggles.Set(FeatureToggle.EveryMix, state);
+        Mediator.Setup(m => m.Send(It.IsAny<GetSongOfAChartQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new SongOfAChart(PopTheTrack, 9)
+        {
+            Credit = [new CreditPiece("SLAM", "MAX", "/Artists/max"), new CreditPiece(" & "), new CreditPiece("Nato", "Nato")],
+            StepsCredit = SongPages.By("EXC", "/StepArtists")
+        });
+
+        var page = Open(new Chart(Guid.NewGuid(), MixEnum.Phoenix, PopTheTrack, ChartType.Double, 20, MixEnum.Phoenix, "EXC", 924));
+
+        Assert.Equal(leadTo, string.Join(' ', page.FindAll("a[href*='Artists/']").Select(person => person.GetAttribute("href"))));
+    }
+
     [Fact]
     [Trait("Verifies", "CPAGE-007")]
     public void EverySectionHasASecondLevelHeadingInTheLookOfAFifthOne()

@@ -1,0 +1,86 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject ShellContext Shell
+
+<SongStyles />
+<ArtistStyles />
+<div class="sp" data-mix="@Palettes.SlugFor(Shell.ThemeMix)">
+    <PageFrame>
+        @if (_page is { } page)
+        {
+            <article class="ap-steps">
+                <div><ArtistHead Of="Listed.StepArtists" Page="page" Mix="_mix" Links="_links" Lead="@_text.Sentence" Facts="Facts(page)" SignedInAt="@_asked.Written" /></div>
+                @if (page.Skills.Count > 0)
+                {
+                    <WhatTheyAskFor Skills="page.Skills" Links="_links" />
+                }
+                <div data-sp-yours>
+                    @if (page.Levels.Count > 0)
+                    {
+                        <section>
+                            <SectionHead Title="@L["Levels"]" Note="@L["Singles up, doubles down. A bar opens its charts."]"><Actions><WaysToLook Page="page" Asked="_asked" Mix="_mix" Label="@L["Charts: Which charts"]" /></Actions></SectionHead>
+                            <LevelSpread Charts="page.Levels.ToDictionary(folder => new Folder(folder.Key.Type, folder.Key.Level), folder => folder.Value)" FolderHref="@(folder => _links.Shown($"level = {folder}"))" />
+                        </section>
+                    }
+                    <section>
+                        <SectionHead Title="@L["Most played"]"><Actions>@if (page.Levels.Count == 0) {<WaysToLook Page="page" Asked="_asked" Mix="_mix" Label="@L["Charts: Which charts"]" />}<TextLink Href="@_links.Shown()">@(HowManyAreShown(page) == 1 ? L["The one chart"] : L["All {0} charts", HowManyAreShown(page).ToString("N0")])</TextLink></Actions></SectionHead>
+                        <div class="piu-tiles" role="list" aria-label="@L["Most played"]">
+                            @foreach (var chart in page.MostPlayed)
+                            {
+                                <div @key="chart.Chart.Id" role="listitem"><ChartTile Item="ListedCharts.ItemOf(chart.Chart, chart.Life, _mix, isOfSeveral: page.Way == WayToLook.All || _asked.Mixes is { Count: > 1 }, page.Theirs)" /></div>
+                            }
+                        </div>
+                    </section>
+                </div>
+            </article>
+            <DetailsOverAPage @rendermode="RenderModes.Interactive" Of="Listed.StepArtists" Address="@Address" Mix="_mix" />
+            <script type="module" src="@Assets["js/song-page.js"]"></script>
+        }
+        else if (!_leadsOn)
+        {
+            <NothingAtThisAddress Address="@Address" />
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private MixEnum _mix;
+    private ArtistAddress _asked = null!;
+    private ArtistLinks _links = null!;
+    private StepArtistPage? _page;
+    private StepArtistText _text = null!;
+    private bool _leadsOn;
+
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancel = HttpContext.RequestAborted;
+        _mix = await UiSettings.GetSelectedMix(cancel);
+        _asked = ArtistAddress.Read(Address, HttpContext.Request.Query);
+        var found = await Mediator.Send(new GetStepArtistQuery(Address, _mix, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null) { Mixes = _asked.Mixes, Filter = _asked.Filter, Way = _asked.Way }, cancel);
+        _leadsOn = found.LeadsTo != null;
+        if (found.LeadsTo is { } song) AnotherAddress.Answer(HttpContext.Response, song);
+        else if (found.Page is { } page) (_page, _asked, _text, _links) = (page, _asked with { Path = page.Address }, new StepArtistText(L, page), new ArtistLinks(Listed.StepArtists, page.Name, _asked, page.Way));
+        else NotFoundWithWordsOfItsOwn.Answer(HttpContext.Response);
+    }
+
+    private static int HowManyAreShown(StepArtistPage page) => page.Ways.First(way => way.Way == page.Way).Count;
+
+    private IEnumerable<RenderFragment> Facts(StepArtistPage artist)
+    {
+        var charts = InASentence.With(L["{0} charts"], Bold(artist.Charts));
+        yield return @<text>@L["Charts: Step artist"]</text>;
+        yield return @<a class="sp-name" href="@_links.Everything()">@charts</a>;
+        if (artist.WithOthers > 0) yield return InASentence.With(L["{0} with others"], Bold(artist.WithOthers));
+        yield return InASentence.With(artist.Songs == 1 ? L["{0} song"] : L["{0} songs"], Bold(artist.Songs));
+        yield return @<FromWhenToWhen From="artist.From" To="artist.To" />;
+        if (artist.SameName is { Address: { } address } twin) yield return @<a class="sp-name" href="@address">@L["The name of a song artist too, {0} songs", twin.Made.ToString("N0")]</a>;
+        else if (artist.OnlySongOfTheName is { } song) yield return @<a class="sp-name" href="@song.PagePath()">@InASentence.Bold(L["Also credited on {0}", song.Name], "", song.Name)</a>;
+    }
+
+    private static RenderFragment Bold(int number) => @<b>@number.ToString("N0")</b>;
+}

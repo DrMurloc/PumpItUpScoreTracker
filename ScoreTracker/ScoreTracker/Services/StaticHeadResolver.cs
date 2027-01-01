@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
@@ -21,7 +22,12 @@ namespace ScoreTracker.Web.Services;
 public sealed record StaticHeadModel(string Title, string Description, string? OgImage, string? Canonical,
     string? SongName = null, string? Artist = null, MixDiffHeadModel? MixDiff = null,
     PumbilityCalculatorHeadModel? Calculator = null, ScoreCalculatorHeadModel? ScoreCalculator = null,
-    IReadOnlyList<string>? ArtistsOfASongsPage = null);
+    IReadOnlyList<string>? ArtistsOfASongsPage = null, ArtistHeadModel? OfAnArtist = null)
+{
+    public bool IsOfASongOrAnArtist => ArtistsOfASongsPage != null || OfAnArtist != null;
+}
+
+public sealed record ArtistHeadModel(string Name, IReadOnlyList<string> AlsoAs, bool MakesSongs);
 
 public sealed record PumbilityCalculatorHeadModel(string MixName);
 
@@ -84,6 +90,8 @@ public sealed class StaticHeadResolver
             return await ResolveMixChanges(pair, currentMix, cancellationToken);
 
         if (path.StartsWithSegments("/Songs", out var song)) return await ResolveSongs(song, currentMix, cancellationToken);
+        if (path.StartsWithSegments("/Artists", out var songArtist)) return await ResolveArtists(Listed.SongArtists, songArtist, currentMix, cancellationToken);
+        if (path.StartsWithSegments("/StepArtists", out var stepArtist)) return await ResolveArtists(Listed.StepArtists, stepArtist, currentMix, cancellationToken);
 
         if (!path.StartsWithSegments("/Charts", out var rest)) return null;
         var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
@@ -207,6 +215,34 @@ public sealed class StaticHeadResolver
         return new StaticHeadModel(text.Title, text.Description, page.Song.ImagePath.ToString(),
             $"https://piuscores.arroweclip.se{page.Song.PagePath()}", page.Song.Name.ToString(),
             ArtistsOfASongsPage: page.Artists.Select(artist => artist.ToString()).ToArray());
+    }
+
+    private async Task<StaticHeadModel?> ResolveArtists(Listed list, PathString rest, MixEnum mix, CancellationToken cancellationToken)
+    {
+        if (!_features.IsOn(FeatureToggle.EveryMix) || rest.Value?.Trim('/') is var address && address?.Contains('/') == true) return null;
+        if (string.IsNullOrEmpty(address))
+        {
+            var people = await _mediator.Send(new GetPeopleListQuery(list, [mix], null) { PageSize = 1 }, cancellationToken);
+            return new StaticHeadModel(ListHead.TitleOfPeople(_localizer, list, mix.GetName()), ListHead.DescriptionOfPeople(_localizer, list, mix, people.Count),
+                null, $"https://piuscores.arroweclip.se{(list == Listed.SongArtists ? "/Artists" : "/StepArtists")}");
+        }
+
+        if (list == Listed.SongArtists)
+        {
+            if ((await _mediator.Send(new GetSongArtistQuery(address, mix, null), cancellationToken)).Page is not { } artist) return null;
+            var text = new SongArtistText(_localizer, artist, mix);
+            return HeadOf(artist, text.Title, text.Description);
+        }
+
+        if ((await _mediator.Send(new GetStepArtistQuery(address, mix, null), cancellationToken)).Page is not { } stepArtist) return null;
+        var words = new StepArtistText(_localizer, stepArtist);
+        return HeadOf(stepArtist, words.Title, words.Description);
+
+        StaticHeadModel HeadOf(ArtistPage page, string title, string description)
+        {
+            return new StaticHeadModel(title, description, null, $"https://piuscores.arroweclip.se{page.Address}",
+                OfAnArtist: new ArtistHeadModel(page.Name.ToString(), page.AlsoAs, list == Listed.SongArtists));
+        }
     }
 
     private async Task<StaticHeadModel?> ResolveTierLists(PathString rest, MixEnum mix,

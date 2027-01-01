@@ -30,7 +30,9 @@ internal static class SongPages
 
     public static SongInShort InShort(string name, string artist, params MixEnum[] mixes) => InShort(ASong(name, artist), mixes);
 
-    public static SongInShort InShort(Song song, params MixEnum[] mixes) => new(song, mixes, [AChart(song, ChartType.Single, mixes[^1], null, On(mixes[^1], 9)).Chart]);
+    public static SongInShort InShort(Song song, params MixEnum[] mixes) => new(song, mixes, [AChart(song, ChartType.Single, mixes[^1], null, On(mixes[^1], 9)).Chart]) { Credit = By(song.Artist) };
+
+    public static IReadOnlyList<CreditPiece> By(string artist, string root = "/Artists") => artist == "Unknown" ? [] : [new CreditPiece(artist, artist, $"{root}/{ChartSlugs.SlugifySong(artist)}")];
 
     public static SongPage OfGoodNight(bool withBests = false)
     {
@@ -40,6 +42,7 @@ internal static class SongPages
         return new SongPage(GoodNight, [Prime2, XX, Phoenix, Phoenix2], [hard, easy, gone])
         {
             Artists = ["Dreamcatcher"],
+            Credit = By("Dreamcatcher"),
             Rarity = new SongRarity(SongRarityKind.MoreCharts, 2),
             OtherCuts = [InShort(ASong("Good Night - SHORT CUT -", "Dreamcatcher", SongType.ShortCut), Phoenix)],
             Story =
@@ -49,7 +52,7 @@ internal static class SongPages
                 new SongStoryLine([Phoenix], false, []),
                 new SongStoryLine([Phoenix2], true, [])
             ],
-            MoreByItsArtists = [new SongsByAnArtist("Dreamcatcher", [.. Enumerable.Range(1, 11).Select(at => InShort($"Song {at}", "Dreamcatcher", at == 1 ? [Prime2, XX] : [Prime2, Phoenix2]))])],
+            MoreByItsArtists = [new SongsByAnArtist("Dreamcatcher", [.. Enumerable.Range(1, 11).Select(at => InShort($"Song {at}", "Dreamcatcher", at == 1 ? [Prime2, XX] : [Prime2, Phoenix2]))], "/Artists/dreamcatcher")],
             CameWith = new SongsOfTheSameUpdate(Prime2, new VersionStamp(Prime2, "1.04.0", new DateOnly(2017, 5, 1), 40), false, [InShort("Cross Ray", "Doin", Prime2)])
         };
     }

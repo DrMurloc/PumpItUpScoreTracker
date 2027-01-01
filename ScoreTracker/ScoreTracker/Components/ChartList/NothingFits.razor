@@ -60,7 +60,13 @@
         ({ } name, _) when IsOnlyTyped => L["Nothing is called “{0}” on {1}", Typed!, name],
         (_, true) when IsOnlyTyped => L["Nothing is called “{0}” on any mix", Typed!],
         _ when IsOnlyTyped => L["Nothing is called “{0}” on these mixes", Typed!],
-        var (name, areAll) => List.Of == Listed.Songs ? NoSong(name, areAll) : NoChart(name, areAll)
+        var (name, areAll) => List.Of switch
+        {
+            Listed.Charts => NoChart(name, areAll),
+            Listed.Songs => NoSong(name, areAll),
+            Listed.SongArtists => NoSongArtist(name, areAll),
+            _ => NoStepArtist(name, areAll)
+        }
     };
 
     private string NoChart(string? mix, bool areAll) => (mix, areAll) switch
@@ -75,6 +81,20 @@
         ({ } name, _) => _ways.Count > 0 ? L["No song on {0} fits all of it", name] : L["No song on {0} fits", name],
         (_, true) => _ways.Count > 0 ? L["No song on any mix fits all of it"] : L["No song on any mix fits"],
         _ => _ways.Count > 0 ? L["No song on these mixes fits all of it"] : L["No song on these mixes fits"]
+    };
+
+    private string NoSongArtist(string? mix, bool areAll) => (mix, areAll) switch
+    {
+        ({ } name, _) => _ways.Count > 0 ? L["No song artist on {0} fits all of it", name] : L["No song artist on {0} fits", name],
+        (_, true) => _ways.Count > 0 ? L["No song artist on any mix fits all of it"] : L["No song artist on any mix fits"],
+        _ => _ways.Count > 0 ? L["No song artist on these mixes fits all of it"] : L["No song artist on these mixes fits"]
+    };
+
+    private string NoStepArtist(string? mix, bool areAll) => (mix, areAll) switch
+    {
+        ({ } name, _) => _ways.Count > 0 ? L["No step artist on {0} fits all of it", name] : L["No step artist on {0} fits", name],
+        (_, true) => _ways.Count > 0 ? L["No step artist on any mix fits all of it"] : L["No step artist on any mix fits"],
+        _ => _ways.Count > 0 ? L["No step artist on these mixes fits all of it"] : L["No step artist on these mixes fits"]
     };
 
     private bool IsOnlyTyped => Typed != null && Page.Conditions.Count == 0;

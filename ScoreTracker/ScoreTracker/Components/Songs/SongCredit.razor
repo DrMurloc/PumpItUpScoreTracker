@@ -1,5 +1,5 @@
-@if (SongFacts.CreditOf(Song) is { } artist) {@InASentence.With(L["Charts: by {0}"], @<span translate="no">@artist</span>)} else {@L["Artist unknown"]}
+@if (Pieces.Count > 0) {@InASentence.With(L["Charts: by {0}"], @<Credit Pieces="Pieces" />)} else {<Credit Pieces="Pieces" />}
 
 @code {
-    [Parameter] [EditorRequired] public Song Song { get; set; } = null!;
+    [Parameter] [EditorRequired] public IReadOnlyList<CreditPiece> Pieces { get; set; } = [];
 }

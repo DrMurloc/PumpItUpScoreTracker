@@ -76,9 +76,9 @@ public sealed class SitemapControllerTests
     [Theory]
     [Trait("Verifies", "SEO-014")]
     [Trait("Verifies", "TOGGLE-001")]
-    [InlineData(FeatureState.Live, "/Welcome /Charts/phoenix/song-single-5/s5 /Songs/good-night /Songs/step-kara /Charts /Songs /TierLists")]
+    [InlineData(FeatureState.Live, "/Welcome /Charts/phoenix/song-single-5/s5 /Songs/good-night /Songs/step-kara /Artists/banya /StepArtists/nimgo /Charts /Songs /Artists /StepArtists /TierLists")]
     [InlineData(FeatureState.SemiDark, "/Welcome /Charts/phoenix/song-single-5/s5 /Charts /TierLists")]
-    public async Task EverySongsPageComesAfterTheChartsAndTheSongListBesideTheChartListOnceTheyAreLive(FeatureState state, string first)
+    public async Task ThePagesOfSongsAndArtistsComeAfterTheChartsAndTheirListsBesideTheChartListOnceTheyAreLive(FeatureState state, string first)
     {
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -87,6 +87,8 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(new[] { Make(MixEnum.Phoenix, ChartType.Single, 5) });
         mediator.Setup(m => m.Send(new GetSongAddressesQuery(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "/Songs/good-night", "/Songs/step-kara" });
+        mediator.Setup(m => m.Send(new GetArtistAddressesQuery(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "/Artists/banya", "/StepArtists/nimgo" });
         mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 

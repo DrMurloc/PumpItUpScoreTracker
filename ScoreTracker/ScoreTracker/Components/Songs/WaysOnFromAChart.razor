@@ -1,0 +1,33 @@
+@inject IMediator Mediator
+
+<p class="cd-known">@foreach (var fact in Facts) {<span>@fact</span>@(" ")}</p>
+@if (_known is { } known && Ways(known).ToArray() is { Length: > 0 } ways)
+{
+    <p class="cd-more">@foreach (var (way, at) in ways.Select((way, at) => (way, at))) {<span @key="way.Address">@if (at == 0) {<Icon Name="IconName.Music" />}<a href="@way.Address" data-closes>@way.Words</a></span>}</p>
+}
+
+@code {
+    private SongOfAChart? _known;
+    private Guid? _askedFor;
+
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] public string? IsOn { get; set; }
+
+    private IReadOnlyList<RenderFragment> Facts => ChartFacts.Of<RenderFragment>(Chart, L, words => @<text>@words</text>,
+        sentence => @<Credited Sentence="@sentence" Pieces="_known?.Credit" Printed="@Chart.Song.Artist" IsInADialog="true" />, sentence => @<Credited Sentence="@sentence" Pieces="_known?.StepsCredit" Printed="@Chart.StepArtist" IsInADialog="true" />);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_askedFor == Chart.Id) return;
+        _askedFor = Chart.Id;
+        _known = await Mediator.Send(new GetSongOfAChartQuery(Chart.Id));
+    }
+
+    private IEnumerable<(string Address, string Words)> Ways(SongOfAChart known)
+    {
+        var song = known.Song.PagePath();
+        if (song != IsOn) yield return (song, known.Charts == 1 ? L["The one chart of {1}", 1, known.Song.Name] : L["All {0} charts of {1}", known.Charts.ToString("N0"), known.Song.Name]);
+        foreach (var artist in known.Artists.Where(artist => artist.Address != null && artist.Address != IsOn)) yield return (artist.Address!, L["{0} songs by {1}", artist.Made.ToString("N0"), artist.Name]);
+    }
+}

@@ -9,6 +9,8 @@ internal sealed class GetSongOfAChartHandler(SongReader songs) : IRequestHandler
     public async Task<SongOfAChart?> Handle(GetSongOfAChartQuery request, CancellationToken cancellationToken)
     {
         var (catalog, index) = await songs.Read(cancellationToken);
-        return catalog.Find(request.ChartId) is { } chart ? index.SongInNumbers(chart.SongId) : null;
+        return catalog.Find(request.ChartId) is { } chart && index.SongInNumbers(chart.SongId) is { } song
+            ? song with { StepsCredit = index.StepsCreditOf(chart.On[0]) }
+            : null;
     }
 }

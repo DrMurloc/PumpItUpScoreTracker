@@ -1,0 +1,56 @@
+<nav class="sp-way" aria-label="@L["Charts: Where you are"]"><TextLink Href="@((ChartListAddress.Empty with { Of = Of }).Written)" Quiet="true">@ListHead.NameOf(L, Of)</TextLink></nav>
+<header class="sp-plain">
+    <h1 translate="no" data-long="@(Page.Name.ToString().Length > Fits ? "" : null)">@Page.Name</h1>
+    @if (Page.AlsoAs.Count > 0)
+    {
+        <p class="also">@InASentence.With(Page.AlsoAs.Count > MostNames ? L["Also as {0} and {1} more"] : L["Also as {0}"], @<span translate="no">@string.Join(", ", Page.AlsoAs.Take(MostNames))</span>, @<text>@(Page.AlsoAs.Count - MostNames)</text>)</p>
+    }
+    <p class="lead">@Lead</p>
+    <FactsInALine Facts="Facts" />
+    @if (Page.ChartsOnTheMix > 0)
+    {
+        <div data-sp-yours>
+            @if (Page.PassedOnTheMix is { } passed)
+            {
+                <div class="sp-meter">
+                    <i style="@FormattableString.Invariant($"--w:{(double)passed / Page.ChartsOnTheMix:0.####}")"></i>
+                    <p>@InASentence.With(L["You’ve passed {0} of {1} on {2}."], @<b>@passed.ToString("N0")</b>, @<a class="sp-name" href="@Links.OnTheMix()">@OnTheMix</a>, @<text>@Mix.GetName()</text>) <TextLink Href="@Links.OnTheMix("played = false")">@L["The ones you haven’t played"]</TextLink></p>
+                </div>
+            }
+            else
+            {
+                <p class="sp-hat"><Icon Name="IconName.Progress" /><span>@_signIn.Before<a href="@SignInReturnUrl.Append("/Login", SignedInAt)">@_signIn.Words</a>@_signIn.After</span></p>
+            }
+        </div>
+    }
+</header>
+
+@code {
+    private const int Fits = 20;
+    private const int MostNames = 6;
+
+    private (string Before, string Words, string After) _signIn;
+
+    [Parameter] [EditorRequired] public Listed Of { get; set; }
+
+    [Parameter] [EditorRequired] public ArtistPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public ArtistLinks Links { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Lead { get; set; } = "";
+
+    [Parameter] [EditorRequired] public IEnumerable<RenderFragment> Facts { get; set; } = [];
+
+    [Parameter] [EditorRequired] public string SignedInAt { get; set; } = "";
+
+    private string OnTheMix => Page.ChartsOnTheMix.ToString("N0");
+
+    protected override void OnParametersSet()
+    {
+        string sentence = L["Sign in to see how many of the {0} charts on {1} you’ve passed.", OnTheMix, Mix.GetName()], words = L["Sign in"];
+        var at = sentence.IndexOf(words, StringComparison.Ordinal);
+        _signIn = at < 0 ? ("", sentence, "") : (sentence[..at], words, sentence[(at + words.Length)..]);
+    }
+}

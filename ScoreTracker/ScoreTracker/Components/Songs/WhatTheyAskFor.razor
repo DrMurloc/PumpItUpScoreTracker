@@ -1,0 +1,19 @@
+<section class="ap-beside">
+    <SectionHead Title="@L["What they ask for"]" Note="@L["In 100 charts, beside everybody together."]" />
+    <ul class="ap-skills">
+        @foreach (var skill in Skills)
+        {
+            <li @key="skill.Badge.Key" data-less="@(skill.IsLess ? "" : null)"><SkillTag Name="@L[skill.Badge.DisplayName]" Category="IdentityChips.KindOf(skill.Badge.Category)" Href="@Links.Everything($"skill = {SongFilter.Quoted(skill.Badge.DisplayName)}")" /><span class="line" style="@FormattableString.Invariant($"--p:{skill.Share / Most:0.####};--u:{skill.Everybodys / Most:0.####}")"><i></i><u></u></span>@(" ")<b>@StepArtistText.In100(skill.Share)</b>@(" ")<small>@StepArtistText.In100(skill.Everybodys)</small></li>
+        }
+    </ul>
+</section>
+
+@code {
+    private const double ShortestLine = .1;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<SkillOfAnArtist> Skills { get; set; } = [];
+
+    [Parameter] [EditorRequired] public ArtistLinks Links { get; set; } = null!;
+
+    private double Most => Skills.SelectMany(skill => new[] { skill.Share, skill.Everybodys }).Append(ShortestLine).Max();
+}

@@ -1,0 +1,25 @@
+<section>
+    <SectionHead Title="@Title" />
+    <ul class="ap-short">
+        @foreach (var person in People)
+        {
+            <li @key="person.Name"><span translate="no">@if (person.Address is { } address) {<a class="sp-name" href="@address">@person.Name</a>} else {@person.Name}</span>@(" ")<span class="of">@InASentence.With(HowMany(person.Made), @<b>@person.Made.ToString("N0")</b>)</span></li>
+        }
+    </ul>
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] [EditorRequired] public IReadOnlyList<PersonInShort> People { get; set; } = [];
+
+    [Parameter] public bool AreCountedInSongs { get; set; }
+
+    private string HowMany(int made) => (AreCountedInSongs, made) switch
+    {
+        (true, 1) => L["{0} song"],
+        (true, _) => L["{0} songs"],
+        (false, 1) => L["{0} chart"],
+        _ => L["{0} charts"]
+    };
+}

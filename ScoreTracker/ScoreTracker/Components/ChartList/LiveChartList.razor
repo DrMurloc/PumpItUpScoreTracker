@@ -101,7 +101,7 @@
         if (_isGone) return;
         _script = script;
         await script.InvokeVoidAsync("start", _root, _self);
-        if (Reader == null) await AgreeOnTheLookAsync();
+        if (Reader == null && ListHead.HasLooks(Of)) await AgreeOnTheLookAsync();
     }
 
     public async ValueTask DisposeAsync()
@@ -381,7 +381,7 @@
         if (Reader == null && _script != null && !_isGone) await _script.InvokeVoidAsync("remember", Density, _density.ToString());
     }
 
-    private async Task<UiDensity?> KeptDensityAsync() => Enum.TryParse<UiDensity>(await UiSettings.GetSetting(Density), out var kept) && Enum.IsDefined(kept) ? kept : null;
+    private async Task<UiDensity?> KeptDensityAsync() => ListHead.HasLooks(Of) && Enum.TryParse<UiDensity>(await UiSettings.GetSetting(Density), out var kept) && Enum.IsDefined(kept) ? kept : null;
 
     private ChartInList InList(Chart chart) => new(chart) { Mix = chart.Mix, OfficialPlaces = async () => await PlacesOfAsync(chart) ?? new OfficialPlaces(null, null) };
 

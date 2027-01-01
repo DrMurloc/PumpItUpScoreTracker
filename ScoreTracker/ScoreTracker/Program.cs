@@ -16,6 +16,7 @@ using ScoreTracker.Communities.Wiring;
 using ScoreTracker.CommunityTools.Wiring;
 using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Configuration;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Domain.Services;
@@ -292,17 +293,6 @@ app.UseHttpsRedirection();
 
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.Equals("/StepArtists", StringComparison.OrdinalIgnoreCase))
-    {
-        context.Response.Redirect("/Charts");
-        return;
-    }
-
-    await next();
-});
-
-app.Use(async (context, next) =>
-{
     var path = context.Request.Path;
     var isLegacyAlias = path.Equals("/ChartSkills", StringComparison.OrdinalIgnoreCase) ||
                         path.Equals("/PersonalizedTierList", StringComparison.OrdinalIgnoreCase) ||
@@ -338,6 +328,18 @@ app.UseRouting();
 
 app.UseCors();
 app.UseAuthentication();
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.Equals("/StepArtists", StringComparison.OrdinalIgnoreCase) &&
+        !context.RequestServices.GetRequiredService<FeatureGate>().IsOn(FeatureToggle.EveryMix))
+    {
+        context.Response.Redirect("/Charts");
+        return;
+    }
+
+    await next();
+});
 
 app.UseRequestLocalization(CultureResolution.BuildOptions());
 

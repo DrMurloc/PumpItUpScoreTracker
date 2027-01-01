@@ -1,5 +1,6 @@
 using System.Net;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E.Http;
@@ -14,6 +15,8 @@ public sealed class HiddenPageTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await fixture.ResetDatabaseAsync();
         await fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
+        await fixture.Seed.SeedSongAsync("Slam", "Novasonic", (MixEnum.Phoenix, 5, "Single"));
+        await fixture.Seed.SeedSongAsync("Another Truth", "Novasonic", (MixEnum.Phoenix, 7, "Single"));
         _player = await fixture.Seed.SeedUserAsync("PLAYERONE");
         await fixture.Seed.SeedRecapAsync(_player, """{ "facts": [] }""");
         _visitor = fixture.NewVisitor();
@@ -33,6 +36,8 @@ public sealed class HiddenPageTests(E2EAppFixture fixture) : IAsyncLifetime
     [InlineData("/Player/{0}/Recap/2026", nameof(FeatureToggle.Recap2026))]
     [InlineData("/Songs", nameof(FeatureToggle.EveryMix))]
     [InlineData("/Songs/conflict", nameof(FeatureToggle.EveryMix))]
+    [InlineData("/Artists", nameof(FeatureToggle.EveryMix))]
+    [InlineData("/Artists/novasonic", nameof(FeatureToggle.EveryMix))]
     public async Task ItsAddressAnswersLikeOneNoPageHasButForTheOwner(string page, string toggle)
     {
         await fixture.Seed.SeedToggleAsync(toggle, nameof(FeatureState.SemiDark));

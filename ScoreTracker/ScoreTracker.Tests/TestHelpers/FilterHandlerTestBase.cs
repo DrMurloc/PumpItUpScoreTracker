@@ -106,7 +106,7 @@ public abstract class FilterHandlerTestBase
 
     private ChartNameReader Names()
     {
-        return new ChartNameReader(Charts.Object, new CatalogMemory(ChartFacts(_cache), _cache));
+        return new ChartNameReader(Charts.Object, Songs(), Memory());
     }
 
     private protected GetMixNumbersHandler NumbersHandler()
@@ -126,7 +126,32 @@ public abstract class FilterHandlerTestBase
 
     private protected SongReader Songs()
     {
-        return new SongReader(Charts.Object, new CatalogMemory(ChartFacts(_cache), _cache));
+        return new SongReader(Charts.Object, Memory());
+    }
+
+    private protected GetPeopleListHandler PeopleHandler()
+    {
+        return new GetPeopleListHandler(new ListFinder(Facts(), Names()), Songs());
+    }
+
+    private protected GetSongArtistHandler SongArtistHandler()
+    {
+        return new GetSongArtistHandler(Artists(), Songs(), Names());
+    }
+
+    private protected GetStepArtistHandler StepArtistHandler()
+    {
+        return new GetStepArtistHandler(Artists(), Charts.Object, ChartFacts(_cache), Names(), Memory(), _cache);
+    }
+
+    private ArtistReader Artists()
+    {
+        return new ArtistReader(Songs(), new ListFinder(Facts(), Names()), Facts());
+    }
+
+    private CatalogMemory Memory()
+    {
+        return new CatalogMemory(ChartFacts(_cache), _cache);
     }
 
     private protected FindChartsHandler Handler(IMemoryCache? cache = null)

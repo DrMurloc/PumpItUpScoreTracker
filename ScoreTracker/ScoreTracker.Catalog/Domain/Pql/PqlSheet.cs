@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -33,7 +34,7 @@ internal sealed class PqlSheet
     private readonly bool[] _isAnotherChart;
     private readonly Lazy<IReadOnlyDictionary<PqlField, IReadOnlyList<PqlPerson>>> _people;
     private readonly int[] _places;
-    private readonly Lazy<int[]> _songs;
+    private readonly IReadOnlyDictionary<Listed, Lazy<PqlEntries>> _entries;
     private readonly ConcurrentDictionary<MixEnum, PqlValues> _versions;
 
     public PqlSheet(IReadOnlyList<PqlChart> charts, IReadOnlyList<string> skills, PqlHistory history)
@@ -47,7 +48,13 @@ internal sealed class PqlSheet
             {
                 [PqlFields.Artist] = PqlPerson.WhoMadeTheSongs(charts), [PqlFields.StepArtist] = PqlPerson.WhoMadeTheSteps(charts)
             });
-        _songs = new Lazy<int[]>(() => NumberedBySong(charts));
+        _entries = new Dictionary<Listed, Lazy<PqlEntries>>
+        {
+            [Listed.Songs] = new(() => PqlEntries.Of(charts.Count, charts.Select((facts, chart) => (Song: facts.Chart.Song.Address ?? facts.Chart.Song.Name, chart))
+                .GroupBy(each => each.Song, each => each.chart))),
+            [Listed.SongArtists] = new(() => PqlEntries.Of(charts.Count, PeopleBehind(PqlFields.Artist).Select(person => person.Charts.Each))),
+            [Listed.StepArtists] = new(() => PqlEntries.Of(charts.Count, PeopleBehind(PqlFields.StepArtist).Select(person => person.Charts.Each)))
+        };
         _places = charts.Select(facts => facts.Chart.Mix.PlaceInReadingOrder()).ToArray();
         _isAnotherChart = charts.Select((facts, chart) => chart == 0 || charts[chart - 1].Chart.Id != facts.Chart.Id)
             .ToArray();
@@ -70,7 +77,7 @@ internal sealed class PqlSheet
         (History, Skills, Names, Credits) = (before.History, before.Skills, before.Names, before.Credits);
         (_byLevel, _byLevelEver, _byOldNumber) = (before._byLevel, before._byLevelEver, before._byOldNumber);
         (_byMix, _byType, _versions) = (before._byMix, before._byType, before._versions);
-        (_places, _songs, _isAnotherChart, _people) = (before._places, before._songs, before._isAnotherChart, before._people);
+        (_places, _entries, _isAnotherChart, _people) = (before._places, before._entries, before._isAnotherChart, before._people);
         _columns = new Dictionary<PqlField, PqlColumn>(before._columns)
         {
             [PqlFields.NoteCount] = new(PqlFields.NoteCount, charts, PqlPlayer.Nobody)
@@ -111,19 +118,9 @@ internal sealed class PqlSheet
         return PqlChartSet.Of(Charts.Count, [read.ToArray()]);
     }
 
-    public int CountSongsOf(PqlChartSet charts)
+    public PqlChartSet EntriesOf(Listed list, PqlChartSet charts)
     {
-        return charts.CountTheirs(_songs.Value);
-    }
-
-    private static int[] NumberedBySong(IEnumerable<PqlChart> charts)
-    {
-        var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
-        return charts.Select(each =>
-        {
-            var song = each.Chart.Song.Address ?? each.Chart.Song.Name;
-            return numbers.TryGetValue(song, out var number) ? number : numbers[song] = numbers.Count;
-        }).ToArray();
+        return list == Listed.Charts ? charts : charts.EntriesIn(_entries[list].Value);
     }
 
     public PqlColumn Column(PqlField field)

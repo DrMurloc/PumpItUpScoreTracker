@@ -38,7 +38,7 @@
         <link href="@Assets[LibraryFiles.Folder + file]" rel="stylesheet" />
     }
     <link href="@Assets["css/shell-panel.css"]" rel="stylesheet" />
-    @if (_head?.ArtistsOfASongsPage != null)
+    @if (_head?.IsOfASongOrAnArtist == true)
     {
         @foreach (var weight in new[] { 500, 600, 700 })
         {
@@ -66,6 +66,10 @@
         @if (_head.SongName != null)
         {
             @((MarkupString)$"<script type=\"application/ld+json\">{JsonLd(_head)}</script>")
+        }
+        else if (_head.OfAnArtist != null)
+        {
+            @((MarkupString)$"<script type=\"application/ld+json\">{ArtistJsonLd(_head, _head.OfAnArtist)}</script>")
         }
         else if (_head.MixDiff != null)
         {
@@ -224,12 +228,28 @@
         if (head.Artist != null) recording["byArtist"] = MusicGroup(head.Artist);
         else if (head.ArtistsOfASongsPage is { Count: > 0 } artists) recording["byArtist"] = artists.Select(MusicGroup).ToArray();
         var list = head.ArtistsOfASongsPage == null ? "Charts" : "Songs";
+        return InAGraph(recording, list, $"https://piuscores.arroweclip.se/{list}", head);
+    }
+
+    private static string ArtistJsonLd(StaticHeadModel head, ArtistHeadModel artist)
+    {
+        var them = MusicGroup(artist.Name);
+        if (!artist.MakesSongs) them["@type"] = "Person";
+        if (artist.AlsoAs.Count > 0) them["alternateName"] = artist.AlsoAs;
+        (them["description"], them["url"]) = (head.Description, head.Canonical);
+        return artist.MakesSongs
+            ? InAGraph(them, "Song Artists", "https://piuscores.arroweclip.se/Artists", head)
+            : InAGraph(them, "Step Artists", "https://piuscores.arroweclip.se/StepArtists", head);
+    }
+
+    private static string InAGraph(object what, string list, string addressOfTheList, StaticHeadModel head)
+    {
         return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
         {
             ["@context"] = "https://schema.org",
             ["@graph"] = new object[]
             {
-                recording,
+                what,
                 new Dictionary<string, object?>
                 {
                     ["@type"] = "BreadcrumbList",
@@ -240,7 +260,7 @@
                             ["@type"] = "ListItem",
                             ["position"] = 1,
                             ["name"] = list,
-                            ["item"] = $"https://piuscores.arroweclip.se/{list}"
+                            ["item"] = addressOfTheList
                         },
                         new Dictionary<string, object?>
                         {

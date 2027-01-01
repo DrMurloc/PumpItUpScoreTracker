@@ -1,12 +1,45 @@
+using ScoreTracker.Catalog.Domain.Songs;
 using ScoreTracker.Domain.Services;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Catalog.Domain.Search;
 
-internal sealed record ChartsByName(IReadOnlySet<Guid> Charts, string? Meant);
+internal sealed record FoundByName<T>(IReadOnlySet<T> Those, IReadOnlyList<NameWord> Words, string? Meant);
 
-internal sealed class NameIndex
+internal static class NameIndex
+{
+    public static NameIndex<Guid> OfCharts(ChartCatalog catalog, IReadOnlyDictionary<Name, Name> koreanNames, bool withTheStepArtists = true)
+    {
+        return new NameIndex<Guid>(Names().SelectMany(those => those.Names.Select(name => (name.ToString(),
+            those.Charts.Where(chart => chart.On.Any(on => !on.IsGhost)).Select(chart => chart.Id)))));
+
+        IEnumerable<(IEnumerable<Name> Names, IEnumerable<ChartLineage> Charts)> Names()
+        {
+            foreach (var lineage in catalog.Songs)
+            {
+                var song = lineage.Song;
+                yield return ([song.Name, ..Credited(song.Artist, Artists.WhoMade(song))], lineage.Charts);
+                if (koreanNames.TryGetValue(song.Name, out var korean)) yield return ([korean], lineage.Charts);
+            }
+
+            foreach (var steps in withTheStepArtists ? catalog.Charts.GroupBy(chart => chart.On[0].StepArtist) : [])
+                if (steps.Key is { } credit) yield return (Credited(credit, Artists.WhoStepped(steps.First().On[0])), steps);
+        }
+    }
+
+    public static NameIndex<Name> OfPeople(IEnumerable<Person> people)
+    {
+        return new NameIndex<Name>(people.SelectMany(person => person.KnownAs.Select(name => (name, (IEnumerable<Name>)[person.Name]))));
+    }
+
+    private static IEnumerable<Name> Credited(Name credit, IEnumerable<Name> people)
+    {
+        return credit == Artists.NoCredit ? people : people.Append(credit);
+    }
+}
+
+internal sealed class NameIndex<T> where T : notnull
 {
     private const int LettersToComeNear = 4;
     private const int LettersToMissTwo = 7;
@@ -14,63 +47,42 @@ internal sealed class NameIndex
     private readonly IReadOnlyList<Entry> _names;
     private readonly ILookup<char, KeyValuePair<string, string>> _words;
 
-    public NameIndex(ChartCatalog catalog, IReadOnlyDictionary<Name, Name> koreanNames, bool withTheStepArtists = true)
+    public NameIndex(IEnumerable<(string Name, IEnumerable<T> Those)> names)
     {
-        var charts = new Dictionary<string, HashSet<Guid>>(StringComparer.Ordinal);
-        foreach (var lineage in catalog.Songs)
-        {
-            var song = lineage.Song;
-            Add([song.Name, ..Credited(song.Artist, Artists.WhoMade(song))], lineage.Charts);
-            if (koreanNames.TryGetValue(song.Name, out var korean)) Add([korean], lineage.Charts);
-        }
-
-        foreach (var steps in withTheStepArtists ? catalog.Charts.GroupBy(chart => chart.On[0].StepArtist) : [])
-            if (steps.Key is { } credit) Add(Credited(credit, Artists.WhoStepped(steps.First().On[0])), steps);
-
-        _names = charts.Select(name => new Entry(new SearchedName(name.Key), name.Value)).ToArray();
-        _words = _names.SelectMany(name => name.Name.Words.Select(word => (word.Letters, word.Written, name.Charts.Count)))
+        _names = names.GroupBy(name => name.Name, name => name.Those, StringComparer.Ordinal)
+            .Select(name => new Entry(new SearchedName(name.Key), name.SelectMany(those => those).ToHashSet())).ToArray();
+        _words = _names.SelectMany(name => name.Name.Words.Select(word => (word.Letters, word.Written, name.Those.Count)))
             .GroupBy(word => word.Letters, StringComparer.Ordinal)
             .OrderByDescending(word => word.Sum(each => each.Count)).ThenBy(word => word.Key, StringComparer.Ordinal)
             .Select(word => KeyValuePair.Create(word.Key, word.First().Written)).ToLookup(word => word.Key[0]);
-
-        void Add(IEnumerable<Name> names, IEnumerable<ChartLineage> those)
-        {
-            var ids = those.Where(chart => chart.On.Any(on => !on.IsGhost)).Select(chart => chart.Id).ToArray();
-            foreach (var name in names)
-                if (charts.TryGetValue(name, out var known)) known.UnionWith(ids);
-                else charts[name] = ids.ToHashSet();
-        }
     }
 
-    public ChartsByName Find(IReadOnlyList<NameWord> words)
+    public FoundByName<T> Find(IReadOnlyList<NameWord> words)
     {
-        var asSaid = ChartsWith(words);
-        if (asSaid.Count > 0) return new ChartsByName(asSaid, null);
+        var asSaid = With(words);
+        if (asSaid.Count > 0) return new FoundByName<T>(asSaid, words, null);
 
         var near = words.Select(Nearest).TakeWhile(word => _names.Any(name => name.Name.Has(word.Letters))).ToArray();
-        var meant = near.Length < words.Count || near.SequenceEqual(words) ? asSaid : ChartsWith(near);
-        return new ChartsByName(meant, meant.Count > 0 ? string.Join(' ', near.Select(word => word.Written)) : null);
+        var meant = near.Length < words.Count || near.SequenceEqual(words) ? asSaid : With(near);
+        return meant.Count > 0
+            ? new FoundByName<T>(meant, near, string.Join(' ', near.Select(word => word.Written)))
+            : new FoundByName<T>(meant, words, null);
     }
 
-    private static IEnumerable<Name> Credited(Name credit, IEnumerable<Name> people)
+    private HashSet<T> With(IReadOnlyList<NameWord> words)
     {
-        return credit == Artists.NoCredit ? people : people.Append(credit);
-    }
-
-    private HashSet<Guid> ChartsWith(IReadOnlyList<NameWord> words)
-    {
-        HashSet<Guid>? found = null;
+        HashSet<T>? found = null;
         foreach (var word in words.DistinctBy(word => word.Letters))
         {
             if (found?.Count == 0) break;
-            var those = _names.Where(name => name.Name.Has(word.Letters)).SelectMany(name => name.Charts);
+            var those = _names.Where(name => name.Name.Has(word.Letters)).SelectMany(name => name.Those);
             if (found == null) found = those.ToHashSet();
             else found.IntersectWith(those);
         }
 
         var together = string.Concat(words.Select(word => word.Letters));
         return (found ?? []).Union(_names.Where(name => name.Name.StartsWith(together))
-            .SelectMany(name => name.Charts)).ToHashSet();
+            .SelectMany(name => name.Those)).ToHashSet();
     }
 
     private NameWord Nearest(NameWord typed)
@@ -105,5 +117,5 @@ internal sealed class NameIndex
         return last[word.Length];
     }
 
-    private sealed record Entry(SearchedName Name, IReadOnlySet<Guid> Charts);
+    private sealed record Entry(SearchedName Name, IReadOnlySet<T> Those);
 }

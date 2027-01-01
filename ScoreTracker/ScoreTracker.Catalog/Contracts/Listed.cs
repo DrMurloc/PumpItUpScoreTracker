@@ -3,5 +3,7 @@ namespace ScoreTracker.Catalog.Contracts;
 public enum Listed
 {
     Charts,
-    Songs
+    Songs,
+    SongArtists,
+    StepArtists
 }

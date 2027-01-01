@@ -26,7 +26,7 @@ internal sealed class GetFilterOptionsHandler(PqlFactReader facts, ChartNameRead
             : PqlPlayer.Nobody;
         cancellationToken.ThrowIfCancellationRequested();
         var context = new PqlContext(mixes, player, new GetPqlHelpQuery(request.Mixes, request.UserId, request.Filter)
-            { OffersEveryMix = true, Of = request.Of }, cancellationToken, typed.Charts);
+            { OffersEveryMix = true, Of = request.Of }, cancellationToken, typed.Charts, typed.People);
         return PqlOptions.Answer(context, request);
     }
 
