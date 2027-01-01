@@ -27,6 +27,7 @@ open the song's page, and one on a bubble the chart's details (see DETAILS-001).
 |---|---|
 | the search | finds a song by its names and its artists, never by who made the steps |
 | the quick filters | aren't there; one that was on stands among the filter's other conditions (see CHLIST-018) |
+| the numbers | count songs, a song once however many of its charts fit: over each mix of the bar, in the filter drawer and on its button. The suggestions while a filter is written go on counting charts |
 | the look | is remembered by itself, as `Density__Songs` |
 | the sorts | are those of the next table, and the first of them opens the list, on every mix and with "You" on too |
 
@@ -99,7 +100,8 @@ Under "Its charts through the mixes" the page MUST show every chart the song had
 with a signed-in player's own bests on every mix in it. A press on a chart MUST open its details (see DETAILS-001) on
 the mix in view, or else on the newest that had it, with the song's other charts as Previous and Next (see
 DETAILS-023), and opened in a new tab it MUST lead to the chart's page (see CPAGE-001). "In the chart list" MUST list
-the same charts on All Mixes (see CHLIST-019).
+the same charts on All Mixes (see CHLIST-019), and MUST NOT be offered where another song has the same name and the
+same artist, since no filter tells the two apart.
 
 #### Scenario: your own history
 - **GIVEN** PlayerOne passed Good Night S20 with an SS on XX, and with 971,204 on Phoenix 2
@@ -111,18 +113,25 @@ the same charts on All Mixes (see CHLIST-019).
 - **WHEN** a visitor presses its row
 - **THEN** its details open on XX
 
+#### Scenario: two songs no filter can tell apart
+- **GIVEN** two songs are called PICK ME, both by PRODUCE 101
+- **WHEN** a visitor opens the page of either
+- **THEN** it doesn't offer "In the chart list"
+
 ### Requirement: SONGPAGE-005 What happened to it, mix by mix
 A song that has been on more than one mix MUST have "What happened to it": a line for each mix on which something did,
 from the oldest on, with its year, the charts in question and the word of the table. Mixes in a row on which nothing
 happened MUST share a line, "No change", and so MUST those that didn't have it, "Not there". From The Prex 3 to Exceed
-the scale changed (see MIXKIT-005), so a level there is a "New scale" and never up or down.
+the scale changed (see MIXKIT-005), so a chart's first level since then is a "New scale" beside the one it had before,
+never up or down, also where the chart wasn't on Exceed itself and where the number stayed the same.
 
 | Word | The charts |
 |---|---|
 | "Arrives with", then "New" | came out on that mix, with the song or after it |
 | "Uprated", "Downrated" | have another level than on the last mix of the main line that had them, with the level before |
 | "Re-rated" | the same on the mixes before Exceed |
-| "Back", or "Back after a break" when the whole song was | were missing on the mix before |
+| "New scale" | were on a mix from before Exceed last, with the level they had there |
+| "Back", or "Back after a break" when the song was away in between | were missing on the last mix of the main line that had the song. One that was away only as long as its song isn't named |
 | "Joins" | were only on a mix beside the main line before |
 | "Gone" | aren't there anymore |
 
@@ -130,7 +139,17 @@ the scale changed (see MIXKIT-005), so a level there is a "New scale" and never 
 - **GIVEN** Storm S2 was an S2 on Zero and an S3 on Fiesta 2, was on none of Prime, Prime 2 and XX, and is an S2 on Phoenix
 - **WHEN** a visitor reads what happened to Storm
 - **THEN** Prime, Prime 2 and XX share a line that says "Not there"
-- **AND** Phoenix's says "Back after a break" with S2, and "Downrated" with S2, from 3
+- **AND** Phoenix's says "Downrated" with S2, from 3, and not that S2 is back, since it was gone only with its song
+
+#### Scenario: gone before its song was
+- **GIVEN** My Friend DP6 was on NX and not on NX2, and the song was on nothing from NXA until Fiesta, which has DP6
+- **WHEN** a visitor reads what happened to My Friend
+- **THEN** Fiesta's line says "Back after a break" with DP6
+
+#### Scenario: a chart that skipped Exceed
+- **GIVEN** Extravaganza D9 was a Double 7 on 3rd O.B.G, and on nothing again until Zero, where it is a D9
+- **WHEN** a visitor reads what happened to Extravaganza
+- **THEN** Zero's line says "New scale" with D9, "was Double 7", and not "Uprated"
 
 ### Requirement: SONGPAGE-006 From one song to the next
 At its foot the page MUST have a row of songs for each artist behind it, "More by {artist}", those on the most mixes
