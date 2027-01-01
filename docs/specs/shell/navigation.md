@@ -170,7 +170,8 @@ as the table says.
 
 ### Requirement: NAV-018 The admin home links every admin page
 The admin home, titled "Admin", MUST link each admin page by the button below; what each page does is stated by the
-requirement named beside it. It MUST also show the searches of the last 30 days (see SEARCH-028).
+requirement named beside it. It MUST also show the searches of the last 30 days (see SEARCH-028), and how many runs
+crashed in the last seven days with the name and the time of the latest (see RUNLOG-002).
 
 | Button | Opens | Stated by |
 |---|---|---|

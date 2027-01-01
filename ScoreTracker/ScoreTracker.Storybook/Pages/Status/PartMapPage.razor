@@ -1,0 +1,67 @@
+<style>
+.pg-desk{overflow-x:auto;scrollbar-width:thin;padding:.25rem}
+.pg-desk>.piu-partmap{min-width:77rem}
+.pg-desk:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.pg-one{width:100%;max-width:21rem}
+</style>
+
+<Example Of="typeof(Examples.PartMap.ACause)" Title="One cause, and the parts it takes with it. Each says what that means for it, so nothing is lost where no line is drawn." Plain="true" />
+
+<Section Title="On a desktop">
+    <Example Of="typeof(Examples.PartMap.OnADesktop)" Title="From 1040 pixels every line is there, and the lit ones stand out." NoCode="true" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.PartMap.WhatIf)" Title="What would happen if Card payments stopped? What they take with them comes first, and the rest under “Not touched”." Phone="true" />
+</Section>
+
+<Section Title="What if">
+    <p>Each server leads to this map with itself as the cause, and back. Nothing is wrong, so the parts it wouldn’t touch step back.</p>
+    <Example Of="typeof(Examples.PartMap.WhatIfOnADesktop)" Title="A solid line stops what it leads to, an hourglass stands where it only matters at a certain hour, and a dashed one is for what goes on with what it has." NoCode="true" />
+</Section>
+
+<Section Title="What was found">
+    <Example Of="typeof(Examples.PartMap.Finds)" Title="Somebody looks for “weekend”. The parts that have some of it say how much, and the others still work." Plain="true" />
+</Section>
+
+<Section Title="Nothing wrong">
+    <Example Of="typeof(Examples.PartMap.NothingWrong)" Title="No news, no color." Plain="true" />
+</Section>
+
+<Section Title="No telemetry">
+    <Example Of="typeof(Examples.PartMap.NoTelemetry)" Title="What can’t be told says so. What the site knows by itself still shows." Plain="true" />
+</Section>
+
+<Section Title="Every sign">
+    <States Min="250">
+        @foreach (var (condition, label, words) in Signs)
+        {
+            <State Label="@label"><div class="pg-one" data-signs><PartMap Label="@label" Columns="@([new("", [new("one", "Bookings", IconName.Event, "#") { News = [new(condition, words)] }])])" Left="@(new("The servers of others", []))" Right="@(new("More servers", [new("two", "Mail", words, "#") { Condition = condition }]))" Ground="@(new("three", "The server", IconName.Server, "#"))" /></div></State>
+        }
+    </States>
+</Section>
+
+<Section Title="Hard cases">
+    <div class="pg-one">@LongWords</div>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say what it means for the part" Note="Whoever reads it knows what still works."><div class="pg-one">@One("Keeps yesterday’s prices", Condition.GoesOn)</div></Do>
+        <Dont Title="Not only that something is wrong" Note="On a phone there’s no line that says where it comes from."><div class="pg-one">@One("Warning", Condition.GoesOn)</div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly (Condition Condition, string Label, string Words)[] Signs =
+    [
+        (Condition.Broken, "Broken", "Reminders crashed"), (Condition.NeedsALook, "Wants a look", "Loses over half"), (Condition.AtItsHour, "Has to be up at its hour", "Read on Sunday at 11"), (Condition.GoesOn, "Goes on with what it has", "Keeps yesterday’s prices"),
+        (Condition.WaitsForYou, "Waits for somebody", "2 refunds to approve"), (Condition.Fine, "Fine", "Ran just now"), (Condition.Unknown, "Can’t be told", "Can’t tell")
+    ];
+
+    private static RenderFragment One(string words, Condition condition) => @<PartMap Label="One part" Columns="@([new("", [new("one", "Prices", IconName.Calculator, "#") { Holds = "Tokens, weekends, groups", News = [new(condition, words)] }])])" Left="@(new("The servers of others", []))" Right="@(new("More servers", []))" Ground="@(new("two", "The server", IconName.Server, "#"))" />;
+
+    private static RenderFragment LongWords => @<PartMap Label="Long words" Columns="@([new("", [new("one", "Besucherbenachrichtigungen", IconName.Sent, "#") { Holds = "Terminerinnerungsnachrichten, Geburtstagsgutscheinbenachrichtigungen", News = [new(Condition.Broken, "Geburtstagsgutscheinbenachrichtigungsversand abgestürzt")] }])])" Left="@(new("The servers of others", [new("two", "Kreditkartenzahlungsabwicklung", "Zeitüberschreitungen", "#") { Condition = Condition.NeedsALook }]))" Right="@(new("More servers", []))" Ground="@(new("three", "The server", IconName.Server, "#") { Figures = [new("1,234,567 ms", "slowest 1 in 20 pages") { Condition = Condition.Broken }] })" />;
+
+    internal static readonly RenderFragment Picture = @<div style="width:42rem"><ScoreTracker.Storybook.Examples.PartMap.ACause /></div>;
+}

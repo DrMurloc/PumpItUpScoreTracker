@@ -1,16 +1,15 @@
 ﻿@page "/Admin/OfficialLeaderboards"
 @rendermode RenderModes.Interactive
 @layout AdminLayout
-@using MassTransit
 @using MediatR
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.OfficialMirror.Contracts
 @using ScoreTracker.OfficialMirror.Contracts.Commands
 @using ScoreTracker.OfficialMirror.Contracts.Messages
 @using ScoreTracker.OfficialMirror.Contracts.Queries
+@using ScoreTracker.Operations.Contracts.Commands
 @using ScoreTracker.SharedKernel.Enums
 @inject IMediator Mediator
-@inject IBus Bus
 @inject ICurrentUserAccessor CurrentUser
 @inject NavigationManager NavManager
 @inject ISnackbar Snackbar
@@ -272,14 +271,14 @@ else
     private async Task FinishRun(ImportRunRecord run)
     {
         _finishQueued.Add(run.SnapshotId);
-        await Bus.Publish(new FinishLeaderboardRunCommand(_mix, run.SnapshotId));
+        await Press("Finish run", new FinishLeaderboardRunCommand(_mix, run.SnapshotId));
         Snackbar.Add(L["Finish queued - watch the runs table"].Value, Severity.Success);
     }
 
     private async Task RollUpSupplemented()
     {
         _supplementQueued = true;
-        await Bus.Publish(new RollUpSupplementedLeaderboardsCommand(_mix));
+        await Press("Roll up supplemented leaderboards", new RollUpSupplementedLeaderboardsCommand(_mix));
         Snackbar.Add(L["Supplemented roll-up queued - re-attaches to the latest snapshot"].Value,
             Severity.Success);
     }
@@ -287,7 +286,7 @@ else
     private async Task RefreshPopularity()
     {
         _popularityQueued = true;
-        await Bus.Publish(new RefreshPopularityCommand(_mix));
+        await Press("Refresh popularity", new RefreshPopularityCommand(_mix));
         Snackbar.Add(L["Popularity refresh queued - re-attaches to the latest snapshot"].Value,
             Severity.Success);
     }
@@ -295,16 +294,18 @@ else
     private async Task RunImport()
     {
         _importQueued = true;
-        await Bus.Publish(new StartLeaderboardImportCommand(_mix));
+        await Press("Run import now", new StartLeaderboardImportCommand(_mix));
         Snackbar.Add(L["Import queued - watch the runs table"].Value, Severity.Success);
     }
 
     private async Task RebuildHighlights()
     {
         _rebuildQueued = true;
-        await Bus.Publish(new RebuildWeeklyHighlightsCommand(_mix));
+        await Press("Rebuild weekly highlights", new RebuildWeeklyHighlightsCommand(_mix));
         Snackbar.Add(L["Highlight rebuild queued"].Value, Severity.Success);
     }
+
+    private Task Press(string button, object message) => Mediator.Send(new PressCommand(button, message));
 
     private async Task Accept(RenameProposalRecord proposal)
     {

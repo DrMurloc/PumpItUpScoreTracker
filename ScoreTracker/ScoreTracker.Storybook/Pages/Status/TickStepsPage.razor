@@ -1,0 +1,31 @@
+<Example Of="typeof(Examples.TickSteps.BringItIn)" Title="Press it, and each step ticks off with what it found." Live="true" />
+
+<Section Title="The second of six">
+    <Example Of="typeof(Examples.TickSteps.TheSecondOfSix)" Title="All six stand there from the start. Those to come are grey." />
+</Section>
+
+<Section Title="One that failed">
+    <Example Of="typeof(Examples.TickSteps.OneFailed)" Title="It says why, and what it means. The ones after it never began, so they stay as they were." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="200">
+        <State Label="Waiting">@One(TickState.Waiting)</State>
+        <State Label="Running">@One(TickState.Running)</State>
+        <State Label="Done" Note="with what it found">@One(TickState.Done, "12 boxes, 340 tokens")</State>
+        <State Label="Failed" Note="with its reason">@One(TickState.Failed, "The note isn’t there yet.")</State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say what the step found" Note="A wrong number is seen at once.">@One(TickState.Done, "12 boxes, 340 tokens")</Do>
+        <Dont Title="Not that it worked" Note="The tick says that already.">@One(TickState.Done, "Successful")</Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static RenderFragment One(TickState state, string? note = null) => @<div style="width:100%"><TickSteps Label="One step" Steps="@([new("Read the delivery note", state) { Note = note }])" /></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:20rem"><TickSteps Label="Bring in the delivery" Steps="@(SampleArcade.DeliveryAt(1).Take(4).ToArray())" /></div>;
+}

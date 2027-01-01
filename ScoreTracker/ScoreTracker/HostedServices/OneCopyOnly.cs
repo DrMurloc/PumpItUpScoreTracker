@@ -11,7 +11,8 @@ public static class OneCopyOnly
     {
         return IsOnStandby(configuration)
             ? services
-            : services.AddHangfireServer()
+            : services.AddHostedService<RunLogWriter>()
+                .AddHangfireServer()
                 .AddHostedService<BotHostedService>()
                 .AddHostedService<StartupRecoveryPublisher>()
                 .AddHostedService<RecapsUpToDatePublisher>();

@@ -59,6 +59,33 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-001")]
+    public async Task AChartsHomeIsPhoenixOrElseTheMixItCameOutOnWhicheverMixItIsReadOn()
+    {
+        var writer = BuildRepository();
+        foreach (var mix in new[] { MixEnum.Prex3, MixEnum.Phoenix }) await _seed.EnsureMixAsync(MixIds.For(mix));
+        var song = await CreateSongAsync(writer, "Csikos Post");
+        var (stayed, left, gone) = (await CameOutOnPrex3(6), await CameOutOnPrex3(9), await CameOutOnPrex3(7));
+        await _seed.AddToMixAsync(stayed, MixIds.For(MixEnum.Phoenix), 8);
+        foreach (var chart in new[] { stayed, left, gone }) await _seed.AddToMixAsync(chart, MixIds.For(MixEnum.Infinity), 10);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await database.ChartMix.Where(row => row.ChartId == left && row.Level == 9)
+                .ExecuteUpdateAsync(row => row.SetProperty(each => each.LegacySlot, nameof(LegacySlot.Crazy)));
+            await database.ChartMix.Where(row => row.ChartId == gone && row.Level == 7).ExecuteDeleteAsync();
+        }
+
+        var charts = (await BuildRepository().GetCharts(MixEnum.Infinity)).ToDictionary(chart => chart.Id);
+
+        Assert.Equal(new ChartHome(MixEnum.Phoenix, 8), charts[stayed].Home);
+        Assert.Equal(new ChartHome(MixEnum.Prex3, 9, LegacySlot.Crazy), charts[left].Home);
+        Assert.Null(charts[gone].Home);
+
+        Task<Guid> CameOutOnPrex3(int level) => writer.CreateChart(MixEnum.Prex3, song, ChartType.Single, level,
+            "PUMP IT UP Official", new Uri($"https://www.youtube.com/embed/{level}"), "BanYa");
+    }
+
+    [Fact]
     public async Task GetChartsFiltersByLevel()
     {
         await _seed.SeedPhoenixChartAsync(level: 14);

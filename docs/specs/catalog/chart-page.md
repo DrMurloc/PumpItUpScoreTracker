@@ -22,7 +22,9 @@ sites do is not described here.
 ### Requirement: CPAGE-001 Every chart has one canonical address
 A chart's address on a mix MUST be `/Charts/{mix}/{song}/{difficulty}`, written from that mix's copy of the chart as
 CPAGE-002 says, and every chart in the catalog MUST have one canonical address: its address on the mix the table
-gives. The canonical address MUST be the same for every visitor, whatever their mix in view.
+gives. The canonical address MUST be the same for every visitor, whatever their mix in view. Every link to a chart on
+a page of PIU Scores, in the search, in an export and in the sitemap MUST be its canonical address, so that nobody is
+redirected on the way. A link in a Discord post goes by the chart's id instead (see CPAGE-005).
 
 | The chart | Its canonical address is its address on |
 |---|---|
@@ -39,6 +41,11 @@ gives. The canonical address MUST be the same for every visitor, whatever their 
 - **GIVEN** a chart debuted on XX as D19, and XX's catalog carries it while Phoenix's does not
 - **WHEN** a visitor follows the chart's id permalink
 - **THEN** they are sent to its XX address, ending `/d19`
+
+#### Scenario: a link on the chart list
+- **GIVEN** Altale S21 is in both Phoenix's and Phoenix 2's catalogs, and a visitor's mix in view is Phoenix 2
+- **WHEN** they follow the link on its card on `/Charts`
+- **THEN** it leads to `/Charts/phoenix/altale/s21`, which answers with the page
 
 ### Requirement: CPAGE-002 How an address's mix, song and difficulty are written
 Each segment of a chart's address MUST be written as the table says. Letters and digits of any script MUST be kept
@@ -69,7 +76,7 @@ list (see CATALOG-012) taken up to an hour earlier. An address that names no cha
 | The address | Names |
 |---|---|
 | a mix, song and difficulty one chart on that mix holds | that chart |
-| a song and difficulty two charts on that mix share | the one with the lower id; the other is not shown there, even when its id permalink (see CPAGE-005) leads to that address |
+| a song and difficulty two charts on that mix share | the one whose canonical address it is (see CPAGE-001), and where it's both's or neither's the one with the lower id; the other is not shown there, even when its id permalink (see CPAGE-005) leads to that address |
 | a mix segment that names no mix | nothing |
 | a song or difficulty no chart on that mix holds now - a name the song no longer has, or a level the chart has since left on that mix | nothing |
 
@@ -83,6 +90,11 @@ list (see CATALOG-012) taken up to an hour earlier. An address that names no cha
 - **GIVEN** no song in Phoenix's catalog is written `no-such-song`
 - **WHEN** a visitor opens `/Charts/phoenix/no-such-song/s20`
 - **THEN** the answer is not found, with the 404 page
+
+#### Scenario: two charts at one address
+- **GIVEN** two charts of Adios were S6 on Fiesta: one had come out on NX Absolute, the other came out on Fiesta, and Phoenix has neither
+- **WHEN** a visitor opens `/Charts/fiesta/adios/s6`
+- **THEN** the one that came out on Fiesta shows
 
 ### Requirement: CPAGE-004 Every other address of a chart redirects permanently to its canonical address
 A request whose path names a chart (see CPAGE-003) and is not exactly its canonical address, letter case included,
@@ -168,11 +180,11 @@ and the rest MUST appear once the page's live connection is up.
 ### Requirement: CPAGE-009 The hero names the chart, its song and the song's other charts
 The hero MUST show the jacket, which plays the chart's video in an embedded player where it has one (see VIDEO-002),
 the song's name and the chart's difficulty (see CATALOG-006) as the page's heading, as in "Conflict S20", the song's
-type, "song by {artist}" and "· steps by {step artist}", the last left out where the chart has no step artist or its step artist is "Unknown". Where the song has
-more than one chart on the mix, ghost charts and the rest each counted by themselves (see GHOST-003), the hero MUST show
-every one of them as a difficulty bubble, singles first, then
-doubles, single performance, double performance, co-op and half-double, each type by level from lowest, the chart
-itself in its place and not a link, and every other chart a link to that chart's address on the mix.
+type, "song by {artist}" and "· steps by {step artist}", the last left out where the chart has no step artist or its
+step artist is "Unknown". Where the song has more than one chart on the mix, ghost charts and the rest each counted by
+themselves (see GHOST-003), the hero MUST show every one of them as a difficulty bubble, singles first, then doubles,
+single performance, double performance, co-op and half-double, each type by level from lowest, the chart itself in its
+place and not a link, and every other chart a link to its page (see CPAGE-001).
 
 #### Scenario: a song with three charts
 - **GIVEN** Conflict has an S20, a D24 and an S12 on Phoenix
@@ -295,8 +307,8 @@ on World for every visitor, signed in or not.
 
 ### Requirement: CPAGE-019 Charts like this lists the similar charts as links
 Charts like this MUST list the similar charts at or above the match floor, in match order (see SIMILAR-004,
-SIMILAR-005), each a link to that chart's address on the mix, as plain links in the first response, and the
-interactive shelf MUST take their place once the page's live connection is up.
+SIMILAR-005), each a link to its page (see CPAGE-001), as plain links in the first response, and the interactive shelf
+MUST take their place once the page's live connection is up.
 
 #### Scenario: before and after the connection
 - **GIVEN** a chart with three similar charts at or above the shelf's match floor on Phoenix

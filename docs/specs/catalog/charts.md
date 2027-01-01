@@ -86,9 +86,9 @@ the player's own scores or lists MUST be ignored for a visitor who is not signed
 - **AND** going back once more shows the first page with no filter
 
 ### Requirement: CHARTS-003 Older addresses still land on the chart list
-`GET StepArtists`, in any letter case, `GET Chart` with no chart id, and `GET Record` MUST answer a permanent redirect
-to `/Charts`, without their query string, and `/Charts` MUST read the old page's query keys as the table says when the
-new key is absent; the page MUST write only the new keys back.
+`GET Chart` with no chart id and `GET Record` MUST answer a permanent redirect to `/Charts`, and `GET StepArtists`, in
+any letter case, a temporary one, all without their query string, and `/Charts` MUST read the old page's query keys as
+the table says when the new key is absent; the page MUST write only the new keys back.
 
 | Old key | Read as |
 |---|---|
@@ -101,7 +101,7 @@ new key is absent; the page MUST write only the new keys back.
 #### Scenario: the retired step artists page
 - **GIVEN** a bookmark of `/StepArtists`
 - **WHEN** a visitor opens it
-- **THEN** the answer is a permanent redirect to `/Charts`
+- **THEN** the answer is a temporary redirect to `/Charts`
 
 #### Scenario: an old chart list link
 - **GIVEN** a visitor's mix in view is Phoenix
@@ -406,10 +406,10 @@ by " — ".
 - **THEN** the tooltip reads "Conflict S20 — To Do — Hard"
 
 ### Requirement: CHARTS-018 What the Table shows, and how its headers sort
-The Table MUST show one row per chart with the columns below, a signed-in player also seeing My Score, Letter Grade and
-Plate; the song name MUST link to the chart's address on the mix in view (see CPAGE-001). Clicking a sortable header
-MUST sort by it as the Sort menu would (see CHARTS-013), the sorted header MUST be marked with ↓ or ↑, and the sort
-chip MUST NOT show in this density.
+The Table MUST show one row per chart with the columns below, a signed-in player also seeing My Score, Letter Grade
+and Plate; the song name MUST link to the chart's page (see CPAGE-001). Clicking a sortable header MUST sort by it as
+the Sort menu would (see CHARTS-013), the sorted header MUST be marked with ↓ or ↑, and the sort chip MUST NOT show in
+this density.
 
 | Column | Shows | Sorts by |
 |---|---|---|
@@ -433,9 +433,9 @@ chip MUST NOT show in this density.
 
 ### Requirement: CHARTS-019 A result opens the chart's details
 Clicking a card or a Compact jacket MUST open the chart's details in a dialog (see DETAILS-001) and keep the search on
-screen, while the card stays a link to the chart's address on the mix in view for opening in a new tab. For a chart on a
-mix with Phoenix scoring the page MUST hand the dialog the chart's place on the official play ranking of its mix, when
-it has one, and its place among the ranked charts of its own type and level (see POPULAR-017); a chart on a mix with
+screen, while the card stays a link to the chart's page (see CPAGE-001) for opening in a new tab. For a chart on a mix
+with Phoenix scoring the page MUST hand the dialog the chart's place on the official play ranking of its mix, when it
+has one, and its place among the ranked charts of its own type and level (see POPULAR-017); a chart on a mix with
 legacy scoring gets neither.
 
 #### Scenario: opening a result

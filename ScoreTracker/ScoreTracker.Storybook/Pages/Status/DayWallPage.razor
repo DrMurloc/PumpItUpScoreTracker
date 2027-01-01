@@ -1,0 +1,31 @@
+<Example Of="typeof(Examples.DayWall.AMonth)" Title="Thirty days of everything that runs by itself, today at the right end. A column that breaks in several rows at once has one cause, and the rows of amounts above may show it." Plain="true" />
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.DayWall.OnAPhone)" Title="All thirty days still fit." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Ran every day">@One(WallDay.Ran, "5:45 AM")</State>
+        <State Label="Once a week" Note="a thin line on the other days">@One(at => at % 7 == 4 ? WallDay.Ran : WallDay.None, "Sun")</State>
+        <State Label="Crashed, and finished since">@One(at => at is 9 or 20 ? WallDay.Broke : WallDay.Ran, "5:45 AM")</State>
+        <State Label="Its last run crashed">@One(at => at == 29 ? WallDay.Broke : WallDay.Ran, "5:45 AM", broke: true)</State>
+        <State Label="Nobody knows what was before" Note="nothing is drawn">@One(at => at < 21 ? WallDay.Unknown : WallDay.Ran, "5:45 AM")</State>
+        <State Label="Has never run">@One(WallDay.Unknown, null)</State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Leave out what nobody knows" Note="Its runs are written down since Wednesday.">@One(at => at < 23 ? WallDay.Unknown : WallDay.Ran, "5:45 AM")</Do>
+        <Dont Title="A thin line says it didn’t run" Note="It did, and nobody wrote it down.">@One(at => at < 23 ? WallDay.None : WallDay.Ran, "5:45 AM")</Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static RenderFragment One(WallDay every, string? last) => One(_ => every, last);
+
+    private static RenderFragment One(Func<int, WallDay> day, string? last, bool broke = false) => @<div style="width:100%"><DayWall Label="One job" Today="SampleArcade.Today" Groups="@([new("Prices", [new("Weekend prices", "#", Enumerable.Range(0, 30).Select(day).ToArray()) { Last = last, LastBroke = broke }])])" /></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:42rem"><ScoreTracker.Storybook.Examples.DayWall.AMonth /></div>;
+}

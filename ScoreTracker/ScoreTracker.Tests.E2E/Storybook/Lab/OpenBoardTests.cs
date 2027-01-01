@@ -97,7 +97,7 @@ public sealed class OpenBoardTests(StorybookFixture storybook) : LabTest(storybo
         await OpenAsync("OpenBoards", engine, true);
         var name = await Page.Locator(".piu-openboard h2 > .name").GetAttributeAsync("href");
 
-        Assert.StartsWith("/Chart/", name);
+        Assert.StartsWith("/Charts/", name);
         Assert.Equal([name, name, "Record"], [await UnderAsync(".stage", .5, .2), await UnderAsync(".stage .piu-bubble", .5, .5), await UnderAsync(".stage .piu-btn", .5, .5)]);
 
         await Page.Locator("#news").ScrollIntoViewIfNeededAsync();

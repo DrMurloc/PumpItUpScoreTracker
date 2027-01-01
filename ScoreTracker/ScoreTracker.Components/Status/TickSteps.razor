@@ -1,0 +1,33 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Show all of them from the start, so it’s clear how far it still goes. What ends each step is read aloud as it comes. Steps that somebody fills in are `FormSteps`.")]
+@inject IStringLocalizer L
+
+<ol @attributes="More" class="piu-ticksteps" aria-label="@Label" aria-live="polite" aria-atomic="false">
+    @foreach (var step in Steps)
+    {
+        <li data-state="@step.State.Name()" aria-current="@(step.State == TickState.Running ? "step" : null)">@SignOf(step.State)<div><b>@step.Title</b>@if (step.Note != null && step.State is TickState.Done or TickState.Failed) {<small>@step.Note</small>}</div></li>
+    }
+</ol>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("What the steps lead to, read aloud: “Bring in the delivery”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("All the steps, in order.")]
+    public IReadOnlyList<TickStep> Steps { get; set; } = [];
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private RenderFragment SignOf(TickState state) => state switch
+    {
+        TickState.Done => ConditionSign.Draw(Condition.Fine, L["Done"]),
+        TickState.Failed => ConditionSign.Draw(Condition.Broken, L["Failed"]),
+        TickState.Running => @<span class="turns">@WaitingMark.OfAStep<span class="piu-hide">@L["Running"]</span></span>,
+        _ => @<span class="waits">@IconArt.Draw(IconName.NotYet)<span class="piu-hide">@L["Waiting"]</span></span>
+    };
+}

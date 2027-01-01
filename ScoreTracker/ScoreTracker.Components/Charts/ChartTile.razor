@@ -15,7 +15,7 @@
 }
 else
 {
-    <a @attributes="More" class="piu-tile" href="/Chart/@Item.Chart.Id" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
+    <a @attributes="More" class="piu-tile" href="@Item.Chart.CanonicalPath()" data-state="@_state.Slug()" data-lit="@_isLit.When()" data-picked="@Item.Picked.When()" data-off="@Item.Off.When()"
        data-chart="@Item.Chart.Id" data-twin="@Item.List?.Twin" data-tip="@Tip" data-name="@Item.Chart.Song.Name" data-long="@((_trail != null).When())" style="@_edge">@Inside</a>
 }
 

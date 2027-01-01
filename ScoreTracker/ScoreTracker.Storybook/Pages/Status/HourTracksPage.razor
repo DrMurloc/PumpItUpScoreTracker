@@ -1,0 +1,31 @@
+<Example Of="typeof(Examples.HourTracks.ADay)" Title="Press an hour, on any of them, or reach them with Tab and use the arrow keys. The line under them says what that hour held. Between 1 and 4 AM nobody knows: that’s hatched, not empty." Plain="true" />
+
+<Section Title="Two weeks">
+    <Example Of="typeof(Examples.HourTracks.TwoWeeks)" Title="From 49 hours on the bars stand side by side without a gap. Write no numbers over them then." />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.HourTracks.OnAPhone)" Title="The names stand over their graphs, and the marks lose their words. The line still has them." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="At rest">@One(hour => new AmountBar(hour % 5))</State>
+        <State Label="Nothing in it">@One(_ => new AmountBar(0))</State>
+        <State Label="Hours nobody knows">@One(hour => hour is > 3 and < 8 ? null : new AmountBar(hour % 5))</State>
+        <State Label="Over its line" Note="with its number">@One(hour => new AmountBar(hour == 9 ? 16 : hour % 3) { Tone = hour == 9 ? Tone.Danger : Tone.Plain, Figure = hour == 9 ? "16" : null })</State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="One scale that stays" Note="A calm day looks calm: a full bar is eight.">@One(hour => new AmountBar(hour % 3), top: 8)</Do>
+        <Dont Title="A scale of its own each time" Note="Two timeouts look like a disaster.">@One(hour => new AmountBar(hour % 3))</Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static RenderFragment One(Func<int, AmountBar?> bar, double? top = null) => @<div style="width:100%"><HourTracks Label="Database timeouts, by the hour" From="SampleArcade.DayFrom" Hours="@(SampleArcade.Day.Take(12).ToArray())" Graphs="@([new("Database timeouts", Enumerable.Range(0, 12).Select(bar).ToArray()) { Top = top }])" /></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:30rem"><HourTracks Label="How Example Arcade is doing" From="SampleArcade.DayFrom" Hours="SampleArcade.Day" Graphs="SampleArcade.DayGraphs" /></div>;
+}

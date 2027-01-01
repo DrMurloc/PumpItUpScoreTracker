@@ -77,7 +77,7 @@ else
             }
             else
             {
-                <a class="name piu-clip" href="/Chart/@Item.Chart.Id" translate="no">@Named</a>
+                <a class="name piu-clip" href="@Item.Chart.CanonicalPath()" translate="no">@Named</a>
             }
             @if (Item.ShowCredits)
             {

@@ -1,15 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
-using MassTransit;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Operations.Contracts.Commands;
 using ScoreTracker.Seasons.Contracts.Messages;
 using ScoreTracker.Seasons.Contracts.Queries;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -21,14 +22,12 @@ namespace ScoreTracker.Tests.Components;
 public sealed class AdminSeasonsPageTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 5, 12, 0, 0, TimeSpan.Zero);
-    private readonly Mock<IBus> _bus = new();
 
     public AdminSeasonsPageTests()
     {
         var clock = new Mock<IDateTimeOffsetAccessor>();
         clock.SetupGet(c => c.Now).Returns(Now);
         Services.AddSingleton(clock.Object);
-        Services.AddSingleton(_bus.Object);
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(
             Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"), true, null,
@@ -39,6 +38,12 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetSeasonsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(seasons);
+    }
+
+    private void VerifyPressed(string button, object message)
+    {
+        Mediator.Verify(m => m.Send(It.Is<PressCommand>(press => press.Button == button && press.Messages.Single().Equals(message)),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     private static SeasonRecord Season(int year, int quarter, DateTimeOffset? sealedAt = null)
@@ -87,7 +92,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
 
         await page.Find("[data-testid=seasons-roll]").ClickAsync(new MouseEventArgs());
 
-        _bus.Verify(b => b.Publish(It.IsAny<RollSeasonCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+        VerifyPressed("Roll now", new RollSeasonCommand());
         Assert.NotNull(page.Find("[data-testid=seasons-message]"));
     }
 
@@ -100,7 +105,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
 
         await page.Find("[data-testid=seasons-backfill]").ClickAsync(new MouseEventArgs());
 
-        _bus.Verify(b => b.Publish(It.IsAny<BackfillSeasonsCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+        VerifyPressed("Backfill seasons", new BackfillSeasonsCommand());
         Assert.Contains("background", page.Find("[data-testid=seasons-message]").TextContent);
     }
 }
