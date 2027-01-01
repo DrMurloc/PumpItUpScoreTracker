@@ -17,7 +17,7 @@
     private async Task OnPlayerSelected(string username)
     {
         PlayerParam = string.IsNullOrWhiteSpace(username) ? null : username;
-        await OpenPage.TellAsync(() => Js.InvokeVoidAsync("history.replaceState", null, "",
-            Navigation.GetUriWithQueryParameter("player", PlayerParam)));
+        await Js.InvokeVoidAsync("history.replaceState", null, "",
+            Navigation.GetUriWithQueryParameter("player", PlayerParam));
     }
 }

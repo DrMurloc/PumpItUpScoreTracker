@@ -1347,7 +1347,7 @@ else
         var url = NavManager.GetUriWithQueryParameters(
             $"/TierLists/{_folder}/{_level}/Breakdown",
             new Dictionary<string, object?> { { "Lens", _lens } });
-        await OpenPage.TellAsync(() => JSRuntime.InvokeVoidAsync("history.pushState", null, "", url));
+        await JSRuntime.InvokeVoidAsync("history.pushState", null, "", url);
     }
 
     protected override async Task OnInitializedAsync()

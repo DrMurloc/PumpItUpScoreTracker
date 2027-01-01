@@ -24,7 +24,7 @@ public sealed class ImportCredentialClientStore : IImportCredentialClientStore
 
     public async Task<StoredCredentialBlob?> Read(CancellationToken cancellationToken = default)
     {
-        var json = await OpenPage.AskAsync(() => _js.InvokeAsync<string?>("credentialStorage.get", cancellationToken, StorageKey));
+        var json = await _js.InvokeAsync<string?>("credentialStorage.get", cancellationToken, StorageKey);
         if (string.IsNullOrEmpty(json)) return null;
         try
         {

@@ -118,8 +118,8 @@
 
         try
         {
-            _module = await OpenPage.AskAsync(() => JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/range-slider.js"));
-            await OpenPage.TellAsync(() => _module.InvokeVoidAsync("attach", _root));
+            _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/range-slider.js");
+            await _module.InvokeVoidAsync("attach", _root);
         }
         catch (JSException)
         {

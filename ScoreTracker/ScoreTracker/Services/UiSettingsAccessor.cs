@@ -57,7 +57,7 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
 
         try
         {
-            var browserValue = await OpenPage.AskAsync(() => _browserStorage.GetAsync<string>(key));
+            var browserValue = await _browserStorage.GetAsync<string>(key);
             return browserValue.Success ? browserValue.Value : null;
         }
         catch (CryptographicException)
@@ -74,7 +74,7 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
             return;
         }
 
-        await OpenPage.TellAsync(() => _browserStorage.SetAsync(key, value));
+        await _browserStorage.SetAsync(key, value);
     }
 
     public async Task ClearSetting(string key, CancellationToken cancellationToken = default)
@@ -85,6 +85,6 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
             return;
         }
 
-        await OpenPage.TellAsync(() => _browserStorage.DeleteAsync(key));
+        await _browserStorage.DeleteAsync(key);
     }
 }

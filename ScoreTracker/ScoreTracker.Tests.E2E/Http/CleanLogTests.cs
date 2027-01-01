@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Seasons.Contracts.Queries;
 using ScoreTracker.Tests.E2E.Support;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Tests.E2E.Http;
 
@@ -20,7 +21,7 @@ public sealed class CleanLogTests(E2EAppFixture fixture)
         foreach (var handler in visit.ServiceProvider.GetServices<CircuitHandler>().OrderBy(handler => handler.Order)) await handler.OnCircuitClosedAsync(null!, CancellationToken.None);
         await visit.DisposeAsync();
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => mediator.Send(new GetSeasonsQuery()));
+        await Assert.ThrowsAsync<ReaderLeftException>(() => mediator.Send(new GetSeasonsQuery()));
     }
 
     [Fact]

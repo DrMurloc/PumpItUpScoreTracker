@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
 using Moq;
 using ScoreTracker.Web.Services;
 using Xunit;
@@ -50,31 +51,46 @@ public sealed class OpenPageTests
         Assert.IsType<TimeoutException>(await AskAfterwardsAsync(true, "a slow one"));
     }
 
-    [Theory]
-    [Trait("Verifies", "ISSUES-006")]
-    [InlineData(typeof(ReaderLeftException), 0)]
-    [InlineData(typeof(JSDisconnectedException), 0)]
-    [InlineData(typeof(TaskCanceledException), 1)]
-    [InlineData(typeof(JSException), 1)]
-    public void TheLogHearsOfEverythingButAReaderWhoLeft(Type kind, int lines)
+    private sealed class Browser : JSRuntime
     {
-        var (loggers, log) = (new Mock<ILoggerFactory>(), new Mock<ILogger>());
-        loggers.Setup(l => l.CreateLogger(It.IsAny<string>())).Returns(log.Object);
+        public Browser() => DefaultAsyncTimeout = TimeSpan.FromMilliseconds(1);
 
-        new LoggerOfAPage<OpenPageTests>(loggers.Object).LogError(kind == typeof(ReaderLeftException) ? new ReaderLeftException(new Exception()) : (Exception)Activator.CreateInstance(kind, "An example")!, "A save failed");
+        protected override void BeginInvokeJS(long taskId, string identifier, string? argsJson, JSCallResultType resultType, long targetInstanceId)
+        {
+        }
 
-        Assert.Equal(lines, log.Invocations.Count(call => call.Method.Name == nameof(ILogger.Log)));
+        protected override void EndInvokeDotNet(DotNetInvocationInfo invocationInfo, in DotNetInvocationResult invocationResult)
+        {
+        }
+    }
+
+    private static async Task<Exception> ThrownByAsync(Func<Task> work) => (await Record.ExceptionAsync(work))!;
+
+    public static async Task<IReadOnlyList<(Exception Thrown, bool IsLogged)>> WhatEnds()
+    {
+        var noAnswer = await ThrownByAsync(async () => await new Browser().InvokeVoidAsync("stop"));
+        var aTimeout = await ThrownByAsync(() => Task.FromCanceled(new CancellationToken(true)));
+        return
+        [
+            (new ReaderLeftException(aTimeout), false), (new JSDisconnectedException("Gone"), false), (noAnswer, false), (new AggregateException(noAnswer, new JSDisconnectedException("Gone")), false),
+            (aTimeout, true), (new JSException("It broke"), true), (new AggregateException(noAnswer, aTimeout), true), (new ObjectDisposedException(nameof(IServiceProvider)), true)
+        ];
     }
 
     [Fact]
     [Trait("Verifies", "ISSUES-006")]
-    public async Task AScriptAskedAfterTheReaderLeftIsCalledOffAndOneThatFailsStaysAnError()
+    public async Task TheLogHearsOfEverythingButAReaderWhoLeft()
     {
-        var asked = OpenPage.TellAsync(() => throw new JSDisconnectedException("Gone"));
+        foreach (var (thrown, isLogged) in await WhatEnds())
+        {
+            var (provider, log) = (new Mock<ILoggerProvider>(), new Mock<ILogger>());
+            provider.Setup(p => p.CreateLogger("A page")).Returns(log.Object);
+            log.Setup(l => l.IsEnabled(It.IsAny<LogLevel>())).Returns(true);
 
-        await Assert.ThrowsAsync<ReaderLeftException>(() => asked);
-        Assert.True(asked.IsCanceled);
-        await Assert.ThrowsAsync<JSException>(() => OpenPage.AskAsync<string>(() => throw new JSException("It broke")));
+            new LogWithoutGoodbyes(new LoggerFactory([provider.Object])).CreateLogger("A page").LogError(thrown, "A save failed");
+
+            Assert.True(isLogged == log.Invocations.Any(call => call.Method.Name == nameof(ILogger.Log)), thrown.ToString());
+        }
     }
 
     private sealed record Question(string Words) : IRequest<string>;

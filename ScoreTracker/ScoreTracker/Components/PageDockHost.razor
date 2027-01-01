@@ -33,8 +33,8 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await OpenPage.TellAsync(() => JSRuntime.InvokeVoidAsync("shell.setDockState", PageDock.DockContent != null, PageDock.FocusMode));
-        await OpenPage.TellAsync(() => JSRuntime.InvokeVoidAsync("pageDock.reset"));
+        await JSRuntime.InvokeVoidAsync("shell.setDockState", PageDock.DockContent != null, PageDock.FocusMode);
+        await JSRuntime.InvokeVoidAsync("pageDock.reset");
     }
 
     public void Dispose()
