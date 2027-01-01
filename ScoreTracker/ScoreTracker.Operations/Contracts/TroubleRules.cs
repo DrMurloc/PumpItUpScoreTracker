@@ -23,13 +23,13 @@ public static class TroubleRules
     {
         var today = DateOnly.FromDateTime(now.UtcDateTime);
         var onTheDatabase = broken.Where(each => each.Run.CrashedOnTheDatabase && now - each.Run.EndedAt < ACrashIsTheDatabasesFor).OrderByDescending(each => each.Run.EndedAt).ToArray();
-        var red = new Trouble?[] { Memory(now, telemetry), Database(now, telemetry, onTheDatabase), PiuGame(now, telemetry) }.OfType<Trouble>()
+        var above = new Trouble?[] { Memory(now, telemetry), Database(now, telemetry, onTheDatabase), PiuGame(now, telemetry) }.OfType<Trouble>()
             .Concat(broken.Except(onTheDatabase).OrderByDescending(each => each.Run.EndedAt).Select(each => new CrashedWork(each))).ToArray();
-        var slow = red.Length == 0 ? Pages(now, telemetry) : null;
+        var slow = above.Length == 0 ? Pages(now, telemetry) : null;
         var over = putAway.Where(each => tools.FirstOrDefault(tool => tool.Key == each.Key) is { } tool && !StaysAway(tool, each, today)).Select(each => each.Key).ToHashSet();
         var losing = tools.Select(tool => Loss(tool, today)).OfType<LosingTool>().OrderByDescending(each => each.Share)
             .ToLookup(each => !over.Contains(each.Tool.Key) && putAway.Any(away => away.Key == each.Tool.Key));
-        return new HealthRecord([.. red, .. slow == null ? Array.Empty<Trouble>() : [slow], .. losing[false]], losing[true].ToArray(), over.ToArray());
+        return new HealthRecord([.. above, .. slow == null ? Array.Empty<Trouble>() : [slow], .. losing[false]], losing[true].ToArray(), over.ToArray());
     }
 
     public static bool IsFailing(ServerHourRecord hour) => hour.Failed >= SomeCallsFail && hour.FailedShare >= ManyFail && hour.Slowest >= TooSlowToWaitFor;
