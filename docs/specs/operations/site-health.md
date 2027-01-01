@@ -53,7 +53,8 @@ be shown as a number, each one kept counted for as many as it stands for.
 
 ### Requirement: HEALTH-004 What counts as trouble
 The admin pages MUST count as trouble exactly what the table names, in its order, the first three with what to do about
-them. Red means that something is broken now, yellow that something is losing data or slowing down.
+them. Red means that something is broken now, yellow that something is losing data or slowing down. Only the database's
+own error MUST count as a timeout, whatever another error says.
 
 | Trouble | When | Tone |
 |---|---|---|
@@ -126,14 +127,16 @@ two hours before the worst hour to its end. At any other time it MUST show the s
 - **THEN** that one says "Ran since", and the other offers "Run again"
 
 ### Requirement: HEALTH-009 Every tool, and what it was sent
-`/Admin/Tools` MUST list every tool that was sent something or asked for something in two weeks, with its state (see
-REVIEW-002), what it gets, how many players share with it, the share of deliveries it lost on each of the fourteen days
-and in seven days, how long its server takes at the slowest, and for its calls to the API the share that failed and the
-slowest 1 in 20. The tools that were quiet MUST be named in one line. Deliveries MUST come from the site's own records,
-which are whole (see DELIVERY-015), and what is lost is a delivery that was abandoned (see DELIVERY-010), a first try
-still without an answer after a day, or a PIUGame session that wasn't taken (see PGSESS-009). A test delivery MUST NOT
-count. The fifty tools that were used most and fifty quiet names MUST be drawn, those that lose what they're sent first,
-and twenty of the yellow lines of HEALTH-004, each with how many more there are.
+`/Admin/Tools` MUST list the tools that were sent something or asked for something in two weeks, those that lose what
+they're sent first and then the most used, each with its state (see REVIEW-002), what it gets, how many players share
+with it, the share of deliveries it lost on each of the fourteen days and in seven days, how long its server takes at
+the slowest, and for its calls to the API the share that failed and the slowest 1 in 20. The tools that were quiet MUST
+be named in one line. At most fifty tools, fifty quiet names and twenty yellow lines of HEALTH-004 MUST be drawn, with
+how many more there are.
+
+Deliveries MUST come from the site's own records, which are whole (see DELIVERY-015), and what is lost is a delivery that
+was abandoned (see DELIVERY-010), a first try still without an answer after a day, or a PIUGame session that wasn't taken
+(see PGSESS-009). A test delivery MUST NOT count.
 
 #### Scenario: a server that takes too long
 - **GIVEN** Example Tracker was handed 134 sessions in seven days and took 58 of them

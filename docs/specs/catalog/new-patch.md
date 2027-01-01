@@ -15,12 +15,12 @@ maintainer. This spec holds where each thing comes from, what has to agree and w
 
 ### Requirement: PATCH-001 Looking for the next update
 "New patch", first on `/Admin/Charts`, MUST say which update came in last, with its day and how many songs and charts it
-had, and offer "Look for the next one", which reads PIUGAME's notices of Phoenix 2 updates. When a newer
-one is out, the earliest when there are several, it MUST say so, with its day, and offer "Bring in" and its version (see
-PATCH-009), until the site restarts. An update whose notice has neither a song nor anything that can't be read MUST be
-passed over and named. With none left, it MUST say "Nothing newer than" and the last one's version. The site MUST NOT
-look by itself. Where the site has no key for YouTube (`YouTube:ApiKey`), and while a weekly import runs, the button
-MUST be off and say why.
+had, and offer "Look for the next one", which reads PIUGAME's notices of Phoenix 2 updates. When a newer one is out, the
+earliest when there are several, it MUST say so, with its day, and offer "Bring in" and its version (see PATCH-009),
+until the site restarts. An update whose notice has neither a song nor anything that can't be read MUST be passed over
+and named. With none left, it MUST say "Nothing newer than" and the last one's version. The site MUST NOT look by
+itself. Where the site has no key for YouTube (`YouTube:ApiKey`), and while a weekly import runs, the button MUST be off
+and say why.
 
 #### Scenario: nothing new
 - **GIVEN** 1.04.0 is Phoenix 2's newest version in the catalog, and PIUGAME's newest update notice is the one for 1.04.0
@@ -100,7 +100,7 @@ of the table. A ghost chart (see GHOST-001) MUST NOT count as being on Phoenix 2
 |---|---|
 | nothing like it | is new |
 | nothing of that name, but a song by the same artist whose name holds this one's, is held by it or differs in at most two letters | doesn't agree (see PATCH-007) |
-| several songs of that name | doesn't agree |
+| several songs of that name, and not exactly one of them on Phoenix 2 | doesn't agree |
 | a song of that name by the same artist on Rise, and on no older mix | joins: each single is paired with the Rise single it was made from, in order of level, at most one level apart; every other chart is new |
 | a song of that name on Rise by another artist | doesn't agree |
 | a song of that name on an older mix, and not on Phoenix 2 | doesn't agree |
