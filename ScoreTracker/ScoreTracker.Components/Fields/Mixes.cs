@@ -15,4 +15,8 @@ public static class Mixes
     ];
 
     public static readonly IReadOnlyList<MixEnum> All = [.. Primary, .. Collections.SelectMany(group => group.Mixes)];
+
+    public static readonly IReadOnlyList<MixEnum> MainLine = All.Where(mix => !mix.IsBesideTheMainLine()).OrderBy(mix => mix.DisplayOrder()).ToArray();
+
+    public static readonly IReadOnlyList<MixEnum> Beside = [MixEnum.Rise, MixEnum.RiseArcade, MixEnum.Pro, MixEnum.Pro2, MixEnum.Infinity];
 }

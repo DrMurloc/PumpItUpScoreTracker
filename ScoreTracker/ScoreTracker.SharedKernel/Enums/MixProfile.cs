@@ -69,7 +69,16 @@ public sealed record MixProfile(
     TimeSpan SittingWindow,
     PumbilityRules Pumbility,
     int? OfficialRankingDepth,
-    int? OfficialChartBoardDepth = null);
+    int? OfficialChartBoardDepth = null)
+{
+    public string? ShortName { get; init; }
+
+    public string? ShorterName { get; init; }
+
+    public bool IsBesideTheMainLine { get; init; }
+
+    public bool HasTheOldScale { get; init; }
+}
 
 public static class MixProfiles
 {
@@ -90,6 +99,19 @@ public static class MixProfiles
         ScoringModel.Legacy, GradeLadder.Phoenix1, AwardSet.None, OfficialSite: null, Platform.Pad,
         HasLifebarModel: false, EveryLegacyType, MixArt.Flat, MixFeatures.None, QuarterHourSitting,
         PumbilityRules.None, OfficialRankingDepth: null);
+
+    private static readonly (MixEnum Mix, string Short, string Shorter)[] ShortNames =
+    {
+        (MixEnum.FirstDanceFloor, "1st", "1st"), (MixEnum.SecondUltimateRemix, "2nd", "2nd"),
+        (MixEnum.ThirdObg, "3rd", "3rd"), (MixEnum.ObgSeasonEvolution, "O.B.G SE", "S.E."),
+        (MixEnum.Collection, "Collection", "Coll."), (MixEnum.PerfectCollection, "Perfect", "Perf."),
+        (MixEnum.Premiere, "Premiere", "Prem."), (MixEnum.Prex, "Prex", "Prex"),
+        (MixEnum.Rebirth, "Rebirth", "Reb."), (MixEnum.Premiere2, "Premiere 2", "Prem. 2"),
+        (MixEnum.Prex2, "Prex 2", "Prex 2"), (MixEnum.Premiere3, "Premiere 3", "Prem. 3"),
+        (MixEnum.Prex3, "Prex 3", "Prex 3"), (MixEnum.Nx, "NX", "NX"), (MixEnum.Nx2, "NX2", "NX2"),
+        (MixEnum.NxAbsolute, "NXA", "NXA"), (MixEnum.FiestaEx, "Fiesta EX", "EX"),
+        (MixEnum.RiseArcade, "Rise Arcade", "Arcade")
+    };
 
     private static readonly IReadOnlyDictionary<MixEnum, MixProfile> All = Build();
 
@@ -128,6 +150,12 @@ public static class MixProfiles
             new MixArt("Phoenix2", null, HasHalfDoubleBubble: true),
             MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true, Titles = true }, RiseSitting, PumbilityRules.Phoenix2,
             OfficialRankingDepth: null);
+        foreach (var mix in new[] { MixEnum.Rise, MixEnum.RiseArcade, MixEnum.Pro, MixEnum.Pro2, MixEnum.Infinity })
+            all[mix] = all[mix] with { IsBesideTheMainLine = true };
+        foreach (var mix in all.Keys.Where(mix => mix.DisplayOrder() < MixEnum.Exceed.DisplayOrder()).ToArray())
+            all[mix] = all[mix] with { HasTheOldScale = true };
+        foreach (var (mix, name, shorter) in ShortNames)
+            all[mix] = all[mix] with { ShortName = name, ShorterName = shorter };
         return all;
     }
 }
