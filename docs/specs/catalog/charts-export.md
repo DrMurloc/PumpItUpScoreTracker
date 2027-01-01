@@ -9,11 +9,11 @@ claims:
 
 The Export CSV button on `/Charts` opens the Export charts dialog, where a viewer ticks the columns they want and
 downloads the charts matching the page's filters as a CSV file. The file's headers are fixed English names so a
-spreadsheet or a community tool can read it, apart from the piucenter columns, whose names follow PIU Center's data.
-A column the mix in view cannot carry is never offered or written, and the columns about a player's own scores are
-left out for a visitor who is not signed in. Anyone may download the file, signed in or not. How `/Charts` searches
-and filters (see CHARTS-002), a chart's own address, its skill chips, its PIU Center analysis, its PUMBILITY value and
-how a CSV download is encoded have their own specs; this one says what the dialog offers and what the file holds.
+spreadsheet or a community tool can read it, apart from the piucenter columns, whose names follow PIU Center's data. A
+column the mix in view cannot carry is never offered or written, and the columns about a player's own scores are left
+out for a visitor who is not signed in. Anyone may download the file, signed in or not. How `/Charts` searches and
+filters (see CHLIST-007), a chart's own address, its skill chips, its PIU Center analysis, its PUMBILITY value and how
+a CSV download is encoded have their own specs; this one says what the dialog offers and what the file holds.
 
 ## Requirements
 
@@ -78,37 +78,27 @@ Pass Difficulty ticked.
 - **WHEN** they open the dialog again on another day
 - **THEN** Artist is ticked, with the columns that were ticked before
 
-### Requirement: EXPORT-005 Anyone may download the charts matching the filters
-`GET Charts/Export.csv` MUST answer anyone, signed in or not, with the charts matching the filters below, one row per
-chart, ordered by `Sort` the way that sort orders `/Charts` (see CHARTS-013) - `Level` when `Sort` is missing or names
-no sort - ascending only when `Dir` is `asc` in any letter case and descending otherwise, whatever the sort's own first
-direction. The filters MUST read the values `/Charts` writes in its address, read as the table says, and a value the
-export cannot read MUST be no filter. The player filters MUST apply only to a signed-in player's own records and MUST
-be ignored for a visitor who is not signed in. The parameters marked "not read" MUST NOT narrow the file.
+### Requirement: EXPORT-005 The file holds what the list shows
+`GET Charts/Export.csv` MUST answer anyone, signed in or not, with exactly the charts `/Charts` lists for the same
+`Text`, `Filter` and `Sort` (see CHLIST-007), of all its pages, one row for each and in the same order. The older keys
+MUST be read as CHLIST-008 says, so that a file whose address somebody wrote with them still comes. A filter that
+can't be read MUST give the header row alone, and never every chart (see CHLIST-011). What a filter asks about the
+player MUST be left out for somebody who isn't signed in, and the file holds what fits the rest.
 
-| Parameter | In the export |
-|---|---|
-| `Song` (or `SongName`), `LevelMin`, `LevelMax` (or `Difficulty` for both), `Type` (or `ChartType`), `SongType`, `Artist` (or `SongArtist`), `StepArtist`, `NoteMin`, `NoteMax`, `Badges`, `DebutMix`, `Version`, `Channel`, `Slots` | read |
-| `BpmMin`, `BpmMax`, `NpsMin`, `NpsMax`, `SlMin`, `SlMax` | read as numbers in the page's language's own form (see LANG-010), so `7.5` is seven and a half only where that language writes a decimal point |
-| `PassDiff`, `ScoreDiff`, `Vote` | read |
-| `State`, `PhxGrade`, `PhxPlate`, `PhxMin`, `PhxMax`, `LegGrade`, `RecFrom`, `RecTo` | read, as player filters; `RecTo` counting through the end of its day |
-| `Sort`, `Dir` | read, for the order |
-| `Debut`, `Saved`, `CoOp`, `DurMin`, `DurMax`, `Page`, and an older address's `ScoreState` | not read |
-
-#### Scenario: a Favorites filter
-- **GIVEN** PlayerOne's `/Charts` shows only their 12 Favorites among the 30 Phoenix S20 charts
+#### Scenario: a player's Favorites
+- **GIVEN** 12 of the S20s of Phoenix 2 are Favorites of PlayerOne's, and `/Charts` shows them those 12
 - **WHEN** they download the CSV from the Export charts dialog
-- **THEN** the file holds a row for each of the 30 S20 charts
-
-#### Scenario: a visitor's player filter
-- **GIVEN** a visitor who is not signed in requests `GET Charts/Export.csv?Mix=Phoenix&LevelMin=20&LevelMax=20&State=Unplayed`
-- **WHEN** the file is written
-- **THEN** it lists the same charts as the same request without `State`
+- **THEN** the file holds 12 rows
 
 #### Scenario: a name sort
-- **GIVEN** a visitor's `/Charts` is sorted by Name, A to Z, an order the page writes as `Sort=Name` with no `Dir`
+- **GIVEN** a visitor's `/Charts` is sorted by Name, A to Z
 - **WHEN** they download the CSV from the Export charts dialog
-- **THEN** the file lists the charts Z to A
+- **THEN** the file lists the charts A to Z
+
+#### Scenario: an address from an old script
+- **GIVEN** a script asks for `GET Charts/Export.csv?Mix=Phoenix&LevelMin=20&LevelMax=20&State=Unplayed` without signing in
+- **WHEN** the file is written
+- **THEN** it lists every chart of Phoenix at 20
 
 ### Requirement: EXPORT-006 The mix a file is for
 The file MUST be for the mix `Mix` names, by its name in any letter case, as the Export charts dialog always sends the
@@ -170,7 +160,7 @@ every number but the BPM written with a `.` for the decimal point, and blank whe
 | `Badges` | Badges | the chart's top-3 PIU Center badges, each by its display name (see SKILLS-022) in English, in the order of their PIU Center names, separated by `; ` |
 | `PassDifficulty` | Pass Difficulty | the chart's Pass Difficulty tier (see CTIER-001) by its one-word name: `Overrated`, `VeryEasy`, `Easy`, `Medium`, `Hard`, `VeryHard`, `Underrated` or `Unrecorded` |
 | `ScoreDifficulty` | Score Difficulty | the chart's Score Difficulty tier (see CTIER-001), written the same way |
-| `CommunityVote` | Community Vote | the chart's Community Vote tier (see CHARTS-010), written the same way |
+| `CommunityVote` | Community Vote | the chart's Community Vote tier (see TIERS-023), written the same way |
 | `ScoringLevel` | Scoring level | the chart's scoring level (see SCLVL-008), to at most two decimals |
 | `CommunityVoteRating` | Community Vote rating | the chart's Community Vote rating, to at most two decimals |
 | `ScoreCount` | Score count | how many scores are tracked on the chart (see CSTATS-001) |

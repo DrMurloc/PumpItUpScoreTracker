@@ -451,8 +451,8 @@ job.
 
 | Kept | One per | Read by |
 |---|---|---|
-| Chart difficulty ratings | player, chart and mix, with the chart's stored rating, vote count and spread per mix | the Community Rating (see TIERS-022), and the chart list's Community Vote and a filter's `scoringLevel` on a mix with legacy scoring (see CHARTS-010, PQL-002) |
-| Difficulty placements | chart and mix, the tier last written from a chart's stored rating, in the Community Rating's bands | `pass-difficulty` on a mix with legacy scoring (see CTIER-018), and the chart list's Community Vote (see CHARTS-010) |
+| Chart difficulty ratings | player, chart and mix, with the chart's stored rating, vote count and spread per mix | the Community Rating (see TIERS-022), and on a mix with legacy scoring a filter's `scoringLevel` and the chart list's Scoring level (see PQL-002, CHLIST-006) |
+| Difficulty placements | chart and mix, the tier last written from a chart's stored rating, in the Community Rating's bands | `pass-difficulty` on a mix with legacy scoring (see CTIER-018), and the export's `CommunityVote` (see EXPORT-008) |
 | Co-op ratings | player, co-op chart and player part, with the chart's stored rating per part | the order of the co-op scores on a community's session card (see CARD-013) |
 | Chart preference ratings | player, chart and mix, with the chart's stored rating per mix | nothing |
 

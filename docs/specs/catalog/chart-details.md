@@ -5,7 +5,7 @@ prefix: DETAILS
 
 ## Purpose
 
-Chart Details is the one dialog a chart opens in from the lists across the site: the tier lists, the chart search, the
+Chart Details is the one dialog a chart opens in from the lists across the site: the tier lists, the chart list, the
 home page, the PUMBILITY section, the Official Leaderboards, the challenge boards, the randomizer and more. It opens
 over the page rather than leaving it, and on a phone it comes up from the bottom. It starts with the chart's video and
 the whole song in one line, then the player's own score and what the next grade takes, and holds up to five tabs -
@@ -29,7 +29,7 @@ or a comment would be lost.
 
 | Page | |
 |---|---|
-| `/Charts` | the chart search's results |
+| `/Charts` | the chart list's results |
 | `/TierLists` and `/TierLists/{ChartTypeRoute}/{LevelRoute:int}` | the tier list's chart cards |
 | `/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown` | the Personalized Breakdown's charts |
 | `/` and `/Home` | the home page's widgets (see HOME-007) |
@@ -144,7 +144,7 @@ open and which board was picked, until the dialog closes.
 | `Scores` | always | the chart's leaderboard (see CHARTLB-020) |
 | `Comments` | always | the chart's comments and the viewer's personal notes |
 | `Steps` | when the chart has a step chart on the mix the dialog shows (see STEPS-001) | the chart's step chart |
-| `Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019, POPULAR-017) |
+| `Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHLIST-012, POPULAR-017) |
 | `History` | to a signed-in player who has played the chart, on any mix that shares it | the player's Score History on the chart (see HISTORY-016) |
 
 #### Scenario: a signed-out visitor

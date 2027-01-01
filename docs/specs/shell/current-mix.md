@@ -68,9 +68,9 @@ their account (see ACCOUNT-014), and every visitor's pick, signed in or not, MUS
 days from that pick.
 
 #### Scenario: switching on a filtered chart list
-- **GIVEN** a signed-in player opened `/Charts` with Phoenix in view, set the level to 20 and up and turned to the second page, so that the address reads `/Charts?LevelMin=20&Page=2`
+- **GIVEN** a signed-in player opened `/Charts` with Phoenix in view, typed "banya" and turned to the second page, so that the address reads `/Charts?Text=banya&Page=2`
 - **WHEN** they pick Phoenix 2 from the mix pill
-- **THEN** `/Charts?LevelMin=20&Page=2` loads with Phoenix 2 in view
+- **THEN** `/Charts?Text=banya&Page=2` loads with Phoenix 2 in view
 - **AND** Phoenix 2 is saved on their account and remembered in this browser
 
 #### Scenario: a chart whose name is not plain ASCII

@@ -379,16 +379,19 @@ charts MUST carry the description's first sentence alone. A signed-in player's p
 - **AND** the description opens "210 S20 charts on Phoenix 2, sorted by how hard they are to pass. Easiest: "
 - **AND** the canonical address is `https://example.com/TierLists/Single/20`
 
-### Requirement: SEO-018 The chart list's head says how much it holds
-The head of `/Charts` MUST be titled "Song List and Charts — {mix}" and described "Every chart on {mix}: {s} songs and
-{c} charts. Search by song, artist, step artist, level, BPM or skill.", in the page's language, for the mix in view,
-{c} counting the charts CHARTS-001 lists and {s} their songs, whatever the address's query.
+### Requirement: SEO-018 A list's head says how much it holds
+The head of a list in the table MUST be titled and described as the table says, in the page's language, for the mix in
+view and with nothing asked, whatever the address's query.
+
+| Route | Title | Description |
+|---|---|---|
+| `/Charts` | "Charts on {mix}" | "{n} charts on {mix}, with levels, step artists, BPM and each mix they were on." |
 
 #### Scenario: a filtered address
-- **GIVEN** a crawler's mix in view is Phoenix 2, whose list holds 410 songs and 1,234 charts, and its request is answered in English
-- **WHEN** it requests `/Charts?LevelMin=20`
-- **THEN** the document title is "Song List and Charts — Phoenix 2 | PIU Scores"
-- **AND** the description opens "Every chart on Phoenix 2: 410 songs and 1,234 charts."
+- **GIVEN** a crawler's mix in view is Phoenix 2, which has 4,940 charts, and its request is answered in English
+- **WHEN** it requests `/Charts?Filter=level >= S20`
+- **THEN** the document title is "Charts on Phoenix 2 | PIU Scores"
+- **AND** the description opens "4,940 charts on Phoenix 2, with levels,"
 - **AND** the canonical address is `https://example.com/Charts`
 
 ### Requirement: SEO-019 Two tools and the leaderboards name themselves

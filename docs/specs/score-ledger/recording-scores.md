@@ -7,16 +7,16 @@ claims:
 
 ## Purpose
 
-A signed-in player types a score in one form, the Record Score form, wherever the site offers it: the chart page, the
-Quick Record button on a chart card on `/Charts`, and the Quick Record widget on the home page. In a chart's details
-they type it where their score stands (see RECORD-014). A tool does the same for a player with
-`POST api/phoenixScores`, using that player's personal token (see APIAUTH-001). A typed score is the player's own
-word: it replaces their record on the chart, lower or not (see BEST-003), and it is announced the way every typed
-score is (see BATCH-003). Typing is one of the ways scores reach PIU Scores (see IMPORT-002); importing from a PIUGAME
-account, uploading a spreadsheet, uploading XX letter grades and the Plays API each have their own spec, as do what
-becomes a player's record on a chart, a score's date, the grades and awards each mix hands out, saving while an
-official import runs (see IMPORT-013), the Quick Record widget's own steps (see QUICKREC-004), Score History, and the
-API's credentials and conventions. The tools that call the API are not described here.
+A signed-in player types a score in one form, the Record Score form, wherever the site offers it: the chart page,
+Record on a card of `/Charts`, and the Quick Record widget on the home page. In a chart's details they type it where
+their score stands (see RECORD-014). A tool does the same for a player with `POST api/phoenixScores`, using that
+player's personal token (see APIAUTH-001). A typed score is the player's own word: it replaces their record on the
+chart, lower or not (see BEST-003), and it is announced the way every typed score is (see BATCH-003). Typing is one of
+the ways scores reach PIU Scores (see IMPORT-002); importing from a PIUGAME account, uploading a spreadsheet,
+uploading XX letter grades and the Plays API each have their own spec, as do what becomes a player's record on a
+chart, a score's date, the grades and awards each mix hands out, saving while an official import runs (see
+IMPORT-013), the Quick Record widget's own steps (see QUICKREC-004), Score History, and the API's credentials and
+conventions. The tools that call the API are not described here.
 
 ## Requirements
 
@@ -29,18 +29,18 @@ are not this form and do not set the player's record (see WEEKPAGE-022, DAILY-00
 | Where | How the form is reached | Records to |
 |---|---|---|
 | The chart page | the pencil beside "Your best" (see RECORD-009) | the chart page's mix |
-| `/Charts` | the Quick Record button (a pencil) on a chart card, in the Comfortable density only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the chart's mix on the page |
+| `/Charts` | Record on a chart's card, in the Comfortable look only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the mix in view |
 | The home page | the Quick Record widget, after a chart is picked (see QUICKREC-004) | the widget's mix (see QUICKREC-002) |
 
 #### Scenario: a visitor on the chart list
 - **GIVEN** a visitor who is not signed in opens `/Charts` in the Comfortable density
 - **WHEN** the chart cards render
-- **THEN** no card carries the Quick Record button
+- **THEN** no card has Record
 
 #### Scenario: the Compact density
 - **GIVEN** PlayerOne is signed in and has `/Charts` in the Compact density
 - **WHEN** the charts render
-- **THEN** no chart offers the Quick Record button
+- **THEN** no jacket has Record
 
 ### Requirement: RECORD-002 The form opens filled with the player's record
 The form MUST open filled in with the player's current record on that chart and mix - its score, plate and whether it
@@ -142,7 +142,7 @@ After a save, each place MUST confirm it as the table says, whether or not the r
 | The Quick Record widget | its own confirmation (see QUICKREC-005) |
 
 #### Scenario: a quick record from the chart list
-- **GIVEN** PlayerOne opens Quick Record on Kugutsu S25 on `/Charts`
+- **GIVEN** PlayerOne presses Record on the card of Kugutsu S25 on `/Charts`
 - **WHEN** they save 987,654 with the plate SG
 - **THEN** the dialog closes and "Recorded Kugutsu S25" shows
 - **AND** Kugutsu's card shows 987,654 and SG
