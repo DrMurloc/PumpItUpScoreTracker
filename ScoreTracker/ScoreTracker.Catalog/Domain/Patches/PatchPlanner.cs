@@ -16,7 +16,8 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
         return new PatchPlanRecord(version, notice.Day, notice.Songs.Select(PlanOf).ToArray(),
         [
             .. notice.SongsPromised == 0 || notice.SongsPromised == notice.Songs.Count ? Array.Empty<PatchDisagreement>() : [new SongsMissing(notice.SongsPromised, notice.Songs.Count)],
-            .. notice.Unread.Select(line => new NoticeUnread(line)), .. videos.OfNoSong.Select(video => new VideoOfNoSong(video.Brief))
+            .. notice.Unread.Select(line => new NoticeUnread(line)),
+            .. videos.OfNoSong.GroupBy(video => video.Song.Trim()).Select(song => new VideosOfNoSong(song.Key, song.Select(video => video.Brief).ToArray(), InOrder(song.SelectMany(video => video.Charts).Distinct())))
         ]);
     }
 

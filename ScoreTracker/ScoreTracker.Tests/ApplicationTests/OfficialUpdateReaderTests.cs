@@ -139,7 +139,7 @@ public sealed class OfficialUpdateReaderTests
     [Trait("Verifies", "PATCH-001")]
     public async Task AListWithoutAnUpdateOfPhoenix2IsNeverTakenForNothingNew()
     {
-        _api.Setup(a => a.GetUpdateNotices(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([(318, "PIU PHOENIX v2.12.0 update Notice")]);
+        _api.Setup(a => a.GetUpdateNotices(MixEnum.Phoenix2, It.IsAny<HttpClient>(), It.IsAny<CancellationToken>())).ReturnsAsync([(318, "PIU PHOENIX v2.12.0 update Notice")]);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => Reader.GetNotices(MixEnum.Phoenix2, CancellationToken.None));
     }

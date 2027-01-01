@@ -13,7 +13,7 @@ public sealed record NotOneVideo(UpdateChart Chart, IReadOnlyList<PatchVideoReco
 public sealed record VideoOfNoChart(PatchVideoRecord Video, UpdateChart? Chart) : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
-public sealed record VideoOfNoSong(PatchVideoRecord Video) : PatchDisagreement;
+public sealed record VideosOfNoSong(string Song, IReadOnlyList<PatchVideoRecord> Videos, IReadOnlyList<UpdateChart> Charts) : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
 public sealed record OtherChartsOnTheBoards(IReadOnlyList<UpdateChart> OnlyOnTheBoards, IReadOnlyList<UpdateChart> OnlyInTheUpdate) : PatchDisagreement;

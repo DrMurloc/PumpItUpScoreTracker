@@ -986,6 +986,15 @@ public sealed class PiuGameApiTests
     private static HttpListener SiteAnswering(HttpStatusCode status, string? page = null)
     {
         var body = page == null ? Array.Empty<byte>() : File.ReadAllBytes(Path.Combine(FixtureRoot, page));
+        return SiteAnswering(visit =>
+        {
+            visit.Response.StatusCode = (int)status;
+            visit.Response.Close(body, false);
+        });
+    }
+
+    private static HttpListener SiteAnswering(Action<HttpListenerContext> answer)
+    {
         for (var port = 50100;; port++)
         {
             var site = new HttpListener();
@@ -999,19 +1008,33 @@ public sealed class PiuGameApiTests
                 continue;
             }
 
-            _ = AnswerEveryVisit(site, status, body);
+            _ = AnswerEveryVisit(site, answer);
             return site;
         }
     }
 
-    private static async Task AnswerEveryVisit(HttpListener site, HttpStatusCode status, byte[] body)
+    private static async Task AnswerEveryVisit(HttpListener site, Action<HttpListenerContext> answer)
     {
-        while (true)
+        while (true) answer(await site.GetContextAsync());
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-001")]
+    public async Task AVisitorReadsTheNoticesOnceTheHandshakeGaveThemACookie()
+    {
+        var page = await File.ReadAllBytesAsync(Path.Combine(FixtureRoot, "GetUpdateNotices_Phoenix2.html"));
+        using var site = SiteAnswering(visit =>
         {
-            var visit = await site.GetContextAsync();
-            visit.Response.StatusCode = (int)status;
-            visit.Response.Close(body, false);
-        }
+            var (isHandshake, isKnown) = (visit.Request.Url!.AbsolutePath == "/ssoc", visit.Request.Cookies["visitor"] != null);
+            if (isHandshake) visit.Response.AppendCookie(new Cookie("visitor", "yes", "/"));
+            else if (!isKnown) visit.Response.Redirect("/ssoc");
+            visit.Response.Close(isKnown && !isHandshake ? page : [], false);
+        });
+        var api = BuildApi("", new PiuGameConfiguration { Phoenix2BaseUrl = site.Prefixes.Single().TrimEnd('/'), RetryBaseDelayMilliseconds = 0 });
+
+        using var visitor = api.ClientForAVisitor(MixEnum.Phoenix2);
+
+        Assert.Equal(3, (await api.GetUpdateNotices(MixEnum.Phoenix2, visitor, CancellationToken.None)).Count);
     }
 
     [Fact]
@@ -1065,7 +1088,11 @@ public sealed class PiuGameApiTests
     [Trait("Verifies", "PATCH-001")]
     public async Task TheListOfNoticesIsReadWithTheirNumbers()
     {
-        var notices = await BuildApi(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetUpdateNotices_Phoenix2.html"))).GetUpdateNotices(MixEnum.Phoenix2, CancellationToken.None);
+        var (client, asked) = CapturingHttpClientReturning(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetUpdateNotices_Phoenix2.html")));
+
+        var notices = await BuildApi("").GetUpdateNotices(MixEnum.Phoenix2, client, CancellationToken.None);
+
+        Assert.Equal("https://piugame.com/phoenix2_notice?sca=update", asked.Single().ToString());
 
         Assert.Equal([(362, "PIU PHOENIX 2 v1.04.0 update Notice"), (357, "PIU PHOENIX 2 v1.02.0 / v1.02.1 update Notice"), (318, "PIU PHOENIX v2.12.0 update Notice")], notices);
     }
@@ -1074,7 +1101,11 @@ public sealed class PiuGameApiTests
     [Trait("Verifies", "PATCH-003")]
     public async Task ANoticeIsReadLineByLine()
     {
-        var lines = await BuildApi(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetUpdateNotice_Phoenix2.html"))).GetUpdateNotice(MixEnum.Phoenix2, 362, CancellationToken.None);
+        var (client, asked) = CapturingHttpClientReturning(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetUpdateNotice_Phoenix2.html")));
+
+        var lines = await BuildApi("").GetUpdateNotice(MixEnum.Phoenix2, client, 362, CancellationToken.None);
+
+        Assert.Equal("/phoenix2_notice?sca=update&wr_id=362", asked.Single().PathAndQuery);
 
         Assert.Equal(
         [

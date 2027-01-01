@@ -1318,10 +1318,15 @@ internal sealed class PiuGameApi : IPiuGameApi
         };
     }
 
-    public async Task<IReadOnlyList<(int Id, string Title)>> GetUpdateNotices(MixEnum mix,
+    public HttpClient ClientForAVisitor(MixEnum mix)
+    {
+        return SessionClient(_urls.BaseUrlFor(mix), new CookieContainer());
+    }
+
+    public async Task<IReadOnlyList<(int Id, string Title)>> GetUpdateNotices(MixEnum mix, HttpClient client,
         CancellationToken cancellationToken)
     {
-        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}{UpdateNotices}", cancellationToken);
+        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}{UpdateNotices}", cancellationToken, client);
         var document = new HtmlDocument();
         document.LoadHtml(html);
         return (document.DocumentNode.SelectNodes("//td[contains(@class,'w_tit')]//a") ?? Enumerable.Empty<HtmlNode>())
@@ -1330,9 +1335,10 @@ internal sealed class PiuGameApi : IPiuGameApi
             .Select(link => (int.Parse(link.Id.Groups[1].Value, CultureInfo.InvariantCulture), link.Title)).ToArray();
     }
 
-    public async Task<IReadOnlyList<string>> GetUpdateNotice(MixEnum mix, int id, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> GetUpdateNotice(MixEnum mix, HttpClient client, int id,
+        CancellationToken cancellationToken)
     {
-        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}{UpdateNotices}&wr_id={id}", cancellationToken);
+        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}{UpdateNotices}&wr_id={id}", cancellationToken, client);
         var document = new HtmlDocument();
         document.LoadHtml(html);
         return (document.DocumentNode.SelectNodes("//div[contains(@class,'board_view_top') or contains(@class,'board_view_middle')]") ?? Enumerable.Empty<HtmlNode>())

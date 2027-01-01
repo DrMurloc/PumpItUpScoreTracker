@@ -58,8 +58,12 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts
         Task<PiuGameGetSongPageResult> GetSongPage(MixEnum mix, HttpClient client, string songId,
             CancellationToken cancellationToken);
 
-        Task<IReadOnlyList<(int Id, string Title)>> GetUpdateNotices(MixEnum mix, CancellationToken cancellationToken);
+        HttpClient ClientForAVisitor(MixEnum mix);
 
-        Task<IReadOnlyList<string>> GetUpdateNotice(MixEnum mix, int id, CancellationToken cancellationToken);
+        Task<IReadOnlyList<(int Id, string Title)>> GetUpdateNotices(MixEnum mix, HttpClient client,
+            CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<string>> GetUpdateNotice(MixEnum mix, HttpClient client, int id,
+            CancellationToken cancellationToken);
     }
 }

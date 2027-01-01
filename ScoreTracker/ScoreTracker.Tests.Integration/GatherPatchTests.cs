@@ -68,8 +68,8 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         var (piuGame, language) = (Mock.Get(site.Get<IPiuGameApi>()), "en");
         piuGame.Setup(p => p.GetSessionId(MixEnum.Phoenix2, "service", "secret", It.IsAny<CancellationToken>())).ReturnsAsync(() => (new HttpClient(), "sid"));
         piuGame.Setup(p => p.SetLanguage(MixEnum.Phoenix2, It.IsAny<HttpClient>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).Callback((MixEnum _, HttpClient _, string asked, CancellationToken _) => language = asked == "kr" ? "ko" : asked).Returns(Task.CompletedTask);
-        piuGame.Setup(p => p.GetUpdateNotices(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync([(370, "PIU PHOENIX 2 v1.05.0 update Notice"), (362, "PIU PHOENIX 2 v1.04.0 update Notice")]);
-        piuGame.Setup(p => p.GetUpdateNotice(MixEnum.Phoenix2, 370, It.IsAny<CancellationToken>())).ReturnsAsync(Notice);
+        piuGame.Setup(p => p.GetUpdateNotices(MixEnum.Phoenix2, It.IsAny<HttpClient>(), It.IsAny<CancellationToken>())).ReturnsAsync([(370, "PIU PHOENIX 2 v1.05.0 update Notice"), (362, "PIU PHOENIX 2 v1.04.0 update Notice")]);
+        piuGame.Setup(p => p.GetUpdateNotice(MixEnum.Phoenix2, It.IsAny<HttpClient>(), 370, It.IsAny<CancellationToken>())).ReturnsAsync(Notice);
         piuGame.Setup(p => p.Get20AboveSongs(MixEnum.Phoenix2, 1, It.IsAny<CancellationToken>(), It.IsAny<HttpClient>(), It.IsAny<string>())).ReturnsAsync((MixEnum _, int _, CancellationToken _, HttpClient _, string filter) => new PiuGameGetSongsResult
         {
             IsEnd = true, Results = filter switch { "20" => [Board("Skyfall", 20)], "22" => [Board("Bamboo", 22)], _ => [Board("Onslaught", 27)] }

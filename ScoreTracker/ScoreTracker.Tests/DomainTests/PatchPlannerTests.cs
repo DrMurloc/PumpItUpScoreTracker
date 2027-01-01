@@ -170,12 +170,14 @@ public sealed class PatchPlannerTests
         GivenInTheCatalog("The Stranger", on: (MixEnum.Phoenix2, "S17"));
         GivenASong("Skyfall", "S17 D20", videos: "S17|D20|S19");
         GivenAVideo("The Stranger (더 스트레인저) S17");
-        var nobodys = GivenAVideo("Beethoven Virus (베토벤 바이러스) S18");
+        GivenAVideo("Beethoven Virus (베토벤 바이러스) D20");
+        GivenAVideo("Beethoven Virus (베토벤 바이러스) S16, S18");
 
         var plan = Plan();
 
         Assert.Equal("S19", Assert.IsType<VideoOfNoChart>(Assert.Single(plan.Songs[0].Disagreements)).Chart!.ToString());
-        Assert.Equal(nobodys.Id, Assert.IsType<VideoOfNoSong>(Assert.Single(plan.Loose)).Video.Id);
+        var ofNoSong = Assert.IsType<VideosOfNoSong>(Assert.Single(plan.Loose));
+        Assert.Equal(("Beethoven Virus (베토벤 바이러스)", 2, "S16 S18 D20"), (ofNoSong.Song, ofNoSong.Videos.Count, string.Join(" ", ofNoSong.Charts)));
         Assert.Equal(2, plan.Disagreements);
     }
 

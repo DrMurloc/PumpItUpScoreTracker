@@ -17,11 +17,14 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
 
     private static readonly string[] Filters = ["20", "21", "22", "23", "24", "25", "26", "27over", "coop"];
 
+    private HttpClient? _visitor;
+    private HttpClient? _account;
+
     public IDisposable? TryKeepTheImportOut() => language.TryTake();
 
     public async Task<IReadOnlyList<UpdateNoticeTitle>> GetNotices(MixEnum mix, CancellationToken cancellationToken)
     {
-        var notices = (await piuGame.GetUpdateNotices(mix, cancellationToken))
+        var notices = (await piuGame.GetUpdateNotices(mix, _visitor ??= piuGame.ClientForAVisitor(mix), cancellationToken))
             .Select(notice => (notice.Id, notice.Title, Version: NoticeReader.VersionIn(notice.Title))).Where(notice => notice.Version != null)
             .Select(notice => new UpdateNoticeTitle(notice.Id, notice.Title, notice.Version!)).ToArray();
         return notices.Length > 0 ? notices : throw new InvalidOperationException("PIUGAME’s list of updates names no Phoenix 2 update: its page looks different now.");
@@ -29,13 +32,13 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
 
     public async Task<UpdateNotice> GetNotice(MixEnum mix, int id, CancellationToken cancellationToken)
     {
-        var lines = await piuGame.GetUpdateNotice(mix, id, cancellationToken);
+        var lines = await piuGame.GetUpdateNotice(mix, _visitor ??= piuGame.ClientForAVisitor(mix), id, cancellationToken);
         return lines.Count > 0 ? NoticeReader.Read(lines) : throw new InvalidOperationException("PIUGAME’s notice has no text where it used to stand: its page looks different now.");
     }
 
     public async Task<IReadOnlyList<OfficialBoard>> GetBoards(MixEnum mix, CancellationToken cancellationToken)
     {
-        using var client = await piuGame.SignInAsTheService(mix, configuration.Value, cancellationToken);
+        var client = _account ??= await piuGame.SignInAsTheService(mix, configuration.Value, cancellationToken);
         var boards = new Dictionary<string, OfficialBoard>();
         foreach (var filter in Filters)
             for (var page = 1;; page++)
@@ -53,7 +56,7 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
     public async Task<IReadOnlyDictionary<string, string>> GetKoreanNames(MixEnum mix, IReadOnlyCollection<string> boards, CancellationToken cancellationToken)
     {
         if (boards.Count == 0) return new Dictionary<string, string>();
-        using var client = await piuGame.SignInAsTheService(mix, configuration.Value, cancellationToken);
+        var client = _account ??= await piuGame.SignInAsTheService(mix, configuration.Value, cancellationToken);
         var names = new Dictionary<string, string>();
         ExceptionDispatchInfo? stopped = null;
         try

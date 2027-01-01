@@ -44,7 +44,7 @@ public static class PatchWords
         NotOneVideo several => $"{several.Chart} has {Number(several.Videos.Count)} videos: {Listed(several.Videos.Select(Quoted))}.",
         VideoOfNoChart { Chart: { } chart } video => $"A video shows {chart}, which the notice doesn’t list: {Quoted(video.Video)}.",
         VideoOfNoChart video => $"A video doesn’t say in its title which chart it shows: {Quoted(video.Video)}.",
-        VideoOfNoSong video => $"A video fits no song: {Quoted(video.Video)}.",
+        VideosOfNoSong videos => $"{(videos.Videos.Count == 1 ? "A video shows" : $"{Number(videos.Videos.Count).AsAStart()} videos show")} “{videos.Song}”, which the notice doesn’t name and Phoenix 2 doesn’t have{(videos.Charts.Count == 0 ? "" : $": {Named(videos.Charts)}")}.",
         OtherChartsOnTheBoards charts => Apart("PIUGAME’s boards have", charts.OnlyOnTheBoards, charts.OnlyInTheUpdate, "PIUGAME’s boards don’t"),
         NotOneBoardSong { OnTheBoards.Count: 0 } => "It isn’t on PIUGAME’s boards, so it has no jacket and no Korean name.",
         NotOneBoardSong several => $"PIUGAME’s boards have {Number(several.OnTheBoards.Count)} songs of that name: {Listed(several.OnTheBoards)}.",
@@ -66,7 +66,7 @@ public static class PatchWords
     {
         return string.Join(" · ", new[]
         {
-            song.Artist ?? "no artist", song.Channel?.GetName() ?? (song.Category == null ? "no channel" : $"no channel for “{song.Category}”"), song.Bpm is { } bpm ? $"{bpm} BPM" : "no BPM", song.Standing == PatchStanding.Joins ? "from RISE" : null
+            song.Artist ?? "no artist", song.Channel?.GetName() ?? (song.Category == null ? "no channel" : $"no channel for “{song.Category}”"), song.Bpm is { } bpm ? $"{string.Join(" to ", new[] { bpm.Min, bpm.Max }.Distinct().Select(speed => speed.ToString("0.##", CultureInfo.InvariantCulture)))} BPM" : "no BPM", song.Standing == PatchStanding.Joins ? "from RISE" : null
         }.OfType<string>());
     }
 
@@ -86,10 +86,10 @@ public static class PatchWords
 
     private static string InWords(this CatalogInNumbers found)
     {
-        return string.Join(" ", new[]
+        return string.Join(". ", new[]
         {
             Said(found.New, "is new", "are new"), Said(found.Joining, "came from RISE and joins its charts", "came from RISE and join their charts"), Said(found.InAlready, "is in already", "are in already"), Said(found.Doubtful, "may be in the catalog already", "may be in the catalog already")
-        }.OfType<string>().Select(each => $"{each}."));
+        }.OfType<string>());
 
         static string? Said(int count, string one, string many) => count == 0 ? null : $"{count} {(count == 1 ? one : many)}";
     }

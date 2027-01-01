@@ -138,7 +138,7 @@ public sealed class NewPatchTests : AdminTestBase
         Patch = Patch with { Gathering = Gathered };
         await Hub.PublishAsync(UiTopics.NewPatch, new PatchGatheringChangedEvent());
 
-        Assert.Equal(["1.05.0: 10 songs, 90 charts", "66 videos, and every chart has exactly one", "10 jackets, 10 Korean names", "8 are new. 2 came from RISE and join their charts.", "1 thing doesn’t agree"],
+        Assert.Equal(["1.05.0: 10 songs, 90 charts", "66 videos, and every chart has exactly one", "10 jackets, 10 Korean names", "8 are new. 2 came from RISE and join their charts", "1 thing doesn’t agree"],
             Panel(page).QuerySelectorAll(".piu-ticksteps small").Select(Words));
         Assert.Null(TheButton(page).GetAttribute("aria-busy"));
         Assert.Contains("Looked 10:00 AM.", Words(Panel(page)));
@@ -172,12 +172,12 @@ public sealed class NewPatchTests : AdminTestBase
     [Trait("Verifies", "PATCH-008")]
     public void TheGatheredUpdateIsShownWithEverySong()
     {
-        GivenAPlan(Song("Onslaught", "S14 D27"), Song("Save Yourself", "S4 C2", PatchStanding.Joins), Song("Until Defined", "S12") with { Jacket = null, Channel = null, Category = "EDM", Artist = null, Bpm = null }, Song("In Before", "S1", PatchStanding.IsIn));
+        GivenAPlan(Song("Onslaught", "S14 D27") with { Bpm = Bpm.From(82.8571m, 145) }, Song("Save Yourself", "S4 C2", PatchStanding.Joins), Song("Until Defined", "S12") with { Jacket = null, Channel = null, Category = "EDM", Artist = null, Bpm = null }, Song("In Before", "S1", PatchStanding.IsIn));
 
         var panel = Panel(Open());
 
         Assert.Equal("1.05.0 is out 27 January: 3 songs, 5 charts. They’re gathered here, and nothing is added yet.", Words(panel.QuerySelector(".words")!));
-        Assert.Equal(["Onslaught Example (예시) · Xross · 175 BPM", "Save Yourself Example (예시) · Xross · 175 BPM · from RISE", "Until Defined no artist · no channel for “EDM” · no BPM"], panel.QuerySelectorAll(".ad-songs .words").Select(Words));
+        Assert.Equal(["Onslaught Example (예시) · Xross · 82.86 to 145 BPM", "Save Yourself Example (예시) · Xross · 175 BPM · from RISE", "Until Defined no artist · no channel for “EDM” · no BPM"], panel.QuerySelectorAll(".ad-songs .words").Select(Words));
         Assert.Equal(["Single 14, Double 27", "Single 4, Co-op, 2 players", "Single 12"], panel.QuerySelectorAll(".ad-songs .balls").Select(balls => string.Join(", ", balls.QuerySelectorAll("img").Select(ball => ball.GetAttribute("alt")))));
         Assert.Equal(2, panel.QuerySelectorAll(".ad-songs img.piu-jacket[src='https://piugame.com/data/song_img2/aaaa.png']").Length);
         Assert.Empty(panel.QuerySelectorAll(".told"));
@@ -209,9 +209,9 @@ public sealed class NewPatchTests : AdminTestBase
     public void WhatFitsNoSongStandsThereWithoutOne()
     {
         GivenAPlan(Song("Skyfall", "S17"));
-        Patch = Patch with { Plan = Patch.Plan! with { Loose = [new SongsMissing(11, 10), new VideoOfNoSong(new PatchVideoRecord("id", "Beethoven Virus S18"))] } };
+        Patch = Patch with { Plan = Patch.Plan! with { Loose = [new SongsMissing(11, 10), new VideosOfNoSong("Beethoven Virus", [new PatchVideoRecord("id", "title"), new PatchVideoRecord("id", "title")], [Chart("S16"), Chart("D20")])] } };
 
-        Assert.Equal("The notice says 11 songs, and 10 could be read. A video fits no song: “Beethoven Virus S18”.", Words(Panel(Open()).QuerySelector(".told > p")!));
+        Assert.Equal("The notice says 11 songs, and 10 could be read. Two videos show “Beethoven Virus”, which the notice doesn’t name and Phoenix 2 doesn’t have: S16 and D20.", Words(Panel(Open()).QuerySelector(".told > p")!));
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public sealed class NewPatchTests : AdminTestBase
     {
         PatchDisagreement[] all =
         [
-            new NotOneVideo(Chart("S1"), []), new VideoOfNoChart(new PatchVideoRecord("id", "title"), null), new VideoOfNoSong(new PatchVideoRecord("id", "title")), new OtherChartsOnTheBoards([], [Chart("D20")]), new NotOneBoardSong(["One", "Two"]), new TwoSpeeds("1", [("2", 1)]),
+            new NotOneVideo(Chart("S1"), []), new VideoOfNoChart(new PatchVideoRecord("id", "title"), null), new VideosOfNoSong("One", [new PatchVideoRecord("id", "title")], []), new OtherChartsOnTheBoards([], [Chart("D20")]), new NotOneBoardSong(["One", "Two"]), new TwoSpeeds("1", [("2", 1)]),
             new NothingSays(PatchDetail.KoreanName, []), new KoreanNameTaken("예시", ["One"]), new SomethingLikeIt(["One"]), new SeveralInTheCatalog(["One", "one"]), new OtherChartsOnPhoenix2([], [Chart("D20")]), new OnOtherMixes([]), new PairLeftOpen(Chart("S1"), [3]), new NoticeUnread("S2O"), new SongsMissing(2, 1)
         ];
 
