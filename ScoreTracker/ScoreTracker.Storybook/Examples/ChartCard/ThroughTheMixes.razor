@@ -1,0 +1,7 @@
+@inherits MyCharts
+<div class="piu-charts pg-jobs">
+    <figure><ChartCard Item="SampleTrails.SlamS18.In(MixEnum.Phoenix2)" OnToDo="@Save("Slam S18")" /><figcaption><b>Passed on this mix</b></figcaption></figure>
+    <figure><ChartCard Item="SampleTrails.ExtravaganzaS11.In(MixEnum.Phoenix2)" OnToDo="@Save("Extravaganza S11")" /><figcaption><b>Passed on another</b>Your newest from elsewhere stands beside “Not played”.</figcaption></figure>
+    <figure><ChartCard Item="@(SampleTrails.NineteenFiftyS16.In(MixEnum.Prime) with { NamesItsMix = true })" OnToDo="@Save("1950 S16")" /><figcaption><b>Read on another mix</b>The card names it.</figcaption></figure>
+    <figure><ChartCard Item="@(SampleTrails.NineteenFortyEight.In(MixEnum.Rise) with { NamesItsMix = true })" OnToDo="@Save("1948 HD28")" /><figcaption><b>Never on the main line</b></figcaption></figure>
+</div>

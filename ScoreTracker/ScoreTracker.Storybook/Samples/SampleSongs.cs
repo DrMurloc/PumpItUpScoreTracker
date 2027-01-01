@@ -1,5 +1,6 @@
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Storybook;
 
@@ -96,6 +97,21 @@ public static class SampleSongs
         Song("Big Daddy", "USAO", 122, "BigDaddy"),
         Song("Doppelganger", "MonstDeath", 120, "Doppelgangerc"),
         Song("Digitalis", "NeLiME", 120, "Digitalis")
+    ];
+
+    public static readonly IReadOnlyList<Song> FromOlderMixes =
+    [
+        Song("Slam", "Novasonic", 99, "Slam") with { Bpm = 131.99m },
+        Song("Passacaglia", "SynthWulf", 113, "Passacaglia") with { Bpm = 175m },
+        Song("Extravaganza", "BanYa", 98, "Extravaganza") with { Bpm = 195m },
+        Song("Bee", "BanYa", 88, "Bee") with { Bpm = 160m },
+        Song("Storm", "KOYOTE", 118, "Storm") with { Bpm = 139m },
+        Song("1948", "SLAM", 125, "1948") with { Bpm = 240m },
+        Song("1950", "SLAM", 120, "1950") with { Bpm = 200m },
+        Song("Beat of The War", "BanYa", 93, "BeatofTheWar") with { Bpm = Bpm.From(140, 202) },
+        Song("Neo Catharsis", "TAG underground overlay", 125, "NeoCatharsis") with { Bpm = Bpm.From(120, 300) },
+        Song("Adios", "Eun Ji Won", 0, "Adios") with { Bpm = 123m },
+        Song("45RPM & Eun Ji Won Mix", "45RPM & Eun Ji Won", 0, "45RPMEunJiWonMix", SongType.Remix) with { Bpm = 123m }
     ];
 
     public static TimeSpan? KnownLength(this Song song) => song.Duration == TimeSpan.FromSeconds(MadeUp) ? null : song.Duration;

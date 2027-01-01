@@ -1,0 +1,46 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("A card, a tile and a row draw it by themselves when their `ChartItem` has a `Trail`. Every chart has the same place for each mix, so two lines can be compared. All charts of a song, large, are `SongTrails`.")]
+@attribute [AnswersKey("Tab", "Goes to it when it’s a link.")]
+@attribute [AnswersKey("Enter", "Opens the song.")]
+@inject IStringLocalizer L
+
+@if (Href != null)
+{
+    <a @attributes="More" class="piu-trail" href="@Href"><span class="piu-hide">@L["{0}: {1}. Open the song", Chart.Song.Name, Words]</span>@Drawn</a>
+}
+else
+{
+    <span @attributes="More" class="piu-trail"><span class="piu-hide">@Words</span>@Drawn</span>
+}
+
+@code {
+    private Trail _trail = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Whose levels they are.")]
+    public Chart Chart { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every mix it was on, in any order, with the viewer’s best. Leave the bests out for a visitor.")]
+    public IReadOnlyList<TrailStop> Stops { get; set; } = [];
+
+    [Parameter]
+    [Says("`Medium` for a card, a row or a table, with the levels and where it began. `Small` for a jacket: the line alone.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("Makes it a link: to the page of its song.")]
+    public string? Href { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Words => _trail.InWords(L);
+
+    private RenderFragment Drawn => _trail.Drawn(Size, L);
+
+    protected override void OnParametersSet() => _trail = new Trail(Chart, Stops);
+}

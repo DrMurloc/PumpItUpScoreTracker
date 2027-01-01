@@ -14,6 +14,8 @@ internal sealed record RowTracks
     private const double AnyEnd = 6;
     private const double Figures = 4.25;
     private const double Words = 8.25;
+    private const double Line = 13.25;
+    private const double NameOfAMix = 6.5;
     private const int Last = 50;
 
     public required IReadOnlyList<Column<ChartItem>> Columns { get; init; }
@@ -23,6 +25,10 @@ internal sealed record RowTracks
     public double Bubble { get; init; }
 
     public bool HasMarks { get; init; }
+
+    public bool HasTrails { get; init; }
+
+    public bool NamesMixes { get; init; }
 
     public bool HasScores { get; init; }
 
@@ -42,7 +48,10 @@ internal sealed record RowTracks
             var worth = !HasWorth ? 0 : hasEnd ? Worth : Worth + Edge;
             var end = HasEndOfItsOwn ? AnyEnd : HasButtons ? Button : 0;
             var tracks = new List<string> { $"[bubble] {Rem(bubble)} [picture] {Rem(Picture)} [who] minmax(5rem,1fr)" };
-            tracks.AddRange(OfColumns(bubble + Picture + Name + score + worth + end));
+            var life = (HasTrails ? Line : 0) + (NamesMixes ? NameOfAMix : 0);
+            tracks.AddRange(OfColumns(bubble + Picture + Name + life + score + worth + end));
+            if (HasTrails) tracks.Add($"[trail] {Rem(Line)}");
+            if (NamesMixes) tracks.Add($"[of] {Rem(NameOfAMix)}");
             tracks.Add($"[score] {Rem(score)}");
             if (HasWorth) tracks.Add($"[value] {Rem(worth)}");
             if (hasEnd) tracks.Add(HasEndOfItsOwn ? "[end] auto" : $"[end] {Rem(end)}");

@@ -1,0 +1,211 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("The large drawing for a song’s page. The mixes’ names stay in sight while the page scrolls. One chart by itself is a `LevelTrail`.")]
+@attribute [AnswersKey("Tab", "From chart to chart.")]
+@attribute [AnswersKey("Enter", "Opens the chart.")]
+@inject IStringLocalizer L
+
+<section aria-label="@TrailWords.Drawing(L)" @attributes="More" class="piu-songtrails" data-olds="@((_olds.Length > 0).When())" data-few="@((_mains.Length + _besides.Length < FewMixes).When())" style="--places:@Tracks(false);--few-places:@_thinOlds @Tracks(true)">
+    @if (_here.Length + _gone.Length > 0)
+    {
+        <div class="heads" aria-hidden="true">
+            @if (_olds.Length > 0)
+            {
+                <span class="before">@TrailWords.OldScale(L)</span>
+            }
+            @foreach (var mix in _places.Keys)
+            {
+                <span @key="mix" data-now="@((mix == Mix).When())" data-old="@mix.HasTheOldScale().When()" data-none="@((!_had.Contains(mix)).When())" style="@Column(mix)"><b translate="no">@mix.GetShortName()</b><small>@Years?.GetValueOrDefault(mix, null)</small></span>
+            }
+        </div>
+    }
+    @Rows(TrailWords.On(Mix, L), _here)
+    @Rows(TrailWords.NotOn(Mix, L), _gone)
+    @foreach (var (words, charts) in _alone)
+    {
+        <div @key="words" class="alone">
+            <h3>@words</h3>
+            <div class="balls">
+                @foreach (var chart in charts)
+                {
+                    var stop = chart.Stops[^1];
+                    <span @key="chart.Chart.Id" class="one" data-chart="@chart.Chart.Id">@Pressed(chart, stop)@ChartBubble.Of(chart.AsItWas(stop), stop.Mix, false, false, Ball, null, true)@if (stop.Best != null) {<span class="got" aria-hidden="true">@TrailMarks.Best(stop, L)</span>}</span>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private const int FewMixes = 7;
+    private const string Ball = "--bubble:2rem";
+    private const double Ground = 23;
+    private const double Steepest = 6;
+    private const double Room = 20;
+    private const double OldGround = 14;
+    private const double ALetter = .3;
+    private const double NarrowestOld = 2.5;
+    private const int TooNear = 4;
+    private const int AtTheEdge = 3;
+
+    private MixEnum[] _olds = [];
+    private MixEnum[] _mains = [];
+    private MixEnum[] _besides = [];
+    private IReadOnlyDictionary<MixEnum, int> _places = new Dictionary<MixEnum, int>();
+    private HashSet<MixEnum> _had = [];
+    private HashSet<MixEnum> _numbered = [];
+    private Trail[] _here = [];
+    private Trail[] _gone = [];
+    private IReadOnlyList<(string Words, Trail[] Charts)> _alone = [];
+    private string _thinOlds = "0";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every chart the song ever had, each with its mixes and the viewer’s bests, in any order.")]
+    public IReadOnlyList<ChartTrail> Charts { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The mix in view. Its charts come first.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [Says("The year each mix came out in, under its name.")]
+    public IReadOnlyDictionary<MixEnum, int?>? Years { get; set; }
+
+    [Parameter]
+    [Says("A chart was pressed. Without it, `ChartDetails` opens over the page.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var all = Charts.Where(chart => chart.Stops.Count > 0).Select(chart => new Trail(chart.Chart, chart.Stops)).OrderBy(chart => SongWords.PlaceOf(chart.Chart.Type)).ThenBy(chart => (chart.Newest ?? chart.Stops[^1]).Level).ToArray();
+        _had = all.SelectMany(chart => chart.Stops).Select(stop => stop.Mix).ToHashSet();
+        var rows = all.Where(chart => !IsAlone(chart)).ToArray();
+        _here = rows.Where(IsHere).ToArray();
+        _gone = rows.Except(_here).ToArray();
+        _alone = all.Where(IsAlone).GroupBy(chart => TrailWords.OnlyOn(chart.Stops, L)).Select(mixes => (mixes.Key, mixes.ToArray())).ToArray();
+        var first = rows.SelectMany(chart => chart.Stops).Where(stop => !stop.Mix.IsBesideTheMainLine()).Select(stop => stop.Mix.DisplayOrder()).DefaultIfEmpty(int.MaxValue).Min();
+        var mixes = Mixes.MainLine.Where(mix => mix.DisplayOrder() >= first).DefaultIfEmpty(Trail.Scale[^1]).ToArray();
+        _olds = mixes.Where(mix => mix.HasTheOldScale()).ToArray();
+        _mains = mixes.Except(_olds).ToArray();
+        _besides = Mixes.Beside.Where(mix => rows.Any(chart => chart.Stops.Any(stop => stop.Mix == mix))).ToArray();
+        var gap = _olds.Length > 0 ? 1 : 0;
+        _places = mixes.Concat(_besides).Select((mix, at) => (mix, Column: at + 2 + (mix.HasTheOldScale() ? 0 : gap) + (mix.IsBesideTheMainLine() ? 1 : 0))).ToDictionary(each => each.mix, each => each.Column);
+        _numbered = rows.SelectMany(chart => chart.Stops).Where(stop => DrawnBest.Of(stop)?.Number != null).Select(stop => stop.Mix).ToHashSet();
+        _thinOlds = _olds.Length == 0 ? "0" : Math.Max(NarrowestOld, rows.Where(chart => chart.Old.Count > 0).Max(chart => TrailWords.ThenOf(chart.Chart, chart.Old[^1], L).Length * ALetter)).Rem();
+    }
+
+    private bool IsHere(Trail chart) => chart.Stops.Any(stop => stop.Mix == Mix);
+
+    private bool IsAlone(Trail chart) => !IsHere(chart) && (chart.Stops.Count == 1 || chart.Newest == null);
+
+    private string Tracks(bool thin) => string.Join(" ", new[] { _olds, _mains, _besides }.Where(part => part.Length > 0).Select(part => string.Join(" ", part.Select(mix => WidthOf(mix, thin)))).Aggregate((before, after) => $"{before} {(thin ? ".375rem" : "1rem")} {after}"));
+
+    private string WidthOf(MixEnum mix, bool thin) =>
+        mix.HasTheOldScale() ? thin ? "0" : "minmax(0,.6fr)"
+        : mix.IsBesideTheMainLine() ? thin ? "1.25rem" : "minmax(1.5rem,.8fr)"
+        : !thin && _numbered.Contains(mix) ? "minmax(3.375rem,1.7fr)" : "minmax(0,1fr)";
+
+    private string Column(MixEnum mix) => $"grid-column:{_places[mix]}";
+
+    private RenderFragment Rows(string words, Trail[] charts) => @<text>
+        @if (charts.Length > 0)
+        {
+            <h3>@words <small>@charts.Length</small></h3>
+            @foreach (var chart in charts)
+            {
+                @Row(chart)
+            }
+        }
+    </text>;
+
+    private RenderFragment Row(Trail chart)
+    {
+        var shown = chart.On(Mix);
+        var levels = chart.Places.OfType<TrailStop>().Select(stop => stop.Level).DefaultIfEmpty().ToArray();
+        var (lowest, highest) = (levels.Min(), levels.Max());
+        var step = highest > lowest ? Math.Min(Steepest, Room / (highest - lowest)) : 0;
+        double HeightOf(int level) => Math.Round(Ground + (level - lowest) * step, 1);
+        var tall = Math.Ceiling((chart.Places.Any(stop => stop != null) ? HeightOf(highest) : OldGround) + Room);
+        return @<div @key="chart.Chart.Id" class="chart" data-chart="@chart.Chart.Id" style="--tall:@(tall.Plain())px">
+            @Pressed(chart, shown)
+            <div class="lane" aria-hidden="true">
+                <span class="who">@ChartBubble.Of(chart.AsItWas(shown), shown.Mix, false, false, Ball, null, true)<small translate="no">@Credits.Known(chart.Chart.StepArtist)</small></span>
+                @if (DrawnBest.Of(shown) is { } best)
+                {
+                    <span class="now" style="@(best.IsPassed ? $"--score:{best.Color}" : null)"><Score Value="best.WithoutItsPlate" Mix="shown.Mix" Size="Size.Small" /></span>
+                }
+                @if (chart.Old.Count > 0)
+                {
+                    <span class="c was once"><i></i><b class="then">@TrailWords.ThenOf(chart.Chart, chart.Old[^1], L)</b></span>
+                }
+                @foreach (var (stop, name, isUp, isAtTheEnd) in NamedOnce(chart))
+                {
+                    <span @key="stop.Mix" class="c was" style="@Column(stop.Mix)"><i></i>@if (name != null) {<b class="then" data-up="@isUp.When()" data-end="@isAtTheEnd.When()">@name</b>}</span>
+                }
+                @foreach (var (stop, before) in Lane(chart))
+                {
+                    var (mine, high, by) = (DrawnBest.Of(stop), HeightOf(stop.Level), before == null ? 0 : stop.Level - before.Level);
+                    <span @key="stop.Mix" class="c" data-best="@Kind(mine)" data-now="@((stop.Mix == Mix).When())" style="@Column(stop.Mix);--h:@(high.Plain())px;@mine?.Style">
+                        <i></i>
+                        @if (by != 0)
+                        {
+                            <i class="step" data-way="@(by > 0 ? "up" : "down")" style="bottom:@(Math.Min(HeightOf(before!.Level), high).Plain())px;height:@(Math.Abs(high - HeightOf(before.Level)).Plain())px"></i>
+                        }
+                        @if (before == null || by != 0)
+                        {
+                            <b class="lv" data-way="@(by == 0 ? null : by > 0 ? "up" : "down")">@chart.LevelOn(stop)</b>
+                        }
+                        @if (mine is { } yours)
+                        {
+                            <span class="me">@if (yours.Number is { } number) {<b class="full">@number.ToString("N0")</b><b class="brief">@(number / 1000)k</b>} else if (yours.Letter is { } letter) {@GameMarks.Letter(letter, stop.Mix, !yours.IsPassed, false)} else if (yours.IsPassed) {@IconArt.Draw(IconName.Done)}</span>
+                        }
+                    </span>
+                }
+                @foreach (var stop in chart.Stops.Where(stop => stop.Mix.IsBesideTheMainLine()))
+                {
+                    <span @key="stop.Mix" class="c beside" data-best="@Kind(DrawnBest.Of(stop))" style="@Column(stop.Mix);@DrawnBest.Of(stop)?.Style"><b class="lv">@chart.LevelOn(stop)</b></span>
+                }
+            </div>
+        </div>;
+    }
+
+    private RenderFragment Pressed(Trail chart, TrailStop shown)
+    {
+        RenderFragment words = @<span class="piu-hide">@TrailWords.OfARow(chart, shown, L)</span>;
+        return OnOpen.HasDelegate
+            ? @<button type="button" class="hit" @onclick="() => OnOpen.InvokeAsync(chart.Chart)">@words</button>
+            : @<a class="hit" href="/Chart/@chart.Chart.Id">@words</a>;
+    }
+
+    private static string? Kind(DrawnBest? best) => best is not { } mine ? null : mine.IsPassed ? "passed" : "broken";
+
+    private static IEnumerable<(TrailStop Stop, TrailStop? Before)> Lane(Trail chart)
+    {
+        TrailStop? before = null;
+        foreach (var stop in chart.Places)
+        {
+            if (stop != null) yield return (stop, before);
+            before = stop;
+        }
+    }
+
+    private IEnumerable<(TrailStop Stop, string? Name, bool IsUp, bool IsAtTheEnd)> NamedOnce(Trail chart)
+    {
+        var (before, last) = ("", -2 * TooNear);
+        foreach (var stop in chart.Old)
+        {
+            var (name, at) = (TrailWords.ThenOf(chart.Chart, stop, L), Array.IndexOf(_olds, stop.Mix));
+            var (isNew, isUp) = (name != before, at - last < TooNear);
+            yield return (stop, isNew ? name : null, isUp, at >= _olds.Length - AtTheEdge);
+            if (isNew) last = isUp ? -2 * TooNear : at;
+            before = name;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+@inherits MyCharts
+<div class="piu-charts pg-jobs">
+    <figure><ChartCard Item="Made(SampleTrails.SlamS18)" OnToDo="@Save("Slam S18")" /><figcaption><b>All three</b></figcaption></figure>
+    <figure><ChartCard Item="Made(SampleTrails.NeoCatharsis)" OnToDo="@Save("Neo Catharsis S25")" /><figcaption><b>A song that changes its speed</b>The BPM is never cut, a name is.</figcaption></figure>
+    <figure><ChartCard Item="Made(SampleTrails.StormS2)" OnToDo="@Save("Storm S2")" /><figcaption><b>No step artist on file</b>What nobody knows is left out.</figcaption></figure>
+    <figure><ChartCard Item="Made(SampleTrails.Nobody)" OnToDo="@Save("Digitalis D21")" /><figcaption><b>Nothing on file</b></figcaption></figure>
+    <figure><ChartCard Item="@(Made(SampleTrails.ExtravaganzaS13) with { IsSortedByBpm = true })" OnToDo="@Save("Extravaganza S13")" /><figcaption><b>In a list sorted by BPM</b></figcaption></figure>
+    <figure><ChartCard Item="@(Made(SampleTrails.Nobody) with { IsSortedByBpm = true })" OnToDo="@Save("Digitalis D21")" /><figcaption><b>Sorted by it, and unknown</b></figcaption></figure>
+</div>
+
+@code {
+    private ChartItem Made(ChartTrail trail) => trail.In(MixEnum.Phoenix2) with { Trail = null, ShowCredits = true };
+}

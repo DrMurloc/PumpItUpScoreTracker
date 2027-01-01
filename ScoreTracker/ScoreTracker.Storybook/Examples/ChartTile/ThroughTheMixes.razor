@@ -1,0 +1,13 @@
+<div class="piu-tiles" role="list">
+    @foreach (var (trail, mix) in _charts)
+    {
+        <div role="listitem"><ChartTile Item="@(trail.In(mix) with { NamesItsMix = mix != MixEnum.Phoenix2 })" /></div>
+    }
+</div>
+
+@code {
+    private static readonly (ChartTrail Trail, MixEnum Mix)[] _charts =
+    [
+        (SampleTrails.SlamS18, MixEnum.Phoenix2), (SampleTrails.ExtravaganzaS13, MixEnum.Phoenix2), (SampleTrails.ExtravaganzaS11, MixEnum.Phoenix2), (SampleTrails.BeeS19, MixEnum.Phoenix2), (SampleTrails.NineteenFiftyS16, MixEnum.Prime), (SampleTrails.NineteenFortyEight, MixEnum.Rise)
+    ];
+}

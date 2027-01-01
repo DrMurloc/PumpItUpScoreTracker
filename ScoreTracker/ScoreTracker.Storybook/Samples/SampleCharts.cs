@@ -48,5 +48,5 @@ public static class SampleCharts
 
     private static Chart Make(string song, ChartType type, int level) => Made.GetOrAdd((song, type, level), _ => New(SampleSongs.Named(song), type, level));
 
-    private static Chart New(Song song, ChartType type, int level) => new(new Guid(Interlocked.Increment(ref _made), 0, 0, new byte[8]), MixEnum.Phoenix2, song, type, level, MixEnum.Phoenix2, null, null);
+    internal static Chart New(Song song, ChartType type, int level) => new(new Guid(Interlocked.Increment(ref _made), 0, 0, new byte[8]), MixEnum.Phoenix2, song, type, level, MixEnum.Phoenix2, null, null);
 }

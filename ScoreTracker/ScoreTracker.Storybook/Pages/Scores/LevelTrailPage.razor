@@ -1,0 +1,41 @@
+<style>
+.pg-trails{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:1.25rem 1rem;width:100%;margin:0;padding:0;list-style:none}
+.pg-trails p{margin:.375rem 0 0;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted)}
+.pg-box{display:grid;min-height:4.5rem;border:1px solid var(--line);border-radius:var(--round-3);background:var(--mix-surface);overflow:hidden}
+.pg-bare{display:grid;grid-template-columns:repeat(3,minmax(0,7.5rem));gap:1rem}
+.pg-words{max-width:38rem;margin:0;font-size:var(--type-body);line-height:1.5}
+.pg-one{width:min(100%,12rem)}
+</style>
+
+<Example Of="typeof(Examples.LevelTrail.OnCards)" Title="A step up is harder, a step down is easier, and a gap is a mix without it. Press one." />
+
+<Section Title="What it says">
+    <p>A screen reader and a search engine get the same in sentences.</p>
+    <Duo>
+        <Do Title="Slam S18"><p class="pg-words">First on Extra as Single 4. 12 on Exceed, 15 on Exceed 2, 16 on NX, 18 on NX2, 17 on NXA, 18 on XX. Your best: B, broken, on Exceed 2, A on NXA, S on Prime 2, 965,880 on Phoenix, 978,340 on Phoenix 2. Open the song</p></Do>
+        <Do Title="Storm S2"><p class="pg-words">First on Zero. 2 on Zero, 3 on NXA, 2 on Phoenix. Missing on Prime, Prime 2 and XX. Open the song</p></Do>
+    </Duo>
+</Section>
+
+<Section Title="On a jacket">
+    <p>The line alone. What it says is for a screen reader there too.</p>
+    <Example Of="typeof(Examples.LevelTrail.Bare)" />
+</Section>
+
+<Section Title="Yours in it">
+    <States Min="190">
+        <State Label="A visitor"><div class="pg-box pg-one">@Drawn(SampleTrails.SlamS18.Visited())</div></State>
+        <State Label="Passed" Note="In the color of the grade."><div class="pg-box pg-one">@Drawn(SampleTrails.ExtravaganzaS11)</div></State>
+        <State Label="Passed here, broken there" Note="Where the best is broken it’s only shaded."><div class="pg-box pg-one">@Drawn(SampleTrails.SlamS18)</div></State>
+    </States>
+</Section>
+
+<Section Title="Before Exceed">
+    <p>A level was a name and a number then, on a scale of its own. So that part stands apart, dashed, with the name it had, and nothing goes up or down from it.</p>
+</Section>
+
+@code {
+    private static RenderFragment Drawn(ChartTrail trail) => @<LevelTrail Chart="trail.Chart" Stops="trail.Stops" />;
+
+    internal static readonly RenderFragment Picture = @<div style="width:260px">@Drawn(SampleTrails.SlamS18)</div>;
+}
