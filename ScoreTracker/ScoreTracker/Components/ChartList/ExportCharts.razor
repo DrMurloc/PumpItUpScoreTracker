@@ -1,0 +1,71 @@
+@using Microsoft.AspNetCore.WebUtilities
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+
+<Dialog Title="@L["Export charts"]" Open="Open" OpenChanged="TurnAsync">
+    <ChildContent>
+        <div class="cl-export">
+            <p>@L["{0} charts · current filters", List.Page.Count.ToString("N0")]</p>
+            @foreach (var (group, keys) in _groups)
+            {
+                <ChoiceChips T="string" Label="@L[group]" All="@L["All {0}", keys.Count]" Items="@(keys.Select(key => new Choice<string>(key, L[ChartsExportDialog.ColumnLabel(key)])).ToArray())" Values="Picked(keys)" ValuesChanged="picked => PickAsync(keys, picked)" />
+            }
+            @if (_bundles.Count > 0)
+            {
+                <ChoiceChips T="string" Label="@L["piucenter columns"]" All="@L["All {0}", _bundles.Sum(bundle => bundle.Count)]" Note="@L["These come straight from piucenter. Header names can change when their data changes."]"
+                             Items="@(_bundles.Select(bundle => new Choice<string>(bundle.Key, L[ChartsExportDialog.BundleLabel(bundle.Key)]) { Count = bundle.Count }).ToArray())" Values="Picked(BundleKeys)" ValuesChanged="picked => PickAsync(BundleKeys, picked)" />
+            }
+            <p>@File · @L["{0} columns", Columns]</p>
+        </div>
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">@L["Close"]</Button>
+        <Button Kind="Kind.Primary" Icon="IconName.Download" Href="@Address" Disabled="@(Columns == 0)" download target="_top">@L["Download CSV"]</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private const string ColumnsKey = "Charts__Export__Columns";
+
+    private HashSet<string> _columns = new(ChartExport.DefaultColumns, StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyList<(string Group, IReadOnlyList<string> Keys)> _groups = [];
+    private IReadOnlyList<(string Key, int Count)> _bundles = [];
+    private bool _isRead;
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
+
+    private string[] BundleKeys => _bundles.Select(bundle => bundle.Key).ToArray();
+
+    private string File => $"charts_{ChartSlugs.MixSlug(List.Mix)}.csv";
+
+    private int Columns => _groups.SelectMany(group => group.Keys).Count(_columns.Contains) + _bundles.Where(bundle => _columns.Contains(bundle.Key)).Sum(bundle => bundle.Count);
+
+    private string Address => QueryHelpers.AddQueryString("/Charts/Export.csv", List.Asked.Keys.Where(key => key.Key != "Page" && !string.IsNullOrEmpty(key.Value))
+        .Append(new("Mix", List.Mix.ToString())).Append(new("Columns", string.Join(',', _groups.SelectMany(group => group.Keys).Concat(BundleKeys).Where(_columns.Contains)))));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Open || _isRead) return;
+        _isRead = true;
+        var carried = ChartExport.ColumnsFor(List.Mix).Where(column => !column.RequiresUser || List.Reader != null).Select(column => column.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _groups = ChartsExportDialog.Groups.Select(group => (group.Group, (IReadOnlyList<string>)group.Keys.Where(carried.Contains).ToArray())).Where(group => group.Item2.Count > 0).ToArray();
+        var names = ChartExport.ExportableMetricNames(await Mediator.Send(new GetChartMetricNamesQuery()));
+        _bundles = ChartExport.Bundles.Select(bundle => (bundle.Key, bundle.Expand(names).Count)).Where(bundle => bundle.Count > 0).ToArray();
+        if (await UiSettings.GetSetting(ColumnsKey) is { } kept && !string.IsNullOrWhiteSpace(kept)) _columns = kept.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private IReadOnlySet<string> Picked(IReadOnlyList<string> keys) => keys.Where(_columns.Contains).ToHashSet();
+
+    private async Task PickAsync(IReadOnlyList<string> keys, IReadOnlySet<string> picked)
+    {
+        _columns.ExceptWith(keys);
+        _columns.UnionWith(picked);
+        await UiSettings.SetSetting(ColumnsKey, string.Join(',', _columns));
+    }
+
+    private Task TurnAsync(bool isOpen) => OpenChanged.InvokeAsync(isOpen);
+}

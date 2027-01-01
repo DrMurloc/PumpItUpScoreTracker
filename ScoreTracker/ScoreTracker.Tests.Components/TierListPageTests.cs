@@ -304,7 +304,7 @@ public sealed class TierListPageTests : ComponentTestBase
         var cut = RenderFolder(MixEnum.Phoenix2, charts, "/TierLists");
 
         AssertShows(cut, 23, "Score");
-        Assert.Equal("/TierLists/Double/23?TierListType=Score", Assert.Single(JSInterop.Invocations["history.replaceState"]).Arguments[2]);
+        Assert.Equal("/TierLists/Double/23?TierListType=Score", Assert.Single(this.Calls("history.replaceState")).Arguments[2]);
         Assert.Equal(0, Steps());
         Assert.Equal("/TierLists", Assert.Single(Services.GetRequiredService<FakeNavigationManager>().History).Uri);
     }
@@ -433,7 +433,7 @@ public sealed class TierListPageTests : ComponentTestBase
 
     private int Steps()
     {
-        return JSInterop.Invocations["history.pushState"].Count;
+        return this.Calls("history.pushState").Length;
     }
 
     private static Task PressNextFolder(IRenderedComponent<ChartSkills> cut)

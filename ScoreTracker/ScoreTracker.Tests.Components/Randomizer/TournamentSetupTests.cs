@@ -97,7 +97,7 @@ public sealed class TournamentSetupTests : TournamentTestBase
         Assert.Equal(new AddTournamentPresetCommand(Tournament, "Warm-up", MixEnum.Phoenix2, Presets[0].Plan), Sent[1]);
 
         await TypeAsync(page, " warm-UP ");
-        Assert.Equal((4, "Warm-up"), (Sent.Count, JSInterop.Invocations["shows"].Single().Arguments[0]));
+        Assert.Equal((4, "Warm-up"), (Sent.Count, this.Calls("shows").Single().Arguments[0]));
         page.HasWhatItsScriptLooksFor("[data-preset='Warm-up']");
         await TypeAsync(page, "Losers’ round");
         Assert.Equal("Losers’ round: Set the draw", RowsIn(page)[^1]);
@@ -196,7 +196,7 @@ public sealed class TournamentSetupTests : TournamentTestBase
         var save = Assert.IsType<SaveTournamentPresetCommand>(Sent.Single());
         Assert.Equal(("Quarterfinals", MixEnum.Phoenix, "5 level between S21-S22"), (save.Name.ToString(), save.Mix, $"{save.Plan.Buckets.Single().Cards} {save.Plan.Buckets.Single().Filter}"));
         Assert.Equal(["go ?preset=Quarterfinals", "leave "], Steps);
-        Assert.Equal(Window, JSInterop.Invocations["opens"].Single().Arguments[0]);
+        Assert.Equal(Window, this.Calls("opens").Single().Arguments[0]);
         Assert.Empty(Said);
         Assert.Equal(["Quarterfinals: 5 S21–S22 Phoenix"], RowsIn(page, "#rz-rounds"));
     }
@@ -236,10 +236,10 @@ public sealed class TournamentSetupTests : TournamentTestBase
         if (byThePagesWayBack) await PressAsync(page, ".rz-back");
         else await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}"));
 
-        var message = JSInterop.Messages().Single();
+        var message = this.Messages().Single();
         Assert.Equal(("Quarterfinals isn’t saved", 0), (message.Words, Sent.Count));
         Assert.Equal("Quarterfinals: 5 S20", RowsIn(page)[0]);
-        await JSInterop.PressInAMessage(page, "TryAgain", message.Act);
+        await this.PressInAMessage(page, "TryAgain", message.Act);
         page.WaitForAssertion(() => Assert.Equal("Quarterfinals: 5 S21", RowsIn(page)[0]));
 
         foreach (var preset in new[] { "Quarterfinals", "Finals" })
@@ -249,7 +249,7 @@ public sealed class TournamentSetupTests : TournamentTestBase
             await PressAsync(page, ".rz-back");
         }
 
-        Assert.Single(JSInterop.Messages());
+        Assert.Single(this.Messages());
         Assert.Single(Sent);
     }
 
@@ -271,7 +271,7 @@ public sealed class TournamentSetupTests : TournamentTestBase
         Assert.Equal("Pools", page.Find(".rz-head h1").TextContent);
         await PressInTheHeadAsync(page, "Save");
 
-        Assert.Equal((NewMatch.Name, 1), (JSInterop.Invocations["opens"].Single().Arguments[0], Sent.Count));
+        Assert.Equal((NewMatch.Name, 1), (this.Calls("opens").Single().Arguments[0], Sent.Count));
         Assert.Equal("Pool A", page.Find("#rz-new input").GetAttribute("value"));
         Assert.Equal(["Teams", "Pools", "Finals", "Set it up on the page"], page.FindAll("#rz-new .title").Select(row => row.TextContent));
         await PickARoundAsync(page, "Pools");

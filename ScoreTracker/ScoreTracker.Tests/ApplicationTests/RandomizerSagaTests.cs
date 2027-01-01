@@ -383,7 +383,6 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-008")]
     public async Task GetIncludedRandomChartsWithNoPatchPickedDrawsFromEveryPatchIncludingUnknown()
     {
         var (accessor, userId) = UserAccessor();

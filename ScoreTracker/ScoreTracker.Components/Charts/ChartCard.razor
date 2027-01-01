@@ -53,11 +53,15 @@ else
 
     private bool HasTrail => Item.Trail != null;
 
-    private bool HasLine => Item.ShowScore || Item.Value != null || HasTrail && Line != null;
+    private bool HasLine => Item.ShowScore || Item.Value != null || IsBesideTheScore;
+
+    private bool IsBesideTheScore => (HasTrail || Item.ShowCredits) && Line != null;
 
     private RenderFragment? Line => Item.Note is { } words ? @<text>@words</text> : Item.List?.Note;
 
-    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && Line == null && (Actions == null || Item.ShowCredits) && !HasTrail;
+    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && (Line == null && Actions == null || Item.ShowCredits) && !HasTrail;
+
+    private bool HasANoteAtItsFoot => Line != null && !Item.ShowCredits;
 
     private string? Wide => Item.Value?.Length switch
     {
@@ -85,7 +89,7 @@ else
             }
             @if (HasLine)
             {
-                <div class="line" data-wide="@Wide">@if (Item.ShowScore) {@ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)}@if (Item.Value != null) {<ValueTag Value="@Item.Value" Hollow="Item.IsHollow" />}@if (Item.Elsewhere is { } elsewhere) {@TrailMarks.Elsewhere(elsewhere, L)}@if (HasTrail && Line != null) {<span class="note">@Line</span>}</div>
+                <div class="line" data-wide="@Wide">@if (Item.ShowScore) {@ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)}@if (Item.Value != null) {<ValueTag Value="@Item.Value" Hollow="Item.IsHollow" />}@if (Item.Elsewhere is { } elsewhere) {@TrailMarks.Elsewhere(elsewhere, L)}@if (IsBesideTheScore) {<span class="note">@Line</span>}</div>
             }
         </div>
         @if (Item.Skills.Count > 0 && !HasSkillsAtItsFoot)
@@ -98,8 +102,8 @@ else
         }
         else
         {
-            <div class="foot" data-bare="@((Line == null && !HasSkillsAtItsFoot && !HasButtons).When())" data-acts="@((Actions != null).When())">
-                @if (Line != null)
+            <div class="foot" data-bare="@((!HasANoteAtItsFoot && !HasSkillsAtItsFoot && !HasButtons).When())" data-acts="@((Actions != null).When())">
+                @if (HasANoteAtItsFoot)
                 {
                     <span class="start">@Line</span>
                 }
@@ -121,7 +125,7 @@ else
 
     private RenderFragment ToDo => @<text>@if (OnToDo.HasDelegate) {<IconButton Icon="IconName.ToDo" Label="@L["Library: To Do"]" Size="Size.Small" ShowsName="false" Pressed="Item.IsToDo" OnClick="() => OnToDo.InvokeAsync(!Item.IsToDo)" />}</text>;
 
-    private RenderFragment Named => @<text>@Item.Chart.Song.Name<span class="piu-hide">@ChartWords.After(Item, _state, OnOpen.HasDelegate, L)</span></text>;
+    private RenderFragment Named => @<text>@if (Item.IsOneOfManyMixes) {@SongTitle.WithItsCut(Item.Chart.Song, L)} else {@Item.Chart.Song.Name}<span class="piu-hide">@ChartWords.After(Item, _state, OnOpen.HasDelegate, L)</span></text>;
 
     private RenderFragment Skills => @<text>@foreach (var skill in Item.Skills) {<SkillTag Name="@skill.Name" Category="skill.Category" Parts="skill.Parts" Amount="@skill.Amount" Core="skill.Core" Rare="skill.Rare" />}</text>;
 }

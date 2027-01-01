@@ -21,6 +21,10 @@ public sealed record ChartListPage(IReadOnlyList<ChartSearchResult> Charts, int 
     public string? Meant { get; init; }
 
     public IReadOnlyList<ChartListQuickFilter> QuickFilters { get; init; } = [];
+
+    public IReadOnlyList<Guid> Ids { get; init; } = [];
+
+    public IReadOnlyCollection<string> KnownFields { get; init; } = [];
 }
 
 public enum QuickFilterKind

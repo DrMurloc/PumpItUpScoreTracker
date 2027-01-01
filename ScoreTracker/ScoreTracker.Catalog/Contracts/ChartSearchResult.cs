@@ -43,7 +43,8 @@ public enum ChartSearchSort
     Nps,
     Duration,
     MyGrade,
-    MyRecent
+    MyRecent,
+    YoursFirst
 }
 
 public enum ChartScoreStateFilter

@@ -104,7 +104,6 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-008")]
     public void ThroughListsEveryVersionUpToAndIncludingTheNamedOneInOrder()
     {
         Assert.Equal(new[] { "1.00.0", "1.01.0", "2.00.0" }, MixVersionRange.Through(Phoenix, "2.00.0"));
@@ -112,7 +111,6 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-010")]
     public void ThroughNameCollapsesAPrefixOfTheOrderAndNothingElse()
     {
         Assert.Equal("1.01.0", MixVersionRange.ThroughName(Phoenix, new[] { "1.01.0", "1.00.0" }));

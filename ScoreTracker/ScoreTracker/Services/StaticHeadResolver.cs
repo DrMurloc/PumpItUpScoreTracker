@@ -10,6 +10,7 @@ using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Components.ChartList;
 using ScoreTracker.Web.Components.Leaderboards;
 using ScoreTracker.Web.Services.PumbilityCalculator;
 using ScoreTracker.Web.Services.ScoreCalculator;
@@ -170,6 +171,10 @@ public sealed class StaticHeadResolver
     private async Task<StaticHeadModel> ResolveChartList(MixEnum mix)
     {
         var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToArray();
+        if (_features.IsOn(FeatureToggle.EveryMix))
+            return new StaticHeadModel(ListHead.Title(_localizer, mix), ListHead.Description(_localizer, mix, charts.Length),
+                null, "https://piuscores.arroweclip.se/Charts");
+
         var songs = charts.Select(c => c.Song.Name).Distinct().Count();
         return new StaticHeadModel(ChartListText.Title(_localizer, mix),
             _localizer[

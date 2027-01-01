@@ -441,4 +441,4 @@
 .piu-searchline>.meant>button{padding:0;border:0;background:none;color:var(--mix-primary);font:inherit;font-weight:600;text-align:start;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;position:relative}
 .piu-searchline>.meant>button::after{content:"";position:absolute;inset:-.5rem -.25rem}
 @media(max-width:699.98px){.piu-searchline>.count:has(+.in-short){display:none}.piu-searchline>.in-short{display:block}}
-@media(max-height:520px){.piu-searchline .piu-box{height:1.875rem;min-height:1.875rem}}
+@media(max-height:520px){.piu-searchline .piu-box{height:1.875rem;min-height:1.875rem}.piu-searchline .piu-box>.piu-icon{padding:.25rem .5rem}}

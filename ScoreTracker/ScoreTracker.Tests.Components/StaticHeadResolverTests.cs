@@ -509,6 +509,20 @@ public sealed class StaticHeadResolverTests
         _mediator.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    [Trait("Verifies", "SEO-018")]
+    [Trait("Verifies", "CHLIST-009")]
+    public async Task WithTheNewListItsHeadNamesTheMixAndCountsItsCharts()
+    {
+        EmptyCatalogs();
+        Catalog(MixEnum.Prex3, Enumerable.Range(0, 1234).Select(i => Named($"Song {i % 408}")).ToArray());
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+
+        Assert.Equal(new StaticHeadModel("Charts on The Prex 3",
+            "1,234 charts on The Prex 3, with levels, step artists, BPM and each mix they were on.",
+            null, "https://piuscores.arroweclip.se/Charts"), await Build().Resolve("/Charts", MixEnum.Prex3, CancellationToken.None));
+    }
+
     private static Chart Named(string song)
     {
         return ChartSlugsTests.BuildChart(Guid.NewGuid(), song, MixEnum.Phoenix2, 20, ChartType.Single);

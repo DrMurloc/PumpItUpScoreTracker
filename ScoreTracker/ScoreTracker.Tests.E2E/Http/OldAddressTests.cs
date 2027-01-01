@@ -9,7 +9,7 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
     private const string Id = "7f3d9a52-6c1e-4b08-9d24-5a1c8e60b7f3";
 
     [Theory]
-    [Trait("Verifies", "CHARTS-003")]
+    [Trait("Verifies", "CHLIST-008")]
     [Trait("Verifies", "INSIGHT-010")]
     [Trait("Verifies", "MOM-025")]
     [Trait("Verifies", "PMBCALC-005")]
@@ -36,7 +36,7 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-003")]
+    [Trait("Verifies", "CHLIST-008")]
     public async Task TheStepArtistsPageLeadsToTheChartListForNow()
     {
         using var visitor = fixture.NewVisitor();

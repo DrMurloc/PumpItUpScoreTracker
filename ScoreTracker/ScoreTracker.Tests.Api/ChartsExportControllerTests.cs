@@ -92,6 +92,9 @@ public sealed class ChartsExportControllerTests
         "level >= S18", ChartSearchSort.Bpm, true)]
     [InlineData("?Mix=Phoenix2&Song=slam&LevelMin=18&State=Unplayed&Sort=Name&Columns=Song", "slam",
         "level >= 18 and played = false", ChartSearchSort.Name, false)]
+    [InlineData("?Mix=Phoenix2&Text=slam&Filter=level%20%3E%3D%20S18&Sort=Yours%20first~back&Columns=Song", "slam",
+        "level >= S18", ChartSearchSort.YoursFirst, true)]
+    [Trait("Verifies", "EXPORT-005")]
     public async Task WithEveryMixOnTheFileHoldsWhatTheListShowsForTheSameAddress(string query, string text,
         string filter, ChartSearchSort sort, bool isTurnedRound)
     {
@@ -114,7 +117,6 @@ public sealed class ChartsExportControllerTests
     [InlineData("?Columns=Song,Level", false, "Song,Level|\"'=SUM(A1), \"\"Danger\"\"\",19")]
     [InlineData("?Columns=ScoreCount", true, "ScoreCount|40")]
     [InlineData("?Columns=Level,pgcount", true, "Level,PgCount|19,1")]
-    [Trait("Verifies", "CHARTS-024")]
     [Trait("Verifies", "EXPORT-008")]
     public async Task ScoresAreCountedOnlyForAFileThatHoldsTheCounts(string query, bool counted, string file)
     {

@@ -11,7 +11,7 @@ players, how well they score on each PIU Center badge the folder's charts carry,
 they still have not passed, what the card borders mean and, on Phoenix, how far they are from the folder's titles. The
 tier list itself, its folder level and its card borders belong to their own specs (see TIERS-001, FOLDER-007,
 TIERS-015); a chart is put on or taken off the To Do list from its card or its details (see CHARTS-021, TIERS-016),
-the To Do charts still to pass are listed on `/Charts` (see CHARTS-022), and the drawer only reads that list.
+the To Do charts still to pass are a filter on `/Charts` (see PQL-009), and the drawer only reads that list.
 
 ## Requirements
 

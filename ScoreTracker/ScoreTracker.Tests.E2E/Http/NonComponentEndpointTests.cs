@@ -46,7 +46,6 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [Theory]
     [InlineData("/Charts", new[] { "ChartMix", "ChartScoringLevel" })]
     [InlineData("/Charts?LevelMin=20", new[] { "ChartMix" })]
-    [Trait("Verifies", "CHARTS-025")]
     public async Task TheChartListsFirstResponseReadsChartsAndTheirOrderAndNoScoresOrSkillNumbers(string address,
         string[] reads)
     {

@@ -18,7 +18,8 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
         var typed = PlainSearch.Read(request.Text, mixes.Words);
         var named = typed.Words.Count == 0 ? null : (await names.GetIndex(cancellationToken)).Find(typed.Words);
         var bests = request.UserId is { } userId
-            ? new PlayerBests(await facts.GetBests(mixes.Each, userId, cancellationToken))
+            ? new PlayerBests(await facts.GetBests(request.Sort == ChartSearchSort.YoursFirst ? Enum.GetValues<MixEnum>() : mixes.Each,
+                userId, cancellationToken))
             : PlayerBests.OfNobody;
         var filter = request.Filter ?? "";
         var context = new PqlContext(mixes, await Player(request, mixes, cancellationToken),
@@ -45,7 +46,8 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
             : page with
             {
                 Conditions = search.Conditions, CountWithoutText = search.CountWithoutText,
-                QuickFilters = search.QuickFilters
+                QuickFilters = search.QuickFilters, Ids = found.Select(chart => mixes.Charts[chart].Chart.Id).ToArray(),
+                KnownFields = mixes.Fields.Select(field => field.Name).ToArray()
             };
     }
 
@@ -89,6 +91,11 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
 internal sealed record PlayerBests(IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, PlayerBest>> ByMix)
 {
     public static readonly PlayerBests OfNobody = new(new Dictionary<MixEnum, IReadOnlyDictionary<Guid, PlayerBest>>());
+
+    public bool Has(Guid chart, MixEnum mix)
+    {
+        return ByMix.GetValueOrDefault(mix)?.ContainsKey(chart) == true;
+    }
 
     public PlayerBest? Of(Chart chart)
     {

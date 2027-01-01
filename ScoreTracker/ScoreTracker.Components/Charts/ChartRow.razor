@@ -31,7 +31,7 @@
             }
             @(Earned ?? Item.List?.Corner)
         </span>
-        @if ((Item.List?.Note ?? (Item.Note == null ? null : @<text>@Item.Note</text>)) is { } note)
+        @if ((Item.List?.Note ?? (Words == null ? null : @<text>@Words</text>)) is { } note)
         {
             <span class="note">@note</span>
         }
@@ -125,11 +125,13 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
+    private string? Words => Item.ShowCredits ? Credits.InOneLine(Item) : Item.Note;
+
     private bool HasBookmark => OnToDo.HasDelegate && End == null && !OnOpen.HasDelegate && !Item.Picked;
 
     private bool HasMarks => !Item.IsTheirs && (Item.List?.HasMarks ?? Item.Yours.Any(state => !(HasBookmark && state == ChartState.ToDo)));
 
     protected override void OnParametersSet() => _mark = Item.News().FirstOrDefault(state => !(HasBookmark && state == ChartState.ToDo));
 
-    private RenderFragment Named => @<text>@Item.Chart.Song.Name<span class="piu-hide">@ChartWords.After(Item, Item.News().FirstOrDefault(), OnOpen.HasDelegate, L)</span></text>;
+    private RenderFragment Named => @<text>@if (Item.IsOneOfManyMixes) {@SongTitle.WithItsCut(Item.Chart.Song, L)} else {@Item.Chart.Song.Name}<span class="piu-hide">@ChartWords.After(Item, Item.News().FirstOrDefault(), OnOpen.HasDelegate, L)</span></text>;
 }

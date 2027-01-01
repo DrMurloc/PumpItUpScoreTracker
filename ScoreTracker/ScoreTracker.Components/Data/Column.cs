@@ -66,7 +66,7 @@ public sealed record Column<T>
     [Says("In a `Table`: a color’s key, drawn as a square before the head: `judg-great`, `chart-singles`. For a column that has a color in a graph or on a result screen.")]
     public string? Key { get; init; }
 
-    [Says("In a `Table`: how wide it is. With it, the grey rows are where the numbers will be.")]
+    [Says("In a `Table`: how wide it is. With it, the grey rows are where the numbers will be. In `rem`, such as `7.5rem`, it also decides when the columns leave.")]
     public string? Width { get; init; }
 
     internal bool IsWords => _words != null;

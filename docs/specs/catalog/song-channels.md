@@ -16,15 +16,15 @@ how they are named, what a song's channel on a mix is and when it is unknown, ho
 channel, and where players and tools meet it: the Channel filter and fact on the chart pages, the export, a filter's
 `channel` (see PQL-002), and the API's `GET api/v2/channels`, `channel` fields and `channel` filter. How the API reads
 a list parameter and answers a conditional request, how a draw picks charts (see DRAWSET-009), and the rest of the
-chart search (see CHARTS-006), the export and the Bulk Add Charts page (see BULKADD-002) have their own specs.
+chart list (see CHLIST-001), the export and the Bulk Add Charts page (see BULKADD-002) have their own specs.
 
 ## Requirements
 
 ### Requirement: CHANNEL-001 Six channels, in the game's order
 There MUST be exactly the six channels in the table, and the Channel filter on `/Charts` and `GET api/v2/channels`
 MUST list them in the table's order, which is the game's own. Each channel MUST have the token the API and the chart
-search address take, and the name the site prints; the printed name MUST read as the table says in every language,
-Murloc's being its own.
+list's older addresses take (see CHLIST-008), and the name the site prints; the printed name MUST read as the table
+says in every language, Murloc's being its own.
 
 | Order | Token | Name | Murloc |
 |---|---|---|---|
@@ -167,41 +167,6 @@ MUST be refused this way. A value that is no token at all is refused as APICONV-
 - **THEN** the answer is `400` with the problem type `invalid-channel`
 - **AND** its detail points at `/api/v2/channels?mix=Phoenix2`
 
-### Requirement: CHANNEL-010 The Channel filter on `/Charts`
-The chart search on `/Charts` MUST offer Channel among its More filters only while the mix in view offers channels (see
-CHANNEL-003, CHARTS-006). The Channel filter MUST show one chip per channel in the game's order, labelled with its name
-and, once the counts have loaded, the number of charts in that channel in brackets - counted under every other filter in
-force but not the channel picks (see CHARTS-007) - and from then on MUST hide a chip whose count is 0 unless it is
-picked. Picking chips MUST keep only the charts whose song sits on the mix in one of the picked channels, a song with no
-channel never among them; picking none MUST keep every chart. Each pick MUST show as its own applied-filter chip, and
-Clear all MUST drop the picks with the other filters.
-
-#### Scenario: picking K-Pop
-- **GIVEN** a visitor's mix in view is Phoenix 2, and 219 of the charts in view are K-Pop
-- **WHEN** they pick the "K-Pop (219)" chip
-- **THEN** the list holds those 219 charts
-- **AND** a "K-Pop" chip shows among the applied filters
-
-### Requirement: CHANNEL-011 The chart search's address carries the channel picks
-The `/Charts` address MUST carry the Channel picks as `Channel=`, the tokens joined by commas in the order they were
-picked, and opening an address that carries `Channel=` MUST apply the picks, show the Channel filter where the mix in
-view offers channels, and read the value as the table says. The CSV export (`Charts/Export.csv`) MUST read `Channel=`
-the same way.
-
-| A value in `Channel=` | Read as |
-|---|---|
-| a token in any letter case, spaces around it ignored: `KPop`, `kpop` | that channel |
-| a number from 0 to 4 | the channel at that place in the game's order: `2` is World Music |
-| any other number | a pick no chart matches |
-| a printed name (`K-Pop`) or any other text | ignored |
-| the same channel twice | one pick |
-
-#### Scenario: a shared link
-- **GIVEN** PlayerTwo copies a `/Charts?Channel=KPop,Xross` address
-- **WHEN** a visitor whose mix in view is Phoenix opens it
-- **THEN** the list holds only Phoenix's K-Pop and Xross charts
-- **AND** K-Pop and Xross show as applied filters
-
 ### Requirement: CHANNEL-012 The export's `Channel` column
 The CSV export MUST offer a `Channel` column on every mix, which MUST hold the song's channel on the exported mix by its
 English printed name (`K-Pop`, `World Music`) whatever the page's language, and MUST be blank for a song with no channel
@@ -215,13 +180,13 @@ there.
 ### Requirement: CHANNEL-013 The chart page and the chart details dialog name the channel
 The chart page MUST show a Channel fact, the song's channel by name, on the mix it shows the chart in (see CPAGE-010),
 and the chart details dialog MUST name it on its identity line (see DETAILS-004) and, on its `Stats` tab, in a Channel
-row whose link opens `/Charts?Channel=<token>`, which shows the mix in view. None of them MUST show anything for a song
-with no channel on that mix.
+row whose link opens `/Charts` with a filter for that channel (see CHLIST-007). None of them MUST show anything for a
+song with no channel on that mix.
 
 #### Scenario: following the link
 - **GIVEN** a chart's song sits in World Music on the mix the dialog shows
 - **WHEN** a visitor opens the dialog's `Stats` tab and follows the Channel link
-- **THEN** `/Charts?Channel=WorldMusic` opens with World Music picked
+- **THEN** `/Charts` opens with the filter `channel = 'World Music'`
 
 ### Requirement: CHANNEL-015 R!SE Vol.1 needs a linked RISE account
 A chart whose song sits in R!SE Vol.1 on the mix, a single as much as a double, MUST be read as one that needs a linked

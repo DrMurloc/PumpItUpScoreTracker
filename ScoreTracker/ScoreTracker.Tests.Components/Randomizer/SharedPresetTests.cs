@@ -54,7 +54,7 @@ public sealed class SharedPresetTests : RandomizerTestBase
 
         await page.FindAll("button").Single(button => button.TextContent.Trim() == "Save to my settings").ClickAsync(new MouseEventArgs());
 
-        Assert.Equal("<b>Bracket</b> Warmup Saved!", JSInterop.Messages().Single().Words);
+        Assert.Equal("<b>Bracket</b> Warmup Saved!", this.Messages().Single().Words);
         Assert.EndsWith("/ChartRandomizer", Services.GetRequiredService<NavigationManager>().Uri);
     }
 
@@ -69,7 +69,7 @@ public sealed class SharedPresetTests : RandomizerTestBase
         Task SaveAsync() => page.FindAll("button").Single(button => button.TextContent.Trim() == "Save to my settings").ClickAsync(new MouseEventArgs());
 
         await SaveAsync();
-        Assert.Equal("A player has 100 presets at most.", JSInterop.Messages().Single().Words);
+        Assert.Equal("A player has 100 presets at most.", this.Messages().Single().Words);
         await SaveAsync();
 
         Assert.EndsWith("/ChartRandomizer", Services.GetRequiredService<NavigationManager>().Uri);

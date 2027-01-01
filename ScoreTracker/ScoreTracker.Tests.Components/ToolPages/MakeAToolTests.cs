@@ -239,7 +239,7 @@ public sealed class MakeAToolTests : ToolPageTestBase
 
         await CreateAsync(page);
 
-        var message = Assert.Single(JSInterop.Messages());
+        var message = Assert.Single(this.Messages());
         Assert.Equal(("You can't register a tool. If you think that's wrong, ask in the PIU Scores Discord.", "danger"), (message.Words, message.Tone));
         Assert.Equal("/Developers?new", At);
         Assert.Equal("Pad Pal", page.FindAll(".mk-form .piu-box input")[0].GetAttribute("value"));

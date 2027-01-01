@@ -8,6 +8,7 @@ public static class ChartListSorts
 
     private static readonly IReadOnlyDictionary<ChartSearchSort, string> Names = new Dictionary<ChartSearchSort, string>
     {
+        [ChartSearchSort.YoursFirst] = "Yours first",
         [ChartSearchSort.Level] = "Level",
         [ChartSearchSort.ScoringLevel] = "Scoring level",
         [ChartSearchSort.PassDifficulty] = "Pass Difficulty",
@@ -24,6 +25,13 @@ public static class ChartListSorts
     public static string NameOf(ChartSearchSort sort)
     {
         return Names[sort];
+    }
+
+    public static string? Write(ChartSearchSort? sort, bool isTurnedRound)
+    {
+        return (sort ?? ChartSearchSort.Level, isTurnedRound) is (ChartSearchSort.Level, false)
+            ? null
+            : $"{NameOf(sort ?? ChartSearchSort.Level)}{(isTurnedRound ? TurnedRound : "")}";
     }
 
     internal static (ChartSearchSort? Sort, bool IsTurnedRound) Read(string written)

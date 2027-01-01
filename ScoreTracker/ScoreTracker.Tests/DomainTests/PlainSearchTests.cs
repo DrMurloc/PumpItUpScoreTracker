@@ -51,6 +51,7 @@ public sealed class PlainSearchTests
     [InlineData("adios", "Adios")]
     [InlineData("unknown", "")]
     [InlineData("never shown", "")]
+    [Trait("Verifies", "CHLIST-002")]
     public void WhatsTypedIsLookedForInTheNamesOfTheSongTheArtistsAndTheStepArtists(string typed, string songs)
     {
         Assert.Equal(songs, Find(typed, out var meant));
@@ -67,6 +68,7 @@ public sealed class PlainSearchTests
     [InlineData("good nigth", "good night", "Good Night")]
     [InlineData("allegro piu moso", "allegro piu mosso", "Allegro Più Mosso")]
     [InlineData("베토벨", "베토벤", "Beethoven Virus")]
+    [Trait("Verifies", "CHLIST-003")]
     public void WhenNothingIsCalledThatTheNearestNameIsTakenAndSaid(string typed, string? meant, string songs)
     {
         Assert.Equal(songs, Find(typed, out var said));
@@ -97,6 +99,7 @@ public sealed class PlainSearchTests
     [InlineData("s30", null, "s30")]
     [InlineData("c6", null, "c6")]
     [InlineData("s20-d22", null, "s20 d22")]
+    [Trait("Verifies", "CHLIST-002")]
     public void ALevelAmongTheWordsIsReadTheWayPlayersWriteIt(string typed, string? level, string words)
     {
         var read = PlainSearch.Read(typed, PqlWords.OfNoMix);
@@ -106,6 +109,7 @@ public sealed class PlainSearchTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-002")]
     public void OnlyTheFirst200LettersAreRead()
     {
         var (fits, goesOn) = ($"{new string(' ', 196)}slam", $"{new string(' ', 196)}slam s18 night");

@@ -300,7 +300,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-008")]
     public void AddedInRowHidesUntilSomeChartCarriesAPatch()
     {
         SeedVersions(0, ("1.00.0", 10), ("1.01.0", 20));
@@ -312,7 +311,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-008")]
     public void AddedInRowHidesWhenTheMixHasASinglePatch()
     {
         SeedVersions(("Release", 10));
@@ -324,7 +322,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-008")]
     public async Task VersionChipsWriteTheExactSetIntoTheSettings()
     {
         SeedVersions(("1.00.0", 10), ("1.01.0", 20), ("2.00.0", 30));
@@ -341,7 +338,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "VERSION-008")]
     public async Task ThroughSelectPicksEverythingUpToTheChoiceAndTheHintSaysSo()
     {
         SeedVersions(("1.00.0", 10), ("1.01.0", 20), ("2.00.0", 30));

@@ -56,6 +56,16 @@ public sealed class DifficultyBubbleTests : ComponentTestBase
         Assert.Equal(("Co-op ×219", "coop", "Co-op, 2 players, level 19"), (crew.TextContent, crew.GetAttribute("data-slot"), crew.GetAttribute("aria-label")));
     }
 
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(true, "Double6")]
+    public void AnOldLevelWithoutANameCanBeALabelWithItsType(bool namesItsType, string? says)
+    {
+        var bubble = RenderComponent<DifficultyBubble>(p => p.Add(b => b.Chart, SampleTrails.BeatOfTheWar.Chart with { Type = ChartType.Double, Level = 6, Slot = null }).Add(b => b.Mix, MixEnum.Prex3).Add(b => b.NamesItsType, namesItsType));
+
+        Assert.Equal(says, bubble.FindAll(".piu-bubble[data-slot=neutral]").SingleOrDefault()?.TextContent);
+    }
+
     [Fact]
     public void AChartBringsItsTypeItsLevelAndItsName()
     {

@@ -47,6 +47,10 @@ else
     public ArtSize Size { get; set; }
 
     [Parameter]
+    [Says("With a `Chart` from before Exceed whose level’s name nobody knows: a label with its type and its number, “Double 6”, and never a ball.")]
+    public bool NamesItsType { get; set; }
+
+    [Parameter]
     [Says("Makes it a link: to that chart, or to its folder.")]
     public string? Href { get; set; }
 
@@ -69,7 +73,7 @@ else
 
     private RenderFragment Drawn(IReadOnlyDictionary<string, object>? more, string? height)
     {
-        if (Chart is { } chart) return ChartBubble.Of(chart, Mix, Off, true, height, more);
+        if (Chart is { } chart) return ChartBubble.Of(chart, Mix, Off, true, height, more, NamesItsType);
         var bubble = new Bubble(Type ?? ChartType.Single, Level, Slot, Players, Mix);
         return (bubble with { Says = bubble.Aloud(L), IsOff = Off, Style = height, More = more }).Drawn(L);
     }

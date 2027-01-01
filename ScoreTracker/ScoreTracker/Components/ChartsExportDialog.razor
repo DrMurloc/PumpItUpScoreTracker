@@ -84,7 +84,7 @@
 
     private HashSet<string> _columns = new(ChartExport.DefaultColumns, StringComparer.OrdinalIgnoreCase);
 
-    private static readonly (string Group, string[] Keys)[] Groups =
+    internal static readonly (string Group, string[] Keys)[] Groups =
     {
         ("Chart columns", new[]
         {
