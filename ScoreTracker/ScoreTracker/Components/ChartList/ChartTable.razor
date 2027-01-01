@@ -13,9 +13,9 @@
 
     [Parameter] [EditorRequired] public ListNotes Notes { get; set; } = null!;
 
-    [Parameter] [EditorRequired] public IReadOnlyList<ListSort> Sorts { get; set; } = [];
+    [Parameter] [EditorRequired] public IReadOnlyList<ChartSort> Sorts { get; set; } = [];
 
-    private ListSort Now => ListSort.In(Sorts, List.Asked.SortInUse);
+    private ChartSort Now => (ChartSort)ListSort.In(Sorts, List.Asked);
 
     protected override void OnParametersSet()
     {
@@ -42,7 +42,7 @@
         if (List.Reader != null) yield return new Place(new(L["Charts: My score"], MyScore) { Width = "9.75rem", Number = true }, ChartSearchSort.MyGrade);
     }
 
-    private bool Knows(string field) => List.Page.KnownFields.Contains(field);
+    private bool Knows(string field) => List.Charts.KnownFields.Contains(field);
 
     private RenderFragment Level(ChartSearchResult result) => @<span data-chart="@result.Chart.Id"><span class="piu-hide">@result.Chart.Song.Name, </span><ScoreTracker.Components.DifficultyBubble Chart="result.Chart" Mix="result.Chart.Mix" NamesItsType="true" />@if (List.NamesTheMixOf(result.Chart)) {<small class="cl-on" translate="no">@result.Chart.Mix.GetShortName()</small>}</span>;
 

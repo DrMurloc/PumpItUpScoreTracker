@@ -16,7 +16,7 @@ public sealed record ChartListQuestion(ChartListAddress Address, IReadOnlyList<M
 
     public GetMixNumbersQuery? NumbersFor(Guid? reader)
     {
-        return Address.Mixes == null ? null : new GetMixNumbersQuery(FilterIsFrom ?? Address.Mixes, reader) { Text = Address.Text, Filter = Address.Filter };
+        return Address.Mixes == null ? null : new GetMixNumbersQuery(FilterIsFrom ?? Address.Mixes, reader) { Of = Address.Of, Text = Address.Text, Filter = Address.Filter };
     }
 
     public ChartListQuestion With(string? text = null, string? filter = null)

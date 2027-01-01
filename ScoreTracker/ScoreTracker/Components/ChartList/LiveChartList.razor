@@ -15,23 +15,25 @@
 {
     <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null || _slides != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
         <ChartListView List="list" Asked="_asked.Address" Numbers="_numbers" Density="_density" DensityChanged="ShowAsAsync" OnLook="LookAtAsync" OnSlide="SlideAsync" OnYou="TurnYouAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
-        <FilterDrawer @ref="_drawer" Id="@ChartListView.Drawer" Mixes="list.Mixes" UserId="list.Reader" Filter="@(_asked.Address.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Address.Text" OpenChanged="DrawerTurned" />
-        <ExportCharts @bind-Open="_exports" List="list" />
-        @if (list.Reader != null)
+        <FilterDrawer @ref="_drawer" Of="Of" Id="@ChartListView.Drawer" Mixes="list.Mixes" UserId="list.Reader" Filter="@(_asked.Address.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Address.Text" OpenChanged="DrawerTurned" />
+        @if (Of == Listed.Charts)
+        {
+            <ExportCharts @bind-Open="_exports" List="list" />
+        }
+        @if (Of == Listed.Charts && list.Reader != null)
         {
             <RecordOnACard @bind-Open="_records" Chart="_recorded?.Chart" Best="_recorded?.My" OnSaved="ReadWhatWasSavedAsync" />
         }
         @if (_details is { } chart)
         {
             <ChartDetailsDialog @bind-Visible="_showsDetails" @bind-Visible:after="DetailsTurnedAsync" Chart="chart" Mix="chart.Mix" IsToDo="list.Theirs.ToDo.Contains(chart.Id)" OnToDo="TurnToDoAsync" OfficialPlace="_places?.Overall" OfficialFolderPlace="_places?.InTheFolder"
-                                List="() => list.Page.Charts.Select(InList)" OnScored="_ => HearNews()" OnListed="_ => HearNews()" />
+                                List="() => list.NextTo(chart).Select(InList)" OnScored="_ => HearNews()" OnListed="_ => HearNews()" />
         }
     </div>
 }
 
 @code {
     private const int MostLetters = 200;
-    private const string Density = "Density__Charts";
 
     private ShownList? _list;
     private (int Number, ShownList List)? _before;
@@ -71,6 +73,10 @@
 
     [Parameter] [EditorRequired] public Guid Opens { get; set; }
 
+    [Parameter] public Listed Of { get; set; }
+
+    private string Density => ListHead.DensityOf(Of);
+
     private Guid? Reader => CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
 
     protected override async Task OnInitializedAsync()
@@ -81,7 +87,7 @@
         _density = opened?.Density ?? await KeptDensityAsync() ?? UiDensity.Comfortable;
         var isKept = opened != null && opened.List.Asked.Written == asked.Address.Written;
         var list = isKept ? opened!.List : await ShownList.ReadAsync(Mediator, mix, Reader, asked);
-        foreach (var on in list.Page.Charts.Select(result => result.Chart.Mix).Append(mix).Distinct().Where(on => on.HasHardmode())) await Glows.EndsShownOn(on);
+        foreach (var on in list.ChartsThere.Select(chart => chart.Mix).Append(mix).Distinct().Where(on => on.HasHardmode())) await Glows.EndsShownOn(on);
         (_asked, _list, _numbers) = (new ChartListQuestion(list.Asked), list, isKept ? opened!.Numbers : null);
     }
 
@@ -131,11 +137,11 @@
     public async Task<bool> Open(Guid chart, int shown)
     {
         var list = shown == _shown ? _list : _before is { } before && before.Number == shown ? before.List : null;
-        if (list?.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart) is not { } result) return false;
-        (_details, _showsDetails, _places) = (result.Chart, true, null);
+        if (list?.ChartsThere.FirstOrDefault(each => each.Id == chart) is not { } opened) return false;
+        (_details, _showsDetails, _places) = (opened, true, null);
         StateHasChanged();
-        var places = await PlacesOfAsync(result.Chart);
-        if (_details == result.Chart) _places = places;
+        var places = await PlacesOfAsync(opened);
+        if (_details == opened) _places = places;
         StateHasChanged();
         return true;
     }
@@ -151,7 +157,7 @@
 
     private bool HasNews => _heard != _news;
 
-    private async Task<ChartListQuestion> ReadAsync(string address, MixEnum mix) => new((await Addresses.Read(address, mix)).For(Reader != null));
+    private async Task<ChartListQuestion> ReadAsync(string address, MixEnum mix) => new((await Addresses.Read(address, mix, of: Of)).For(Reader != null));
 
     private async Task<ChartListQuestion> AsPressedAsync(string address)
     {
@@ -172,11 +178,11 @@
         if (!asked.Address.LookingAt(_list.Mix).SequenceEqual(_asked.Address.LookingAt(_list.Mix))) await DrawAsync(Task.FromResult(asked), _ => "top", isALook: true, look.Until);
     }
 
-    private Task TurnYouAsync(bool isOn) => WriteAsync(_asked with { Address = _asked.Address.With(you: isOn) }, "step", _asked.Address.Sort == null ? "top" : "stay");
+    private Task TurnYouAsync(bool isOn) => WriteAsync(_asked with { Address = _asked.Address.With(you: isOn) }, "step", _asked.Address.FollowsYou ? "top" : "stay");
 
     private async Task PressAsync(QuickFilterKind kind)
     {
-        if (await HasLandedAsync() && _list!.Page.QuickFilters.FirstOrDefault(quick => quick.Kind == kind) is { } pressed) await StepAsync(pressed.Filter);
+        if (await HasLandedAsync() && _list!.Charts.QuickFilters.FirstOrDefault(quick => quick.Kind == kind) is { } pressed) await StepAsync(pressed.Filter);
     }
 
     private async Task TakeOutAsync(PqlHelpCondition condition)
@@ -328,7 +334,7 @@
 
     private void Record(Chart chart)
     {
-        if (new[] { _list, _before?.List }.OfType<ShownList>().SelectMany(list => list.Page.Charts).FirstOrDefault(result => (result.Chart.Id, result.Chart.Mix) == (chart.Id, chart.Mix)) is { } result) (_recorded, _records) = (result, true);
+        if (new[] { _list, _before?.List }.OfType<ShownList>().SelectMany(list => list.Charts.Charts).FirstOrDefault(result => (result.Chart.Id, result.Chart.Mix) == (chart.Id, chart.Mix)) is { } result) (_recorded, _records) = (result, true);
     }
 
     private async Task ShowAsAsync(UiDensity density)
@@ -376,7 +382,7 @@
 
     private async Task<UiDensity?> KeptDensityAsync() => Enum.TryParse<UiDensity>(await UiSettings.GetSetting(Density), out var kept) && Enum.IsDefined(kept) ? kept : null;
 
-    private ChartInList InList(ChartSearchResult result) => new(result.Chart) { Mix = result.Chart.Mix, OfficialPlaces = async () => await PlacesOfAsync(result.Chart) ?? new OfficialPlaces(null, null) };
+    private ChartInList InList(Chart chart) => new(chart) { Mix = chart.Mix, OfficialPlaces = async () => await PlacesOfAsync(chart) ?? new OfficialPlaces(null, null) };
 
     private async Task<OfficialPlaces?> PlacesOfAsync(Chart chart)
     {

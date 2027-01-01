@@ -8,7 +8,7 @@ using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.ChartList;
 
-public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked, ChartListPage Page, PlayersCharts Theirs)
+public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked, ListPage Page, PlayersCharts Theirs)
 {
     public const int PerPage = 24;
 
@@ -20,6 +20,22 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
     public bool IsOfSeveral => Mixes.Count > 1;
 
     public SongsElsewhere? Elsewhere { get; init; }
+
+    public Listed Of => Asked.Of;
+
+    public ChartListPage Charts => (ChartListPage)Page;
+
+    public SongListPage Songs => (SongListPage)Page;
+
+    public IEnumerable<Chart> ChartsThere => Page switch
+    {
+        SongListPage { Songs: var songs } => songs.SelectMany(song => song.Charts),
+        _ => Charts.Charts.Select(result => result.Chart)
+    };
+
+    public IEnumerable<Chart> NextTo(Chart chart) => Page is SongListPage { Songs: var songs }
+        ? songs.First(song => song.Charts.Any(each => each.Id == chart.Id)).Charts
+        : ChartsThere;
 
     public static async Task<ShownList> ReadAsync(IMediator mediator, MixEnum mix, Guid? reader, ChartListQuestion question,
         CancellationToken until = default)
@@ -53,7 +69,7 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
         return States(chart).ToArray();
     }
 
-    public bool IsAllAlike => Reader == null || Page.Ids.Select(chart => States(chart).FirstOrDefault()).Distinct().Take(2).Count() == 1;
+    public bool IsAllAlike => Reader == null || Charts.Ids.Select(chart => States(chart).FirstOrDefault()).Distinct().Take(2).Count() == 1;
 
     private IEnumerable<ChartState> States(Guid chart)
     {
@@ -69,15 +85,29 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
         return reader is { } player ? await mediator.Send(new GetPlayersChartsQuery(mixes, player), until) : Nobodys;
     }
 
-    private static async Task<(ChartListAddress Asked, ChartListPage Page)> PageOfAsync(IMediator mediator, MixEnum mix, Guid? reader,
+    private static async Task<(ChartListAddress Asked, ListPage Page)> PageOfAsync(IMediator mediator, MixEnum mix, Guid? reader,
         ChartListQuestion question, CancellationToken until)
     {
         var asked = question.Address;
-        var page = await mediator.Send(new GetChartListQuery(asked.LookingAt(mix), reader)
+        var page = asked.Of == Listed.Songs
+            ? await mediator.Send(SaidIn(new GetSongListQuery(asked.LookingAt(mix), reader, mix) { Sort = asked.SongSortInUse }, question), until)
+            : await ChartsAsync(mediator, SaidIn(new GetChartListQuery(asked.LookingAt(mix), reader) { Sort = asked.SortInUse }, question), until);
+        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter }, page);
+    }
+
+    private static async Task<ListPage> ChartsAsync(IMediator mediator, GetChartListQuery question, CancellationToken until)
+    {
+        var page = await mediator.Send(question, until);
+        return question.UserId == null ? page with { Ids = [] } : page;
+    }
+
+    private static T SaidIn<T>(T query, ChartListQuestion question) where T : ListQuestion
+    {
+        var asked = question.Address;
+        return (T)((ListQuestion)query with
         {
-            Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, Sort = asked.SortInUse,
-            IsTurnedRound = asked.IsTurnedRound, Page = asked.Page, PageSize = PerPage
-        }, until);
-        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter }, reader == null ? page with { Ids = [] } : page);
+            Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, IsTurnedRound = asked.IsTurnedRound,
+            Page = asked.Page, PageSize = PerPage
+        });
     }
 }

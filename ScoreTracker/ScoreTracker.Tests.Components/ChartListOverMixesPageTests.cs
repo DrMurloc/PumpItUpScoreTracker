@@ -378,6 +378,8 @@ public sealed class ChartListOverMixesPageTests : ComponentTestBase
     {
         [Parameter] public Guid Opens { get; set; }
 
+        [Parameter] public Listed Of { get; set; }
+
         protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder) => builder.AddMarkupContent(0, $"<i data-opens=\"{Opens}\"></i>");
     }
 }

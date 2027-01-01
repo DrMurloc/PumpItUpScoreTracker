@@ -44,6 +44,8 @@
 
     [Parameter] public string? PlainSearch { get; set; }
 
+    [Parameter] public Listed Of { get; set; }
+
     [Parameter] public bool StartsInIt { get; set; }
 
     [Parameter] public bool ShowsWays { get; set; }
@@ -62,7 +64,7 @@
 
     private PqlAnswers Answers => _answers is { } answers && answers.AreFor(Mixes, UserId) && answers.PlainSearch == PlainSearch
         ? answers
-        : _answers = new PqlAnswers(Mediator, L, Mixes, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer, PlainSearch);
+        : _answers = new PqlAnswers(Mediator, L, Mixes, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer, PlainSearch, Of);
 
     public Task<bool> RunAsync()
     {

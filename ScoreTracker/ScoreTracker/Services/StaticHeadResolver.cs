@@ -187,9 +187,17 @@ public sealed class StaticHeadResolver
             null, "https://piuscores.arroweclip.se/Charts");
     }
 
+    private async Task<StaticHeadModel> ResolveSongList(MixEnum mix, CancellationToken cancellationToken)
+    {
+        var songs = (await _mediator.Send(new GetChartsQuery(mix), cancellationToken)).Select(chart => chart.Song.PagePath()).Distinct().Count();
+        return new StaticHeadModel(ListHead.TitleOfSongs(_localizer, mix), ListHead.DescriptionOfSongs(_localizer, mix, songs), null,
+            "https://piuscores.arroweclip.se/Songs");
+    }
+
     private async Task<StaticHeadModel?> ResolveSongs(PathString rest, MixEnum mix, CancellationToken cancellationToken)
     {
-        if (!_features.IsOn(FeatureToggle.EveryMix) || rest.Value?.Trim('/') is not { Length: > 0 } address || address.Contains('/')) return null;
+        if (!_features.IsOn(FeatureToggle.EveryMix) || rest.Value?.Trim('/') is var address && address?.Contains('/') == true) return null;
+        if (string.IsNullOrEmpty(address)) return await ResolveSongList(mix, cancellationToken);
         var found = await _mediator.Send(new GetSongsAtAddressQuery(address, mix, null), cancellationToken);
         if (found.SharedBy.Count > 0)
             return new StaticHeadModel(SongText.TitleOf(found.SharedBy, _localizer), SongText.DescriptionOf(found.SharedBy, _localizer), null,
