@@ -51,7 +51,12 @@ public sealed class MixPageHandlersTests : MixTestBase
         Assert.Equal((1, null), (phoenix.MixesWithMoreCharts, phoenix.Passed));
         Assert.Equal([((ChartType.Single, 5), 1), ((ChartType.HalfDouble, 5), 1), ((ChartType.Single, 7), 1), ((ChartType.Double, 5), 1)], page.Levels.Select(folder => (folder.Key, folder.Value)));
         Assert.Equal([("0.90", true, 1, 1), ("1.01.0", false, 2, 2), ("JE", false, 1, 1)], page.Updates.Select(update => (update.Name.Version, update.IsTheRelease, update.Songs, update.Charts)));
-        Assert.Equal(["Ádios S7", "Bamboo D5", "Slam S5 HD5"], page.Songs.Select(Said));
+        Assert.Equal((3, "A: Ádios S7", "B: Bamboo D5", "S: Slam S5 HD5"), (page.Songs, Letter(0), Letter(1), Letter(2)));
+
+        string Letter(int at)
+        {
+            return $"{page.EverySong[at].Letter}: {string.Join(", ", page.EverySong[at].Songs.Select(Said))}";
+        }
     }
 
     [Fact]
@@ -63,7 +68,7 @@ public sealed class MixPageHandlersTests : MixTestBase
         var page = await Page(Pro);
 
         Assert.Equal((Pro, 0, null), (page.Mix, page.Charts, page.Changed));
-        Assert.Empty(page.Songs);
+        Assert.Empty(page.EverySong);
     }
 
     [Fact]

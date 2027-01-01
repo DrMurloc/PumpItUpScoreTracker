@@ -29,5 +29,6 @@
         var song = known.Song.PagePath();
         if (song != IsOn) yield return (song, known.Charts == 1 ? L["The one chart of {1}", 1, known.Song.Name] : L["All {0} charts of {1}", known.Charts.ToString("N0"), known.Song.Name]);
         foreach (var artist in known.Artists.Where(artist => artist.Address != null && artist.Address != IsOn)) yield return (artist.Address!, L["{0} songs by {1}", artist.Made.ToString("N0"), artist.Name]);
+        if (Chart.Mix.PagePath() is var mix && mix != IsOn) yield return (mix, Chart.Mix.GetName());
     }
 }

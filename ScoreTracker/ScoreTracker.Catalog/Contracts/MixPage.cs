@@ -9,6 +9,8 @@ public sealed record MixInAList(MixEnum Mix, int? Year, int Songs, int Charts, i
 [ExcludeFromCodeCoverage]
 public sealed record MixPage(MixEnum Mix, DateOnly? CameOutOn)
 {
+    public int Songs { get; init; }
+
     public int Charts { get; init; }
 
     public int NewSongs { get; init; }
@@ -21,7 +23,7 @@ public sealed record MixPage(MixEnum Mix, DateOnly? CameOutOn)
 
     public IReadOnlyList<UpdateInShort> Updates { get; init; } = [];
 
-    public IReadOnlyList<SongWithCharts> Songs { get; init; } = [];
+    public IReadOnlyList<SongsOfALetter> EverySong { get; init; } = [];
 
     public IReadOnlyList<MixEnum> Others { get; init; } = [];
 
@@ -33,6 +35,9 @@ public sealed record SongWithCharts(Song Song, IReadOnlyList<Chart> Charts)
 {
     public IReadOnlyList<CreditPiece> Credit { get; init; } = [];
 }
+
+[ExcludeFromCodeCoverage]
+public sealed record SongsOfALetter(string Letter, IReadOnlyList<SongWithCharts> Songs);
 
 [ExcludeFromCodeCoverage]
 public sealed record UpdateInShort(VersionStamp Name, bool IsTheRelease, int Songs, int Charts, IReadOnlyList<Song> Pictures);

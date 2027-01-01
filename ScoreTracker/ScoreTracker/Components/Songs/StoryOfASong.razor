@@ -3,7 +3,7 @@
     {
         <li @key="line.Mixes[0]" data-quiet="@(line.Events.Count == 0 ? "" : null)">
             <span class="y">@Years.GetValueOrDefault(line.Mixes[0], null)</span>
-            <span class="what" translate="no">@string.Join(", ", line.Mixes.Select(mix => mix.GetName()))</span>
+            <span class="what" translate="no">@foreach (var (mix, at) in line.Mixes.Select((mix, at) => (mix, at))) {<text>@(at > 0 ? ", " : "")<a class="sp-quiet" href="@mix.PagePath()">@mix.GetName()</a></text>}</span>
             <span class="did">
                 @if (line.Events.Count == 0)
                 {

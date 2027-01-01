@@ -12,7 +12,7 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 {
     private static readonly IReadOnlyDictionary<Listed, string> Roots = new Dictionary<Listed, string>
     {
-        [Listed.Charts] = "/Charts", [Listed.Songs] = "/Songs", [Listed.SongArtists] = "/Artists", [Listed.StepArtists] = "/StepArtists"
+        [Listed.Charts] = "/Charts", [Listed.Songs] = "/Songs", [Listed.SongArtists] = "/Artists", [Listed.StepArtists] = "/StepArtists", [Listed.Mixes] = "/Mixes"
     };
 
     public static readonly ChartListAddress Empty = new(null, null, null, false, 1, false);
@@ -168,6 +168,7 @@ public sealed class ChartListAddressReader(IMediator mediator, IDateTimeOffsetAc
         {
             Of = of, Mixes = mixes, You = mixes != null && keys.Text("You") == "1", FilterIsFrom = WrittenFor(keys)
         };
+        if (of == Listed.Mixes) return asked;
         if (of != Listed.Songs)
         {
             var (by, isBack) = PeopleListSorts.Read(of, written);

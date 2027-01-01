@@ -1,0 +1,5 @@
+<nav class="sp-way" aria-label="@L["Charts: Where you are"]"><TextLink Href="/Mixes" Quiet="true">@L["Mixes"]</TextLink>@if (Mix is { } mix) {<i aria-hidden="true">/</i><TextLink Href="@mix.PagePath()" Quiet="true"><span translate="no">@mix.GetName()</span></TextLink>}</nav>
+
+@code {
+    [Parameter] public MixEnum? Mix { get; set; }
+}

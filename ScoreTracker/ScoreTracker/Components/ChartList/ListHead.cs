@@ -36,6 +36,7 @@ public static class ListHead
             Listed.Songs => L["Songs"],
             Listed.SongArtists => L["Song Artists"],
             Listed.StepArtists => L["Charts: Step Artists"],
+            Listed.Mixes => L["Mixes"],
             _ => L["Charts: Charts"]
         };
     }

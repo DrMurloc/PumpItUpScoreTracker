@@ -1,0 +1,119 @@
+<section id="what-changed" class="mp-changes">
+    <SectionHead Title="@L["What changed"]"><Actions><Select T="string" Label="@L["Compared with"]" Inline="true" Size="LibrarySize.Small" Items="@Others.Select(other => new Choice<string>(other.GetShortName(), other.GetShortName())).ToArray()" Value="@Changed.From.GetShortName()" data-mp-compares /></Actions></SectionHead>
+    <div data-sp-yours>
+        <nav class="mp-others" data-sp-stays aria-label="@L["Compared with"]" hidden>@foreach (var other in Others) {<a @key="other" href="@((Asked with { ComparedWith = other }).Written)" aria-current="@(other == Changed.From ? "true" : null)" translate="no">@other.GetShortName()</a>@(" ")}</nav>
+        <nav class="mp-kinds" data-sp-stays aria-label="@L["Which change"]" style="--n:@Changed.Counts.Count">
+            @foreach (var (kind, count) in Changed.Counts.OrderBy(each => each.Key))
+            {
+                @if (count > 0)
+                {
+                    <a @key="kind" href="@((Asked with { Show = kind }).Written)" data-kind="@kind" aria-current="@(kind == Changed.Shown ? "true" : null)"><b>@count.ToString("N0")</b>@(" ")<span>@NameOf(kind)</span></a>
+                }
+                else
+                {
+                    <span @key="kind" class="none" data-kind="@kind"><b>0</b>@(" ")<span>@NameOf(kind)</span></span>
+                }
+            }
+        </nav>
+        @if (!Changed.AreOnOneScale)
+        {
+            <p class="mp-says">@L["Before Exceed a level had a name and a scale of its own, so between {0} and {1} nothing counts as uprated or downrated.", From, To]</p>
+        }
+        <p class="mp-says">@WhatThisIs@if (Changed.InTheChartList is { } listed) {@(" ")<TextLink Href="@LinkTo(listed)">@WordsOf(listed)</TextLink>}</p>
+        @switch (Changed.Shown)
+        {
+            case MixChange.NewSongs:
+                <InParts Items="Changed.Songs" Context="some"><SongsWithCharts Songs="some" /></InParts>
+                break;
+            case MixChange.Back or MixChange.Left:
+                @if (Changed.Songs.Count > 0)
+                {
+                    <h3>@L["Whole songs"]<small>@Changed.Songs.Count.ToString("N0")</small></h3>
+                    <InParts Items="Changed.Songs" Context="some"><SongsWithCharts Songs="some" AreGone="Changed.Shown == MixChange.Left" /></InParts>
+                }
+                @if (Changed.Charts.Count > 0)
+                {
+                    <h3>@(Changed.Shown == MixChange.Left ? L["Charts of songs that stayed"] : L["Charts of songs that had stayed"])<small>@Changed.Charts.Count.ToString("N0")</small></h3>
+                    <ChartsInRows Charts="Changed.Charts" Row="JustTheChart" />
+                }
+                break;
+            case MixChange.Uprated or MixChange.Downrated:
+                <ChartsInRows Charts="Changed.Charts" Row="BothLevels" />
+                break;
+            case MixChange.NewCharts:
+                <ChartsInRows Charts="Changed.Charts" Row="JustTheChart" />
+                break;
+            case MixChange.Restepped:
+                <InParts Items="Changed.Charts" First="ChartFolders.ShownAtOnce" Context="some"><ul class="mp-moves">@foreach (var chart in some) {<li @key="chart.Chart.Id">@BothNumbersOfNotes(chart)</li>}</ul></InParts>
+                break;
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public WhatChanged Changed { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixAddress Asked { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Others { get; set; } = [];
+
+    [Parameter] [EditorRequired] public MixEnum InView { get; set; }
+
+    private string From => Changed.From.GetShortName();
+
+    private string To => Changed.To.GetShortName();
+
+    private string WhatThisIs => Changed.Shown switch
+    {
+        MixChange.Uprated => L["Rated higher than on {0}, by the level {1} gives them.", From, To],
+        MixChange.Downrated => L["Rated lower than on {0}, by the level {1} gives them.", From, To],
+        MixChange.NewSongs => SongText.OneAfterTheOther(WhatTheNewSongsBrought, Changed.CameOver is not { } over ? null : over.Mix is { } one
+            ? L["{0} of them came over from {1}.", over.Songs.ToString("N0"), one.GetShortName()] : L["{0} of them came over from another mix.", over.Songs.ToString("N0")]),
+        MixChange.NewCharts => L["Of songs that were there before."],
+        MixChange.Back => L["Missing on {0}, but on a mix before it.", From],
+        MixChange.Left => L["On {0}, and not on {1}. Your scores on them stay.", From, To],
+        MixChange.Restepped => SongText.OneAfterTheOther(L["The number of notes isn’t what it was, so the steps changed."], Changed.NotesNobodyKnows switch
+        {
+            0 => null, 1 => L["{0} chart couldn’t be compared.", 1], var unknown => L["{0} charts couldn’t be compared.", unknown.ToString("N0")]
+        }),
+        _ => L["Charts: Nothing."]
+    };
+
+    private string WhatTheNewSongsBrought => Changed.Songs.Sum(song => song.Charts.Count) is var charts && charts == 1
+        ? L["Not on {0}, and on nothing before it. They brought {1} chart.", From, 1]
+        : L["Not on {0}, and on nothing before it. They brought {1} charts.", From, charts.ToString("N0")];
+
+    private string NameOf(MixChange kind) => kind switch
+    {
+        MixChange.Uprated => L["Uprated"],
+        MixChange.Downrated => L["Downrated"],
+        MixChange.NewSongs => L["New songs"],
+        MixChange.NewCharts => L["New charts"],
+        MixChange.Back => L["Came back"],
+        MixChange.Left => L["Charts: Left"],
+        _ => L["Re-stepped"]
+    };
+
+    private string LinkTo(ChartsInTheList listed) => MixLinks.ToCharts(listed.On, InView, listed.Filter);
+
+    private string WordsOf(ChartsInTheList listed) => (Changed.Shown, listed.Charts) switch
+    {
+        (MixChange.NewSongs or MixChange.NewCharts, 1) => L["The one chart {1} didn’t have", 1, From],
+        (MixChange.NewSongs or MixChange.NewCharts, _) => L["All {0} charts {1} didn’t have", listed.Charts.ToString("N0"), From],
+        (_, 1) => L["{0} chart in the chart list", 1],
+        _ => L["{0} charts in the chart list", listed.Charts.ToString("N0")]
+    };
+
+    private RenderFragment<ChangedChart> BothLevels => changed => InARow(changed.Chart, null, @<text>@Ball(changed.Before!)<s aria-hidden="true">→</s>@Ball(changed.Chart, true)<small data-way="@WayOf(changed)">@(changed.Chart.Level > changed.Before!.Level ? "▲" : "▼")@(" ")@Math.Abs(changed.Chart.Level - changed.Before.Level)</small></text>);
+
+    private RenderFragment<ChangedChart> JustTheChart => changed => InARow(changed.Chart, null, Ball(changed.Chart, true));
+
+    private RenderFragment<ChangedChart> BothNumbersOfNotes => changed => InARow(changed.Chart, L["{0} → {1} notes", changed.Before!.NoteCount!.Value.ToString("N0"), changed.Chart.NoteCount!.Value.ToString("N0")],
+        @<text>@Ball(changed.Chart, true)<small>@(changed.Chart.NoteCount > changed.Before.NoteCount ? "+" : "−")@Math.Abs(changed.Chart.NoteCount!.Value - changed.Before.NoteCount!.Value).ToString("N0")</small></text>);
+
+    private static RenderFragment InARow(Chart chart, string? note, RenderFragment ends) => @<a class="mv" href="@chart.CanonicalPath()" data-chart="@chart.Id" data-mix="@chart.Mix"><Jacket Song="chart.Song" Size="ArtSize.Row" /><span class="who"><b translate="no">@chart.Song.Name</b>@if (note != null) {@(" ")<i>@note</i>}</span>@(" ")@ends</a>;
+
+    private static RenderFragment Ball(Chart chart, bool isTheOneThatCounts = false) => @<ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" Size="@(isTheOneThatCounts ? ArtSize.Card : ArtSize.Tile)" NamesItsType="true" />;
+
+    private static string? WayOf(ChangedChart changed) => changed.Chart.Level > changed.Before!.Level ? "up" : "down";
+}

@@ -1,0 +1,16 @@
+<div class="mp-all">
+    @foreach (var (letter, songs) in Letters)
+    {
+        <details @key="letter">
+            <summary><h3>@letter</h3><small>@songs.Count.ToString("N0")</small></summary>
+            @foreach (var song in songs)
+            {
+                <a @key="song.Song" href="@song.Song.PagePath()"><span translate="no">@song.Song.Name</span>@(" ")<small>@MixText.LevelsOf(song, L)</small></a>
+            }
+        </details>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<SongsOfALetter> Letters { get; set; } = [];
+}

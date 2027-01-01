@@ -1,10 +1,11 @@
 @using ScoreTracker.Components
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
 @inject ICurrentUserAccessor CurrentUser
 
 <div class="mx-bar">
-    <MixBar Mix="Mix" Looked="Looked" Of="Of" Since="TheFirstCameOut" Load="@(Counts == null ? Load.First : Load.Ready)" Counts="Counts ?? NotYet" Passed="@(CurrentUser.IsLoggedIn ? Passed ?? NotYet : null)" Viewer="Viewer" You="You" YouChanged="YouChanged" OnLook="OnLook" />
+    <MixBar Mix="Mix" Looked="Looked" Of="Of" Since="TheFirstCameOut" Load="@(Counts == null ? Load.First : Load.Ready)" Counts="Counts ?? NotYet" Passed="@(CurrentUser.IsLoggedIn ? Passed ?? NotYet : null)" Viewer="Viewer" You="You" YouChanged="YouChanged" OnLook="OnLook" MixHref="@(mix => mix.PagePath())" />
 </div>
 
 @code {

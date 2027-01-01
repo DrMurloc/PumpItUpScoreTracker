@@ -37,7 +37,7 @@
     {
         get
         {
-            yield return @<span translate="no">@Chart.Mix.GetName()@(Update is { } update ? $", {VersionStampText.Patch(update) ?? update.Version}" : null)</span>;
+            yield return @<span translate="no"><a class="sp-name" href="@Chart.Mix.PagePath()">@Chart.Mix.GetName()</a>@if (Update is { } update) {<text>, <a class="sp-name" href="@update.PagePath()">@MixText.NameOf(update)</a></text>}</span>;
             if (Chart.AddedIn?.ReleaseDate is { } day) yield return @<text>@VersionStampText.Day(day)</text>;
             if (Chart.NoteCount is > 0 and var notes) yield return @<text>@L["{0} notes", notes.ToString("N0")]</text>;
         }

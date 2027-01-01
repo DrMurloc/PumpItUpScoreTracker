@@ -2,6 +2,7 @@ using MediatR;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Catalog.Domain.Mixes;
+using ScoreTracker.Catalog.Domain.Search;
 using ScoreTracker.Catalog.Domain.Songs;
 using ScoreTracker.SharedKernel.Enums;
 
@@ -19,12 +20,13 @@ internal sealed class GetMixPageHandler(MixReader mixes, ChartFactReader facts) 
         var others = onFile.Known.WithSongs.Where(other => other != mix.Mix).OrderByDescending(other => other.DisplayOrder()).ToArray();
         return page with
         {
-            Charts = mix.Charts.Count, NewSongs = mix.NewSongs.Count(),
+            Songs = mix.Songs.Count, Charts = mix.Charts.Count, NewSongs = mix.NewSongs.Count(),
             MixesWithMoreCharts = others.Count(other => onFile.Catalog.In(other).Values.Count(chart => !chart.IsGhost) > mix.Charts.Count),
             Passed = await HowManyArePassed(mix, request.UserId, cancellationToken),
             Levels = GetPeopleListHandler.ByLevel(mix.Charts),
             Updates = mix.Updates.Select((update, at) => onFile.InShort(update, at == 0)).ToArray(),
-            Songs = onFile.Listed(mix.Songs),
+            EverySong = onFile.Listed(mix.Songs).GroupBy(song => NameLetters.FirstLetterOf(song.Song.Name)).OrderBy(letter => letter.Key, StringComparer.Ordinal)
+                .Select(letter => new SongsOfALetter(letter.Key, letter.ToArray())).ToArray(),
             Others = others,
             Changed = Compared(onFile, mix.Mix, request.ComparedWith is { } asked && others.Contains(asked) ? asked : mix.Mix.GetMixToCompareWith(), request.Show)
         };

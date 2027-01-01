@@ -1,0 +1,52 @@
+@if (_folders.Count == 0)
+{
+    <InParts Items="Charts" First="ChartFolders.ShownAtOnce" Context="some">@Rows(some)</InParts>
+}
+else
+{
+    <div data-sp-folders>
+        @if (_bars.Count > 0)
+        {
+            <LevelSpread Charts="_bars.Keys.ToDictionary(folder => folder, folder => _folders[_bars[folder]].Charts.Count)" FolderHref="@(folder => $"#{IdOf(_bars[folder])}")" Open="_folders[_open].Bar ?? default(Folder)" />
+        }
+        @if (_bars.Count < _folders.Count)
+        {
+            <div class="mp-few">
+                @foreach (var (folder, at) in _folders.Select((folder, at) => (folder, at)).Where(each => each.folder.Bar == null))
+                {
+                    <a @key="at" class="piu-chip" href="#@IdOf(at)" aria-current="@(at == _open ? "true" : null)" aria-label="@NameAndNumber(folder)">@folder.Name<small>@folder.Charts.Count.ToString("N0")</small></a>
+                }
+            </div>
+        }
+        @foreach (var (folder, at) in _folders.Select((folder, at) => (folder, at)))
+        {
+            <section @key="at" id="@IdOf(at)" class="mp-folder" hidden="@(at != _open)">
+                <h3>@folder.Name<small>@folder.Charts.Count.ToString("N0")</small></h3>
+                <InParts Items="folder.Charts" First="ChartFolders.ShownAtOnce" IsShut="@(at != _open)" Context="some">@Rows(some)</InParts>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<ChartFolder> _folders = [];
+    private Dictionary<Folder, int> _bars = [];
+    private int _open;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<ChangedChart> Charts { get; set; } = [];
+
+    [Parameter] [EditorRequired] public RenderFragment<ChangedChart> Row { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _folders = ChartFolders.Of(Charts, L);
+        _bars = _folders.Select((folder, at) => (folder.Bar, at)).Where(folder => folder.Bar != null).ToDictionary(folder => folder.Bar!.Value, folder => folder.at);
+        _open = _folders.Select((folder, at) => (folder.Charts.Count, at)).OrderByDescending(folder => folder.Count).Select(folder => folder.at).FirstOrDefault();
+    }
+
+    private RenderFragment Rows(IReadOnlyList<ChangedChart> some) => @<ul class="mp-moves">@foreach (var chart in some) {<li @key="chart.Chart.Id">@Row(chart)</li>}</ul>;
+
+    private string NameAndNumber(ChartFolder folder) => folder.Charts.Count == 1 ? L["{0}: {1} chart", folder.Name, 1] : L["{0}: {1} charts", folder.Name, folder.Charts.Count.ToString("N0")];
+
+    private static string IdOf(int folder) => $"folder-{folder + 1}";
+}

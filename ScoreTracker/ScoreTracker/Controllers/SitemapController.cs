@@ -56,12 +56,13 @@ namespace ScoreTracker.Web.Controllers
             if (hasEveryMix)
                 pages.AddRange((await _mediator.Send(new GetSongAddressesQuery(), cancellationToken))
                     .Concat(await _mediator.Send(new GetArtistAddressesQuery(), cancellationToken))
+                    .Concat(await _mediator.Send(new GetMixAddressesQuery(), cancellationToken))
                     .Select(address => $"https://piuscores.arroweclip.se{address}"));
             pages.Add("https://piuscores.arroweclip.se/Charts");
             if (hasEveryMix)
                 pages.AddRange([
                     "https://piuscores.arroweclip.se/Songs", "https://piuscores.arroweclip.se/Artists",
-                    "https://piuscores.arroweclip.se/StepArtists"
+                    "https://piuscores.arroweclip.se/StepArtists", "https://piuscores.arroweclip.se/Mixes"
                 ]);
             pages.Add("https://piuscores.arroweclip.se/TierLists");
             pages.Add("https://piuscores.arroweclip.se/WeeklyCharts");
@@ -76,10 +77,14 @@ namespace ScoreTracker.Web.Controllers
                 .Distinct()
                 .OrderBy(f => f.Type).ThenBy(f => f.Level)
                 .Select(f => $"https://piuscores.arroweclip.se/TierLists/{f.Type}/{f.Level}"));
-            var era = Enum.GetValues<MixEnum>().OrderBy(m => m.DisplayOrder()).ToArray();
-            pages.AddRange(era.Zip(era.Skip(1), (from, to) =>
-                $"https://piuscores.arroweclip.se/MixChanges/{ChartSlugs.MixSlug(from)}/{ChartSlugs.MixSlug(to)}"));
-            pages.Add("https://piuscores.arroweclip.se/MixChanges/phoenix/phoenix-2");
+            if (!hasEveryMix)
+            {
+                var era = Enum.GetValues<MixEnum>().OrderBy(m => m.DisplayOrder()).ToArray();
+                pages.AddRange(era.Zip(era.Skip(1), (from, to) =>
+                    $"https://piuscores.arroweclip.se/MixChanges/{ChartSlugs.MixSlug(from)}/{ChartSlugs.MixSlug(to)}"));
+                pages.Add("https://piuscores.arroweclip.se/MixChanges/phoenix/phoenix-2");
+            }
+
             pages.Add("https://piuscores.arroweclip.se/ChartRandomizer");
             pages.AddRange(Web.Services.ScoreCalculator.ScoreCalculatorMixes.All
                 .Select(m => $"https://piuscores.arroweclip.se{Web.Services.ScoreCalculator.ScoreCalculatorMixes.PathFor(m)}"));

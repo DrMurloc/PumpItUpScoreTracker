@@ -1,0 +1,12 @@
+@page "/Mixes/{mix}/{version}"
+@attribute [BehindToggle(FeatureToggle.EveryMix)]
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Web.Components.Songs
+
+<AnUpdate Address="@Mix" Update="@Version" />
+
+@code {
+    [Parameter] public string Mix { get; set; } = "";
+
+    [Parameter] public string Version { get; set; } = "";
+}

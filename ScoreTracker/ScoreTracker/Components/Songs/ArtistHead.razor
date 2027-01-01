@@ -12,10 +12,9 @@
         <div data-sp-yours>
             @if (Page.PassedOnTheMix is { } passed)
             {
-                <div class="sp-meter">
-                    <i style="@FormattableString.Invariant($"--w:{(double)passed / Page.ChartsOnTheMix:0.####}")"></i>
-                    <p>@InASentence.With(L["You’ve passed {0} of {1} on {2}."], @<b>@passed.ToString("N0")</b>, @<a class="sp-name" href="@Links.OnTheMix()">@OnTheMix</a>, @<text>@Mix.GetName()</text>) <TextLink Href="@Links.OnTheMix("played = false")">@L["The ones you haven’t played"]</TextLink></p>
-                </div>
+                <PassedMeter Passed="passed" Of="Page.ChartsOnTheMix">
+                    @InASentence.With(L["You’ve passed {0} of {1} on {2}."], @<b>@passed.ToString("N0")</b>, @<a class="sp-name" href="@Links.OnTheMix()">@OnTheMix</a>, @<text>@Mix.GetName()</text>) <TextLink Href="@Links.OnTheMix("played = false")">@L["The ones you haven’t played"]</TextLink>
+                </PassedMeter>
             }
             else
             {

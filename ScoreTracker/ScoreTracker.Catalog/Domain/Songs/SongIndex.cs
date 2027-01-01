@@ -174,6 +174,7 @@ internal sealed partial class SongIndex
     {
         var (debut, update) = CameWith(song.Lineage.Id);
         return new SongsOfTheSameUpdate(debut, update, update == null || update == Known.FirstUpdates[debut],
+            _songs.Values.Count(other => other.Lineage.Charts.Any(chart => chart.In(debut) is { } there && there.AddedIn == update)),
             InShort(_byUpdate[(debut, update)].Where(other => other != song), mix));
     }
 

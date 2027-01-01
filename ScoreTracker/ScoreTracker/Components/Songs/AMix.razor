@@ -1,0 +1,124 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject ShellContext Shell
+
+<SongStyles />
+<ArtistStyles />
+<MixStyles />
+<div class="sp" data-mix="@Palettes.SlugFor(Shell.ThemeMix)">
+    <PageFrame>
+        @if (_page is { } about)
+        {
+            <article class="mp">
+                <div>
+                    <WayToTheMixes />
+                    <header class="sp-plain">
+                        @if (about.Mix.IsPrimary())
+                        {
+                            <GameArt Art="ArtKind.Mix" Name="@about.Mix.GetName()" Size="LibrarySize.Large" Hidden="true" class="logo" />
+                        }
+                        <h1 translate="no" data-long="@(about.Mix.GetName().Length > Fits ? "" : null)">@about.Mix.GetName()</h1>
+                        @if (about.Charts == 0)
+                        {
+                            <p class="lead">@MixText.NobodyKnowsItsSongs(L)</p>
+                        }
+                        else
+                        {
+                            @if (_text.Sentence.Length > 0)
+                            {
+                                <p class="lead">@_text.Sentence</p>
+                            }
+                            <FactsInALine Facts="Facts(about)" />
+                            <div data-sp-yours>
+                                @if (about.Passed is > 0 and var passed)
+                                {
+                                    <PassedMeter Passed="passed" Of="about.Charts">@InASentence.With(L["You’ve passed {0} of {1}."], Bold(passed), @<text>@about.Charts.ToString("N0")</text>) <TextLink Href="@MixLinks.ToCharts(about.Mix, _inView, "passed = false")">@L["The ones you haven’t"]</TextLink></PassedMeter>
+                                }
+                            </div>
+                        }
+                    </header>
+                </div>
+                @if (about.Levels.Count > 0)
+                {
+                    <section class="ap-beside">
+                        <SectionHead Title="@L["Its levels"]" Note="@L["Singles up, doubles down. A bar opens its charts."]" />
+                        <LevelSpread Charts="about.Levels.ToDictionary(folder => new Folder(folder.Key.Type, folder.Key.Level), folder => folder.Value)" FolderHref="@(folder => MixLinks.ToCharts(about.Mix, _inView, $"level = {folder}"))" />
+                    </section>
+                }
+                @if (about.Changed is { } changed)
+                {
+                    <WhatChangedOnAMix Changed="changed" Asked="_asked" Others="about.Others" InView="_inView" />
+                }
+                @if (about.Updates.Count > 1)
+                {
+                    <section><SectionHead Title="@L["Updates"]" /><UpdatesOfAMix Updates="about.Updates" /></section>
+                }
+                @if (about.EverySong.Count > 0)
+                {
+                    <section>
+                        <SectionHead Title="@L["Every song"]" Note="@(about.Mix.HasTheOldScale() ? L["A to Z, and how many charts it has here."] : L["A to Z, with the levels it has here."])"><Actions><TextLink Href="@MixLinks.ToSongs(about.Mix, _inView)">@L["With pictures"]</TextLink></Actions></SectionHead>
+                        <EverySongOfAMix Letters="about.EverySong" />
+                    </section>
+                }
+                @if (about.Charts > 0 && !about.Mix.IsBesideTheMainLine())
+                {
+                    <BeforeAndAfter Before="Beside(about.Mix.GetMixBefore())" After="Beside(about.Mix.GetMixAfter())" />
+                }
+            </article>
+            @if (about.Charts > 0)
+            {
+                <DetailsOverAPage @rendermode="RenderModes.Interactive" Of="Listed.Mixes" Address="@Address" Mix="_inView" />
+                <script type="module" src="@Assets["js/song-about.js"]"></script>
+            }
+            @if (_asked.Show != null)
+            {
+                <script>if (performance.getEntriesByType('navigation')[0]?.type === 'navigate' && !location.hash) document.getElementById('what-changed')?.scrollIntoView();</script>
+            }
+        }
+        else
+        {
+            <NothingAtThisAddress Address="@Address" />
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private const int Fits = 20;
+
+    private MixEnum _inView;
+    private MixAddress _asked = null!;
+    private MixPage? _page;
+    private MixText _text = null!;
+
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancel = HttpContext.RequestAborted;
+        _inView = await UiSettings.GetSelectedMix(cancel);
+        if (!ChartSlugs.TryParseMixSlug(Address, out var mix))
+        {
+            NotFoundWithWordsOfItsOwn.Answer(HttpContext.Response);
+            return;
+        }
+
+        _asked = MixAddress.Read(mix, HttpContext.Request.Query);
+        _page = await Mediator.Send(new GetMixPageQuery(mix, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null) { ComparedWith = _asked.ComparedWith, Show = _asked.Show }, cancel);
+        _asked = _asked with { ComparedWith = _page.Changed?.From };
+        _text = new MixText(L, _page);
+    }
+
+    private IEnumerable<RenderFragment> Facts(MixPage page)
+    {
+        if (page.CameOutOn is { } day) yield return @<text>@VersionStampText.Day(day)</text>;
+        yield return InASentence.With(page.Songs == 1 ? L["{0} song"] : L["{0} songs"], Bold(page.Songs));
+        yield return @<a class="sp-name" href="@MixLinks.ToCharts(page.Mix, _inView)">@InASentence.With(page.Charts == 1 ? L["{0} chart"] : L["{0} charts"], Bold(page.Charts))</a>;
+    }
+
+    private static (string, string)? Beside(MixEnum? mix) => mix is { } other ? (other.GetName(), other.PagePath()) : null;
+
+    private static RenderFragment Bold(int number) => @<b>@number.ToString("N0")</b>;
+}

@@ -1,6 +1,9 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Localization
+@using ScoreTracker.Catalog.Contracts
 @using ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Storybook
 @using ScoreTracker.Storybook.Frame
 @using ScoreTracker.Web.Components
@@ -38,7 +41,7 @@
         <link href="@Assets[LibraryFiles.Folder + file]" rel="stylesheet" />
     }
     <link href="@Assets["css/shell-panel.css"]" rel="stylesheet" />
-    @if (_head?.IsOfASongOrAnArtist == true)
+    @if (_head?.HasAPageOfTheCatalog == true)
     {
         @foreach (var weight in new[] { 500, 600, 700 })
         {
@@ -70,6 +73,14 @@
         else if (_head.OfAnArtist != null)
         {
             @((MarkupString)$"<script type=\"application/ld+json\">{ArtistJsonLd(_head, _head.OfAnArtist)}</script>")
+        }
+        else if (_head.OfAMix is { Changed: { } changed })
+        {
+            @((MarkupString)$"<script type=\"application/ld+json\">{MixJsonLd(_head, changed)}</script>")
+        }
+        else if (_head.OfAnUpdate is { } ofAnUpdate)
+        {
+            @((MarkupString)$"<script type=\"application/ld+json\">{UpdateJsonLd(_head, ofAnUpdate.Update)}</script>")
         }
         else if (_head.MixDiff != null)
         {
@@ -240,6 +251,37 @@
         return artist.MakesSongs
             ? InAGraph(them, "Song Artists", "https://piuscores.arroweclip.se/Artists", head)
             : InAGraph(them, "Step Artists", "https://piuscores.arroweclip.se/StepArtists", head);
+    }
+
+    private static string MixJsonLd(StaticHeadModel head, WhatChanged changed)
+    {
+        return InAGraph(new Dictionary<string, object?>
+        {
+            ["@type"] = "Dataset",
+            ["name"] = head.Title,
+            ["description"] = head.Description,
+            ["url"] = head.Canonical,
+            ["creator"] = new Dictionary<string, object?> { ["@type"] = "Organization", ["name"] = "PIU Scores", ["url"] = "https://piuscores.arroweclip.se" },
+            ["variableMeasured"] = changed.Counts.OrderBy(kind => kind.Key).Select(kind => Measured(kind.Key switch
+            {
+                MixChange.NewSongs => "New songs", MixChange.NewCharts => "New charts", MixChange.Back => "Came back", MixChange.Restepped => "Re-stepped", _ => kind.Key.ToString()
+            }, kind.Value)).ToArray(),
+            ["about"] = new[] { changed.From, changed.To }.Select(Game).ToArray()
+        }, "Mixes", "https://piuscores.arroweclip.se/Mixes", head);
+    }
+
+    private static string UpdateJsonLd(StaticHeadModel head, VersionStamp update)
+    {
+        var game = Game(update.Mix);
+        (game["softwareVersion"], game["description"], game["url"]) = (update.Version, head.Description, head.Canonical);
+        game["headline"] = head.Title;
+        if (update.ReleaseDate is { } day) game["datePublished"] = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return InAGraph(game, "Mixes", "https://piuscores.arroweclip.se/Mixes", head);
+    }
+
+    private static Dictionary<string, object?> Game(MixEnum mix)
+    {
+        return new Dictionary<string, object?> { ["@type"] = "VideoGame", ["name"] = $"Pump It Up {mix.GetName()}" };
     }
 
     private static string InAGraph(object what, string list, string addressOfTheList, StaticHeadModel head)

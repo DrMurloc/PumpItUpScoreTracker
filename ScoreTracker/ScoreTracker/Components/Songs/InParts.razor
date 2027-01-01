@@ -1,0 +1,32 @@
+@typeparam T
+
+@foreach (var (some, at) in Parts.Select((some, at) => (some, at)))
+{
+    <div @key="at" class="ap-part" hidden="@(at > 0)">@if (at > 0 || IsShut) {<noscript>@Part(some, at)</noscript>} else {@Part(some, at)}</div>
+}
+
+@code {
+    private const int Next = 24;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<T> Items { get; set; } = [];
+
+    [Parameter] public int First { get; set; } = Next;
+
+    [Parameter] public bool IsShut { get; set; }
+
+    [Parameter] [EditorRequired] public RenderFragment<IReadOnlyList<T>> ChildContent { get; set; } = null!;
+
+    private IEnumerable<T[]> Parts => Items.Skip(First).Chunk(Next).Prepend(Items.Take(First).ToArray());
+
+    private RenderFragment Part(IReadOnlyList<T> some, int at)
+    {
+        var shown = Math.Min(Items.Count, First + at * Next);
+        return @<text>
+            @ChildContent(some)
+            @if (Items.Count > shown)
+            {
+                <div class="piu-more"><Button data-sp-more>@L["Show {0} more", Math.Min(Next, Items.Count - shown).ToString("N0")]</Button><span class="of">@L["{0} of {1}", shown.ToString("N0"), Items.Count.ToString("N0")]</span></div>
+            }
+        </text>;
+    }
+}
