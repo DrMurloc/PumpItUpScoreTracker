@@ -13,8 +13,7 @@ internal static class PiuGameLoginFlow
         await page.Locator("input[name='username']").FillAsync(Username);
         await page.Locator("input[name='password']").FillAsync(Password);
         await PressLogInAsync(page);
-        await page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/Setup",
-            new PageWaitForURLOptions { Timeout = 60_000 });
+        await ArriveAsync(page, "/Setup");
     }
 
     public static Task PressLogInAsync(IPage page)
@@ -34,8 +33,13 @@ internal static class PiuGameLoginFlow
 
         await page.Locator("button.setup-continue")
             .ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
-        await page.WaitForURLAsync(u => new Uri(u).AbsolutePath == "/",
-            new PageWaitForURLOptions { Timeout = 60_000 });
+        await ArriveAsync(page, "/");
+    }
+
+    private static Task ArriveAsync(IPage page, string at)
+    {
+        return page.WaitForFunctionAsync("at => location.pathname === at && document.readyState === 'complete'", at,
+            new PageWaitForFunctionOptions { Timeout = 60_000 });
     }
 
     public static async Task OpenFormAsync(IPage page)
