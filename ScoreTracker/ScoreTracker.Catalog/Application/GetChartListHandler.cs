@@ -45,7 +45,8 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
             : page with
             {
                 Conditions = search.Conditions, CountWithoutText = search.CountWithoutText,
-                QuickFilters = search.QuickFilters
+                QuickFilters = search.QuickFilters, Ids = found.Select(chart => mixes.Charts[chart].Chart.Id).ToArray(),
+                KnownFields = mixes.Fields.Select(field => field.Name).ToArray()
             };
     }
 
