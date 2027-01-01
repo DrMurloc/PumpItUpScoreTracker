@@ -95,12 +95,13 @@ public sealed class ASongTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "SONGPAGE-004")]
-    public void TheChartListOfASongThatSharesItsNameAsksForItsArtistToo()
+    public void TheChartListOfASongThatSharesItsNameAsksForItsArtistTooAndIsntOfferedWhereThatIsTheSame()
     {
         var song = ASong("Don't Stop", "D'n'D");
 
         Assert.Equal("/Charts?Mixes=All&Filter=song = 'Don''t Stop' and artist = 'D''n''D'",
-            Uri.UnescapeDataString(SongFilter.InTheChartList(new SongPage(song, [XX], []) { Twins = [InShort("Don't Stop", "Another", XX)] })));
+            Uri.UnescapeDataString(SongFilter.InTheChartList(new SongPage(song, [XX], []) { Twins = [InShort("Don't Stop", "Another", XX)] })!));
+        Assert.Null(SongFilter.InTheChartList(new SongPage(song, [XX], []) { Twins = [InShort("Don't Stop", "D'n'D", Infinity)] }));
     }
 
     [Fact]

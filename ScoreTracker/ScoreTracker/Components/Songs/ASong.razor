@@ -18,7 +18,7 @@
                     else
                     {
                         <section>
-                            <SectionHead Title="@L["Its charts through the mixes"]"><Actions><TextLink Href="@SongFilter.InTheChartList(page)">@L["In the chart list"]</TextLink></Actions></SectionHead>
+                            <SectionHead Title="@L["Its charts through the mixes"]"><Actions>@if (SongFilter.InTheChartList(page) is { } listed) {<TextLink Href="@listed">@L["In the chart list"]</TextLink>}</Actions></SectionHead>
                             <SongTrails Charts="SongFilter.Trails(page)" Mix="_mix" Years="_known.Years" />
                         </section>
                     }
