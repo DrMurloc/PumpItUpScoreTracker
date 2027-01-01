@@ -67,7 +67,7 @@
   PIU.figures = { typed, finish, showItsEnds };
 })();
 (() => {
-  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox], .piu-scorefield > .slot > .digits > input)`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, ALOUD = 900, A_LOOK = 30, MOST_A_MESSAGE_CARRIES = 16000;
+  const FIGURE = '.piu-box [data-figure]', DAY = '.piu-box[data-date] > input', BOX = `:is(.piu-field > .piu-box[data-text] > :is(input, textarea), ${FIGURE}, ${DAY}, .piu-picker .piu-box > input[role=combobox], .piu-scorefield > .slot > .digits > input)`, TICK = '.piu-login > .keep input[type=checkbox]', PAUSE = 300, PAUSE_IN_A_SEARCH = 250, PAUSE_IN_A_LINE = 90, LINE = '.piu-searchline *', ALOUD = 900, A_LOOK = 30, MOST_A_MESSAGE_CARRIES = 16000;
   const kept = new WeakMap(), waiting = new Set(), grows = CSS.supports('field-sizing', 'content'); let isDown = false;
   const of = box => kept.get(box) ?? kept.set(box, { told: 0, at: [null] }).get(box), near = (e, what) => e.target.closest?.(what), part = (box, what) => box.closest('.piu-field')?.querySelector(what), isFigure = box => box.matches(FIGURE);
   const isDay = box => box.matches(DAY), isHalfTyped = box => box.validity.badInput, isAYearBegun = box => isDay(box) && box.value !== '' && box.value < '1000', showWhetherEmpty = box => box.toggleAttribute('data-empty', !box.value && !isHalfTyped(box));
@@ -118,7 +118,7 @@
 
   on('input', (e, box) => {
     if (!box) return; if (isFigure(box)) PIU.figures.typed(e, box); if (isDay(box)) showWhetherEmpty(box); const mine = of(box), begins = document.activeElement === box && !mine.isWriting; mine.text = box.value; noteWhere(box);
-    if (begins) begin(box); clearTimeout(mine.soon); waiting.add(box); if (!isAYearBegun(box)) mine.soon = setTimeout(tell, box.matches('[role=combobox]') ? PAUSE_IN_A_SEARCH : PAUSE, box); count(box); grow(box);
+    if (begins) begin(box); clearTimeout(mine.soon); waiting.add(box); if (!isAYearBegun(box)) mine.soon = setTimeout(tell, box.matches('[role=combobox]') ? PAUSE_IN_A_SEARCH : box.matches(LINE) ? PAUSE_IN_A_LINE : PAUSE, box); count(box); grow(box);
   }, true);
   on('change', (e, box) => {
     if (!box) return; if (e.isTrusted && isDay(box) && waiting.has(box)) { e.stopImmediatePropagation(); return; } const mine = of(box); if (mine.isStart) { mine.told++; return; }
@@ -146,7 +146,7 @@
   on('keydown', (e, box) => {
     if (!box || box.matches('textarea') || e.defaultPrevented || e.keyCode === 229) return;
     if (e.key === 'Escape' && box.type === 'search' && box.value) { e.preventDefault(); write(box, ''); }
-    if (e.key !== 'Enter') return; const both = [...box.closest('.piu-login')?.querySelectorAll(BOX) ?? []], next = both[both.indexOf(box) + 1];
+    if (e.key !== 'Enter') return; if (box.matches(LINE)) { e.preventDefault(); box.blur(); return; } const both = [...box.closest('.piu-login')?.querySelectorAll(BOX) ?? []], next = both[both.indexOf(box) + 1];
     if (!next && box.dataset.enter === undefined && !PIU.isSavedByEnter?.(box)) return; e.preventDefault(); if (e.repeat) return;
     if (next) next.focus(); else { tellAll(); stop(box, true); }
   });

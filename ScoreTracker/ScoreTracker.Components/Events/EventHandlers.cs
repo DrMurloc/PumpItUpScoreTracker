@@ -16,4 +16,5 @@ namespace ScoreTracker.Components;
 [EventHandler("onlevelspicked", typeof(LevelsPickedEventArgs), true, true)]
 [EventHandler("onoddspicked", typeof(OddsPickedEventArgs), true, true)]
 [EventHandler("onfilterasked", typeof(FilterAskedEventArgs), true, true)]
+[EventHandler("onmixeslooked", typeof(MixesLookedEventArgs), true, true)]
 public static class EventHandlers;

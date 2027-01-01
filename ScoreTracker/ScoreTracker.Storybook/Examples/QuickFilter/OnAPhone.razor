@@ -1,0 +1,6 @@
+<QuickFilters>
+    @foreach (var quick in SampleQuick.Five)
+    {
+        <QuickFilter @key="quick" Label="@quick.Words" Charts="quick.Charts" Songs="quick.Songs" />
+    }
+</QuickFilters>

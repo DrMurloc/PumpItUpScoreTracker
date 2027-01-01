@@ -1,0 +1,55 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The search of a whole page, which narrows the list under it. To find one thing and pick it there’s `SearchPicker`.")]
+@attribute [AnswersKey("Esc", "Empties it.")]
+@attribute [AnswersKey("Enter", "Leaves the field.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-searchline">
+    <p class="count" aria-hidden="true">@Sentence(Where)</p>
+    @if (Where is { Length: > MostOnAPhone })
+    {
+        <p class="count in-short" aria-hidden="true">@Sentence(null)</p>
+    }
+    <span class="piu-hide" role="status">@SearchWords.Found(Of, Count, L).Replace("{0}", Count.ToString("N0"))</span>
+    <TextField Label="@SearchWords.Only(Of, L)" InputType="TextType.Search" Placeholder="@SearchWords.Hint(Of, L)" Value="@Value" ValueChanged="ValueChanged" enterkeyhint="done" />
+    @if (Meant != null)
+    {
+        <p class="meant">@InASentence.With(L["Nothing is called that. This is {0}"], Taken)</p>
+    }
+</div>
+
+@code {
+    private const int MostOnAPhone = 8;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How many there are. It follows what’s typed.")]
+    public int Count { get; set; }
+
+    [Parameter]
+    [Says("Of what: `Charts`, `Songs`, `SongArtists` or `StepArtists`. The sentence, the hint and the field’s name come from it.")]
+    public ListOf Of { get; set; }
+
+    [Parameter]
+    [Says("The name of the mix or the stretch that’s looked at, when it isn’t the mix in view: “on NX to Fiesta 2”. On a phone one of more than eight letters is left out.")]
+    public string? Where { get; set; }
+
+    [Parameter]
+    [Says("What’s typed.")]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    [Says("The name that was taken instead, when nothing has the words: “This is beethoven virus”. A press puts it in the field.")]
+    public string? Meant { get; set; }
+
+    [Parameter]
+    [Says("90 ms after the last letter, or on leaving the field. `@bind-Value` uses it.")]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private RenderFragment Sentence(string? where) => InASentence.With(SearchWords.With(Of, Count, where != null, L), @<b>@Count.ToString("N0")</b>, @<span class="where" translate="no">@where</span>);
+
+    private RenderFragment Taken => @<button type="button" translate="no" @onclick="() => ValueChanged.InvokeAsync(Meant)">@Meant</button>;
+}

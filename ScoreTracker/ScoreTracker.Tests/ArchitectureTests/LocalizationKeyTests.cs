@@ -61,6 +61,8 @@ public sealed class LocalizationKeyTests
             "ScoreTracker/ScoreTracker.Components/Scores/TrailLine.cs", "ScoreTracker/ScoreTracker.Components/Scores/TrailMarks.cs", "ScoreTracker/ScoreTracker.Components/Scores/TrailWords.cs",
             "ScoreTracker/ScoreTracker.Components/Charts/Credits.cs", "ScoreTracker/ScoreTracker.Components/Charts/MixStrip.cs", "ScoreTracker/ScoreTracker.Components/Charts/SongCard.razor",
             "ScoreTracker/ScoreTracker.Components/Charts/SongWords.cs", "ScoreTracker/ScoreTracker.Components/Levels/SpreadWords.cs",
+            "ScoreTracker/ScoreTracker.Components/Levels/MixBar.razor", "ScoreTracker/ScoreTracker.Components/Levels/MixBarWords.cs", "ScoreTracker/ScoreTracker.Components/Filters/QuickFilters.razor",
+            "ScoreTracker/ScoreTracker.Components/Filters/SearchLine.razor", "ScoreTracker/ScoreTracker.Components/Filters/SearchWords.cs",
             "ScoreTracker/ScoreTracker/Components/ChartList/", "ScoreTracker/ScoreTracker/Components/Songs/", "ScoreTracker/ScoreTracker/Components/Pql/"
         ]
     };

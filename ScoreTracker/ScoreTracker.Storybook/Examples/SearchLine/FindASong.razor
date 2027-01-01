@@ -1,0 +1,10 @@
+<div class="pg-find">
+    <SearchLine Of="ListOf.Songs" Count="Found.Length" @bind-Value="_typed" />
+    <p>@string.Join(", ", Found.Take(8).Select(song => song.Name))</p>
+</div>
+
+@code {
+    private string _typed = "";
+
+    private Song[] Found => SampleSongs.All.Where(song => $"{song.Name} {song.Artist}".Contains(_typed.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+}

@@ -1,5 +1,5 @@
 (() => {
-  const MAP = '.piu-levelmap', PLAYERS = 'coop', ROWS = ['s', 'd', PLAYERS], { watch, pick, tell, write } = PIU.lights;
+  const MAP = '.piu-levelmap', PLAYERS = 'coop', ROWS = ['s', 'd', PLAYERS], { watch, pick, tell, write, strokes } = PIU.lights;
   const $ = (what, within) => within.querySelector(what), all = (what, within) => [...within.querySelectorAll(what)], boxOf = el => el.getBoundingClientRect(), is = (map, mark) => mark in map.dataset;
   const levelOf = code => +code.replace(/^\D+/, ''), rowOf = code => code.startsWith(PLAYERS) ? PLAYERS : code[0] === 's' ? 's' : 'd';
   const foldersIn = within => all('[data-folder]', within).map(col => ({ code: col.dataset.folder, row: rowOf(col.dataset.folder), level: levelOf(col.dataset.folder), col, bar: $(':scope > .bar', col) }));
@@ -75,7 +75,6 @@
   }, { capture: true, passive: true });
 
   const SLOP = 8, CREEP = 180;
-  PIU.arrives(MAP, map => map.addEventListener('touchmove', e => { if (stroke?.isSideways) e.preventDefault(); }, { passive: false }));
   const levelAt = (lane, x) => {
     const seen = boxOf(lane.closest('.strip') ?? lane), box = boxOf(lane), many = all('.col', lane).length, at = Math.floor((Math.min(seen.right - 1, Math.max(seen.left + 1, x)) - box.left) / (box.width / many));
     return Math.min(many - 1, Math.max(0, at)) + +lane.dataset.first;
@@ -98,27 +97,23 @@
   };
   const creep = () => { const way = pastTheEnd(stroke.lane, stroke.x); if (!way) return; stroke.lane.closest('.strip').scrollBy({ left: way * of(stroke.map).view.wide, behavior: 'instant' }); paintTo(stroke.x); };
   const end = isKept => {
-    const was = stroke; stroke = null; if (!was?.live) return; clearInterval(was.creeps); delete was.map.dataset.painting; isSpent = was.how === 'stroke';
+    const was = stroke; stroke = null; hand.letGo(); if (!was?.live) return; clearInterval(was.creeps); delete was.map.dataset.painting; isSpent = was.how === 'stroke';
     if (isKept && was.codes?.length) take(was.map, beside(was.map, was.lane.dataset.row, was.codes)); else show(was.map);
   };
-  document.addEventListener('pointerdown', e => {
-    isSpent = false; const lane = e.target.closest?.(`${MAP} .lane`); if (!lane || e.button || !e.isPrimary || stroke?.live || isAsleep(mapAt(lane))) return;
-    stroke = { map: mapAt(lane), lane, from: levelAt(lane, e.clientX), id: e.pointerId, isTouch: e.pointerType !== 'mouse', isOnASign: !!e.target.closest('.steps'), startX: e.clientX, startY: e.clientY };
+  document.addEventListener('pointerdown', () => { isSpent = false; });
+  const hand = strokes(MAP, `${MAP} .lane`, {
+    takes: lane => !stroke?.live && !isAsleep(mapAt(lane)),
+    starts: (lane, e) => { stroke = { map: mapAt(lane), lane, from: levelAt(lane, e.clientX), isOnASign: !!e.target.closest('.steps') }; },
+    slides: (lane, e) => {
+      if (!stroke.live && levelAt(lane, e.clientX) === stroke.from && !pastTheEnd(lane, e.clientX)) return;
+      if (!stroke.live) begin({}, 'stroke'); paintTo(e.clientX);
+    },
+    lifts: (lane, e, isTaken) => {
+      const { live, isOnASign, map, from } = stroke; if (live || !isTaken) { end(true); return; }
+      stroke = null; isSpent = true; const folder = foldersIn(lane).find(({ level }) => level === from); if (folder && !isOnASign) press(map, folder);
+    },
+    leaves: () => end(false)
   });
-  document.addEventListener('pointermove', e => {
-    if (!stroke || e.pointerId !== stroke.id) return;
-    if (!stroke.isSideways) {
-      const across = Math.abs(e.clientX - stroke.startX), along = Math.abs(e.clientY - stroke.startY); if (stroke.isTouch && along >= SLOP && along >= across) { stroke = null; return; }
-      if (across < SLOP || stroke.isTouch && along > across) return; stroke.isSideways = true; stroke.lane.setPointerCapture(e.pointerId);
-    }
-    if (!stroke.live && levelAt(stroke.lane, e.clientX) === stroke.from && !pastTheEnd(stroke.lane, e.clientX)) return;
-    if (!stroke.live) begin({}, 'stroke'); paintTo(e.clientX);
-  });
-  document.addEventListener('pointerup', e => {
-    if (e.pointerId !== stroke?.id) return; const { live, isSideways, isOnASign, map, lane, from } = stroke; if (live || !isSideways) { end(true); return; }
-    stroke = null; isSpent = true; const folder = foldersIn(lane).find(({ level }) => level === from); if (folder && !isOnASign) press(map, folder);
-  });
-  document.addEventListener('pointercancel', e => { if (e.pointerId === stroke?.id) end(false); });
   addEventListener('blur', () => end(false));
 
   let pull = null; const RESTS = 260;
