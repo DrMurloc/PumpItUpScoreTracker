@@ -196,6 +196,24 @@ public sealed class MixBarTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXKIT-007")]
+    [Trait("Verifies", "MIXKIT-008")]
+    public async Task APressOnYouAndOneOnAMixThatArriveAsOneAreBothToldAndNeitherWaitsForTheOther()
+    {
+        var (told, answer) = (new List<string>(), new TaskCompletionSource());
+        var bar = RenderComponent<MixBar>(p => p.Add(b => b.Mix, MixEnum.Phoenix2).Add(b => b.Counts, SampleMixes.Charts).Add(b => b.Passed, SampleMixes.Passed).Add(b => b.Looked, Mixes.All)
+            .Add(b => b.OnLook, EventCallback.Factory.Create<MixLook>(this, look => { told.Add($"{look.Mixes.Single()}"); return answer.Task; }))
+            .Add(b => b.YouChanged, EventCallback.Factory.Create<bool>(this, isYou => { told.Add($"You {isYou}"); return answer.Task; })));
+
+        var heard = HearAsync(bar, 1, "You XX", isResting: false);
+
+        Assert.Equal(["You True", "XX"], told);
+        Assert.Equal("You XX", bar.Find(".piu-mixbar").GetAttribute("data-holds"));
+        answer.SetResult();
+        await heard;
+    }
+
+    [Fact]
     public void LeavingThePageStopsItsQuestion()
     {
         var bar = Draw([MixEnum.Phoenix2], look: look =>

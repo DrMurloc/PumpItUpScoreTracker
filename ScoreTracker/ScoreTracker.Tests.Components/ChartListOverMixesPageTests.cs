@@ -151,6 +151,20 @@ public sealed class ChartListOverMixesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-022")]
+    public void WhoeverReloadsBeforeTheListWasThereGetsItWithTheQuickFilterCarriedOver()
+    {
+        _answers = query => PageOf(query, OnThreeMixes()) with { Filter = query.FilterIsFrom == null ? query.Filter ?? "" : "passedOn = none" };
+
+        var page = First("?Mixes=All&Filter=passed = false&FilterFrom=phoenix-2");
+
+        Assert.Equal(("passed = false", MixEnum.Phoenix2), (Assert.Single(_asked).Filter, Assert.Single(_asked[0].FilterIsFrom!)));
+        Assert.Equal(("/Charts?Mixes=All&Filter=passedOn = none", ""), (AddressOf(page), page.Find("[data-cl-first]").GetAttribute("data-older")));
+        Assert.Equal("passedOn = none", Assert.Single(_counted).Filter);
+    }
+
+    [Fact]
     [Trait("Verifies", "CHLIST-019")]
     public void TheFirstAnswerDoesntWaitForNumbersThatTakeLong()
     {

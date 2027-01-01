@@ -23,7 +23,7 @@ public sealed record SongsElsewhere(int Count, ChartListAddress Address, IReadOn
             {
                 Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, PageSize = MostSongs
             });
-            return songs.Count == 0 ? null : new SongsElsewhere(songs.Count, question.FilterIsFrom == null ? asked : asked with { Filter = songs.Filter },
+            return songs.Count == 0 ? null : new SongsElsewhere(songs.Count, question.FilterIsFrom == null ? asked : asked with { Filter = songs.Filter, FilterIsFrom = null },
                 list.IsOfSeveral || songs.Count > MostSongs ? [] : songs.Songs.Select(SongElsewhere.Of).ToArray());
         }
 
@@ -31,7 +31,7 @@ public sealed record SongsElsewhere(int Count, ChartListAddress Address, IReadOn
         {
             Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, Sort = ChartSearchSort.Name, PageSize = ChartsOfAFewSongs
         });
-        return page.Count == 0 ? null : new SongsElsewhere(page.Count, question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter },
+        return page.Count == 0 ? null : new SongsElsewhere(page.Count, question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter, FilterIsFrom = null },
             list.IsOfSeveral || page.Count > page.Charts.Count ? [] : SongsOf(page));
     }
 

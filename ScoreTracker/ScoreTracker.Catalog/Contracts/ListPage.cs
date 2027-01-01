@@ -7,6 +7,8 @@ public abstract record ListPage(int Count, int Number)
 
     public string WrittenFilter { get; init; } = "";
 
+    public bool HasOtherQuickFiltersOn { get; init; }
+
     public bool IsWhole { get; init; } = true;
 
     public IReadOnlyList<LeftOutOfAFilter> LeftOut { get; init; } = [];

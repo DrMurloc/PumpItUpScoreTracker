@@ -196,4 +196,22 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
         await Expect(Page.Locator(".cl-table table:visible")).ToHaveCountAsync(hasColumns ? 1 : 0);
         await Expect(Page.Locator(".piu-chartrow:visible")).ToHaveCountAsync(hasColumns ? 0 : 24);
     }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-012")]
+    [InlineData(".piu-pager a[href*='Page=2']", "Page=2")]
+    [InlineData(".piu-chart .name", "/Charts/phoenix-2/")]
+    public async Task OnceTheSessionIsOverALinkOfTheListLoadsItsPage(string link, string leadsTo)
+    {
+        await OpenListAsync(Engine.Chrome);
+        await UntilItIsLiveAsync();
+        await Quick("Not passed").ClickAsync();
+        await ShowsAsync("?Filter=passed = false");
+        await Page.EvaluateAsync("() => { window.isTheSamePage = true; document.getElementById('components-reconnect-modal').dispatchEvent(new CustomEvent('components-reconnect-state-changed', { detail: { state: 'rejected' } })); }");
+
+        await Page.Locator($"[data-cl-live] {link}").First.EvaluateAsync("link => link.click()");
+
+        await Page.WaitForFunctionAsync("to => window.isTheSamePage === undefined && location.href.includes(to)", leadsTo, new PageWaitForFunctionOptions { Timeout = 20_000 });
+    }
 }
