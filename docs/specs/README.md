@@ -12,6 +12,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - ACCOUNT-011 The Danger Zone leads to Your Data: Delete (removed 2026-12-26): deleting is reached from Your data. Replaced by ACCOUNT-025.
+- ADMIN-013 A one-time button goes once it has worked (removed 2027-01-01): both one-time buttons did.
 - BATCH-014 Rebuild Latest Sessions announces every player's latest session again (removed 2027-01-01): the button is gone, and new scores announce themselves.
 - BIGWIN-014 Backfill Highlights copies big wins the community feeds still hold (removed 2027-01-01): nothing was left to copy.
 - BULKADD-012 Songs are created one at a time, and a failure stops only its own song (removed 2027-01-01): a song that fails leaves nothing behind. Replaced by BULKADD-017.
@@ -78,6 +79,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - HARDMODE-007 The Official Boards tab lists board players (removed 2026-12-23): the list moved with the board. Replaced by BOARDS-013.
 - HARDMODE-008 Find a player, ten rows a page (removed 2026-12-23): the board has the section's own search and pages. Replaced by BOARDS-008.
 - HISTORY-013 Backfill max combos re-solves every judged play (removed 2026-12-24): it fills in what is missing and leaves the rest alone. Replaced by HISTORY-015.
+- HISTORY-014 Backfill stage break causes re-solves every judged stage break (removed 2027-01-01): it was pressed for the last time, and every new break is worked out as it lands.
+- HISTORY-015 Backfill max combos fills in the ones that are missing (removed 2027-01-01): it was pressed for the last time, and every new pass is worked out as it lands.
 - IMPHIST-004 The Last import line says how the latest run went (removed 2026-12-27): the import's bar says it. Replaced by SESSIMP-002.
 - IMPHIST-005 The Last import line stands down for a run on the page (removed 2026-12-27): the import's bar shows the run itself. Replaced by SESSIMP-004.
 - IMPORT-005 The import form (removed 2026-12-27): the login opens on the Sessions page. Replaced by SESSIMP-003.
