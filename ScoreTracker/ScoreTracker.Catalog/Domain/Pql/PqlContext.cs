@@ -1,4 +1,5 @@
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
@@ -10,24 +11,23 @@ internal sealed class PqlContext
     private readonly Dictionary<string, PqlChartSet> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PqlReading> _read = new(StringComparer.Ordinal);
 
-    public PqlContext(PqlMix mix, PqlPlayer player, bool isSignedIn, bool offersEveryMix,
-        IReadOnlyList<PqlReadersWord> readersWords, CancellationToken cancellation)
+    public PqlContext(PqlMixes mixes, PqlPlayer player, GetPqlHelpQuery question, CancellationToken cancellation)
     {
-        Mix = mix;
-        Words = offersEveryMix ? mix.Words : mix.WordsBeforeEveryMix;
-        IsSignedIn = isSignedIn;
-        ReadersWords = readersWords.Where(word => PqlFields.ByName.ContainsKey(word.Field))
+        Mixes = mixes;
+        Words = question.OffersEveryMix ? mixes.Words : mixes.WordsBeforeEveryMix;
+        IsSignedIn = question.UserId != null;
+        LeavesOutThePlayer = !IsSignedIn && !question.NeedsThePlayer;
+        ReadersWords = question.Fields.Where(word => PqlFields.ByName.ContainsKey(word.Field))
             .ToDictionary(word => PqlFields.ByName[word.Field]);
-        Fields = mix.Fields.Where(field => (isSignedIn || !field.AboutThePlayer) && Words.Offers(field) &&
-                                           (offersEveryMix || field != PqlFields.ScoringLevel || !mix.Mix.UsesLegacyScoring()))
-            .ToArray();
-        OldNames = offersEveryMix ? mix.OldLevels.Select(level => level.Name).Distinct().ToArray() : [];
+        Fields = mixes.Fields.Where(field => (IsSignedIn || !field.AboutThePlayer) && Words.Offers(field) &&
+                                             (OffersEveryMix || field != PqlFields.ScoringLevel ||
+                                              !mixes.Newest.UsesLegacyScoring())).ToArray();
         _cancellation = cancellation;
-        _engine = new PqlEngine(mix, player);
+        _engine = new PqlEngine(mixes, player);
         Meanings = new PqlMeanings(this);
     }
 
-    public PqlMix Mix { get; }
+    public PqlMixes Mixes { get; }
 
     public PqlWords Words { get; }
 
@@ -35,9 +35,11 @@ internal sealed class PqlContext
 
     public bool IsSignedIn { get; }
 
-    public IReadOnlyList<PqlField> Fields { get; }
+    public bool LeavesOutThePlayer { get; }
 
-    public IReadOnlyList<LegacySlot> OldNames { get; }
+    public bool ReadsThePlayer => IsSignedIn || LeavesOutThePlayer;
+
+    public IReadOnlyList<PqlField> Fields { get; }
 
     public IReadOnlyDictionary<PqlField, PqlReadersWord> ReadersWords { get; }
 
@@ -50,7 +52,7 @@ internal sealed class PqlContext
         _cancellation.ThrowIfCancellationRequested();
         return _read.TryGetValue(text, out var read)
             ? read
-            : _read[text] = PqlReader.Read(text, Words, IsSignedIn);
+            : _read[text] = PqlReader.Read(text, Words, ReadsThePlayer);
     }
 
     public PqlChartSet Find(PqlCondition condition)
@@ -61,7 +63,12 @@ internal sealed class PqlContext
 
     public PqlChartSet Find(PqlNode? node, Func<PqlCondition, PqlChartSet>? each = null)
     {
-        return _engine.Find(node, each ?? Find);
+        return _engine.Find(WhatCounts(node), each ?? Find);
+    }
+
+    public PqlNode? WhatCounts(PqlNode? node)
+    {
+        return LeavesOutThePlayer ? PqlTree.Keep(node, condition => !condition.Field.AboutThePlayer) : node;
     }
 
     public PqlChartSet FindTheFinishedPart(string text)
@@ -77,12 +84,24 @@ internal sealed class PqlContext
 
     public PqlChartSet Known(PqlField field)
     {
-        return field.Kind == PqlKind.Level ? All : _engine.Column(field).Known;
+        return _engine.Known(field);
     }
 
     public PqlColumn Column(PqlField field)
     {
         return _engine.Column(field);
+    }
+
+    public int CountCalled(PqlField field, string folded)
+    {
+        return Column(field).ChartsCalled(folded).Count(All.Holds);
+    }
+
+    public IReadOnlyList<LegacySlot> OldNamesOf(PqlField field)
+    {
+        return OffersEveryMix
+            ? Mixes.LevelsOf(field).Select(level => level.Side.OldName()).OfType<LegacySlot>().Distinct().ToArray()
+            : [];
     }
 
     public int LackingOf(PqlField field)

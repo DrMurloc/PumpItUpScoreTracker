@@ -446,7 +446,8 @@ public sealed class PqlFiltersTests
     [Trait("Verifies", "PQL-013")]
     public void AValueOnlyAnotherMixHasIsReadAndFindsNothing()
     {
-        var phoenix2 = new AMixToFilter().With("Odin D20", chart => chart.WithChannel(Channel.Original));
+        var phoenix2 = new AMixToFilter()
+            .With("Odin D20", chart => chart.WithChannel(Channel.Original).WithAddedIn("1.01.0"));
         var rise = new AMixToFilter(MixEnum.Rise).WithVersions("Base", "0.2.1")
             .With("Odin HD12", best: Pass("AA", 910_000, PhoenixPlate.UltimateGame))
             .With("Bee S12", best: Pass("A", 800_000));
@@ -461,8 +462,15 @@ public sealed class PqlFiltersTests
         Assert.Equal(["Odin HD12"], rise.Find("plate = 'UG'"));
         Assert.Empty(phoenix2.Find("level = Crazy9"));
         Assert.Empty(rise.Find("passDifficulty = 'Hard'"));
-        Assert.Equal(FilterMistakeKind.NoSuchValue, phoenix2.Read("version = '2.08.0'").Mistakes[0].Kind);
-        Assert.Equal(FilterMistakeKind.NoSuchValue, rise.Read("version = '1.02.0'").Mistakes[0].Kind);
+        foreach (var filter in new[]
+                 {
+                     "version = '2.08.0'", "version = 2.08.0", "version >= '2.08.0'", "version < '2.08.0'",
+                     "version between '1.00.0'-'2.08.0'"
+                 })
+            Assert.Empty(phoenix2.Find(filter));
+        Assert.Equal(["Odin D20"], phoenix2.Find("version <> '2.08.0'"));
+        Assert.Empty(rise.Find("version = '1.02.0'"));
+        Assert.Equal(FilterMistakeKind.NoSuchValue, phoenix2.Read("version = '9.99.0'").Mistakes[0].Kind);
         Assert.Empty(rise.Read("version = 'Base'").Mistakes);
     }
 

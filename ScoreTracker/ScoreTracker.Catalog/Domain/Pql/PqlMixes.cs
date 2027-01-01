@@ -1,0 +1,167 @@
+using ScoreTracker.SharedKernel.Caching;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+
+namespace ScoreTracker.Catalog.Domain.Pql;
+
+internal sealed class PqlMixes
+{
+    private readonly Lazy<IReadOnlyList<PqlField>> _fields;
+    private readonly Lazy<IReadOnlyList<(ChartTypeCategory Side, int Number)>> _folders;
+    private readonly Lazy<IReadOnlyDictionary<PqlField, IReadOnlyList<string>>> _listed;
+    private readonly PqlSheet _sheet;
+    private readonly Lazy<PqlWords> _words;
+    private readonly Lazy<PqlWords> _wordsBeforeEveryMix;
+
+    public PqlMixes(PqlSheet sheet, IEnumerable<MixEnum> mixes)
+    {
+        _sheet = sheet;
+        Each = mixes.Distinct().InReadingOrder().ToArray();
+        All = sheet.ReadOn(Each);
+        _folders = new Lazy<IReadOnlyList<(ChartTypeCategory Side, int Number)>>(() => FoldersOf(PqlFields.Level));
+        _words = new Lazy<PqlWords>(() => WordsWith(sheet.Names, offersEveryMix: true));
+        _wordsBeforeEveryMix = new Lazy<PqlWords>(() => WordsWith(
+            new Dictionary<PqlField, PqlNames>(sheet.Names) { [PqlFields.Artist] = sheet.Credits },
+            offersEveryMix: false));
+        _listed = new Lazy<IReadOnlyDictionary<PqlField, IReadOnlyList<string>>>(() => PqlFields.All
+            .Where(field => Words.ValuesOf(field) != null).ToDictionary(field => field, ValuesToList));
+        _fields = new Lazy<IReadOnlyList<PqlField>>(() => PqlFields.All.Where(Has).ToArray());
+    }
+
+    public IReadOnlyList<MixEnum> Each { get; }
+
+    public MixEnum Newest => Each[0];
+
+    public bool AreSeveral => Each.Count > 1;
+
+    public IReadOnlyList<PqlChart> Charts => _sheet.Charts;
+
+    public PqlChartSet All { get; }
+
+    public IReadOnlyList<(ChartTypeCategory Side, int Number)> Folders => _folders.Value;
+
+    public IReadOnlyList<PqlField> Fields => _fields.Value;
+
+    public IReadOnlyDictionary<string, int> Years => _sheet.History.Years;
+
+    public PqlWords Words => _words.Value;
+
+    public PqlWords WordsBeforeEveryMix => _wordsBeforeEveryMix.Value;
+
+    private bool ReadsOldNumbers => !AreSeveral && Newest.HasTheOldScale();
+
+    public static string CacheKey(MixEnum mix)
+    {
+        return CacheKeys.Mix("Pql", mix, "Facts");
+    }
+
+    public PqlMixes LookingAt(IEnumerable<MixEnum> mixes)
+    {
+        return new PqlMixes(_sheet, mixes);
+    }
+
+    public PqlMixes WithTheNoteCountsOf(ChartCatalog catalog)
+    {
+        return new PqlMixes(_sheet.WithTheNoteCountsOf(catalog), Each);
+    }
+
+    public PqlColumn Column(PqlField field)
+    {
+        return _sheet.Column(field);
+    }
+
+    public PqlChartSet On(MixEnum mix)
+    {
+        return _sheet.On(mix);
+    }
+
+    public PqlValues VersionsOf(MixEnum mix)
+    {
+        return _sheet.VersionsOf(mix);
+    }
+
+    public bool SomebodyHasTheChartsOf(string mix)
+    {
+        return _sheet.History.WithCharts.Contains(mix);
+    }
+
+    public IEnumerable<(PqlLevel Level, PqlChartSet Charts)> ByLevel(PqlField field)
+    {
+        return _sheet.Levels(ever: field == PqlFields.EverLevel, ReadsOldNumbers);
+    }
+
+    public IReadOnlyList<PqlLevel> LevelsOf(PqlField field)
+    {
+        return ByLevel(field).Where(level => level.Charts.CountWith(All) > 0).Select(level => level.Level)
+            .OrderBy(level => level.Side).ThenBy(level => level.Number).ToArray();
+    }
+
+    public IReadOnlyList<(ChartTypeCategory Side, int Number)> FoldersOf(PqlField field)
+    {
+        return LevelsOf(field).Where(level => level.Side.OldName() == null)
+            .Select(level => (level.Side.OfTheMap()!.Value, level.Number!.Value)).ToArray();
+    }
+
+    public PqlChartSet In((ChartTypeCategory Side, int Number) folder)
+    {
+        var level = new PqlLevel(PqlSides.Of(folder.Side), folder.Number);
+        return ByLevel(PqlFields.Level).Where(each => each.Level == level).Select(each => each.Charts).First();
+    }
+
+    public PqlChartSet? Of(ChartType type)
+    {
+        return _sheet.Of(type) is { } those && those.CountWith(All) > 0 ? those : null;
+    }
+
+    public IReadOnlyList<string> Listed(PqlField field)
+    {
+        return _listed.Value.GetValueOrDefault(field, []);
+    }
+
+    private PqlWords WordsWith(IReadOnlyDictionary<PqlField, PqlNames> names, bool offersEveryMix)
+    {
+        var marks = new Dictionary<string, string>();
+        foreach (var mix in Each)
+        foreach (var plate in mix.AwardsOf())
+            marks.TryAdd(PqlFields.PlateNames[plate], plate.GetShorthand(mix));
+        return new PqlWords(_sheet.VersionsOf(Newest), _sheet.Skills, names, LastOf(ChartTypeCategory.Single),
+            LastOf(ChartTypeCategory.Double), marks, PqlFields.MixNames[Newest], Each.Any(mix => mix.HasTheOldScale()),
+            _sheet.History.OldNames, offersEveryMix);
+    }
+
+    private bool Has(PqlField field)
+    {
+        if (field.Kind == PqlKind.Level) return All.Count > 0;
+        if (!field.AboutThePlayer) return Column(field).Known.CountWith(All) > 0;
+        if (field == PqlFields.Score) return Each.Any(mix => !mix.UsesLegacyScoring());
+        if (field == PqlFields.Plate) return Each.Any(mix => mix.AwardsOf().Count > 0);
+        return field != PqlFields.CountsIn || Each.Any(mix => mix.HasPumbility());
+    }
+
+    private IReadOnlyList<string> ValuesToList(PqlField field)
+    {
+        var all = Words.ValuesOf(field)!.All;
+        if (field == PqlFields.Grade) return all.Intersect(Each.SelectMany(GradesOf)).ToArray();
+        if (field == PqlFields.Plate)
+            return all.Intersect(Each.SelectMany(mix => mix.AwardsOf()).Select(plate => PqlFields.PlateNames[plate]))
+                .ToArray();
+        if (field.HoldsMixes) field = field == PqlFields.DebutMix ? field : PqlFields.OnMix;
+        else if (field.AboutThePlayer || field.Kind == PqlKind.Scale) return all;
+        var column = Column(field);
+        var here = all.Where(value => column.ChartsCalled(PqlText.Same(value)).Any(All.Holds));
+        return (field.Kind == PqlKind.List ? here.Order(StringComparer.Ordinal) : here).ToArray();
+    }
+
+    private static IEnumerable<string> GradesOf(MixEnum mix)
+    {
+        return mix.UsesLegacyScoring()
+            ? Enum.GetNames<XXLetterGrade>()
+            : PhoenixLetterGradeHelperMethods.LadderFor(mix).Select(grade => PqlFields.GradeNames[grade]);
+    }
+
+    private int LastOf(ChartTypeCategory side)
+    {
+        return Folders.Where(folder => folder.Side == side).Select(folder => folder.Number)
+            .DefaultIfEmpty(PqlLevel.Highest).Max();
+    }
+}

@@ -60,7 +60,7 @@ internal sealed partial class PqlReader
                 SeekTo(end);
                 if (!one.IsAWholeSide)
                     return Done(named, up != null ? PqlOp.AtLeast : PqlOp.AtMost, [one], edits, true);
-                AWholeSideHasNoOrder(named.Place.From, one, _source.Written(before, end).Trim());
+                AWholeSideHasNoOrder(field, named.Place.From, one, _source.Written(before, end).Trim());
                 return GaveUp(named);
             }
         }
@@ -86,7 +86,7 @@ internal sealed partial class PqlReader
 
         if (sign.Op == PqlOp.Between)
         {
-            if (one.IsAWholeSide) AWholeSideHasNoOrder(named.Place.From, one, PqlOps.Written[sign.Op]);
+            if (one.IsAWholeSide) AWholeSideHasNoOrder(field, named.Place.From, one, PqlOps.Written[sign.Op]);
             else
                 StopsTooEarly(FilterMistakeKind.StillToCome, named.Place.From, LastEnd,
                     PqlHelpLine.Of(PqlSays.PickWhatComesAfter, _source.Written(named.Place.From, LastEnd)),
@@ -153,12 +153,12 @@ internal sealed partial class PqlReader
         return Answers.Select(answer => Fix(from, to, $"{field.Name} = {answer}")).ToArray();
     }
 
-    private void AWholeSideHasNoOrder(int from, PqlValue side, string sign)
+    private void AWholeSideHasNoOrder(PqlField field, int from, PqlValue side, string sign)
     {
-        var written = PqlWriter.Write(PqlFields.Level, side);
+        var written = PqlWriter.Write(field, side);
         Wrong(FilterMistakeKind.WholeSide, from, LastEnd,
             PqlHelpLine.Of(PqlSays.WholeSideButNeedsOneLevel, written, sign),
-            Fix(from, LastEnd, Written(PqlFields.Level, PqlOp.Is, side)));
+            Fix(from, LastEnd, Written(field, PqlOp.Is, side)));
     }
 
     private PqlNode ReadWithoutASign(NamedField named)
@@ -223,7 +223,7 @@ internal sealed partial class PqlReader
                 SeekTo(end);
                 if (!value.IsAWholeSide)
                     return Done(named, up != null ? PqlOp.AtLeast : PqlOp.AtMost, [value], _edits.Count, true);
-                AWholeSideHasNoOrder(place.From, value, _source.Written(before, end).Trim());
+                AWholeSideHasNoOrder(field, place.From, value, _source.Written(before, end).Trim());
                 return GaveUp(named);
             }
         }
@@ -467,7 +467,7 @@ internal sealed partial class PqlReader
 
     private string? InsteadOfAName(string name, PqlOp op, PqlPiece? value)
     {
-        if (AnswerIn(value) is { } answer && PqlSlang.Of(name) is { } slang)
+        if (AnswerIn(value) is { } answer && PqlSlang.Of(name, _words) is { } slang)
             return answer == (op != PqlOp.IsNot) ? slang.Filter : slang.Opposite;
         if (PqlText.Same(name) != PqlSlang.Players || value?.Kind != PqlPieceKind.Number ||
             !PqlFields.Level.Takes(op) || op.TakesAList() || op == PqlOp.Between ||

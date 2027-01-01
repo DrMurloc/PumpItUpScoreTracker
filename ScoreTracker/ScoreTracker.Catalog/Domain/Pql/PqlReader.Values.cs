@@ -41,7 +41,7 @@ internal sealed partial class PqlReader
 
         var read = field.Kind switch
         {
-            PqlKind.Level => ReadALevel(piece, op, otherEnd),
+            PqlKind.Level => ReadALevel(field, piece, op, otherEnd),
             PqlKind.Number => ReadANumber(field, piece, op, isInAList),
             PqlKind.Length => ReadALength(piece),
             PqlKind.YesNo => ReadAnAnswer(piece),
@@ -61,7 +61,7 @@ internal sealed partial class PqlReader
         var start = StartOfTheCondition(none.From, field);
         if (field.EveryChartHasOne)
             Wrong(FilterMistakeKind.EveryChartHasOne, none.From, none.To,
-                PqlHelpLine.Of(field.Kind == PqlKind.Level ? PqlSays.EveryChartHasALevel : PqlSays.EveryChartHasOne),
+                PqlHelpLine.Of(field == PqlFields.Level ? PqlSays.EveryChartHasALevel : PqlSays.EveryChartHasOne),
                 WithoutTheValue(none.From, none.To, field));
         else if (field.Kind == PqlKind.YesNo)
             Wrong(FilterMistakeKind.TrueOrFalse, none.From, none.To, PqlHelpLine.Of(PqlSays.DidYouMeanThis),
@@ -91,7 +91,7 @@ internal sealed partial class PqlReader
         return place;
     }
 
-    private PqlValue? ReadALevel(PqlPiece piece, PqlOp op, PqlLevel? otherEnd)
+    private PqlValue? ReadALevel(PqlField field, PqlPiece piece, PqlOp op, PqlLevel? otherEnd)
     {
         var isQuoted = piece.Kind == PqlPieceKind.Text;
         var quoted = PqlText.Plain(piece.Text.Trim());
@@ -129,21 +129,21 @@ internal sealed partial class PqlReader
             if (op.AsksForTheWhole() || (op == PqlOp.Between && otherEnd == null))
                 return new PqlValue(PqlAtom.Of(new PqlLevel(whole.Side, null)))
                     { IsNeat = whole.IsNeat && (!isQuoted || piece.IsNeat) };
-            var start = StartOfTheCondition(piece.From, PqlFields.Level);
-            if (otherEnd is { } first) AWholeSideEndsNoSpan(piece.From, start, whole.Side, first);
+            var start = StartOfTheCondition(piece.From, field);
+            if (otherEnd is { } first) AWholeSideEndsNoSpan(field, piece.From, start, whole.Side, first);
             else
-                AWholeSideHasNoOrder(start, new PqlValue(PqlAtom.Of(new PqlLevel(whole.Side, null))),
+                AWholeSideHasNoOrder(field, start, new PqlValue(PqlAtom.Of(new PqlLevel(whole.Side, null))),
                     PqlOps.Written[op]);
             return null;
         }
 
         var stop = isQuoted ? piece.To : EndOfThePhrase() is var phrase && phrase > piece.From ? phrase : piece.To;
         SeekTo(stop);
-        ThatIsNoLevel(piece.From, stop, isQuoted ? piece.Text.Trim() : _source.Written(piece.From, stop), op);
+        ThatIsNoLevel(field, piece.From, stop, isQuoted ? piece.Text.Trim() : _source.Written(piece.From, stop), op);
         return null;
     }
 
-    private void AWholeSideEndsNoSpan(int from, int start, PqlSide side, PqlLevel first)
+    private void AWholeSideEndsNoSpan(PqlField field, int from, int start, PqlSide side, PqlLevel first)
     {
         var low = first with { Side = first.Side == PqlSide.Either ? side : first.Side };
         var letters = PqlSides.Letters(side);
@@ -151,12 +151,12 @@ internal sealed partial class PqlReader
         Wrong(FilterMistakeKind.WholeSide, from, LastEnd, PqlHelpLine.Of(PqlSays.WholeSideInASpan, letters),
             _isInAList
                 ? Fix(_startOfTheSpan, LastEnd, isOnThatSide ? $"{low}-{LastOf(side)}" : $"{low}, {letters}")
-                : Fix(start, LastEnd, isOnThatSide ? $"level >= {low}" : $"level in ({low}, {letters})"));
+                : Fix(start, LastEnd, isOnThatSide ? $"{field.Name} >= {low}" : $"{field.Name} in ({low}, {letters})"));
     }
 
-    private void ThatIsNoLevel(int from, int to, string said, PqlOp op)
+    private void ThatIsNoLevel(PqlField field, int from, int to, string said, PqlOp op)
     {
-        var start = StartOfTheCondition(from, PqlFields.Level);
+        var start = StartOfTheCondition(from, field);
         if (PqlLevelText.IsASide(said))
         {
             var side = PqlSides.Named(said);
@@ -181,7 +181,7 @@ internal sealed partial class PqlReader
 
         var example = new PqlLevel(PqlSide.Single, AnExampleLevel).ToString();
         Wrong(FilterMistakeKind.NotALevel, from, to,
-            PqlHelpLine.Of(PqlSays.NeedsALevel, PqlFields.Level.Name, example), Fix(from, to, example));
+            PqlHelpLine.Of(PqlSays.NeedsALevel, field.Name, example), Fix(from, to, example));
     }
 
     private PqlValue? ReadANumber(PqlField field, PqlPiece piece, PqlOp op, bool isInAList)

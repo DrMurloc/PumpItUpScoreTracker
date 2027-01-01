@@ -5,6 +5,8 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal sealed partial class PqlValues
 {
+    private const int NotHere = int.MaxValue;
+
     private static readonly IReadOnlyDictionary<string, string[]> OtherSpellings = new Dictionary<string, string[]>
     {
         ["Single"] = ["Singles"],
@@ -23,6 +25,9 @@ internal sealed partial class PqlValues
         ["To Do"] = ["ToDo", "To-Do", "To Do list", "Todos"],
         ["Favorites"] = ["Favorite", "Favourites", "Favourite", "Favs"],
         ["PUMBILITY"] = ["Top 50", "Top50"],
+        [PqlLife.Uprated] = ["Up", "Harder", "Uprated from"],
+        [PqlLife.Downrated] = ["Down", "Easier", "Downrated from"],
+        [PqlLife.Back] = ["Came back", "Back again", "Returned", "Revived"],
         ["RG"] = ["Rough Game"],
         ["FG"] = ["Fair Game"],
         ["TG"] = ["Talented Game"],
@@ -36,12 +41,13 @@ internal sealed partial class PqlValues
     private static readonly IReadOnlyDictionary<string, string[]> LongNamesOfTheMixes = Enum.GetValues<MixEnum>()
         .ToDictionary(mix => mix.GetShortName(), mix => new[] { mix.GetName(), mix.ToString() });
 
+    private readonly Dictionary<string, string> _elsewhere = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _exact = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _loose = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _ranks = new(StringComparer.Ordinal);
     private readonly bool _areVersions;
 
-    public PqlValues(IReadOnlyList<string> all, bool areVersions = false)
+    public PqlValues(IReadOnlyList<string> all, bool areVersions = false, IEnumerable<string>? elsewhere = null)
     {
         All = all;
         _areVersions = areVersions;
@@ -58,7 +64,11 @@ internal sealed partial class PqlValues
             foreach (var (value, other) in all.Select(value => (value, value)).Concat(spellings))
                 _loose.TryAdd(PqlText.Squeeze(other), value);
 
-        Said = _exact.Keys
+        foreach (var value in elsewhere ?? [])
+        foreach (var said in new[] { PqlText.Same(value), OtherV(PqlText.Same(value)) })
+            if (!_exact.ContainsKey(said)) _elsewhere.TryAdd(said, value);
+
+        Said = _exact.Keys.Concat(_elsewhere.Keys)
             .Concat(all.Select(PqlText.Same).SelectMany(name => new[]
                 { name.Replace('-', ' '), name.Replace(' ', '-'), name.Replace(" ", "").Replace("-", "") }))
             .Where(said => Find(said) != null)
@@ -73,7 +83,12 @@ internal sealed partial class PqlValues
 
     public int RankOf(string value)
     {
-        return _ranks[value];
+        return _ranks.GetValueOrDefault(value, NotHere);
+    }
+
+    public bool IsHere(string value)
+    {
+        return _ranks.ContainsKey(value);
     }
 
     public bool IsExact(string said)
@@ -89,7 +104,9 @@ internal sealed partial class PqlValues
     public string? Find(string said)
     {
         if (_exact.TryGetValue(PqlText.Same(said), out var exact)) return exact;
-        return _areVersions ? VersionStartingWith(PqlText.Same(said)) : _loose.GetValueOrDefault(PqlText.Squeeze(said));
+        return _areVersions
+            ? VersionStartingWith(PqlText.Same(said)) ?? _elsewhere.GetValueOrDefault(PqlText.Same(said))
+            : _loose.GetValueOrDefault(PqlText.Squeeze(said));
     }
 
     public static IEnumerable<string> SpellingsOf(string value)

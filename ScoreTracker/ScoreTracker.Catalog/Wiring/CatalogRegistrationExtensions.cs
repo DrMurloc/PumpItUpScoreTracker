@@ -1,4 +1,5 @@
 using MassTransit;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Application;
@@ -6,6 +7,7 @@ using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Wiring;
 
@@ -34,6 +36,13 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<StepChartIngest>();
         services.AddTransient<ChartFactReader>();
         services.AddTransient<PqlFactReader>();
+        services.AddSingleton(provider => new PqlFactKeeper(catalog => Task.Run(async () =>
+            {
+                await using var scope = provider.CreateAsyncScope();
+                return await scope.ServiceProvider.GetRequiredService<PqlFactReader>()
+                    .LayOut(catalog, Enum.GetValues<MixEnum>(), CancellationToken.None);
+            }), provider.GetRequiredService<IMemoryCache>(), provider.GetRequiredService<IDateTimeOffsetAccessor>(),
+            provider.GetRequiredService<ILogger<PqlFactKeeper>>()));
         services.AddSingleton<IDbModelContribution, CatalogModelContribution>();
         return services;
     }

@@ -31,9 +31,15 @@ internal sealed class PqlField(string name, string label, PqlKind kind)
 
     public bool AboutThePlayer { get; init; }
 
+    public bool AsksAboutTheBest { get; init; }
+
     public bool EveryChartHasOne { get; init; }
 
     public bool WaitsForEveryMix { get; init; }
+
+    public bool HoldsMixes { get; init; }
+
+    public bool HoldsSeveral { get; init; } = kind == PqlKind.List;
 
     public string? LabelWithEveryMix { get; init; }
 
@@ -98,11 +104,17 @@ internal static class PqlFields
     public static readonly IReadOnlyDictionary<PhoenixLetterGrade, string> GradeNames =
         Enum.GetValues<PhoenixLetterGrade>().ToDictionary(grade => grade, grade => grade.GetName());
 
+    public static readonly IReadOnlyDictionary<MixEnum, string> MixNames =
+        Enum.GetValues<MixEnum>().ToDictionary(mix => mix, mix => mix.GetShortName());
+
     public const string ToDo = "To Do";
     public const string Favorites = "Favorites";
     public const string Pumbility = "PUMBILITY";
 
     private static readonly PqlValues Tiers = new(TierNames);
+
+    private static readonly PqlValues Mixes = new(Enum.GetValues<MixEnum>().OrderBy(mix => mix.DisplayOrder())
+        .Select(mix => MixNames[mix]).ToArray());
 
     public static readonly PqlField Level = new("level", "Level", PqlKind.Level) { EveryChartHasOne = true };
 
@@ -151,13 +163,35 @@ internal static class PqlFields
         SpanOf = row => At(AsPrinted(row.Facts.Nps))
     };
 
+    public static readonly PqlField OnMix = new("onMix", "On mix", PqlKind.Scale)
+    {
+        WaitsForEveryMix = true,
+        EveryChartHasOne = true,
+        HoldsMixes = true,
+        HoldsSeveral = true,
+        Values = Mixes,
+        NamesOf = row => row.Facts.Life.Select(chart => MixNames[chart.Mix]).ToArray()
+    };
+
     public static readonly PqlField DebutMix = new("debutMix", "Debut mix", PqlKind.Scale)
     {
         WaitsForEveryMix = true,
         EveryChartHasOne = true,
-        Values = new PqlValues(Enum.GetValues<MixEnum>().OrderBy(mix => mix.DisplayOrder())
-            .Select(mix => mix.GetShortName()).ToArray()),
-        NamesOf = row => [row.Chart.OriginalMix.GetShortName()]
+        HoldsMixes = true,
+        Values = Mixes,
+        NamesOf = row => [MixNames[row.Chart.OriginalMix]]
+    };
+
+    public static readonly PqlField EverLevel = new("everLevel", "Ever at level", PqlKind.Level)
+    {
+        WaitsForEveryMix = true, EveryChartHasOne = true, HoldsSeveral = true
+    };
+
+    public static readonly PqlField Change = new("change", "Change", PqlKind.List)
+    {
+        WaitsForEveryMix = true,
+        Values = new PqlValues([PqlLife.Uprated, PqlLife.Downrated, PqlLife.Back]),
+        NamesOf = row => PqlLife.ChangesOf(row.Facts)
     };
 
     public static readonly PqlField Debut = new("debut", "New in this mix", PqlKind.YesNo)
@@ -227,18 +261,21 @@ internal static class PqlFields
     public static readonly PqlField Passed = new("passed", "Passed", PqlKind.YesNo)
     {
         AboutThePlayer = true,
+        AsksAboutTheBest = true,
         NamesOf = row => Answer(row.Pass != null)
     };
 
     public static readonly PqlField Played = new("played", "Played", PqlKind.YesNo)
     {
         AboutThePlayer = true,
+        AsksAboutTheBest = true,
         NamesOf = row => Answer(row.Best != null)
     };
 
     public static readonly PqlField Plate = new("plate", "Your plate", PqlKind.Scale)
     {
         AboutThePlayer = true,
+        AsksAboutTheBest = true,
         Values = new PqlValues(PlateNames.Values.ToArray()),
         NamesOf = row => row.Pass?.Plate is { } plate ? [PlateNames[plate]] : null
     };
@@ -246,6 +283,7 @@ internal static class PqlFields
     public static readonly PqlField Grade = new("grade", "Your grade", PqlKind.Scale)
     {
         AboutThePlayer = true,
+        AsksAboutTheBest = true,
         Values = new PqlValues(GradeNames.Values.ToArray()),
         NamesOf = row => One(row.Pass?.Grade)
     };
@@ -253,13 +291,25 @@ internal static class PqlFields
     public static readonly PqlField Score = new("score", "Your score", PqlKind.Number)
     {
         AboutThePlayer = true,
+        AsksAboutTheBest = true,
         SpanOf = row => At(row.Pass?.Score)
     };
 
     public static readonly PqlField RecordedDays = new("recordedDays", "Days since your best", PqlKind.Number)
     {
         AboutThePlayer = true,
+        AsksAboutTheBest = true,
         SpanOf = row => At(row.Best?.DaysAgo)
+    };
+
+    public static readonly PqlField PassedOn = new("passedOn", "Passed on", PqlKind.Scale)
+    {
+        WaitsForEveryMix = true,
+        AboutThePlayer = true,
+        HoldsMixes = true,
+        HoldsSeveral = true,
+        Values = Mixes,
+        NamesOf = row => row.Player.PassedOn.GetValueOrDefault(row.Chart.Id)
     };
 
     public static readonly PqlField SavedIn = new("savedIn", "Saved in", PqlKind.List)
@@ -273,7 +323,7 @@ internal static class PqlFields
     {
         AboutThePlayer = true,
         Values = new PqlValues([Pumbility]),
-        NamesOf = row => row.Player.Pumbility.Contains(row.Chart.Id) ? [Pumbility] : null
+        NamesOf = row => row.CountsInPumbility ? [Pumbility] : null
     };
 
     public static readonly IReadOnlyList<PqlField> All =
@@ -285,7 +335,10 @@ internal static class PqlFields
         Nps,
         StepArtist,
         Version,
+        OnMix,
         DebutMix,
+        EverLevel,
+        Change,
         Debut,
         Song,
         Artist,
@@ -304,6 +357,7 @@ internal static class PqlFields
         Grade,
         Score,
         Plate,
+        PassedOn,
         SavedIn,
         CountsIn,
         RecordedDays

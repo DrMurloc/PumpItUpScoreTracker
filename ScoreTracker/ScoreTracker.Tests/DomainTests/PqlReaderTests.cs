@@ -250,8 +250,7 @@ public sealed class PqlReaderTests
     }
 
     [Fact]
-    [Trait("Verifies", "PQL-009")]
-    [Trait("Verifies", "PQL-011")]
+    [Trait("Verifies", "RAND-001")]
     public void AFilterAboutThePlayerIsRefusedWithNobodySignedIn()
     {
         Assert.Equal(new FilterMistake(FilterMistakeKind.AsksAboutAPlayer, 16, 30),

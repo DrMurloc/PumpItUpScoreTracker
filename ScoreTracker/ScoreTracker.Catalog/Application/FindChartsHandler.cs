@@ -9,16 +9,13 @@ internal sealed class FindChartsHandler(PqlFactReader facts) : IRequestHandler<F
 {
     public async Task<FoundCharts> Handle(FindChartsQuery request, CancellationToken cancellationToken)
     {
-        var mix = await facts.GetMix(request.Mix, cancellationToken);
-        var read = PqlReader.Read(request.Filter, mix.Words, isSignedIn: request.UserId != null);
-        if (read.Mistakes.Count > 0) return FoundCharts.Refused(read.Mistakes[0]);
+        var mixes = await facts.GetMixes(request.Mixes, cancellationToken);
+        var question = PqlQuestion.Of(request, mixes);
+        if (question.Mistake != null) return FoundCharts.Refused(question.Mistake);
 
-        var asked = PqlTree.ConditionsOf(read.Tree).Select(condition => condition.Field).ToHashSet();
         var player = request.UserId is { } userId
-            ? await facts.GetPlayer(request.Mix, userId, asked, cancellationToken)
+            ? await facts.GetPlayer(mixes, userId, question.Fields, cancellationToken)
             : PqlPlayer.Nobody;
-        var found = new PqlEngine(mix, player).Find(read.Tree);
-        return new FoundCharts(mix.Charts.Where((_, chart) => found.Holds(chart)).Select(chart => chart.Chart).ToArray(),
-            PqlLevels.NamedBy(read.Tree, mix), read.Kept, null);
+        return question.Answer(player);
     }
 }

@@ -37,7 +37,7 @@ internal sealed partial class PqlLister
     public static PqlListed At(PqlContext context, string text, int caret, GetPqlHelpQuery question)
     {
         if (context.Read(text).Source is not { } source) return new PqlListed(new PqlHelpOffers(PqlShape.Rows, []));
-        var place = PqlReader.CaretIn(source, caret, context.Words, context.IsSignedIn);
+        var place = PqlReader.CaretIn(source, caret, context.Words, context.ReadsThePlayer);
         var standsOnSomething = place is
             {
                 Typed: "", At: PqlCaretAt.ASign or PqlCaretAt.AValue or PqlCaretAt.AList
@@ -141,7 +141,7 @@ internal sealed partial class PqlLister
         }
 
         foreach (var field in _context.Fields
-                     .Select(field => (Field: field, Place: PqlFieldHelp.Of(field).FirstFor(_context.IsSignedIn)))
+                     .Select(field => (Field: field, Place: PqlFieldHelp.PlaceOf(field, _context.IsSignedIn, _context.OffersEveryMix)))
                      .Where(field => field.Place != null).OrderBy(field => field.Place))
             AddField(field.Field, _caret.From);
         var lit = _isFinger ? null : _rows.FirstOrDefault()?.Id;
@@ -179,7 +179,7 @@ internal sealed partial class PqlLister
                 (PqlFields.Debut, "debut = false")
             }.Where(each => _context.Fields.Contains(each.Item1)).Select(each => each.Item2)
             .Where(filter => filter != "level <> CoOp" ||
-                             _context.Mix.Folders.Any(folder => folder.Side == ChartTypeCategory.CoOp));
+                             _context.Mixes.Folders.Any(folder => folder.Side == ChartTypeCategory.CoOp));
     }
 
     private void AddReady(string id, string filter, PqlHelpOffer offer)
@@ -196,15 +196,38 @@ internal sealed partial class PqlLister
 
     public static IEnumerable<(string Filter, PqlHelpLine Says)> ReadyFilters(PqlContext context)
     {
+        var all = context.OffersEveryMix ? ReadyOverTheMixes(context.IsSignedIn) : ReadyOnOneMix(context);
+        return all.Where(ready => context.CountOf(ready.Filter) > 0);
+    }
+
+    private static IReadOnlyList<(string Filter, PqlHelpLine Says)> ReadyOverTheMixes(bool isSignedIn)
+    {
+        var uprated = ($"change = '{PqlLife.Uprated}'", PqlHelpLine.Of(PqlSays.ReadyUprated));
+        return isSignedIn
+            ?
+            [
+                ("level between S20-S23 and passed = false", PqlHelpLine.Of(PqlSays.ReadyNotPassed, "S20", "S23")),
+                ("passedOn = 'XX' and passed = false", PqlHelpLine.Of(PqlSays.ReadyPassedOnXx)), uprated,
+                ("savedIn = 'To Do' and passed = false", PqlHelpLine.Of(PqlSays.ReadyOnTheToDoList))
+            ]
+            :
+            [
+                ("level between 15-17 and songType = 'Arcade'", PqlHelpLine.Of(PqlSays.ReadyArcade, "15", "17")), uprated,
+                ("debutMix < 'Exceed'", PqlHelpLine.Of(PqlSays.ReadyFromBeforeExceed))
+            ];
+    }
+
+    private static IReadOnlyList<(string Filter, PqlHelpLine Says)> ReadyOnOneMix(PqlContext context)
+    {
         var newest = context.Words.ValuesOf(PqlFields.Version)!.All.LastOrDefault();
-        var all = context.IsSignedIn
-            ? new[]
-            {
+        return context.IsSignedIn
+            ?
+            [
                 ("level between S20-S23 and passed = false", PqlHelpLine.Of(PqlSays.ReadyNotPassed, "S20", "S23")),
                 ($"version = {PqlText.Quote(newest ?? "")} and played = false",
                     PqlHelpLine.Of(PqlSays.ReadyNotPlayedYet, newest ?? "")),
                 ("savedIn = 'To Do' and passed = false", PqlHelpLine.Of(PqlSays.ReadyOnTheToDoList))
-            }
+            ]
             :
             [
                 ("level between 15-17 and songType = 'Arcade'", PqlHelpLine.Of(PqlSays.ReadyArcade, "15", "17")),
@@ -212,7 +235,6 @@ internal sealed partial class PqlLister
                 ("skill = 'Twists' and level between S16-S18",
                     PqlHelpLine.Of(PqlSays.ReadyWithTwists, "S16", "S18", "Twists"))
             ];
-        return all.Where(ready => context.CountOf(ready.Item1) > 0);
     }
 
     private PqlListed InAWord()
@@ -257,7 +279,7 @@ internal sealed partial class PqlLister
 
     private void AddOneMore(PqlTrace levels, IReadOnlyList<PqlValue> more)
     {
-        var all = new PqlCondition(PqlFields.Level, PqlOp.In, [..levels.Values, ..more]);
+        var all = new PqlCondition(levels.Field, PqlOp.In, [..levels.Values, ..more]);
         PqlLevels.Shorten(all);
         AddCondition(PqlWriter.Write(all), levels.Place.From, startsRight: true);
     }
@@ -321,7 +343,7 @@ internal sealed partial class PqlLister
             if (!_context.OffersEveryMix && PqlLevels.NamesAnOldLevel(condition)) return null;
             var filters = new List<string> { PqlWriter.Write(condition) };
             if (condition is { Op: PqlOp.Is, Values: [{ IsASpan: false, First.Level: { Number: < 3 } level }] })
-                filters.AddRange(PqlOffering.EachLevel(_context.Mix)
+                filters.AddRange(PqlOffering.EachLevel(_context.Mixes, PqlFields.Level)
                     .Where(other => other.Side == level.Side && other.Number != level.Number &&
                                     other.Number.ToString()!.StartsWith(level.Number.ToString()!, StringComparison.Ordinal))
                     .Select(other => PqlWriter.Write(new PqlCondition(PqlFields.Level, PqlOp.Is,
@@ -454,14 +476,14 @@ internal sealed partial class PqlLister
             all.AddRange(asks.Propose(_context.Meanings).Fixes.Select(fix => Bare(fix.Words!)));
 
         if (_context.Words.ValuesOf(field) != null)
-            all.AddRange(_context.Mix.Listed(field)
+            all.AddRange(_context.Mixes.Listed(field)
                 .Where(value => PqlText.Same(value) is var name &&
                                 (name.StartsWith(said, StringComparison.Ordinal) || name.Split(' ', '-')
                                     .Any(word => word.StartsWith(said, StringComparison.Ordinal))))
                 .Select(value => $"= {PqlWriter.Write(field, _context.ValueOf(field, value))}"));
         if (_context.Words.NamesOf(field) != null)
             all.AddRange(NamesHolding(field, said).OrderByDescending(name => name.Folded.StartsWith(said, StringComparison.Ordinal))
-                .ThenByDescending(name => _context.Column(field).ChartsCalled(name.Folded).Length).Take(MostNames)
+                .ThenByDescending(name => _context.CountCalled(field, name.Folded)).Take(MostNames)
                 .Select(name => $"= {PqlText.Quote(name.Written)}"));
         return all.Distinct().Take(MostMeanings).ToArray();
     }

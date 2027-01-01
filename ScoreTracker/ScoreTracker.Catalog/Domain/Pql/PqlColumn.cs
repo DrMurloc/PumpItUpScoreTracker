@@ -8,19 +8,19 @@ internal sealed class PqlColumn
     private readonly double[] _highs = [];
     private readonly Dictionary<string, int[]> _byName = new(StringComparer.Ordinal);
 
-    public PqlColumn(PqlField field, IReadOnlyList<PqlRow> rows)
+    public PqlColumn(PqlField field, IReadOnlyList<PqlChart> charts, PqlPlayer player, PqlChartSet? among = null)
     {
-        Size = rows.Count;
+        Size = charts.Count;
         if (field.NamesOf is { } namesOf)
         {
             var written = new Dictionary<string, List<int>>(StringComparer.Ordinal);
             var known = new bool[Size];
             for (var chart = 0; chart < Size; chart++)
             {
-                if (namesOf(rows[chart]) is not { } names) continue;
+                if (among?.Holds(chart) == false || namesOf(new PqlRow(charts[chart], player)) is not { } names) continue;
                 known[chart] = true;
                 foreach (var name in names)
-                    if (written.TryGetValue(name, out var charts)) charts.Add(chart);
+                    if (written.TryGetValue(name, out var those)) those.Add(chart);
                     else written[name] = [chart];
             }
 
@@ -31,9 +31,14 @@ internal sealed class PqlColumn
             return;
         }
 
-        var spans = rows.Select(field.SpanOf!).ToArray();
-        _lows = spans.Select(span => span is { } known ? (double)known.Low : double.NaN).ToArray();
-        _highs = spans.Select(span => span is { } known ? (double)known.High : double.NaN).ToArray();
+        (_lows, _highs) = (new double[Size], new double[Size]);
+        for (var chart = 0; chart < Size; chart++)
+        {
+            var span = among?.Holds(chart) == false ? null : field.SpanOf!(new PqlRow(charts[chart], player));
+            _lows[chart] = span is { } known ? (double)known.Low : double.NaN;
+            _highs[chart] = span is { } reached ? (double)reached.High : double.NaN;
+        }
+
         Known = PqlChartSet.Of(Size, chart => !double.IsNaN(_lows[chart]));
     }
 

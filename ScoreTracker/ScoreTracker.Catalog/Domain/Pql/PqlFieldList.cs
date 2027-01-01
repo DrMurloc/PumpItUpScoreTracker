@@ -14,7 +14,7 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
     {
         var found = Search(question.Search ?? "").ToArray();
         return new PqlHelpFields(found.Length, context.Fields.Count, found.Select(each => Describe(each.Field, each.Why))
-            .ToArray(), context.IsSignedIn ? 0 : context.Mix.Fields.Count(field => field.AboutThePlayer));
+            .ToArray(), context.IsSignedIn ? 0 : context.Mixes.Fields.Count(field => field.AboutThePlayer && context.Words.Offers(field)));
     }
 
     private IEnumerable<(PqlField Field, string? Why)> Search(string words)
@@ -90,7 +90,7 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
         if (question.Caret is { } asked && context.Read(text) is { IsTooLong: false } read)
         {
             var caret = Math.Clamp(asked, 0, text.Length);
-            var place = PqlReader.CaretIn(read.Source!, caret, context.Words, context.IsSignedIn);
+            var place = PqlReader.CaretIn(read.Source!, caret, context.Words, context.ReadsThePlayer);
             if (place.StartsACondition)
             {
                 var from = caret - text[..caret].Reverse()
@@ -105,38 +105,51 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
 
     private PqlHelpExample? ExampleOf(PqlField field)
     {
-        var charts = context.Mix.Charts;
+        var charts = context.Mixes.Charts;
         var known = context.Known(field);
         if (field.AboutThePlayer) known = known.And(context.Known(PqlFields.RecordedDays));
         var order = Enumerable.Range(0, charts.Count).Where(known.Holds)
             .OrderBy(chart => !IsTheExample(chart))
             .ThenBy(chart => charts[chart].Chart.Song.Name.ToString(), StringComparer.Ordinal)
-            .ThenBy(chart => context.Mix.Levels[chart]);
+            .ThenBy(FolderOf);
         if (order.Cast<int?>().FirstOrDefault() is not { } first) return null;
         var song = charts[first].Chart.Song.Name;
-        if (field.Kind == PqlKind.Level)
+        if (field == PqlFields.Level)
             return new PqlHelpExample(song, Enumerable.Range(0, charts.Count)
-                .Where(chart => charts[chart].Chart.Song.Name == song).OrderBy(chart => context.Mix.Levels[chart])
+                .Where(chart => context.All.Holds(chart) && charts[chart].Chart.Song.Name == song).OrderBy(FolderOf)
                 .Select(LevelOf).Distinct().ToArray(), null);
 
-        var values = field.SpanOf != null ? NumbersOf(field, first) : NamesOf(field, first);
+        var values = field == PqlFields.EverLevel ? LevelsOfTheLifeOf(first)
+            : field.SpanOf != null ? NumbersOf(field, first) : NamesOf(field, first);
         return new PqlHelpExample(song, [LevelOf(first)],
             new PqlAsks(field.Name, PqlOps.Written[PqlOp.In],
                 values.Select(value => PqlInWords.Of(field, value)).ToArray()));
 
         bool IsTheExample(int chart)
         {
-            return context.Mix.Levels[chart] == (ChartTypeCategory.Single, AnExampleLevel) &&
+            return FolderOf(chart) == (PqlSide.Single, AnExampleLevel) &&
                    charts[chart].Chart.Song.Name.ToString() == AnExampleSong;
         }
     }
 
+    private (PqlSide Side, int? Number) FolderOf(int chart)
+    {
+        var level = PqlLife.ByNumber(context.Mixes.Charts[chart].Chart);
+        return (level.Side, level.Number);
+    }
+
     private string LevelOf(int chart)
     {
-        var (folder, known) = (context.Mix.Levels[chart], context.Mix.Charts[chart].Chart);
+        var known = context.Mixes.Charts[chart].Chart;
         return context.OffersEveryMix && known.Slot != null
             ? known.DifficultyDisplay
-            : new PqlLevel(PqlSides.Of(folder.Side), folder.Number).ToString();
+            : PqlLife.ByNumber(known).ToString();
+    }
+
+    private IReadOnlyList<PqlValue> LevelsOfTheLifeOf(int chart)
+    {
+        return context.Mixes.Charts[chart].Life.Select(PqlLife.LevelOf).OfType<PqlLevel>().Distinct()
+            .Select(level => new PqlValue(PqlAtom.Of(level))).ToArray();
     }
 
     private IReadOnlyList<PqlValue> NumbersOf(PqlField field, int chart)
@@ -148,12 +161,13 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
 
     private IReadOnlyList<PqlValue> NamesOf(PqlField field, int chart)
     {
-        var row = new PqlRow(context.Mix.Charts[chart], PqlPlayer.Nobody);
+        var row = new PqlRow(context.Mixes.Charts[chart], PqlPlayer.Nobody);
         if (!context.OffersEveryMix && field.CreditOf?.Invoke(row) is { } credit) return [context.ValueOf(field, credit)];
         var names = field.AboutThePlayer
             ? (field.Values?.All ?? [PqlFields.Yes, PqlFields.No])
             .Where(name => context.Column(field).ChartsCalled(PqlText.Same(name)).Contains(chart))
             : field.NamesOf!(row)!;
-        return names.Select(name => context.ValueOf(field, name)).ToArray();
+        var values = names.Select(name => context.ValueOf(field, name)).ToArray();
+        return field.HoldsMixes && values.Length > 1 ? [new PqlValue(values[0].First, values[^1].First)] : values;
     }
 }
