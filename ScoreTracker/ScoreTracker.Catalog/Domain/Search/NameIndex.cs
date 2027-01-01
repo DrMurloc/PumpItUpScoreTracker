@@ -43,19 +43,19 @@ internal sealed class NameIndex
         }
     }
 
-    private static IEnumerable<Name> Credited(Name credit, IEnumerable<Name> people)
-    {
-        return credit == Artists.NoCredit ? people : people.Append(credit);
-    }
-
     public ChartsByName Find(IReadOnlyList<NameWord> words)
     {
         var asSaid = ChartsWith(words);
         if (asSaid.Count > 0) return new ChartsByName(asSaid, null);
 
-        var near = words.Select(Nearest).ToArray();
-        var meant = near.SequenceEqual(words) ? asSaid : ChartsWith(near);
+        var near = words.Select(Nearest).TakeWhile(word => _names.Any(name => name.Has(word.Letters))).ToArray();
+        var meant = near.Length < words.Count || near.SequenceEqual(words) ? asSaid : ChartsWith(near);
         return new ChartsByName(meant, meant.Count > 0 ? string.Join(' ', near.Select(word => word.Written)) : null);
+    }
+
+    private static IEnumerable<Name> Credited(Name credit, IEnumerable<Name> people)
+    {
+        return credit == Artists.NoCredit ? people : people.Append(credit);
     }
 
     private HashSet<Guid> ChartsWith(IReadOnlyList<NameWord> words)
