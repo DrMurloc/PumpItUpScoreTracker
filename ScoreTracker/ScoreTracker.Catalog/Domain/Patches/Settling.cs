@@ -115,7 +115,7 @@ internal static partial class Settling
 
     private static PatchSongRecord WithMore(PatchSongRecord song, IReadOnlyCollection<UpdateChart> charts)
     {
-        var more = charts.Except(song.Charts.Select(chart => chart.Chart)).ToArray();
+        var more = charts.Except(song.Charts.Select(chart => chart.Chart)).OrderBy(chart => chart.Type).ThenBy(chart => chart.Level).ToArray();
         return song with { Charts = InOrder([.. song.Charts, .. more.Select(chart => new PatchChartRecord(chart, null, null, null))]), Disagreements = [.. song.Disagreements, .. more.Select(chart => new NotOneVideo(chart, []))] };
     }
 

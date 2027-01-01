@@ -172,7 +172,7 @@ public sealed class PatchSettlingTests
         var settled = Answered(song, "S4, D22");
 
         Assert.Equal("S4 - -, S21 - -, D22 - -", Said(settled));
-        Assert.Equal(["S21", "D22", "S4"], settled.Disagreements.Cast<NotOneVideo>().Select(about => about.Chart.ToString()));
+        Assert.Equal(["S4", "S21", "D22"], settled.Disagreements.Cast<NotOneVideo>().Select(about => about.Chart.ToString()));
     }
 
     [Fact]
