@@ -88,6 +88,33 @@ public sealed class FilterDrawerTests(StorybookFixture storybook) : LabTest(stor
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhatIsPressedStaysUnderTheFingerWhileTheAnswerChangesWhatStandsAboveIt(Engine engine)
+    {
+        await OpenItAsync(engine, "?Filter=songType%20%3D%20%27Remix%27");
+        await InTheDrawerAsync();
+        var chip = Chip("K-Pop");
+        await chip.ScrollIntoViewIfNeededAsync();
+        var (stood, above) = ((await chip.BoundingBoxAsync())!.Y, await HeightAboveAsync());
+
+        await chip.ClickAsync();
+        await ExpectFilterAsync("songType = 'Remix' and channel = 'K-Pop'");
+        await Expect(Show).ToHaveTextAsync($"Show {await Box("count").InnerTextAsync()} charts");
+        await chip.ClickAsync();
+        await ExpectFilterAsync("songType = 'Remix'");
+        await chip.ClickAsync();
+        await ExpectFilterAsync("songType = 'Remix' and channel = 'K-Pop'");
+        await Expect(Show).ToHaveTextAsync($"Show {await Box("count").InnerTextAsync()} charts");
+
+        Assert.NotEqual(above, await HeightAboveAsync());
+        Assert.InRange((await chip.BoundingBoxAsync())!.Y, stood - 1, stood + 1);
+
+        Task<double> HeightAboveAsync() => Page.EvaluateAsync<double>("document.querySelector('.fd-part[data-field=Channel]').getBoundingClientRect().top - document.querySelector('.fd-options').getBoundingClientRect().top");
+    }
+
+    [Theory]
     [Trait("Verifies", "CHLIST-018")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

@@ -6,7 +6,7 @@
     <ChildContent>
         @if (_options != null)
         {
-            <div class="fd-options" hidden="@(_side != Side.Options)">
+            <div class="fd-options" data-keeps-place hidden="@(_side != Side.Options)">
                 <FilterDrawerOptions Options="_options" Words="_words" Mix="Mix" IsSignedIn="@(UserId != null)" Unfolded="_unfolded" OnFold="FoldAsync" OnPress="press => AskAsync(asked => asked with { Press = press })" OnLevels="levels => AskAsync(asked => asked with { Levels = levels })"
                                      OnPql="() => TurnToAsync(Side.Pql)" SongArtist="@_songArtist" SongArtistChanged="name => FindAsync(_songArtist = name)" StepArtist="@_stepArtist" StepArtistChanged="name => FindAsync(_stepArtist = name)" />
             </div>

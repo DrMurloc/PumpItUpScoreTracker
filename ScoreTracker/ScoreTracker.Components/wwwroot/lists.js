@@ -110,6 +110,14 @@
   PIU.afterADrop(() => { const gone = all(`${CHIP}[hidden]`); setTimeout(() => goBack(gone.filter(chip => chip.isConnected)), SOON); });
   addEventListener('pageshow', e => { if (!e.persisted) return; goBack(all(`${CHIP}[hidden]`)); all(`${BAR} > .sorts`).forEach(sorts => { if (sorts.dataset.on) paint(sorts, sorts.dataset.on); }); });
 
+  const KEEPS = '[data-keeps-place]', PRESSED = 'button, label, summary'; let held = null;
+  const topOf = el => el.getBoundingClientRect().top, scrollerOf = el => { for (let box = el.parentElement; box; box = box.parentElement) if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box; return document.scrollingElement; };
+  const holdOn = e => { const place = e.target.closest?.(KEEPS), by = place && e.target.closest(PRESSED); held = by && place.contains(by) ? { by, top: topOf(by), scroller: scrollerOf(place) } : null; };
+  const putBack = () => { const moved = held?.by.checkVisibility() ? topOf(held.by) - held.top : 0; if (Math.abs(moved) >= 1) held.scroller.scrollTop += moved; };
+  PIU.arrives(KEEPS, place => { new MutationObserver(putBack).observe(place, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-on', 'hidden', 'open'] }); });
+  document.addEventListener('pointerdown', holdOn, true); document.addEventListener('keydown', e => { if ([' ', 'Enter'].includes(e.key)) holdOn(e); else held = null; }, true);
+  for (const type of ['wheel', 'touchmove']) document.addEventListener(type, () => { held = null; }, { capture: true, passive: true });
+
   const WHILE_IT_FILLS = 1000, staysInView = field => {
     const grows = new ResizeObserver(() => field.scrollIntoView({ block: 'start' })), stop = () => grows.disconnect(); grows.observe(field); setTimeout(stop, WHILE_IT_FILLS);
     for (const type of ['pointerdown', 'wheel', 'keydown']) addEventListener(type, stop, { capture: true, once: true, passive: true });
