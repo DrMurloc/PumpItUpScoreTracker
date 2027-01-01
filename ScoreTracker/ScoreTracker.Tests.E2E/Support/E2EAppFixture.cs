@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using System.Data.Common;
@@ -87,6 +88,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
                 services.RemoveAll<IFileUploadClient>();
                 services.AddSingleton<IFileUploadClient, FakeFileUploadClient>();
                 services.Configure<CircuitOptions>(kept => (kept.DisconnectedCircuitMaxRetained, kept.DisconnectedCircuitRetentionPeriod) = (MoreThanTheTestsLeaveBehind, LongerThanATestStaysAway));
+                services.Configure<ConnectionOptions>(line => line.DisconnectTimeout = LongerThanATestStaysAway);
                 services.RemoveAll<IMemoryCache>();
                 services.AddSingleton<IMemoryCache>(_cache);
                 KeepWithTheCache(services, "PeerScoreStore");

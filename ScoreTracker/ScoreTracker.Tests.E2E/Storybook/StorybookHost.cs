@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Endpoints;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -37,6 +38,7 @@ public static class StorybookHost
         builder.Logging.ClearProviders();
         builder.Services.AddRazorComponents().AddInteractiveServerComponents(kept => kept.DisconnectedCircuitMaxRetained = MoreThanTheTestsLeaveBehind)
             .AddHubOptions(line => (line.HandshakeTimeout, line.ClientTimeoutInterval) = (OutlastsABusyMachine, Window.LongerThanALookEverTakes));
+        builder.Services.Configure<ConnectionOptions>(line => line.DisconnectTimeout = Window.LongerThanALookEverTakes);
         builder.Services.AddScoped<IStringLocalizer>(services => services.GetRequiredService<IStringLocalizer<App>>());
         builder.Services.AddScoped<Toasts>();
         builder.Services.AddMadeUpSite();
