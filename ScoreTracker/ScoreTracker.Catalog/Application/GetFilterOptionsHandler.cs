@@ -6,7 +6,7 @@ using ScoreTracker.Catalog.Domain.Pql;
 namespace ScoreTracker.Catalog.Application;
 
 internal sealed class GetFilterOptionsHandler(PqlFactReader facts, ChartNameReader names)
-    : IRequestHandler<GetFilterOptionsQuery, FilterOptions>
+    : IRequestHandler<GetFilterOptionsQuery, FilterAsOptions>
 {
     private static readonly IReadOnlyDictionary<FilterPart, PqlField[]> AboutThePlayer =
         new Dictionary<FilterPart, PqlField[]>
@@ -17,7 +17,7 @@ internal sealed class GetFilterOptionsHandler(PqlFactReader facts, ChartNameRead
                 [PqlFields.Grade, PqlFields.Score, PqlFields.Plate, PqlFields.SavedIn, PqlFields.CountsIn, PqlFields.RecordedDays]
         };
 
-    public async Task<FilterOptions> Handle(GetFilterOptionsQuery request, CancellationToken cancellationToken)
+    public async Task<FilterAsOptions> Handle(GetFilterOptionsQuery request, CancellationToken cancellationToken)
     {
         var mixes = await facts.GetMixes(request.Mixes, cancellationToken);
         var typed = await names.Find(request.PlainSearch, mixes, cancellationToken);

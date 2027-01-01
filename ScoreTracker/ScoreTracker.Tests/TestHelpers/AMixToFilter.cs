@@ -140,7 +140,7 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
         return new PqlHelper(new PqlContext(Facts(), player, question, CancellationToken.None), question).Answer();
     }
 
-    public FilterOptions Options(string filter, bool isSignedIn = true, Func<GetFilterOptionsQuery, GetFilterOptionsQuery>? how = null,
+    public FilterAsOptions Options(string filter, bool isSignedIn = true, Func<GetFilterOptionsQuery, GetFilterOptionsQuery>? how = null,
         Func<string, bool>? among = null)
     {
         var question = new GetFilterOptionsQuery(_mixes, isSignedIn ? Guid.NewGuid() : null, filter);

@@ -1,15 +1,25 @@
 @inject IMediator Mediator
 @inject FeatureGate Features
 
-<FilterField @key="(Mix, UserId)" @ref="_field" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
-             Along="Along" End="End" OnRun="OnRun" OnLook="OnLook" />
+<FilterField @key="(Mix, UserId)" @ref="_field" id="@_id" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
+             Along="Along" End="End" OnRun="OnRun" OnLook="OnLook" StartsInIt="StartsInIt" />
+@Under
+@if (ShowsWays)
+{
+    <div class="pql-ways">
+        <Button Icon="IconName.Table" data-fields-of="@_id" data-local>@L["All {0} fields…", _fields]</Button>
+        <Button Icon="IconName.Rules" Opens="@_guide">@L["How to filter"]</Button>
+    </div>
+}
 <HowToFilter Id="@_guide" Mix="Mix" UserId="UserId" NeedsThePlayer="NeedsThePlayer" OnAdd="AddAsync" />
 
 @code {
     private readonly string _guide = $"how-to-filter-{Guid.NewGuid():N}"[..22];
+    private readonly string _id = $"filter-field-{Guid.NewGuid():N}"[..21];
 
     private FilterField _field = null!;
     private PqlAnswers? _answers;
+    private int _fields;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
@@ -31,6 +41,12 @@
 
     [Parameter] public bool NeedsThePlayer { get; set; }
 
+    [Parameter] public string? PlainSearch { get; set; }
+
+    [Parameter] public bool StartsInIt { get; set; }
+
+    [Parameter] public bool ShowsWays { get; set; }
+
     [Parameter] public bool Bare { get; set; }
 
     [Parameter] public bool InFlow { get; set; }
@@ -41,9 +57,11 @@
 
     [Parameter] public RenderFragment? End { get; set; }
 
-    private PqlAnswers Answers => _answers is { } answers && answers.Mix == Mix && answers.UserId == UserId
+    [Parameter] public RenderFragment? Under { get; set; }
+
+    private PqlAnswers Answers => _answers is { } answers && (answers.Mix, answers.UserId, answers.PlainSearch) == (Mix, UserId, PlainSearch)
         ? answers
-        : _answers = new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer);
+        : _answers = new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer, PlainSearch);
 
     public Task<bool> RunAsync()
     {
@@ -54,6 +72,7 @@
     {
         var help = await Answers.AskAsync(question, CameByLink, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
+        _fields = help.AllFields;
         await OnHelp.InvokeAsync(help);
         return Answers.Words.Say(help, isSearching: !string.IsNullOrWhiteSpace(question.Search));
     }

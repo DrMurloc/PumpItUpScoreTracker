@@ -14,7 +14,7 @@ public sealed record FilterReading(string Filter, int Count, IReadOnlySet<Folder
 {
     public string InShort => string.Join(", ", Also.Select(asked => asked.Words));
 
-    public IReadOnlyList<FilterLevel> Named => Levels.Select(FilterReadings.LevelOf).ToArray();
+    public IReadOnlyList<FilterLevel> Named => Levels.Select(level => level.AsLevel()).ToArray();
 }
 
 public sealed class FilterReadings(IMediator mediator, PqlWords words, MixEnum mix, Guid? userId)
@@ -68,12 +68,7 @@ public sealed class FilterReadings(IMediator mediator, PqlWords words, MixEnum m
 
     public Folder FolderOf(FilterLevel level)
     {
-        return new Folder(level.Side.TypeOn(mix), level.Number);
-    }
-
-    public static FilterLevel LevelOf(Folder folder)
-    {
-        return new FilterLevel(folder.Type.Category(), folder.Level!.Value);
+        return level.FolderOn(mix);
     }
 
     private Task<PqlHelp> AskAsync(string filter)

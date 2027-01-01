@@ -135,6 +135,11 @@
     const text = textOf(field); together();
     states.set(field, { put: +field.dataset.puts, number: 0, answer: 0, asked: text, before: text, shown: text, caret: null, inks: 'w'.repeat(text.length), wrong: [], ahead: '', at: 0, was: [], waits: [], how: { wish: 'fits' }, isRight: false, isIn: false, isLaid: false, lit: null, looks: '', y: 0, ids: null, pressed: null, soon: 0, stops: new Map([[text, text.length]]) });
     new MutationObserver(() => hear(field)).observe(field, { attributes: true, attributeFilter: ['data-puts', 'data-answer'] }); hear(field); wide.observe(field); if (field.dataset.held === 'laid') field.dataset.laid = ''; draw(field, field.dataset.held === undefined ? null : JSON.parse(field.dataset.answer).lit);
+    if (field.dataset.starts !== undefined) setTimeout(() => { if (!isAFinger() && !document.activeElement?.matches(':focus-visible')) { goOnAt(field, textOf(field).length); ask(field, { wish: 'list' }); } });
+  });
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.('[data-fields-of]'), field = by && document.getElementById(by.dataset.fieldsOf); if (!field || !states.has(field) || isAsleep(field) || panelOf(field)) return;
+    if (layers() && !of(field).isLaid) open(field); whenRight(field, () => ask(field, { fields: true }));
   });
 
   const changeOn = (field, by) => { const [at, cut, beyond] = by.dataset.takes.split(' ').map(Number), from = of(field).at + at, letters = by.dataset.writes; return [{ from, cut, letters }, from + letters.length + beyond]; };

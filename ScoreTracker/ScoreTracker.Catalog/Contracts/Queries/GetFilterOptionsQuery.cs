@@ -5,7 +5,7 @@ namespace ScoreTracker.Catalog.Contracts.Queries;
 
 [ExcludeFromCodeCoverage]
 public sealed record GetFilterOptionsQuery(IReadOnlyCollection<MixEnum> Mixes, Guid? UserId, string Filter)
-    : IQuery<FilterOptions>
+    : IQuery<FilterAsOptions>
 {
     public GetFilterOptionsQuery(MixEnum mix, Guid? userId, string filter) : this([mix], userId, filter)
     {

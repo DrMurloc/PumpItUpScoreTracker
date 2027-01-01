@@ -1,0 +1,50 @@
+<h4>@Words.Of(Choices.Kind)</h4>
+@if (GoesRound)
+{
+    <p class="fd-says">@L["Press once for yes, twice for no."]</p>
+}
+@foreach (var (name, mixes) in Eras)
+{
+    @if (Choices.All.Where(choice => mixes.Contains(MixOf(choice))).ToArray() is { Length: > 0 } those)
+    {
+        <div class="fd-era" @key="name">
+            <small>@name</small>
+            @if (GoesRound)
+            {
+                <div class="fd-wall" role="group" aria-label="@($"{Words.Of(Choices.Kind)} {name}")">
+                    @foreach (var choice in those)
+                    {
+                        <button type="button" @key="choice.Pql" class="piu-chip" aria-pressed="@(choice.IsOn ? "true" : "false")" data-zero="@(choice.Count == 0 ? "" : null)" @onclick="() => OnPress.InvokeAsync(new FilterPress(Choices.Kind, choice.Pql))">@Words.Of(Choices.Kind, choice)<small>@choice.Count.ToString("N0")</small></button>
+                    }
+                </div>
+            }
+            else
+            {
+                <FilterDrawerChips Choices="[Choices with { All = those }]" Words="Words" OnPress="OnPress" Name="@($"{Words.Of(Choices.Kind)} {name}")" />
+            }
+        </div>
+    }
+}
+
+@code {
+    private static readonly IReadOnlyDictionary<string, MixEnum> MixesByName = Enum.GetValues<MixEnum>().ToDictionary(mix => mix.GetShortName());
+
+    [Parameter] [EditorRequired] public FilterChoices Choices { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FilterDrawerWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public EventCallback<FilterPress> OnPress { get; set; }
+
+    private bool GoesRound => Choices.Kind == FilterKind.OnMix;
+
+    private IReadOnlyList<(string Name, IReadOnlyList<MixEnum> Mixes)> Eras =>
+    [
+        (L["Account: Now"], Between(MixEnum.XX, null)), (L["Fiesta to Prime 2"], Between(MixEnum.Fiesta, MixEnum.XX)), (L["Exceed to NXA"], Between(MixEnum.Exceed, MixEnum.Fiesta)),
+        (L["Before Exceed"], Mixes.MainLine.Where(mix => mix.HasTheOldScale()).ToArray()), (L["Beside"], Mixes.Beside)
+    ];
+
+    private static IReadOnlyList<MixEnum> Between(MixEnum first, MixEnum? next) =>
+        Mixes.MainLine.Where(mix => mix.DisplayOrder() >= first.DisplayOrder() && (next == null || mix.DisplayOrder() < next.Value.DisplayOrder())).ToArray();
+
+    private static MixEnum MixOf(FilterChoice choice) => MixesByName[((PqlAsks)choice.Means).Values[0].First!.Text];
+}

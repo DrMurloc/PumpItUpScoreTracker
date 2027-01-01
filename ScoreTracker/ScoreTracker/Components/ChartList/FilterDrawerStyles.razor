@@ -1,0 +1,129 @@
+<style>
+    dialog.piu-dialog[data-fd] { --w: 27rem; background: var(--mix-surface-muted); }
+    dialog.piu-dialog[data-fd] > .head { gap: 0 .625rem; padding: .75rem .5rem .25rem 1.25rem; border-bottom: 0; }
+    dialog.piu-dialog[data-fd] > .head .piu-h2 { font-weight: 700; }
+    dialog.piu-dialog[data-fd] > .head > .piu-seg { order: 1; flex: 1 1 100%; margin: .25rem .75rem .5rem 0; }
+    dialog.piu-dialog[data-fd] > .head > .piu-seg > label { flex: 1 1 0; }
+    dialog.piu-dialog[data-fd] > .body { padding: 0 1.25rem 1.25rem; scrollbar-width: thin; }
+    dialog.piu-dialog[data-fd] > .body:has(> .fd-pql) { overflow: hidden; }
+    dialog.piu-dialog[data-fd] > .foot { flex-wrap: nowrap; padding-inline: 1.25rem; background: none; }
+    dialog.piu-dialog[data-fd] > .foot > .piu-btn { min-height: var(--control); }
+    dialog.piu-dialog[data-fd] > .foot > [data-kind=primary] { flex: 1 1 auto; }
+
+    .fd-part > h3 { margin: 1.125rem 0 .5rem; font: 600 var(--type-lead)/1.2 var(--font-display); }
+    .fd-part[data-untitled] { margin-top: .75rem; }
+    .fd-options h4, .fd-chips .piu-choices > .label { margin: 1rem 0 .5rem; min-height: 0; font: 600 var(--type-dense)/1.2 var(--font-display); letter-spacing: 0; color: var(--mix-ink-muted); }
+    .fd-chips .piu-choices { gap: 0; }
+    .fd-fold > .inside > :first-child > .piu-choices > .label, .fd-fold > .inside > h4:first-child { margin-top: .25rem; }
+    .fd-says { margin: .5rem 0; font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); text-wrap: pretty; }
+    .fd-says > button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--mix-primary); text-align: start; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+    .fd-says > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
+
+    .fd-part[data-field=Level] { position: relative; }
+    .fd-options .piu-levelmap { --row: 3.5rem; }
+    .fd-options .piu-levelmap > .top { position: absolute; top: 0; right: 0; min-height: 0; margin: 0; visibility: hidden; }
+    .fd-options .piu-levelmap[data-painting] > .top { visibility: visible; }
+
+    .fd-options .piu-chips, .fd-wall { display: flex; flex-wrap: wrap; gap: .375rem; }
+    .fd-options .piu-chip { min-height: 2.25rem; padding: .1875rem .75rem; gap: .5rem; border-color: transparent; background: var(--fill-2); color: var(--mix-ink); font: 600 var(--type-body)/1.1 var(--font-display); letter-spacing: 0; }
+    .fd-options .piu-chip[data-tick]:not(:has(:checked))::before { margin-inline-end: -.5rem; }
+    .fd-options .piu-chip > small { font: 500 var(--type-dense)/1.1 var(--font-display); color: var(--mix-ink-muted); opacity: 1; }
+    .fd-options .piu-chip:is(:has(:checked), [aria-pressed=true]) { border-color: var(--mix-primary); background: var(--on); }
+    .fd-options .piu-chip:is(:has(:checked), [aria-pressed=true]) > small { color: var(--mix-ink); }
+    .fd-options .piu-chip[data-zero]:not(:has(:checked), [aria-pressed=true]), .fd-options .piu-chip[data-zero]:not(:has(:checked), [aria-pressed=true]) > small { border-color: transparent; color: color-mix(in srgb, var(--mix-ink) 52%, transparent); }
+    .fd-options .piu-chip[data-zero]:not(:has(:checked), [aria-pressed=true]) { background: var(--fill-1); }
+    @@media (hover: hover) { .fd-options .piu-chip:hover:not(:has(:checked), [aria-pressed=true]) { background: var(--fill-3); } }
+    .fd-options .piu-chip:active { background: var(--press); }
+    .fd-inline { display: flex; flex-wrap: wrap; gap: .375rem; }
+    .fd-inline > .fd-chips, .fd-inline .piu-choices, .fd-inline .piu-chips { display: contents; }
+    .fd-rest { color: var(--mix-ink-muted) !important; }
+    .fd-wall > .piu-skel { height: 2.25rem; border-radius: var(--round-full); }
+
+    .fd-chips[data-look=beside] .piu-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-top: .5rem; }
+    .fd-chips[data-look=beside] .piu-choices > .label { margin: 0; font-weight: 500; }
+
+    .fd-chips[data-look=tiles] .piu-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .fd-chips[data-look=tiles] .piu-chip { flex-direction: column-reverse; justify-content: center; gap: .375rem !important; min-height: 3.25rem; padding: .25rem !important; border-radius: var(--round-2); font-size: var(--type-dense); text-align: center; }
+    .fd-chips[data-look=tiles] .piu-chip::before, .fd-chips[data-look=cell] .piu-chip::before { display: none; }
+    .fd-chips[data-look=tiles] .piu-chip > small { font: 700 var(--type-lead)/1 var(--font-display); color: inherit; }
+
+    .fd-chips[data-look=cell] .piu-chips { display: block; }
+    .fd-chips[data-look=cell] .piu-chip { display: flex; justify-content: center; min-height: 2.125rem; padding: .1875rem .25rem; border-radius: var(--round-2); font-variant-numeric: tabular-nums; }
+    .fd-chips[data-look=cell] .piu-chip > small { display: none; }
+    .fd-chips[data-look=cell] .piu-chip > .pic { height: auto; margin: 0; }
+    .fd-grid { width: 100%; table-layout: fixed; border-spacing: 0 .25rem; }
+    .fd-grid th { padding: 0; font: 500 var(--type-dense)/1.2 var(--font-display); color: var(--mix-ink-muted); text-align: center; }
+    .fd-grid thead > tr > :first-child, .fd-grid tbody th { width: 42%; text-align: start; }
+    .fd-grid tbody th { font: 600 var(--type-body)/1.2 var(--font-display); color: var(--mix-ink); }
+    .fd-grid tbody td { padding: 0 0 0 .375rem; }
+
+    .fd-part > .piu-field { margin-bottom: .5rem; }
+
+    .fd-folds { margin-top: 1.25rem; }
+    .fd-fold.piu-fold { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+    .fd-fold.piu-fold > summary { align-items: center; gap: .75rem; min-height: 3rem; padding: 0; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+    .fd-fold > summary:hover { background: none; }
+    .fd-fold > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: var(--round-2); }
+    .fd-fold > summary > span:first-child { flex: none; max-width: 100%; }
+    .fd-fold > summary > .on { flex: 1; min-width: 0; text-align: end; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-size: var(--type-body); color: var(--mix-primary); }
+    .fd-fold[open] > summary > .on { visibility: hidden; }
+    .fd-fold.piu-fold > summary > .piu-icon { flex: none; margin: 0; }
+    .fd-fold[open] > summary > .piu-icon { rotate: 180deg; }
+    .fd-fold.piu-fold > .inside { padding: 0 0 1rem; border-top: 0; }
+
+    .fd-era { display: grid; gap: .375rem; padding-block: .375rem; }
+    .fd-era > small { font: 500 var(--type-dense)/1.2 var(--font-display); color: var(--mix-ink-muted); }
+    .fd-era .piu-chip { min-height: 2rem; padding-inline: .625rem; gap: .375rem; }
+    .fd-upto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .375rem 1rem; margin-top: .625rem; }
+    .fd-upto > .fd-says { flex: 1 1 12rem; margin: 0; }
+
+    .fd-pql { display: flex; flex-direction: column; gap: .75rem; height: 100%; padding-top: .5rem; }
+    .fd-pql > .fd-says { margin: 0; }
+    .fd-pql > .pql-ways { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+    .fd-pql > .pql-ways > .piu-btn { flex: 1 1 9rem; }
+    .fd-pql > .piu-filterfield:not([data-laid]) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    .fd-pql > .piu-filterfield:not([data-laid]) > .frame { min-height: 0; display: flex; flex-direction: column; }
+    .fd-pql > .piu-filterfield:not([data-laid]) > .frame > * { flex: none; }
+    .fd-pql > .piu-filterfield:not([data-laid]) > .frame > .f-list { flex: 0 1 auto; min-height: 0; max-height: none !important; }
+    .fd-pql > .piu-filterfield:not([data-laid]) > .frame > .f-fields { position: static; flex: 0 1 auto; min-height: 0; width: auto; height: auto !important; margin-top: .5rem; box-shadow: none; }
+    .fd-pql > .piu-filterfield:not([data-laid]) :is(.f-count, .f-words, .f-own > [data-does=run], .f-group[data-is=ways]) { display: none; }
+
+    .fd-pql > .piu-filterfield[data-in]:not([data-laid]) .f-own { grid-column: auto; padding: .4375rem .4375rem .4375rem 0; }
+
+    .fd-said { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; min-width: 0; font: 600 var(--type-body)/1.2 var(--font-display); }
+    .fd-said button { appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .fd-said button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
+    .fd-said > .piece { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--mix-primary); }
+    .fd-said > .piece > button:first-child { min-height: 2.25rem; }
+    .fd-said .out { display: grid; place-items: center; width: 1.75rem; height: 2.25rem; color: var(--mix-ink-muted); }
+    .fd-said .out > .piu-icon { width: .9375rem; height: .9375rem; }
+    .fd-said > .clear { min-height: 2.25rem; font-weight: 500; color: var(--mix-ink-muted); }
+    .fd-said > .more[data-look=narrow], .fd-said > .piece[data-wide] { display: none; }
+    @@media (hover: hover) { .fd-said > .piece > button:first-child:hover { text-decoration: underline; text-underline-offset: .2em; } .fd-said :is(.out, .clear):hover { color: var(--mix-ink); } }
+    @@media (max-width: 599.98px) {
+        .fd-said > .more[data-look=narrow] { display: inline-flex; }
+        .fd-said > .more[data-look=wide], .fd-said > .piece[data-narrow] { display: none; }
+    }
+
+    @@media (max-width: 699.98px) {
+        dialog.piu-dialog[data-fd] { height: calc(100dvh - 2.5rem); max-height: none; }
+        dialog.piu-dialog[data-fd] > .head { padding-left: 1rem; }
+        dialog.piu-dialog[data-fd] > .head > .piu-seg { margin-right: .5rem; }
+        dialog.piu-dialog[data-fd] > .body { padding-inline: 1rem; }
+        dialog.piu-dialog[data-fd] > .foot { padding-inline: 1rem; }
+        .fd-options .piu-chip { min-height: 2.5rem; }
+    }
+    @@media (max-height: 520px) {
+        dialog.piu-dialog[data-fd][data-side=right] { width: min(27rem, 100%); height: 100dvh; max-height: none; margin: 0 0 0 auto; border-radius: 0; border-width: 0 0 0 1px; }
+        dialog.piu-dialog[data-fd] > .grab { display: none; }
+        dialog.piu-dialog[data-fd] { grid-template-rows: auto minmax(0, 1fr) auto; }
+        dialog.piu-dialog[data-fd] > .head { flex-wrap: nowrap; gap: 1rem; padding-block: .375rem; }
+        dialog.piu-dialog[data-fd] > .head > .titles { flex: none; }
+        dialog.piu-dialog[data-fd] > .head > .piu-seg { order: 0; flex: 1 1 auto; margin: 0; --control: 2.25rem; }
+        dialog.piu-dialog[data-fd] > .foot { padding-block: .5rem; }
+        dialog.piu-dialog[data-fd] > .body:has(> .fd-pql) { overflow: hidden auto; }
+        .fd-pql { height: auto; min-height: 100%; }
+        .fd-pql > .piu-filterfield:not([data-laid]), .fd-pql > .piu-filterfield:not([data-laid]) > .frame > :is(.f-list, .f-fields) { flex: none; }
+        .fd-said > .piece, .fd-said > .piece > button, .fd-said > .clear { min-height: 1.875rem; height: auto; }
+    }
+</style>

@@ -1,0 +1,165 @@
+@{ var beyond = Options.Conditions.Where(condition => condition.SaidIn == null).ToArray(); }
+@if (!Options.IsWhole)
+{
+    <p class="fd-says fd-beyond">@L["The filter isn’t finished."] <button type="button" @onclick="OnPql">@L["Finish it in PQL"]</button></p>
+}
+else if (beyond.Length > 0)
+{
+    var around = L["Also on, and only in PQL: {0}"].Value.Split("{0}");
+    <p class="fd-says fd-beyond">@around[0]<button type="button" @onclick="OnPql">@string.Join(", ", beyond.Select(Words.Of))</button>@around[^1]</p>
+}
+@Part(FilterPart.Level, @<text>
+    <LevelMap Mix="Mix" Folders="_folders" Lit="_lit" LitChanged="lit => OnLevels.InvokeAsync(lit.Select(folder => folder.AsLevel()).ToArray())" />
+    <FilterDrawerChips Choices="Of(FilterKind.OldLevel)" Words="Words" OnPress="OnPress" Label="@Words.Of(FilterKind.OldLevel)" Look="beside" />
+</text>)
+@if (Of(FilterKind.Type) is [{ All: var types }] && (types.Count > 1 || Options.Conditions.Any(condition => condition.SaidIn == FilterPart.Type)))
+{
+    <section class="fd-part" data-field="@FilterPart.Type" data-untitled><FilterDrawerChips Choices="Of(FilterKind.Type)" Words="Words" OnPress="OnPress" Name="@Words.Of(FilterPart.Type)" /></section>
+}
+@if (Of(FilterKind.YourScores).Count > 0)
+{
+    @Part(FilterPart.YourScores, Chips(FilterPart.YourScores, "tiles"))
+}
+@Part(FilterPart.Skills, @<div class="fd-inline">
+    <FilterDrawerChips Choices="@Cut(Of(FilterKind.Skill))" Words="Words" OnPress="OnPress" Name="@Words.Of(FilterPart.Skills)" />
+    @if (Of(FilterKind.Skill).Sum(choices => choices.All.Count) is > MostSkills and var many)
+    {
+        <button type="button" class="piu-chip fd-rest" aria-expanded="@(_hasAllSkills ? "true" : "false")" data-local @onclick="() => _hasAllSkills = !_hasAllSkills">@(_hasAllSkills ? L["Fewer"] : L["All {0}", many])</button>
+    }
+</div>)
+@Part(FilterPart.SongArtist, @<FilterDrawerNames Choices="Of(FilterKind.SongArtist)" Words="Words" Label="@Words.Of(FilterPart.SongArtist)" OnPress="OnPress" Typed="@SongArtist" TypedChanged="SongArtistChanged" />)
+@Part(FilterPart.StepArtist, @<FilterDrawerNames Choices="Of(FilterKind.StepArtist)" Words="Words" Label="@Words.Of(FilterPart.StepArtist)" OnPress="OnPress" Typed="@StepArtist" TypedChanged="StepArtistChanged" />)
+@Part(FilterPart.SongType, Chips(FilterPart.SongType))
+@if (Of(FilterKind.Channel).Any(choices => choices.All.Count > 0))
+{
+    @Part(FilterPart.Channel, Chips(FilterPart.Channel))
+}
+<div class="fd-folds">
+    @if (IsSignedIn)
+    {
+        @Fold(FilterPart.OtherMixes, Elsewhere)
+        @Fold(FilterPart.GradePlateAndLists, InRows([FilterKind.Grade], [FilterKind.Score], [FilterKind.Plate], [FilterKind.SavedIn, FilterKind.CountsIn], [FilterKind.RecordedDays]))
+    }
+    @Fold(FilterPart.HowHard, @<text>
+        @InRows([FilterKind.PassDifficulty], [FilterKind.ScoreDifficulty], [FilterKind.ScoringLevel], [FilterKind.Nps], [FilterKind.NoteCount])
+        @if (Of(FilterKind.Nps).Count > 0 && Of(FilterKind.PassDifficulty).Count + Of(FilterKind.ScoreDifficulty).Count + Of(FilterKind.ScoringLevel).Count == 0)
+        {
+            <p class="fd-says">@L["Nobody has rated the charts of {0}.", Words.TheMix]</p>
+        }
+    </text>)
+    @Fold(FilterPart.SpeedAndLength, InRows([FilterKind.Bpm], [FilterKind.BpmChanges], [FilterKind.Duration]))
+    @Fold(FilterPart.ThroughTheMixes, @<text>
+        @InRows([FilterKind.Debut, FilterKind.Change], [FilterKind.Version])
+        @if (Of(FilterKind.UpToVersion) is [var upTo])
+        {
+            <div class="fd-upto">
+                <p class="fd-says">@L["For a machine that’s behind: everything {0} had by then.", Words.TheMix]</p>
+                <Select T="string" Label="@L["Charts: Up to"]" Inline="true" NoneWords="@L["Any update"]" Value="@(upTo.All.FirstOrDefault(choice => choice.IsOn)?.Pql!)" ValueChanged="update => OnPress.InvokeAsync(new FilterPress(FilterKind.UpToVersion, update))"
+                        Items="@(upTo.All.Select(choice => new Choice<string>(choice.Pql, Words.Of(upTo.Kind, choice)) { Count = choice.Count }).ToArray())" />
+            </div>
+        }
+        @foreach (var mixes in Of(FilterKind.DebutMix, FilterKind.OnMix))
+        {
+            <FilterDrawerMixes @key="mixes.Kind" Choices="mixes" Words="Words" OnPress="OnPress" />
+        }
+    </text>)
+</div>
+
+@code {
+    private const int MostSkills = 9;
+
+    private IReadOnlyList<FolderCount> _folders = [];
+    private IReadOnlySet<Folder> _lit = new HashSet<Folder>();
+    private bool _hasAllSkills;
+
+    [Parameter] [EditorRequired] public FilterAsOptions Options { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FilterDrawerWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public bool IsSignedIn { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlySet<FilterPart> Unfolded { get; set; } = new HashSet<FilterPart>();
+
+    [Parameter] public EventCallback<(FilterPart Part, bool IsOpen)> OnFold { get; set; }
+
+    [Parameter] public EventCallback<FilterPress> OnPress { get; set; }
+
+    [Parameter] public EventCallback<IReadOnlyList<FilterLevel>> OnLevels { get; set; }
+
+    [Parameter] public EventCallback OnPql { get; set; }
+
+    [Parameter] public string SongArtist { get; set; } = "";
+
+    [Parameter] public EventCallback<string> SongArtistChanged { get; set; }
+
+    [Parameter] public string StepArtist { get; set; } = "";
+
+    [Parameter] public EventCallback<string> StepArtistChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _folders = Options.Folders.Select(folder => new FolderCount(folder.Level.FolderOn(Mix), folder.All, folder.Left)).ToArray();
+        _lit = Options.Folders.Where(folder => folder.IsLit).Select(folder => folder.Level.FolderOn(Mix)).ToHashSet();
+    }
+
+    private IReadOnlyList<FilterChoices> Of(params FilterKind[] kinds) => kinds.SelectMany(kind => Options.Choices.Where(choices => choices.Kind == kind)).ToArray();
+
+    private IReadOnlyList<FilterChoices> Cut(IReadOnlyList<FilterChoices> skills) => _hasAllSkills
+        ? skills
+        : skills.Select(choices => choices with { All = choices.All.Take(Math.Max(MostSkills, choices.All.Count(choice => choice.IsOn))).ToArray() }).ToArray();
+
+    private RenderFragment Part(FilterPart part, RenderFragment inside) => @<section class="fd-part" @key="part" data-field="@part"><h3>@Words.Of(part)</h3>@inside</section>;
+
+    private RenderFragment Chips(FilterPart part, string? look = null) => @<FilterDrawerChips Choices="Options.Choices.Where(choices => choices.Part == part).ToArray()" Words="Words" OnPress="OnPress" Name="@Words.Of(part)" Look="@look" />;
+
+    private RenderFragment InRows(params FilterKind[][] rows) => @<text>
+        @foreach (var row in rows)
+        {
+            <FilterDrawerChips @key="row[0]" Choices="Of(row)" Words="Words" OnPress="OnPress" Label="@Words.Of(row[0])" />
+        }
+    </text>;
+
+    private RenderFragment Fold(FilterPart part, RenderFragment inside) => @<details class="piu-fold fd-fold" @key="part" data-field="@part" data-tells="@part" open="@Unfolded.Contains(part)" @onopenchanged="e => OnFold.InvokeAsync((part, e.Open))" @onopenchanged:stopPropagation="true">
+        <summary><span>@Words.Of(part)</span><span class="on">@string.Join(", ", Options.Conditions.Where(condition => condition.SaidIn == part).Select(Words.Of))</span><Icon Name="IconName.Expand" /></summary>
+        <div class="inside">
+            @if (Options.Choices.Any(choices => choices.Part == part))
+            {
+                @inside
+            }
+            else
+            {
+                <div class="fd-wall" aria-busy="true">@foreach (var width in GreyWidths) {<span class="piu-skel" style="width:@width"></span>}</div>
+            }
+        </div>
+    </details>;
+
+    private static readonly string[] GreyWidths = ["6rem", "8rem", "5rem", "7rem", "6rem"];
+
+    private RenderFragment Elsewhere => @<text>
+        @{ var rows = Of(FilterKind.PassedOn).SelectMany(choices => choices.All).Chunk(2).ToArray(); }
+        @if (rows.Length == 1)
+        {
+            <p class="fd-says">@L["You have no scores on another mix."]</p>
+        }
+        else
+        {
+            <table class="fd-grid">
+                <thead><tr><td></td><th scope="col">@L["Passed"]</th><th scope="col">@L["Charts: Not passed"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr @key="row[0].Pql">
+                            <th scope="row">@(((PqlAsks)row[0].Means).Values[0].First?.Text ?? L["Any mix"])</th>
+                            @foreach (var choice in row)
+                            {
+                                <td @key="choice.Pql"><FilterDrawerChips Choices="[new FilterChoices(FilterPart.OtherMixes, FilterKind.PassedOn, [choice])]" Words="Words" OnPress="OnPress" Name="@Words.Of(FilterKind.PassedOn, choice)" Look="cell" /></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </text>;
+}

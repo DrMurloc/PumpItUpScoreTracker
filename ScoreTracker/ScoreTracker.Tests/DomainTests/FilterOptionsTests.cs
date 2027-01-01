@@ -58,7 +58,7 @@ public sealed class FilterOptionsTests
         "everLevel = S16 and (songType = 'Remix'", "level = S20 and mkae = 5", "mkae = 5"
     ];
 
-    private static readonly Lazy<(FilterOptions Was, FilterKind Kind, FilterChoice Choice, FilterOptions Now)[]> EveryPress = new(() =>
+    private static readonly Lazy<(FilterAsOptions Was, FilterKind Kind, FilterChoice Choice, FilterAsOptions Now)[]> EveryPress = new(() =>
         SomeFilters.Select(filter => Phoenix2.Options(filter)).SelectMany(was => was.Choices.SelectMany(choices =>
             choices.All.Select(choice => (was, choices.Kind, choice, Phoenix2.Options(was.Filter, how: asked => asked with { Press = new FilterPress(choices.Kind, choice.Pql), Open = [] }))))).ToArray());
 
@@ -300,29 +300,29 @@ public sealed class FilterOptionsTests
         Assert.Equal(filter, Press(filter, FilterKind.SongType, "songType = 'Remix'").Filter);
     }
 
-    private static FilterOptions Press(string filter, FilterKind kind, string? choice)
+    private static FilterAsOptions Press(string filter, FilterKind kind, string? choice)
     {
         return Phoenix2.Options(filter, how: asked => asked with { Press = new FilterPress(kind, choice) });
     }
 
-    private static FilterChoice ChoiceIn(FilterOptions options, FilterKind kind, string pql)
+    private static FilterChoice ChoiceIn(FilterAsOptions options, FilterKind kind, string pql)
     {
         return options.Choices.Where(choices => choices.Kind == kind).SelectMany(choices => choices.All).Single(choice => choice.Pql == pql);
     }
 
-    private static IReadOnlyList<(string Words, int Count, bool IsOn)> Of(FilterOptions options, FilterKind kind)
+    private static IReadOnlyList<(string Words, int Count, bool IsOn)> Of(FilterAsOptions options, FilterKind kind)
     {
         return options.Choices.Where(choices => choices.Kind == kind).SelectMany(choices => choices.All)
             .Select(choice => (((PqlAsks)choice.Means).Values[0].First!.Text, choice.Count, choice.IsOn)).ToArray();
     }
 
-    private static (int All, int Left) LeftOf(FilterOptions options, ChartTypeCategory side, int level)
+    private static (int All, int Left) LeftOf(FilterAsOptions options, ChartTypeCategory side, int level)
     {
         var folder = options.Folders.Single(folder => folder.Level == new FilterLevel(side, level));
         return (folder.All, folder.Left);
     }
 
-    private static IEnumerable<string> Lit(FilterOptions options)
+    private static IEnumerable<string> Lit(FilterAsOptions options)
     {
         return options.Folders.Where(folder => folder.IsLit).Select(folder => $"{folder.Level.Side.GetShortHand()}{folder.Level.Number}");
     }

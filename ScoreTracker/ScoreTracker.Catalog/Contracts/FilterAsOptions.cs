@@ -54,7 +54,7 @@ public enum FilterKind
 public sealed record FilterPress(FilterKind Kind, string? Choice);
 
 [ExcludeFromCodeCoverage]
-public sealed record FilterOptions(string Filter, int Count, IReadOnlyList<FilterFolder> Folders,
+public sealed record FilterAsOptions(string Filter, int Count, IReadOnlyList<FilterFolder> Folders,
     IReadOnlyList<FilterChoices> Choices, IReadOnlyList<PqlHelpCondition> Conditions)
 {
     public bool IsWhole { get; init; } = true;

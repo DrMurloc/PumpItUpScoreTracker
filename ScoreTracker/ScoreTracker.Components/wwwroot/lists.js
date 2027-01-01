@@ -110,11 +110,19 @@
   PIU.afterADrop(() => { const gone = all(`${CHIP}[hidden]`); setTimeout(() => goBack(gone.filter(chip => chip.isConnected)), SOON); });
   addEventListener('pageshow', e => { if (!e.persisted) return; goBack(all(`${CHIP}[hidden]`)); all(`${BAR} > .sorts`).forEach(sorts => { if (sorts.dataset.on) paint(sorts, sorts.dataset.on); }); });
 
+  const WHILE_IT_FILLS = 1000, staysInView = field => {
+    const grows = new ResizeObserver(() => field.scrollIntoView({ block: 'start' })), stop = () => grows.disconnect(); grows.observe(field); setTimeout(stop, WHILE_IT_FILLS);
+    for (const type of ['pointerdown', 'wheel', 'keydown']) addEventListener(type, stop, { capture: true, once: true, passive: true });
+  };
+  const bring = (panel, { fieldOf, fieldAt: block = 'nearest' }) => {
+    const field = panel.querySelector(`[data-field="${CSS.escape(fieldOf)}"]`), more = field?.closest('details'); if (!field) return false; if (more) more.open = true;
+    field.scrollIntoView({ block }); if (more && block === 'start') staysInView(field); field.removeAttribute('data-lit'); void field.offsetWidth; field.dataset.lit = ''; (field.querySelector('input:checked') ?? field.querySelector('input, select, button'))?.focus({ preventScroll: true }); return true;
+  };
   document.addEventListener('click', e => {
     const by = e.target.closest?.('[data-field-of]'), panel = by && document.getElementById(by.getAttribute('commandfor')); if (!panel) return;
     requestAnimationFrame(() => {
-      const field = panel.querySelector(`[data-field="${CSS.escape(by.dataset.fieldOf)}"]`), more = field?.closest('details'); if (!field) return; if (more) more.open = true;
-      field.scrollIntoView({ block: 'nearest' }); field.removeAttribute('data-lit'); void field.offsetWidth; field.dataset.lit = ''; (field.querySelector('input:checked') ?? field.querySelector('input, select, button'))?.focus({ preventScroll: true });
+      if (bring(panel, by.dataset) || !panel.open) return;
+      const waits = new MutationObserver(() => { if (!panel.open || bring(panel, by.dataset)) waits.disconnect(); }); waits.observe(panel, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
     });
   });
   document.addEventListener('close', e => { if (e.target.matches?.(PANEL) && (isLost() || e.target.contains(document.activeElement))) openersOf(e.target.id).find(button => button.checkVisibility())?.focus({ preventScroll: true }); }, true);

@@ -43,7 +43,7 @@ internal sealed class PqlOptions
 
     private PqlMixes Mixes => _context.Mixes;
 
-    public static FilterOptions Answer(PqlContext context, GetFilterOptionsQuery question)
+    public static FilterAsOptions Answer(PqlContext context, GetFilterOptionsQuery question)
     {
         var filter = question switch
         {
@@ -52,7 +52,7 @@ internal sealed class PqlOptions
             _ => question.Filter
         };
         var (options, isWhole) = (new PqlOptions(context, filter, question with { Press = null }), context.Read(filter).IsFine);
-        return new FilterOptions(filter, isWhole || options._parts.Count > 0 ? options.AllBut([]).Count : 0, options.Folders,
+        return new FilterAsOptions(filter, isWhole || options._parts.Count > 0 ? options.AllBut([]).Count : 0, options.Folders,
             options.Choices(question.Open), options.Conditions(context.All)) { IsWhole = isWhole };
     }
 
@@ -133,7 +133,7 @@ internal sealed class PqlOptions
         return
         [
             OldLevels(), Several(FilterPart.Type, FilterKind.Type, PqlFields.Type, PqlFields.Type.Values!.All),
-            Several(FilterPart.Skills, FilterKind.Skill, PqlFields.Skill, _context.Words.ValuesOf(PqlFields.Skill)!.All),
+            Several(FilterPart.Skills, FilterKind.Skill, PqlFields.Skill, Mixes.Listed(PqlFields.Skill)),
             People(FilterPart.SongArtist, FilterKind.SongArtist, PqlFields.Artist, _question?.SongArtist),
             People(FilterPart.StepArtist, FilterKind.StepArtist, PqlFields.StepArtist, _question?.StepArtist),
             Several(FilterPart.SongType, FilterKind.SongType, PqlFields.SongType, PqlFields.SongType.Values!.All),
