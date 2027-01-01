@@ -56,6 +56,8 @@ public abstract class WeekTest(StorybookFixture storybook) : IClassFixture<Story
 
     protected Task TheReelRestsAsync() => Page.WaitForFunctionAsync(TheReelStandsStill);
 
+    protected Task ThePageIsLoadedAsync() => Page.WaitForFunctionAsync("() => document.readyState === 'complete'");
+
     protected Task BackAsync() => Page.EvaluateAsync("history.back()");
 
     protected Task ExpectOpenAsync(string chart) => Expect(Now).ToHaveAttributeAsync("data-key", chart);
