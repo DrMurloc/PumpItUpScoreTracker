@@ -1,0 +1,6 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "tool", "type": "string"}, {"name": "rows_", "type": "long"}, {"name": "bad", "type": "long"}, {"name": "p95", "type": "long"}],"rows":[
+["00000001-aaaa-4aaa-8aaa-000000000000", 60, 0, 776],
+["00000001-aaaa-4aaa-8aaa-000000000000", 127, 1, 687],
+["00000001-aaaa-4aaa-8aaa-000000000000", 260, 2, 834],
+["00000002-aaaa-4aaa-8aaa-000000000000", 1, 0, 199]
+]}]}
