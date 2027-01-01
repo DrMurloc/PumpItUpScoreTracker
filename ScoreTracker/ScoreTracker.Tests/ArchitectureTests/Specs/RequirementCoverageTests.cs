@@ -36,6 +36,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/operations/admin-home.md",
         "docs/specs/operations/run-log.md",
         "docs/specs/operations/site-health.md",
+        "docs/specs/operations/transient-issues.md",
         "docs/specs/player-progress/pumbility-calculator.md",
         "docs/specs/player-progress/ratings.md",
         "docs/specs/player-progress/session-story.md",

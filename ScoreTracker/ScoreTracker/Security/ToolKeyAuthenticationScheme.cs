@@ -8,6 +8,7 @@ using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Web.Accessors;
+using ScoreTracker.Web.Middleware;
 
 namespace ScoreTracker.Web.Security;
 
@@ -67,6 +68,12 @@ public sealed class ToolKeyAuthenticationScheme : AuthenticationHandler<Authenti
         if (user == null) return AuthenticateResult.Fail("No user has that personal token");
 
         return AuthenticateResult.Success(new AuthenticationTicket(PersonalIdentity(user), SchemeName));
+    }
+
+    protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
+    {
+        WhyRefused.Say(Context, (await HandleAuthenticateOnceSafeAsync()).Failure?.Message);
+        await base.HandleChallengeAsync(properties);
     }
 
     public static ClaimsPrincipal PersonalIdentity(User user)

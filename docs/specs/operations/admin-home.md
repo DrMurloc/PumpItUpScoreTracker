@@ -18,7 +18,8 @@ changes is stated by its own feature; how a run ended comes from the run log (se
 ### Requirement: ADMIN-001 The first line says whether anything is broken
 `/Admin` MUST open with one sentence, as the first row of the table that fits says, over the day and the time. Under it
 MUST stand, one line each, every other thing that is broken and every press that is running or ended since the
-maintainer last hid it, each with "See it", which leads to its place.
+maintainer last hid it, each with "See it", which leads to its place. When nothing is broken and some transient issues are
+new or more than usual, it MUST say how many, leading to them (see ISSUES-003).
 
 | What the site knows | The sentence | Beside it |
 |---|---|---|
@@ -153,6 +154,7 @@ show what it hangs on and what stops with it (see ADMIN-006), and the pages behi
 | One last press, then it's gone | ADMIN-013's buttons |
 | By hand | its buttons (see ADMIN-010), the ones something waits for first |
 | By itself | its jobs (see ADMIN-017), a broken one first |
+| Transient issues | the ones that belong to it (see ISSUES-001) |
 
 #### Scenario: a part with nothing to press
 - **GIVEN** nothing in Discord is broken
@@ -326,8 +328,8 @@ and since when, and the searches of the last 30 days (see SEARCH-028).
 - **AND** it says "Runs are written down since 10 January"
 
 ### Requirement: ADMIN-020 A box finds any button or job
-`/Admin` MUST have a box, "Find a button or a job", that finds buttons, jobs, admin pages, tools, features and the
-servers of others by every typed word, in the name, in the name a button had before, in what it does, in when it's
+`/Admin` MUST have a box, "Find a button or a job", that finds buttons, jobs, admin pages, tools, features, transient
+issues (see ISSUES-002) and the servers of others by every typed word, in the name, in the name a button had before, in what it does, in when it's
 needed and in its part, whatever the letter case. What has the words in its name MUST come first, then in its old name,
 then anywhere, seven at most with how many more there are, each with its part and leading there. While it's in use, the
 map MUST show how many of the finds each part has and dim the others (see STATLIB-003). Enter MUST open the first.

@@ -8,7 +8,7 @@ prefix: HEALTH
 The site's host keeps telemetry: how long pages take, which calls to other servers fail, which errors there were. The
 admin pages read it, put it beside what the site writes down itself (see RUNLOG-001), and say what is wrong by its cause
 and not by everything it breaks. This spec holds when the telemetry is read, what counts as trouble and how it is shown.
-How the host gathers telemetry is
+Small things that are probably nothing have a spec beside this one (see ISSUES-001). How the host gathers telemetry is
 not described here.
 
 ## Requirements
@@ -135,7 +135,8 @@ session that wasn't taken (see PGSESS-009).
 
 ### Requirement: HEALTH-010 The API, call by call
 `/Admin/Tools` MUST show the nine calls the API got most in seven days, each with its share of all calls, the share that
-failed, its usual time and its slowest 1 in 20, the slowest over three seconds in yellow.
+failed, its usual time and its slowest 1 in 20, the slowest over three seconds in yellow. A call that failed every single
+time is left to the transient issues (see ISSUES-005).
 
 #### Scenario: a slow call
 - **GIVEN** 1 in 20 calls to `GET api/v2/charts` took over four seconds this week

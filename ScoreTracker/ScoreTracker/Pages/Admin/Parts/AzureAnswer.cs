@@ -10,5 +10,7 @@ public sealed record AzureAnswer(bool HasCome, TelemetryRecord? Telemetry)
 
     public bool IsSilent => HasCome && Telemetry == null;
 
+    public bool IsSilentOnErrors => HasCome && Telemetry?.Logged == null;
+
     public AzureAnswer At(DateTimeOffset now) => Telemetry?.HoldsTheLastHour(now) == false ? Nothing : this;
 }

@@ -1,0 +1,68 @@
+<DayLine @ref="_line" Title="@Issue.Title()" Note="@Issue.Note(Now)" TagWords="@Issue.Tag()" Days="Issue.Days" Open="IsMarked" data-issue="@Issue.Key">
+    @if (Issue.What(Tools) is { } what)
+    {
+        <p>@what</p>
+    }
+    @if (Issue.Errors is [var only])
+    {
+        @Raw(only)
+    }
+    else if (Issue.Errors.Count > 0)
+    {
+        <div>
+            @foreach (var error in Issue.Errors.Take(MostShown))
+            {
+                <Fold Title="@error.Text.InShort()" Note="@(error.Places.Count == 0 ? error.Kind : $"{error.Kind} · {error.InPlaces()}")">@Raw(error)</Fold>
+            }
+        </div>
+    }
+    @if (Issue.Crashes.Count > 0)
+    {
+        <div>
+            @foreach (var run in Issue.Crashes.Take(MostShown))
+            {
+                <Fold @key="run.Id" Title="@($"{AdminParts.WhereItRuns(run.Name)?.Name ?? run.Name.Split('.')[^1]}, {Eastern.When(run.EndedAt!.Value, Now)}")" Note="@Reasons(run).Words.InShort()">
+                    @foreach (var error in run.Errors.Where(error => !error.WentOn))
+                    {
+                        <RawError Error="error" />
+                    }
+                </Fold>
+            }
+        </div>
+    }
+    @if (Math.Max(Issue.Errors.Count, Issue.Crashes.Count) - MostShown is var more and > 0)
+    {
+        <p class="ad-text">And @more more like these.</p>
+    }
+    <div><Button Size="LibrarySize.Small" Kind="Kind.Quiet" Icon="IconName.Visible" OnClick="() => OnKnown.InvokeAsync(Issue)">I know</Button></div>
+</DayLine>
+
+@code {
+    private const int MostShown = 6;
+    private const int MostPlaces = 12;
+
+    private DayLine _line = null!;
+    private bool _wasMarked;
+
+    [Parameter] [EditorRequired] public TransientIssue Issue { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<ToolHealthRecord> Tools { get; set; } = [];
+
+    [Parameter] [EditorRequired] public Func<RunRecord, CrashReason> Reasons { get; set; } = null!;
+
+    [Parameter] public bool IsMarked { get; set; }
+
+    [Parameter] public EventCallback<TransientIssue> OnKnown { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsMarked || _wasMarked) return;
+        _wasMarked = true;
+        await _line.FocusAsync();
+    }
+
+    private static RenderFragment Raw(AlikeErrorsRecord error) =>
+        @<CodeBlock Label="@error.Kind" Lines="8" Text="@($"{string.Join('\n', error.Places.Take(MostPlaces).Select(place => $"at {place}").Prepend(error.Kind))}\n\n{error.Text}")" />;
+}

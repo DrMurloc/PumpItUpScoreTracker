@@ -58,12 +58,13 @@ internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> f
         await database.Set<SiteStartEntity>().Where(s => s.At < moment).ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<LastRunRecord>> GetLast(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<LastRunRecord>> GetLast(DateTimeOffset? crashesSince, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var runs = database.Set<RunEntity>().AsNoTracking();
         var broken = runs.Where(r => r.Outcome == Crashed || r.Outcome == CutShort);
         var last = await runs.Where(r => r.EndedAt == null || !runs.Any(other => other.Name == r.Name && other.EndedAt > r.EndedAt) ||
+                                         ((r.Outcome == Crashed || r.Outcome == CutShort) && r.EndedAt >= crashesSince) ||
                                          (r.Kind == Press && r.Outcome == Finished && r.HiddenAt == null &&
                                           !runs.Any(other => other.Name == r.Name && other.Kind == Press && other.EndedAt > r.EndedAt)))
             .Select(r => new

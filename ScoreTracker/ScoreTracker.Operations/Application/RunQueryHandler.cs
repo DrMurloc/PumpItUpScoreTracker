@@ -11,7 +11,7 @@ internal sealed class RunQueryHandler(IRunRepository runs) : IRequestHandler<Get
     IRequestHandler<GetRunDaysQuery, RunDaysRecord>,
     IRequestHandler<GetCrashesQuery, IReadOnlyList<RunRecord>>
 {
-    public Task<IReadOnlyList<LastRunRecord>> Handle(GetLastRunsQuery request, CancellationToken cancellationToken) => runs.GetLast(cancellationToken);
+    public Task<IReadOnlyList<LastRunRecord>> Handle(GetLastRunsQuery request, CancellationToken cancellationToken) => runs.GetLast(request.CrashesSince, cancellationToken);
 
     public Task<IReadOnlyList<RunRecord>> Handle(GetRunsQuery request, CancellationToken cancellationToken) =>
         runs.GetRuns(request.Name, request.Count, cancellationToken);

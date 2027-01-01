@@ -1,0 +1,11 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "k", "type": "string"}, {"name": "country", "type": "string"}, {"name": "kept", "type": "long"}],"rows":[
+["doors", "Norway", 17],
+["doors", "Iceland", 9],
+["doors", "Chile", 4],
+["oldfile", "Iceland", 35],
+["oldfile", "Norway", 3],
+["steps", "Chile", 11],
+["POST Example/Record", "Norway", 70],
+["mixset", "Iceland", 35],
+["mixset", "Chile", 3]
+]}]}

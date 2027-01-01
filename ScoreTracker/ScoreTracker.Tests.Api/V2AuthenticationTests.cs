@@ -14,6 +14,7 @@ using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Middleware;
 using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
@@ -48,7 +49,9 @@ public sealed class V2AuthenticationTests
         return mediator;
     }
 
-    private static async Task<AuthenticateResult> Authenticate(string? header)
+    private static async Task<AuthenticateResult> Authenticate(string? header) => await (await Handler(header)).Handler.AuthenticateAsync();
+
+    private static async Task<(ToolKeyAuthenticationScheme Handler, HttpContext Context)> Handler(string? header)
     {
         var services = new ServiceCollection();
         services.AddSingleton(Mediator().Object);
@@ -68,7 +71,19 @@ public sealed class V2AuthenticationTests
             new AuthenticationScheme(ToolKeyAuthenticationScheme.SchemeName, null,
                 typeof(ToolKeyAuthenticationScheme)), context);
 
-        return await handler.AuthenticateAsync();
+        return (handler, context);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-006")]
+    public async Task AKeyThatIsTurnedAwayLeavesItsReasonForTheLogAndNotItself()
+    {
+        var (handler, context) = await Handler("Bearer piu_scores_live_nobodys");
+
+        await handler.ChallengeAsync(null);
+
+        Assert.Equal(401, context.Response.StatusCode);
+        Assert.Equal("API key is not valid", WhyRefused.Of(context, 401));
     }
 
     private static string Basic(string user, string password)
