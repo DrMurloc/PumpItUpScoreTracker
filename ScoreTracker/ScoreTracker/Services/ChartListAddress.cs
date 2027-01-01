@@ -17,6 +17,8 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public IReadOnlyList<MixEnum>? Mixes { get; init; }
 
+    public IReadOnlyList<MixEnum>? FilterIsFrom { get; init; }
+
     public bool You { get; init; }
 
     public Listed Of { get; init; }
@@ -34,7 +36,8 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public IReadOnlyDictionary<string, string?> Keys => new Dictionary<string, string?>
     {
-        ["Mixes"] = ChartListMixes.Write(Mixes), ["Text"] = Text, ["Filter"] = Filter, ["You"] = You ? "1" : null,
+        ["Mixes"] = ChartListMixes.Write(Mixes), ["Text"] = Text, ["Filter"] = Filter,
+        ["FilterFrom"] = string.IsNullOrWhiteSpace(Filter) ? null : ChartListMixes.Write(FilterIsFrom), ["You"] = You ? "1" : null,
         ["Sort"] = IsSortedAsUsual ? null : Of == Listed.Songs ? SongListSorts.Write(SongSortInUse, IsTurnedRound) : ChartListSorts.Write(SortInUse, IsTurnedRound),
         ["Page"] = Page > 1 ? $"{Page}" : null
     };
@@ -92,7 +95,7 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public ChartListAddress On(Listed list)
     {
-        return list == Of ? this with { Page = 1, IsOlder = false } : Empty with { Of = list, Text = Text, Filter = Filter, Mixes = Mixes, You = You };
+        return list == Of ? this with { Page = 1, IsOlder = false } : Empty with { Of = list, Text = Text, Filter = Filter, FilterIsFrom = FilterIsFrom, Mixes = Mixes, You = You };
     }
 
     private ChartListAddress WithoutTheUsualSort()
@@ -120,20 +123,26 @@ public sealed class ChartListAddressReader(IMediator mediator, IDateTimeOffsetAc
         var (sort, isTurnedRound) = ChartListSorts.Read(keys.Text("Sort") ?? "");
         if (!isTurnedRound && (older.Any || sort == null))
             (sort, isTurnedRound) = ChartListSorts.ReadOlder(keys.Pick<ChartSearchSort>("Sort") ?? sort, keys.Text("Dir"));
+        var filterIsFrom = WrittenFor(keys);
         return new ChartListAddress(keys.Text("Text", "Song", "SongName"),
             keys.Text("Filter") ?? await older.ToFilter(mediator, mix, DateOnly.FromDateTime(clock.Now.UtcDateTime), cancellationToken),
-            sort, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), older.Any)
+            sort, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), older.Any || filterIsFrom != null)
         {
-            Mixes = mixes, You = mixes != null && keys.Text("You") == "1"
+            Mixes = mixes, You = mixes != null && keys.Text("You") == "1", FilterIsFrom = filterIsFrom
         };
     }
 
     private static ChartListAddress SongsIn(ChartListKeys keys)
     {
         var (mixes, (sort, isTurnedRound)) = (ChartListMixes.Read(keys.Text("Mixes")), SongListSorts.Read(keys.Text("Sort") ?? ""));
-        return new ChartListAddress(keys.Text("Text"), keys.Text("Filter"), null, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), false)
+        return new ChartListAddress(keys.Text("Text"), keys.Text("Filter"), null, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), WrittenFor(keys) != null)
         {
-            Of = Listed.Songs, SongSort = sort, Mixes = mixes, You = mixes != null && keys.Text("You") == "1"
+            Of = Listed.Songs, SongSort = sort, Mixes = mixes, You = mixes != null && keys.Text("You") == "1", FilterIsFrom = WrittenFor(keys)
         };
+    }
+
+    private static IReadOnlyList<MixEnum>? WrittenFor(ChartListKeys keys)
+    {
+        return keys.Text("Filter") == null ? null : ChartListMixes.Read(keys.Text("FilterFrom"));
     }
 }

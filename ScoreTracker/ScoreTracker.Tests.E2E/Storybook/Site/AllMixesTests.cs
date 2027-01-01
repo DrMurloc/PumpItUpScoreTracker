@@ -121,9 +121,11 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "CHLIST-009")]
     [Trait("Verifies", "CHLIST-019")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task WhatSomebodyPicksOnTheBarBeforeItsLiveIsLookedAtOnceItIs(Engine engine)
+    [InlineData(Engine.Chrome, "a mix", "?Mixes=xx")]
+    [InlineData(Engine.Chrome, "You, a mix", "?Mixes=xx&You=1")]
+    [InlineData(Engine.Chrome, "a mix, You", "?Mixes=xx&You=1")]
+    [InlineData(Engine.Safari, "a mix", "?Mixes=xx")]
+    public async Task WhatSomebodyPicksOnTheBarBeforeItsLiveIsLookedAtOnceItIs(Engine engine, string picks, string address)
     {
         await OpenAsync("ChartList?Mixes=All", engine, phone: true, async page =>
         {
@@ -136,12 +138,16 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         });
         await Page.WaitForFunctionAsync("() => document.querySelector('[data-cl-first] .piu-mixbar .in').style.getPropertyValue('--fits')");
         var (x, y) = await AtAsync("XX");
-        await Page.Touchscreen.TapAsync(x, y);
+        foreach (var pick in picks.Split(", "))
+        {
+            if (pick == "You") await Page.Locator("[data-cl-first] .you").ClickAsync();
+            else await Page.Touchscreen.TapAsync(x, y);
+        }
 
         _connects.SetResult();
 
         await UntilItIsLiveAsync();
-        await AddressIsAsync("?Mixes=xx");
+        await AddressIsAsync(address);
         await BackAsync();
         await AddressIsAsync("?Mixes=All");
         await ExpectOneBackToLeaveAsync();
@@ -208,5 +214,32 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
               return [...live.querySelectorAll('.piu-chartrow')].filter(row => { const boxes = parts.map(part => row.querySelector(part)).filter(Boolean).map(box);
                 return boxes.some((a, at) => boxes.slice(at + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); }).map(row => row.textContent); }
             """));
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-019")]
+    [InlineData(Engine.Chrome, true, "xx")]
+    [InlineData(Engine.Safari, true, "xx")]
+    [InlineData(Engine.Chrome, false, "prime-2")]
+    public async Task AThumbThatLosesTheConnectionLeavesTheBarAndTheListWhereTheAddressIs(Engine engine, bool letsGoMeanwhile, string mix)
+    {
+        await OpenListAsync(engine, "?Mixes=xx", phone: true);
+        await using var hand = await Hand.OfAsync(Page, engine, phone: true);
+        var (x, y) = await AtAsync("XX");
+        await hand.DownAsync(x, y);
+        await SlideAsync(hand, "XX", "Prime2");
+        await ListsAsManyAsTheBarSaysOfAsync("Prime2");
+
+        Line.Cut();
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(1, Patiently);
+        if (letsGoMeanwhile) await hand.UpAsync();
+        Line.Restore();
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(0, Patiently);
+        if (!letsGoMeanwhile) await hand.UpAsync();
+
+        await AddressIsAsync($"?Mixes={mix}");
+        await ListsAsManyAsTheBarSaysOfAsync(mix == "xx" ? "XX" : "Prime2");
+        await Expect(Live.Locator(".stop[data-on]")).ToHaveAttributeAsync("data-stop", mix == "xx" ? "XX" : "Prime2");
     }
 }

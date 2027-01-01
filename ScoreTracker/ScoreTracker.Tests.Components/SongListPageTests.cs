@@ -192,6 +192,24 @@ public sealed class SongListPageTests : ComponentTestBase
         Assert.Equal(Listed.Songs, page.FindComponent<FilterDrawer>().Instance.Of);
     }
 
+    [Fact]
+    [Trait("Verifies", "CHLIST-019")]
+    [Trait("Verifies", "CHLIST-022")]
+    public async Task WhereAQuickFilterCantGoAlongItsBarIsCountedAnewAndUntilTheListIsThereTheAddressSaysWhereTheFilterIsFrom()
+    {
+        _answers = asked => asked.FilterIsFrom == null ? TwoSongs(asked) : TwoSongs(asked) with { Filter = "", WrittenFilter = "", HasOtherQuickFiltersOn = true };
+        var page = Live("?Mixes=prime-2&Filter=version = '2.05.0'");
+        Assert.Single(_counted);
+
+        await page.InvokeAsync(() => page.FindComponent<ChartListView>().Instance.OnSlide.InvokeAsync(new MixLook([FirstDanceFloor], false, default)));
+
+        Assert.Equal("/Songs?Mixes=the-1st-dance-floor", Decoded(page.Find("[data-cl-live]").GetAttribute("data-address")));
+        Assert.Equal((2, "", FirstDanceFloor), (_counted.Count, _counted[^1].Filter, _counted[^1].Mixes.Single()));
+
+        First("?Mixes=All&Filter=passed = false&FilterFrom=phoenix-2");
+        Assert.Equal(("passed = false", Phoenix2), (_asked[^1].Filter, _asked[^1].FilterIsFrom?.Single()));
+    }
+
     [Theory]
     [Trait("Verifies", "CHLIST-010")]
     [Trait("Verifies", "SONGPAGE-001")]

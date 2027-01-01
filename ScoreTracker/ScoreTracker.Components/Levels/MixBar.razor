@@ -184,21 +184,22 @@
     {
         _heard = look.Number;
         var names = look.To.Split(' ');
-        if (Passed != null && names.Contains(YouToo) != IsYou)
+        var you = Passed != null && names.Contains(YouToo) != IsYou ? _you.TellAsync(!IsYou, YouChanged) : null;
+        var mixes = All.Where(mix => names.Contains(mix.ToString())).ToArray();
+        var isWhereItWas = mixes.SequenceEqual(_looked.Select(at => All[at]));
+        if (mixes.Length == 0 || you != null && isWhereItWas)
         {
-            await _you.TellAsync(!IsYou, YouChanged);
+            await (you ?? Task.CompletedTask);
             return;
         }
 
-        var mixes = All.Where(mix => names.Contains(mix.ToString())).ToArray();
-        if (mixes.Length == 0) return;
-        if (!mixes.SequenceEqual(_looked.Select(at => All[at]))) AskAnew();
+        if (!isWhereItWas) AskAnew();
         _echoes.Tell(CodesOf(mixes));
         var answer = _look.TellAsync(new MixLook(mixes, look.IsResting, _question.Token), OnLook);
         Lay();
         try
         {
-            await answer;
+            await Task.WhenAll(you ?? Task.CompletedTask, answer);
         }
         finally
         {

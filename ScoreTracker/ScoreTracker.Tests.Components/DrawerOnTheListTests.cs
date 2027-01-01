@@ -432,4 +432,38 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
 
         Assert.Equal(("2 step", "/Charts?Mixes=All&Filter=songType = 'Remix'"), (Written(page), AddressOf(page)));
     });
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [Trait("Verifies", "CHLIST-022")]
+    [InlineData("Options", true)]
+    [InlineData("Options", false)]
+    [InlineData("PQL", false)]
+    public Task WhatTheDrawerAnswersOnceAllMixesArePressedIsStillSaidOfTheMixItWasPressedOn(string side, bool listFirst) => Within(async () =>
+    {
+        var page = Open("?Filter=passed = false");
+        await TurnAsync(page, isOpen: true);
+        if (side == "PQL") await page.FindAll("#filters .head .piu-seg input")[1].ChangeAsync(new ChangeEventArgs { Value = side });
+        var help = new TaskCompletionSource();
+        Mediator.Setup(m => m.Send(It.IsAny<GetPqlHelpQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<PqlHelp> asked, CancellationToken _) =>
+        {
+            await help.Task;
+            return _charts.Help("", how: _ => (GetPqlHelpQuery)asked);
+        });
+        (_holdsOffers, _holdsLists) = (true, true);
+
+        var pressed = side == "PQL"
+            ? page.Find(".fd-pql .piu-filterfield").TriggerEventAsync("onfilterasked", new FilterAskedEventArgs { Put = 1, Number = 1, Text = "passed = false and skill = 'Twists'", Caret = 35 })
+            : PressAsync(page, "Twists");
+        var shut = TurnAsync(page, isOpen: false);
+        await page.InvokeAsync(() => { _ = page.FindComponent<ChartListView>().Instance.OnLook.InvokeAsync(ChartListMixes.All); });
+        if (listFirst) await LetGoAsync(page, _heldLists);
+        await LetGoAsync(page, _heldOffers);
+        await page.InvokeAsync(help.SetResult);
+        await LetGoAsync(page, _heldLists);
+        await Task.WhenAll(pressed, shut);
+
+        page.WaitForAssertion(() => Assert.Equal(("passed = false and skill = 'Twists'", 33, MixEnum.Phoenix2), (_listed[^1].Filter, _listed[^1].Mixes.Count, _listed[^1].FilterIsFrom?.Single())), LongerThanItEverTakes);
+        page.WaitForAssertion(() => Assert.Equal("2 step", Written(page)), LongerThanItEverTakes);
+    });
 }
