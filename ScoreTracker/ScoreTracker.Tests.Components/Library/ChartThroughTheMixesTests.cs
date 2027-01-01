@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -91,6 +92,43 @@ public sealed class ChartThroughTheMixesTests : ComponentTestBase
         Assert.Empty(WithButtons(true).FindAll(".more"));
         Assert.Equal(["record", "piu-iconbtn piu-todo"], WithButtons(false).FindAll(".foot > *").Select(part => part.ClassName));
         Assert.Single(WithButtons(false).FindAll(".more > .skills"));
+    }
+
+    [Fact]
+    public void WithItsCreditsACardsNoteIsBesideTheScoreAndARowSaysItBeforeTheNames()
+    {
+        var item = Made("Novasonic", "ANDAMIRO", "136") with { ShowCredits = true, Note = "NPS 7.3", Skills = [new("Runs", SkillKind.StaminaAndRuns)] };
+
+        Assert.Equal("NPS 7.3", Card(item).Find(".line > .note").TextContent);
+        Assert.Equal(["start skills"], Card(item).FindAll(".foot > *").Select(part => part.ClassName));
+        Assert.Equal("NPS 7.3 · Novasonic · ANDAMIRO", Row(item).Find(".who > .note").TextContent);
+        Assert.Equal("ANDAMIRO", Row(Made("Unknown", "ANDAMIRO", null) with { ShowCredits = true }).Find(".who > .note").TextContent);
+        Assert.Empty(Row(Made("Unknown", null, null) with { ShowCredits = true }).FindAll(".who > .note"));
+    }
+
+    [Theory]
+    [InlineData("Paradoxx", SongType.Remix, "Paradoxx Remix")]
+    [InlineData("Baroque Virus - FULL SONG -", SongType.FullSong, "Baroque Virus Full Song")]
+    [InlineData("Remix", SongType.Remix, "Remix Remix")]
+    [InlineData("Good Night", SongType.Arcade, "Good Night")]
+    public void WhereItSaysWhichMixAChartIsFromItSaysTheCutBehindTheSongsName(string song, SongType cut, string says)
+    {
+        var made = Made("Novasonic", null, null);
+        var item = made with { Debut = Premiere2, Chart = made.Chart with { Song = made.Chart.Song with { Name = song, Type = cut } } };
+
+        Assert.StartsWith($"{says},", Card(item).Find(".name").TextContent, StringComparison.Ordinal);
+        Assert.StartsWith($"{says},", Row(item).Find(".name").TextContent, StringComparison.Ordinal);
+        Assert.StartsWith($"{says},", Tile(item).Find(".piu-hide").TextContent, StringComparison.Ordinal);
+        Assert.StartsWith($"{song},", Card(item with { Debut = null }).Find(".name").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WhereItSaysWhichMixAChartIsFromAScoreHasItsGradesColorAndABrokenOneNone()
+    {
+        string? InkOf(ScoreEntry score) => Card(Slam with { Trail = null, Debut = Extra, Score = score }).Find(".piu-score").GetAttribute("style");
+
+        Assert.Equal($"--score:{ThemeScales.GradeColor(PhoenixLetterGrade.SPlus)}", InkOf(new ScoreEntry(978_204)));
+        Assert.Null(InkOf(new ScoreEntry(978_204, ScoreResult.Broken)));
     }
 
     [Fact]

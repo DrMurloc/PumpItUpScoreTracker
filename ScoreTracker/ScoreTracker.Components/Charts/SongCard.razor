@@ -104,13 +104,7 @@ else
 
     private bool IsHere => Item.Mixes.Contains(Item.Mix);
 
-    private string? Cut => Item.Song.Type switch
-    {
-        SongType.ShortCut => L["Short Cut"].Value,
-        SongType.FullSong => L["Full Song"].Value,
-        SongType.Remix => L["Remix"].Value,
-        _ => null
-    };
+    private string? Cut => SongTitle.CutOf(Item.Song, L);
 
     private int HowMany => Item.Charts.Count + (Item.Lit == null ? Item.Others.Count : 0);
 

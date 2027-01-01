@@ -51,7 +51,7 @@ public abstract class AdminTestBase : ComponentTestBase
         Services.AddSingleton(_clock.Object);
         Services.AddSingleton<IUiNotificationHub>(Hub);
         Services.AddSingleton(News);
-        Answers(new GetLastRunsQuery(), () => (IReadOnlyList<LastRunRecord>)Runs.ToArray());
+        Answers<GetLastRunsQuery, IReadOnlyList<LastRunRecord>>(() => Runs.ToArray());
         Answers<GetStartsAndPutAwayQuery, StartsAndPutAwayRecord>(() => new StartsAndPutAwayRecord(Starts, PutAway.ToArray()));
         Mediator.Setup(m => m.Send(It.IsAny<GetTelemetryQuery>(), It.IsAny<CancellationToken>())).Returns((IRequest<TelemetryRecord?> query, CancellationToken _) =>
         {
@@ -149,17 +149,12 @@ public abstract class AdminTestBase : ComponentTestBase
         return new TelemetryRecord(
             Enumerable.Range(0, hours).Select(ago => new SiteHourRecord(start.AddHours(-ago), 0, TimeSpan.FromMilliseconds(320), 0, 22, 1.8)).Select((hour, ago) => site?.Invoke(ago, hour) ?? hour).ToArray(),
             Enum.GetValues<RemoteServer>().SelectMany(each => Enumerable.Range(0, 24).Select(ago => new ServerHourRecord(each, start.AddHours(-ago), 40, 0, TimeSpan.FromSeconds(1.2))).Select((hour, ago) => server?.Invoke(each, ago, hour) ?? hour)).ToArray(),
-            [], [], [], []);
+            [], [], [], []) { Logged = new LoggedRecord(new Dictionary<DateTimeOffset, int>(), [], []) };
     }
 
     private void Answers<TQuery, TAnswer>(Func<TAnswer> answer) where TQuery : IRequest<TAnswer>
     {
         Mediator.Setup(m => m.Send(It.IsAny<TQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(answer);
-    }
-
-    private void Answers<TAnswer>(IRequest<TAnswer> query, Func<TAnswer> answer)
-    {
-        Mediator.Setup(m => m.Send(query, It.IsAny<CancellationToken>())).ReturnsAsync(answer);
     }
 
     protected static RunRecord Run(string name, DateTimeOffset endedAt, RunOutcome outcome = RunOutcome.Finished, RunKind kind = RunKind.Job, string? error = null, double seconds = 46, Guid? id = null)

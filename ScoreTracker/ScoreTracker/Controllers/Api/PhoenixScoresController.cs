@@ -21,6 +21,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.ValueTypes;
 using Chart = ScoreTracker.SharedKernel.Models.Chart;
 using ScoreTracker.Web.Dtos.Api;
+using ScoreTracker.Web.Middleware;
 using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Web.Controllers.Api;
@@ -53,6 +54,7 @@ public sealed class PhoenixScoresController : Controller
             switch (result.Outcome)
             {
                 case OfficialImportOutcome.GameTagNotFound:
+                    WhyRefused.Say(HttpContext, "That GameTag couldn't be found for that account.");
                     return BadRequest($"GameTag {body.GameTag} couldn't be found for {body.Username}.");
                 case OfficialImportOutcome.AlreadyRunning:
                     return Conflict("An import is already running for this account. Try again when it finishes.");

@@ -16,8 +16,8 @@
     return charts[from] && at(charts[from]) < innerHeight ? charts[from] : null;
   };
   const chartOf = ({ list, el }) => {
-    if (!el || el.isConnected) return el; const { chart, twin } = el.dataset, same = `[data-chart="${CSS.escape(chart)}"]`;
-    return list.querySelector(same + (twin ? `[data-twin="${twin}"]` : ':not([data-twin])')) ?? list.querySelector(same);
+    if (!el || el.isConnected) return el; const { chart, twin } = el.dataset, same = `[data-chart="${CSS.escape(chart)}"]`, seen = what => [...list.querySelectorAll(what)].find(each => each.checkVisibility());
+    return seen(same + (twin ? `[data-twin="${twin}"]` : ':not([data-twin])')) ?? seen(same);
   };
   const places = new Map(), stand = (place, el) => { place.el = el; place.top = el && at(el); };
   const remember = () => {

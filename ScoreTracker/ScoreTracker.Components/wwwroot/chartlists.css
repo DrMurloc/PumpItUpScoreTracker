@@ -45,7 +45,8 @@ details.piu-band>summary:focus-visible::after{outline:2px solid var(--ring)}
 .piu-chartlist .piu-rows{--row:3.125rem;content-visibility:auto;contain-intrinsic-size:auto none auto calc(var(--n) * var(--row))}
 .piu-chartlist .piu-rows+.piu-rows>.piu-chartrow:first-child{box-shadow:inset 0 1px 0 var(--line)}
 @container (max-width:33rem){.piu-chartlist .piu-rows{--row:4rem}}
-.piu-chartlist .heads{display:none}
+.piu-chartlist .heads,.piu-chartlist .wide{display:none}
+@media(min-width:960px){.piu-chartlist[data-wide] .wide{display:block}.piu-chartlist[data-wide] :is(.heads,.piu-rowsbox,.key){display:none}}
 .piu-chartlist .fact>.n{display:block;overflow:hidden;text-overflow:ellipsis;text-align:right}
 @container (width>33rem){
   .piu-chartlist :is(.piu-rows[data-facts],.heads){column-gap:0;grid-template-columns:var(--cols)}

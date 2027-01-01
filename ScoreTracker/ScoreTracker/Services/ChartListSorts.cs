@@ -26,6 +26,13 @@ public static class ChartListSorts
         return Names[sort];
     }
 
+    public static string? Write(ChartSearchSort? sort, bool isTurnedRound)
+    {
+        return (sort ?? ChartSearchSort.Level, isTurnedRound) is (ChartSearchSort.Level, false)
+            ? null
+            : $"{NameOf(sort ?? ChartSearchSort.Level)}{(isTurnedRound ? TurnedRound : "")}";
+    }
+
     internal static (ChartSearchSort? Sort, bool IsTurnedRound) Read(string written)
     {
         var isTurnedRound = written.EndsWith(TurnedRound, StringComparison.OrdinalIgnoreCase);

@@ -1,0 +1,49 @@
+using Microsoft.Extensions.Localization;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Components;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Services;
+
+namespace ScoreTracker.Web.Components.ChartList;
+
+public sealed class ListedCharts(IStringLocalizer<App> L, ShownList list, ListNotes notes)
+{
+    public IReadOnlyList<ChartItem> In(UiDensity look)
+    {
+        return list.Page.Charts.Select(result => ItemOf(result, look)).ToArray();
+    }
+
+    public static ScoreEntry? ScoreOf(ChartSearchMyState? best, bool withItsPlate = false)
+    {
+        return best switch
+        {
+            null => null,
+            { LegacyGrade: { } letter } => new ScoreEntry(letter, isBroken: best.IsBroken),
+            _ when best.PhoenixScore is { } score => new ScoreEntry(PhoenixScore.From(score), ResultOf(best, withItsPlate)),
+            _ => new ScoreEntry(ResultOf(best, withItsPlate))
+        };
+    }
+
+    public static IReadOnlyList<Skill> SkillsOf(ChartSearchResult result, IStringLocalizer<App> L)
+    {
+        return result.Badges.Select(badge => new Skill(L[badge.DisplayName], IdentityChips.KindOf(badge.Category))).ToArray();
+    }
+
+    private ChartItem ItemOf(ChartSearchResult result, UiDensity look)
+    {
+        var (chart, note) = (result.Chart, notes.Of(list.Asked.Sort, result));
+        var isByBpm = list.Asked.Sort == ChartSearchSort.Bpm && look == UiDensity.Comfortable;
+        return new ChartItem(chart, chart.Mix)
+        {
+            Debut = chart.OriginalMix, ShowScore = list.Reader != null, Score = ScoreOf(result.My), Yours = list.StatesOf(chart.Id),
+            Skills = look == UiDensity.Comfortable ? SkillsOf(result, L) : [], ShowCredits = look != UiDensity.Compact, IsSortedByBpm = isByBpm,
+            Note = isByBpm ? null : note
+        };
+    }
+
+    private static ScoreResult ResultOf(ChartSearchMyState best, bool withItsPlate)
+    {
+        return best.IsBroken ? ScoreResult.Broken : withItsPlate ? best.PhoenixPlate : default(ScoreResult);
+    }
+}

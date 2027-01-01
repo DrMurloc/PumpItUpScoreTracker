@@ -369,7 +369,7 @@ else if (_at.View is TournamentView.Drawing or TournamentView.Setting)
                 await _sizes.DisposeAsync();
             }
         }
-        catch (Exception lost) when (lost is JSDisconnectedException or OperationCanceledException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
 
@@ -385,7 +385,7 @@ else if (_at.View is TournamentView.Drawing or TournamentView.Setting)
         {
             await _script.InvokeVoidAsync(what, with);
         }
-        catch (Exception lost) when (lost is JSDisconnectedException or OperationCanceledException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
         catch (Exception problem)

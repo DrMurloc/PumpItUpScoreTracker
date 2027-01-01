@@ -7,6 +7,7 @@ using ScoreTracker.Identity.Contracts.Events;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Application.Queries;
 using ScoreTracker.Web.Accessors;
+using ScoreTracker.Web.Middleware;
 
 namespace ScoreTracker.Web.Security
 {
@@ -48,6 +49,12 @@ namespace ScoreTracker.Web.Security
 
             return AuthenticateResult.Success(new AuthenticationTicket(
                 ToolKeyAuthenticationScheme.PersonalIdentity(user), "ApiToken"));
+        }
+
+        protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
+        {
+            WhyRefused.Say(Context, (await HandleAuthenticateOnceSafeAsync()).Failure?.Message);
+            await base.HandleChallengeAsync(properties);
         }
     }
 }

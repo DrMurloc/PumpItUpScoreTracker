@@ -67,7 +67,7 @@ else
 
     private string Aloud => string.Join(", ", new string?[]
     {
-        Item.Chart.Song.Name, Bubble.AloudOf(Item.Chart, Item.Mix, L), Item.NamesItsMix ? Item.Mix.GetShortName() : null, Item.ShowScore ? _score?.Aloud(L) ?? L["Not played"].Value : null,
+        Item.IsOneOfManyMixes ? SongTitle.InWords(Item.Chart.Song, L) : Item.Chart.Song.Name, Bubble.AloudOf(Item.Chart, Item.Mix, L), Item.NamesItsMix ? Item.Mix.GetShortName() : null, Item.ShowScore ? _score?.Aloud(L) ?? L["Not played"].Value : null,
         _state is ChartState.None or ChartState.Played ? null : _state.Words(L), Item.Note, Part == null ? Shown : null, Item.Picked && !OnOpen.HasDelegate ? L["Library: Picked"].Value : null, Item.Off ? L["Library: Off"].Value : null, _trail?.InWords(L) ?? (Item.Debut is { } debut ? TrailWords.From(debut, Item.Mix, L) : null)
     }.OfType<string>());
 

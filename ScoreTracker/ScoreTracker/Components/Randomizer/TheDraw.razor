@@ -326,7 +326,7 @@
                 await _script.DisposeAsync();
             }
         }
-        catch (Exception lost) when (lost is JSDisconnectedException or OperationCanceledException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
 

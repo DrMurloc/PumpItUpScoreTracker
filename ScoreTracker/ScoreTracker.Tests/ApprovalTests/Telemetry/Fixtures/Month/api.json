@@ -1,0 +1,6 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "name", "type": "string"}, {"name": "rows_", "type": "long"}, {"name": "bad", "type": "long"}, {"name": "p50", "type": "real"}, {"name": "p95", "type": "real"}],"rows":[
+["GET Example/Scores [playerId]", 8000, 0, 111.0, 447.0],
+["GET Example/Board [chartId]", 1180, 24, 405.0, 511.0],
+["POST Example/Record", 173, 173, 97.0, 150.0],
+["GET Example/Batches", 2, 2, 1.0, 12.0]
+]}]}

@@ -52,12 +52,12 @@
                 else if (Health.Troubles.Count > 0 || Health.PutAway.Count > 0)
                 {
                     <h1><Icon Name="IconName.Good" /><span>Nothing is broken</span></h1>
-                    <p class="note">@(Health.Troubles.Count > 0 && Health.Troubles.All(each => each is LosingTool) ? $"{(Health.Troubles.Count == 1 ? "One thing loses data, and it isn’t yours." : $"{Health.Troubles.Count} things lose data, and they aren’t yours.")} " : "")@WhatWaits</p>
+                    <p class="note">@(Health.Troubles.Count > 0 && Health.Troubles.All(each => each is LosingTool) ? $"{(Health.Troubles.Count == 1 ? "One thing loses data, and it isn’t yours." : $"{Health.Troubles.Count} things lose data, and they aren’t yours.")} " : "")@WhatWaits@Below</p>
                 }
                 else
                 {
                     <h1><Icon Name="IconName.Good" /><span>Everything is fine</span></h1>
-                    <p class="note">@(Runs.LastCrashOfAJob is { } crash ? $"No job has crashed since {Eastern.Day(crash)}. " : "")@WhatWaits</p>
+                    <p class="note">@(Runs.LastCrashOfAJob is { } crash ? $"No job has crashed since {Eastern.Day(crash)}. " : "")@WhatWaits@Below</p>
                 }
             </div>
             <div class="find"><TextField InputType="TextType.Search" Label="Find a button or a job" Placeholder="Find a button or a job" Value="@_typed" ValueChanged="FindAsync" OnEnter="OpenTheFirstAsync" /></div>
@@ -95,6 +95,10 @@
         {
             <ServerHours Server="asked" Hours="telemetry.LastHours(measured, Now, ADay)" />
         }
+        @if (_finds == null && Asked == null && Runs != null)
+        {
+            <SmallThings Issues="Issues" Azure="Azure" Now="Now" Tools="Tools" Reasons="_reasons" Marked="@Issue" OnKnown="PutAwayAsync" OnShowAgain="ShowAgainAsync" />
+        }
         <p class="ad-foot">Times are US Eastern. It’s @Eastern.Utc(Now).</p>
     </div>
 </PageFrame>
@@ -106,7 +110,7 @@
     private WhatIsKnown _known = new();
     private StartsAndPutAwayRecord _upkeep = new([], []);
     private Func<RunRecord, CrashReason> _reasons = null!;
-    private AllThatCanBeFound? _index;
+    private IReadOnlyList<ToolInBriefRecord>? _toolsInBrief;
     private Finds? _finds;
     private Task _search = Task.CompletedTask;
     private string _typed = "";
@@ -114,6 +118,8 @@
     private int _asks;
 
     [SupplyParameterFromQuery(Name = "see")] private string? See { get; set; }
+
+    [SupplyParameterFromQuery(Name = "issue")] private string? Issue { get; set; }
 
     protected override IReadOnlyList<ToolHealthRecord> Tools => _known.Tools;
 
@@ -136,6 +142,13 @@
     private string? Standing => Asked != null ? Down == null ? null : "broken" : Top != null ? "broken" : Runs == null || !Azure.HasCome ? null : Azure.IsSilent ? "unknown" : "fine";
 
     private string WhatWaits => _things switch { 0 => "Nothing waits for you.", 1 => "1 thing waits for you, at its part.", _ => $"{_things} things wait for you, each at its part." };
+
+    private RenderFragment Below => Issues.Shown.Count(issue => issue.IsNews) switch
+    {
+        0 => _ => { },
+        1 => @<text> <a href="/Admin#small">1 small thing is new or more than usual, below</a>.</text>,
+        var some => @<text> <a href="/Admin#small">@some small things are new or more than usual, below</a>.</text>
+    };
 
     private IReadOnlyDictionary<string, int>? Counts => _finds?.All.Where(find => find.Part != null).GroupBy(find => find.Part!.Id).ToDictionary(group => group.Key, group => group.Count());
 
@@ -276,8 +289,8 @@
     {
         var mine = ++_asks;
         _typed = typed;
-        _index ??= new AllThatCanBeFound(await Mediator.Send(new GetToolsInBriefQuery()));
-        if (mine == _asks) _finds = _index.Find(typed);
+        _toolsInBrief ??= await Mediator.Send(new GetToolsInBriefQuery());
+        if (mine == _asks) _finds = new AllThatCanBeFound(_toolsInBrief, Runs == null ? [] : Issues.Shown, Tools, Now).Find(typed);
     }
 
     private async Task OpenTheFirstAsync()

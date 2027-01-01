@@ -1,0 +1,108 @@
+@inject IDateTimeOffsetAccessor Clock
+
+<header class="cl-head">
+    <div class="cl-top">
+        <div class="cl-tabs"><h1>@L["Charts: Charts"]</h1></div>
+        <div class="cl-tools">
+            <HowItsShown Asked="Asked" Sorts="_sorts" Density="Density" DensityChanged="DensityChanged" OnExport="OnExport" />
+        </div>
+    </div>
+    <div class="cl-row">
+        <div class="cl-search"><SearchLine Count="Page.Count" Value="@(Asked.Text ?? "")" ValueChanged="OnType" Meant="@Page.Meant" /></div>
+        @if (ShowsTheQuickFilters)
+        {
+            <div class="cl-quick">
+                <QuickFilters>
+                    @foreach (var quick in Page.QuickFilters)
+                    {
+                        <QuickFilter @key="quick.Kind" Label="@WordsOf(quick)" Charts="quick.Count" Songs="quick.Songs" On="quick.IsOn" OnChanged="() => OnQuick.InvokeAsync(quick.Kind)" />
+                    }
+                </QuickFilters>
+            </div>
+        }
+    </div>
+    @if (Page.LeftOut.Count > 0 || IsCutOff)
+    {
+        <div class="cl-said">
+            @if (Page.LeftOut.Count > 0)
+            {
+                <p><a href="@SignInReturnUrl.Append("/Login", Asked.Written)">@foreach (var piece in AboutThePlayer) {@if (piece.Ink == FilterInk.Words) {@piece.Text} else {<code translate="no">@piece.Text</code>}}</a></p>
+            }
+            @if (IsCutOff)
+            {
+                <p>@L["The filter isn’t finished"]</p>
+            }
+        </div>
+    }
+</header>
+@if (Page.Count == 0)
+{
+    <NothingFits List="List" />
+}
+else
+{
+    <div class="cl-list">
+        <ScoreTracker.Components.ChartList Items="Items" Density="Density" Columns="_sortedBy" Sort="@(_sortedBy.Count == 0 ? null : new SortBy(_sortedBy[0].Title, true))" IsAPage="@(Page.Count > ShownList.PerPage && !List.IsAllAlike)"
+                                           WideTable="Table" Empty="" aria-label="@ListHead.Title(L, List.Mix)" OnToDo="@(HasActs ? EventCallback.Factory.Create<ChartItem>(this, item => OnToDo.InvokeAsync(item.Chart)) : default)" Actions="@(HasActs ? Record : null)" />
+        <Pager Page="Page.Number" Count="Page.Count" PerPage="ShownList.PerPage" PageHref="@(page => (List.Asked with { Page = page, IsOlder = false }).Written)" />
+    </div>
+}
+
+@code {
+    private ListNotes _notes = null!;
+    private IReadOnlyList<ListSort> _sorts = [];
+    private IReadOnlyList<ScoreTracker.Components.Column<ChartItem>> _sortedBy = [];
+
+    [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ChartListAddress Asked { get; set; } = null!;
+
+    [Parameter] public UiDensity Density { get; set; }
+
+    [Parameter] public EventCallback<string> OnType { get; set; }
+
+    [Parameter] public EventCallback<QuickFilterKind> OnQuick { get; set; }
+
+    [Parameter] public EventCallback<UiDensity> DensityChanged { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnToDo { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnRecord { get; set; }
+
+    [Parameter] public EventCallback OnExport { get; set; }
+
+    private ChartListPage Page => List.Page;
+
+    private bool HasActs => List.Reader != null && Density == UiDensity.Comfortable;
+
+    private bool ShowsTheQuickFilters => Page.QuickFilters.Count > 0 && (Page.Count > 0 || Page.QuickFilters.Any(quick => quick.IsOn));
+
+    private IReadOnlyList<ChartItem> Items => new ListedCharts(L, List, _notes).In(Density);
+
+    private RenderFragment Table => @<ChartTable List="List" Notes="_notes" Sorts="_sorts" />;
+
+    private RenderFragment<ChartItem> Record => item => @<IconButton Icon="IconName.Add" Label="@L["Record a score on {0}", item.Mix.GetShortName()]" Size="LibrarySize.Small" ShowsName="false" OnClick="() => OnRecord.InvokeAsync(item.Chart)" />;
+
+    private bool IsCutOff => !Page.IsWhole && Page.WrittenFilter.Length > 0;
+
+    private IReadOnlyList<FilterPiece> AboutThePlayer =>
+        new PqlWords(L, List.Mix, everyMix: true).Say(PqlHelpLine.Of(PqlSays.IsAboutYou, Page.LeftOut.Select(left => left.Field).Distinct().ToArray()));
+
+    protected override void OnParametersSet()
+    {
+        _notes = new ListNotes(L, Clock.Now);
+        _sorts = ListSort.OfferedTo(List.Reader != null, L);
+        _sortedBy = Density == UiDensity.Compact && List.Asked.Sort is { } sort and not (ChartSearchSort.Level or ChartSearchSort.Name)
+            ? [new ScoreTracker.Components.Column<ChartItem>(_sorts.First(each => each.By == sort).Words, item => _notes.InShort(sort, List.Page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]
+            : [];
+    }
+
+    private string WordsOf(ChartListQuickFilter quick) => quick.Kind switch
+    {
+        QuickFilterKind.New => L["New in {0}", char.IsDigit(quick.Version![0]) ? $"v{quick.Version}" : quick.Version],
+        QuickFilterKind.Uprated => L["Uprated from {0}", quick.MixBefore!.Value.GetShortName()],
+        QuickFilterKind.Downrated => L["Downrated from {0}", quick.MixBefore!.Value.GetShortName()],
+        QuickFilterKind.NotPassed => L["Charts: Not passed"],
+        _ => L["Passed"]
+    };
+}

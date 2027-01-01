@@ -254,13 +254,13 @@ or the lowest for a viewer without one (see SEARCH-019). On a mix with legacy sc
 A song of the mix in view MUST be found by its name or its Korean name, in every language, and MUST be one row: its
 jacket, its name, and a difficulty ball for each of its charts, each ball a link to its chart. The Korean name MUST
 stand beside the name on a page in 한국어, and wherever Korean is typed. Songs on the same line of SEARCH-016 MUST be
-ordered shortest name first, then by name. A row has room for four balls, or nine from 700 to 959 pixels wide; one that
-says "No {level}" (see SEARCH-020) has room for two below 390 pixels and from 960 to 1359. When a song has more charts
-than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's own level, and "+{n}"
-for the others, a co-op chart counting as one level away. The player's own level is their Singles or Doubles competitive
-level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest charts. When more than
-five songs match, and `/Charts` finds each of them for what was typed, "See all {n}" beside "Charts" MUST open `/Charts`
-searching for it (see CHARTS-002).
+ordered shortest name first, then by name. A row has room for four balls, or nine from 700 to 959 pixels wide; one
+that says "No {level}" (see SEARCH-020) has room for two below 390 pixels and from 960 to 1359. When a song has more
+charts than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's own level, and
+"+{n}" for the others, a co-op chart counting as one level away. The player's own level is their Singles or Doubles
+competitive level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest charts.
+When more than five songs match, and `/Charts` finds each of them for what was typed, "See all {n}" beside "Charts"
+MUST open `/Charts` searching for it (see CHLIST-002).
 
 #### Scenario: a song with eight charts
 - **GIVEN** PlayerOne is on a phone, their singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2

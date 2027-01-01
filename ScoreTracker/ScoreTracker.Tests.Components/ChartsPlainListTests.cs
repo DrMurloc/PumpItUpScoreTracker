@@ -43,8 +43,6 @@ public sealed class ChartsPlainListTests : ComponentTestBase
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    [Trait("Verifies", "CHARTS-025")]
-    [Trait("Verifies", "CHARTS-001")]
     public void TheFirstResponseCarriesTheCountAndTheFirstPageInItsOrder(bool signedIn)
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(signedIn);
@@ -72,7 +70,6 @@ public sealed class ChartsPlainListTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-025")]
     public void AVisitorWhoLeavesDoesNotStopAReadTheNextOneNeeds()
     {
         using var leaving = new CancellationTokenSource();
@@ -89,7 +86,6 @@ public sealed class ChartsPlainListTests : ComponentTestBase
     [InlineData("?LevelMin=20")]
     [InlineData("?Page=2")]
     [InlineData("?culture=ko-KR")]
-    [Trait("Verifies", "CHARTS-025")]
     public void AnAddressWithAQueryHasTheHeadingAndSearchesNothing(string query)
     {
         _request.Request.QueryString = new QueryString(query);
@@ -98,7 +94,6 @@ public sealed class ChartsPlainListTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-025")]
     public void BackAndForwardAskForNoPlainListBecauseTheLivePageIsUpAlready()
     {
         _request.Request.Headers.Accept = "text/html; blazor-enhanced-nav=on";

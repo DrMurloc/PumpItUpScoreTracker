@@ -53,7 +53,8 @@ public sealed partial class ApiRequestLogMiddleware
             : "anonymous";
 
         ApiRequest(logger, tier, Text(principal?.ToolId), principal?.KeyName ?? string.Empty, string.Empty,
-            context.Request.Method, RouteOf(context), StatusCodes.Status429TooManyRequests, 0);
+            context.Request.Method, RouteOf(context), WhyRefused.Of(context, StatusCodes.Status429TooManyRequests),
+            StatusCodes.Status429TooManyRequests, 0);
     }
 
     private static void Log(ILogger logger, HttpContext context, int status, long durationMs)
@@ -69,7 +70,7 @@ public sealed partial class ApiRequestLogMiddleware
 
         ApiRequest(logger, tier, Text(toolId),
             toolId is null ? string.Empty : user.FindFirstValue(ToolKeyAuthenticationScheme.KeyNameClaim) ?? string.Empty,
-            Text(userId), context.Request.Method, RouteOf(context), status, durationMs);
+            Text(userId), context.Request.Method, RouteOf(context), WhyRefused.Of(context, status), status, durationMs);
     }
 
     private static string Text(Guid? id)
@@ -93,7 +94,7 @@ public sealed partial class ApiRequestLogMiddleware
     }
 
     [LoggerMessage(EventId = 4200, Level = LogLevel.Information,
-        Message = "ApiRequest {Tier} {ToolId} {KeyName} {UserId} {Method} {Route} {Status} {DurationMs}")]
+        Message = "ApiRequest {Tier} {ToolId} {KeyName} {UserId} {Method} {Route} {Why} {Status} {DurationMs}")]
     private static partial void ApiRequest(ILogger logger, string tier, string toolId, string keyName,
-        string userId, string method, string route, int status, long durationMs);
+        string userId, string method, string route, string why, int status, long durationMs);
 }

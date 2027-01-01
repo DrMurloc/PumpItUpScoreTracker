@@ -49,12 +49,13 @@
 @code {
     private const int RowsAtFirst = 8;
     private const int StrongestStep = 6;
+    private const string InRem = "rem";
     private const double RoomForAName = 11;
     private const double RoomForWords = 7;
     private const double RoomForAScore = 8;
     private const double RoomForANumber = 5;
     private const int Narrowest = 18;
-    private const int Widest = 72;
+    private const int Widest = 84;
 
     private static readonly string[] GreyNames = ["7rem", "5rem", "8.5rem", "6rem"];
     private static readonly string[] GreyCells = ["2.75rem", "3.25rem", "2.25rem"];
@@ -167,7 +168,7 @@
 
     private void SeeWhatFits()
     {
-        var needs = Columns.Select((column, at) => at == 0 ? RoomForAName : !column.Number ? RoomForWords : HoldsScores(column) ? RoomForAScore : RoomForANumber).ToArray();
+        var needs = Columns.Select((column, at) => WidthOf(column) ?? (at == 0 ? RoomForAName : !column.Number ? RoomForWords : HoldsScores(column) ? RoomForAScore : RoomForANumber)).ToArray();
         var drops = Columns.Select((column, at) => at == 0 ? 0 : column.Drop).ToArray();
         var (room, gone) = (needs.Sum(), new Dictionary<int, int>());
         foreach (var step in drops.Where(drop => drop > 0).Distinct().Order())
@@ -179,6 +180,8 @@
         _until = drops.Select(drop => drop > 0 ? gone[drop] : (int?)null).ToArray();
         _end = _until.Select((_, at) => _until.Skip(at + 1).ToArray() is { Length: > 0 } after && after.All(until => until != null) ? after.Min() : null).ToArray();
     }
+
+    private static double? WidthOf(Column<T> column) => column.Width is { } width && width.EndsWith(InRem, StringComparison.Ordinal) && double.TryParse(width[..^InRem.Length], CultureInfo.InvariantCulture, out var rem) ? rem : null;
 
     private bool HoldsScores(Column<T> column) => !column.IsWords && Items.Count > 0 && column.Cell(Items[0]) is var cell && (InContent.StartsWith<Score>(cell) || InContent.StartsWith<OwnScore>(cell));
 

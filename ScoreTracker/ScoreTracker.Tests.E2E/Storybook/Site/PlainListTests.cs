@@ -39,7 +39,6 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [Trait("Verifies", "MIXDIFF-016")]
-    [Trait("Verifies", "CHARTS-025")]
     [Trait("Verifies", "TIERS-028")]
     [InlineData(Engine.Chrome, "LivePlainList")]
     [InlineData(Engine.Chrome, "LivePlainListOfTiers")]
@@ -52,7 +51,6 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
-    [Trait("Verifies", "CHARTS-025")]
     [Trait("Verifies", "TIERS-028")]
     [InlineData(Engine.Chrome, "LivePlainList")]
     [InlineData(Engine.Chrome, "LivePlainListOfTiers")]
@@ -107,7 +105,6 @@ public sealed class PlainListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
-    [Trait("Verifies", "CHARTS-025")]
     [InlineData(Engine.Chrome, true)]
     [InlineData(Engine.Chrome, false)]
     [InlineData(Engine.Safari, true)]

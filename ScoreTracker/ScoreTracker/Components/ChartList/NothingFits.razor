@@ -1,0 +1,56 @@
+<div class="cl-none">
+    @if (!List.Page.IsWhole && List.Page.WrittenFilter.Length == 0)
+    {
+        <h2>@L["The filter isn’t finished"]</h2>
+    }
+    else
+    {
+        <h2>@Says</h2>
+        @if (_ways.Count > 0)
+        {
+            <ul>
+                @foreach (var way in _ways)
+                {
+                    <li><a href="@way.Address.Written"><span>@_without[0]<b>@way.What</b>@_without[^1]</span>@(" ")<small>@way.Count.ToString("N0")</small></a></li>
+                }
+            </ul>
+        }
+    }
+    <a class="over" href="@ChartListAddress.Root">@L["Start over"]</a>
+</div>
+
+@code {
+    private const int MostWays = 3;
+
+    private IReadOnlyList<WayOut> _ways = [];
+    private string[] _without = [];
+
+    [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
+
+    private ChartListPage Page => List.Page;
+
+    private string? Typed => List.Asked.Text;
+
+    private string Says
+    {
+        get
+        {
+            var mix = List.Mix.GetShortName();
+            if (Typed != null && Page.Conditions.Count == 0) return L["Nothing is called “{0}” on {1}", Typed, mix];
+            return _ways.Count > 0 ? L["No chart on {0} fits all of it", mix] : L["No chart on {0} fits", mix];
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _without = L["Without {0}"].Value.Split("{0}");
+        var words = new PqlWords(L, List.Mix, everyMix: true);
+        var ways = Page.Conditions.Count + (Typed == null ? 0 : 1) < 2
+            ? []
+            : Page.Conditions.Select(condition => new WayOut(words.InShort(condition), List.Asked.With(filter: condition.Without), condition.CountWithout))
+                .Append(new WayOut($"“{Typed}”", List.Asked.With(text: ""), Page.CountWithoutText ?? 0));
+        _ways = ways.Where(way => way.Count > 0).OrderByDescending(way => way.Count).Take(MostWays).ToArray();
+    }
+
+    private sealed record WayOut(string What, ChartListAddress Address, int Count);
+}

@@ -17,7 +17,9 @@ public sealed class RequirementCoverageTests
 {
     private static readonly HashSet<string> HeldSpecs = new(StringComparer.Ordinal)
     {
+        "docs/specs/catalog/chart-list.md",
         "docs/specs/catalog/chart-versions.md",
+        "docs/specs/catalog/charts.md",
         "docs/specs/catalog/ghost-charts.md",
         "docs/specs/catalog/pql.md",
         "docs/specs/chart-intelligence/pumbility-presence.md",
@@ -36,6 +38,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/operations/admin-home.md",
         "docs/specs/operations/run-log.md",
         "docs/specs/operations/site-health.md",
+        "docs/specs/operations/transient-issues.md",
         "docs/specs/player-progress/pumbility-calculator.md",
         "docs/specs/player-progress/ratings.md",
         "docs/specs/player-progress/session-story.md",

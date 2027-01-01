@@ -14,7 +14,7 @@ page and filter by them on `/Charts` and in the Chart Randomizer; partner tools 
 `GET api/v2/versions` and filter the chart reads by them, which is how a tool asks for "charts released after the
 patch my cab runs". This spec says what a version is, what each version filter keeps, and how a version is written.
 Adding a version and the charts a patch brings is the Bulk Add Charts page's own spec (see BULKADD-008, BULKADD-010);
-the chart page's fact tiles (see CPAGE-010), the Newest content sort (see CHARTS-013), the export's columns (see
+the chart page's fact tiles (see CPAGE-010), the Newest content sort (see CHLIST-006), the export's columns (see
 EXPORT-008), what else a filter can ask (see PQL-002) and a chart's history across mixes (see CSTATS-017) have theirs.
 
 ## Requirements
@@ -163,70 +163,6 @@ draw from every version instead.
 - **GIVEN** no Phoenix version was released after 2029
 - **WHEN** a tool calls `GET api/v2/charts/random?mix=Phoenix&addedAfter=2030-01-01`
 - **THEN** the draw holds no charts
-
-### Requirement: VERSION-008 What a version pick on `/Charts` means
-The `/Charts` Version facet, among its More filters, MUST be offered only when the mix in view has more than one
-version and at least one of them has a chart added in it, and MUST pick versions with the controls below. With nothing
-picked it MUST NOT filter; with versions picked it MUST keep only the charts added in one of them, never a chart whose
-version is unknown. A pick MUST be the exact set of versions named, so a version added later is not in it.
-
-| Control | Picks |
-|---|---|
-| a version's chip | toggles that version |
-| `Through a version…` | every version up to and including the one chosen, replacing the picks; each chip stays toggleable after |
-| `All` | every version of the mix |
-| `Clear` | none |
-
-#### Scenario: a cab one patch behind
-- **GIVEN** a player's mix in view is Phoenix, whose versions run `1.00.0` to `2.12.0`
-- **WHEN** they choose `v2.11.0` in `Through a version…` on `/Charts`
-- **THEN** every version from `1.00.0` to `2.11.0` is picked and `2.12.0` is not
-
-#### Scenario: a mix with one version
-- **GIVEN** a player's mix in view has the one version `Release`
-- **WHEN** they open More filters on `/Charts`
-- **THEN** no Version facet is offered
-
-### Requirement: VERSION-009 The `/Charts` Version facet's chips
-The `/Charts` Version facet MUST show a chip per version of the mix in view, written `v<name>` with the number of charts
-that match every other filter in force, and once the counts have loaded MUST hide a chip with none unless it is picked.
-A chart whose version is unknown MUST NOT be counted. The chips MUST be grouped under `v<major>.x` headings when the
-mix's versions carry two or more different majors (the digits before a name's first dot), with every version whose name
-has no such major (`JE`, `Pre-v1.10`, `Release`) in an unheaded group after them, and MUST show no headings otherwise.
-The `Debuts only` chip in the facet's head MUST keep only the debuts on the mix in view, and the version chips' counts
-MUST then count debuts alone, so a chip reads as what that version introduced.
-
-#### Scenario: Phoenix's chips
-- **GIVEN** a player's mix in view is Phoenix, with 53 charts added in `1.01.0` and versions numbered `1.` and `2.`
-- **WHEN** they open the Version facet on `/Charts`
-- **THEN** the chips sit under the headings `v1.x` and `v2.x`
-- **AND** the `1.01.0` chip reads `v1.01.0 (53)`
-
-#### Scenario: Prime's pseudo-version
-- **GIVEN** Prime's versions run `1.00.0` to `1.21.0` and then `JE`
-- **WHEN** a player opens the Version facet on `/Charts` with Prime in view
-- **THEN** the chips show no headings, and `JE` is a chip like the others
-
-### Requirement: VERSION-010 `/Charts` keeps the picks in its address and names them in chips
-`/Charts` MUST carry the picked versions in its address as `Version=` and a comma list of their names, and `Debuts
-only` as `Debut=1`, so a shared link opens with the same picks, and MUST read an address as the table says. Above the
-results, picks that are exactly the mix's first two or more versions MUST read as one chip `Through v<last>`, and any
-other picks MUST read as one chip `v<name>` each; `Debuts only` MUST read as its own chip. Removing the `Through` chip
-MUST clear every version pick, while Clear all MUST leave the version picks and `Debuts only` in place (see
-CHARTS-004).
-
-| In the address | Read as |
-|---|---|
-| `Version=` a comma list, the spaces around each name ignored | each name a pick, matched to the mix's versions in exactly its letter case |
-| a name the mix does not have, or one in another letter case | a pick no chart matches, shown as its `v<name>` chip |
-| `Debut=1` | `Debuts only` on |
-| `Debut=` anything else, or no `Debut` | `Debuts only` off |
-
-#### Scenario: a shared "through" link
-- **GIVEN** Phoenix's first versions are `1.00.0`, `1.01.0` and `1.02.0`
-- **WHEN** a visitor opens `/Charts?Version=1.00.0,1.01.0` with Phoenix in view
-- **THEN** the results keep the charts added in `1.00.0` or `1.01.0`
-- **AND** one chip reads `Through v1.01.0`
 
 ### Requirement: VERSION-011 How the chart page writes a version
 The chart page's Debuted in and Added in tiles (see CPAGE-010) MUST write a version as the table says, the release

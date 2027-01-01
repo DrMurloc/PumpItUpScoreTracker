@@ -145,4 +145,55 @@ public sealed class DecemberTests
         Assert.NotNull(await ReadAsync(December(24, 16, 59)));
         Assert.Null(await ReadAsync(December(24, 17)));
     }
+
+    private static readonly DateTimeOffset[] CrashesThatMended =
+    [
+        December(27, 20, 9), December(25, 11, 52), December(25, 9, 30), December(24, 14, 57), December(24, 11, 30), December(24, 10, 45), December(23, 9, 30), December(22, 11, 30),
+        December(22, 10, 45), December(21, 11, 30), December(19, 10, 45), December(18, 10, 45), December(2, 11, 30)
+    ];
+
+    private static async Task<IReadOnlyList<TransientIssue>> IssuesAsync(DateTimeOffset now)
+    {
+        var telemetry = await ReadAsync(December(31, 12, 44), folder: Path.Combine(Recorded, "Month"));
+        return IssueRules.Gather(now, telemetry?.Logged, CrashesThatMended.Select(at => Crash("rollup-season-stats", at) with { BrokeInARow = 0 }).ToArray(), [], []).Shown;
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    [Trait("Verifies", "ISSUES-003")]
+    [Trait("Verifies", "ISSUES-005")]
+    public async Task OnThe31stItsSmallThingsStandInTheMocksOrderWithItsMarks()
+    {
+        Assert.Equal(
+        [
+            "New MissingSteps, 2 days, Chile", "MoreThanUsual OldFile, 10 days, Iceland", "MoreThanUsual SilentPiuGame, 12 days", "NowAndThen POST Example/Record, 14 days, Norway",
+            "NowAndThen DiscordRefusal, 8 days", "NowAndThen CrashedWork, 8 days", "NowAndThen BareMixLink, 6 days, Iceland", "NowAndThen OutOfMemory, 1 days",
+            "Everyday SomebodyLeft, 14 days", "Everyday SlowDatabase, 14 days", "Everyday WrongDoor, 14 days", "Everyday LatePress, 11 days", "Everyday NobodySignedIn, 11 days", "Everyday DiscordReconnect, 10 days",
+            "Everyday BrokenScript, 10 days", "Rare A door without a handler was knocked on., 1 days", "Rare The third example was called off., 2 days", "Rare The fifth example was not found., 1 days"
+        ], (await IssuesAsync(December(31, 12, 44))).Select(issue => $"{issue.State} {issue.Call ?? issue.Cause?.ToString() ?? issue.Errors[0].Text}, {issue.DaysSeen} days{(issue.Origin == null ? "" : $", {issue.Origin.Country}")}"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    public async Task TheWholeMonthComesToTenCausesAndEightThatStandByThemselves()
+    {
+        var month = new List<TransientIssue>();
+        for (var day = 1; day <= 31; day++) month.AddRange(await IssuesAsync(December(day, 23)));
+
+        Assert.Equal(Enum.GetValues<IssueCause>().Order().Take(10), month.Where(issue => issue.Cause <= IssueCause.DiscordRefusal).Select(issue => issue.Cause!.Value).Distinct().Order());
+        Assert.Equal(8, month.Where(issue => issue.Cause == null).Select(issue => issue.Key).Distinct().Count());
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-001")]
+    [Trait("Verifies", "ISSUES-005")]
+    public async Task WorkThatCrashedOnTheBusAndCallsThatSometimesWorkAreNotAmongTheErrorsAndOneWithoutWordsHasItsKind()
+    {
+        var logged = (await ReadAsync(December(31, 12, 44), folder: Path.Combine(Recorded, "Month")))!.Logged!;
+
+        Assert.DoesNotContain(logged.Errors, error => error.Place.Contains("Consume", StringComparison.Ordinal));
+        Assert.Equal("System.FormatException", logged.Errors.Single(error => error.Place.EndsWith("GetUser", StringComparison.Ordinal)).Text);
+        Assert.Equal(["POST Example/Record"], logged.Refused.Select(refused => refused.Call).OfType<string>());
+        Assert.Equal(["personal"], logged.Refused.Single(refused => refused.Call != null).AskedBy);
+    }
 }
