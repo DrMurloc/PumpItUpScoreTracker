@@ -35,8 +35,9 @@ internal sealed class PqlFactReader
         var charts = (await _charts.GetCatalog(cancellationToken)).In(mix);
         if (_cache.TryGetValue(PqlMix.CacheKey(mix), out LaidOut? kept) && kept!.From == charts) return kept.Facts;
 
+        var life = _facts.UntilNextRecount();
         var facts = await LayOut(mix, cancellationToken);
-        _cache.Set(PqlMix.CacheKey(mix), new LaidOut(charts, facts), _facts.UntilNextRecount());
+        _cache.Set(PqlMix.CacheKey(mix), new LaidOut(charts, facts), life);
         return facts;
     }
 

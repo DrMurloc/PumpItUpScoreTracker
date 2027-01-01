@@ -362,15 +362,20 @@ public sealed class FindChartsHandlerTests
     public async Task TheFactsOfAMixAreKeptUntilTheNextDailyRecount(int hour, int hoursKept)
     {
         _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 12, 27, hour, 0, 0, TimeSpan.Zero));
-        var entry = new Mock<ICacheEntry>();
-        entry.SetupAllProperties();
-        var cache = new Mock<IMemoryCache>();
-        cache.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(() => Mock.Of<ICacheEntry>());
-        cache.Setup(c => c.CreateEntry(PqlMix.CacheKey(MixEnum.Phoenix2))).Returns(entry.Object);
 
-        await Handler(cache.Object).Handle(new FindChartsQuery(MixEnum.Phoenix2, "", null), CancellationToken.None);
+        Assert.Equal(TimeSpan.FromHours(hoursKept), await TimeTheFactsAreKept());
+    }
 
-        Assert.Equal(TimeSpan.FromHours(hoursKept), entry.Object.AbsoluteExpirationRelativeToNow);
+    [Fact]
+    [Trait("Verifies", "PQL-015")]
+    public async Task FactsLaidOutWhileTheRecountComesAreNotKeptForAnotherDay()
+    {
+        var recount = new DateTimeOffset(2026, 12, 27, 13, 0, 0, TimeSpan.Zero);
+        _clock.SetupGet(c => c.Now).Returns(recount.AddSeconds(-1));
+        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix2, null, null, null, It.IsAny<CancellationToken>()))
+            .Callback(() => _clock.SetupGet(c => c.Now).Returns(recount.AddSeconds(1))).ReturnsAsync([]);
+
+        Assert.Equal(TimeSpan.FromSeconds(1), await TimeTheFactsAreKept());
     }
 
     [Fact]
@@ -409,6 +414,19 @@ public sealed class FindChartsHandlerTests
 
         _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 12, 28, 0, 0, 0, TimeSpan.Zero));
         Assert.Equal([chart], (await Ask("recordedDays = 1", PlayerOne)).Charts);
+    }
+
+    private async Task<TimeSpan?> TimeTheFactsAreKept()
+    {
+        var entry = new Mock<ICacheEntry>();
+        entry.SetupAllProperties();
+        var cache = new Mock<IMemoryCache>();
+        cache.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(() => Mock.Of<ICacheEntry>());
+        cache.Setup(c => c.CreateEntry(PqlMix.CacheKey(MixEnum.Phoenix2))).Returns(entry.Object);
+
+        await Handler(cache.Object).Handle(new FindChartsQuery(MixEnum.Phoenix2, "", null), CancellationToken.None);
+
+        return entry.Object.AbsoluteExpirationRelativeToNow;
     }
 
     private PqlFactReader Facts(IMemoryCache? cache = null)
