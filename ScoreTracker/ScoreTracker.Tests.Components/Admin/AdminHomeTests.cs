@@ -109,8 +109,8 @@ public sealed class AdminHomeTests : AdminTestBase
     {
         var page = Open();
 
-        Assert.Equal(["Other people’s servers", "What comes in", "What’s made of it", "Who gets it", "Other people’s servers"], page.FindAll(".head").Select(Words));
-        Assert.Equal(["/Admin/Imports", "/Admin/Boards", "/Admin/Charts", "/Admin/Ratings", "/Admin/TierLists", "/Admin/Events", "/Admin/Tools", "/Admin/Discord", "/Admin/Players"], page.FindAll(".part").Select(part => part.GetAttribute("href")));
+        Assert.Equal(["Other people’s servers", "What comes in", "What’s made of it", "Who gets it", "Other people’s servers"], page.FindAll(".piu-partmap .head").Select(Words));
+        Assert.Equal(["/Admin/Imports", "/Admin/Boards", "/Admin/Charts", "/Admin/Ratings", "/Admin/TierLists", "/Admin/Events", "/Admin/Tools", "/Admin/Discord", "/Admin/Players"], page.FindAll(".piu-partmap .part").Select(part => part.GetAttribute("href")));
         Assert.Equal("/Admin/Site", page.Find(".ground").GetAttribute("href"));
     }
 

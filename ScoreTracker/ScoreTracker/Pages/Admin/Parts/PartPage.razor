@@ -76,6 +76,7 @@
                     {
                         <ApiCalls Azure="Azure" OnAgain="() => AskAzureAsync(true)" />
                     }
+                    <SmallThings Issues="Issues" Azure="Azure" Now="Now" Tools="Tools" Reasons="_reasons" Part="_part" OnKnown="PutAwayAsync" OnShowAgain="ShowAgainAsync" />
                 </div>
                 <aside>
                     @if (IsTheSite)
@@ -197,7 +198,7 @@
         var past = _part.Jobs.Count > 0 ? Mediator.Send(new GetRunHistoryQuery(_part.Jobs.Where(job => !job.Schedule.KeepsOneLineADay).Select(job => job.Id).ToArray(), HowFarBack)) : null;
         var days = IsTheSite || _part.Jobs.Any(job => job.Schedule.KeepsOneLineADay) ? Mediator.Send(new GetRunDaysQuery(FirstDay)) : null;
         var imports = _part == AdminParts.Imports ? Mediator.Send(new GetImportDaysQuery(TwoWeeks)) : null;
-        var upkeep = IsTheSite || _part == AdminParts.Tools ? Mediator.Send(new GetStartsAndPutAwayQuery(DateTimeOffset.MinValue)) : null;
+        var upkeep = _part.CanHaveIssues() ? Mediator.Send(new GetStartsAndPutAwayQuery(DateTimeOffset.MinValue)) : null;
         if (IsTheSite)
         {
             var (toggles, searches, crashes) = (Mediator.Send(new GetFeatureTogglesQuery()), Mediator.Send(new GetSearchCountsQuery()), Mediator.Send(new GetCrashesQuery(Now.AddDays(-TwoWeeks))));

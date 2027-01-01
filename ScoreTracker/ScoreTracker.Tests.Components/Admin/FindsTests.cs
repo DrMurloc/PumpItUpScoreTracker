@@ -7,7 +7,7 @@ namespace ScoreTracker.Tests.Components.Admin;
 
 public sealed class FindsTests
 {
-    private readonly AllThatCanBeFound _all = new([new ToolInBriefRecord("Slow Ledger", "Keeps a diary of every session."), new ToolInBriefRecord("Quiet One", null)]);
+    private readonly AllThatCanBeFound _all = new([new ToolInBriefRecord("Slow Ledger", "Keeps a diary of every session."), new ToolInBriefRecord("Quiet One", null)], [], [], DateTimeOffset.UnixEpoch);
 
     private Find First(string typed) => _all.Find(typed)!.All[0];
 

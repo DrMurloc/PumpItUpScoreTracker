@@ -15,6 +15,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     private readonly Dictionary<Guid, RunRecord> _pressed = new();
     private readonly HashSet<Guid> _over = [];
     private IReadOnlyList<LastRunRecord> _last = [];
+    private TransientIssuesRecord? _issues;
     private IDisposable? _news;
     private int _reads;
     private bool _isGone;
@@ -32,6 +33,8 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     protected AzureAnswer Azure { get; private set; } = AzureAnswer.IsAsked;
 
     protected AdminHealth Health { get; private set; } = null!;
+
+    protected TransientIssuesRecord Issues => _issues ??= IssueRules.Gather(Now, Azure.Telemetry, _last, Health.Troubles, PutAway);
 
     protected virtual IReadOnlyList<ToolHealthRecord> Tools => [];
 
@@ -83,15 +86,15 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         await ReadAsync();
     }
 
-    public async Task PutAwayAsync(LosingTool losing)
-    {
-        await Mediator.Send(new PutAwayCommand(losing.Tool.Key, losing.Share));
-        await ReadAsync();
-    }
+    public Task PutAwayAsync(LosingTool losing) => PutAwayAsync(losing.Tool.Key, losing.Share);
 
-    public async Task ShowAgainAsync(IReadOnlyList<LosingTool> putAway)
+    public Task PutAwayAsync(TransientIssue issue) => PutAwayAsync(issue.Key, issue.TimesItsUsualDay);
+
+    public Task ShowAgainAsync(IReadOnlyList<LosingTool> putAway) => ShowAgainAsync(putAway.Select(each => each.Tool.Key).ToArray());
+
+    public async Task ShowAgainAsync(IReadOnlyList<string> keys)
     {
-        await Mediator.Send(new ShowAgainCommand(putAway.Select(each => each.Tool.Key).ToArray()));
+        await Mediator.Send(new ShowAgainCommand(keys));
         await ReadAsync();
     }
 
@@ -117,13 +120,14 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         News.Know(Azure);
         Weigh();
         StateHasChanged();
+        await TakeOutWhatIsBackAsync();
     }
 
     protected async Task ReadAsync()
     {
         var mine = ++_reads;
         var more = ReadMoreAsync();
-        var last = await Mediator.Send(new GetLastRunsQuery());
+        var last = await Mediator.Send(new GetLastRunsQuery(Now - IssueRules.LooksBack));
         await more;
         if (mine != _reads) return;
         foreach (var each in last) _pressed.Remove(each.Run.Id);
@@ -133,10 +137,23 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         _last = last;
         SumUp();
         StateHasChanged();
-        if (Health.NoLongerPutAway.Count > 0) await Mediator.Send(new ShowAgainCommand(Health.NoLongerPutAway));
+        await TakeOutWhatIsBackAsync();
     }
 
     protected virtual Task WhenReadAsync(AdminRuns runs) => Task.CompletedTask;
+
+    private async Task PutAwayAsync(string key, double amount)
+    {
+        await Mediator.Send(new PutAwayCommand(key, amount));
+        await ReadAsync();
+    }
+
+    private async Task TakeOutWhatIsBackAsync()
+    {
+        if (Runs == null || PutAway.Count == 0) return;
+        var back = Health.NoLongerPutAway.Concat(Issues.NoLongerPutAway).ToArray();
+        if (back.Length > 0) await Mediator.Send(new ShowAgainCommand(back));
+    }
 
     private void SumUp()
     {
@@ -146,7 +163,9 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 
     private void Weigh()
     {
-        if (Runs is { } runs) Health = new AdminHealth(Now, Azure, runs.Broken, Tools, PutAway);
+        if (Runs is not { } runs) return;
+        Health = new AdminHealth(Now, Azure, runs.Broken, Tools, PutAway);
+        _issues = null;
     }
 
     private async Task HearAsync(RunRecord run)
