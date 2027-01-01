@@ -1,7 +1,6 @@
 @page "/Admin/PiuCenter"
 @rendermode RenderModes.Interactive
 @layout AdminLayout
-@using MassTransit
 @using MediatR
 @using Microsoft.AspNetCore.Components.Forms
 @using ScoreTracker.Catalog.Contracts
@@ -9,6 +8,7 @@
 @using ScoreTracker.Catalog.Contracts.Messages
 @using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Operations.Contracts.Commands
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Components
 
@@ -57,7 +57,6 @@ else
 }
 
 @inject IMediator Mediator;
-@inject IBus Bus;
 @inject ICurrentUserAccessor CurrentUser;
 @inject ISnackbar Snackbar;
 @inject NavigationManager NavManager;
@@ -76,7 +75,7 @@ else
     private async Task RunCrawl()
     {
         _crawlQueued = true;
-        await Bus.Publish(new CrawlPiuCenterCommand());
+        await Mediator.Send(new PressCommand("Run PIU Center Crawl", new CrawlPiuCenterCommand()));
         Snackbar.Add(L["Queued"].Value, Severity.Success);
     }
 
@@ -96,7 +95,7 @@ else
                 await stream.CopyToAsync(memory);
             }
 
-            await Bus.Publish(new ImportPiuCenterSnapshotCommand(memory.ToArray()));
+            await Mediator.Send(new PressCommand("Upload PIU Center Snapshot", new ImportPiuCenterSnapshotCommand(memory.ToArray())));
             Snackbar.Add(L["Queued"].Value, Severity.Success);
         }
         catch (Exception)

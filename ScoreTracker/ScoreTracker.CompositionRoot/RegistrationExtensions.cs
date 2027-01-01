@@ -17,6 +17,7 @@ using ScoreTracker.Identity.Wiring;
 using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
+using ScoreTracker.Operations.Wiring;
 using ScoreTracker.Randomizer.Wiring;
 using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.Rivals.Wiring;
@@ -59,6 +60,7 @@ public static class RegistrationExtensions
         builder.AddIdentity();
         builder.AddLeaderboards();
         builder.AddOfficialMirror();
+        builder.AddOperations();
         builder.AddPlayerProgress();
         builder.AddRandomizer();
         builder.AddRecaps();

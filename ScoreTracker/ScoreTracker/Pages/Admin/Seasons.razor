@@ -1,14 +1,13 @@
 @page "/Admin/Seasons"
 @rendermode RenderModes.Interactive
 @layout AdminLayout
-@using MassTransit
 @using MediatR
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Operations.Contracts.Commands
 @using ScoreTracker.Seasons.Contracts.Messages
 @using ScoreTracker.Seasons.Contracts.Queries
 @inject IMediator Mediator
-@inject IBus Bus
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
 @inject IDateTimeOffsetAccessor Clock
@@ -111,22 +110,22 @@ else
 
     private async Task RollNow()
     {
-        await Publish(new RollSeasonCommand(), L["Rolling the season."].Value);
+        await Press("Roll now", new RollSeasonCommand(), L["Rolling the season."].Value);
     }
 
     private async Task Backfill()
     {
-        await Publish(new BackfillSeasonsCommand(),
+        await Press("Backfill seasons", new BackfillSeasonsCommand(),
             L["Backfilling seasons. The pools rebuild in the background; reload in a few minutes."].Value);
     }
 
-    private async Task Publish<T>(T message, string confirmation) where T : class
+    private async Task Press(string button, object message, string confirmation)
     {
         _working = true;
         _message = null;
         try
         {
-            await Bus.Publish(message);
+            await Mediator.Send(new PressCommand(button, message));
             _message = confirmation;
         }
         finally

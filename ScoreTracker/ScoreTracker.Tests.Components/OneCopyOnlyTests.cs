@@ -30,16 +30,18 @@ public sealed class OneCopyOnlyTests
     }
 
     [Fact]
-    public void TheLiveCopyRunsTheJobsTheBotTheUnfinishedImportsAndTheRecaps()
+    [Trait("Verifies", "RUNLOG-006")]
+    public void TheLiveCopyRunsTheJobsTheBotTheUnfinishedImportsTheRecapsAndTheRunLog()
     {
         var started = WhatStartsWithTheSite(Settings());
 
-        Assert.Equal([typeof(BotHostedService), typeof(StartupRecoveryPublisher), typeof(RecapsUpToDatePublisher)],
+        Assert.Equal([typeof(RunLogWriter), typeof(BotHostedService), typeof(StartupRecoveryPublisher), typeof(RecapsUpToDatePublisher)],
             started.Select(service => service.ImplementationType).OfType<Type>());
         Assert.Single(started, service => service.ImplementationFactory != null);
     }
 
     [Fact]
+    [Trait("Verifies", "RUNLOG-006")]
     public void ACopyOnStandbyStartsNoneOfIt()
     {
         Assert.Empty(WhatStartsWithTheSite(Settings(standby: "true")));

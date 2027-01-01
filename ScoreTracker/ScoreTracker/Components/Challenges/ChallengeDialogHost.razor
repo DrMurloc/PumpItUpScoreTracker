@@ -4,6 +4,7 @@
 @using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Operations.Contracts.Commands
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
@@ -13,7 +14,6 @@
 @using ScoreTracker.WeeklyChallenge.Contracts.Queries
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services.HomeDashboard
-@using MassTransit
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @implements IDisposable
 
@@ -143,7 +143,6 @@
 @inject ChartCatalogCache ChartCatalog
 @inject CommunityGlowReader CommunityGlow
 @inject IFileUploadClient FileUpload
-@inject IBus Bus
 @inject ISnackbar Snackbar
 @inject ILogger<ChallengeDialogHost> Logger
 @inject NavigationManager NavManager
@@ -407,7 +406,7 @@
     private async Task Rotate()
     {
         _submitting = true;
-        await Bus.Publish(new RotateWeeklyChartsCommand(Mix));
+        await Mediator.Send(new PressCommand("Process Weekly Charts", new RotateWeeklyChartsCommand(Mix)));
         _rotateOpen = false;
         _submitting = false;
         Snackbar.Add(L["Rotation started."].Value, Severity.Success);
