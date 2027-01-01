@@ -31,6 +31,7 @@ internal sealed class PqlSheet
     private readonly IReadOnlyDictionary<MixEnum, PqlChartSet> _byMix;
     private readonly IReadOnlyDictionary<ChartType, PqlChartSet> _byType;
     private readonly bool[] _isAnotherChart;
+    private readonly Lazy<IReadOnlyDictionary<PqlField, IReadOnlyList<PqlPerson>>> _people;
     private readonly int[] _places;
     private readonly ConcurrentDictionary<MixEnum, PqlValues> _versions;
 
@@ -40,6 +41,11 @@ internal sealed class PqlSheet
         History = history;
         Skills = new PqlValues(skills);
         _versions = new ConcurrentDictionary<MixEnum, PqlValues>();
+        _people = new Lazy<IReadOnlyDictionary<PqlField, IReadOnlyList<PqlPerson>>>(() =>
+            new Dictionary<PqlField, IReadOnlyList<PqlPerson>>
+            {
+                [PqlFields.Artist] = PqlPerson.WhoMadeTheSongs(charts), [PqlFields.StepArtist] = PqlPerson.WhoMadeTheSteps(charts)
+            });
         _places = charts.Select(facts => facts.Chart.Mix.PlaceInReadingOrder()).ToArray();
         _isAnotherChart = charts.Select((facts, chart) => chart == 0 || charts[chart - 1].Chart.Id != facts.Chart.Id)
             .ToArray();
@@ -62,7 +68,7 @@ internal sealed class PqlSheet
         (History, Skills, Names, Credits) = (before.History, before.Skills, before.Names, before.Credits);
         (_byLevel, _byLevelEver, _byOldNumber) = (before._byLevel, before._byLevelEver, before._byOldNumber);
         (_byMix, _byType, _versions) = (before._byMix, before._byType, before._versions);
-        (_places, _isAnotherChart) = (before._places, before._isAnotherChart);
+        (_places, _isAnotherChart, _people) = (before._places, before._isAnotherChart, before._people);
         _columns = new Dictionary<PqlField, PqlColumn>(before._columns)
         {
             [PqlFields.NoteCount] = new(PqlFields.NoteCount, charts, PqlPlayer.Nobody)
@@ -106,6 +112,11 @@ internal sealed class PqlSheet
     public PqlColumn Column(PqlField field)
     {
         return _columns[field];
+    }
+
+    public IReadOnlyList<PqlPerson> PeopleBehind(PqlField field)
+    {
+        return _people.Value[field];
     }
 
     public PqlChartSet On(MixEnum mix)

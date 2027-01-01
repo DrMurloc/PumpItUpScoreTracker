@@ -17,21 +17,21 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - BIGWIN-014 Backfill Highlights copies big wins the community feeds still hold (removed 2027-01-01): nothing was left to copy.
 - BULKADD-012 Songs are created one at a time, and a failure stops only its own song (removed 2027-01-01): a song that fails leaves nothing behind. Replaced by BULKADD-017.
 - BULKADD-014 Uploading the file again retries what failed (removed 2027-01-01): no song is ever left half in. Replaced by BULKADD-018.
-- CHANNEL-010 The Channel filter on `/Charts` (removed 2027-01-01): a filter asks for a channel. Replaced by PQL-002.
+- CHANNEL-010 The Channel filter on `/Charts` (removed 2027-01-01): a filter asks for a channel. Replaced by CHLIST-016.
 - CHANNEL-011 The chart search's address carries the channel picks (removed 2027-01-01): the address holds one filter, and the older one is still read. Replaced by CHLIST-008.
 - CHANNEL-014 The randomizer's Channels row (removed 2026-12-28): a filter asks for channels. Replaced by PQL-002.
 - CHARTS-001 The chart list is the mix in view's catalog (removed 2027-01-01): the chart list has a spec of its own. Replaced by CHLIST-001.
 - CHARTS-002 The address carries the whole search (removed 2027-01-01): the address holds one filter, in PQL, in place of a key for each. Replaced by CHLIST-007.
 - CHARTS-003 Older addresses still land on the chart list (removed 2027-01-01): every older address opens the same charts, and not only the oldest. Replaced by CHLIST-008.
-- CHARTS-004 The applied filters read as chips (removed 2027-01-01): a filter says itself in words. Replaced by PQL-023.
-- CHARTS-005 The Filters drawer opens on the everyday filters (removed 2027-01-01): a filter can ask for all that the drawer did. Replaced by PQL-002.
-- CHARTS-006 More filters keeps the ones you pick (removed 2027-01-01): every filter is there for everybody, and nobody picks which ones they see. Replaced by PQL-002.
-- CHARTS-007 A chip facet counts what each choice would give (removed 2027-01-01): a filter counts what it finds. Replaced by PQL-019.
+- CHARTS-004 The applied filters read as chips (removed 2027-01-01): a filter says itself in words. Replaced by CHLIST-018.
+- CHARTS-005 The Filters drawer opens on the everyday filters (removed 2027-01-01): a filter can ask for all that the drawer did. Replaced by CHLIST-016.
+- CHARTS-006 More filters keeps the ones you pick (removed 2027-01-01): every filter is there for everybody, and nobody picks which ones they see. Replaced by CHLIST-016.
+- CHARTS-007 A chip facet counts what each choice would give (removed 2027-01-01): a filter counts what it finds. Replaced by CHLIST-017.
 - CHARTS-008 How the content filters match (removed 2027-01-01): a filter asks for each of these facts. Replaced by PQL-002.
-- CHARTS-009 The pickers for artists, skills and debut mixes (removed 2027-01-01): a filter asks for names, skills and mixes. Replaced by PQL-002.
+- CHARTS-009 The pickers for artists, skills and debut mixes (removed 2027-01-01): a filter asks for names, skills and mixes. Replaced by CHLIST-016.
 - CHARTS-010 How the community filters match (removed 2027-01-01): a filter asks for the ratings, and Community Vote is no filter any more: its number is the scoring level of the mixes before Phoenix. Replaced by PQL-002.
 - CHARTS-011 Your own scores filter on the mix's own scoring (removed 2027-01-01): a filter asks about the player. Replaced by PQL-009.
-- CHARTS-012 A range runs over the mix's own values, and an end filters nothing (removed 2027-01-01): a filter names the two ends. Replaced by PQL-005.
+- CHARTS-012 A range runs over the mix's own values, and an end filters nothing (removed 2027-01-01): a filter names the two ends. Replaced by CHLIST-016.
 - CHARTS-013 The sorts and the way each one runs (removed 2027-01-01): the sorts are the new list's. Replaced by CHLIST-006.
 - CHARTS-014 The sort in use is printed on every result (removed 2027-01-01): the sorts are the new list's. Replaced by CHLIST-006.
 - CHARTS-015 Three densities, remembered (removed 2027-01-01): the looks are the new list's. Replaced by CHLIST-005.
@@ -138,8 +138,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - THEME-008 A community leaderboard colors each rating against its own members (removed 2026-12-26): the gem beside a rating says how high it is.
 - TOOLDIR-008 The connect dialog for a tool that reads scores (removed 2026-12-26): an invite page says what the tool gets and connects at one press, and a row in the directory asks on the spot. Replaced by TOOLDIR-019.
 - TOOLDIR-012 Review access lists who can read your scores (removed 2026-12-26): the page itself lists them, with nothing to open. Replaced by TOOLDIR-003.
-- VERSION-008 What a version pick on `/Charts` means (removed 2027-01-01): a filter asks for an update, or for all of them up to one. Replaced by PQL-002.
-- VERSION-009 The `/Charts` Version facet's chips (removed 2027-01-01): a filter asks for an update. Replaced by PQL-002.
+- VERSION-008 What a version pick on `/Charts` means (removed 2027-01-01): a filter asks for an update, or for all of them up to one. Replaced by CHLIST-016.
+- VERSION-009 The `/Charts` Version facet's chips (removed 2027-01-01): a filter asks for an update. Replaced by CHLIST-016.
 - VERSION-010 `/Charts` keeps the picks in its address and names them in chips (removed 2027-01-01): the address holds one filter, and the older one is still read. Replaced by CHLIST-008.
 - WEEKLY-005 A signed-in player records a score from the open board (removed 2026-12-27): the page records with the score form. Replaced by WEEKPAGE-022.
 - WEEKLY-010 What a chart's card and leaderboard show (removed 2026-12-27): the page shows one whole board in place of cards. Replaced by WEEKPAGE-001.

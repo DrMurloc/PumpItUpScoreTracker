@@ -14,11 +14,16 @@ internal sealed partial record PlainSearch(IReadOnlyList<NameWord> Words, PqlCon
 
     public static PlainSearch Read(string? text, PqlWords words)
     {
-        var said = text is { Length: > MostLetters } ? text[..MostLetters] : text ?? "";
+        var said = WhatIsRead(text);
         return ALevel().Match(said) is { Success: true } level && LevelOf(level, words) is { } condition
             ? new PlainSearch(NameLetters.WordsOf($"{said[..level.Index]} {said[(level.Index + level.Length)..]}"), condition,
                 level.Value.Trim())
             : new PlainSearch(NameLetters.WordsOf(said), null, null);
+    }
+
+    public static string WhatIsRead(string? text)
+    {
+        return text is { Length: > MostLetters } ? text[..MostLetters] : text ?? "";
     }
 
     private static PqlCondition? LevelOf(Match said, PqlWords words)

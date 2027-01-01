@@ -5,13 +5,13 @@ prefix: CHOOSE
 
 ## Purpose
 
-A player says which charts they want in one of two ways that write each other: in a field, as a filter such as `level
-between S20-S22 and passed = false`, and on a map of all levels, where one stroke of a thumb says "S20 to S22". This
-spec says what a player can count on from both, on every page that has them, and how a set of levels is said in a
+A player says which charts they want in one of two ways that write each other: in a field, as a filter such as
+`level between S20-S22 and passed = false`, and on a map of all levels, where one stroke of a thumb says "S20 to S22".
+This spec says what a player can count on from both, on every page that has them, and how a set of levels is said in a
 line. What a filter can ask, what fits where in it and how many charts it finds is the language's, and the page brings
-it along. What a page does with the charts is in that page's spec, and what both parts look like and what can be set
-on them is on their pages in the storybook (see STORY-002). One folder alone is picked with the folder picker, which
-is not described here.
+it along. What a page does with the charts is in that page's spec, the Chart Randomizer's (see RAND-020) or the chart
+list's (see CHLIST-015), and what both parts look like and what can be set on them is on their pages in the storybook
+(see STORY-002). One folder alone is picked with the folder picker, which is not described here.
 
 ## Requirements
 

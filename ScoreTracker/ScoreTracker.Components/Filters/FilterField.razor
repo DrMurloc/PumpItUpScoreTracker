@@ -13,7 +13,7 @@
 @attribute [ReadsVariable("--list-wide", "46rem at most", "Set around it: how wide the list is there.")]
 @inject IStringLocalizer L
 
-<div @attributes="More" class="piu-filterfield" data-settles data-script="@Assets[LibraryFiles.Folder + LibraryFiles.FiltersScript]" data-bare="@Bare.When()" data-in-flow="@InFlow.When()" data-looks="@OnLook.HasDelegate.When()" data-live="@RendererInfo.IsInteractive.When()"
+<div @attributes="More" class="piu-filterfield" data-settles data-script="@Assets[LibraryFiles.Folder + LibraryFiles.FiltersScript]" data-bare="@Bare.When()" data-in-flow="@InFlow.When()" data-looks="@OnLook.HasDelegate.When()" data-starts="@StartsInIt.When()" data-live="@RendererInfo.IsInteractive.When()"
      data-puts="@_puts" data-stands="@_put" data-answer="@_answer" @onfilterasked="Hearing" @onfilterasked:stopPropagation="true">
     <div class="frame">
         <div class="f-field"><div class="f-in">
@@ -145,6 +145,10 @@
     [Parameter]
     [Says("The list takes room of its own, in a dialog.")]
     public bool InFlow { get; set; }
+
+    [Parameter]
+    [Says("The caret is in it as soon as it’s there, for whoever works with a mouse. A phone’s keyboard waits for a press, and so does the caret of whoever goes through the page with the keys.")]
+    public bool StartsInIt { get; set; }
 
     [Parameter]
     [Says("The button’s words for a number of charts. Without it: “Show 449 charts”.")]

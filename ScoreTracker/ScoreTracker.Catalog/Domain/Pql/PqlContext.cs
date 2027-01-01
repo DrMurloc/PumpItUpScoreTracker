@@ -11,9 +11,10 @@ internal sealed class PqlContext
     private readonly Dictionary<string, PqlChartSet> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PqlReading> _read = new(StringComparer.Ordinal);
 
-    public PqlContext(PqlMixes mixes, PqlPlayer player, GetPqlHelpQuery question, CancellationToken cancellation)
+    public PqlContext(PqlMixes mixes, PqlPlayer player, GetPqlHelpQuery question, CancellationToken cancellation,
+        PqlChartSet? among = null)
     {
-        Mixes = mixes;
+        (Mixes, Player) = (mixes, player);
         Words = question.OffersEveryMix ? mixes.Words : mixes.WordsBeforeEveryMix;
         IsSignedIn = question.UserId != null;
         LeavesOutThePlayer = !IsSignedIn && !question.NeedsThePlayer;
@@ -23,7 +24,7 @@ internal sealed class PqlContext
                                              (OffersEveryMix || field != PqlFields.ScoringLevel ||
                                               !mixes.Newest.UsesLegacyScoring())).ToArray();
         _cancellation = cancellation;
-        _engine = new PqlEngine(mixes, player);
+        _engine = new PqlEngine(mixes, player, among);
         Meanings = new PqlMeanings(this);
     }
 
@@ -33,6 +34,8 @@ internal sealed class PqlContext
     }
 
     public PqlMixes Mixes { get; }
+
+    public PqlPlayer Player { get; }
 
     public PqlWords Words { get; }
 

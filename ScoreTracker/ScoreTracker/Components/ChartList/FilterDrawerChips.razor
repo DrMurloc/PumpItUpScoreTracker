@@ -1,0 +1,50 @@
+@if (_items.Count > 0)
+{
+    <div class="fd-chips" data-look="@Look"><ChoiceChips T="FilterPress" Items="_items" Values="_on" ValuesChanged="PressAsync" Label="@Label" aria-label="@Name" /></div>
+}
+
+@code {
+    private IReadOnlyList<Choice<FilterPress>> _items = [];
+    private HashSet<FilterPress> _on = [];
+    private HashSet<FilterPress> _told = [];
+    private int _running;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<FilterChoices> Choices { get; set; } = [];
+
+    [Parameter] [EditorRequired] public FilterDrawerWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public EventCallback<FilterPress> OnPress { get; set; }
+
+    [Parameter] public string Label { get; set; } = "";
+
+    [Parameter] public string? Name { get; set; }
+
+    [Parameter] public string? Look { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var all = Choices.SelectMany(choices => choices.All.Select(choice => (choices.Kind, Choice: choice, Press: new FilterPress(choices.Kind, choice.Pql)))).ToArray();
+        _items = all.Select(each => new Choice<FilterPress>(each.Press, Words.Of(each.Kind, each.Choice))
+        {
+            Count = each.Choice.Count, Picture = Look == "cell" ? @<b>@each.Choice.Count.ToString("N0")</b> : null
+        }).ToArray();
+        _on = all.Where(each => each.Choice.IsOn).Select(each => each.Press).ToHashSet();
+        if (_running == 0) _told = _on;
+    }
+
+    private async Task PressAsync(IReadOnlySet<FilterPress> on)
+    {
+        var pressed = on.Union(_told).FirstOrDefault(press => on.Contains(press) != _told.Contains(press));
+        _told = on.ToHashSet();
+        if (pressed == null) return;
+        _running++;
+        try
+        {
+            await OnPress.InvokeAsync(pressed);
+        }
+        finally
+        {
+            if (--_running == 0) _told = _on;
+        }
+    }
+}

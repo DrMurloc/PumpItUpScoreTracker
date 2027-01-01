@@ -8,6 +8,7 @@
 @if (_list is { } list)
 {
     <ChartListStyles />
+    <FilterDrawerStyles />
     <div class="cl" data-mix="@Palettes.SlugFor(Shell.ThemeMix)">
         <PageFrame>
             <div class="cl-page" data-cl-first data-address="@list.Asked.Written" data-older="@(list.Asked.IsOlder ? "" : null)">

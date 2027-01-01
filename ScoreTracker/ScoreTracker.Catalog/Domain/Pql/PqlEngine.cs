@@ -1,10 +1,10 @@
 namespace ScoreTracker.Catalog.Domain.Pql;
 
-internal sealed class PqlEngine(PqlMixes mixes, PqlPlayer player)
+internal sealed class PqlEngine(PqlMixes mixes, PqlPlayer player, PqlChartSet? among = null)
 {
     private readonly Dictionary<PqlField, PqlColumn> _aboutThePlayer = new();
 
-    public PqlChartSet All => mixes.All;
+    public PqlChartSet All { get; } = among?.And(mixes.All) ?? mixes.All;
 
     public PqlChartSet Find(PqlNode? node)
     {

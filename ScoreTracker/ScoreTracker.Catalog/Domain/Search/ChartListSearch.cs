@@ -28,7 +28,14 @@ internal sealed class ChartListSearch
 
     public PqlChartSet Found { get; }
 
-    public IReadOnlyList<PqlHelpCondition> Conditions => PqlHelper.ConditionsOf(_context, Written, _finished, Among);
+    public IReadOnlyList<PqlHelpCondition> Conditions
+    {
+        get
+        {
+            var on = QuickFilter.LitIn(_context, QuickFilter.OfferedFor(_context), Written);
+            return new PqlOptions(_context, Written).Conditions(Among, part => on.Any(quick => quick.Says(_context, part)));
+        }
+    }
 
     public int? CountWithoutText => _typed == null ? null : _context.Find(_finished).Count;
 

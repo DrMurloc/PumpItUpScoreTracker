@@ -26,11 +26,7 @@ internal sealed class PqlStroke(PqlContext context)
         if (mine.Length == 0)
             return by == "" ? text.Trim() : $"{by} and {InFront(read.Kept)}";
 
-        text = PqlPhrases.CutAll(context, text, mine.Skip(1).Select(part => part.Place));
-        var place = mine[0].Place;
-        return by == ""
-            ? PqlPhrases.Drop(new PqlSource(text, context.Words), place)
-            : (text[..place.From] + by + text[place.To..]).Trim();
+        return PqlPhrases.PutInPlaceOf(context, text, mine, by);
     }
 
     private string InFront(string kept)

@@ -129,6 +129,7 @@ public sealed class LabPage : ComponentBase
             "LivePlainListToTheEnd" => Draw.Part<PlainLists>(("GivesWayAtItsEnd", true)),
             "Calculator" => Draw.Part<Calculators>(),
             "LiveRandomizer" => Draw.Live<Randomizers>(),
+            "LiveFilterDrawer" => Draw.Live<FilterDrawers>(),
             "LiveWatchedDraw" => Draw.Live<WatchedDraws>(),
             "LiveBracket" => Draw.Live<Brackets>(),
             "NightsThenLive" or "LiveNights" => Draw.Part<Nights>(("IsLive", true)),

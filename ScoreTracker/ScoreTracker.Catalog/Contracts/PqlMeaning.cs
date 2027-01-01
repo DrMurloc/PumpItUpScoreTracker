@@ -1,7 +1,12 @@
 namespace ScoreTracker.Catalog.Contracts;
 
 [ExcludeFromCodeCoverage]
-public sealed record PqlHelpCondition(string Text, PqlMeaning Means, string Without, int CountWithout);
+public sealed record PqlHelpCondition(string Text, PqlMeaning Means, string Without, int CountWithout)
+{
+    public FilterPart? SaidIn { get; init; }
+
+    public bool IsAQuickFilter { get; init; }
+}
 
 [ExcludeFromCodeCoverage]
 public abstract record PqlMeaning

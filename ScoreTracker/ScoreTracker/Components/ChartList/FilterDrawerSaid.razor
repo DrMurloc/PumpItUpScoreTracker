@@ -1,0 +1,54 @@
+@if (_said.Length > 0)
+{
+    <div class="fd-said" role="group" aria-label="@L["Filters that are on"]">
+        @foreach (var (condition, at) in _said.Select((condition, at) => (condition, at)))
+        {
+            var words = _words.Of(condition);
+            <span class="piece" @key="(condition.Text, _said.Take(at).Count(before => before.Text == condition.Text))" data-wide="@Mark(IsCut(at, MostOnAWidePage))" data-narrow="@Mark(IsCut(at, MostOnAPhone))">
+                <button type="button" commandfor="@Opens" command="show-modal" data-field-of="@condition.SaidIn" data-field-at="start" @onclick="() => OnOpen.InvokeAsync(condition.SaidIn)">@words</button>
+                <button type="button" class="out" aria-label="@L["Without {0}", words]" @onclick="() => OnTakeOut.InvokeAsync(condition)"><Icon Name="IconName.Close" /></button>
+            </span>
+        }
+        @foreach (var (look, most) in new[] { ("wide", MostOnAWidePage), ("narrow", MostOnAPhone) })
+        {
+            @if (_said.Length > most)
+            {
+                <span class="piece more" data-look="@look"><button type="button" commandfor="@Opens" command="show-modal">@L["Charts: {0} more", _said.Length - most + 1]</button></span>
+            }
+        }
+        @if (_said.Length > 1)
+        {
+            <button type="button" class="clear" @onclick="OnClear">@L["Charts: Clear"]</button>
+        }
+    </div>
+}
+
+@code {
+    private const int MostOnAWidePage = 5;
+    private const int MostOnAPhone = 3;
+
+    private FilterDrawerWords _words = null!;
+    private PqlHelpCondition[] _said = [];
+
+    [Parameter] [EditorRequired] public IReadOnlyList<PqlHelpCondition> Conditions { get; set; } = [];
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public string Opens { get; set; } = "";
+
+    [Parameter] public EventCallback<FilterPart?> OnOpen { get; set; }
+
+    [Parameter] public EventCallback<PqlHelpCondition> OnTakeOut { get; set; }
+
+    [Parameter] public EventCallback OnClear { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _words = new FilterDrawerWords(L, Mix);
+        _said = Conditions.Where(condition => !condition.IsAQuickFilter).ToArray();
+    }
+
+    private bool IsCut(int at, int most) => _said.Length > most && at >= most - 1;
+
+    private static string? Mark(bool isOn) => isOn ? "" : null;
+}

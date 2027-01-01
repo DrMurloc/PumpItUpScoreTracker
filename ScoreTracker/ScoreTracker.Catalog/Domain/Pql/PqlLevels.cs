@@ -37,7 +37,11 @@ internal static class PqlLevels
 
     public static IReadOnlyList<FilterLevel> NamedBy(PqlNode? tree, PqlMixes mixes)
     {
-        var parts = PqlTree.BetweenTheOuterAnds(tree);
+        return NamedBy(PqlTree.BetweenTheOuterAnds(tree), mixes);
+    }
+
+    public static IReadOnlyList<FilterLevel> NamedBy(IReadOnlyList<PqlNode> parts, PqlMixes mixes)
+    {
         var engine = new PqlEngine(mixes, PqlPlayer.Nobody);
         var aboutLevels = parts.Where(part => IsAboutLevels(part, mixes, engine)).ToArray();
         if (aboutLevels.Length == 0 || parts.Except(aboutLevels).SelectMany(PqlTree.ConditionsOf)

@@ -8,7 +8,6 @@ internal sealed record ChartsByName(IReadOnlySet<Guid> Charts, string? Meant);
 
 internal sealed class NameIndex
 {
-    private const int LettersToLookInside = 3;
     private const int LettersToComeNear = 4;
     private const int LettersToMissTwo = 7;
 
@@ -28,8 +27,8 @@ internal sealed class NameIndex
         foreach (var steps in catalog.Charts.GroupBy(chart => chart.On[0].StepArtist))
             if (steps.Key is { } credit) Add(Credited(credit, Artists.WhoStepped(steps.First().On[0])), steps);
 
-        _names = charts.Select(name => new Entry(NameLetters.WordsOf(name.Key), name.Value)).ToArray();
-        _words = _names.SelectMany(name => name.Words.Select(word => (word.Letters, word.Written, name.Charts.Count)))
+        _names = charts.Select(name => new Entry(new SearchedName(name.Key), name.Value)).ToArray();
+        _words = _names.SelectMany(name => name.Name.Words.Select(word => (word.Letters, word.Written, name.Charts.Count)))
             .GroupBy(word => word.Letters, StringComparer.Ordinal)
             .OrderByDescending(word => word.Sum(each => each.Count)).ThenBy(word => word.Key, StringComparer.Ordinal)
             .Select(word => KeyValuePair.Create(word.Key, word.First().Written)).ToLookup(word => word.Key[0]);
@@ -48,7 +47,7 @@ internal sealed class NameIndex
         var asSaid = ChartsWith(words);
         if (asSaid.Count > 0) return new ChartsByName(asSaid, null);
 
-        var near = words.Select(Nearest).TakeWhile(word => _names.Any(name => name.Has(word.Letters))).ToArray();
+        var near = words.Select(Nearest).TakeWhile(word => _names.Any(name => name.Name.Has(word.Letters))).ToArray();
         var meant = near.Length < words.Count || near.SequenceEqual(words) ? asSaid : ChartsWith(near);
         return new ChartsByName(meant, meant.Count > 0 ? string.Join(' ', near.Select(word => word.Written)) : null);
     }
@@ -64,13 +63,13 @@ internal sealed class NameIndex
         foreach (var word in words.DistinctBy(word => word.Letters))
         {
             if (found?.Count == 0) break;
-            var those = _names.Where(name => name.Has(word.Letters)).SelectMany(name => name.Charts);
+            var those = _names.Where(name => name.Name.Has(word.Letters)).SelectMany(name => name.Charts);
             if (found == null) found = those.ToHashSet();
             else found.IntersectWith(those);
         }
 
         var together = string.Concat(words.Select(word => word.Letters));
-        return (found ?? []).Union(_names.Where(name => name.Whole.StartsWith(together, StringComparison.Ordinal))
+        return (found ?? []).Union(_names.Where(name => name.Name.StartsWith(together))
             .SelectMany(name => name.Charts)).ToHashSet();
     }
 
@@ -106,18 +105,5 @@ internal sealed class NameIndex
         return last[word.Length];
     }
 
-    private sealed class Entry(IReadOnlyList<NameWord> words, IReadOnlySet<Guid> charts)
-    {
-        public IReadOnlyList<NameWord> Words => words;
-
-        public string Whole { get; } = string.Concat(words.Select(word => word.Letters));
-
-        public IReadOnlySet<Guid> Charts => charts;
-
-        public bool Has(string word)
-        {
-            return words.Any(each => each.Letters.StartsWith(word, StringComparison.Ordinal)) ||
-                   (word.Length >= LettersToLookInside && Whole.Contains(word, StringComparison.Ordinal));
-        }
-    }
+    private sealed record Entry(SearchedName Name, IReadOnlySet<Guid> Charts);
 }

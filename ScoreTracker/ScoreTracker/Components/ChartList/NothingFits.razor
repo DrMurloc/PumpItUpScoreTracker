@@ -2,6 +2,7 @@
     @if (!List.Page.IsWhole && List.Page.WrittenFilter.Length == 0)
     {
         <h2>@L["The filter isn’t finished"]</h2>
+        <Button Kind="Kind.Primary" Opens="@ChartListView.Drawer" OnClick="OnFinish">@L["Finish it in PQL"]</Button>
     }
     else
     {
@@ -26,6 +27,8 @@
     private string[] _without = [];
 
     [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
+
+    [Parameter] public EventCallback OnFinish { get; set; }
 
     private ChartListPage Page => List.Page;
 

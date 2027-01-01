@@ -9,12 +9,12 @@ claims:
 ## Purpose
 
 `/Charts` lists every chart of the mix in view, for anyone. A player types part of a name or a level, presses a quick
-filter, or opens a link somebody sent them, and sorts what's left. Each result says which mix the chart comes from
-and, once signed in, how they stand on it. The address holds the whole search, so it can be kept and shared. What a
-filter can ask, and what it finds, is the filter language's (see PQL-001). The parts the list is made of are the
-component library's (see GAMELIB-006, MIXKIT-010, MIXKIT-011). The chart's dialog (see DETAILS-001), the score form
-(see RECORD-001), the lists To Do and Favorites (see CHARTS-021) and the export (see EXPORT-001) have specs of their
-own.
+filter, says more in the drawer, or opens a link somebody sent them, and sorts what's left. Each result says which mix
+the chart comes from and, once signed in, how they stand on it. The address holds the whole search, so it can be kept
+and shared. What a filter can ask, and what it finds, is the filter language's (see PQL-001). The parts the list is
+made of are the component library's (see GAMELIB-006, MIXKIT-010, MIXKIT-011). The chart's dialog (see DETAILS-001),
+the score form (see RECORD-001), the lists To Do and Favorites (see CHARTS-021) and the export (see EXPORT-001) have
+specs of their own.
 
 ## Requirements
 
@@ -284,9 +284,10 @@ of charts it brings and only where that's one or more.
 
 ### Requirement: CHLIST-011 A filter nobody can read finds nothing, and one about a player needs them
 An address whose filter can't be read (see PQL-011) MUST list no chart, and never every chart. It MUST say "The filter
-isn’t finished", with "Start over". Where a part of the filter is finished that part MUST count (see PQL-016), and the
-same words MUST stand over what it finds. For somebody who isn't signed in, what a filter asks about the player MUST
-be left out, the charts that fit the rest MUST be listed, and a line over them MUST say what is about the player (see
+isn’t finished", with "Finish it in PQL", which opens the drawer where it's written (see CHLIST-015), and "Start
+over". Where a part of the filter is finished that part MUST count (see PQL-016), and the same words MUST stand over
+what it finds and open the drawer there. For somebody who isn't signed in, what a filter asks about the player MUST be
+left out, the charts that fit the rest MUST be listed, and a line over them MUST say what is about the player (see
 PQL-022) and lead to signing in and back (see SIGNIN-008). What was left out MUST stay in the address.
 
 #### Scenario: a filter cut off on the way
@@ -378,3 +379,87 @@ press anywhere on a row MUST open the chart's details.
 - **GIVEN** a visitor views the Table
 - **WHEN** they pick Duration in the menu
 - **THEN** a column Duration stands before My score, and the longest songs come first
+
+### Requirement: CHLIST-015 One filter, said in two ways
+Filters MUST open a drawer with two sides: "Options", to press, and "PQL", the field CHOOSE-012 describes, with its
+list and its help. Both MUST be the same filter: what's pressed in one MUST stand in the other. What Options has no
+button for, such as an `or`, it MUST say in words, with the way to it in PQL, and a press there MUST add to it. The
+list and its number MUST follow each press, and what's being written as far as it's finished (see PQL-016). "Clear
+all" MUST empty the filter and leave the search. ✕, "Show {n} charts", Escape, Back and a press beside the drawer MUST
+all close it and take nothing away, and what was done in it MUST be one step in the history.
+
+#### Scenario: from one side to the other
+- **GIVEN** PlayerOne has stroked S20 to S22 on the map in Options and pressed "Not passed"
+- **WHEN** they turn to PQL
+- **THEN** the field reads `level between S20-S22 and passed = false`
+
+#### Scenario: something only PQL can say
+- **GIVEN** the filter is `(level = S22 or level = D24) and bpm >= 180`, where the first condition is an `or`
+- **WHEN** PlayerOne presses "Remix" in Options
+- **THEN** the filter is the same with `and songType = 'Remix'` behind it
+- **AND** Options says the first condition in words
+
+#### Scenario: Back
+- **GIVEN** a player has pressed three choices in the drawer
+- **WHEN** they press Back
+- **THEN** the drawer is closed, and the list still holds what the three leave
+
+### Requirement: CHLIST-016 What Options asks
+Options MUST ask what the table says, in its order, each part only where it says. The parts up to Channel MUST stand
+open, and those behind it folded, each saying in words what's picked in it. Any other span, with two ends of one's
+own, is written in PQL.
+
+| Part | Asks | There |
+|---|---|---|
+| Level | the levels, on the map of CHOOSE-001; before Exceed the names levels had | always |
+| Type | the chart types | where two of them would find something |
+| Your scores | Passed, Not passed, Broken, Not played | signed in |
+| Skills | the nine most charts have, or all of them | always |
+| Song Artist, Step Artist | the five people with most of the charts that are left, and anybody by name (see PQL-026) | always |
+| Song type | the cuts of a song | always |
+| Channel | the mix's channels, in the game's order (see CHANNEL-003) | where the mix has channels |
+| Your scores on other mixes | passed or not, on each mix they've passed something on, or on any | signed in |
+| Grade, plate and lists | a lowest grade, a span of scores, the plate, To Do and Favorites, the top 50 on Phoenix 2, how long ago the best was set; before Phoenix the grade is a letter, with no score and no plate | signed in |
+| How hard it is | to pass, to score, the scoring level, notes per second, notes; where nobody has rated the mix's charts it says so | always |
+| Speed and length | BPM, whether it changes, the song's length | always |
+| Through the mixes | what the mix did to the chart, which update brought it, or in its place "Up to" one, everything that came with it or before, for a machine that's behind; the mix it first came out on; which mixes it was on or wasn't | always, the updates on a mix with more than one |
+
+#### Scenario: a machine one update behind
+- **GIVEN** Phoenix 2's newest update is 1.03.0, and 4,847 of its 4,940 charts came with 1.02.0 or before
+- **WHEN** a player whose machine has 1.02.0 picks it under "Up to"
+- **THEN** the filter is `version <= '1.02.0'`, and the list holds those 4,847
+
+#### Scenario: a mix without channels
+- **GIVEN** no song of Exceed, the mix in view, has a channel
+- **WHEN** a visitor opens the drawer
+- **THEN** there is no Channel in it
+
+### Requirement: CHLIST-017 Every choice says what it would leave
+Beside each choice in Options MUST stand how many charts the list would hold with it, together with the search and all
+else that's asked (see LIB-025). Choices of one kind MUST add up, and choices of two kinds MUST narrow each other. A
+choice that's on among others of its kind MUST say how many of the list's charts are its own. One that would find
+nothing MUST be faint, stay in its place and still take a press.
+
+#### Scenario: songs at 22
+- **GIVEN** Phoenix 2 has 266 charts at level 22, and 244 of them have an Arcade song, 9 a remix, 7 a short cut and 6 a full song
+- **WHEN** a visitor has picked level 22 and opens the drawer
+- **THEN** Song type reads Arcade 244, Remix 9, Short Cut 7 and Full Song 6
+
+#### Scenario: a second one of a kind
+- **GIVEN** the same visitor has pressed "Remix", and the list holds 9 charts
+- **WHEN** they press "Short Cut" as well
+- **THEN** the list holds 16 charts, and the two still say 9 and 7
+
+### Requirement: CHLIST-018 What's on stands in words over the list
+Over the list each condition of the filter MUST stand in words, by its short name (see PQL-023), with a ✕ that takes
+out that one alone. A press on the words MUST open the drawer where the condition is said. What a quick filter says by
+being lit MUST NOT be said again. Where there's no room for all of them the last place MUST say how many more there
+are and open the drawer. "Clear" MUST take the whole filter away and leave the search, and the button Filters MUST say
+how many conditions there are, those of the quick filters too, but not what was left out for want of a sign-in (see
+CHLIST-011).
+
+#### Scenario: three conditions
+- **GIVEN** PlayerOne's filter is `level = S22 and skill = 'Twists' and passed = false`
+- **WHEN** they look over the list
+- **THEN** "S22" and "Twists" stand there, each with a ✕, and "Not passed" is lit among the quick filters
+- **AND** Filters says 3

@@ -559,7 +559,7 @@
     private Task PickLevelsAsync(IReadOnlySet<Folder> lit) => InTurnAsync(async () =>
     {
         var (bucket, was) = (Board, Readings[Board.Filter]);
-        var reading = await Readings.WithAsync(Now.TextOf(bucket), lit.Select(FilterReadings.LevelOf));
+        var reading = await Readings.WithAsync(Now.TextOf(bucket), lit.Select(folder => folder.AsLevel()));
         Remember();
         await AskAsync(Now with { Suggested = Now.Suggested.Remove(bucket.Number) }, bucket, reading);
         _filterAtStart = Board.Filter;
@@ -597,7 +597,7 @@
     {
         var bucket = Board;
         Remember($"odds {bucket.Number}");
-        await LayAsync(Now, Now.Draw with { Plan = Now.Draw.Plan.With(DrawBucket.From(bucket.Number, bucket.Cards, bucket.Filter, odds: odds.ToDictionary(level => FilterReadings.LevelOf(level.Key), level => level.Value))) });
+        await LayAsync(Now, Now.Draw with { Plan = Now.Draw.Plan.With(DrawBucket.From(bucket.Number, bucket.Cards, bucket.Filter, odds: odds.ToDictionary(level => level.Key.AsLevel(), level => level.Value))) });
     });
 
     private Task NumberAsync(int bucket, int? cards) => cards == null ? Task.CompletedTask : InTurnAsync(async () =>
@@ -645,7 +645,7 @@
         var singles = ChartTypeCategory.Single.TypeOn(Mix);
         var usual = Between(singles, UsualFrom, UsualTo).ToArray();
         var levels = above.Length > 0 ? above : below.Length > 0 ? below : usual.Length > 0 ? usual : all.Where(folder => folder.Type == singles).OrderBy(folder => folder.Level).TakeLast(ManyLevels).ToArray();
-        return levels.Select(FilterReadings.LevelOf).ToArray();
+        return levels.Select(folder => folder.AsLevel()).ToArray();
 
         IEnumerable<Folder> Between(ChartType type, int from, int to) => Enumerable.Range(from, Math.Max(0, to - from + 1)).Select(level => new Folder(type, level)).Where(all.Contains);
     }

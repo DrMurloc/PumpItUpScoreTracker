@@ -1,0 +1,219 @@
+@implements IDisposable
+@inject IMediator Mediator
+
+<Dialog Id="@Id" Title="@L["Filters"]" AtSide="true" Load="@(_options == null ? Load.First : Load.Ready)" OpenChanged="TurnedAsync" data-filters data-fd>
+    <End><Segmented T="Side" Items="_sides" Value="_side" ValueChanged="TurnToAsync" aria-label="@L["How to say it"]" /></End>
+    <ChildContent>
+        @if (_options != null)
+        {
+            <div class="fd-options" data-keeps-place hidden="@(_side != Side.Options)">
+                <FilterDrawerOptions Options="_options" Words="_words" Mix="Mix" IsSignedIn="@(UserId != null)" Unfolded="_unfolded" OnFold="FoldAsync" OnPress="press => AskAsync(asked => asked with { Press = press })" OnLevels="levels => AskAsync(asked => asked with { Levels = levels })"
+                                     OnPql="() => TurnToAsync(Side.Pql)" SongArtist="@_songArtist" SongArtistChanged="name => FindAsync(_songArtist = name)" StepArtist="@_stepArtist" StepArtistChanged="name => FindAsync(_stepArtist = name)" />
+            </div>
+        }
+        @if (_side == Side.Pql)
+        {
+            <div class="fd-pql">
+                <PqlField @key="PlainSearch" @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="HearAsync" PlainSearch="@PlainSearch" InFlow="true" StartsInIt="true" ShowsWays="true">
+                    <Under>@if (_reads != null) {<p class="fd-says">@_reads</p>}</Under>
+                </PqlField>
+            </div>
+        }
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" Disabled="@(_filter.Length == 0 && _written.Length == 0)" OnClick="ClearAsync" data-unfilter-all>@L["Charts: Clear all"]</Button>
+        <Button Kind="Kind.Primary" ClosesDialog="true">@(_count is { } charts ? L[charts == 1 ? "Show {0} chart" : "Show {0} charts", charts.ToString("N0")] : L["Filters"])</Button>
+    </Foot>
+</Dialog>
+
+@code {
+    private static readonly TimeSpan UntilItIsGone = TimeSpan.FromMilliseconds(400);
+
+    private readonly SemaphoreSlim _turn = new(1);
+    private readonly HashSet<FilterPart> _unfolded = [];
+
+    private (MixEnum Mix, Guid? UserId, string? PlainSearch, string Filter) _given;
+    private PqlField? _field;
+    private FilterDrawerWords _words = null!;
+    private IReadOnlyList<Choice<Side>> _sides = [];
+    private FilterAsOptions? _options;
+    private Side _side;
+    private Side _wanted;
+    private bool _isOpen;
+    private bool _isGone;
+    private int _asks;
+    private string _filter = "";
+    private string _told = "";
+    private string _written = "";
+    private string? _reads;
+    private int? _count;
+    private string _songArtist = "";
+    private string _stepArtist = "";
+
+    private enum Side
+    {
+        Options,
+        Pql
+    }
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid? UserId { get; set; }
+
+    [Parameter] public string Filter { get; set; } = "";
+
+    [Parameter] public EventCallback<string> FilterChanged { get; set; }
+
+    [Parameter] public string? PlainSearch { get; set; }
+
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    protected override void OnInitialized() => _sides = [new Choice<Side>(Side.Options, L["Options"]), new Choice<Side>(Side.Pql, L["PQL"])];
+
+    protected override Task OnParametersSetAsync()
+    {
+        var (was, now) = (_given, (Mix, UserId, PlainSearch, Filter));
+        if (was == now) return Task.CompletedTask;
+        (_given, _words) = (now, new FilterDrawerWords(L, Mix));
+        var isNews = Filter != was.Filter && Filter != _told;
+        if (_isOpen) return isNews ? TakeAnewAsync() : was with { Filter = Filter } != now && _side == Side.Options ? AskAsync() : Task.CompletedTask;
+        if (isNews || was with { Filter = Filter } != now) (_options, _count) = (null, null);
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => _isGone = true;
+
+    public Task TurnToPqlAsync()
+    {
+        if (!_isOpen) Take(Filter);
+        return TurnToAsync(Side.Pql);
+    }
+
+    private async Task TurnedAsync(bool isOpen)
+    {
+        _isOpen = isOpen;
+        if (isOpen)
+        {
+            Take(Filter);
+            await OpenChanged.InvokeAsync(true);
+            await AskAsync();
+            return;
+        }
+
+        await SettledAsync();
+        await OpenChanged.InvokeAsync(false);
+        await Task.Delay(UntilItIsGone);
+        if (_isOpen) return;
+        (_side, _wanted, _songArtist, _stepArtist) = (Side.Options, Side.Options, "", "");
+        if (_filter != Filter) (_options, _count) = (null, null);
+    }
+
+    private async Task TakeAnewAsync()
+    {
+        await _turn.WaitAsync();
+        _turn.Release();
+        Take(Filter);
+        await AskAsync();
+    }
+
+    private async Task SettledAsync()
+    {
+        await _turn.WaitAsync();
+        _turn.Release();
+        if (_field != null) await _field.SettledAsync();
+    }
+
+    private void Take(string filter) => (_filter, _told, _written) = (filter, filter, filter);
+
+    private async Task TurnToAsync(Side side)
+    {
+        if (_wanted == side) return;
+        _wanted = side;
+        await SettledAsync();
+        if (_isGone || _wanted != side || _side == side) return;
+        _side = side;
+        if (side == Side.Pql) _written = _filter;
+        else await AskAsync();
+    }
+
+    private Task FindAsync(string _) => AskAsync();
+
+    private Task FoldAsync((FilterPart Part, bool IsOpen) fold)
+    {
+        if (!fold.IsOpen) _unfolded.Remove(fold.Part);
+        return fold.IsOpen && _unfolded.Add(fold.Part) ? AskAsync() : Task.CompletedTask;
+    }
+
+    private Task ClearAsync() => AskAsync(asked => asked with { Filter = "" });
+
+    private async Task AskAsync(Func<GetFilterOptionsQuery, GetFilterOptionsQuery>? how = null)
+    {
+        var mine = ++_asks;
+        await _turn.WaitAsync();
+        try
+        {
+            if (_isGone || (how == null && mine != _asks)) return;
+            var asked = new GetFilterOptionsQuery(Mix, UserId, _filter)
+            {
+                PlainSearch = PlainSearch, Open = WhatIsOpen(), SongArtist = _songArtist, StepArtist = _stepArtist
+            };
+            var options = await Mediator.Send(how?.Invoke(asked) ?? asked);
+            if (how != null) (_filter, _written) = (options.Filter, options.Filter);
+            if (mine != _asks || _filter != options.Filter) return;
+            (_options, _count) = (options, options.Count);
+        }
+        finally
+        {
+            _turn.Release();
+        }
+
+        Tell();
+    }
+
+    private async Task HearAsync(PqlHelp help)
+    {
+        var (isTouched, isTooLong) = (help.Text != _filter, help.Wrong?.Says.Says == PqlSays.TooLong);
+        if (isTouched) _filter = help.Whole;
+        if (!isTouched && !help.IsWhole && help.Whole.Length == 0) _count = 0;
+        else if (!isTooLong) _count = help.Count;
+        _reads = help.Conditions.Count == 0 ? null : L["Reads: {0}", string.Join(", ", help.Conditions.Select(_words.Of))];
+        Tell();
+        if (isTouched && isTooLong) await CountWithoutAFilterAsync();
+    }
+
+    private async Task CountWithoutAFilterAsync()
+    {
+        var typed = PlainSearch;
+        var all = await Mediator.Send(new GetFilterOptionsQuery(Mix, UserId, "") { PlainSearch = typed, Open = [] });
+        if (_isGone || _filter.Length > 0 || PlainSearch != typed) return;
+        _count = all.Count;
+        StateHasChanged();
+    }
+
+    private void Tell()
+    {
+        StateHasChanged();
+        if (_told == _filter) return;
+        _told = _filter;
+        _ = TellThePageAsync(_filter);
+    }
+
+    private async Task TellThePageAsync(string filter)
+    {
+        try
+        {
+            await FilterChanged.InvokeAsync(filter);
+        }
+        catch (Exception error)
+        {
+            await DispatchExceptionAsync(error);
+        }
+    }
+
+    private IReadOnlyCollection<FilterPart> WhatIsOpen() =>
+    [
+        FilterPart.Level, FilterPart.Type, FilterPart.YourScores, FilterPart.Skills, FilterPart.SongArtist, FilterPart.StepArtist, FilterPart.SongType, FilterPart.Channel, .._unfolded
+    ];
+}

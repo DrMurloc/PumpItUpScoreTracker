@@ -51,6 +51,7 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
             return asks.Field == "change"
                 ? isLeftOut ? L["Changed"] : L["Unchanged"]
                 : isLeftOut ? L["Passed somewhere"] : L["Passed nowhere"];
+        if (everyMix && asks.Values is [{ First: null }] && WhatNobodyKnows(asks.Field, isLeftOut) is { } unknown) return unknown;
         if (isPlain && asks.Values.All(value => value is { First: not null, Last: null }) &&
             InShort(asks, asks.Values.Select(value => value.First!.Text).ToArray(), isLeftOut) is { } name) return name;
         return $"{words.Name} {ValueOf(asks)}";
@@ -105,6 +106,8 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
             "channel" => OnlyOrNo(values, isLeftOut),
             "skill" => isLeftOut ? L["No {0}", AnyOf(values)] : L["With {0}", AnyOf(values)],
             "savedIn" when !isLeftOut => AnyOf(values.Select(ListOf).ToArray()),
+            "savedIn" when everyMix && values is ["To Do"] => L["Not on your To Do list"],
+            "savedIn" when everyMix && values is ["Favorites"] => L["Not in your Favorites"],
             "song" when isLeftOut => L["not {0}", InQuotes(values)],
             "song" => InQuotes(values),
             "change" => WhatHappened(values, isLeftOut),
@@ -113,6 +116,18 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
                 ? L["Not stepped by {0}", AnyOf(values)]
                 : L["Charts: Steps by {0}", AnyOf(values)],
             "artist" => isLeftOut ? L["Not by {0}", InQuotes(values)] : L["PQL: By {0}", InQuotes(values)],
+            _ => null
+        };
+    }
+
+    private string? WhatNobodyKnows(string field, bool isLeftOut)
+    {
+        return (field, isLeftOut) switch
+        {
+            ("savedIn", false) => L["On neither of your lists"],
+            ("savedIn", true) => L["On one of your lists"],
+            ("stepArtist", false) => L["Step artist not known"],
+            ("artist", false) => L["Song artist not known"],
             _ => null
         };
     }
