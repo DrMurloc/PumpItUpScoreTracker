@@ -13,6 +13,8 @@ internal static partial class Settling
 
     public static string? ChoiceIn(this PatchSongRecord song, PatchDisagreement about) => song.Settled.FirstOrDefault(each => PatchJson.AreTheSame(each.Question.About, about))?.Choice;
 
+    public static bool WasTyped(this PatchSettlement settlement) => settlement.Question.Choices == null && settlement.Reason == null;
+
     public static PatchSongRecord AsSettledBefore(this PatchSongRecord song, IReadOnlyList<PatchSettlement> before)
     {
         return before.Aggregate(song, (settled, each) => PlaceInTheCatalog.IsAboutTheCatalog(each.Question.About) && each.Question.About is not KoreanNameTaken ? settled with { Settled = [.. settled.Settled, each] }
@@ -121,7 +123,7 @@ internal static partial class Settling
 
     private static PatchChartRecord[] InOrder(IEnumerable<PatchChartRecord> charts) => charts.OrderBy(chart => chart.Chart.Type).ThenBy(chart => chart.Chart.Level).ToArray();
 
-    private static IReadOnlyList<UpdateChart>? ChartsIn(string written)
+    public static IReadOnlyList<UpdateChart>? ChartsIn(string written)
     {
         var charts = written.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(each => AChart().Match(each)).ToArray();
         return charts.All(chart => chart.Success && DifficultyLevel.IsValid(Number(chart.Groups[2]))) ? charts.Select(chart => new UpdateChart(Kinds[chart.Groups[1].Value[..1]], Number(chart.Groups[2]))).Distinct().ToArray() : null;

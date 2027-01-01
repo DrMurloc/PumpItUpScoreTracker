@@ -373,6 +373,73 @@ public sealed class PatchSagaTests
         Assert.Equal(2, _added.Count);
     }
 
+    private Task<PatchSongAnswer> AnswerAsync(params (string Key, string Typed)[] answers) =>
+        new AddPatchSongHandler(_desk, _youTube.Object, _songs.Object, _kept, Writer, _charts.Object, _mediator.Object, NullLogger<AddPatchSongHandler>.Instance).Handle(new AddPatchSongCommand("1.05.0", Kept("Skyfall"), answers.ToDictionary(answer => answer.Key, answer => answer.Typed)), CancellationToken.None);
+
+    private static string[] AskedOf(PatchSongRecord song) => PatchQuestions.Of(song).Select(question => question.Key).ToArray();
+
+    [Fact]
+    [Trait("Verifies", "PATCH-010")]
+    public async Task WhatWasTypedForASongThatWaitsIsAskedForAgainByAnotherPress()
+    {
+        GivenANotice(370, "1.05.0", "Skyfall");
+        _notices[0] = (370, "1.05.0", _notices[0].Notice with { Songs = [new NoticeSong("Skyfall") { Category = "XROSS" }] });
+        _videos.Clear();
+        _boards.Clear();
+        _korean.Clear();
+        await BringInAsync();
+        var asked = AskedOf(Kept("Skyfall"));
+        Assert.Equal(["artist", "bpm", "charts", "jacket", "korean name", "length"], asked.Order());
+        Assert.False((await AnswerAsync(("artist", "Example"), ("bpm", "157"), ("charts", "S16, D18"), ("jacket", "https://piugame.com/a.png"), ("korean name", "스카이폴"), ("length", "2:10"))).IsIn);
+        Assert.Equal(("S16 D18", Bpm.From(157)), (string.Join(" ", Kept("Skyfall").Charts.Select(chart => chart.Chart)), Kept("Skyfall").Bpm));
+
+        await BringInAsync();
+
+        var song = Kept("Skyfall");
+        Assert.Equal(asked, AskedOf(song));
+        Assert.DoesNotContain(song.Disagreements, about => about is ChangedSince);
+        Assert.Equal((0, 0, null, null), (song.Settled.Count, song.Charts.Count, song.Bpm, song.Length));
+        Assert.Empty(_added);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-009")]
+    [Trait("Verifies", "PATCH-010")]
+    public async Task WhatTheSourcesSayByNowIsComparedWithWhatWasTyped()
+    {
+        GivenANotice(370, "1.05.0", "Skyfall");
+        _videos.Clear();
+        GivenAVideo("Skyfall S17");
+        await BringInAsync();
+        Assert.Equal(["video of D20"], AskedOf(Kept("Skyfall")));
+        var typed = Kept("Skyfall").Answered(new Dictionary<string, string> { ["video of D20"] = "mine" }, new Dictionary<string, PatchVideoRecord> { ["video of D20"] = new("mine", "Skyfall D20") { StepArtist = "SUNNY" } }).Song;
+        _kept.Patches[0] = _kept.Patches[0] with { Songs = [_kept.Patches[0].Songs[0] with { Song = typed }] };
+        GivenAVideo("Skyfall D20");
+
+        await BringInAsync();
+
+        var change = Assert.Single(Assert.IsType<ChangedSince>(Assert.Single(Kept("Skyfall").Disagreements)).Changes);
+        Assert.Equal((PatchFact.Video, "mine", "v1"), (change.What, change.Was, change.Is));
+        Assert.Empty(_added);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-009")]
+    [Trait("Verifies", "PATCH-010")]
+    public async Task WhatWasTypedForASongThatIsInStaysSoALateChartGoesInByItself()
+    {
+        GivenANotice(370, "1.05.0", "Skyfall");
+        _korean.Clear();
+        await BringInAsync();
+        Assert.True((await AnswerAsync(("korean name", "스카이폴"))).IsIn);
+        _notices[0] = (370, "1.05.0", _notices[0].Notice with { Songs = [_notices[0].Notice.Songs[0] with { Charts = [] }] });
+        GivenAVideo("Skyfall CO-OP x2");
+
+        await BringInAsync();
+
+        Assert.Equal(("스카이폴", 2), (_added[^1].Song.KoreanName.ToString(), _added.Count));
+    }
+
     [Fact]
     [Trait("Verifies", "PATCH-008")]
     public async Task ASongFromRiseIsStillShownAsOneAfterAnotherPress()
