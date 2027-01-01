@@ -20,7 +20,7 @@ internal sealed record QuickFilter(QuickFilterKind Kind, string Filter)
     public static QuickFilter? Of(QuickFilterKind kind, PqlContext context)
     {
         var mixes = context.Mixes;
-        var looked = mixes.AreSeveral ? mixes.Each.Where(mixes.HasCharts).ToArray() : mixes.Each;
+        var looked = mixes.Each.Where(mixes.HasCharts).ToArray();
         if (looked is not [var mix, ..]) return null;
 
         var there = mixes.AreSeveral ? $" and {PqlFields.OnMix} = {Named(mix)}" : "";

@@ -123,6 +123,8 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     [InlineData("Pro2, Rise, Infinity", "change = 'Uprated' and onMix = 'Rise'", "change = 'Downrated' and onMix = 'Rise'", "passedOn notin ('Rise', 'Infinity')", "passedOn in ('Rise', 'Infinity')")]
     [InlineData("Phoenix2", "version = '1.03.0'", "change = 'Uprated' and onMix = 'Phoenix'", "change = 'Downrated'", "passed = false", "passed = true")]
     [InlineData("Pro2, Pro")]
+    [InlineData("Pro2")]
+    [InlineData("Pro")]
     public async Task TheQuickFiltersAskAboutTheNewestOfTheMainLineAndAboutAPassOnAnyOfThem(string mixes, params string[] written)
     {
         SeedQuickFilters();
