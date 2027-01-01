@@ -41,6 +41,7 @@ export function start(live, server) {
 
   const wrote = () => write(live.dataset.address, live.dataset.writes.endsWith('typed'));
   const isFiltering = () => live.dataset.filtering !== undefined, leaveOnce = () => { if (isFiltering() && !isLeft) { leave(); isLeft = true; } };
+  live.addEventListener('mixeslooked', () => { if (!isLeft) { leave(); isLeft = true; } });
   new MutationObserver(seen => {
     leaveOnce();
     if (seen.some(each => each.attributeName === 'data-writes')) wrote(); else if (seen.some(each => each.attributeName === 'data-address')) correct();

@@ -10,14 +10,14 @@
     .mx-bar { min-width: 0; }
 
     @@media (max-width: 959.98px) and (min-height: 520.02px) {
-        :root:has(.mx-bar) { --dock: calc(var(--bottom-nav-h) + 3.8125rem + 3.25rem) !important; }
-        .mx-bar { position: fixed; z-index: var(--layer-dock); inset: auto 0 calc(var(--bottom-nav-h) + 3.75rem); padding: .375rem 1rem .125rem; background: var(--mix-nav); box-shadow: 0 -1px var(--line-strong), 0 -.875rem 1.375rem -1rem color-mix(in srgb, black 90%, transparent); transition: translate var(--base) var(--ease); }
-        .nav-away .mx-bar { translate: 0 calc(var(--bottom-nav-h) - env(safe-area-inset-bottom, 0px)); }
+        :root:has(.mx-bar) { --dock: calc(var(--bottom-nav-h, 0px) + 3.8125rem + 3.25rem) !important; }
+        .mx-bar { position: fixed; z-index: var(--layer-dock); inset: auto 0 calc(var(--bottom-nav-h, 0px) + 3.75rem); padding: .375rem 1rem .125rem; background: var(--mix-nav); box-shadow: 0 -1px var(--line-strong), 0 -.875rem 1.375rem -1rem color-mix(in srgb, black 90%, transparent); transition: translate var(--base) var(--ease); }
+        .nav-away .mx-bar { translate: 0 calc(var(--bottom-nav-h, 0px) - env(safe-area-inset-bottom, 0px)); }
         .piu-page:has(.mx-bar) .piu-dock > .in { border-top-color: transparent; box-shadow: none; }
     }
 
     @@media (max-height: 520px) and (max-width: 959.98px) {
-        .mx-bar { --bar-h: var(--shell-appbar-h); --menu-h: var(--bottom-nav-h); --safe: 0px; }
+        .mx-bar { --bar-h: var(--shell-appbar-h, 0px); --menu-h: var(--bottom-nav-h, 0px); --safe: 0px; }
         .nav-away .mx-bar { --menu-h: env(safe-area-inset-bottom, 0px); }
         .mx-which.piu-seg > button { padding-inline: .625rem; }
     }
