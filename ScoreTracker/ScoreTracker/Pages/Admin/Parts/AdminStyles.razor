@@ -11,10 +11,16 @@
     .ad-hero h1 > .piu-icon { width: 2.25rem; height: 2.25rem; margin-top: .1875rem; color: var(--mix-ink-muted); }
     .ad-hero[data-condition] h1 > .piu-icon { color: var(--sign); }
     .ad-hero .note { max-width: 68ch; margin-top: .375rem; color: var(--mix-ink-muted); line-height: 1.45; text-wrap: pretty; }
+    .ad-hero .note > a { padding-block: .6875rem; color: var(--mix-ink); text-decoration-color: var(--mix-primary); }
     .ad-hero .piu-actions { margin-top: .625rem; }
     .ad-hero .do { flex: 1 1 18rem; font-size: var(--type-dense); line-height: 1.4; text-wrap: pretty; }
     .ad-known { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; color: var(--mix-ink-muted); font-size: var(--type-dense); }
     .ad-known > .piu-icon { width: 1.125rem; height: 1.125rem; }
+    .ad-small { scroll-margin-top: calc(var(--shell-appbar-h) + 1rem); }
+    .ad-small > .part > .ad-quiet { display: flex; gap: .5rem; border-top: 0; }
+    .ad-small > .part > .ad-quiet > .piu-icon { width: 1.25rem; height: 1.25rem; }
+    .ad-small > .part > .ad-known { padding: .375rem 1rem; border-top: 1px solid var(--line); }
+    .ad-small .piu-dayline > details > summary { scroll-margin-block: calc(var(--shell-appbar-h) + 1rem) 6rem; }
     .ad-foot { color: var(--mix-ink-muted); font-size: var(--type-note); line-height: 1.45; }
 
     .ad-found { border: 1px solid var(--line-strong); border-radius: var(--round-3); background: var(--mix-surface); overflow: hidden; }

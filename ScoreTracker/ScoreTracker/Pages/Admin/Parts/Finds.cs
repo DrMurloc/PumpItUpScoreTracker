@@ -2,6 +2,7 @@ using System.Text;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Operations.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Pages.Admin.Parts;
@@ -14,6 +15,7 @@ public enum FindKind
     Tool,
     Feature,
     Server,
+    Issue,
     Gone
 }
 
@@ -33,6 +35,7 @@ public sealed record Find(FindKind Kind, string Name, string What, AdminPart? Pa
         FindKind.Tool => IconName.CommunityTools,
         FindKind.Feature => IconName.Settings,
         FindKind.Server => IconName.OfficialPlace,
+        FindKind.Issue => IconName.Graph,
         _ => IconName.Veto
     };
 }
@@ -46,7 +49,7 @@ public sealed record Finds(IReadOnlyList<Find> All)
     public int More => Math.Max(0, All.Count - MostShown);
 }
 
-public sealed class AllThatCanBeFound(IReadOnlyList<ToolInBriefRecord> tools)
+public sealed class AllThatCanBeFound(IReadOnlyList<ToolInBriefRecord> tools, IReadOnlyList<TransientIssue> issues, IReadOnlyCollection<ToolHealthRecord> health, DateTimeOffset now)
 {
     private const string AnyMix = "Phoenix 2 Rise Arcade";
 
@@ -59,6 +62,7 @@ public sealed class AllThatCanBeFound(IReadOnlyList<ToolInBriefRecord> tools)
         .. tools.Select(tool => new Find(FindKind.Tool, tool.Name, tool.Description ?? "A tool without a description", AdminParts.Tools, "/Admin/CommunityTools")),
         .. Enum.GetValues<FeatureToggle>().Select(toggle => new Find(FindKind.Feature, toggle.Info().Title, "A feature: who sees it", AdminParts.Site, "/Admin/Toggles")),
         .. WhatHangs.Servers.Select(server => new Find(FindKind.Server, server.Name, server.What, null, $"/Admin?see={server.Id}")),
+        .. issues.Select(issue => new Find(FindKind.Issue, issue.Title(), issue.Seen(now), issue.Part(), issue.Address()) { OtherWords = $"{issue.What(health)} {string.Join(' ', issue.Errors.Select(error => $"{error.Kind} {error.Text}"))}" }),
         .. AdminParts.Gone.Select(gone => new Find(FindKind.Gone, gone.Name, gone.Why, AdminParts.Of(gone.PartId), null) { OldName = gone.Name })
     ];
 

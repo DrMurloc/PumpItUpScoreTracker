@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure.Core;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Operations.Application;
@@ -122,7 +125,7 @@ public sealed class TelemetryTests
     public async Task ItSignsInForTheAddressItAsksAndAsksEverythingInOneGo()
     {
         var (azure, everything) = (new FakeAzure(), new TaskCompletionSource());
-        azure.Before = () => azure.Asked.Count == 8 ? everything.TrySetResult() : false;
+        azure.Before = () => azure.Asked.Count == 13 ? everything.TrySetResult() : false;
         azure.Until = everything.Task;
 
         await Assert.ThrowsAsync<NoAnswerException>(() => azure.Client().Read(CancellationToken.None)).WaitAsync(TimeSpan.FromSeconds(30));
@@ -148,6 +151,55 @@ public sealed class TelemetryTests
         Assert.DoesNotContain(TheAnswer, line);
     }
 
+    public static TheoryData<string, HttpStatusCode?> EachThatCanFailAlone()
+    {
+        var cases = new TheoryData<string, HttpStatusCode?>();
+        foreach (var question in WhatWasLogged)
+            foreach (HttpStatusCode? how in new HttpStatusCode?[] { HttpStatusCode.BadRequest, HttpStatusCode.TooManyRequests, null })
+                cases.Add(question, how);
+        return cases;
+    }
+
+    [Theory]
+    [MemberData(nameof(EachThatCanFailAlone))]
+    [Trait("Verifies", "HEALTH-002")]
+    [Trait("Verifies", "ISSUES-001")]
+    public async Task AQuestionAboutWhatWasLoggedThatIsRefusedOrTooSlowLeavesTheHealthAlone(string question, HttpStatusCode? refusal)
+    {
+        _now = new DateTimeOffset(2026, 12, 31, 12, 44, 0, TimeSpan.Zero);
+        var azure = new AzureWithOneThatFails(Of(question), refusal);
+        var source = new TelemetrySource(new Uri("https://telemetry.example/v1/apps/example"), new FakeAzure().Credential);
+
+        var answer = await Reader(new ApplicationInsights(azure, source, _said) { PatienceForWhatWasLogged = TimeSpan.FromSeconds(refusal == null ? .3 : 30) }).Read(false).WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.NotEmpty(answer!.Hours);
+        Assert.Null(answer.Logged);
+        Assert.Contains(refusal == null ? "took too long" : $"{Of(question).RecordedAs} got {(int)refusal}", Assert.Single(_said.Lines));
+        Assert.DoesNotContain(azure.Asked.Take(8), WhatWasLogged.Select(each => Of(each).Query).Contains);
+    }
+
+    private static readonly string[] WhatWasLogged = [nameof(Question.Errors), nameof(Question.ErrorHours), nameof(Question.RefusedHours), nameof(Question.RefusedFrom), nameof(Question.RefusedCallers)];
+
+    private static Question Of(string name) => (Question)typeof(Question).GetField(name)!.GetValue(null)!;
+
+    private sealed class AzureWithOneThatFails(Question failing, HttpStatusCode? refusal) : HttpMessageHandler, IHttpClientFactory
+    {
+        private readonly HttpMessageInvoker _recorded = new(new RecordedAnswers(Path.Combine(AppContext.BaseDirectory, "ApprovalTests", "Telemetry", "Fixtures", "Month")));
+
+        public List<string> Asked { get; } = [];
+
+        public HttpClient CreateClient(string name) => new(this, false);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var asked = JsonDocument.Parse(request.Content!.ReadAsStringAsync(cancellationToken).GetAwaiter().GetResult()).RootElement.GetProperty("query").GetString()!;
+            lock (Asked) Asked.Add(asked);
+            if (asked != failing.Query) return await _recorded.SendAsync(request, cancellationToken);
+            if (refusal == null) await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(refusal!.Value);
+        }
+    }
+
     [Theory]
     [Trait("Verifies", "HEALTH-002")]
     [InlineData(null)]
@@ -159,7 +211,7 @@ public sealed class TelemetryTests
         var (source, azure) = (TelemetrySource.Of(new TelemetryConfiguration { Resource = resource }, false), new FakeAzure());
 
         Assert.Null(source.Address);
-        Assert.Null(await Reader(new ApplicationInsights(azure, source with { Credential = azure.Credential })).Read(false));
+        Assert.Null(await Reader(new ApplicationInsights(azure, source with { Credential = azure.Credential }, NullLogger<ApplicationInsights>.Instance)).Read(false));
         Assert.Empty(azure.Scopes);
         Assert.Empty(azure.Asked);
     }
@@ -175,7 +227,7 @@ public sealed class TelemetryTests
         Assert.DoesNotContain(TheToken, _said.Lines[0]);
     }
 
-    private sealed class WhatIsSaid : ILogger<TelemetryReader>
+    private sealed class WhatIsSaid : ILogger<TelemetryReader>, ILogger<ApplicationInsights>
     {
         public List<string> Lines { get; } = [];
 
@@ -204,7 +256,7 @@ public sealed class TelemetryTests
             return new AccessToken(TheToken, DateTimeOffset.MaxValue);
         });
 
-        public ApplicationInsights Client() => new(this, new TelemetrySource(new Uri("https://telemetry.example/v1/apps/example"), Credential));
+        public ApplicationInsights Client() => new(this, new TelemetrySource(new Uri("https://telemetry.example/v1/apps/example"), Credential), NullLogger<ApplicationInsights>.Instance);
 
         public HttpClient CreateClient(string name) => new(this, false);
 

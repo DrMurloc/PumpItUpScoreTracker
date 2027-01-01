@@ -1,0 +1,78 @@
+@if (Part == null || Mine.Count > 0 || Away.Count > 0 || (Azure.IsSilentOnErrors && Part.CanHaveIssues()))
+{
+    <Panel id="small" class="ad-small" Title="Transient issues" Note="Probably not a problem. Two weeks, alike ones together" Flush="true">
+        @if (!Azure.HasCome)
+        {
+            <Loading Skeleton="SkeletonShape.Block" Label="Azure is being asked" />
+        }
+        else
+        {
+            @if (Azure.IsSilentOnErrors)
+            {
+                <p class="ad-quiet"><Icon Name="IconName.Offline" Tone="Tone.Info" /><span>The list of errors comes from Azure, which isn’t answering.@(Part != null && Part != AdminParts.Site ? "" : Mine.Count > 0 ? " Crashed work is written down here, so that much is known:" : " Crashed work is written down here, and there was none.")</span></p>
+            }
+            else if (Mine.Count == 0 && Away.Count == 0)
+            {
+                <p class="ad-quiet">Nothing in two weeks.</p>
+            }
+            <ul class="piu-daylines">
+                @if (Part != null)
+                {
+                    @Lines(Mine)
+                }
+                else
+                {
+                    @Lines(Of(IssueState.New, IssueState.MoreThanUsual, IssueState.NowAndThen))
+                    @Folded("everyday", Of(IssueState.Everyday), "thing that happens nearly every day", "things that happen nearly every day")
+                    @Folded("rare", Of(IssueState.Rare), "error that came once or twice", "errors that came once or twice")
+                }
+            </ul>
+            @if (Away.Count > 0)
+            {
+                <div class="ad-known"><Icon Name="IconName.Visible" /><span>@Away.Count put away. @(Away.Count == 1 ? "It comes back when there’s more of it." : "They come back when there’s more of them.")</span><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => OnShowAgain.InvokeAsync(Away.Select(issue => issue.Key).ToArray())">Show again</Button></div>
+            }
+        }
+    </Panel>
+}
+
+@code {
+    private const int NamesShown = 4;
+
+    [Parameter] [EditorRequired] public TransientIssuesRecord Issues { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AzureAnswer Azure { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<ToolHealthRecord> Tools { get; set; } = [];
+
+    [Parameter] [EditorRequired] public Func<RunRecord, CrashReason> Reasons { get; set; } = null!;
+
+    [Parameter] public AdminPart? Part { get; set; }
+
+    [Parameter] public string? Marked { get; set; }
+
+    [Parameter] public EventCallback<TransientIssue> OnKnown { get; set; }
+
+    [Parameter] public EventCallback<IReadOnlyList<string>> OnShowAgain { get; set; }
+
+    private IReadOnlyList<TransientIssue> Mine => Issues.Shown.Where(Belongs).ToArray();
+
+    private IReadOnlyList<TransientIssue> Away => Issues.PutAway.Where(Belongs).ToArray();
+
+    private bool Belongs(TransientIssue issue) => Part == null || issue.Part() == Part;
+
+    private bool IsMarked(TransientIssue issue) => issue.Key == $"{TransientIssue.KeyStart}{Marked}";
+
+    private IReadOnlyList<TransientIssue> Of(params IssueState[] states) => Mine.Where(issue => states.Contains(issue.State)).ToArray();
+
+    private RenderFragment Lines(IReadOnlyList<TransientIssue> issues) =>
+        @<text>@foreach (var issue in issues) {<IssueLine @key="issue.Key" Issue="issue" Now="Now" Tools="Tools" Reasons="Reasons" IsMarked="@IsMarked(issue)" OnKnown="OnKnown" />}</text>;
+
+    private RenderFragment Folded(string key, IReadOnlyList<TransientIssue> issues, string one, string many) => issues.Count == 0
+        ? _ => { }
+        : @<DayLine @key="key" Title="@($"{issues.Count} {(issues.Count == 1 ? one : many)}")" Note="@NamesOf(issues)" Open="@issues.Any(IsMarked)"><Lines>@Lines(issues)</Lines></DayLine>;
+
+    private static string NamesOf(IReadOnlyList<TransientIssue> issues) =>
+        $"{string.Join(" · ", issues.Take(NamesShown).Select(issue => issue.Title().TrimEnd('.', '!')))}{(issues.Count > NamesShown ? $" · and {issues.Count - NamesShown} more" : "")}";
+}

@@ -5,7 +5,7 @@
 
 <li @attributes="More" class="piu-dayline">
     <details open="@Open">
-        <summary data-days="@((Days.Count > 0).When())"><span class="words"><b>@Title@if (TagWords != null) {@(" ")<Tag Words="@TagWords" Tone="Tone.Info" />}</b>@if (Note != null) {<small>@Note</small>}</span>@if (Days.Count > 0) {<span class="days" role="img" aria-label="@L["On {0} of the last 14 days", Shown.Count(day => day > 0)]"><SmallBars Items="Bars" /></span>}@IconArt.Draw(IconName.Expand)</summary>
+        <summary @ref="_summary" data-days="@((Days.Count > 0).When())"><span class="words"><b>@Title@if (TagWords != null) {@(" ")<Tag Words="@TagWords" Tone="Tone.Info" />}</b>@if (Note != null) {<small>@Note</small>}</span>@if (Days.Count > 0) {<span class="days" role="img" aria-label="@L["On {0} of the last 14 days", Shown.Count(day => day > 0)]"><SmallBars Items="Bars" /></span>}@IconArt.Draw(IconName.Expand)</summary>
         @if (ChildContent != null) {<div class="inside">@ChildContent</div>}
         @if (Lines != null) {<ul class="piu-daylines">@Lines</ul>}
     </details>
@@ -14,6 +14,8 @@
 @code {
     private const int TwoWeeks = 14;
     private const int Fine = 1000;
+
+    private ElementReference _summary;
 
     [Parameter]
     [EditorRequired]
@@ -46,6 +48,8 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    public ValueTask FocusAsync() => _summary.FocusAsync();
 
     private IReadOnlyList<double> Shown => [.. Enumerable.Repeat(0d, Math.Max(0, TwoWeeks - Days.Count)), .. Days.TakeLast(TwoWeeks)];
 

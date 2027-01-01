@@ -4,6 +4,7 @@ using Hangfire.SqlServer;
 using MassTransit;
 using MediatR;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Localization;
 using MudBlazor.Services;
@@ -195,6 +196,10 @@ builder.Services.AddBlazorApplicationInsights()
     .AddMudServices()
     .AddScoped<ICurrentUserAccessor, HttpContextUserAccessor>()
     .AddScoped<AmbientUserContext>()
+    .AddScoped<OpenPage>()
+    .AddScoped<CircuitHandler>(services => services.GetRequiredService<OpenPage>())
+    .AddSingleton<LoggerFactory>()
+    .AddSingleton<ILoggerFactory, LogWithoutGoodbyes>()
     .AddSingleton<IUiNotificationHub, UiNotificationHub>()
     .AddSingleton<AdminNews>()
     .AddTransient<IUiSettingsAccessor, UiSettingsAccessor>()
@@ -208,6 +213,7 @@ builder.Services.AddBlazorApplicationInsights()
     .AddHostedService<PeerScoreCacheWarmer>()
     .AddMediatR(o =>
     {
+        o.MediatorImplementationType = typeof(MediatorOfAPage);
         o.RegisterServicesFromAssemblies(
             new[] { typeof(GetSavedChartsHandler).Assembly, typeof(MainLayout).Assembly }
                 .Concat(VerticalAssemblies.All()).ToArray());
@@ -221,7 +227,7 @@ builder.Services.AddBlazorApplicationInsights()
     .AddTransient<IDateTimeOffsetAccessor, DateTimeOffsetAccessor>()
     .AddTransient<IRandomNumberGenerator, RandomNumberGenerator>()
     .AddTransient<ILocalizedTextAccessor, ResxLocalizedTextAccessor>()
-    .AddControllers();
+    .AddControllers(options => options.Filters.Add<WhyRefused>());
 builder.Services.Configure<KeyVaultConfiguration>(builder.Configuration.GetSection("KeyVault"));
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddScoped<IStringLocalizer<App>, StringLocalizer<App>>();

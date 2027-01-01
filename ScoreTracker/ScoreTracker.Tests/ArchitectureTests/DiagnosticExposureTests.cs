@@ -23,6 +23,7 @@ public sealed class DiagnosticExposureTests
         "GetLastRunsQuery",
         "GetRunsQuery",
         "GetCrashesQuery",
+        "GetTelemetryQuery",
         "GetNewPatchQuery",
         "PatchGatheringRecord"
     };

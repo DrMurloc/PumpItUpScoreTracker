@@ -850,7 +850,7 @@
                 await _module.DisposeAsync();
             }
         }
-        catch (JSException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
 

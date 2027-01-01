@@ -3,6 +3,8 @@ namespace ScoreTracker.Operations.Contracts;
 public sealed record TelemetryRecord(IReadOnlyList<SiteHourRecord> Hours, IReadOnlyList<ServerHourRecord> Servers, IReadOnlyList<DateTimeOffset> OutOfMemory,
     IReadOnlyList<PageSpeedRecord> SlowestPages, IReadOnlyList<ApiCallRecord> Api, IReadOnlyList<ToolCallsRecord> Tools)
 {
+    public LoggedRecord? Logged { get; init; }
+
     public bool HoldsTheLastHour(DateTimeOffset now) => LastHours(now, 2).Any(hour => hour.Slowest != null);
 
     public IReadOnlyList<SiteHourRecord> LastHours(DateTimeOffset now, int count)
