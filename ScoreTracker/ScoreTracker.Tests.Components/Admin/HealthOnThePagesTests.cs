@@ -240,6 +240,16 @@ public sealed class HealthOnThePagesTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HEALTH-009")]
+    public void TwoToolsOfOneNameHaveALineEach()
+    {
+        ToolsInUse.AddRange([Tool("Example Tracker", day: _ => Sent(10, 9)), Tool("Example Tracker", day: _ => Sent(10, 9))]);
+
+        Assert.Equal(2, Lines(OpenPart("Tools")).Length);
+        Assert.Equal(2, Lines(Open<AdminHome>("/Admin")).Length);
+    }
+
+    [Fact]
     [Trait("Verifies", "HEALTH-010")]
     public void TheApiHasItsCallsWithTheirSharesAndASlowOneInYellow()
     {

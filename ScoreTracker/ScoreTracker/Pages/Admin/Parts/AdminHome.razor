@@ -80,7 +80,7 @@
                     }
                     @foreach (var other in Others)
                     {
-                        <TroubleLine @key="other.Href() + other.Title()" Trouble="other" Note="@(Top == null || other is CrashedWork ? other.Note(Now, _reasons, Health) : null)" Href="@other.Href()" OnKnown="PutAwayAsync" />
+                        <TroubleLine @key="other" Trouble="other" Note="@(Top == null || other is CrashedWork ? other.Note(Now, _reasons, Health) : null)" Href="@other.Href()" OnKnown="PutAwayAsync" />
                     }
                     @if (SaysAzureApart)
                     {

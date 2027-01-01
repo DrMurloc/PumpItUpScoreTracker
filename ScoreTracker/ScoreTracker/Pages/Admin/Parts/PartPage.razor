@@ -16,7 +16,7 @@
                 <ul class="piu-list ad-news">
                     @foreach (var line in Troubles.SelectMany(Lines))
                     {
-                        <TroubleLine @key="line.Title" Trouble="line.Trouble" Title="@line.Title" Note="@line.Note" Href="@line.Href" See="@line.See" OnKnown="PutAwayAsync" />
+                        <TroubleLine @key="(line.Trouble, line.Title)" Trouble="line.Trouble" Title="@line.Title" Note="@line.Note" Href="@line.Href" See="@line.See" OnKnown="PutAwayAsync" />
                     }
                     @if (SaysAzureApart)
                     {
