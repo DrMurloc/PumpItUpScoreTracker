@@ -42,7 +42,7 @@ internal sealed class EFCatalogSongRepository(IDbContextFactory<ChartAttemptDbCo
         var there = await (from place in database.ChartMix
             join chart in database.Chart on place.ChartId equals chart.Id
             join each in database.Song on chart.SongId equals each.Id
-            where place.MixId == mixId && (each.Id == song.Joins ? !place.IsGhost : each.Name == name)
+            where place.MixId == mixId && !place.IsGhost && (each.Id == song.Joins || each.Name == name)
             select new { chart.SongId, chart.Type, place.Level }).ToArrayAsync(cancellationToken);
         var charts = song.IsPartlyIn ? song.Charts.Where(chart => !there.Any(each => each.SongId == song.Joins && each.Type == chart.Type.ToString() && each.Level == chart.Level)).ToArray() : song.Charts;
         if (charts.Count == 0 || there.Length > 0 && !song.IsPartlyIn) return null;
