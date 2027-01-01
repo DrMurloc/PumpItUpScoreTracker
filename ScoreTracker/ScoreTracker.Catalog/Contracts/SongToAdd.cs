@@ -9,6 +9,8 @@ public sealed record SongToAdd(Name Name, Name KoreanName, Name Artist, SongType
     public Channel? Channel { get; init; }
 
     public Guid? Joins { get; init; }
+
+    public bool IsPartlyIn { get; init; }
 }
 
 [ExcludeFromCodeCoverage]

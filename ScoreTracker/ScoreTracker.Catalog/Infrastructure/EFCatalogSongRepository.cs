@@ -17,42 +17,57 @@ internal sealed class EFCatalogSongRepository(IDbContextFactory<ChartAttemptDbCo
     public async Task<SongCatalog> GetAll(CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var songs = await database.Song.Select(song => new { song.Id, song.Name, song.Artist }).ToArrayAsync(cancellationToken);
+        var songs = await database.Song.Select(song => new { song.Id, song.Name, song.Artist, song.ImagePath }).ToArrayAsync(cancellationToken);
         var names = await database.Set<SongNameLanguageEntity>().Where(name => name.CultureCode == Korean).Select(name => new { name.EnglishSongName, name.SongName }).ToArrayAsync(cancellationToken);
         var charts = (await (from place in database.ChartMix
             join chart in database.Chart on place.ChartId equals chart.Id
-            select new { chart.SongId, chart.Id, place.MixId, chart.Type, place.Level, place.IsGhost }).ToArrayAsync(cancellationToken)).ToLookup(chart => chart.SongId);
+            join version in database.Set<MixVersionEntity>() on place.AddedInVersionId equals version.Id into versions
+            from version in versions.DefaultIfEmpty()
+            select new { chart.SongId, chart.Id, place.MixId, chart.Type, place.Level, place.IsGhost, AddedIn = (string?)version.Name }).ToArrayAsync(cancellationToken)).ToLookup(chart => chart.SongId);
         return new SongCatalog(songs.Select(song => new CatalogSong(song.Id, song.Name, song.Artist, charts[song.Id].Where(chart => MixIds.IsKnown(chart.MixId))
-                .Select(chart => new CatalogChart(chart.Id, MixIds.ToEnum(chart.MixId), new UpdateChart(Enum.Parse<ChartType>(chart.Type), chart.Level), chart.IsGhost)).ToArray())).ToArray(),
+                .Select(chart => new CatalogChart(chart.Id, MixIds.ToEnum(chart.MixId), new UpdateChart(Enum.Parse<ChartType>(chart.Type), chart.Level), chart.IsGhost) { AddedIn = chart.AddedIn }).ToArray())
+                { Jacket = Uri.TryCreate(song.ImagePath, UriKind.Absolute, out var jacket) ? jacket : null }).ToArray(),
             names.Select(name => (name.EnglishSongName, name.SongName)).ToArray());
     }
 
     public async Task<Guid?> Add(MixEnum mix, string version, DateOnly? day, SongToAdd song, CancellationToken cancellationToken)
     {
+        if (song.Charts.Count == 0) throw new InvalidOperationException("It has no chart.");
         if (song.Charts.GroupBy(chart => (chart.Type, chart.Level)).FirstOrDefault(same => same.Count() > 1)?.Key is { } twice) throw new InvalidOperationException($"It has {twice.Type.GetShortHand()}{twice.Level} twice.");
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         await using var whole = await database.Database.BeginTransactionAsync(cancellationToken);
         await OneAtATime(database, cancellationToken);
 
         var (mixId, name) = (MixIds.For(mix), song.Name.ToString());
-        if (await (from place in database.ChartMix
-                join chart in database.Chart on place.ChartId equals chart.Id
-                join there in database.Song on chart.SongId equals there.Id
-                where place.MixId == mixId && (there.Id == song.Joins ? !place.IsGhost : there.Name == name)
-                select place.Id).AnyAsync(cancellationToken)) return null;
+        var there = await (from place in database.ChartMix
+            join chart in database.Chart on place.ChartId equals chart.Id
+            join each in database.Song on chart.SongId equals each.Id
+            where place.MixId == mixId && (each.Id == song.Joins ? !place.IsGhost : each.Name == name)
+            select new { chart.SongId, chart.Type, place.Level }).ToArrayAsync(cancellationToken);
+        var charts = song.IsPartlyIn ? song.Charts.Where(chart => !there.Any(each => each.SongId == song.Joins && each.Type == chart.Type.ToString() && each.Level == chart.Level)).ToArray() : song.Charts;
+        if (charts.Count == 0 || there.Length > 0 && !song.IsPartlyIn) return null;
 
-        var entity = song.Joins is { } known ? await Joined(database, known, song, cancellationToken) : New(database, song);
-        await WriteKoreanName(database, song, entity.Name, cancellationToken);
-        entity.Name = name;
-        if (song.Channel is { } channel && (song.Joins == null || !await database.Set<SongMixEntity>().AnyAsync(row => row.SongId == entity.Id && row.MixId == mixId, cancellationToken)))
-            database.Add(new SongMixEntity { SongId = entity.Id, MixId = mixId, Channel = channel.ToString() });
-
+        var id = song switch { { Joins: null } => await New(database, song, mixId, cancellationToken), { IsPartlyIn: true, Joins: { } known } => known, { Joins: { } known } => await Joined(database, known, song, mixId, cancellationToken) };
         var addedIn = await VersionOf(database, mixId, version.Trim(), day, cancellationToken);
-        var videos = await AddCharts(database, entity.Id, mixId, addedIn, song.Charts, cancellationToken);
+        var videos = await AddCharts(database, id, mixId, addedIn, charts, cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
-        await VideoRegistration.Register(database, entity.Id, videos, cancellationToken);
+        await VideoRegistration.Register(database, id, videos, cancellationToken);
         await whole.CommitAsync(cancellationToken);
-        return entity.Id;
+        return id;
+    }
+
+    public async Task<int> AddGhosts(MixEnum mix, IReadOnlyCollection<(Guid Chart, int Level)> charts, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        await using var whole = await database.Database.BeginTransactionAsync(cancellationToken);
+        await OneAtATime(database, cancellationToken);
+        var (mixId, ids) = (MixIds.For(mix), charts.Select(chart => chart.Chart).ToArray());
+        var there = await database.ChartMix.Where(place => place.MixId == mixId && ids.Contains(place.ChartId)).Select(place => place.ChartId).ToArrayAsync(cancellationToken);
+        var missing = charts.Where(chart => !there.Contains(chart.Chart)).ToArray();
+        database.AddRange(missing.Select(chart => new ChartMixEntity { Id = Guid.NewGuid(), ChartId = chart.Chart, MixId = mixId, Level = chart.Level, IsGhost = true }));
+        await database.SaveChangesAsync(cancellationToken);
+        await whole.CommitAsync(cancellationToken);
+        return missing.Length;
     }
 
     private static Task OneAtATime(ChartAttemptDbContext database, CancellationToken cancellationToken)
@@ -60,19 +75,24 @@ internal sealed class EFCatalogSongRepository(IDbContextFactory<ChartAttemptDbCo
         return database.Database.ExecuteSqlAsync($"EXEC sp_getapplock @Resource = 'scores.Song', @LockMode = 'Exclusive'", cancellationToken);
     }
 
-    private static SongEntity New(ChartAttemptDbContext database, SongToAdd song)
+    private static async Task<Guid> New(ChartAttemptDbContext database, SongToAdd song, Guid mixId, CancellationToken cancellationToken)
     {
         var entity = new SongEntity { Id = Guid.NewGuid(), Name = song.Name, Artist = song.Artist, Type = song.Type.ToString(), Duration = song.Length, MinBpm = song.Bpm.Min, MaxBpm = song.Bpm.Max, ImagePath = song.Jacket.ToString() };
         database.Add(entity);
-        return entity;
+        if (song.Channel is { } channel) database.Add(new SongMixEntity { SongId = entity.Id, MixId = mixId, Channel = channel.ToString() });
+        await WriteKoreanName(database, song, song.Name, cancellationToken);
+        return entity.Id;
     }
 
-    private static async Task<SongEntity> Joined(ChartAttemptDbContext database, Guid id, SongToAdd song, CancellationToken cancellationToken)
+    private static async Task<Guid> Joined(ChartAttemptDbContext database, Guid id, SongToAdd song, Guid mixId, CancellationToken cancellationToken)
     {
         var entity = await database.Song.SingleOrDefaultAsync(each => each.Id == id, cancellationToken) ?? throw new InvalidOperationException($"{song.Name} isn’t in the catalog any more.");
         if (entity.Duration == TimeSpan.Zero) entity.Duration = song.Length;
         if (entity is { MinBpm: null, MaxBpm: null }) (entity.MinBpm, entity.MaxBpm) = (song.Bpm.Min, song.Bpm.Max);
-        return entity;
+        if (song.Channel is { } channel && !await database.Set<SongMixEntity>().AnyAsync(row => row.SongId == id && row.MixId == mixId, cancellationToken)) database.Add(new SongMixEntity { SongId = id, MixId = mixId, Channel = channel.ToString() });
+        await WriteKoreanName(database, song, entity.Name, cancellationToken);
+        entity.Name = song.Name;
+        return id;
     }
 
     private static async Task WriteKoreanName(ChartAttemptDbContext database, SongToAdd song, string knownAs, CancellationToken cancellationToken)

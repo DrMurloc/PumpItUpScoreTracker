@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -33,16 +34,44 @@ public sealed record PatchSongRecord(string Name, PatchStanding Standing, IReadO
 
     public Guid? SongId { get; init; }
 
-    public bool IsReady => Standing is PatchStanding.New or PatchStanding.Joins && Disagreements.Count == 0;
+    public string? ArtistInTheNotice { get; init; }
+
+    public IReadOnlyList<int>? HalfDoubles { get; init; }
+
+    public IReadOnlyList<PatchSettlement> Settled { get; init; } = [];
+
+    public bool KeepsPiuGamesJacket { get; init; }
+
+    [JsonIgnore] public bool IsAdded { get; init; }
+
+    [JsonIgnore] public bool IsOfRiseMix => HalfDoubles != null;
+
+    [JsonIgnore] public bool IsReady => Standing is not (PatchStanding.IsIn or PatchStanding.Doubtful) && Disagreements.Count == 0;
 }
 
 [ExcludeFromCodeCoverage]
-public sealed record PatchChartRecord(UpdateChart Chart, string? VideoId, string? StepArtist, Guid? Joins);
+public sealed record PatchChartRecord(UpdateChart Chart, string? VideoId, string? StepArtist, Guid? Joins)
+{
+    public string? VideoChannel { get; init; }
+
+    public bool IsThere { get; init; }
+}
+
+[ExcludeFromCodeCoverage]
+public sealed record PatchQuestion(string Key, PatchDisagreement About, IReadOnlyList<string>? Choices, bool MayStayEmpty = false);
+
+[ExcludeFromCodeCoverage]
+public sealed record PatchSettlement(PatchQuestion Question, string Choice, string? Reason)
+{
+    public PatchVideoRecord? Video { get; init; }
+}
 
 public enum PatchStanding
 {
     New,
     Joins,
     IsIn,
-    Doubtful
+    Doubtful,
+    IsPartlyIn,
+    OfRiseMix
 }

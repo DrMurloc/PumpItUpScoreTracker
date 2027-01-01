@@ -25,7 +25,11 @@ internal sealed partial record ChannelVideo(string Id, string Title, string Desc
 
     public string? BpmAsWritten => Field("BPM");
 
-    public PatchVideoRecord Brief => new(Id, Title);
+    public PatchVideoRecord Brief => new(Id, Title) { StepArtist = Charts.Count < 2 ? Field("Step Artist") : null, Channel = Channel };
+
+    public string? Channel { get; init; }
+
+    public PatchVideoRecord BriefFor(UpdateChart chart) => Brief with { StepArtist = StepArtistOf(chart) };
 
     public static Bpm? BpmIn(string? written)
     {

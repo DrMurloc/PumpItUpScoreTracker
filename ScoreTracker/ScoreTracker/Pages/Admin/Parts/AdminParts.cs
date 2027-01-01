@@ -94,8 +94,10 @@ public static class AdminParts
             new("crawl-piucenter", "PIU Center", "Reads new chart analysis from PIU Center", "0 6 * * 1", r => r.PublishCrawlPiuCenter())
                 { Facts = new("Seconds, or 75 min for a new release", Again: Safe), OldNames = ["Run PIU Center Crawl"], WhenItCrashes = "Chart analysis, badges and skills stay as they were at the last read. No page breaks." }
         ],
-        NewPatch = new("new-patch", "Look for a new patch", "Look for a new patch", "Reads PIUGAME’s notices, and gathers and checks what the next update of Phoenix 2 brings. It adds nothing", "When an update is out", new("Some minutes", Again: Safe))
-            { Word = "Look for the next one", Sends = _ => new GatherPatchCommand() },
+        NewPatch = new("new-patch", "Look for a new patch", "Look for a new patch", "Reads PIUGAME’s notices and says whether an update of Phoenix 2 is out. It adds nothing", "When an update may be out", new(AtOnce, Again: Safe))
+            { Word = "Look for the next one", Sends = _ => new LookForPatchCommand() },
+        BringIn = new("bring-in", "Bring in a new patch", "Bring in a new patch", "Adds an update’s songs, charts, videos, Korean names and jackets, and leaves what doesn’t agree for you", "When an update is out", new("Some minutes", CostsMoney: true, Undo: No, Again: Safe))
+            { Word = "Bring in" },
         Buttons =
         [
             new("bulk-add", "Add songs from a file", "Bulk Add Charts", "Adds a patch’s new songs and charts from one file, after a preview", "Every new patch", new(Minutes, Undo: No)) { Opens = "/Admin/BulkAddCharts" },

@@ -39,9 +39,9 @@
                     {
                         <ToolsTable Tools="_known.Tools" Health="Health" />
                     }
-                    @if (_part.NewPatch is { } newPatch)
+                    @if (_part is { NewPatch: { } look, BringIn: { } bringIn })
                     {
-                        <NewPatch Button="newPatch" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@IsMarked(newPatch.Id)" OnPress="press => PressAsync(press.Run, press.Message)" />
+                        <NewPatch Look="look" BringIn="bringIn" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(look.Id) || IsMarked(bringIn.Id))" OnPress="press => PressAsync(press.Run, press.Message)" OnAdded="ReadAsync" />
                     }
                     @if (_lastPresses.Count > 0)
                     {
@@ -56,7 +56,7 @@
                     }
                     @if (_part.Buttons.Count > 0)
                     {
-                        <Panel Title="By hand" Note="@(_waiting.Count > 0 ? "What waits for you comes first" : null)" Flush="true">
+                        <Panel Title="By hand" Note="@(_part.Buttons.Any(button => WaitsFor(button) != null) ? "What waits for you comes first" : null)" Flush="true">
                             <ul class="ad-list">
                                 @foreach (var button in _part.Buttons.OrderBy(button => WaitsFor(button) == null))
                                 {
