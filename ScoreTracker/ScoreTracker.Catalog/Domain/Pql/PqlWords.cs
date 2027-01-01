@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal readonly record struct PqlName(string Written, string Folded);
@@ -48,14 +50,17 @@ internal sealed class PqlWords
 {
     private readonly IReadOnlyDictionary<string, string> _marks;
     private readonly IReadOnlyDictionary<PqlField, PqlNames> _names;
+    private readonly IReadOnlySet<LegacySlot> _oldNames;
     private readonly PqlValues _skills;
     private readonly PqlValues _versions;
 
     public PqlWords(PqlValues versions, PqlValues skills, IReadOnlyDictionary<PqlField, PqlNames> names, int lastSingle,
-        int lastDouble, IReadOnlyDictionary<string, string> marks, bool hasTheOldScale, bool offersEveryMix)
+        int lastDouble, IReadOnlyDictionary<string, string> marks, bool hasTheOldScale,
+        IReadOnlySet<LegacySlot> oldNames, bool offersEveryMix)
     {
         _marks = marks;
         _names = names;
+        _oldNames = oldNames;
         _versions = versions;
         _skills = skills;
         LastSingle = lastSingle;
@@ -77,7 +82,7 @@ internal sealed class PqlWords
     public static PqlWords OfNoMix { get; } = new(new PqlValues([], areVersions: true), new PqlValues([]),
         PqlFields.All.Where(field => field.Kind == PqlKind.Text).ToDictionary(field => field, _ => new PqlNames([])),
         PqlLevel.Highest, PqlLevel.Highest, new Dictionary<string, string>(), hasTheOldScale: true,
-        offersEveryMix: false);
+        Enum.GetValues<LegacySlot>().ToHashSet(), offersEveryMix: false);
 
     public PqlNames Songs => _names[PqlFields.Song];
 
@@ -90,6 +95,11 @@ internal sealed class PqlWords
     public int LastDouble { get; }
 
     public IReadOnlyList<(string Written, string Folded, int Length)> WithAQuoteInside { get; }
+
+    public bool SomeMixHas(PqlSide side)
+    {
+        return side.OldName() is not { } name || _oldNames.Contains(name);
+    }
 
     public bool Offers(PqlField field)
     {

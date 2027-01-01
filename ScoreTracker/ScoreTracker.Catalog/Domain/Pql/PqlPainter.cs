@@ -17,7 +17,7 @@ internal static class PqlPainter
         foreach (var piece in source.Pieces)
         {
             var level = piece.Kind == PqlPieceKind.Word &&
-                        PqlLevelText.At(source.View, piece.From, source.HasTheOldScale) is { } read && read.Place.To == piece.To
+                        source.LevelAt(piece.From) is { } read && read.Place.To == piece.To
                 ? read.Level
                 : (PqlLevel?)null;
             Color(new PqlPlace(piece.From, piece.To), InkOf(piece, level != null, startsACondition), SideOf(level));

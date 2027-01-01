@@ -103,6 +103,7 @@ public sealed class PqlFiltersTests
     [InlineData("level >= Hard8", "Will-O-The-Wisp S9")]
     [InlineData("level in (Hard9, Freestyle)", "Slam D6|Will-O-The-Wisp S9")]
     [InlineData("level = AnotherHard9", "Another Truth S9")]
+    [InlineData("level = another hard 9", "Another Truth S9")]
     [InlineData("level <> Crazy9", "Another Truth S9|Emperor D6|Hypnosis S7|Slam D6|Will-O-The-Wisp S9")]
     [InlineData("level = S9", "Another Truth S9|Bee S9|Will-O-The-Wisp S9")]
     [InlineData("level = 9", "Another Truth S9|Bee S9|Will-O-The-Wisp S9")]

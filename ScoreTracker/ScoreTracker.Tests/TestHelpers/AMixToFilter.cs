@@ -19,6 +19,9 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
     private static readonly Dictionary<MixEnum, int> Years = new()
         { [MixEnum.Nx2] = 2007, [MixEnum.Phoenix] = 2023, [MixEnum.Phoenix2] = 2026 };
 
+    private static readonly LegacySlot[] OldNames =
+        [LegacySlot.Normal, LegacySlot.Hard, LegacySlot.Crazy, LegacySlot.Freestyle];
+
     private readonly Dictionary<Guid, PqlBest> _bests = new();
     private readonly List<PqlChart> _charts = new();
     private readonly HashSet<Guid> _favorites = new();
@@ -152,6 +155,7 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
 
     private PqlMix Facts()
     {
-        return _facts ??= new PqlMix(mix, _charts, _versions, Badges, Years);
+        return _facts ??= new PqlMix(mix, _charts, _versions, Badges, Years,
+            _charts.Select(chart => chart.Chart.Slot).OfType<LegacySlot>().Concat(OldNames).ToHashSet());
     }
 }

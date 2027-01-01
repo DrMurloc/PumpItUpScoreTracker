@@ -125,7 +125,7 @@ internal sealed partial class PqlReader
 
     private PqlLevelText? ALevelAt(int place)
     {
-        return PqlLevelText.At(_source.View, place, _words.HasTheOldScale);
+        return _source.LevelAt(place);
     }
 
     private int LastEnd => _at > 0 ? _pieces[Math.Min(_at, _pieces.Count) - 1].To : 0;

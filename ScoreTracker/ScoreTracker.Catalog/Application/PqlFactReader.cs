@@ -58,7 +58,12 @@ internal sealed class PqlFactReader
         }).ToArray();
         return new PqlMix(mix, facts, versions.Select(version => version.Version).ToArray(),
             BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Union(facts.SelectMany(chart => chart.Skills))
-                .ToArray(), YearsOfTheMixes(catalog));
+                .ToArray(), YearsOfTheMixes(catalog), OldNamesIn(catalog));
+    }
+
+    private static IReadOnlySet<LegacySlot> OldNamesIn(ChartCatalog catalog)
+    {
+        return catalog.Charts.SelectMany(chart => chart.On).Select(chart => chart.Slot).OfType<LegacySlot>().ToHashSet();
     }
 
     private static IReadOnlyDictionary<MixEnum, int> YearsOfTheMixes(ChartCatalog catalog)

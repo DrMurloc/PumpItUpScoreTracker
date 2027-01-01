@@ -12,7 +12,7 @@ internal sealed class PqlMix
     private readonly IReadOnlyDictionary<PqlField, IReadOnlyList<string>> _listed;
 
     public PqlMix(MixEnum mix, IReadOnlyList<PqlChart> charts, IReadOnlyList<string> versions,
-        IReadOnlyList<string> skills, IReadOnlyDictionary<MixEnum, int> years)
+        IReadOnlyList<string> skills, IReadOnlyDictionary<MixEnum, int> years, IReadOnlySet<LegacySlot> oldNames)
     {
         Mix = mix;
         Years = years.ToDictionary(year => year.Key.GetShortName(), year => year.Value);
@@ -41,7 +41,7 @@ internal sealed class PqlMix
             .ToDictionary(plate => PqlFields.PlateNames[plate], plate => plate.GetShorthand(mix));
         PqlWords WordsWith(IReadOnlyDictionary<PqlField, PqlNames> said, bool offersEveryMix) => new(knownVersions,
             knownSkills, said, LastOf(ChartTypeCategory.Single), LastOf(ChartTypeCategory.Double), marks,
-            mix.HasTheOldScale(), offersEveryMix);
+            mix.HasTheOldScale(), oldNames, offersEveryMix);
         Words = WordsWith(names, offersEveryMix: true);
         WordsBeforeEveryMix = WordsWith(new Dictionary<PqlField, PqlNames>(names) { [PqlFields.Artist] = credits },
             offersEveryMix: false);

@@ -39,6 +39,9 @@ public sealed class ArtistsTests
     [InlineData("Seo Taiji & Boys", "Seo Taiji & Boys")]
     [InlineData("TaroNuke and Kimsynth", "TaroNuke|Kimsynth")]
     [InlineData("Energy presents", "Energy")]
+    [InlineData("DM Ashura feat. MC Jay and Veronica", "DM Ashura|MC Jay|Veronica")]
+    [InlineData("Archefluxx & Kesean Beat - Kimsynth", "Archefluxx|Kesean Beat|Kimsynth")]
+    [InlineData("BanYa Production - Yahpp", "BanYa Production|Yahpp")]
     [InlineData("Unknown", "")]
     public void TheSpellingsNoRuleCanKnowComeFromTheList(string credit, string artists)
     {
@@ -53,6 +56,7 @@ public sealed class ArtistsTests
     [InlineData("ANDAMIRO", "")]
     [InlineData("DAEGUOSU & OSING", "OSING")]
     [InlineData("SHIN(BPM?)", "SHIN")]
+    [InlineData("K. PROCTOR EDITED BY ZELLLOOO", "K. PROCTOR|ZELLLOOO")]
     public void TheCompanyIsNoStepArtist(string credit, string artists)
     {
         Assert.Equal(artists.Split('|', StringSplitOptions.RemoveEmptyEntries),
