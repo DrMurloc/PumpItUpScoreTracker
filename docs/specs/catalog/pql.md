@@ -49,15 +49,17 @@ have none (see PQL-008).
 
 | Field | What it asks | Written | No fact for |
 |---|---|---|---|
-| `level` | the level on its bubble; a co-op's is its number of players (see CATALOG-008) | as PQL-004 says | - |
+| `level` | the level on its bubble; a co-op's is its number of players (see CATALOG-008), and before Exceed it is a name and a number (see PQL-004) | as PQL-004 says | - |
 | `type` | its chart type (see CATALOG-006) | `'Single'`, `'Double'`, `'Co-op'`, `'Half-Double'`, `'Single Performance'`, `'Double Performance'` | - |
 | `skill` | what the steps ask of you: PIU Center's own picks for the chart, three at most (`top3:`, see PIUC-010) | the badges' names (see SKILLS-022) | charts PIU Center has no analysis of, every co-op among them |
 | `noteCount` | how many notes it has (see CATALOG-010) | a number | charts whose count hasn't been learned |
 | `nps` | its notes per second (see PIUC-010) | a number | the same as `skill` |
 | `version` | the update that brought it to this mix (see VERSION-002) | the names of the mix's versions, the oldest lowest (see VERSION-001) | charts whose update isn't known |
 | `debut` | whether it first came out in this mix (see VERSION-002) | `true`, `false` | - |
+| `debutMix` | the mix it first came out on (see CATALOG-005) | the mixes' short names (see MIXKIT-006), or their display names, the oldest lowest (see CATALOG-001) | - |
+| `stepArtist` | who made the steps (see PQL-026) | a name | charts that credit nobody |
 | `song` | the song's name | a name | - |
-| `artist` | who made the song | a name | songs that credit nobody |
+| `artist` | who made the song (see PQL-026) | a name | songs that credit nobody |
 | `songType` | which cut of the song it is | `'Arcade'`, `'Short Cut'`, `'Full Song'`, `'Remix'` | - |
 | `channel` | where the song sits on the machine (see CHANNEL-002) | the channels' names (see CHANNEL-001) | songs with no channel on the mix |
 | `bpm` | every speed the song reaches (see PQL-007) | a number | songs with no BPM |
@@ -66,7 +68,7 @@ have none (see PQL-008).
 | `duration` | how long the song runs | minutes and seconds, `2:10` | songs whose length isn't known |
 | `passDifficulty` | how hard it is to pass for its level, as the chart list has it (see CHARTS-010) | `'Overrated'`, the easiest, `'Very Easy'`, `'Easy'`, `'Medium'`, `'Hard'`, `'Very Hard'`, `'Underrated'`, the hardest | charts with no tier yet |
 | `scoreDifficulty` | how hard it is to score for its level, as the chart list has it (see CHARTS-010) | the same seven | charts with no tier yet, every co-op among them |
-| `scoringLevel` | how hard it is to score, as a level with a decimal: its kept scoring level, never its listed one (see SCLVL-008) | a number | charts with none kept |
+| `scoringLevel` | how hard it is to score, as a level with a decimal: its kept scoring level, never its listed one (see SCLVL-008), and on a mix with legacy scoring the rating the community's votes gave it (see TIERS-023) | a number | charts with none kept |
 
 #### Scenario: a chart's facts and its song's
 - **GIVEN** Odin D23 has 1,234 notes on Phoenix 2, and Odin runs for 2:07 at 200 BPM
@@ -78,10 +80,21 @@ have none (see PQL-008).
 - **WHEN** `passDifficulty = 'Hard'` is asked on Phoenix 2
 - **THEN** it doesn't find that chart
 
+#### Scenario: what the community voted on XX
+- **GIVEN** the votes on XX rated Slam D21 at 21.7, and Slam has no other D21 there
+- **WHEN** `song = 'Slam' and level = D21 and scoringLevel > 21.5` is asked on XX
+- **THEN** it finds Slam D21
+
+#### Scenario: where a chart comes from
+- **GIVEN** Good Night S20 came out on Prime 2, and 4NT S20 on Phoenix
+- **WHEN** `level = S20 and debutMix <= 'Prime 2'` is asked on Phoenix 2
+- **THEN** it finds Good Night S20, and not 4NT S20
+
 ### Requirement: PQL-003 What each sign means, and which fields take it
-Each sign MUST keep the charts the table says, and only on the fields it names. `version`, `passDifficulty`,
-`scoreDifficulty`, `grade` and `plate` hold names that have an order, so they MUST take the signs of a number as well.
-`skill` and `savedIn` can hold several names on one chart, and one that fits MUST be enough.
+Each sign MUST keep the charts the table says, and only on the fields it names. `version`, `debutMix`,
+`passDifficulty`, `scoreDifficulty`, `grade` and `plate` hold names that have an order, so they MUST take the signs of
+a number as well. `skill`, `artist`, `stepArtist` and `savedIn` can hold several names on one chart, and one that fits
+MUST be enough.
 
 | Sign | Keeps a chart whose fact | On |
 |---|---|---|
@@ -112,7 +125,10 @@ Each sign MUST keep the charts the table says, and only on the fields it names. 
 ### Requirement: PQL-004 How a level is written, and what it finds
 A level MUST be written as the table says, from 1 to 29, a co-op from 2 to 5, and MUST find the charts beside it. `>`,
 `>=`, `<`, `<=` and `between` MUST stay on the side the level names: `level >= S20` is singles alone. A whole side is
-no level, so it MUST go with `=`, `<>`, `in` and `notin` only. `type` names one chart type, never a side.
+no level, so it MUST go with `=`, `<>`, `in` and `notin` only. `type` names one chart type, never a side. Before
+Exceed a level was a name and a number, on a scale of its own (see CATALOG-006). On a mix from then a level MUST be
+found by its number as everywhere, whatever its name and whether that is on file or not, and by its name as well, each
+name being a side of its own.
 
 | Written | Finds |
 |---|---|
@@ -122,6 +138,7 @@ no level, so it MUST go with `=`, `<>`, `in` and `notin` only. `type` names one 
 | `CoOp3` | the co-ops for three players, also one that carries a level beside its players |
 | `SP20`, `HD20`, `DP20` | the Single Performances, Half-Doubles or Double Performances at 20, and nothing else |
 | `S`, `D`, `CoOp` | a whole side, whatever the level |
+| `Crazy9`, `AnotherHard9` | the charts with that name and number on a mix from before Exceed, with any name of CATALOG-006 written as one word; `Crazy` alone is every chart with that name |
 
 #### Scenario: doubles without the half-doubles
 - **GIVEN** a mix holds doubles, Half-Doubles and Double Performances at 20
@@ -132,6 +149,20 @@ no level, so it MUST go with `=`, `<>`, `in` and `notin` only. `type` names one 
 - **GIVEN** Phoenix 2 holds singles from 1 up, doubles from 4 up, and co-ops for two to five players
 - **WHEN** `level <= 5` is asked on Phoenix 2
 - **THEN** it finds the singles from 1 to 5 and the doubles at 4 and 5, and no co-op
+
+#### Scenario: a level from before Exceed
+- **GIVEN** the hardest single of Bee was a Crazy 9 on The Prex 3
+- **WHEN** each filter of the table is asked on The Prex 3
+- **THEN** it finds that chart where the table says so
+
+| Filter | Finds it |
+|---|---|
+| `level = Crazy9` | yes |
+| `level between Crazy7-Crazy9` | yes |
+| `level = Crazy` | yes |
+| `level >= Hard8` | no: Hard is another side |
+| `level = S9` | yes |
+| `level = 9` | yes |
 
 ### Requirement: PQL-005 Spans and lists
 A span MUST hold both its ends and everything between them, and MUST mean the same with its ends turned round. Both
@@ -167,8 +198,8 @@ shape of a quote or a dash, and several spaces in a row MUST NOT make a differen
 | `song contains 'good night'` | both |
 | `song contains ' the '` | names with "the" between two other words |
 | `song like 'love%'` | names that start with "love" |
-| `artist = 'BanYa'` | the songs BanYa is credited with alone |
-| `artist contains 'BanYa'` | these, and the ones credited to BanYa & Cranky |
+| `artist = 'BanYa'` | the songs BanYa made, alone or with others (see PQL-026) |
+| `artist contains 'BanYa'` | these, and the ones of BanYa Production |
 
 #### Scenario: a name typed on a phone
 - **GIVEN** a song is called Miss S' story, and a phone writes curly quotes
@@ -209,7 +240,7 @@ fastest, so that one of them that fits is enough.
 A chart without the fact a condition asks about MUST be found by `<>`, `notin`, `notcontains`, `notlike` and `none`,
 and by nothing else. A missing fact MUST NOT count as 0, as the lowest or as a name, whatever the site keeps in its
 place. `none` goes with `=`, `<>`, `in` and `notin`, and `notlike '%'` MUST ask the same on every field, `like '%'`
-the opposite. `level` and the fields that are `true` or `false` don't take `none`.
+the opposite. `level`, `debutMix` and the fields that are `true` or `false` don't take `none`.
 
 #### Scenario: a chart with no pass difficulty yet
 - **GIVEN** 1948 D29 has no pass difficulty on Phoenix 2
@@ -349,6 +380,7 @@ mark of Rise MUST be read as the plate it's kept as.
 | `grade >= 'A+'` | Rise | AA and better |
 | `plate = 'FC'` | Rise | full combos, kept as Ultimate Games |
 | `passDifficulty = 'Hard'` | XX | nothing |
+| `scoringLevel >= 21` | XX | the charts its community rated 21.0 or higher |
 | `version = '2.08.0'` | Phoenix 2 | refused: Phoenix 2 had no such update |
 
 ### Requirement: PQL-014 The levels a filter names
@@ -365,6 +397,7 @@ inside an `or` with something else, MUST name none.
 | `level = S20 or level = D21` | S20 and D21 |
 | `level = S20 or passed = false` | none |
 | `songType = 'Remix'` | none |
+| `level = Crazy9` | none: the names from before Exceed are on no map |
 
 #### Scenario: a level that's all passed
 - **GIVEN** PlayerOne has passed every S20 of Phoenix 2 and no S21
@@ -428,7 +461,7 @@ nothing. Behind a sign its field doesn't take, such as `song > `, it MUST NOT of
 | in letters where a field goes | what PQL-018 says |
 | behind a field | every sign it takes, each always in its place; for a field that's `true` or `false` also `= true` and `= false`, first of all on a phone |
 | in letters behind a field | the signs that start so or that the word means, and the value with its sign: `= 180`, `>= 180`, `<= 180`; `contains 'love'` |
-| behind a sign, on levels | every level the mix has, singles, doubles and co-ops apart, each side's own letter first; then the numbers for either side |
+| behind a sign, on levels | every level the mix has, singles, doubles and co-ops apart, each side's own letter first; then the numbers for either side; and on a mix from before Exceed the names its levels have |
 | behind a sign, on names from a set | each of them, and `none` last where charts lack the fact; the best, hardest or newest first where they have an order; a badge with what it asks of you: "You turn sideways" for Twists |
 | behind a sign, on a song or an artist | with nothing written the ten most common artists, and no song; then the piece itself, and up to six names that hold it |
 | behind a sign, on a number or a length | the one that's written, five round ones, and the lowest and the highest there is on the mix |
@@ -585,8 +618,11 @@ the kinds of songs in the reader's language.
 |---|---|---|
 | `level between S20-S22` | Level: S20 to S22 | the levels themselves |
 | `level = D` | Level: any Double | the same |
+| `level = Crazy9` | Level: Crazy 9 | Crazy 9 |
 | `passed = false` | Passed: no | Not passed |
 | `debut = false` | New in this mix: no | From older mixes |
+| `debutMix = 'NX2'` | Debut mix: NX2 | Since NX2 |
+| `stepArtist = 'NIMGO'` | Step artist: NIMGO | Steps by NIMGO |
 | `songType = 'Arcade'` | Song type: Arcade | Arcade only |
 | `songType notin ('Remix', 'Full Song')` | Song type: not Remix or Full Song | No remixes or full songs |
 | `channel = 'K-Pop'` | Channel: K-Pop | Only K-Pop |
@@ -633,12 +669,12 @@ says. What has two meanings MUST stay as it is, and so MUST everything behind th
 - **THEN** it reads `level = S22 and (level = S20 or passed = false)`
 
 ### Requirement: PQL-025 All the fields, and how to filter
-The list of all the fields MUST show those of PQL-017 in four groups - Chart, Song, How hard, You - and MUST find one
-by its name, by what it means in the reader's language, by another word for it, or by one of its values. A field in it
-MUST say what it holds, how many charts of the mix have a fact for it, a real chart as an example, its signs and its
-values, ready to be added to what's written. "How to filter" MUST explain PQL by filters that can be pressed, each
-with the number of charts it finds on the mix, and MUST let somebody try them without touching their own filter until
-they add one to it.
+The list of all the fields MUST show those of PQL-017 in five groups - Chart, Mixes, Song, How hard, You - and MUST
+find one by its name, by what it means in the reader's language, by another word for it, or by one of its values. A
+field in it MUST say what it holds, how many charts of the mix have a fact for it, a real chart as an example, its
+signs and its values, ready to be added to what's written. "How to filter" MUST explain PQL by filters that can be
+pressed, each with the number of charts it finds on the mix, and MUST let somebody try them without touching their own
+filter until they add one to it.
 
 #### Scenario: found by a value
 - **GIVEN** somebody has opened the list of all the fields
@@ -649,3 +685,37 @@ they add one to it.
 - **GIVEN** a player's filter is `level = S20`, and they have opened "How to filter"
 - **WHEN** they press the example `songType <> 'Remix'` there
 - **THEN** the example's charts are counted, and their own filter still reads `level = S20`
+
+### Requirement: PQL-026 Who made it are the people behind a credit
+`artist` and `stepArtist` MUST hold everybody behind a credit, each under one name, and the credit itself as it's
+printed. So a song by two people is found under each of them, and a filter for the whole credit finds it too. Who is
+behind a credit MUST be what the table says, and the same wherever the site counts songs or charts for somebody (see
+Y26BADGE-021). Two names the game keeps apart, such as BanYa and BanYa Production, MUST stay two. `none` MUST find
+only what names nobody.
+
+| A credit | Who is behind it |
+|---|---|
+| names with `&`, `x`, `+`, `/`, `vs`, `feat.`, "remixed by" or "produced by" between them | each of them: HyuN and MIIM for "HyuN & MIIM" |
+| a name with something in brackets behind it | the name: IVE for "IVE (아이브)" |
+| another spelling, or another name of somebody's | that person: Yahpp for "YAHPP", MAX for "SLAM", Cosmograph for "Lunatic Sounds" |
+| a name that only looks like several | that one: "Seo Taiji & Boys" |
+| none, on a song whose maker is known all the same | that person: sakuzyo for Destr0yer |
+| ANDAMIRO, the maker of the game, in place of a step artist | nobody, but the credit can still be asked for |
+
+#### Scenario: a song by two
+- **GIVEN** Paradoxx is credited to SLAM & Nato, and SLAM is another name of MAX's
+- **WHEN** each filter of the table is asked on Phoenix 2
+- **THEN** it finds Paradoxx S21 where the table says so
+
+| Filter | Finds it |
+|---|---|
+| `artist = 'MAX'` | yes |
+| `artist = 'Nato'` | yes |
+| `artist = 'SLAM & Nato'` | yes |
+| `artist = 'SLAM'` | no: that's a credit of its own, on other songs |
+| `artist <> 'MAX'` | no |
+
+#### Scenario: steps by two
+- **GIVEN** the steps of 1949 D28 are credited to FEFEMZ & EXC
+- **WHEN** `level = D28 and stepArtist = 'EXC'` is asked on Phoenix 2
+- **THEN** it finds 1949 D28

@@ -183,7 +183,7 @@ level as the table says; what each does with it, and any copy it keeps, is state
 | The Discord bot's chart card | the kept level, else the listed level |
 | Similar charts on a chart page | Phoenix's kept level, else Phoenix's listed level, whatever mix is in view; a chart not on Phoenix has none |
 | Charts search, sort and filters | the kept level only |
-| What a filter finds (see PQL-002) | the kept level only |
+| What a filter finds (see PQL-002) | the kept level only; a mix with legacy scoring has none, and its community's rating stands in |
 | Similar charts, as they are worked out | the kept level for the reach; a filtered search's Scoring level range falls back to the listed level where there is no kept one |
 | Hardmode charts | the kept level only |
 | March of Murlocs boards (see MOM-006) | the kept level only |
