@@ -26,10 +26,15 @@ internal static class ChartResults
             community.VoteRatings.TryGetValue(id, out var rating) ? rating : null,
             count?.Count ?? 0,
             count?.PgCount ?? 0,
-            best == null
-                ? null
-                : new ChartSearchMyState(best.PhoenixScore, best.PhoenixGrade, best.PhoenixPlate, best.LegacyGrade,
-                    best.LegacyScore, best.IsBroken, best.Passed, best.RecordedOn, best.Judgements));
+            StateOf(best));
+    }
+
+    public static ChartSearchMyState? StateOf(PlayerBest? best)
+    {
+        return best == null
+            ? null
+            : new ChartSearchMyState(best.PhoenixScore, best.PhoenixGrade, best.PhoenixPlate, best.LegacyGrade,
+                best.LegacyScore, best.IsBroken, best.Passed, best.RecordedOn, best.Judgements);
     }
 
     public static List<ChartSearchResult> WithCounts(IEnumerable<ChartSearchResult> rows,

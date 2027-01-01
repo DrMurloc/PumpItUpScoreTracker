@@ -68,6 +68,11 @@ internal sealed class PqlChartSet
         return count;
     }
 
+    public PqlChartSet Where(Func<int, bool> holds)
+    {
+        return Of(_size, chart => Holds(chart) && holds(chart));
+    }
+
     public PqlChartSet And(PqlChartSet other)
     {
         return Each(other, (one, two) => one & two);

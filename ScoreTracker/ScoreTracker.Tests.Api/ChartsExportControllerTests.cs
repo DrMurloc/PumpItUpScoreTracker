@@ -44,12 +44,12 @@ public sealed class ChartsExportControllerTests
     }
 
     private static ChartSearchResult MakeResult(Guid? chartId = null, string songName = "=SUM(A1), \"Danger\"",
-        Bpm? bpm = null)
+        Bpm? bpm = null, MixEnum mix = MixEnum.Phoenix)
     {
         var chart = new Chart(chartId ?? Guid.NewGuid(), MixEnum.Phoenix,
             new Song(songName, SongType.Arcade, new Uri("https://piu.test/a.png"),
                 TimeSpan.FromSeconds(125), "BanYa", bpm ?? Bpm.From(160, 160)),
-            ChartType.Double, 19, MixEnum.Phoenix, null, 700);
+            ChartType.Double, 19, mix, null, 700);
         return new ChartSearchResult(chart, MixEnum.XX,
             Array.Empty<ChartBadge>(), 10.5m, TierListCategory.Hard, null, null, 19.6, null, 40, 1,
             new ChartSearchMyState(950000, PhoenixLetterGrade.AAA, null, null, null, false,
@@ -66,6 +66,20 @@ public sealed class ChartsExportControllerTests
         };
         controller.Request.QueryString = new QueryString(queryString);
         return controller;
+    }
+
+    private void SignIn()
+    {
+        _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        _currentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), "PlayerOne", true, null, new Uri("https://piu.test/a.png"), null));
+    }
+
+    private List<GetChartListQuery> SeedList(params ChartSearchResult[] charts)
+    {
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.EveryMix, It.IsAny<User?>())).Returns(true);
+        var asked = new List<GetChartListQuery>();
+        _mediator.Setup(m => m.Send(Capture.In(asked), It.IsAny<CancellationToken>())).ReturnsAsync(new ChartListPage(charts, charts.Length, 1));
+        return asked;
     }
 
     private static string Content(IActionResult result)
@@ -98,7 +112,8 @@ public sealed class ChartsExportControllerTests
     public async Task WithEveryMixOnTheFileHoldsWhatTheListShowsForTheSameAddress(string query, string text,
         string filter, ChartSearchSort sort, bool isTurnedRound)
     {
-        _toggles.Setup(t => t.IsOnFor(FeatureToggle.EveryMix, null)).Returns(true);
+        SignIn();
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.EveryMix, It.IsAny<User?>())).Returns(true);
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var asked = new List<GetChartListQuery>();
         _mediator.Setup(m => m.Send(Capture.In(asked), It.IsAny<CancellationToken>()))
@@ -111,6 +126,64 @@ public sealed class ChartsExportControllerTests
         Assert.Equal([MixEnum.Phoenix2], only.Mixes);
         Assert.Equal((text, filter, sort, isTurnedRound, null), (only.Text, only.Filter, only.Sort, only.IsTurnedRound, only.Page));
         Assert.Null(_lastQuery);
+    }
+
+    [Theory]
+    [InlineData("?Mix=Phoenix2&Mixes=All", 33, ChartSearchSort.MixesItStoodOn, "charts_all-mixes.csv")]
+    [InlineData("?Mix=Rise&Mixes=nx-new-xenesis..fiesta-2", 6, ChartSearchSort.Level, "charts_nx-new-xenesis_to_fiesta-2.csv")]
+    [InlineData("?Mix=Phoenix2&Mixes=nx-new-xenesis,nx2-next-xenesis", 2, ChartSearchSort.Level, "charts_nx-new-xenesis_to_nx2-next-xenesis.csv")]
+    [InlineData("?Mix=Phoenix2&Mixes=fiesta,prime,rise", 3, ChartSearchSort.Level, "charts_3-mixes.csv")]
+    [InlineData("?Mixes=xx", 1, ChartSearchSort.Level, "charts_xx.csv")]
+    [InlineData("?Mix=Rise&Mixes=pong", 1, ChartSearchSort.Level, "charts_rise.csv")]
+    [InlineData("?Mix=Phoenix2&Mixes=All&You=1", 33, ChartSearchSort.YoursFirst, "charts_all-mixes.csv")]
+    [InlineData("?Mix=Phoenix2&Mixes=All&You=1&Sort=Level", 33, ChartSearchSort.Level, "charts_all-mixes.csv")]
+    public async Task AFileIsForTheMixesItsAddressNamesInTheListsOrder(string query, int mixes, ChartSearchSort sort, string file)
+    {
+        SignIn();
+        var asked = SeedList(MakeResult());
+
+        var result = await BuildController(query).Export(CancellationToken.None);
+
+        var only = Assert.Single(asked);
+        Assert.Equal((mixes, sort, false), (only.Mixes.Count, only.Sort, only.IsTurnedRound));
+        Assert.Equal(file, Assert.IsType<FileContentResult>(result).FileDownloadName);
+    }
+
+    [Theory]
+    [InlineData("?Mix=Phoenix2&Sort=My%20grade~back", ChartSearchSort.Level)]
+    [InlineData("?Mixes=All&You=1", ChartSearchSort.MixesItStoodOn)]
+    public async Task AVisitorsFileRunsTheWayTheirListDoesWithoutASortAboutThem(string query, ChartSearchSort sort)
+    {
+        var asked = SeedList(MakeResult());
+
+        await BuildController(query).Export(CancellationToken.None);
+
+        Assert.Equal((sort, false), (Assert.Single(asked).Sort, asked[0].IsTurnedRound));
+    }
+
+    [Fact]
+    public async Task OverSeveralMixesAColumnOneOfThemCarriesIsBlankWhereTheRowsMixDoesnt()
+    {
+        SignIn();
+        var (onPhoenix2, onRise) = (MakeResult(songName: "Slam", mix: MixEnum.Phoenix2), MakeResult(songName: "1948", mix: MixEnum.Rise));
+        var onXx = MakeResult(songName: "Pick", mix: MixEnum.XX) with { My = new ChartSearchMyState(null, null, null, XXLetterGrade.SS, null, false, true, null) };
+        SeedList(onPhoenix2, onRise, onXx);
+        _mediator.Setup(m => m.Send(It.IsAny<GetPlayerChartPlayCountsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, int> { [onPhoenix2.Chart.Id] = 7, [onRise.Chart.Id] = 9 });
+
+        var csv = Content(await BuildController("?Mixes=All&Columns=Song,Level,Mix,MyPhoenixScore,MyLegacyGrade,MyPlayCount").Export(CancellationToken.None))
+            .TrimEnd().Split('\n').Select(line => line.TrimEnd()).ToArray();
+
+        Assert.Equal(["Song,Level,Mix,MyPhoenixScore,MyLegacyGrade,MyPlayCount", "Slam,19,Phoenix 2,950000,,7", "1948,19,Rise,950000,,", "Pick,19,XX,,SS,"], csv);
+        Assert.Equal("Song", Content(await BuildController("?Mixes=xx,prime&Columns=Song,MyPhoenixScore,MyPlayCount").Export(CancellationToken.None)).Split('\n')[0].TrimEnd());
+    }
+
+    [Fact]
+    public async Task WithEveryMixOffTheFileIsForOneMixWhateverTheAddressNames()
+    {
+        var result = await BuildController("?Mix=Phoenix2&Mixes=All&Columns=Song").Export(CancellationToken.None);
+
+        Assert.Equal((MixEnum.Phoenix2, "charts_phoenix-2.csv"), (_lastQuery!.Mix, Assert.IsType<FileContentResult>(result).FileDownloadName));
     }
 
     [Theory]
@@ -276,7 +349,7 @@ public sealed class ChartsExportControllerTests
             user, "Tester", true, null, new Uri("https://piu.test/a.png"), null));
         var chartId = Guid.NewGuid();
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult(chartId) }, 1));
+            .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult(chartId, mix: MixEnum.Phoenix2) }, 1));
         _mediator.Setup(m => m.Send(It.IsAny<GetPlayerChartPlayCountsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, int> { [chartId] = 7 });
 

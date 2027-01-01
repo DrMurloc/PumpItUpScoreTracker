@@ -937,7 +937,7 @@ else
         _coOpPlayers = ParseCsvInts(CoOpParam);
         _durationMin = DurMinParam == null ? null : TimeSpan.FromSeconds(DurMinParam.Value);
         _durationMax = DurMaxParam == null ? null : TimeSpan.FromSeconds(DurMaxParam.Value);
-        _sort = Enum.TryParse<ChartSearchSort>(SortParam, true, out var sort) && sort != ChartSearchSort.YoursFirst ? sort : ChartSearchSort.Level;
+        _sort = Enum.TryParse<ChartSearchSort>(SortParam, true, out var sort) && sort is not (ChartSearchSort.YoursFirst or ChartSearchSort.MixesItStoodOn or ChartSearchSort.LevelChanges) ? sort : ChartSearchSort.Level;
         _sortDescending = DirParam?.ToLowerInvariant() != "asc" &&
                           (DirParam?.ToLowerInvariant() == "desc" || DefaultDescending(_sort));
         _pageNumber = Math.Max(1, PageParam ?? 1);

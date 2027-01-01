@@ -7,6 +7,7 @@ internal readonly record struct PqlName(string Written, string Folded);
 internal sealed class PqlNames
 {
     private readonly IReadOnlyDictionary<char, PqlName[]> _byFirstLetter;
+    private readonly Lazy<IReadOnlyList<(string Written, string Folded, int Length)>> _withAQuoteInside;
     private readonly IReadOnlyDictionary<string, string> _written;
 
     public PqlNames(IEnumerable<string> names)
@@ -18,9 +19,20 @@ internal sealed class PqlNames
         _written = All.ToDictionary(name => name.Folded, name => name.Written, StringComparer.Ordinal);
         _byFirstLetter = All.GroupBy(name => name.Folded[0])
             .ToDictionary(names => names.Key, names => names.OrderByDescending(name => name.Folded.Length).ToArray());
+        _withAQuoteInside = new Lazy<IReadOnlyList<(string Written, string Folded, int Length)>>(() => All
+            .Where(name => name.Folded.Contains('\'') || name.Folded.Contains('"'))
+            .SelectMany(name => new[]
+            {
+                (name.Written, Typed: name.Written),
+                (name.Written, Typed: name.Written.Replace("'", "''").Replace("’", "’’"))
+            })
+            .Select(name => (name.Written, Folded: PqlText.Fold(name.Typed), name.Typed.Length))
+            .ToArray());
     }
 
     public IReadOnlyList<PqlName> All { get; }
+
+    public IReadOnlyList<(string Written, string Folded, int Length)> WithAQuoteInside => _withAQuoteInside.Value;
 
     public IReadOnlyList<PqlName> StartingWith(char letter)
     {
@@ -68,15 +80,7 @@ internal sealed class PqlWords
         NewestMix = newestMix;
         HasTheOldScale = hasTheOldScale;
         OffersEveryMix = offersEveryMix;
-        WithAQuoteInside = names.Values.SelectMany(each => each.All)
-            .Where(name => name.Folded.Contains('\'') || name.Folded.Contains('"'))
-            .SelectMany(name => new[]
-            {
-                (name.Written, Typed: name.Written),
-                (name.Written, Typed: name.Written.Replace("'", "''").Replace("’", "’’"))
-            })
-            .Select(name => (name.Written, Folded: PqlText.Fold(name.Typed), name.Typed.Length))
-            .OrderByDescending(name => name.Length)
+        WithAQuoteInside = names.Values.SelectMany(each => each.WithAQuoteInside).OrderByDescending(name => name.Length)
             .ToArray();
     }
 

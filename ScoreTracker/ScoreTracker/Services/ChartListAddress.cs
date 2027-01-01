@@ -14,19 +14,49 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public static readonly ChartListAddress Empty = new(null, null, null, false, 1, false);
 
+    public IReadOnlyList<MixEnum>? Mixes { get; init; }
+
+    public bool You { get; init; }
+
+    public ChartSearchSort UsualSort => You ? ChartSearchSort.YoursFirst
+        : ChartListMixes.AreAll(Mixes) ? ChartSearchSort.MixesItStoodOn : ChartSearchSort.Level;
+
+    public ChartSearchSort SortInUse => Sort ?? UsualSort;
+
     public IReadOnlyDictionary<string, string?> Keys => new Dictionary<string, string?>
     {
-        ["Text"] = Text, ["Filter"] = Filter, ["Sort"] = ChartListSorts.Write(Sort, IsTurnedRound),
+        ["Mixes"] = ChartListMixes.Write(Mixes), ["Text"] = Text, ["Filter"] = Filter, ["You"] = You ? "1" : null,
+        ["Sort"] = IsSortedAsUsual ? null : ChartListSorts.Write(SortInUse, IsTurnedRound),
         ["Page"] = Page > 1 ? $"{Page}" : null
     };
 
     public string Written => QueryHelpers.AddQueryString(Root, Keys.Where(key => !string.IsNullOrWhiteSpace(key.Value)));
 
+    private bool IsSortedAsUsual => SortInUse == UsualSort && !IsTurnedRound;
+
+    public IReadOnlyList<MixEnum> LookingAt(MixEnum mixInView)
+    {
+        return Mixes ?? [mixInView];
+    }
+
     public ChartListAddress For(bool isSignedIn)
     {
-        return isSignedIn || Sort is not (ChartSearchSort.YoursFirst or ChartSearchSort.MyGrade or ChartSearchSort.MyRecent)
-            ? this
-            : this with { Sort = null, IsTurnedRound = false };
+        var isOffered = Sort switch
+        {
+            ChartSearchSort.YoursFirst or ChartSearchSort.MyGrade or ChartSearchSort.MyRecent => isSignedIn,
+            ChartSearchSort.MixesItStoodOn or ChartSearchSort.LevelChanges => Mixes is { Count: > 1 },
+            _ => true
+        };
+        return (this with
+        {
+            You = You && isSignedIn && Mixes != null, Sort = isOffered ? Sort : null, IsTurnedRound = isOffered && IsTurnedRound
+        }).WithoutTheUsualSort();
+    }
+
+    public ChartListAddress Over(IReadOnlyCollection<MixEnum>? mixes)
+    {
+        return (this with { Mixes = mixes == null ? null : ChartListMixes.InOrder(mixes), Page = 1, IsOlder = false })
+            .For(isSignedIn: true);
     }
 
     public ChartListAddress With(string? text = null, string? filter = null)
@@ -36,10 +66,13 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public ChartListAddress SortedBy(ChartSearchSort sort)
     {
-        return this with
-        {
-            Sort = sort, IsTurnedRound = sort == (Sort ?? ChartSearchSort.Level) && !IsTurnedRound, Page = 1, IsOlder = false
-        };
+        return (this with { Sort = sort, IsTurnedRound = sort == SortInUse && !IsTurnedRound, Page = 1, IsOlder = false })
+            .WithoutTheUsualSort();
+    }
+
+    private ChartListAddress WithoutTheUsualSort()
+    {
+        return IsSortedAsUsual ? this with { Sort = null } : this;
     }
 }
 
@@ -56,11 +89,16 @@ public sealed class ChartListAddressReader(IMediator mediator, IDateTimeOffsetAc
     {
         var keys = new ChartListKeys(query);
         var older = new OlderChartListKeys(keys);
+        var mixes = ChartListMixes.Read(keys.Text("Mixes"));
+        if (mixes != null) mix = ChartListMixes.NewestOf(mixes);
         var (sort, isTurnedRound) = ChartListSorts.Read(keys.Text("Sort") ?? "");
         if (!isTurnedRound && (older.Any || sort == null))
             (sort, isTurnedRound) = ChartListSorts.ReadOlder(keys.Pick<ChartSearchSort>("Sort") ?? sort, keys.Text("Dir"));
         return new ChartListAddress(keys.Text("Text", "Song", "SongName"),
             keys.Text("Filter") ?? await older.ToFilter(mediator, mix, DateOnly.FromDateTime(clock.Now.UtcDateTime), cancellationToken),
-            sort, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), older.Any);
+            sort, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), older.Any)
+        {
+            Mixes = mixes, You = mixes != null && keys.Text("You") == "1"
+        };
     }
 }

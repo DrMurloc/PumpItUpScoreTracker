@@ -19,7 +19,9 @@ public static class ChartListSorts
         [ChartSearchSort.Nps] = "NPS",
         [ChartSearchSort.Duration] = "Duration",
         [ChartSearchSort.MyGrade] = "My grade",
-        [ChartSearchSort.MyRecent] = "My recent"
+        [ChartSearchSort.MyRecent] = "My recent",
+        [ChartSearchSort.MixesItStoodOn] = "Mixes it stood on",
+        [ChartSearchSort.LevelChanges] = "Level changes"
     };
 
     public static string NameOf(ChartSearchSort sort)
@@ -27,11 +29,9 @@ public static class ChartListSorts
         return Names[sort];
     }
 
-    public static string? Write(ChartSearchSort? sort, bool isTurnedRound)
+    public static string Write(ChartSearchSort sort, bool isTurnedRound)
     {
-        return (sort ?? ChartSearchSort.Level, isTurnedRound) is (ChartSearchSort.Level, false)
-            ? null
-            : $"{NameOf(sort ?? ChartSearchSort.Level)}{(isTurnedRound ? TurnedRound : "")}";
+        return $"{NameOf(sort)}{(isTurnedRound ? TurnedRound : "")}";
     }
 
     internal static (ChartSearchSort? Sort, bool IsTurnedRound) Read(string written)
