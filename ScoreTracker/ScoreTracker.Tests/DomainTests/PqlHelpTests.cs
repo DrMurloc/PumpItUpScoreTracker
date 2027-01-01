@@ -401,6 +401,21 @@ public sealed class PqlHelpTests
         }).Fields!.Fields[0].Inside!.Example!.Levels);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Phoenix2, MixEnum.Fiesta)]
+    [Trait("Verifies", "PQL-027")]
+    public void AShortNameStaysEnoughWhereAnOlderMixHasOneLikeIt(params MixEnum[] mixes)
+    {
+        var bee = new AMixToFilter().WithVersionsOn(MixEnum.Fiesta, "1.03")
+            .With("Bee S17", chart => chart.WithAddedIn("1.03.0")).LookingAt(mixes);
+
+        var version = bee.Help("", how: question => question with { Search = "", Opened = "version", OffersEveryMix = true })
+            .Fields!.Fields.Single(field => field.Name == "version");
+
+        Assert.Equal("1.03", version.Inside!.IsEnough);
+    }
+
     [Fact]
     [Trait("Verifies", "PQL-017")]
     public void WhoMadeItAndWhereItCameOutAreOfferedLikeAnyOtherName()

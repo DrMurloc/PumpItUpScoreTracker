@@ -95,6 +95,55 @@ public sealed class FindChartsOnSeveralMixesTests : FilterHandlerTestBase
         await Finds("debutMix = 'XX'", onXx, here[1]);
     }
 
+    [Theory]
+    [InlineData("version = '1.01'", new[] { MixEnum.Fiesta }, "version = '1.01'", "Turkey March")]
+    [InlineData("version = '1.01'", new[] { MixEnum.Prime }, "version = '1.01.0'", "Hestia")]
+    [InlineData("version = '1.01'", new[] { MixEnum.Fiesta, MixEnum.Prime }, "version = '1.01'", "Turkey March, Hestia")]
+    [InlineData("version = 1.01", new MixEnum[0], "version = '1.01'", "Turkey March, Hestia")]
+    [InlineData("version = '1.01.0'", new MixEnum[0], "version = '1.01.0'", "Hestia")]
+    [InlineData("version = '1.05'", new[] { MixEnum.Fiesta, MixEnum.Prime }, "version = '1.05'", "No Rhyme, Venus")]
+    [InlineData("version = '1.05'", new[] { MixEnum.Prime, MixEnum.Phoenix2 }, "version = '1.05'", "Venus")]
+    [InlineData("version = '1.02'", new MixEnum[0], "version = '1.02'", "Until Defined, Sylaphz")]
+    [InlineData("version = '1.02'", new[] { MixEnum.XX, MixEnum.Phoenix2 }, "version = '1.02.0'", "Until Defined, Sylaphz")]
+    [InlineData("version in ('1.01', '1.02')", new MixEnum[0], "version in ('1.01', '1.02')", "Turkey March, Hestia, Until Defined, Sylaphz")]
+    [InlineData("version <> '1.01'", new[] { MixEnum.Fiesta, MixEnum.Prime }, "version <> '1.01'", "No Rhyme, Venus")]
+    [InlineData("version >= '1.05'", new MixEnum[0], "version >= '1.05'", "No Rhyme, Venus")]
+    [InlineData("version between '1.01'-'1.05.0'", new MixEnum[0], "version between '1.01'-'1.05.0'", "Hestia, Venus")]
+    [Trait("Verifies", "PQL-012")]
+    [Trait("Verifies", "PQL-027")]
+    public async Task EachMixLooksUpTheNameOfAnUpdateItself(string filter, MixEnum[] mixes, string kept, string songs)
+    {
+        SeedTheUpdatesOfFiveMixes();
+
+        var found = await Ask(filter, mixes.Length == 0 ? EveryMix : mixes);
+
+        Assert.Equal(kept, found.Filter);
+        Assert.Equal(songs, string.Join(", ", found.Charts!.Select(chart => chart.Song.Name)));
+    }
+
+    [Theory]
+    [InlineData("version = '1.01'")]
+    [InlineData("version = '1.05'")]
+    [InlineData("version >= '1.02'")]
+    [Trait("Verifies", "PQL-012")]
+    [Trait("Verifies", "PQL-027")]
+    public async Task WhatsKeptOfAnUpdateFindsTheSameWhenTheMixesChangeAndChangeBack(string filter)
+    {
+        SeedTheUpdatesOfFiveMixes();
+        MixEnum[][] choices = [[MixEnum.Fiesta], [MixEnum.Fiesta, MixEnum.Prime], EveryMix];
+        var first = new List<FoundCharts>();
+        foreach (var mixes in choices) first.Add(await Ask(filter, mixes));
+
+        foreach (var (mixes, before) in choices.Zip(first).Concat(choices.Zip(first).Reverse()))
+        {
+            var found = await Ask(filter, mixes);
+            Assert.Equal(before.Charts, found.Charts);
+            filter = found.Filter;
+        }
+
+        Assert.Equal(first[0].Filter, filter);
+    }
+
     [Fact]
     [Trait("Verifies", "PQL-013")]
     [Trait("Verifies", "PQL-027")]
@@ -283,5 +332,22 @@ public sealed class FindChartsOnSeveralMixesTests : FilterHandlerTestBase
     private static RecordedPhoenixScore AScore(Chart chart, int score, bool isBroken = false)
     {
         return new RecordedPhoenixScore(chart.Id, score, null, isBroken, Morning);
+    }
+
+    private void SeedTheUpdatesOfFiveMixes()
+    {
+        (MixEnum Mix, string[] Updates)[] had =
+        [
+            (MixEnum.Fiesta, ["1.01", "1.02", "1.05"]), (MixEnum.Prime, ["1.01.0", "1.05.0"]),
+            (MixEnum.XX, ["1.02.0"]), (MixEnum.Phoenix2, ["1.00.0", "1.02.0"]), (MixEnum.Nx, ["1.05"])
+        ];
+        SeedCatalog(Catalogs.Of(had.SelectMany(each => each.Updates.Select((name, place) =>
+                new VersionStamp(each.Mix, name, null, place))),
+            AChart("Turkey March", 12, MixEnum.Fiesta, chart => chart.WithAddedIn("1.01")),
+            AChart("No Rhyme", 20, MixEnum.Fiesta, chart => chart.WithAddedIn("1.05")),
+            AChart("Hestia", 18, MixEnum.Prime, chart => chart.WithAddedIn("1.01.0")),
+            AChart("Venus", 14, MixEnum.Prime, chart => chart.WithAddedIn("1.05.0")),
+            AChart("Until Defined", 15, MixEnum.XX, chart => chart.WithAddedIn("1.02.0")),
+            AChart("Sylaphz", 14, MixEnum.Phoenix2, chart => chart.WithAddedIn("1.02.0"))));
     }
 }

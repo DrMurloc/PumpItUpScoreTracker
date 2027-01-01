@@ -228,7 +228,8 @@ internal sealed class PqlSurprises
     {
         var (field, mixes) = (condition.Field, _context.Mixes);
         if (field == PqlFields.Version && condition.Values[0] is { IsNone: false } version &&
-            !condition.Op.AsksForAPiece() && !mixes.Each.Any(mix => mixes.VersionsOf(mix).IsHere(version.First.Name!)))
+            !condition.Op.AsksForAPiece() &&
+            !mixes.Each.Any(mix => mixes.VersionsOf(mix).HasOneLike(version.First.Name!)))
             return OnlyOnAnotherMix(version);
         if (!_context.OffersEveryMix) return null;
         if (field == PqlFields.Score && mixes.Each.All(mix => mix.UsesLegacyScoring()))

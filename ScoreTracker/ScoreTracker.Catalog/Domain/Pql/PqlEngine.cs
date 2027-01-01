@@ -132,7 +132,8 @@ internal sealed class PqlEngine(PqlMixes mixes, PqlPlayer player)
 
     private static IEnumerable<string> Wanted(PqlOp op, PqlValue value, PqlValues? inOrder)
     {
-        var (first, last) = (value.First.Name!, (value.Last ?? value.First).Name!);
+        string Here(PqlAtom atom) => inOrder?.Find(atom.Name!) ?? atom.Name!;
+        var (first, last) = (Here(value.First), Here(value.Last ?? value.First));
         if (!op.NeedsAnOrder() && !value.IsASpan) return [first];
         if (!inOrder!.IsHere(first) || !inOrder.IsHere(last)) return [];
         var (one, other) = (inOrder.RankOf(first), inOrder.RankOf(last));

@@ -20,9 +20,6 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
     private static readonly Dictionary<string, int> Years = new()
         { ["Prex 3"] = 2003, ["NX2"] = 2007, ["XX"] = 2019, ["Phoenix"] = 2023, ["Phoenix 2"] = 2026 };
 
-    private static readonly Dictionary<MixEnum, IReadOnlyList<string>> VersionsElsewhere = new()
-        { [MixEnum.XX] = ["2.07.0", "2.08.0"], [MixEnum.Phoenix] = ["1.02.0", "2.08.0"] };
-
     private static readonly LegacySlot[] OldNames =
         [LegacySlot.Normal, LegacySlot.Hard, LegacySlot.Crazy, LegacySlot.Freestyle];
 
@@ -32,6 +29,10 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
     private readonly HashSet<Guid> _favorites = new();
     private readonly HashSet<Guid> _pumbility = new();
     private readonly HashSet<Guid> _toDo = new();
+
+    private readonly Dictionary<MixEnum, IReadOnlyList<string>> _versionsElsewhere = new()
+        { [MixEnum.XX] = ["2.07.0", "2.08.0"], [MixEnum.Phoenix] = ["1.02.0", "2.08.0"] };
+
     private PqlMixes? _facts;
     private MixEnum[] _mixes = [mix];
     private string[] _versions = ["1.00.0", "1.01.0", "1.02.0", "1.03.0"];
@@ -39,6 +40,13 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
     public AMixToFilter WithVersions(params string[] versions)
     {
         _versions = versions;
+        _facts = null;
+        return this;
+    }
+
+    public AMixToFilter WithVersionsOn(MixEnum other, params string[] versions)
+    {
+        _versionsElsewhere[other] = versions;
         _facts = null;
         return this;
     }
@@ -189,7 +197,7 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
         var lives = _charts.SelectMany(chart => LifeOf(chart).InReadingOrder(each => each.Chart.Mix))
             .Where(chart => _mixes.Length > 1 || chart.Chart.Mix == _mixes[0]).ToArray();
         var history = new PqlHistory(
-            new Dictionary<MixEnum, IReadOnlyList<string>>(VersionsElsewhere) { [mix] = _versions }, Years,
+            new Dictionary<MixEnum, IReadOnlyList<string>>(_versionsElsewhere) { [mix] = _versions }, Years,
             lives.SelectMany(chart => chart.Life).Select(chart => chart.Mix.GetShortName()).ToHashSet(),
             lives.Select(chart => chart.Chart.Slot).OfType<LegacySlot>().Concat(OldNames).ToHashSet());
         return _facts = new PqlMixes(new PqlSheet(lives, Badges, history), _mixes);
