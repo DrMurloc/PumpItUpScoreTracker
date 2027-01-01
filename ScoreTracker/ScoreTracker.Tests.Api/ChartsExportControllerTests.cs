@@ -129,6 +129,9 @@ public sealed class ChartsExportControllerTests
     }
 
     [Theory]
+    [Trait("Verifies", "EXPORT-005")]
+    [Trait("Verifies", "EXPORT-006")]
+    [Trait("Verifies", "EXPORT-012")]
     [InlineData("?Mix=Phoenix2&Mixes=All", 33, ChartSearchSort.MixesItStoodOn, "charts_all-mixes.csv")]
     [InlineData("?Mix=Rise&Mixes=nx-new-xenesis..fiesta-2", 6, ChartSearchSort.Level, "charts_nx-new-xenesis_to_fiesta-2.csv")]
     [InlineData("?Mix=Phoenix2&Mixes=nx-new-xenesis,nx2-next-xenesis", 2, ChartSearchSort.Level, "charts_nx-new-xenesis_to_nx2-next-xenesis.csv")]
@@ -150,6 +153,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Theory]
+    [Trait("Verifies", "EXPORT-005")]
     [InlineData("?Mix=Phoenix2&Sort=My%20grade~back", ChartSearchSort.Level)]
     [InlineData("?Mixes=All&You=1", ChartSearchSort.MixesItStoodOn)]
     public async Task AVisitorsFileRunsTheWayTheirListDoesWithoutASortAboutThem(string query, ChartSearchSort sort)
@@ -162,6 +166,9 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-006")]
+    [Trait("Verifies", "EXPORT-007")]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task OverSeveralMixesAColumnOneOfThemCarriesIsBlankWhereTheRowsMixDoesnt()
     {
         SignIn();

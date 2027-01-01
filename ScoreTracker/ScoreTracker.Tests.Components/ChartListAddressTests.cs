@@ -186,6 +186,7 @@ public sealed class ChartListAddressTests
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-019")]
     [InlineData("All", "All", 33)]
     [InlineData("all", "All", 33)]
     [InlineData("xx", "xx", 1)]
@@ -212,6 +213,7 @@ public sealed class ChartListAddressTests
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-023")]
     [InlineData("", true, ChartSearchSort.Level, "")]
     [InlineData("Mixes=All", true, ChartSearchSort.MixesItStoodOn, "Mixes=All")]
     [InlineData("Mixes=xx,phoenix", true, ChartSearchSort.Level, "Mixes=xx,phoenix")]
@@ -233,6 +235,7 @@ public sealed class ChartListAddressTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-006")]
     public async Task ASortPressedOverAllMixesTurnsTheOneInUseAndTheUsualOneLeavesTheAddress()
     {
         var all = (await Read("Mixes=All&Page=3")).For(isSignedIn: true);
@@ -244,6 +247,7 @@ public sealed class ChartListAddressTests
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-007")]
     [InlineData("Mixes=All&Text=slam&Filter=level = S20&You=1&Sort=BPM&Page=3", "xx", "Mixes=xx&Text=slam&Filter=level%20%3D%20S20&You=1&Sort=BPM")]
     [InlineData("Mixes=All&Text=slam&You=1&Page=3", null, "Text=slam")]
     [InlineData("Mixes=All&Sort=Level changes", "xx", "Mixes=xx")]
@@ -256,6 +260,7 @@ public sealed class ChartListAddressTests
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-019")]
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Infinity)]
     public async Task AnOlderAddressWithMixesOpensTheSameChartsWhateverTheMixInView(MixEnum mixInView)

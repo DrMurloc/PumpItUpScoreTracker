@@ -9,9 +9,14 @@ namespace ScoreTracker.Web.Components.ChartList;
 
 public sealed class ListedCharts(IStringLocalizer<App> L, ShownList list, ListNotes notes)
 {
-    public IReadOnlyList<ChartItem> In(UiDensity look)
+    public IReadOnlyList<ChartItem> In(UiDensity look, IEnumerable<ChartSearchResult> charts)
     {
-        return list.Page.Charts.Select(result => ItemOf(result, look)).ToArray();
+        return charts.Select(result => ItemOf(result, look)).ToArray();
+    }
+
+    public static IReadOnlyList<TrailStop> TrailOf(ChartSearchResult result)
+    {
+        return result.Life.Select(on => new TrailStop(on.Mix, on.Level) { Slot = on.Slot, Best = ScoreOf(on.My) }).ToArray();
     }
 
     public static ScoreEntry? ScoreOf(ChartSearchMyState? best, bool withItsPlate = false)
@@ -36,8 +41,9 @@ public sealed class ListedCharts(IStringLocalizer<App> L, ShownList list, ListNo
         var isByBpm = list.Asked.Sort == ChartSearchSort.Bpm && look == UiDensity.Comfortable;
         return new ChartItem(chart, chart.Mix)
         {
-            Debut = chart.OriginalMix, ShowScore = list.Reader != null, Score = ScoreOf(result.My), Yours = list.StatesOf(chart.Id),
-            Skills = look == UiDensity.Comfortable ? SkillsOf(result, L) : [], ShowCredits = look != UiDensity.Compact, IsSortedByBpm = isByBpm,
+            Debut = list.IsOfSeveral ? null : chart.OriginalMix, Trail = list.IsOfSeveral ? TrailOf(result) : null,
+            NamesItsMix = list.NamesTheMixOf(chart), ShowScore = list.Reader != null, Score = ScoreOf(result.My), Yours = list.StatesOf(chart.Id),
+            Skills = look == UiDensity.Comfortable && !list.IsOfSeveral ? SkillsOf(result, L) : [], ShowCredits = look != UiDensity.Compact, IsSortedByBpm = isByBpm,
             Note = isByBpm ? null : note
         };
     }

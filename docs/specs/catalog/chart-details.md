@@ -57,6 +57,7 @@ or a comment would be lost.
 ### Requirement: DETAILS-002 The dialog shows the chart on the mix its page names
 The dialog MUST show its chart on the mix the page that opened it shows (see CURMIX-007) - the mix in view on most
 pages - except on the pages in the table, and a chart opened again under another mix MUST be shown afresh on that mix.
+Where that mix isn't the mix in view the dialog MUST name it.
 
 | Page | The mix the dialog shows |
 |---|---|
@@ -65,6 +66,7 @@ pages - except on the pages in the table, and a chart opened again under another
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |
 | `/` and `/Home` | the chart's own mix: the one its widget shows, which is the widget's pinned mix when it has one (see HOME-006) |
+| `/Charts` | the mix the chart is read on (see CHLIST-020) |
 | `/MixChanges` | the mix MIXDIFF-009 names |
 
 #### Scenario: a draw on another mix

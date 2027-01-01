@@ -5,7 +5,17 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 
 [ExcludeFromCodeCoverage]
 internal sealed record PqlChart(Chart Chart, IReadOnlyList<Chart> Life, IReadOnlyList<string> Skills, decimal? Nps,
-    TierListCategory? PassDifficulty, TierListCategory? ScoreDifficulty, double? ScoringLevel);
+    TierListCategory? PassDifficulty, TierListCategory? ScoreDifficulty, double? ScoringLevel)
+{
+    public int? LevelChanges
+    {
+        get
+        {
+            var levels = Life.Where(on => !on.Mix.IsBesideTheMainLine() && !on.Mix.HasTheOldScale()).Select(on => (int)on.Level).ToArray();
+            return levels.Length == 0 ? null : levels.Skip(1).Where((level, before) => level != levels[before]).Count();
+        }
+    }
+}
 
 [ExcludeFromCodeCoverage]
 internal sealed record PqlBest(bool Passed, string? Grade, int? Score, PhoenixPlate? Plate, int DaysAgo);

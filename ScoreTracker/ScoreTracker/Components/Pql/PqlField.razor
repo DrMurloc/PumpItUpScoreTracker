@@ -1,7 +1,7 @@
 @inject IMediator Mediator
 @inject FeatureGate Features
 
-<FilterField @key="(Mix, UserId)" @ref="_field" id="@_id" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
+<FilterField @key="(string.Join(' ', Mixes), UserId)" @ref="_field" id="@_id" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
              Along="Along" End="End" OnRun="OnRun" OnLook="OnLook" StartsInIt="StartsInIt" />
 @Under
 @if (ShowsWays)
@@ -11,7 +11,7 @@
         <Button Icon="IconName.Rules" Opens="@_guide">@L["How to filter"]</Button>
     </div>
 }
-<HowToFilter Id="@_guide" Mix="Mix" UserId="UserId" NeedsThePlayer="NeedsThePlayer" OnAdd="AddAsync" />
+<HowToFilter Id="@_guide" Mixes="Mixes" UserId="UserId" NeedsThePlayer="NeedsThePlayer" OnAdd="AddAsync" />
 
 @code {
     private readonly string _guide = $"how-to-filter-{Guid.NewGuid():N}"[..22];
@@ -22,7 +22,7 @@
     private int _fields;
     private Task _asking = Task.CompletedTask;
 
-    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
 
     [Parameter] [EditorRequired] public Guid? UserId { get; set; }
 
@@ -60,9 +60,9 @@
 
     [Parameter] public RenderFragment? Under { get; set; }
 
-    private PqlAnswers Answers => _answers is { } answers && (answers.Mix, answers.UserId, answers.PlainSearch) == (Mix, UserId, PlainSearch)
+    private PqlAnswers Answers => _answers is { } answers && answers.AreFor(Mixes, UserId) && answers.PlainSearch == PlainSearch
         ? answers
-        : _answers = new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer, PlainSearch);
+        : _answers = new PqlAnswers(Mediator, L, Mixes, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer, PlainSearch);
 
     public Task<bool> RunAsync()
     {

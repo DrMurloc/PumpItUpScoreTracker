@@ -100,4 +100,50 @@ public sealed class GetFilterOptionsHandlerTests : FilterHandlerTestBase
 
         Assert.Equal(("level = S22 and passedOn <> none", 0), (options.Filter, options.Count));
     }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-017")]
+    [InlineData("level = S18", "everLevel = S18", false, 1)]
+    [InlineData("songType = 'Arcade' and level = S18 and song <> 'Bee'", "songType = 'Arcade' and everLevel = S18 and song <> 'Bee'", false, 1)]
+    [InlineData("everLevel = S18 and song <> 'Bee'", "level = S18 and song <> 'Bee'", true, 1)]
+    [InlineData("level = S20", null, false, 0)]
+    [InlineData("song = 'Love'", null, false, 0)]
+    [InlineData("level = S18 and mkae = 5", null, false, 0)]
+    public async Task ALevelOffersTheChartsThatHadItOnceWithHowManyThatAdds(string filter, string? turned, bool isOn, int adds)
+    {
+        SeedLove();
+
+        foreach (var mixes in new[] { [MixEnum.Phoenix2], Enum.GetValues<MixEnum>() })
+        {
+            var options = await OptionsHandler().Handle(new GetFilterOptionsQuery(mixes, null, filter), CancellationToken.None);
+            var offered = options.Choices.SingleOrDefault(choices => choices.Kind == FilterKind.EverLevel)?.All.Single();
+
+            Assert.Equal((turned, isOn, adds), (offered?.Pql, offered?.IsOn ?? false, offered?.Count ?? 0));
+            if (turned == null) continue;
+            var pressed = await OptionsHandler().Handle(new GetFilterOptionsQuery(mixes, null, filter) { Press = new FilterPress(FilterKind.EverLevel, null) }, CancellationToken.None);
+            Assert.Equal((turned, options.Count + (isOn ? -adds : adds)), (pressed.Filter, pressed.Count));
+            Assert.All(pressed.Conditions.Where(condition => condition.Text.Contains("evel", StringComparison.Ordinal)), condition => Assert.Equal(FilterPart.Level, condition.SaidIn));
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-017")]
+    public async Task TheMapStaysLitAndGoesOnWritingOnceEveryLevelAChartHadCounts()
+    {
+        SeedLove();
+        var s18 = new FilterLevel(ChartTypeCategory.Single, 18);
+
+        var options = await OptionsHandler().Handle(new GetFilterOptionsQuery(MixEnum.Phoenix2, null, "everLevel = S18"), CancellationToken.None);
+        var more = await OptionsHandler().Handle(new GetFilterOptionsQuery(MixEnum.Phoenix2, null, "everLevel = S18") { Levels = [s18, new FilterLevel(ChartTypeCategory.Single, 20)] }, CancellationToken.None);
+
+        Assert.Equal([s18], options.Folders.Where(folder => folder.IsLit).Select(folder => folder.Level));
+        Assert.Equal([3, 1, 1], options.Folders.Select(folder => folder.Left));
+        Assert.Equal(("everLevel in (S18, S20)", 5), (more.Filter, more.Count));
+    }
+
+    private void SeedLove()
+    {
+        var love = AChart("Love", 18, MixEnum.XX);
+        Seed(love, love with { Mix = MixEnum.Phoenix2, Level = 19 });
+    }
 }

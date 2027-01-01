@@ -229,6 +229,8 @@
 .piu-mixbar .stop>.bar>i{transition:height var(--slow) var(--ease),width var(--slow) var(--ease)}
 .piu-mixbar [data-on]>.bar{background:var(--mix-primary)}
 .piu-mixbar .stop[data-none]>.bar{inset:auto auto calc(var(--foot) + 3px) 50%;width:3px;height:3px;translate:-50% 0;border-radius:50%}
+.piu-mixbar[aria-busy] .stop>.bar{--tall:.375rem;animation:piu-skel 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.piu-mixbar[aria-busy] .stop>.bar{animation:none}}
 .piu-mixbar .ground{bottom:calc(var(--foot) - 1px);height:1px;background:var(--line-strong)}
 .piu-mixbar .win{top:-.125rem;bottom:0;border-radius:var(--round-2);background:linear-gradient(transparent,var(--on));transition:left var(--fast) var(--ease),width var(--fast) var(--ease),bottom var(--fast) var(--ease),height var(--fast) var(--ease)}
 .piu-mixbar .win::after{content:"";position:absolute;inset:auto 0 0;height:2px;border-radius:2px;background:var(--mix-primary)}

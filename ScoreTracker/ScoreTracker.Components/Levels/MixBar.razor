@@ -13,7 +13,7 @@
 @inject IStringLocalizer L
 
 <div @attributes="More" class="piu-mixbar" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.MixBarScript]" data-hears="@Heard" data-holds="@((IsYou ? $"{YouToo} " : "") + CodesOf([.. _looked.Select(at => All[at])]))" data-tall="@string.Join(' ', _stops.Select(stop => stop.Tall.Plain()))"
-     data-you="@IsYou.When()" data-home="@IsHome.When()" data-all="@IsAll.When()" data-pulls="@((_runs.Count == 1).When())" @onmixeslooked="Hearing">
+     data-you="@IsYou.When()" data-home="@IsHome.When()" data-all="@IsAll.When()" data-pulls="@((_runs.Count == 1).When())" data-load="@Load.Word()" aria-busy="@(IsOnItsWay ? "true" : null)" @onmixeslooked="Hearing">
     <div class="in">
         <div class="strip" tabindex="0" role="slider" aria-label="@(Since is { } since ? L["Mixes, from {0} to today", since] : L["Mixes"])" aria-valuemin="0" aria-valuemax="@(All.Count - 1)" aria-valuenow="@_looked[^1]" aria-valuetext="@Aloud" data-rests="@Aloud">
             @foreach (var (first, last) in _runs)
@@ -34,8 +34,8 @@
             }
             @foreach (var (stop, at) in _stops.Select((stop, at) => (stop, at)))
             {
-                <span @key="stop.Mix" class="stop" data-stop="@stop.Mix" data-home="@((stop.Mix == Mix).When())" data-beside="@((at >= Main).When())" data-none="@((stop.Count == null).When())" data-on="@_looked.Contains(at).When()" data-played="@((stop.Passed != null).When())" data-before="@((at < _played.FirstOrDefault(All.Count)).When())" translate="no"
-                      data-name="@stop.Mix.GetName()" data-short="@stop.Mix.GetShortName()" data-plain="@stop.Plain" data-yours="@stop.Yours" data-brief="@stop.Brief" data-tip="@(stop.Count == null ? $"{stop.Mix.GetName()}, {stop.Plain}" : null)" style="@($"{MixStops.Place(at, at)};{stop.Look}")">
+                <span @key="stop.Mix" class="stop" data-stop="@stop.Mix" data-home="@((stop.Mix == Mix).When())" data-beside="@((at >= Main).When())" data-none="@stop.HasNoData.When()" data-on="@_looked.Contains(at).When()" data-played="@((stop.Passed != null).When())" data-before="@((at < _played.FirstOrDefault(All.Count)).When())" translate="no"
+                      data-name="@stop.Mix.GetName()" data-short="@stop.Mix.GetShortName()" data-plain="@stop.Plain" data-yours="@stop.Yours" data-brief="@stop.Brief" data-tip="@(stop.HasNoData ? $"{stop.Mix.GetName()}, {stop.Plain}" : null)" style="@($"{MixStops.Place(at, at)};{stop.Look}")">
                     <b class="n" hidden="@(stop.Count is not > 0)">@Written(stop.Count)</b><b class="p" hidden="@(stop.Passed is not > 0)">@Written(stop.Passed)</b><i class="bar"><i></i></i><span>@stop.Mix.GetShorterName()</span>
                 </span>
             }
@@ -105,6 +105,10 @@
     public bool You { get; set; }
 
     [Parameter]
+    [Says("`First` while the numbers are on their way: the thumb goes wherever it’s pulled, and nothing is said of a number, nor of what you’ve played.")]
+    public Load Load { get; set; }
+
+    [Parameter]
     [Says("Whose face is on “You”.")]
     public PlayerCard? Viewer { get; set; }
 
@@ -135,13 +139,16 @@
 
     private EventCallback<MixesLookedEventArgs> Hearing => EventCallback.Factory.Create<MixesLookedEventArgs>(this, HearAsync);
 
+    private bool IsOnItsWay => Load == Load.First;
+
     private bool IsYou => Passed != null && _you.Or(You);
 
     private bool IsAll => _looked.Length == All.Count;
 
     private bool IsHome => _looked is [var at] && All[at] == Mix;
 
-    private string Aloud => _looked is not [var at] ? IsAll ? L["All Mixes"] : Named
+    private string Aloud => _looked is not [var at] ? IsAll ? L["Charts: All Mixes"] : Named
+        : IsOnItsWay ? Named
         : _stops[at] is var stop && IsYou ? $"{Named}, {Said(stop.Yours, stop.Passed)}" : $"{Named}, {Said(stop.Plain, stop.Count)}";
 
     private string Named => _runs is not [var (first, last)] ? L["{0} mixes", _looked.Length]
@@ -209,7 +216,8 @@
 
     private Stop StopOf(MixEnum mix, double most)
     {
-        if (!Counts.TryGetValue(mix, out var count)) return new Stop(mix, null, null, 0, 0, MixBarWords.None(L), MixBarWords.None(L), MixBarWords.None(L));
+        if (IsOnItsWay) return new Stop(mix, null, null, 0, 0, "", "", "");
+        if (!Counts.TryGetValue(mix, out var count)) return new Stop(mix, null, null, 0, 0, MixBarWords.None(L), MixBarWords.None(L), MixBarWords.None(L)) { HasNoData = true };
         int? passed = Passed != null && Passed.TryGetValue(mix, out var own) ? own : null;
         return new Stop(mix, count, passed, count == 0 ? 0 : Math.Max(Lowest, Math.Sqrt(count) / most), count == 0 ? 0 : (double)(passed ?? 0) / count, MixBarWords.Plain(Of, count, L), MixBarWords.Yours(Of, count, passed, L), MixBarWords.YoursInShort(Of, count, passed, L));
     }
@@ -225,11 +233,11 @@
             if (_looked is [var at])
             {
                 var stop = _stops[at];
-                RenderFragment both = @<text><span class="whole">@Alone(stop.Mix.GetName(), IsYou ? stop.Yours : WithoutData(stop), stop.Passed)</span><span class="short">@Alone(stop.Mix.GetShortName(), IsYou ? stop.Brief : WithoutData(stop), stop.Passed)</span></text>;
+                RenderFragment both = @<text><span class="whole">@Alone(stop.Mix.GetName(), IsYou && !IsOnItsWay ? stop.Yours : WithoutData(stop), stop.Passed)</span><span class="short">@Alone(stop.Mix.GetShortName(), IsYou && !IsOnItsWay ? stop.Brief : WithoutData(stop), stop.Passed)</span></text>;
                 return MixHref == null ? @<span class="here">@both</span> : @<a class="here" href="@MixHref(stop.Mix)">@both@IconArt.Draw(IconName.Next)</a>;
             }
 
-            var says = !IsYou ? null
+            var says = !IsYou || IsOnItsWay ? null
                 : IsAll || _played.Length == 0 ? MixBarWords.YoursOnAll([.. _played.Select(stop => All[stop])], L)
                 : _played.Count(_looked.Contains) is > 0 and var here ? L["played on {0} of {1}", here, _looked.Length].Value : L["Charts: not played"].Value;
             return @<span class="here">@if (!IsAll) {<b class="name" translate="no">@Named</b>}@(" ")@if (says != null) {<span class="words">@says</span>}</span>;
@@ -248,12 +256,14 @@
         }
     </text>;
 
-    private static string? WithoutData(Stop stop) => stop.Count == null ? stop.Plain : null;
+    private static string? WithoutData(Stop stop) => stop.HasNoData ? stop.Plain : null;
 
     private static RenderFragment Figured(string words, int? number) => Figure.WithBold(Said(words, number), words.Contains(MixBarWords.Number, StringComparison.Ordinal) ? Written(number)! : "");
 
     private sealed record Stop(MixEnum Mix, int? Count, int? Passed, double Tall, double Part, string Plain, string Yours, string Brief)
     {
+        public bool HasNoData { get; init; }
+
         public string Look => $"--h:{Tall.Plain()};--p:{Part.Plain()}";
     }
 }

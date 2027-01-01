@@ -23,6 +23,8 @@ public sealed class ListNotes(IStringLocalizer<App> L, DateTimeOffset now)
             ChartSearchSort.Nps => NpsOf(result) is { } nps ? L["NPS {0}", nps] : L["NPS unknown"],
             ChartSearchSort.Duration => LengthOf(song) ?? L["Length unknown"],
             ChartSearchSort.MyRecent => result.My?.RecordedOn is { } day ? HowLongAgo(day) : null,
+            ChartSearchSort.MixesItStoodOn => Counted(result.Life.Count, L["{0} mix", 1], L["{0} mixes", result.Life.Count]),
+            ChartSearchSort.LevelChanges => Counted(result.LevelChanges, L["{0} change", 1], L["{0} changes", result.LevelChanges]),
             _ => null
         };
     }
@@ -41,6 +43,8 @@ public sealed class ListNotes(IStringLocalizer<App> L, DateTimeOffset now)
             ChartSearchSort.Nps => NpsOf(result),
             ChartSearchSort.Duration => LengthOf(result.Chart.Song),
             ChartSearchSort.MyGrade => (result.My?.PhoenixScore ?? result.My?.LegacyScore)?.ToString("N0"),
+            ChartSearchSort.MixesItStoodOn => result.Life.Count.ToString(),
+            ChartSearchSort.LevelChanges => result.LevelChanges.ToString(),
             _ => Of(sort, result)
         };
     }

@@ -29,6 +29,7 @@
 
     private HashSet<string> _columns = new(ChartExport.DefaultColumns, StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<(string Group, IReadOnlyList<string> Keys)> _groups = [];
+    private IReadOnlyList<MixEnum> _groupsAreOf = [];
     private IReadOnlyList<(string Key, int Count)> _bundles = [];
     private bool _isRead;
 
@@ -40,7 +41,7 @@
 
     private string[] BundleKeys => _bundles.Select(bundle => bundle.Key).ToArray();
 
-    private string File => $"charts_{ChartSlugs.MixSlug(List.Mix)}.csv";
+    private string File => ChartListMixes.NameOfTheFile(List.Mixes);
 
     private int Columns => _groups.SelectMany(group => group.Keys).Count(_columns.Contains) + _bundles.Where(bundle => _columns.Contains(bundle.Key)).Sum(bundle => bundle.Count);
 
@@ -49,13 +50,19 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (!Open || _isRead) return;
+        if (!Open) return;
+        if (!_groupsAreOf.SequenceEqual(List.Mixes)) (_groupsAreOf, _groups) = (List.Mixes, GroupsFor(List.Mixes));
+        if (_isRead) return;
         _isRead = true;
-        var carried = ChartExport.ColumnsFor(List.Mix).Where(column => !column.RequiresUser || List.Reader != null).Select(column => column.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _groups = ChartsExportDialog.Groups.Select(group => (group.Group, (IReadOnlyList<string>)group.Keys.Where(carried.Contains).ToArray())).Where(group => group.Item2.Count > 0).ToArray();
         var names = ChartExport.ExportableMetricNames(await Mediator.Send(new GetChartMetricNamesQuery()));
         _bundles = ChartExport.Bundles.Select(bundle => (bundle.Key, bundle.Expand(names).Count)).Where(bundle => bundle.Count > 0).ToArray();
         if (await UiSettings.GetSetting(ColumnsKey) is { } kept && !string.IsNullOrWhiteSpace(kept)) _columns = kept.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private IReadOnlyList<(string Group, IReadOnlyList<string> Keys)> GroupsFor(IReadOnlyList<MixEnum> mixes)
+    {
+        var carried = ChartExport.ColumnsFor(mixes).Where(column => !column.RequiresUser || List.Reader != null).Select(column => column.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return ChartsExportDialog.Groups.Select(group => (group.Group, (IReadOnlyList<string>)group.Keys.Where(carried.Contains).ToArray())).Where(group => group.Item2.Count > 0).ToArray();
     }
 
     private IReadOnlySet<string> Picked(IReadOnlyList<string> keys) => keys.Where(_columns.Contains).ToHashSet();

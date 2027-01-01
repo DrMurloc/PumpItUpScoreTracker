@@ -46,12 +46,12 @@
 
     private async Task SaveAsync(ScoreEntry typed)
     {
-        var opening = _openings;
+        var (opening, chart) = (_openings, Chart!);
         string? error = null;
         (_isSaving, _error) = (true, null);
         try
         {
-            if (!await new ScoreRecorder(Mediator, CurrentUser).TrySaveAsync(Chart!.Id, Chart.Mix, typed)) error = L["An import is running on this mix. Save again once it finishes."];
+            if (!await new ScoreRecorder(Mediator, CurrentUser).TrySaveAsync(chart.Id, chart.Mix, typed)) error = L["An import is running on this mix. Save again once it finishes."];
         }
         catch (Exception problem)
         {
@@ -67,6 +67,7 @@
             return;
         }
 
+        Toasts.Say(L["Recorded {0}", $"{chart.Song.Name} {chart.DifficultyDisplay}"]);
         if (isStillOpen) await OpenChanged.InvokeAsync(false);
         await OnSaved.InvokeAsync();
     }

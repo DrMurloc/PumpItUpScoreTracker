@@ -1,9 +1,10 @@
 using Microsoft.Extensions.Caching.Memory;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Components;
 
 namespace ScoreTracker.Web.Components.ChartList;
 
-public sealed record OpenedList(ShownList List, UiDensity Density);
+public sealed record OpenedList(ShownList List, UiDensity Density, MixNumbers? Numbers = null);
 
 public sealed class OpenedLists(IMemoryCache cache)
 {

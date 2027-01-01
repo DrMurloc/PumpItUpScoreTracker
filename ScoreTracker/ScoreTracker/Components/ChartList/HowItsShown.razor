@@ -26,7 +26,7 @@
 
     [Parameter] public EventCallback OnExport { get; set; }
 
-    private ListSort Now => ListSort.In(Sorts, Asked.Sort);
+    private ListSort Now => ListSort.In(Sorts, Asked.SortInUse);
 
     private RenderFragment Looks => @<DensitySwitch Value="Density" ValueChanged="DensityChanged" Size="LibrarySize.Small" />;
 

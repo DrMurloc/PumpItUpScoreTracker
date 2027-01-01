@@ -16,7 +16,7 @@
                     <section class="rz-board" aria-label="@L["Which charts, and how many"]">
                         <button type="button" class="rz-grip" aria-label="@L["Close"]" @onclick="CloseTheBoard"><i></i></button>
                         <div class="rz-filter">
-                            <PqlField @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Which charts"]" Value="@Now.TextOf(Board)" ValueChanged="text => Write(number, text)" OnHelp="help => InTurnAsync(() => HearAsync(number, help))" OnRun="RanAsync" OnLook="LookAsync"
+                            <PqlField @ref="_field" Mixes="[Mix]" UserId="UserId" Label="@L["Which charts"]" Value="@Now.TextOf(Board)" ValueChanged="text => Write(number, text)" OnHelp="help => InTurnAsync(() => HearAsync(number, help))" OnRun="RanAsync" OnLook="LookAsync"
                                       Bare="true" NeedsThePlayer="true" CameByLink="CameByLink" Action="@(charts => L[charts == 1 ? "Use {0} chart" : "Use {0} charts", charts.ToString("N0")])">
                                 <Along>@Hint@TheMap(slim: true)</Along>
                             </PqlField>

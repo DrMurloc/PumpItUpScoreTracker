@@ -7,22 +7,27 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Components.Pql;
 
-public sealed class PqlAnswers(IMediator mediator, IStringLocalizer<App> L, MixEnum mix, Guid? userId, bool everyMix,
+public sealed class PqlAnswers(IMediator mediator, IStringLocalizer<App> L, IReadOnlyCollection<MixEnum> mixes, Guid? userId, bool everyMix,
     bool needsThePlayer = false, string? plainSearch = null)
 {
     private readonly IReadOnlyList<PqlReadersWord> _fields = PqlFieldWords.OfTheReader(L, everyMix);
 
-    public MixEnum Mix { get; } = mix;
+    public IReadOnlyCollection<MixEnum> Mixes { get; } = mixes;
 
     public Guid? UserId { get; } = userId;
 
     public string? PlainSearch { get; } = plainSearch;
 
-    public PqlWords Words { get; } = new(L, mix, everyMix);
+    public PqlWords Words { get; } = new(L, mixes, everyMix);
+
+    public bool AreFor(IReadOnlyCollection<MixEnum> asked, Guid? reader)
+    {
+        return reader == UserId && asked.SequenceEqual(Mixes);
+    }
 
     public Task<PqlHelp> AskAsync(FilterQuestion question, bool cameByLink, CancellationToken cancellationToken)
     {
-        return mediator.Send(new GetPqlHelpQuery(Mix, UserId, question.Text, question.Caret)
+        return mediator.Send(new GetPqlHelpQuery(Mixes, UserId, question.Text, question.Caret)
         {
             Before = question.Before,
             Pressed = question.Pressed is { } pressed ? new PqlHelpPlace(pressed.From, pressed.To) : null,
@@ -48,11 +53,11 @@ public sealed class PqlAnswers(IMediator mediator, IStringLocalizer<App> L, MixE
 
     public Task<PqlHelp> LookAtAsync(string filter)
     {
-        return mediator.Send(new GetPqlHelpQuery(Mix, UserId, filter) { NeedsThePlayer = needsThePlayer });
+        return mediator.Send(new GetPqlHelpQuery(Mixes, UserId, filter) { NeedsThePlayer = needsThePlayer });
     }
 
     public Task<PqlHelp> JoinAsync(string filter, string more)
     {
-        return mediator.Send(new GetPqlHelpQuery(Mix, UserId, filter) { Add = more, NeedsThePlayer = needsThePlayer });
+        return mediator.Send(new GetPqlHelpQuery(Mixes, UserId, filter) { Add = more, NeedsThePlayer = needsThePlayer });
     }
 }

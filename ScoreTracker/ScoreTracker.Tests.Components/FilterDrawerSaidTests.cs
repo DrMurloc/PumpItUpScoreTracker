@@ -21,7 +21,7 @@ public sealed class FilterDrawerSaidTests : ComponentTestBase
         this.RenderInteractive();
         return RenderComponent<FilterDrawerSaid>(with => with
             .Add(said => said.Conditions, Charts.Options(filter).Conditions.Select(condition => condition with { IsAQuickFilter = condition.Text == quick }).ToArray())
-            .Add(said => said.Mix, MixEnum.Phoenix2).Add(said => said.Opens, "filters").Add(said => said.OnOpen, _opened.Add)
+            .Add(said => said.Mixes, [MixEnum.Phoenix2]).Add(said => said.Opens, "filters").Add(said => said.OnOpen, _opened.Add)
             .Add(said => said.OnTakeOut, condition => _without.Add(condition.Without)).Add(said => said.OnClear, () => _cleared++));
     }
 

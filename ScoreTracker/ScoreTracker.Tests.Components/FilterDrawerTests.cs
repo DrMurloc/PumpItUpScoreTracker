@@ -78,7 +78,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
 
     private async Task<Page> OpenAsync(string filter = "", bool isSignedIn = true, string? typed = null)
     {
-        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.UserId, isSignedIn ? Guid.NewGuid() : null)
+        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mixes, [MixEnum.Phoenix2]).Add(d => d.UserId, isSignedIn ? Guid.NewGuid() : null)
             .Add(d => d.Filter, filter).Add(d => d.PlainSearch, typed).Add(d => d.FilterChanged, _told.Add));
         await TurnAsync(drawer, isOpen: true);
         return drawer;
@@ -290,7 +290,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     {
         var heard = new List<string>();
         var waits = new TaskCompletionSource();
-        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.UserId, null)
+        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mixes, [MixEnum.Phoenix2]).Add(d => d.UserId, null)
             .Add(d => d.FilterChanged, heard.Add).Add(d => d.OpenChanged, isOpen => heard.Add(isOpen ? "open" : "shut")));
         await TurnAsync(drawer, isOpen: true);
         Meanwhile = () => waits.Task;
@@ -323,7 +323,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     {
         var heard = new List<string>();
         var waits = new TaskCompletionSource();
-        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.UserId, null)
+        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mixes, [MixEnum.Phoenix2]).Add(d => d.UserId, null)
             .Add(d => d.FilterChanged, heard.Add).Add(d => d.OpenChanged, isOpen => heard.Add(isOpen ? "open" : "shut")));
         await TurnAsync(drawer, isOpen: true);
         await TurnToAsync(drawer, "PQL");

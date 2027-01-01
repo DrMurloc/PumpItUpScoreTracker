@@ -404,4 +404,32 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
         Assert.Null(page.Find("[data-cl-live]").GetAttribute("aria-busy"));
         Assert.Equal(address, AddressOf(page));
     }, LongerThanItEverTakes);
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [Trait("Verifies", "CHLIST-019")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task ADrawerOpenedWhileAllMixesAreOnTheirWayAsksAboutThemAndWhatIsPressedInItIsOneStepMore(bool listFirst) => Within(async () =>
+    {
+        var page = Open("");
+        (_holdsLists, _holdsOffers) = (true, true);
+
+        await page.InvokeAsync(() => { _ = page.FindComponent<ChartListView>().Instance.OnLook.InvokeAsync(ChartListMixes.All); });
+        Assert.Equal("1 step", Written(page));
+        var turned = TurnAsync(page, isOpen: true);
+        if (listFirst) await LetGoAsync(page, _heldLists);
+        await LetGoAsync(page, _heldOffers);
+        await LetGoAsync(page, _heldLists);
+        await turned;
+        page.WaitForAssertion(() => Assert.Equal(33, _offered[^1].Mixes.Count));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll(".fd-options .piu-chip")));
+
+        await PressAsync(page, "Remix");
+        page.WaitForAssertion(() => Assert.Equal(("songType = 'Remix'", 33), (_listed[^1].Filter, _listed[^1].Mixes.Count)));
+        Assert.Equal(("1 step", "/Charts?Mixes=All"), (Written(page), AddressOf(page)));
+        await TurnAsync(page, isOpen: false);
+
+        Assert.Equal(("2 step", "/Charts?Mixes=All&Filter=songType = 'Remix'"), (Written(page), AddressOf(page)));
+    });
 }
