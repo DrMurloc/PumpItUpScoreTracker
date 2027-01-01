@@ -93,7 +93,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Page.Keyboard.PressAsync("ArrowRight");
         await Expect(Says).ToHaveTextAsync("Daily Arcade S21");
-        await Page.WaitForLoadStateAsync();
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
 
         await Page.Locator("#folders .now").FocusAsync();
         await Page.Keyboard.PressAsync("ArrowDown");
@@ -160,7 +160,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
 
         mayCome.SetResult();
         await Page.WaitForFunctionAsync("!!window.PIU.carry");
-        await Page.WaitForLoadStateAsync();
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
     }
 
     private async Task PressInThePageAsync(string presses, string lastAddress)
