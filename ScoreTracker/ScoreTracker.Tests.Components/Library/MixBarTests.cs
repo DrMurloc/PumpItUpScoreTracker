@@ -22,7 +22,7 @@ public sealed class MixBarTests : ComponentTestBase
     [Trait("Verifies", "MIXKIT-007")]
     public void EveryMixHasItsPlaceTheOldestFirstAndThoseBesideTheMainLineBehindTheNewest()
     {
-        var names = Draw(Mixes.All).FindAll(".stop").Select(stop => stop.GetAttribute("data-name")).ToArray();
+        var names = Draw(Mixes.All).FindAll(".stop").Select(stop => stop.GetAttribute("data-name")!).ToArray();
 
         Assert.Equal(Enum.GetValues<MixEnum>().Length, names.Length);
         Assert.Equal(["The 1st Dance Floor", "2nd Ultimate Remix"], names[..2]);
@@ -129,6 +129,27 @@ public sealed class MixBarTests : ComponentTestBase
         Assert.Equal("Nx Nx2", bar.Find(".piu-mixbar").GetAttribute("data-holds"));
         foreach (var answer in answers) answer.TrySetResult();
         await Task.WhenAll(first, second, release);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MIXKIT-008")]
+    public void APageThatHandsBackAnOlderLookMovesNothingAndOneThatLooksElsewhereStopsTheQuestion()
+    {
+        var bar = Draw([MixEnum.Phoenix2], look: look =>
+        {
+            _looks.Add(look);
+            return Task.Delay(Timeout.Infinite, CancellationToken.None);
+        });
+        _ = HearAsync(bar, 1, "Nx", isResting: true);
+        _ = HearAsync(bar, 2, "Nx2", isResting: true);
+
+        bar.SetParametersAndRender(p => p.Add(b => b.Looked, [MixEnum.Nx]));
+        Assert.Equal("Nx2", bar.Find(".piu-mixbar").GetAttribute("data-holds"));
+        Assert.False(_looks[1].Until.IsCancellationRequested);
+
+        bar.SetParametersAndRender(p => p.Add(b => b.Looked, Mixes.All));
+        Assert.Equal(33, bar.Find(".piu-mixbar").GetAttribute("data-holds")!.Split(' ').Length);
+        Assert.True(_looks[1].Until.IsCancellationRequested);
     }
 
     [Fact]

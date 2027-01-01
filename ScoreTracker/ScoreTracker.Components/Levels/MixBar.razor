@@ -12,7 +12,7 @@
 @attribute [ReadsVariable("--menu-h", "2.5rem", "On a phone held sideways: how tall the bottom menu is. The mixes end right over it.")]
 @inject IStringLocalizer L
 
-<div @attributes="More" class="piu-mixbar" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.MixBarScript]" data-hears="@Heard" data-holds="@((IsYou ? $"{YouToo} " : "") + string.Join(' ', _looked.Select(at => All[at])))" data-tall="@string.Join(' ', _stops.Select(stop => stop.Tall.Plain()))"
+<div @attributes="More" class="piu-mixbar" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.MixBarScript]" data-hears="@Heard" data-holds="@((IsYou ? $"{YouToo} " : "") + CodesOf([.. _looked.Select(at => All[at])]))" data-tall="@string.Join(' ', _stops.Select(stop => stop.Tall.Plain()))"
      data-you="@IsYou.When()" data-home="@IsHome.When()" data-all="@IsAll.When()" data-pulls="@((_runs.Count == 1).When())" @onmixeslooked="Hearing">
     <div class="in">
         <div class="strip" tabindex="0" role="slider" aria-label="@(Since is { } since ? L["Mixes, from {0} to today", since] : L["Mixes"])" aria-valuemin="0" aria-valuemax="@(All.Count - 1)" aria-valuenow="@_looked[^1]" aria-valuetext="@Aloud" data-rests="@Aloud">
@@ -70,9 +70,10 @@
     private static readonly IReadOnlyList<MixEnum> All = MixStops.All;
     private static readonly int Main = Mixes.MainLine.Count;
 
-    private readonly Pick<MixLook> _look = new();
     private readonly Pick<bool> _you = new();
+    private readonly Echoes<string> _echoes = new();
 
+    private Pick<MixLook> _look = new();
     private CancellationTokenSource _question = new();
     private int _heard;
     private IReadOnlyList<Stop> _stops = [];
@@ -150,7 +151,16 @@
 
     public void Dispose() => _question.Cancel();
 
-    protected override void OnParametersSet() => Lay();
+    protected override void OnParametersSet()
+    {
+        if (_echoes.IsNews(CodesOf(Looked)))
+        {
+            _look = new Pick<MixLook>();
+            AskAnew();
+        }
+
+        Lay();
+    }
 
     private void Lay()
     {
@@ -175,12 +185,8 @@
 
         var mixes = All.Where(mix => names.Contains(mix.ToString())).ToArray();
         if (mixes.Length == 0) return;
-        if (!mixes.SequenceEqual(_looked.Select(at => All[at])))
-        {
-            _question.Cancel();
-            _question = new CancellationTokenSource();
-        }
-
+        if (!mixes.SequenceEqual(_looked.Select(at => All[at]))) AskAnew();
+        _echoes.Tell(CodesOf(mixes));
         var answer = _look.TellAsync(new MixLook(mixes, look.IsResting, _question.Token), OnLook);
         Lay();
         try
@@ -192,6 +198,14 @@
             Lay();
         }
     }
+
+    private void AskAnew()
+    {
+        _question.Cancel();
+        _question = new CancellationTokenSource();
+    }
+
+    private static string CodesOf(IReadOnlyCollection<MixEnum> mixes) => string.Join(' ', All.Where(mixes.Contains));
 
     private Stop StopOf(MixEnum mix, double most)
     {
