@@ -53,8 +53,6 @@ public sealed class FindChartsHandlerTests
             .ReturnsAsync(new Dictionary<Guid, double>());
         _ratings.Setup(r => r.GetAllChartRatedDifficulties(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _scores.Setup(s => s.GetChartScoreAggregates(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([]);
         _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         _scores.Setup(s => s.GetLegacyBests(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

@@ -576,12 +576,10 @@ public sealed class DiscordRoleSagaTests
     public async Task ASweepReportsItsWholeWorkListBeforeItStarts()
     {
         InCommunity(CommunityRole.Member);
-        var reports = new List<DiscordRoleProgress>();
+        var reports = new Reports();
 
-        await Saga().ReconcileCommunity(CommunityId, CancellationToken.None,
-            new Progress<DiscordRoleProgress>(reports.Add));
+        await Saga().ReconcileCommunity(CommunityId, CancellationToken.None, reports);
 
-        await Task.Delay(50);
         Assert.NotEmpty(reports);
         Assert.Equal(0, reports[0].Done);
         Assert.All(reports, r => Assert.Equal(reports[0].Total, r.Total));
@@ -607,11 +605,9 @@ public sealed class DiscordRoleSagaTests
                 [otherSnowflake] = Array.Empty<ulong>()
             });
 
-        var reports = new List<DiscordRoleProgress>();
-        await Saga().RevokeRole(CommunityId, BronzeRole, CancellationToken.None,
-            new Progress<DiscordRoleProgress>(reports.Add));
+        var reports = new Reports();
+        await Saga().RevokeRole(CommunityId, BronzeRole, CancellationToken.None, reports);
 
-        await Task.Delay(50);
         VerifyRevoked(BronzeRole, Times.Once());
         _bot.Verify(b => b.RemoveRole(Guild, otherSnowflake, It.IsAny<ulong>(),
             It.IsAny<CancellationToken>()), Times.Never);
@@ -632,11 +628,9 @@ public sealed class DiscordRoleSagaTests
                 new CommunityMemberRoleRecord(unlinked, CommunityRole.Member)
             });
 
-        var reports = new List<DiscordRoleProgress>();
-        await Saga().ReconcileCommunity(CommunityId, CancellationToken.None,
-            new Progress<DiscordRoleProgress>(reports.Add));
+        var reports = new Reports();
+        await Saga().ReconcileCommunity(CommunityId, CancellationToken.None, reports);
 
-        await Task.Delay(50);
         Assert.Equal(1, reports[0].Total);
     }
 
@@ -799,5 +793,10 @@ public sealed class DiscordRoleSagaTests
         VerifyRevoked(GoldRole, Times.Once());
         VerifyRevoked(BreakerRole, Times.Once());
         _roles.Verify(r => r.DeleteGrant(CommunityId, UserId, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private sealed class Reports : List<DiscordRoleProgress>, IProgress<DiscordRoleProgress>
+    {
+        public void Report(DiscordRoleProgress value) => Add(value);
     }
 }

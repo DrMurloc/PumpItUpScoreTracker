@@ -5,6 +5,7 @@ using Moq;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -338,6 +339,37 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
         Assert.Equal(3, aggregate.Count);
         Assert.Equal(2, aggregate.PassCount);
         Assert.Equal(1, aggregate.PgCount);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-024")]
+    public async Task TheChartsAskedForAreCountedAsAmongAllAndNoOthersWithThem()
+    {
+        var users = new[] { await _seed.SeedUserAsync(), await _seed.SeedUserAsync(), await _seed.SeedUserAsync() };
+        var many = await _seed.SeedChartAsync();
+        var one = await _seed.SeedChartAsync();
+        var notAsked = await _seed.SeedChartAsync();
+        var unplayed = await _seed.SeedChartAsync();
+        var writer = BuildRepository();
+        await writer.UpdateBestAttempt(MixEnum.Phoenix, users[0], new RecordedPhoenixScore(many,
+            PhoenixScore.From(1000000), PhoenixPlate.PerfectGame, IsBroken: false, RecordedAt));
+        await writer.UpdateBestAttempt(MixEnum.Phoenix, users[1], new RecordedPhoenixScore(many,
+            PhoenixScore.From(900000), PhoenixPlate.RoughGame, IsBroken: true, RecordedAt));
+        await writer.UpdateBestAttempt(MixEnum.Phoenix, users[2], new RecordedPhoenixScore(many,
+            null, null, IsBroken: false, RecordedAt));
+        await writer.UpdateBestAttempt(MixEnum.Phoenix2, users[2], new RecordedPhoenixScore(many,
+            PhoenixScore.From(950000), PhoenixPlate.SuperbGame, IsBroken: false, RecordedAt));
+        foreach (var chart in new[] { one, notAsked })
+            await writer.UpdateBestAttempt(MixEnum.Phoenix, users[0], new RecordedPhoenixScore(chart,
+                PhoenixScore.From(950000), PhoenixPlate.SuperbGame, IsBroken: false, RecordedAt));
+        IScoreReader scores = BuildRepository();
+
+        var asked = (await scores.GetChartScoreAggregates(MixEnum.Phoenix, new[] { many, one, unplayed })).ToArray();
+
+        Assert.Equal(new[] { new ChartScoreAggregate(many, 2, 1, 1), new ChartScoreAggregate(one, 1, 1, 0) },
+            asked.OrderByDescending(a => a.Count));
+        Assert.Equal((await scores.GetChartScoreAggregates(MixEnum.Phoenix)).Where(a => a.ChartId != notAsked)
+            .OrderBy(a => a.ChartId), asked.OrderBy(a => a.ChartId));
     }
 
     [Fact]

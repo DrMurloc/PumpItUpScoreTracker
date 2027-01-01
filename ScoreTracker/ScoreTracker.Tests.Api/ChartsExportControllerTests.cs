@@ -85,6 +85,20 @@ public sealed class ChartsExportControllerTests
     }
 
     [Theory]
+    [InlineData("?Columns=Song,Level", false, "Song,Level|\"'=SUM(A1), \"\"Danger\"\"\",19")]
+    [InlineData("?Columns=ScoreCount", true, "ScoreCount|40")]
+    [InlineData("?Columns=Level,pgcount", true, "Level,PgCount|19,1")]
+    [Trait("Verifies", "CHARTS-024")]
+    [Trait("Verifies", "EXPORT-008")]
+    public async Task ScoresAreCountedOnlyForAFileThatHoldsTheCounts(string query, bool counted, string file)
+    {
+        var result = await BuildController(query).Export(CancellationToken.None);
+
+        Assert.Equal(counted, _lastQuery!.IncludeScoreCounts);
+        Assert.Equal(file.Split('|'), Content(result).TrimEnd().Split('\n').Select(l => l.TrimEnd()));
+    }
+
+    [Theory]
     [InlineData("?Columns=Song", null, MixEnum.Phoenix)]
     [InlineData("?Columns=Song", "", MixEnum.Phoenix)]
     [InlineData("?Columns=Song", "Phoenix2", MixEnum.Phoenix2)]

@@ -62,7 +62,8 @@ public class ChartsExportController : Controller
             return BadRequest("No exportable columns requested.");
 
 
-        var page = await _mediator.Send(query, cancellationToken);
+        var page = await _mediator.Send(query with { IncludeScoreCounts = columns.Any(c => c.CountsScores) },
+            cancellationToken);
         var playCounts = columns.Any(c => c.Scope == ChartExport.Scope.Phoenix2Only) && userId != null
             ? await _mediator.Send(new GetPlayerChartPlayCountsQuery(userId.Value, mix), cancellationToken)
             : null;

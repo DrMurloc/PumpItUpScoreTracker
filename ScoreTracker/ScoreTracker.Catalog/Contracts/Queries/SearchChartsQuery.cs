@@ -67,4 +67,6 @@ public sealed record SearchChartsQuery : IQuery<ChartSearchResultPage>
     public int PageSize { get; init; } = 24;
 
     public bool IncludeFacetCounts { get; init; }
+
+    public bool IncludeScoreCounts { get; init; }
 }

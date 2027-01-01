@@ -508,15 +508,29 @@ MUST read "Passed" or "To Do" to match.
 - **WHEN** they open `/Charts` on Phoenix
 - **THEN** its card wears the passed border, not the To Do one
 
-### Requirement: CHARTS-024 The community numbers change once a day
-The tiers, scoring levels, Community Vote ratings and score counts the page reads for a mix MUST be read once and kept
-until the first 13:00 UTC after, so a change to any of them MUST show on `/Charts` from the next 13:00 UTC; the player's
-own best scores and lists MUST NOT wait for that refresh.
+### Requirement: CHARTS-024 The community's ratings change once a day, and its scores are counted as they're shown
+The tiers, scoring levels and Community Vote ratings the page reads for a mix MUST be read once and kept until the
+first 13:00 UTC after, so a change to any of them MUST show on `/Charts` from the next 13:00 UTC. How many scores a
+chart has (see CSTATS-001) MUST be counted when the chart is shown, for the charts on the page alone, so that nobody
+waits for a whole mix to be counted. Only a list sorted by Popularity, and an export that holds the counts (see
+EXPORT-008), MUST go by every chart's count, which is read once and kept the same way. The player's own best scores
+and lists MUST NOT wait for 13:00 UTC.
 
-#### Scenario: a new score before the refresh
-- **GIVEN** the page last read Phoenix's community numbers at 14:00 UTC on 2026-11-23, when Conflict S20 had 40 scores
-- **WHEN** a new player records a score on it at 09:00 UTC on 2026-11-24 and a visitor opens `/Charts` at 10:00 UTC
-- **THEN** its card still reads "40 scores"
+#### Scenario: a new scoring level before the refresh
+- **GIVEN** the page last read Phoenix's scoring levels at 14:00 UTC on 2026-11-23, when Conflict S22's was 22.4
+- **AND** it has been 22.5 since 09:00 UTC on 2026-11-24
+- **WHEN** a visitor sorts `/Charts` by Scoring level at 10:00 UTC on 2026-11-24
+- **THEN** Conflict S22's card still prints "Scoring level 22.4"
+
+#### Scenario: a new score
+- **GIVEN** Conflict S22 had 40 scores on Phoenix yesterday, and a new player recorded one at 09:00 UTC today
+- **WHEN** a visitor opens the page of `/Charts` it's on at 10:00 UTC
+- **THEN** its card reads "41 scores"
+
+#### Scenario: the most popular first
+- **GIVEN** Phoenix's counts were read at 14:00 UTC yesterday, when Conflict S22 had 40 scores, and it has 90 now
+- **WHEN** a visitor sorts `/Charts` by Popularity at 10:00 UTC
+- **THEN** it stands among the charts that had 40
 
 ### Requirement: CHARTS-025 The first response carries the first page
 The first response of `/Charts` MUST carry the heading "Charts", the mix's name and, when the address has no query, the
