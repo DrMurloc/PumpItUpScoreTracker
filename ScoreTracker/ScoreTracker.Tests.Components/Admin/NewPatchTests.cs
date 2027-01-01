@@ -212,6 +212,8 @@ public sealed class NewPatchTests : AdminTestBase
         Assert.Equal("Skyfall The catalog has Skyfall 2 by the same artist. It may be the same song.", Said(new SomethingLikeIt(["Skyfall 2"])));
         Assert.Equal("Skyfall The catalog has it already, on Phoenix, XX, Prime 2 and 1 more.", Said(new OnOtherMixes([MixEnum.Prime, MixEnum.XX, MixEnum.Prime2, MixEnum.Phoenix])));
         Assert.Equal("Skyfall S17 is more than one level from the RISE single it may come from: S19.", Said(new PairLeftOpen(Chart("S17"), [19])));
+        Assert.Equal("Skyfall The catalog has “SKYFALL” from RISE, by Somebody Else. It may be another song.", Said(new SameNameByAnother("SKYFALL", "Somebody Else")));
+        Assert.Equal("Skyfall RISE also has S7 and S17, which no chart of the update comes from.", Said(new RiseSinglesLeft([7, 17])));
         Assert.Equal("Skyfall No video says who made S17 and D20.", Said(new NothingSays(PatchDetail.StepArtist, [Chart("S17"), Chart("D20")])));
     }
 
@@ -227,12 +229,29 @@ public sealed class NewPatchTests : AdminTestBase
 
     [Fact]
     [Trait("Verifies", "PATCH-007")]
+    [Trait("Verifies", "PATCH-008")]
+    public void AnUpdateNoSongOfWhichCouldBeReadSaysThatAndNotThatEverythingIsThere()
+    {
+        Patch = Patch with
+        {
+            Gathering = Gathered with { Notice = new NoticeInNumbers("1.05.0", 0, 0, 0), Videos = new VideosInNumbers(0, 0, 0) }, Plan = new PatchPlanRecord("1.05.0", new DateOnly(2027, 1, 27), [], [new NoticeUnread("1) Title : Skyfall")])
+        };
+
+        var panel = Panel(Open());
+
+        Assert.Equal("1.05.0 is out 27 January. No song of it could be read.", Words(panel.QuerySelector(".words")!));
+        Assert.Equal(["1.05.0: 0 songs, 0 charts", "0 videos"], panel.QuerySelectorAll(".piu-ticksteps small").Take(2).Select(Words));
+        Assert.Equal("The notice says “1) Title : Skyfall”, which can’t be read.", Words(panel.QuerySelector(".told > p")!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-007")]
     public void EveryKindOfDisagreementHasItsWords()
     {
         PatchDisagreement[] all =
         [
             new NotOneVideo(Chart("S1"), []), new VideoOfNoChart(new PatchVideoRecord("id", "title"), null), new VideosOfNoSong("One", [new PatchVideoRecord("id", "title")], []), new OtherChartsOnTheBoards([], [Chart("D20")]), new NotOneBoardSong(["One", "Two"]), new TwoSpeeds("1", [("2", 1)]),
-            new NothingSays(PatchDetail.KoreanName, []), new KoreanNameTaken("예시", ["One"]), new SomethingLikeIt(["One"]), new SeveralInTheCatalog(["One", "one"]), new OtherChartsOnPhoenix2([], [Chart("D20")]), new OnOtherMixes([]), new PairLeftOpen(Chart("S1"), [3]), new NoticeUnread("S2O"), new SongsMissing(2, 1)
+            new NothingSays(PatchDetail.KoreanName, []), new KoreanNameTaken("예시", ["One"]), new SomethingLikeIt(["One"]), new SeveralInTheCatalog(["One", "one"]), new OtherChartsOnPhoenix2([], [Chart("D20")]), new OnOtherMixes([]), new PairLeftOpen(Chart("S1"), [3]), new SameNameByAnother("One", "Somebody Else"), new RiseSinglesLeft([3]), new NoticeUnread("S2O"), new SongsMissing(2, 1)
         ];
 
         Assert.Equal(typeof(PatchDisagreement).Assembly.GetTypes().Where(type => type.BaseType == typeof(PatchDisagreement)).Select(type => type.Name).Order(), all.Select(each => each.GetType().Name).Order());

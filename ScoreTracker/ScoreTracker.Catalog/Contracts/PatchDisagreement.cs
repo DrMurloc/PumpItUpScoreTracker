@@ -43,6 +43,12 @@ public sealed record OtherChartsOnPhoenix2(IReadOnlyList<UpdateChart> OnlyInTheC
 public sealed record OnOtherMixes(IReadOnlyList<MixEnum> Mixes) : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
+public sealed record SameNameByAnother(string Name, string Artist) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record RiseSinglesLeft(IReadOnlyList<int> Levels) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
 public sealed record PairLeftOpen(UpdateChart Chart, IReadOnlyList<int> RiseLevels) : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]

@@ -318,7 +318,7 @@ public sealed class PatchPlannerTests
     [Trait("Verifies", "PATCH-006")]
     public void ASongFromRiseJoinsItsSinglesAndItsOtherChartsAreNew()
     {
-        var rise = GivenInTheCatalog("BAMBOO", on: (MixEnum.Rise, "S7 S13 S17"));
+        var rise = GivenInTheCatalog("BAMBOO", "Example", (MixEnum.Rise, "S7 S13 S17"));
         GivenASong("Bamboo", "S7 S13 S17 D18", korean: "뱀부");
 
         var song = TheSong();
@@ -328,12 +328,45 @@ public sealed class PatchPlannerTests
         Assert.Equal([rise.Charts[0].Id, rise.Charts[1].Id, rise.Charts[2].Id, null], song.Charts.Select(chart => chart.Joins));
     }
 
+    [Theory]
+    [Trait("Verifies", "PATCH-006")]
+    [InlineData("example", true)]
+    [InlineData("EXAMPLE (다른 이름)", true)]
+    [InlineData(null, true)]
+    [InlineData("Somebody Else", false)]
+    public void ASongOfRiseJoinsOnlyWhenItIsNotByAnotherArtist(string? onRise, bool joins)
+    {
+        var rise = GivenInTheCatalog("ALONE", "Example", (MixEnum.Rise, "S17"));
+        _catalog[0] = rise with { Artist = onRise };
+        GivenASong("Alone", "S17 D20", korean: "얼론");
+
+        var song = TheSong();
+
+        Assert.Equal((joins, joins ? PatchStanding.Joins : PatchStanding.Doubtful), (song.IsReady, song.Standing));
+        if (!joins) Assert.Equal(new SameNameByAnother("ALONE", "Somebody Else"), TheOneThing<SameNameByAnother>());
+    }
+
+    [Theory]
+    [Trait("Verifies", "PATCH-006")]
+    [Trait("Verifies", "PATCH-007")]
+    [InlineData("S7 S13 S17", false, "")]
+    [InlineData("S7 S17", false, "13")]
+    [InlineData("S13", false, "7 17")]
+    [InlineData("S7 S17", true, "13")]
+    public void ASingleOfRiseWithoutAnArcadeChartIsSaid(string charts, bool isInTheNoticeWithCharts, string left)
+    {
+        GivenInTheCatalog("Bamboo", "Example", (MixEnum.Rise, "S7 S13 S17"));
+        GivenASong("Bamboo", charts, korean: "뱀부", isInTheNoticeWithCharts: isInTheNoticeWithCharts);
+
+        Assert.Equal(left, string.Join(" ", TheSong().Disagreements.Cast<RiseSinglesLeft>().SelectMany(each => each.Levels)));
+    }
+
     [Fact]
     [Trait("Verifies", "PATCH-006")]
     [Trait("Verifies", "PATCH-007")]
     public void APairThatIsLeftOpenIsSaid()
     {
-        GivenInTheCatalog("Bamboo", on: (MixEnum.Rise, "S7 S19"));
+        GivenInTheCatalog("Bamboo", "Example", (MixEnum.Rise, "S7 S19"));
         GivenASong("Bamboo", "S7 S17", korean: "뱀부");
 
         var open = TheOneThing<PairLeftOpen>();
@@ -346,7 +379,7 @@ public sealed class PatchPlannerTests
     [Trait("Verifies", "PATCH-006")]
     public void AGhostChartDoesNotMakeASongOneOfPhoenix2()
     {
-        var song = GivenInTheCatalog("Bamboo", on: (MixEnum.Rise, "S17"));
+        var song = GivenInTheCatalog("Bamboo", "Example", (MixEnum.Rise, "S17"));
         _catalog[0] = song with { Charts = [.. song.Charts, new CatalogChart(Guid.NewGuid(), MixEnum.Phoenix2, new UpdateChart(ChartType.HalfDouble, 18), true)] };
         GivenASong("Bamboo", "S17 D20", korean: "뱀부");
 

@@ -94,5 +94,5 @@
 
     private static RenderFragment In(PatchInBrief last) => @<text><b>@last.Version is in</b>@if (last.Day != null || last.Charts > 0) {<p>@(string.Join(": ", new[] { last.Day is { } day ? Eastern.Day(day) : null, last.Charts > 0 ? PatchWords.Songs(last.Songs, last.Charts) : null }.OfType<string>())).</p>}</text>;
 
-    private static RenderFragment Out(PatchPlanRecord plan) => @<text><b>@plan.Version is out</b><p>@(plan.Day is { } day ? $"{Eastern.Day(day)}: " : "")@PatchWords.Songs(plan.ToBringIn.Count(), plan.ToBringIn.Sum(song => song.Charts.Count)). They’re gathered here, and nothing is added yet.</p></text>;
+    private static RenderFragment Out(PatchPlanRecord plan) => @<text><b>@plan.Version is out</b>@if (plan.Songs.Count == 0) {<p>@(plan.Day is { } came ? $"{Eastern.Day(came)}. " : "")No song of it could be read.</p>} else {<p>@(plan.Day is { } day ? $"{Eastern.Day(day)}: " : "")@PatchWords.Songs(plan.ToBringIn.Count(), plan.ToBringIn.Sum(song => song.Charts.Count)). They’re gathered here, and nothing is added yet.</p>}</text>;
 }

@@ -56,6 +56,8 @@ public static class PatchWords
         OtherChartsOnPhoenix2 charts => $"Phoenix 2 has it already, with other charts. {Apart("The catalog has", charts.OnlyInTheCatalog, charts.OnlyInTheUpdate, "the catalog doesn’t")}",
         OnOtherMixes { Mixes.Count: 0 } => "The catalog has it already, without a chart.",
         OnOtherMixes other => $"The catalog has it already, on {Listed(other.Mixes.OrderByDescending(mix => mix.DisplayOrder()).Take(MixesNamed).Select(mix => mix.GetName()).Concat(other.Mixes.Count > MixesNamed ? [$"{other.Mixes.Count - MixesNamed} more"] : []))}.",
+        SameNameByAnother another => $"The catalog has “{another.Name}” from RISE, by {another.Artist}. It may be another song.",
+        RiseSinglesLeft left => $"RISE also has {Listed(left.Levels.Select(level => $"S{level}"))}, which no chart of the update comes from.",
         PairLeftOpen open => $"{open.Chart} is more than one level from the RISE single it may come from: {Listed(open.RiseLevels.Select(level => $"S{level}"))}.",
         NoticeUnread unread => $"The notice says “{unread.Words}”, which can’t be read.",
         SongsMissing songs => $"The notice says {songs.Promised} songs, and {songs.Listed} could be read.",
@@ -79,7 +81,7 @@ public static class PatchWords
     private static string InWords(this VideosInNumbers found)
     {
         var without = found.Charts - found.ChartsWithOne;
-        return $"{TroubleWords.Times(found.Videos, "video")}, {(without == 0 ? "and every chart has exactly one" : without == found.Charts ? $"and none of {TroubleWords.Times(found.Charts, "chart")} has exactly one" : $"and all but {Number(without)} of {found.Charts} charts have exactly one")}";
+        return found.Charts == 0 ? TroubleWords.Times(found.Videos, "video") : $"{TroubleWords.Times(found.Videos, "video")}, {(without == 0 ? "and every chart has exactly one" : without == found.Charts ? $"and none of {TroubleWords.Times(found.Charts, "chart")} has exactly one" : $"and all but {Number(without)} of {found.Charts} charts have exactly one")}";
     }
 
     private static string InWords(this BoardsInNumbers found) => $"{TroubleWords.Times(found.Jackets, "jacket")}, {TroubleWords.Times(found.KoreanNames, "Korean name")}";

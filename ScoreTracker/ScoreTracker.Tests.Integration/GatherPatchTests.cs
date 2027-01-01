@@ -38,7 +38,7 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         await seed.EnsureMixAsync(MixIds.For(MixEnum.Rise));
         var lastIn = await seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.04.0", new DateOnly(2026, 12, 23));
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        var bamboo = Song("Bamboo", "RISH feat.Choko", "뱀부");
+        var bamboo = Song("Bamboo", "EXAMPLE (예시)", "뱀부");
         foreach (var level in new[] { 7, 13, 17 }) _rise[level] = Chart(bamboo, MixIds.For(MixEnum.Rise), "Single", level);
         Chart(bamboo, MixIds.Phoenix2, "HalfDouble", 18, true);
         Chart(Song("Onslaught", "USAO", "온슬롯"), MixIds.Phoenix2, "Double", 27);

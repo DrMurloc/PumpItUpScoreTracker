@@ -54,6 +54,13 @@ public sealed class NoticeReaderTests
 
     [Fact]
     [Trait("Verifies", "PATCH-003")]
+    public void AChartThatIsListedTwiceIsOneChart()
+    {
+        Assert.Equal("S7 D20", Charts(Read("1. New Songs (1 songs)\n1) Title : First Example\nStep charts : S7, S7, D20").Songs.Single()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-003")]
     public void SongsUnderSteamLinkAreNamedWithTheChannelTheyGoTo()
     {
         var notice = Read("""

@@ -59,7 +59,7 @@ internal static partial class NoticeReader
             case "category": return song with { Category = value };
             default:
                 var charts = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(written => (Written: written, Chart: ChartIn(written))).ToArray();
-                return song with { Charts = charts.Select(each => each.Chart).OfType<UpdateChart>().ToArray(), Unread = charts.Where(each => each.Chart == null).Select(each => each.Written).ToArray() };
+                return song with { Charts = charts.Select(each => each.Chart).OfType<UpdateChart>().Distinct().ToArray(), Unread = charts.Where(each => each.Chart == null).Select(each => each.Written).ToArray() };
         }
     }
 

@@ -84,7 +84,7 @@ internal sealed class PatchSaga(PatchDesk desk, IOfficialUpdateReader piuGame, I
         foreach (var title in (await piuGame.GetNotices(Mix, cancellationToken)).Where(title => PatchNumber.Of(title.Version) > PatchNumber.Of(lastIn)).OrderBy(title => PatchNumber.Of(title.Version)))
         {
             var notice = await piuGame.GetNotice(Mix, title.Id, cancellationToken);
-            if (notice.Songs.Count + notice.SongsPromised > 0) return (title.Version, notice with { Songs = notice.Songs.DistinctBy(song => SongKey.Of(song.Name)).ToArray() }, withoutSongs);
+            if (notice.Songs.Count + notice.SongsPromised + notice.Unread.Count > 0) return (title.Version, notice with { Songs = notice.Songs.DistinctBy(song => SongKey.Of(song.Name)).ToArray() }, withoutSongs);
             withoutSongs.Add(title.Version);
         }
 

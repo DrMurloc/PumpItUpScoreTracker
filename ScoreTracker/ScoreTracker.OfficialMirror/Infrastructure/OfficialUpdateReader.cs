@@ -13,7 +13,6 @@ namespace ScoreTracker.OfficialMirror.Infrastructure;
 internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage language, IOptions<PiuGameConfiguration> configuration, ILogger<OfficialUpdateReader> logger) : IOfficialUpdateReader
 {
     private const string AskForKorean = "kr";
-    private const string Korean = "ko";
 
     private static readonly string[] Filters = ["20", "21", "22", "23", "24", "25", "26", "27over", "coop"];
 
@@ -38,7 +37,7 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
 
     public async Task<IReadOnlyList<OfficialBoard>> GetBoards(MixEnum mix, CancellationToken cancellationToken)
     {
-        var client = _account ??= await piuGame.SignInAsTheService(mix, configuration.Value, cancellationToken);
+        var client = _account ??= await piuGame.SignInAsTheService(mix, configuration.Value, logger, cancellationToken);
         var boards = new Dictionary<string, OfficialBoard>();
         foreach (var filter in Filters)
             for (var page = 1;; page++)
@@ -57,7 +56,7 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
     public async Task<IReadOnlyDictionary<string, string>> GetKoreanNames(MixEnum mix, IReadOnlyCollection<string> boards, CancellationToken cancellationToken)
     {
         if (boards.Count == 0) return new Dictionary<string, string>();
-        var client = _account ??= await piuGame.SignInAsTheService(mix, configuration.Value, cancellationToken);
+        var client = _account ??= await piuGame.SignInAsTheService(mix, configuration.Value, logger, cancellationToken);
         var names = new Dictionary<string, string>();
         ExceptionDispatchInfo? stopped = null;
         try
@@ -65,7 +64,7 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
             await piuGame.SetLanguage(mix, client, AskForKorean, cancellationToken);
             foreach (var board in boards)
             {
-                names[board] = await ReadIn(Korean, mix, client, board, cancellationToken);
+                names[board] = await ReadIn(ServiceAccount.Korean, mix, client, board, cancellationToken);
                 await PauseAsync(cancellationToken);
             }
         }

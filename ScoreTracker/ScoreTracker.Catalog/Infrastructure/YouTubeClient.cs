@@ -33,11 +33,12 @@ internal sealed class YouTubeClient(HttpClient client, IOptions<YouTubeConfigura
         throw new InvalidOperationException($"The official channel has more than {MostPages * APage} videos since {since:d MMMM yyyy}.");
     }
 
-    private async Task<IReadOnlyList<ChannelVideo>> Read(IEnumerable<string> ids, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ChannelVideo>> Read(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
     {
         using var videos = await Ask($"videos?part=snippet,contentDetails&id={string.Join(',', ids)}", cancellationToken);
-        return videos.RootElement.GetProperty("items").EnumerateArray().Select(video => new ChannelVideo(video.GetProperty("id").GetString()!, video.GetProperty("snippet").GetProperty("title").GetString()!,
+        var told = videos.RootElement.GetProperty("items").EnumerateArray().Select(video => new ChannelVideo(video.GetProperty("id").GetString()!, video.GetProperty("snippet").GetProperty("title").GetString()!,
             video.GetProperty("snippet").GetProperty("description").GetString()!, XmlConvert.ToTimeSpan(video.GetProperty("contentDetails").GetProperty("duration").GetString()!))).ToArray();
+        return told.Length == ids.Count ? told : throw new InvalidOperationException($"YouTube lists {ids.Count} new videos and told of {told.Length} of them.");
     }
 
     private async Task<JsonDocument> Ask(string question, CancellationToken cancellationToken)

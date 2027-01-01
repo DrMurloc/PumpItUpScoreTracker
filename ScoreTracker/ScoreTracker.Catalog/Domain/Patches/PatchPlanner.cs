@@ -83,12 +83,12 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
         var inTheUpdate = korean == null ? [] : notice.Songs.Where(other => other != song && boards.KoreanNameOf(boards.OnlyOne(other)) == korean).Select(other => other.Name).ToArray();
         if (inTheCatalog.Length + inTheUpdate.Length > 0) said.Add(new KoreanNameTaken(korean!, [.. inTheCatalog, .. inTheUpdate]));
 
+        var by = artists.OfType<string>().Select(ArtistKey).ToHashSet();
         var same = catalog.Songs.Where(each => SongKey.Of(each.Name) == key).ToArray();
         if (same.Length > 1) return Doubtful(new SeveralInTheCatalog(same.Select(each => each.Name).ToArray()));
         if (same is not [var known])
         {
             if (inTheCatalog.Length > 0) return Doubtful();
-            var by = artists.OfType<string>().Select(ArtistKey).ToHashSet();
             var alike = catalog.Songs.Where(each => each.Artist != null && by.Contains(ArtistKey(each.Artist)) && SongKey.IsAlike(SongKey.Of(each.Name), key)).Select(each => each.Name).ToArray();
             return alike.Length > 0 ? Doubtful(new SomethingLikeIt(alike)) : (PatchStanding.New, null, none, said);
         }
@@ -99,9 +99,11 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
         var others = known.Charts.Select(chart => chart.Mix).Distinct().Where(mix => mix != MixEnum.Phoenix2 && !OfRise.Contains(mix)).ToArray();
         var singles = known.On(MixEnum.Rise).Where(chart => chart.Chart.Type == ChartType.Single).ToLookup(chart => chart.Chart.Level, chart => chart.Id);
         if (others.Length > 0 || known.On(MixEnum.Rise).Count == 0) return Doubtful(new OnOtherMixes(others));
+        if (known.Artist is { } onRise && !by.Contains(ArtistKey(onRise))) return Doubtful(new SameNameByAnother(known.Name, onRise));
 
         var pairs = RisePairs.Of(charts.Where(chart => chart.Type == ChartType.Single).Select(chart => chart.Level), singles.Select(level => level.Key));
         said.AddRange(pairs.Open.Select(open => new PairLeftOpen(new UpdateChart(ChartType.Single, open.Arcade), open.Rise)));
+        if (pairs.Left.Count > 0) said.Add(new RiseSinglesLeft(pairs.Left));
         return (PatchStanding.Joins, known.Id, pairs.RiseOf.ToDictionary(pair => new UpdateChart(ChartType.Single, pair.Key), pair => singles[pair.Value].First()), said);
 
         (PatchStanding, Guid?, IReadOnlyDictionary<UpdateChart, Guid>, IReadOnlyList<PatchDisagreement>) Doubtful(PatchDisagreement? why = null)
