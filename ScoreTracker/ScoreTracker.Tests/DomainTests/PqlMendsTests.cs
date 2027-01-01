@@ -232,6 +232,20 @@ public sealed class PqlMendsTests
 
     [Fact]
     [Trait("Verifies", "PQL-022")]
+    [Trait("Verifies", "PQL-027")]
+    public void AnUpdateOneOfTheMixesHasUnderALongerNameIsNotCalledAnotherMixs()
+    {
+        var bee = new AMixToFilter().WithVersionsOn(MixEnum.Fiesta, "2.07")
+            .With("Bee S17", chart => chart.WithAddedIn("1.00.0")).Was("Bee S17", MixEnum.XX, 16);
+        PqlSays Says(params MixEnum[] mixes) => bee.LookingAt(mixes).Help("version = '2.07'",
+            how: question => question with { OffersEveryMix = true }).Surprise!.Says.Says;
+
+        Assert.Equal(PqlSays.AnotherMixHadIt, Says(MixEnum.Phoenix2));
+        Assert.Equal(PqlSays.NoChartFits, Says(MixEnum.Phoenix2, MixEnum.XX));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-022")]
     public void WhereNothingFitsTheFirstEightConditionsAreTried()
     {
         var others = string.Join(" and ", Enumerable.Range(1, 8).Select(count => $"noteCount <> {count}"));

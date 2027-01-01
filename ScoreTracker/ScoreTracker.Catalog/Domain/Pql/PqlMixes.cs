@@ -124,7 +124,9 @@ internal sealed class PqlMixes
         foreach (var mix in Each)
         foreach (var plate in mix.AwardsOf())
             marks.TryAdd(PqlFields.PlateNames[plate], plate.GetShorthand(mix));
-        return new PqlWords(_sheet.VersionsOf(Newest), _sheet.Skills, names, LastOf(ChartTypeCategory.Single),
+        var versions = _sheet.VersionsOf(Newest);
+        if (AreSeveral) versions = versions.LookedAtWith(Each.Skip(1).Select(_sheet.VersionsOf));
+        return new PqlWords(versions, _sheet.Skills, names, LastOf(ChartTypeCategory.Single),
             LastOf(ChartTypeCategory.Double), marks, PqlFields.MixNames[Newest], Each.Any(mix => mix.HasTheOldScale()),
             _sheet.History.OldNames, offersEveryMix);
     }

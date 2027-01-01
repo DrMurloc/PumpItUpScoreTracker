@@ -47,17 +47,18 @@ internal sealed partial class PqlValues
     private readonly Dictionary<string, int> _ranks = new(StringComparer.Ordinal);
     private readonly bool _areVersions;
 
-    public PqlValues(IReadOnlyList<string> all, bool areVersions = false, IEnumerable<string>? elsewhere = null)
+    public PqlValues(IReadOnlyList<string> all, bool areVersions = false, IEnumerable<string>? elsewhere = null,
+        IEnumerable<string>? onTheOthers = null)
     {
         All = all;
         _areVersions = areVersions;
         foreach (var value in all)
-        {
             _ranks.TryAdd(value, _ranks.Count);
-            _exact.TryAdd(PqlText.Same(value), value);
-        }
 
-        var spellings = all.SelectMany(value => Spellings(value).Select(other => (Value: value, Other: other)))
+        var asTyped = all.Concat(onTheOthers ?? []).ToArray();
+        foreach (var value in asTyped) _exact.TryAdd(PqlText.Same(value), value);
+
+        var spellings = asTyped.SelectMany(value => Spellings(value).Select(other => (Value: value, Other: other)))
             .ToArray();
         foreach (var (value, other) in spellings) _exact.TryAdd(PqlText.Same(other), value);
         if (!areVersions)
@@ -83,12 +84,18 @@ internal sealed partial class PqlValues
 
     public int RankOf(string value)
     {
-        return _ranks.GetValueOrDefault(value, NotHere);
+        if (_ranks.TryGetValue(value, out var rank)) return rank;
+        return _areVersions && VersionStartingWith(PqlText.Same(value)) is { } own ? _ranks[own] : NotHere;
     }
 
     public bool IsHere(string value)
     {
         return _ranks.ContainsKey(value);
+    }
+
+    public bool HasOneLike(string value)
+    {
+        return RankOf(value) != NotHere;
     }
 
     public bool IsExact(string said)
@@ -107,6 +114,11 @@ internal sealed partial class PqlValues
         return _areVersions
             ? VersionStartingWith(PqlText.Same(said)) ?? _elsewhere.GetValueOrDefault(PqlText.Same(said))
             : _loose.GetValueOrDefault(PqlText.Squeeze(said));
+    }
+
+    public PqlValues LookedAtWith(IEnumerable<PqlValues> others)
+    {
+        return new PqlValues(All, _areVersions, _elsewhere.Values.Distinct(), others.SelectMany(each => each.All));
     }
 
     public static IEnumerable<string> SpellingsOf(string value)

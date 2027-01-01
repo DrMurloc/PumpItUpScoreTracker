@@ -62,7 +62,7 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
         if (field == PqlFields.Passed || field == PqlFields.Played) return $"not {field.Name}";
         if (field == PqlFields.Bpm) return "bpm 180-200";
         if (field != PqlFields.Version) return null;
-        var values = context.Words.ValuesOf(field)!;
+        var values = context.Mixes.VersionsOf(context.Mixes.Newest);
         return values.All.Reverse().Select(name => (Name: name, Short: string.Join('.', name.Split('.').Take(2))))
             .FirstOrDefault(version => version.Short != version.Name && values.Find(version.Short) == version.Name).Short;
     }
