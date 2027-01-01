@@ -143,9 +143,9 @@ public abstract class AdminTestBase : ComponentTestBase
 
     protected static ToolDayRecord Sent(int sent, int lost = 0, int timedOut = 0, int calls = 0, double? slowest = null) => new(default, sent, lost, timedOut, calls, slowest is { } seconds ? TimeSpan.FromSeconds(seconds) : null);
 
-    protected static TelemetryRecord Measured(Func<int, SiteHourRecord, SiteHourRecord>? site = null, Func<RemoteServer, int, ServerHourRecord, ServerHourRecord>? server = null, int hours = 24)
+    protected static TelemetryRecord Measured(Func<int, SiteHourRecord, SiteHourRecord>? site = null, Func<RemoteServer, int, ServerHourRecord, ServerHourRecord>? server = null, int hours = 24, DateTimeOffset? at = null)
     {
-        var start = new DateTimeOffset(Now.Year, Now.Month, Now.Day, Now.Hour, 0, 0, TimeSpan.Zero);
+        var start = at ?? Now;
         return new TelemetryRecord(
             Enumerable.Range(0, hours).Select(ago => new SiteHourRecord(start.AddHours(-ago), 0, TimeSpan.FromMilliseconds(320), 0, 22, 1.8)).Select((hour, ago) => site?.Invoke(ago, hour) ?? hour).ToArray(),
             Enum.GetValues<RemoteServer>().SelectMany(each => Enumerable.Range(0, 24).Select(ago => new ServerHourRecord(each, start.AddHours(-ago), 40, 0, TimeSpan.FromSeconds(1.2))).Select((hour, ago) => server?.Invoke(each, ago, hour) ?? hour)).ToArray(),

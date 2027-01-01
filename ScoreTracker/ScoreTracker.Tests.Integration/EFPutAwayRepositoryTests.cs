@@ -34,4 +34,15 @@ public sealed class EFPutAwayRepositoryTests(SqlServerFixture fixture) : IAsyncL
         await _issues.ShowAgain([tool.Key, "tool:nobody"], CancellationToken.None);
         Assert.Equal([issue], await PutAwayAsync());
     }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-011")]
+    public async Task OneThingPutAwayOnSeveralDevicesAtTheSameMomentIsPutAwayOnce()
+    {
+        var issues = Enumerable.Range(1, 10).Select(i => new PutAwayRecord($"tool:{i}", Noon.AddHours(i), .4)).ToArray();
+
+        foreach (var issue in issues) await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => _issues.PutAway(issue, CancellationToken.None))));
+
+        Assert.Equal(issues, await PutAwayAsync());
+    }
 }

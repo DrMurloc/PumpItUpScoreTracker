@@ -32,7 +32,7 @@ internal sealed class TelemetryReader(ITelemetryClient client, IDateTimeOffsetAc
         try
         {
             var answer = await client.Read(patience.Token).WaitAsync(patience.Token);
-            if (answer.LastHours(clock.Now, 2).Any(hour => hour.Slowest != null)) return answer;
+            if (answer.HoldsTheLastHour(clock.Now)) return answer;
             logger.LogWarning("The telemetry holds nothing of the last hour");
         }
         catch (Exception e)

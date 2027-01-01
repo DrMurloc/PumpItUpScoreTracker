@@ -366,6 +366,7 @@ public sealed class PartPageTests : AdminTestBase
     public void TheSiteHasTheWallOfEveryJobTheFeaturesThatAreNotLiveAndTheSearches()
     {
         Clock = new DateTimeOffset(2027, 1, 20, 12, 0, 0, TimeSpan.Zero);
+        Telemetry = Measured(at: Clock);
         var first = new DateOnly(2027, 1, 10);
         GivenRun(Run("rollup-season-stats", Clock.AddHours(-1), RunOutcome.Crashed, error: ATimeout));
         Days = new RunDaysRecord(first, [new RunDayRecord("rollup-season-stats", first, 0), new RunDayRecord("rollup-season-stats", first.AddDays(10), 1)]);

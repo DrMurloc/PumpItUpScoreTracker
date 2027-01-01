@@ -11,10 +11,22 @@ internal sealed class EFPutAwayRepository(IDbContextFactory<ChartAttemptDbContex
     public async Task PutAway(PutAwayRecord issue, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var row = await database.Set<PutAwayIssueEntity>().FindAsync([issue.Key], cancellationToken);
-        if (row == null) database.Set<PutAwayIssueEntity>().Add(row = new PutAwayIssueEntity { Key = issue.Key });
-        (row.At, row.Amount) = (issue.At, issue.Amount);
-        await database.SaveChangesAsync(cancellationToken);
+        if (await IsUpdatedAsync(database, issue, cancellationToken)) return;
+        database.Set<PutAwayIssueEntity>().Add(new PutAwayIssueEntity { Key = issue.Key, At = issue.At, Amount = issue.Amount });
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            if (!await IsUpdatedAsync(database, issue, cancellationToken)) throw;
+        }
+    }
+
+    private static async Task<bool> IsUpdatedAsync(ChartAttemptDbContext database, PutAwayRecord issue, CancellationToken cancellationToken)
+    {
+        return await database.Set<PutAwayIssueEntity>().Where(row => row.Key == issue.Key)
+            .ExecuteUpdateAsync(row => row.SetProperty(each => each.At, issue.At).SetProperty(each => each.Amount, issue.Amount), cancellationToken) > 0;
     }
 
     public async Task ShowAgain(IReadOnlyCollection<string> keys, CancellationToken cancellationToken)
