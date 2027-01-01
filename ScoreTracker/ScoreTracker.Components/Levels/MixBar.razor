@@ -1,0 +1,226 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@implements IDisposable
+@attribute [Says("The browser moves what’s picked and the glass over the thumb, and the page hears where they rest: nothing it answers moves them. Across a page from 960 pixels, low under a thumb on anything narrower. On a phone held sideways it goes to the right edge by itself, and a page leaves it 4rem there.")]
+@attribute [AnswersKey("Tab", "To the bar, which is one stop, then to “You” and to the mix’s name.")]
+@attribute [AnswersKey("Arrows", "The mix beside it, past one without data. Held down it walks on, and letting go is the release.")]
+@attribute [AnswersKey("Shift + arrows", "One mix more or fewer at that end of the stretch.")]
+@attribute [AnswersKey("Home, End", "The oldest mix, and the newest of the main line.")]
+@attribute [AnswersKey("Escape", "The mix in view.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-mixbar" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.MixBarScript]" data-hears="@Heard" data-holds="@((IsYou ? $"{YouToo} " : "") + string.Join(' ', _looked.Select(at => All[at])))" data-tall="@string.Join(' ', _stops.Select(stop => stop.Tall.Plain()))"
+     data-you="@IsYou.When()" data-home="@IsHome.When()" data-all="@IsAll.When()" data-pulls="@((_runs.Count == 1).When())" @onmixeslooked="Hearing">
+    <div class="in">
+        <div class="strip" tabindex="0" role="slider" aria-label="@(Since is { } since ? L["Mixes, from {0} to today", since] : L["Mixes"])" aria-valuemin="0" aria-valuemax="@(All.Count - 1)" aria-valuenow="@_looked[^1]" aria-valuetext="@Aloud" data-rests="@Aloud">
+            @foreach (var (first, last) in _runs)
+            {
+                <span class="win" style="@MixStops.Place(first, last)"><i class="grip" data-end="first"></i><i class="grip" data-end="last"></i></span>
+            }
+            @foreach (var (first, last) in MixStops.Grounds)
+            {
+                <i class="ground" style="@MixStops.Place(first, last)"></i>
+            }
+            @if (_played.Where(at => at < Main).ToArray() is { Length: > 0 } played)
+            {
+                <i class="trail" style="@MixStops.Place(played[0], played[^1])"></i>
+            }
+            @if (!IsHome && !IsAll && _runs is [var (from, to)])
+            {
+                <span class="tag" aria-hidden="true" translate="no" style="@MixStops.Place(from, to)">@(from == to ? All[from].GetShorterName() : L["{0} mixes", _looked.Length])</span>
+            }
+            @foreach (var (stop, at) in _stops.Select((stop, at) => (stop, at)))
+            {
+                <span @key="stop.Mix" class="stop" data-stop="@stop.Mix" data-home="@((stop.Mix == Mix).When())" data-beside="@((at >= Main).When())" data-none="@((stop.Count == null).When())" data-on="@_looked.Contains(at).When()" data-played="@((stop.Passed != null).When())" data-before="@((at < _played.FirstOrDefault(All.Count)).When())" translate="no"
+                      data-name="@stop.Mix.GetName()" data-short="@stop.Mix.GetShortName()" data-plain="@stop.Plain" data-yours="@stop.Yours" data-brief="@stop.Brief" data-tip="@(stop.Count == null ? $"{stop.Mix.GetName()}, {stop.Plain}" : null)" style="@($"{MixStops.Place(at, at)};{stop.Look}")">
+                    <b class="n" hidden="@(stop.Count is not > 0)">@Written(stop.Count)</b><b class="p" hidden="@(stop.Passed is not > 0)">@Written(stop.Passed)</b><i class="bar"><i></i></i><span>@stop.Mix.GetShorterName()</span>
+                </span>
+            }
+        </div>
+        <div class="fams" aria-hidden="true">
+            @foreach (var (name, first, last) in MixStops.Families)
+            {
+                <button @key="first" type="button" class="fam" tabindex="-1" data-first="@first" data-last="@last" data-on="@((!IsHome && _runs is [var run] && run == (first, last)).When())" style="@MixStops.Place(first, last)">@L[name]</button>
+            }
+        </div>
+        <div class="sky">
+            @if (Passed != null)
+            {
+                <button type="button" class="you" aria-pressed="@(IsYou ? "true" : "false")" aria-label="@($"{L["You"]}: {L["Your progress on all mixes"]}")">@if (Viewer != null) {@Faces.Of(Viewer)}<span>@L["You"]</span></button>
+            }
+            @Here
+            <span class="way" aria-hidden="true" data-span="@L["{0} to {1}"]" data-played="@L["played on {0} of {1}"]" data-unplayed="@L["Charts: not played"]"><b translate="no"></b><span><span></span><b></b><span></span></span></span>
+        </div>
+    </div>
+    <div class="glass" aria-hidden="true" data-many="@L["{0} mixes"]">
+        <b translate="no"></b>
+        <span class="says"><span></span><b></b><span></span></span>
+        <em data-slides="@L["Slide, or hold for a stretch"]" data-pulls="@L["Now slide to the other end"]"></em>
+        <div class="near" translate="no"><div>@foreach (var stop in _stops) {<span @key="stop.Mix" data-played="@((stop.Passed != null).When())" style="@stop.Look"><i class="bar"><i></i></i><small>@stop.Mix.GetShorterName()</small></span>}</div></div>
+    </div>
+</div>
+
+@code {
+    private const string YouToo = "You";
+    private const double Lowest = .05;
+
+    private static readonly IReadOnlyList<MixEnum> All = MixStops.All;
+    private static readonly int Main = Mixes.MainLine.Count;
+
+    private readonly Pick<MixLook> _look = new();
+    private readonly Pick<bool> _you = new();
+
+    private CancellationTokenSource _question = new();
+    private int _heard;
+    private IReadOnlyList<Stop> _stops = [];
+    private int[] _played = [];
+    private int[] _looked = [0];
+    private IReadOnlyList<(int First, int Last)> _runs = [(0, 0)];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The mix in view.")]
+    public MixEnum Mix { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How many of what the page lists stand on each mix, and so how many a press on it gives. A mix that isn’t in it has no bar and says “no data yet”.")]
+    public IReadOnlyDictionary<MixEnum, int> Counts { get; set; } = new Dictionary<MixEnum, int>();
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The mixes that are looked at: one, a stretch, or all.")]
+    public IReadOnlyCollection<MixEnum> Looked { get; set; } = [];
+
+    [Parameter]
+    [Says("How many of them the viewer has passed, for each mix they’ve played on, 0 as well. Without it there’s no “You”.")]
+    public IReadOnlyDictionary<MixEnum, int>? Passed { get; set; }
+
+    [Parameter]
+    [Says("“You” is on: the bars say how far the viewer got.")]
+    public bool You { get; set; }
+
+    [Parameter]
+    [Says("Whose face is on “You”.")]
+    public PlayerCard? Viewer { get; set; }
+
+    [Parameter]
+    [Says("What the numbers count: `Charts`, `Songs`, `SongArtists` or `StepArtists`.")]
+    public ListOf Of { get; set; }
+
+    [Parameter]
+    [Says("The year of the oldest mix, for a screen reader: “Mixes, from 1999 to today”.")]
+    public int? Since { get; set; }
+
+    [Parameter]
+    [Says("The page of a mix. With it the name of a mix that’s looked at alone is a link.")]
+    public Func<MixEnum, string>? MixHref { get; set; }
+
+    [Parameter]
+    [Says("Other mixes are looked at, or the thumb let go: a `MixLook`. Show its mixes at once, ask for the list with its `Until`, and write the address when it isn’t `IsResting`.")]
+    public EventCallback<MixLook> OnLook { get; set; }
+
+    [Parameter]
+    [Says("“You” was pressed.")]
+    public EventCallback<bool> YouChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int? Heard => RendererInfo.IsInteractive ? _heard : null;
+
+    private EventCallback<MixesLookedEventArgs> Hearing => EventCallback.Factory.Create<MixesLookedEventArgs>(this, HearAsync);
+
+    private bool IsYou => Passed != null && _you.Or(You);
+
+    private bool IsAll => _looked.Length == All.Count;
+
+    private bool IsHome => _looked is [var at] && All[at] == Mix;
+
+    private string Aloud => _looked is not [var at] ? IsAll ? L["All Mixes"] : Named
+        : _stops[at] is var stop && IsYou ? $"{Named}, {Said(stop.Yours, stop.Passed)}" : $"{Named}, {Said(stop.Plain, stop.Count)}";
+
+    private string Named => _runs is not [var (first, last)] ? L["{0} mixes", _looked.Length]
+        : first == last ? All[first].GetShortName()
+        : MixStops.Families.Where(family => (family.First, family.Last) == (first, last)).Select(family => L[family.Name].Value).FirstOrDefault()
+          ?? L["{0} to {1}", All[first].GetShortName(), All[last].GetShortName()];
+
+    public void Dispose() => _question.Cancel();
+
+    protected override void OnParametersSet() => Lay();
+
+    private void Lay()
+    {
+        var most = Math.Sqrt(Counts.Values.Append(1).Max());
+        _stops = All.Select(mix => StopOf(mix, most)).ToArray();
+        _played = Enumerable.Range(0, All.Count).Where(at => _stops[at].Passed != null).ToArray();
+        var looked = _look.Or(new MixLook([.. Looked], false, default)).Mixes;
+        _looked = Enumerable.Range(0, All.Count).Where(at => looked.Contains(All[at])).ToArray();
+        if (_looked.Length == 0) _looked = [All.Index().First(each => each.Item == Mix).Index];
+        _runs = _looked.Index().GroupBy(each => each.Item - each.Index, each => each.Item).Select(run => (run.First(), run.Last())).ToArray();
+    }
+
+    private async Task HearAsync(MixesLookedEventArgs look)
+    {
+        _heard = look.Number;
+        var names = look.To.Split(' ');
+        if (Passed != null && names.Contains(YouToo) != IsYou)
+        {
+            await _you.TellAsync(!IsYou, YouChanged);
+            return;
+        }
+
+        var mixes = All.Where(mix => names.Contains(mix.ToString())).ToArray();
+        if (mixes.Length == 0) return;
+        if (!mixes.SequenceEqual(_looked.Select(at => All[at])))
+        {
+            _question.Cancel();
+            _question = new CancellationTokenSource();
+        }
+
+        var answer = _look.TellAsync(new MixLook(mixes, look.IsResting, _question.Token), OnLook);
+        Lay();
+        try
+        {
+            await answer;
+        }
+        finally
+        {
+            Lay();
+        }
+    }
+
+    private Stop StopOf(MixEnum mix, double most)
+    {
+        if (!Counts.TryGetValue(mix, out var count)) return new Stop(mix, null, null, 0, 0, MixBarWords.None(L), MixBarWords.None(L), MixBarWords.None(L));
+        int? passed = Passed != null && Passed.TryGetValue(mix, out var own) ? own : null;
+        return new Stop(mix, count, passed, count == 0 ? 0 : Math.Max(Lowest, Math.Sqrt(count) / most), count == 0 ? 0 : (double)(passed ?? 0) / count, MixBarWords.Plain(Of, count, L), MixBarWords.Yours(Of, count, passed, L), MixBarWords.YoursInShort(Of, count, passed, L));
+    }
+
+    private static string? Written(int? number) => number?.ToString("N0");
+
+    private static string Said(string words, int? number) => words.Replace(MixBarWords.Number, Written(number));
+
+    private RenderFragment Here
+    {
+        get
+        {
+            var alone = _looked is [var at] ? _stops[at] : null;
+            var name = IsAll ? null : Named;
+            var says = alone != null || !IsYou ? null
+                : IsAll || _played.Length == 0 ? MixBarWords.YoursOnAll([.. _played.Select(stop => All[stop])], L)
+                : _played.Count(_looked.Contains) is > 0 and var here ? L["played on {0} of {1}", here, _looked.Length].Value : L["Charts: not played"].Value;
+            if (alone == null) return @<span class="here">@if (name != null) {<b translate="no">@name</b>}@if (says != null) {<span>@says</span>}</span>;
+            RenderFragment inside = @<text><b translate="no"><span class="whole">@alone.Mix.GetName()</span><span class="short">@name</span></b>@if (IsYou) {<span class="whole">@Figured(alone.Yours, alone.Passed)</span><span class="short">@Figured(alone.Brief, alone.Passed)</span>} else if (alone.Count == null) {<span>@alone.Plain</span>}</text>;
+            return MixHref == null ? @<span class="here">@inside</span> : @<a class="here" href="@MixHref(alone.Mix)" aria-label="@(IsYou || alone.Count == null ? L["About {0}, {1}", alone.Mix.GetName(), Said(IsYou ? alone.Yours : alone.Plain, alone.Passed)] : alone.Mix.GetName())">@inside@IconArt.Draw(IconName.Next)</a>;
+        }
+    }
+
+    private static RenderFragment Figured(string words, int? number) => Figure.WithBold(Said(words, number), words.Contains(MixBarWords.Number, StringComparison.Ordinal) ? Written(number)! : "");
+
+    private sealed record Stop(MixEnum Mix, int? Count, int? Passed, double Tall, double Part, string Plain, string Yours, string Brief)
+    {
+        public string Look => $"--h:{Tall.Plain()};--p:{Part.Plain()}";
+    }
+}

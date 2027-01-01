@@ -974,6 +974,17 @@ public static class Stories
             Playground = LevelSpanPage.Playground,
             Picture = LevelSpanPage.Picture
         },
+        new("MixBar", "Mix bar", typeof(MixBarPage), GameComponents, "Levels")
+        {
+            Lede = "Every mix there is as a bar: press one, slide along them, or pull a stretch.",
+            OtherWords = "mixes versions timeline history slider range stretch era generation family histogram thumb scrub progress you",
+            Components = [typeof(MixBar)],
+            Records = [typeof(MixLook)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = MixBarPage.Playground,
+            Picture = MixBarPage.Picture,
+            PictureWidth = 390
+        },
         new("FilterField", "Filter field", typeof(FilterFieldPage), GameComponents, "Filters")
         {
             Lede = "A filter as text in colors, and a list that always says what fits next.",
