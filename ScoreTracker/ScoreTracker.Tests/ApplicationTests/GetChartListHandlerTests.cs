@@ -114,6 +114,17 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
             list.QuickFilters.Select(quick => (quick.Kind, quick.Count)));
     }
 
+    [Fact]
+    public async Task EachConditionSaysWhereItIsSaidAndWhetherAQuickFilterSaysItAlready()
+    {
+        SeedQuickFilters();
+
+        var list = await List(filter: "passed <> true and songType = 'Arcade' and change = 'Uprated' and onMix = 'Phoenix' and bpm between 173-181", userId: PlayerOne);
+
+        Assert.Equal([(FilterPart.YourScores, true), (FilterPart.SongType, false), (FilterPart.ThroughTheMixes, true), (FilterPart.ThroughTheMixes, true), (null, false)],
+            list.Conditions.Select(condition => (condition.SaidIn, condition.IsAQuickFilter)));
+    }
+
     [Theory]
     [InlineData("", "version = '1.03.0'", "change = 'Uprated' and onMix = 'Phoenix'", "change = 'Downrated'", "passed = false", "passed = true")]
     [InlineData("passed = true", "passed = true and version = '1.03.0'", "passed = true and change = 'Uprated' and onMix = 'Phoenix'", "passed = true and change = 'Downrated'", "passed = false", "+")]

@@ -167,7 +167,9 @@ internal sealed class PqlSurprises
 
     private PqlHelpSurprise? EveryChartFits()
     {
-        return _found.Count == _context.All.Count ? new PqlHelpSurprise(Line(PqlSays.EveryChartFits), []) : null;
+        return _found.Count > 0 && _found.Count == _context.All.Count
+            ? new PqlHelpSurprise(Line(PqlSays.EveryChartFits), [])
+            : null;
     }
 
     private PqlHelpSurprise? AnotherMixHasIt()
@@ -235,7 +237,7 @@ internal sealed class PqlSurprises
         if (field == PqlFields.Score && mixes.Each.All(mix => mix.UsesLegacyScoring()))
             return new PqlHelpSurprise(Line(PqlSays.LettersAndNoScores),
                 [With(condition, $"{PqlFields.Grade.Name} >= 'S'")]);
-        return !field.AboutThePlayer && !PqlFieldHelp.Of(field).LacksItOnPurpose && _context.Known(field).Count == 0
+        return !field.AboutThePlayer && !PqlFieldHelp.Of(field).LacksItOnPurpose && !mixes.Fields.Contains(field)
             ? new PqlHelpSurprise(PqlHelpLine.Of(PqlSays.NobodyKnows, field.Name), [])
             : null;
     }

@@ -85,9 +85,23 @@ public abstract class FilterHandlerTestBase
 
     private protected GetChartListHandler ListHandler()
     {
-        var facts = ChartFacts(_cache);
-        var names = new ChartNameReader(Charts.Object, facts, _cache);
-        return new GetChartListHandler(Facts(), facts, names, new ChartListSorter(Charts.Object, facts, names));
+        return new GetChartListHandler(Facts(), ChartFacts(_cache), Names(),
+            new ChartListSorter(Charts.Object, ChartFacts(_cache), Names()));
+    }
+
+    private protected GetPqlHelpHandler HelpHandler()
+    {
+        return new GetPqlHelpHandler(Facts(), Names());
+    }
+
+    private protected GetFilterOptionsHandler OptionsHandler()
+    {
+        return new GetFilterOptionsHandler(Facts(), Names());
+    }
+
+    private ChartNameReader Names()
+    {
+        return new ChartNameReader(Charts.Object, ChartFacts(_cache), _cache);
     }
 
     private protected FindChartsHandler Handler(IMemoryCache? cache = null)

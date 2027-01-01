@@ -328,7 +328,7 @@ public sealed class FindChartsHandlerTests : FilterHandlerTestBase
         using var given = new CancellationTokenSource();
         await given.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new GetPqlHelpHandler(Facts()).Handle(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => HelpHandler().Handle(
             new GetPqlHelpQuery(MixEnum.Phoenix2, PlayerOne, "level = S22"), given.Token));
     }
 
@@ -407,7 +407,7 @@ public sealed class FindChartsHandlerTests : FilterHandlerTestBase
 
     private Task<PqlHelp> Help(string text, Guid? userId)
     {
-        return new GetPqlHelpHandler(Facts()).Handle(new GetPqlHelpQuery(MixEnum.Phoenix2, userId, text, text.Length),
+        return HelpHandler().Handle(new GetPqlHelpQuery(MixEnum.Phoenix2, userId, text, text.Length),
             CancellationToken.None);
     }
 

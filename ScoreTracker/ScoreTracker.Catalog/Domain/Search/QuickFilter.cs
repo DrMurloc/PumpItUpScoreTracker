@@ -49,6 +49,11 @@ internal sealed record QuickFilter(QuickFilterKind Kind, string Filter)
         return Asks(context, Filter).ToHashSet().IsSubsetOf(Asks(context, filter));
     }
 
+    public bool Says(PqlContext context, PqlNode part)
+    {
+        return Asks(context, Filter).Contains(AsAsked(part));
+    }
+
     public string TakenOutOf(PqlContext context, string filter)
     {
         var own = Asks(context, Filter).ToHashSet();

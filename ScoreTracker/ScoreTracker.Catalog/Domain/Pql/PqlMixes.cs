@@ -70,6 +70,11 @@ internal sealed class PqlMixes
         return _sheet.Column(field);
     }
 
+    public IReadOnlyList<PqlPerson> PeopleBehind(PqlField field)
+    {
+        return _sheet.PeopleBehind(field);
+    }
+
     public PqlChartSet On(MixEnum mix)
     {
         return _sheet.On(mix);

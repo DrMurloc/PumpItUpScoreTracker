@@ -5,7 +5,7 @@ using ScoreTracker.Catalog.Domain.Pql;
 
 namespace ScoreTracker.Catalog.Application;
 
-internal sealed class GetPqlHelpHandler(PqlFactReader facts) : IRequestHandler<GetPqlHelpQuery, PqlHelp>
+internal sealed class GetPqlHelpHandler(PqlFactReader facts, ChartNameReader names) : IRequestHandler<GetPqlHelpQuery, PqlHelp>
 {
     public async Task<PqlHelp> Handle(GetPqlHelpQuery request, CancellationToken cancellationToken)
     {
@@ -13,8 +13,9 @@ internal sealed class GetPqlHelpHandler(PqlFactReader facts) : IRequestHandler<G
         var player = request.UserId is { } userId
             ? await facts.GetPlayer(mixes, userId, WhatItMayAskAboutThePlayer(request), cancellationToken)
             : PqlPlayer.Nobody;
+        var typed = await names.Find(request.PlainSearch, mixes, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return new PqlHelper(new PqlContext(mixes, player, request, cancellationToken), request).Answer();
+        return new PqlHelper(new PqlContext(mixes, player, request, cancellationToken, typed.Charts), request).Answer();
     }
 
     private static IReadOnlyCollection<PqlField> WhatItMayAskAboutThePlayer(GetPqlHelpQuery request)
