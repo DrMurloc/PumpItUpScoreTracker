@@ -3,6 +3,12 @@ namespace ScoreTracker.Operations.Contracts;
 public sealed record TelemetryRecord(IReadOnlyList<SiteHourRecord> Hours, IReadOnlyList<ServerHourRecord> Servers, IReadOnlyList<DateTimeOffset> OutOfMemory,
     IReadOnlyList<PageSpeedRecord> SlowestPages, IReadOnlyList<ApiCallRecord> Api, IReadOnlyList<ToolCallsRecord> Tools)
 {
+    public IReadOnlyDictionary<DateTimeOffset, int> Asked { get; init; } = new Dictionary<DateTimeOffset, int>();
+
+    public IReadOnlyList<LoggedErrorRecord> Errors { get; init; } = [];
+
+    public IReadOnlyList<RefusedRequestsRecord> Refused { get; init; } = [];
+
     public IReadOnlyList<SiteHourRecord> LastHours(DateTimeOffset now, int count)
     {
         var known = Hours.ToDictionary(each => each.Hour);

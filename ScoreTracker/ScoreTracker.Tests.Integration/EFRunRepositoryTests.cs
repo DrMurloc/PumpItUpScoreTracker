@@ -122,7 +122,7 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         var running = await Save(Run(Tiers, Noon.AddHours(1), null));
         var other = await Save(Run("count-scores", Noon.AddDays(-5), 1, RunOutcome.Crashed));
 
-        Assert.Equal(new[] { last.Id, running.Id, other.Id }.Order(), (await _runs.GetLast(CancellationToken.None)).Select(each => each.Run.Id).Order());
+        Assert.Equal(new[] { last.Id, running.Id, other.Id }.Order(), (await _runs.GetLast(null, CancellationToken.None)).Select(each => each.Run.Id).Order());
         Assert.Equal([running.Id, last.Id], (await Of(Tiers, 2)).Select(run => run.Id));
     }
 
@@ -151,12 +151,28 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         var counted = await Save(Run("count-scores", Noon));
         var never = await Save(Run("roll-season", Noon));
 
-        var last = (await _runs.GetLast(CancellationToken.None)).ToDictionary(each => each.Run.Id);
+        var last = (await _runs.GetLast(null, CancellationToken.None)).ToDictionary(each => each.Run.Id);
 
         Assert.Equal(3, last.Count);
         Assert.Equal((2, crashed.EndedAt), (last[crashed.Id].BrokeInARow, last[crashed.Id].LastBrokeAt));
         Assert.Equal((0, Noon.AddDays(-4).AddMinutes(1)), (last[counted.Id].BrokeInARow, last[counted.Id].LastBrokeAt));
         Assert.Equal((0, null), (last[never.Id].BrokeInARow, last[never.Id].LastBrokeAt));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-001")]
+    public async Task TheCrashesOfATimeComeWithTheLastRunsAndSayHowManyOfThemAreStillBroken()
+    {
+        await Save(Run(Tiers, Noon.AddDays(-31), 1, RunOutcome.Crashed));
+        var mended = await Save(Run(Tiers, Noon.AddDays(-9), 1, RunOutcome.Crashed));
+        await Save(Run(Tiers, Noon.AddDays(-8)));
+        var cut = await Save(Run(Tiers, Noon.AddDays(-2), 1, RunOutcome.CutShort));
+        var last = await Save(Run(Tiers, Noon.AddDays(-1), 1, RunOutcome.Crashed));
+
+        var runs = await _runs.GetLast(Noon.AddDays(-30), CancellationToken.None);
+
+        Assert.Equal([last.Id, cut.Id, mended.Id], runs.OrderByDescending(each => each.Run.EndedAt).Select(each => each.Run.Id));
+        Assert.All(runs, each => Assert.Equal(2, each.BrokeInARow));
     }
 
     [Fact]
@@ -168,13 +184,13 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         var crashed = await Save(Run("count-scores", Noon.AddHours(-2), 1, RunOutcome.Crashed) with { Kind = RunKind.Press });
         var scheduled = new[] { await Save(Run(Tiers, Noon)), await Save(Run("count-scores", Noon)) };
 
-        Assert.Equal(scheduled.Select(run => run.Id).Append(pressed.Id).Order(), (await _runs.GetLast(CancellationToken.None)).Select(each => each.Run.Id).Order());
+        Assert.Equal(scheduled.Select(run => run.Id).Append(pressed.Id).Order(), (await _runs.GetLast(null, CancellationToken.None)).Select(each => each.Run.Id).Order());
 
         await _runs.Hide(pressed.Id, Noon.AddHours(1), CancellationToken.None);
         await _runs.Hide(crashed.Id, Noon.AddHours(1), CancellationToken.None);
         await _runs.Hide(scheduled[0].Id, Noon.AddHours(1), CancellationToken.None);
 
-        var last = await _runs.GetLast(CancellationToken.None);
+        var last = await _runs.GetLast(null, CancellationToken.None);
         Assert.Equal(scheduled.Select(run => run.Id).Order(), last.Select(each => each.Run.Id).Order());
         Assert.Equal([true, false], scheduled.Select(run => last.Single(each => each.Run.Id == run.Id).IsHidden));
     }

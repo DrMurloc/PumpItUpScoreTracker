@@ -12,7 +12,7 @@ internal interface IRunRepository
 
     Task DeleteBefore(DateTimeOffset moment, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<LastRunRecord>> GetLast(CancellationToken cancellationToken);
+    Task<IReadOnlyList<LastRunRecord>> GetLast(DateTimeOffset? crashesSince, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<RunRecord>> GetRuns(string name, int count, CancellationToken cancellationToken);
 

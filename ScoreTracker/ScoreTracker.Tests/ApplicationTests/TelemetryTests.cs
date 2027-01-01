@@ -122,7 +122,7 @@ public sealed class TelemetryTests
     public async Task ItSignsInForTheAddressItAsksAndAsksEverythingInOneGo()
     {
         var (azure, everything) = (new FakeAzure(), new TaskCompletionSource());
-        azure.Before = () => azure.Asked.Count == 8 ? everything.TrySetResult() : false;
+        azure.Before = () => azure.Asked.Count == 13 ? everything.TrySetResult() : false;
         azure.Until = everything.Task;
 
         await Assert.ThrowsAsync<NoAnswerException>(() => azure.Client().Read(CancellationToken.None)).WaitAsync(TimeSpan.FromSeconds(30));

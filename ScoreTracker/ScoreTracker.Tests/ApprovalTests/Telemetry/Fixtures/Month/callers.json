@@ -1,0 +1,4 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "k", "type": "string"}, {"name": "caller", "type": "string"}, {"name": "kept", "type": "long"}],"rows":[
+["POST Example/Record", "personal", 173],
+["GET Example/Board", "anonymous", 15]
+]}]}

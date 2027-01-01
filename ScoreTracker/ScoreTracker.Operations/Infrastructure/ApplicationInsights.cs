@@ -11,13 +11,20 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
 {
     private const int CallsShown = 9;
     private const int PagesShown = 6;
+    private const int EnoughCalls = 20;
     private const double Gigabyte = 1e9;
     private const string Processor = "% Processor Time Normalized";
     private const string Memory = "Private Bytes";
+    private const string TheBus = "MassTransit";
 
     private static readonly IReadOnlyDictionary<string, RemoteServer> Hosts = new Dictionary<string, RemoteServer>
     {
         ["piugame.com"] = RemoteServer.PiuGame, ["phoenix.piugame.com"] = RemoteServer.PiuGamePhoenix, ["am-pass.net"] = RemoteServer.AmPass, ["discord.com"] = RemoteServer.Discord
+    };
+
+    private static readonly IReadOnlyDictionary<string, IssueCause> Refusals = new Dictionary<string, IssueCause>
+    {
+        ["oldfile"] = IssueCause.OldFile, ["steps"] = IssueCause.MissingSteps, ["doors"] = IssueCause.WrongDoor, ["mixset"] = IssueCause.BareMixLink
     };
 
     public async Task<TelemetryRecord> Read(CancellationToken cancellationToken)
@@ -27,7 +34,7 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         using var client = clients.CreateClient(nameof(ApplicationInsights));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
 
-        var pages = Ask(Question.Pages, row => (row.Time, Slowest: row.Milliseconds("p95"), FailedShare: row.Number("failed") / row.Count("rows_")));
+        var pages = Ask(Question.Pages, row => (row.Time, Slowest: row.Milliseconds("p95"), FailedShare: row.Number("failed") / row.Count("rows_"), Asked: row.Count("rows_")));
         var timeouts = Ask(Question.Timeouts, row => (row.Time, Count: row.Count("rows_")));
         var machine = Ask(Question.Machine, row => (row.Time, Name: row.Text("name"), Most: row.Number("m")));
         var memory = Ask(Question.OutOfMemory, row => (row.Time, Problem: row.Text("problemId")));
@@ -35,7 +42,12 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         var slowest = Ask(Question.SlowestPages, row => new PageSpeedRecord(row.Text("page").Replace("GET ", ""), row.Milliseconds("p50"), row.Milliseconds("p95")));
         var api = Ask(Question.Api, row => (Call: row.Text("name").Split(" [")[0], Calls: row.Count("rows_"), Failed: row.Count("bad"), Usual: row.Milliseconds("p50"), Slowest: row.Milliseconds("p95")));
         var tools = Ask(Question.Tools, row => (Tool: row.Text("tool"), Calls: row.Count("rows_"), Failed: row.Count("bad"), Slowest: row.Milliseconds("p95")));
-        await Task.WhenAll(pages, timeouts, machine, memory, servers, slowest, api, tools);
+        var errors = Ask(Question.Errors, row => (Problem: row.Text("problemId"), Kind: row.Text("type"), Text: row.Text("msg"), Category: row.Text("cat")));
+        var errorHours = Ask(Question.ErrorHours, row => (Of: row.Text("problemId"), row.Time, Count: row.Count("kept")));
+        var refused = Ask(Question.RefusedHours, row => (Of: row.Text("k"), row.Time, Count: row.Count("kept")));
+        var countries = Ask(Question.RefusedFrom, row => (Of: row.Text("k"), Country: row.Text("country"), Count: row.Count("kept")));
+        var callers = Ask(Question.RefusedCallers, row => (Of: row.Text("k"), Caller: row.Text("caller"), Count: row.Count("kept")));
+        await Task.WhenAll(pages, timeouts, machine, memory, servers, slowest, api, tools, errors, errorHours, refused, countries, callers);
 
         var calls = await api;
         return new TelemetryRecord(HoursOf(await pages, await timeouts, await machine),
@@ -45,7 +57,11 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
             calls.Where(call => call.Failed < call.Calls).OrderByDescending(call => call.Calls).Take(CallsShown)
                 .Select(call => new ApiCallRecord(call.Call, (double)call.Calls / calls.Sum(each => each.Calls), (double)call.Failed / call.Calls, call.Usual, call.Slowest)).ToArray(),
             (await tools).Where(row => Guid.TryParse(row.Tool, out _)).GroupBy(row => Guid.Parse(row.Tool))
-                .Select(tool => new ToolCallsRecord(tool.Key, (double)tool.Sum(row => row.Failed) / tool.Sum(row => row.Calls), tool.Max(row => row.Slowest))).ToArray());
+                .Select(tool => new ToolCallsRecord(tool.Key, (double)tool.Sum(row => row.Failed) / tool.Sum(row => row.Calls), tool.Max(row => row.Slowest))).ToArray())
+        {
+            Asked = (await pages).ToDictionary(row => row.Time, row => row.Asked), Errors = ErrorsOf(await errors, await errorHours),
+            Refused = RefusalsOf(calls.GroupBy(call => call.Call).Where(call => call.Sum(each => each.Calls) >= EnoughCalls && call.All(each => each.Failed == each.Calls)).Select(call => call.Key).ToHashSet(), await refused, await countries, await callers)
+        };
 
         async Task<IReadOnlyList<T>> Ask<T>(Question question, Func<AnswerRow, T> read)
         {
@@ -66,7 +82,22 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         }
     }
 
-    private static IReadOnlyList<SiteHourRecord> HoursOf(IReadOnlyList<(DateTimeOffset Time, TimeSpan Slowest, double FailedShare)> pages, IReadOnlyList<(DateTimeOffset Time, int Count)> timeouts,
+    private static IReadOnlyList<LoggedErrorRecord> ErrorsOf(IReadOnlyList<(string Problem, string Kind, string Text, string Category)> errors, IReadOnlyList<(string Of, DateTimeOffset Time, int Count)> hours)
+    {
+        var seen = hours.ToLookup(hour => hour.Of, hour => new HourCountRecord(hour.Time, hour.Count));
+        return errors.Where(error => !error.Category.StartsWith(TheBus, StringComparison.Ordinal) && seen.Contains(error.Problem))
+            .Select(error => new LoggedErrorRecord(error.Kind, error.Problem.Split('\n')[0].Split(" at ", 2) is [_, var place] ? place : "", error.Text, seen[error.Problem].ToArray())).ToArray();
+    }
+
+    private static IReadOnlyList<RefusedRequestsRecord> RefusalsOf(IReadOnlySet<string> calls, IReadOnlyList<(string Of, DateTimeOffset Time, int Count)> hours,
+        IReadOnlyList<(string Of, string Country, int Count)> countries, IReadOnlyList<(string Of, string Caller, int Count)> callers)
+    {
+        return hours.Where(hour => Refusals.ContainsKey(hour.Of) || calls.Contains(hour.Of)).GroupBy(hour => hour.Of).Select(what => new RefusedRequestsRecord(
+            Refusals.TryGetValue(what.Key, out var cause) ? cause : IssueCause.RefusedCall, calls.Contains(what.Key) ? what.Key : null, what.Select(hour => new HourCountRecord(hour.Time, hour.Count)).ToArray(),
+            countries.Where(row => row.Of == what.Key).ToDictionary(row => row.Country, row => row.Count), callers.Where(row => row.Of == what.Key).OrderByDescending(row => row.Count).Select(row => row.Caller).ToArray())).ToArray();
+    }
+
+    private static IReadOnlyList<SiteHourRecord> HoursOf(IReadOnlyList<(DateTimeOffset Time, TimeSpan Slowest, double FailedShare, int Asked)> pages, IReadOnlyList<(DateTimeOffset Time, int Count)> timeouts,
         IReadOnlyList<(DateTimeOffset Time, string Name, double Most)> machine)
     {
         var (speed, late) = (pages.ToDictionary(row => row.Time), timeouts.ToDictionary(row => row.Time, row => row.Count));
