@@ -158,7 +158,7 @@
     private void Tell()
     {
         StateHasChanged();
-        if (!_isOpen || _told == _filter) return;
+        if (_told == _filter) return;
         _told = _filter;
         _ = TellThePageAsync(_filter);
     }

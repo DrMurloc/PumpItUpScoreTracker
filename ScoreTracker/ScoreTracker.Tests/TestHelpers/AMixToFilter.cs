@@ -162,6 +162,10 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IRequest<PqlHelp> question, CancellationToken _) =>
                 Help("", isSignedIn: ((GetPqlHelpQuery)question).UserId != null, how: _ => (GetPqlHelpQuery)question));
+        mediator.Setup(m => m.Send(It.Is<GetFilterOptionsQuery>(q => onlyTo == null || q.UserId == onlyTo),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<FilterAsOptions> question, CancellationToken _) =>
+                Options("", how: _ => (GetFilterOptionsQuery)question));
     }
 
     public FoundCharts Answer(FindChartsQuery question)
