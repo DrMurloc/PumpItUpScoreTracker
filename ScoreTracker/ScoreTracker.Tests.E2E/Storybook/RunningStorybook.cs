@@ -7,7 +7,6 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 internal sealed class RunningStorybook
 {
     private const int OutlastsABusyMachine = 30_000;
-    private static readonly string[] PaintsNothing = ["--force-gpu-mem-available-mb=1", "--log-level=3"];
 
     private static readonly Lazy<Task<RunningStorybook>> TheOne = new(StartAsync);
 
@@ -38,7 +37,7 @@ internal sealed class RunningStorybook
         var button = new ChromesBackButton();
         var chrome = await _playwright.Chromium.LaunchPersistentContextAsync("", new BrowserTypeLaunchPersistentContextOptions
         {
-            Channel = "chromium", Args = [.. PaintsNothing, .. button.Arguments], Proxy = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" },
+            Channel = "chromium", Args = button.Arguments, Proxy = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" },
             BaseURL = options.BaseURL, IgnoreHTTPSErrors = options.IgnoreHTTPSErrors, ViewportSize = options.ViewportSize, IsMobile = options.IsMobile, HasTouch = options.HasTouch
         });
         chrome.Close += (_, _) => button.Dispose();
@@ -66,6 +65,6 @@ internal sealed class RunningStorybook
         var outside = new Proxy { Server = _internet.Address, Bypass = "127.0.0.1" };
         return engine == Engine.Safari
             ? _playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = HasTooFewLinesForTheInternet(engine) ? null : outside })
-            : _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside, Args = PaintsNothing, Channel = wholeChrome ? "chromium" : null });
+            : _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Proxy = outside, Channel = wholeChrome ? "chromium" : null });
     }
 }
