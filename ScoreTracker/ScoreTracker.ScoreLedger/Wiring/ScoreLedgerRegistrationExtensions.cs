@@ -14,7 +14,6 @@ public static class ScoreLedgerRegistrationExtensions
     {
         services.AddTransient<IPhoenixRecordRepository, EFPhoenixRecordsRepository>();
         services.AddTransient<IScoreJournalRepository, EFScoreJournalRepository>();
-        services.AddTransient<IMaxComboRepository, EFMaxComboRepository>();
         services.AddTransient<IScoreSessionRepository, EFScoreSessionRepository>();
         services.AddTransient<IXXChartAttemptRepository, EFXXChartAttemptRepository>();
         services.AddTransient<IScoreReader, EFPhoenixRecordsRepository>();
@@ -39,8 +38,6 @@ public static class ScoreLedgerRegistrationExtensions
     {
         configurator.AddConsumer<UpdatePhoenixRecordHandler>();
         configurator.AddConsumer<AccountPurgeConsumer>(purge => purge.ConcurrentMessageLimit = 1);
-        configurator.AddConsumer<BackfillMaxCombosConsumer>(backfill => backfill.ConcurrentMessageLimit = 1);
-        configurator.AddConsumer<BackfillStageBreakCausesConsumer>();
         configurator.AddConsumer<CountScoresConsumer>(count => count.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<MeasureCalculatorScoresConsumer>(measure => measure.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<SessionRecoverySaga>();

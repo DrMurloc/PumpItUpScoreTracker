@@ -6,7 +6,6 @@ using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Events;
 using ScoreTracker.OfficialMirror.Domain;
-using System.Text.RegularExpressions;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -30,7 +29,6 @@ namespace ScoreTracker.OfficialMirror.Application
     internal sealed class OfficialLeaderboardSaga :
         IRequestHandler<ImportOfficialPlayerScoresCommand, OfficialImportResult>,
         IRequestHandler<ExecuteImportCommand, int>,
-        IRequestHandler<UpdateSongImagesCommand>,
         IRequestHandler<GetGameCardsQuery, IEnumerable<GameCardRecord>>,
         IRequestHandler<GetOfficialUcsEntryQuery, PiuGameUcsEntry?>,
         IRequestHandler<GetOfficialAccountDataQuery, PiuGameAccountDataImport>,
@@ -41,7 +39,6 @@ namespace ScoreTracker.OfficialMirror.Application
         private readonly ICurrentUserAccessor _currentUser;
         private readonly IMediator _mediator;
         private readonly IBus _bus;
-        private readonly IFileUploadClient _files;
         private readonly IChartRepository _charts;
         private readonly ISessionDeliveryClient _sessionDelivery;
         private readonly ILogger _logger;
@@ -54,7 +51,7 @@ namespace ScoreTracker.OfficialMirror.Application
             IMediator mediator,
             ISessionDeliveryClient sessionDelivery,
             ILogger<OfficialLeaderboardSaga> logger,
-            IBus bus, IFileUploadClient files, IChartRepository charts,
+            IBus bus, IChartRepository charts,
             IDateTimeOffsetAccessor dateTime, IImportConcurrencyGuard guard)
         {
             _guard = guard;
@@ -65,7 +62,6 @@ namespace ScoreTracker.OfficialMirror.Application
             _mediator = mediator;
             _logger = logger;
             _bus = bus;
-            _files = files;
             _charts = charts;
             _dateTime = dateTime;
         }
@@ -324,30 +320,6 @@ namespace ScoreTracker.OfficialMirror.Application
                 if (owner == null)
                     await _mediator.Send(new CreateExternalLoginCommand(userId, alias, "PiuGame"),
                         cancellationToken);
-            }
-        }
-
-        private static readonly Regex NonAlphanumeric = new("[^a-zA-Z0-9]", RegexOptions.Compiled);
-
-        public async Task Handle(UpdateSongImagesCommand request, CancellationToken cancellationToken)
-        {
-            var (entries, _) =
-                await _officialSite.GetOfficialChartLeaderboardEntries(MixEnum.Phoenix, cancellationToken);
-            foreach (var songGroup in entries.GroupBy(e => e.Chart.Song.Name))
-            {
-                var song = songGroup.First().Chart.Song;
-                var songHasImageAlready = !song.ImagePath.ToString()
-                    .EndsWith("placeholder.png", StringComparison.OrdinalIgnoreCase);
-                if (!request.IncludeSongsAlreadyWithImages &&
-                    songHasImageAlready) continue;
-
-                var piuGamePath = songGroup.First().SongImage;
-                var newImage = songHasImageAlready
-                    ? song.ImagePath.PathAndQuery
-                    : "/songs/" + NonAlphanumeric.Replace(song.Name, "") + "." +
-                      piuGamePath.GetLeftPart(UriPartial.Path).Split(".")[^1];
-                var newPath = await _files.CopyFromSource(piuGamePath, newImage, cancellationToken);
-                await _charts.UpdateSongImage(song.Name, newPath, cancellationToken);
             }
         }
 

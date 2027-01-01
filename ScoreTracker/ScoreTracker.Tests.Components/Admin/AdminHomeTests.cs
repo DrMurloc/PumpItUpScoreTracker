@@ -60,6 +60,7 @@ public sealed class AdminHomeTests : AdminTestBase
     [Trait("Verifies", "ADMIN-001")]
     public void AJobThatHasFinishedSinceIsNoTroubleAnyMore()
     {
+        (Names, Comments) = (1, 1);
         GivenRun(Run("process-pass-tier-list", Now.AddHours(-5)), lastBrokeAt: new DateTimeOffset(2026, 12, 12, 9, 33, 51, TimeSpan.Zero));
 
         var page = Open();
@@ -72,9 +73,6 @@ public sealed class AdminHomeTests : AdminTestBase
     [Trait("Verifies", "ADMIN-001")]
     public void WithNothingAtAllItSaysThatNothingWaits()
     {
-        GivenRun(Run("Backfill max combos", Now.AddDays(-1), kind: RunKind.Press), isHidden: true);
-        GivenRun(Run("Backfill stage break causes", Now.AddDays(-1), kind: RunKind.Press), isHidden: true);
-
         Assert.Equal(("Everything is fine", "Nothing waits for you."), (Heading(Open()), Note(Open())));
     }
 
@@ -129,23 +127,14 @@ public sealed class AdminHomeTests : AdminTestBase
     {
         GivenRun(Run("process-account-purges", Now.AddHours(-3), RunOutcome.Crashed, error: ATimeout), 3);
         GivenRun(Run("collect-translation-batches", Now.AddHours(-1), RunOutcome.Crashed, error: ATimeout));
-        GivenRun(Run("Backfill max combos", Now.AddMinutes(-3), RunOutcome.Crashed, RunKind.Press, ATimeout), 2);
-        (Comments, Translations) = (1, Translations with { Failed = 2 });
+        GivenRun(Run("Clear Cache", Now.AddMinutes(-3), RunOutcome.Crashed, RunKind.Press, ATimeout), 2);
+        (Names, Comments, Translations) = (1, 1, Translations with { Failed = 2 });
 
         var page = Open();
 
         Assert.Equal(["Fetch translations crashed 9:00 AM", "Account deletions crashed 3 times, 7:00 AM", "1 reported comment"], NewsOf(page, "Players"));
-        Assert.Equal(["Your press Backfill max combos crashed twice, 9:57 AM", "2 one-time presses left"], NewsOf(page, "Imports"));
+        Assert.Equal(["Your press Clear the chart cache crashed twice, 9:57 AM", "1 name without a chart"], NewsOf(page, "Charts"));
         Assert.Empty(NewsOf(page, "Discord"));
-    }
-
-    [Fact]
-    [Trait("Verifies", "ADMIN-004")]
-    public void TheLastPressThatIsOwedHasItsName()
-    {
-        GivenRun(Run("Backfill max combos", Now.AddDays(-1), kind: RunKind.Press), isHidden: true);
-
-        Assert.Equal(["Press owed: backfill stage break causes"], NewsOf(Open(), "Imports"));
     }
 
     [Theory]
@@ -159,7 +148,7 @@ public sealed class AdminHomeTests : AdminTestBase
         var page = Open();
 
         Assert.Equal((boards, charts, tools, players), (string.Join('|', NewsOf(page, "Boards")), string.Join('|', NewsOf(page, "Charts")), string.Join('|', NewsOf(page, "Tools")), string.Join('|', NewsOf(page, "Players"))));
-        Assert.Equal("9 things wait for you, each at its part.", Note(page));
+        Assert.Equal("7 things wait for you, each at its part.", Note(page));
     }
 
     [Fact]

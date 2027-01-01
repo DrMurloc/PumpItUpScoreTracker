@@ -95,7 +95,6 @@ public sealed class MixProfilesTests
         Assert.Equal(phoenixGeneration, mix.HasWeeklyBoard());
         Assert.Equal(phoenixGeneration, mix.HasMarchOfMurlocs());
         Assert.Equal(phoenixGeneration, mix.HasPhoenixCalculators());
-        Assert.Equal(phoenixGeneration, MixProfiles.For(mix).HasLifebarModel);
         Assert.Equal(phoenixGeneration ? mix : null, MixProfiles.For(mix).OfficialSite);
         Assert.Equal(phoenixGeneration ? AwardSet.PhoenixPlates : AwardSet.None, MixProfiles.For(mix).Awards);
         Assert.Equal(Platform.Pad, MixProfiles.For(mix).Platform);
@@ -126,7 +125,6 @@ public sealed class MixProfilesTests
         Assert.Equal(Platform.Keyboard, profile.Platform);
         Assert.Null(profile.OfficialSite);
         Assert.False(mix.HasOfficialSite());
-        Assert.False(profile.HasLifebarModel);
         Assert.True(mix.HasPumbility());
         Assert.True(mix.UsesPhoenix2Pumbility());
         Assert.False(mix.HasOfficialBoards());

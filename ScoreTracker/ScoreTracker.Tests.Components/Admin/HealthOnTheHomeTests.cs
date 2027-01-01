@@ -17,7 +17,7 @@ namespace ScoreTracker.Tests.Components.Admin;
 
 public sealed class HealthOnTheHomeTests : AdminTestBase
 {
-    private static readonly string[] WhatWaits = ["2 one-time presses left"];
+    public HealthOnTheHomeTests() => Names = Comments = 1;
 
     private IRenderedFragment Open(string address = "/Admin") => Open<AdminHome>(address);
 
@@ -39,7 +39,7 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
     {
         Telemetry = Measured((ago, hour) => ago switch { 1 => hour with { Timeouts = 16, Slowest = TimeSpan.FromMilliseconds(691) }, 5 => hour with { Timeouts = 21 - 16 }, _ => hour });
         GivenRun(Run("rollup-season-stats", new DateTimeOffset(2026, 12, 24, 10, 45, 35, TimeSpan.Zero), RunOutcome.Crashed, error: ATimeout));
-        GivenRun(Run("Backfill max combos", new DateTimeOffset(2026, 12, 24, 14, 57, 7, TimeSpan.Zero), RunOutcome.Crashed, RunKind.Press, ATimeout));
+        GivenRun(Run("Clear Cache", new DateTimeOffset(2026, 12, 24, 14, 57, 7, TimeSpan.Zero), RunOutcome.Crashed, RunKind.Press, ATimeout));
         Starts = [new SiteStartRecord(new DateTimeOffset(2026, 12, 24, 14, 47, 56, TimeSpan.Zero), "a", false)];
     }
 
@@ -59,9 +59,9 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
         Assert.Equal("Start nothing long now. Run what crashed again once an hour has gone by without a timeout.", Words(page.Find(".ad-hero .do")));
         Assert.Equal(["Slow Ledger loses over half of what it’s sent See it I know"], Lines(page));
         Assert.Equal("The database takes this with it", Words(page.Find(".takes")));
-        Assert.Equal(["Imports", "Ratings"], Taken(page));
+        Assert.Equal(["Charts", "Ratings"], Taken(page));
         Assert.Equal(["Season ratings crashed 5:45 AM"], NewsOf(page, "Ratings"));
-        Assert.Equal(["Your press Backfill max combos crashed 9:57 AM", .. WhatWaits], NewsOf(page, "Imports"));
+        Assert.Equal(["Your press Clear the chart cache crashed 9:57 AM", "1 name without a chart"], NewsOf(page, "Charts"));
         Assert.Contains("[\"Site\",\"Ratings\",\"broken\"]", page.Find("[data-ties]").GetAttribute("data-ties"));
     }
 
@@ -104,7 +104,7 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
         Assert.Equal(("PIUGAME isn’t answering", "Since 6 AM, 1 in 4 calls to it fails, and slow ones wait 30 s. It’s their site: nothing to fix here."), Says(page));
         Assert.Equal("Players can import again when it’s back. If it’s still down Sunday at 11:30 AM, run the official boards by hand afterwards.", Words(page.Find(".ad-hero .do")));
         Assert.Equal("1 in 4 fails", ServerSays(page, "piugame"));
-        Assert.Equal(["Imports and PIUGAME sign-ins fail", .. WhatWaits], NewsOf(page, "Imports"));
+        Assert.Equal(["Imports and PIUGAME sign-ins fail"], NewsOf(page, "Imports"));
         Assert.Equal(["Reads the boards Sunday at 11:30 AM"], NewsOf(page, "Boards"));
         Assert.Equal(["Only typed scores move a rating"], NewsOf(page, "Ratings"));
         Assert.Equal(["Imports", "Boards", "Ratings", "TierLists", "Events", "Tools", "Discord"], Taken(page));
@@ -228,12 +228,11 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
     {
         var answer = new TaskCompletionSource<TelemetryRecord?>();
         Azure = () => answer.Task;
-        Comments = 1;
 
         var page = Open();
 
         Assert.Equal("true", page.Find("h1").GetAttribute("aria-busy"));
-        Assert.Equal("Nothing has crashed, and 3 things wait for you, each at its part. Azure is being asked for the rest.", Says(page).Note);
+        Assert.Equal("Nothing has crashed, and 2 things wait for you, each at its part. Azure is being asked for the rest.", Says(page).Note);
         Assert.Equal(["1 reported comment"], NewsOf(page, "Players"));
         Assert.Equal(("Asking Azure", "0 restarts in 24 hours"), (ServerSays(page, "piugame"), Assert.Single(Figures(page))));
         Assert.DoesNotContain("fine", page.Find(".ad-hero").TextContent, StringComparison.OrdinalIgnoreCase);

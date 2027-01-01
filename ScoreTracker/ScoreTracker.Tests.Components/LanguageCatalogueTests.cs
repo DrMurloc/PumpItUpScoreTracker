@@ -46,8 +46,8 @@ public sealed class LanguageCatalogueTests
 
         Assert.All(new[]
         {
-            "Add to ToDo", "Add to ToDo List", "Added to ToDo List!", "On ToDo List", "Remove from ToDo",
-            "Remove from ToDo List", "Removed from ToDo List!", "Charts from your To Do list.", "Unpassed ToDos"
+            "Add to ToDo List", "Added to ToDo List!", "On ToDo List", "Remove from ToDo List",
+            "Removed from ToDo List!", "Charts from your To Do list.", "Unpassed ToDos"
         }, key => Assert.Contains(title, texts.Get(culture, key), StringComparison.OrdinalIgnoreCase));
     }
 }

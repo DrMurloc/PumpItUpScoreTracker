@@ -54,13 +54,6 @@ internal sealed class EFToolMakerBanRepository : IToolMakerBanRepository
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task SetNotes(Guid userId, string? notes, CancellationToken cancellationToken = default)
-    {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        await database.Set<ToolMakerBanEntity>().Where(b => b.UserId == userId)
-            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Notes, notes), cancellationToken);
-    }
-
     public async Task<IReadOnlySet<Guid>> BannedAmong(IReadOnlyCollection<Guid> userIds,
         CancellationToken cancellationToken = default)
     {

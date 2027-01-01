@@ -185,7 +185,6 @@ public sealed class VerticalBoundaryTests
 
         Assert.Contains(services, d => d.ServiceType == typeof(UpdatePhoenixRecordHandler));
         Assert.Contains(services, d => d.ServiceType == typeof(SessionRecoverySaga));
-        Assert.Contains(services, d => d.ServiceType == typeof(BackfillMaxCombosConsumer));
     }
 
     [Fact]
