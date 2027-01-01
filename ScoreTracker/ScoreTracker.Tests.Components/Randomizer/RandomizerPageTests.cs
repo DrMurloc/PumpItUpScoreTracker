@@ -106,7 +106,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         Assert.Equal(cards, CardsOn(page));
         Assert.Equal(0, await SavesAsync());
         Assert.Same(own, Kept);
-        Assert.Empty(JSInterop.Invocations["history.replaceState"]);
+        Assert.Empty(this.Calls("history.replaceState"));
     }
 
     [Fact]
@@ -216,12 +216,12 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         SavesFail = true;
         await OpenMenuAsync(page, 0, "Later");
         Assert.Equal(0, await SavesAsync());
-        var failed = await UntilItSaysItDidNotSaveAsync(page);
+        var failed = await UntilItSaysItDidNotSaveAsync();
 
         SavesFail = false;
         await OpenMenuAsync(page, 1, "Later");
         Assert.Equal(1, await SavesAsync());
-        await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
+        await this.PressInAMessage(page, "TryAgain", failed.Act);
 
         Assert.Equal(2, await SavesAsync());
         Assert.Equal(CardsOn(page), Kept!.Cards.Select(card => new[] { 1, 2, 3 }.Select(i => $"Song 20 {i} S20").Single(name => Charts.IdOf(name) == card.ChartId)));
@@ -280,7 +280,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         await DrawAsync(page);
         Assert.Equal(1, await SavesAsync());
         Assert.Equal(own.Slug, Kept!.Slug);
-        Assert.Single(JSInterop.Invocations["dropTheLink"]);
+        Assert.Single(this.Calls("dropTheLink"));
     }
 
     [Fact]
@@ -296,11 +296,11 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         Assert.Equal(1, await SavesAsync());
         var link = $"http://localhost/Randomizer/Live/{Kept!.Slug}";
-        Assert.Equal(link, JSInterop.Invocations["copies"].Single().Arguments[0]);
-        Assert.Equal("Link copied", JSInterop.Messages().Single().Words);
+        Assert.Equal(link, this.Calls("copies").Single().Arguments[0]);
+        Assert.Equal("Link copied", this.Messages().Single().Words);
         Assert.Equal(link, LinkOn(page));
         await CopyTheLinkAsync(page);
-        Assert.Equal((1, 1), (Saves, JSInterop.Invocations["copies"].Count));
+        Assert.Equal((1, 1), (Saves, this.Calls("copies").Length));
     }
 
     [Fact]
@@ -316,7 +316,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
         await CopyTheLinkAsync(second);
 
         Assert.Equal(LinkOn(first), LinkOn(second));
-        Assert.Equal(LinkOn(first), JSInterop.Invocations["copies"].Single().Arguments[0]);
+        Assert.Equal(LinkOn(first), this.Calls("copies").Single().Arguments[0]);
     }
 
     [Fact]
@@ -329,7 +329,7 @@ public sealed class RandomizerPageTests : RandomizerTestBase
 
         await CopyTheLinkAsync(page);
 
-        Assert.Equal("That didn’t work.", JSInterop.Messages().Single().Words);
+        Assert.Equal("That didn’t work.", this.Messages().Single().Words);
         Assert.EndsWith($"/Randomizer/Live/{Kept!.Slug}", LinkOn(page));
     }
 

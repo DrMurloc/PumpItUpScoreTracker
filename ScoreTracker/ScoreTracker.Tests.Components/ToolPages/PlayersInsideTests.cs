@@ -127,7 +127,7 @@ public sealed class PlayersInsideTests : ToolPageTestBase
         await page.Find(".tp-link input").ChangeAsync(new ChangeEventArgs { Value = "on the forum" });
         await page.Find(".tp-link .piu-field").TriggerEventAsync("onfocusout", new FocusEventArgs());
 
-        Assert.Equal("That didn’t work.", Assert.Single(JSInterop.Messages()).Words);
+        Assert.Equal("That didn’t work.", Assert.Single(this.Messages()).Words);
         Assert.Equal(("on the forum", ""), (page.Find(".tp-link input").GetAttribute("value"), Text(page, ".tp-link .said")));
     }
 
@@ -194,13 +194,13 @@ public sealed class PlayersInsideTests : ToolPageTestBase
 
         Assert.Equal(new[] { new SetToolAllToolsShareCommand(Id, false) }, _sent);
         Assert.Equal(("saved", "3 players, and you", "Off"), (Accepting(page), Text(page, ".tp-fact > p"), Text(page, "[data-strand=all] .now")));
-        var said = Assert.Single(JSInterop.Messages());
+        var said = Assert.Single(this.Messages());
         Assert.Equal((says, "Undo"), (said.Words, said.Label));
 
-        await JSInterop.PressInAMessage(page, "PutBack", said.Act);
+        await this.PressInAMessage(page, "PutBack", said.Act);
 
         Assert.Equal(new[] { new SetToolAllToolsShareCommand(Id, false), new SetToolAllToolsShareCommand(Id, true) }, _sent);
-        Assert.Equal(("They’re back", "On"), (JSInterop.Messages()[^1].Words, Text(page, "[data-strand=all] .now")));
+        Assert.Equal(("They’re back", "On"), (this.Messages()[^1].Words, Text(page, "[data-strand=all] .now")));
         Assert.True(page.Find(".piu-setting input").HasAttribute("checked"));
     }
 
@@ -213,7 +213,7 @@ public sealed class PlayersInsideTests : ToolPageTestBase
         await SwitchAsync(page, false);
         await SwitchAsync(page, true);
 
-        Assert.Single(JSInterop.Messages());
+        Assert.Single(this.Messages());
         Assert.Single(JSInterop.Invocations["PIU.untoast"]);
         Assert.Equal("On", Text(page, "[data-strand=all] .now"));
     }
@@ -233,11 +233,11 @@ public sealed class PlayersInsideTests : ToolPageTestBase
 
         await SwitchAsync(page, false);
         await SwitchAsync(page, true);
-        Assert.Empty(JSInterop.Messages());
+        Assert.Empty(this.Messages());
         saves.SetResult();
 
         page.WaitForAssertion(() => Assert.Equal(("saved", "On"), (Accepting(page), Text(page, "[data-strand=all] .now"))));
-        Assert.Empty(JSInterop.Messages());
+        Assert.Empty(this.Messages());
     }
 
     [Fact]
@@ -253,7 +253,7 @@ public sealed class PlayersInsideTests : ToolPageTestBase
         await page.InvokeAsync(() => tool.Instance.Turn($"http://localhost{Here}"));
         await SwitchAsync(page, true);
 
-        Assert.Equal([JSInterop.Messages().Single().Act], JSInterop.Invocations["PIU.untoast"].Select(call => (int)call.Arguments[0]!));
+        Assert.Equal([this.Messages().Single().Act], JSInterop.Invocations["PIU.untoast"].Select(call => (int)call.Arguments[0]!));
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed class PlayersInsideTests : ToolPageTestBase
 
         Assert.Equal(("failed", "On"), (Accepting(page), Text(page, "[data-strand=all] .now")));
         Assert.True(page.Find(".piu-setting input").HasAttribute("checked"));
-        Assert.Empty(JSInterop.Messages());
+        Assert.Empty(this.Messages());
         Assert.DoesNotContain("No server", page.Markup);
     }
 

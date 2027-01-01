@@ -171,11 +171,11 @@ public sealed class PresetsTests : RandomizerTestBase
         await WriteAsync(page, "level between D20-D21 and songt", isDone: false);
 
         await SaveAsync(page, " Finals ");
-        Assert.Equal("Saved as preset: Finals", JSInterop.Messages().Last().Words);
+        Assert.Equal("Saved as preset: Finals", this.Messages().Last().Words);
         Assert.Equal((MixEnum.Phoenix2, "level between D20-D21"), (Presets.Single().Mix, Presets.Single().Plan!.Buckets.Single().Filter));
 
         await SaveAsync(page, "finals");
-        Assert.Equal("The preset finals is this draw now", JSInterop.Messages().Last().Words);
+        Assert.Equal("The preset finals is this draw now", this.Messages().Last().Words);
         Assert.Single(Presets);
     }
 
@@ -202,11 +202,11 @@ public sealed class PresetsTests : RandomizerTestBase
         Mediator.SetupSequence(m => m.Send(It.IsAny<SavePresetCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException()).ReturnsAsync(false);
 
         await SaveAsync(page, "Finals");
-        var failed = JSInterop.Messages().Last();
+        var failed = this.Messages().Last();
         Assert.Equal("That didn’t save.", failed.Words);
-        await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
+        await this.PressInAMessage(page, "TryAgain", failed.Act);
 
-        page.WaitForAssertion(() => Assert.Equal("Saved as preset: Finals", JSInterop.Messages().Last().Words));
+        page.WaitForAssertion(() => Assert.Equal("Saved as preset: Finals", this.Messages().Last().Words));
     }
 
     [Fact]
@@ -218,7 +218,7 @@ public sealed class PresetsTests : RandomizerTestBase
 
         await SaveAsync(page, "Finals");
 
-        Assert.Equal("A player has 100 presets at most.", JSInterop.Messages().Last().Words);
+        Assert.Equal("A player has 100 presets at most.", this.Messages().Last().Words);
     }
 
     private void AddPreset(string name, MixEnum mix, params string[] buckets) => AddPreset(name, mix, DrawPlan.From(buckets.Select((bucket, i) =>

@@ -22,7 +22,7 @@ public sealed class TheDrawTests : RandomizerTestBase
     {
         SignIn();
         var page = await PageOfAsync("3 level between S20-S22 and passed = false");
-        Assert.Single(JSInterop.Invocations["start"]);
+        Assert.Single(this.Calls("start"));
         page.HasWhatItsScriptLooksFor(".rz[data-settles][data-form][data-rz-look='tile'][data-rz-rows='0'] .rz-head", ".rz-deck > .rz-board", ".rz-deck > .rz-go .rz-draw .label .whole", ".rz-draw .label .short",
             ".rz-cards > .rz-line > [data-card] .dots button", ".rz-cards > .rz-line > .rz-more");
 
@@ -352,11 +352,11 @@ public sealed class TheDrawTests : RandomizerTestBase
         var after = CardsOn(page);
         Assert.Equal((before[0], before[2]), (after[0], after[2]));
         Assert.DoesNotContain(after[1], before);
-        var message = JSInterop.Messages().Last();
+        var message = this.Messages().Last();
         Assert.Equal(($"{after[1]} for {before[1][..^4]}", "Undo"), (message.Words, message.Label));
-        await JSInterop.PressInAMessage(page, "PutBack", message.Act);
+        await this.PressInAMessage(page, "PutBack", message.Act);
         Assert.Equal(before, CardsOn(page));
-        Assert.Equal($"{before[1]} is back", JSInterop.Messages().Last().Words);
+        Assert.Equal($"{before[1]} is back", this.Messages().Last().Words);
     }
 
     [Fact]
@@ -398,7 +398,7 @@ public sealed class TheDrawTests : RandomizerTestBase
 
         await OpenMenuAsync(page, 0, "Later");
         Assert.Equal([cards[1], cards[0], cards[2]], CardsOn(page));
-        Assert.Equal($"{cards[0][..^4]} is number 2 now", JSInterop.Messages().Last().Words);
+        Assert.Equal($"{cards[0][..^4]} is number 2 now", this.Messages().Last().Words);
 
         var last = Guid.Parse(page.FindAll(".rz-line > [data-card]")[2].GetAttribute("data-card")!);
         await page.InvokeAsync(() => page.FindComponent<TheDraw>().Instance.Move(last, 0));
@@ -469,9 +469,9 @@ public sealed class TheDrawTests : RandomizerTestBase
 
         Assert.Equal(first, CardsOn(page));
         Assert.Equal("level between S20-S22", FilterOn(page));
-        var message = JSInterop.Messages().Last();
+        var message = this.Messages().Last();
         Assert.Equal(("Back to the last draw, 3 from S20–S22", "Redo"), (message.Words, message.Label));
-        await JSInterop.PressInAMessage(page, "TryAgain", message.Act);
+        await this.PressInAMessage(page, "TryAgain", message.Act);
         page.WaitForAssertion(() => Assert.Equal(second, CardsOn(page)));
     }
 
@@ -492,7 +492,7 @@ public sealed class TheDrawTests : RandomizerTestBase
         Assert.Equal(opened, CardsOn(draw));
         await StrokeAsync(draw, "s20 s21 s22");
         await PressAsync(draw, "Undo");
-        await JSInterop.PressInAMessage(draw, "TryAgain", JSInterop.Messages().Last().Act);
+        await this.PressInAMessage(draw, "TryAgain", this.Messages().Last().Act);
         Assert.Equal("level between S20-S22", FilterOn(draw));
         Assert.Empty(told);
     }
@@ -512,7 +512,7 @@ public sealed class TheDrawTests : RandomizerTestBase
         Assert.Equal(opened, CardsOn(draw));
         Assert.Equal(("level between S15-S18", 2), (told[^1].Plan.Buckets.Single().Filter, told.Count));
 
-        await JSInterop.PressInAMessage(draw, "TryAgain", JSInterop.Messages().Last().Act);
+        await this.PressInAMessage(draw, "TryAgain", this.Messages().Last().Act);
         Assert.Equal((dealt.Cards, 3), (told[^1].Cards, told.Count));
     }
 

@@ -210,7 +210,7 @@ public sealed class KeysInsideTests : ToolPageTestBase
         Assert.All(page.FindAll("*").Where(element => element.Children.Length == 0 && element.OuterHtml.Contains(Whole)), element => Assert.NotNull(element.Closest(".tk-once[data-clarity-mask=true]")));
         Assert.DoesNotContain(Whole, Nav.Uri);
         Assert.DoesNotContain(Whole, string.Concat(JSInterop.Invocations.Concat(Script.Invocations).Concat(WhileAKeyIsNotSaved.Invocations).SelectMany(call => call.Arguments).Select(given => given?.ToString())));
-        Assert.Empty(JSInterop.Messages());
+        Assert.Empty(this.Messages());
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class KeysInsideTests : ToolPageTestBase
 
         await MakeAsync(page);
 
-        Assert.Equal("A tool can have 2 keys live at once.", Assert.Single(JSInterop.Messages()).Words);
+        Assert.Equal("A tool can have 2 keys live at once.", Assert.Single(this.Messages()).Words);
         Assert.Equal(BothPlacesTaken, Text(page, ".tp-none"));
         Assert.Empty(page.FindAll(".tk-once"));
     }
