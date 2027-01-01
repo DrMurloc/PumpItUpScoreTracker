@@ -93,9 +93,9 @@ export function start(home, server) {
     if (chart) return [...copyOf(chart[3]).childNodes, make('span', make('b', says), ` · ${chart[1]}`)];
     return [copyOf(picture), make('span', ...pool === null ? [make('b', says)] : filled(words.reached, make('b', says)))];
   };
-  const named = ([id, name, jacket, sign]) => {
+  const named = ([to, name, jacket, sign]) => {
     const link = copyOf('chart'), picture = link.querySelector('img.piu-jacket');
-    link.href = `/Chart/${id}`;
+    link.href = to;
     link.querySelectorAll(':scope > .piu-bubble').forEach(bubble => bubble.remove());
     link.prepend(...copyOf(sign).childNodes);
     picture.src = jacket;

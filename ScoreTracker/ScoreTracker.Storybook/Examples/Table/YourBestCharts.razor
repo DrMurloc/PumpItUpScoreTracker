@@ -1,4 +1,4 @@
-<Table Label="Your best charts" Columns="Columns" Items="_best" OwnScroll="true" style="--own:21rem" @bind-Sort="_sort" RowHref="@(best => $"/Chart/{best.Chart.Id}")" />
+<Table Label="Your best charts" Columns="Columns" Items="_best" OwnScroll="true" style="--own:21rem" @bind-Sort="_sort" RowHref="@(best => best.Chart.CanonicalPath())" />
 
 @code {
     private static readonly string[] _names =

@@ -5,6 +5,7 @@ using Microsoft.Net.Http.Headers;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Commands;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Search;

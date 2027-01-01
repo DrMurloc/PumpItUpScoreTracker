@@ -1,3 +1,4 @@
+@using ScoreTracker.SharedKernel.Models
 @foreach (var id in Whose.BoardsOfTheMonth.Keys)
 {
     @if (Whose.YoursIn(null, id) is { } yours)

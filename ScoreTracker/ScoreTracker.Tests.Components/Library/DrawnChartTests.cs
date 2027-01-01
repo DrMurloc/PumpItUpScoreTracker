@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Storybook;
 using Xunit;
 
@@ -17,7 +18,7 @@ public sealed class DrawnChartTests : ComponentTestBase
     {
         var card = Draw(p => p.Add(c => c.Number, 3));
 
-        Assert.Equal("/Chart/" + SampleDraw.GoodNight.Id, card.Find("a.piu-tile").GetAttribute("href"));
+        Assert.Equal(SampleDraw.GoodNight.CanonicalPath(), card.Find("a.piu-tile").GetAttribute("href"));
         Assert.Equal("Good Night", card.Find(".called > .song").TextContent);
         Assert.Equal(("Good Night", Heard), (card.Find(".piu-tile").GetAttribute("data-tip"), Aloud(card)));
         Assert.DoesNotContain("3", card.Find("li").TextContent);

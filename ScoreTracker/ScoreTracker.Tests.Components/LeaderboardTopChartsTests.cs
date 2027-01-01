@@ -126,7 +126,7 @@ public sealed class LeaderboardTopChartsTests : ComponentTestBase
                 ("Second", XXLetterGrade.SS, 900_000), ("First", XXLetterGrade.SSS, 990_000)
             }
             .Concat(Enumerable.Range(0, 9).Select(i => ($"Song {i}", XXLetterGrade.A, (XXScore?)(800_000 - i))))
-            .Select(b => new BestXXChartAttempt(Chart(b.Item1, 16, mix: MixEnum.XX), new XXChartAttempt(b.Item2, false, b.Item3, default)))
+            .Select(b => new BestXXChartAttempt(Chart(b.Item1, 16, mix: MixEnum.XX) with { Level = 15 }, new XXChartAttempt(b.Item2, false, b.Item3, default)))
             .ToArray();
         Mediator.Setup(m => m.Send(new GetXXBestChartAttemptsQuery(_player, MixEnum.XX), It.IsAny<CancellationToken>()))
             .ReturnsAsync(bests);
@@ -136,6 +136,7 @@ public sealed class LeaderboardTopChartsTests : ComponentTestBase
         var cards = cut.FindComponents<TierListChartCard>();
         Assert.Equal(new[] { "First", "Second" }.Concat(Enumerable.Range(0, 9).Select(i => $"Song {i}")).Append("Unscored SSS"),
             cards.Select(c => c.Instance.Chart.Song.Name.ToString()));
+        Assert.All(cards, card => Assert.Contains(card.Instance.Chart, _charts));
         Assert.Equal("990,000", cards[0].Find(".pmb-corner-gain").TextContent);
         Assert.Empty(cards[11].FindAll(".pmb-corner-gain"));
         Assert.All(cards, c => Assert.NotNull(c.Find(".tier-chart-card-corner-start img")));

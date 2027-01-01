@@ -1,9 +1,8 @@
 using System.Text;
 using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
-namespace ScoreTracker.Web.Services;
+namespace ScoreTracker.SharedKernel.Models;
 
 public static class ChartSlugs
 {
@@ -46,9 +45,14 @@ public static class ChartSlugs
         return $"/Charts/{MixSlug(chart.Mix)}/{SlugifySong(chart.Song.Name)}";
     }
 
-    public static string CanonicalPath(this Chart chart)
+    public static string PathOnItsMix(this Chart chart)
     {
         return $"{chart.SongPath()}/{DifficultySlug(chart)}";
+    }
+
+    public static string CanonicalPath(this Chart chart)
+    {
+        return chart.AtHome().PathOnItsMix();
     }
 
     private static string Slugify(string value)

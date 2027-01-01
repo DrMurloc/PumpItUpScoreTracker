@@ -21,7 +21,7 @@
     <ChildContent>
         @foreach (var mix in MixChoices.Primary)
         {
-            <a class="sh-choice" href="@MixChoices.AddressOf(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">
+            <a class="sh-choice" href="@MixChoices.ToStayOnThePage(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">
                 <GameArt Art="ArtKind.Mix" Name="@mix.GetName()" Hidden="true" />@mix.GetName()
             </a>
         }
@@ -34,7 +34,7 @@
                     <summary class="sh-choice"><Icon Name="IconName.Next" />@L[label]</summary>
                     @foreach (var mix in mixes)
                     {
-                        <a class="sh-choice" href="@MixChoices.AddressOf(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">@mix.GetName()</a>
+                        <a class="sh-choice" href="@MixChoices.ToStayOnThePage(mix, Shell.ReturnUrl)" aria-current="@(mix == Shell.CurrentMix ? "true" : null)">@mix.GetName()</a>
                     }
                 </details>
             }

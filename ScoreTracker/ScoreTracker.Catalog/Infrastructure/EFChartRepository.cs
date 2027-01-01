@@ -516,6 +516,7 @@ internal sealed class EFChartRepository : IChartRepository
         {
             entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var firstHome = MixIds.For(ChartHome.DefaultMix);
             var rows = await (from cm in database.ChartMix
                     join c in database.Chart on cm.ChartId equals c.Id
                     join s in database.Song on c.SongId equals s.Id
@@ -525,6 +526,9 @@ internal sealed class EFChartRepository : IChartRepository
                     from om in origins.DefaultIfEmpty()
                     join dv in database.Set<MixVersionEntity>() on om.AddedInVersionId equals dv.Id into debuts
                     from dv in debuts.DefaultIfEmpty()
+                    join hm in database.ChartMix on new { cm.ChartId, MixId = firstHome } equals new { hm.ChartId, hm.MixId } into homes
+                    from hm in homes.DefaultIfEmpty()
+                    let home = hm ?? om
                     join sm in database.Set<SongMixEntity>() on new { cm.MixId, c.SongId } equals new { sm.MixId, sm.SongId } into songMixes
                     from sm in songMixes.DefaultIfEmpty()
                     where cm.MixId == mixId
@@ -552,6 +556,9 @@ internal sealed class EFChartRepository : IChartRepository
                         DebutVersionName = dv == null ? null : dv.Name,
                         DebutVersionDate = dv == null ? null : dv.ReleaseDate,
                         DebutVersionOrder = dv == null ? (int?)null : dv.SortOrder,
+                        HomeMixId = home == null ? (Guid?)null : home.MixId,
+                        HomeLevel = home == null ? (int?)null : home.Level,
+                        HomeSlot = home == null ? null : home.LegacySlot,
                         Channel = sm == null ? null : sm.Channel
                     })
                 .ToListAsync(cancellationToken);
@@ -569,7 +576,10 @@ internal sealed class EFChartRepository : IChartRepository
                     ? null
                     : new VersionStamp(MixIds.ToEnum(r.OriginalMixId), r.DebutVersionName, r.DebutVersionDate,
                         r.DebutVersionOrder!.Value),
-                r.IsGhost));
+                r.IsGhost,
+                r.HomeMixId == null
+                    ? null
+                    : new ChartHome(MixIds.ToEnum(r.HomeMixId.Value), r.HomeLevel!.Value, LegacySlotHelperMethods.ToNullableLegacySlot(r.HomeSlot))));
         });
     }
 }

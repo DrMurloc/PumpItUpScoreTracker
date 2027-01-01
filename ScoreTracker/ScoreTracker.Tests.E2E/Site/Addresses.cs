@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Services;
 

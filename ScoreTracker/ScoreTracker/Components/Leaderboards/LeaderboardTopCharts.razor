@@ -127,12 +127,13 @@ else
 
     private async Task<IReadOnlyList<TopChart>> HighestScores()
     {
+        var charts = await ChartCatalog.GetCharts(Mix);
         return (await Mediator.Send(new GetXXBestChartAttemptsQuery(UserId, Mix)))
             .Where(b => b.BestAttempt != null)
             .OrderByDescending(b => b.BestAttempt!.Score == null ? -1 : (int)b.BestAttempt.Score.Value)
             .ThenByDescending(b => b.BestAttempt!.LetterGrade)
             .Take(Shown)
-            .Select(b => ByItsScore(b.Chart, b.BestAttempt!))
+            .Select(b => ByItsScore(charts.GetValueOrDefault(b.Chart.Id, b.Chart), b.BestAttempt!))
             .ToArray();
     }
 }

@@ -26,7 +26,7 @@
             }
             else
             {
-                <a class="name" href="/Chart/@Item.Chart.Id" translate="no">@Named</a>
+                <a class="name" href="@Item.Chart.CanonicalPath()" translate="no">@Named</a>
             }
             @(Earned ?? Item.List?.Corner)
         </span>

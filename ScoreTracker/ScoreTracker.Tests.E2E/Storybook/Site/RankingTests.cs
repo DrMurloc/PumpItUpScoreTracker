@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using ScoreTracker.Web.Services;

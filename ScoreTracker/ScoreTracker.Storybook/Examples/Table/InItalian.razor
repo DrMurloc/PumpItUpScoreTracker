@@ -1,4 +1,4 @@
-<Table Label="Punteggi in comune con TWISTR" Columns="Columns" Items="_both" @bind-Sort="_sort" RowHref="@(both => $"/Chart/{both.Yours.Chart.Id}")" />
+<Table Label="Punteggi in comune con TWISTR" Columns="Columns" Items="_both" @bind-Sort="_sort" RowHref="@(both => both.Yours.Chart.CanonicalPath())" />
 
 @code {
     private static readonly (SampleScore Yours, SampleScore Theirs)[] _both = [Both("Odin D23", 993_806, "MG"), Both("The End of the World ft. Skizzo S20", 1_000_000, "PG"), Both("Caprice of DJ Otada S21", 987_220, "TG"), Both("Cleaner - SHORT CUT - S22", 984_570, "SG")];

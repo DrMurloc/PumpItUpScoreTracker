@@ -61,14 +61,16 @@ page's live connection is up (see PAGE-003).
 - **THEN** the rows NX Absolute, NX2 / Next Xenesis and NX / New Xenesis appear, in that order
 
 ### Requirement: CURMIX-003 Picking a mix remembers it and reloads the same page
-Picking a mix from the pill MUST make it the mix in view through `GET Mix/Set` and reload the page it was picked on,
-at the same address and with the same query. A signed-in player's pick MUST be saved on their account (see
-ACCOUNT-014), and every visitor's pick, signed in or not, MUST be remembered in the browser for 30 days from that pick.
+Picking a mix from the pill MUST make it the mix in view through `GET Mix/Set` and load the page it was picked on
+again, at the address the page has at that moment: a filter that was set and a page that was turned since it loaded
+MUST still be there. It MUST do the same in a browser that runs no script. A signed-in player's pick MUST be saved on
+their account (see ACCOUNT-014), and every visitor's pick, signed in or not, MUST be remembered in the browser for 30
+days from that pick.
 
 #### Scenario: switching on a filtered chart list
-- **GIVEN** a signed-in player is on `/Charts?LevelMin=20` with Phoenix in view
+- **GIVEN** a signed-in player opened `/Charts` with Phoenix in view, set the level to 20 and up and turned to the second page, so that the address reads `/Charts?LevelMin=20&Page=2`
 - **WHEN** they pick Phoenix 2 from the mix pill
-- **THEN** `/Charts?LevelMin=20` loads again with Phoenix 2 in view
+- **THEN** `/Charts?LevelMin=20&Page=2` loads with Phoenix 2 in view
 - **AND** Phoenix 2 is saved on their account and remembered in this browser
 
 #### Scenario: a chart whose name is not plain ASCII
@@ -77,26 +79,36 @@ ACCOUNT-014), and every visitor's pick, signed in or not, MUST be remembered in 
 - **THEN** they return to that same chart page's address (see CPAGE-001) rather than a page that is not found
 
 ### Requirement: CURMIX-004 What `GET Mix/Set` accepts
-`GET Mix/Set` MUST take the mix in `mix` and the address to return to in `redirectUrl`, MUST read the mix before the
-address, and MUST NOT send a visitor to another site.
+`GET Mix/Set` MUST take the mix in `mix` and an address to go on to in `redirectUrl`, a path on PIU Scores starting
+with a single `/`. It MUST remember the mix as the first table says, then send the visitor on as the second says, and
+MUST NOT send anybody to another site.
 
-| Request | Outcome |
+| `mix` | What's remembered |
 |---|---|
-| `mix` is a mix's name as the pill writes it (`Phoenix2`, `RiseArcade`, `NxAbsolute`) and `redirectUrl` is a path on PIU Scores starting with a single `/` | the mix is remembered (see CURMIX-003) and the visitor is sent back to `redirectUrl` |
-| `mix` is a mix's name in another letter case (`phoenix2`), a word that names no mix, or missing | nothing is remembered and the visitor is sent back to `redirectUrl` with the mix in view unchanged |
-| `redirectUrl` is a full address, another site's or PIU Scores' own, a path starting with `//`, or missing | the visitor is not redirected and the request fails as a server failure does (see PAGE-013); a signed-in player's valid pick is saved on their account all the same |
+| a mix's name as the pill writes it (`Phoenix2`, `RiseArcade`, `NxAbsolute`) | that mix (see CURMIX-003) |
+| a mix's name in another letter case (`phoenix2`), a word that names no mix, or missing | nothing: the mix in view stays as it is |
+
+| What was pressed | Where it leads |
+|---|---|
+| the mix pill, or "Switch to" in the search (see SEARCH-023) | back to the page it was pressed on, at the address that page had at the press; to `redirectUrl` when the browser doesn't say which page that was |
+| any other link, such as "Import my scores" in a recap, or a draw somebody sent (see RAND-028) | to `redirectUrl` |
+| one of these that needs a `redirectUrl`, and it is missing, a full address, or starts with `//` | to `/` |
 
 #### Scenario: a lowercase mix name
 - **GIVEN** a visitor's mix in view is XX
 - **WHEN** they request `GET Mix/Set?mix=phoenix2&redirectUrl=/Charts`
-- **THEN** they are sent back to `/Charts`
+- **THEN** they are sent on to `/Charts`
 - **AND** XX is still the mix in view
+
+#### Scenario: a link that leads on
+- **GIVEN** PlayerOne reads their recap with Rise in view
+- **WHEN** they press "Import my scores", which leads to `/UploadPhoenixScores` on Phoenix 2
+- **THEN** that page opens with Phoenix 2 in view, and not their recap again
 
 #### Scenario: a return address on another site
 - **GIVEN** a visitor is not signed in
 - **WHEN** they request `GET Mix/Set?mix=Phoenix2&redirectUrl=https://example.com/`
-- **THEN** they are not sent to example.com
-- **AND** they see the error page
+- **THEN** they are sent on to `/`, and not to example.com
 
 ### Requirement: CURMIX-005 Which mix a page shows
 Every page load MUST take as the mix in view the first mix the table below finds.

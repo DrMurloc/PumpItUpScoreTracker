@@ -17,7 +17,6 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
     [Trait("Verifies", "TIERS-002")]
     [InlineData("/Chart", "/Charts")]
     [InlineData("/Record", "/Charts")]
-    [InlineData("/StepArtists", "/Charts")]
     [InlineData("/RatingCalculator", "/PumbilityCalculator")]
     [InlineData("/TierLists?Difficulty=20&ChartType=Double", "/TierLists/Double/20")]
     [InlineData("/ChartSkills", "/TierLists/Double/18")]
@@ -34,5 +33,16 @@ public sealed class OldAddressTests(E2EAppFixture fixture)
         using var answer = await visitor.GetAsync(old);
 
         Assert.Equal((HttpStatusCode.MovedPermanently, now), (answer.StatusCode, answer.Headers.Location?.OriginalString));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-003")]
+    public async Task TheStepArtistsPageLeadsToTheChartListForNow()
+    {
+        using var visitor = fixture.NewVisitor();
+
+        using var answer = await visitor.GetAsync("/stepartists?Page=2");
+
+        Assert.Equal((HttpStatusCode.Redirect, "/Charts"), (answer.StatusCode, answer.Headers.Location?.OriginalString));
     }
 }

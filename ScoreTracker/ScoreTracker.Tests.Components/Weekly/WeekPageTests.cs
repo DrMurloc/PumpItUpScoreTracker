@@ -4,6 +4,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.Weekly;
 using ScoreTracker.WeeklyChallenge.Contracts;
@@ -32,7 +33,7 @@ public sealed class WeekPageTests : ComponentTestBase
 
         Assert.Equal("Leaderboards: 19 players", Words(board.QuerySelector(".piu-eyebrow")!));
         Assert.StartsWith("Hi Bi", Words(board.QuerySelector("h2")!));
-        Assert.Equal($"/Chart/{chart.Id}", board.QuerySelector("h2 > a")!.GetAttribute("href"));
+        Assert.Equal(chart.CanonicalPath(), board.QuerySelector("h2 > a")!.GetAttribute("href"));
         Assert.Equal("https://piu.test/art.png", board.QuerySelector(".stage img")!.GetAttribute("src"));
         Assert.Equal(Enumerable.Range(1, 19).Select(place => $"{place}"), board.QuerySelectorAll(".row > .place").Select(Words));
     }
