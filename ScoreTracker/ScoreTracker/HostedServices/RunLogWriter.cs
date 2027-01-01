@@ -4,7 +4,7 @@ using ScoreTracker.Web.Services.UiNotifications;
 
 namespace ScoreTracker.Web.HostedServices;
 
-public sealed class RunLogWriter(IRunLog runs, IUiNotificationHub hub) : BackgroundService
+public sealed class RunLogWriter(IRunLog runs, AdminNews news, IUiNotificationHub hub) : BackgroundService
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -13,6 +13,7 @@ public sealed class RunLogWriter(IRunLog runs, IUiNotificationHub hub) : Backgro
 
     private void Tell(RunRecord run)
     {
+        news.Hear(run);
         _ = hub.PublishAsync(UiTopics.Runs, run);
     }
 }

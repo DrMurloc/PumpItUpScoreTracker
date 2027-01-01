@@ -1,0 +1,10 @@
+<ul class="ad-rows">
+    @foreach (var (name, note, end) in Items)
+    {
+        <li><b>@name</b>@if (note != null) {<small>@note</small>}@if (end != null) {<span>@end</span>}</li>
+    }
+</ul>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<(string Name, string? Note, string? End)> Items { get; set; } = [];
+}

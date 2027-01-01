@@ -1,0 +1,44 @@
+<Panel Title="Every job, a month" Note="@($"Press one for its runs and its errors. A day is one in UTC{(Days.WrittenSince is { } since && since > FirstDay ? $". Runs are written down since {Eastern.Day(since)}" : "")}")">
+    <DayWall Label="Every job, a month" Today="Today" Groups="Groups" Amounts="@([new WallAmounts("Restarts", Restarts) { Top = 4, Now = $"{RestartsOn(Today)} today" }])" />
+</Panel>
+
+@code {
+    private const int AMonth = 30;
+
+    [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public RunDaysRecord Days { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<SiteStartRecord> Starts { get; set; } = [];
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    private DateOnly Today => DateOnly.FromDateTime(Now.UtcDateTime);
+
+    private DateOnly FirstDay => Today.AddDays(1 - AMonth);
+
+    private IEnumerable<DateOnly> Month => Enumerable.Range(0, AMonth).Select(FirstDay.AddDays);
+
+    private IReadOnlyList<AmountBar?> Restarts => Month.Select(day => Days.WrittenSince is not { } since || day < since ? null : new AmountBar(RestartsOn(day)) { Tone = Tone.Info }).ToArray();
+
+    private IReadOnlyList<WallGroup> Groups
+    {
+        get
+        {
+            var broken = Days.Days.ToDictionary(day => (day.Name, day.Day), day => day.Broke > 0);
+            return AdminParts.All.Where(part => part.Jobs.Count > 0).Select(part => new WallGroup(part.Name, part.Jobs.Select(job => Row(part, job, broken)).ToArray())).ToArray();
+        }
+    }
+
+    private WallRow Row(AdminPart part, AdminJob job, IReadOnlyDictionary<(string, DateOnly), bool> broken)
+    {
+        var last = Runs.LastOf(job.Id)?.Run;
+        return new WallRow(job.Name, $"{part.Href}/{job.Id}", Month.Select(day => Days.WrittenSince is not { } since || day < since ? WallDay.Unknown :
+            broken.TryGetValue((job.Id, day), out var broke) ? broke ? WallDay.Broke : WallDay.Ran : WallDay.None).ToArray())
+        {
+            Last = last == null ? null : Eastern.WhenInShort(last.EndedAt!.Value, Now), LastBroke = last?.Broke == true
+        };
+    }
+
+    private int RestartsOn(DateOnly day) => Starts.Count(start => DateOnly.FromDateTime(start.At.UtcDateTime) == day);
+}

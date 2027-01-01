@@ -77,7 +77,7 @@ else
 
     private RenderFragment Clock => @<span class="clock" role="timer" data-since="@Started.ToUnixTimeMilliseconds()"></span>;
 
-    private RenderFragment Length => @<text>@(Took.TotalMinutes < 1 ? L["{0} s", (int)Math.Round(Took.TotalSeconds)] : Took.TotalHours < 2 ? L["{0} min", (int)Math.Round(Took.TotalMinutes)] : L["{0} h {1} min", (int)Took.TotalHours, Took.Minutes])</text>;
+    private RenderFragment Length => @<text>@(Took.TotalMinutes < 1 ? L["{0} s", Math.Max(1, (int)Math.Round(Took.TotalSeconds))] : Took.TotalHours < 2 ? L["{0} min", (int)Math.Round(Took.TotalMinutes)] : L["{0} h {1} min", (int)Took.TotalHours, Took.Minutes])</text>;
 
     private RenderFragment Hides => @<text>@if (State != WorkState.Running && OnHide.HasDelegate) {<IconButton Icon="IconName.Close" Size="Size.Small" Label="@L["Hide this"]" OnClick="OnHide" />}</text>;
 }

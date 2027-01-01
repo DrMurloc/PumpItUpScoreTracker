@@ -119,5 +119,8 @@ public enum IconName
     Merge,
     Sent,
     Try,
-    Visitor
+    Visitor,
+    Tells,
+    TellsNobody,
+    Costs
 }

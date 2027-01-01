@@ -14,7 +14,6 @@
 
 <PageTitle>@L["Seasons"]</PageTitle>
 
-<MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">@L["Seasons"]</MudText>
 
 @if (_seasons == null)
@@ -83,7 +82,6 @@ else
 
 @code {
     private IReadOnlyList<SeasonRecord>? _seasons;
-    private List<BreadcrumbItem> _crumbs = new();
     private bool _working;
     private string? _message;
 
@@ -95,11 +93,6 @@ else
             return;
         }
 
-        _crumbs = new List<BreadcrumbItem>
-        {
-            new(L["Admin"].Value, "/Admin"),
-            new(L["Seasons"].Value, null, true)
-        };
         await Load();
     }
 
@@ -110,7 +103,7 @@ else
 
     private async Task RollNow()
     {
-        await Press("Roll now", new RollSeasonCommand(), L["Rolling the season."].Value);
+        await Press("roll-season", new RollSeasonCommand(), L["Rolling the season."].Value);
     }
 
     private async Task Backfill()

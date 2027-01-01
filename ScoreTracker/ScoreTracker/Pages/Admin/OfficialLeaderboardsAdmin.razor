@@ -24,17 +24,16 @@
 </MudSelect>
 
 <MudStack Row="true" Spacing="2" Class="mb-4 flex-wrap">
-    <MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_importQueued"
-               OnClick="RunImport">
-        @L["Run import now"]
-    </MudButton>
+    @if (_mix == MixEnum.Phoenix2)
+    {
+        <MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_importQueued"
+                   OnClick="RunImport">
+            @L["Run import now"]
+        </MudButton>
+    }
     <MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_rebuildQueued"
                OnClick="RebuildHighlights">
         @L["Rebuild weekly highlights"]
-    </MudButton>
-    <MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_popularityQueued"
-               OnClick="RefreshPopularity">
-        @L["Refresh popularity"]
     </MudButton>
     <MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_supplementQueued"
                OnClick="RollUpSupplemented">
@@ -180,7 +179,6 @@ else
     private MixEnum _mix = MixEnum.Phoenix2;
     private bool _importQueued;
     private bool _rebuildQueued;
-    private bool _popularityQueued;
     private bool _supplementQueued;
     private readonly HashSet<int> _finishQueued = new();
     private IReadOnlyList<ImportRunRecord> _runs = Array.Empty<ImportRunRecord>();
@@ -263,7 +261,7 @@ else
     private async Task SetMix(MixEnum mix)
     {
         _mix = mix;
-        _importQueued = _rebuildQueued = _popularityQueued = _supplementQueued = false;
+        _importQueued = _rebuildQueued = _supplementQueued = false;
         _finishQueued.Clear();
         await Load();
     }
@@ -278,23 +276,15 @@ else
     private async Task RollUpSupplemented()
     {
         _supplementQueued = true;
-        await Press("Roll up supplemented leaderboards", new RollUpSupplementedLeaderboardsCommand(_mix));
+        await Press("finish-supplemented-roll-up", new RollUpSupplementedLeaderboardsCommand(_mix));
         Snackbar.Add(L["Supplemented roll-up queued - re-attaches to the latest snapshot"].Value,
-            Severity.Success);
-    }
-
-    private async Task RefreshPopularity()
-    {
-        _popularityQueued = true;
-        await Press("Refresh popularity", new RefreshPopularityCommand(_mix));
-        Snackbar.Add(L["Popularity refresh queued - re-attaches to the latest snapshot"].Value,
             Severity.Success);
     }
 
     private async Task RunImport()
     {
         _importQueued = true;
-        await Press("Run import now", new StartLeaderboardImportCommand(_mix));
+        await Press("start-phoenix2-leaderboard-import", new StartLeaderboardImportCommand(_mix));
         Snackbar.Add(L["Import queued - watch the runs table"].Value, Severity.Success);
     }
 

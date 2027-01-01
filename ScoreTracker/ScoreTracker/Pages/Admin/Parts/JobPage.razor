@@ -1,0 +1,148 @@
+@page "/Admin/{Part}/{Job}"
+@rendermode RenderModes.Interactive
+@layout AdminLayout
+@inherits AdminPageBase
+
+<PageTitle>@_job.Name | PIU Scores</PageTitle>
+<AdminStyles />
+
+<PageFrame>
+    <div class="ad-room">
+        <AdminHead Title="@_job.Name" Icon="IconName.Timer" Note="@($"{_job.What}.")" Way="@([new Crumb("Admin", "/Admin"), new Crumb(_part.Name, _part.Href)])" />
+        @if (Runs is { } runs)
+        {
+            <section class="piu-panel ad-verdict" data-broke="@(Last?.Broke == true ? "" : null)" data-asks>
+                <Icon Name="@(Last == null ? IconName.NotYet : Last.Broke ? IconName.Wrong : IconName.Good)" Tone="@(Last == null ? Tone.Plain : Last.Broke ? Tone.Danger : Tone.Good)" />
+                <div class="words">
+                    @if (Last == null)
+                    {
+                        <h2>Hasn’t run yet</h2>
+                        <p>Nothing of it is written down.</p>
+                    }
+                    else if (!Last.Broke)
+                    {
+                        <h2>Finished @Eastern.When(Last.EndedAt!.Value, Now)</h2>
+                        <p>After @Length.Of(Last.Longest).</p>
+                    }
+                    else
+                    {
+                        <h2>@(Last.Outcome == RunOutcome.CutShort ? "Cut off by a restart" : "Crashed") @Eastern.When(Last.EndedAt!.Value, Now)</h2>
+                        <p>@_reasons(Last).Words. @_job.WhenItCrashes</p>
+                        <p class="do">@_reasons(Last).WhatToDo</p>
+                    }
+                </div>
+                <div class="act">
+                    <RunNow Job="_job" IsRunning="@(runs.RunningOf(_job.Id) != null)" Size="LibrarySize.Medium" Kind="@(Last?.Broke == true ? Kind.Primary : Kind.Secondary)" OnPress="press => PressAsync(press.Run, press.Message)" />
+                    @if (Last?.Broke == true)
+                    {
+                        <Button Href="@_reasons(Last).SeeHref">@_reasons(Last).SeeWords</Button>
+                    }
+                </div>
+                @if (runs.PressOf(_job.Id) is { } run)
+                {
+                    <div class="wide"><PressLine Run="run" Now="Now" Reason="@(run.Broke ? _reasons(run) : null)" Usually="@_job.Usually(_past)" OnHide="() => HideAsync(run.Id)" /></div>
+                }
+            </section>
+            <div class="ad-two">
+                <div>
+                    @if (Bars.Count > 0)
+                    {
+                        <Panel Title="@(Bars.Count == 1 ? $"The last {Unit}" : $"The last {Bars.Count} {Unit}s")" Note="@(Bars.Count(broke => broke) is > 0 and var broken ? $"{broken} {(_job.Schedule.KeepsOneLineADay ? "with a crash" : "crashed")}, {Bars.Count - broken} {(_job.Schedule.KeepsOneLineADay ? "without" : "finished")}" : "None crashed")">
+                            <RunBars Bars="Bars" IsLarge="true" />
+                            <p class="ad-ends"><span>@FirstBar</span><span>@LastBar</span></p>
+                        </Panel>
+                    }
+                    @if (_crashes.Count > 0)
+                    {
+                        <Panel Title="Why it crashed" Note="By cause, the latest first" Flush="true">
+                            <ul class="ad-list">
+                                @foreach (var group in _crashes.GroupBy(run => _reasons(run).Words))
+                                {
+                                    <li class="ad-row ad-why">
+                                        <div class="words">
+                                            <b>@group.Key</b>
+                                            <p>@Often(group.Count()): @string.Join("; ", group.Take(MostTold).Select(run => $"{Eastern.ShortDay(run.EndedAt!.Value)}, {Eastern.Clock(run.EndedAt.Value)}"))@(group.Count() > MostTold ? $" and {group.Count() - MostTold} more" : "").</p>
+                                        </div>
+                                        @if (group.Select(CrashReason.Stopping).FirstOrDefault(error => error != null) is { } error)
+                                        {
+                                            <div class="wide"><RawError Error="error" /></div>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </Panel>
+                    }
+                </div>
+                <aside>
+                    <Panel Title="When" Flush="true"><Rows Items="When" /></Panel>
+                    <Panel><Neighbors Part="_part" Runs="runs" Now="Now" /></Panel>
+                    <Panel Title="In the job dashboard" Flush="true"><ul class="piu-list"><ListRow Title="@_job.Id" Note="Says only that a run was handed over" Href="/hangfire/recurring" /></ul></Panel>
+                </aside>
+            </div>
+        }
+        else
+        {
+            <Loading Skeleton="SkeletonShape.Block" Label="How it last ended" />
+        }
+    </div>
+</PageFrame>
+
+@code {
+    private const int HowFarBack = 30;
+    private const int MostTold = 5;
+    private static readonly TimeSpan AsLongAsRunsAreKept = TimeSpan.FromDays(90);
+
+    private AdminPart _part = null!;
+    private AdminJob _job = null!;
+    private Func<RunRecord, CrashReason> _reasons = null!;
+    private IReadOnlyList<PastRunRecord> _past = [];
+    private IReadOnlyList<RunDayRecord> _days = [];
+    private IReadOnlyList<RunRecord> _crashes = [];
+
+    [Parameter] public string Part { get; set; } = "";
+
+    [Parameter] public string Job { get; set; } = "";
+
+    private RunRecord? Last => Runs!.LastOf(_job.Id)?.Run;
+
+    private string Unit => _job.Schedule.KeepsOneLineADay ? "day" : "run";
+
+    private IReadOnlyList<bool> Bars => _job.Schedule.KeepsOneLineADay ? _days.Select(day => day.Broke > 0).ToArray() : _past.Select(run => run.Broke).ToArray();
+
+    private string FirstBar => _job.Schedule.KeepsOneLineADay ? Eastern.ShortDay(_days[0].Day) : Eastern.When(_past[0].EndedAt, Now);
+
+    private string LastBar => _job.Schedule.KeepsOneLineADay ? Eastern.ShortDay(_days[^1].Day) : Eastern.When(_past[^1].EndedAt, Now);
+
+    private IReadOnlyList<(string, string?, string?)> When
+    {
+        get
+        {
+            var next = _job.Schedule.NextAfter(Now);
+            return
+            [
+                ("Runs", $"{_job.Schedule.InWords(Now)}{(_job.Schedule.HasItsHour ? $" · {Eastern.Utc(next)}" : "")}", null), ("Last", Last == null ? "Never" : $"{Eastern.When(Last.EndedAt!.Value, Now).AsAStart()} · {Eastern.Utc(Last.EndedAt.Value)}", null),
+                ("Next", $"{Eastern.Soon(next, Now).AsAStart()} · {Eastern.Utc(next)}", null), ("Takes", _job.Usually(_past)?.AsAStart() ?? (Last == null ? "Nobody knows yet" : $"{Length.Of(Last.Longest)} at most"), null),
+                ("Tells", _job.Facts?.Posts is { } posts ? posts.AsAStart() : "Nobody", null)
+            ];
+        }
+    }
+
+    protected override void OnInitialized() => (_part, _job) = (AdminParts.Of(Part)!, AdminParts.Of(Part)!.JobOf(Job)!);
+
+    protected override bool Shows(RunRecord run) => run.Name == _job.Id;
+
+    protected override async Task ReadMoreAsync()
+    {
+        var crashes = Mediator.Send(new GetCrashesQuery(Now - AsLongAsRunsAreKept, _job.Id));
+        if (_job.Schedule.KeepsOneLineADay) _days = (await Mediator.Send(new GetRunDaysQuery(DateOnly.FromDateTime(Now.UtcDateTime).AddDays(1 - HowFarBack), _job.Id))).Days.OrderBy(day => day.Day).ToArray();
+        else _past = await Mediator.Send(new GetRunHistoryQuery([_job.Id], HowFarBack));
+        _crashes = await crashes;
+    }
+
+    protected override async Task WhenReadAsync()
+    {
+        _reasons = await CrashReason.ReadAsync(Mediator, Last is { Broke: true } last ? _crashes.Append(last) : _crashes);
+    }
+
+    private static string Often(int times) => times switch { 1 => "Once", 2 => "Twice", _ => $"{times} times" };
+}

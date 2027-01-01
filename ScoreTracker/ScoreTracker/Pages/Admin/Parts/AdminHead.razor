@@ -1,0 +1,21 @@
+<div class="ad-head">
+    <AdminWay Steps="Way" />
+    <h1><Icon Name="Icon" /><span>@Title</span></h1>
+    @if (IsFine)
+    {
+        <span class="fine"><Icon Name="IconName.Good" Tone="Tone.Good" />Fine</span>
+    }
+    <p>@Note</p>
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] [EditorRequired] public IconName Icon { get; set; }
+
+    [Parameter] [EditorRequired] public string Note { get; set; } = "";
+
+    [Parameter] [EditorRequired] public IReadOnlyList<Crumb> Way { get; set; } = [];
+
+    [Parameter] public bool IsFine { get; set; }
+}

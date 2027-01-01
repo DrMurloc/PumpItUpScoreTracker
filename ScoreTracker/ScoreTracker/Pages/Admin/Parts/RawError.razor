@@ -1,0 +1,7 @@
+<CodeBlock Label="@Error.Step.Split('.')[^1]" Lines="8" Text="@Text" />
+
+@code {
+    [Parameter] [EditorRequired] public RunErrorRecord Error { get; set; } = null!;
+
+    private string Text => $"{Error.At.UtcDateTime:yyyy-MM-dd'T'HH:mm:ss'Z'}  {Error.Step}  after {Error.After.TotalSeconds:0} s\n{Error.Kind}: {Error.Message}\n{Error.Where}".TrimEnd();
+}

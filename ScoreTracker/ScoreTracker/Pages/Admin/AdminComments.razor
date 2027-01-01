@@ -15,7 +15,6 @@
 
 <PageTitle>@L["Reported comments"]</PageTitle>
 
-<MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">@L["Reported comments"]</MudText>
 
 @if (_loading)
@@ -127,7 +126,6 @@ else
     private MixEnum _mix;
     private bool _loading = true;
     private bool _working;
-    private List<BreadcrumbItem> _crumbs = new();
     private bool _dialogOpen;
     private Chart? _dialogChart;
     private Guid? _focusCommentId;
@@ -203,11 +201,6 @@ else
             return;
         }
 
-        _crumbs = new List<BreadcrumbItem>
-        {
-            new(L["Admin"].Value, "/Admin"),
-            new(L["Reported comments"].Value, null, true)
-        };
         await Load();
         _loading = false;
     }

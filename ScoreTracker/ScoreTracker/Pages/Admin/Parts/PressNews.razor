@@ -1,0 +1,30 @@
+@implements IDisposable
+@inject IUiNotificationHub Hub
+@inject NavigationManager NavManager
+@inject Toasts Toasts
+
+@code {
+    private IDisposable? _news;
+
+    protected override void OnInitialized() => _news = Hub.Subscribe<RunRecord>(UiTopics.Runs, run => InvokeAsync(() => Say(run)));
+
+    public void Dispose() => _news?.Dispose();
+
+    private void Say(RunRecord run)
+    {
+        if (run is not { Kind: RunKind.Press, EndedAt: { } end } || AdminParts.WhereItRuns(run.Name) is not { } where || IsOnThePage(where)) return;
+        if (run.Broke) Toasts.Fail($"{where.Broke(run.Outcome)} after {Length.Of(end - run.BeganAt)}");
+        else Toasts.Say($"{where.Name} finished");
+    }
+
+    private bool IsOnThePage(RunsIn where)
+    {
+        return new Uri(NavManager.Uri).AbsolutePath.Trim('/').Split('/') switch
+        {
+            [_] => true,
+            [_, var part] => AdminParts.Of(part) == where.Part,
+            [_, _, var job] => where.Job?.Id.Equals(job, StringComparison.OrdinalIgnoreCase) == true,
+            _ => false
+        };
+    }
+}

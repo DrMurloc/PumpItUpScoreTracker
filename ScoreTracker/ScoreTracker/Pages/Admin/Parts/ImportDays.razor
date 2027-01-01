@@ -1,0 +1,32 @@
+<Panel Title="Imports, by day" Note="A day is one in UTC">
+    <div class="ad-days" role="img" aria-label="@InWords">
+        @foreach (var day in Days)
+        {
+            <span>
+                @foreach (var (count, tone) in PartsOf(day).Where(part => part.Count > 0))
+                {
+                    <i data-tone="@tone" style="@(FormattableString.Invariant($"--h:{(double)count / Highest:0.###}"))"></i>
+                }
+            </span>
+        }
+    </div>
+    <p class="ad-ends"><span>@Eastern.ShortDay(Days[0].Day)</span><span>Today</span></p>
+    <ul class="ad-key">
+        <li><i></i>@Today.Finished finished today</li>
+        <li><i data-tone="caution"></i>@Today.FailedOnPiuGame failed on PIUGAME</li>
+        <li><i data-tone="info"></i>@Today.SignInRefused wrong @(Today.SignInRefused == 1 ? "password" : "passwords")</li>
+        <li><i data-tone="danger"></i>@Today.FailedOnTheSite failed on the site</li>
+    </ul>
+</Panel>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<ImportDayRecord> Days { get; set; } = [];
+
+    private ImportDayRecord Today => Days[^1];
+
+    private int Highest => Math.Max(1, Days.Max(day => day.Finished + day.FailedOnPiuGame + day.SignInRefused + day.FailedOnTheSite));
+
+    private string InWords => $"{Days.Sum(day => day.Finished)} finished in {Days.Count} days, {Days.Sum(day => day.FailedOnPiuGame + day.SignInRefused + day.FailedOnTheSite)} didn’t";
+
+    private static IEnumerable<(int Count, string? Tone)> PartsOf(ImportDayRecord day) => [(day.FailedOnTheSite, "danger"), (day.FailedOnPiuGame, "caution"), (day.SignInRefused, "info"), (day.Finished, null)];
+}

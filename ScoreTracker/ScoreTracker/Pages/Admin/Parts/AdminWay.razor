@@ -1,0 +1,17 @@
+<style>
+    .ad-way { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: var(--type-dense); }
+    .ad-way .piu-link { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.5rem; }
+    @@media (pointer: coarse) { .ad-way .piu-link { min-height: var(--touch); } }
+    .ad-behind { padding-top: 1rem; }
+    .mud-container:has(> .ct-page) > .ad-behind > .ad-way { max-width: 80rem; margin-inline: auto; padding-inline: clamp(var(--space-4), 3.4vw, var(--space-6)); }
+</style>
+<nav class="ad-way" aria-label="Where you are">
+    @foreach (var step in Steps)
+    {
+        <TextLink Href="@step.Href" Quiet="true"><Icon Name="IconName.Back" Size="LibrarySize.Small" />@step.Text</TextLink>
+    }
+</nav>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<Crumb> Steps { get; set; } = [];
+}

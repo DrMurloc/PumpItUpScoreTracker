@@ -1,0 +1,25 @@
+<section class="ad-found" aria-label="Found">
+    <p role="status">@(Finds.All.Count switch { 0 => "Nothing has that in its name or its words", 1 => "1 thing found", _ => $"{Finds.All.Count} things found" })</p>
+    @if (Finds.All.Count > 0)
+    {
+        <ul class="piu-list">
+            @foreach (var find in Finds.Shown)
+            {
+                <ListRow @key="(find.Kind, find.Name, find.Href, find.OldName)" Title="@(find.Kind == FindKind.Gone ? find.OldNameOfAnyMix : find.Name)" Href="@find.Href" Off="@(find.Kind == FindKind.Gone)" Note="@NoteOf(find)">
+                    <Lead><Icon Name="find.Icon" /></Lead>
+                    <End><span class="ad-where">@if (find.Part != null) {<Icon Name="find.Part.Icon" />@find.Part.Name} else {@("Outside")}</span></End>
+                </ListRow>
+            }
+        </ul>
+    }
+    @if (Finds.More > 0)
+    {
+        <p>And @Finds.More more. Another word narrows it down.</p>
+    }
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public Finds Finds { get; set; } = null!;
+
+    private static string NoteOf(Find find) => find is { Kind: FindKind.Button, OldNameOfAnyMix: { } old } && old != find.Name ? $"{find.What} · was “{old}”" : find.What;
+}

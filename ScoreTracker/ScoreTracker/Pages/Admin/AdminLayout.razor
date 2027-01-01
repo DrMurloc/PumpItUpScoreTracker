@@ -1,30 +1,47 @@
+@using ScoreTracker.Components
 @using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Web.Pages.Admin.Parts
 @using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Theming
 @using ScoreTracker.Web.Shared
 @inherits LayoutComponentBase
 @layout MainLayout
 @inject ICurrentUserAccessor CurrentUser
 @inject FeatureGate Features
 @inject NavigationManager NavManager
+@inject ShellContext Shell
 
-@if (_isAdmin)
+@if (_isShown)
 {
-    @Body
+    <PressNews @rendermode="RenderModes.Interactive" />
+    @if (AdminParts.Behind(Path) is { } part)
+    {
+        <div class="ad-behind piu-page" data-mix="@Colors"><AdminWay Steps="@([new Crumb("Admin", "/Admin"), new Crumb(part.Name, part.Href)])" /></div>
+        @Body
+    }
+    else
+    {
+        <div class="ad-page" data-mix="@Colors">@Body</div>
+    }
 }
 
 @code {
     private const string ToolReview = "/Admin/CommunityTools";
 
-    private bool _isAdmin;
+    private bool _isShown;
+
+    private string Path => new Uri(NavManager.Uri).AbsolutePath.TrimEnd('/');
+
+    private string Colors => Palettes.SlugFor(Shell.ThemeMix);
 
     protected override void OnInitialized()
     {
-        _isAdmin = CurrentUser.IsLoggedInAsAdmin;
-        if (_isAdmin) return;
-        if (IsAt(ToolReview) && Features.IsOn(FeatureToggle.CommunityToolsPages)) NavManager.NotFound();
+        var isAdmin = CurrentUser.IsLoggedInAsAdmin;
+        var isAPage = AdminParts.IsAPage(Path);
+        _isShown = isAdmin && isAPage;
+        if (_isShown) return;
+        if (!isAPage || (Path.Equals(ToolReview, StringComparison.OrdinalIgnoreCase) && Features.IsOn(FeatureToggle.CommunityToolsPages))) NavManager.NotFound();
         else NavManager.NavigateTo("/");
     }
-
-    private bool IsAt(string page) => new Uri(NavManager.Uri).AbsolutePath.TrimEnd('/').Equals(page, StringComparison.OrdinalIgnoreCase);
 }

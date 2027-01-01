@@ -92,7 +92,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
 
         await page.Find("[data-testid=seasons-roll]").ClickAsync(new MouseEventArgs());
 
-        VerifyPressed("Roll now", new RollSeasonCommand());
+        VerifyPressed("roll-season", new RollSeasonCommand());
         Assert.NotNull(page.Find("[data-testid=seasons-message]"));
     }
 

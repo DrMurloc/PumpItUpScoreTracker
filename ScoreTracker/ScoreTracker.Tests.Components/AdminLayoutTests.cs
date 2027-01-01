@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Web.Pages.Admin;
+using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.UiNotifications;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -15,6 +17,11 @@ public sealed class AdminLayoutTests : ComponentTestBase
 {
     private static readonly RenderFragment AdminPage =
         builder => builder.AddMarkupContent(0, "<p id=\"admin-page\">admin</p>");
+
+    public AdminLayoutTests()
+    {
+        Services.AddScoped<ShellContext>().AddSingleton<IUiNotificationHub, UiNotificationHub>();
+    }
 
     [Fact]
     public void ANonAdminGetsNothingOfTheAdminPageAndIsSentHome()
@@ -38,6 +45,10 @@ public sealed class AdminLayoutTests : ComponentTestBase
     [InlineData(FeatureState.Live, "/admin/communitytools/?from=1", true)]
     [InlineData(FeatureState.Live, "/Admin/Toggles", false)]
     [InlineData(FeatureState.Live, "/Admin", false)]
+    [InlineData(FeatureState.Live, "/Admin/Ratings", false)]
+    [InlineData(FeatureState.Live, "/Admin/Ratings/rollup-season-stats", false)]
+    [InlineData(FeatureState.Live, "/Admin/Nothing", true)]
+    [InlineData(FeatureState.Live, "/Admin/Ratings/nothing", true)]
     public void OnceTheNewToolReviewIsThereAnybodyElseIsToldThereIsNoSuchPage(FeatureState state, string address, bool isNotFound)
     {
         CurrentUser.SetupGet(c => c.IsLoggedInAsAdmin).Returns(false);
@@ -53,14 +64,28 @@ public sealed class AdminLayoutTests : ComponentTestBase
         Assert.Equal((isNotFound, isNotFound ? new Uri(new Uri(navigation.BaseUri), address).AbsolutePath : "/"), (wasNotFound, new Uri(navigation.Uri).AbsolutePath));
     }
 
-    [Fact]
-    public void AnAdminGetsTheAdminPage()
+    [Theory]
+    [Trait("Verifies", "ADMIN-002")]
+    [Trait("Verifies", "ADMIN-022")]
+    [InlineData("/Admin", true, "")]
+    [InlineData("/Admin/Ratings", true, "")]
+    [InlineData("/admin/tierlists/process-pass-tier-list", true, "")]
+    [InlineData("/Admin/Translations", true, "/Admin /Admin/Players")]
+    [InlineData("/Admin/BulkAddCharts", true, "/Admin /Admin/Charts")]
+    [InlineData("/Admin/Nothing", false, "")]
+    [InlineData("/Admin/Charts/process-pass-tier-list", false, "")]
+    public void AnAdminGetsEveryAdminPageWithTheWayBackOverThoseBehindAPart(string address, bool isThere, string way)
     {
         CurrentUser.SetupGet(c => c.IsLoggedInAsAdmin).Returns(true);
+        var navigation = Services.GetRequiredService<FakeNavigationManager>();
+        navigation.NavigateTo(address);
+        var wasNotFound = false;
+        navigation.OnNotFound += (_, _) => wasNotFound = true;
 
         var layout = RenderComponent<AdminLayout>(p => p.Add(l => l.Body, AdminPage));
 
-        Assert.Single(layout.FindAll("#admin-page"));
+        Assert.Equal((isThere ? 1 : 0, !isThere), (layout.FindAll("#admin-page").Count, wasNotFound));
+        Assert.Equal(way, string.Join(' ', layout.FindAll(".ad-way a").Select(link => link.GetAttribute("href"))));
     }
 
     [Fact]

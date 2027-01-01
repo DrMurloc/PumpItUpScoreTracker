@@ -1,0 +1,80 @@
+<li class="ad-row ad-job" id="@($"do-{Job.Id}")" tabindex="-1" @ref="_row" data-flash="@(IsMarked ? "" : null)" data-broke="@(Last?.Broke == true ? "" : null)">
+    <div class="words">
+        <b><a href="@($"{Part.Href}/{Job.Id}")">@Job.Name</a></b>
+        <p>@Job.What.</p>
+        <p class="ended" data-broke="@(Last?.Broke == true ? "" : null)">
+            @if (Last == null)
+            {
+                <Icon Name="IconName.NotYet" Size="LibrarySize.Small" />
+                <span><b>Hasn’t run yet</b></span>
+            }
+            else
+            {
+                <Icon Name="@(Last.Broke ? IconName.Wrong : IconName.Good)" Tone="@(Last.Broke ? Tone.Danger : Tone.Good)" Size="LibrarySize.Small" />
+                <span><b>@Ended</b> @(Last.Broke ? Reasons?.Invoke(Last).Words : $"after {Length.Of(Last.Longest)}")</span>
+            }
+        </p>
+        @if (Job.Facts != null)
+        {
+            <Facts Of="Job.Facts" />
+        }
+    </div>
+    <div class="runs">
+        <span>@Job.Schedule.InWords(Now)</span>
+        @if (Bars.Count > 0)
+        {
+            <RunBars Bars="Bars" />
+            <small>@BarsInWords</small>
+        }
+    </div>
+    <div class="act"><RunNow Job="Job" IsRunning="@(Runs.RunningOf(Job.Id) != null)" OnPress="OnPress" /></div>
+    @if (Runs.PressOf(Job.Id) is { } run)
+    {
+        <div class="wide"><PressLine Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Job.Usually(Past)" OnHide="() => OnHide.InvokeAsync(run.Id)" /></div>
+    }
+</li>
+
+@code {
+    private ElementReference _row;
+    private bool _wasMarked;
+
+    [Parameter] [EditorRequired] public AdminPart Part { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminJob Job { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<bool> Bars { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<PastRunRecord> Past { get; set; } = [];
+
+    [Parameter] public Func<RunRecord, CrashReason>? Reasons { get; set; }
+
+    [Parameter] public bool IsMarked { get; set; }
+
+    [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnHide { get; set; }
+
+    private RunRecord? Last => Runs.LastOf(Job.Id)?.Run;
+
+    private string Ended => $"{(Last!.Broke ? "Crashed" : "Finished")} {Eastern.When(Last.EndedAt!.Value, Now)}";
+
+    private string BarsInWords
+    {
+        get
+        {
+            var (broken, what) = (Bars.Count(broke => broke), Job.Schedule.KeepsOneLineADay ? "days" : "runs");
+            return broken > 0 ? $"{broken} of {Bars.Count} {(what == "days" ? "days with a crash" : "crashed")}" : Bars.Count == 1 ? $"the last {what[..^1]}" : $"last {Bars.Count} {what}";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsMarked || _wasMarked) return;
+        _wasMarked = true;
+        await _row.FocusAsync();
+    }
+}

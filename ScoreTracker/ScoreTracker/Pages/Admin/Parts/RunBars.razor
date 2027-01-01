@@ -1,0 +1,9 @@
+<span class="ad-bars" data-large="@(IsLarge ? "" : null)" role="img" aria-label="@Words">@foreach (var broke in Bars) {<i data-broke="@(broke ? "" : null)"></i>}</span>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<bool> Bars { get; set; } = [];
+
+    [Parameter] public bool IsLarge { get; set; }
+
+    private string Words => $"{Bars.Count(broke => broke)} of {Bars.Count} crashed";
+}

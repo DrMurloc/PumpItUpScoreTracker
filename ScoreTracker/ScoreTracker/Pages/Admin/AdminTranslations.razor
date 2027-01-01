@@ -13,7 +13,6 @@
 
 <PageTitle>@L["Translations"]</PageTitle>
 
-<MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">@L["Translations"]</MudText>
 
 @if (_status == null)
@@ -165,7 +164,6 @@ else
     private TranslationPipelineStatusRecord? _status;
     private RetranslationEstimateRecord? _estimate;
     private bool _working;
-    private List<BreadcrumbItem> _crumbs = new();
 
     private decimal SpendShare => _status is { CeilingUsd: > 0 }
         ? (_status.RollingSpendUsd + _status.InFlightEstimateUsd) / _status.CeilingUsd
@@ -179,11 +177,6 @@ else
             return;
         }
 
-        _crumbs = new List<BreadcrumbItem>
-        {
-            new(L["Admin"].Value, "/Admin"),
-            new(L["Translations"].Value, null, true)
-        };
         await Load();
     }
 
@@ -198,7 +191,8 @@ else
         _working = true;
         try
         {
-            await Mediator.Send(new PressCommand("Drain now", new SubmitTranslationBatchesCommand(), new CollectTranslationBatchesCommand()));
+            await Mediator.Send(new PressCommand("submit-translation-batches", new SubmitTranslationBatchesCommand()));
+            await Mediator.Send(new PressCommand("collect-translation-batches", new CollectTranslationBatchesCommand()));
             Snackbar.Add(L["Submit and collect are running. Batches can take up to an hour."], Severity.Success);
         }
         finally

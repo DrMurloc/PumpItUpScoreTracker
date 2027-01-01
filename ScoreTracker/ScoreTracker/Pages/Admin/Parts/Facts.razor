@@ -1,0 +1,23 @@
+<ul class="ad-facts">
+    @if (Of.Takes != null)
+    {
+        <li><Icon Name="IconName.Timer" Size="LibrarySize.Small" />@Of.Takes</li>
+    }
+    <li><Icon Name="@(Of.Posts == null ? IconName.TellsNobody : IconName.Tells)" Size="LibrarySize.Small" />@(Of.Posts == null ? "Tells nobody" : Of.Posts == "what was missed" ? "Posts what was missed" : $"Posts to {Of.Posts}")</li>
+    @if (Of.CostsMoney)
+    {
+        <li><Icon Name="IconName.Costs" Size="LibrarySize.Small" />Costs money</li>
+    }
+    @if (Of.Undo != null)
+    {
+        <li><Icon Name="IconName.Undo" Size="LibrarySize.Small" />@Of.Undo</li>
+    }
+    @if (Of.Again != null)
+    {
+        <li><Icon Name="IconName.Refresh" Size="LibrarySize.Small" />@Of.Again</li>
+    }
+</ul>
+
+@code {
+    [Parameter] [EditorRequired] public WorkFacts Of { get; set; } = null!;
+}
