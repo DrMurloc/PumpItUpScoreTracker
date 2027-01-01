@@ -1,14 +1,15 @@
 using System;
 using System.Linq;
-using ScoreTracker.Recaps.Domain.Year2026;
+using ScoreTracker.Domain.Services;
 using Xunit;
 
-namespace ScoreTracker.Tests.DomainTests.Year2026;
+namespace ScoreTracker.Tests.DomainTests;
 
 public sealed class ArtistsTests
 {
     [Theory]
     [Trait("Verifies", "Y26BADGE-021")]
+    [Trait("Verifies", "PQL-026")]
     [InlineData("BanYa", "BanYa")]
     [InlineData("BanYa Production", "BanYa Production")]
     [InlineData("HyuN & MIIM", "HyuN|MIIM")]
@@ -27,12 +28,17 @@ public sealed class ArtistsTests
 
     [Theory]
     [Trait("Verifies", "Y26BADGE-021")]
+    [Trait("Verifies", "PQL-026")]
     [InlineData("YAHPP", "Yahpp")]
     [InlineData("SLAM & Nato", "MAX|Nato")]
     [InlineData("litmus* x Ester", "litmus*")]
     [InlineData("INFX feat. Miori Celesta", "HyuN|Miori Celesta")]
     [InlineData("Jehezukiel?KAZEMURA?Hideky", "Jehezukiel|KAZEMURA|Hideky")]
     [InlineData("Dasu feat. Kagamine Len", "Dasu")]
+    [InlineData("Lunatic Sounds", "Cosmograph")]
+    [InlineData("Seo Taiji & Boys", "Seo Taiji & Boys")]
+    [InlineData("TaroNuke and Kimsynth", "TaroNuke|Kimsynth")]
+    [InlineData("Energy presents", "Energy")]
     [InlineData("Unknown", "")]
     public void TheSpellingsNoRuleCanKnowComeFromTheList(string credit, string artists)
     {
@@ -41,6 +47,7 @@ public sealed class ArtistsTests
     }
 
     [Theory]
+    [Trait("Verifies", "PQL-026")]
     [InlineData("SUNNY & BME", "SUNNY|BME")]
     [InlineData("ANDAMIRO & BPM", "BPM")]
     [InlineData("ANDAMIRO", "")]

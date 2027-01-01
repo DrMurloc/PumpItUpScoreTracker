@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Services\*-artist-aliases.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ScoreTracker.SharedKernel\ScoreTracker.SharedKernel.csproj" />
   </ItemGroup>
 
