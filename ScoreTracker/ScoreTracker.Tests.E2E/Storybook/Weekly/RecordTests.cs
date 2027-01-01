@@ -13,7 +13,7 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
 
     private ILocator Form => Page.Locator("#wk-record:modal");
 
-    private ILocator Said => Page.Locator(".piu-toast");
+    private ILocator Said => Page.Locator(".piu-toasts");
 
     [Theory]
     [Trait("Verifies", "WEEKPAGE-022")]
