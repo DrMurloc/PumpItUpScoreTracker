@@ -1,0 +1,7 @@
+<EmptyState Words="@L["Nothing at this address"]" Note="@Address">
+    <Actions><Button Href="/Songs?Mixes=All">@L["All songs"]</Button></Actions>
+</EmptyState>
+
+@code {
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+}

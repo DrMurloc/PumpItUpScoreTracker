@@ -1,0 +1,14 @@
+<div class="sp-rail">
+    @foreach (var song in Songs.Take(Most))
+    {
+        <a @key="song.Song" href="@song.Song.PagePath()"><span class="pic"><Jacket Song="song.Song" Shape="JacketShape.Cover" /></span><b translate="no">@song.Song.Name</b>@(" ")<small>@Note(song)</small></a>
+    }
+</div>
+
+@code {
+    private const int Most = 10;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<SongInShort> Songs { get; set; } = [];
+
+    [Parameter] [EditorRequired] public RenderFragment<SongInShort> Note { get; set; } = null!;
+}

@@ -29,7 +29,7 @@
         @foreach (var song in songs)
         {
             <li @key="song.Song">
-                <a href="@((_anew.Over(ChartListMixes.All) with { Text = song.Song.Name }).Written)">
+                <a href="@song.Song.PagePath()">
                     <Jacket Song="song.Song" />
                     <b translate="no">@song.Song.Name</b>
                     <small><span translate="no">@song.Song.Artist</span><br />@(song.First == song.Last ? song.First.GetShortName() : L["{0} to {1}", song.First.GetShortName(), song.Last.GetShortName()])</small>
