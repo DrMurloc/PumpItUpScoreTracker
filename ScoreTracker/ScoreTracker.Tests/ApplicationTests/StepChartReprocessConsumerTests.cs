@@ -12,7 +12,7 @@ using ScoreTracker.Catalog.Contracts.Messages;
 using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
@@ -84,8 +84,8 @@ public sealed class StepChartReprocessConsumerTests
             .ReturnsAsync(new[] { ChartId });
         _steps.Setup(s => s.Get(ChartId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankedStepChart("50726", Now.AddDays(-30), SecondsOnlyPayload()));
-        _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { (ChartId, MixEnum.Phoenix, 21, (int?)2, (VersionStamp?)null) });
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Catalogs.Of(new ChartBuilder().WithId(ChartId).WithNoteCount(2)));
         IReadOnlyDictionary<Guid, BankedStepChart>? captured = null;
         _steps.Setup(s => s.Replace(It.IsAny<IReadOnlyDictionary<Guid, BankedStepChart>>(),
                 It.IsAny<CancellationToken>()))

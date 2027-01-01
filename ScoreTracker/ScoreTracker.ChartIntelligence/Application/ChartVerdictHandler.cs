@@ -14,8 +14,6 @@ namespace ScoreTracker.ChartIntelligence.Application;
 
 internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery, IReadOnlyList<ChartVerdictFacet>>
 {
-    private const string MixLevelsCacheKey = "ChartVerdict__MixLevels";
-
     private readonly IMemoryCache _cache;
     private readonly IChartRepository _charts;
     private readonly IDateTimeOffsetAccessor _clock;
@@ -107,12 +105,13 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
             ? (double)analysis.TimeUnderTensionSeconds.Value / durationSeconds
             : (double?)null;
 
-        var index = await MixLevelMap(cancellationToken);
-        var mixLevels = index.ByChart.TryGetValue(chartId, out var levels) ? levels : Array.Empty<MixLevel>();
+        var catalog = await _charts.GetCatalog(cancellationToken);
+        var mixLevels = (catalog.Find(chartId)?.On ?? [])
+            .Select(on => new MixLevel(on.Mix, on.Level, on.AddedIn)).ToArray();
 
         return new ChartVerdictInputs(passTier, scoreTier, letterPercentiles, averagesByLevel, passesByLevel,
             clearPlates, medianClearScore, records.Length, clears.Length, badgeWeights, tensionFraction,
-            mix, chart.OriginalMix, mixLevels, crux, index.Releases,
+            mix, chart.OriginalMix, mixLevels, crux, ReleasesIn(catalog),
             clears.Select(r => r.Record.Score!.Value).ToArray());
     }
 
@@ -124,28 +123,10 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
         return entry?.Category;
     }
 
-    private sealed record MixLevelIndex(IReadOnlyDictionary<Guid, IReadOnlyList<MixLevel>> ByChart,
-        IReadOnlyDictionary<MixEnum, VersionStamp> Releases);
-
-    private async Task<MixLevelIndex> MixLevelMap(CancellationToken cancellationToken)
+    private static IReadOnlyDictionary<MixEnum, VersionStamp> ReleasesIn(ChartCatalog catalog)
     {
-        return (await _cache.GetOrCreateAsync(MixLevelsCacheKey, async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24);
-            var map = new Dictionary<Guid, List<MixLevel>>();
-            var releases = new Dictionary<MixEnum, VersionStamp>();
-            foreach (var (chartId, mix, level, _, addedIn) in await _charts.GetChartMixLevels(cancellationToken))
-            {
-                if (!map.TryGetValue(chartId, out var levels)) map[chartId] = levels = new List<MixLevel>();
-                levels.Add(new MixLevel(mix, level, addedIn));
-                if (addedIn != null && (!releases.TryGetValue(mix, out var first) || addedIn.SortOrder < first.SortOrder))
-                    releases[mix] = addedIn;
-            }
-
-            return new MixLevelIndex(
-                map.ToDictionary(kv => kv.Key,
-                    kv => (IReadOnlyList<MixLevel>)kv.Value.OrderBy(l => l.Mix.DisplayOrder()).ToArray()),
-                releases);
-        }))!;
+        return catalog.Charts.SelectMany(chart => chart.On).Select(on => on.AddedIn).OfType<VersionStamp>()
+            .GroupBy(version => version.Mix)
+            .ToDictionary(mix => mix.Key, mix => mix.MinBy(version => version.SortOrder)!);
     }
 }

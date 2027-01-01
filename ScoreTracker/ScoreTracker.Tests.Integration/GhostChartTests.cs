@@ -47,7 +47,7 @@ public sealed class GhostChartTests : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFChartRepository Charts() => new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+    private EFChartRepository Charts() => CatalogOn.Charts(_fixture.DbContextFactory);
 
     private EFPhoenixRecordsRepository Records() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Charts(),

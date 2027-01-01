@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -24,8 +23,8 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFMixVersionRepository BuildRepository() =>
-        new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+    private EFMixVersionRepository BuildRepository(ChartCatalogKeeper? keeper = null) =>
+        new(_fixture.DbContextFactory, keeper ?? CatalogOn.Keeper(_fixture.DbContextFactory));
 
     [Fact]
     [Trait("Verifies", "VERSION-001")]
@@ -37,7 +36,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
 
         var versions = await BuildRepository().GetVersions(MixEnum.Phoenix);
 
-        Assert.Equal(new[] { "1.00.0", "1.01.0", "2.00.0" }, versions.Select(v => v.Name));
+        Assert.Equal(new[] { "1.00.0", "1.01.0", "2.00.0" }, versions.Select(v => v.Version));
         Assert.Equal(new DateOnly(2023, 7, 4), versions[0].ReleaseDate);
         Assert.Null(versions[1].ReleaseDate);
         Assert.All(versions, v => Assert.Equal(MixEnum.Phoenix, v.Mix));
@@ -53,7 +52,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
 
         var phoenix2 = await BuildRepository().GetVersions(MixEnum.Phoenix2);
 
-        Assert.Equal(new[] { "1.00.0", "1.01.0" }, phoenix2.Select(v => v.Name));
+        Assert.Equal(new[] { "1.00.0", "1.01.0" }, phoenix2.Select(v => v.Version));
         Assert.Equal(new DateOnly(2026, 7, 9), phoenix2[0].ReleaseDate);
     }
 
@@ -67,10 +66,11 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
         var id = await BuildRepository().Create(MixEnum.Phoenix2, " 1.01.0 ", new DateOnly(2026, 9, 3));
 
         var versions = await BuildRepository().GetVersions(MixEnum.Phoenix2);
-        Assert.Equal(new[] { "1.00.0", "1.01.0" }, versions.Select(v => v.Name));
-        Assert.Equal(id, versions[1].Id);
+        Assert.Equal(new[] { "1.00.0", "1.01.0" }, versions.Select(v => v.Version));
         Assert.Equal(20, versions[1].SortOrder);
         Assert.Equal(new DateOnly(2026, 9, 3), versions[1].ReleaseDate);
+        await using var ctx = await _fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal("1.01.0", (await ctx.Set<MixVersionEntity>().SingleAsync(v => v.Id == id)).Name);
     }
 
     [Fact]
@@ -101,13 +101,30 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "VERSION-012")]
-    public async Task CreateEvictsTheCachedList()
+    public async Task AVersionThatWasAddedShowsFromTheNextRead()
     {
         await _seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.00.0", new DateOnly(2026, 7, 9), 10);
         var repository = BuildRepository();
         Assert.Single(await repository.GetVersions(MixEnum.Phoenix2));
 
         await repository.Create(MixEnum.Phoenix2, "1.01.0", new DateOnly(2026, 9, 3));
+
+        Assert.Equal(2, (await repository.GetVersions(MixEnum.Phoenix2)).Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "VERSION-012")]
+    [Trait("Verifies", "CATALOG-013")]
+    public async Task ClearCacheMakesTheListOfVersionsAgain()
+    {
+        var keeper = CatalogOn.Keeper(_fixture.DbContextFactory);
+        var repository = BuildRepository(keeper);
+        await _seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.00.0", new DateOnly(2026, 7, 9), 10);
+        Assert.Single(await repository.GetVersions(MixEnum.Phoenix2));
+        await _seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.01.0", new DateOnly(2026, 9, 3), 20);
+        Assert.Single(await repository.GetVersions(MixEnum.Phoenix2));
+
+        CatalogOn.Charts(_fixture.DbContextFactory, keeper).ClearCache();
 
         Assert.Equal(2, (await repository.GetVersions(MixEnum.Phoenix2)).Count);
     }

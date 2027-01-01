@@ -1,39 +1,37 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
 public sealed class ChartListCacheTests
 {
+    private ChartCatalog _made = Catalogs.Of();
+
     [Fact]
     [Trait("Verifies", "CATALOG-013")]
-    [Trait("Verifies", "PQL-015")]
-    public void ClearCacheDropsEveryMixsChartListAndWhatFiltersAskOfIt()
+    public async Task ClearCacheMakesEveryMixsChartListAgain()
     {
-        using var cache = new MemoryCache(new MemoryCacheOptions());
         var mixes = Enum.GetValues<MixEnum>();
-        foreach (var mix in mixes)
-        {
-            cache.Set(EFChartRepository.ChartCacheKey(MixIds.For(mix), SeasonId.AllTime), new object(),
-                TimeSpan.FromDays(14));
-            cache.Set(PqlMix.CacheKey(mix), new object(), TimeSpan.FromDays(1));
-        }
+        var charts = Charts();
+        foreach (var mix in mixes) Assert.Empty(await charts.GetChartsWithGhosts(mix));
+        _made = Catalogs.Of(mixes.Select(mix => new ChartBuilder().WithMix(mix).Build()).ToArray());
+        foreach (var mix in mixes) Assert.Empty(await charts.GetChartsWithGhosts(mix));
 
-        new EFChartRepository(cache, Mock.Of<IDbContextFactory<ChartAttemptDbContext>>()).ClearCache();
+        charts.ClearCache();
 
-        Assert.All(mixes, mix =>
-            Assert.False(cache.TryGetValue(EFChartRepository.ChartCacheKey(MixIds.For(mix), SeasonId.AllTime), out _),
-                $"{mix}'s chart list survived Clear Cache"));
-        Assert.Equal(0, cache.Count);
+        foreach (var mix in mixes) Assert.Single(await charts.GetChartsWithGhosts(mix));
     }
 
     [Fact]
@@ -41,10 +39,17 @@ public sealed class ChartListCacheTests
     public async Task AMixTheSiteDoesNotHaveIsRefusedAndNothingIsKeptForIt()
     {
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var charts = new EFChartRepository(cache, Mock.Of<IDbContextFactory<ChartAttemptDbContext>>());
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => charts.GetChartsWithGhosts((MixEnum)999));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => Charts(cache).GetChartsWithGhosts((MixEnum)999));
 
         Assert.Equal(0, cache.Count);
+    }
+
+    private EFChartRepository Charts(IMemoryCache? cache = null)
+    {
+        return new EFChartRepository(cache ?? new MemoryCache(new MemoryCacheOptions()),
+            Mock.Of<IDbContextFactory<ChartAttemptDbContext>>(),
+            new ChartCatalogKeeper(() => Task.FromResult(_made), FakeDateTime.At(2027, 1, 1, 9).Object,
+                NullLogger<ChartCatalogKeeper>.Instance));
     }
 }

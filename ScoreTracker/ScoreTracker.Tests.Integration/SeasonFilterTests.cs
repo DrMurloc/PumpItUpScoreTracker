@@ -301,7 +301,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
             SeasonId = Fall2026, MixId = TestDataSeeder.PhoenixMixId, ChartId = chartId, Level = 21, PrintedLevel = 22,
             MovedThisRoll = -1
         });
-        var repository = new EFChartRepository(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+        var repository = CatalogOn.Charts(_fixture.DbContextFactory);
 
         var printed = (await repository.GetCharts(MixEnum.Phoenix, level: DifficultyLevel.From(22))).Single(c => c.Id == chartId);
         var inItsFolder = (await repository.GetCharts(MixEnum.Phoenix, Fall, DifficultyLevel.From(22)))

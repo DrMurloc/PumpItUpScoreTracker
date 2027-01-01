@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Contracts.Messages;
 using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Application;
 
@@ -47,23 +46,7 @@ internal sealed class StepChartReprocessConsumer : IConsumer<ReprocessStepFilesC
             .Last();
 
         var chartIds = await _steps.GetBankedChartIds(cancellationToken);
-        var mixLevels = await _charts.GetChartMixLevels(cancellationToken);
-        var noteCounts = new Dictionary<Guid, Dictionary<MixEnum, int?>>();
-        foreach (var (chartId, mix, _, noteCount, _) in mixLevels)
-        {
-            if (mix is not (MixEnum.Phoenix or MixEnum.Phoenix2)) continue;
-            if (!noteCounts.TryGetValue(chartId, out var counts))
-                noteCounts[chartId] = counts = new Dictionary<MixEnum, int?>
-                {
-                    [MixEnum.Phoenix] = null,
-                    [MixEnum.Phoenix2] = null
-                };
-            counts[mix] = noteCount;
-        }
-
-        foreach (var counts in noteCounts.Values)
-            counts[MixEnum.Phoenix2] ??= counts[MixEnum.Phoenix];
-
+        var catalog = await _charts.GetCatalog(cancellationToken);
         var documents = new Dictionary<string, StepFileDocument?>(StringComparer.OrdinalIgnoreCase);
         var refreshedByChart = new Dictionary<Guid, EnrichedStepChart>();
         var aligned = 0;
@@ -91,10 +74,7 @@ internal sealed class StepChartReprocessConsumer : IConsumer<ReprocessStepFilesC
                 }
             }
 
-            var refreshed = StepChartReprocessor.Refresh(payload, ssc,
-                noteCounts.TryGetValue(chartId, out var counts)
-                    ? counts
-                    : new Dictionary<MixEnum, int?> { [MixEnum.Phoenix] = null, [MixEnum.Phoenix2] = null });
+            var refreshed = StepChartReprocessor.Refresh(payload, ssc, StepChartIngest.NoteCountsOf(chartId, catalog));
             if (refreshed.BeatsAligned) aligned++;
             refreshedByChart[chartId] = refreshed;
         }

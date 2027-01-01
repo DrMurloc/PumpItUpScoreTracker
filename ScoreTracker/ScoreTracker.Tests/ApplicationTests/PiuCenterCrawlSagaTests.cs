@@ -33,8 +33,7 @@ public sealed class PiuCenterCrawlSagaTests
     {
         _metrics.Setup(m => m.GetMetricsByChart(PiuCenterMetrics.Source, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>());
-        _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<(Guid, MixEnum, int, int?, VersionStamp?)>());
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(Catalogs.Of());
     }
 
     private readonly Mock<IChartStepChartRepository> _stepCharts = new();
@@ -96,12 +95,9 @@ public sealed class PiuCenterCrawlSagaTests
                     new ChartSkillMetric(chartId, PiuCenterMetrics.HoldTicks, 848m, null)
                 }
             });
-        _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[]
-            {
-                (chartId, MixEnum.Phoenix, 20, (int?)1000, (VersionStamp?)null),
-                (chartId, MixEnum.Phoenix2, 20, (int?)null, (VersionStamp?)null)
-            });
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(Catalogs.Of(
+            chart with { Mix = MixEnum.Phoenix, NoteCount = 1000 },
+            chart with { Mix = MixEnum.Phoenix2, NoteCount = null }));
 
         await Consume();
 

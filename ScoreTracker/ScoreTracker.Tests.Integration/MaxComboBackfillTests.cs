@@ -154,7 +154,7 @@ public sealed class MaxComboBackfillTests : IAsyncLifetime
         context.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
         return new BackfillMaxCombosConsumer(
                 new EFMaxComboRepository(watch.On(_fixture), cache),
-                new EFChartRepository(cache, _fixture.DbContextFactory),
+                CatalogOn.Charts(_fixture.DbContextFactory),
                 NullLogger<BackfillMaxCombosConsumer>.Instance)
             .Consume(context.Object);
     }

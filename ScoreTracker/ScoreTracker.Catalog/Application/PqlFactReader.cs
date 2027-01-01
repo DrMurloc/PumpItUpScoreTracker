@@ -4,6 +4,7 @@ using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
@@ -31,25 +32,30 @@ internal sealed class PqlFactReader
 
     public async Task<PqlMix> GetMix(MixEnum mix, CancellationToken cancellationToken)
     {
-        return (await _cache.GetOrCreateAsync(PqlMix.CacheKey(mix), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = _facts.UntilNextRecount();
+        var charts = (await _charts.GetCatalog(cancellationToken)).In(mix);
+        if (_cache.TryGetValue(PqlMix.CacheKey(mix), out LaidOut? kept) && kept!.From == charts) return kept.Facts;
 
-            var charts = await _charts.GetCharts(mix, cancellationToken: cancellationToken);
-            var versions = await _versions.GetVersions(mix, cancellationToken);
-            var steps = await _facts.GetSteps(cancellationToken);
-            var community = await _facts.GetCommunity(mix, cancellationToken);
-            var facts = charts.Select(chart =>
-            {
-                var (picks, nps) = steps(chart.Id);
-                return new PqlChart(chart, picks.Select(BadgeLabels.DisplayName).ToArray(), nps,
-                    TierOf(community.PassDifficulty, chart.Id), TierOf(community.ScoreDifficulty, chart.Id),
-                    community.ScoringLevels.TryGetValue(chart.Id, out var level) ? level : null);
-            }).ToArray();
-            return new PqlMix(mix, facts, versions.Select(version => version.Name).ToArray(),
-                BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Union(facts.SelectMany(chart => chart.Skills))
-                    .ToArray());
-        }))!;
+        var facts = await LayOut(mix, cancellationToken);
+        _cache.Set(PqlMix.CacheKey(mix), new LaidOut(charts, facts), _facts.UntilNextRecount());
+        return facts;
+    }
+
+    private async Task<PqlMix> LayOut(MixEnum mix, CancellationToken cancellationToken)
+    {
+        var charts = await _charts.GetCharts(mix, cancellationToken: cancellationToken);
+        var versions = await _versions.GetVersions(mix, cancellationToken);
+        var steps = await _facts.GetSteps(cancellationToken);
+        var community = await _facts.GetCommunity(mix, cancellationToken);
+        var facts = charts.Select(chart =>
+        {
+            var (picks, nps) = steps(chart.Id);
+            return new PqlChart(chart, picks.Select(BadgeLabels.DisplayName).ToArray(), nps,
+                TierOf(community.PassDifficulty, chart.Id), TierOf(community.ScoreDifficulty, chart.Id),
+                community.ScoringLevels.TryGetValue(chart.Id, out var level) ? level : null);
+        }).ToArray();
+        return new PqlMix(mix, facts, versions.Select(version => version.Version).ToArray(),
+            BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Union(facts.SelectMany(chart => chart.Skills))
+                .ToArray());
     }
 
     public async Task<PqlPlayer> GetPlayer(MixEnum mix, Guid userId, IReadOnlyCollection<PqlField> asked,
@@ -86,4 +92,6 @@ internal sealed class PqlFactReader
     {
         return tiers.TryGetValue(chartId, out var tier) ? tier : null;
     }
+
+    private sealed record LaidOut(IReadOnlyDictionary<Guid, Chart> From, PqlMix Facts);
 }
