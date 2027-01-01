@@ -4,6 +4,7 @@ using Moq;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components.Pql;
 using Xunit;
@@ -30,6 +31,14 @@ public sealed class PqlFieldTests : PqlTestBase
         Assert.Equal(("level = S20", new PqlHelpPlace(6, 7), PqlWish.List, true, true),
             (asked.Before!, asked.Pressed!, asked.Asked, asked.IsFinger, asked.CameByLink));
         Assert.Equal("Length", asked.Fields.Single(word => word.Field == "duration").Name);
+        Assert.Equal((false, "Artist", "New in this mix"), (asked.OffersEveryMix, NameOf("artist"), NameOf("debut")));
+
+        Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        await AskAsync(Field(), new FilterAskedEventArgs { Put = 1, Number = 1, Text = "", Caret = 0 });
+
+        Assert.Equal((true, "Song artist", "New on this mix"), (Asked[^1].OffersEveryMix, NameOf("artist"), NameOf("debut")));
+
+        string NameOf(string field) => Asked[^1].Fields.Single(word => word.Field == field).Name;
     }
 
     [Fact]
@@ -105,6 +114,19 @@ public sealed class PqlFieldTests : PqlTestBase
         Assert.Equal(["Keys", "With your thumb"], guide.FindAll("section > h3").Skip(2).Select(title => title.TextContent));
         Assert.Equal(["single"], guide.FindAll(".pql-try")[0].QuerySelectorAll("[data-side]")
             .Select(level => level.GetAttribute("data-side")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-025")]
+    public async Task WithTheToggleTheGuideShowsWhereAChartFirstCameOut()
+    {
+        Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+
+        var guide = await OpenTheGuideAsync(Field());
+
+        Assert.Equal(18, guide.FindAll(".pql-try").Count);
+        Assert.Contains(guide.FindAll(".pql-try"), one => one.QuerySelector("code")!.TextContent == "debutMix = 'NX2'" &&
+                                                          one.QuerySelector(".says")!.TextContent == "Where a chart first came out.");
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 @inject IMediator Mediator
+@inject FeatureGate Features
 
 <Dialog Id="@Id" Title="@L["How to filter"]" Size="ScoreTracker.Components.Size.Large" Load="@(_looks.Count == 0 ? Load.First : Load.Ready)" OpenChanged="OpenedAsync">
     <PqlStyles />
@@ -71,9 +72,9 @@
 
     private sealed record Surprise(LocalizedString Title, LocalizedString Says, bool IsAboutYou, params (string Filter, IReadOnlyList<FilterPiece> Says)[] Tries);
 
-    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mix, UserId);
+    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix));
 
-    private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> Lines =>
+    private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> OnOneMix =>
     [
         ("level = S20", PqlSentence.Of(L["What it’s about, a sign, and what you want."])),
         ("level between S20-S22", PqlSentence.Of(L["From here to there. Both ends are in it."])),
@@ -83,6 +84,11 @@
         ("level = D22 and (songType = 'Remix' or duration > 2:30)", PqlSentence.Of(L["`or`: one of them is enough. The brackets say what goes together."])),
         ("song contains 'love'", PqlSentence.Of(L["Names stand in quotes. A piece of a name is enough."])),
         ("passDifficulty = none", PqlSentence.Of(L["`none`: nobody knows it yet."]))
+    ];
+
+    private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> Lines => !Features.IsOn(FeatureToggle.EveryMix) ? OnOneMix :
+    [
+        ..OnOneMix, ("debutMix = 'NX2'", PqlSentence.Of(L["Where a chart first came out."]))
     ];
 
     private IReadOnlyList<Surprise> Surprises =>

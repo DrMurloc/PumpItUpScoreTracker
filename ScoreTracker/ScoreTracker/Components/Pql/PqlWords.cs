@@ -5,9 +5,9 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Components.Pql;
 
-public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix)
+public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix, bool everyMix = false)
 {
-    private readonly PqlConditionWords _conditions = new(L);
+    private readonly PqlConditionWords _conditions = new(L, everyMix);
 
     public FilterHelp Say(PqlHelp help, bool isSearching = false)
     {
@@ -81,7 +81,7 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix)
 
     private FilterOffer Say(PqlHelpOffer offer, int allFields)
     {
-        var field = offer is { Kind: PqlOfferKind.Field, Field: { } name } ? PqlFieldWords.Of(name, L) : null;
+        var field = offer is { Kind: PqlOfferKind.Field, Field: { } name } ? WordsOf(name) : null;
         return new FilterOffer(offer.Id, MainOf(offer, allFields))
         {
             Sample = field == null ? null : offer.Sample,
@@ -158,7 +158,7 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix)
 
     private FilterFact Say(PqlHelpField field, int allFields)
     {
-        return new FilterFact(field.Name, field.Sample, PqlFieldWords.Of(field.Name, L).Holds)
+        return new FilterFact(field.Name, field.Sample, WordsOf(field.Name).Holds)
         {
             Why = field.Why, Lacking = field.Lacking == 0 ? null : field.Lacking,
             Inside = field.Inside is { } inside
@@ -183,30 +183,56 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix)
             yield return PqlSentence.Of(L["{0} finds a piece of it"], PqlSentence.Code("song love"));
         if (field == "songType")
             yield return PqlSentence.Of(L["Quotes can be left out: {0}"], PqlSentence.Code("songType = remix"));
-        if (field is "grade" or "score" or "plate")
+        if (field == "score" && everyMix)
+            yield return PqlSentence.Plain(L["What you haven’t passed has none, and mixes before Phoenix give letters alone"]);
+        else if (field is "grade" or "score" or "plate")
             yield return PqlSentence.Plain(L["What you haven’t passed has none"]);
         if (field == "recordedDays") yield return PqlSentence.Plain(L["What you haven’t played has none"]);
+        if (everyMix && inside.Has < inside.Of && WhoHasNone(field) is { } who) yield return PqlSentence.Plain(who);
         if (inside.Example is { } example)
             yield return PqlSentence.Of(L["For example {0}"], PqlSentence.Plain(WhatItHas(example)));
         if (inside.FoundAs.Count > 0)
             yield return PqlSentence.Of(L["Also found as {0}"], PqlSentence.Plain(string.Join(", ", inside.FoundAs)));
     }
 
+    private string? WhoHasNone(string field)
+    {
+        return field switch
+        {
+            "skill" or "nps" => L["Known for charts since Phoenix"],
+            "noteCount" or "passDifficulty" => L["Known from Phoenix on"],
+            "stepArtist" => L["Some charts credit nobody"],
+            "artist" => L["A few songs name nobody"],
+            "bpm" or "slowestBpm" or "fastestBpm" => L["Some songs have none"],
+            "bpmChanges" => L["Some songs have no BPM"],
+            "duration" => L["Not known for many older songs"],
+            "scoringLevel" => L["From Phoenix on. On older mixes it’s how players voted"],
+            _ => (string?)null
+        };
+    }
+
+    private PqlFieldWords WordsOf(string field)
+    {
+        return PqlFieldWords.Of(field, L, everyMix);
+    }
+
     private string WhatItHas(PqlHelpExample example)
     {
         var levels = string.Join(", ", example.Levels);
         if (example.Means is not PqlAsks asks) return $"{example.Song}: {levels}";
-        var values = asks.Values.Select(value => PqlFieldWords.Of(asks.Field, L).IsYesOrNo
+        var values = asks.Values.Select(value => WordsOf(asks.Field).IsYesOrNo
             ? value.First?.Text == "true" ? L["yes"] : L["no"]
             : _conditions.ValueOf(value, asks.Field));
         return $"{example.Song} {levels}: {string.Join(", ", values)}";
     }
 
-    private static PqlFieldGroup GroupOf(string field)
+    private PqlFieldGroup GroupOf(string field)
     {
         return field switch
         {
-            "level" or "type" or "skill" or "noteCount" or "nps" or "version" or "debut" => PqlFieldGroup.Chart,
+            "debut" when !everyMix => PqlFieldGroup.Chart,
+            "level" or "type" or "skill" or "noteCount" or "nps" or "stepArtist" or "version" => PqlFieldGroup.Chart,
+            "debutMix" or "debut" => PqlFieldGroup.Mixes,
             "passDifficulty" or "scoreDifficulty" or "scoringLevel" => PqlFieldGroup.HowHard,
             "passed" or "played" or "grade" or "score" or "plate" or "savedIn" or "countsIn" or "recordedDays" =>
                 PqlFieldGroup.You,
@@ -219,6 +245,7 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix)
         return group switch
         {
             PqlFieldGroup.Chart => L["Chart"],
+            PqlFieldGroup.Mixes => L["Mixes"],
             PqlFieldGroup.Song => L["Song"],
             PqlFieldGroup.HowHard => L["How hard"],
             _ => L["You"]

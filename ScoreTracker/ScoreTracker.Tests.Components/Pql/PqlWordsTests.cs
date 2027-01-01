@@ -1,5 +1,6 @@
 using Bunit;
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Components.Pql;
@@ -37,6 +38,7 @@ public sealed class PqlWordsTests : PqlTestBase
         { PqlSays.LevelsGo, None, [1, 29], "Levels go from 1 to 29." },
         { PqlSays.CoOpsAreFor, None, [2, 5], "Co-ops are for 2 to 5 players." },
         { PqlSays.EveryChartHasALevel, None, [], "Every chart has a level." },
+        { PqlSays.EveryChartHasOne, None, [], "Every chart has one." },
         { PqlSays.WholeSideButNeedsOneLevel, ["D", ">="], [], "D is a whole side. >= needs one level." },
         { PqlSays.WholeSideInASpan, ["D"], [], "D is a whole side. A span goes from one level to another." },
         { PqlSays.OnTwoSides, ["S20", "D22"], [], "S20 and D22 are on two sides." },
@@ -86,6 +88,7 @@ public sealed class PqlWordsTests : PqlTestBase
         { PqlSays.Doubles, None, [], "Double" },
         { PqlSays.CoOps, None, [], "Co-op" },
         { PqlSays.EitherSide, None, [], "Either side" },
+        { PqlSays.BeforeExceed, None, [], "Before Exceed, a scale of its own" },
         { PqlSays.WhatTheFieldHolds, ["bpm"], [], "Every speed the song reaches" },
         { PqlSays.PressAsManyAsYouLike, None, [], "Press as many as you like" },
         { PqlSays.TypeToMakeThisShorter, None, [], "Type a few letters to make this shorter" },
@@ -95,6 +98,7 @@ public sealed class PqlWordsTests : PqlTestBase
         { PqlSays.NoArtistHas, ["<b>x"], [], "No artist has “<b>x” in its name" },
         { PqlSays.FromTo, ["S20"], [], "From S20 to …" },
         { PqlSays.From, None, [], "From …" },
+        { PqlSays.NotKnownHere, None, [], "Not known here" },
         { PqlSays.ReachesFromTo, None, [100, 9999], "100 to 9,999 on Phoenix 2" },
         { PqlSays.ReachesFromTo, ["0:24", "5:01"], [], "0:24 to 5:01 on Phoenix 2" }
     };
@@ -110,6 +114,8 @@ public sealed class PqlWordsTests : PqlTestBase
         { PqlSays.WhatTheSignMeans, ["noteCount", ">="], [], "this or more" },
         { PqlSays.WhatTheSignMeans, ["version", "<"], [], "earlier" },
         { PqlSays.WhatTheSignMeans, ["passDifficulty", "<="], [], "this or easier" },
+        { PqlSays.WhatTheSignMeans, ["debutMix", ">"], [], "newer" },
+        { PqlSays.WhatTheSignMeans, ["debutMix", "<="], [], "this or older" },
         { PqlSays.WhatTheSignMeans, ["skill", "="], [], "has it" },
         { PqlSays.WhatTheSignMeans, ["skill", "<>"], [], "doesn’t have it" },
         { PqlSays.WhatTheSignMeans, ["savedIn", "in"], [], "has one of these" },
@@ -123,6 +129,7 @@ public sealed class PqlWordsTests : PqlTestBase
         { PqlSays.AnySingle, None, [], "any Single" },
         { PqlSays.AnyDouble, None, [], "any Double" },
         { PqlSays.AnyCoOp, None, [], "any Co-op" },
+        { PqlSays.AnyOfAnOldName, ["Crazy"], [], "Any Crazy" },
         { PqlSays.Known, None, [], "known" },
         { PqlSays.NotKnown, None, [], "not known" },
         { PqlSays.NotKnownYet, None, [], "not known yet" },
@@ -131,6 +138,7 @@ public sealed class PqlWordsTests : PqlTestBase
         { PqlSays.YouHaveNoneYet, None, [], "you have none yet" },
         { PqlSays.EndOfTheScale, ["version"], [], "newest" },
         { PqlSays.StartOfTheScale, ["grade"], [], "worst" },
+        { PqlSays.TheYear, ["2007"], [], "2007" },
         { PqlSays.TheBadge, ["Twists"], [], "You turn sideways" },
         { PqlSays.BothHaveToFit, None, [], "both have to fit" },
         { PqlSays.OneIsEnough, None, [], "one of them is enough" },
@@ -320,6 +328,17 @@ public sealed class PqlWordsTests : PqlTestBase
         { Asks("level", "=", new PqlAskedEnd("D")), "Level: any Double", "any Double" },
         { Asks("level", ">=", new PqlAskedEnd("S20")), "Level: S20 and up", "S20 and up" },
         { Asks("level", "=", new PqlAskedEnd("CoOp3")), "Level: Co-op ×3", "Co-op ×3" },
+        { Asks("level", "=", new PqlAskedEnd("Crazy9")), "Level: Crazy 9", "Crazy 9" },
+        { Asks("level", "=", new PqlAskedEnd("AnotherHard")), "Level: Any Another Hard", "Any Another Hard" },
+        { Asks("debutMix", "=", new PqlAskedEnd("NX2")), "Debut mix: NX2", "Since NX2" },
+        { Asks("debutMix", "notin", new PqlAskedEnd("NX2"), new PqlAskedEnd("XX")), "Debut mix: not NX2 or XX", "Didn’t start on NX2 or XX" },
+        { Asks("debutMix", "<", new PqlAskedEnd("Exceed")), "Debut mix: older than Exceed", "From before Exceed" },
+        { Asks("debutMix", ">", new PqlAskedEnd("XX")), "Debut mix: newer than XX", "From after XX" },
+        { Asks("debutMix", ">=", new PqlAskedEnd("Fiesta")), "Debut mix: Fiesta or newer", "From Fiesta or newer" },
+        { Asks("debutMix", "<=", new PqlAskedEnd("Prime 2")), "Debut mix: Prime 2 or older", "From Prime 2 or before" },
+        { Asks("stepArtist", "=", new PqlAskedEnd("NIMGO")), "Step artist: NIMGO", "Steps by NIMGO" },
+        { Asks("stepArtist", "<>", new PqlAskedEnd("NIMGO")), "Step artist: not NIMGO", "Not stepped by NIMGO" },
+        { new PqlAsks("stepArtist", "=", [new PqlAsked(null)]), "Step artist: not known", "Step artist not known" },
         { Asks("passed", "=", new PqlAskedEnd("false")), "Passed: no", "Not passed" },
         { Asks("played", "<>", new PqlAskedEnd("false")), "Played: yes", "Played" },
         { Asks("debut", "=", new PqlAskedEnd("false")), "New in this mix: no", "From older mixes" },
@@ -398,12 +417,40 @@ public sealed class PqlWordsTests : PqlTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PQL-025")]
+    public void WithTheToggleTheFieldsSayWhoHasNoneAndWhereTheyBelong()
+    {
+        PqlHelpField Of(string name, PqlFieldGroup group) => new(name, group, "1", 37)
+        {
+            Inside = new PqlHelpInside(4903, 4940, null, [], new PqlHelpOffers(PqlShape.Signs, []), null)
+        };
+        IRenderedFragment Page(params PqlHelpField[] fields) =>
+            Showing(help => help with { Fields = new PqlHelpFields(fields.Length, 29, fields, 0) });
+
+        Assert.DoesNotContain("A few songs name nobody", Page(Of("artist", PqlFieldGroup.Song)).Markup);
+
+        Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var page = Page(Of("stepArtist", PqlFieldGroup.Chart), Of("debutMix", PqlFieldGroup.Mixes),
+            Of("artist", PqlFieldGroup.Song), Of("scoringLevel", PqlFieldGroup.HowHard), Of("score", PqlFieldGroup.You));
+
+        Assert.Equal(["Chart", "Mixes", "Song", "How hard", "You"],
+            page.FindAll(".f-goto button").Select(group => group.TextContent));
+        Assert.Equal(
+        [
+            "Some charts credit nobody", "A few songs name nobody",
+            "From Phoenix on. On older mixes it’s how players voted",
+            "What you haven’t passed has none, and mixes before Phoenix give letters alone"
+        ], page.FindAll(".f-tips > p").Select(tip => tip.TextContent));
+        Assert.Contains("Who made the song, alone, with others or under another name", page.Markup);
+    }
+
+    [Fact]
     [Trait("Verifies", "PQL-017")]
     public void EveryFieldAndEveryBadgeHasItsWords()
     {
         var fields = PqlFieldWords.OfTheReader(L);
 
-        Assert.Equal(27, fields.Count);
+        Assert.Equal(29, fields.Count);
         Assert.All(fields, field => Assert.True(field is { Name.Length: > 0, Holds.Length: > 0 } && field.Name != field.Field));
         var twists = new[] { "Twist 90", "Over-90 Twists", "Close Twists", "Far Twists" };
         Assert.All(BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Except(twists),
