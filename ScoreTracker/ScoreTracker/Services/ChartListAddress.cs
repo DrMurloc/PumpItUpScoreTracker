@@ -64,6 +64,11 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
         return this with { Text = text ?? Text, Filter = filter ?? Filter, Page = 1, IsOlder = false };
     }
 
+    public ChartListAddress With(bool you)
+    {
+        return (this with { You = you, Page = Sort == null ? 1 : Page, IsOlder = false }).WithoutTheUsualSort();
+    }
+
     public ChartListAddress SortedBy(ChartSearchSort sort)
     {
         return (this with { Sort = sort, IsTurnedRound = sort == SortInUse && !IsTurnedRound, Page = 1, IsOlder = false })

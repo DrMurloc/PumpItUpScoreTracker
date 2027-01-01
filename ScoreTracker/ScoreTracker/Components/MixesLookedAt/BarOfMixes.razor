@@ -1,0 +1,32 @@
+@using ScoreTracker.Components
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.SharedKernel.Enums
+@inject ICurrentUserAccessor CurrentUser
+
+<div class="mx-bar">
+    <MixBar Mix="Mix" Looked="Looked" Of="Of" Since="TheFirstCameOut" Load="@(Counts == null ? Load.First : Load.Ready)" Counts="Counts ?? NotYet" Passed="@(CurrentUser.IsLoggedIn ? Passed ?? NotYet : null)" Viewer="Viewer" You="You" YouChanged="YouChanged" OnLook="OnLook" />
+</div>
+
+@code {
+    private const int TheFirstCameOut = 1999;
+
+    private static readonly IReadOnlyDictionary<MixEnum, int> NotYet = new Dictionary<MixEnum, int>();
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Looked { get; set; } = [];
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<MixEnum, int>? Counts { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<MixEnum, int>? Passed { get; set; }
+
+    [Parameter] public ListOf Of { get; set; }
+
+    [Parameter] public bool You { get; set; }
+
+    [Parameter] public EventCallback<bool> YouChanged { get; set; }
+
+    [Parameter] public EventCallback<MixLook> OnLook { get; set; }
+
+    private PlayerCard? Viewer => CurrentUser.IsLoggedIn ? new PlayerCard(CurrentUser.User.Name) { Picture = CurrentUser.User.ProfileImage.ToString() } : null;
+}

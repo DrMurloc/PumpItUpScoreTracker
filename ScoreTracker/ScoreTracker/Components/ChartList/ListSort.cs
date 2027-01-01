@@ -11,10 +11,10 @@ public sealed record ListSort(ChartSearchSort By, string Words, string First, st
 
     public bool IsDown(bool isTurnedRound) => StartsUp == isTurnedRound;
 
-    public static ListSort In(IReadOnlyList<ListSort> offered, ChartSearchSort? asked) =>
-        offered.FirstOrDefault(sort => sort.By == asked) ?? offered.First(sort => sort.By == ChartSearchSort.Level);
+    public static ListSort In(IReadOnlyList<ListSort> offered, ChartSearchSort inUse) =>
+        offered.FirstOrDefault(sort => sort.By == inUse) ?? offered.First(sort => sort.By == ChartSearchSort.Level);
 
-    public static IReadOnlyList<ListSort> OfferedTo(bool isSignedIn, IStringLocalizer<App> L)
+    public static IReadOnlyList<ListSort> OfferedTo(bool isSignedIn, bool overSeveralMixes, IStringLocalizer<App> L)
     {
         ListSort[] everybodys =
         [
@@ -28,14 +28,18 @@ public sealed record ListSort(ChartSearchSort By, string Words, string First, st
             new(ChartSearchSort.Nps, L["NPS"], L["highest first"], L["lowest first"]),
             new(ChartSearchSort.Duration, L["Duration"], L["longest first"], L["shortest first"])
         ];
+        ListSort[] throughTheMixes = overSeveralMixes
+            ? [new(ChartSearchSort.MixesItStoodOn, L["Mixes it stood on"], L["most first"], L["fewest first"]), new(ChartSearchSort.LevelChanges, L["Level changes"], L["most first"], L["fewest first"])]
+            : [];
         return isSignedIn
             ?
             [
                 new(ChartSearchSort.YoursFirst, L["Yours first"], L["most mixes"], L["fewest mixes"]),
                 .. everybodys,
                 new(ChartSearchSort.MyGrade, L["Charts: My grade"], L["highest first"], L["lowest first"]),
-                new(ChartSearchSort.MyRecent, L["My recent"], L["newest first"], L["oldest first"])
+                new(ChartSearchSort.MyRecent, L["My recent"], L["newest first"], L["oldest first"]),
+                .. throughTheMixes
             ]
-            : everybodys;
+            : [.. everybodys, .. throughTheMixes];
     }
 }

@@ -45,6 +45,4 @@ public sealed class AdminRuns
     public IEnumerable<(RunsIn Where, RunRecord Run)> Presses => AdminParts.All.SelectMany(part => part.RunNames)
         .Select(name => (Where: AdminParts.WhereItRuns(name)!, Run: PressOf(name))).Where(each => each.Run is { Kind: RunKind.Press, Broke: false })
         .OrderByDescending(each => each.Run!.EndedAt ?? DateTimeOffset.MaxValue).Select(each => (each.Where, each.Run!));
-
-    public bool HasFinished(AdminButton button) => button.RunNames.All(name => LastOf(name)?.Run.Outcome == RunOutcome.Finished);
 }

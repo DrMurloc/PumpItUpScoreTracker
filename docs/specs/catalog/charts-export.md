@@ -9,20 +9,21 @@ claims:
 
 The Export CSV button on `/Charts` opens the Export charts dialog, where a viewer ticks the columns they want and
 downloads the charts matching the page's filters as a CSV file. The file's headers are fixed English names so a
-spreadsheet or a community tool can read it, apart from the piucenter columns, whose names follow PIU Center's data. A
-column the mix in view cannot carry is never offered or written, and the columns about a player's own scores are left
-out for a visitor who is not signed in. Anyone may download the file, signed in or not. How `/Charts` searches and
-filters (see CHLIST-007), a chart's own address, its skill chips, its PIU Center analysis, its PUMBILITY value and how
-a CSV download is encoded have their own specs; this one says what the dialog offers and what the file holds.
+spreadsheet or a community tool can read it, apart from the piucenter columns, whose names follow PIU Center's data.
+Over several mixes it holds each chart once, as the list does. A column no mix looked at can carry is never offered or
+written, and the columns about a player's own scores are left out for a visitor who is not signed in. Anyone may
+download the file, signed in or not. How `/Charts` searches and filters (see CHLIST-007), a chart's own address, its
+skill chips, its PIU Center analysis, its PUMBILITY value and how a CSV download is encoded have their own specs; this
+one says what the dialog offers and what the file holds.
 
 ## Requirements
 
 ### Requirement: EXPORT-001 The Export charts dialog
 The Export CSV button on `/Charts` MUST open the Export charts dialog, which MUST say how many charts the page's
-current filters match as "{n} charts · current filters", show its column groups (see EXPORT-002), and end with the file
-name the download will carry and the number of columns it will hold as "{file name} · {n} columns". Download CSV MUST
-download the file for the mix in view and the page's current filters, and MUST be off while no column is ticked;
-Close MUST close the dialog.
+current filters match as "{n} charts · current filters", show its column groups (see EXPORT-002), and end with the
+file name the download will carry and the number of columns it will hold as "{file name} · {n} columns". Download CSV
+MUST download the file for the mixes the page looks at and its current filters, and MUST be off while no column is
+ticked; Close MUST close the dialog.
 
 #### Scenario: the dialog on a filtered page
 - **GIVEN** a visitor's mix in view is Phoenix 2, `/Charts` is filtered to doubles from level 22 up and matches 212 charts, and the six default columns are ticked
@@ -31,17 +32,18 @@ Close MUST close the dialog.
 - **AND** it ends "charts_phoenix-2.csv · 6 columns"
 
 ### Requirement: EXPORT-002 Which columns the dialog offers
-The dialog MUST offer its columns in the groups below, each group showing only the columns the mix in view carries
-(see EXPORT-008 and EXPORT-009), and a group with nothing to offer MUST NOT be shown. My columns MUST be shown only to a
-signed-in player. The piucenter columns group MUST be shown only while PIU Center analysis is held for some chart, each
-family chip printing how many columns it adds as "×{n}" and shown only when it adds at least one, under the caption
-"These come straight from piucenter. Header names can change when their data changes."
+The dialog MUST offer its columns in the groups below, each group showing only the columns that the mix in view, or
+one of the mixes looked at (see CHLIST-019), carries (see EXPORT-008 and EXPORT-009), and a group with nothing to
+offer MUST NOT be shown. My columns MUST be shown only to a signed-in player. The piucenter columns group MUST be
+shown only while PIU Center analysis is held for some chart, each family chip printing how many columns it adds as
+"×{n}" and shown only when it adds at least one, under the caption "These come straight from piucenter. Header names
+can change when their data changes."
 
 | Group | Its chips |
 |---|---|
 | Chart columns | the chart columns of EXPORT-008 |
 | Community columns | the community columns of EXPORT-008 |
-| My columns | the columns of EXPORT-009 the mix in view carries |
+| My columns | the columns of EXPORT-009 those mixes carry |
 | piucenter columns | Chart analysis, Skill emphasis, Top-3 skills, Practice ranks, Chart ending, Rare patterns (see EXPORT-010) |
 
 #### Scenario: a visitor sees no My columns
@@ -80,10 +82,10 @@ Pass Difficulty ticked.
 
 ### Requirement: EXPORT-005 The file holds what the list shows
 `GET Charts/Export.csv` MUST answer anyone, signed in or not, with exactly the charts `/Charts` lists for the same
-`Text`, `Filter` and `Sort` (see CHLIST-007), of all its pages, one row for each and in the same order. The older keys
-MUST be read as CHLIST-008 says, so that a file whose address somebody wrote with them still comes. A filter that
-can't be read MUST give the header row alone, and never every chart (see CHLIST-011). What a filter asks about the
-player MUST be left out for somebody who isn't signed in, and the file holds what fits the rest.
+`Text`, `Filter`, `Sort`, `Mixes` and `You` (see CHLIST-007), of all its pages, one row for each and in the same
+order. The older keys MUST be read as CHLIST-008 says, so that a file whose address somebody wrote with them still
+comes. A filter that can't be read MUST give the header row alone, and never every chart (see CHLIST-011). What a
+filter asks about the player MUST be left out for somebody who isn't signed in, and the file holds what fits the rest.
 
 #### Scenario: a player's Favorites
 - **GIVEN** 12 of the S20s of Phoenix 2 are Favorites of PlayerOne's, and `/Charts` shows them those 12
@@ -101,23 +103,31 @@ player MUST be left out for somebody who isn't signed in, and the file holds wha
 - **THEN** it lists every chart of Phoenix at 20
 
 ### Requirement: EXPORT-006 The mix a file is for
-The file MUST be for the mix `Mix` names, by its name in any letter case, as the Export charts dialog always sends the
-mix in view. Without a `Mix`, the file MUST be for the mix saved on a signed-in player's account, and for Phoenix when
-there is none or the caller is not signed in.
+The file MUST be for the mixes `Mixes` names, read as `/Charts` reads them (see CHLIST-019), with one row for each
+chart. `Mix`, `Level` and every other column that belongs to a mix MUST then be those of the mix the chart is read on
+(see CHLIST-020), and blank where that mix has no such thing. Without `Mixes` the file MUST be for the mix `Mix`
+names, by its name in any letter case, as the Export charts dialog sends the mix in view. Without either, the file
+MUST be for the mix saved on a signed-in player's account, and for Phoenix when there is none or the caller is not
+signed in.
 
 #### Scenario: a request without a mix
 - **GIVEN** a visitor who is not signed in, whose browser last picked Phoenix 2
 - **WHEN** they request `GET Charts/Export.csv?Columns=Song`
 - **THEN** the file lists Phoenix charts
 
+#### Scenario: every mix
+- **GIVEN** PICK ME S17 was on Prime 2 and XX, and on nothing newer
+- **WHEN** a visitor downloads the list of All Mixes with `Song`, `Level` and `Mix`
+- **THEN** it has one row, `PICK ME,17,XX`
+
 ### Requirement: EXPORT-007 Which columns the file holds
 The file MUST hold the columns `Columns` names, a comma-separated list of column keys (EXPORT-008, EXPORT-009) and
-piucenter family keys (EXPORT-010) matched in any letter case, and the six default columns of EXPORT-004 when `Columns`
-is missing or empty. A key MUST be dropped without an error when it names no column, when its column is not carried by
-the file's mix, or when it is a My column and the caller is not signed in. When nothing is left, the answer MUST be
-`400` with the sentence "No exportable columns requested." The header row MUST be the column keys exactly as written in
-EXPORT-008 and EXPORT-009, in the order those tables list them whatever order `Columns` asked in, followed by the
-piucenter columns (EXPORT-010).
+piucenter family keys (EXPORT-010) matched in any letter case, and the six default columns of EXPORT-004 when
+`Columns` is missing or empty. A key MUST be dropped without an error when it names no column, when its column is
+carried by none of the file's mixes, or when it is a My column and the caller is not signed in. When nothing is left,
+the answer MUST be `400` with the sentence "No exportable columns requested." The header row MUST be the column keys
+exactly as written in EXPORT-008 and EXPORT-009, in the order those tables list them whatever order `Columns` asked
+in, followed by the piucenter columns (EXPORT-010).
 
 #### Scenario: request order does not matter
 - **GIVEN** PlayerOne is signed in
@@ -172,9 +182,10 @@ every number but the BPM written with a `.` for the decimal point, and blank whe
 - **THEN** its row reads `CoOp,3,3,` with the step artist blank
 
 ### Requirement: EXPORT-009 The My columns
-Each My column MUST be offered only on the mixes the table names, and MUST carry the signed-in player's record on the
-chart on the file's mix as the table gives, blank where the player holds no record there or the record does not carry
-the value. The judgment and max combo columns MUST carry the play that set the record, as kept with it.
+Each My column MUST be offered only on the mixes the table names, or where one of them is among several, and MUST
+carry the signed-in player's record on the chart on the mix of its row (see EXPORT-006) as the table gives, blank
+where the player holds no record there or the record does not carry the value. The judgment and max combo columns MUST
+carry the play that set the record, as kept with it.
 
 | Key | Chip | Offered on | Carries |
 |---|---|---|---|
@@ -242,7 +253,8 @@ doubled.
 
 ### Requirement: EXPORT-012 The file's name and encoding
 The file MUST be named `charts_{mix}.csv`, {mix} being the file's mix written the way a chart's address writes it (see
-CPAGE-002), and MUST be written the way SHEET-016 says every CSV download PIU Scores serves is written.
+CPAGE-002), or as the last rows of the table say for several mixes, and MUST be written the way SHEET-016 says every
+CSV download PIU Scores serves is written.
 
 | Mix | File name |
 |---|---|
@@ -251,6 +263,8 @@ CPAGE-002), and MUST be written the way SHEET-016 says every CSV download PIU Sc
 | XX | `charts_xx.csv` |
 | NX / New Xenesis | `charts_nx-new-xenesis.csv` |
 | Rise Arcade | `charts_rise-arcade.csv` |
+| All Mixes | `charts_all-mixes.csv` |
+| NX to Fiesta 2 | `charts_nx-new-xenesis_to_fiesta-2.csv` |
 
 #### Scenario: a Phoenix 2 download
 - **GIVEN** a visitor's mix in view is Phoenix 2

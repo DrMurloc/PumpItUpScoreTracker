@@ -7,6 +7,10 @@
     else
     {
         <h2>@Says</h2>
+        @if (List.Elsewhere is { } elsewhere)
+        {
+            <Button Kind="Kind.Primary" Href="@elsewhere.Address.Written">@L["{0} on other mixes", elsewhere.Charts.ToString("N0")]</Button>
+        }
         @if (_ways.Count > 0)
         {
             <ul>
@@ -17,14 +21,31 @@
             </ul>
         }
     }
-    <a class="over" href="@ChartListAddress.Root">@L["Start over"]</a>
+    <a class="over" href="@_anew.Written">@L["Start over"]</a>
 </div>
+@if (List.Elsewhere is { Songs: { Count: > 0 } songs })
+{
+    <ul class="cl-elsewhere">
+        @foreach (var song in songs)
+        {
+            <li @key="song.Song">
+                <a href="@((_anew.Over(ChartListMixes.All) with { Text = song.Song.Name }).Written)">
+                    <Jacket Song="song.Song" />
+                    <b translate="no">@song.Song.Name</b>
+                    <small><span translate="no">@song.Song.Artist</span><br />@(song.First == song.Last ? song.First.GetShortName() : L["{0} to {1}", song.First.GetShortName(), song.Last.GetShortName()])</small>
+                    <span class="levels">@foreach (var (lowest, highest) in song.Levels) {<span @key="lowest.Type"><ScoreTracker.Components.DifficultyBubble Chart="lowest" Mix="lowest.Mix" />@if (highest != lowest) {<i></i><ScoreTracker.Components.DifficultyBubble Chart="highest" Mix="highest.Mix" />}</span>}</span>
+                </a>
+            </li>
+        }
+    </ul>
+}
 
 @code {
     private const int MostWays = 3;
 
     private IReadOnlyList<WayOut> _ways = [];
     private string[] _without = [];
+    private ChartListAddress _anew = ChartListAddress.Empty;
 
     [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
 
@@ -34,20 +55,23 @@
 
     private string? Typed => List.Asked.Text;
 
-    private string Says
+    private string Says => (List.Mixes is [var mix] ? mix.GetShortName() : null, ChartListMixes.AreAll(List.Mixes)) switch
     {
-        get
-        {
-            var mix = List.Mix.GetShortName();
-            if (Typed != null && Page.Conditions.Count == 0) return L["Nothing is called “{0}” on {1}", Typed, mix];
-            return _ways.Count > 0 ? L["No chart on {0} fits all of it", mix] : L["No chart on {0} fits", mix];
-        }
-    }
+        ({ } name, _) when IsOnlyTyped => L["Nothing is called “{0}” on {1}", Typed!, name],
+        ({ } name, _) => _ways.Count > 0 ? L["No chart on {0} fits all of it", name] : L["No chart on {0} fits", name],
+        (_, true) when IsOnlyTyped => L["Nothing is called “{0}” on any mix", Typed!],
+        (_, true) => _ways.Count > 0 ? L["No chart on any mix fits all of it"] : L["No chart on any mix fits"],
+        _ when IsOnlyTyped => L["Nothing is called “{0}” on these mixes", Typed!],
+        _ => _ways.Count > 0 ? L["No chart on these mixes fits all of it"] : L["No chart on these mixes fits"]
+    };
+
+    private bool IsOnlyTyped => Typed != null && Page.Conditions.Count == 0;
 
     protected override void OnParametersSet()
     {
         _without = L["Without {0}"].Value.Split("{0}");
-        var words = new PqlWords(L, List.Mix, everyMix: true);
+        _anew = ChartListAddress.Empty with { Mixes = List.Asked.Mixes, You = List.Asked.You };
+        var words = new PqlWords(L, List.Mixes, everyMix: true);
         var ways = Page.Conditions.Count + (Typed == null ? 0 : 1) < 2
             ? []
             : Page.Conditions.Select(condition => new WayOut(words.InShort(condition), List.Asked.With(filter: condition.Without), condition.CountWithout))

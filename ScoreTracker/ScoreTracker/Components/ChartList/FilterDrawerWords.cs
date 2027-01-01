@@ -1,15 +1,22 @@
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Components.MixesLookedAt;
 using ScoreTracker.Web.Components.Pql;
 
 namespace ScoreTracker.Web.Components.ChartList;
 
-public sealed class FilterDrawerWords(IStringLocalizer<App> L, MixEnum mix)
+public sealed class FilterDrawerWords(IStringLocalizer<App> L, IReadOnlyList<MixEnum> mixes)
 {
-    private readonly PqlConditionWords _conditions = new(L, everyMix: true);
+    private readonly PqlConditionWords _conditions = new(L, everyMix: true, mixes.Count > 1);
 
-    public string TheMix => mix.GetShortName();
+    private string TheMix => MixesInWords.Of(mixes, L);
+
+    private bool AreSeveral => mixes.Count > 1;
+
+    public string NobodyRatedThem => AreSeveral ? L["Nobody has rated the charts of these mixes."] : L["Nobody has rated the charts of {0}.", TheMix];
+
+    public string EverythingByThen => L["For a machine that’s behind: everything {0} had by then.", TheMix];
 
     public string Of(PqlHelpCondition condition)
     {
@@ -22,7 +29,7 @@ public sealed class FilterDrawerWords(IStringLocalizer<App> L, MixEnum mix)
         {
             FilterPart.Level => L["Level"],
             FilterPart.Type => L["Type"],
-            FilterPart.YourScores => L["Your scores on {0}", TheMix],
+            FilterPart.YourScores => AreSeveral ? L["Your scores on the mix it shows"] : L["Your scores on {0}", TheMix],
             FilterPart.Skills => L["Skills"],
             FilterPart.SongArtist => L["Charts: Song Artist"],
             FilterPart.StepArtist => L["Step Artist"],
@@ -54,7 +61,7 @@ public sealed class FilterDrawerWords(IStringLocalizer<App> L, MixEnum mix)
             FilterKind.Bpm => L["BPM"],
             FilterKind.BpmChanges => L["Its speed"],
             FilterKind.Duration => L["Length"],
-            FilterKind.Debut => L["What {0} did to it", TheMix],
+            FilterKind.Debut => AreSeveral ? L["What its last mix here did to it"] : L["What {0} did to it", TheMix],
             FilterKind.Version => L["Added to {0} in", TheMix],
             FilterKind.DebutMix => L["First came out on"],
             _ => L["Was it on this mix?"]
@@ -63,6 +70,7 @@ public sealed class FilterDrawerWords(IStringLocalizer<App> L, MixEnum mix)
 
     public string Of(FilterKind kind, FilterChoice choice)
     {
+        if (kind == FilterKind.EverLevel) return choice.IsOn ? L["At any time in its life"] : L["Add the ones that were {0} once", _conditions.InShort(choice.Means)];
         if (choice.Means is not PqlAsks { Values: [var value] } asks) return L["Broken"];
         return kind switch
         {

@@ -20,6 +20,7 @@ public enum FilterPart
 public enum FilterKind
 {
     OldLevel,
+    EverLevel,
     Type,
     YourScores,
     Skill,

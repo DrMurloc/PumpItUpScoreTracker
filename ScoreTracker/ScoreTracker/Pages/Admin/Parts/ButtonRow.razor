@@ -16,17 +16,14 @@
         }
         <Facts Of="Button.Facts" />
     </div>
-    @if (!IsOver)
-    {
-        <div class="act">@Act</div>
-    }
+    <div class="act">@Act</div>
     @if (_isOpen)
     {
         <div class="wide">@Form</div>
     }
     @foreach (var (where, run) in Presses)
     {
-        <div class="wide" @key="where.Id"><PressLine Title="@(where.Mix == null ? null : where.Name)" Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Usual" IsTheLast="IsOver" OnHide="() => OnHide.InvokeAsync(run.Id)" Where="where" OnPress="OnPress" /></div>
+        <div class="wide" @key="where.Id"><PressLine Title="@(where.Mix == null ? null : where.Name)" Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Usual" OnHide="() => OnHide.InvokeAsync(run.Id)" Where="where" OnPress="OnPress" /></div>
     }
 </li>
 
@@ -47,8 +44,6 @@
     [Parameter] public Func<RunRecord, CrashReason>? Reasons { get; set; }
 
     [Parameter] public bool IsMarked { get; set; }
-
-    [Parameter] public bool IsOver { get; set; }
 
     [Parameter] public MixEnum? Picked { get; set; }
 

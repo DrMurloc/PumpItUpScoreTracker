@@ -85,9 +85,6 @@ public sealed record BanToolMakerCommand(Guid UserId, string? Notes) : IRequest;
 public sealed record LiftToolMakerBanCommand(Guid UserId) : IRequest;
 
 [ExcludeFromCodeCoverage]
-public sealed record SetToolMakerBanNotesCommand(Guid UserId, string? Notes) : IRequest;
-
-[ExcludeFromCodeCoverage]
 public sealed record RecordToolClickCommand(Guid ToolId) : IRequest;
 
 [ExcludeFromCodeCoverage]

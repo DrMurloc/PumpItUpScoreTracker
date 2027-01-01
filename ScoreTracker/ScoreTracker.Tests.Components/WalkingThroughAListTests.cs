@@ -55,6 +55,29 @@ public sealed class WalkingThroughAListTests : OneChartTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "DETAILS-002")]
+    [Trait("Verifies", "DETAILS-023")]
+    [InlineData(FeatureState.Live, "XX", "Rise")]
+    [InlineData(FeatureState.Dark, null, null)]
+    public async Task InAListOverSeveralMixesEachChartIsShownOnItsOwnAndAnotherThanTheMixInViewIsNamed(FeatureState everyMix, string? first, string? third)
+    {
+        Toggles.Set(FeatureToggle.EveryMix, everyMix);
+        var mixes = new[] { MixEnum.XX, MixEnum.Phoenix2, MixEnum.Rise };
+        var dialog = Open(NineteenFifty, MixEnum.XX, p => p.Add(d => d.List, () => new[] { NineteenFifty, Kugutsu, Papasito }.Zip(mixes, (chart, mix) => new ChartInList(chart) { Mix = mix })));
+
+        Assert.Equal(first, OnMix());
+        await NextAsync(dialog);
+        Assert.Null(OnMix());
+        await NextAsync(dialog);
+        Assert.Equal(third, OnMix());
+
+        Mediator.Verify(m => m.Send(new GetPhoenixScoresForChartQuery(Kugutsu.Id, MixEnum.Phoenix2), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(new GetPhoenixScoresForChartQuery(Papasito.Id, MixEnum.Rise), It.IsAny<CancellationToken>()), Times.Once);
+
+        string? OnMix() => dialog.FindAll(".titles .on-mix").SingleOrDefault()?.TextContent;
+    }
+
+    [Theory]
     [Trait("Verifies", "DETAILS-023")]
     [InlineData(ChartType.Single, 20, MixEnum.Phoenix2, "1 of 2")]
     [InlineData(ChartType.HalfDouble, 21, MixEnum.Rise, "1 of 2 in HD21")]

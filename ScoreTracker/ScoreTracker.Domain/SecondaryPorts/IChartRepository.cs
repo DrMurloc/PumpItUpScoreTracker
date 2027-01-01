@@ -35,10 +35,6 @@ public interface IChartRepository
         CancellationToken cancellationToken = default);
 
     Task SetChartVideo(Guid id, Uri videoUrl, Name channelName, CancellationToken cancellationToken = default);
-    Task UpdateSong(Name songName, Bpm bpm, CancellationToken cancellationToken = default);
-
-    Task UpdateChart(Guid chartId, Name stepArtist,
-        CancellationToken cancellationToken = default);
 
     Task UpdateNoteCount(MixEnum mix, Guid chartId, int noteCount, CancellationToken cancellationToken = default);
 
@@ -57,7 +53,6 @@ public interface IChartRepository
     Task<IDictionary<Name, Name>> GetSongNames(Name cultureCode,
         CancellationToken cancellationToken);
 
-    Task UpdateSongImage(Name songName, Uri newImage, CancellationToken cancellationToken = default);
     void ClearCache();
 
     Task<IReadOnlySet<Guid>> GetKnownIds(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);

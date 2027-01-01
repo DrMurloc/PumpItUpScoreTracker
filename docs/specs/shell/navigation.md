@@ -124,12 +124,13 @@ pages and goes back and forward. While Menu's sheet is open Menu MUST be marked 
 ### Requirement: NAV-016 The bottom nav slides away on scroll, and a page may dock actions above it or take the whole screen
 Below 960 pixels wide, on every page, scrolling down more than 8 pixels, however slowly, MUST slide the bottom nav
 away, and scrolling up more than 8 pixels or reaching the top or the end of the page MUST bring it back; every page
-MUST open with the bottom nav shown. A page MUST be able to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the
-bottom nav is away, and MUST NOT add anything to the menus or the bottom nav. While a page takes the whole screen the
-app bar and the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Weekly
-Charts (see WEEKPAGE-002), the Chart Randomizer (see RAND-016) and a tournament's page (see TDRAW-021) dock a bar
-there. Match mode is the one view that takes the whole screen: the Chart Randomizer's (see RAND-030), left by "Back to
-the draw", and a tournament's (see TDRAW-025), left by the tournament's name.
+MUST open with the bottom nav shown. A page MUST be able to put its own actions in a bar just above the bottom nav,
+which takes the foot of the screen while the bottom nav is away, and MUST NOT add anything to the menus or the bottom
+nav. While a page takes the whole screen the app bar and the bottom nav MUST be hidden at every width, and the page's
+own way back is the only way out. Weekly Charts (see WEEKPAGE-002), the chart list (see CHLIST-019), the Chart
+Randomizer (see RAND-016) and a tournament's page (see TDRAW-021) dock a bar there. Match mode is the one view that
+takes the whole screen: the Chart Randomizer's (see RAND-030), left by "Back to the draw", and a tournament's (see
+TDRAW-025), left by the tournament's name.
 
 #### Scenario: scrolling a long page
 - **GIVEN** a player on a phone is at the top of `/ChartRandomizer`

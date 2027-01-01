@@ -61,13 +61,13 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
         Assert.Equal(EscapedCanonical, await SwitchToPhoenix2Async(EscapedCanonical, EscapedCanonical));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "CURMIX-003")]
-    public async Task SwitchingMixKeepsTheFilterAndThePageSetSinceTheListLoaded()
+    [InlineData("/Charts?LevelMin=20&Page=2", "/Charts?LevelMin=20&Page=2")]
+    [InlineData("/Charts?Mixes=nx-new-xenesis..fiesta-2&Filter=passedOn%20%3D%20none&Page=2", "/Charts?Filter=passedOn%20%3D%20none&Page=2")]
+    public async Task SwitchingMixKeepsTheFilterAndThePageSetSinceTheListLoadedAndShowsTheMixPicked(string now, string leadsTo)
     {
-        const string now = "/Charts?LevelMin=20&Page=2";
-
-        Assert.Equal(now, await SwitchToPhoenix2Async("/Charts", now));
+        Assert.Equal(leadsTo, await SwitchToPhoenix2Async("/Charts", now));
     }
 
     private async Task<string?> SwitchToPhoenix2Async(string loaded, string? addressAtThePress)

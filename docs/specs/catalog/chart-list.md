@@ -4,24 +4,26 @@ claims:
   routes: [/Charts]
   api: [GET StepArtists, GET Chart, GET Record]
 ---
-# The chart list - every chart of a mix, to search, filter and sort
+# The chart list - every chart of a mix, or of all of them, to search, filter and sort
 
 ## Purpose
 
-`/Charts` lists every chart of the mix in view, for anyone. A player types part of a name or a level, presses a quick
-filter, says more in the drawer, or opens a link somebody sent them, and sorts what's left. Each result says which mix
-the chart comes from and, once signed in, how they stand on it. The address holds the whole search, so it can be kept
-and shared. What a filter can ask, and what it finds, is the filter language's (see PQL-001). The parts the list is
-made of are the component library's (see GAMELIB-006, MIXKIT-010, MIXKIT-011). The chart's dialog (see DETAILS-001),
-the score form (see RECORD-001), the lists To Do and Favorites (see CHARTS-021) and the export (see EXPORT-001) have
-specs of their own.
+`/Charts` lists every chart of the mix in view, or of every mix there ever was, for anyone. A player types part of a
+name or a level, presses a quick filter, says more in the drawer, or opens a link somebody sent them, and sorts what's
+left. Each result says which mix the chart comes from and, once signed in, how they stand on it. The address holds the
+whole search, so it can be kept and shared. What a filter can ask, and what it finds, is the filter language's (see
+PQL-001). The parts the list is made of are the component library's (see GAMELIB-006, and MIXKIT-001 for a chart's
+line, MIXKIT-007 for the bar of mixes, MIXKIT-010 and MIXKIT-011). The chart's dialog (see DETAILS-001), the score
+form (see RECORD-001), the lists To Do and Favorites (see CHARTS-021) and the export (see EXPORT-001) have specs of
+their own.
 
 ## Requirements
 
-### Requirement: CHLIST-001 Every chart of the mix in view, 24 to a page
-`/Charts` MUST list, for anyone, every chart of the mix in view (see CURMIX-007) that fits what's asked, each once and
-never a ghost chart (see GHOST-002). It MUST say how many they are and name the mix, and MUST show 24 to a page, with
-a pager where there's more than one. An address that names a page past the last MUST show the last one.
+### Requirement: CHLIST-001 Every chart, 24 to a page
+`/Charts` MUST list, for anyone, every chart of the mix in view (see CURMIX-007), or of the mixes looked at (see
+CHLIST-019), that fits what's asked, each once and never a ghost chart (see GHOST-002). It MUST say how many they are
+and name the mix or the mixes, and MUST show 24 to a page, with a pager where there's more than one. An address that
+names a page past the last MUST show the last one.
 
 #### Scenario: a first look
 - **GIVEN** Phoenix 2, the mix in view, has 4,940 charts
@@ -147,10 +149,10 @@ details (see CHLIST-012).
 - **THEN** the results stand as the Table
 
 ### Requirement: CHLIST-006 The sorts, and which way each runs
-The list MUST open on Level and offer the sorts of the table. A press on another sort MUST run it the way the table
-gives, and a press on the one in use MUST turn it round. A chart without the fact MUST come last whichever way it
-runs, and charts that tie MUST follow by the song's name. A sort somebody picked MUST be printed on every result, in
-the words of the table; the one the list opens with isn't.
+The list MUST open on Level, but for what CHLIST-023 and CHLIST-024 say, and offer the sorts of the table. A press on
+another sort MUST run it the way the table gives, and a press on the one in use MUST turn it round. A chart without
+the fact MUST come last whichever way it runs, and charts that tie MUST follow by the song's name. A sort somebody
+picked MUST be printed on every result, in the words of the table; the one the list opens with isn't.
 
 | Sort | First | Goes by | Printed, and where nobody knows |
 |---|---|---|---|
@@ -181,15 +183,17 @@ the words of the table; the one the list opens with isn't.
 What's typed, the filter, the sort and the page MUST be read from the address and written back to it with every
 change, under the keys of the table and without loading the page again, so that a link opens the same search for
 anybody. A key MUST be left out where it says nothing new, and one that names nothing MUST count as missing. A change
-to the search, the filter or the sort MUST lead to the first page. Each change MUST be one step in the browser's
-history, a word typed in one go as well, and Back MUST bring the list as it was, at the height it was left. The look
-MUST NOT be part of the address.
+to the search, the filter, the sort or the mixes MUST lead to the first page. Each change MUST be one step in the
+browser's history, a word typed in one go as well, and Back MUST bring the list as it was, at the height it was left.
+The look MUST NOT be part of the address.
 
 | Key | Holds |
 |---|---|
 | `Text` | what's typed (see CHLIST-002) |
 | `Filter` | the filter (see PQL-001) |
 | `Sort` | the sort by its English name, with `~back` behind it when it's turned round |
+| `Mixes` | which mixes are looked at (see CHLIST-019) |
+| `You` | `1` while "You" is on (see CHLIST-023) |
 | `Page` | the page, from 2 up |
 
 #### Scenario: a link somebody sent
@@ -269,7 +273,8 @@ of charts it brings and only where that's one or more.
 | Way out | What it does |
 |---|---|
 | "Without {condition}", for up to three conditions of the filter, the one that brings most first | takes that one away |
-| "Start over", always | takes the search and the whole filter away |
+| "{n} on other mixes", unless every mix is looked at; from one mix, with eight songs or fewer, those songs stand under it | goes to All Mixes with the same search and filter |
+| "Start over", always | takes the search and the whole filter away, and stays on the mixes |
 
 #### Scenario: one condition too many
 - **GIVEN** Phoenix 2 has 118 charts at S22, 4 of them of a remix, and PlayerOne has passed all 4
@@ -278,9 +283,10 @@ of charts it brings and only where that's one or more.
 - **AND** it offers to go without each of the three, "Remix" among them, with what each would bring
 
 #### Scenario: a name the mix doesn't have
-- **GIVEN** no chart of Phoenix 2 has "adios" in a name, nor anything near it
+- **GIVEN** nothing on Phoenix 2 is called "adios", and 22 charts of three songs are on older mixes
 - **WHEN** somebody types it
-- **THEN** the page reads "Nothing is called “adios” on Phoenix 2", with "Start over"
+- **THEN** the page reads "Nothing is called “adios” on Phoenix 2", with "22 on other mixes" and "Start over"
+- **AND** the three songs stand under it
 
 ### Requirement: CHLIST-011 A filter nobody can read finds nothing, and one about a player needs them
 An address whose filter can't be read (see PQL-011) MUST list no chart, and never every chart. It MUST say "The filter
@@ -346,11 +352,11 @@ and lists MUST NOT wait for 13:00 UTC.
 
 ### Requirement: CHLIST-014 On a wide page the Table has columns, and a head sorts
 From 960 pixels wide the Table MUST have the columns below, in this order; narrower, each chart is a row without
-heads. A column MUST NOT be there where nobody knows it of any chart of the mix. Where there's no room for all, whole
-columns MUST go, in the order of the last column and never the one the list is sorted by. A press on a head MUST sort
-as the menu does (see CHLIST-006), a second one MUST turn it round, and the head in use MUST say which way it runs. A
-sort that was picked and has no column MUST bring one of its own. What nobody knows of a chart MUST read "–", and a
-press anywhere on a row MUST open the chart's details.
+heads. A column MUST NOT be there where nobody knows it of any chart of the mixes looked at. Where there's no room for
+all, whole columns MUST go, in the order of the last column and never the one the list is sorted by. A press on a head
+MUST sort as the menu does (see CHLIST-006), a second one MUST turn it round, and the head in use MUST say which way
+it runs. A sort that was picked and has no column MUST bring one of its own. What nobody knows of a chart MUST read
+"–", and a press anywhere on a row MUST open the chart's details.
 
 | Column | Holds | Sorts by | Goes |
 |---|---|---|---|
@@ -358,6 +364,7 @@ press anywhere on a row MUST open the chart's details.
 | Chart | the jacket, the song's name and who made it, with a bookmark on a To Do chart | Name | never |
 | Step Artist | who made the steps | - | last |
 | From | where it's from (see CHLIST-005) | Newest content | sixth |
+| Through the mixes, over several mixes in place of From | the chart's line (see MIXKIT-001) | Mixes it stood on (see CHLIST-024) | sixth |
 | Skills | PIU Center's own picks for it | - | fifth |
 | Pass Difficulty | its tier, in the tier's color | Pass Difficulty | fourth |
 | Scoring level | with one decimal | Scoring level | third |
@@ -411,7 +418,7 @@ own, is written in PQL.
 
 | Part | Asks | There |
 |---|---|---|
-| Level | the levels, on the map of CHOOSE-001; before Exceed the names levels had | always |
+| Level | the levels, on the map of CHOOSE-001; before Exceed the names levels had. Beside a level that's picked, "Add the ones that were {level} once" asks for every level a chart ever had (see PQL-028), with how many that adds | always |
 | Type | the chart types | where two of them would find something |
 | Your scores | Passed, Not passed, Broken, Not played | signed in |
 | Skills | the nine most charts have, or all of them | always |
@@ -463,3 +470,114 @@ CHLIST-011).
 - **WHEN** they look over the list
 - **THEN** "S22" and "Twists" stand there, each with a ✕, and "Not passed" is lit among the quick filters
 - **AND** Filters says 3
+
+### Requirement: CHLIST-019 The mix in view, or all of them
+Two buttons MUST say which mixes the list looks at: the mix in view, by its short name, and All Mixes. They MUST be in
+reach on every screen, over the bottom nav on a phone (see NAV-016). With All Mixes the bar of mixes MUST stand there
+(see MIXKIT-007) to pick one mix, a stretch or all of them, the list MUST follow what's picked, and over each mix the
+bar MUST say how many charts a press on it would list, with the search and the filter as they are. Which mixes are
+looked at MUST stand in the address as the table says, and never in the filter (see PQL-027), so that an address with
+`Mixes` lists the same charts for everybody, whatever their mix in view. The mix in view alone MUST NOT wait for the
+others.
+
+| `Mixes` | Looks at |
+|---|---|
+| missing | the mix in view |
+| `All` | every mix |
+| `xx` | that mix alone, written as a chart's address writes it (see CPAGE-002) |
+| `nx-new-xenesis..fiesta-2` | the stretch between the two, both included |
+| `fiesta,prime` | those named |
+| a name no mix has | counts as missing |
+
+#### Scenario: a stretch
+- **GIVEN** 2,337 charts were on one of the six mixes from NX to Fiesta 2
+- **WHEN** a visitor pulls the bar from NX to Fiesta 2
+- **THEN** the list holds those 2,337
+- **AND** the address reads `Mixes=nx-new-xenesis..fiesta-2`
+
+#### Scenario: a link between two players
+- **GIVEN** PlayerOne, with Phoenix 2 in view, sends PlayerTwo `/Charts?Mixes=xx&Text=adios`
+- **WHEN** PlayerTwo opens it with Rise in view
+- **THEN** the 11 charts of Everglow's Adios on XX are listed, as they were for PlayerOne
+- **AND** the mix pill still says Rise
+
+### Requirement: CHLIST-020 Over several mixes a chart stands once, on its newest
+Over several mixes each chart MUST be listed once, read on the newest of them that has it, the main line first (see
+PQL-027), and everything its result says MUST be of that mix: its level, its update, its ratings, how many have played
+it. The result MUST name that mix where it isn't the mix in view, and in place of where it's from and its skills MUST
+draw its levels through the mixes (see MIXKIT-001). Who made the song and who made the steps, and its BPM, MUST stay
+where they are. Its details MUST open on that mix (see DETAILS-002), and Record MUST save there, with the form saying
+so. A level from before Exceed MUST be written as MIXKIT-005 has it.
+
+#### Scenario: a chart that's gone
+- **GIVEN** PICK ME S17 was on Prime 2 and XX, and on nothing newer
+- **WHEN** a visitor with Phoenix 2 in view looks at All Mixes
+- **THEN** it's listed once, as an S17, with "XX" on its card
+
+#### Scenario: a score on an old mix
+- **GIVEN** PlayerOne finds PICK ME S17 on All Mixes
+- **WHEN** they press Record on it, tap SS and save
+- **THEN** the form has named XX, and the SS is their record there
+
+### Requirement: CHLIST-021 Your score is the one on the mix the chart is read on
+Over several mixes a result MUST show the player's best on the mix the chart is read on. Without one there it MUST say
+"Not played", and beside it their best from the newest other mix they have one on, with that mix's name. A score from
+one mix MUST NOT stand for another's.
+
+#### Scenario: passed on XX
+- **GIVEN** PlayerOne passed Good Night S20 with an SS on XX, and never played it on Phoenix or Phoenix 2
+- **WHEN** they look at it on All Mixes
+- **THEN** its card reads "Not played", and beside it "XX" with the SS
+- **AND** its border is that of a chart passed on another mix (see GAMELIB-004)
+
+### Requirement: CHLIST-022 The quick filters ask the same of several mixes
+Over several mixes the quick filters MUST ask what the table says. When the mixes looked at change, by the bar or by
+the two buttons, one that's on MUST go on asking the same of the new ones, and MUST go where they have no answer for
+it (see CHLIST-004). The mix pill MUST leave the filter as it is (see CURMIX-003), and a filter that came with a link
+MUST stay as it was sent.
+
+| Quick filter | Over several mixes |
+|---|---|
+| "New in", "Uprated from", "Downrated from" | about the newest mix looked at, the main line first, and only the charts that are on it |
+| "Not passed" | passed on none of the mixes looked at |
+| "Passed" | passed on one of them at least |
+
+#### Scenario: from one mix to all
+- **GIVEN** PlayerThree has "Not passed" on with Phoenix 2 in view, and passed Good Night S20 on XX alone
+- **WHEN** they press All Mixes
+- **THEN** "Not passed" is still on, and its filter is `passedOn = none`
+- **AND** Good Night S20 is no longer listed
+
+### Requirement: CHLIST-023 "You" shows how far you got on every mix
+On the bar a signed-in player MUST find "You" (see MIXKIT-007). While it's on, each mix MUST say how many of the
+charts asked for they've passed there, and the list MUST open on "Yours first", unless another sort was picked: first
+what they've played, the charts they played on more of the mixes looked at before the others, then everything else,
+the hardest first. For somebody who isn't signed in `You` in an address MUST count as missing.
+
+#### Scenario: which mixes have I played
+- **GIVEN** PlayerThree has played on Phoenix and Phoenix 2, and has 1,274 passes on Phoenix
+- **WHEN** they press "You" on All Mixes
+- **THEN** Phoenix says 1,274 on the bar, and every mix before it says they haven't played there
+- **AND** the first charts of the list are ones they've played on both
+
+### Requirement: CHLIST-024 What stands first over several mixes, and what was before Exceed
+All Mixes MUST open on "Mixes it stood on", and one mix or a stretch on Level. Over several mixes the list MUST offer
+the two sorts of the table beside those of CHLIST-006, and My grade MUST put the bests of newer mixes before those of
+older ones. Sorted by Level over several mixes, charts read on one from before Exceed MUST come last, under a heading
+of their own, "Before Exceed", since their levels are on another scale; on one such mix alone they're sorted by their
+number.
+
+| Sort | First | Goes by | Printed |
+|---|---|---|---|
+| Mixes it stood on | most | how many mixes have had the chart | "12 mixes" |
+| Level changes | most | how often its level changed on the main line | "3 changes" |
+
+#### Scenario: the longest lived
+- **GIVEN** Extravaganza S13 has been on 28 mixes, more than any other chart
+- **WHEN** a visitor presses All Mixes
+- **THEN** it stands first
+
+#### Scenario: a stretch over two scales
+- **GIVEN** a visitor looks at the mixes from The Premiere 3 to Zero, sorted by Level
+- **WHEN** they turn to the last page
+- **THEN** the charts that are only on The Premiere 3 or The Prex 3 stand there under "Before Exceed"

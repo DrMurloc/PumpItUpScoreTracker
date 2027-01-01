@@ -21,10 +21,9 @@ internal static class FilteredSongs
     private static readonly MixEnum[] Before = [MixEnum.Phoenix2, MixEnum.Phoenix, MixEnum.XX, MixEnum.Prime2, MixEnum.NxAbsolute];
 
     private static readonly ConcurrentDictionary<MixEnum, Lazy<(PqlMixes Mixes, PqlPlayer Player)>> All = new();
+    private static readonly Lazy<(PqlMixes Mixes, PqlPlayer Player)> EveryMix = new(MakeEveryMix);
 
     public static IReadOnlyList<Chart> ChartsOn(MixEnum mix) => On(mix).Mixes.Charts.Select(facts => facts.Chart).ToArray();
-
-    public static bool IsPassed(Chart chart) => On(chart.Mix).Player.Bests[chart.Mix].GetValueOrDefault(chart.Id)?.Passed == true;
 
     public static FilterAsOptions Answer(GetFilterOptionsQuery asked) => PqlOptions.Answer(Around(asked.Mixes, asked.UserId, new GetPqlHelpQuery(asked.Mixes, asked.UserId, asked.Filter) { OffersEveryMix = true }, asked.PlainSearch), asked);
 
@@ -32,8 +31,9 @@ internal static class FilteredSongs
 
     public static (ChartListPage Page, IReadOnlySet<Guid> Found) Answer(GetChartListQuery asked)
     {
-        var filter = asked.Filter ?? "";
-        var (mixes, search) = (On(asked.Mixes.Single()).Mixes, new ChartListSearch(Around(asked.Mixes, asked.UserId, new GetPqlHelpQuery(asked.Mixes, asked.UserId, filter) { OffersEveryMix = true }, null), filter, Named(asked.Mixes.Single(), asked.Text)));
+        var mixes = InTheList(asked.Mixes).Mixes;
+        var filter = asked.FilterIsFrom is { } from ? OnItsWay(asked.Filter, from, asked.UserId).To(PqlContext.OfEveryMix(mixes, PqlPlayer.Nobody, asked.UserId, CancellationToken.None)) : asked.Filter ?? "";
+        var search = new ChartListSearch(PqlContext.OfEveryMix(mixes, asked.UserId == null ? PqlPlayer.Nobody : InTheList(asked.Mixes).Player, asked.UserId, CancellationToken.None), filter, Named(mixes, asked.Text));
         var found = Enumerable.Range(0, mixes.Charts.Count).Where(search.Found.Holds).Select(at => mixes.Charts[at].Chart.Id).ToHashSet();
         return (new ChartListPage([], found.Count, asked.Page ?? 1)
         {
@@ -42,18 +42,54 @@ internal static class FilteredSongs
         }, found);
     }
 
+    public static MixNumbers Answer(GetMixNumbersQuery asked)
+    {
+        var (mixes, player) = (EveryMix.Value.Mixes, EveryMix.Value.Player);
+        var found = mixes.Each.Where(mixes.HasCharts).ToDictionary(mix => mix, mix => Answer(new GetChartListQuery(mix, asked.UserId) { Text = asked.Text, Filter = asked.Filter, FilterIsFrom = asked.Mixes }).Found);
+        return new MixNumbers(found.ToDictionary(mix => mix.Key, mix => mix.Value.Count), asked.UserId == null ? null : player.Bests.ToDictionary(mix => mix.Key, mix => mix.Value.Count(best => best.Value.Passed && found[mix.Key].Contains(best.Key))));
+    }
+
+    public static IReadOnlyList<(Chart Chart, IReadOnlyList<Chart> Life)> ReadOn(IReadOnlyCollection<MixEnum> mixes)
+    {
+        var those = InTheList(mixes).Mixes;
+        return those.Charts.Where((_, at) => those.All.Holds(at)).Select(facts => (facts.Chart, facts.Life)).ToArray();
+    }
+
+    public static PqlBest? BestOn(Chart chart) => InTheList([chart.Mix]).Player.Bests.GetValueOrDefault(chart.Mix)?.GetValueOrDefault(chart.Id);
+
+    private static (PqlMixes Mixes, PqlPlayer Player) InTheList(IReadOnlyCollection<MixEnum> mixes) =>
+        mixes.ToArray() is [MixEnum.Phoenix2] ? On(MixEnum.Phoenix2) : (EveryMix.Value.Mixes.LookingAt(mixes), EveryMix.Value.Player);
+
+    private static FilterOnItsWay OnItsWay(string? filter, IReadOnlyCollection<MixEnum> from, Guid? player) => new(PqlContext.OfEveryMix(InTheList(from).Mixes, PqlPlayer.Nobody, player, CancellationToken.None), filter ?? "");
+
     private static PqlContext Around(IReadOnlyCollection<MixEnum> mixes, Guid? player, GetPqlHelpQuery asked, string? typed)
     {
-        var made = On(mixes.Single());
-        return new PqlContext(made.Mixes, player == null ? PqlPlayer.Nobody : made.Player, asked, CancellationToken.None, Named(mixes.Single(), typed));
+        var made = mixes.Count == 1 ? On(mixes.Single()) : InTheList(mixes);
+        return new PqlContext(made.Mixes, player == null ? PqlPlayer.Nobody : made.Player, asked, CancellationToken.None, Named(made.Mixes, typed));
     }
 
     private static (PqlMixes Mixes, PqlPlayer Player) On(MixEnum mix) => All.GetOrAdd(mix, one => new Lazy<(PqlMixes, PqlPlayer)>(() => Make(one))).Value;
 
-    private static PqlChartSet? Named(MixEnum mix, string? typed)
+    private static PqlChartSet? Named(PqlMixes mixes, string? typed)
     {
-        var charts = On(mix).Mixes.Charts;
+        var charts = mixes.Charts;
         return string.IsNullOrWhiteSpace(typed) ? null : PqlChartSet.Of(charts.Count, at => charts[at].Chart.Song.Name.ToString().Contains(typed, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static (PqlMixes, PqlPlayer) MakeEveryMix()
+    {
+        var (now, player) = On(MixEnum.Phoenix2);
+        var charts = now.Charts.SelectMany((facts, at) =>
+        {
+            var on = Before.Skip(at % 7 == 0 ? 2 : 0).SkipLast(Before.Length - 1 - Math.Max(at % 7 == 0 ? 2 : 0, at % Before.Length)).ToArray();
+            var life = on.Reverse().Select(mix => facts.Chart with { Mix = mix, Level = Math.Max(1, (int)facts.Chart.Level - Array.IndexOf(Before, mix) * (at % 2)), AddedIn = null, OriginalMix = on[^1] }).ToArray();
+            return on.Select(mix => facts with { Chart = life.First(chart => chart.Mix == mix), Life = life });
+        }).ToArray();
+        var onXx = charts.Where((facts, at) => facts.Chart.Mix == MixEnum.XX && at % 4 == 0).ToDictionary(facts => facts.Chart.Id, _ => new PqlBest(true, "SS", null, null, 900));
+        var bests = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, PqlBest>> { [MixEnum.Phoenix2] = player.Bests[MixEnum.Phoenix2].Where(best => charts.Any(facts => facts.Chart.Mix == MixEnum.Phoenix2 && facts.Chart.Id == best.Key)).ToDictionary(), [MixEnum.XX] = onXx };
+        var passedOn = bests.OrderBy(mix => mix.Key.DisplayOrder()).SelectMany(mix => mix.Value.Where(best => best.Value.Passed).Select(best => (best.Key, Mix: mix.Key.GetShortName()))).GroupBy(best => best.Key, best => best.Mix).ToDictionary(best => best.Key, best => (IReadOnlyList<string>)best.ToArray());
+        var history = new PqlHistory(Enum.GetValues<MixEnum>().ToDictionary(each => each, each => (IReadOnlyList<string>)(each == MixEnum.Phoenix2 ? Versions : [])), new Dictionary<string, int>(), Before.Select(each => each.GetShortName()).ToHashSet(), new HashSet<LegacySlot>());
+        return (new PqlMixes(new PqlSheet(charts, Skills, history), Enum.GetValues<MixEnum>()), player with { Bests = bests, PassedOn = passedOn });
     }
 
     private static (PqlMixes, PqlPlayer) Make(MixEnum mix)

@@ -43,7 +43,7 @@ public abstract class PqlTestBase : ComponentTestBase
     {
         return RenderComponent<PqlField>(field =>
         {
-            field.Add(f => f.Mix, mix).Add(f => f.UserId, isSignedIn ? PlayerOne : null).Add(f => f.Label, "Which charts")
+            field.Add(f => f.Mixes, [mix]).Add(f => f.UserId, isSignedIn ? PlayerOne : null).Add(f => f.Label, "Which charts")
                 .Add(f => f.Value, value);
             with?.Invoke(field);
         });

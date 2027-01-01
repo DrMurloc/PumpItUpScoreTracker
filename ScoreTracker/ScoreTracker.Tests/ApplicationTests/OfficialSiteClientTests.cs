@@ -322,112 +322,32 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "POPULAR-002")]
-    [Trait("Verifies", "SWEEP-009")]
-    public async Task PhoenixPopularityStaysAnonymous()
-    {
-        var piuGame = new Mock<IPiuGameApi>();
-        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, It.IsAny<int>(),
-                It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>()))
-            .ReturnsAsync(new PiuGameGetChartPopularityLeaderboardResult
-            {
-                Entries = Array.Empty<PiuGameGetChartPopularityLeaderboardResult.Entry>()
-            });
-        var client = BuildClient(piuGame);
-
-        await client.GetOfficialChartLeaderboardEntries(MixEnum.Phoenix, CancellationToken.None);
-
-        piuGame.Verify(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, It.IsAny<int>(),
-            It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), null), Times.AtLeastOnce);
-        piuGame.Verify(p => p.GetSessionId(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
-            It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    [Trait("Verifies", "POPULAR-002")]
     public async Task PopularityWalkContinuesPastUnparseableTilesAndStopsOnAShortPage()
     {
-        var piuGame = new Mock<IPiuGameApi>();
-        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, 0,
+        var piuGame = APhoenix2SiteWhoseLanguageCall(_ => Task.CompletedTask);
+        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix2, 0,
                 It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>()))
             .ReturnsAsync(new PiuGameGetChartPopularityLeaderboardResult
             {
                 Entries = Array.Empty<PiuGameGetChartPopularityLeaderboardResult.Entry>(),
                 RawRowCount = 50
             });
-        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, 50,
+        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix2, 50,
                 It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>()))
             .ReturnsAsync(new PiuGameGetChartPopularityLeaderboardResult
             {
                 Entries = Array.Empty<PiuGameGetChartPopularityLeaderboardResult.Entry>(),
                 RawRowCount = 30
             });
-        var client = BuildClient(piuGame);
+        var client = BuildClient(piuGame, serviceUsername: "svc", servicePassword: "hunter2");
 
-        await client.GetOfficialChartLeaderboardEntries(MixEnum.Phoenix, CancellationToken.None);
+        await client.GetOfficialChartLeaderboardEntries(MixEnum.Phoenix2, CancellationToken.None);
 
-        piuGame.Verify(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, 50,
+        piuGame.Verify(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix2, 50,
             It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>()), Times.Once);
-        piuGame.Verify(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, It.IsAny<int>(),
+        piuGame.Verify(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix2, It.IsAny<int>(),
             It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>()),
             Times.Exactly(2));
-    }
-
-    [Fact]
-    [Trait("Verifies", "SWEEP-004")]
-    public async Task PhoenixRatingBoardsAreThePumbilityBoardPlusThePerLevelLists()
-    {
-        var piuGame = PhoenixRatingBoardApi();
-        var client = BuildClient(piuGame);
-
-        var entries = (await client.GetRatingBoards(MixEnum.Phoenix, CancellationToken.None)).ToArray();
-
-        Assert.Equal(new[] { "PUMBILITY", "S20" }, entries.Select(e => e.BoardName).ToArray());
-        Assert.Equal(102362m, entries[0].Value);
-        Assert.Equal(12345m, entries[1].Value);
-        piuGame.Verify(p => p.GetSessionId(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
-            It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    [Trait("Verifies", "SWEEP-004")]
-    public async Task PhoenixAsksForTheAllTabOnly()
-    {
-        var piuGame = PhoenixRatingBoardApi();
-        var client = BuildClient(piuGame);
-
-        await client.GetRatingBoards(MixEnum.Phoenix, CancellationToken.None);
-
-        piuGame.Verify(p => p.GetPumbilityRankings(MixEnum.Phoenix, null, It.IsAny<int>(),
-            It.IsAny<HttpClient?>(), It.IsAny<CancellationToken>()), Times.Once);
-        piuGame.Verify(p => p.GetPumbilityRankings(MixEnum.Phoenix, It.IsNotNull<ChartType?>(), It.IsAny<int>(),
-            It.IsAny<HttpClient?>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    private static Mock<IPiuGameApi> PhoenixRatingBoardApi()
-    {
-        var piuGame = new Mock<IPiuGameApi>();
-        piuGame.Setup(p => p.GetPumbilityRankings(MixEnum.Phoenix, It.IsAny<ChartType?>(), It.IsAny<int>(),
-                It.IsAny<HttpClient?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PiuGameGetPumbilityRankingResult
-            {
-                IsEnd = true,
-                Entries = new[]
-                {
-                    new PiuGameGetPumbilityRankingResult.Entry { ProfileName = "FEFEMZ#1489", Pumbility = 102362 }
-                }
-            });
-        piuGame.Setup(p => p.GetLeaderboards(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PiuGameGetLeaderboardListResult
-            {
-                Entries = new[] { new PiuGameGetLeaderboardListResult.Entry { Id = "S20", Name = "S20" } }
-            });
-        piuGame.Setup(p => p.GetLeaderboard(MixEnum.Phoenix, "S20", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PiuGameGetLeaderboardResult
-            {
-                Entries = new[]
-                    { new PiuGameGetLeaderboardResult.Entry { ProfileName = "BYEOL#3627", Rating = 12345 } }
-            });
-        return piuGame;
     }
 
     private static OfficialSiteClient BuildClient(Mock<IPiuGameApi> piuGame, string? serviceUsername = null,

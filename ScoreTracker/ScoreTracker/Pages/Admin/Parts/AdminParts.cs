@@ -5,7 +5,6 @@ using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Messages;
-using ScoreTracker.ScoreLedger.Contracts.Messages;
 using ScoreTracker.Seasons.Contracts.Messages;
 using ScoreTracker.SharedKernel.Enums;
 
@@ -29,6 +28,7 @@ public static class AdminParts
     private const string AsksForDiscord = "It posts to Discord, and it can’t be undone.";
     private const string AsksForMoney = "It costs money, under the ceiling.";
     private const string AsksForGood = "It can’t be undone.";
+    private const string ItDidItsWork = "Gone. It did what it was for. New scores do this by themselves";
 
     public static readonly AdminButton WeeklyHighlights = new("official-highlights", "Work the weekly highlights out again", "Rebuild weekly highlights", "Works out every week’s highlights and records again", "When their rules change", new(Minutes, Undo: No))
     {
@@ -50,13 +50,6 @@ public static class AdminParts
                 Facts = new(Undo: No), Asks = "It gives everybody this month’s deep scans again, which can’t be undone.",
                 WhenItCrashes = "Players who used last month’s deep scans up have none until a run works. Imports go on."
             }
-        ],
-        OneLastPress =
-        [
-            new("backfill-max-combos", "Backfill max combos", "Backfill max combos", "Works out the max combos that are missing on old scores", "Once more", new("10 to 25 min", Again: Safe))
-                { Word = "Press it", Sends = _ => new BackfillMaxCombosCommand() },
-            new("backfill-stage-breaks", "Backfill stage break causes", "Backfill stage break causes", "Works out again what ended every stage break", "Once, if you never have", new(Minutes, Again: Safe))
-                { Word = "Press it", Sends = _ => new BackfillStageBreakCausesCommand() }
         ],
         Buttons =
         [
@@ -256,6 +249,8 @@ public static class AdminParts
     [
         new("Rebuild Latest Sessions", "Gone. It announced every player’s last session again. New scores announce themselves", Imports.Id),
         new("Backfill Highlights", "Gone. It copied big wins from a table that’s empty now", Players.Id),
+        new("Backfill max combos", ItDidItsWork, Imports.Id),
+        new("Backfill stage break causes", ItDidItsWork, Imports.Id),
         new("Rebuild {mix} Speed tier list", "Gone. Every PIU Center run rebuilds it", TierLists.Id),
         new("Reprocess step files", "Gone. Loading a PIU Center release does the same", Charts.Id),
         new("Refresh popularity", "Gone. Sunday’s read does it, and this one deleted the old ranking first", Boards.Id)

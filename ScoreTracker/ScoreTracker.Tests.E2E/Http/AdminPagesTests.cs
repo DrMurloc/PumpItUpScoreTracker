@@ -26,7 +26,7 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         await fixture.ResetDatabaseAsync();
         await fixture.Seed.SeedPhoenix2ChartAsync("Conflict", 20, "Single");
         _owner = new User(await fixture.Seed.SeedOwnerAsync(), "Owner", true, null, new Uri("https://e2e-files.invalid/avatar.png"), null);
-        foreach (var (name, kind) in new[] { ("process-pass-tier-list", "Job"), ("retry-webhook-deliveries", "Job"), ("Backfill max combos", "Press") }) await SeedACrashAsync(name, kind);
+        foreach (var (name, kind) in new[] { ("process-pass-tier-list", "Job"), ("retry-webhook-deliveries", "Job"), ("count-scores", "Job"), ("Backfill max combos", "Press") }) await SeedACrashAsync(name, kind);
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT scores.Tool (Id, OwnerUserId, Name, Visibility, Kind, AcceptsAllToolsShare, WebhookMode, CreatedAt) VALUES (NEWID(), {_owner.Id}, 'Example Tracker', 'Private', 'Integrated', 0, 'None', {DateTimeOffset.UtcNow})");
         await database.Database.ExecuteSqlRawAsync("INSERT scores.MixVersion (Id, MixId, Name, ReleaseDate, SortOrder) SELECT TOP 1 NEWID(), MixId, '1.04.0', '2026-12-23', 10 FROM scores.ChartMix; UPDATE place SET AddedInVersionId = version.Id FROM scores.ChartMix place JOIN scores.MixVersion version ON version.MixId = place.MixId;");

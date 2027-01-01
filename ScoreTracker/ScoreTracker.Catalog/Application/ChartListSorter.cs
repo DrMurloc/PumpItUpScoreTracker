@@ -37,7 +37,7 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
             ChartSearchSort.MyGrade when asked.UserId != null => By(mixes.AreSeveral ? NewestGrade : chart => GradeOf(bests.Of(chart.Chart))),
             ChartSearchSort.MyRecent when asked.UserId != null => By(chart => bests.Of(chart.Chart)?.RecordedOn.UtcTicks),
             ChartSearchSort.MixesItStoodOn when mixes.AreSeveral => By(chart => chart.Life.Count),
-            ChartSearchSort.LevelChanges when mixes.AreSeveral => By(LevelChanges),
+            ChartSearchSort.LevelChanges when mixes.AreSeveral => By(chart => chart.LevelChanges),
             _ => chart => mixes.IsBeforeExceed(chart) ? double.NaN : mixes.HardnessOf(chart)
         };
         var turn = asked.IsTurnedRound == (sort == ChartSearchSort.Name) ? -1 : 1;
@@ -88,13 +88,6 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
         var began = Enum.GetValues<MixEnum>()
             .ToDictionary(mix => mix, mix => catalog.VersionsOf(mix).Min(version => version.ReleaseDate));
         return chart => (chart.Chart.Debut?.ReleaseDate ?? began[chart.Chart.OriginalMix])?.DayNumber;
-    }
-
-    private static double? LevelChanges(PqlChart chart)
-    {
-        var levels = chart.Life.Where(on => !on.Mix.IsBesideTheMainLine() && !on.Mix.HasTheOldScale())
-            .Select(on => (int)on.Level).ToArray();
-        return levels.Length == 0 ? null : levels.Skip(1).Where((level, before) => level != levels[before]).Count();
     }
 
     private static double? GradeOf(PlayerBest? best)

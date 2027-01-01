@@ -10,7 +10,6 @@ namespace ScoreTracker.CommunityTools.Application;
 internal sealed class ToolMakerBanSaga :
     IRequestHandler<BanToolMakerCommand>,
     IRequestHandler<LiftToolMakerBanCommand>,
-    IRequestHandler<SetToolMakerBanNotesCommand>,
     IRequestHandler<GetToolMakerBansQuery, IReadOnlyList<ToolMakerBanRecord>>,
     IRequestHandler<IsToolMakerBannedQuery, bool>
 {
@@ -43,12 +42,6 @@ internal sealed class ToolMakerBanSaga :
     {
         RequireAdmin();
         await _bans.Lift(request.UserId, cancellationToken);
-    }
-
-    public async Task Handle(SetToolMakerBanNotesCommand request, CancellationToken cancellationToken)
-    {
-        RequireAdmin();
-        await _bans.SetNotes(request.UserId, Blank(request.Notes), cancellationToken);
     }
 
     public async Task<IReadOnlyList<ToolMakerBanRecord>> Handle(GetToolMakerBansQuery request,

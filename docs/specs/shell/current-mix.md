@@ -63,9 +63,10 @@ page's live connection is up (see PAGE-003).
 ### Requirement: CURMIX-003 Picking a mix remembers it and reloads the same page
 Picking a mix from the pill MUST make it the mix in view through `GET Mix/Set` and load the page it was picked on
 again, at the address the page has at that moment: a filter that was set and a page that was turned since it loaded
-MUST still be there. It MUST do the same in a browser that runs no script. A signed-in player's pick MUST be saved on
-their account (see ACCOUNT-014), and every visitor's pick, signed in or not, MUST be remembered in the browser for 30
-days from that pick.
+MUST still be there. Only which mixes a list looks at (see CHLIST-019) MUST go, so that the list shows the mix picked.
+It MUST do the same in a browser that runs no script. A signed-in player's pick MUST be saved on their account (see
+ACCOUNT-014), and every visitor's pick, signed in or not, MUST be remembered in the browser for 30 days from that
+pick.
 
 #### Scenario: switching on a filtered chart list
 - **GIVEN** a signed-in player opened `/Charts` with Phoenix in view, typed "banya" and turned to the second page, so that the address reads `/Charts?Text=banya&Page=2`
@@ -90,7 +91,7 @@ MUST NOT send anybody to another site.
 
 | What was pressed | Where it leads |
 |---|---|
-| the mix pill, or "Switch to" in the search (see SEARCH-023) | back to the page it was pressed on, at the address that page had at the press; to `redirectUrl` when the browser doesn't say which page that was |
+| the mix pill, or "Switch to" in the search (see SEARCH-023) | back to the page it was pressed on, at the address that page had at the press, less its `Mixes` (see CURMIX-003); to `redirectUrl` when the browser doesn't say which page that was |
 | any other link, such as "Import my scores" in a recap, or a draw somebody sent (see RAND-028) | to `redirectUrl` |
 | one of these that needs a `redirectUrl`, and it is missing, a full address, or starts with `//` | to `/` |
 
@@ -155,6 +156,7 @@ MUST show another mix instead, as the table says, while the mix pill still names
 
 | Page | Shows |
 |---|---|
+| `/Charts` with `Mixes` in its address | the mixes named there (see CHLIST-019) |
 | the chart page | the chart on the mix in view when that mix holds it, otherwise on the mix its address names (see CPAGE-006) |
 | `/PumbilityCalculator/{MixSlug}` and `/PhoenixCalculator/{MixSlug}` | the mix their address names (see PMBCALC-005, PSCALC-006) |
 | `/PumbilityCalculator` and `/PhoenixCalculator`, when the mix in view has no such page | Phoenix 2's |

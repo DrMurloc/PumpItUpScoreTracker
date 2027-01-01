@@ -32,7 +32,7 @@
 
     [Parameter] [EditorRequired] public IReadOnlyList<PqlHelpCondition> Conditions { get; set; } = [];
 
-    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
 
     [Parameter] [EditorRequired] public string Opens { get; set; } = "";
 
@@ -44,7 +44,7 @@
 
     protected override void OnParametersSet()
     {
-        _words = new FilterDrawerWords(L, Mix);
+        _words = new FilterDrawerWords(L, Mixes);
         _said = Conditions.Where(condition => !condition.IsAQuickFilter).ToArray();
     }
 

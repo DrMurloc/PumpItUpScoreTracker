@@ -13,9 +13,9 @@
 
 @if (_list is { } list)
 {
-    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _asked).Written)" data-filtering="@(_opened != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" aria-busy="@(IsWaiting ? "true" : null)">
-        <ChartListView List="list" Asked="_asked" Density="_density" DensityChanged="ShowAsAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
-        <FilterDrawer @ref="_drawer" Id="@ChartListView.Drawer" Mix="list.Mix" UserId="list.Reader" Filter="@(_asked.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Text" OpenChanged="DrawerTurned" />
+    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null || _slides != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
+        <ChartListView List="list" Asked="_asked.Address" Numbers="_numbers" Density="_density" DensityChanged="ShowAsAsync" OnLook="LookAtAsync" OnSlide="SlideAsync" OnYou="TurnYouAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
+        <FilterDrawer @ref="_drawer" Id="@ChartListView.Drawer" Mixes="list.Mixes" UserId="list.Reader" Filter="@(_asked.Address.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Address.Text" OpenChanged="DrawerTurned" />
         <ExportCharts @bind-Open="_exports" List="list" />
         @if (list.Reader != null)
         {
@@ -34,7 +34,10 @@
     private const string Density = "Density__Charts";
 
     private ShownList? _list;
-    private ChartListAddress _asked = ChartListAddress.Empty;
+    private (int Number, ShownList List)? _before;
+    private int _shown;
+    private ChartListQuestion _asked = new(ChartListAddress.Empty);
+    private ChartListQuestion? _slides;
     private ChartListAddress? _opened;
     private int _openedAfter;
     private FilterDrawer _drawer = null!;
@@ -43,6 +46,9 @@
     private DotNetObjectReference<LiveChartList>? _self;
     private IJSObjectReference? _script;
     private TaskCompletionSource _landed = AlreadyLanded();
+    private MixNumbers? _numbers;
+    private int _counts;
+    private int _written;
     private int _reads;
     private int _news;
     private int _heard;
@@ -61,7 +67,7 @@
     private Chart? _details;
     private bool _showsDetails;
     private OfficialPlaces? _places;
-    private IReadOnlyDictionary<Guid, int>? _popular;
+    private readonly Dictionary<MixEnum, IReadOnlyDictionary<Guid, int>> _popular = [];
 
     [Parameter] [EditorRequired] public Guid Opens { get; set; }
 
@@ -73,15 +79,18 @@
         var asked = await ReadAsync(Nav.Uri, mix);
         var opened = Opened.Find(Opens);
         _density = opened?.Density ?? await KeptDensityAsync() ?? UiDensity.Comfortable;
-        var list = opened?.List is { } kept && kept.Asked.Written == asked.Written ? kept : await ShownList.ReadAsync(Mediator, mix, Reader, asked);
-        await Glows.EndsShownOn(mix);
-        (_asked, _list) = (list.Asked, list);
+        var isKept = opened != null && opened.List.Asked.Written == asked.Address.Written;
+        var list = isKept ? opened!.List : await ShownList.ReadAsync(Mediator, mix, Reader, asked);
+        foreach (var on in list.Page.Charts.Select(result => result.Chart.Mix).Append(mix).Distinct().Where(on => on.HasHardmode())) await Glows.EndsShownOn(on);
+        (_asked, _list, _numbers) = (new ChartListQuestion(list.Asked), list, isKept ? opened!.Numbers : null);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_self != null || _list == null) return;
         _self = DotNetObjectReference.Create(this);
+        if (_numbers == null) _ = InTheBackgroundAsync(CountAsync(_asked));
+        _ = InTheBackgroundAsync(LookElsewhereAsync(_list));
         var script = await Browser.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/chart-list.js"]}");
         if (_isGone) return;
         _script = script;
@@ -105,19 +114,24 @@
     }
 
     [JSInvokable]
-    public Task GoTo(string address) => DrawAsync(ReadAsync(address, _list!.Mix), asked => (asked with { Page = _asked.Page }).Written == _asked.Written ? "page" : "top");
+    public Task GoTo(string address)
+    {
+        _slides = null;
+        return DrawAsync(AsPressedAsync(address), asked => (asked.Address with { Page = _asked.Address.Page }).Written == _asked.Address.Written ? "page" : "top");
+    }
 
     [JSInvokable]
     public Task Went(string address)
     {
-        (_showsDetails, _wents) = (false, _wents + 1);
+        (_showsDetails, _wents, _slides) = (false, _wents + 1, null);
         return DrawAsync(ReadAsync(address, _list!.Mix), _ => "back");
     }
 
     [JSInvokable]
-    public async Task<bool> Open(Guid chart)
+    public async Task<bool> Open(Guid chart, int shown)
     {
-        if (_list!.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart) is not { } result) return false;
+        var list = shown == _shown ? _list : _before is { } before && before.Number == shown ? before.List : null;
+        if (list?.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart) is not { } result) return false;
         (_details, _showsDetails, _places) = (result.Chart, true, null);
         StateHasChanged();
         var places = await PlacesOfAsync(result.Chart);
@@ -137,9 +151,28 @@
 
     private bool HasNews => _heard != _news;
 
-    private async Task<ChartListAddress> ReadAsync(string address, MixEnum mix) => (await Addresses.Read(address, mix)).For(Reader != null);
+    private async Task<ChartListQuestion> ReadAsync(string address, MixEnum mix) => new((await Addresses.Read(address, mix)).For(Reader != null));
+
+    private async Task<ChartListQuestion> AsPressedAsync(string address)
+    {
+        var pressed = await ReadAsync(address, _list!.Mix);
+        return pressed.Address.LookingAt(_list.Mix).SequenceEqual(_asked.Address.LookingAt(_list.Mix)) && (pressed.Address.Filter ?? "") == (_asked.Address.Filter ?? "") ? pressed with { FilterIsFrom = _asked.FilterIsFrom } : pressed;
+    }
 
     private Task TypeAsync(string typed) => WriteAsync(_asked.With(text: string.Concat(typed.Trim().Take(MostLetters))), "typed", "stay");
+
+    private Task LookAtAsync(IReadOnlyList<MixEnum>? mixes) => WriteAsync(_asked.Over(mixes, _list!.Mix), "step", "top", isALook: true);
+
+    private async Task SlideAsync(MixLook look)
+    {
+        var began = _slides ?? _asked;
+        var asked = began.Over(ChartListMixes.InOrder(look.Mixes), _list!.Mix);
+        _slides = look.IsResting ? began : null;
+        if (!look.IsResting && asked.Address.Written != began.Address.Written) Write("step");
+        if (!asked.Address.LookingAt(_list.Mix).SequenceEqual(_asked.Address.LookingAt(_list.Mix))) await DrawAsync(Task.FromResult(asked), _ => "top", isALook: true, look.Until);
+    }
+
+    private Task TurnYouAsync(bool isOn) => WriteAsync(_asked with { Address = _asked.Address.With(you: isOn) }, "step", _asked.Address.Sort == null ? "top" : "stay");
 
     private async Task PressAsync(QuickFilterKind kind)
     {
@@ -165,47 +198,58 @@
         if (_openedAfter != _wents) return Task.CompletedTask;
         if (_opened is not { } before) return StepAsync(filter);
         var asked = _asked.With(filter: filter);
-        return DrawAsync(Task.FromResult(asked.Written == before.With().Written ? before : asked), _ => "top");
+        return DrawAsync(Task.FromResult(asked.Address.Written == before.With().Written ? asked with { Address = before } : asked), _ => "top");
     }
 
     private void DrawerTurned(bool isOpen)
     {
         var before = _opened;
-        _opened = isOpen ? _asked : null;
+        _opened = isOpen ? _asked.Address : null;
         if (isOpen) _openedAfter = _wents;
-        else if (_openedAfter == _wents && before != null && before.Written != _asked.Written) _writes = $"{_reads} step";
+        else if (_openedAfter == _wents && before != null && before.Written != _asked.Address.Written) Write("step");
     }
 
     private Task StepAsync(string filter) => WriteAsync(_asked.With(filter: filter), "step", "top");
 
-    private Task WriteAsync(ChartListAddress asked, string writes, string goes)
+    private Task WriteAsync(ChartListQuestion asked, string writes, string goes, bool isALook = false)
     {
-        if (asked.Written == _asked.Written) return Task.CompletedTask;
-        _writes = $"{_reads + 1} {writes}";
-        if (_opened != null) _opened = asked;
-        return DrawAsync(Task.FromResult(asked), _ => goes);
+        if (asked.Address.Written == _asked.Address.Written) return Task.CompletedTask;
+        _slides = null;
+        Write(writes);
+        if (_opened != null) _opened = asked.Address;
+        return DrawAsync(Task.FromResult(asked), _ => goes, isALook);
     }
+
+    private void Write(string how) => _writes = $"{++_written} {how}";
 
     private Task ReadAgainAsync() => DrawAsync(Task.FromResult(_asked), _ => _goes);
 
-    private async Task DrawAsync(Task<ChartListAddress> address, Func<ChartListAddress, string?> goes)
+    private async Task DrawAsync(Task<ChartListQuestion> question, Func<ChartListQuestion, string?> goes, bool isALook = false, CancellationToken until = default)
     {
         if (_isGone) return;
         var mine = ++_reads;
         if (!IsWaiting) _landed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
-            var asked = await address;
+            var asked = await question;
             if (_isGone || mine != _reads) return;
+            var isCounted = _numbers != null && !HasNews && (isALook || (asked.Address.Text, asked.Address.Filter) == (_asked.Address.Text, _asked.Address.Filter));
             (_goes, _asked) = (goes(asked), asked);
+            if (!isCounted) _ = InTheBackgroundAsync(CountAsync(asked));
             StateHasChanged();
             var (news, isAllSaved) = (_news, _saves == 0);
-            var list = await (HasNews ? (_list! with { Asked = asked }).AgainAsync(Mediator) : _list!.AskAsync(Mediator, asked));
+            var list = HasNews ? await ShownList.ReadAsync(Mediator, _list!.Mix, Reader, asked, until) : await _list!.AskAsync(Mediator, asked, until);
             if (_isGone || mine != _reads) return;
-            _list = isAllSaved && news == _news ? list : list with { Theirs = _list!.Theirs };
+            if (_opened?.Written == asked.Address.Written) _opened = list.Asked;
+            (_asked, _before) = (new ChartListQuestion(list.Asked), (_shown++, _list));
+            _list = isAllSaved && news == _news ? list : list with { Theirs = list.Mixes.SequenceEqual(_list.Mixes) ? _list.Theirs : list.Theirs with { ToDo = _list.Theirs.ToDo } };
             if (isAllSaved) _heard = news;
             if (_goes != null) _drawn = $"{mine} {_goes}";
             _goes = null;
+            _ = InTheBackgroundAsync(LookElsewhereAsync(_list));
+        }
+        catch (Exception) when (until.IsCancellationRequested)
+        {
         }
         finally
         {
@@ -214,6 +258,36 @@
                 _landed.TrySetResult();
                 StateHasChanged();
             }
+        }
+    }
+
+    private async Task CountAsync(ChartListQuestion asked)
+    {
+        var mine = ++_counts;
+        if (asked.Address.Mixes == null) _numbers = null;
+        if (asked.NumbersFor(Reader) is not { } question) return;
+        var numbers = await Mediator.Send(question);
+        if (_isGone || mine != _counts) return;
+        _numbers = numbers;
+        StateHasChanged();
+    }
+
+    private async Task LookElsewhereAsync(ShownList list)
+    {
+        if (await SongsElsewhere.ReadAsync(Mediator, list) is not { } elsewhere || _isGone || !ReferenceEquals(_list!.Page, list.Page)) return;
+        _list = _list with { Elsewhere = elsewhere };
+        StateHasChanged();
+    }
+
+    private async Task InTheBackgroundAsync(Task asked)
+    {
+        try
+        {
+            await asked;
+        }
+        catch (Exception problem)
+        {
+            if (!_isGone) await DispatchExceptionAsync(problem);
         }
     }
 
@@ -254,7 +328,7 @@
 
     private void Record(Chart chart)
     {
-        if (_list!.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart.Id) is { } result) (_recorded, _records) = (result, true);
+        if (new[] { _list, _before?.List }.OfType<ShownList>().SelectMany(list => list.Page.Charts).FirstOrDefault(result => (result.Chart.Id, result.Chart.Mix) == (chart.Id, chart.Mix)) is { } result) (_recorded, _records) = (result, true);
     }
 
     private async Task ShowAsAsync(UiDensity density)
@@ -302,14 +376,15 @@
 
     private async Task<UiDensity?> KeptDensityAsync() => Enum.TryParse<UiDensity>(await UiSettings.GetSetting(Density), out var kept) && Enum.IsDefined(kept) ? kept : null;
 
-    private ChartInList InList(ChartSearchResult result) => new(result.Chart) { OfficialPlaces = async () => await PlacesOfAsync(result.Chart) ?? new OfficialPlaces(null, null) };
+    private ChartInList InList(ChartSearchResult result) => new(result.Chart) { Mix = result.Chart.Mix, OfficialPlaces = async () => await PlacesOfAsync(result.Chart) ?? new OfficialPlaces(null, null) };
 
     private async Task<OfficialPlaces?> PlacesOfAsync(Chart chart)
     {
         if (chart.Mix.UsesLegacyScoring()) return null;
-        _popular ??= (await Mediator.Send(new GetOfficialPopularityQuery(chart.Mix))).ToDictionary(place => place.ChartId, place => place.Place);
-        if (!_popular.TryGetValue(chart.Id, out var place)) return null;
-        var folder = (await Mediator.Send(new GetChartsQuery(chart.Mix, chart.Level, chart.Type))).Where(other => _popular.GetValueOrDefault(other.Id, int.MaxValue) < place);
+        if (!_popular.TryGetValue(chart.Mix, out var popular))
+            _popular[chart.Mix] = popular = (await Mediator.Send(new GetOfficialPopularityQuery(chart.Mix))).ToDictionary(place => place.ChartId, place => place.Place);
+        if (!popular.TryGetValue(chart.Id, out var place)) return null;
+        var folder = (await Mediator.Send(new GetChartsQuery(chart.Mix, chart.Level, chart.Type))).Where(other => popular.GetValueOrDefault(other.Id, int.MaxValue) < place);
         return new OfficialPlaces(place, folder.Count() + 1);
     }
 }

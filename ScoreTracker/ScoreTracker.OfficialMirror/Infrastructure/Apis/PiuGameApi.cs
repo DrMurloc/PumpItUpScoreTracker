@@ -6,7 +6,6 @@ using System.Web;
 using HtmlAgilityPack;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Microsoft.VisualBasic.FileIO;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos;
 using ScoreTracker.SharedKernel.Enums;
@@ -240,61 +239,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         {
             Entries = entries.ToArray(),
             IsEnd = (nextIcon == null || !nextIcon.Any()) && (lastIcon == null || !lastIcon.Any())
-        };
-    }
-
-    public async Task<PiuGameGetLeaderboardListResult> GetLeaderboards(MixEnum mix, CancellationToken cancellationToken)
-    {
-        var response =
-            await GetWithRetries($"{_urls.BaseUrlFor(mix)}/leaderboard/rating_ranking.php", cancellationToken);
-
-        var document = new HtmlDocument();
-        document.LoadHtml(response);
-
-        var results = new List<PiuGameGetLeaderboardListResult.Entry>();
-        var options = document.DocumentNode.SelectNodes(".//div[contains(@class,'search')]//option");
-        if (options != null)
-            results.AddRange(options.Select(option => new PiuGameGetLeaderboardListResult.Entry
-                { Id = option.GetAttributeValue("value", ""), Name = option.InnerText }));
-        else throw new MalformedLineException("Missing options to search for leaderboards");
-
-
-        return new PiuGameGetLeaderboardListResult
-        {
-            Entries = results.ToArray()
-        };
-    }
-
-    public async Task<PiuGameGetLeaderboardResult> GetLeaderboard(MixEnum mix, string leaderboardId,
-        CancellationToken cancellationToken)
-    {
-        var response =
-            await GetWithRetries($"{_urls.BaseUrlFor(mix)}/leaderboard/rating_ranking.php?lv=" + leaderboardId,
-                cancellationToken);
-
-        var document = new HtmlDocument();
-        document.LoadHtml(response);
-        var lis = document.DocumentNode.SelectNodes(".//div[contains(@class,'rating_ranking_wrap')]//li");
-        if (lis == null)
-            throw new MalformedLineException($"Couldn't get lis from {leaderboardId} leaderboard");
-
-        var results = new List<PiuGameGetLeaderboardResult.Entry>();
-        foreach (var li in lis)
-        {
-            var userName = string.Join("",
-                li.SelectNodes(".//div[contains(@class,'profile_name')]").Select(n => n.InnerText));
-            var rating = int.Parse(li.SelectSingleNode(".//div[contains(@class,'score')]/i").InnerText,
-                NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
-            results.Add(new PiuGameGetLeaderboardResult.Entry
-            {
-                ProfileName = userName,
-                Rating = rating
-            });
-        }
-
-        return new PiuGameGetLeaderboardResult
-        {
-            Entries = results.ToArray()
         };
     }
 

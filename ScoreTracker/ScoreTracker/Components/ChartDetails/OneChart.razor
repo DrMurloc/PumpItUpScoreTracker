@@ -25,8 +25,8 @@
     <ChartDetailsStyles />
     <div class="piu-page cd-around" data-mix="@(_siteColors is { } mix ? Palettes.SlugFor(mix) : null)">
         <Dialog @key="_openings" Title="@opened.Chart.Song.Name" Flush="true" Open="Visible" OpenChanged="VisibleChanged" Closes="@(CurrentUser.IsLoggedIn ? CloseRule.AskFirst : CloseRule.Freely)" Ask="@(_recording is { Saved: null } ? L["Leave without saving?"] : L["Discard this comment?"])" AskNote="@(_recording is { Saved: null } ? L["Your score stays as it is."].Value : null)" data-cd data-doing="@Doing">
-            <Lead><span class="cd-light" aria-hidden="true" style="background-image:url('@opened.Chart.Song.ImagePath')"></span><ScoreTracker.Components.DifficultyBubble Chart="opened.Chart" Mix="Mix" /></Lead>
-            <Heading><ChartHeading Chart="opened.Chart" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" Place="Walked?.Place" SaysIt="_hasWalked" /></Heading>
+            <Lead><span class="cd-light" aria-hidden="true" style="background-image:url('@opened.Chart.Song.ImagePath')"></span><ScoreTracker.Components.DifficultyBubble Chart="opened.Chart" Mix="opened.Mix" /></Lead>
+            <Heading><ChartHeading Chart="opened.Chart" CameFrom="_wayBack?.To.Chart.Song" OnBack="GoBack" Place="Walked?.Place" SaysIt="_hasWalked" OnMix="@(_inView is { } inView && inView != opened.Mix ? opened.Mix : null)" /></Heading>
             <ChildContent>
                 <div class="cd-lead" @key="opened">
                     <ChartFilm Opened="opened" Plays="AutoPlay && Visible" />
@@ -100,6 +100,7 @@
     private BoardPick _board = BoardPick.World;
     private ScoreColorSettings _colors = ScoreColorSettings.Default;
     private MixEnum? _siteColors;
+    private MixEnum? _inView;
     private (Guid Chart, MixEnum Mix)? _handedOver;
     private ChartTalk _talk = null!;
     private SavedCharts _saved = null!;
@@ -166,7 +167,8 @@
         try
         {
             if (CurrentUser.IsLoggedIn) _siteColors = MixThemes.PinnedBy(await UiSettings.GetSetting(MixThemes.OverrideSettingKey));
-            _siteColors ??= await UiSettings.GetSelectedMix();
+            if (Features.IsOn(FeatureToggle.EveryMix)) _inView = await UiSettings.GetSelectedMix();
+            _siteColors ??= _inView ?? await UiSettings.GetSelectedMix();
             _colors = await Preferences.GetColors();
             if (Enum.TryParse<DetailsTab>(await UiSettings.GetSetting(TabSettingKey), out var remembered)) _remembered = remembered;
         }
@@ -394,7 +396,7 @@
         if (_opened is not { } from || Walked is not { } walked || !walked.Walk(by)) return Task.CompletedTask;
         _hasWalked = true;
         var (chart, score, standing) = (walked.Here.Chart, walked.Here.Score, walked.Here.Standing);
-        return OpenAsync(new OpenedChart(chart, from.Mix, score) { KnownStanding = standing, MayHavePlays = from.HasPlays || score != null });
+        return OpenAsync(new OpenedChart(chart, walked.Here.Mix ?? from.Mix, score) { KnownStanding = standing, MayHavePlays = from.HasPlays || score != null });
     }
 
     private async Task StepIntoAsync(AlikeChart alike)

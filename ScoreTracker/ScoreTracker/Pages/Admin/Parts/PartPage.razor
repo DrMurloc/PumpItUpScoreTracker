@@ -51,17 +51,6 @@
                     {
                         <StepCharts Look="stepFiles" WorkOut="workOut" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(stepFiles.Id) || IsMarked(workOut.Id))" OnPress="press => PressAsync(press.Run, press.Message)" OnRead="() => _areStepChartsRead = true" />
                     }
-                    @if (_lastPresses.Count > 0)
-                    {
-                        <Panel Title="One last press, then it’s gone" Note="New scores do this by themselves" Flush="true">
-                            <ul class="ad-list">
-                                @foreach (var button in _lastPresses)
-                                {
-                                    <ButtonRow @key="button.Id" Button="button" Runs="runs" Now="Now" Reasons="_reasons" IsOver="@runs.HasFinished(button)" IsMarked="@IsMarked(button.Id)" OnPress="press => PressAsync(press.Run, press.Message)" OnHide="HideAsync" />
-                                }
-                            </ul>
-                        </Panel>
-                    }
                     @if (_part.Buttons.Count > 0)
                     {
                         <Panel Title="By hand" Note="@(_part.Buttons.Any(button => WaitsFor(button) != null) ? "What waits for you comes first" : null)" Flush="true">
@@ -169,7 +158,6 @@
     private WhatIsKnown _known = new();
     private Func<RunRecord, CrashReason> _reasons = null!;
     private IReadOnlyList<Waiting> _waiting = [];
-    private IReadOnlyList<AdminButton> _lastPresses = [];
     private ILookup<string, PastRunRecord> _past = Array.Empty<PastRunRecord>().ToLookup(run => run.Name);
     private RunDaysRecord? _days;
     private IReadOnlyList<ImportDayRecord> _imports = [];
@@ -198,7 +186,7 @@
 
     private bool IsTheSite => _part == AdminParts.Site;
 
-    private bool HasButtons => _part.Buttons.Count > 0 || _lastPresses.Count > 0;
+    private bool HasButtons => _part.Buttons.Count > 0;
 
     private DateOnly FirstDay => DateOnly.FromDateTime(Now.UtcDateTime).AddDays(1 - HowFarBack);
 
@@ -231,8 +219,7 @@
     {
         _reasons = await CrashReason.ReadAsync(Mediator, runs.Broken.Where(each => _part.RunNames.Contains(each.Run.Name)).Select(each => each.Run));
         _waiting = _known.In(_part, runs, Now);
-        _lastPresses = _part.OneLastPress.Where(button => !runs.HasFinished(button) || runs.PressOf(button.OldName) != null).ToArray();
-        News.Know(_part, _waiting.Count + _part.OneLastPress.Count(button => !runs.HasFinished(button)));
+        News.Know(_part, _waiting.Count);
         if (_part == AdminParts.Tools) News.Know(Tools, PutAway);
     }
 

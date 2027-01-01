@@ -115,7 +115,7 @@ public sealed partial class AdminPartsTests
             "flush-overdue-score-batches", "update-weekly-charts", "rotate-daily-step", "start-phoenix2-leaderboard-import", "retry-webhook-deliveries", "roll-season", "process-account-purges", "reset-deep-scans",
             "submit-translation-batches", "collect-translation-batches"
         ];
-        var buttons = AdminParts.All.SelectMany(part => part.OneLastPress.Concat(part.Buttons)).Where(button => button.Sends != null).ToArray();
+        var buttons = AdminParts.All.SelectMany(part => part.Buttons).Where(button => button.Sends != null).ToArray();
 
         Assert.Equal(asking.Order(), AdminParts.All.SelectMany(part => part.Jobs).Where(job => job.Asks != null).Select(job => job.Id).Order());
         Assert.Equal(["cycle-keys", "official-highlights", "season-backfill"], buttons.Where(button => button.Asks != null).Select(button => button.Id).Order());

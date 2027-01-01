@@ -54,6 +54,18 @@ public sealed class MixBarTests : ComponentTestBase
         Assert.Empty(Draw([MixEnum.Pro], Enum.GetValues<MixEnum>().ToDictionary(mix => mix, _ => 1)).FindAll(".stop[data-none]"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BeforeItsNumbersAreKnownItSaysNothingOfAny(bool you)
+    {
+        var bar = RenderComponent<MixBar>(p => p.Add(b => b.Mix, MixEnum.Phoenix2).Add(b => b.Counts, Nobody).Add(b => b.Passed, Nobody).Add(b => b.You, you).Add(b => b.Looked, [MixEnum.XX]).Add(b => b.Load, Load.First));
+
+        Assert.Equal(("true", "XX", "XX"), (bar.Find(".piu-mixbar").GetAttribute("aria-busy"), bar.Find(".strip").GetAttribute("aria-valuetext"), bar.Find(".here > .short").TextContent));
+        Assert.Empty(bar.FindAll(".stop[data-none], .stop[data-tip]"));
+        Assert.All(bar.FindAll(".stop"), stop => Assert.Equal("  ", $"{stop.GetAttribute("data-plain")} {stop.GetAttribute("data-yours")} {stop.GetAttribute("data-brief")}"));
+    }
+
     [Fact]
     [Trait("Verifies", "MIXKIT-007")]
     public void YouSaysHowFarTheViewerGotAndColorsThatPartOfEachBar()

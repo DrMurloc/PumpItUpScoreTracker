@@ -300,7 +300,7 @@ public sealed class ChartListPageTests : ComponentTestBase
         Assert.All(page.FindAll(".piu-chart"), card => Assert.DoesNotContain("played", card.TextContent, StringComparison.Ordinal));
         Assert.Empty(page.FindAll(".piu-chart button"));
         Assert.Empty(_players);
-        Assert.Null(Assert.Single(_asked).Sort);
+        Assert.Equal(ChartSearchSort.Level, Assert.Single(_asked).Sort);
         Assert.DoesNotContain(page.FindAll(".cl-shown a"), sort => sort.TextContent.Contains("My", StringComparison.Ordinal) || sort.TextContent.Contains("Yours", StringComparison.Ordinal));
     }
 
@@ -456,9 +456,9 @@ public sealed class ChartListPageTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([better, worse, bee.Chart]);
         var page = Live("?Text=bee");
 
-        Assert.False(await page.InvokeAsync(() => page.Instance.Open(Guid.NewGuid())));
+        Assert.False(await page.InvokeAsync(() => page.Instance.Open(Guid.NewGuid(), 0)));
         Assert.Empty(page.FindAll("[data-details]"));
-        Assert.True(await page.InvokeAsync(() => page.Instance.Open(bee.Chart.Id)));
+        Assert.True(await page.InvokeAsync(() => page.Instance.Open(bee.Chart.Id, 0)));
 
         Assert.Equal(("Bee", "True", "12 2"), (page.Find("[data-details]").TextContent, page.Find("[data-details]").GetAttribute("data-open"), page.Find("[data-details]").GetAttribute("data-place")));
         Assert.Equal("/Charts?Text=bee", AddressOf(page));

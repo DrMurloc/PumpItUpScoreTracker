@@ -6,7 +6,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Components.Pql;
 
-public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool everyMix = false)
+public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool everyMix = false, bool overSeveralMixes = false)
 {
     private const string AnyLetters = "%";
     private const string Yes = "true";
@@ -99,6 +99,7 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
         {
             "passed" => isYes ? L["PQL: Passed"] : L["Randomizer: Not passed"],
             "played" => isYes ? L["PQL: Played"] : L["Randomizer: Not played"],
+            "debut" when isYes && overSeveralMixes => L["New there"],
             "debut" => isYes ? L["New in this mix"] : L["From older mixes"],
             "bpmChanges" => isYes ? L["Changes speed"] : L["Steady speed"],
             "songType" when !isLeftOut && values is ["Arcade"] => L["Arcade only"],

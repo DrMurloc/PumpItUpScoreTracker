@@ -54,8 +54,6 @@ public sealed class AdminNewsTests : AdminTestBase
     public void WhatAnAdminPageReadIsHeldForEveryOtherPage()
     {
         (Names, Tools) = (5, 1);
-        GivenRun(Run("Backfill max combos", Now, kind: RunKind.Press), isHidden: true);
-        GivenRun(Run("Backfill stage break causes", Now, kind: RunKind.Press), isHidden: true);
         Open<AdminHome>("/Admin");
 
         Assert.Equal("All fine, 2 waiting", News.AtAGlance().InOneLine);
@@ -95,6 +93,7 @@ public sealed class AdminNewsTests : AdminTestBase
     public void WhatTheDatabaseTakesIsMarkedRedAndWhatTheMaintainerKnowsIsNotMarkedAtAll()
     {
         Telemetry = Measured((ago, hour) => ago == 1 ? hour with { Timeouts = 16 } : hour);
+        (Names, Comments) = (1, 1);
         ToolsInUse.Add(Tool("Slow Ledger", day: _ => Sent(10, 9)));
         GivenRun(Run("rollup-season-stats", Now.AddHours(-4), RunOutcome.Crashed, error: ATimeout));
         Open<AdminHome>("/Admin");
@@ -153,7 +152,7 @@ public sealed class AdminNewsTests : AdminTestBase
         Open<PartPage>("/Admin/Charts", ("Part", "Charts"));
         Assert.Equal((null, 1), (News.AtAGlance().InOneLine, At("Charts").Waiting));
         foreach (var part in AdminParts.All) Open<PartPage>(part.Href, ("Part", part.Id));
-        Assert.Equal("All fine, 4 waiting", News.AtAGlance().InOneLine);
+        Assert.Equal("All fine, 2 waiting", News.AtAGlance().InOneLine);
     }
 
     private async Task<string[]> SaidAtAsync(string address, RunRecord run)
