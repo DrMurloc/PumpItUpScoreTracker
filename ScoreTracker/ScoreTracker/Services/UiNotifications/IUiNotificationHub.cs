@@ -23,6 +23,8 @@ public static class UiTopics
 
     public const string NewPatch = "new-patch";
 
+    public const string StepCharts = "step-charts";
+
     public static string Draw(Guid slug) => $"draw:{slug:N}";
 
     public static string Tournament(Guid tournamentId) => $"tournament:{tournamentId:N}";

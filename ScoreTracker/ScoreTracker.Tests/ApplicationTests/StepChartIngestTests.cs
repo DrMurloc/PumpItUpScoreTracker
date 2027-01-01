@@ -14,6 +14,7 @@ using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
@@ -39,21 +40,19 @@ public sealed class StepChartIngestTests
         ;
         """;
 
-    private readonly Mock<IChartRepository> _charts = new();
+    private static readonly ChartCatalog Catalog = Catalogs.Of(
+        new ChartBuilder().WithId(ChartId).WithMix(MixEnum.Phoenix).WithNoteCount(4),
+        new ChartBuilder().WithId(ChartId).WithMix(MixEnum.Phoenix2));
+
     private readonly Mock<IChartStepChartRepository> _steps = new();
     private readonly Mock<IStepFileStore> _store = new();
 
-    public StepChartIngestTests()
+    private async Task Bank(ZipArchive zip, params PiuCenterChartSteps[] steps)
     {
-        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(Catalogs.Of(
-            new ChartBuilder().WithId(ChartId).WithMix(MixEnum.Phoenix).WithNoteCount(4),
-            new ChartBuilder().WithId(ChartId).WithMix(MixEnum.Phoenix2)));
-    }
-
-    private StepChartIngest Build()
-    {
-        return new StepChartIngest(_steps.Object, _store.Object, _charts.Object,
-            FakeDateTime.At(Now).Object, NullLogger<StepChartIngest>.Instance);
+        var stepCharts = new StepChartsOfASnapshot(zip, Catalog);
+        foreach (var each in steps) stepCharts.Read(ChartId, each);
+        stepCharts.Encode();
+        await new StepChartIngest(_steps.Object, _store.Object, FakeDateTime.At(Now).Object, NullLogger<StepChartIngest>.Instance).Bank(stepCharts, "82626", CancellationToken.None);
     }
 
     private static ZipArchive Zip(params (string Name, string Content)[] entries)
@@ -110,8 +109,7 @@ public sealed class StepChartIngestTests
         var captured = CaptureBanked();
         using var zip = Zip(("stepfiles/16 - PHOENIX/A - Song/Song.ssc", Ssc));
 
-        await Build().Bank(zip, "82626",
-            new Dictionary<Guid, PiuCenterChartSteps> { [ChartId] = Steps() }, CancellationToken.None);
+        await Bank(zip, Steps());
 
         var banked = Assert.Contains(ChartId, (IDictionary<Guid, BankedStepChart>)captured);
         Assert.Equal("82626", banked.Vintage);
@@ -133,8 +131,7 @@ public sealed class StepChartIngestTests
         _store.SetupGet(s => s.IsConfigured).Returns(true);
         using var zip = Zip(("stepfiles/16 - PHOENIX/A - Song/Song.ssc", Ssc));
 
-        await Build().Bank(zip, "82626",
-            new Dictionary<Guid, PiuCenterChartSteps> { [ChartId] = Steps() }, CancellationToken.None);
+        await Bank(zip, Steps());
 
         _store.Verify(s => s.Put("82626", "16 - PHOENIX/A - Song/Song.ssc", It.IsAny<Stream>(),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -148,8 +145,7 @@ public sealed class StepChartIngestTests
         _store.SetupGet(s => s.IsConfigured).Returns(false);
         using var zip = Zip(("stepfiles/16 - PHOENIX/A - Song/Song.ssc", Ssc));
 
-        await Build().Bank(zip, "82626",
-            new Dictionary<Guid, PiuCenterChartSteps> { [ChartId] = Steps() }, CancellationToken.None);
+        await Bank(zip, Steps());
 
         Assert.Single(captured);
         _store.Verify(s => s.Put(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Stream>(),
@@ -163,8 +159,7 @@ public sealed class StepChartIngestTests
         var captured = CaptureBanked();
         using var zip = Zip(("stepfiles/somewhere/else.ssc", Ssc));
 
-        await Build().Bank(zip, "82626",
-            new Dictionary<Guid, PiuCenterChartSteps> { [ChartId] = Steps() }, CancellationToken.None);
+        await Bank(zip, Steps());
 
         var payload = StepChartPayloadCodec.Decode(captured[ChartId].Payload)!;
         Assert.False(payload.Aligned);
@@ -177,7 +172,7 @@ public sealed class StepChartIngestTests
     {
         using var zip = Zip();
 
-        await Build().Bank(zip, "82626", new Dictionary<Guid, PiuCenterChartSteps>(), CancellationToken.None);
+        await Bank(zip);
 
         _steps.Verify(s => s.Replace(It.IsAny<IReadOnlyDictionary<Guid, BankedStepChart>>(),
             It.IsAny<CancellationToken>()), Times.Never);
@@ -192,6 +187,6 @@ public sealed class StepChartIngestTests
     [Trait("Verifies", "STEPS-004")]
     public void TheGeneratorsPathCutsDownToTheCorpusRelativeOne(string? sscFile, string? expected)
     {
-        Assert.Equal(expected, StepChartIngest.RelativeSscPath(sscFile));
+        Assert.Equal(expected, StepChartsOfASnapshot.RelativeSscPath(sscFile));
     }
 }

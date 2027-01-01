@@ -100,7 +100,7 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
     [Trait("Verifies", "ADMIN-023")]
     [InlineData("Imports", 7)]
     [InlineData("Boards", 4)]
-    [InlineData("Charts", 5)]
+    [InlineData("Charts", 6)]
     [InlineData("Ratings", 3)]
     [InlineData("TierLists", 3)]
     [InlineData("Events", 2)]

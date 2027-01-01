@@ -98,3 +98,8 @@ internal sealed class NewPatchUiBridge(IUiNotificationHub hub) : INotificationHa
 {
     public Task Handle(PatchGatheringChangedEvent notification, CancellationToken cancellationToken) => hub.PublishAsync(UiTopics.NewPatch, notification);
 }
+
+internal sealed class StepChartsUiBridge(IUiNotificationHub hub) : INotificationHandler<StepChartsChangedEvent>
+{
+    public Task Handle(StepChartsChangedEvent notification, CancellationToken cancellationToken) => hub.PublishAsync(UiTopics.StepCharts, notification);
+}

@@ -21,6 +21,7 @@ public sealed class CatalogModelContribution : IDbModelContribution
 
         modelBuilder.Entity<SearchTallyEntity>().ToTable("SearchTally");
         modelBuilder.Entity<PatchSongEntity>().ToTable("PatchSong").HasKey(e => new { e.Version, e.Place });
+        modelBuilder.Entity<StepChartReleaseEntity>().ToTable("StepChartRelease").HasKey(e => e.PublishedAt);
 
         modelBuilder.Entity<ChartVideoEntity>().ToTable("ChartVideo")
             .HasOne<ChartEntity>()

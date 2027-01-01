@@ -74,6 +74,7 @@ public abstract class AdminTestBase : ComponentTestBase
         Answers<GetBoardsUpkeepQuery, BoardsUpkeepRecord>(() => Boards);
         Answers<GetChartsUpkeepQuery, ChartsUpkeepRecord>(() => new ChartsUpkeepRecord(Names, Patch.Found, Patch.Waiting.GroupBy(song => song.Version).Select(patch => (patch.Key, patch.Count())).ToArray()));
         Answers<GetNewPatchQuery, NewPatchRecord>(() => Patch);
+        Answers<GetStepChartsQuery, StepChartsRecord>(() => Steps);
         Answers<GetSeasonsQuery, IReadOnlyList<SeasonRecord>>(() => Seasons);
         Answers<GetToolHealthQuery, IReadOnlyList<ToolHealthRecord>>(() => [.. ToolsInUse, .. Enumerable.Range(1, Tools).Select(i => Tool($"Waiting Room {i}", ToolVisibility.PendingApproval))]);
         Answers<GetSiteReportedCommentCountQuery, int>(() => Comments);
@@ -123,6 +124,8 @@ public abstract class AdminTestBase : ComponentTestBase
     protected int Names { get; set; }
 
     protected NewPatchRecord Patch { get; set; } = new(new PatchInBrief("1.04.0", new DateOnly(2026, 12, 23), 10, 90), true, null, null);
+
+    protected StepChartsRecord Steps { get; set; } = new(new StepChartsInBrief("1.04.0", 0, 0, 90), true);
 
     protected int Tools { get; set; }
 

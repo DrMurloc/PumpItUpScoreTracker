@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using ScoreTracker.Application.Handlers;
 using ScoreTracker.Catalog.Domain.Patches;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.CommunityTools.Infrastructure;
 using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Configuration;
@@ -32,7 +33,7 @@ internal sealed class TheSite : IAsyncDisposable
     private static readonly Type[] OffTheMachine =
     [
         typeof(IBotClient), typeof(IPiuGameApi), typeof(IPiuCenterClient), typeof(IAdminNotificationClient), typeof(IFileUploadClient), typeof(IStepFileStore),
-        typeof(IWebhookDeliveryClient), typeof(ILanguageModelBatchClient), typeof(ILanguageModelClient), typeof(IShareCardRenderer), typeof(IDevEnvironmentSeeder), typeof(ITelemetryClient), typeof(IOfficialChannelClient)
+        typeof(IWebhookDeliveryClient), typeof(ILanguageModelBatchClient), typeof(ILanguageModelClient), typeof(IShareCardRenderer), typeof(IDevEnvironmentSeeder), typeof(ITelemetryClient), typeof(IOfficialChannelClient), typeof(IGitHubClient)
     ];
 
     private readonly ServiceProvider _services;

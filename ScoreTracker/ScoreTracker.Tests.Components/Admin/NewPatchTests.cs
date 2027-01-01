@@ -55,7 +55,7 @@ public sealed class NewPatchTests : AdminTestBase
 
     private static AngleSharp.Dom.IElement TheButton(IRenderedFragment page) => Panel(page).QuerySelectorAll(".act button").Single();
 
-    private static (string State, string Words)[] Steps(IRenderedFragment page) => Panel(page).QuerySelectorAll(".piu-ticksteps > li").Select(step => (step.GetAttribute("data-state")!, Words(step.QuerySelector("div")!))).ToArray();
+    private static new (string State, string Words)[] Steps(IRenderedFragment page) => Panel(page).QuerySelectorAll(".piu-ticksteps > li").Select(step => (step.GetAttribute("data-state")!, Words(step.QuerySelector("div")!))).ToArray();
 
     private static string[] Told(IRenderedFragment page) => Panel(page).QuerySelectorAll(".told > p").Select(Words).ToArray();
 
@@ -87,7 +87,7 @@ public sealed class NewPatchTests : AdminTestBase
     {
         var page = Open();
 
-        Assert.Equal(["New patch", "By hand", "By itself"], page.FindAll(".ad-two > div .piu-panel h2").Select(Words));
+        Assert.Equal(["New patch", "Its step charts", "By hand", "By itself"], page.FindAll(".ad-two > div .piu-panel h2").Select(Words));
         Assert.Equal("1.04.0 is in 23 December: 10 songs, 90 charts.", Words(Panel(page).QuerySelector(".words")!));
         Assert.Equal("Look for the next one", Words(TheButton(page)));
         Assert.Empty(Steps(page));

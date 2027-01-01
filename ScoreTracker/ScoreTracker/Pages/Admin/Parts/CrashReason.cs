@@ -16,6 +16,8 @@ public sealed partial record CrashReason(string Words, string WhatToDo, string S
 
     private static readonly CrashReason ARestart = new("A restart cut it off", "The site started anew while it ran, and what was running then is lost. Run it again.", "The site", AdminParts.Site.Href);
 
+    private static readonly CrashReason ARestartOfTheSiteAlone = new("A restart cut it off, and GitHub goes on without the site", "Nothing to do. What GitHub makes loads by itself, at 20 minutes past the hour.", "To its step charts", $"{AdminParts.Charts.Href}?do=step-charts");
+
     public static async Task<Func<RunRecord, CrashReason>> ReadAsync(IMediator mediator, IEnumerable<RunRecord> runs)
     {
         var missed = runs.Select(run => MissedBy(run.WhatStoppedIt)).OfType<Guid>().Distinct().ToArray();
@@ -25,6 +27,7 @@ public sealed partial record CrashReason(string Words, string WhatToDo, string S
 
     private static CrashReason Of(RunRecord run, IReadOnlySet<Guid> charts)
     {
+        if (run is { Outcome: RunOutcome.CutShort, Name: AdminParts.WorksStepChartsOut }) return ARestartOfTheSiteAlone;
         if (run.Outcome == RunOutcome.CutShort || run.WhatStoppedIt is not { } error) return ARestart;
         if (run.CrashedOnTheDatabase) return TheDatabase;
         if (MissedBy(error) is { } missed && charts.Contains(missed)) return AChart;

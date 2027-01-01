@@ -4,11 +4,13 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
+using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Catalog.Application;
 using ScoreTracker.Catalog.Contracts.Messages;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
@@ -41,10 +43,10 @@ public sealed class PiuCenterCrawlSagaTests
 
     private PiuCenterCrawlSaga BuildSaga()
     {
-        var ingest = new StepChartIngest(_stepCharts.Object, _stepStore.Object, _charts.Object,
-            FakeDateTime.At(Now).Object, NullLogger<StepChartIngest>.Instance);
+        var (clock, releases) = (FakeDateTime.At(Now).Object, new StepReleasesInMemory());
+        var ingest = new StepChartIngest(_stepCharts.Object, _stepStore.Object, clock, NullLogger<StepChartIngest>.Instance);
         return new PiuCenterCrawlSaga(_piuCenter.Object, _aliases.Object, _metrics.Object, _charts.Object,
-            FakeDateTime.At(Now).Object, _baselines.Object, ingest, NullLogger<PiuCenterCrawlSaga>.Instance);
+            clock, _baselines.Object, ingest, new StepChartDesk(), Mock.Of<IGitHubClient>(), releases, new StepChartReleases(releases, _stepCharts.Object, clock), Mock.Of<IMediator>(), NullLogger<PiuCenterCrawlSaga>.Instance);
     }
 
     private Task Consume()
