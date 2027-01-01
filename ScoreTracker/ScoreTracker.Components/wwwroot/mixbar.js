@@ -79,7 +79,7 @@
 
   const walked = (bar, by, isSpan) => {
     const stops = stopsOf(bar), on = held?.on ?? onIn(bar), state = of(bar);
-    if (!isSpan) { if (on.length > 1) return [by > 0 ? on.at(-1) : on[0]]; let at = on[0] + by; while (stops[at] && is(stops[at], 'none')) at += by; return stops[at] ? [at] : on; }
+    if (!isSpan) { let at = on.length === 1 ? on[0] + by : by > 0 ? on.at(-1) : on[0]; while (stops[at] && is(stops[at], 'none')) at += by; return stops[at] ? [at] : on; }
     const last = lastOfTheLine(stops), isOnBoth = on[0] <= last && on.at(-1) > last, [first, end] = isOnBoth ? [0, last] : [on[0], on.at(-1)], { anchor, at } = state.walk?.on === on.join() ? state.walk : by > 0 || isOnBoth ? { anchor: first, at: end } : { anchor: end, at: first };
     const to = onItsSide(stops, anchor, at + by), now = stretch(anchor, to); state.walk = { anchor, at: to, on: now.join() }; return now;
   };

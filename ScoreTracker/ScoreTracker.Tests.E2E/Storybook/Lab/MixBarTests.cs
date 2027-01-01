@@ -166,11 +166,14 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveMixBar", Engine.Chrome);
         await Strip.FocusAsync();
         await StopTheClockAsync();
-        foreach (var (key, on) in new[] { ("ArrowRight", "Rise"), ("ArrowUp", "RiseArcade"), ("ArrowRight", "Infinity"), ("ArrowRight", "Infinity"), ("ArrowLeft", "RiseArcade"), ("Home", "FirstDanceFloor"), ("ArrowDown", "FirstDanceFloor"), ("End", "Phoenix2"), ("Shift+ArrowLeft", "Phoenix-Phoenix2"), ("Shift+ArrowLeft", "XX-Phoenix2"), ("Shift+ArrowRight", "Phoenix-Phoenix2"), ("ArrowLeft", "Phoenix"), ("Shift+ArrowRight", "Phoenix-Phoenix2"), ("Shift+ArrowRight", "Phoenix-Phoenix2"), ("Home", "FirstDanceFloor"), ("Escape", "Phoenix2") })
-        {
-            await Page.Keyboard.PressAsync(key);
-            await Expect(Box("looked")).ToHaveTextAsync(on);
-        }
+        foreach (var (key, on) in new[] { ("ArrowRight", "Rise"), ("ArrowUp", "RiseArcade"), ("ArrowRight", "Infinity"), ("ArrowRight", "Infinity"), ("ArrowLeft", "RiseArcade"), ("Home", "FirstDanceFloor"), ("ArrowDown", "FirstDanceFloor"), ("End", "Phoenix2"), ("Shift+ArrowLeft", "Phoenix-Phoenix2"), ("Shift+ArrowLeft", "XX-Phoenix2"), ("Shift+ArrowRight", "Phoenix-Phoenix2"), ("ArrowLeft", "Phoenix"), ("Shift+ArrowRight", "Phoenix-Phoenix2"), ("Shift+ArrowRight", "Phoenix-Phoenix2"), ("Home", "FirstDanceFloor"), ("Escape", "Phoenix2") }) await PressAndExpectAsync(key, on);
+
+        foreach (var (key, on) in new[] { ("ArrowRight", "Rise"), ("Shift+ArrowRight", "Rise-RiseArcade"), ("Shift+ArrowRight", "Rise-Pro"), ("ArrowRight", "Infinity") }) await PressAndExpectAsync(key, on);
+        await Bar.Locator(".fams").GetByText("American").ClickAsync();
+        await Expect(Box("looked")).ToHaveTextAsync("Pro-Infinity");
+        await Strip.FocusAsync();
+        await PressAndExpectAsync("ArrowLeft", "RiseArcade");
+        await PressAndExpectAsync("End", "Phoenix2");
 
         await Expect(Heard).Not.ToContainTextAsync("rests");
         await Page.Keyboard.DownAsync("ArrowLeft");
@@ -270,6 +273,12 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
               return bars.length > 3 && bars.every(stop => stop.querySelector('.bar').getBoundingClientRect().top > words.bottom); }
             """);
         await Page.WaitForFunctionAsync($"({high})() > 5 && ({high})() < 28");
+    }
+
+    private async Task PressAndExpectAsync(string key, string on)
+    {
+        await Page.Keyboard.PressAsync(key);
+        await Expect(Box("looked")).ToHaveTextAsync(on);
     }
 
     private async Task ExpectEveryMixInsideAsync(int width, int height)
