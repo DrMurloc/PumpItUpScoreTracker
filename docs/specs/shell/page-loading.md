@@ -41,6 +41,7 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 | The chart page | `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}` |
 | Charts | `/Charts` (see CHLIST-009) |
 | Songs | `/Songs`, `/Songs/{song}` (see SONGPAGE-009) |
+| Song Artists and Step Artists | `/Artists`, `/Artists/{artist}`, `/StepArtists`, `/StepArtists/{artist}` (see ARTIST-009) |
 | Weekly Charts | `/WeeklyCharts` |
 | Sessions | `/Player/{UserIdParam:guid}/Sessions` (what each part waits for is in SESSION-025) |
 | Tier Lists, for a visitor who is not signed in | `/TierLists`, `/TierLists/{ChartTypeRoute}/{LevelRoute}` (what each part waits for is in TIERS-028) |
@@ -199,7 +200,7 @@ cannot answer (the chart page's: see CPAGE-003).
 
 | Address | Answers instead |
 |---|---|
-| `/Songs/{song}` for a song there isn't | still not found, with "Nothing at this address" and a way to all songs in place of the 404 page |
+| `/Songs/{song}`, `/Artists/{artist}` or `/StepArtists/{artist}` for a name there isn't | still not found, with "Nothing at this address" and a way to all songs in place of the 404 page |
 | `/MixChanges/{from}/{to}` with a slug that names no mix | its default pair (see MIXDIFF-002) |
 | `/Randomizer/Live/{Slug}` for a draw that does not exist | its own message, as a page that succeeded (see SPECTATE-008) |
 | `/Tournament/{TournamentId}/Match/{Slug}` for a match that does not exist | the tournament's page (see TDRAW-021) |
