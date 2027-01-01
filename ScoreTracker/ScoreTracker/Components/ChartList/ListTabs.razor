@@ -3,7 +3,7 @@
     {
         @if (list == Asked.Of)
         {
-            <a @key="list" href="@Asked.On(list).Written" aria-current="page"><h1>@name</h1></a>
+            <a @key="list" href="@Asked.On(list).Written" aria-current="page"><h1>@name</h1>@if (list == Listed.Mixes) {<small>@HowMany(list)</small>}</a>
         }
         else
         {

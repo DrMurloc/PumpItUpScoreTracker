@@ -5,11 +5,11 @@
 @attribute [AnswersKey("Enter", "Picks that folder.")]
 @inject IStringLocalizer L
 
-<div role="group" @attributes="More" class="piu-levelspread" data-numbers="@(Open != null).When()">
+<div role="group" @attributes="More" class="piu-levelspread" data-numbers="@((Open != null).When())">
     <div class="in" style="--cols:@(_highest - _lowest + 1)">
         @foreach (var level in Enumerable.Range(_lowest, _highest - _lowest + 1))
         {
-            <div @key="level">@Bar(new Folder(ChartType.Single, level))<span data-quiet="@((level > 1 && level % Named != 0).When())" aria-hidden="true">@level</span>@Bar(new Folder(ChartType.Double, level))</div>
+            <div @key="level">@Bar(new Folder(ChartType.Single, level))<span data-quiet="@((Open == null && level > 1 && level % Named != 0).When())" aria-hidden="true">@level</span>@Bar(new Folder(ChartType.Double, level))</div>
         }
     </div>
 </div>

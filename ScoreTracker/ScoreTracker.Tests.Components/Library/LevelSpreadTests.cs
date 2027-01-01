@@ -22,6 +22,7 @@ public sealed class LevelSpreadTests : ComponentTestBase
         Assert.Equal([("s", "--h:1", "/Charts?Filter=S18", "Single 18: 12 charts"), ("s", "--h:0.5", "/Charts?Filter=S20", "Single 20: 6 charts"), ("d", "--h:0.25", "/Charts?Filter=D22", "Double 22: 3 charts")],
             spread.FindAll("a").Select(bar => (bar.ClassName!, bar.GetAttribute("style")!, bar.GetAttribute("href")!, bar.GetAttribute("aria-label")!)));
         Assert.Equal(28, spread.FindAll(".in > div").Count);
+        Assert.Empty(spread.FindAll("[data-numbers], em"));
     }
 
     [Fact]

@@ -219,7 +219,7 @@
 .piu-levelspread[data-numbers] :is(a,button)::before{opacity:.55}
 .piu-levelspread :is([aria-current=true],[aria-pressed=true])::before{opacity:1!important;box-shadow:0 0 0 1.5px var(--mix-ink)}
 .piu-levelspread :is([aria-current=true],[aria-pressed=true])>em{color:var(--mix-ink)}
-@container levelspread (max-width:30rem){.piu-levelspread>.in{--half:4.5rem}.piu-levelspread:not([data-numbers])>.in>div>span[data-quiet]{visibility:hidden}.piu-levelspread[data-numbers]>.in{--half:3.5rem}}
+@container levelspread (max-width:30rem){.piu-levelspread>.in{--half:4.5rem}.piu-levelspread>.in>div>span[data-quiet]{visibility:hidden}.piu-levelspread[data-numbers]>.in{--half:3.5rem}}
 @media(max-height:520px){.piu-levelspread>.in,.piu-levelspread[data-numbers]>.in{--half:4rem}}
 
 .piu-mixbar{position:relative;container:mixbar/inline-size;width:100%;min-width:0;font-family:var(--font-display);color:var(--mix-ink)}

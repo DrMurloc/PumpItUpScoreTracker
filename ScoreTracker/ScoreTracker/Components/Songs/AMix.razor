@@ -16,7 +16,7 @@
                     <header class="sp-plain">
                         @if (about.Mix.IsPrimary())
                         {
-                            <GameArt Art="ArtKind.Mix" Name="@about.Mix.GetName()" Size="LibrarySize.Large" Hidden="true" class="logo" />
+                            <GameArt Art="ArtKind.Mix" Name="@about.Mix.GetName()" Size="LibrarySize.Large" Hidden="true" />
                         }
                         <h1 translate="no" data-long="@(about.Mix.GetName().Length > Fits ? "" : null)">@about.Mix.GetName()</h1>
                         @if (about.Charts == 0)
