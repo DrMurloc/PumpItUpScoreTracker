@@ -131,20 +131,22 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     [Trait("Verifies", "PAGE-003")]
     public async Task APanelOpenedBeforeTheScriptIsThereIsSetUpWhenItStarts(Engine engine, int width)
     {
-        var mayCome = new TaskCompletionSource();
+        var (script, mayCome) = (new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), new TaskCompletionSource());
         await OpenAsync(engine: engine, width: width);
-        await Page.RouteAsync(new Regex("shell-panel.*js$", RegexOptions.None, TimeSpan.FromSeconds(1)), async route =>
-        {
-            await mayCome.Task;
-            await route.ContinueAsync();
-        });
-        await Page.GotoAsync(Here, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
+        await Page.RouteAsync(script, route => route.AbortAsync());
+        await Page.GotoAsync(Here);
         await Menu.EvaluateAsync("menu => menu.click()");
         await Expect(Panel).ToBeVisibleAsync();
         await Expect(Marked).ToHaveCountAsync(0);
         await Panel.Locator("[data-entry=titles]").EvaluateAsync("link => link.click()");
         await ExpectAddressAsync("/Titles");
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
 
+        await Page.RouteAsync(script, async route =>
+        {
+            await mayCome.Task;
+            await route.ContinueAsync();
+        });
         await Page.GotoAsync(Here, new PageGotoOptions { WaitUntil = WaitUntilState.Commit });
         await Menu.EvaluateAsync("menu => menu.click()");
         await Expect(Panel).ToBeVisibleAsync();
@@ -158,6 +160,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         }
 
         mayCome.SetResult();
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
 
         await ExpectOpenAsync();
         await Expect(Marked).ToContainTextAsync("Import Scores");
