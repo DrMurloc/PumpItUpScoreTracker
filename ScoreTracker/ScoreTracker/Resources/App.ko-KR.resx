@@ -4723,6 +4723,15 @@
   <data name="CP" xml:space="preserve">
     <value>CP</value>
   </data>
+  <data name="Crashed" xml:space="preserve">
+    <value>비정상 종료</value>
+  </data>
+  <data name="Crashed on {0} of the last 30 days" xml:space="preserve">
+    <value>최근 30일 중 {0}일 비정상 종료</value>
+  </data>
+  <data name="Crashed {0}, after {1}" xml:space="preserve">
+    <value>{0} 비정상 종료, {1} 소요</value>
+  </data>
   <data name="Create" xml:space="preserve">
     <value>생성</value>
   </data>
@@ -6358,6 +6367,9 @@
   <data name="Finished well above where they started." xml:space="preserve">
     <value>시작한 곳보다 한참 위에서 마쳤습니다.</value>
   </data>
+  <data name="Finished {0}, after {1}" xml:space="preserve">
+    <value>{0} 완료, {1} 소요</value>
+  </data>
   <data name="Finishers" xml:space="preserve">
     <value>마무리 곡</value>
   </data>
@@ -7074,6 +7086,9 @@
   </data>
   <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
     <value>잠시만 기다려 주세요 — 주최자가 아직 추첨하지 않았습니다.</value>
+  </data>
+  <data name="Hangs on" xml:space="preserve">
+    <value>의존 대상</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>어려움</value>
@@ -11026,6 +11041,9 @@
   <data name="Not Tagged" xml:space="preserve">
     <value>태그 없음</value>
   </data>
+  <data name="Not touched" xml:space="preserve">
+    <value>영향 없음</value>
+  </data>
   <data name="Not verified" xml:space="preserve">
     <value>미확인</value>
   </data>
@@ -11637,6 +11655,9 @@
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>망한 판 {0}번: 미스 1개당 굿과 배드가 보통의 {1}배입니다.</value>
+  </data>
+  <data name="On {0} of the last 14 days" xml:space="preserve">
+    <value>최근 14일 중 {0}일</value>
   </data>
   <data name="On {0} old charts: old you {1}, new you {2}." xml:space="preserve">
     <value>전작 채보 {0}개: 과거의 나 {1}승, 지금의 나 {2}승</value>
@@ -13369,6 +13390,9 @@
   <data name="Press a word" xml:space="preserve">
     <value>단어를 누르면</value>
   </data>
+  <data name="Press an hour to read it." xml:space="preserve">
+    <value>시간을 누르면 읽을 수 있습니다.</value>
+  </data>
   <data name="Press as many as you like" xml:space="preserve">
     <value>원하는 만큼 누르세요</value>
   </data>
@@ -14790,6 +14814,9 @@
   </data>
   <data name="running now" xml:space="preserve">
     <value>진행 중</value>
+  </data>
+  <data name="Running, {0}" xml:space="preserve">
+    <value>실행 중, {0}</value>
   </data>
   <data name="Runs" xml:space="preserve">
     <value>폭타</value>
@@ -19642,6 +19669,9 @@
   <data name="Uses the whole stage." xml:space="preserve">
     <value>발판을 양쪽 다 알뜰하게 씁니다.</value>
   </data>
+  <data name="usually {0}" xml:space="preserve">
+    <value>보통 {0}</value>
+  </data>
   <data name="Utility" xml:space="preserve">
     <value>유틸리티</value>
   </data>
@@ -20376,6 +20406,9 @@
   </data>
   <data name="When it isn't a Perfect, it's a Great." xml:space="preserve">
     <value>퍼펙트가 아니면 그레이트입니다.</value>
+  </data>
+  <data name="When it stops" xml:space="preserve">
+    <value>중단되면</value>
   </data>
   <data name="When one of this tool’s players imports, PIU Scores can call its server. Nothing goes out until that server is verified." xml:space="preserve">
     <value>이 도구에 연결된 플레이어가 점수를 가져오면 PIU Scores가 도구의 서버를 호출할 수 있습니다. 서버를 확인하기 전에는 아무것도 전송되지 않습니다.</value>
@@ -24321,6 +24354,9 @@
   </data>
   <data name="{0} runs {1} now" xml:space="preserve">
     <value>이제 {0}님이 {1} 커뮤니티를 운영합니다</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0}초</value>
   </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0}님은 이번 판을 쉬었습니다.</value>

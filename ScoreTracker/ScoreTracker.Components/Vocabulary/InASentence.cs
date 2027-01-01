@@ -39,6 +39,19 @@ internal static class InASentence
         builder.AddContent(4, sentence[at..]);
     };
 
+    public static RenderFragment With(string sentence, params RenderFragment?[] parts) => builder =>
+    {
+        var at = 0;
+        foreach (var (from, to, part) in parts.Select((part, number) => (Place: Place(sentence, $"{{{number}}}", 0), Part: part)).Where(each => each.Place != null).Select(each => (each.Place!.Value.From, each.Place.Value.To, each.Part)).OrderBy(each => each.From))
+        {
+            builder.AddContent(0, sentence[at..from]);
+            builder.AddContent(1, part);
+            at = to;
+        }
+
+        builder.AddContent(2, sentence[at..]);
+    };
+
     private static (int From, int To)? Place(string sentence, string? part, int after) =>
         string.IsNullOrEmpty(part) || sentence.IndexOf(part, after, StringComparison.Ordinal) is not (>= 0 and var from) ? null : (from, from + part.Length);
 }

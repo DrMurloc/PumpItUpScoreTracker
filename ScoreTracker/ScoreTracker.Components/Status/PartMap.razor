@@ -1,0 +1,108 @@
+@namespace ScoreTracker.Components
+@using System.Text.Json
+@attribute [Says("The lines only repeat what the parts say. From 1040 pixels wide all of them are drawn, from 640 the ones that are lit, and on a phone none: there the parts stand under each other, with what the cause takes with it first.")]
+@attribute [AnswersKey("Tab", "To the next part or server.")]
+@attribute [AnswersKey("Enter", "Opens it.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-partmap" aria-label="@Label"><div class="in" data-lit="@((Shown != null).When())" style="--cols:@Columns.Count;--rows:@Rows">
+    <svg class="ties" aria-hidden="true" data-ties="@Lines"></svg>
+    @Head(Left.Name, 1)
+    @foreach (var (column, at) in Columns.Select((column, at) => (column, at))) {@Head(column.Name, at + 2)}
+    @Head(Right.Name, Columns.Count + 2)
+    @Drawn(Left, "left")
+    @if (_taken.Length > 0) {<p class="takes">@IconArt.Draw(Shown!.WhatIf ? IconName.Link : IconName.Wrong)@Shown.Words</p>}
+    @foreach (var place in _taken) {@Drawn(place)}
+    @if (_taken.Length > 0) {<p class="rest">@L["Not touched"]</p>}
+    @foreach (var place in _others) {@Drawn(place)}
+    @Drawn(Right, "right")
+    <a class="ground" href="@Ground.Href" data-node="@Ground.Id" data-side="ground" data-condition="@Ground.Condition.Word()" data-cause="@Is(Ground.Id)">
+        <span class="who">@IconArt.Draw(Ground.Icon)<b>@Ground.Name</b>@if (Ground.Holds != null) {<small>@Ground.Holds</small>}</span>
+        @foreach (var figure in Ground.Figures) {<span class="figure" data-condition="@figure.Condition.Word()"><b>@ConditionSign.Draw(figure.Condition)@figure.Figure</b><small>@figure.Words</small></span>}
+        @if (Ground.Bars.Count > 0) {<span class="bars" aria-hidden="true">@foreach (var bar in Ground.Bars) {<i data-tone="@bar.Tone.Word()" data-none="@((bar.Amount <= 0).When())" style="@bar.HeightIn(Ground.Top ?? Ground.Bars.Max(each => each.Amount))"></i>}</span>}
+        <span class="go">@IconArt.Draw(IconName.Next)</span>
+    </a>
+</div></section>
+
+@code {
+    private const int MostNews = 3;
+
+    private Place[] _taken = [];
+    private Place[] _others = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it’s a map of, read aloud.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The parts, in columns from the left: one hangs on those before it. Three of three fit a desktop.")]
+    public IReadOnlyList<MapColumn> Columns { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Servers of others that parts hang on, at the left.")]
+    public MapEdge Left { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The same at the right.")]
+    public MapEdge Right { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What all of it stands on.")]
+    public MapGround Ground { get; set; } = null!;
+
+    [Parameter]
+    [Says("What hangs on what: a line for each.")]
+    public IReadOnlyList<MapTie> Ties { get; set; } = [];
+
+    [Parameter]
+    [Says("What took the parts that are `Taken` with it.")]
+    public MapCause? Cause { get; set; }
+
+    [Parameter]
+    [Says("How many of the things somebody looks for each part has, by its `Id`. The parts that aren’t in it step back, and no cause shows meanwhile. Without it, nobody looks for anything.")]
+    public IReadOnlyDictionary<string, int>? Found { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Rows => Columns.Select(column => column.Parts.Count).DefaultIfEmpty().Max();
+
+    private MapCause? Shown => Found == null ? Cause : null;
+
+    private string Lines => JsonSerializer.Serialize(Ties.Select(tie => new[] { tie.From, tie.To, Found == null ? tie.Condition.Word() ?? "" : "" }));
+
+    protected override void OnParametersSet()
+    {
+        var places = Columns.SelectMany((column, at) => column.Parts.Select((part, row) => new Place(part, at + 1, row + 1))).ToLookup(place => Shown != null && place.Part.Taken);
+        (_taken, _others) = (places[true].ToArray(), places[false].ToArray());
+    }
+
+    private string? Is(string id) => Shown?.Id != id ? null : Shown.WhatIf ? "what-if" : "real";
+
+    private static RenderFragment Head(string name, int column) => @<span class="head" aria-hidden="true" style="--c:@column">@name</span>;
+
+    private RenderFragment Drawn(MapEdge edge, string side) => @<div class="edge" role="group" aria-label="@edge.Name" data-side="@side">
+        @foreach (var server in edge.Servers)
+        {
+            <a @key="server.Id" class="server" href="@server.Href" data-node="@server.Id" data-side="@side" data-condition="@server.Condition.Word()" data-cause="@Is(server.Id)" aria-current="@(Is(server.Id) == null ? null : "true")"><b>@server.Name</b><small>@ConditionSign.Draw(server.Condition)<span>@server.Words</span></small></a>
+        }
+    </div>;
+
+    private RenderFragment Drawn(Place place) => @<a @key="place.Part.Id" class="part" href="@place.Part.Href" data-node="@place.Part.Id" data-column="@place.Column" data-row="@place.Row" style="--c:@(place.Column + 1);--r:@(place.Row + 1)"
+        data-condition="@(Found == null ? place.Part.Condition.Word() : null)" data-cause="@Is(place.Part.Id)" data-taken="@(!_taken.Contains(place) ? null : place == _taken[^1] ? "last" : "")" data-found="@((CountIn(place) > 0).When())" data-back="@StepsBack(place).When()">
+        <span class="name">@IconArt.Draw(place.Part.Icon)<b>@place.Part.Name</b>@if (CountIn(place) > 0) {<em>@CountIn(place)</em>}<span class="go">@IconArt.Draw(IconName.Next)</span></span>
+        @if (place.Part.Holds != null) {<small class="holds">@place.Part.Holds</small>}
+        @if (Found == null) {@foreach (var news in place.Part.News.Take(MostNews)) {<span class="news" data-condition="@news.Condition.Word()">@ConditionSign.Draw(news.Condition)<span>@news.Words</span></span>}}
+    </a>;
+
+    private int CountIn(Place place) => Found?.GetValueOrDefault(place.Part.Id) ?? 0;
+
+    private bool StepsBack(Place place) => Found != null ? CountIn(place) == 0 : Shown is { WhatIf: true } && !place.Part.Taken;
+
+    private sealed record Place(MapPart Part, int Column, int Row);
+}

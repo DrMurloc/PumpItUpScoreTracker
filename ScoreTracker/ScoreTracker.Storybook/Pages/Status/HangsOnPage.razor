@@ -1,0 +1,24 @@
+<style>
+.pg-side{width:20rem;max-width:100%;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.HangsOn.OnBothSides)" Title="What Bookings hangs on stands over it, what hangs on Bookings under it. Two of them have trouble of their own right now." Narrow="true" />
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Nothing hangs on it"><div class="pg-side"><HangsOn Name="Newsletter" Icon="IconName.Sent" Needs="@([new("Mail", IconName.OfficialPlace, "#", "Stops without it")])" Note="Nothing else hangs on it." /></div></State>
+        <State Label="Everything hangs on it"><div class="pg-side"><HangsOn Name="The server" Icon="IconName.Server" Note="Every part hangs on this one." /></div></State>
+        <State Label="One of them has crashed"><div class="pg-side"><HangsOn Name="Prices" Icon="IconName.Calculator" Needs="@([new("Bookings", IconName.Event, "#", "Keeps yesterday’s prices") { Condition = Condition.Broken }, new("Machines", IconName.Game, "#", "Goes on without them")])" /></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say what a stop means" Note="It’s for the moment something has stopped."><div class="pg-side"><HangsOn Name="Bookings" Icon="IconName.Event" Feeds="@([new("Prices", IconName.Calculator, "#", "Keeps yesterday’s prices")])" /></div></Do>
+        <Dont Title="Not what the part is for" Note="Its own page says that."><div class="pg-side"><HangsOn Name="Bookings" Icon="IconName.Event" Feeds="@([new("Prices", IconName.Calculator, "#", "Tokens, weekends, groups")])" /></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:20rem"><ScoreTracker.Storybook.Examples.HangsOn.OnBothSides /></div>;
+}

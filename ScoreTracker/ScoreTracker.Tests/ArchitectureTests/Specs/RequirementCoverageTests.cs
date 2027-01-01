@@ -59,6 +59,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/shell/game-components.md",
         "docs/specs/shell/menu-import.md",
         "docs/specs/shell/recent-pages.md",
+        "docs/specs/shell/status-components.md",
         "docs/specs/shell/storybook.md",
         "docs/specs/shell/wires.md",
         "docs/specs/weekly-challenge/weekly-page.md",
