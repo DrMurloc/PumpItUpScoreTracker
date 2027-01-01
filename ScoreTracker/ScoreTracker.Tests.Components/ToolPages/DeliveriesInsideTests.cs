@@ -268,13 +268,13 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
         var press = PressAsync(page, "Send a test");
         Assert.Equal("true", Button(page, "Send a test").GetAttribute("aria-busy"));
         await PressAsync(page, "Send a test");
-        Assert.Empty(JSInterop.Messages());
+        Assert.Empty(this.Messages());
         answer.SetResult();
         await press;
 
         Assert.Equal(new SendTestDeliveryCommand(Id, MixEnum.Phoenix2, UseMyLastImport: false), Assert.Single(_sent));
         Assert.Equal(new[] { "arrived: Delivered 200", "failed: Your server answered 500" }, Sent(page));
-        Assert.Equal("Test sent to hooks.almanac.example. What came back is in the list.", Assert.Single(JSInterop.Messages()).Words);
+        Assert.Equal("Test sent to hooks.almanac.example. What came back is in the list.", Assert.Single(this.Messages()).Words);
         Assert.Null(Button(page, "Send a test").GetAttribute("aria-busy"));
     }
 
@@ -454,7 +454,7 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
 
         await PressAsync(page, "Verify again");
 
-        Assert.Equal((IsPrivate, "danger"), (JSInterop.Messages().Single().Words, JSInterop.Messages().Single().Tone));
+        Assert.Equal((IsPrivate, "danger"), (this.Messages().Single().Words, this.Messages().Single().Tone));
         Assert.Empty(page.FindAll("#verify .piu-notice"));
         Assert.Null(Button(page, "Verify again").GetAttribute("aria-busy"));
     }
@@ -641,7 +641,7 @@ public sealed class DeliveriesInsideTests : ToolPageTestBase
         Assert.DoesNotContain("Your new secret", page.Markup);
         var handedToTheBrowser = JSInterop.Invocations.SelectMany(call => call.Arguments).Select(given => given?.ToString() ?? "").Append(Nav.Uri).ToArray();
         Assert.DoesNotContain(handedToTheBrowser, given => given.Contains(made) || given.Contains("a-made-up-value"));
-        Assert.DoesNotContain(JSInterop.Messages(), message => message.Words.Contains(made) || message.Words.Contains("a-made-up-value"));
+        Assert.DoesNotContain(this.Messages(), message => message.Words.Contains(made) || message.Words.Contains("a-made-up-value"));
     }
 
     [Fact]

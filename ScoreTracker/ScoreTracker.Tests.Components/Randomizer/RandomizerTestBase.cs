@@ -181,11 +181,11 @@ public abstract class RandomizerTestBase : ComponentTestBase
         if (CurrentUser.Object.IsLoggedIn) page.WaitForAssertion(() => Assert.Contains("/Randomizer/Live/", LinkOn(page)));
     }
 
-    private protected async Task<MessageOnThePage> UntilItSaysItDidNotSaveAsync(IRenderedFragment page)
+    private protected async Task<MessageOnThePage> UntilItSaysItDidNotSaveAsync()
     {
         for (var looks = 0; looks < 3000; looks++)
         {
-            var failed = await page.InvokeAsync(() => JSInterop.Messages().LastOrDefault(message => message.Words == "That didn’t save."));
+            var failed = this.Messages().LastOrDefault(message => message.Words == "That didn’t save.");
             if (failed != null) return failed;
             await Task.Delay(10);
         }

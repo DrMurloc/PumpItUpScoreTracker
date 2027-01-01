@@ -30,14 +30,14 @@ public sealed class MatchTests : RandomizerTestBase
         Assert.Equal("Protect a chart", page.Find(".rz-now h1").TextContent);
         Assert.Equal(cards.Select(card => card[..card.LastIndexOf(' ')]), InPlay(page));
         Assert.True(Services.GetRequiredService<PageDockService>().FocusMode);
-        Assert.Equal("match", JSInterop.Invocations["go"].Single().Arguments[0]);
+        Assert.Equal("match", this.Calls("go").Single().Arguments[0]);
 
         await PickAsync(page, "Veto");
         Assert.Equal("Veto a chart", page.Find(".rz-now h1").TextContent);
         await PressInTheMatchAsync(page, "Back to the draw");
         Assert.False(IsInAMatch(page));
         Assert.False(Services.GetRequiredService<PageDockService>().FocusMode);
-        Assert.Equal(new[] { "match", null }, JSInterop.Invocations["go"].Select(call => call.Arguments[0]));
+        Assert.Equal(new[] { "match", null }, this.Calls("go").Select(call => call.Arguments[0]));
         Assert.Equal(cards, CardsOn(page));
     }
 
@@ -255,8 +255,8 @@ public sealed class MatchTests : RandomizerTestBase
         await PressInTheMatchAsync(page, all[1]);
 
         await SavesAsync();
-        var failed = await UntilItSaysItDidNotSaveAsync(page);
-        await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
+        var failed = await UntilItSaysItDidNotSaveAsync();
+        await this.PressInAMessage(page, "TryAgain", failed.Act);
         await SavesAsync();
         Assert.Equal("Finals", Kept.Name);
         Assert.Equal([DrawCardState.None, DrawCardState.Protected, DrawCardState.None, DrawCardState.None, DrawCardState.None], Kept.Cards.Select(card => card.State));
@@ -278,7 +278,7 @@ public sealed class MatchTests : RandomizerTestBase
         Assert.False(IsInAMatch(page));
         Assert.Equal(["Tune 20 1 D20"], CardsOn(page));
         Assert.DoesNotContain("Back to the match", MenuOn(page));
-        page.WaitForAssertion(() => Assert.Null(JSInterop.Invocations["follow"].Single().Arguments[1]));
+        page.WaitForAssertion(() => Assert.Null(this.Calls("follow").Single().Arguments[1]));
     }
 
     [Theory]
@@ -358,10 +358,10 @@ public sealed class MatchTests : RandomizerTestBase
         SavesFail = true;
         await PressInTheMatchAsync(page, InPlay(page)[0]);
         await SavesAsync();
-        var failed = await UntilItSaysItDidNotSaveAsync(page);
+        var failed = await UntilItSaysItDidNotSaveAsync();
 
         SavesFail = false;
-        await JSInterop.PressInAMessage(page, "TryAgain", failed.Act);
+        await this.PressInAMessage(page, "TryAgain", failed.Act);
         await SavesAsync();
 
         Assert.Equal(("Finals", DrawCardState.Protected), (Kept!.Name, Kept.Cards[0].State));

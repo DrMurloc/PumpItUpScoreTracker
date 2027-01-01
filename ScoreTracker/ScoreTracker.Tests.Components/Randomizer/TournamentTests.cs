@@ -161,7 +161,7 @@ public sealed class TournamentTests : TournamentTestBase
         Holds(TournamentRole.Assistant);
         var (one, two, done) = (AMatch("Quarterfinals #1", drawn: 3), AMatch("Teams #1", drawn: 5, marks: [(0, DrawCardState.Cleared)]), AMatch("Pools #1", drawn: 90, ended: 50, marks: [(0, DrawCardState.Cleared)]));
         var page = Open();
-        Assert.Single(JSInterop.Invocations["play"]);
+        Assert.Single(this.Calls("play"));
         page.HasWhatItsScriptLooksFor(".rz-tour[data-settles] .rz-live", ".rz-tour .rz-on:not([data-large]) > .rz-one[data-match] .rz-open");
 
         await PressTheMatchAsync(page, "Quarterfinals #1");
@@ -194,14 +194,14 @@ public sealed class TournamentTests : TournamentTestBase
         Assert.EndsWith(At(two), await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}{At(two)}")));
         Assert.Equal("Teams #1 (large)", MatchesOn(page)[0]);
         Assert.Equal((two.Slug, (Guid?)null), Came()[^1]);
-        Assert.Empty(JSInterop.Invocations["rise"]);
+        Assert.Empty(this.Calls("rise"));
         Assert.EndsWith("?on=match", await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}{At(two)}?on=match")));
-        Assert.Single(JSInterop.Invocations["rise"]);
+        Assert.Single(this.Calls("rise"));
         Assert.Equal($"/Tournament/{Tournament}", await page.InvokeAsync(() => page.Instance.Went($"/Tournament/{Tournament}/Match/{Guid.NewGuid()}")));
         Assert.Equal(["Quarterfinals #1", "Teams #1"], MatchesOn(page));
         Assert.Equal(((Guid?)null, two.Slug), Came()[^1]);
 
-        (Guid? Large, Guid? Was)[] Came() => JSInterop.Invocations["came"].Select(call => ((Guid?)call.Arguments[0], (Guid?)call.Arguments[1])).ToArray();
+        (Guid? Large, Guid? Was)[] Came() => this.Calls("came").Select(call => ((Guid?)call.Arguments[0], (Guid?)call.Arguments[1])).ToArray();
     }
 
     [Theory]
@@ -234,7 +234,7 @@ public sealed class TournamentTests : TournamentTestBase
         await page.FindAll(".rz-field > li a, .rz-field > li button")[1].ClickAsync(new MouseEventArgs());
         var details = page.FindComponent<ChartDetailsDialog>();
         Assert.Equal((true, "Song 20 2", MixEnum.Phoenix2), (details.Instance.Visible, details.Instance.Chart!.Song.Name.ToString(), details.Instance.Mix));
-        Assert.Equal(true, JSInterop.Invocations["details"].Last().Arguments[0]);
+        Assert.Equal(true, this.Calls("details").Last().Arguments[0]);
 
         await page.InvokeAsync(page.Instance.CloseDetails);
         Assert.False(details.Instance.Visible);
@@ -685,7 +685,7 @@ public sealed class TournamentTests : TournamentTestBase
 
         await ElsewhereAsync(match, null);
         page.WaitForAssertion(() => Assert.Equal("No matches yet", page.Find(".rz-none").TextContent));
-        Assert.Equal((1, 1), (JSInterop.Invocations["stop"].Count, JSInterop.Invocations["leave"].Count));
+        Assert.Equal((1, 1), (this.Calls("stop").Length, this.Calls("leave").Length));
 
         await ElsewhereAsync(AMatch("Pools #4"), now => now);
         page.WaitForAssertion(() => Assert.Equal(["Pools #4"], MatchesOn(page)));
