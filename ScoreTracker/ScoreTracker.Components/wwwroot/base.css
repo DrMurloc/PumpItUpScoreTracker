@@ -45,7 +45,8 @@
 .piu-btn>.piu-icon[data-end]{margin-inline:0 -.25rem}
 .piu-btn[data-size=small]{min-height:var(--control-small);padding:.1875rem .75rem;font-size:var(--type-body);gap:.375rem}
 .piu-btn[data-size=small]>.piu-icon{width:1.125rem;height:1.125rem}
-.piu-btn[data-size=small]::after{content:"";position:absolute;inset:-7px 0}
+.piu-btn:where(:not([data-size=large],[data-raised]))::after{content:"";position:absolute;inset:-3px 0}
+.piu-btn[data-size=small]::after{inset:-7px 0}
 .piu-btn{max-width:100%}.piu-btn>.label{min-width:0;overflow-wrap:break-word}
 .piu-btn[data-size=large]{min-height:var(--control-large);padding:.375rem 1.5rem;font-size:var(--type-title)}
 .piu-btn[data-size=large]>.piu-icon{width:1.5rem;height:1.5rem}

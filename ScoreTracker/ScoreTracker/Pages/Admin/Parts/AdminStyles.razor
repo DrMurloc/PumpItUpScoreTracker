@@ -1,6 +1,6 @@
 <style>
     .mud-container:has(> .ad-page) { max-width: none; padding: 0; }
-    .ad-room { display: grid; gap: 1.125rem; min-width: 0; container: room/inline-size; color: var(--mix-ink); }
+    .ad-room { display: grid; gap: 1.125rem; min-width: 0; container: room/inline-size; color: var(--mix-ink); overflow-wrap: anywhere; }
     .ad-room > * { min-width: 0; }
     .ad-room :is(h1, h2, p, ul) { margin: 0; }
     .ad-room .piu-icon { flex: none; }
@@ -13,6 +13,7 @@
     .ad-hero .note { max-width: 68ch; margin-top: .375rem; color: var(--mix-ink-muted); line-height: 1.45; text-wrap: pretty; }
     .ad-hero .note > a { padding-block: .6875rem; color: var(--mix-ink); text-decoration-color: var(--mix-primary); }
     .ad-hero .piu-actions { margin-top: .625rem; }
+    .ad-hero > .find { --control: var(--touch); }
     .ad-hero .do { flex: 1 1 18rem; font-size: var(--type-dense); line-height: 1.4; text-wrap: pretty; }
     .ad-known { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; color: var(--mix-ink-muted); font-size: var(--type-dense); }
     .ad-known > .piu-icon { width: 1.125rem; height: 1.125rem; }
@@ -43,6 +44,7 @@
 
     .ad-list { padding: 0; list-style: none; }
     .ad-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem 1.25rem; padding: .75rem 1rem; outline: 0; scroll-margin-block: calc(var(--shell-appbar-h) + 1rem) 6rem; }
+    .ad-marked { min-width: 0; outline: 0; scroll-margin-block: calc(var(--shell-appbar-h) + 1rem) 6rem; }
     .ad-row + .ad-row { border-top: 1px solid var(--line); }
     .ad-row > .words { min-width: 0; }
     .ad-row > .words > b { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .625rem; font: 600 var(--type-lead)/1.2 var(--font-display); }
