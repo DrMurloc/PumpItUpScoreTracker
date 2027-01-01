@@ -22,7 +22,6 @@ namespace ScoreTracker.OfficialMirror.Application;
 internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCommand>,
     IConsumer<FinishLeaderboardRunCommand>,
     IConsumer<RebuildWeeklyHighlightsCommand>,
-    IConsumer<RefreshPopularityCommand>,
     IRequestHandler<GetLastLeaderboardImportTimestampQuery, DateTimeOffset?>,
     IRequestHandler<GetMissingChartsQuery, IReadOnlyList<MissingChartRecord>>,
     IRequestHandler<ResolveMissingChartCommand>
@@ -242,22 +241,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
                 "{Mix} snapshot {SnapshotId}: {Found} tags left the boards ({New} new), {Merged} of {Eligible} merged",
                 mix, snapshotId, findings.Count, written.Count, merged, pending.Length);
         return merged;
-    }
-
-    public async Task Consume(ConsumeContext<RefreshPopularityCommand> context)
-    {
-        var mix = context.Message.Mix;
-        var ct = context.CancellationToken;
-        var latest = await _snapshots.GetLatestSealed(mix, ct);
-        if (latest == null)
-        {
-            _logger.LogWarning("No sealed {Mix} snapshot to attach popularity to; run an import first", mix);
-            return;
-        }
-
-        await _snapshots.DeletePopularity(latest.Id, ct);
-        await SweepPopularity(latest.Id, mix, ct);
-        _logger.LogInformation("{Mix} popularity refreshed onto snapshot {SnapshotId}", mix, latest.Id);
     }
 
     public async Task Consume(ConsumeContext<RebuildWeeklyHighlightsCommand> context)

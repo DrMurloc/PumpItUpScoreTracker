@@ -1680,9 +1680,6 @@
   <data name="All pools" xml:space="preserve">
     <value>Tutti i pool</value>
   </data>
-  <data name="All saved credentials have been cleared." xml:space="preserve">
-    <value>Tutte le credenziali salvate sono state cancellate.</value>
-  </data>
   <data name="All sign-in methods will work on the account you keep, the other account's data is deleted after 30 days" xml:space="preserve">
     <value>Tutti i metodi di accesso funzioneranno sull'account che mantieni, i dati dell'altro account vengono eliminati dopo 30 giorni</value>
   </data>
@@ -1898,9 +1895,6 @@
   </data>
   <data name="and {0} rungs below" xml:space="preserve">
     <value>e {0} gradini sotto</value>
-  </data>
-  <data name="Announcing score batches that never fired, and replaying sessions whose batch is gone." xml:space="preserve">
-    <value>Annuncio dei lotti di punteggi mai inviati e riesecuzione delle sessioni il cui lotto non esiste più.</value>
   </data>
   <data name="Anonymous" xml:space="preserve">
     <value>Anonimo</value>
@@ -2360,17 +2354,8 @@
   <data name="Backfill" xml:space="preserve">
     <value>Retroattivo</value>
   </data>
-  <data name="Backfill Highlights" xml:space="preserve">
-    <value>Ripopola i momenti salienti</value>
-  </data>
-  <data name="Backfill max combos" xml:space="preserve">
-    <value>Ripopola i combo massimi</value>
-  </data>
   <data name="Backfill seasons" xml:space="preserve">
     <value>Ricostruisci le stagioni</value>
-  </data>
-  <data name="Backfill stage break causes" xml:space="preserve">
-    <value>Ripopola le cause degli Stage Break</value>
   </data>
   <data name="Backfill, {0}" xml:space="preserve">
     <value>Recupero dello storico, {0}</value>
@@ -3027,9 +3012,6 @@
   <data name="Channel ID" xml:space="preserve">
     <value>ID canale</value>
   </data>
-  <data name="Channel Name" xml:space="preserve">
-    <value>Nome del canale</value>
-  </data>
   <data name="Channel: J-Music" xml:space="preserve">
     <value>J-Music</value>
   </data>
@@ -3134,9 +3116,6 @@
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
     <value>Generatore casuale di chart</value>
-  </data>
-  <data name="Chart saved" xml:space="preserve">
-    <value>Chart salvato</value>
   </data>
   <data name="Chart Score" xml:space="preserve">
     <value>Punteggio del chart</value>
@@ -3343,9 +3322,6 @@
   </data>
   <data name="Clear all" xml:space="preserve">
     <value>Cancella tutto</value>
-  </data>
-  <data name="Clear Cache" xml:space="preserve">
-    <value>Svuota cache</value>
   </data>
   <data name="Clear Filters" xml:space="preserve">
     <value>Cancella filtri</value>
@@ -4533,9 +4509,6 @@
   <data name="Content" xml:space="preserve">
     <value>Contenuto</value>
   </data>
-  <data name="Content Lock" xml:space="preserve">
-    <value>Blocco dei contenuti</value>
-  </data>
   <data name="Continous Modifier Scale (modifier increments between letter grades)" xml:space="preserve">
     <value>Scala del modificatore continua (il modificatore aumenta tra i voti in lettere)</value>
     <comment>Source spelling preserved verbatim ("Continous" rather than "Continuous").</comment>
@@ -4614,9 +4587,6 @@
   </data>
   <data name="Copy {0}" xml:space="preserve">
     <value>Copia {0}</value>
-  </data>
-  <data name="Copying existing highlights into the new feed store." xml:space="preserve">
-    <value>Copia dei momenti salienti esistenti nel nuovo archivio del feed.</value>
   </data>
   <data name="Core Skills" xml:space="preserve">
     <value>Abilità principali</value>
@@ -4781,9 +4751,6 @@
   <data name="Create one" xml:space="preserve">
     <value>Creane una</value>
   </data>
-  <data name="Create Song" xml:space="preserve">
-    <value>Crea canzone</value>
-  </data>
   <data name="Create your tool" xml:space="preserve">
     <value>Crea il tuo strumento</value>
   </data>
@@ -4795,9 +4762,6 @@
   </data>
   <data name="Creator" xml:space="preserve">
     <value>Creatore</value>
-  </data>
-  <data name="Credential security" xml:space="preserve">
-    <value>Sicurezza delle credenziali</value>
   </data>
   <data name="Crew" xml:space="preserve">
     <value>Gruppo</value>
@@ -4832,17 +4796,11 @@
   <data name="Current mix" xml:space="preserve">
     <value>Mix attuale</value>
   </data>
-  <data name="Current Username" xml:space="preserve">
-    <value>Nome utente attuale</value>
-  </data>
   <data name="Custom" xml:space="preserve">
     <value>Personalizzato</value>
   </data>
   <data name="Custom Scoring Formula" xml:space="preserve">
     <value>Formula di scoring personalizzata</value>
-  </data>
-  <data name="Cycle all credential keys" xml:space="preserve">
-    <value>Ruota tutte le chiavi delle credenziali</value>
   </data>
   <data name="Daily" xml:space="preserve">
     <value>Giornaliero</value>
@@ -5023,9 +4981,6 @@
   </data>
   <data name="Deleted" xml:space="preserve">
     <value>Eliminato.</value>
-  </data>
-  <data name="Deletes every saved import password on every device. Users re-enter on their next import. Use if you suspect a breach." xml:space="preserve">
-    <value>Elimina tutte le password di importazione salvate su ogni dispositivo. Gli utenti le reinseriranno alla prossima importazione. Usalo se sospetti una violazione.</value>
   </data>
   <data name="Deleting every mix resets your Pumbility, your titles and your folder progress everywhere." xml:space="preserve">
     <value>Eliminare tutti i Mix azzera Pumbility, titoli e avanzamento delle cartelle ovunque.</value>
@@ -6284,9 +6239,6 @@
   <data name="Filled in with this tool’s own values." xml:space="preserve">
     <value>Già compilato con i valori di questo strumento.</value>
   </data>
-  <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
-    <value>Aggiunta dei combo massimi mancanti. Non viene annunciato nulla.</value>
-  </data>
   <data name="Filter" xml:space="preserve">
     <value>Filtra</value>
   </data>
@@ -6500,9 +6452,6 @@
   </data>
   <data name="floor" xml:space="preserve">
     <value>soglia</value>
-  </data>
-  <data name="Flush Stuck Score Batches" xml:space="preserve">
-    <value>Svuota i lotti di punteggi bloccati</value>
   </data>
   <data name="Folder" xml:space="preserve">
     <value>Cartella</value>
@@ -9151,23 +9100,11 @@
   <data name="Lock account" xml:space="preserve">
     <value>Blocca account</value>
   </data>
-  <data name="Lock Status" xml:space="preserve">
-    <value>Stato del blocco</value>
-  </data>
-  <data name="Lock User" xml:space="preserve">
-    <value>Blocca utente</value>
-  </data>
-  <data name="Locked" xml:space="preserve">
-    <value>Bloccato</value>
-  </data>
   <data name="locked in a vault inside Microsoft Azure." xml:space="preserve">
     <value>custodita in un caveau all'interno di Microsoft Azure.</value>
   </data>
   <data name="Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected." xml:space="preserve">
     <value>Bloccato: ogni giocatore collegato deve accettarlo singolarmente, quindi si può attivare solo senza nessuno collegato.</value>
-  </data>
-  <data name="Locking will set this user's username to their GameTag." xml:space="preserve">
-    <value>Bloccando, il nome utente di questo utente verrà impostato sul suo GameTag.</value>
   </data>
   <data name="Log In" xml:space="preserve">
     <value>Accedi</value>
@@ -10128,9 +10065,6 @@
   </data>
   <data name="New tournament" xml:space="preserve">
     <value>Nuovo torneo</value>
-  </data>
-  <data name="New Username" xml:space="preserve">
-    <value>Nuovo nome utente</value>
   </data>
   <data name="New version" xml:space="preserve">
     <value>Nuova versione</value>
@@ -13312,9 +13246,6 @@
   <data name="Popularity overall" xml:space="preserve">
     <value>Popolarità generale</value>
   </data>
-  <data name="Popularity refresh queued - re-attaches to the latest snapshot" xml:space="preserve">
-    <value>Aggiornamento della popolarità in coda - si riaggancia all'ultimo snapshot</value>
-  </data>
   <data name="Possible rename" xml:space="preserve">
     <value>Possibile cambio di nome</value>
   </data>
@@ -14032,23 +13963,11 @@
   <data name="Re-add the bot from the Communities page — it keeps this server and its channels, and picks up the permission." xml:space="preserve">
     <value>Riaggiungi il bot dalla pagina Community: mantiene questo server e i suoi canali, e ottiene il permesso.</value>
   </data>
-  <data name="Re-price {0} ratings" xml:space="preserve">
-    <value>Ricalcola i rating di {0}</value>
-  </data>
-  <data name="Re-pricing stored {0} ratings. Nothing is announced." xml:space="preserve">
-    <value>Ricalcolo dei rating {0} salvati. Non viene annunciato nulla.</value>
-  </data>
   <data name="Re-queue {0} texts, about {1} — confirm" xml:space="preserve">
     <value>Rimetti in coda {0} testi, circa {1} — conferma</value>
   </data>
   <data name="Re-rated" xml:space="preserve">
     <value>Rivalutate</value>
-  </data>
-  <data name="Re-running step-chart enrichment from the archived corpus." xml:space="preserve">
-	  <value>Rielaborazione delle sequenze dal corpus archiviato.</value>
-  </data>
-  <data name="Re-solving what ended every judged stage break. Nothing is announced." xml:space="preserve">
-    <value>Ricalcolo di cosa ha interrotto ogni Stage Break con i judgment. Non viene annunciato nulla.</value>
   </data>
   <data name="Re-stepped — {0} notes, was {1}." xml:space="preserve">
     <value>Ripassato — {0} note, prima {1}.</value>
@@ -14140,32 +14059,8 @@
   <data name="Reason (optional)" xml:space="preserve">
     <value>Motivo (facoltativo)</value>
   </data>
-  <data name="Rebuild Hardmode charts" xml:space="preserve">
-    <value>Ricostruisci i chart Hardmode</value>
-  </data>
-  <data name="Rebuild Latest Sessions" xml:space="preserve">
-    <value>Ricostruisci le ultime sessioni</value>
-  </data>
   <data name="Rebuild weekly highlights" xml:space="preserve">
     <value>Ricalcola i momenti salienti settimanali</value>
-  </data>
-  <data name="Rebuild {0} PUMBILITY tier lists" xml:space="preserve">
-    <value>Ricostruire le tier list PUMBILITY di {0}</value>
-  </data>
-  <data name="Rebuild {0} Speed tier list" xml:space="preserve">
-    <value>Ricostruire la tier list Velocità di {0}</value>
-  </data>
-  <data name="Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes." xml:space="preserve">
-    <value>Ricostruzione dei chart Hardmode, poi di ogni pool valutato su di essi. Ci vogliono alcuni minuti.</value>
-  </data>
-  <data name="Rebuilding the latest session for every player." xml:space="preserve">
-    <value>Ricostruzione dell'ultima sessione di ogni giocatore.</value>
-  </data>
-  <data name="Rebuilding the {0} PUMBILITY tier lists. It takes a few minutes." xml:space="preserve">
-    <value>Ricostruzione delle tier list PUMBILITY di {0}. Richiede qualche minuto.</value>
-  </data>
-  <data name="Rebuilding the {0} Speed tier list. It takes a few minutes." xml:space="preserve">
-    <value>Ricostruzione della tier list Velocità di {0}. Richiede qualche minuto.</value>
   </data>
   <data name="Recalculated every few hours" xml:space="preserve">
     <value>Ricalcolato più volte al giorno</value>
@@ -14372,9 +14267,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>Aggiorna</value>
   </data>
-  <data name="Refresh popularity" xml:space="preserve">
-    <value>Aggiorna popolarità</value>
-  </data>
   <data name="Region" xml:space="preserve">
     <value>Regione</value>
   </data>
@@ -14574,9 +14466,6 @@
   </data>
   <data name="repriced here" xml:space="preserve">
     <value>riprezzato qui</value>
-  </data>
-  <data name="Reprocess step files" xml:space="preserve">
-	  <value>Rielabora i file dei passi</value>
   </data>
   <data name="Request Header" xml:space="preserve">
     <value>Intestazione della richiesta</value>
@@ -15239,9 +15128,6 @@
   </data>
   <data name="Search the fields" xml:space="preserve">
     <value>Cerca tra i campi</value>
-  </data>
-  <data name="Search User (Name or UserId)" xml:space="preserve">
-    <value>Cerca utente (nome o UserId)</value>
   </data>
   <data name="Search words: about" xml:space="preserve">
     <value>contatti, autore, codice sorgente, ringraziamenti</value>
@@ -18743,9 +18629,6 @@
   <data name="This tool is only a site. It has no key, and nothing is sent to it." xml:space="preserve">
     <value>Questo strumento è solo un sito. Non ha chiavi, e non gli viene inviato nulla.</value>
   </data>
-  <data name="This user has no GameTag. Choose a username to assign before locking." xml:space="preserve">
-    <value>Questo utente non ha un GameTag. Scegli un nome utente da assegnare prima di bloccarlo.</value>
-  </data>
   <data name="This Week" xml:space="preserve">
     <value>Questa settimana</value>
   </data>
@@ -19503,12 +19386,6 @@
   <data name="Unlisted — only people with a link see it. Staff you invite can run draws from their own devices." xml:space="preserve">
     <value>Non in elenco — lo vede solo chi ha un link. Lo staff che inviti può gestire le estrazioni dai propri dispositivi.</value>
   </data>
-  <data name="Unlock User" xml:space="preserve">
-    <value>Sblocca utente</value>
-  </data>
-  <data name="Unlocked" xml:space="preserve">
-    <value>Sbloccato</value>
-  </data>
   <data name="Unmatched PIU Center Keys" xml:space="preserve">
     <value>Chiavi PIU Center non abbinate</value>
   </data>
@@ -19602,9 +19479,6 @@
   </data>
   <data name="up {0} places in 7 days" xml:space="preserve">
     <value>su di {0} posizioni in 7 giorni</value>
-  </data>
-  <data name="Update Chart" xml:space="preserve">
-    <value>Aggiorna chart</value>
   </data>
   <data name="updated 1 chart" xml:space="preserve">
     <value>1 chart aggiornato</value>
@@ -19716,12 +19590,6 @@
   <data name="Used to sign in, never stored." xml:space="preserve">
     <value>Usata solo per l'accesso, mai salvata.</value>
   </data>
-  <data name="User locked" xml:space="preserve">
-    <value>Utente bloccato</value>
-  </data>
-  <data name="User unlocked" xml:space="preserve">
-    <value>Utente sbloccato</value>
-  </data>
   <data name="Username" xml:space="preserve">
     <value>Nome utente</value>
   </data>
@@ -19824,14 +19692,8 @@
   <data name="Video" xml:space="preserve">
     <value>Video</value>
   </data>
-  <data name="Video info is not formatted correctly" xml:space="preserve">
-    <value>Le informazioni sul video non sono formattate correttamente</value>
-  </data>
   <data name="Video link (optional)" xml:space="preserve">
     <value>Link al video (facoltativo)</value>
-  </data>
-  <data name="Video URL" xml:space="preserve">
-    <value>URL del video</value>
   </data>
   <data name="View" xml:space="preserve">
     <value>Vedi</value>
@@ -20963,9 +20825,6 @@
   </data>
   <data name="Yes — about {0}× more, where most pools actually live." xml:space="preserve">
     <value>Sì — circa {0}× di più, dove vive davvero la maggior parte dei pool.</value>
-  </data>
-  <data name="Yes, cycle all keys" xml:space="preserve">
-    <value>Sì, ruota tutte le chiavi</value>
   </data>
   <data name="Yes. Skipping the game-over screen or trimming the song list is fair game. Nobody has broken the format with it yet." xml:space="preserve">
     <value>Sì. Saltare la schermata di game over o accorciare la lista dei brani è lecito. Nessuno ha ancora rotto il formato così.</value>

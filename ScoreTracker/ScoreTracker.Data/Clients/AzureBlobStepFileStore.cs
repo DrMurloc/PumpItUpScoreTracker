@@ -27,16 +27,6 @@ namespace ScoreTracker.Data.Clients
                 .UploadAsync(content, true, cancellationToken);
         }
 
-        public async Task<string?> GetText(string vintage, string path,
-            CancellationToken cancellationToken = default)
-        {
-            var container = await Container(cancellationToken);
-            var blob = container.GetBlobClient(BlobName(vintage, path));
-            if (!await blob.ExistsAsync(cancellationToken)) return null;
-            var content = await blob.DownloadContentAsync(cancellationToken);
-            return content.Value.Content.ToString();
-        }
-
         public async Task<IReadOnlyList<string>> List(string vintage,
             CancellationToken cancellationToken = default)
         {
@@ -47,17 +37,6 @@ namespace ScoreTracker.Data.Clients
                                cancellationToken))
                 paths.Add(blob.Name[prefix.Length..]);
             return paths;
-        }
-
-        public async Task<IReadOnlyList<string>> ListVintages(CancellationToken cancellationToken = default)
-        {
-            var container = await Container(cancellationToken);
-            var vintages = new List<string>();
-            await foreach (var item in container.GetBlobsByHierarchyAsync(BlobTraits.None, BlobStates.None,
-                               "/", null, cancellationToken))
-                if (item.IsPrefix)
-                    vintages.Add(item.Prefix.TrimEnd('/'));
-            return vintages;
         }
 
         private static string BlobName(string vintage, string path)

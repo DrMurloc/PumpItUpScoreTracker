@@ -937,14 +937,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         await database.Set<OfficialMissingChartEntity>().Where(m => m.Id == id).ExecuteDeleteAsync(ct);
     }
 
-    public async Task DeletePopularity(int snapshotId, CancellationToken ct)
-    {
-        await using var database = await _factory.CreateDbContextAsync(ct);
-        await database.Set<OfficialChartPopularityEntity>()
-            .Where(p => p.SnapshotId == snapshotId)
-            .ExecuteDeleteAsync(ct);
-    }
-
     public async Task<IReadOnlyList<(MixEnum Mix, SnapshotRun Run)>> GetUnfinishedAndLatestRuns(CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);

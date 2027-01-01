@@ -120,7 +120,6 @@ internal interface IOfficialSnapshotRepository
 
     Task<IReadOnlyList<MissingChartRow>> GetMissingCharts(MixEnum mix, CancellationToken ct);
     Task DeleteMissingChart(int id, CancellationToken ct);
-    Task DeletePopularity(int snapshotId, CancellationToken ct);
 
     Task<IReadOnlyList<(MixEnum Mix, SnapshotRun Run)>> GetUnfinishedAndLatestRuns(CancellationToken ct);
 

@@ -37,7 +37,6 @@ public static class CommunitiesRegistrationExtensions
         configurator.AddConsumer<DiscordRoleConsumer>();
         configurator.AddConsumer<CommunityHighlightIndexSaga>();
         configurator.AddConsumer<CommunityHighlightPurgeConsumer>();
-        configurator.AddConsumer<PlayerHighlightBackfillConsumer>();
         configurator.AddConsumer<DiscordGatewayWatchdogSaga>();
     }
 }

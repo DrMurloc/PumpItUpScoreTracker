@@ -20,8 +20,6 @@ internal interface IScoreSessionRepository
 
     Task<IReadOnlyList<ScoreSessionRecord>> ListFor(Guid userId, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<ScoreSessionRecord>> ListLatestPerUser(CancellationToken cancellationToken = default);
-
     Task Delete(Guid id, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<OpenSitting>> GetOpenSittings(Guid userId, MixEnum mix, DateTimeOffset activeSince,

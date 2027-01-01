@@ -1680,9 +1680,6 @@
   <data name="All pools" xml:space="preserve">
     <value>すべてのプール</value>
   </data>
-  <data name="All saved credentials have been cleared." xml:space="preserve">
-    <value>保存済みの認証情報をすべて削除しました。</value>
-  </data>
   <data name="All sign-in methods will work on the account you keep, the other account's data is deleted after 30 days" xml:space="preserve">
     <value>残したアカウントですべてのログイン方法が使えます。もう一方のアカウントのデータは30日後に削除されます</value>
   </data>
@@ -1898,9 +1895,6 @@
   </data>
   <data name="and {0} rungs below" xml:space="preserve">
     <value>と下の{0}段</value>
-  </data>
-  <data name="Announcing score batches that never fired, and replaying sessions whose batch is gone." xml:space="preserve">
-    <value>未送信のスコアバッチを通知し、バッチが失われたセッションを再実行しています。</value>
   </data>
   <data name="Anonymous" xml:space="preserve">
 	  <value>匿名</value>
@@ -2360,17 +2354,8 @@
   <data name="Backfill" xml:space="preserve">
     <value>バックフィル</value>
   </data>
-  <data name="Backfill Highlights" xml:space="preserve">
-    <value>ハイライトをバックフィル</value>
-  </data>
-  <data name="Backfill max combos" xml:space="preserve">
-    <value>最大コンボをバックフィル</value>
-  </data>
   <data name="Backfill seasons" xml:space="preserve">
     <value>シーズンを再構築</value>
-  </data>
-  <data name="Backfill stage break causes" xml:space="preserve">
-    <value>Stage Break の原因をバックフィル</value>
   </data>
   <data name="Backfill, {0}" xml:space="preserve">
     <value>バックフィル、{0}</value>
@@ -3027,9 +3012,6 @@
   <data name="Channel ID" xml:space="preserve">
     <value>チャンネルID</value>
   </data>
-  <data name="Channel Name" xml:space="preserve">
-	  <value>チャンネル名</value>
-  </data>
   <data name="Channel: J-Music" xml:space="preserve">
     <value>J-Music</value>
   </data>
@@ -3134,9 +3116,6 @@
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
     <value>譜面抽選</value>
-  </data>
-  <data name="Chart saved" xml:space="preserve">
-	  <value>譜面保存しました</value>
   </data>
   <data name="Chart Score" xml:space="preserve">
 	  <value>譜面スコア</value>
@@ -3343,9 +3322,6 @@
   </data>
   <data name="Clear all" xml:space="preserve">
     <value>すべてクリア</value>
-  </data>
-  <data name="Clear Cache" xml:space="preserve">
-	  <value>キャッシュ消去</value>
   </data>
   <data name="Clear Filters" xml:space="preserve">
     <value>フィルターをクリア</value>
@@ -4533,9 +4509,6 @@
   <data name="Content" xml:space="preserve">
     <value>コンテンツ</value>
   </data>
-  <data name="Content Lock" xml:space="preserve">
-	  <value>コンテンツロック</value>
-  </data>
   <data name="Continous Modifier Scale (modifier increments between letter grades)" xml:space="preserve">
 	  <value>連続倍率スケール（ランク間で倍率が増加）</value>
 	  
@@ -4614,9 +4587,6 @@
   </data>
   <data name="Copy {0}" xml:space="preserve">
     <value>{0}をコピー</value>
-  </data>
-  <data name="Copying existing highlights into the new feed store." xml:space="preserve">
-    <value>既存のハイライトを新しいフィードストアにコピーしています。</value>
   </data>
   <data name="Core Skills" xml:space="preserve">
     <value>主要スキル</value>
@@ -4781,9 +4751,6 @@
   <data name="Create one" xml:space="preserve">
     <value>キーを作成</value>
   </data>
-  <data name="Create Song" xml:space="preserve">
-	  <value>曲作成</value>
-  </data>
   <data name="Create your tool" xml:space="preserve">
     <value>ツールを作る</value>
   </data>
@@ -4795,9 +4762,6 @@
   </data>
   <data name="Creator" xml:space="preserve">
     <value>作成者</value>
-  </data>
-  <data name="Credential security" xml:space="preserve">
-    <value>認証情報のセキュリティ</value>
   </data>
   <data name="Crew" xml:space="preserve">
     <value>クルー</value>
@@ -4832,17 +4796,11 @@
   <data name="Current mix" xml:space="preserve">
     <value>現在のバージョン</value>
   </data>
-  <data name="Current Username" xml:space="preserve">
-	  <value>現在のユーザー名</value>
-  </data>
   <data name="Custom" xml:space="preserve">
     <value>カスタム</value>
   </data>
   <data name="Custom Scoring Formula" xml:space="preserve">
 	  <value>カスタムスコア式</value>
-  </data>
-  <data name="Cycle all credential keys" xml:space="preserve">
-    <value>すべての認証キーを再生成</value>
   </data>
   <data name="Daily" xml:space="preserve">
     <value>デイリー</value>
@@ -5023,9 +4981,6 @@
   </data>
   <data name="Deleted" xml:space="preserve">
     <value>削除しました。</value>
-  </data>
-  <data name="Deletes every saved import password on every device. Users re-enter on their next import. Use if you suspect a breach." xml:space="preserve">
-    <value>すべてのデバイスに保存されたインポート用パスワードを削除します。ユーザーは次回のインポート時に再入力します。情報漏洩が疑われる場合に使用してください。</value>
   </data>
   <data name="Deleting every mix resets your Pumbility, your titles and your folder progress everywhere." xml:space="preserve">
     <value>すべてのバージョンを削除すると、Pumbility・称号・フォルダ進捗がすべてリセットされます。</value>
@@ -6284,9 +6239,6 @@
   <data name="Filled in with this tool’s own values." xml:space="preserve">
     <value>このツールの値が入力済みです。</value>
   </data>
-  <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
-    <value>記録されていない最大コンボを補完します。通知は行いません。</value>
-  </data>
   <data name="Filter" xml:space="preserve">
     <value>フィルター</value>
   </data>
@@ -6500,9 +6452,6 @@
   </data>
   <data name="floor" xml:space="preserve">
     <value>下限</value>
-  </data>
-  <data name="Flush Stuck Score Batches" xml:space="preserve">
-    <value>滞留したスコアバッチを処理</value>
   </data>
   <data name="Folder" xml:space="preserve">
     <value>フォルダ</value>
@@ -9151,23 +9100,11 @@
   <data name="Lock account" xml:space="preserve">
     <value>アカウントをロック</value>
   </data>
-  <data name="Lock Status" xml:space="preserve">
-	  <value>ロック状態</value>
-  </data>
-  <data name="Lock User" xml:space="preserve">
-	  <value>ユーザーロック</value>
-  </data>
-  <data name="Locked" xml:space="preserve">
-	  <value>ロック済</value>
-  </data>
   <data name="locked in a vault inside Microsoft Azure." xml:space="preserve">
     <value>Microsoft Azure 内の保管庫にロックされています。</value>
   </data>
   <data name="Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected." xml:space="preserve">
     <value>ロック中: 接続中のプレイヤー全員が個別に同意する必要があるため、誰も接続していないときだけオンにできます。</value>
-  </data>
-  <data name="Locking will set this user's username to their GameTag." xml:space="preserve">
-	  <value>ロックすると、このユーザーのユーザー名がGameTagに設定されます。</value>
   </data>
   <data name="Log In" xml:space="preserve">
     <value>ログイン</value>
@@ -10128,9 +10065,6 @@
   </data>
   <data name="New tournament" xml:space="preserve">
     <value>新しい大会</value>
-  </data>
-  <data name="New Username" xml:space="preserve">
-	  <value>新ユーザー名</value>
   </data>
   <data name="New version" xml:space="preserve">
     <value>新しいアップデート</value>
@@ -13312,9 +13246,6 @@
   <data name="Popularity overall" xml:space="preserve">
     <value>全体の人気順位</value>
   </data>
-  <data name="Popularity refresh queued - re-attaches to the latest snapshot" xml:space="preserve">
-    <value>人気度の更新をキューに追加しました - 最新のスナップショットに再適用されます</value>
-  </data>
   <data name="Possible rename" xml:space="preserve">
     <value>改名の可能性</value>
   </data>
@@ -14032,23 +13963,11 @@
   <data name="Re-add the bot from the Communities page — it keeps this server and its channels, and picks up the permission." xml:space="preserve">
     <value>コミュニティページからボットを再追加してください — サーバーもチャンネルもそのままで、権限だけが加わります。</value>
   </data>
-  <data name="Re-price {0} ratings" xml:space="preserve">
-    <value>{0} の評定を再計算</value>
-  </data>
-  <data name="Re-pricing stored {0} ratings. Nothing is announced." xml:space="preserve">
-    <value>保存された {0} の評定を再計算しています。通知は行われません。</value>
-  </data>
   <data name="Re-queue {0} texts, about {1} — confirm" xml:space="preserve">
     <value>{0} 件を再キュー、約 {1} — 確認</value>
   </data>
   <data name="Re-rated" xml:space="preserve">
     <value>難度変更</value>
-  </data>
-  <data name="Re-running step-chart enrichment from the archived corpus." xml:space="preserve">
-	  <value>保存済みコーパスから譜面の分析を再実行します。</value>
-  </data>
-  <data name="Re-solving what ended every judged stage break. Nothing is announced." xml:space="preserve">
-    <value>判定が記録されたすべての Stage Break の原因を再計算します。通知は行いません。</value>
   </data>
   <data name="Re-stepped — {0} notes, was {1}." xml:space="preserve">
     <value>譜面変更 — {0} ノーツ（以前は {1}）。</value>
@@ -14140,32 +14059,8 @@
   <data name="Reason (optional)" xml:space="preserve">
     <value>理由（任意）</value>
   </data>
-  <data name="Rebuild Hardmode charts" xml:space="preserve">
-    <value>ハードモード譜面を再構築</value>
-  </data>
-  <data name="Rebuild Latest Sessions" xml:space="preserve">
-    <value>最新セッションを再構築</value>
-  </data>
   <data name="Rebuild weekly highlights" xml:space="preserve">
     <value>週間ハイライトを再計算</value>
-  </data>
-  <data name="Rebuild {0} PUMBILITY tier lists" xml:space="preserve">
-    <value>{0} の PUMBILITY 難易度表を再構築</value>
-  </data>
-  <data name="Rebuild {0} Speed tier list" xml:space="preserve">
-    <value>{0} の速度難易度表を再構築</value>
-  </data>
-  <data name="Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes." xml:space="preserve">
-    <value>ハードモード譜面を再構築し、それを基に全プールを計算しています。数分かかります。</value>
-  </data>
-  <data name="Rebuilding the latest session for every player." xml:space="preserve">
-    <value>全プレイヤーの最新セッションを再構築しています。</value>
-  </data>
-  <data name="Rebuilding the {0} PUMBILITY tier lists. It takes a few minutes." xml:space="preserve">
-    <value>{0} の PUMBILITY 難易度表を再構築しています。数分かかります。</value>
-  </data>
-  <data name="Rebuilding the {0} Speed tier list. It takes a few minutes." xml:space="preserve">
-    <value>{0} の速度難易度表を再構築しています。数分かかります。</value>
   </data>
   <data name="Recalculated every few hours" xml:space="preserve">
     <value>数時間ごとに再計算されます</value>
@@ -14372,9 +14267,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>更新</value>
   </data>
-  <data name="Refresh popularity" xml:space="preserve">
-    <value>人気度を更新</value>
-  </data>
   <data name="Region" xml:space="preserve">
     <value>地域</value>
   </data>
@@ -14574,9 +14466,6 @@
   </data>
   <data name="repriced here" xml:space="preserve">
     <value>こちらの基準で再算定</value>
-  </data>
-  <data name="Reprocess step files" xml:space="preserve">
-	  <value>譜面ファイルを再処理</value>
   </data>
   <data name="Request Header" xml:space="preserve">
     <value>リクエストヘッダー</value>
@@ -15239,9 +15128,6 @@
   </data>
   <data name="Search the fields" xml:space="preserve">
     <value>項目を検索</value>
-  </data>
-  <data name="Search User (Name or UserId)" xml:space="preserve">
-	  <value>ユーザー検索（名前またはユーザーID）</value>
   </data>
   <data name="Search words: about" xml:space="preserve">
     <value>このサイトについて, 運営, 作者, 連絡先, 問い合わせ</value>
@@ -18743,9 +18629,6 @@
   <data name="This tool is only a site. It has no key, and nothing is sent to it." xml:space="preserve">
     <value>サイトのみのツールです。キーはなく、何も送信されません。</value>
   </data>
-  <data name="This user has no GameTag. Choose a username to assign before locking." xml:space="preserve">
-	  <value>このユーザーにはGameTagがありません。ロック前にユーザー名を割り当ててください。</value>
-  </data>
   <data name="This Week" xml:space="preserve">
     <value>今週</value>
   </data>
@@ -19503,12 +19386,6 @@
   <data name="Unlisted — only people with a link see it. Staff you invite can run draws from their own devices." xml:space="preserve">
     <value>限定公開 — リンクを知っている人だけが見られます。招待したスタッフは自分のデバイスから抽選できます。</value>
   </data>
-  <data name="Unlock User" xml:space="preserve">
-	  <value>ユーザーロック解除</value>
-  </data>
-  <data name="Unlocked" xml:space="preserve">
-	  <value>ロック解除済</value>
-  </data>
   <data name="Unmatched PIU Center Keys" xml:space="preserve">
     <value>未マッチのPIU Centerキー</value>
   </data>
@@ -19601,9 +19478,6 @@
   </data>
   <data name="up {0} places in 7 days" xml:space="preserve">
     <value>7日間で{0}位アップ</value>
-  </data>
-  <data name="Update Chart" xml:space="preserve">
-	  <value>譜面更新</value>
   </data>
   <data name="updated 1 chart" xml:space="preserve">
     <value>1 譜面を更新</value>
@@ -19715,12 +19589,6 @@
   <data name="Used to sign in, never stored." xml:space="preserve">
     <value>ログインにのみ使用し、保存されません。</value>
   </data>
-  <data name="User locked" xml:space="preserve">
-	  <value>ユーザーをロックしました</value>
-  </data>
-  <data name="User unlocked" xml:space="preserve">
-	  <value>ユーザーのロックを解除しました</value>
-  </data>
   <data name="Username" xml:space="preserve">
     <value>ユーザー名</value>
   </data>
@@ -19823,14 +19691,8 @@
   <data name="Video" xml:space="preserve">
     <value>ビデオ</value>
   </data>
-  <data name="Video info is not formatted correctly" xml:space="preserve">
-	  <value>ビデオ情報の形式が正しくありません</value>
-  </data>
   <data name="Video link (optional)" xml:space="preserve">
     <value>動画リンク（任意）</value>
-  </data>
-  <data name="Video URL" xml:space="preserve">
-	  <value>ビデオURL</value>
   </data>
   <data name="View" xml:space="preserve">
     <value>表示</value>
@@ -20962,9 +20824,6 @@
   </data>
   <data name="Yes — about {0}× more, where most pools actually live." xml:space="preserve">
     <value>はい — ほとんどのプールが実際にいる所では約{0}倍。</value>
-  </data>
-  <data name="Yes, cycle all keys" xml:space="preserve">
-    <value>はい、すべてのキーを再生成</value>
   </data>
   <data name="Yes. Skipping the game-over screen or trimming the song list is fair game. Nobody has broken the format with it yet." xml:space="preserve">
     <value>はい。ゲームオーバー画面を飛ばすのも、曲リストを絞るのもアリ。それで形式が崩れたことはまだありません。</value>

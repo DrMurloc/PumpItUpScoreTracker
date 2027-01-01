@@ -15,15 +15,4 @@ internal interface ICommunityHighlightRepository
         DateTimeOffset since, CancellationToken cancellationToken);
 
     Task<int> PurgeBefore(DateTimeOffset cutoff, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<LegacyHighlightPayload>> GetLegacyPayloads(CancellationToken cancellationToken);
 }
-
-internal sealed record LegacyHighlightPayload(
-    Guid EventId,
-    Guid UserId,
-    MixEnum Mix,
-    DateTimeOffset OccurredAt,
-    Guid? SessionId,
-    string Payload,
-    int SchemaVersion);

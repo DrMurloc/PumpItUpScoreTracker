@@ -33,6 +33,5 @@ public static class CatalogRegistrationExtensions
     public static void AddCatalogConsumers(this IRegistrationConfigurator configurator)
     {
         configurator.AddConsumer<PiuCenterCrawlSaga>();
-        configurator.AddConsumer<StepChartReprocessConsumer>();
     }
 }
