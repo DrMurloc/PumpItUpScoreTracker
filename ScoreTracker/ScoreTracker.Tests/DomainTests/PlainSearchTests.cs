@@ -105,6 +105,16 @@ public sealed class PlainSearchTests
         Assert.Equal(words, string.Join(' ', read.Words.Select(word => word.Written)));
     }
 
+    [Fact]
+    public void OnlyTheFirst200LettersAreRead()
+    {
+        var (fits, goesOn) = ($"{new string(' ', 196)}slam", $"{new string(' ', 196)}slam s18 night");
+
+        Assert.Equal(["slam"], PlainSearch.Read(fits, PqlWords.OfNoMix).Words.Select(word => word.Written));
+        Assert.Equal(["slam"], PlainSearch.Read(goesOn, PqlWords.OfNoMix).Words.Select(word => word.Written));
+        Assert.Null(PlainSearch.Read(goesOn, PqlWords.OfNoMix).Level);
+    }
+
     private string Find(string typed, out string? meant)
     {
         var found = _index.Find(PlainSearch.Read(typed, PqlWords.OfNoMix).Words);

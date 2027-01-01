@@ -6,13 +6,15 @@ namespace ScoreTracker.Catalog.Domain.Search;
 
 internal sealed partial record PlainSearch(IReadOnlyList<NameWord> Words, PqlCondition? Level, string? LevelAsSaid)
 {
+    private const int MostLetters = 200;
+
     private const RegexOptions Options = RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
 
     public bool AsksNothing => Words.Count == 0 && Level == null;
 
     public static PlainSearch Read(string? text, PqlWords words)
     {
-        var said = text ?? "";
+        var said = text is { Length: > MostLetters } ? text[..MostLetters] : text ?? "";
         return ALevel().Match(said) is { Success: true } level && LevelOf(level, words) is { } condition
             ? new PlainSearch(NameLetters.WordsOf($"{said[..level.Index]} {said[(level.Index + level.Length)..]}"), condition,
                 level.Value.Trim())
