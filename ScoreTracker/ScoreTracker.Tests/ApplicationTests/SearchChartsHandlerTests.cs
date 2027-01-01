@@ -11,6 +11,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -52,11 +53,28 @@ public sealed class SearchChartsHandlerTests
             .ReturnsAsync(new Dictionary<Guid, XXChartAttempt>());
     }
 
-    private SearchChartsHandler BuildHandler()
+    private SearchChartsHandler BuildHandler(IMemoryCache? cache = null)
     {
         return new SearchChartsHandler(_charts.Object, new ChartFactReader(_metrics.Object, _tierLists.Object,
-            _scoringLevels.Object, _ratings.Object, _scores.Object, new MemoryCache(new MemoryCacheOptions()),
+            _scoringLevels.Object, _ratings.Object, _scores.Object, cache ?? new MemoryCache(new MemoryCacheOptions()),
             FakeDateTime.At(2026, 7, 19, 9).Object));
+    }
+
+    private void SeedScores(MixEnum mix, Func<Chart, int> kept, Func<Chart, int> now, params Chart[] charts)
+    {
+        SeedMix(mix, charts);
+        _scores.Setup(s => s.GetChartScoreAggregates(mix, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(charts.Select(c => new ChartScoreAggregate(c.Id, kept(c), 0, 1)).ToArray());
+        _scores.Setup(s => s.GetChartScoreAggregates(mix, It.IsAny<IReadOnlyCollection<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, IReadOnlyCollection<Guid> asked, CancellationToken _) => charts
+                .Where(c => asked.Contains(c.Id)).Select(c => new ChartScoreAggregate(c.Id, now(c), 0, 2)).ToArray());
+    }
+
+    private Guid[][] CountsAskedFor()
+    {
+        return _scores.Invocations.Where(i => i.Method.Name == nameof(IScoreReader.GetChartScoreAggregates))
+            .Select(i => (i.Arguments[1] as IReadOnlyCollection<Guid>)?.ToArray() ?? []).ToArray();
     }
 
     private void SeedMix(MixEnum mix, params Chart[] charts)
@@ -474,8 +492,84 @@ public sealed class SearchChartsHandlerTests
 
         _tierLists.Verify(t => t.GetAllEntries(MixEnum.Phoenix, It.Is<Name>(n => n == "Pass Count"),
             It.IsAny<CancellationToken>()), Times.Once);
-        _scores.Verify(s => s.GetChartScoreAggregates(MixEnum.Phoenix, It.IsAny<CancellationToken>()),
-            Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-024")]
+    public async Task APageCountsTheScoresOfItsOwnChartsAndOfNoOthers()
+    {
+        SeedScores(MixEnum.Phoenix, _ => 1, c => c.Level * 2, Enumerable.Range(1, 9)
+            .Select(level => MakeChart(Guid.NewGuid(), MixEnum.Phoenix, $"Song {level}", level)).ToArray());
+
+        var page = await BuildHandler().Handle(new SearchChartsQuery
+        {
+            Mix = MixEnum.Phoenix, LevelMax = 8, Page = 2, PageSize = 3, IncludeScoreCounts = true
+        }, CancellationToken.None);
+
+        Assert.Equal(new[] { (5, 10, 2), (4, 8, 2), (3, 6, 2) },
+            page.Results.Select(r => ((int)r.Chart.Level, r.ScoreCount, r.PgCount)));
+        Assert.Equal(page.Results.Select(r => r.Chart.Id), Assert.Single(CountsAskedFor()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-024")]
+    public async Task ByPopularityTheOrderGoesByTheCountOfEveryChartReadOnceAndACardPrintsItsOwn()
+    {
+        SeedScores(MixEnum.Phoenix, c => c.Level == 20 ? 40 : 50, c => c.Level == 20 ? 90 : 51,
+            MakeChart(Guid.NewGuid(), MixEnum.Phoenix, "Conflict", 20),
+            MakeChart(Guid.NewGuid(), MixEnum.Phoenix, "Conflict", 21));
+        var handler = BuildHandler();
+        var query = new SearchChartsQuery
+        {
+            Mix = MixEnum.Phoenix, Sort = ChartSearchSort.Popularity, IncludeScoreCounts = true
+        };
+
+        await handler.Handle(query, CancellationToken.None);
+        var page = await handler.Handle(query, CancellationToken.None);
+
+        Assert.Equal(new[] { (21, 51), (20, 90) }, page.Results.Select(r => ((int)r.Chart.Level, r.ScoreCount)));
+        _scores.Verify(s => s.GetChartScoreAggregates(MixEnum.Phoenix, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-024")]
+    public async Task EveryChartAtOnceTakesTheCountsThatAreKeptUntilThirteenUtc()
+    {
+        SeedScores(MixEnum.Phoenix, _ => 40, _ => 90, MakeChart(Guid.NewGuid(), MixEnum.Phoenix, "Conflict", 20));
+        var entry = new Mock<ICacheEntry>();
+        entry.SetupAllProperties();
+        var cache = new Mock<IMemoryCache>();
+        cache.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(() => Mock.Of<ICacheEntry>());
+        cache.Setup(c => c.CreateEntry(CacheKeys.Mix("ChartSearch", MixEnum.Phoenix, "ScoreCounts")))
+            .Returns(entry.Object);
+
+        var every = await BuildHandler(cache.Object).Handle(new SearchChartsQuery
+        {
+            Mix = MixEnum.Phoenix, Page = null, IncludeScoreCounts = true
+        }, CancellationToken.None);
+
+        Assert.Equal((40, 1), (every.Results[0].ScoreCount, every.Results[0].PgCount));
+        Assert.Empty(Assert.Single(CountsAskedFor()));
+        Assert.Equal(TimeSpan.FromHours(4), entry.Object.AbsoluteExpirationRelativeToNow);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, false, null)]
+    [InlineData(MixEnum.Phoenix, false, 1)]
+    [InlineData(MixEnum.XX, true, 1)]
+    [Trait("Verifies", "CHARTS-024")]
+    public async Task NothingIsCountedForAFolderThatDoesNotAskNorOnAMixWithLegacyScoring(MixEnum mix, bool wanted,
+        int? page)
+    {
+        SeedMix(mix, MakeChart(Guid.NewGuid(), mix, "Conflict", 20));
+
+        var found = await BuildHandler().Handle(new SearchChartsQuery
+        {
+            Mix = mix, LevelMin = 20, LevelMax = 20, Page = page, IncludeScoreCounts = wanted
+        }, CancellationToken.None);
+
+        Assert.Equal(0, Assert.Single(found.Results).ScoreCount);
+        Assert.Empty(CountsAskedFor());
     }
 
     [Theory]

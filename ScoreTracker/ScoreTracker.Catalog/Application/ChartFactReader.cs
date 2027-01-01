@@ -14,8 +14,7 @@ internal sealed record CommunityFacts(
     IReadOnlyDictionary<Guid, TierListCategory> ScoreDifficulty,
     IReadOnlyDictionary<Guid, TierListCategory> CommunityVote,
     IReadOnlyDictionary<Guid, double> ScoringLevels,
-    IReadOnlyDictionary<Guid, double> VoteRatings,
-    IReadOnlyDictionary<Guid, ChartScoreAggregate> Aggregates);
+    IReadOnlyDictionary<Guid, double> VoteRatings);
 
 [ExcludeFromCodeCoverage]
 internal sealed record PlayerBest(bool Passed, bool IsBroken, int? PhoenixScore, PhoenixLetterGrade? PhoenixGrade,
@@ -87,9 +86,6 @@ internal sealed class ChartFactReader
         {
             entry.AbsoluteExpirationRelativeToNow = UntilNextRecount();
 
-            var aggregates = (await _scores.GetChartScoreAggregates(mix, cancellationToken))
-                .ToDictionary(a => a.ChartId);
-
             if (mix.UsesLegacyScoring())
             {
                 var voteTiers = (await _tierLists.GetAllEntries(mix, "Difficulty", cancellationToken))
@@ -100,8 +96,7 @@ internal sealed class ChartFactReader
                     new Dictionary<Guid, TierListCategory>(),
                     voteTiers,
                     new Dictionary<Guid, double>(),
-                    voteRatings,
-                    aggregates);
+                    voteRatings);
             }
 
             var passTiers = (await _tierLists.GetAllEntries(mix, "Pass Count", cancellationToken))
@@ -112,9 +107,26 @@ internal sealed class ChartFactReader
             return new CommunityFacts(passTiers, scoreTiers,
                 new Dictionary<Guid, TierListCategory>(),
                 scoringLevels,
-                new Dictionary<Guid, double>(),
-                aggregates);
+                new Dictionary<Guid, double>());
         }))!;
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, ChartScoreAggregate>> GetEveryScoreCount(MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartSearch", mix, "ScoreCounts"), async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = UntilNextRecount();
+
+            return (await _scores.GetChartScoreAggregates(mix, cancellationToken)).ToDictionary(a => a.ChartId);
+        }))!;
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, ChartScoreAggregate>> CountScores(MixEnum mix,
+        IReadOnlyCollection<Guid> chartIds, CancellationToken cancellationToken)
+    {
+        return (await _scores.GetChartScoreAggregates(mix, chartIds, cancellationToken))
+            .ToDictionary(a => a.ChartId);
     }
 
     public async Task<IReadOnlyDictionary<Guid, PlayerBest>> GetBests(MixEnum mix, Guid userId,

@@ -117,7 +117,7 @@ public sealed class ChartsPageTests : ComponentTestBase
         RenderComponent<Charts>().WaitForAssertion(() => Assert.NotNull(_lastQuery));
 
         Assert.Equal(new SearchChartsQuery { Mix = mix },
-            _lastQuery! with { UserId = null, IncludeFacetCounts = false });
+            _lastQuery! with { UserId = null, IncludeFacetCounts = false, IncludeScoreCounts = false });
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.WaitForAssertion(() =>
         {
             Assert.Equal(new SearchChartsQuery { Mix = MixEnum.Phoenix },
-                _lastQuery! with { UserId = null, IncludeFacetCounts = false });
+                _lastQuery! with { UserId = null, IncludeFacetCounts = false, IncludeScoreCounts = false });
             Assert.Empty(Chips(cut));
             Assert.Equal(string.Empty, cut.FindAll(".srp-drawer input")[0].GetAttribute("value") ?? string.Empty);
             Assert.Empty(cut.FindAll(".srp-facet-chip-on"));
@@ -769,6 +769,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Fact]
     [Trait("Verifies", "DETAILS-007")]
     [Trait("Verifies", "CHARTS-019")]
+    [Trait("Verifies", "CHARTS-024")]
     [Trait("Verifies", "POPULAR-017")]
     public void OfficialPlacesDecorateCardsWithoutTouchingLegacyMixes()
     {
@@ -795,6 +796,8 @@ public sealed class ChartsPageTests : ComponentTestBase
             Assert.Equal(213, dialog.OfficialPlace);
             Assert.Equal(1, dialog.OfficialFolderPlace);
         });
+        Assert.Equal(new[] { ((int?)1, true), (null, false) }, _mediator.Invocations
+            .Select(i => i.Arguments[0]).OfType<SearchChartsQuery>().Select(q => (q.Page, q.IncludeScoreCounts)));
         Assert.DoesNotContain("most played", cut.Markup);
         _mediator.Verify(m => m.Send(It.Is<ScoreTracker.OfficialMirror.Contracts.Queries.GetOfficialPopularityQuery>(
             q => q.Mix == MixEnum.Prex3), It.IsAny<CancellationToken>()), Times.Never);
