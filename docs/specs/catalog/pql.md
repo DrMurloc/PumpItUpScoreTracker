@@ -7,21 +7,22 @@ prefix: PQL
 
 A filter is a line of text that says which charts somebody wants. `level between S20-S22 and passed = false` is every
 single from S20 to S22 they haven't passed. PQL, the Pump Query Language, is the language it's written in. It can ask
-about a chart, about its song, about how hard it is, and about the player who asks. People save filters and send them
-to each other, so a filter is the same text in all nine languages of the site and finds the same charts wherever it's
-used. The pages themselves only ever call it a filter. Nobody has to know the language to use it: whoever writes a
-filter is shown what can come next and how many charts that leaves, and what's wrong comes with what would mend it.
-This spec says what can be written, what each sign means, what a filter finds, and how somebody is helped to write
-one. The field it's written in has a spec of its own, and each fact a filter asks about belongs to the spec named
-beside it.
+about a chart, about its life through the mixes, about its song, about how hard it is, and about the player who asks,
+on one mix or on several at once. People save filters and send them to each other, so a filter is the same text in all
+nine languages of the site and finds the same charts wherever it's used. The pages themselves only ever call it a
+filter. Nobody has to know the language to use it: whoever writes a filter is shown what can come next and how many
+charts that leaves, and what's wrong comes with what would mend it. This spec says what can be written, what each sign
+means, what a filter finds, and how somebody is helped to write one. The field it's written in has a spec of its own,
+and each fact a filter asks about belongs to the spec named beside it.
 
 ## Requirements
 
-### Requirement: PQL-001 A filter finds the charts of one mix that fit it
-A filter MUST find exactly those charts of one mix that fit all it says, each as it is on that mix (see CATALOG-004),
-and never a ghost chart (see GHOST-002). It is made of conditions - a field, a sign and what's wanted - joined with
-`and` and `or`. A filter with nothing in it MUST find every chart of the mix. The names of the fields and the other
-words of the language MUST be read in any letter case and MUST NOT be translated.
+### Requirement: PQL-001 A filter finds the charts that fit it
+A filter MUST find exactly those charts that fit all it says, each as it is on the mix the filter is asked on (see
+CATALOG-004), or on one of the mixes where there are several (see PQL-027), and never a ghost chart (see GHOST-002).
+It is made of conditions - a field, a sign and what's wanted - joined with `and` and `or`. A filter with nothing in it
+MUST find every chart there. The names of the fields and the other words of the language MUST be read in any letter
+case and MUST NOT be translated.
 
 | Somebody wants | The filter |
 |---|---|
@@ -43,9 +44,9 @@ words of the language MUST be read in any letter case and MUST NOT be translated
 - **THEN** it finds all 4,940
 
 ### Requirement: PQL-002 What can be asked about a chart and its song
-A filter MUST be able to ask about the fields in the table, and about the player with those of PQL-009. Each fact MUST
-be the one the rule named beside it gives, on the mix the filter is asked on, and a chart the last column names MUST
-have none (see PQL-008).
+A filter MUST be able to ask about the fields in the table, about a chart's life with those of PQL-028, and about the
+player with those of PQL-009 and PQL-029. Each fact MUST be the one the rule named beside it gives, on the mix the
+filter is asked on, and a chart the last column names MUST have none (see PQL-008).
 
 | Field | What it asks | Written | No fact for |
 |---|---|---|---|
@@ -91,10 +92,11 @@ have none (see PQL-008).
 - **THEN** it finds Good Night S20, and not 4NT S20
 
 ### Requirement: PQL-003 What each sign means, and which fields take it
-Each sign MUST keep the charts the table says, and only on the fields it names. `version`, `debutMix`,
-`passDifficulty`, `scoreDifficulty`, `grade` and `plate` hold names that have an order, so they MUST take the signs of
-a number as well. `skill`, `artist`, `stepArtist` and `savedIn` can hold several names on one chart, and one that fits
-MUST be enough.
+Each sign MUST keep the charts the table says, and only on the fields it names. `version`, `debutMix`, `onMix`,
+`passedOn`, `passDifficulty`, `scoreDifficulty`, `grade` and `plate` hold names that have an order, so they MUST take
+the signs of a number as well. `skill`, `artist`, `stepArtist`, `onMix`, `change`, `passedOn` and `savedIn` can hold
+several names on one chart, and `everLevel` several levels. One that fits MUST be enough, and `<>` and `notin` MUST
+keep only a chart none of whose names is meant.
 
 | Sign | Keeps a chart whose fact | On |
 |---|---|---|
@@ -240,7 +242,7 @@ fastest, so that one of them that fits is enough.
 A chart without the fact a condition asks about MUST be found by `<>`, `notin`, `notcontains`, `notlike` and `none`,
 and by nothing else. A missing fact MUST NOT count as 0, as the lowest or as a name, whatever the site keeps in its
 place. `none` goes with `=`, `<>`, `in` and `notin`, and `notlike '%'` MUST ask the same on every field, `like '%'`
-the opposite. `level`, `debutMix` and the fields that are `true` or `false` don't take `none`.
+the opposite. `level`, `everLevel`, `debutMix`, `onMix` and the fields that are `true` or `false` don't take `none`.
 
 #### Scenario: a chart with no pass difficulty yet
 - **GIVEN** 1948 D29 has no pass difficulty on Phoenix 2
@@ -263,8 +265,8 @@ the opposite. `level`, `debutMix` and the fields that are `true` or `false` don'
 
 ### Requirement: PQL-009 What can be asked about the player
 A filter MUST be able to ask about the player who asks with the fields in the table, whoever wrote it, and always
-about their best on the chart on the mix the filter is asked on (see BEST-002). A filter with one of these fields and
-nobody signed in MUST be refused (see PQL-011).
+about their best on the chart on the mix the filter is asked on (see BEST-002). With nobody signed in, a condition on
+one of these fields MUST be left out (see PQL-011).
 
 | Field | What it asks | Written | No fact for |
 |---|---|---|---|
@@ -313,7 +315,10 @@ MUST be read first. `not` MUST turn round everything behind it, up to the end of
 
 ### Requirement: PQL-011 A text that can't be read is refused, and never guessed
 A text that means nothing, or could mean two things, MUST be refused. The answer MUST say what's wrong first and where
-it stands in the text. It MUST NOT look like a filter that finds every chart, nor like one that finds none.
+it stands in the text. It MUST NOT look like a filter that finds every chart, nor like one that finds none. A
+condition about the player with nobody signed in is no such text. It MUST be left out as if it weren't there, and the
+answer MUST hold the charts that fit the rest and say which part was left out, so that `passed = false` alone finds
+every chart. A page that needs the player for it refuses it instead, as the Chart Randomizer does (see RAND-001).
 
 | Written | Refused, because |
 |---|---|
@@ -325,7 +330,6 @@ it stands in the text. It MUST NOT look like a filter that finds every chart, no
 | `bpm = 180,200` | it could be one number or two |
 | `level = S20 passed = true` | it doesn't say whether both have to fit |
 | `songType >= 'Remix'`, `level >= S`, `level between S20-D22`, `passed = none` | the sign or the value doesn't go with the field |
-| `passed = false`, with nobody signed in | it asks about a player who isn't there |
 | more than 1,000 letters, more than 100 conditions, or more than 10 brackets inside each other | it's too long |
 
 #### Scenario: a slip in a long filter
@@ -333,6 +337,12 @@ it stands in the text. It MUST NOT look like a filter that finds every chart, no
 - **WHEN** the filter is read
 - **THEN** the answer says that `songType` has no such value, and points at `'Remixx'`
 - **AND** it holds no charts and no number of charts
+
+#### Scenario: a link opened signed out
+- **GIVEN** PlayerOne sends somebody a link to `level = S22 and passed = false`
+- **WHEN** they open it without signing in
+- **THEN** it finds every S22
+- **AND** the answer says that `passed = false` was left out
 
 ### Requirement: PQL-012 What's written another way is read, and kept in one
 A text that can only mean one thing MUST be read as that, however it's written. What's kept of a filter MUST find the
@@ -363,9 +373,9 @@ same charts, MUST read the same from then on, and MUST have brackets wherever `a
 
 ### Requirement: PQL-013 The same filter on another mix
 Every field MUST be read on every mix, and a mix that knows a fact of none of its charts has it missing on all of them
-(see PQL-008). A value that only another mix has MUST be read and find nothing, and one that no mix has MUST be
-refused; versions are each mix's own. Grades MUST keep one order on all mixes, with or without the plus grades, and a
-mark of Rise MUST be read as the plate it's kept as.
+(see PQL-008). A value that only another mix has, a version among them, MUST be read and find nothing, and one that no
+mix has MUST be refused. Grades MUST keep one order on all mixes, with or without the plus grades, and a mark of Rise
+MUST be read as the plate it's kept as.
 
 #### Scenario: a filter that moves
 - **GIVEN** Phoenix 2 has no Half-Doubles but ghosts, Rise has no other doubles, and its grades have no plus
@@ -381,7 +391,9 @@ mark of Rise MUST be read as the plate it's kept as.
 | `plate = 'FC'` | Rise | full combos, kept as Ultimate Games |
 | `passDifficulty = 'Hard'` | XX | nothing |
 | `scoringLevel >= 21` | XX | the charts its community rated 21.0 or higher |
-| `version = '2.08.0'` | Phoenix 2 | refused: Phoenix 2 had no such update |
+| `version = '2.08.0'` | Phoenix 2 | nothing: XX and Phoenix had an update of that name, Phoenix 2 had none |
+| `version = '9.99.0'` | Phoenix 2 | refused: no mix had such an update |
+| `grade >= 'AA'` | XX and Phoenix 2 | an S or better on a chart read on XX, which gives no AA, and an AA or better on one read on Phoenix 2 (see PQL-027) |
 
 ### Requirement: PQL-014 The levels a filter names
 Beside its charts a filter MUST tell which levels it names, so that a page can show them and a draw can take one chart
@@ -472,8 +484,8 @@ nothing. Behind a sign its field doesn't take, such as `song > `, it MUST NOT of
 
 | | For a player | Signed out |
 |---|---|---|
-| The ten fields | `level`, `passed`, `songType`, `grade`, `skill`, `bpm`, `song`, `version`, `channel`, `savedIn` | `level`, `songType`, `skill`, `bpm`, `song`, `version`, `channel`, `passDifficulty`, `artist`, `duration` |
-| The ready filters | `level between S20-S23 and passed = false`; `version = '1.03.0' and played = false`, with the mix's newest update; `savedIn = 'To Do' and passed = false` | `level between 15-17 and songType = 'Arcade'`; `debut = true`; `skill = 'Twists' and level between S16-S18` |
+| The ten fields | `level`, `passed`, `songType`, `grade`, `skill`, `bpm`, `version`, `onMix`, `passedOn`, `savedIn` | `level`, `songType`, `skill`, `song`, `artist`, `onMix`, `debutMix`, `passDifficulty`, `version`, `bpm` |
+| The ready filters | `level between S20-S23 and passed = false`; `passedOn = 'XX' and passed = false`; `change = 'Uprated'`; `savedIn = 'To Do' and passed = false` | `level between 15-17 and songType = 'Arcade'`; `change = 'Uprated'`; `debutMix < 'Exceed'` |
 
 #### Scenario: behind a sign
 - **GIVEN** Phoenix 2 holds 4,521 charts of Arcade songs, 227 of short cuts, 132 of remixes and 60 of full songs
@@ -571,7 +583,7 @@ called wrong until somebody asks for the charts.
 | `level between S20-D22` | `S20` and `D22` are on two sides. | `level in (S20-S22, D20-D22)`, `level between S20-S22`, `level between D20-D22` |
 | `level = S30` | Levels go from 1 to 29. | `S26` on Phoenix 2, its last one |
 | `bpm = 180,200` | Did you mean this? | `bpm in (180, 200)` |
-| `passed = false`, signed out | `passed` is about you. Sign in to use it. | take it out |
+| `passed = false`, signed out, on a page that refuses it (see PQL-011) | `passed` is about you. Sign in to use it. | take it out |
 
 #### Scenario: two mistakes
 - **GIVEN** somebody has left the field with `level = S20 and mkae = 5 and foo = 3` in it
@@ -586,11 +598,13 @@ MUST be tried without each of its first eight conditions.
 
 | When | The line, for example | The other filter |
 |---|---|---|
+| nobody is signed in, and a condition about the player was left out (see PQL-011) | `passed` is about you. Sign in to use it. | - |
 | `and` stands beside `or`, and another way to read them finds other charts | Left to right it’s 67. The other way it’s 152. | that way, in brackets |
 | `not` covers several conditions | `not` covers all that follows. For the first alone it’s 722. | the first turned round |
 | two answers are asked of a field that has one: `level = S20 and level = S21` | No chart has two answers for `level`. Did you mean either? | `level between S20-S21` |
 | every chart fits | Every chart fits this. | - |
 | only another mix has a value it names | Phoenix 2 has no `'J-Music'`. Another mix has. | - |
+| none does, and several mixes are asked, all of them from before Exceed: `level = S9` | Before Exceed a level had a name, on a scale of its own. | `level = Normal`, `level = Hard`, `level = Crazy` |
 | none does | Nothing fits all of it. Without `level = S20` it’s 1,734. With one condition alone: No chart fits this. | without that condition |
 | none does, and a name is why | No song is called just `'goodnight'`. | the nearest names |
 | none does, and the level is above the mix's last | There’s no `S28` on Phoenix 2. The last one is `S26`. | `level = S26` |
@@ -622,6 +636,9 @@ the kinds of songs in the reader's language.
 | `passed = false` | Passed: no | Not passed |
 | `debut = false` | New in this mix: no | From older mixes |
 | `debutMix = 'NX2'` | Debut mix: NX2 | Since NX2 |
+| `onMix <> 'Phoenix 2'` | On mix: not Phoenix 2 | Not on Phoenix 2 |
+| `everLevel = S17` | Ever at level: S17 | Once S17 |
+| `change = 'Uprated'` | Change: Uprated | Uprated |
 | `stepArtist = 'NIMGO'` | Step artist: NIMGO | Steps by NIMGO |
 | `songType = 'Arcade'` | Song type: Arcade | Arcade only |
 | `songType notin ('Remix', 'Full Song')` | Song type: not Remix or Full Song | No remixes or full songs |
@@ -634,6 +651,7 @@ the kinds of songs in the reader's language.
 | `passDifficulty = none` | Pass difficulty: not known | Pass difficulty not known |
 | `passDifficulty notin ('Hard', none)` | Pass difficulty: known, not Hard | Pass difficulty known, not Hard |
 | `savedIn = 'To Do'` | Saved in: To Do | On your To Do list |
+| `passedOn = none` | Passed on: nowhere | Passed nowhere |
 
 #### Scenario: what a condition costs
 - **GIVEN** Phoenix 2 holds 449 singles from S20 to S22, and PlayerOne hasn't passed 31 of them
@@ -719,3 +737,109 @@ only what names nobody.
 - **GIVEN** the steps of 1949 D28 are credited to FEFEMZ & EXC
 - **WHEN** `level = D28 and stepArtist = 'EXC'` is asked on Phoenix 2
 - **THEN** it finds 1949 D28
+
+### Requirement: PQL-027 Over several mixes a chart is found once, read on one of them
+A filter MUST be able to be asked of one mix, of several, or of every mix there is. Each chart MUST be found once,
+read on the newest of these mixes that has it, the main line first (see MIXKIT-006): Rise, Rise Arcade and Infinity
+speak only for a chart the main line hasn't there. The answer MUST say for each chart which mix that is. What this
+spec says of "the mix" MUST then hold for each chart on the mix it's read on, as the table says, so two conditions
+that were true on two different mixes find nothing. A level from before Exceed MUST then be found by its name alone,
+and never by `S9`, `9` or `S`, so that the old scale and today's don't mix. Which mixes are looked at MUST NOT be part
+of a filter, so one that was kept or sent finds on a mix what it found there before, and `mix` MUST be refused as a
+field (see PQL-011).
+
+| Condition | Over several mixes it asks |
+|---|---|
+| `level`, `noteCount`, `channel`, `passDifficulty` and the like | how the chart is on the mix it's read on |
+| `version` | which update of that mix brought it: 19 mixes have one called "Release", and each chart is asked about its own mix's |
+| `debut` | whether it came out on the mix it's read on |
+| `passed`, `played`, `grade`, `score` and the like | about the player's best on that mix, in that mix's letters |
+| `debutMix`, `onMix`, `everLevel`, `change`, `passedOn` | the same as on one mix (see PQL-002, PQL-028, PQL-029) |
+
+#### Scenario: one chart, read here and there
+- **GIVEN** the hardest single Bee had on The Prex 3 was a Crazy 9 there, an S15 on Prime 2 and an S16 on XX, and is an S17 on Phoenix and Phoenix 2
+- **WHEN** each filter of the table is asked of the mixes beside it
+- **THEN** it finds that chart where the table says so
+
+| Filter | Asked of | Finds it |
+|---|---|---|
+| `level = S17` | XX and Phoenix 2 | yes, read on Phoenix 2 |
+| `level = S16` | XX and Phoenix 2 | no |
+| `level = S16` | Prime 2 and XX | yes, read on XX |
+| `level = Crazy9` | The Premiere 3 and The Prex 3 | yes, read on The Prex 3 |
+| `level = S9` | The Premiere 3 and The Prex 3 | no: only its name finds it |
+| `level = S16` | every mix | no |
+
+#### Scenario: Rise speaks last
+- **GIVEN** a chart of Extravaganza is an S19 on Phoenix and an S18 on Rise, which is newer
+- **WHEN** `song = 'Extravaganza' and level = S19` is asked of Phoenix and Rise
+- **THEN** it finds that chart, read on Phoenix
+
+#### Scenario: everything there is
+- **GIVEN** 10,195 charts stand on one mix or more, and none of them is a ghost
+- **WHEN** an empty filter is asked of every mix
+- **THEN** it finds all 10,195, each once
+
+### Requirement: PQL-028 What can be asked about a chart's life
+A filter MUST be able to ask about a chart's life with the fields in the table, on one mix as on several. `onMix` and
+`everLevel` MUST look at every mix there is, whichever ones are looked at, and `change` MUST ask what the mix the
+chart is read on did to it.
+
+| Field | What it asks | Written | Signs | `none` |
+|---|---|---|---|---|
+| `onMix` | which mixes have had it, whether or not it's still there | as `debutMix` is (see PQL-002) | those of a name that has an order | not taken: every chart has been on one |
+| `everLevel` | which levels it has stood at, those from before Exceed by their names alone (see PQL-027) | as PQL-004 says | those of `level` | not taken |
+| `change` | how the mix changed it, as the next table says | `'Uprated'`, `'Downrated'`, `'Back'` | those of a name | it stayed as it was, or is new |
+
+| `change` | The chart |
+|---|---|
+| `'Uprated'`, `'Downrated'` | has a higher level, or a lower one, than on the last mix of the main line before this one that had it |
+| `'Back'` | is on this mix of the main line, wasn't on the one right before it, and was on an older one |
+
+Levels MUST be compared on one scale alone: from The Prex 3 to Exceed nothing is uprated or downrated, and before
+Exceed only a chart that kept its level's name can be. A co-op's number of players is no level. A chart can be
+`'Back'` and uprated at once.
+
+#### Scenario: Bee's life
+- **GIVEN** a single of Bee came out on The Premiere 3 as a Crazy 9, was one on The Prex 3 too, was an S16 on XX and is an S17 on Phoenix and Phoenix 2, and was never an S9
+- **WHEN** each filter of the table is asked on Phoenix 2
+- **THEN** it finds that chart where the table says so
+
+| Filter | Finds it |
+|---|---|
+| `everLevel = S16 and level = S17` | yes |
+| `everLevel = Crazy9` | yes |
+| `everLevel = S9` | no |
+| `onMix = 'XX'` | yes |
+| `onMix <> 'Prex 3'` | no |
+| `change = 'Uprated'` | no: it was an S17 on Phoenix already |
+| `change = none` | yes |
+
+#### Scenario: back, and easier
+- **GIVEN** a single of Storm was an S3 on Fiesta 2, was on none of Prime, Prime 2 and XX, and is an S2 on Phoenix
+- **WHEN** `change = 'Back' and change = 'Downrated'` is asked on Phoenix
+- **THEN** it finds that chart
+
+#### Scenario: what Phoenix 2 hasn't got
+- **GIVEN** PICK ME S17 was on Prime 2 and XX, and on nothing newer
+- **WHEN** `onMix = 'XX' and onMix <> 'Phoenix 2'` is asked of every mix
+- **THEN** it finds PICK ME S17, read on XX
+
+### Requirement: PQL-029 Where the player has passed it
+`passedOn` MUST ask on which mixes the player has passed the chart, whichever mixes are looked at, while `passed` goes
+on asking about the mix the chart is read on. Its mixes MUST be written, ordered and signed as those of `onMix` are
+(see PQL-028), and a broken best MUST NOT count. `none` MUST find what the player has passed nowhere. With nobody
+signed in it MUST be left out, as every condition about the player is (see PQL-011).
+
+#### Scenario: passed before, but not here
+- **GIVEN** PlayerOne passed Good Night S20 on XX, broke on it on Phoenix 2, and has passed 4NT S20 nowhere
+- **WHEN** each filter of the table is asked for PlayerOne on Phoenix 2
+- **THEN** it finds the two charts where the table says so
+
+| Filter | Good Night S20 | 4NT S20 |
+|---|---|---|
+| `passedOn = 'XX' and passed = false` | yes | no |
+| `passedOn <> 'XX'` | no | yes |
+| `passedOn in ('Phoenix', 'Phoenix 2')` | no | no |
+| `passedOn = none` | no | yes |
+| `passed = false` | yes | yes |
