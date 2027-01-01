@@ -1,3 +1,4 @@
+using System.Globalization;
 using ScoreTracker.Operations.Contracts;
 
 namespace ScoreTracker.Web.Pages.Admin.Parts;
@@ -14,6 +15,11 @@ public static class Length
             { TotalHours: < 2 } some => $"{some.TotalMinutes:0} min",
             { } some => $"{(int)some.TotalHours} h {some.Minutes} min"
         };
+    }
+
+    public static string OfAnAnswer(TimeSpan took)
+    {
+        return took.TotalSeconds switch { < 1 => $"{took.TotalMilliseconds:0} ms", < 10 => $"{took.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)} s", _ => $"{took.TotalSeconds:0} s" };
     }
 
     public static string? Usually(this AdminJob job, IEnumerable<PastRunRecord> past)

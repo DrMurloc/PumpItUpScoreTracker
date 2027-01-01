@@ -1,10 +1,10 @@
 @if (Job.Asks == null || IsRunning)
 {
-    <Button Size="Size" Kind="Kind" Busy="IsRunning" OnClick="PressAsync">Run now</Button>
+    <Button Size="Size" Kind="Kind" Icon="Icon" Busy="IsRunning" OnClick="PressAsync">@Words</Button>
 }
 else
 {
-    <Button Size="Size" Kind="Kind" Opens="@Question">Run now</Button>
+    <Button Size="Size" Kind="Kind" Icon="Icon" Opens="@Question">@Words</Button>
     <ConfirmButton id="@Question" Size="Size" Question="@($"Run {Job.Name} now?")" Note="@Job.Asks" Yes="Run it now" Tone="Tone.Caution" OnConfirm="PressAsync" />
 }
 
@@ -16,6 +16,10 @@ else
     [Parameter] public LibrarySize Size { get; set; } = LibrarySize.Small;
 
     [Parameter] public Kind Kind { get; set; }
+
+    [Parameter] public string Words { get; set; } = "Run now";
+
+    [Parameter] public IconName? Icon { get; set; }
 
     [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
 

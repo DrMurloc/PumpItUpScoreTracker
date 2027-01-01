@@ -26,7 +26,7 @@ public sealed class BoardsUpkeepHandlerTests
     private Task<BoardsUpkeepRecord> HandleAsync(params (MixEnum, SnapshotRun)[] runs)
     {
         _snapshots.Setup(s => s.GetUnfinishedAndLatestRuns(It.IsAny<CancellationToken>())).ReturnsAsync(runs);
-        _snapshots.Setup(s => s.CountWhatWaits(It.IsAny<CancellationToken>())).ReturnsAsync(new WaitingOnTheBoards(6, 2));
+        _snapshots.Setup(s => s.CountWhatWaits(new DateOnly(2026, 12, 29), It.IsAny<CancellationToken>())).ReturnsAsync(new WaitingOnTheBoards(6, 2, 38, 7));
         return new BoardsUpkeepHandler(_snapshots.Object, FakeDateTime.At(Sunday.AddDays(2)).Object).Handle(new GetBoardsUpkeepQuery(), CancellationToken.None);
     }
 
@@ -38,6 +38,10 @@ public sealed class BoardsUpkeepHandlerTests
 
         Assert.Equal((6, 2, 2), (waits.Renames, waits.MissingCharts, waits.RunsToFinish));
     }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-002")]
+    public async Task ItSaysHowManyOfTodaysImportsFailedOnPiuGame() => Assert.Equal(new ImportsTodayRecord(38, 7), (await HandleAsync()).Today);
 
     [Fact]
     [Trait("Verifies", "ADMIN-005")]

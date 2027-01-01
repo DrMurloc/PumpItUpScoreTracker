@@ -1,0 +1,7 @@
+<div class="ad-silent"><Icon Name="IconName.Offline" Tone="Tone.Info" /><p>@Words</p><Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="OnAgain">Ask Azure again</Button></div>
+
+@code {
+    [Parameter] [EditorRequired] public string Words { get; set; } = "";
+
+    [Parameter] public EventCallback OnAgain { get; set; }
+}

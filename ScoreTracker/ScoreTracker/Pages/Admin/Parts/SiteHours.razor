@@ -1,0 +1,72 @@
+<Panel Title="@Title">
+    @if (!Azure.HasCome)
+    {
+        <Loading Skeleton="SkeletonShape.Block" Label="Azure is being asked" />
+    }
+    else if (Azure.Telemetry is { } telemetry)
+    {
+        var hours = telemetry.LastHours(Now, Span);
+        @if (!OnlyADay)
+        {
+            <div class="ad-span"><Segmented T="int" Label="How far back" Items="Spans" Value="_span" ValueChanged="span => _span = span" Size="LibrarySize.Small" /></div>
+        }
+        <HourTracks Label="@($"{Title}, by the hour")" From="hours[0].Hour" Hours="@hours.Select((hour, at) => HourWords.InWords(hour.Hour, at, Span, HeldIn(hour))).ToArray()" Graphs="@Graphs(hours)" Marks="Marks" />
+    }
+    else
+    {
+        <NoAzure Words="Azure isn’t answering, so speed and timeouts are unknown. The site wrote these down itself:" OnAgain="OnAgain" />
+        <Rows Items="@([("Database", $"Answered at {Eastern.Clock(Now)}", "Up"), .. Starts.Where(start => start.At > Now.AddHours(-ADay)).Select(start => ("Restart", (string?)Eastern.When(start.At, Now).AsAStart(), (string?)null))])" />
+    }
+</Panel>
+
+@code {
+    private const int ADay = 24;
+    private const int TwoWeeks = 14 * ADay;
+    private const int ThreeSeconds = 3;
+
+    private static readonly IReadOnlyList<Choice<int>> Spans = [new(ADay, "24 hours"), new(TwoWeeks, "2 weeks")];
+
+    private int _span = ADay;
+
+    [Parameter] [EditorRequired] public AzureAnswer Azure { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<SiteStartRecord> Starts { get; set; } = [];
+
+    [Parameter] [EditorRequired] public IReadOnlyList<RunRecord> Crashes { get; set; } = [];
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public bool OnlyADay { get; set; }
+
+    [Parameter] public EventCallback OnAgain { get; set; }
+
+    private string Title => Azure.IsSilent ? "The last 24 hours" : OnlyADay ? "How it went" : "How it’s doing";
+
+    private int Span => OnlyADay ? ADay : _span;
+
+    private bool IsADay => Span == ADay;
+
+    private IReadOnlyList<HourGraph> Graphs(IReadOnlyList<SiteHourRecord> hours) =>
+    [
+        new("Database timeouts", hours.Select(hour => HourWords.TimeoutsIn(hour, IsADay)).ToArray()) { Top = HourWords.TopOf(hours) },
+        new("Slowest 1 in 20 pages", hours.Select(hour => HourWords.PagesIn(hour, IsADay)).ToArray()) { Top = ThreeSeconds }
+    ];
+
+    private IReadOnlyList<HourMarks> Marks =>
+    [
+        new("Restarts", IconName.Restart, Starts.Select(start => new HourMark(start.At) { Words = IsADay ? Eastern.Clock(start.At) : null }).OrderBy(mark => mark.At).ToArray()),
+        new("Crashes", IconName.Wrong, Crashes.Select(run => new HourMark(run.EndedAt!.Value)).OrderBy(mark => mark.At).ToArray()) { Tone = Tone.Danger }
+    ];
+
+    private IEnumerable<string?> HeldIn(SiteHourRecord hour) =>
+    [
+        TroubleWords.Times(hour.Timeouts, "timeout"), hour.Slowest is { } slowest ? $"slowest 1 in 20 pages: {Length.OfAnAnswer(slowest)}" : "nobody knows how fast its pages were",
+        hour.ProcessorPercent is { } percent ? $"processor up to {percent:0}%" : null, hour.MemoryGigabytes is { } memory ? FormattableString.Invariant($"memory {memory:0.0} GB") : null,
+        .. Starts.Where(start => IsIn(hour, start.At)).Select(start => $"restarted {Eastern.Clock(start.At)}"),
+        .. Crashes.Where(run => IsIn(hour, run.EndedAt!.Value)).Select(run => $"{NameOf(run)} crashed {Eastern.Clock(run.EndedAt!.Value)}")
+    ];
+
+    private static bool IsIn(SiteHourRecord hour, DateTimeOffset at) => at >= hour.Hour && at < hour.Hour.AddHours(1);
+
+    private static string NameOf(RunRecord run) => AdminParts.WhereItRuns(run.Name)?.Name ?? run.Name.Split('.')[^1];
+}

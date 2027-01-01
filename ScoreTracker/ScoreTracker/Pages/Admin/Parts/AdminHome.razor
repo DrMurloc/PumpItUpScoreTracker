@@ -10,30 +10,54 @@
 
 <PageFrame>
     <div class="ad-room">
-        <header class="ad-hero" data-condition="@Condition">
+        <header class="ad-hero" data-condition="@Standing">
             <div class="says">
                 <p class="piu-eyebrow">@(Asked == null ? $"Admin · {Eastern.Weekday(Now)} {Eastern.Day(Now)}, {Eastern.Clock(Now)}" : "Admin · What it takes with it")</p>
                 @if (Asked is { } server)
                 {
-                    <h1><Icon Name="IconName.Link" /><span>If @server.Name @(server.Id == WhatHangs.ToolServers ? "stop" : "stops")</span></h1>
-                    <p class="note">@server.What The site doesn’t measure whether @(server.Id == WhatHangs.ToolServers ? "they answer" : "it answers").</p>
-                    <div class="piu-actions"><Button Size="LibrarySize.Small" Icon="IconName.Back" Href="/Admin">Back to the whole map</Button></div>
-                }
-                else if (Runs == null)
-                {
-                    <h1 aria-busy="true"><span class="piu-skel" style="width:min(18rem,80%);height:2.25rem"></span></h1>
-                    <p class="note"><span class="piu-skel" style="width:min(24rem,90%);height:1rem"></span></p>
+                    <h1><Icon Name="@(Down == null ? IconName.Link : IconName.Wrong)" /><span>@(Down?.Title() ?? $"If {server.Name} {(server.Id == WhatHangs.ToolServers ? "stop" : "stops")}")</span></h1>
+                    <p class="note">@(Down == null ? $"{server.What} {RightNow(server)}" : $"{Down.Note(Now, _reasons, Health)} {Down.WhatToDo(Now)}")</p>
+                    <div class="piu-actions">
+                        <Button Size="LibrarySize.Small" Icon="IconName.Back" Href="/Admin">Back to the whole map</Button>
+                        @if (server.Id == WhatHangs.ToolServers)
+                        {
+                            <Button Size="LibrarySize.Small" Href="@AdminParts.Tools.Href">See each tool</Button>
+                        }
+                    </div>
                 }
                 else if (Top is { } top)
                 {
-                    <h1><Icon Name="IconName.Wrong" /><span>@top.Where.Broke(top.Run.Outcome)</span></h1>
-                    <p class="note">@ReasonAndWhen(top.Run)</p>
-                    <div class="piu-actions"><Button Kind="Kind.Primary" Href="@top.Where.Href">@(top.Where.Job == null ? "See it" : "See the job")</Button></div>
+                    <h1><Icon Name="IconName.Wrong" /><span>@top.Title()</span></h1>
+                    <p class="note">@top.Note(Now, _reasons, Health)</p>
+                    <div class="piu-actions"><Button Kind="Kind.Primary" Href="@top.Href()">@top.Button()</Button>@if (top.WhatToDo(Now) is { } todo) {<span class="do">@todo</span>}</div>
+                }
+                else if (Runs == null || !Azure.HasCome)
+                {
+                    <h1 aria-busy="true"><span class="piu-skel" style="width:min(18rem,80%);height:2.25rem"></span></h1>
+                    @if (Runs == null)
+                    {
+                        <p class="note"><span class="piu-skel" style="width:min(24rem,90%);height:1rem"></span></p>
+                    }
+                    else
+                    {
+                        <p class="note">Nothing has crashed, and @WhatWaits.InASentence() Azure is being asked for the rest.</p>
+                    }
+                }
+                else if (Azure.IsSilent)
+                {
+                    <h1><Icon Name="IconName.Offline" /><span>Azure isn’t answering</span></h1>
+                    <p class="note">@NotKnown What the site writes down itself is still here: nothing has crashed, and @WhatWaits.InASentence()</p>
+                    <div class="piu-actions"><Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="() => AskAzureAsync(true)">Ask Azure again</Button></div>
+                }
+                else if (Health.Troubles.Count > 0 || Health.PutAway.Count > 0)
+                {
+                    <h1><Icon Name="IconName.Good" /><span>Nothing is broken</span></h1>
+                    <p class="note">@(Health.Troubles.Count > 0 && Health.Troubles.All(each => each is LosingTool) ? $"{(Health.Troubles.Count == 1 ? "One thing loses data, and it isn’t yours." : $"{Health.Troubles.Count} things lose data, and they aren’t yours.")} " : "")@WhatWaits</p>
                 }
                 else
                 {
                     <h1><Icon Name="IconName.Good" /><span>Everything is fine</span></h1>
-                    <p class="note">@(Runs.LastCrashOfAJob is { } crash ? $"No job has crashed since {Eastern.Day(crash)}. " : "")@(_things switch { 0 => "Nothing waits for you.", 1 => "1 thing waits for you, at its part.", _ => $"{_things} things wait for you, each at its part." })</p>
+                    <p class="note">@(Runs.LastCrashOfAJob is { } crash ? $"No job has crashed since {Eastern.Day(crash)}. " : "")@WhatWaits</p>
                 }
             </div>
             <div class="find"><TextField InputType="TextType.Search" Label="Find a button or a job" Placeholder="Find a button or a job" Value="@_typed" ValueChanged="FindAsync" OnEnter="OpenTheFirst" /></div>
@@ -42,38 +66,46 @@
         {
             <FoundList Finds="_finds" />
         }
-        else if (Asked == null && Runs != null && (Presses.Count > 0 || Others.Count > 0))
+        else if (Asked == null && Runs != null)
         {
-            <ul class="piu-list ad-news">
-                @foreach (var (where, run) in Presses)
-                {
-                    <WorkRun @key="run.Id" InAList="true" Title="@where.Name" State="@(run.EndedAt == null ? WorkState.Running : WorkState.Finished)" Started="run.BeganAt" Usually="@UsualOf(where)" Took="(run.EndedAt ?? Now) - run.BeganAt" OnHide="() => HideAsync(run.Id)">
-                        <When>@Eastern.When(run.EndedAt ?? Now, Now)</When>
-                        <Actions><Button Size="LibrarySize.Small" Href="@where.Href">See it</Button></Actions>
-                    </WorkRun>
-                }
-                @foreach (var other in Others)
-                {
-                    <ListRow @key="other.Run.Id" Title="@other.Where.Broke(other.Run.Outcome)" Note="@ReasonAndWhen(other.Run)" data-condition="crashed">
-                        <Lead><Icon Name="IconName.Wrong" Tone="Tone.Danger" /></Lead>
-                        <Actions><Button Size="LibrarySize.Small" Href="@other.Where.Href">See it</Button></Actions>
-                    </ListRow>
-                }
-            </ul>
+            @if (Presses.Count > 0 || Others.Count > 0 || SaysAzureApart)
+            {
+                <ul class="piu-list ad-news">
+                    @foreach (var (where, run) in Presses)
+                    {
+                        <WorkRun @key="run.Id" InAList="true" Title="@where.Name" State="@(run.EndedAt == null ? WorkState.Running : WorkState.Finished)" Started="run.BeganAt" Usually="@UsualOf(where)" Took="(run.EndedAt ?? Now) - run.BeganAt" OnHide="() => HideAsync(run.Id)">
+                            <When>@Eastern.When(run.EndedAt ?? Now, Now)</When>
+                            <Actions><Button Size="LibrarySize.Small" Href="@where.Href">See it</Button></Actions>
+                        </WorkRun>
+                    }
+                    @foreach (var other in Others)
+                    {
+                        <TroubleLine @key="other.Href() + other.Title()" Trouble="other" Note="@(Top == null || other is CrashedWork ? other.Note(Now, _reasons, Health) : null)" Href="@other.Href()" OnKnown="PutAwayAsync" />
+                    }
+                    @if (SaysAzureApart)
+                    {
+                        <AzureLine Note="@NotKnown" OnAgain="() => AskAzureAsync(true)" />
+                    }
+                </ul>
+            }
+            <WhatIKnow PutAway="Health.PutAway" OnShowAgain="ShowAgainAsync" />
         }
         <PartMap Label="The parts of the site, and what hangs on what" Columns="Columns" Left="@Edge(true)" Right="@Edge(false)" Ground="Ground" Ties="Ties" Cause="Cause" Found="Counts" />
+        @if (Asked is { Measured: { } measured } asked && Azure.Telemetry is { } telemetry)
+        {
+            <ServerHours Server="asked" Hours="telemetry.LastHours(measured, Now, ADay)" />
+        }
         <p class="ad-foot">Times are US Eastern. It’s @Eastern.Utc(Now).</p>
     </div>
 </PageFrame>
 
 @code {
-    private static readonly TimeSpan ADay = TimeSpan.FromHours(24);
+    private const int ADay = 24;
+    private const string NotKnown = "Speed, timeouts and other people’s servers are unknown for now.";
 
     private WhatIsKnown _known = new();
-    private IReadOnlyList<SiteStartRecord> _starts = [];
+    private StartsAndPutAwayRecord _upkeep = new([], []);
     private Func<RunRecord, CrashReason> _reasons = null!;
-    private IReadOnlyList<(RunsIn Where, LastRunRecord Last)> _broken = [];
-    private IReadOnlyDictionary<AdminPart, IReadOnlyList<MapNews>> _newsOf = new Dictionary<AdminPart, IReadOnlyList<MapNews>>();
     private AllThatCanBeFound? _index;
     private Finds? _finds;
     private string _typed = "";
@@ -82,76 +114,129 @@
 
     [SupplyParameterFromQuery(Name = "see")] private string? See { get; set; }
 
+    protected override IReadOnlyList<ToolHealthRecord> Tools => _known.Tools;
+
+    protected override IReadOnlyList<PutAwayRecord> PutAway => _upkeep.PutAway;
+
     private OutsideServer? Asked => WhatHangs.Server(See);
 
-    private IReadOnlyList<Hangs> Taken => Asked == null ? [] : WhatHangs.TakenBy(Asked.Id);
+    private Trouble? Down => Runs != null && Asked?.Id == WhatHangs.PiuGame ? Health.PiuGame : null;
 
-    private (RunsIn Where, RunRecord Run)? Top => _broken.Count == 0 ? null : (_broken[0].Where, _broken[0].Last.Run);
+    private IReadOnlyList<Hangs> Taken => Asked is { } asked ? WhatHangs.TakenBy(asked.Id) : Runs != null && Health.PiuGame != null ? WhatHangs.TakenBy(WhatHangs.PiuGame) : [];
 
-    private IReadOnlyList<(RunsIn Where, RunRecord Run)> Others => _broken.Skip(1).Select(each => (each.Where, each.Last.Run)).ToArray();
+    private Trouble? Top => Runs == null ? null : Health.FirstRed;
+
+    private IReadOnlyList<Trouble> Others => Health.Troubles.Where(trouble => trouble != Top).ToArray();
 
     private IReadOnlyList<(RunsIn Where, RunRecord Run)> Presses => Runs!.Presses.ToArray();
 
-    private string? Condition => Asked != null || Runs == null ? null : Top == null ? "fine" : "broken";
+    private bool SaysAzureApart => Top != null && Azure.IsSilent;
+
+    private string? Standing => Asked != null ? Down == null ? null : "broken" : Top != null ? "broken" : Runs == null || !Azure.HasCome ? null : Azure.IsSilent ? "unknown" : "fine";
+
+    private string WhatWaits => _things switch { 0 => "Nothing waits for you.", 1 => "1 thing waits for you, at its part.", _ => $"{_things} things wait for you, each at its part." };
 
     private IReadOnlyDictionary<string, int>? Counts => _finds?.All.Where(find => find.Part != null).GroupBy(find => find.Part!.Id).ToDictionary(group => group.Key, group => group.Count());
 
-    private MapCause? Cause => Asked is { } server ? new MapCause(server.Id, $"{server.Name} {(server.Id == WhatHangs.ToolServers ? "take this with them" : "takes this with it")}") { WhatIf = true } : null;
+    private MapCause? Cause => Asked is { } server
+        ? new MapCause(server.Id, $"{server.Name} {(server.Id == WhatHangs.ToolServers ? "take this with them" : "takes this with it")}") { WhatIf = Down == null }
+        : Top switch
+        {
+            OutOfMemory or SlowDatabase => new MapCause(AdminParts.Site.Id, "The database takes this with it"),
+            SilentPiuGame => new MapCause(WhatHangs.PiuGame, "PIUGAME takes this with it"),
+            _ => null
+        };
 
-    private IReadOnlyList<MapTie> Ties => WhatHangs.All.Select(each => new MapTie(each.From, each.To) { Condition = Taken.Any(taken => taken.From == each.From && taken.To == each.To) ? Lit(Taken.First(taken => taken.To == each.To).How) : default }).ToArray();
+    private IReadOnlyList<MapTie> Ties =>
+    [
+        .. WhatHangs.All.Select(each => new MapTie(each.From, each.To) { Condition = LightOf(each) }),
+        .. Asked != null || Runs == null ? [] : AdminParts.All.Where(part => part != AdminParts.Site && IsTakenByTheDatabase(part)).Select(part => new MapTie(AdminParts.Site.Id, part.Id) { Condition = Condition.Broken })
+    ];
 
     private IReadOnlyList<MapColumn> Columns => AdminParts.Columns.Select(column => new MapColumn(column.Name, column.Parts.Select(Drawn).ToArray())).ToArray();
+
+    private IReadOnlyList<SiteHourRecord> Day => Runs == null ? [] : Azure.Telemetry?.LastHours(Now, ADay) ?? [];
 
     private MapGround Ground
     {
         get
         {
             var site = AdminParts.Site;
-            var restarts = _starts.Count;
             return new MapGround(site.Id, site.Name, site.Icon, site.Href)
             {
-                Holds = $"{site.Holds}. Everything stands on it",
-                Figures = Runs == null ? [] : [new MapFigure($"{restarts}", restarts == 0 ? "restarts in 24 hours" : $"{(restarts == 1 ? "restart" : "restarts")} in 24 hours, last {Eastern.When(_starts[0].At, Now)}")]
+                Holds = $"{site.Holds}. Everything stands on it", Condition = Runs == null ? Condition.Plain : Health.TheSite, Figures = Runs == null ? [] : Figures,
+                Bars = Day.Select(hour => HourWords.TimeoutsIn(hour, false)).ToArray(), Top = HourWords.TopOf(Day)
             };
         }
     }
 
-    protected override bool Shows(RunRecord run) => run.Kind == RunKind.Press || run.Broke || _broken.Any(each => each.Where.RunName == run.Name);
+    private IReadOnlyList<MapFigure> Figures
+    {
+        get
+        {
+            var restarts = _upkeep.Starts.Count;
+            var ofADay = new MapFigure($"{restarts}", $"{(restarts == 1 ? "restart" : "restarts")} in 24 hours{(restarts == 0 ? "" : $", last {Eastern.When(_upkeep.Starts[0].At, Now)}")}");
+            if (!Azure.HasCome) return [ofADay];
+            if (Azure.IsSilent) return [new MapFigure("Answers", "the database, just now"), ofADay, new MapFigure("Can’t tell", "speed and timeouts")];
+            return
+            [
+                new MapFigure(Day[^2].Slowest is { } slowest ? Length.OfAnAnswer(slowest) : "Can’t tell", "slowest 1 in 20 pages"),
+                new MapFigure($"{Day.Sum(hour => hour.Timeouts)}", "database timeouts, 24 hours") { Condition = Health.Database is { } slow ? AdminHealth.ConditionOf([slow]) : Condition.Plain }, ofADay
+            ];
+        }
+    }
+
+    protected override bool Shows(RunRecord run) => run.Kind == RunKind.Press || run.Broke || Runs!.Broken.Any(each => each.Run.Name == run.Name);
 
     protected override async Task ReadMoreAsync()
     {
-        var starts = Mediator.Send(new GetSiteStartsQuery(Now - ADay));
+        var upkeep = Mediator.Send(new GetStartsAndPutAwayQuery(Now.AddHours(-ADay)));
         _known = await WhatIsKnown.ReadAsync(Mediator);
-        _starts = await starts;
+        _upkeep = await upkeep;
     }
 
-    protected override async Task WhenReadAsync()
+    protected override async Task WhenReadAsync(AdminRuns runs)
     {
-        var broken = Runs!.Broken;
-        _reasons = await CrashReason.ReadAsync(Mediator, broken.Select(each => each.Run));
-        _broken = broken.Select(each => (AdminParts.WhereItRuns(each.Run.Name)!, each)).ToArray();
+        _reasons = await CrashReason.ReadAsync(Mediator, runs.Broken.Select(each => each.Run));
         _things = 0;
-        var news = new Dictionary<AdminPart, IReadOnlyList<MapNews>>();
         foreach (var part in AdminParts.All)
         {
-            var (waits, presses) = (_known.In(part, Runs, Now), part.OneLastPress.Where(button => !Runs.HasFinished(button)).ToArray());
-            news[part] = [.. NewsOfWhatBroke(part), .. waits.Select(each => new MapNews(ScoreTracker.Components.Condition.WaitsForYou, each.Words)), .. NewsOfThePressesLeft(presses)];
-            _things += waits.Count + presses.Length;
-            News.Know(part, waits.Count + presses.Length);
+            var waiting = _known.In(part, runs, Now).Count + part.OneLastPress.Count(button => !runs.HasFinished(button));
+            _things += waiting;
+            News.Know(part, waiting);
         }
 
-        _newsOf = news;
+        News.Know(Tools, PutAway);
     }
 
-    private IEnumerable<MapNews> NewsOfWhatBroke(AdminPart part)
+    private string RightNow(OutsideServer server)
     {
-        return _broken.Where(each => each.Where.Part == part).Select(each => new MapNews(ScoreTracker.Components.Condition.Broken,
-            $"{(each.Where.Job == null ? "Your press " : "")}{each.Where.Broke(each.Last.Run.Outcome)}{HowOften(each.Last.BrokeInARow)} {Eastern.When(each.Last.Run.EndedAt!.Value, Now)}"));
+        if (server.Measured == null && server.Id != WhatHangs.ToolServers) return "The site doesn’t measure whether it answers.";
+        if (Runs == null) return "";
+        var words = Health.Says(server, _known.Boards?.Today).Words;
+        return words == "Answers" ? "Right now it answers." : $"Right now: {words.InASentence()}.";
     }
 
-    private static IEnumerable<MapNews> NewsOfThePressesLeft(IReadOnlyList<AdminButton> presses)
+    private bool IsTakenByTheDatabase(AdminPart part) => Health.Database is { } slow && slow.Crashes.Any(crash => AdminParts.WhereItRuns(crash.Run.Name)!.Part == part);
+
+    private Condition LightOf(Hangs tie)
     {
-        if (presses.Count > 0) yield return new MapNews(ScoreTracker.Components.Condition.WaitsForYou, presses.Count == 1 ? $"Press owed: {presses[0].Name.ToLowerInvariant()}" : $"{presses.Count} one-time presses left");
+        if (Taken.FirstOrDefault(taken => taken.From == tie.From && taken.To == tie.To) is { } taken) return Lit(taken.How);
+        return Asked == null && Runs != null && tie.From == WhatHangs.ToolServers && Health.Troubles.Any(trouble => trouble is LosingTool) ? Condition.NeedsALook : Condition.Plain;
+    }
+
+    private IEnumerable<MapNews> NewsOf(AdminPart part)
+    {
+        if (Runs is not { } runs) yield break;
+        if (Taken.FirstOrDefault(each => each.To == part.Id) is { How: Stop.Stops }) yield return new MapNews(Condition.Broken, "Imports and PIUGAME sign-ins fail");
+        foreach (var (where, last) in runs.Broken.Select(each => (AdminParts.WhereItRuns(each.Run.Name)!, each)).Where(each => each.Item1.Part == part))
+            yield return new MapNews(Condition.Broken, $"{(where.Job == null ? "Your press " : "")}{where.Broke(last.Run.Outcome)}{HowOften(last.BrokeInARow)} {Eastern.When(last.Run.EndedAt!.Value, Now)}");
+
+        foreach (var losing in Health.ThatReach(part).OfType<LosingTool>()) yield return new MapNews(Condition.NeedsALook, $"{losing.Tool.Name} loses {losing.Share.Lost()}");
+        if (Taken.FirstOrDefault(each => each.To == part.Id) is { How: not Stop.Stops } taken) yield return new MapNews(Lit(taken.How), taken.Says(Now));
+        foreach (var waits in _known.In(part, runs, Now)) yield return new MapNews(Condition.WaitsForYou, waits.Words);
+        var presses = part.OneLastPress.Where(button => !runs.HasFinished(button)).ToArray();
+        if (presses.Length > 0) yield return new MapNews(Condition.WaitsForYou, presses.Length == 1 ? $"Press owed: {presses[0].Name.ToLowerInvariant()}" : $"{presses.Length} one-time presses left");
     }
 
     private static string HowOften(int inARow) => inARow switch { <= 1 => "", 2 => " twice,", _ => $" {inARow} times," };
@@ -162,23 +247,21 @@
         return new MapPart(part.Id, part.Name, part.Icon, part.Href)
         {
             Holds = part.Holds,
-            Taken = taken != null,
-            News = Asked == null ? _newsOf.GetValueOrDefault(part) ?? [] : taken == null ? [] : [new MapNews(Lit(taken.How), taken.Says(Now))]
+            Taken = Cause != null && (Cause.Id == AdminParts.Site.Id ? IsTakenByTheDatabase(part) : taken != null),
+            News = Asked == null ? NewsOf(part).ToArray() : taken == null ? [] : [new MapNews(Lit(taken.How), taken.Says(Now))]
         };
     }
 
     private MapEdge Edge(bool isAtTheLeft)
     {
-        return new MapEdge("Other people’s servers", WhatHangs.Servers.Where(server => server.IsAtTheLeft == isAtTheLeft)
-            .Select(server => new MapServer(server.Id, server.Name, "Not measured", server == Asked ? "/Admin" : $"/Admin?see={server.Id}")).ToArray());
+        return new MapEdge("Other people’s servers", WhatHangs.Servers.Where(server => server.IsAtTheLeft == isAtTheLeft).Select(server =>
+        {
+            var (condition, words) = Runs == null ? (Condition.Plain, server.Measured == null && server.Id != WhatHangs.ToolServers ? "Not measured" : "…") : Health.Says(server, _known.Boards?.Today);
+            return new MapServer(server.Id, server.Name, words, server == Asked ? "/Admin" : $"/Admin?see={server.Id}") { Condition = condition };
+        }).ToArray());
     }
 
-    private static ScoreTracker.Components.Condition Lit(Stop how) => how switch
-    {
-        Stop.Stops => ScoreTracker.Components.Condition.Broken, Stop.HasToBeUp => ScoreTracker.Components.Condition.AtItsHour, _ => ScoreTracker.Components.Condition.GoesOn
-    };
-
-    private string ReasonAndWhen(RunRecord run) => $"{_reasons(run).Words}, {Eastern.When(run.EndedAt!.Value, Now)}.";
+    private static Condition Lit(Stop how) => how switch { Stop.Stops => Condition.Broken, Stop.HasToBeUp => Condition.AtItsHour, _ => Condition.GoesOn };
 
     private string? UsualOf(RunsIn where)
     {

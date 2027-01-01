@@ -43,6 +43,8 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         await _runs.AddToItsDay(run, CancellationToken.None);
     }
 
+    private async Task<IReadOnlyList<SiteStartRecord>> StartsSinceAsync(DateTimeOffset moment) => (await new EFPutAwayRepository(fixture.DbContextFactory).GetWithStarts(moment, CancellationToken.None)).Starts;
+
     private Task<IReadOnlyList<RunRecord>> Of(string name, int count = 100) => _runs.GetRuns(name, count, CancellationToken.None);
 
     [Fact]
@@ -94,8 +96,7 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         var cut = Assert.Single(await Of("recalculate-chart-similarity"));
         Assert.Equal((Noon.AddMinutes(3), RunOutcome.CutShort, TimeSpan.FromMinutes(3)), (cut.EndedAt, cut.Outcome, cut.Longest));
         Assert.Equal(RunOutcome.Finished, Assert.Single(await Of(Tiers)).Outcome);
-        Assert.Equal([new SiteStartRecord(Noon.AddMinutes(90), "two", true), new SiteStartRecord(Noon.AddMinutes(3), "one", false)],
-            await _runs.GetStarts(Noon, CancellationToken.None));
+        Assert.Equal([new SiteStartRecord(Noon.AddMinutes(90), "two", true), new SiteStartRecord(Noon.AddMinutes(3), "one", false)], await StartsSinceAsync(Noon));
     }
 
     [Fact]
@@ -110,7 +111,7 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         await _runs.DeleteBefore(Noon, CancellationToken.None);
 
         Assert.Equal(kept.Id, Assert.Single(await Of(Tiers)).Id);
-        Assert.Equal(Noon, Assert.Single(await _runs.GetStarts(DateTimeOffset.MinValue, CancellationToken.None)).At);
+        Assert.Equal(Noon, Assert.Single(await StartsSinceAsync(DateTimeOffset.MinValue)).At);
     }
 
     [Fact]

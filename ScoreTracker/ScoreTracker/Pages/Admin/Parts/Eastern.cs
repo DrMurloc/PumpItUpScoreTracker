@@ -11,6 +11,10 @@ public static class Eastern
 
     public static string Clock(DateTimeOffset at) => Written(at, "h:mm tt");
 
+    public static string Hour(DateTimeOffset at) => Written(at, "h tt");
+
+    public static int HourOfTheDay(DateTimeOffset at) => TimeZoneInfo.ConvertTime(at, NewYork).Hour;
+
     public static string Weekday(DateTimeOffset at) => Written(at, "dddd");
 
     public static string ShortWeekday(DateTimeOffset at) => Written(at, "ddd");
@@ -37,6 +41,8 @@ public static class Eastern
             _ => $"{ShortDay(at)}, {Clock(at)}"
         };
     }
+
+    public static string FromHour(DateTimeOffset hour, DateTimeOffset now) => DaysFrom(now, hour) == 0 ? Hour(hour) : $"yesterday, {Hour(hour)}";
 
     public static string WhenInShort(DateTimeOffset at, DateTimeOffset now)
     {

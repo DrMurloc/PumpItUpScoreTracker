@@ -1,0 +1,27 @@
+<Panel Title="@($"{Server.Name}, the last 24 hours")">
+    <HourTracks Label="@($"How {Server.Name} answered, by the hour")" From="Hours[0].Hour" Hours="Words" Graphs="Graphs" Hint="@(IsNews ? "Red is an hour in which 1 in 10 calls failed, or slow ones took over 10 seconds." : null)" />
+</Panel>
+
+@code {
+    private const double AQuarter = .25;
+    private const int HalfAMinute = 30;
+
+    [Parameter] [EditorRequired] public OutsideServer Server { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<ServerHourRecord> Hours { get; set; } = [];
+
+    private bool IsNews => Server.Measured != RemoteServer.PiuGamePhoenix;
+
+    private IReadOnlyList<TrackHour> Words => Hours.Select((hour, at) => HourWords.InWords(hour.Hour, at, Hours.Count, hour.Calls == 0
+        ? ["no calls seen"]
+        : [hour.Failed == 0 ? "nothing failed" : $"{hour.FailedShare.Percent()} failed", $"slowest 1 in 20: {Length.OfAnAnswer(hour.Slowest)}"])).ToArray();
+
+    private IReadOnlyList<HourGraph> Graphs =>
+    [
+        new("Calls that failed", Hours.Select(hour => Bar(hour, hour.FailedShare, hour.FailedShare >= TroubleRules.ManyFail, hour.FailedShare.Percent())).ToArray()) { Top = AQuarter },
+        new("Slowest 1 in 20", Hours.Select(hour => Bar(hour, hour.Slowest.TotalSeconds, hour.Slowest >= TroubleRules.TooSlowToWaitFor, Length.OfAnAnswer(hour.Slowest))).ToArray()) { Top = HalfAMinute }
+    ];
+
+    private AmountBar? Bar(ServerHourRecord hour, double amount, bool isBad, string figure) =>
+        hour.Calls == 0 ? null : new AmountBar(amount) { Tone = isBad && IsNews ? Tone.Danger : Tone.Plain, Figure = isBad ? figure : null };
+}

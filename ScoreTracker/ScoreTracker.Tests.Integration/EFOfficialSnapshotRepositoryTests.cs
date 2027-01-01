@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
+using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
@@ -759,6 +760,18 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         await identity.SetProposalStatus(answered.Id, ProposalStatuses.AutoAccepted, CancellationToken.None);
         await Snapshots().UpsertMissingCharts(MixEnum.Phoenix2, [new MissingChartSighting("Mystery Song", "Double", 27), new MissingChartSighting("Other Song", "Single", 24)], Week1, CancellationToken.None);
 
-        Assert.Equal(new WaitingOnTheBoards(1, 2), await Snapshots().CountWhatWaits(CancellationToken.None));
+        Assert.Equal(new WaitingOnTheBoards(1, 2, 0, 0), await Snapshots().CountWhatWaits(new DateOnly(2026, 12, 24), CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-002")]
+    public async Task TodaysImportsAreCountedAndTheOnesThatFailedOnPiuGame()
+    {
+        var (imports, midnight) = (new EFImportResultRepository(_fixture.DbContextFactory), new DateTimeOffset(2026, 12, 24, 0, 0, 0, TimeSpan.Zero));
+        foreach (var (at, outcome) in new[] { (midnight, ImportOutcome.PiuGameError), (midnight.AddHours(5), ImportOutcome.Completed), (midnight.AddHours(6), ImportOutcome.CredentialRejected), (midnight.AddSeconds(-1), ImportOutcome.PiuGameError) })
+            await imports.Close(await imports.Open(Guid.NewGuid(), MixEnum.Phoenix2, ImportKind.Standard, null, at.AddMinutes(-1)), at, outcome, 0);
+        await imports.Open(Guid.NewGuid(), MixEnum.Phoenix2, ImportKind.Standard, null, midnight.AddHours(7));
+
+        Assert.Equal(new WaitingOnTheBoards(0, 0, 3, 1), await Snapshots().CountWhatWaits(new DateOnly(2026, 12, 24), CancellationToken.None));
     }
 }

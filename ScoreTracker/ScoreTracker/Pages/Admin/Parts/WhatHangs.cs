@@ -1,3 +1,5 @@
+using ScoreTracker.Operations.Contracts;
+
 namespace ScoreTracker.Web.Pages.Admin.Parts;
 
 public enum Stop
@@ -7,7 +9,7 @@ public enum Stop
     GoesOn
 }
 
-public sealed record OutsideServer(string Id, string Name, bool IsAtTheLeft, string What);
+public sealed record OutsideServer(string Id, string Name, bool IsAtTheLeft, string What, RemoteServer? Measured = null);
 
 public sealed record Hangs(string From, string To, Stop How, Func<DateTimeOffset, string> Says)
 {
@@ -20,7 +22,7 @@ public sealed record Hangs(string From, string To, Stop How, Func<DateTimeOffset
 
 public static class WhatHangs
 {
-    private const string PiuGame = "piugame";
+    public const string PiuGame = "piugame";
     private const string PiuGamePhoenix = "piugame-phoenix";
     private const string AmPass = "am-pass";
     private const string PiuCenter = "piu-center";
@@ -31,12 +33,12 @@ public static class WhatHangs
 
     public static readonly IReadOnlyList<OutsideServer> Servers =
     [
-        new(PiuGame, "PIUGAME", true, "Imports, the PIUGAME sign-in and the official boards all read from it."),
-        new(PiuGamePhoenix, "PIUGAME, Phoenix", true, "The old game’s site. The arcade game is offline, so it often fails."),
-        new(AmPass, "AM.PASS", true, "An import signs in to PIUGAME through it."),
+        new(PiuGame, "PIUGAME", true, "Imports, the PIUGAME sign-in and the official boards all read from it.", RemoteServer.PiuGame),
+        new(PiuGamePhoenix, "PIUGAME, Phoenix", true, "The old game’s site. The arcade game is offline, so it often fails.", RemoteServer.PiuGamePhoenix),
+        new(AmPass, "AM.PASS", true, "An import signs in to PIUGAME through it.", RemoteServer.AmPass),
         new(PiuCenter, "PIU Center", true, "Chart analysis comes from it, once a week."),
         new(ToolServers, "The tools’ servers", false, "Where scores and sessions are sent at each import."),
-        new(TheirDiscord, "Discord", false, "Session cards, title roles, announcements, and one of the ways to sign in."),
+        new(TheirDiscord, "Discord", false, "Session cards, title roles, announcements, and one of the ways to sign in.", RemoteServer.Discord),
         new(Translator, "The translator", false, "The language model that translates comments.")
     ];
 

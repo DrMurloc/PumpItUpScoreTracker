@@ -3,10 +3,10 @@
 <section class="sh-group">
     <h3>Admin</h3>
     <div class="sh-entries">
-        @Entry("Overview", "/Admin", IconName.Admin, false, 0)
+        @Entry("Overview", "/Admin", IconName.Admin, Condition.Plain, 0)
         @foreach (var part in Admin.Parts)
         {
-            @Entry(part.Name, part.Href, part.Icon, part.IsBroken, part.Waiting)
+            @Entry(part.Name, part.Href, part.Icon, part.Condition, part.Waiting)
         }
     </div>
 </section>
@@ -18,5 +18,5 @@
 
     [Parameter] public bool HasIcons { get; set; }
 
-    private RenderFragment Entry(string name, string href, IconName icon, bool isBroken, int waiting) => @<TextLink Href="@href" Quiet="true" IsCurrent="@Path.TrimEnd('/').Equals(href, StringComparison.OrdinalIgnoreCase)">@if (HasIcons) {<Icon Name="icon" />}<span>@name</span>@if (isBroken) {<b class="sh-count" data-broken role="img" aria-label="Something’s wrong">!</b>} else if (waiting > 0) {<b class="sh-count" aria-label="@($"{waiting} waiting")">@waiting</b>}</TextLink>;
+    private RenderFragment Entry(string name, string href, IconName icon, Condition condition, int waiting) => @<TextLink Href="@href" Quiet="true" IsCurrent="@Path.TrimEnd('/').Equals(href, StringComparison.OrdinalIgnoreCase)">@if (HasIcons) {<Icon Name="icon" />}<span>@name</span>@if (condition != Condition.Plain) {<b class="sh-count" data-trouble="@(condition == Condition.Broken ? "red" : "yellow")" role="img" aria-label="Something’s wrong">!</b>} else if (waiting > 0) {<b class="sh-count" aria-label="@($"{waiting} waiting")">@waiting</b>}</TextLink>;
 }

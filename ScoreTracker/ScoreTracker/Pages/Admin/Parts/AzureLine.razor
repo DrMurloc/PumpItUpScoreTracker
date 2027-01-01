@@ -1,0 +1,10 @@
+<ListRow Title="Azure isn’t answering" Note="@Note">
+    <Lead><Icon Name="IconName.Offline" Tone="Tone.Info" /></Lead>
+    <Actions><Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="OnAgain">Ask Azure again</Button></Actions>
+</ListRow>
+
+@code {
+    [Parameter] [EditorRequired] public string Note { get; set; } = "";
+
+    [Parameter] public EventCallback OnAgain { get; set; }
+}

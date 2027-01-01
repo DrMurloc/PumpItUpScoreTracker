@@ -12,7 +12,7 @@ namespace ScoreTracker.Tests.Components.Admin;
 
 public sealed class AdminNewsTests : AdminTestBase
 {
-    private PartAtAGlanceOf At(string part) => News.AtAGlance().Parts.Where(each => each.Name == part).Select(each => new PartAtAGlanceOf(each.IsBroken, each.Waiting)).Single();
+    private PartAtAGlanceOf At(string part) => News.AtAGlance().Parts.Where(each => each.Name == part).Select(each => new PartAtAGlanceOf(each.Condition == Condition.Broken, each.Waiting)).Single();
 
     private sealed record PartAtAGlanceOf(bool IsBroken, int Waiting);
 
@@ -24,20 +24,20 @@ public sealed class AdminNewsTests : AdminTestBase
 
         var all = News.AtAGlance();
 
-        Assert.Equal((null, false), (all.InOneLine, all.IsBroken));
+        Assert.Equal((null, Condition.Plain), (all.InOneLine, all.Condition));
         Assert.Equal(AdminParts.All.Select(part => part.Name), all.Parts.Select(part => part.Name));
-        Assert.All(all.Parts, part => Assert.Equal((false, 0), (part.IsBroken, part.Waiting)));
+        Assert.All(all.Parts, part => Assert.Equal((false, 0), (part.Condition != Condition.Plain, part.Waiting)));
     }
 
     [Fact]
     [Trait("Verifies", "NAV-030")]
     public void ACrashIsKnownWithoutAnybodyOpeningAnAdminPageAndGoesWhenItHasWorkedSince()
     {
-        News.Hear(Run("rollup-season-stats", Now.AddMinutes(-2), RunOutcome.Crashed, error: ATimeout));
-        Assert.Equal(("Season ratings crashed", true), (News.AtAGlance().InOneLine, News.AtAGlance().IsBroken));
+        News.Hear(Run("rollup-season-stats", Now.AddMinutes(-2), RunOutcome.Crashed, error: "boom"));
+        Assert.Equal(("Season ratings crashed", Condition.Broken), (News.AtAGlance().InOneLine, News.AtAGlance().Condition));
         Assert.True(At("Ratings").IsBroken);
 
-        News.Hear(Run("process-pass-tier-list", Now.AddMinutes(-1), RunOutcome.Crashed, error: ATimeout));
+        News.Hear(Run("process-pass-tier-list", Now.AddMinutes(-1), RunOutcome.Crashed, error: "boom"));
         News.Hear(Run("ScoreTracker.Example.Consumer", Now, RunOutcome.Crashed, RunKind.OnItsOwn, "boom"));
         Assert.Equal("Pass tier lists crashed, and 1 more", News.AtAGlance().InOneLine);
 
@@ -64,6 +64,41 @@ public sealed class AdminNewsTests : AdminTestBase
         Assert.Equal("All fine, 1 waiting", News.AtAGlance().InOneLine);
         Open<PartPage>("/Admin/Tools", ("Part", "Tools"));
         Assert.Equal("All fine", News.AtAGlance().InOneLine);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-030")]
+    public void WhatTheDatabaseTakesIsMarkedRedAndWhatTheMaintainerKnowsIsNotMarkedAtAll()
+    {
+        Telemetry = Measured((ago, hour) => ago == 1 ? hour with { Timeouts = 16 } : hour);
+        ToolsInUse.Add(Tool("Slow Ledger", day: _ => Sent(10, 9)));
+        GivenRun(Run("rollup-season-stats", Now.AddHours(-4), RunOutcome.Crashed, error: ATimeout));
+        Open<AdminHome>("/Admin");
+
+        Assert.Equal(("The database is too slow, and 1 more", Condition.Broken), (News.AtAGlance().InOneLine, News.AtAGlance().Condition));
+        Assert.Equal(["Ratings", "Tools", "The site"], News.AtAGlance().Parts.Where(part => part.Condition != Condition.Plain).Select(part => part.Name));
+
+        (Telemetry, Runs[0]) = (Measured(), new LastRunRecord(Run("rollup-season-stats", Now), 0, null, false));
+        PutAway.Add(new PutAwayRecord($"tool:{ToolsInUse[0].Id}", Now, .9));
+        Open<AdminHome>("/Admin");
+
+        Assert.Equal(("All fine, 2 waiting", Condition.Plain), (News.AtAGlance().InOneLine, News.AtAGlance().Condition));
+        Assert.All(News.AtAGlance().Parts, part => Assert.Equal(Condition.Plain, part.Condition));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-002")]
+    [Trait("Verifies", "NAV-030")]
+    public void WhenAzureDoesNotAnswerTheLineSaysSoAndUntilItDoesThereIsNone()
+    {
+        var answer = new TaskCompletionSource<TelemetryRecord?>();
+        Azure = () => answer.Task;
+        Open<AdminHome>("/Admin");
+        Assert.Null(News.AtAGlance().InOneLine);
+
+        Azure = () => Task.FromResult<TelemetryRecord?>(null);
+        Open<AdminHome>("/Admin");
+        Assert.Equal(("Azure isn’t answering", Condition.Plain), (News.AtAGlance().InOneLine, News.AtAGlance().Condition));
     }
 
     private async Task<string[]> SaidAtAsync(string address, RunRecord run)

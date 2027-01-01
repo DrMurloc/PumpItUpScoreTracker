@@ -17,6 +17,7 @@ public static class OperationsRegistrationExtensions
     {
         services.AddSingleton<IDbModelContribution, OperationsModelContribution>();
         services.AddTransient<IRunRepository, EFRunRepository>();
+        services.AddTransient<IPutAwayRepository, EFPutAwayRepository>();
         services.AddSingleton<CurrentStep>();
         services.AddSingleton<ILoggerProvider, LoggedErrors>();
         services.AddSingleton<RunLog>();

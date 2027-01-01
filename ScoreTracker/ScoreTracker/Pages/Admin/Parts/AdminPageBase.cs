@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Components;
+using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.Operations.Contracts.Commands;
@@ -15,6 +16,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     private readonly HashSet<Guid> _over = [];
     private IDisposable? _news;
     private int _reads;
+    private bool _isGone;
 
     [Inject] protected IMediator Mediator { get; set; } = null!;
 
@@ -26,6 +28,14 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 
     protected AdminRuns? Runs { get; private set; }
 
+    protected AzureAnswer Azure { get; private set; } = AzureAnswer.IsAsked;
+
+    protected AdminHealth Health { get; private set; } = null!;
+
+    protected virtual IReadOnlyList<ToolHealthRecord> Tools => [];
+
+    protected virtual IReadOnlyList<PutAwayRecord> PutAway => [];
+
     protected DateTimeOffset Now => Clock.Now;
 
     protected abstract bool Shows(RunRecord run);
@@ -35,10 +45,14 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     protected override async Task OnInitializedAsync()
     {
         _news = Hub.Subscribe<RunRecord>(UiTopics.Runs, run => InvokeAsync(() => HearAsync(run)));
-        await ReadAsync();
+        await Task.WhenAll(ReadAsync(), AskAzureAsync(false));
     }
 
-    public void Dispose() => _news?.Dispose();
+    public void Dispose()
+    {
+        _isGone = true;
+        _news?.Dispose();
+    }
 
     public async Task PressAsync(string runName, object message)
     {
@@ -62,6 +76,42 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         await ReadAsync();
     }
 
+    public async Task PutAwayAsync(LosingTool losing)
+    {
+        await Mediator.Send(new PutAwayCommand(losing.Tool.Key, losing.Share));
+        await ReadAsync();
+    }
+
+    public async Task ShowAgainAsync(IReadOnlyList<LosingTool> putAway)
+    {
+        await Mediator.Send(new ShowAgainCommand(putAway.Select(each => each.Tool.Key).ToArray()));
+        await ReadAsync();
+    }
+
+    public async Task AskAzureAsync(bool again)
+    {
+        if (again)
+        {
+            Azure = AzureAnswer.IsAsked;
+            Weigh();
+            StateHasChanged();
+        }
+
+        try
+        {
+            Azure = new AzureAnswer(true, await Mediator.Send(new GetTelemetryQuery(again)));
+        }
+        catch (Exception)
+        {
+            Azure = AzureAnswer.Nothing;
+        }
+
+        if (_isGone) return;
+        News.Know(Azure);
+        Weigh();
+        StateHasChanged();
+    }
+
     protected async Task ReadAsync()
     {
         var mine = ++_reads;
@@ -71,12 +121,21 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         if (mine != _reads) return;
         foreach (var each in last) _pressed.Remove(each.Run.Id);
         News.Know(last);
-        Runs = new AdminRuns(last.Concat(_pressed.Values.Select(run => new LastRunRecord(run, 0, null, false))));
-        await WhenReadAsync();
+        var runs = new AdminRuns(last.Concat(_pressed.Values.Select(run => new LastRunRecord(run, 0, null, false))));
+        await WhenReadAsync(runs);
+        if (mine != _reads) return;
+        Runs = runs;
+        Weigh();
         StateHasChanged();
+        if (Health.NoLongerPutAway.Count > 0) await Mediator.Send(new ShowAgainCommand(Health.NoLongerPutAway));
     }
 
-    protected virtual Task WhenReadAsync() => Task.CompletedTask;
+    protected virtual Task WhenReadAsync(AdminRuns runs) => Task.CompletedTask;
+
+    private void Weigh()
+    {
+        if (Runs is { } runs) Health = new AdminHealth(Now, Azure, runs.Broken, Tools, PutAway);
+    }
 
     private async Task HearAsync(RunRecord run)
     {

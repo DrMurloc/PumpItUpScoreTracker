@@ -1,9 +1,13 @@
 <div class="ad-head">
     <AdminWay Steps="Way" />
-    <h1><Icon Name="Icon" /><span>@Title</span></h1>
-    @if (IsFine)
+    <h1 data-condition="@(Standing == Condition.Broken ? "broken" : Standing == Condition.NeedsALook ? "needs-a-look" : null)"><Icon Name="Icon" /><span>@Title</span></h1>
+    @if (Standing == Condition.Fine)
     {
         <span class="fine"><Icon Name="IconName.Good" Tone="Tone.Good" />Fine</span>
+    }
+    else if (Standing == Condition.Unknown)
+    {
+        <span class="fine"><Icon Name="IconName.Offline" Tone="Tone.Info" />Can’t tell</span>
     }
     <p>@Note</p>
 </div>
@@ -17,5 +21,5 @@
 
     [Parameter] [EditorRequired] public IReadOnlyList<Crumb> Way { get; set; } = [];
 
-    [Parameter] public bool IsFine { get; set; }
+    [Parameter] public Condition Standing { get; set; }
 }

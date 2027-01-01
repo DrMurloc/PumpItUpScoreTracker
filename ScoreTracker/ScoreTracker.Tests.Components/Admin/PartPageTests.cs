@@ -47,6 +47,7 @@ public sealed class PartPageTests : AdminTestBase
 
     [Fact]
     [Trait("Verifies", "ADMIN-007")]
+    [Trait("Verifies", "HEALTH-005")]
     public void WhatBrokeIsAtTheTopAndFirstAmongTheJobsAndTheButtonsThatWaitComeFirst()
     {
         GivenRun(Run("process-account-purges", Now.AddHours(-3), RunOutcome.Crashed, error: ATimeout));
@@ -56,7 +57,7 @@ public sealed class PartPageTests : AdminTestBase
         var page = Open("players");
 
         Assert.Empty(page.FindAll(".fine"));
-        Assert.Equal("Account deletions crashed The database took longer than 30 s, 7:00 AM. See it", Words(page.FindAll(".ad-news > li").Single()));
+        Assert.Equal("Account deletions crashed Not its own fault: the database is too slow. Start nothing long now. Run what crashed again once an hour has gone by without a timeout. See the database", Words(page.FindAll(".ad-news > li").Single()));
         Assert.Equal("do-process-account-purges", page.Find(".ad-job").Id);
         Assert.Equal("do-translate-retry", page.Find(".ad-row").Id);
         Assert.Contains("3 waiting", Words(Row(page, "translate-retry")));
@@ -313,9 +314,9 @@ public sealed class PartPageTests : AdminTestBase
         var days = page.Find(".piu-daywall a[href$=rollup-season-stats]").QuerySelectorAll(".days > i").Select(day => day.GetAttribute("data-is")).ToArray();
         Assert.All(days[..19], day => Assert.Equal("unknown", day));
         Assert.Equal(("ran", "none", "broke"), (days[19], days[20], days[29]));
-        Assert.Equal("2 today", Words(page.Find(".amounts .last")));
+        Assert.Equal("2 today", Words(page.FindAll(".amounts .last")[1]));
         Assert.Equal(["Community Tools pages since 27 December Semi-Dark"], page.FindAll(".ad-rows > li").Select(Words));
-        Assert.Equal(["Phones 412 57 23", "Desktops 98 11 4"], page.FindAll("aside table tbody tr").Select(Words));
+        Assert.Equal(["Phones 412 57 23", "Desktops 98 11 4"], page.FindAll("aside table[aria-label='Searches, 30 days'] tbody tr").Select(Words));
     }
 
     [Fact]

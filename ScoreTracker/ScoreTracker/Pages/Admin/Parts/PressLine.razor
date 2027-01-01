@@ -12,7 +12,7 @@
         else
         {
             <p>@Reason?.Words.</p>
-            @if (CrashReason.Stopping(Run) is { } error)
+            @if (Run.WhatStoppedIt is { } error)
             {
                 <RawError Error="error" />
             }

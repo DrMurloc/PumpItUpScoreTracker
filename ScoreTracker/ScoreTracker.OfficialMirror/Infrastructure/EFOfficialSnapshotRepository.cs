@@ -945,12 +945,15 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .Select(r => (MixIds.ToEnum(r.MixId), ToRun(r))).ToArray();
     }
 
-    public async Task<WaitingOnTheBoards> CountWhatWaits(CancellationToken ct)
+    public async Task<WaitingOnTheBoards> CountWhatWaits(DateOnly today, CancellationToken ct)
     {
+        var midnight = new DateTimeOffset(today, TimeOnly.MinValue, TimeSpan.Zero);
         await using var database = await _factory.CreateDbContextAsync(ct);
         return await database.Database.SqlQuery<WaitingOnTheBoards>($"""
             SELECT (SELECT COUNT(*) FROM scores.OfficialPlayerRenameProposal WHERE Status = {ProposalStatuses.Pending} AND NewPlayerId IS NOT NULL) AS Renames,
-                   (SELECT COUNT(*) FROM scores.OfficialMissingChart) AS MissingCharts
+                   (SELECT COUNT(*) FROM scores.OfficialMissingChart) AS MissingCharts,
+                   (SELECT COUNT(*) FROM scores.ImportResult WHERE FinishedAt >= {midnight} AND Outcome IS NOT NULL) AS ImportsToday,
+                   (SELECT COUNT(*) FROM scores.ImportResult WHERE FinishedAt >= {midnight} AND Outcome = {nameof(ImportOutcome.PiuGameError)}) AS ImportsFailedOnPiuGame
             """).SingleAsync(ct);
     }
 
