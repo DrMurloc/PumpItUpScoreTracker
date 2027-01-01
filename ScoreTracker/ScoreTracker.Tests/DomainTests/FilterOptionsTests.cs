@@ -63,6 +63,7 @@ public sealed class FilterOptionsTests
             choices.All.Select(choice => (was, choices.Kind, choice, Phoenix2.Options(was.Filter, how: asked => asked with { Press = new FilterPress(choices.Kind, choice.Pql), Open = [] }))))).ToArray());
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
     [InlineData("", FilterKind.SongType, "songType = 'Remix'", "songType = 'Remix'")]
     [InlineData("songType = 'Remix'", FilterKind.SongType, "songType = 'Short Cut'", "songType in ('Remix', 'Short Cut')")]
     [InlineData("songType in ('Remix', 'Short Cut') and bpm >= 180", FilterKind.SongType, "songType = 'Remix'", "songType = 'Short Cut' and bpm >= 180")]
@@ -109,6 +110,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public void WhateverIsPressedEveryOtherConditionStaysInItsPlaceAsItWasTyped()
     {
         foreach (var (was, kind, choice, now) in EveryPress.Value)
@@ -124,6 +126,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-017")]
     public void TheNumberBesideAChoiceIsWhatTheListHoldsWithIt()
     {
         foreach (var (was, _, choice, now) in EveryPress.Value.Where(press => !press.Choice.IsOn))
@@ -131,6 +134,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public void ASecondPressTakesBackWhatTheFirstWrote()
     {
         foreach (var filter in new[] { "", "level = S20", "skill <> 'Twists' and bpm <> 180", "(level = S22 or level = D24) and song contains 'e'" })
@@ -145,6 +149,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-017")]
     public void ChoicesOfOneKindAddUpKindsNarrowAndOneThatIsOnCountsItsOwn()
     {
         var type = Of(Phoenix2.Options("level between 17-22"), FilterKind.SongType);
@@ -160,6 +165,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-017")]
     public void WhatIsTypedInThePlainSearchNarrowsEveryNumber()
     {
         var options = Phoenix2.Options("songType = 'Remix' or level = S20", among: chart => chart.StartsWith("Good Night", StringComparison.Ordinal));
@@ -170,6 +176,7 @@ public sealed class FilterOptionsTests
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
     [InlineData("level = S20", "Level")]
     [InlineData("type = 'Single'", "Level")]
     [InlineData("level = S20 or level = D20", "Level")]
@@ -195,6 +202,7 @@ public sealed class FilterOptionsTests
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
     [InlineData("level = S20 and passed = false", "S20 S21", "level between S20-S21 and passed = false")]
     [InlineData("passed = false or debut = true", "S20", "level = S20 and (passed = false or debut = true)")]
     [InlineData("passed = false and level = S20", "", "passed = false")]
@@ -218,6 +226,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public void BeforeExceedANameNarrowsTheMapAndBothAreLit()
     {
         var nine = Prex3.Options("level = S9");
@@ -235,6 +244,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public void SignedOutNothingIsAskedAboutThePlayerAndWhatTheFilterAsksStaysInIt()
     {
         var options = Phoenix2.Options("passed = false and songType = 'Remix'", isSignedIn: false);
@@ -245,6 +255,8 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
+    [Trait("Verifies", "CHANNEL-003")]
     public void AMixOffersWhatItKnows()
     {
         Assert.Equal(["A", "AA", "AAA", "S", "SS", "SSS"], Of(Phoenix2.Options(""), FilterKind.Grade).Select(grade => grade.Words));
@@ -268,6 +280,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public void AnArtistIsAPersonFoundByAnyCreditThatIsThemAlone()
     {
         Assert.Equal([("BanYa", 4), ("Yahpp", 3), ("MAX", 2), ("Nato", 1), ("SHK", 1)], People("", null));
@@ -284,6 +297,7 @@ public sealed class FilterOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public void TheMixesThePlayerHasPassedSomethingOnStandNewestFirstBehindAny()
     {
         var rows = Phoenix2.Options("").Choices.Single(choices => choices.Kind == FilterKind.PassedOn).All;

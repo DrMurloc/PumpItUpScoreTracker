@@ -28,6 +28,7 @@ public sealed class FilterDrawerSaidTests : ComponentTestBase
     private static string[] Words(IRenderedFragment said, string which) => said.FindAll($".piece{which} > button:first-child").Select(piece => piece.TextContent.Trim()).ToArray();
 
     [Fact]
+    [Trait("Verifies", "CHLIST-018")]
     public async Task EachConditionStandsInWordsWithACrossAndLeadsToWhereItIsSaid()
     {
         var said = Said("level = S22 and skill = 'Twists' and passed = false and (songType = 'Remix' or bpm >= 180)", quick: "passed = false");
@@ -55,6 +56,7 @@ public sealed class FilterDrawerSaidTests : ComponentTestBase
     public void WhatIsntThereHasWordsOfItsOwn(string filter, string says) => Assert.Equal([says], Words(Said(filter), ""));
 
     [Fact]
+    [Trait("Verifies", "CHLIST-018")]
     public void WhereThereIsNoRoomForAllOfThemTheLastPlaceSaysHowManyMoreThereAre()
     {
         var said = Said("level = S22 and skill = 'Twists' and bpm >= 200 and nps <= 4 and debut = true and songType = 'Remix'");
@@ -64,6 +66,7 @@ public sealed class FilterDrawerSaidTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-018")]
     public void OneAloneHasNoClearAndWhatAQuickFilterSaysIsntSaidAgain()
     {
         Assert.Empty(Said("level = S22").FindAll(".clear"));

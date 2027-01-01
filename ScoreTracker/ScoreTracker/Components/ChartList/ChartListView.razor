@@ -9,6 +9,7 @@
     </div>
     <div class="cl-row">
         <div class="cl-search"><SearchLine Count="Page.Count" Value="@(Asked.Text ?? "")" ValueChanged="OnType" Meant="@Page.Meant" /></div>
+        <div class="cl-filters">@Filters</div>
         @if (ShowsTheQuickFilters)
         {
             <div class="cl-quick">
@@ -21,7 +22,7 @@
             </div>
         }
     </div>
-    @if (Page.LeftOut.Count > 0 || IsCutOff)
+    @if (Page.LeftOut.Count > 0 || IsCutOff || SaysWhatsOn)
     {
         <div class="cl-said">
             @if (Page.LeftOut.Count > 0)
@@ -30,14 +31,18 @@
             }
             @if (IsCutOff)
             {
-                <p>@L["The filter isn’t finished"]</p>
+                <p><button type="button" commandfor="@Drawer" command="show-modal" @onclick="ToPql">@L["The filter isn’t finished"]</button></p>
+            }
+            @if (SaysWhatsOn)
+            {
+                <FilterDrawerSaid Conditions="Page.Conditions" Mix="List.Mix" Opens="@Drawer" OnOpen="OnOpen" OnTakeOut="OnTakeOut" OnClear="OnClear" />
             }
         </div>
     }
 </header>
 @if (Page.Count == 0)
 {
-    <NothingFits List="List" />
+    <NothingFits List="List" OnFinish="ToPql" />
 }
 else
 {
@@ -47,8 +52,11 @@ else
         <Pager Page="Page.Number" Count="Page.Count" PerPage="ShownList.PerPage" PageHref="@(page => (List.Asked with { Page = page, IsOlder = false }).Written)" />
     </div>
 }
+<Dock><Side>@Filters</Side></Dock>
 
 @code {
+    public const string Drawer = "filters";
+
     private ListNotes _notes = null!;
     private IReadOnlyList<ListSort> _sorts = [];
     private IReadOnlyList<ScoreTracker.Components.Column<ChartItem>> _sortedBy = [];
@@ -62,6 +70,12 @@ else
     [Parameter] public EventCallback<string> OnType { get; set; }
 
     [Parameter] public EventCallback<QuickFilterKind> OnQuick { get; set; }
+
+    [Parameter] public EventCallback<FilterPart?> OnOpen { get; set; }
+
+    [Parameter] public EventCallback<PqlHelpCondition> OnTakeOut { get; set; }
+
+    [Parameter] public EventCallback OnClear { get; set; }
 
     [Parameter] public EventCallback<UiDensity> DensityChanged { get; set; }
 
@@ -84,6 +98,12 @@ else
     private RenderFragment<ChartItem> Record => item => @<IconButton Icon="IconName.Add" Label="@L["Record a score on {0}", item.Mix.GetShortName()]" Size="LibrarySize.Small" ShowsName="false" OnClick="() => OnRecord.InvokeAsync(item.Chart)" />;
 
     private bool IsCutOff => !Page.IsWhole && Page.WrittenFilter.Length > 0;
+
+    private bool SaysWhatsOn => Page.IsWhole && Page.Conditions.Any(condition => !condition.IsAQuickFilter);
+
+    private RenderFragment Filters => @<Button Icon="IconName.Filter" Count="@(Page.IsWhole ? Page.Conditions.Count : Math.Max(1, Page.Conditions.Count))" Opens="@Drawer">@L["Filters"]</Button>;
+
+    private Task ToPql() => OnOpen.InvokeAsync(null);
 
     private IReadOnlyList<FilterPiece> AboutThePlayer =>
         new PqlWords(L, List.Mix, everyMix: true).Say(PqlHelpLine.Of(PqlSays.IsAboutYou, Page.LeftOut.Select(left => left.Field).Distinct().ToArray()));

@@ -80,6 +80,8 @@ public sealed class FilterDrawerTests : ComponentTestBase
     private static string[] On(Page drawer) => drawer.FindAll(".fd-options .piu-chip:has([data-on]), .fd-options .piu-chip[aria-pressed=true]").Select(Read).ToArray();
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
+    [Trait("Verifies", "CHLIST-017")]
     public async Task OptionsHasItsPartsInOrderEachChoiceWithItsNumberAndTheFootSaysHowManyThereAre()
     {
         var drawer = await OpenAsync("level = S21");
@@ -94,6 +96,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public async Task SignedOutThereIsNothingAboutThePlayer()
     {
         var drawer = await OpenAsync(isSignedIn: false);
@@ -103,6 +106,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public async Task WhatIsPressedStandsInPqlAndWhatIsWrittenThereIsLitInOptions()
     {
         var drawer = await OpenAsync("level between S20-S22");
@@ -124,6 +128,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public async Task TurningFromOneSideToTheOtherChangesNothing()
     {
         var drawer = await OpenAsync("level != S20 and songtype is remix");
@@ -137,6 +142,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
     [InlineData("(level = S21 or level = D22) and bpm >= 200 and (songType = 'Remix' or skill <> 'Runs')", "Also on, and only in PQL: Song type: Remix or Skill: not Runs")]
     [InlineData("bpm between 173-181 and song contains 'bee'", "Also on, and only in PQL: BPM 173 to 181, “bee”")]
     [InlineData("level = S21 and pas", "The filter isn’t finished. Finish it in PQL")]
@@ -152,6 +158,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public async Task ThreeQuickPressesAllCountAndOnlyTheLastAnswerIsDrawn()
     {
         var drawer = await OpenAsync("bpm <> 200");
@@ -169,6 +176,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public async Task APartThatIsFoldedIsntAskedAboutAndSaysWhatIsPickedInIt()
     {
         var drawer = await OpenAsync("bpm >= 200 and version in ('1.00.0', '1.03.0')");
@@ -187,6 +195,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public async Task UpToAnUpdateIsOnePickAndTheUpdatesAreTheSameCondition()
     {
         var drawer = await OpenAsync("level >= D22");
@@ -216,6 +225,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-016")]
     public async Task ANameThatIsTypedIsLookedForAmongTheChartsAndForgottenOnceTheDrawerIsShut()
     {
         var drawer = await OpenAsync();
@@ -235,6 +245,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public async Task ClearAllTakesTheFilterAndLeavesWhatIsTypedInTheSearch()
     {
         var drawer = await OpenAsync("songType = 'Remix' and (level = S21 or passed = true)", typed: "s21");
@@ -247,6 +258,7 @@ public sealed class FilterDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public async Task TheListHearsOfAPressBeforeItHearsThatTheDrawerIsShut()
     {
         var heard = new List<string>();
@@ -276,5 +288,29 @@ public sealed class FilterDrawerTests : ComponentTestBase
         await shut;
 
         Assert.Equal(["level = S21 and passed = false"], _told);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public async Task AStrokeThatIsStillBeingAnsweredIsHeardBeforeTheDrawerSaysItIsShut()
+    {
+        var heard = new List<string>();
+        var waits = new TaskCompletionSource();
+        var drawer = RenderComponent<FilterDrawer>(with => with.Add(d => d.Id, "filters").Add(d => d.Mix, MixEnum.Phoenix2).Add(d => d.UserId, null)
+            .Add(d => d.FilterChanged, heard.Add).Add(d => d.OpenChanged, isOpen => heard.Add(isOpen ? "open" : "shut")));
+        await TurnAsync(drawer, isOpen: true);
+        await TurnToAsync(drawer, "PQL");
+        Mediator.Setup(m => m.Send(It.IsAny<GetPqlHelpQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<PqlHelp> asked, CancellationToken _) =>
+        {
+            await waits.Task;
+            return _charts.Help("", isSignedIn: false, how: _ => (GetPqlHelpQuery)asked);
+        });
+
+        var stroke = drawer.Find(".fd-pql .piu-filterfield").TriggerEventAsync("onfilterasked", new FilterAskedEventArgs { Put = 1, Number = 1, Text = "level = S21", Caret = 11 });
+        var shut = TurnAsync(drawer, isOpen: false);
+        waits.SetResult();
+        await Task.WhenAll(stroke, shut);
+
+        Assert.Equal(["open", "level = S21", "shut"], heard);
     }
 }

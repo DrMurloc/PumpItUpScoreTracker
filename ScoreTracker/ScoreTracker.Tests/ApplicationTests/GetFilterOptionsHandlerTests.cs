@@ -27,6 +27,7 @@ public sealed class GetFilterOptionsHandlerTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-017")]
     [InlineData(null, 4, 3, 1)]
     [InlineData("slam", 2, 2, 0)]
     [InlineData("s18", 3, 2, 1)]
@@ -41,6 +42,32 @@ public sealed class GetFilterOptionsHandlerTests : FilterHandlerTestBase
         Assert.Equal((all, arcade, remixes), (help.Count, CountOf("'Arcade'"), CountOf("'Remix'")));
 
         int CountOf(string value) => help.List!.Groups.SelectMany(group => group.Offers).Single(offer => offer.Main == value).Count!.Value;
+    }
+
+    public static TheoryData<string> Filters =>
+    [
+        "", "level = S18", "songType = 'Remix' and level >= 18", "passed = false", "level = S18 and passed = true", "(level = S20 or passed = true) and songType <> 'Remix'", "level = S18 and pas", "mkae = 5", "level = S18 and savedIn = 'To Do'",
+        "passedOn = none and not (song contains 'slam')", "version = '9.99.9'"
+    ];
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [Trait("Verifies", "CHLIST-017")]
+    [MemberData(nameof(Filters))]
+    public async Task TheListTheDrawerAndTheFieldNeverSayDifferentNumbersForTheSameQuestion(string filter)
+    {
+        SeedBests(MixEnum.Phoenix2, PlayerOne, new RecordedPhoenixScore(_slam.Id, 950_000, PhoenixPlate.FairGame, false, Morning));
+        foreach (var player in new Guid?[] { PlayerOne, null })
+        foreach (var typed in new[] { null, "slam", "s18", "salm", "nobody" })
+        {
+            var list = await ListHandler().Handle(new GetChartListQuery(MixEnum.Phoenix2, player) { Filter = filter, Text = typed, Page = 1, PageSize = 24 }, CancellationToken.None);
+            var options = await OptionsHandler().Handle(new GetFilterOptionsQuery(MixEnum.Phoenix2, player, filter) { PlainSearch = typed }, CancellationToken.None);
+            var help = await HelpHandler().Handle(new GetPqlHelpQuery(MixEnum.Phoenix2, player, filter) { PlainSearch = typed, OffersEveryMix = true }, CancellationToken.None);
+
+            Assert.Equal((list.Count, list.IsWhole), (options.Count, options.IsWhole));
+            Assert.Equal(list.Conditions.Select(condition => (condition.Text, condition.Without, condition.CountWithout)), options.Conditions.Select(condition => (condition.Text, condition.Without, condition.CountWithout)));
+            if (list.WrittenFilter.Length > 0 || list.IsWhole) Assert.Equal(list.Count, help.Count);
+        }
     }
 
     [Fact]

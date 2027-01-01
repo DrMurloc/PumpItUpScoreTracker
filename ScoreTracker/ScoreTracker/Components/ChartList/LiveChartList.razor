@@ -13,8 +13,9 @@
 
 @if (_list is { } list)
 {
-    <div @ref="_root" class="cl-page" data-cl-live data-address="@_asked.Written" data-writes="@_writes" data-drawn="@_drawn" aria-busy="@(_waits ? "true" : null)">
-        <ChartListView List="list" Asked="_asked" Density="_density" DensityChanged="ShowAsAsync" OnType="TypeAsync" OnQuick="PressAsync" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
+    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _asked).Written)" data-filtering="@(_opened != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" aria-busy="@(_waits ? "true" : null)">
+        <ChartListView List="list" Asked="_asked" Density="_density" DensityChanged="ShowAsAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
+        <FilterDrawer @ref="_drawer" Id="@ChartListView.Drawer" Mix="list.Mix" UserId="list.Reader" Filter="@(_asked.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Text" OpenChanged="DrawerTurned" />
         <ExportCharts @bind-Open="_exports" List="list" />
         @if (list.Reader != null)
         {
@@ -34,6 +35,8 @@
 
     private ShownList? _list;
     private ChartListAddress _asked = ChartListAddress.Empty;
+    private ChartListAddress? _opened;
+    private FilterDrawer _drawer = null!;
     private UiDensity _density;
     private ElementReference _root;
     private DotNetObjectReference<LiveChartList>? _self;
@@ -121,13 +124,38 @@
     private async Task PressAsync(QuickFilterKind kind)
     {
         while (_waits) await _drawing;
-        if (_list!.Page.QuickFilters.FirstOrDefault(quick => quick.Kind == kind) is { } pressed) await WriteAsync(_asked.With(filter: pressed.Filter), "step", "top");
+        if (_list!.Page.QuickFilters.FirstOrDefault(quick => quick.Kind == kind) is { } pressed) await StepAsync(pressed.Filter);
     }
+
+    private async Task TakeOutAsync(PqlHelpCondition condition)
+    {
+        while (_waits) await _drawing;
+        if (_list!.Page.Conditions.FirstOrDefault(each => each.Text == condition.Text) is { } still) await StepAsync(still.Without);
+    }
+
+    private Task ToPartAsync(FilterPart? part) => part == null ? _drawer.TurnToPqlAsync() : Task.CompletedTask;
+
+    private Task FilterAsync(string filter)
+    {
+        if (_opened is not { } before) return StepAsync(filter);
+        var asked = _asked.With(filter: filter);
+        return DrawAsync(asked.Written == before.With().Written ? before : asked, "top");
+    }
+
+    private void DrawerTurned(bool isOpen)
+    {
+        var before = _opened;
+        _opened = isOpen ? _asked : null;
+        if (!isOpen && before != null && before.Written != _asked.Written) _writes = $"{_asks} step";
+    }
+
+    private Task StepAsync(string filter) => WriteAsync(_asked.With(filter: filter), "step", "top");
 
     private Task WriteAsync(ChartListAddress asked, string writes, string goes)
     {
         if (asked.Written == _asked.Written) return Task.CompletedTask;
         _writes = $"{_asks + 1} {writes}";
+        if (_opened != null) _opened = asked;
         return DrawAsync(asked, goes);
     }
 

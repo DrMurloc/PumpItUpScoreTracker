@@ -21,10 +21,15 @@
     .cl-shown > a:is([aria-checked=true], :hover, :active, :focus-visible) > .words > small { color: var(--mix-ink); }
     .cl-shown > a > .way { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: -.25rem; color: var(--mix-primary); }
     .cl-search { grid-area: search; flex: none; min-width: 0; }
+    .cl-filters { grid-area: filters; flex: none; }
+    .cl-filters > .piu-btn { min-height: 2.25rem; padding-inline: .75rem; font-size: var(--type-body); white-space: nowrap; }
+    .cl-page > .piu-dock { display: none; }
     .cl-quick { grid-area: quick; flex: 1; min-width: 0; }
     .cl-said { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; min-width: 0; font: 600 var(--type-body)/1.2 var(--font-display); }
     .cl-said > p { display: flex; align-items: center; min-height: 2.25rem; margin: 0; }
     .cl-said a { color: var(--mix-primary); text-decoration: underline; text-underline-offset: .2em; }
+    .cl-said button { appearance: none; padding: 0; border: 0; background: none; color: var(--mix-primary); font: inherit; cursor: pointer; }
+    .cl-said button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
     .cl-said code { font: 500 .9em/1 var(--font-code); }
 
     .cl .piu-charts { grid-template-columns: repeat(auto-fill, minmax(11.75rem, 1fr)); gap: .75rem; }
@@ -88,6 +93,11 @@
 
     @@media (max-width: 959.98px) and (min-height: 520.02px) {
         .cl-head { gap: .375rem .5rem; margin-bottom: .625rem; align-items: center; grid-template: "tabs tabs" auto "search tools" auto "said said" auto "quick quick" auto / minmax(0, 1fr) auto; }
+        .cl { --menu-h: var(--bottom-nav-h, 0px); --safe: 0px; }
+        .cl-filters { display: none; }
+        .cl-page > .piu-dock { display: block; position: fixed; inset: auto 0 var(--menu-h); }
+        .nav-away .cl-page > .piu-dock { translate: 0 calc(var(--menu-h) - env(safe-area-inset-bottom, 0px)); }
+        .cl-page { padding-bottom: 3.5rem; }
         .cl-tools { min-height: 2.25rem; }
         .cl-sort { padding-inline: .5rem; }
         .cl-sort > .label { display: none; }
@@ -112,7 +122,9 @@
 
     @@media (max-height: 520px) and (max-width: 959.98px) {
         .cl > .piu-page > .in { padding-top: .375rem; }
-        .cl-head { gap: .375rem .75rem; margin-bottom: .375rem; align-items: center; grid-template: "tabs search tools" auto "said said said" auto "quick quick quick" auto / auto minmax(0, 1fr) auto; }
+        .cl-head { gap: .375rem .75rem; margin-bottom: .375rem; align-items: center; grid-template: "tabs search filters tools" auto "said said said said" auto "quick quick quick quick" auto / auto minmax(0, 1fr) auto auto; }
+        .cl-filters > .piu-btn { position: relative; min-width: 2.5rem; padding-inline: .5rem; }
+        .cl-filters > .piu-btn > .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .cl-tabs > h1 { padding: 0; border: 0; font-size: var(--type-title); }
         .cl-sort .as { display: none; }
     }

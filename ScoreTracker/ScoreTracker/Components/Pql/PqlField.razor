@@ -20,6 +20,7 @@
     private FilterField _field = null!;
     private PqlAnswers? _answers;
     private int _fields;
+    private Task _asking = Task.CompletedTask;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
@@ -68,7 +69,19 @@
         return _field.RunAsync();
     }
 
-    private async Task<FilterHelp> AskAsync(FilterQuestion question, CancellationToken cancellationToken)
+    public Task SettledAsync()
+    {
+        return Task.WhenAny(_asking);
+    }
+
+    private Task<FilterHelp> AskAsync(FilterQuestion question, CancellationToken cancellationToken)
+    {
+        var asking = AnswerAsync(question, cancellationToken);
+        _asking = asking;
+        return asking;
+    }
+
+    private async Task<FilterHelp> AnswerAsync(FilterQuestion question, CancellationToken cancellationToken)
     {
         var help = await Answers.AskAsync(question, CameByLink, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
