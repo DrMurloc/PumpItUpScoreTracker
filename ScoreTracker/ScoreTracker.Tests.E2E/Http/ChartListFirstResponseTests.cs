@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
@@ -71,6 +72,27 @@ public sealed class ChartListFirstResponseTests(E2EAppFixture fixture) : IAsyncL
         Assert.Contains("971,204", Words(html), StringComparison.Ordinal);
         Assert.DoesNotContain(visitors.Concat(players), statement => statement.Contains("[ChartMix]", StringComparison.Ordinal) || statement.Contains("[ChartSkillMetric]", StringComparison.Ordinal) || statement.Contains("[TierListEntry]", StringComparison.Ordinal));
         Assert.DoesNotContain(visitors, statement => statement.Contains("PhoenixRecord", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-009")]
+    [Trait("Verifies", "CHLIST-019")]
+    [Trait("Verifies", "CHLIST-020")]
+    public async Task OverAllMixesEachChartLinksToTheMixItsReadOnAndTheMixInViewAloneAsksNothingAboutTheOthers()
+    {
+        await TurnItAsync(FeatureState.Live);
+        await fixture.Seed.SeedXXChartAsync("PICK ME", 17, "Single");
+
+        var home = "";
+        var statements = await fixture.Statements.During(async () => home = await _visitor.ReadAsync("/Charts"));
+        var all = await _visitor.ReadAsync("/Charts?Mixes=All&Text=pick");
+
+        Assert.Equal((true, false), (home.Contains("mx-which", StringComparison.Ordinal), home.Contains("piu-mixbar", StringComparison.Ordinal)));
+        Assert.DoesNotContain(statements, statement => statement.Contains(MixIds.XX.ToString(), StringComparison.OrdinalIgnoreCase));
+        Assert.Contains("<title>Charts on Phoenix 2", all, StringComparison.Ordinal);
+        Assert.Contains("href=\"/Charts/xx/pick-me/s17\"", all, StringComparison.Ordinal);
+        Assert.Matches("data-stop=\"XX\"[^>]*>.*?<b class=\"n\">1</b>", all);
+        Assert.DoesNotContain("Gargoyle", all, StringComparison.Ordinal);
     }
 
     [Fact]
