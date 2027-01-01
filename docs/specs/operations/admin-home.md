@@ -150,6 +150,7 @@ show what it hangs on and what stops with it (see ADMIN-006), and the pages behi
 
 | Section | Holds |
 |---|---|
+| New patch, on Charts | the newest update, and looking for the next one (see PATCH-001) |
 | One last press, then it's gone | ADMIN-013's buttons |
 | By hand | its buttons (see ADMIN-010), the ones something waits for first |
 | By itself | its jobs (see ADMIN-017), a broken one first |
