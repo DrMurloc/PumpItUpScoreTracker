@@ -95,7 +95,7 @@ public sealed class LoadStepChartReleaseTests
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(load);
         Assert.Empty(_written);
         Assert.Equal((Published, true), (_releases.Met[^1].PublishedAt, _releases.Met[^1].WhyNot != null));
-        Assert.EndsWith("Nothing changed, and it isn’t tried again.", refused.Message);
+        Assert.EndsWith("Nothing changed, and it isn’t tried again.", refused.Message.Split('\n')[0]);
         await LoadAsync(new SnapshotBuilder("010927").WithChart(Slam));
         Assert.Empty(_written);
         return _releases.Met[^1].WhyNot!;
@@ -122,7 +122,7 @@ public sealed class LoadStepChartReleaseTests
         await LoadAsync(new SnapshotBuilder().WithChart(Slam).WithChart(NotOnPhoenix2), 122526, Published.AddDays(-9));
         _written.Clear();
 
-        Assert.Equal("1 chart of the release before is missing: Gone_-_Nobody_S4_ARCADE.", await RefusedAsync(() => LoadAsync(new SnapshotBuilder("010927").WithChart(Slam))));
+        Assert.Equal("1 chart of the release before is missing. Gone_-_Nobody_S4_ARCADE", await RefusedAsync(() => LoadAsync(new SnapshotBuilder("010927").WithChart(Slam))));
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class LoadStepChartReleaseTests
         await LoadAsync(new SnapshotBuilder().WithChart(Slam), 122526, Published.AddDays(-9));
         _written.Clear();
 
-        Assert.Equal("1 chart of the release before is missing: Slam_-_Novasonic_S7_ARCADE.", await RefusedAsync(() => LoadAsync(new SnapshotBuilder("010927").WithChart(Slam).Without($"{Slam}.json"))));
+        Assert.Equal("1 chart of the release before is missing. Slam_-_Novasonic_S7_ARCADE", await RefusedAsync(() => LoadAsync(new SnapshotBuilder("010927").WithChart(Slam).Without($"{Slam}.json"))));
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class LoadStepChartReleaseTests
 
         _releases.Met.Add(new MetRelease(Published, 10927, null, null));
 
-        Assert.Equal("1 chart of the release before is missing: Lost_S4_ARCADE.", await RefusedAsync(() => LoadAsync(new SnapshotBuilder("010927").WithChart(Slam))));
+        Assert.Equal("1 chart of the release before is missing. Lost_S4_ARCADE", await RefusedAsync(() => LoadAsync(new SnapshotBuilder("010927").WithChart(Slam))));
     }
 
     public static TheoryData<string, string> Unfit() => new()

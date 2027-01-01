@@ -21,12 +21,13 @@ internal sealed partial class GitHubClient(HttpClient questions, HttpClient file
     private const string Branch = "main";
     private const string Workflow = $"{Repository}/actions/workflows/step-chart-release.yml";
     private const string Over = "completed";
+    private const string Us = "PIU-Scores";
     private const int Megabyte = 1 << 20;
 
     private static readonly TimeSpan LongestDownload = TimeSpan.FromMinutes(10);
 
     private static readonly HttpClient Questions = new(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 32 * Megabyte };
-    private static readonly HttpClient Files = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromMinutes(1), MaxResponseContentBufferSize = Megabyte };
+    private static readonly HttpClient Files = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromMinutes(1), MaxResponseContentBufferSize = Megabyte, DefaultRequestHeaders = { { "User-Agent", Us } } };
 
     private readonly string? _token = configuration.Value.GitHubToken?.Trim();
 
@@ -165,7 +166,7 @@ internal sealed partial class GitHubClient(HttpClient questions, HttpClient file
         using var request = new HttpRequestMessage(method, $"{configuration.Value.GitHubAddress}/{question}");
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         request.Headers.Add("X-GitHub-Api-Version", "2026-03-10");
-        request.Headers.UserAgent.ParseAdd("PIU-Scores");
+        request.Headers.UserAgent.ParseAdd(Us);
         if (withToken) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         if (body != null) request.Content = JsonContent.Create(body);
         try

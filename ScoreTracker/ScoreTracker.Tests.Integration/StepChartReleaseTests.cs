@@ -222,14 +222,14 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
 
             var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => TheJobRuns(site));
 
-            Assert.StartsWith("Release 122526 wasn’t loaded. 20 charts of the release before are missing: Song_2", refused.Message);
+            Assert.StartsWith("Release 122526 wasn’t loaded. 20 charts of the release before are missing. Nothing changed, and it isn’t tried again.\nSong_2", refused.Message);
             Assert.Equal(before, await EveryTable.Of(fixture, "[scores].[StepChartRelease]"));
         }
 
         await using var restarted = Prepared(new TheSite(fixture));
         await TheJobRuns(restarted);
 
-        Assert.StartsWith("20 charts of the release before are missing: ", (await Met()).Single().WhyNot);
+        Assert.StartsWith("20 charts of the release before are missing. Song_2", (await Met()).Single().WhyNot);
         Mock.Get(restarted.Get<IGitHubClient>()).Verify(g => g.Download(It.IsAny<StepChartRelease>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

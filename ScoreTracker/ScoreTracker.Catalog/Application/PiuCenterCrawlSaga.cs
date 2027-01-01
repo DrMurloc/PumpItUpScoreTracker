@@ -102,7 +102,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
         }
         catch (Exception e)
         {
-            _desk.Write(work => work.Step == StepChartStep.Loading ? work with { StoppedBy = e.GetBaseException().Message } : work);
+            _desk.Write(work => work.Step == StepChartStep.Loading ? work with { StoppedBy = e.GetBaseException().Message.Split('\n')[0] } : work);
             throw;
         }
         finally
@@ -122,14 +122,14 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
             if (file.Number != release.Number) throw new UnfitSnapshotException($"It’s called {release.Number:000000}, and its version.txt says {file.Number:000000}.");
             var snapshot = await Read(file, context.CancellationToken);
             var lost = await _stepReleases.LostBy(release.Number, snapshot.Keys, context.CancellationToken);
-            if (lost.Count > 0) throw new UnfitSnapshotException($"{lost.Count:N0} {(lost.Count == 1 ? "chart" : "charts")} of the release before {(lost.Count == 1 ? "is" : "are")} missing: {string.Join(", ", lost.Take(10))}{(lost.Count > 10 ? " and others" : "")}.");
+            if (lost.Count > 0) throw new UnfitSnapshotException($"{lost.Count:N0} {(lost.Count == 1 ? "chart" : "charts")} of the release before {(lost.Count == 1 ? "is" : "are")} missing.", $"{string.Join(", ", lost.Take(10))}{(lost.Count > 10 ? " and others" : "")}");
             await Bank(snapshot, release.Number, context);
             await _releases.Finish(release.PublishedAt, release.Number, _clock.Now, snapshot.Keys, context.CancellationToken);
         }
         catch (UnfitSnapshotException e)
         {
-            await _releases.Refuse(release.PublishedAt, e.Message, context.CancellationToken);
-            throw new InvalidOperationException($"Release {release.Number:000000} wasn’t loaded. {e.Message} Nothing changed, and it isn’t tried again.");
+            await _releases.Refuse(release.PublishedAt, e.InFull, context.CancellationToken);
+            throw new InvalidOperationException(e.AsACrash($"Release {release.Number:000000} wasn’t loaded."));
         }
         catch (Exception)
         {
