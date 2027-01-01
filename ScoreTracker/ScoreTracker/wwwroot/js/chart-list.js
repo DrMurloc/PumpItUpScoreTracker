@@ -4,8 +4,12 @@ const first = document.querySelector(FIRST), here = () => location.pathname + lo
 
 const tops = (() => { try { return JSON.parse(sessionStorage.getItem(TOPS)) ?? {}; } catch { return {}; } })();
 const step = () => history.state?.chartList ?? '', anew = () => ({ chartList: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` });
-const leave = () => { tops[step()] = Math.round(scrollY); try { sessionStorage.setItem(TOPS, JSON.stringify(tops)); } catch { } };
+let height = scrollY; for (const what of ['scroll', 'click']) addEventListener(what, () => { height = scrollY; }, { capture: true, passive: true });
+const leave = () => { tops[step()] = Math.round(height); try { sessionStorage.setItem(TOPS, JSON.stringify(tops)); } catch { } };
 if (!step()) history.replaceState({ ...history.state, ...anew() }, '');
+
+addEventListener('pointerdown', e => { if (e.target.closest?.(`${BAR} .strip`)) window.pageDock?.hold(true); });
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => window.pageDock?.hold(false));
 
 let typed = 0, isLeft = false;
 const isUnderADialog = () => history.state?.piuDialog !== undefined && document.querySelector('dialog:modal') !== null;
@@ -41,7 +45,6 @@ export function start(live, server) {
 
   const wrote = () => write(live.dataset.address, live.dataset.writes.endsWith('typed'));
   const isFiltering = () => live.dataset.filtering !== undefined, leaveOnce = () => { if (isFiltering() && !isLeft) { leave(); isLeft = true; } };
-  live.addEventListener('mixeslooked', () => { if (!isLeft) { leave(); isLeft = true; } });
   new MutationObserver(seen => {
     leaveOnce();
     if (seen.some(each => each.attributeName === 'data-writes')) wrote(); else if (seen.some(each => each.attributeName === 'data-address')) correct();
@@ -51,9 +54,6 @@ export function start(live, server) {
   }).observe(live, { attributes: true, attributeFilter: ['data-writes', 'data-address', 'data-drawn', 'data-filtering'] });
   addEventListener('popstate', () => setTimeout(correct));
   leaveOnce(); if (live.dataset.writes) wrote();
-
-  live.addEventListener('pointerdown', e => { if (e.target.closest(`${BAR} .strip`)) window.pageDock?.hold(true); });
-  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => window.pageDock?.hold(false));
 
   PIU.onBack(() => { typed = 0; ask('Went', here()); return true; });
   live.addEventListener('click', e => {
