@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.SharedKernel.Enums;
@@ -12,6 +13,7 @@ namespace ScoreTracker.Web.Controllers;
 public sealed class MixController : Controller
 {
     private const string MixSettingKey = "Universal__CurrentMix";
+    private const string MixesLookedAt = "Mixes";
     private static readonly TimeSpan CookieLifetime = TimeSpan.FromDays(30);
 
     private readonly ICurrentUserAccessor _currentUser;
@@ -45,7 +47,7 @@ public sealed class MixController : Controller
             });
         }
 
-        return LocalRedirect(Url.OnThisSite(stay ? PageOfThePress() ?? redirectUrl : redirectUrl));
+        return LocalRedirect(Url.OnThisSite(stay ? WithoutTheMixesLookedAt(PageOfThePress() ?? redirectUrl) : redirectUrl));
     }
 
     private string? PageOfThePress()
@@ -55,5 +57,12 @@ public sealed class MixController : Controller
 
         var address = new Uri(page).PathAndQuery;
         return Url.IsLocalUrl(address) ? address : null;
+    }
+
+    private static string? WithoutTheMixesLookedAt(string? address)
+    {
+        if (address?.Split('?', 2) is not [var path, var query]) return address;
+        var keys = QueryHelpers.ParseQuery(query);
+        return keys.Remove(MixesLookedAt) ? QueryHelpers.AddQueryString(path, keys) : address;
     }
 }
