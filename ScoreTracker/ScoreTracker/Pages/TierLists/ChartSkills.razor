@@ -1840,7 +1840,7 @@ else
         var url = NavManager.GetUriWithQueryParameters(
             $"/TierLists/{_folder}/{_level}",
             new Dictionary<string, object?> { { "TierListType", _tierListType } });
-        await JSRuntime.InvokeVoidAsync(replace ? "history.replaceState" : "history.pushState", null, "", url);
+        await OpenPage.TellAsync(() => JSRuntime.InvokeVoidAsync(replace ? "history.replaceState" : "history.pushState", null, "", url));
     }
 
     private async Task ToggleTitles()

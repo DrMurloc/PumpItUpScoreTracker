@@ -65,8 +65,8 @@
 
         try
         {
-            _module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/patience.js");
-            await _module.InvokeVoidAsync("shuffleEachCycle", _pad);
+            _module = await OpenPage.AskAsync(() => JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/patience.js"));
+            await OpenPage.TellAsync(() => _module.InvokeVoidAsync("shuffleEachCycle", _pad));
         }
         catch (JSException)
         {
@@ -81,7 +81,7 @@
         {
             await _module.DisposeAsync();
         }
-        catch (JSDisconnectedException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
     }

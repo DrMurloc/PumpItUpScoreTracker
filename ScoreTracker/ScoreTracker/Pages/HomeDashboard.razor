@@ -365,7 +365,7 @@ else if (_loaded)
             {
                 await JS.InvokeVoidAsync("dashboardGrid.dispose");
             }
-            catch (JSDisconnectedException)
+            catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
             {
             }
 

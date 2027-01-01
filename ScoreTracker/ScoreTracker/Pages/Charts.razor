@@ -962,7 +962,7 @@ else
     private async Task PushUrl()
     {
         var url = NavManager.GetUriWithQueryParameters("/Charts", QueryParameters());
-        await Javascript.InvokeVoidAsync("history.pushState", null, "", url);
+        await OpenPage.TellAsync(() => Javascript.InvokeVoidAsync("history.pushState", null, "", url));
     }
 
     private Dictionary<string, object?> QueryParameters()

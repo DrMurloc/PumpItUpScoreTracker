@@ -18,6 +18,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Controllers.Api;
 using ScoreTracker.Web.Dtos.Api;
+using ScoreTracker.Web.Middleware;
 
 namespace ScoreTracker.Tests.Api;
 
@@ -496,6 +497,18 @@ public sealed class PhoenixScoresApiShapeTests
 
         var bad = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal("GameTag NOBODY couldn't be found for player1.", (string)bad.Value!);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-006")]
+    public async Task TheLogHearsThatATagWasNotFoundAndNobodysName()
+    {
+        var (controller, mediator) = BuildVerifiableController();
+        ImportAnswers(mediator, new OfficialImportResult(OfficialImportOutcome.GameTagNotFound));
+
+        WhyRefused.Say(controller.HttpContext, ((BadRequestObjectResult)await controller.ImportScores(ImportBody("NOBODY"))).Value as string);
+
+        Assert.Equal("That GameTag couldn't be found for that account.", WhyRefused.Of(controller.HttpContext, 400));
     }
 
     [Fact]

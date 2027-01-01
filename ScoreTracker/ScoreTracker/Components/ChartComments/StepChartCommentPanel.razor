@@ -715,9 +715,9 @@
         if (!Active || _bound) return;
         _bound = true;
         _self = DotNetObjectReference.Create(this);
-        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/step-chart.js");
+        _module = await OpenPage.AskAsync(() => JS.InvokeAsync<IJSObjectReference>("import", "./js/step-chart.js"));
         if (_module == null) return;
-        if (await _module.InvokeAsync<bool>("bindPanel", _root, _self)) await PushMarks();
+        if (await OpenPage.AskAsync(() => _module.InvokeAsync<bool>("bindPanel", _root, _self))) await PushMarks();
     }
 
     private async Task LoadMarks()
@@ -743,7 +743,7 @@
             excerpt = Excerpt(m),
             tally = Tally(m)
         }).ToArray();
-        await _module.InvokeVoidAsync("setMarks", _root, marks);
+        await OpenPage.TellAsync(() => _module.InvokeVoidAsync("setMarks", _root, marks));
     }
 
     [JSInvokable]
@@ -850,7 +850,7 @@
                 await _module.DisposeAsync();
             }
         }
-        catch (JSException)
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
         {
         }
 

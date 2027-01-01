@@ -185,7 +185,7 @@
         await Refresh(() => Breakdowns.Reselect(_model, UserIdParam, sessionId, _page, HistoryPageSize,
             Before, CancellationToken.None));
         var uri = NavManager.ToAbsoluteUri(NavManager.Uri).GetLeftPart(UriPartial.Path);
-        await JS.InvokeVoidAsync("history.replaceState", null, string.Empty, $"{uri}?session={sessionId}");
+        await OpenPage.TellAsync(() => JS.InvokeVoidAsync("history.replaceState", null, string.Empty, $"{uri}?session={sessionId}"));
     }
 
     private int PageCount => Math.Max(1, (int)Math.Ceiling(_model.TotalGroups / (double)HistoryPageSize));
