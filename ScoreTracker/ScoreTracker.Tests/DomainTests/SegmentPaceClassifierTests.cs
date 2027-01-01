@@ -30,6 +30,12 @@ public class SegmentPaceClassifierTests
             StepsType: stepsType, Meter: meter);
     }
 
+    private static Dictionary<Guid, EnrichedStepChart> Stamp(Dictionary<Guid, EnrichedStepChart> charts)
+    {
+        var paces = SegmentPaceClassifier.Paces(charts.ToDictionary(chart => chart.Key, chart => SegmentPaceClassifier.Bursts(chart.Value)));
+        return charts.ToDictionary(chart => chart.Key, chart => chart.Value with { Segments = chart.Value.Segments.Select((segment, at) => segment with { Pace = paces[chart.Key][at] }).ToArray() });
+    }
+
     [Fact]
     [Trait("Verifies", "STEPS-005")]
     public void StampsPaceByBurstRateAgainstTheFoldersOwnDistribution()
@@ -40,7 +46,7 @@ public class SegmentPaceClassifierTests
             [Guid.NewGuid()] = Chart(20, "pump-single", 16, 20, 25, 32, 40, 50)
         };
 
-        var stamped = SegmentPaceClassifier.Stamp(charts);
+        var stamped = Stamp(charts);
         var slowChart = stamped.Values.Single(c => c.Rows.Count < 400);
         var fastChart = stamped.Values.Single(c => c.Rows.Count >= 400);
 
@@ -66,7 +72,7 @@ public class SegmentPaceClassifierTests
             Array.Empty<SnapshotRange>(), new Dictionary<MixEnum, StepChartVerdict>(), 8, 0,
             StepsType: "pump-single", Meter: 21);
 
-        var stamped = SegmentPaceClassifier.Stamp(new Dictionary<Guid, EnrichedStepChart>
+        var stamped = Stamp(new Dictionary<Guid, EnrichedStepChart>
         {
             [Guid.NewGuid()] = marathon,
             [Guid.NewGuid()] = burstChart
@@ -90,7 +96,7 @@ public class SegmentPaceClassifierTests
             [fastFolder] = Chart(24, "pump-single", 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 15)
         };
 
-        var stamped = SegmentPaceClassifier.Stamp(charts);
+        var stamped = Stamp(charts);
 
         Assert.Equal(SegmentPaceClassifier.VeryFast, stamped[slowFolder].Segments[^1].Pace);
         Assert.Equal(SegmentPaceClassifier.VerySlow, stamped[fastFolder].Segments[0].Pace);
@@ -105,7 +111,7 @@ public class SegmentPaceClassifierTests
             [Guid.NewGuid()] = Chart(26, "pump-double", 3, 9, 12)
         };
 
-        var stamped = SegmentPaceClassifier.Stamp(charts);
+        var stamped = Stamp(charts);
 
         Assert.All(stamped.Values.Single().Segments, s => Assert.Null(s.Pace));
     }
@@ -119,7 +125,7 @@ public class SegmentPaceClassifierTests
             [Guid.NewGuid()] = Chart(null, null, 5, 6, 7)
         };
 
-        var stamped = SegmentPaceClassifier.Stamp(charts);
+        var stamped = Stamp(charts);
 
         Assert.All(stamped.Values.Single().Segments, s => Assert.Null(s.Pace));
     }

@@ -92,7 +92,12 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
         try
         {
             using var turn = await _desk.TakeTurn(cancellationToken);
-            if (await _stepReleases.NextOf([release], cancellationToken) != null && await _releases.TryBegin(release.PublishedAt, release.Number, _clock.Now, cancellationToken)) await Load(release, context);
+            if (await _stepReleases.NextOf([release], cancellationToken) != null)
+            {
+                if (await _releases.TryBegin(release.PublishedAt, release.Number, _clock.Now, cancellationToken)) await Load(release, context);
+                else _logger.LogWarning("Release {Number} was begun a moment ago by another copy of the site, so this one leaves it alone", release.Number);
+            }
+
             _desk.IsLoaded();
         }
         catch (Exception e)
@@ -154,7 +159,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
             if (steps.Taps.Count > 0 || steps.Holds.Count > 0) SnapshotFile.Readable($"The step chart of {listing.ExternalKey}", () => stepCharts.Read(chartId, steps));
         }
 
-        stepCharts.Encode();
+        stepCharts.AddPaces();
         return new SnapshotInMemory(keys, newAliases, catalogCharts, metrics, stepCharts);
     }
 

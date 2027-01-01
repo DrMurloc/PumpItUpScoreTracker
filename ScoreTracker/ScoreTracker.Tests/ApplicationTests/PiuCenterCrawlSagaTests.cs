@@ -166,6 +166,17 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
+    public async Task OfTwoSpellingsThatAreBothNewOnlyOneIsKept()
+    {
+        SetupDefaults([new ChartBuilder().Build()], [Listing("Fallen_Angel_-_DM_Ashura_S19_ARCADE", level: 19), Listing("Fallen_Angel_-_DM_Ashura_s19_ARCADE", level: 19)], []);
+
+        await Consume();
+
+        _aliases.Verify(a => a.SaveAliases(PiuCenterMetrics.Source, It.Is<IEnumerable<ExternalChartAlias>>(list => list.Count() == 1), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "PIUC-008")]
     public async Task AParkedAliasIsRetriedAgainstTheCatalogOnEveryRun()
     {

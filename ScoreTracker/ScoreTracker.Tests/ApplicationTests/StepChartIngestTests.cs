@@ -51,7 +51,7 @@ public sealed class StepChartIngestTests
     {
         var stepCharts = new StepChartsOfASnapshot(zip, Catalog);
         foreach (var each in steps) stepCharts.Read(ChartId, each);
-        stepCharts.Encode();
+        stepCharts.AddPaces();
         await new StepChartIngest(_steps.Object, _store.Object, FakeDateTime.At(Now).Object, NullLogger<StepChartIngest>.Instance).Bank(stepCharts, "82626", CancellationToken.None);
     }
 
@@ -121,6 +121,22 @@ public sealed class StepChartIngestTests
         Assert.Equal((int)StepChartVisibility.Full, payload.Verdicts["Phoenix2"].V);
         Assert.Equal("16 - PHOENIX/A - Song/Song.ssc", payload.Ssc);
         Assert.Equal(1, Assert.Single(payload.Ranges).E - Assert.Single(payload.Ranges).S);
+    }
+
+    [Fact]
+    [Trait("Verifies", "STEPS-005")]
+    public async Task ASectionsPaceIsKeptWithItAndTheArrowsStayAsTheyWere()
+    {
+        var captured = CaptureBanked();
+        using var zip = Zip();
+        var arrows = Enumerable.Range(0, 14).SelectMany(section => Enumerable.Range(0, 8).Select(at => new StepArrow(at % 5, section * 10 + at / (decimal)(section + 2), "l"))).ToArray();
+
+        await Bank(zip, Steps() with { Taps = arrows, Segments = Enumerable.Range(0, 14).Select(section => new PiuCenterSegmentSpan(section * 10, section * 10 + 9, 4.0m)).ToArray() });
+
+        var payload = StepChartPayloadCodec.Decode(captured[ChartId].Payload)!;
+        Assert.Equal(("vs", "vf"), (payload.Segments[0].P, payload.Segments[^1].P));
+        Assert.Null(payload.Segments[7].P);
+        Assert.Equal(arrows.Select(arrow => arrow.Time), payload.Rows.Select(row => row.T));
     }
 
     [Fact]

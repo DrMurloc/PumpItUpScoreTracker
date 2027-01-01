@@ -168,7 +168,7 @@ public sealed class StepChartsTests : AdminTestBase
         GivenRun(Run("load-step-chart-release", Now.AddHours(-1).AddMinutes(jobBeganAfter), seconds: 2));
         var page = Open();
 
-        Assert.Equal(isSaid, Words(Panel(page)).Contains("A restart cut it off, and GitHub goes on without the site. Nothing to do. What GitHub makes loads by itself, at 20 minutes past the hour."));
+        Assert.Equal(isSaid, Words(Panel(page)).Contains("A restart cut the last press off. Nothing to do: GitHub goes on without the site, and what it makes loads by itself, at 20 minutes past the hour."));
         Assert.Equal(isSaid, page.FindAll(".ad-news").Count > 0);
         Assert.Equal(isSaid, News.AtAGlance().InOneLine?.Contains("Work out step charts") == true);
     }

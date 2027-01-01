@@ -23,11 +23,11 @@
             {
                 <div class="wide">
                     <TickSteps Label="@WorkOut.Name" Steps="work.InSteps()" />
-                    @if (work.OnGitHub != null)
-                    {
-                        <p class="ad-said"><TextLink Href="@work.OnGitHub.ToString()" NewTab="true">Its page on GitHub</TextLink></p>
-                    }
                 </div>
+                @if (work.OnGitHub != null)
+                {
+                    <div class="wide"><Button Size="LibrarySize.Small" Icon="IconName.NewTab" Href="@work.OnGitHub.ToString()" target="_blank" rel="noopener">Its page on GitHub</Button></div>
+                }
             }
             else if (steps.Look is { } look)
             {
@@ -42,7 +42,7 @@
                 var (button, run) = broken;
                 if (run.Outcome == RunOutcome.CutShort && button == WorkOut)
                 {
-                    <p class="wide">@Reasons(run).Words. @Reasons(run).WhatToDo</p>
+                    <p class="wide">A restart cut the last press off. @Reasons(run).WhatToDo</p>
                 }
                 else
                 {

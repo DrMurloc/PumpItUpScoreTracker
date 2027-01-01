@@ -242,11 +242,11 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
 
         var began = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => releases.TryBegin(NewYear, 122526, NewYear, CancellationToken.None)));
         Assert.Single(began, each => each);
-        Assert.False(await releases.TryBegin(NewYear, 122526, NewYear.AddMinutes(29), CancellationToken.None));
-        Assert.True(await releases.TryBegin(NewYear, 122526, NewYear.AddMinutes(61), CancellationToken.None));
+        Assert.False(await releases.TryBegin(NewYear, 122526, NewYear.AddMinutes(9), CancellationToken.None));
+        Assert.True(await releases.TryBegin(NewYear, 122526, NewYear.AddMinutes(11), CancellationToken.None));
 
         await releases.LetGo(NewYear, CancellationToken.None);
-        Assert.True(await releases.TryBegin(NewYear, 122526, NewYear.AddMinutes(62), CancellationToken.None));
+        Assert.True(await releases.TryBegin(NewYear, 122526, NewYear.AddMinutes(12), CancellationToken.None));
 
         await releases.Refuse(NewYear, new string('x', 3000), CancellationToken.None);
         Assert.False(await releases.TryBegin(NewYear, 122526, NewYear.AddDays(9), CancellationToken.None));

@@ -10,7 +10,7 @@ internal sealed class EFStepChartReleaseRepository(IDbContextFactory<ChartAttemp
     private const int LongestReason = 1000;
     private const char BetweenCharts = '\n';
 
-    private static readonly TimeSpan LongestLoad = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan LongestLoad = TimeSpan.FromMinutes(10);
 
     public async Task<IReadOnlyList<MetRelease>> GetAll(CancellationToken cancellationToken)
     {

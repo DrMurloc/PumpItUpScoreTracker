@@ -13,7 +13,8 @@ internal sealed class StepChartsOfASnapshot
 
     private readonly ChartCatalog _catalog;
     private readonly Dictionary<string, ZipArchiveEntry> _files;
-    private readonly Dictionary<Guid, EnrichedStepChart> _charts = new();
+    private readonly Dictionary<Guid, byte[]> _encoded = new();
+    private readonly Dictionary<Guid, BurstsOfAChart> _bursts = new();
     private (string? Path, StepFileDocument? Document) _open;
 
     public StepChartsOfASnapshot(ZipArchive archive, ChartCatalog catalog)
@@ -25,7 +26,7 @@ internal sealed class StepChartsOfASnapshot
 
     public IReadOnlyCollection<ZipArchiveEntry> Files => _files.Values;
 
-    public IReadOnlyDictionary<Guid, byte[]> Encoded { get; private set; } = new Dictionary<Guid, byte[]>();
+    public IReadOnlyDictionary<Guid, byte[]> Encoded => _encoded;
 
     public int WithSsc { get; private set; }
 
@@ -39,13 +40,12 @@ internal sealed class StepChartsOfASnapshot
 
         var enriched = StepChartEnricher.Enrich(ToSnapshot(steps, relative), ssc, NoteCountsOf(chartId));
         if (enriched.BeatsAligned) Aligned++;
-        _charts[chartId] = enriched;
+        (_encoded[chartId], _bursts[chartId]) = (StepChartPayloadCodec.Encode(enriched), SegmentPaceClassifier.Bursts(enriched));
     }
 
-    public void Encode()
+    public void AddPaces()
     {
-        Encoded = SegmentPaceClassifier.Stamp(_charts).ToDictionary(chart => chart.Key, chart => StepChartPayloadCodec.Encode(chart.Value));
-        _charts.Clear();
+        foreach (var (chartId, paces) in SegmentPaceClassifier.Paces(_bursts).Where(chart => chart.Value.Any(pace => pace != null))) _encoded[chartId] = StepChartPayloadCodec.WithPaces(_encoded[chartId], paces);
     }
 
     internal static string? RelativeSscPath(string? sscFile)
