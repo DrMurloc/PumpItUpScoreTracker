@@ -50,8 +50,7 @@ public sealed class BracketTests(StorybookFixture storybook) : SiteTest(storyboo
         await Expect(Marking).ToBeVisibleAsync();
         await ExpectAddressAsync($"{Third}{MarksIt}");
 
-        await Page.ReloadAsync();
-        await Expect(Box("redraws")).ToHaveCountAsync(1);
+        await ReloadAsync();
         await Button("All the matches").ClickAsync();
         await Expect(Large).ToBeVisibleAsync();
         await ExpectAddressAsync(Third);

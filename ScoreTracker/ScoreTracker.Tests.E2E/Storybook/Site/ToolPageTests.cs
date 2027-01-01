@@ -33,8 +33,7 @@ public sealed class ToolPageTests(StorybookFixture storybook) : SiteTest(storybo
 
     private async Task OpenAsync(string address)
     {
-        await Page.GotoAsync($"/Lab/{address}");
-        await Expect(Box("redraws")).ToHaveCountAsync(1);
+        await VisitAsync(address);
         await MarkThePictureAsync();
     }
 
@@ -66,9 +65,8 @@ public sealed class ToolPageTests(StorybookFixture storybook) : SiteTest(storybo
         await Expect(Heading).ToHaveTextAsync("What ran shows");
         await IsTheSamePicture();
 
-        await Page.ReloadAsync();
+        await ReloadAsync();
         await Expect(Heading).ToHaveTextAsync("What ran shows");
-        await Expect(Box("redraws")).ToHaveCountAsync(1);
         await GoToAsync("Keys");
         await Button("Verify it").ClickAsync();
         await Expect(Button("Verify")).ToBeFocusedAsync();
@@ -210,10 +208,9 @@ public sealed class ToolPageTests(StorybookFixture storybook) : SiteTest(storybo
         await IsTheSamePicture();
 
         Assert.Empty(asked);
-        await Page.ReloadAsync();
+        await ReloadAsync();
         Assert.Equal([DialogType.BeforeUnload], asked);
         await Expect(Key).ToHaveTextAsync("none");
-        await Expect(Box("redraws")).ToHaveCountAsync(1);
         await Button("Create key").ClickAsync();
         await Expect(Key).ToContainTextAsync("key ");
         await Page.WaitForFunctionAsync("() => !dispatchEvent(new Event('beforeunload', { cancelable: true }))");

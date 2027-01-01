@@ -161,7 +161,7 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
         Assert.Equal("s20 s21 s22 coop2 coop4 coop5", await LitAsync());
         await Expect(Heard).ToHaveTextAsync(new Regex(@"S20 S21 S22 (CoOp\d ?){3}$", RegexOptions.IgnoreCase));
 
-        await Page.ReloadAsync();
+        await ReloadAsync();
         await Page.WaitForFunctionAsync(IsLaid);
         await StandsAsync();
         await using var hand = await Hand.OfAsync(Page, engine, phone: false);

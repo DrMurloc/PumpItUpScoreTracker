@@ -115,6 +115,7 @@ public sealed class CommunityMapTests(StorybookFixture storybook) : SiteTest(sto
         await Page.Locator("[data-cm-rank]:visible").ClickAsync();
         await IsAt("Rows?Europe");
         await Page.GoBackAsync();
+        await UntilItStandsAsync();
         await Page.WaitForFunctionAsync(IsStill);
         await Expect(Level).ToHaveAttributeAsync("data-level", "Europe");
         await Expect(Covers).ToHaveTextAsync("Europe, last 7 days");
