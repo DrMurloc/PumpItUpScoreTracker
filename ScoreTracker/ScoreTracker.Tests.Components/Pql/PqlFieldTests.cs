@@ -27,7 +27,7 @@ public sealed class PqlFieldTests : PqlTestBase
 
         var asked = Asked[^1];
         Assert.Equal((MixEnum.Rise, (Guid?)PlayerOne, "level = S20 ", (int?)12),
-            (asked.Mix, asked.UserId, asked.Text, asked.Caret));
+            (asked.Mixes.Single(), asked.UserId, asked.Text, asked.Caret));
         Assert.Equal(("level = S20", new PqlHelpPlace(6, 7), PqlWish.List, true, true),
             (asked.Before!, asked.Pressed!, asked.Asked, asked.IsFinger, asked.CameByLink));
         Assert.Equal("Length", asked.Fields.Single(word => word.Field == "duration").Name);
@@ -81,8 +81,8 @@ public sealed class PqlFieldTests : PqlTestBase
 
         field.SetParametersAndRender(asks => asks.Add(f => f.Mix, MixEnum.Rise));
 
-        Assert.Contains(Asked, asked => asked is { Mix: MixEnum.Rise, Text: "level = S20" });
-        Assert.DoesNotContain(Asked, asked => asked.Mix != MixEnum.Rise);
+        Assert.Contains(Asked, asked => asked.Mixes.Single() == MixEnum.Rise && asked.Text == "level = S20");
+        Assert.DoesNotContain(Asked, asked => asked.Mixes.Single() != MixEnum.Rise);
     }
 
     private static async Task<IRenderedComponent<HowToFilter>> OpenTheGuideAsync(IRenderedComponent<PqlField> field)
@@ -118,13 +118,18 @@ public sealed class PqlFieldTests : PqlTestBase
 
     [Fact]
     [Trait("Verifies", "PQL-025")]
-    public async Task WithTheToggleTheGuideShowsWhereAChartFirstCameOut()
+    public async Task WithTheToggleTheGuideShowsWhatCanBeAskedAboutAChartsLife()
     {
         Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
 
         var guide = await OpenTheGuideAsync(Field());
 
-        Assert.Equal(18, guide.FindAll(".pql-try").Count);
+        Assert.Equal(26, guide.FindAll(".pql-try").Count);
+        Assert.Contains("Passed: here, or anywhere?", guide.FindAll(".pql-odd > b").Select(title => title.TextContent));
+        var signedOut = (await OpenTheGuideAsync(Field(isSignedIn: false))).FindAll(".pql-try")
+            .Select(one => one.QuerySelector("code")!.TextContent).ToArray();
+        Assert.Contains("onMix = 'XX' and onMix <> 'Phoenix 2'", signedOut);
+        Assert.DoesNotContain(signedOut, filter => filter.Contains("passed", StringComparison.Ordinal));
         Assert.Contains(guide.FindAll(".pql-try"), one => one.QuerySelector("code")!.TextContent == "debutMix = 'NX2'" &&
                                                           one.QuerySelector(".says")!.TextContent == "Where a chart first came out.");
     }

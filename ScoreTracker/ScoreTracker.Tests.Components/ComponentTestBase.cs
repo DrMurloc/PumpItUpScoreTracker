@@ -24,7 +24,7 @@ public abstract class ComponentTestBase : TestContext
     private static readonly IReadOnlyDictionary<string, string> OneWordForTwo = new Dictionary<string, string>
     {
         ["Delivered, over a column of numbers"] = "Delivered", ["None yet, beside “Key”"] = "None yet", ["None yet, beside “Invite links”"] = "None yet", ["only on {0} (small)"] = "only on {0}",
-        ["Song artist (capital)"] = "Song artist"
+        ["Song artist (capital)"] = "Song artist", ["any mix (small)"] = "any mix"
     };
 
     protected Mock<ICurrentUserAccessor> CurrentUser { get; } = new();
