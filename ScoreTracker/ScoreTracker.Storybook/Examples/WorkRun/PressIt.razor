@@ -1,0 +1,27 @@
+<div class="piu-stack" data-gap="12">
+    <div><Button OnClick="Press" Busy="@(_state == WorkState.Running)">Print the day’s tickets</Button></div>
+    @if (_state is { } state)
+    {
+        <WorkRun State="state" Started="_started" Usually="5 s" Took="_took" OnHide="() => _state = null">
+            <When><Time At="_started + _took" As="TimeStyle.Clock" /></When>
+            <ChildContent><p>@(state switch { WorkState.Running => "You can leave. The front page says what became of it.", WorkState.Finished => "212 tickets are at the desk.", _ => "The printer didn’t answer for three seconds. Press it again: it goes on where it stopped." })</p></ChildContent>
+        </WorkRun>
+    }
+</div>
+
+@code {
+    private int _presses;
+    private WorkState? _state;
+    private DateTimeOffset _started;
+    private TimeSpan _took;
+
+    private async Task Press()
+    {
+        (_state, _started) = (WorkState.Running, DateTimeOffset.UtcNow);
+        StateHasChanged();
+        var crashes = ++_presses % 2 == 1;
+        _took = TimeSpan.FromSeconds(crashes ? 3 : 5);
+        await Task.Delay(_took);
+        _state = crashes ? WorkState.Crashed : WorkState.Finished;
+    }
+}

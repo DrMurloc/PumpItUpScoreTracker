@@ -114,6 +114,7 @@ public enum IconName
     Bot,
     Review,
     Admin,
+    Server,
     Translate,
     Merge,
     Sent,

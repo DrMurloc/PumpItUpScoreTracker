@@ -1,0 +1,88 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using System.Text.Json
+@attribute [Says("The browser picks the hour and writes its line, without the server. New figures leave the hour that’s picked as it is. For the keyboard and a screen reader all of it is one slider.")]
+@attribute [AnswersKey("Left, Right", "An hour back, an hour on.")]
+@attribute [AnswersKey("Home, End", "The first hour, the last one.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-hourtracks" data-from="@From.ToUnixTimeMilliseconds()" data-says="@Says">
+    <div class="in" data-dense="@((Hours.Count > Spaced).When())">
+        <div class="tracks" aria-hidden="true">
+            @foreach (var graph in Graphs)
+            {
+                <div class="track" data-kind="bars"><span class="name">@graph.Name</span><span class="plot">@foreach (var bar in graph.Bars) {<i data-tone="@bar?.Tone.Word()" data-unknown="@((bar == null).When())" style="@bar?.HeightIn(TopOf(graph))">@if (bar?.Figure != null) {<em>@bar.Figure</em>}</i>}</span></div>
+            }
+            @foreach (var marks in Marks)
+            {
+                <div class="track" data-kind="marks" data-tone="@marks.Tone.Word()"><span class="name">@marks.Name</span><span class="plot">@foreach (var (at, words, side) in Placed(marks.Items)) {<i style="@Left(at)">@IconArt.Draw(marks.Icon)@if (side != null) {<em data-side="@side">@words</em>}</i>}</span></div>
+            }
+            <div class="track" data-kind="axis"><span class="plot">@foreach (var (tick, at) in Ticks) {<small style="@Left(at)" data-end="@((at > AtTheEnd).When())">@tick</small>}</span></div>
+        </div>
+        <input type="range" min="0" max="@Last" step="1" value="@Last" aria-label="@Label" aria-valuetext="@Resting" />
+    </div>
+    <p class="read"><span>@Resting</span></p>
+</div>
+
+@code {
+    private const int Spaced = 48;
+    private const double AtTheEnd = .92;
+    private const double WordsTake = 1 / 8d;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What the graphs show, read aloud: “How the site is doing, by the hour”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("When the first hour begins.")]
+    public DateTimeOffset From { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every hour in words, the oldest first: 24 of them, or two weeks. What an hour held stands in the line under the graphs once it’s picked.")]
+    public IReadOnlyList<TrackHour> Hours { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The graphs, from the top.")]
+    public IReadOnlyList<HourGraph> Graphs { get; set; } = [];
+
+    [Parameter]
+    [Says("Rows of marks under them, on the same hours.")]
+    public IReadOnlyList<HourMarks> Marks { get; set; } = [];
+
+    [Parameter]
+    [Says("What the line says before an hour is picked. Without it, that one can be.")]
+    public string? Hint { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private int Last => Math.Max(0, Hours.Count - 1);
+
+    private string Resting => Hint ?? L["Press an hour to read it."];
+
+    private string Says => JsonSerializer.Serialize(Hours.Select(hour => hour.Held.Prepend(hour.Name)));
+
+    private IEnumerable<(string Tick, double At)> Ticks => Hours.Select((hour, at) => (hour.Tick, At: (double)at / Hours.Count)).Where(each => each.Tick != null)!;
+
+    private static double TopOf(HourGraph graph) => graph.Top ?? graph.Bars.Max(bar => bar?.Amount) ?? 0;
+
+    private static string Left(double at) => string.Create(CultureInfo.InvariantCulture, $"--at:{at:0.####}");
+
+    private IEnumerable<(double At, string? Words, string? Side)> Placed(IReadOnlyList<HourMark> items)
+    {
+        var marks = items.Select(item => (At: (item.At - From).TotalHours / Hours.Count, item.Words)).Where(mark => mark.At is >= 0 and < 1).OrderBy(mark => mark.At).ToArray();
+        var taken = 0d;
+        for (var i = 0; i < marks.Length; i++)
+        {
+            var (at, words) = marks[i];
+            var next = i + 1 < marks.Length ? marks[i + 1].At : 1;
+            var side = words == null ? null : next - at >= WordsTake ? "right" : at - taken >= WordsTake ? "left" : null;
+            taken = side == "right" ? at + WordsTake : at;
+            yield return (at, words, side);
+        }
+    }
+}

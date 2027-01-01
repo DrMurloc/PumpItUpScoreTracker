@@ -4736,6 +4736,15 @@
   <data name="CP" xml:space="preserve">
     <value>CP</value>
   </data>
+  <data name="Crashed" xml:space="preserve">
+    <value>Rorpglarg</value>
+  </data>
+  <data name="Crashed on {0} of the last 30 days" xml:space="preserve">
+    <value>Rorpglarg ap {0} mrgl mrp blgrlmrgl 30 grrglmrgl</value>
+  </data>
+  <data name="Crashed {0}, after {1}" xml:space="preserve">
+    <value>Rorpglarg {0}, glmrp {1}</value>
+  </data>
   <data name="Create" xml:space="preserve">
 	  <value>Mrpmurp</value>
   </data>
@@ -6375,6 +6384,9 @@
   <data name="Finished well above where they started." xml:space="preserve">
     <value>Morgrorp grourg grogro blarggrorp maglgro mrgloru.</value>
   </data>
+  <data name="Finished {0}, after {1}" xml:space="preserve">
+    <value>Morgrorp {0}, glmrp {1}</value>
+  </data>
   <data name="Finishers" xml:space="preserve">
     <value>Grolmurgl</value>
   </data>
@@ -7091,6 +7103,9 @@
   </data>
   <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
     <value>Gurg brolg — gl orgluma bo blubrglgro argrog larg.</value>
+  </data>
+  <data name="Hangs on" xml:space="preserve">
+    <value>Gurg ap</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>Mrglmrgl</value>
@@ -11056,6 +11071,9 @@
   <data name="Not Tagged" xml:space="preserve">
     <value>Murm Grrglurg</value>
   </data>
+  <data name="Not touched" xml:space="preserve">
+    <value>Murm glurmrp</value>
+  </data>
   <data name="Not verified" xml:space="preserve">
     <value>Murm murplurgmagl</value>
   </data>
@@ -11668,6 +11686,9 @@
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>Ap {0} murggrorp morgplgl: {1} plurgl mrp glurmo Lurgplgl ro Blubblgrl ro murgglorg Murpblarg.</value>
+  </data>
+  <data name="On {0} of the last 14 days" xml:space="preserve">
+    <value>Ap {0} mrgl mrp blgrlmrgl 14 grrglmrgl</value>
   </data>
   <data name="On {0} old charts: old you {1}, new you {2}." xml:space="preserve">
     <value>Ap {0} rgl murgl: rgl blub {1}, grgl blub {2}.</value>
@@ -13405,6 +13426,9 @@
   <data name="Press a word" xml:space="preserve">
     <value>Urgglorg a mrglomp</value>
   </data>
+  <data name="Press an hour to read it." xml:space="preserve">
+    <value>Urgglorg blgrl grogl grgl blurgl gl.</value>
+  </data>
   <data name="Press as many as you like" xml:space="preserve">
     <value>Urgglorg lurg mrgl lurg blub plglro</value>
   </data>
@@ -14834,6 +14858,9 @@
   </data>
   <data name="running now" xml:space="preserve">
     <value>grogrol bam</value>
+  </data>
+  <data name="Running, {0}" xml:space="preserve">
+    <value>Grorpgrglmrgl, {0}</value>
   </data>
   <data name="Runs" xml:space="preserve">
     <value>Morgplgl</value>
@@ -19704,6 +19731,9 @@
   <data name="Uses the whole stage." xml:space="preserve">
     <value>Lurgmorp mrp grorpro mrpmurg.</value>
   </data>
+  <data name="usually {0}" xml:space="preserve">
+    <value>glurmo {0}</value>
+  </data>
   <data name="Utility" xml:space="preserve">
     <value>Glubmorg</value>
   </data>
@@ -20439,6 +20469,9 @@
   </data>
   <data name="When it isn't a Perfect, it's a Great." xml:space="preserve">
     <value>Mrpgrrgl gl blgrlro a Lurggrrglargl, argl a Mrpargl.</value>
+  </data>
+  <data name="When it stops" xml:space="preserve">
+    <value>Mrpgrrgl gl roglorg</value>
   </data>
   <data name="When one of this tool’s players imports, PIU Scores can call its server. Nothing goes out until that server is verified." xml:space="preserve">
     <value>Mrpgrrgl argl mrgl grglmrp rorgl morp glorggl, PIU Mgrlgmrg grorp romrgl argl blubmurg. Blarggllurg mrprgl argl murlo blubgrrgl blubmurg urg murplurgmagl.</value>
@@ -24389,6 +24422,9 @@
   </data>
   <data name="{0} runs {1} now" xml:space="preserve">
     <value>{0} morgplgl {1} magl</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0} murmarglmurp</value>
   </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0} mrogl grglmrp argl argl.</value>

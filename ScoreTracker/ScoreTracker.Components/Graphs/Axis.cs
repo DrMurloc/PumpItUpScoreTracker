@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Extensions.Localization;
 
 namespace ScoreTracker.Components;
@@ -8,9 +7,6 @@ public sealed record Axis(
     [property: Says("Its first number, unless one is lower. Without it, bars begin at zero, and a line at the round number under its lowest.")] double? From = null,
     [property: Says("Its last number, unless one is higher. An X axis has a step for each whole number between the two.")] double? To = null)
 {
-    private const string LongMonth = "MMMM";
-    private const string Month = "MMM";
-    private const string InEnglish = "d MMM";
     private const double Close = 1e-6;
     private const double Middle = .5;
 
@@ -66,10 +62,5 @@ public sealed record Axis(
 
     private double DaysSince(int step) => Days[step].DayNumber - Days[0].DayNumber;
 
-    private string DayOf(DateOnly day)
-    {
-        if (Days[^1] >= Days[0].AddYears(1)) return Components.Days.InWords(day);
-        var reader = CultureInfo.CurrentUICulture;
-        return reader.TwoLetterISOLanguageName == "en" ? day.ToString(InEnglish, CultureInfo.InvariantCulture) : day.ToString(reader.DateTimeFormat.MonthDayPattern.Replace(LongMonth, Month), reader);
-    }
+    private string DayOf(DateOnly day) => Days[^1] >= Days[0].AddYears(1) ? Components.Days.InWords(day) : Components.Days.Short(day);
 }

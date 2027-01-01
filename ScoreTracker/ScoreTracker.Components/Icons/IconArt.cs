@@ -119,6 +119,7 @@ internal static class IconArt
             [IconName.Bot] = ("smart-toy", "smart-toy"),
             [IconName.Review] = ("fact-check", "fact-check"),
             [IconName.Admin] = ("admin-panel-settings", "admin-panel-settings"),
+            [IconName.Server] = ("storage", "storage"),
             [IconName.Translate] = ("translate", "translate"),
             [IconName.Merge] = ("merge-type", "merge-type"),
             [IconName.Sent] = ("output", "output"),

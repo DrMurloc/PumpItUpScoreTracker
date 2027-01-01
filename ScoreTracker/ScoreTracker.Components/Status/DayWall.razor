@@ -1,0 +1,64 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@attribute [Says("A box for a day it ran, a stroke across it for a day it broke, a thin line for a day it didn’t run, and nothing at all for a day nobody knows about. It always fits the width it’s given.")]
+@attribute [AnswersKey("Tab", "To the next row.")]
+@attribute [AnswersKey("Enter", "Opens it.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-daywall" aria-label="@Label">
+    <div class="in">
+        <div class="row axis" aria-hidden="true"><span class="days">@foreach (var at in Named) {<small style="--at:@at">@Days.Short(Today.AddDays(at - Last))</small>}</span></div>
+        @foreach (var amounts in Amounts)
+        {
+            <div class="row amounts"><span class="name">@amounts.Name</span><span class="days" aria-hidden="true">@foreach (var day in LastThirty(amounts.Days)) {<i data-tone="@day?.Tone.Word()" data-is="@(day == null ? "unknown" : day.Amount > 0 ? null : "none")" style="@day?.HeightIn(TopOf(amounts))"></i>}</span><span class="last">@amounts.Now</span></div>
+        }
+        @foreach (var group in Groups)
+        {
+            <ul aria-label="@group.Name">
+                @foreach (var row in group.Rows)
+                {
+                    <li><a class="row" href="@row.Href"><span class="name">@row.Name</span>@if (Broken(row) is > 0 and var many) {<span class="piu-hide">@L["Crashed on {0} of the last 30 days", many]</span>}<span class="days" aria-hidden="true">@foreach (var day in LastThirty(row.Days)) {<i data-is="@day.Name()"></i>}</span><span class="last" data-broke="@row.LastBroke.When()">@SignOf(row)@row.Last</span></a></li>
+                }
+            </ul>
+        }
+    </div>
+    <p class="key"><span><i data-is="ran"></i>@L["Finished"]</span><span><i data-is="broke"></i>@L["Crashed"]</span></p>
+</section>
+
+@code {
+    private const int HowMany = 30;
+    private const int Last = HowMany - 1;
+    private const int AWeek = 7;
+
+    private static readonly int[] Named = Enumerable.Range(0, HowMany).Where(at => (Last - at) % AWeek == 0).ToArray();
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What’s on it, read aloud: “Every job, a month”.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The day at the right end. Every seventh one before it has its date over it.")]
+    public DateOnly Today { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The rows, in groups.")]
+    public IReadOnlyList<WallGroup> Groups { get; set; } = [];
+
+    [Parameter]
+    [Says("Rows of amounts over them, on the same days: what may have broken the others.")]
+    public IReadOnlyList<WallAmounts> Amounts { get; set; } = [];
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private static IEnumerable<T?> LastThirty<T>(IReadOnlyList<T?> days) => Enumerable.Repeat(default(T), Math.Max(0, HowMany - days.Count)).Concat(days.TakeLast(HowMany));
+
+    private static int Broken(WallRow row) => LastThirty(row.Days).Count(day => day == WallDay.Broke);
+
+    private static double TopOf(WallAmounts amounts) => amounts.Top ?? amounts.Days.Max(day => day?.Amount) ?? 0;
+
+    private RenderFragment SignOf(WallRow row) => row.Last == null ? @<text>@IconArt.Draw(IconName.NotYet)</text> : ConditionSign.Draw(row.LastBroke ? Condition.Broken : Condition.Fine, row.LastBroke ? L["Crashed"] : L["Finished"]);
+}

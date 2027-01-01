@@ -1,0 +1,35 @@
+<style>
+.pg-wide{width:100%}
+</style>
+
+<Example Of="typeof(Examples.WorkRun.PressIt)" Title="Press it. The first time the printer doesn’t answer, the second time it does." Live="true" />
+
+<Section Title="When it crashed">
+    <p>Say why, what it means, and what to do now. The raw error is for whoever can read it, and stands under the words.</p>
+    <Example Of="typeof(Examples.WorkRun.ItCrashed)" />
+</Section>
+
+<Section Title="In a list">
+    <p>On a page that says what became of everything, each is one row of a <code>ul.piu-list</code>, beside any other <code>ListRow</code>. It needs its <code>Title</code> there. A row of your own gets the same edge with <code>data-condition="needs-a-look"</code>, or another <code>Condition</code>.</p>
+    <Example Of="typeof(Examples.WorkRun.InAList)" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="250">
+        <State Label="Running" Note="the browser counts"><div class="pg-wide"><WorkRun Started="DateTimeOffset.UtcNow.AddSeconds(-29)" Usually="10 to 25 min" /></div></State>
+        <State Label="For over an hour"><div class="pg-wide"><WorkRun Started="DateTimeOffset.UtcNow.AddMinutes(-83)" /></div></State>
+        <State Label="Finished"><div class="pg-wide"><WorkRun State="WorkState.Finished" Took="TimeSpan.FromMinutes(13)"><When>7:46 AM</When></WorkRun></div></State>
+        <State Label="Crashed"><div class="pg-wide"><WorkRun State="WorkState.Crashed" Took="TimeSpan.FromSeconds(30)"><When>9:57 AM</When></WorkRun></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say what it usually takes" Note="Nine minutes in, nobody worries."><div class="pg-wide"><WorkRun Started="DateTimeOffset.UtcNow.AddMinutes(-9)" Usually="10 to 25 min" /></div></Do>
+        <Dont Title="Not that it’s finished when it was only handed over" Note="Nobody knows how it ended."><div class="pg-wide"><WorkRun State="WorkState.Finished" Took="TimeSpan.Zero"><When>9:57 AM</When></WorkRun></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:20rem"><WorkRun Started="DateTimeOffset.UtcNow.AddSeconds(-29)" Usually="10 to 25 min"><p>You can leave.</p></WorkRun></div>;
+}
