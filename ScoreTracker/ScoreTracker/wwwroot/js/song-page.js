@@ -1,23 +1,23 @@
-const YOURS = '[data-sp-yours]', A_CHART = '[data-chart] > a.hit, a[data-chart]', A_WAY = '[data-sp-stays] a', A_PART = '.ap-part', A_FOLDER = '[data-sp-folders] a[href^="#"]', COMPARES = '[data-mp-compares] select';
-let asked = 0, shown = location.href, folder = null;
+const YOURS = '[data-sp-yours]', A_CHART = '[data-chart] > a.hit, a[data-chart]', A_WAY = '[data-sp-stays] a', A_PART = '.ap-part', A_FOLDER = '[data-sp-folders] a[href^="#"]', OTHERS = '.mp-others > a', PICKER = '[data-mp-compares] select';
+let asked = 0, wanted = location.href, folder = null;
 
 const isWaitingForTheLine = () => document.documentElement.dataset.offline !== undefined;
 function unpack(part) {
-  const kept = part.querySelector(':scope > noscript'); if (!kept) return;
-  kept.replaceWith(...(kept.firstElementChild ? kept : document.createRange().createContextualFragment(kept.textContent)).childNodes);
+  const packed = part.querySelector(':scope > noscript'); if (!packed) return;
+  packed.replaceWith(...(packed.firstElementChild ? packed : document.createRange().createContextualFragment(packed.textContent)).childNodes);
 }
+function open(part) { unpack(part); part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
 function openFolder(id) {
-  const one = document.getElementById(id); if (!one) return; folder = id; unpack(one.querySelector(A_PART));
-  for (const other of one.parentElement.querySelectorAll('.mp-folder')) other.hidden = other !== one;
-  for (const link of one.parentElement.querySelectorAll(A_FOLDER)) if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+  const one = document.getElementById(id), all = one?.parentElement; if (!one) return; folder = id; unpack(one.querySelector(A_PART));
+  for (const other of all.querySelectorAll('.mp-folder')) other.hidden = other !== one;
+  for (const link of all.querySelectorAll(A_FOLDER)) if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
 }
-function openPart(part) { part.previousElementSibling.querySelector('.piu-more').hidden = true; unpack(part); part.hidden = false; }
 
 async function draw(address) {
-  const mine = ++asked, answer = await fetch(address); if (mine !== asked) return true; if (!answer.ok) return false;
+  const mine = ++asked; wanted = address; const answer = await fetch(address); if (mine !== asked) return true; if (!answer.ok) return false;
   const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (mine !== asked) return true; if (now.length !== here.length) return false;
-  here.forEach((part, at) => part.replaceChildren(...now[at].childNodes)); shown = address;
-  const other = document.querySelector('.mp-others > [aria-current]'), picker = document.querySelector(COMPARES); if (other && picker) picker.value = other.textContent; return true;
+  here.forEach((part, at) => part.replaceChildren(...now[at].childNodes));
+  const other = document.querySelector(`${OTHERS}[aria-current]`), picker = document.querySelector(PICKER); if (other && picker) picker.value = other.textContent; return true;
 }
 async function go(address) {
   folder = null;
@@ -27,13 +27,13 @@ async function go(address) {
 
 document.addEventListener('click', e => {
   const more = e.target.closest('[data-sp-more]');
-  if (more) { const part = more.closest(A_PART).nextElementSibling; openPart(part); part.querySelector('a')?.focus({ preventScroll: true }); return; }
+  if (more) { const part = more.closest(A_PART).nextElementSibling; open(part); part.querySelector('a')?.focus({ preventScroll: true }); return; }
   const bar = e.target.closest(A_FOLDER); if (bar && PIU.isPlain(e)) { e.preventDefault(); openFolder(bar.hash.slice(1)); return; }
   const way = e.target.closest(A_WAY); if (!way || !PIU.isPlain(e)) return;
-  e.preventDefault(); if (way.href === shown) return; history.pushState(null, '', way.href); go(way.href);
+  e.preventDefault(); if (way.href === wanted) return; history.pushState(null, '', way.href); go(way.href);
 });
-document.addEventListener('change', e => { if (e.target.matches(COMPARES)) [...document.querySelectorAll('.mp-others > a')].find(other => other.textContent === e.target.value)?.click(); });
-addEventListener('popstate', () => { if (document.querySelector(A_WAY) && location.href !== shown) go(location.href); });
+document.addEventListener('change', e => { if (e.target.matches(PICKER)) [...document.querySelectorAll(OTHERS)].find(other => other.textContent === e.target.value)?.click(); });
+PIU.onBack(() => { if (!document.querySelector(A_WAY)) return false; if (location.href !== wanted) go(location.href); return true; });
 
 export function start(root, server) {
   root.closest('.sp').addEventListener('click', e => {
@@ -44,6 +44,6 @@ export function start(root, server) {
 }
 
 export async function drawYoursAgain() {
-  const open = [...document.querySelectorAll(A_PART)].map(part => !part.hidden), kept = folder; await draw(location.href); if (kept) openFolder(kept);
-  document.querySelectorAll(A_PART).forEach((part, at) => { if (open[at] && part.hidden) openPart(part); });
+  const wereOpen = [...document.querySelectorAll(A_PART)].map(part => !part.hidden), kept = folder; await draw(location.href); if (kept) openFolder(kept);
+  document.querySelectorAll(A_PART).forEach((part, at) => { if (wereOpen[at] && part.hidden) open(part); });
 }

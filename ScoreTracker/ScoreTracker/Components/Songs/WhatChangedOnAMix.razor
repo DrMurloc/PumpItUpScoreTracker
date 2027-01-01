@@ -1,7 +1,6 @@
 <section id="what-changed" class="mp-changes">
     <SectionHead Title="@L["What changed"]"><Actions><Select T="string" Label="@L["Compared with"]" Inline="true" Size="LibrarySize.Small" Items="@Others.Select(other => new Choice<string>(other.GetShortName(), other.GetShortName())).ToArray()" Value="@Changed.From.GetShortName()" data-mp-compares /></Actions></SectionHead>
     <div data-sp-yours>
-        <nav class="mp-others" data-sp-stays aria-label="@L["Compared with"]" hidden>@foreach (var other in Others) {<a @key="other" href="@((Asked with { ComparedWith = other }).Written)" aria-current="@(other == Changed.From ? "true" : null)" translate="no">@other.GetShortName()</a>@(" ")}</nav>
         <nav class="mp-kinds" data-sp-stays aria-label="@L["Which change"]" style="--n:@Changed.Counts.Count">
             @foreach (var (kind, count) in Changed.Counts.OrderBy(each => each.Key))
             {
@@ -15,6 +14,7 @@
                 }
             }
         </nav>
+        <nav class="mp-others" data-sp-stays aria-label="@L["Compared with"]" hidden>@foreach (var other in Others) {<a @key="other" href="@((Asked with { ComparedWith = other }).Written)" aria-current="@(other == Changed.From ? "true" : null)" translate="no">@other.GetShortName()</a>@(" ")}</nav>
         @if (!Changed.AreOnOneScale)
         {
             <p class="mp-says">@L["Before Exceed a level had a name and a scale of its own, so between {0} and {1} nothing counts as uprated or downrated.", From, To]</p>
