@@ -32,10 +32,9 @@ ranking's history MUST start with the first week an import kept one: no earlier 
 
 ### Requirement: POPULAR-002 How the official ranking is read
 The ranking MUST be read page after page of 50 tiles until the official site serves a page of fewer than 50, for the
-calendar month holding the day before the read, Phoenix 2's with the service sign-in (see SWEEP-009) and Phoenix's
-without signing in, each tile as the table says. A tile that is skipped MUST still count toward its page's 50, and the
-places MUST be kept as the site printed them, with no renumbering. A read that fails, for any reason the table gives
-or any other, MUST keep nothing from it.
+calendar month holding the day before the read, with the service sign-in (see SWEEP-009), each tile as the table says. A
+tile that is skipped MUST still count toward its page's 50, and the places MUST be kept as the site printed them, with
+no renumbering. A read that fails, for any reason the table gives or any other, MUST keep nothing from it.
 
 | Official ranking tile | In PIU Scores |
 |---|---|

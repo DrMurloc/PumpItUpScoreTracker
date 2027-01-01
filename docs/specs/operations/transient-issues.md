@@ -19,8 +19,11 @@ when there are none.
 
 | Source | What |
 |---|---|
-| the host's telemetry | every error the site logged, and every refused request ISSUES-005 names |
-| the run log | "Work crashed, and hasn't since": every run that crashed and whose next one finished, and every crash of work that is a run of its own (see RUNLOG-004) |
+| the host's telemetry | every error the site logged with an exception, but for what the message bus logs of it a second time, and every refused request ISSUES-005 names |
+| the run log | "Work crashed, and hasn't since": every run that crashed or was cut short and whose next one finished, and every crash of work that is a run of its own (see RUNLOG-004); of more than 500 the latest 500 |
+
+While the telemetry doesn't answer, the section MUST say that the list of errors isn't known, also on the page of a part
+that can have some.
 
 #### Scenario: fixed by itself
 - **GIVEN** `process-pass-tier-list` crashed on 25 December and finished on the 26th
@@ -64,8 +67,8 @@ yellow or red, and nothing in it MUST light a part, the menu or the avatar.
 | Order | What | When |
 |---|---|---|
 | 1 | New | it came for the first time in the last three days |
-| 2 | More than usual | at least eight today and three times its middle day, over at least four earlier days |
-| 4 | everyday, folded into one line: "{n} things that happen nearly every day" | it came on ten of the fourteen days or more |
+| 2 | More than usual | at least eight on a day in UTC and three times its middle day, over at least four earlier days it came on: today, and until noon UTC also yesterday |
+| 4 | everyday, folded into one line: "{n} things that happen nearly every day" | it came on ten of the fourteen days or more, and isn't a call that is refused every time |
 | 5 | rare, folded into one line: "{n} errors that came once or twice" | no known cause, and on at most three days |
 | 3 | now and then | anything else |
 
@@ -77,8 +80,9 @@ yellow or red, and nothing in it MUST light a part, the menu or the avatar.
 
 ### Requirement: ISSUES-004 "I know" puts one away until there's more of it
 Each line MUST offer "I know", which MUST put it away on every device. The section MUST say how many are put away, with
-"Show again". A line MUST come back by itself on a day it is "More than usual" by ISSUES-003, or after fourteen days
-without it.
+"Show again". A line MUST come back by itself on a day it is "More than usual" by ISSUES-003, unless it was put away on
+that day for being so, or after fourteen days without it. One that isn't among the errors ISSUES-002 lists MUST stay put
+away.
 
 #### Scenario: put away
 - **GIVEN** the maintainer pressed "I know" on "Discord asked the bot to reconnect"
@@ -92,10 +96,10 @@ that is refused every single time MUST never be folded away.
 
 | Line | Requests | Part |
 |---|---|---|
-| {the call} is refused every time | a call to the API of which at least 20 came in seven days and every one was refused, with the tool or the kind of key that asked | Tools |
+| {the call} is refused every time | a call to the API of which at least 20 came in seven days and every one was refused, with the tool or the kind of key that asked, five at most with how many others | Tools |
 | Files from before a deploy were asked for | a script or a stylesheet of the site that isn't there | The site |
 | Step charts were asked for that aren't there | a chart's steps, for a chart without any | Charts |
-| Strangers tried doors that don't exist | any other address no page has | The site |
+| Strangers tried doors that don't exist | an address strangers look for, such as `/wp-login.php` or `/.env`, or any other that wasn't there and whose first part never answered anybody in 30 days; the icons a browser asks for by itself don't count | The site |
 
 #### Scenario: a program goes through every chart
 - **GIVEN** the steps of 1,500 charts without any were asked for in four hours, all from one country

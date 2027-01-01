@@ -1,5 +1,7 @@
 ---
 prefix: HEALTH
+claims:
+  routes: [/Admin/Site/database]
 ---
 # Site health - what the site reads about itself, and what it calls trouble
 
@@ -25,10 +27,13 @@ MUST show at once what the site knows by itself, and the rest when it comes.
 - **THEN** the telemetry isn't asked again
 
 ### Requirement: HEALTH-002 When the telemetry doesn't answer
-Where the telemetry's address isn't set, or it refuses, or it hasn't answered within ten seconds, the admin pages MUST
-say "Azure isn't answering", say what isn't known for now, offer to ask again, and MUST go on showing all that the site
-writes down itself: runs, crashes, restarts, deliveries to tools and what waits. What isn't known MUST read "Can't tell",
-never as fine and never as broken; PIUGAME MUST say how many of today's imports failed on it instead. With a crash on hand, the crash MUST stay the first line.
+Where the telemetry's address isn't set, or it refuses, or it hasn't answered within ten seconds, or its answer, also
+one that is held, has nothing of the running hour or the one before it, the admin pages MUST say "Azure isn't
+answering", say what isn't known for now, offer to ask again, and MUST go on showing all that the site writes down
+itself: runs, crashes, restarts, deliveries to tools and what waits. What isn't known MUST read "Can't tell", never as
+fine and never as broken; PIUGAME MUST say how many of today's imports failed on it instead. With a crash on hand, the
+crash MUST stay the first line. When only the list of errors doesn't come, within eight seconds, everything else MUST
+stand and Transient issues MUST say so (see ISSUES-001).
 
 #### Scenario: Azure is down
 - **GIVEN** the telemetry doesn't answer, and nothing has crashed
@@ -39,7 +44,7 @@ never as fine and never as broken; PIUGAME MUST say how many of today's imports 
 ### Requirement: HEALTH-003 Shares and times, never totals
 The telemetry is a sample, so anything read from it MUST be shown as a share, a middle or a slowest value, a day or an
 hour, and MUST NOT be shown as a number of visits, calls or players. The one exception is database timeouts, which MUST
-be shown as the number seen.
+be shown as a number, each one kept counted for as many as it stands for.
 
 #### Scenario: the API's calls
 - **GIVEN** a week's calls to the API are read
@@ -47,17 +52,17 @@ be shown as the number seen.
 - **THEN** each call has its share of all calls and the share of them that failed, and no count
 
 ### Requirement: HEALTH-004 What counts as trouble
-The admin pages MUST count as trouble exactly what the table names, in its order, each with what to do about it. Red
-means that something is broken now, yellow that something is losing data or slowing down.
+The admin pages MUST count as trouble exactly what the table names, in its order, the first three with what to do about
+them. Red means that something is broken now, yellow that something is losing data or slowing down.
 
 | Trouble | When | Tone |
 |---|---|---|
 | "The site is out of memory" | an out-of-memory error in the last three hours | red |
-| "The database is too slow" | five or more timeouts in one of the last two hours, or a job's or a press's run of the last 24 hours that crashed on a database timeout and hasn't finished since | red from ten timeouts or with such a crash, else yellow |
-| "PIUGAME isn't answering" | in the last hour, four or more calls failed, at least 1 in 10 of all, and the slowest 1 in 20 took ten seconds or more | red |
+| "The database is too slow" | five or more timeouts in the running hour or one of the two before it, or a job's or a press's latest run that crashed on a database timeout in the last 24 hours | red from ten timeouts or with such a crash, else yellow |
+| "PIUGAME isn't answering" | within the last 24 hours, an hour, also the running one, in which four or more calls failed, at least 1 in 10 of all, and the slowest 1 in 20 took ten seconds or more, and since then no whole hour of four or more calls that wasn't like that | red |
 | "{A job or a press} crashed" | its latest run crashed or was cut short (see ADMIN-001), for another reason than a database timeout, or on one more than 24 hours ago | red |
-| "Pages are slow" | none of the above, and the slowest 1 in 20 pages of the last hour took five seconds or more | yellow |
-| "{A tool} loses {a share} of what it's sent" | at least 20 deliveries in seven days, and a quarter or more of them lost | yellow |
+| "Pages are slow" | none of the above, and the slowest 1 in 20 pages of the running hour or the last full one took five seconds or more | yellow |
+| "{A tool} loses {a share} of what it's sent" | at least 20 deliveries in seven days, today among them, and a quarter or more of them lost | yellow |
 
 #### Scenario: a bad hour
 - **GIVEN** 38 calls to the database timed out between 6 and 7 AM, and `rollup-season-stats` and `process-account-purges` crashed on it
@@ -88,9 +93,9 @@ also show its last 24 hours, by the hour: the share of calls that failed and the
 
 | Server | Says |
 |---|---|
-| PIUGAME, AM.PASS, Discord | "Answers", or "1 in {n} fails" within the limits HEALTH-004 has for PIUGAME; only PIUGAME is trouble then |
+| PIUGAME, AM.PASS, Discord | "Answers", or from an hour within the limits of HEALTH-004 until a whole hour was fine "1 in {n} fails", "Nearly all fail" from two in three; "Can't tell" when no call was seen; only PIUGAME is trouble then |
 | PIUGAME, Phoenix | "Answers", or "1 in {n} fails, as ever" over 24 hours, never in yellow or red |
-| The tools' servers | "All take it", or "{n} of {m} too slow" when tools lose what they're sent |
+| The tools' servers | "All take it", or "{n} of {m} too slow" when tools lose what they're sent, those the maintainer knows about among them |
 | PIU Center, the translator | "Not measured" |
 
 #### Scenario: PIUGAME at night
@@ -111,9 +116,9 @@ weeks, each with its usual and its slowest time. The wall MUST have a row with e
 
 ### Requirement: HEALTH-008 The database's own page
 `/Admin/Site/database` MUST show, while HEALTH-004 counts the database as trouble, the last 24 hours by the hour, each
-thing that crashed on it with its part, when, after how long and its raw errors, whether it has run since, a button to
-run it again, what to do, and a restart that came up to two hours before the worst hour. At any other time it MUST show
-the site's page.
+job and each press that crashed on it with its part, when, after how long and its raw errors, whether it has run since,
+a button to run it again on its own mix or to go where it is pressed (see ADMIN-011), what to do, and every restart from
+two hours before the worst hour to its end. At any other time it MUST show the site's page.
 
 #### Scenario: after the storm
 - **GIVEN** two jobs crashed on the database, and one of them was run again and finished
@@ -125,8 +130,10 @@ the site's page.
 REVIEW-002), what it gets, how many players share with it, the share of deliveries it lost on each of the fourteen days
 and in seven days, how long its server takes at the slowest, and for its calls to the API the share that failed and the
 slowest 1 in 20. The tools that were quiet MUST be named in one line. Deliveries MUST come from the site's own records,
-which are whole (see DELIVERY-015), and what is lost is a delivery that was abandoned (see DELIVERY-010) or a PIUGame
-session that wasn't taken (see PGSESS-009).
+which are whole (see DELIVERY-015), and what is lost is a delivery that was abandoned (see DELIVERY-010), a first try
+still without an answer after a day, or a PIUGame session that wasn't taken (see PGSESS-009). A test delivery MUST NOT
+count. The fifty tools that were used most and fifty quiet names MUST be drawn, those that lose what they're sent first,
+and twenty of the yellow lines of HEALTH-004, each with how many more there are.
 
 #### Scenario: a server that takes too long
 - **GIVEN** Example Tracker was handed 134 sessions in seven days and took 58 of them
@@ -145,9 +152,9 @@ time is left to the transient issues (see ISSUES-005).
 
 ### Requirement: HEALTH-011 "I know" puts a tool's trouble away until it's worse
 The yellow line of a tool MUST offer "I know", which MUST put it away on every device: it then lights no part, no menu
-and no avatar, and `/Admin` MUST say in one line what the maintainer knows about, with "Show it again". It MUST come back
-by itself when the tool loses at least a tenth more of what it's sent than it did then, or once it was fine for a day and
-isn't any more.
+and no avatar, and `/Admin` MUST say in one line what the maintainer knows about, with "Show it again". It MUST come
+back by itself when the tool loses at least a tenth more of what it's sent than it did then, or when it loses again
+after a whole day in UTC on which it was no trouble.
 
 #### Scenario: worse than before
 - **GIVEN** the maintainer put away that Example Tracker loses 40 % of what it's sent
