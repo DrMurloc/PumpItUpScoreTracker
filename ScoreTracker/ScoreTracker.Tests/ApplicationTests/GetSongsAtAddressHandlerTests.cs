@@ -203,6 +203,20 @@ public sealed class GetSongsAtAddressHandlerTests : FilterHandlerTestBase
         Assert.Equal(["Premiere3: ArrivesWith 8", "Prex3: Rerated 9 from 8", "Exceed: NewScale 12 from 9", "Exceed2: Uprated 13 from 12"], await Story("bee"));
     }
 
+    [Fact]
+    [Trait("Verifies", "MIXKIT-005")]
+    [Trait("Verifies", "SONGPAGE-005")]
+    public async Task AChartThatWasntOnExceedHasItsNewScaleOnTheMixItCameBackOnWithTheSameNumberToo()
+    {
+        A("Long Way", ChartType.Single, (Exceed, 3), (Zero, 3), (Fiesta, 4));
+        A("Long Way", ChartType.Double, (Prex3, 7), (Zero, 9), (Fiesta, 8));
+        A(new ASong("Long Way") { Slots = [LegacySlot.Crazy] }, ChartType.Single, (Prex3, 12), (Fiesta, 12));
+        A("Always There", ChartType.HalfDouble, new[] { Prex3, Exceed, Exceed2 }.Concat(FromZeroToPhoenix2).Select(mix => (mix, 5)).ToArray());
+
+        Assert.Equal(["Prex3: ArrivesWith 12 7", "Exceed: New 3, Gone 12 7", "Exceed2: not there", "Zero: BackAfterABreak 9, NewScale 9 from 7", "Nx, Nx2, NxAbsolute: not there", "Fiesta: BackAfterABreak 12, NewScale 12 from 12, Uprated 4 from 3, Downrated 8 from 9"],
+            await Story("long-way"));
+    }
+
     private void SeedRareOnes()
     {
         foreach (var name in Enumerable.Range(1, 24).Select(at => $"Usual {at}"))

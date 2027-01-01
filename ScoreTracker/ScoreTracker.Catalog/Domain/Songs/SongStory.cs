@@ -81,11 +81,12 @@ internal sealed class SongStory
         var moved = wereThere.Where(chart => chart.Before != null && IsAnotherLevel(chart.Before, chart.Chart.In(mix)!))
             .Select(chart => new ChartInAStory(chart.Chart.In(mix)!, chart.Before)).ToArray();
         if (mix.HasTheOldScale()) yield return InOrder(SongEvent.Rerated, moved);
-        else if (_before?.HasTheOldScale() == true) yield return InOrder(SongEvent.NewScale, moved);
         else
         {
-            yield return InOrder(SongEvent.Uprated, moved.Where(chart => chart.Chart.Level > chart.Before!.Level));
-            yield return InOrder(SongEvent.Downrated, moved.Where(chart => chart.Chart.Level < chart.Before!.Level));
+            var onOneScale = moved.Where(chart => !chart.Before!.Mix.HasTheOldScale()).ToArray();
+            yield return InOrder(SongEvent.NewScale, moved.Except(onOneScale));
+            yield return InOrder(SongEvent.Uprated, onOneScale.Where(chart => chart.Chart.Level > chart.Before!.Level));
+            yield return InOrder(SongEvent.Downrated, onOneScale.Where(chart => chart.Chart.Level < chart.Before!.Level));
         }
 
         if (_before is { } before)
