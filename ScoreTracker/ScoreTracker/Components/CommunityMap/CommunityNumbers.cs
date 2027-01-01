@@ -58,7 +58,7 @@ public sealed record CommunityNumbers(string Json, IReadOnlyList<Chart> Charts, 
                 win.Level(answers.Mix) == null ? null : win.PoolValue is { } pool ? Math.Floor(pool).ToString("N0") : "",
                 answers.Stats.Where(win.Tells).Select(stat => stat.ToString())
             }),
-            Charts = charts.Select(chart => new object[] { chart.Id, chart.Song.Name.ToString(), chart.Song.ImagePath.ToString(), SignOf(chart, glows) })
+            Charts = charts.Select(chart => new object[] { chart.CanonicalPath(), chart.Song.Name.ToString(), chart.Song.ImagePath.ToString(), SignOf(chart, glows) })
         }, JsonSerializerOptions.Web), charts.DistinctBy(chart => SignOf(chart, glows)).ToArray(), wins.Select(win => win.Level(answers.Mix)).OfType<string>().Distinct().ToArray(),
             wins.Select(win => win.Score).OfType<int>().DistinctBy(score => BandOf(score, answers.Mix)).ToArray()) { Glows = glows, Stats = stats, HasSessions = sessions.Length > 0, PlayedLately = Lately(ActivityStat.Played) };
 

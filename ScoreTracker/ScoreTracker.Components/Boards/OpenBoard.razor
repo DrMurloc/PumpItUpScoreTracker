@@ -46,7 +46,7 @@
                         <p @attributes="whose" class="piu-eyebrow">@words</p>
                     }
                 }
-                <h2 data-long="@Long">@if (Chart != null) {<a class="name" href="@($"/Chart/{Chart.Id}")"><span translate="no">@Name</span>@IconArt.Draw(IconName.Next)<span class="piu-hide">, @Bubble.AloudOf(Chart, Chart.Mix, L), @L["about this chart"]</span></a>} else {@Name}</h2>
+                <h2 data-long="@Long">@if (Chart != null) {<a class="name" href="@Chart.CanonicalPath()"><span translate="no">@Name</span>@IconArt.Draw(IconName.Next)<span class="piu-hide">, @Bubble.AloudOf(Chart, Chart.Mix, L), @L["about this chart"]</span></a>} else {@Name}</h2>
             </div>
         </div>
         @if (Actions != null)

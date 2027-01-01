@@ -35,7 +35,7 @@ public sealed class OpenBoardTests : ComponentTestBase
         var board = Draw(SampleOpenBoard.Chart, p => p.Add(b => b.Eyebrow, "12 players").Add(b => b.Story, "<b>TWISTR</b>").Add(b => b.Actions, "<i>Record</i>").Add(b => b.ChildContent, "<ol></ol>").Add(b => b.Foot, "<hr>"));
 
         var name = board.Find("h2 > a.name");
-        Assert.Equal(($"/Chart/{SampleOpenBoard.Chart.Id}", "Digitalis, Single 21, about this chart"), (name.GetAttribute("href"), name.TextContent));
+        Assert.Equal((SampleOpenBoard.Chart.CanonicalPath(), "Digitalis, Single 21, about this chart"), (name.GetAttribute("href"), name.TextContent));
         Assert.Equal("Digitalis, Single 21", board.Find("article").GetAttribute("aria-label"));
         Assert.Equal([.. Enumerable.Repeat(SampleOpenBoard.Chart.Song.ImagePath.ToString(), 2)], board.FindAll("img.light, .stage > img.art").Select(picture => picture.GetAttribute("src")));
         Assert.Equal(["light", "stage", "story", "", "after"], board.Find("article").Children.Select(part => part.ClassName ?? ""));

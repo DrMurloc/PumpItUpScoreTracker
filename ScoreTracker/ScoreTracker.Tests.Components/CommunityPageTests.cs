@@ -13,6 +13,7 @@ using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -598,6 +599,40 @@ public sealed class CommunityPageTests : CommunityPageTestBase
 
     private static Chart ChartOf(string name, int level) => new(Guid.NewGuid(), MixEnum.Phoenix2, new Song(name, SongType.Arcade, new Uri("https://example.invalid/song.png"), TimeSpan.FromMinutes(2), "Artist", null), ChartType.Single,
         level, MixEnum.Phoenix2, null, null);
+
+    [Fact]
+    [Trait("Verifies", "CPAGE-001")]
+    public void AChartInASessionIsHandedToTheScriptWithItsOwnAddress()
+    {
+        var chart = ChartOf("Conflict", 21) with { Home = new ChartHome(MixEnum.Phoenix, 20) };
+        Charts.Add(chart);
+        var player = Player("PlayerOne");
+        Community(Crew, members: [player]);
+        Session(player, Now.AddHours(-1), wins: new SignificantWin(WinKind.TopPumbility, chart.Id, "Conflict", "S21", Rank: 3));
+
+        Assert.Equal("/Charts/phoenix/conflict/s20", Numbers(Open()).GetProperty("charts")[0][0].GetString());
+    }
+
+    [Fact]
+    [Trait("Verifies", "CBOARD-012")]
+    [Trait("Verifies", "CPAGE-001")]
+    public async Task OnAnOlderMixTheTopChartsAreTheMixsOwnAndLeadToTheirPages()
+    {
+        Mix = MixEnum.XX;
+        var chart = ChartOf("Conflict", 19) with { Mix = MixEnum.XX, Home = new ChartHome(MixEnum.Phoenix, 20) };
+        Charts.Add(chart);
+        var player = Player("PlayerNine", legacy: new LegacyScoreTotals(Guid.Empty, 2_000, 3, 40, 30, 4, 3, 2, 1));
+        Community(Crew, members: [player]);
+        Mediator.Setup(m => m.Send(new GetXXBestChartAttemptsQuery(player, MixEnum.XX), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new BestXXChartAttempt(chart with { Level = 17, Home = null }, new XXChartAttempt(XXLetterGrade.S, false, 900_000, Now))]);
+
+        var page = Open();
+        await OpenRowAsync(page, player);
+
+        var name = page.Find($"[data-cm-open=\"{player}\"] .piu-chartrow a.name");
+        Assert.Equal("/Charts/phoenix/conflict/s20", name.GetAttribute("href"));
+        Assert.StartsWith("Conflict, Single 19", name.TextContent);
+    }
 
     [Fact]
     [Trait("Verifies", "CBOARD-015")]

@@ -11,7 +11,7 @@ public sealed record ChartUrlResolution(Guid ChartId, string CanonicalPath, MixE
 
 public sealed class ChartUrlResolver
 {
-    public const MixEnum DefaultMix = MixEnum.Phoenix;
+    public const MixEnum DefaultMix = ChartHome.DefaultMix;
 
     private static readonly IReadOnlyDictionary<string, MixEnum> MixesBySlug =
         Enum.GetValues<MixEnum>().ToDictionary(ChartSlugs.MixSlug, m => m);
@@ -86,7 +86,8 @@ public sealed class ChartUrlResolver
 
     public static IEnumerable<Chart> OnePerAddress(IEnumerable<Chart> charts)
     {
-        return charts.GroupBy(c => c.CanonicalPath()).Select(sharing => sharing.MinBy(c => c.Id)!);
+        return charts.GroupBy(c => c.PathOnItsMix())
+            .Select(sharing => sharing.OrderBy(c => c.CanonicalPath() != sharing.Key).ThenBy(c => c.Id).First());
     }
 
     private async Task<Chart?> FindInMix(MixEnum mix, Guid chartId, CancellationToken cancellationToken)

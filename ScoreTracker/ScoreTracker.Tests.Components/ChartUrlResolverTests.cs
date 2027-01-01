@@ -82,11 +82,8 @@ public sealed class ChartUrlResolverTests
             song: "Twin", mix: MixEnum.Nx, type: ChartType.Single, level: 20);
         var twinB = ChartSlugsTests.BuildChart(Guid.Parse("00000000-0000-0000-0000-000000000002"),
             song: "Twin", mix: MixEnum.Nx, type: ChartType.Single, level: 20);
-        SetupEmptyCatalogs();
-        SetupMix(MixEnum.Nx, crazy, twinB, hard, twinA);
-        SetupMix(MixEnum.Phoenix, ChartSlugsTests.BuildChart(hard.Id, level: 8),
-            ChartSlugsTests.BuildChart(crazy.Id, level: 12),
-            ChartSlugsTests.BuildChart(twinA.Id, song: "Twin", level: 21));
+        SetupCatalogs(crazy, twinB with { OriginalMix = MixEnum.Nx }, hard, twinA, ChartSlugsTests.BuildChart(hard.Id, level: 8),
+            ChartSlugsTests.BuildChart(crazy.Id, level: 12), ChartSlugsTests.BuildChart(twinA.Id, song: "Twin", level: 21));
         var resolver = BuildResolver();
 
         var nxSlug = ChartSlugs.MixSlug(MixEnum.Nx);
@@ -96,7 +93,60 @@ public sealed class ChartUrlResolverTests
             MixEnum.Phoenix, CancellationToken.None);
 
         Assert.Equal(crazy.Id, crazyHit!.ChartId);
-        Assert.Equal(twinA.Id, twinHit!.ChartId);
+        Assert.Equal(twinB.Id, twinHit!.ChartId);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CPAGE-001")]
+    [Trait("Verifies", "CPAGE-003")]
+    public async Task EveryLinkOfTheOddOnesIsAnAddressItsPageAnswersWithoutARedirect()
+    {
+        Chart[] charts =
+        [
+            On(MixEnum.Phoenix, 1, "Allegro Più Mosso", 19), On(MixEnum.Phoenix2, 1, "Allegro Più Mosso", 20), On(MixEnum.XX, 1, "Allegro Più Mosso", 18),
+            On(MixEnum.Phoenix2, 2, "NEMONEMO", 21, MixEnum.Phoenix2),
+            On(MixEnum.Prex3, 3, "Csikos Post", 9, MixEnum.Prex3, LegacySlot.Crazy), On(MixEnum.Infinity, 3, "Csikos Post", 9, MixEnum.Prex3),
+            On(MixEnum.NxAbsolute, 4, "Adios", 6, MixEnum.NxAbsolute), On(MixEnum.Fiesta, 4, "Adios", 6, MixEnum.NxAbsolute), On(MixEnum.Fiesta, 5, "Adios", 6, MixEnum.Fiesta),
+            On(MixEnum.Phoenix, 6, "Ladybug", 3), On(MixEnum.Infinity, 6, "Ladybug", 3), On(MixEnum.Infinity, 7, "Ladybug", 3, MixEnum.Infinity),
+            On(MixEnum.Phoenix, 8, "Witch Doctor", 22), On(MixEnum.Nx, 8, "Witch Doctor", 22), On(MixEnum.Phoenix, 9, "Witch Doctor", 23), On(MixEnum.Nx, 9, "Witch Doctor", 22)
+        ];
+        charts = SetupCatalogs(charts);
+        var resolver = BuildResolver();
+
+        foreach (var chart in charts)
+            Assert.Equal((chart.Id, chart.CanonicalPath()), await AnswerOf(resolver, chart.CanonicalPath()));
+    }
+
+    [Theory]
+    [Trait("Verifies", "CPAGE-003")]
+    [InlineData(MixEnum.Prime2, "PICK ME", 16)]
+    [InlineData(MixEnum.Nx, "Witch Doctor", 22)]
+    public async Task WhereAnAddressIsBothChartsOrNeithersTheLowerIdAnswers(MixEnum mix, string song, int level)
+    {
+        Chart[] twins = [On(mix, 2, song, level, MixEnum.Prime2), On(mix, 1, song, level, MixEnum.Prime2)];
+        SetupCatalogs(mix == MixEnum.Prime2 ? twins : [.. twins, On(MixEnum.Phoenix, 1, song, 23), On(MixEnum.Phoenix, 2, song, 24)]);
+
+        Assert.Equal(twins[1].Id, (await AnswerOf(BuildResolver(), twins[0].PathOnItsMix())).ChartId);
+    }
+
+    private Chart[] SetupCatalogs(params Chart[] charts)
+    {
+        var homed = ChartSlugsTests.WithTheirHomes(charts);
+        SetupEmptyCatalogs();
+        foreach (var onAMix in homed.GroupBy(chart => chart.Mix)) SetupMix(onAMix.Key, onAMix.ToArray());
+        return homed;
+    }
+
+    private static Chart On(MixEnum mix, int id, string song, int level, MixEnum debut = MixEnum.XX, LegacySlot? slot = null)
+    {
+        return ChartSlugsTests.BuildChart(new Guid(id, 0, 0, new byte[8]), song, mix, level, ChartType.Single, slot) with { OriginalMix = debut };
+    }
+
+    private static async Task<(Guid ChartId, string Path)> AnswerOf(ChartUrlResolver resolver, string address)
+    {
+        var parts = address.Split('/');
+        var answer = await resolver.ResolveHistorical(parts[2], parts[3], parts[4], MixEnum.Phoenix, CancellationToken.None);
+        return (answer!.ChartId, answer.CanonicalPath);
     }
 
     [Fact]

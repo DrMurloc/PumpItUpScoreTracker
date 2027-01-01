@@ -25,7 +25,7 @@ public sealed class NotYetFeaturedTests : ComponentTestBase
         await OpenAsync(list, "wk-other");
 
         var links = list.FindAll("[data-for=wk-unseen] .piu-chartrow a");
-        Assert.Equal(charts[..2].Select(chart => $"/Chart/{chart.Id}"), links.Select(link => link.GetAttribute("href")!));
+        Assert.Equal(charts[..2].Select(chart => chart.CanonicalPath()), links.Select(link => link.GetAttribute("href")!));
         Assert.Equal(new[] { "Paradoxx", "Uranium" }, links.Select(link => link.FirstChild!.TextContent));
         Assert.DoesNotContain("Not played", list.Markup);
         Mediator.Verify(m => m.Send(new GetChartsNotYetFeaturedQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()), Times.Once);
