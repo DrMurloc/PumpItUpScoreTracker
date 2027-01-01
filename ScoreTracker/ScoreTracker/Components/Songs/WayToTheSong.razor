@@ -1,0 +1,20 @@
+@inject IMediator Mediator
+
+@if (_song is { } song)
+{
+    <p class="cd-more"><Icon Name="IconName.Music" /><a href="@song.Song.PagePath()" data-closes>@(song.Charts == 1 ? L["The one chart of {1}", 1, song.Song.Name] : L["All {0} charts of {1}", song.Charts.ToString("N0"), song.Song.Name])</a></p>
+}
+
+@code {
+    private SongOfAChart? _song;
+    private Guid? _askedFor;
+
+    [Parameter] [EditorRequired] public Guid Chart { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_askedFor == Chart) return;
+        _askedFor = Chart;
+        _song = await Mediator.Send(new GetSongOfAChartQuery(Chart));
+    }
+}

@@ -212,6 +212,7 @@ public static class MadeUpSite
                 GetChartListQuery list => SampleChartLists.Answer(list),
                 GetPlayersChartsQuery theirs => SampleChartLists.Answer(theirs),
                 GetMixNumbersQuery numbers => FilteredSongs.Answer(numbers),
+                GetSongsAtAddressQuery song => MadeUpSongPages.Answer(song),
                 GetWeeklyChartsQuery => SampleWeek.Keys.Where(key => !key.Daily).Select(key => new WeeklyTournamentChart(key.Chart.Id, DateTimeOffset.UtcNow.AddDays(1))).ToArray(),
                 GetWeeklyChartEntriesQuery { ChartId: { } chart } => YoursOn(SampleWeek.Keys.First(key => key.Chart.Id == chart)).Select(yours => new WeeklyTournamentEntry(WhoeverIsAsked.PlayerOne.Id, chart, yours.Score, yours.Plate, false, null, 20)).ToArray(),
                 GetDailyStepQuery => TodaysStep(),

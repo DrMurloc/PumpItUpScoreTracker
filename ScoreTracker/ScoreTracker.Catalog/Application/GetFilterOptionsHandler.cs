@@ -20,13 +20,13 @@ internal sealed class GetFilterOptionsHandler(PqlFactReader facts, ChartNameRead
     public async Task<FilterAsOptions> Handle(GetFilterOptionsQuery request, CancellationToken cancellationToken)
     {
         var mixes = await facts.GetMixes(request.Mixes, cancellationToken);
-        var typed = await names.Find(request.PlainSearch, mixes, cancellationToken);
+        var typed = await names.Find(request.PlainSearch, mixes, request.Of, cancellationToken);
         var player = request.UserId is { } userId
             ? await facts.GetPlayer(mixes, userId, WhatItAsksAboutThePlayer(request, mixes), cancellationToken)
             : PqlPlayer.Nobody;
         cancellationToken.ThrowIfCancellationRequested();
         var context = new PqlContext(mixes, player, new GetPqlHelpQuery(request.Mixes, request.UserId, request.Filter)
-            { OffersEveryMix = true }, cancellationToken, typed.Charts);
+            { OffersEveryMix = true, Of = request.Of }, cancellationToken, typed.Charts);
         return PqlOptions.Answer(context, request);
     }
 

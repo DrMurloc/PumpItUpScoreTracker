@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -70,6 +71,31 @@ public sealed class SitemapControllerTests
         Assert.Equal(new[] { "/Welcome", "/Charts/phoenix/song-single-5/s5", "/Charts", "/TierLists" },
             XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc").Take(4)
                 .Select(e => new Uri(e.Value).AbsolutePath));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-014")]
+    [Trait("Verifies", "TOGGLE-001")]
+    [InlineData(FeatureState.Live, "/Welcome /Charts/phoenix/song-single-5/s5 /Songs/good-night /Songs/step-kara /Charts /Songs /TierLists")]
+    [InlineData(FeatureState.SemiDark, "/Welcome /Charts/phoenix/song-single-5/s5 /Charts /TierLists")]
+    public async Task EverySongsPageComesAfterTheChartsAndTheSongListBesideTheChartListOnceTheyAreLive(FeatureState state, string first)
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Chart>());
+        mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix, null, null, null, true), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { Make(MixEnum.Phoenix, ChartType.Single, 5) });
+        mediator.Setup(m => m.Send(new GetSongAddressesQuery(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "/Songs/good-night", "/Songs/step-kara" });
+        mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MoMSeasonListing>());
+
+        var result = Assert.IsType<ContentResult>(
+            await Sitemaps(mediator, state).GetSitemap(CancellationToken.None));
+
+        var expected = first.Split(' ');
+        Assert.Equal(expected, XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc").Take(expected.Length)
+            .Select(e => new Uri(e.Value).AbsolutePath));
     }
 
     [Fact]
@@ -143,10 +169,10 @@ public sealed class SitemapControllerTests
         using var cache = new MemoryCache(new MemoryCacheOptions());
 
         var first = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object, cache).GetSitemap(CancellationToken.None));
+            await new SitemapController(mediator.Object, cache, new FakeFeatureToggles()).GetSitemap(CancellationToken.None));
         mediator.Invocations.Clear();
         var second = Assert.IsType<ContentResult>(
-            await new SitemapController(mediator.Object, cache).GetSitemap(CancellationToken.None));
+            await new SitemapController(mediator.Object, cache, new FakeFeatureToggles()).GetSitemap(CancellationToken.None));
 
         Assert.Empty(mediator.Invocations);
         Assert.Contains("/Charts/phoenix/song-single-5/s5", second.Content);
@@ -154,9 +180,11 @@ public sealed class SitemapControllerTests
             (second.Content, second.ContentType, second.StatusCode));
     }
 
-    private static SitemapController Sitemaps(Mock<IMediator> mediator)
+    private static SitemapController Sitemaps(Mock<IMediator> mediator, FeatureState everyMix = FeatureState.Dark)
     {
-        return new SitemapController(mediator.Object, new MemoryCache(new MemoryCacheOptions()));
+        var toggles = new FakeFeatureToggles();
+        toggles.Set(FeatureToggle.EveryMix, everyMix);
+        return new SitemapController(mediator.Object, new MemoryCache(new MemoryCacheOptions()), toggles);
     }
 
     private static Chart On(MixEnum mix, int id, string song, int level)

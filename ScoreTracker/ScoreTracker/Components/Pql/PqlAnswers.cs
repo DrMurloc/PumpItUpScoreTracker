@@ -8,7 +8,7 @@ using ScoreTracker.SharedKernel.Enums;
 namespace ScoreTracker.Web.Components.Pql;
 
 public sealed class PqlAnswers(IMediator mediator, IStringLocalizer<App> L, IReadOnlyCollection<MixEnum> mixes, Guid? userId, bool everyMix,
-    bool needsThePlayer = false, string? plainSearch = null)
+    bool needsThePlayer = false, string? plainSearch = null, Listed of = Listed.Charts)
 {
     private readonly IReadOnlyList<PqlReadersWord> _fields = PqlFieldWords.OfTheReader(L, everyMix);
 
@@ -47,7 +47,8 @@ public sealed class PqlAnswers(IMediator mediator, IStringLocalizer<App> L, IRea
             CameByLink = cameByLink,
             OffersEveryMix = everyMix,
             NeedsThePlayer = needsThePlayer,
-            PlainSearch = PlainSearch
+            PlainSearch = PlainSearch,
+            Of = of
         }, cancellationToken);
     }
 

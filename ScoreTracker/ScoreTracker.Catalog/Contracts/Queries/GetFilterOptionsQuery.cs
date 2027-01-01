@@ -11,6 +11,8 @@ public sealed record GetFilterOptionsQuery(IReadOnlyCollection<MixEnum> Mixes, G
     {
     }
 
+    public Listed Of { get; init; }
+
     public string? PlainSearch { get; init; }
 
     public IReadOnlyCollection<FilterPart> Open { get; init; } = Enum.GetValues<FilterPart>();

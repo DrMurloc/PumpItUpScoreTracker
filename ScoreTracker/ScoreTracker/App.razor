@@ -38,6 +38,13 @@
         <link href="@Assets[LibraryFiles.Folder + file]" rel="stylesheet" />
     }
     <link href="@Assets["css/shell-panel.css"]" rel="stylesheet" />
+    @if (_head?.ArtistsOfASongsPage != null)
+    {
+        @foreach (var weight in new[] { 500, 600, 700 })
+        {
+            <link rel="preload" href="/fonts/barlow-condensed-@(weight).woff2" as="font" type="font/woff2" crossorigin />
+        }
+    }
     @if (_head != null)
     {
         <meta name="description" content="@_head.Description" />
@@ -214,12 +221,9 @@
             ["url"] = head.Canonical,
             ["image"] = head.OgImage
         };
-        if (head.Artist != null)
-            recording["byArtist"] = new Dictionary<string, object?>
-            {
-                ["@type"] = "MusicGroup",
-                ["name"] = head.Artist
-            };
+        if (head.Artist != null) recording["byArtist"] = MusicGroup(head.Artist);
+        else if (head.ArtistsOfASongsPage is { Count: > 0 } artists) recording["byArtist"] = artists.Select(MusicGroup).ToArray();
+        var list = head.ArtistsOfASongsPage == null ? "Charts" : "Songs";
         return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
         {
             ["@context"] = "https://schema.org",
@@ -235,8 +239,8 @@
                         {
                             ["@type"] = "ListItem",
                             ["position"] = 1,
-                            ["name"] = "Charts",
-                            ["item"] = "https://piuscores.arroweclip.se/Charts"
+                            ["name"] = list,
+                            ["item"] = $"https://piuscores.arroweclip.se/{list}"
                         },
                         new Dictionary<string, object?>
                         {
@@ -249,6 +253,11 @@
                 }
             }
         });
+    }
+
+    private static Dictionary<string, object?> MusicGroup(string name)
+    {
+        return new Dictionary<string, object?> { ["@type"] = "MusicGroup", ["name"] = name };
     }
 
     private static string CalculatorJsonLd(StaticHeadModel head, string mixName, string rootUrl)

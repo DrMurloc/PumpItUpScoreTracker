@@ -21,4 +21,14 @@ public sealed record SongItem([property: Says("Its picture, its name and its art
 
     [Says("Once something is asked: the mixes of the charts that fit. The strip’s other marks get darker, and the other charts lose their “Not on Phoenix 2”.")]
     public IReadOnlyCollection<MixEnum>? Lit { get; init; }
+
+    [Says("The lowest and the highest chart of each type, on the mix in view, or else on the newest it has here.")]
+    public IReadOnlyList<(ChartItem Lowest, ChartItem Highest)> Ends()
+    {
+        var all = InOrder([.. Charts, .. Others]);
+        var newest = all.Select(chart => chart.Mix).Distinct().OrderByDescending(mix => mix == Mix).ThenBy(mix => mix.IsBesideTheMainLine()).ThenByDescending(mix => mix.DisplayOrder()).FirstOrDefault();
+        return all.Where(chart => chart.Mix == newest).GroupBy(chart => chart.Chart.Type).Select(type => (type.First(), type.Last())).ToArray();
+    }
+
+    internal static ChartItem[] InOrder(IEnumerable<ChartItem> charts) => charts.OrderBy(chart => chart.Mix.HasTheOldScale()).ThenBy(chart => SongWords.PlaceOf(chart.Chart.Type)).ThenBy(chart => (int)chart.Chart.Level).ToArray();
 }

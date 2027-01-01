@@ -1,0 +1,70 @@
+<nav class="sp-way" aria-label="@L["Charts: Where you are"]"><TextLink Href="/Songs" Quiet="true">@L["Songs"]</TextLink></nav>
+<header class="sp-hero">
+    <div class="pic"><Jacket Song="Page.Song" Shape="JacketShape.Cover" Eager="true" /></div>
+    <div class="who">
+        <h1 data-long="@(Page.Song.Name.ToString().Length > Fits ? "" : null)">@if (Text.OnlyChart is { } only) {<ScoreTracker.Components.DifficultyBubble Chart="only.Chart" Mix="only.Chart.Mix" NamesItsType="true" />}<span translate="no">@Page.Song.Name</span></h1>
+        <p class="by"><SongCredit Song="Page.Song" />@if (Text.OnlyChart is { } one) {@(" ")<span class="steps">@if (one.Chart.StepArtist is { } steps && steps != Artists.NoCredit) {@InASentence.With(L["steps by {0}"], @<span translate="no">@steps</span>)} else {@L["Nobody credited"]}</span>}</p>
+        <FactsInALine Facts="Facts" />
+        @if (Lead.Length > 0)
+        {
+            <p class="lead">@Lead</p>
+        }
+        @if (Page.Twins.Count > 0)
+        {
+            <p class="sp-hat"><Icon Name="IconName.Swap" /><span>@InASentence.With(L["Another song is called {0} too: {1}."], @<span translate="no">@Page.Song.Name</span>, Twins)</span></p>
+        }
+        @if (Page.OtherCuts.Count > 0)
+        {
+            <p class="sp-cuts">
+                @foreach (var other in Page.OtherCuts.Take(MostCuts))
+                {
+                    <a @key="other.Song" href="@other.Song.PagePath()"><Jacket Song="other.Song" Size="ArtSize.Row" /><span><span translate="@(NamesItself(other) ? "no" : null)">@(NamesItself(other) ? other.Song.Name : SongTitle.CutOf(other.Song, L) ?? L["The arcade cut"])</span>@(" ")<small>@(other.Charts.Count == 1 ? L["{0} chart", 1] : L["{0} charts", other.Charts.Count])</small></span></a>
+                }
+            </p>
+        }
+    </div>
+</header>
+
+@code {
+    private const int Fits = 26;
+    private const int MostCuts = 4;
+
+    [Parameter] [EditorRequired] public SongPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public SongText Text { get; set; } = null!;
+
+    private string Lead => SongText.OneAfterTheOther(Text.WhatIsRare, Text.OnlyChart == null ? null : Text.WhereItStands);
+
+    private IEnumerable<RenderFragment> Facts
+    {
+        get
+        {
+            yield return SongFacts.SpeedOf(Page.Song, L) is { } speed ? Bold(L["{0} BPM"], speed) : @<text>@L["BPM unknown"]</text>;
+            if (SongFacts.LengthOf(Page.Song) is { } length) yield return @<b>@length</b>;
+            yield return Bold(Page.Charts.Count == 1 ? L["{0} chart"] : L["{0} charts"], $"{Page.Charts.Count}");
+            yield return Bold(Page.Mixes.Count == 1 ? L["{0} mix"] : L["{0} mixes"], $"{Page.Mixes.Count}");
+            yield return Years;
+            if (Page.Song.Channel is { } channel) yield return @<text>@L[channel.GetLabelKey()]</text>;
+            if (SongTitle.CutOf(Page.Song, L) is { } cut) yield return @<text>@cut</text>;
+        }
+    }
+
+    private RenderFragment Years
+    {
+        get
+        {
+            var (first, last) = (Text.YearOf(Page.Mixes[0]), Text.YearOf(Page.Mixes[^1]));
+            return Text.IsOnTheMix ? Bold(L["Charts: since {0} (small)"], first) : first == last ? @<b>@first</b> : InASentence.With(L["{0} to {1}"], @<b>@first</b>, @<b>@last</b>);
+        }
+    }
+
+    private RenderFragment Twins => @<text>@foreach (var (twin, at) in Page.Twins.Select((twin, at) => (twin, at))) {<text>@(at > 0 ? ", " : "")<a href="@twin.Song.PagePath()">@Called(twin)</a></text>}</text>;
+
+    private string Called(SongInShort twin) => SongFacts.CreditOf(twin.Song) is not { } artist ? L["the one by nobody known"]
+        : twin.Song.Artist == Page.Song.Artist ? L["the one from {0}", twin.Mixes[0].GetName()]
+        : L["the one by {0}", artist];
+
+    private bool NamesItself(SongInShort other) => other.Song.Type == Page.Song.Type;
+
+    private static RenderFragment Bold(string sentence, string figure) => InASentence.With(sentence, @<b>@figure</b>);
+}

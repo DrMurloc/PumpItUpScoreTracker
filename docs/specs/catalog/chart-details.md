@@ -30,6 +30,7 @@ or a comment would be lost.
 | Page | |
 |---|---|
 | `/Charts` | the chart list's results |
+| `/Songs` and `/Songs/{song}` | a chart on a song's card, in its drawing or in what happened to it (see SONGPAGE-004) |
 | `/TierLists` and `/TierLists/{ChartTypeRoute}/{LevelRoute:int}` | the tier list's chart cards |
 | `/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown` | the Personalized Breakdown's charts |
 | `/` and `/Home` | the home page's widgets (see HOME-007) |
@@ -66,7 +67,8 @@ Where that mix isn't the mix in view the dialog MUST name it.
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |
 | `/` and `/Home` | the chart's own mix: the one its widget shows, which is the widget's pinned mix when it has one (see HOME-006) |
-| `/Charts` | the mix the chart is read on (see CHLIST-020) |
+| `/Charts`, `/Songs` | the mix the chart is read on (see CHLIST-020) |
+| `/Songs/{song}` | the mix in view, or else the newest that had the chart; in what happened to the song the mix of that line |
 | `/MixChanges` | the mix MIXDIFF-009 names |
 
 #### Scenario: a draw on another mix
@@ -406,6 +408,8 @@ stepped into (DETAILS-017), the dialog MUST have none of this, and while a score
 | `/TierLists` and its folder pages | the charts in view, tier by tier |
 | the Personalized Breakdown | the spread, the movers or the gaps, whichever the chart stands in |
 | `/Charts` | the page of results in view |
+| `/Songs/{song}` | the song's charts, in the drawing's order |
+| `/Songs` | the charts on the song's card |
 | `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` and `/Pumbility/Hardmode` | the list or the grid the chart stands in |
 | `/Titles` | the charts of the title's ladder |
 | `/WeeklyCharts` | the week's charts, in their order |
@@ -435,3 +439,14 @@ order, and the board on `/WeeklyCharts`, MUST follow once the dialog is closed.
 - **GIVEN** PlayerOne has a chart at 976,358 in their pool on `/Pumbility`
 - **WHEN** they record 991,204 on it in its details and close them
 - **THEN** its card shows 991,204
+
+### Requirement: DETAILS-025 The dialog leads on to the song
+The dialog MUST lead to the page of its chart's song, saying how many charts it has had, "All {n} charts of {song}"
+(see SONGPAGE-002), wherever it was opened from but on that page itself. A link that's followed MUST close the dialog
+first, so that Back leads to the page it was opened on.
+
+#### Scenario: the rest of a song
+- **GIVEN** a visitor has Good Night S20 open on `/TierLists`, a song with 11 charts over the years
+- **WHEN** they press "All 11 charts of Good Night"
+- **THEN** `/Songs/good-night` opens
+- **AND** Back leads to the tier list, with no dialog over it

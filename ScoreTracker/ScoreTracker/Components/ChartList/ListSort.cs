@@ -1,22 +1,58 @@
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.ChartList;
 
-public sealed record ListSort(ChartSearchSort By, string Words, string First, string Turned)
+public abstract record ListSort(string Words, string First, string Turned)
 {
-    private bool StartsUp => By == ChartSearchSort.Name;
+    protected abstract bool StartsUp { get; }
 
     public string WayOf(bool isTurnedRound) => isTurnedRound ? Turned : First;
 
     public bool IsDown(bool isTurnedRound) => StartsUp == isTurnedRound;
 
-    public static ListSort In(IReadOnlyList<ListSort> offered, ChartSearchSort inUse) =>
-        offered.FirstOrDefault(sort => sort.By == inUse) ?? offered.First(sort => sort.By == ChartSearchSort.Level);
+    public abstract bool IsIn(ChartListAddress asked);
 
-    public static IReadOnlyList<ListSort> OfferedTo(bool isSignedIn, bool overSeveralMixes, IStringLocalizer<App> L)
+    public abstract ChartListAddress Sorting(ChartListAddress asked);
+
+    public static ListSort In(IReadOnlyList<ListSort> offered, ChartListAddress asked) =>
+        offered.FirstOrDefault(sort => sort.IsIn(asked)) ?? offered.First(sort => sort.IsIn(ChartListAddress.Empty with { Of = asked.Of }));
+
+    public static IReadOnlyList<ListSort> OfferedOn(Listed list, bool isSignedIn, bool overSeveralMixes, IStringLocalizer<App> L) =>
+        list == Listed.Songs ? SongSort.All(L) : ChartSort.OfferedTo(isSignedIn, overSeveralMixes, L);
+}
+
+public sealed record SongSort(SongListSort By, string Words, string First, string Turned) : ListSort(Words, First, Turned)
+{
+    protected override bool StartsUp => By == SongListSort.Name;
+
+    public override bool IsIn(ChartListAddress asked) => asked.SongSortInUse == By;
+
+    public override ChartListAddress Sorting(ChartListAddress asked) => asked.SortedBy(By);
+
+    public static IReadOnlyList<SongSort> All(IStringLocalizer<App> L) =>
+    [
+        new(SongListSort.Name, L["Name"], L["A to Z"], L["Z to A"]),
+        new(SongListSort.FirstMix, L["First mix"], L["newest first"], L["oldest first"]),
+        new(SongListSort.MixesItWasOn, L["Mixes it was on"], L["most first"], L["fewest first"]),
+        new(SongListSort.ChartsFound, L["Charts found"], L["most first"], L["fewest first"]),
+        new(SongListSort.Bpm, L["BPM"], L["fastest first"], L["slowest first"]),
+        new(SongListSort.Length, L["Length"], L["longest first"], L["shortest first"])
+    ];
+}
+
+public sealed record ChartSort(ChartSearchSort By, string Words, string First, string Turned) : ListSort(Words, First, Turned)
+{
+    protected override bool StartsUp => By == ChartSearchSort.Name;
+
+    public override bool IsIn(ChartListAddress asked) => asked.SortInUse == By;
+
+    public override ChartListAddress Sorting(ChartListAddress asked) => asked.SortedBy(By);
+
+    public static IReadOnlyList<ChartSort> OfferedTo(bool isSignedIn, bool overSeveralMixes, IStringLocalizer<App> L)
     {
-        ListSort[] everybodys =
+        ChartSort[] everybodys =
         [
             new(ChartSearchSort.Level, L["Level"], L["highest first"], L["lowest first"]),
             new(ChartSearchSort.ScoringLevel, L["Scoring level"], L["highest first"], L["lowest first"]),
@@ -28,7 +64,7 @@ public sealed record ListSort(ChartSearchSort By, string Words, string First, st
             new(ChartSearchSort.Nps, L["NPS"], L["highest first"], L["lowest first"]),
             new(ChartSearchSort.Duration, L["Duration"], L["longest first"], L["shortest first"])
         ];
-        ListSort[] throughTheMixes = overSeveralMixes
+        ChartSort[] throughTheMixes = overSeveralMixes
             ? [new(ChartSearchSort.MixesItStoodOn, L["Mixes it stood on"], L["most first"], L["fewest first"]), new(ChartSearchSort.LevelChanges, L["Level changes"], L["most first"], L["fewest first"])]
             : [];
         return isSignedIn

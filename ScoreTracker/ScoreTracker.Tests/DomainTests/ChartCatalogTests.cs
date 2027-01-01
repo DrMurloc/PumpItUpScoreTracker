@@ -12,7 +12,7 @@ public sealed class ChartCatalogTests
     private static readonly Guid Slam = Guid.NewGuid();
     private static readonly Chart OnNxa = new ChartBuilder().WithId(Slam).WithMix(MixEnum.NxAbsolute).WithLevel(17);
     private static readonly Chart OnXx = new ChartBuilder().WithId(Slam).WithMix(MixEnum.XX).WithLevel(18);
-    private static readonly Chart AnotherOnXx = new ChartBuilder().WithMix(MixEnum.XX).WithLevel(5);
+    private static readonly Chart AnotherOnXx = new ChartBuilder().WithSongName("Another").WithMix(MixEnum.XX).WithLevel(5);
 
     [Fact]
     public void AChartIsFoundByItsIdWithEveryMixItWasOnAndASongWithItsCharts()

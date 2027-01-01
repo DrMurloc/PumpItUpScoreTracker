@@ -13,7 +13,7 @@ internal sealed class GetMixNumbersHandler(PqlFactReader filters, ChartNameReade
     public async Task<MixNumbers> Handle(GetMixNumbersQuery request, CancellationToken cancellationToken)
     {
         var mixes = await filters.GetMixes(Enum.GetValues<MixEnum>(), cancellationToken);
-        var typed = await names.Find(request.Text, mixes.EachAlone, cancellationToken);
+        var typed = await names.Find(request.Text, mixes.EachAlone, request.Of, cancellationToken);
         var player = await Player(request, mixes, cancellationToken);
         var each = PqlContext.OfEveryMix(mixes.EachAlone, player, request.UserId, cancellationToken);
         var filter = new FilterOnItsWay(Nobody(mixes.LookingAt(request.Mixes)), request.Filter ?? "");
@@ -24,7 +24,7 @@ internal sealed class GetMixNumbersHandler(PqlFactReader filters, ChartNameReade
             var there = Nobody(mixes.Alone(mix));
             return FinishedFilter.In(there, filter.To(there)).Find(each).And(mixes.On(mix)).And(among);
         });
-        var numbers = new MixNumbers(found.ToDictionary(mix => mix.Key, mix => mix.Value.Count), null);
+        var numbers = new MixNumbers(found.ToDictionary(mix => mix.Key, mix => mixes.Count(request.Of, mix.Value)), null);
         if (request.UserId == null) return numbers;
 
         var played = each.All.Where(chart => new PqlRow(mixes.Charts[chart], player).Best != null);
@@ -32,7 +32,7 @@ internal sealed class GetMixNumbersHandler(PqlFactReader filters, ChartNameReade
         return numbers with
         {
             Passed = found.Where(mix => mix.Value.CountWith(played) > 0)
-                .ToDictionary(mix => mix.Key, mix => mix.Value.CountWith(passed))
+                .ToDictionary(mix => mix.Key, mix => mixes.Count(request.Of, mix.Value.And(passed)))
         };
 
         PqlContext Nobody(PqlMixes there) => PqlContext.OfEveryMix(there, PqlPlayer.Nobody, request.UserId, cancellationToken);

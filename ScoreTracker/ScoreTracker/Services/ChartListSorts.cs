@@ -4,8 +4,6 @@ namespace ScoreTracker.Web.Services;
 
 public static class ChartListSorts
 {
-    private const string TurnedRound = "~back";
-
     private static readonly IReadOnlyDictionary<ChartSearchSort, string> Names = new Dictionary<ChartSearchSort, string>
     {
         [ChartSearchSort.YoursFirst] = "Yours first",
@@ -31,20 +29,12 @@ public static class ChartListSorts
 
     public static string Write(ChartSearchSort sort, bool isTurnedRound)
     {
-        return $"{NameOf(sort)}{(isTurnedRound ? TurnedRound : "")}";
+        return WrittenSort.Of(NameOf(sort), isTurnedRound);
     }
 
     internal static (ChartSearchSort? Sort, bool IsTurnedRound) Read(string written)
     {
-        var isTurnedRound = written.EndsWith(TurnedRound, StringComparison.OrdinalIgnoreCase);
-        var name = isTurnedRound ? written[..^TurnedRound.Length] : written;
-        ChartSearchSort? sort = Names.Any(Fits) ? Names.First(Fits).Key : null;
-        return (sort, sort != null && isTurnedRound);
-
-        bool Fits(KeyValuePair<ChartSearchSort, string> each)
-        {
-            return each.Value.Equals(name, StringComparison.OrdinalIgnoreCase);
-        }
+        return WrittenSort.Read(written, Names);
     }
 
     internal static (ChartSearchSort? Sort, bool IsTurnedRound) ReadOlder(ChartSearchSort? sort, string? direction)

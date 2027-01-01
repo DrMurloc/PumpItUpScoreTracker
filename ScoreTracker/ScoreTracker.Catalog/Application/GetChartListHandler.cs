@@ -9,67 +9,38 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
-internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader facts, ChartNameReader names,
-    ChartListSorter sorter) : IRequestHandler<GetChartListQuery, ChartListPage>
+internal sealed class GetChartListHandler(ListFinder finder, ChartFactReader facts, ChartListSorter sorter)
+    : IRequestHandler<GetChartListQuery, ChartListPage>
 {
     public async Task<ChartListPage> Handle(GetChartListQuery request, CancellationToken cancellationToken)
     {
-        var mixes = await filters.GetMixes(request.Mixes, cancellationToken);
-        var typed = await names.Find(request.Text, mixes, cancellationToken);
+        var found = await finder.Find(request, Listed.Charts, cancellationToken);
+        var (mixes, charts) = (found.Mixes, found.Charts);
         var bests = request.UserId is { } userId
             ? new PlayerBests(await facts.GetBests(
                 mixes.AreSeveral || request.Sort == ChartSearchSort.YoursFirst ? Enum.GetValues<MixEnum>() : mixes.Each,
                 userId, cancellationToken))
             : PlayerBests.OfNobody;
-        var filter = await Filter(request, mixes, cancellationToken);
-        var context = PqlContext.OfEveryMix(mixes, await Player(request, filter, mixes, cancellationToken), request.UserId, cancellationToken);
-        var search = new ChartListSearch(context, filter, typed.Charts);
 
-        var found = Enumerable.Range(0, mixes.Charts.Count).Where(search.Found.Holds).ToArray();
-        var lastPage = Math.Max(1, (found.Length + request.PageSize - 1) / request.PageSize);
-        var number = Math.Clamp(request.Page ?? 1, 1, lastPage);
-        var sorted = (await sorter.Sort(found, mixes, request, bests, cancellationToken)).Select(chart => mixes.Charts[chart]);
-        var isAFile = request.Page == null;
-        var shown = isAFile ? sorted : sorted.Skip((number - 1) * request.PageSize).Take(request.PageSize);
-        var withCounts = isAFile ? request.IncludeScoreCounts : request.Sort == ChartSearchSort.Popularity;
+        var number = FoundForAList.PageOf(request, charts.Length);
+        var sorted = (await sorter.Sort(charts, mixes, request, bests, cancellationToken)).Select(chart => mixes.Charts[chart]);
+        var shown = found.IsAFile ? sorted : sorted.Skip((number - 1) * request.PageSize).Take(request.PageSize);
+        var withCounts = found.IsAFile ? request.IncludeScoreCounts : request.Sort == ChartSearchSort.Popularity;
 
-        var page = new ChartListPage(
-            await Results(shown.ToArray(), withCounts, isAFile, mixes.AreSeveral, bests, cancellationToken), found.Length, number)
+        return found.SaidOn(new ChartListPage(
+            await Results(shown.ToArray(), withCounts, found.IsAFile, mixes.AreSeveral, bests, cancellationToken), charts.Length, number)
         {
-            Filter = filter, WrittenFilter = search.Written, IsWhole = search.IsWhole, LeftOut = search.LeftOut,
-            Meant = typed.Meant
-        };
-        return isAFile
-            ? page
-            : page with
-            {
-                Conditions = search.Conditions, CountWithoutText = search.CountWithoutText,
-                QuickFilters = search.QuickFilters, Ids = found.Select(chart => mixes.Charts[chart].Chart.Id).ToArray(),
-                KnownFields = mixes.Fields.Select(field => field.Name).ToArray(),
-                CountBeforeExceed = CountBeforeExceed(found, request.Sort, mixes)
-            };
+            QuickFilters = found.IsAFile ? [] : found.Search.QuickFilters,
+            Ids = charts.Select(chart => mixes.Charts[chart].Chart.Id).ToArray(),
+            KnownFields = mixes.Fields.Select(field => field.Name).ToArray(),
+            CountBeforeExceed = CountBeforeExceed(charts, request.Sort, mixes)
+        });
     }
 
     private static int CountBeforeExceed(IReadOnlyCollection<int> found, ChartSearchSort? sort, PqlMixes mixes)
     {
         var before = (sort ?? ChartSearchSort.Level) == ChartSearchSort.Level ? found.Count(mixes.IsBeforeExceed) : 0;
         return before == found.Count ? 0 : before;
-    }
-
-    private async Task<string> Filter(GetChartListQuery request, PqlMixes mixes, CancellationToken cancellationToken)
-    {
-        var filter = request.Filter ?? "";
-        if (request.FilterIsFrom is not { } before) return filter;
-        var from = await filters.GetMixes(before, cancellationToken);
-        return new FilterOnItsWay(PqlContext.OfEveryMix(from, PqlPlayer.Nobody, request.UserId, cancellationToken), filter)
-            .To(PqlContext.OfEveryMix(mixes, PqlPlayer.Nobody, request.UserId, cancellationToken));
-    }
-
-    private async Task<PqlPlayer> Player(GetChartListQuery request, string filter, PqlMixes mixes, CancellationToken cancellationToken)
-    {
-        if (request.UserId is not { } userId) return PqlPlayer.Nobody;
-        var asked = PqlQuestion.Of(new FindChartsQuery(request.Mixes, filter, userId), mixes).Fields;
-        return await filters.GetPlayer(mixes, userId, [mixes.AreSeveral ? PqlFields.PassedOn : PqlFields.Passed, ..asked], cancellationToken);
     }
 
     private async Task<IReadOnlyList<ChartSearchResult>> Results(IReadOnlyList<PqlChart> charts, bool withCounts, bool isAFile,

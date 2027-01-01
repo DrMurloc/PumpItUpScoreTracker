@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using Moq;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
@@ -50,6 +51,89 @@ public sealed class StaticHeadResolverTests
         localizer.Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
             .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
         return localizer.Object;
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "SEO-020")]
+    [InlineData(MixEnum.Phoenix2, "Good Night by Dreamcatcher: 3 charts, 135 BPM", "135 BPM, 1:58, 3 charts, S20, D8, 4 mixes since 2016. Only 2 songs have more charts. Phoenix 2 has 2 of its 3 charts.")]
+    [InlineData(MixEnum.Fiesta2, "Good Night by Dreamcatcher: 3 charts, 135 BPM", "135 BPM, 1:58, 3 charts, S20, D8, 4 mixes since 2016. Only 2 songs have more charts. Last on Phoenix 2, in 2026.")]
+    public async Task ASongsHeadSaysWhatItIsWhatIsRareAboutItAndWhereItStands(MixEnum inView, string title, string description)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _mediator.Setup(m => m.Send(new GetSongsAtAddressQuery("good-night", inView, null), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SongsAtAnAddress(SongPages.Known, SongPages.OfGoodNight(), []));
+
+        var head = await Build().Resolve("/Songs/good-night", inView, CancellationToken.None);
+
+        Assert.Equal((title, description), (head!.Title, head.Description));
+        Assert.Equal(("https://piuscores.arroweclip.se/Songs/good-night", "https://piuimages.test/good-night.png", "Good Night"), (head.Canonical, head.OgImage, head.SongName));
+        Assert.Equal(["Dreamcatcher"], head.ArtistsOfASongsPage);
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-020")]
+    [InlineData("Aleph-0", "LeaF", "Aleph-0 by LeaF: 1 chart", "1 chart, S20 to S24, 2 mixes since 2025. It’s on Phoenix 2.")]
+    [InlineData("Bust Back", "Unknown", "Bust Back: 1 chart", "1 chart, S20 to S24, 2 mixes since 2025. It’s on Phoenix 2.")]
+    public async Task WhatNobodyKnowsIsLeftOutOfASongsHead(string name, string credit, string title, string description)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var song = SongPages.ASong(name, credit);
+        var chart = SongPages.AChart(song, ChartType.Single, MixEnum.Phoenix2, null, SongPages.On(MixEnum.Rise, 20), SongPages.On(MixEnum.Phoenix2, 20), SongPages.On(MixEnum.Phoenix2, 24));
+        _mediator.Setup(m => m.Send(It.IsAny<GetSongsAtAddressQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SongsAtAnAddress(SongPages.Known, new SongPage(song, [MixEnum.Rise, MixEnum.Phoenix2], [chart]), []));
+
+        var head = await Build().Resolve("/Songs/whatever", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal((title, description), (head!.Title, head.Description));
+        Assert.Empty(head.ArtistsOfASongsPage!);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "SEO-010")]
+    [Trait("Verifies", "SEO-020")]
+    public async Task WhereTwoSongsShareTheAddressTheHeadNamesBothAndHasNoPictureAndNoRecording()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _mediator.Setup(m => m.Send(new GetSongsAtAddressQuery("step", MixEnum.Phoenix2, null), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SongsAtAnAddress(SongPages.Known, null, [SongPages.InShort("STEP", "SID-Sound", MixEnum.Prime2, MixEnum.Phoenix2), SongPages.InShort("Step", "KARA", MixEnum.Prime)]));
+
+        var head = await Build().Resolve("/Songs/step", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("STEP, two songs", "2 songs are called STEP: one by SID-Sound, on Prime 2 to Phoenix 2; one by KARA, on Prime."), (head!.Title, head.Description));
+        Assert.Equal(("https://piuscores.arroweclip.se/Songs/step", null, null), (head.Canonical, head.OgImage, head.SongName));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-018")]
+    public async Task TheSongListsHeadCountsTheSongsOfTheMixInView()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "Slam", "Slam", "Bee" }.Select((song, level) => ChartSlugsTests.BuildChart(Guid.NewGuid(), song, MixEnum.Phoenix2, level + 5, ChartType.Single)).ToArray());
+
+        var head = await Build().Resolve("/Songs", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("Phoenix 2 song list", "2 songs on Phoenix 2, with levels, step artists, BPM and each mix they were on.", "https://piuscores.arroweclip.se/Songs", null), (head!.Title, head.Description, head.Canonical, head.OgImage));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "TOGGLE-002")]
+    [InlineData("/Songs", FeatureState.SemiDark, false)]
+    [InlineData("/Songs/good-night", FeatureState.SemiDark, false)]
+    [InlineData("/Songs/good-night/s20", FeatureState.Live, false)]
+    [InlineData("/Songs/no-such-song", FeatureState.Live, true)]
+    public async Task AnAddressWithoutASongAndAHiddenPageHaveTheBareHead(string path, FeatureState state, bool isAskedFor)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, state);
+        _mediator.Setup(m => m.Send(It.IsAny<GetSongsAtAddressQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new SongsAtAnAddress(SongPages.Known, null, []));
+
+        Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
+        _mediator.Verify(m => m.Send(It.IsAny<GetSongsAtAddressQuery>(), It.IsAny<CancellationToken>()), isAskedFor ? Times.Once : Times.Never);
     }
 
     private static readonly Guid Winter = Guid.Parse("0d6c1f0a-2b57-4e0e-8a6b-5f1d3c9e7a42");

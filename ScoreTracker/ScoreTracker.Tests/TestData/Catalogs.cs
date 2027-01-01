@@ -15,8 +15,8 @@ internal static class Catalogs
 
     public static ChartCatalog Of(IEnumerable<VersionStamp> versions, params Chart[] charts)
     {
-        var songs = charts.Select(chart => chart.Song.Name).Distinct().ToDictionary(name => name, _ => Guid.NewGuid());
-        return new ChartCatalog(charts.GroupBy(chart => chart.Id).Select(on => new ChartLineage(songs[on.First().Song.Name],
+        var songs = charts.Select(chart => (chart.Song.Name, chart.Song.Artist)).Distinct().ToDictionary(song => song, _ => Guid.NewGuid());
+        return new ChartCatalog(charts.GroupBy(chart => chart.Id).Select(on => new ChartLineage(songs[(on.First().Song.Name, on.First().Song.Artist)],
                 on.OrderBy(chart => chart.Mix.DisplayOrder()).ToArray())).ToArray(), versions);
     }
 }
