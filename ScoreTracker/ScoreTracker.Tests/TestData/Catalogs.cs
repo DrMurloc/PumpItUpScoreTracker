@@ -1,0 +1,17 @@
+using System;
+using System.Linq;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+
+namespace ScoreTracker.Tests.TestData;
+
+internal static class Catalogs
+{
+    public static ChartCatalog Of(params Chart[] charts)
+    {
+        var songs = charts.Select(chart => chart.Song.Name).Distinct().ToDictionary(name => name, _ => Guid.NewGuid());
+        return new ChartCatalog(charts.GroupBy(chart => chart.Id).Select(on => new ChartLineage(songs[on.First().Song.Name],
+                on.OrderBy(chart => chart.Mix.DisplayOrder()).ToArray())).ToArray(),
+            charts.Select(chart => chart.AddedIn).OfType<VersionStamp>().Distinct());
+    }
+}
