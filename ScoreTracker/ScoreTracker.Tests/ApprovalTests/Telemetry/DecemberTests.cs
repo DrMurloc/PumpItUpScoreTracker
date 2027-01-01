@@ -187,11 +187,12 @@ public sealed class DecemberTests
     [Fact]
     [Trait("Verifies", "ISSUES-001")]
     [Trait("Verifies", "ISSUES-005")]
-    public async Task WorkThatCrashedOnTheBusAndCallsThatSometimesWorkAreNotAmongTheErrors()
+    public async Task WorkThatCrashedOnTheBusAndCallsThatSometimesWorkAreNotAmongTheErrorsAndOneWithoutWordsHasItsKind()
     {
         var telemetry = (await ReadAsync(December(31, 12, 44), folder: Path.Combine(Recorded, "Month")))!;
 
         Assert.DoesNotContain(telemetry.Errors, error => error.Place.Contains("Consume", StringComparison.Ordinal));
+        Assert.Equal("System.FormatException", telemetry.Errors.Single(error => error.Place.EndsWith("GetUser", StringComparison.Ordinal)).Text);
         Assert.Equal(["POST Example/Record"], telemetry.Refused.Select(refused => refused.Call).OfType<string>());
         Assert.Equal(["personal"], telemetry.Refused.Single(refused => refused.Call != null).AskedBy);
     }

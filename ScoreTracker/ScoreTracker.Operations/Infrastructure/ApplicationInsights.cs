@@ -86,7 +86,7 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
     {
         var seen = hours.ToLookup(hour => hour.Of, hour => new HourCountRecord(hour.Time, hour.Count));
         return errors.Where(error => !error.Category.StartsWith(TheBus, StringComparison.Ordinal) && seen.Contains(error.Problem))
-            .Select(error => new LoggedErrorRecord(error.Kind, error.Problem.Split('\n')[0].Split(" at ", 2) is [_, var place] ? place : "", error.Text, seen[error.Problem].ToArray())).ToArray();
+            .Select(error => new LoggedErrorRecord(error.Kind, error.Problem.Split('\n')[0].Split(" at ", 2) is [_, var place] ? place : "", error.Text.Trim() is { Length: > 0 } words ? words : error.Kind, seen[error.Problem].ToArray())).ToArray();
     }
 
     private static IReadOnlyList<RefusedRequestsRecord> RefusalsOf(IReadOnlySet<string> calls, IReadOnlyList<(string Of, DateTimeOffset Time, int Count)> hours,

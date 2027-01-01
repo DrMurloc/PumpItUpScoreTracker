@@ -104,7 +104,7 @@ public static partial class IssueRules
             : windows.Count >= NearlyEveryDay && cause != IssueCause.RefusedCall ? IssueState.Everyday
             : cause == null && windows.Count <= ThreeDays ? IssueState.Rare
             : IssueState.NowAndThen;
-        return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(day => windows[day].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), times),
+        return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(window => windows[window].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), times),
             seen.Select(hour => hour.Hour).Distinct().Order().ToArray(), day);
     }
 
@@ -149,7 +149,7 @@ public static partial class IssueRules
 
     private static string Shortened(string words) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(words)))[..LettersOfAKey];
 
-    private static string WithoutNumbers(string text) => ANumber().Replace(AnIdentifier().Replace(text.ReplaceLineEndings("\n").Split('\n')[0].Trim(), AnyId), AnyNumber);
+    private static string WithoutNumbers(string text) => ANumber().Replace(AnIdentifier().Replace(text.ReplaceLineEndings("\n").Split('\n')[0], AnyId), AnyNumber);
 
     private static string NameOf(string kind) => ATypesName().Match(kind).Value.Split('.')[^1];
 
