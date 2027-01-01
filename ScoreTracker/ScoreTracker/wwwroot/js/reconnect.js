@@ -23,7 +23,7 @@
 
     document.addEventListener('components-reconnect-state-changed', function (event) {
         isDown = event.detail.state !== 'hide';
-        document.querySelectorAll('.ct-page').forEach(function (page) {
+        document.querySelectorAll('.ct-page, [data-cl-live]').forEach(function (page) {
             page.toggleAttribute('data-offline', isDown);
         });
         if (isDown) dialogsTurn.observe(document.body, { subtree: true, attributeFilter: ['open'] });

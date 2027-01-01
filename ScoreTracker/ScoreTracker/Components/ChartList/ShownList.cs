@@ -92,7 +92,7 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
             Listed.Songs => await mediator.Send(SaidIn(new GetSongListQuery(asked.LookingAt(mix), reader, mix) { Sort = asked.SongSortInUse }, question), until),
             _ => await mediator.Send(SaidIn(new GetPeopleListQuery(asked.Of, asked.LookingAt(mix), reader) { Sort = asked.PeopleSortInUse }, question), until)
         };
-        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter }, page);
+        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter, FilterIsFrom = null }, page);
     }
 
     private static async Task<ListPage> ChartsAsync(IMediator mediator, GetChartListQuery question, CancellationToken until)

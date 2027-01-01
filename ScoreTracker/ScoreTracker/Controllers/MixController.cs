@@ -13,7 +13,7 @@ namespace ScoreTracker.Web.Controllers;
 public sealed class MixController : Controller
 {
     private const string MixSettingKey = "Universal__CurrentMix";
-    private const string MixesLookedAt = "Mixes";
+    private static readonly string[] MixesLookedAt = ["Mixes", "FilterFrom"];
     private static readonly TimeSpan CookieLifetime = TimeSpan.FromDays(30);
 
     private readonly ICurrentUserAccessor _currentUser;
@@ -63,6 +63,6 @@ public sealed class MixController : Controller
     {
         if (address?.Split('?', 2) is not [var path, var query]) return address;
         var keys = QueryHelpers.ParseQuery(query);
-        return keys.Remove(MixesLookedAt) ? ChartListAddress.PastAnOldRedirect(QueryHelpers.AddQueryString(path, keys)) : address;
+        return MixesLookedAt.Count(keys.Remove) > 0 ? ChartListAddress.PastAnOldRedirect(QueryHelpers.AddQueryString(path, keys)) : address;
     }
 }

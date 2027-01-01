@@ -1,5 +1,5 @@
 const FIRST = '[data-cl-first]', LIVE = '[data-cl-live]', CHART = '.piu-songcard .ball, .piu-chart .name, .piu-tile, .piu-chartrow .name, .cl-table th > a', CONTROLS = 'button, input', CAN_HAVE_THE_FOCUS = 'a[href], button, input', FIELD = 'input[type=search]', BAR = '.piu-mixbar';
-const A_WORD = 4000, NEAR_THE_TOP = 160, TOPS = 'chart-list-tops', A_YEAR = 31536000;
+const A_WORD = 4000, NEAR_THE_TOP = 160, TOPS = 'chart-list-tops', A_YEAR = 31536000, SOON = 300;
 const first = document.querySelector(FIRST), here = () => location.pathname + location.search, isHere = address => address.replace(/\?$/, '') === here(), calmly = top => scrollTo({ top, behavior: 'instant' });
 
 const tops = (() => { try { return JSON.parse(sessionStorage.getItem(TOPS)) ?? {}; } catch { return {}; } })();
@@ -59,8 +59,9 @@ export function start(live, server) {
   leaveOnce(); if (live.dataset.writes) wrote();
 
   PIU.onBack(() => { typed = 0; ask('Went', here()); return true; });
+  PIU.afterADrop(() => setTimeout(() => { if (live.matches('[data-filtering=slide]') && !live.closest('[data-offline]') && !live.querySelector(`${BAR}[data-by-hand]`)) ask('Went', here()); }, SOON));
   live.addEventListener('click', e => {
-    const link = e.target.closest('a[href]'); if (!link || !PIU.isPlain(e) || document.documentElement.dataset.offline !== undefined || link.closest('dialog')) return;
+    const link = e.target.closest('a[href]'); if (!link || !PIU.isPlain(e) || link.closest('[data-offline], dialog')) return;
     if (link.matches(CHART)) { e.preventDefault(); const chart = link.closest('[data-chart]') ?? link.querySelector('[data-chart]'); server.invokeMethodAsync('Open', chart.dataset.chart, +live.dataset.list).then(isOpen => { if (!isOpen) location.assign(link.href); }); return; }
     const to = new URL(link.href); if (to.pathname !== new URL(live.dataset.address, location.href).pathname) return;
     e.preventDefault(); const address = to.pathname + (to.search || (link.href.endsWith('?') ? '?' : '')); if (isHere(address)) { calmly(0); return; } write(address); ask('GoTo', address);
