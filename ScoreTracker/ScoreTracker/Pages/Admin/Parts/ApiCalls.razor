@@ -1,0 +1,29 @@
+<Panel Title="The API" Note="@(Azure.Telemetry == null ? null : "This week")" Flush="@(Azure.Telemetry != null)">
+    @if (!Azure.HasCome)
+    {
+        <Loading Skeleton="SkeletonShape.Block" Label="Azure is being asked" />
+    }
+    else if (Azure.Telemetry is { } telemetry)
+    {
+        <Table T="ApiCallRecord" Label="The API, this week" Items="telemetry.Api" Columns="Columns" Empty="Nobody asked the API for anything." />
+    }
+    else
+    {
+        <NoAzure Words="Calls and speeds come from Azure, which isn’t answering." OnAgain="OnAgain" />
+    }
+</Panel>
+
+@code {
+    private static readonly TimeSpan SlowForACall = TimeSpan.FromSeconds(3);
+
+    private static readonly IReadOnlyList<ScoreTracker.Components.Column<ApiCallRecord>> Columns =
+    [
+        new("Call", call => call.Call), new("Share of calls", call => @<span class="ad-share" style="@(FormattableString.Invariant($"--share:{call.Share:0.###}"))">@(call.Share < .01 ? "under 1%" : call.Share.Percent())</span>) { Number = true },
+        new("Failed", call => call.FailedShare == 0 ? "none" : call.FailedShare.Percent("0.0")) { Number = true }, new("Usually", call => Length.OfAnAnswer(call.Usual)) { Number = true, Drop = 1 },
+        new("Slowest 1 in 20", call => @<span data-slow="@(call.Slowest > SlowForACall ? "" : null)">@Length.OfAnAnswer(call.Slowest)</span>) { Number = true }
+    ];
+
+    [Parameter] [EditorRequired] public AzureAnswer Azure { get; set; } = null!;
+
+    [Parameter] public EventCallback OnAgain { get; set; }
+}

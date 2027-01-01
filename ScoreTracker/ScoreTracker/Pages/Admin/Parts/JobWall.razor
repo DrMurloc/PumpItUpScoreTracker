@@ -1,9 +1,12 @@
 <Panel Title="Every job, a month" Note="@($"Press one for its runs and its errors. A day is one in UTC{(Days.WrittenSince is { } since && since > FirstDay ? $". Runs are written down since {Eastern.Day(since)}" : "")}")">
-    <DayWall Label="Every job, a month" Today="Today" Groups="Groups" Amounts="@([new WallAmounts("Restarts", Restarts) { Top = 4, Now = $"{RestartsOn(Today)} today" }])" />
+    <DayWall Label="Every job, a month" Today="Today" Groups="Groups" Amounts="@([.. Timeouts, new WallAmounts("Restarts", Restarts) { Top = 4, Now = $"{RestartsOn(Today)} today" }])" />
 </Panel>
 
 @code {
     private const int AMonth = 30;
+    private const int ManyInADay = 20;
+    private const int AUsualTop = 25;
+    private const string TimeoutsName = "Database timeouts";
 
     [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
 
@@ -12,6 +15,20 @@
     [Parameter] [EditorRequired] public IReadOnlyList<SiteStartRecord> Starts { get; set; } = [];
 
     [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] [EditorRequired] public AzureAnswer Azure { get; set; } = null!;
+
+    private IEnumerable<WallAmounts> Timeouts
+    {
+        get
+        {
+            if (Azure.IsSilent) return [];
+            if (Azure.Telemetry is not { } telemetry) return [new WallAmounts(TimeoutsName, [])];
+            var ofADay = telemetry.Hours.GroupBy(hour => DateOnly.FromDateTime(hour.Hour.UtcDateTime)).ToDictionary(day => day.Key, day => day.Where(hour => hour.Hour <= Now).Sum(hour => hour.Timeouts));
+            var days = Month.Select(day => ofADay.GetValueOrDefault(day)).ToArray();
+            return [new WallAmounts(TimeoutsName, days.Select(count => new AmountBar(count) { Tone = count >= ManyInADay ? Tone.Caution : Tone.Plain }).ToArray()) { Top = Math.Max(AUsualTop, days.Max()), Now = $"{days[^1]} today" }];
+        }
+    }
 
     private DateOnly Today => DateOnly.FromDateTime(Now.UtcDateTime);
 

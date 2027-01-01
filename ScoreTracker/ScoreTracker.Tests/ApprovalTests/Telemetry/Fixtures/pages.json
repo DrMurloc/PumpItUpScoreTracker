@@ -1,0 +1,15 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "page", "type": "string"}, {"name": "rows_", "type": "long"}, {"name": "p50", "type": "real"}, {"name": "p95", "type": "real"}],"rows":[
+["GET /", 4416, 0.717, 199.519],
+["GET /Player/{id}/Sessions", 3932, 172.981, 3915.957],
+["GET /Leaderboards/Rankings", 2765, 90.005, 5524.213],
+["GET /WeeklyCharts", 1450, 397.018, 1600.642],
+["GET /Leaderboards/Challenges", 461, 36.171, 5068.812],
+["GET /Leaderboards/Numbers/Passed", 404, 36.853, 2987.727],
+["GET /Leaderboards/Numbers/StageBreaks", 352, 39.222, 2885.272],
+["GET /Leaderboards/Numbers/PerfectGames", 331, 31.587, 2683.236],
+["GET /Leaderboards/Numbers/Time", 289, 36.209, 3331.968],
+["GET /Leaderboards/Numbers/Arrows", 272, 35.929, 4520.312],
+["GET /Leaderboards/Numbers/Perfects", 269, 36.466, 2997.017],
+["GET /Leaderboards", 128, 95.516, 5071.933],
+["GET /Leaderboards/Numbers", 99, 145.051, 5015.706]
+]}]}

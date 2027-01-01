@@ -8,27 +8,37 @@
 
 <PageFrame>
     <div class="ad-room">
-        <AdminHead Title="@_part.Name" Icon="_part.Icon" Note="@($"{_part.Holds}.{(HasButtons ? "" : " There’s nothing to press by hand here.")}")" Way="@([new Crumb("Admin", "/Admin")])" IsFine="@(Runs != null && _broken.Count == 0)" />
+        <AdminHead Title="@_part.Name" Icon="_part.Icon" Note="@($"{_part.Holds}.{(HasButtons ? "" : " There’s nothing to press by hand here.")}")" Way="@([new Crumb("Admin", "/Admin")])" Standing="Standing" />
         @if (Runs is { } runs)
         {
-            @if (_broken.Count > 0)
+            @if (Troubles.Count > 0 || SaysAzureApart)
             {
                 <ul class="piu-list ad-news">
-                    @foreach (var (where, last) in _broken)
+                    @foreach (var line in Troubles.SelectMany(Lines))
                     {
-                        <ListRow @key="last.Run.Id" Title="@where.Broke(last.Run.Outcome)" Note="@($"{_reasons(last.Run).Words}, {Eastern.When(last.Run.EndedAt!.Value, Now)}.")" data-condition="crashed">
-                            <Lead><Icon Name="IconName.Wrong" Tone="Tone.Danger" /></Lead>
-                            <Actions>@if (where.Job != null) {<Button Size="LibrarySize.Small" Href="@where.Href">See it</Button>}</Actions>
-                        </ListRow>
+                        <TroubleLine @key="(line.Trouble, line.Title)" Trouble="line.Trouble" Title="@line.Title" Note="@line.Note" Href="@line.Href" See="@line.See" OnKnown="PutAwayAsync" />
+                    }
+                    @if (SaysAzureApart)
+                    {
+                        <AzureLine Note="Whether PIUGAME answers is unknown for now." OnAgain="() => AskAzureAsync(true)" />
                     }
                 </ul>
             }
+            <WhatIKnow PutAway="Health.PutAway" OnShowAgain="ShowAgainAsync" />
             @if (IsTheSite && _days != null)
             {
-                <JobWall Runs="runs" Days="_days" Starts="_starts" Now="Now" />
+                <JobWall Runs="runs" Days="_days" Starts="_upkeep.Starts" Azure="Azure" Now="Now" />
             }
             <div class="ad-two">
                 <div>
+                    @if (IsTheSite)
+                    {
+                        <SiteHours Azure="Azure" Starts="_upkeep.Starts" Crashes="_crashes" Now="Now" OnAgain="() => AskAzureAsync(true)" />
+                    }
+                    @if (_part == AdminParts.Tools)
+                    {
+                        <ToolsTable Tools="_known.Tools" Health="Health" />
+                    }
                     @if (_lastPresses.Count > 0)
                     {
                         <Panel Title="One last press, then it’s gone" Note="New scores do this by themselves" Flush="true">
@@ -62,16 +72,24 @@
                             </ul>
                         </Panel>
                     }
+                    @if (_part == AdminParts.Tools)
+                    {
+                        <ApiCalls Azure="Azure" OnAgain="() => AskAzureAsync(true)" />
+                    }
                 </div>
                 <aside>
                     @if (IsTheSite)
                     {
                         <Panel Title="Not live yet" Flush="true"><Rows Items="@(_toggles.Where(each => !each.IsLive).Select(each => (each.Toggle.Info().Title, each.ChangedAt is { } at ? $"since {Eastern.Day(at)}" : null, (string?)each.State.InWords())).ToArray())" /></Panel>
+                        @if (Azure.Telemetry is { } telemetry)
+                        {
+                            <Panel Title="Slowest pages" Note="Two weeks" Flush="true"><Table T="PageSpeedRecord" Label="Slowest pages, two weeks" Items="telemetry.SlowestPages" Columns="PageColumns" /></Panel>
+                        }
                         <Panel Title="Searches, 30 days" Flush="true"><Table T="SearchCountRecord" Label="Searches, 30 days" Items="_searches" Columns="SearchColumns" /></Panel>
                     }
                     else
                     {
-                        <Panel><Neighbors Part="_part" Runs="runs" Now="Now" /></Panel>
+                        <Panel><Neighbors Part="_part" Health="Health" Now="Now" /></Panel>
                     }
                     @if (_imports.Count > 0)
                     {
@@ -126,16 +144,22 @@
         new("Screen", count => count.IsPhone ? "Phones" : "Desktops"), new("Searches", count => count.Searches) { Number = true }, new("Found nothing", count => count.FoundNothing) { Number = true }, new("Of them questions", count => count.QuestionsThatFoundNothing) { Number = true }
     ];
 
+    private static readonly IReadOnlyList<ScoreTracker.Components.Column<PageSpeedRecord>> PageColumns =
+    [
+        new("Page", page => @<text>@foreach (var (piece, at) in page.Page.Split('/').Skip(1).Select((piece, at) => (piece, at))) {if (at > 0) {<wbr />}@($"/{piece}")}</text>),
+        new("Usually", page => Length.OfAnAnswer(page.Usual)) { Number = true }, new("Slowest 1 in 20", page => Length.OfAnAnswer(page.Slowest)) { Number = true }
+    ];
+
     private AdminPart _part = null!;
     private WhatIsKnown _known = new();
     private Func<RunRecord, CrashReason> _reasons = null!;
-    private IReadOnlyList<(RunsIn Where, LastRunRecord Last)> _broken = [];
     private IReadOnlyList<Waiting> _waiting = [];
     private IReadOnlyList<AdminButton> _lastPresses = [];
     private ILookup<string, PastRunRecord> _past = Array.Empty<PastRunRecord>().ToLookup(run => run.Name);
     private RunDaysRecord? _days;
     private IReadOnlyList<ImportDayRecord> _imports = [];
-    private IReadOnlyList<SiteStartRecord> _starts = [];
+    private StartsAndPutAwayRecord _upkeep = new([], []);
+    private IReadOnlyList<RunRecord> _crashes = [];
     private IReadOnlyList<FeatureToggleRecord> _toggles = [];
     private IReadOnlyList<SearchCountRecord> _searches = [];
 
@@ -146,6 +170,16 @@
     [SupplyParameterFromQuery(Name = "mix")] private string? MixInTheAddress { get; set; }
 
     private MixEnum? Mix => Enum.TryParse<MixEnum>(MixInTheAddress, true, out var mix) ? mix : null;
+
+    protected override IReadOnlyList<ToolHealthRecord> Tools => _known.Tools;
+
+    protected override IReadOnlyList<PutAwayRecord> PutAway => _upkeep.PutAway;
+
+    private IReadOnlyList<Trouble> Troubles => Runs == null ? [] : Health.ThatReach(_part).ToArray();
+
+    private Condition Standing => Runs == null || Troubles.Count > 0 ? Condition.Plain : Health.CanTell(_part) ? Condition.Fine : Azure.HasCome ? Condition.Unknown : Condition.Plain;
+
+    private bool SaysAzureApart => Azure.IsSilent && !IsTheSite && !Health.CanTell(_part);
 
     private bool IsTheSite => _part == AdminParts.Site;
 
@@ -163,11 +197,14 @@
         var past = _part.Jobs.Count > 0 ? Mediator.Send(new GetRunHistoryQuery(_part.Jobs.Where(job => !job.Schedule.KeepsOneLineADay).Select(job => job.Id).ToArray(), HowFarBack)) : null;
         var days = IsTheSite || _part.Jobs.Any(job => job.Schedule.KeepsOneLineADay) ? Mediator.Send(new GetRunDaysQuery(FirstDay)) : null;
         var imports = _part == AdminParts.Imports ? Mediator.Send(new GetImportDaysQuery(TwoWeeks)) : null;
+        var upkeep = IsTheSite || _part == AdminParts.Tools ? Mediator.Send(new GetStartsAndPutAwayQuery(DateTimeOffset.MinValue)) : null;
         if (IsTheSite)
         {
-            var (starts, toggles, searches) = (Mediator.Send(new GetSiteStartsQuery(DateTimeOffset.MinValue)), Mediator.Send(new GetFeatureTogglesQuery()), Mediator.Send(new GetSearchCountsQuery()));
-            (_starts, _toggles, _searches) = (await starts, await toggles, await searches);
+            var (toggles, searches, crashes) = (Mediator.Send(new GetFeatureTogglesQuery()), Mediator.Send(new GetSearchCountsQuery()), Mediator.Send(new GetCrashesQuery(Now.AddDays(-TwoWeeks))));
+            (_toggles, _searches, _crashes) = (await toggles, await searches, await crashes);
         }
+
+        if (upkeep != null) _upkeep = await upkeep;
 
         if (past != null) _past = (await past).ToLookup(run => run.Name);
         if (days != null) _days = await days;
@@ -175,14 +212,25 @@
         _known = await known;
     }
 
-    protected override async Task WhenReadAsync()
+    protected override async Task WhenReadAsync(AdminRuns runs)
     {
-        var broken = Runs!.Broken.Select(last => (Where: AdminParts.WhereItRuns(last.Run.Name)!, Last: last)).Where(each => each.Where.Part == _part).ToArray();
-        _reasons = await CrashReason.ReadAsync(Mediator, broken.Select(each => each.Last.Run));
-        _broken = broken;
-        _waiting = _known.In(_part, Runs, Now);
-        _lastPresses = _part.OneLastPress.Where(button => !Runs.HasFinished(button) || Runs.PressOf(button.OldName) != null).ToArray();
-        News.Know(_part, _waiting.Count + _part.OneLastPress.Count(button => !Runs.HasFinished(button)));
+        _reasons = await CrashReason.ReadAsync(Mediator, runs.Broken.Where(each => _part.RunNames.Contains(each.Run.Name)).Select(each => each.Run));
+        _waiting = _known.In(_part, runs, Now);
+        _lastPresses = _part.OneLastPress.Where(button => !runs.HasFinished(button) || runs.PressOf(button.OldName) != null).ToArray();
+        News.Know(_part, _waiting.Count + _part.OneLastPress.Count(button => !runs.HasFinished(button)));
+        if (_part == AdminParts.Tools) News.Know(Tools, PutAway);
+    }
+
+    private IEnumerable<(Trouble Trouble, string Title, string Note, string? Href, string See)> Lines(Trouble trouble)
+    {
+        if (trouble is SlowDatabase slow && !IsTheSite)
+            return slow.Crashes.Select(crash => AdminParts.WhereItRuns(crash.Run.Name)!).Where(where => where.Part == _part).Select(where =>
+                (trouble, $"{where.Name} crashed", $"Not its own fault: the database is too slow. {trouble.WhatToDo(Now)}", (string?)trouble.Href(), "See the database"));
+        return
+        [
+            (trouble, trouble.Title(), $"{trouble.Note(Now, _reasons, Health)} {trouble.WhatToDo(Now)}".TrimEnd(), trouble switch { SlowDatabase or SilentPiuGame => trouble.Href(), CrashedWork crash when AdminParts.WhereItRuns(crash.Last.Run.Name)!.Job != null => trouble.Href(), _ => null },
+                trouble is SlowDatabase ? "See the database" : "See it")
+        ];
     }
 
     private bool IsMarked(string id) => id.Equals(Do, StringComparison.OrdinalIgnoreCase);

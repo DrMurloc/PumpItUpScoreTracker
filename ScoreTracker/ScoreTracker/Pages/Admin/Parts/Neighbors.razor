@@ -3,19 +3,19 @@
 @code {
     [Parameter] [EditorRequired] public AdminPart Part { get; set; } = null!;
 
-    [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
+    [Parameter] [EditorRequired] public AdminHealth Health { get; set; } = null!;
 
     [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
 
     private Hanging[] Needs => [.. WhatHangs.All.Where(each => each.To == Part.Id).Select(each => To(each.From, each.From == WhatHangs.ToolServers ? "Scores are sent again, a session only once" : each.InAWord)),
-        new("The database", AdminParts.Site.Icon, AdminParts.Site.Href, "Crashes when it takes over 30 s")];
+        new("The database", AdminParts.Site.Icon, AdminParts.Site.Href, "Crashes when it takes over 30 s") { Condition = Health.TheSite }];
 
     private Hanging[] Feeds => WhatHangs.All.Where(each => each.From == Part.Id).Select(each => To(each.To, each.Says(Now))).ToArray();
 
     private Hanging To(string id, string words)
     {
-        if (WhatHangs.Server(id) is { } server && server.Id == id) return new Hanging(server.Name, IconName.OfficialPlace, $"/Admin?see={server.Id}", words);
+        if (WhatHangs.Server(id) is { } server && server.Id == id) return new Hanging(server.Name, IconName.OfficialPlace, $"/Admin?see={server.Id}", words) { Condition = Health.Says(server).Condition };
         var part = AdminParts.Of(id)!;
-        return new Hanging(part.Name, part.Icon, part.Href, words) { Condition = part.RunNames.Any(name => Runs.LastOf(name)?.Run.Broke == true) ? Condition.Broken : Condition.Plain };
+        return new Hanging(part.Name, part.Icon, part.Href, words) { Condition = AdminHealth.ConditionOf(Health.ThatReach(part)) };
     }
 }

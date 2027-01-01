@@ -71,7 +71,7 @@ public sealed partial class AdminPartsTests
     public void EveryAdminPageAndTheJobDashboardAreInExactlyOnePart()
     {
         var pages = typeof(App).Assembly.GetTypes().SelectMany(type => type.GetCustomAttributes<RouteAttribute>(false)).Select(route => route.Template)
-            .Where(route => route.StartsWith("/Admin/", StringComparison.OrdinalIgnoreCase) && !route.Contains('{'));
+            .Where(route => route.StartsWith("/Admin/", StringComparison.OrdinalIgnoreCase) && !route.Contains('{') && route != AdminParts.TheDatabase);
 
         Assert.Equal(pages.Append("/hangfire").Order(), AdminParts.All.SelectMany(part => part.Pages).Select(page => page.Href).Order());
     }
@@ -94,6 +94,8 @@ public sealed partial class AdminPartsTests
     [InlineData("/admin/ratings", true)]
     [InlineData("/Admin/Toggles", true)]
     [InlineData("/Admin/Ratings/rollup-season-stats", true)]
+    [InlineData("/admin/site/database", true)]
+    [InlineData("/Admin/Ratings/database", false)]
     [InlineData("/Admin/Nothing", false)]
     [InlineData("/Admin/Charts/rollup-season-stats", false)]
     [InlineData("/Admin/Ratings/nothing", false)]

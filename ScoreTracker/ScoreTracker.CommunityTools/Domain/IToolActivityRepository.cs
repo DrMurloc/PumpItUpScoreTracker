@@ -15,5 +15,7 @@ internal interface IToolActivityRepository
 
     Task<int> SumAllTime(Guid toolId, ToolActivityKind kind, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<ToolHealthRecord>> GetDaysOfAllTools(DateOnly since, DateTimeOffset firstTriesLostBefore, CancellationToken cancellationToken = default);
+
     Task Prune(DateTimeOffset before, CancellationToken cancellationToken = default);
 }

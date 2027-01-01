@@ -333,7 +333,7 @@ details details > .sh-choice:not(summary) {
     background: var(--info);
 }
 
-.sh-broken {
+.sh-trouble {
     position: absolute;
     top: .0625rem;
     right: .0625rem;
@@ -341,10 +341,14 @@ details details > .sh-choice:not(summary) {
     height: .8125rem;
     border: 2px solid var(--mix-nav);
     border-radius: 50%;
+    background: var(--warn);
+}
+
+.sh-trouble[data-red] {
     background: var(--danger);
 }
 
-.sh-importing:not([hidden]) + .sh-broken {
+.sh-importing:not([hidden]) + .sh-trouble {
     display: none;
 }
 
@@ -578,10 +582,15 @@ details details > .sh-choice:not(summary) {
     text-align: center;
 }
 
-.sh-count[data-broken] {
-    background: color-mix(in srgb, var(--danger) 16%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 55%, transparent);
-    color: var(--danger);
+.sh-count[data-trouble] {
+    --sign: var(--warn);
+    background: color-mix(in srgb, var(--sign) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sign) 55%, transparent);
+    color: var(--sign);
+}
+
+.sh-count[data-trouble=red] {
+    --sign: var(--danger);
 }
 
 .sh-menu .piu-link small {

@@ -1,0 +1,10 @@
+@if (PutAway.Count > 0)
+{
+    <div class="ad-known"><Icon Name="IconName.Visible" /><span>You know about @string.Join(", ", PutAway.Select(each => each.Tool.Name)). @(PutAway.Count == 1 ? "It comes back here if it gets worse." : "They come back here if they get worse.")</span><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => OnShowAgain.InvokeAsync(PutAway)">Show @(PutAway.Count == 1 ? "it" : "them") again</Button></div>
+}
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<LosingTool> PutAway { get; set; } = [];
+
+    [Parameter] public EventCallback<IReadOnlyList<LosingTool>> OnShowAgain { get; set; }
+}

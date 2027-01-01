@@ -582,7 +582,6 @@ public sealed class ToolKeyAndShareHandlerTests
 
         Assert.Empty(await saga.Handle(new GetToolsAwaitingReviewQuery(), CancellationToken.None));
         Assert.Empty(await saga.Handle(new GetAllToolsQuery(), CancellationToken.None));
-        Assert.Equal(0, await saga.Handle(new GetToolsAwaitingReviewCountQuery(), CancellationToken.None));
         Assert.Empty(await saga.Handle(new GetToolsInBriefQuery(), CancellationToken.None));
 
         _tools.VerifyNoOtherCalls();

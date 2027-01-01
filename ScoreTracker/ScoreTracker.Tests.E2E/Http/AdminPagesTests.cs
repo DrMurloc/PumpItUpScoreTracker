@@ -27,6 +27,8 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         await fixture.Seed.SeedPhoenix2ChartAsync("Conflict", 20, "Single");
         _owner = new User(await fixture.Seed.SeedOwnerAsync(), "Owner", true, null, new Uri("https://e2e-files.invalid/avatar.png"), null);
         foreach (var (name, kind) in new[] { ("process-pass-tier-list", "Job"), ("retry-webhook-deliveries", "Job"), ("Backfill max combos", "Press") }) await SeedACrashAsync(name, kind);
+        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
+        await database.Database.ExecuteSqlInterpolatedAsync($"INSERT scores.Tool (Id, OwnerUserId, Name, Visibility, Kind, AcceptsAllToolsShare, WebhookMode, CreatedAt) VALUES (NEWID(), {_owner.Id}, 'Example Tracker', 'Private', 'Integrated', 0, 'None', {DateTimeOffset.UtcNow})");
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -34,9 +36,9 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
     [GeneratedRegex("""(?<=")/Search/Destinations/[^"\\]+""")]
     private static partial Regex TheSearchFile();
 
-    private async Task SeedACrashAsync(string name, string kind)
+    private async Task SeedACrashAsync(string name, string kind, string? message = null)
     {
-        var (ended, error) = (DateTimeOffset.UtcNow.AddMinutes(-5), $$"""[{"At":"2026-12-24T10:45:35+00:00","Step":"ScoreTracker.Example","After":"00:00:30","Kind":"System.Collections.Generic.KeyNotFoundException","Message":"The given key '{{Guid.NewGuid()}}' was not present in the dictionary.","Where":"","WentOn":false}]""");
+        var (ended, error) = (DateTimeOffset.UtcNow.AddMinutes(-5), $$"""[{"At":"2026-12-24T10:45:35+00:00","Step":"ScoreTracker.Example","After":"00:00:30","Kind":"System.Collections.Generic.KeyNotFoundException","Message":"{{message ?? $"The given key '{Guid.NewGuid()}' was not present in the dictionary."}}","Where":"","WentOn":false}]""");
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT scores.Run (Id, Name, Kind, BeganAt, EndedAt, Outcome, Times, LongestMs, ErrorsJson, MoreCrashes, MoreWentOn) VALUES (NEWID(), {name}, {kind}, {ended.AddSeconds(-30)}, {ended}, 'Crashed', 1, 30000, {error}, 0, 0)");
     }
@@ -81,7 +83,7 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
 
         await using (var database = await fixture.DbContextFactory.CreateDbContextAsync()) await database.Database.ExecuteSqlRawAsync("DELETE scores.Run");
         (page, statements) = await OpenAsync<AdminHome>("/Admin");
-        Assert.Contains("Everything is fine", page);
+        Assert.Contains("Azure isn’t answering", WebUtility.HtmlDecode(page));
         AssertTook(9, statements);
     }
 
@@ -94,16 +96,30 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
     [InlineData("Ratings", 3)]
     [InlineData("TierLists", 3)]
     [InlineData("Events", 2)]
-    [InlineData("Tools", 6)]
+    [InlineData("Tools", 8)]
     [InlineData("Discord", 4)]
     [InlineData("Players", 4)]
-    [InlineData("Site", 6)]
+    [InlineData("Site", 7)]
     public async Task APartsPageTakesAtMostTen(string part, int expected)
     {
         var (page, statements) = await OpenAsync<PartPage>($"/Admin/{part}", ("Part", part));
 
         Assert.Contains("ad-two", page);
         AssertTook(expected, statements);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-008")]
+    public async Task TheDatabasesPageTakesThreeStatementsAndWithTheSitesPageInItsPlaceTen()
+    {
+        var (page, statements) = await OpenAsync<DatabasePage>(AdminParts.TheDatabase);
+        Assert.Contains("piu-daywall", page);
+        AssertTook(10, statements);
+
+        await SeedACrashAsync("rollup-season-stats", "Job", "Execution Timeout Expired.");
+        (page, statements) = await OpenAsync<DatabasePage>(AdminParts.TheDatabase);
+        Assert.Contains("What it took with it", page);
+        AssertTook(3, statements);
     }
 
     [Theory]
@@ -156,6 +172,7 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
     [InlineData("/Admin", HttpStatusCode.Redirect, HttpStatusCode.OK)]
     [InlineData("/Admin/Ratings", HttpStatusCode.Redirect, HttpStatusCode.OK)]
     [InlineData("/Admin/Ratings/rollup-season-stats", HttpStatusCode.Redirect, HttpStatusCode.OK)]
+    [InlineData("/Admin/Site/database", HttpStatusCode.Redirect, HttpStatusCode.OK)]
     [InlineData("/Admin/Nothing", HttpStatusCode.NotFound, HttpStatusCode.NotFound)]
     [InlineData("/Admin/Ratings/nothing", HttpStatusCode.NotFound, HttpStatusCode.NotFound)]
     public async Task OnlyTheMaintainerGetsInAndWhatNamesNothingIsNoPage(string address, HttpStatusCode forAnybodyElse, HttpStatusCode forTheMaintainer)

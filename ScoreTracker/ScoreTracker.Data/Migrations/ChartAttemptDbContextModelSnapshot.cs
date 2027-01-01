@@ -3500,6 +3500,23 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("OfficialWeeklyHighlight", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Operations.Infrastructure.Entities.PutAwayIssueEntity", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<double>("Amount")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("PutAwayIssue", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.Operations.Infrastructure.Entities.RunEntity", b =>
                 {
                     b.Property<Guid>("Id")

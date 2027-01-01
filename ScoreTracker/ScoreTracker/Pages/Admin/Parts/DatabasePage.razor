@@ -1,0 +1,127 @@
+@page "/Admin/Site/database"
+@rendermode RenderModes.Interactive
+@layout AdminLayout
+@inherits AdminPageBase
+
+@if (Runs != null && Azure.HasCome && Health.Database == null)
+{
+    <PartPage Part="@AdminParts.Site.Id" />
+}
+else
+{
+    <PageTitle>The database | PIU Scores</PageTitle>
+    <AdminStyles />
+    <PageFrame>
+        <div class="ad-room">
+            @if (Runs is { } runs && Health.Database is { } slow)
+            {
+                <AdminHead Title="@slow.Title()" Icon="@(slow.IsRed ? IconName.Wrong : IconName.Careful)" Standing="@AdminHealth.ConditionOf([slow])" Note="@slow.InNumbers(Now)" Way="Way" />
+                <SiteHours Azure="Azure" Starts="_upkeep.Starts" Crashes="_crashes" Now="Now" OnlyADay="true" OnAgain="() => AskAzureAsync(true)" />
+                <div class="ad-two">
+                    <div>
+                        @if (Fell.Count > 0)
+                        {
+                            <Panel Title="What it took with it" Note="A call that takes over 30 seconds is cut off" Flush="true">
+                                <ul class="ad-list">
+                                    @foreach (var (where, all) in Fell)
+                                    {
+                                        <li class="ad-row" @key="where.RunName">
+                                            <div class="words"><b>@where.Name</b><p>@where.Part.Name · @Eastern.When(all[0].EndedAt!.Value, Now), @Eastern.Utc(all[0].EndedAt!.Value) · @HowLong(all)@(where.Job == null ? " · you pressed it" : "")</p></div>
+                                            <div class="act">@Act(where, runs)</div>
+                                            @if (runs.PressOf(where.RunName) is { } press && (press.EndedAt == null || press.BeganAt > all[0].EndedAt))
+                                            {
+                                                <div class="wide"><PressLine Run="press" Now="Now" Reason="@(press.Broke ? _reasons(press) : null)" OnHide="() => HideAsync(press.Id)" Question="@QuestionOf(where)" OnAgain="() => PressAsync(where.RunName, MessageOf(where))" /></div>
+                                            }
+                                            <div class="wide"><Fold Title="@(all.Sum(run => ErrorsOf(run).Count()) == 1 ? "The raw error" : "The raw errors")"><div class="ad-raws">@foreach (var error in all.SelectMany(ErrorsOf)) {<RawError Error="error" />}</div></Fold></div>
+                                        </li>
+                                    }
+                                </ul>
+                            </Panel>
+                        }
+                    </div>
+                    <aside>
+                        <Panel Title="What to do">
+                            <ol class="ad-do"><li>Start nothing long until an hour has gone by without a timeout.</li><li>Run what crashed again, one at a time.</li><li>If it keeps on, open the database in Azure and look at what was running at @Eastern.Clock(slow.WorstHour?.Hour ?? slow.Crashes[0].Run.EndedAt!.Value).</li></ol>
+                        </Panel>
+                        @if (RestartsBefore(slow) is { Count: > 0 } restarts)
+                        {
+                            <Panel Title="What stands out"><p class="ad-text">The site restarted at @string.Join(" and ", restarts.Select(Eastern.Clock)). A restart kills what’s running and empties everything kept in memory, so the database is asked for all of it at once.</p></Panel>
+                        }
+                        <Panel Title="Who feels it"><p class="ad-text">Pages that ask the database something big wait up to 30 seconds and then fail. Everything else stays quick.</p></Panel>
+                    </aside>
+                </div>
+            }
+            else
+            {
+                <AdminHead Title="The database" Icon="AdminParts.Site.Icon" Note="How it’s doing, and what it took with it." Way="Way" />
+                <Loading Skeleton="SkeletonShape.Block" Label="How the database is doing" />
+            }
+        </div>
+    </PageFrame>
+}
+
+@code {
+    private static readonly TimeSpan ADay = TimeSpan.FromHours(24);
+    private static readonly TimeSpan BeforeTheWorst = TimeSpan.FromHours(2);
+    private static readonly IReadOnlyList<Crumb> Way = [new Crumb("Admin", "/Admin"), new Crumb(AdminParts.Site.Name, AdminParts.Site.Href)];
+
+    private StartsAndPutAwayRecord _upkeep = new([], []);
+    private IReadOnlyList<RunRecord> _crashes = [];
+    private Func<RunRecord, CrashReason> _reasons = null!;
+
+    private IReadOnlyList<(RunsIn Where, RunRecord[] Runs)> Fell => _crashes.Where(run => run.CrashedOnTheDatabase && AdminParts.WhereItRuns(run.Name) != null).OrderByDescending(run => run.EndedAt)
+        .GroupBy(run => run.Name).Select(runs => (AdminParts.WhereItRuns(runs.Key)!, runs.ToArray())).ToArray();
+
+    protected override bool Shows(RunRecord run) => true;
+
+    protected override async Task ReadMoreAsync()
+    {
+        var upkeep = Mediator.Send(new GetStartsAndPutAwayQuery(Now - ADay));
+        _crashes = await Mediator.Send(new GetCrashesQuery(Now - ADay));
+        _upkeep = await upkeep;
+    }
+
+    protected override async Task WhenReadAsync(AdminRuns runs)
+    {
+        _reasons = await CrashReason.ReadAsync(Mediator, runs.Broken.Select(each => each.Run).Where(run => Fell.Any(each => each.Where.RunName == run.Name)));
+    }
+
+    private static IEnumerable<RunErrorRecord> ErrorsOf(RunRecord run) => run.Errors.Where(error => !error.WentOn);
+
+    private static string HowLong(IReadOnlyList<RunRecord> all)
+    {
+        var (times, longest) = (all.Sum(run => ErrorsOf(run).Count()), all.SelectMany(ErrorsOf).Max(error => error.After));
+        return times == 1 ? $"gave up after {Length.Of(longest)}" : $"{(times == 2 ? "twice" : $"{times} times")}, each after {Length.Of(longest)} or less";
+    }
+
+    private IReadOnlyList<DateTimeOffset> RestartsBefore(SlowDatabase slow)
+    {
+        return slow.WorstHour is not { } worst ? [] : _upkeep.Starts.Select(start => start.At).Where(at => at > worst.Hour - BeforeTheWorst && at < worst.Hour.AddHours(1)).Order().ToArray();
+    }
+
+    private static AdminButton? ButtonOf(RunsIn where) => where.Part.OneLastPress.Concat(where.Part.Buttons).FirstOrDefault(button => button.RunNames.Contains(where.RunName));
+
+    private static string? QuestionOf(RunsIn where) => where.Job == null ? ButtonOf(where)!.Question : where.Job.Question;
+
+    private static object MessageOf(RunsIn where) => where.Job?.Press.Message ?? ButtonOf(where)!.Sends!(ButtonOf(where)!.Mixes.FirstOrDefault(mix => ButtonOf(where)!.NameOfItsRun(mix) == where.RunName));
+
+    private RenderFragment Act(RunsIn where, AdminRuns runs) => @<text>
+        @if (runs.LastOf(where.RunName)?.Run.Broke == false)
+        {
+            <span class="ad-since"><Icon Name="IconName.Good" Tone="Tone.Good" />Ran since</span>
+        }
+        else if (where.Job is { } job)
+        {
+            <RunNow Job="job" Words="Run again" Icon="IconName.Refresh" IsRunning="@(runs.RunningOf(where.RunName) != null)" OnPress="press => PressAsync(press.Run, press.Message)" />
+        }
+        else if (ButtonOf(where)!.Asks == null || runs.RunningOf(where.RunName) != null)
+        {
+            <Button Size="LibrarySize.Small" Icon="IconName.Refresh" Busy="@(runs.RunningOf(where.RunName) != null)" OnClick="() => PressAsync(where.RunName, MessageOf(where))">Run again</Button>
+        }
+        else
+        {
+            <Button Size="LibrarySize.Small" Icon="IconName.Refresh" Opens="@QuestionOf(where)">Run again</Button>
+            <ConfirmButton id="@QuestionOf(where)" Size="LibrarySize.Small" Question="@($"{where.Name}?")" Note="@ButtonOf(where)!.Asks" Yes="Run it again" OnConfirm="() => PressAsync(where.RunName, MessageOf(where))" />
+        }
+    </text>;
+}

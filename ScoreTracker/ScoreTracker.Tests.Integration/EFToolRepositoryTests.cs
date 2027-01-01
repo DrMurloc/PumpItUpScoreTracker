@@ -528,9 +528,8 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "ADMIN-005")]
     [Trait("Verifies", "ADMIN-020")]
-    public async Task ToolsAreCountedByWhoSeesThemAndListedInBriefWithEveryState()
+    public async Task ToolsAreListedInBriefWhoeverSeesThem()
     {
         var repository = BuildRepository();
         await SaveTool(repository, "Zebra", configure: PublicAndPooled);
@@ -541,7 +540,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
             tool.RequestListing(makerHasDiscord: true);
         });
 
-        Assert.Equal(1, await repository.CountByVisibility(ToolVisibility.PendingApproval));
         Assert.Equal([("Ant", null), ("Bee", "Counts bees"), ("Zebra", "A tool")], (await repository.GetAllInBrief()).Select(tool => (tool.Name, tool.Description)));
     }
 }

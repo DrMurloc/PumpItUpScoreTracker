@@ -9,8 +9,7 @@ internal sealed class RunQueryHandler(IRunRepository runs) : IRequestHandler<Get
     IRequestHandler<GetRunsQuery, IReadOnlyList<RunRecord>>,
     IRequestHandler<GetRunHistoryQuery, IReadOnlyList<PastRunRecord>>,
     IRequestHandler<GetRunDaysQuery, RunDaysRecord>,
-    IRequestHandler<GetCrashesQuery, IReadOnlyList<RunRecord>>,
-    IRequestHandler<GetSiteStartsQuery, IReadOnlyList<SiteStartRecord>>
+    IRequestHandler<GetCrashesQuery, IReadOnlyList<RunRecord>>
 {
     public Task<IReadOnlyList<LastRunRecord>> Handle(GetLastRunsQuery request, CancellationToken cancellationToken) => runs.GetLast(cancellationToken);
 
@@ -25,7 +24,4 @@ internal sealed class RunQueryHandler(IRunRepository runs) : IRequestHandler<Get
 
     public Task<IReadOnlyList<RunRecord>> Handle(GetCrashesQuery request, CancellationToken cancellationToken) =>
         runs.GetCrashes(request.Since, request.Name, cancellationToken);
-
-    public Task<IReadOnlyList<SiteStartRecord>> Handle(GetSiteStartsQuery request, CancellationToken cancellationToken) =>
-        runs.GetStarts(request.Since, cancellationToken);
 }

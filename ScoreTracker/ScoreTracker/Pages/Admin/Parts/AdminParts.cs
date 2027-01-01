@@ -14,6 +14,7 @@ public static class AdminParts
 {
     public const string ReadsTheBoards = "start-phoenix2-leaderboard-import";
     public const string OpensTheSeason = "roll-season";
+    public const string TheDatabase = "/Admin/Site/database";
 
     private const string AtOnce = "At once";
     private const string Seconds = "Seconds";
@@ -257,6 +258,7 @@ public static class AdminParts
 
     public static bool IsAPage(string path)
     {
+        if (path.Equals(TheDatabase, StringComparison.OrdinalIgnoreCase)) return true;
         return path.Trim('/').Split('/') switch
         {
             [_] => true,

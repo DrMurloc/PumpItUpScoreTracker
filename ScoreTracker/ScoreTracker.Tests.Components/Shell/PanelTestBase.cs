@@ -11,6 +11,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -27,8 +28,11 @@ public abstract class PanelTestBase : ComponentTestBase
     protected static readonly User PlayerSix = new(Guid.Parse("66666666-6666-6666-6666-666666666666"), "PlayerSix", true,
         "EXAMPLE", new Uri("https://piu.test/six.png"), null);
 
+    private readonly Mock<IDateTimeOffsetAccessor> _clock = new();
+
     protected PanelTestBase()
     {
+        _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 12, 24, 15, 0, 0, TimeSpan.Zero));
         CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo("en-US");
         foreach (var toggle in Enum.GetValues<FeatureToggle>()) Toggles.Set(toggle, FeatureState.Live);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -41,7 +45,7 @@ public abstract class PanelTestBase : ComponentTestBase
         GivenCommunities();
         Services.AddSingleton(SearchDestinationsBuilderTests.Texts);
         Services.AddMemoryCache();
-        Services.AddScoped<SearchFiles>().AddScoped<PanelModelFactory>().AddSingleton<AdminNews>();
+        Services.AddScoped<SearchFiles>().AddScoped<PanelModelFactory>().AddSingleton(_clock.Object).AddSingleton<AdminNews>();
         Services.AddSingleton(Mock.Of<IImportCredentialClientStore>()).AddSingleton<IUiNotificationHub, UiNotificationHub>()
             .AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>();
     }

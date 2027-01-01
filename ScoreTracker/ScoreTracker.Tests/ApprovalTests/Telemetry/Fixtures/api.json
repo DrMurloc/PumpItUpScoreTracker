@@ -1,0 +1,14 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "name", "type": "string"}, {"name": "rows_", "type": "long"}, {"name": "bad", "type": "long"}, {"name": "p50", "type": "real"}, {"name": "p95", "type": "real"}],"rows":[
+["GET Players/GetScores [playerId]", 8051, 0, 111.252, 447.76],
+["GET Charts/Get", 2317, 0, 157.697, 414.004],
+["GET Official/GetChartBoard [chartId]", 1180, 24, 405.342, 511.625],
+["GET Players/GetPlayerStats [playerId]", 622, 15, 465.391, 645.159],
+["GET Players/GetPlayers", 494, 0, 467.598, 709.416],
+["GET TierLists/GetOfficialScoresTierList", 358, 0, 107.387, 133.939],
+["GET TierLists/GetPassCountTierList", 337, 0, 108.722, 136.695],
+["POST Players/RecordPlays", 337, 1, 417.924, 1119.462],
+["POST PhoenixScores/RecordScore", 173, 173, 97.287, 150.01],
+["GET Charts/GetOne [chartId]", 129, 0, 464.06, 830.774],
+["GET Players/GetStats", 99, 0, 956.125, 1543.022],
+["GET Players/GetPlayer [playerId]", 83, 0, 183.037, 356.421]
+]}]}

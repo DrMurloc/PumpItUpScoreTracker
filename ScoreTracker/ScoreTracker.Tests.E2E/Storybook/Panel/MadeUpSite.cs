@@ -25,6 +25,7 @@ using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Search;
 using ScoreTracker.Web;
+using ScoreTracker.Web.Accessors;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Navigation;
@@ -57,7 +58,7 @@ public static class MadeUpSite
                 Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)))
             .AddScoped<IHardmodeChartReader, WhatGlowsInTheSamples>().AddScoped<DifficultyGlow>().AddScoped<ScoreColorPreferences>().AddTransient<ChartOpening>().AddTransient<ChartStats>()
             .AddCascadingValue<IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>())
-            .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddSingleton<AdminNews>().AddScoped<PanelModelFactory>()
+            .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddSingleton<IDateTimeOffsetAccessor, DateTimeOffsetAccessor>().AddSingleton<AdminNews>().AddScoped<PanelModelFactory>()
             .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
             .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>().AddScoped<PageDockService>().AddMudServices();
     }

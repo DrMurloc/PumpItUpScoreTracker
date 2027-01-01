@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Pages.Admin.Parts;
@@ -47,7 +48,7 @@ public sealed class PanelAdminTests : PanelTestBase
         Assert.Equal("Admin", shell.FindAll("[data-panel=sheet] .sh-group > h3").Last().TextContent);
         Assert.Equal(4, shell.Find(".sh-columns").ChildElementCount);
         Assert.Equal("/Admin/Ratings", Assert.Single(shell.FindAll("[data-panel=panel] .sh-menu a[aria-current]")).GetAttribute("href"));
-        Assert.Empty(shell.FindAll(".sh-count, .sh-broken"));
+        Assert.Empty(shell.FindAll(".sh-count, .sh-trouble"));
         Assert.Equal(["Your page", "Import Scores", "Account", "Admin", "Logout"], shell.FindAll("[data-panel=own] a").Select(row => row.TextContent.Replace("PlayerSix", "").Trim()));
     }
 
@@ -61,9 +62,23 @@ public sealed class PanelAdminTests : PanelTestBase
 
         var shell = await RenderAsync(true);
 
-        Assert.Single(shell.FindAll("[data-panel=face] .sh-broken"));
+        Assert.True(Assert.Single(shell.FindAll("[data-panel=face] .sh-trouble")).HasAttribute("data-red"));
         Assert.Equal("Season ratings crashed", shell.Find("[data-panel=own] a[href='/Admin'] small").TextContent);
         Assert.Equal([("Ratings", "!"), ("Players", "2")], shell.FindAll("[data-panel=panel] .sh-count").Select(mark => (mark.ParentElement!.QuerySelector("span")!.TextContent, mark.TextContent)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-030")]
+    public async Task ThatAToolLosesDataIsAYellowDotAndAYellowMark()
+    {
+        var days = Enumerable.Range(-13, 14).Select(new DateOnly(2026, 12, 24).AddDays).Select(day => new ToolDayRecord(day, 10, 5, 5, 0, null)).ToArray();
+        News.Know([new ToolHealthRecord(Guid.NewGuid(), "Slow Ledger", ToolVisibility.Public, WebhookMode.PiuGameSession, 3, days)], []);
+
+        var shell = await RenderAsync(true);
+
+        Assert.False(Assert.Single(shell.FindAll("[data-panel=face] .sh-trouble")).HasAttribute("data-red"));
+        Assert.Equal("Slow Ledger loses about half of what it’s sent", shell.Find("[data-panel=own] a[href='/Admin'] small").TextContent);
+        Assert.Equal(("Tools", "yellow"), shell.FindAll("[data-panel=panel] .sh-count").Select(mark => (mark.ParentElement!.QuerySelector("span")!.TextContent, mark.GetAttribute("data-trouble"))).Single());
     }
 
     [Fact]
@@ -93,7 +108,7 @@ public sealed class PanelAdminTests : PanelTestBase
         Assert.DoesNotContain("admin", shell.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Season ratings", shell.Markup);
         Assert.Equal(3, shell.Find(".sh-columns").ChildElementCount);
-        Assert.Empty(shell.FindAll(".sh-count, .sh-broken"));
+        Assert.Empty(shell.FindAll(".sh-count, .sh-trouble"));
     }
 
     [Fact]

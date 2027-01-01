@@ -115,14 +115,6 @@ internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> f
         await database.Set<RunEntity>().Where(r => r.Id == run && r.Outcome == Finished).ExecuteUpdateAsync(r => r.SetProperty(e => e.HiddenAt, at), cancellationToken);
     }
 
-    public async Task<IReadOnlyList<SiteStartRecord>> GetStarts(DateTimeOffset since, CancellationToken cancellationToken)
-    {
-        await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var starts = await database.Set<SiteStartEntity>().AsNoTracking().OrderBy(s => s.At).ToArrayAsync(cancellationToken);
-        return starts.Select((start, i) => new SiteStartRecord(start.At, start.Commit, i > 0 && starts[i - 1].Commit != start.Commit))
-            .Where(start => start.At >= since).Reverse().ToArray();
-    }
-
     private async Task<IReadOnlyList<RunRecord>> Read(Func<IQueryable<RunEntity>, IQueryable<RunEntity>> which, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
