@@ -36,6 +36,7 @@ public sealed class RenderModeDeclarationTests
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",
         "Tools/MixChangesPage.razor",
+        "SongsPage.razor",
         "TierLists/TierListsPage.razor",
         "Progress/PlayerSessionsPage.razor",
         "Randomizer/TournamentPage.razor",

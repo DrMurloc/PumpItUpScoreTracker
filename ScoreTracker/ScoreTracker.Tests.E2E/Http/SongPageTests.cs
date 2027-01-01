@@ -63,6 +63,27 @@ public sealed class SongPageTests(E2EAppFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-018")]
+    [Trait("Verifies", "SONGPAGE-001")]
+    [Trait("Verifies", "SONGPAGE-009")]
+    public async Task TheListOfSongsIsInTheFirstAnswerToo()
+    {
+        await _visitor.GetStringAsync("/Songs");
+
+        var html = "";
+        var statements = await fixture.Statements.During(async () => html = await _visitor.ReadAsync("/Songs"));
+        var all = await _visitor.ReadAsync("/Songs?Mixes=All&Text=sid&Filter=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&Sort=%3Cimg%20src%3Dx%3E");
+
+        Assert.Contains("<title>Phoenix 2 song list | PIU Scores</title>", html, StringComparison.Ordinal);
+        Assert.Matches("<h1>Songs</h1>", html);
+        Assert.Equal(["/Songs/good-night", "/Songs/step-kara"], Regex.Matches(html, "class=\"name\" href=\"(/Songs/[^\"]+)\"").Select(song => song.Groups[1].Value).Distinct());
+        Assert.Contains("href=\"/Charts/phoenix-2/step/s7\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(statements, statement => statement.Contains("PhoenixRecord", StringComparison.Ordinal) || statement.Contains("[ChartMix]", StringComparison.Ordinal));
+        Assert.DoesNotContain("<img src=x", await _visitor.GetStringAsync("/Songs?Text=%3Cimg%20src%3Dx%3E&Filter=%3Cimg%20src%3Dx%3E"), StringComparison.Ordinal);
+        Assert.NotEmpty(all);
+    }
+
+    [Fact]
     [Trait("Verifies", "SONGPAGE-004")]
     [Trait("Verifies", "SONGPAGE-009")]
     public async Task APlayersOwnBestsStandInItAsItArrivesAndInNobodyElses()

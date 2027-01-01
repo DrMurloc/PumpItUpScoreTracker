@@ -106,9 +106,24 @@ public sealed class StaticHeadResolverTests
         Assert.Equal(("https://piuscores.arroweclip.se/Songs/step", null, null), (head.Canonical, head.OgImage, head.SongName));
     }
 
+    [Fact]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-018")]
+    public async Task TheSongListsHeadCountsTheSongsOfTheMixInView()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _mediator.Setup(m => m.Send(new GetChartsQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "Slam", "Slam", "Bee" }.Select((song, level) => ChartSlugsTests.BuildChart(Guid.NewGuid(), song, MixEnum.Phoenix2, level + 5, ChartType.Single)).ToArray());
+
+        var head = await Build().Resolve("/Songs", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("Phoenix 2 song list", "2 songs on Phoenix 2, with levels, step artists, BPM and each mix they were on.", "https://piuscores.arroweclip.se/Songs", null), (head!.Title, head.Description, head.Canonical, head.OgImage));
+    }
+
     [Theory]
     [Trait("Verifies", "SEO-004")]
     [Trait("Verifies", "TOGGLE-002")]
+    [InlineData("/Songs", FeatureState.SemiDark, false)]
     [InlineData("/Songs/good-night", FeatureState.SemiDark, false)]
     [InlineData("/Songs/good-night/s20", FeatureState.Live, false)]
     [InlineData("/Songs/no-such-song", FeatureState.Live, true)]
