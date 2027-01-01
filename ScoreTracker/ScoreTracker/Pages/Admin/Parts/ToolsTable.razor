@@ -1,6 +1,6 @@
 <Panel Title="Every tool" Note="What each was sent, and what it lost, two weeks" Flush="true">
     <ul class="ad-tools">
-        @foreach (var tool in Tools.Where(IsUsed).OrderByDescending(tool => Losing(tool) != null).ThenByDescending(tool => tool.Days.Sum(day => day.Sent + day.Calls)))
+        @foreach (var tool in Used.Take(MostDrawn))
         {
             <li @key="tool.Id" data-waits-on="@(Losing(tool) != null ? "" : null)">
                 <Monogram Name="@tool.Name" Size="ArtSize.Tile" />
@@ -37,16 +37,24 @@
             </li>
         }
     </ul>
+    @if (Used.Count > MostDrawn)
+    {
+        <p class="ad-quiet">And @(Used.Count - MostDrawn) more that were used.</p>
+    }
     @if (Tools.Where(tool => !IsUsed(tool)).Select(tool => tool.Name).ToArray() is { Length: > 0 } quiet)
     {
-        <p class="ad-quiet">Quiet for two weeks: @string.Join(", ", quiet).</p>
+        <p class="ad-quiet">Quiet for two weeks: @string.Join(", ", quiet.Take(MostDrawn))@(quiet.Length > MostDrawn ? $" and {quiet.Length - MostDrawn} more" : "").</p>
     }
 </Panel>
 
 @code {
+    private const int MostDrawn = 50;
+
     [Parameter] [EditorRequired] public IReadOnlyList<ToolHealthRecord> Tools { get; set; } = [];
 
     [Parameter] [EditorRequired] public AdminHealth Health { get; set; } = null!;
+
+    private IReadOnlyList<ToolHealthRecord> Used => Tools.Where(IsUsed).OrderByDescending(tool => Losing(tool) != null).ThenByDescending(tool => tool.Days.Sum(day => day.Sent + day.Calls)).ToArray();
 
     private AzureAnswer Azure => Health.Azure;
 

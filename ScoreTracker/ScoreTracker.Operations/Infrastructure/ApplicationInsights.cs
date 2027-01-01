@@ -48,7 +48,8 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         var api = Ask(Question.Api, row => (Call: row.Text("name").Split(" [")[0], Calls: row.Count("rows_"), Failed: row.Count("bad"), Usual: row.Milliseconds("p50"), Slowest: row.Milliseconds("p95")));
         var tools = Ask(Question.Tools, row => (Tool: row.Text("tool"), Calls: row.Count("rows_"), Failed: row.Count("bad"), Slowest: row.Milliseconds("p95")));
         var errors = Ask(Question.Errors, row => (Problem: row.Text("problemId"), Kind: row.Text("type"), Text: row.Text("msg"), Category: row.Text("cat")), patience.Token);
-        var errorHours = Ask(Question.ErrorHours, row => (Of: row.Text("problemId"), row.Time, Count: row.Count("kept")), patience.Token);
+        var problems = new Dictionary<string, string>();
+        var errorHours = Ask(Question.ErrorHours, row => (Of: TheSame(row.Text("problemId")), row.Time, Count: row.Count("kept")), patience.Token);
         var refused = Ask(Question.RefusedHours, row => (Of: row.Text("k"), row.Time, Count: row.Count("kept")), patience.Token);
         var countries = Ask(Question.RefusedFrom, row => (Of: row.Text("k"), Country: row.Text("country"), Count: row.Count("kept")), patience.Token);
         var callers = Ask(Question.RefusedCallers, row => (Of: row.Text("k"), Caller: row.Text("caller"), Count: row.Count("kept")), patience.Token);
@@ -66,6 +67,8 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         {
             Logged = await WhatWasLoggedAsync()
         };
+
+        string TheSame(string problem) => problems.TryAdd(problem, problem) ? problem : problems[problem];
 
         async Task<LoggedRecord?> WhatWasLoggedAsync()
         {
@@ -92,7 +95,7 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
             request.Options.Set(Question.Asked, question.RecordedAs);
             try
             {
-                using var response = await client.SendAsync(request, until);
+                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, until);
                 if (!response.IsSuccessStatusCode) throw new NoAnswerException($"{question.RecordedAs} got {(int)response.StatusCode}");
                 using var answer = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(until), cancellationToken: until);
                 return AnswerRow.ReadAll(answer.RootElement).Select(read).ToArray();

@@ -253,6 +253,8 @@ public sealed class IssueRulesTests
         Assert.Equal((IssueCause.CrashedWork, 4, IssueState.NowAndThen), (issue.Cause, issue.DaysSeen, issue.State));
         Assert.Equal(["CommunityFeed", "mended", "mended", "broken again"], issue.Crashes.Select(run => run.Name));
         Assert.Empty(Gather(null, [Crash("broken", 1, 1)]).Shown);
+        Assert.False(issue.HasMoreErrors);
+        Assert.True(Assert.Single(Gather(null, [.. Enumerable.Repeat(Crash("mended", 5), 500)]).Shown).HasMoreErrors);
     }
 
     [Theory]

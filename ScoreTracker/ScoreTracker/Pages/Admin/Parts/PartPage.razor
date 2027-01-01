@@ -14,9 +14,13 @@
             @if (Troubles.Count > 0 || SaysAzureApart)
             {
                 <ul class="piu-list ad-news">
-                    @foreach (var line in Troubles.SelectMany(Lines))
+                    @foreach (var line in Troubles.ThatAreDrawn().SelectMany(Lines))
                     {
                         <TroubleLine @key="(line.Trouble, line.Title)" Trouble="line.Trouble" Title="@line.Title" Note="@line.Note" Href="@line.Href" See="@line.See" OnKnown="PutAwayAsync" />
+                    }
+                    @if (Troubles.ToolsLeftOut() is > 0 and var more)
+                    {
+                        <ListRow Title="@($"And {more} more {(more == 1 ? "tool loses" : "tools lose")} what they’re sent")" />
                     }
                     @if (SaysAzureApart)
                     {

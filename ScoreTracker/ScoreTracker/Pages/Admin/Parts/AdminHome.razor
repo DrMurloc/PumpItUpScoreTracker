@@ -78,9 +78,13 @@
                             <Actions><Button Size="LibrarySize.Small" Href="@where.Href">See it</Button></Actions>
                         </WorkRun>
                     }
-                    @foreach (var other in Others)
+                    @foreach (var other in Others.ThatAreDrawn())
                     {
                         <TroubleLine @key="other" Trouble="other" Note="@(Top == null || other is CrashedWork ? other.Note(Now, _reasons, Health) : null)" Href="@other.Href()" OnKnown="PutAwayAsync" />
+                    }
+                    @if (Others.ToolsLeftOut() is > 0 and var more)
+                    {
+                        <ListRow Title="@($"And {more} more {(more == 1 ? "tool loses" : "tools lose")} what they’re sent")" Href="@AdminParts.Tools.Href" />
                     }
                     @if (SaysAzureApart)
                     {

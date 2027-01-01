@@ -96,6 +96,7 @@ public sealed class SmallThingsTests : AdminTestBase
 
         Assert.Contains("refused, asked by the tool Slow Ledger or with a player’s own token. Most", (Issue(IssueCause.RefusedCall) with { AskedBy = [$"tool {tool.Id}", "personal"] }).What([tool]));
         Assert.Contains("was refused. Most", Issue(IssueCause.RefusedCall).What([]));
+        Assert.Contains("the tool 4 or by the tool 5 or 2 others. Most", (Issue(IssueCause.RefusedCall) with { AskedBy = [.. Enumerable.Range(1, 7).Select(i => $"tool {i}")] }).What([]));
     }
 
     [Fact]

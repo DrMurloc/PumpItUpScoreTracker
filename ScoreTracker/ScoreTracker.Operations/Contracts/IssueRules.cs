@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using ScoreTracker.Operations.Contracts.Queries;
 using ScoreTracker.Operations.Domain;
 
 namespace ScoreTracker.Operations.Contracts;
@@ -79,7 +80,7 @@ public static partial class IssueRules
         var crashes = runs.Where(each => each.Run.Broke).GroupBy(each => each.Run.Name)
             .SelectMany(work => work.OrderByDescending(each => each.Run.EndedAt).Where((each, at) => each.Run.Kind == RunKind.OnItsOwn || at >= each.BrokeInARow)).Select(each => each.Run).OrderByDescending(run => run.EndedAt).ToArray();
         return Weigh(KeyOf(IssueCause.CrashedWork), IssueCause.CrashedWork, crashes.Select(run => new HourCountRecord(Calendar.HourOf(run.EndedAt!.Value), 1)), calendar, hour => hour.Count) is { } found
-            ? found with { Issue = found.Issue with { Crashes = crashes.Where(run => calendar.WindowOf(Calendar.HourOf(run.EndedAt!.Value)) != null).ToArray() } }
+            ? found with { Issue = found.Issue with { Crashes = crashes.Where(run => calendar.WindowOf(Calendar.HourOf(run.EndedAt!.Value)) != null).ToArray(), HasMoreErrors = runs.Count(each => each.Run.Broke) >= GetCrashesQuery.Most } }
             : null;
     }
 

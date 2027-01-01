@@ -228,6 +228,24 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Assert.Equal(["Example Tracker loses over half of what it’s sent Its server takes longer than 10 seconds to answer. A session is handed over once, so what’s lost is gone. I know"], Lines(page));
     }
 
+    [Fact]
+    [Trait("Verifies", "HEALTH-004")]
+    [Trait("Verifies", "HEALTH-009")]
+    public void WithManyToolsTwentyLinesOfTroubleFiftyToolsAndFiftyQuietNamesAreDrawnWithHowManyMoreThereAre()
+    {
+        ToolsInUse.AddRange(Enumerable.Range(1, 60).Select(i => Tool($"Example Tracker {i}", mode: WebhookMode.ScorePush, day: _ => Sent(10, i <= 25 ? 9 : 0))));
+        ToolsInUse.AddRange(Enumerable.Range(1, 52).Select(i => Tool($"Folder Counter {i}")));
+
+        var page = OpenPart("Tools");
+        var tools = Panel(page, "Every tool");
+
+        Assert.Equal((21, "And 5 more tools lose what they’re sent"), (Lines(page).Length, Lines(page)[^1]));
+        Assert.Equal(50, tools.QuerySelectorAll(".ad-tools > li").Length);
+        Assert.Equal(25, tools.QuerySelectorAll("[data-loses]").Length);
+        Assert.Equal("And 10 more that were used.", Words(tools.QuerySelectorAll(".ad-quiet")[0]));
+        Assert.EndsWith("Folder Counter 50 and 2 more.", Words(tools.QuerySelectorAll(".ad-quiet")[1]));
+    }
+
     [Theory]
     [Trait("Verifies", "HEALTH-009")]
     [InlineData(WebhookMode.ScorePush, 0, "Its server turns it down, or can’t be reached. Each is tried five times within about an hour, then it’s gone.")]
