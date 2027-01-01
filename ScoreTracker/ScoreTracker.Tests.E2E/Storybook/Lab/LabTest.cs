@@ -66,19 +66,37 @@ public abstract class LabTest(StorybookFixture storybook) : IClassFixture<Storyb
         await Page.AddInitScriptAsync("window.drops = 0; addEventListener('components-reconnect-state-changed', e => { if (e.detail.state !== 'hide') window.drops++; }, true)");
         if (before != null) await before(Page);
         await StorybookFixture.OpenWithItsFilesAsync(Page, () => Page.GotoAsync($"/Lab/{what}"));
-        if (what.StartsWith("Live", StringComparison.Ordinal))
-        {
-            await Expect(Box("redraws")).ToHaveCountAsync(1);
-            await FramesAsync(2);
-        }
-
-        await Page.EvaluateAsync("() => document.fonts.ready.then(() => { })").WaitAsync(LongerThanItEverTakes);
+        await UntilItStandsAsync();
 
         Line.EachWay = TimeSpan.FromMilliseconds(75);
         Page.Request += (_, request) =>
         {
             if (!new Uri(request.Url).AbsolutePath.StartsWith("/_", StringComparison.Ordinal)) _asked.Add(request.Url);
         };
+    }
+
+    protected async Task VisitAsync(string what)
+    {
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
+        await StorybookFixture.OpenWithItsFilesAsync(Page, () => Page.GotoAsync($"/Lab/{what}"));
+        await UntilItStandsAsync();
+    }
+
+    protected async Task ReloadAsync()
+    {
+        await Page.ReloadAsync();
+        await UntilItStandsAsync();
+    }
+
+    protected async Task UntilItStandsAsync()
+    {
+        if (new Uri(Page.Url).AbsolutePath.StartsWith("/Lab/Live", StringComparison.Ordinal))
+        {
+            await Expect(Box("redraws")).ToHaveCountAsync(1);
+            await FramesAsync(2);
+        }
+
+        await Page.EvaluateAsync("() => document.fonts.ready.then(() => { })").WaitAsync(LongerThanItEverTakes);
     }
 
     protected async Task LoseTheLineAsync()

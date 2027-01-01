@@ -196,7 +196,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await Box("player").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/Lab/Rows$", RegexOptions.None, TimeSpan.FromSeconds(1)));
 
-        await Page.GotoAsync("/Lab/LiveOnwards");
+        await VisitAsync("LiveOnwards");
         await UntilThePageHasHeardAsync();
         await Page.EvaluateAsync("""
             window.passed = [];
@@ -341,7 +341,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await PressAsync("go");
         await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Rows");
 
-        await Page.GotoAsync("/Lab/Live");
+        await VisitAsync("Live");
         await PressAsync("show");
         await ExpectOpenAsync("gone");
         await ExpectStepAsync();

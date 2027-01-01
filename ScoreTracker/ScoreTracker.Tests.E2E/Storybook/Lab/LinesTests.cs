@@ -134,7 +134,7 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(number).ToHaveTextAsync("18,737");
         await Expect(Page.Locator("#total .n > .piu-hide")).ToHaveTextAsync("18,737.55");
 
-        await Page.ReloadAsync();
+        await ReloadAsync();
         await Page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });
         await Page.EvaluateAsync("""
             () => new MutationObserver(all => all.forEach(each => { if (each.type === 'characterData' && each.target.parentElement.closest('#total')) window.moved = true; }))

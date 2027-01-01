@@ -18,6 +18,7 @@ public sealed class StepTests(StorybookFixture storybook) : LabTest(storybook)
 
         await PressAsync("again");
         await Page.WaitForFunctionAsync("window.before === undefined && document.querySelector('#redraws')");
+        await UntilItStandsAsync();
         await ExpectClosedAsync("loaded");
 
         await OpenLoadedAsync();
