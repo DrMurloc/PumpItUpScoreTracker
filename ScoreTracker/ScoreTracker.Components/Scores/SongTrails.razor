@@ -49,7 +49,9 @@
     private const double ALetter = .3;
     private const double NarrowestOld = 2.5;
     private const int TooNear = 4;
+    private const int TooNearAtTheEnd = 7;
     private const int AtTheEdge = 3;
+    private const double RoomForAName = 3.75;
 
     private MixEnum[] _olds = [];
     private MixEnum[] _mains = [];
@@ -109,7 +111,7 @@
     private string Tracks(bool thin) => string.Join(" ", new[] { _olds, _mains, _besides }.Where(part => part.Length > 0).Select(part => string.Join(" ", part.Select(mix => WidthOf(mix, thin)))).Aggregate((before, after) => $"{before} {(thin ? ".375rem" : "1rem")} {after}"));
 
     private string WidthOf(MixEnum mix, bool thin) =>
-        mix.HasTheOldScale() ? thin ? "0" : "minmax(0,.6fr)"
+        mix.HasTheOldScale() ? thin ? "0" : $"minmax({(_olds.Length > AtTheEdge ? "0" : (RoomForAName / _olds.Length).Rem())},.6fr)"
         : mix.IsBesideTheMainLine() ? thin ? "1.25rem" : "minmax(1.5rem,.8fr)"
         : !thin && _numbered.Contains(mix) ? "minmax(3.375rem,1.7fr)" : "minmax(0,1fr)";
 
@@ -203,8 +205,9 @@
         foreach (var stop in chart.Old)
         {
             var (name, at) = (TrailWords.ThenOf(chart.Chart, stop, L), Array.IndexOf(_olds, stop.Mix));
-            var (isNew, isUp) = (name != before, at - last < TooNear);
-            yield return (stop, isNew ? name : null, isUp, at >= _olds.Length - AtTheEdge);
+            var (isNew, isAtTheEnd) = (name != before, at > 0 && at >= _olds.Length - AtTheEdge);
+            var isUp = at - last < (isAtTheEnd ? TooNearAtTheEnd : TooNear);
+            yield return (stop, isNew ? name : null, isUp, isAtTheEnd);
             if (isNew) last = isUp ? -2 * TooNear : at;
             before = name;
         }

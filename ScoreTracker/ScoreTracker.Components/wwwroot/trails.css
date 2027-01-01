@@ -103,6 +103,7 @@ a.piu-trail:focus-visible{outline:2px solid var(--ring);outline-offset:-3px;bord
 .piu-songtrails>.chart:has(>.hit:active){background:var(--press)}
 .piu-songtrails .who{grid-column:1;grid-row:1;align-self:center;display:flex;align-items:center;gap:.5rem;min-width:0;padding-right:.75rem}
 .piu-songtrails .who>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;overflow-wrap:anywhere;color:var(--mix-ink-muted);font-size:var(--type-note);line-height:1.25}
+@container trails (min-width:34.01rem){.piu-songtrails .who:has(>.piu-bubble[data-slot]){flex-direction:column;align-items:flex-start;gap:.125rem}}
 .piu-songtrails :is(.now,.once){display:none}
 .piu-songtrails .c{--h:20px;position:relative;grid-row:1;height:100%;min-width:0}
 .piu-songtrails .c>i:not(.step){position:absolute;inset:auto 0 0;height:var(--h);background:linear-gradient(color-mix(in srgb,var(--mix-ink) 17%,transparent),color-mix(in srgb,var(--mix-ink) 6%,transparent));border-top:2px solid var(--mix-ink)}
