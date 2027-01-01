@@ -1,0 +1,98 @@
+@implements IDisposable
+@using ScoreTracker.Catalog.Contracts.Events
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.SharedKernel.Models
+@inject IMediator Mediator
+@inject IUiNotificationHub Hub
+
+<Panel Title="New patch" id="@($"do-{Button.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
+    @if (_patch is { } patch)
+    {
+        <div class="ad-patch">
+            <div class="words">@if (patch.Plan is { } plan) {@Out(plan)} else if (patch.LastIn is { } last) {@In(last)} else {<b>No version is in yet</b>}</div>
+            <div class="act"><Button Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="@(() => OnPress.InvokeAsync((Button.OldName, Button.Sends!(MixEnum.Phoenix2))))">Look for the next one</Button></div>
+            @if (patch.Gathering is { } gathering)
+            {
+                <div class="wide">
+                    <TickSteps Label="Look for the next one" Steps="gathering.InSteps()" />
+                    <p class="ad-said">@(gathering.IsOver ? $"Looked {Eastern.When(gathering.BeganAt, Now)}." : "It takes some minutes. You can leave, this goes on.")</p>
+                </div>
+            }
+            else if (Runs.PressOf(Button.OldName) is { Broke: true } broken)
+            {
+                <div class="wide"><PressLine Run="broken" Now="Now" Reason="@Reasons(broken)" OnAgain="() => OnPress.InvokeAsync((Button.OldName, Button.Sends!(MixEnum.Phoenix2)))" /></div>
+            }
+            @if (patch.Plan is { Disagreements: > 0 } unsettled)
+            {
+                <div class="wide told">
+                    <h3>What doesn’t agree</h3>
+                    @foreach (var song in unsettled.ToBringIn.Where(song => song.Disagreements.Count > 0))
+                    {
+                        <p @key="song.Name"><b>@song.Name</b> @song.Disagreements.InWords()</p>
+                    }
+                    @foreach (var loose in unsettled.Loose)
+                    {
+                        <p>@(new[] { loose }.InWords())</p>
+                    }
+                </div>
+            }
+        </div>
+        @if (patch.Plan?.ToBringIn.ToArray() is { Length: > 0 } songs)
+        {
+            <ul class="ad-songs">
+                @foreach (var song in songs)
+                {
+                    <li @key="song.Name">
+                        @if (song.Jacket is { } jacket) {<Jacket Song="@(new Song(song.Name, song.Type ?? SongType.Arcade, jacket, song.Length ?? TimeSpan.Zero, song.Artist ?? song.Name, song.Bpm))" Size="ArtSize.Row" />} else {<span class="none"></span>}
+                        <div class="words"><b>@song.Name</b><small>@song.InOneLine()</small></div>
+                        <span class="balls">@foreach (var (type, level) in song.Charts.Select(each => each.Chart)) {<DifficultyBubble Type="type" Level="level" Mix="MixEnum.Phoenix2" Size="ArtSize.Row" />}</span>
+                    </li>
+                }
+            </ul>
+        }
+    }
+    else
+    {
+        <div class="ad-patch"><div class="wide"><Loading Skeleton="SkeletonShape.Block" Label="The newest update" /></div></div>
+    }
+</Panel>
+
+@code {
+    private NewPatchRecord? _patch;
+    private IDisposable? _news;
+
+    [Parameter] [EditorRequired] public AdminButton Button { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] [EditorRequired] public Func<RunRecord, CrashReason> Reasons { get; set; } = null!;
+
+    [Parameter] public bool IsMarked { get; set; }
+
+    [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    private bool IsRunning => Runs.RunningOf(Button.OldName) != null || _patch?.Gathering is { IsOver: false };
+
+    private string? WhyNot => _patch?.HasKey == false ? "The site has no key for YouTube (YouTube:ApiKey)."
+        : !IsRunning && Runs.RunningOf(AdminParts.ReadsTheBoards) != null ? "Sunday’s read of the boards is running, with the same account. Wait until it has finished." : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _news = Hub.Subscribe<PatchGatheringChangedEvent>(UiTopics.NewPatch, _ => InvokeAsync(ReadAsync));
+        await ReadAsync();
+    }
+
+    public void Dispose() => _news?.Dispose();
+
+    private async Task ReadAsync()
+    {
+        _patch = await Mediator.Send(new GetNewPatchQuery());
+        StateHasChanged();
+    }
+
+    private static RenderFragment In(PatchInBrief last) => @<text><b>@last.Version is in</b>@if (last.Day != null || last.Charts > 0) {<p>@(string.Join(": ", new[] { last.Day is { } day ? Eastern.Day(day) : null, last.Charts > 0 ? PatchWords.Songs(last.Songs, last.Charts) : null }.OfType<string>())).</p>}</text>;
+
+    private static RenderFragment Out(PatchPlanRecord plan) => @<text><b>@plan.Version is out</b>@if (plan.Songs.Count == 0) {<p>@(plan.Day is { } came ? $"{Eastern.Day(came)}. " : "")No song of it could be read.</p>} else {<p>@(plan.Day is { } day ? $"{Eastern.Day(day)}: " : "")@PatchWords.Songs(plan.ToBringIn.Count(), plan.ToBringIn.Sum(song => song.Charts.Count)). They’re gathered here, and nothing is added yet.</p>}</text>;
+}

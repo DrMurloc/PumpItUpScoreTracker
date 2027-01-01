@@ -201,6 +201,88 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task EverySignInOfTheImportSetsTheAccountToEnglishBeforeItReadsAnything()
+    {
+        var (piuGame, asked, session) = (new Mock<IPiuGameApi>(MockBehavior.Strict), new List<string>(), new HttpClient());
+        piuGame.Setup(p => p.GetSessionId(MixEnum.Phoenix2, "svc", "hunter2", It.IsAny<CancellationToken>())).Callback(() => asked.Add("sign in")).ReturnsAsync((session, "sid123"));
+        piuGame.Setup(p => p.SetLanguage(MixEnum.Phoenix2, session, "en", It.IsAny<CancellationToken>())).Callback(() => asked.Add("English")).Returns(Task.CompletedTask);
+        piuGame.Setup(p => p.GetPumbilityRankings(MixEnum.Phoenix2, It.IsAny<ChartType?>(), It.IsAny<int>(), session, It.IsAny<CancellationToken>())).Callback(() => asked.Add("read")).ReturnsAsync(new PiuGameGetPumbilityRankingResult { IsEnd = true });
+        piuGame.Setup(p => p.Get20AboveSongs(MixEnum.Phoenix2, 1, It.IsAny<CancellationToken>(), session, "")).Callback(() => asked.Add("read")).ReturnsAsync(new PiuGameGetSongsResult { IsEnd = true });
+        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix2, 0, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), session)).Callback(() => asked.Add("read")).ReturnsAsync(new PiuGameGetChartPopularityLeaderboardResult());
+        var client = BuildClient(piuGame, serviceUsername: "svc", servicePassword: "hunter2");
+
+        await client.GetRatingBoards(MixEnum.Phoenix2, CancellationToken.None);
+        await foreach (var _ in client.GetOfficialChartBoards(MixEnum.Phoenix2, CancellationToken.None))
+        {
+        }
+
+        await client.GetOfficialChartLeaderboardEntries(MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(["sign in", "English", "read", "read", "read", "sign in", "English", "read", "sign in", "English", "read"], asked);
+    }
+
+    [Theory]
+    [InlineData("is refused")]
+    [InlineData("gets no answer")]
+    [InlineData("hangs")]
+    [Trait("Verifies", "SWEEP-009")]
+    public async Task TheImportReadsOnWhenTheLanguageCall(string ends)
+    {
+        var client = BuildClient(APhoenix2SiteWhoseLanguageCall(cancelled => ends switch
+        {
+            "is refused" => Task.FromException(new HttpRequestException("500")), "gets no answer" => Task.FromException(new TaskCanceledException()), _ => Task.Delay(Timeout.Infinite, cancelled)
+        }), serviceUsername: "svc", servicePassword: "hunter2");
+
+        var boards = await client.GetRatingBoards(MixEnum.Phoenix2, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(20));
+
+        Assert.Equal(3, boards.Count());
+    }
+
+    [Fact]
+    [Trait("Verifies", "SWEEP-009")]
+    public async Task AnImportThatIsCalledOffDuringTheLanguageCallStops()
+    {
+        using var cancelling = new CancellationTokenSource();
+        var client = BuildClient(APhoenix2SiteWhoseLanguageCall(cancelled =>
+        {
+            cancelling.Cancel();
+            return Task.FromCanceled(cancelled);
+        }), serviceUsername: "svc", servicePassword: "hunter2");
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.GetRatingBoards(MixEnum.Phoenix2, cancelling.Token));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SWEEP-007")]
+    public async Task AListOfBoardsInKoreanStopsTheImportBeforeItReadsABoard()
+    {
+        var piuGame = APhoenix2SiteWhoseLanguageCall(_ => Task.CompletedTask);
+        piuGame.Setup(p => p.Get20AboveSongs(MixEnum.Phoenix2, 1, It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>(), "")).ReturnsAsync(new PiuGameGetSongsResult
+        {
+            Language = "ko", IsEnd = true, Results = [new PiuGameGetSongsResult.SongDto { Id = "1", Name = "스카이폴", Type = "Single", Difficulty = 20 }]
+        });
+        var client = BuildClient(piuGame, serviceUsername: "svc", servicePassword: "hunter2");
+
+        var stopped = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await foreach (var _ in client.GetOfficialChartBoards(MixEnum.Phoenix2, CancellationToken.None)) Assert.Fail("A board was read.");
+        });
+
+        Assert.Equal("PIUGAME sent its list of boards in Korean, so no song on it can be found in the catalog. Set the service account's language to English and run the import again.", stopped.Message);
+    }
+
+    private static Mock<IPiuGameApi> APhoenix2SiteWhoseLanguageCall(Func<CancellationToken, Task> call)
+    {
+        var piuGame = new Mock<IPiuGameApi>();
+        piuGame.Setup(p => p.GetSessionId(MixEnum.Phoenix2, "svc", "hunter2", It.IsAny<CancellationToken>())).ReturnsAsync((new HttpClient(), "sid123"));
+        piuGame.Setup(p => p.SetLanguage(MixEnum.Phoenix2, It.IsAny<HttpClient>(), "en", It.IsAny<CancellationToken>())).Returns((MixEnum _, HttpClient _, string _, CancellationToken cancelled) => call(cancelled));
+        piuGame.Setup(p => p.GetPumbilityRankings(MixEnum.Phoenix2, It.IsAny<ChartType?>(), 1, It.IsAny<HttpClient?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PiuGameGetPumbilityRankingResult { IsEnd = true, Entries = [new PiuGameGetPumbilityRankingResult.Entry { ProfileName = "PLAYERONE#1234", Pumbility = 17418.45 }] });
+        return piuGame;
+    }
+
+    [Fact]
     [Trait("Verifies", "SWEEP-009")]
     public async Task Phoenix2RatingBoardsWithoutServiceCredentialsFailLoudly()
     {
@@ -358,7 +440,8 @@ public sealed class OfficialSiteClientTests
             Options.Create(new PiuGameConfiguration
             {
                 ServiceUsername = serviceUsername,
-                ServicePassword = servicePassword
+                ServicePassword = servicePassword,
+                LanguageLimitMilliseconds = 50
             }));
     }
 

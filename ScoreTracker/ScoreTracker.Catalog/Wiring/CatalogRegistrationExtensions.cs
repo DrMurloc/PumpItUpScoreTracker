@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Application;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.Patches;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -33,6 +34,9 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<IMixVersionRepository, EFMixVersionRepository>();
         services.AddTransient<ISongMixRepository, EFSongMixRepository>();
         services.AddTransient<ISearchTallyRepository, EFSearchTallyRepository>();
+        services.AddTransient<ICatalogSongRepository, EFCatalogSongRepository>();
+        services.AddHttpClient<IOfficialChannelClient, YouTubeClient>().RemoveAllLoggers();
+        services.AddSingleton<PatchDesk>();
         services.AddTransient<StepChartIngest>();
         services.AddTransient<ChartFactReader>();
         services.AddTransient<PqlFactReader>();
@@ -52,5 +56,6 @@ public static class CatalogRegistrationExtensions
     public static void AddCatalogConsumers(this IRegistrationConfigurator configurator)
     {
         configurator.AddConsumer<PiuCenterCrawlSaga>();
+        configurator.AddConsumer<PatchSaga>();
     }
 }

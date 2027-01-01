@@ -19,6 +19,7 @@ public sealed class RequirementCoverageTests
     {
         "docs/specs/catalog/chart-versions.md",
         "docs/specs/catalog/ghost-charts.md",
+        "docs/specs/catalog/new-patch.md",
         "docs/specs/catalog/pql.md",
         "docs/specs/chart-intelligence/pumbility-presence.md",
         "docs/specs/chart-intelligence/similar-charts.md",

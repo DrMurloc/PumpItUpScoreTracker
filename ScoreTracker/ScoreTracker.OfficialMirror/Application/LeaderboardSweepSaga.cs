@@ -35,6 +35,7 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
     private readonly IChartRepository _charts;
     private readonly ITierListRepository _tierLists;
     private readonly IDateTimeOffsetAccessor _dateTime;
+    private readonly AccountLanguage _language;
     private readonly IBus _bus;
     private readonly IMediator _mediator;
     private readonly ILogger _logger;
@@ -42,7 +43,7 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
     public LeaderboardSweepSaga(IOfficialSiteClient officialSite, IOfficialSnapshotRepository snapshots,
         IOfficialRecordRepository records, IOfficialPlayerIdentityRepository identity,
         IChartRepository charts, ITierListRepository tierLists, IDateTimeOffsetAccessor dateTime,
-        IBus bus, IMediator mediator, ILogger<LeaderboardSweepSaga> logger)
+        AccountLanguage language, IBus bus, IMediator mediator, ILogger<LeaderboardSweepSaga> logger)
     {
         _mediator = mediator;
         _officialSite = officialSite;
@@ -52,6 +53,7 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         _charts = charts;
         _tierLists = tierLists;
         _dateTime = dateTime;
+        _language = language;
         _bus = bus;
         _logger = logger;
     }
@@ -80,6 +82,7 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
     {
         var mix = context.Message.Mix;
         var ct = context.CancellationToken;
+        using var inEnglish = await _language.KeepEnglish(ct);
         var now = _dateTime.Now;
 
         if (await _snapshots.HasLiveRun(mix, now - SweepRuns.HeartbeatWindow, ct))

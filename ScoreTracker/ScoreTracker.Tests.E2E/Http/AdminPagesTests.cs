@@ -29,6 +29,8 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         foreach (var (name, kind) in new[] { ("process-pass-tier-list", "Job"), ("retry-webhook-deliveries", "Job"), ("Backfill max combos", "Press") }) await SeedACrashAsync(name, kind);
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT scores.Tool (Id, OwnerUserId, Name, Visibility, Kind, AcceptsAllToolsShare, WebhookMode, CreatedAt) VALUES (NEWID(), {_owner.Id}, 'Example Tracker', 'Private', 'Integrated', 0, 'None', {DateTimeOffset.UtcNow})");
+        await using var visit = fixture.Site.CreateAsyncScope();
+        await visit.ServiceProvider.GetRequiredService<IChartRepository>().GetCatalog();
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
