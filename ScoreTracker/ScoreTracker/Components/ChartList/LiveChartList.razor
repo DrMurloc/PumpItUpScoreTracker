@@ -13,7 +13,7 @@
 
 @if (_list is { } list)
 {
-    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
+    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null || _slides != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
         <ChartListView List="list" Asked="_asked.Address" Numbers="_numbers" Density="_density" DensityChanged="ShowAsAsync" OnLook="LookAtAsync" OnSlide="SlideAsync" OnYou="TurnYouAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
         <FilterDrawer @ref="_drawer" Id="@ChartListView.Drawer" Mixes="list.Mixes" UserId="list.Reader" Filter="@(_asked.Address.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Address.Text" OpenChanged="DrawerTurned" />
         <ExportCharts @bind-Open="_exports" List="list" />
@@ -130,8 +130,8 @@
     [JSInvokable]
     public async Task<bool> Open(Guid chart, int shown)
     {
-        var list = _before is { } before && before.Number == shown ? before.List : _list!;
-        if (list.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart) is not { } result) return false;
+        var list = shown == _shown ? _list : _before is { } before && before.Number == shown ? before.List : null;
+        if (list?.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart) is not { } result) return false;
         (_details, _showsDetails, _places) = (result.Chart, true, null);
         StateHasChanged();
         var places = await PlacesOfAsync(result.Chart);
@@ -274,7 +274,7 @@
 
     private async Task LookElsewhereAsync(ShownList list)
     {
-        if (await SongsElsewhere.ReadAsync(Mediator, list) is not { } elsewhere || _isGone || _list!.Page != list.Page) return;
+        if (await SongsElsewhere.ReadAsync(Mediator, list) is not { } elsewhere || _isGone || !ReferenceEquals(_list!.Page, list.Page)) return;
         _list = _list with { Elsewhere = elsewhere };
         StateHasChanged();
     }

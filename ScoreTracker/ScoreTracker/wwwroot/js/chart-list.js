@@ -51,6 +51,9 @@ export function start(live, server) {
   addEventListener('popstate', () => setTimeout(correct));
   leaveOnce(); if (live.dataset.writes) wrote();
 
+  live.addEventListener('pointerdown', e => { if (e.target.closest(`${BAR} .strip`)) window.pageDock?.hold(true); });
+  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => window.pageDock?.hold(false));
+
   PIU.onBack(() => { typed = 0; ask('Went', here()); return true; });
   live.addEventListener('click', e => {
     const link = e.target.closest('a[href]'); if (!link || !PIU.isPlain(e) || document.documentElement.dataset.offline !== undefined || link.closest('dialog')) return;
