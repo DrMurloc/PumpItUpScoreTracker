@@ -26,19 +26,15 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         var steps = await _facts.GetSteps(cancellationToken);
         var community = await _facts.GetCommunity(request.Mix, cancellationToken);
 
-        var projected = charts.Select(c => Project(c, steps(c.Id), community)).ToList();
-
-        IReadOnlyDictionary<Guid, PlayerBest>? myRecords = null;
-        if (request.UserId != null)
-        {
-            myRecords = await _facts.GetBests(request.Mix, request.UserId.Value, cancellationToken);
-            var records = myRecords;
-            projected = projected.Select(r => r with { My = BuildMyState(r, records) }).ToList();
-        }
+        var myRecords = request.UserId is { } userId
+            ? await _facts.GetBests(request.Mix, userId, cancellationToken)
+            : null;
+        var projected = charts.Select(c => ChartResults.Of(c, steps(c.Id), community, myRecords?.GetValueOrDefault(c.Id)))
+            .ToList();
 
         var rows = Filter(projected, request, myRecords).ToList();
         if (request.Sort == ChartSearchSort.Popularity || request is { IncludeScoreCounts: true, Page: null })
-            rows = WithCounts(rows, await _facts.GetEveryScoreCount(request.Mix, cancellationToken));
+            rows = ChartResults.WithCounts(rows, await _facts.GetEveryScoreCount(request.Mix, cancellationToken));
 
         var sorted = Sort(rows, request).ToList();
         var total = sorted.Count;
@@ -46,7 +42,7 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             ? sorted
             : sorted.Skip((Math.Max(1, request.Page.Value) - 1) * request.PageSize).Take(request.PageSize).ToList();
         if (request is { IncludeScoreCounts: true, Page: not null } && !request.Mix.UsesLegacyScoring())
-            page = WithCounts(page, await _facts.CountScores(request.Mix,
+            page = ChartResults.WithCounts(page, await _facts.CountScores(request.Mix,
                 page.Select(r => r.Chart.Id).ToArray(), cancellationToken));
 
         return new ChartSearchResultPage(page, total,
@@ -59,7 +55,7 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         var search = new SearchChartsQuery { Mix = request.Mix };
         var charts = await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken);
         var measured = Measured(request.Mix, await _facts.GetDifficultySignals(request.Mix, cancellationToken));
-        var rows = charts.Select(c => Project(c, StepFacts.None, measured)).ToArray();
+        var rows = charts.Select(c => ChartResults.Of(c, StepFacts.None, measured)).ToArray();
 
         return new ChartListFirstPage(Sort(rows, search).Take(search.PageSize).Select(r => r.Chart).ToArray(),
             rows.Length);
@@ -113,38 +109,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
     {
         if (!records.TryGetValue(row.Chart.Id, out var record)) return ChartScoreStateFilter.Unplayed;
         return record.Passed ? ChartScoreStateFilter.Passed : ChartScoreStateFilter.Failed;
-    }
-
-    private static ChartSearchResult Project(Chart chart, StepFacts steps, CommunityFacts community)
-    {
-        var id = chart.Id;
-        var badges = steps.Picks
-            .Select(k => new ChartBadge(k, BadgeLabels.DisplayName(k), BadgeLabels.CategoryFor(k)))
-            .ToArray();
-
-        return new ChartSearchResult(
-            chart,
-            chart.OriginalMix,
-            badges,
-            steps.Nps,
-            community.PassDifficulty.TryGetValue(id, out var pass) ? pass : null,
-            community.ScoreDifficulty.TryGetValue(id, out var score) ? score : null,
-            community.CommunityVote.TryGetValue(id, out var vote) ? vote : null,
-            community.ScoringLevels.TryGetValue(id, out var level) ? level : null,
-            community.VoteRatings.TryGetValue(id, out var rating) ? rating : null,
-            0,
-            0,
-            null);
-    }
-
-    private static List<ChartSearchResult> WithCounts(IEnumerable<ChartSearchResult> rows,
-        IReadOnlyDictionary<Guid, ChartScoreAggregate> counts)
-    {
-        return rows.Select(r =>
-        {
-            var count = counts.GetValueOrDefault(r.Chart.Id);
-            return r with { ScoreCount = count?.Count ?? 0, PgCount = count?.PgCount ?? 0 };
-        }).ToList();
     }
 
     private static IReadOnlyDictionary<TierListCategory, int> CountCategories(
@@ -250,16 +214,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             return false;
 
         return true;
-    }
-
-    private static ChartSearchMyState? BuildMyState(ChartSearchResult row,
-        IReadOnlyDictionary<Guid, PlayerBest> records)
-    {
-        if (!records.TryGetValue(row.Chart.Id, out var record)) return null;
-
-        return new ChartSearchMyState(record.PhoenixScore, record.PhoenixGrade, record.PhoenixPlate,
-            record.LegacyGrade, record.LegacyScore, record.IsBroken, record.Passed, record.RecordedOn,
-            record.Judgements);
     }
 
     private static bool MatchesUser(ChartSearchResult row, SearchChartsQuery q,

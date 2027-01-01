@@ -30,7 +30,7 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
                 .Select(unread => text[unread.From..unread.To].Trim()).Where(words => words.Length > 0)),
             MayGoOn = !isJudgedWhole && new PqlHands(context).MayGoOn(text, caret),
             Levels = Levels(finished, charts),
-            Conditions = Conditions(whole, finished),
+            Conditions = ConditionsOf(context, whole, finished, context.All),
             Wrong = wrong,
             Surprise = wrong == null && read.IsFine ? PqlSurprises.In(context, text, question.CameByLink) : null,
             Next = listed?.Closers ?? (read.IsFine && whole.Length > 0
@@ -110,14 +110,15 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
                 others.CountWith(folder.Charts), named.Contains(folder.Level))).ToArray();
     }
 
-    private IReadOnlyList<PqlHelpCondition> Conditions(string whole, PqlNode? finished)
+    public static IReadOnlyList<PqlHelpCondition> ConditionsOf(PqlContext context, string whole, PqlNode? finished,
+        PqlChartSet among)
     {
         var parts = PqlTree.BetweenTheOuterAnds(finished);
         var charts = parts.Select(part => context.Find(part)).ToArray();
         var source = context.Read(whole).Source!;
         return parts.Select((part, i) => new PqlHelpCondition(whole[part.Place.From..part.Place.To], PqlInWords.Of(part),
             PqlPhrases.Drop(source, part.Place),
-            charts.Where((_, other) => other != i).Aggregate(context.All, (one, other) => one.And(other)).Count)).ToArray();
+            charts.Where((_, other) => other != i).Aggregate(among, (one, other) => one.And(other)).Count)).ToArray();
     }
 
     private PqlHelpProblem? WhatIsWrong(string text, PqlReading read, int? caret)

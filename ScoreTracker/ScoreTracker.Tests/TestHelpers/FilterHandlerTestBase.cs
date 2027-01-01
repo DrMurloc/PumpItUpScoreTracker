@@ -74,9 +74,20 @@ public abstract class FilterHandlerTestBase
     private protected PqlFactReader Facts(IMemoryCache? cache = null)
     {
         var kept = cache ?? _cache;
-        return new PqlFactReader(Charts.Object, new ChartFactReader(Metrics.Object, TierLists.Object,
-                ScoringLevels.Object, Ratings.Object, Scores.Object, kept, Clock.Object), Lists.Object, Pools.Object,
-            _everyMix, kept, Clock.Object);
+        return new PqlFactReader(Charts.Object, ChartFacts(kept), Lists.Object, Pools.Object, _everyMix, kept, Clock.Object);
+    }
+
+    private ChartFactReader ChartFacts(IMemoryCache cache)
+    {
+        return new ChartFactReader(Metrics.Object, TierLists.Object, ScoringLevels.Object, Ratings.Object, Scores.Object,
+            cache, Clock.Object);
+    }
+
+    private protected GetChartListHandler ListHandler()
+    {
+        var facts = ChartFacts(_cache);
+        var names = new ChartNameReader(Charts.Object, facts, _cache);
+        return new GetChartListHandler(Facts(), facts, names, new ChartListSorter(Charts.Object, facts, names));
     }
 
     private protected FindChartsHandler Handler(IMemoryCache? cache = null)
