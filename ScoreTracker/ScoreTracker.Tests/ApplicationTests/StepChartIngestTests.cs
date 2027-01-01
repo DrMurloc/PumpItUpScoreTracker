@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Catalog.Application;
@@ -46,10 +47,11 @@ public sealed class StepChartIngestTests
 
     private readonly Mock<IChartStepChartRepository> _steps = new();
     private readonly Mock<IStepFileStore> _store = new();
+    private readonly LinesOfALog<StepChartIngestTests> _log = new();
 
     private async Task Bank(ZipArchive zip, params PiuCenterChartSteps[] steps)
     {
-        var stepCharts = new StepChartsOfASnapshot(zip, Catalog);
+        var stepCharts = new StepChartsOfASnapshot(zip, Catalog, _log);
         foreach (var each in steps) stepCharts.Read(ChartId, each);
         stepCharts.AddPaces();
         await new StepChartIngest(_steps.Object, _store.Object, FakeDateTime.At(Now).Object, NullLogger<StepChartIngest>.Instance).Bank(stepCharts, "82626", CancellationToken.None);
@@ -180,6 +182,28 @@ public sealed class StepChartIngestTests
         var payload = StepChartPayloadCodec.Decode(captured[ChartId].Payload)!;
         Assert.False(payload.Aligned);
         Assert.All(payload.Rows, r => Assert.Null(r.B));
+    }
+
+    public static TheoryData<string, string, string> TooMuch() => new()
+    {
+        { Ssc.Replace("#NOTEDATA", "#TICKCOUNTS:0=60000;\n#NOTEDATA").Replace("10000", "20000").Replace("00010", "30000"), ", pump-single 21", "it has more than 100,000 hold ticks" },
+        { Ssc.Replace("0=120", "0=120,1=0.0000000000000000000000000001"), ", pump-single 21", "a number in it is too large" },
+        { $"{Ssc}{new string(' ', 8 << 20)}", "", "it takes 8.0 MB, and 8 is the most" }
+    };
+
+    [Theory]
+    [MemberData(nameof(TooMuch))]
+    [Trait("Verifies", "STEPS-004")]
+    public async Task AStepFileThatHoldsTooMuchCountsAsMissingAndTheLogNamesIt(string ssc, string chart, string why)
+    {
+        var captured = CaptureBanked();
+        using var zip = Zip(("stepfiles/16 - PHOENIX/A - Song/Song.ssc", ssc));
+
+        await Bank(zip, Steps());
+
+        var payload = StepChartPayloadCodec.Decode(captured[ChartId].Payload)!;
+        Assert.Equal((4, false), (payload.Rows.Count, payload.Aligned));
+        Assert.Equal((LogLevel.Warning, $"step charts: 16 - PHOENIX/A - Song/Song.ssc{chart} was left out, so its charts keep their steps without beats, because {why}"), Assert.Single(_log.Lines));
     }
 
     [Fact]

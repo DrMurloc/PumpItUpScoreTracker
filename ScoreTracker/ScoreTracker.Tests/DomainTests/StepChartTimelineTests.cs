@@ -149,6 +149,45 @@ public class StepChartTimelineTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
+    public void TwoWarpsInARowAndThePausesInsideThemTakeNoTime()
+    {
+        var data = Build(Wrap("10000\n10000\n10000\n10000\n,\n10000\n10000\n10000\n10000",
+            "#OFFSET:0;\n#BPMS:0=120,3.5=60;\n#WARPS:1=1,2=0.75;\n#STOPS:2=9,3=1;\n#DELAYS:2.5=9,4=0.5;"));
+
+        Assert.Equal(new[] { 0m, 3m, 4m, 5m, 6m, 7m }, data.Rows.Select(r => r.Beat));
+        Assert.Equal(new[] { 0m, 0.625m, 2.875m, 3.875m, 4.875m, 5.875m }, data.Rows.Select(r => r.Time));
+    }
+
+    [Fact]
+    [Trait("Verifies", "STEPS-004")]
+    public void AChartWithFiftyThousandTempoChangesWarpsAndStopsKeepsItsBeats()
+    {
+        string EachOf(string value) => string.Join(",", Enumerable.Range(0, 50_000).Select(i => $"{i * 0.25m + 0.125m}={value}"));
+        var notes = string.Join("\n,\n", Enumerable.Repeat("10000\n01000\n00100\n00010", 3_125));
+
+        var data = Build(Wrap(notes, $"#OFFSET:0;\n#BPMS:0=120,{EachOf("120")};\n#WARPS:{EachOf("0.0625")};\n#STOPS:{EachOf("9")};"));
+
+        Assert.Equal((12_500, 12_499m * 0.375m), (data.Rows.Count, data.Rows[^1].Time));
+    }
+
+    public static TheoryData<string, string> MoreThanAnyChartHas() => new()
+    {
+        { Wrap("20000\n00000\n30000\n00000", "#BPMS:0=120;\n#TICKCOUNTS:0=60000;"), "it has more than 100,000 hold ticks" },
+        { Wrap(string.Concat(Enumerable.Repeat("10000\n", 100_001))), "it has more than 100,000 steps" },
+        { Wrap(string.Concat(Enumerable.Repeat("2\n", 100_001))), "it has more than 100,000 steps" },
+        { Wrap("10000", $"#BPMS:0=120;\n#STOPS:{string.Join(",", Enumerable.Repeat("0=0", 100_001))};"), "it has more than 100,000 entries in its STOPS" }
+    };
+
+    [Theory]
+    [MemberData(nameof(MoreThanAnyChartHas))]
+    [Trait("Verifies", "STEPS-004")]
+    public void AChartWithMoreThanAHundredThousandOfOneKindIsTooMuch(string ssc, string why)
+    {
+        Assert.Equal(why, Assert.Throws<TooMuchInOneFileException>(() => Build(ssc)).Message);
+    }
+
+    [Fact]
     public void HalfDoubleColumnsLandOnTheMiddleOfTheDoublesPad()
     {
         var ssc = """

@@ -79,7 +79,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
     {
         var (uploadedAt, cancellationToken) = (_clock.Now, context.CancellationToken);
         using var turn = await _desk.TakeTurn(cancellationToken);
-        using var file = new SnapshotFile(new MemoryStream(context.Message.SnapshotZip));
+        using var file = new SnapshotFile(new MemoryStream(context.Message.SnapshotZip), _logger);
         var snapshot = await Read(file, cancellationToken);
         await _releases.TryBegin(uploadedAt, file.Number, uploadedAt, cancellationToken);
         await Bank(snapshot, file.Number, context);
@@ -118,7 +118,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
             if (release.File == null) throw new UnfitSnapshotException($"It has no file called piucenter-snapshot-{release.Number:000000}.zip.");
             if (release.Size > LargestRelease) throw new UnfitSnapshotException($"Its file is {release.Size >> 20:N0} MB, and a release has about 35.");
             await using var zip = await _gitHub.Download(release, context.CancellationToken);
-            using var file = new SnapshotFile(zip);
+            using var file = new SnapshotFile(zip, _logger);
             if (file.Number != release.Number) throw new UnfitSnapshotException($"It’s called {release.Number:000000}, and its version.txt says {file.Number:000000}.");
             var snapshot = await Read(file, context.CancellationToken);
             var lost = await _stepReleases.LostBy(release.Number, snapshot.Keys, context.CancellationToken);
@@ -142,7 +142,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
     {
         _logger.LogInformation("piucenter snapshot import: release {Number}, {Count} listed charts", file.Number, file.Table.Count);
         var catalogCharts = (await _charts.GetCharts(MatchCatalog, cancellationToken: cancellationToken)).ToArray();
-        var stepCharts = new StepChartsOfASnapshot(file.Archive, await _charts.GetCatalog(cancellationToken));
+        var stepCharts = new StepChartsOfASnapshot(file.Archive, await _charts.GetCatalog(cancellationToken), _logger);
         var (aliases, newAliases) = Reconcile(await _aliases.GetAliases(PiuCenterMetrics.Source, cancellationToken), file.Table, catalogCharts, _clock.Now);
         var resolved = ResolvedIn(aliases, file.Table).ToDictionary(alias => alias.ExternalKey, StringComparer.OrdinalIgnoreCase);
 
