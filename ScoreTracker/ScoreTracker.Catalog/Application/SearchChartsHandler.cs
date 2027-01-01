@@ -37,12 +37,17 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         }
 
         var rows = Filter(projected, request, myRecords).ToList();
+        if (request.Sort == ChartSearchSort.Popularity || request is { IncludeScoreCounts: true, Page: null })
+            rows = WithCounts(rows, await _facts.GetEveryScoreCount(request.Mix, cancellationToken));
 
         var sorted = Sort(rows, request).ToList();
         var total = sorted.Count;
         var page = request.Page == null
             ? sorted
             : sorted.Skip((Math.Max(1, request.Page.Value) - 1) * request.PageSize).Take(request.PageSize).ToList();
+        if (request is { IncludeScoreCounts: true, Page: not null } && !request.Mix.UsesLegacyScoring())
+            page = WithCounts(page, await _facts.CountScores(request.Mix,
+                page.Select(r => r.Chart.Id).ToArray(), cancellationToken));
 
         return new ChartSearchResultPage(page, total,
             request.IncludeFacetCounts ? CountFacets(projected, request, myRecords) : null);
@@ -116,7 +121,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         var badges = steps.Picks
             .Select(k => new ChartBadge(k, BadgeLabels.DisplayName(k), BadgeLabels.CategoryFor(k)))
             .ToArray();
-        var aggregate = community.Aggregates.TryGetValue(id, out var agg) ? agg : null;
 
         return new ChartSearchResult(
             chart,
@@ -128,9 +132,19 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             community.CommunityVote.TryGetValue(id, out var vote) ? vote : null,
             community.ScoringLevels.TryGetValue(id, out var level) ? level : null,
             community.VoteRatings.TryGetValue(id, out var rating) ? rating : null,
-            aggregate?.Count ?? 0,
-            aggregate?.PgCount ?? 0,
+            0,
+            0,
             null);
+    }
+
+    private static List<ChartSearchResult> WithCounts(IEnumerable<ChartSearchResult> rows,
+        IReadOnlyDictionary<Guid, ChartScoreAggregate> counts)
+    {
+        return rows.Select(r =>
+        {
+            var count = counts.GetValueOrDefault(r.Chart.Id);
+            return r with { ScoreCount = count?.Count ?? 0, PgCount = count?.PgCount ?? 0 };
+        }).ToList();
     }
 
     private static IReadOnlyDictionary<TierListCategory, int> CountCategories(
@@ -147,8 +161,7 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         var noSignals = new Dictionary<Guid, double>();
         return new CommunityFacts(noTiers, noTiers, noTiers,
             mix.UsesLegacyScoring() ? noSignals : signals,
-            mix.UsesLegacyScoring() ? signals : noSignals,
-            new Dictionary<Guid, ChartScoreAggregate>());
+            mix.UsesLegacyScoring() ? signals : noSignals);
     }
 
     private static bool MatchesContent(ChartSearchResult row, SearchChartsQuery q)

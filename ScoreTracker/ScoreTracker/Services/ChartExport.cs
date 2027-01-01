@@ -56,7 +56,7 @@ public static class ChartExport
     }
 
     public sealed record Column(string Key, bool RequiresUser,
-        Func<ChartSearchResult, ExportContext, string> Value, Scope Scope = Scope.Always);
+        Func<ChartSearchResult, ExportContext, string> Value, Scope Scope = Scope.Always, bool CountsScores = false);
 
     public static IReadOnlyList<Column> ColumnsFor(MixEnum mix)
     {
@@ -116,8 +116,8 @@ public static class ChartExport
         new("CommunityVote", false, (r, _) => r.CommunityVote?.ToString() ?? string.Empty),
         new("ScoringLevel", false, (r, _) => Num(r.ScoringLevel)),
         new("CommunityVoteRating", false, (r, _) => Num(r.CommunityVoteRating)),
-        new("ScoreCount", false, (r, _) => r.ScoreCount.ToString(CultureInfo.InvariantCulture)),
-        new("PgCount", false, (r, _) => r.PgCount.ToString(CultureInfo.InvariantCulture)),
+        new("ScoreCount", false, (r, _) => r.ScoreCount.ToString(CultureInfo.InvariantCulture), CountsScores: true),
+        new("PgCount", false, (r, _) => r.PgCount.ToString(CultureInfo.InvariantCulture), CountsScores: true),
         new("Pumbility", true, (r, _) => Mine(r, m => m.PhoenixScore == null
             ? string.Empty
             : PumbilityFor(r.Chart.Mix)

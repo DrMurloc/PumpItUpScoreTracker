@@ -233,6 +233,16 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
         return GetAllChartScoreAggregates(mix, cancellationToken);
     }
 
+    async Task<IEnumerable<ChartScoreAggregate>> IScoreReader.GetChartScoreAggregates(MixEnum mix,
+        IReadOnlyCollection<Guid> chartIds, CancellationToken cancellationToken)
+    {
+        if (chartIds.Count == 0) return Array.Empty<ChartScoreAggregate>();
+
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await Aggregates(Records(database, SeasonId.AllTime).Where(pba => chartIds.Contains(pba.ChartId)),
+            mix, cancellationToken);
+    }
+
     async Task<int> IScoreReader.GetPlayDayCount(MixEnum mix, Guid userId, CancellationToken cancellationToken)
     {
         var mixId = MixIds.For(mix);
@@ -648,11 +658,17 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
     public async Task<IEnumerable<ChartScoreAggregate>> GetAllChartScoreAggregates(MixEnum mix,
         SeasonId season, CancellationToken cancellationToken)
     {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await Aggregates(Records(database, season), mix, cancellationToken);
+    }
+
+    private async Task<ChartScoreAggregate[]> Aggregates(IQueryable<PhoenixRecordEntity> records, MixEnum mix,
+        CancellationToken cancellationToken)
+    {
         var mixId = MixIds.For(mix);
         var perfectGame = PhoenixPlate.PerfectGame.GetName();
         var ghosts = await GhostCharts(mix, cancellationToken);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return (await (from pba in Records(database, season)
+        return (await (from pba in records
             where pba.Score != null && pba.MixId == mixId
             group pba by pba.ChartId
             into g

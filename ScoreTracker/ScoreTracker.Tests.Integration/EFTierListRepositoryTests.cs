@@ -23,8 +23,8 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFTierListRepository BuildRepository() =>
-        new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
+    private EFTierListRepository BuildRepository(ReadWatch? watch = null) =>
+        new(watch?.On(_fixture) ?? _fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
             new EFTitleRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())));
 
     [Fact]
@@ -73,7 +73,8 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
         await writer.SaveEntry(MixEnum.Phoenix, new SongTierListEntry("Popularity", chartB, TierListCategory.Hard, 2),
             CancellationToken.None);
 
-        var reader = BuildRepository();
+        var watch = new ReadWatch();
+        var reader = BuildRepository(watch);
         var passCount = (await reader.GetAllEntries(MixEnum.Phoenix, "PassCount", CancellationToken.None)).ToList();
         var popularity = (await reader.GetAllEntries(MixEnum.Phoenix, "Popularity", CancellationToken.None)).ToList();
 
@@ -81,6 +82,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
         Assert.Equal(chartA, passCount[0].ChartId);
         Assert.Single(popularity);
         Assert.Equal(chartB, popularity[0].ChartId);
+        Assert.Equal(2, watch.Of("TierListEntry").Count(sql => sql.Contains("[TierListName] = @")));
     }
 
     [Fact]
