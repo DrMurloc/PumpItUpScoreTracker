@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.HtmlRendering.Infrastructure;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.EntityFrameworkCore;
@@ -45,11 +46,22 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         await using var visit = fixture.Site.CreateAsyncScope();
         visit.ServiceProvider.GetRequiredService<ICurrentUserAccessor>().SetScopedUser(_owner);
         ((IHostEnvironmentNavigationManager)visit.ServiceProvider.GetRequiredService<NavigationManager>()).Initialize("http://localhost/", $"http://localhost{address}");
-        await using var renderer = new HtmlRenderer(visit.ServiceProvider, NullLoggerFactory.Instance);
+        await using var circuit = new Circuit(visit.ServiceProvider);
         var page = "";
-        var statements = await fixture.Statements.During(() => renderer.Dispatcher.InvokeAsync(async () =>
-            page = (await renderer.RenderComponentAsync<TPage>(ParameterView.FromDictionary(values.ToDictionary(each => each.Name, each => each.Value)))).ToHtmlString()));
+        var statements = await fixture.Statements.During(() => circuit.Dispatcher.InvokeAsync(async () =>
+        {
+            var root = circuit.BeginRenderingComponent(typeof(TPage), ParameterView.FromDictionary(values.ToDictionary(each => each.Name, each => each.Value)));
+            await root.QuiescenceTask;
+            page = root.ToHtmlString();
+        }));
         return (page, statements);
+    }
+
+    private sealed class Circuit(IServiceProvider services) : StaticHtmlRenderer(services, NullLoggerFactory.Instance)
+    {
+        protected override RendererInfo RendererInfo => new("Server", true);
+
+        protected override IComponent ResolveComponentForRenderMode(Type componentType, int? parentComponentId, IComponentActivator componentActivator, IComponentRenderMode renderMode) => componentActivator.CreateInstance(componentType);
     }
 
     private static void AssertTook(int expected, IReadOnlyList<string> statements)
@@ -127,17 +139,15 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
 
     [Fact]
     [Trait("Verifies", "NAV-030")]
-    public async Task TheMaintainersPageHasTheWayThereAndTheirSearchFileIsEverybodys()
+    public async Task TheMaintainersPageHasTheWayThereAndTheirSearchFileDoesNotNameIt()
     {
         using var maintainer = fixture.NewVisitor();
         await maintainer.SignInAsync(_owner.Id);
-        using var player = fixture.NewVisitor();
-        await player.SignInAsync(await fixture.Seed.SeedUserAsync("PLAYERONE"));
 
         var page = await maintainer.ReadAsync("/WeeklyCharts");
 
         Assert.Contains("href=\"/Admin/Ratings\"", page);
-        Assert.Equal(TheSearchFile().Match(await player.ReadAsync("/WeeklyCharts")).Value, TheSearchFile().Match(page).Value);
+        Assert.DoesNotContain("/Admin", await maintainer.ReadAsync(TheSearchFile().Match(page).Value), StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]
