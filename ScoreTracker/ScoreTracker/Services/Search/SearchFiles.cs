@@ -7,6 +7,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Services.Navigation;
 
 namespace ScoreTracker.Web.Services.Search;

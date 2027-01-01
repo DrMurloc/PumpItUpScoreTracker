@@ -1,0 +1,28 @@
+<Example Of="typeof(Examples.DayLine.SmallThings)" Title="Open one: what it means, and its raw text. Alike ones are folded into one line." Plain="true" />
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.DayLine.OnAPhone)" Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Every state">
+    <States Min="280">
+        <State Label="Shut">@One(SampleArcade.Jams)</State>
+        <State Label="Open">@One(SampleArcade.Jams, open: true)</State>
+        <State Label="With a tag">@One(SampleArcade.Jams, tag: "More than usual")</State>
+        <State Label="Once in two weeks">@One(SampleArcade.OnceOnly)</State>
+        <State Label="Without days" Note="for one that holds others">@One([])</State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Say how often, and when last" Note="The bars only show the rhythm.">@One(SampleArcade.Jams)</Do>
+        <Dont Title="Not only the bars" Note="They have no numbers, and no dates.">@One(SampleArcade.Jams, note: null)</Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static RenderFragment One(IReadOnlyList<double> days, bool open = false, string? tag = null, string? note = "On 9 of 14 days, last today") => @<ul class="piu-daylines" style="width:100%"><DayLine Title="A token was stuck in a machine" Note="@note" Days="days" Open="open" TagWords="@tag"><p>The machine gave it back.</p></DayLine></ul>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:26rem">@One(SampleArcade.Jams)</div>;
+}

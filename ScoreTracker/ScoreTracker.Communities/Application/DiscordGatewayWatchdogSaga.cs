@@ -28,7 +28,7 @@ internal sealed class DiscordGatewayWatchdogSaga : IConsumer<CheckDiscordGateway
             status.DisconnectedFor);
         try
         {
-            await _bot.Restart(context.CancellationToken);
+            await RestartOutsideThisRun(context.CancellationToken);
             _logger.LogInformation("Discord bot client restarted after {Duration} without a gateway",
                 status.DisconnectedFor);
         }
@@ -36,5 +36,12 @@ internal sealed class DiscordGatewayWatchdogSaga : IConsumer<CheckDiscordGateway
         {
             _logger.LogError(e, "Discord bot client restart failed; the next check retries");
         }
+    }
+
+    private async Task RestartOutsideThisRun(CancellationToken cancellationToken)
+    {
+        Task restart;
+        using (ExecutionContext.SuppressFlow()) restart = Task.Run(() => _bot.Restart(cancellationToken), cancellationToken);
+        await restart;
     }
 }

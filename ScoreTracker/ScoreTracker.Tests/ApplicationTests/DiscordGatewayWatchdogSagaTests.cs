@@ -99,4 +99,18 @@ public sealed class DiscordGatewayWatchdogSagaTests
 
         _bot.Verify(b => b.Restart(It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    [Fact]
+    [Trait("Verifies", "RUNLOG-001")]
+    public async Task TheBotThatLivesOnDoesNotCarryTheRunItWasRestartedIn()
+    {
+        var run = new AsyncLocal<string?> { Value = "check-discord-gateway" };
+        var carried = "nothing was restarted";
+        _bot.SetupGet(b => b.Status).Returns(BotGatewayStatus.DisconnectedSince(TimeSpan.FromHours(1)));
+        _bot.Setup(b => b.Restart(It.IsAny<CancellationToken>())).Callback(() => carried = run.Value).Returns(Task.CompletedTask);
+
+        await Saga().Consume(Context());
+
+        Assert.Null(carried);
+    }
 }

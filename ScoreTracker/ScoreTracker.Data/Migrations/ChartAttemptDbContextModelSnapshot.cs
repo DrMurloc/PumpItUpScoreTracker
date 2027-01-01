@@ -3500,6 +3500,79 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("OfficialWeeklyHighlight", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Operations.Infrastructure.Entities.RunEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("BeganAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ErrorsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long?>("LongestMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MoreCrashes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MoreWentOn")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Times")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EndedAt");
+
+                    b.HasIndex("Name", "EndedAt");
+
+                    b.ToTable("Run", "scores");
+                });
+
+            modelBuilder.Entity("ScoreTracker.Operations.Infrastructure.Entities.SiteStartEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Commit")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SiteStart", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.PlayerProgress.Infrastructure.Entities.PlayerFolderLevelEntity", b =>
                 {
                     b.Property<short>("SeasonId")

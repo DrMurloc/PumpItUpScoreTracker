@@ -2,9 +2,9 @@
 @rendermode RenderModes.Interactive
 @layout AdminLayout
 @using System.Globalization
-@using MassTransit
 @using MediatR
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Operations.Contracts.Commands
 @using ScoreTracker.Translations.Contracts
 @using ScoreTracker.Translations.Contracts.Commands
 @using ScoreTracker.Translations.Contracts.Events
@@ -156,7 +156,6 @@ else
 </style>
 
 @inject IMediator Mediator
-@inject IBus Bus
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
@@ -199,8 +198,7 @@ else
         _working = true;
         try
         {
-            await Bus.Publish(new SubmitTranslationBatchesCommand());
-            await Bus.Publish(new CollectTranslationBatchesCommand());
+            await Mediator.Send(new PressCommand("Drain now", new SubmitTranslationBatchesCommand(), new CollectTranslationBatchesCommand()));
             Snackbar.Add(L["Submit and collect are running. Batches can take up to an hour."], Severity.Success);
         }
         finally

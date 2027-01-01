@@ -1,0 +1,48 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One part of a `PartMap` with its neighbors, for the side of that part’s own page. It stands in a `Panel`.")]
+@attribute [AnswersKey("Tab", "To the next of them.")]
+@inject IStringLocalizer L
+
+<section @attributes="More" class="piu-hangson" aria-label="@Name">
+    @if (Needs.Count > 0)
+    {
+        <p>@L["Hangs on"]</p>
+        <ul data-side="up">@foreach (var each in Needs) {@Drawn(each)}</ul>
+    }
+    <div class="me">@IconArt.Draw(Icon)<b>@Name</b></div>
+    @if (Feeds.Count > 0)
+    {
+        <p data-side="down">@L["When it stops"]</p>
+        <ul data-side="down">@foreach (var each in Feeds) {@Drawn(each)}</ul>
+    }
+    @if (Note != null) {<p class="note">@Note</p>}
+</section>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The part it’s about.")]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("In front of its name.")]
+    public IconName Icon { get; set; }
+
+    [Parameter]
+    [Says("What it hangs on, over it.")]
+    public IReadOnlyList<Hanging> Needs { get; set; } = [];
+
+    [Parameter]
+    [Says("What hangs on it, under it, each with what a stop means for it.")]
+    public IReadOnlyList<Hanging> Feeds { get; set; } = [];
+
+    [Parameter]
+    [Says("One muted line at the foot: “Nothing else hangs on it.”")]
+    public string? Note { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private RenderFragment Drawn(Hanging each) => @<li data-condition="@each.Condition.Word()"><a class="to" href="@each.Href">@IconArt.Draw(each.Icon)<span><b>@each.Name</b><small>@each.Words</small></span>@ConditionSign.Draw(each.Condition, ConditionSign.AloneIn(L, each.Condition))</a></li>;
+}

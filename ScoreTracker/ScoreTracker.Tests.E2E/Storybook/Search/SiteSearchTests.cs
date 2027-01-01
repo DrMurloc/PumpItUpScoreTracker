@@ -58,6 +58,33 @@ public sealed class SiteSearchTests(StorybookFixture storybook) : IClassFixture<
         Assert.True(wrong.Length == 0, $"{wrong.Length} of {all.Length} answers are wrong:\n{string.Join('\n', wrong)}");
     }
 
+    [Fact]
+    [Trait("Verifies", "SEARCH-026")]
+    [Trait("Verifies", "CPAGE-001")]
+    public async Task EveryBallLeadsToItsChartsOwnAddress()
+    {
+        Chart[] charts =
+        [
+            ChartOn(MixEnum.Infinity, "Conflict", ChartType.Single, 9) with { Home = new ChartHome(MixEnum.Prex3, 9, LegacySlot.Crazy) },
+            ChartOn(MixEnum.Infinity, "Conflict", ChartType.Single, 20) with { Home = new ChartHome(MixEnum.Phoenix, 20) },
+            ChartOn(MixEnum.Infinity, "Conflict", ChartType.Single, 21) with { Home = new ChartHome(MixEnum.Phoenix, 22) }, ChartOn(MixEnum.Infinity, "Conflict", ChartType.Double, 23)
+        ];
+        var page = await storybook.BlankAsync(Engine.Chrome, new BrowserNewPageOptions(), _ => { });
+        await page.AddScriptTagAsync(new PageAddScriptTagOptions { Path = PhoenixTwoSongs.PathTo("site-search.js") });
+
+        var links = await page.EvaluateAsync<string[]>("""
+            ({ songs, destinations }) => siteSearch.over({ songs: JSON.parse(songs), destinations: JSON.parse(destinations) })
+                .ask('conflict').answer.charts.map(chart => chart.to)
+            """, new
+        {
+            songs = Encoding.UTF8.GetString(SearchFile.Holding(SearchSong.From(charts, new Dictionary<Name, Name>(), GlowingCharts.None)).Content),
+            destinations = Encoding.UTF8.GetString(SearchFile.Holding(new SearchDestinationsBuilder(Texts, MixEnum.Infinity, "en-US").Build([], false, charts, [])).Content)
+        });
+        await page.CloseAsync();
+
+        Assert.Equal(charts.Select(chart => chart.CanonicalPath()), links);
+    }
+
     private static readonly (MixEnum Mix, Chart[] Charts, (string Typed, string Answer, string Below, string All)[] Questions)[] SmallMixes =
     [
         (MixEnum.Rise,

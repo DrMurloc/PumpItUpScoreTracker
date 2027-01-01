@@ -93,7 +93,7 @@ public sealed class PanelBarTests : PanelTestBase
         Assert.Equal(new[] { "phoenix2", "rise", "rise", "phoenix", "xx" }.Select(logo => $"/img/mixes/{logo}.png"),
             mixes.QuerySelectorAll(":scope > a").Select(mix => mix.QuerySelector("img")!.GetAttribute("src")));
         Assert.Equal("Phoenix 2", NameOf(Assert.Single(mixes.QuerySelectorAll("[aria-current]"))));
-        Assert.Equal("/Mix/Set?mix=Phoenix&redirectUrl=%2fCharts%3fSong%3dlove", mixes.QuerySelectorAll(":scope > a")[3].GetAttribute("href"));
+        Assert.Equal("/Mix/Set?mix=Phoenix&redirectUrl=%2fCharts%3fSong%3dlove&stay=true", mixes.QuerySelectorAll(":scope > a")[3].GetAttribute("href"));
         Assert.Equal("More Mixes", Words(mixes.QuerySelector(":scope > details > summary")!));
         Assert.Equal(MixChoices.Collections.Select(collection => collection.Label), mixes.QuerySelectorAll("details details > summary").Select(Words));
         Assert.Equal(Enum.GetValues<MixEnum>().Length, mixes.QuerySelectorAll("a").Length);

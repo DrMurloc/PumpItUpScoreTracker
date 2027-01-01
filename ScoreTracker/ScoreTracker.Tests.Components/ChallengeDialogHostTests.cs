@@ -49,7 +49,6 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
 
         Services.AddSingleton(Mock.Of<IUserRepository>());
         Services.AddSingleton(Mock.Of<IFileUploadClient>());
-        Services.AddSingleton(Mock.Of<IBus>());
         Services.AddSingleton<ILogger<ChallengeDialogHost>>(NullLogger<ChallengeDialogHost>.Instance);
         Services.AddScoped<ChartCatalogCache>();
         Services.AddScoped<CommunityGlowReader>();

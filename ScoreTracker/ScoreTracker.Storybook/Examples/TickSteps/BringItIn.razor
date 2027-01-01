@@ -1,0 +1,20 @@
+<div class="piu-stack" data-gap="12">
+    <div><Button OnClick="Begin" Busy="@(_at is >= 0 and < 6)">Bring in the delivery</Button></div>
+    @if (_at >= 0)
+    {
+        <TickSteps Label="Bring in the delivery" Steps="SampleArcade.DeliveryAt(_at)" />
+    }
+</div>
+
+@code {
+    private int _at = -1;
+
+    private async Task Begin()
+    {
+        for (_at = 0; _at < SampleArcade.Delivery.Count; _at++)
+        {
+            StateHasChanged();
+            await Task.Delay(900);
+        }
+    }
+}

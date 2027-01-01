@@ -279,8 +279,8 @@ the dialog, or the page opening another chart, MUST end the step.
 - **THEN** the dialog shows Anchor's chart with no "Back to"
 
 ### Requirement: DETAILS-018 The song's name leads to the chart page
-The song's name at the top of the dialog MUST be a link to the chart page of the chart the dialog shows, at that
-chart's address on the mix it was handed on (see CPAGE-001), a chart stepped into included.
+The song's name at the top of the dialog MUST be a link to the chart page of the chart the dialog shows (see
+CPAGE-001), a chart stepped into included.
 
 #### Scenario: from a chart stepped into
 - **GIVEN** PlayerOne stepped from Anchor's chart into TRICKL4SH 220

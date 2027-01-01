@@ -4735,6 +4735,15 @@
   <data name="CP" xml:space="preserve">
     <value>CP</value>
   </data>
+  <data name="Crashed" xml:space="preserve">
+    <value>Échec</value>
+  </data>
+  <data name="Crashed on {0} of the last 30 days" xml:space="preserve">
+    <value>En échec {0} des 30 derniers jours</value>
+  </data>
+  <data name="Crashed {0}, after {1}" xml:space="preserve">
+    <value>Échec : {0}, après {1}</value>
+  </data>
   <data name="Create" xml:space="preserve">
     <value>Créer</value>
   </data>
@@ -6374,6 +6383,9 @@
   <data name="Finished well above where they started." xml:space="preserve">
     <value>Arrivée bien plus haut que le départ.</value>
   </data>
+  <data name="Finished {0}, after {1}" xml:space="preserve">
+    <value>Terminé : {0}, après {1}</value>
+  </data>
   <data name="Finishers" xml:space="preserve">
     <value>Finisseuses</value>
   </data>
@@ -7090,6 +7102,9 @@
   </data>
   <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
     <value>Un peu de patience — les organisateurs n'ont pas encore fait de tirage.</value>
+  </data>
+  <data name="Hangs on" xml:space="preserve">
+    <value>Dépend de</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>Difficile</value>
@@ -11055,6 +11070,9 @@
   <data name="Not Tagged" xml:space="preserve">
     <value>Non étiqueté</value>
   </data>
+  <data name="Not touched" xml:space="preserve">
+    <value>Non touchées</value>
+  </data>
   <data name="Not verified" xml:space="preserve">
     <value>Serveur non vérifié</value>
   </data>
@@ -11667,6 +11685,9 @@
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>Sur {0} parties perdues : {1} fois la dose habituelle de Goods et de Bads par Miss.</value>
+  </data>
+  <data name="On {0} of the last 14 days" xml:space="preserve">
+    <value>{0} des 14 derniers jours</value>
   </data>
   <data name="On {0} old charts: old you {1}, new you {2}." xml:space="preserve">
     <value>Sur {0} anciens charts : {1} avant, {2} après.</value>
@@ -13404,6 +13425,9 @@
   <data name="Press a word" xml:space="preserve">
     <value>Appuyez sur un mot</value>
   </data>
+  <data name="Press an hour to read it." xml:space="preserve">
+    <value>Appuyez sur une heure pour la lire.</value>
+  </data>
   <data name="Press as many as you like" xml:space="preserve">
     <value>Choisissez-en autant que vous voulez</value>
   </data>
@@ -14833,6 +14857,9 @@
   </data>
   <data name="running now" xml:space="preserve">
     <value>en cours</value>
+  </data>
+  <data name="Running, {0}" xml:space="preserve">
+    <value>En cours, {0}</value>
   </data>
   <data name="Runs" xml:space="preserve">
     <value>Runs</value>
@@ -19702,6 +19729,9 @@
   <data name="Uses the whole stage." xml:space="preserve">
     <value>Occupe toute la piste.</value>
   </data>
+  <data name="usually {0}" xml:space="preserve">
+    <value>en général {0}</value>
+  </data>
   <data name="Utility" xml:space="preserve">
     <value>Utilitaires</value>
   </data>
@@ -20437,6 +20467,9 @@
   </data>
   <data name="When it isn't a Perfect, it's a Great." xml:space="preserve">
     <value>Quand ce n'est pas un Perfect, c'est un Great.</value>
+  </data>
+  <data name="When it stops" xml:space="preserve">
+    <value>En cas d'arrêt</value>
   </data>
   <data name="When one of this tool’s players imports, PIU Scores can call its server. Nothing goes out until that server is verified." xml:space="preserve">
     <value>Quand un joueur de cet outil importe, PIU Scores peut appeler le serveur de l'outil. Rien ne part tant que ce serveur n'est pas vérifié.</value>
@@ -24387,6 +24420,9 @@
   </data>
   <data name="{0} runs {1} now" xml:space="preserve">
     <value>{0} gère désormais {1}</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0} s</value>
   </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0} a passé son tour.</value>

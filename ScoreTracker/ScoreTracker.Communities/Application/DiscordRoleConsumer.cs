@@ -67,6 +67,7 @@ internal sealed class DiscordRoleConsumer : IConsumer<ReconcileDiscordRolesComma
         catch (Exception e)
         {
             _logger.LogError(e, "The Discord role sweep did not finish");
+            throw;
         }
     }
 

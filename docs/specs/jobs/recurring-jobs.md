@@ -13,7 +13,8 @@ shares: that each belongs to one feature's spec, how schedules are read, how job
 first of January instead of their own schedule, the job ids that were retired, what a restart does to the jobs
 themselves, and the ways the maintainer runs a job by hand: from the job dashboard at
 `/hangfire`, or with the buttons some pages carry for one job's work. When each job runs, what it does, the mixes it
-covers and what happens when its work fails belong to its own feature's spec, as does each button; the admin home's
+covers and what happens when its work fails belong to its own feature's spec, as does each button, and how each run
+ended is written down in the run log (see RUNLOG-001); the admin home's
 own actions are indexed with the admin home (see NAV-019). The pass that recovers imports a restart cut short is not
 a recurring job (see IMPHIST-006).
 
@@ -155,7 +156,7 @@ requirement cited beside it states. Who each page is for is stated with the page
 ### Requirement: JOBS-009 A run hands its work to the feature
 A run of a recurring job MUST hand its work to the job's feature and end there: the work MUST then run in that
 feature, apart from the run, and the job dashboard's record of the run MUST say only whether the work was handed
-over, never whether it succeeded.
+over, never whether it succeeded, which the run log says (see RUNLOG-002).
 
 #### Scenario: work that fails after the hand-over
 - **GIVEN** `process-pass-tier-list` ran, and the Phoenix 2 rebuild it handed over failed partway through

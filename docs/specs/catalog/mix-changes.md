@@ -288,18 +288,18 @@ A request for `GET ChartCompare` MUST be answered with a permanent redirect (301
 
 ### Requirement: MIXDIFF-016 The first response lists every change
 The page's first response MUST carry its heading, its line naming the pair, and every change between the two mixes, as
-plain lists under the headings the tabs use (see MIXDIFF-006), in the table's order, leaving out a list with nothing in
-it. Each chart MUST be a link to its page (see CPAGE-001) on the mix the table names. The tabs and the song lookup MUST
-take the plain lists' place once they are ready, without the page moving to another scroll position, but a reader who has
-scrolled into the plain lists MUST keep them until they are back at their top. A reload MUST start at the top.
-Where MIXDIFF-004 shows a sentence in place of the tabs, the first response MUST carry that sentence and no list.
+plain lists under the headings the tabs use (see MIXDIFF-006), in the table's order, leaving out a list with nothing
+in it. Each chart MUST be a link to its page (see CPAGE-001). The tabs and the song lookup MUST take the plain lists'
+place once they are ready, without the page moving to another scroll position, but a reader who has scrolled into the
+plain lists MUST keep them until they are back at their top. A reload MUST start at the top. Where MIXDIFF-004 shows a
+sentence in place of the tabs, the first response MUST carry that sentence and no list.
 
-| List | Holds | Links to |
-|---|---|---|
-| `Re-rated` | every re-rated chart, under a heading for each folder of its `From` level, Singles first, then Doubles, then any other, lowest level first; its song's name and its difficulty on `From` and on `To` | the chart on `To` |
-| `Arrived` | every song that arrived with the difficulty of each of its charts, then every chart added to a song that was already here | the chart on `To` |
-| `Left` | every song that left with the difficulty of each of its charts, then every chart removed from a song that stayed | the chart on `From` |
-| `Note Counts` | every chart whose note count changed, with its count on `From` and on `To` | the chart on `To` |
+| List | Holds |
+|---|---|
+| `Re-rated` | every re-rated chart, under a heading for each folder of its `From` level, Singles first, then Doubles, then any other, lowest level first; its song's name and its difficulty on `From` and on `To` |
+| `Arrived` | every song that arrived with the difficulty of each of its charts, then every chart added to a song that was already here |
+| `Left` | every song that left with the difficulty of each of its charts, then every chart removed from a song that stayed |
+| `Note Counts` | every chart whose note count changed, with its count on `From` and on `To` |
 
 #### Scenario: a reader that runs no script
 - **GIVEN** Iolite Sky D20 on Phoenix is D21 on Phoenix 2, and a song named Nxde is on Phoenix alone

@@ -13,7 +13,7 @@ public sealed class SiteHealth(IMediator mediator) : IHealthCheck
 
     private static readonly TimeSpan LongestAnswer = TimeSpan.FromSeconds(5);
 
-    private static readonly string Commit = typeof(SiteHealth).Assembly
+    public static readonly string Commit = typeof(SiteHealth).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+').ElementAtOrDefault(1) ?? "";
 
     public static HealthCheckOptions Answer { get; } = new()

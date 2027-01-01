@@ -81,6 +81,22 @@ public sealed class SearchSongTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-001")]
+    public void AChartThatLivesElsewhereSaysWhereAndOfTwoAtOneAddressTheOneItOpensIsThere()
+    {
+        Assert.Equal("s18 s20:s20::phoenix s21:s21::phoenix/s20 d22:d22:held:phoenix d23", Assert.Single(SearchSong.From(
+        [
+            Chart(MixEnum.Phoenix2, ChartType.Single, 21) with { Home = new ChartHome(MixEnum.Phoenix, 20) },
+            Chart(MixEnum.Phoenix2, ChartType.Single, 20) with { Home = new ChartHome(MixEnum.Phoenix, 20) },
+            Chart(MixEnum.Phoenix2, ChartType.Single, 18) with { Home = new ChartHome(MixEnum.Phoenix, 18), Id = Guid.Empty },
+            Chart(MixEnum.Phoenix2, ChartType.Single, 18) with { Home = new ChartHome(MixEnum.Phoenix2, 18) },
+            _held, Chart(MixEnum.Phoenix2, ChartType.Double, 23)
+        ], NoKoreanNames, new GlowingCharts(new HashSet<Guid>(), new HashSet<Guid> { _held.Id }))).Charts);
+    }
+
+    private static readonly Chart _held = Chart(MixEnum.Phoenix2, ChartType.Double, 22) with { Home = new ChartHome(MixEnum.Phoenix, 22) };
+
+    [Fact]
     public void NoTwoSongsOfPhoenixTwoShareAnAddress()
     {
         var songs = SearchSong.From(PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2), PhoenixTwoSongs.KoreanNames, GlowingCharts.None);

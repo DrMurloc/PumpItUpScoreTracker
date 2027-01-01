@@ -57,13 +57,31 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     [Trait("Verifies", "CURMIX-003")]
     public async Task SwitchingMixOnANonAsciiTitleReturnsToTheEscapedPath()
     {
-        var page = await (await _client.GetAsync(EscapedCanonical)).Content.ReadAsStringAsync();
+        Assert.Equal(EscapedCanonical, await SwitchToPhoenix2Async(EscapedCanonical, null));
+        Assert.Equal(EscapedCanonical, await SwitchToPhoenix2Async(EscapedCanonical, EscapedCanonical));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CURMIX-003")]
+    public async Task SwitchingMixKeepsTheFilterAndThePageSetSinceTheListLoaded()
+    {
+        const string now = "/Charts?LevelMin=20&Page=2";
+
+        Assert.Equal(now, await SwitchToPhoenix2Async("/Charts", now));
+    }
+
+    private async Task<string?> SwitchToPhoenix2Async(string loaded, string? addressAtThePress)
+    {
+        var page = await (await _client.GetAsync(loaded)).Content.ReadAsStringAsync();
         var link = Regex.Match(page, @"href=""(/Mix/Set\?mix=Phoenix2&amp;redirectUrl=[^""]+)""");
         Assert.True(link.Success, "The shell rendered no Phoenix 2 mix link.");
 
-        var response = await _client.GetAsync(WebUtility.HtmlDecode(link.Groups[1].Value));
+        using var press = new HttpRequestMessage(HttpMethod.Get, WebUtility.HtmlDecode(link.Groups[1].Value));
+        if (addressAtThePress != null) press.Headers.Referrer = new Uri(_client.BaseAddress!, addressAtThePress);
+
+        using var response = await _client.SendAsync(press);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal(EscapedCanonical, response.Headers.Location?.OriginalString);
+        return response.Headers.Location?.OriginalString;
     }
 }
