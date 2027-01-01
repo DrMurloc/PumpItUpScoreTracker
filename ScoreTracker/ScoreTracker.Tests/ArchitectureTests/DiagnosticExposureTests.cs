@@ -19,7 +19,10 @@ public sealed class DiagnosticExposureTests
     private static readonly string[] DiagnosticSurfaces =
     {
         "GetImportRunsQuery",
-        "ImportRunRecord"
+        "ImportRunRecord",
+        "GetLastRunsQuery",
+        "GetRunsQuery",
+        "GetCrashesQuery"
     };
 
     private const string AdminFolder = UiSource.Host + "Pages/Admin/";

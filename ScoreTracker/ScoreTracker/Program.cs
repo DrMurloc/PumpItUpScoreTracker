@@ -24,6 +24,8 @@ using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
+using ScoreTracker.Operations.Contracts;
+using ScoreTracker.Operations.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
 using ScoreTracker.Rivals.Wiring;
@@ -102,6 +104,7 @@ builder.Services.AddMassTransit(o =>
 
     o.UsingInMemory((context, cfg) =>
     {
+        cfg.UseRunLog(context);
         cfg.ConfigureEndpoints(context);
 
         cfg.UseDelayedMessageScheduler();
@@ -383,6 +386,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("collect-translation-batches",      r => r.PublishCollectTranslationBatches(),       "30 * * * *")
 };
 app.Services.GetRequiredService<IRecurringJobManager>().Schedule(recurringJobs, builder.Configuration);
+GlobalJobFilters.Filters.Add(new RunLogFilter(app.Services.GetRequiredService<IRunLog>(), recurringJobs.ToDictionary(job => job.Id, job => job.Cron)));
 
 RecurringJob.RemoveIfExists("refresh-folder-share-cards");
 RecurringJob.RemoveIfExists("purge-community-highlights");
