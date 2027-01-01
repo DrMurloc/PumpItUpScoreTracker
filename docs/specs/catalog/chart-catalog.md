@@ -10,7 +10,7 @@ claims:
 The catalog is what every other feature stands on: which mixes PIU Scores knows and how each one scores, which songs
 and charts each mix holds and at what level, how a chart's difficulty is written, the folders a mix's charts are
 browsed in, and each chart's note count on each mix. One chart keeps one id on every mix that holds it, so a player
-can follow a chart from Fiesta to Phoenix 2, and Mix Changes compares two mixes chart by chart (see MIXDIFF-005).
+can follow a chart from Fiesta to Phoenix 2, and a mix's page compares two mixes chart by chart (see MIXPAGE-005).
 This spec also holds the maintainer's Clear Cache and the catalog reads tools make: v1's `GET api/charts` and v2's
 mixes, songs and charts. A chart's versions, its song's channel, its video, its step chart, its skills and its scoring
 level have their own specs, as do the conventions every API answer follows. Note counts are learned from official
@@ -175,10 +175,10 @@ type or a folder to a mix (see GHOST-002).
 - **THEN** its folders read Singles and H. DOUBLE, with no CoOp
 
 ### Requirement: CATALOG-009 A folder's levels, and how a folder is written
-A folder picker MUST offer Singles at levels 1 to 26, Doubles at 1 to 29 and CoOp at 2 to 5, and the pickers of You vs,
-the official Popularity board, the Hardmode page's qualifying charts and Mix Changes MUST offer no CoOp folder. A
-folder written with its level MUST read as the folder's letters followed by the level - the letters of the one type it
-holds on the mix, or `S` or `D` when it holds several - and a co-op folder as "CoOp ×" and the player count.
+A folder picker MUST offer Singles at levels 1 to 26, Doubles at 1 to 29 and CoOp at 2 to 5, and the pickers of You
+vs, the official Popularity board and the Hardmode page's qualifying charts MUST offer no CoOp folder. A folder
+written with its level MUST read as the folder's letters followed by the level - the letters of the one type it holds
+on the mix, or `S` or `D` when it holds several - and a co-op folder as "CoOp ×" and the player count.
 
 | Folder | Written |
 |---|---|

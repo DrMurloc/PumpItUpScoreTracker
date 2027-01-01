@@ -16,7 +16,7 @@ records, and a row with no letter grade deletes the record on its chart. This is
 Scores: typing one in with the Record Score form, the spreadsheet upload for the Phoenix-scored mixes in Import
 options or on Rise's Import Scores page, the official import from a PIUGAME account, and the Plays API each have their
 own specs, as do the record a row becomes, how the site's CSV downloads are written and what changed for a chart
-between two mixes (see MIXDIFF-001).
+between two mixes (see MIXPAGE-004).
 
 ## Requirements
 

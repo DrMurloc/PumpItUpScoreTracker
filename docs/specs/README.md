@@ -86,6 +86,23 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - IMPORT-005 The import form (removed 2026-12-27): the login opens on the Sessions page. Replaced by SESSIMP-003.
 - IMPORT-011 The page follows the import live (removed 2026-12-27): the scores switch on in the towers as they are saved. Replaced by SESSIMP-004.
 - INSIGHT-002 A card appears only when the tool has what it measures (removed 2026-12-26): the cards are gone, and each line of the tool's picture says what ran on it. Replaced by INSIGHT-006.
+- MIXDIFF (retired 2027-01-01): Mix Changes gave way to what changed on a mix's page. Its rules are MIXPAGE's.
+- MIXDIFF-001 Anyone can compare any two mixes (removed 2027-01-01): a mix's page says what changed. Replaced by MIXPAGE-004.
+- MIXDIFF-002 Which two mixes the page compares (removed 2027-01-01): a mix is compared with the one before it on the main line. Replaced by MIXPAGE-004.
+- MIXDIFF-003 Changing the pair opens its address (removed 2027-01-01): one mix is picked, and the page is the other. Replaced by MIXPAGE-004.
+- MIXDIFF-004 What shows below the song lookup (removed 2027-01-01): there's always a mix's page to show. Replaced by MIXPAGE-003.
+- MIXDIFF-005 How each chart is counted (removed 2027-01-01): a chart that came back is no new one, and a co-op has no level. Replaced by MIXPAGE-005.
+- MIXDIFF-006 The tabs and their counts (removed 2027-01-01): seven kinds took the place of the tabs. Replaced by MIXPAGE-004.
+- MIXDIFF-007 Re-rated shows one folder at a time (removed 2027-01-01): uprated and downrated are two kinds. Replaced by MIXPAGE-007.
+- MIXDIFF-008 Which folder Re-rated opens on (removed 2027-01-01): uprated and downrated are two kinds. Replaced by MIXPAGE-007.
+- MIXDIFF-009 Arrived and Left list songs as cards, then the charts that came or went alone (removed 2027-01-01): new, back and left are kinds of their own. Replaced by MIXPAGE-007.
+- MIXDIFF-010 Note Counts lists every chart whose steps changed (removed 2027-01-01): re-stepped is one of the kinds. Replaced by MIXPAGE-006.
+- MIXDIFF-011 The song lookup offers only songs something happened to (removed 2027-01-01): a song's own page says what happened to it. Replaced by SONGPAGE-005.
+- MIXDIFF-012 The answer for a song (removed 2027-01-01): a song's own page says what happened to it. Replaced by SONGPAGE-005.
+- MIXDIFF-013 The answer for a chart (removed 2027-01-01): a song's own page says what happened to it. Replaced by SONGPAGE-005.
+- MIXDIFF-014 What every answer card adds (removed 2027-01-01): a song's own page says what happened to it. Replaced by SONGPAGE-005.
+- MIXDIFF-015 The old Chart Compare address leads here (removed 2027-01-01): the old addresses lead to a mix's page. Replaced by MIXPAGE-009.
+- MIXDIFF-016 The first response lists every change (removed 2027-01-01): a mix's page is whole in the first response. Replaced by MIXPAGE-010.
 - NAV-002 The menus and what each viewer is offered (removed 2026-12-24): the menus became one, with other groups. Replaced by NAV-023.
 - NAV-003 Tier Lists moves into Play below 1280 pixels (removed 2026-12-24): the menu is the same at every desktop width.
 - NAV-005 Import Scores in the menus goes to the mix's importer, in the avatar menu always to the Phoenix one (removed 2026-12-24): the avatar menu goes to the mix's importer too. Replaced by NAV-024.
@@ -119,6 +136,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SEARCH-009 A board player row shows the tag's name and its link (removed 2026-12-24): site players and board players share one section. Replaced by SEARCH-022.
 - SEARCH-010 Picking a row opens its page (removed 2026-12-24): there are more kinds of row. Replaced by SEARCH-026.
 - SEARCH-011 The search runs once typing pauses (removed 2026-12-24): only players wait for a pause. Replaced by SEARCH-022.
+- SEO-007 Mix Changes carries its pair's counts (removed 2027-01-01): the page is gone, and a mix's page has a head. Replaced by SEO-022.
 - SESSION-002 Every mix's sessions, newest first (removed 2026-12-27): the page shows one mix at a time. Replaced by SESSION-024.
 - SESSION-003 The first read, and a player with no sessions (removed 2026-12-27): the first screen comes in the first response. Replaced by SESSION-025.
 - SESSION-006 The session's header (removed 2026-12-27): the headline says how much was new. Replaced by SESSION-026.

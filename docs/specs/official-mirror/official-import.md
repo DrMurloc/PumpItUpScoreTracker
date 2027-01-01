@@ -23,7 +23,7 @@ CHECK-001), Recent imports and imports a restart cuts short (see IMPHIST-003), w
 import (see SESSIMP-001), the spreadsheet upload (see SHEET-001), Upload XX Scores (see XXUP-001), the Record Score
 form (see RECORD-001), what becomes a record (see BEST-003), how an import is announced (see BATCH-007), the session
 it opens (see UNDO-001), the Import Scores widget's own steps (see QUICKREC-006), the menu's import (see MENUIMP-001)
-and Mix Changes (see MIXDIFF-001) have their own specs.
+and what changed from mix to mix (see MIXPAGE-004) have their own specs.
 
 ## Requirements
 

@@ -188,7 +188,6 @@ without a heading on a desktop and headed "Community" in the sheet (see NAV-029)
 | Songs & Charts | Charts | `/Charts` | everyone |
 | Songs & Charts | Popularity | `/OfficialLeaderboards/Popularity` | everyone |
 | Songs & Charts | Chart Randomizer | `/ChartRandomizer` | everyone |
-| Songs & Charts | Mix Changes | `/MixChanges` | everyone |
 | Calculators | Phoenix Score Calculator | `/PhoenixCalculator` | everyone |
 | Calculators | PUMBILITY Calculator | `/PumbilityCalculator` | everyone |
 | Calculators | Lifebar Calculator | `/LifeCalculator` | everyone |
