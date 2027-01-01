@@ -374,6 +374,23 @@ public sealed class PatchSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-008")]
+    public async Task ASongFromRiseIsStillShownAsOneAfterAnotherPress()
+    {
+        GivenANotice(370, "1.05.0", "Skyfall");
+        var single = new CatalogChart(Guid.NewGuid(), MixEnum.Rise, new UpdateChart(ChartType.Single, 17), false);
+        _catalog.Add(new CatalogSong(Guid.NewGuid(), "Skyfall", "Example (예시)", [single]));
+        await BringInAsync();
+        Assert.Single(_added);
+
+        await BringInAsync();
+
+        var song = Assert.Single(_kept.Patches[0].Songs);
+        Assert.Equal((true, PatchStanding.IsIn, single.Id), (song.IsIn, song.Song.Standing, song.Song.Charts.Single(chart => chart.Chart == single.Chart).Joins!.Value));
+        Assert.Single(_added);
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-009")]
     public async Task WhatChangedSinceItWasShownIsSaidAndWaitsForAnotherLook()
     {

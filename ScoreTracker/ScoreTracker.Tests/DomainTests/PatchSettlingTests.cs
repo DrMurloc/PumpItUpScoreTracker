@@ -165,6 +165,43 @@ public sealed class PatchSettlingTests
 
     [Fact]
     [Trait("Verifies", "PATCH-010")]
+    public void ChartsThatWereTypedComeBesideTheOnesOnTheBoards()
+    {
+        var song = Song("S17", new NothingSays(PatchDetail.Charts, Charts("S21 D22"))) with { Charts = [] };
+
+        var settled = Answered(song, "S4, D22");
+
+        Assert.Equal("S4 - -, S21 - -, D22 - -", Said(settled));
+        Assert.Equal(["S21", "D22", "S4"], settled.Disagreements.Cast<NotOneVideo>().Select(about => about.Chart.ToString()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-011")]
+    public void AVideoThatNamesNobodyIsAskedAboutTogetherWithTheOthers()
+    {
+        var nobody = One with { StepArtist = null };
+        var song = Song("S17 S19 D20", new NothingSays(PatchDetail.StepArtist, [Chart("S17")]), new NotOneVideo(Chart("S19"), [nobody, Two]));
+
+        var settled = song.With(new PatchSettlement(PatchQuestions.ForAModel(song, []).Single(), "one", "It shows S19."))!;
+
+        Assert.Equal(["S17", "S19"], Assert.IsType<NothingSays>(Assert.Single(settled.Disagreements)).Charts.Select(chart => chart.ToString()));
+        Assert.Single(PatchQuestions.Of(settled));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-009")]
+    public void EverythingThatWasSettledIsSettledAgainOnAnotherPress()
+    {
+        var song = Song("S17", new NotOneBoardSong([])) with { KoreanName = null, Jacket = null };
+        var (settled, _) = song.Answered(new Dictionary<string, string> { ["korean name"] = "스카이폴", ["jacket"] = "https://piugame.com/a.png" }, new Dictionary<string, PatchVideoRecord>());
+
+        var again = song.AsSettledBefore(settled.Settled);
+
+        Assert.Equal(("스카이폴", "https://piugame.com/a.png", 0, 2), (again.KoreanName, again.Jacket!.ToString(), again.Disagreements.Count, again.Settled.Count));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-010")]
     public void WhatTheNoticeMeantIsTypedOrLeftOut()
     {
         Assert.Equal("S17 vS17 SUNNY", Said(Answered(Song("S17", new NoticeUnread("S2O")), "")));

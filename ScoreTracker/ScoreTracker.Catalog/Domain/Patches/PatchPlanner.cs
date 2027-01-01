@@ -47,7 +47,7 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
                 .. planned.Where(each => each.Videos.Count != 1).Select(each => new NotOneVideo(each.Chart, each.Videos.Select(video => video.BriefFor(each.Chart)).ToArray())),
                 .. filmed.Where(video => video.Charts.Count == 0).Select(video => new VideoOfNoChart(video.Brief, null)),
                 .. filmed.SelectMany(video => video.Charts.Except(charts).Select(chart => new VideoOfNoChart(video.BriefFor(chart), chart))),
-                .. OnTheBoards(song, charts), .. speeds, .. Missing(plan, planned.Where(each => each.Videos.Count == 1 && each.StepArtist == null).Select(each => each.Chart).ToArray(), board != null)
+                .. OnTheBoards(song, charts), .. speeds, .. Missing(plan, planned.Where(each => each.Videos.Count == 1 && each.StepArtist == null).Select(each => each.Chart).ToArray(), board != null, OnItsBoards(song))
             ]
         };
     }
@@ -55,11 +55,13 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
     private IEnumerable<PatchDisagreement> OnTheBoards(NoticeSong song, IReadOnlyList<UpdateChart> charts)
     {
         if (boards.OnlyOne(song) == null) return [new NotOneBoardSong(boards.NamesOf(song))];
-        var (there, here) = (InOrder(boards.Of(song).Select(board => board.Chart).Where(HasOne)), InOrder(charts.Where(HasOne)));
-        return there.SequenceEqual(here) ? [] : [new OtherChartsOnTheBoards(there.Except(here).ToArray(), here.Except(there).ToArray())];
-
-        static bool HasOne(UpdateChart chart) => chart.Type != ChartType.CoOp && chart.Level >= HasABoard;
+        var (there, here) = (OnItsBoards(song), InOrder(charts.Where(HasOne).Distinct()));
+        return charts.Count == 0 || there.SequenceEqual(here) ? [] : [new OtherChartsOnTheBoards(there.Except(here).ToArray(), here.Except(there).ToArray())];
     }
+
+    private UpdateChart[] OnItsBoards(NoticeSong song) => InOrder(boards.Of(song).Select(board => board.Chart).Where(HasOne).Distinct());
+
+    private static bool HasOne(UpdateChart chart) => chart.Type != ChartType.CoOp && chart.Level >= HasABoard;
 
     private static (Bpm?, IReadOnlyList<PatchDisagreement>) SpeedOf(NoticeSong song, IReadOnlyList<ChannelVideo> itsVideos)
     {
@@ -69,14 +71,14 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
         return (bpm, song.Bpm != null && inNotice == null && says.Length > 0 ? [new TwoSpeeds(song.Bpm, says)] : inVideos.Any(same => same.Key != bpm) ? [new TwoSpeeds(inNotice?.ToString(), says)] : []);
     }
 
-    private static IEnumerable<PatchDisagreement> Missing(PatchSongRecord plan, IReadOnlyList<UpdateChart> withoutStepArtist, bool isOnTheBoards)
+    private static IEnumerable<PatchDisagreement> Missing(PatchSongRecord plan, IReadOnlyList<UpdateChart> withoutStepArtist, bool isOnTheBoards, IReadOnlyList<UpdateChart> onItsBoards)
     {
         if (isOnTheBoards && plan.KoreanName == null) yield return new NothingSays(PatchDetail.KoreanName, []);
         if (isOnTheBoards && plan.Jacket == null) yield return new NothingSays(PatchDetail.Jacket, []);
         if (plan.Artist == null) yield return new NothingSays(PatchDetail.Artist, []);
         if (plan.Bpm == null) yield return new NothingSays(PatchDetail.Bpm, []);
         if (plan.Length == null) yield return new NothingSays(PatchDetail.Length, []);
-        if (plan.Charts.Count == 0) yield return new NothingSays(PatchDetail.Charts, []);
+        if (plan.Charts.Count == 0) yield return new NothingSays(PatchDetail.Charts, onItsBoards);
         if (withoutStepArtist.Count > 0) yield return new NothingSays(PatchDetail.StepArtist, withoutStepArtist);
     }
 

@@ -16,7 +16,7 @@ internal static partial class Settling
     public static PatchSongRecord AsSettledBefore(this PatchSongRecord song, IReadOnlyList<PatchSettlement> before)
     {
         return before.Aggregate(song, (settled, each) => PlaceInTheCatalog.IsAboutTheCatalog(each.Question.About) && each.Question.About is not KoreanNameTaken ? settled with { Settled = [.. settled.Settled, each] }
-            : settled.Disagreements.Any(about => PatchJson.AreTheSame(about, each.Question.About)) ? settled.With(each) ?? settled : settled);
+            : settled.Disagreements.Concat(song.Disagreements).Any(about => PatchJson.AreTheSame(about, each.Question.About)) ? settled.With(each) ?? settled : settled);
     }
 
     public static PatchPlanRecord With(this PatchPlanRecord plan, IReadOnlyDictionary<PatchSongRecord, IReadOnlyList<PatchSettlement>> chosen)
@@ -59,6 +59,7 @@ internal static partial class Settling
             OtherChartsOnTheBoards others => choice == PatchQuestions.AsTheBoardsSay ? AsOnTheBoards(song, others) : song,
             NoticeUnread => ChartsIn(choice) is { } charts ? WithMore(song, charts) : null,
             SomethingLikeIt or SameNameByAnother or SeveralInTheCatalog or OnOtherMixes or RiseSinglesLeft or PairLeftOpen or NotOnRise => song,
+            NothingSays { What: PatchDetail.Charts } missing => ChartsIn(choice) is { Count: > 0 } charts ? WithMore(song, [.. missing.Charts, .. charts]) : null,
             _ => Written(song, key, choice)
         };
     }
@@ -72,7 +73,6 @@ internal static partial class Settling
             case PatchQuestions.Jacket: return Uri.TryCreate(written, UriKind.Absolute, out var jacket) && jacket.Scheme == Uri.UriSchemeHttps ? song with { Jacket = jacket } : null;
             case PatchQuestions.Bpm: return ChannelVideo.BpmIn(written) is { } bpm ? song with { Bpm = bpm } : null;
             case PatchQuestions.Length: return Minutes().Match(written) is { Success: true } length ? song with { Length = new TimeSpan(0, Number(length.Groups[1]), Number(length.Groups[2])) } : null;
-            case PatchQuestions.Charts: return ChartsIn(written) is { Count: > 0 } charts ? WithMore(song, charts) : null;
             default: return song with { Charts = song.Charts.Select(chart => written.Length > 0 && chart is { VideoId: not null, StepArtist: null } ? chart with { StepArtist = written } : chart).ToArray() };
         }
     }
@@ -89,7 +89,9 @@ internal static partial class Settling
 
     private static PatchSongRecord AskingWhoMade(PatchSongRecord song, UpdateChart chart)
     {
-        return song.Charts.Any(each => each.Chart == chart && each is { VideoId: not null, StepArtist: null }) ? song with { Disagreements = [.. song.Disagreements, new NothingSays(PatchDetail.StepArtist, [chart])] } : song;
+        if (!song.Charts.Any(each => each.Chart == chart && each is { VideoId: not null, StepArtist: null })) return song;
+        var asked = song.Disagreements.OfType<NothingSays>().Where(about => about.What == PatchDetail.StepArtist).ToArray();
+        return song with { Disagreements = [.. song.Disagreements.Except(asked), new NothingSays(PatchDetail.StepArtist, [.. asked.SelectMany(about => about.Charts), chart])] };
     }
 
     private static PatchSongRecord AsOnTheBoards(PatchSongRecord song, OtherChartsOnTheBoards others)

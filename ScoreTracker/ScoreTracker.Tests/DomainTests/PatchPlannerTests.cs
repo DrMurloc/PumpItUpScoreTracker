@@ -264,6 +264,27 @@ public sealed class PatchPlannerTests
         Assert.Equal([PatchDetail.Artist, PatchDetail.Bpm, PatchDetail.Length, PatchDetail.Charts], TheSong().Disagreements.Cast<NothingSays>().Select(each => each.What));
     }
 
+    [Fact]
+    [Trait("Verifies", "PATCH-007")]
+    [Trait("Verifies", "PATCH-010")]
+    public void WithoutAListAndAVideoTheBoardsSayWhichChartsItHasAndNothingIsAskedTwice()
+    {
+        _songs.Add(new NoticeSong("Skyfall") { Category = "R!SE Vol.1" });
+        GivenBoards("Skyfall", "스카이폴", Charts("S21 D22 C2"));
+
+        Assert.Equal("S21 D22", string.Join(" ", TheSong().Disagreements.Cast<NothingSays>().Single(each => each.What == PatchDetail.Charts).Charts));
+        Assert.Equal(["artist", "bpm", "length", "charts"], PatchQuestions.Of(TheSong()).Select(question => question.Key));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-007")]
+    public void ABoardThatWasReadTwiceIsNoDisagreement()
+    {
+        GivenASong("Skyfall", "S17 D20", boards: "D20 D20");
+
+        Assert.Empty(TheSong().Disagreements);
+    }
+
     [Theory]
     [Trait("Verifies", "PATCH-007")]
     [InlineData("스카이폴")]

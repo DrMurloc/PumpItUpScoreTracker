@@ -96,7 +96,7 @@ public static class PatchWords
         (NothingSays { What: PatchDetail.Bpm }, _) => "Its BPM",
         (NothingSays { What: PatchDetail.Artist }, _) => "Its artist",
         (NothingSays { What: PatchDetail.Length }, _) => "Its length",
-        (NothingSays { What: PatchDetail.Charts }, _) => "Its charts",
+        (NothingSays { What: PatchDetail.Charts } missing, _) => missing.Charts.Count == 0 ? "Its charts" : "Its other charts",
         (NothingSays { What: PatchDetail.Jacket }, _) or (NotOneBoardSong, "jacket") => "Its jacket’s address",
         (NothingSays or NotOneBoardSong or KoreanNameTaken, _) => "Its Korean name, as PIUGAME writes it",
         (SomethingLikeIt or SameNameByAnother, _) => "Is it the same song?",
@@ -199,7 +199,7 @@ public static class PatchWords
         var waits = found.Waiting == 0 ? "" : $", {found.Waiting} {(found.Waiting == 1 ? "waits" : "wait")}";
         return found switch
         {
-            { Songs: 0, HalfDoubles: 0, Waiting: 0 } => "Nothing was missing", { Songs: 0, HalfDoubles: 0 } => $"None is in{waits}", { Songs: 0 } => $"RISE MIX has {TroubleWords.Times(found.HalfDoubles, "more half-double")}{waits}",
+            { Songs: 0, HalfDoubles: 0, Waiting: 0 } => "Nothing was missing", { Songs: 0, HalfDoubles: 0 } => $"Nothing was added{waits}", { Songs: 0 } => $"RISE MIX has {TroubleWords.Times(found.HalfDoubles, "more half-double")}{waits}",
             { Waiting: 0 } => $"{TroubleWords.Times(found.Songs, "song")} and {TroubleWords.Times(found.Charts, "chart")} are in{mix}", _ => $"{TroubleWords.Times(found.Songs, "song")} {(found.Songs == 1 ? "is" : "are")} in{mix}{waits}"
         };
     }
@@ -217,7 +217,7 @@ public static class PatchWords
     private static string Missing(NothingSays missing) => missing.What switch
     {
         PatchDetail.KoreanName => "PIUGAME’s boards give it no Korean name.", PatchDetail.Jacket => "PIUGAME’s boards have no jacket for it.", PatchDetail.Artist => "Neither the notice nor a video names its artist.",
-        PatchDetail.Bpm => "Neither the notice nor a video says its BPM.", PatchDetail.Length => "No video says how long it is.", PatchDetail.Charts => "Neither the notice nor a video names a chart of it.",
+        PatchDetail.Bpm => "Neither the notice nor a video says its BPM.", PatchDetail.Length => "No video says how long it is.", PatchDetail.Charts => $"Neither the notice nor a video names a chart of it.{(missing.Charts.Count == 0 ? "" : $" PIUGAME’s boards have {Named(missing.Charts)}.")}",
         _ => $"No video says who made {Named(missing.Charts)}."
     };
 

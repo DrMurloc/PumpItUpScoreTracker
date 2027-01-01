@@ -11,20 +11,22 @@
         {
             <p>@Song.Disagreements.InWords()@(Song.Disagreements.Count == 1 && Waiting.Questions.Count > 0 ? " Everything else about the song agrees." : "")</p>
         }
-        @foreach (var question in Waiting.Questions)
-        {
-            <div @key="question.Key" class="asks">
-                @if (question.Choices is { } choices)
-                {
-                    <RadioList T="string?" Label="@PatchWords.LabelOf(question)" Items="@choices.Select(choice => new Choice<string?>(choice, PatchWords.WordsFor(question, choice))).ToArray()" Value="@_answers.GetValueOrDefault(question.Key)" ValueChanged="choice => Answer(question, choice)" Error="@ErrorOf(question)" />
-                }
-                else
-                {
-                    <TextField Label="@PatchWords.LabelOf(question)" Placeholder="@PatchWords.ExampleOf(question)" @bind-Value:get="@_answers.GetValueOrDefault(question.Key, "")" @bind-Value:set="typed => Answer(question, typed)" Error="@ErrorOf(question)" />
-                }
-            </div>
-        }
-        <div class="acts"><Button Kind="Kind.Primary" Busy="_isAdding" OnClick="AddAsync">@(Song.IsOfRiseMix ? "Add the half-doubles" : "Add the song")</Button></div>
+        <div class="fills @(Waiting.Questions is [{ Choices: null }] ? "one" : "")">
+            @foreach (var question in Waiting.Questions)
+            {
+                <div @key="question.Key" class="asks">
+                    @if (question.Choices is { } choices)
+                    {
+                        <RadioList T="string?" Label="@PatchWords.LabelOf(question)" Items="@choices.Select(choice => new Choice<string?>(choice, PatchWords.WordsFor(question, choice))).ToArray()" Value="@_answers.GetValueOrDefault(question.Key)" ValueChanged="choice => Answer(question, choice)" Error="@ErrorOf(question)" />
+                    }
+                    else
+                    {
+                        <TextField Label="@PatchWords.LabelOf(question)" Placeholder="@PatchWords.ExampleOf(question)" @bind-Value:get="@_answers.GetValueOrDefault(question.Key, "")" @bind-Value:set="typed => Answer(question, typed)" Error="@ErrorOf(question)" />
+                    }
+                </div>
+            }
+            <div class="acts"><Button Kind="Kind.Primary" Busy="_isAdding" OnClick="AddAsync">@(Song.IsOfRiseMix ? "Add the half-doubles" : "Add the song")</Button></div>
+        </div>
         @if (_why != null)
         {
             <p class="why" role="alert">@_why</p>

@@ -162,7 +162,7 @@
     private RenderFragment Head(NewPatchRecord patch) => patch switch
     {
         { Found: { } found } => Out(found.Version, found.Day),
-        { Plan: null, Gathering: { Version: { } version, IsOver: false } } => Out(version, null),
+        { Gathering: { Version: { } version, IsOver: false } } when patch.Plan is not { } shown || shown.Version != version || shown.Songs.All(song => !song.IsAdded) => Out(version, patch.Plan?.Version == version ? patch.Plan.Day : null),
         { Plan: { } plan } => In(plan),
         { LastIn: { } last } => @<text><b>@last.Version is in</b>@if (last.Day != null || last.Charts > 0) {<p>@(string.Join(": ", new[] { last.Day is { } day ? Eastern.Day(day) : null, last.Charts > 0 ? PatchWords.Songs(last.Songs, last.Charts) : null }.OfType<string>())).</p>}</text>,
         _ => @<b>No version is in yet</b>

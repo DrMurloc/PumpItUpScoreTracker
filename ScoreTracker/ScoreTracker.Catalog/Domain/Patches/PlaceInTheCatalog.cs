@@ -11,7 +11,7 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
     public static PatchPlanRecord For(PatchPlanRecord plan, SongCatalog catalog)
     {
         var place = new PlaceInTheCatalog(catalog, plan.Version, plan.Songs);
-        return plan with { Songs = plan.Songs.Select(place.Of).ToArray() };
+        return plan with { Songs = plan.Songs.Select(song => song.Standing == PatchStanding.IsIn ? song : place.Of(song)).ToArray() };
     }
 
     public PatchSongRecord Of(PatchSongRecord song)

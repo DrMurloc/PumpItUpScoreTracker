@@ -217,7 +217,7 @@ public sealed class NewPatchTests : AdminTestBase
     [InlineData(1, 8, 0, 2, "1 song is in, 2 wait")]
     [InlineData(10, 90, 3, 0, "10 songs and 90 charts are in, and RISE MIX has 3 more half-doubles")]
     [InlineData(0, 0, 1, 0, "RISE MIX has 1 more half-double")]
-    [InlineData(0, 0, 0, 2, "None is in, 2 wait")]
+    [InlineData(0, 0, 0, 2, "Nothing was added, 2 wait")]
     public void TheLastStepSaysWhatIsInAndWhatWaits(int songs, int charts, int halfDoubles, int waiting, string says)
     {
         Patch = Patch with { Gathering = BroughtIn with { Settled = new SettledInNumbers(2, 1), Added = new AddedInNumbers(songs, charts, halfDoubles, waiting) } };
@@ -419,6 +419,7 @@ public sealed class NewPatchTests : AdminTestBase
         Assert.Equal("S17 is more than one level from the RISE single it may come from: S19.", Said(new PairLeftOpen(Chart("S17"), [19])));
         Assert.Equal("The catalog has “SKYFALL” from RISE, by Somebody Else. It may be another song.", Said(new SameNameByAnother("SKYFALL", "Somebody Else")));
         Assert.Equal("RISE also has S7 and S17, which no chart of the update comes from.", Said(new RiseSinglesLeft([7, 17])));
+        Assert.Equal("Neither the notice nor a video names a chart of it. PIUGAME’s boards have S21 and D22.", Said(new NothingSays(PatchDetail.Charts, [Chart("S21"), Chart("D22")])));
         Assert.Equal("No video says who made S17 and D20.", Said(new NothingSays(PatchDetail.StepArtist, [Chart("S17"), Chart("D20")])));
     }
 
