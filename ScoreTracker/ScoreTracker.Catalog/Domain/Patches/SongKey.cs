@@ -1,13 +1,15 @@
-using System.Text;
 using System.Text.RegularExpressions;
+using ScoreTracker.Catalog.Domain.Search;
 
 namespace ScoreTracker.Catalog.Domain.Patches;
 
 internal static partial class SongKey
 {
-    public static string Of(string name) => Letters(name, _ => true);
+    private const int MostLettersApart = 2;
 
-    public static string WithoutKorean(string name) => Letters(name, letter => !IsKorean(letter));
+    public static string Of(string name) => string.Concat(LettersIn(name));
+
+    public static string WithoutKorean(string name) => Of(Korean().Replace(name, " "));
 
     public static bool IsAlike(string one, string other)
     {
@@ -17,34 +19,16 @@ internal static partial class SongKey
 
     public static IReadOnlySet<string> NamedBy(string title)
     {
-        return Groups().Matches(title).Select(group => WithoutKorean(group.Groups[1].Value)).Append(WithoutKorean(KoreanGroup().Replace(title, " "))).Where(key => key.Length > 0).ToHashSet();
+        return Group().Matches(title).Select(group => WithoutKorean(group.Groups[1].Value)).Append(WithoutKorean(KoreanGroup().Replace(title, " "))).Where(key => key.Length > 0).ToHashSet();
     }
 
     public static bool Holds(string title, string key)
     {
-        if (key.Length == 0) return false;
-        var words = Words().Matches(title.Normalize(NormalizationForm.FormKC)).Select(word => WithoutKorean(word.Value)).Where(word => word.Length > 0).ToArray();
-        for (var first = 0; first < words.Length; first++)
-        {
-            var held = "";
-            for (var last = first; last < words.Length && held.Length < key.Length; last++) held += words[last];
-            if (held == key) return true;
-        }
-
-        return false;
+        var words = LettersIn(Korean().Replace(title, " ")).ToArray();
+        return key.Length > 0 && Enumerable.Range(0, words.Length).Any(first => Enumerable.Range(1, words.Length - first).Any(count => string.Concat(words.Skip(first).Take(count)) == key));
     }
 
-    private const int MostLettersApart = 2;
-
-    private static bool IsKorean(char letter) => letter is >= '\uac00' and <= '\ud7a3' or >= '\u3131' and <= '\u318e';
-
-    private static string Letters(string name, Func<char, bool> counts)
-    {
-        var key = new StringBuilder(name.Length);
-        foreach (var letter in name.Normalize(NormalizationForm.FormKC))
-            if (char.IsLetterOrDigit(letter) && counts(letter)) key.Append(char.ToLowerInvariant(letter));
-        return key.ToString();
-    }
+    private static IEnumerable<string> LettersIn(string name) => NameLetters.WordsOf(name).Select(word => word.Letters);
 
     private static int Distance(string one, string other)
     {
@@ -63,12 +47,12 @@ internal static partial class SongKey
         return row[^1];
     }
 
+    [GeneratedRegex(@"[\uac00-\ud7a3\u3131-\u318e]+")]
+    private static partial Regex Korean();
+
     [GeneratedRegex(@"\([^()]*[\uac00-\ud7a3\u3131-\u318e][^()]*\)")]
     private static partial Regex KoreanGroup();
 
     [GeneratedRegex(@"\(([^()]+)\)")]
-    private static partial Regex Groups();
-
-    [GeneratedRegex(@"[\p{L}\p{Nd}]+")]
-    private static partial Regex Words();
+    private static partial Regex Group();
 }

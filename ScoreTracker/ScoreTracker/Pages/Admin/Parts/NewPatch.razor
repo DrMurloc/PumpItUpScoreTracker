@@ -5,7 +5,7 @@
 @inject IMediator Mediator
 @inject IUiNotificationHub Hub
 
-<Panel Title="New patch" id="@($"do-{Button.Id}")" Flush="true">
+<Panel Title="New patch" id="@($"do-{Button.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
     @if (_patch is { } patch)
     {
         <div class="ad-patch">
@@ -26,9 +26,13 @@
             {
                 <div class="wide told">
                     <h3>What doesn’t agree</h3>
-                    @foreach (var (about, what) in unsettled.ToBringIn.Where(song => song.Disagreements.Count > 0).Select(song => ((string?)song.Name, song.Disagreements)).Concat(unsettled.Loose.Count > 0 ? [(null, unsettled.Loose)] : []))
+                    @foreach (var song in unsettled.ToBringIn.Where(song => song.Disagreements.Count > 0))
                     {
-                        <p>@if (about != null) {<b>@about</b>@(" ")}@what.InWords()</p>
+                        <p @key="song.Name"><b>@song.Name</b> @song.Disagreements.InWords()</p>
+                    }
+                    @foreach (var loose in unsettled.Loose)
+                    {
+                        <p>@(new[] { loose }.InWords())</p>
                     }
                 </div>
             }
@@ -64,6 +68,8 @@
     [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
 
     [Parameter] [EditorRequired] public Func<RunRecord, CrashReason> Reasons { get; set; } = null!;
+
+    [Parameter] public bool IsMarked { get; set; }
 
     [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
 

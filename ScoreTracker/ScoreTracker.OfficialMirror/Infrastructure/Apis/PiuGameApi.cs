@@ -132,6 +132,7 @@ internal sealed class PiuGameApi : IPiuGameApi
         var lastIcon = document.DocumentNode.SelectNodes("//i[contains(@class,'last')]");
         return new PiuGameGetSongsResult
         {
+            Language = LanguageOf(document),
             Results = result.ToArray(),
             IsEnd = (nextIcon == null || !nextIcon.Any()) && (lastIcon == null || !lastIcon.Any())
         };
@@ -1311,7 +1312,7 @@ internal sealed class PiuGameApi : IPiuGameApi
         document.LoadHtml(html);
         return new PiuGameGetSongPageResult
         {
-            Language = document.DocumentNode.SelectSingleNode("//html")?.GetAttributeValue("lang", "") ?? "",
+            Language = LanguageOf(document),
             SongName = HttpUtility.HtmlDecode(document.DocumentNode
                 .SelectSingleNode("//div[contains(@class,'rangking_level_w')]//div[contains(@class,'songName_w')]/p")
                 ?.InnerText ?? "").Trim()
@@ -1344,6 +1345,11 @@ internal sealed class PiuGameApi : IPiuGameApi
         return (document.DocumentNode.SelectNodes("//div[contains(@class,'board_view_top') or contains(@class,'board_view_middle')]") ?? Enumerable.Empty<HtmlNode>())
             .SelectMany(part => TagRegex.Replace(LineEndRegex.Replace(ScriptRegex.Replace(part.InnerHtml, " "), "\n"), " ").Split('\n'))
             .Select(OneLine).Where(line => line.Length > 0).ToArray();
+    }
+
+    private static string LanguageOf(HtmlDocument document)
+    {
+        return document.DocumentNode.SelectSingleNode("//html")?.GetAttributeValue("lang", "") ?? "";
     }
 
     private static string OneLine(string html)

@@ -72,7 +72,7 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         piuGame.Setup(p => p.GetUpdateNotice(MixEnum.Phoenix2, It.IsAny<HttpClient>(), 370, It.IsAny<CancellationToken>())).ReturnsAsync(Notice);
         piuGame.Setup(p => p.Get20AboveSongs(MixEnum.Phoenix2, 1, It.IsAny<CancellationToken>(), It.IsAny<HttpClient>(), It.IsAny<string>())).ReturnsAsync((MixEnum _, int _, CancellationToken _, HttpClient _, string filter) => new PiuGameGetSongsResult
         {
-            IsEnd = true, Results = filter switch { "20" => [Board("Skyfall", 20)], "22" => [Board("Bamboo", 22)], _ => [Board("Onslaught", 27)] }
+            Language = language, IsEnd = true, Results = filter switch { "20" => [Board("Skyfall", 20)], "22" => [Board("Bamboo", 22)], _ => [Board("Onslaught", 27)] }
         });
         piuGame.Setup(p => p.GetSongPage(MixEnum.Phoenix2, It.IsAny<HttpClient>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, HttpClient _, string board, CancellationToken _) => new PiuGameGetSongPageResult { Language = language, SongName = board == "Skyfall" ? "스카이폴" : "뱀부" });

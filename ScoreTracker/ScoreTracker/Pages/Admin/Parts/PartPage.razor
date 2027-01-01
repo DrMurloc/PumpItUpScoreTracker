@@ -41,7 +41,7 @@
                     }
                     @if (_part.NewPatch is { } newPatch)
                     {
-                        <NewPatch Button="newPatch" Runs="runs" Now="Now" Reasons="_reasons" OnPress="press => PressAsync(press.Run, press.Message)" />
+                        <NewPatch Button="newPatch" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@IsMarked(newPatch.Id)" OnPress="press => PressAsync(press.Run, press.Message)" />
                     }
                     @if (_lastPresses.Count > 0)
                     {

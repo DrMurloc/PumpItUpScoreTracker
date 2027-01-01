@@ -54,7 +54,7 @@ public sealed class OfficialUpdateReaderTests
     private PiuGameGetSongsResult Listed(int page, string filter)
     {
         _asked.Add($"{filter} page {page}");
-        return new PiuGameGetSongsResult { IsEnd = filter == "20" && page == 2, Results = [new PiuGameGetSongsResult.SongDto { Id = $"{filter}-{(filter == "20" ? page : 1)}", Name = $"Song of {filter}", Type = filter == "coop" ? "CoOp" : "Double", Difficulty = filter == "coop" ? 2 : 20 + page, Jacket = TheJacket }] };
+        return new PiuGameGetSongsResult { Language = _language, IsEnd = filter == "20" && page == 2, Results = [new PiuGameGetSongsResult.SongDto { Id = $"{filter}-{(filter == "20" ? page : 1)}", Name = $"Song of {filter}", Type = filter == "coop" ? "CoOp" : "Double", Difficulty = filter == "coop" ? 2 : 20 + page, Jacket = TheJacket }] };
     }
 
     private Task<IReadOnlyDictionary<string, string>> ReadKorean(CancellationToken cancelled = default, params string[] boards) => Reader.GetKoreanNames(MixEnum.Phoenix2, boards, cancelled);
@@ -70,6 +70,17 @@ public sealed class OfficialUpdateReaderTests
         Assert.Equal(20, _asked.Count);
         Assert.Equal(10, boards.Count);
         Assert.Equal(("Song of coop", TheJacket, "CO-OP x2"), (boards[^1].Song, boards[^1].Jacket.ToString(), boards[^1].Chart.ToString()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-003")]
+    public async Task BoardsThatComeInKoreanAreNeverTakenForTheSitesOwnNames()
+    {
+        _api.Setup(a => a.SetLanguage(MixEnum.Phoenix2, It.IsAny<HttpClient>(), "en", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        var failed = await Assert.ThrowsAsync<InvalidOperationException>(() => Reader.GetBoards(MixEnum.Phoenix2, CancellationToken.None));
+
+        Assert.Equal("PIUGAME was asked for its pages in “en” and sent one in “ko”.", failed.Message);
     }
 
     [Fact]

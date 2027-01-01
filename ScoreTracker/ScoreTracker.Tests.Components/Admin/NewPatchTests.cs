@@ -82,6 +82,17 @@ public sealed class NewPatchTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ADMIN-008")]
+    [Trait("Verifies", "ADMIN-020")]
+    public void TheBoxFindsItAndItsAddressMarksIt()
+    {
+        var find = new AllThatCanBeFound([], [], [], Now).Find("new patch")!.All[0];
+
+        Assert.Equal(("Look for a new patch", "/Admin/Charts?do=new-patch"), (find.Name, find.Href));
+        Assert.Equal("do-new-patch", Open<PartPage>(find.Href!, ("Part", "Charts")).Find("[data-flash]").Id);
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-001")]
     public async Task WithoutAKeyTheButtonIsOffAndSaysSo()
     {
@@ -211,7 +222,7 @@ public sealed class NewPatchTests : AdminTestBase
         GivenAPlan(Song("Skyfall", "S17"));
         Patch = Patch with { Plan = Patch.Plan! with { Loose = [new SongsMissing(11, 10), new VideosOfNoSong("Beethoven Virus", [new PatchVideoRecord("id", "title"), new PatchVideoRecord("id", "title")], [Chart("S16"), Chart("D20")])] } };
 
-        Assert.Equal("The notice says 11 songs, and 10 could be read. Two videos show “Beethoven Virus”, which the notice doesn’t name and Phoenix 2 doesn’t have: S16 and D20.", Words(Panel(Open()).QuerySelector(".told > p")!));
+        Assert.Equal(["The notice says 11 songs, and 10 could be read.", "Two videos show “Beethoven Virus”, which the notice doesn’t name and Phoenix 2 doesn’t have: S16 and D20."], Panel(Open()).QuerySelectorAll(".told > p").Select(Words));
     }
 
     [Fact]

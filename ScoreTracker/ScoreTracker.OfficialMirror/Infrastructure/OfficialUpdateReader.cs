@@ -44,6 +44,7 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
             for (var page = 1;; page++)
             {
                 var listed = await piuGame.Get20AboveSongs(mix, page, cancellationToken, client, filter);
+                Expect(ServiceAccount.English, listed.Language);
                 var known = boards.Count;
                 foreach (var song in listed.Results) boards.TryAdd(song.Id, new OfficialBoard(song.Id, song.Name, Uri.TryCreate(song.Jacket, UriKind.Absolute, out var jacket) ? jacket : null, new UpdateChart(Enum.Parse<ChartType>(song.Type), song.Difficulty)));
                 await PauseAsync(cancellationToken);
@@ -91,9 +92,13 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
     private async Task<string> ReadIn(string expected, MixEnum mix, HttpClient client, string board, CancellationToken cancellationToken)
     {
         var page = await piuGame.GetSongPage(mix, client, board, cancellationToken);
-        return page.Language.Equals(expected, StringComparison.OrdinalIgnoreCase)
-            ? page.SongName
-            : throw new InvalidOperationException($"PIUGAME was asked for its pages in “{expected}” and sent one in “{page.Language}”.");
+        Expect(expected, page.Language);
+        return page.SongName;
+    }
+
+    private static void Expect(string language, string sent)
+    {
+        if (!sent.Equals(language, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException($"PIUGAME was asked for its pages in “{language}” and sent one in “{sent}”.");
     }
 
     private Task PauseAsync(CancellationToken cancellationToken) => configuration.Value.SweepRequestDelayMilliseconds is > 0 and var pause ? Task.Delay(pause, cancellationToken) : Task.CompletedTask;

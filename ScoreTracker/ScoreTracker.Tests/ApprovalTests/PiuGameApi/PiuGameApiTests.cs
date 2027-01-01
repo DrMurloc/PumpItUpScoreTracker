@@ -1046,7 +1046,7 @@ public sealed class PiuGameApiTests
         var listed = await BuildApi("").Get20AboveSongs(MixEnum.Phoenix2, 2, CancellationToken.None, client, "27over");
 
         Assert.Equal("/leaderboard/over_ranking.php?lv=27over&search=&&page=2", asked.Single().PathAndQuery);
-        Assert.False(listed.IsEnd);
+        Assert.Equal(("en", false), (listed.Language, listed.IsEnd));
         Assert.Equal([("Example Song - SHORT CUT -", "Single", 20, "djBQSnVaaXJ5OE82SUkyK0x2UjR1QT09"), ("1948", "Double", 29, "K3NNRmJXSFhPeXJuTGI1VGt3cHJVQT09"), ("8 6", "CoOp", 2, "MUo0bko1TDFvTVJtaWxqUndaZmRhUT09")],
             listed.Results.Select(song => (song.Name, song.Type, song.Difficulty, song.Id)));
         Assert.Equal("https://piugame.com/data/song_img2/89f593a1785d3586bea230b42bc994d4.png", listed.Results[0].Jacket);
