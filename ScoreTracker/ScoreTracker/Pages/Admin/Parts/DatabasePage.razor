@@ -15,7 +15,7 @@ else
         <div class="ad-room">
             @if (Runs is { } runs && Health.Database is { } slow)
             {
-                <AdminHead Title="@slow.Title()" Icon="IconName.Wrong" Standing="@AdminHealth.ConditionOf([slow])" Note="@slow.InNumbers(Now)" Way="Way" />
+                <AdminHead Title="@slow.Title()" Icon="@(slow.IsRed ? IconName.Wrong : IconName.Careful)" Standing="@AdminHealth.ConditionOf([slow])" Note="@slow.InNumbers(Now)" Way="Way" />
                 <SiteHours Azure="Azure" Starts="_upkeep.Starts" Crashes="_crashes" Now="Now" OnlyADay="true" OnAgain="() => AskAzureAsync(true)" />
                 <div class="ad-two">
                     <div>
