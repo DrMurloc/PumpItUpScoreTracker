@@ -161,6 +161,7 @@ internal static class IconList
             new(IconName.Bot, "The Discord bot", "robot"),
             new(IconName.Review, "Waiting to be checked", "approve", "Checklist"),
             new(IconName.Admin, "Only admins see it"),
+            new(IconName.Server, "A server, a database", "storage host"),
             new(IconName.Translate, "Translations", "language"),
             new(IconName.Merge, "Two accounts into one", "join"),
             new(IconName.Sent, "Something that was sent", "delivered webhook out"),

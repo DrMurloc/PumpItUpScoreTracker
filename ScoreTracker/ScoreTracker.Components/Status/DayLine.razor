@@ -1,0 +1,53 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A `<details>` in a `ul.piu-daylines`, mostly in a flush `Panel`. Give it a `@key` of its own in a loop: then it stays open or shut when the page gets new figures, also when its place in the list changes.")]
+@attribute [AnswersKey("Enter, Space", "Opens or shuts it.")]
+@inject IStringLocalizer L
+
+<li @attributes="More" class="piu-dayline">
+    <details open="@Open">
+        <summary data-days="@((Days.Count > 0).When())"><span class="words"><b>@Title@if (TagWords != null) {@(" ")<Tag Words="@TagWords" Tone="Tone.Info" />}</b>@if (Note != null) {<small>@Note</small>}</span>@if (Days.Count > 0) {<span class="days" role="img" aria-label="@L["On {0} of the last 14 days", Shown.Count(day => day > 0)]"><SmallBars Items="Bars" /></span>}@IconArt.Draw(IconName.Expand)</summary>
+        @if (ChildContent != null) {<div class="inside">@ChildContent</div>}
+        @if (Lines != null) {<ul class="piu-daylines">@Lines</ul>}
+    </details>
+</li>
+
+@code {
+    private const int TwoWeeks = 14;
+    private const int Fine = 1000;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it is, in one line: “The printer was out of paper”.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("When, and what else tells it apart: “On 9 of 14 days, last today around 10 AM”.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("A `Tag` after the title: “New”.")]
+    public string? TagWords { get; set; }
+
+    [Parameter]
+    [Says("How much on each of the last fourteen days, today last. They’re drawn against the highest of them. Leave it out on a line that holds others.")]
+    public IReadOnlyList<double> Days { get; set; } = [];
+
+    [Parameter]
+    [Says("Starts open.")]
+    public bool Open { get; set; }
+
+    [Parameter]
+    [Says("What’s behind it: what it means, its raw text in a `CodeBlock`, a button.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("More of these, folded into it: what comes nearly every day, or came once.")]
+    public RenderFragment? Lines { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private IReadOnlyList<double> Shown => [.. Enumerable.Repeat(0d, Math.Max(0, TwoWeeks - Days.Count)), .. Days.TakeLast(TwoWeeks)];
+
+    private IReadOnlyList<SmallBar> Bars => Shown.Select(day => new SmallBar(day > 0 ? Math.Max(1, (int)Math.Round(Fine * day / Shown.Max())) : 0)).ToArray();
+}

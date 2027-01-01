@@ -22,6 +22,7 @@ using ScoreTracker.Storybook.Pages.Progress;
 using ScoreTracker.Storybook.Pages.Scores;
 using ScoreTracker.Storybook.Pages.Sessions;
 using ScoreTracker.Storybook.Pages.Shell;
+using ScoreTracker.Storybook.Pages.Status;
 using ScoreTracker.Storybook.Pages.Text;
 
 namespace ScoreTracker.Storybook;
@@ -623,6 +624,70 @@ public static class Stories
             Records = [typeof(SmallBar)],
             Picture = SmallBarsPage.Picture,
             PictureWidth = 300
+        },
+        new("PartMap", "Part map", typeof(PartMapPage), Components, "Status")
+        {
+            Lede = "The parts of something that runs, what hangs on what, and what a stop takes with it.",
+            OtherWords = "dependency graph topology diagram health dashboard overview outage impact blast radius nodes services map",
+            Components = [typeof(PartMap)],
+            Records = [typeof(MapColumn), typeof(MapPart), typeof(MapNews), typeof(MapEdge), typeof(MapServer), typeof(MapGround), typeof(MapFigure), typeof(AmountBar), typeof(MapTie), typeof(MapCause)],
+            WorksWith = WorksWith.TheScript,
+            Picture = PartMapPage.Picture,
+            PictureWidth = 720
+        },
+        new("DayWall", "Day wall", typeof(DayWallPage), Components, "Status")
+        {
+            Lede = "A month of every job: a row for each, a box for each day it ran.",
+            OtherWords = "heatmap calendar uptime history cron jobs runs matrix grid status page month crashes",
+            Components = [typeof(DayWall)],
+            Records = [typeof(WallGroup), typeof(WallRow), typeof(WallAmounts), typeof(AmountBar)],
+            Picture = DayWallPage.Picture,
+            PictureWidth = 720
+        },
+        new("HourTracks", "Hour tracks", typeof(HourTracksPage), Components, "Status")
+        {
+            Lede = "Graphs of the same hours, one under the other, with what happened as marks. Press an hour to read it.",
+            OtherWords = "timeline small multiples bar chart telemetry metrics events annotations restarts crashes day",
+            Components = [typeof(HourTracks)],
+            Records = [typeof(TrackHour), typeof(HourGraph), typeof(AmountBar), typeof(HourMarks), typeof(HourMark)],
+            WorksWith = WorksWith.TheScript,
+            Picture = HourTracksPage.Picture,
+            PictureWidth = 500
+        },
+        new("WorkRun", "Work run", typeof(WorkRunPage), Components, "Status")
+        {
+            Lede = "Something that takes a while: a clock as long as it runs, then how it ended.",
+            OtherWords = "job task progress elapsed timer stopwatch running finished crashed failed background duration",
+            Components = [typeof(WorkRun)],
+            WorksWith = WorksWith.TheScript,
+            Picture = WorkRunPage.Picture,
+            PictureWidth = 340
+        },
+        new("TickSteps", "Tick steps", typeof(TickStepsPage), Components, "Status")
+        {
+            Lede = "The steps of one piece of work, ticked off one after another, each with what it found.",
+            OtherWords = "checklist pipeline stepper progress wizard stages flow done running failed",
+            Components = [typeof(TickSteps)],
+            Records = [typeof(TickStep)],
+            Picture = TickStepsPage.Picture,
+            PictureWidth = 340
+        },
+        new("DayLine", "Day line", typeof(DayLinePage), Components, "Status")
+        {
+            Lede = "A line with a bar for each of the last fourteen days. It opens on what’s behind them.",
+            OtherWords = "sparkline accordion expand issue error log list row recurring fold group frequency",
+            Components = [typeof(DayLine)],
+            Picture = DayLinePage.Picture,
+            PictureWidth = 440
+        },
+        new("HangsOn", "Hangs on", typeof(HangsOnPage), Components, "Status")
+        {
+            Lede = "One part between what it hangs on and what hangs on it.",
+            OtherWords = "dependencies upstream downstream needs feeds neighbors tree relations impact",
+            Components = [typeof(HangsOn)],
+            Records = [typeof(Hanging)],
+            Picture = HangsOnPage.Picture,
+            PictureWidth = 340
         },
         new("Score", "Score", typeof(ScorePage), GameComponents, "Scores")
         {

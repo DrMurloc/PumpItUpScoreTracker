@@ -4736,6 +4736,15 @@
   <data name="CP" xml:space="preserve">
     <value>CP</value>
   </data>
+  <data name="Crashed" xml:space="preserve">
+    <value>異常終了</value>
+  </data>
+  <data name="Crashed on {0} of the last 30 days" xml:space="preserve">
+    <value>過去30日のうち{0}日で異常終了</value>
+  </data>
+  <data name="Crashed {0}, after {1}" xml:space="preserve">
+    <value>{0}に異常終了、所要{1}</value>
+  </data>
   <data name="Create" xml:space="preserve">
 	  <value>作成</value>
   </data>
@@ -6375,6 +6384,9 @@
   <data name="Finished well above where they started." xml:space="preserve">
     <value>スタート地点から、だいぶ登りました。</value>
   </data>
+  <data name="Finished {0}, after {1}" xml:space="preserve">
+    <value>{0}に完了、所要{1}</value>
+  </data>
   <data name="Finishers" xml:space="preserve">
     <value>締め曲</value>
   </data>
@@ -7091,6 +7103,9 @@
   </data>
   <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
     <value>もう少しお待ちください — 主催者がまだ抽選していません。</value>
+  </data>
+  <data name="Hangs on" xml:space="preserve">
+    <value>依存先</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>難しい</value>
@@ -11056,6 +11071,9 @@
   <data name="Not Tagged" xml:space="preserve">
     <value>タグなし</value>
   </data>
+  <data name="Not touched" xml:space="preserve">
+    <value>影響なし</value>
+  </data>
   <data name="Not verified" xml:space="preserve">
     <value>未確認</value>
   </data>
@@ -11668,6 +11686,9 @@
   </data>
   <data name="On {0} lost runs: {1} times the usual Goods and Bads for every Miss." xml:space="preserve">
     <value>失敗した{0}回では、Miss 1個あたりのGoodとBadが、ふつうの{1}倍です。</value>
+  </data>
+  <data name="On {0} of the last 14 days" xml:space="preserve">
+    <value>過去14日のうち{0}日</value>
   </data>
   <data name="On {0} old charts: old you {1}, new you {2}." xml:space="preserve">
     <value>前作の{0}譜面で、​昔の自分{1}勝、​今の自分{2}勝です。</value>
@@ -13405,6 +13426,9 @@
   <data name="Press a word" xml:space="preserve">
     <value>単語を押す</value>
   </data>
+  <data name="Press an hour to read it." xml:space="preserve">
+    <value>時間を押すと読めます。</value>
+  </data>
   <data name="Press as many as you like" xml:space="preserve">
     <value>いくつでも選べます</value>
   </data>
@@ -14834,6 +14858,9 @@
   </data>
   <data name="running now" xml:space="preserve">
     <value>開催中</value>
+  </data>
+  <data name="Running, {0}" xml:space="preserve">
+    <value>実行中、{0}</value>
   </data>
   <data name="Runs" xml:space="preserve">
     <value>ラン</value>
@@ -19703,6 +19730,9 @@
   <data name="Uses the whole stage." xml:space="preserve">
     <value>両面とも、きっちり使います。</value>
   </data>
+  <data name="usually {0}" xml:space="preserve">
+    <value>たいてい{0}</value>
+  </data>
   <data name="Utility" xml:space="preserve">
     <value>ユーティリティ</value>
   </data>
@@ -20438,6 +20468,9 @@
   </data>
   <data name="When it isn't a Perfect, it's a Great." xml:space="preserve">
     <value>Perfectでなければ、Greatです。</value>
+  </data>
+  <data name="When it stops" xml:space="preserve">
+    <value>停止すると</value>
   </data>
   <data name="When one of this tool’s players imports, PIU Scores can call its server. Nothing goes out until that server is verified." xml:space="preserve">
     <value>接続中のプレイヤーがインポートすると、PIU Scoresからツールのサーバーを呼び出せます。サーバーの確認が済むまで、何も送信されません。</value>
@@ -24388,6 +24421,9 @@
   </data>
   <data name="{0} runs {1} now" xml:space="preserve">
     <value>{0}さんが{1}の作成者になりました</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0}秒</value>
   </data>
   <data name="{0} sat this one out." xml:space="preserve">
     <value>{0}さんは​今回​お休みです。</value>
