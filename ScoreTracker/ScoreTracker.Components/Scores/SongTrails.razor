@@ -8,7 +8,7 @@
 @attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. The mixes’ names stay right under it.")]
 @inject IStringLocalizer L
 
-<section aria-label="@TrailWords.Drawing(L)" @attributes="More" class="piu-songtrails" data-olds="@((_olds.Length > 0).When())" data-few="@((_mains.Length + _besides.Length < FewMixes).When())" style="--places:@Tracks(false);--few-places:@_thinOlds @Tracks(true)">
+<section aria-label="@TrailWords.Drawing(L)" @attributes="More" class="piu-songtrails" data-olds="@((_olds.Length > 0).When())" data-few="@((_mains.Length + _besides.Length < FewMixes).When())" data-many="@((_mains.Length >= ManyMixes).When())" style="--places:@Tracks(false);--few-places:@_thinOlds @Tracks(true)">
     @if (_here.Length + _gone.Length > 0)
     {
         <div class="heads" aria-hidden="true">
@@ -41,6 +41,7 @@
 
 @code {
     private const int FewMixes = 7;
+    private const int ManyMixes = 12;
     private const string Ball = "--bubble:2rem";
     private const double Ground = 23;
     private const double Steepest = 6;
@@ -113,7 +114,9 @@
     private string WidthOf(MixEnum mix, bool thin) =>
         mix.HasTheOldScale() ? thin ? "0" : $"minmax({(_olds.Length > AtTheEdge ? "0" : (RoomForAName / _olds.Length).Rem())},.6fr)"
         : mix.IsBesideTheMainLine() ? thin ? "1.25rem" : "minmax(1.5rem,.8fr)"
-        : !thin && _numbered.Contains(mix) ? "minmax(3.375rem,1.7fr)" : "minmax(0,1fr)";
+        : !_numbered.Contains(mix) ? "minmax(0,1fr)"
+        : !thin ? "minmax(3.375rem,1.7fr)"
+        : _mains.Length >= ManyMixes && mix != Mix ? "minmax(0,1.5fr)" : "minmax(0,1fr)";
 
     private string Column(MixEnum mix) => $"grid-column:{_places[mix]}";
 
@@ -167,7 +170,7 @@
                         }
                         @if (mine is { } yours)
                         {
-                            <span class="me">@if (yours.Number is { } number) {<b class="full">@number.ToString("N0")</b><b class="brief">@(number / 1000)k</b>} else if (yours.Letter is { } letter) {@GameMarks.Letter(letter, stop.Mix, !yours.IsPassed, false)} else if (yours.IsPassed) {@IconArt.Draw(IconName.Done)}</span>
+                            <span class="me">@if (yours.Number is { } number) {<b class="full">@number.ToString("N0")</b><b class="brief">@(number / 1000)<span>k</span></b>} else if (yours.Letter is { } letter) {@GameMarks.Letter(letter, stop.Mix, !yours.IsPassed, false)} else if (yours.IsPassed) {@IconArt.Draw(IconName.Done)}</span>
                         }
                     </span>
                 }

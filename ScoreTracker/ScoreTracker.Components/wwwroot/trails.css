@@ -146,7 +146,7 @@ a.piu-trail:focus-visible{outline:2px solid var(--ring);outline-offset:-3px;bord
   .piu-songtrails .c{grid-row:2}
   .piu-songtrails .once{display:block;grid-column:1}
   .piu-songtrails .lv{left:2px;font-size:var(--type-body)}.piu-songtrails .then{font-size:var(--type-note)}
-  .piu-songtrails .me{--art:.625rem;bottom:2px;font-size:var(--type-micro)}.piu-songtrails .me>.full{display:none}.piu-songtrails .me>.brief{display:inline}.piu-songtrails [data-now]>.me{display:none}.piu-songtrails .me>.piu-grade{max-width:112%}
+  .piu-songtrails .me{--art:.625rem;bottom:2px;font-size:var(--type-micro)}.piu-songtrails .me>.full{display:none}.piu-songtrails .me>.brief{display:inline}.piu-songtrails[data-many] .brief>span{display:none}.piu-songtrails [data-now]>.me{display:none}.piu-songtrails .me>.piu-grade{max-width:112%}
 }
 @media(max-height:520px){.piu-songtrails>.chart{margin-top:.25rem}.piu-songtrails>.chart>.lane{height:3.25rem}.piu-songtrails>.heads{position:static}.piu-songtrails>.heads::before{content:none}}
 
