@@ -239,10 +239,10 @@ nothing where they meet.
 - **THEN** the hero shows no Plates chip
 
 ### Requirement: CSTATS-015 How soon a change shows
-The tracked scores, the pass rate, the sentences, the hero's Pass Difficulty, Score Difficulty and Plates chips and the
-chart's life across mixes MUST be read from a copy kept per chart and mix until the first 13:00 UTC after it was made,
-and the levels across mixes inside it from a further copy kept up to 24 hours over the catalog's own (see
-CATALOG-013); the graphs MUST read the bests from the next time the section is read.
+The tracked scores, the pass rate, the sentences, the hero's Pass Difficulty, Score Difficulty and Plates chips and
+the chart's life across mixes MUST be read from a copy kept per chart and mix until the first 13:00 UTC after it was
+made, the levels across mixes inside it as the catalog's copy has them then (see CATALOG-012); the graphs MUST read
+the bests from the next time the section is read.
 
 #### Scenario: a score saved in the morning
 - **GIVEN** a Phoenix D20's copy was made at 08:00 UTC, PlayerSeven's doubles level on Phoenix is 20.3, and they save their first pass on it at 09:00 UTC

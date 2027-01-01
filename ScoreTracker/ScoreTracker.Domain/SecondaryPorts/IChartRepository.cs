@@ -8,6 +8,8 @@ namespace ScoreTracker.Domain.SecondaryPorts;
 
 public interface IChartRepository
 {
+    Task<ChartCatalog> GetCatalog(CancellationToken cancellationToken = default);
+
     Task<IEnumerable<Chart>> GetCharts(MixEnum mix, DifficultyLevel? level = null, ChartType? type = null,
         IEnumerable<Guid>? chartIds = null,
         CancellationToken cancellationToken = default);
@@ -20,9 +22,6 @@ public interface IChartRepository
         CancellationToken cancellationToken = default);
 
     Task<IEnumerable<Name>> GetSongNames(MixEnum mix, CancellationToken cancellationToken = default);
-
-    Task<IReadOnlyList<(Guid ChartId, MixEnum Mix, int Level, int? NoteCount, VersionStamp? AddedIn)>>
-        GetChartMixLevels(CancellationToken cancellationToken = default);
 
     Task<Chart> GetChart(MixEnum mix, Guid chartId, CancellationToken cancellationToken = default);
 

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
@@ -31,9 +30,8 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
         var songId = await SongOf(chartId);
-        var cache = new MemoryCache(new MemoryCacheOptions());
 
-        await new EFSongMixRepository(cache, _fixture.DbContextFactory).SetChannel(MixEnum.Phoenix, songId, Channel.KPop);
+        await Channels().SetChannel(MixEnum.Phoenix, songId, Channel.KPop);
 
         await using var db = await _fixture.DbContextFactory.CreateDbContextAsync();
         var rows = await db.Set<SongMixEntity>().Where(r => r.SongId == songId).ToListAsync();
@@ -48,7 +46,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
         var songId = await SongOf(chartId);
-        var repository = new EFSongMixRepository(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+        var repository = Channels();
 
         await repository.SetChannel(MixEnum.Phoenix, songId, Channel.JMusic);
         await repository.SetChannel(MixEnum.Phoenix, songId, Channel.WorldMusic);
@@ -64,9 +62,9 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
         var songId = await SongOf(chartId);
-        var cache = new MemoryCache(new MemoryCacheOptions());
-        var charts = new EFChartRepository(cache, _fixture.DbContextFactory);
-        var songMixes = new EFSongMixRepository(cache, _fixture.DbContextFactory);
+        var keeper = CatalogOn.Keeper(_fixture.DbContextFactory);
+        var charts = CatalogOn.Charts(_fixture.DbContextFactory, keeper);
+        var songMixes = Channels(keeper);
 
         Assert.Null((await charts.GetChart(MixEnum.Phoenix, chartId)).Song.Channel);
 
@@ -92,7 +90,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
             await db.SaveChangesAsync();
         }
 
-        var charts = new EFChartRepository(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+        var charts = CatalogOn.Charts(_fixture.DbContextFactory);
 
         Assert.Equal(Channel.KPop, (await charts.GetChart(MixEnum.Phoenix, oddCase)).Song.Channel);
         Assert.Null((await charts.GetChart(MixEnum.Phoenix, displayName)).Song.Channel);
@@ -112,13 +110,15 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
             await db.SaveChangesAsync();
         }
 
-        var cache = new MemoryCache(new MemoryCacheOptions());
-        await new EFSongMixRepository(cache, _fixture.DbContextFactory).SetChannel(MixEnum.Phoenix, songId, Channel.JMusic);
-        var charts = new EFChartRepository(cache, _fixture.DbContextFactory);
+        await Channels().SetChannel(MixEnum.Phoenix, songId, Channel.JMusic);
+        var charts = CatalogOn.Charts(_fixture.DbContextFactory);
 
         Assert.Equal(Channel.JMusic, (await charts.GetChart(MixEnum.Phoenix, chartId)).Song.Channel);
         Assert.Null((await charts.GetChart(MixEnum.Phoenix2, chartId)).Song.Channel);
     }
+
+    private EFSongMixRepository Channels(ChartCatalogKeeper? keeper = null) =>
+        new(_fixture.DbContextFactory, keeper ?? CatalogOn.Keeper(_fixture.DbContextFactory));
 
     private async Task<Guid> SongOf(Guid chartId)
     {

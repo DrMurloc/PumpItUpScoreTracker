@@ -14,7 +14,7 @@ using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
@@ -45,12 +45,9 @@ public sealed class StepChartIngestTests
 
     public StepChartIngestTests()
     {
-        _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[]
-            {
-                (ChartId, MixEnum.Phoenix, 21, (int?)4, (VersionStamp?)null),
-                (ChartId, MixEnum.Phoenix2, 21, (int?)null, (VersionStamp?)null)
-            });
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(Catalogs.Of(
+            new ChartBuilder().WithId(ChartId).WithMix(MixEnum.Phoenix).WithNoteCount(4),
+            new ChartBuilder().WithId(ChartId).WithMix(MixEnum.Phoenix2)));
     }
 
     private StepChartIngest Build()

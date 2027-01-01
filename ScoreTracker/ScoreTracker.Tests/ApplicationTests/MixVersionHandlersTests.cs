@@ -21,9 +21,6 @@ public sealed class MixVersionHandlersTests
     private readonly Mock<IChartRepository> _charts = new();
     private readonly Mock<IMixVersionRepository> _versions = new();
 
-    private static readonly Guid Launch = Guid.NewGuid();
-    private static readonly Guid Patch = Guid.NewGuid();
-
     [Fact]
     [Trait("Verifies", "BULKADD-008")]
     [Trait("Verifies", "VERSION-004")]
@@ -32,8 +29,8 @@ public sealed class MixVersionHandlersTests
         _versions.Setup(v => v.GetVersions(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new MixVersion(Patch, MixEnum.Phoenix2, "1.01.0", new DateOnly(2026, 9, 3), 20),
-                new MixVersion(Launch, MixEnum.Phoenix2, "1.00.0", new DateOnly(2026, 7, 9), 10)
+                new VersionStamp(MixEnum.Phoenix2, "1.01.0", new DateOnly(2026, 9, 3), 20),
+                new VersionStamp(MixEnum.Phoenix2, "1.00.0", new DateOnly(2026, 7, 9), 10)
             });
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix2, null, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Chart[]
@@ -60,7 +57,7 @@ public sealed class MixVersionHandlersTests
     public async Task AMixWithNoPatchesAnswersEmptyWithoutReadingTheCatalog()
     {
         _versions.Setup(v => v.GetVersions(MixEnum.Pro, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<MixVersion>());
+            .ReturnsAsync(Array.Empty<VersionStamp>());
 
         var result = await new GetMixVersionsHandler(_versions.Object, _charts.Object)
             .Handle(new GetMixVersionsQuery(MixEnum.Pro), CancellationToken.None);

@@ -47,7 +47,7 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
     {
         await _fixture.ResetAsync();
         _database = new CountedFactory(_fixture.ConnectionString);
-        _charts = new EFChartRepository(NewCache(), _database);
+        _charts = CatalogOn.Charts(_database);
         _reader = new MixStandingsReader(Ratings(), Scores(), new EFPlayerNumberRepository(_database),
             new EFLeaderboardMondayRepository(_database), new EFChallengeEntryReader(_database), _charts,
             new EFUserRepository(_database, NewCache()), NewCache(), new FixedClock(DateTimeOffset.UtcNow));

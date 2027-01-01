@@ -377,7 +377,7 @@ A filter MUST go by the facts the chart list goes by, and a change MUST reach it
 
 | What changed | A filter knows it |
 |---|---|
-| a chart, its level, its song, its update or its channel | at once when the maintainer adds charts or uses Clear Cache (see CATALOG-013), otherwise within a day of the chart list (see CATALOG-012) |
+| a chart, its level, its song, its update or its channel | at once when the maintainer adds charts or uses Clear Cache (see CATALOG-013), otherwise within a day (see CATALOG-012) |
 | a note count that was learned | with the next filter |
 | a pass difficulty, a score difficulty, a scoring level, PIU Center's analysis | from the next 13:00 UTC on (see CHARTS-024) |
 | the player's bests, their To Do list, their Favorites, their PUMBILITY | with the next filter |

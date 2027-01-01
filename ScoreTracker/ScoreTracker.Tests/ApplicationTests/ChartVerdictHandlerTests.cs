@@ -42,18 +42,14 @@ public sealed class ChartVerdictHandlerTests
     private void SetupWorld(Guid chartId)
     {
         var phoenixChart = new ChartBuilder().WithId(chartId).WithSongName("Baroque Virus")
-            .WithType(ChartType.Double).WithLevel(20).WithOriginalMix(MixEnum.XX).Build();
+            .WithType(ChartType.Double).WithLevel(20).WithOriginalMix(MixEnum.XX)
+            .WithAddedIn("1.06.0", new DateOnly(2024, 1, 30), 60).Build();
         var xxChart = new ChartBuilder().WithId(chartId).WithSongName("Baroque Virus")
             .WithType(ChartType.Double).WithLevel(19).WithMix(MixEnum.XX).WithOriginalMix(MixEnum.XX).Build();
         _charts.Setup(c => c.GetChart(MixEnum.Phoenix, chartId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(phoenixChart);
-        _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[]
-            {
-                (chartId, MixEnum.XX, 19, (int?)null, (VersionStamp?)null),
-                (chartId, MixEnum.Phoenix, 20, (int?)null,
-                    (VersionStamp?)new VersionStamp(MixEnum.Phoenix, "1.06.0", new DateOnly(2024, 1, 30), 60))
-            });
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Catalogs.Of(phoenixChart, xxChart));
         _charts.Setup(c => c.GetChartLetterGradeDifficulties(It.IsAny<IEnumerable<Guid>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartLetterGradeDifficulty>());

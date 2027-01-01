@@ -254,7 +254,7 @@
     protected override async Task OnParametersSetAsync()
     {
         var resolution = await UrlResolver.ResolveHistorical(MixSlug, SongSlug, DifficultySlug,
-            ChartUrlResolver.DefaultMix, HttpContext?.RequestAborted ?? default);
+            HttpContext?.RequestAborted ?? default);
         if (resolution == null)
         {
             _chart = null;

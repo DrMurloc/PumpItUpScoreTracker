@@ -4,6 +4,7 @@ using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
@@ -38,7 +39,7 @@ internal sealed class StepChartIngest
             return;
         }
 
-        var noteCounts = await NoteCountsByChart(cancellationToken);
+        var catalog = await _charts.GetCatalog(cancellationToken);
         var entriesByName = archive.Entries
             .Where(e => e.FullName.Replace('\\', '/').StartsWith(StepFilesPrefix, StringComparison.OrdinalIgnoreCase))
             .GroupBy(e => e.FullName.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase)
@@ -57,10 +58,7 @@ internal sealed class StepChartIngest
                 : SelectSscChart(entriesByName, documents, relative, steps.StepsType, steps.Meter);
             if (ssc != null) withSsc++;
 
-            var enriched = StepChartEnricher.Enrich(ToSnapshot(steps, relative), ssc,
-                noteCounts.TryGetValue(chartId, out var counts)
-                    ? counts
-                    : new Dictionary<MixEnum, int?> { [MixEnum.Phoenix] = null, [MixEnum.Phoenix2] = null });
+            var enriched = StepChartEnricher.Enrich(ToSnapshot(steps, relative), ssc, NoteCountsOf(chartId, catalog));
             if (enriched.BeatsAligned) aligned++;
             enrichedByChart[chartId] = enriched;
         }
@@ -77,28 +75,15 @@ internal sealed class StepChartIngest
         await Archive(entriesByName.Values, vintage, cancellationToken);
     }
 
-    private async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<MixEnum, int?>>> NoteCountsByChart(
-        CancellationToken cancellationToken)
+    internal static IReadOnlyDictionary<MixEnum, int?> NoteCountsOf(Guid chartId, ChartCatalog catalog)
     {
-        var mixLevels = await _charts.GetChartMixLevels(cancellationToken);
-        var byChart = new Dictionary<Guid, Dictionary<MixEnum, int?>>();
-        foreach (var (chartId, mix, _, noteCount, _) in mixLevels)
+        var chart = catalog.Find(chartId);
+        var onPhoenix = chart?.In(MixEnum.Phoenix)?.NoteCount;
+        return new Dictionary<MixEnum, int?>
         {
-            if (mix is not (MixEnum.Phoenix or MixEnum.Phoenix2)) continue;
-            if (!byChart.TryGetValue(chartId, out var counts))
-                byChart[chartId] = counts = new Dictionary<MixEnum, int?>
-                {
-                    [MixEnum.Phoenix] = null,
-                    [MixEnum.Phoenix2] = null
-                };
-            counts[mix] = noteCount;
-        }
-
-        foreach (var counts in byChart.Values)
-            counts[MixEnum.Phoenix2] ??= counts[MixEnum.Phoenix];
-
-        return byChart.ToDictionary(kv => kv.Key,
-            kv => (IReadOnlyDictionary<MixEnum, int?>)kv.Value);
+            [MixEnum.Phoenix] = onPhoenix,
+            [MixEnum.Phoenix2] = chart?.In(MixEnum.Phoenix2)?.NoteCount ?? onPhoenix
+        };
     }
 
     internal static string? RelativeSscPath(string? sscFile)
