@@ -110,6 +110,24 @@ public sealed class FindChartsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OverTheMixesEachMixsNumberAndEveryStopOfAThumbCostNoStatementOnceTheListWasAsked()
+    {
+        var everyMix = Enum.GetValues<MixEnum>();
+        await _site.Send(new GetChartListQuery(MixEnum.Phoenix, _player));
+        Assert.Empty(await _site.Statements(() => _site.Send(new GetChartListQuery(MixEnum.Phoenix, _player) { Filter = "passed = false" })));
+        Assert.NotEmpty(await _site.Statements(() => _site.Send(new GetChartListQuery(everyMix, _player) { Text = "s20" })));
+
+        Assert.Empty(await _site.Statements(async () =>
+        {
+            var numbers = await _site.Send(new GetMixNumbersQuery(everyMix, _player) { Text = "s20", Filter = "passedOn = none" });
+            Assert.Equal([(MixEnum.XX, 1), (MixEnum.Phoenix, 1)], numbers.Charts.Select(mix => (mix.Key, mix.Value)).OrderBy(mix => mix.Key));
+            Assert.Empty(numbers.Passed!);
+            foreach (var mix in everyMix)
+                await _site.Send(new GetChartListQuery(mix, _player) { Text = "s20", Filter = "passedOn = none", FilterIsFrom = everyMix });
+        }));
+    }
+
+    [Fact]
     [Trait("Verifies", "PQL-009")]
     [Trait("Verifies", "PQL-015")]
     public async Task WhatAPlayerDoesShowsWithTheirNextFilter()

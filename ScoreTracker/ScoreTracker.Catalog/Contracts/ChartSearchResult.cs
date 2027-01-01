@@ -44,7 +44,9 @@ public enum ChartSearchSort
     Duration,
     MyGrade,
     MyRecent,
-    YoursFirst
+    YoursFirst,
+    MixesItStoodOn,
+    LevelChanges
 }
 
 public enum ChartScoreStateFilter
@@ -68,7 +70,16 @@ public sealed record ChartSearchResult(
     double? CommunityVoteRating,
     int ScoreCount,
     int PgCount,
-    ChartSearchMyState? My);
+    ChartSearchMyState? My)
+{
+    public IReadOnlyList<ChartOnAMix> Life { get; init; } = [];
+
+    public ChartOnAMix? Elsewhere =>
+        My != null ? null : Life.Where(on => on.My != null && on.Mix != Chart.Mix).MaxBy(on => on.Mix.DisplayOrder());
+}
+
+[ExcludeFromCodeCoverage]
+public sealed record ChartOnAMix(MixEnum Mix, int Level, LegacySlot? Slot, ChartSearchMyState? My);
 
 [ExcludeFromCodeCoverage]
 public sealed record ChartBadge(string Key, string DisplayName, BadgeCategory? Category);
