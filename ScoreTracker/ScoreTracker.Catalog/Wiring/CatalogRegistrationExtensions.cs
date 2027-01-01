@@ -1,5 +1,4 @@
 using MassTransit;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Application;
@@ -16,7 +15,7 @@ public static class CatalogRegistrationExtensions
     {
         services.AddSingleton(provider =>
         {
-            var reader = new ChartCatalogReader(provider.GetRequiredService<IDbContextFactory<ChartAttemptDbContext>>());
+            var reader = ActivatorUtilities.CreateInstance<ChartCatalogReader>(provider);
             return new ChartCatalogKeeper(() => Task.Run(reader.Read),
                 provider.GetRequiredService<IDateTimeOffsetAccessor>(),
                 provider.GetRequiredService<ILogger<ChartCatalogKeeper>>());

@@ -11,7 +11,8 @@ internal static class CatalogOn
 {
     public static ChartCatalogKeeper Keeper(IDbContextFactory<ChartAttemptDbContext> database)
     {
-        return new ChartCatalogKeeper(new ChartCatalogReader(database).Read, new FixedClock(DateTimeOffset.UnixEpoch),
+        var reader = new ChartCatalogReader(database, NullLogger<ChartCatalogReader>.Instance);
+        return new ChartCatalogKeeper(reader.Read, new FixedClock(DateTimeOffset.UnixEpoch),
             NullLogger<ChartCatalogKeeper>.Instance);
     }
 
