@@ -81,6 +81,30 @@ public sealed class NoticeReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-012")]
+    public void TheHalfDoublesOfRiseMixAreKeptApartFromTheSongs()
+    {
+        var notice = Read("""
+                          1. STEAM LINK - Rise Charts Added (4 Songs) - (Exclusive to STEAM LINK Accounts)
+                          New charts will be added to the RISE MIX.
+                          A) R!SE Vol.1 Channel
+                          - First Example
+                          B) World Music Channel
+                          - Second Example (*Premium Mode Exclusive)
+                          1) Title : Third Example
+                          Step charts : S7, HD18, HD21
+                          2) Title : Fourth Example
+                          Step charts : S7, S11
+                          2. Fixes / Modifications
+                          - Something was fixed.
+                          """);
+
+        Assert.Equal([("First Example", ""), ("Second Example", ""), ("Third Example", "HD18 HD21")], notice.RiseMix.Select(song => (song.Name, Charts(song))));
+        Assert.Equal((0, 0, 0), (notice.Songs.Count, notice.SongsPromised, notice.Unread.Count));
+        Assert.Equal(["2. STEAM LINK - Rise Charts Added (3 Songs)"], Read("2. STEAM LINK - Rise Charts Added (3 Songs)\n- First Example").Unread);
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-007")]
     public void WhatItCannotReadIsKeptAsItStands()
     {
