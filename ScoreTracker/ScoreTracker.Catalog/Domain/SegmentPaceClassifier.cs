@@ -10,41 +10,26 @@ internal static class SegmentPaceClassifier
     public const string Slow = "s";
     public const string VerySlow = "vs";
 
-    public static IReadOnlyDictionary<Guid, EnrichedStepChart> Stamp(
-        IReadOnlyDictionary<Guid, EnrichedStepChart> charts)
+    public static IReadOnlyDictionary<Guid, IReadOnlyList<string?>> Paces(IReadOnlyDictionary<Guid, BurstsOfAChart> charts)
     {
-        var burstsByChart = charts.ToDictionary(kv => kv.Key, kv => Bursts(kv.Value));
-
         var cutoffsByFolder = charts
             .Where(kv => kv.Value.Meter != null && kv.Value.StepsType != null)
             .GroupBy(kv => (Meter: kv.Value.Meter!.Value, Type: kv.Value.StepsType!))
             .ToDictionary(g => g.Key, g => Cutoffs(g
-                .SelectMany(kv => burstsByChart[kv.Key])
+                .SelectMany(kv => kv.Value.OfItsSegments)
                 .Where(b => b != null)
                 .Select(b => b!.Value)
                 .OrderBy(v => v)
                 .ToArray()));
 
-        return charts.ToDictionary(kv => kv.Key, kv =>
-        {
-            var chart = kv.Value;
-            if (chart.Meter == null || chart.StepsType == null) return chart;
-            var cutoffs = cutoffsByFolder[(chart.Meter.Value, chart.StepsType)];
-            if (cutoffs == null) return chart;
-            var bursts = burstsByChart[kv.Key];
-            return chart with
-            {
-                Segments = chart.Segments
-                    .Select((s, i) => s with { Pace = PaceOf(bursts[i], cutoffs.Value) })
-                    .ToArray()
-            };
-        });
+        return charts.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<string?>)kv.Value.OfItsSegments.Select(burst =>
+            kv.Value is { Meter: { } meter, StepsType: { } type } && cutoffsByFolder[(meter, type)] is { } cutoffs ? PaceOf(burst, cutoffs) : null).ToArray());
     }
 
-    private static decimal?[] Bursts(EnrichedStepChart chart)
+    public static BurstsOfAChart Bursts(EnrichedStepChart chart)
     {
         var times = chart.Rows.Select(r => r.Time).ToArray();
-        return chart.Segments.Select(s => Burst(times, s.Start, s.End)).ToArray();
+        return new BurstsOfAChart(chart.Meter, chart.StepsType, chart.Segments.Select(s => Burst(times, s.Start, s.End)).ToArray());
     }
 
     internal static decimal? Burst(IReadOnlyList<decimal> orderedRowTimes, decimal start, decimal end)
@@ -96,3 +81,6 @@ internal static class SegmentPaceClassifier
         return null;
     }
 }
+
+[ExcludeFromCodeCoverage]
+internal sealed record BurstsOfAChart(int? Meter, string? StepsType, IReadOnlyList<decimal?> OfItsSegments);

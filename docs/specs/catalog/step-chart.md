@@ -12,7 +12,8 @@ by foot, at a scroll speed the player can set, with chips that jump to its notab
 beside it. When the step file agrees with the number of notes the game judges on that mix, markers beside the arrows
 show where runs on the chart ended and how. The step chart is a section of the chart page and the Steps tab of the
 Chart Details dialog; anyone can read it, and a signed-in player also sees their own runs marked. It is built from the
-PIU Center snapshot the maintainer uploads, with the simfiles inside it. PIU Center's own behavior is not described
+PIU Center snapshot the maintainer uploads or a release that loads by itself (see STEPREL-004), with the simfiles inside
+it. PIU Center's own behavior is not described
 here, nor are
 the comments that can sit on a second of the step chart (see STEPCMT-001).
 

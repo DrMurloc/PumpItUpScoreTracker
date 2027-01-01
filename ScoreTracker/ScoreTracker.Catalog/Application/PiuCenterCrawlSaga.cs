@@ -1,9 +1,12 @@
-using System.IO.Compression;
+using System.Globalization;
 using MassTransit;
+using MediatR;
 using Microsoft.Extensions.Logging;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Events;
 using ScoreTracker.Catalog.Contracts.Messages;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.Data.Apis;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -13,23 +16,33 @@ using ScoreTracker.SharedKernel.Models;
 namespace ScoreTracker.Catalog.Application;
 
 internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
-    IConsumer<ImportPiuCenterSnapshotCommand>
+    IConsumer<ImportPiuCenterSnapshotCommand>, IConsumer<LoadStepChartReleaseCommand>
 {
+    private const long LargestRelease = 128L << 20;
+    private const int LongestKey = 200;
+    private const int LongestMetricName = 64;
+    private const decimal LargestMetric = 100_000;
+
     private const MixEnum MatchCatalog = MixEnum.Phoenix2;
 
     private readonly IExternalChartAliasRepository _aliases;
     private readonly IChartFolderBaselineRepository _baselines;
     private readonly IChartRepository _charts;
     private readonly IDateTimeOffsetAccessor _clock;
+    private readonly StepChartDesk _desk;
+    private readonly IGitHubClient _gitHub;
     private readonly ILogger<PiuCenterCrawlSaga> _logger;
+    private readonly IMediator _mediator;
     private readonly IChartSkillMetricRepository _metrics;
     private readonly IPiuCenterClient _piuCenter;
+    private readonly IStepChartReleaseRepository _releases;
     private readonly StepChartIngest _stepCharts;
+    private readonly StepChartReleases _stepReleases;
 
     public PiuCenterCrawlSaga(IPiuCenterClient piuCenter, IExternalChartAliasRepository aliases,
         IChartSkillMetricRepository metrics, IChartRepository charts, IDateTimeOffsetAccessor clock,
-        IChartFolderBaselineRepository baselines, StepChartIngest stepCharts,
-        ILogger<PiuCenterCrawlSaga> logger)
+        IChartFolderBaselineRepository baselines, StepChartIngest stepCharts, StepChartDesk desk, IGitHubClient gitHub,
+        IStepChartReleaseRepository releases, StepChartReleases stepReleases, IMediator mediator, ILogger<PiuCenterCrawlSaga> logger)
     {
         _piuCenter = piuCenter;
         _aliases = aliases;
@@ -38,6 +51,11 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
         _clock = clock;
         _baselines = baselines;
         _stepCharts = stepCharts;
+        _desk = desk;
+        _gitHub = gitHub;
+        _releases = releases;
+        _stepReleases = stepReleases;
+        _mediator = mediator;
         _logger = logger;
     }
 
@@ -59,63 +77,104 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
 
     public async Task Consume(ConsumeContext<ImportPiuCenterSnapshotCommand> context)
     {
-        var cancellationToken = context.CancellationToken;
-        var now = _clock.Now;
-        using var archive = new ZipArchive(new MemoryStream(context.Message.SnapshotZip), ZipArchiveMode.Read);
-
-        string? ReadEntry(string name)
-        {
-            var entry = archive.GetEntry(name);
-            if (entry == null) return null;
-            using var reader = new StreamReader(entry.Open());
-            return reader.ReadToEnd();
-        }
-
-        var version = decimal.Parse((ReadEntry("version.txt") ??
-                                     throw new InvalidOperationException(
-                                         "snapshot zip carries no version.txt")).Trim());
-        var table = PiuCenterDataParser.ParseChartTable(ReadEntry("page-content/chart-table.json") ??
-                                                        throw new InvalidOperationException(
-                                                            "snapshot zip carries no page-content/chart-table.json"));
-        var listingByKey = table.ToDictionary(t => t.ExternalKey);
-        var practiceByKey = PiuCenterDataParser
-            .ParsePracticeLists(ReadEntry("page-content/stepchart-skills.json") ?? "[]")
-            .GroupBy(e => e.ExternalKey)
-            .ToDictionary(g => g.Key, g => g.ToArray());
-        var predictions =
-            PiuCenterDataParser.ParseDifficultyPredictions(ReadEntry("page-content/tierlists.json") ?? "{}");
-
-        _logger.LogInformation("piucenter snapshot import: release {Version}, {Count} listed charts",
-            version, table.Count);
-        var catalogCharts = (await _charts.GetCharts(MatchCatalog, cancellationToken: cancellationToken))
-            .ToArray();
-        var aliases = await ReconcileAliases(table, catalogCharts, now, cancellationToken);
-        var resolved = ResolvedIn(aliases, table);
-
-        var banked = new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>();
-        var stepsByChart = new Dictionary<Guid, PiuCenterChartSteps>();
-        foreach (var alias in resolved)
-        {
-            var body = ReadEntry($"{alias.ExternalKey}.json");
-            if (body == null) continue;
-            var page = PiuCenterDataParser.ParseChartPage(alias.ExternalKey, body);
-            if (page == null) continue;
-            banked[alias.ChartId!.Value] = BuildMetrics(alias.ChartId.Value, version, page,
-                listingByKey.GetValueOrDefault(alias.ExternalKey),
-                practiceByKey.GetValueOrDefault(alias.ExternalKey),
-                predictions.TryGetValue(alias.ExternalKey, out var prediction) ? prediction : null);
-            var steps = PiuCenterDataParser.ParseChartPageSteps(body);
-            if (steps != null && (steps.Taps.Count > 0 || steps.Holds.Count > 0))
-                stepsByChart[alias.ChartId.Value] = steps;
-        }
-
-        await _metrics.ReplaceChartMetrics(PiuCenterMetrics.Source, banked, cancellationToken);
-        _logger.LogInformation("piucenter snapshot import: banked metrics for {Banked}/{Total} resolved charts",
-            banked.Count, resolved.Length);
-        await _stepCharts.Bank(archive, version.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            stepsByChart, cancellationToken);
-        await RebuildFolderBaselines(catalogCharts, context, cancellationToken);
+        var (uploadedAt, cancellationToken) = (_clock.Now, context.CancellationToken);
+        using var turn = await _desk.TakeTurn(cancellationToken);
+        using var file = new SnapshotFile(new MemoryStream(context.Message.SnapshotZip));
+        var snapshot = await Read(file, cancellationToken);
+        await _releases.TryBegin(uploadedAt, file.Number, uploadedAt, cancellationToken);
+        await Bank(snapshot, file.Number, context);
+        await _releases.Finish(uploadedAt, file.Number, _clock.Now, snapshot.Keys, cancellationToken);
     }
+
+    public async Task Consume(ConsumeContext<LoadStepChartReleaseCommand> context)
+    {
+        var (release, cancellationToken) = (context.Message.Release, context.CancellationToken);
+        try
+        {
+            using var turn = await _desk.TakeTurn(cancellationToken);
+            if (await _stepReleases.NextOf([release], cancellationToken) != null)
+            {
+                if (await _releases.TryBegin(release.PublishedAt, release.Number, _clock.Now, cancellationToken)) await Load(release, context);
+                else _logger.LogWarning("Release {Number} was begun a moment ago by another copy of the site, so this one leaves it alone", release.Number);
+            }
+
+            _desk.IsLoaded();
+        }
+        catch (Exception e)
+        {
+            _desk.Write(work => work.Step == StepChartStep.Loading ? work with { StoppedBy = e.GetBaseException().Message.Split('\n')[0] } : work);
+            throw;
+        }
+        finally
+        {
+            await _mediator.Publish(new StepChartsChangedEvent());
+        }
+    }
+
+    private async Task Load(StepChartRelease release, ConsumeContext context)
+    {
+        try
+        {
+            if (release.File == null) throw new UnfitSnapshotException($"It has no file called piucenter-snapshot-{release.Number:000000}.zip.");
+            if (release.Size > LargestRelease) throw new UnfitSnapshotException($"Its file is {release.Size >> 20:N0} MB, and a release has about 35.");
+            await using var zip = await _gitHub.Download(release, context.CancellationToken);
+            using var file = new SnapshotFile(zip);
+            if (file.Number != release.Number) throw new UnfitSnapshotException($"It’s called {release.Number:000000}, and its version.txt says {file.Number:000000}.");
+            var snapshot = await Read(file, context.CancellationToken);
+            var lost = await _stepReleases.LostBy(release.Number, snapshot.Keys, context.CancellationToken);
+            if (lost.Count > 0) throw new UnfitSnapshotException($"{lost.Count:N0} {(lost.Count == 1 ? "chart" : "charts")} of the release before {(lost.Count == 1 ? "is" : "are")} missing.", $"{string.Join(", ", lost.Take(10))}{(lost.Count > 10 ? " and others" : "")}");
+            await Bank(snapshot, release.Number, context);
+            await _releases.Finish(release.PublishedAt, release.Number, _clock.Now, snapshot.Keys, context.CancellationToken);
+        }
+        catch (UnfitSnapshotException e)
+        {
+            await _releases.Refuse(release.PublishedAt, e.InFull, context.CancellationToken);
+            throw new InvalidOperationException(e.AsACrash($"Release {release.Number:000000} wasn’t loaded."));
+        }
+        catch (Exception)
+        {
+            await _releases.LetGo(release.PublishedAt, CancellationToken.None);
+            throw;
+        }
+    }
+
+    private async Task<SnapshotInMemory> Read(SnapshotFile file, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("piucenter snapshot import: release {Number}, {Count} listed charts", file.Number, file.Table.Count);
+        var catalogCharts = (await _charts.GetCharts(MatchCatalog, cancellationToken: cancellationToken)).ToArray();
+        var stepCharts = new StepChartsOfASnapshot(file.Archive, await _charts.GetCatalog(cancellationToken));
+        var (aliases, newAliases) = Reconcile(await _aliases.GetAliases(PiuCenterMetrics.Source, cancellationToken), file.Table, catalogCharts, _clock.Now);
+        var resolved = ResolvedIn(aliases, file.Table).ToDictionary(alias => alias.ExternalKey, StringComparer.OrdinalIgnoreCase);
+
+        var (keys, metrics) = (new List<string>(), new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>());
+        foreach (var listing in file.Table.OrderBy(listing => listing.ExternalKey, StringComparer.Ordinal))
+        {
+            if (file.PageOf(listing.ExternalKey) is not var (page, steps)) continue;
+            if (listing.ExternalKey.Length > LongestKey) throw new UnfitSnapshotException($"The name {listing.ExternalKey} is too long to keep.");
+            keys.Add(listing.ExternalKey);
+            if (!resolved.TryGetValue(listing.ExternalKey, out var alias) || alias.ExternalKey != listing.ExternalKey && metrics.ContainsKey(alias.ChartId!.Value)) continue;
+            var chartId = alias.ChartId!.Value;
+            metrics[chartId] = BuildMetrics(chartId, file.Number, page, listing, file.PracticeOf(listing.ExternalKey), file.PredictionOf(listing.ExternalKey));
+            if (metrics[chartId].FirstOrDefault(IsTooLong) is { } tooLong) throw new UnfitSnapshotException($"{listing.ExternalKey} has a number that’s too long to keep: {tooLong.MetricName}, {tooLong.Value}.");
+            if (steps.Taps.Count > 0 || steps.Holds.Count > 0) SnapshotFile.Readable($"The step chart of {listing.ExternalKey}", () => stepCharts.Read(chartId, steps));
+        }
+
+        stepCharts.AddPaces();
+        return new SnapshotInMemory(keys, newAliases, catalogCharts, metrics, stepCharts);
+    }
+
+    private static bool IsTooLong(ChartSkillMetric metric) => metric.MetricName.Length > LongestMetricName || metric.MetricName != PiuCenterMetrics.DataVersion && Math.Abs(metric.Value) >= LargestMetric;
+
+    private async Task Bank(SnapshotInMemory snapshot, int number, ConsumeContext context)
+    {
+        if (snapshot.NewAliases.Count > 0) await _aliases.SaveAliases(PiuCenterMetrics.Source, snapshot.NewAliases, context.CancellationToken);
+        await _metrics.ReplaceChartMetrics(PiuCenterMetrics.Source, snapshot.Metrics, context.CancellationToken);
+        _logger.LogInformation("piucenter snapshot import: banked metrics for {Banked} of {Total} charts", snapshot.Metrics.Count, snapshot.Keys.Count);
+        await _stepCharts.Bank(snapshot.StepCharts, number.ToString(CultureInfo.InvariantCulture), context.CancellationToken);
+        await RebuildFolderBaselines(snapshot.CatalogCharts, context, context.CancellationToken);
+    }
+
+    private sealed record SnapshotInMemory(IReadOnlyList<string> Keys, IReadOnlyList<ExternalChartAlias> NewAliases, IReadOnlyList<Chart> CatalogCharts, IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>> Metrics, StepChartsOfASnapshot StepCharts);
 
     private static ExternalChartAlias[] ResolvedIn(IReadOnlyList<ExternalChartAlias> aliases,
         IReadOnlyList<PiuCenterChartListing> table)
@@ -133,8 +192,15 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
         IReadOnlyList<PiuCenterChartListing> table, IReadOnlyList<Chart> catalogCharts, DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        var known = (await _aliases.GetAliases(PiuCenterMetrics.Source, cancellationToken))
-            .ToDictionary(a => a.ExternalKey, StringComparer.OrdinalIgnoreCase);
+        var (aliases, updates) = Reconcile(await _aliases.GetAliases(PiuCenterMetrics.Source, cancellationToken), table, catalogCharts, now);
+        if (updates.Count > 0) await _aliases.SaveAliases(PiuCenterMetrics.Source, updates, cancellationToken);
+        return aliases;
+    }
+
+    private (IReadOnlyList<ExternalChartAlias> Aliases, IReadOnlyList<ExternalChartAlias> Updates) Reconcile(IReadOnlyList<ExternalChartAlias> before,
+        IReadOnlyList<PiuCenterChartListing> table, IReadOnlyList<Chart> catalogCharts, DateTimeOffset now)
+    {
+        var known = before.ToDictionary(a => a.ExternalKey, StringComparer.OrdinalIgnoreCase);
         var matchIndex = BuildMatchIndex(catalogCharts);
         var alreadyResolved = known.Values
             .Where(a => a.ChartId != null && a.Status != ExternalAliasStatus.NotFound)
@@ -142,38 +208,33 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
             .Select(a => a.ChartId!.Value)
             .ToHashSet();
 
-        var updates = new List<ExternalChartAlias>();
+        var updates = new Dictionary<string, ExternalChartAlias>(StringComparer.OrdinalIgnoreCase);
         foreach (var listing in table)
         {
-            if (PiuCenterKeyParser.IsRejected(listing.ExternalKey)) continue;
+            if (PiuCenterKeyParser.IsRejected(listing.ExternalKey) || updates.ContainsKey(listing.ExternalKey)) continue;
 
             if (known.TryGetValue(listing.ExternalKey, out var existing))
             {
                 if (existing.Status == ExternalAliasStatus.NotFound)
-                    updates.Add(existing with { Status = ExternalAliasStatus.Auto, LastCheckedAt = now });
+                    updates.Add(existing.ExternalKey, existing with { Status = ExternalAliasStatus.Auto, LastCheckedAt = now });
                 else if (existing.ChartId == null && existing.Status == ExternalAliasStatus.Auto
                                                   && TryMatch(matchIndex, listing) is { } rematched
                                                   && alreadyResolved.Add(rematched))
-                    updates.Add(existing with { ChartId = rematched, LastCheckedAt = now });
+                    updates.Add(existing.ExternalKey, existing with { ChartId = rematched, LastCheckedAt = now });
             }
             else
             {
                 var chartId = TryMatch(matchIndex, listing);
                 if (chartId != null && !alreadyResolved.Add(chartId.Value)) chartId = null;
-                updates.Add(new ExternalChartAlias(listing.ExternalKey, chartId, ExternalAliasStatus.Auto, now));
+                updates.Add(listing.ExternalKey, new ExternalChartAlias(listing.ExternalKey, chartId, ExternalAliasStatus.Auto, now));
                 if (chartId == null)
                     _logger.LogInformation("piucenter key {Key} has no auto-match — parked for admin resolution",
                         listing.ExternalKey);
             }
         }
 
-        if (updates.Count > 0)
-        {
-            await _aliases.SaveAliases(PiuCenterMetrics.Source, updates, cancellationToken);
-            foreach (var update in updates) known[update.ExternalKey] = update;
-        }
-
-        return known.Values.ToArray();
+        foreach (var (key, update) in updates) known[key] = update;
+        return (known.Values.ToArray(), updates.Values.ToArray());
     }
 
     private async Task FillMetricGaps(IReadOnlyList<ExternalChartAlias> resolved,
@@ -362,7 +423,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
                     Truncate($"{PiuCenterMetrics.PracticeRankPrefix}{entry.Skill}", 64), entry.Rank, null));
 
         return rows
-            .GroupBy(r => r.MetricName)
+            .GroupBy(r => r.MetricName, StringComparer.OrdinalIgnoreCase)
             .Select(g => g.First())
             .ToList();
     }

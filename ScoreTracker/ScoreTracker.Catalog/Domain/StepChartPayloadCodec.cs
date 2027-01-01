@@ -34,6 +34,17 @@ internal static class StepChartPayloadCodec
             chart.StepsType,
             chart.Meter);
 
+        return Write(payload);
+    }
+
+    public static byte[] WithPaces(byte[] encoded, IReadOnlyList<string?> paces)
+    {
+        var payload = Decode(encoded)!;
+        return Write(payload with { Segments = payload.Segments.Select((segment, at) => segment with { P = paces[at] }).ToArray() });
+    }
+
+    private static byte[] Write(StepChartPayload payload)
+    {
         using var buffer = new MemoryStream();
         using (var gzip = new GZipStream(buffer, CompressionLevel.Optimal, true))
         {

@@ -1,135 +1,42 @@
 using System.IO.Compression;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Domain;
-using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
-using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
 internal sealed class StepChartIngest
 {
-    private const string StepFilesPrefix = "stepfiles/";
-
-    private const string CorpusRootMarker = "simfiles/";
-
-    private readonly IChartRepository _charts;
     private readonly IDateTimeOffsetAccessor _clock;
     private readonly ILogger<StepChartIngest> _logger;
     private readonly IChartStepChartRepository _steps;
     private readonly IStepFileStore _store;
 
-    public StepChartIngest(IChartStepChartRepository steps, IStepFileStore store, IChartRepository charts,
-        IDateTimeOffsetAccessor clock, ILogger<StepChartIngest> logger)
+    public StepChartIngest(IChartStepChartRepository steps, IStepFileStore store, IDateTimeOffsetAccessor clock,
+        ILogger<StepChartIngest> logger)
     {
         _steps = steps;
         _store = store;
-        _charts = charts;
         _clock = clock;
         _logger = logger;
     }
 
-    public async Task Bank(ZipArchive archive, string vintage,
-        IReadOnlyDictionary<Guid, PiuCenterChartSteps> stepsByChart, CancellationToken cancellationToken)
+    public async Task Bank(StepChartsOfASnapshot stepCharts, string vintage, CancellationToken cancellationToken)
     {
-        if (stepsByChart.Count == 0)
+        var encoded = stepCharts.Encoded;
+        if (encoded.Count == 0)
         {
             _logger.LogInformation("step charts: the snapshot carried no step content — nothing banked");
             return;
         }
 
-        var catalog = await _charts.GetCatalog(cancellationToken);
-        var entriesByName = archive.Entries
-            .Where(e => e.FullName.Replace('\\', '/').StartsWith(StepFilesPrefix, StringComparison.OrdinalIgnoreCase))
-            .GroupBy(e => e.FullName.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        var documents = new Dictionary<string, StepFileDocument?>(StringComparer.OrdinalIgnoreCase);
-
-        var enrichedByChart = new Dictionary<Guid, EnrichedStepChart>();
-        var aligned = 0;
-        var withSsc = 0;
         var now = _clock.Now;
-        foreach (var (chartId, steps) in stepsByChart)
-        {
-            var relative = RelativeSscPath(steps.SscFile);
-            var ssc = relative == null
-                ? null
-                : SelectSscChart(entriesByName, documents, relative, steps.StepsType, steps.Meter);
-            if (ssc != null) withSsc++;
-
-            var enriched = StepChartEnricher.Enrich(ToSnapshot(steps, relative), ssc, NoteCountsOf(chartId, catalog));
-            if (enriched.BeatsAligned) aligned++;
-            enrichedByChart[chartId] = enriched;
-        }
-
-        var banked = SegmentPaceClassifier.Stamp(enrichedByChart).ToDictionary(
-            kv => kv.Key,
-            kv => new BankedStepChart(vintage, now, StepChartPayloadCodec.Encode(kv.Value)));
-
-        await _steps.Replace(banked, cancellationToken);
+        await _steps.Replace(encoded.ToDictionary(kv => kv.Key, kv => new BankedStepChart(vintage, now, kv.Value)), cancellationToken);
         _logger.LogInformation(
             "step charts: banked {Banked} timelines from release {Vintage} — {WithSsc} matched an .ssc, {Aligned} aligned to beats",
-            banked.Count, vintage, withSsc, aligned);
+            encoded.Count, vintage, stepCharts.WithSsc, stepCharts.Aligned);
 
-        await Archive(entriesByName.Values, vintage, cancellationToken);
-    }
-
-    internal static IReadOnlyDictionary<MixEnum, int?> NoteCountsOf(Guid chartId, ChartCatalog catalog)
-    {
-        var chart = catalog.Find(chartId);
-        var onPhoenix = chart?.In(MixEnum.Phoenix)?.NoteCount;
-        return new Dictionary<MixEnum, int?>
-        {
-            [MixEnum.Phoenix] = onPhoenix,
-            [MixEnum.Phoenix2] = chart?.In(MixEnum.Phoenix2)?.NoteCount ?? onPhoenix
-        };
-    }
-
-    internal static string? RelativeSscPath(string? sscFile)
-    {
-        if (string.IsNullOrWhiteSpace(sscFile)) return null;
-        var normalized = sscFile.Replace('\\', '/');
-        var marker = normalized.LastIndexOf(CorpusRootMarker, StringComparison.OrdinalIgnoreCase);
-        if (marker < 0) return null;
-        var relative = normalized[(marker + CorpusRootMarker.Length)..].Trim('/');
-        return relative.Length == 0 ? null : relative;
-    }
-
-    private StepChartData? SelectSscChart(IReadOnlyDictionary<string, ZipArchiveEntry> entriesByName,
-        IDictionary<string, StepFileDocument?> documents, string relative, string? stepsType, int? meter)
-    {
-        if (stepsType == null || meter == null) return null;
-        var entryName = StepFilesPrefix + relative;
-        if (!documents.TryGetValue(entryName, out var document))
-        {
-            documents[entryName] = document = ReadDocument(entriesByName, entryName);
-            if (document == null)
-                _logger.LogInformation("step charts: no {Entry} in the upload — seconds only", entryName);
-        }
-
-        if (document == null) return null;
-        var chart = StepFileParser.SelectChart(document, stepsType, meter.Value);
-        return chart == null ? null : StepChartTimeline.Build(document, chart);
-    }
-
-    private static StepFileDocument? ReadDocument(IReadOnlyDictionary<string, ZipArchiveEntry> entriesByName,
-        string entryName)
-    {
-        if (!entriesByName.TryGetValue(entryName, out var entry)) return null;
-        using var reader = new StreamReader(entry.Open());
-        return StepFileParser.Parse(reader.ReadToEnd());
-    }
-
-    private static SnapshotStepData ToSnapshot(PiuCenterChartSteps steps, string? relativeSsc)
-    {
-        return new SnapshotStepData(
-            steps.Taps.Select(t => new SnapshotArrow(t.Panel, t.Time, t.Limb)).ToArray(),
-            steps.Holds.Select(h => new SnapshotHold(h.Panel, h.Start, h.End, h.Limb)).ToArray(),
-            steps.TickSpans.Select(t => new SnapshotTickSpan(t.Start, t.End, t.Count)).ToArray(),
-            steps.Segments.Select(s => new SnapshotSegment(s.Start, s.End, s.Enps, s.Badges, s.Level)).ToArray(),
-            steps.RangesOfInterest.Select(r => new SnapshotRange(r.Start, r.End)).ToArray(),
-            relativeSsc, steps.StepsType, steps.Meter);
+        await Archive(stepCharts.Files, vintage, cancellationToken);
     }
 
     private async Task Archive(IEnumerable<ZipArchiveEntry> entries, string vintage,
@@ -149,7 +56,7 @@ internal sealed class StepChartIngest
             try
             {
                 await using var stream = entry.Open();
-                await _store.Put(vintage, entry.FullName.Replace('\\', '/')[StepFilesPrefix.Length..], stream,
+                await _store.Put(vintage, entry.FullName.Replace('\\', '/')[StepChartsOfASnapshot.Folder.Length..], stream,
                     cancellationToken);
                 archived++;
             }

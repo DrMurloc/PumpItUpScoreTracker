@@ -2,9 +2,11 @@ using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ScoreTracker.Catalog.Application;
 using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Domain.Patches;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -37,6 +39,10 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<ICatalogSongRepository, EFCatalogSongRepository>();
         services.AddTransient<IPatchRepository, EFPatchRepository>();
         services.AddHttpClient<IOfficialChannelClient, YouTubeClient>().RemoveAllLoggers();
+        services.AddTransient<IGitHubClient>(provider => new GitHubClient(provider.GetRequiredService<IOptions<StepFilesConfiguration>>()));
+        services.AddTransient<IStepChartReleaseRepository, EFStepChartReleaseRepository>();
+        services.AddSingleton<StepChartDesk>();
+        services.AddTransient<StepChartReleases>();
         services.AddSingleton<PatchDesk>();
         services.AddTransient<PatchJudge>();
         services.AddTransient<PatchSongWriter>();
@@ -60,5 +66,6 @@ public static class CatalogRegistrationExtensions
     {
         configurator.AddConsumer<PiuCenterCrawlSaga>();
         configurator.AddConsumer<PatchSaga>();
+        configurator.AddConsumer<StepChartSaga>();
     }
 }

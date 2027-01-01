@@ -43,6 +43,10 @@
                     {
                         <NewPatch Look="look" BringIn="bringIn" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(look.Id) || IsMarked(bringIn.Id))" OnPress="press => PressAsync(press.Run, press.Message)" OnAdded="ReadAsync" />
                     }
+                    @if (_part is { StepFiles: { } stepFiles, WorkOut: { } workOut })
+                    {
+                        <StepCharts Look="stepFiles" WorkOut="workOut" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(stepFiles.Id) || IsMarked(workOut.Id))" OnPress="press => PressAsync(press.Run, press.Message)" />
+                    }
                     @if (_lastPresses.Count > 0)
                     {
                         <Panel Title="One last press, then it’s gone" Note="New scores do this by themselves" Flush="true">

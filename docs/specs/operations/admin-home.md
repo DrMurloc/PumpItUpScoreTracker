@@ -50,7 +50,7 @@ PAGE-009).
 |---|---|---|---|---|
 | Imports | `Imports` | What comes in | Scores coming in, deep scans | `flush-overdue-score-batches`, `count-scores`, `reset-deep-scans` |
 | Official boards | `Boards` | What comes in | Sunday's read, tags, missing charts | `start-phoenix2-leaderboard-import`, `finish-supplemented-roll-up` |
-| Charts | `Charts` | What comes in | New songs, videos, PIU Center | `crawl-piucenter` |
+| Charts | `Charts` | What comes in | New songs, videos, PIU Center | `crawl-piucenter`, `load-step-chart-release` |
 | Ratings | `Ratings` | What's made of it | PUMBILITY, seasons, leaderboards | `rollup-season-stats`, `roll-season`, `rebuild-leaderboards`, `measure-calculator-scores` |
 | Tier lists | `TierLists` | What's made of it | Every list, chart levels, Hardmode | `process-pass-tier-list`, `process-scores-tier-list`, `process-pumbility-tier-list`, `calculate-scoring-difficulty`, `calculate-chart-letter-difficulties`, `rebuild-chart-pumbility-presence`, `recalculate-chart-similarity`, `rebuild-hardmode-charts` |
 | Events | `Events` | What's made of it | Weekly, Daily Step, the quarter's MoM | `update-weekly-charts`, `rotate-daily-step`, `try-schedule-mom` |
@@ -154,6 +154,7 @@ show what it hangs on and what stops with it (see ADMIN-006), and the pages behi
 | Section | Holds |
 |---|---|
 | New patch, on Charts | the newest update, and looking for the next one (see PATCH-001) |
+| Its step charts, on Charts | the newest update's step charts (see STEPREL-001) |
 | One last press, then it's gone | ADMIN-013's buttons |
 | By hand | its buttons (see ADMIN-010), the ones something waits for first |
 | By itself | its jobs (see ADMIN-017), a broken one first |

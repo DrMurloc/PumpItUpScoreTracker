@@ -125,6 +125,9 @@ public sealed class RecurringJobRunner
     public Task PublishCrawlPiuCenter() =>
         _bus.Publish(new CrawlPiuCenterCommand());
 
+    public Task PublishFindStepChartRelease() =>
+        _bus.Publish(new FindStepChartReleaseCommand());
+
     public Task PublishPurgePlayerHighlights() =>
         _bus.Publish(new PurgePlayerHighlightsCommand());
 

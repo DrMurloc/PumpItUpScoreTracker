@@ -34,7 +34,7 @@ public sealed class AdminNews(IDateTimeOffsetAccessor clock)
 
     public AdminAtAGlance AtAGlance()
     {
-        var broken = _ended.Values.Where(run => run.Broke).Select(run => new LastRunRecord(run, 1, run.EndedAt, false)).ToArray();
+        var broken = _ended.Values.Where(run => AdminRuns.StillMatters(run, _ended.GetValueOrDefault(AdminParts.LoadsStepCharts))).Select(run => new LastRunRecord(run, 1, run.EndedAt, false)).ToArray();
         var health = new AdminHealth(clock.Now, _azure.At(clock.Now), broken, _tools, _putAway);
         return new AdminAtAGlance(InOneLine(health, AdminParts.All.Sum(part => _waiting.GetValueOrDefault(part.Id))), AdminHealth.ConditionOf(health.Troubles),
             AdminParts.All.Select(part => new PartAtAGlance(part.Name, part.Href, part.Icon, AdminHealth.ConditionOf(health.ThatReach(part)), _waiting.GetValueOrDefault(part.Id))).ToArray());

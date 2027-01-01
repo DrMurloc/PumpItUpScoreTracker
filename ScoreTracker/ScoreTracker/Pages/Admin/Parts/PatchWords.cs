@@ -233,9 +233,9 @@ public static class PatchWords
 
     private static string Quoted(PatchVideoRecord video) => $"“{video.Title}”";
 
-    private static string Listed(IEnumerable<string> each) => each.ToArray() switch { [] => "", [var one] => one, [.. var first, var last] => $"{string.Join(", ", first)} and {last}" };
+    public static string Listed(IEnumerable<string> each) => each.ToArray() switch { [] => "", [var one] => one, [.. var first, var last] => $"{string.Join(", ", first)} and {last}" };
 
     private static string Number(int count) => count < Numbers.Length ? Numbers[count] : count.ToString(CultureInfo.InvariantCulture);
 
-    private static string AsASentence(this string reason) => reason.ReplaceLineEndings("\n").Split('\n')[0];
+    public static string AsASentence(this string reason) => reason.ReplaceLineEndings("\n").Split('\n')[0];
 }

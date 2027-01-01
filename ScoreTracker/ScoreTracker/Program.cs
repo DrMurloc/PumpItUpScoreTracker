@@ -95,6 +95,7 @@ builder.Services.Configure<ScoreTracker.Translations.Wiring.TranslationsConfigur
     builder.Configuration.GetSection("Translations"));
 builder.Services.Configure<TelemetryConfiguration>(builder.Configuration.GetSection("Telemetry"));
 builder.Services.Configure<YouTubeConfiguration>(builder.Configuration.GetSection("YouTube"));
+builder.Services.Configure<StepFilesConfiguration>(builder.Configuration.GetSection("StepFiles"));
 builder.Services.Configure<PiuCenterConfiguration>(builder.Configuration.GetSection("PiuCenter"));
 builder.Services.Configure<GoogleConfiguration>(builder.Configuration.GetSection("Google"));
 var sqlConfig = builder.Configuration.GetSection("SQL").Get<SqlConfiguration>()!;
@@ -386,6 +387,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("rollup-season-stats",              r => r.PublishRollupSeasonStats(),               "45 10 * * *"),
     ("process-account-purges",           r => r.PublishProcessAccountPurges(),            "30 11 * * *"),
     ("crawl-piucenter",                  r => r.PublishCrawlPiuCenter(),                  "0 6 * * 1"),
+    ("load-step-chart-release",          r => r.PublishFindStepChartRelease(),            "20 * * * *"),
     ("purge-player-highlights",          r => r.PublishPurgePlayerHighlights(),           "0 9 * * 0"),
     ("retry-webhook-deliveries",         r => r.PublishRetryDueWebhookDeliveries(),       "*/5 * * * *"),
     ("flush-overdue-score-batches",      r => r.PublishFlushOverdueScoreBatches(),        "*/5 * * * *"),
