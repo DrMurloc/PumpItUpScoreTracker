@@ -8,6 +8,7 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
 {
     private const string TheConnection = "**/_blazor/negotiate**";
     private const int Steps = 6;
+    private const float LongerThanAnAnswerTakes = 1_500;
 
     private readonly TaskCompletionSource _connects = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -219,27 +220,44 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [Trait("Verifies", "CHLIST-007")]
     [Trait("Verifies", "CHLIST-019")]
-    [InlineData(Engine.Chrome, true, "xx")]
-    [InlineData(Engine.Safari, true, "xx")]
-    [InlineData(Engine.Chrome, false, "prime-2")]
-    public async Task AThumbThatLosesTheConnectionLeavesTheBarAndTheListWhereTheAddressIs(Engine engine, bool letsGoMeanwhile, string mix)
+    [InlineData(Engine.Chrome, null, "xx")]
+    [InlineData(Engine.Safari, null, "xx")]
+    [InlineData(Engine.Chrome, 0, "prime-2")]
+    [InlineData(Engine.Chrome, 150, "prime-2")]
+    [InlineData(Engine.Safari, 150, "prime-2")]
+    public async Task AThumbThatLosesTheConnectionLeavesTheBarAndTheListWhereTheAddressIs(Engine engine, int? letsGoAfterItsBack, string mix)
     {
         await OpenListAsync(engine, "?Mixes=xx", phone: true);
+        await Page.EvaluateAsync("""
+            after => {
+              let down; addEventListener('pointerdown', e => { down = e; }, true);
+              if (after !== null) document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') setTimeout(() => document.dispatchEvent(new PointerEvent('pointerup', { pointerId: down.pointerId, pointerType: down.pointerType })), after); }, true);
+            }
+            """, letsGoAfterItsBack);
+        var steps = await StepsAsync();
         await using var hand = await Hand.OfAsync(Page, engine, phone: true);
         var (x, y) = await AtAsync("XX");
         await hand.DownAsync(x, y);
         await SlideAsync(hand, "XX", "Prime2");
         await ListsAsManyAsTheBarSaysOfAsync("Prime2");
+        Line.EachWay = TimeSpan.FromMilliseconds(300);
 
         Line.Cut();
         await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(1, Patiently);
-        if (letsGoMeanwhile) await hand.UpAsync();
+        if (letsGoAfterItsBack == null) await hand.UpAsync();
         Line.Restore();
         await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(0, Patiently);
-        if (!letsGoMeanwhile) await hand.UpAsync();
 
-        await AddressIsAsync($"?Mixes={mix}");
-        await ListsAsManyAsTheBarSaysOfAsync(mix == "xx" ? "XX" : "Prime2");
-        await Expect(Live.Locator(".stop[data-on]")).ToHaveAttributeAsync("data-stop", mix == "xx" ? "XX" : "Prime2");
+        await ExpectAllThreeToSayItAsync();
+        await Page.WaitForTimeoutAsync(LongerThanAnAnswerTakes);
+        await ExpectAllThreeToSayItAsync();
+        Assert.Equal(mix == "xx" ? steps : steps + 1, await StepsAsync());
+
+        async Task ExpectAllThreeToSayItAsync()
+        {
+            await AddressIsAsync($"?Mixes={mix}");
+            await ListsAsManyAsTheBarSaysOfAsync(mix == "xx" ? "XX" : "Prime2");
+            await Expect(Live.Locator(".stop[data-on]")).ToHaveAttributeAsync("data-stop", mix == "xx" ? "XX" : "Prime2");
+        }
     }
 }
