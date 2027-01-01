@@ -22,7 +22,7 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
     public async Task ARecordedScoreIsOnTheSameBoardWithYourRowLitInItsPlaceSaidOnceAndOneBackLeavesThePage(Engine engine)
     {
         const string board = "?knows=&connects=&chart=d21&who=rivals";
-        var (chart, without) = (SampleWeek.Keys.Single(key => key.Id == "d21"), SampleWeek.Keys.Single(key => key.Id == "s22"));
+        var chart = SampleWeek.Keys.Single(key => key.Id == "d21");
         var score = SampleWeek.BoardOf(chart).Single(entry => entry.Mark == PlayerMark.You).Score;
         await OpenAsync(engine, 390, board, 740, page => page.AddInitScriptAsync(SaysWhatIsLit));
         await OpenTheFormAsync();
@@ -42,11 +42,12 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
         Assert.Equal("2 in its place", await WhereItIsAsync());
         await Expect(Said).ToHaveTextAsync($"{score:N0} is on the board, #2");
         pictures.SetResult();
-        await Page.WaitForLoadStateAsync(LoadState.Load);
+        await ThePageIsLoadedAsync();
         await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
         Assert.Equal("2 in its place", await WhereItIsAsync());
         Assert.True(await Page.EvaluateAsync<bool>("lit.at(-1).contains(document.activeElement)"));
         await ExpectAddressAsync(board);
+        await Page.UnrouteAsync("**/*.png");
 
         await Page.ReloadAsync();
         await OpenTheFormAsync();
@@ -55,8 +56,18 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
         await Expect(Form).ToHaveCountAsync(0);
         await BackAsync();
         await ExpectToHaveLeftAsync();
+    }
 
-        await Page.GotoAsync($"/OpenWeek?knows&connects&chart=s22&recorded={without.Chart.Id}.912345");
+    [Theory]
+    [Trait("Verifies", "WEEKPAGE-022")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ARecordedScoreThatIsNotOnTheBoardIsNotSaidAndNoRowIsLit(Engine engine)
+    {
+        var without = SampleWeek.Keys.Single(key => key.Id == "s22");
+
+        await OpenAsync(engine, 390, $"?knows&connects&chart=s22&recorded={without.Chart.Id}.912345", 740, page => page.AddInitScriptAsync(SaysWhatIsLit));
+
         await ExpectOpenAsync("s22");
         await OpenTheFormAsync();
         await ExpectNothingSaidAsync();
@@ -78,7 +89,7 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
 
     private async Task ExpectNothingSaidAsync()
     {
-        await Expect(Said).ToHaveCountAsync(0);
+        Assert.Equal(0, await Said.CountAsync());
         Assert.Equal(0, await Page.EvaluateAsync<int>("lit.length"));
     }
 
