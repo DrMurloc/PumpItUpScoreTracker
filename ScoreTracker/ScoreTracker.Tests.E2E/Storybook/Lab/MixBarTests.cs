@@ -108,6 +108,7 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveMixBar", Engine.Chrome, phone: true);
         await using var hand = await Hand.OfAsync(Page, Engine.Chrome, phone: true);
         var (x, y) = await AtAsync("Nx");
+        await StopTheClockAsync();
 
         await hand.DownAsync(x, y);
         for (var step = 1; step <= 10; step++) await hand.MoveAsync(x + step, y - 20 * step);
@@ -128,6 +129,7 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("LiveMixBar", engine, phone: true);
         var (x, y) = await AtAsync("Nx2");
+        await StopTheClockAsync();
 
         await Page.Touchscreen.TapAsync(x, y);
 
@@ -215,6 +217,7 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("LiveMixBar", engine, phone: true);
         var (x, y) = await AtAsync("Fiesta2");
+        await StopTheClockAsync();
         await Page.Touchscreen.TapAsync(x, y);
         await Expect(Heard).ToHaveTextAsync("Fiesta2");
         await Expect(Bar.Locator(".stop > span:visible, .fam:visible")).ToHaveCountAsync(0);
@@ -243,6 +246,8 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveMixBar", Engine.Chrome, phone: true);
         await Page.SetViewportSizeAsync(844, 340);
         await using var hand = await Hand.OfAsync(Page, Engine.Chrome, phone: true);
+        await AtAsync("Nx");
+        await StopTheClockAsync();
 
         await MoveToAsync(hand, "Nx", isDown: true);
         await SlideAsync(hand, "Nx", "XX");
