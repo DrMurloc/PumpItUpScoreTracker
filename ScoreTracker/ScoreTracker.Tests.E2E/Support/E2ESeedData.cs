@@ -130,6 +130,14 @@ public sealed class E2ESeedData
         return [.. seeded];
     }
 
+    public async Task SeedUpdateAsync(MixEnum mix, string name, DateOnly? day, int order, params Guid[] charts)
+    {
+        var (update, mixId) = (Guid.NewGuid(), MixIds.For(mix));
+        await using var context = await _factory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO [scores].[MixVersion] ([Id], [MixId], [Name], [ReleaseDate], [SortOrder]) VALUES ({update}, {mixId}, {name}, {day}, {order})");
+        foreach (var chart in charts) await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[ChartMix] SET [AddedInVersionId] = {update} WHERE [ChartId] = {chart} AND [MixId] = {mixId}");
+    }
+
     public async Task CreditStepsAsync(string stepArtist, params Guid[] charts)
     {
         await using var context = await _factory.CreateDbContextAsync();

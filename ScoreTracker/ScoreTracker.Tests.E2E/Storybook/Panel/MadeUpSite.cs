@@ -213,6 +213,7 @@ public static class MadeUpSite
                 GetPlayersChartsQuery theirs => SampleChartLists.Answer(theirs),
                 GetMixNumbersQuery numbers => FilteredSongs.Answer(numbers),
                 GetSongsAtAddressQuery song => MadeUpSongPages.Answer(song),
+                GetMixPageQuery mix => MadeUpMixPages.Answer(mix),
                 GetSongArtistQuery artist => MadeUpSongPages.Answer(artist),
                 GetPeopleListQuery people => MadeUpSongPages.Answer(people),
                 GetWeeklyChartsQuery => SampleWeek.Keys.Where(key => !key.Daily).Select(key => new WeeklyTournamentChart(key.Chart.Id, DateTimeOffset.UtcNow.AddDays(1))).ToArray(),

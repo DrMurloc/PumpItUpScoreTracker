@@ -65,7 +65,7 @@ public sealed class SongListPageTests : ComponentTestBase
 
     private static SongListPage TwoSongs(GetSongListQuery asked) => new([new SongInAList(OfSlam[0].Song, [XX, Phoenix2], OfSlam[..2], OfSlam[2..]) { Credit = By("Novasonic") }, new SongInAList(ASong("Bee", "BanYa"), [Prex3], [OnPhoenix2("Bee", ChartType.Single, 20)], [])], 2, 1, Known)
     {
-        Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "", EachList = new Dictionary<Listed, int> { [Listed.Charts] = 1_274, [Listed.Songs] = 2, [Listed.SongArtists] = 31, [Listed.StepArtists] = 9 }
+        Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "", EachList = new Dictionary<Listed, int> { [Listed.Charts] = 1_274, [Listed.Songs] = 2, [Listed.SongArtists] = 31, [Listed.StepArtists] = 9, [Listed.Mixes] = 33 }
     };
 
     private static SongListPage None(GetSongListQuery asked) => new([], 0, 1, Known) { Filter = asked.Filter ?? "", WrittenFilter = asked.Filter ?? "" };
@@ -119,10 +119,10 @@ public sealed class SongListPageTests : ComponentTestBase
         var page = First("?Mixes=All&You=1&Text=slam&Filter=level > S10&Sort=First mix&Page=2");
 
         var tabs = page.FindAll(".cl-tabs > a");
-        Assert.Equal(["Charts1,274", "Songs", "Song Artists31", "Step Artists9"], tabs.Select(Read));
-        Assert.Equal(["/Charts?Mixes=All&Text=slam&Filter=level > S10&You=1", "/Songs?Mixes=All&Text=slam&Filter=level > S10&You=1&Sort=First mix", "/Artists?Mixes=All&Text=slam&Filter=level > S10&You=1", "/StepArtists?Mixes=All&Text=slam&Filter=level > S10&You=1"], tabs.Select(tab => Decoded(tab.GetAttribute("href"))));
-        Assert.Equal([null, "page", null, null], tabs.Select(tab => tab.GetAttribute("aria-current")));
-        Assert.Equal([("Charts1,274", "false"), ("Songs2", "true"), ("Song Artists31", "false"), ("Step Artists9", "false")], page.FindAll(".cl-others > a").Select(list => (Read(list), list.GetAttribute("aria-checked")!)));
+        Assert.Equal(["Charts1,274", "Songs", "Song Artists31", "Step Artists9", "Mixes33"], tabs.Select(Read));
+        Assert.Equal(["/Charts?Mixes=All&Text=slam&Filter=level > S10&You=1", "/Songs?Mixes=All&Text=slam&Filter=level > S10&You=1&Sort=First mix", "/Artists?Mixes=All&Text=slam&Filter=level > S10&You=1", "/StepArtists?Mixes=All&Text=slam&Filter=level > S10&You=1", "/Mixes?Mixes=All&Text=slam&Filter=level > S10&You=1"], tabs.Select(tab => Decoded(tab.GetAttribute("href"))));
+        Assert.Equal([null, "page", null, null, null], tabs.Select(tab => tab.GetAttribute("aria-current")));
+        Assert.Equal([("Charts1,274", "false"), ("Songs2", "true"), ("Song Artists31", "false"), ("Step Artists9", "false"), ("Mixes33", "false")], page.FindAll(".cl-others > a").Select(list => (Read(list), list.GetAttribute("aria-checked")!)));
         Assert.Equal((Listed.Songs, "slam", "level > S10"), (_counted.Single().Of, _counted.Single().Text, _counted.Single().Filter));
         Assert.Contains("31 songs", page.Markup);
     }

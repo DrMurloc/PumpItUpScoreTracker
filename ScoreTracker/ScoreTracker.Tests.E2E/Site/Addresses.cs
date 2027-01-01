@@ -38,6 +38,7 @@ internal static partial class Addresses
         ["{FromSlug}"] = _ => ChartSlugs.MixSlug(MixEnum.Phoenix),
         ["{Job}"] = _ => "rollup-season-stats",
         ["{LevelRoute}"] = _ => 21,
+        ["{mix}"] = _ => ChartSlugs.MixSlug(MixEnum.Phoenix2),
         ["{MixSlug}"] = _ => ChartSlugs.MixSlug(MixEnum.Phoenix2),
         ["{Number}"] = _ => "Time",
         ["{Part}"] = _ => "Ratings",
@@ -55,6 +56,7 @@ internal static partial class Addresses
         ["{TournamentId}"] = site => site.Tournament,
         ["{UserId}"] = site => site.Player,
         ["{UserIdParam}"] = site => site.Player,
+        ["{version}"] = _ => MadeUpSite.Update,
         ["{Who}"] = _ => "somebody"
     };
 
@@ -68,6 +70,7 @@ internal static partial class Addresses
         On(WhoeverIsSignedIn, new Arrival("/"), "/Welcome"),
         On(WhoeverIsSignedIn, new Arrival("/MarchOfMurlocs/Session/*/Edit"), "/MarchOfMurlocs/Record/{BoardId:guid}"),
         On([Who.TheOwnerOnADesktop], new Arrival("/Developers/*"), "/Developers"),
+        On([Who.TheOwnerOnADesktop], new Arrival("/Mixes/*"), "/MixChanges", "/MixChanges/{FromSlug}/{ToSlug}"),
         On([Who.TheOwnerOnADesktop], new Arrival("/Player/*/Sessions"), "/UploadPhoenixScores"),
         On([Who.TheOwnerOnADesktop], new Arrival("/Tournament/*"), "/Tournament/Join/{Token:guid}"),
         On([Who.APlayerOnAPhone], new Arrival("/ChartRandomizer"), "/Tournament/Join/{Token:guid}"),
