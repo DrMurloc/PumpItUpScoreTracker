@@ -1,0 +1,190 @@
+using Microsoft.Playwright;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
+using static Microsoft.Playwright.Assertions;
+
+namespace ScoreTracker.Tests.E2E.Storybook.Site;
+
+public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storybook)
+{
+    private const string TheConnection = "**/_blazor/negotiate**";
+    private const int Steps = 6;
+
+    private readonly TaskCompletionSource _connects = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private ILocator Live => Page.Locator("[data-cl-live]");
+
+    private ILocator Which(string words) => Live.Locator(".mx-which button:visible").Filter(new LocatorFilterOptions { HasText = words });
+
+    private ILocator Quick(string words) => Live.Locator(".piu-quick").Filter(new LocatorFilterOptions { HasText = words });
+
+    private async Task OpenListAsync(Engine engine, string query, bool phone)
+    {
+        await OpenAsync($"ChartList{query}", engine, phone, FromAnotherPageAsync);
+        await UntilItIsLiveAsync();
+    }
+
+    private async Task UntilItIsLiveAsync()
+    {
+        await Expect(Page.Locator("[data-cl-first]")).ToHaveCountAsync(0);
+        await Page.WaitForFunctionAsync("() => history.state?.chartList");
+    }
+
+    private Task AddressIsAsync(string query) => Page.WaitForFunctionAsync(
+        "query => decodeURIComponent(location.search.replaceAll('+', ' ')) === query && !document.querySelector('[data-cl-live][aria-busy]')", query, new PageWaitForFunctionOptions { Timeout = 20_000 });
+
+    private Task ListsAsManyAsTheBarSaysOfAsync(string mix) => Page.WaitForFunctionAsync(
+        "mix => document.querySelector('[data-cl-live]:not([aria-busy]) .piu-searchline .count > b')?.textContent === document.querySelector(`[data-cl-live] .stop[data-stop=${mix}] > .n`).textContent", mix, new PageWaitForFunctionOptions { Timeout = 20_000 });
+
+    private Task<int> StepsAsync() => Page.EvaluateAsync<int>("history.length");
+
+    private async Task<(float X, float Y)> AtAsync(string mix)
+    {
+        var (stop, strip) = ((await Page.Locator($".piu-mixbar .stop[data-stop={mix}]").First.BoundingBoxAsync())!, (await Page.Locator(".piu-mixbar .strip").First.BoundingBoxAsync())!);
+        return (stop.X + stop.Width / 2, strip.Y + strip.Height / 2);
+    }
+
+    private async Task SlideAsync(Hand hand, string from, string to)
+    {
+        var (x, y) = await AtAsync(from);
+        var (toX, toY) = await AtAsync(to);
+        for (var step = 1; step <= Steps; step++) await hand.MoveAsync(x + (toX - x) * step / Steps, y + (toY - y) * step / Steps);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-019")]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Safari, true)]
+    [InlineData(Engine.Safari, false)]
+    public async Task TheListFollowsTheThumbAndBackUndoesTheWholeSlideAtOnce(Engine engine, bool phone)
+    {
+        await OpenListAsync(engine, "?Mixes=All", phone);
+        await Page.EvaluateAsync("scrollTo(0, 120)");
+        var (steps, all) = (await StepsAsync(), await Live.Locator(".piu-searchline .count > b").First.InnerTextAsync());
+        await using var hand = await Hand.OfAsync(Page, engine, phone);
+        var (x, y) = await AtAsync("Phoenix2");
+
+        await hand.DownAsync(x, y);
+        await SlideAsync(hand, "Phoenix2", "Prime2");
+        await ListsAsManyAsTheBarSaysOfAsync("Prime2");
+        await SlideAsync(hand, "Prime2", "XX");
+        await ListsAsManyAsTheBarSaysOfAsync("XX");
+        await AddressIsAsync("?Mixes=All");
+        Assert.Equal(steps, await StepsAsync());
+        await hand.MoveAsync((await AtAsync("XX")).X, 300);
+        await hand.UpAsync();
+
+        await AddressIsAsync("?Mixes=xx");
+        await ListsAsManyAsTheBarSaysOfAsync("XX");
+        Assert.Equal(steps + 1, await StepsAsync());
+        await BackAsync();
+        await AddressIsAsync("?Mixes=All");
+        await Expect(Live.Locator(".piu-searchline .count > b").First).ToHaveTextAsync(all);
+        await Expect(Live.Locator(".stop[data-on]")).ToHaveCountAsync(33);
+        await Page.WaitForFunctionAsync("() => Math.abs(scrollY - 120) < 2");
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-022")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AQuickFilterGoesAlongWithTheTwoButtonsAndEachPressIsOneStep(Engine engine)
+    {
+        await OpenListAsync(engine, "", phone: true);
+        var steps = await StepsAsync();
+
+        await Quick("Not passed").ClickAsync();
+        await AddressIsAsync("?Filter=passed = false");
+        await Which("All Mixes").ClickAsync();
+        await AddressIsAsync("?Mixes=All&Filter=passedOn = none");
+        await Expect(Quick("Not passed").Locator("input")).ToBeCheckedAsync();
+        await Live.Locator(".you").ClickAsync();
+        await AddressIsAsync("?Mixes=All&Filter=passedOn = none&You=1");
+        await Which("Phoenix 2").ClickAsync();
+        await AddressIsAsync("?Filter=passed = false");
+        Assert.Equal(steps + 4, await StepsAsync());
+
+        foreach (var address in new[] { "?Mixes=All&Filter=passedOn = none&You=1", "?Mixes=All&Filter=passedOn = none", "?Filter=passed = false", "" })
+        {
+            await BackAsync();
+            await AddressIsAsync(address);
+        }
+
+        await Expect(Live.Locator(".piu-mixbar")).ToHaveCountAsync(0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-009")]
+    [Trait("Verifies", "CHLIST-019")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhatSomebodyPicksOnTheBarBeforeItsLiveIsLookedAtOnceItIs(Engine engine)
+    {
+        await OpenAsync("ChartList?Mixes=All", engine, phone: true, async page =>
+        {
+            await FromAnotherPageAsync(page);
+            await page.RouteAsync(TheConnection, async route =>
+            {
+                await _connects.Task;
+                await route.ContinueAsync();
+            });
+        });
+        await Page.WaitForFunctionAsync("() => document.querySelector('[data-cl-first] .piu-mixbar .in').style.getPropertyValue('--fits')");
+        var (x, y) = await AtAsync("XX");
+        await Page.Touchscreen.TapAsync(x, y);
+
+        _connects.SetResult();
+
+        await UntilItIsLiveAsync();
+        await AddressIsAsync("?Mixes=xx");
+        await BackAsync();
+        await AddressIsAsync("?Mixes=All");
+        await ExpectOneBackToLeaveAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-019")]
+    [Trait("Verifies", "NAV-016")]
+    [InlineData(1280, 800, false)]
+    [InlineData(390, 844, true)]
+    [InlineData(750, 740, true)]
+    [InlineData(844, 340, false)]
+    public async Task TheTwoButtonsAreInReachAtEverySizeAndTheBarCoversNothing(int width, int height, bool atTheThumb)
+    {
+        await OpenListAsync(Engine.Chrome, "?Mixes=All", phone: width < 960);
+        await Page.SetViewportSizeAsync(width, height);
+
+        await Expect(Live.Locator(".mx-which:visible")).ToHaveCountAsync(1);
+        var (group, bar) = ((await Live.Locator(".mx-which:visible").BoundingBoxAsync())!, (await Live.Locator(".piu-mixbar").BoundingBoxAsync())!);
+        Assert.Equal(atTheThumb, group.Y > height / 2);
+        Assert.InRange(group.Y + group.Height, 0, height);
+        await Page.EvaluateAsync("scrollTo(0, 99999)");
+        var (pager, cards) = ((await Live.Locator(".piu-pager").BoundingBoxAsync())!, await Live.Locator(".piu-charts").EvaluateAsync<double>("cards => cards.getBoundingClientRect().right"));
+        if (atTheThumb) Assert.True(bar.Y + bar.Height <= group.Y && pager.Y + pager.Height <= bar.Y, $"the pager ends at {pager.Y + pager.Height}, the bar at {bar.Y + bar.Height}, and the buttons begin at {group.Y}");
+        if (height == 340) Assert.True(cards <= bar.X && bar.X + bar.Width == width, $"the cards end at {cards}, and the bar is from {bar.X} to {bar.X + bar.Width}");
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-016")]
+    public async Task WhileTheThumbIsDownTheBarStaysUnderItThoughTheListGoesToItsTop()
+    {
+        await OpenListAsync(Engine.Chrome, "?Mixes=All", phone: true);
+        await Page.AddScriptTagAsync(new PageAddScriptTagOptions { Url = "/js/page-dock.js" });
+        await Page.EvaluateAsync("() => { pageDock.watch(); scrollTo(0, 900); }");
+        await Page.WaitForFunctionAsync("() => document.documentElement.classList.contains('nav-away')");
+        await using var hand = await Hand.OfAsync(Page, Engine.Chrome, phone: true);
+        var (x, y) = await AtAsync("Phoenix2");
+
+        await hand.DownAsync(x, y);
+        await SlideAsync(hand, "Phoenix2", "XX");
+        await ListsAsManyAsTheBarSaysOfAsync("XX");
+        await Page.WaitForFunctionAsync("() => scrollY === 0");
+        await FramesAsync(2);
+        Assert.True(await Page.EvaluateAsync<bool>("document.documentElement.classList.contains('nav-away')"));
+
+        await hand.UpAsync();
+        await Page.WaitForFunctionAsync("() => !document.documentElement.classList.contains('nav-away')");
+    }
+}

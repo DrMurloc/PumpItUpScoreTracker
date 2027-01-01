@@ -22,7 +22,7 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
     private Task OpenListAsync(Engine engine, string query = "", bool phone = false) => OpenAsync($"ChartList{query}", engine, phone, FromAnotherPageAsync);
 
-    private Task OpenBeforeItConnectsAsync(Engine engine) => OpenAsync("ChartList", engine, phone: true, async page =>
+    private Task OpenBeforeItConnectsAsync(Engine engine, string query = "") => OpenAsync($"ChartList{query}", engine, phone: true, async page =>
     {
         await FromAnotherPageAsync(page);
         await page.RouteAsync(TheConnection, async route =>
@@ -128,11 +128,13 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
     [Theory]
     [Trait("Verifies", "CHLIST-009")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OnceItsLiveNothingHasMovedUnderTheReader(Engine engine)
+    [InlineData(Engine.Chrome, "")]
+    [InlineData(Engine.Chrome, "?Mixes=All")]
+    [InlineData(Engine.Safari, "")]
+    [InlineData(Engine.Safari, "?Mixes=All")]
+    public async Task OnceItsLiveNothingHasMovedUnderTheReader(Engine engine, string query)
     {
-        await OpenBeforeItConnectsAsync(engine);
+        await OpenBeforeItConnectsAsync(engine, query);
         await Cards.Nth(9).ScrollIntoViewIfNeededAsync();
         var (down, stood) = (await DownAsync(), await Page.EvaluateAsync<double>(Tenth));
 
