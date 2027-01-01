@@ -124,14 +124,14 @@ public sealed class RecapSheetTests(StorybookFixture storybook) : RecapTest(stor
         await OpenRecapAsync(engine);
         await GoToAsync(People);
         await DoorOf(People).ClickAsync();
-        await Page.Context.SetOfflineAsync(true);
+        Line.Cut();
         await Rest.Last.ClickAsync();
         await Rest.Nth(1).ClickAsync();
         await Expect(Sheet.Locator("[aria-busy]")).ToHaveCountAsync(0);
         await Expect(Rest).ToHaveTextAsync(["KESTREL", "WREN", "and 2 more"]);
         await Expect(Sheet).ToHaveCountAsync(1);
 
-        await Page.Context.SetOfflineAsync(false);
+        Line.Restore();
         await Rest.Last.ClickAsync();
         await Expect(Rest).ToHaveCountAsync(5);
         await Rest.Nth(1).ClickAsync();
