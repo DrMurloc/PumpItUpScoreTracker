@@ -40,6 +40,8 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<StepChartIngest>();
         services.AddTransient<ChartFactReader>();
         services.AddTransient<PqlFactReader>();
+        services.AddTransient<ChartNameReader>();
+        services.AddTransient<ChartListSorter>();
         services.AddSingleton(provider => new PqlFactKeeper(catalog => Task.Run(async () =>
             {
                 await using var scope = provider.CreateAsyncScope();

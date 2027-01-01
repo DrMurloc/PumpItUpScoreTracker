@@ -19,6 +19,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Domain.Services;
 using ScoreTracker.Domain.Services.Contracts;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts;
+using ScoreTracker.Operations.Domain;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Tests.Integration.Fixtures;
@@ -31,7 +32,7 @@ internal sealed class TheSite : IAsyncDisposable
     private static readonly Type[] OffTheMachine =
     [
         typeof(IBotClient), typeof(IPiuGameApi), typeof(IPiuCenterClient), typeof(IAdminNotificationClient), typeof(IFileUploadClient), typeof(IStepFileStore),
-        typeof(IWebhookDeliveryClient), typeof(ILanguageModelBatchClient), typeof(IOfficialChannelClient), typeof(IShareCardRenderer), typeof(IDevEnvironmentSeeder)
+        typeof(IWebhookDeliveryClient), typeof(ILanguageModelBatchClient), typeof(IShareCardRenderer), typeof(IDevEnvironmentSeeder), typeof(ITelemetryClient), typeof(IOfficialChannelClient)
     ];
 
     private readonly ServiceProvider _services;
