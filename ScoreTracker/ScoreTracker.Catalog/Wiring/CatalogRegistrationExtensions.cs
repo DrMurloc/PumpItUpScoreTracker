@@ -52,6 +52,7 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<CatalogMemory>();
         services.AddTransient<ChartNameReader>();
         services.AddTransient<SongReader>();
+        services.AddTransient<MixReader>();
         services.AddTransient<ListFinder>();
         services.AddTransient<ChartListSorter>();
         services.AddTransient<ArtistReader>();

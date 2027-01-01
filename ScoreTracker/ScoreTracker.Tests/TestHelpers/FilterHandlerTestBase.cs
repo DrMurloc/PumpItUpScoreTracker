@@ -144,6 +144,31 @@ public abstract class FilterHandlerTestBase
         return new GetStepArtistHandler(Artists(), Charts.Object, ChartFacts(_cache), Names(), Memory(), _cache);
     }
 
+    private protected GetMixListHandler MixListHandler()
+    {
+        return new GetMixListHandler(Mixes(), Memory());
+    }
+
+    private protected GetMixPageHandler MixPageHandler()
+    {
+        return new GetMixPageHandler(Mixes(), ChartFacts(_cache));
+    }
+
+    private protected GetUpdatePageHandler UpdatePageHandler()
+    {
+        return new GetUpdatePageHandler(Mixes());
+    }
+
+    private protected GetMixAddressesHandler MixAddressesHandler()
+    {
+        return new GetMixAddressesHandler(Mixes());
+    }
+
+    private MixReader Mixes()
+    {
+        return new MixReader(Songs(), Names());
+    }
+
     private ArtistReader Artists()
     {
         return new ArtistReader(Songs(), new ListFinder(Facts(), Names()), Facts());

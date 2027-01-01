@@ -162,12 +162,17 @@ internal sealed partial class SongIndex
         }
     }
 
+    public (MixEnum Mix, VersionStamp? Update) CameWith(Guid song)
+    {
+        var debut = _songs[song].Mixes[0];
+        return (debut, _songs[song].Lineage.Charts.Select(chart => chart.On[0]).Where(chart => chart.Mix == debut)
+            .Select(chart => chart.AddedIn).OrderBy(version => version?.ReleaseDate ?? DateOnly.MaxValue)
+            .ThenBy(version => version?.SortOrder ?? int.MaxValue).First());
+    }
+
     private SongsOfTheSameUpdate WhatCameWith(Entry song, MixEnum mix)
     {
-        var debut = song.Mixes[0];
-        var update = song.Lineage.Charts.Select(chart => chart.On[0]).Where(chart => chart.Mix == debut)
-            .Select(chart => chart.AddedIn).OrderBy(version => version?.ReleaseDate ?? DateOnly.MaxValue)
-            .ThenBy(version => version?.SortOrder ?? int.MaxValue).First();
+        var (debut, update) = CameWith(song.Lineage.Id);
         return new SongsOfTheSameUpdate(debut, update, update == null || update == Known.FirstUpdates[debut],
             InShort(_byUpdate[(debut, update)].Where(other => other != song), mix));
     }
