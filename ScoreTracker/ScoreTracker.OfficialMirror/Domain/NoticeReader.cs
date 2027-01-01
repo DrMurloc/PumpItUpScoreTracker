@@ -16,15 +16,17 @@ internal static partial class NoticeReader
     {
         None,
         NewSongs,
-        ArcadeCharts
+        ArcadeCharts,
+        RiseMix
     }
 
     public static string? VersionIn(string title) => OfPhoenix2().IsMatch(title) && AVersion().Match(title) is { Success: true } version ? version.Groups[1].Value : null;
 
     public static UpdateNotice Read(IEnumerable<string> lines)
     {
-        var (songs, unread, section, promised) = (new List<NoticeSong>(), new List<string>(), Section.None, 0);
+        var (songs, riseMix, unread, section, promised) = (new List<NoticeSong>(), new List<NoticeSong>(), new List<string>(), Section.None, 0);
         string? channel = null;
+        (string Heading, int Songs)? mix = null;
         DateOnly? day = null;
         foreach (var line in lines)
         {
@@ -33,21 +35,35 @@ internal static partial class NoticeReader
             else if (Heading().Match(line) is { Success: true } heading)
             {
                 var words = heading.Groups[1].Value;
-                section = NewSongs().IsMatch(words) ? Section.NewSongs : ArcadeCharts().IsMatch(words) ? Section.ArcadeCharts : Section.None;
+                section = NewSongs().IsMatch(words) ? Section.NewSongs : ArcadeCharts().IsMatch(words) ? Section.ArcadeCharts : RiseCharts().IsMatch(words) ? Section.RiseMix : Section.None;
                 channel = section == Section.ArcadeCharts && Quoted().Match(words) is { Success: true } quoted ? quoted.Groups[1].Value : null;
-                if (section != Section.None && Promised().Match(words) is { Success: true } number) promised += int.Parse(number.Groups[1].Value, CultureInfo.InvariantCulture);
+                if (section == Section.None || Promised().Match(words) is not { Success: true } number) continue;
+                var songsInIt = int.Parse(number.Groups[1].Value, CultureInfo.InvariantCulture);
+                if (section == Section.RiseMix) mix = (line, songsInIt);
+                else promised += songsInIt;
             }
             else if (Title().Match(line) is { Success: true } title)
             {
                 if (section == Section.NewSongs) songs.Add(new NoticeSong(NameIn(title.Groups[1].Value)));
+                else if (section == Section.RiseMix) riseMix.Add(new NoticeSong(NameIn(title.Groups[1].Value)));
                 else unread.Add(line);
             }
             else if (section == Section.NewSongs && songs.Count > 0 && Field().Match(line) is { Success: true } field) songs[^1] = With(songs[^1], field.Groups[1].Value, field.Groups[2].Value.Trim());
-            else if (section == Section.ArcadeCharts && Channel().Match(line) is { Success: true } named) channel = named.Groups[1].Value;
+            else if (section == Section.RiseMix && riseMix.Count > 0 && Field().Match(line) is { Success: true } rise) riseMix[^1] = With(riseMix[^1], rise.Groups[1].Value, rise.Groups[2].Value.Trim());
+            else if (section == Section.RiseMix && Bullet().Match(line) is { Success: true } named) riseMix.Add(new NoticeSong(NameIn(named.Groups[1].Value)));
+            else if (section == Section.ArcadeCharts && Channel().Match(line) is { Success: true } added) channel = added.Groups[1].Value;
             else if (section == Section.ArcadeCharts && Bullet().Match(line) is { Success: true } bullet) songs.Add(new NoticeSong(NameIn(bullet.Groups[1].Value)) { Category = channel });
         }
 
-        return new UpdateNotice(day, songs, promised, unread);
+        unread.AddRange(riseMix.SelectMany(song => song.Unread));
+        if (mix is { } promise && promise.Songs != riseMix.Count) unread.Add(promise.Heading);
+        return new UpdateNotice(day, songs, promised, unread) { RiseMix = riseMix.Select(HalfDoublesOf).OfType<NoticeSong>().ToArray() };
+    }
+
+    private static NoticeSong? HalfDoublesOf(NoticeSong song)
+    {
+        var charts = song.Charts.Where(chart => chart.Type == ChartType.HalfDouble).Distinct().ToArray();
+        return song.Charts.Count > 0 && charts.Length == 0 ? null : song with { Charts = charts };
     }
 
     private static NoticeSong With(NoticeSong song, string field, string value)
@@ -88,6 +104,9 @@ internal static partial class NoticeReader
 
     [GeneratedRegex("Arcade Charts Added", RegexOptions.IgnoreCase)]
     private static partial Regex ArcadeCharts();
+
+    [GeneratedRegex(@"\bRise Charts Added\b", RegexOptions.IgnoreCase)]
+    private static partial Regex RiseCharts();
 
     [GeneratedRegex(@"\((\d+)\s*songs?\)", RegexOptions.IgnoreCase)]
     private static partial Regex Promised();

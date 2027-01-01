@@ -306,6 +306,38 @@ public sealed class FilterOptionsTests
             rows.Select(row => (row.Pql, row.Count)));
     }
 
+    [Theory]
+    [InlineData(196, "MAX")]
+    [InlineData(195, null)]
+    public void TwoHundredLettersOfATypedNameAreReadAsInThePlainSearch(int spaces, string? found)
+    {
+        var typed = $"slam{new string(' ', spaces)}nobody";
+        var mix = new AMixToFilter().With("Odin S20", chart => chart.WithArtist("SLAM"));
+
+        var named = mix.Options("", how: asked => asked with { SongArtist = typed }).Choices.Single(choices => choices.Kind == FilterKind.SongArtist);
+
+        Assert.Equal(found == null ? [] : [found], named.All.Select(choice => ((PqlAsks)choice.Means).Values[0].First!.Text));
+    }
+
+    [Fact]
+    public void TheChoicesAreWorkedOutOnceHoweverManyConditionsThereAre()
+    {
+        var (mix, name) = (new AMixToFilter().With("Slam S20", "Slam S21", "Bee S21", "Bee D22"), string.Concat(Enumerable.Repeat("a ", 100)));
+        AnswerTo(1);
+
+        var (one, ninety) = (AnswerTo(1), AnswerTo(90));
+
+        Assert.InRange(ninety, 0, 20 * one);
+
+        long AnswerTo(int conditions)
+        {
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var said = mix.Options(string.Join(" and ", Enumerable.Repeat("bpm>1", conditions)), how: asked => asked with { SongArtist = name, StepArtist = name }).Conditions.Count;
+            Assert.Equal(conditions, said);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+    }
+
     [Fact]
     public void APressThatWouldMakeTheFilterTooLongChangesNothing()
     {

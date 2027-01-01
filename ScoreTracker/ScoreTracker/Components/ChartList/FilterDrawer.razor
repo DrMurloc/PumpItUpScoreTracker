@@ -14,7 +14,7 @@
         @if (_side == Side.Pql)
         {
             <div class="fd-pql">
-                <PqlField @key="PlainSearch" @ref="_field" Mixes="Mixes" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="Hear" PlainSearch="@PlainSearch" InFlow="true" StartsInIt="true" ShowsWays="true">
+                <PqlField @key="PlainSearch" @ref="_field" Mixes="Mixes" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="HearAsync" PlainSearch="@PlainSearch" InFlow="true" StartsInIt="true" ShowsWays="true">
                     <Under>@if (_reads != null) {<p class="fd-says">@_reads</p>}</Under>
                 </PqlField>
             </div>
@@ -38,6 +38,7 @@
     private IReadOnlyList<Choice<Side>> _sides = [];
     private FilterAsOptions? _options;
     private Side _side;
+    private Side _wanted;
     private bool _isOpen;
     private bool _isGone;
     private int _asks;
@@ -101,13 +102,11 @@
             return;
         }
 
-        await _turn.WaitAsync();
-        _turn.Release();
-        if (_field != null) await _field.SettledAsync();
+        await SettledAsync();
         await OpenChanged.InvokeAsync(false);
         await Task.Delay(UntilItIsGone);
         if (_isOpen) return;
-        (_side, _songArtist, _stepArtist) = (Side.Options, "", "");
+        (_side, _wanted, _songArtist, _stepArtist) = (Side.Options, Side.Options, "", "");
         if (_filter != Filter) (_options, _count) = (null, null);
     }
 
@@ -119,11 +118,21 @@
         await AskAsync();
     }
 
+    private async Task SettledAsync()
+    {
+        await _turn.WaitAsync();
+        _turn.Release();
+        if (_field != null) await _field.SettledAsync();
+    }
+
     private void Take(string filter) => (_filter, _told, _written) = (filter, filter, filter);
 
     private async Task TurnToAsync(Side side)
     {
-        if (_side == side) return;
+        if (_wanted == side) return;
+        _wanted = side;
+        await SettledAsync();
+        if (_isGone || _wanted != side || _side == side) return;
         _side = side;
         if (side == Side.Pql) _written = _filter;
         else await AskAsync();
@@ -137,12 +146,7 @@
         return fold.IsOpen && _unfolded.Add(fold.Part) ? AskAsync() : Task.CompletedTask;
     }
 
-    private async Task ClearAsync()
-    {
-        (_filter, _written) = ("", "");
-        if (_side == Side.Options) await AskAsync();
-        else Tell();
-    }
+    private Task ClearAsync() => AskAsync(asked => asked with { Filter = "" });
 
     private async Task AskAsync(Func<GetFilterOptionsQuery, GetFilterOptionsQuery>? how = null)
     {
@@ -156,8 +160,8 @@
                 PlainSearch = PlainSearch, Open = WhatIsOpen(), SongArtist = _songArtist, StepArtist = _stepArtist
             };
             var options = await Mediator.Send(how?.Invoke(asked) ?? asked);
-            _filter = options.Filter;
-            if (mine != _asks) return;
+            if (how != null) (_filter, _written) = (options.Filter, options.Filter);
+            if (mine != _asks || _filter != options.Filter) return;
             (_options, _count) = (options, options.Count);
         }
         finally
@@ -168,12 +172,24 @@
         Tell();
     }
 
-    private void Hear(PqlHelp help)
+    private async Task HearAsync(PqlHelp help)
     {
-        if (help.Text != _filter) _filter = help.Whole;
-        _count = help.Count;
+        var (isTouched, isTooLong) = (help.Text != _filter, help.Wrong?.Says.Says == PqlSays.TooLong);
+        if (isTouched) _filter = help.Whole;
+        if (!isTouched && !help.IsWhole && help.Whole.Length == 0) _count = 0;
+        else if (!isTooLong) _count = help.Count;
         _reads = help.Conditions.Count == 0 ? null : L["Reads: {0}", string.Join(", ", help.Conditions.Select(_words.Of))];
         Tell();
+        if (isTouched && isTooLong) await CountWithoutAFilterAsync();
+    }
+
+    private async Task CountWithoutAFilterAsync()
+    {
+        var (mixes, typed) = (_given.Mixes, PlainSearch);
+        var all = await Mediator.Send(new GetFilterOptionsQuery(Mixes, UserId, "") { PlainSearch = typed, Open = [] });
+        if (_isGone || _filter.Length > 0 || _given.Mixes != mixes || PlainSearch != typed) return;
+        _count = all.Count;
+        StateHasChanged();
     }
 
     private void Tell()

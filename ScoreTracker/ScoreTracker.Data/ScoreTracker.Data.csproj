@@ -9,6 +9,7 @@
   <ItemGroup>
     <!-- The dev-harness writer is internal to Data/DevTooling; its real-database tests are the
          acceptance test for retiring dev/export, so they need to see it. -->
+    <InternalsVisibleTo Include="ScoreTracker.Tests" />
     <InternalsVisibleTo Include="ScoreTracker.Tests.Integration" />
     <InternalsVisibleTo Include="ScoreTracker.Tests.Api" />
   </ItemGroup>

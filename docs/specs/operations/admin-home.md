@@ -96,6 +96,8 @@ What the table names MUST count as waiting, in the part and at the button given,
 | "{n} players may have a new tag" | tags that left the boards with somebody they may have become (see RENAME-011), on both mixes; one that only dropped off the boards isn't counted | Official boards | Settle who changed their tag |
 | "{n} charts the import couldn't find" | rows under Missing charts (see SWEEP-020) | Official boards | Tick off charts the import couldn't find |
 | "A week failed at its last step" | a run Finish run is offered for (see SWEEP-015) | Official boards | Finish a week that failed at the end |
+| "{version} is out: {n} songs" | an update that was found and not brought in, until it's in or the site restarts (see PATCH-001) | Charts | New patch |
+| "{n} songs of {version} wait for you" | songs of an update that wait (see PATCH-010) | Charts | New patch |
 | "{n} names without a chart" | Unmatched PIU Center Keys (see PIUC-019) | Charts | Match PIU Center names to charts |
 | "Count what the new season missed" | from two days before a season ends, said as coming after the next run of `roll-season`; from the day a season opened, until a press of its button that began after that has finished | Ratings | Count what a new season missed |
 | "{n} tools to approve" | tools awaiting review (see REVIEW-001) | Tools | Approve or turn down a tool |
@@ -177,6 +179,8 @@ part's address MUST bring the page to that button and mark it for a moment.
 A button or a job that can't be undone, that posts anything or that costs money MUST ask where it was pressed, saying
 which of these it does, with "Keep" to leave it and a second button that does it. Any other MUST start at once. The jobs
 that ask are in the table.
+
+Bring in is the one button that can't be undone and starts at once (see PATCH-009): its line says so before.
 
 | Job | Says |
 |---|---|

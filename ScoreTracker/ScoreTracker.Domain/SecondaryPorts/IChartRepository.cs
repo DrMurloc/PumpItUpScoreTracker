@@ -34,14 +34,6 @@ public interface IChartRepository
     Task<IEnumerable<ChartVideoInformation>> GetChartVideoInformation(IEnumerable<Guid>? chartIds = default,
         CancellationToken cancellationToken = default);
 
-    Task<Guid> CreateSong(Name name, Name koreanName, Uri imageUrl, SongType type, TimeSpan duration, Name songArtist,
-        Bpm bpm,
-        CancellationToken cancellationToken = default);
-
-    Task<Guid> CreateChart(MixEnum mix, Guid songId, ChartType type, DifficultyLevel level,
-        Name channelName, Uri videoUrl, Name stepArtist, Guid? addedInVersionId = null,
-        CancellationToken cancellationToken = default);
-
     Task SetChartVideo(Guid id, Uri videoUrl, Name channelName, CancellationToken cancellationToken = default);
     Task UpdateSong(Name songName, Bpm bpm, CancellationToken cancellationToken = default);
 

@@ -35,8 +35,11 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<ISongMixRepository, EFSongMixRepository>();
         services.AddTransient<ISearchTallyRepository, EFSearchTallyRepository>();
         services.AddTransient<ICatalogSongRepository, EFCatalogSongRepository>();
+        services.AddTransient<IPatchRepository, EFPatchRepository>();
         services.AddHttpClient<IOfficialChannelClient, YouTubeClient>().RemoveAllLoggers();
         services.AddSingleton<PatchDesk>();
+        services.AddTransient<PatchJudge>();
+        services.AddTransient<PatchSongWriter>();
         services.AddTransient<StepChartIngest>();
         services.AddTransient<ChartFactReader>();
         services.AddTransient<PqlFactReader>();

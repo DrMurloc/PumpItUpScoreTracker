@@ -1,0 +1,5 @@
+<span class="balls">@foreach (var (type, level) in Charts) {<DifficultyBubble Type="type" Level="level" Mix="MixEnum.Phoenix2" Size="ArtSize.Row" />}</span>
+
+@code {
+    [Parameter] [EditorRequired] public IEnumerable<UpdateChart> Charts { get; set; } = [];
+}

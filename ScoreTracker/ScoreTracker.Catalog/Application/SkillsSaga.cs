@@ -14,7 +14,6 @@ internal sealed class SkillsSaga : IRequestHandler<GetChartStepAnalysisQuery, Ch
     IRequestHandler<GetChartBadgeChipsQuery, IReadOnlyDictionary<Guid, IReadOnlyList<ChartBadgeChipRecord>>>,
     IRequestHandler<GetChartBadgeCoverageQuery, IReadOnlyDictionary<Guid, IReadOnlyDictionary<string, double>>>,
     IRequestHandler<GetUnresolvedAliasesQuery, IReadOnlyList<UnresolvedAliasRecord>>,
-    IRequestHandler<GetUnresolvedAliasCountQuery, int>,
     IRequestHandler<ResolveExternalAliasCommand>
 {
     private readonly IExternalChartAliasRepository _aliases;
@@ -40,9 +39,6 @@ internal sealed class SkillsSaga : IRequestHandler<GetChartStepAnalysisQuery, Ch
             .Select(a => new UnresolvedAliasRecord(a.ExternalKey, a.LastCheckedAt))
             .ToArray();
     }
-
-    public Task<int> Handle(GetUnresolvedAliasCountQuery request, CancellationToken cancellationToken) =>
-        _aliases.CountUnresolved(request.Source, cancellationToken);
 
     public async Task Handle(ResolveExternalAliasCommand request, CancellationToken cancellationToken)
     {

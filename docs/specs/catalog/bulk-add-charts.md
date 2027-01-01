@@ -214,25 +214,18 @@ like a song only an older mix carries, becomes a second song of that name, with 
 - **THEN** a new song "Conflict" is created with one new D24 that first appeared on Phoenix 2
 - **AND** the Phoenix "Conflict" and its charts are unchanged
 
-### Requirement: BULKADD-012 Songs are created one at a time, and a failure stops only its own song
-Confirm MUST create the songs in the file's order, a progress bar showing how far it has got, and a song that fails
-MUST be reported (see BULKADD-013) without stopping the songs after it. A song's parts MUST be saved one after
-another, the song first, then its Korean name, its channel and each chart with its place and video, and what was
-saved before a failure MUST stay saved, so a failed song can be left with none of its charts or some of them. The
-preview MUST NOT check the lengths the catalog can hold, so a value the table names passes the preview and fails its
-song at Confirm.
-
-| The value | Fails at | Left saved |
-|---|---|---|
-| `artist` over 128 characters, or `name` over 450 | the song | nothing |
-| `name` of 129 to 450 characters, or `koreanName` over 128 | the song's Korean name | the song, with no Korean name, channel or chart |
-| `stepArtist` over 128 characters, `channelName` over 30, or `youtubeHash` over 34 | that chart | the song, its Korean name and channel, and its earlier charts |
+### Requirement: BULKADD-017 Songs are created one at a time, each whole or not at all
+Confirm MUST create the songs in the file's order, a progress bar showing how far it has got, the same way an update's
+songs are (see PATCH-009): a song goes in with its Korean name, its channel and every chart with its place and its video,
+or not at all. A song that fails MUST be reported (see BULKADD-013) without stopping the songs after it. The preview MUST
+NOT check the lengths the catalog can hold, so a song with an `artist` or `stepArtist` over 128 characters, a `name` or
+`koreanName` over 128, a `channelName` over 30 or a `youtubeHash` over 34 passes the preview and fails at Confirm.
 
 #### Scenario: a failure in the middle
 - **GIVEN** a batch of three Ready songs, the second one's only chart naming a `channelName` of 40 characters
 - **WHEN** the maintainer confirms it
 - **THEN** the first and third songs are created with their charts
-- **AND** the second song is left with no chart and reads Failed with the error
+- **AND** nothing of the second song is in the catalog, and it reads Failed with the error
 
 ### Requirement: BULKADD-013 The results of a batch
 As each song is done, the page MUST add it to Results by name with its status and detail, as the table says. When
@@ -251,15 +244,13 @@ version picked, and say "Created: N · Skipped: N · Failed: N", as a warning wh
 - **THEN** Results lists the first and third as Created and the second as Skipped
 - **AND** the page says "Created: 2 · Skipped: 1 · Failed: 0"
 
-### Requirement: BULKADD-014 Uploading the file again retries what failed
+### Requirement: BULKADD-018 Uploading the file again adds what failed
 Uploading the same file again MUST check it against the catalog as it then stands (see BULKADD-006): a song a batch
-created reads Will be skipped, so a second Confirm creates only the songs that did not reach Phoenix 2. A failed song
-that got none of its charts onto Phoenix 2 MUST read Ready, and confirming it MUST create a second song of that name
-with all of its charts, the first left with none; one that got some of its charts there MUST read Will be skipped,
-and its other charts MUST NOT be created.
+created reads Will be skipped and one that failed reads Ready, so a second Confirm creates only the songs that aren't on
+Phoenix 2, each once.
 
-#### Scenario: retrying a partial batch
-- **GIVEN** a batch created songs 1 and 3 and failed song 2 before any of its charts
+#### Scenario: retrying a batch
+- **GIVEN** a batch created songs 1 and 3 and song 2 failed
 - **WHEN** the maintainer opens the page again and uploads the same file
 - **THEN** songs 1 and 3 read Will be skipped and song 2 reads Ready
 

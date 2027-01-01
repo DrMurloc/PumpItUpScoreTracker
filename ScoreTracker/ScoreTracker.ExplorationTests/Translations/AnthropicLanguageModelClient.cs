@@ -21,6 +21,8 @@ internal sealed class AnthropicLanguageModelClient(AnthropicClient client) : ILa
         });
     }
 
+    public bool IsConfigured => true;
+
     public async Task<LanguageModelResponse> Complete(LanguageModelRequest request,
         CancellationToken cancellationToken)
     {

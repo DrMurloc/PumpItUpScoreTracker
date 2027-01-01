@@ -1,51 +1,80 @@
 @implements IDisposable
 @using ScoreTracker.Catalog.Contracts.Events
+@using ScoreTracker.Catalog.Contracts.Messages
 @using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.SharedKernel.Models
 @inject IMediator Mediator
 @inject IUiNotificationHub Hub
 
-<Panel Title="New patch" id="@($"do-{Button.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
+<Panel Title="New patch" id="@($"do-{Look.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
     @if (_patch is { } patch)
     {
         <div class="ad-patch">
-            <div class="words">@if (patch.Plan is { } plan) {@Out(plan)} else if (patch.LastIn is { } last) {@In(last)} else {<b>No version is in yet</b>}</div>
-            <div class="act"><Button Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="@(() => OnPress.InvokeAsync((Button.OldName, Button.Sends!(MixEnum.Phoenix2))))">Look for the next one</Button></div>
+            <div class="words">@Head(patch)</div>
+            <div class="act">
+                @if (Offered is { } version)
+                {
+                    <Button Kind="Kind.Primary" Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="() => BringInAsync(version)">Bring in @version</Button>
+                }
+                else
+                {
+                    <Button Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="LookAsync">@Look.Word</Button>
+                }
+            </div>
             @if (patch.Gathering is { } gathering)
             {
                 <div class="wide">
-                    <TickSteps Label="Look for the next one" Steps="gathering.InSteps()" />
-                    <p class="ad-said">@(gathering.IsOver ? $"Looked {Eastern.When(gathering.BeganAt, Now)}." : "It takes some minutes. You can leave, this goes on.")</p>
+                    <TickSteps Label="@(gathering.Version == null ? Look.Word : $"Bring in {gathering.Version}")" Steps="gathering.InSteps()" />
+                    @if (!gathering.IsOver)
+                    {
+                        <p class="ad-said">It takes some minutes. You can leave, this goes on.</p>
+                    }
+                    else if (gathering.Version == null)
+                    {
+                        <p class="ad-said">Looked @Eastern.When(gathering.BeganAt, Now).</p>
+                    }
                 </div>
             }
-            else if (Runs.PressOf(Button.OldName) is { Broke: true } broken)
+            else if (new[] { Look, BringIn }.FirstOrDefault(button => Runs.PressOf(button.OldName) is { Broke: true }) is { } button)
             {
-                <div class="wide"><PressLine Run="broken" Now="Now" Reason="@Reasons(broken)" OnAgain="() => OnPress.InvokeAsync((Button.OldName, Button.Sends!(MixEnum.Phoenix2)))" /></div>
+                var broken = Runs.PressOf(button.OldName)!;
+                <div class="wide"><PressLine Title="@button.Name" Run="broken" Now="Now" Reason="@Reasons(broken)" OnAgain="@(button == BringIn && Offered is { } cutOff ? () => BringInAsync(cutOff) : LookAsync)" /></div>
             }
-            @if (patch.Plan is { Disagreements: > 0 } unsettled)
+            @if (!IsRunning)
+            {
+                @foreach (var waiting in patch.Waiting)
+                {
+                    <WaitingSong @key="(waiting.Version, waiting.Song.Name, waiting.Song.IsOfRiseMix)" Waiting="waiting" OnAdded="HearAddedAsync" />
+                }
+            }
+            @if (_added != null)
+            {
+                <p class="wide okd" role="status"><Icon Name="IconName.Done" />@_added</p>
+            }
+            @if (Told.Count > 0)
             {
                 <div class="wide told">
-                    <h3>What doesn’t agree</h3>
-                    @foreach (var song in unsettled.ToBringIn.Where(song => song.Disagreements.Count > 0))
+                    <h3>What didn’t agree</h3>
+                    @foreach (var (name, words) in Told)
                     {
-                        <p @key="song.Name"><b>@song.Name</b> @song.Disagreements.InWords()</p>
-                    }
-                    @foreach (var loose in unsettled.Loose)
-                    {
-                        <p>@(new[] { loose }.InWords())</p>
+                        <p>@if (name != null) {<b>@name</b>@(" ")}@words</p>
                     }
                 </div>
             }
+            @if (Again is { } again)
+            {
+                <div class="wide again"><p>Some videos go up days after an update. Another press adds what’s missing and leaves the rest as it is.</p><Button Size="LibrarySize.Small" Icon="IconName.Refresh" Disabled="@(WhyNot != null)" OnClick="() => BringInAsync(again)">Bring in @again again</Button></div>
+            }
         </div>
-        @if (patch.Plan?.ToBringIn.ToArray() is { Length: > 0 } songs)
+        @if (Plan is { } shown)
         {
             <ul class="ad-songs">
-                @foreach (var song in songs)
+                @foreach (var song in shown.Songs)
                 {
-                    <li @key="song.Name">
-                        @if (song.Jacket is { } jacket) {<Jacket Song="@(new Song(song.Name, song.Type ?? SongType.Arcade, jacket, song.Length ?? TimeSpan.Zero, song.Artist ?? song.Name, song.Bpm))" Size="ArtSize.Row" />} else {<span class="none"></span>}
+                    <li @key="(song.Name, song.IsOfRiseMix)">
+                        <PatchJacket Song="song" />
                         <div class="words"><b>@song.Name</b><small>@song.InOneLine()</small></div>
-                        <span class="balls">@foreach (var (type, level) in song.Charts.Select(each => each.Chart)) {<DifficultyBubble Type="type" Level="level" Mix="MixEnum.Phoenix2" Size="ArtSize.Row" />}</span>
+                        <PatchBalls Charts="song.Charts.Select(each => each.Chart)" />
                     </li>
                 }
             </ul>
@@ -59,9 +88,12 @@
 
 @code {
     private NewPatchRecord? _patch;
+    private string? _added;
     private IDisposable? _news;
 
-    [Parameter] [EditorRequired] public AdminButton Button { get; set; } = null!;
+    [Parameter] [EditorRequired] public AdminButton Look { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminButton BringIn { get; set; } = null!;
 
     [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
 
@@ -73,10 +105,26 @@
 
     [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
 
-    private bool IsRunning => Runs.RunningOf(Button.OldName) != null || _patch?.Gathering is { IsOver: false };
+    [Parameter] public EventCallback OnAdded { get; set; }
+
+    private bool IsRunning => Runs.RunningOf(Look.OldName) != null || Runs.RunningOf(BringIn.OldName) != null || _patch?.Gathering is { IsOver: false };
+
+    private PatchPlanRecord? Plan => _patch?.Found == null ? _patch?.Plan : null;
+
+    private string? Offered => _patch?.Found?.Version ?? (_patch?.Gathering is { IsOver: false, Version: { } running } ? running : _patch?.Plan is { } plan && plan.Songs.Any(song => song.IsReady && !song.IsAdded) ? plan.Version : null);
+
+    private string? Again => IsRunning || Offered != null ? null : Plan?.Version;
 
     private string? WhyNot => _patch?.HasKey == false ? "The site has no key for YouTube (YouTube:ApiKey)."
         : !IsRunning && Runs.RunningOf(AdminParts.ReadsTheBoards) != null ? "Sunday’s read of the boards is running, with the same account. Wait until it has finished." : null;
+
+    private IReadOnlyList<(string? Name, string Words)> Told => Plan is not { } plan ? [] :
+    [
+        .. plan.Songs.SelectMany(song => song.Settled.Select(settled => ((string?)song.Name, settled.InWords(song.IsAdded)))),
+        .. plan.Songs.Where(song => song is { Standing: PatchStanding.IsIn, Disagreements.Count: > 0 }).Select(song => ((string?)song.Name, song.Disagreements.InWords())),
+        .. plan.Songs.Where(song => song.KeepsPiuGamesJacket).Select(song => ((string?)song.Name, "Its jacket couldn’t be copied, so PIUGAME’s own is shown.")),
+        .. plan.Loose.Select(loose => ((string?)null, new[] { loose }.InWords()))
+    ];
 
     protected override async Task OnInitializedAsync()
     {
@@ -92,7 +140,42 @@
         StateHasChanged();
     }
 
-    private static RenderFragment In(PatchInBrief last) => @<text><b>@last.Version is in</b>@if (last.Day != null || last.Charts > 0) {<p>@(string.Join(": ", new[] { last.Day is { } day ? Eastern.Day(day) : null, last.Charts > 0 ? PatchWords.Songs(last.Songs, last.Charts) : null }.OfType<string>())).</p>}</text>;
+    private Task LookAsync()
+    {
+        _added = null;
+        return OnPress.InvokeAsync((Look.OldName, Look.Sends!(MixEnum.Phoenix2)));
+    }
 
-    private static RenderFragment Out(PatchPlanRecord plan) => @<text><b>@plan.Version is out</b>@if (plan.Songs.Count == 0) {<p>@(plan.Day is { } came ? $"{Eastern.Day(came)}. " : "")No song of it could be read.</p>} else {<p>@(plan.Day is { } day ? $"{Eastern.Day(day)}: " : "")@PatchWords.Songs(plan.ToBringIn.Count(), plan.ToBringIn.Sum(song => song.Charts.Count)). They’re gathered here, and nothing is added yet.</p>}</text>;
+    private Task BringInAsync(string version)
+    {
+        _added = null;
+        return OnPress.InvokeAsync((BringIn.OldName, new BringInPatchCommand(version)));
+    }
+
+    private async Task HearAddedAsync(WaitingSongRecord added)
+    {
+        await ReadAsync();
+        _added = $"{(added.Song.IsOfRiseMix ? $"{added.Song.Name}’s half-doubles are settled" : $"{added.Song.Name} is in")}.{(_patch!.Waiting.Any(waiting => waiting.Version == added.Version) ? "" : $" All of {added.Version} is.")}";
+        await OnAdded.InvokeAsync();
+    }
+
+    private RenderFragment Head(NewPatchRecord patch) => patch switch
+    {
+        { Found: { } found } => Out(found.Version, found.Day),
+        { Gathering: { Version: { } version, IsOver: false } } when patch.Plan is not { } shown || shown.Version != version || shown.Songs.All(song => !song.IsAdded) => Out(version, patch.Plan?.Version == version ? patch.Plan.Day : null),
+        { Plan: { } plan } => In(plan),
+        { LastIn: { } last } => @<text><b>@last.Version is in</b>@if (last.Day != null || last.Charts > 0) {<p>@(string.Join(": ", new[] { last.Day is { } day ? Eastern.Day(day) : null, last.Charts > 0 ? PatchWords.Songs(last.Songs, last.Charts) : null }.OfType<string>())).</p>}</text>,
+        _ => @<b>No version is in yet</b>
+    };
+
+    private RenderFragment Out(string version, DateOnly? day) => @<text><b>@version is out</b><p>@(day is { } on ? $"{Eastern.Day(on)}. " : "")Its songs, charts, videos, Korean names and jackets come in with one press. What doesn’t agree is settled or left for you, and nothing goes in half.</p><Facts Of="BringIn.Facts" /></text>;
+
+    private static RenderFragment In(PatchPlanRecord plan)
+    {
+        var songs = plan.Songs.Where(song => !song.IsOfRiseMix).ToArray();
+        var (isIn, chartsIn) = (songs.Count(song => song.IsAdded || song.Charts.Any(chart => chart.IsThere)), songs.Sum(song => song.IsAdded ? song.Charts.Count : song.Charts.Count(chart => chart.IsThere)));
+        var state = songs.Length > 0 && isIn == 0 ? "is out, and nothing of it is in" : plan.Songs.Any(song => song.IsReady && !song.IsAdded) ? "is only partly in" : "is in";
+        if (plan.Songs.Count == 0) return @<text><b>@plan.Version is out</b><p>@(plan.Day is { } came ? $"{Eastern.Day(came)}. " : "")No song of it could be read.</p></text>;
+        return @<text><b>@plan.Version @state</b><p>@(plan.Day is { } day ? $"{Eastern.Day(day)}: " : "")@PatchWords.SoMany(isIn, songs.Length, chartsIn, songs.Sum(song => song.Charts.Count)).</p></text>;
+    }
 }

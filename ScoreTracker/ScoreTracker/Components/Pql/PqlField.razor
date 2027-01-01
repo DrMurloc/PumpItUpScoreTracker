@@ -69,9 +69,13 @@
         return _field.RunAsync();
     }
 
-    public Task SettledAsync()
+    public async Task SettledAsync()
     {
-        return Task.WhenAny(_asking);
+        for (Task? settled = null; settled != _asking;)
+        {
+            settled = _asking;
+            await Task.WhenAny(settled);
+        }
     }
 
     private Task<FilterHelp> AskAsync(FilterQuestion question, CancellationToken cancellationToken)
