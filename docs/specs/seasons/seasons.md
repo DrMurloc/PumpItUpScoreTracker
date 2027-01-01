@@ -156,17 +156,18 @@ score MUST count only when "Record broken scores as your best" applies to the im
 - **THEN** it does not count toward Fall 2026
 
 ### Requirement: SEASON-008 The backfill rebuilds every season since Summer 2026
-A backfill, which only Backfill seasons starts (see SEASON-013) and no recurring job runs, MUST open, unsealed, every
-quarter from Summer 2026 to the one the clock stands in that has no season, and MUST leave every season that exists as
-it is. For each of those quarters whose season is not sealed, it MUST publish `SeasonBackfillRequestedEvent` carrying
-the season's number and window, and MUST then replay into the season every Phoenix 2 play an official import kept in
-each player's play history dated inside its window, by SEASON-006's ranking, whether or not the season has ended. The
-replay MUST pass over stage breaks and runs with no score, but MUST include broken plays whatever the player's choice
-for "Record broken scores as your best". It MUST only raise a seasonal personal best, never lower or remove one, so a
-second backfill opens nothing again and replays the same plays to the same bests, and a backfill a restart cut short
-is finished by running it again. When a player's replay fails, the backfill MUST go on with the next player. Once a
-season's players are replayed, its rollup MUST run for that season alone (see SEASON-009). The backfill MUST seal
-nothing: an ended season it opens stays unsealed until the next roll (see SEASON-004).
+A backfill, which only Backfill seasons (see SEASON-013) and Count what a new season missed on the admin home (see
+ADMIN-010) start, and no recurring job runs, MUST open, unsealed, every quarter from Summer 2026 to the one the clock
+stands in that has no season, and MUST leave every season that exists as it is. For each of those quarters whose season
+is not sealed, it MUST publish `SeasonBackfillRequestedEvent` carrying the season's number and window, and MUST then
+replay into the season every Phoenix 2 play an official import kept in each player's play history dated inside its
+window, by SEASON-006's ranking, whether or not the season has ended. The replay MUST pass over stage breaks and runs
+with no score, but MUST include broken plays whatever the player's choice for "Record broken scores as your best". It
+MUST only raise a seasonal personal best, never lower or remove one, so a second backfill opens nothing again and
+replays the same plays to the same bests, and a backfill a restart cut short is finished by running it again. When a
+player's replay fails, the backfill MUST go on with the next player. Once a season's players are replayed, its rollup
+MUST run for that season alone (see SEASON-009). The backfill MUST seal nothing: an ended season it opens stays unsealed
+until the next roll (see SEASON-004).
 
 | `SeasonBackfillRequestedEvent` field | Value |
 |---|---|

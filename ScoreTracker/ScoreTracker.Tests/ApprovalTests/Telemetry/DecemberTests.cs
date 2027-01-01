@@ -42,7 +42,7 @@ public sealed class DecemberTests
     private static LastRunRecord Crash(string name, DateTimeOffset at, string message = ATimeout)
     {
         var took = TimeSpan.FromSeconds(30);
-        return new LastRunRecord(new RunRecord(Guid.NewGuid(), name, RunKind.Job, at - took, at, RunOutcome.Crashed, 1, took, [new RunErrorRecord(at, "ScoreTracker.Example", took, "System.Exception", message, "", false)], 0, 0), 1, at, false);
+        return new LastRunRecord(new RunRecord(Guid.NewGuid(), name, RunKind.Job, at - took, at, RunOutcome.Crashed, 1, took, [new RunErrorRecord(at, "ScoreTracker.Example", took, "Microsoft.Data.SqlClient.SqlException", message, "", false)], 0, 0), 1, at, false);
     }
 
     private static async Task<IReadOnlyList<Trouble>> TroublesAsync(DateTimeOffset now, params LastRunRecord[] broken) => TroubleRules.Weigh(now, await ReadAsync(now), broken, [], []).Troubles;

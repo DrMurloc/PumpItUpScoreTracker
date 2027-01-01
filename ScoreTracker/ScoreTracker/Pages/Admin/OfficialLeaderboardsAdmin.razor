@@ -9,6 +9,7 @@
 @using ScoreTracker.OfficialMirror.Contracts.Queries
 @using ScoreTracker.Operations.Contracts.Commands
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Pages.Admin.Parts
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject NavigationManager NavManager
@@ -291,7 +292,7 @@ else
     private async Task RebuildHighlights()
     {
         _rebuildQueued = true;
-        await Press("Rebuild weekly highlights", new RebuildWeeklyHighlightsCommand(_mix));
+        await Press(AdminParts.WeeklyHighlights.NameOfItsRun(_mix), new RebuildWeeklyHighlightsCommand(_mix));
         Snackbar.Add(L["Highlight rebuild queued"].Value, Severity.Success);
     }
 

@@ -22,7 +22,7 @@ public sealed class TroubleRulesTests
     private static ServerHourRecord PiuGame(int ago, int calls, int failed, double slowest, RemoteServer server = RemoteServer.PiuGame) => new(server, ThisHour.AddHours(-ago), calls, failed, TimeSpan.FromSeconds(slowest));
 
     private static LastRunRecord Crash(string name, TimeSpan ago, string message = ATimeout, RunOutcome outcome = RunOutcome.Crashed) => new(new RunRecord(Guid.NewGuid(), name, RunKind.Job, Now - ago, Now - ago, outcome, 1,
-        TimeSpan.FromSeconds(30), outcome == RunOutcome.CutShort ? [] : [new RunErrorRecord(Now - ago, "ScoreTracker.Example", TimeSpan.FromSeconds(30), "System.Exception", message, "", false)], 0, 0), 1, Now - ago, false);
+        TimeSpan.FromSeconds(30), outcome == RunOutcome.CutShort ? [] : [new RunErrorRecord(Now - ago, "ScoreTracker.Example", TimeSpan.FromSeconds(30), "Microsoft.Data.SqlClient.SqlException", message, "", false)], 0, 0), 1, Now - ago, false);
 
     private static IReadOnlyList<Trouble> Of(TelemetryRecord? telemetry, params LastRunRecord[] broken) => TroubleRules.Weigh(Now, telemetry, broken, [], []).Troubles;
 
@@ -79,6 +79,20 @@ public sealed class TroubleRulesTests
         Assert.True(trouble.IsRed);
         Assert.Equal(isTheDatabases, trouble is SlowDatabase);
         Assert.Same(crash, trouble is SlowDatabase slow ? slow.Crashes.Single() : Assert.IsType<CrashedWork>(trouble).Last);
+    }
+
+    [Theory]
+    [Trait("Verifies", "HEALTH-004")]
+    [InlineData("Microsoft.Data.SqlClient.SqlException", ATimeout, "", true)]
+    [InlineData("Microsoft.EntityFrameworkCore.DbUpdateException", "It couldn't be saved.", "---> Microsoft.Data.SqlClient.SqlException (0x80131904): " + ATimeout + "\n   at Example()", true)]
+    [InlineData("System.FormatException", "The song " + ATimeout, "at Example()", false)]
+    [InlineData("System.Exception", "It couldn't be read.", "---> System.FormatException: The song " + ATimeout, false)]
+    public void OnlyTheDatabasesOwnTimeoutMakesACrashTheDatabases(string kind, string message, string where, bool isTheDatabases)
+    {
+        var crash = Crash("rollup-season-stats", TimeSpan.FromHours(1));
+        crash = crash with { Run = crash.Run with { Errors = [crash.Run.Errors[0] with { Kind = kind, Message = message, Where = where }] } };
+
+        Assert.Equal(isTheDatabases, crash.Run.CrashedOnTheDatabase);
     }
 
     [Fact]

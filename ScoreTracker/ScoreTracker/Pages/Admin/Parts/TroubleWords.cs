@@ -6,6 +6,11 @@ namespace ScoreTracker.Web.Pages.Admin.Parts;
 public static class TroubleWords
 {
     private const double NearlyAll = 2 / 3d;
+    private const int MostToolsDrawn = 20;
+
+    public static IEnumerable<Trouble> ThatAreDrawn(this IReadOnlyList<Trouble> troubles) => troubles.Except(troubles.OfType<LosingTool>().Skip(MostToolsDrawn));
+
+    public static int ToolsLeftOut(this IReadOnlyList<Trouble> troubles) => Math.Max(0, troubles.OfType<LosingTool>().Count() - MostToolsDrawn);
 
     public static string Title(this Trouble trouble) => trouble switch
     {

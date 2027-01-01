@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using ScoreTracker.Operations.Contracts.Queries;
+using ScoreTracker.Operations.Domain;
 
 namespace ScoreTracker.Operations.Contracts;
 
@@ -23,47 +25,38 @@ public static partial class IssueRules
     private const string AnyId = "{id}";
     private const string AnyNumber = "#";
 
-    private static readonly IReadOnlyList<(IssueCause Cause, string[] Fits)> Causes =
-    [
-        (IssueCause.SomebodyLeft, ["JSDisconnectedException", "TaskCanceledException", "ObjectDisposedException", "OperationCanceledException"]),
-        (IssueCause.OutOfMemory, ["OutOfMemoryException"]),
-        (IssueCause.SlowDatabase, ["Execution Timeout", "severe error occurred on the current command", "SqlException"]),
-        (IssueCause.SilentPiuGame, ["PiuGameApi", "OfficialSiteClient", "SSL connection could not", "connected party did not properly respond", "HttpConnection+<SendAsync"]),
-        (IssueCause.BareMixLink, ["localUrl"]),
-        (IssueCause.LatePress, ["browser renderer", "No element is currently associated", "renderer does not have a component", "focus an invalid element"]),
-        (IssueCause.BrokenScript, ["module script", "dynamically imported module", "credentialStorage", "JSException"]),
-        (IssueCause.NobodySignedIn, ["UserNotLoggedInException", "AuthenticationFailureException"]),
-        (IssueCause.DiscordReconnect, ["GatewayReconnect", "WebSocketException", "WebSocketClosed"]),
-        (IssueCause.DiscordRefusal, ["error 50013", "error 50001"])
-    ];
-
     public static TransientIssuesRecord Gather(DateTimeOffset now, LoggedRecord? logged, IReadOnlyCollection<LastRunRecord> runs, IReadOnlyCollection<Trouble> troubles,
         IReadOnlyCollection<PutAwayRecord> putAway)
     {
         var calendar = new Calendar(now, logged?.Asked ?? new Dictionary<DateTimeOffset, int>());
         var all = Errors(logged, calendar).Concat(Requests(logged, calendar)).Append(Crashes(runs, calendar)).OfType<Found>().ToArray();
         var mine = putAway.Where(away => away.Key.StartsWith(TransientIssue.KeyStart, StringComparison.Ordinal) && (logged != null || away.Key == KeyOf(IssueCause.CrashedWork))).ToDictionary(away => away.Key);
-        var back = mine.Values.Where(away => !StaysAway(away, all.FirstOrDefault(found => found.Issue.Key == away.Key), now)).Select(away => away.Key).ToHashSet();
+        var hasMore = logged?.LeftOut.Any(left => left.Cause == null && left.Hours.Any(hour => calendar.WindowOf(hour.Hour) != null)) == true;
+        var outOfSight = hasMore ? mine.Values.Where(away => IsOfOneNobodyKnows(away.Key) && all.All(found => found.Issue.Key != away.Key)).ToArray() : [];
+        var back = mine.Values.Except(outOfSight).Where(away => !StaysAway(away, all.FirstOrDefault(found => found.Issue.Key == away.Key), now)).Select(away => away.Key).ToHashSet();
         var shown = all.Where(found => !IsTrouble(found.Issue.Cause, troubles)).Select(found => found.Issue)
             .OrderBy(issue => issue.State).ThenByDescending(issue => issue.State == IssueState.Everyday ? issue.DaysSeen : 0)
             .ThenBy(issue => issue.State == IssueState.Everyday && issue.Cause is IssueCause.OldFile or IssueCause.MissingSteps or IssueCause.WrongDoor).ThenByDescending(issue => issue.Last)
             .ToLookup(issue => mine.ContainsKey(issue.Key) && !back.Contains(issue.Key));
-        return new TransientIssuesRecord(shown[false].ToArray(), shown[true].ToArray(), back.ToArray());
+        return new TransientIssuesRecord(shown[false].ToArray(), [.. shown[true], .. outOfSight.Select(away => new TransientIssue(away.Key, null, IssueState.Rare, [], 0, away.At, away.At, 0))], back.ToArray()) { HasMore = hasMore };
     }
 
     private static IEnumerable<Found?> Errors(LoggedRecord? logged, Calendar calendar)
     {
-        return (logged?.Errors ?? []).Select(error => (Error: error, Cause: CauseOf(error), Words: WithoutNumbers(error.Text)))
+        var leftOut = (logged?.LeftOut ?? []).ToLookup(left => left.Cause, left => left.Hours);
+        return (logged?.Errors ?? []).Select(error => (Error: error, Cause: KnownCause.Of(error), Words: WithoutNumbers(error.Text)))
             .GroupBy(each => each.Cause is { } cause ? KeyOf(cause) : $"{TransientIssue.KeyStart}{Shortened(each.Words)}")
             .Select(issue =>
             {
                 var cause = issue.First().Cause;
-                return Weigh(issue.Key, cause, issue.SelectMany(each => each.Error.Hours), calendar, calendar.ShareOf) is { } found
+                var others = cause == null ? [] : leftOut[cause].SelectMany(hours => hours).ToArray();
+                return Weigh(issue.Key, cause, issue.SelectMany(each => each.Error.Hours).Concat(others), calendar, calendar.ShareOf) is { } found
                     ? found with
                     {
                         Issue = found.Issue with
                         {
                             Origin = cause == IssueCause.BareMixLink ? OriginOf(logged!.Refused.FirstOrDefault(refused => refused.Cause == cause)) : null,
+                            HasMoreErrors = others.Any(hour => calendar.WindowOf(hour.Hour) != null),
                             Errors = issue.GroupBy(each => each.Words).Select(alike => alike.Select(each => each.Error).OrderBy(error => error.Hours.Min(hour => hour.Hour)).ToArray())
                                 .Where(alike => alike.Any(error => error.Hours.Any(hour => calendar.WindowOf(hour.Hour) != null)))
                                 .OrderByDescending(alike => alike.Sum(error => error.Hours.Sum(hour => hour.Count)))
@@ -87,7 +80,7 @@ public static partial class IssueRules
         var crashes = runs.Where(each => each.Run.Broke).GroupBy(each => each.Run.Name)
             .SelectMany(work => work.OrderByDescending(each => each.Run.EndedAt).Where((each, at) => each.Run.Kind == RunKind.OnItsOwn || at >= each.BrokeInARow)).Select(each => each.Run).OrderByDescending(run => run.EndedAt).ToArray();
         return Weigh(KeyOf(IssueCause.CrashedWork), IssueCause.CrashedWork, crashes.Select(run => new HourCountRecord(Calendar.HourOf(run.EndedAt!.Value), 1)), calendar, hour => hour.Count) is { } found
-            ? found with { Issue = found.Issue with { Crashes = crashes.Where(run => calendar.WindowOf(Calendar.HourOf(run.EndedAt!.Value)) != null).ToArray() } }
+            ? found with { Issue = found.Issue with { Crashes = crashes.Where(run => calendar.WindowOf(Calendar.HourOf(run.EndedAt!.Value)) != null).ToArray(), HasMoreErrors = runs.Count(each => each.Run.Broke) >= GetCrashesQuery.Most } }
             : null;
     }
 
@@ -131,12 +124,6 @@ public static partial class IssueRules
         _ => false
     };
 
-    private static IssueCause? CauseOf(LoggedErrorRecord error)
-    {
-        var all = $"{error.Kind} {error.Place} {error.Text}";
-        return Causes.Where(each => each.Fits.Any(words => all.Contains(words, StringComparison.OrdinalIgnoreCase))).Select(each => (IssueCause?)each.Cause).FirstOrDefault();
-    }
-
     private static IssueOrigin? OriginOf(RefusedRequestsRecord? refused)
     {
         if (refused == null || refused.Countries.Count == 0) return null;
@@ -148,6 +135,8 @@ public static partial class IssueRules
     private static string KeyOf(IssueCause cause) => $"{TransientIssue.KeyStart}{cause}";
 
     private static string Shortened(string words) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(words)))[..LettersOfAKey];
+
+    private static bool IsOfOneNobodyKnows(string key) => key.Length == TransientIssue.KeyStart.Length + LettersOfAKey && key[TransientIssue.KeyStart.Length..].All(char.IsAsciiHexDigitUpper);
 
     private static string WithoutNumbers(string text) => ANumber().Replace(AnIdentifier().Replace(text.ReplaceLineEndings("\n").Split('\n')[0], AnyId), AnyNumber);
 

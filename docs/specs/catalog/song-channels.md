@@ -81,12 +81,12 @@ Channel, `GET api/v2/channels` answers an empty list, and the API refuses every 
 - **WHEN** a tool calls `GET api/v2/channels?mix=Phoenix`
 - **THEN** the KPop row's `songCount` is 1 and its `chartCount` is 2
 
-### Requirement: CHANNEL-004 A new Phoenix 2 song gets its channel from the Bulk Add Charts batch
-PIU Scores MUST give a song a channel only through the Bulk Add Charts batch on `/Admin/BulkAddCharts`, which MUST
-read each song's `channel` field as the table says and, on Confirm, set the song's Phoenix 2 channel right after the
-song is created (see BULKADD-011). A song's `channel` MUST NOT block a batch: a missing or unrecognised value MUST be a
-warning on that song, which then imports with no channel. Setting a channel a song already has on the mix MUST
-replace it rather than add a second.
+### Requirement: CHANNEL-004 A new Phoenix 2 song gets its channel as it's added
+PIU Scores MUST give a song a channel only as the song is added to Phoenix 2: with an update (see PATCH-003, PATCH-009),
+or through the Bulk Add Charts batch on `/Admin/BulkAddCharts`, which MUST read each song's `channel` field as the table
+says and set the song's Phoenix 2 channel with it (see BULKADD-011). A song's `channel` MUST NOT block a batch: a
+missing or unrecognised value MUST be a warning on that song, which then imports with no channel. A channel a song
+already has on Phoenix 2 MUST stay.
 
 | `channel` in the batch | The song |
 |---|---|
@@ -102,7 +102,7 @@ replace it rather than add a second.
 - **AND** the batch can still be confirmed
 
 ### Requirement: CHANNEL-005 When a new channel shows
-A channel the Bulk Add Charts batch sets MUST show on every surface of that mix from the next time the mix's catalog
+A channel set as a song is added MUST show on every surface of that mix from the next time the mix's catalog
 is read. A channel kept for a song any other way MUST show once the catalog is next read anew (see CATALOG-012): up to
 a day later, or at once when the maintainer uses Clear Cache (see CATALOG-013).
 

@@ -1,0 +1,7 @@
+@namespace ScoreTracker.Web.Components
+
+<MenuItem Icon="IconName.Admin" Href="/Admin" Note="@Admin.InOneLine" data-panel="admin-line">Admin</MenuItem>
+
+@code {
+    [Parameter] [EditorRequired] public AdminAtAGlance Admin { get; set; } = null!;
+}

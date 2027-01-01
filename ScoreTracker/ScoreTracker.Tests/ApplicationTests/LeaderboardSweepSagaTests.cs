@@ -593,11 +593,14 @@ public sealed class LeaderboardSweepSagaTests
 
     [Fact]
     [Trait("Verifies", "SWEEP-002")]
-    public async Task SweepSkipsEntirelyWhenARunIsAlreadyInFlight()
+    public async Task ATriggerWhileARunIsInFlightReadsNothingAndEndsAsACrashThatSaysSo()
     {
         var f = Arrange(unsealedInFlight: true);
 
-        await f.Saga.Consume(Context());
+        var crash = await Assert.ThrowsAsync<InvalidOperationException>(() => f.Saga.Consume(Context()));
+
+        Assert.Equal("Nothing was read: a read of Phoenix 2's boards is going on, or ended less than 15 minutes ago.", crash.Message);
+        f.Snapshots.Verify(s => s.MarkFailed(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 
         f.Snapshots.Verify(s => s.CreateRun(It.IsAny<MixEnum>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);

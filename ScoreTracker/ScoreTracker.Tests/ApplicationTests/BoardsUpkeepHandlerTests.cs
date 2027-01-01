@@ -61,4 +61,16 @@ public sealed class BoardsUpkeepHandlerTests
         Assert.Equal(new BoardsReadRecord(Sunday, Sunday.AddMinutes(43), false), finished.LastRead);
         Assert.Null((await HandleAsync()).LastRead);
     }
+
+    [Theory]
+    [Trait("Verifies", "ADMIN-023")]
+    [InlineData(15, false)]
+    [InlineData(16, true)]
+    public async Task AReadThatHasntGotOnForFifteenMinutesCountsAsFailed(int minutesAgo, bool failed)
+    {
+        var now = Sunday.AddDays(2);
+        var cutOff = new SnapshotRun(3, now.AddHours(-1), null, false, "ChartBoards", 400, 900, 0, null, now.AddMinutes(-minutesAgo));
+
+        Assert.Equal(new BoardsReadRecord(now.AddHours(-1), null, failed), (await HandleAsync((MixEnum.Phoenix2, cutOff))).LastRead);
+    }
 }

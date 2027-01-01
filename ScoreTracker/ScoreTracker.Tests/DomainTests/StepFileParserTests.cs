@@ -73,6 +73,17 @@ public class StepFileParserTests
 
     [Fact]
     [Trait("Verifies", "STEPS-004")]
+    public void AFileWithMoreThanAHundredThousandTagsIsTooMuch()
+    {
+        Assert.Equal(100_000, StepFileParser.Parse(string.Concat(Enumerable.Repeat("#NOTEDATA:;", 100_000))).Charts.Count);
+
+        var tooMuch = Assert.Throws<TooMuchInOneFileException>(() => StepFileParser.Parse(string.Concat(Enumerable.Repeat("#NOTEDATA:;", 100_001))));
+
+        Assert.Equal("it has more than 100,000 tags", tooMuch.Message);
+    }
+
+    [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ChartTagsShadowSongTagsLastWins()
     {
         var document = StepFileParser.Parse(TwoChartFile);

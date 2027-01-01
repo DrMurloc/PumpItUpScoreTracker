@@ -40,7 +40,7 @@
                 </div>
                 @if (runs.PressOf(_job.Id) is { } run)
                 {
-                    <div class="wide"><PressLine Run="run" Now="Now" Reason="@(run.Broke ? _reasons(run) : null)" Usually="@_job.Usually(_past)" OnHide="() => HideAsync(run.Id)" Question="@_job.Question" OnAgain="() => PressAsync(_job.Press.Run, _job.Press.Message)" /></div>
+                    <div class="wide" data-asks><PressLine Run="run" Now="Now" Reason="@(run.Broke ? _reasons(run) : null)" Usually="@_job.Usually(_past)" OnHide="() => HideAsync(run.Id)" Where="AdminParts.WhereItRuns(_job.Id)" OnPress="press => PressAsync(press.Run, press.Message)" /></div>
                 }
             </section>
             <div class="ad-two">
@@ -52,22 +52,26 @@
                             <p class="ad-ends"><span>@FirstBar</span><span>@LastBar</span></p>
                         </Panel>
                     }
-                    @if (_crashes.Count > 0)
+                    @if (_crashes.GroupBy(run => _reasons(run).Words).ToArray() is { Length: > 0 } reasons)
                     {
                         <Panel Title="Why it crashed" Note="By cause, the latest first" Flush="true">
                             <ul class="ad-list">
-                                @foreach (var group in _crashes.GroupBy(run => _reasons(run).Words))
+                                @foreach (var group in reasons.Take(MostReasons))
                                 {
                                     <li class="ad-row ad-why">
                                         <div class="words">
                                             <b>@group.Key</b>
-                                            <p>@Often(group.Count()): @string.Join("; ", group.Take(MostTold).Select(run => $"{Eastern.ShortDay(run.EndedAt!.Value)}, {Eastern.Clock(run.EndedAt.Value)}"))@(group.Count() > MostTold ? $" and {group.Count() - MostTold} more" : "").</p>
+                                            <p>@(_crashes.Count < GetCrashesQuery.Most ? Often(group.Count()) : $"At least {TroubleWords.Times(group.Count(), "time")}"): @string.Join("; ", group.Take(MostTold).Select(run => $"{Eastern.ShortDay(run.EndedAt!.Value)}, {Eastern.Clock(run.EndedAt.Value)}"))@(group.Count() > MostTold ? $" and {group.Count() - MostTold} more" : "").</p>
                                         </div>
                                         @if (group.Select(run => run.WhatStoppedIt).FirstOrDefault(error => error != null) is { } error)
                                         {
                                             <div class="wide"><RawError Error="error" /></div>
                                         }
                                     </li>
+                                }
+                                @if (reasons.Length > MostReasons)
+                                {
+                                    <li class="ad-quiet">And @(reasons.Length - MostReasons) more.</li>
                                 }
                             </ul>
                         </Panel>
@@ -90,6 +94,7 @@
 @code {
     private const int HowFarBack = 30;
     private const int MostTold = 5;
+    private const int MostReasons = 20;
     private static readonly TimeSpan AsLongAsRunsAreKept = TimeSpan.FromDays(90);
 
     private AdminPart _part = null!;

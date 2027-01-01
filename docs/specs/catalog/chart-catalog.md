@@ -230,7 +230,7 @@ whoever asks waits for the new one. A change to the catalog MUST show as the tab
 |---|---|
 | a note count learned (see CATALOG-010) | from the next read of that mix's charts, without a new copy |
 | a song's channel | as CHANNEL-005 says |
-| a Bulk Add Charts batch | as BULKADD-015 says |
+| a Bulk Add Charts batch, or songs an update brings in (see PATCH-009) | as BULKADD-015 says |
 | any other change to the catalog: a level, a chart added to or taken off a mix, a song's details, an update's name or date | when the copy is next made: up to a day later, or at once when the maintainer uses Clear Cache (see CATALOG-013) |
 
 #### Scenario: a level corrected on Rise
@@ -246,8 +246,9 @@ whoever asks waits for the new one. A change to the catalog MUST show as the tab
 ### Requirement: CATALOG-013 Clear Cache makes the catalog's copy again
 Clear the chart cache, on the admin home (see ADMIN-010) and called Clear Cache here, MUST make the copies the table
 marks refreshed again from their next read, at once, and MUST refresh nothing else; saving a chart's video on
-`/Admin/Charts` and a Bulk Add Charts batch make the same refresh (see VIDEO-011, BULKADD-015). It MUST NOT be lost on a
-copy that is just being made: nobody who asks after it MUST get that one. Who may open the admin home is NAV-017's.
+`/Admin/Charts`, a Bulk Add Charts batch and songs an update brings in make the same refresh (see VIDEO-011,
+BULKADD-015, PATCH-009). It MUST NOT be lost on a copy that is just being made: nobody who asks after it MUST get that
+one. Who may open the admin home is NAV-017's.
 
 | Copy | Clear Cache |
 |---|---|

@@ -11,13 +11,23 @@ public sealed class AdminRuns
         _last = last.ToLookup(each => each.Run.Name);
     }
 
-    public IReadOnlyList<LastRunRecord> Broken => AdminParts.All.SelectMany(part => part.RunNames).Select(LastOf).OfType<LastRunRecord>()
-        .Where(each => StillMatters(each.Run, LastOf(AdminParts.LoadsStepCharts)?.Run)).OrderByDescending(each => each.Run.EndedAt).ToArray();
+    public IReadOnlyList<LastRunRecord> Broken => AdminParts.All.SelectMany(part => part.RunNames).Select(LastOf).OfType<LastRunRecord>().Where(each => StillMatters(each.Run))
+        .OrderByDescending(each => each.Run.EndedAt).ToArray();
 
     public DateTimeOffset? LastCrashOfAJob => AdminParts.All.SelectMany(part => part.Jobs).Select(job => LastOf(job.Id)?.LastBrokeAt).Max();
 
-    public static bool StillMatters(RunRecord run, RunRecord? lastLookForARelease) =>
-        run.Broke && (run is not { Name: AdminParts.WorksStepChartsOut, Outcome: RunOutcome.CutShort } || lastLookForARelease is not { Broke: false } || lastLookForARelease.BeganAt < run.EndedAt);
+    public static bool StillMatters(RunRecord run, Func<string, RunRecord?> lastOf)
+    {
+        if (!run.Broke) return false;
+        if (run is { Name: AdminParts.WorksStepChartsOut, Outcome: RunOutcome.CutShort }) return !HasRunWellSince(AdminParts.LoadsStepCharts);
+        return AdminParts.WhereItRuns(run.Name) is not { Mix: null, Button: { Mixes.Count: > 0 } button } || !button.Mixes.Select(button.NameOfItsRun).All(HasRunWellSince);
+
+        bool HasRunWellSince(string name) => lastOf(name) is { Broke: false } last && last.BeganAt >= run.EndedAt;
+    }
+
+    public bool StillMatters(RunRecord run) => StillMatters(run, name => LastOf(name)?.Run);
+
+    public bool HasRunSince(string name) => LastOf(name) is { } last && !StillMatters(last.Run);
 
     public LastRunRecord? LastOf(string name) => _last[name].Where(each => each.Run.EndedAt != null).MaxBy(each => each.Run.EndedAt);
 
@@ -27,7 +37,7 @@ public sealed class AdminRuns
     {
         if (RunningOf(name) is { } running) return running;
         return _last[name].Where(each => each.Run is { Kind: RunKind.Press, EndedAt: not null } && !each.IsHidden).Select(each => each.Run).MaxBy(run => run.EndedAt) is { } press &&
-               (!press.Broke || LastOf(name)?.Run.Id == press.Id)
+               (!press.Broke || LastOf(name)?.Run.Id == press.Id && StillMatters(press))
             ? press
             : null;
     }

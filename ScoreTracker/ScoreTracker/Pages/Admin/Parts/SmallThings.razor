@@ -27,6 +27,10 @@
                     @Folded("rare", Of(IssueState.Rare), "error that came once or twice", "errors that came once or twice")
                 }
             </ul>
+            @if (Issues.HasMore && (Part == null || Part == AdminParts.Site))
+            {
+                <p class="ad-quiet">So many different errors came that only the most frequent ones are listed.</p>
+            }
             @if (Away.Count > 0)
             {
                 <div class="ad-known"><Icon Name="IconName.Visible" /><span>@Away.Count put away. @(Away.Count == 1 ? "It comes back when there’s more of it." : "They come back when there’s more of them.")</span><Button Size="LibrarySize.Small" Kind="Kind.Quiet" OnClick="() => OnShowAgain.InvokeAsync(Away.Select(issue => issue.Key).ToArray())">Show again</Button></div>
@@ -37,6 +41,7 @@
 
 @code {
     private const int NamesShown = 4;
+    private const int MostDrawn = 50;
 
     [Parameter] [EditorRequired] public TransientIssuesRecord Issues { get; set; } = null!;
 
@@ -66,12 +71,18 @@
 
     private IReadOnlyList<TransientIssue> Of(params IssueState[] states) => Mine.Where(issue => states.Contains(issue.State)).ToArray();
 
-    private RenderFragment Lines(IReadOnlyList<TransientIssue> issues) =>
-        @<text>@foreach (var issue in issues) {<IssueLine @key="issue.Key" Issue="issue" Now="Now" Tools="Tools" Reasons="Reasons" IsMarked="@IsMarked(issue)" OnKnown="OnKnown" />}</text>;
+    private RenderFragment Lines(IReadOnlyList<TransientIssue> issues)
+    {
+        var undrawn = issues.Where(issue => issue.Cause is null or IssueCause.RefusedCall).ToLookup(issue => issue.Cause).SelectMany(alike => alike.Skip(MostDrawn)).Where(issue => !IsMarked(issue)).ToHashSet();
+        return @<text>
+            @foreach (var issue in issues.Where(issue => !undrawn.Contains(issue))) {<IssueLine @key="issue.Key" Issue="issue" Now="Now" Tools="Tools" Reasons="Reasons" IsMarked="@IsMarked(issue)" OnKnown="OnKnown" />}
+            @if (undrawn.Count > 0) {<li @key="undrawn.Count" class="ad-quiet">And @undrawn.Count more.</li>}
+        </text>;
+    }
 
     private RenderFragment Folded(string key, IReadOnlyList<TransientIssue> issues, string one, string many) => issues.Count == 0
         ? _ => { }
-        : @<DayLine @key="key" Title="@($"{issues.Count} {(issues.Count == 1 ? one : many)}")" Note="@NamesOf(issues)" Open="@issues.Any(IsMarked)"><Lines>@Lines(issues)</Lines></DayLine>;
+        : @<DayLine @key="key" Title="@($"{(Issues.HasMore ? "At least " : "")}{issues.Count} {(issues.Count == 1 ? one : many)}")" Note="@NamesOf(issues)" Open="@issues.Any(IsMarked)"><Lines>@Lines(issues)</Lines></DayLine>;
 
     private static string NamesOf(IReadOnlyList<TransientIssue> issues) =>
         $"{string.Join(" · ", issues.Take(NamesShown).Select(issue => issue.Title().TrimEnd('.', '!')))}{(issues.Count > NamesShown ? $" · and {issues.Count - NamesShown} more" : "")}";

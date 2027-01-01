@@ -10,7 +10,7 @@ claims:
 
 The official PIU site publishes a PUMBILITY ranking for Phoenix and for Phoenix 2 - one board on Phoenix, and All,
 Singles and Doubles boards on Phoenix 2 - and a board of the top scores on each chart. The weekly import copies them
-into weekly snapshots, Phoenix 2's every Sunday and Phoenix's when the maintainer runs it (see SWEEP-001), and every
+into weekly snapshots, Phoenix 2's every Sunday, while Phoenix's stay as they were last read (see SWEEP-001), and every
 rule here reads the last sealed one (see SWEEP-011); the weekly import's own spec says how a week is copied and
 sealed. Two pages of the Official Leaderboards section read those boards: Rankings lists a PUMBILITY board as the site
 publishes it, beside a CO-OP board PIU Scores computes because the site publishes none, and What It Takes reads the

@@ -21,9 +21,9 @@
     {
         <div class="wide">@Form</div>
     }
-    @foreach (var (mix, run) in Presses)
+    @foreach (var (where, run) in Presses)
     {
-        <div class="wide" @key="mix"><PressLine Title="@(Button.IsNamedAfterItsMix ? Button.NameOn(mix) : null)" Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Usual" OnHide="() => OnHide.InvokeAsync(run.Id)" Question="@Button.Question" OnAgain="() => PressAsync(mix)" /></div>
+        <div class="wide" @key="where.Id" data-asks><PressLine Title="@(where.Mix == null ? null : where.Name)" Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Usual" OnHide="() => OnHide.InvokeAsync(run.Id)" Where="where" OnPress="OnPress" /></div>
     }
 </li>
 
@@ -53,11 +53,11 @@
 
     private IReadOnlyList<Choice<MixEnum>> Mixes => Button.Mixes.Select(mix => new Choice<MixEnum>(mix, mix.GetName())).ToArray();
 
-    private IEnumerable<(MixEnum Mix, RunRecord Run)> Presses =>
-        from mix in Button.IsNamedAfterItsMix ? Button.Mixes : [_mix]
-        let run = Runs.PressOf(Button.NameOfItsRun(mix))
+    private IEnumerable<(RunsIn Where, RunRecord Run)> Presses =>
+        from name in Button.RunNames
+        let run = Runs.PressOf(name)
         where run != null
-        select (mix, run);
+        select (AdminParts.WhereItRuns(name)!, run);
 
     private bool IsRunning => Runs.RunningOf(Button.NameOfItsRun(_mix)) != null;
 

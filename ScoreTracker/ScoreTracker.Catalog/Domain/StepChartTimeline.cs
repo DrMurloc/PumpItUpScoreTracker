@@ -12,30 +12,27 @@ internal static class StepChartTimeline
         if (panels == null) return null;
 
         var offset = ParseDecimal(Tag(document, chart, "OFFSET")) ?? 0m;
-        var bpms = ParseBeatMap(Tag(document, chart, "BPMS"));
-        var stops = ParseBeatMap(Tag(document, chart, "STOPS"));
-        var delays = ParseBeatMap(Tag(document, chart, "DELAYS"));
-        var warps = ParseBeatMap(Tag(document, chart, "WARPS"));
-        var tickCounts = ParseBeatMap(Tag(document, chart, "TICKCOUNTS"));
+        var bpms = BeatMap("BPMS");
+        var stops = BeatMap("STOPS");
+        var delays = BeatMap("DELAYS");
+        var warps = BeatMap("WARPS");
+        var tickCounts = BeatMap("TICKCOUNTS");
 
-        var supported = bpms.Count > 0 && bpms.All(b => b.Value > 0) &&
+        var supported = bpms.Length > 0 && bpms.All(b => b.Value > 0) &&
                         stops.All(s => s.Value >= 0) && delays.All(d => d.Value >= 0) &&
                         warps.All(w => w.Value >= 0);
 
         var (rows, holds) = ReadNotes(notes, panels.Value.Columns, panels.Value.Offset);
-        if (supported)
-        {
-            rows = rows.Where(r => !IsWarped(r.Beat, warps)).ToList();
-            holds = holds.Where(h => !IsWarped(h.StartBeat, warps)).ToList();
-        }
-
-        var tickBeats = supported ? TickBeats(holds, tickCounts) : new List<(decimal, int)>();
-
         if (!supported)
             return new StepChartData(panels.Value.Total, false, rows, holds,
                 Array.Empty<StepTick>());
 
-        var map = new TempoMap(offset, bpms, stops, delays, warps);
+        var skipped = new Warps(warps);
+        rows = rows.Where(r => !skipped.Cover(r.Beat)).ToList();
+        holds = holds.Where(h => !skipped.Cover(h.StartBeat)).ToList();
+        var tickBeats = TickBeats(holds, tickCounts);
+
+        var map = new TempoMap(offset, bpms, stops, delays, skipped);
         foreach (var row in rows) row.Time = map.TimeAt(row.Beat);
         foreach (var hold in holds)
         {
@@ -48,6 +45,8 @@ internal static class StepChartTimeline
             .ToArray();
 
         return new StepChartData(panels.Value.Total, true, rows, holds, ticks);
+
+        KeyValuePair<decimal, decimal>[] BeatMap(string name) => ParseBeatMap(Tag(document, chart, name), name);
     }
 
     private static string? Tag(StepFileDocument document, StepChartBlock chart, string name)
@@ -72,20 +71,22 @@ internal static class StepChartTimeline
         var holds = new List<StepHold>();
         var open = new StepHold?[columns];
 
-        var measures = notes.Split(',');
-        for (var m = 0; m < measures.Length; m++)
+        var m = -1;
+        foreach (var range in notes.AsSpan().Split(','))
         {
-            var lines = measures[m]
-                .Split('\n')
-                .Select(l => l.Trim())
-                .Where(l => l.Length > 0)
-                .ToArray();
-            if (lines.Length == 0) continue;
+            m++;
+            var measure = notes.AsSpan()[range];
+            var lines = 0;
+            foreach (var each in measure.Split('\n'))
+                if (!measure[each].IsWhiteSpace()) lines++;
 
-            for (var r = 0; r < lines.Length; r++)
+            var r = -1;
+            foreach (var each in measure.Split('\n'))
             {
-                var beat = m * 4m + r * 4m / lines.Length;
-                var line = lines[r];
+                var line = measure[each].Trim();
+                if (line.IsEmpty) continue;
+                r++;
+                var beat = m * 4m + r * 4m / lines;
                 var mask = 0;
                 for (var c = 0; c < columns && c < line.Length; c++)
                 {
@@ -114,6 +115,7 @@ internal static class StepChartTimeline
                 }
 
                 if (mask != 0) rows.Add(new StepRow(beat, mask));
+                OneStepFile.Allow(Math.Max(rows.Count, holds.Count), "steps");
             }
         }
 
@@ -128,17 +130,19 @@ internal static class StepChartTimeline
         IReadOnlyList<KeyValuePair<decimal, decimal>> tickCounts)
     {
         var ticks = new List<(decimal, int)>();
+        var changes = tickCounts.Select(change => change.Key).ToArray();
         foreach (var hold in holds)
         {
             var beat = hold.StartBeat;
             while (beat <= hold.EndBeat)
             {
-                var count = CountAt(tickCounts, beat);
+                var count = CountOf(changes, beat) is > 0 and var at ? (int)tickCounts[at - 1].Value : 0;
                 if (count <= 0) break;
                 var step = 1m / count;
                 var gridded = Math.Ceiling(beat / step) * step;
                 if (gridded > hold.EndBeat) break;
                 ticks.Add((gridded, hold.Panel));
+                OneStepFile.Allow(ticks.Count, "hold ticks");
                 beat = gridded + step;
             }
         }
@@ -146,36 +150,41 @@ internal static class StepChartTimeline
         return ticks;
     }
 
-    private static int CountAt(IReadOnlyList<KeyValuePair<decimal, decimal>> tickCounts, decimal beat)
+    private static int CountOf(decimal[] inOrder, decimal beat, bool withTheBeat = true)
     {
-        var count = 0m;
-        foreach (var entry in tickCounts)
+        var (from, to) = (0, inOrder.Length);
+        while (from < to)
         {
-            if (entry.Key > beat) break;
-            count = entry.Value;
+            var middle = (from + to) / 2;
+            if (inOrder[middle] < beat || withTheBeat && inOrder[middle] == beat) from = middle + 1;
+            else to = middle;
         }
 
-        return (int)count;
+        return from;
     }
 
-    private static bool IsWarped(decimal beat, IReadOnlyList<KeyValuePair<decimal, decimal>> warps)
+    private static decimal[] SumsOf(IEnumerable<decimal> values, decimal start = 0)
     {
-        return warps.Any(w => beat >= w.Key && beat < w.Key + w.Value);
+        var sums = new List<decimal> { start };
+        foreach (var value in values) sums.Add(sums[^1] + value);
+        return sums.ToArray();
     }
 
-    private static IReadOnlyList<KeyValuePair<decimal, decimal>> ParseBeatMap(string? value)
+    private static KeyValuePair<decimal, decimal>[] ParseBeatMap(string? value, string name)
     {
-        if (string.IsNullOrWhiteSpace(value)) return Array.Empty<KeyValuePair<decimal, decimal>>();
+        if (string.IsNullOrWhiteSpace(value)) return [];
         var pairs = new List<KeyValuePair<decimal, decimal>>();
-        foreach (var part in value.Split(','))
+        foreach (var range in value.AsSpan().Split(','))
         {
+            var part = value.AsSpan()[range];
             var eq = part.IndexOf('=');
             if (eq < 0) continue;
-            if (decimal.TryParse(part[..eq].Trim(), NumberStyles.Number, CultureInfo.InvariantCulture,
-                    out var beat) &&
-                decimal.TryParse(part[(eq + 1)..].Trim(), NumberStyles.Number | NumberStyles.AllowLeadingSign,
-                    CultureInfo.InvariantCulture, out var number))
-                pairs.Add(new KeyValuePair<decimal, decimal>(beat, number));
+            if (!decimal.TryParse(part[..eq].Trim(), NumberStyles.Number, CultureInfo.InvariantCulture,
+                    out var beat) ||
+                !decimal.TryParse(part[(eq + 1)..].Trim(), NumberStyles.Number | NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture, out var number)) continue;
+            pairs.Add(new KeyValuePair<decimal, decimal>(beat, number));
+            OneStepFile.Allow(pairs.Count, $"entries in its {name}");
         }
 
         return pairs.OrderBy(p => p.Key).ToArray();
@@ -189,67 +198,72 @@ internal static class StepChartTimeline
             : null;
     }
 
+    private sealed class Warps
+    {
+        private readonly decimal[] _starts;
+        private readonly decimal[] _ends;
+        private readonly decimal[] _startsOfThoseBegun;
+        private readonly decimal[] _startsOfThoseOver;
+        private readonly decimal[] _lengthsOfThoseOver;
+
+        public Warps(IReadOnlyList<KeyValuePair<decimal, decimal>> warps)
+        {
+            _starts = warps.Select(w => w.Key).ToArray();
+            _startsOfThoseBegun = SumsOf(_starts);
+            var byEnd = warps.OrderBy(w => w.Key + w.Value).ToArray();
+            _ends = byEnd.Select(w => w.Key + w.Value).ToArray();
+            _startsOfThoseOver = SumsOf(byEnd.Select(w => w.Key));
+            _lengthsOfThoseOver = SumsOf(byEnd.Select(w => w.Value));
+        }
+
+        public bool Cover(decimal beat) => CountOf(_starts, beat) > CountOf(_ends, beat);
+
+        public decimal Before(decimal beat)
+        {
+            var (begun, over) = (CountOf(_starts, beat), CountOf(_ends, beat));
+            return _lengthsOfThoseOver[over] + (begun - over) * beat - (_startsOfThoseBegun[begun] - _startsOfThoseOver[over]);
+        }
+    }
+
     private sealed class TempoMap
     {
-        private readonly IReadOnlyList<KeyValuePair<decimal, decimal>> _bpms;
-        private readonly IReadOnlyList<KeyValuePair<decimal, decimal>> _delays;
-        private readonly decimal _offset;
-        private readonly IReadOnlyList<KeyValuePair<decimal, decimal>> _stops;
-        private readonly IReadOnlyList<KeyValuePair<decimal, decimal>> _warps;
+        private readonly KeyValuePair<decimal, decimal>[] _bpms;
+        private readonly decimal[] _changes;
+        private readonly Pauses _delays;
+        private readonly Pauses _stops;
+        private readonly decimal[] _times;
+        private readonly Warps _warps;
 
-        public TempoMap(decimal offset,
-            IReadOnlyList<KeyValuePair<decimal, decimal>> bpms,
-            IReadOnlyList<KeyValuePair<decimal, decimal>> stops,
-            IReadOnlyList<KeyValuePair<decimal, decimal>> delays,
-            IReadOnlyList<KeyValuePair<decimal, decimal>> warps)
+        public TempoMap(decimal offset, KeyValuePair<decimal, decimal>[] bpms,
+            IReadOnlyList<KeyValuePair<decimal, decimal>> stops, IReadOnlyList<KeyValuePair<decimal, decimal>> delays, Warps warps)
         {
-            _offset = offset;
-            _bpms = bpms;
-            _stops = stops;
-            _delays = delays;
-            _warps = warps;
+            (_bpms, _warps) = (bpms, warps);
+            _changes = bpms.Select(b => b.Key).ToArray();
+            _times = SumsOf(bpms.SkipLast(1).Select((_, i) => TimeWithin(i, _changes[i + 1])), -offset);
+            _stops = new Pauses(stops.Where(stop => !warps.Cover(stop.Key)).ToArray());
+            _delays = new Pauses(delays.Where(delay => !warps.Cover(delay.Key)).ToArray());
         }
 
         public decimal TimeAt(decimal beat)
         {
-            var time = -_offset;
-
-            for (var i = 0; i < _bpms.Count; i++)
-            {
-                var from = _bpms[i].Key;
-                if (from >= beat) break;
-                var to = i + 1 < _bpms.Count ? Math.Min(_bpms[i + 1].Key, beat) : beat;
-                var span = to - from;
-                span -= WarpedWithin(from, to);
-                if (span > 0) time += span * 60m / _bpms[i].Value;
-            }
-
-            foreach (var stop in _stops)
-                if (stop.Key < beat && !IsInsideWarp(stop.Key))
-                    time += stop.Value;
-            foreach (var delay in _delays)
-                if (delay.Key <= beat && !IsInsideWarp(delay.Key))
-                    time += delay.Value;
-
-            return Math.Round(time, 6);
+            var last = CountOf(_changes, beat, false) - 1;
+            var time = last < 0 ? _times[0] : _times[last] + TimeWithin(last, beat);
+            return Math.Round(time + _stops.Before(beat, false) + _delays.Before(beat, true), 6);
         }
 
-        private decimal WarpedWithin(decimal from, decimal to)
+        private decimal TimeWithin(int tempo, decimal to)
         {
-            var warped = 0m;
-            foreach (var warp in _warps)
-            {
-                var start = Math.Max(warp.Key, from);
-                var end = Math.Min(warp.Key + warp.Value, to);
-                if (end > start) warped += end - start;
-            }
-
-            return warped;
+            var from = _changes[tempo];
+            var span = to - from - (_warps.Before(to) - _warps.Before(from));
+            return span > 0 ? span * 60m / _bpms[tempo].Value : 0;
         }
 
-        private bool IsInsideWarp(decimal beat)
+        private sealed class Pauses(KeyValuePair<decimal, decimal>[] pauses)
         {
-            return _warps.Any(w => beat >= w.Key && beat < w.Key + w.Value);
+            private readonly decimal[] _beats = pauses.Select(p => p.Key).ToArray();
+            private readonly decimal[] _sums = SumsOf(pauses.Select(p => p.Value));
+
+            public decimal Before(decimal beat, bool withTheBeat) => _sums[CountOf(_beats, beat, withTheBeat)];
         }
     }
 }

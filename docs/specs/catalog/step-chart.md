@@ -78,7 +78,8 @@ step chart as it was.
 | `ssc_file` | where the chart's simfile sits (see STEPS-004) |
 | `STEPSTYPE` | ten columns, or five when it names a single and every arrow and hold sits in the first five panels; also which simfile chart is read and the sections' pace folder |
 | `METER`, written as text or a number | the listed level the sections are measured against (see STEPS-012); also which simfile chart is read and the pace folder |
-| a page that is not JSON, has no metadata object, or has no taps and no holds | nothing banked for that chart |
+| a page that is not JSON, has no metadata object, or has no taps and no holds | nothing banked for that chart; a page that is JSON and can't be read stops the whole import (see PIUC-017) |
+| a page over 8 MB, or with more than 100,000 steps, 100,000 hold ticks or 1,000 sections, or with a number no such count can be | the chart counts as having no page; the log names the page and the reason |
 
 #### Scenario: a jump
 - **GIVEN** a chart page lists a left-foot tap on panel 0 and a right-foot tap on panel 4, both at 12.5 seconds
@@ -94,7 +95,15 @@ the page's rows in number and each within 0.02 seconds, the step chart MUST be m
 when the simfile's `TICKCOUNTS` grid then yields exactly the page's number of hold ticks, those tick times MUST replace
 the evenly spread ones. A missing path, file or chart, or a mismatch, MUST leave the step chart in seconds only, with
 the spread ticks. A timing the simfile reader does not follow - no `BPMS`, a BPM at or below zero, or a negative stop,
-delay or warp - counts as a mismatch.
+delay or warp - counts as a mismatch. A simfile over 8 MB or with more than 100,000 tags, and a chart in one with more
+than 100,000 steps, hold ticks or entries in one of its timing tags, or with a number too large to reckon with, MUST
+count as missing, and the log MUST name the file and the reason.
+
+#### Scenario: a simfile over the limit
+- **GIVEN** a simfile of 9 MB, and a chart page that names it
+- **WHEN** the snapshot is banked
+- **THEN** that chart's step chart has every arrow, in seconds only
+- **AND** the log names the simfile and says how large it is
 
 #### Scenario: a simfile that drifted
 - **GIVEN** a chart page names its simfile, and that simfile's rows sit 0.05 seconds later than the page's from the chorus on

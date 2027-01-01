@@ -1,0 +1,58 @@
+@implements IDisposable
+@using ScoreTracker.Web.Components
+@inject AdminNews News
+@inject IUiNotificationHub Hub
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavManager
+@inject IServiceProvider Services
+@inject ILoggerFactory Logs
+
+@code {
+    private readonly Dictionary<string, string> _shown = [];
+    private IReadOnlyList<IDisposable> _news = [];
+    private bool _isDrawing;
+    private bool _hasMore;
+
+    protected override void OnInitialized() => _news = [Hub.Subscribe<RunRecord>(UiTopics.Runs, _ => InvokeAsync(DrawAsync)), Hub.Subscribe<AdminNewsChanged>(UiTopics.AdminNews, _ => InvokeAsync(DrawAsync))];
+
+    public void Dispose()
+    {
+        foreach (var each in _news) each.Dispose();
+    }
+
+    private async Task DrawAsync()
+    {
+        _hasMore = true;
+        if (_isDrawing) return;
+        _isDrawing = true;
+        try
+        {
+            while (_hasMore)
+            {
+                _hasMore = false;
+                var (admin, path) = (News.AtAGlance(), new Uri(NavManager.Uri).AbsolutePath);
+                await PutAsync<PanelTrouble>("[data-panel=trouble]", new() { [nameof(PanelTrouble.Admin)] = admin });
+                await PutAsync<PanelAdminLine>("[data-panel=admin-line]", new() { [nameof(PanelAdminLine.Admin)] = admin });
+                await PutAsync<PanelAdmin>("[data-panel=panel] [data-panel=admin]", new() { [nameof(PanelAdmin.Admin)] = admin, [nameof(PanelAdmin.Path)] = path });
+                await PutAsync<PanelAdmin>("[data-panel=sheet] [data-panel=admin]", new() { [nameof(PanelAdmin.Admin)] = admin, [nameof(PanelAdmin.Path)] = path, [nameof(PanelAdmin.HasIcons)] = true });
+            }
+        }
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
+        {
+        }
+        finally
+        {
+            _isDrawing = false;
+        }
+    }
+
+    private async Task PutAsync<TPiece>(string place, Dictionary<string, object?> values) where TPiece : IComponent
+    {
+        await using var renderer = new HtmlRenderer(Services, Logs);
+        var drawn = await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<TPiece>(ParameterView.FromDictionary(values))).ToHtmlString());
+        if (_shown.GetValueOrDefault(place) == drawn) return;
+        await using var old = await JSRuntime.InvokeAsync<IJSObjectReference>("document.querySelector", place);
+        await old.SetValueAsync("outerHTML", drawn);
+        _shown[place] = drawn;
+    }
+}

@@ -292,11 +292,12 @@ players are folded in MUST work out none.
 - **AND** the movers are counted on the PUMBILITY board with PIU Scores players folded in
 
 ### Requirement: OFFICIAL-018 The maintainer can work every week out again
-`Rebuild weekly highlights` on `/Admin/OfficialLeaderboards` (see NAV-017) MUST, for the page's mix, clear every
-highlight, the supplemented ones included, and every standing record, and work out every finished import's official
-highlights again under OFFICIAL-005 to OFFICIAL-014, in the order they finished, the first silent like a baseline and each judged against the imports before it, then say
-"Highlight rebuild queued"; it MUST post no digest. The button MUST stay off once pressed until the page's mix
-changes.
+`Rebuild weekly highlights` on `/Admin/OfficialLeaderboards` (see NAV-017), for the page's mix, and Work the weekly
+highlights out again on the admin home (see ADMIN-010), for the mix picked beside it, MUST clear every highlight, the
+supplemented ones included, and every standing record, and work out every finished import's official highlights again
+under OFFICIAL-005 to OFFICIAL-014, in the order they finished, the first silent like a baseline and each judged against
+the imports before it, and the page MUST then say "Highlight rebuild queued"; it MUST post no digest. The page's button
+MUST stay off once pressed until the page's mix changes.
 
 #### Scenario: a rebuild
 - **GIVEN** Phoenix 2 has eleven finished imports

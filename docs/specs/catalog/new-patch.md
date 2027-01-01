@@ -15,9 +15,12 @@ maintainer. This spec holds where each thing comes from, what has to agree and w
 
 ### Requirement: PATCH-001 Looking for the next update
 "New patch", first on `/Admin/Charts`, MUST say which update came in last, with its day and how many songs and charts it
-had, and offer "Look for the next one", which reads PIUGAME's notices of Phoenix 2 updates. With a newer update there, it
-MUST say that it is out, with its day, and offer "Bring in" and its version (see PATCH-009); with none, it MUST say "Nothing newer than" and the last one's version. The site MUST
-NOT look by itself. Where the site has no key for YouTube (`YouTube:ApiKey`), the button MUST be off and say so.
+had, and offer "Look for the next one", which reads PIUGAME's notices of Phoenix 2 updates. When a newer one is out, the
+earliest when there are several, it MUST say so, with its day, and offer "Bring in" and its version (see PATCH-009),
+until the site restarts. An update whose notice has neither a song nor anything that can't be read MUST be passed over
+and named. With none left, it MUST say "Nothing newer than" and the last one's version. The site MUST NOT look by
+itself. Where the site has no key for YouTube (`YouTube:ApiKey`), and while a weekly import runs, the button MUST be off
+and say why.
 
 #### Scenario: nothing new
 - **GIVEN** 1.04.0 is Phoenix 2's newest version in the catalog, and PIUGAME's newest update notice is the one for 1.04.0
@@ -34,9 +37,9 @@ language (see PATCH-005). A step that fails MUST stop there with its reason, and
 | Read PIUGAME's notice | the version, how many songs, and how many charts it lists |
 | Find the videos on YouTube | how many videos, and how many charts have exactly one |
 | Take names and jackets from PIUGAME | how many jackets and how many Korean names |
-| Look for them in the catalog | how many are new, and how many came from RISE and join their charts |
+| Look for them in the catalog | how many are new, how many came from RISE and join their charts, how many are in already or lack charts, and how many may be in already |
 | Settle what doesn't agree | how many things were settled, and how many are left for the maintainer |
-| Add them | how many songs and charts are in, and how many songs wait |
+| Add them | how many songs and charts are in, how many half-doubles RISE MIX got, and how many songs wait |
 
 #### Scenario: version 1.04.0
 - **GIVEN** the notice for 1.04.0 names ten songs with 90 charts, and nothing of it is in the catalog but two songs from RISE
@@ -51,12 +54,12 @@ A song of an update MUST be put together as the table says. What a source doesn'
 |---|---|
 | the version and its day | the notice's title and its day in Korea |
 | which songs, and their channel | the notice, the songs it lists under STEAM LINK in R!SE Vol.1; a category that names no channel PIU Scores has (see CHANNEL-001) is left open |
-| the artist | the videos' own words, such as "Kep1er (케플러)"; the notice where they give none |
+| the artist | the videos' own words, such as "Kep1er (케플러)", as most of them spell it; the notice where they give none |
 | the BPM | the notice; the videos where it gives none |
 | the charts | the notice's list; for a song it names without one, every chart its videos show |
 | the song's name, as the site keeps it | PIUGAME's boards in English |
 | the Korean name | PIUGAME's boards in Korean, as they are written there |
-| the jacket | PIUGAME's boards |
+| the jacket | PIUGAME's boards, copied to the site's own pictures; where that fails, PIUGAME's own is shown and the page says so |
 | the type of the song | its name on the boards: a short cut, a full song, a remix, or arcade |
 | the length | the song's background video, or the shortest of its charts' videos where it has none |
 | each chart's video and step artist | the chart's own video on the official YouTube channel (see PATCH-004) |
@@ -68,9 +71,9 @@ A song of an update MUST be put together as the table says. What a source doesn'
 
 ### Requirement: PATCH-004 A chart's video is the one whose title names it
 A video MUST belong to a chart when its title holds the song's name, letter case, spaces, punctuation and Korean letters
-aside, and the chart's kind and level. Only videos of the official channel that went up since the last update came in
-MUST be looked at, and a background video, a teaser or a video of RISE MUST NOT count as a chart's. Where the title and
-the video's own words disagree on a level, the title MUST win.
+aside, and the chart's kind and level. Only videos that went up on the official channel since the day of the update
+before, in Korea, MUST be looked at, and a background video, a teaser or a video of RISE MUST NOT count as a chart's.
+Where the title and the video's own words disagree on a level, the title MUST win.
 
 #### Scenario: a title in Korean first
 - **GIVEN** a video is called "더 라스트 스탠드 (The Last Stand) S18"
@@ -79,8 +82,9 @@ the video's own words disagree on a level, the title MUST win.
 
 ### Requirement: PATCH-005 Korean names are read without getting in the import's way
 Reading the Korean names switches the language of the account the weekly import signs in with (see SWEEP-009). The site
-MUST NOT do so while a weekly import runs, MUST put the language back to English whatever happens in between, and MUST NOT
-let a weekly import start before it is back.
+MUST NOT do so while a weekly import runs, MUST put the language back to English whatever happens in between, and MUST
+NOT let a weekly import start before it is back. Bring in MUST be off while a weekly import runs. This holds within one
+running site; after a restart in between, the import's next sign-in sets the language (see SWEEP-009).
 
 #### Scenario: PIUGAME stops halfway
 - **GIVEN** the site has read four of ten Korean names, and the fifth fails
@@ -89,16 +93,21 @@ let a weekly import start before it is back.
 - **AND** the step says why it failed
 
 ### Requirement: PATCH-006 What the catalog already has
-Each song MUST be looked for in the catalog by its name and by its Korean name, letter case and punctuation aside, and
-MUST be put in one row of the table.
+Each song MUST be looked for in the catalog by its name, letter case and punctuation aside, and MUST be put in one row
+of the table. A ghost chart (see GHOST-001) MUST NOT count as being on Phoenix 2.
 
 | The catalog has | The song |
 |---|---|
 | nothing like it | is new |
 | nothing of that name, but a song by the same artist whose name holds this one's, is held by it or differs in at most two letters | doesn't agree (see PATCH-007) |
-| the song on Rise, and not on Phoenix 2 | joins: each single is paired with the Rise single it was made from, in order of level, at most one level apart; every other chart is new |
+| several songs of that name, and not exactly one of them on Phoenix 2 | doesn't agree |
+| a song of that name by the same artist on Rise, and on no older mix | joins: each single is paired with the Rise single it was made from, in order of level, at most one level apart; every other chart is new |
+| a song of that name on Rise by another artist | doesn't agree |
+| a song of that name on an older mix, and not on Phoenix 2 | doesn't agree |
+| another song with its Korean name | doesn't agree; a Korean name alone never joins |
 | the song with all of the update's charts on Phoenix 2 | is in already, and is left out |
-| the song on Phoenix 2 with other charts, or on another mix only | doesn't agree (see PATCH-007) |
+| the song on Phoenix 2 from this update, with some of its charts missing | gets the charts it lacks |
+| the song on Phoenix 2 with other charts | is left out, and the page says which charts differ |
 
 #### Scenario: a song from RISE
 - **GIVEN** Bamboo is on Rise with singles 7, 13 and 17, and the update has it with S7, S13, S17 and D18
@@ -107,16 +116,20 @@ MUST be put in one row of the table.
 
 ### Requirement: PATCH-007 What has to agree before a song is ready
 A song MUST be ready when every row of the table holds, and MUST otherwise be listed under "What doesn't agree" with the
-row that doesn't, in words, and what each source says.
+row that doesn't, in words, and what each source says. What belongs to no song MUST be listed there too and hold no song
+back: a line of the notice that can't be read, a count of songs that doesn't match, and videos of a song neither the
+notice nor Phoenix 2 has.
 
 | Has to hold |
 |---|
-| every chart has exactly one video |
-| its charts of level 20 and over are the ones PIUGAME's boards have for the song |
-| the BPM of the notice, where it gives one, is the BPM of its videos |
-| it has a jacket, a length and a step artist for each chart |
+| every chart has exactly one video, and every video of the song names a chart it has |
+| PIUGAME's boards have exactly one song of its name, with the same charts of level 20 and over |
+| the notice, where it gives one, and all of its videos say the same BPM |
+| it has an artist, a BPM, a length, a jacket, at least one chart, and a step artist for each chart with a video |
+| every chart the notice lists for it can be read |
 | its Korean name is there, and no other song in the catalog or in the update has it |
-| the catalog has nothing like it, or it joins a song of Rise without a pair left open |
+| the catalog has nothing like it, or it joins a song of Rise with no pair left open and no Rise single left over |
+| nothing about it has changed since the maintainer last saw it |
 
 #### Scenario: two sources, two speeds
 - **GIVEN** the notice says 129 BPM for BUBBLE GUM, and all eight of its videos say 119
@@ -153,8 +166,9 @@ afresh as BULKADD-015 says, and nothing MUST be announced.
 A song with something nobody settled MUST NOT go in, and MUST wait on `/Admin/Charts` with its jacket, its charts and
 what is missing or doesn't agree, in words, and with a field or a choice for exactly that. "Add the song" MUST then add
 it as PATCH-009 says. A chart without a video MUST be allowed to go in without one, and the page MUST say so before. A
-waiting song MUST count under what waits for the maintainer (see ADMIN-005) and MUST outlast a restart, until the catalog
-has it on Phoenix 2, however it got there.
+waiting song MUST count under what waits for the maintainer (see ADMIN-005) and MUST outlast a restart, until the
+catalog has it on Phoenix 2, however it got there. What the maintainer typed for it MUST NOT be kept for another press
+of Bring in, which asks for it again; what was picked from a choice, or chosen as PATCH-011 says, MUST be.
 
 #### Scenario: a chart nobody filmed
 - **GIVEN** Until Defined CO-OP x2 of 1.02.0 has no official video, and everything else about the song agrees
@@ -162,19 +176,25 @@ has it on Phoenix 2, however it got there.
 - **THEN** 20 songs go in, and Until Defined waits with a field for a video's address
 - **AND** pressing Add the song without an address adds it with no video for that chart
 
+#### Scenario: a chart typed wrong
+- **GIVEN** the maintainer typed "S16, D18" for a song the notice names without charts, and it still waits for its videos
+- **WHEN** they press Bring in 1.02.0 again
+- **THEN** the song waits without charts, and its field for them is empty again
+
 ### Requirement: PATCH-011 A language model may choose, and nothing else
 Where the site has a key for it (`ClaudeApi:ApiKey`), what doesn't agree MUST be put to a language model, once for the
-whole update, with what each source says and the answers it may give. It MUST answer with one of those or that the
-maintainer has to decide. An answer that isn't among them, no answer within two minutes and no key MUST all leave the
-song waiting. It MUST NOT be asked for a name, a level, a video or a number that no source gives, and MUST NOT be asked
-at all when everything agrees. What it chose MUST be shown with its reason.
+whole update, however often it is pressed, with what each source says and the answers it may give. It MUST answer with
+one of those or that the maintainer has to decide. An answer that isn't among them, no answer within two minutes, a
+refusal, an answer that was cut off and no key MUST all leave the song waiting. It MUST NOT be asked for a name, a
+level, a video or a number that no source gives, and MUST NOT be asked at all when everything agrees. What it chose MUST
+be shown with its reason.
 
 | Doesn't agree | It may choose |
 |---|---|
-| a BPM, a length, a step artist or an artist's name | one of the values the sources give |
-| a chart with two videos | one of the two |
+| the BPM | one of those the notice and the videos give |
+| a chart with several videos | one of them |
 | a chart with no video | one of the update's videos that belong to no chart |
-| a song the catalog has under a name that is nearly the same | that it's that song, or that it isn't |
+| a song the catalog has under a name that is nearly the same, or under the same name by another artist | that it's that song, or that it isn't |
 
 #### Scenario: a line copied from the song above
 - **GIVEN** the notice says 129 BPM for BUBBLE GUM, like the song above it, and all eight of its videos say 119
@@ -187,9 +207,10 @@ at all when everything agrees. What it chose MUST be shown with its reason.
 - **THEN** BUBBLE GUM waits for the maintainer
 
 ### Requirement: PATCH-012 The half-doubles of RISE MIX come in as ghost charts
-The half-doubles a notice adds to RISE MIX MUST go in with the update as ghost charts of Phoenix 2 (see GHOST-001), on the
-songs and at the levels Rise has them; a song named without a level means every half-double Rise has on it. One that Rise
-doesn't have under that name and level MUST wait, as PATCH-010 says.
+The half-doubles a notice adds to RISE MIX MUST go in with the update as ghost charts of Phoenix 2 (see GHOST-001), on
+the songs and at the levels Rise has them; a song named without a level means every half-double Rise has on it. One that
+Rise doesn't have under that name and level MUST wait, as PATCH-010 says, for its name on Rise or one of the
+half-doubles Rise has on that song, or to be left out.
 
 #### Scenario: two half-doubles
 - **GIVEN** a notice adds Conflict HD18 and HD21 to RISE MIX, and Rise has both

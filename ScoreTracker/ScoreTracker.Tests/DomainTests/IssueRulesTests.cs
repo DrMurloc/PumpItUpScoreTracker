@@ -9,6 +9,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class IssueRulesTests
 {
     private const string AnUnknown = "The jacket of song 4711 is empty";
+    private const string NoWayBack = "Value cannot be null. (Parameter 'localUrl')";
 
     private static readonly DateTimeOffset Now = new(2027, 1, 20, 15, 20, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset ThisHour = new(2027, 1, 20, 15, 0, 0, TimeSpan.Zero);
@@ -43,7 +44,7 @@ public sealed class IssueRulesTests
     [InlineData(IssueCause.SlowDatabase, "Microsoft.Data.SqlClient.SqlException", "A transport-level error has occurred when receiving results from the server.")]
     [InlineData(IssueCause.SilentPiuGame, "System.Net.Sockets.SocketException", "The SSL connection could not be established, see inner exception.")]
     [InlineData(IssueCause.SilentPiuGame, "System.TimeoutException", "The operation was canceled.", "ScoreTracker.OfficialMirror.Infrastructure.Apis.PiuGameApi+<WithRetries>d__21`1.MoveNext")]
-    [InlineData(IssueCause.BareMixLink, "System.ArgumentNullException", "Value cannot be null. (Parameter 'localUrl')")]
+    [InlineData(IssueCause.BareMixLink, "System.ArgumentNullException", NoWayBack)]
     [InlineData(IssueCause.LatePress, "System.InvalidOperationException", "Error: No element is currently associated with component 12")]
     [InlineData(IssueCause.LatePress, "Microsoft.JSInterop.JSException", "Unable to focus an invalid element.")]
     [InlineData(IssueCause.BrokenScript, "Microsoft.JSInterop.JSException", "Cannot set properties of null (setting 'innerHTML')")]
@@ -53,6 +54,10 @@ public sealed class IssueRulesTests
     [InlineData(IssueCause.DiscordRefusal, "Discord.Net.HttpException", "The server responded with error 50013: Missing Permissions")]
     [InlineData(null, "Discord.Net.HttpException", "The server responded with error 10062: Unknown interaction")]
     [InlineData(null, "System.InvalidOperationException", AnUnknown)]
+    [InlineData(null, "System.InvalidOperationException", "The song Execution Timeout Expired has no jacket")]
+    [InlineData(null, "System.FormatException", "The songs PiuGameApi, SqlException and OutOfMemoryException have no jacket")]
+    [InlineData(null, "System.ArgumentException", "The song localUrl has no jacket")]
+    [InlineData(IssueCause.BrokenScript, "Microsoft.JSInterop.JSException", "Execution Timeout Expired")]
     public void AnErrorGoesToTheFirstCauseThatFitsItAndElseStandsByItself(IssueCause? cause, string kind, string text, string place = "ScoreTracker.Example.ExampleSaga+<Handle>d__1.MoveNext")
     {
         var issue = Only(Error(kind, text) with { Place = place });
@@ -113,6 +118,41 @@ public sealed class IssueRulesTests
         var earlier = Enumerable.Range(1, earlierDays).Select(ago => Hour(24 * ago - 8, aDay)).Append(Day(25));
 
         Assert.Equal(state, Gather(Logged([AScript([.. earlier, Hour(0, today)])], asked: hour => hour.Date == ThisHour.Date ? 150 : 100)).Shown.Single().State);
+    }
+
+    private static string Different(int at) => $"The jacket of {(char)('a' + at / 26)}{(char)('a' + at % 26)} is empty";
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    [Trait("Verifies", "ISSUES-003")]
+    public void WhatWasLeftOutOfACauseStillCountsAndItsLineSaysThereIsMore()
+    {
+        var logged = Logged([AScript(Hour(0))]) with { LeftOut = [new LeftOutRecord(IssueCause.BrokenScript, [.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), Hour(0, 20)])] };
+
+        var issues = Gather(logged);
+
+        var issue = Assert.Single(issues.Shown);
+        Assert.Equal((IssueState.MoreThanUsual, 7, true), (issue.State, issue.DaysSeen, issue.HasMoreErrors));
+        Assert.Single(issue.Errors);
+        Assert.False(issues.HasMore);
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-002")]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(1, true)]
+    [InlineData(20, false)]
+    public void WhenErrorsNobodyKnowsWereLeftOutOnePutAwayThatIsNotAmongTheRestStaysPutAway(int leftOutDaysAgo, bool hasMore)
+    {
+        var (here, gone) = (Gather(Logged([Error("System.Exception", Different(1))])).Shown.Single().Key, Gather(Logged([Error("System.Exception", Different(2))])).Shown.Single().Key);
+        var logged = Logged([Error("System.Exception", Different(1))]) with { LeftOut = [new LeftOutRecord(null, [Day(leftOutDaysAgo)])] };
+
+        var issues = Gather(logged, null, null, new PutAwayRecord(here, Now.AddDays(-1), 0), new PutAwayRecord(gone, Now.AddDays(-1), 0), Away(1));
+
+        Assert.Equal(hasMore, issues.HasMore);
+        Assert.Empty(issues.Shown);
+        Assert.Equal(hasMore ? [here, gone] : [here], issues.PutAway.Select(issue => issue.Key));
+        Assert.Equal(hasMore ? ["issue:BrokenScript"] : new[] { gone, "issue:BrokenScript" }.Order(), issues.NoLongerPutAway.Order());
     }
 
     [Fact]
@@ -177,7 +217,7 @@ public sealed class IssueRulesTests
             Error("System.ObjectDisposedException", "Everyday", Days([.. Enumerable.Range(1, 12)])),
             Error("Microsoft.Data.SqlClient.SqlException", "Now and then", Days(4, 6)),
             Error("System.OutOfMemoryException", "Now and then too", Days(3, 6)),
-            Error("System.ArgumentNullException", "localUrl", Day(8), Day(7), Day(6), Day(5), Hour(0, 20)),
+            Error("System.ArgumentNullException", NoWayBack, Day(8), Day(7), Day(6), Day(5), Hour(0, 20)),
             AScript(Hour(3)),
             Error("Discord.WebSocket.GatewayReconnectException", "More often", Days([.. Enumerable.Range(0, 14)]))
         ])).Shown;
@@ -189,7 +229,7 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-001")]
     public void WhatIsTroubleRightNowIsNotAmongThem()
     {
-        var logged = Logged([Error("System.OutOfMemoryException", "A"), Error("Microsoft.Data.SqlClient.SqlException", "B"), Error("System.Exception", "PiuGameApi")]);
+        var logged = Logged([Error("System.OutOfMemoryException", "A"), Error("Microsoft.Data.SqlClient.SqlException", "B"), Error("System.TimeoutException", "C") with { Place = "ScoreTracker.OfficialMirror.Infrastructure.Apis.PiuGameApi+<WithRetries>d__21`1.MoveNext" }]);
 
         Assert.Equal(3, Gather(logged).Shown.Count);
         Assert.DoesNotContain(Gather(logged, trouble: new OutOfMemory(Now, null, 0)).Shown, issue => issue.Cause == IssueCause.OutOfMemory);
@@ -213,6 +253,8 @@ public sealed class IssueRulesTests
         Assert.Equal((IssueCause.CrashedWork, 4, IssueState.NowAndThen), (issue.Cause, issue.DaysSeen, issue.State));
         Assert.Equal(["CommunityFeed", "mended", "mended", "broken again"], issue.Crashes.Select(run => run.Name));
         Assert.Empty(Gather(null, [Crash("broken", 1, 1)]).Shown);
+        Assert.False(issue.HasMoreErrors);
+        Assert.True(Assert.Single(Gather(null, [.. Enumerable.Repeat(Crash("mended", 5), 500)]).Shown).HasMoreErrors);
     }
 
     [Theory]
@@ -247,7 +289,7 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-005")]
     public void TheMixLinksCountryComesFromItsRequestsAndTheyAreNoLineOfTheirOwn()
     {
-        var issue = Assert.Single(Gather(Logged([Error("System.ArgumentNullException", "localUrl")], [new RefusedRequestsRecord(IssueCause.BareMixLink, null, [Hour(1)], new Dictionary<string, int> { ["Iceland"] = 9 }, [])])).Shown);
+        var issue = Assert.Single(Gather(Logged([Error("System.ArgumentNullException", NoWayBack)], [new RefusedRequestsRecord(IssueCause.BareMixLink, null, [Hour(1)], new Dictionary<string, int> { ["Iceland"] = 9 }, [])])).Shown);
 
         Assert.Equal((IssueCause.BareMixLink, "Iceland"), (issue.Cause, issue.Origin?.Country));
     }

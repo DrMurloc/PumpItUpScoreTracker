@@ -23,7 +23,7 @@ new or more than usual, it MUST say how many, leading to them (see ISSUES-003).
 
 | What the site knows | The sentence | Beside it |
 |---|---|---|
-| something is broken now: the first red row of HEALTH-004 that fits | that row's words; for a job or a press "{Its name} crashed", or "{Its name} was cut off by a restart" | why and since when, what to do, and a button to its place |
+| something is broken now: the first red row of HEALTH-004 that fits | that row's words; for a job or a press "{Its name} crashed", or "{Its name} was cut off by a restart" | why and since when, what to do where HEALTH-004 gives it, and a button to its place |
 | the telemetry doesn't answer (see HEALTH-002) | "Azure isn't answering" | what isn't known, and "Ask Azure again" |
 | only a yellow row of HEALTH-004 fits, or the maintainer put one away (see HEALTH-011) | "Nothing is broken" | how many things wait |
 | nothing of that, and something waits (see ADMIN-005) | "Everything is fine" | the day of the last crash, and how many things wait |
@@ -96,7 +96,7 @@ What the table names MUST count as waiting, in the part and at the button given,
 | "{n} charts the import couldn't find" | rows under Missing charts (see SWEEP-020) | Official boards | Tick off charts the import couldn't find |
 | "A week failed at its last step" | a run Finish run is offered for (see SWEEP-015) | Official boards | Finish a week that failed at the end |
 | "{version} is out: {n} songs" | an update that was found and not brought in, until it's in or the site restarts (see PATCH-001) | Charts | New patch |
-| "{n} songs of {version} wait for you" | songs of an update that wait (see PATCH-010) | Charts | New patch |
+| "{n} songs of {version} wait for you" | songs of an update that aren't in, those a press was cut off before among them, but not while that update comes in (see PATCH-010) | Charts | New patch |
 | "{n} names without a chart" | Unmatched PIU Center Keys (see PIUC-019) | Charts | Match PIU Center names to charts |
 | "Count what the new season missed" | from two days before a season ends, said as coming after the next run of `roll-season`; from the day a season opened, until a press of its button that began after that has finished | Ratings | Count what a new season missed |
 | "{n} tools to approve" | tools awaiting review (see REVIEW-001) | Tools | Approve or turn down a tool |
@@ -146,16 +146,20 @@ the site gets from it, and marks every part it would take with it, on through th
 - **AND** Imports, Official boards and what hangs on Imports say what it means for them, and Charts and Players are dimmed
 
 ### Requirement: ADMIN-007 A part's page
-A part's page MUST open with its name, what it holds and "Fine" when nothing in it is broken, or a line for each thing
-that is, and MUST then hold what the table names, in order, leaving out what a part doesn't have. At its side it MUST
-show what it hangs on and what stops with it (see ADMIN-006), and the pages behind it.
+A part's page MUST open with its name and what it holds, and with "Fine" when nothing in it is broken, "Can't tell" when
+that hangs on telemetry that doesn't answer (see HEALTH-002), or a line for each thing that is broken. It MUST then hold
+what the table names, in order, leaving out what a part doesn't have. At its side every part but The site MUST show what
+it hangs on and what stops with it (see ADMIN-006), and the pages behind it.
 
 | Section | Holds |
 |---|---|
+| The wall of jobs and the hours, on The site | see ADMIN-019 and HEALTH-007 |
+| Every tool, on Tools | see HEALTH-009 |
 | New patch, on Charts | the newest update, and looking for the next one (see PATCH-001) |
 | Its step charts, on Charts | the newest update's step charts (see STEPREL-001) |
 | By hand | its buttons (see ADMIN-010), the ones something waits for first |
 | By itself | its jobs (see ADMIN-017), a broken one first |
+| The API, on Tools | see HEALTH-010 |
 | Transient issues | the ones that belong to it (see ISSUES-001) |
 
 #### Scenario: a part with nothing to press
@@ -165,9 +169,11 @@ show what it hangs on and what stops with it (see ADMIN-006), and the pages behi
 - **AND** its two jobs stand under By itself
 
 ### Requirement: ADMIN-008 A button says what it does before it's pressed
-Every button MUST stand with its name, what it does, when it's needed, how long it takes, whether it posts anything and
-where, and whether it can be undone, is safe to press again or costs money. A press on `?do=` and the button's id in a
-part's address MUST bring the page to that button and mark it for a moment.
+Every button under By hand MUST stand with its name, what it does, when it's needed, how long it takes, whether it posts
+anything and where, and whether it can be undone, is safe to press again or costs money; Bring in MUST say the same
+above its button, and the other buttons at the top of Charts what PATCH-001 and STEPREL-001 say. An address with `?do=`
+and a button's id MUST bring the page to that button and mark it for a moment, on Charts once the songs above it have
+come.
 
 #### Scenario: a rare button
 - **GIVEN** the maintainer has never used Work the weekly highlights out again
@@ -179,7 +185,8 @@ A button or a job that can't be undone, that posts anything or that costs money 
 which of these it does, with "Keep" to leave it and a second button that does it. Any other MUST start at once. The jobs
 that ask are in the table.
 
-Bring in is the one button that can't be undone and starts at once (see PATCH-009): its line says so before.
+Bring in, whose line says so before, and Add the song beside a song that waits start at once, though they can't be
+undone (see PATCH-009, PATCH-010).
 
 | Job | Says |
 |---|---|
@@ -197,8 +204,9 @@ Bring in is the one button that can't be undone and starts at once (see PATCH-00
 - **THEN** it says that it posts to Discord and can't be undone, and nothing has started
 
 ### Requirement: ADMIN-010 The buttons
-The parts MUST offer the buttons below. What each changes is stated by the requirement beside it. "Open" leads to the
-page where it is done; every other button does its work from the part's page, and MUST announce nothing.
+Besides the buttons of New patch and Its step charts (see PATCH-001, STEPREL-001), the parts MUST offer the buttons
+below. What each changes is stated by the requirement beside it. "Open" leads to the page where it is done; every other
+button does its work from the part's page, and MUST announce nothing.
 
 | Part | Button | Pressed | Stated by |
 |---|---|---|---|
@@ -231,18 +239,28 @@ page where it is done; every other button does its work from the part's page, an
 - **AND** the next read of a chart list shows the corrected levels
 
 ### Requirement: ADMIN-011 A press says what became of it
-From the press on, a button's or a job's line MUST say how long it has been running, beside how long it usually takes,
-and that the page can be left; when it ends, that it finished or crashed, when and after how long, and for a crash its
-reason and the raw error with a button to press it again. While it runs, its button MUST be off. The line MUST be there
-on every later visit, on the part's page and on `/Admin`, until the maintainer hides a finished one; a crashed one MUST
-stay until the button is pressed again. A press that ends while the maintainer is on another admin page MUST say so
-there.
+From the press on, a button's or a job's line MUST say how long it has been running, beside how long it usually takes
+where that is known, and that the page can be left; when it ends, that it finished or crashed, when and after how long,
+and for a crash its reason and the raw error, with a button to press it again, or one that leads to the page where it is
+pressed. A press that was for one mix MUST be written down with that mix, and pressed again on it, with a question that
+names it where ADMIN-009 has one. While it runs, a button that does its work from the part's page MUST be off.
+
+The line MUST be there on every later visit, on the part's page and on `/Admin`: a finished one until the maintainer
+hides it, a crashed one until the work has run well since, pressed or by its own schedule. Work them out, cut short by a
+restart, MUST be gone once `load-step-chart-release` has run well since. On Charts, New patch and Its step charts MUST
+say what became of a press with their steps instead (see PATCH-002, STEPREL-003). A press that ends while the maintainer
+is on another admin page MUST say so there.
 
 #### Scenario: leaving while it runs
 - **GIVEN** the maintainer pressed Re-price Rise on `/Admin/Ratings` and went to `/Admin/Events`
 - **WHEN** it finishes
 - **THEN** a message on `/Admin/Events` says that Re-price Rise ratings finished
 - **AND** `/Admin` says so too, until they hide it
+
+#### Scenario: the other mix
+- **GIVEN** Work the weekly highlights out again crashed for Phoenix, and the maintainer comes back later
+- **WHEN** they press "Press it again" on its line, where Phoenix 2 is picked
+- **THEN** it asks "Work Phoenix's weekly highlights out again?", and works out Phoenix's alone
 
 ### Requirement: ADMIN-012 Re-pricing picks its mix
 Re-price ratings MUST offer the mixes with PUMBILITY (see NAV-004), one picked, Phoenix 2 at first, name the picked one
@@ -296,11 +314,14 @@ last thirty days, and the time it took the longest of its latest day.
 - **AND** `/Admin` no longer names it as broken
 
 ### Requirement: ADMIN-018 One job's page
-`/Admin/{Part}/{Job}`, with the job's id, MUST say how its latest run ended, what a crash means for players and what to
-do about it, and offer "Run now". The reason of a crash MUST be "The database took longer than 30 s" for a database timeout,
-"A chart it didn't know" when what it missed is a chart of the catalog, and the error's own first line for anything else. Under that it MUST show its last thirty runs, its crashes by their reason with the
-latest first, each with its days and times and the raw error, when it runs, ran and runs next, how long it takes and
-whom it tells, and lead to the job on the job dashboard.
+`/Admin/{Part}/{Job}`, with the job's id, MUST say how its latest run ended, after a crash what that means for players
+and what to do about it, and offer "Run now". The reason of a crash MUST be "The database took longer than 30 s" for a
+database timeout, "A chart it didn't know" when what it missed is a chart of the catalog, "A restart cut it off" for a
+run that was cut short, and the error's own first line for anything else. Under that it MUST show its last thirty runs;
+its crashes by their reason with the latest first, twenty reasons at most, each with its days and times, five at most
+with how many more there are, and the raw error of its latest; when it runs, ran and runs next, how long it takes and
+whom it tells; and lead to the job on the job dashboard. Of more than 500 crashes the latest 500 MUST count, and a
+number of them MUST then be said as "At least {n}".
 
 #### Scenario: one job, five crashes, two reasons
 - **GIVEN** `process-pass-tier-list` crashed on four days on a chart it didn't know, and on one because the database took too long
@@ -323,10 +344,11 @@ and since when, and the searches of the last 30 days (see SEARCH-028).
 
 ### Requirement: ADMIN-020 A box finds any button or job
 `/Admin` MUST have a box, "Find a button or a job", that finds buttons, jobs, admin pages, tools, features, transient
-issues (see ISSUES-002) and the servers of others by every typed word, in the name, in the name a button had before, in what it does, in when it's
-needed and in its part, whatever the letter case. What has the words in its name MUST come first, then in its old name,
-then anywhere, seven at most with how many more there are, each with its part and leading there. While it's in use, the
-map MUST show how many of the finds each part has and dim the others (see STATLIB-003). Enter MUST open the first.
+issues (see ISSUES-002) and the servers of others by every typed word, in the name, in the name a button had before, in
+what it does, in when it's needed and in its part, whatever the letter case. What has the words in its name MUST come
+first, then in its old name, then anywhere, seven at most with how many more there are, each with its part and leading
+there. While it's in use, the map MUST show how many of the finds each part has and dim the others (see STATLIB-003).
+Enter MUST open the first that leads somewhere.
 
 #### Scenario: by the old name
 - **GIVEN** the maintainer remembers a button called "Cycle all credential keys"
@@ -366,8 +388,8 @@ The parts below MUST show, at their side, what the table says, from the site's o
 | Part | Shows |
 |---|---|
 | Imports | the imports of the last fourteen days, a bar a day: finished, failed on PIUGAME, wrong password, failed on the site; and today's four numbers |
-| Official boards | when the weekly read last ran and how it ended, and when it runs next |
-| Ratings | every season with its first and last day, and whether it's running or sealed |
+| Official boards | when the weekly read last ran and how it ended, and when it runs next; one that didn't finish and hasn't got on for 15 minutes counts as failed |
+| Ratings | every season with its first and last day, and whether it's running, sealed, or ended and not sealed |
 | Players | what translations cost in the last 30 days of what they may (see XLATE-015), when the last were sent, how many wait and how many failed |
 
 #### Scenario: a morning PIUGAME was down
@@ -377,8 +399,8 @@ The parts below MUST show, at their side, what the table says, from the site's o
 
 ### Requirement: ADMIN-024 Times are US Eastern, and the words are English
 Times on the admin home, the parts' and the jobs' pages MUST be given in US Eastern time, whatever the device's time
-zone, with UTC beside the time a job runs, ran and runs next and at the foot of `/Admin`. Their own words MUST be in
-English in every language.
+zone, with UTC beside the times a job runs, ran and runs next on its own page, and at the foot of `/Admin`. Their own
+words MUST be in English in every language.
 
 #### Scenario: a schedule in summer and winter
 - **GIVEN** `process-pass-tier-list` runs at 09:30 UTC every day

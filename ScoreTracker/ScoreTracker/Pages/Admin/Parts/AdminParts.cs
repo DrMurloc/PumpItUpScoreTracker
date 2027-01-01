@@ -30,6 +30,11 @@ public static class AdminParts
     private const string AsksForGood = "It can’t be undone.";
     private const string ItDidItsWork = "Gone. It did what it was for. New scores do this by themselves";
 
+    public static readonly AdminButton WeeklyHighlights = new("official-highlights", "Work the weekly highlights out again", "Rebuild weekly highlights", "Works out every week’s highlights and records again", "When their rules change", new(Minutes, Undo: No))
+    {
+        Word = "Work out", Mixes = [MixEnum.Phoenix2, MixEnum.Phoenix], OnEachMix = ("Rebuild weekly highlights, {0}", "Work {0}’s weekly highlights out again"), Sends = mix => new RebuildWeeklyHighlightsCommand(mix), Asks = AsksForGood
+    };
+
     public static readonly AdminPart Imports = new("Imports", "Imports", IconName.Upload, "Scores coming in, deep scans")
     {
         Jobs =
@@ -76,8 +81,7 @@ public static class AdminParts
                 { Opens = "/Admin/OfficialLeaderboards" },
             new("official-finish", "Finish a week that failed at the end", "Finish run", "Completes a week that was read and then failed at its last step", "When a run says so", new(Minutes, Discord, Undo: No))
                 { Opens = "/Admin/OfficialLeaderboards" },
-            new("official-highlights", "Work the weekly highlights out again", "Rebuild weekly highlights", "Works out every week’s highlights and records again", "When their rules change", new(Minutes, Undo: No))
-                { Word = "Work out", Mixes = [MixEnum.Phoenix2, MixEnum.Phoenix], Sends = mix => new RebuildWeeklyHighlightsCommand(mix), Asks = AsksForGood }
+            WeeklyHighlights
         ],
         Pages = [new("Official Leaderboards", "/Admin/OfficialLeaderboards", "The weekly import: its runs, charts it couldn’t find, players who changed their tag")]
     };
@@ -253,10 +257,10 @@ public static class AdminParts
     ];
 
     private static readonly IReadOnlyDictionary<string, RunsIn> Runs = All.SelectMany(part =>
-            part.Jobs.Select(job => new RunsIn(job.Id, job.Name, part, $"{part.Href}/{job.Id}", job))
-                .Concat(part.Presses.SelectMany(button => button.IsNamedAfterItsMix
-                    ? button.Mixes.Select(mix => new RunsIn(button.NameOfItsRun(mix), button.NameOn(mix), part, part.HrefOf(button, mix), null))
-                    : [new RunsIn(button.OldName, button.Name, part, part.HrefOf(button), null)])))
+            part.Jobs.Select(job => new RunsIn(job.Id, job.Name, part, $"{part.Href}/{job.Id}") { Job = job })
+                .Concat(part.Presses.SelectMany(button => button.RunNames.Select(name => button.Mixes.Where(mix => button.NameOfItsRun(mix) == name).Select(mix => (MixEnum?)mix).FirstOrDefault() is { } mix
+                    ? new RunsIn(name, button.NameOn(mix), part, part.HrefOf(button, mix)) { Button = button, Mix = mix }
+                    : new RunsIn(name, button.Name, part, part.HrefOf(button)) { Button = button }))))
         .ToDictionary(run => run.RunName);
 
     public static AdminPart? Of(string? id) => All.FirstOrDefault(part => part.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
@@ -280,7 +284,27 @@ public static class AdminParts
     }
 }
 
-public sealed record RunsIn(string RunName, string Name, AdminPart Part, string Href, AdminJob? Job)
+public sealed record RunsIn(string RunName, string Name, AdminPart Part, string Href)
 {
+    public AdminJob? Job { get; init; }
+
+    public AdminButton? Button { get; init; }
+
+    public MixEnum? Mix { get; init; }
+
+    public string Id => Job?.Id ?? (Mix == null ? Button!.Id : $"{Button!.Id}-{Mix}");
+
+    public WorkFacts? Facts => Job != null ? Job.Facts : Button!.Facts;
+
+    public object? Message => Job != null ? Job.Press.Message : Button!.Mixes.Count == 0 || Mix != null ? Button.Sends?.Invoke(Mix ?? default) : null;
+
+    public string WhereItIsPressed => Button?.Opens ?? Href;
+
+    public string? Asks => Job != null ? Job.Asks : Button!.Asks;
+
+    public string Question => Job != null ? $"Run {Name} now?" : $"{Name}?";
+
+    public string Yes => Job != null ? "Run it now" : Button!.WordOn(Mix ?? default);
+
     public string Broke(RunOutcome? how) => how == RunOutcome.CutShort ? $"{Name} was cut off by a restart" : $"{Name} crashed";
 }
