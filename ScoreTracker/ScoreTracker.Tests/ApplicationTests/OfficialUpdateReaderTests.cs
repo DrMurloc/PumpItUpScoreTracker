@@ -147,6 +147,18 @@ public sealed class OfficialUpdateReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task TheAccountIsHadOnlyWhileNoImportReads()
+    {
+        using (await _gate.KeepEnglish(CancellationToken.None)) Assert.Null(Reader.TryKeepTheImportOut());
+
+        using var hold = Reader.TryKeepTheImportOut();
+
+        Assert.NotNull(hold);
+        Assert.False(_gate.KeepEnglish(CancellationToken.None).IsCompleted);
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-001")]
     public async Task AListWithoutAnUpdateOfPhoenix2IsNeverTakenForNothingNew()
     {

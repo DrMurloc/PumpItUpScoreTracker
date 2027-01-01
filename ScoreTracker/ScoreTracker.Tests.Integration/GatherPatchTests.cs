@@ -9,6 +9,7 @@ using ScoreTracker.Catalog.Domain.Patches;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
+using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos;
 using ScoreTracker.OfficialMirror.Wiring;
@@ -94,6 +95,34 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         return held;
     }
 
+    private static async Task<NewPatchRecord> GatherAsync(TheSite site)
+    {
+        site.Now = site.Now.AddMinutes(1);
+        await site.Get<IBus>().Publish(new GatherPatchCommand());
+        var patch = await site.Send(new GetNewPatchQuery());
+        for (var i = 0; i < 300 && !(patch.Gathering is { IsOver: true } gathering && gathering.BeganAt == site.Now); i++)
+        {
+            await Task.Delay(100);
+            patch = await site.Send(new GetNewPatchQuery());
+        }
+
+        return patch;
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task AnImportThatReadsAndAPlanShareOneAccountAndNeverItsLanguage()
+    {
+        await using var site = await TheSite.WithItsBus(fixture);
+        GivenTheOutside(site);
+
+        using (await site.Get<AccountLanguage>().KeepEnglish(CancellationToken.None))
+            Assert.StartsWith("The weekly import is reading", (await GatherAsync(site)).Gathering!.StoppedBy);
+
+        Assert.Null((await GatherAsync(site)).Gathering!.StoppedBy);
+        Assert.True(site.Get<AccountLanguage>().KeepEnglish(CancellationToken.None).IsCompletedSuccessfully);
+    }
+
     [Fact]
     [Trait("Verifies", "PATCH-002")]
     [Trait("Verifies", "PATCH-006")]
@@ -103,13 +132,7 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         GivenTheOutside(site);
         var before = await EveryTable();
 
-        await site.Get<IBus>().Publish(new GatherPatchCommand());
-        var patch = await site.Send(new GetNewPatchQuery());
-        for (var i = 0; i < 300 && patch.Gathering?.IsOver != true; i++)
-        {
-            await Task.Delay(100);
-            patch = await site.Send(new GetNewPatchQuery());
-        }
+        var patch = await GatherAsync(site);
 
         Assert.Null(patch.Gathering!.StoppedBy);
         Assert.Equal(("1.05.0", 0), (patch.Plan!.Version, patch.Plan.Disagreements));
