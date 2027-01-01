@@ -15,6 +15,11 @@
     <Example Of="typeof(Examples.LevelSpread.Pressed)" Title="The page hears the folder." Live="true" />
 </Section>
 
+<Section Title="Over a list that shows one folder at a time">
+    <p>Each bar has its number, and the lit one is the folder that’s shown.</p>
+    <Example Of="typeof(Examples.LevelSpread.OneFolder)" Live="true" />
+</Section>
+
 @code {
     internal static readonly RenderFragment Picture = @<div style="width:100%"><LevelSpread Charts="SampleLevels.OfAStepArtist" /></div>;
 }

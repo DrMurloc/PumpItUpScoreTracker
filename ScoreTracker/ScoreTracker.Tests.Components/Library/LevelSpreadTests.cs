@@ -49,4 +49,14 @@ public sealed class LevelSpreadTests : ComponentTestBase
         Assert.Equal(29, spread.FindAll(".in > div").Count);
         Assert.Empty(spread.FindAll("a, button"));
     }
+
+    [Fact]
+    [Trait("Verifies", "MIXKIT-004")]
+    public void OverAListOfOneFolderEachBarHasItsNumberTheOpenOneIsMarkedAndTheyBeginAndEndWhereThereAreCharts()
+    {
+        var spread = RenderComponent<LevelSpread>(p => p.Add(s => s.Charts, Charts).Add(s => s.FolderHref, folder => $"#{folder}").Add(s => s.Open, S18));
+
+        Assert.Equal([("#S18", "12", "true"), ("#S20", "6", null), ("#D22", "3", null)], spread.FindAll("a").Select(bar => (bar.GetAttribute("href"), bar.TextContent, bar.GetAttribute("aria-current"))));
+        Assert.Equal(["18", "19", "20", "21", "22"], spread.FindAll(".in > div > [aria-hidden]").Select(level => level.TextContent));
+    }
 }
