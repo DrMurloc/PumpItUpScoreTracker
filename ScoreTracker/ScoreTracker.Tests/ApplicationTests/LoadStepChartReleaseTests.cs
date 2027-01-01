@@ -209,10 +209,22 @@ public sealed class LoadStepChartReleaseTests
 
     [Fact]
     [Trait("Verifies", "STEPREL-005")]
-    public async Task AReleaseWithoutItsFileOrWithAHugeOneIsntEvenFetched()
+    public async Task AReleaseWhoseFileIsntAttachedYetIsTriedAgain()
     {
-        Assert.Equal("It has no file called piucenter-snapshot-010927.zip.", await RefusedAsync(() => LoadAsync(new StepChartRelease(10927, Published, null, 0), [])));
-        _releases.Met.Clear();
+        var zip = new SnapshotBuilder("010927").WithChart(Slam).Build();
+
+        var crash = await Assert.ThrowsAsync<InvalidOperationException>(() => LoadAsync(new StepChartRelease(10927, Published, null, 0), []));
+        Assert.Equal("Release 010927 has no file called piucenter-snapshot-010927.zip yet. It’s looked for again with the next hour’s run.", crash.Message);
+        Assert.Equal((0, null), (_files.Count, Assert.Single(_releases.Met).WhyNot));
+
+        await LoadAsync(zip);
+        Assert.NotNull(Assert.Single(_releases.Met).LoadedAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "STEPREL-005")]
+    public async Task AReleaseWithAHugeFileIsntEvenFetched()
+    {
         Assert.Equal("Its file is 500 MB, and a release has about 35.", await RefusedAsync(() => LoadAsync(new StepChartRelease(10927, Published, new Uri("https://github.com/x"), 500L << 20), [])));
         Assert.Empty(_files);
     }

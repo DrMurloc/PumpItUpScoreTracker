@@ -115,7 +115,7 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
     {
         try
         {
-            if (release.File == null) throw new UnfitSnapshotException($"It has no file called piucenter-snapshot-{release.Number:000000}.zip.");
+            if (release.File == null) throw new InvalidOperationException($"Release {release.Number:000000} has no file called piucenter-snapshot-{release.Number:000000}.zip yet. It’s looked for again with the next hour’s run.");
             if (release.Size > LargestRelease) throw new UnfitSnapshotException($"Its file is {release.Size >> 20:N0} MB, and a release has about 35.");
             await using var zip = await _gitHub.Download(release, context.CancellationToken);
             using var file = new SnapshotFile(zip, _logger);
