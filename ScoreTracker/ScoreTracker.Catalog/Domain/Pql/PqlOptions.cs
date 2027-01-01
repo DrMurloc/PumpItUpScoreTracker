@@ -26,6 +26,7 @@ internal sealed class PqlOptions
     private readonly Dictionary<PqlNode, PqlChartSet> _found = new(ReferenceEqualityComparer.Instance);
     private readonly Lazy<IReadOnlyList<FilterLevel>> _named;
     private readonly PqlEngine _nobody;
+    private readonly Lazy<IReadOnlyList<PqlChoices>> _offered;
     private readonly IReadOnlyList<PqlNode> _parts;
     private readonly GetFilterOptionsQuery? _question;
     private readonly string _text;
@@ -39,6 +40,7 @@ internal sealed class PqlOptions
         _parts = PqlTree.BetweenTheOuterAnds(context.Read(_text).Tree);
         _named = new Lazy<IReadOnlyList<FilterLevel>>(() =>
             PqlLevels.NamedBy(_parts.Except(OldLevels().Own).ToArray(), context.Mixes));
+        _offered = new Lazy<IReadOnlyList<PqlChoices>>(Offered);
     }
 
     private PqlMixes Mixes => _context.Mixes;
@@ -69,7 +71,7 @@ internal sealed class PqlOptions
 
     public IReadOnlyList<FilterChoices> Choices(IReadOnlyCollection<FilterPart> open)
     {
-        return Offered().Where(choices => open.Contains(choices.Part)).GroupBy(choices => (choices.Part, choices.Kind))
+        return _offered.Value.Where(choices => open.Contains(choices.Part)).GroupBy(choices => (choices.Part, choices.Kind))
             .Select(kind => new FilterChoices(kind.Key.Part, kind.Key.Kind, kind.SelectMany(Counted).ToArray()))
             .Select(InTheirOrder).ToArray();
     }
@@ -88,14 +90,14 @@ internal sealed class PqlOptions
     {
         if (IsAboutLevels(part) && _named.Value.Count > 0) return FilterPart.Level;
         return PqlTree.Bare(part) is PqlCondition condition
-            ? Offered().Where(choices => choices.SayItAll && choices.Own.Any(own => PqlTree.Bare(own) == condition))
+            ? _offered.Value.Where(choices => choices.SayItAll && choices.Own.Any(own => PqlTree.Bare(own) == condition))
                 .Select(choices => (FilterPart?)choices.Part).FirstOrDefault()
             : null;
     }
 
     public string Press(FilterPress press)
     {
-        var those = Offered().Where(choices => choices.Kind == press.Kind)
+        var those = _offered.Value.Where(choices => choices.Kind == press.Kind)
             .SelectMany(choices => choices.All.Select(choice => (choices.Own, Choice: choice))).ToArray();
         var pressed = those.FirstOrDefault(each => press.Choice == null ? each.Choice.IsOn : each.Choice.Pql == press.Choice);
         return pressed.Choice == null ? _text : Write(pressed.Own, pressed.Choice.Becomes);
@@ -128,7 +130,7 @@ internal sealed class PqlOptions
         return _context.Read(written).IsFine ? written : _text;
     }
 
-    private IEnumerable<PqlChoices> Offered()
+    private IReadOnlyList<PqlChoices> Offered()
     {
         return
         [
@@ -240,7 +242,7 @@ internal sealed class PqlOptions
     private IEnumerable<PqlValue> MostOfWhatIsLeft(PqlField field, IReadOnlyCollection<PqlNode> own, IReadOnlyCollection<PqlValue> picked,
         string? typed)
     {
-        var (words, left) = (NameLetters.WordsOf(typed ?? ""), AllBut(own));
+        var (words, left) = (NameLetters.WordsOf(PlainSearch.WhatIsRead(typed)), AllBut(own));
         var names = picked.Select(value => PqlText.Same(value.First.Name!)).ToHashSet();
         return Mixes.PeopleBehind(field).Where(person => !names.Contains(PqlText.Same(person.Name)))
             .Where(person => words.Count == 0 || person.KnownAs.Any(name => name.Fits(words)))
