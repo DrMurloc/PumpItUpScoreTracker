@@ -407,6 +407,7 @@
 .piu-quick::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line-strong);pointer-events:none}
 .piu-quick>b{font-weight:700;font-size:var(--type-lead);line-height:1;font-variant-numeric:tabular-nums}
 .piu-quick>.says{min-width:0;font-weight:600;font-size:var(--type-small);line-height:1.05}
+.piu-quick>.says:lang(ko){word-break:keep-all}
 .piu-quick>.pics{position:absolute;inset:0;z-index:-1;display:flex}
 .piu-quick .pic{position:relative;flex:1 1 0;min-width:0;overflow:clip}.piu-quick .piu-jacket{border-radius:0}.piu-quick .pic:nth-child(n+2){display:none}
 .piu-quick>.pics::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--back,var(--mix-bg)) var(--covers,74%),transparent)}

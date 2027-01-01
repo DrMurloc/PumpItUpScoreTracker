@@ -84,7 +84,7 @@ public sealed class AskingTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task AQuickFilterIsOnAtThePressAndOneThatWouldLeaveNothingTakesNone()
     {
         await OpenAsync("LiveAsking", Engine.Chrome);
-        var (passed, nothing) = (Box("quick").GetByLabel("1,660 Passed"), Box("quick").GetByLabel("0 Nothing"));
+        var (passed, nothing) = (Box("quick").GetByLabel("1,700 Passed"), Box("quick").GetByLabel("0 Nothing"));
         await Expect(nothing).ToBeDisabledAsync();
         Line.Hold();
 
@@ -94,7 +94,7 @@ public sealed class AskingTests(StorybookFixture storybook) : LabTest(storybook)
         Line.LetGo();
         await Expect(Box("on")).ToHaveTextAsync("Passed");
 
-        await Box("quick").GetByLabel("3,280 Not passed").ClickAsync();
+        await Box("quick").GetByLabel("3,300 Not passed").ClickAsync();
         await Expect(Box("on")).ToHaveTextAsync("Not passed");
         await Expect(passed).Not.ToBeCheckedAsync();
         await Page.Keyboard.PressAsync("Space");

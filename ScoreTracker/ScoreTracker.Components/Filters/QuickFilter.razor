@@ -1,21 +1,25 @@
 @namespace ScoreTracker.Components
 @using System.Globalization
+@using System.Text.RegularExpressions
 @using Microsoft.AspNetCore.Components.Forms
 @using ScoreTracker.Components.Theming
 @using ScoreTracker.SharedKernel.Models
 @attribute [Says("One ready question about the charts of a page. Several stand in `QuickFilters`.")]
 @attribute [AnswersKey("Space", "Turns it on or off.")]
 
-<label @attributes="More" class="piu-quick" style="--longest:@Longest" data-picks="@(RendererInfo.IsInteractive ? _heard : null)" data-drawings="@(RendererInfo.IsInteractive ? _drawings : null)" @onpicked="pick => _heard = pick.Number">
-    <InputCheckbox Value="IsOn" ValueChanged="on => _pick.TellAsync(on, OnChanged)" ValueExpression="() => On" name="@(null)" disabled="@(Charts == 0 && !IsOn)" data-on="@IsOn.When()" />
+<label @attributes="More" class="piu-quick" style="--longest:@Longest.Plain()" data-picks="@(RendererInfo.IsInteractive ? _heard : null)" data-drawings="@(RendererInfo.IsInteractive ? _drawings : null)" @onpicked="pick => _heard = pick.Number">
+    <InputCheckbox Value="IsOn" ValueChanged="TellAsync" ValueExpression="() => On" name="@(null)" disabled="@(Charts == 0 && !IsOn)" data-on="@IsOn.When()" />
     <span class="pics" aria-hidden="true">@foreach (var song in Songs.Take(MostPictures)) {<span @key="song.Name" class="pic">@GameMarks.Jacket(song, shape: "cover")</span>}</span>
     <b>@Charts.ToString("N0")</b>@(" ")<span class="says">@Label</span>
 </label>
 
 @code {
     private const int MostPictures = 3;
-    private const int Latin = 0x250;
+    private const char LastLatin = 'ɏ';
+    private const double WideLetter = 2.5;
     private const int MostInOneLine = 10;
+
+    private static readonly Regex Breaks = new(" |(?<=[!-ɏ])(?=[^ -ɏ])", RegexOptions.CultureInvariant);
 
     private readonly Pick<bool> _pick = new();
 
@@ -49,11 +53,11 @@
 
     private bool IsOn => _pick.Or(On);
 
-    private int Longest
+    private double Longest
     {
         get
         {
-            var words = Label.Split(' ');
+            var words = Breaks.Split(string.Concat(Label.Where(letter => char.GetUnicodeCategory(letter) != UnicodeCategory.Format)));
             return LengthOf(words) <= MostInOneLine ? LengthOf(words) : Enumerable.Range(0, words.Length).Min(first => Math.Max(LengthOf(words[..first]), LengthOf(words[first..])));
         }
     }
@@ -64,5 +68,17 @@
         return true;
     }
 
-    private static int LengthOf(string[] line) => string.Join(' ', line).Where(letter => char.GetUnicodeCategory(letter) != UnicodeCategory.Format).Sum(letter => letter < Latin ? 1 : 2);
+    private async Task TellAsync(bool on)
+    {
+        try
+        {
+            await _pick.TellAsync(on, OnChanged);
+        }
+        catch (Exception error)
+        {
+            await DispatchExceptionAsync(error);
+        }
+    }
+
+    private static double LengthOf(string[] line) => string.Join(' ', line).Sum(letter => letter <= LastLatin ? 1 : WideLetter);
 }
