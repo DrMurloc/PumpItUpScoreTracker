@@ -1,4 +1,5 @@
 using MediatR;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartComments.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
@@ -27,7 +28,7 @@ public sealed record WhatIsKnown
 
     public TranslationSummaryRecord? Translations { get; private init; }
 
-    private int NamesWithoutAChart { get; init; }
+    private ChartsUpkeepRecord? Charts { get; init; }
 
     public IReadOnlyList<ToolHealthRecord> Tools { get; private init; } = [];
 
@@ -36,7 +37,7 @@ public sealed record WhatIsKnown
     public static async Task<WhatIsKnown> ReadAsync(IMediator mediator, AdminPart? only = null)
     {
         var boards = IsAsked(AdminParts.Boards) ? mediator.Send(new GetBoardsUpkeepQuery()) : null;
-        var names = IsAsked(AdminParts.Charts) ? mediator.Send(new GetUnresolvedAliasCountQuery()) : null;
+        var charts = IsAsked(AdminParts.Charts) ? mediator.Send(new GetChartsUpkeepQuery()) : null;
         var seasons = IsAsked(AdminParts.Ratings) ? mediator.Send(new GetSeasonsQuery()) : null;
         var tools = IsAsked(AdminParts.Tools) ? mediator.Send(new GetToolHealthQuery(only != null)) : null;
         var comments = IsAsked(AdminParts.Players) ? mediator.Send(new GetSiteReportedCommentCountQuery()) : null;
@@ -44,7 +45,7 @@ public sealed record WhatIsKnown
         return new WhatIsKnown
         {
             Boards = boards == null ? null : await boards,
-            NamesWithoutAChart = names == null ? 0 : await names,
+            Charts = charts == null ? null : await charts,
             Seasons = seasons == null ? null : await seasons,
             Tools = tools == null ? [] : await tools,
             ReportedComments = comments == null ? 0 : await comments,
@@ -56,17 +57,20 @@ public sealed record WhatIsKnown
 
     public IReadOnlyList<Waiting> In(AdminPart part, AdminRuns runs, DateTimeOffset now)
     {
-        return new[]
-        {
+        (AdminPart Part, Waiting? It)[] all =
+        [
             (AdminParts.Boards, Some(Boards?.Renames, "renames", "{0} player may have a new tag", "{0} players may have a new tag")),
             (AdminParts.Boards, Some(Boards?.MissingCharts, "missing-charts", "{0} chart the import couldn’t find", "{0} charts the import couldn’t find")),
             (AdminParts.Boards, Some(Boards?.RunsToFinish, "official-finish", "A week failed at its last step", "{0} weeks failed at their last step")),
-            (AdminParts.Charts, Some(NamesWithoutAChart, "piucenter-bind", "{0} name without a chart", "{0} names without a chart")),
+            (AdminParts.Charts, Charts?.Out is { } patch ? new Waiting(AdminParts.Charts.NewPatch!.Id, $"{patch.Version} is out: {TroubleWords.Times(patch.Songs, "song")}", "Out") : null),
+            .. (Charts?.Waiting ?? []).Select(patch => (AdminParts.Charts, Some(patch.Songs, AdminParts.Charts.NewPatch!.Id, $"{{0}} song of {patch.Version} waits for you", $"{{0}} songs of {patch.Version} wait for you"))),
+            (AdminParts.Charts, Some(Charts?.NamesWithoutAChart, "piucenter-bind", "{0} name without a chart", "{0} names without a chart")),
             (AdminParts.Ratings, TheSeason(runs, now)),
             (AdminParts.Tools, Some(Tools.Count(tool => tool.Visibility == ToolVisibility.PendingApproval), "tool-approve", "{0} tool to approve", "{0} tools to approve")),
             (AdminParts.Players, Some(ReportedComments, "comments", "{0} reported comment", "{0} reported comments")),
             (AdminParts.Players, Some(Translations?.Failed, "translate-retry", "{0} failed translation", "{0} failed translations"))
-        }.Where(each => each.Item1 == part).Select(each => each.Item2).OfType<Waiting>().ToArray();
+        ];
+        return all.Where(each => each.Part == part).Select(each => each.It).OfType<Waiting>().ToArray();
     }
 
     private static Waiting? Some(int? count, string button, string one, string many) =>

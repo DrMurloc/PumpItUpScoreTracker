@@ -8,6 +8,7 @@ namespace ScoreTracker.Catalog.Infrastructure;
 
 internal sealed class YouTubeClient(HttpClient client, IOptions<YouTubeConfiguration> configuration) : IOfficialChannelClient
 {
+    private const string TheOfficialChannel = "UC1zVbfSZSKz9r2AzF50l9sA";
     private const string UploadsOfTheOfficialChannel = "UU1zVbfSZSKz9r2AzF50l9sA";
     private const int APage = 50;
     private const int MostPages = 20;
@@ -33,13 +34,22 @@ internal sealed class YouTubeClient(HttpClient client, IOptions<YouTubeConfigura
         throw new InvalidOperationException($"The official channel has more than {MostPages * APage} videos since {since:d MMMM yyyy}.");
     }
 
+    public async Task<ChannelVideo?> GetVideo(string id, CancellationToken cancellationToken) => (await Told([id], cancellationToken)).SingleOrDefault();
+
     private async Task<IReadOnlyList<ChannelVideo>> Read(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
     {
-        using var videos = await Ask($"videos?part=snippet,contentDetails&id={string.Join(',', ids)}", cancellationToken);
-        var told = videos.RootElement.GetProperty("items").EnumerateArray().Select(video => new ChannelVideo(video.GetProperty("id").GetString()!, video.GetProperty("snippet").GetProperty("title").GetString()!,
-            video.GetProperty("snippet").GetProperty("description").GetString()!, XmlConvert.ToTimeSpan(video.GetProperty("contentDetails").GetProperty("duration").GetString()!))).ToArray();
-        return told.Length == ids.Count ? told : throw new InvalidOperationException($"YouTube lists {ids.Count} new videos and told of {told.Length} of them.");
+        var told = await Told(ids, cancellationToken);
+        return told.Count == ids.Count ? told : throw new InvalidOperationException($"YouTube lists {ids.Count} new videos and told of {told.Count} of them.");
     }
+
+    private async Task<IReadOnlyList<ChannelVideo>> Told(IEnumerable<string> ids, CancellationToken cancellationToken)
+    {
+        using var videos = await Ask($"videos?part=snippet,contentDetails&id={string.Join(',', ids.Select(Uri.EscapeDataString))}", cancellationToken);
+        return videos.RootElement.GetProperty("items").EnumerateArray().Select(video => new ChannelVideo(video.GetProperty("id").GetString()!, video.GetProperty("snippet").GetProperty("title").GetString()!,
+            video.GetProperty("snippet").GetProperty("description").GetString()!, XmlConvert.ToTimeSpan(video.GetProperty("contentDetails").GetProperty("duration").GetString()!)) { Channel = ChannelOf(video.GetProperty("snippet")) }).ToArray();
+    }
+
+    private static string? ChannelOf(JsonElement snippet) => snippet.TryGetProperty("channelId", out var id) && id.GetString() != TheOfficialChannel ? snippet.GetProperty("channelTitle").GetString() : null;
 
     private async Task<JsonDocument> Ask(string question, CancellationToken cancellationToken)
     {

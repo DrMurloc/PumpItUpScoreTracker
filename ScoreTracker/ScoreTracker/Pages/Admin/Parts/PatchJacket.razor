@@ -1,0 +1,7 @@
+@using ScoreTracker.SharedKernel.Models
+
+@if (Song.Jacket is { } jacket) {<Jacket Song="@(new Song(Song.Name, Song.Type ?? SongType.Arcade, jacket, Song.Length ?? TimeSpan.Zero, Song.Artist ?? Song.Name, Song.Bpm))" Size="ArtSize.Row" />} else {<span class="none"></span>}
+
+@code {
+    [Parameter] [EditorRequired] public PatchSongRecord Song { get; set; } = null!;
+}

@@ -64,6 +64,20 @@ public sealed class YouTubeClientTests
         Assert.Equal("YouTube lists 2 new videos and told of 1 of them.", failed.Message);
     }
 
+    [Theory]
+    [Trait("Verifies", "PATCH-010")]
+    [InlineData("UCsomebody", "NEVSISTER")]
+    [InlineData("UC1zVbfSZSKz9r2AzF50l9sA", null)]
+    public async Task AVideoThatWasTypedIsLookedUpWithTheChannelItIsOn(string channel, string? says)
+    {
+        Answers = _ => (HttpStatusCode.OK, $$$"""{"items":[{"id":"typed","snippet":{"title":"Undefined","description":"","channelId":"{{{channel}}}","channelTitle":"NEVSISTER"},"contentDetails":{"duration":"PT2M"}}]}""");
+        Assert.Equal(("typed", says), ((await Client().GetVideo("typed", CancellationToken.None))!.Id, (await Client().GetVideo("typed", CancellationToken.None))!.Channel));
+
+        Answers = _ => (HttpStatusCode.OK, """{"items":[]}""");
+        Assert.Null(await Client().GetVideo("no&body", CancellationToken.None));
+        Assert.EndsWith("&id=no%26body", _asked[^1].RequestUri!.Query);
+    }
+
     [Fact]
     [Trait("Verifies", "PATCH-002")]
     public async Task AReadThatFindsNoEndStopsAtFortyUnits()

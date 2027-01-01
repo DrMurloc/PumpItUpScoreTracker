@@ -6,7 +6,10 @@ namespace ScoreTracker.Domain.Records;
 public sealed record UpdateNoticeTitle(int Id, string Title, string Version);
 
 [ExcludeFromCodeCoverage]
-public sealed record UpdateNotice(DateOnly? Day, IReadOnlyList<NoticeSong> Songs, int SongsPromised, IReadOnlyList<string> Unread);
+public sealed record UpdateNotice(DateOnly? Day, IReadOnlyList<NoticeSong> Songs, int SongsPromised, IReadOnlyList<string> Unread)
+{
+    public IReadOnlyList<NoticeSong> RiseMix { get; init; } = [];
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record NoticeSong(string Name)
