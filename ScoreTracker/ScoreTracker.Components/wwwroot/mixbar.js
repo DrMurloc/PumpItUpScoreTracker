@@ -75,6 +75,7 @@
     lifts: (strip, e) => { if (held.isPulled && !held.hasMoved) held.on = [under(strip, e)]; end(true); },
     leaves: () => end(false)
   });
+  document.addEventListener('mousedown', e => { const strip = !e.button && e.target.closest?.(STRIP); if (strip) { e.preventDefault(); strip.focus({ preventScroll: true }); } });
   document.addEventListener('contextmenu', e => { if (held && e.target.closest?.(STRIP)) e.preventDefault(); });
 
   const walked = (bar, by, isSpan) => {
