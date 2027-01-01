@@ -253,6 +253,7 @@ builder.Services.AddScoped<BrokenScorePreference>();
 builder.Services.AddTransient<ScoreImport>();
 builder.Services.AddTransient<ChartOpening>();
 builder.Services.AddTransient<ChartListAddressReader>();
+builder.Services.AddSingleton<ScoreTracker.Web.Components.ChartList.OpenedLists>();
 builder.Services.AddTransient<ChartStats>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.ChartCatalogCache>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.ByLevelDataSource>();

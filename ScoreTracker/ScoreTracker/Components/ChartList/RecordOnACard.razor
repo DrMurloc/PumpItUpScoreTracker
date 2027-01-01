@@ -1,0 +1,64 @@
+@using Microsoft.AspNetCore.Components.Sections
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject ILogger<RecordOnACard> Log
+
+<Dialog Title="@(Chart?.Song.Name.ToString() ?? "")" Eyebrow="@Chart?.Mix.GetName()" Size="LibrarySize.Small" Open="Open" OpenChanged="TurnAsync">
+    <Lead>@if (Chart is { } chart) {<Jacket Song="chart.Song" Width="64" /><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" />}</Lead>
+    <ChildContent>
+        @if (Open && Chart is { } chart)
+        {
+            <ScoreInPlace @key="_openings" Chart="chart" Mix="chart.Mix" Before="ListedCharts.ScoreOf(Best, withItsPlate: true)" Starts="ListedCharts.ScoreOf(Best, withItsPlate: true)" GreatCosts="@(chart.NoteCount is > 0 and var notes ? new PointsInNotes(notes).CostOf(Judgment.Great) : null)" SavesIn="@_savesIn" Busy="_isSaving" Error="@_error" OnSave="SaveAsync" data-focus />
+        }
+    </ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">@L["Cancel"]</Button>
+        <SectionOutlet SectionName="@_savesIn" />
+    </Foot>
+</Dialog>
+
+@code {
+    private readonly string _savesIn = $"save-{Guid.NewGuid():N}"[..13];
+
+    private int _openings;
+    private bool _wasOpen;
+    private bool _isSaving;
+    private string? _error;
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter] public Chart? Chart { get; set; }
+
+    [Parameter] public ChartSearchMyState? Best { get; set; }
+
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen) (_openings, _error, _isSaving) = (_openings + 1, null, false);
+        _wasOpen = Open;
+    }
+
+    private Task TurnAsync(bool isOpen) => OpenChanged.InvokeAsync(isOpen);
+
+    private async Task SaveAsync(ScoreEntry typed)
+    {
+        (_isSaving, _error) = (true, null);
+        try
+        {
+            if (!await new ScoreRecorder(Mediator, CurrentUser).TrySaveAsync(Chart!.Id, Chart.Mix, typed)) _error = L["An import is running on this mix. Save again once it finishes."];
+        }
+        catch (Exception problem)
+        {
+            Log.LogError(problem, "A score typed on a card of the chart list wasn't saved");
+            _error = L["There was an error while recording the score"];
+        }
+
+        _isSaving = false;
+        if (_error != null) return;
+        await OpenChanged.InvokeAsync(false);
+        await OnSaved.InvokeAsync();
+    }
+}

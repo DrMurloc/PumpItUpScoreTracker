@@ -24,8 +24,10 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Search;
+using ScoreTracker.Tests.E2E.Storybook.Site;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Accessors;
+using ScoreTracker.Web.Components.ChartList;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Navigation;
@@ -59,6 +61,7 @@ public static class MadeUpSite
             .AddScoped<IHardmodeChartReader, WhatGlowsInTheSamples>().AddScoped<DifficultyGlow>().AddScoped<ScoreColorPreferences>().AddTransient<ChartOpening>().AddTransient<ChartStats>()
             .AddCascadingValue<IBubbleGlows>(services => services.GetRequiredService<DifficultyGlow>())
             .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddSingleton<IDateTimeOffsetAccessor, DateTimeOffsetAccessor>().AddSingleton<AdminNews>().AddScoped<PanelModelFactory>()
+            .AddSingleton<OpenedLists>().AddScoped<ChartListAddressReader>().AddScoped<ShellContext>()
             .AddSingleton<IUiNotificationHub>(Hub).AddScoped<IUiSettingsAccessor, SettingsOfPlayerOne>()
             .AddScoped<IImportCredentialClientStore, ImportCredentialClientStore>().AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>().AddScoped<PageDockService>().AddMudServices();
     }
@@ -206,6 +209,8 @@ public static class MadeUpSite
             {
                 GetChartsQuery { ChartIds: { } asked } week => SampleWeek.Keys.Select(key => key.Chart with { Mix = week.Mix }).Where(chart => asked.Contains(chart.Id)).DistinctBy(chart => chart.Id).ToArray(),
                 GetChartsQuery charts => PhoenixTwoSongs.ChartsOn(charts.Mix),
+                GetChartListQuery list => SampleChartLists.Answer(list),
+                GetPlayersChartsQuery => SampleChartLists.YourCharts,
                 GetWeeklyChartsQuery => SampleWeek.Keys.Where(key => !key.Daily).Select(key => new WeeklyTournamentChart(key.Chart.Id, DateTimeOffset.UtcNow.AddDays(1))).ToArray(),
                 GetWeeklyChartEntriesQuery { ChartId: { } chart } => YoursOn(SampleWeek.Keys.First(key => key.Chart.Id == chart)).Select(yours => new WeeklyTournamentEntry(WhoeverIsAsked.PlayerOne.Id, chart, yours.Score, yours.Plate, false, null, 20)).ToArray(),
                 GetDailyStepQuery => TodaysStep(),

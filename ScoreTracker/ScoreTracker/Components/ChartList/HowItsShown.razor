@@ -1,0 +1,36 @@
+@{
+    var (now, isTurnedRound) = (Now, Asked.IsTurnedRound);
+}
+<button type="button" class="piu-btn cl-sort" data-kind="quiet" data-size="small" popovertarget="@_menu" aria-haspopup="menu" aria-expanded="false" aria-label="@L["Sorted by {0}, {1}", now.Words, now.WayOf(isTurnedRound)]"><span class="label">@now.Words<span class="as">, @now.WayOf(isTurnedRound)</span></span><Icon Name="@WayOf(now, isTurnedRound)" /></button>
+<div class="cl-density">@Looks</div>
+<div class="cl-csv">@Export</div>
+<div class="piu-float piu-menu cl-shown" popover id="@_menu" role="menu" aria-label="@L["How it’s shown"]" data-place="bottom end">
+    <div class="how">@Looks@Export</div>
+    @foreach (var sort in Sorts)
+    {
+        var (isOn, isBack) = (sort == now, sort == now && isTurnedRound);
+        <a href="@Asked.SortedBy(sort.By).Written" role="menuitemradio" aria-checked="@(isOn ? "true" : "false")"><span class="words"><span class="by">@sort.Words</span><small>@sort.WayOf(isBack)</small></span><span class="way">@if (isOn) {<Icon Name="@WayOf(sort, isBack)" />}</span></a>
+    }
+</div>
+
+@code {
+    private readonly string _menu = $"shown-{Guid.NewGuid():N}"[..14];
+
+    [Parameter] [EditorRequired] public ChartListAddress Asked { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<ListSort> Sorts { get; set; } = [];
+
+    [Parameter] public UiDensity Density { get; set; }
+
+    [Parameter] public EventCallback<UiDensity> DensityChanged { get; set; }
+
+    [Parameter] public EventCallback OnExport { get; set; }
+
+    private ListSort Now => Sorts.FirstOrDefault(sort => sort.By == Asked.Sort) ?? Sorts[0];
+
+    private RenderFragment Looks => @<DensitySwitch Value="Density" ValueChanged="DensityChanged" Size="LibrarySize.Small" />;
+
+    private RenderFragment Export => @<IconButton Icon="IconName.Download" Label="@L["Export CSV"]" Size="LibrarySize.Small" OnClick="OnExport" />;
+
+    private static IconName WayOf(ListSort sort, bool isTurnedRound) => sort.IsDown(isTurnedRound) ? IconName.Down : IconName.Up;
+}

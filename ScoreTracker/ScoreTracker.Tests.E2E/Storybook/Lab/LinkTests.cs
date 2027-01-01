@@ -123,7 +123,7 @@ public sealed class LinkTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
-    [Trait("Verifies", "CHARTS-002")]
+    [Trait("Verifies", "CHLIST-007")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task ALivePageThatWroteItsAddressByItselfHearsBackAndForwardWithoutBeingLoadedAgain(Engine engine)
