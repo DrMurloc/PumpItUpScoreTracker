@@ -1,0 +1,7 @@
+@page "/Songs"
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Web.Components.ChartList
+@attribute [BehindToggle(FeatureToggle.EveryMix)]
+
+<FirstChartList Of="Listed.Songs" />

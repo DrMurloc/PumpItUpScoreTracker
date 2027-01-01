@@ -1,0 +1,22 @@
+<section class="sp-pitch" aria-labelledby="your-scores">
+    <div class="slots" aria-hidden="true">@foreach (var chart in Gaps) {<span @key="chart.Id"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" /><i></i></span>}</div>
+    <div class="say">
+        <h2 class="piu-h2" id="your-scores">@L["Do you play it? These gaps are for your scores"]</h2>
+        <p>@SongText.OneAfterTheOther(L["PIU Scores brings your scores over from your PIUGAME account, and keeps them when a new mix comes."], MostPlayed is { Players: >= EnoughPlayers } most ? L["{0} players keep their {1} here.", most.Players.ToString("N0"), most.Chart.DifficultyDisplay] : null)</p>
+    </div>
+    <div class="act"><Button Kind="Kind.Primary" Href="@SignInReturnUrl.Append("/Login", Page.Song.PagePath())">@L["Sign in"]</Button><TextLink Href="/Welcome" Quiet="true">@L["What else it does"]</TextLink></div>
+</section>
+
+@code {
+    private const int MostGaps = 5;
+    private const int GapsOfAnOldSong = 3;
+    private const int EnoughPlayers = 5;
+
+    [Parameter] [EditorRequired] public SongPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public MostPlayedChart? MostPlayed { get; set; }
+
+    private IEnumerable<Chart> Gaps => Page.Charts.Select(chart => chart.Chart).Where(chart => chart.Mix == Mix).Take(MostGaps).ToArray() is { Length: > 0 } here ? here : Page.Charts.Select(chart => chart.Chart).Take(GapsOfAnOldSong);
+}

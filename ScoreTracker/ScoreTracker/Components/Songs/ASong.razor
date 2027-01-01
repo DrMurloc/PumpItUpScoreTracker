@@ -1,0 +1,100 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject ShellContext Shell
+
+<SongStyles />
+<div class="sp" data-mix="@Palettes.SlugFor(Shell.ThemeMix)">
+    <PageFrame>
+        @if (_page is { } page)
+        {
+            <article data-one="@(_text.OnlyChart != null ? "" : null)">
+                <SongHero Page="page" Text="_text" />
+                <div data-sp-yours>
+                    @if (_text.OnlyChart is { } only)
+                    {
+                        <OneChartOfASong Only="only" Known="_known" ShowsYours="_reader != null" HasVideo="_hasVideo" />
+                    }
+                    else
+                    {
+                        <section>
+                            <SectionHead Title="@L["Its charts through the mixes"]"><Actions>@if (SongFilter.InTheChartList(page) is { } listed) {<TextLink Href="@listed">@L["In the chart list"]</TextLink>}</Actions></SectionHead>
+                            <SongTrails Charts="SongFilter.Trails(page)" Mix="_mix" Years="_known.Years" />
+                        </section>
+                    }
+                </div>
+                @if (_reader == null)
+                {
+                    <ForAStranger Page="page" Mix="_mix" MostPlayed="_mostPlayed" />
+                }
+                @if (page.Story.Count > 0)
+                {
+                    <section><SectionHead Title="@L["What happened to it"]" /><StoryOfASong Lines="page.Story" Years="_known.Years" /></section>
+                }
+                @foreach (var theirs in page.MoreByItsArtists.Where(theirs => theirs.Songs.Count > 0))
+                {
+                    <section @key="theirs.Artist"><SectionHead Title="@L["More by {0}", theirs.Artist]" /><SongsInARow Songs="theirs.Songs" Note="SinceAndUntil" /></section>
+                }
+                @if (page.CameWith is { Songs.Count: > 0 } update)
+                {
+                    <section><SectionHead Title="@L["Came with {0}", NameOf(update)]">@if (update.Update?.ReleaseDate is { } day) {<small>@VersionStampText.Day(day)</small>}</SectionHead><SongsInARow Songs="update.Songs" Note="ByWhom" /></section>
+                }
+                @if (page.MoreByItsArtists.Where(theirs => theirs.Songs.Count == 0).Select(theirs => theirs.Artist.ToString()).ToArray() is { Length: > 0 } alone)
+                {
+                    <p class="sp-only"><Icon Name="IconName.Info" /><span>@(alone.Length == 1 ? L["This is the only song by {0} in the catalog.", alone[0]] : L["{0} have no other song in the catalog.", L["{0} and {1}", string.Join(", ", alone[..^1]), alone[^1]]])</span></p>
+                }
+            </article>
+            <SongDetails @rendermode="RenderModes.Interactive" Address="@Address" Mix="_mix" />
+        }
+        else if (_sharedBy.Count > 0)
+        {
+            <article><SongsOfOneName Songs="_sharedBy" Known="_known" Mix="_mix" /></article>
+        }
+        else
+        {
+            <NothingAtThisAddress Address="@Address" />
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private MixEnum _mix;
+    private Guid? _reader;
+    private KnownMixes _known = null!;
+    private SongPage? _page;
+    private SongText _text = null!;
+    private IReadOnlyList<SongInShort> _sharedBy = [];
+    private MostPlayedChart? _mostPlayed;
+    private bool _hasVideo;
+
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancel = HttpContext.RequestAborted;
+        (_mix, _reader) = (await UiSettings.GetSelectedMix(cancel), CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null);
+        var found = await Mediator.Send(new GetSongsAtAddressQuery(Address, _mix, _reader), cancel);
+        (_known, _sharedBy) = (found.Known, found.SharedBy);
+        if (found.Page is { } page)
+        {
+            _text = new SongText(L, _known, page, _mix);
+            var charts = page.Charts.Select(chart => chart.Chart.Id).ToArray();
+            if (_reader == null) _mostPlayed = await Mediator.Send(new GetMostPlayedChartQuery(charts, _mix), cancel);
+            if (charts.Length == 1) _hasVideo = (await Mediator.Send(new GetChartVideosQuery(charts), cancel)).Any();
+            _page = page;
+        }
+        else if (_sharedBy.Count == 0) NotFoundWithWordsOfItsOwn.Answer(HttpContext.Response);
+    }
+
+    private RenderFragment<SongInShort> SinceAndUntil => song => @<text>@(song.Mixes.Contains(_mix) ? _text.YearOf(song.Mixes[0]) : L["{0}, last on {1}", _text.YearOf(song.Mixes[0]), song.Mixes[^1].GetShortName()])</text>;
+
+    private RenderFragment<SongInShort> ByWhom => song => @<span translate="no">@SongFacts.CreditOf(song.Song)</span>;
+
+    private static string NameOf(SongsOfTheSameUpdate update)
+    {
+        var mix = update.Mix.GetName();
+        return update.IsTheMixsFirst ? mix : $"{mix} {VersionStampText.Patch(update.Update!) ?? update.Update!.Version}";
+    }
+}

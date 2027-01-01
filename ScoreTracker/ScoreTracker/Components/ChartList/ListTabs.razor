@@ -1,0 +1,33 @@
+<nav class="cl-tabs" aria-label="@L["What’s listed"]">
+    @foreach (var (list, name) in _lists)
+    {
+        @if (list == Asked.Of)
+        {
+            <a @key="list" href="@Asked.On(list).Written" aria-current="page"><h1>@name</h1></a>
+        }
+        else
+        {
+            <a @key="list" href="@Asked.On(list).Written">@name<small>@HowMany(list)</small></a>
+        }
+    }
+</nav>
+<button type="button" class="cl-lists" popovertarget="@_menu" aria-haspopup="menu" aria-expanded="false"><b>@_lists.First(list => list.List == Asked.Of).Name</b><Icon Name="IconName.Expand" /></button>
+<div class="piu-float piu-menu cl-others" popover id="@_menu" role="menu" aria-label="@L["What’s listed"]" data-place="bottom start">
+    @foreach (var (list, name) in _lists)
+    {
+        <a @key="list" href="@Asked.On(list).Written" role="menuitemradio" aria-checked="@(list == Asked.Of ? "true" : "false")"><span>@name</span><small>@HowMany(list)</small></a>
+    }
+</div>
+
+@code {
+    private readonly string _menu = $"lists-{Guid.NewGuid():N}"[..14];
+    private (Listed List, string Name)[] _lists = [];
+
+    [Parameter] [EditorRequired] public ChartListAddress Asked { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<Listed, int> Sizes { get; set; } = null!;
+
+    protected override void OnInitialized() => _lists = [(Listed.Charts, L["Charts: Charts"]), (Listed.Songs, L["Songs"])];
+
+    private string HowMany(Listed list) => Sizes.GetValueOrDefault(list).ToString("N0");
+}

@@ -4268,6 +4268,19 @@ button.tier-chart-card {
     text-wrap: balance;
 }
 
+.chart-hero-song {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+    text-underline-offset: .15em;
+}
+
+.chart-hero-song:hover {
+    color: var(--mix-primary);
+    text-decoration-color: currentColor;
+}
+
 .chart-hero-sub {
     display: flex;
     align-items: center;

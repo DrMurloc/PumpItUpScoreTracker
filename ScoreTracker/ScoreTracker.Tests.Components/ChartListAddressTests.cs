@@ -257,6 +257,8 @@ public sealed class ChartListAddressTests
         var read = (await Read(address)).For(isSignedIn: true);
 
         Assert.Equal((from, $"/Charts?{written}"), (ChartListMixes.Write(read.FilterIsFrom), read.Written));
+        var songs = await _reader.Read(read.On(Listed.Songs).Written, MixEnum.Phoenix2, of: Listed.Songs);
+        Assert.Equal((from, read.Filter, $"/Songs?{written.Replace("&Page=2", "")}"), (ChartListMixes.Write(songs.FilterIsFrom), songs.Filter, songs.Written));
     }
 
     [Theory]

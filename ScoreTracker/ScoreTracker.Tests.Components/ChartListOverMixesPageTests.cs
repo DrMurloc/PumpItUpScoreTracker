@@ -187,7 +187,8 @@ public sealed class ChartListOverMixesPageTests : ComponentTestBase
         var page = First("?Mixes=All");
         var (slam, pickMe) = (page.FindAll(".piu-chart")[0], page.FindAll(".piu-chart")[1]);
 
-        Assert.Equal("First on Prex 3 as Crazy 9. 17 on XX, 18 on Phoenix 2. Missing on Exceed, Exceed 2, Zero, NX, NX2, NXA, Fiesta, Fiesta EX, Fiesta 2, Prime, Prime 2 and Phoenix. Your best: SS on XX", slam.QuerySelector(".piu-trail .piu-hide")!.TextContent);
+        Assert.Equal("/Songs/slam", slam.QuerySelector(".piu-trail")!.GetAttribute("href"));
+        Assert.Equal("Slam: First on Prex 3 as Crazy 9. 17 on XX, 18 on Phoenix 2. Missing on Exceed, Exceed 2, Zero, NX, NX2, NXA, Fiesta, Fiesta EX, Fiesta 2, Prime, Prime 2 and Phoenix. Your best: SS on XX. Open the song", slam.QuerySelector(".piu-trail .piu-hide")!.TextContent);
         Assert.Equal((null, "XX"), (slam.QuerySelector(".of")?.TextContent, pickMe.QuerySelector(".of")?.TextContent));
         Assert.Equal(("Not played", "XX"), (slam.QuerySelector(".line .none")!.TextContent, slam.QuerySelector(".elsewhere small")!.TextContent));
         Assert.Null(pickMe.QuerySelector(".elsewhere"));
@@ -390,6 +391,8 @@ public sealed class ChartListOverMixesPageTests : ComponentTestBase
     private sealed class NotLiveYet : ComponentBase
     {
         [Parameter] public Guid Opens { get; set; }
+
+        [Parameter] public Listed Of { get; set; }
 
         protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder) => builder.AddMarkupContent(0, $"<i data-opens=\"{Opens}\"></i>");
     }

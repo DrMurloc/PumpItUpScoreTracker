@@ -7,6 +7,7 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 internal sealed class PqlContext
 {
     private readonly CancellationToken _cancellation;
+    private readonly Listed _of;
     private readonly PqlEngine _engine;
     private readonly Dictionary<string, PqlChartSet> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PqlReading> _read = new(StringComparer.Ordinal);
@@ -23,14 +24,15 @@ internal sealed class PqlContext
         Fields = mixes.Fields.Where(field => (IsSignedIn || !field.AboutThePlayer) && Words.Offers(field) &&
                                              (OffersEveryMix || field != PqlFields.ScoringLevel ||
                                               !mixes.Newest.UsesLegacyScoring())).ToArray();
-        _cancellation = cancellation;
+        (_cancellation, _of) = (cancellation, question.Of);
         _engine = new PqlEngine(mixes, player, among);
         Meanings = new PqlMeanings(this);
     }
 
-    public static PqlContext OfEveryMix(PqlMixes mixes, PqlPlayer player, Guid? userId, CancellationToken cancellation)
+    public static PqlContext OfEveryMix(PqlMixes mixes, PqlPlayer player, Guid? userId, CancellationToken cancellation,
+        Listed of = Listed.Charts)
     {
-        return new PqlContext(mixes, player, new GetPqlHelpQuery(mixes.Each, userId, "") { OffersEveryMix = true }, cancellation);
+        return new PqlContext(mixes, player, new GetPqlHelpQuery(mixes.Each, userId, "") { OffersEveryMix = true, Of = of }, cancellation);
     }
 
     public PqlMixes Mixes { get; }
@@ -54,6 +56,11 @@ internal sealed class PqlContext
     public PqlMeanings Meanings { get; }
 
     public PqlChartSet All => _engine.All;
+
+    public int HowMany(PqlChartSet charts)
+    {
+        return Mixes.Count(_of, charts);
+    }
 
     public PqlReading Read(string text)
     {

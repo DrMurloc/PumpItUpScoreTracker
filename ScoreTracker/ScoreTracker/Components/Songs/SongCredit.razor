@@ -1,0 +1,5 @@
+@if (SongFacts.CreditOf(Song) is { } artist) {@InASentence.With(L["Charts: by {0}"], @<span translate="no">@artist</span>)} else {@L["Artist unknown"]}
+
+@code {
+    [Parameter] [EditorRequired] public Song Song { get; set; } = null!;
+}

@@ -1,0 +1,5 @@
+<p class="sp-facts">@foreach (var fact in Facts) {<span>@fact</span>@(" ")}</p>
+
+@code {
+    [Parameter] [EditorRequired] public IEnumerable<RenderFragment> Facts { get; set; } = [];
+}

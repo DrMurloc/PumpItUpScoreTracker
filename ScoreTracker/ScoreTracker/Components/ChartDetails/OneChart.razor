@@ -45,6 +45,10 @@
                             <p class="cd-says">@howHard</p>
                         }
                         <p class="cd-known">@foreach (var fact in ChartFacts.Of(opened.Chart, L)) {<span>@fact</span>@(" ")}</p>
+                        @if (!IsOnTheSongsPage && Features.IsOn(FeatureToggle.EveryMix))
+                        {
+                            <WayToTheSong Chart="opened.Chart.Id" />
+                        }
                     }
                 </div>
             </ChildContent>

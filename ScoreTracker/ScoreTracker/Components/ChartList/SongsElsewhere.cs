@@ -7,7 +7,7 @@ using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.ChartList;
 
-public sealed record SongsElsewhere(int Charts, ChartListAddress Address, IReadOnlyList<SongElsewhere> Songs)
+public sealed record SongsElsewhere(int Count, ChartListAddress Address, IReadOnlyList<SongElsewhere> Songs)
 {
     private const int MostSongs = 8;
     private const int ChartsOfAFewSongs = 240;
@@ -17,6 +17,16 @@ public sealed record SongsElsewhere(int Charts, ChartListAddress Address, IReadO
         if (list.Page.Count > 0 || !list.Page.IsWhole || ChartListMixes.AreAll(list.Asked.Mixes)) return null;
         var question = new ChartListQuestion(list.Asked).Over(ChartListMixes.All, list.Mix);
         var asked = question.Address;
+        if (list.Of == Listed.Songs)
+        {
+            var songs = await mediator.Send(new GetSongListQuery(ChartListMixes.All, list.Reader, list.Mix)
+            {
+                Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, PageSize = MostSongs
+            });
+            return songs.Count == 0 ? null : new SongsElsewhere(songs.Count, question.FilterIsFrom == null ? asked : asked with { Filter = songs.Filter, FilterIsFrom = null },
+                list.IsOfSeveral || songs.Count > MostSongs ? [] : songs.Songs.Select(SongElsewhere.Of).ToArray());
+        }
+
         var page = await mediator.Send(new GetChartListQuery(ChartListMixes.All, list.Reader)
         {
             Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, Sort = ChartSearchSort.Name, PageSize = ChartsOfAFewSongs
@@ -38,10 +48,19 @@ public sealed record SongElsewhere(Song Song, MixEnum First, MixEnum Last, IRead
 
     public static SongElsewhere Of(IReadOnlyList<ChartSearchResult> charts)
     {
-        var mixes = charts.SelectMany(result => result.Life).Select(on => on.Mix).Distinct().ToArray();
+        return Of(charts[0].Chart.Song, charts.SelectMany(result => result.Life).Select(on => on.Mix).Distinct().ToArray(), charts.Select(result => result.Chart));
+    }
+
+    public static SongElsewhere Of(SongInAList song)
+    {
+        return Of(song.Song, song.Mixes, song.Charts.Concat(song.Others));
+    }
+
+    private static SongElsewhere Of(Song song, IReadOnlyCollection<MixEnum> mixes, IEnumerable<Chart> charts)
+    {
         var last = ChartListMixes.NewestOf(mixes);
-        var there = charts.Select(result => result.Chart).Where(chart => chart.Mix == last).ToLookup(chart => chart.Type);
-        return new SongElsewhere(charts[0].Chart.Song, mixes.MinBy(mix => mix.DisplayOrder()), last, Sides.Where(there.Contains)
+        var there = charts.Where(chart => chart.Mix == last).ToLookup(chart => chart.Type);
+        return new SongElsewhere(song, mixes.MinBy(mix => mix.DisplayOrder()), last, Sides.Where(there.Contains)
             .Select(side => (there[side].MinBy(chart => (int)chart.Level)!, there[side].MaxBy(chart => (int)chart.Level)!)).ToArray());
     }
 }

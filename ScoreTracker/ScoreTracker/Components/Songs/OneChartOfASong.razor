@@ -1,0 +1,49 @@
+<section class="sp-one">
+    <FactsInALine Facts="Facts" />
+    @if (ShowsYours)
+    {
+        <div class="own">
+            @if (_yours is { } yours)
+            {
+                @if (yours.Mix != Chart.Mix)
+                {
+                    <small translate="no">@yours.Mix.GetShortName()</small>
+                }
+                <Score Value="ListedCharts.ScoreOf(yours.My)!" Mix="yours.Mix" style="@ListedCharts.InkOf(yours.My!)" />
+            }
+            else
+            {
+                <span class="none">@L["Not played"]</span>
+            }
+        </div>
+    }
+    <Button Href="@Chart.CanonicalPath()" Icon="@(HasVideo ? IconName.Watch : IconName.Graph)" data-chart="@Chart.Id" data-plays="@(HasVideo ? "" : null)">@(HasVideo ? L["Watch it"] : L["Open the chart"])</Button>
+</section>
+
+@code {
+    private ChartOnAMix? _yours;
+
+    [Parameter] [EditorRequired] public ChartOfASong Only { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public KnownMixes Known { get; set; } = null!;
+
+    [Parameter] public bool ShowsYours { get; set; }
+
+    [Parameter] public bool HasVideo { get; set; }
+
+    private Chart Chart => Only.Chart;
+
+    private IEnumerable<RenderFragment> Facts
+    {
+        get
+        {
+            yield return @<span translate="no">@Chart.Mix.GetName()@(Update is { } update ? $", {VersionStampText.Patch(update) ?? update.Version}" : null)</span>;
+            if (Chart.AddedIn?.ReleaseDate is { } day) yield return @<text>@VersionStampText.Day(day)</text>;
+            if (Chart.NoteCount is > 0 and var notes) yield return @<text>@L["{0} notes", notes.ToString("N0")]</text>;
+        }
+    }
+
+    private VersionStamp? Update => Chart.AddedIn is { } update && Known.FirstUpdates.GetValueOrDefault(Chart.Mix) != update ? update : null;
+
+    protected override void OnParametersSet() => _yours = Only.Life.Where(on => on.My != null).MaxBy(on => on.Mix.DisplayOrder());
+}

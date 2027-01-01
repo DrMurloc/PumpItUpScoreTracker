@@ -152,7 +152,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
         PiuGame.MapPiuGameSite();
     }
 
-    private void ForgetWhatTheSiteKeeps()
+    public void ForgetWhatTheSiteKeeps()
     {
         Site.GetRequiredService<IChartRepository>().ClearCache();
         _cache.Forget();

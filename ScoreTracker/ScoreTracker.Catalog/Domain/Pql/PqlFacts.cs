@@ -7,14 +7,7 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 internal sealed record PqlChart(Chart Chart, IReadOnlyList<Chart> Life, IReadOnlyList<string> Skills, decimal? Nps,
     TierListCategory? PassDifficulty, TierListCategory? ScoreDifficulty, double? ScoringLevel)
 {
-    public int? LevelChanges
-    {
-        get
-        {
-            var levels = Life.Where(on => !on.Mix.IsBesideTheMainLine() && !on.Mix.HasTheOldScale()).Select(on => (int)on.Level).ToArray();
-            return levels.Length == 0 ? null : levels.Skip(1).Where((level, before) => level != levels[before]).Count();
-        }
-    }
+    public int? LevelChanges => PqlLife.LevelChangesIn(Life);
 }
 
 [ExcludeFromCodeCoverage]
@@ -48,6 +41,12 @@ internal static class PqlLife
     public const string Uprated = "Uprated";
     public const string Downrated = "Downrated";
     public const string Back = "Back";
+
+    public static int? LevelChangesIn(IEnumerable<Chart> life)
+    {
+        var levels = life.Where(on => !on.Mix.IsBesideTheMainLine() && !on.Mix.HasTheOldScale()).Select(on => (int)on.Level).ToArray();
+        return levels.Length == 0 ? null : levels.Skip(1).Where((level, before) => level != levels[before]).Count();
+    }
 
     public static PqlLevel? LevelOf(Chart chart)
     {

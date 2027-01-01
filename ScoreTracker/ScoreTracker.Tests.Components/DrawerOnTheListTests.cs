@@ -392,7 +392,7 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
             _ = what switch
             {
                 "a word" => view.OnType.InvokeAsync("slam"),
-                "To Do" => view.OnToDo.InvokeAsync(view.List.Page.Charts[0].Chart),
+                "To Do" => view.OnToDo.InvokeAsync(view.List.Charts.Charts[0].Chart),
                 "a quick filter" => view.OnQuick.InvokeAsync(QuickFilterKind.NotPassed),
                 _ => view.OnTakeOut.InvokeAsync(view.List.Page.Conditions.First(condition => condition.Text == "level = S22"))
             };

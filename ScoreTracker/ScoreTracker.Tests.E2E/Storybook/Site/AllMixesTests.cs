@@ -232,10 +232,10 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await ListsAsManyAsTheBarSaysOfAsync("Prime2");
 
         Line.Cut();
-        await Expect(Page.Locator(".cl[data-offline]")).ToHaveCountAsync(1, Patiently);
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(1, Patiently);
         if (letsGoMeanwhile) await hand.UpAsync();
         Line.Restore();
-        await Expect(Page.Locator(".cl[data-offline]")).ToHaveCountAsync(0, Patiently);
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(0, Patiently);
         if (!letsGoMeanwhile) await hand.UpAsync();
 
         await AddressIsAsync($"?Mixes={mix}");

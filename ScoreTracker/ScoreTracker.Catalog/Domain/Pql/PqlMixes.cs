@@ -89,6 +89,11 @@ internal sealed class PqlMixes
         return new PqlMixes(_sheet.WithTheNoteCountsOf(catalog), Each);
     }
 
+    public int Count(Contracts.Listed of, PqlChartSet charts)
+    {
+        return of == Contracts.Listed.Songs ? _sheet.CountSongsOf(charts) : charts.Count;
+    }
+
     public PqlColumn Column(PqlField field)
     {
         return _sheet.Column(field);

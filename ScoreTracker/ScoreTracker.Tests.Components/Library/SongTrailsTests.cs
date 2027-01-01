@@ -82,6 +82,34 @@ public sealed class SongTrailsTests : ComponentTestBase
         Assert.Empty(gone.FindAll(".who > img"));
     }
 
+    [Fact]
+    [Trait("Verifies", "MIXKIT-005")]
+    public void AnOldLevelsNameStaysBesideTheStepArtistWhereASongBeganOnOneOfTheLastMixesBeforeExceed()
+    {
+        var bee = Draw([Trails.Of("Bee", ChartType.Double, (Premiere3, Premiere3, 8, null), (Prex3, Prex3, 9, LegacySlot.Freestyle), (Exceed, Phoenix2, 9, null)), Trails.Of("Bee", ChartType.HalfDouble, (Premiere3, Prex3, 8, null), (Infinity, Infinity, 8, null))]);
+        var winter = Draw([Trails.Of("Winter", ChartType.Double, (Premiere, Prex2, 8, null), (Premiere3, Prex3, 8, LegacySlot.Freestyle), (Exceed, Phoenix2, 9, null))]);
+
+        Assert.Equal(["Double 8, from its left edge", "Freestyle 9, to its right edge, raised", "Half-Double 8, from its left edge"], bee.FindAll(".was:not(.once) > .then").Select(Placed));
+        Assert.Contains("--places:minmax(1.88rem,.6fr) minmax(1.88rem,.6fr) 1rem ", bee.Find(".piu-songtrails").GetAttribute("style"));
+        Assert.Equal(["Double 8, from its left edge", "Freestyle 8, to its right edge, raised"], winter.FindAll(".was:not(.once) > .then").Select(Placed));
+
+        static string Placed(IElement name) => $"{name.TextContent}, {(name.HasAttribute("data-end") ? "to its right edge" : "from its left edge")}{(name.HasAttribute("data-up") ? ", raised" : "")}";
+    }
+
+    [Fact]
+    [Trait("Verifies", "MIXKIT-002")]
+    public void OnAPhoneTwoScoresSideBySideStayTwoNumbersOnASongAsOldAsSlam()
+    {
+        var slam = RenderComponent<SongTrails>(p => p.Add(s => s.Charts, [SampleTrails.SlamS18]).Add(s => s.Mix, XX)).Find(".piu-songtrails");
+        var passacaglia = Draw(SampleTrails.Passacaglia).Find(".piu-songtrails");
+
+        Assert.True(slam.HasAttribute("data-many"));
+        Assert.Equal(["k", "k"], slam.QuerySelectorAll(".me > .brief > span").Select(thousands => thousands.TextContent));
+        Assert.EndsWith("minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr) .375rem 1.25rem", slam.GetAttribute("style"));
+        Assert.False(passacaglia.HasAttribute("data-many"));
+        Assert.DoesNotContain("1.5fr", passacaglia.GetAttribute("style")!.Split("--few-places:")[1]);
+    }
+
     private IRenderedComponent<SongTrails> Draw(IReadOnlyList<ChartTrail> charts) =>
         RenderComponent<SongTrails>(p => p.Add(s => s.Charts, charts).Add(s => s.Mix, Phoenix2).Add(s => s.Years, SampleTrails.Years));
 

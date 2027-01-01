@@ -204,7 +204,9 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
 
         var list = await List(Named(to), filter: filter, userId: PlayerOne, how: query => query with { FilterIsFrom = Named(from) });
 
-        Assert.Equal(hasOthersOn, list.HasOtherQuickFiltersOn);
+        var songs = await SongListHandler().Handle(new GetSongListQuery(Named(to), PlayerOne, MixEnum.Phoenix2) { Filter = filter, FilterIsFrom = Named(from) }, CancellationToken.None);
+
+        Assert.Equal((hasOthersOn, hasOthersOn, list.Filter), (list.HasOtherQuickFiltersOn, songs.HasOtherQuickFiltersOn, songs.Filter));
         if (!hasOthersOn) Assert.Equal(Said((await Numbers(Named(from), null, filter, PlayerOne)).Charts), Said((await Numbers(Named(to), null, list.Filter, PlayerOne)).Charts));
         else Assert.NotEqual(Said((await Numbers(Named(from), null, filter, PlayerOne)).Charts), Said((await Numbers(Named(to), null, list.Filter, PlayerOne)).Charts));
         Assert.False((await List(Named(to), filter: list.Filter, userId: PlayerOne)).HasOtherQuickFiltersOn);

@@ -14,7 +14,7 @@
         @if (_side == Side.Pql)
         {
             <div class="fd-pql">
-                <PqlField @key="PlainSearch" @ref="_field" Mixes="Mixes" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="HearAsync" PlainSearch="@PlainSearch" InFlow="true" StartsInIt="true" ShowsWays="true">
+                <PqlField @key="PlainSearch" @ref="_field" Mixes="Mixes" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="HearAsync" PlainSearch="@PlainSearch" Of="Of" InFlow="true" StartsInIt="true" ShowsWays="true">
                     <Under>@if (_reads != null) {<p class="fd-says">@_reads</p>}</Under>
                 </PqlField>
             </div>
@@ -22,7 +22,7 @@
     </ChildContent>
     <Foot>
         <Button Kind="Kind.Quiet" Disabled="@(_filter.Length == 0 && _written.Length == 0)" OnClick="ClearAsync" data-unfilter-all>@L["Charts: Clear all"]</Button>
-        <Button Kind="Kind.Primary" ClosesDialog="true">@(_count is { } charts ? L[charts == 1 ? "Show {0} chart" : "Show {0} charts", charts.ToString("N0")] : L["Filters"])</Button>
+        <Button Kind="Kind.Primary" ClosesDialog="true">@(_count is { } charts ? ShowThem(charts) : L["Filters"])</Button>
     </Foot>
 </Dialog>
 
@@ -61,6 +61,8 @@
     [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
 
     [Parameter] [EditorRequired] public Guid? UserId { get; set; }
+
+    [Parameter] public Listed Of { get; set; }
 
     [Parameter] public string Filter { get; set; } = "";
 
@@ -161,7 +163,7 @@
             if (how == null) WrittenFor = Mixes;
             var asked = new GetFilterOptionsQuery(WrittenFor, UserId, _filter)
             {
-                PlainSearch = PlainSearch, Open = WhatIsOpen(), SongArtist = _songArtist, StepArtist = _stepArtist
+                Of = Of, PlainSearch = PlainSearch, Open = WhatIsOpen(), SongArtist = _songArtist, StepArtist = _stepArtist
             };
             var options = await Mediator.Send(how?.Invoke(asked) ?? asked);
             if (how != null) (_filter, _written) = (options.Filter, options.Filter);
@@ -190,7 +192,7 @@
     private async Task CountWithoutAFilterAsync()
     {
         var (mixes, typed) = (_given.Mixes, PlainSearch);
-        var all = await Mediator.Send(new GetFilterOptionsQuery(Mixes, UserId, "") { PlainSearch = typed, Open = [] });
+        var all = await Mediator.Send(new GetFilterOptionsQuery(Mixes, UserId, "") { Of = Of, PlainSearch = typed, Open = [] });
         if (_isGone || _filter.Length > 0 || _given.Mixes != mixes || PlainSearch != typed) return;
         _count = all.Count;
         StateHasChanged();
@@ -215,6 +217,14 @@
             await DispatchExceptionAsync(error);
         }
     }
+
+    private string ShowThem(int count) => (Of, count) switch
+    {
+        (Listed.Songs, 1) => L["Show {0} song", count],
+        (Listed.Songs, _) => L["Show {0} songs", count.ToString("N0")],
+        (_, 1) => L["Show {0} chart", count],
+        _ => L["Show {0} charts", count.ToString("N0")]
+    };
 
     private IReadOnlyCollection<FilterPart> WhatIsOpen() =>
     [

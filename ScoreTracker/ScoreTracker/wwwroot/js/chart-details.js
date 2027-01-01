@@ -5,6 +5,8 @@ const LOW = .6, SHOWS = 260, AROUND = 8, TABS = '.cd-about > .piu-tabs > [role=t
 const paneOf = about => { const body = about.closest('dialog').querySelector(':scope > .body'), column = about.parentElement; return getComputedStyle(column).overflowY === 'visible' ? body : column; };
 const placeOf = (el, pane) => el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
 
+document.addEventListener('click', e => { const way = e.target.closest?.('dialog[data-cd] a[data-closes]'); if (way && !e.defaultPrevented && PIU.isPlain(e)) way.closest('dialog').close(); });
+
 export function bringUp(line) {
     const about = line?.closest('.cd-about');
     if (!about) return;

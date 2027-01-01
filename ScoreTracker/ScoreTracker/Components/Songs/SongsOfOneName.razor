@@ -1,0 +1,45 @@
+@{
+    var name = Songs[0].Song.Name.ToString();
+}
+<nav class="sp-way" aria-label="@L["Charts: Where you are"]"><TextLink Href="/Songs" Quiet="true">@L["Songs"]</TextLink></nav>
+<header class="sp-plain">
+    <h1 translate="no">@name</h1>
+    <p class="lead">@(Songs.Count == 2 ? L["Two songs have this name."] : L["{0} songs have this name.", Songs.Count])</p>
+</header>
+<div class="sp-twins">
+    @foreach (var item in _items)
+    {
+        <article @key="item.Href">
+            <a class="to" href="@item.Href"><span class="pic"><Jacket Song="item.Song" Shape="JacketShape.Cover" Eager="true" /></span><h2 class="piu-h2" translate="no">@item.Song.Name</h2></a>
+            <p><SongCredit Song="item.Song" /></p>
+            <FactsInALine Facts="FactsOf(item)" />
+            <div class="ends">@foreach (var (lowest, highest) in item.Ends()) {<span @key="lowest.Chart.Type"><ScoreTracker.Components.DifficultyBubble Chart="lowest.Chart" Mix="lowest.Mix" NamesItsType="true" />@if (highest != lowest) {<i></i><ScoreTracker.Components.DifficultyBubble Chart="highest.Chart" Mix="highest.Mix" NamesItsType="true" />}</span>}</div>
+            @MixStrip.Drawn(item, Known.WithSongs, L)
+        </article>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<SongItem> _items = [];
+
+    [Parameter] [EditorRequired] public IReadOnlyList<SongInShort> Songs { get; set; } = [];
+
+    [Parameter] [EditorRequired] public KnownMixes Known { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    protected override void OnParametersSet() => _items = Songs.Select(song => new SongItem(song.Song, Mix, song.Mixes) { Href = song.Song.PagePath(), Charts = song.Charts.Select(chart => new ChartItem(chart, chart.Mix)).ToArray() }).ToArray();
+
+    private IEnumerable<RenderFragment> FactsOf(SongItem song)
+    {
+        if (SongFacts.SpeedOf(song.Song, L) is { } speed) yield return InASentence.With(L["{0} BPM"], @<b>@speed</b>);
+        yield return InASentence.With(song.Charts.Count == 1 ? L["{0} chart"] : L["{0} charts"], @<b>@song.Charts.Count</b>);
+        yield return @<text>@Stood(song)</text>;
+    }
+
+    private string Stood(SongItem song)
+    {
+        var (first, last) = (song.Mixes.MinBy(mix => mix.DisplayOrder()), song.Mixes.MaxBy(mix => mix.DisplayOrder()));
+        return first == last ? first.GetName() : song.Mixes.Contains(Mix) ? L["{0} to now", first.GetName()] : L["{0} to {1}", first.GetName(), last.GetName()];
+    }
+}

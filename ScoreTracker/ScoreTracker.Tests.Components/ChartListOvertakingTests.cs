@@ -122,7 +122,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
 
     private static MixEnum Looked(IRenderedFragment page) => page.FindComponent<MixBar>().Instance.Looked.Single();
 
-    private static MixEnum ReadOn(IRenderedFragment page) => page.FindComponent<ChartListView>().Instance.List.Page.Charts[0].Chart.Mix;
+    private static MixEnum ReadOn(IRenderedFragment page) => page.FindComponent<ChartListView>().Instance.List.Charts.Charts[0].Chart.Mix;
 
     private static int? NumberOnXx(IRenderedFragment page) => page.FindComponent<MixBar>().Instance.Counts.TryGetValue(MixEnum.XX, out var count) ? count : null;
 
@@ -130,7 +130,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
 
     private static async Task Save(IRenderedComponent<LiveChartList> page)
     {
-        await page.InvokeAsync(() => page.FindComponent<ChartListView>().Instance.OnRecord.InvokeAsync(page.FindComponent<ChartListView>().Instance.List.Page.Charts[0].Chart));
+        await page.InvokeAsync(() => page.FindComponent<ChartListView>().Instance.OnRecord.InvokeAsync(page.FindComponent<ChartListView>().Instance.List.Charts.Charts[0].Chart));
         await page.InvokeAsync(() => { _ = page.FindComponent<ScoreInPlace>().Instance.OnSave.InvokeAsync(new ScoreEntry(955_555, PhoenixPlate.SuperbGame)); });
     }
 
