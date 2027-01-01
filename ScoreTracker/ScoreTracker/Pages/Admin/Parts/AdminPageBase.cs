@@ -16,7 +16,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     private readonly HashSet<Guid> _over = [];
     private readonly HashSet<string> _beingPutAway = [];
     private IReadOnlyList<LastRunRecord> _last = [];
-    private (TelemetryRecord? Telemetry, TransientIssuesRecord All)? _issues;
+    private (LoggedRecord? Logged, TransientIssuesRecord All)? _issues;
     private AzureAnswer _azure = AzureAnswer.IsAsked;
     private IDisposable? _news;
     private int _reads;
@@ -40,8 +40,8 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     {
         get
         {
-            var telemetry = Azure.Telemetry;
-            if (_issues is not { } known || known.Telemetry != telemetry) _issues = known = (telemetry, IssueRules.Gather(Now, telemetry, _last, Health.Troubles, PutAway));
+            var logged = Azure.Telemetry?.Logged;
+            if (_issues is not { } known || known.Logged != logged) _issues = known = (logged, IssueRules.Gather(Now, logged, _last, Health.Troubles, PutAway));
             return known.All;
         }
     }

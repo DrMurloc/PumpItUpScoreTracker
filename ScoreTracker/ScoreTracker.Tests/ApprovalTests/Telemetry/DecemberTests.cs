@@ -155,7 +155,7 @@ public sealed class DecemberTests
     private static async Task<IReadOnlyList<TransientIssue>> IssuesAsync(DateTimeOffset now)
     {
         var telemetry = await ReadAsync(December(31, 12, 44), folder: Path.Combine(Recorded, "Month"));
-        return IssueRules.Gather(now, telemetry, CrashesThatMended.Select(at => Crash("rollup-season-stats", at) with { BrokeInARow = 0 }).ToArray(), [], []).Shown;
+        return IssueRules.Gather(now, telemetry?.Logged, CrashesThatMended.Select(at => Crash("rollup-season-stats", at) with { BrokeInARow = 0 }).ToArray(), [], []).Shown;
     }
 
     [Fact]
@@ -189,11 +189,11 @@ public sealed class DecemberTests
     [Trait("Verifies", "ISSUES-005")]
     public async Task WorkThatCrashedOnTheBusAndCallsThatSometimesWorkAreNotAmongTheErrorsAndOneWithoutWordsHasItsKind()
     {
-        var telemetry = (await ReadAsync(December(31, 12, 44), folder: Path.Combine(Recorded, "Month")))!;
+        var logged = (await ReadAsync(December(31, 12, 44), folder: Path.Combine(Recorded, "Month")))!.Logged!;
 
-        Assert.DoesNotContain(telemetry.Errors, error => error.Place.Contains("Consume", StringComparison.Ordinal));
-        Assert.Equal("System.FormatException", telemetry.Errors.Single(error => error.Place.EndsWith("GetUser", StringComparison.Ordinal)).Text);
-        Assert.Equal(["POST Example/Record"], telemetry.Refused.Select(refused => refused.Call).OfType<string>());
-        Assert.Equal(["personal"], telemetry.Refused.Single(refused => refused.Call != null).AskedBy);
+        Assert.DoesNotContain(logged.Errors, error => error.Place.Contains("Consume", StringComparison.Ordinal));
+        Assert.Equal("System.FormatException", logged.Errors.Single(error => error.Place.EndsWith("GetUser", StringComparison.Ordinal)).Text);
+        Assert.Equal(["POST Example/Record"], logged.Refused.Select(refused => refused.Call).OfType<string>());
+        Assert.Equal(["personal"], logged.Refused.Single(refused => refused.Call != null).AskedBy);
     }
 }

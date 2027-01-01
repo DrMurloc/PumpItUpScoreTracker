@@ -13,10 +13,8 @@ public sealed class IssueRulesTests
     private static readonly DateTimeOffset Now = new(2027, 1, 20, 15, 20, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset ThisHour = new(2027, 1, 20, 15, 0, 0, TimeSpan.Zero);
 
-    private static TelemetryRecord Telemetry(IEnumerable<LoggedErrorRecord>? errors = null, IEnumerable<RefusedRequestsRecord>? refused = null, Func<DateTimeOffset, int>? asked = null) => new([], [], [], [], [], [])
-    {
-        Errors = (errors ?? []).ToArray(), Refused = (refused ?? []).ToArray(), Asked = Enumerable.Range(0, 24 * 14).Select(ago => ThisHour.AddHours(-ago)).ToDictionary(hour => hour, hour => asked?.Invoke(hour) ?? 100)
-    };
+    private static LoggedRecord Logged(IEnumerable<LoggedErrorRecord>? errors = null, IEnumerable<RefusedRequestsRecord>? refused = null, Func<DateTimeOffset, int>? asked = null) =>
+        new(Enumerable.Range(0, 24 * 14).Select(ago => ThisHour.AddHours(-ago)).ToDictionary(hour => hour, hour => asked?.Invoke(hour) ?? 100), (errors ?? []).ToArray(), (refused ?? []).ToArray());
 
     private static HourCountRecord Hour(int hoursAgo, int count = 1) => new(ThisHour.AddHours(-hoursAgo), count);
 
@@ -28,10 +26,10 @@ public sealed class IssueRulesTests
 
     private static LoggedErrorRecord AScript(params HourCountRecord[] hours) => Error("Microsoft.JSInterop.JSException", "Importing a module script failed.", hours);
 
-    private static TransientIssuesRecord Gather(TelemetryRecord? telemetry, IReadOnlyCollection<LastRunRecord>? runs = null, Trouble? trouble = null, params PutAwayRecord[] putAway) =>
-        IssueRules.Gather(Now, telemetry, runs ?? [], trouble == null ? [] : [trouble], putAway);
+    private static TransientIssuesRecord Gather(LoggedRecord? logged, IReadOnlyCollection<LastRunRecord>? runs = null, Trouble? trouble = null, params PutAwayRecord[] putAway) =>
+        IssueRules.Gather(Now, logged, runs ?? [], trouble == null ? [] : [trouble], putAway);
 
-    private static TransientIssue Only(params LoggedErrorRecord[] errors) => Assert.Single(Gather(Telemetry(errors)).Shown);
+    private static TransientIssue Only(params LoggedErrorRecord[] errors) => Assert.Single(Gather(Logged(errors)).Shown);
 
     private static LastRunRecord Crash(string name, int daysAgo, int inARow = 0, RunKind kind = RunKind.Job) => new(new RunRecord(Guid.NewGuid(), name, kind, Now.AddDays(-daysAgo), Now.AddDays(-daysAgo), RunOutcome.Crashed, 1, TimeSpan.Zero, [], 0, 0), inARow, null, false);
 
@@ -67,7 +65,7 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-002")]
     public void AnErrorNobodyKnowsStandsByTheFirstOnesWordsWithThoseThatDifferInNumbersAndIds()
     {
-        var issues = Gather(Telemetry(
+        var issues = Gather(Logged(
         [
             Error("System.InvalidOperationException", "The jacket of song 4712 is empty", Hour(1)),
             Error("System.InvalidOperationException", AnUnknown, Hour(5)) with { Place = "Example.Jackets.Draw" },
@@ -114,7 +112,7 @@ public sealed class IssueRulesTests
     {
         var earlier = Enumerable.Range(1, earlierDays).Select(ago => Hour(24 * ago - 8, aDay)).Append(Day(25));
 
-        Assert.Equal(state, Gather(Telemetry([AScript([.. earlier, Hour(0, today)])], asked: hour => hour.Date == ThisHour.Date ? 150 : 100)).Shown.Single().State);
+        Assert.Equal(state, Gather(Logged([AScript([.. earlier, Hour(0, today)])], asked: hour => hour.Date == ThisHour.Date ? 150 : 100)).Shown.Single().State);
     }
 
     [Fact]
@@ -123,8 +121,8 @@ public sealed class IssueRulesTests
     {
         var errors = new[] { AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 4)), Hour(0, 40)]) };
 
-        Assert.Equal(IssueState.MoreThanUsual, Gather(Telemetry(errors)).Shown.Single().State);
-        Assert.Equal(IssueState.NowAndThen, Gather(Telemetry(errors, asked: hour => hour.Date == ThisHour.Date ? 1000 : 100)).Shown.Single().State);
+        Assert.Equal(IssueState.MoreThanUsual, Gather(Logged(errors)).Shown.Single().State);
+        Assert.Equal(IssueState.NowAndThen, Gather(Logged(errors, asked: hour => hour.Date == ThisHour.Date ? 1000 : 100)).Shown.Single().State);
     }
 
     [Fact]
@@ -133,7 +131,7 @@ public sealed class IssueRulesTests
     {
         var steady = Enumerable.Range(0, 24 * 14).Select(ago => new HourCountRecord(ThisHour.AddHours(-15 - ago), 10)).ToArray();
 
-        Assert.Equal(IssueState.Everyday, IssueRules.Gather(ThisHour.AddHours(-13), Telemetry([AScript([.. steady, Hour(14, 10), Hour(13, 10)])]), [], [], []).Shown.Single().State);
+        Assert.Equal(IssueState.Everyday, IssueRules.Gather(ThisHour.AddHours(-13), Logged([AScript([.. steady, Hour(14, 10), Hour(13, 10)])]), [], [], []).Shown.Single().State);
     }
 
     [Theory]
@@ -145,10 +143,10 @@ public sealed class IssueRulesTests
     [InlineData(40, IssueState.NowAndThen, false)]
     public void ABusyDayStaysMoreThanUsualForHalfOfTheNextAndOnePutAwayOnItStaysAway(int hoursLater, IssueState state, bool isBack)
     {
-        var telemetry = Telemetry([AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), Hour(0, 20)])]);
+        var logged = Logged([AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), Hour(0, 20)])]);
         var away = Away(0, 10);
 
-        var (left, later) = (IssueRules.Gather(Now.AddHours(hoursLater), telemetry, [], [], []), IssueRules.Gather(Now.AddHours(hoursLater), telemetry, [], [], [away]));
+        var (left, later) = (IssueRules.Gather(Now.AddHours(hoursLater), logged, [], [], []), IssueRules.Gather(Now.AddHours(hoursLater), logged, [], [], [away]));
 
         Assert.Equal(state, left.Shown.Single().State);
         Assert.Equal(isBack, later.NoLongerPutAway.Count > 0);
@@ -173,7 +171,7 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-003")]
     public void TheyStandInTheOrderOfTheirNumbersAndThenTheLatestFirst()
     {
-        var issues = Gather(Telemetry(
+        var issues = Gather(Logged(
         [
             Error("System.Exception", AnUnknown, Days(5)),
             Error("System.ObjectDisposedException", "Everyday", Days([.. Enumerable.Range(1, 12)])),
@@ -191,13 +189,13 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-001")]
     public void WhatIsTroubleRightNowIsNotAmongThem()
     {
-        var telemetry = Telemetry([Error("System.OutOfMemoryException", "A"), Error("Microsoft.Data.SqlClient.SqlException", "B"), Error("System.Exception", "PiuGameApi")]);
+        var logged = Logged([Error("System.OutOfMemoryException", "A"), Error("Microsoft.Data.SqlClient.SqlException", "B"), Error("System.Exception", "PiuGameApi")]);
 
-        Assert.Equal(3, Gather(telemetry).Shown.Count);
-        Assert.DoesNotContain(Gather(telemetry, trouble: new OutOfMemory(Now, null, 0)).Shown, issue => issue.Cause == IssueCause.OutOfMemory);
-        Assert.DoesNotContain(Gather(telemetry, trouble: new SlowDatabase(true, null, 0, [])).Shown, issue => issue.Cause == IssueCause.SlowDatabase);
-        Assert.DoesNotContain(Gather(telemetry, trouble: new SilentPiuGame(Now, 1, TimeSpan.Zero)).Shown, issue => issue.Cause == IssueCause.SilentPiuGame);
-        Assert.Equal(3, Gather(telemetry, trouble: new SlowPages(TimeSpan.Zero)).Shown.Count);
+        Assert.Equal(3, Gather(logged).Shown.Count);
+        Assert.DoesNotContain(Gather(logged, trouble: new OutOfMemory(Now, null, 0)).Shown, issue => issue.Cause == IssueCause.OutOfMemory);
+        Assert.DoesNotContain(Gather(logged, trouble: new SlowDatabase(true, null, 0, [])).Shown, issue => issue.Cause == IssueCause.SlowDatabase);
+        Assert.DoesNotContain(Gather(logged, trouble: new SilentPiuGame(Now, 1, TimeSpan.Zero)).Shown, issue => issue.Cause == IssueCause.SilentPiuGame);
+        Assert.Equal(3, Gather(logged, trouble: new SlowPages(TimeSpan.Zero)).Shown.Count);
     }
 
     [Fact]
@@ -227,7 +225,7 @@ public sealed class IssueRulesTests
     {
         var from = countries == 0 ? new Dictionary<string, int>() : new Dictionary<string, int> { ["Chile"] = chile, ["Norway"] = norway };
 
-        var origin = Gather(Telemetry(refused: [new RefusedRequestsRecord(IssueCause.MissingSteps, null, [Hour(1)], from, [])])).Shown.Single().Origin;
+        var origin = Gather(Logged(refused: [new RefusedRequestsRecord(IssueCause.MissingSteps, null, [Hour(1)], from, [])])).Shown.Single().Origin;
 
         Assert.Equal((named, share), (origin?.Country, origin?.Share ?? 0));
     }
@@ -238,7 +236,7 @@ public sealed class IssueRulesTests
     {
         var hours = Days([.. Enumerable.Range(0, 14)]);
 
-        var issues = Gather(Telemetry(refused: [new(IssueCause.RefusedCall, "POST Example/Record", hours, new Dictionary<string, int>(), ["personal"]), new(IssueCause.RefusedCall, "GET Example/All", hours, new Dictionary<string, int>(), []), new(IssueCause.WrongDoor, null, hours, new Dictionary<string, int>(), [])])).Shown;
+        var issues = Gather(Logged(refused: [new(IssueCause.RefusedCall, "POST Example/Record", hours, new Dictionary<string, int>(), ["personal"]), new(IssueCause.RefusedCall, "GET Example/All", hours, new Dictionary<string, int>(), []), new(IssueCause.WrongDoor, null, hours, new Dictionary<string, int>(), [])])).Shown;
 
         Assert.Equal([("POST Example/Record", IssueState.NowAndThen), ("GET Example/All", IssueState.NowAndThen), (null, IssueState.Everyday)], issues.Select(issue => (issue.Call, issue.State)));
         Assert.Equal(["personal"], issues[0].AskedBy);
@@ -249,18 +247,18 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-005")]
     public void TheMixLinksCountryComesFromItsRequestsAndTheyAreNoLineOfTheirOwn()
     {
-        var issue = Assert.Single(Gather(Telemetry([Error("System.ArgumentNullException", "localUrl")], [new RefusedRequestsRecord(IssueCause.BareMixLink, null, [Hour(1)], new Dictionary<string, int> { ["Iceland"] = 9 }, [])])).Shown);
+        var issue = Assert.Single(Gather(Logged([Error("System.ArgumentNullException", "localUrl")], [new RefusedRequestsRecord(IssueCause.BareMixLink, null, [Hour(1)], new Dictionary<string, int> { ["Iceland"] = 9 }, [])])).Shown);
 
         Assert.Equal((IssueCause.BareMixLink, "Iceland"), (issue.Cause, issue.Origin?.Country));
     }
 
     private static PutAwayRecord Away(int daysAgo, double times = 0) => new("issue:BrokenScript", Now.AddDays(-daysAgo), times);
 
-    private static void AssertIsBack(bool isBack, TelemetryRecord? telemetry, PutAwayRecord away)
+    private static void AssertIsBack(bool isBack, LoggedRecord? logged, PutAwayRecord away)
     {
-        var issues = Gather(telemetry, null, null, away, new PutAwayRecord("tool:1", Now, 1));
+        var issues = Gather(logged, null, null, away, new PutAwayRecord("tool:1", Now, 1));
         Assert.Equal(isBack ? [away.Key] : [], issues.NoLongerPutAway);
-        if (telemetry?.Errors.Count > 0) Assert.Equal((isBack ? 1 : 0, isBack ? 0 : 1), (issues.Shown.Count, issues.PutAway.Count));
+        if (logged?.Errors.Count > 0) Assert.Equal((isBack ? 1 : 0, isBack ? 0 : 1), (issues.Shown.Count, issues.PutAway.Count));
     }
 
     [Fact]
@@ -268,7 +266,7 @@ public sealed class IssueRulesTests
     public void OnePutAwayComesBackOnADayItIsMoreThanUsual()
     {
         HourCountRecord[] before = [.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2))];
-        var (calm, busy) = (Telemetry([AScript([.. before, Hour(0, 3)])]), Telemetry([AScript([.. before, Hour(0, 20)])]));
+        var (calm, busy) = (Logged([AScript([.. before, Hour(0, 3)])]), Logged([AScript([.. before, Hour(0, 20)])]));
 
         AssertIsBack(false, calm, Away(1));
         AssertIsBack(true, busy, Away(1, 10));
@@ -285,14 +283,14 @@ public sealed class IssueRulesTests
     [InlineData(40, 16, true)]
     public void OnePutAwayComesBackAfterFourteenDaysWithoutIt(int putAwayDaysAgo, int cameDaysAgo, bool isBack)
     {
-        AssertIsBack(isBack, Telemetry([AScript([.. cameDaysAgo == 0 ? Array.Empty<HourCountRecord>() : [Day(cameDaysAgo)], new HourCountRecord(ThisHour, 1), Day(29)])]), Away(putAwayDaysAgo));
+        AssertIsBack(isBack, Logged([AScript([.. cameDaysAgo == 0 ? Array.Empty<HourCountRecord>() : [Day(cameDaysAgo)], new HourCountRecord(ThisHour, 1), Day(29)])]), Away(putAwayDaysAgo));
     }
 
     [Fact]
     [Trait("Verifies", "ISSUES-004")]
     public void OneThatIsGoneIsPutAwayNoLongerButNotWhileAzureIsSilent()
     {
-        AssertIsBack(true, Telemetry(), Away(1));
+        AssertIsBack(true, Logged(), Away(1));
         AssertIsBack(false, null, Away(1));
     }
 }

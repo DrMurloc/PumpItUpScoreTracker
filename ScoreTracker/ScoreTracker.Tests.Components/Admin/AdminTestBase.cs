@@ -149,7 +149,7 @@ public abstract class AdminTestBase : ComponentTestBase
         return new TelemetryRecord(
             Enumerable.Range(0, hours).Select(ago => new SiteHourRecord(start.AddHours(-ago), 0, TimeSpan.FromMilliseconds(320), 0, 22, 1.8)).Select((hour, ago) => site?.Invoke(ago, hour) ?? hour).ToArray(),
             Enum.GetValues<RemoteServer>().SelectMany(each => Enumerable.Range(0, 24).Select(ago => new ServerHourRecord(each, start.AddHours(-ago), 40, 0, TimeSpan.FromSeconds(1.2))).Select((hour, ago) => server?.Invoke(each, ago, hour) ?? hour)).ToArray(),
-            [], [], [], []);
+            [], [], [], []) { Logged = new LoggedRecord(new Dictionary<DateTimeOffset, int>(), [], []) };
     }
 
     private void Answers<TQuery, TAnswer>(Func<TAnswer> answer) where TQuery : IRequest<TAnswer>

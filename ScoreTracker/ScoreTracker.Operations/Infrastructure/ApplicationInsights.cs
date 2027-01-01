@@ -2,12 +2,13 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Azure.Core;
+using Microsoft.Extensions.Logging;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.Operations.Domain;
 
 namespace ScoreTracker.Operations.Infrastructure;
 
-internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetrySource source) : ITelemetryClient
+internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetrySource source, ILogger<ApplicationInsights> logger) : ITelemetryClient
 {
     private const int CallsShown = 9;
     private const int PagesShown = 6;
@@ -27,9 +28,13 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         ["oldfile"] = IssueCause.OldFile, ["steps"] = IssueCause.MissingSteps, ["doors"] = IssueCause.WrongDoor, ["mixset"] = IssueCause.BareMixLink
     };
 
+    internal TimeSpan PatienceForWhatWasLogged { get; init; } = TimeSpan.FromSeconds(8);
+
     public async Task<TelemetryRecord> Read(CancellationToken cancellationToken)
     {
         var address = source.Address ?? throw new NoAnswerException("no address is set");
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        patience.CancelAfter(PatienceForWhatWasLogged);
         var token = await source.Credential.GetTokenAsync(new TokenRequestContext([$"{address.GetLeftPart(UriPartial.Authority)}/.default"]), cancellationToken);
         using var client = clients.CreateClient(nameof(ApplicationInsights));
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
@@ -42,12 +47,12 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         var slowest = Ask(Question.SlowestPages, row => new PageSpeedRecord(row.Text("page").Replace("GET ", ""), row.Milliseconds("p50"), row.Milliseconds("p95")));
         var api = Ask(Question.Api, row => (Call: row.Text("name").Split(" [")[0], Calls: row.Count("rows_"), Failed: row.Count("bad"), Usual: row.Milliseconds("p50"), Slowest: row.Milliseconds("p95")));
         var tools = Ask(Question.Tools, row => (Tool: row.Text("tool"), Calls: row.Count("rows_"), Failed: row.Count("bad"), Slowest: row.Milliseconds("p95")));
-        var errors = Ask(Question.Errors, row => (Problem: row.Text("problemId"), Kind: row.Text("type"), Text: row.Text("msg"), Category: row.Text("cat")));
-        var errorHours = Ask(Question.ErrorHours, row => (Of: row.Text("problemId"), row.Time, Count: row.Count("kept")));
-        var refused = Ask(Question.RefusedHours, row => (Of: row.Text("k"), row.Time, Count: row.Count("kept")));
-        var countries = Ask(Question.RefusedFrom, row => (Of: row.Text("k"), Country: row.Text("country"), Count: row.Count("kept")));
-        var callers = Ask(Question.RefusedCallers, row => (Of: row.Text("k"), Caller: row.Text("caller"), Count: row.Count("kept")));
-        await Task.WhenAll(pages, timeouts, machine, memory, servers, slowest, api, tools, errors, errorHours, refused, countries, callers);
+        var errors = Ask(Question.Errors, row => (Problem: row.Text("problemId"), Kind: row.Text("type"), Text: row.Text("msg"), Category: row.Text("cat")), patience.Token);
+        var errorHours = Ask(Question.ErrorHours, row => (Of: row.Text("problemId"), row.Time, Count: row.Count("kept")), patience.Token);
+        var refused = Ask(Question.RefusedHours, row => (Of: row.Text("k"), row.Time, Count: row.Count("kept")), patience.Token);
+        var countries = Ask(Question.RefusedFrom, row => (Of: row.Text("k"), Country: row.Text("country"), Count: row.Count("kept")), patience.Token);
+        var callers = Ask(Question.RefusedCallers, row => (Of: row.Text("k"), Caller: row.Text("caller"), Count: row.Count("kept")), patience.Token);
+        await Task.WhenAll(pages, timeouts, machine, memory, servers, slowest, api, tools);
 
         var calls = await api;
         return new TelemetryRecord(HoursOf(await pages, await timeouts, await machine),
@@ -59,21 +64,41 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
             (await tools).Where(row => Guid.TryParse(row.Tool, out _)).GroupBy(row => Guid.Parse(row.Tool))
                 .Select(tool => new ToolCallsRecord(tool.Key, (double)tool.Sum(row => row.Failed) / tool.Sum(row => row.Calls), tool.Max(row => row.Slowest))).ToArray())
         {
-            Asked = (await pages).ToDictionary(row => row.Time, row => row.Asked), Errors = ErrorsOf(await errors, await errorHours),
-            Refused = RefusalsOf(calls.GroupBy(call => call.Call).Where(call => call.Sum(each => each.Calls) >= EnoughCalls && call.All(each => each.Failed == each.Calls)).Select(call => call.Key).ToHashSet(), await refused, await countries, await callers)
+            Logged = await WhatWasLoggedAsync()
         };
 
-        async Task<IReadOnlyList<T>> Ask<T>(Question question, Func<AnswerRow, T> read)
+        async Task<LoggedRecord?> WhatWasLoggedAsync()
         {
+            try
+            {
+                await foreach (var answered in Task.WhenEach(errors, errorHours, refused, countries, callers)) await answered;
+                var alwaysRefused = calls.GroupBy(call => call.Call).Where(call => call.Sum(each => each.Calls) >= EnoughCalls && call.All(each => each.Failed == each.Calls)).Select(call => call.Key).ToHashSet();
+                return new LoggedRecord((await pages).ToDictionary(row => row.Time, row => row.Asked), ErrorsOf(await errors, await errorHours), RefusalsOf(alwaysRefused, await refused, await countries, await callers));
+            }
+            catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+            {
+                await patience.CancelAsync();
+                logger.LogWarning("The telemetry did not say what was logged: {Why}", e is NoAnswerException ? e.Message : e.GetType().Name);
+                return null;
+            }
+        }
+
+        async Task<IReadOnlyList<T>> Ask<T>(Question question, Func<AnswerRow, T> read, CancellationToken? forLess = null)
+        {
+            var until = forLess ?? cancellationToken;
             using var request = new HttpRequestMessage(HttpMethod.Post, $"{address.AbsoluteUri.TrimEnd('/')}/query");
             request.Content = JsonContent.Create(new { query = question.Query, timespan = $"P{question.Days}D" });
             request.Options.Set(Question.Asked, question.RecordedAs);
             try
             {
-                using var response = await client.SendAsync(request, cancellationToken);
+                using var response = await client.SendAsync(request, until);
                 if (!response.IsSuccessStatusCode) throw new NoAnswerException($"{question.RecordedAs} got {(int)response.StatusCode}");
-                using var answer = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+                using var answer = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(until), cancellationToken: until);
                 return AnswerRow.ReadAll(answer.RootElement).Select(read).ToArray();
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new NoAnswerException($"{question.RecordedAs} took too long");
             }
             catch (Exception e) when (e is not OperationCanceledException and not NoAnswerException)
             {

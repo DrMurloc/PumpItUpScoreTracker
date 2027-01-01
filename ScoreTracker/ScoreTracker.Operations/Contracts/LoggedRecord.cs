@@ -1,6 +1,9 @@
 namespace ScoreTracker.Operations.Contracts;
 
 [ExcludeFromCodeCoverage]
+public sealed record LoggedRecord(IReadOnlyDictionary<DateTimeOffset, int> Asked, IReadOnlyList<LoggedErrorRecord> Errors, IReadOnlyList<RefusedRequestsRecord> Refused);
+
+[ExcludeFromCodeCoverage]
 public sealed record HourCountRecord(DateTimeOffset Hour, int Count);
 
 [ExcludeFromCodeCoverage]

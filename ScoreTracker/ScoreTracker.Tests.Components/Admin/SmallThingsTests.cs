@@ -25,7 +25,7 @@ public sealed class SmallThingsTests : AdminTestBase
 
     private static LoggedErrorRecord Error(string kind, string text, params int[] daysAgo) => new(kind, "ScoreTracker.Example.ExampleSaga+<Handle>d__1.MoveNext", text, daysAgo.Select(ago => new HourCountRecord(Now.AddDays(-ago), 1)).ToArray());
 
-    private void Logged(params LoggedErrorRecord[] errors) => Telemetry = Measured() with { Errors = errors, Asked = Enumerable.Range(0, 24 * 14).ToDictionary(ago => Now.AddHours(-ago), _ => 100) };
+    private void Logged(params LoggedErrorRecord[] errors) => Telemetry = Measured() with { Logged = new LoggedRecord(Enumerable.Range(0, 24 * 14).ToDictionary(ago => Now.AddHours(-ago), _ => 100), errors, []) };
 
     private IRenderedFragment Home(string address = "/Admin") => Open<AdminHome>(address);
 
@@ -256,6 +256,26 @@ public sealed class SmallThingsTests : AdminTestBase
 
         Assert.Empty(Lines(page));
         Assert.Contains("which isn’t answering", Words(Section(page)!));
+        Assert.Single(PutAway);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-001")]
+    [Trait("Verifies", "ISSUES-004")]
+    [Trait("Verifies", "HEALTH-002")]
+    public void WithoutWhatWasLoggedTheHealthIsKnownAndOfTheSmallThingsOnlyTheCrashes()
+    {
+        Telemetry = Measured() with { Logged = null };
+        GivenRun(Run("process-pass-tier-list", Now.AddDays(-1)));
+        Runs.Add(new LastRunRecord(Run("process-pass-tier-list", Now.AddDays(-20), RunOutcome.Crashed, error: ATimeout), 0, null, false));
+        PutAway.Add(new PutAwayRecord("issue:DiscordReconnect", Now.AddDays(-20), 0));
+
+        var page = Home();
+
+        Assert.Equal("Everything is fine", Words(page.Find("h1")));
+        Assert.Empty(page.FindAll(".ad-hero .note a"));
+        Assert.Equal("The list of errors comes from Azure, which isn’t answering. Crashed work is written down here, and there was none.", Words(Section(page)!.QuerySelector(".ad-quiet")!));
+        Assert.Equal("The list of errors comes from Azure, which isn’t answering.", Words(Section(OpenPart("Charts"))!.QuerySelector(".ad-quiet")!));
         Assert.Single(PutAway);
     }
 

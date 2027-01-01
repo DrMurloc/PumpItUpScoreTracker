@@ -37,12 +37,12 @@ public static partial class IssueRules
         (IssueCause.DiscordRefusal, ["error 50013", "error 50001"])
     ];
 
-    public static TransientIssuesRecord Gather(DateTimeOffset now, TelemetryRecord? telemetry, IReadOnlyCollection<LastRunRecord> runs, IReadOnlyCollection<Trouble> troubles,
+    public static TransientIssuesRecord Gather(DateTimeOffset now, LoggedRecord? logged, IReadOnlyCollection<LastRunRecord> runs, IReadOnlyCollection<Trouble> troubles,
         IReadOnlyCollection<PutAwayRecord> putAway)
     {
-        var calendar = new Calendar(now, telemetry?.Asked ?? new Dictionary<DateTimeOffset, int>());
-        var all = Errors(telemetry, calendar).Concat(Requests(telemetry, calendar)).Append(Crashes(runs, calendar)).OfType<Found>().ToArray();
-        var mine = putAway.Where(away => away.Key.StartsWith(TransientIssue.KeyStart, StringComparison.Ordinal) && (telemetry != null || away.Key == KeyOf(IssueCause.CrashedWork))).ToDictionary(away => away.Key);
+        var calendar = new Calendar(now, logged?.Asked ?? new Dictionary<DateTimeOffset, int>());
+        var all = Errors(logged, calendar).Concat(Requests(logged, calendar)).Append(Crashes(runs, calendar)).OfType<Found>().ToArray();
+        var mine = putAway.Where(away => away.Key.StartsWith(TransientIssue.KeyStart, StringComparison.Ordinal) && (logged != null || away.Key == KeyOf(IssueCause.CrashedWork))).ToDictionary(away => away.Key);
         var back = mine.Values.Where(away => !StaysAway(away, all.FirstOrDefault(found => found.Issue.Key == away.Key), now)).Select(away => away.Key).ToHashSet();
         var shown = all.Where(found => !IsTrouble(found.Issue.Cause, troubles)).Select(found => found.Issue)
             .OrderBy(issue => issue.State).ThenByDescending(issue => issue.State == IssueState.Everyday ? issue.DaysSeen : 0)
@@ -51,9 +51,9 @@ public static partial class IssueRules
         return new TransientIssuesRecord(shown[false].ToArray(), shown[true].ToArray(), back.ToArray());
     }
 
-    private static IEnumerable<Found?> Errors(TelemetryRecord? telemetry, Calendar calendar)
+    private static IEnumerable<Found?> Errors(LoggedRecord? logged, Calendar calendar)
     {
-        return (telemetry?.Errors ?? []).Select(error => (Error: error, Cause: CauseOf(error), Words: WithoutNumbers(error.Text)))
+        return (logged?.Errors ?? []).Select(error => (Error: error, Cause: CauseOf(error), Words: WithoutNumbers(error.Text)))
             .GroupBy(each => each.Cause is { } cause ? KeyOf(cause) : $"{TransientIssue.KeyStart}{Shortened(each.Words)}")
             .Select(issue =>
             {
@@ -63,7 +63,7 @@ public static partial class IssueRules
                     {
                         Issue = found.Issue with
                         {
-                            Origin = cause == IssueCause.BareMixLink ? OriginOf(telemetry!.Refused.FirstOrDefault(refused => refused.Cause == cause)) : null,
+                            Origin = cause == IssueCause.BareMixLink ? OriginOf(logged!.Refused.FirstOrDefault(refused => refused.Cause == cause)) : null,
                             Errors = issue.GroupBy(each => each.Words).Select(alike => alike.Select(each => each.Error).OrderBy(error => error.Hours.Min(hour => hour.Hour)).ToArray())
                                 .Where(alike => alike.Any(error => error.Hours.Any(hour => calendar.WindowOf(hour.Hour) != null)))
                                 .OrderByDescending(alike => alike.Sum(error => error.Hours.Sum(hour => hour.Count)))
@@ -75,9 +75,9 @@ public static partial class IssueRules
             });
     }
 
-    private static IEnumerable<Found?> Requests(TelemetryRecord? telemetry, Calendar calendar)
+    private static IEnumerable<Found?> Requests(LoggedRecord? logged, Calendar calendar)
     {
-        return (telemetry?.Refused ?? []).Where(refused => refused.Cause != IssueCause.BareMixLink).Select(refused => Weigh(refused.Call == null ? KeyOf(refused.Cause) : $"{TransientIssue.KeyStart}{refused.Call}", refused.Cause, refused.Hours, calendar, calendar.ShareOf) is { } found
+        return (logged?.Refused ?? []).Where(refused => refused.Cause != IssueCause.BareMixLink).Select(refused => Weigh(refused.Call == null ? KeyOf(refused.Cause) : $"{TransientIssue.KeyStart}{refused.Call}", refused.Cause, refused.Hours, calendar, calendar.ShareOf) is { } found
             ? found with { Issue = found.Issue with { Call = refused.Call, AskedBy = refused.AskedBy, Origin = OriginOf(refused) } }
             : null);
     }
