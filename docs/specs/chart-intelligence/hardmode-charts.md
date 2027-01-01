@@ -33,8 +33,7 @@ Every way a rebuild starts, in the table, MUST rebuild Phoenix 2 and only Phoeni
 | A rebuild starts from | Who |
 |---|---|
 | `rebuild-hardmode-charts`, on its schedule | nobody: it runs on its own |
-| `rebuild-hardmode-charts`, run by hand from the job dashboard (see JOBS-007) | the maintainer |
-| "Rebuild Hardmode charts" on the admin home (see NAV-019) | the maintainer |
+| `rebuild-hardmode-charts`, run by hand from the job dashboard (see JOBS-007) or with Run now on the admin home (see ADMIN-017) | the maintainer |
 
 #### Scenario: the Sunday run
 - **GIVEN** recurring jobs are not parked

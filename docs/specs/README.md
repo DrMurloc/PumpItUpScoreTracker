@@ -12,6 +12,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 
 - ACCOUNT-002 Four tabs, and the address that opens each (removed 2026-12-26): the page lists its settings. Replaced by ACCOUNT-020.
 - ACCOUNT-011 The Danger Zone leads to Your Data: Delete (removed 2026-12-26): deleting is reached from Your data. Replaced by ACCOUNT-025.
+- BATCH-014 Rebuild Latest Sessions announces every player's latest session again (removed 2027-01-01): the button is gone, and new scores announce themselves.
+- BIGWIN-014 Backfill Highlights copies big wins the community feeds still hold (removed 2027-01-01): nothing was left to copy.
 - CHANNEL-014 The randomizer's Channels row (removed 2026-12-28): a filter asks for channels. Replaced by PQL-002.
 - CMTY-001 The directory is open to everyone, in four blocks (removed 2026-12-26): the directory became a map. Replaced by CMAP-001.
 - CMTY-002 What a community's card shows (removed 2026-12-26): the cards went with the four blocks, and the competitive ranges with them. Replaced by CMAP-008.
@@ -62,6 +64,12 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - NAV-013 The More sheet holds the menus' entries in groups (removed 2026-12-24): the phone has the same menu as the desktop. Replaced by NAV-023.
 - NAV-014 The More sheet is a grid where there is room, sections where there is not (removed 2026-12-24): every page is one press away on every screen. Replaced by NAV-029.
 - NAV-015 One sheet at a time, and the search sheet is ready to type (removed 2026-12-24): the menu and the search are one sheet. Replaced by NAV-029.
+- NAV-018 The admin home links every admin page (removed 2027-01-01): the admin home is a map of the site's parts. Replaced by ADMIN-002.
+- NAV-019 The admin home's one-off actions (removed 2027-01-01): each button stands in its part. Replaced by ADMIN-010.
+- NAV-020 Cycling the credential keys asks first (removed 2027-01-01): it asks the way every button does. Replaced by ADMIN-014.
+- NAV-021 Update Chart picks a chart of the mix in view (removed 2027-01-01): it stands with the charts. Replaced by ADMIN-015.
+- PMBTL-008 The maintainer rebuilds one mix by hand (removed 2027-01-01): the job is run by hand for every mix. Replaced by ADMIN-017.
+- POPULAR-004 The maintainer can read the ranking again (removed 2027-01-01): the Sunday import reads it, and the button deleted the old ranking first.
 - PRESET-004 Choosing saved settings loads a copy (removed 2026-12-28): opening a preset deals its cards at once. Replaced by PRESET-012.
 - RAND-002 A draw keeps the mix it was drawn on (removed 2026-12-28): the page has no mix of its own any more and draws on the mix in view. Replaced by RAND-018.
 - RAND-003 Randomize draws a fresh set of numbered cards (removed 2026-12-28): Draw deals what was changed, or everything. Replaced by RAND-022.
@@ -89,6 +97,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - SESSION-012 Highlights, or the scores that mattered (removed 2026-12-27): highlights are a tab of the plays. Replaced by SESSION-017.
 - SPECTATE-007 A tournament's matches are tabs (removed 2026-12-28): they are all on the tournament's own page. Replaced by TDRAW-019.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.
+- STEPS-007 Reprocess step files rebuilds every step chart from the newest archive (removed 2027-01-01): loading a release does the same.
 - TDRAW-001 A tournament takes over the Chart Randomizer (removed 2026-12-28): a tournament has a page of its own. Replaced by TDRAW-017.
 - TDRAW-003 A viewer who is not staff gets no staff tools (removed 2026-12-28): everybody sees the matches, signed in or not. Replaced by TDRAW-017.
 - TDRAW-005 The match list, newest change first (removed 2026-12-28): the matches are cards, and a change moves none of them. Replaced by TDRAW-020.

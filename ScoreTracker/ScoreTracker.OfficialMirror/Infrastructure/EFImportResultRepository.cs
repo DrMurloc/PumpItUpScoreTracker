@@ -147,6 +147,18 @@ internal sealed class EFImportResultRepository : IImportResultRepository
         return row == null ? null : Map(row);
     }
 
+    public async Task<IReadOnlyList<(DateOnly Day, ImportOutcome Outcome, int Count)>> CountByDay(DateOnly since, CancellationToken cancellationToken = default)
+    {
+        var from = new DateTimeOffset(since, TimeOnly.MinValue, TimeSpan.Zero);
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var counts = await database.Set<ImportResultEntity>()
+            .Where(r => r.FinishedAt >= from && r.Outcome != null)
+            .GroupBy(r => new { Day = EF.Functions.DateDiffDay(from, r.FinishedAt!.Value), r.Outcome })
+            .Select(group => new { group.Key.Day, group.Key.Outcome, Count = group.Count() })
+            .ToArrayAsync(cancellationToken);
+        return counts.Select(each => (since.AddDays(each.Day), Enum.Parse<ImportOutcome>(each.Outcome!), each.Count)).ToArray();
+    }
+
     private static ImportAttemptRecord Map(ImportResultEntity r)
     {
         return new ImportAttemptRecord(

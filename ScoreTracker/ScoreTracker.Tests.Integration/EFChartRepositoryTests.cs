@@ -595,4 +595,13 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
 
         Assert.Equal(MixEnum.Phoenix, Assert.Single(Assert.Single(catalog.Charts).On).Mix);
     }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-018")]
+    public async Task OfTheIdsAskedAboutThoseOfChartsAreKnownOnAnyMix()
+    {
+        var (phoenix, elsewhere) = (await _seed.SeedPhoenixChartAsync(), await _seed.SeedChartAsync());
+
+        Assert.Equal(new HashSet<Guid> { phoenix, elsewhere }, await BuildRepository().GetKnownIds([phoenix, Guid.NewGuid(), elsewhere]));
+    }
 }

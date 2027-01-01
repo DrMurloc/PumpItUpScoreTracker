@@ -1,0 +1,70 @@
+@using ScoreTracker.Catalog.Contracts.Commands
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Services.Contracts
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+
+<div class="ad-form">
+    <SearchPicker T="Chart" Label="Chart" Placeholder="Song and level" Search="FindAsync" Value="_chart" ValueChanged="PickAsync" />
+    @if (_chart != null)
+    {
+        <TextField Label="YouTube address, or the video’s id" @bind-Value="_video" Error="@_wrongVideo" />
+        <TextField Label="Channel" @bind-Value="_channel" Error="@_wrongChannel" />
+        <Button Busy="_isSaving" OnClick="SaveAsync">Save the video</Button>
+    }
+    @if (_said != null)
+    {
+        <p role="status">@_said</p>
+    }
+</div>
+
+@code {
+    private const int MostFound = 40;
+
+    private IReadOnlyList<Chart>? _charts;
+    private MixEnum _mix;
+    private Chart? _chart;
+    private string _video = "";
+    private string _channel = "";
+    private string? _wrongVideo;
+    private string? _wrongChannel;
+    private string? _said;
+    private bool _isSaving;
+
+    private async Task<IReadOnlyList<Found<Chart>>> FindAsync(string words, CancellationToken cancellationToken)
+    {
+        if (_charts == null)
+        {
+            _mix = await UiSettings.GetSelectedMix(cancellationToken);
+            _charts = (await Mediator.Send(new GetChartsQuery(_mix), cancellationToken)).ToArray();
+        }
+
+        var typed = words.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return _charts.Where(chart => typed.All(word => NameOf(chart).Contains(word, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(chart => chart.Song.Name.ToString()).ThenBy(chart => chart.Type).ThenBy(chart => (int)chart.Level).Take(MostFound).Select(FoundOf).ToArray();
+    }
+
+    private Found<Chart> FoundOf(Chart chart) => new(chart, FoundKind.Chart, NameOf(chart)) { Mix = _mix };
+
+    private static string NameOf(Chart chart) => $"{chart.Song.Name} {chart.DifficultyString}";
+
+    private async Task PickAsync(Chart? chart)
+    {
+        (_chart, _video, _channel, _wrongVideo, _wrongChannel, _said) = (null, "", "", null, null, null);
+        if (chart == null) return;
+        var now = (await Mediator.Send(new GetChartVideosQuery([chart.Id]))).FirstOrDefault();
+        (_chart, _video, _channel) = (chart, now?.VideoUrl.ToString() ?? "", now?.ChannelName.ToString() ?? "");
+    }
+
+    private async Task SaveAsync()
+    {
+        var video = YouTubeVideo.In(_video);
+        var hasAChannel = Name.TryParse(_channel, out var channel);
+        (_wrongVideo, _wrongChannel, _said) = (video == null ? "That’s no video of YouTube’s" : null, hasAChannel ? null : "Whose channel is it?", null);
+        if (_chart == null || video == null || !hasAChannel) return;
+        _isSaving = true;
+        await Mediator.Send(new SetChartVideoCommand(_chart.Id, video, channel));
+        (_isSaving, _video, _said) = (false, video.ToString(), $"Saved. {NameOf(_chart)} shows this video now.");
+    }
+}

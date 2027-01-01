@@ -30,7 +30,9 @@ internal sealed class ToolManagementSaga :
     IRequestHandler<GetAllToolsQuery, IReadOnlyList<ToolRecord>>,
     IRequestHandler<GetToolQuery, ToolRecord?>,
     IRequestHandler<GetToolOwnerQuery, Guid?>,
-    IRequestHandler<GetToolsAwaitingReviewQuery, IReadOnlyList<ToolRecord>>
+    IRequestHandler<GetToolsAwaitingReviewQuery, IReadOnlyList<ToolRecord>>,
+    IRequestHandler<GetToolsAwaitingReviewCountQuery, int>,
+    IRequestHandler<GetToolsInBriefQuery, IReadOnlyList<ToolInBriefRecord>>
 {
     private readonly IWebhookDeliveryClient _client;
     private readonly IOptions<CommunityToolsConfiguration> _configuration;
@@ -269,6 +271,12 @@ internal sealed class ToolManagementSaga :
         var tools = await _tools.GetToolsByVisibility(ToolVisibility.PendingApproval, cancellationToken);
         return await Task.WhenAll(tools.Select(t => Project(t, cancellationToken)));
     }
+
+    public async Task<int> Handle(GetToolsAwaitingReviewCountQuery request, CancellationToken cancellationToken) =>
+        _currentUser.User.IsAdmin ? await _tools.CountByVisibility(ToolVisibility.PendingApproval, cancellationToken) : 0;
+
+    public async Task<IReadOnlyList<ToolInBriefRecord>> Handle(GetToolsInBriefQuery request, CancellationToken cancellationToken) =>
+        _currentUser.User.IsAdmin ? await _tools.GetAllInBrief(cancellationToken) : [];
 
     private async Task<IReadOnlyList<ToolRecord>> ProjectAll(IReadOnlyList<Tool> tools,
         CancellationToken cancellationToken)

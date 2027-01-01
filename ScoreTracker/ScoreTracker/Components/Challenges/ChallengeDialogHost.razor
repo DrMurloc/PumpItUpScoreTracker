@@ -406,7 +406,7 @@
     private async Task Rotate()
     {
         _submitting = true;
-        await Mediator.Send(new PressCommand("Process Weekly Charts", new RotateWeeklyChartsCommand(Mix)));
+        await Mediator.Send(new PressCommand("update-weekly-charts", new RotateWeeklyChartsCommand(Mix)));
         _rotateOpen = false;
         _submitting = false;
         Snackbar.Add(L["Rotation started."].Value, Severity.Success);

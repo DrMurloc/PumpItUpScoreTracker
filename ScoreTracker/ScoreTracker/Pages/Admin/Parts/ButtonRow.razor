@@ -1,0 +1,103 @@
+<li class="ad-row" id="@($"do-{Button.Id}")" tabindex="-1" @ref="_row" data-flash="@(IsMarked ? "" : null)" data-waits="@(Waits != null ? "" : null)">
+    <div class="words">
+        <b>@Button.Name@if (Waits != null) {<Tag Words="@Waits.Due" Tone="Tone.Info" />}</b>
+        <p>@Button.What.</p>
+        @if (Waits?.Why != null)
+        {
+            <p>@Waits.Why</p>
+        }
+        else if (Button.When != null)
+        {
+            <p class="quiet">@Button.When.</p>
+        }
+        @if (Button.Mixes.Count > 0)
+        {
+            <div class="mixes"><Segmented T="MixEnum" Label="Mix" Items="Mixes" Value="_mix" ValueChanged="mix => _mix = mix" Size="LibrarySize.Small" /></div>
+        }
+        <Facts Of="Button.Facts" />
+    </div>
+    @if (!IsOver)
+    {
+        <div class="act">@Act</div>
+    }
+    @if (_isOpen)
+    {
+        <div class="wide">@Form</div>
+    }
+    @foreach (var (mix, run) in Presses)
+    {
+        <div class="wide" @key="mix"><PressLine Title="@(Button.IsNamedAfterItsMix ? Button.NameOn(mix) : null)" Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Usual" IsTheLast="IsOver" OnHide="() => OnHide.InvokeAsync(run.Id)" Question="@Button.Question" OnAgain="() => PressAsync(mix)" /></div>
+    }
+</li>
+
+@code {
+    private ElementReference _row;
+    private MixEnum _mix;
+    private bool _isOpen;
+    private bool _wasMarked;
+
+    [Parameter] [EditorRequired] public AdminButton Button { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] public Waiting? Waits { get; set; }
+
+    [Parameter] public Func<RunRecord, CrashReason>? Reasons { get; set; }
+
+    [Parameter] public bool IsMarked { get; set; }
+
+    [Parameter] public bool IsOver { get; set; }
+
+    [Parameter] public MixEnum? Picked { get; set; }
+
+    [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnHide { get; set; }
+
+    private IReadOnlyList<Choice<MixEnum>> Mixes => Button.Mixes.Select(mix => new Choice<MixEnum>(mix, mix.GetName())).ToArray();
+
+    private IEnumerable<(MixEnum Mix, RunRecord Run)> Presses =>
+        from mix in Button.IsNamedAfterItsMix ? Button.Mixes : [_mix]
+        let run = Runs.PressOf(Button.NameOfItsRun(mix))
+        where run != null
+        select (mix, run);
+
+    private bool IsRunning => Runs.RunningOf(Button.NameOfItsRun(_mix)) != null;
+
+    private string? Usual => Button.Facts.Takes?.InASentence();
+
+    protected override void OnInitialized() => _mix = Picked is { } mix && Button.Mixes.Contains(mix) ? mix : Button.Mixes.FirstOrDefault();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsMarked || _wasMarked) return;
+        _wasMarked = true;
+        await _row.FocusAsync();
+    }
+
+    private Task PressAsync(MixEnum mix) => OnPress.InvokeAsync((Button.NameOfItsRun(mix), Button.Sends!(mix)));
+
+    private RenderFragment Act => @<text>
+        @if (Button.Opens != null)
+        {
+            <Button Href="@Button.Opens">Open<Icon Name="IconName.Next" /></Button>
+        }
+        else if (Button.Form != null)
+        {
+            <Button aria-expanded="@(_isOpen ? "true" : "false")" OnClick="() => _isOpen = !_isOpen">@(_isOpen ? "Close" : "Open")<Icon Name="@(_isOpen ? IconName.Collapse : IconName.Expand)" /></Button>
+        }
+        else if (Button.Asks == null || IsRunning)
+        {
+            <Button Busy="IsRunning" OnClick="() => PressAsync(_mix)">@Button.WordOn(_mix)</Button>
+        }
+        else
+        {
+            <Button Tone="@(Button.IsDangerous ? Tone.Danger : Tone.Plain)" Opens="@Button.Question">@Button.WordOn(_mix)</Button>
+            <ConfirmButton id="@Button.Question" Question="@($"{Button.NameOn(_mix)}?")" Note="@Button.Asks" Yes="@Button.WordOn(_mix)" OnConfirm="() => PressAsync(_mix)" />
+        }
+    </text>;
+
+    private RenderFragment Form => Button.Form == ButtonForm.ChartVideo ? @<VideoForm /> : @<LockForm />;
+}

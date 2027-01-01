@@ -7,6 +7,8 @@ internal interface IExternalChartAliasRepository
 
     Task<IReadOnlyList<ExternalChartAlias>> GetAliases(string source, CancellationToken cancellationToken = default);
 
+    Task<int> CountUnresolved(string source, CancellationToken cancellationToken = default);
+
     Task<ExternalChartAlias?> GetAliasForChart(string source, Guid chartId,
         CancellationToken cancellationToken = default);
 

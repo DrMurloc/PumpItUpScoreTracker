@@ -15,9 +15,9 @@ public sealed class DestinationPagesTests
 {
     private static readonly Dictionary<string, string[]> LeftOut = new()
     {
-        ["an admin page, which the maintainer opens by its address"] = new[]
+        ["an admin page, which the maintainer's own menu leads to and the search file never names"] = new[]
         {
-            "/Admin", "/Admin/BulkAddCharts", "/Admin/Comments", "/Admin/CommunityTools",
+            "/Admin", "/Admin/{Part}", "/Admin/{Part}/{Job}", "/Admin/BulkAddCharts", "/Admin/Comments", "/Admin/CommunityTools",
             "/Admin/OfficialLeaderboards", "/Admin/PiuCenter", "/Admin/Seasons", "/Admin/Toggles", "/Admin/Translations"
         },
         ["for whoever builds the site"] = new[]

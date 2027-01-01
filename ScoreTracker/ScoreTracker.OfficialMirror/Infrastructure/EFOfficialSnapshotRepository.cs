@@ -450,15 +450,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         await database.SaveChangesAsync(ct);
     }
 
-    public async Task DeletePopularity(int snapshotId, CancellationToken ct)
-    {
-        await using var database = await _factory.CreateDbContextAsync(ct);
-        await database.Set<OfficialChartPopularityEntity>()
-            .Where(p => p.SnapshotId == snapshotId)
-            .ExecuteDeleteAsync(ct);
-    }
-
-
     public async Task<IReadOnlyList<(Guid ChartId, int Place)>> GetPopularity(int snapshotId, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
@@ -944,6 +935,23 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         await database.Set<OfficialMissingChartEntity>().Where(m => m.Id == id).ExecuteDeleteAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<(MixEnum Mix, SnapshotRun Run)>> GetUnfinishedAndLatestRuns(CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var runs = database.Set<OfficialLeaderboardSnapshotEntity>().AsNoTracking();
+        return (await runs.Where(r => r.CompletedAt == null || !runs.Any(other => other.MixId == r.MixId && other.CompletedAt > r.CompletedAt)).ToArrayAsync(ct))
+            .Select(r => (MixIds.ToEnum(r.MixId), ToRun(r))).ToArray();
+    }
+
+    public async Task<WaitingOnTheBoards> CountWhatWaits(CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        return await database.Database.SqlQuery<WaitingOnTheBoards>($"""
+            SELECT (SELECT COUNT(*) FROM scores.OfficialPlayerRenameProposal WHERE Status = {ProposalStatuses.Pending} AND NewPlayerId IS NOT NULL) AS Renames,
+                   (SELECT COUNT(*) FROM scores.OfficialMissingChart) AS MissingCharts
+            """).SingleAsync(ct);
     }
 
     private static SnapshotRun ToRun(OfficialLeaderboardSnapshotEntity entity)

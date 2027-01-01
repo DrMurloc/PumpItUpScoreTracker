@@ -67,4 +67,6 @@ public interface IChartRepository
 
     Task UpdateSongImage(Name songName, Uri newImage, CancellationToken cancellationToken = default);
     void ClearCache();
+
+    Task<IReadOnlySet<Guid>> GetKnownIds(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 }

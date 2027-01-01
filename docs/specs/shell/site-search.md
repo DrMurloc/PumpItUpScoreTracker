@@ -419,11 +419,11 @@ MUST be lost without a word, and the page MUST NOT wait for one. How many counts
 - **AND** neither the question nor PlayerOne is kept anywhere
 
 ### Requirement: SEARCH-028 The maintainer reads the last 30 days
-The admin home (see NAV-018) MUST show the maintainer, in one table and in English in every language, how many searches
+The site's own admin page (see ADMIN-019) MUST show the maintainer, in one table and in English in every language, how many searches
 the last 30 days had, how many of them were left with nothing found, and how many of those were questions, for phones
 and for desktops (see SEARCH-027).
 
 #### Scenario: a look at the month
-- **GIVEN** the maintainer is on `/Admin` on 2027-01-31
+- **GIVEN** the maintainer is on `/Admin/Site` on 2027-01-31
 - **WHEN** they look at the table of searches
 - **THEN** it says how many searches found nothing on phones and on desktops, and no word anybody typed

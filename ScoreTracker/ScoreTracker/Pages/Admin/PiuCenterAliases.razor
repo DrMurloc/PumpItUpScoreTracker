@@ -75,7 +75,7 @@ else
     private async Task RunCrawl()
     {
         _crawlQueued = true;
-        await Mediator.Send(new PressCommand("Run PIU Center Crawl", new CrawlPiuCenterCommand()));
+        await Mediator.Send(new PressCommand("crawl-piucenter", new CrawlPiuCenterCommand()));
         Snackbar.Add(L["Queued"].Value, Severity.Success);
     }
 

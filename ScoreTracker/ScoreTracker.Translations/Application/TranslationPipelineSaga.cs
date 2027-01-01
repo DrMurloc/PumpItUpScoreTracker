@@ -20,6 +20,7 @@ internal sealed class TranslationPipelineSaga :
     IConsumer<SubmitTranslationBatchesCommand>,
     IConsumer<CollectTranslationBatchesCommand>,
     IRequestHandler<GetTranslationPipelineStatusQuery, TranslationPipelineStatusRecord>,
+    IRequestHandler<GetTranslationSummaryQuery, TranslationSummaryRecord>,
     IRequestHandler<GetRetranslationCostEstimateQuery, RetranslationEstimateRecord>,
     IRequestHandler<RetranslateAllCommand, int>,
     IRequestHandler<RetryFailedTranslationsCommand, int>
@@ -145,6 +146,13 @@ internal sealed class TranslationPipelineSaga :
             await _batches.LastCollectedAt(cancellationToken),
             failures.Select(f => new TranslationFailureRecord(f.SourceKey,
                 f.FailureReason ?? string.Empty, f.UpdatedAt)).ToArray());
+    }
+
+    public async Task<TranslationSummaryRecord> Handle(GetTranslationSummaryQuery request, CancellationToken cancellationToken)
+    {
+        RequireAdmin();
+        var figures = await _requests.Summarize(_clock.Now.AddDays(-30), cancellationToken);
+        return new TranslationSummaryRecord(figures.Waiting, figures.Failed, figures.Spent, _configuration.MonthlyCeilingUsd, figures.LastSentAt);
     }
 
     public async Task<RetranslationEstimateRecord> Handle(GetRetranslationCostEstimateQuery request,

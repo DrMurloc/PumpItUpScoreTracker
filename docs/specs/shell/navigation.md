@@ -1,9 +1,7 @@
 ---
 prefix: NAV
-claims:
-  routes: [/Admin]
 ---
-# Navigation - the app bar, the menu, the bottom nav and the admin home
+# Navigation - the app bar, the menu and the bottom nav
 
 ## Purpose
 
@@ -16,10 +14,8 @@ panel and the bottom nav behave. What the search finds (see SEARCH-015), the mix
 CURMIX-001, CURMIX-007), the import pulse on the avatar, and each destination page have specs of their own. The menu
 links the site's Discord server; Discord's behavior is not described here.
 
-The maintainer also has the admin home, `/Admin`: links to every admin page and the actions the maintainer starts
-by hand. This spec states who may open an admin page, indexes each action by its button text to the feature whose
-spec states what it does, and says which of them announce anything; how recurring jobs are parked and run by hand is
-stated by the recurring jobs spec (see JOBS-003, JOBS-007).
+The maintainer also finds the admin pages there, and nobody else does. This spec states who may open one and how the
+maintainer gets to them; what they hold is stated by the admin home's spec (see ADMIN-002).
 
 ## Requirements
 
@@ -85,7 +81,7 @@ search MUST find it by that name (see SEARCH-017). A change to which tournaments
 
 ### Requirement: NAV-009 The avatar menu, or the sign-in link
 A signed-in player MUST see their avatar at the right of the app bar, and pressing it MUST open a menu holding the
-entries of the table, in this order. A visitor MUST see "Sign in" there instead, in words, linking to `/Login`. A new
+entries of the table, in this order, the maintainer's with Admin above Logout (see NAV-030). A visitor MUST see "Sign in" there instead, in words, linking to `/Login`. A new
 avatar MUST show in the app bar from the next page they open, and at once on `/Account` when it is picked there. Which
 avatar a player wears (see AVATAR-002), signing in and out (see SIGNIN-001, SIGNIN-011) and the pulse the avatar shows
 during an import (see IMPORT-012) are not described here.
@@ -147,13 +143,13 @@ the draw", and a tournament's (see TDRAW-025), left by the tournament's name.
 - **THEN** the bottom nav slides away
 
 ### Requirement: NAV-017 The admin pages are for the maintainer
-Every admin page MUST be for the maintainer alone, the menu and the bottom nav MUST NOT link to one, and the search
-MUST NOT find one: the maintainer opens the admin home by its address. Another viewer who opens one MUST be turned away
-as the table says.
+Every admin page MUST be for the maintainer alone. The menu and the avatar menu MUST lead there for the maintainer (see
+NAV-030) and MUST NOT name one to anyone else, the bottom nav MUST NOT link to one, and the search MUST NOT find one for
+anybody. Another viewer who opens one MUST be turned away as the table says.
 
 | Admin page | A signed-in player who is not the maintainer | A visitor who has not signed in |
 |---|---|---|
-| `/Admin` | is sent to the home page | cannot use it |
+| `/Admin`, a part's page and a job's page (see ADMIN-002, ADMIN-018) | is sent to the home page | cannot use it |
 | `/Admin/BulkAddCharts` | is sent to the home page | cannot use it |
 | `/Admin/OfficialLeaderboards` | is sent to the home page | cannot use it |
 | `/Admin/PiuCenter` | is sent to the home page | cannot use it |
@@ -168,87 +164,6 @@ as the table says.
 - **WHEN** they open `/Admin`
 - **THEN** they are sent to the home page
 
-### Requirement: NAV-018 The admin home links every admin page
-The admin home, titled "Admin", MUST link each admin page by the button below; what each page does is stated by the
-requirement named beside it. It MUST also show the searches of the last 30 days (see SEARCH-028), and how many runs
-crashed in the last seven days with the name and the time of the latest (see RUNLOG-002).
-
-| Button | Opens | Stated by |
-|---|---|---|
-| PIU Center | `/Admin/PiuCenter` | PIUC-001 |
-| Official Leaderboards | `/Admin/OfficialLeaderboards` | SWEEP-017 |
-| Community Tools | `/Admin/CommunityTools` | REVIEW-001 |
-| Reported comments | `/Admin/Comments` | CMOD-009 |
-| Translations | `/Admin/Translations` | XLATE-015 |
-| Seasons | `/Admin/Seasons` | SEASON-012 |
-| Toggles | `/Admin/Toggles` | TOGGLE-004 |
-| Bulk Add Charts, under Create Song | `/Admin/BulkAddCharts` | BULKADD-001 |
-
-#### Scenario: opening the moderation queue
-- **GIVEN** the maintainer is on `/Admin`
-- **WHEN** they choose Reported comments
-- **THEN** `/Admin/Comments` opens
-
-### Requirement: NAV-019 The admin home's one-off actions
-The admin home MUST offer the maintainer the actions below, each started by its button and confirmed with the
-message the table gives. Rebuild Latest Sessions and Flush Stuck Score Batches MUST announce what they replay as the
-table says, and every other action MUST announce nothing: no Discord post, no milestone and no delivery to a tool.
-Three of the actions also run on their own as a recurring job, named in the table; when that job runs is stated by
-the spec that claims it (see JOBS-001), and whether it is parked by JOBS-003. What each action changes is stated by the
-requirement named beside it. The actions from Rebuild Latest Sessions down to Rebuild {mix} Speed tier list MUST
-start their work in the background and confirm at once, before the work is done; Clear Cache, Cycle all credential
-keys, the content lock and Update Chart MUST finish their work before the page answers.
-
-| Button | Confirmed with | Announces | Also run by | Stated by |
-|---|---|---|---|---|
-| Clear Cache | no message | nothing | no job | CATALOG-013 |
-| Rebuild Latest Sessions | "Rebuilding the latest session for every player." | each player's latest session again, as BATCH-014 says, which is not quite how it was first announced: its session card in their communities' Discord channels, and a delivery to each tool that receives their scores | no job | BATCH-014 |
-| Flush Stuck Score Batches | "Announcing score batches that never fired, and replaying sessions whose batch is gone." | each score batch, sitting and import session it finds unannounced, as it would have been | `flush-overdue-score-batches` | BATCH-013 |
-| Backfill Highlights | "Copying existing highlights into the new feed store." | nothing | no job | BIGWIN-014 |
-| Backfill max combos | "Filling in the max combos that are missing. Nothing is announced." | nothing | no job | HISTORY-015 |
-| Backfill stage break causes | "Re-solving what ended every judged stage break. Nothing is announced." | nothing | no job | HISTORY-014 |
-| Reprocess step files | "Re-running step-chart enrichment from the archived corpus." | nothing | no job | STEPS-007 |
-| Re-price {mix} ratings, one button per mix with PUMBILITY: Phoenix, Phoenix 2, Rise, Rise Arcade | "Re-pricing stored {mix} ratings. Nothing is announced." | nothing | no job | RATING-012 |
-| Rebuild {mix} PUMBILITY tier lists, one button per mix with PUMBILITY | "Rebuilding the {mix} PUMBILITY tier lists. It takes a few minutes." | nothing | `process-pumbility-tier-list` | PMBTL-008 |
-| Rebuild Hardmode charts, for Phoenix 2 | "Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes." | nothing | `rebuild-hardmode-charts` | HMLIST-001 |
-| Rebuild {mix} Speed tier list, for Phoenix and Phoenix 2 | "Rebuilding the {mix} Speed tier list. It takes a few minutes." | nothing | no job | SPEED-001 |
-| Cycle all credential keys, under Credential security | "All saved credentials have been cleared." | nothing | no job | IMPORT-017 |
-| Lock User and Unlock User, under Content Lock | "User locked" or "User unlocked" | nothing | no job | ACCOUNT-016, ACCOUNT-017 |
-| Save, under Update Chart | "Chart saved" | nothing | no job | VIDEO-011 |
-
-#### Scenario: re-pricing Rise
-- **GIVEN** the maintainer is on `/Admin`
-- **WHEN** they choose "Re-price Rise ratings"
-- **THEN** the page says "Re-pricing stored Rise ratings. Nothing is announced."
-
-#### Scenario: rebuilding the latest sessions
-- **GIVEN** PlayerOne's latest session raised three scores, and their community Example Crew has a Discord channel that receives session cards (see FEEDS-010)
-- **WHEN** the maintainer chooses Rebuild Latest Sessions
-- **THEN** that channel receives PlayerOne's session card for those three scores again
-
-### Requirement: NAV-020 Cycling the credential keys asks first
-Cycle all credential keys MUST sit under Credential security beside the warning "Deletes every saved import password
-on every device. Users re-enter on their next import. Use if you suspect a breach.", and choosing it MUST only offer
-Cancel and "Yes, cycle all keys"; the keys MUST be cycled only on "Yes, cycle all keys", which is off while a cycle is
-running, and Cancel MUST put the first button back without changing anything.
-
-#### Scenario: the maintainer cancels
-- **GIVEN** the maintainer has chosen Cycle all credential keys
-- **WHEN** they choose Cancel
-- **THEN** no saved import password is deleted
-- **AND** Cycle all credential keys is shown again
-
-### Requirement: NAV-021 Update Chart picks a chart of the mix in view
-Update Chart MUST let the maintainer pick a song from the mix in view by typing part of its name, letter case
-ignored - a name that matches exactly listed first, at most 100 offered - then one of that song's charts on that mix,
-and MUST then show the chart's current video and channel name for editing; Save MUST set the chart's video and say
-"Chart saved". What a chart's video is, and where it plays, is stated by the chart videos spec (see VIDEO-002).
-
-#### Scenario: saving a chart's video
-- **GIVEN** the maintainer has picked Iolite Sky D21 under Update Chart
-- **WHEN** they save a video and a channel name for it
-- **THEN** the page says "Chart saved"
-
 ### Requirement: NAV-022 My Recap is there for every signed-in player
 My Recap MUST be offered to every signed-in player on every mix, whether or not they have a recap, and MUST lead to
 their own newest one; what a player without a recap finds there is not described here (see DECK-023).
@@ -262,7 +177,8 @@ their own newest one; what a player without a recap finds there is not described
 The menu MUST hold the groups and entries below, in this order, each shown to the viewers the table names and on the
 mixes NAV-004 says, and an entry MUST link to its page; a page's own spec says who may use it once there. A visitor who
 has not signed in MUST also find "Sign in" at the end of My Progress, over "For PUMBILITY, sessions and imports",
-linking to `/Login`. A group or a part left without an entry MUST NOT be shown. The strip MUST stand under the groups,
+linking to `/Login`. The maintainer's menu has one group more, Admin (see NAV-030). A group or a part left without an
+entry MUST NOT be shown. The strip MUST stand under the groups,
 without a heading on a desktop and headed "Community" in the sheet (see NAV-029).
 
 | Group | Entry | Goes to | Shown to |
@@ -353,7 +269,7 @@ NAV-029), with what was typed.
 ### Requirement: NAV-026 The panel holds the search at its left and the menu at its right
 From 960 pixels wide the panel MUST open under the app bar with what the search shows at its left (see SEARCH-014,
 SEARCH-015) and the menu at its right in three columns - Songs & Charts over Calculators, My Progress over Compete, and
-Leaderboards - above the strip. At the foot of its left side a signed-in player has the import (see MENUIMP-001). The
+Leaderboards, and for the maintainer a fourth, Admin (see NAV-030) - above the strip. At the foot of its left side a signed-in player has the import (see MENUIMP-001). The
 entry of the page the viewer is on MUST be marked, Tier Lists on every folder's address. While something is typed, the
 menu MUST light up the entries of the pages and communities the search lists, and Tier Lists when it lists a folder,
 and dim the rest; it MUST NOT move an entry, hide one or stop one from working.
@@ -416,7 +332,7 @@ open.
 |---|---|
 | 1 | the import, for a signed-in player (see MENUIMP-001) |
 | 2 | what an empty box shows (see SEARCH-014) |
-| 3 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community |
+| 3 | the menu's groups (see NAV-023), as My Progress, Songs & Charts, Compete, Leaderboards, Calculators, Community, and for the maintainer Admin (see NAV-030) |
 
 #### Scenario: from the bottom nav to a page
 - **GIVEN** PlayerOne is on `/Charts` on a phone
@@ -428,3 +344,23 @@ open.
 - **GIVEN** PlayerOne has the sheet open on a phone, with Phoenix 2 in view
 - **WHEN** they type "pumb"
 - **THEN** the sheet holds the answer PUMBILITY and the rows after it, and no menu group
+
+### Requirement: NAV-030 The maintainer's way to the admin pages
+The maintainer's menu MUST hold the group Admin, with Overview, which opens `/Admin`, and each part of the site in
+ADMIN-002's order, and their avatar menu MUST hold Admin above Logout, on every page and at every width. Beside a part
+MUST stand a mark when something in it is broken, and otherwise how many things wait in it; the avatar menu's Admin MUST
+say the state in one line, and the avatar MUST carry a dot when something is broken. These come from what the site holds
+in memory since an admin page was last opened and since anything crashed, and MUST NOT ask the database or anybody else
+for anything: with nothing held, the entries stand without mark, number, line and dot. None of it, not even that it
+exists, MUST be sent to another viewer.
+
+#### Scenario: a crash while the maintainer plays
+- **GIVEN** `rollup-season-stats` crashed two minutes ago
+- **WHEN** the maintainer opens `/WeeklyCharts`
+- **THEN** their avatar carries a dot, and its menu says "Season ratings crashed" under Admin
+- **AND** Ratings has a mark in the menu's Admin group
+
+#### Scenario: another player
+- **GIVEN** PlayerOne is signed in and is not the maintainer
+- **WHEN** they open any page
+- **THEN** nothing in what their browser receives names an admin page

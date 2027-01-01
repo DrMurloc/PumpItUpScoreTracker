@@ -356,6 +356,8 @@ public sealed class CommentModerationSagaTests
     {
         await Assert.ThrowsAsync<CommentNotAllowedException>(() => Subject().Handle(
             new GetSiteReportedCommentsQuery(), CancellationToken.None));
+        await Assert.ThrowsAsync<CommentNotAllowedException>(() => Subject().Handle(
+            new GetSiteReportedCommentCountQuery(), CancellationToken.None));
     }
 
     [Fact]

@@ -18,6 +18,12 @@ public sealed record GetPublicToolsQuery : IQuery<IReadOnlyList<PublicToolRecord
 public sealed record GetToolsAwaitingReviewQuery : IQuery<IReadOnlyList<ToolRecord>>;
 
 [ExcludeFromCodeCoverage]
+public sealed record GetToolsAwaitingReviewCountQuery : IQuery<int>;
+
+[ExcludeFromCodeCoverage]
+public sealed record GetToolsInBriefQuery : IQuery<IReadOnlyList<ToolInBriefRecord>>;
+
+[ExcludeFromCodeCoverage]
 public sealed record GetMyToolConnectionsQuery : IQuery<IReadOnlyList<PlayerToolConnectionRecord>>;
 
 [ExcludeFromCodeCoverage]

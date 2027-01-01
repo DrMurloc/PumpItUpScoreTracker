@@ -12,8 +12,8 @@ by foot, at a scroll speed the player can set, with chips that jump to its notab
 beside it. When the step file agrees with the number of notes the game judges on that mix, markers beside the arrows
 show where runs on the chart ended and how. The step chart is a section of the chart page and the Steps tab of the
 Chart Details dialog; anyone can read it, and a signed-in player also sees their own runs marked. It is built from the
-PIU Center snapshot the maintainer uploads, with the simfiles inside it, and the maintainer can rebuild every step
-chart from the archived simfiles with Reprocess step files. PIU Center's own behavior is not described here, nor are
+PIU Center snapshot the maintainer uploads, with the simfiles inside it. PIU Center's own behavior is not described
+here, nor are
 the comments that can sit on a second of the step chart (see STEPCMT-001).
 
 ## Requirements
@@ -130,30 +130,15 @@ MUST be skipped without stopping the rest or undoing the banking.
 - **WHEN** the maintainer uploads a snapshot whose `stepfiles/` folder holds 4,000 simfiles
 - **THEN** the archive holds those simfiles under that snapshot's release
 
-### Requirement: STEPS-007 Reprocess step files rebuilds every step chart from the newest archive
-Where the step-file store is configured (`AzureBlob:ConnectionString`), Reprocess step files on the admin home MUST
-rebuild every banked step chart from the archive's newest release, the highest by number, without an upload: each
-chart's simfile is read again from that release by the path banked with it and matched as STEPS-004 says, its
-verdicts are judged again against each mix's judged note count now (see STEPS-002), and every section's pace is
-measured again across the whole bank (see STEPS-005); its arrows, holds, sections, skills and levels MUST be kept, a
-chart whose simfile does not match MUST keep the hold-tick times it had, and each rebuilt step chart MUST carry that
-release. With an empty archive it MUST change nothing.
-Who may use the admin home, and what the button says, is the navigation spec's (see NAV-017, NAV-019).
-
-#### Scenario: a note count corrected after the upload
-- **GIVEN** a chart's Phoenix judged note count was missing at the last upload and is now 1,000, within 2% of its step file's implied total
-- **WHEN** the maintainer chooses Reprocess step files
-- **THEN** Phoenix shows that chart's step chart with markers
-
-### Requirement: STEPS-008 Without the step-file store nothing is archived or reprocessed
+### Requirement: STEPS-008 Without the step-file store nothing is archived
 Where the step-file store is not configured (`AzureBlob:ConnectionString`), a banking MUST still bank every step chart
-from the uploaded snapshot as STEPS-003 and STEPS-004 say and archive nothing, and Reprocess step files MUST change
-nothing.
+from the uploaded snapshot as STEPS-003 and STEPS-004 say and archive nothing.
 
-#### Scenario: reprocess with no store
+#### Scenario: an upload with no store
 - **GIVEN** the step-file store is not configured
-- **WHEN** the maintainer chooses Reprocess step files
-- **THEN** every banked step chart is left as it was
+- **WHEN** the maintainer uploads a snapshot
+- **THEN** its step charts are banked
+- **AND** nothing is archived
 
 ### Requirement: STEPS-009 The strip draws the chart from its first note down
 The strip MUST draw the chart's arrows and holds top to bottom as time runs, in five or ten columns, a doubles chart

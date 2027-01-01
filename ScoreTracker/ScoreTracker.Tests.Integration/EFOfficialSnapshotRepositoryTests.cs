@@ -731,4 +731,34 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         Assert.Equal("alice", (await Snapshots().GetPlayerByUserId(MixEnum.Phoenix2, alice, CancellationToken.None))!.Username);
         Assert.Null(await Snapshots().GetPlayerByUserId(MixEnum.Phoenix2, stranger, CancellationToken.None));
     }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-005")]
+    [Trait("Verifies", "ADMIN-023")]
+    public async Task TheRunsThatNeverFinishedComeWithEachMixesNewestFinishedOne()
+    {
+        var snapshots = Snapshots();
+        await SeedSealedSnapshot(Week1);
+        var newest = await SeedSealedSnapshot(Week2);
+        var broken = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2.AddDays(7), CancellationToken.None);
+        var only = await snapshots.CreateRun(MixEnum.Phoenix, false, Week1, CancellationToken.None);
+
+        var runs = await snapshots.GetUnfinishedAndLatestRuns(CancellationToken.None);
+
+        Assert.Equal([(MixEnum.Phoenix2, newest.snapshotId, true), (MixEnum.Phoenix2, broken, false), (MixEnum.Phoenix, only, false)],
+            runs.OrderBy(run => run.Run.Id).Select(run => (run.Mix, run.Run.Id, run.Run.CompletedAt != null)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-005")]
+    public async Task OnlyAProposalWithANewTagThatNobodyAnsweredWaits()
+    {
+        var identity = Identity();
+        await identity.WriteFindings(MixEnum.Phoenix2, [Finding(), Finding(newPlayerId: null) with { OldPlayerId = 12 }, Finding(newPlayerId: 23) with { OldPlayerId = 13 }], CancellationToken.None);
+        var answered = (await identity.GetFindings(MixEnum.Phoenix2, true, CancellationToken.None)).Single(finding => finding.OldPlayerId == 13);
+        await identity.SetProposalStatus(answered.Id, ProposalStatuses.AutoAccepted, CancellationToken.None);
+        await Snapshots().UpsertMissingCharts(MixEnum.Phoenix2, [new MissingChartSighting("Mystery Song", "Double", 27), new MissingChartSighting("Other Song", "Single", 24)], Week1, CancellationToken.None);
+
+        Assert.Equal(new WaitingOnTheBoards(1, 2), await Snapshots().CountWhatWaits(CancellationToken.None));
+    }
 }

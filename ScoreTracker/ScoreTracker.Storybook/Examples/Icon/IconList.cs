@@ -165,7 +165,10 @@ internal static class IconList
             new(IconName.Translate, "Translations", "language"),
             new(IconName.Merge, "Two accounts into one", "join"),
             new(IconName.Sent, "Something that was sent", "delivered webhook out"),
-            new(IconName.Try, "Try it once", "test run play")
+            new(IconName.Try, "Try it once", "test run play"),
+            new(IconName.Tells, "It posts something", "bell notify announce"),
+            new(IconName.TellsNobody, "It tells nobody", "bell quiet silent"),
+            new(IconName.Costs, "It costs money", "token price")
         ])
     ];
 }

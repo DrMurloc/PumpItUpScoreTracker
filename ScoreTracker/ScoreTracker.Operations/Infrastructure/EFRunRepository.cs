@@ -10,6 +10,7 @@ namespace ScoreTracker.Operations.Infrastructure;
 internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> factory) : IRunRepository
 {
     private const string Job = nameof(RunKind.Job);
+    private const string Press = nameof(RunKind.Press);
     private const string Finished = nameof(RunOutcome.Finished);
     private const string Crashed = nameof(RunOutcome.Crashed);
     private const string CutShort = nameof(RunOutcome.CutShort);
@@ -57,9 +58,21 @@ internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> f
         await database.Set<SiteStartEntity>().Where(s => s.At < moment).ExecuteDeleteAsync(cancellationToken);
     }
 
-    public Task<IReadOnlyList<RunRecord>> GetLast(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<LastRunRecord>> GetLast(CancellationToken cancellationToken)
     {
-        return Read(runs => runs.Where(r => r.EndedAt == null || !runs.Any(other => other.Name == r.Name && other.EndedAt > r.EndedAt)), cancellationToken);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var runs = database.Set<RunEntity>().AsNoTracking();
+        var broken = runs.Where(r => r.Outcome == Crashed || r.Outcome == CutShort);
+        var last = await runs.Where(r => r.EndedAt == null || !runs.Any(other => other.Name == r.Name && other.EndedAt > r.EndedAt) ||
+                                         (r.Kind == Press && r.Outcome == Finished && r.HiddenAt == null &&
+                                          !runs.Any(other => other.Name == r.Name && other.Kind == Press && other.EndedAt > r.EndedAt)))
+            .Select(r => new
+            {
+                Run = r,
+                InARow = broken.Count(each => each.Name == r.Name && !runs.Any(other => other.Name == r.Name && other.Outcome == Finished && other.EndedAt > each.EndedAt)),
+                LastBrokeAt = broken.Where(each => each.Name == r.Name).Max(each => each.EndedAt)
+            }).ToArrayAsync(cancellationToken);
+        return last.Select(each => new LastRunRecord(ToRecord(each.Run), each.InARow, each.LastBrokeAt, each.Run.HiddenAt != null)).ToArray();
     }
 
     public Task<IReadOnlyList<RunRecord>> GetRuns(string name, int count, CancellationToken cancellationToken)
@@ -67,10 +80,39 @@ internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> f
         return Read(runs => runs.Where(r => r.Name == name).OrderByDescending(r => r.EndedAt ?? DateTimeOffset.MaxValue).Take(count), cancellationToken);
     }
 
-    public Task<IReadOnlyList<RunRecord>> GetCrashes(DateTimeOffset since, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RunRecord>> GetCrashes(DateTimeOffset since, string? name, CancellationToken cancellationToken)
     {
-        return Read(runs => runs.Where(r => r.EndedAt >= since && (r.Outcome == Crashed || r.Outcome == CutShort)).OrderByDescending(r => r.EndedAt),
-            cancellationToken);
+        return Read(runs => runs.Where(r => r.EndedAt >= since && (name == null || r.Name == name) && (r.Outcome == Crashed || r.Outcome == CutShort))
+            .OrderByDescending(r => r.EndedAt), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<PastRunRecord>> GetHistory(IReadOnlyCollection<string> names, int count, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var runs = database.Set<RunEntity>();
+        return await runs.Where(r => names.Contains(r.Name)).Select(r => r.Name).Distinct()
+            .SelectMany(name => runs.Where(r => r.Name == name && r.EndedAt != null).OrderByDescending(r => r.EndedAt).Take(count))
+            .OrderBy(r => r.EndedAt)
+            .Select(r => new PastRunRecord(r.Name, r.BeganAt, r.EndedAt!.Value, r.Outcome != Finished)).ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<RunDaysRecord> GetDays(DateOnly since, string? name, CancellationToken cancellationToken)
+    {
+        var from = new DateTimeOffset(since, TimeOnly.MinValue, TimeSpan.Zero);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var runs = database.Set<RunEntity>();
+        var first = await runs.MinAsync(r => (DateTimeOffset?)r.BeganAt, cancellationToken);
+        var days = await runs.Where(r => r.BeganAt >= from && r.EndedAt != null && (name == null || r.Name == name))
+            .GroupBy(r => new { r.Name, Day = EF.Functions.DateDiffDay(from, r.BeganAt) })
+            .Select(day => new { day.Key.Name, day.Key.Day, Broke = day.Count(r => r.Outcome != Finished) }).ToArrayAsync(cancellationToken);
+        return new RunDaysRecord(first is { } at ? DateOnly.FromDateTime(at.UtcDateTime) : null,
+            days.Select(day => new RunDayRecord(day.Name, since.AddDays(day.Day), day.Broke)).ToArray());
+    }
+
+    public async Task Hide(Guid run, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        await database.Set<RunEntity>().Where(r => r.Id == run && r.Outcome == Finished).ExecuteUpdateAsync(r => r.SetProperty(e => e.HiddenAt, at), cancellationToken);
     }
 
     public async Task<IReadOnlyList<SiteStartRecord>> GetStarts(DateTimeOffset since, CancellationToken cancellationToken)

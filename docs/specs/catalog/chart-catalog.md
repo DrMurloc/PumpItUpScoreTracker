@@ -244,10 +244,10 @@ whoever asks waits for the new one. A change to the catalog MUST show as the tab
 - **THEN** the catalog is read once, and each of them gets their mix's charts
 
 ### Requirement: CATALOG-013 Clear Cache makes the catalog's copy again
-Clear Cache on the admin home MUST make the copies the table marks refreshed again from their next read, at once and
-with no message, and MUST refresh nothing else; saving a chart's video on `/Admin` and a Bulk Add Charts batch make
-the same refresh (see VIDEO-011, BULKADD-015). It MUST NOT be lost on a copy that is just being made: nobody who asks
-after it MUST get that one. Who may open the admin home is NAV-017's.
+Clear the chart cache, on the admin home (see ADMIN-010) and called Clear Cache here, MUST make the copies the table
+marks refreshed again from their next read, at once, and MUST refresh nothing else; saving a chart's video on
+`/Admin/Charts` and a Bulk Add Charts batch make the same refresh (see VIDEO-011, BULKADD-015). It MUST NOT be lost on a
+copy that is just being made: nobody who asks after it MUST get that one. Who may open the admin home is NAV-017's.
 
 | Copy | Clear Cache |
 |---|---|
@@ -258,12 +258,12 @@ after it MUST get that one. Who may open the admin home is NAV-017's.
 
 #### Scenario: a Phoenix 2 correction
 - **GIVEN** a Phoenix 2 chart's level is corrected in the catalog
-- **WHEN** the maintainer chooses Clear Cache on `/Admin`
+- **WHEN** the maintainer chooses Clear the chart cache on `/Admin/Charts`
 - **THEN** the next read of Phoenix 2's charts shows the corrected level
 
 #### Scenario: a Rise correction
 - **GIVEN** a Rise chart's level is corrected in the catalog
-- **WHEN** the maintainer chooses Clear Cache on `/Admin`
+- **WHEN** the maintainer chooses Clear the chart cache on `/Admin/Charts`
 - **THEN** the next read of Rise's charts shows the corrected level
 
 #### Scenario: while a copy is being made

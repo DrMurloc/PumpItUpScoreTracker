@@ -26,6 +26,7 @@ public sealed class WorkRunTests : ComponentTestBase
     [Trait("Verifies", "STATLIB-006")]
     [Trait("Verifies", "STATLIB-001")]
     [InlineData(WorkState.Crashed, 30, "alert", "Crashed 9:57 AM, after 30 s", "broken")]
+    [InlineData(WorkState.Finished, 0, "status", "Finished 9:57 AM, after 1 s", "fine")]
     [InlineData(WorkState.Finished, 790, "status", "Finished 9:57 AM, after 13 min", "fine")]
     [InlineData(WorkState.Finished, 7500, "status", "Finished 9:57 AM, after 2 h 5 min", "fine")]
     public void OnceItIsOverItSaysWhenAndAfterHowLongAndACrashIsToldAtOnce(WorkState state, int seconds, string role, string says, string sign)

@@ -13,6 +13,8 @@ public sealed record PanelModel(
     PanelFacts Facts)
 {
     public string? Here { get; init; }
+
+    public AdminAtAGlance? Admin { get; init; }
 }
 
 public sealed record PanelEntry(string Id, string Name, string To, string Icon)

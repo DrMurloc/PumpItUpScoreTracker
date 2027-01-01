@@ -10,7 +10,6 @@
 
 <PageTitle>Toggles</PageTitle>
 
-<MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">Toggles</MudText>
 <MudText Typo="Typo.body2" Class="mb-3">Dark: nobody sees it. Semi-Dark: only you. Live: everyone.</MudText>
 
@@ -50,7 +49,7 @@ else
                             <MudButton Size="Size.Small" Color="Color.Primary" Class="mr-1" Disabled="_busy"
                                        Variant="@(row.State == choice ? Variant.Filled : Variant.Outlined)"
                                        OnClick="() => Press(row, choice)"
-                                       data-testid="@($"toggle-{row.Toggle}-{choice}")">@Words(choice)</MudButton>
+                                       data-testid="@($"toggle-{row.Toggle}-{choice}")">@choice.InWords()</MudButton>
                         }
                     }
                 </td>
@@ -64,7 +63,6 @@ else
 @code {
     private static readonly FeatureState[] States = [FeatureState.Dark, FeatureState.SemiDark, FeatureState.Live];
 
-    private readonly List<BreadcrumbItem> _crumbs = [new("Admin", "/Admin"), new("Toggles", null, true)];
     private IReadOnlyList<FeatureToggleRecord>? _toggles;
     private FeatureToggle? _confirming;
     private bool _busy;
@@ -99,10 +97,5 @@ else
             _confirming = null;
             _busy = false;
         }
-    }
-
-    private static string Words(FeatureState state)
-    {
-        return state == FeatureState.SemiDark ? "Semi-Dark" : state.ToString();
     }
 }

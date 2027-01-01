@@ -22,3 +22,6 @@ public sealed record TranslationFailureRecord(string SourceKey, string Reason, D
 
 [ExcludeFromCodeCoverage]
 public sealed record RetranslationEstimateRecord(int TranslatedCount, decimal EstimatedUsd);
+
+[ExcludeFromCodeCoverage]
+public sealed record TranslationSummaryRecord(int Waiting, int Failed, decimal Last30DaysUsd, decimal CeilingUsd, DateTimeOffset? LastSentAt);

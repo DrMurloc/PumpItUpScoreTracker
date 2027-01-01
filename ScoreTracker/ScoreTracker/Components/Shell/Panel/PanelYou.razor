@@ -2,13 +2,17 @@
 
 <Menu Label="@Model.PlayerName" data-place="bottom end" data-panel="own">
     <Opener>
-        <Button Kind="Kind.Quiet" aria-label="@Model.PlayerName" data-panel="face"><PlayerFace Player="You" Size="ArtSize.Tile" Hidden="true" /><span class="sh-importing" title="@L["Importing scores…"]" data-panel="importing" hidden></span></Button>
+        <Button Kind="Kind.Quiet" aria-label="@Model.PlayerName" data-panel="face"><PlayerFace Player="You" Size="ArtSize.Tile" Hidden="true" /><span class="sh-importing" title="@L["Importing scores…"]" data-panel="importing" hidden></span>@if (Model.Admin is { IsBroken: true }) {<span class="sh-broken"></span>}</Button>
     </Opener>
     <ChildContent>
         <MenuItem Href="@($"/Player/{Model.Shell.UserId}")" Note="@L["Your page"]" data-own><PlayerFace Player="You" Size="ArtSize.Card" Hidden="true" />@Model.PlayerName</MenuItem>
         <MenuGroup>
             <MenuItem Icon="IconName.Upload" Href="@Model.ImportAddress">@L["Import Scores"]</MenuItem>
             <MenuItem Icon="IconName.Account" Href="/Account">@L["Account"]</MenuItem>
+            @if (Model.Admin != null)
+            {
+                <MenuItem Icon="IconName.Admin" Href="/Admin" Note="@Model.Admin.InOneLine">Admin</MenuItem>
+            }
             <MenuItem Icon="IconName.SignOut" Href="/Logout">@L["Logout"]</MenuItem>
         </MenuGroup>
     </ChildContent>

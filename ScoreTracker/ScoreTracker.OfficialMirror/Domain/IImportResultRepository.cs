@@ -33,6 +33,8 @@ internal interface IImportResultRepository
         CancellationToken cancellationToken = default);
 
     Task Acknowledge(Guid id, DateTimeOffset at, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<(DateOnly Day, ImportOutcome Outcome, int Count)>> CountByDay(DateOnly since, CancellationToken cancellationToken = default);
 }
 
 internal sealed record ImportRunForRecovery(Guid Id, Guid UserId, Guid? SessionId, DateTimeOffset StartedAt,

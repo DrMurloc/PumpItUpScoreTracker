@@ -1680,9 +1680,6 @@
   <data name="All pools" xml:space="preserve">
     <value>Ulbog blubgro</value>
   </data>
-  <data name="All saved credentials have been cleared." xml:space="preserve">
-    <value>Rgl murpmurm arglmaglmurmgro mrglro murmmrp blarggrrglglorg.</value>
-  </data>
   <data name="All sign-in methods will work on the account you keep, the other account's data is deleted after 30 days" xml:space="preserve">
     <value>Rgl mrpmurp-mrp mrglglorggrgl murmurg murglurg lurg mrp grgl blub murgro, mrp mrpblgrl grglrgl gromurm urg mrglmorggrorp glmrp 30 grrglmrgl</value>
   </data>
@@ -1898,9 +1895,6 @@
   </data>
   <data name="and {0} rungs below" xml:space="preserve">
     <value>ro {0} grop bloblo</value>
-  </data>
-  <data name="Announcing score batches that never fired, and replaying sessions whose batch is gone." xml:space="preserve">
-    <value>Murglorp mrglrgl blargrogl mo momrgl grogla, ur mrgloru glorgmaglgro mopa blargrog ol murpo.</value>
   </data>
   <data name="Anonymous" xml:space="preserve">
 	  <value>Murpgromrp</value>
@@ -2360,17 +2354,8 @@
   <data name="Backfill" xml:space="preserve">
     <value>Mrglrglmrp</value>
   </data>
-  <data name="Backfill Highlights" xml:space="preserve">
-    <value>Arglblgrlglorg Murmmurmgro</value>
-  </data>
-  <data name="Backfill max combos" xml:space="preserve">
-    <value>Mrglrglmrp gro grogrgl</value>
-  </data>
   <data name="Backfill seasons" xml:space="preserve">
     <value>Blogrual maglgrgl</value>
-  </data>
-  <data name="Backfill stage break causes" xml:space="preserve">
-    <value>Mrglrglmrp mrpmurg arglglorg grorpmur</value>
   </data>
   <data name="Backfill, {0}" xml:space="preserve">
     <value>Mrglrglmrp, {0}</value>
@@ -3027,9 +3012,6 @@
   <data name="Channel ID" xml:space="preserve">
     <value>Glmurmblarg ID</value>
   </data>
-  <data name="Channel Name" xml:space="preserve">
-	  <value>Glmurmblarg Mrg</value>
-  </data>
   <data name="Channel: J-Music" xml:space="preserve">
     <value>Ogla Mlurg</value>
   </data>
@@ -3134,9 +3116,6 @@
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
     <value>Murgl Rmrgmrml</value>
-  </data>
-  <data name="Chart saved" xml:space="preserve">
-	  <value>Murgl murpmurm</value>
   </data>
   <data name="Chart Score" xml:space="preserve">
 	  <value>Murgl Mrglrgl</value>
@@ -3343,9 +3322,6 @@
   </data>
   <data name="Clear all" xml:space="preserve">
     <value>Mrpmurg rgl</value>
-  </data>
-  <data name="Clear Cache" xml:space="preserve">
-	  <value>Mrpmurg Glmagl</value>
   </data>
   <data name="Clear Filters" xml:space="preserve">
     <value>Mrpmurg Glrglmurg</value>
@@ -4533,9 +4509,6 @@
   <data name="Content" xml:space="preserve">
     <value>Grrglmorgblarg</value>
   </data>
-  <data name="Content Lock" xml:space="preserve">
-	  <value>Grrglmorgblarg Mrblub</value>
-  </data>
   <data name="Continous Modifier Scale (modifier increments between letter grades)" xml:space="preserve">
 	  <value>Murpgrorpmrp Blgrlblargblarg Murpgrrgl (blgrlblargblarg glglargl blgrlarglblgrl mrlurg urglurg)</value>
 	  <comment>Source spelling preserved verbatim ("Continous" rather than "Continuous").</comment>
@@ -4614,9 +4587,6 @@
   </data>
   <data name="Copy {0}" xml:space="preserve">
     <value>Grabl {0}</value>
-  </data>
-  <data name="Copying existing highlights into the new feed store." xml:space="preserve">
-    <value>Grablmurg Murmmurmgro grgl gro Glorgmorg murgblub.</value>
   </data>
   <data name="Core Skills" xml:space="preserve">
     <value>Grulbo Blarglurg</value>
@@ -4781,9 +4751,6 @@
   <data name="Create one" xml:space="preserve">
     <value>Mrpmurp argl</value>
   </data>
-  <data name="Create Song" xml:space="preserve">
-	  <value>Mrpmurp Mrgl</value>
-  </data>
   <data name="Create your tool" xml:space="preserve">
     <value>Murpmurp murgm rorgl</value>
   </data>
@@ -4795,9 +4762,6 @@
   </data>
   <data name="Creator" xml:space="preserve">
     <value>Murmarglmurm</value>
-  </data>
-  <data name="Credential security" xml:space="preserve">
-    <value>Glglmurm maglmrpmurg</value>
   </data>
   <data name="Crew" xml:space="preserve">
     <value>Grogblub</value>
@@ -4832,17 +4796,11 @@
   <data name="Current mix" xml:space="preserve">
     <value>Mrg opal</value>
   </data>
-  <data name="Current Username" xml:space="preserve">
-	  <value>Grglblargblarg Grrmrrgl</value>
-  </data>
   <data name="Custom" xml:space="preserve">
     <value>Lurggro</value>
   </data>
   <data name="Custom Scoring Formula" xml:space="preserve">
 	  <value>Lurggro Blgrlblgrlplgl Morggrglplgl</value>
-  </data>
-  <data name="Cycle all credential keys" xml:space="preserve">
-    <value>Grorpmagl rgl glglmurm blargurg</value>
   </data>
   <data name="Daily" xml:space="preserve">
     <value>Gromorg</value>
@@ -5023,9 +4981,6 @@
   </data>
   <data name="Deleted" xml:space="preserve">
     <value>Murgro.</value>
-  </data>
-  <data name="Deletes every saved import password on every device. Users re-enter on their next import. Use if you suspect a breach." xml:space="preserve">
-    <value>Grrglmaglgrgl murgglorg murpmurm glorggl glorgmrpmurm lurg murgglorg grglgrgl. Lurggl gl-morgmurp lurg grglblarg grorpglorg glorggl. Murg mr blub glblgrlblub gro mrgrorp.</value>
   </data>
   <data name="Deleting every mix resets your Pumbility, your titles and your folder progress everywhere." xml:space="preserve">
     <value>Blurp mulgo, Pumbility arga gorbalu larpu.</value>
@@ -6284,9 +6239,6 @@
   <data name="Filled in with this tool’s own values." xml:space="preserve">
     <value>Glurgmrp mrp glgrgl grglmrp rorgl grrgl grumb.</value>
   </data>
-  <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
-    <value>Arglmr gropmur mrp gro grogrgl blubgrrgl lu glurgro. Morgl mrp blgrlargl.</value>
-  </data>
   <data name="Filter" xml:space="preserve">
     <value>Grglmurg</value>
   </data>
@@ -6500,9 +6452,6 @@
   </data>
   <data name="floor" xml:space="preserve">
     <value>blogl</value>
-  </data>
-  <data name="Flush Stuck Score Batches" xml:space="preserve">
-    <value>Glurgo Gromurg Mrglrgl Blargrogl</value>
   </data>
   <data name="Folder" xml:space="preserve">
     <value>Grrgllurg</value>
@@ -9151,23 +9100,11 @@
   <data name="Lock account" xml:space="preserve">
     <value>Blorb ublurg</value>
   </data>
-  <data name="Lock Status" xml:space="preserve">
-	  <value>Mrblub Romurm</value>
-  </data>
-  <data name="Lock User" xml:space="preserve">
-	  <value>Mrblub Glorgblarg</value>
-  </data>
-  <data name="Locked" xml:space="preserve">
-	  <value>Murgmr</value>
-  </data>
   <data name="locked in a vault inside Microsoft Azure." xml:space="preserve">
     <value>murgmr mrp gro morgurg urgmurm Grglmaglblgrl Arglblub.</value>
   </data>
   <data name="Locked: every connected player must agree to it individually, so this can only be turned on while no one is connected." xml:space="preserve">
     <value>Murgloo: argla Morp galmoo murgargl murmo murpmurp, murgloo murgm murp mublu murmo bo morp galmoo.</value>
-  </data>
-  <data name="Locking will set this user's username to their GameTag." xml:space="preserve">
-	  <value>Roblubmagl murmurg gro grglmrp lurggl grrmrrgl grgl grglblarg Grrglurgblarg.</value>
   </data>
   <data name="Log In" xml:space="preserve">
     <value>Ro Mrp</value>
@@ -10128,9 +10065,6 @@
   </data>
   <data name="New tournament" xml:space="preserve">
     <value>Rogl mrllrlrlrlgl</value>
-  </data>
-  <data name="New Username" xml:space="preserve">
-	  <value>Grgl Grrmrrgl</value>
   </data>
   <data name="New version" xml:space="preserve">
     <value>Rogl grogmurgl</value>
@@ -13312,9 +13246,6 @@
   <data name="Popularity overall" xml:space="preserve">
     <value>Grorpmorgmurm rogroblgrl</value>
   </data>
-  <data name="Popularity refresh queued - re-attaches to the latest snapshot" xml:space="preserve">
-    <value>Grorpmorgmurm grogrrgllurg lurggrgl - gl-grglblgrlmrgl grgl mrp mrpblarg mrpmaglmurp</value>
-  </data>
   <data name="Possible rename" xml:space="preserve">
     <value>Baglu murpalu</value>
   </data>
@@ -14032,23 +13963,11 @@
   <data name="Re-add the bot from the Communities page — it keeps this server and its channels, and picks up the permission." xml:space="preserve">
     <value>Blarg murpgl bagro blarg Plglmurgblub plglur — mrp mrogl blubmurg ap murgblub, ap grabgro murmargl.</value>
   </data>
-  <data name="Re-price {0} ratings" xml:space="preserve">
-    <value>Mralg {0} Mrglrg</value>
-  </data>
-  <data name="Re-pricing stored {0} ratings. Nothing is announced." xml:space="preserve">
-    <value>Mralg {0} mrglrg. Ulg morp gramb.</value>
-  </data>
   <data name="Re-queue {0} texts, about {1} — confirm" xml:space="preserve">
     <value>Rolurggrgl {0} blubgrgl, rrglrmrgl {1} — gromarg</value>
   </data>
   <data name="Re-rated" xml:space="preserve">
     <value>Gl-maglmr</value>
-  </data>
-  <data name="Re-running step-chart enrichment from the archived corpus." xml:space="preserve">
-	  <value>Mrglrlgrlgl murgl mrglgrogl ur groggro.</value>
-  </data>
-  <data name="Re-solving what ended every judged stage break. Nothing is announced." xml:space="preserve">
-    <value>Mrgrglmurm mrgmurg blgrlmurgro mrpmurg arglglorg. Morgl mrp blgrlargl.</value>
   </data>
   <data name="Re-stepped — {0} notes, was {1}." xml:space="preserve">
     <value>Gl-plglmorgplgl — {0} roblub, ro {1}.</value>
@@ -14140,32 +14059,8 @@
   <data name="Reason (optional)" xml:space="preserve">
     <value>Grumlo (obargl)</value>
   </data>
-  <data name="Rebuild Hardmode charts" xml:space="preserve">
-    <value>Mrgloru Mrglmorg murgl</value>
-  </data>
-  <data name="Rebuild Latest Sessions" xml:space="preserve">
-    <value>Bagl Orgab Lorg</value>
-  </data>
   <data name="Rebuild weekly highlights" xml:space="preserve">
     <value>Glrolurg murmmr murmmurmgro</value>
-  </data>
-  <data name="Rebuild {0} PUMBILITY tier lists" xml:space="preserve">
-    <value>Blurgmurgl {0} PUMBILITY mrgl morgl</value>
-  </data>
-  <data name="Rebuild {0} Speed tier list" xml:space="preserve">
-    <value>Blurgmurgl {0} Murgrgl mrgl morgl</value>
-  </data>
-  <data name="Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes." xml:space="preserve">
-    <value>Mrgloru grub Mrglmorg murgl, mrrgl olga grogmurgl gogl ur urp. Urp grabmrp a mgl murm.</value>
-  </data>
-  <data name="Rebuilding the latest session for every player." xml:space="preserve">
-    <value>Bagl orgab murlog al.</value>
-  </data>
-  <data name="Rebuilding the {0} PUMBILITY tier lists. It takes a few minutes." xml:space="preserve">
-    <value>Blurgmurgl {0} PUMBILITY mrgl morgl. Mrgl blub argl mrogl.</value>
-  </data>
-  <data name="Rebuilding the {0} Speed tier list. It takes a few minutes." xml:space="preserve">
-    <value>Blurgmurgl {0} Murgrgl mrgl morgl. Mrgl blub argl mrogl.</value>
   </data>
   <data name="Recalculated every few hours" xml:space="preserve">
     <value>Groglorgplglmorg murgglorg rgl blargmrp</value>
@@ -14372,9 +14267,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>Roglurg</value>
   </data>
-  <data name="Refresh popularity" xml:space="preserve">
-    <value>Grogrrgllurg grorpmorgmurm</value>
-  </data>
   <data name="Region" xml:space="preserve">
     <value>Lagoom</value>
   </data>
@@ -14574,9 +14466,6 @@
   </data>
   <data name="repriced here" xml:space="preserve">
     <value>murgroblub ap</value>
-  </data>
-  <data name="Reprocess step files" xml:space="preserve">
-	  <value>Mrglrlgrlgl Murplgl Glubgl</value>
   </data>
   <data name="Request Header" xml:space="preserve">
     <value>Murgm Grumba</value>
@@ -15239,9 +15128,6 @@
   </data>
   <data name="Search the fields" xml:space="preserve">
     <value>Grrglgro mrp plglur</value>
-  </data>
-  <data name="Search User (Name or UserId)" xml:space="preserve">
-	  <value>Grrglgro Glorgblarg (Mrg argl Plglmurp)</value>
   </data>
   <data name="Search words: about" xml:space="preserve">
     <value></value>
@@ -18743,9 +18629,6 @@
   <data name="This tool is only a site. It has no key, and nothing is sent to it." xml:space="preserve">
     <value>Grglmrp rorgl urg mrpmurg a plglmorg. Gl rgl mrp blarglurp, ro blarggllurg urg mrmrgro grgl gl.</value>
   </data>
-  <data name="This user has no GameTag. Choose a username to assign before locking." xml:space="preserve">
-	  <value>Grglmrp glorgblarg rgl mrp Grrglurgblarg. Arglro gro grrmrrgl grgl glmrgl glorggro roblubmagl.</value>
-  </data>
   <data name="This Week" xml:space="preserve">
     <value>Grglmrp Plglmorg</value>
   </data>
@@ -19503,12 +19386,6 @@
   <data name="Unlisted — only people with a link see it. Staff you invite can run draws from their own devices." xml:space="preserve">
     <value>Mogrogmo — ub morp mag a grorpgl loob ug. Braglgrog blub blargmurgl gab grogrol blubrgl blarg grglblarg oblug grglgrgl.</value>
   </data>
-  <data name="Unlock User" xml:space="preserve">
-	  <value>Blargglorg Glorgblarg</value>
-  </data>
-  <data name="Unlocked" xml:space="preserve">
-	  <value>Glorgmrmrp</value>
-  </data>
   <data name="Unmatched PIU Center Keys" xml:space="preserve">
     <value>Maglblarglurg PIU Center Blargurg</value>
   </data>
@@ -19602,9 +19479,6 @@
   </data>
   <data name="up {0} places in 7 days" xml:space="preserve">
     <value>morg {0} gromrgl mrp 7 grrglmrgl</value>
-  </data>
-  <data name="Update Chart" xml:space="preserve">
-	  <value>Plglmrgl Murgl</value>
   </data>
   <data name="updated 1 chart" xml:space="preserve">
     <value>glgrorpmrgl 1 murgl</value>
@@ -19716,12 +19590,6 @@
   <data name="Used to sign in, never stored." xml:space="preserve">
     <value>Morgmrgl grgl mrpmurp mrp, glargl morgro.</value>
   </data>
-  <data name="User locked" xml:space="preserve">
-	  <value>Glorgblarg murgmr</value>
-  </data>
-  <data name="User unlocked" xml:space="preserve">
-	  <value>Glorgblarg glorgmrmrp</value>
-  </data>
   <data name="Username" xml:space="preserve">
     <value>Grrmrrgl</value>
   </data>
@@ -19824,14 +19692,8 @@
   <data name="Video" xml:space="preserve">
     <value>Grrrgl</value>
   </data>
-  <data name="Video info is not formatted correctly" xml:space="preserve">
-	  <value>Grrrgl mrro urg murm murpmrmorg grogroglorg</value>
-  </data>
   <data name="Video link (optional)" xml:space="preserve">
     <value>Blurgam murmol (arbl)</value>
-  </data>
-  <data name="Video URL" xml:space="preserve">
-	  <value>Grrrgl URL</value>
   </data>
   <data name="View" xml:space="preserve">
     <value>Loob</value>
@@ -20963,9 +20825,6 @@
   </data>
   <data name="Yes — about {0}× more, where most pools actually live." xml:space="preserve">
     <value>Ugm — brgl {0}× mrrgl, plom mrrrgl blubgro plomo gab.</value>
-  </data>
-  <data name="Yes, cycle all keys" xml:space="preserve">
-    <value>Magl, grorpmagl rgl blargurg</value>
   </data>
   <data name="Yes. Skipping the game-over screen or trimming the song list is fair game. Nobody has broken the format with it yet." xml:space="preserve">
     <value>Gab. Lurgo blu lurgblub mrpgl ap grolub blu mrogl mrpblarg gab gab. Momorp gab brglurg blu grolpblarg murm blu bam.</value>

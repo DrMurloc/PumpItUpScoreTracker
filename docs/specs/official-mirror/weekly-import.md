@@ -20,16 +20,15 @@ Supplemented reading that follow a seal. The official PIU site's own behavior is
 
 ## Requirements
 
-### Requirement: SWEEP-001 Phoenix 2's boards are read every Sunday, Phoenix's only by hand
+### Requirement: SWEEP-001 Phoenix 2's boards are read every Sunday, and no other mix's
 Where recurring jobs are not parked (`PreventRecurringJobs`), `start-phoenix2-leaderboard-import` MUST start a run for
 Phoenix 2 every Sunday at 16:30 UTC, half an hour after the official site works its PUMBILITY boards out again for the
-day. A Phoenix run MUST start only from Run import now (see SWEEP-018), and a run MUST NOT start for any other mix.
+day. A run MUST NOT start for any other mix: Phoenix's boards stay as they were last read.
 
 | Mix | Read | How the official site is read |
 |---|---|---|
 | Phoenix 2 | every Sunday at 16:30 UTC, and by hand | signed in to the official site with the service account (see SWEEP-009) |
-| Phoenix | by hand only | without signing in |
-| any other mix | never | - |
+| any other mix, Phoenix among them | never | - |
 
 #### Scenario: a Sunday run
 - **GIVEN** recurring jobs are not parked
@@ -167,7 +166,7 @@ each further one; an error answer to a page request MUST count as a failure, nev
 Where the service sign-in is set (`PiuGame:ServiceUsername`, `PiuGame:ServicePassword`), a Phoenix 2 run MUST sign in
 to the official site with it before reading the rankings, the chart board list and the play ranking. When either
 setting is empty or unset, a Phoenix 2 run MUST fail at its first read, with an error that names both settings and
-never their values. A Phoenix run MUST NOT sign in.
+never their values.
 
 #### Scenario: a Phoenix 2 run with no sign-in set
 - **GIVEN** `PiuGame:ServicePassword` is unset
@@ -194,8 +193,8 @@ current week MUST be the mix's sealed week with the latest seal time, from the n
 a board player's history MUST be the sealed weeks in seal order. A running or failed run MUST NOT be shown anywhere but
 the runs table, and a mix with no sealed week MUST show no official boards. Three things MUST NOT wait for the seal:
 the Popularity and Official Scores tier lists MUST be written as the run reaches their stage, and a board player's
-avatar as the run reads it (see SWEEP-010), and each MUST stay written if the run later fails. What Refresh popularity
-(see POPULAR-004) and the supplemented roll-up (see SUPPL-005) add to the latest sealed week is stated in their specs.
+avatar as the run reads it (see SWEEP-010), and each MUST stay written if the run later fails. What
+the supplemented roll-up (see SUPPL-005) adds to the latest sealed week is stated in its spec.
 
 #### Scenario: a failed Sunday
 - **GIVEN** the latest sealed Phoenix 2 week was sealed on 2026-11-15, and the run of 2026-11-22 failed at `Highlights`
@@ -273,7 +272,7 @@ finish that fails MUST leave the run unsealed, recording the new error in place 
 ### Requirement: SWEEP-017 The Official Leaderboards Admin page
 `/Admin/OfficialLeaderboards`, titled "Official Leaderboards Admin", MUST be for the maintainer, as NAV-017 states. It
 MUST show one mix at a time, chosen with its Mix select - Phoenix 2 when the page opens, or Phoenix - and MUST offer
-the buttons and sections in the table for that mix. Run import now, the three buttons after it and each run's Finish
+the buttons and sections in the table for that mix. Run import now, for Phoenix 2 alone, the two buttons after it and each run's Finish
 run MUST start their work in the background, confirm at once with the message the table gives, and stay disabled until
 the maintainer chooses another mix or opens the page again. The page MUST read its sections when it opens, when its
 mix changes and after a Resolve, an Accept or a Dismiss, and MUST NOT refresh them on its own, so a run started from
@@ -283,7 +282,6 @@ it shows in Import runs only once the page reads them again.
 |---|---|---|
 | Run import now | "Import queued - watch the runs table" | this spec (see SWEEP-018) |
 | Rebuild weekly highlights | "Highlight rebuild queued" | the weekly highlights (see OFFICIAL-018) |
-| Refresh popularity | "Popularity refresh queued - re-attaches to the latest snapshot" | the Popularity spec (see POPULAR-004) |
 | Roll up supplemented leaderboards | "Supplemented roll-up queued - re-attaches to the latest snapshot" | the PIU Scores Supplemented spec (see SUPPL-005) |
 | Tags that left the boards | - | the Tags that left the boards spec (see RENAME-011) |
 | Missing charts | - | this spec (see SWEEP-020) |
@@ -293,14 +291,13 @@ it shows in Import runs only once the page reads them again.
 - **GIVEN** the maintainer chose Run import now for Phoenix 2, and the button is disabled
 - **WHEN** they choose Phoenix in the Mix select
 - **THEN** the page shows Phoenix's runs and Missing charts
-- **AND** Run import now is enabled again
+- **AND** Run import now is not offered
 
-### Requirement: SWEEP-018 Run import now runs the weekly import for the page's mix
-Run import now MUST start a run for the mix the page shows, parked or not: for Phoenix 2 it MUST do exactly what a run
-of `start-phoenix2-leaderboard-import` does, and for Phoenix the same for Phoenix (see SWEEP-001). It MUST start no run
-when SWEEP-002 holds the mix back.
+### Requirement: SWEEP-018 Run import now runs the weekly import
+Run import now MUST start a Phoenix 2 run, parked or not, and do exactly what a run of
+`start-phoenix2-leaderboard-import` does. It MUST start no run when SWEEP-002 holds the mix back.
 
-#### Scenario: a Phoenix 2 run by hand
+#### Scenario: a run by hand
 - **GIVEN** recurring jobs are parked, and no Phoenix 2 run is working
 - **WHEN** the maintainer chooses Run import now with Phoenix 2 on the page
 - **THEN** a Phoenix 2 run starts, as the Sunday job would start it
@@ -324,7 +321,7 @@ times MUST be shown in the server's time zone.
 - **THEN** the tooltip shows the run's error
 
 ### Requirement: SWEEP-020 Missing charts lists what the official site holds and the catalog does not
-A run MUST list under Missing charts every chart board SWEEP-007 marks for it, and a run and Refresh popularity MUST
+A run MUST list under Missing charts every chart board SWEEP-007 marks for it, and a run MUST
 list every entry of the official play ranking that matches no catalog chart of the mix, each by the song name, chart
 type and level as read. The list MUST hold
 one row per song name, chart type and level per mix: a chart seen again MUST update the row's Last seen and leave its

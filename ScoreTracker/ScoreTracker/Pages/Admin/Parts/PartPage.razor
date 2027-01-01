@@ -1,0 +1,210 @@
+@page "/Admin/{Part}"
+@rendermode RenderModes.Interactive
+@layout AdminLayout
+@inherits AdminPageBase
+
+<PageTitle>@_part.Name | PIU Scores</PageTitle>
+<AdminStyles />
+
+<PageFrame>
+    <div class="ad-room">
+        <AdminHead Title="@_part.Name" Icon="_part.Icon" Note="@($"{_part.Holds}.{(HasButtons ? "" : " There’s nothing to press by hand here.")}")" Way="@([new Crumb("Admin", "/Admin")])" IsFine="@(Runs != null && _broken.Count == 0)" />
+        @if (Runs is { } runs)
+        {
+            @if (_broken.Count > 0)
+            {
+                <ul class="piu-list ad-news">
+                    @foreach (var (where, last) in _broken)
+                    {
+                        <ListRow @key="last.Run.Id" Title="@where.Broke(last.Run.Outcome)" Note="@($"{_reasons(last.Run).Words}, {Eastern.When(last.Run.EndedAt!.Value, Now)}.")" data-condition="crashed">
+                            <Lead><Icon Name="IconName.Wrong" Tone="Tone.Danger" /></Lead>
+                            <Actions>@if (where.Job != null) {<Button Size="LibrarySize.Small" Href="@where.Href">See it</Button>}</Actions>
+                        </ListRow>
+                    }
+                </ul>
+            }
+            @if (IsTheSite && _days != null)
+            {
+                <JobWall Runs="runs" Days="_days" Starts="_starts" Now="Now" />
+            }
+            <div class="ad-two">
+                <div>
+                    @if (_lastPresses.Count > 0)
+                    {
+                        <Panel Title="One last press, then it’s gone" Note="New scores do this by themselves" Flush="true">
+                            <ul class="ad-list">
+                                @foreach (var button in _lastPresses)
+                                {
+                                    <ButtonRow @key="button.Id" Button="button" Runs="runs" Now="Now" Reasons="_reasons" IsOver="@runs.HasFinished(button)" IsMarked="@IsMarked(button.Id)" OnPress="press => PressAsync(press.Run, press.Message)" OnHide="HideAsync" />
+                                }
+                            </ul>
+                        </Panel>
+                    }
+                    @if (_part.Buttons.Count > 0)
+                    {
+                        <Panel Title="By hand" Note="@(_waiting.Count > 0 ? "What waits for you comes first" : null)" Flush="true">
+                            <ul class="ad-list">
+                                @foreach (var button in _part.Buttons.OrderBy(button => WaitsFor(button) == null))
+                                {
+                                    <ButtonRow @key="button.Id" Button="button" Runs="runs" Now="Now" Waits="@WaitsFor(button)" Reasons="_reasons" Picked="Mix" IsMarked="@IsMarked(button.Id)" OnPress="press => PressAsync(press.Run, press.Message)" OnHide="HideAsync" />
+                                }
+                            </ul>
+                        </Panel>
+                    }
+                    @if (_part.Jobs.Count > 0)
+                    {
+                        <Panel Title="By itself" Note="@(_part.Jobs.Count == 1 ? "1 job" : $"{_part.Jobs.Count} jobs")" Flush="true">
+                            <ul class="ad-list">
+                                @foreach (var job in _part.Jobs.OrderBy(job => runs.LastOf(job.Id)?.Run.Broke != true))
+                                {
+                                    <JobRow @key="job.Id" Part="_part" Job="job" Runs="runs" Now="Now" Bars="@BarsOf(job)" Past="@(_past[job.Id].ToArray())" Reasons="_reasons" IsMarked="@IsMarked(job.Id)" OnPress="press => PressAsync(press.Run, press.Message)" OnHide="HideAsync" />
+                                }
+                            </ul>
+                        </Panel>
+                    }
+                </div>
+                <aside>
+                    @if (IsTheSite)
+                    {
+                        <Panel Title="Not live yet" Flush="true"><Rows Items="@(_toggles.Where(each => !each.IsLive).Select(each => (each.Toggle.Info().Title, each.ChangedAt is { } at ? $"since {Eastern.Day(at)}" : null, (string?)each.State.InWords())).ToArray())" /></Panel>
+                        <Panel Title="Searches, 30 days" Flush="true"><Table T="SearchCountRecord" Label="Searches, 30 days" Items="_searches" Columns="SearchColumns" /></Panel>
+                    }
+                    else
+                    {
+                        <Panel><Neighbors Part="_part" Runs="runs" Now="Now" /></Panel>
+                    }
+                    @if (_imports.Count > 0)
+                    {
+                        <ImportDays Days="_imports" />
+                    }
+                    @if (_known.Boards is { } boards)
+                    {
+                        <Panel Title="The weekly read" Flush="true"><Rows Items="@TheWeeklyRead(boards.LastRead)" /></Panel>
+                    }
+                    @if (_known.Seasons is { } seasons)
+                    {
+                        <Panel Title="Seasons" Flush="true"><Rows Items="@seasons.OrderByDescending(season => season.StartsAt).Select(Said).ToArray()" /></Panel>
+                    }
+                    @if (_known.Translations is { } translations)
+                    {
+                        <Panel Title="Translations, 30 days">
+                            <ProgressBar Value="(double)translations.Last30DaysUsd" Max="(double)translations.CeilingUsd" Label="Spent" Words="@($"${translations.Last30DaysUsd:0.00} of ${translations.CeilingUsd:0}")" />
+                            <p class="ad-said"><b>Last sent</b> @(translations.LastSentAt is { } sent ? Eastern.When(sent, Now) : "never")</p>
+                            <p class="ad-said"><b>Waiting</b> @translations.Waiting now, @translations.Failed failed</p>
+                        </Panel>
+                    }
+                    @if (!IsTheSite && _part.Pages.Count > 0)
+                    {
+                        <Panel Title="Its pages" Flush="true">
+                            <ul class="piu-list">
+                                @foreach (var behind in _part.Pages)
+                                {
+                                    <ListRow Title="@behind.Name" Note="@behind.What" Href="@behind.Href" />
+                                }
+                            </ul>
+                        </Panel>
+                    }
+                </aside>
+            </div>
+        }
+        else
+        {
+            <div class="ad-two">
+                <div><Loading Skeleton="SkeletonShape.Block" Label="The buttons and the jobs" /></div>
+                <aside><Loading Skeleton="SkeletonShape.Block" Label="Its neighbors" /></aside>
+            </div>
+        }
+    </div>
+</PageFrame>
+
+@code {
+    private const int HowFarBack = 30;
+    private const int TwoWeeks = 14;
+
+    private static readonly IReadOnlyList<ScoreTracker.Components.Column<SearchCountRecord>> SearchColumns =
+    [
+        new("Screen", count => count.IsPhone ? "Phones" : "Desktops"), new("Searches", count => count.Searches) { Number = true }, new("Found nothing", count => count.FoundNothing) { Number = true }, new("Of them questions", count => count.QuestionsThatFoundNothing) { Number = true }
+    ];
+
+    private AdminPart _part = null!;
+    private WhatIsKnown _known = new();
+    private Func<RunRecord, CrashReason> _reasons = null!;
+    private IReadOnlyList<(RunsIn Where, LastRunRecord Last)> _broken = [];
+    private IReadOnlyList<Waiting> _waiting = [];
+    private IReadOnlyList<AdminButton> _lastPresses = [];
+    private ILookup<string, PastRunRecord> _past = Array.Empty<PastRunRecord>().ToLookup(run => run.Name);
+    private RunDaysRecord? _days;
+    private IReadOnlyList<ImportDayRecord> _imports = [];
+    private IReadOnlyList<SiteStartRecord> _starts = [];
+    private IReadOnlyList<FeatureToggleRecord> _toggles = [];
+    private IReadOnlyList<SearchCountRecord> _searches = [];
+
+    [Parameter] public string Part { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "do")] private string? Do { get; set; }
+
+    [SupplyParameterFromQuery(Name = "mix")] private string? MixInTheAddress { get; set; }
+
+    private MixEnum? Mix => Enum.TryParse<MixEnum>(MixInTheAddress, true, out var mix) ? mix : null;
+
+    private bool IsTheSite => _part == AdminParts.Site;
+
+    private bool HasButtons => _part.Buttons.Count > 0 || _lastPresses.Count > 0;
+
+    private DateOnly FirstDay => DateOnly.FromDateTime(Now.UtcDateTime).AddDays(1 - HowFarBack);
+
+    protected override void OnInitialized() => _part = AdminParts.Of(Part)!;
+
+    protected override bool Shows(RunRecord run) => IsTheSite || _part.RunNames.Contains(run.Name);
+
+    protected override async Task ReadMoreAsync()
+    {
+        var known = WhatIsKnown.ReadAsync(Mediator, _part);
+        var past = _part.Jobs.Count > 0 ? Mediator.Send(new GetRunHistoryQuery(_part.Jobs.Where(job => !job.Schedule.KeepsOneLineADay).Select(job => job.Id).ToArray(), HowFarBack)) : null;
+        var days = IsTheSite || _part.Jobs.Any(job => job.Schedule.KeepsOneLineADay) ? Mediator.Send(new GetRunDaysQuery(FirstDay)) : null;
+        var imports = _part == AdminParts.Imports ? Mediator.Send(new GetImportDaysQuery(TwoWeeks)) : null;
+        if (IsTheSite)
+        {
+            var (starts, toggles, searches) = (Mediator.Send(new GetSiteStartsQuery(DateTimeOffset.MinValue)), Mediator.Send(new GetFeatureTogglesQuery()), Mediator.Send(new GetSearchCountsQuery()));
+            (_starts, _toggles, _searches) = (await starts, await toggles, await searches);
+        }
+
+        if (past != null) _past = (await past).ToLookup(run => run.Name);
+        if (days != null) _days = await days;
+        if (imports != null) _imports = await imports;
+        _known = await known;
+    }
+
+    protected override async Task WhenReadAsync()
+    {
+        var broken = Runs!.Broken.Select(last => (Where: AdminParts.WhereItRuns(last.Run.Name)!, Last: last)).Where(each => each.Where.Part == _part).ToArray();
+        _reasons = await CrashReason.ReadAsync(Mediator, broken.Select(each => each.Last.Run));
+        _broken = broken;
+        _waiting = _known.In(_part, Runs, Now);
+        _lastPresses = _part.OneLastPress.Where(button => !Runs.HasFinished(button) || Runs.PressOf(button.OldName) != null).ToArray();
+        News.Know(_part, _waiting.Count + _part.OneLastPress.Count(button => !Runs.HasFinished(button)));
+    }
+
+    private bool IsMarked(string id) => id.Equals(Do, StringComparison.OrdinalIgnoreCase);
+
+    private Waiting? WaitsFor(AdminButton button) => _waiting.FirstOrDefault(each => each.Button == button.Id);
+
+    private IReadOnlyList<bool> BarsOf(AdminJob job)
+    {
+        return job.Schedule.KeepsOneLineADay
+            ? _days?.Days.Where(day => day.Name == job.Id).OrderBy(day => day.Day).Select(day => day.Broke > 0).ToArray() ?? []
+            : _past[job.Id].Select(run => run.Broke).ToArray();
+    }
+
+    private IReadOnlyList<(string, string?, string?)> TheWeeklyRead(BoardsReadRecord? last)
+    {
+        var next = AdminParts.Boards.JobOf(AdminParts.ReadsTheBoards)!.Schedule.NextAfter(Now);
+        return
+        [
+            last == null ? ("Last", "Never", null) : ("Last", Eastern.When(last.StartedAt, Now).AsAStart(), last.CompletedAt != null ? "Finished" : last.Failed ? "Failed" : "Running"),
+            ("Next", Eastern.Soon(next, Now).AsAStart(), null)
+        ];
+    }
+
+    private (string, string?, string?) Said(SeasonRecord season) => (season.Name, $"{Eastern.Day(DateOnly.FromDateTime(season.StartsAt.DateTime))} to {Eastern.Day(DateOnly.FromDateTime(season.EndsAt.DateTime))}", season.IsSealed ? "Sealed" : season.Holds(Now) ? "Running" : "Ended, not sealed");
+}

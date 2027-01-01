@@ -15,6 +15,10 @@
             <PanelGroup Title="@L["Leaderboards"]" Entries="Model.Menu[DestinationGroup.Leaderboards]" InParts="true" HasIcons="true" />
             <PanelGroup Title="@L["Calculators"]" Entries="Model.Menu[DestinationGroup.Calculators]" HasIcons="true" />
             <PanelGroup Title="@L["Menu: Community"]" Entries="Model.Menu[DestinationGroup.Community].Concat(Model.Menu[DestinationGroup.About])" HasIcons="true" />
+            @if (Model.Admin != null)
+            {
+                <PanelAdmin Admin="Model.Admin" Path="@Model.Shell.ActivePath" HasIcons="true" />
+            }
         </nav>
     </div>
 </div>

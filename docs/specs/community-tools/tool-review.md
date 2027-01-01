@@ -21,7 +21,7 @@ account a maker links so the maintainer can reach them; Discord's own behavior i
 ### Requirement: REVIEW-001 Tool Review is the maintainer's page
 `/Admin/CommunityTools`, titled "Tool Review", MUST be the maintainer's alone (see NAV-017), and MUST hold two
 sections in this order: "Community tools awaiting review", then "All tools", each with how many there are. The
-maintainer MUST reach it from the admin home's Community Tools button (see NAV-018) and from the directory's "Review
+maintainer MUST reach it from the admin home's Tools (see ADMIN-010) and from the directory's "Review
 queue" button (see TOOLDIR-002).
 
 #### Scenario: the maintainer follows the directory's button

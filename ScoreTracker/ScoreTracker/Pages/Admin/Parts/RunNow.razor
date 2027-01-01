@@ -1,0 +1,23 @@
+@if (Job.Asks == null || IsRunning)
+{
+    <Button Size="Size" Kind="Kind" Busy="IsRunning" OnClick="PressAsync">Run now</Button>
+}
+else
+{
+    <Button Size="Size" Kind="Kind" Opens="@Job.Question">Run now</Button>
+    <ConfirmButton id="@Job.Question" Size="Size" Question="@($"Run {Job.Name} now?")" Note="@Job.Asks" Yes="Run it now" Tone="Tone.Caution" OnConfirm="PressAsync" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public AdminJob Job { get; set; } = null!;
+
+    [Parameter] public bool IsRunning { get; set; }
+
+    [Parameter] public LibrarySize Size { get; set; } = LibrarySize.Small;
+
+    [Parameter] public Kind Kind { get; set; }
+
+    [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    private Task PressAsync() => OnPress.InvokeAsync(Job.Press);
+}

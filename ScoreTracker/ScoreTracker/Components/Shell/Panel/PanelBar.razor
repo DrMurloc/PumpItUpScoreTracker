@@ -14,7 +14,7 @@
                 <PanelAnswers Model="Model" Id="@AnswersId" data-here="@Model.Here" data-known="@JsonSerializer.Serialize(Model.Facts, JsonSerializerOptions.Web)" />
                 <PanelImport Model="Model" HoldsTheLiveOne="true" />
             </div>
-            <PanelMenu Menu="Model.Menu" />
+            <PanelMenu Menu="Model.Menu" Admin="Model.Admin" Path="@Model.Shell.ActivePath" />
         </div>
     </div>
     @if (Model.Shell.IsLoggedIn)

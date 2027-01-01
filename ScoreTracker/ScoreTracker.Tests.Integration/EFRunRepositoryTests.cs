@@ -121,12 +121,12 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         var running = await Save(Run(Tiers, Noon.AddHours(1), null));
         var other = await Save(Run("count-scores", Noon.AddDays(-5), 1, RunOutcome.Crashed));
 
-        Assert.Equal(new[] { last.Id, running.Id, other.Id }.Order(), (await _runs.GetLast(CancellationToken.None)).Select(run => run.Id).Order());
+        Assert.Equal(new[] { last.Id, running.Id, other.Id }.Order(), (await _runs.GetLast(CancellationToken.None)).Select(each => each.Run.Id).Order());
         Assert.Equal([running.Id, last.Id], (await Of(Tiers, 2)).Select(run => run.Id));
     }
 
     [Fact]
-    [Trait("Verifies", "NAV-018")]
+    [Trait("Verifies", "ADMIN-018")]
     public async Task TheCrashesOfATimeAreThoseThatEndedInItWithTheLatestFirst()
     {
         await Save(Run(Tiers, Noon.AddDays(-8), 1, RunOutcome.Crashed));
@@ -134,6 +134,96 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
         var cut = await Save(Run("rebuild-leaderboards", Noon.AddDays(-1), 1, RunOutcome.CutShort));
         await Save(Run(Tiers, Noon));
 
-        Assert.Equal([cut.Id, crashed.Id], (await _runs.GetCrashes(Noon.AddDays(-7), CancellationToken.None)).Select(run => run.Id));
+        Assert.Equal([cut.Id, crashed.Id], (await _runs.GetCrashes(Noon.AddDays(-7), null, CancellationToken.None)).Select(run => run.Id));
+        Assert.Equal([crashed.Id], (await _runs.GetCrashes(Noon.AddDays(-7), Tiers, CancellationToken.None)).Select(run => run.Id));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-004")]
+    public async Task TheLastRunSaysHowOftenItBrokeSinceItLastFinishedAndWhenAnyOfThemBroke()
+    {
+        await Save(Run(Tiers, Noon.AddDays(-9), 1, RunOutcome.Crashed));
+        await Save(Run(Tiers, Noon.AddDays(-3)));
+        await Save(Run(Tiers, Noon.AddDays(-2), 1, RunOutcome.CutShort));
+        var crashed = await Save(Run(Tiers, Noon.AddDays(-1), 1, RunOutcome.Crashed));
+        await Save(Run("count-scores", Noon.AddDays(-4), 1, RunOutcome.Crashed));
+        var counted = await Save(Run("count-scores", Noon));
+        var never = await Save(Run("roll-season", Noon));
+
+        var last = (await _runs.GetLast(CancellationToken.None)).ToDictionary(each => each.Run.Id);
+
+        Assert.Equal(3, last.Count);
+        Assert.Equal((2, crashed.EndedAt), (last[crashed.Id].BrokeInARow, last[crashed.Id].LastBrokeAt));
+        Assert.Equal((0, Noon.AddDays(-4).AddMinutes(1)), (last[counted.Id].BrokeInARow, last[counted.Id].LastBrokeAt));
+        Assert.Equal((0, null), (last[never.Id].BrokeInARow, last[never.Id].LastBrokeAt));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-011")]
+    public async Task APressThatFinishedStaysUntilItIsHiddenOrPressedAgainAlsoBehindALaterRunOfItsJob()
+    {
+        await Save(Run(Tiers, Noon.AddHours(-3)) with { Kind = RunKind.Press });
+        var pressed = await Save(Run(Tiers, Noon.AddHours(-2)) with { Kind = RunKind.Press });
+        var crashed = await Save(Run("count-scores", Noon.AddHours(-2), 1, RunOutcome.Crashed) with { Kind = RunKind.Press });
+        var scheduled = new[] { await Save(Run(Tiers, Noon)), await Save(Run("count-scores", Noon)) };
+
+        Assert.Equal(scheduled.Select(run => run.Id).Append(pressed.Id).Order(), (await _runs.GetLast(CancellationToken.None)).Select(each => each.Run.Id).Order());
+
+        await _runs.Hide(pressed.Id, Noon.AddHours(1), CancellationToken.None);
+        await _runs.Hide(crashed.Id, Noon.AddHours(1), CancellationToken.None);
+        await _runs.Hide(scheduled[0].Id, Noon.AddHours(1), CancellationToken.None);
+
+        var last = await _runs.GetLast(CancellationToken.None);
+        Assert.Equal(scheduled.Select(run => run.Id).Order(), last.Select(each => each.Run.Id).Order());
+        Assert.Equal([true, false], scheduled.Select(run => last.Single(each => each.Run.Id == run.Id).IsHidden));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-017")]
+    public async Task TheHistoryHasTheLastRunsOfEachNameThatIsAskedForWithTheOldestFirst()
+    {
+        for (var day = 4; day > 0; day--) await Save(Run(Tiers, Noon.AddDays(-day), 1, day == 2 ? RunOutcome.Crashed : RunOutcome.Finished));
+        await Save(Run(Tiers, Noon, null));
+        await Save(Run("count-scores", Noon.AddDays(-1), 1, RunOutcome.CutShort));
+        await Save(Run("roll-season", Noon));
+
+        var history = await _runs.GetHistory([Tiers, "count-scores", "never-ran"], 3, CancellationToken.None);
+
+        Assert.Equal([(Noon.AddDays(-3), false), (Noon.AddDays(-2), true), (Noon.AddDays(-1), false)],
+            history.Where(run => run.Name == Tiers).Select(run => (run.BeganAt, run.Broke)));
+        Assert.Equal([true], history.Where(run => run.Name == "count-scores").Select(run => run.Broke));
+        Assert.Equal(4, history.Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-019")]
+    public async Task ADayIsOneInUtcAndSaysHowManyOfItsRunsBroke()
+    {
+        var firstDay = new DateOnly(2026, 12, 29);
+        await Save(Run(Tiers, Noon.AddDays(-40)));
+        await Save(Run(Tiers, new DateTimeOffset(2026, 12, 29, 20, 30, 0, TimeSpan.FromHours(-5)), 1, RunOutcome.Crashed));
+        await Save(Run(Tiers, new DateTimeOffset(2026, 12, 30, 23, 59, 30, TimeSpan.Zero)));
+        await Save(Run(Tiers, new DateTimeOffset(2026, 12, 29, 0, 0, 0, TimeSpan.Zero)));
+        await Save(Run("count-scores", Noon, 1, RunOutcome.CutShort));
+        await Save(Run("roll-season", Noon, null));
+
+        var all = await _runs.GetDays(firstDay, null, CancellationToken.None);
+        var one = await _runs.GetDays(firstDay, "count-scores", CancellationToken.None);
+
+        Assert.Equal(DateOnly.FromDateTime(Noon.AddDays(-40).UtcDateTime), all.WrittenSince);
+        Assert.Equal([new RunDayRecord(Tiers, firstDay, 0), new RunDayRecord(Tiers, firstDay.AddDays(1), 1), new RunDayRecord("count-scores", firstDay.AddDays(1), 1)],
+            all.Days.OrderByDescending(day => day.Name).ThenBy(day => day.Day));
+        Assert.Equal([new RunDayRecord("count-scores", firstDay.AddDays(1), 1)], one.Days);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-019")]
+    public async Task WithNothingWrittenDownThereIsNoFirstDay()
+    {
+        var days = await _runs.GetDays(new DateOnly(2026, 12, 1), null, CancellationToken.None);
+
+        Assert.Null(days.WrittenSince);
+        Assert.Empty(days.Days);
+        Assert.Empty(await _runs.GetHistory([Tiers], 30, CancellationToken.None));
     }
 }

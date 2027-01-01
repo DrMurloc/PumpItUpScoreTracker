@@ -368,6 +368,12 @@ internal sealed class EFChartRepository : IChartRepository
         _cache.Remove(VideoCacheKey);
     }
 
+    public async Task<IReadOnlySet<Guid>> GetKnownIds(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Chart.Where(c => ids.Contains(c.Id)).Select(c => c.Id).ToHashSetAsync(cancellationToken);
+    }
+
     public async Task<Guid> CreateChart(MixEnum mix, Guid songId, ChartType type, DifficultyLevel level,
         Name channelName, Uri videoUrl, Name stepArtist, Guid? addedInVersionId = null,
         CancellationToken cancellationToken = default)

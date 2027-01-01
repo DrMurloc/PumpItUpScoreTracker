@@ -15,8 +15,7 @@ and a delivery to each tool that receives their scores. This spec says when save
 they come in: typed scores, the v1 record API and the spreadsheet upload wait in a short score batch; an official
 import announces once, when its last score is saved; a sitting of plays from the Plays API announces when it closes.
 It also says what an announcement carries, what a restart costs a batch still waiting, how a session is replayed
-without being announced twice, the five-minute job and the maintainer's Flush Stuck Score Batches and Rebuild Latest
-Sessions that recover announcements that never came, and the maintainer's view of the batches still waiting. What
+without being announced twice, the five-minute job that recovers announcements that never came, and the maintainer's view of the batches still waiting. What
 becomes a record, what a session is, the sittings themselves, imports a restart cut short (see IMPHIST-008), the
 session card (see CARD-001), the titles card (see CARD-019) and the tool deliveries (see DELIVERY-001) each have their
 own spec.
@@ -37,7 +36,6 @@ are announced; a letter grade on an older mix MUST NOT be announced, whichever w
 | `POST api/v2/players/me/plays` | once per sitting, when the sitting closes (see PLAYAPI-019) |
 | Upload XX Scores, and a letter grade typed in the Record Score form | never |
 | Undoing a session, deleting best scores, withdrawing broken personal bests | an announcement with no score changes, so ratings and titles are worked out again from what is left (see UNDO-013, BEST-012, BEST-013) |
-| Rebuild Latest Sessions | each player's latest stored session again (see BATCH-014) |
 
 #### Scenario: an XX letter grade
 - **GIVEN** PlayerOne's record on an S16 in The Prex 3 is a B
@@ -223,31 +221,15 @@ failed after saving (see IMPHIST-009). A run that finds nothing MUST change noth
 - **WHEN** `flush-overdue-score-batches` runs at 20:05 UTC
 - **THEN** the batch keeps waiting
 
-### Requirement: BATCH-013 Flush Stuck Score Batches runs the same sweep now
-Flush Stuck Score Batches, on the admin home (see NAV-019), MUST start the same sweep as one run of
+### Requirement: BATCH-013 The maintainer runs the same sweep at once
+Run now beside Stuck scores on the admin home (see ADMIN-017) MUST start the same sweep as one run of
 `flush-overdue-score-batches` (see BATCH-012) at once, whether or not recurring jobs are parked, and MUST announce
 exactly what that run would.
 
 #### Scenario: a player reports a silent import
 - **GIVEN** PlayerThirteen's import failed after saving earlier today, and its announcement failed too
-- **WHEN** the maintainer chooses Flush Stuck Score Batches
+- **WHEN** the maintainer chooses Run now beside Stuck scores
 - **THEN** the import's saved scores are announced once
-
-### Requirement: BATCH-014 Rebuild Latest Sessions announces every player's latest session again
-Rebuild Latest Sessions, on the admin home (see NAV-019), MUST announce again each player's one latest stored session,
-across every mix, by its latest activity, whether or not it was announced before. Each chart the session left a
-record on MUST be named, each with its highest earlier best score on the session's mix as the score it was raised
-from: as a New Pass when the chart held no passing best there before the session, otherwise as an Upscore, with the
-record the session left, from its play history, whatever the record holds now; a chart the session gave only a broken
-first record or only a new plate MUST be named too. A session that left no record MUST be skipped, and one player's
-session failing MUST NOT stop the others. The rebuilt announcement MUST reach every consumer a live one reaches,
-session cards and tool deliveries included.
-
-#### Scenario: a session card posted again
-- **GIVEN** PlayerFourteen's latest stored session raised three scores on Phoenix 2, and their community Example Crew has a channel that receives session cards
-- **WHEN** the maintainer chooses Rebuild Latest Sessions
-- **THEN** one announcement names those three charts
-- **AND** the channel receives PlayerFourteen's session card for them again
 
 ### Requirement: BATCH-015 Undoing a session takes its charts out of a waiting batch
 When a stored session is undone (see UNDO-012) while a score batch for the same player and mix waits under it, the

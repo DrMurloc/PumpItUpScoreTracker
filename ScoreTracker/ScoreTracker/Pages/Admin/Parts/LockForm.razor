@@ -1,0 +1,69 @@
+@using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.SharedKernel.ValueTypes
+@using Player = ScoreTracker.Domain.Models.User
+@inject IMediator Mediator
+
+<div class="ad-form">
+    <SearchPicker T="Player" Label="Player" Placeholder="Name or id" Search="FindAsync" Value="_picked" ValueChanged="Pick" />
+    @if (_player is { } player)
+    {
+        <FactRows Items="@([new Fact("Name", player.Name), new Fact("Game tag", player.GameTag?.ToString() ?? "None"), new Fact("Id", player.Id.ToString()), new Fact("Lock", player.IsContentLocked ? "Locked" : "Not locked")])" />
+        @if (player.IsContentLocked)
+        {
+            <Button OnClick="() => SetAsync(player, false)">Unlock</Button>
+        }
+        else
+        {
+            @if (player.GameTag == null)
+            {
+                <TextField Label="New username" Note="There’s no game tag to take, so the name is yours to choose" MaxLength="100" @bind-Value="_newName" Error="@_wrongName" />
+            }
+            <div data-asks>
+                <ConfirmButton Question="@($"Lock {player.Name}?")" Note="@(player.GameTag is { } tag ? $"The name becomes the game tag: {player.Name} → {tag}. Unlocking doesn’t bring it back." : "The name becomes the one typed above. Unlocking doesn’t bring the old one back.")"
+                               Yes="Lock them" OnConfirm="() => SetAsync(player, true)">Lock</ConfirmButton>
+            </div>
+        }
+    }
+    @if (_said != null)
+    {
+        <p role="status">@_said</p>
+    }
+</div>
+
+@code {
+    private const int MostFound = 25;
+
+    private Player? _picked;
+    private Player? _player;
+    private string _newName = "";
+    private string? _wrongName;
+    private string? _said;
+
+    private async Task<IReadOnlyList<Found<Player>>> FindAsync(string words, CancellationToken cancellationToken)
+    {
+        return (await Mediator.Send(new AdminSearchUsersQuery(words), cancellationToken)).Take(MostFound)
+            .Select(player => new Found<Player>(player, FoundKind.Plain, player.Name) { Also = player.GameTag, Note = player.Id.ToString() }).ToArray();
+    }
+
+    private void Pick(Player? player) => (_picked, _player, _newName, _wrongName, _said) = (player, player, "", null, null);
+
+    private async Task SetAsync(Player player, bool isLocked)
+    {
+        Name? newName = null;
+        if (isLocked && player.GameTag == null)
+        {
+            if (!Name.TryParse(_newName, out var typed))
+            {
+                _wrongName = "Invalid Name";
+                throw new RefusedException("Invalid Name");
+            }
+
+            newName = typed;
+        }
+
+        await Mediator.Send(new SetUserContentLockCommand(player.Id, isLocked, newName));
+        _player = await Mediator.Send(new GetUserByIdQuery(player.Id));
+        (_wrongName, _said) = (null, isLocked ? $"{_player?.Name} is locked." : $"{_player?.Name} is unlocked.");
+    }
+}

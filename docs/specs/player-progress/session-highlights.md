@@ -25,7 +25,7 @@ official PIU site's boards are read only through the official-mirror specs; thei
 Each `PlayerScoresUpdatedEvent` MUST be captured by the steps below, in this order, each step finished before the next
 starts, and only then MUST `ScoreHighlightsCapturedEvent` be published, once, whether or not anything earned a
 highlight or a milestone, unless a write fails as HILITE-003's last row says. A quiet announcement (`Announce` false)
-MUST be captured the same way, and so MUST a stored session announced again (see BATCH-014): it records its Folder
+MUST be captured the same way, and so MUST a stored session announced again (see BATCH-011): it records its Folder
 Lamps a second time and keeps its big wins again (see BIGWIN-001).
 
 | Step | What it does | Skipped when |
