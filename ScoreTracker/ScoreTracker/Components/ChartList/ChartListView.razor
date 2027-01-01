@@ -3,12 +3,17 @@
 <header class="cl-head">
     <div class="cl-top">
         <div class="cl-tabs"><h1>@L["Charts: Charts"]</h1></div>
+        <div class="cl-where">@Which</div>
         <div class="cl-tools">
             <HowItsShown Asked="Asked" Sorts="_sorts" Density="Density" DensityChanged="DensityChanged" OnExport="OnExport" />
         </div>
     </div>
+    @if (Asked.Mixes is { } looked)
+    {
+        <BarOfMixes Mix="List.Mix" Looked="looked" Counts="Numbers?.Charts" Passed="Numbers?.Passed" You="Asked.You" YouChanged="OnYou" OnLook="OnSlide" />
+    }
     <div class="cl-row">
-        <div class="cl-search"><SearchLine Count="Page.Count" Value="@(Asked.Text ?? "")" ValueChanged="OnType" Meant="@Page.Meant" /></div>
+        <div class="cl-search"><SearchLine Count="Page.Count" Where="@MixesInWords.Beside(List.Asked.Mixes, L)" Value="@(Asked.Text ?? "")" ValueChanged="OnType" Meant="@Page.Meant" /></div>
         <div class="cl-filters">@Filters</div>
         @if (ShowsTheQuickFilters)
         {
@@ -35,7 +40,7 @@
             }
             @if (SaysWhatsOn)
             {
-                <FilterDrawerSaid Conditions="Page.Conditions" Mix="List.Mix" Opens="@Drawer" OnOpen="OnOpen" OnTakeOut="OnTakeOut" OnClear="OnClear" />
+                <FilterDrawerSaid Conditions="Page.Conditions" Mixes="List.Mixes" Opens="@Drawer" OnOpen="OnOpen" OnTakeOut="OnTakeOut" OnClear="OnClear" />
             }
         </div>
     }
@@ -47,25 +52,46 @@
 else
 {
     <div class="cl-list">
-        <ScoreTracker.Components.ChartList Items="Items" Density="Density" Columns="_sortedBy" Sort="@(_sortedBy.Count == 0 ? null : new SortBy(_sortedBy[0].Title, true))" IsAPage="@(Page.Count > ShownList.PerPage && !List.IsAllAlike)"
-                                           WideTable="Table" Empty="" aria-label="@ListHead.Title(L, List.Mix)" OnToDo="@(HasActs ? EventCallback.Factory.Create<ChartItem>(this, item => OnToDo.InvokeAsync(item.Chart)) : default)" Actions="@(HasActs ? Record : null)" />
+        @if (_sinceExceed.Length > 0)
+        {
+            @Drawn(_sinceExceed)
+        }
+        @if (_beforeExceed.Length > 0)
+        {
+            <section class="cl-before" aria-labelledby="before-exceed">
+                <h2 class="piu-h2" id="before-exceed">@L["Before Exceed"]</h2>
+                <p>@L["A level had a name and a number then, on a scale of its own. So these stand by themselves."]</p>
+                @Drawn(_beforeExceed)
+            </section>
+        }
         <Pager Page="Page.Number" Count="Page.Count" PerPage="ShownList.PerPage" PageHref="@(page => (List.Asked with { Page = page, IsOlder = false }).Written)" />
     </div>
 }
-<Dock><Side>@Filters</Side></Dock>
+<Dock><Side>@Which@Filters</Side></Dock>
 
 @code {
     public const string Drawer = "filters";
 
     private ListNotes _notes = null!;
+    private ChartSearchResult[] _sinceExceed = [];
+    private ChartSearchResult[] _beforeExceed = [];
     private IReadOnlyList<ListSort> _sorts = [];
+    private IReadOnlyList<ListSort> _sortsOfTheList = [];
     private IReadOnlyList<ScoreTracker.Components.Column<ChartItem>> _sortedBy = [];
 
     [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
 
     [Parameter] [EditorRequired] public ChartListAddress Asked { get; set; } = null!;
 
+    [Parameter] public MixNumbers? Numbers { get; set; }
+
     [Parameter] public UiDensity Density { get; set; }
+
+    [Parameter] public EventCallback<IReadOnlyList<MixEnum>?> OnLook { get; set; }
+
+    [Parameter] public EventCallback<MixLook> OnSlide { get; set; }
+
+    [Parameter] public EventCallback<bool> OnYou { get; set; }
 
     [Parameter] public EventCallback<string> OnType { get; set; }
 
@@ -91,9 +117,13 @@ else
 
     private bool ShowsTheQuickFilters => Page.QuickFilters.Count > 0 && (Page.Count > 0 || Page.QuickFilters.Any(quick => quick.IsOn));
 
-    private IReadOnlyList<ChartItem> Items => new ListedCharts(L, List, _notes).In(Density);
+    private RenderFragment Which => @<WhichMixes Mix="List.Mix" Looked="Asked.Mixes" OnLook="OnLook" />;
 
-    private RenderFragment Table => @<ChartTable List="List" Notes="_notes" Sorts="_sorts" />;
+    private RenderFragment Drawn(ChartSearchResult[] charts) =>
+        @<ScoreTracker.Components.ChartList Items="new ListedCharts(L, List, _notes).In(Density, charts)" Density="Density" Columns="_sortedBy" Sort="@(_sortedBy.Count == 0 ? null : new SortBy(_sortedBy[0].Title, true))" IsAPage="@(Page.Count > charts.Length && !List.IsAllAlike)"
+                                            WideTable="InATable(charts)" Empty="" aria-label="@ListHead.Title(L, List)" OnToDo="@(HasActs ? EventCallback.Factory.Create<ChartItem>(this, item => OnToDo.InvokeAsync(item.Chart)) : default)" Actions="@(HasActs ? Record : null)" />;
+
+    private RenderFragment InATable(ChartSearchResult[] charts) => @<ChartTable List="List" Charts="charts" Notes="_notes" Sorts="_sortsOfTheList" />;
 
     private RenderFragment<ChartItem> Record => item => @<IconButton Icon="IconName.Add" Label="@L["Record a score on {0}", item.Mix.GetShortName()]" Size="LibrarySize.Small" ShowsName="false" OnClick="() => OnRecord.InvokeAsync(item.Chart)" />;
 
@@ -106,14 +136,17 @@ else
     private Task ToPql() => OnOpen.InvokeAsync(null);
 
     private IReadOnlyList<FilterPiece> AboutThePlayer =>
-        new PqlWords(L, List.Mix, everyMix: true).Say(PqlHelpLine.Of(PqlSays.IsAboutYou, Page.LeftOut.Select(left => left.Field).Distinct().ToArray()));
+        new PqlWords(L, List.Mixes, everyMix: true).Say(PqlHelpLine.Of(PqlSays.IsAboutYou, Page.LeftOut.Select(left => left.Field).Distinct().ToArray()));
 
     protected override void OnParametersSet()
     {
         _notes = new ListNotes(L, Clock.Now);
-        _sorts = ListSort.OfferedTo(List.Reader != null, L);
+        _sorts = ListSort.OfferedTo(List.Reader != null, Asked.Mixes is { Count: > 1 }, L);
+        _sortsOfTheList = ListSort.OfferedTo(List.Reader != null, List.IsOfSeveral, L);
+        var sinceExceed = Math.Max(0, Page.Count - Page.CountBeforeExceed - (Page.Number - 1) * ShownList.PerPage);
+        (_sinceExceed, _beforeExceed) = (Page.Charts.Take(sinceExceed).ToArray(), Page.Charts.Skip(sinceExceed).ToArray());
         _sortedBy = Density == UiDensity.Compact && List.Asked.Sort is { } sort and not (ChartSearchSort.Level or ChartSearchSort.Name or ChartSearchSort.YoursFirst)
-            ? [new ScoreTracker.Components.Column<ChartItem>(_sorts.First(each => each.By == sort).Words, item => _notes.InShort(sort, List.Page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]
+            ? [new ScoreTracker.Components.Column<ChartItem>(_sortsOfTheList.First(each => each.By == sort).Words, item => _notes.InShort(sort, List.Page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]
             : [];
     }
 

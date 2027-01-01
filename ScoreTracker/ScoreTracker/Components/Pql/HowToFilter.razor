@@ -64,7 +64,7 @@
 
     [Parameter] [EditorRequired] public string Id { get; set; } = "";
 
-    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
 
     [Parameter] [EditorRequired] public Guid? UserId { get; set; }
 
@@ -74,7 +74,7 @@
 
     private sealed record Surprise(LocalizedString Title, LocalizedString Says, bool IsAboutYou, params (string Filter, IReadOnlyList<FilterPiece> Says)[] Tries);
 
-    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer);
+    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mixes, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer);
 
     private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> OnOneMix =>
     [
@@ -145,7 +145,7 @@
 
     protected override void OnParametersSet()
     {
-        if (_answers is { } answers && answers.Mix == Mix && answers.UserId == UserId) return;
+        if (_answers?.AreFor(Mixes, UserId) == true) return;
         _answers = null;
         _looks.Clear();
         _play = UserId != null ? "level between S20-S22 and passed = false" : "level between 15-17 and songType = 'Arcade'";

@@ -3,6 +3,7 @@ using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.ChartList;
@@ -14,20 +15,24 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
     private static readonly PlayersCharts Nobodys = new(new HashSet<Guid>(), new HashSet<Guid>(), new HashSet<Guid>(),
         new HashSet<Guid>(), new HashSet<Guid>());
 
-    public static async Task<ShownList> ReadAsync(IMediator mediator, MixEnum mix, Guid? reader, ChartListAddress asked)
+    public IReadOnlyList<MixEnum> Mixes => Asked.LookingAt(Mix);
+
+    public bool IsOfSeveral => Mixes.Count > 1;
+
+    public SongsElsewhere? Elsewhere { get; init; }
+
+    public static async Task<ShownList> ReadAsync(IMediator mediator, MixEnum mix, Guid? reader, ChartListQuestion question,
+        CancellationToken until = default)
     {
-        var page = await PageOfAsync(mediator, mix, reader, asked);
-        return new ShownList(mix, reader, asked, page, await TheirsAsync(mediator, mix, reader));
+        var (asked, page) = await PageOfAsync(mediator, mix, reader, question, until);
+        return new ShownList(mix, reader, asked, page, await TheirsAsync(mediator, asked.LookingAt(mix), reader, until));
     }
 
-    public async Task<ShownList> AskAsync(IMediator mediator, ChartListAddress asked)
+    public async Task<ShownList> AskAsync(IMediator mediator, ChartListQuestion question, CancellationToken until = default)
     {
-        return this with { Asked = asked, Page = await PageOfAsync(mediator, Mix, Reader, asked) };
-    }
-
-    public Task<ShownList> AgainAsync(IMediator mediator)
-    {
-        return ReadAsync(mediator, Mix, Reader, Asked);
+        if (!question.Address.LookingAt(Mix).SequenceEqual(Mixes)) return await ReadAsync(mediator, Mix, Reader, question, until);
+        var (asked, page) = await PageOfAsync(mediator, Mix, Reader, question, until);
+        return new ShownList(Mix, Reader, asked, page, Theirs);
     }
 
     public ShownList WithToDo(Guid chart, bool isOn)
@@ -36,6 +41,11 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
         if (isOn) toDo.Add(chart);
         else toDo.Remove(chart);
         return this with { Theirs = Theirs with { ToDo = toDo } };
+    }
+
+    public bool NamesTheMixOf(Chart chart)
+    {
+        return IsOfSeveral && chart.Mix != Mix;
     }
 
     public IReadOnlyCollection<ChartState> StatesOf(Guid chart)
@@ -54,18 +64,20 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
         if (Theirs.Played.Contains(chart) && !Theirs.Passed.Contains(chart)) yield return ChartState.Played;
     }
 
-    private static async Task<PlayersCharts> TheirsAsync(IMediator mediator, MixEnum mix, Guid? reader)
+    private static async Task<PlayersCharts> TheirsAsync(IMediator mediator, IReadOnlyList<MixEnum> mixes, Guid? reader, CancellationToken until)
     {
-        return reader is { } player ? await mediator.Send(new GetPlayersChartsQuery(mix, player)) : Nobodys;
+        return reader is { } player ? await mediator.Send(new GetPlayersChartsQuery(mixes, player), until) : Nobodys;
     }
 
-    private static async Task<ChartListPage> PageOfAsync(IMediator mediator, MixEnum mix, Guid? reader, ChartListAddress asked)
+    private static async Task<(ChartListAddress Asked, ChartListPage Page)> PageOfAsync(IMediator mediator, MixEnum mix, Guid? reader,
+        ChartListQuestion question, CancellationToken until)
     {
-        var page = await mediator.Send(new GetChartListQuery(mix, reader)
+        var asked = question.Address;
+        var page = await mediator.Send(new GetChartListQuery(asked.LookingAt(mix), reader)
         {
-            Text = asked.Text, Filter = asked.Filter, Sort = asked.Sort, IsTurnedRound = asked.IsTurnedRound,
-            Page = asked.Page, PageSize = PerPage
-        });
-        return reader == null ? page with { Ids = [] } : page;
+            Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, Sort = asked.SortInUse,
+            IsTurnedRound = asked.IsTurnedRound, Page = asked.Page, PageSize = PerPage
+        }, until);
+        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter }, reader == null ? page with { Ids = [] } : page);
     }
 }

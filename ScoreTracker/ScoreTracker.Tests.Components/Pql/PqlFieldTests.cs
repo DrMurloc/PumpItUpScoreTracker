@@ -79,7 +79,7 @@ public sealed class PqlFieldTests : PqlTestBase
         var field = Field("level = S20");
         Asked.Clear();
 
-        field.SetParametersAndRender(asks => asks.Add(f => f.Mix, MixEnum.Rise));
+        field.SetParametersAndRender(asks => asks.Add(f => f.Mixes, [MixEnum.Rise]));
 
         Assert.Contains(Asked, asked => asked.Mixes.Single() == MixEnum.Rise && asked.Text == "level = S20");
         Assert.DoesNotContain(Asked, asked => asked.Mixes.Single() != MixEnum.Rise);

@@ -1,0 +1,15 @@
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services
+
+<div class="piu-seg mx-which" role="group" aria-label="@L["Which mixes"]">
+    <button type="button" aria-pressed="@(Looked == null ? "true" : "false")" translate="no" @onclick="() => OnLook.InvokeAsync(null)">@Mix.GetShortName()</button>
+    <button type="button" aria-pressed="@(Looked == null ? "false" : "true")" @onclick="() => OnLook.InvokeAsync(ChartListMixes.All)">@L["Charts: All Mixes"]</button>
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum>? Looked { get; set; }
+
+    [Parameter] public EventCallback<IReadOnlyList<MixEnum>?> OnLook { get; set; }
+}

@@ -9,7 +9,14 @@ else if (beyond.Length > 0)
     <p class="fd-says fd-beyond">@around[0]<button type="button" @onclick="OnPql">@string.Join(", ", beyond.Select(Words.Of))</button>@around[^1]</p>
 }
 @Part(FilterPart.Level, @<text>
-    <LevelMap Mix="Mix" Folders="_folders" Lit="_lit" LitChanged="lit => OnLevels.InvokeAsync(lit.Select(folder => folder.AsLevel()).ToArray())" />
+    @if (_folders.Count > 0)
+    {
+        <LevelMap Mix="Newest" Folders="_folders" Lit="_lit" LitChanged="lit => OnLevels.InvokeAsync(lit.Select(folder => folder.AsLevel()).ToArray())" />
+    }
+    @if (Of(FilterKind.EverLevel) is [{ All: [var ever] }])
+    {
+        <button type="button" class="piu-chip fd-ever" aria-pressed="@(ever.IsOn ? "true" : "false")" @onclick="() => OnPress.InvokeAsync(new FilterPress(FilterKind.EverLevel, ever.Pql))">@Words.Of(FilterKind.EverLevel, ever)@if (!ever.IsOn) {<small>+@ever.Count.ToString("N0")</small>}</button>
+    }
     <FilterDrawerChips Choices="Of(FilterKind.OldLevel)" Words="Words" OnPress="OnPress" Label="@Words.Of(FilterKind.OldLevel)" Look="beside" />
 </text>)
 @if (Of(FilterKind.Type) is [{ All: var types }] && (types.Count > 1 || Options.Conditions.Any(condition => condition.SaidIn == FilterPart.Type)))
@@ -44,7 +51,7 @@ else if (beyond.Length > 0)
         @InRows([FilterKind.PassDifficulty], [FilterKind.ScoreDifficulty], [FilterKind.ScoringLevel], [FilterKind.Nps], [FilterKind.NoteCount])
         @if (Of(FilterKind.Nps).Count > 0 && Of(FilterKind.PassDifficulty).Count + Of(FilterKind.ScoreDifficulty).Count + Of(FilterKind.ScoringLevel).Count == 0)
         {
-            <p class="fd-says">@L["Nobody has rated the charts of {0}.", Words.TheMix]</p>
+            <p class="fd-says">@Words.NobodyRatedThem</p>
         }
     </text>)
     @Fold(FilterPart.SpeedAndLength, InRows([FilterKind.Bpm], [FilterKind.BpmChanges], [FilterKind.Duration]))
@@ -53,7 +60,7 @@ else if (beyond.Length > 0)
         @if (Of(FilterKind.UpToVersion) is [var upTo])
         {
             <div class="fd-upto">
-                <p class="fd-says">@L["For a machine that’s behind: everything {0} had by then.", Words.TheMix]</p>
+                <p class="fd-says">@Words.EverythingByThen</p>
                 <Select T="string" Label="@L["Charts: Up to"]" Inline="true" NoneWords="@L["Any update"]" Value="@(upTo.All.FirstOrDefault(choice => choice.IsOn)?.Pql!)" ValueChanged="update => OnPress.InvokeAsync(new FilterPress(FilterKind.UpToVersion, update))"
                         Items="@(upTo.All.Select(choice => new Choice<string>(choice.Pql, Words.Of(upTo.Kind, choice)) { Count = choice.Count }).ToArray())" />
             </div>
@@ -72,11 +79,13 @@ else if (beyond.Length > 0)
     private IReadOnlySet<Folder> _lit = new HashSet<Folder>();
     private bool _hasAllSkills;
 
+    private MixEnum Newest => ChartListMixes.NewestOf(Mixes);
+
     [Parameter] [EditorRequired] public FilterAsOptions Options { get; set; } = null!;
 
     [Parameter] [EditorRequired] public FilterDrawerWords Words { get; set; } = null!;
 
-    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
 
     [Parameter] [EditorRequired] public bool IsSignedIn { get; set; }
 
@@ -100,8 +109,8 @@ else if (beyond.Length > 0)
 
     protected override void OnParametersSet()
     {
-        _folders = Options.Folders.Select(folder => new FolderCount(folder.Level.FolderOn(Mix), folder.All, folder.Left)).ToArray();
-        _lit = Options.Folders.Where(folder => folder.IsLit).Select(folder => folder.Level.FolderOn(Mix)).ToHashSet();
+        _folders = Options.Folders.Select(folder => new FolderCount(folder.Level.FolderOn(Newest), folder.All, folder.Left)).ToArray();
+        _lit = Options.Folders.Where(folder => folder.IsLit).Select(folder => folder.Level.FolderOn(Newest)).ToHashSet();
     }
 
     private IReadOnlyList<FilterChoices> Of(params FilterKind[] kinds) => kinds.SelectMany(kind => Options.Choices.Where(choices => choices.Kind == kind)).ToArray();

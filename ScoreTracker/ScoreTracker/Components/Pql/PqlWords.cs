@@ -11,7 +11,7 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, IReadOnlyCollectio
     {
     }
 
-    private readonly PqlConditionWords _conditions = new(L, everyMix);
+    private readonly PqlConditionWords _conditions = new(L, everyMix, mixes.Count > 1);
 
     public FilterHelp Say(PqlHelp help, bool isSearching = false)
     {

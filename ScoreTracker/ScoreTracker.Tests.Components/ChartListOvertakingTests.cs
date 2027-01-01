@@ -225,7 +225,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
         _holds = true;
 
         await Type(page, "bee");
-        await page.InvokeAsync(() => page.Instance.Open(Bee.Chart.Id));
+        await page.InvokeAsync(() => page.Instance.Open(Bee.Chart.Id, 0));
         await TurnToDo(page);
         await LetAllGoAsync(page);
         page.WaitForAssertion(() => Assert.Equal("True", page.Find("[data-details]").GetAttribute("data-to-do")), LongerThanItEverTakes);
@@ -352,8 +352,8 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var page = Open();
 
-        await page.InvokeAsync(() => { _ = page.Instance.Open(Bee.Chart.Id); });
-        await page.InvokeAsync(() => { _ = page.Instance.Open(Moonlight.Chart.Id); });
+        await page.InvokeAsync(() => { _ = page.Instance.Open(Bee.Chart.Id, 0); });
+        await page.InvokeAsync(() => { _ = page.Instance.Open(Moonlight.Chart.Id, 0); });
         await page.InvokeAsync(() => places.SetResult([new OfficialPopularityRecord(Bee.Chart.Id, 3, null, [])]));
 
         Assert.Equal(("Moonlight", ""), (page.Find("[data-details]").TextContent, page.Find("[data-details]").GetAttribute("data-place")));

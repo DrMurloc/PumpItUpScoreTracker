@@ -7,14 +7,14 @@
         @if (_options != null)
         {
             <div class="fd-options" data-keeps-place hidden="@(_side != Side.Options)">
-                <FilterDrawerOptions Options="_options" Words="_words" Mix="Mix" IsSignedIn="@(UserId != null)" Unfolded="_unfolded" OnFold="FoldAsync" OnPress="press => AskAsync(asked => asked with { Press = press })" OnLevels="levels => AskAsync(asked => asked with { Levels = levels })"
+                <FilterDrawerOptions Options="_options" Words="_words" Mixes="Mixes" IsSignedIn="@(UserId != null)" Unfolded="_unfolded" OnFold="FoldAsync" OnPress="press => AskAsync(asked => asked with { Press = press })" OnLevels="levels => AskAsync(asked => asked with { Levels = levels })"
                                      OnPql="() => TurnToAsync(Side.Pql)" SongArtist="@_songArtist" SongArtistChanged="name => FindAsync(_songArtist = name)" StepArtist="@_stepArtist" StepArtistChanged="name => FindAsync(_stepArtist = name)" />
             </div>
         }
         @if (_side == Side.Pql)
         {
             <div class="fd-pql">
-                <PqlField @key="PlainSearch" @ref="_field" Mix="Mix" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="Hear" PlainSearch="@PlainSearch" InFlow="true" StartsInIt="true" ShowsWays="true">
+                <PqlField @key="PlainSearch" @ref="_field" Mixes="Mixes" UserId="UserId" Label="@L["Charts: Filter"]" Value="@_written" ValueChanged="text => _written = text" OnHelp="Hear" PlainSearch="@PlainSearch" InFlow="true" StartsInIt="true" ShowsWays="true">
                     <Under>@if (_reads != null) {<p class="fd-says">@_reads</p>}</Under>
                 </PqlField>
             </div>
@@ -32,7 +32,7 @@
     private readonly SemaphoreSlim _turn = new(1);
     private readonly HashSet<FilterPart> _unfolded = [];
 
-    private (MixEnum Mix, Guid? UserId, string? PlainSearch, string Filter) _given;
+    private (string Mixes, Guid? UserId, string? PlainSearch, string Filter) _given;
     private PqlField? _field;
     private FilterDrawerWords _words = null!;
     private IReadOnlyList<Choice<Side>> _sides = [];
@@ -57,7 +57,7 @@
 
     [Parameter] [EditorRequired] public string Id { get; set; } = "";
 
-    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+    [Parameter] [EditorRequired] public IReadOnlyList<MixEnum> Mixes { get; set; } = [];
 
     [Parameter] [EditorRequired] public Guid? UserId { get; set; }
 
@@ -73,9 +73,9 @@
 
     protected override Task OnParametersSetAsync()
     {
-        var (was, now) = (_given, (Mix, UserId, PlainSearch, Filter));
+        var (was, now) = (_given, (string.Join(' ', Mixes), UserId, PlainSearch, Filter));
         if (was == now) return Task.CompletedTask;
-        (_given, _words) = (now, new FilterDrawerWords(L, Mix));
+        (_given, _words) = (now, new FilterDrawerWords(L, Mixes));
         var isNews = Filter != was.Filter && Filter != _told;
         if (_isOpen) return isNews ? TakeAnewAsync() : was with { Filter = Filter } != now && _side == Side.Options ? AskAsync() : Task.CompletedTask;
         if (isNews || was with { Filter = Filter } != now) (_options, _count) = (null, null);
@@ -151,7 +151,7 @@
         try
         {
             if (_isGone || (how == null && mine != _asks)) return;
-            var asked = new GetFilterOptionsQuery(Mix, UserId, _filter)
+            var asked = new GetFilterOptionsQuery(Mixes, UserId, _filter)
             {
                 PlainSearch = PlainSearch, Open = WhatIsOpen(), SongArtist = _songArtist, StepArtist = _stepArtist
             };
