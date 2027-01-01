@@ -48,6 +48,7 @@ public sealed partial class PqlWords
             PqlSays.LevelsGo => PqlSentence.Of(L["Levels go from {0} to {1}."], Number(0), Number(1)),
             PqlSays.CoOpsAreFor => PqlSentence.Of(L["Co-ops are for {0} to {1} players."], Number(0), Number(1)),
             PqlSays.EveryChartHasALevel => PqlSentence.Of(L["Every chart has a level."]),
+            PqlSays.EveryChartHasOne => PqlSentence.Of(L["Every chart has one."]),
             PqlSays.WholeSideButNeedsOneLevel => PqlSentence.Of(L["{0} is a whole side. {1} needs one level."], Pql(0),
                 Pql(1)),
             PqlSays.WholeSideInASpan => PqlSentence.Of(
@@ -110,34 +111,38 @@ public sealed partial class PqlWords
             PqlSays.AndNow => L["And now?"],
             PqlSays.StartWithOneOfThese => L["Start with one of these"],
             PqlSays.UsedLast => L["You used these last"],
-            PqlSays.TheField => PqlFieldWords.Of(line.Pql[0], L).Name,
+            PqlSays.TheField => WordsOf(line.Pql[0]).Name,
             PqlSays.Singles => L["Single"],
             PqlSays.Doubles => L["Double"],
             PqlSays.CoOps => L["LevelMap: Co-op"],
             PqlSays.EitherSide => L["Either side"],
+            PqlSays.BeforeExceed => L["Before Exceed, a scale of its own"],
 
-            PqlSays.WhatTheFieldHolds => PqlFieldWords.Of(line.Pql[0], L).Holds,
+            PqlSays.WhatTheFieldHolds => WordsOf(line.Pql[0]).Holds,
             PqlSays.PressAsManyAsYouLike => L["Press as many as you like"],
             PqlSays.TypeToMakeThisShorter => L["Type a few letters to make this shorter"],
             PqlSays.TypeAPieceOfTheSong => L["Type a piece of the song’s name"],
             PqlSays.TypeAPieceOfTheArtist => L["Type a piece of the artist’s name"],
             PqlSays.NoArtistHas => L["No artist has “{0}” in its name", line.Pql[0]],
             PqlSays.From => L["From …"],
+            PqlSays.NotKnownHere => L["Not known here"],
 
             PqlSays.WhatTheSignMeans => WhatTheSignMeans(line.Pql[0], line.Pql[1]),
             PqlSays.TheAnswer =>
-                $"{PqlFieldWords.Of(line.Pql[0], L).Name}: {(line.Pql[1] == "true" ? L["yes"] : L["no"])}",
+                $"{WordsOf(line.Pql[0]).Name}: {(line.Pql[1] == "true" ? L["yes"] : L["no"])}",
             PqlSays.AnySingle => L["any Single"],
             PqlSays.AnyDouble => L["any Double"],
             PqlSays.AnyCoOp => L["any Co-op"],
+            PqlSays.AnyOfAnOldName => L["Any {0}", line.Pql[0]],
             PqlSays.Known => L["known"],
             PqlSays.NotKnown => L["not known"],
             PqlSays.NotKnownYet => L["not known yet"],
             PqlSays.OnNeitherList => L["on neither list"],
             PqlSays.DoesNotCount => L["doesn’t count"],
             PqlSays.YouHaveNoneYet => L["you have none yet"],
-            PqlSays.EndOfTheScale => PqlFieldWords.Of(line.Pql[0], L).Highest,
-            PqlSays.StartOfTheScale => PqlFieldWords.Of(line.Pql[0], L).Lowest,
+            PqlSays.EndOfTheScale => WordsOf(line.Pql[0]).Highest,
+            PqlSays.StartOfTheScale => WordsOf(line.Pql[0]).Lowest,
+            PqlSays.TheYear => line.Pql[0],
             PqlSays.TheBadge => PqlBadgeWords.Of(line.Pql[0], L),
             PqlSays.BothHaveToFit => L["both have to fit"],
             PqlSays.OneIsEnough => L["one of them is enough"],
@@ -158,7 +163,7 @@ public sealed partial class PqlWords
 
     private string WhatTheSignMeans(string field, string sign)
     {
-        var words = PqlFieldWords.Of(field, L);
+        var words = WordsOf(field);
         return sign switch
         {
             "=" => words.HoldsSeveral ? L["has it"] : L["is"],

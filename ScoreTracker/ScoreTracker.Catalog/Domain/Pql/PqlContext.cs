@@ -1,4 +1,5 @@
 using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
 
@@ -9,14 +10,18 @@ internal sealed class PqlContext
     private readonly Dictionary<string, PqlChartSet> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PqlReading> _read = new(StringComparer.Ordinal);
 
-    public PqlContext(PqlMix mix, PqlPlayer player, bool isSignedIn, IReadOnlyList<PqlReadersWord> readersWords,
-        CancellationToken cancellation)
+    public PqlContext(PqlMix mix, PqlPlayer player, bool isSignedIn, bool offersEveryMix,
+        IReadOnlyList<PqlReadersWord> readersWords, CancellationToken cancellation)
     {
         Mix = mix;
+        Words = offersEveryMix ? mix.Words : mix.WordsBeforeEveryMix;
         IsSignedIn = isSignedIn;
         ReadersWords = readersWords.Where(word => PqlFields.ByName.ContainsKey(word.Field))
             .ToDictionary(word => PqlFields.ByName[word.Field]);
-        Fields = mix.Fields.Where(field => isSignedIn || !field.AboutThePlayer).ToArray();
+        Fields = mix.Fields.Where(field => (isSignedIn || !field.AboutThePlayer) && Words.Offers(field) &&
+                                           (offersEveryMix || field != PqlFields.ScoringLevel || !mix.Mix.UsesLegacyScoring()))
+            .ToArray();
+        OldNames = offersEveryMix ? mix.OldLevels.Select(level => level.Name).Distinct().ToArray() : [];
         _cancellation = cancellation;
         _engine = new PqlEngine(mix, player);
         Meanings = new PqlMeanings(this);
@@ -24,11 +29,15 @@ internal sealed class PqlContext
 
     public PqlMix Mix { get; }
 
-    public PqlWords Words => Mix.Words;
+    public PqlWords Words { get; }
+
+    public bool OffersEveryMix => Words.OffersEveryMix;
 
     public bool IsSignedIn { get; }
 
     public IReadOnlyList<PqlField> Fields { get; }
+
+    public IReadOnlyList<LegacySlot> OldNames { get; }
 
     public IReadOnlyDictionary<PqlField, PqlReadersWord> ReadersWords { get; }
 

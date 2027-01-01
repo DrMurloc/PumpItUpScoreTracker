@@ -16,6 +16,12 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
 {
     private static readonly string[] Badges = BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).ToArray();
 
+    private static readonly Dictionary<MixEnum, int> Years = new()
+        { [MixEnum.Nx2] = 2007, [MixEnum.Phoenix] = 2023, [MixEnum.Phoenix2] = 2026 };
+
+    private static readonly LegacySlot[] OldNames =
+        [LegacySlot.Normal, LegacySlot.Hard, LegacySlot.Crazy, LegacySlot.Freestyle];
+
     private readonly Dictionary<Guid, PqlBest> _bests = new();
     private readonly List<PqlChart> _charts = new();
     private readonly HashSet<Guid> _favorites = new();
@@ -98,7 +104,8 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
         var question = new GetPqlHelpQuery(mix, isSignedIn ? Guid.NewGuid() : null, text, caret);
         question = how?.Invoke(question) ?? question;
         var player = isSignedIn ? new PqlPlayer(_bests, _toDo, _favorites, _pumbility) : PqlPlayer.Nobody;
-        var context = new PqlContext(Facts(), player, isSignedIn, question.Fields, CancellationToken.None);
+        var context = new PqlContext(Facts(), player, isSignedIn, question.OffersEveryMix, question.Fields,
+            CancellationToken.None);
         return new PqlHelper(context, question).Answer();
     }
 
@@ -148,6 +155,7 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
 
     private PqlMix Facts()
     {
-        return _facts ??= new PqlMix(mix, _charts, _versions, Badges);
+        return _facts ??= new PqlMix(mix, _charts, _versions, Badges, Years,
+            _charts.Select(chart => chart.Chart.Slot).OfType<LegacySlot>().Concat(OldNames).ToHashSet());
     }
 }

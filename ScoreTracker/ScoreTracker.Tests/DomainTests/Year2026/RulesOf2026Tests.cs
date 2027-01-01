@@ -12,9 +12,12 @@ namespace ScoreTracker.Tests.DomainTests.Year2026;
 public sealed class RulesOf2026Tests
 {
     private const string FingerprintOfTheRules = "4:3BB2958775DA8A3F";
-    private const string FingerprintOfTheRest = "4:5E63CA7685741035";
+    private const string FingerprintOfTheRest = "4:2A0741FC4F0EFB5A";
 
     private const string Recaps = "ScoreTracker/ScoreTracker.Recaps/";
+
+    private static readonly string[] WhoMadeIt = new[] { "Artists.cs", "song-artist-aliases.csv", "step-artist-aliases.csv" }
+        .Select(file => $"ScoreTracker/ScoreTracker.Domain/Services/{file}").ToArray();
 
     private static readonly string[] WhatDecidesATypeOrAKindOfYear = new[]
     {
@@ -48,7 +51,7 @@ public sealed class RulesOf2026Tests
     {
         var rest = SourceTree.Files().Where(file => file.StartsWith($"{Recaps}Domain/", StringComparison.Ordinal))
             .Except(WhatDecidesATypeOrAKindOfYear).Except([$"{Recaps}Domain/Year2026/RulesOf2026.cs"])
-            .Append($"{Recaps}Application/RecapReader.cs").Append($"{Recaps}Application/RecapMaker.cs");
+            .Append($"{Recaps}Application/RecapReader.cs").Append($"{Recaps}Application/RecapMaker.cs").Concat(WhoMadeIt);
         var fingerprint = FingerprintOf(RulesOf2026.Making, rest);
 
         Assert.True(fingerprint == FingerprintOfTheRest,

@@ -53,6 +53,10 @@ public sealed class PqlReaderTests
     [InlineData("(level = S20", "(level = S20)")]
     [InlineData("songType = 'Remix", "songType = 'Remix'")]
     [InlineData("level = S20 or level = D20 and passed = false", "(level = S20 or level = D20) and passed = false")]
+    [InlineData("level in (Crazy 9, 'Hard 8')", "level in (Crazy9, Hard8)")]
+    [InlineData("step artist = nimgo", "stepArtist = 'nimgo'")]
+    [InlineData("song artist is BanYa", "artist = 'BanYa'")]
+    [InlineData("debut mix = nx2", "debutMix = 'NX2'")]
     public void AnotherWayToWriteItIsKeptInOne(string written, string kept)
     {
         Assert.Equal(kept, Kept(written));
@@ -159,7 +163,12 @@ public sealed class PqlReaderTests
     [InlineData("level between S20-D22", FilterMistakeKind.TwoSides, 14, 21)]
     [InlineData("level between 20-CoOp3", FilterMistakeKind.TwoSides, 14, 22)]
     [InlineData("passed = none", FilterMistakeKind.TrueOrFalse, 9, 13)]
-    [InlineData("level = none", FilterMistakeKind.EveryChartHasALevel, 8, 12)]
+    [InlineData("level = none", FilterMistakeKind.EveryChartHasOne, 8, 12)]
+    [InlineData("debutMix = none", FilterMistakeKind.EveryChartHasOne, 11, 15)]
+    [InlineData("debutMix = 'Exceed 3'", FilterMistakeKind.NoSuchValue, 11, 21)]
+    [InlineData("crazy 9", FilterMistakeKind.NoFieldBeforeIt, 0, 7)]
+    [InlineData("level = easy", FilterMistakeKind.NotALevel, 8, 12)]
+    [InlineData("level = Nightmare9", FilterMistakeKind.NotALevel, 8, 18)]
     [InlineData("passDifficulty > none", FilterMistakeKind.NoneHasNoOrder, 0, 21)]
     [InlineData("nps = 12.55", FilterMistakeKind.TooManyDecimals, 6, 11)]
     [InlineData("noteCount = 800.5", FilterMistakeKind.TooManyDecimals, 12, 17)]
@@ -226,6 +235,18 @@ public sealed class PqlReaderTests
         thread.Join();
 
         Assert.NotNull(read);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-012")]
+    public void OnlyAMixFromBeforeExceedReadsALevelsNameWithoutItsField()
+    {
+        var prex3 = new AMixToFilter(MixEnum.Prex3).With("Bee S9", chart => chart.WithSlot(LegacySlot.Crazy));
+
+        Assert.Equal("level = Crazy9", prex3.Read("crazy 9").Kept);
+        Assert.Equal("level between Hard6-Hard8", prex3.Read("hard 6-8").Kept);
+        Assert.Equal(FilterMistakeKind.NoFieldBeforeIt, prex3.Read("easy 9").Mistakes[0].Kind);
+        Assert.Equal(FilterMistakeKind.NoFieldBeforeIt, Phoenix2.Read("hard 20").Mistakes[0].Kind);
     }
 
     [Fact]

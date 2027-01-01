@@ -10,10 +10,12 @@ internal sealed partial class PqlReader
     private static readonly IReadOnlySet<string> Nothing = new HashSet<string>(StringComparer.Ordinal)
         { "none", "null", "empty", "nothing", "unknown" };
 
-    private static readonly IReadOnlyList<(PqlField Field, string[] Words)> Labels = PqlFields.All
-        .Select(field => (Field: field, Label: PqlText.Same(field.Label)))
+    private static readonly IReadOnlyList<(PqlField Field, string[] Words, bool NeedsASign)> Labels = PqlFields.All
+        .SelectMany(field => new[] { (field.Label, NeedsASign: false), (Label: field.LabelWithEveryMix, NeedsASign: true) }
+            .Where(label => label.Label != null)
+            .Select(label => (Field: field, Label: PqlText.Same(label.Label!), label.NeedsASign)))
         .Where(field => field.Label != field.Field.Name.ToLowerInvariant())
-        .Select(field => (field.Field, Words: field.Label.Split(' ')))
+        .Select(field => (field.Field, Words: field.Label.Split(' '), field.NeedsASign))
         .OrderByDescending(field => field.Words.Length)
         .ToArray();
 
@@ -75,7 +77,7 @@ internal sealed partial class PqlReader
         if (piece.Word is "with" or "only" && next != null && !Ends(next) && next.Kind != PqlPieceKind.Sign)
             return ReadBehindAFiller(piece, next);
         if (FieldAt(_at) is { } field) return ReadCondition(field);
-        var level = PqlLevelText.At(_source.View, piece.From);
+        var level = ALevelAt(piece.From);
         if (level is { } alone && !PqlSigns.StartsAt(_source.View, AfterSpaces(alone.Place.To)))
             return ReadLevels(alone, null);
         if ((piece.Kind is PqlPieceKind.Number or PqlPieceKind.Time || level != null) && ReadTurnedRound() is { } turned)
@@ -176,7 +178,7 @@ internal sealed partial class PqlReader
 
         if (field == null && next.Kind != PqlPieceKind.Open && next.Word != "not")
         {
-            if (PqlLevelText.At(_source.View, next.From) is { Level.Side: not PqlSide.Either } level &&
+            if (ALevelAt(next.From) is { Level.Side: not PqlSide.Either } level &&
                 !PqlSigns.StartsAt(_source.View, AfterSpaces(level.Place.To)))
                 return ReadLevels(level, not.From);
             if (next.Kind == PqlPieceKind.Word && !PqlSigns.StartsAt(_source.View, AfterSpaces(EndOfThePhrase())) &&
@@ -207,7 +209,7 @@ internal sealed partial class PqlReader
             if (!Ends(PieceAt(field.Next))) return TurnedRound(ReadCondition(field), no, next);
         }
 
-        if (PqlLevelText.At(_source.View, next.From) is { } level &&
+        if (ALevelAt(next.From) is { } level &&
             !PqlSigns.StartsAt(_source.View, AfterSpaces(level.Place.To)))
             return ReadLevels(level, no.From);
         return LeaveOutAPhrase(no);
@@ -342,7 +344,7 @@ internal sealed partial class PqlReader
     {
         var start = _at;
         var piece = Peek()!;
-        var firstEnd = PqlLevelText.At(_source.View, piece.From)?.Place.To ?? piece.To;
+        var firstEnd = ALevelAt(piece.From)?.Place.To ?? piece.To;
         if (PqlSigns.At(_source.View, AfterSpaces(firstEnd)) is not { } sign ||
             Mirrored(sign.Op) is not { } mirrored) return null;
 
@@ -420,11 +422,11 @@ internal sealed partial class PqlReader
     private NamedField? FieldAt(int index)
     {
         if (PieceAt(index) is not { Kind: PqlPieceKind.Word } piece) return null;
-        foreach (var (field, words) in Labels)
+        foreach (var (field, words, needsASign) in Labels)
         {
             if (Enumerable.Range(0, words.Length).Any(i => PieceAt(index + i)?.Word != words[i])) continue;
             var next = PieceAt(index + words.Length);
-            if (words.Length > 1 || (next != null && PqlSigns.At(_source.View, next.From, field) != null))
+            if ((words.Length > 1 && !needsASign) || (next != null && PqlSigns.At(_source.View, next.From, field) != null))
                 return new NamedField(field, new PqlPlace(piece.From, _pieces[index + words.Length - 1].To),
                     index + words.Length, ByItsLabel: true);
         }
@@ -519,7 +521,7 @@ internal sealed partial class PqlReader
         {
             PqlPieceKind.Word => PqlFields.ByName.ContainsKey(piece.Word) || piece.Word == "not" ||
                                  IsNo(piece) ||
-                                 PqlLevelText.At(_source.View, piece.From)?.Place.To == piece.To,
+                                 ALevelAt(piece.From)?.Place.To == piece.To,
             PqlPieceKind.Number => PqlLevelText.IsALevelInThePlural(_source.View, piece.From),
             _ => false
         };

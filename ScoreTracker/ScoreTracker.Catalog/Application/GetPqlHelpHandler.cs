@@ -17,7 +17,8 @@ internal sealed class GetPqlHelpHandler(PqlFactReader facts) : IRequestHandler<G
             ? await facts.GetPlayer(request.Mix, userId, AboutThePlayer, cancellationToken)
             : PqlPlayer.Nobody;
         cancellationToken.ThrowIfCancellationRequested();
-        var context = new PqlContext(mix, player, request.UserId != null, request.Fields, cancellationToken);
+        var context = new PqlContext(mix, player, request.UserId != null, request.OffersEveryMix, request.Fields,
+            cancellationToken);
         return new PqlHelper(context, request).Answer();
     }
 }

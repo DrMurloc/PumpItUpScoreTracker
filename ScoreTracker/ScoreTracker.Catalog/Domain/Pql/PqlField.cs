@@ -1,4 +1,5 @@
 using System.Globalization;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using MachineChannel = ScoreTracker.SharedKernel.Enums.Channel;
@@ -29,6 +30,14 @@ internal sealed class PqlField(string name, string label, PqlKind kind)
     public int Decimals { get; init; }
 
     public bool AboutThePlayer { get; init; }
+
+    public bool EveryChartHasOne { get; init; }
+
+    public bool WaitsForEveryMix { get; init; }
+
+    public string? LabelWithEveryMix { get; init; }
+
+    public Func<PqlRow, string?>? CreditOf { get; init; }
 
     public PqlValues? Values { get; init; }
 
@@ -61,8 +70,6 @@ internal static class PqlFields
 {
     public const string Yes = "true";
     public const string No = "false";
-
-    private const string Uncredited = "Unknown";
 
     private static readonly IReadOnlyList<string> TierNames =
         ["Overrated", "Very Easy", "Easy", "Medium", "Hard", "Very Hard", "Underrated"];
@@ -97,7 +104,7 @@ internal static class PqlFields
 
     private static readonly PqlValues Tiers = new(TierNames);
 
-    public static readonly PqlField Level = new("level", "Level", PqlKind.Level);
+    public static readonly PqlField Level = new("level", "Level", PqlKind.Level) { EveryChartHasOne = true };
 
     public static readonly PqlField Type = new("type", "Type", PqlKind.Choice)
     {
@@ -122,7 +129,15 @@ internal static class PqlFields
 
     public static readonly PqlField Artist = new("artist", "Artist", PqlKind.Text)
     {
-        NamesOf = row => row.Song.Artist.ToString() == Uncredited ? null : [row.Song.Artist.ToString()]
+        LabelWithEveryMix = "Song artist",
+        CreditOf = row => Printed(row.Song.Artist),
+        NamesOf = row => Everybody(Artists.WhoMade(row.Song), row.Song.Artist)
+    };
+
+    public static readonly PqlField StepArtist = new("stepArtist", "Step artist", PqlKind.Text)
+    {
+        WaitsForEveryMix = true,
+        NamesOf = row => Everybody(Artists.WhoStepped(row.Chart), row.Chart.StepArtist)
     };
 
     public static readonly PqlField NoteCount = new("noteCount", "Note count", PqlKind.Number)
@@ -136,8 +151,18 @@ internal static class PqlFields
         SpanOf = row => At(AsPrinted(row.Facts.Nps))
     };
 
+    public static readonly PqlField DebutMix = new("debutMix", "Debut mix", PqlKind.Scale)
+    {
+        WaitsForEveryMix = true,
+        EveryChartHasOne = true,
+        Values = new PqlValues(Enum.GetValues<MixEnum>().OrderBy(mix => mix.DisplayOrder())
+            .Select(mix => mix.GetShortName()).ToArray()),
+        NamesOf = row => [row.Chart.OriginalMix.GetShortName()]
+    };
+
     public static readonly PqlField Debut = new("debut", "New in this mix", PqlKind.YesNo)
     {
+        LabelWithEveryMix = "New on this mix",
         NamesOf = row => Answer(row.Chart.IsDebut)
     };
 
@@ -258,7 +283,9 @@ internal static class PqlFields
         Skill,
         NoteCount,
         Nps,
+        StepArtist,
         Version,
+        DebutMix,
         Debut,
         Song,
         Artist,
@@ -301,6 +328,18 @@ internal static class PqlFields
             PqlSide.CoOp => ChartType.CoOp,
             _ => side.OneType() ?? ChartType.Single
         }];
+    }
+
+    private static string? Printed(Name? credit)
+    {
+        return credit == null || credit == Artists.NoCredit ? null : credit.Value.ToString();
+    }
+
+    private static IReadOnlyList<string>? Everybody(IEnumerable<Name> artists, Name? credit)
+    {
+        var names = artists.Select(artist => artist.ToString()).Append(Printed(credit)).OfType<string>()
+            .DistinctBy(PqlText.Same, StringComparer.Ordinal).ToArray();
+        return names.Length == 0 ? null : names;
     }
 
     private static IReadOnlyList<string>? One(string? name)

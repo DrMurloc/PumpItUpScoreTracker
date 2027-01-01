@@ -1,3 +1,5 @@
+using ScoreTracker.SharedKernel.Enums;
+
 namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal readonly record struct PqlName(string Written, string Folded);
@@ -47,20 +49,25 @@ internal sealed class PqlNames
 internal sealed class PqlWords
 {
     private readonly IReadOnlyDictionary<string, string> _marks;
+    private readonly IReadOnlyDictionary<PqlField, PqlNames> _names;
+    private readonly IReadOnlySet<LegacySlot> _oldNames;
     private readonly PqlValues _skills;
     private readonly PqlValues _versions;
 
-    public PqlWords(IReadOnlyList<string> versions, IReadOnlyList<string> skills, IEnumerable<string> songs,
-        IEnumerable<string> artists, int lastSingle, int lastDouble, IReadOnlyDictionary<string, string> marks)
+    public PqlWords(PqlValues versions, PqlValues skills, IReadOnlyDictionary<PqlField, PqlNames> names, int lastSingle,
+        int lastDouble, IReadOnlyDictionary<string, string> marks, bool hasTheOldScale,
+        IReadOnlySet<LegacySlot> oldNames, bool offersEveryMix)
     {
         _marks = marks;
-        _versions = new PqlValues(versions, areVersions: true);
-        _skills = new PqlValues(skills);
-        Songs = new PqlNames(songs);
-        Artists = new PqlNames(artists);
+        _names = names;
+        _oldNames = oldNames;
+        _versions = versions;
+        _skills = skills;
         LastSingle = lastSingle;
         LastDouble = lastDouble;
-        WithAQuoteInside = Songs.All.Concat(Artists.All)
+        HasTheOldScale = hasTheOldScale;
+        OffersEveryMix = offersEveryMix;
+        WithAQuoteInside = names.Values.SelectMany(each => each.All)
             .Where(name => name.Folded.Contains('\'') || name.Folded.Contains('"'))
             .SelectMany(name => new[]
             {
@@ -72,18 +79,32 @@ internal sealed class PqlWords
             .ToArray();
     }
 
-    public static PqlWords OfNoMix { get; } =
-        new([], [], [], [], PqlLevel.Highest, PqlLevel.Highest, new Dictionary<string, string>());
+    public static PqlWords OfNoMix { get; } = new(new PqlValues([], areVersions: true), new PqlValues([]),
+        PqlFields.All.Where(field => field.Kind == PqlKind.Text).ToDictionary(field => field, _ => new PqlNames([])),
+        PqlLevel.Highest, PqlLevel.Highest, new Dictionary<string, string>(), hasTheOldScale: true,
+        Enum.GetValues<LegacySlot>().ToHashSet(), offersEveryMix: false);
 
-    public PqlNames Songs { get; }
+    public PqlNames Songs => _names[PqlFields.Song];
 
-    public PqlNames Artists { get; }
+    public bool HasTheOldScale { get; }
+
+    public bool OffersEveryMix { get; }
 
     public int LastSingle { get; }
 
     public int LastDouble { get; }
 
     public IReadOnlyList<(string Written, string Folded, int Length)> WithAQuoteInside { get; }
+
+    public bool SomeMixHas(PqlSide side)
+    {
+        return side.OldName() is not { } name || _oldNames.Contains(name);
+    }
+
+    public bool Offers(PqlField field)
+    {
+        return OffersEveryMix || !field.WaitsForEveryMix;
+    }
 
     public PqlValues? ValuesOf(PqlField field)
     {
@@ -101,14 +122,13 @@ internal sealed class PqlWords
 
     public PqlNames? NamesOf(PqlField field)
     {
-        if (field == PqlFields.Song) return Songs;
-        return field == PqlFields.Artist ? Artists : null;
+        return _names.GetValueOrDefault(field);
     }
 
     public bool Knows(string said)
     {
-        return Songs.Knows(said) || Artists.Knows(said) ||
-               PqlFields.All.Any(field => ValuesOf(field)?.IsExact(said) == true);
+        return _names.Values.Any(names => names.Knows(said)) ||
+               PqlFields.All.Where(Offers).Any(field => ValuesOf(field)?.IsExact(said) == true);
     }
 
     public int LastLevelOf(PqlSide side)

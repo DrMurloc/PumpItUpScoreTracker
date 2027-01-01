@@ -7,9 +7,9 @@ public sealed record PqlFieldWords(string Name, string Holds)
 {
     private static readonly string[] All =
     [
-        "level", "type", "skill", "noteCount", "nps", "version", "debut", "song", "artist", "songType", "channel", "bpm",
-        "slowestBpm", "fastestBpm", "bpmChanges", "duration", "passDifficulty", "scoreDifficulty", "scoringLevel",
-        "passed", "played", "grade", "score", "plate", "savedIn", "countsIn", "recordedDays"
+        "level", "type", "skill", "noteCount", "nps", "stepArtist", "version", "debutMix", "debut", "song", "artist",
+        "songType", "channel", "bpm", "slowestBpm", "fastestBpm", "bpmChanges", "duration", "passDifficulty",
+        "scoreDifficulty", "scoringLevel", "passed", "played", "grade", "score", "plate", "savedIn", "countsIn", "recordedDays"
     ];
 
     public string? More { get; init; }
@@ -26,13 +26,13 @@ public sealed record PqlFieldWords(string Name, string Holds)
 
     public bool IsYesOrNo { get; init; }
 
-    public static IReadOnlyList<PqlReadersWord> OfTheReader(IStringLocalizer<App> L)
+    public static IReadOnlyList<PqlReadersWord> OfTheReader(IStringLocalizer<App> L, bool everyMix = false)
     {
-        return All.Select(field => (Field: field, Words: Of(field, L)))
+        return All.Select(field => (Field: field, Words: Of(field, L, everyMix)))
             .Select(field => new PqlReadersWord(field.Field, field.Words.Name, field.Words.Holds)).ToArray();
     }
 
-    public static PqlFieldWords Of(string field, IStringLocalizer<App> L)
+    public static PqlFieldWords Of(string field, IStringLocalizer<App> L, bool everyMix = false)
     {
         return field switch
         {
@@ -51,13 +51,25 @@ public sealed record PqlFieldWords(string Name, string Holds)
             {
                 More = L["denser"], Less = L["lighter"]
             },
+            "stepArtist" => new PqlFieldWords(L["Charts: Step artist"], L["Who made the steps, alone or with others"]),
             "version" => new PqlFieldWords(L["PQL: Added in"], L["The update that brought it to this mix"])
             {
                 More = L["PQL: later"], Less = L["PQL: earlier"], Highest = L["PQL: newest"], Lowest = L["PQL: oldest"],
                 HasNamesInOrder = true
             },
+            "debutMix" => new PqlFieldWords(L["Debut mix"], L["The mix it first came out on"])
+            {
+                More = L["newer"], Less = L["older"], Highest = L["PQL: newest"], Lowest = L["PQL: oldest"],
+                HasNamesInOrder = true
+            },
+            "debut" when everyMix => new PqlFieldWords(L["New on this mix"], L["Charts: It came out in this mix"])
+            {
+                IsYesOrNo = true
+            },
             "debut" => new PqlFieldWords(L["New in this mix"], L["It came out in this mix"]) { IsYesOrNo = true },
             "song" => new PqlFieldWords(L["Song"], L["Its name, or a piece of it"]),
+            "artist" when everyMix => new PqlFieldWords(L["Charts: Song artist (capital)"],
+                L["Who made the song, alone, with others or under another name"]),
             "artist" => new PqlFieldWords(L["Artist"], L["Who made the song"]),
             "songType" => new PqlFieldWords(L["PQL: Song type"], L["Arcade, Short Cut, Full Song or Remix"]),
             "channel" => new PqlFieldWords(L["Channel"], L["Where the song sits on the machine"]),

@@ -57,6 +57,8 @@ public sealed class PqlMendsTests
     [InlineData("level >= D", PqlSays.WholeSideButNeedsOneLevel, new[] { "D", ">=" }, new[] { "level = D" })]
     [InlineData("level between S-S22", PqlSays.WholeSideInASpan, new[] { "S" }, new[] { "level <= S22" })]
     [InlineData("level = none", PqlSays.EveryChartHasALevel, new string[0], new[] { "take it out" })]
+    [InlineData("level = practice", PqlSays.NeedsALevel, new[] { "level", "S20" }, new[] { "S20" })]
+    [InlineData("debutMix = none", PqlSays.EveryChartHasOne, new string[0], new[] { "take it out" })]
     [InlineData("level = 20.5", PqlSays.DidYouMeanThis, new string[0], new[] { "scoringLevel >= 20.5", "20" })]
     [InlineData("level = red", PqlSays.NeedsALevel, new[] { "level", "S20" }, new[] { "S20" })]
     [InlineData("bpm = fast", PqlSays.NeedsANumber, new[] { "bpm", "180" }, new[] { "180" })]
