@@ -1,5 +1,4 @@
-﻿@using MassTransit
-@using ScoreTracker.ScoreLedger.Contracts.Messages
+﻿@using ScoreTracker.ScoreLedger.Contracts.Messages
 @using ScoreTracker.ChartIntelligence.Contracts.Messages
 @page "/Admin"
 @rendermode RenderModes.Interactive
@@ -11,6 +10,9 @@
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.Identity.Contracts.Commands
 @using ScoreTracker.Identity.Contracts.Queries
+@using ScoreTracker.Operations.Contracts
+@using ScoreTracker.Operations.Contracts.Commands
+@using ScoreTracker.Operations.Contracts.Queries
 @using ScoreTracker.PlayerProgress.Contracts.Messages
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
@@ -18,6 +20,7 @@
 
 <PageTitle>@L["Admin"]</PageTitle>
 
+<MudText Typo="Typo.body1" Class="mb-3" data-testid="crashed-runs">@WhatCrashed</MudText>
 <MudButton Color="Color.Warning" Variant="Variant.Filled" OnClick="ClearCache">@L["Clear Cache"]</MudButton>
 <MudButton Color="Color.Warning" Variant="Variant.Outlined" Href="/Admin/PiuCenter">PIU Center</MudButton>
 <MudButton Color="Color.Warning" Variant="Variant.Outlined" Href="/Admin/OfficialLeaderboards">Official Leaderboards</MudButton>
@@ -226,7 +229,7 @@
 @inject IMediator Mediator;
 @inject IUiSettingsAccessor UiSettings;
 @inject ISnackbar Snackbar
-@inject IBus Bus
+@inject IDateTimeOffsetAccessor Clock
 @inject NavigationManager NavManager;
 @code
 {
@@ -239,6 +242,22 @@
     private string _videoChannel = string.Empty;
     private bool _isSaving = false;
     private IReadOnlyList<SearchCountRecord> _searchCounts = Array.Empty<SearchCountRecord>();
+    private IReadOnlyList<RunRecord>? _crashes;
+
+    private string WhatCrashed
+    {
+        get
+        {
+            if (_crashes == null) return "Reading what crashed in the last seven days.";
+            if (_crashes.Count == 0) return "The run log has no crash in the last seven days.";
+            var (latest, cut) = (_crashes[0], _crashes.Count(run => run.Outcome == RunOutcome.CutShort));
+            return $"{_crashes.Count} {(_crashes.Count == 1 ? "run" : "runs")} crashed in the last seven days" +
+                   $"{(cut == 0 ? "" : $", {cut} of them cut short by a restart")}. " +
+                   $"The latest: {latest.Name}, {latest.EndedAt?.UtcDateTime:yyyy-MM-dd HH:mm} UTC.";
+        }
+    }
+
+    private Task Press(string button, object message) => Mediator.Send(new PressCommand(button, message));
 
     private Task<IEnumerable<string>> Search(string song) =>
         Task.FromResult(SongNames.Where(n => n.ToLower().Contains(song?.ToLower() ?? ""))
@@ -251,40 +270,40 @@
 
     private async Task RebuildLatestSessions()
     {
-        await Bus.Publish(new RebuildLatestSessionsCommand());
+        await Press("Rebuild Latest Sessions", new RebuildLatestSessionsCommand());
         Snackbar.Add(L["Rebuilding the latest session for every player."].Value, Severity.Success);
     }
 
     private async Task FlushStuckScoreBatches()
     {
-        await Bus.Publish(new FlushOverdueScoreBatchesCommand());
+        await Press("Flush Stuck Score Batches", new FlushOverdueScoreBatchesCommand());
         Snackbar.Add(L["Announcing score batches that never fired, and replaying sessions whose batch is gone."].Value,
             Severity.Success);
     }
 
     private async Task BackfillPlayerHighlights()
     {
-        await Bus.Publish(new BackfillPlayerHighlightsCommand());
+        await Press("Backfill Highlights", new BackfillPlayerHighlightsCommand());
         Snackbar.Add(L["Copying existing highlights into the new feed store."].Value, Severity.Success);
     }
 
     private async Task BackfillMaxCombos()
     {
-        await Bus.Publish(new BackfillMaxCombosCommand());
+        await Press("Backfill max combos", new BackfillMaxCombosCommand());
         Snackbar.Add(L["Filling in the max combos that are missing. Nothing is announced."].Value,
             Severity.Success);
     }
 
     private async Task BackfillStageBreakCauses()
     {
-        await Bus.Publish(new BackfillStageBreakCausesCommand());
+        await Press("Backfill stage break causes", new BackfillStageBreakCausesCommand());
         Snackbar.Add(L["Re-solving what ended every judged stage break. Nothing is announced."].Value,
             Severity.Success);
     }
 
     private async Task ReprocessStepFiles()
     {
-        await Bus.Publish(new ScoreTracker.Catalog.Contracts.Messages.ReprocessStepFilesCommand());
+        await Press("Reprocess step files", new ScoreTracker.Catalog.Contracts.Messages.ReprocessStepFilesCommand());
         Snackbar.Add(L["Re-running step-chart enrichment from the archived corpus."].Value,
             Severity.Success);
     }
@@ -295,28 +314,28 @@
 
     private async Task RepriceRatings(MixEnum mix)
     {
-        await Bus.Publish(new RecalculateMixRatingsCommand(mix));
+        await Press($"Re-price {mix.GetName()} ratings", new RecalculateMixRatingsCommand(mix));
         Snackbar.Add(L["Re-pricing stored {0} ratings. Nothing is announced.", mix.GetName()].Value,
             Severity.Success);
     }
 
     private async Task RebuildHardmodeCharts()
     {
-        await Bus.Publish(new RebuildHardmodeChartsCommand(MixEnum.Phoenix2));
+        await Press("Rebuild Hardmode charts", new RebuildHardmodeChartsCommand(MixEnum.Phoenix2));
         Snackbar.Add(L["Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes."].Value,
             Severity.Success);
     }
 
     private async Task RebuildPumbilityTierLists(MixEnum mix)
     {
-        await Bus.Publish(new ProcessPumbilityTierListCommand(mix));
+        await Press($"Rebuild {mix.GetName()} PUMBILITY tier lists", new ProcessPumbilityTierListCommand(mix));
         Snackbar.Add(L["Rebuilding the {0} PUMBILITY tier lists. It takes a few minutes.", mix.GetName()].Value,
             Severity.Success);
     }
 
     private async Task RebuildSpeedTierList(MixEnum mix)
     {
-        await Bus.Publish(new ProcessSpeedTierListCommand(mix));
+        await Press($"Rebuild {mix.GetName()} Speed tier list", new ProcessSpeedTierListCommand(mix));
         Snackbar.Add(L["Rebuilding the {0} Speed tier list. It takes a few minutes.", mix.GetName()].Value,
             Severity.Success);
     }
@@ -381,6 +400,7 @@
             NavManager.NavigateTo("/");
             return;
         }
+        _crashes = await Mediator.Send(new GetCrashesQuery(Clock.Now.AddDays(-7)));
         SongNames = (await Mediator.Send(new GetChartsQuery(await UiSettings.GetSelectedMix()))).Select(c => c.Song.Name.ToString()).Distinct().ToArray();
         _searchCounts = await Mediator.Send(new GetSearchCountsQuery());
     }

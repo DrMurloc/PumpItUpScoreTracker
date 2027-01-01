@@ -1,8 +1,8 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
-using MassTransit;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -10,6 +10,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
+using ScoreTracker.Operations.Contracts.Commands;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Pages.Admin;
@@ -20,11 +21,9 @@ namespace ScoreTracker.Tests.Components;
 public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Sunday = new(2026, 10, 18, 16, 30, 5, TimeSpan.Zero);
-    private readonly Mock<IBus> _bus = new();
 
     public OfficialLeaderboardsAdminPageTests()
     {
-        Services.AddSingleton(_bus.Object);
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(
             Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"), true, null,
@@ -66,8 +65,7 @@ public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
 
         await page.Find("[data-testid=finish-run]").ClickAsync(new MouseEventArgs());
 
-        _bus.Verify(b => b.Publish(
-            It.Is<FinishLeaderboardRunCommand>(c => c.Mix == MixEnum.Phoenix2 && c.SnapshotId == 27),
-            It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(It.Is<PressCommand>(press => press.Button == "Finish run" &&
+            press.Messages.Single().Equals(new FinishLeaderboardRunCommand(MixEnum.Phoenix2, 27))), It.IsAny<CancellationToken>()), Times.Once);
     }
 }
