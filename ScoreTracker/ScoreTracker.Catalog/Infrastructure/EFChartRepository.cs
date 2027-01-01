@@ -149,30 +149,6 @@ internal sealed class EFChartRepository : IChartRepository
         await VideoRegistration.Register(database, songId.Value, [video], cancellationToken);
     }
 
-    public async Task UpdateSong(Name songName, Bpm bpm, CancellationToken cancellationToken = default)
-    {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var nameString = songName.ToString();
-        var song = await database.Song.SingleAsync(s => s.Name == nameString, cancellationToken);
-        song.MinBpm = bpm.Min;
-        song.MaxBpm = bpm.Max;
-        await database.SaveChangesAsync(cancellationToken);
-        ClearCache();
-    }
-
-    public async Task UpdateChart(Guid chartId, Name stepArtist,
-        CancellationToken cancellationToken = default)
-    {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var chart = await database.Chart.SingleAsync(c => c.Id == chartId, cancellationToken);
-        chart.StepArtist = stepArtist;
-
-
-        await database.SaveChangesAsync(cancellationToken);
-
-        ClearCache();
-    }
-
     public async Task UpdateNoteCount(MixEnum mix, Guid chartId, int noteCount,
         CancellationToken cancellationToken = default)
     {
@@ -281,17 +257,6 @@ internal sealed class EFChartRepository : IChartRepository
                 .ToDictionary(e => e.Item1, e => e.Item2);
         });
     }
-
-    public async Task UpdateSongImage(Name songName, Uri newImage, CancellationToken cancellationToken = default)
-    {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var nameString = songName.ToString();
-        var song = await database.Song.SingleAsync(s => s.Name == nameString, cancellationToken);
-        song.ImagePath = newImage.ToString();
-        await database.SaveChangesAsync(cancellationToken);
-        ClearCache();
-    }
-
 
     public void ClearCache()
     {

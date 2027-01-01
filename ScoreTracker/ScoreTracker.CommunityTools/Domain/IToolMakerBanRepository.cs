@@ -10,8 +10,6 @@ internal interface IToolMakerBanRepository
 
     Task Lift(Guid userId, CancellationToken cancellationToken = default);
 
-    Task SetNotes(Guid userId, string? notes, CancellationToken cancellationToken = default);
-
     Task<IReadOnlySet<Guid>> BannedAmong(IReadOnlyCollection<Guid> userIds,
         CancellationToken cancellationToken = default);
 }
