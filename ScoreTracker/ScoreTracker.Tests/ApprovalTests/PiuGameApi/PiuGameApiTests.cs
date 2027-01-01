@@ -369,56 +369,6 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
-    [Trait("Verifies", "SWEEP-004")]
-    public async Task GetLeaderboardsParsesAllAvailableRatingLeaderboardOptionsFromDropdown()
-    {
-        var html = await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetLeaderboard_HappyPath.html"));
-        var stubbedClient = HttpClientReturning(html);
-        var api = BuildApi(html);
-
-        var result = await api.GetLeaderboards(MixEnum.Phoenix, CancellationToken.None);
-
-        Assert.Equal(21, result.Entries.Length);
-        Assert.Equal("All", result.Entries[0].Name);
-        Assert.Equal("", result.Entries[0].Id);
-        Assert.Equal("LEVEL 10", result.Entries[1].Name);
-        Assert.Equal("10", result.Entries[1].Id);
-        Assert.Equal("LEVEL 26", result.Entries[17].Name);
-        Assert.Equal("26", result.Entries[17].Id);
-        Assert.Equal("CO-OP", result.Entries[20].Name);
-        Assert.Equal("coop", result.Entries[20].Id);
-    }
-
-    [Theory]
-    [InlineData("en-US")]
-    [InlineData("pt-BR")]
-    [InlineData("fr-FR")]
-    [InlineData("it-IT")]
-    public async Task GetLeaderboardParsesRatingsAcrossCultures(string cultureName)
-    {
-        var previousCulture = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
-        try
-        {
-            var html = await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetLeaderboard_HappyPath.html"));
-            var stubbedClient = HttpClientReturning(html);
-            var api = BuildApi(html);
-
-            var result = await api.GetLeaderboard(MixEnum.Phoenix, leaderboardId: "any", CancellationToken.None);
-
-            Assert.Equal(2, result.Entries.Length);
-            Assert.Equal("Player1#0001", result.Entries[0].ProfileName);
-            Assert.Equal(3088301, result.Entries[0].Rating);
-            Assert.Equal("Player2#0002", result.Entries[1].ProfileName);
-            Assert.Equal(3086069, result.Entries[1].Rating);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = previousCulture;
-        }
-    }
-
-    [Fact]
     [Trait("Verifies", "IMPMAP-010")]
     public async Task GetRecentScoresParsesPhoenix2StepballPathsIdentically()
     {

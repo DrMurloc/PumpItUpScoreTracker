@@ -15,11 +15,6 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts
         Task<PiuGameGetSongLeaderboardResult> GetSongLeaderboard(MixEnum mix, string songId, int page,
             CancellationToken cancellationToken, HttpClient? client = null);
 
-        Task<PiuGameGetLeaderboardListResult> GetLeaderboards(MixEnum mix, CancellationToken cancellationToken);
-
-        Task<PiuGameGetLeaderboardResult> GetLeaderboard(MixEnum mix, string leaderboardId,
-            CancellationToken cancellationToken);
-
         Task<PiuGameGetChartPopularityLeaderboardResult> GetChartPopularityLeaderboard(MixEnum mix, int page,
             DateTimeOffset asOf, CancellationToken cancellationToken, HttpClient? client = null);
 

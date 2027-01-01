@@ -68,7 +68,7 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
     public async IAsyncEnumerable<OfficialChartBoardResult> GetOfficialChartBoards(MixEnum mix,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        var listClient = mix == MixEnum.Phoenix2 ? await GetServiceClient(mix, cancellationToken) : null;
+        var listClient = await GetServiceClient(mix, cancellationToken);
         var songs = new List<PiuGameGetSongsResult.SongDto>();
         var page = 1;
         while (true)
@@ -161,34 +161,14 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
     public async Task<IEnumerable<RatingBoardEntry>> GetRatingBoards(MixEnum mix,
         CancellationToken cancellationToken)
     {
-        var result = new List<RatingBoardEntry>(await GetPumbilityRatingBoards(mix, cancellationToken));
-        if (mix == MixEnum.Phoenix2) return result;
-
-        var leaderboardList = await _piuGame.GetLeaderboards(mix, cancellationToken);
-        foreach (var leaderboard in leaderboardList.Entries)
-        {
-            var entries = await _piuGame.GetLeaderboard(mix, leaderboard.Id, cancellationToken);
-            result.AddRange(entries.Entries.Select(e =>
-                new RatingBoardEntry(leaderboard.Name, e.ProfileName, e.Rating)));
-            await SweepDelay(cancellationToken);
-        }
-
-        return result;
-    }
-
-    private async Task<IEnumerable<RatingBoardEntry>> GetPumbilityRatingBoards(MixEnum mix,
-        CancellationToken cancellationToken)
-    {
-        var client = mix == MixEnum.Phoenix2 ? await GetServiceClient(mix, cancellationToken) : null;
+        var client = await GetServiceClient(mix, cancellationToken);
         var result = new List<RatingBoardEntry>();
-        var boards = mix == MixEnum.Phoenix2
-            ? new (ChartType?, string)[]
-            {
-                (null, "PUMBILITY"),
-                (ChartType.Single, "PUMBILITY Singles"),
-                (ChartType.Double, "PUMBILITY Doubles")
-            }
-            : new (ChartType?, string)[] { (null, "PUMBILITY") };
+        var boards = new (ChartType?, string)[]
+        {
+            (null, "PUMBILITY"),
+            (ChartType.Single, "PUMBILITY Singles"),
+            (ChartType.Double, "PUMBILITY Doubles")
+        };
         var avatarCache = new Dictionary<string, Uri?>();
         foreach (var (chartType, boardName) in boards)
         {
@@ -806,7 +786,7 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         IReadOnlyList<MissingChartSighting> Missing)> GetOfficialChartLeaderboardEntries(MixEnum mix,
         CancellationToken cancellationToken)
     {
-        var client = mix == MixEnum.Phoenix2 ? await GetServiceClient(mix, cancellationToken) : null;
+        var client = await GetServiceClient(mix, cancellationToken);
         var missingCharts = new List<PiuGameGetChartPopularityLeaderboardResult.Entry>();
         var page = 0;
         var rawRows = 0;
