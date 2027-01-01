@@ -78,10 +78,10 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
                 var nameString = tierListName.ToString();
                 var mixId = MixIds.For(mix);
                 return (await database.Set<TierListEntryEntity>()
-                        .Where(e => e.MixId == mixId).ToArrayAsync(cancellationToken))
-                    .Where(e => e.TierListName == nameString).Select(e =>
-                        new SongTierListEntry(e.TierListName,
-                            e.ChartId, Enum.Parse<TierListCategory>(e.Category), e.Order));
+                        .Where(e => e.TierListName == nameString && e.MixId == mixId)
+                        .ToArrayAsync(cancellationToken))
+                    .Select(e => new SongTierListEntry(e.TierListName, e.ChartId,
+                        Enum.Parse<TierListCategory>(e.Category), e.Order));
             });
         }
 
