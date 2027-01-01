@@ -214,12 +214,9 @@
             ["url"] = head.Canonical,
             ["image"] = head.OgImage
         };
-        if (head.Artist != null)
-            recording["byArtist"] = new Dictionary<string, object?>
-            {
-                ["@type"] = "MusicGroup",
-                ["name"] = head.Artist
-            };
+        if (head.Artist != null) recording["byArtist"] = MusicGroup(head.Artist);
+        else if (head.ArtistsOfASongsPage is { Count: > 0 } artists) recording["byArtist"] = artists.Select(MusicGroup).ToArray();
+        var list = head.ArtistsOfASongsPage == null ? "Charts" : "Songs";
         return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
         {
             ["@context"] = "https://schema.org",
@@ -235,8 +232,8 @@
                         {
                             ["@type"] = "ListItem",
                             ["position"] = 1,
-                            ["name"] = "Charts",
-                            ["item"] = "https://piuscores.arroweclip.se/Charts"
+                            ["name"] = list,
+                            ["item"] = $"https://piuscores.arroweclip.se/{list}"
                         },
                         new Dictionary<string, object?>
                         {
@@ -249,6 +246,11 @@
                 }
             }
         });
+    }
+
+    private static Dictionary<string, object?> MusicGroup(string name)
+    {
+        return new Dictionary<string, object?> { ["@type"] = "MusicGroup", ["name"] = name };
     }
 
     private static string CalculatorJsonLd(StaticHeadModel head, string mixName, string rootUrl)
