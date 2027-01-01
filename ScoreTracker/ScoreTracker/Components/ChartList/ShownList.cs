@@ -34,7 +34,7 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
     };
 
     public IEnumerable<Chart> NextTo(Chart chart) => Page is SongListPage { Songs: var songs }
-        ? songs.First(song => song.Charts.Any(each => each.Id == chart.Id)).Charts
+        ? songs.FirstOrDefault(song => song.Charts.Any(each => each.Id == chart.Id))?.Charts ?? [chart]
         : ChartsThere;
 
     public static async Task<ShownList> ReadAsync(IMediator mediator, MixEnum mix, Guid? reader, ChartListQuestion question,
