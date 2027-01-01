@@ -33,7 +33,7 @@ public sealed class Asking : LabPart
 
 public sealed class QuickInNineLanguages : LabPart
 {
-    private static readonly int[] Charts = [1090, 1300, 1040, 7080, 3120];
+    private static readonly int[] Charts = [690, 640, 130, 7080, 3120];
 
     private static readonly IReadOnlyDictionary<string, string[]> Words = new Dictionary<string, string[]>
     {

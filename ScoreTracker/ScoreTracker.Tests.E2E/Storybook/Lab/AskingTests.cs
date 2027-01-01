@@ -109,7 +109,26 @@ public sealed class AskingTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("QuickInNineLanguages", engine, phone: true);
 
-        var wrong = await Page.EvaluateAsync<string[]>("""
+        Assert.Empty(await WrongInTheRowsAsync());
+    }
+
+    [Theory]
+    [Trait("Verifies", "MIXKIT-010")]
+    [InlineData(669)]
+    [InlineData(629)]
+    public async Task BesideADesksSearchTheWordsStandBehindTheNumber(int row)
+    {
+        await OpenAsync("QuickInNineLanguages", Engine.Chrome);
+        await Page.AddStyleTagAsync(new PageAddStyleTagOptions { Content = $".piu-quicks{{width:{row}px}}" });
+
+        Assert.Empty(await WrongInTheRowsAsync());
+        Assert.True(await Page.EvaluateAsync<bool>("() => [...document.querySelectorAll('.piu-quick')].every(tile => tile.querySelector('b').getBoundingClientRect().right <= tile.querySelector('.says').getBoundingClientRect().left)"));
+    }
+
+    private async Task<string[]> WrongInTheRowsAsync()
+    {
+        await Expect(Page.Locator("[lang] .piu-quicks")).ToHaveCountAsync(9);
+        return await Page.EvaluateAsync<string[]>("""
             () => [...document.querySelectorAll('[lang] .piu-quicks')].flatMap(row => {
               const language = row.closest('[lang]').lang, tiles = [...row.querySelectorAll('.piu-quick')], tops = new Set(tiles.map(tile => tile.getBoundingClientRect().top)), found = [];
               if (tiles.length !== 5 || tops.size !== 1) found.push(`${language}: not one row`); if (tiles.at(-1).getBoundingClientRect().right > innerWidth - 8) found.push(`${language}: out of the window`);
@@ -120,8 +139,6 @@ public sealed class AskingTests(StorybookFixture storybook) : LabTest(storybook)
               return found;
             })
             """);
-        Assert.Empty(wrong);
-        await Expect(Page.Locator("[lang] .piu-quicks")).ToHaveCountAsync(9);
     }
 
     private static int SongsThereAre => ScoreTracker.Storybook.SampleSongs.All.Count;

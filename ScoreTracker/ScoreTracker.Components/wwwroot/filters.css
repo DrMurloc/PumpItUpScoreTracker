@@ -416,13 +416,13 @@
 .piu-quick:has(>input:is(:disabled,[data-waits])){opacity:.45;cursor:default}
 .piu-quick:has(>input:focus-visible){outline:2px solid var(--ring);outline-offset:2px}
 @media(hover:hover){.piu-quick:hover:not(:has(>input:is(:disabled,:checked)))::after{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mix-ink) 60%,transparent)}}
-@container quicks (min-width:42rem){
-  .piu-quicks>.in{gap:.5rem}
-  .piu-quick{display:flex;align-items:center;gap:.5rem;flex:1 1 0;max-width:12.5rem;height:3rem;padding:0 .625rem}
-  .piu-quick>b{font-size:var(--type-title)}.piu-quick>.says{font-size:var(--type-dense);line-height:1.1;text-wrap:balance}
+@container quicks (min-width:38rem){
+  .piu-quick{display:flex;align-items:center;gap:.375rem;flex:1 1 auto;min-width:0;max-width:12.5rem;height:3rem;padding:0 .5rem}
+  .piu-quick>b{font-size:var(--type-title)}.piu-quick>.says{flex:1 1 auto;width:calc(var(--longest)*.42*var(--type-dense));font-size:var(--type-dense);line-height:1.1;text-wrap:balance}
   .piu-quick .pic:nth-child(n+2){display:block}
   .piu-quick>.pics::after{background:linear-gradient(90deg,color-mix(in srgb,var(--back,var(--mix-bg)) 86%,transparent) 30%,color-mix(in srgb,var(--back,var(--mix-bg)) 62%,transparent))}
 }
+@container quicks (min-width:46rem){.piu-quicks>.in{gap:.5rem}.piu-quick{flex:1 1 0;gap:.5rem;padding:0 .625rem}}
 @media(max-height:520px){.piu-quicks>.in{gap:.375rem}.piu-quick{height:2.375rem;padding-inline:.5rem;gap:.375rem}.piu-quick>b{font-size:var(--type-lead)}.piu-quick>.says{font-size:var(--type-small)}}
 
 .piu-searchline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.125rem .5rem;min-width:0;font:500 var(--type-lead)/1.2 var(--font-display);color:var(--mix-ink-muted)}
