@@ -317,6 +317,54 @@ public sealed class AddSongTests(SqlServerFixture fixture) : IAsyncLifetime
         Assert.Equal([(12, true), (18, false)], (await after.ChartMix.Where(place => place.MixId == MixIds.Phoenix2).OrderBy(place => place.Level).ToArrayAsync()).Select(place => (place.Level, place.IsGhost)));
     }
 
+    private async Task GivenGhostsAsync(Guid song, params int[] halfDoubles)
+    {
+        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
+        foreach (var level in halfDoubles)
+        {
+            var chart = database.Chart.Add(new ChartEntity { Id = Guid.NewGuid(), SongId = song, OriginalMixId = MixIds.For(MixEnum.Rise), Level = level, Type = "HalfDouble" }).Entity;
+            foreach (var mix in new[] { MixEnum.Rise, MixEnum.Phoenix2 }) database.ChartMix.Add(new ChartMixEntity { Id = Guid.NewGuid(), ChartId = chart.Id, MixId = MixIds.For(mix), Level = level, IsGhost = mix == MixEnum.Phoenix2 });
+        }
+
+        await database.SaveChangesAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "PATCH-009")]
+    [Trait("Verifies", "PATCH-010")]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Rise)]
+    public async Task ANewSongGoesInBesideOneOfThatNameWithOnlyGhosts(MixEnum mix)
+    {
+        var (there, _) = await GivenOnAsync(mix, "Conflict", "컨플릭트", 17);
+        await GivenGhostsAsync(there, 18, 21);
+        var before = await RowsOf(there);
+        var song = Song("Conflict", "컨플릭트", Chart(ChartType.Single, 17, "one1"), Chart(ChartType.Double, 24, "two2"));
+
+        var added = await AddAsync(song);
+
+        Assert.NotNull(added);
+        Assert.NotEqual(there, added.Id);
+        Assert.Equal(["Single17 SUNNY x1 from Phoenix217 in 1.05.0 one1 PUMP IT UP Official -", "Double24 SUNNY x1 from Phoenix224 in 1.05.0 two2 PUMP IT UP Official -"], (await ChartsOfAsync(added.Id)).Select(chart => chart.Said));
+        Assert.Equal(before, await RowsOf(there));
+        await using (var database = await fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            Assert.Equal("컨플릭트", (await database.Set<SongNameLanguageEntity>().SingleAsync()).SongName);
+            Assert.Equal(added.Id, (await database.Set<SongMixEntity>().SingleAsync()).SongId);
+        }
+
+        var after = await EveryTable.Of(fixture);
+        Assert.Null(await AddAsync(song));
+        Assert.Equal(after, await EveryTable.Of(fixture));
+
+        async Task<string[]> RowsOf(Guid id)
+        {
+            await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
+            var rows = await (from place in database.ChartMix join chart in database.Chart on place.ChartId equals chart.Id join each in database.Song on chart.SongId equals each.Id where each.Id == id orderby place.Id select new { Song = each, Chart = chart, Place = place }).ToArrayAsync();
+            return rows.Select(row => System.Text.Json.JsonSerializer.Serialize(row)).ToArray();
+        }
+    }
+
     [Fact]
     [Trait("Verifies", "BULKADD-008")]
     public async Task ASongTakesSevenStatementsWithOneChartOrWithTen()
