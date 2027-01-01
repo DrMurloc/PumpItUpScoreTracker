@@ -19,6 +19,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         document.addEventListener('DOMContentLoaded', () => {
           window.opened = []; window.rolled = 0; document.addEventListener('scroll', e => { if (e.target.matches?.('.rail')) window.rolled++; }, true);
           window.pressed = 0; document.addEventListener('click', () => window.pressed++);
+          window.restsAt = 0; document.addEventListener('scrollend', () => { window.restsAt = scrollY; });
           new MutationObserver(all => { for (const { target } of all) if (target.closest('#reel') && target.getAttribute('aria-selected') === 'true') window.opened.push(target.dataset.key); })
             .observe(document, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
         });
@@ -245,7 +246,7 @@ public sealed class DeckTests(StorybookFixture storybook) : LabTest(storybook)
         await FlickAsync(button.X, button.Y, -150, 500);
         await ExpectOpenAsync("d21");
         await FlickAsync(200, 700, 0, 300, down: -400);
-        await Page.WaitForFunctionAsync("scrollY > 200");
+        await Page.WaitForFunctionAsync("window.restsAt > 200");
         await ExpectOpenAsync("d21");
         await FlickAsync(300, 400, -200, 500);
 
