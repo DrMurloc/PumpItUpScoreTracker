@@ -33,15 +33,17 @@
 
     [Parameter] public EventCallback OnHide { get; set; }
 
-    [Parameter] public string? Question { get; set; }
+    [Parameter] public RunsIn? Where { get; set; }
 
-    [Parameter] [EditorRequired] public EventCallback OnAgain { get; set; }
+    [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    [Parameter] public EventCallback OnAgain { get; set; }
 
     private WorkState State => Run.EndedAt == null ? WorkState.Running : Run.Broke ? WorkState.Crashed : WorkState.Finished;
 
     private TimeSpan Took => (Run.EndedAt ?? Now) - Run.BeganAt;
 
-    private RenderFragment Again => Question == null
+    private RenderFragment Again => Where == null
         ? @<Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="OnAgain">Press it again</Button>
-        : @<Button Size="LibrarySize.Small" Icon="IconName.Refresh" Opens="@Question">Press it again</Button>;
+        : @<PressAgain Where="Where" Words="Press it again" Id="@($"again-{Where.Id}")" OnPress="OnPress" />;
 }

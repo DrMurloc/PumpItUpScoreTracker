@@ -341,7 +341,8 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         var cross = RecentPages.Nth(1).Locator("[data-part=forget]");
         await Expect(cross).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = isAPhone });
 
-        if (!isAPhone) await RecentPages.Nth(1).HoverAsync();
+        if (isAPhone) await UntilTheImportsNoteHasPushedTheRowsDownAsync();
+        else await RecentPages.Nth(1).HoverAsync();
         await Expect(cross).ToHaveAccessibleNameAsync("Forget Canada");
         await cross.ClickAsync();
 

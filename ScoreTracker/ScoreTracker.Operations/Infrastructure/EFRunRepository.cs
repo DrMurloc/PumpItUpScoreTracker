@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Operations.Contracts;
+using ScoreTracker.Operations.Contracts.Queries;
 using ScoreTracker.Operations.Domain;
 using ScoreTracker.Operations.Infrastructure.Entities;
 
@@ -63,8 +64,9 @@ internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> f
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var runs = database.Set<RunEntity>().AsNoTracking();
         var broken = runs.Where(r => r.Outcome == Crashed || r.Outcome == CutShort);
+        var crashes = broken.Where(r => r.EndedAt >= crashesSince).OrderByDescending(r => r.EndedAt).Take(GetCrashesQuery.Most).Select(r => r.Id);
         var last = await runs.Where(r => r.EndedAt == null || !runs.Any(other => other.Name == r.Name && other.EndedAt > r.EndedAt) ||
-                                         ((r.Outcome == Crashed || r.Outcome == CutShort) && r.EndedAt >= crashesSince) ||
+                                         crashes.Contains(r.Id) ||
                                          (r.Kind == Press && r.Outcome == Finished && r.HiddenAt == null &&
                                           !runs.Any(other => other.Name == r.Name && other.Kind == Press && other.EndedAt > r.EndedAt)))
             .Select(r => new
@@ -84,7 +86,7 @@ internal sealed class EFRunRepository(IDbContextFactory<ChartAttemptDbContext> f
     public Task<IReadOnlyList<RunRecord>> GetCrashes(DateTimeOffset since, string? name, CancellationToken cancellationToken)
     {
         return Read(runs => runs.Where(r => r.EndedAt >= since && (name == null || r.Name == name) && (r.Outcome == Crashed || r.Outcome == CutShort))
-            .OrderByDescending(r => r.EndedAt), cancellationToken);
+            .OrderByDescending(r => r.EndedAt).Take(GetCrashesQuery.Most), cancellationToken);
     }
 
     public async Task<IReadOnlyList<PastRunRecord>> GetHistory(IReadOnlyCollection<string> names, int count, CancellationToken cancellationToken)

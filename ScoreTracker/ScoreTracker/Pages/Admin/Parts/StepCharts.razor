@@ -4,7 +4,7 @@
 @inject IMediator Mediator
 @inject IUiNotificationHub Hub
 
-<Panel Title="Its step charts" id="@($"do-{WorkOut.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
+<MarkedPanel Title="Its step charts" Id="@WorkOut.Id" IsMarked="IsMarked">
     @if (_steps is { } steps)
     {
         <div class="ad-patch">
@@ -55,11 +55,11 @@
     {
         <div class="ad-patch"><div class="wide"><Loading Skeleton="SkeletonShape.Block" Label="Its step charts" /></div></div>
     }
-</Panel>
+</MarkedPanel>
 
 @code {
     private StepChartsRecord? _steps;
-    private IDisposable? _news;
+    private IReadOnlyList<IDisposable> _news = [];
 
     [Parameter] [EditorRequired] public AdminButton Look { get; set; } = null!;
 
@@ -75,19 +75,25 @@
 
     [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
 
+    [Parameter] public EventCallback OnRead { get; set; }
+
     private bool IsRunning => Runs.RunningOf(Look.OldName) != null || Runs.RunningOf(WorkOut.OldName) != null || _steps?.Look is { IsOver: false } || _steps?.Work is { IsOver: false };
 
     private string? WhyNot => _steps?.HasToken == false ? "The site has no token for GitHub (StepFiles:GitHubToken)." : null;
 
-    private (AdminButton Button, RunRecord Run)? Broken => new[] { WorkOut, Look }.Select(button => ((AdminButton Button, RunRecord Run)?)(Runs.PressOf(button.OldName) is { Broke: true } run && AdminRuns.StillMatters(run, Runs.LastOf(AdminParts.LoadsStepCharts)?.Run) ? (button, run) : null)).FirstOrDefault(each => each != null);
+    private (AdminButton Button, RunRecord Run)? Broken => new[] { WorkOut, Look }.Select(button => ((AdminButton Button, RunRecord Run)?)(Runs.PressOf(button.OldName) is { Broke: true } run ? (button, run) : null)).FirstOrDefault(each => each != null);
 
     protected override async Task OnInitializedAsync()
     {
-        _news = Hub.Subscribe<StepChartsChangedEvent>(UiTopics.StepCharts, _ => InvokeAsync(ReadAsync));
+        _news = [Hub.Subscribe<StepChartsChangedEvent>(UiTopics.StepCharts, _ => InvokeAsync(ReadAsync)), Hub.Subscribe<PatchGatheringChangedEvent>(UiTopics.NewPatch, _ => InvokeAsync(ReadAsync))];
         await ReadAsync();
+        await OnRead.InvokeAsync();
     }
 
-    public void Dispose() => _news?.Dispose();
+    public void Dispose()
+    {
+        foreach (var each in _news) each.Dispose();
+    }
 
     private async Task ReadAsync()
     {

@@ -86,12 +86,8 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         var now = _dateTime.Now;
 
         if (await _snapshots.HasLiveRun(mix, now - SweepRuns.HeartbeatWindow, ct))
-        {
-            _logger.LogWarning(
-                "A {Mix} leaderboard sweep is already in flight (heartbeat within {Window}); skipping this trigger",
-                mix, SweepRuns.HeartbeatWindow);
-            return;
-        }
+            throw new InvalidOperationException(
+                $"Nothing was read: a read of {mix.GetName()}'s boards is going on, or ended less than {SweepRuns.HeartbeatWindow.TotalMinutes:0} minutes ago.");
 
         var isBaseline = !await _snapshots.AnySealed(mix, ct);
         var snapshotId = await _snapshots.CreateRun(mix, isBaseline, now, ct);

@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Catalog.Application;
@@ -40,6 +41,7 @@ public sealed class LoadStepChartReleaseTests
     private readonly Mock<IGitHubClient> _gitHub = new();
     private readonly StepReleasesInMemory _releases = new();
     private readonly StepChartDesk _desk = new();
+    private readonly LinesOfALog<PiuCenterCrawlSaga> _log = new();
     private readonly List<string> _written = [];
     private readonly List<Stream> _files = [];
 
@@ -66,7 +68,7 @@ public sealed class LoadStepChartReleaseTests
     {
         var clock = FakeDateTime.At(Now).Object;
         return new PiuCenterCrawlSaga(Mock.Of<IPiuCenterClient>(), _aliases.Object, _metrics.Object, _charts.Object, clock, _baselines.Object, new StepChartIngest(_stepCharts.Object, Mock.Of<IStepFileStore>(), clock, NullLogger<StepChartIngest>.Instance), _desk, _gitHub.Object, _releases,
-            new StepChartReleases(_releases, _stepCharts.Object, clock), Mock.Of<IMediator>(), NullLogger<PiuCenterCrawlSaga>.Instance);
+            new StepChartReleases(_releases, _stepCharts.Object, clock), Mock.Of<IMediator>(), _log);
     }
 
     private static ConsumeContext<T> Message<T>(T message) where T : class
@@ -151,7 +153,7 @@ public sealed class LoadStepChartReleaseTests
     {
         { "another number", "It’s called 010927, and its version.txt says 122526." }, { "no number", "version.txt can’t be read: " }, { "no version.txt", "It has no version.txt." }, { "no table", "It has no page-content/chart-table.json." },
         { "no practice lists", "It has no page-content/stepchart-skills.json." }, { "a broken page", $"{Slam}.json can’t be read: " }, { "cut off", "The zip can’t be read: " }, { "no zip", "The zip can’t be read: " }, { "a name that leads out", "It holds a file with a name that leads out of it: stepfiles/../../other/x.ssc." },
-        { "a swollen file", "stepfiles/x.ssc in it would take 70 MB." }, { "swollen ticks", $"{Slam}.json has more than 1,000,000 hold ticks." }, { "a long badge", $"{Slam} has a number that’s too long to keep: " }, { "a long number", $"{Slam} has a number that’s too long to keep: nps, 100000." }, { "a long name", "The name " },
+        { "a swollen file", "page-content/tierlists.json in it would take 70 MB." }, { "a long badge", $"{Slam} has a number that’s too long to keep: " }, { "a long number", $"{Slam} has a number that’s too long to keep: nps, 100000." }, { "a long name", "The name " },
         { "twice the same", "page-content/chart-table.json lists Slam_-_Novasonic_S7_ARCADE twice." }
     };
 
@@ -165,12 +167,31 @@ public sealed class LoadStepChartReleaseTests
         var zip = what switch
         {
             "another number" => new SnapshotBuilder().WithChart(Slam).Build(), "no number" => new SnapshotBuilder("none").Build(), "no version.txt" => whole.Without("version.txt").Build(), "no table" => whole.Without("page-content/chart-table.json").Build(), "no practice lists" => whole.Without("page-content/stepchart-skills.json").Build(),
-            "a broken page" => whole.With($"{Slam}.json", "[[[0, 0.5").Build(), "cut off" => whole.Build()[..^40], "no zip" => "<html></html>"u8.ToArray(), "a name that leads out" => whole.With("stepfiles/../../other/x.ssc", "#").Build(), "a swollen file" => whole.With("stepfiles/x.ssc", new string('0', 70 << 20)).Build(),
-            "swollen ticks" => whole.With($"{Slam}.json", SnapshotBuilder.PageOf(more: """, "Hold ticks": [[1, 2, 2000000000], [2, 3, 2000000000]]""")).Build(), "a long badge" => whole.With($"{Slam}.json", SnapshotBuilder.PageOf(new string('b', 80))).Build(),
+            "a broken page" => whole.With($"{Slam}.json", "[[[0, 0.5").Build(), "cut off" => whole.Build()[..^40], "no zip" => "<html></html>"u8.ToArray(), "a name that leads out" => whole.With("stepfiles/../../other/x.ssc", "#").Build(), "a swollen file" => whole.With("page-content/tierlists.json", new string('0', 70 << 20)).Build(),
+            "a long badge" => whole.With($"{Slam}.json", SnapshotBuilder.PageOf(new string('b', 80))).Build(),
             "a long number" => whole.With($"{Slam}.json", SnapshotBuilder.PageOf().Replace("4.4", "100000")).Build(), "a long name" => whole.WithChart($"{new string('a', 200)}_S7_ARCADE").Build(), _ => whole.WithChart(Slam).Build()
         };
 
         Assert.StartsWith(says, await RefusedAsync(() => LoadAsync(zip)));
+    }
+
+    public static TheoryData<string, string> TooMuch() => new()
+    {
+        { SnapshotBuilder.PageOf(more: """, "Hold ticks": [[1, 2, 100000], [2, 3, 1]]"""), "it has more than 100,000 hold ticks" }, { SnapshotBuilder.PageOf(more: """, "Hold ticks": [[1, 2, 3000000000]]"""), "a number in it is too large" },
+        { SnapshotBuilder.PageOf().Replace("[[0, 0.5, \"l\"]", $"[{string.Concat(Enumerable.Repeat("[0, 0.5, \"l\"], ", 100_000))}[0, 0.5, \"l\"]"), "it has more than 100,000 steps" },
+        { SnapshotBuilder.PageOf().Replace("[[0.5, 1.0]]", $"[{string.Join(", ", Enumerable.Repeat("[0.5, 1.0]", 1_001))}]"), "it has more than 1,000 sections" }, { SnapshotBuilder.PageOf() + new string(' ', 9 << 20), "it takes 9.0 MB, and 8 is the most" }
+    };
+
+    [Theory]
+    [MemberData(nameof(TooMuch))]
+    [Trait("Verifies", "STEPS-003")]
+    [Trait("Verifies", "STEPREL-005")]
+    public async Task APageThatHoldsTooMuchCountsAsMissingTheLogNamesItAndTheOthersLoad(string page, string why)
+    {
+        await LoadAsync(new SnapshotBuilder("010927").WithChart(Slam).WithChart(NotOnPhoenix2, page: page).With("stepfiles/x.ssc", new string('0', 70 << 20)));
+
+        Assert.Equal([Slam], await _releases.GetChartsOfTheLastLoaded(CancellationToken.None));
+        Assert.Contains((LogLevel.Warning, $"step charts: {NotOnPhoenix2}.json was left out, as if it weren't there, because {why}"), _log.Lines);
     }
 
     [Fact]
@@ -181,17 +202,29 @@ public sealed class LoadStepChartReleaseTests
         var directory = Enumerable.Range(0, zip.Length - 46).Single(at => zip.AsSpan(at, 4).SequenceEqual("PK\u0001\u0002"u8) && zip.AsSpan(at + 46).StartsWith("page-content/tierlists.json"u8));
         BitConverter.GetBytes(2).CopyTo(zip, directory + 24);
 
-        using var file = new SnapshotFile(new MemoryStream(zip));
+        using var file = new SnapshotFile(new MemoryStream(zip), _log);
 
         Assert.Equal("{}", SnapshotFile.TextOf(file.Archive.GetEntry("page-content/tierlists.json")!));
     }
 
     [Fact]
     [Trait("Verifies", "STEPREL-005")]
-    public async Task AReleaseWithoutItsFileOrWithAHugeOneIsntEvenFetched()
+    public async Task AReleaseWhoseFileIsntAttachedYetIsTriedAgain()
     {
-        Assert.Equal("It has no file called piucenter-snapshot-010927.zip.", await RefusedAsync(() => LoadAsync(new StepChartRelease(10927, Published, null, 0), [])));
-        _releases.Met.Clear();
+        var zip = new SnapshotBuilder("010927").WithChart(Slam).Build();
+
+        var crash = await Assert.ThrowsAsync<InvalidOperationException>(() => LoadAsync(new StepChartRelease(10927, Published, null, 0), []));
+        Assert.Equal("Release 010927 has no file called piucenter-snapshot-010927.zip yet. It’s looked for again with the next hour’s run.", crash.Message);
+        Assert.Equal((0, null), (_files.Count, Assert.Single(_releases.Met).WhyNot));
+
+        await LoadAsync(zip);
+        Assert.NotNull(Assert.Single(_releases.Met).LoadedAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "STEPREL-005")]
+    public async Task AReleaseWithAHugeFileIsntEvenFetched()
+    {
         Assert.Equal("Its file is 500 MB, and a release has about 35.", await RefusedAsync(() => LoadAsync(new StepChartRelease(10927, Published, new Uri("https://github.com/x"), 500L << 20), [])));
         Assert.Empty(_files);
     }

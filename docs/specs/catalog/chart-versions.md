@@ -9,13 +9,14 @@ claims:
 
 Each mix's game patches are its **versions** (`1.00.0`, `1.01.0` and on), kept in release order with the day each
 shipped where it is known. Every chart carries two version facts per mix: the version of that mix it was **added in**,
-and its **debut**, the version of its origin mix in which it first appeared anywhere. Players see them on the chart
-page and filter by them on `/Charts` and in the Chart Randomizer; partner tools list a mix's versions at
-`GET api/v2/versions` and filter the chart reads by them, which is how a tool asks for "charts released after the
-patch my cab runs". This spec says what a version is, what each version filter keeps, and how a version is written.
-Adding a version and the charts a patch brings is the Bulk Add Charts page's own spec (see BULKADD-008, BULKADD-010);
-the chart page's fact tiles (see CPAGE-010), the Newest content sort (see CHLIST-006), the export's columns (see
-EXPORT-008), what else a filter can ask (see PQL-002) and a chart's history across mixes (see CSTATS-017) have theirs.
+and its **debut**, the version of its origin mix in which it first appeared anywhere. Players see them on the chart page
+and filter by them on `/Charts` and in the Chart Randomizer; partner tools list a mix's versions at `GET
+api/v2/versions` and filter the chart reads by them, which is how a tool asks for "charts released after the patch my
+cab runs". This spec says what a version is, what each version filter keeps, and how a version is written. Adding a
+version and the charts a patch brings is stated by the Bulk Add Charts and New patch specs (see BULKADD-008,
+BULKADD-010, PATCH-009); the chart page's fact tiles (see CPAGE-010), the Newest content sort (see CHLIST-006), the
+export's columns (see EXPORT-008), what else a filter can ask (see PQL-002) and a chart's history across mixes (see
+CSTATS-017) have theirs.
 
 ## Requirements
 
@@ -25,7 +26,7 @@ as the maintainer typed it, trimmed of the spaces around it (a typed `v1.03.0` k
 writes it as a named version), a release date or none, and a place in the mix's release order. Every list MUST
 be ordered by that place, never by the numbers in a name, since names such as `Release`, `JE` and `Pre-v1.10` are real
 versions. A mix nobody has versioned MUST have an empty list. A version the maintainer adds from the Bulk Add Charts
-page (see BULKADD-010) MUST take the place after the mix's last version.
+page (see BULKADD-010), or that comes with an update (see PATCH-009), MUST take the place after the mix's last version.
 
 #### Scenario: a new patch goes last
 - **GIVEN** Phoenix 2 lists the versions `1.00.0` and `1.01.0`
@@ -183,9 +184,9 @@ date in the page's language (see LANG-010). A version is numbered when its name 
 ### Requirement: VERSION-012 How soon a change to the versions shows
 A mix's version list - what `GET api/v2/versions` lists and what the version pickers offer - MUST be read from the
 catalog's copy (see CATALOG-012), so a change to it MUST show up to a day later, or at once when the maintainer uses
-Clear Cache (see CATALOG-013). A version added from the Bulk Add Charts page MUST show from the next read. A chart's
-versions, their names and dates as the chart page and the v2 chart rows give them, and the counts
-`GET api/v2/versions` gives MUST be read from the same copy, and so change with it.
+Clear Cache (see CATALOG-013). A version added from the Bulk Add Charts page or with an update MUST show from the next
+read. A chart's versions, their names and dates as the chart page and the v2 chart rows give them, and the counts `GET
+api/v2/versions` gives MUST be read from the same copy, and so change with it.
 
 #### Scenario: a version added since
 - **GIVEN** a tool read `GET api/v2/versions?mix=Phoenix2` an hour ago

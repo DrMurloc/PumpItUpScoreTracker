@@ -8,7 +8,9 @@ internal static class PatchChanges
 {
     public static PatchSongRecord ComparedWith(this PatchSongRecord song, PatchSongRecord shown)
     {
-        var changes = Between(shown, song).ToArray();
+        var askedAgain = PatchQuestions.Of(song).Select(question => question.Key).ToHashSet();
+        var typed = shown.Settled.Where(each => each.WasTyped() && askedAgain.Contains(each.Question.Key)).ToArray();
+        var changes = Between(shown, song).Where(change => !typed.Any(each => CameWith(each, change))).ToArray();
         return changes.Length == 0 ? song : song with { Disagreements = [.. song.Disagreements, new ChangedSince(changes)] };
     }
 
@@ -23,6 +25,19 @@ internal static class PatchChanges
             .. shown.Standing == now.Standing && shown.SongId == now.SongId ? Array.Empty<PatchChange>() : [new PatchChange(PatchFact.Place, null, shown.Standing.ToString(), now.Standing.ToString())]
         ];
     }
+
+    private static bool CameWith(PatchSettlement typed, PatchChange change) => change.What == PatchFact.Place || change.Is == null && typed.Question switch
+    {
+        { Key: PatchQuestions.KoreanName } => change.What is PatchFact.KoreanName or PatchFact.Type,
+        { Key: PatchQuestions.Artist } => change.What == PatchFact.Artist,
+        { Key: PatchQuestions.Jacket } => change.What == PatchFact.Jacket,
+        { Key: PatchQuestions.Bpm } => change.What == PatchFact.Bpm,
+        { Key: PatchQuestions.Length } => change.What == PatchFact.Length,
+        { Key: PatchQuestions.StepArtist } => change.What == PatchFact.StepArtist,
+        { About: NotOneVideo video } => change.What is PatchFact.Video or PatchFact.StepArtist && change.Chart == video.Chart,
+        { About: NotOnRise } => change.What == PatchFact.Chart,
+        _ => change is { What: PatchFact.Chart, Chart: { } chart } && Settling.ChartsIn(typed.Choice)?.Contains(chart) == true
+    };
 
     private static IEnumerable<PatchChange> Said(PatchFact what, string? was, string? now, UpdateChart? chart = null) => string.IsNullOrEmpty(was) || was == now ? [] : [new PatchChange(what, chart, was, string.IsNullOrEmpty(now) ? null : now)];
 }

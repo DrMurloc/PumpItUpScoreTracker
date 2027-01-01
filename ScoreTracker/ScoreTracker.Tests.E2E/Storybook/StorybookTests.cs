@@ -25,16 +25,17 @@ public sealed class StorybookTests(StorybookFixture storybook) : IClassFixture<S
 
     [Theory]
     [Trait("Verifies", "LIB-002")]
-    [InlineData("/Components/Button", ".ex .piu-btn[data-size=small]")]
-    [InlineData("/Components/IconButton", ".pg-sizes .piu-iconbtn[data-size=small]")]
-    public async Task AFingerHas44PixelsHoweverSmallItIsDrawn(string address, string part)
+    [InlineData("/Components/Button", ".ex .piu-btn[data-size=small]", 32)]
+    [InlineData("/Components/Button", ".ex .piu-btn:not([data-size])", 40)]
+    [InlineData("/Components/IconButton", ".pg-sizes .piu-iconbtn[data-size=small]", 32)]
+    public async Task AFingerHas44PixelsHoweverSmallItIsDrawn(string address, string part, int drawn)
     {
         var page = await storybook.OpenAsync(address, 390);
         var button = page.Locator(part).First;
         await button.ScrollIntoViewIfNeededAsync();
         await button.EvaluateAsync("b => { b.taps = 0; b.addEventListener('click', () => b.taps++); }");
         var box = (await button.BoundingBoxAsync())!;
-        Assert.Equal(32, box.Height);
+        Assert.Equal(drawn, box.Height);
         var (x, y, across) = (box.X + box.Width / 2, box.Y + box.Height / 2, Math.Max(box.Width, 44) / 2 - 1);
 
         foreach (var (left, top) in new[] { (-across, 0f), (across, 0f), (0f, -21f), (0f, 21f) })

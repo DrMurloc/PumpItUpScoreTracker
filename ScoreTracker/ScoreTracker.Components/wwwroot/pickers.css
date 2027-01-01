@@ -227,6 +227,7 @@ html:has(.piu-picker[data-open=sheet]:not([data-held])>.in:popover-open){overflo
 .piu-savebar .acts>.piu-btn{flex:1 1 auto;max-width:100%;padding-inline:min(1rem,5vw)}
 .piu-savebar .ask>.acts>.piu-btn{flex:1 1 0;min-width:fit-content}
 .piu-savebar>.in .acts>.piu-btn>.label{min-width:0;overflow-wrap:anywhere}
+.piu-savebar .acts>.piu-btn::after{content:none}
 .piu-savebar[data-state=saved]>.in{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
 .piu-savebar[data-state=saved] .words{color:var(--ok)}
 .piu-savebar[data-state=saved] .acts{display:none}

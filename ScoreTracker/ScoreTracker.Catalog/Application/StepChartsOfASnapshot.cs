@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -13,13 +15,15 @@ internal sealed class StepChartsOfASnapshot
 
     private readonly ChartCatalog _catalog;
     private readonly Dictionary<string, ZipArchiveEntry> _files;
+    private readonly ILogger _logger;
     private readonly Dictionary<Guid, byte[]> _encoded = new();
     private readonly Dictionary<Guid, BurstsOfAChart> _bursts = new();
     private (string? Path, StepFileDocument? Document) _open;
+    private long _taken;
 
-    public StepChartsOfASnapshot(ZipArchive archive, ChartCatalog catalog)
+    public StepChartsOfASnapshot(ZipArchive archive, ChartCatalog catalog, ILogger logger)
     {
-        _catalog = catalog;
+        (_catalog, _logger) = (catalog, logger);
         _files = archive.Entries.Select(file => (Path: file.FullName.Replace('\\', '/'), File: file)).Where(each => each.Path.StartsWith(Folder, StringComparison.OrdinalIgnoreCase))
             .GroupBy(each => each.Path, each => each.File, StringComparer.OrdinalIgnoreCase).ToDictionary(same => same.Key, same => same.First(), StringComparer.OrdinalIgnoreCase);
     }
@@ -27,6 +31,8 @@ internal sealed class StepChartsOfASnapshot
     public IReadOnlyCollection<ZipArchiveEntry> Files => _files.Values;
 
     public IReadOnlyDictionary<Guid, byte[]> Encoded => _encoded;
+
+    public long Room { get; init; } = 256L << 20;
 
     public int WithSsc { get; private set; }
 
@@ -41,6 +47,8 @@ internal sealed class StepChartsOfASnapshot
         var enriched = StepChartEnricher.Enrich(ToSnapshot(steps, relative), ssc, NoteCountsOf(chartId));
         if (enriched.BeatsAligned) Aligned++;
         (_encoded[chartId], _bursts[chartId]) = (StepChartPayloadCodec.Encode(enriched), SegmentPaceClassifier.Bursts(enriched));
+        _taken += _encoded[chartId].Length;
+        if (_taken > Room) throw new UnfitSnapshotException($"Its step charts take more than {Room >> 20:N0} MB together.");
     }
 
     public void AddPaces()
@@ -72,10 +80,28 @@ internal sealed class StepChartsOfASnapshot
     private StepChartData? SelectSscChart(string relative, string? stepsType, int? meter)
     {
         if (stepsType == null || meter == null) return null;
-        if (_open.Path != relative) _open = (relative, _files.TryGetValue(Folder + relative, out var file) ? StepFileParser.Parse(SnapshotFile.TextOf(file)) : null);
-        if (_open.Document == null) return null;
-        var chart = StepFileParser.SelectChart(_open.Document, stepsType, meter.Value);
-        return chart == null ? null : StepChartTimeline.Build(_open.Document, chart);
+        if (_open.Path != relative) _open = (relative, _files.TryGetValue(Folder + relative, out var file) ? UnlessTooMuch(relative, () => Parse(file)) : null);
+        if (_open.Document is not { } document || StepFileParser.SelectChart(document, stepsType, meter.Value) is not { } chart) return null;
+        return UnlessTooMuch($"{relative}, {stepsType} {meter}", () => StepChartTimeline.Build(document, chart));
+    }
+
+    private static StepFileDocument Parse(ZipArchiveEntry file)
+    {
+        OneStepFile.AllowSize(file.Length);
+        return StepFileParser.Parse(SnapshotFile.TextOf(file));
+    }
+
+    private T? UnlessTooMuch<T>(string what, Func<T?> read) where T : class
+    {
+        try
+        {
+            return read();
+        }
+        catch (Exception e) when (e is TooMuchInOneFileException or OverflowException)
+        {
+            _logger.LogWarning("step charts: {File} was left out, so its charts keep their steps without beats, because {Why}", what, e is OverflowException ? "a number in it is too large" : e.Message);
+            return null;
+        }
     }
 
     private static SnapshotStepData ToSnapshot(PiuCenterChartSteps steps, string? relativeSsc)

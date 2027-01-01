@@ -202,7 +202,7 @@ like a song only an older mix carries, becomes a second song of that name, with 
 | Created | From the file |
 |---|---|
 | a new song | its `name`, `artist`, `type`, BPM and `durationSeconds`, and its jacket |
-| the song's Korean name | its `koreanName`, always added as a new one |
+| the song's Korean name | its `koreanName`, one for each song name: a song named like an older mix's shares that name's, and one that another song has fails the song |
 | the song's channel on Phoenix 2 (see CHANNEL-004) | its `channel`; none when the file names none |
 | a new chart per entry of `charts`, Phoenix 2 the mix it first appeared in | its `type` and `stepArtist`, and on a `CoOp` chart a player count of its `level` |
 | the chart's place on Phoenix 2 | its `level`, and the batch's version (see BULKADD-008) |
@@ -216,10 +216,11 @@ like a song only an older mix carries, becomes a second song of that name, with 
 
 ### Requirement: BULKADD-017 Songs are created one at a time, each whole or not at all
 Confirm MUST create the songs in the file's order, a progress bar showing how far it has got, the same way an update's
-songs are (see PATCH-009): a song goes in with its Korean name, its channel and every chart with its place and its video,
-or not at all. A song that fails MUST be reported (see BULKADD-013) without stopping the songs after it. The preview MUST
-NOT check the lengths the catalog can hold, so a song with an `artist` or `stepArtist` over 128 characters, a `name` or
-`koreanName` over 128, a `channelName` over 30 or a `youtubeHash` over 34 passes the preview and fails at Confirm.
+songs are (see PATCH-009): a song goes in with its Korean name, its channel and every chart with its place and its
+video, or not at all. A song that fails MUST be reported (see BULKADD-013) without stopping the songs after it. The
+preview MUST NOT check the lengths the catalog can hold, so a song with an `artist` or `stepArtist` over 128 characters,
+a `name` or `koreanName` over 128, a `channelName` over 30 or a `youtubeHash` over 34 passes the preview and fails at
+Confirm. A song that lists one chart twice, or whose Korean name another song has, fails the same way.
 
 #### Scenario: a failure in the middle
 - **GIVEN** a batch of three Ready songs, the second one's only chart naming a `channelName` of 40 characters
@@ -273,7 +274,7 @@ MUST arrive as the table says, never from the batch.
 | After the batch | Until |
 |---|---|
 | a weekly import's row for the chart under Missing charts on `/Admin/OfficialLeaderboards` stays | the maintainer resolves it there (see SWEEP-021) |
-| the chart has no PIU Center analysis | a PIU Center crawl or snapshot upload binds its key and banks it (see PIUC-007, PIUC-008) |
+| the chart has no PIU Center analysis | a PIU Center crawl, a snapshot upload or a release that loads by itself binds its key and banks it (see PIUC-007, PIUC-008) |
 | the chart has no note count | one is learned (see CATALOG-010) |
 | the chart has no step chart | one is banked (see STEPS-001) |
 

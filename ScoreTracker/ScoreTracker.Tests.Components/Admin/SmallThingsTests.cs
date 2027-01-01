@@ -33,7 +33,7 @@ public sealed class SmallThingsTests : AdminTestBase
 
     private static AngleSharp.Dom.IElement? Section(IRenderedFragment page) => page.FindAll("#small").SingleOrDefault();
 
-    private static string[] Lines(IRenderedFragment page) => page.FindAll("#small > .part > .piu-daylines > li").Select(line => Words(line.QuerySelector("summary .words")!)).ToArray();
+    private static string[] Lines(IRenderedFragment page) => page.FindAll("#small > .part > .piu-daylines > .piu-dayline").Select(line => Words(line.QuerySelector("summary .words")!)).ToArray();
 
     private static AngleSharp.Dom.IElement Line(IRenderedFragment page, string title) => page.FindAll("#small .piu-dayline").Single(line => Words(line.QuerySelector("summary .words > b")!).StartsWith(title, StringComparison.Ordinal));
 
@@ -96,6 +96,7 @@ public sealed class SmallThingsTests : AdminTestBase
 
         Assert.Contains("refused, asked by the tool Slow Ledger or with a player’s own token. Most", (Issue(IssueCause.RefusedCall) with { AskedBy = [$"tool {tool.Id}", "personal"] }).What([tool]));
         Assert.Contains("was refused. Most", Issue(IssueCause.RefusedCall).What([]));
+        Assert.Contains("the tool 4 or by the tool 5 or 2 others. Most", (Issue(IssueCause.RefusedCall) with { AskedBy = [.. Enumerable.Range(1, 7).Select(i => $"tool {i}")] }).What([]));
     }
 
     [Fact]
@@ -159,6 +160,54 @@ public sealed class SmallThingsTests : AdminTestBase
         Assert.Contains("And 2 more like these.", Words(many));
         Assert.Empty(one.QuerySelectorAll("details.piu-fold"));
         Assert.Equal("OutOfMemoryException\nat Jackets.Draw\nat ExampleSaga.Handle\n\nMemory", one.QuerySelector("pre")!.TextContent);
+    }
+
+    private static LoggedErrorRecord[] Different(int count, params int[] daysAgo) => [.. Enumerable.Range(0, count).Select(i => Error("System.Exception", $"The jacket of {(char)('a' + i / 26)}{(char)('a' + i % 26)} is empty", daysAgo))];
+
+    [Theory]
+    [InlineData("/Admin")]
+    [InlineData("/Admin/Site")]
+    [Trait("Verifies", "ISSUES-002")]
+    public void FiftyErrorsNobodyKnowsAreDrawnWithHowManyMoreThereAreAndEveryKnownOne(string address)
+    {
+        Logged([.. Different(60, 0), Error(AScript, "Undefined", 6), Error(ALeaver, "Left", 7)]);
+        Telemetry = Telemetry! with { Logged = Telemetry.Logged! with { Refused = [new RefusedRequestsRecord(IssueCause.RefusedCall, "POST Example/Record", [new HourCountRecord(Now.AddDays(-8), 1)], new Dictionary<string, int>(), [])] } };
+
+        var page = address == "/Admin" ? Home() : OpenPart("Site");
+
+        Assert.Equal(address == "/Admin" ? 53 : 52, Lines(page).Length);
+        Assert.Equal("And 10 more.", Words(page.Find("#small > .part > .piu-daylines > .ad-quiet")));
+        Assert.Single(Lines(page), line => line.StartsWith("A script didn’t load", StringComparison.Ordinal));
+        Assert.Single(Lines(page), line => line.StartsWith("Somebody left", StringComparison.Ordinal));
+        Assert.DoesNotContain("the most frequent ones", Words(Section(page)!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    public void AnAddressOfOneThatIsNotDrawnDrawsIt()
+    {
+        Logged(Different(60, 5));
+        var all = IssueRules.Gather(Now, Telemetry!.Logged, [], [], []).Shown;
+
+        Assert.Equal(50, Home().FindAll("#small .piu-daylines .piu-daylines > .piu-dayline").Count);
+        Assert.Equal(all[^1].Title(), Words(Home(all[^1].Address()).Find("#small .piu-daylines .piu-daylines details[open] > summary .words > b")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    [Trait("Verifies", "ISSUES-003")]
+    public void WhereErrorsWereLeftOutNoNumberIsSaidToBeAllOfThem()
+    {
+        Logged([.. Different(3, 5), Error("System.Exception", "Another one", 0), .. Enumerable.Range(0, 8).Select(i => Error(AScript, $"Undefined {(char)('a' + i)}", 5))]);
+        var hours = new[] { new HourCountRecord(Now.AddDays(-5), 1) };
+        Telemetry = Telemetry! with { Logged = Telemetry.Logged! with { LeftOut = [new LeftOutRecord(null, hours), new LeftOutRecord(IssueCause.BrokenScript, hours)] } };
+
+        var page = Home();
+
+        Assert.Equal("At least 1 small thing is new or more than usual, below", Words(page.Find(".ad-hero .note a")));
+        Assert.Contains(Lines(page), line => line.StartsWith("At least 3 errors that came once or twice", StringComparison.Ordinal));
+        Assert.Contains("And more like these.", Words(Line(page, "A script")));
+        Assert.Contains("only the most frequent ones are listed", Words(Section(page)!));
     }
 
     [Fact]

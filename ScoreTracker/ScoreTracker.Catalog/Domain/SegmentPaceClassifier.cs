@@ -34,29 +34,36 @@ internal static class SegmentPaceClassifier
 
     internal static decimal? Burst(IReadOnlyList<decimal> orderedRowTimes, decimal start, decimal end)
     {
-        var inside = new List<decimal>();
-        foreach (var time in orderedRowTimes)
+        var (from, to) = (FirstFrom(start), FirstFrom(end));
+        var count = to - from;
+        if (count < 2) return null;
+        if (count <= BurstWindowRows)
         {
-            if (time < start) continue;
-            if (time >= end) break;
-            inside.Add(time);
-        }
-
-        if (inside.Count < 2) return null;
-        if (inside.Count <= BurstWindowRows)
-        {
-            var span = inside[^1] - inside[0];
-            return span > 0 ? (inside.Count - 1) / span : null;
+            var span = orderedRowTimes[to - 1] - orderedRowTimes[from];
+            return span > 0 ? (count - 1) / span : null;
         }
 
         decimal best = 0;
-        for (var i = 0; i + BurstWindowRows <= inside.Count; i++)
+        for (var i = from; i + BurstWindowRows <= to; i++)
         {
-            var span = inside[i + BurstWindowRows - 1] - inside[i];
+            var span = orderedRowTimes[i + BurstWindowRows - 1] - orderedRowTimes[i];
             if (span > 0) best = Math.Max(best, (BurstWindowRows - 1) / span);
         }
 
         return best > 0 ? best : null;
+
+        int FirstFrom(decimal time)
+        {
+            var (low, high) = (0, orderedRowTimes.Count);
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (orderedRowTimes[middle] < time) low = middle + 1;
+                else high = middle;
+            }
+
+            return low;
+        }
     }
 
     private static (decimal P10, decimal P25, decimal P75, decimal P90)? Cutoffs(decimal[] sorted)

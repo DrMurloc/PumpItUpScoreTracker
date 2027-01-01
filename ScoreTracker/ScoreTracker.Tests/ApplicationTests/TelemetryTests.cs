@@ -200,6 +200,84 @@ public sealed class TelemetryTests
         }
     }
 
+    private static readonly DateTimeOffset TheHour = new(2026, 12, 31, 12, 0, 0, TimeSpan.Zero);
+
+    private static async Task<LoggedRecord> LoggedOfAsync(IEnumerable<(string Problem, string Kind, string Text)> errors, IEnumerable<(string Of, int HoursAgo, int Count)> hours)
+    {
+        string AnAnswer(string[] columns, IEnumerable<object[]> rows) => JsonSerializer.Serialize(new { tables = new[] { new { columns = columns.Select(name => new { name }), rows } } });
+        var azure = new AzureThatSays(new Dictionary<string, string>
+        {
+            [Question.Errors.Query] = AnAnswer(["problemId", "type", "msg", "cat"], errors.Select(error => new object[] { error.Problem, error.Kind, error.Text, "" })),
+            [Question.ErrorHours.Query] = AnAnswer(["problemId", "timestamp", "kept"], hours.Select(hour => new object[] { hour.Of, TheHour.AddHours(-hour.HoursAgo), hour.Count }))
+        });
+        var source = new TelemetrySource(new Uri("https://telemetry.example/v1/apps/example"), new FakeAzure().Credential);
+        return (await new ApplicationInsights(azure, source, NullLogger<ApplicationInsights>.Instance).Read(CancellationToken.None)).Logged!;
+    }
+
+    private sealed class AzureThatSays(IReadOnlyDictionary<string, string> answers) : HttpMessageHandler, IHttpClientFactory
+    {
+        private readonly HttpMessageInvoker _recorded = new(new RecordedAnswers(Path.Combine(AppContext.BaseDirectory, "ApprovalTests", "Telemetry", "Fixtures", "Month")));
+
+        public HttpClient CreateClient(string name) => new(this, false);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var asked = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.GetProperty("query").GetString()!;
+            return answers.TryGetValue(asked, out var answer) ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(answer) } : await _recorded.SendAsync(request, cancellationToken);
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    public async Task OfTheErrorsNobodyKnowsThe200MostFrequentAreKeptAndOfACauseTenWithTheHoursOfAll()
+    {
+        const string AScript = "Microsoft.JSInterop.JSException";
+        var unknown = Enumerable.Range(0, 250).Select(i => (Problem: $"System.Exception at Example.Draw\n{i}", Kind: "System.Exception", Text: $"Unknown {i}")).ToArray();
+        var known = Enumerable.Range(0, 15).Select(i => (Problem: $"{AScript} at Example.Load\n{i}", Kind: AScript, Text: $"Script {i}")).ToArray();
+
+        var logged = await LoggedOfAsync([.. unknown, .. known],
+            [.. unknown.Select((error, i) => (error.Problem, 1, 1 + i)), .. unknown.Take(9).Select(error => (error.Problem, 24 * 20, 999)), .. known.Select((error, i) => (error.Problem, 2, 1 + i)), (nameof(IssueCause.BrokenScript), 3, 7), ("", 4, 5)]);
+
+        Assert.Equal(200, logged.Errors.Count(error => error.Kind != AScript));
+        Assert.DoesNotContain(logged.Errors, error => error.Text is "Unknown 0" or "Unknown 49");
+        Assert.Equal(Enumerable.Range(5, 10).Reverse().Select(i => $"Script {i}"), logged.Errors.Where(error => error.Kind == AScript).Select(error => error.Text));
+        Assert.Equal([(null, 9 * 999 + 50 * 51 / 2 + 5), ((IssueCause?)IssueCause.BrokenScript, 1 + 2 + 3 + 4 + 5 + 7)], logged.LeftOut.Select(left => (left.Cause, left.Hours.Sum(hour => hour.Count))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-002")]
+    public void BothQuestionsAboutErrorsAskForTheSameOnesAndForNoMoreThanAreKept()
+    {
+        var (errors, hours) = (Question.Errors.Query, Question.ErrorHours.Query);
+        var same = errors[..errors.IndexOf("logged | where problemId in (most)", StringComparison.Ordinal)];
+
+        Assert.StartsWith(same, hours);
+        Assert.Contains($"iff(cause=='',{Question.MostNobodyKnows},{Question.MostOfACause})", same);
+        Assert.All(Enum.GetValues<IssueCause>().Where(cause => cause <= IssueCause.DiscordRefusal), cause => Assert.Contains($"'{cause}'", same));
+    }
+
+    [Theory]
+    [Trait("Verifies", "HEALTH-003")]
+    [Trait("Verifies", "HEALTH-010")]
+    [InlineData(nameof(Question.SlowestPages), "take 40")]
+    [InlineData(nameof(Question.Api), "name !contains ' /'")]
+    [InlineData(nameof(Question.Api), "top 500 by rows_")]
+    [InlineData(nameof(Question.Tools), "top 500 by rows_")]
+    [InlineData(nameof(Question.RefusedHours), "top 100000 by kept")]
+    [InlineData(nameof(Question.RefusedFrom), "top 5000 by kept")]
+    [InlineData(nameof(Question.RefusedCallers), "k !contains ' /'")]
+    [InlineData(nameof(Question.RefusedCallers), "top 5000 by kept")]
+    public void AQuestionWhoseAnswerCouldGrowSaysHowManyRowsItTakes(string question, string limit) => Assert.Contains(limit, Of(question).Query);
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-004")]
+    public void ATimeoutIsAnErrorOfTheDatabasesThatBeginsWithItsWords()
+    {
+        Assert.Contains("client_Type!='Browser'", Question.Timeouts.Query);
+        Assert.Contains("type in ('System.ComponentModel.Win32Exception','Microsoft.Data.SqlClient.SqlException')", Question.Timeouts.Query);
+        Assert.Contains("outerMessage startswith 'Execution Timeout Expired'", Question.Timeouts.Query);
+    }
+
     [Theory]
     [Trait("Verifies", "HEALTH-002")]
     [InlineData(null)]

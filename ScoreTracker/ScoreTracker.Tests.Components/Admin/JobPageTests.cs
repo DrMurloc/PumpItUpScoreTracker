@@ -46,6 +46,20 @@ public sealed class JobPageTests : AdminTestBase
 
     [Fact]
     [Trait("Verifies", "ADMIN-018")]
+    public void OfManyReasonsTheLatestTwentyAreDrawnAndOfFiveHundredCrashesNoNumberIsSaidToBeAll()
+    {
+        Crashes = [.. Enumerable.Range(0, GetCrashesQuery.Most).Select(ago => Crash(Now.AddHours(-ago), $"Reason {Math.Min(ago, 24)}"))];
+        GivenRun(Crashes[0]);
+
+        var page = Open("TierLists", Pass);
+
+        Assert.Equal(20, page.FindAll(".ad-why").Count);
+        Assert.StartsWith("Reason 0 At least 1 time:", Words(page.Find(".ad-why .words")));
+        Assert.Equal("And 5 more.", Words(page.Find(".ad-why ~ .ad-quiet")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-018")]
     public void ACrashSaysWhatItMeansForPlayersAndWhatToDo()
     {
         GivenRun(Crash(Now.AddHours(-5), ATimeout));
