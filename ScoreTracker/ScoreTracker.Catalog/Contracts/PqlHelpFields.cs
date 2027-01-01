@@ -3,6 +3,7 @@ namespace ScoreTracker.Catalog.Contracts;
 public enum PqlFieldGroup
 {
     Chart,
+    Mixes,
     Song,
     HowHard,
     You

@@ -1,3 +1,4 @@
+using System.Globalization;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -79,6 +80,10 @@ internal static class PqlOffering
                 : field == PqlFields.CountsIn ? PqlSays.DoesNotCount
                 : field.AboutThePlayer ? PqlSays.YouHaveNoneYet : PqlSays.NotKnownYet);
         if (field == PqlFields.Skill) return PqlHelpLine.Of(PqlSays.TheBadge, value.First.Name!);
+        if (field == PqlFields.DebutMix)
+            return context.Mix.Years.TryGetValue(value.First.Name!, out var year)
+                ? PqlHelpLine.Of(PqlSays.TheYear, year.ToString(CultureInfo.InvariantCulture))
+                : null;
         if (field.Kind != PqlKind.Scale) return null;
         var all = context.Mix.Listed(field);
         if (value.First.Name == all[^1]) return PqlHelpLine.Of(PqlSays.EndOfTheScale, field.Name);
@@ -140,13 +145,19 @@ internal static class PqlOffering
 
     public static IReadOnlyList<PqlHelpGroup> BySide(PqlMix mix, IReadOnlyList<PqlHelpOffer> levels)
     {
-        return new (ChartTypeCategory? Side, PqlSays Title)[]
+        return levels.GroupBy(level => level.Side switch
             {
-                (ChartTypeCategory.Single, PqlSays.Singles), (ChartTypeCategory.Double, PqlSays.Doubles),
-                (ChartTypeCategory.CoOp, PqlSays.CoOps), (null, PqlSays.EitherSide)
-            }.Select(side => new PqlHelpGroup(PqlHelpLine.Of(side.Title),
-                levels.Where(level => level.Side == side.Side).ToArray()))
+                ChartTypeCategory.Single => PqlSays.Singles,
+                ChartTypeCategory.Double => PqlSays.Doubles,
+                ChartTypeCategory.CoOp => PqlSays.CoOps,
+                _ => level.IsWholeSide ? PqlSays.BeforeExceed : PqlSays.EitherSide
+            }).Select(side => new PqlHelpGroup(PqlHelpLine.Of(side.Key), side.ToArray()))
             .Where(group => group.Offers.Count > 0).ToArray();
+    }
+
+    public static IReadOnlyList<PqlLevel> OldNames(PqlContext context)
+    {
+        return context.OldNames.Select(name => new PqlLevel(PqlSides.Of(name), null)).ToArray();
     }
 
     public static IReadOnlyList<PqlLevel> WholeSides(PqlMix mix)
@@ -191,8 +202,9 @@ internal static class PqlOffering
                 {
                     PqlSide.Single => PqlSays.AnySingle,
                     PqlSide.Double => PqlSays.AnyDouble,
-                    _ => PqlSays.AnyCoOp
-                })
+                    PqlSide.CoOp => PqlSays.AnyCoOp,
+                    _ => PqlSays.AnyOfAnOldName
+                }, level.Side.OldName() is { } name ? [name.GetName()] : [])
         };
     }
 
@@ -237,7 +249,7 @@ internal static class PqlOffering
     {
         var column = context.Column(field);
         var charts = Enumerable.Range(0, column.Size).Where(column.Known.Holds).ToArray();
-        if (charts.Length == 0) return TheField(field);
+        if (charts.Length == 0) return context.OffersEveryMix ? PqlHelpLine.Of(PqlSays.NotKnownHere) : TheField(field);
         var (low, high) = ((decimal)charts.Min(column.Low), (decimal)charts.Max(column.High));
         return field.Kind == PqlKind.Length
             ? PqlHelpLine.Of(PqlSays.ReachesFromTo, PqlText.Clock(low), PqlText.Clock(high))

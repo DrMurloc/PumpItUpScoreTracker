@@ -123,6 +123,11 @@ internal sealed partial class PqlReader
         return index >= 0 && index < _pieces.Count ? _pieces[index] : null;
     }
 
+    private PqlLevelText? ALevelAt(int place)
+    {
+        return _source.LevelAt(place);
+    }
+
     private int LastEnd => _at > 0 ? _pieces[Math.Min(_at, _pieces.Count) - 1].To : 0;
 
     private static bool Ends(PqlPiece? piece)

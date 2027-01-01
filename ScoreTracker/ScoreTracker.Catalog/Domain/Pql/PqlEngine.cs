@@ -66,6 +66,9 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
         return PqlChartSet.Any(mix.Charts.Count, condition.Values.SelectMany(value =>
         {
             var asked = value.First.Level!.Value;
+            if (asked.Side.OldName() is { } name)
+                return mix.OldLevels.Where(level => level.Name == name && Fits(level.Number, condition.Op, value))
+                    .Select(mix.In);
             var folders = mix.Folders.Where(folder => asked.Side.IsOn(folder.Side) && Fits(folder.Number, condition.Op, value))
                 .Select(mix.In);
             if (asked.Side.OneType() is not { } type) return folders;

@@ -29,4 +29,6 @@ public sealed record GetPqlHelpQuery(MixEnum Mix, Guid? UserId, string Text, int
     public IReadOnlyList<PqlReadersWord> Fields { get; init; } = [];
 
     public bool CameByLink { get; init; }
+
+    public bool OffersEveryMix { get; init; }
 }

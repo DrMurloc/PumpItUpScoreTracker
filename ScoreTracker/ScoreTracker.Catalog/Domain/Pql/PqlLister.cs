@@ -49,7 +49,8 @@ internal sealed partial class PqlLister
 
     private PqlListed List()
     {
-        if (_caret.Field is { AboutThePlayer: true } && !_context.IsSignedIn) return Listed(PqlShape.Rows, []);
+        if (_caret.Field is { } field && ((field.AboutThePlayer && !_context.IsSignedIn) || !_context.Words.Offers(field)))
+            return Listed(PqlShape.Rows, []);
         return _caret.At switch
         {
             PqlCaretAt.AField => WhereAConditionStarts(),
@@ -317,6 +318,7 @@ internal sealed partial class PqlLister
         var read = _context.Read(leavesOut ? $"no {words}" : words);
         if (read is { IsFine: true, Tree: PqlCondition { Field.Kind: PqlKind.Level, Trace.FieldPlace: null } condition })
         {
+            if (!_context.OffersEveryMix && PqlLevels.NamesAnOldLevel(condition)) return null;
             var filters = new List<string> { PqlWriter.Write(condition) };
             if (condition is { Op: PqlOp.Is, Values: [{ IsASpan: false, First.Level: { Number: < 3 } level }] })
                 filters.AddRange(PqlOffering.EachLevel(_context.Mix)

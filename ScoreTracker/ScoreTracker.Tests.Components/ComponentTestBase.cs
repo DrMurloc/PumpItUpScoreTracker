@@ -23,7 +23,8 @@ public abstract class ComponentTestBase : TestContext
 
     private static readonly IReadOnlyDictionary<string, string> OneWordForTwo = new Dictionary<string, string>
     {
-        ["Delivered, over a column of numbers"] = "Delivered", ["None yet, beside “Key”"] = "None yet", ["None yet, beside “Invite links”"] = "None yet", ["only on {0} (small)"] = "only on {0}"
+        ["Delivered, over a column of numbers"] = "Delivered", ["None yet, beside “Key”"] = "None yet", ["None yet, beside “Invite links”"] = "None yet", ["only on {0} (small)"] = "only on {0}",
+        ["Song artist (capital)"] = "Song artist"
     };
 
     protected Mock<ICurrentUserAccessor> CurrentUser { get; } = new();
@@ -76,5 +77,9 @@ public abstract class ComponentTestBase : TestContext
         Services.AddScoped<Toasts>();
     }
 
-    private static string InEnglish(string key) => OwnWords.FirstOrDefault(name => key.StartsWith(name, StringComparison.Ordinal)) is { } name ? key[name.Length..] : OneWordForTwo.GetValueOrDefault(key, key);
+    private static string InEnglish(string key)
+    {
+        var words = OwnWords.FirstOrDefault(name => key.StartsWith(name, StringComparison.Ordinal)) is { } name ? key[name.Length..] : key;
+        return OneWordForTwo.GetValueOrDefault(words, words);
+    }
 }

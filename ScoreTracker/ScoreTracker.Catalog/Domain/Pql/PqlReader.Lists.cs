@@ -337,8 +337,8 @@ internal sealed partial class PqlReader
     private bool IsOnItsWayToAField(PqlField field, PqlPiece joiner, PqlPiece next)
     {
         return joiner.JoinsWithAnd == true && field.Kind == PqlKind.Level &&
-               PqlLevelText.SideAt(_source.View, next.From) != null &&
-               PqlLevelText.At(_source.View, next.From) == null;
+               PqlLevelText.SideAt(_source.View, next.From, withOldNames: false) != null &&
+               ALevelAt(next.From) == null;
     }
 
     private void ReadWhatGoesOn(List<PqlNode> items, List<PqlJoin> joins)
@@ -408,7 +408,7 @@ internal sealed partial class PqlReader
 
     private bool ALevelStartsAt(PqlPiece piece)
     {
-        return PqlLevelText.At(_source.View, piece.From) is { Level.Side: not PqlSide.Either };
+        return ALevelAt(piece.From) is { Level.Side: not PqlSide.Either };
     }
 
     private PqlValue? ReadOneMore(PqlCondition condition, bool? joinsWithAnd)

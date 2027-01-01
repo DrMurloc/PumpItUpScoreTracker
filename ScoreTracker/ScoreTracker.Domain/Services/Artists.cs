@@ -2,9 +2,9 @@ using System.Text.RegularExpressions;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
-namespace ScoreTracker.Recaps.Domain.Year2026;
+namespace ScoreTracker.Domain.Services;
 
-internal sealed partial class Artists
+public sealed partial class Artists
 {
     private const int LongestMatchInMilliseconds = 10_000;
 
@@ -39,6 +39,11 @@ internal sealed partial class Artists
         return OfSongs.Credited(song.Artist == NoCredit && CreditsTheCatalogLacks.TryGetValue(song.Name, out var artist)
             ? artist
             : song.Artist);
+    }
+
+    public static IReadOnlyList<Name> WhoStepped(Chart chart)
+    {
+        return chart.StepArtist is { } credit && credit != NoCredit ? OfSteps.Credited(credit) : [];
     }
 
     public IReadOnlyList<Name> Credited(Name credit)

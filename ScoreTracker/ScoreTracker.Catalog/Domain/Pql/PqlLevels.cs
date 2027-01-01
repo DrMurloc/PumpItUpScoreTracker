@@ -52,8 +52,13 @@ internal static class PqlLevels
     public static bool IsAboutLevels(PqlNode part, PqlMix mix, PqlEngine engine)
     {
         return PqlTree.ConditionsOf(part).All(condition =>
-            condition.Field == PqlFields.Level ||
+            (condition.Field == PqlFields.Level && !NamesAnOldLevel(condition)) ||
             (condition.Field == PqlFields.Type && KeepsWholeFolders(engine.Find(condition), mix)));
+    }
+
+    public static bool NamesAnOldLevel(PqlCondition condition)
+    {
+        return condition.Values.Any(value => value.First.Level?.Side.OldName() != null);
     }
 
     private static bool KeepsWholeFolders(PqlChartSet charts, PqlMix mix)

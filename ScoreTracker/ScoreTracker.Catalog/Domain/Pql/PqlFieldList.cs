@@ -46,11 +46,15 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
 
     private PqlHelpField Describe(PqlField field, string? why)
     {
-        var help = PqlFieldHelp.Of(field);
-        return new PqlHelpField(field.Name, help.Group, PqlOffering.SampleOf(context, field), context.LackingOf(field))
+        return new PqlHelpField(field.Name, GroupOf(field), PqlOffering.SampleOf(context, field), context.LackingOf(field))
         {
             Why = why, Inside = field.Name == question.Opened ? LookInside(field) : null
         };
+    }
+
+    private PqlFieldGroup GroupOf(PqlField field)
+    {
+        return field == PqlFields.Debut && !context.OffersEveryMix ? PqlFieldGroup.Chart : PqlFieldHelp.Of(field).Group;
     }
 
     private string? WhatIsEnough(PqlField field)
@@ -112,11 +116,11 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
         var song = charts[first].Chart.Song.Name;
         if (field.Kind == PqlKind.Level)
             return new PqlHelpExample(song, Enumerable.Range(0, charts.Count)
-                .Where(chart => charts[chart].Chart.Song.Name == song).Select(chart => context.Mix.Levels[chart])
-                .Distinct().Order().Select(LevelOf).ToArray(), null);
+                .Where(chart => charts[chart].Chart.Song.Name == song).OrderBy(chart => context.Mix.Levels[chart])
+                .Select(LevelOf).Distinct().ToArray(), null);
 
         var values = field.SpanOf != null ? NumbersOf(field, first) : NamesOf(field, first);
-        return new PqlHelpExample(song, [LevelOf(context.Mix.Levels[first])],
+        return new PqlHelpExample(song, [LevelOf(first)],
             new PqlAsks(field.Name, PqlOps.Written[PqlOp.In],
                 values.Select(value => PqlInWords.Of(field, value)).ToArray()));
 
@@ -127,9 +131,12 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
         }
     }
 
-    private static string LevelOf((ChartTypeCategory Side, int Number) folder)
+    private string LevelOf(int chart)
     {
-        return new PqlLevel(PqlSides.Of(folder.Side), folder.Number).ToString();
+        var (folder, known) = (context.Mix.Levels[chart], context.Mix.Charts[chart].Chart);
+        return context.OffersEveryMix && known.Slot != null
+            ? known.DifficultyDisplay
+            : new PqlLevel(PqlSides.Of(folder.Side), folder.Number).ToString();
     }
 
     private IReadOnlyList<PqlValue> NumbersOf(PqlField field, int chart)
@@ -141,10 +148,12 @@ internal sealed class PqlFieldList(PqlContext context, string text, GetPqlHelpQu
 
     private IReadOnlyList<PqlValue> NamesOf(PqlField field, int chart)
     {
+        var row = new PqlRow(context.Mix.Charts[chart], PqlPlayer.Nobody);
+        if (!context.OffersEveryMix && field.CreditOf?.Invoke(row) is { } credit) return [context.ValueOf(field, credit)];
         var names = field.AboutThePlayer
             ? (field.Values?.All ?? [PqlFields.Yes, PqlFields.No])
             .Where(name => context.Column(field).ChartsCalled(PqlText.Same(name)).Contains(chart))
-            : field.NamesOf!(new PqlRow(context.Mix.Charts[chart], PqlPlayer.Nobody))!;
+            : field.NamesOf!(row)!;
         return names.Select(name => context.ValueOf(field, name)).ToArray();
     }
 }

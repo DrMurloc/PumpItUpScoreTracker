@@ -224,6 +224,7 @@ internal sealed class PqlPress
             : [(_spot.Part, At(Condition.Place))];
         var offers = _spot.Part switch
         {
+            _ when !_context.Words.Offers(Field) => Offers(PqlShape.Rows, PqlOffering.TheField(Field)),
             PqlPart.Field => Fields(),
             PqlPart.Sign => Signs(),
             _ => Values()
@@ -290,7 +291,7 @@ internal sealed class PqlPress
         if (value.First.Level is { } level)
         {
             if (level.IsWholeSide)
-                return other == PqlFields.Type ? new PqlValue(PqlAtom.Of(PqlFields.TypeOf(level.Side))) : null;
+                return other == PqlFields.Type && level.Side.OldName() == null ? new PqlValue(PqlAtom.Of(PqlFields.TypeOf(level.Side))) : null;
             return other.Kind == PqlKind.Number && level.Side == PqlSide.Either
                 ? new PqlValue(PqlAtom.Of(level.Number!.Value))
                 : null;
@@ -506,6 +507,14 @@ internal sealed class PqlPress
                 offer => look with { Count = offer.Count, LeadsNowhere = offer.LeadsNowhere });
         }
 
+        if (Condition.Op.AsksForTheWhole())
+            foreach (var name in PqlOffering.OldNames(_context))
+            {
+                var look = PqlOffering.ALevel(name);
+                AddValue(new PqlValue(PqlAtom.Of(name)),
+                    offer => look with { Count = offer.Count, LeadsNowhere = offer.LeadsNowhere });
+            }
+
         return Offers(PqlShape.Levels, head, PqlOffering.BySide(_context.Mix, _rows));
     }
 
@@ -534,7 +543,7 @@ internal sealed class PqlPress
         return Offers(PqlShape.Rows, head) with
         {
             Hint = Field == PqlFields.Song ? PqlHelpLine.Of(PqlSays.TypeAPieceOfTheSong)
-                : Field == PqlFields.Artist ? PqlHelpLine.Of(PqlSays.TypeAPieceOfTheArtist) : null
+                : Field == PqlFields.Artist || Field == PqlFields.StepArtist ? PqlHelpLine.Of(PqlSays.TypeAPieceOfTheArtist) : null
         };
     }
 

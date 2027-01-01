@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Components;
@@ -5,7 +6,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Components.Pql;
 
-public sealed class PqlConditionWords(IStringLocalizer<App> L)
+public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool everyMix = false)
 {
     private const string AnyLetters = "%";
     private const string Yes = "true";
@@ -14,7 +15,7 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
     public FilterWord Say(PqlMeaning meaning)
     {
         return meaning is PqlAsks asks
-            ? new FilterWord(PqlFieldWords.Of(asks.Field, L).Name, ValueOf(asks))
+            ? new FilterWord(PqlFieldWords.Of(asks.Field, L, everyMix).Name, ValueOf(asks))
             : new FilterWord("", InOneLine(meaning));
     }
 
@@ -22,7 +23,7 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
     {
         return meaning switch
         {
-            PqlAsks asks => $"{PqlFieldWords.Of(asks.Field, L).Name}: {ValueOf(asks)}",
+            PqlAsks asks => $"{PqlFieldWords.Of(asks.Field, L, everyMix).Name}: {ValueOf(asks)}",
             PqlTurnedRound turned => L["not {0}", $"({InOneLine(turned.Of)})"],
             PqlJoined joined => InOneLine(joined),
             _ => ""
@@ -39,8 +40,10 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
         if (meaning is not PqlAsks asks) return InOneLine(meaning);
         var isLeftOut = asks.Sign is "<>" or "notin" or "notcontains";
         var isPlain = asks.Sign is "=" or "in" or "contains" || isLeftOut;
-        var words = PqlFieldWords.Of(asks.Field, L);
+        var words = PqlFieldWords.Of(asks.Field, L, everyMix);
         if (asks.Field == "level") return ValueOf(asks);
+        if (asks.Field == "debutMix" && asks.Sign is not ("like" or "notlike" or "contains" or "notcontains"))
+            return WhereItCameOut(asks);
         if (isPlain && asks.Values.All(value => value is { First: not null, Last: null }) &&
             InShort(asks, asks.Values.Select(value => value.First!.Text).ToArray(), isLeftOut) is { } name) return name;
         return $"{words.Name} {ValueOf(asks)}";
@@ -97,8 +100,25 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
             "savedIn" when !isLeftOut => AnyOf(values.Select(ListOf).ToArray()),
             "song" when isLeftOut => L["not {0}", InQuotes(values)],
             "song" => InQuotes(values),
+            "stepArtist" => isLeftOut
+                ? L["Not stepped by {0}", AnyOf(values)]
+                : L["Charts: Steps by {0}", AnyOf(values)],
             "artist" => isLeftOut ? L["Not by {0}", InQuotes(values)] : L["PQL: By {0}", InQuotes(values)],
             _ => null
+        };
+    }
+
+    private string WhereItCameOut(PqlAsks asks)
+    {
+        var mixes = AnyOf(asks.Values.Select(one => ValueOf(one, asks.Field)).ToArray());
+        return asks.Sign switch
+        {
+            "<>" or "notin" => L["Didn’t start on {0}", mixes],
+            "<" => L["From before {0}", mixes],
+            ">" => L["From after {0}", mixes],
+            ">=" => L["From {0} or newer", mixes],
+            "<=" => L["From {0} or before", mixes],
+            _ => L["Charts: Since {0}", mixes]
         };
     }
 
@@ -135,7 +155,7 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
 
     private string ValueOf(PqlAsks asks)
     {
-        var words = PqlFieldWords.Of(asks.Field, L);
+        var words = PqlFieldWords.Of(asks.Field, L, everyMix);
         if (asks.Sign is "like" or "notlike" && asks.Values[0].First?.Text == AnyLetters)
             return asks.Sign == "like" ? L["known"] : L["not known"];
         if (words.IsYesOrNo && asks.Values[0].First is { } answer)
@@ -182,7 +202,13 @@ public sealed class PqlConditionWords(IStringLocalizer<App> L)
             "D" => L["any Double"],
             CoOp => L["any Co-op"],
             _ when end.Text.StartsWith(CoOp, StringComparison.Ordinal) => L["Co-op ×{0}", end.Text[CoOp.Length..]],
-            _ => end.Text
+            _ => OldLevel().Match(end.Text) is { Success: true } old &&
+                 LegacySlotHelperMethods.TryParseLegacySlot(old.Groups[1].Value, out var name)
+                ? old.Groups[2].Length == 0 ? L["Any {0}", name.GetName()] : $"{name.GetName()} {old.Groups[2].Value}"
+                : end.Text
         };
     }
+
+    [GeneratedRegex("^([a-z]+)([0-9]*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OldLevel();
 }

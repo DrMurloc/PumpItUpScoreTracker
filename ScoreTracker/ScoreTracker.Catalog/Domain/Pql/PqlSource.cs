@@ -40,6 +40,13 @@ internal sealed partial class PqlSource
 
     public IReadOnlyList<PqlPiece> Pieces { get; }
 
+    public PqlLevelText? LevelAt(int place)
+    {
+        return PqlLevelText.At(View, place, _words.HasTheOldScale) is { } level && _words.SomeMixHas(level.Level.Side)
+            ? level
+            : null;
+    }
+
     public string Written(int from, int to)
     {
         return PqlText.Slice(Text, from, to);

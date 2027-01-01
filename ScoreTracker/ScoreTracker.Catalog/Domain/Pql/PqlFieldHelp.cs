@@ -21,11 +21,19 @@ internal sealed record PqlFieldHelp(PqlFieldGroup Group, string Sample)
             Step = 100, OtherWords = ["notes", "steps", "arrows"]
         },
         [PqlFields.Nps] = new(PqlFieldGroup.Chart, "12.5") { OtherWords = ["density", "dense", "stamina"] },
+        [PqlFields.StepArtist] = new(PqlFieldGroup.Chart, "'NIMGO'")
+        {
+            OtherWords = ["steps", "stepmaker", "charter", "maker", "author"]
+        },
         [PqlFields.Version] = new(PqlFieldGroup.Chart, "'1.02.0'")
         {
             First = 8, FirstSignedOut = 6, OtherWords = ["patch", "update", "release", "new"]
         },
-        [PqlFields.Debut] = new(PqlFieldGroup.Chart, PqlFields.Yes) { OtherWords = ["new", "debuts"] },
+        [PqlFields.DebutMix] = new(PqlFieldGroup.Mixes, "'Fiesta'")
+        {
+            OtherWords = ["first", "since", "origin", "era", "came"]
+        },
+        [PqlFields.Debut] = new(PqlFieldGroup.Mixes, PqlFields.Yes) { OtherWords = ["new", "debuts"] },
         [PqlFields.Song] = new(PqlFieldGroup.Song, "'Good Night'")
         {
             First = 7, FirstSignedOut = 5, OtherWords = ["name", "title", "track", "music"]

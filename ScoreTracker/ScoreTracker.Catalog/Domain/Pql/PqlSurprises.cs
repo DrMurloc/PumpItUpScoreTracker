@@ -171,8 +171,10 @@ internal sealed class PqlSurprises
     {
         if (condition.Op.LeavesOut()) return null;
         if (condition.Field.Kind == PqlKind.Level)
-            return condition.Values.Where(value => value.First.Level?.Side.OneType() is { } type &&
-                                                   _context.Mix.Of(type) == null)
+            return condition.Values.Where(value => value.First.Level?.Side is { } side &&
+                                                   ((side.OneType() is { } type && _context.Mix.Of(type) == null) ||
+                                                    (side.OldName() is { } name &&
+                                                     _context.Mix.OldLevels.All(level => level.Name != name))))
                 .Select(value => PqlWriter.Write(PqlFields.Level, value.First)).FirstOrDefault();
         if (condition.Field.Kind != PqlKind.Choice || condition.Op.AsksForAPiece()) return null;
         return condition.Values.Where(value => value.First.Name is { } name && !value.IsNone &&

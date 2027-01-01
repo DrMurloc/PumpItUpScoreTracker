@@ -478,7 +478,7 @@ internal sealed partial class PqlReader
 
     private PqlField? ScaleOf(string words)
     {
-        return PqlFields.All.FirstOrDefault(field => field.Kind == PqlKind.Scale &&
+        return PqlFields.All.Where(_words.Offers).FirstOrDefault(field => field.Kind == PqlKind.Scale &&
                                                      (_isSignedIn || !field.AboutThePlayer) &&
                                                      _words.ValuesOf(field)!.Find(words) != null);
     }

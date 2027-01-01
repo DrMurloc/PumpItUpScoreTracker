@@ -109,7 +109,7 @@ public sealed class FindChartsHandlerTests
     public async Task EveryFactOfAChartAndItsSongIsTheOneOfItsMix(MixEnum mix)
     {
         var known = AChart("Odin", 23, mix, chart => chart.WithNoteCount(1234).WithBpm(100, 200).Lasting(127)
-            .WithArtist("Someone").WithSongType(SongType.ShortCut).WithChannel(Channel.WorldMusic)
+            .WithArtist("Someone").WithStepArtist("Nimgo").WithSongType(SongType.ShortCut).WithChannel(Channel.WorldMusic)
             .WithAddedIn("1.01.0"));
         var unknown = AChart("Nobody Knows", 23, mix, chart => chart.WithArtist("Unknown").Lasting(0)
             .WithOriginalMix(MixEnum.Prime));
@@ -134,13 +134,13 @@ public sealed class FindChartsHandlerTests
                  {
                      "level = S23", "type = 'Single'", "skill = 'Brackets'", "skill = 'Brand New Thing'",
                      "noteCount = 1234", "nps = 12.5", "version = '1.01.0'", "version > '1.00.0'", "debut = true",
-                     "song = 'Odin'", "artist = 'Someone'", "songType = 'Short Cut'", "channel = 'World Music'",
+                     $"debutMix = '{mix}'", "stepArtist = 'Nimgo'", "song = 'Odin'", "artist = 'Someone'", "songType = 'Short Cut'", "channel = 'World Music'",
                      "bpm = 150", "slowestBpm = 100", "fastestBpm = 200", "bpmChanges = true", "duration = 2:07"
                  })
             Assert.Contains(known, (await Ask(filter, mix: mix)).Charts!);
         foreach (var field in new[]
                  {
-                     "skill", "nps", "noteCount", "version", "artist", "channel", "bpm", "slowestBpm", "fastestBpm",
+                     "skill", "nps", "noteCount", "version", "artist", "stepArtist", "channel", "bpm", "slowestBpm", "fastestBpm",
                      "duration"
                  })
             Assert.Equal([unknown], (await Ask($"{field} = none", mix: mix)).Charts);
@@ -207,6 +207,23 @@ public sealed class FindChartsHandlerTests
 
         foreach (var field in new[] { "passDifficulty", "scoreDifficulty", "scoringLevel" })
             Assert.Equal([chart], (await Ask($"{field} = none", mix: MixEnum.XX)).Charts);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-002")]
+    [Trait("Verifies", "PQL-013")]
+    public async Task OnAMixWithLegacyScoringTheVotesAreTheScoringLevel()
+    {
+        var voted = AChart("Slam", 21, MixEnum.XX, chart => chart.WithType(ChartType.Double));
+        var unrated = AChart("Odin", 21, MixEnum.XX);
+        Seed(MixEnum.XX, voted, unrated);
+        _ratings.Setup(r => r.GetAllChartRatedDifficulties(MixEnum.XX, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new ChartDifficultyRatingRecord(voted.Id, 21.7, 9, 0.5)]);
+
+        Assert.Equal([voted], (await Ask("scoringLevel > 21.5", mix: MixEnum.XX)).Charts);
+        Assert.Equal([unrated], (await Ask("scoringLevel = none", mix: MixEnum.XX)).Charts);
+        foreach (var field in new[] { "passDifficulty", "scoreDifficulty" })
+            Assert.Equal([voted, unrated], (await Ask($"{field} = none", mix: MixEnum.XX)).Charts);
     }
 
     [Theory]

@@ -54,7 +54,7 @@ internal sealed partial class PqlReader
         return PqlFields.ByName.ContainsKey(word) ||
                word.ToLowerInvariant() is "and" or "or" or "not" or PqlFields.Yes or PqlFields.No or "none" ||
                PqlOps.Written.Values.Contains(word.ToLowerInvariant()) || AWrittenLevel().IsMatch(word) ||
-               PqlFields.All.Any(field => words.ValuesOf(field)?.IsExact(word) == true);
+               PqlFields.All.Where(words.Offers).Any(field => words.ValuesOf(field)?.IsExact(word) == true);
     }
 
     private int End => _source.Text.Length;
@@ -125,7 +125,7 @@ internal sealed partial class PqlReader
 
         var sign = Enumerable.Range(first + 1, Math.Max(0, stop - first - 1))
             .FirstOrDefault(index => _pieces[index] is { Kind: PqlPieceKind.Sign, Written: not (":" or "!") });
-        return sign > 0 && (isAField || PqlLevelText.At(_source.View, piece.From) == null)
+        return sign > 0 && (isAField || ALevelAt(piece.From) == null)
             ? Here(PqlCaretAt.BehindAnUnknownName) with
             {
                 Start = start, Name = new PqlPlace(piece.From, _pieces[sign - 1].To)
@@ -301,7 +301,8 @@ internal sealed partial class PqlReader
     private bool LeavesTheList(PqlField field, PqlPiece joiner, PqlPiece next)
     {
         if (next.Kind != PqlPieceKind.Word || next.To != End || _words.NamesOf(field) != null ||
-            !PqlFields.All.Any(other => other.Name.StartsWith(next.Word, StringComparison.OrdinalIgnoreCase)))
+            !PqlFields.All.Where(_words.Offers)
+                .Any(other => other.Name.StartsWith(next.Word, StringComparison.OrdinalIgnoreCase)))
             return false;
         if (field.Kind == PqlKind.Level)
             return joiner.JoinsWithAnd == true || !PqlLevelText.IsASide(next.Word) ||
