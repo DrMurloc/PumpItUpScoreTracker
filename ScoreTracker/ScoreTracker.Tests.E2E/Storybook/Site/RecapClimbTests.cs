@@ -110,7 +110,10 @@ public sealed class RecapClimbTests(StorybookFixture storybook) : RecapTest(stor
         await Expect(Sheet).ToHaveCountAsync(0);
         await ExpectOpenAsync(5);
 
+        Line.Hold();
         await PressTheThingAsync(7);
+        await ExpectOpenAsync(7);
+        Line.LetGo();
         await Expect(SheetCalled(await NameOfAsync(7))).ToBeVisibleAsync();
         await Page.ReloadAsync();
         await Expect(Sheet).ToBeVisibleAsync();

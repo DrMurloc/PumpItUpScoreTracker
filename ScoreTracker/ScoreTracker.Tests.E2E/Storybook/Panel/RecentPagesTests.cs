@@ -161,7 +161,7 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         Assert.Equal(["S22"], await BallsAsync(RecentFolders, "[data-on]"));
         await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/TierLists/Single/22");
-        await Page.WaitForLoadStateAsync();
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
 
         await Page.GotoAsync("/Charts");
         await Menu.ClickAsync();
@@ -169,7 +169,7 @@ public sealed class RecentPagesTests(StorybookFixture storybook) : PanelTestBase
         await Page.Keyboard.PressAsync("ArrowUp");
         await Page.Keyboard.PressAsync("Enter");
         await ExpectAddressAsync("/TierLists/Single/22");
-        await Page.WaitForLoadStateAsync();
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
 
         await Page.GotoAsync("/Charts");
         await Menu.ClickAsync();

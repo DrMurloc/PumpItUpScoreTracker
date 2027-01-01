@@ -42,7 +42,7 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
         Assert.Equal("2 in its place", await WhereItIsAsync());
         await Expect(Said).ToHaveTextAsync($"{score:N0} is on the board, #2");
         pictures.SetResult();
-        await Page.WaitForLoadStateAsync(LoadState.Load);
+        await ThePageIsLoadedAsync();
         await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
         Assert.Equal("2 in its place", await WhereItIsAsync());
         Assert.True(await Page.EvaluateAsync<bool>("lit.at(-1).contains(document.activeElement)"));
@@ -55,6 +55,7 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
         await Expect(Form).ToHaveCountAsync(0);
         await BackAsync();
         await ExpectToHaveLeftAsync();
+        await ThePageIsLoadedAsync();
 
         await Page.GotoAsync($"/OpenWeek?knows&connects&chart=s22&recorded={without.Chart.Id}.912345");
         await ExpectOpenAsync("s22");

@@ -42,6 +42,8 @@ public sealed class StorybookFixture : IAsyncLifetime
         for (var tries = 1; tries < MostTries && await page.EvaluateAsync<bool>(LostAFile); tries++) await open();
     }
 
+    public static Task UntilItHasLoadedAsync(IPage page) => page.WaitForFunctionAsync("() => document.readyState === 'complete'");
+
     public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet, bool ownClipboard = false, bool wholeChrome = false, bool backButton = false)
     {
         options.BaseURL ??= Http.BaseAddress!.ToString();
