@@ -8,4 +8,6 @@ public sealed record GetSongListQuery(IReadOnlyCollection<MixEnum> Mixes, Guid? 
     : ListQuestion(Mixes, UserId), IQuery<SongListPage>
 {
     public SongListSort Sort { get; init; }
+
+    public Listed FoundAs { get; init; } = Listed.Songs;
 }

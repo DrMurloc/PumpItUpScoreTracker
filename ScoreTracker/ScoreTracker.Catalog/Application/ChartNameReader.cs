@@ -6,9 +6,14 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Catalog.Application;
 
-internal sealed record SearchedCharts(PqlChartSet? Charts, string? Meant);
+internal sealed record SearchedCharts(PqlChartSet? Charts, string? Meant)
+{
+    public PqlChartSet? People { get; init; }
 
-internal sealed class ChartNameReader(IChartRepository charts, CatalogMemory memory)
+    public IReadOnlyList<NameWord> Words { get; init; } = [];
+}
+
+internal sealed class ChartNameReader(IChartRepository charts, SongReader songs, CatalogMemory memory)
 {
     private const string Korean = "ko-KR";
 
@@ -18,20 +23,40 @@ internal sealed class ChartNameReader(IChartRepository charts, CatalogMemory mem
     public async Task<SearchedCharts> Find(string? text, PqlMixes mixes, Listed of, CancellationToken cancellationToken)
     {
         var typed = PlainSearch.Read(text, mixes.Words);
-        var named = typed.Words.Count == 0 ? null : (await GetIndex(of, cancellationToken)).Find(typed.Words);
-        var byName = named == null
-            ? null
-            : PqlChartSet.Of(mixes.Charts.Count, chart => named.Charts.Contains(mixes.Charts[chart].Chart.Id));
         var atLevel = typed.Level == null ? null : new PqlEngine(mixes, PqlPlayer.Nobody).Find(typed.Level);
-        return new SearchedCharts(atLevel == null ? byName : byName?.And(atLevel) ?? atLevel,
-            named?.Meant is { } meant ? $"{meant} {typed.LevelAsSaid}".TrimEnd() : null);
+        if (typed.Words.Count == 0) return new SearchedCharts(atLevel, null);
+
+        var (byName, meant) = of is Listed.Charts or Listed.Songs
+            ? await ByName(typed.Words, mixes, of, cancellationToken)
+            : await ByPerson(typed.Words, mixes, of, cancellationToken);
+        return byName with
+        {
+            Charts = atLevel == null ? byName.Charts : byName.Charts!.And(atLevel),
+            Meant = meant == null ? null : $"{meant} {typed.LevelAsSaid}".TrimEnd()
+        };
     }
 
-    public async Task<NameIndex> GetIndex(Listed of, CancellationToken cancellationToken)
+    public static StringComparer ByLetters(CultureInfo reader)
+    {
+        return reader.CompareInfo.GetStringComparer(ByLettersAlone);
+    }
+
+    private async Task<(SearchedCharts, string? Meant)> ByName(IReadOnlyList<NameWord> words, PqlMixes mixes, Listed of, CancellationToken cancellationToken)
     {
         var catalog = await charts.GetCatalog(cancellationToken);
-        return await memory.Get(catalog, $"ChartNames__{of}", async () =>
-            new NameIndex(catalog, (await charts.GetSongNames(Korean, cancellationToken)).AsReadOnly(), withTheStepArtists: of == Listed.Charts));
+        var index = await memory.Get(catalog, $"ChartNames__{of}", async () =>
+            NameIndex.OfCharts(catalog, (await charts.GetSongNames(Korean, cancellationToken)).AsReadOnly(), withTheStepArtists: of == Listed.Charts));
+        var named = index.Find(words);
+        return (new SearchedCharts(PqlChartSet.Of(mixes.Charts.Count, chart => named.Those.Contains(mixes.Charts[chart].Chart.Id)), null), named.Meant);
+    }
+
+    private async Task<(SearchedCharts, string? Meant)> ByPerson(IReadOnlyList<NameWord> words, PqlMixes mixes, Listed of, CancellationToken cancellationToken)
+    {
+        var (catalog, index) = await songs.Read(cancellationToken);
+        var named = (await memory.Get(catalog, $"ChartNames__{of}", () => Task.FromResult(NameIndex.OfPeople(index.Of(of).All)))).Find(words);
+        var people = mixes.PeopleIn(of);
+        var those = PqlChartSet.Of(people.Count, person => named.Those.Contains(people[person].Name));
+        return (new SearchedCharts(PqlChartSet.Any(mixes.Charts.Count, those.Each.Select(person => people[person].Charts)), null) { People = those, Words = named.Words }, named.Meant);
     }
 
     public async Task<IReadOnlyDictionary<string, int>> GetPlaces(CultureInfo reader, CancellationToken cancellationToken)
@@ -39,7 +64,7 @@ internal sealed class ChartNameReader(IChartRepository charts, CatalogMemory mem
         var catalog = await charts.GetCatalog(cancellationToken);
         return await memory.Get(catalog, $"ChartNames__Places__{reader.Name}", () =>
         {
-            var byLetters = reader.CompareInfo.GetStringComparer(ByLettersAlone);
+            var byLetters = ByLetters(reader);
             return Task.FromResult<IReadOnlyDictionary<string, int>>(catalog.Songs
                 .Select(song => song.Song.Name.ToString()).Distinct().GroupBy(name => name, byLetters)
                 .OrderBy(alike => alike.Key, byLetters).SelectMany((alike, place) => alike.Select(name => (name, place)))

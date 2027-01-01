@@ -53,6 +53,36 @@ public sealed partial class Artists
             .OfType<Name>().Distinct().ToArray();
     }
 
+    public IReadOnlyList<(string Words, Name? Person)> Pieces(Name credit)
+    {
+        var (text, taken) = (credit.ToString(), new List<(int From, int To, Name Person)>());
+        foreach (var (words, person) in (_aliases.Contains(credit) ? [credit] : Parts(credit)).SelectMany(NamesIn).OrderByDescending(each => each.Words.Length))
+            if (FreePlaceOf(words) is { } from) taken.Add((from, from + words.Length, person));
+
+        var (pieces, at) = (new List<(string, Name?)>(), 0);
+        foreach (var (from, to, person) in taken.OrderBy(each => each.From))
+        {
+            if (from > at) pieces.Add((text[at..from], null));
+            pieces.Add((text[from..to], person));
+            at = to;
+        }
+
+        if (at < text.Length) pieces.Add((text[at..], null));
+        return pieces;
+
+        int? FreePlaceOf(string words)
+        {
+            for (var from = text.IndexOf(words, StringComparison.Ordinal); from >= 0; from = text.IndexOf(words, from + 1, StringComparison.Ordinal))
+                if (taken.All(each => from >= each.To || from + words.Length <= each.From)) return from;
+            return null;
+        }
+    }
+
+    private IEnumerable<(string Words, Name Person)> NamesIn(Name part)
+    {
+        return Credited(part) is [var person] ? [(part, person)] : Credited(part).Select(each => (each.ToString(), each));
+    }
+
     private static IEnumerable<Name> Parts(Name credit)
     {
         return Between().Split(Aside().Replace(credit, string.Empty))

@@ -20,7 +20,9 @@ public sealed class RenderModeDeclarationTests
     /// <summary>Pages that render static SSR by design (the SSR ladder's PR-4 onward).</summary>
     private static readonly HashSet<string> StaticPages = new(StringComparer.Ordinal)
     {
+        "ASongArtistPage.razor",
         "ASongPage.razor",
+        "AStepArtistPage.razor",
         "ChartDetails.razor",
         "ChartsPage.razor",
         "Components.razor",
@@ -36,7 +38,9 @@ public sealed class RenderModeDeclarationTests
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",
         "Tools/MixChangesPage.razor",
+        "SongArtistsPage.razor",
         "SongsPage.razor",
+        "StepArtistsPage.razor",
         "TierLists/TierListsPage.razor",
         "Progress/PlayerSessionsPage.razor",
         "Randomizer/TournamentPage.razor",

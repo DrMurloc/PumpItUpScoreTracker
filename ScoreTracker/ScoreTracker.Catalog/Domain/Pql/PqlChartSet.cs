@@ -42,13 +42,24 @@ internal sealed class PqlChartSet
 
     public int Count => _words.Sum(BitOperations.PopCount);
 
-    public int CountTheirs(IReadOnlyList<int> entryOfEach)
+    public IEnumerable<int> Each
     {
-        var entries = new PqlChartSet(entryOfEach.Count);
+        get
+        {
+            for (var i = 0; i < _words.Length; i++)
+                for (var left = _words[i]; left != 0; left &= left - 1)
+                    yield return i * Bits + BitOperations.TrailingZeroCount(left);
+        }
+    }
+
+    public PqlChartSet EntriesIn(PqlEntries all)
+    {
+        var entries = new PqlChartSet(all.Count);
         for (var i = 0; i < _words.Length; i++)
             for (var left = _words[i]; left != 0; left &= left - 1)
-                entries.Add(entryOfEach[i * Bits + BitOperations.TrailingZeroCount(left)]);
-        return entries.Count;
+                foreach (var entry in all.OfEachChart[i * Bits + BitOperations.TrailingZeroCount(left)])
+                    entries.Add(entry);
+        return entries;
     }
 
     public bool Holds(int chart)
@@ -84,17 +95,17 @@ internal sealed class PqlChartSet
 
     public PqlChartSet And(PqlChartSet other)
     {
-        return Each(other, (one, two) => one & two);
+        return Joined(other, (one, two) => one & two);
     }
 
     public PqlChartSet Or(PqlChartSet other)
     {
-        return Each(other, (one, two) => one | two);
+        return Joined(other, (one, two) => one | two);
     }
 
     public PqlChartSet Without(PqlChartSet other)
     {
-        return Each(other, (one, two) => one & ~two);
+        return Joined(other, (one, two) => one & ~two);
     }
 
     private void Add(int chart)
@@ -102,10 +113,26 @@ internal sealed class PqlChartSet
         _words[chart / Bits] |= 1UL << (chart % Bits);
     }
 
-    private PqlChartSet Each(PqlChartSet other, Func<ulong, ulong, ulong> join)
+    private PqlChartSet Joined(PqlChartSet other, Func<ulong, ulong, ulong> join)
     {
         var joined = new PqlChartSet(_size);
         for (var i = 0; i < _words.Length; i++) joined._words[i] = join(_words[i], other._words[i]);
         return joined;
+    }
+}
+
+internal sealed record PqlEntries(int Count, IReadOnlyList<int[]> OfEachChart)
+{
+    public static PqlEntries Of(int charts, IEnumerable<IEnumerable<int>> chartsOfEach)
+    {
+        var (ofEachChart, count) = (new int[charts][], 0);
+        foreach (var theirs in chartsOfEach)
+        {
+            int[] alone = [count++];
+            foreach (var chart in theirs) ofEachChart[chart] = ofEachChart[chart] is { } others ? [..others, ..alone] : alone;
+        }
+
+        for (var chart = 0; chart < charts; chart++) ofEachChart[chart] ??= [];
+        return new PqlEntries(count, ofEachChart);
     }
 }

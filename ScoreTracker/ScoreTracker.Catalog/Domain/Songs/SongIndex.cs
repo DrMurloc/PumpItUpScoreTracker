@@ -22,7 +22,6 @@ internal sealed partial class SongIndex
     private readonly IReadOnlyDictionary<MixEnum, DateOnly?> _began;
     private readonly IReadOnlyDictionary<Guid, Entry> _songs;
     private readonly int[] _levelChanges;
-    private readonly ILookup<Name, Entry> _byArtist;
     private readonly ILookup<string, Entry> _byStem;
     private readonly ILookup<(MixEnum, VersionStamp?), Entry> _byUpdate;
 
@@ -36,15 +35,11 @@ internal sealed partial class SongIndex
                 .Select(chart => chart.AddedIn).MinBy(version => version?.SortOrder ?? int.MinValue)));
         var songs = catalog.Songs.Select(song => song.WithoutGhosts()).OfType<SongLineage>()
             .OrderBy(song => song.Song.Name).ThenBy(song => song.Id).ToArray();
-        var artists = songs.Select(song => Artists.WhoMade(song.Song)).ToArray();
-        var asWrittenMost = artists.SelectMany(each => each).GroupBy(artist => artist)
-            .ToDictionary(artist => artist.Key, artist => artist.GroupBy(name => name.ToString()).MaxBy(name => name.Count())!.First());
-        var entries = songs.Zip(artists, (song, theirs) => new Entry(song, song.GetMixes(),
-            theirs.Select(artist => asWrittenMost[artist]).ToArray(), LongestAway(song))).ToArray();
+        (SongArtists, StepArtists) = (People.WhoMadeTheSongs("/Artists", songs), People.WhoMadeTheSteps("/StepArtists", songs));
+        var entries = songs.Select(song => new Entry(song, song.GetMixes(),
+            Artists.WhoMade(song.Song).Select(artist => SongArtists.Called(artist)!).ToArray(), CreditOf(song.Song), LongestAway(song))).ToArray();
         _songs = entries.ToDictionary(song => song.Lineage.Id);
         _levelChanges = entries.SelectMany(song => song.Lineage.Charts).Select(ChangesOf).ToArray();
-        _byArtist = entries.SelectMany(song => song.Artists.Select(artist => (artist, song)))
-            .ToLookup(each => each.artist, each => each.song);
         _byStem = entries.ToLookup(song => StemOf(song.Lineage.Song));
         _byUpdate = entries.SelectMany(song => song.Lineage.Charts.Select(chart => chart.In(song.Mixes[0])).OfType<Chart>()
                 .Select(chart => (Update: (chart.Mix, chart.AddedIn), song)).Distinct())
@@ -53,19 +48,30 @@ internal sealed partial class SongIndex
 
     public KnownMixes Known { get; }
 
+    public People SongArtists { get; }
+
+    public People StepArtists { get; }
+
+    public People Of(Listed people)
+    {
+        return people == Listed.StepArtists ? StepArtists : SongArtists;
+    }
+
     public SongPage PageOf(SongLineage song, MixEnum mix, IReadOnlyList<SongLineage> twins)
     {
         var entry = _songs[song.Id];
         return new SongPage(WithItsChannel(song, entry.Mixes, mix), entry.Mixes, [])
         {
-            Artists = entry.Artists,
+            Artists = entry.Artists.Select(artist => artist.Name).ToArray(),
+            Credit = entry.Credit,
+            StepsCredit = song.Charts is [var only] ? StepsCreditOf(only.On[0]) : [],
             Rarity = RarityOf(entry, mix),
             OtherCuts = InShort(_byStem[StemOf(song.Song)].Where(other => other != entry && twins.All(twin => twin.Id != other.Lineage.Id))
                 .OrderBy(other => other.Lineage.Song.Type), mix),
             Twins = InShort(twins.Where(twin => twin.Id != song.Id).Select(twin => _songs[twin.Id]), mix),
             Story = entry.Mixes.Count > 1 ? SongStory.Of(song, Known.WithSongs) : [],
-            MoreByItsArtists = entry.Artists.Select(artist => new SongsByAnArtist(artist, InShort(_byArtist[artist]
-                .Where(other => other != entry).OrderByDescending(other => other.Mixes.Count), mix))).ToArray(),
+            MoreByItsArtists = entry.Artists.Select(artist => new SongsByAnArtist(artist.Name, InShort(artist.Songs.Select(theirs => _songs[theirs.Id])
+                .Where(other => other != entry).OrderByDescending(other => other.Mixes.Count), mix), artist.Page)).ToArray(),
             CameWith = WhatCameWith(entry, mix)
         };
     }
@@ -73,6 +79,11 @@ internal sealed partial class SongIndex
     public SongInShort InShort(SongLineage song, MixEnum mix)
     {
         return InShort(_songs[song.Id], mix);
+    }
+
+    public Song SongOf(Guid song)
+    {
+        return _songs[song].Lineage.Song;
     }
 
     public IReadOnlyList<ChartLineage> ChartsOf(Guid song)
@@ -85,6 +96,26 @@ internal sealed partial class SongIndex
         return _songs[song].Mixes;
     }
 
+    public IReadOnlyList<CreditPiece> CreditOf(Guid song)
+    {
+        return _songs[song].Credit;
+    }
+
+    public IReadOnlyList<Person> ArtistsOf(Guid song)
+    {
+        return _songs[song].Artists;
+    }
+
+    public IReadOnlyList<Person> SteppersOf(ChartLineage chart)
+    {
+        return StepArtists.Behind(chart.On[0].StepArtist);
+    }
+
+    public DateOnly? CameOutOn(ChartLineage chart)
+    {
+        return chart.On[0].AddedIn?.ReleaseDate ?? _began[chart.On[0].Mix];
+    }
+
     public DateOnly? CameOutOn(Guid song)
     {
         var (lineage, debut) = (_songs[song].Lineage, _songs[song].Mixes[0]);
@@ -93,12 +124,27 @@ internal sealed partial class SongIndex
 
     public SongOfAChart? SongInNumbers(Guid song)
     {
-        return _songs.TryGetValue(song, out var entry) ? new SongOfAChart(entry.Lineage.Song, entry.Lineage.Charts.Count) : null;
+        return _songs.TryGetValue(song, out var entry) ? new SongOfAChart(entry.Lineage.Song, entry.Lineage.Charts.Count)
+        {
+            Credit = entry.Credit,
+            Artists = entry.Artists.Select(artist => new PersonInShort(artist.Name, artist.Page, artist.Made)).ToArray()
+        } : null;
+    }
+
+    public IReadOnlyList<CreditPiece> StepsCreditOf(Chart chart)
+    {
+        return chart.StepArtist is { } credit && credit != Artists.NoCredit ? StepArtists.Linked(Artists.OfSteps.Pieces(credit)) : [];
+    }
+
+    private IReadOnlyList<CreditPiece> CreditOf(Song song)
+    {
+        if (song.Artist != Artists.NoCredit) return SongArtists.Linked(Artists.OfSongs.Pieces(song.Artist));
+        return Artists.WhoMade(song).SelectMany((artist, at) => at == 0 ? SongArtists.Linked([(artist, artist)]) : SongArtists.Linked([(", ", null), (artist, artist)])).ToArray();
     }
 
     private static SongInShort InShort(Entry song, MixEnum mix)
     {
-        return new SongInShort(song.Lineage.Song, song.Mixes, song.Lineage.Charts.Select(chart => chart.ReadOn(mix)).ToArray());
+        return new SongInShort(song.Lineage.Song, song.Mixes, song.Lineage.Charts.Select(chart => chart.ReadOn(mix)).ToArray()) { Credit = song.Credit };
     }
 
     private static SongInShort[] InShort(IEnumerable<Entry> songs, MixEnum mix)
@@ -196,7 +242,7 @@ internal sealed partial class SongIndex
     [GeneratedRegex(@"\s*[-(]\s*(?:short cut|full song|full version)\s*[-)]?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 1000)]
     private static partial Regex ItsCut();
 
-    private sealed record Entry(SongLineage Lineage, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<Name> Artists, int YearsAway)
+    private sealed record Entry(SongLineage Lineage, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<Person> Artists, IReadOnlyList<CreditPiece> Credit, int YearsAway)
     {
         public bool Equals(Entry? other)
         {

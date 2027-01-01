@@ -27,7 +27,7 @@ public sealed class PlainSearchTests
         new ChartBuilder().WithSongName("Never Shown").WithArtist("Nobody").AsGhost().Build()
     ];
 
-    private readonly NameIndex _index = new(Catalogs.Of(Charts),
+    private readonly NameIndex<Guid> _index = NameIndex.OfCharts(Catalogs.Of(Charts),
         new Dictionary<Name, Name> { ["Beethoven Virus"] = "베토벤 바이러스", ["Slam"] = "슬램" });
 
     [Theory]
@@ -123,7 +123,7 @@ public sealed class PlainSearchTests
     {
         var found = _index.Find(PlainSearch.Read(typed, PqlWords.OfNoMix).Words);
         meant = found.Meant;
-        return string.Join(", ", Charts.Where(chart => found.Charts.Contains(chart.Id))
+        return string.Join(", ", Charts.Where(chart => found.Those.Contains(chart.Id))
             .Select(chart => chart.Song.Name.ToString()).Order(StringComparer.Ordinal));
     }
 

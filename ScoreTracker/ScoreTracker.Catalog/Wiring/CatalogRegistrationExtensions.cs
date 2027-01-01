@@ -54,6 +54,7 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<SongReader>();
         services.AddTransient<ListFinder>();
         services.AddTransient<ChartListSorter>();
+        services.AddTransient<ArtistReader>();
         services.AddSingleton(provider => new PqlFactKeeper(catalog => Task.Run(async () =>
             {
                 await using var scope = provider.CreateAsyncScope();

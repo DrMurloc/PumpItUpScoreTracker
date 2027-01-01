@@ -14,7 +14,7 @@ internal sealed class GetSongListHandler(ListFinder finder, SongReader reader, C
 {
     public async Task<SongListPage> Handle(GetSongListQuery request, CancellationToken cancellationToken)
     {
-        var found = await finder.Find(request, Listed.Songs, cancellationToken);
+        var found = await finder.Find(request, request.FoundAs, cancellationToken);
         var (catalog, index) = await reader.Read(cancellationToken);
         var songs = found.Charts.Select(chart => found.Mixes.Charts[chart].Chart).GroupBy(chart => catalog.Find(chart.Id)!.SongId)
             .Select(song => new FoundSong(song.Key, song.ToArray())).ToArray();
@@ -22,7 +22,7 @@ internal sealed class GetSongListHandler(ListFinder finder, SongReader reader, C
         var number = FoundForAList.PageOf(request, songs.Length);
         var shown = await Sort(songs, index, request, cancellationToken);
         if (!found.IsAFile) shown = shown.Skip((number - 1) * request.PageSize).Take(request.PageSize);
-        var onACard = new SongsOnCards(catalog, index, found.Mixes, request);
+        var onACard = new SongsOnCards(catalog, index, found.Mixes.Each, request.InView, !string.IsNullOrWhiteSpace(request.Filter), !string.IsNullOrWhiteSpace(request.Text));
         return found.SaidOn(new SongListPage(shown.Select(onACard.Of).ToArray(), songs.Length, number, index.Known));
     }
 
@@ -49,25 +49,22 @@ internal sealed record FoundSong(Guid Id, IReadOnlyList<Chart> Charts)
     public Song Song => Charts[0].Song;
 }
 
-internal sealed class SongsOnCards(ChartCatalog catalog, SongIndex index, PqlMixes mixes, GetSongListQuery asked)
+internal sealed class SongsOnCards(ChartCatalog catalog, SongIndex index, IReadOnlyList<MixEnum> mixes, MixEnum mixInView, bool isFiltered, bool isTyped)
 {
     public SongInAList Of(FoundSong found)
     {
         var all = index.ChartsOf(found.Id);
-        var there = all.Where(chart => mixes.Each.Any(mix => chart.In(mix) != null)).ToArray();
-        var isAsked = !string.IsNullOrWhiteSpace(asked.Filter) || (!string.IsNullOrWhiteSpace(asked.Text) && found.Charts.Count < there.Length);
-        var inView = isAsked || !mixes.AreSeveral ? [] : found.Charts.Where(chart => catalog.Find(chart.Id)!.In(asked.InView) != null).ToArray();
+        var areSeveral = mixes.Count > 1;
+        var there = all.Where(chart => mixes.Any(mix => chart.In(mix) != null)).ToArray();
+        var isAsked = isFiltered || (isTyped && found.Charts.Count < there.Length);
+        var inView = isAsked || !areSeveral ? [] : found.Charts.Where(chart => catalog.Find(chart.Id)!.In(mixInView) != null).ToArray();
         var charts = inView.Length > 0 ? inView : found.Charts;
         var shown = charts.Select(chart => chart.Id).ToHashSet();
         return new SongInAList(found.Song, index.MixesOf(found.Id), charts,
-            (mixes.AreSeveral ? all : there).Where(chart => !shown.Contains(chart.Id)).Select(ReadHere).ToArray())
+            (areSeveral ? all : there).Where(chart => !shown.Contains(chart.Id)).Select(chart => chart.ReadOn(mixes)).ToArray())
         {
-            Lit = isAsked ? all.Where(chart => shown.Contains(chart.Id)).SelectMany(chart => chart.On).Select(chart => chart.Mix).ToHashSet() : null
+            Lit = isAsked ? all.Where(chart => shown.Contains(chart.Id)).SelectMany(chart => chart.On).Select(chart => chart.Mix).ToHashSet() : null,
+            Credit = index.CreditOf(found.Id)
         };
-    }
-
-    private Chart ReadHere(ChartLineage chart)
-    {
-        return mixes.Each.Select(chart.In).OfType<Chart>().FirstOrDefault() ?? chart.On.InReadingOrder(on => on.Mix).First();
     }
 }

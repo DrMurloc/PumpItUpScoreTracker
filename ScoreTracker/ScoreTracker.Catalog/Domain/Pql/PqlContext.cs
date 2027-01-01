@@ -8,12 +8,13 @@ internal sealed class PqlContext
 {
     private readonly CancellationToken _cancellation;
     private readonly Listed _of;
+    private readonly PqlChartSet? _people;
     private readonly PqlEngine _engine;
     private readonly Dictionary<string, PqlChartSet> _found = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PqlReading> _read = new(StringComparer.Ordinal);
 
     public PqlContext(PqlMixes mixes, PqlPlayer player, GetPqlHelpQuery question, CancellationToken cancellation,
-        PqlChartSet? among = null)
+        PqlChartSet? among = null, PqlChartSet? people = null)
     {
         (Mixes, Player) = (mixes, player);
         Words = question.OffersEveryMix ? mixes.Words : mixes.WordsBeforeEveryMix;
@@ -24,15 +25,15 @@ internal sealed class PqlContext
         Fields = mixes.Fields.Where(field => (IsSignedIn || !field.AboutThePlayer) && Words.Offers(field) &&
                                              (OffersEveryMix || field != PqlFields.ScoringLevel ||
                                               !mixes.Newest.UsesLegacyScoring())).ToArray();
-        (_cancellation, _of) = (cancellation, question.Of);
+        (_cancellation, _of, _people) = (cancellation, question.Of, people);
         _engine = new PqlEngine(mixes, player, among);
         Meanings = new PqlMeanings(this);
     }
 
     public static PqlContext OfEveryMix(PqlMixes mixes, PqlPlayer player, Guid? userId, CancellationToken cancellation,
-        Listed of = Listed.Charts)
+        Listed of = Listed.Charts, PqlChartSet? people = null)
     {
-        return new PqlContext(mixes, player, new GetPqlHelpQuery(mixes.Each, userId, "") { OffersEveryMix = true, Of = of }, cancellation);
+        return new PqlContext(mixes, player, new GetPqlHelpQuery(mixes.Each, userId, "") { OffersEveryMix = true, Of = of }, cancellation, people: people);
     }
 
     public PqlMixes Mixes { get; }
@@ -58,6 +59,11 @@ internal sealed class PqlContext
     public PqlChartSet All => _engine.All;
 
     public int HowMany(PqlChartSet charts)
+    {
+        return Mixes.Count(_of, charts, _people);
+    }
+
+    public int HowManyWithoutTheSearch(PqlChartSet charts)
     {
         return Mixes.Count(_of, charts);
     }

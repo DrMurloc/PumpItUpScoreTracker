@@ -10,6 +10,8 @@ public sealed record SongListPage(IReadOnlyList<SongInAList> Songs, int Count, i
 public sealed record SongInAList(Song Song, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<Chart> Charts, IReadOnlyList<Chart> Others)
 {
     public IReadOnlyCollection<MixEnum>? Lit { get; init; }
+
+    public IReadOnlyList<CreditPiece> Credit { get; init; } = [];
 }
 
 public enum SongListSort
