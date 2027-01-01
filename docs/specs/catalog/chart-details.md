@@ -31,6 +31,7 @@ or a comment would be lost.
 |---|---|
 | `/Charts` | the chart list's results |
 | `/Songs` and `/Songs/{song}` | a chart on a song's card, in its drawing or in what happened to it (see SONGPAGE-004) |
+| `/Artists/{artist}` and `/StepArtists/{artist}` | a chart on a song's card, or one of the most played |
 | `/TierLists` and `/TierLists/{ChartTypeRoute}/{LevelRoute:int}` | the tier list's chart cards |
 | `/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown` | the Personalized Breakdown's charts |
 | `/` and `/Home` | the home page's widgets (see HOME-007) |
@@ -67,7 +68,7 @@ Where that mix isn't the mix in view the dialog MUST name it.
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |
 | `/` and `/Home` | the chart's own mix: the one its widget shows, which is the widget's pinned mix when it has one (see HOME-006) |
-| `/Charts`, `/Songs` | the mix the chart is read on (see CHLIST-020) |
+| `/Charts`, `/Songs`, `/Artists/{artist}`, `/StepArtists/{artist}` | the mix the chart is read on (see CHLIST-020) |
 | `/Songs/{song}` | the mix in view, or else the newest that had the chart; in what happened to the song the mix of that line |
 | `/MixChanges` | the mix MIXDIFF-009 names |
 
@@ -123,8 +124,8 @@ Under the player's score the dialog MUST show one line of the chart's facts, the
 |---|---|---|
 | Song type | always | "Arcade", "Short Cut", "Full Song" or "Remix" |
 | Channel | when the song has a channel on the mix the dialog shows (see CHANNEL-002) | the channel's name, such as "World Music" |
-| Song artist | always | "song by {artist}" |
-| Step artist | when the catalog names one other than "Unknown" | "steps by {step artist}" |
+| Song artist | always | "song by {artist}", each person in it a link (see ARTIST-008) |
+| Step artist | when the catalog names one other than "Unknown" | "steps by {step artist}", each person in it a link |
 | BPM | when the catalog has the song's BPM | "{bpm} BPM": one number, or the lowest and highest joined by an en dash, each to at most two decimals |
 | Notes | when the catalog has a note count above zero | "{count} notes", the count grouped by thousands |
 
@@ -409,7 +410,8 @@ stepped into (DETAILS-017), the dialog MUST have none of this, and while a score
 | the Personalized Breakdown | the spread, the movers or the gaps, whichever the chart stands in |
 | `/Charts` | the page of results in view |
 | `/Songs/{song}` | the song's charts, in the drawing's order |
-| `/Songs` | the charts on the song's card |
+| `/Songs` and `/Artists/{artist}` | the charts on the song's card |
+| `/StepArtists/{artist}` | the most played |
 | `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` and `/Pumbility/Hardmode` | the list or the grid the chart stands in |
 | `/Titles` | the charts of the title's ladder |
 | `/WeeklyCharts` | the week's charts, in their order |
@@ -440,10 +442,11 @@ order, and the board on `/WeeklyCharts`, MUST follow once the dialog is closed.
 - **WHEN** they record 991,204 on it in its details and close them
 - **THEN** its card shows 991,204
 
-### Requirement: DETAILS-025 The dialog leads on to the song
+### Requirement: DETAILS-025 The dialog leads on to the song and its artists
 The dialog MUST lead to the page of its chart's song, saying how many charts it has had, "All {n} charts of {song}"
-(see SONGPAGE-002), wherever it was opened from but on that page itself. A link that's followed MUST close the dialog
-first, so that Back leads to the page it was opened on.
+(see SONGPAGE-002), and to each of its artists who has one, "{n} songs by {artist}" (see ARTIST-003), wherever it was
+opened from but on the page in question itself. A link that's followed MUST close the dialog first, so that Back leads
+to the page it was opened on.
 
 #### Scenario: the rest of a song
 - **GIVEN** a visitor has Good Night S20 open on `/TierLists`, a song with 11 charts over the years
