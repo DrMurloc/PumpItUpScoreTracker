@@ -54,6 +54,7 @@ public sealed class SongPageTests(E2EAppFixture fixture) : IAsyncLifetime
         Assert.Contains("<title>Good Night by Dreamcatcher: 3 charts | PIU Scores</title>", html, StringComparison.Ordinal);
         Assert.Matches("<link rel=\"canonical\" href=\"[^\"]+/Songs/good-night\"", html);
         Assert.Matches("\"@type\": ?\"MusicRecording\"", html);
+        Assert.Equal(3, Regex.Matches(html, "<link rel=\"preload\" href=\"/fonts/barlow-condensed-[567]00\\.woff2\" as=\"font\"").Count);
         Assert.Equal(3, Regex.Matches(html, "<a class=\"hit\" href=\"/Charts/[^\"]+\"").Count);
         Assert.Contains("href=\"/Charts/xx/good-night/dp3\"", html, StringComparison.Ordinal);
         Assert.Contains("What happened to it XX Arrives with S19 DP3 Phoenix", Words(html), StringComparison.Ordinal);

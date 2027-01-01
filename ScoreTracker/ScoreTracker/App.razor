@@ -38,6 +38,13 @@
         <link href="@Assets[LibraryFiles.Folder + file]" rel="stylesheet" />
     }
     <link href="@Assets["css/shell-panel.css"]" rel="stylesheet" />
+    @if (_head?.ArtistsOfASongsPage != null)
+    {
+        @foreach (var weight in new[] { 500, 600, 700 })
+        {
+            <link rel="preload" href="/fonts/barlow-condensed-@(weight).woff2" as="font" type="font/woff2" crossorigin />
+        }
+    }
     @if (_head != null)
     {
         <meta name="description" content="@_head.Description" />
