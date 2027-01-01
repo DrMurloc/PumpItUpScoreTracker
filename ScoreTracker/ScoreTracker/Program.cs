@@ -246,6 +246,7 @@ builder.Services.AddScoped<IImportCredentialClientStore, ImportCredentialClientS
 builder.Services.AddScoped<BrokenScorePreference>();
 builder.Services.AddTransient<ScoreImport>();
 builder.Services.AddTransient<ChartOpening>();
+builder.Services.AddTransient<ChartListAddressReader>();
 builder.Services.AddTransient<ChartStats>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.ChartCatalogCache>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.HomeDashboard.ByLevelDataSource>();

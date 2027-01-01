@@ -90,6 +90,25 @@ public sealed class FindChartsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ALetterTypedOnTheChartListCostsNoStatementAndOneSortedByPopularityCountsItsPageAlone()
+    {
+        Task<ChartListPage> Ask(string? text, string? filter = null, ChartSearchSort? sort = null) =>
+            _site.Send(new GetChartListQuery(MixEnum.Phoenix, _player) { Text = text, Filter = filter, Sort = sort });
+        Assert.NotEmpty(await _site.Statements(() => Ask("s")));
+
+        Assert.Empty(await _site.Statements(async () =>
+        {
+            Assert.Equal(2, (await Ask(null)).Count);
+            Assert.Equal(0, (await Ask("nobody made this")).Count);
+            Assert.Equal(_s20, Assert.Single((await Ask("s20", "passed = false", ChartSearchSort.MyGrade)).Charts).Chart.Id);
+        }));
+
+        Assert.NotEmpty(await _site.Statements(() => Ask(null, sort: ChartSearchSort.Popularity)));
+        Assert.Contains("[scores].[PhoenixRecord]",
+            Assert.Single(await _site.Statements(() => Ask("s20", sort: ChartSearchSort.Popularity))));
+    }
+
+    [Fact]
     [Trait("Verifies", "PQL-009")]
     [Trait("Verifies", "PQL-015")]
     public async Task WhatAPlayerDoesShowsWithTheirNextFilter()

@@ -1,0 +1,20 @@
+using ScoreTracker.Catalog.Domain.Pql;
+
+namespace ScoreTracker.Catalog.Domain.Search;
+
+internal static class Hardness
+{
+    private const double MiddleOfALevel = .5;
+    private const double MoreThanAnyScoringLevel = 100;
+
+    public static double HardnessOf(this PqlMixes mixes, int chart)
+    {
+        int level = mixes.Charts[chart].Chart.Level;
+        return level * MoreThanAnyScoringLevel + (mixes.Charts[chart].ScoringLevel ?? level + MiddleOfALevel);
+    }
+
+    public static IEnumerable<int> HardestFirst(this PqlMixes mixes, PqlChartSet found)
+    {
+        return Enumerable.Range(0, mixes.Charts.Count).Where(found.Holds).OrderByDescending(mixes.HardnessOf);
+    }
+}
