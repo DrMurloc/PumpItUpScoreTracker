@@ -1,0 +1,130 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("A song as one result. `SongList` draws it for you in a list, in the look the list has. A chart as a result is a `ChartCard`.")]
+@attribute [AnswersKey("Tab", "The song, then its charts.")]
+@attribute [AnswersKey("Enter", "Opens the song’s page, or the chart.")]
+@inject IStringLocalizer L
+
+@if (Density == UiDensity.Compact)
+{
+    <a @attributes="More" class="piu-songtile" href="@Item.Href" data-song>
+        @GameMarks.Jacket(Item.Song, shape: "cover")
+        <span class="over"><b translate="no">@Item.Song.Name</b>@MixStrip.Drawn(Item, WithSongs, L)</span>
+    </a>
+}
+else if (Density == UiDensity.Table)
+{
+    <div @attributes="More" class="piu-songrow" data-song>
+        @GameMarks.Jacket(Item.Song)
+        @Who
+        <span class="ends">
+            @foreach (var (lowest, highest) in Ends)
+            {
+                <span class="pair">@Ball(lowest)@if (highest != lowest) {<i></i>@Ball(highest)}</span>
+            }
+        </span>
+        <span class="life">@MixStrip.Drawn(Item, WithSongs, L)<small>@WhatBecameOfIt</small></span>
+        <span class="n"><span class="piu-hide">@L["BPM"]</span>@(" ")@(Credits.Speed(Item.Song.Bpm, L) ?? Figure.Dash)</span>
+        <span class="n"><span class="piu-hide">@L["Length"]</span>@(" ")@(Item.Song.Duration > TimeSpan.Zero ? Item.Song.Duration.ToString(@"m\:ss") : Figure.Dash)</span>
+        <span class="n"><span class="piu-hide">@L["Charts"]</span>@(" ")@Item.Charts.Count.ToString("N0")</span>
+    </div>
+}
+else
+{
+    <article @attributes="More" class="piu-songcard" data-song>
+        <span class="pic">@GameMarks.Jacket(Item.Song, shape: "cover")@if (Cut != null) {<i>@Cut</i>}</span>
+        @Who
+        <div class="life">@MixStrip.Drawn(Item, WithSongs, L)<p><span>@Debut.GetShortName()@if (Item.Since is { } since) {@($", {since}")}</span><b data-here="@IsHere.When()">@WhatBecameOfIt</b></p></div>
+        <div class="has">
+            <div class="balls">
+                @foreach (var chart in Charts.Take(Most))
+                {
+                    <a @key="chart.Chart.Id" class="ball" href="/Chart/@chart.Chart.Id" data-chart="@chart.Chart.Id" data-state="@chart.News().FirstOrDefault().Slug()"><span class="piu-hide">@Item.Song.Name@ChartWords.After(chart, chart.News().FirstOrDefault(), false, L)</span>@Ball(chart)</a>
+                }
+                @if (Charts.Count > Most)
+                {
+                    <span class="rest">+@(Charts.Count - Most)</span>
+                }
+            </div>
+            @if (Item.Others.Count > 0)
+            {
+                <p class="others">
+                    @if (Item.Lit == null)
+                    {
+                        <em>@L["Not on {0}:", Item.Mix.GetShortName()]</em>@(" ")
+                    }
+                    @foreach (var (kind, type, levels) in Others)
+                    {
+                        <span @key="kind" data-type="@type"><b>@kind</b> @levels</span>@(" ")
+                    }
+                </p>
+            }
+        </div>
+    </article>
+}
+
+@code {
+    private const int Most = 18;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The song and everything that’s true about it here.")]
+    public SongItem Item { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every mix that has songs: the strip has a mark for each.")]
+    public IReadOnlyCollection<MixEnum> WithSongs { get; set; } = [];
+
+    [Parameter]
+    [Says("The look: a card, its picture with the strip on it, or a row with its BPM and its length.")]
+    public UiDensity Density { get; set; }
+
+    [Parameter]
+    [Says("Its artist with links to their pages, in place of the name as it’s credited.")]
+    public RenderFragment? By { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private MixEnum Debut => Item.Mixes.MinBy(mix => mix.DisplayOrder());
+
+    private bool IsHere => Item.Mixes.Contains(Item.Mix);
+
+    private string? Cut => Item.Song.Type switch
+    {
+        SongType.ShortCut => L["Short Cut"],
+        SongType.FullSong => L["Full Song"],
+        SongType.Remix => L["Remix"],
+        _ => null
+    };
+
+    private string WhatBecameOfIt => SongWords.WhatBecameOfIt(Item, Debut, L);
+
+    private IReadOnlyList<ChartItem> Charts => InOrder(Item.Charts);
+
+    private IEnumerable<(string Kind, string Type, string Levels)> Others => InOrder(Item.Others).GroupBy(KindOf)
+        .Select(kind => (kind.Key, IsOld(kind.First()) ? "old" : kind.First().Chart.Type.Category().Name(), string.Join(" ", kind.Select(chart => chart.Chart.Type == ChartType.CoOp ? $"×{chart.Chart.PlayerCount}" : $"{chart.Chart.Level}"))));
+
+    private IEnumerable<(ChartItem Lowest, ChartItem Highest)> Ends
+    {
+        get
+        {
+            var all = InOrder([.. Item.Charts, .. Item.Others]);
+            var mix = all.Select(chart => chart.Mix).Distinct().OrderByDescending(mix => mix == Item.Mix).ThenBy(mix => mix.IsBesideTheMainLine()).ThenByDescending(mix => mix.DisplayOrder()).FirstOrDefault();
+            return all.Where(chart => chart.Mix == mix).GroupBy(chart => chart.Chart.Type).Select(type => (type.First(), type.Last()));
+        }
+    }
+
+    private RenderFragment Who => @<span class="who"><a class="name" href="@Item.Href" translate="no">@Item.Song.Name</a><span class="by">@if (By != null) {@By} else if (Credits.Known(Item.Song.Artist) is { } artist) {<span translate="no">@artist</span>} else {@SongWords.NoArtist(L)}</span></span>;
+
+    private static RenderFragment Ball(ChartItem chart) => ChartBubble.Of(chart.Chart, chart.Mix, false, false, null, null, true);
+
+    private static ChartItem[] InOrder(IEnumerable<ChartItem> charts) => charts.OrderBy(IsOld).ThenBy(chart => SongWords.PlaceOf(chart.Chart.Type)).ThenBy(chart => (int)chart.Chart.Level).ToArray();
+
+    private static bool IsOld(ChartItem chart) => chart.Mix.HasTheOldScale();
+
+    private string KindOf(ChartItem chart) => !IsOld(chart) ? chart.Chart.Type == ChartType.CoOp ? L["Library: Co-op"] : chart.Chart.Type.GetShortHand() : chart.Chart.Slot?.GetName() ?? TrailWords.SideOf(chart.Chart.Type, L);
+}

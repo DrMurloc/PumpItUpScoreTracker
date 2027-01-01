@@ -53,7 +53,17 @@ public sealed class LocalizationKeyTests
     ///     lists the folders its new pages and components go in, and going live deletes the line. Deleting it is
     ///     what prints the list of texts to translate, and deleting the toggle without it fails the build here.
     /// </summary>
-    private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new();
+    private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new()
+    {
+        [FeatureToggle.EveryMix] =
+        [
+            "ScoreTracker/ScoreTracker.Components/Scores/LevelTrail.razor", "ScoreTracker/ScoreTracker.Components/Scores/SongTrails.razor", "ScoreTracker/ScoreTracker.Components/Scores/Trail.cs",
+            "ScoreTracker/ScoreTracker.Components/Scores/TrailLine.cs", "ScoreTracker/ScoreTracker.Components/Scores/TrailMarks.cs", "ScoreTracker/ScoreTracker.Components/Scores/TrailWords.cs",
+            "ScoreTracker/ScoreTracker.Components/Charts/Credits.cs", "ScoreTracker/ScoreTracker.Components/Charts/MixStrip.cs", "ScoreTracker/ScoreTracker.Components/Charts/SongCard.razor",
+            "ScoreTracker/ScoreTracker.Components/Charts/SongWords.cs", "ScoreTracker/ScoreTracker.Components/Levels/SpreadWords.cs",
+            "ScoreTracker/ScoreTracker/Components/ChartList/", "ScoreTracker/ScoreTracker/Components/Songs/", "ScoreTracker/ScoreTracker/Components/Pql/"
+        ]
+    };
 
     private static readonly Regex ShippedSource = new(
         @"^ScoreTracker/(?!ScoreTracker\.(?:Tests|ExplorationTests|AppHost)).*\.(?:cs|razor|cshtml)$",
