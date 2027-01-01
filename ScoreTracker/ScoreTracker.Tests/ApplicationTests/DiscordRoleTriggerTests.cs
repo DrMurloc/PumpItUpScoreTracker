@@ -158,6 +158,16 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RUNLOG-003")]
+    public async Task ASweepThatGivesUpHasCrashed()
+    {
+        _roles.Setup(r => r.SweepAll(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
+        var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => consumer.Consume(Message(new SweepDiscordRolesCommand())));
+    }
+
+    [Fact]
     [Trait("Verifies", "ROLES-014")]
     public async Task LinkingDiscordSettlesTheAccountAtOnce()
     {

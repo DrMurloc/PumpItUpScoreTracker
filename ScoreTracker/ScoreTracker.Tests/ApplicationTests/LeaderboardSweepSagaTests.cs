@@ -508,13 +508,14 @@ public sealed class LeaderboardSweepSagaTests
 
     [Fact]
     [Trait("Verifies", "SWEEP-016")]
+    [Trait("Verifies", "RUNLOG-003")]
     public async Task AFinishThatFailsLeavesTheRunUnsealedWithTheNewError()
     {
         var f = ArrangeFinish(FailedRun());
         f.Snapshots.Setup(s => s.GetPlacements(SnapshotId, PlacementScope.OfficialOnly,
             It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
 
-        await f.Saga.Consume(FinishContext());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => f.Saga.Consume(FinishContext()));
 
         f.Snapshots.Verify(s => s.MarkFailed(SnapshotId, It.Is<string>(e => e.Contains("boom")),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -540,13 +541,14 @@ public sealed class LeaderboardSweepSagaTests
     [Fact]
     [Trait("Verifies", "SWEEP-007")]
     [Trait("Verifies", "SWEEP-014")]
+    [Trait("Verifies", "RUNLOG-003")]
     public async Task SweepMarksTheRunFailedAndNeverSealsWhenAStageThrows()
     {
         var f = Arrange();
         f.Site.Setup(s => s.GetRatingBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("site down"));
 
-        await f.Saga.Consume(Context());
+        await Assert.ThrowsAsync<HttpRequestException>(() => f.Saga.Consume(Context()));
 
         f.Snapshots.Verify(s => s.MarkFailed(SnapshotId, It.Is<string>(e => e.Contains("site down")),
             It.IsAny<CancellationToken>()), Times.Once);
