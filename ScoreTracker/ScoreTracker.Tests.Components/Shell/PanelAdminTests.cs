@@ -48,7 +48,7 @@ public sealed class PanelAdminTests : PanelTestBase
         Assert.Equal("Admin", shell.FindAll("[data-panel=sheet] .sh-group > h3").Last().TextContent);
         Assert.Equal(4, shell.Find(".sh-columns").ChildElementCount);
         Assert.Equal("/Admin/Ratings", Assert.Single(shell.FindAll("[data-panel=panel] .sh-menu a[aria-current]")).GetAttribute("href"));
-        Assert.Empty(shell.FindAll(".sh-count, .sh-trouble"));
+        Assert.Empty(shell.FindAll(".sh-count, .sh-trouble:not([hidden])"));
         Assert.Equal(["Your page", "Import Scores", "Account", "Admin", "Logout"], shell.FindAll("[data-panel=own] a").Select(row => row.TextContent.Replace("PlayerSix", "").Trim()));
     }
 

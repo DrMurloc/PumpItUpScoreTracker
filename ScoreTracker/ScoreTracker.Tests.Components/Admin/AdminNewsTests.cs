@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Bunit;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ScoreTracker.Components;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.Web.Pages.Admin.Parts;
+using ScoreTracker.Web.Services.UiNotifications;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components.Admin;
@@ -64,6 +66,28 @@ public sealed class AdminNewsTests : AdminTestBase
         Assert.Equal("All fine, 1 waiting", News.AtAGlance().InOneLine);
         Open<PartPage>("/Admin/Tools", ("Part", "Tools"));
         Assert.Equal("All fine", News.AtAGlance().InOneLine);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NAV-030")]
+    public async Task AnOpenPageTellsTheMenuEachTimeWhatItReadHasChanged()
+    {
+        var said = new List<string?>();
+        using var menu = Hub.Subscribe<AdminNewsChanged>(UiTopics.AdminNews, _ =>
+        {
+            said.Add(News.AtAGlance().InOneLine);
+            return Task.CompletedTask;
+        });
+        GivenRun(Run("rollup-season-stats", Now.AddHours(-1), RunOutcome.Crashed, error: "boom"));
+
+        Open<AdminHome>("/Admin");
+        Assert.Equal("Season ratings crashed", said[^1]);
+
+        var fine = Run("rollup-season-stats", Now);
+        News.Hear(fine);
+        Runs.Clear();
+        await HearAsync(fine);
+        Assert.StartsWith("All fine", said[^1]);
     }
 
     [Fact]
