@@ -8,7 +8,7 @@
                     <div class="piu-row" data-gap="6">
                         @foreach (var chart in charts)
                         {
-                            <DifficultyBubble Chart="chart" Mix="Mix" Href="@($"/Chart/{chart.Id}")" />
+                            <DifficultyBubble Chart="chart" Mix="Mix" Href="@chart.CanonicalPath()" />
                         }
                     </div>
                 </Under>

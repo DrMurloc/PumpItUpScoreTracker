@@ -1,0 +1,5 @@
+<div class="pg-narrow"><LevelSpread Charts="_charts" FolderHref="@(_ => "#")" /></div>
+
+@code {
+    private static readonly Dictionary<Folder, int> _charts = new() { [new Folder(ChartType.Single, 18)] = 12, [new Folder(ChartType.Single, 20)] = 6, [new Folder(ChartType.Double, 22)] = 3 };
+}

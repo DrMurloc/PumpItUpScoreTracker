@@ -1,0 +1,13 @@
+<div class="pg-gap">
+    <div class="pg-line"><p>Four charts</p><DensitySwitch RememberAs="StorybookThroughTheMixes" @bind-Value="_density" /></div>
+    <ChartList Items="_charts" Density="_density" Empty="No charts" aria-label="Four charts" />
+</div>
+
+@code {
+    private static readonly ChartItem[] _charts =
+    [
+        SampleTrails.SlamS18.In(MixEnum.Phoenix2), SampleTrails.ExtravaganzaS11.In(MixEnum.Phoenix2), SampleTrails.NineteenFiftyS16.In(MixEnum.Prime) with { NamesItsMix = true }, SampleTrails.NineteenFortyEight.In(MixEnum.Rise) with { NamesItsMix = true }
+    ];
+
+    private UiDensity _density = UiDensity.Table;
+}

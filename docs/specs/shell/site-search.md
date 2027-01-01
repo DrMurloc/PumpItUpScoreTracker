@@ -387,7 +387,7 @@ browser's own way to open a new tab works on it.
 | a page that says "Sign in" | `/Login`, which leads on to that page (see SIGNIN-008) |
 | a tier list folder | `/TierLists/{Single, Double or CoOp}/{level}` |
 | the recent folders | the folder whose ball is marked, or the first |
-| a song | the chart whose ball is marked, or the first ball shown, at its address on the mix in view (see CPAGE-001) |
+| a song | the page of the chart whose ball is marked, or else of the first ball shown (see CPAGE-001) |
 | a ball | that chart |
 | a community | its leaderboard, `/Community/Leaderboard?CommunityName={name}` |
 | a site player | `/Player/{id}` |

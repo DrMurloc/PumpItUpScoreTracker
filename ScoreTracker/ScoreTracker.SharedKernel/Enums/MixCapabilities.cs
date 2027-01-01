@@ -76,4 +76,24 @@ public static class MixCapabilities
     {
         return MixProfiles.For(mix).Features.Titles;
     }
+
+    public static string GetShortName(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).ShortName ?? mix.GetName();
+    }
+
+    public static string GetShorterName(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).ShorterName ?? mix.GetName();
+    }
+
+    public static bool IsBesideTheMainLine(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).IsBesideTheMainLine;
+    }
+
+    public static bool HasTheOldScale(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).HasTheOldScale;
+    }
 }

@@ -1,0 +1,8 @@
+<div class="pg-stack">
+    <LevelSpread Charts="SampleLevels.OfAStepArtist" OnPick="folder => _picked = folder" />
+    <p class="pg-picked" role="status">@(_picked is { } folder ? $"You picked {folder}." : "Press a bar.")</p>
+</div>
+
+@code {
+    private Folder? _picked;
+}

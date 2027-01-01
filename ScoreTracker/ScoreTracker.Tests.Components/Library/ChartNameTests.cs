@@ -1,6 +1,7 @@
 using Bunit;
 using ScoreTracker.Components;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Storybook;
 using Xunit;
 
@@ -14,7 +15,7 @@ public sealed class ChartNameTests : ComponentTestBase
         var name = Draw(p => p.Add(n => n.Note, "Gram"));
         var link = name.Find("a.piu-chartname");
 
-        Assert.Equal($"/Chart/{SampleCharts.Odin.Id}", link.GetAttribute("href"));
+        Assert.Equal(SampleCharts.Odin.CanonicalPath(), link.GetAttribute("href"));
         Assert.Equal("Double 23", link.QuerySelector("img.piu-bubble")!.GetAttribute("alt"));
         Assert.NotNull(link.QuerySelector("img.piu-jacket"));
         Assert.Equal(("Odin", "no", "Gram"), (name.Find(".who > .name").TextContent, name.Find(".name").GetAttribute("translate"), name.Find(".who > .note").TextContent));

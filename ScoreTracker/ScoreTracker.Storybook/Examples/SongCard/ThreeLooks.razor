@@ -1,0 +1,8 @@
+<div class="pg-stack">
+    <div><DensitySwitch RememberAs="StorybookSongs" @bind-Value="_density" /></div>
+    <SongList WithSongs="SampleSongItems.MixesWithSongs" Items="SampleSongItems.On(MixEnum.Phoenix2)" Density="_density" />
+</div>
+
+@code {
+    private UiDensity _density;
+}

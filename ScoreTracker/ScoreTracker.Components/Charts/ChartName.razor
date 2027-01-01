@@ -13,7 +13,7 @@
 }
 else
 {
-    <a @attributes="More" class="piu-chartname" href="@($"/Chart/{Chart.Id}")" data-size="@Size.Word()">@Inside</a>
+    <a @attributes="More" class="piu-chartname" href="@Chart.CanonicalPath()" data-size="@Size.Word()">@Inside</a>
 }
 
 @code {

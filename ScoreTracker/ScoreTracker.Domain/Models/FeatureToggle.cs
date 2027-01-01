@@ -35,7 +35,10 @@ public enum FeatureToggle
     Randomizer,
 
     [FeatureToggleInfo("New Chart Details")]
-    ChartDetails
+    ChartDetails,
+
+    [FeatureToggleInfo("Charts on every mix")]
+    EveryMix
 }
 
 [AttributeUsage(AttributeTargets.Field)]

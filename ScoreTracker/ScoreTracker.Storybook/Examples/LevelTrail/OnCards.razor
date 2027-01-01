@@ -1,0 +1,14 @@
+<ul class="pg-trails">
+    @foreach (var (words, trail) in Trails)
+    {
+        <li><div class="pg-box"><LevelTrail Chart="trail.Chart" Stops="trail.Stops" Href="#" /></div><p>@words</p></li>
+    }
+</ul>
+
+@code {
+    private static readonly (string Words, ChartTrail Trail)[] Trails =
+    [
+        ("Six levels since Exceed, and two before it", SampleTrails.SlamS18), ("One step up, on NXA", SampleTrails.BeeS19), ("Gone from Prime to XX", SampleTrails.StormS2), ("On one mix", SampleTrails.NineteenFiftyS16),
+        ("New on the newest", SampleTrails.NewOne), ("Gone since Exceed, with a name nobody knows", SampleTrails.BeatOfTheWar), ("Never on the main line", SampleTrails.NineteenFortyEight)
+    ];
+}

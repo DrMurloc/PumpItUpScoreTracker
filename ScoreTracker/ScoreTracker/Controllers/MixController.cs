@@ -24,15 +24,15 @@ public sealed class MixController : Controller
     }
 
     /// <summary>
-    ///     Switches the mix and reloads where it was called from. The shell reads the selection
-    ///     server-side, so changing it is a real navigation rather than a circuit round-trip —
-    ///     which is what it already was, since switching mixes always forced a reload.
+    ///     Switches the mix and goes on to redirectUrl. With stay, it goes back to the page the
+    ///     press came from instead, at the address that page has by then: a filter may have
+    ///     changed it since the link was drawn.
     /// </summary>
     [HttpGet("Set")]
-    public async Task<IActionResult> Set([FromQuery(Name = "mix")] string mix,
-        [FromQuery(Name = "redirectUrl")] string redirectUrl)
+    public async Task<IActionResult> Set([FromQuery(Name = "mix")] string? mix,
+        [FromQuery(Name = "redirectUrl")] string? redirectUrl, [FromQuery(Name = "stay")] bool stay = false)
     {
-        if (Enum.TryParse<MixEnum>(mix, out var parsed))
+        if (Enum.TryParse<MixEnum>(mix, out var parsed) && Enum.IsDefined(parsed))
         {
             if (_currentUser.IsLoggedIn)
                 await _mediator.Send(new SaveUserUiSettingCommand(MixSettingKey, parsed.ToString()));
@@ -45,6 +45,15 @@ public sealed class MixController : Controller
             });
         }
 
-        return LocalRedirect(redirectUrl);
+        return LocalRedirect(Url.OnThisSite(stay ? PageOfThePress() ?? redirectUrl : redirectUrl));
+    }
+
+    private string? PageOfThePress()
+    {
+        var page = Request.Headers.Referer.ToString();
+        if (!FormOrigin.IsThisSite(page, Request.Host.Value)) return null;
+
+        var address = new Uri(page).PathAndQuery;
+        return Url.IsLocalUrl(address) ? address : null;
     }
 }

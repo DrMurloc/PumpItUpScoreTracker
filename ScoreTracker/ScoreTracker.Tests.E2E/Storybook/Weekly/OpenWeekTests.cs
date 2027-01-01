@@ -121,7 +121,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : WeekTest(storybo
 
         await picker.SelectOptionAsync("23 Nov");
         await Expect(Page).ToHaveURLAsync(new Regex("/WeeklyCharts\\?week=2026-11-30&who=rivals$", RegexOptions.None, TimeSpan.FromSeconds(1)));
-        await Page.WaitForLoadStateAsync();
+        await ThePageIsLoadedAsync();
 
         await Page.GoBackAsync();
         await ExpectAddressAsync("?knows=&week=2026-12-07&chart=d21&who=rivals");
@@ -203,7 +203,7 @@ public sealed class OpenWeekTests(StorybookFixture storybook) : WeekTest(storybo
 
         await Page.ReloadAsync();
         await Now.Locator("h2 > a").ClickAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("/Chart/[0-9a-f-]{36}$", RegexOptions.None, TimeSpan.FromSeconds(1)));
+        await Expect(Page).ToHaveURLAsync(new Regex("/Charts/phoenix-2/[^/]+/s21$", RegexOptions.None, TimeSpan.FromSeconds(1)));
     }
 
     [Theory]

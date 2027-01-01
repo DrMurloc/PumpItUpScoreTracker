@@ -1,0 +1,46 @@
+<style>
+.pg-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%}
+.pg-card{width:min(100%,24rem)}
+.pg-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:1rem;width:100%}
+</style>
+
+<Example Of="typeof(Examples.SongCard.ThreeLooks)" Title="Six songs, with Phoenix 2 in view. Press a song, or one of its charts." Live="true" />
+
+<Section Title="Something is asked">
+    <p>Singles from S20 to S24. What fits is a bubble, and the song’s other charts are only their numbers. The strip lights the mixes of what fits.</p>
+    <Example Of="typeof(Examples.SongCard.Asked)" />
+</Section>
+
+<Section Title="Its strip">
+    <p>A mark for every mix that has songs, the oldest first, with Rise, Rise Arcade and Infinity at the end. The mix in view is the brightest. Under it stand its first mix with the year, and what became of it.</p>
+    <Example Of="typeof(Examples.SongCard.WithLinks)" Title="It was on four mixes, and then no more. Each of its artists can be a link." />
+</Section>
+
+<Section Title="The line under a bubble is about you">
+    <p class="rule">What a border says around a chart card, a line says here: the same thing first, in the same look.</p>
+    <States Min="190">
+        <State Label="On your To Do list">@Marked(ChartState.ToDo, ChartState.Top50)</State>
+        <State Label="In your top 50">@Marked(ChartState.Top50, ChartState.Passed)</State>
+        <State Label="Passed">@Marked(ChartState.Passed)</State>
+        <State Label="Passed on another mix">@Marked(ChartState.PassedElsewhere, ChartState.Played)</State>
+        <State Label="Played, not passed">@Marked(ChartState.Played)</State>
+        <State Label="Nothing yet">@Marked()</State>
+    </States>
+</Section>
+
+<Section Title="Compact">
+    <Example Of="typeof(Examples.SongCard.Pictures)" />
+</Section>
+
+<Section Title="Table">
+    <p>The lowest and the highest of each type, and the song’s BPM and its length. A dash is what nobody knows. In a narrow place the strip and the numbers leave.</p>
+    <Example Of="typeof(Examples.SongCard.TheTable)" />
+</Section>
+
+@code {
+    private static readonly SongItem One = SampleSongItems.Of([SampleTrails.AllOf1948[1].Visited()], MixEnum.Phoenix2, 2023);
+
+    private static RenderFragment Marked(params ChartState[] yours) => @<SongCard WithSongs="SampleSongItems.MixesWithSongs" Item="@(One with { Charts = [One.Charts[0] with { Yours = yours }] })" />;
+
+    internal static readonly RenderFragment Picture = @<div style="width:330px"><SongCard WithSongs="SampleSongItems.MixesWithSongs" Item="SampleSongItems.Of(SampleTrails.AllOf1948, MixEnum.Phoenix2, 2023)" /></div>;
+}

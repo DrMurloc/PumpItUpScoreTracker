@@ -147,7 +147,7 @@ every number but the BPM written with a `.` for the decimal point, and blank whe
 |---|---|---|
 | `ChartId` | Chart ID | the chart's id |
 | `Song` | Song | the song's name |
-| `ChartUrl` | Chart URL | the scheme and host the request came to, followed by the chart's address on the file's mix (see CPAGE-002), which redirects to its canonical address where that is another mix's (see CPAGE-004) |
+| `ChartUrl` | Chart URL | the scheme and host the request came to, followed by the chart's canonical address (see CPAGE-001) |
 | `Artist` | Artist | the song's artist |
 | `StepArtist` | Step Artist | the chart's step artist |
 | `Type` | Type | the chart type's shorthand: `S`, `D`, `SP`, `DP`, `CoOp` or `HD` |

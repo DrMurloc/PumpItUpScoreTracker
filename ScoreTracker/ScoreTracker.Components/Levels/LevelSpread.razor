@@ -1,0 +1,58 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@attribute [Says("Singles stand on the level numbers and Doubles hang from them, a Performance and a Half-Double beside the ones they belong to. To pick several levels it’s a `LevelMap`.")]
+@attribute [AnswersKey("Tab", "From bar to bar.")]
+@attribute [AnswersKey("Enter", "Picks that folder.")]
+@inject IStringLocalizer L
+
+<div role="group" @attributes="More" class="piu-levelspread">
+    <div class="in" style="--cols:@_highest">
+        @foreach (var level in Enumerable.Range(1, _highest))
+        {
+            <div @key="level">@Bar(new Folder(ChartType.Single, level))<span data-quiet="@((level > 1 && level % Named != 0).When())" aria-hidden="true">@level</span>@Bar(new Folder(ChartType.Double, level))</div>
+        }
+    </div>
+</div>
+
+@code {
+    private const int Usually = 28;
+    private const int Named = 5;
+
+    private IReadOnlyDictionary<Folder, int> _bars = new Dictionary<Folder, int>();
+    private int _highest = Usually;
+    private double _most = 1;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How many charts each folder has. One without a chart needn’t be there, and a Co-op has no bar. Leave out what’s from before Exceed.")]
+    public IReadOnlyDictionary<Folder, int> Charts { get; set; } = new Dictionary<Folder, int>();
+
+    [Parameter]
+    [Says("The address of each folder, so the bars are links, and they work on a page without a live connection. In place of `OnPick`.")]
+    public Func<Folder, string>? FolderHref { get; set; }
+
+    [Parameter]
+    [Says("A bar was pressed: its folder. Without it and without `FolderHref` nothing can be pressed.")]
+    public EventCallback<Folder> OnPick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _bars = Charts.Where(folder => folder.Key is { Level: not null, Type: not ChartType.CoOp } && folder.Value > 0)
+            .GroupBy(folder => new Folder(folder.Key.Type.Category() == ChartTypeCategory.Single ? ChartType.Single : ChartType.Double, folder.Key.Level), folder => folder.Value).ToDictionary(folder => folder.Key, folder => folder.Sum());
+        _highest = _bars.Keys.Select(folder => folder.Level!.Value).Append(Usually).Max();
+        _most = _bars.Values.Append(1).Max();
+    }
+
+    private RenderFragment Bar(Folder folder)
+    {
+        var side = folder.Type == ChartType.Single ? "s" : "d";
+        if (!_bars.TryGetValue(folder, out var charts)) return @<i class="@side"></i>;
+        var (words, tip, high) = (SpreadWords.Of(folder, charts, L), SpreadWords.InShort(folder, charts, L), $"--h:{(charts / _most).Plain()}");
+        return FolderHref != null ? @<a class="@side" href="@FolderHref(folder)" aria-label="@words" data-tip="@tip" style="@high"></a>
+            : OnPick.HasDelegate ? @<button type="button" class="@side" aria-label="@words" data-tip="@tip" style="@high" @onclick="() => OnPick.InvokeAsync(folder)"></button>
+            : @<span class="@side" role="img" aria-label="@words" data-tip="@tip" style="@high"></span>;
+    }
+}

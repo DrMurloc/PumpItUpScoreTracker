@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -18,6 +19,16 @@ public sealed class ChartSlugsTests
             new Song(Name.From(song), SongType.FullSong, new Uri("https://example.invalid/x.png"),
                 TimeSpan.FromMinutes(2), Name.From("msgoon"), null),
             type, level, mix, null, null, slot);
+    }
+
+    internal static Chart[] WithTheirHomes(params Chart[] charts)
+    {
+        return charts.Select(chart =>
+        {
+            var everywhere = charts.Where(other => other.Id == chart.Id).ToDictionary(other => other.Mix);
+            var home = everywhere.GetValueOrDefault(MixEnum.Phoenix) ?? everywhere.GetValueOrDefault(chart.OriginalMix);
+            return chart with { Home = home == null ? null : new ChartHome(home.Mix, home.Level, home.Slot) };
+        }).ToArray();
     }
 
     [Theory]
@@ -74,5 +85,17 @@ public sealed class ChartSlugsTests
     public void CanonicalPathMountsUnderChartsAndComposesMixSongAndDifficulty()
     {
         Assert.Equal("/Charts/phoenix/baroque-virus-full-song/d20", BuildChart().CanonicalPath());
+    }
+
+    [Theory]
+    [Trait("Verifies", "CPAGE-001")]
+    [InlineData(MixEnum.Phoenix2, 21, null, MixEnum.Phoenix, 20, null, "/Charts/phoenix/baroque-virus-full-song/s20")]
+    [InlineData(MixEnum.Prex3, 6, LegacySlot.Hard, MixEnum.Phoenix, 8, null, "/Charts/phoenix/baroque-virus-full-song/s8")]
+    [InlineData(MixEnum.Infinity, 9, null, MixEnum.Prex3, 9, LegacySlot.Crazy, "/Charts/the-prex-3/baroque-virus-full-song/crazy-9")]
+    public void ALinkSaysTheMixTheLevelAndTheSlotOfTheChartsHome(MixEnum mix, int level, LegacySlot? slot, MixEnum home, int levelThere, LegacySlot? slotThere, string link)
+    {
+        var chart = BuildChart(mix: mix, level: level, type: ChartType.Single, slot: slot) with { Home = new ChartHome(home, levelThere, slotThere) };
+
+        Assert.Equal(link, chart.CanonicalPath());
     }
 }

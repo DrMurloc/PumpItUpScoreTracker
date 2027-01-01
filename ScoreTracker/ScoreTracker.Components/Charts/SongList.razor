@@ -1,0 +1,40 @@
+@namespace ScoreTracker.Components
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("The songs in the three looks a `ChartList` has. In the Table a song’s BPM and its length are there as well.")]
+
+<div @attributes="More" class="piu-songs" data-density="@Density.Name()">
+    <div class="in" role="list">
+        @foreach (var item in Items)
+        {
+            <div @key="(item.Song.Name, item.Href)" role="listitem"><SongCard Item="item" WithSongs="WithSongs" Density="Density" By="@By?.Invoke(item)" OnOpen="OnOpen" /></div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The songs, in the order you want them.")]
+    public IReadOnlyList<SongItem> Items { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Every mix that has songs: each strip has a mark for each.")]
+    public IReadOnlyCollection<MixEnum> WithSongs { get; set; } = [];
+
+    [Parameter]
+    [Says("The look: cards, pictures or rows. Bind it to a `DensitySwitch`.")]
+    public UiDensity Density { get; set; }
+
+    [Parameter]
+    [Says("A song’s artist with links to their pages, in place of the name as it’s credited.")]
+    public RenderFragment<SongItem>? By { get; set; }
+
+    [Parameter]
+    [Says("A song’s chart was pressed. Without it, `ChartDetails` opens over the page.")]
+    public EventCallback<Chart> OnOpen { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

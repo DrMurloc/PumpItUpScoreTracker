@@ -1,4 +1,4 @@
-<Table Label="Scores you and TWISTR both have" Columns="Columns" Items="_both" @bind-Sort="_sort" RowHref="@(both => $"/Chart/{both.Yours.Chart.Id}")" />
+<Table Label="Scores you and TWISTR both have" Columns="Columns" Items="_both" @bind-Sort="_sort" RowHref="@(both => both.Yours.Chart.CanonicalPath())" />
 
 @code {
     private static readonly Both[] _both =

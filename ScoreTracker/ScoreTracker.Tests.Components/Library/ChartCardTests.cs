@@ -67,7 +67,7 @@ public sealed class ChartCardTests : ComponentTestBase
         var card = Card(Odin with { Yours = [ChartState.ToDo], Picked = true, Off = true });
 
         Assert.Equal("Odin, Double 23, To Do, Picked, Off", card.Find("a.name").TextContent);
-        Assert.Equal($"/Chart/{Odin.Chart.Id}", card.Find("a.name").GetAttribute("href"));
+        Assert.Equal(Odin.Chart.CanonicalPath(), card.Find("a.name").GetAttribute("href"));
         Assert.True(card.Find(".piu-chart").HasAttribute("data-picked") && card.Find(".piu-chart").HasAttribute("data-off"));
     }
 
