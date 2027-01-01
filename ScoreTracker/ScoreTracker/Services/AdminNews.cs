@@ -8,7 +8,6 @@ public sealed class AdminNews
 {
     private readonly ConcurrentDictionary<string, RunRecord> _ended = new();
     private readonly ConcurrentDictionary<string, int> _waiting = new();
-    private volatile bool _isRead;
 
     public void Hear(RunRecord run)
     {
@@ -19,7 +18,6 @@ public sealed class AdminNews
     public void Know(IEnumerable<LastRunRecord> last)
     {
         foreach (var each in last) Hear(each.Run);
-        _isRead = true;
     }
 
     public void Know(AdminPart part, int waiting) => _waiting[part.Id] = waiting;
@@ -36,7 +34,7 @@ public sealed class AdminNews
     {
         return broken.Count switch
         {
-            0 when !_isRead => null,
+            0 when !AdminParts.All.All(part => _waiting.ContainsKey(part.Id)) => null,
             0 when waiting == 0 => "All fine",
             0 => $"All fine, {waiting} waiting",
             1 => broken[0].Where.Broke(broken[0].Run.Outcome),

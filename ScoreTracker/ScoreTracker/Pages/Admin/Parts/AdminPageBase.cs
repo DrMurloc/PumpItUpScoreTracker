@@ -13,6 +13,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 {
     private readonly Dictionary<Guid, RunRecord> _pressed = new();
     private readonly HashSet<Guid> _over = [];
+    private IReadOnlyList<LastRunRecord> _last = [];
     private IDisposable? _news;
     private int _reads;
 
@@ -43,13 +44,19 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     public async Task PressAsync(string runName, object message)
     {
         if (Runs?.RunningOf(runName) != null) return;
+        var press = new RunRecord(Guid.NewGuid(), runName, RunKind.Press, Now, null, null, 1, null, [], 0, 0);
+        _pressed[press.Id] = press;
+        SumUp();
         try
         {
             var id = await Mediator.Send(new PressCommand(runName, message));
-            if (!_over.Contains(id)) _pressed[id] = new RunRecord(id, runName, RunKind.Press, Now, null, null, 1, null, [], 0, 0);
+            _pressed.Remove(press.Id);
+            if (!_over.Contains(id)) _pressed[id] = press with { Id = id };
         }
         catch (Exception)
         {
+            _pressed.Remove(press.Id);
+            SumUp();
             return;
         }
 
@@ -71,12 +78,15 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         if (mine != _reads) return;
         foreach (var each in last) _pressed.Remove(each.Run.Id);
         News.Know(last);
-        Runs = new AdminRuns(last.Concat(_pressed.Values.Select(run => new LastRunRecord(run, 0, null, false))));
+        _last = last;
+        SumUp();
         await WhenReadAsync();
         StateHasChanged();
     }
 
     protected virtual Task WhenReadAsync() => Task.CompletedTask;
+
+    private void SumUp() => Runs = new AdminRuns(_last.Concat(_pressed.Values.Select(run => new LastRunRecord(run, 0, null, false))));
 
     private async Task HearAsync(RunRecord run)
     {

@@ -242,8 +242,9 @@ public static class AdminParts
 
     private static readonly IReadOnlyDictionary<string, RunsIn> Runs = All.SelectMany(part =>
             part.Jobs.Select(job => new RunsIn(job.Id, job.Name, part, $"{part.Href}/{job.Id}", job))
-                .Concat(part.OneLastPress.Concat(part.Buttons).SelectMany(button => button.RunNames.Select(name =>
-                    new RunsIn(name, button.IsNamedAfterItsMix ? name : button.Name, part, $"{part.Href}?do={button.Id}", null)))))
+                .Concat(part.OneLastPress.Concat(part.Buttons).SelectMany(button => button.IsNamedAfterItsMix
+                    ? button.Mixes.Select(mix => new RunsIn(button.NameOfItsRun(mix), button.NameOn(mix), part, part.HrefOf(button, mix), null))
+                    : [new RunsIn(button.OldName, button.Name, part, part.HrefOf(button), null)])))
         .ToDictionary(run => run.RunName);
 
     public static AdminPart? Of(string? id) => All.FirstOrDefault(part => part.Id.Equals(id, StringComparison.OrdinalIgnoreCase));

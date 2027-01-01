@@ -36,7 +36,7 @@
                     <p class="note">@(Runs.LastCrashOfAJob is { } crash ? $"No job has crashed since {Eastern.Day(crash)}. " : "")@(_things switch { 0 => "Nothing waits for you.", 1 => "1 thing waits for you, at its part.", _ => $"{_things} things wait for you, each at its part." })</p>
                 }
             </div>
-            <div class="find"><TextField InputType="TextType.Search" Label="Find a button or a job" Placeholder="Find a button or a job" Value="@_typed" ValueChanged="FindAsync" OnEnter="OpenTheFirst" /></div>
+            <div class="find"><TextField InputType="TextType.Search" Label="Find a button or a job" Placeholder="Find a button or a job" Value="@_typed" ValueChanged="FindAsync" OnEnter="OpenTheFirstAsync" /></div>
         </header>
         @if (_finds != null)
         {
@@ -76,6 +76,7 @@
     private IReadOnlyDictionary<AdminPart, IReadOnlyList<MapNews>> _newsOf = new Dictionary<AdminPart, IReadOnlyList<MapNews>>();
     private AllThatCanBeFound? _index;
     private Finds? _finds;
+    private Task _search = Task.CompletedTask;
     private string _typed = "";
     private int _things;
     private int _asks;
@@ -186,7 +187,9 @@
         return takes?.InASentence();
     }
 
-    private async Task FindAsync(string typed)
+    private Task FindAsync(string typed) => _search = LookUpAsync(typed);
+
+    private async Task LookUpAsync(string typed)
     {
         var mine = ++_asks;
         _typed = typed;
@@ -194,8 +197,9 @@
         if (mine == _asks) _finds = _index.Find(typed);
     }
 
-    private void OpenTheFirst()
+    private async Task OpenTheFirstAsync()
     {
+        await _search;
         if (_finds?.All.FirstOrDefault(find => find.Href != null)?.Href is { } first) NavManager.NavigateTo(first, true);
     }
 }

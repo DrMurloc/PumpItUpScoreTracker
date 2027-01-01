@@ -234,6 +234,71 @@ public sealed class PartPageTests : AdminTestBase
         Assert.Equal("Re-price Phoenix 2 ratings", Assert.Single(Pressed).Button);
     }
 
+    [Theory]
+    [InlineData("Boards", "official-highlights", "Rebuild weekly highlights")]
+    [InlineData("Events", "rotate-daily-step", "rotate-daily-step")]
+    [Trait("Verifies", "ADMIN-009")]
+    [Trait("Verifies", "ADMIN-011")]
+    public async Task APressThatCrashedAsksAgainWhereItsButtonAsksFirst(string part, string id, string run)
+    {
+        GivenRun(Run(run, Now.AddHours(-1), RunOutcome.Crashed, RunKind.Press, ATimeout, 30));
+        var page = Open(part);
+
+        var again = Row(page, id).QuerySelector(".piu-workrun .piu-actions button")!;
+        Assert.Equal("Press it again", Words(again));
+        Assert.Equal(PressOf(page, id).GetAttribute("commandfor"), again.GetAttribute("commandfor"));
+        Assert.Null(again.GetAttribute("blazor:onclick"));
+
+        await AnswerAsync(page, id);
+        Assert.Equal(run, Assert.Single(Pressed).Button);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-011")]
+    [Trait("Verifies", "ADMIN-012")]
+    public async Task EveryMixThatWasPressedHasItsOwnLineWhicheverIsPicked()
+    {
+        GivenRun(Run("Re-price Rise ratings", Now, kind: RunKind.Press) with { BeganAt = Now.AddMinutes(-2), EndedAt = null, Outcome = null, Longest = null });
+        GivenRun(Run("Re-price Rise Arcade ratings", Now.AddHours(-1), RunOutcome.Crashed, RunKind.Press, ATimeout, 30));
+        var finished = GivenRun(Run("Re-price Phoenix ratings", Now.AddHours(-2), kind: RunKind.Press, seconds: 780));
+
+        var page = Open("Ratings");
+        var lines = Row(page, "reprice").QuerySelectorAll(".piu-workrun").ToArray();
+
+        Assert.Equal(["Re-price Rise ratings Running, · usually minutes, 13 for Phoenix", "Re-price Rise Arcade ratings Crashed 9:00 AM, after 30 s", "Re-price Phoenix ratings Finished 8:00 AM, after 13 min"], lines.Select(line => Words(line.QuerySelector("[role]:not(svg):not([role=timer])")!)));
+        Assert.Equal((null, "Re-price Phoenix 2"), (PressOf(page, "reprice").GetAttribute("aria-busy"), Words(PressOf(page, "reprice"))));
+        Assert.Contains(ATimeout, lines[1].QuerySelector("pre")!.TextContent);
+
+        await lines[2].QuerySelector(".piu-iconbtn")!.ClickAsync(new MouseEventArgs());
+        Mediator.Verify(m => m.Send(new ScoreTracker.Operations.Contracts.Commands.HideRunCommand(finished.Id), It.IsAny<CancellationToken>()), Times.Once);
+        await Row(page, "reprice").QuerySelectorAll(".piu-workrun")[1].QuerySelector(".piu-actions button")!.ClickAsync(new MouseEventArgs());
+        Assert.Equal(("Re-price Rise Arcade ratings", new RecalculateMixRatingsCommand(MixEnum.RiseArcade)), (Pressed.Single().Button, Pressed.Single().Messages.Single()));
+    }
+
+    [Theory]
+    [InlineData("Charts", "clear-cache")]
+    [InlineData("Ratings", "rollup-season-stats")]
+    [Trait("Verifies", "ADMIN-011")]
+    public async Task ASecondPressWhileTheFirstIsBeingSentStartsNothingAndOneThatCouldNotBeSentCanBePressedAgain(string part, string id)
+    {
+        var (sent, sending) = (0, new TaskCompletionSource<Guid>());
+        Mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.Operations.Contracts.Commands.PressCommand>(), It.IsAny<CancellationToken>())).Returns(() =>
+        {
+            sent++;
+            return sending.Task;
+        });
+        var page = Open(part);
+
+        var (first, second) = (PressOf(page, id).ClickAsync(new MouseEventArgs()), PressOf(page, id).ClickAsync(new MouseEventArgs()));
+        Assert.Equal((1, "true"), (sent, PressOf(page, id).GetAttribute("aria-busy")));
+
+        sending.SetException(new InvalidOperationException("boom"));
+        await Task.WhenAll(first, second);
+        Assert.Null(PressOf(page, id).GetAttribute("aria-busy"));
+        await PressOf(page, id).ClickAsync(new MouseEventArgs());
+        Assert.Equal(2, sent);
+    }
+
     [Fact]
     [Trait("Verifies", "ADMIN-013")]
     public void AOneTimeButtonStaysAfterACrashAndGoesOnceItHasFinished()

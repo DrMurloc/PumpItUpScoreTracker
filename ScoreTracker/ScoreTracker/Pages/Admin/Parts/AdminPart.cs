@@ -16,6 +16,8 @@ public sealed record AdminPart(string Id, string Name, IconName Icon, string Hol
 
     public string Href => $"/Admin/{Id}";
 
+    public string HrefOf(AdminButton button, MixEnum? mix = null) => $"{Href}?do={button.Id}{(mix == null ? "" : $"&mix={mix}")}";
+
     public IEnumerable<string> RunNames => Jobs.Select(job => job.Id).Concat(OneLastPress.Concat(Buttons).SelectMany(button => button.RunNames));
 }
 
@@ -34,6 +36,10 @@ public sealed record AdminJob(string Id, string Name, string What, string Cron, 
     public IReadOnlyList<string> OldNames { get; init; } = [];
 
     public Schedule Schedule { get; } = Schedule.Of(Cron);
+
+    public (string Run, object Message) Press => (Id, new RunJobNowCommand(Id));
+
+    public string? Question => Asks == null ? null : $"ask-{Id}";
 }
 
 public sealed record AdminButton(string Id, string Name, string OldName, string What, string? When, WorkFacts Facts)
@@ -53,6 +59,8 @@ public sealed record AdminButton(string Id, string Name, string OldName, string 
     public Func<MixEnum, object>? Sends { get; init; }
 
     public string? Asks { get; init; }
+
+    public string? Question => Asks == null ? null : $"ask-{Id}";
 
     public IEnumerable<string> RunNames => IsNamedAfterItsMix ? Mixes.Select(NameOfItsRun) : [OldName];
 
