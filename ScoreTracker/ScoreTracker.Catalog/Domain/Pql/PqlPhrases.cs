@@ -97,6 +97,15 @@ internal static class PqlPhrases
         return context.Read(asTyped) is { IsFine: true } read && read.Kept == context.Read(joined).Kept ? asTyped : joined;
     }
 
+    public static string PutInPlaceOf(PqlContext context, string text, IReadOnlyList<PqlNode> parts, string by)
+    {
+        var left = CutAll(context, text, parts.Skip(1).Select(part => part.Place));
+        var place = parts[0].Place;
+        return by == ""
+            ? Drop(new PqlSource(left, context.Words), place)
+            : (left[..place.From] + by + left[place.To..]).Trim();
+    }
+
     public static string InFrontOfAnAnd(PqlContext context, string kept)
     {
         var tree = context.Read(kept).Tree;

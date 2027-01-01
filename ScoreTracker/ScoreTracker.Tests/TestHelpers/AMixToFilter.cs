@@ -140,6 +140,19 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
         return new PqlHelper(new PqlContext(Facts(), player, question, CancellationToken.None), question).Answer();
     }
 
+    public FilterAsOptions Options(string filter, bool isSignedIn = true, Func<GetFilterOptionsQuery, GetFilterOptionsQuery>? how = null,
+        Func<string, bool>? among = null)
+    {
+        var question = new GetFilterOptionsQuery(_mixes, isSignedIn ? Guid.NewGuid() : null, filter);
+        question = how?.Invoke(question) ?? question;
+        var (facts, player) = (Facts(), question.UserId != null ? Player() : PqlPlayer.Nobody);
+        var typed = among == null
+            ? null
+            : PqlChartSet.Of(facts.Charts.Count, chart => among($"{facts.Charts[chart].Chart.Song.Name} {facts.Charts[chart].Chart.DifficultyString}"));
+        return PqlOptions.Answer(new PqlContext(facts, player, new GetPqlHelpQuery(question.Mixes, question.UserId, question.Filter)
+            { OffersEveryMix = true }, CancellationToken.None, typed), question);
+    }
+
     public void Answers(Mock<IMediator> mediator, Guid? onlyTo = null)
     {
         mediator.Setup(m => m.Send(It.Is<FindChartsQuery>(q => onlyTo == null || q.UserId == onlyTo),
@@ -149,6 +162,10 @@ internal sealed class AMixToFilter(MixEnum mix = MixEnum.Phoenix2)
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IRequest<PqlHelp> question, CancellationToken _) =>
                 Help("", isSignedIn: ((GetPqlHelpQuery)question).UserId != null, how: _ => (GetPqlHelpQuery)question));
+        mediator.Setup(m => m.Send(It.Is<GetFilterOptionsQuery>(q => onlyTo == null || q.UserId == onlyTo),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IRequest<FilterAsOptions> question, CancellationToken _) =>
+                Options("", how: _ => (GetFilterOptionsQuery)question));
     }
 
     public FoundCharts Answer(FindChartsQuery question)

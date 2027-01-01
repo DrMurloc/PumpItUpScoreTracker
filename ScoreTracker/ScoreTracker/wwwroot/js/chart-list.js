@@ -7,11 +7,14 @@ const step = () => history.state?.chartList ?? '', anew = () => ({ chartList: `$
 const leave = () => { tops[step()] = Math.round(scrollY); try { sessionStorage.setItem(TOPS, JSON.stringify(tops)); } catch { } };
 if (!step()) history.replaceState({ ...history.state, ...anew() }, '');
 
-let typed = 0;
+let typed = 0, isLeft = false;
+const isUnderADialog = () => history.state?.piuDialog !== undefined && document.querySelector('dialog:modal') !== null;
 function write(address, isTyped) {
   const goesOn = isTyped && !history.state?.piuDialog && Date.now() - typed < A_WORD; typed = isTyped ? Date.now() : 0; if (address === here()) return;
   if (goesOn) { history.replaceState(history.state, '', address); return; }
-  leave(); history.scrollRestoration = 'manual'; history[history.state?.piuDialog ? 'replaceState' : 'pushState'](anew(), '', address);
+  const isBelow = isUnderADialog(); if (!isLeft) leave();
+  history.scrollRestoration = 'manual'; history[history.state?.piuDialog ? 'replaceState' : 'pushState'](anew(), '', address);
+  if (isBelow) history.pushState({ ...history.state, piuDialog: location.href }, '');
 }
 addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
 if (history.scrollRestoration === 'manual') { calmly(tops[step()] ?? 0); history.scrollRestoration = 'auto'; }
@@ -35,12 +38,15 @@ export function start(live, server) {
   const ask = (what, ...given) => { waiting++; return server.invokeMethodAsync(what, ...given).finally(() => { waiting--; }).then(correct); };
 
   const wrote = () => write(live.dataset.address, live.dataset.writes.endsWith('typed'));
+  const isFiltering = () => live.dataset.filtering !== undefined, leaveOnce = () => { if (isFiltering() && !isLeft) { leave(); isLeft = true; } };
   new MutationObserver(seen => {
+    leaveOnce();
     if (seen.some(each => each.attributeName === 'data-writes')) wrote();
+    isLeft = isFiltering();
     if (!seen.some(each => each.attributeName === 'data-drawn')) return;
     const goes = live.dataset.drawn.split(' ')[1]; if (goes === 'page' || goes === 'top' && scrollY >= NEAR_THE_TOP) calmly(0); else if (goes === 'back') calmly(tops[step()] ?? 0);
-  }).observe(live, { attributes: true, attributeFilter: ['data-writes', 'data-drawn'] });
-  if (live.dataset.writes) wrote();
+  }).observe(live, { attributes: true, attributeFilter: ['data-writes', 'data-drawn', 'data-filtering'] });
+  leaveOnce(); if (live.dataset.writes) wrote();
 
   PIU.onBack(() => { typed = 0; ask('Went', here()); return true; });
   live.addEventListener('click', e => {

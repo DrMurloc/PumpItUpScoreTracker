@@ -1,0 +1,23 @@
+<TextField InputType="TextType.Search" Label="@Label" Placeholder="@L["A name (capital)"]" Value="@Typed" ValueChanged="TypedChanged" />
+@if (Choices.Sum(choices => choices.All.Count) == 0)
+{
+    <p class="fd-says">@L["Nobody by that name among these charts."]</p>
+}
+else
+{
+    <FilterDrawerChips Choices="Choices" Words="Words" OnPress="OnPress" Name="@Label" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<FilterChoices> Choices { get; set; } = [];
+
+    [Parameter] [EditorRequired] public FilterDrawerWords Words { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] [EditorRequired] public EventCallback<FilterPress> OnPress { get; set; }
+
+    [Parameter] public string Typed { get; set; } = "";
+
+    [Parameter] public EventCallback<string> TypedChanged { get; set; }
+}

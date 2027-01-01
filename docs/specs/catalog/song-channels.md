@@ -21,10 +21,10 @@ chart list (see CHLIST-001), the export and the Bulk Add Charts page (see BULKAD
 ## Requirements
 
 ### Requirement: CHANNEL-001 Six channels, in the game's order
-There MUST be exactly the six channels in the table, and the Channel filter on `/Charts` and `GET api/v2/channels`
-MUST list them in the table's order, which is the game's own. Each channel MUST have the token the API and the chart
-list's older addresses take (see CHLIST-008), and the name the site prints; the printed name MUST read as the table
-says in every language, Murloc's being its own.
+There MUST be exactly the six channels in the table, and Channel in the drawer of `/Charts` (see CHLIST-016) and
+`GET api/v2/channels` MUST list them in the table's order, which is the game's own. Each channel MUST have the token
+the API and the chart list's older addresses take (see CHLIST-008), and the name the site prints; the printed name
+MUST read as the table says in every language, Murloc's being its own.
 
 | Order | Token | Name | Murloc |
 |---|---|---|---|
@@ -37,8 +37,8 @@ says in every language, Murloc's being its own.
 
 #### Scenario: the names in Korean
 - **GIVEN** PlayerOne's saved Language is 한국어
-- **WHEN** they open the Channel filter on `/Charts` for Phoenix, whose songs sit in the first five channels
-- **THEN** the chips read Original, K-Pop, World Music, J-Music and Xross, in that order, each with its count
+- **WHEN** they open the drawer of `/Charts` for Phoenix, whose songs sit in the first five channels
+- **THEN** its choices under Channel read Original, K-Pop, World Music, J-Music and Xross, in that order, each with its count
 
 ### Requirement: CHANNEL-002 A song's channel belongs to one mix, and an unknown channel is absence
 A song MUST carry at most one channel on each mix, kept for that mix alone, and every surface MUST show and filter a
@@ -68,9 +68,8 @@ channel rather than fail the mix's catalog.
 The channels a mix offers MUST be exactly those that at least one of its songs carries on it, in the game's order (see
 CHANNEL-001), each with the number of the mix's songs in it - a song counted once however many charts it has, songs
 told apart by name in any letter case - and the number of the mix's charts in it. A mix none of whose songs carries a
-channel MUST offer none, and every surface that offers channels MUST then offer none: the Channel filter on `/Charts`
-is not shown, `GET api/v2/channels` answers an empty list, and the API refuses every `channel` token (see
-CHANNEL-009).
+channel MUST offer none, and every surface that offers channels MUST then offer none: the drawer of `/Charts` has no
+Channel, `GET api/v2/channels` answers an empty list, and the API refuses every `channel` token (see CHANNEL-009).
 
 #### Scenario: Phoenix 2 has no J-Music
 - **GIVEN** no Phoenix 2 song carries J-Music, and Phoenix 2's songs carry the other five channels
@@ -109,8 +108,8 @@ a day later, or at once when the maintainer uses Clear Cache (see CATALOG-013).
 
 #### Scenario: a fresh song on the chart list
 - **GIVEN** the maintainer confirms a batch whose new song carries `"channel": "Xross"`
-- **WHEN** a visitor whose mix in view is Phoenix 2 next opens the Channel filter on `/Charts`
-- **THEN** the Xross chip counts that song's charts
+- **WHEN** a visitor whose mix in view is Phoenix 2 next opens the drawer of `/Charts`
+- **THEN** Xross, under Channel, counts that song's charts
 
 ### Requirement: CHANNEL-006 `GET api/v2/channels` lists a mix's channels
 `GET api/v2/channels` MUST answer the channels the `mix` offers (see CHANNEL-003) as one page (see APICONV-006), its

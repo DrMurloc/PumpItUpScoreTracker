@@ -217,6 +217,8 @@ public static class MadeUpSite
                 GetDailyStepEntriesQuery => YoursToday(),
                 GetChartsNotYetFeaturedQuery hidden => PhoenixTwoSongs.ChartsOn(hidden.Mix).Where(chart => chart.Type == ChartType.CoOp || (int)chart.Level is >= 10 and < 29).OrderByDescending(chart => (int)chart.Level).ThenBy(chart => chart.Song.Name.ToString()).ToArray(),
                 GetTranslatedSongNamesQuery => PhoenixTwoSongs.KoreanNames,
+                GetFilterOptionsQuery options => FilteredSongs.Answer(options),
+                GetPqlHelpQuery help => FilteredSongs.Answer(help),
                 GetPublicCommunitiesQuery => Everybodys.Select((name, at) => Community(name, 1000 - at)).ToArray(),
                 GetMyCommunitiesQuery => new[]
                 {
