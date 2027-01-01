@@ -89,6 +89,14 @@ internal static class PqlPhrases
         return $"{(read.IsFine ? InFrontOfAnAnd(context, read.Kept) : text.Trim())} {PqlJoin.And} {by}";
     }
 
+    public static string Add(PqlContext context, string text, string more)
+    {
+        var joined = Join(context, text, more);
+        if (string.IsNullOrWhiteSpace(text)) return joined;
+        var asTyped = $"{InFrontOfAnAnd(context, text.Trim())} {PqlJoin.And} {more}";
+        return context.Read(asTyped) is { IsFine: true } read && read.Kept == context.Read(joined).Kept ? asTyped : joined;
+    }
+
     public static string InFrontOfAnAnd(PqlContext context, string kept)
     {
         var tree = context.Read(kept).Tree;

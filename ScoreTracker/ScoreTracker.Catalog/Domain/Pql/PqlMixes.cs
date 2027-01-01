@@ -6,6 +6,9 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal sealed class PqlMixes
 {
+    private readonly Lazy<IReadOnlyDictionary<MixEnum, PqlMixes>> _alone;
+    private readonly bool _areReadAlone;
+    private readonly Lazy<PqlMixes> _eachAlone;
     private readonly Lazy<IReadOnlyList<PqlField>> _fields;
     private readonly Lazy<IReadOnlyList<(ChartTypeCategory Side, int Number)>> _folders;
     private readonly Lazy<IReadOnlyDictionary<PqlField, IReadOnlyList<string>>> _listed;
@@ -13,11 +16,18 @@ internal sealed class PqlMixes
     private readonly Lazy<PqlWords> _words;
     private readonly Lazy<PqlWords> _wordsBeforeEveryMix;
 
-    public PqlMixes(PqlSheet sheet, IEnumerable<MixEnum> mixes)
+    public PqlMixes(PqlSheet sheet, IEnumerable<MixEnum> mixes) : this(sheet, mixes, areReadAlone: false)
+    {
+    }
+
+    private PqlMixes(PqlSheet sheet, IEnumerable<MixEnum> mixes, bool areReadAlone)
     {
         _sheet = sheet;
+        _areReadAlone = areReadAlone;
         Each = mixes.Distinct().InReadingOrder().ToArray();
-        All = sheet.ReadOn(Each);
+        All = areReadAlone ? PqlChartSet.Any(sheet.Charts.Count, Each.Select(sheet.On)) : sheet.ReadOn(Each);
+        _alone = new Lazy<IReadOnlyDictionary<MixEnum, PqlMixes>>(() => Each.ToDictionary(mix => mix, mix => LookingAt([mix])));
+        _eachAlone = new Lazy<PqlMixes>(() => new PqlMixes(sheet, Each, areReadAlone: true));
         _folders = new Lazy<IReadOnlyList<(ChartTypeCategory Side, int Number)>>(() => FoldersOf(PqlFields.Level));
         _words = new Lazy<PqlWords>(() => WordsWith(sheet.Names, offersEveryMix: true));
         _wordsBeforeEveryMix = new Lazy<PqlWords>(() => WordsWith(
@@ -34,6 +44,10 @@ internal sealed class PqlMixes
 
     public bool AreSeveral => Each.Count > 1;
 
+    public bool AreAll => Each.Count == Enum.GetValues<MixEnum>().Length;
+
+    public PqlMixes EachAlone => _eachAlone.Value;
+
     public IReadOnlyList<PqlChart> Charts => _sheet.Charts;
 
     public PqlChartSet All { get; }
@@ -48,7 +62,7 @@ internal sealed class PqlMixes
 
     public PqlWords WordsBeforeEveryMix => _wordsBeforeEveryMix.Value;
 
-    private bool ReadsOldNumbers => !AreSeveral && Newest.HasTheOldScale();
+    private bool ReadsOldNumbers => _areReadAlone || (!AreSeveral && Newest.HasTheOldScale());
 
     public static string CacheKey(MixEnum mix)
     {
@@ -58,6 +72,16 @@ internal sealed class PqlMixes
     public PqlMixes LookingAt(IEnumerable<MixEnum> mixes)
     {
         return new PqlMixes(_sheet, mixes);
+    }
+
+    public PqlMixes Alone(MixEnum mix)
+    {
+        return _alone.Value[mix];
+    }
+
+    public bool HasCharts(MixEnum mix)
+    {
+        return On(mix).Count > 0;
     }
 
     public PqlMixes WithTheNoteCountsOf(ChartCatalog catalog)

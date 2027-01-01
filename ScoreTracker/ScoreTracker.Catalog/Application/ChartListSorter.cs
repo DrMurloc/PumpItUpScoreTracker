@@ -6,12 +6,14 @@ using ScoreTracker.Catalog.Domain.Search;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
 internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader facts, ChartNameReader names)
 {
     private const double MoreThanAnyScore = 1_000_000_000;
+    private const double MoreThanAnyGrade = 100_000_000_000;
     private const double MoreThanAnyLevel = 100_000;
     private const double MoreThanAnyMixes = 10_000_000;
 
@@ -20,20 +22,23 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
     {
         var places = await names.GetPlaces(CultureInfo.CurrentCulture, cancellationToken);
         var sort = asked.Sort ?? ChartSearchSort.Level;
+        var played = bests.ByMix.Where(mix => mix.Value.Count > 0).Select(mix => mix.Key).ToArray();
         Func<int, double> key = sort switch
         {
             ChartSearchSort.ScoringLevel => By(chart => chart.ScoringLevel),
             ChartSearchSort.PassDifficulty => By(chart => chart.PassDifficulty is { } rung and not TierListCategory.Unrecorded ? (int)rung : null),
-            ChartSearchSort.Popularity => By(await Players(mixes.Each, cancellationToken)),
+            ChartSearchSort.Popularity => By(await Players(found.Select(chart => mixes.Charts[chart].Chart.Mix).Distinct(), cancellationToken)),
             ChartSearchSort.DebutEra => By(await Days(cancellationToken)),
             ChartSearchSort.Name => By(PlaceOf),
             ChartSearchSort.Bpm => mixes.Column(PqlFields.Bpm).High,
             ChartSearchSort.Nps => mixes.Column(PqlFields.Nps).High,
             ChartSearchSort.Duration => mixes.Column(PqlFields.Duration).High,
             ChartSearchSort.YoursFirst when asked.UserId != null => YoursFirst,
-            ChartSearchSort.MyGrade when asked.UserId != null => By(chart => bests.Of(chart.Chart) is { } best ? GradeOf(best) : null),
+            ChartSearchSort.MyGrade when asked.UserId != null => By(mixes.AreSeveral ? NewestGrade : chart => GradeOf(bests.Of(chart.Chart))),
             ChartSearchSort.MyRecent when asked.UserId != null => By(chart => bests.Of(chart.Chart)?.RecordedOn.UtcTicks),
-            _ => mixes.HardnessOf
+            ChartSearchSort.MixesItStoodOn when mixes.AreSeveral => By(chart => chart.Life.Count),
+            ChartSearchSort.LevelChanges when mixes.AreSeveral => By(LevelChanges),
+            _ => chart => mixes.IsBeforeExceed(chart) ? double.NaN : mixes.HardnessOf(chart)
         };
         var turn = asked.IsTurnedRound == (sort == ChartSearchSort.Name) ? -1 : 1;
         return found.Select(chart => (Place: chart, mixes.Charts[chart].Chart, Key: key(chart) * turn))
@@ -45,10 +50,18 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
         double YoursFirst(int chart)
         {
             var id = mixes.Charts[chart].Chart.Id;
-            var playedHere = mixes.Each.Count(mix => bests.Has(id, mix));
+            var on = played.Where(mix => bests.Has(id, mix)).ToArray();
+            var playedHere = on.Count(mixes.Each.Contains);
             return playedHere == 0
                 ? double.NaN
-                : playedHere * MoreThanAnyMixes + bests.ByMix.Keys.Count(mix => bests.Has(id, mix)) * MoreThanAnyLevel + mixes.HardnessOf(chart);
+                : playedHere * MoreThanAnyMixes + on.Length * MoreThanAnyLevel + mixes.HardnessOf(chart);
+        }
+
+        double? NewestGrade(PqlChart chart)
+        {
+            return chart.Life.LastOrDefault(on => bests.Of(on) != null) is { } newest
+                ? newest.Mix.DisplayOrder() * MoreThanAnyGrade + GradeOf(bests.Of(newest))
+                : null;
         }
 
         double? PlaceOf(PqlChart chart)
@@ -77,10 +90,17 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
         return chart => (chart.Chart.Debut?.ReleaseDate ?? began[chart.Chart.OriginalMix])?.DayNumber;
     }
 
-    private static double? GradeOf(PlayerBest best)
+    private static double? LevelChanges(PqlChart chart)
     {
-        return best.LegacyGrade is { } letter
+        var levels = chart.Life.Where(on => !on.Mix.IsBesideTheMainLine() && !on.Mix.HasTheOldScale())
+            .Select(on => (int)on.Level).ToArray();
+        return levels.Length == 0 ? null : levels.Skip(1).Where((level, before) => level != levels[before]).Count();
+    }
+
+    private static double? GradeOf(PlayerBest? best)
+    {
+        return best?.LegacyGrade is { } letter
             ? (int)letter * MoreThanAnyScore + Math.Min(best.LegacyScore ?? 0, MoreThanAnyScore - 1)
-            : best.PhoenixScore;
+            : best?.PhoenixScore;
     }
 }

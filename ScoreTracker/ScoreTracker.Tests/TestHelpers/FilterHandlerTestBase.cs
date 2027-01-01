@@ -90,6 +90,11 @@ public abstract class FilterHandlerTestBase
         return new GetChartListHandler(Facts(), facts, names, new ChartListSorter(Charts.Object, facts, names));
     }
 
+    private protected GetMixNumbersHandler NumbersHandler()
+    {
+        return new GetMixNumbersHandler(Facts(), new ChartNameReader(Charts.Object, ChartFacts(_cache), _cache));
+    }
+
     private protected FindChartsHandler Handler(IMemoryCache? cache = null)
     {
         return new FindChartsHandler(Facts(cache));

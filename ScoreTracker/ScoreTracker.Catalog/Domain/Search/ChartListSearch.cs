@@ -7,24 +7,22 @@ internal sealed class ChartListSearch
 {
     private readonly PqlContext _context;
     private readonly PqlNode? _finished;
+    private readonly FinishedFilter _read;
     private readonly PqlChartSet? _typed;
 
     public ChartListSearch(PqlContext context, string filter, PqlChartSet? typed)
     {
         (_context, _typed) = (context, typed?.And(context.All));
-        var read = context.Read(filter);
-        IsWhole = read.IsFine;
-        Written = IsWhole ? read.Kept : PqlWriter.Write(PqlTree.WithoutTheUnread(read.Tree));
-        var finished = context.Read(Written).Tree;
-        LeftOut = PqlTree.ConditionsOf(finished).Where(condition => context.LeavesOutThePlayer && condition.Field.AboutThePlayer)
+        _read = FinishedFilter.In(context, filter);
+        LeftOut = PqlTree.ConditionsOf(_read.Tree).Where(condition => context.LeavesOutThePlayer && condition.Field.AboutThePlayer)
             .Select(condition => new LeftOutOfAFilter(condition.Field.Name, PqlWriter.Write(condition))).ToArray();
-        _finished = context.WhatCounts(finished);
-        Found = IsWhole || finished != null ? context.Find(_finished).And(Among) : Among.Without(Among);
+        _finished = context.WhatCounts(_read.Tree);
+        Found = _read.Find(context).And(Among);
     }
 
-    public string Written { get; }
+    public string Written => _read.Written;
 
-    public bool IsWhole { get; }
+    public bool IsWhole => _read.IsWhole;
 
     public IReadOnlyList<LeftOutOfAFilter> LeftOut { get; }
 
@@ -39,7 +37,7 @@ internal sealed class ChartListSearch
         get
         {
             var offered = QuickFilter.OfferedFor(_context).ToArray();
-            var on = offered.Where(each => each.IsIn(_context, Written)).ToArray();
+            var on = QuickFilter.LitIn(_context, offered, Written);
             var pictured = new HashSet<string>(StringComparer.Ordinal);
             return offered.Select(each =>
             {

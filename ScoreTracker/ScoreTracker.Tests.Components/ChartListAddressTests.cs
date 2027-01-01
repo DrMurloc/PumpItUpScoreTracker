@@ -185,6 +185,85 @@ public sealed class ChartListAddressTests
         Assert.Equal((sort, isTurnedRound, true), (read.Sort, read.IsTurnedRound, read.IsOlder));
     }
 
+    [Theory]
+    [InlineData("All", "All", 33)]
+    [InlineData("all", "All", 33)]
+    [InlineData("xx", "xx", 1)]
+    [InlineData("phoenix-2", "phoenix-2", 1)]
+    [InlineData("nx-new-xenesis..fiesta-2", "nx-new-xenesis..fiesta-2", 6)]
+    [InlineData("fiesta-2..nx-new-xenesis", "nx-new-xenesis..fiesta-2", 6)]
+    [InlineData("fiesta-2, fiesta, fiesta-ex", "fiesta..fiesta-2", 3)]
+    [InlineData("nx-new-xenesis..nx2-next-xenesis", "nx-new-xenesis,nx2-next-xenesis", 2)]
+    [InlineData("prime,fiesta", "fiesta,prime", 2)]
+    [InlineData("rise,infinity,phoenix-2", "phoenix-2,rise,infinity", 3)]
+    [InlineData("prime,pong", "prime", 1)]
+    [InlineData("the-1st-dance-floor..infinity", "All", 33)]
+    [InlineData("pong", null, null)]
+    [InlineData("prime..pong", null, null)]
+    [InlineData("..", null, null)]
+    public async Task TheAddressHoldsTheMixesLookedAtAndANameNobodyKnowsIsTheMixInView(string mixes, string? written, int? count)
+    {
+        var read = await Read($"Mixes={mixes}&Text=slam&You=1", MixEnum.Rise);
+
+        Assert.Equal((count, written != null), (read.Mixes?.Count, read.You));
+        Assert.Equal(written == null ? "/Charts?Text=slam" : $"/Charts?Mixes={written}&Text=slam&You=1", read.Written);
+        if (written == null) Assert.Equal([MixEnum.Rise], read.LookingAt(MixEnum.Rise));
+        else Assert.Equal((await Read($"Mixes={written}")).Mixes, read.LookingAt(MixEnum.Rise));
+    }
+
+    [Theory]
+    [InlineData("", true, ChartSearchSort.Level, "")]
+    [InlineData("Mixes=All", true, ChartSearchSort.MixesItStoodOn, "Mixes=All")]
+    [InlineData("Mixes=xx,phoenix", true, ChartSearchSort.Level, "Mixes=xx,phoenix")]
+    [InlineData("Mixes=All&You=1", true, ChartSearchSort.YoursFirst, "Mixes=All&You=1")]
+    [InlineData("Mixes=All&You=1", false, ChartSearchSort.MixesItStoodOn, "Mixes=All")]
+    [InlineData("You=1", true, ChartSearchSort.Level, "")]
+    [InlineData("Mixes=All&Sort=Level", true, ChartSearchSort.Level, "Mixes=All&Sort=Level")]
+    [InlineData("Mixes=All&Sort=Mixes it stood on", true, ChartSearchSort.MixesItStoodOn, "Mixes=All")]
+    [InlineData("Mixes=All&Sort=Mixes it stood on~back", true, ChartSearchSort.MixesItStoodOn, "Mixes=All&Sort=Mixes%20it%20stood%20on~back")]
+    [InlineData("Mixes=xx,phoenix&Sort=level changes", true, ChartSearchSort.LevelChanges, "Mixes=xx,phoenix&Sort=Level%20changes")]
+    [InlineData("Mixes=xx&Sort=Level changes~back", true, ChartSearchSort.Level, "Mixes=xx")]
+    [InlineData("Sort=Mixes it stood on", true, ChartSearchSort.Level, "")]
+    [InlineData("Mixes=All&Sort=My grade~back", false, ChartSearchSort.MixesItStoodOn, "Mixes=All")]
+    public async Task WhatTheListOpensOnGoesByTheMixesAndByYou(string address, bool isSignedIn, ChartSearchSort sort, string written)
+    {
+        var read = (await Read(address)).For(isSignedIn);
+
+        Assert.Equal((sort, written), (read.SortInUse, read.Written.Split('?').ElementAtOrDefault(1) ?? ""));
+    }
+
+    [Fact]
+    public async Task ASortPressedOverAllMixesTurnsTheOneInUseAndTheUsualOneLeavesTheAddress()
+    {
+        var all = (await Read("Mixes=All&Page=3")).For(isSignedIn: true);
+
+        var turned = all.SortedBy(ChartSearchSort.MixesItStoodOn);
+        Assert.Equal((ChartSearchSort.MixesItStoodOn, true, 1), (turned.SortInUse, turned.IsTurnedRound, turned.Page));
+        Assert.Equal("/Charts?Mixes=All", turned.SortedBy(ChartSearchSort.MixesItStoodOn).Written);
+        Assert.Equal("/Charts?Mixes=All&Sort=Level", all.SortedBy(ChartSearchSort.Level).Written);
+    }
+
+    [Theory]
+    [InlineData("Mixes=All&Text=slam&Filter=level = S20&You=1&Sort=BPM&Page=3", "xx", "Mixes=xx&Text=slam&Filter=level%20%3D%20S20&You=1&Sort=BPM")]
+    [InlineData("Mixes=All&Text=slam&You=1&Page=3", null, "Text=slam")]
+    [InlineData("Mixes=All&Sort=Level changes", "xx", "Mixes=xx")]
+    [InlineData("Text=slam&Page=2", "All", "Mixes=All&Text=slam")]
+    public async Task OverOtherMixesTheSearchGoesAlongAndThePageDoesnt(string address, string? mixes, string written)
+    {
+        var read = (await Read(address)).For(isSignedIn: true);
+
+        Assert.Equal($"/Charts?{written}", read.Over(ChartListMixes.Read(mixes)).Written);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Infinity)]
+    public async Task AnOlderAddressWithMixesOpensTheSameChartsWhateverTheMixInView(MixEnum mixInView)
+    {
+        Assert.Equal("level in (3-4, CoOp3-CoOp4)", (await Read("Mixes=All&LevelMin=3&LevelMax=4", mixInView)).Filter);
+        Assert.Equal("level between 3-4", (await Read("Mixes=infinity&LevelMin=3&LevelMax=4", mixInView)).Filter);
+    }
+
     [Fact]
     [Trait("Verifies", "CHLIST-007")]
     public async Task ANewAddressAsksForNothing()
