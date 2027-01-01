@@ -408,17 +408,6 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Guid>> GetUsersWithJudgedEntries(MixEnum mix, CancellationToken cancellationToken)
-    {
-        var mixId = MixIds.For(mix);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<ScoreEventJournalEntity>()
-            .Where(e => e.MixId == mixId && e.Perfects != null)
-            .Select(e => e.UserId)
-            .Distinct()
-            .ToArrayAsync(cancellationToken);
-    }
-
     public async Task<IReadOnlyList<Guid>> GetUsersWithPlaysInWindow(MixEnum mix, DateTimeOffset from,
         DateTimeOffset to, CancellationToken cancellationToken)
     {
@@ -442,18 +431,6 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
                                                && e.Source == ScoreJournalEntry.OfficialImportSource
                                                && e.OccurredAt >= from && e.OccurredAt <= to)
                 .OrderBy(e => e.OccurredAt)
-                .ToArrayAsync(cancellationToken))
-            .Select(Map)
-            .ToArray();
-    }
-
-    public async Task<IReadOnlyList<ScoreJournalEntry>> GetJudgedStageBreaks(Guid userId, MixEnum mix,
-        CancellationToken cancellationToken)
-    {
-        var mixId = MixIds.For(mix);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return (await database.Set<ScoreEventJournalEntity>()
-                .Where(e => e.UserId == userId && e.MixId == mixId && e.Perfects != null && e.IsStageBroken)
                 .ToArrayAsync(cancellationToken))
             .Select(Map)
             .ToArray();

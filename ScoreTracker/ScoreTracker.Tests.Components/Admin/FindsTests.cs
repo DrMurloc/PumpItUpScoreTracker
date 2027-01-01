@@ -14,7 +14,7 @@ public sealed class FindsTests
     public static TheoryData<string, string> ByTheOldName => new()
     {
         { "Clear Cache", "Clear the chart cache" }, { "Cycle all credential keys", "Make every saved PIUGAME password useless" }, { "Lock User", "Lock or unlock a player" }, { "Update Chart", "Change a chart’s video" },
-        { "Backfill max combos", "Backfill max combos" }, { "Backfill stage break causes", "Backfill stage break causes" }, { "Re-price Rise ratings", "Re-price Rise ratings" }, { "Remove Dismiss", "Answer reported comments" },
+        { "Re-price Rise ratings", "Re-price Rise ratings" }, { "Remove Dismiss", "Answer reported comments" },
         { "Re-translate everything", "Translate everything again" }, { "Retry failed", "Try failed translations again" }, { "Bulk Add Charts", "Bulk Add Charts" }, { "Ban maker", "Ban a maker" }, { "Approve, Reject", "Approve or turn down a tool" },
         { "Finish run", "Finish a week that failed at the end" }, { "Rebuild weekly highlights", "Work the weekly highlights out again" }, { "Accept - merge history", "Settle who changed their tag" }, { "Resolve", "Tick off charts the import couldn’t find" },
         { "Upload PIU Center Snapshot", "Load step charts from a file" }, { "Bind Selected Chart", "Match PIU Center names to charts" }, { "Backfill seasons", "Count what a new season missed" }, { "Dark, Semi-Dark, Live", "Turn a feature on or off" },
@@ -32,9 +32,9 @@ public sealed class FindsTests
     [Trait("Verifies", "ADMIN-020")]
     public void EveryButtonAndEveryJobIsTheFirstFindForItsOwnName()
     {
-        var names = AdminParts.All.SelectMany(part => part.OneLastPress.Concat(part.Buttons).Where(button => !button.IsNamedAfterItsMix).Select(button => button.Name).Concat(part.Jobs.Select(job => job.Name))).ToArray();
+        var names = AdminParts.All.SelectMany(part => part.Buttons.Where(button => !button.IsNamedAfterItsMix).Select(button => button.Name).Concat(part.Jobs.Select(job => job.Name))).ToArray();
 
-        Assert.True(names.Length > 50);
+        Assert.True(names.Length > 40);
         Assert.All(names, name => Assert.Contains(name, _all.Find(name)!.Shown.Select(find => find.Name)));
     }
 
@@ -74,6 +74,8 @@ public sealed class FindsTests
     [Theory]
     [InlineData("rebuild latest sessions", "New scores announce themselves")]
     [InlineData("backfill highlights", "a table that’s empty now")]
+    [InlineData("backfill max combos", "New scores do this by themselves")]
+    [InlineData("stage break causes", "It did what it was for")]
     [InlineData("rebuild phoenix speed tier list", "Every PIU Center run rebuilds it")]
     [InlineData("rebuild speed", "Every PIU Center run rebuilds it")]
     [InlineData("reprocess step files", "Loading a PIU Center release does the same")]

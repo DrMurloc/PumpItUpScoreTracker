@@ -99,7 +99,7 @@ else
         return slow.WorstHour is not { } worst ? [] : _upkeep.Starts.Select(start => start.At).Where(at => at > worst.Hour - BeforeTheWorst && at < worst.Hour.AddHours(1)).Order().ToArray();
     }
 
-    private static AdminButton? ButtonOf(RunsIn where) => where.Part.OneLastPress.Concat(where.Part.Buttons).FirstOrDefault(button => button.RunNames.Contains(where.RunName));
+    private static AdminButton? ButtonOf(RunsIn where) => where.Part.Buttons.FirstOrDefault(button => button.RunNames.Contains(where.RunName));
 
     private static string? QuestionOf(RunsIn where) => where.Job == null ? ButtonOf(where)!.Question : where.Job.Question;
 
