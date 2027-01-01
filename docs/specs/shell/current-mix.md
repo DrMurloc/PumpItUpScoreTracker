@@ -156,7 +156,8 @@ MUST show another mix instead, as the table says, while the mix pill still names
 
 | Page | Shows |
 |---|---|
-| `/Charts` with `Mixes` in its address | the mixes named there (see CHLIST-019) |
+| a song's page | the song on every mix it was on, the mix in view's charts first (see SONGPAGE-004) |
+| `/Charts` or `/Songs` with `Mixes` in its address | the mixes named there (see CHLIST-019) |
 | the chart page | the chart on the mix in view when that mix holds it, otherwise on the mix its address names (see CPAGE-006) |
 | `/PumbilityCalculator/{MixSlug}` and `/PhoenixCalculator/{MixSlug}` | the mix their address names (see PMBCALC-005, PSCALC-006) |
 | `/PumbilityCalculator` and `/PhoenixCalculator`, when the mix in view has no such page | Phoenix 2's |
