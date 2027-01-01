@@ -22,7 +22,9 @@ public sealed class DiagnosticExposureTests
         "ImportRunRecord",
         "GetLastRunsQuery",
         "GetRunsQuery",
-        "GetCrashesQuery"
+        "GetCrashesQuery",
+        "GetNewPatchQuery",
+        "PatchGatheringRecord"
     };
 
     private const string AdminFolder = UiSource.Host + "Pages/Admin/";

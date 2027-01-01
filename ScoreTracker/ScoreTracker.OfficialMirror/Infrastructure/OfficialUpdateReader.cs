@@ -42,7 +42,7 @@ internal sealed class OfficialUpdateReader(IPiuGameApi piuGame, AccountLanguage 
             {
                 var listed = await piuGame.Get20AboveSongs(mix, page, cancellationToken, client, filter);
                 var known = boards.Count;
-                foreach (var song in listed.Results) boards.TryAdd(song.Id, new OfficialBoard(song.Id, song.Name, new Uri(song.Jacket), new UpdateChart(Enum.Parse<ChartType>(song.Type), song.Difficulty)));
+                foreach (var song in listed.Results) boards.TryAdd(song.Id, new OfficialBoard(song.Id, song.Name, Uri.TryCreate(song.Jacket, UriKind.Absolute, out var jacket) ? jacket : null, new UpdateChart(Enum.Parse<ChartType>(song.Type), song.Difficulty)));
                 await PauseAsync(cancellationToken);
                 if (listed.IsEnd || boards.Count == known) break;
             }

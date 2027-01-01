@@ -29,4 +29,4 @@ public sealed record UpdateChart(ChartType Type, int Level)
 }
 
 [ExcludeFromCodeCoverage]
-public sealed record OfficialBoard(string Id, string Song, Uri Jacket, UpdateChart Chart);
+public sealed record OfficialBoard(string Id, string Song, Uri? Jacket, UpdateChart Chart);
