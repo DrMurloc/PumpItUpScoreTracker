@@ -201,6 +201,28 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task EverySignInOfTheImportSetsTheAccountToEnglishBeforeItReadsAnything()
+    {
+        var (piuGame, asked, session) = (new Mock<IPiuGameApi>(MockBehavior.Strict), new List<string>(), new HttpClient());
+        piuGame.Setup(p => p.GetSessionId(MixEnum.Phoenix2, "svc", "hunter2", It.IsAny<CancellationToken>())).Callback(() => asked.Add("sign in")).ReturnsAsync((session, "sid123"));
+        piuGame.Setup(p => p.SetLanguage(MixEnum.Phoenix2, session, "en", It.IsAny<CancellationToken>())).Callback(() => asked.Add("English")).Returns(Task.CompletedTask);
+        piuGame.Setup(p => p.GetPumbilityRankings(MixEnum.Phoenix2, It.IsAny<ChartType?>(), It.IsAny<int>(), session, It.IsAny<CancellationToken>())).Callback(() => asked.Add("read")).ReturnsAsync(new PiuGameGetPumbilityRankingResult { IsEnd = true });
+        piuGame.Setup(p => p.Get20AboveSongs(MixEnum.Phoenix2, 1, It.IsAny<CancellationToken>(), session, "")).Callback(() => asked.Add("read")).ReturnsAsync(new PiuGameGetSongsResult { IsEnd = true });
+        piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix2, 0, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), session)).Callback(() => asked.Add("read")).ReturnsAsync(new PiuGameGetChartPopularityLeaderboardResult());
+        var client = BuildClient(piuGame, serviceUsername: "svc", servicePassword: "hunter2");
+
+        await client.GetRatingBoards(MixEnum.Phoenix2, CancellationToken.None);
+        await foreach (var _ in client.GetOfficialChartBoards(MixEnum.Phoenix2, CancellationToken.None))
+        {
+        }
+
+        await client.GetOfficialChartLeaderboardEntries(MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(["sign in", "English", "read", "read", "read", "sign in", "English", "read", "sign in", "English", "read"], asked);
+    }
+
+    [Fact]
     [Trait("Verifies", "SWEEP-009")]
     public async Task Phoenix2RatingBoardsWithoutServiceCredentialsFailLoudly()
     {

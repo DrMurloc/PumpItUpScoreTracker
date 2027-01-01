@@ -1014,6 +1014,75 @@ public sealed class PiuGameApiTests
         }
     }
 
+    [Fact]
+    [Trait("Verifies", "PATCH-003")]
+    public async Task ABoardListGivesEachChartWithItsSongAndItsJacket()
+    {
+        var (client, asked) = CapturingHttpClientReturning(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "Get20AboveSongs_Phoenix2.html")));
+
+        var listed = await BuildApi("").Get20AboveSongs(MixEnum.Phoenix2, 2, CancellationToken.None, client, "27over");
+
+        Assert.Equal("/leaderboard/over_ranking.php?lv=27over&search=&&page=2", asked.Single().PathAndQuery);
+        Assert.False(listed.IsEnd);
+        Assert.Equal([("Example Song - SHORT CUT -", "Single", 20, "djBQSnVaaXJ5OE82SUkyK0x2UjR1QT09"), ("1948", "Double", 29, "K3NNRmJXSFhPeXJuTGI1VGt3cHJVQT09"), ("8 6", "CoOp", 2, "MUo0bko1TDFvTVJtaWxqUndaZmRhUT09")],
+            listed.Results.Select(song => (song.Name, song.Type, song.Difficulty, song.Id)));
+        Assert.Equal("https://piugame.com/data/song_img2/89f593a1785d3586bea230b42bc994d4.png", listed.Results[0].Jacket);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SWEEP-007")]
+    public async Task ABoardListWithoutAChartIsAFailureAndSaysWhy()
+    {
+        var failed = await Assert.ThrowsAsync<InvalidOperationException>(() => BuildApi("<html><body></body></html>").Get20AboveSongs(MixEnum.Phoenix2, 1, CancellationToken.None));
+
+        Assert.Contains("the sign-in may not have held", failed.Message);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-003")]
+    public async Task ASongsPageGivesItsNameAsItStandsThereAndTheLanguageItCameIn()
+    {
+        var (client, asked) = CapturingHttpClientReturning(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetSongPage_Korean.html")));
+
+        var page = await BuildApi("").GetSongPage(MixEnum.Phoenix2, client, "djBQ", CancellationToken.None);
+
+        Assert.Equal("/leaderboard/over_ranking_view.php?no=djBQ", asked.Single().PathAndQuery);
+        Assert.Equal(("ko", "리인카네이트 인 “A”"), (page.Language, page.SongName));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task TheLanguageOfAnAccountIsSetWithOneWord()
+    {
+        var (client, asked) = CapturingHttpClientReturning("");
+
+        await BuildApi("").SetLanguage(MixEnum.Phoenix2, client, "kr", CancellationToken.None);
+
+        Assert.Equal("https://piugame.com/ajax/language_update.php", asked.Single().ToString());
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-001")]
+    public async Task TheListOfNoticesIsReadWithTheirNumbers()
+    {
+        var notices = await BuildApi(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetUpdateNotices_Phoenix2.html"))).GetUpdateNotices(MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal([(362, "PIU PHOENIX 2 v1.04.0 update Notice"), (357, "PIU PHOENIX 2 v1.02.0 / v1.02.1 update Notice"), (318, "PIU PHOENIX v2.12.0 update Notice")], notices);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-003")]
+    public async Task ANoticeIsReadLineByLine()
+    {
+        var lines = await BuildApi(await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetUpdateNotice_Phoenix2.html"))).GetUpdateNotice(MixEnum.Phoenix2, 362, CancellationToken.None);
+
+        Assert.Equal(
+        [
+            "PIU PHOENIX 2 v1.04.0 update Notice", "Writer : Example", "Date Created : 2026-12-23", "1. New Songs (2 songs)", "1) Title : Example & Friends", "Artist : Example Artist", "BPM : 129", "Step charts : S2, D24",
+            "2) Title : Another Example", "Artist : Ω (Example)"
+        ], lines);
+    }
+
     private static PiuGameApi BuildApi(string responseHtml, PiuGameConfiguration? configuration = null)
     {
         return new PiuGameApi(

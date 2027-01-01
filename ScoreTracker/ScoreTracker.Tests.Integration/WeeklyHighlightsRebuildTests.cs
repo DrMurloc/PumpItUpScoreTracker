@@ -54,7 +54,7 @@ public sealed class WeeklyHighlightsRebuildTests : IAsyncLifetime
 
     private Task Rebuild() =>
         new LeaderboardSweepSaga(Mock.Of<IOfficialSiteClient>(), Snapshots(), Records(), Identity(),
-                Mock.Of<IChartRepository>(), Mock.Of<ITierListRepository>(), Clock(), Mock.Of<IBus>(),
+                Mock.Of<IChartRepository>(), Mock.Of<ITierListRepository>(), Clock(), new AccountLanguage(), Mock.Of<IBus>(),
                 Mock.Of<IMediator>(), NullLogger<LeaderboardSweepSaga>.Instance)
             .Consume(Message(new RebuildWeeklyHighlightsCommand(MixEnum.Phoenix2)));
 

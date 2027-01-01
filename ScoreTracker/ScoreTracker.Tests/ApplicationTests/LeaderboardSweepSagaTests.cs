@@ -44,6 +44,7 @@ public sealed class LeaderboardSweepSagaTests
         public Mock<IMediator> Mediator { get; init; } = null!;
         public Mock<IOfficialPlayerIdentityRepository> Identity { get; init; } = null!;
         public Mock<IBus> Bus { get; init; } = null!;
+        public AccountLanguage Language { get; init; } = null!;
     }
 
     private static Fixture Arrange(
@@ -121,12 +122,13 @@ public sealed class LeaderboardSweepSagaTests
         var tierLists = new Mock<ITierListRepository>();
         var mediator = new Mock<IMediator>();
         var bus = new Mock<IBus>();
+        var language = new AccountLanguage();
         var saga = new LeaderboardSweepSaga(site.Object, snapshots.Object, records.Object, identity.Object,
-            charts.Object, tierLists.Object, FakeDateTime.At(Now).Object,
+            charts.Object, tierLists.Object, FakeDateTime.At(Now).Object, language,
             bus.Object, mediator.Object,
             NullLogger<LeaderboardSweepSaga>.Instance);
         return new Fixture(site, snapshots, records, tierLists, saga)
-            { Charts = charts, Mediator = mediator, Identity = identity, Bus = bus };
+            { Charts = charts, Mediator = mediator, Identity = identity, Bus = bus, Language = language };
     }
 
     private static readonly SnapshotRun FinishedWeek = new(PreviousSnapshotId, Now.AddDays(-14),
@@ -222,6 +224,39 @@ public sealed class LeaderboardSweepSagaTests
                     MixEnum.Phoenix2))
                 .ToArray());
         return f;
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task ARunWaitsWhileTheAccountReadsKoreanAndNobodyTakesItsLanguageWhileItReads()
+    {
+        var f = Arrange();
+        var taken = f.Language.TryTake()!;
+        var takenDuringTheRun = false;
+        f.Site.Setup(s => s.GetRatingBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .Callback(() => takenDuringTheRun = f.Language.TryTake() != null).ReturnsAsync(Array.Empty<RatingBoardEntry>());
+
+        var run = f.Saga.Consume(Context());
+        Assert.False(run.IsCompleted);
+        f.Snapshots.Verify(s => s.CreateRun(It.IsAny<MixEnum>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
+        taken.Dispose();
+        await run;
+
+        f.Snapshots.Verify(s => s.Seal(SnapshotId, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.False(takenDuringTheRun);
+        Assert.NotNull(f.Language.TryTake());
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-005")]
+    public async Task ARunThatFailedLetsGoOfTheLanguage()
+    {
+        var f = Arrange();
+        f.Site.Setup(s => s.GetRatingBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).ThrowsAsync(new HttpRequestException("down"));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => f.Saga.Consume(Context()));
+
+        Assert.NotNull(f.Language.TryTake());
     }
 
     [Fact]

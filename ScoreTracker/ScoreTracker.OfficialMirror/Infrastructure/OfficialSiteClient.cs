@@ -60,17 +60,9 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         _configuration = configuration.Value;
     }
 
-    private async Task<HttpClient> GetServiceClient(MixEnum mix, CancellationToken cancellationToken)
+    private Task<HttpClient> GetServiceClient(MixEnum mix, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(_configuration.ServiceUsername) ||
-            string.IsNullOrWhiteSpace(_configuration.ServicePassword))
-            throw new InvalidOperationException(
-                "The Phoenix 2 leaderboards are login-gated: configure PiuGame:ServiceUsername and " +
-                "PiuGame:ServicePassword (a dedicated service account) to run this import.");
-
-        var (client, _) = await _piuGame.GetSessionId(mix, _configuration.ServiceUsername,
-            _configuration.ServicePassword, cancellationToken);
-        return client;
+        return _piuGame.SignInAsTheService(mix, _configuration, cancellationToken);
     }
 
     public async IAsyncEnumerable<OfficialChartBoardResult> GetOfficialChartBoards(MixEnum mix,

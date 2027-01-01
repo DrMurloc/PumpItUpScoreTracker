@@ -7,7 +7,7 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts
     internal interface IPiuGameApi
     {
         Task<PiuGameGetSongsResult> Get20AboveSongs(MixEnum mix, int page, CancellationToken cancellationToken,
-            HttpClient? client = null);
+            HttpClient? client = null, string filter = "");
 
         Task<PiuGameGetPumbilityRankingResult> GetPumbilityRankings(MixEnum mix, ChartType? chartType, int page,
             HttpClient? client, CancellationToken cancellationToken);
@@ -52,5 +52,14 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Contracts
             CancellationToken cancellationToken);
 
         Task SetCard(MixEnum mix, HttpClient client, string id, CancellationToken cancellationToken);
+
+        Task SetLanguage(MixEnum mix, HttpClient client, string language, CancellationToken cancellationToken);
+
+        Task<PiuGameGetSongPageResult> GetSongPage(MixEnum mix, HttpClient client, string songId,
+            CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<(int Id, string Title)>> GetUpdateNotices(MixEnum mix, CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<string>> GetUpdateNotice(MixEnum mix, int id, CancellationToken cancellationToken);
     }
 }

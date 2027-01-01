@@ -18,6 +18,7 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos
             public string Type { get; set; } = string.Empty;
             public int Difficulty { get; set; } = 0;
             public string Id { get; set; } = string.Empty;
+            public string Jacket { get; set; } = string.Empty;
         }
     }
 }
