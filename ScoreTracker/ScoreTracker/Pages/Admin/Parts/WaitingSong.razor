@@ -35,6 +35,10 @@
         {
             <small>Without an address it goes in with no video for that chart.</small>
         }
+        @if (Waiting.Questions.Any(question => question is { About: NotOnRise, Choices: null }))
+        {
+            <small>Without a name they’re left out.</small>
+        }
     </div>
 </div>
 
@@ -60,7 +64,8 @@
 
     private string? ErrorOf(PatchQuestion question)
     {
-        return !_wrong.Contains(question.Key) ? null : question.Choices != null ? "Pick one" : IsAVideo(question) ? "That’s no video of YouTube’s" : _answers.GetValueOrDefault(question.Key, "").Trim().Length == 0 ? "This is missing" : "That can’t be read";
+        return !_wrong.Contains(question.Key) ? null : question.Choices != null ? "Pick one" : IsAVideo(question) ? "That’s no video of YouTube’s" : _answers.GetValueOrDefault(question.Key, "").Trim().Length == 0 ? "This is missing"
+            : question.About switch { NotOnRise => "RISE has no half-double on that one either", KoreanNameTaken => "Another song has that one too", _ => "That can’t be read" };
     }
 
     private async Task AddAsync()

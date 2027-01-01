@@ -55,7 +55,8 @@ internal static class PatchQuestions
         SeveralInTheCatalog or OnOtherMixes => [new PatchQuestion("song", about, [IsNew])],
         PairLeftOpen open => [new PatchQuestion($"pair of {open.Chart}", about, [.. open.RiseLevels.Select(level => level.ToString(CultureInfo.InvariantCulture)), IsNew])],
         NoticeUnread unread => [new PatchQuestion($"charts of {unread.Words}", about, null, true)],
-        NotOnRise { Chart: { } chart, Others.Count: > 0 } missing => [new PatchQuestion($"half-double of {chart}", about, missing.Others.Select(other => other.ToString()).ToArray())],
+        NotOnRise { Chart: { } chart } missing => [new PatchQuestion($"half-double of {chart}", about, [.. missing.Others.Select(other => other.ToString()), None])],
+        NotOnRise => [new PatchQuestion("name on rise", about, null, true)],
         _ => []
     };
 

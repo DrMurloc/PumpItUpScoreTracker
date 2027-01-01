@@ -155,7 +155,7 @@
     private async Task HearAddedAsync(WaitingSongRecord added)
     {
         await ReadAsync();
-        _added = $"{added.Song.Name} {(added.Song.IsOfRiseMix ? "has its half-doubles" : "is in")}.{(_patch!.Waiting.Any(waiting => waiting.Version == added.Version) ? "" : $" All of {added.Version} is.")}";
+        _added = $"{(added.Song.IsOfRiseMix ? $"{added.Song.Name}’s half-doubles are settled" : $"{added.Song.Name} is in")}.{(_patch!.Waiting.Any(waiting => waiting.Version == added.Version) ? "" : $" All of {added.Version} is.")}";
         await OnAdded.InvokeAsync();
     }
 

@@ -104,6 +104,7 @@ public static class PatchWords
         (SeveralInTheCatalog or OnOtherMixes, _) => "What is it?",
         (PairLeftOpen open, _) => $"Which RISE chart is {open.Chart}?",
         (NoticeUnread unread, _) => $"What “{unread.Words}” means",
+        (NotOnRise { Chart: null }, _) => "Its name on RISE",
         (NotOnRise half, _) => $"Which one is {half.Chart}?",
         _ => throw new ArgumentOutOfRangeException(nameof(question))
     };
@@ -115,7 +116,8 @@ public static class PatchWords
 
     public static string WordsFor(PatchQuestion question, string choice) => question.About switch
     {
-        NotOneVideo or VideoOfNoChart or NoticeUnread when choice.Length == 0 => "None of them",
+        NotOneVideo or VideoOfNoChart { Chart: null } when choice.Length == 0 => "None of them",
+        VideoOfNoChart or NotOnRise when choice.Length == 0 => "None, leave it out",
         NotOneVideo several => several.Videos.First(video => video.Id == choice).Title,
         VideoOfNoChart { Chart: { } chart } => $"Yes, add {chart}",
         OtherChartsOnTheBoards others => choice == "boards" ? $"The boards’{(others.OnlyOnTheBoards.Count == 0 ? "" : $": {Named(others.OnlyOnTheBoards)}")}" : $"The notice’s{(others.OnlyInTheUpdate.Count == 0 ? "" : $": {Named(others.OnlyInTheUpdate)}")}",
@@ -135,7 +137,7 @@ public static class PatchWords
             TwoSpeeds => $"It {goes} in with {choice}.",
             NotOneVideo video => $"{video.Chart} {goes} in {(choice.Length == 0 ? "without a video" : $"with “{(settled.Video ?? video.Videos.First(each => each.Id == choice)).Title}”")}.",
             VideoOfNoChart { Chart: { } chart } => choice.Length == 0 ? $"{chart} stayed out." : $"{chart} {goes} in too.",
-            VideoOfNoChart or NoticeUnread when choice.Length == 0 => "It was left out.",
+            VideoOfNoChart or NoticeUnread or NotOnRise when choice.Length == 0 => "It was left out.",
             VideoOfNoChart => $"It shows {choice}.",
             OtherChartsOnTheBoards => $"It {goes} in with the {(choice == "boards" ? "boards’" : "notice’s")}.",
             SomethingLikeIt or SameNameByAnother => choice == New ? "It’s another song." : $"It’s {choice}.",
@@ -143,6 +145,7 @@ public static class PatchWords
             SeveralInTheCatalog or OnOtherMixes => $"It {goes} in as a new song.",
             PairLeftOpen open => choice == New ? $"{open.Chart} is a new chart." : $"{open.Chart} is RISE’s S{choice}.",
             NoticeUnread => $"It means {choice}.",
+            NotOnRise { Chart: null } => $"RISE calls it {choice}.",
             NotOnRise half => $"{half.Chart} is {choice}.",
             _ => choice.Length == 0 ? "It was left open." : $"You wrote {choice}."
         };

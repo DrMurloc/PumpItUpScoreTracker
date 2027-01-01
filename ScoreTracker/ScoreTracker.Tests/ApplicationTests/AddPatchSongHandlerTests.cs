@@ -51,10 +51,10 @@ public sealed class AddPatchSongHandlerTests
         _kept.Keep(new KeptPatch("1.02.0", new DateOnly(2026, 10, 15), [], [new KeptSong(1, Waits, false)]), CancellationToken.None);
     }
 
-    private Task<PatchSongAnswer> AddAsync(PatchSongRecord? shown = null, string video = "", string version = "1.02.0")
+    private Task<PatchSongAnswer> AddAsync(PatchSongRecord? shown = null, string video = "", string version = "1.02.0", string name = "")
     {
         var handler = new AddPatchSongHandler(_desk, _youTube.Object, _songs.Object, _kept, new PatchSongWriter(_songs.Object, _charts.Object, _mediator.Object), _charts.Object, _mediator.Object, NullLogger<AddPatchSongHandler>.Instance);
-        return handler.Handle(new AddPatchSongCommand(version, shown ?? Waits, new Dictionary<string, string> { ["video of CO-OP x2"] = video }), CancellationToken.None);
+        return handler.Handle(new AddPatchSongCommand(version, shown ?? Waits, new Dictionary<string, string> { ["video of CO-OP x2"] = video, ["name on rise"] = name }), CancellationToken.None);
     }
 
     private KeptSong Kept => _kept.Patches[0].Songs[0];
@@ -96,6 +96,25 @@ public sealed class AddPatchSongHandlerTests
 
         Assert.True((await AddAsync(Kept.Song)).IsIn);
         Assert.Equal(rise.Id, Assert.Single(_added).Song.Joins);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-010")]
+    [Trait("Verifies", "PATCH-012")]
+    public async Task AnAnswerThatSettlesNothingIsSaidAndNotKept()
+    {
+        var halfDoubles = new PatchSongRecord("L", PatchStanding.OfRiseMix, [], [new NotOnRise(null, [])]) { HalfDoubles = [] };
+        await _kept.Keep(new KeptPatch("1.02.0", new DateOnly(2026, 10, 15), [], [new KeptSong(1, halfDoubles, false)]), CancellationToken.None);
+        var single = new CatalogChart(Guid.NewGuid(), MixEnum.Rise, new UpdateChart(ChartType.HalfDouble, 18), false);
+        _catalog.Add(new CatalogSong(Guid.NewGuid(), "L (PIU Edit)", "Ice", [single]));
+
+        Assert.Equal(["name on rise"], (await AddAsync(halfDoubles, name: "Somebody")).Wrong);
+        Assert.Empty(Kept.Song.Settled);
+
+        Assert.True((await AddAsync(halfDoubles, name: "L (PIU Edit)")).IsIn);
+        var ghosts = new[] { (single.Id, 18) };
+        _songs.Verify(s => s.AddGhosts(MixEnum.Phoenix2, ghosts, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.True(Kept.IsIn);
     }
 
     [Fact]

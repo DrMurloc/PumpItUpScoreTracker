@@ -29,6 +29,8 @@ internal sealed class AddPatchSongHandler(PatchDesk desk, IOfficialChannelClient
             var (settled, wrong) = now.Answered(request.Answers, await VideosIn(now, request.Answers, cancellationToken));
             if (wrong.Count > 0) return new PatchSongAnswer(false) { Wrong = wrong };
             settled = place.Of(settled);
+            wrong = PatchQuestions.Of(now).Where(question => settled.Disagreements.Any(about => PatchJson.AreTheSame(about, question.About))).Select(question => question.Key).ToArray();
+            if (wrong.Count > 0) return new PatchSongAnswer(false) { Wrong = wrong };
             if (!settled.IsReady) return await Keep(kept with { Song = settled, IsIn = settled.Standing == PatchStanding.IsIn }, new PatchSongAnswer(settled.Standing == PatchStanding.IsIn));
             return await Keep(kept with { Song = await writer.Write(patch.Version, patch.Day, settled, cancellationToken), IsIn = true }, new PatchSongAnswer(true));
         }

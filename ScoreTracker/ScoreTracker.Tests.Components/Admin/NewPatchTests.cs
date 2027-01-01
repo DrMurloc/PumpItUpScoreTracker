@@ -458,7 +458,7 @@ public sealed class NewPatchTests : AdminTestBase
         PatchDisagreement[] asked =
         [
             new NotOneVideo(Chart("S1"), []), new NotOneVideo(Chart("S1"), [video]), new VideoOfNoChart(video, null), new VideoOfNoChart(video, Chart("S2")), new OtherChartsOnTheBoards([Chart("D21")], []), new NotOneBoardSong([]), new TwoSpeeds("1", [("2", 1)]), new KoreanNameTaken("예시", ["One"]), new SomethingLikeIt(["One"]),
-            new SeveralInTheCatalog(["One", "one"]), new OnOtherMixes([]), new PairLeftOpen(Chart("S1"), [3]), new SameNameByAnother("One", "Somebody Else"), new RiseSinglesLeft([3]), new NoticeUnread("S2O"), new NotOnRise(Chart("HD18"), [Chart("HD17")]), .. Enum.GetValues<PatchDetail>().Select(what => new NothingSays(what, [Chart("S1")]))
+            new SeveralInTheCatalog(["One", "one"]), new OnOtherMixes([]), new PairLeftOpen(Chart("S1"), [3]), new SameNameByAnother("One", "Somebody Else"), new RiseSinglesLeft([3]), new NoticeUnread("S2O"), new NotOnRise(Chart("HD18"), [Chart("HD17")]), new NotOnRise(null, []), .. Enum.GetValues<PatchDetail>().Select(what => new NothingSays(what, [Chart("S1")]))
         ];
 
         var questions = asked.SelectMany(about => PatchQuestions.Of(Song("Skyfall", "S1", disagreements: about) with { Charts = [new PatchChartRecord(Chart("S1"), null, null, null)] })).ToArray();

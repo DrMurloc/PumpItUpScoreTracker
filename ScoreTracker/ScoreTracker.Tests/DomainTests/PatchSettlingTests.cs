@@ -330,9 +330,21 @@ public sealed class PatchSettlingTests
         Assert.Equal(("HD20", "HD21", false), (Assert.IsType<NotOnRise>(Assert.Single(song.Disagreements)).Chart!.ToString(), string.Join(" ", ((NotOnRise)song.Disagreements[0]).Others), song.IsReady));
         Assert.Equal(("HD18 HD21", true), (string.Join(" ", Placed(Answered(song, "HD21")).Charts.Select(chart => chart.Chart)), Placed(Answered(song, "HD21")).IsReady));
 
-        var nobodys = Placed(HalfDoubles("Somebody"));
-        Assert.Null(Assert.IsType<NotOnRise>(Assert.Single(nobodys.Disagreements)).Chart);
-        Assert.Empty(PatchQuestions.Of(nobodys));
+        Assert.Equal((PatchStanding.OfRiseMix, "HD18", true), (Placed(Answered(song, "")).Standing, string.Join(" ", Placed(Answered(song, "")).Charts.Select(chart => chart.Chart)), Placed(Answered(song, "")).IsReady));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-012")]
+    public void HalfDoublesOfASongRiseCallsSomethingElseGoInUnderThatNameOrStayOut()
+    {
+        var rise = GivenInTheCatalog("L (PIU Edit)", "Ice", (MixEnum.Rise, "HD18 S17"));
+        var song = Placed(HalfDoubles("L"));
+        Assert.Null(Assert.IsType<NotOnRise>(Assert.Single(song.Disagreements)).Chart);
+
+        var known = Placed(Answered(song, "l (piu edit)"));
+        Assert.Equal(("L", true, rise.Charts[0].Id), (known.Name, known.IsReady, known.Charts.Single().Joins!.Value));
+        Assert.Equal((PatchStanding.IsIn, 0), (Placed(Answered(song, "")).Standing, Placed(Answered(song, "")).Charts.Count));
+        Assert.Equal(song.Disagreements.Single(), Placed(Answered(song, "Somebody")).Disagreements.Single(), (one, other) => PatchJson.AreTheSame(one!, other!));
     }
 
     [Fact]

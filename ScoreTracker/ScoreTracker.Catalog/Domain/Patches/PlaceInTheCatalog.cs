@@ -98,18 +98,20 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
 
     private PatchSongRecord OfRiseMix(PatchSongRecord song, IReadOnlyList<int> wished)
     {
-        var key = SongKey.Of(song.Name);
-        if (catalog.Songs.Where(each => SongKey.Of(each.Name) == key && HalfDoublesOf(each).Count > 0).ToArray() is not [var known]) return song with { Standing = PatchStanding.OfRiseMix, Charts = [], Disagreements = [new NotOnRise(null, [])] };
+        var (nowhere, called) = (new NotOnRise(null, []), song.ChoiceIn(new NotOnRise(null, [])));
+        if (called == PatchQuestions.None) return song with { Standing = PatchStanding.IsIn, Charts = [], Disagreements = [] };
+        var key = SongKey.Of(called ?? song.Name);
+        if (catalog.Songs.Where(each => SongKey.Of(each.Name) == key && HalfDoublesOf(each).Count > 0).ToArray() is not [var known]) return song with { Standing = PatchStanding.OfRiseMix, Charts = [], Disagreements = [nowhere] };
 
         var (onRise, said) = (HalfDoublesOf(known), new List<PatchDisagreement>());
         var levels = wished.Count == 0 ? onRise.Select(chart => chart.Chart.Level).ToHashSet() : wished.Where(level => onRise.Any(chart => chart.Chart.Level == level)).ToHashSet();
         foreach (var missing in wished.Where(level => onRise.All(chart => chart.Chart.Level != level)).Select(level => new NotOnRise(new UpdateChart(ChartType.HalfDouble, level), onRise.Select(chart => chart.Chart).Where(chart => !wished.Contains(chart.Level)).ToArray())))
-            if (song.ChoiceIn(missing) is { } choice && onRise.FirstOrDefault(chart => chart.Chart.ToString() == choice) is { } instead) levels.Add(instead.Chart.Level);
-            else said.Add(missing);
+            if (song.ChoiceIn(missing) is not { } choice) said.Add(missing);
+            else if (onRise.FirstOrDefault(chart => chart.Chart.ToString() == choice) is { } instead) levels.Add(instead.Chart.Level);
 
         var onPhoenix2 = known.Charts.Where(chart => chart.Mix == MixEnum.Phoenix2).Select(chart => chart.Id).ToHashSet();
         var charts = onRise.Where(chart => levels.Contains(chart.Chart.Level)).OrderBy(chart => chart.Chart.Level).Select(chart => new PatchChartRecord(chart.Chart, null, null, chart.Id) { IsThere = onPhoenix2.Contains(chart.Id) }).ToArray();
-        return song with { Name = known.Name, SongId = known.Id, Artist = known.Artist, Jacket = known.Jacket, Charts = charts, Disagreements = said, Standing = said.Count == 0 && charts.All(chart => chart.IsThere) ? PatchStanding.IsIn : PatchStanding.OfRiseMix };
+        return song with { Name = called == null ? known.Name : song.Name, SongId = known.Id, Artist = known.Artist, Jacket = known.Jacket, Charts = charts, Disagreements = said, Standing = said.Count == 0 && charts.All(chart => chart.IsThere) ? PatchStanding.IsIn : PatchStanding.OfRiseMix };
 
         static IReadOnlyList<CatalogChart> HalfDoublesOf(CatalogSong song) => song.On(MixEnum.Rise).Where(chart => chart.Chart.Type == ChartType.HalfDouble).ToArray();
     }
