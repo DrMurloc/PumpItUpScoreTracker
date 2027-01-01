@@ -83,14 +83,6 @@ internal sealed class PqlChartSet
         return Each(other, (one, two) => one & ~two);
     }
 
-    public PqlChartSet Not()
-    {
-        var turned = new PqlChartSet(_size);
-        for (var i = 0; i < _words.Length; i++) turned._words[i] = ~_words[i];
-        if (_size % Bits != 0) turned._words[^1] &= (1UL << (_size % Bits)) - 1;
-        return turned;
-    }
-
     private void Add(int chart)
     {
         _words[chart / Bits] |= 1UL << (chart % Bits);

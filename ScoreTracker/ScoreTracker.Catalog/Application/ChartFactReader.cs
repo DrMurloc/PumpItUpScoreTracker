@@ -132,23 +132,39 @@ internal sealed class ChartFactReader
     public async Task<IReadOnlyDictionary<Guid, PlayerBest>> GetBests(MixEnum mix, Guid userId,
         CancellationToken cancellationToken)
     {
-        var bests = new Dictionary<Guid, PlayerBest>();
-        if (mix.UsesLegacyScoring())
-            foreach (var (chartId, best) in await _scores.GetLegacyBests(mix, userId, cancellationToken))
-                bests[chartId] = new PlayerBest(!best.IsBroken, best.IsBroken, null, null, null,
-                    best.LetterGrade, best.Score, best.RecordedOn, null);
-        else
+        return (await GetBests([mix], userId, cancellationToken))[mix];
+    }
+
+    public async Task<IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, PlayerBest>>> GetBests(
+        IReadOnlyCollection<MixEnum> mixes, Guid userId, CancellationToken cancellationToken)
+    {
+        var bests = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, PlayerBest>>();
+        var withLetters = mixes.Where(mix => mix.UsesLegacyScoring()).ToArray();
+        if (withLetters.Length > 0)
+            foreach (var (mix, letters) in await _scores.GetLegacyBests(withLetters, userId, cancellationToken))
+                bests[mix] = letters.ToDictionary(best => best.Key, best => new PlayerBest(!best.Value.IsBroken,
+                    best.Value.IsBroken, null, null, null, best.Value.LetterGrade, best.Value.Score,
+                    best.Value.RecordedOn, null));
+        foreach (var mix in mixes.Except(withLetters))
+        {
+            var scored = new Dictionary<Guid, PlayerBest>();
             foreach (var record in await _scores.GetBestScores(mix, userId, cancellationToken))
-                bests[record.ChartId] = new PlayerBest(!record.IsBroken, record.IsBroken,
+                scored[record.ChartId] = new PlayerBest(!record.IsBroken, record.IsBroken,
                     record.Score == null ? null : (int)record.Score.Value, record.Score?.LetterGradeFor(mix),
                     record.Plate, null, null, record.RecordedDate, record.Judgements);
+            bests[mix] = scored;
+        }
 
         return bests;
     }
 
     public TimeSpan UntilNextRecount()
     {
-        var now = _clock.Now;
+        return UntilNextRecount(_clock.Now);
+    }
+
+    public static TimeSpan UntilNextRecount(DateTimeOffset now)
+    {
         var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero).AddHours(RecountHour);
         return (now < today ? today : today.AddDays(1)) - now;
     }

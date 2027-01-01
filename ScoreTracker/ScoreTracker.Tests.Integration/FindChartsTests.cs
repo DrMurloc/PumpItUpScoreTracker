@@ -146,6 +146,36 @@ public sealed class FindChartsTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "PQL-015")]
+    [Trait("Verifies", "PQL-027")]
+    [Trait("Verifies", "PQL-029")]
+    public async Task OverEveryMixTheFactsAreReadOnceAndAPlayersOldBestsInOneRead()
+    {
+        var everyMix = Enum.GetValues<MixEnum>();
+        var onXx = (await _site.Get<IChartRepository>().GetCharts(MixEnum.XX)).Single(chart => chart.Id == _s20);
+        Task SetBest(XXLetterGrade grade) => _site.Get<IXXChartAttemptRepository>()
+            .SetBestAttempt(_player, onXx, new XXChartAttempt(grade, false, null, Today), Today);
+        await SetBest(XXLetterGrade.A);
+        Assert.Equal(new[] { _s20, _s21 }.Order(), (await Find("", null, everyMix)).Order());
+        Assert.Empty(await _site.Statements(async () =>
+        {
+            Assert.Equal([_s20], await Find("level = S20 and onMix = 'XX'", null, everyMix));
+            Assert.Equal(2, (await Find("debut = false or debut = true", null, MixEnum.XX, MixEnum.Prex3)).Length);
+        }));
+
+        var first = await _site.Statements(async () =>
+            Assert.Equal([_s20], await Find("passedOn = 'XX' and passed = false", _player, everyMix)));
+        Assert.Single(first, sql => sql.Contains("[scores].[BestAttempt]"));
+        Assert.Equal(everyMix.Count(mix => !mix.UsesLegacyScoring()), first.Count(sql => sql.Contains("[scores].[PhoenixRecord]")));
+        Assert.Empty(await _site.Statements(async () => Assert.Equal([_s21], await Find("passedOn = none", _player, everyMix))));
+
+        await SetBest(XXLetterGrade.SSS);
+        var again = await _site.Statements(async () =>
+            Assert.Equal([_s20], await Find("grade = 'SSS'", _player, MixEnum.XX, MixEnum.Prex3)));
+        Assert.Contains("[scores].[BestAttempt]", Assert.Single(again));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-015")]
     public async Task ACatalogThatChangesShowsWithTheNextFilter()
     {
         var charts = _site.Get<IChartRepository>();
@@ -176,9 +206,14 @@ public sealed class FindChartsTests : IAsyncLifetime
         Assert.Equal([_s21], await Find("level = S23"));
     }
 
-    private async Task<Guid[]> Find(string filter, Guid? userId = null, MixEnum mix = MixEnum.Phoenix)
+    private Task<Guid[]> Find(string filter, Guid? userId = null, MixEnum mix = MixEnum.Phoenix)
     {
-        var found = await _site.Send(new FindChartsQuery(mix, filter, userId));
+        return Find(filter, userId, [mix]);
+    }
+
+    private async Task<Guid[]> Find(string filter, Guid? userId, params MixEnum[] mixes)
+    {
+        var found = await _site.Send(new FindChartsQuery(mixes, filter, userId));
         Assert.Null(found.Mistake);
         return found.Charts!.Select(chart => chart.Id).ToArray();
     }

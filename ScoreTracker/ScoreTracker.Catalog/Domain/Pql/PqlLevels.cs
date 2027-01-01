@@ -35,25 +35,24 @@ internal static class PqlLevels
             });
     }
 
-    public static IReadOnlyList<FilterLevel> NamedBy(PqlNode? tree, PqlMix mix)
+    public static IReadOnlyList<FilterLevel> NamedBy(PqlNode? tree, PqlMixes mixes)
     {
         var parts = PqlTree.BetweenTheOuterAnds(tree);
-        var engine = new PqlEngine(mix, PqlPlayer.Nobody);
-        var aboutLevels = parts.Where(part => IsAboutLevels(part, mix, engine)).ToArray();
+        var engine = new PqlEngine(mixes, PqlPlayer.Nobody);
+        var aboutLevels = parts.Where(part => IsAboutLevels(part, mixes, engine)).ToArray();
         if (aboutLevels.Length == 0 || parts.Except(aboutLevels).SelectMany(PqlTree.ConditionsOf)
                 .Any(condition => condition.Field == PqlFields.Level)) return [];
 
         var charts = aboutLevels.Select(engine.Find).Aggregate((one, other) => one.And(other));
-        var found = mix.Levels.Where((_, chart) => charts.Holds(chart)).ToHashSet();
-        return mix.Folders.Where(found.Contains)
+        return mixes.Folders.Where(folder => mixes.In(folder).CountWith(charts) > 0)
             .Select(folder => new FilterLevel(folder.Side, folder.Number)).ToArray();
     }
 
-    public static bool IsAboutLevels(PqlNode part, PqlMix mix, PqlEngine engine)
+    public static bool IsAboutLevels(PqlNode part, PqlMixes mixes, PqlEngine engine)
     {
         return PqlTree.ConditionsOf(part).All(condition =>
             (condition.Field == PqlFields.Level && !NamesAnOldLevel(condition)) ||
-            (condition.Field == PqlFields.Type && KeepsWholeFolders(engine.Find(condition), mix)));
+            (condition.Field == PqlFields.Type && KeepsWholeFolders(engine.Find(condition), mixes)));
     }
 
     public static bool NamesAnOldLevel(PqlCondition condition)
@@ -61,9 +60,9 @@ internal static class PqlLevels
         return condition.Values.Any(value => value.First.Level?.Side.OldName() != null);
     }
 
-    private static bool KeepsWholeFolders(PqlChartSet charts, PqlMix mix)
+    private static bool KeepsWholeFolders(PqlChartSet charts, PqlMixes mixes)
     {
-        return mix.Levels.Select((folder, chart) => (folder, charts.Holds(chart))).Distinct().Count() ==
-               mix.Folders.Count;
+        return mixes.Folders.Select(mixes.In).All(folder =>
+            folder.CountWith(charts) is var kept && (kept == 0 || kept == folder.CountWith(mixes.All)));
     }
 }

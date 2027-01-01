@@ -125,7 +125,8 @@ namespace ScoreTracker.Randomizer.Application
 
         private async Task<FoundCharts> Find(MixEnum mix, string filter, CancellationToken cancellationToken)
         {
-            return await mediator.Send(new FindChartsQuery(mix, filter, Player), cancellationToken);
+            return await mediator.Send(new FindChartsQuery(mix, filter, Player) { NeedsThePlayer = true },
+                cancellationToken);
         }
 
         private async Task<IReadOnlyList<FoundCharts>> Find(OpenDraw draw, CancellationToken cancellationToken)
@@ -209,7 +210,8 @@ namespace ScoreTracker.Randomizer.Application
             IReadOnlyList<FilterLevel> noneLeft, CancellationToken cancellationToken)
         {
             var filter = pile.Bucket.Filter;
-            var help = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter), cancellationToken);
+            var help = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter) { NeedsThePlayer = true },
+                cancellationToken);
             var ways = help.Conditions
                 .Where(condition => pile.Levels.Count == 0 || !condition.Means.IsAboutLevels).Take(MostConditionsTried)
                 .Select(condition => new HelpfulChange(HelpfulChangeKind.WithoutACondition, condition.Without, 0, [],
@@ -223,7 +225,7 @@ namespace ScoreTracker.Randomizer.Application
 
             async Task<HelpfulChange> WithLevels(HelpfulChangeKind kind, IReadOnlyList<FilterLevel> levels)
             {
-                var changed = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter) { Levels = levels },
+                var changed = await mediator.Send(new GetPqlHelpQuery(mix, Player, filter) { Levels = levels, NeedsThePlayer = true },
                     cancellationToken);
                 return new HelpfulChange(kind, changed.Text, 0, levels);
             }
@@ -257,8 +259,8 @@ namespace ScoreTracker.Randomizer.Application
             {
                 return _known.TryGetValue(filter, out var sense)
                     ? sense
-                    : _known[filter] = FilterSense.Of(await mediator.Send(new GetPqlHelpQuery(mix, player, filter),
-                        cancellationToken));
+                    : _known[filter] = FilterSense.Of(await mediator.Send(
+                        new GetPqlHelpQuery(mix, player, filter) { NeedsThePlayer = true }, cancellationToken));
             }
         }
     }

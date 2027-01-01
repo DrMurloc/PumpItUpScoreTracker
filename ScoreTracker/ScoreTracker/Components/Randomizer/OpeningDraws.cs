@@ -60,7 +60,7 @@ public sealed class OpeningDraws(IMediator mediator, MixEnum mix, Guid? userId)
         var plan = draw.Plan;
         foreach (var bucket in draw.Plan.Buckets)
         {
-            var found = await mediator.Send(new FindChartsQuery(mix, bucket.Filter, userId));
+            var found = await mediator.Send(new FindChartsQuery(mix, bucket.Filter, userId) { NeedsThePlayer = true });
             if (found.Charts == null) return null;
             plan = plan.With(bucket.Asking(found.Filter!, found.Levels!));
         }

@@ -133,12 +133,17 @@ internal static class PqlTree
 
     public static PqlNode? WithoutTheUnread(PqlNode? node)
     {
+        return Keep(node, _ => true);
+    }
+
+    public static PqlNode? Keep(PqlNode? node, Func<PqlCondition, bool> counts)
+    {
         switch (node)
         {
-            case PqlCondition:
-                return node;
+            case PqlCondition condition:
+                return counts(condition) ? node : null;
             case PqlNot not:
-                return WithoutTheUnread(not.Of) is { } of
+                return Keep(not.Of, counts) is { } of
                     ? new PqlNot(of) { Place = not.Place, WordPlace = not.WordPlace }
                     : null;
             case PqlGroup group:
@@ -146,7 +151,7 @@ internal static class PqlTree
                 var joins = new List<PqlJoin>();
                 for (var i = 0; i < group.Items.Count; i++)
                 {
-                    if (WithoutTheUnread(group.Items[i]) is not { } item) continue;
+                    if (Keep(group.Items[i], counts) is not { } item) continue;
                     if (items.Count > 0) joins.Add(group.Joins[i - 1]);
                     items.Add(item);
                 }

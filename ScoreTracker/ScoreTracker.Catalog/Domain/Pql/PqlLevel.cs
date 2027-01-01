@@ -127,6 +127,11 @@ internal static class PqlSides
             : side == PqlSide.Either && other != ChartTypeCategory.CoOp;
     }
 
+    public static bool Finds(this PqlSide side, PqlSide other)
+    {
+        return side.OldName() != null ? side == other : other.OfTheMap() is { } there && side.IsOn(there);
+    }
+
     public static PqlSide Named(string word)
     {
         var letters = word.ToLowerInvariant().Replace("-", "").Replace(" ", "");

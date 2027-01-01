@@ -286,10 +286,10 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
         return _xxAttempts.GetBestAttempts(userId, mix, cancellationToken);
     }
 
-    Task<IReadOnlyDictionary<Guid, XXChartAttempt>> IScoreReader.GetLegacyBests(MixEnum mix, Guid userId,
-        CancellationToken cancellationToken)
+    Task<IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, XXChartAttempt>>> IScoreReader.GetLegacyBests(
+        IReadOnlyCollection<MixEnum> mixes, Guid userId, CancellationToken cancellationToken)
     {
-        return _xxAttempts.GetBests(userId, mix, cancellationToken);
+        return _xxAttempts.GetBests(userId, mixes, cancellationToken);
     }
 
     async Task<IEnumerable<UserLegacyScore>> IScoreReader.GetPlayerLegacyScores(MixEnum mix,

@@ -149,6 +149,7 @@ public sealed class PqlMendsTests
         { "type <> 'Half-Double'", PqlSays.EveryChartFits, [], [], null },
         { "channel = 'J-Music'", PqlSays.AnotherMixHas, ["'J-Music'"], [], null },
         { "level = HD20", PqlSays.AnotherMixHas, ["HD20"], [], null },
+        { "version = '2.08.0' and level = S20", PqlSays.AnotherMixHas, ["'2.08.0'"], [], null },
         { "level = S20 and passed = false", PqlSays.NothingFitsAllOfIt, ["passed = false"], [1], "level = S20" },
         { "bpm > 900", PqlSays.NoChartFits, [], [], null },
         { "skill = 'Twist 90'", PqlSays.NoChartFits, [], [], null },
@@ -200,6 +201,33 @@ public sealed class PqlMendsTests
         Assert.Equal(PqlSays.AsksAboutYou, Surprise("passed = false")!.Says.Says);
         Assert.Null(Surprise("level = S20"));
         Assert.Equal(PqlSays.NothingFitsAllOfIt, Surprise("level = S20 and passed = false")!.Says.Says);
+    }
+
+    public static TheoryData<MixEnum[], string, PqlSays, string[], string[]> OverTheMixes => new()
+    {
+        { [MixEnum.Phoenix2], "version = '2.08.0'", PqlSays.AnotherMixHadIt, ["'2.08.0'", "Phoenix"], [] },
+        { [MixEnum.Phoenix2, MixEnum.XX], "version = '1.02.0'", PqlSays.NoChartFits, [], [] },
+        { [MixEnum.Phoenix2], "onMix = 'Pro 2'", PqlSays.NobodyHasItsCharts, ["'Pro 2'"], [] },
+        { [MixEnum.XX], "score >= 990000", PqlSays.LettersAndNoScores, [], ["grade >= 'S'"] },
+        { [MixEnum.XX, MixEnum.Prex3], "passDifficulty = 'Hard'", PqlSays.NobodyKnows, ["passDifficulty"], [] },
+        { [MixEnum.Prex3, MixEnum.Prex2], "level = S9", PqlSays.LevelsHadNames, [], ["level = Normal", "level = Hard", "level = Crazy"] },
+        { [MixEnum.Phoenix2, MixEnum.XX], "onMix = 'XX' and onMix = 'Prex 3'", PqlSays.EveryChartFits, [], [] }
+    };
+
+    [Theory]
+    [Trait("Verifies", "PQL-022")]
+    [Trait("Verifies", "PQL-027")]
+    [MemberData(nameof(OverTheMixes))]
+    public void WhyNothingIsFoundIsSaidOfTheMixesLookedAt(MixEnum[] mixes, string text, PqlSays says, string[] about,
+        string[] others)
+    {
+        var bee = new AMixToFilter().With("Bee S17", chart => chart.WithAddedIn("1.00.0")).Was("Bee S17", MixEnum.Prex2, 8, LegacySlot.Crazy)
+            .Was("Bee S17", MixEnum.Prex3, 9, LegacySlot.Crazy).Was("Bee S17", MixEnum.XX, 16).LookingAt(mixes);
+
+        var surprise = bee.Help(text, how: question => question with { OffersEveryMix = true }).Surprise!;
+
+        Assert.Equal((says, string.Join(' ', about)), (surprise.Says.Says, string.Join(' ', surprise.Says.Pql)));
+        Assert.Equal(others, surprise.Mends.Select(mend => mend.Text));
     }
 
     [Fact]

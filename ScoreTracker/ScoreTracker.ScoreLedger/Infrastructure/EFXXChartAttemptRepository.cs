@@ -152,24 +152,33 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
             .ToArrayAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<Guid, XXChartAttempt>> GetBests(Guid userId, MixEnum mix,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, XXChartAttempt>>> GetBests(Guid userId,
+        IReadOnlyCollection<MixEnum> mixes, CancellationToken cancellationToken = default)
     {
-        return (await _cache.GetOrCreateAsync(BestsCache(userId, mix), async entry =>
+        var all = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, XXChartAttempt>>();
+        foreach (var mix in mixes)
+            if (_cache.TryGetValue(BestsCache(userId, mix), out IReadOnlyDictionary<Guid, XXChartAttempt>? kept))
+                all[mix] = kept!;
+        var missing = mixes.Except(all.Keys).ToArray();
+        if (missing.Length == 0) return all;
+
+        var mixIds = missing.Select(MixIds.For).ToArray();
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var rows = (await database.Set<BestAttemptEntity>()
+                .Where(b => b.UserId == userId && mixIds.Contains(b.MixId))
+                .Select(b => new { b.MixId, b.ChartId, b.LetterGrade, b.IsBroken, b.Score, b.RecordedDate })
+                .ToArrayAsync(cancellationToken))
+            .ToLookup(row => row.MixId);
+        foreach (var mix in missing)
         {
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
-            var mixId = MixIds.For(mix);
-            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            var rows = await database.Set<BestAttemptEntity>()
-                .Where(b => b.UserId == userId && b.MixId == mixId)
-                .Select(b => new { b.ChartId, b.LetterGrade, b.IsBroken, b.Score, b.RecordedDate })
-                .ToArrayAsync(cancellationToken);
             var bests = new Dictionary<Guid, XXChartAttempt>();
-            foreach (var row in rows)
+            foreach (var row in rows[MixIds.For(mix)])
                 if (Attempt(row.LetterGrade, row.IsBroken, row.Score, row.RecordedDate) is { } best)
                     bests[row.ChartId] = best;
-            return bests.AsReadOnly();
-        }))!;
+            all[mix] = _cache.Set(BestsCache(userId, mix), bests.AsReadOnly(), TimeSpan.FromHours(1));
+        }
+
+        return all;
     }
 
     public async Task DeleteAllForUser(Guid userId, MixEnum? mix = null,

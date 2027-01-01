@@ -1,10 +1,10 @@
 namespace ScoreTracker.Catalog.Domain.Pql;
 
-internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
+internal sealed class PqlEngine(PqlMixes mixes, PqlPlayer player)
 {
     private readonly Dictionary<PqlField, PqlColumn> _aboutThePlayer = new();
 
-    public PqlChartSet All { get; } = PqlChartSet.Of(mix.Charts.Count, _ => true);
+    public PqlChartSet All => mixes.All;
 
     public PqlChartSet Find(PqlNode? node)
     {
@@ -17,7 +17,7 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
         {
             null => All,
             PqlCondition condition => find(condition),
-            PqlNot not => Find(not.Of, find).Not(),
+            PqlNot not => All.Without(Find(not.Of, find)),
             PqlGroup group => Find(group, find),
             _ => throw new InvalidOperationException("Only a filter that could be read finds charts.")
         };
@@ -26,21 +26,25 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
     public PqlChartSet Find(PqlCondition condition)
     {
         if (condition.Op.LeavesOut())
-            return Find(new PqlCondition(condition.Field, condition.Op.Opposite()!.Value, condition.Values)).Not();
-        if (condition.Field.Kind == PqlKind.Level) return condition.AsksWhetherKnown ? All : Levels(condition);
+            return All.Without(Find(new PqlCondition(condition.Field, condition.Op.Opposite()!.Value, condition.Values)));
+        if (condition.AsksWhetherKnown) return Known(condition.Field);
+        if (condition.Field.Kind == PqlKind.Level) return Levels(condition).And(All);
 
         var column = Column(condition.Field);
-        if (condition.AsksWhetherKnown) return column.Known;
-        var found = condition.Field.SpanOf != null ? Numbers(condition, column) : Names(condition, column);
-        return condition.Values.Any(value => value.IsNone) ? found.Or(column.Known.Not()) : found;
+        var found = (condition.Field.SpanOf != null ? Numbers(condition, column) : Names(condition, column)).And(All);
+        return condition.Values.Any(value => value.IsNone) ? found.Or(All.Without(column.Known)) : found;
+    }
+
+    public PqlChartSet Known(PqlField field)
+    {
+        return field.Kind == PqlKind.Level ? All : Column(field).Known.And(All);
     }
 
     public PqlColumn Column(PqlField field)
     {
-        if (!field.AboutThePlayer) return mix.Column(field);
+        if (!field.AboutThePlayer) return mixes.Column(field);
         if (!_aboutThePlayer.TryGetValue(field, out var column))
-            _aboutThePlayer[field] = column =
-                new PqlColumn(field, mix.Charts.Select(chart => new PqlRow(chart, player)).ToArray());
+            _aboutThePlayer[field] = column = new PqlColumn(field, mixes.Charts, player, All);
         return column;
     }
 
@@ -63,16 +67,14 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
 
     private PqlChartSet Levels(PqlCondition condition)
     {
-        return PqlChartSet.Any(mix.Charts.Count, condition.Values.SelectMany(value =>
+        return PqlChartSet.Any(mixes.Charts.Count, condition.Values.SelectMany(value =>
         {
-            var asked = value.First.Level!.Value;
-            if (asked.Side.OldName() is { } name)
-                return mix.OldLevels.Where(level => level.Name == name && Fits(level.Number, condition.Op, value))
-                    .Select(mix.In);
-            var folders = mix.Folders.Where(folder => asked.Side.IsOn(folder.Side) && Fits(folder.Number, condition.Op, value))
-                .Select(mix.In);
-            if (asked.Side.OneType() is not { } type) return folders;
-            return mix.Of(type) is { } those ? folders.Select(folder => folder.And(those)) : [];
+            var side = value.First.Level!.Value.Side;
+            var levels = mixes.ByLevel(condition.Field)
+                .Where(level => side.Finds(level.Level.Side) && Fits(level.Level.Number!.Value, condition.Op, value))
+                .Select(level => level.Charts);
+            if (side.OneType() is not { } type) return levels;
+            return mixes.Of(type) is { } those ? levels.Select(level => level.And(those)) : [];
         }));
     }
 
@@ -116,17 +118,26 @@ internal sealed class PqlEngine(PqlMix mix, PqlPlayer player)
                 .Select(name => name.Value));
         }
 
-        return PqlChartSet.Of(column.Size, values.SelectMany(value => Wanted(condition, value))
+        if (condition.Field != PqlFields.Version)
+            return Called(condition.Op, values, column, mixes.Words.ValuesOf(condition.Field));
+        return PqlChartSet.Any(column.Size, mixes.Each.Select(mix =>
+            Called(condition.Op, values, column, mixes.VersionsOf(mix)).And(mixes.On(mix))));
+    }
+
+    private static PqlChartSet Called(PqlOp op, IReadOnlyList<PqlValue> values, PqlColumn column, PqlValues? inOrder)
+    {
+        return PqlChartSet.Of(column.Size, values.SelectMany(value => Wanted(op, value, inOrder))
             .Select(name => column.ChartsCalled(PqlText.Same(name))));
     }
 
-    private IEnumerable<string> Wanted(PqlCondition condition, PqlValue value)
+    private static IEnumerable<string> Wanted(PqlOp op, PqlValue value, PqlValues? inOrder)
     {
-        var name = value.First.Name!;
-        if (!condition.Op.NeedsAnOrder() && !value.IsASpan) return [name];
-        var all = mix.Words.ValuesOf(condition.Field)!;
-        var (from, to) = (all.RankOf(name), all.RankOf((value.Last ?? value.First).Name!));
-        return all.All.Where((_, rank) => condition.Op switch
+        var (first, last) = (value.First.Name!, (value.Last ?? value.First).Name!);
+        if (!op.NeedsAnOrder() && !value.IsASpan) return [first];
+        if (!inOrder!.IsHere(first) || !inOrder.IsHere(last)) return [];
+        var (one, other) = (inOrder.RankOf(first), inOrder.RankOf(last));
+        var (from, to) = (Math.Min(one, other), Math.Max(one, other));
+        return inOrder.All.Where((_, rank) => op switch
         {
             PqlOp.Above => rank > from,
             PqlOp.AtLeast => rank >= from,

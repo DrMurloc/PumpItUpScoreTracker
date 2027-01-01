@@ -63,7 +63,7 @@
             return;
         }
 
-        var found = (await Mediator.Send(new FindChartsQuery(Mix, Bucket.Filter, UserId))).Charts ?? [];
+        var found = (await Mediator.Send(new FindChartsQuery(Mix, Bucket.Filter, UserId) { NeedsThePlayer = true })).Charts ?? [];
         _charts = found.OrderBy(chart => chart.Type.Category()).ThenBy(NumberOf).ThenBy(chart => chart.Song.Name.ToString(), StringComparer.CurrentCultureIgnoreCase).ToArray();
         var byLevel = _charts.GroupBy(chart => new Folder(chart.Type.Category().TypeOn(Mix), NumberOf(chart))).ToDictionary(level => level.Key, level => level.Count());
         _levels = (Reading.Levels.Count > 0 ? Reading.Levels.OrderBy(folder => folder.Type.Category()).ThenBy(folder => folder.Level) : byLevel.Keys.AsEnumerable()).Select(folder => (folder, byLevel.GetValueOrDefault(folder))).ToArray();
