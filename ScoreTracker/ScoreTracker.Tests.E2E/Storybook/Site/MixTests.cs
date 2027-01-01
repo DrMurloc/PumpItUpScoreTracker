@@ -95,14 +95,25 @@ public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
     [Trait("Verifies", "MIXPAGE-004")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task AnAddressWithAKindBeginsAtWhatChangedAndAReloadStaysWhereTheReaderWas(Engine engine)
+    public async Task AnAddressWithAKindBeginsAtWhatChanged(Engine engine)
     {
         await OpenMixAsync(engine, "?Show=up");
-        const string theTopOfWhatChanged = "Math.round(document.getElementById('what-changed').getBoundingClientRect().top)";
 
-        Assert.InRange(await Page.EvaluateAsync<double>(theTopOfWhatChanged), 0, 100);
-        await Page.EvaluateAsync("scrollTo(0, 0)");
+        Assert.InRange(await Page.EvaluateAsync<double>("Math.round(document.getElementById('what-changed').getBoundingClientRect().top)"), 0, 100);
+    }
+
+    [Theory]
+    [Trait("Verifies", "MIXPAGE-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ReloadedItStaysWhereTheReaderWas(Engine engine)
+    {
+        await OpenMixAsync(engine);
+        await Page.EvaluateAsync("history.replaceState(null, '', location.pathname + '?Show=songs')");
+
         await Page.ReloadAsync();
+
+        await Expect(Kind("NewSongs")).ToHaveAttributeAsync("aria-current", "true");
         await FramesAsync(5);
         Assert.Equal(0, await Page.EvaluateAsync<double>("scrollY"));
     }
