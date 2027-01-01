@@ -93,6 +93,23 @@ public sealed class ChartDetailsPageTests : ComponentTestBase
         Assert.Equal("chart-hero-title", title.ClassName);
     }
 
+    [Theory]
+    [Trait("Verifies", "CPAGE-009")]
+    [Trait("Verifies", "TOGGLE-003")]
+    [InlineData(FeatureState.Live, true, "/Songs/pop-the-track")]
+    [InlineData(FeatureState.Live, false, null)]
+    [InlineData(FeatureState.SemiDark, true, null)]
+    public void TheSongsNameInTheHeadingLeadsToTheSongsPageWhereItHasOne(FeatureState state, bool hasAPage, string? leadsTo)
+    {
+        Toggles.Set(FeatureToggle.EveryMix, state);
+        Mediator.Setup(m => m.Send(It.IsAny<GetSongOfAChartQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(hasAPage ? new SongOfAChart(PopTheTrack, 9) : null);
+
+        var title = Open(MixEnum.Phoenix, ChartType.Double, 20).Find("h1");
+
+        Assert.Equal(("Pop The Track D20", leadsTo), (title.TextContent, title.QuerySelector("a")?.GetAttribute("href")));
+        Mediator.Verify(m => m.Send(It.IsAny<GetSongOfAChartQuery>(), It.IsAny<CancellationToken>()), state == FeatureState.Live ? Times.Once : Times.Never);
+    }
+
     [Fact]
     [Trait("Verifies", "CPAGE-007")]
     public void EverySectionHasASecondLevelHeadingInTheLookOfAFifthOne()

@@ -4,6 +4,7 @@
 @using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.ChartIntelligence.Contracts
 @using ScoreTracker.ChartIntelligence.Contracts.Queries
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
@@ -30,7 +31,7 @@
             <ChartRecordPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix" @key="(_chart.Id, nameof(ChartRecordPanel))"></ChartRecordPanel>
         </div>
         <div class="chart-hero-id">
-            <h1 class="chart-hero-title">@_chart.Song.Name @_chart.DifficultyDisplay</h1>
+            <h1 class="chart-hero-title">@if (_leadsToItsSong) {<a class="chart-hero-song" href="@_chart.Song.PagePath()">@_chart.Song.Name</a>} else {@_chart.Song.Name}@(" ")@_chart.DifficultyDisplay</h1>
             <div class="chart-hero-sub">
                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L[SongTypeText.Name(_chart.Song.Type)]</MudChip>
                 <span>@L["song by {0}", _chart.Song.Artist]</span>
@@ -213,6 +214,7 @@
 @inject IUiSettingsAccessor UiSettings
 @inject ChartUrlResolver UrlResolver
 @inject NavigationManager Nav
+@inject FeatureGate Features
 @code {
     private static string Stamp(VersionStamp stamp)
     {
@@ -236,6 +238,7 @@
     private IReadOnlyList<TierListChartCard.CardSkillChip> _identityChips =
         Array.Empty<TierListChartCard.CardSkillChip>();
     private ChartPumbilityPresenceRecord? _presence;
+    private bool _leadsToItsSong;
 
 
     private PopulationVerdict? Population => _facets.OfType<PopulationVerdict>().FirstOrDefault();
@@ -284,6 +287,7 @@
 
         var chartMix = chart.Mix;
         _chart = chart;
+        _leadsToItsSong = Features.IsOn(FeatureToggle.EveryMix) && await Mediator.Send(new GetSongOfAChartQuery(chart.Id)) != null;
         _facets = await Mediator.Send(new GetChartVerdictQuery(chart.Id, chartMix));
         _siblings = (await Mediator.Send(new GetChartsBySongQuery(chartMix, chart.Song.Name)))
             .Where(c => c.IsGhost == chart.IsGhost)

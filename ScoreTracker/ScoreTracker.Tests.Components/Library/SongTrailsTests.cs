@@ -90,7 +90,7 @@ public sealed class SongTrailsTests : ComponentTestBase
         var winter = Draw([Trails.Of("Winter", ChartType.Double, (Premiere, Prex2, 8, null), (Premiere3, Prex3, 8, LegacySlot.Freestyle), (Exceed, Phoenix2, 9, null))]);
 
         Assert.Equal(["Double 8, from its left edge", "Freestyle 9, to its right edge, raised", "Half-Double 8, from its left edge"], bee.FindAll(".was:not(.once) > .then").Select(Placed));
-        Assert.Contains("--places:minmax(1.875rem,.6fr) minmax(1.875rem,.6fr) 1rem ", bee.Find(".piu-songtrails").GetAttribute("style"));
+        Assert.Contains("--places:minmax(1.88rem,.6fr) minmax(1.88rem,.6fr) 1rem ", bee.Find(".piu-songtrails").GetAttribute("style"));
         Assert.Equal(["Double 8, from its left edge", "Freestyle 8, to its right edge, raised"], winter.FindAll(".was:not(.once) > .then").Select(Placed));
 
         static string Placed(IElement name) => $"{name.TextContent}, {(name.HasAttribute("data-end") ? "to its right edge" : "from its left edge")}{(name.HasAttribute("data-up") ? ", raised" : "")}";
