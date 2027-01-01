@@ -32,7 +32,7 @@ public sealed class FilterDrawers : SitePart
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.AddContent(0, All(HidesAsTheSiteDoes, Draw.Box("p style=margin:0", Drawn), Draw.Box("b id=count", Draw.Words(_page.Count)), Draw.Box("code id=filter", Draw.Words(_page.Filter)), Draw.Box("i id=heard", Draw.Words(_heard)),
+        builder.AddContent(0, All(HidesAsTheSiteDoes, Draw.Part<FilterDrawerStyles>(), Draw.Box("p style=margin:0", Drawn), Draw.Box("b id=count", Draw.Words(_page.Count)), Draw.Box("code id=filter", Draw.Words(_page.Filter)), Draw.Box("i id=heard", Draw.Words(_heard)),
             Draw.Part<Button>(("id", "open"), ("Icon", IconName.Settings), ("Opens", Drawer), ("Count", _page.Conditions.Count), ("ChildContent", Draw.Words("Filters"))),
             Draw.Part<FilterDrawerSaid>(("Conditions", _page.Conditions), ("Mix", _mix), ("Opens", Drawer), ("OnOpen", Hears<FilterPart?>(part => { if (part == null) _ = _drawer.TurnToPqlAsync(); })),
                 ("OnTakeOut", Hears<PqlHelpCondition>(condition => Show(condition.Without))), ("OnClear", Does(() => Show(""))))));

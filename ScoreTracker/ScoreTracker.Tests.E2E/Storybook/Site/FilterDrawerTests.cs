@@ -33,6 +33,7 @@ public sealed class FilterDrawerTests(StorybookFixture storybook) : LabTest(stor
     private Task ExpectFilterAsync(string filter) => Expect(Box("filter")).ToHaveTextAsync(filter);
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
     [Trait("Verifies", "CHOOSE-021")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -65,6 +66,7 @@ public sealed class FilterDrawerTests(StorybookFixture storybook) : LabTest(stor
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-015")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task WhatIsPressedIsHeardAtOnceAndEverythingDoneInTheDrawerIsOneStepBack(Engine engine)
@@ -86,6 +88,7 @@ public sealed class FilterDrawerTests(StorybookFixture storybook) : LabTest(stor
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-018")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
     public async Task APieceOfWhatIsOnOpensTheDrawerAtItsOwnPartEvenTheFirstTime(Engine engine)

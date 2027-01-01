@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Catalog.Domain.Pql;
+using ScoreTracker.Catalog.Domain.Search;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -21,14 +22,38 @@ internal static class FilteredSongs
 
     private static readonly ConcurrentDictionary<MixEnum, Lazy<(PqlMixes Mixes, PqlPlayer Player)>> All = new();
 
-    public static FilterAsOptions Answer(GetFilterOptionsQuery asked) => PqlOptions.Answer(Around(asked.Mixes, asked.UserId, new GetPqlHelpQuery(asked.Mixes, asked.UserId, asked.Filter) { OffersEveryMix = true }), asked);
+    public static IReadOnlyList<Chart> ChartsOn(MixEnum mix) => On(mix).Mixes.Charts.Select(facts => facts.Chart).ToArray();
 
-    public static PqlHelp Answer(GetPqlHelpQuery asked) => new PqlHelper(Around(asked.Mixes, asked.UserId, asked), asked).Answer();
+    public static bool IsPassed(Chart chart) => On(chart.Mix).Player.Bests[chart.Mix].GetValueOrDefault(chart.Id)?.Passed == true;
 
-    private static PqlContext Around(IReadOnlyCollection<MixEnum> mixes, Guid? player, GetPqlHelpQuery asked)
+    public static FilterAsOptions Answer(GetFilterOptionsQuery asked) => PqlOptions.Answer(Around(asked.Mixes, asked.UserId, new GetPqlHelpQuery(asked.Mixes, asked.UserId, asked.Filter) { OffersEveryMix = true }, asked.PlainSearch), asked);
+
+    public static PqlHelp Answer(GetPqlHelpQuery asked) => new PqlHelper(Around(asked.Mixes, asked.UserId, asked, asked.PlainSearch), asked).Answer();
+
+    public static (ChartListPage Page, IReadOnlySet<Guid> Found) Answer(GetChartListQuery asked)
     {
-        var made = All.GetOrAdd(mixes.Single(), mix => new Lazy<(PqlMixes, PqlPlayer)>(() => Make(mix))).Value;
-        return new PqlContext(made.Mixes, player == null ? PqlPlayer.Nobody : made.Player, asked, CancellationToken.None);
+        var filter = asked.Filter ?? "";
+        var (mixes, search) = (On(asked.Mixes.Single()).Mixes, new ChartListSearch(Around(asked.Mixes, asked.UserId, new GetPqlHelpQuery(asked.Mixes, asked.UserId, filter) { OffersEveryMix = true }, null), filter, Named(asked.Mixes.Single(), asked.Text)));
+        var found = Enumerable.Range(0, mixes.Charts.Count).Where(search.Found.Holds).Select(at => mixes.Charts[at].Chart.Id).ToHashSet();
+        return (new ChartListPage([], found.Count, asked.Page ?? 1)
+        {
+            Filter = filter, WrittenFilter = search.Written, IsWhole = search.IsWhole, LeftOut = search.LeftOut, Conditions = search.Conditions, CountWithoutText = search.CountWithoutText, QuickFilters = search.QuickFilters,
+            KnownFields = mixes.Fields.Select(field => field.Name).ToArray()
+        }, found);
+    }
+
+    private static PqlContext Around(IReadOnlyCollection<MixEnum> mixes, Guid? player, GetPqlHelpQuery asked, string? typed)
+    {
+        var made = On(mixes.Single());
+        return new PqlContext(made.Mixes, player == null ? PqlPlayer.Nobody : made.Player, asked, CancellationToken.None, Named(mixes.Single(), typed));
+    }
+
+    private static (PqlMixes Mixes, PqlPlayer Player) On(MixEnum mix) => All.GetOrAdd(mix, one => new Lazy<(PqlMixes, PqlPlayer)>(() => Make(one))).Value;
+
+    private static PqlChartSet? Named(MixEnum mix, string? typed)
+    {
+        var charts = On(mix).Mixes.Charts;
+        return string.IsNullOrWhiteSpace(typed) ? null : PqlChartSet.Of(charts.Count, at => charts[at].Chart.Song.Name.ToString().Contains(typed, StringComparison.OrdinalIgnoreCase));
     }
 
     private static (PqlMixes, PqlPlayer) Make(MixEnum mix)
