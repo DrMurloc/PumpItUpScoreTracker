@@ -194,7 +194,7 @@ public sealed class FilterOptionsTests
     [InlineData("version <= '1.01'", "ThroughTheMixes")]
     [InlineData("onMix <> 'XX' and onMix in ('XX', 'Phoenix') and debutMix = 'Phoenix'", "ThroughTheMixes,PQL,ThroughTheMixes")]
     [InlineData("passedOn <> 'NX2' and passedOn <> none", "OtherMixes,OtherMixes")]
-    [InlineData("song contains 'bee' and everLevel = S16", "PQL,PQL")]
+    [InlineData("song contains 'bee' and everLevel = S16", "PQL,Level")]
     [InlineData("channel in ('K-Pop', 'Xross')", "PQL")]
     public void WhatNoButtonIsLitForIsSaidInWords(string filter, string saidIn)
     {
