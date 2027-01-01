@@ -106,7 +106,9 @@
         if (_field != null) await _field.SettledAsync();
         await OpenChanged.InvokeAsync(false);
         await Task.Delay(UntilItIsGone);
-        if (!_isOpen) (_side, _songArtist, _stepArtist) = (Side.Options, "", "");
+        if (_isOpen) return;
+        (_side, _songArtist, _stepArtist) = (Side.Options, "", "");
+        if (_filter != Filter) (_options, _count) = (null, null);
     }
 
     private async Task TakeAnewAsync()

@@ -13,7 +13,7 @@
 
     [Parameter] [EditorRequired] public IReadOnlyList<ListSort> Sorts { get; set; } = [];
 
-    private ListSort Now => Sorts.FirstOrDefault(sort => sort.By == List.Asked.Sort) ?? Sorts[0];
+    private ListSort Now => ListSort.In(Sorts, List.Asked.Sort);
 
     protected override void OnParametersSet()
     {

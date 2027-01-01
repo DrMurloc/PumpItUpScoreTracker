@@ -42,7 +42,7 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetFilterOptionsQuery>(), It.IsAny<CancellationToken>())).Returns((IRequest<FilterAsOptions> asked, CancellationToken _) =>
         {
             _offered.Add((GetFilterOptionsQuery)asked);
-            return Task.FromResult(_charts.Options("", how: _ => (GetFilterOptionsQuery)asked));
+            return OfferAsync((GetFilterOptionsQuery)asked);
         });
         Mediator.Setup(m => m.Send(It.IsAny<GetChartListQuery>(), It.IsAny<CancellationToken>())).Returns((IRequest<ChartListPage> asked, CancellationToken _) => ListAsync((GetChartListQuery)asked));
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayersChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new PlayersCharts(new HashSet<Guid>(), new HashSet<Guid>(), new HashSet<Guid>(), new HashSet<Guid>(), new HashSet<Guid>()));
@@ -53,6 +53,36 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
         this.RenderInteractive();
     }
 
+    private static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(30);
+
+    private readonly List<TaskCompletionSource> _heldLists = [];
+    private readonly List<TaskCompletionSource> _heldOffers = [];
+    private bool _holdsLists;
+    private bool _holdsOffers;
+
+    private static Task Held(List<TaskCompletionSource> held, bool holds)
+    {
+        if (!holds) return Task.CompletedTask;
+        held.Add(new TaskCompletionSource());
+        return held[^1].Task;
+    }
+
+    private async Task<FilterAsOptions> OfferAsync(GetFilterOptionsQuery asked)
+    {
+        await Held(_heldOffers, _holdsOffers);
+        return _charts.Options("", how: _ => asked);
+    }
+
+    private async Task LetGoAsync(Page page, List<TaskCompletionSource> held, bool newestFirst = true)
+    {
+        (_holdsLists, _holdsOffers) = (false, false);
+        var all = newestFirst ? held.AsEnumerable().Reverse().ToArray() : held.ToArray();
+        held.Clear();
+        foreach (var each in all) await page.InvokeAsync(each.SetResult);
+    }
+
+    private static Task Within(Func<Task> all) => Task.Run(all).WaitAsync(LongerThanItEverTakes);
+
     private Func<GetChartListQuery, Task> Meanwhile { get; set; } = _ => Task.CompletedTask;
 
     private void SignIn(bool isIn = true) => CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(isIn);
@@ -61,6 +91,7 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
     {
         _listed.Add(asked);
         await Meanwhile(asked);
+        await Held(_heldLists, _holdsLists);
         var options = _charts.Options("", how: _ => new GetFilterOptionsQuery(MixEnum.Phoenix2, asked.UserId, asked.Filter ?? "") { Open = [] });
         var quick = options.Conditions.Any(condition => condition.Text == "passed = false");
         return new ChartListPage([new ChartSearchResult(new ChartBuilder().WithSongName($"Found {asked.Text} {asked.Filter}").WithMix(MixEnum.Phoenix2).Build(), MixEnum.Phoenix2, [], null, null, null, null, null, null, 0, 0, null)], options.Count, asked.Page ?? 1)
@@ -115,26 +146,6 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
         Assert.Equal("/Charts?Text=slam&Filter=level = S22 and passed = false", AddressOf(page));
         Assert.EndsWith(" step", Written(page), StringComparison.Ordinal);
         Assert.Equal(["S22"], Pieces(page));
-    }
-
-    [Fact]
-    [Trait("Verifies", "CHLIST-018")]
-    public async Task ACrossThatIsPressedWhileAnAnswerIsOutTakesItsConditionOutOfTheNewestFilter()
-    {
-        var (never, late) = (new TaskCompletionSource(), new TaskCompletionSource<FilterAsOptions>());
-        var page = Open("?Filter=level = S22 and skill = 'Twists'");
-        Meanwhile = asked => asked.Filter!.Contains("level = S22", StringComparison.Ordinal) ? never.Task : Task.CompletedTask;
-        await page.Find(".piu-quick input").ChangeAsync(new ChangeEventArgs { Value = true });
-        page.WaitForAssertion(() => Assert.Equal("level = S22 and skill = 'Twists' and passed = false", _listed[^1].Filter));
-        Mediator.Setup(m => m.Send(It.IsAny<GetFilterOptionsQuery>(), It.IsAny<CancellationToken>())).Returns(late.Task);
-
-        var press = page.FindAll(".cl-said .out")[0].ClickAsync(new MouseEventArgs());
-        Assert.False(press.IsCompleted);
-        late.SetResult(_charts.Options("level = S22 and skill = 'Twists' and passed = false"));
-        await press;
-
-        Assert.Equal("/Charts?Filter=skill = 'Twists' and passed = false", AddressOf(page));
-        Assert.Null(page.Find("[data-cl-live]").GetAttribute("aria-busy"));
     }
 
     [Fact]
@@ -273,4 +284,99 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
         await TurnAsync(page, isOpen: true);
         Assert.Equal("", _offered[^1].Filter);
     }
+
+    public static TheoryData<string, string, bool> WhatOvertakesWhat()
+    {
+        var all = new TheoryData<string, string, bool>();
+        foreach (var (before, filter) in new[] { ("a word", "level = S22"), ("To Do", "level = S22"), ("a quick filter", "level = S22 and passed = false"), ("a cross", "") })
+        foreach (var newestFirst in new[] { true, false })
+            all.Add(before, filter.Length == 0 ? "songType = 'Remix'" : $"{filter} and songType = 'Remix'", newestFirst);
+        return all;
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [MemberData(nameof(WhatOvertakesWhat))]
+    public Task APressInTheDrawerBuildsOnWhatIsStillOnItsWayAndIsNeverLost(string before, string filter, bool newestFirst) => Within(async () =>
+    {
+        var page = Open("?Filter=level = S22");
+        _holdsLists = true;
+        await DoAsync(page, before);
+        await TurnAsync(page, isOpen: true);
+        await PressAsync(page, "Remix");
+        await TurnAsync(page, isOpen: false);
+
+        await LetGoAsync(page, _heldLists, newestFirst);
+
+        ExpectItToRest(page, before == "a word" ? $"/Charts?Text=slam&Filter={filter}" : $"/Charts?Filter={filter}");
+        Assert.Equal(filter, _listed[^1].Filter);
+        Assert.EndsWith(" step", Written(page), StringComparison.Ordinal);
+    });
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-018")]
+    [InlineData("a cross", false, "songType = 'Remix'")]
+    [InlineData("a cross", true, "songType = 'Remix'")]
+    [InlineData("a quick filter", false, "level = S22 and songType = 'Remix' and passed = false")]
+    [InlineData("a quick filter", true, "level = S22 and songType = 'Remix' and passed = false")]
+    public Task WhatIsPressedOverTheListWaitsForTheDrawersAnswerThoughSomethingElseOvertakesIt(string then, bool hasSavedMeanwhile, string filter) => Within(async () =>
+    {
+        var page = Open("?Filter=level = S22");
+        await TurnAsync(page, isOpen: true);
+        _holdsLists = true;
+        await PressAsync(page, "Remix");
+        await TurnAsync(page, isOpen: false);
+        if (hasSavedMeanwhile) await DoAsync(page, "To Do");
+        await DoAsync(page, then);
+
+        await LetGoAsync(page, _heldLists);
+
+        ExpectItToRest(page, $"/Charts?Filter={filter}");
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task WhoGoesBackAgainBeforeTheDrawersAnswerIsThereLeavesWhatWasDoneInItBehind() => Within(async () =>
+    {
+        var page = Open("?Filter=level = S22");
+        await TurnAsync(page, isOpen: true);
+        _holdsOffers = true;
+        await PressAsync(page, "Remix");
+        var shut = TurnAsync(page, isOpen: false);
+        await page.InvokeAsync(() => page.Instance.Went("/Charts?Text=bee"));
+
+        await LetGoAsync(page, _heldOffers);
+        await shut;
+
+        ExpectItToRest(page, "/Charts?Text=bee");
+        Assert.Null(Written(page));
+        Assert.DoesNotContain(_listed, asked => asked.Filter?.Contains("Remix", StringComparison.Ordinal) == true);
+        Assert.Empty(page.FindAll(".fd-options"));
+        await TurnAsync(page, isOpen: true);
+        Assert.Equal(("", "bee"), (_offered[^1].Filter, _offered[^1].PlainSearch));
+        await PressAsync(page, "Remix");
+        page.WaitForAssertion(() => Assert.Equal("songType = 'Remix'", _listed[^1].Filter));
+    });
+
+    private static async Task DoAsync(Page page, string what)
+    {
+        var view = page.FindComponent<ChartListView>().Instance;
+        await page.InvokeAsync(() =>
+        {
+            _ = what switch
+            {
+                "a word" => view.OnType.InvokeAsync("slam"),
+                "To Do" => view.OnToDo.InvokeAsync(view.List.Page.Charts[0].Chart),
+                "a quick filter" => view.OnQuick.InvokeAsync(QuickFilterKind.NotPassed),
+                _ => view.OnTakeOut.InvokeAsync(view.List.Page.Conditions.First(condition => condition.Text == "level = S22"))
+            };
+        });
+    }
+
+    private static void ExpectItToRest(Page page, string address) => page.WaitForAssertion(() =>
+    {
+        Assert.Null(page.Find("[data-cl-live]").GetAttribute("aria-busy"));
+        Assert.Equal(address, AddressOf(page));
+    }, LongerThanItEverTakes);
 }

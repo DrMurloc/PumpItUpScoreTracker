@@ -301,7 +301,7 @@ public sealed class ChartListPageTests : ComponentTestBase
         Assert.Empty(page.FindAll(".piu-chart button"));
         Assert.Empty(_players);
         Assert.Null(Assert.Single(_asked).Sort);
-        Assert.DoesNotContain(page.FindAll(".cl-shown a"), sort => sort.TextContent.Contains("My", StringComparison.Ordinal));
+        Assert.DoesNotContain(page.FindAll(".cl-shown a"), sort => sort.TextContent.Contains("My", StringComparison.Ordinal) || sort.TextContent.Contains("Yours", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -348,11 +348,39 @@ public sealed class ChartListPageTests : ComponentTestBase
         var page = First("?Text=slam&Sort=NPS&Page=2");
 
         var sorts = page.FindAll(".cl-shown a");
-        Assert.Equal(["Level", "Scoring level", "Pass Difficulty", "Popularity", "Newest content", "Name", "BPM", "NPS", "Duration", "My grade", "My recent"], sorts.Select(sort => sort.QuerySelector(".by")!.TextContent));
+        Assert.Equal(["Yours first", "Level", "Scoring level", "Pass Difficulty", "Popularity", "Newest content", "Name", "BPM", "NPS", "Duration", "My grade", "My recent"], sorts.Select(sort => sort.QuerySelector(".by")!.TextContent));
         Assert.Equal("NPS", sorts.Single(sort => sort.GetAttribute("aria-checked") == "true").QuerySelector(".by")!.TextContent);
-        Assert.Equal("/Charts?Text=slam&Sort=NPS~back", Uri.UnescapeDataString(sorts[7].GetAttribute("href")!));
-        Assert.Equal("/Charts?Text=slam", sorts[0].GetAttribute("href"));
+        Assert.Equal("/Charts?Text=slam&Sort=NPS~back", Uri.UnescapeDataString(sorts[8].GetAttribute("href")!));
+        Assert.Equal("/Charts?Text=slam", sorts[1].GetAttribute("href"));
         Assert.All(page.FindAll(".piu-chart"), card => Assert.Contains("NPS 7.3", card.TextContent, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("?Sort=Yours first", "Yours first, most mixes", "/Charts?Sort=Yours first~back")]
+    [InlineData("?Sort=Yours first~back", "Yours first, fewest mixes", "/Charts?Sort=Yours first")]
+    [Trait("Verifies", "CHLIST-006")]
+    public void YoursFirstStandsAtTheTopOfTheMenuAndLevelIsStillWhatTheListOpensWith(string query, string says, string pressed)
+    {
+        var page = First(query);
+
+        Assert.Equal(says, page.Find(".cl-sort .label").TextContent);
+        Assert.Equal(pressed, Uri.UnescapeDataString(page.Find(".cl-shown a").GetAttribute("href")!).Replace('+', ' '));
+        Assert.Equal((ChartSearchSort.YoursFirst, query.EndsWith("back", StringComparison.Ordinal)), (_asked[0].Sort, _asked[0].IsTurnedRound));
+        Assert.Equal("Level, highest first", First().FindAll(".cl-sort .label")[^1].TextContent);
+    }
+
+    [Theory]
+    [InlineData(UiDensity.Compact, ".piu-value")]
+    [InlineData(UiDensity.Table, "[aria-sort=ascending], [aria-sort=descending]")]
+    [Trait("Verifies", "CHLIST-006")]
+    public void YoursFirstPrintsNothingAndHasNoColumn(UiDensity look, string what)
+    {
+        Shows(look);
+
+        var page = First("?Sort=Yours first");
+
+        Assert.Empty(page.FindAll(what));
+        Assert.DoesNotContain(page.FindAll(".cl-table th"), head => head.TextContent.Contains("Yours", StringComparison.Ordinal));
     }
 
     [Fact]

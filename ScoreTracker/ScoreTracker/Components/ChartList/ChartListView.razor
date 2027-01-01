@@ -112,7 +112,7 @@ else
     {
         _notes = new ListNotes(L, Clock.Now);
         _sorts = ListSort.OfferedTo(List.Reader != null, L);
-        _sortedBy = Density == UiDensity.Compact && List.Asked.Sort is { } sort and not (ChartSearchSort.Level or ChartSearchSort.Name)
+        _sortedBy = Density == UiDensity.Compact && List.Asked.Sort is { } sort and not (ChartSearchSort.Level or ChartSearchSort.Name or ChartSearchSort.YoursFirst)
             ? [new ScoreTracker.Components.Column<ChartItem>(_sorts.First(each => each.By == sort).Words, item => _notes.InShort(sort, List.Page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]
             : [];
     }

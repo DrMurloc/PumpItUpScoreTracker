@@ -52,7 +52,23 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
         Assert.Equal(turned, Said(await List(sort: sort, isTurnedRound: true, userId: PlayerOne)));
     }
 
+    [Fact]
+    [Trait("Verifies", "CHLIST-006")]
+    public async Task YoursFirstGoesByTheMixesEachWasPlayedOnAndWhatWasntPlayedHereFollowsTheHardestFirstBothWays()
+    {
+        var (everywhere, twice, hereHard, hereEasy) = (ALife("Everywhere", (MixEnum.XX, 15), (MixEnum.Phoenix, 15), (MixEnum.Phoenix2, 15)), ALife("Twice", (MixEnum.Phoenix, 16), (MixEnum.Phoenix2, 16)), AChart("Hard", 23), AChart("Easy", 17));
+        var (elsewhere, never) = (ALife("Elsewhere", (MixEnum.Phoenix, 20), (MixEnum.Phoenix2, 20)), AChart("Never", 25));
+        Seed([..everywhere, ..twice, ..elsewhere, hereHard, hereEasy, never]);
+        SeedLetters(MixEnum.XX, (everywhere[0], ALetter(XXLetterGrade.A)));
+        SeedBests(MixEnum.Phoenix, PlayerOne, ABest(everywhere[1], 950_000), ABest(twice[0], 950_000), ABest(elsewhere[0], 950_000));
+        SeedBests(MixEnum.Phoenix2, PlayerOne, ABest(everywhere[2], 900_000, isBroken: true), ABest(twice[1], 950_000), ABest(hereHard, 950_000), ABest(hereEasy, 950_000));
+
+        Assert.Equal("Everywhere S15, Twice S16, Hard S23, Easy S17, Never S25, Elsewhere S20", Said(await List(sort: ChartSearchSort.YoursFirst, userId: PlayerOne)));
+        Assert.Equal("Easy S17, Hard S23, Twice S16, Everywhere S15, Never S25, Elsewhere S20", Said(await List(sort: ChartSearchSort.YoursFirst, isTurnedRound: true, userId: PlayerOne)));
+    }
+
     [Theory]
+    [InlineData(ChartSearchSort.YoursFirst)]
     [InlineData(ChartSearchSort.MyGrade)]
     [InlineData(ChartSearchSort.MyRecent)]
     [Trait("Verifies", "CHLIST-006")]

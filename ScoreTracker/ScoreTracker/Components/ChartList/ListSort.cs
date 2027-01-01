@@ -11,6 +11,9 @@ public sealed record ListSort(ChartSearchSort By, string Words, string First, st
 
     public bool IsDown(bool isTurnedRound) => StartsUp == isTurnedRound;
 
+    public static ListSort In(IReadOnlyList<ListSort> offered, ChartSearchSort? asked) =>
+        offered.FirstOrDefault(sort => sort.By == asked) ?? offered.First(sort => sort.By == ChartSearchSort.Level);
+
     public static IReadOnlyList<ListSort> OfferedTo(bool isSignedIn, IStringLocalizer<App> L)
     {
         ListSort[] everybodys =
@@ -28,6 +31,7 @@ public sealed record ListSort(ChartSearchSort By, string Words, string First, st
         return isSignedIn
             ?
             [
+                new(ChartSearchSort.YoursFirst, L["Yours first"], L["most mixes"], L["fewest mixes"]),
                 .. everybodys,
                 new(ChartSearchSort.MyGrade, L["Charts: My grade"], L["highest first"], L["lowest first"]),
                 new(ChartSearchSort.MyRecent, L["My recent"], L["newest first"], L["oldest first"])
