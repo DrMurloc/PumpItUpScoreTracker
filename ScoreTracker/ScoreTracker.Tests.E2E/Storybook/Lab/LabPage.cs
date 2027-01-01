@@ -6,6 +6,7 @@ using ScoreTracker.Storybook;
 using ScoreTracker.Tests.E2E.Storybook.Site;
 using ScoreTracker.Web.Components.ChartDetails;
 using ScoreTracker.Web.Components.ChartList;
+using ScoreTracker.Web.Components.Songs;
 
 namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
@@ -122,6 +123,8 @@ public sealed class LabPage : ComponentBase
             "LiveCrewMap" => Draw.Live<CrewMap>(),
             "Nights" => Draw.Part<Nights>(),
             "ChartList" => Draw.Part<FirstChartList>(),
+            "Song" => Draw.Part<ASong>(("Address", "slam")),
+            "OldSongs" => Draw.All(Draw.Part<SongTrails>(("Charts", MadeUpSongPages.FromTheLastMixesBeforeExceed), ("Mix", ScoreTracker.SharedKernel.Enums.MixEnum.Phoenix2)), Draw.Part<SongTrails>(("Charts", SampleTrails.Slam), ("Mix", ScoreTracker.SharedKernel.Enums.MixEnum.XX))),
             "LiveRankings" => Draw.Part<Rankings>(),
             "LivePlainList" => Draw.Part<PlainLists>(),
             "LivePlainListOfTiers" => Draw.Part<PlainLists>(("Look", ListLook.OfTiers)),
