@@ -57,7 +57,7 @@ else
 
     private RenderFragment? Line => Item.Note is { } words ? @<text>@words</text> : Item.List?.Note;
 
-    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && Line == null && Actions == null && !HasTrail;
+    private bool HasSkillsAtItsFoot => Item.Skills.Count > 0 && Line == null && (Actions == null || Item.ShowCredits) && !HasTrail;
 
     private string? Wide => Item.Value?.Length switch
     {
