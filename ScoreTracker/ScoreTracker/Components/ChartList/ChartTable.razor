@@ -13,9 +13,9 @@
 
     [Parameter] [EditorRequired] public ListNotes Notes { get; set; } = null!;
 
-    [Parameter] [EditorRequired] public IReadOnlyList<ListSort> Sorts { get; set; } = [];
+    [Parameter] [EditorRequired] public IReadOnlyList<ChartSort> Sorts { get; set; } = [];
 
-    private ListSort Now => ListSort.In(Sorts, List.Asked.SortInUse);
+    private ChartSort Now => (ChartSort)ListSort.In(Sorts, List.Asked);
 
     protected override void OnParametersSet()
     {
@@ -37,12 +37,12 @@
         if (Knows("passDifficulty")) yield return new Place(new(L["Pass Difficulty"], PassDifficulty) { Width = "6.25rem", Drop = 4 }, ChartSearchSort.PassDifficulty);
         if (Knows("scoringLevel")) yield return new Place(new(L["Scoring level"], ListNotes.LevelOf) { Width = "5.25rem", Drop = 3, Number = true }, ChartSearchSort.ScoringLevel);
         if (Knows("nps")) yield return new Place(new(L["NPS"], ListNotes.NpsOf) { Width = "4rem", Drop = 2, Number = true }, ChartSearchSort.Nps);
-        if (Knows("bpm")) yield return new Place(new(L["BPM"], result => Notes.SpeedOf(result.Chart.Song, toWords: false)) { Width = "5.25rem", Drop = 1, Number = true }, ChartSearchSort.Bpm);
+        if (Knows("bpm")) yield return new Place(new(L["BPM"], result => SongFacts.SpeedOf(result.Chart.Song)) { Width = "5.25rem", Drop = 1, Number = true }, ChartSearchSort.Bpm);
         if (Now.By is ChartSearchSort.Duration or ChartSearchSort.Popularity or ChartSearchSort.MyRecent or ChartSearchSort.LevelChanges || List.IsOfSeveral && Now.By == ChartSearchSort.DebutEra) yield return new Place(new(Now.Words, result => Notes.InShort(Now.By, result)) { Width = "6.5rem", Number = true }, Now.By);
         if (List.Reader != null) yield return new Place(new(L["Charts: My score"], MyScore) { Width = "9.75rem", Number = true }, ChartSearchSort.MyGrade);
     }
 
-    private bool Knows(string field) => List.Page.KnownFields.Contains(field);
+    private bool Knows(string field) => List.Charts.KnownFields.Contains(field);
 
     private RenderFragment Level(ChartSearchResult result) => @<span data-chart="@result.Chart.Id"><span class="piu-hide">@result.Chart.Song.Name, </span><ScoreTracker.Components.DifficultyBubble Chart="result.Chart" Mix="result.Chart.Mix" NamesItsType="true" />@if (List.NamesTheMixOf(result.Chart)) {<small class="cl-on" translate="no">@result.Chart.Mix.GetShortName()</small>}</span>;
 
@@ -50,15 +50,13 @@
 
     private RenderFragment From(ChartSearchResult result) => @<span class="piu-from" data-new="@(result.Chart.OriginalMix == result.Chart.Mix ? "" : null)">@(result.Chart.OriginalMix == result.Chart.Mix ? L["Charts: New"] : L["Charts: From {0}", result.Chart.OriginalMix.GetShortName()])</span>;
 
-    private RenderFragment Life(ChartSearchResult result) => @<LevelTrail Chart="result.Chart" Stops="ListedCharts.TrailOf(result)" />;
+    private RenderFragment Life(ChartSearchResult result) => @<LevelTrail Chart="result.Chart" Stops="ListedCharts.TrailOf(result.Life)" Href="@result.Chart.Song.PagePath()" />;
 
     private RenderFragment Skills(ChartSearchResult result) => @<text>@if (result.Badges.Count == 0) {<text>–</text>} else {<span class="cl-skills">@foreach (var skill in ListedCharts.SkillsOf(result, L)) {<SkillTag Name="@skill.Name" Category="skill.Category" />}</span>}</text>;
 
     private RenderFragment PassDifficulty(ChartSearchResult result) => @<text>@if (Notes.TierOf(result) is { } tier) {<b class="cl-tier" style="--tier:@ThemeScales.DifficultyColor(result.PassDifficulty!.Value)">@tier</b>} else {<text>–</text>}</text>;
 
-    private RenderFragment MyScore(ChartSearchResult result) => @<text>@if (ListedCharts.ScoreOf(result.My, withItsPlate: true) is { } score) {<Score Value="score" Mix="result.Chart.Mix" Size="LibrarySize.Small" style="@InkOf(result.My!)" />} else if (result.Elsewhere is { } other) {<span class="cl-other"><small translate="no">@other.Mix.GetShortName()</small><Score Value="ListedCharts.ScoreOf(other.My)!" Mix="other.Mix" Size="LibrarySize.Small" style="@InkOf(other.My!)" /></span>} else {<span class="none">@L["Not played"]</span>}</text>;
-
-    private static string? InkOf(ChartSearchMyState best) => best is { IsBroken: false, PhoenixGrade: { } grade } ? $"--score:{ThemeScales.GradeColor(grade)}" : null;
+    private RenderFragment MyScore(ChartSearchResult result) => @<text>@if (ListedCharts.ScoreOf(result.My, withItsPlate: true) is { } score) {<Score Value="score" Mix="result.Chart.Mix" Size="LibrarySize.Small" style="@ListedCharts.InkOf(result.My!)" />} else if (result.Elsewhere is { } other) {<span class="cl-other"><small translate="no">@other.Mix.GetShortName()</small><Score Value="ListedCharts.ScoreOf(other.My)!" Mix="other.Mix" Size="LibrarySize.Small" style="@ListedCharts.InkOf(other.My!)" /></span>} else {<span class="none">@L["Not played"]</span>}</text>;
 
     private sealed record Place(ScoreTracker.Components.Column<ChartSearchResult> Column, ChartSearchSort? Sort = null);
 }

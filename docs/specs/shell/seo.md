@@ -59,8 +59,9 @@ first response, so a reader that runs no scripts MUST see only the head of SEO-0
 Every head of its own MUST carry its canonical address (see SEO-004) as both `<link rel="canonical">` and `og:url`, a
 full address on the site's public address whatever address the request came in on. Where SEO-004 gives a route a
 preview image, the head MUST carry the image's own address as `og:image`, with `og:image:alt` "{name} jacket art" -
-the song's name on a chart page, the route's title otherwise, " jacket art" the same in every language - and
-`twitter:card` `summary_large_image`; a head without a preview image MUST carry none of those three tags.
+the song's name on a chart page and a song's page, the route's title otherwise, " jacket art" the same in every
+language - and `twitter:card` `summary_large_image`; a head without a preview image MUST carry none of those three
+tags.
 
 #### Scenario: a chart's jacket
 - **GIVEN** the chart page of Conflict S20
@@ -84,6 +85,8 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 |---|---|---|---|
 | `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address (see CPAGE-001) |
 | `/Charts` | SEO-018 | none | `/Charts` |
+| `/Songs` | SEO-018 | none | `/Songs` |
+| `/Songs/{song}` | SEO-020 | the song's jacket, and none where two songs share the address | `/Songs/{song}` |
 | `/TierLists`, `/TierLists/{folder}/{level}` | SEO-017 | none | `/TierLists`, `/TierLists/{Single\|Double\|CoOp}/{level}` |
 | `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
 | `/PumbilityCalculator`, `/PumbilityCalculator/{mix}` | SEO-008 | none | `/PumbilityCalculator/{mix}` |
@@ -96,6 +99,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | Route | Falls back to the bare head when |
 |---|---|
 | a chart page | the path has one, two or more than three segments after `/Charts`, or the three name no chart on the mix they name |
+| a song's page | the path has more than one segment after `/Songs`, or it names no song |
 | either tier list route | the first response carries no list for a visitor who is not signed in (see TIERS-028) |
 | Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
 | either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
@@ -244,6 +248,7 @@ canonical address.
 | Route | Describes it as | First step of its trail |
 |---|---|---|
 | a chart page | a music recording: the song's name, the description, the canonical address, the jacket, and the artist as a music group | "Charts", `/Charts` |
+| a song's page | a music recording: the song's name, the description, the canonical address, the jacket, and each of its artists as a music group; nothing where two songs share the address | "Songs", `/Songs` |
 | Mix Changes | a dataset by PIU Scores: the title, the description, the canonical address, and the counts named "Charts re-rated", "Songs added" and "Songs removed", with "Charts re-stepped" only when the pair records note counts, about the two mixes as the video games "Pump It Up {mix}" | "Charts", `/Charts` |
 | PUMBILITY Calculator | a technical article by PIU Scores: the title, the description, the canonical address and the page's two-letter language code, about the mix as the video game "Pump It Up {mix}" | "Tools", `/PumbilityCalculator` |
 | Phoenix Score Calculator | the same as the PUMBILITY Calculator | "Tools", `/PhoenixCalculator` |
@@ -304,16 +309,17 @@ and its mixes in timeline order (see CATALOG-001).
 |---|---|
 | 1 | `/Welcome` |
 | 2 | every chart page of SEO-015 |
-| 3 | `/Charts` and `/TierLists` |
-| 4 | `/WeeklyCharts` |
-| 5 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
-| 6 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
-| 7 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
-| 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
-| 9 | `/ChartRandomizer` |
-| 10 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
-| 11 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
-| 12 | `/LifeCalculator` |
+| 3 | every song's page (see SONGPAGE-002), but not an address two songs share, by address |
+| 4 | `/Charts`, `/Songs` and `/TierLists` |
+| 5 | `/WeeklyCharts` |
+| 6 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
+| 7 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
+| 8 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
+| 9 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
+| 10 | `/ChartRandomizer` |
+| 11 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
+| 12 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
+| 13 | `/LifeCalculator` |
 
 #### Scenario: the Rules page
 - **GIVEN** the site is running
@@ -386,6 +392,7 @@ view and with nothing asked, whatever the address's query.
 | Route | Title | Description |
 |---|---|---|
 | `/Charts` | "Charts on {mix}" | "{n} charts on {mix}, with levels, step artists, BPM and each mix they were on." |
+| `/Songs` | "{mix} song list" | "{n} songs on {mix}, with levels, step artists, BPM and each mix they were on." |
 
 #### Scenario: a filtered address
 - **GIVEN** a crawler's mix in view is Phoenix 2, which has 4,940 charts, and its request is answered in English
@@ -412,3 +419,26 @@ The routes below MUST carry the title and description the table gives, in the pa
 - **WHEN** a link preview reads `/LifeCalculator`
 - **THEN** `og:title` is "Life Calculator"
 - **AND** `og:description` opens "What a miss actually costs you"
+
+### Requirement: SEO-020 A song's head says what it is and what's rare about it
+The head of a song's page MUST be titled "{song} by {artist}: {n} charts, {bpm} BPM", and described by the parts of
+the table, in this order and in the page's language. What nobody knows MUST be left out of both, never called unknown.
+The page where two songs share an address MUST be titled "{song}, two songs", and its description MUST say of each by
+whom it is and from which mix to which.
+
+| Part | As in |
+|---|---|
+| its BPM, its length, how many charts, the lowest and highest single and double on the mix in view, or else on its last mix, and how many mixes since which year, with a comma between them | "175 BPM, 1:53, 26 charts, S4 to S19, D15 to D25, 9 mixes since 2012." |
+| the rarest thing that's true of it, where there is one (see SONGPAGE-003) | "No song has more charts." |
+| where it stands: on the mix in view with all or some of its charts, or its last mix with the year | "Phoenix 2 has 10 of its 26 charts." |
+
+#### Scenario: a song on Phoenix 2
+- **GIVEN** a crawler's mix in view is Phoenix 2, and its request is answered in English
+- **WHEN** it requests `/Songs/passacaglia`
+- **THEN** the document title is "Passacaglia by SynthWulf: 26 charts, 175 BPM | PIU Scores"
+- **AND** the description is the three examples of the table, one behind the other
+
+#### Scenario: a song nobody knows much of
+- **GIVEN** the catalog has neither a BPM nor a length for Aleph-0, by LeaF
+- **WHEN** a crawler requests its page
+- **THEN** the title names no BPM, and the description opens with how many charts it has

@@ -2,7 +2,7 @@
 
 <header class="cl-head">
     <div class="cl-top">
-        <div class="cl-tabs"><h1>@L["Charts: Charts"]</h1></div>
+        <ListTabs Asked="Asked" Sizes="Page.EachList" />
         <div class="cl-where">@Which</div>
         <div class="cl-tools">
             <HowItsShown Asked="Asked" Sorts="_sorts" Density="Density" DensityChanged="DensityChanged" OnExport="OnExport" />
@@ -10,16 +10,16 @@
     </div>
     @if (Asked.Mixes is { } looked)
     {
-        <BarOfMixes Mix="List.Mix" Looked="looked" Counts="Numbers?.Charts" Passed="Numbers?.Passed" You="Asked.You" YouChanged="OnYou" OnLook="OnSlide" />
+        <BarOfMixes Of="ListHead.InTheLibrary(List.Of)" Mix="List.Mix" Looked="looked" Counts="Numbers?.Charts" Passed="Numbers?.Passed" You="Asked.You" YouChanged="OnYou" OnLook="OnSlide" />
     }
     <div class="cl-row">
-        <div class="cl-search"><SearchLine Count="Page.Count" Where="@MixesInWords.Beside(List.Asked.Mixes, L)" Value="@(Asked.Text ?? "")" ValueChanged="OnType" Meant="@Page.Meant" /></div>
+        <div class="cl-search"><SearchLine Of="ListHead.InTheLibrary(List.Of)" Count="Page.Count" Where="@MixesInWords.Beside(List.Asked.Mixes, L)" Value="@(Asked.Text ?? "")" ValueChanged="OnType" Meant="@Page.Meant" /></div>
         <div class="cl-filters">@Filters</div>
         @if (ShowsTheQuickFilters)
         {
             <div class="cl-quick">
                 <QuickFilters>
-                    @foreach (var quick in Page.QuickFilters)
+                    @foreach (var quick in _quick)
                     {
                         <QuickFilter @key="quick.Kind" Label="@WordsOf(quick)" Charts="quick.Count" Songs="quick.Songs" On="quick.IsOn" OnChanged="() => OnQuick.InvokeAsync(quick.Kind)" />
                     }
@@ -52,6 +52,10 @@
 else
 {
     <div class="cl-list">
+        @if (List.Of == Listed.Songs)
+        {
+            <SongList Items="ListedSongs.In(List)" WithSongs="List.Songs.Known.WithSongs" Density="Density" aria-label="@ListHead.Title(L, List)" />
+        }
         @if (_sinceExceed.Length > 0)
         {
             @Drawn(_sinceExceed)
@@ -64,7 +68,7 @@ else
                 @Drawn(_beforeExceed)
             </section>
         }
-        <Pager Page="Page.Number" Count="Page.Count" PerPage="ShownList.PerPage" PageHref="@(page => (List.Asked with { Page = page, IsOlder = false }).Written)" />
+        <Pager Page="Page.Number" Count="Page.Count" PerPage="ShownList.PerPage" PageHref="@(number => (List.Asked with { Page = number, IsOlder = false }).Written)" />
     </div>
 }
 <Dock><Side>@Which@Filters</Side></Dock>
@@ -72,11 +76,12 @@ else
 @code {
     public const string Drawer = "filters";
 
+    private IReadOnlyList<ChartListQuickFilter> _quick = [];
     private ListNotes _notes = null!;
     private ChartSearchResult[] _sinceExceed = [];
     private ChartSearchResult[] _beforeExceed = [];
     private IReadOnlyList<ListSort> _sorts = [];
-    private IReadOnlyList<ListSort> _sortsOfTheList = [];
+    private IReadOnlyList<ChartSort> _sortsOfTheList = [];
     private IReadOnlyList<ScoreTracker.Components.Column<ChartItem>> _sortedBy = [];
 
     [Parameter] [EditorRequired] public ShownList List { get; set; } = null!;
@@ -111,11 +116,11 @@ else
 
     [Parameter] public EventCallback OnExport { get; set; }
 
-    private ChartListPage Page => List.Page;
+    private ListPage Page => List.Page;
 
     private bool HasActs => List.Reader != null && Density == UiDensity.Comfortable;
 
-    private bool ShowsTheQuickFilters => Page.QuickFilters.Count > 0 && (Page.Count > 0 || Page.QuickFilters.Any(quick => quick.IsOn));
+    private bool ShowsTheQuickFilters => _quick.Count > 0 && (Page.Count > 0 || _quick.Any(quick => quick.IsOn));
 
     private RenderFragment Which => @<WhichMixes Mix="List.Mix" Looked="Asked.Mixes" OnLook="OnLook" />;
 
@@ -141,12 +146,14 @@ else
     protected override void OnParametersSet()
     {
         _notes = new ListNotes(L, Clock.Now);
-        _sorts = ListSort.OfferedTo(List.Reader != null, Asked.Mixes is { Count: > 1 }, L);
-        _sortsOfTheList = ListSort.OfferedTo(List.Reader != null, List.IsOfSeveral, L);
-        var sinceExceed = Math.Max(0, Page.Count - Page.CountBeforeExceed - (Page.Number - 1) * ShownList.PerPage);
-        (_sinceExceed, _beforeExceed) = (Page.Charts.Take(sinceExceed).ToArray(), Page.Charts.Skip(sinceExceed).ToArray());
+        _sorts = ListSort.OfferedOn(List.Of, List.Reader != null, Asked.Mixes is { Count: > 1 }, L);
+        if (List.Of != Listed.Charts) return;
+        var page = List.Charts;
+        (_quick, _sortsOfTheList) = (page.QuickFilters, ChartSort.OfferedTo(List.Reader != null, List.IsOfSeveral, L));
+        var sinceExceed = Math.Max(0, page.Count - page.CountBeforeExceed - (page.Number - 1) * ShownList.PerPage);
+        (_sinceExceed, _beforeExceed) = (page.Charts.Take(sinceExceed).ToArray(), page.Charts.Skip(sinceExceed).ToArray());
         _sortedBy = Density == UiDensity.Compact && List.Asked.Sort is { } sort and not (ChartSearchSort.Level or ChartSearchSort.Name or ChartSearchSort.YoursFirst)
-            ? [new ScoreTracker.Components.Column<ChartItem>(_sortsOfTheList.First(each => each.By == sort).Words, item => _notes.InShort(sort, List.Page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]
+            ? [new ScoreTracker.Components.Column<ChartItem>(_sortsOfTheList.First(each => each.By == sort).Words, item => _notes.InShort(sort, page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]
             : [];
     }
 

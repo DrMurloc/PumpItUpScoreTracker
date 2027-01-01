@@ -40,4 +40,6 @@ public sealed record GetPqlHelpQuery(IReadOnlyCollection<MixEnum> Mixes, Guid? U
     public bool NeedsThePlayer { get; init; }
 
     public string? PlainSearch { get; init; }
+
+    public Listed Of { get; init; }
 }

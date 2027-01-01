@@ -48,6 +48,7 @@ internal static partial class Addresses
         ["{SongSlug}"] = _ => ChartSlugs.SlugifySong(Name.From(MadeUpSite.Song)),
         ["{ToolId}"] = _ => MadeUpSite.Tool,
         ["{ToSlug}"] = _ => ChartSlugs.MixSlug(MixEnum.Phoenix2),
+        ["{song}"] = _ => ChartSlugs.SlugifySong(Name.From(MadeUpSite.Song)),
         ["/Tournament/Join/{Token}"] = site => site.TournamentInvite,
         ["/Tournament/{TournamentId}/Match/{Slug}"] = site => site.Match,
         ["{TournamentId}"] = site => site.Tournament,

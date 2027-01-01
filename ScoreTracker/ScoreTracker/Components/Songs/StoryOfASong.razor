@@ -1,0 +1,48 @@
+<ol class="sp-story">
+    @foreach (var line in Lines)
+    {
+        <li @key="line.Mixes[0]" data-quiet="@(line.Events.Count == 0 ? "" : null)">
+            <span class="y">@Years.GetValueOrDefault(line.Mixes[0], null)</span>
+            <span class="what" translate="no">@string.Join(", ", line.Mixes.Select(mix => mix.GetName()))</span>
+            <span class="did">
+                @if (line.Events.Count == 0)
+                {
+                    @(line.WasThere ? L["No change"] : L["Not there"])
+                }
+                @foreach (var each in line.Events)
+                {
+                    <span @key="each.What" class="bit" data-gone="@(each.What == SongEvent.Gone ? "" : null)"><em>@WordOf(each.What)</em>@(" ")@foreach (var (chart, before) in each.Charts) {<span @key="chart.Id" class="mv"><a class="ball" href="@chart.CanonicalPath()" data-chart="@chart.Id" data-mix="@chart.Mix"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" /></a>@(" ")@if (before != null) {<small data-way="@WayOf(each.What)">@From(each.What, before)</small>@(" ")}</span>}</span>
+                }
+            </span>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<SongStoryLine> Lines { get; set; } = [];
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<MixEnum, int?> Years { get; set; } = null!;
+
+    private string WordOf(SongEvent what) => what switch
+    {
+        SongEvent.ArrivesWith => L["Arrives with"],
+        SongEvent.New => L["Charts: New"],
+        SongEvent.Joins => L["Joins"],
+        SongEvent.Back => L["Charts: Back"],
+        SongEvent.BackAfterABreak => L["Back after a break"],
+        SongEvent.NewScale => L["New scale"],
+        SongEvent.Rerated => L["Charts: Re-rated"],
+        SongEvent.Uprated => L["Uprated"],
+        SongEvent.Downrated => L["Downrated"],
+        _ => L["Gone"]
+    };
+
+    private static string? WayOf(SongEvent what) => what switch { SongEvent.Uprated => "up", SongEvent.Downrated => "down", _ => null };
+
+    private string From(SongEvent what, Chart before) => what switch
+    {
+        SongEvent.Uprated => L["▲ from {0}", before.Level],
+        SongEvent.Downrated => L["▼ from {0}", before.Level],
+        _ => L["Chart Details: was {0}", before.Mix.HasTheOldScale() ? OldLevel.InWords(before, L) : before.DifficultyDisplay]
+    };
+}

@@ -19,9 +19,9 @@ public sealed class ListNotes(IStringLocalizer<App> L, DateTimeOffset now)
             ChartSearchSort.PassDifficulty => TierOf(result) is { } tier ? L["Pass: {0}", tier] : L["Charts: Not rated"],
             ChartSearchSort.Popularity => Counted(result.ScoreCount, L["{0} player", 1], L["Recap: {0} players", result.ScoreCount.ToString("N0")]),
             ChartSearchSort.DebutEra => CameOut(result.Chart),
-            ChartSearchSort.Bpm => SpeedOf(song, toWords: true) is { } speed ? L["BPM {0}", speed] : L["BPM unknown"],
+            ChartSearchSort.Bpm => SongFacts.SpeedOf(song, L) is { } speed ? L["BPM {0}", speed] : L["BPM unknown"],
             ChartSearchSort.Nps => NpsOf(result) is { } nps ? L["NPS {0}", nps] : L["NPS unknown"],
-            ChartSearchSort.Duration => LengthOf(song) ?? L["Length unknown"],
+            ChartSearchSort.Duration => SongFacts.LengthOf(song) ?? L["Length unknown"],
             ChartSearchSort.MyRecent => result.My?.RecordedOn is { } day ? HowLongAgo(day) : null,
             ChartSearchSort.MixesItStoodOn => Counted(result.Life.Count, L["{0} mix", 1], L["{0} mixes", result.Life.Count]),
             ChartSearchSort.LevelChanges => Counted(result.LevelChanges, L["{0} change", 1], L["{0} changes", result.LevelChanges]),
@@ -39,9 +39,9 @@ public sealed class ListNotes(IStringLocalizer<App> L, DateTimeOffset now)
             ChartSearchSort.DebutEra => result.Chart.OriginalMix != result.Chart.Mix || result.Chart.Debut is not { } debut
                 ? result.Chart.OriginalMix.GetShortName()
                 : VersionStampText.Patch(debut) ?? debut.Version,
-            ChartSearchSort.Bpm => SpeedOf(result.Chart.Song, toWords: false),
+            ChartSearchSort.Bpm => SongFacts.SpeedOf(result.Chart.Song),
             ChartSearchSort.Nps => NpsOf(result),
-            ChartSearchSort.Duration => LengthOf(result.Chart.Song),
+            ChartSearchSort.Duration => SongFacts.LengthOf(result.Chart.Song),
             ChartSearchSort.MyGrade => (result.My?.PhoenixScore ?? result.My?.LegacyScore)?.ToString("N0"),
             ChartSearchSort.MixesItStoodOn => result.Life.Count.ToString(),
             ChartSearchSort.LevelChanges => result.LevelChanges.ToString(),
@@ -64,19 +64,6 @@ public sealed class ListNotes(IStringLocalizer<App> L, DateTimeOffset now)
         return result.Nps?.ToString(OneDecimal);
     }
 
-    public string? SpeedOf(Song song, bool toWords)
-    {
-        if (song.Bpm is not { } bpm) return null;
-        var (slowest, fastest) = (Whole(bpm.Min), Whole(bpm.Max));
-        return slowest == fastest ? Math.Round(bpm.Min, 2, MidpointRounding.AwayFromZero).ToString("0.##")
-            : toWords ? L["{0} to {1}", slowest, fastest] : $"{slowest}–{fastest}";
-    }
-
-    private static string? LengthOf(Song song)
-    {
-        return song.Duration > TimeSpan.Zero ? $"{(int)song.Duration.TotalMinutes}:{song.Duration.Seconds:00}" : null;
-    }
-
     private static string? CameOut(Chart chart)
     {
         if (chart.OriginalMix == chart.Mix) return chart.Debut is { } here ? VersionStampText.Short(here) : null;
@@ -93,10 +80,5 @@ public sealed class ListNotes(IStringLocalizer<App> L, DateTimeOffset now)
     private static string Counted(int count, string one, string many)
     {
         return count == 1 ? one : many;
-    }
-
-    private static decimal Whole(decimal speed)
-    {
-        return Math.Round(speed, MidpointRounding.AwayFromZero);
     }
 }

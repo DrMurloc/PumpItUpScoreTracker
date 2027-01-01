@@ -1,0 +1,10 @@
+@page "/Songs/{song}"
+@attribute [BehindToggle(FeatureToggle.EveryMix)]
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Web.Components.Songs
+
+<ASong Address="@Song" />
+
+@code {
+    [Parameter] public string Song { get; set; } = "";
+}

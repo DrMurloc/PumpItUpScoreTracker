@@ -3,13 +3,16 @@
 }
 <button type="button" class="piu-btn cl-sort" data-kind="quiet" data-size="small" popovertarget="@_menu" aria-haspopup="menu" aria-expanded="false" aria-label="@L["Sorted by {0}, {1}", now.Words, now.WayOf(isTurnedRound)]"><span class="label">@now.Words<span class="as">, @now.WayOf(isTurnedRound)</span></span><Icon Name="@WayOf(now, isTurnedRound)" /></button>
 <div class="cl-density">@Looks</div>
-<div class="cl-csv">@Export</div>
+@if (Asked.Of == Listed.Charts)
+{
+    <div class="cl-csv">@Export</div>
+}
 <div class="piu-float piu-menu cl-shown" popover id="@_menu" role="menu" aria-label="@L["How it’s shown"]" data-place="bottom end">
-    <div class="how">@Looks@Export</div>
+    <div class="how">@Looks@if (Asked.Of == Listed.Charts) {@Export}</div>
     @foreach (var sort in Sorts)
     {
         var (isOn, isBack) = (sort == now, sort == now && isTurnedRound);
-        <a href="@Asked.SortedBy(sort.By).Written" role="menuitemradio" aria-checked="@(isOn ? "true" : "false")"><span class="words"><span class="by">@sort.Words</span><small>@sort.WayOf(isBack)</small></span><span class="way">@if (isOn) {<Icon Name="@WayOf(sort, isBack)" />}</span></a>
+        <a href="@sort.Sorting(Asked).Written" role="menuitemradio" aria-checked="@(isOn ? "true" : "false")"><span class="words"><span class="by">@sort.Words</span><small>@sort.WayOf(isBack)</small></span><span class="way">@if (isOn) {<Icon Name="@WayOf(sort, isBack)" />}</span></a>
     }
 </div>
 
@@ -26,7 +29,7 @@
 
     [Parameter] public EventCallback OnExport { get; set; }
 
-    private ListSort Now => ListSort.In(Sorts, Asked.SortInUse);
+    private ListSort Now => ListSort.In(Sorts, Asked);
 
     private RenderFragment Looks => @<DensitySwitch Value="Density" ValueChanged="DensityChanged" Size="LibrarySize.Small" />;
 

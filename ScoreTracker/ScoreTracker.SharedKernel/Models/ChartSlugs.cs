@@ -20,6 +20,11 @@ public static class ChartSlugs
         return UnslugifiableNames.TryGetValue(raw, out var named) ? named : "untitled";
     }
 
+    public static string PagePath(this Song song)
+    {
+        return $"/Songs/{song.Address ?? SlugifySong(song.Name)}";
+    }
+
     public static string MixSlug(MixEnum mix)
     {
         return Slugify(mix.GetName());

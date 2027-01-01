@@ -15,15 +15,13 @@
             <div class="cl-page" data-cl-first data-address="@list.Asked.Written" data-older="@(list.Asked.IsOlder ? "" : null)">
                 <ChartListView List="list" Asked="list.Asked" Numbers="_numbers" Density="_density" />
             </div>
-            <LiveChartList @rendermode="RenderModes.Interactive" Opens="_id" />
+            <LiveChartList @rendermode="RenderModes.Interactive" Opens="_id" Of="Of" />
         </PageFrame>
     </div>
     <script type="module" src="@Assets["js/chart-list.js"]"></script>
 }
 
 @code {
-    private const string Density = "Density__Charts";
-
     private static readonly TimeSpan WhileTheListIsSent = TimeSpan.FromMilliseconds(100);
 
     private ShownList? _list;
@@ -31,15 +29,17 @@
     private UiDensity _density;
     private Guid _id;
 
+    [Parameter] public Listed Of { get; set; }
+
     [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {
         var mix = await UiSettings.GetSelectedMix(HttpContext.RequestAborted);
         var reader = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
-        var kept = reader == null ? HttpContext.Request.Cookies[Density] : await UiSettings.GetSetting(Density, HttpContext.RequestAborted);
+        var kept = reader == null ? HttpContext.Request.Cookies[ListHead.DensityOf(Of)] : await UiSettings.GetSetting(ListHead.DensityOf(Of), HttpContext.RequestAborted);
         _density = Enum.TryParse<UiDensity>(kept, out var density) && Enum.IsDefined(density) ? density : UiDensity.Comfortable;
-        _list = await ShownList.ReadAsync(Mediator, mix, reader, new ChartListQuestion((await Addresses.Read(HttpContext.Request.Query, mix, HttpContext.RequestAborted)).For(reader != null)));
+        _list = await ShownList.ReadAsync(Mediator, mix, reader, new ChartListQuestion((await Addresses.Read(HttpContext.Request.Query, mix, HttpContext.RequestAborted, Of)).For(reader != null)));
         _numbers = await NumbersAsync(_list);
         _id = Opened.Keep(new OpenedList(_list, _density, _numbers));
     }

@@ -179,11 +179,12 @@ and the rest MUST appear once the page's live connection is up.
 ### Requirement: CPAGE-009 The hero names the chart, its song and the song's other charts
 The hero MUST show the jacket, which plays the chart's video in an embedded player where it has one (see VIDEO-002),
 the song's name and the chart's difficulty (see CATALOG-006) as the page's heading, as in "Conflict S20", the song's
-type, "song by {artist}" and "· steps by {step artist}", the last left out where the chart has no step artist or its
-step artist is "Unknown". Where the song has more than one chart on the mix, ghost charts and the rest each counted by
-themselves (see GHOST-003), the hero MUST show every one of them as a difficulty bubble, singles first, then doubles,
-single performance, double performance, co-op and half-double, each type by level from lowest, the chart itself in its
-place and not a link, and every other chart a link to its page (see CPAGE-001).
+name leading to the song's page (see SONGPAGE-002), the song's type, "song by {artist}" and "· steps by {step
+artist}", the last left out where the chart has no step artist or its step artist is "Unknown". Where the song has
+more than one chart on the mix, ghost charts and the rest each counted by themselves (see GHOST-003), the hero MUST
+show every one of them as a difficulty bubble, singles first, then doubles, single performance, double performance,
+co-op and half-double, each type by level from lowest, the chart itself in its place and not a link, and every other
+chart a link to its page (see CPAGE-001).
 
 #### Scenario: a song with three charts
 - **GIVEN** Conflict has an S20, a D24 and an S12 on Phoenix

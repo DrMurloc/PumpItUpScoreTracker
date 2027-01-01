@@ -356,7 +356,7 @@ heads. A column MUST NOT be there where nobody knows it of any chart of the mixe
 all, whole columns MUST go, in the order of the last column and never the one the list is sorted by. A press on a head
 MUST sort as the menu does (see CHLIST-006), a second one MUST turn it round, and the head in use MUST say which way
 it runs. A sort that was picked and has no column MUST bring one of its own. What nobody knows of a chart MUST read
-"–", and a press anywhere on a row MUST open the chart's details.
+"–", and a press anywhere on a row but on its line MUST open the chart's details.
 
 | Column | Holds | Sorts by | Goes |
 |---|---|---|---|
@@ -505,9 +505,10 @@ others.
 Over several mixes each chart MUST be listed once, read on the newest of them that has it, the main line first (see
 PQL-027), and everything its result says MUST be of that mix: its level, its update, its ratings, how many have played
 it. The result MUST name that mix where it isn't the mix in view, and in place of where it's from and its skills MUST
-draw its levels through the mixes (see MIXKIT-001). Who made the song and who made the steps, and its BPM, MUST stay
-where they are. Its details MUST open on that mix (see DETAILS-002), and Record MUST save there, with the form saying
-so. A level from before Exceed MUST be written as MIXKIT-005 has it.
+draw its levels through the mixes (see MIXKIT-001), a press on which opens the song's page (see SONGPAGE-002). Who
+made the song and who made the steps, and its BPM, MUST stay where they are. Its details MUST open on that mix (see
+DETAILS-002), and Record MUST save there, with the form saying so. A level from before Exceed MUST be written as
+MIXKIT-005 has it.
 
 #### Scenario: a chart that's gone
 - **GIVEN** PICK ME S17 was on Prime 2 and XX, and on nothing newer
@@ -581,3 +582,18 @@ number.
 - **GIVEN** a visitor looks at the mixes from The Premiere 3 to Zero, sorted by Level
 - **WHEN** they turn to the last page
 - **THEN** the charts that are only on The Premiere 3 or The Prex 3 stand there under "Before Exceed"
+
+### Requirement: CHLIST-025 The lists stand side by side, and what's asked goes along
+Every list of the table MUST lead to the others, each with how many entries it would show for what's asked now, where
+there's room for the number. The search, the filter, the mixes looked at and "You" MUST go along. The sort and the
+page MUST NOT, since each list has sorts of its own.
+
+| List | Address | An entry counts |
+|---|---|---|
+| Charts | `/Charts` | when the chart fits |
+| Songs | `/Songs` | when one of the song's charts does |
+
+#### Scenario: from charts to songs
+- **GIVEN** a visitor has typed "slam" on `/Charts` with Phoenix 2 in view, which leaves 37 charts of 6 songs
+- **WHEN** they press Songs, which says 6
+- **THEN** `/Songs` lists the 6, with "slam" still in the search line

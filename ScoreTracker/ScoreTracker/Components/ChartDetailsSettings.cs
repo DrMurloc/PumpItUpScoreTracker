@@ -50,6 +50,8 @@ public abstract class ChartDetailsSettings : ComponentBase
 
     [Parameter] public int? OfficialFolderPlace { get; set; }
 
+    [Parameter] public bool IsOnTheSongsPage { get; set; }
+
     [Parameter] public ChartDetailsDialog.DetailsTab? InitialTab { get; set; }
 
     [Parameter] public Guid? FocusCommentId { get; set; }

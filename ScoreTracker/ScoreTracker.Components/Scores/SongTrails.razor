@@ -8,7 +8,7 @@
 @attribute [ReadsVariable("--bar-h", "3rem", "How tall the top bar is. The mixes’ names stay right under it.")]
 @inject IStringLocalizer L
 
-<section aria-label="@TrailWords.Drawing(L)" @attributes="More" class="piu-songtrails" data-olds="@((_olds.Length > 0).When())" data-few="@((_mains.Length + _besides.Length < FewMixes).When())" style="--places:@Tracks(false);--few-places:@_thinOlds @Tracks(true)">
+<section aria-label="@TrailWords.Drawing(L)" @attributes="More" class="piu-songtrails" data-olds="@((_olds.Length > 0).When())" data-few="@((_mains.Length + _besides.Length < FewMixes).When())" data-many="@((_mains.Length >= ManyMixes).When())" style="--places:@Tracks(false);--few-places:@_thinOlds @Tracks(true)">
     @if (_here.Length + _gone.Length > 0)
     {
         <div class="heads" aria-hidden="true">
@@ -41,6 +41,7 @@
 
 @code {
     private const int FewMixes = 7;
+    private const int ManyMixes = 12;
     private const string Ball = "--bubble:2rem";
     private const double Ground = 23;
     private const double Steepest = 6;
@@ -49,7 +50,9 @@
     private const double ALetter = .3;
     private const double NarrowestOld = 2.5;
     private const int TooNear = 4;
+    private const int TooNearAtTheEnd = 7;
     private const int AtTheEdge = 3;
+    private const double RoomForAName = 3.75;
 
     private MixEnum[] _olds = [];
     private MixEnum[] _mains = [];
@@ -85,12 +88,12 @@
 
     protected override void OnParametersSet()
     {
-        var all = Charts.Where(chart => chart.Stops.Count > 0).Select(chart => new Trail(chart.Chart, chart.Stops)).OrderBy(chart => SongWords.PlaceOf(chart.Chart.Type)).ThenBy(chart => (chart.Newest ?? chart.Stops[^1]).Level).ToArray();
+        var all = Sorted(Charts);
         _had = all.SelectMany(chart => chart.Stops).Select(stop => stop.Mix).ToHashSet();
-        var rows = all.Where(chart => !IsAlone(chart)).ToArray();
-        _here = rows.Where(IsHere).ToArray();
+        var rows = all.Where(chart => !IsAlone(chart, Mix)).ToArray();
+        _here = rows.Where(chart => IsOn(chart, Mix)).ToArray();
         _gone = rows.Except(_here).ToArray();
-        _alone = all.Where(IsAlone).GroupBy(chart => TrailWords.OnlyOn(chart.Stops, L)).Select(mixes => (mixes.Key, mixes.ToArray())).ToArray();
+        _alone = all.Where(chart => IsAlone(chart, Mix)).GroupBy(chart => TrailWords.OnlyOn(chart.Stops, L)).Select(mixes => (mixes.Key, mixes.ToArray())).ToArray();
         var first = rows.SelectMany(chart => chart.Stops).Where(stop => !stop.Mix.IsBesideTheMainLine()).Select(stop => stop.Mix.DisplayOrder()).DefaultIfEmpty(int.MaxValue).Min();
         var mixes = Mixes.MainLine.Where(mix => mix.DisplayOrder() >= first).DefaultIfEmpty(Trail.Scale[^1]).ToArray();
         _olds = mixes.Where(mix => mix.HasTheOldScale()).ToArray();
@@ -102,16 +105,22 @@
         _thinOlds = _olds.Length == 0 ? "0" : Math.Max(NarrowestOld, rows.Where(chart => chart.Old.Count > 0).Max(chart => TrailWords.ThenOf(chart.Chart, chart.Old[^1], L).Length * ALetter)).Rem();
     }
 
-    private bool IsHere(Trail chart) => chart.Stops.Any(stop => stop.Mix == Mix);
+    public static IEnumerable<Chart> InOrder(IEnumerable<ChartTrail> charts, MixEnum mix) => Sorted(charts).OrderBy(chart => IsOn(chart, mix) ? 0 : IsAlone(chart, mix) ? 2 : 1).Select(chart => chart.Chart);
 
-    private bool IsAlone(Trail chart) => !IsHere(chart) && (chart.Stops.Count == 1 || chart.Newest == null);
+    private static Trail[] Sorted(IEnumerable<ChartTrail> charts) => charts.Where(chart => chart.Stops.Count > 0).Select(chart => new Trail(chart.Chart, chart.Stops)).OrderBy(chart => SongWords.PlaceOf(chart.Chart.Type)).ThenBy(chart => (chart.Newest ?? chart.Stops[^1]).Level).ToArray();
+
+    private static bool IsOn(Trail chart, MixEnum mix) => chart.Stops.Any(stop => stop.Mix == mix);
+
+    private static bool IsAlone(Trail chart, MixEnum mix) => !IsOn(chart, mix) && (chart.Stops.Count == 1 || chart.Newest == null);
 
     private string Tracks(bool thin) => string.Join(" ", new[] { _olds, _mains, _besides }.Where(part => part.Length > 0).Select(part => string.Join(" ", part.Select(mix => WidthOf(mix, thin)))).Aggregate((before, after) => $"{before} {(thin ? ".375rem" : "1rem")} {after}"));
 
     private string WidthOf(MixEnum mix, bool thin) =>
-        mix.HasTheOldScale() ? thin ? "0" : "minmax(0,.6fr)"
+        mix.HasTheOldScale() ? thin ? "0" : $"minmax({(_olds.Length > AtTheEdge ? "0" : (RoomForAName / _olds.Length).Rem())},.6fr)"
         : mix.IsBesideTheMainLine() ? thin ? "1.25rem" : "minmax(1.5rem,.8fr)"
-        : !thin && _numbered.Contains(mix) ? "minmax(3.375rem,1.7fr)" : "minmax(0,1fr)";
+        : !_numbered.Contains(mix) ? "minmax(0,1fr)"
+        : !thin ? "minmax(3.375rem,1.7fr)"
+        : _mains.Length >= ManyMixes && mix != Mix ? "minmax(0,1.5fr)" : "minmax(0,1fr)";
 
     private string Column(MixEnum mix) => $"grid-column:{_places[mix]}";
 
@@ -165,7 +174,7 @@
                         }
                         @if (mine is { } yours)
                         {
-                            <span class="me">@if (yours.Number is { } number) {<b class="full">@number.ToString("N0")</b><b class="brief">@(number / 1000)k</b>} else if (yours.Letter is { } letter) {@GameMarks.Letter(letter, stop.Mix, !yours.IsPassed, false)} else if (yours.IsPassed) {@IconArt.Draw(IconName.Done)}</span>
+                            <span class="me">@if (yours.Number is { } number) {<b class="full">@number.ToString("N0")</b><b class="brief">@(number / 1000)<span>k</span></b>} else if (yours.Letter is { } letter) {@GameMarks.Letter(letter, stop.Mix, !yours.IsPassed, false)} else if (yours.IsPassed) {@IconArt.Draw(IconName.Done)}</span>
                         }
                     </span>
                 }
@@ -203,8 +212,9 @@
         foreach (var stop in chart.Old)
         {
             var (name, at) = (TrailWords.ThenOf(chart.Chart, stop, L), Array.IndexOf(_olds, stop.Mix));
-            var (isNew, isUp) = (name != before, at - last < TooNear);
-            yield return (stop, isNew ? name : null, isUp, at >= _olds.Length - AtTheEdge);
+            var (isNew, isAtTheEnd) = (name != before, at > 0 && at >= _olds.Length - AtTheEdge);
+            var isUp = at - last < (isAtTheEnd ? TooNearAtTheEnd : TooNear);
+            yield return (stop, isNew ? name : null, isUp, isAtTheEnd);
             if (isNew) last = isUp ? -2 * TooNear : at;
             before = name;
         }

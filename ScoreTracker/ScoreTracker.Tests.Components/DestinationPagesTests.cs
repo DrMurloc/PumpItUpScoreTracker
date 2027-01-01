@@ -30,6 +30,8 @@ public sealed class DestinationPagesTests
             "/Tournament/Join/{Token:guid}", "/Randomizer/Settings/{Token:guid}", "/Randomizer/Live/{Slug:guid}"
         },
         ["one chart, which the search finds as a song"] = new[] { "/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}" },
+        ["one song, opened from its charts and from the songs beside the chart list"] = new[] { "/Songs/{song}" },
+        ["the songs, a tab beside the chart list"] = new[] { "/Songs" },
         ["one tier list folder, which the search finds as a folder"] = new[]
         {
             "/TierLists/{ChartTypeRoute}/{LevelRoute:int}"

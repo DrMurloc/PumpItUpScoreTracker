@@ -1,0 +1,68 @@
+@implements IAsyncDisposable
+@inject IMediator Mediator
+@inject IJSRuntime Browser
+
+<div @ref="_root">
+    @if (_chart is { } chart)
+    {
+        <ChartDetailsDialog @bind-Visible="_isOpen" Chart="chart" Mix="chart.Mix" AutoPlay="_plays" IsOnTheSongsPage="true" List="() => _charts.Select(each => new ChartInList(each) { Mix = each.Mix })" OnScored="_ => DrawYoursAgainAsync()" />
+    }
+</div>
+
+@code {
+    private ElementReference _root;
+    private DotNetObjectReference<SongDetails>? _self;
+    private IJSObjectReference? _script;
+    private IReadOnlyList<Chart> _charts = [];
+    private Chart? _chart;
+    private bool _isOpen;
+    private bool _plays;
+    private bool _isGone;
+
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/song-page.js"]}");
+        if (_isGone) return;
+        _script = script;
+        await script.InvokeVoidAsync("start", _root, _self);
+    }
+
+    [JSInvokable]
+    public async Task<bool> Open(Guid chart, string? mix, bool plays)
+    {
+        if (_charts.Count == 0 && (await Mediator.Send(new GetSongsAtAddressQuery(Address, Mix, null))).Page is { } page)
+            _charts = SongTrails.InOrder(SongFilter.Trails(page), Mix).ToArray();
+        var pressed = _charts.FirstOrDefault(each => each.Id == chart);
+        if (pressed != null && Enum.TryParse<MixEnum>(mix, out var on) && on != pressed.Mix)
+            pressed = (await Mediator.Send(new GetChartsQuery(on, ChartIds: [chart]))).FirstOrDefault();
+        if (pressed == null) return false;
+        (_chart, _plays, _isOpen) = (pressed, plays, true);
+        StateHasChanged();
+        return true;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _isGone = true;
+        try
+        {
+            if (_script != null) await _script.DisposeAsync();
+        }
+        catch (Exception gone) when (gone is JSDisconnectedException or OperationCanceledException)
+        {
+        }
+
+        _self?.Dispose();
+    }
+
+    private async Task DrawYoursAgainAsync()
+    {
+        if (_script != null && !_isGone) await _script.InvokeVoidAsync("drawYoursAgain");
+    }
+}

@@ -20,7 +20,7 @@ else if (Density == UiDensity.Table)
         @GameMarks.Jacket(Item.Song)
         @Who
         <span class="ends">
-            @foreach (var (lowest, highest) in Ends)
+            @foreach (var (lowest, highest) in Item.Ends())
             {
                 <span class="pair">@Ball(lowest)@if (highest != lowest) {<i></i>@Ball(highest)}</span>
             }
@@ -110,20 +110,10 @@ else
 
     private string WhatBecameOfIt => SongWords.WhatBecameOfIt(Item, Debut, L);
 
-    private IReadOnlyList<ChartItem> Charts => InOrder(Item.Charts);
+    private IReadOnlyList<ChartItem> Charts => SongItem.InOrder(Item.Charts);
 
-    private IEnumerable<(string Kind, string Type, string Levels)> Others => InOrder(Item.Others).GroupBy(KindOf)
-        .Select(kind => (kind.Key, IsOld(kind.First()) ? "old" : kind.First().Chart.Type.Category().Name(), string.Join(" ", kind.Select(chart => chart.Chart.Type == ChartType.CoOp ? $"×{chart.Chart.PlayerCount}" : $"{chart.Chart.Level}"))));
-
-    private IEnumerable<(ChartItem Lowest, ChartItem Highest)> Ends
-    {
-        get
-        {
-            var all = InOrder([.. Item.Charts, .. Item.Others]);
-            var mix = all.Select(chart => chart.Mix).Distinct().OrderByDescending(mix => mix == Item.Mix).ThenBy(mix => mix.IsBesideTheMainLine()).ThenByDescending(mix => mix.DisplayOrder()).FirstOrDefault();
-            return all.Where(chart => chart.Mix == mix).GroupBy(chart => chart.Chart.Type).Select(type => (type.First(), type.Last()));
-        }
-    }
+    private IEnumerable<(string Kind, string Type, string Levels)> Others => SongItem.InOrder(Item.Others).GroupBy(KindOf)
+        .Select(kind => (kind.Key, kind.First().Mix.HasTheOldScale() ? "old" : kind.First().Chart.Type.Category().Name(), string.Join(" ", kind.Select(chart => chart.Chart.Type == ChartType.CoOp ? $"×{chart.Chart.PlayerCount}" : $"{chart.Chart.Level}"))));
 
     private RenderFragment Who => @<span class="who"><a class="name" href="@Item.Href" translate="no">@Item.Song.Name</a><span class="by">@if (By != null) {@By} else if (Credits.Known(Item.Song.Artist) is { } artist) {<span translate="no">@artist</span>} else {@SongWords.NoArtist(L)}</span></span>;
 
@@ -131,9 +121,5 @@ else
 
     private static RenderFragment Ball(ChartItem chart) => ChartBubble.Of(chart.Chart, chart.Mix, false, false, null, null, true);
 
-    private static ChartItem[] InOrder(IEnumerable<ChartItem> charts) => charts.OrderBy(IsOld).ThenBy(chart => SongWords.PlaceOf(chart.Chart.Type)).ThenBy(chart => (int)chart.Chart.Level).ToArray();
-
-    private static bool IsOld(ChartItem chart) => chart.Mix.HasTheOldScale();
-
-    private string KindOf(ChartItem chart) => !IsOld(chart) ? chart.Chart.Type == ChartType.CoOp ? L["Library: Co-op"] : chart.Chart.Type.GetShortHand() : chart.Chart.Slot?.GetName() ?? TrailWords.SideOf(chart.Chart.Type, L);
+    private string KindOf(ChartItem chart) => !chart.Mix.HasTheOldScale() ? chart.Chart.Type == ChartType.CoOp ? L["Library: Co-op"] : chart.Chart.Type.GetShortHand() : chart.Chart.Slot?.GetName() ?? TrailWords.SideOf(chart.Chart.Type, L);
 }

@@ -55,7 +55,7 @@ internal sealed class PqlOptions
             _ => question.Filter
         };
         var (options, isWhole) = (new PqlOptions(context, filter, question with { Press = null }), context.Read(filter).IsFine);
-        return new FilterAsOptions(filter, isWhole || options._parts.Count > 0 ? options.AllBut([]).Count : 0, options.Folders,
+        return new FilterAsOptions(filter, isWhole || options._parts.Count > 0 ? context.HowMany(options.AllBut([])) : 0, options.Folders,
             [..options.Choices(question.Open), ..isWhole ? options.EverLevel() : []], options.Conditions(context.All)) { IsWhole = isWhole };
     }
 
@@ -65,8 +65,8 @@ internal sealed class PqlOptions
         {
             var left = AllBut(_parts.Where(IsAboutLevels).ToArray());
             return Mixes.Folders.Select(folder => (Level: new FilterLevel(folder.Side, folder.Number), Charts: Mixes.In(folder)))
-                .Select(folder => new FilterFolder(folder.Level, folder.Charts.CountWith(Mixes.All),
-                    folder.Charts.CountWith(left), _named.Value.Contains(folder.Level))).ToArray();
+                .Select(folder => new FilterFolder(folder.Level, _context.HowMany(folder.Charts.And(Mixes.All)),
+                    _context.HowMany(folder.Charts.And(left)), _named.Value.Contains(folder.Level))).ToArray();
         }
     }
 
@@ -82,7 +82,7 @@ internal sealed class PqlOptions
         var isOn = _parts.Any(PqlEverLevel.Is);
         if (_parts.FirstOrDefault(part => isOn ? PqlEverLevel.Is(part) : PqlEverLevel.IsNow(part)) is not { } part) yield break;
         var turned = PqlEverLevel.Turn(_context, _text);
-        var brings = new PqlOptions(_context, turned).AllBut([]).Count - AllBut([]).Count;
+        var brings = _context.HowMany(new PqlOptions(_context, turned).AllBut([])) - _context.HowMany(AllBut([]));
         if (isOn || brings > 0)
             yield return new FilterChoices(FilterPart.Level, FilterKind.EverLevel,
                 [new FilterChoice(turned, PqlInWords.Of(part), isOn, Math.Abs(brings))]);
@@ -132,7 +132,7 @@ internal sealed class PqlOptions
     {
         var others = AllBut(choices.Own);
         return choices.All.Select(choice => new FilterChoice(choice.Pql, PqlInWords.Of(choice.Means), choice.IsOn,
-            _context.Find(choice.WhatItFinds).CountWith(others)));
+            _context.HowMany(_context.Find(choice.WhatItFinds).And(others))));
     }
 
     private string Write(IReadOnlyList<PqlNode> own, PqlNode? becomes)
@@ -258,8 +258,8 @@ internal sealed class PqlOptions
         var names = picked.Select(value => PqlText.Same(value.First.Name!)).ToHashSet();
         return Mixes.PeopleBehind(field).Where(person => !names.Contains(PqlText.Same(person.Name)))
             .Where(person => words.Count == 0 || person.KnownAs.Any(name => name.Fits(words)))
-            .Select(person => (person.Name, Charts: person.Charts.CountWith(left))).Where(person => person.Charts > 0)
-            .OrderByDescending(person => person.Charts).ThenBy(person => person.Name, StringComparer.Ordinal)
+            .Select(person => (person.Name, HowMany: _context.HowMany(person.Charts.And(left)))).Where(person => person.HowMany > 0)
+            .OrderByDescending(person => person.HowMany).ThenBy(person => person.Name, StringComparer.Ordinal)
             .Take(Math.Max(0, (words.Count == 0 ? MostPeople : MostPeopleByName) - picked.Count))
             .Select(person => _context.ValueOf(field, person.Name));
     }

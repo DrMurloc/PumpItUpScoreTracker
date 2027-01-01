@@ -1,4 +1,4 @@
-const FIRST = '[data-cl-first]', LIVE = '[data-cl-live]', CHART = '.piu-chart .name, .piu-tile, .piu-chartrow .name, .cl-table th > a', CONTROLS = 'button, input', CAN_HAVE_THE_FOCUS = 'a[href], button, input', FIELD = 'input[type=search]', BAR = '.piu-mixbar';
+const FIRST = '[data-cl-first]', LIVE = '[data-cl-live]', CHART = '.piu-songcard .ball, .piu-chart .name, .piu-tile, .piu-chartrow .name, .cl-table th > a', CONTROLS = 'button, input', CAN_HAVE_THE_FOCUS = 'a[href], button, input', FIELD = 'input[type=search]', BAR = '.piu-mixbar';
 const A_WORD = 4000, NEAR_THE_TOP = 160, TOPS = 'chart-list-tops', A_YEAR = 31536000;
 const first = document.querySelector(FIRST), here = () => location.pathname + location.search, calmly = top => scrollTo({ top, behavior: 'instant' });
 
