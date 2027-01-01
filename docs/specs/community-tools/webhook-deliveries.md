@@ -254,18 +254,12 @@ delivery back for having been sent before.
 | Case | What arrives again | Its id |
 |---|---|---|
 | a try recorded as failed that the server did receive, such as a `Timeout` or an error status after its work was done | the same delivery, at its next try, up to five tries in all (see DELIVERY-010) | the same `X-PIU-Delivery-Id` |
-| the maintainer's Rebuild Latest Sessions announces a player's latest session again (see BATCH-014) | a new delivery with the same scores | a new id |
 | a PIUGame session delivery | nothing: it is made once (see PGSESS-009) | - |
 
 #### Scenario: a timeout the server had already handled
 - **GIVEN** Example Planner's server saved PlayerTwelve's delivery `d-9a01b2c3d4e5` but answered after 12 seconds
 - **WHEN** the delivery's next try is made
 - **THEN** the server receives `d-9a01b2c3d4e5` a second time
-
-#### Scenario: a rebuild
-- **GIVEN** PlayerTwelve's latest session was delivered to Example Planner as `d-9a01b2c3d4e5`
-- **WHEN** the maintainer chooses Rebuild Latest Sessions
-- **THEN** Example Planner receives a new delivery for that session's charts, with an id other than `d-9a01b2c3d4e5`
 
 ### Requirement: DELIVERY-015 What is kept, and for how long
 Where recurring jobs are not parked (`PreventRecurringJobs`), `prune-webhook-deliveries` MUST run every day at 08:00

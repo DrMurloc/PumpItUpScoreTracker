@@ -59,7 +59,6 @@ Whether a batch posts its session card MUST be as the table says; any other anno
 | an official import that failed after saving | one card for what it saved (see BATCH-009) |
 | an official import a restart cut short | one card once its run is recovered and announced, without the titles the official site showed (see IMPHIST-008, IMPHIST-010) |
 | an official import that changed no score | no session card; the titles with no requirement it added post a titles card (see BATCH-008, CARD-019) |
-| Rebuild Latest Sessions (see BATCH-014) | each player's latest stored session posts its card again |
 
 #### Scenario: a week-old backlog
 - **GIVEN** a tool posts PlayerTwo's plays from a week ago, two of them New Passes, and PlayerTwo is a member of Example Crew, whose channel is registered
@@ -200,8 +199,7 @@ first five rows shown MUST carry their song's jacket and the rest MUST NOT.
 
 ### Requirement: CARD-010 The biggest gain of the session
 The score of the batch, on a chart that is not a ghost (see GHOST-006), whose record is not broken and that rose the
-most above the score it was raised from - an
-Upscore's, or, in a session announced again by Rebuild Latest Sessions, a New Pass's (see BATCH-014) - MUST be the
+most above the score it was raised from, an Upscore's, MUST be the
 batch's biggest gain when it rose by 10,000 or more; with ties the first in the batch's order wins. It MUST count as
 highlighted (CARD-009) even with no highlight of its own, and its caption MUST end "💥 Biggest gain of the session".
 

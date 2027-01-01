@@ -15,7 +15,7 @@ themselves, and the ways the maintainer runs a job by hand: from the job dashboa
 `/hangfire`, or with the buttons some pages carry for one job's work. When each job runs, what it does, the mixes it
 covers and what happens when its work fails belong to its own feature's spec, as does each button, and how each run
 ended is written down in the run log (see RUNLOG-001); the admin home's
-own actions are indexed with the admin home (see NAV-019). The pass that recovers imports a restart cut short is not
+own buttons are listed with the admin home (see ADMIN-010). The pass that recovers imports a restart cut short is not
 a recurring job (see IMPHIST-006).
 
 ## Requirements
@@ -133,20 +133,18 @@ run by hand MUST do exactly what that job's scheduled run does, for the same mix
 - **AND** `DailyStepRotatedEvent` is published for Phoenix 2 (see DAILY-013)
 
 ### Requirement: JOBS-008 The buttons that start a job's work outside the dashboard
-Besides the job dashboard, each button in the table MUST start a recurring job's work by hand from the page named
+Besides the job dashboard, Run now beside each job on the admin home (see ADMIN-017) MUST do what JOBS-007 says, and each
+button in the table MUST start a recurring job's work by hand from the page named
 beside it, parked or not; when the page offers the button, and what it runs for which mixes, MUST be as the
 requirement cited beside it states. Who each page is for is stated with the page (see NAV-017 and WEEKLY-018).
 
 | Button | Page | Runs the work of | Stated in |
 |---|---|---|---|
-| Flush Stuck Score Batches | `/Admin` (see NAV-019) | `flush-overdue-score-batches` | Score batches (see BATCH-013) |
-| Rebuild {mix} PUMBILITY tier lists | `/Admin` (see NAV-019) | `process-pumbility-tier-list`, for that one mix | PUMBILITY tier lists (see PMBTL-008) |
-| Rebuild Hardmode charts | `/Admin` (see NAV-019) | `rebuild-hardmode-charts` | Hardmode charts (see HMLIST-001) |
 | Process Weekly Charts | `/WeeklyCharts` | `update-weekly-charts`, for the viewed mix | Weekly Charts (see WEEKLY-018) |
 | Run PIU Center Crawl | `/Admin/PiuCenter` | `crawl-piucenter` | PIU Center analysis (see PIUC-002) |
 | Roll now | `/Admin/Seasons` | `roll-season` | Phoenix 2 seasons (see SEASON-013) |
 | Drain now | `/Admin/Translations` | `submit-translation-batches` and `collect-translation-batches`, both at once | Translation pipeline (see XLATE-016) |
-| Run import now | `/Admin/OfficialLeaderboards` | `start-phoenix2-leaderboard-import`, when Phoenix 2 is the page's mix | Weekly import (see SWEEP-018) |
+| Run import now | `/Admin/OfficialLeaderboards`, when Phoenix 2 is the page's mix | `start-phoenix2-leaderboard-import` | Weekly import (see SWEEP-018) |
 
 #### Scenario: rolling the season by hand
 - **GIVEN** recurring jobs are parked, and the maintainer is on `/Admin/Seasons`

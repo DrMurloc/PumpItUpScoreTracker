@@ -270,7 +270,7 @@ be unlocked, Import MUST say "Couldn't unlock your saved password. Enter it to i
 SESSIMP-003); when the official site does not take it, Import MUST show a message and import nothing (see IMPORT-009).
 
 #### Scenario: after the keys are cycled
-- **GIVEN** PlayerFifteen's device remembers their password, and the maintainer has since chosen Cycle all credential keys
+- **GIVEN** PlayerFifteen's device remembers their password, and the maintainer has since made every saved password useless (see ADMIN-014)
 - **WHEN** they press Import
 - **THEN** the page says "Couldn't unlock your saved password. Enter it to import."
 - **AND** the login is open, with both fields empty
@@ -284,7 +284,7 @@ but cannot be unlocked (see IMPORT-016).
 | Forget here, in Import options (see SESSIMP-011), in the Import Scores widget's settings (see QUICKREC-014), or under the game tag in the menu's import (see MENUIMP-005) | the copy on this device |
 | Forget everywhere, in Import options, in the Import Scores widget's settings and in the menu's import | every copy the player's devices hold |
 | "Also forget my saved PIUGAME password", when an official import is undone (see UNDO-009) | every copy the player's devices hold |
-| Cycle all credential keys, on the admin home (see NAV-020) | every copy every player's devices hold |
+| Make every saved PIUGAME password useless, on the admin home (see ADMIN-014) | every copy every player's devices hold |
 
 #### Scenario: forgetting on this device
 - **GIVEN** PlayerSixteen's device remembers their password

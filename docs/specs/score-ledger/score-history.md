@@ -287,7 +287,7 @@ first pass with a score, and there MUST be none when that pass was the session's
 - **THEN** the pass counts three attempts before the clear
 
 ### Requirement: HISTORY-014 Backfill stage break causes re-solves every judged stage break
-Backfill stage break causes on the admin home (see NAV-019) MUST work out again what ended every stage break that
+Backfill stage break causes on the admin home (see ADMIN-013) MUST work out again what ended every stage break that
 carries judgments on Phoenix and Phoenix 2, one player at a time, as HISTORY-007 says, those already solved
 included: a stored session's stage breaks on one chart MUST be solved together as HISTORY-008 says, and stage breaks
 with no stored session MUST be solved together by chart and calendar day. It MUST change nothing but what ended them.
@@ -298,7 +298,7 @@ with no stored session MUST be solved together by chart and calendar day. It MUS
 - **THEN** the two are solved together, as replays of one command
 
 ### Requirement: HISTORY-015 Backfill max combos fills in the ones that are missing
-Backfill max combos on the admin home (see NAV-019) MUST solve the max combo, as HISTORY-006 says, of every all-time
+Backfill max combos on the admin home (see ADMIN-013) MUST solve the max combo, as HISTORY-006 says, of every all-time
 record and every kept play on every Phoenix-scored mix that carries judgments and has none, and MUST change nothing
 else: a max combo that is there stays as it is, and so does a seasonal personal best. It MUST read the records and plays
 a small stretch at a time and save each max combo on its own, and MUST rest after each stretch as long as the stretch

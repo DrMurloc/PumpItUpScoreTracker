@@ -268,22 +268,22 @@ save nothing. A request from a visitor who is not signed in MUST save nothing.
 - **THEN** the answer is `400`
 - **AND** their Site colors are unchanged
 
-### Requirement: ACCOUNT-016 The maintainer locks and unlocks accounts on `/Admin`
-The admin home's Content Lock card MUST let the maintainer find an account by its id or by any part of its username in
-any letter case, the matches listed in username order, at most 25 shown, and MUST show the account's id, current
-username, game tag and lock status with a Lock User or an Unlock User button; only the maintainer MUST be able to
-search, lock or unlock, and anyone else's request MUST be refused. Lock User MUST ask first, as the table says, and
-lock and unlock MUST confirm with "User locked" or "User unlocked".
+### Requirement: ACCOUNT-016 The maintainer locks and unlocks accounts on the admin home
+Lock or unlock a player, on the admin home (see ADMIN-016), MUST find an account by its id or by any part of its
+username in any letter case, the matches listed in username order, at most 25 shown, and MUST show the account's id,
+current username, game tag and lock status with Lock or Unlock; only the maintainer MUST be able to search, lock or
+unlock, and anyone else's request MUST be refused. Lock MUST ask first, as the table says, and both MUST say what was
+done.
 
-| The account | The lock dialog |
+| The account | What Lock asks |
 |---|---|
-| has a game tag | "Locking will set this user's username to their GameTag." and the change, current username to game tag |
-| has no game tag | "This user has no GameTag. Choose a username to assign before locking." and a New Username field; a blank one is refused with "Invalid Name" |
+| has a game tag | that the username becomes the game tag, with both names |
+| has no game tag | for the new username; a blank one is refused with "Invalid Name" |
 
 #### Scenario: locking an account with a game tag
 - **GIVEN** the maintainer has found PlayerFourteen, whose game tag is STEPKID
-- **WHEN** they confirm Lock User
-- **THEN** the page says "User locked"
+- **WHEN** they press Lock and confirm it
+- **THEN** the page says that the account is locked
 - **AND** PlayerFourteen's lock status reads Locked
 
 ### Requirement: ACCOUNT-017 What a content lock does

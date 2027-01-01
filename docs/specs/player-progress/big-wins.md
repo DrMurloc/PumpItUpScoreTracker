@@ -13,8 +13,8 @@ that player. A few of those moments are big enough to show other people: a rare 
 score, a folder cleared, a title earned. PIU Scores picks out a batch's big wins, at most four, keeps them once for
 the player, and offers them to two feeds: a community's feed, read by its members, and a rivals feed, read by the
 players who rival the winner. Big wins are kept for 30 days and then deleted by `purge-player-highlights`. This spec
-holds what counts as a big win, how a batch's big wins are kept and offered to each feed, how long they stay, and the
-maintainer's Backfill Highlights action. How each feed lays a win out and in which language belongs to the feeds
+holds what counts as a big win, how a batch's big wins are kept and offered to each feed, and how long they
+stay. How each feed lays a win out and in which language belongs to the feeds
 (see COMPWID-013 to COMPWID-015, RIVAL-018); what a session's highlights and milestones are belongs to session
 highlights.
 
@@ -25,7 +25,7 @@ Each time a player's score batch has its session highlights and milestones captu
 announcements included, PIU Scores MUST pick out that batch's big wins (see BIGWIN-002 to BIGWIN-006) and keep them
 together for the player, with the batch's mix, the time it was announced and its session. A batch whose moments hold
 no big win MUST keep nothing. A capture MUST be kept at most once, however many times it is delivered; a batch
-announced again, such as by Rebuild Latest Sessions (see BATCH-014), is captured anew, so the big wins that capture
+announced again (see BATCH-011) is captured anew, so the big wins that capture
 finds MUST be kept and offered again, dated when it was announced again. A failure while picking or keeping big wins
 MUST NOT affect the import or the batch it came from: the batch's big wins are then missing from the feeds and nothing
 else changes.
@@ -44,11 +44,6 @@ else changes.
 - **GIVEN** PlayerOne's batch with a big win has already been kept
 - **WHEN** the same capture is delivered again
 - **THEN** the batch's big wins are not kept a second time
-
-#### Scenario: the latest session rebuilt
-- **GIVEN** PlayerOne's latest session cleared the S21 folder, and that Folder cleared big win is in their communities' feeds
-- **WHEN** the maintainer chooses Rebuild Latest Sessions
-- **THEN** a second Folder cleared big win for S21 is kept, dated at the rebuild
 
 ### Requirement: BIGWIN-002 A score on a chart is a big win four ways
 A score in the batch MUST be at most one big win: the ways in the table are tried in the table's order, and the first
@@ -293,16 +288,3 @@ A kept big win MUST leave the feeds before its 30 days only as the table says.
 - **GIVEN** PlayerNineteen's session yielded a rare Perfect Game big win yesterday
 - **WHEN** they undo that session
 - **THEN** the rare Perfect Game stays in their communities' feeds and their rivals' feeds
-
-### Requirement: BIGWIN-014 Backfill Highlights copies big wins the community feeds still hold
-On the admin home, which is for the maintainer (see NAV-017), Backfill Highlights MUST copy into the player's kept big
-wins each batch's big wins that a community's feed still holds in its own copy and that are not kept for the player
-yet, taking each batch once however many communities hold it. A copy in an older shape, one that cannot be read, one
-with no big win and one on a mix PIU Scores does not know MUST be skipped. A copy MUST NOT be offered to the
-communities again or announced, and a second run MUST change nothing.
-
-#### Scenario: nothing left to copy
-- **GIVEN** no community's feed holds a copy of its own of any big win
-- **WHEN** the maintainer chooses Backfill Highlights
-- **THEN** the page says "Copying existing highlights into the new feed store."
-- **AND** no big win is added

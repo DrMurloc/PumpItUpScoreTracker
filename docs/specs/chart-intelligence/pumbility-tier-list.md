@@ -133,17 +133,6 @@ PMBCALC-013). A saved score MUST NOT rebuild the lists: it counts from the next 
 - **WHEN** `process-pumbility-tier-list` runs at 10:30 UTC on 2026-11-25
 - **THEN** PlayerFive's doubles pool is counted on the Phoenix 2 doubles lists
 
-### Requirement: PMBTL-008 The maintainer rebuilds one mix by hand
-The maintainer's "Rebuild {mix} PUMBILITY tier lists" on `/Admin`, one button for each mix with PUMBILITY and
-confirmed as NAV-019 says, MUST rebuild that mix's lists and average pool as the nightly run does, parked or not. Who
-may open `/Admin` is stated with the page (see NAV-017).
-
-#### Scenario: a parked rebuild
-- **GIVEN** recurring jobs are parked, and Rise has never been rebuilt
-- **WHEN** the maintainer presses Rebuild Rise PUMBILITY tier lists
-- **THEN** Rise's lists are written
-- **AND** the other mixes' lists are left as they were
-
 ### Requirement: PMBTL-009 The community list, and how thin it is
 The community PUMBILITY list MUST read the same for every viewer, signed in or not. Wherever the community list is in
 view and the folder's list was counted over 1 to 99 pools, the page MUST say "Players with a full top 50 behind this

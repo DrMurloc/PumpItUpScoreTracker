@@ -15,15 +15,11 @@ skills (see SKILLS-021). PIU Center's own analysis is not described here.
 
 ## Requirements
 
-### Requirement: SPEED-001 A rebuild starts when PIU Center data lands or the maintainer asks
-A mix's Speed tier list MUST be rebuilt only in the ways the table gives, one rebuild for each mix named, each apart
-from the others so that one mix's rebuild failing leaves the others to run. It MUST have no recurring job of its own:
-it follows every PIU Center run (see PIUC-001), the Monday crawl (see PIUC-002) among them.
-
-| A rebuild starts from | Mixes rebuilt | Who |
-|---|---|---|
-| `PiuCenterDataIngestedEvent`, at the end of a PIU Center run (see PIUC-016) | every mix the event names | nobody: it follows the run |
-| "Rebuild {mix} Speed tier list" on the admin home, confirmed as NAV-019 says, which is for the maintainer (see NAV-017) | the mix on the button: Phoenix or Phoenix 2 | the maintainer |
+### Requirement: SPEED-001 A rebuild starts when PIU Center data lands
+A mix's Speed tier list MUST be rebuilt when `PiuCenterDataIngestedEvent` names it, at the end of a PIU Center run (see
+PIUC-016), and at no other time: one rebuild for each mix the event names, each apart from the others so that one mix's
+rebuild failing leaves the others to run. It MUST have no recurring job of its own and no button: it follows every PIU
+Center run (see PIUC-001), the Monday crawl (see PIUC-002) among them.
 
 #### Scenario: a crawl lands
 - **GIVEN** a PIU Center run has rebuilt the folder baselines for Phoenix and Phoenix 2

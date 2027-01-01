@@ -196,14 +196,14 @@ the new PUMBILITY. A competitive level rising alone MUST NOT publish it.
 - **AND** their rating history gains a row
 
 ### Requirement: RATING-012 Re-price {mix} ratings works every row out again and announces nothing
-The maintainer's Re-price {mix} ratings action (see NAV-019) MUST work out again, with the formula now shipping, the
+The maintainer's Re-price {mix} (see ADMIN-012) MUST work out again, with the formula now shipping, the
 row of every player who holds one on that mix, and every one of their records' stored PUMBILITY and PUMBILITY+ values.
 It MUST announce nothing: no `PlayerRatingsImprovedEvent`, no rating history row, no milestone and no highlight (see
 HILITE-012, HILITE-016). One player's failure MUST NOT stop the rest.
 
 #### Scenario: one bad account
 - **GIVEN** 300 players hold a Rise row, and PlayerFourteen's records cannot be priced
-- **WHEN** the maintainer chooses "Re-price Rise ratings"
+- **WHEN** the maintainer chooses Re-price Rise
 - **THEN** the other 299 rows are worked out again
 - **AND** no rating history row is written
 

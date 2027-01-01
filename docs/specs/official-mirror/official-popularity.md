@@ -70,20 +70,6 @@ POPULAR-006).
 - **THEN** the week's ranking holds Papasito S20 at place 5
 - **AND** Move Like This S18 is not on it
 
-### Requirement: POPULAR-004 The maintainer can read the ranking again
-`Refresh popularity` on `/Admin/OfficialLeaderboards` (see SWEEP-017) MUST read the play ranking of the page's mix again
-as POPULAR-002 says and keep it with the latest sealed week in place of the one kept there, banding the charts it
-matches again (see POPULAR-006); that week's boards, highlights and seal time MUST stay as they were, and no new run
-MUST appear among the import runs. With no sealed week for the mix, a press MUST change nothing. The ranking kept MUST
-be removed before the new one is read, so a read that fails leaves the latest sealed week with no ranking, and reads
-then answer an older one as POPULAR-005 says.
-
-#### Scenario: refreshing a ranking
-- **GIVEN** the latest sealed Phoenix 2 week holds a ranking read on Sunday
-- **WHEN** the maintainer presses `Refresh popularity` for Phoenix 2 on Tuesday
-- **THEN** that week holds the ranking read on Tuesday
-- **AND** no new run appears among the import runs
-
 ### Requirement: POPULAR-005 What a read of the ranking holds
 A read of a mix's ranking MUST look at the mix's latest sealed weeks, eight by default, and answer the ranking of the
 newest among them that holds one, every chart on it once, lowest place first, each with the fields the table names.

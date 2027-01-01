@@ -237,8 +237,8 @@ the site restarts. A change to the catalog MUST show as the table says.
 - **THEN** the chart still shows its old level
 
 ### Requirement: CATALOG-013 Clear Cache makes every mix's chart list again
-Clear Cache on the admin home MUST make the copies the table marks refreshed again from their next read, at once and
-with no message, and MUST refresh nothing else; saving a chart's video on `/Admin` and a Bulk Add Charts batch make the
+Clear the chart cache, on the admin home (see ADMIN-010) and called Clear Cache here, MUST make the copies the table marks refreshed again from their next read, at once and
+and MUST refresh nothing else; saving a chart's video on `/Admin/Charts` and a Bulk Add Charts batch make the
 same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-017's.
 
 | Copy | Clear Cache |
@@ -251,12 +251,12 @@ same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-01
 
 #### Scenario: a Phoenix 2 correction
 - **GIVEN** a Phoenix 2 chart's level is corrected in the catalog
-- **WHEN** the maintainer chooses Clear Cache on `/Admin`
+- **WHEN** the maintainer chooses Clear the chart cache on `/Admin/Charts`
 - **THEN** the next read of Phoenix 2's charts shows the corrected level
 
 #### Scenario: a Rise correction
 - **GIVEN** a Rise chart's level is corrected in the catalog
-- **WHEN** the maintainer chooses Clear Cache on `/Admin`
+- **WHEN** the maintainer chooses Clear the chart cache on `/Admin/Charts`
 - **THEN** the next read of Rise's charts shows the corrected level
 
 ### Requirement: CATALOG-014 What `GET api/charts` accepts

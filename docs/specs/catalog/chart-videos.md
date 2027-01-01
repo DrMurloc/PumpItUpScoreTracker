@@ -177,16 +177,17 @@ value MUST read as no side, so only that chart's caption is lost.
 - **THEN** S22's details caption only its own half, `S22 ▲`
 
 ### Requirement: VIDEO-011 Where a chart's video is set, and when a change shows
-The maintainer MUST set a chart's video and its channel name under Update Chart on `/Admin` (see NAV-021), and a chart
+The maintainer MUST set a chart's video and its channel name with Change a chart's video on `/Admin/Charts` (see
+ADMIN-015), called Update Chart here, and a chart
 Bulk Add Charts creates MUST arrive with the video its batch names (see BULKADD-011). A video Update Chart saves MUST
-show on every surface VIDEO-001 names from the next time it is read after the page says "Chart saved", and a batch's
+show on every surface VIDEO-001 names from the next time it is read after the page says that it was saved, and a batch's
 videos as BULKADD-015 says. A video or a song start changed any other way MUST show once every chart's video is read
 afresh: at once when the maintainer chooses Clear Cache (see CATALOG-013), and otherwise up to 14 days later or after
 the site restarts. The channel name MUST be shown nowhere but Update Chart.
 
 #### Scenario: a new video shows at once
 - **GIVEN** the chart page for Uh-Heung S22 shows its jacket with no play button
-- **WHEN** the maintainer saves a video for Uh-Heung S22 under Update Chart and the page says "Chart saved"
+- **WHEN** the maintainer saves a video for Uh-Heung S22 under Update Chart and the page says that it was saved
 - **THEN** the next visitor to open that chart page finds the jacket playable
 
 ### Requirement: VIDEO-012 Where the song starts is kept with a chart's video
