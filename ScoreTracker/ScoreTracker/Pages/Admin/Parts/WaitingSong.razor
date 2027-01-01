@@ -24,7 +24,7 @@
                 }
             </div>
         }
-        <div class="acts"><Button Kind="Kind.Main" Busy="_isAdding" OnClick="AddAsync">@(Song.IsOfRiseMix ? "Add the half-doubles" : "Add the song")</Button></div>
+        <div class="acts"><Button Kind="Kind.Primary" Busy="_isAdding" OnClick="AddAsync">@(Song.IsOfRiseMix ? "Add the half-doubles" : "Add the song")</Button></div>
         @if (_why != null)
         {
             <p class="why" role="alert">@_why</p>

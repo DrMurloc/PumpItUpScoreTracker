@@ -14,7 +14,7 @@
             <div class="act">
                 @if (Offered is { } version)
                 {
-                    <Button Kind="Kind.Main" Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="() => BringInAsync(version)">Bring in @version</Button>
+                    <Button Kind="Kind.Primary" Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="() => BringInAsync(version)">Bring in @version</Button>
                 }
                 else
                 {
