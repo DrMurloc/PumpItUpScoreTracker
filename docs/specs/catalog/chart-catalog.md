@@ -219,34 +219,41 @@ count MUST NOT be stored, and a note count the API answers MUST be the mix's own
 - **WHEN** a tool reads Altale S21 from `GET api/v2/charts?mix=Phoenix2`
 - **THEN** its `noteCount` is `null`
 
-### Requirement: CATALOG-012 Each mix's charts are read from a copy kept up to fourteen days
-Each mix's chart list - its charts, their levels, note counts and slots, their songs and the songs' details - MUST be
-read from a copy PIU Scores keeps in memory, made on the first read after the copy is more than 14 days old or after
-the site restarts. A change to the catalog MUST show as the table says.
+### Requirement: CATALOG-012 Every mix's charts are read from one copy, kept for a day
+The charts of every mix - their levels, note counts and slots, their songs and the songs' details - and every mix's
+updates (see VERSION-012) MUST be read from one copy PIU Scores keeps in memory. It MUST be made again once it's a day
+old, once the maintainer uses Clear Cache (see CATALOG-013), and after the site restarts. However many ask for it
+meanwhile it MUST be made once. A copy that is only a day old MUST answer until the new one is whole; otherwise
+whoever asks waits for the new one. A change to the catalog MUST show as the table says.
 
 | Change | Shows |
 |---|---|
-| a note count learned (see CATALOG-010) | from the next read of that mix's charts |
+| a note count learned (see CATALOG-010) | from the next read of that mix's charts, without a new copy |
 | a song's channel | as CHANNEL-005 says |
 | a Bulk Add Charts batch | as BULKADD-015 says |
-| any other change to the catalog: a level, a chart added to or taken off a mix, a song's details | when that mix's copy is next made: up to 14 days later, or at once when the maintainer uses Clear Cache (see CATALOG-013) |
+| any other change to the catalog: a level, a chart added to or taken off a mix, a song's details, an update's name or date | when the copy is next made: up to a day later, or at once when the maintainer uses Clear Cache (see CATALOG-013) |
 
 #### Scenario: a level corrected on Rise
-- **GIVEN** a Rise chart's level is corrected in the catalog on 2026-11-24, the day after Rise's copy was made
-- **WHEN** a visitor whose mix in view is Rise opens the chart list that afternoon
+- **GIVEN** the copy was made this morning, and a Rise chart's level has been corrected in the catalog since
+- **WHEN** a visitor whose mix in view is Rise opens the chart list this afternoon
 - **THEN** the chart still shows its old level
 
-### Requirement: CATALOG-013 Clear Cache makes every mix's chart list again
+#### Scenario: fifty at once after a restart
+- **GIVEN** the site has just restarted and has no copy yet
+- **WHEN** fifty visitors open the chart list on five different mixes at the same moment
+- **THEN** the catalog is read once, and each of them gets their mix's charts
+
+### Requirement: CATALOG-013 Clear Cache makes the catalog's copy again
 Clear Cache on the admin home MUST make the copies the table marks refreshed again from their next read, at once and
-with no message, and MUST refresh nothing else; saving a chart's video on `/Admin` and a Bulk Add Charts batch make the
-same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-017's.
+with no message, and MUST refresh nothing else; saving a chart's video on `/Admin` and a Bulk Add Charts batch make
+the same refresh (see VIDEO-011, BULKADD-015). It MUST NOT be lost on a copy that is just being made: nobody who asks
+after it MUST get that one. Who may open the admin home is NAV-017's.
 
 | Copy | Clear Cache |
 |---|---|
-| every mix's chart list | refreshed |
+| the charts of every mix (see CATALOG-012), and every mix's updates (see VERSION-012) | refreshed |
 | every chart's video | refreshed |
-| the levels and note counts every chart holds on every mix, read together | refreshed |
-| a season's view of a mix (see SEASON-010) | a chart newly added to the lists above shows in it at once; an existing chart's changed details wait up to an hour |
+| a season's view of a mix (see SEASON-010) | a chart newly added to the charts above shows in it at once; an existing chart's changed details wait up to an hour |
 | everything else PIU Scores keeps, such as tier lists and ratings | not refreshed |
 
 #### Scenario: a Phoenix 2 correction
@@ -258,6 +265,11 @@ same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-01
 - **GIVEN** a Rise chart's level is corrected in the catalog
 - **WHEN** the maintainer chooses Clear Cache on `/Admin`
 - **THEN** the next read of Rise's charts shows the corrected level
+
+#### Scenario: while a copy is being made
+- **GIVEN** a copy is being made and has read a chart's level already when that level is corrected
+- **WHEN** the maintainer chooses Clear Cache before the copy is whole
+- **THEN** the next read of that mix's charts shows the corrected level
 
 ### Requirement: CATALOG-014 What `GET api/charts` accepts
 `GET api/charts` MUST answer a player's personal token (see APIAUTH-001) with one mix's charts, a page at a time,
@@ -287,8 +299,8 @@ whose body is the table's sentence; a value that is not a number where a number 
 ### Requirement: CATALOG-015 What `GET api/charts` answers
 `GET api/charts` MUST answer `page`, the page asked for; `count`, the rows on this page; `totalResults`, every chart
 that matches; and `results`, holding the page's rows, each with the fields below. A page past the last MUST answer an
-empty `results` with the true `totalResults`. Rows MUST NOT be sorted: they come in whatever order the mix's copy holds
-them (see CATALOG-012), which can change when the copy is made again.
+empty `results` with the true `totalResults`. Rows MUST NOT be sorted: they come in whatever order the copy holds them
+(see CATALOG-012), which can change when the copy is made again.
 
 | Field | Holds |
 |---|---|

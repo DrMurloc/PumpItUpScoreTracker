@@ -67,11 +67,10 @@ leaving a hyphen. A redirect onto an address MUST carry the address percent-enco
 - **THEN** the redirect names `/Charts/phoenix/allegro-pi%C3%B9-mosso/s19`
 
 ### Requirement: CPAGE-003 An address names the chart that holds it on the mix it names
-`/Charts/{mix}/{song}/{difficulty}` MUST be read in any letter case and MUST name the chart in the named mix's
-catalog whose song and difficulty are written as the address writes them (see CPAGE-002), so an address with an
-older mix names the chart that held that level on that mix. Addresses MUST be read against a copy of each mix's chart
-list (see CATALOG-012) taken up to an hour earlier. An address that names no chart MUST answer as not found with the
-404 page (see PAGE-012).
+`/Charts/{mix}/{song}/{difficulty}` MUST be read in any letter case and MUST name the chart in the named mix's catalog
+whose song and difficulty are written as the address writes them (see CPAGE-002), so an address with an older mix
+names the chart that held that level on that mix. Addresses MUST be read against each mix's charts as CATALOG-012
+keeps them. An address that names no chart MUST answer as not found with the 404 page (see PAGE-012).
 
 | The address | Names |
 |---|---|

@@ -265,8 +265,8 @@ and its other charts MUST NOT be created.
 
 ### Requirement: BULKADD-015 When the new songs show
 When a batch ends it MUST refresh what Clear Cache refreshes (see CATALOG-013), so Phoenix 2's chart list and every
-chart's video show the batch's songs, charts and videos from the next time they are read, as does the version list (see
-VERSION-012). A new chart's own page, by its address or its id permalink, MUST answer within an hour (see CPAGE-003),
+chart's video show the batch's songs, charts and videos from the next time they are read, as does the version list
+(see VERSION-012). A new chart's own page, by its address or its id permalink, MUST answer at once (see CPAGE-003),
 and an official import MUST map a song title written in Korean to the batch's song (see IMPMAP-006) within 48 hours,
 since PIU Scores keeps its Korean song names in copies a batch does not refresh.
 
