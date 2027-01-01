@@ -12,6 +12,7 @@ using Moq;
 using ScoreTracker.Catalog.Application;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
@@ -204,6 +205,24 @@ public sealed class StepChartIngestTests
         var payload = StepChartPayloadCodec.Decode(captured[ChartId].Payload)!;
         Assert.Equal((4, false), (payload.Rows.Count, payload.Aligned));
         Assert.Equal((LogLevel.Warning, $"step charts: 16 - PHOENIX/A - Song/Song.ssc{chart} was left out, so its charts keep their steps without beats, because {why}"), Assert.Single(_log.Lines));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PIUC-017")]
+    [Trait("Verifies", "STEPREL-005")]
+    public void AllStepChartsOfOneSnapshotHaveALimitTogether()
+    {
+        using var zip = Zip();
+        var one = new StepChartsOfASnapshot(zip, Catalog, _log);
+        one.Read(ChartId, Steps());
+        var room = one.Encoded[ChartId].Length * 2;
+        var three = new StepChartsOfASnapshot(zip, Catalog, _log) { Room = room };
+
+        three.Read(Guid.NewGuid(), Steps());
+        three.Read(Guid.NewGuid(), Steps());
+
+        Assert.Equal("Its step charts take more than 0 MB together.", Assert.Throws<UnfitSnapshotException>(() => three.Read(Guid.NewGuid(), Steps())).Message);
+        Assert.Equal(256L << 20, one.Room);
     }
 
     [Fact]

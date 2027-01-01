@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Domain;
+using ScoreTracker.Catalog.Domain.StepReleases;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -18,6 +19,7 @@ internal sealed class StepChartsOfASnapshot
     private readonly Dictionary<Guid, byte[]> _encoded = new();
     private readonly Dictionary<Guid, BurstsOfAChart> _bursts = new();
     private (string? Path, StepFileDocument? Document) _open;
+    private long _taken;
 
     public StepChartsOfASnapshot(ZipArchive archive, ChartCatalog catalog, ILogger logger)
     {
@@ -29,6 +31,8 @@ internal sealed class StepChartsOfASnapshot
     public IReadOnlyCollection<ZipArchiveEntry> Files => _files.Values;
 
     public IReadOnlyDictionary<Guid, byte[]> Encoded => _encoded;
+
+    public long Room { get; init; } = 256L << 20;
 
     public int WithSsc { get; private set; }
 
@@ -43,6 +47,8 @@ internal sealed class StepChartsOfASnapshot
         var enriched = StepChartEnricher.Enrich(ToSnapshot(steps, relative), ssc, NoteCountsOf(chartId));
         if (enriched.BeatsAligned) Aligned++;
         (_encoded[chartId], _bursts[chartId]) = (StepChartPayloadCodec.Encode(enriched), SegmentPaceClassifier.Bursts(enriched));
+        _taken += _encoded[chartId].Length;
+        if (_taken > Room) throw new UnfitSnapshotException($"Its step charts take more than {Room >> 20:N0} MB together.");
     }
 
     public void AddPaces()

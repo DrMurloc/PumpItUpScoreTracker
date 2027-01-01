@@ -318,9 +318,10 @@ while the file is sent, then say "Queued" and import it apart from the page; an 
 "There was an error uploading the snapshot" and import nothing. The zip MUST be read as the table says. A file that
 cannot be read as a zip MUST import nothing - no key bound, nothing banked, no baseline rebuilt - and neither MUST a zip
 without one of the files it requires, with a release number that isn't whole, with a file that is JSON and can't be
-read, with `version.txt` or a file of the table's under `page-content/` over 64 MB, with over 4 GB in all, or with a
-name that leads out of it. The page MUST NOT show that it did not; the admin home does (see ADMIN-011). An upload MUST
-NOT be compared with the release before it (see STEPREL-005).
+read, with `version.txt` or a file of the table's under `page-content/` over 64 MB, with over 4 GB in all, with step
+charts that take over 256 MB together as they are banked, or with a name that leads out of it. The page MUST NOT show
+that it did not; the admin home does (see ADMIN-011). An upload MUST NOT be compared with the release before it (see
+STEPREL-005).
 
 | Entry in the zip | Read as |
 |---|---|

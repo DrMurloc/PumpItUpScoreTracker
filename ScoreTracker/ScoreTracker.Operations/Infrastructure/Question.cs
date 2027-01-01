@@ -60,7 +60,7 @@ internal sealed record Question(string RecordedAs, int Days, string Query)
     public static readonly Question ErrorHours = new("kindhours", 30,
         TheMostFrequentErrors + "logged | where problemId in (most) | summarize kept=count() by problemId, bin(timestamp,1h) | union (logged | where problemId !in (most) | summarize kept=count() by problemId=cause, bin(timestamp,1h))");
 
-    public static readonly Question RefusedHours = new("reqhours", 30, WhatWasRefused + "| summarize kept=count() by k, bin(timestamp,1h)");
+    public static readonly Question RefusedHours = new("reqhours", 30, WhatWasRefused + "| summarize kept=count() by k, bin(timestamp,1h) | top 100000 by kept");
 
     public static readonly Question RefusedFrom = new("from", 14, WhatWasRefused + "| summarize kept=count() by k, country=client_CountryOrRegion | top 5000 by kept");
 

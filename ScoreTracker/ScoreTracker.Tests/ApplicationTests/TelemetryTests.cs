@@ -263,6 +263,7 @@ public sealed class TelemetryTests
     [InlineData(nameof(Question.Api), "name !contains ' /'")]
     [InlineData(nameof(Question.Api), "top 500 by rows_")]
     [InlineData(nameof(Question.Tools), "top 500 by rows_")]
+    [InlineData(nameof(Question.RefusedHours), "top 100000 by kept")]
     [InlineData(nameof(Question.RefusedFrom), "top 5000 by kept")]
     [InlineData(nameof(Question.RefusedCallers), "k !contains ' /'")]
     [InlineData(nameof(Question.RefusedCallers), "top 5000 by kept")]
