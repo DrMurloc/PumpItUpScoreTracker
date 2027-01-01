@@ -4,23 +4,9 @@ using ScoreTracker.SharedKernel.Models;
 namespace ScoreTracker.Catalog.Contracts;
 
 [ExcludeFromCodeCoverage]
-public sealed record ChartListPage(IReadOnlyList<ChartSearchResult> Charts, int Count, int Number)
+public sealed record ChartListPage(IReadOnlyList<ChartSearchResult> Charts, int Count, int Number) : ListPage(Count, Number)
 {
-    public string Filter { get; init; } = "";
-
-    public string WrittenFilter { get; init; } = "";
-
-    public bool IsWhole { get; init; } = true;
-
-    public IReadOnlyList<LeftOutOfAFilter> LeftOut { get; init; } = [];
-
-    public IReadOnlyList<PqlHelpCondition> Conditions { get; init; } = [];
-
-    public int? CountWithoutText { get; init; }
-
     public int CountBeforeExceed { get; init; }
-
-    public string? Meant { get; init; }
 
     public IReadOnlyList<ChartListQuickFilter> QuickFilters { get; init; } = [];
 

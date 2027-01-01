@@ -1,4 +1,5 @@
 using System.Globalization;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Domain.Search;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -14,10 +15,10 @@ internal sealed class ChartNameReader(IChartRepository charts, CatalogMemory mem
     private const CompareOptions ByLettersAlone =
         CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreSymbols;
 
-    public async Task<SearchedCharts> Find(string? text, PqlMixes mixes, CancellationToken cancellationToken)
+    public async Task<SearchedCharts> Find(string? text, PqlMixes mixes, Listed of, CancellationToken cancellationToken)
     {
         var typed = PlainSearch.Read(text, mixes.Words);
-        var named = typed.Words.Count == 0 ? null : (await GetIndex(cancellationToken)).Find(typed.Words);
+        var named = typed.Words.Count == 0 ? null : (await GetIndex(of, cancellationToken)).Find(typed.Words);
         var byName = named == null
             ? null
             : PqlChartSet.Of(mixes.Charts.Count, chart => named.Charts.Contains(mixes.Charts[chart].Chart.Id));
@@ -26,11 +27,11 @@ internal sealed class ChartNameReader(IChartRepository charts, CatalogMemory mem
             named?.Meant is { } meant ? $"{meant} {typed.LevelAsSaid}".TrimEnd() : null);
     }
 
-    public async Task<NameIndex> GetIndex(CancellationToken cancellationToken)
+    public async Task<NameIndex> GetIndex(Listed of, CancellationToken cancellationToken)
     {
         var catalog = await charts.GetCatalog(cancellationToken);
-        return await memory.Get(catalog, "ChartNames__Index", async () =>
-            new NameIndex(catalog, (await charts.GetSongNames(Korean, cancellationToken)).AsReadOnly()));
+        return await memory.Get(catalog, $"ChartNames__{of}", async () =>
+            new NameIndex(catalog, (await charts.GetSongNames(Korean, cancellationToken)).AsReadOnly(), withTheStepArtists: of == Listed.Charts));
     }
 
     public async Task<IReadOnlyDictionary<string, int>> GetPlaces(CultureInfo reader, CancellationToken cancellationToken)

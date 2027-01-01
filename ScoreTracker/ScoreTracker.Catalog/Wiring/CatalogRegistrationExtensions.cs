@@ -46,6 +46,7 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<CatalogMemory>();
         services.AddTransient<ChartNameReader>();
         services.AddTransient<SongReader>();
+        services.AddTransient<ListFinder>();
         services.AddTransient<ChartListSorter>();
         services.AddSingleton(provider => new PqlFactKeeper(catalog => Task.Run(async () =>
             {

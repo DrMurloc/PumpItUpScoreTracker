@@ -14,7 +14,7 @@ internal sealed class NameIndex
     private readonly IReadOnlyList<Entry> _names;
     private readonly ILookup<char, KeyValuePair<string, string>> _words;
 
-    public NameIndex(ChartCatalog catalog, IReadOnlyDictionary<Name, Name> koreanNames)
+    public NameIndex(ChartCatalog catalog, IReadOnlyDictionary<Name, Name> koreanNames, bool withTheStepArtists = true)
     {
         var charts = new Dictionary<string, HashSet<Guid>>(StringComparer.Ordinal);
         foreach (var lineage in catalog.Songs)
@@ -24,7 +24,7 @@ internal sealed class NameIndex
             if (koreanNames.TryGetValue(song.Name, out var korean)) Add([korean], lineage.Charts);
         }
 
-        foreach (var steps in catalog.Charts.GroupBy(chart => chart.On[0].StepArtist))
+        foreach (var steps in withTheStepArtists ? catalog.Charts.GroupBy(chart => chart.On[0].StepArtist) : [])
             if (steps.Key is { } credit) Add(Credited(credit, Artists.WhoStepped(steps.First().On[0])), steps);
 
         _names = charts.Select(name => new Entry(new SearchedName(name.Key), name.Value)).ToArray();

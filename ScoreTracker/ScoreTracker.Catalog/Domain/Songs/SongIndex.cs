@@ -19,6 +19,7 @@ internal sealed partial class SongIndex
     private const int FewChanges = 2;
     private const int FastestAndSlowest = 12;
 
+    private readonly IReadOnlyDictionary<MixEnum, DateOnly?> _began;
     private readonly IReadOnlyDictionary<Guid, Entry> _songs;
     private readonly int[] _levelChanges;
     private readonly ILookup<Name, Entry> _byArtist;
@@ -28,8 +29,9 @@ internal sealed partial class SongIndex
     public SongIndex(ChartCatalog catalog)
     {
         var all = Enum.GetValues<MixEnum>();
+        _began = all.ToDictionary(mix => mix, mix => catalog.VersionsOf(mix).Min(version => version.ReleaseDate));
         Known = new KnownMixes(all.Where(mix => catalog.In(mix).Values.Any(chart => !chart.IsGhost)).ToHashSet(),
-            all.ToDictionary(mix => mix, mix => catalog.VersionsOf(mix).Min(version => version.ReleaseDate)?.Year),
+            _began.ToDictionary(mix => mix.Key, mix => mix.Value?.Year),
             all.ToDictionary(mix => mix, mix => catalog.In(mix).Values.Where(chart => !chart.IsGhost)
                 .Select(chart => chart.AddedIn).MinBy(version => version?.SortOrder ?? int.MinValue)));
         var songs = catalog.Songs.Select(song => song.WithoutGhosts()).OfType<SongLineage>()
@@ -71,6 +73,22 @@ internal sealed partial class SongIndex
     public SongInShort InShort(SongLineage song, MixEnum mix)
     {
         return InShort(_songs[song.Id], mix);
+    }
+
+    public IReadOnlyList<ChartLineage> ChartsOf(Guid song)
+    {
+        return _songs[song].Lineage.Charts;
+    }
+
+    public IReadOnlyList<MixEnum> MixesOf(Guid song)
+    {
+        return _songs[song].Mixes;
+    }
+
+    public DateOnly? CameOutOn(Guid song)
+    {
+        var (lineage, debut) = (_songs[song].Lineage, _songs[song].Mixes[0]);
+        return lineage.Charts.Select(chart => chart.In(debut)?.AddedIn?.ReleaseDate).Min() ?? _began[debut];
     }
 
     public SongOfAChart? SongInNumbers(Guid song)

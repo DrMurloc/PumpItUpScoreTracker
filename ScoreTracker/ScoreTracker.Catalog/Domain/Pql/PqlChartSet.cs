@@ -42,6 +42,15 @@ internal sealed class PqlChartSet
 
     public int Count => _words.Sum(BitOperations.PopCount);
 
+    public int CountTheirs(IReadOnlyList<int> entryOfEach)
+    {
+        var entries = new PqlChartSet(entryOfEach.Count);
+        for (var i = 0; i < _words.Length; i++)
+            for (var left = _words[i]; left != 0; left &= left - 1)
+                entries.Add(entryOfEach[i * Bits + BitOperations.TrailingZeroCount(left)]);
+        return entries.Count;
+    }
+
     public bool Holds(int chart)
     {
         return (_words[chart / Bits] >> (chart % Bits) & 1) == 1;

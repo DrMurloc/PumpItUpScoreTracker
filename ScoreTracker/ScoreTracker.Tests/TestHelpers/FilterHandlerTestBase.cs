@@ -85,8 +85,13 @@ public abstract class FilterHandlerTestBase
 
     private protected GetChartListHandler ListHandler()
     {
-        return new GetChartListHandler(Facts(), ChartFacts(_cache), Names(),
+        return new GetChartListHandler(new ListFinder(Facts(), Names()), ChartFacts(_cache),
             new ChartListSorter(Charts.Object, ChartFacts(_cache), Names()));
+    }
+
+    private protected GetSongListHandler SongListHandler()
+    {
+        return new GetSongListHandler(new ListFinder(Facts(), Names()), Songs(), Names());
     }
 
     private protected GetPqlHelpHandler HelpHandler()

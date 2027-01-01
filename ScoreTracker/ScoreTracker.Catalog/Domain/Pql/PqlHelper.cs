@@ -25,7 +25,7 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
             Ahead = read.Ahead,
             Whole = whole,
             IsWhole = read.IsFine,
-            Count = charts.Count,
+            Count = context.HowMany(charts),
             LeftOut = string.Join(" … ", PqlTree.UnreadPlaces(read.Tree)
                 .Select(unread => text[unread.From..unread.To].Trim()).Where(words => words.Length > 0)),
             MayGoOn = !isJudgedWhole && new PqlHands(context).MayGoOn(text, caret),
@@ -118,7 +118,7 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
         var source = context.Read(whole).Source!;
         return parts.Select((part, i) => new PqlHelpCondition(whole[part.Place.From..part.Place.To], PqlInWords.Of(part),
             PqlPhrases.Drop(source, part.Place),
-            charts.Where((_, other) => other != i).Aggregate(among, (one, other) => one.And(other)).Count)).ToArray();
+            context.HowMany(charts.Where((_, other) => other != i).Aggregate(among, (one, other) => one.And(other))))).ToArray();
     }
 
     private PqlHelpProblem? WhatIsWrong(string text, PqlReading read, int? caret)
