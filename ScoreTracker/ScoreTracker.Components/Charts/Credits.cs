@@ -10,6 +10,12 @@ internal static class Credits
 
     public static string? Known(Name? name) => name?.ToString() is { Length: > 0 } credit && credit != NoCredit ? credit : null;
 
+    public static string? InOneLine(ChartItem item)
+    {
+        var words = string.Join(" · ", new[] { item.Note, Known(item.Chart.Song.Artist), Known(item.Chart.StepArtist) }.OfType<string>());
+        return words.Length == 0 ? null : words;
+    }
+
     public static string? Speed(Bpm? bpm, IStringLocalizer l)
     {
         if (bpm is not { } speed) return null;

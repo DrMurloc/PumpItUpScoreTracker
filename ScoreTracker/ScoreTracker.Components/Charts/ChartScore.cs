@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Components.Theming;
 
 namespace ScoreTracker.Components;
 
@@ -29,6 +30,7 @@ internal static class ChartScore
             builder.OpenComponent<Score>(9);
             builder.AddComponentParameter(10, nameof(Score.Value), score);
             builder.AddComponentParameter(11, nameof(Score.Mix), item.Mix);
+            if (item.IsOneOfManyMixes && new DrawnScore(score, item.Mix) is { IsBroken: false, Letter: { } letter }) builder.AddAttribute(12, "style", $"--score:{ThemeScales.GradeColor(letter)}");
             builder.CloseComponent();
         }
     };

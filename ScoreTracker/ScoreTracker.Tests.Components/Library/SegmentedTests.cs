@@ -146,6 +146,7 @@ public sealed class SegmentedTests : ComponentTestBase
         Assert.Equal(["Comfortable", "Compact", "Table"], looks.FindAll("label").Select(label => label.GetAttribute("data-tip")));
         Assert.Equal(("Density", "Density__TierLists"), (looks.Find(".piu-seg").GetAttribute("aria-label"), looks.Find(".piu-seg").GetAttribute("data-remember")));
         Assert.True(looks.FindAll("input")[1].HasAttribute("data-on"));
+        Assert.Null(RenderComponent<DensitySwitch>(p => p.Add(d => d.Size, Size.Small)).Find(".piu-seg[data-size=small]").GetAttribute("data-remember"));
     }
 
     private static string? Picked(IRenderedFragment set) => set.Find("input[data-on]").GetAttribute("value");
