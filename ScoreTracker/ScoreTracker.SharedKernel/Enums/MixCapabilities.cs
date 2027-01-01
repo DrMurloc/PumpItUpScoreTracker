@@ -2,6 +2,9 @@ namespace ScoreTracker.SharedKernel.Enums;
 
 public static class MixCapabilities
 {
+    private static readonly IReadOnlyList<MixEnum> MainLine = Enum.GetValues<MixEnum>()
+        .Where(mix => !mix.IsBesideTheMainLine()).OrderBy(mix => mix.DisplayOrder()).ToArray();
+
     public static bool HasPumbility(this MixEnum mix)
     {
         return MixProfiles.For(mix).Pumbility != PumbilityRules.None;
@@ -90,6 +93,12 @@ public static class MixCapabilities
     public static bool IsBesideTheMainLine(this MixEnum mix)
     {
         return MixProfiles.For(mix).IsBesideTheMainLine;
+    }
+
+    public static MixEnum? GetMixBefore(this MixEnum mix)
+    {
+        return MainLine.Cast<MixEnum?>()
+            .LastOrDefault(other => other!.Value.DisplayOrder() < mix.DisplayOrder());
     }
 
     public static bool HasTheOldScale(this MixEnum mix)

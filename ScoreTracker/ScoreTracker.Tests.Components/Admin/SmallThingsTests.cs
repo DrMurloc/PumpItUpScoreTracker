@@ -236,7 +236,27 @@ public sealed class SmallThingsTests : AdminTestBase
 
         Assert.Equal($"The list of errors comes from Azure, which isn’t answering. {words}", Words(Section(page)!.QuerySelector(".ad-quiet")!));
         Assert.Equal(hasCrashed ? 1 : 0, Lines(page).Length);
-        Assert.Equal(hasCrashed, Section(OpenPart("Site")) != null);
+        Assert.Contains(words, Words(Section(OpenPart("Site"))!));
+        Assert.Equal("The list of errors comes from Azure, which isn’t answering.", Words(Section(OpenPart("Discord"))!.QuerySelector(".ad-quiet")!));
+        Assert.Null(Section(OpenPart("Ratings")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-001")]
+    [Trait("Verifies", "ISSUES-004")]
+    public async Task AnAnswerThatGrewOldIsNotReadAnyMoreAndTakesNothingOut()
+    {
+        Logged(Error(ALeaver, "Left", EveryDay));
+        PutAway.Add(new PutAwayRecord("issue:DiscordReconnect", Now.AddDays(-1), 0));
+        Azure = () => Task.FromResult(Telemetry);
+        Clock = Now.AddHours(3);
+
+        var page = Home();
+        await HearAsync(Run("process-pass-tier-list", Clock, RunOutcome.Crashed, error: ATimeout));
+
+        Assert.Empty(Lines(page));
+        Assert.Contains("which isn’t answering", Words(Section(page)!));
+        Assert.Single(PutAway);
     }
 
     [Fact]

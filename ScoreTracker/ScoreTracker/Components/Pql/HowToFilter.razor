@@ -68,11 +68,13 @@
 
     [Parameter] [EditorRequired] public Guid? UserId { get; set; }
 
+    [Parameter] public bool NeedsThePlayer { get; set; }
+
     [Parameter] public EventCallback<string> OnAdd { get; set; }
 
     private sealed record Surprise(LocalizedString Title, LocalizedString Says, bool IsAboutYou, params (string Filter, IReadOnlyList<FilterPiece> Says)[] Tries);
 
-    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix));
+    private PqlAnswers Answers => _answers ??= new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer);
 
     private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> OnOneMix =>
     [
@@ -88,7 +90,17 @@
 
     private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> Lines => !Features.IsOn(FeatureToggle.EveryMix) ? OnOneMix :
     [
-        ..OnOneMix, ("debutMix = 'NX2'", PqlSentence.Of(L["Where a chart first came out."]))
+        ..OnOneMix,
+        ("onMix = 'XX' and onMix <> 'Phoenix 2'", PqlSentence.Of(L["`onMix`: every mix that has had the chart, not only the one you look at."])),
+        ..WhereYouPassedIt,
+        ("everLevel = S17 and level = S18", PqlSentence.Of(L["`everLevel`: every level it has stood at. `level` is the one it has now."])),
+        ("debutMix = 'NX2'", PqlSentence.Of(L["Where a chart first came out."])),
+        ("change = 'Uprated'", PqlSentence.Of(L["What a mix did to a chart: `Uprated`, `Downrated` or `Back`."]))
+    ];
+
+    private IReadOnlyList<(string Filter, IReadOnlyList<FilterPiece> Says)> WhereYouPassedIt => UserId == null ? [] :
+    [
+        ("passedOn = 'XX' and passed = false", PqlSentence.Of(L["`passedOn`: where you’ve passed it. `passed` alone is about the mix its card shows."]))
     ];
 
     private IReadOnlyList<Surprise> Surprises =>
@@ -105,8 +117,19 @@
         new(L["A chart has up to three skills"], L["`=` asks whether one of them is this."], false,
             ("skill = 'Twists' and skill = 'Brackets'", PqlSentence.Of(L["PQL: Both"])),
             ("skill in ('Twists', 'Brackets')", PqlSentence.Of(L["Either"]))),
+        ..OverTheMixes,
         new(L["“You” is whoever looks"], L["Send somebody a filter with `passed` in it, and they see what they haven’t passed."], true,
             ("passed = false", PqlSentence.Of(L["PQL: For you"])))
+    ];
+
+    private IReadOnlyList<Surprise> OverTheMixes => !Features.IsOn(FeatureToggle.EveryMix) ? [] :
+    [
+        new(L["Passed: here, or anywhere?"], L["`passed` asks about the mix a card shows. `passedOn` asks about all of them."], true,
+            ("passed = false", PqlSentence.Of(L["Not here"])),
+            ("passedOn = none", PqlSentence.Of(L["Nowhere"]))),
+        new(L["Before Exceed a level had a name"], L["A Crazy 7 is on a scale of its own. It isn’t an S7, so `level = S7` never finds it."], false,
+            ("everLevel = Crazy7", PqlSentence.Of(L["It was a Crazy 7 once"])),
+            ("everLevel = S7", PqlSentence.Of(L["It was an S7 once"])))
     ];
 
     private IReadOnlyList<(string[] Keys, string Does)> Keys =>

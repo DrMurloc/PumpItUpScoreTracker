@@ -24,7 +24,7 @@ public sealed class SaveTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("LiveForms", engine);
         await PressAsync("away");
         await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Plain");
-        await Page.GotoAsync("/Lab/LiveForms");
+        await VisitAsync("LiveForms");
         await ChangeTheNameAsync();
 
         await PressAsync("away");

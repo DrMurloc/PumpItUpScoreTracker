@@ -4,8 +4,13 @@ using ScoreTracker.SharedKernel.Messaging;
 namespace ScoreTracker.Catalog.Contracts.Queries;
 
 [ExcludeFromCodeCoverage]
-public sealed record GetPqlHelpQuery(MixEnum Mix, Guid? UserId, string Text, int? Caret = null) : IQuery<PqlHelp>
+public sealed record GetPqlHelpQuery(IReadOnlyCollection<MixEnum> Mixes, Guid? UserId, string Text, int? Caret = null)
+    : IQuery<PqlHelp>
 {
+    public GetPqlHelpQuery(MixEnum mix, Guid? userId, string text, int? caret = null) : this([mix], userId, text, caret)
+    {
+    }
+
     public string? Before { get; init; }
 
     public PqlHelpPlace? Pressed { get; init; }
@@ -31,4 +36,6 @@ public sealed record GetPqlHelpQuery(MixEnum Mix, Guid? UserId, string Text, int
     public bool CameByLink { get; init; }
 
     public bool OffersEveryMix { get; init; }
+
+    public bool NeedsThePlayer { get; init; }
 }

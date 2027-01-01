@@ -10,7 +10,7 @@ public static class TroubleRules
     public static readonly TimeSpan SlowForAPage = TimeSpan.FromSeconds(5);
 
     private const int ADay = 24;
-    private const int SomeCallsFail = 4;
+    private const int SomeCalls = 4;
     private const int EnoughDeliveries = 20;
     private const double ManyLost = .25;
     private const double ATenth = .1;
@@ -32,11 +32,18 @@ public static class TroubleRules
         return new HealthRecord([.. above, .. slow == null ? Array.Empty<Trouble>() : [slow], .. losing[false]], losing[true].ToArray(), over.ToArray());
     }
 
-    public static bool IsFailing(ServerHourRecord hour) => hour.Failed >= SomeCallsFail && hour.FailedShare >= ManyFail && hour.Slowest >= TooSlowToWaitFor;
-
-    public static ServerHourRecord? LastHourOf(TelemetryRecord telemetry, RemoteServer server, DateTimeOffset now)
+    public static (DateTimeOffset Since, ServerHourRecord Last)? OutageOf(TelemetryRecord telemetry, RemoteServer server, DateTimeOffset now)
     {
-        return telemetry.LastHours(server, now, 2).LastOrDefault(hour => hour.Calls >= SomeCallsFail);
+        (DateTimeOffset Since, ServerHourRecord Last)? outage = null;
+        var seenUntil = telemetry.LastHours(now, ADay).LastOrDefault(hour => hour.Slowest != null)?.Hour;
+        foreach (var hour in telemetry.LastHours(server, now, ADay))
+        {
+            var (isBad, isWhole) = (hour.FailedShare >= ManyFail && hour.Slowest >= TooSlowToWaitFor, hour.Hour < seenUntil);
+            if (isBad && hour.Failed >= SomeCalls) outage = (outage?.Since ?? hour.Hour, hour);
+            else if (!isBad && isWhole && hour.Calls >= SomeCalls) outage = null;
+        }
+
+        return outage;
     }
 
     private static OutOfMemory? Memory(DateTimeOffset now, TelemetryRecord? telemetry)
@@ -58,9 +65,7 @@ public static class TroubleRules
 
     private static SilentPiuGame? PiuGame(DateTimeOffset now, TelemetryRecord? telemetry)
     {
-        if (telemetry == null || LastHourOf(telemetry, RemoteServer.PiuGame, now) is not { } last || !IsFailing(last)) return null;
-        var since = telemetry.LastHours(RemoteServer.PiuGame, now, ADay).Where(hour => hour.Hour <= last.Hour).Reverse().TakeWhile(IsFailing).Last();
-        return new SilentPiuGame(since.Hour, last.FailedShare, last.Slowest);
+        return telemetry != null && OutageOf(telemetry, RemoteServer.PiuGame, now) is { } outage ? new SilentPiuGame(outage.Since, outage.Last.FailedShare, outage.Last.Slowest) : null;
     }
 
     private static SlowPages? Pages(DateTimeOffset now, TelemetryRecord? telemetry)

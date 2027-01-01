@@ -647,7 +647,7 @@ public sealed class BotCommandSagaTests
         Assert.Equal(2, drawn.Count(row => row.Contains("Odin")));
         Assert.Equal("### Drew 6 — Quarterfinals\n-# Your saved randomizer settings", reply.Card.Header.Markdown);
         Assert.StartsWith("#MIX|Phoenix2#", reply.Card.Footer);
-        _mediator.Verify(m => m.Send(It.Is<FindChartsQuery>(q => q.Mix != MixEnum.Phoenix2), It.IsAny<CancellationToken>()),
+        _mediator.Verify(m => m.Send(It.Is<FindChartsQuery>(q => q.Mixes.Single() != MixEnum.Phoenix2), It.IsAny<CancellationToken>()),
             Times.Never);
         Assert.NotNull(mix);
     }

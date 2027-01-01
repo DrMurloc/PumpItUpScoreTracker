@@ -9,6 +9,8 @@ public sealed record TelemetryRecord(IReadOnlyList<SiteHourRecord> Hours, IReadO
 
     public IReadOnlyList<RefusedRequestsRecord> Refused { get; init; } = [];
 
+    public bool HoldsTheLastHour(DateTimeOffset now) => LastHours(now, 2).Any(hour => hour.Slowest != null);
+
     public IReadOnlyList<SiteHourRecord> LastHours(DateTimeOffset now, int count)
     {
         var known = Hours.ToDictionary(each => each.Hour);

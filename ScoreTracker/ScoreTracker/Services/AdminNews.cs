@@ -35,7 +35,7 @@ public sealed class AdminNews(IDateTimeOffsetAccessor clock)
     public AdminAtAGlance AtAGlance()
     {
         var broken = _ended.Values.Where(run => run.Broke).Select(run => new LastRunRecord(run, 1, run.EndedAt, false)).ToArray();
-        var health = new AdminHealth(clock.Now, _azure, broken, _tools, _putAway);
+        var health = new AdminHealth(clock.Now, _azure.At(clock.Now), broken, _tools, _putAway);
         return new AdminAtAGlance(InOneLine(health, AdminParts.All.Sum(part => _waiting.GetValueOrDefault(part.Id))), AdminHealth.ConditionOf(health.Troubles),
             AdminParts.All.Select(part => new PartAtAGlance(part.Name, part.Href, part.Icon, AdminHealth.ConditionOf(health.ThatReach(part)), _waiting.GetValueOrDefault(part.Id))).ToArray());
     }
@@ -44,7 +44,7 @@ public sealed class AdminNews(IDateTimeOffsetAccessor clock)
     {
         if ((health.FirstRed ?? health.Troubles.FirstOrDefault()) is { } first) return $"{first.Title()}{(health.Troubles.Count > 1 ? $", and {health.Troubles.Count - 1} more" : "")}";
         if (_azure.IsSilent) return "Azure isn’t answering";
-        if (_azure.Telemetry == null || !AdminParts.All.All(part => _waiting.ContainsKey(part.Id))) return null;
+        if (health.Azure.Telemetry == null || !AdminParts.All.All(part => _waiting.ContainsKey(part.Id))) return null;
         return waiting == 0 ? "All fine" : $"All fine, {waiting} waiting";
     }
 }

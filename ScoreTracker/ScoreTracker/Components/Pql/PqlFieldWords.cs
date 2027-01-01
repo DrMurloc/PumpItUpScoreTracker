@@ -7,9 +7,9 @@ public sealed record PqlFieldWords(string Name, string Holds)
 {
     private static readonly string[] All =
     [
-        "level", "type", "skill", "noteCount", "nps", "stepArtist", "version", "debutMix", "debut", "song", "artist",
+        "level", "type", "skill", "noteCount", "nps", "stepArtist", "version", "onMix", "debutMix", "everLevel", "change", "debut", "song", "artist",
         "songType", "channel", "bpm", "slowestBpm", "fastestBpm", "bpmChanges", "duration", "passDifficulty",
-        "scoreDifficulty", "scoringLevel", "passed", "played", "grade", "score", "plate", "savedIn", "countsIn", "recordedDays"
+        "scoreDifficulty", "scoringLevel", "passed", "played", "grade", "score", "plate", "passedOn", "savedIn", "countsIn", "recordedDays"
     ];
 
     public string? More { get; init; }
@@ -57,10 +57,16 @@ public sealed record PqlFieldWords(string Name, string Holds)
                 More = L["PQL: later"], Less = L["PQL: earlier"], Highest = L["PQL: newest"], Lowest = L["PQL: oldest"],
                 HasNamesInOrder = true
             },
-            "debutMix" => new PqlFieldWords(L["Debut mix"], L["The mix it first came out on"])
+            "onMix" => OfMixes(L["On mix"],
+                L["A mix it has been on, whether or not it’s still there. One that fits is enough"], L),
+            "debutMix" => OfMixes(L["Debut mix"], L["The mix it first came out on"], L),
+            "everLevel" => new PqlFieldWords(L["Ever at level"], L["Every level it has stood at, on any mix"])
             {
-                More = L["newer"], Less = L["older"], Highest = L["PQL: newest"], Lowest = L["PQL: oldest"],
-                HasNamesInOrder = true
+                More = L["harder"], Less = L["easier"]
+            },
+            "change" => new PqlFieldWords(L["Change"], L["What the mix did to it, against the mix before"])
+            {
+                HoldsSeveral = true
             },
             "debut" when everyMix => new PqlFieldWords(L["New on this mix"], L["Charts: It came out in this mix"])
             {
@@ -97,6 +103,7 @@ public sealed record PqlFieldWords(string Name, string Holds)
             "score" => OfAResult(L["PQL: Your score"], L["Your best score, up to {0}", 1_000_000.ToString("N0")],
                 hasNames: false, L),
             "plate" => OfAResult(L["Your plate"], L["The plate on your best score"], hasNames: true, L),
+            "passedOn" => OfMixes(L["Passed on"], L["The mixes you’ve passed it on. One that fits is enough"], L),
             "savedIn" => new PqlFieldWords(L["Saved in"], L["Your To Do list or your Favorites"])
             {
                 HoldsSeveral = true
@@ -110,6 +117,15 @@ public sealed record PqlFieldWords(string Name, string Holds)
                 More = L["longer ago"], Less = L["more lately"]
             },
             _ => new PqlFieldWords(field, "")
+        };
+    }
+
+    private static PqlFieldWords OfMixes(string name, string holds, IStringLocalizer<App> L)
+    {
+        return new PqlFieldWords(name, holds)
+        {
+            More = L["newer"], Less = L["older"], Highest = L["PQL: newest"], Lowest = L["PQL: oldest"],
+            HasNamesInOrder = true
         };
     }
 

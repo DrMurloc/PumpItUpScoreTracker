@@ -13,73 +13,85 @@ internal sealed class PqlFactReader
     private readonly IMemoryCache _cache;
     private readonly IChartRepository _charts;
     private readonly IDateTimeOffsetAccessor _clock;
+    private readonly PqlFactKeeper _everyMix;
     private readonly ChartFactReader _facts;
     private readonly IChartListRepository _lists;
     private readonly IPumbilityPoolReader _pools;
-    private readonly IMixVersionRepository _versions;
 
-    public PqlFactReader(IChartRepository charts, IMixVersionRepository versions, ChartFactReader facts,
-        IChartListRepository lists, IPumbilityPoolReader pools, IMemoryCache cache, IDateTimeOffsetAccessor clock)
+    public PqlFactReader(IChartRepository charts, ChartFactReader facts, IChartListRepository lists,
+        IPumbilityPoolReader pools, PqlFactKeeper everyMix, IMemoryCache cache, IDateTimeOffsetAccessor clock)
     {
         _charts = charts;
-        _versions = versions;
         _facts = facts;
         _lists = lists;
         _pools = pools;
+        _everyMix = everyMix;
         _cache = cache;
         _clock = clock;
     }
 
-    public async Task<PqlMix> GetMix(MixEnum mix, CancellationToken cancellationToken)
+    public async Task<PqlMixes> GetMixes(IReadOnlyCollection<MixEnum> mixes, CancellationToken cancellationToken)
     {
         var catalog = await _charts.GetCatalog(cancellationToken);
+        return mixes.Distinct().ToArray() is [var mix]
+            ? await GetMix(mix, catalog, cancellationToken)
+            : await _everyMix.Get(catalog, mixes, cancellationToken);
+    }
+
+    private async Task<PqlMixes> GetMix(MixEnum mix, ChartCatalog catalog, CancellationToken cancellationToken)
+    {
         var charts = catalog.In(mix);
-        if (_cache.TryGetValue(PqlMix.CacheKey(mix), out LaidOut? kept) && kept!.From == charts) return kept.Facts;
+        if (_cache.TryGetValue(PqlMixes.CacheKey(mix), out LaidOut? kept) && kept!.From == charts) return kept.Facts;
 
         var life = _facts.UntilNextRecount();
-        var facts = await LayOut(mix, catalog, cancellationToken);
-        _cache.Set(PqlMix.CacheKey(mix), new LaidOut(charts, facts), life);
+        var facts = new PqlMixes(await LayOut(catalog, [mix], cancellationToken), [mix]);
+        _cache.Set(PqlMixes.CacheKey(mix), new LaidOut(charts, facts), life);
         return facts;
     }
 
-    private async Task<PqlMix> LayOut(MixEnum mix, ChartCatalog catalog, CancellationToken cancellationToken)
+    public async Task<PqlSheet> LayOut(ChartCatalog catalog, IReadOnlyCollection<MixEnum> mixes,
+        CancellationToken cancellationToken)
     {
-        var charts = await _charts.GetCharts(mix, cancellationToken: cancellationToken);
-        var versions = await _versions.GetVersions(mix, cancellationToken);
         var steps = await _facts.GetSteps(cancellationToken);
-        var community = await _facts.GetCommunity(mix, cancellationToken);
-        var scoringLevels = mix.UsesLegacyScoring() ? community.VoteRatings : community.ScoringLevels;
-        var facts = charts.Select(chart =>
+        var community = new Dictionary<MixEnum, CommunityFacts>();
+        foreach (var mix in mixes) community[mix] = await _facts.GetCommunity(mix, cancellationToken);
+        var lineages = mixes.Count == 1
+            ? catalog.In(mixes.Single()).Keys.Select(chartId => catalog.Find(chartId)!)
+            : catalog.Charts;
+        var charts = new List<PqlChart>();
+        foreach (var lineage in lineages)
         {
-            var (picks, nps) = steps(chart.Id);
-            return new PqlChart(chart, picks.Select(BadgeLabels.DisplayName).ToArray(), nps,
-                TierOf(community.PassDifficulty, chart.Id), TierOf(community.ScoreDifficulty, chart.Id),
-                scoringLevels.TryGetValue(chart.Id, out var level) ? level : null);
-        }).ToArray();
-        return new PqlMix(mix, facts, versions.Select(version => version.Version).ToArray(),
-            BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName).Union(facts.SelectMany(chart => chart.Skills))
-                .ToArray(), YearsOfTheMixes(catalog), OldNamesIn(catalog));
+            var life = lineage.On.Where(chart => !chart.IsGhost).ToArray();
+            var (picks, nps) = steps(lineage.Id);
+            var skills = picks.Select(BadgeLabels.DisplayName).ToArray();
+            charts.AddRange(life.Where(chart => community.ContainsKey(chart.Mix)).InReadingOrder(chart => chart.Mix)
+                .Select(chart => With(chart, community[chart.Mix]) with { Life = life, Skills = skills, Nps = nps }));
+        }
+
+        return new PqlSheet(charts, BadgeLabels.KnownBadges.Select(BadgeLabels.DisplayName)
+            .Union(charts.SelectMany(chart => chart.Skills)).ToArray(), PqlHistory.Of(catalog));
     }
 
-    private static IReadOnlySet<LegacySlot> OldNamesIn(ChartCatalog catalog)
-    {
-        return catalog.Charts.SelectMany(chart => chart.On).Select(chart => chart.Slot).OfType<LegacySlot>().ToHashSet();
-    }
-
-    private static IReadOnlyDictionary<MixEnum, int> YearsOfTheMixes(ChartCatalog catalog)
-    {
-        return Enum.GetValues<MixEnum>().Select(mix => (Mix: mix, First: catalog.VersionsOf(mix).Min(version => version.ReleaseDate)))
-            .Where(mix => mix.First != null).ToDictionary(mix => mix.Mix, mix => mix.First!.Value.Year);
-    }
-
-    public async Task<PqlPlayer> GetPlayer(MixEnum mix, Guid userId, IReadOnlyCollection<PqlField> asked,
+    public async Task<PqlPlayer> GetPlayer(PqlMixes mixes, Guid userId, IReadOnlyCollection<PqlField> asked,
         CancellationToken cancellationToken)
     {
         var player = PqlPlayer.Nobody;
-        if (asked.Any(field => field.AboutThePlayer && field != PqlFields.SavedIn && field != PqlFields.CountsIn))
-            player = player with { Bests = await GetBests(mix, userId, cancellationToken) };
+        var asksElsewhere = asked.Contains(PqlFields.PassedOn);
+        if (asksElsewhere || asked.Any(field => field.AsksAboutTheBest))
+        {
+            var bests = await _facts.GetBests(asksElsewhere ? Enum.GetValues<MixEnum>() : mixes.Each, userId,
+                cancellationToken);
+            player = player with { Bests = Dated(bests), PassedOn = asksElsewhere ? PassedOn(bests) : player.PassedOn };
+        }
+
         if (asked.Contains(PqlFields.CountsIn))
-            player = player with { Pumbility = await _pools.GetChartsInPool(mix, userId, cancellationToken) };
+        {
+            var pools = new Dictionary<MixEnum, IReadOnlySet<Guid>>();
+            foreach (var mix in mixes.Each.Where(mix => player.Bests.GetValueOrDefault(mix) is not { Count: 0 }))
+                pools[mix] = await _pools.GetChartsInPool(mix, userId, cancellationToken);
+            player = player with { Pumbility = pools };
+        }
+
         if (!asked.Contains(PqlFields.SavedIn)) return player;
 
         var saved = (await _lists.GetSavedChartsByUser(userId, cancellationToken))
@@ -90,16 +102,34 @@ internal sealed class PqlFactReader
         };
     }
 
-    private async Task<IReadOnlyDictionary<Guid, PqlBest>> GetBests(MixEnum mix, Guid userId,
-        CancellationToken cancellationToken)
+    private static PqlChart With(Chart chart, CommunityFacts community)
+    {
+        var scoringLevels = chart.Mix.UsesLegacyScoring() ? community.VoteRatings : community.ScoringLevels;
+        return new PqlChart(chart, [], [], null, TierOf(community.PassDifficulty, chart.Id),
+            TierOf(community.ScoreDifficulty, chart.Id),
+            scoringLevels.TryGetValue(chart.Id, out var level) ? level : null);
+    }
+
+    private IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, PqlBest>> Dated(
+        IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, PlayerBest>> bests)
     {
         var today = _clock.Now.UtcDateTime.Date;
-        return (await _facts.GetBests(mix, userId, cancellationToken)).ToDictionary(best => best.Key,
-            best => new PqlBest(best.Value.Passed,
+        return bests.ToDictionary(mix => mix.Key, mix => (IReadOnlyDictionary<Guid, PqlBest>)mix.Value.ToDictionary(
+            best => best.Key, best => new PqlBest(best.Value.Passed,
                 best.Value.PhoenixGrade is { } grade
                     ? PqlFields.GradeNames[grade]
                     : best.Value.LegacyGrade?.ToString(), best.Value.PhoenixScore,
-                best.Value.PhoenixPlate, (today - best.Value.RecordedOn.UtcDateTime.Date).Days));
+                best.Value.PhoenixPlate, (today - best.Value.RecordedOn.UtcDateTime.Date).Days)));
+    }
+
+    private static IReadOnlyDictionary<Guid, IReadOnlyList<string>> PassedOn(
+        IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, PlayerBest>> bests)
+    {
+        return bests.Where(mix => mix.Value.Count > 0).OrderBy(mix => mix.Key.DisplayOrder())
+            .Select(mix => (Name: PqlFields.MixNames[mix.Key], Bests: mix.Value))
+            .SelectMany(mix => mix.Bests.Where(best => best.Value.Passed).Select(best => (ChartId: best.Key, mix.Name)))
+            .GroupBy(pass => pass.ChartId, pass => pass.Name)
+            .ToDictionary(passes => passes.Key, passes => (IReadOnlyList<string>)passes.ToArray());
     }
 
     private static TierListCategory? TierOf(IReadOnlyDictionary<Guid, TierListCategory> tiers, Guid chartId)
@@ -107,5 +137,5 @@ internal sealed class PqlFactReader
         return tiers.TryGetValue(chartId, out var tier) ? tier : null;
     }
 
-    private sealed record LaidOut(IReadOnlyDictionary<Guid, Chart> From, PqlMix Facts);
+    private sealed record LaidOut(IReadOnlyDictionary<Guid, Chart> From, PqlMixes Facts);
 }

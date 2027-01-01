@@ -14,8 +14,10 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 {
     private readonly Dictionary<Guid, RunRecord> _pressed = new();
     private readonly HashSet<Guid> _over = [];
+    private readonly HashSet<string> _beingPutAway = [];
     private IReadOnlyList<LastRunRecord> _last = [];
-    private TransientIssuesRecord? _issues;
+    private (TelemetryRecord? Telemetry, TransientIssuesRecord All)? _issues;
+    private AzureAnswer _azure = AzureAnswer.IsAsked;
     private IDisposable? _news;
     private int _reads;
     private bool _isGone;
@@ -30,11 +32,19 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 
     protected AdminRuns? Runs { get; private set; }
 
-    protected AzureAnswer Azure { get; private set; } = AzureAnswer.IsAsked;
+    protected AzureAnswer Azure => _azure.At(Now);
 
     protected AdminHealth Health { get; private set; } = null!;
 
-    protected TransientIssuesRecord Issues => _issues ??= IssueRules.Gather(Now, Azure.Telemetry, _last, Health.Troubles, PutAway);
+    protected TransientIssuesRecord Issues
+    {
+        get
+        {
+            var telemetry = Azure.Telemetry;
+            if (_issues is not { } known || known.Telemetry != telemetry) _issues = known = (telemetry, IssueRules.Gather(Now, telemetry, _last, Health.Troubles, PutAway));
+            return known.All;
+        }
+    }
 
     protected virtual IReadOnlyList<ToolHealthRecord> Tools => [];
 
@@ -102,22 +112,22 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
     {
         if (again)
         {
-            Azure = AzureAnswer.IsAsked;
+            _azure = AzureAnswer.IsAsked;
             Weigh();
             StateHasChanged();
         }
 
         try
         {
-            Azure = new AzureAnswer(true, await Mediator.Send(new GetTelemetryQuery(again)));
+            _azure = new AzureAnswer(true, await Mediator.Send(new GetTelemetryQuery(again)));
         }
         catch (Exception)
         {
-            Azure = AzureAnswer.Nothing;
+            _azure = AzureAnswer.Nothing;
         }
 
         if (_isGone) return;
-        News.Know(Azure);
+        News.Know(_azure);
         Weigh();
         StateHasChanged();
         await TakeOutWhatIsBackAsync();
@@ -144,8 +154,16 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
 
     private async Task PutAwayAsync(string key, double amount)
     {
-        await Mediator.Send(new PutAwayCommand(key, amount));
-        await ReadAsync();
+        if (!_beingPutAway.Add(key)) return;
+        try
+        {
+            await Mediator.Send(new PutAwayCommand(key, amount));
+            await ReadAsync();
+        }
+        finally
+        {
+            _beingPutAway.Remove(key);
+        }
     }
 
     private async Task TakeOutWhatIsBackAsync()

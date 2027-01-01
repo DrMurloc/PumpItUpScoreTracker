@@ -78,14 +78,17 @@ internal static class PqlOffering
         if (value.IsNone)
             return PqlHelpLine.Of(field == PqlFields.SavedIn ? PqlSays.OnNeitherList
                 : field == PqlFields.CountsIn ? PqlSays.DoesNotCount
+                : field == PqlFields.PassedOn ? PqlSays.Nowhere
+                : field == PqlFields.Change ? PqlSays.NothingChanged
                 : field.AboutThePlayer ? PqlSays.YouHaveNoneYet : PqlSays.NotKnownYet);
         if (field == PqlFields.Skill) return PqlHelpLine.Of(PqlSays.TheBadge, value.First.Name!);
-        if (field == PqlFields.DebutMix)
-            return context.Mix.Years.TryGetValue(value.First.Name!, out var year)
+        if (field == PqlFields.Change) return PqlHelpLine.Of(PqlSays.TheChange, value.First.Name!);
+        if (field.HoldsMixes)
+            return context.Mixes.Years.TryGetValue(value.First.Name!, out var year)
                 ? PqlHelpLine.Of(PqlSays.TheYear, year.ToString(CultureInfo.InvariantCulture))
                 : null;
         if (field.Kind != PqlKind.Scale) return null;
-        var all = context.Mix.Listed(field);
+        var all = context.Mixes.Listed(field);
         if (value.First.Name == all[^1]) return PqlHelpLine.Of(PqlSays.EndOfTheScale, field.Name);
         return value.First.Name == all[0] ? PqlHelpLine.Of(PqlSays.StartOfTheScale, field.Name) : null;
     }
@@ -143,7 +146,7 @@ internal static class PqlOffering
         return (first is { } place ? new PqlHelpPlace(place, place + wanted.Length) : null, false);
     }
 
-    public static IReadOnlyList<PqlHelpGroup> BySide(PqlMix mix, IReadOnlyList<PqlHelpOffer> levels)
+    public static IReadOnlyList<PqlHelpGroup> BySide(IReadOnlyList<PqlHelpOffer> levels)
     {
         return levels.GroupBy(level => level.Side switch
             {
@@ -155,21 +158,22 @@ internal static class PqlOffering
             .Where(group => group.Offers.Count > 0).ToArray();
     }
 
-    public static IReadOnlyList<PqlLevel> OldNames(PqlContext context)
+    public static IReadOnlyList<PqlLevel> OldNames(PqlContext context, PqlField field)
     {
-        return context.OldNames.Select(name => new PqlLevel(PqlSides.Of(name), null)).ToArray();
+        return context.OldNamesOf(field).Select(name => new PqlLevel(PqlSides.Of(name), null)).ToArray();
     }
 
-    public static IReadOnlyList<PqlLevel> WholeSides(PqlMix mix)
+    public static IReadOnlyList<PqlLevel> WholeSides(PqlMixes mixes, PqlField field)
     {
-        return mix.Folders.Select(folder => folder.Side).Distinct().Select(side => new PqlLevel(PqlSides.Of(side), null))
-            .ToArray();
+        return mixes.FoldersOf(field).Select(folder => folder.Side).Distinct()
+            .Select(side => new PqlLevel(PqlSides.Of(side), null)).ToArray();
     }
 
-    public static IReadOnlyList<PqlLevel> EachLevel(PqlMix mix)
+    public static IReadOnlyList<PqlLevel> EachLevel(PqlMixes mixes, PqlField field)
     {
-        return mix.Folders.Select(folder => new PqlLevel(PqlSides.Of(folder.Side), folder.Number))
-            .Concat(mix.Folders.Where(folder => folder.Side != ChartTypeCategory.CoOp).Select(folder => folder.Number)
+        var folders = mixes.FoldersOf(field);
+        return folders.Select(folder => new PqlLevel(PqlSides.Of(folder.Side), folder.Number))
+            .Concat(folders.Where(folder => folder.Side != ChartTypeCategory.CoOp).Select(folder => folder.Number)
                 .Distinct().Order().Select(number => new PqlLevel(PqlSide.Either, number))).ToArray();
     }
 
@@ -184,7 +188,7 @@ internal static class PqlOffering
     public static string SampleOf(PqlContext context, PqlField field)
     {
         var sample = PqlFieldHelp.Of(field).Sample;
-        var listed = context.Mix.Listed(field);
+        var listed = context.Mixes.Listed(field);
         return listed.Count == 0 || listed.Contains(sample.Trim('\''))
             ? sample
             : PqlWriter.Write(field, context.ValueOf(field, listed[^1]));
@@ -221,9 +225,10 @@ internal static class PqlOffering
         });
     }
 
-    public static IReadOnlyList<PqlValue> TakeOut(PqlMix mix, IReadOnlyList<PqlValue> values, PqlLevel level)
+    public static IReadOnlyList<PqlValue> TakeOut(PqlMixes mixes, PqlField field, IReadOnlyList<PqlValue> values,
+        PqlLevel level)
     {
-        var numbers = mix.Folders.Where(folder => folder.Side == level.Side.OfTheMap()).Select(folder => folder.Number)
+        var numbers = mixes.FoldersOf(field).Where(folder => folder.Side == level.Side.OfTheMap()).Select(folder => folder.Number)
             .DefaultIfEmpty(PqlLevel.Lowest).ToArray();
         return values.SelectMany(value =>
         {
@@ -248,7 +253,7 @@ internal static class PqlOffering
     public static PqlHelpLine Reach(PqlContext context, PqlField field)
     {
         var column = context.Column(field);
-        var charts = Enumerable.Range(0, column.Size).Where(column.Known.Holds).ToArray();
+        var charts = Enumerable.Range(0, column.Size).Where(context.Known(field).Holds).ToArray();
         if (charts.Length == 0) return context.OffersEveryMix ? PqlHelpLine.Of(PqlSays.NotKnownHere) : TheField(field);
         var (low, high) = ((decimal)charts.Min(column.Low), (decimal)charts.Max(column.High));
         return field.Kind == PqlKind.Length
@@ -258,6 +263,6 @@ internal static class PqlOffering
 
     public static Song? JacketOf(PqlContext context, int[] charts)
     {
-        return charts.Length == 0 ? null : context.Mix.Charts[charts[0]].Chart.Song;
+        return charts.Length == 0 ? null : context.Mixes.Charts[charts[0]].Chart.Song;
     }
 }

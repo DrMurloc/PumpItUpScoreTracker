@@ -102,6 +102,22 @@ public sealed class AdminNewsTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HEALTH-002")]
+    [Trait("Verifies", "NAV-030")]
+    public void WhatAzureSaidHoursAgoIsNotKnownAnyMore()
+    {
+        Telemetry = Measured((ago, hour) => ago == 1 ? hour with { Timeouts = 16 } : hour);
+        Open<AdminHome>("/Admin");
+        Assert.Equal(("The database is too slow", Condition.Broken), (News.AtAGlance().InOneLine, News.AtAGlance().Condition));
+
+        Clock = Now.AddHours(3);
+        Assert.Null(News.AtAGlance().InOneLine);
+
+        News.Hear(Run("rollup-season-stats", Clock, RunOutcome.Crashed, error: "boom"));
+        Assert.Equal("Season ratings crashed", News.AtAGlance().InOneLine);
+    }
+
+    [Fact]
     [Trait("Verifies", "NAV-030")]
     public void NobodySaysThatAllIsFineBeforeEveryPartWasCounted()
     {

@@ -45,7 +45,7 @@ internal sealed class PqlPress
         _isFinger = isFinger;
         _isWrittenShort = !read.IsFine || read.Kept != PqlWriter.Tidy(read.Source!);
         var tree = PqlTree.WithoutTheUnread(read.Tree);
-        var none = context.All.Not();
+        var none = context.All.Without(context.All);
         _ifItFits = context.Find(tree, condition => condition == spot.Node ? context.All : context.Find(condition));
         _ifItDoesNot = context.Find(tree, condition => condition == spot.Node ? none : context.Find(condition));
     }
@@ -290,6 +290,7 @@ internal sealed class PqlPress
             return value.First.Name == "%" || other.Kind == Field.Kind ? value : null;
         if (value.First.Level is { } level)
         {
+            if (other.Kind == PqlKind.Level) return value;
             if (level.IsWholeSide)
                 return other == PqlFields.Type && level.Side.OldName() == null ? new PqlValue(PqlAtom.Of(PqlFields.TypeOf(level.Side))) : null;
             return other.Kind == PqlKind.Number && level.Side == PqlSide.Either
@@ -299,7 +300,7 @@ internal sealed class PqlPress
 
         if (other.Kind == PqlKind.Level) return AsALevel(value.First);
         if (_context.Words.ValuesOf(other) != null)
-            return value.First.Name is { } name && _context.Mix.Listed(other).Contains(name)
+            return value.First.Name is { } name && _context.Mixes.Listed(other).Contains(name)
                 ? _context.ValueOf(other, name)
                 : null;
         if (other.Kind != Field.Kind) return null;
@@ -402,7 +403,7 @@ internal sealed class PqlPress
             isTicked = isIn;
             var values = !isIn ? [..Condition.Values, value]
                 : value.First.Level is { } level && !value.IsNone
-                    ? PqlOffering.TakeOut(_context.Mix, Condition.Values, level)
+                    ? PqlOffering.TakeOut(_context.Mixes, Field, Condition.Values, level)
                     : Condition.Values.Where(own => PqlWriter.Write(Field, own) != main).ToArray();
             if (values.Count == 0)
             {
@@ -428,7 +429,7 @@ internal sealed class PqlPress
             if (value.First.Level is { } level)
             {
                 var there = level with { Number = other.Level!.Value.Number };
-                other = PqlAtom.Of(PqlOffering.EachLevel(_context.Mix).Contains(there) ? there : level);
+                other = PqlAtom.Of(PqlOffering.EachLevel(_context.Mixes, Field).Contains(there) ? there : level);
             }
 
             instead = new PqlCondition(Field, Condition.Op, [InOrder(value.First, other)]);
@@ -462,7 +463,7 @@ internal sealed class PqlPress
 
         var left = _ifItFits.Without(_ifItDoesNot) is { Count: > 0 } some ? some : _context.All;
         var column = _context.Column(Field);
-        var all = _context.Mix.Listed(Field);
+        var all = _context.Mixes.Listed(Field);
         foreach (var name in Field.Kind == PqlKind.Scale
                      ? all.Reverse()
                      : all.OrderByDescending(name => column.ChartsCalled(PqlText.Same(name)).Count(left.Holds)))
@@ -486,7 +487,7 @@ internal sealed class PqlPress
 
     private PqlHelpOffers Levels(PqlHelpLine head)
     {
-        foreach (var side in PqlOffering.WholeSides(_context.Mix))
+        foreach (var side in PqlOffering.WholeSides(_context.Mixes, Field))
         {
             var look = PqlOffering.ALevel(side);
             var value = new PqlValue(PqlAtom.Of(side));
@@ -500,7 +501,7 @@ internal sealed class PqlPress
             Add(look.Id, PqlOfferKind.Value, look.Main, take, _ => look with { LeadsNowhere = true });
         }
 
-        foreach (var level in PqlOffering.EachLevel(_context.Mix))
+        foreach (var level in PqlOffering.EachLevel(_context.Mixes, Field))
         {
             var look = PqlOffering.ALevel(level);
             AddValue(new PqlValue(PqlAtom.Of(level)),
@@ -508,14 +509,14 @@ internal sealed class PqlPress
         }
 
         if (Condition.Op.AsksForTheWhole())
-            foreach (var name in PqlOffering.OldNames(_context))
+            foreach (var name in PqlOffering.OldNames(_context, Field))
             {
                 var look = PqlOffering.ALevel(name);
                 AddValue(new PqlValue(PqlAtom.Of(name)),
                     offer => look with { Count = offer.Count, LeadsNowhere = offer.LeadsNowhere });
             }
 
-        return Offers(PqlShape.Levels, head, PqlOffering.BySide(_context.Mix, _rows));
+        return Offers(PqlShape.Levels, head, PqlOffering.BySide(_rows));
     }
 
     private PqlHelpOffers Names(PqlHelpLine head)
@@ -532,7 +533,7 @@ internal sealed class PqlPress
                          .Where(each => each.Holds ||
                                         (start != null && each.Name.Folded.StartsWith(start, StringComparison.Ordinal)))
                          .OrderByDescending(each => each.Holds)
-                         .ThenByDescending(each => column.ChartsCalled(each.Name.Folded).Length)
+                         .ThenByDescending(each => _context.CountCalled(Field, each.Name.Folded))
                          .Take(MostNames).Select(each => each.Name))
                 AddValue(new PqlValue(PqlAtom.Of(name.Written)), offer => Field != PqlFields.Song
                     ? offer

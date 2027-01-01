@@ -1,4 +1,4 @@
-@if (Part == null || Mine.Count > 0 || Away.Count > 0)
+@if (Part == null || Mine.Count > 0 || Away.Count > 0 || (Azure.IsSilent && Part.CanHaveIssues()))
 {
     <Panel id="small" class="ad-small" Title="Transient issues" Note="Probably not a problem. Two weeks, alike ones together" Flush="true">
         @if (!Azure.HasCome)
@@ -9,7 +9,7 @@
         {
             @if (Azure.IsSilent)
             {
-                <p class="ad-quiet"><Icon Name="IconName.Offline" Tone="Tone.Info" /><span>The list of errors comes from Azure, which isn’t answering. @(Mine.Count == 0 ? "Crashed work is written down here, and there was none." : "Crashed work is written down here, so that much is known:")</span></p>
+                <p class="ad-quiet"><Icon Name="IconName.Offline" Tone="Tone.Info" /><span>The list of errors comes from Azure, which isn’t answering.@(Part != null && Part != AdminParts.Site ? "" : Mine.Count > 0 ? " Crashed work is written down here, so that much is known:" : " Crashed work is written down here, and there was none.")</span></p>
             }
             else if (Mine.Count == 0 && Away.Count == 0)
             {

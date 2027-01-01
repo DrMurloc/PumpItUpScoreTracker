@@ -106,7 +106,7 @@ internal sealed partial class PqlMeanings(PqlContext context)
 
     public IReadOnlyList<string> ValuesNear(PqlField field, string said)
     {
-        var all = context.Mix.Listed(field);
+        var all = context.Mixes.Listed(field);
         if (field == PqlFields.Version && AVersion().Match(said) is { Success: true } version)
         {
             var near = all.Select(name => (Name: name, Match: AVersion().Match(name)))
@@ -125,7 +125,7 @@ internal sealed partial class PqlMeanings(PqlContext context)
 
     public IReadOnlyList<string> ValuesClosest(PqlField field, string said)
     {
-        var all = context.Mix.Listed(field);
+        var all = context.Mixes.Listed(field);
         if (all.Count <= MostNear) return all;
         var letters = PqlText.Squeeze(said);
         return all.OrderBy(name => PqlNearness.Between(letters, PqlText.Squeeze(name))).Take(MostNear).ToArray();
@@ -223,7 +223,7 @@ internal sealed partial class PqlMeanings(PqlContext context)
 
     private int PlaceOf(PqlField field)
     {
-        return PqlFieldHelp.Of(field).FirstFor(context.IsSignedIn) ?? AfterTheFirstOnes + PqlFields.PlaceOf(field);
+        return PqlFieldHelp.PlaceOf(field, context.IsSignedIn, context.OffersEveryMix) ?? AfterTheFirstOnes + PqlFields.PlaceOf(field);
     }
 
     private IEnumerable<string> LabelsOf(PqlField field)
@@ -235,7 +235,7 @@ internal sealed partial class PqlMeanings(PqlContext context)
     private void AddTheSlang(string said, bool leavesOut, bool isTyping,
         Action<PqlCondition, Func<PqlMeant, PqlMeant>?> add, List<PqlMeant> all, HashSet<string> written)
     {
-        if (PqlSlang.Of(said) is not { } slang) return;
+        if (PqlSlang.Of(said, context.Words) is not { } slang) return;
         var conditions = PqlTree.ConditionsOf(PqlReader.Read(slang.Filter, context.Words, isSignedIn: true).Tree)
             .ToArray();
         if (!conditions.All(condition => Has(condition.Field))) return;
@@ -263,7 +263,7 @@ internal sealed partial class PqlMeanings(PqlContext context)
         {
             var values = context.Words.ValuesOf(field)!;
             var value = values.Find(said) ?? values.FindExact($"{said}s") ?? values.FindExact(OneOfThem().Replace(said, ""));
-            if (value != null && context.Mix.Listed(field).Contains(value))
+            if (value != null && context.Mixes.Listed(field).Contains(value))
                 add(new PqlCondition(field, PqlOp.Is, [context.ValueOf(field, value)]),
                     one => one with { IsSure = true, IsAValue = true });
         }
@@ -305,14 +305,14 @@ internal sealed partial class PqlMeanings(PqlContext context)
         List<PqlMeant> all)
     {
         if (Has(PqlFields.Level) && !all.Any(one => one.Condition != null && one.Field == PqlFields.Level))
-            foreach (var (side, name) in Sides.Concat(context.OldNames
+            foreach (var (side, name) in Sides.Concat(context.OldNamesOf(PqlFields.Level)
                          .Select(name => (PqlSides.Of(name), name.GetName().ToLowerInvariant()))))
                 if (name.StartsWith(said, StringComparison.Ordinal))
                     add(new PqlCondition(PqlFields.Level, PqlOp.Is, [new PqlValue(PqlAtom.Of(new PqlLevel(side, null)))]),
                         one => one with { Starts = true });
 
         foreach (var field in WithValues())
-        foreach (var value in context.Mix.Listed(field).Where(value => Holds(PqlText.Same(value), said))
+        foreach (var value in context.Mixes.Listed(field).Where(value => Holds(PqlText.Same(value), said))
                      .OrderByDescending(value => PqlText.Fold(value).StartsWith(said, StringComparison.Ordinal))
                      .Take(MostOfOneField))
             add(new PqlCondition(field, PqlOp.Is, [context.ValueOf(field, value)]), null);

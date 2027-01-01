@@ -93,7 +93,7 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Box("taken").Locator(".piu-listbar .piu-count")).ToHaveCountAsync(0);
         await ExpectFocusAsync("Filters");
 
-        await Page.ReloadAsync();
+        await ReloadAsync();
         await Button("Take it off").ClickAsync();
         await Expect(Box("charts")).ToBeVisibleAsync();
         await Page.WaitForFunctionAsync("document.activeElement.contains(document.getElementById('charts')) && document.activeElement !== document.body");
@@ -150,7 +150,7 @@ public sealed class ListTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("Lists", engine, phone: true);
         await Expect(Page.Locator(".piu-dock .side > .piu-btn")).ToHaveTextAsync(["Filters3", "PUMBILITY, highest first"]);
-        await Page.GotoAsync("/Lab/LiveLists");
+        await VisitAsync("LiveLists");
         var (order, filters) = (Page.Locator(".piu-dock .order"), Page.Locator(".piu-dock").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Filters" }));
         await Expect(order).ToBeInViewportAsync();
         await Expect(Box("taken").Locator(".order")).ToBeHiddenAsync();

@@ -11,6 +11,7 @@ public static partial class IssueRules
     public static readonly TimeSpan LooksBack = TimeSpan.FromDays(30);
 
     private const int ADay = 24;
+    private const int HalfADay = 12;
     private const int ThreeDays = 3;
     private const int ManyInADay = 8;
     private const int TimesAsMany = 3;
@@ -96,23 +97,28 @@ public static partial class IssueRules
         var recent = seen.Where(hour => calendar.WindowOf(hour.Hour) != null).ToArray();
         if (recent.Length == 0) return null;
         var windows = recent.ToLookup(hour => calendar.WindowOf(hour.Hour)!.Value);
-        var (days, today) = (recent.ToLookup(hour => Calendar.DayOf(hour.Hour)), Calendar.DayOf(calendar.ThisHour));
-        var earlier = days.Where(day => day.Key < today && day.Key > today.AddDays(-TwoWeeks)).Select(day => day.Sum(share)).Order().ToArray();
-        var times = earlier.Length < EnoughEarlierDays || earlier[earlier.Length / 2] is var middle && middle == 0 ? 0 : days[today].Sum(share) / earlier[earlier.Length / 2];
+        var days = recent.ToLookup(hour => Calendar.DayOf(hour.Hour));
+        var (day, times) = calendar.DaysThatCount.Select(each => (Day: each, Times: TimesItsUsualDay(days, each, share))).FirstOrDefault(each => each.Times >= TimesAsMany && days[each.Day].Sum(hour => hour.Count) >= ManyInADay);
         var state = seen.Min(hour => hour.Hour) > calendar.ThisHour.AddDays(-ThreeDays) ? IssueState.New
-            : times >= TimesAsMany && days[today].Sum(hour => hour.Count) >= ManyInADay ? IssueState.MoreThanUsual
+            : times > 0 ? IssueState.MoreThanUsual
             : windows.Count >= NearlyEveryDay && cause != IssueCause.RefusedCall ? IssueState.Everyday
             : cause == null && windows.Count <= ThreeDays ? IssueState.Rare
             : IssueState.NowAndThen;
         return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(day => windows[day].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), times),
-            seen.Select(hour => hour.Hour).Distinct().Order().ToArray());
+            seen.Select(hour => hour.Hour).Distinct().Order().ToArray(), day);
+    }
+
+    private static double TimesItsUsualDay(ILookup<DateOnly, HourCountRecord> days, DateOnly day, Func<HourCountRecord, double> share)
+    {
+        var earlier = days.Where(each => each.Key < day && each.Key > day.AddDays(-TwoWeeks)).Select(each => each.Sum(share)).Order().ToArray();
+        return earlier.Length < EnoughEarlierDays || earlier[earlier.Length / 2] == 0 ? 0 : days[day].Sum(share) / earlier[earlier.Length / 2];
     }
 
     private static bool StaysAway(PutAwayRecord away, Found? found, DateTimeOffset now)
     {
         if (found == null) return false;
-        var wasMoreThanUsualThatDay = Calendar.DayOf(away.At) == Calendar.DayOf(now) && away.Amount >= TimesAsMany;
-        if (found.Issue.State == IssueState.MoreThanUsual && !wasMoreThanUsualThatDay) return false;
+        var wasThatAlready = Calendar.DayOf(away.At) >= found.ItsBusyDay && away.Amount >= TimesAsMany;
+        if (found.Issue.State == IssueState.MoreThanUsual && !wasThatAlready) return false;
         var since = new[] { away.At, now - LooksBack }.Max();
         return found.Hours.Where(hour => hour > since).Prepend(since).Append(now).Aggregate((Last: since, Stays: true), (before, hour) => (hour, before.Stays && hour - before.Last < TimeSpan.FromDays(TwoWeeks))).Stays;
     }
@@ -168,7 +174,7 @@ public static partial class IssueRules
     [GeneratedRegex(@"`\d+")]
     private static partial Regex AGeneric();
 
-    private sealed record Found(TransientIssue Issue, IReadOnlyList<DateTimeOffset> Hours);
+    private sealed record Found(TransientIssue Issue, IReadOnlyList<DateTimeOffset> Hours, DateOnly ItsBusyDay);
 
     private sealed class Calendar
     {
@@ -181,6 +187,8 @@ public static partial class IssueRules
         }
 
         public DateTimeOffset ThisHour { get; }
+
+        public IEnumerable<DateOnly> DaysThatCount => ThisHour.Hour < HalfADay ? [DayOf(ThisHour), DayOf(ThisHour).AddDays(-1)] : [DayOf(ThisHour)];
 
         public static DateTimeOffset HourOf(DateTimeOffset at) => new(at.UtcDateTime.Date.AddHours(at.UtcDateTime.Hour), TimeSpan.Zero);
 

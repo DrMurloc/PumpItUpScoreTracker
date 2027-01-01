@@ -5,8 +5,12 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Components.Pql;
 
-public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix, bool everyMix = false)
+public sealed partial class PqlWords(IStringLocalizer<App> L, IReadOnlyCollection<MixEnum> mixes, bool everyMix = false)
 {
+    public PqlWords(IStringLocalizer<App> L, MixEnum mix, bool everyMix = false) : this(L, [mix], everyMix)
+    {
+    }
+
     private readonly PqlConditionWords _conditions = new(L, everyMix);
 
     public FilterHelp Say(PqlHelp help, bool isSearching = false)
@@ -145,7 +149,7 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix, bool 
     private FilterFacts Say(PqlHelpFields fields, bool isSearching, int allFields)
     {
         var facts = fields.Fields.Select(field => (field.Group, Fact: Say(field, allFields))).ToArray();
-        return new FilterFacts(fields.Count, L["{0} fields on {1}", fields.All, mix.GetName()], isSearching
+        return new FilterFacts(fields.Count, L["{0} fields on {1}", fields.All, TheMix], isSearching
             ? [new FactGroup(null, facts.Select(fact => fact.Fact).ToArray())]
             : facts.GroupBy(fact => fact.Group)
                 .Select(group => new FactGroup(NameOf(group.Key), group.Select(fact => fact.Fact).ToArray())).ToArray())
@@ -178,6 +182,9 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix, bool 
             yield return PqlSentence.Of(L["`type` takes one of them out: `level = D20 and type <> 'Half-Double'`."]);
         }
 
+        if (field == "onMix") yield return PqlSentence.Of(L["`onMix <> 'Phoenix 2'` is what Phoenix 2 hasn’t got"]);
+        if (field == "everLevel") yield return PqlSentence.Of(L["Names from before Exceed too: `everLevel = Crazy9`"]);
+        if (field == "passedOn") yield return PqlSentence.Of(L["`none` is nowhere"]);
         if (inside.IsEnough is { } enough) yield return PqlSentence.Of(L["{0} is enough"], PqlSentence.Code(enough));
         if (field == "song")
             yield return PqlSentence.Of(L["{0} finds a piece of it"], PqlSentence.Code("song love"));
@@ -207,9 +214,14 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix, bool 
             "bpmChanges" => L["Some songs have no BPM"],
             "duration" => L["Not known for many older songs"],
             "scoringLevel" => L["From Phoenix on. On older mixes it’s how players voted"],
+            "change" => L["Most charts stayed as they were"],
+            "passedOn" => L["What you’ve passed nowhere has none"],
             _ => (string?)null
         };
     }
+
+    private string TheMix => mixes.Count == 1 ? mixes.First().GetName()
+        : mixes.Count == Enum.GetValues<MixEnum>().Length ? L["any mix (small)"] : L["these mixes"];
 
     private PqlFieldWords WordsOf(string field)
     {
@@ -232,9 +244,9 @@ public sealed partial class PqlWords(IStringLocalizer<App> L, MixEnum mix, bool 
         {
             "debut" when !everyMix => PqlFieldGroup.Chart,
             "level" or "type" or "skill" or "noteCount" or "nps" or "stepArtist" or "version" => PqlFieldGroup.Chart,
-            "debutMix" or "debut" => PqlFieldGroup.Mixes,
+            "onMix" or "debutMix" or "everLevel" or "change" or "debut" => PqlFieldGroup.Mixes,
             "passDifficulty" or "scoreDifficulty" or "scoringLevel" => PqlFieldGroup.HowHard,
-            "passed" or "played" or "grade" or "score" or "plate" or "savedIn" or "countsIn" or "recordedDays" =>
+            "passed" or "played" or "grade" or "score" or "plate" or "passedOn" or "savedIn" or "countsIn" or "recordedDays" =>
                 PqlFieldGroup.You,
             _ => PqlFieldGroup.Song
         };

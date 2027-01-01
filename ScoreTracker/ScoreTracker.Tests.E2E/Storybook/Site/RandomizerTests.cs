@@ -129,8 +129,7 @@ public sealed class RandomizerTests(StorybookFixture storybook) : LabTest(storyb
         await Expect(Match).ToHaveCountAsync(1);
         await UntilThePageHasHeardAsync();
 
-        await Page.ReloadAsync();
-        await Expect(Box("redraws")).ToHaveCountAsync(1);
+        await ReloadAsync();
         await UntilTheMatchIsUpAsync();
         await Button("Back to the draw").ClickAsync();
         await Expect(Match).ToHaveCountAsync(0);

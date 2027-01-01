@@ -14,7 +14,7 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
         if (read.IsTooLong) return ThatIsTooLong(text, read);
 
         var whole = read.IsFine ? read.Kept : PqlWriter.Write(PqlTree.WithoutTheUnread(read.Tree));
-        var finished = PqlTree.WithoutTheUnread(context.Read(whole).Tree);
+        var finished = context.WhatCounts(PqlTree.WithoutTheUnread(context.Read(whole).Tree));
         var charts = context.Find(finished);
         var isJudgedWhole = caret == null || question.Asked == PqlWish.Charts;
         var wrong = WhatIsWrong(text, read, isJudgedWhole ? null : caret);
@@ -99,12 +99,13 @@ internal sealed class PqlHelper(PqlContext context, GetPqlHelpQuery question)
 
     private IReadOnlyList<PqlHelpLevel> Levels(PqlNode? finished, PqlChartSet charts)
     {
-        var mix = context.Mix;
-        var named = PqlLevels.NamedBy(finished, mix).ToHashSet();
+        var mixes = context.Mixes;
+        var named = PqlLevels.NamedBy(finished, mixes).ToHashSet();
         var others = PqlTree.BetweenTheOuterAnds(finished)
-            .Where(part => !PqlLevels.IsAboutLevels(part, mix, new PqlEngine(mix, PqlPlayer.Nobody)))
+            .Where(part => !PqlLevels.IsAboutLevels(part, mixes, new PqlEngine(mixes, PqlPlayer.Nobody)))
             .Select(part => context.Find(part)).Aggregate(context.All, (one, other) => one.And(other));
-        return mix.Folders.Select(folder => (Level: new FilterLevel(folder.Side, folder.Number), Charts: mix.In(folder)))
+        return mixes.Folders
+            .Select(folder => (Level: new FilterLevel(folder.Side, folder.Number), Charts: mixes.In(folder)))
             .Select(folder => new PqlHelpLevel(folder.Level, charts.CountWith(folder.Charts),
                 others.CountWith(folder.Charts), named.Contains(folder.Level))).ToArray();
     }

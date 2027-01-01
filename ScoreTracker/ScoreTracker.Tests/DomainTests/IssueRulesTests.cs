@@ -138,6 +138,24 @@ public sealed class IssueRulesTests
 
     [Theory]
     [Trait("Verifies", "ISSUES-003")]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(16, IssueState.MoreThanUsual, false)]
+    [InlineData(20, IssueState.MoreThanUsual, false)]
+    [InlineData(21, IssueState.NowAndThen, false)]
+    [InlineData(40, IssueState.NowAndThen, false)]
+    public void ABusyDayStaysMoreThanUsualForHalfOfTheNextAndOnePutAwayOnItStaysAway(int hoursLater, IssueState state, bool isBack)
+    {
+        var telemetry = Telemetry([AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), Hour(0, 20)])]);
+        var away = Away(0, 10);
+
+        var (left, later) = (IssueRules.Gather(Now.AddHours(hoursLater), telemetry, [], [], []), IssueRules.Gather(Now.AddHours(hoursLater), telemetry, [], [], [away]));
+
+        Assert.Equal(state, left.Shown.Single().State);
+        Assert.Equal(isBack, later.NoLongerPutAway.Count > 0);
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-003")]
     [InlineData(10, true, IssueState.Everyday)]
     [InlineData(9, true, IssueState.NowAndThen)]
     [InlineData(10, false, IssueState.Everyday)]

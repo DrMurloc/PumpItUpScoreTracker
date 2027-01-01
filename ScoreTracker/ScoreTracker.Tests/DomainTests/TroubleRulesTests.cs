@@ -103,14 +103,58 @@ public sealed class TroubleRulesTests
         Assert.Equal(isSilent, Of(Telemetry([Hour(0)], [PiuGame(0, calls, failed, slowest)])).OfType<SilentPiuGame>().Any(each => each.IsRed));
     }
 
+    private static bool[] EveryFourthFails(int calls) => Enumerable.Range(1, calls).Select(call => call % 4 == 0).ToArray();
+
+    private static bool[] TheLastQuarterFails(int calls) => Enumerable.Range(0, calls).Select(call => call >= calls - calls / 4).ToArray();
+
+    private static SilentPiuGame? AtMinute(int minute, IReadOnlyList<bool[]> hours)
+    {
+        var (running, soFar) = (minute / 60, minute % 60);
+        var servers = hours.Take(running + 1).Select((calls, hour) => hour < running ? calls : calls[..(calls.Length * soFar / 60)])
+            .Select((calls, hour) => new ServerHourRecord(RemoteServer.PiuGame, ThisHour.AddHours(hour), calls.Length, calls.Count(failed => failed), TimeSpan.FromSeconds(calls.Any(failed => failed) ? 30 : 1)));
+        return TroubleRules.Weigh(ThisHour.AddMinutes(minute), Telemetry(Enumerable.Range(0, running + 1).Select(hour => Hour(-hour)), servers), [], [], []).Troubles.OfType<SilentPiuGame>().SingleOrDefault();
+    }
+
+    [Theory]
+    [Trait("Verifies", "HEALTH-004")]
+    [Trait("Verifies", "HEALTH-006")]
+    [InlineData(46, 46)]
+    [InlineData(46, 239)]
+    [InlineData(46, 9, 5, 3, 0, 7, 16, 46)]
+    public void AnOutageThatGoesOnReadsAsFineInNoMinuteWhicheverCallsFailFirst(params int[] callsByTheHour)
+    {
+        foreach (var fails in new[] { EveryFourthFails, TheLastQuarterFails })
+        {
+            var hours = callsByTheHour.Select(fails).ToArray();
+
+            Assert.All(Enumerable.Range(60, 60 * (hours.Length - 1)), minute => Assert.Equal(ThisHour, AtMinute(minute, hours)?.Since));
+        }
+    }
+
+    [Theory]
+    [Trait("Verifies", "HEALTH-004")]
+    [InlineData(46)]
+    [InlineData(4)]
+    public void AnOutageThatIsOverStandsUntilAWholeHourWasFine(int calls)
+    {
+        var hours = new[] { EveryFourthFails(46), new bool[calls], [] };
+
+        Assert.All(Enumerable.Range(60, 60), minute => Assert.NotNull(AtMinute(minute, hours)));
+        Assert.Null(AtMinute(120, hours));
+    }
+
     [Fact]
     [Trait("Verifies", "HEALTH-004")]
-    public void AnHourThatHasOnlyBegunLeavesPiuGameAsTheHourBeforeItWas()
+    public void AnHourTheTelemetryHasNotSeenTheEndOfEndsNoOutage()
     {
-        Assert.Equal(ThisHour.AddHours(-2), Of(Telemetry([Hour(0)], [PiuGame(0, 3, 0, 1), PiuGame(1, 40, 20, 30), PiuGame(2, 40, 20, 30), PiuGame(3, 40, 0, 1), PiuGame(4, 40, 20, 30)])).OfType<SilentPiuGame>().Single().Since);
-        Assert.Empty(Of(Telemetry([Hour(0)], [PiuGame(0, 4, 0, 1), PiuGame(1, 40, 20, 30)])));
-        Assert.Empty(Of(Telemetry([Hour(0)], [PiuGame(2, 40, 20, 30)])));
+        var askedEarlyInTheHour = Telemetry([Hour(0), Hour(1)], [PiuGame(0, 7, 0, 1), PiuGame(1, 40, 20, 30)]);
+
+        Assert.Equal([new SilentPiuGame(ThisHour.AddHours(-1), .5, TimeSpan.FromSeconds(30))], TroubleRules.Weigh(ThisHour.AddMinutes(65), askedEarlyInTheHour, [], [], []).Troubles);
     }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-004")]
+    public void HoursWithFewerThanFourFailedCallsBeginNoOutage() => Assert.Empty(Of(Telemetry([Hour(0)], [PiuGame(0, 3, 3, 30), PiuGame(1, 9, 3, 30), PiuGame(2, 9, 3, 30)])));
 
     [Theory]
     [Trait("Verifies", "HEALTH-004")]

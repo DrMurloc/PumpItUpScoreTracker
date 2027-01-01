@@ -9,6 +9,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.Operations.Contracts;
+using ScoreTracker.Operations.Contracts.Commands;
 using ScoreTracker.Web.Pages.Admin.Parts;
 using Xunit;
 
@@ -180,6 +181,24 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
 
     [Fact]
     [Trait("Verifies", "HEALTH-002")]
+    public async Task APageLeftOpenForHoursDoesNotTurnFineByItselfAndOffersToAskAgain()
+    {
+        Telemetry = Measured((ago, hour) => ago == 1 ? hour with { Timeouts = 16 } : hour);
+        var page = Open();
+        Assert.Equal("The database is too slow", Says(page).Heading);
+
+        Clock = Now.AddHours(3);
+        await HearAsync(Run("Clear Cache", Clock, kind: RunKind.Press));
+        Assert.Equal("Azure isn’t answering", Says(page).Heading);
+        Assert.Equal("Can’t tell", ServerSays(page, "am-pass"));
+
+        Telemetry = Measured(at: Clock);
+        await Button(page, "Ask Azure again").ClickAsync(new MouseEventArgs());
+        Assert.Equal("Everything is fine", Says(page).Heading);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-002")]
     public void WithACrashOnHandTheCrashStaysTheFirstLineAndAzureIsALineUnderIt()
     {
         AnUnluckyMorning();
@@ -303,6 +322,22 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
         Assert.Empty(PutAway);
         Assert.Single(Lines(page));
         Assert.Empty(page.FindAll(".ad-known"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-011")]
+    public async Task ASecondPressOnIKnowWhileTheFirstIsSavedDoesNothing()
+    {
+        ToolsInUse.Add(Tool("Slow Ledger", day: _ => Sent(10, 4)));
+        var (page, saved) = (Open(), new TaskCompletionSource());
+        Mediator.Setup(m => m.Send(It.IsAny<PutAwayCommand>(), It.IsAny<CancellationToken>())).Returns(saved.Task);
+
+        var first = Button(page, "I know").ClickAsync(new MouseEventArgs());
+        var second = Button(page, "I know").ClickAsync(new MouseEventArgs());
+        saved.SetResult();
+        await Task.WhenAll(first, second);
+
+        Mediator.Verify(m => m.Send(It.IsAny<PutAwayCommand>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

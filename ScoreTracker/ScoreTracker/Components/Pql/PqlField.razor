@@ -3,7 +3,7 @@
 
 <FilterField @key="(Mix, UserId)" @ref="_field" Value="@Value" ValueChanged="ValueChanged" Ask="AskAsync" Label="@Label" Bare="Bare" InFlow="InFlow" Action="Action" Guide="@_guide"
              Along="Along" End="End" OnRun="OnRun" OnLook="OnLook" />
-<HowToFilter Id="@_guide" Mix="Mix" UserId="UserId" OnAdd="AddAsync" />
+<HowToFilter Id="@_guide" Mix="Mix" UserId="UserId" NeedsThePlayer="NeedsThePlayer" OnAdd="AddAsync" />
 
 @code {
     private readonly string _guide = $"how-to-filter-{Guid.NewGuid():N}"[..22];
@@ -29,6 +29,8 @@
 
     [Parameter] public bool CameByLink { get; set; }
 
+    [Parameter] public bool NeedsThePlayer { get; set; }
+
     [Parameter] public bool Bare { get; set; }
 
     [Parameter] public bool InFlow { get; set; }
@@ -41,7 +43,7 @@
 
     private PqlAnswers Answers => _answers is { } answers && answers.Mix == Mix && answers.UserId == UserId
         ? answers
-        : _answers = new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix));
+        : _answers = new PqlAnswers(Mediator, L, Mix, UserId, Features.IsOn(FeatureToggle.EveryMix), NeedsThePlayer);
 
     public Task<bool> RunAsync()
     {

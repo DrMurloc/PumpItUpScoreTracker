@@ -79,8 +79,8 @@ public sealed class AdminHealth
         var (calls, failed) = (day.Sum(hour => hour.Calls), day.Sum(hour => hour.Failed));
         if (calls == 0) return (Condition.Plain, "Can’t tell");
         if (measured == RemoteServer.PiuGamePhoenix) return (Condition.Plain, failed == 0 ? "Answers" : $"{((double)failed / calls).Fails()}, as ever");
-        return TroubleRules.LastHourOf(telemetry, measured, _now) is { } last && TroubleRules.IsFailing(last)
-            ? (measured == RemoteServer.PiuGame ? Condition.Broken : Condition.NeedsALook, last.FailedShare.Fails())
+        return TroubleRules.OutageOf(telemetry, measured, _now) is { } outage
+            ? (measured == RemoteServer.PiuGame ? Condition.Broken : Condition.NeedsALook, outage.Last.FailedShare.Fails())
             : (Condition.Plain, "Answers");
     }
 

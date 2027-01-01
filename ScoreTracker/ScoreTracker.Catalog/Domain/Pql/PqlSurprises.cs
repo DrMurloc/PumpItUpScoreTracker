@@ -41,8 +41,9 @@ internal sealed class PqlSurprises
     {
         return new[]
         {
-            AnotherWayToReadIt, () => NotCoversSeveral(_tree), () => TwoAnswers(_tree), EveryChartFits, AnotherMixHasIt,
-            NothingFits, OtherTypesCameAlong, SomeAreLeftOut, SomeChangeSpeed, ExactlyThisNumber, AsksAboutYou
+            IsAboutYou, AnotherWayToReadIt, () => NotCoversSeveral(_tree), () => TwoAnswers(_tree), EveryChartFits,
+            AnotherMixHasIt, NobodyHasItYet, LevelsHadNames, NothingLikeItHere, NothingFits, OtherTypesCameAlong,
+            SomeAreLeftOut, SomeChangeSpeed, ExactlyThisNumber, AsksAboutYou
         }.Select(look => look()).OfType<PqlHelpSurprise>();
     }
 
@@ -59,6 +60,14 @@ internal sealed class PqlSurprises
     private string Replaced(PqlPlace place, string by)
     {
         return _text[..place.From] + by + _text[place.To..];
+    }
+
+    private PqlHelpSurprise? IsAboutYou()
+    {
+        if (!_context.LeavesOutThePlayer) return null;
+        var fields = _conditions.Where(condition => condition.Field.AboutThePlayer).Select(condition => condition.Field.Name)
+            .Distinct().ToArray();
+        return fields.Length == 0 ? null : new PqlHelpSurprise(PqlHelpLine.Of(PqlSays.IsAboutYou, fields), []);
     }
 
     private PqlHelpSurprise? AnotherWayToReadIt()
@@ -153,7 +162,7 @@ internal sealed class PqlSurprises
 
     private static bool HasOneAnswer(PqlField field)
     {
-        return field != PqlFields.Bpm && field.Kind is not (PqlKind.List or PqlKind.YesNo or PqlKind.Text);
+        return field != PqlFields.Bpm && !field.HoldsSeveral && field.Kind is not (PqlKind.YesNo or PqlKind.Text);
     }
 
     private PqlHelpSurprise? EveryChartFits()
@@ -170,16 +179,74 @@ internal sealed class PqlSurprises
     private string? OnlyOnAnotherMix(PqlCondition condition)
     {
         if (condition.Op.LeavesOut()) return null;
-        if (condition.Field.Kind == PqlKind.Level)
+        if (condition.Field == PqlFields.Level)
             return condition.Values.Where(value => value.First.Level?.Side is { } side &&
-                                                   ((side.OneType() is { } type && _context.Mix.Of(type) == null) ||
+                                                   ((side.OneType() is { } type && _context.Mixes.Of(type) == null) ||
                                                     (side.OldName() is { } name &&
-                                                     _context.Mix.OldLevels.All(level => level.Name != name))))
+                                                     _context.Mixes.LevelsOf(PqlFields.Level)
+                                                         .All(level => level.Side.OldName() != name))))
                 .Select(value => PqlWriter.Write(PqlFields.Level, value.First)).FirstOrDefault();
         if (condition.Field.Kind != PqlKind.Choice || condition.Op.AsksForAPiece()) return null;
         return condition.Values.Where(value => value.First.Name is { } name && !value.IsNone &&
-                                               !_context.Mix.Listed(condition.Field).Contains(name))
+                                               !_context.Mixes.Listed(condition.Field).Contains(name))
             .Select(value => PqlWriter.Write(condition.Field, value.First)).FirstOrDefault();
+    }
+
+    private PqlHelpSurprise? NobodyHasItYet()
+    {
+        if (!_context.OffersEveryMix) return null;
+        return _conditions.Where(condition => condition.Field.HoldsMixes && condition.Op.AsksForTheWhole() &&
+                                              !condition.Op.LeavesOut())
+            .SelectMany(condition => condition.Values).Where(value => value is { IsNone: false, IsASpan: false })
+            .Where(value => !_context.Mixes.SomebodyHasTheChartsOf(value.First.Name!))
+            .Select(value => new PqlHelpSurprise(
+                PqlHelpLine.Of(PqlSays.NobodyHasItsCharts, PqlWriter.Write(PqlFields.OnMix, value)), []))
+            .FirstOrDefault();
+    }
+
+    private PqlHelpSurprise? LevelsHadNames()
+    {
+        if (_found.Count > 0 || !_context.Mixes.AreSeveral || !_context.Mixes.Each.All(mix => mix.HasTheOldScale()))
+            return null;
+        return _conditions.FirstOrDefault(condition =>
+            condition.Field == PqlFields.Level && condition.Values[0].First.Level is { } level &&
+            level.Side.OldName() == null) is { } byNumber
+            ? new PqlHelpSurprise(Line(PqlSays.LevelsHadNames),
+                new[] { PqlSide.Normal, PqlSide.Hard, PqlSide.Crazy }
+                    .Select(name => With(byNumber, $"{PqlFields.Level.Name} = {PqlSides.Letters(name)}")).ToArray())
+            : null;
+    }
+
+    private PqlHelpSurprise? NothingLikeItHere()
+    {
+        if (_found.Count > 0) return null;
+        return _conditions.Where(condition => !condition.Op.LeavesOut() && _context.Find(condition).Count == 0)
+            .Select(NothingLikeItHere).OfType<PqlHelpSurprise>().FirstOrDefault();
+    }
+
+    private PqlHelpSurprise? NothingLikeItHere(PqlCondition condition)
+    {
+        var (field, mixes) = (condition.Field, _context.Mixes);
+        if (field == PqlFields.Version && condition.Values[0] is { IsNone: false } version &&
+            !condition.Op.AsksForAPiece() &&
+            !mixes.Each.Any(mix => mixes.VersionsOf(mix).HasOneLike(version.First.Name!)))
+            return OnlyOnAnotherMix(version);
+        if (!_context.OffersEveryMix) return null;
+        if (field == PqlFields.Score && mixes.Each.All(mix => mix.UsesLegacyScoring()))
+            return new PqlHelpSurprise(Line(PqlSays.LettersAndNoScores),
+                [With(condition, $"{PqlFields.Grade.Name} >= 'S'")]);
+        return !field.AboutThePlayer && !PqlFieldHelp.Of(field).LacksItOnPurpose && _context.Known(field).Count == 0
+            ? new PqlHelpSurprise(PqlHelpLine.Of(PqlSays.NobodyKnows, field.Name), [])
+            : null;
+    }
+
+    private PqlHelpSurprise OnlyOnAnotherMix(PqlValue version)
+    {
+        var written = PqlWriter.Write(PqlFields.Version, version with { Last = null });
+        if (!_context.OffersEveryMix) return new PqlHelpSurprise(PqlHelpLine.Of(PqlSays.AnotherMixHas, written), []);
+        var had = Enum.GetValues<MixEnum>().InReadingOrder()
+            .First(mix => _context.Mixes.VersionsOf(mix).IsHere(version.First.Name!));
+        return new PqlHelpSurprise(PqlHelpLine.Of(PqlSays.AnotherMixHadIt, written, PqlFields.MixNames[had]), []);
     }
 
     private PqlHelpSurprise? NothingFits()
@@ -216,7 +283,7 @@ internal sealed class PqlSurprises
 
     private bool IsAboveTheLastLevel(PqlCondition condition)
     {
-        return condition is { Field.Kind: PqlKind.Level, AsksWhetherKnown: false } &&
+        return condition.Field == PqlFields.Level && !condition.AsksWhetherKnown &&
                condition.Values[0].First.Level is { IsWholeSide: false } level && level.Side.IsAFolder() &&
                level.Number > _context.Words.LastLevelOf(level.Side) && _context.Find(condition).Count == 0;
     }
@@ -238,12 +305,12 @@ internal sealed class PqlSurprises
     {
         if (_conditions.Any(condition => condition.Field == PqlFields.Type)) return null;
         foreach (var condition in _conditions.Where(condition =>
-                     condition is { Field.Kind: PqlKind.Level, AsksWhetherKnown: false } && !condition.Op.LeavesOut()))
+                     condition.Field == PqlFields.Level && !condition.AsksWhetherKnown && !condition.Op.LeavesOut()))
         {
             var here = _found.And(_context.Find(condition));
             var types = PqlFields.TypeNames.Keys.Where(type => CameAlong(type, condition))
                 .Select(type => (Name: PqlFields.TypeNames[type],
-                    Charts: _context.Mix.Of(type) is { } those ? here.CountWith(those) : 0))
+                    Charts: _context.Mixes.Of(type) is { } those ? here.CountWith(those) : 0))
                 .Where(type => type.Charts > 0).ToArray();
             if (types.Length == 0) continue;
             var names = types.Select(type => type.Name).ToArray();
@@ -268,7 +335,7 @@ internal sealed class PqlSurprises
             ChartTypeCategory.Double => ChartType.Double,
             _ => ChartType.CoOp
         };
-        return type != own && _context.Mix.Of(own) != null && condition.Values.Any(value =>
+        return type != own && _context.Mixes.Of(own) != null && condition.Values.Any(value =>
             value.First.Level is { } level && level.Side == PqlSides.Of(type.Category()));
     }
 
@@ -298,7 +365,7 @@ internal sealed class PqlSurprises
 
     private int MissingFor(PqlField field)
     {
-        var lacking = _context.Known(field).Not();
+        var lacking = _context.All.Without(_context.Known(field));
         if (lacking.Count == 0) return 0;
         var would = _context.Find(_tree, condition => condition.Field == field && !condition.Op.LeavesOut()
             ? _context.Find(condition).Or(lacking)
