@@ -1,0 +1,6 @@
+{"tables":[{"name":"PrimaryResult","columns":[{"name": "problemId", "type": "string"}, {"name": "timestamp", "type": "datetime"}, {"name": "kept", "type": "long"}],"rows":[
+["System.OutOfMemoryException at ScoreTracker.Example", "2026-12-21T13:00:00Z", 1],
+["System.OutOfMemoryException at ScoreTracker.Example", "2026-12-21T14:00:00Z", 8],
+["System.OutOfMemoryException at ScoreTracker.Example", "2026-12-21T15:00:00Z", 12],
+["System.Threading.Tasks.TaskCanceledException at ScoreTracker.Example", "2026-12-24T14:00:00Z", 4]
+]}]}

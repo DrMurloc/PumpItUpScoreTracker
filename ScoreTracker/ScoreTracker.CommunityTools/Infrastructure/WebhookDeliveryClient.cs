@@ -15,7 +15,7 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
 {
     private const int LongestSnippet = 500;
 
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private readonly HttpClient _client;
     private readonly IOptions<CommunityToolsConfiguration> _configuration;

@@ -348,8 +348,8 @@ open.
 ### Requirement: NAV-030 The maintainer's way to the admin pages
 The maintainer's menu MUST hold the group Admin, with Overview, which opens `/Admin`, and each part of the site in
 ADMIN-002's order, and their avatar menu MUST hold Admin above Logout, on every page and at every width. Beside a part
-MUST stand a mark when something in it is broken, and otherwise how many things wait in it; the avatar menu's Admin MUST
-say the state in one line, and the avatar MUST carry a dot when something is broken. These come from what the site holds
+MUST stand a mark when a trouble of HEALTH-004 reaches it and it doesn't go on without what stopped (see ADMIN-006), and otherwise how many things wait in it; the avatar menu's
+Admin MUST say the state in one line, and the avatar MUST carry a dot in the tone of the worst trouble. These come from what the site holds
 in memory since an admin page was last opened and since anything crashed, and MUST NOT ask the database or anybody else
 for anything: with nothing held, the entries stand without mark, number, line and dot. None of it, not even that it
 exists, MUST be sent to another viewer.

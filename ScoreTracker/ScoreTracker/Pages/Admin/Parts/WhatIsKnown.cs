@@ -1,6 +1,7 @@
 using MediatR;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartComments.Contracts.Queries;
+using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.OfficialMirror.Contracts;
@@ -28,7 +29,7 @@ public sealed record WhatIsKnown
 
     private int NamesWithoutAChart { get; init; }
 
-    private int ToolsToApprove { get; init; }
+    public IReadOnlyList<ToolHealthRecord> Tools { get; private init; } = [];
 
     private int ReportedComments { get; init; }
 
@@ -37,7 +38,7 @@ public sealed record WhatIsKnown
         var boards = IsAsked(AdminParts.Boards) ? mediator.Send(new GetBoardsUpkeepQuery()) : null;
         var names = IsAsked(AdminParts.Charts) ? mediator.Send(new GetUnresolvedAliasCountQuery()) : null;
         var seasons = IsAsked(AdminParts.Ratings) ? mediator.Send(new GetSeasonsQuery()) : null;
-        var tools = IsAsked(AdminParts.Tools) ? mediator.Send(new GetToolsAwaitingReviewCountQuery()) : null;
+        var tools = IsAsked(AdminParts.Tools) ? mediator.Send(new GetToolHealthQuery(only != null)) : null;
         var comments = IsAsked(AdminParts.Players) ? mediator.Send(new GetSiteReportedCommentCountQuery()) : null;
         var translations = IsAsked(AdminParts.Players) ? mediator.Send(new GetTranslationSummaryQuery()) : null;
         return new WhatIsKnown
@@ -45,7 +46,7 @@ public sealed record WhatIsKnown
             Boards = boards == null ? null : await boards,
             NamesWithoutAChart = names == null ? 0 : await names,
             Seasons = seasons == null ? null : await seasons,
-            ToolsToApprove = tools == null ? 0 : await tools,
+            Tools = tools == null ? [] : await tools,
             ReportedComments = comments == null ? 0 : await comments,
             Translations = translations == null ? null : await translations
         };
@@ -62,7 +63,7 @@ public sealed record WhatIsKnown
             (AdminParts.Boards, Some(Boards?.RunsToFinish, "official-finish", "A week failed at its last step", "{0} weeks failed at their last step")),
             (AdminParts.Charts, Some(NamesWithoutAChart, "piucenter-bind", "{0} name without a chart", "{0} names without a chart")),
             (AdminParts.Ratings, TheSeason(runs, now)),
-            (AdminParts.Tools, Some(ToolsToApprove, "tool-approve", "{0} tool to approve", "{0} tools to approve")),
+            (AdminParts.Tools, Some(Tools.Count(tool => tool.Visibility == ToolVisibility.PendingApproval), "tool-approve", "{0} tool to approve", "{0} tools to approve")),
             (AdminParts.Players, Some(ReportedComments, "comments", "{0} reported comment", "{0} reported comments")),
             (AdminParts.Players, Some(Translations?.Failed, "translate-retry", "{0} failed translation", "{0} failed translations"))
         }.Where(each => each.Item1 == part).Select(each => each.Item2).OfType<Waiting>().ToArray();

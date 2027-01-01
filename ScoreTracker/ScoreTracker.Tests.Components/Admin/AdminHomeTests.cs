@@ -35,11 +35,11 @@ public sealed class AdminHomeTests : AdminTestBase
     public void TheLatestCrashIsTheFirstSentenceWithItsReasonWhenAndTheJob()
     {
         GivenRun(Run("process-account-purges", Now.AddHours(-5), RunOutcome.Crashed, error: "boom\nand more"));
-        GivenRun(Run(Season, new DateTimeOffset(2026, 12, 24, 10, 45, 35, TimeSpan.Zero), RunOutcome.Crashed, error: ATimeout));
+        GivenRun(Run(Season, new DateTimeOffset(2026, 12, 24, 10, 45, 35, TimeSpan.Zero), RunOutcome.Crashed, error: "A chart was missing"));
 
         var page = Open();
 
-        Assert.Equal(("Season ratings crashed", "The database took longer than 30 s, 5:45 AM."), (Heading(page), Note(page)));
+        Assert.Equal(("Season ratings crashed", "A chart was missing, 5:45 AM."), (Heading(page), Note(page)));
         var see = page.Find(".ad-hero a");
         Assert.Equal(("See the job", "/Admin/Ratings/rollup-season-stats"), (Words(see), see.GetAttribute("href")));
         var line = Assert.Single(Lines(page));
@@ -120,7 +120,7 @@ public sealed class AdminHomeTests : AdminTestBase
     {
         Starts = [new SiteStartRecord(new DateTimeOffset(2026, 12, 24, 14, 47, 0, TimeSpan.Zero), "a", false), new SiteStartRecord(new DateTimeOffset(2026, 12, 24, 3, 20, 0, TimeSpan.Zero), "a", true)];
 
-        Assert.Equal("2 restarts in 24 hours, last 9:47 AM", Words(Open().Find(".figure")));
+        Assert.Equal("2 restarts in 24 hours, last 9:47 AM", Words(Open().FindAll(".figure")[2]));
     }
 
     [Fact]
@@ -172,14 +172,14 @@ public sealed class AdminHomeTests : AdminTestBase
         var page = Open("/Admin?see=piugame");
 
         Assert.Equal("If PIUGAME stops", Heading(page));
-        Assert.Equal("Imports, the PIUGAME sign-in and the official boards all read from it. The site doesn’t measure whether it answers.", Note(page));
+        Assert.Equal("Imports, the PIUGAME sign-in and the official boards all read from it. Right now it answers.", Note(page));
         Assert.Equal(["Nobody can import, or sign in with PIUGAME"], NewsOf(page, "Imports"));
         Assert.Equal(["Reads the boards Sunday at 11:30 AM"], NewsOf(page, "Boards"));
         Assert.Equal(["Only typed scores move a rating", "Built from the scores already here", "Weekly boards get no imported scores", "Nothing to send them", "No session cards to post"],
             new[] { "Ratings", "TierLists", "Events", "Tools", "Discord" }.SelectMany(part => NewsOf(page, part)));
         Assert.Equal(["Charts", "Players"], page.FindAll(".part[data-back]").Select(part => part.GetAttribute("data-node")).Order());
         Assert.Equal("/Admin", page.Find(".server[data-node=piugame]").GetAttribute("href"));
-        Assert.All(page.FindAll(".server small"), words => Assert.Equal("Not measured", Words(words)));
+        Assert.Equal("Chart analysis comes from it, once a week. The site doesn’t measure whether it answers.", Note(Open("/Admin?see=piu-center")));
     }
 
     [Fact]

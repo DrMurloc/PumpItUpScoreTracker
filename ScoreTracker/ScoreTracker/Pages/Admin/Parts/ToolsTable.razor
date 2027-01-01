@@ -1,0 +1,77 @@
+<Panel Title="Every tool" Note="What each was sent, and what it lost, two weeks" Flush="true">
+    <ul class="ad-tools">
+        @foreach (var tool in Tools.Where(IsUsed).OrderByDescending(tool => Losing(tool) != null).ThenByDescending(tool => tool.Days.Sum(day => day.Sent + day.Calls)))
+        {
+            <li @key="tool.Id" data-waits-on="@(Losing(tool) != null ? "" : null)">
+                <Monogram Name="@tool.Name" Size="ArtSize.Tile" />
+                <div class="words"><b>@tool.Name <Tag Words="@StateOf(tool)" /></b><p>@GetsOf(tool). @TroubleWords.Times(tool.Players, "player").</p></div>
+                <div class="lost">
+                    @if (tool.Days.Any(day => day.Sent > 0))
+                    {
+                        <span class="days" role="img" aria-label="Share lost, by day, two weeks">@foreach (var day in tool.Days) {<i data-sent="@(day.Sent > 0 ? "" : null)" style="@(FormattableString.Invariant($"--lost:{(day.Sent == 0 ? 0 : (double)day.Lost / day.Sent):0.###}"))"></i>}</span>
+                        <small data-loses="@(Losing(tool) != null ? "" : null)">@if (Losing(tool) != null) {<Icon Name="IconName.Careful" Size="LibrarySize.Small" />}@LostOf(tool)</small>
+                    }
+                    else
+                    {
+                        <small>Isn’t sent anything</small>
+                    }
+                </div>
+                <div class="answers">
+                    @if (tool.Days.Max(day => day.Slowest) is { } slowest)
+                    {
+                        <small>Answers in up to <b>@Length.OfAnAnswer(slowest)</b></small>
+                    }
+                    @if (tool.Days.Any(day => day.Calls > 0))
+                    {
+                        @if (Azure.Telemetry?.Tools.FirstOrDefault(each => each.Tool == tool.Id) is { } calls)
+                        {
+                            <small>Reads the API: @if (calls.FailedShare > 0) {<b>@calls.FailedShare.Percent("0.0")</b>@(" refused or failed")} else {@("nothing failed")}</small>
+                            <small>Slowest 1 in 20: <b>@Length.OfAnAnswer(calls.Slowest)</b></small>
+                        }
+                        else if (Azure.HasCome)
+                        {
+                            <small>Reads the API. Can’t tell how that goes</small>
+                        }
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+    @if (Tools.Where(tool => !IsUsed(tool)).Select(tool => tool.Name).ToArray() is { Length: > 0 } quiet)
+    {
+        <p class="ad-quiet">Quiet for two weeks: @string.Join(", ", quiet).</p>
+    }
+</Panel>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<ToolHealthRecord> Tools { get; set; } = [];
+
+    [Parameter] [EditorRequired] public AdminHealth Health { get; set; } = null!;
+
+    private AzureAnswer Azure => Health.Azure;
+
+    private LosingTool? Losing(ToolHealthRecord tool) => Health.Troubles.OfType<LosingTool>().Concat(Health.PutAway).FirstOrDefault(each => each.Tool.Id == tool.Id);
+
+    private static bool IsUsed(ToolHealthRecord tool) => tool.Days.Any(day => day.Sent + day.Calls > 0);
+
+    private static string StateOf(ToolHealthRecord tool) => tool.Visibility switch
+    {
+        ToolVisibility.Public => "Public", ToolVisibility.PendingApproval => "Waiting for approval", ToolVisibility.Rejected => "Turned down", _ => "Private"
+    };
+
+    private static string GetsOf(ToolHealthRecord tool)
+    {
+        var reads = tool.Days.Any(day => day.Calls > 0);
+        return tool.Mode switch
+        {
+            WebhookMode.PiuGameSession => "A PIUGAME session, handed over at each import", WebhookMode.ScorePush => "Scores, sent at each import", WebhookMode.PlayerPing => "A word that somebody imported, at each import", _ => null
+        } is { } gets ? $"{gets}{(reads ? "; reads the API" : "")}" : reads ? "Reads the API" : "Gets nothing any more";
+    }
+
+    private static string LostOf(ToolHealthRecord tool)
+    {
+        var week = tool.Days.TakeLast(ToolLossRecord.AWeek).ToArray();
+        var (sent, lost) = (week.Sum(day => day.Sent), week.Sum(day => day.Lost));
+        return sent == 0 ? "Was sent nothing in seven days" : lost == 0 ? "Takes everything it’s sent" : $"Loses {((double)lost / sent).Lost()}";
+    }
+}

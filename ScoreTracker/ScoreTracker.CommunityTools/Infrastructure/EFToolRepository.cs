@@ -46,13 +46,6 @@ internal sealed class EFToolRepository : IToolRepository
         return await LoadTools(t => t.Visibility == name, cancellationToken);
     }
 
-    public async Task<int> CountByVisibility(ToolVisibility visibility, CancellationToken cancellationToken = default)
-    {
-        var name = visibility.ToString();
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<ToolEntity>().CountAsync(t => t.Visibility == name, cancellationToken);
-    }
-
     public async Task<IReadOnlyList<ToolInBriefRecord>> GetAllInBrief(CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);

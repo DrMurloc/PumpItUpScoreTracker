@@ -1,0 +1,27 @@
+<ListRow Title="@(Title ?? Trouble.Title())" Note="@Note" data-condition="@(Trouble.IsRed ? "crashed" : "needs-a-look")">
+    <Lead><Icon Name="@(Trouble.IsRed ? IconName.Wrong : IconName.Careful)" Tone="@(Trouble.IsRed ? Tone.Danger : Tone.Caution)" /></Lead>
+    <Actions>
+        @if (Href != null)
+        {
+            <Button Size="LibrarySize.Small" Href="@Href">@See</Button>
+        }
+        @if (Trouble is LosingTool losing)
+        {
+            <Button Size="LibrarySize.Small" Kind="Kind.Quiet" Icon="IconName.Visible" OnClick="() => OnKnown.InvokeAsync(losing)">I know</Button>
+        }
+    </Actions>
+</ListRow>
+
+@code {
+    [Parameter] [EditorRequired] public Trouble Trouble { get; set; } = null!;
+
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public string? Note { get; set; }
+
+    [Parameter] public string? Href { get; set; }
+
+    [Parameter] public string See { get; set; } = "See it";
+
+    [Parameter] public EventCallback<LosingTool> OnKnown { get; set; }
+}

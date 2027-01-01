@@ -63,7 +63,7 @@
                                             <b>@group.Key</b>
                                             <p>@Often(group.Count()): @string.Join("; ", group.Take(MostTold).Select(run => $"{Eastern.ShortDay(run.EndedAt!.Value)}, {Eastern.Clock(run.EndedAt.Value)}"))@(group.Count() > MostTold ? $" and {group.Count() - MostTold} more" : "").</p>
                                         </div>
-                                        @if (group.Select(CrashReason.Stopping).FirstOrDefault(error => error != null) is { } error)
+                                        @if (group.Select(run => run.WhatStoppedIt).FirstOrDefault(error => error != null) is { } error)
                                         {
                                             <div class="wide"><RawError Error="error" /></div>
                                         }
@@ -75,7 +75,7 @@
                 </div>
                 <aside>
                     <Panel Title="When" Flush="true"><Rows Items="When" /></Panel>
-                    <Panel><Neighbors Part="_part" Runs="runs" Now="Now" /></Panel>
+                    <Panel><Neighbors Part="_part" Health="Health" Now="Now" /></Panel>
                     <Panel Title="In the job dashboard" Flush="true"><ul class="piu-list"><ListRow Title="@_job.Id" Note="Says only that a run was handed over" Href="/hangfire/recurring" /></ul></Panel>
                 </aside>
             </div>
@@ -139,9 +139,9 @@
         _crashes = await crashes;
     }
 
-    protected override async Task WhenReadAsync()
+    protected override async Task WhenReadAsync(AdminRuns runs)
     {
-        _reasons = await CrashReason.ReadAsync(Mediator, Last is { Broke: true } last ? _crashes.Append(last) : _crashes);
+        _reasons = await CrashReason.ReadAsync(Mediator, runs.LastOf(_job.Id)?.Run is { Broke: true } last ? _crashes.Append(last) : _crashes);
     }
 
     private static string Often(int times) => times switch { 1 => "Once", 2 => "Twice", _ => $"{times} times" };

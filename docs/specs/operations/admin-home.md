@@ -22,12 +22,14 @@ maintainer last hid it, each with "See it", which leads to its place.
 
 | What the site knows | The sentence | Beside it |
 |---|---|---|
-| a job's or a press's latest run crashed or was cut short | "{Its name} crashed", or "{Its name} was cut off by a restart", for the latest of them | its reason and when, and "See the job" |
+| something is broken now: the first red row of HEALTH-004 that fits | that row's words; for a job or a press "{Its name} crashed", or "{Its name} was cut off by a restart" | why and since when, what to do, and a button to its place |
+| the telemetry doesn't answer (see HEALTH-002) | "Azure isn't answering" | what isn't known, and "Ask Azure again" |
+| only a yellow row of HEALTH-004 fits, or the maintainer put one away (see HEALTH-011) | "Nothing is broken" | how many things wait |
 | nothing of that, and something waits (see ADMIN-005) | "Everything is fine" | the day of the last crash, and how many things wait |
 | nothing at all | "Everything is fine" | "Nothing waits for you." |
 
 #### Scenario: the season ratings crashed this morning
-- **GIVEN** the latest run of `rollup-season-stats` crashed at 10:45 UTC on 2026-12-24 because the database took longer than 30 seconds
+- **GIVEN** the latest run of `rollup-season-stats` crashed at 10:45 UTC on 2026-12-24 because it met a chart it didn't know
 - **WHEN** the maintainer opens `/Admin` at 15:00 UTC
 - **THEN** it says "Season ratings crashed", with that reason and "5:45 AM"
 - **AND** "See the job" leads to `/Admin/Ratings/rollup-season-stats`
@@ -76,7 +78,7 @@ what it holds.
 
 | Line | When | Reads |
 |---|---|---|
-| broken | one of its jobs or presses crashed last time | "{Its name} crashed {when}", with how often when more than once in a row |
+| broken | a trouble takes it along (see HEALTH-005), or one of its jobs or presses crashed last time | what that means for it, or "{Its name} crashed {when}", with how often when more than once in a row |
 | waits | something in ADMIN-005 waits in it | the words of ADMIN-005 |
 | a last press | it still has one of ADMIN-013's buttons | "Press owed: {its name}", or "{n} one-time presses left" |
 
@@ -111,8 +113,8 @@ What the table names MUST count as waiting, in the part and at the button given,
 
 ### Requirement: ADMIN-006 What hangs on what
 `/Admin` MUST show beside the parts the servers of others that the site lives on - PIUGAME, PIUGAME for Phoenix, AM.PASS
-and PIU Center on the left, the tools' servers, Discord and the translator on the right - and what hangs on what, as the
-table says. Pressing one of those servers MUST open `/Admin` at `?see=` and its name, which says "If {it} stops", what
+and PIU Center on the left, the tools' servers, Discord and the translator on the right - each with how it answers (see
+HEALTH-006), and what hangs on what, as the table says. Pressing one of those servers MUST open `/Admin` at `?see=` and its name, which says "If {it} stops", what
 the site gets from it, and marks every part it would take with it, on through the parts that hang on those.
 
 | From | To | When it stops | The part |
@@ -311,7 +313,8 @@ whom it tells, and lead to the job on the job dashboard.
 
 ### Requirement: ADMIN-019 The site's page has the wall of jobs
 `/Admin/Site` MUST open with every recurring job on a wall of the last thirty days (see STATLIB-004), in the order of the
-parts, under a row with the restarts of each day (see RUNLOG-006), each job leading to its page. Days are days in UTC. A
+parts, under a row with the restarts of each day (see RUNLOG-006) and one with its database timeouts (see HEALTH-007),
+each job leading to its page. Days are days in UTC. A
 day before the first run was written down MUST be empty, and while the wall shows such a day it MUST say "Runs are
 written down since" and that day. At its side the page MUST show the features that are not Live, with the state of each
 and since when, and the searches of the last 30 days (see SEARCH-028).

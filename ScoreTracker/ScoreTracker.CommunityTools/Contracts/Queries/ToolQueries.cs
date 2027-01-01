@@ -18,7 +18,7 @@ public sealed record GetPublicToolsQuery : IQuery<IReadOnlyList<PublicToolRecord
 public sealed record GetToolsAwaitingReviewQuery : IQuery<IReadOnlyList<ToolRecord>>;
 
 [ExcludeFromCodeCoverage]
-public sealed record GetToolsAwaitingReviewCountQuery : IQuery<int>;
+public sealed record GetToolHealthQuery(bool WithPlayers = false) : IQuery<IReadOnlyList<ToolHealthRecord>>;
 
 [ExcludeFromCodeCoverage]
 public sealed record GetToolsInBriefQuery : IQuery<IReadOnlyList<ToolInBriefRecord>>;

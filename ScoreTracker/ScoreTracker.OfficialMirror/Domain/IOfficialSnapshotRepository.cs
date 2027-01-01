@@ -123,5 +123,5 @@ internal interface IOfficialSnapshotRepository
 
     Task<IReadOnlyList<(MixEnum Mix, SnapshotRun Run)>> GetUnfinishedAndLatestRuns(CancellationToken ct);
 
-    Task<WaitingOnTheBoards> CountWhatWaits(CancellationToken ct);
+    Task<WaitingOnTheBoards> CountWhatWaits(DateOnly today, CancellationToken ct);
 }

@@ -23,6 +23,4 @@ internal interface IRunRepository
     Task<RunDaysRecord> GetDays(DateOnly since, string? name, CancellationToken cancellationToken);
 
     Task Hide(Guid run, DateTimeOffset at, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<SiteStartRecord>> GetStarts(DateTimeOffset since, CancellationToken cancellationToken);
 }

@@ -119,4 +119,4 @@ internal static class ProposalStatuses
     public const string AutoAccepted = "AutoAccepted";
 }
 
-internal sealed record WaitingOnTheBoards(int Renames, int MissingCharts);
+internal sealed record WaitingOnTheBoards(int Renames, int MissingCharts, int ImportsToday, int ImportsFailedOnPiuGame);

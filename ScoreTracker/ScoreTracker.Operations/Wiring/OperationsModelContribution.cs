@@ -20,5 +20,9 @@ public sealed class OperationsModelContribution : IDbModelContribution
         var start = modelBuilder.Entity<SiteStartEntity>().ToTable("SiteStart");
         start.HasKey(e => e.Id);
         start.Property(e => e.Commit).HasMaxLength(100);
+
+        var away = modelBuilder.Entity<PutAwayIssueEntity>().ToTable("PutAwayIssue");
+        away.HasKey(e => e.Key);
+        away.Property(e => e.Key).HasMaxLength(200);
     }
 }
