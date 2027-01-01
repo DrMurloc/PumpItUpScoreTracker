@@ -8,6 +8,8 @@
 @attribute [AnswersKey("Shift + arrows", "One mix more or fewer at that end of the stretch.")]
 @attribute [AnswersKey("Home, End", "The oldest mix, and the newest of the main line.")]
 @attribute [AnswersKey("Escape", "The mix in view.")]
+@attribute [ReadsVariable("--bar-h", "2.5rem", "On a phone held sideways: how tall the top bar is. The mixes stand right under it.")]
+@attribute [ReadsVariable("--menu-h", "2.5rem", "On a phone held sideways: how tall the bottom menu is. The mixes end right over it.")]
 @inject IStringLocalizer L
 
 <div @attributes="More" class="piu-mixbar" data-script="@Assets[LibraryFiles.Folder + LibraryFiles.MixBarScript]" data-hears="@Heard" data-holds="@((IsYou ? $"{YouToo} " : "") + string.Join(' ', _looked.Select(at => All[at])))" data-tall="@string.Join(' ', _stops.Select(stop => stop.Tall.Plain()))"
@@ -50,7 +52,7 @@
                 <button type="button" class="you" aria-pressed="@(IsYou ? "true" : "false")" aria-label="@($"{L["You"]}: {L["Your progress on all mixes"]}")">@if (Viewer != null) {@Faces.Of(Viewer)}<span>@L["You"]</span></button>
             }
             @Here
-            <span class="way" aria-hidden="true" data-span="@L["{0} to {1}"]" data-played="@L["played on {0} of {1}"]" data-unplayed="@L["Charts: not played"]"><b translate="no"></b><span><span></span><b></b><span></span></span></span>
+            <span class="way" aria-hidden="true" data-span="@L["{0} to {1}"]" data-played="@L["played on {0} of {1}"]" data-unplayed="@L["Charts: not played"]"><b class="name" translate="no"></b><span class="words"><span></span><b></b><span></span></span></span>
         </div>
     </div>
     <div class="glass" aria-hidden="true" data-many="@L["{0} mixes"]">
@@ -206,16 +208,33 @@
     {
         get
         {
-            var alone = _looked is [var at] ? _stops[at] : null;
-            var name = IsAll ? null : Named;
-            var says = alone != null || !IsYou ? null
+            if (_looked is [var at])
+            {
+                var stop = _stops[at];
+                RenderFragment both = @<text><span class="whole">@Alone(stop.Mix.GetName(), IsYou ? stop.Yours : WithoutData(stop), stop.Passed)</span><span class="short">@Alone(stop.Mix.GetShortName(), IsYou ? stop.Brief : WithoutData(stop), stop.Passed)</span></text>;
+                return MixHref == null ? @<span class="here">@both</span> : @<a class="here" href="@MixHref(stop.Mix)">@both@IconArt.Draw(IconName.Next)</a>;
+            }
+
+            var says = !IsYou ? null
                 : IsAll || _played.Length == 0 ? MixBarWords.YoursOnAll([.. _played.Select(stop => All[stop])], L)
                 : _played.Count(_looked.Contains) is > 0 and var here ? L["played on {0} of {1}", here, _looked.Length].Value : L["Charts: not played"].Value;
-            if (alone == null) return @<span class="here">@if (name != null) {<b translate="no">@name</b>}@if (says != null) {<span>@says</span>}</span>;
-            RenderFragment inside = @<text><b translate="no"><span class="whole">@alone.Mix.GetName()</span><span class="short">@name</span></b>@if (IsYou) {<span class="whole">@Figured(alone.Yours, alone.Passed)</span><span class="short">@Figured(alone.Brief, alone.Passed)</span>} else if (alone.Count == null) {<span>@alone.Plain</span>}</text>;
-            return MixHref == null ? @<span class="here">@inside</span> : @<a class="here" href="@MixHref(alone.Mix)" aria-label="@(IsYou || alone.Count == null ? L["About {0}, {1}", alone.Mix.GetName(), Said(IsYou ? alone.Yours : alone.Plain, alone.Passed)] : alone.Mix.GetName())">@inside@IconArt.Draw(IconName.Next)</a>;
+            return @<span class="here">@if (!IsAll) {<b class="name" translate="no">@Named</b>}@(" ")@if (says != null) {<span class="words">@says</span>}</span>;
         }
     }
+
+    private RenderFragment Alone(string name, string? says, int? number) => @<text>
+        @if (MixHref != null)
+        {
+            <span class="piu-hide">@(says == null ? name : L["About {0}, {1}", name, Said(says, number)])</span>
+        }
+        <b class="name" translate="no" aria-hidden="@(MixHref == null ? null : "true")">@name</b>
+        @if (says != null)
+        {
+            <span class="words" aria-hidden="@(MixHref == null ? null : "true")">@Figured(says, number)</span>
+        }
+    </text>;
+
+    private static string? WithoutData(Stop stop) => stop.Count == null ? stop.Plain : null;
 
     private static RenderFragment Figured(string words, int? number) => Figure.WithBold(Said(words, number), words.Contains(MixBarWords.Number, StringComparison.Ordinal) ? Written(number)! : "");
 

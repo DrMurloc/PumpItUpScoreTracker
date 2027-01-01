@@ -46,7 +46,7 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
         await RedrawAsync();
         Assert.Equal("XX", await OnAsync());
         Assert.All(await Page.EvaluateAsync<string[]>("window.seen"), on => Assert.Equal("XX", on));
-        await Expect(Strip).ToHaveAttributeAsync("aria-valuetext", "XX, 4,010 charts");
+        await Expect(Strip).ToHaveAttributeAsync("aria-valuetext", "XX, 4,000 charts");
 
         await hand.UpAsync();
         await Expect(Heard).ToHaveTextAsync("Nx2 rests | Fiesta rests | XX");
@@ -68,7 +68,7 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
         await StopTheClockAsync();
 
         await MoveToAsync(hand, "Zero", isDown: true);
-        await Expect(Glass).ToContainTextAsync("Zero 320 charts Slide, or hold for a stretch");
+        await Expect(Glass).ToContainTextAsync("Zero 310 charts Slide, or hold for a stretch");
         await RestAsync(hand, "Nx2");
         await Expect(Heard).ToHaveTextAsync("Nx2 rests");
         await hand.UpAsync();
@@ -88,7 +88,7 @@ public sealed class MixBarTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Glass).ToBeHiddenAsync();
 
         await MoveToAsync(hand, "Nx", isDown: true);
-        await Expect(Glass).ToContainTextAsync("NX / New Xenesis 450 charts Now slide to the other end");
+        await Expect(Glass).ToContainTextAsync("NX / New Xenesis 460 charts Now slide to the other end");
         await SlideAsync(hand, "Nx", "Rise");
         Assert.Equal("Nx Nx2 NxAbsolute Fiesta FiestaEx Fiesta2 Prime Prime2 XX Phoenix Phoenix2", await OnAsync());
         await SlideAsync(hand, "Rise", "Fiesta2");

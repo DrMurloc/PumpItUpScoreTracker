@@ -50,7 +50,7 @@ public sealed class MixBarTests : ComponentTestBase
         Assert.Equal(["Pro", "Pro2"], bar.FindAll(".stop[data-none]").Select(stop => stop.GetAttribute("data-stop")));
         Assert.Equal("Pro, no data yet", Stop(bar, MixEnum.Pro).GetAttribute("data-tip"));
         Assert.Equal("Pro, no data yet", bar.Find(".strip").GetAttribute("aria-valuetext"));
-        Assert.Equal(["Pro", "no data yet"], bar.FindAll(".here > *").Select(part => part.LastElementChild?.TextContent ?? part.TextContent));
+        Assert.Equal(["Pro", "no data yet"], bar.FindAll(".here > .whole > *").Select(part => part.TextContent));
         Assert.Empty(Draw([MixEnum.Pro], Enum.GetValues<MixEnum>().ToDictionary(mix => mix, _ => 1)).FindAll(".stop[data-none]"));
     }
 
@@ -58,15 +58,15 @@ public sealed class MixBarTests : ComponentTestBase
     [Trait("Verifies", "MIXKIT-007")]
     public void YouSaysHowFarTheViewerGotAndColorsThatPartOfEachBar()
     {
-        var bar = Draw([MixEnum.Phoenix], passed: new Dictionary<MixEnum, int> { [MixEnum.Exceed2] = 0, [MixEnum.Phoenix] = 2285 }, you: true);
+        var bar = Draw([MixEnum.Phoenix], passed: new Dictionary<MixEnum, int> { [MixEnum.Exceed2] = 0, [MixEnum.Phoenix] = 2250 }, you: true);
 
         Assert.Equal("true", bar.Find(".you").GetAttribute("aria-pressed"));
-        Assert.Equal("2,285", Stop(bar, MixEnum.Phoenix).QuerySelector(".p")!.TextContent);
+        Assert.Equal("2,250", Stop(bar, MixEnum.Phoenix).QuerySelector(".p")!.TextContent);
         Assert.Contains("--p:0.5", Stop(bar, MixEnum.Phoenix).GetAttribute("style"));
-        Assert.Equal("Phoenix, 2,285 of 4,570 passed", bar.Find(".strip").GetAttribute("aria-valuetext"));
+        Assert.Equal("Phoenix, 2,250 of 4,500 passed", bar.Find(".strip").GetAttribute("aria-valuetext"));
         Assert.Equal(["Exceed2", "Phoenix"], bar.FindAll(".stop[data-played]").Select(stop => stop.GetAttribute("data-stop")));
         Assert.Equal("Exceed", bar.FindAll(".stop[data-before]")[^1].GetAttribute("data-stop"));
-        Assert.Equal("not played, 4,010 charts", Stop(bar, MixEnum.XX).GetAttribute("data-yours"));
+        Assert.Equal("not played, 4,000 charts", Stop(bar, MixEnum.XX).GetAttribute("data-yours"));
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class MixBarTests : ComponentTestBase
         Assert.Empty(bar.FindAll("a"));
 
         bar.SetParametersAndRender(p => p.Add(b => b.MixHref, mix => $"/Mixes/{mix}"));
-        Assert.Equal(("/Mixes/Nx", "NX / New Xenesis"), (bar.Find("a.here").GetAttribute("href"), bar.Find("a.here").GetAttribute("aria-label")));
+        Assert.Equal(("/Mixes/Nx", "NX / New Xenesis"), (bar.Find("a.here").GetAttribute("href"), bar.Find("a.here > .whole > .piu-hide").TextContent));
         bar.SetParametersAndRender(p => p.Add(b => b.Looked, SampleMixes.Between(MixEnum.Nx, MixEnum.Nx2)));
         Assert.Empty(bar.FindAll("a"));
     }

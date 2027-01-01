@@ -979,7 +979,7 @@ public static class Stories
             Lede = "Every mix there is as a bar: press one, slide along them, or pull a stretch.",
             OtherWords = "mixes versions timeline history slider range stretch era generation family histogram thumb scrub progress you",
             Components = [typeof(MixBar)],
-            Records = [typeof(MixLook)],
+            Records = [typeof(MixLook), typeof(PlayerCard)],
             WorksWith = WorksWith.TheConnection,
             Playground = MixBarPage.Playground,
             Picture = MixBarPage.Picture,
