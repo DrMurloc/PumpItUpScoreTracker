@@ -7,7 +7,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Components;
 
-internal static class MixStrip
+public static class MixStrip
 {
     private const double Mark = 10;
     private const double Gap = .8;

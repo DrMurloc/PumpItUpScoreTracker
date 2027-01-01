@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace ScoreTracker.Components;
 
-internal static class InASentence
+public static class InASentence
 {
     public static RenderFragment Bold(string sentence, string part, string? name = null) => builder =>
     {
