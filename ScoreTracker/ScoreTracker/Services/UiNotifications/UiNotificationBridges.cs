@@ -1,4 +1,5 @@
 using ScoreTracker.OfficialMirror.Contracts.Events;
+using ScoreTracker.Catalog.Contracts.Events;
 using MassTransit;
 using MediatR;
 using ScoreTracker.Domain.Events;
@@ -91,4 +92,9 @@ internal sealed class DrawUpdatedUiBridge : INotificationHandler<DrawUpdatedEven
                 ? _hub.PublishAsync(UiTopics.Tournament(tournament), notification)
                 : Task.CompletedTask);
     }
+}
+
+internal sealed class NewPatchUiBridge(IUiNotificationHub hub) : INotificationHandler<PatchGatheringChangedEvent>
+{
+    public Task Handle(PatchGatheringChangedEvent notification, CancellationToken cancellationToken) => hub.PublishAsync(UiTopics.NewPatch, notification);
 }

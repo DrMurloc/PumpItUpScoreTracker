@@ -1,4 +1,5 @@
 using ScoreTracker.Catalog.Contracts.Commands;
+using ScoreTracker.Catalog.Contracts.Messages;
 using ScoreTracker.Components;
 using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
@@ -93,6 +94,8 @@ public static class AdminParts
             new("crawl-piucenter", "PIU Center", "Reads new chart analysis from PIU Center", "0 6 * * 1", r => r.PublishCrawlPiuCenter())
                 { Facts = new("Seconds, or 75 min for a new release", Again: Safe), OldNames = ["Run PIU Center Crawl"], WhenItCrashes = "Chart analysis, badges and skills stay as they were at the last read. No page breaks." }
         ],
+        NewPatch = new("new-patch", "Look for a new patch", "Look for a new patch", "Reads PIUGAME’s notices, and gathers and checks what the next update of Phoenix 2 brings. It adds nothing", "When an update is out", new("Some minutes", Again: Safe))
+            { Word = "Look for the next one", Sends = _ => new GatherPatchCommand() },
         Buttons =
         [
             new("bulk-add", "Add songs from a file", "Bulk Add Charts", "Adds a patch’s new songs and charts from one file, after a preview", "Every new patch", new(Minutes, Undo: No)) { Opens = "/Admin/BulkAddCharts" },
@@ -243,7 +246,7 @@ public static class AdminParts
 
     private static readonly IReadOnlyDictionary<string, RunsIn> Runs = All.SelectMany(part =>
             part.Jobs.Select(job => new RunsIn(job.Id, job.Name, part, $"{part.Href}/{job.Id}", job))
-                .Concat(part.OneLastPress.Concat(part.Buttons).SelectMany(button => button.IsNamedAfterItsMix
+                .Concat(part.Presses.SelectMany(button => button.IsNamedAfterItsMix
                     ? button.Mixes.Select(mix => new RunsIn(button.NameOfItsRun(mix), button.NameOn(mix), part, part.HrefOf(button, mix), null))
                     : [new RunsIn(button.OldName, button.Name, part, part.HrefOf(button), null)])))
         .ToDictionary(run => run.RunName);

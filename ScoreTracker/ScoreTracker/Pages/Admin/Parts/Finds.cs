@@ -55,7 +55,7 @@ public sealed class AllThatCanBeFound(IReadOnlyList<ToolInBriefRecord> tools, IR
 
     private readonly Find[] _all =
     [
-        .. AdminParts.All.SelectMany(part => part.OneLastPress.Concat(part.Buttons).SelectMany(button => FindsOf(button, part))),
+        .. AdminParts.All.SelectMany(part => part.Presses.SelectMany(button => FindsOf(button, part))),
         .. AdminParts.All.SelectMany(part => part.Jobs.SelectMany(job => job.OldNames.Select(old => new Find(FindKind.Button, $"Run {job.Name} now", job.What, part, $"{part.Href}?do={job.Id}") { OldName = old }))),
         .. AdminParts.All.SelectMany(part => part.Jobs.Select(job => new Find(FindKind.Job, job.Name, job.What, part, $"{part.Href}/{job.Id}") { OtherWords = job.Id })),
         .. AdminParts.All.SelectMany(part => part.Pages.Select(page => new Find(FindKind.Page, page.Name, page.What, part, page.Href))),

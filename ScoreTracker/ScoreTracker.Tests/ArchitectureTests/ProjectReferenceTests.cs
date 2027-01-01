@@ -25,6 +25,7 @@ public sealed class ProjectReferenceTests
 
     private static readonly IReadOnlyDictionary<string, string[]> RemoteSystemPackages = new Dictionary<string, string[]>
     {
+        ["ScoreTracker.Catalog"] = new[] { "Microsoft.Extensions.Http" },
         ["ScoreTracker.OfficialMirror"] = new[] { "HtmlAgilityPack", "Microsoft.Extensions.Http" },
         ["ScoreTracker.Operations"] = new[] { "Azure.Identity", "Microsoft.Extensions.Http" }
     };

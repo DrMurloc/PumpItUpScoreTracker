@@ -22,7 +22,7 @@ var web = builder.AddProject<Projects.ScoreTracker_Web>("web")
     .WaitFor(database);
 
 string[] forwardedSections =
-    ["Discord", "Google", "Facebook", "AzureBlob", "Sendgrid", "KeyVault", "PiuGame", "ClaudeApi", "Translations", "Telemetry"];
+    ["Discord", "Google", "Facebook", "AzureBlob", "Sendgrid", "KeyVault", "PiuGame", "ClaudeApi", "Translations", "Telemetry", "YouTube"];
 foreach (var sectionName in forwardedSections)
 foreach (var entry in builder.Configuration.GetSection(sectionName).AsEnumerable())
     if (entry.Value is not null)

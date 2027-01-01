@@ -20,6 +20,8 @@ public sealed class PiuGameConfiguration
 
     public int RetryBaseDelayMilliseconds { get; set; } = 1000;
 
+    public int LanguageLimitMilliseconds { get; set; } = 15000;
+
     public string BaseUrlFor(MixEnum mix)
     {
         return MixProfiles.For(mix).OfficialSite switch
