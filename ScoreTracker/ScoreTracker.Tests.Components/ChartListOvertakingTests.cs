@@ -642,4 +642,26 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
         Rests(page, $"/Charts?Mixes=All&Filter={PassedOnAnyOfThem}", null);
         Assert.Equal((1_500, "1 step"), (NumberOnXx(page), Written(page)));
     });
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-019")]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public Task ASlideTheConnectionCutOffIsLeftAndOneThatWasLetGoStandsWhicheverListComesLast(bool isLetGo, bool newestFirst) => Within(async () =>
+    {
+        var page = Open("?Mixes=xx&Page=2");
+        _holds = true;
+
+        await Slide(page, isResting: true, MixEnum.Prime);
+        if (isLetGo) await Slide(page, isResting: false, MixEnum.Prime);
+        await page.InvokeAsync(() => { _ = page.Instance.LeaveTheSlide(); });
+        await LetAllGoAsync(page, newestFirst);
+
+        Rests(page, isLetGo ? "/Charts?Mixes=prime" : "/Charts?Mixes=xx&Page=2", null);
+        var mix = isLetGo ? MixEnum.Prime : MixEnum.XX;
+        Assert.Equal((mix, mix, isLetGo ? "1 step" : null), (ReadOn(page), Looked(page), Written(page)));
+    });
 }

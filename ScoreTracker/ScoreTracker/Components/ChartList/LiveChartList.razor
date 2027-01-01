@@ -13,7 +13,7 @@
 
 @if (_list is { } list)
 {
-    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null ? "drawer" : _slides != null ? "slide" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
+    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null || _slides != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
         <ChartListView List="list" Asked="_asked.Address" Numbers="_numbers" Density="_density" DensityChanged="ShowAsAsync" OnLook="LookAtAsync" OnSlide="SlideAsync" OnYou="TurnYouAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
         <FilterDrawer @ref="_drawer" Of="Of" Id="@ChartListView.Drawer" Mixes="list.Mixes" UserId="list.Reader" Filter="@(_asked.Address.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Address.Text" OpenChanged="DrawerTurned" />
         @if (Of == Listed.Charts)
@@ -132,6 +132,9 @@
         (_showsDetails, _wents, _slides) = (false, _wents + 1, null);
         return DrawAsync(ReadAsync(address, _list!.Mix), _ => "back");
     }
+
+    [JSInvokable]
+    public Task LeaveTheSlide() => _slides is { } began ? Went(began.Address.Written) : Task.CompletedTask;
 
     [JSInvokable]
     public async Task<bool> Open(Guid chart, int shown)
