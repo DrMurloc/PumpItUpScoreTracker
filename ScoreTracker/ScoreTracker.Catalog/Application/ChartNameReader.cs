@@ -1,10 +1,13 @@
 using System.Globalization;
 using Microsoft.Extensions.Caching.Memory;
+using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Domain.Search;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
+
+internal sealed record SearchedCharts(PqlChartSet? Charts, string? Meant);
 
 internal sealed class ChartNameReader(IChartRepository charts, ChartFactReader facts, IMemoryCache cache)
 {
@@ -12,6 +15,18 @@ internal sealed class ChartNameReader(IChartRepository charts, ChartFactReader f
 
     private const CompareOptions ByLettersAlone =
         CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreSymbols;
+
+    public async Task<SearchedCharts> Find(string? text, PqlMixes mixes, CancellationToken cancellationToken)
+    {
+        var typed = PlainSearch.Read(text, mixes.Words);
+        var named = typed.Words.Count == 0 ? null : (await GetIndex(cancellationToken)).Find(typed.Words);
+        var byName = named == null
+            ? null
+            : PqlChartSet.Of(mixes.Charts.Count, chart => named.Charts.Contains(mixes.Charts[chart].Chart.Id));
+        var atLevel = typed.Level == null ? null : new PqlEngine(mixes, PqlPlayer.Nobody).Find(typed.Level);
+        return new SearchedCharts(atLevel == null ? byName : byName?.And(atLevel) ?? atLevel,
+            named?.Meant is { } meant ? $"{meant} {typed.LevelAsSaid}".TrimEnd() : null);
+    }
 
     public Task<NameIndex> GetIndex(CancellationToken cancellationToken)
     {
