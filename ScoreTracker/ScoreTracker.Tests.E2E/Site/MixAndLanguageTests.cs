@@ -35,10 +35,13 @@ public sealed class MixAndLanguageTests(E2EAppFixture fixture) : IAsyncLifetime
     {
         await _page.GotoAsync("/Charts");
         await Expect(_page.GetByAltText("Gargoyle").First).ToBeVisibleAsync();
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Sort by" }).ClickAsync();
+        await _page.GetByText("BPM", new PageGetByTextOptions { Exact = true }).ClickAsync();
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts?Sort=Bpm");
         await Mix.ClickAsync();
         await _page.Locator("[data-panel=bar] [data-panel=mixes]").GetByRole(AriaRole.Link, new LocatorGetByRoleOptions { Name = "Phoenix", Exact = true }).ClickAsync();
 
-        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts");
+        await Expect(_page).ToHaveURLAsync($"{fixture.BaseUrl}/Charts?Sort=Bpm");
         await Expect(_page.GetByAltText("Conflict").First).ToBeVisibleAsync();
         await Expect(_page.GetByAltText("Gargoyle")).ToHaveCountAsync(0);
 

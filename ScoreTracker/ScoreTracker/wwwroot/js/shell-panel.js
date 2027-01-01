@@ -131,7 +131,7 @@
     const draw = {
         mix(mix) {
             const here = encodeURIComponent(location.pathname + location.search);
-            return leadTo(empty(`mix-${mix.id}`), `/Mix/Set?mix=${mix.id}&redirectUrl=${here}`);
+            return leadTo(empty(`mix-${mix.id}`), `/Mix/Set?mix=${mix.id}&redirectUrl=${here}&stay=true`);
         },
         page(page, isAnswer) {
             const row = empty('page');

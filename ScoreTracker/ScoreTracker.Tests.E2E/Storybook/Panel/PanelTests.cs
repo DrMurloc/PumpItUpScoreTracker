@@ -454,7 +454,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         Assert.Equal(["Switch to Phoenix"], await WordsOf(Marked));
         await Page.Keyboard.PressAsync("Enter");
 
-        await ExpectAddressAsync($"/Mix/Set?mix=Phoenix&redirectUrl={HttpUtility.UrlEncode(Here).Replace("%2f", "%2F").Replace("%3f", "%3F").Replace("%3d", "%3D")}");
+        await ExpectAddressAsync($"/Mix/Set?mix=Phoenix&redirectUrl={HttpUtility.UrlEncode(Here).Replace("%2f", "%2F").Replace("%3f", "%3F").Replace("%3d", "%3D")}&stay=true");
     }
 
     [Fact]

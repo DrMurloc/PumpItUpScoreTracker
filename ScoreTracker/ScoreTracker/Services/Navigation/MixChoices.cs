@@ -14,4 +14,9 @@ public static class MixChoices
     {
         return $"/Mix/Set?mix={mix}&redirectUrl={HttpUtility.UrlEncode(returnUrl)}";
     }
+
+    public static string ToStayOnThePage(MixEnum mix, string pageAsItLoaded)
+    {
+        return $"{AddressOf(mix, pageAsItLoaded)}&stay=true";
+    }
 }

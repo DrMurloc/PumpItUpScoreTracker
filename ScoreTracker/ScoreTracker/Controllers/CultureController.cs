@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Localization;
 
 namespace ScoreTracker.Web.Controllers;
@@ -15,7 +16,7 @@ public class CultureController : Controller
         if (SupportedCultures.IsSupported(culture))
             CultureCookie.Write(HttpContext.Response, CultureCookie.ValueFor(culture!));
 
-        return LocalRedirect(Target(redirectUri));
+        return LocalRedirect(Url.OnThisSite(redirectUri));
     }
 
     /// <summary>
@@ -28,11 +29,6 @@ public class CultureController : Controller
     {
         CultureCookie.Clear(HttpContext.Response);
 
-        return LocalRedirect(Target(redirectUri));
-    }
-
-    private string Target(string? redirectUri)
-    {
-        return Url.IsLocalUrl(redirectUri) ? redirectUri! : "/";
+        return LocalRedirect(Url.OnThisSite(redirectUri));
     }
 }
