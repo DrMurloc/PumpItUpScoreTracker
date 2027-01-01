@@ -279,7 +279,7 @@ app.Use(async (context, next) =>
 {
     if (context.Request.Path.Equals("/StepArtists", StringComparison.OrdinalIgnoreCase))
     {
-        context.Response.Redirect("/Charts", true);
+        context.Response.Redirect("/Charts");
         return;
     }
 
