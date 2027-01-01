@@ -7,20 +7,26 @@ public sealed class ChartDetailsScriptTests(StorybookFixture storybook) : LabTes
 {
     [Theory]
     [Trait("Verifies", "DETAILS-001")]
-    [InlineData(Engine.Chrome, true, "100% in 420")]
-    [InlineData(Engine.Chrome, false, "32px in 420")]
-    [InlineData(Engine.Safari, true, "100% in 420")]
+    [InlineData(Engine.Chrome, true, "100% in 0.42s")]
+    [InlineData(Engine.Chrome, false, "32px in 0.42s")]
+    [InlineData(Engine.Safari, true, "100% in 0.42s")]
     public async Task ItSlidesInFromBelowThePhoneAndComesUpALittleOnAWiderScreen(Engine engine, bool isPhone, string comes)
     {
         await OpenAsync("LiveFirstWordsInDetails", engine, isPhone);
-        await Page.EvaluateAsync("() => { chart.addEventListener('transitionrun', e => { if (e.target !== chart || e.propertyName !== 'translate') return; const run = chart.getAnimations().find(each => each.transitionProperty === 'translate').effect; window.comes = `${run.getKeyframes()[0].translate.split(' ')[1]} in ${Math.round(run.getTiming().duration)}`; }); }");
+        await Page.EvaluateAsync("() => { chart.style.transitionDuration = '1000s'; }");
 
-        await OpenDialogAsync("chart");
+        await PressAsync("open-chart");
+        await ExpectOpenAsync("chart");
 
-        await Page.WaitForFunctionAsync("window.comes !== undefined");
-        Assert.Equal(comes, await Page.EvaluateAsync<string>("window.comes"));
-        await StillAsync(Box("chart"));
-        Assert.Equal("0px", await Page.EvaluateAsync<string>("getComputedStyle(chart).translate.replace('none', '0px')"));
+        Assert.Equal(comes, await Page.EvaluateAsync<string>("""
+            () => {
+              const from = chart.getAnimations().find(each => each.transitionProperty === 'translate').effect.getKeyframes()[0].translate.split(' ')[1];
+              chart.style.transitionDuration = '';
+              const { transitionProperty, transitionDuration } = getComputedStyle(chart);
+              return `${from} in ${transitionDuration.split(', ')[transitionProperty.split(', ').indexOf('translate')]}`;
+            }
+            """));
+        Assert.Equal("0px", await Page.EvaluateAsync<string>("() => { chart.getAnimations().forEach(each => each.finish()); return getComputedStyle(chart).translate.replace('none', '0px'); }"));
     }
 
     [Fact]
