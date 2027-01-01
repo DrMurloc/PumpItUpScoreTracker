@@ -6,7 +6,7 @@
 @attribute [AnswersKey("Enter", "Opens the chart, or picks it.")]
 @inject IStringLocalizer L
 
-<div role="group" @attributes="More" class="piu-chartlist" data-density="@Density.Name()" data-picking="@OnOpen.HasDelegate.When()" data-marks="@_hasMarks.When()" style="@_tracks">
+<div role="group" @attributes="More" class="piu-chartlist" data-density="@Density.Name()" data-picking="@OnOpen.HasDelegate.When()" data-marks="@_hasMarks.When()" data-wide="@HasAWideTable.When()" style="@_tracks">
     <Loading Load="Load" Skeleton="Shape" Count="HowMany">
         @if (_all.Count == 0)
         {
@@ -14,6 +14,10 @@
         }
         else
         {
+            @if (HasAWideTable)
+            {
+                <div class="wide">@WideTable</div>
+            }
             @if (Density == UiDensity.Table && (_columns.Count > 0 || Sort != null))
             {
                 @Heads
@@ -107,6 +111,14 @@
     public string Empty { get; set; } = "";
 
     [Parameter]
+    [Says("They’re one page of a longer list, and not all of that has in common what these have. Then every border is drawn, and the key says nothing about all of them.")]
+    public bool IsAPage { get; set; }
+
+    [Parameter]
+    [Says("In the Table look, a `Table` in place of the rows where the window is 960 wide or more. What’s in a row of it says `data-chart`, so the list keeps the reader’s place.")]
+    public RenderFragment? WideTable { get; set; }
+
+    [Parameter]
     [Says("A card’s or tile’s top right corner. In a row it comes after the name.")]
     public RenderFragment<ChartItem>? Corner { get; set; }
 
@@ -145,6 +157,8 @@
 
     private bool HasPeerColors => Density != UiDensity.Compact && (Theirs ?? ScoreColors.Usual).Steps.Count > 0 && _all.Any(item => item.HasPeerColor);
 
+    private bool HasAWideTable => Density == UiDensity.Table && WideTable != null && _all.Count > 0;
+
     private bool HasBookmark(ChartItem item) => OnToDo.HasDelegate && Actions == null && !OnOpen.HasDelegate && !item.Picked;
 
     protected override void OnParametersSet()
@@ -163,7 +177,7 @@
 
     private IEnumerable<ChartState> WhatAllOfThemAre()
     {
-        if (_all.Count < 2 || _all.Any(item => item.IsTheirs)) yield break;
+        if (IsAPage || _all.Count < 2 || _all.Any(item => item.IsTheirs)) yield break;
         if (_all.All(item => item.IsToDo)) yield return ChartState.ToDo;
         var rest = _all.Select(item => item.Yours.Where(state => state is not (ChartState.None or ChartState.ToDo)).Order().FirstOrDefault()).Distinct().ToArray();
         if (rest is [not ChartState.None]) yield return rest[0];

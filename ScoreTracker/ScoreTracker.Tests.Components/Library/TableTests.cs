@@ -136,6 +136,23 @@ public sealed class TableTests : ComponentTestBase
         Assert.Equal(("22", "24"), (LeavesAt(new("Score", _ => 982_276) { Number = true }), LeavesAt(new("Score", _ => Score) { Number = true })));
     }
 
+    [Theory]
+    [InlineData(null, "22")]
+    [InlineData("2rem", "18")]
+    [InlineData("12.5rem", "30")]
+    [InlineData("62rem", "78")]
+    [InlineData("99rem", "84")]
+    [InlineData("20%", "22")]
+    [Trait("Verifies", "LIB-023")]
+    public void AWidthInRemSaysHowMuchRoomAColumnAsksFor(string? width, string leavesAt)
+    {
+        Column<Song> last = new("Length", song => song.Seconds) { Number = true, Drop = 1 };
+
+        var table = RenderComponent<Table<Song>>(p => p.Add(t => t.Columns, [Name, new("Score", _ => 982_276) { Number = true, Width = width }, last]).Add(t => t.Items, Ten).Add(t => t.Label, "Songs"));
+
+        Assert.Equal(leavesAt, table.Find("thead th:last-child").GetAttribute("data-until"));
+    }
+
     [Fact]
     public void ANumberStandsAtTheRightIsWrittenWithItsThousandsAndOneThatIsMissingIsADash()
     {

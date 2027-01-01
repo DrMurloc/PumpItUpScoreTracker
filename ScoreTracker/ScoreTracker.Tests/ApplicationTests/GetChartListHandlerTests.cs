@@ -43,6 +43,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     [InlineData(ChartSearchSort.Duration, "Cedar D21, Ash S20, élan S20, Birch S20", "élan S20, Ash S20, Cedar D21, Birch S20")]
     [InlineData(ChartSearchSort.MyGrade, "élan S20, Ash S20, Birch S20, Cedar D21", "Birch S20, Ash S20, élan S20, Cedar D21")]
     [InlineData(ChartSearchSort.MyRecent, "Birch S20, élan S20, Ash S20, Cedar D21", "Ash S20, élan S20, Birch S20, Cedar D21")]
+    [Trait("Verifies", "CHLIST-006")]
     public async Task EachSortRunsItsOwnWayFirstAndWhatNobodyKnowsComesLast(ChartSearchSort? sort, string first, string turned)
     {
         SeedFourTrees();
@@ -54,6 +55,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     [Theory]
     [InlineData(ChartSearchSort.MyGrade)]
     [InlineData(ChartSearchSort.MyRecent)]
+    [Trait("Verifies", "CHLIST-006")]
     public async Task ASortAboutAPlayerWhoIsntThereIsTheUsualOne(ChartSearchSort sort)
     {
         SeedFourTrees();
@@ -62,6 +64,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-006")]
     public async Task OnAMixWithLettersTheGradeIsTheLetterAndTheVotesAreTheScoringLevel()
     {
         var (bee, slam, wire) = (AChart("Bee", 18, MixEnum.XX), AChart("Slam", 18, MixEnum.XX), AChart("Wire", 18, MixEnum.XX));
@@ -76,6 +79,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-006")]
     public async Task TheChartsOfOneSongStandSinglesFirstByTheirLevel()
     {
         Seed(AChart("Slam", 20, more: chart => chart.WithType(ChartType.Double)), AChart("Slam", 18),
@@ -90,6 +94,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     [InlineData(9, 3, 2)]
     [InlineData(-1, 1, 24)]
     [InlineData(null, 1, 50)]
+    [Trait("Verifies", "CHLIST-001")]
     public async Task APageHolds24AndOnePastTheLastIsTheLast(int? page, int number, int charts)
     {
         Seed(Enumerable.Range(0, 50).Select(i => AChart($"Song {i:00}", 20)).ToArray());
@@ -100,6 +105,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-010")]
     public async Task OneAnswerHoldsTheChartsTheirNumberTheQuickFiltersAndWhatEachConditionCosts()
     {
         SeedQuickFilters();
@@ -120,6 +126,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     [InlineData("change = 'Downrated' and passed <> true and bpm >= 150", "passed <> true and bpm >= 150 and version = '1.03.0'", "passed <> true and bpm >= 150 and change = 'Uprated' and onMix = 'Phoenix'", "+passed <> true and bpm >= 150", "+change = 'Downrated' and bpm >= 150", "change = 'Downrated' and bpm >= 150 and passed = true")]
     [InlineData("onMix = 'Phoenix' and change in ('Uprated')", "version = '1.03.0'", "+", "change = 'Downrated'", "onMix = 'Phoenix' and change in ('Uprated') and passed = false", "onMix = 'Phoenix' and change in ('Uprated') and passed = true")]
     [InlineData("level = S20 or level = S22", "(level = S20 or level = S22) and version = '1.03.0'", "(level = S20 or level = S22) and change = 'Uprated' and onMix = 'Phoenix'", "(level = S20 or level = S22) and change = 'Downrated'", "(level = S20 or level = S22) and passed = false", "(level = S20 or level = S22) and passed = true")]
+    [Trait("Verifies", "CHLIST-004")]
     public async Task APressOnAQuickFilterWritesItInPlaceOfItsNeighborAndASecondTakesItOut(string filter, params string[] pressed)
     {
         SeedQuickFilters();
@@ -130,6 +137,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-004")]
     public async Task AQuickFilterSaysWhatItIsAboutAndShowsItsHardestSongsNoneTwice()
     {
         SeedQuickFilters();
@@ -147,6 +155,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     [InlineData(MixEnum.Exceed, "")]
     [InlineData(MixEnum.Prex3, "Uprated from Premiere3, Downrated from Premiere3")]
     [InlineData(MixEnum.Rise, "Uprated from Phoenix, Downrated from Phoenix")]
+    [Trait("Verifies", "CHLIST-004")]
     public async Task AQuickFilterTheMixHasNoAnswerForIsntThere(MixEnum mix, string offered)
     {
         Seed(AChart("Slam", 9, mix, chart => chart.WithAddedIn("Release")));
@@ -160,6 +169,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     [InlineData("mkae = 5", false, "", 0)]
     [InlineData("", true, "", 6)]
     [InlineData("s20", true, "level = S20", 1)]
+    [Trait("Verifies", "CHLIST-011")]
     public async Task AFilterNobodyCanReadFindsNothingAndItsFinishedPartCounts(string filter, bool isWhole, string kept, int count)
     {
         SeedQuickFilters();
@@ -180,6 +190,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-011")]
     public async Task AFilterThatsTooLongFindsNothing()
     {
         SeedQuickFilters();
@@ -190,6 +201,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-011")]
     public async Task ForSomebodySignedOutWhatAsksAboutThePlayerIsLeftOutAndSaid()
     {
         SeedQuickFilters();
@@ -202,6 +214,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-013")]
     public async Task ScoresAreCountedForThePageOfAListSortedByThemAndForAFileThatHoldsThem()
     {
         var (bee, slam) = (AChart("Bee", 20), AChart("Slam", 21));
@@ -219,6 +232,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-005")]
     public async Task ACardHasWhatsKnownOfItsChartAndThePlayersBestOnTheMixItsReadOn()
     {
         SeedFourTrees();
@@ -227,6 +241,19 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
 
         Assert.Equal((7.1m, TierListCategory.Hard, 20.2), (ash.Nps, ash.PassDifficulty, ash.ScoringLevel));
         Assert.Equal((950_000, false, Morning.AddDays(-3)), (ash.My!.PhoenixScore, ash.My.IsBroken, ash.My.RecordedOn));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-014")]
+    public async Task AListSaysWhichChartsItFoundOnAllOfItsPagesAndWhatIsKnownOfAnyChartOfTheMix()
+    {
+        SeedFourTrees();
+
+        var list = await List(filter: "level = S20", how: query => query with { Page = 1, PageSize = 2 });
+
+        Assert.Equal(("Birch S20, élan S20", 3), (Said(list), list.Ids.Distinct().Count()));
+        Assert.Subset(list.Ids.ToHashSet(), list.Charts.Select(chart => chart.Chart.Id).ToHashSet());
+        Assert.Equal([true, true, true, true, false, false], new[] { "nps", "bpm", "scoringLevel", "passDifficulty", "skill", "stepArtist" }.Select(list.KnownFields.Contains));
     }
 
     private void SeedFourTrees()

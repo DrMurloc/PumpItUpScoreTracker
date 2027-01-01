@@ -83,6 +83,27 @@ public sealed class ChartListTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "GAMELIB-004")]
+    public void OnOnePageOfALongerListTheBordersAreDrawnEvenWhereAllOfThePageHasOne()
+    {
+        var list = RenderComponent<ChartList>(p => p.Add(l => l.Items, [Top, On("4NT S22")]).Add(l => l.IsAPage, true));
+
+        Assert.Equal(["top", "top"], list.FindAll(".piu-chart").Select(card => card.GetAttribute("data-state")));
+        Assert.Equal(["In your top 50"], list.FindAll(".key li:not(.peers)").Select(line => line.TextContent));
+    }
+
+    [Fact]
+    public void ATableForAWidePageStandsBesideItsRowsInTheTableLookAlone()
+    {
+        IRenderedComponent<ChartList> In(UiDensity look, params ChartItem[] items) => RenderComponent<ChartList>(p => p.Add(l => l.Items, items).Add(l => l.Density, look).Add(l => l.WideTable, "<table></table>"));
+
+        var table = In(UiDensity.Table, Top, Passed);
+        Assert.Equal((true, 1, 2), (table.Find(".piu-chartlist").HasAttribute("data-wide"), table.FindAll(".wide > table").Count, table.FindAll(".piu-chartrow").Count));
+        Assert.Empty(In(UiDensity.Comfortable, Top).FindAll(".wide, .piu-chartlist[data-wide]"));
+        Assert.Empty(In(UiDensity.Table).FindAll(".wide"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GAMELIB-004")]
     public void ToDoOnAChartOfAnAllTop50ListIsNewsAndIsDrawn()
     {
         var list = List([Top, On("4NT S22") with { Yours = [ChartState.ToDo, ChartState.Top50] }], UiDensity.Compact);

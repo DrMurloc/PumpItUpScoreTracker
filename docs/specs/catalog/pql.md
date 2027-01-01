@@ -67,8 +67,8 @@ filter is asked on, and a chart the last column names MUST have none (see PQL-00
 | `slowestBpm`, `fastestBpm` | the song's slowest part, and its fastest | a number | the same as `bpm` |
 | `bpmChanges` | whether the song gets faster or slower on the way | `true`, `false` | the same as `bpm` |
 | `duration` | how long the song runs | minutes and seconds, `2:10` | songs whose length isn't known |
-| `passDifficulty` | how hard it is to pass for its level, as the chart list has it (see CHARTS-010) | `'Overrated'`, the easiest, `'Very Easy'`, `'Easy'`, `'Medium'`, `'Hard'`, `'Very Hard'`, `'Underrated'`, the hardest | charts with no tier yet |
-| `scoreDifficulty` | how hard it is to score for its level, as the chart list has it (see CHARTS-010) | the same seven | charts with no tier yet, every co-op among them |
+| `passDifficulty` | how hard it is to pass for its level, the community's tier (see CTIER-001) | `'Overrated'`, the easiest, `'Very Easy'`, `'Easy'`, `'Medium'`, `'Hard'`, `'Very Hard'`, `'Underrated'`, the hardest | charts with no tier yet |
+| `scoreDifficulty` | how hard it is to score for its level, the community's tier (see CTIER-001) | the same seven | charts with no tier yet, every co-op among them |
 | `scoringLevel` | how hard it is to score, as a level with a decimal: its kept scoring level, never its listed one (see SCLVL-008), and on a mix with legacy scoring the rating the community's votes gave it (see TIERS-023) | a number | charts with none kept |
 
 #### Scenario: a chart's facts and its song's
@@ -424,7 +424,7 @@ A filter MUST go by the facts the chart list goes by, and a change MUST reach it
 |---|---|
 | a chart, its level, its song, its update or its channel | at once when the maintainer adds charts or uses Clear Cache (see CATALOG-013), otherwise within a day (see CATALOG-012) |
 | a note count that was learned | with the next filter |
-| a pass difficulty, a score difficulty, a scoring level, PIU Center's analysis | from the next 13:00 UTC on (see CHARTS-024) |
+| a pass difficulty, a score difficulty, a scoring level, PIU Center's analysis | from the next 13:00 UTC on (see CHLIST-013) |
 | the player's bests, their To Do list, their Favorites, their PUMBILITY | with the next filter |
 | `recordedDays` | at midnight UTC |
 

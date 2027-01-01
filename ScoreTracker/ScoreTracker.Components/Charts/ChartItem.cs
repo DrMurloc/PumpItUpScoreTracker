@@ -24,19 +24,19 @@ public sealed record ChartItem([property: Says("Which chart.")] Chart Chart, [pr
     [Says("The number at the end of the score’s line. Its box is hollow while the chart isn’t in your top 50.")]
     public string? Value { get; init; }
 
-    [Says("The quiet line: what the list is sorted by, or the score that earns a gain.")]
+    [Says("The quiet line: what the list is sorted by, or the score that earns a gain. On a card with `ShowCredits` it stands beside the score.")]
     public string? Note { get; init; }
 
     [Says("Every badge it should show, core ones first. A card never cuts them: which are worth showing is decided where they’re made.")]
     public IReadOnlyList<Skill> Skills { get; init; } = [];
 
-    [Says("On a card, under the song’s name: its artist, and under that the step artist with the BPM at the end. What nobody knows is left out.")]
+    [Says("On a card, under the song’s name: its artist, and under that the step artist with the BPM at the end. What nobody knows is left out. In a row, both names behind the note: “NATO · EXC”.")]
     public bool ShowCredits { get; init; }
 
     [Says("Lights that BPM, and says “BPM unknown” where nobody knows it: the list is sorted by it. Then the `Note` needn’t say it again.")]
     public bool IsSortedByBpm { get; init; }
 
-    [Says("The mix it first came out on: “New” when that’s this one, or else “From Prime 2”. In a card’s corner, unless the page has something there, and behind the name of a row.")]
+    [Says("The mix it first came out on: “New” when that’s this one, or else “From Prime 2”. In a card’s corner, unless the page has something there, and behind the name of a row. With it, or with a `Trail`, the cut stands behind the song’s name: “Paradoxx Remix”, and a score without a `Standing` has its grade’s color.")]
     public MixEnum? Debut { get; init; }
 
     [Says("Every mix it was on, for a list over several of them: the small line at the foot of a card and a tile, and in a row. A card has it in place of its foot, so its buttons are on the picture. Without a score it says your newest from another mix.")]

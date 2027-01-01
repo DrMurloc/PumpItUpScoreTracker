@@ -342,7 +342,7 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-024")]
+    [Trait("Verifies", "CHLIST-013")]
     public async Task TheChartsAskedForAreCountedAsAmongAllAndNoOthersWithThem()
     {
         var users = new[] { await _seed.SeedUserAsync(), await _seed.SeedUserAsync(), await _seed.SeedUserAsync() };
