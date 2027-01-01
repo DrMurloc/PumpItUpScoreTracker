@@ -67,10 +67,11 @@
     .cd-says { margin: 0; font-size: var(--type-dense); line-height: 1.4; text-wrap: pretty; }
     .cd-known { display: flex; flex-wrap: wrap; column-gap: .75rem; overflow: clip; margin: 0; font-size: var(--type-note); line-height: 1.45; color: var(--mix-ink-muted); }
     .cd-says + .cd-known { margin-top: -.5rem; }
-    .cd-more { display: flex; align-items: center; gap: .25rem; margin: -.25rem 0 0; font-size: var(--type-dense); line-height: 1.4; }
-    .cd-more > .piu-icon { flex: none; width: 1rem; height: 1rem; }
-    .cd-more > a { min-width: 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: .2em; overflow-wrap: anywhere; }
-    .cd-more > a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
+    .cd-more { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: -.25rem 0 0; font-size: var(--type-dense); line-height: 1.4; }
+    .cd-more > span { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; }
+    .cd-more .piu-icon { flex: none; width: 1rem; height: 1rem; }
+    .cd-more a { min-width: 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+    .cd-more a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--round-1); }
     .cd-known > span { position: relative; min-width: 0; text-wrap: pretty; }
     .cd-known > span::before { position: absolute; right: 100%; width: .75rem; text-align: center; content: "·"; content: "·" / ""; }
 

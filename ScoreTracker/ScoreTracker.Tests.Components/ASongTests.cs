@@ -31,7 +31,7 @@ public sealed class ASongTests : ComponentTestBase
     {
         Services.AddScoped<ShellContext>();
         SetRendererInfo(new RendererInfo("Static", false));
-        ComponentFactories.AddStub<SongDetails>();
+        ComponentFactories.AddStub<DetailsOverAPage>();
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(Phoenix2);
         Mediator.Setup(m => m.Send(It.IsAny<GetMostPlayedChartQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync((IRequest<MostPlayedChart?> query, CancellationToken _) => { _asked.Add(query); return null; });
     }
@@ -56,7 +56,7 @@ public sealed class ASongTests : ComponentTestBase
 
         Assert.Equal("Good Night", Read(page.FindAll("h1").Single()));
         Assert.Equal(("https://piuimages.test/good-night.png", "eager"), (page.Find(".sp-hero .pic img").GetAttribute("src"), page.Find(".sp-hero .pic img").GetAttribute("loading")));
-        Assert.Equal("by Dreamcatcher", Read(page.Find(".sp-hero .by")));
+        Assert.Equal(("by Dreamcatcher", "/Artists/dreamcatcher"), (Read(page.Find(".sp-hero .by")), page.Find(".sp-hero .by a").GetAttribute("href")));
         Assert.Equal(["135 BPM", "1:58", "3 charts", "4 mixes", "since 2016", "Channel: K-Pop"], page.FindAll(".sp-hero .sp-facts > span").Select(Read));
         Assert.Equal("Only 2 songs have more charts.", Read(page.Find(".sp-hero .lead")));
         Assert.Equal(("/Songs/good-night-short-cut", "Short Cut 1 chart"), (page.Find(".sp-cuts > a").GetAttribute("href"), Read(page.Find(".sp-cuts > a"))));
@@ -144,7 +144,19 @@ public sealed class ASongTests : ComponentTestBase
         Assert.Equal(["Song 1 2016, last on XX", "Song 2 2016"], page.FindAll(".sp-rail")[0].Children.Take(2).Select(Read));
         Assert.Equal(("/Songs/cross-ray", "Cross Ray Doin"), (page.FindAll(".sp-rail")[1].FirstElementChild!.GetAttribute("href"), Read(page.FindAll(".sp-rail")[1])));
         Assert.Equal("May 1, 2017", Read(page.FindAll(".piu-sectionhead small")[^1]));
+        Assert.Equal([("All 12 songs", "/Artists/dreamcatcher")], page.FindAll(".piu-sectionhead .end a").Where(all => Read(all).StartsWith("All")).Select(all => (Read(all), all.GetAttribute("href")!)));
         Assert.Empty(page.FindAll(".sp-only"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ARTIST-008")]
+    [Trait("Verifies", "SONGPAGE-003")]
+    public void EachPersonInItsCreditIsALinkOfTheirOwnUnderTheNameItsPrintedWith()
+    {
+        var page = Open(OfGoodNight() with { Credit = [new CreditPiece("SLAM", "MAX", "/Artists/max"), new CreditPiece(" & "), new CreditPiece("Nato", "Nato", "/Artists/nato"), new CreditPiece(" feat. "), new CreditPiece("<b>PODA", "<b>PODA")] });
+
+        Assert.Equal("by SLAM & Nato feat. <b>PODA", Read(page.Find(".sp-hero .by")));
+        Assert.Equal([("SLAM", "/Artists/max", "MAX"), ("Nato", "/Artists/nato", null)], page.FindAll(".sp-hero .by a").Select(person => (Read(person), person.GetAttribute("href")!, person.GetAttribute("title"))));
     }
 
     [Theory]
@@ -161,13 +173,13 @@ public sealed class ASongTests : ComponentTestBase
 
     [Theory]
     [Trait("Verifies", "SONGPAGE-007")]
-    [InlineData("Aleph-0", "LeaF", "by LeaF")]
-    [InlineData("Bust Back", "Unknown", "Artist unknown")]
-    [InlineData("Solfeggietto", "Unknown", "by Fiverwater")]
-    public void WhatNobodyKnowsIsSaidOnceOrLeftOutAndACreditTheCatalogLacksIsKnown(string name, string credit, string by)
+    [InlineData("Aleph-0", "LeaF", "LeaF", "by LeaF")]
+    [InlineData("Bust Back", "Unknown", "Unknown", "Artist unknown")]
+    [InlineData("Solfeggietto", "Unknown", "Fiverwater", "by Fiverwater")]
+    public void WhatNobodyKnowsIsSaidOnceOrLeftOutAndACreditTheCatalogLacksIsKnown(string name, string credit, string maker, string by)
     {
         var song = ASong(name, credit);
-        var page = Open(new SongPage(song, [Rise, Phoenix2], [AChart(song, ChartType.Single, Phoenix2, null, On(Phoenix2, 20)), AChart(song, ChartType.Double, Phoenix2, null, On(Phoenix2, 21))]));
+        var page = Open(new SongPage(song, [Rise, Phoenix2], [AChart(song, ChartType.Single, Phoenix2, null, On(Phoenix2, 20)), AChart(song, ChartType.Double, Phoenix2, null, On(Phoenix2, 21))]) { Credit = By(maker) });
 
         Assert.Equal(by, Read(page.Find(".sp-hero .by")));
         Assert.Equal(["BPM unknown", "2 charts", "2 mixes", "since 2025"], page.FindAll(".sp-hero .sp-facts > span").Select(Read));
@@ -185,8 +197,8 @@ public sealed class ASongTests : ComponentTestBase
         only = only with { Chart = only.Chart with { NoteCount = 1_024, AddedIn = new VersionStamp(Prime2, "1.04.0", new DateOnly(2017, 5, 1), 40) } };
         Mediator.Setup(m => m.Send(It.Is<GetChartVideosQuery>(q => q.ChartIds!.Single() == only.Chart.Id), It.IsAny<CancellationToken>())).ReturnsAsync(hasVideo ? [new ChartVideoInformation(only.Chart.Id, new Uri("https://www.youtube.com/embed/x"), "YouTube")] : []);
 
-        var page = Open(new SongPage(song, [Prime2], [only]) { Rarity = new SongRarity(SongRarityKind.OneChartOnOneMix, 10) }, isSignedIn: true);
-        var gone = Open(new SongPage(song, [Prime, Prime2], [only]));
+        var page = Open(new SongPage(song, [Prime2], [only]) { Credit = By("Somebody"), Rarity = new SongRarity(SongRarityKind.OneChartOnOneMix, 10) }, isSignedIn: true);
+        var gone = Open(new SongPage(song, [Prime, Prime2], [only]) { Credit = By("Somebody"), StepsCredit = By("EXC", "/StepArtists") });
 
         Assert.Equal("Single 17", page.Find("h1 > .piu-bubble").GetAttribute("alt"));
         Assert.Equal("by Somebody Nobody credited", Read(page.Find(".sp-hero .by")));
@@ -195,6 +207,7 @@ public sealed class ASongTests : ComponentTestBase
         Assert.Single(page.FindAll(".sp-one .own .piu-score"));
         Assert.Equal((button, "/Charts/prime-2/pro-pop-mix/s17", hasVideo), (Read(page.Find(".sp-one .piu-btn")), page.Find(".sp-one .piu-btn").GetAttribute("href"), page.Find(".sp-one .piu-btn").HasAttribute("data-plays")));
         Assert.Empty(page.FindAll(".piu-songtrails"));
+        Assert.Equal(("by Somebody steps by EXC", "/StepArtists/exc"), (Read(gone.Find(".sp-hero .by")), gone.Find(".sp-hero .steps a").GetAttribute("href")));
         Assert.Equal("Last on Prime 2, in 2016.", Read(gone.Find(".lead")));
         Assert.Empty(gone.FindAll(".sp-one .own"));
     }

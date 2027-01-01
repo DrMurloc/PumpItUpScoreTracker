@@ -20,7 +20,7 @@ public static class SongFilter
         return (ChartListAddress.Empty with { Mixes = ChartListMixes.All, Filter = filter }).Written;
     }
 
-    private static string Quoted(string name)
+    public static string Quoted(string name)
     {
         return $"'{name.Replace("'", "''")}'";
     }

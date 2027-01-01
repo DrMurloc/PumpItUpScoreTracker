@@ -50,7 +50,7 @@ public abstract class ChartDetailsSettings : ComponentBase
 
     [Parameter] public int? OfficialFolderPlace { get; set; }
 
-    [Parameter] public bool IsOnTheSongsPage { get; set; }
+    [Parameter] public string? OpenedOn { get; set; }
 
     [Parameter] public ChartDetailsDialog.DetailsTab? InitialTab { get; set; }
 

@@ -7,11 +7,11 @@
     <p class="lead">@(Songs.Count == 2 ? L["Two songs have this name."] : L["{0} songs have this name.", Songs.Count])</p>
 </header>
 <div class="sp-twins">
-    @foreach (var item in _items)
+    @foreach (var (item, at) in _items.Select((item, at) => (item, at)))
     {
         <article @key="item.Href">
             <a class="to" href="@item.Href"><span class="pic"><Jacket Song="item.Song" Shape="JacketShape.Cover" Eager="true" /></span><h2 class="piu-h2" translate="no">@item.Song.Name</h2></a>
-            <p><SongCredit Song="item.Song" /></p>
+            <p><SongCredit Pieces="Songs[at].Credit" /></p>
             <FactsInALine Facts="FactsOf(item)" />
             <div class="ends">@foreach (var (lowest, highest) in item.Ends()) {<span @key="lowest.Chart.Type"><ScoreTracker.Components.DifficultyBubble Chart="lowest.Chart" Mix="lowest.Mix" NamesItsType="true" />@if (highest != lowest) {<i></i><ScoreTracker.Components.DifficultyBubble Chart="highest.Chart" Mix="highest.Mix" NamesItsType="true" />}</span>}</div>
             @MixStrip.Drawn(item, Known.WithSongs, L)

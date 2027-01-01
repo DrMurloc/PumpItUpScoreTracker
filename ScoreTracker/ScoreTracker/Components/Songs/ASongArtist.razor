@@ -1,0 +1,81 @@
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject IUiSettingsAccessor UiSettings
+@inject ShellContext Shell
+
+<SongStyles />
+<ArtistStyles />
+<div class="sp" data-mix="@Palettes.SlugFor(Shell.ThemeMix)">
+    <PageFrame>
+        @if (_page is { } page)
+        {
+            <article class="ap-songs">
+                <div><ArtistHead Of="Listed.SongArtists" Page="page" Mix="_mix" Links="_links" Lead="@_text.Sentence" Facts="Facts(page)" SignedInAt="@_asked.Written" /></div>
+                <div class="ap-pair">
+                    @if (page.Steppers.Count > 0)
+                    {
+                        <ShortListOfPeople Title="@L["Who stepped them"]" People="page.Steppers" />
+                    }
+                    @if (page.Others.Count > 0)
+                    {
+                        <ShortListOfPeople Title="@L["Made together with"]" People="page.Others" AreCountedInSongs="true" />
+                    }
+                    @if (page.SameName is { } stepArtist)
+                    {
+                        <ShortListOfPeople Title="@L["Same name, on the steps"]" People="[stepArtist]" />
+                    }
+                </div>
+                @if (_text.HasManySongs)
+                {
+                    <WhenTheSongsCame Came="page.Came" YearOf="_text.YearOf" />
+                }
+                <section data-sp-yours>
+                    <SectionHead Title="@L["Songs"]"><Actions><WaysToLook Page="page" Asked="_asked" Mix="_mix" Label="@L["Which songs"]" /></Actions></SectionHead>
+                    <SongsInParts Songs="page.Shown" Mix="_mix" Known="page.Known" Theirs="page.Theirs" />
+                </section>
+            </article>
+            <DetailsOverAPage @rendermode="RenderModes.Interactive" Of="Listed.SongArtists" Address="@Address" Mix="_mix" />
+            <script type="module" src="@Assets["js/song-page.js"]"></script>
+        }
+        else if (!_leadsOn)
+        {
+            <NothingAtThisAddress Address="@Address" />
+        }
+    </PageFrame>
+</div>
+
+@code {
+    private MixEnum _mix;
+    private ArtistAddress _asked = null!;
+    private ArtistLinks _links = null!;
+    private SongArtistPage? _page;
+    private SongArtistText _text = null!;
+    private bool _leadsOn;
+
+    [Parameter] [EditorRequired] public string Address { get; set; } = "";
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancel = HttpContext.RequestAborted;
+        _mix = await UiSettings.GetSelectedMix(cancel);
+        _asked = ArtistAddress.Read(Address, HttpContext.Request.Query);
+        var found = await Mediator.Send(new GetSongArtistQuery(Address, _mix, CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null) { Mixes = _asked.Mixes, Filter = _asked.Filter, Way = _asked.Way }, cancel);
+        _leadsOn = found.LeadsTo != null;
+        if (found.LeadsTo is { } song) AnotherAddress.Answer(HttpContext.Response, song);
+        else if (found.Page is { } page) (_page, _asked, _text, _links) = (page, _asked with { Path = page.Address }, new SongArtistText(L, page, _mix), new ArtistLinks(Listed.SongArtists, page.Name, _asked, page.Way));
+        else NotFoundWithWordsOfItsOwn.Answer(HttpContext.Response);
+    }
+
+    private IEnumerable<RenderFragment> Facts(SongArtistPage artist)
+    {
+        var charts = InASentence.With(artist.Charts == 1 ? L["{0} chart"] : L["{0} charts"], Bold(artist.Charts));
+        yield return InASentence.With(L["{0} songs"], Bold(artist.Songs));
+        yield return @<a class="sp-name" href="@_links.Everything()">@charts</a>;
+        if (artist.WithOthers > 0) yield return InASentence.With(L["{0} with others"], Bold(artist.WithOthers));
+        yield return @<FromWhenToWhen From="artist.From" To="artist.To" />;
+    }
+
+    private static RenderFragment Bold(int number) => @<b>@number.ToString("N0")</b>;
+}

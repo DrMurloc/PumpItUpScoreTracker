@@ -1,0 +1,10 @@
+@page "/StepArtists/{artist}"
+@attribute [BehindToggle(FeatureToggle.EveryMix)]
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Web.Components.Songs
+
+<AStepArtist Address="@Artist" />
+
+@code {
+    [Parameter] public string Artist { get; set; } = "";
+}

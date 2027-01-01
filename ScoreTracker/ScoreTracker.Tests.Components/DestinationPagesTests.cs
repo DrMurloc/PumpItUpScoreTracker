@@ -31,7 +31,8 @@ public sealed class DestinationPagesTests
         },
         ["one chart, which the search finds as a song"] = new[] { "/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}" },
         ["one song, opened from its charts and from the songs beside the chart list"] = new[] { "/Songs/{song}" },
-        ["the songs, a tab beside the chart list"] = new[] { "/Songs" },
+        ["the songs and the people who made them, tabs beside the chart list"] = new[] { "/Songs", "/Artists", "/StepArtists" },
+        ["one of those people, opened from their songs, their charts and the lists beside the chart list"] = new[] { "/Artists/{artist}", "/StepArtists/{artist}" },
         ["one tier list folder, which the search finds as a folder"] = new[]
         {
             "/TierLists/{ChartTypeRoute}/{LevelRoute:int}"

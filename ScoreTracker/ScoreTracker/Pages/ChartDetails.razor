@@ -13,6 +13,7 @@
 @using ScoreTracker.Web.Services.Contracts
 @using Microsoft.Extensions.Options
 @using ScoreTracker.Web.Components.ChartComments
+@using ScoreTracker.Web.Components.Songs
 @using ScoreTracker.Web.Configuration
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
@@ -31,13 +32,13 @@
             <ChartRecordPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix" @key="(_chart.Id, nameof(ChartRecordPanel))"></ChartRecordPanel>
         </div>
         <div class="chart-hero-id">
-            <h1 class="chart-hero-title">@if (_leadsToItsSong) {<a class="chart-hero-song" href="@_chart.Song.PagePath()">@_chart.Song.Name</a>} else {@_chart.Song.Name}@(" ")@_chart.DifficultyDisplay</h1>
+            <h1 class="chart-hero-title">@if (_song != null) {<a class="chart-hero-song" href="@_chart.Song.PagePath()">@_chart.Song.Name</a>} else {@_chart.Song.Name}@(" ")@_chart.DifficultyDisplay</h1>
             <div class="chart-hero-sub">
                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L[SongTypeText.Name(_chart.Song.Type)]</MudChip>
-                <span>@L["song by {0}", _chart.Song.Artist]</span>
+                <span><Credited Sentence="@L["song by {0}"]" Pieces="_song?.Credit" Printed="@_chart.Song.Artist" /></span>
                 @if (_chart.StepArtist != null && _chart.StepArtist.ToString() != "Unknown")
                 {
-                    <span>· @L["steps by {0}", _chart.StepArtist]</span>
+                    <span>· <Credited Sentence="@L["steps by {0}"]" Pieces="_song?.StepsCredit" Printed="@_chart.StepArtist" /></span>
                 }
             </div>
             @if (_siblings.Count > 1)
@@ -238,7 +239,7 @@
     private IReadOnlyList<TierListChartCard.CardSkillChip> _identityChips =
         Array.Empty<TierListChartCard.CardSkillChip>();
     private ChartPumbilityPresenceRecord? _presence;
-    private bool _leadsToItsSong;
+    private SongOfAChart? _song;
 
 
     private PopulationVerdict? Population => _facets.OfType<PopulationVerdict>().FirstOrDefault();
@@ -287,7 +288,7 @@
 
         var chartMix = chart.Mix;
         _chart = chart;
-        _leadsToItsSong = Features.IsOn(FeatureToggle.EveryMix) && await Mediator.Send(new GetSongOfAChartQuery(chart.Id)) != null;
+        if (Features.IsOn(FeatureToggle.EveryMix)) _song = await Mediator.Send(new GetSongOfAChartQuery(chart.Id));
         _facets = await Mediator.Send(new GetChartVerdictQuery(chart.Id, chartMix));
         _siblings = (await Mediator.Send(new GetChartsBySongQuery(chartMix, chart.Song.Name)))
             .Where(c => c.IsGhost == chart.IsGhost)

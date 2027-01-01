@@ -1,0 +1,77 @@
+<style>
+    .sp-plain .sp-facts { margin-top: .75rem; }
+    .sp-plain h1[data-long] { font-size: clamp(1.75rem, 3.6vw, var(--type-page)); }
+    .sp-plain > .also { margin: .25rem 0 0; font: 500 var(--type-body)/1.35 var(--font-display); color: var(--mix-ink-muted); overflow-wrap: anywhere; }
+    .sp-plain > .also > span { color: var(--mix-ink); }
+    .sp-meter { max-width: 34rem; margin-top: 1rem; }
+    .sp-meter > i { display: block; height: .375rem; border-radius: var(--round-full); background: linear-gradient(90deg, var(--ok) calc(100% * var(--w)), var(--fill-3) 0); }
+    .sp-meter > p { margin: .4375rem 0 0; font-size: var(--type-dense); color: var(--mix-ink-muted); }
+    .sp-meter b { color: var(--mix-ink); }
+
+    .ap-songs, .ap-steps { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .ap-pair { order: 5; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem; margin-top: 2.25rem; }
+    .sp article .ap-pair > section { margin-top: 0; }
+    .ap-short { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .ap-short > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .375rem; align-items: baseline; padding: .4375rem 0; border-bottom: 1px solid var(--line); font: 600 var(--type-lead)/1.3 var(--font-display); color: var(--mix-ink); overflow-wrap: anywhere; }
+    .ap-short .of { font-size: var(--type-note); font-weight: 500; color: var(--mix-ink-muted); }
+    .ap-short b { margin-inline-end: .125rem; font-size: var(--type-lead); font-weight: 700; color: var(--mix-ink); font-variant-numeric: tabular-nums; }
+
+    .ap-sky { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    .ap-sky > .cols { --unit: clamp(1.75rem, (min(100vw, 80rem) - 3rem - (var(--n) - 1) * .5rem) / var(--units) - 2px, 5rem); display: flex; gap: .5rem; align-items: end; width: max-content; }
+    .ap-sky .pile { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: var(--unit); align-content: end; gap: 2px; }
+    .ap-sky .pile > a { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 2px; overflow: hidden; background: var(--mix-surface-muted); }
+    .ap-sky .pile > [data-gone] { filter: saturate(.25) brightness(.55); }
+    .ap-sky .pile > a:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+    .ap-sky .of { display: grid; justify-items: center; gap: .0625rem; margin-top: .375rem; padding-top: .375rem; border-top: 1px solid var(--line-strong); color: var(--mix-ink-muted); text-align: center; font: 600 var(--type-small)/1.1 var(--font-display); }
+    .ap-sky .of > b { font-size: var(--type-lead); color: var(--mix-ink); }
+    .ap-sky .of > small { font: 500 var(--type-micro)/1.2 var(--font-display); }
+    @@media (hover: hover) { .ap-sky .pile > a:hover { filter: none; outline: 2px solid var(--mix-primary); outline-offset: 1px; z-index: 1; } }
+
+    .ap-part + .ap-part { margin-top: .75rem; }
+    .ap-part > .piu-more { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0; margin-top: 1.25rem; }
+    .ap-part > .piu-more[hidden] { display: none; }
+    .ap-part > .piu-more > .piu-btn { min-width: 0; }
+
+    .ap-steps .piu-sectionhead > .titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
+    .ap-steps .piu-sectionhead .line { flex: none; max-width: 100%; }
+    .ap-steps .piu-sectionhead .note { width: auto; min-width: 0; }
+    .ap-skills { display: grid; gap: .4375rem; margin: 0; padding: 0; list-style: none; }
+    .ap-skills > li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 1.75rem 1.75rem; align-items: center; gap: .625rem; }
+    .ap-skills > li > .piu-skill { justify-self: start; }
+    .ap-skills .line { position: relative; height: 1rem; border-radius: 3px; background: var(--fill-1); }
+    .ap-skills .line > i { position: absolute; inset: 0 auto 0 0; width: calc(100% * var(--p)); border-radius: 3px; background: color-mix(in srgb, var(--mix-primary) 70%, var(--mix-surface)); }
+    .ap-skills > [data-less] .line > i { background: color-mix(in srgb, var(--mix-ink-muted) 60%, var(--mix-surface)); }
+    .ap-skills .line > u { position: absolute; top: -.1875rem; bottom: -.1875rem; left: calc(100% * var(--u) - 1px); width: 2px; background: var(--mix-ink); }
+    .ap-skills b { font: 700 var(--type-lead)/1 var(--font-display); text-align: end; }
+    .ap-skills small { font: 500 var(--type-body)/1 var(--font-display); text-align: end; }
+
+    .ap-steps .piu-tiles { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; }
+
+    @@media (max-width: 699.98px) {
+        .ap-steps .piu-sectionhead > .titles { display: contents; }
+        .ap-steps .piu-sectionhead .line { flex: 1 1 auto; }
+        .ap-steps .piu-sectionhead > .end { order: 1; }
+        .ap-steps .piu-sectionhead .note { order: 2; flex: 1 0 100%; }
+        .ap-steps .piu-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .ap-part + .ap-part { margin-top: .5rem; }
+    }
+
+    @@media (min-width: 900px), (min-width: 700px) and (max-height: 520px) {
+        .ap-songs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; }
+        .ap-songs > :not(:first-child, .ap-pair) { grid-column: 1 / -1; }
+        .ap-songs > .ap-pair { order: 0; margin: 2rem 0 0; gap: 1.5rem 2rem; align-content: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+        .ap-songs > .ap-pair .piu-sectionhead { margin-bottom: .5rem; }
+        .ap-songs > .ap-pair .piu-h2 { font-size: var(--type-lead); }
+        .ap-songs > .ap-pair .ap-short > li { font-size: var(--type-body); padding-block: .3125rem; }
+        .ap-steps:has(> .ap-beside) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3rem; }
+        .ap-steps:has(> .ap-beside) > :not(:first-child, .ap-beside) { grid-column: 1 / -1; }
+        .sp .ap-steps > .ap-beside { margin-top: 2.25rem; }
+    }
+
+    @@media (max-height: 520px) {
+        .sp > .piu-page > .in { padding-top: .375rem; }
+        .ap-songs > .ap-pair > section:nth-child(n + 2) { display: none; }
+        .ap-skills { gap: .125rem; }
+        .ap-skills > li { grid-template-columns: 8rem minmax(0, 1fr) 1.5rem 1.5rem; }
+    }
+</style>

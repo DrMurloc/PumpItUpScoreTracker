@@ -4268,7 +4268,7 @@ button.tier-chart-card {
     text-wrap: balance;
 }
 
-.chart-hero-song {
+:is(.chart-hero-song, .sp-name) {
     color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -4276,9 +4276,15 @@ button.tier-chart-card {
     text-underline-offset: .15em;
 }
 
-.chart-hero-song:hover {
+:is(.chart-hero-song, .sp-name):hover {
     color: var(--mix-primary);
     text-decoration-color: currentColor;
+}
+
+.sp-name:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--round-1);
 }
 
 .chart-hero-sub {

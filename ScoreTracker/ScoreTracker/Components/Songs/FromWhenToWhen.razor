@@ -1,0 +1,7 @@
+@if (From == To) {<b>@From</b>} else {@InASentence.With(L["{0} to {1}"], @<b>@From</b>, @<b>@To</b>)}
+
+@code {
+    [Parameter] [EditorRequired] public int? From { get; set; }
+
+    [Parameter] [EditorRequired] public int? To { get; set; }
+}

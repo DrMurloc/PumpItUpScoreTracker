@@ -48,7 +48,7 @@ public sealed class OneChartTests : OneChartTestBase
 
         var dialog = Open(more: p => p.Add(d => d.VisibleChanged, _ => { }).Add(d => d.BoardScope, LeaderboardScope.Community).Add(d => d.BoardCommunity, Name.From("Club")).Add(d => d.BoardSupplemented, true)
             .Add(d => d.BoardSubject, Guid.NewGuid()).Add(d => d.AutoPlay, true).Add(d => d.Score, Best(984_156)).Add(d => d.Standing, Among()).Add(d => d.IsToDo, true).Add(d => d.OnToDo, _ => { }).Add(d => d.OnScoreRecorded, () => { }).Add(d => d.List, () => []).Add(d => d.OnScored, _ => { }).Add(d => d.OnListed, _ => { })
-            .Add(d => d.IsOnTheSongsPage, true).Add(d => d.OfficialPlace, 1).Add(d => d.OfficialFolderPlace, 2).Add(d => d.InitialTab, ChartDetailsDialog.DetailsTab.Stats).Add(d => d.FocusCommentId, Guid.NewGuid()).Add(d => d.InitialCommentAudience, ScoreTracker.ChartComments.Contracts.CommentAudience.Public));
+            .Add(d => d.OpenedOn, "/Songs/1950").Add(d => d.OfficialPlace, 1).Add(d => d.OfficialFolderPlace, 2).Add(d => d.InitialTab, ChartDetailsDialog.DetailsTab.Stats).Add(d => d.FocusCommentId, Guid.NewGuid()).Add(d => d.InitialCommentAudience, ScoreTracker.ChartComments.Contracts.CommentAudience.Public));
 
         var handed = isNew ? dialog.FindComponent<Bunit.TestDoubles.Stub<OneChart>>().Instance.Parameters.Keys : dialog.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsOfToday>>().Instance.Parameters.Keys;
         Assert.Equal(all, handed.Order());
@@ -239,17 +239,40 @@ public sealed class OneChartTests : OneChartTestBase
         Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
         Mediator.Setup(m => m.Send(new GetSongOfAChartQuery(NineteenFifty.Id), It.IsAny<CancellationToken>())).ReturnsAsync(new SongOfAChart(NineteenFifty.Song, charts));
 
-        var way = Open(NineteenFifty).Find(".cd-more > a");
+        var way = Open(NineteenFifty).Find(".cd-more a");
 
         Assert.Equal((reads, "/Songs/1950", true), (Plain(way), way.GetAttribute("href"), way.HasAttribute("data-closes")));
-        Assert.Empty(Open(NineteenFifty, more: p => p.Add(d => d.IsOnTheSongsPage, true)).FindAll(".cd-more"));
+        Assert.Empty(Open(NineteenFifty, more: p => p.Add(d => d.OpenedOn, "/Songs/1950")).FindAll(".cd-more"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ARTIST-008")]
+    [Trait("Verifies", "DETAILS-004")]
+    [Trait("Verifies", "DETAILS-025")]
+    public void ItLeadsToEachOfItsArtistsButNotToThePageItWasOpenedOnAndClosesFirst()
+    {
+        Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var chart = NineteenFifty with { StepArtist = "EXC" };
+        Mediator.Setup(m => m.Send(new GetSongOfAChartQuery(chart.Id), It.IsAny<CancellationToken>())).ReturnsAsync(new SongOfAChart(chart.Song, 11)
+        {
+            Artists = [new PersonInShort("MAX", "/Artists/max", 1_050), new PersonInShort("Nato", null, 1)],
+            Credit = [new CreditPiece("SLAM", "MAX", "/Artists/max"), new CreditPiece(" & "), new CreditPiece("Nato", "Nato")],
+            StepsCredit = SongPages.By("EXC", "/StepArtists")
+        });
+
+        var dialog = Open(chart);
+
+        Assert.Equal(["All 11 charts of 1950", "1,050 songs by MAX"], dialog.FindAll(".cd-more a").Select(Plain));
+        Assert.Equal(["song by SLAM & Nato", "steps by EXC"], dialog.FindAll(".cd-known > span").Select(Plain).Where(fact => fact.Contains(" by ")));
+        Assert.Equal(["/Artists/max", "/StepArtists/exc", "/Songs/1950", "/Artists/max"], dialog.FindAll("a[data-closes]").Select(way => way.GetAttribute("href")));
+        Assert.Equal(["/Songs/1950"], Open(chart, more: p => p.Add(d => d.OpenedOn, "/Artists/max")).FindAll(".cd-more a").Select(way => way.GetAttribute("href")));
     }
 
     [Fact]
     [Trait("Verifies", "TOGGLE-003")]
-    public void WithTheToggleOffNothingLeadsToTheSongAndNothingIsAskedForIt()
+    public void WithTheToggleOffNothingLeadsToTheSongOrItsArtistsAndNothingIsAskedForThem()
     {
-        Assert.Empty(Open(NineteenFifty).FindAll(".cd-more"));
+        Assert.Empty(Open(NineteenFifty with { StepArtist = "EXC" }).FindAll(".cd-more, .cd-known a"));
         Mediator.Verify(m => m.Send(It.IsAny<GetSongOfAChartQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

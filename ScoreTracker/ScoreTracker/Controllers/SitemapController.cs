@@ -52,12 +52,17 @@ namespace ScoreTracker.Web.Controllers
             foreach (var mix in Enum.GetValues<MixEnum>().Where(m => m != ChartUrlResolver.DefaultMix))
                 pages.AddRange(ChartPages(await ChartsAndGhosts(mix, cancellationToken),
                     c => c.OriginalMix == mix && !current.Contains(c.Id)));
-            var hasSongs = _toggles.IsOnFor(FeatureToggle.EveryMix, null);
-            if (hasSongs)
+            var hasEveryMix = _toggles.IsOnFor(FeatureToggle.EveryMix, null);
+            if (hasEveryMix)
                 pages.AddRange((await _mediator.Send(new GetSongAddressesQuery(), cancellationToken))
+                    .Concat(await _mediator.Send(new GetArtistAddressesQuery(), cancellationToken))
                     .Select(address => $"https://piuscores.arroweclip.se{address}"));
             pages.Add("https://piuscores.arroweclip.se/Charts");
-            if (hasSongs) pages.Add("https://piuscores.arroweclip.se/Songs");
+            if (hasEveryMix)
+                pages.AddRange([
+                    "https://piuscores.arroweclip.se/Songs", "https://piuscores.arroweclip.se/Artists",
+                    "https://piuscores.arroweclip.se/StepArtists"
+                ]);
             pages.Add("https://piuscores.arroweclip.se/TierLists");
             pages.Add("https://piuscores.arroweclip.se/WeeklyCharts");
             pages.Add("https://piuscores.arroweclip.se" + MoMText.SeasonRoute);
