@@ -119,6 +119,17 @@ public sealed class E2ESeedData
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<Guid[]> SeedSongAsync(string songName, string? artist, params (MixEnum Mix, int Level, string Type)[] charts)
+    {
+        var seeded = new List<Guid>();
+        foreach (var (mix, level, type) in charts) seeded.Add(await SeedChartOnAsync(mix, songName, level, type));
+        await using var context = await _factory.CreateDbContextAsync();
+        foreach (var chart in seeded) await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[Chart] SET [SongId] = (SELECT [SongId] FROM [scores].[Chart] WHERE [Id] = {seeded[0]}) WHERE [Id] = {chart}");
+        await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[Song] SET [Artist] = {artist} WHERE [Id] = (SELECT [SongId] FROM [scores].[Chart] WHERE [Id] = {seeded[0]})");
+        await context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM [scores].[Song] WHERE [Name] = {songName} AND NOT EXISTS (SELECT 1 FROM [scores].[Chart] WHERE [SongId] = [Song].[Id])");
+        return [.. seeded];
+    }
+
     private async Task<Guid> SeedChartAsync(Guid mixId, string songName, int level, string type,
         CancellationToken cancellationToken = default)
     {

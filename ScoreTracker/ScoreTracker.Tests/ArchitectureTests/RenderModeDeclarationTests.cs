@@ -20,6 +20,7 @@ public sealed class RenderModeDeclarationTests
     /// <summary>Pages that render static SSR by design (the SSR ladder's PR-4 onward).</summary>
     private static readonly HashSet<string> StaticPages = new(StringComparer.Ordinal)
     {
+        "ASongPage.razor",
         "ChartDetails.razor",
         "ChartsPage.razor",
         "Components.razor",
