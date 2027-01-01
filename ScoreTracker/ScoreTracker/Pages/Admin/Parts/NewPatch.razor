@@ -6,7 +6,7 @@
 @inject IMediator Mediator
 @inject IUiNotificationHub Hub
 
-<Panel Title="New patch" id="@($"do-{Look.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
+<MarkedPanel Title="New patch" Id="@Look.Id" IsMarked="IsMarked">
     @if (_patch is { } patch)
     {
         <div class="ad-patch">
@@ -84,7 +84,7 @@
     {
         <div class="ad-patch"><div class="wide"><Loading Skeleton="SkeletonShape.Block" Label="The newest update" /></div></div>
     }
-</Panel>
+</MarkedPanel>
 
 @code {
     private NewPatchRecord? _patch;
@@ -104,6 +104,8 @@
     [Parameter] public bool IsMarked { get; set; }
 
     [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    [Parameter] public EventCallback OnRead { get; set; }
 
     [Parameter] public EventCallback OnAdded { get; set; }
 
@@ -130,6 +132,7 @@
     {
         _news = Hub.Subscribe<PatchGatheringChangedEvent>(UiTopics.NewPatch, _ => InvokeAsync(ReadAsync));
         await ReadAsync();
+        await OnRead.InvokeAsync();
     }
 
     public void Dispose() => _news?.Dispose();

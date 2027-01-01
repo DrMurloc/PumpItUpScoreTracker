@@ -40,7 +40,7 @@
                 </div>
                 @if (runs.PressOf(_job.Id) is { } run)
                 {
-                    <div class="wide"><PressLine Run="run" Now="Now" Reason="@(run.Broke ? _reasons(run) : null)" Usually="@_job.Usually(_past)" OnHide="() => HideAsync(run.Id)" Question="@_job.Question" OnAgain="() => PressAsync(_job.Press.Run, _job.Press.Message)" /></div>
+                    <div class="wide"><PressLine Run="run" Now="Now" Reason="@(run.Broke ? _reasons(run) : null)" Usually="@_job.Usually(_past)" OnHide="() => HideAsync(run.Id)" Where="AdminParts.WhereItRuns(_job.Id)" OnPress="press => PressAsync(press.Run, press.Message)" /></div>
                 }
             </section>
             <div class="ad-two">

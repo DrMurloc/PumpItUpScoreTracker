@@ -64,6 +64,8 @@ public sealed record AdminButton(string Id, string Name, string OldName, string 
 
     public bool IsNamedAfterItsMix { get; init; }
 
+    public (string Run, string Name)? OnEachMix { get; init; }
+
     public bool IsDangerous { get; init; }
 
     public Func<MixEnum, object>? Sends { get; init; }
@@ -72,11 +74,11 @@ public sealed record AdminButton(string Id, string Name, string OldName, string 
 
     public string? Question => Asks == null ? null : $"ask-{Id}";
 
-    public IEnumerable<string> RunNames => IsNamedAfterItsMix ? Mixes.Select(NameOfItsRun) : [OldName];
+    public IEnumerable<string> RunNames => IsNamedAfterItsMix ? Mixes.Select(NameOfItsRun) : OnEachMix != null ? Mixes.Select(NameOfItsRun).Append(OldName) : [OldName];
 
-    public string NameOfItsRun(MixEnum mix) => IsNamedAfterItsMix ? string.Format(OldName, mix.GetName()) : OldName;
+    public string NameOfItsRun(MixEnum mix) => IsNamedAfterItsMix ? string.Format(OldName, mix.GetName()) : OnEachMix is { } each ? string.Format(each.Run, mix.GetName()) : OldName;
 
-    public string NameOn(MixEnum mix) => IsNamedAfterItsMix ? NameOfItsRun(mix) : Name;
+    public string NameOn(MixEnum mix) => IsNamedAfterItsMix ? NameOfItsRun(mix) : OnEachMix is { } each ? string.Format(each.Name, mix.GetName()) : Name;
 
     public string WordOn(MixEnum mix) => IsNamedAfterItsMix ? $"{Word} {mix.GetName()}" : Word;
 }

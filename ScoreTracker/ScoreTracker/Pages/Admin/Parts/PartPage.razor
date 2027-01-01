@@ -45,11 +45,11 @@
                     }
                     @if (_part is { NewPatch: { } look, BringIn: { } bringIn })
                     {
-                        <NewPatch Look="look" BringIn="bringIn" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(look.Id) || IsMarked(bringIn.Id))" OnPress="press => PressAsync(press.Run, press.Message)" OnAdded="ReadAsync" />
+                        <NewPatch Look="look" BringIn="bringIn" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(look.Id) || IsMarked(bringIn.Id))" OnPress="press => PressAsync(press.Run, press.Message)" OnAdded="ReadAsync" OnRead="() => _isPatchRead = true" />
                     }
                     @if (_part is { StepFiles: { } stepFiles, WorkOut: { } workOut })
                     {
-                        <StepCharts Look="stepFiles" WorkOut="workOut" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(stepFiles.Id) || IsMarked(workOut.Id))" OnPress="press => PressAsync(press.Run, press.Message)" />
+                        <StepCharts Look="stepFiles" WorkOut="workOut" Runs="runs" Now="Now" Reasons="_reasons" IsMarked="@(IsMarked(stepFiles.Id) || IsMarked(workOut.Id))" OnPress="press => PressAsync(press.Run, press.Message)" OnRead="() => _areStepChartsRead = true" />
                     }
                     @if (_lastPresses.Count > 0)
                     {
@@ -164,6 +164,8 @@
     ];
 
     private AdminPart _part = null!;
+    private bool _isPatchRead;
+    private bool _areStepChartsRead;
     private WhatIsKnown _known = new();
     private Func<RunRecord, CrashReason> _reasons = null!;
     private IReadOnlyList<Waiting> _waiting = [];
@@ -246,7 +248,7 @@
         ];
     }
 
-    private bool IsMarked(string id) => id.Equals(Do, StringComparison.OrdinalIgnoreCase);
+    private bool IsMarked(string id) => id.Equals(Do, StringComparison.OrdinalIgnoreCase) && (_part.NewPatch == null || _isPatchRead && _areStepChartsRead);
 
     private Waiting? WaitsFor(AdminButton button) => _waiting.FirstOrDefault(each => each.Button == button.Id);
 

@@ -235,6 +235,19 @@ public sealed class AdminHomeTests : AdminTestBase
         Assert.EndsWith("/Admin/Ratings?do=roll-season", Services.GetRequiredService<FakeNavigationManager>().Uri);
     }
 
+    [Theory]
+    [Trait("Verifies", "ADMIN-011")]
+    [InlineData("Look for a new patch", "usually at once")]
+    [InlineData("Bring in a new patch", "usually some minutes")]
+    [InlineData("Look for step files", "usually at once")]
+    [InlineData("Work out step charts", "usually about an hour")]
+    public void APressAtTheTopOfChartsSaysHowLongItUsuallyTakesToo(string press, string usually)
+    {
+        GivenRun(Run(press, Now, kind: RunKind.Press) with { BeganAt = Now.AddMinutes(-2), EndedAt = null, Outcome = null, Longest = null });
+
+        Assert.Contains(usually, Words(Assert.Single(Lines(Open()))));
+    }
+
     [Fact]
     [Trait("Verifies", "ADMIN-011")]
     public async Task APressThatRunsOrHasFinishedStandsThereUntilItIsHidden()

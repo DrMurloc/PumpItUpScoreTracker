@@ -125,6 +125,20 @@ public sealed class StepChartsTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPREL-001")]
+    public async Task ItNamesTheUpdateThatJustCameInWithoutAnotherVisit()
+    {
+        Steps = new StepChartsRecord(new StepChartsInBrief("1.03.0", 0, 0, 0), true);
+        var page = Open();
+        Assert.StartsWith("1.03.0 has none yet", Head(page));
+
+        Steps = new StepChartsRecord(new StepChartsInBrief("1.04.0", 0, 0, 90), true);
+        await Hub.PublishAsync(UiTopics.NewPatch, new PatchGatheringChangedEvent());
+
+        Assert.StartsWith("1.04.0 has none yet", Head(page));
+    }
+
+    [Fact]
     [Trait("Verifies", "STEPREL-003")]
     public void RepairedChartsAreCountedAsWhatTheyAre()
     {

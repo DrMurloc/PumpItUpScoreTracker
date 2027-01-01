@@ -73,7 +73,7 @@
                 <ul class="piu-list ad-news">
                     @foreach (var (where, run) in Presses)
                     {
-                        <WorkRun @key="run.Id" InAList="true" Title="@where.Name" State="@(run.EndedAt == null ? WorkState.Running : WorkState.Finished)" Started="run.BeganAt" Usually="@UsualOf(where)" Took="(run.EndedAt ?? Now) - run.BeganAt" OnHide="() => HideAsync(run.Id)">
+                        <WorkRun @key="run.Id" InAList="true" Title="@where.Name" State="@(run.EndedAt == null ? WorkState.Running : WorkState.Finished)" Started="run.BeganAt" Usually="@where.Facts?.Takes?.InASentence()" Took="(run.EndedAt ?? Now) - run.BeganAt" OnHide="() => HideAsync(run.Id)">
                             <When>@Eastern.When(run.EndedAt ?? Now, Now)</When>
                             <Actions><Button Size="LibrarySize.Small" Href="@where.Href">See it</Button></Actions>
                         </WorkRun>
@@ -280,12 +280,6 @@
     }
 
     private static Condition Lit(Stop how) => how switch { Stop.Stops => Condition.Broken, Stop.HasToBeUp => Condition.AtItsHour, _ => Condition.GoesOn };
-
-    private string? UsualOf(RunsIn where)
-    {
-        var takes = where.Job?.Facts?.Takes ?? where.Part.OneLastPress.Concat(where.Part.Buttons).FirstOrDefault(button => button.RunNames.Contains(where.RunName))?.Facts.Takes;
-        return takes?.InASentence();
-    }
 
     private Task FindAsync(string typed) => _search = LookUpAsync(typed);
 
