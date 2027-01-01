@@ -29,7 +29,7 @@ are not this form and do not set the player's record (see WEEKPAGE-022, DAILY-00
 | Where | How the form is reached | Records to |
 |---|---|---|
 | The chart page | the pencil beside "Your best" (see RECORD-009) | the chart page's mix |
-| `/Charts` | Record on a chart's card, in the Comfortable look only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the mix in view |
+| `/Charts` | Record on a chart's card, in the Comfortable look only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the mix the chart is read on (see CHLIST-020), which the dialog names |
 | The home page | the Quick Record widget, after a chart is picked (see QUICKREC-004) | the widget's mix (see QUICKREC-002) |
 
 #### Scenario: a visitor on the chart list
@@ -138,7 +138,7 @@ After a save, each place MUST confirm it as the table says, whether or not the r
 |---|---|
 | The chart page | "Score recorded for {song}"; the panel goes back to "Your best", showing the saved record and the chart's Score History again |
 | A chart's details dialog | what the save brought (see RECORD-015) |
-| `/Charts` | the dialog closes, "Recorded {song} {difficulty}" shows, and the chart's card shows the saved score, grade, plate and broken at once, as the form sent them |
+| `/Charts` | the dialog closes, "Recorded {song} {difficulty}" shows, and the result shows the saved score, grade, plate and broken at once, as the form sent them, as the best on the mix it was saved to (see CHLIST-021) |
 | The Quick Record widget | its own confirmation (see QUICKREC-005) |
 
 #### Scenario: a quick record from the chart list
