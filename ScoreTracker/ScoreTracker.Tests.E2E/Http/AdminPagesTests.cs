@@ -44,9 +44,10 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
     [GeneratedRegex("""(?<=")/Search/Destinations/[^"\\]+""")]
     private static partial Regex TheSearchFile();
 
-    private async Task SeedACrashAsync(string name, string kind, string? message = null)
+    private async Task SeedACrashAsync(string name, string kind, bool isATimeout = false)
     {
-        var (ended, error) = (DateTimeOffset.UtcNow.AddMinutes(-5), $$"""[{"At":"2026-12-24T10:45:35+00:00","Step":"ScoreTracker.Example","After":"00:00:30","Kind":"System.Collections.Generic.KeyNotFoundException","Message":"{{message ?? $"The given key '{Guid.NewGuid()}' was not present in the dictionary."}}","Where":"","WentOn":false}]""");
+        var (what, message) = isATimeout ? ("Microsoft.Data.SqlClient.SqlException", "Execution Timeout Expired.") : ("System.Collections.Generic.KeyNotFoundException", $"The given key '{Guid.NewGuid()}' was not present in the dictionary.");
+        var (ended, error) = (DateTimeOffset.UtcNow.AddMinutes(-5), $$"""[{"At":"2026-12-24T10:45:35+00:00","Step":"ScoreTracker.Example","After":"00:00:30","Kind":"{{what}}","Message":"{{message}}","Where":"","WentOn":false}]""");
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT scores.Run (Id, Name, Kind, BeganAt, EndedAt, Outcome, Times, LongestMs, ErrorsJson, MoreCrashes, MoreWentOn) VALUES (NEWID(), {name}, {kind}, {ended.AddSeconds(-30)}, {ended}, 'Crashed', 1, 30000, {error}, 0, 0)");
     }
@@ -126,7 +127,7 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         Assert.Contains("piu-daywall", page);
         AssertTook(10, statements);
 
-        await SeedACrashAsync("rollup-season-stats", "Job", "Execution Timeout Expired.");
+        await SeedACrashAsync("rollup-season-stats", "Job", true);
         (page, statements) = await OpenAsync<DatabasePage>(AdminParts.TheDatabase);
         Assert.Contains("What it took with it", page);
         AssertTook(3, statements);

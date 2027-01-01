@@ -28,8 +28,11 @@ when there are none.
 - **THEN** the crash is among the transient issues, and the first line says that everything is fine
 
 ### Requirement: ISSUES-002 Alike errors are one line
-Errors MUST be put together by their cause, by the first row of the table that fits an error's kind, place or words. An
-error that fits none MUST stand by its own words, together with those that differ from it only in their numbers and ids.
+Errors MUST be put together by their cause, by the first row of the table that fits an error's kind, its place or how its
+words begin. An error that fits none MUST stand by its own words, together with those that differ from it only in their
+numbers and ids. Of those, at most the 200 most frequent of the two weeks MUST be listed, and at most 50 drawn in one
+list, with how many more there are. Where more than 200 came, the section MUST say that only the most frequent are listed,
+and how many lines are new, rare or everyday MUST be said as "At least {n}"; what comes of the causes below MUST be whole.
 Each line MUST say on how many of the fourteen days it came and when last, or the hours of its one day, have a bar for
 each day, and open on what it means, its raw errors and where in the code each came from, six at most with how many more
 there are.

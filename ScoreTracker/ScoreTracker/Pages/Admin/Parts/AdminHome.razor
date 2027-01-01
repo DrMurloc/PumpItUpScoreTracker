@@ -146,8 +146,8 @@
     private RenderFragment Below => Issues.Shown.Count(issue => issue.IsNews) switch
     {
         0 => _ => { },
-        1 => @<text> <a href="/Admin#small">1 small thing is new or more than usual, below</a>.</text>,
-        var some => @<text> <a href="/Admin#small">@some small things are new or more than usual, below</a>.</text>
+        1 when !Issues.HasMore => @<text> <a href="/Admin#small">1 small thing is new or more than usual, below</a>.</text>,
+        var some => @<text> <a href="/Admin#small">@(Issues.HasMore ? "At least " : "")@some small @(some == 1 ? "thing is" : "things are") new or more than usual, below</a>.</text>
     };
 
     private IReadOnlyDictionary<string, int>? Counts => _finds?.All.Where(find => find.Part != null).GroupBy(find => find.Part!.Id).ToDictionary(group => group.Key, group => group.Count());

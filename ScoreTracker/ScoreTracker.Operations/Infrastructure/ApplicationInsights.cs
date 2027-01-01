@@ -57,7 +57,7 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         var calls = await api;
         return new TelemetryRecord(HoursOf(await pages, await timeouts, await machine),
             (await servers).Where(row => Hosts.ContainsKey(row.Host)).Select(row => new ServerHourRecord(Hosts[row.Host], row.Time, row.Calls, row.Failed, row.Slowest)).ToArray(),
-            (await memory).Where(row => row.Problem.Contains(nameof(OutOfMemoryException), StringComparison.Ordinal)).Select(row => row.Time).ToArray(),
+            (await memory).Where(row => row.Problem.StartsWith(typeof(OutOfMemoryException).FullName!, StringComparison.Ordinal)).Select(row => row.Time).ToArray(),
             (await slowest).OrderByDescending(page => page.Slowest).Take(PagesShown).ToArray(),
             calls.Where(call => call.Failed < call.Calls).OrderByDescending(call => call.Calls).Take(CallsShown)
                 .Select(call => new ApiCallRecord(call.Call, (double)call.Calls / calls.Sum(each => each.Calls), (double)call.Failed / call.Calls, call.Usual, call.Slowest)).ToArray(),
@@ -73,7 +73,8 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
             {
                 await foreach (var answered in Task.WhenEach(errors, errorHours, refused, countries, callers)) await answered;
                 var alwaysRefused = calls.GroupBy(call => call.Call).Where(call => call.Sum(each => each.Calls) >= EnoughCalls && call.All(each => each.Failed == each.Calls)).Select(call => call.Key).ToHashSet();
-                return new LoggedRecord((await pages).ToDictionary(row => row.Time, row => row.Asked), ErrorsOf(await errors, await errorHours), RefusalsOf(alwaysRefused, await refused, await countries, await callers));
+                var (most, leftOut) = ErrorsOf(await errors, await errorHours);
+                return new LoggedRecord((await pages).ToDictionary(row => row.Time, row => row.Asked), most, RefusalsOf(alwaysRefused, await refused, await countries, await callers)) { LeftOut = leftOut };
             }
             catch (Exception e) when (!cancellationToken.IsCancellationRequested)
             {
@@ -107,11 +108,18 @@ internal sealed class ApplicationInsights(IHttpClientFactory clients, TelemetryS
         }
     }
 
-    private static IReadOnlyList<LoggedErrorRecord> ErrorsOf(IReadOnlyList<(string Problem, string Kind, string Text, string Category)> errors, IReadOnlyList<(string Of, DateTimeOffset Time, int Count)> hours)
+    private static (IReadOnlyList<LoggedErrorRecord> Most, IReadOnlyList<LeftOutRecord> LeftOut) ErrorsOf(IReadOnlyList<(string Problem, string Kind, string Text, string Category)> errors,
+        IReadOnlyList<(string Of, DateTimeOffset Time, int Count)> hours)
     {
         var seen = hours.ToLookup(hour => hour.Of, hour => new HourCountRecord(hour.Time, hour.Count));
-        return errors.Where(error => !error.Category.StartsWith(TheBus, StringComparison.Ordinal) && seen.Contains(error.Problem))
-            .Select(error => new LoggedErrorRecord(error.Kind, error.Problem.Split('\n')[0].Split(" at ", 2) is [_, var place] ? place : "", error.Text.Trim() is { Length: > 0 } words ? words : error.Kind, seen[error.Problem].ToArray())).ToArray();
+        var twoWeeksAgo = hours.Select(hour => hour.Time).DefaultIfEmpty().Max().AddDays(-IssueRules.TwoWeeks);
+        var causes = errors.Where(error => !error.Category.StartsWith(TheBus, StringComparison.Ordinal) && seen.Contains(error.Problem))
+            .Select(error => new LoggedErrorRecord(error.Kind, error.Problem.Split('\n')[0].Split(" at ", 2) is [_, var place] ? place : "", error.Text.Trim() is { Length: > 0 } words ? words : error.Kind, seen[error.Problem].ToArray()))
+            .GroupBy(KnownCause.Of)
+            .Select(alike => (Cause: alike.Key, Most: alike.Key == null ? Question.MostNobodyKnows : Question.MostOfACause, Errors: alike.OrderByDescending(error => error.Hours.Where(hour => hour.Hour > twoWeeksAgo).Sum(hour => hour.Count)).ToArray()))
+            .ToArray();
+        return (causes.SelectMany(each => each.Errors.Take(each.Most)).ToArray(),
+            causes.Select(each => new LeftOutRecord(each.Cause, [.. each.Errors.Skip(each.Most).SelectMany(error => error.Hours), .. seen[each.Cause?.ToString() ?? ""]])).Where(each => each.Hours.Count > 0).ToArray());
     }
 
     private static IReadOnlyList<RefusedRequestsRecord> RefusalsOf(IReadOnlySet<string> calls, IReadOnlyList<(string Of, DateTimeOffset Time, int Count)> hours,
