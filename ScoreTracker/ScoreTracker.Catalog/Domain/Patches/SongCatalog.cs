@@ -12,8 +12,13 @@ internal sealed record SongCatalog(IReadOnlyList<CatalogSong> Songs, IReadOnlyLi
 [ExcludeFromCodeCoverage]
 internal sealed record CatalogSong(Guid Id, string Name, string? Artist, IReadOnlyList<CatalogChart> Charts)
 {
+    public Uri? Jacket { get; init; }
+
     public IReadOnlyList<CatalogChart> On(MixEnum mix) => Charts.Where(chart => chart.Mix == mix && !chart.IsGhost).ToArray();
 }
 
 [ExcludeFromCodeCoverage]
-internal sealed record CatalogChart(Guid Id, MixEnum Mix, UpdateChart Chart, bool IsGhost);
+internal sealed record CatalogChart(Guid Id, MixEnum Mix, UpdateChart Chart, bool IsGhost)
+{
+    public string? AddedIn { get; init; }
+}

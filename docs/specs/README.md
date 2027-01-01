@@ -14,6 +14,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - ACCOUNT-011 The Danger Zone leads to Your Data: Delete (removed 2026-12-26): deleting is reached from Your data. Replaced by ACCOUNT-025.
 - BATCH-014 Rebuild Latest Sessions announces every player's latest session again (removed 2027-01-01): the button is gone, and new scores announce themselves.
 - BIGWIN-014 Backfill Highlights copies big wins the community feeds still hold (removed 2027-01-01): nothing was left to copy.
+- BULKADD-012 Songs are created one at a time, and a failure stops only its own song (removed 2027-01-01): a song that fails leaves nothing behind. Replaced by BULKADD-017.
+- BULKADD-014 Uploading the file again retries what failed (removed 2027-01-01): no song is ever left half in. Replaced by BULKADD-018.
 - CHANNEL-010 The Channel filter on `/Charts` (removed 2027-01-01): a filter asks for a channel. Replaced by PQL-002.
 - CHANNEL-011 The chart search's address carries the channel picks (removed 2027-01-01): the address holds one filter, and the older one is still read. Replaced by CHLIST-008.
 - CHANNEL-014 The randomizer's Channels row (removed 2026-12-28): a filter asks for channels. Replaced by PQL-002.

@@ -102,35 +102,6 @@ internal sealed class EFChartRepository : IChartRepository
             : chartVideos.Values;
     }
 
-    public async Task<Guid> CreateSong(Name name, Name koreanName, Uri imageUrl, SongType type, TimeSpan duration,
-        Name songArtist,
-        Bpm bpm,
-        CancellationToken cancellationToken = default)
-    {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var newSong = new SongEntity
-        {
-            Id = Guid.NewGuid(),
-            ImagePath = imageUrl.ToString(),
-            Name = name,
-            Type = type.ToString(),
-            Duration = duration,
-            Artist = songArtist,
-            MinBpm = bpm.Min,
-            MaxBpm = bpm.Max
-        };
-        await database.Song.AddAsync(newSong, cancellationToken);
-        await database.SaveChangesAsync(cancellationToken);
-        await database.Set<SongNameLanguageEntity>().AddAsync(new SongNameLanguageEntity
-        {
-            CultureCode = "ko-KR",
-            EnglishSongName = name.ToString(),
-            SongName = koreanName.ToString()
-        }, cancellationToken);
-        await database.SaveChangesAsync(cancellationToken);
-        return newSong.Id;
-    }
-
     public async Task SetChartVideo(Guid id, Uri videoUrl, Name channelName,
         CancellationToken cancellationToken = default)
     {
@@ -140,12 +111,13 @@ internal sealed class EFChartRepository : IChartRepository
         var isAnotherVideo = !string.Equals(oldUrl, videoUrl.ToString(), StringComparison.Ordinal);
         if (entity == null)
         {
-            await database.Set<ChartVideoEntity>().AddAsync(new ChartVideoEntity
+            entity = new ChartVideoEntity
             {
                 ChartId = id,
                 ChannelName = channelName,
                 VideoUrl = videoUrl.ToString()
-            }, cancellationToken);
+            };
+            await database.Set<ChartVideoEntity>().AddAsync(entity, cancellationToken);
         }
         else
         {
@@ -156,14 +128,12 @@ internal sealed class EFChartRepository : IChartRepository
 
         await database.SaveChangesAsync(cancellationToken);
 
-        if (isAnotherVideo)
-            await ApplyVideoRegistration(database, id, oldUrl, videoUrl.ToString(), cancellationToken);
+        if (isAnotherVideo) await Register(database, entity, oldUrl, cancellationToken);
     }
 
-    private static async Task ApplyVideoRegistration(ChartAttemptDbContext database, Guid chartId,
-        string? oldUrl, string newUrl, CancellationToken cancellationToken)
+    private static async Task Register(ChartAttemptDbContext database, ChartVideoEntity video, string? oldUrl, CancellationToken cancellationToken)
     {
-        var songId = await database.Chart.Where(c => c.Id == chartId).Select(c => (Guid?)c.SongId)
+        var songId = await database.Chart.Where(c => c.Id == video.ChartId).Select(c => (Guid?)c.SongId)
             .FirstOrDefaultAsync(cancellationToken);
         if (songId == null) return;
 
@@ -171,51 +141,12 @@ internal sealed class EFChartRepository : IChartRepository
         {
             var stranded = await (from v in database.Set<ChartVideoEntity>()
                 join c in database.Chart on v.ChartId equals c.Id
-                where v.VideoUrl == oldUrl && c.SongId == songId && v.ChartId != chartId && v.Side != null
+                where v.VideoUrl == oldUrl && c.SongId == songId && v.ChartId != video.ChartId && v.Side != null
                 select v).ToArrayAsync(cancellationToken);
             foreach (var row in stranded) row.Side = null;
         }
 
-        var groupRows = await (from v in database.Set<ChartVideoEntity>()
-            join c in database.Chart on v.ChartId equals c.Id
-            where v.VideoUrl == newUrl
-            select new { Video = v, c.SongId, c.Type, c.Level }).ToArrayAsync(cancellationToken);
-        var edited = groupRows.Single(r => r.Video.ChartId == chartId);
-        edited.Video.Side = null;
-
-        var songGroup = groupRows.Where(r => r.SongId == songId).ToArray();
-        var levels = await PairLevels(database,
-            songGroup.Select(r => (r.Video.ChartId, r.Level)).ToArray(), cancellationToken);
-        var sides = VideoSideAssigner.DecideSides(
-            songGroup.Select(r => new VideoChart(r.Video.ChartId, Enum.Parse<ChartType>(r.Type),
-                levels[r.Video.ChartId])).ToArray(),
-            groupRows.Length);
-        foreach (var row in songGroup)
-            if (sides.TryGetValue(row.Video.ChartId, out var side))
-                row.Video.Side = side.ToString();
-
-        await database.SaveChangesAsync(cancellationToken);
-    }
-
-    private static async Task<IReadOnlyDictionary<Guid, int>> PairLevels(ChartAttemptDbContext database,
-        IReadOnlyCollection<(Guid ChartId, int BaseLevel)> charts, CancellationToken cancellationToken)
-    {
-        var result = charts.ToDictionary(c => c.ChartId, c => c.BaseLevel);
-        if (charts.Count != 2) return result;
-        var ids = charts.Select(c => c.ChartId).ToArray();
-        var mixLevels = await database.ChartMix
-            .Where(cm => ids.Contains(cm.ChartId))
-            .Select(cm => new { cm.ChartId, cm.MixId, cm.Level })
-            .ToArrayAsync(cancellationToken);
-        foreach (var mixId in new[] { MixIds.Phoenix2, MixIds.Phoenix, MixIds.XX })
-        {
-            var onMix = mixLevels.Where(m => m.MixId == mixId).ToArray();
-            if (onMix.Select(m => m.ChartId).Distinct().Count() != 2) continue;
-            foreach (var m in onMix) result[m.ChartId] = m.Level;
-            return result;
-        }
-
-        return result;
+        await VideoRegistration.Register(database, songId.Value, [video], cancellationToken);
     }
 
     public async Task UpdateSong(Name songName, Bpm bpm, CancellationToken cancellationToken = default)
@@ -372,43 +303,6 @@ internal sealed class EFChartRepository : IChartRepository
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.Chart.Where(c => ids.Contains(c.Id)).Select(c => c.Id).ToHashSetAsync(cancellationToken);
-    }
-
-    public async Task<Guid> CreateChart(MixEnum mix, Guid songId, ChartType type, DifficultyLevel level,
-        Name channelName, Uri videoUrl, Name stepArtist, Guid? addedInVersionId = null,
-        CancellationToken cancellationToken = default)
-    {
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var newChart = new ChartEntity
-        {
-            Id = Guid.NewGuid(),
-            Level = level,
-            SongId = songId,
-            Type = type.ToString(),
-            StepArtist = stepArtist,
-            OriginalMixId = MixIds.For(mix),
-            PlayerCount = type == ChartType.CoOp ? (int)level : 1
-        };
-        var newChartMix = new ChartMixEntity
-        {
-            ChartId = newChart.Id,
-            Id = Guid.NewGuid(),
-            Level = level,
-            MixId = MixIds.For(mix),
-            AddedInVersionId = addedInVersionId
-        };
-        var newChartVideo = new ChartVideoEntity
-        {
-            ChartId = newChart.Id,
-            ChannelName = channelName,
-            VideoUrl = videoUrl.ToString()
-        };
-        await database.Chart.AddAsync(newChart, cancellationToken);
-        await database.ChartMix.AddAsync(newChartMix, cancellationToken);
-        await database.Set<ChartVideoEntity>().AddAsync(newChartVideo, cancellationToken);
-        await database.SaveChangesAsync(cancellationToken);
-        await ApplyVideoRegistration(database, newChart.Id, null, newChartVideo.VideoUrl, cancellationToken);
-        return newChart.Id;
     }
 
     public async Task<IEnumerable<Chart>> GetCharts(MixEnum mix, DifficultyLevel? level = null,

@@ -1,0 +1,95 @@
+@using ScoreTracker.Catalog.Contracts.Commands
+@inject IMediator Mediator
+
+<div class="wide held">
+    <PatchJacket Song="Song" />
+    <div class="words">
+        <b>@(Song.IsOfRiseMix ? $"{Song.Name}’s half-doubles wait for you" : $"{Song.Name} waits for you")</b>
+        <small>@Waiting.Version · @Song.InOneLine()</small>
+        <PatchBalls Charts="Song.Charts.Select(each => each.Chart)" />
+        @if (Song.Disagreements.Count > 0)
+        {
+            <p>@Song.Disagreements.InWords()@(Song.Disagreements.Count == 1 && Waiting.Questions.Count > 0 ? " Everything else about the song agrees." : "")</p>
+        }
+        <div class="fills @(Waiting.Questions is [{ Choices: null }] ? "one" : "")">
+            @foreach (var question in Waiting.Questions)
+            {
+                <div @key="question.Key" class="asks">
+                    @if (question.Choices is { } choices)
+                    {
+                        <RadioList T="string?" Label="@PatchWords.LabelOf(question)" Items="@choices.Select(choice => new Choice<string?>(choice, PatchWords.WordsFor(question, choice))).ToArray()" Value="@_answers.GetValueOrDefault(question.Key)" ValueChanged="choice => Answer(question, choice)" Error="@ErrorOf(question)" />
+                    }
+                    else
+                    {
+                        <TextField Label="@PatchWords.LabelOf(question)" Placeholder="@PatchWords.ExampleOf(question)" @bind-Value:get="@_answers.GetValueOrDefault(question.Key, "")" @bind-Value:set="typed => Answer(question, typed)" Error="@ErrorOf(question)" />
+                    }
+                </div>
+            }
+            <div class="acts"><Button Kind="Kind.Primary" Busy="_isAdding" OnClick="AddAsync">@(Song.IsOfRiseMix ? "Add the half-doubles" : "Add the song")</Button></div>
+        </div>
+        @if (_why != null)
+        {
+            <p class="why" role="alert">@_why</p>
+        }
+        @if (Waiting.Questions.Any(IsAVideo))
+        {
+            <small>Without an address it goes in with no video for that chart.</small>
+        }
+        @if (Waiting.Questions.Any(question => question is { About: NotOnRise, Choices: null }))
+        {
+            <small>Without a name they’re left out.</small>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly Dictionary<string, string> _answers = [];
+    private IReadOnlyCollection<string> _wrong = [];
+    private string? _why;
+    private bool _isAdding;
+
+    [Parameter] [EditorRequired] public WaitingSongRecord Waiting { get; set; } = null!;
+
+    [Parameter] public EventCallback<WaitingSongRecord> OnAdded { get; set; }
+
+    private PatchSongRecord Song => Waiting.Song;
+
+    private static bool IsAVideo(PatchQuestion question) => question is { About: NotOneVideo, Choices: null };
+
+    private void Answer(PatchQuestion question, string? answer)
+    {
+        _answers[question.Key] = answer ?? "";
+        _wrong = _wrong.Where(key => key != question.Key).ToArray();
+    }
+
+    private string? ErrorOf(PatchQuestion question)
+    {
+        return !_wrong.Contains(question.Key) ? null : question.Choices != null ? "Pick one" : IsAVideo(question) ? "That’s no video of YouTube’s" : _answers.GetValueOrDefault(question.Key, "").Trim().Length == 0 ? "This is missing"
+            : question.About switch { NotOnRise => "RISE has no half-double on that one either", KoreanNameTaken => "Another song has that one too", _ => "That can’t be read" };
+    }
+
+    private async Task AddAsync()
+    {
+        if (_isAdding) return;
+        var (answers, added) = (Waiting.Questions.Where(question => _answers.ContainsKey(question.Key)).ToDictionary(question => question.Key, question => _answers[question.Key].Trim()), Waiting);
+        foreach (var video in Waiting.Questions.Where(question => IsAVideo(question) && answers.GetValueOrDefault(question.Key) is { Length: > 0 })) answers[video.Key] = YouTubeVideo.In(answers[video.Key])?.Segments[^1] ?? "";
+        _wrong = Waiting.Questions.Where(question => IsAVideo(question) && _answers.GetValueOrDefault(question.Key, "").Trim().Length > 0 && answers[question.Key].Length == 0).Select(question => question.Key).ToArray();
+        _why = null;
+        if (_wrong.Count > 0) return;
+        _isAdding = true;
+        try
+        {
+            var answer = await Mediator.Send(new AddPatchSongCommand(added.Version, added.Song, answers));
+            (_wrong, _why) = (answer.Wrong, answer.Why);
+            if (answer.IsIn) await OnAdded.InvokeAsync(added);
+        }
+        catch (Exception e)
+        {
+            _why = e.GetBaseException().Message;
+        }
+        finally
+        {
+            _isAdding = false;
+        }
+    }
+}

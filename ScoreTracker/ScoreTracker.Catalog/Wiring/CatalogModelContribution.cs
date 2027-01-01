@@ -20,6 +20,7 @@ public sealed class CatalogModelContribution : IDbModelContribution
             .HasKey(e => new { e.MixId, e.ChartType, e.Level, e.Badge });
 
         modelBuilder.Entity<SearchTallyEntity>().ToTable("SearchTally");
+        modelBuilder.Entity<PatchSongEntity>().ToTable("PatchSong").HasKey(e => new { e.Version, e.Place });
 
         modelBuilder.Entity<ChartVideoEntity>().ToTable("ChartVideo")
             .HasOne<ChartEntity>()

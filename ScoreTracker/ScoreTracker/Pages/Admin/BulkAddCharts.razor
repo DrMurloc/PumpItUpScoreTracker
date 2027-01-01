@@ -176,7 +176,6 @@
 @inject ICurrentUserAccessor CurrentUser;
 @inject IChartRepository _charts;
 @inject IMediator Mediator;
-@inject IFileUploadClient Files;
 @inject IBulkChartJsonParser Parser;
 @inject ISnackbar Snackbar;
 @inject NavigationManager NavManager;
@@ -288,22 +287,21 @@
         }
     }
 
-    private async Task<Guid?> ResolveBatchVersion(string versionName)
-    {
-        DateOnly? versionDate;
-        if (_useNewVersion)
-            versionDate = _newVersionDate is { } picked ? DateOnly.FromDateTime(picked) : null;
-        else
-            versionDate = _versions.FirstOrDefault(v => v.Name == versionName)?.ReleaseDate;
+    private DateOnly? VersionDate(string versionName) => _useNewVersion
+        ? _newVersionDate is { } picked ? DateOnly.FromDateTime(picked) : null
+        : _versions.FirstOrDefault(v => v.Name == versionName)?.ReleaseDate;
 
+    private async Task<bool> SettleTheVersion(string versionName, DateOnly? versionDate)
+    {
         try
         {
-            return await Mediator.Send(new CreateMixVersionCommand(MixEnum.Phoenix2, versionName, versionDate));
+            await Mediator.Send(new CreateMixVersionCommand(MixEnum.Phoenix2, versionName, versionDate));
+            return true;
         }
         catch (Exception ex)
         {
             Snackbar.Add($"{L["Failed"]}: {versionName} · {ex.Message}", Severity.Error);
-            return null;
+            return false;
         }
     }
 
@@ -312,8 +310,8 @@
         _isSaving = true;
         _progress = 0;
         var versionName = _useNewVersion ? _newVersionName.Trim() : _selectedVersion!;
-        var versionId = await ResolveBatchVersion(versionName);
-        if (versionId is null)
+        var versionDate = VersionDate(versionName);
+        if (!await SettleTheVersion(versionName, versionDate))
         {
             _isSaving = false;
             return;
@@ -329,48 +327,25 @@
             if (song == null) continue;
             if (entry.AlreadyInPhoenix2)
             {
-                skipped++;
-                _results.Add(new CreationResult(song.Name, "Skipped", Color.Warning,
-                    L["Already exists in the Phoenix 2 catalog — will be skipped."].Value));
+                Skip(song);
                 continue;
-            }
-
-            var imageUrl = song.ImageUrl;
-            var imageNote = string.Empty;
-            if (!song.ImageUrl.Host.Equals(CdnHost, StringComparison.OrdinalIgnoreCase))
-            {
-                try
-                {
-                    imageUrl = await Files.CopyFromSource(song.ImageUrl, await SongImagePath(song));
-                }
-                catch (Exception)
-                {
-                    imageUrl = song.ImageUrl;
-                    imageNote = " · " +
-                                L["Image could not be copied to the CDN — source URL stored, rehost manually."];
-                }
             }
 
             try
             {
-                var songId = await _charts.CreateSong(song.Name, song.KoreanName, imageUrl, song.Type,
-                    song.Duration, song.Artist, song.Bpm);
-                if (song.Channel is { } songChannel)
-                    await Mediator.Send(new SetSongChannelCommand(MixEnum.Phoenix2, songId, songChannel));
-                foreach (var chart in song.Charts)
+                if (await Mediator.Send(new AddSongCommand(MixEnum.Phoenix2, versionName, versionDate, ToAdd(song))) is { } added)
                 {
-                    await _charts.CreateChart(MixEnum.Phoenix2, songId, chart.Type, chart.Level,
-                        chart.ChannelName, chart.VideoUrl, chart.StepArtist, versionId);
+                    created++;
+                    _results.Add(new CreationResult(song.Name, "Created", Color.Success,
+                        string.Join(", ", song.Charts.Select(c => $"{c.Type.GetShortHand()}{c.Level}")) + (added.HasItsJacketHere ? "" : " · " +
+                            L["Image could not be copied to the CDN — source URL stored, rehost manually."])));
                 }
-
-                created++;
-                _results.Add(new CreationResult(song.Name, "Created", Color.Success,
-                    string.Join(", ", song.Charts.Select(c => $"{c.Type.GetShortHand()}{c.Level}")) + imageNote));
+                else Skip(song);
             }
             catch (Exception ex)
             {
                 failed++;
-                _results.Add(new CreationResult(song.Name, "Failed", Color.Error, ex.Message));
+                _results.Add(new CreationResult(song.Name, "Failed", Color.Error, ex.GetBaseException().Message));
             }
 
             StateHasChanged();
@@ -384,20 +359,19 @@
         await LoadVersions();
         Snackbar.Add($"{L["Created"]}: {created} · {L["Skipped"]}: {skipped} · {L["Failed"]}: {failed}",
             failed > 0 ? Severity.Warning : Severity.Success);
+
+        void Skip(BulkSongSpec song)
+        {
+            skipped++;
+            _results.Add(new CreationResult(song.Name, "Skipped", Color.Warning,
+                L["Already exists in the Phoenix 2 catalog — will be skipped."].Value));
+        }
     }
 
-    private const string CdnHost = "piuimages.arroweclip.se";
-
-    private async Task<string> SongImagePath(BulkSongSpec song)
+    private static SongToAdd ToAdd(BulkSongSpec song)
     {
-        var extension = System.IO.Path.GetExtension(song.ImageUrl.AbsolutePath);
-        if (string.IsNullOrEmpty(extension) || extension.Length > 5) extension = ".png";
-        var baseName = new string(song.Name.ToString().Where(char.IsAsciiLetterOrDigit).ToArray());
-        if (string.IsNullOrEmpty(baseName))
-            baseName = System.IO.Path.GetFileNameWithoutExtension(song.ImageUrl.AbsolutePath);
-        if (string.IsNullOrEmpty(baseName)) baseName = "song";
-        var path = $"songs/{baseName}{extension}";
-        return await Files.DoesFileExist(path, out _) ? $"songs/{baseName}-p2{extension}" : path;
+        return new SongToAdd(song.Name, song.KoreanName, song.Artist, song.Type, song.Bpm, song.Duration, song.ImageUrl,
+            song.Charts.Select(chart => new ChartToAdd(chart.Type, chart.Level) { StepArtist = chart.StepArtist, Video = new VideoToAdd(chart.VideoUrl, chart.ChannelName) }).ToArray()) { Channel = song.Channel };
     }
 
     protected override void OnInitialized()

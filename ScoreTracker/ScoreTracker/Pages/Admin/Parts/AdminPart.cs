@@ -14,13 +14,15 @@ public sealed record AdminPart(string Id, string Name, IconName Icon, string Hol
 
     public AdminButton? NewPatch { get; init; }
 
+    public AdminButton? BringIn { get; init; }
+
     public IReadOnlyList<PageBehind> Pages { get; init; } = [];
 
     public string Href => $"/Admin/{Id}";
 
     public string HrefOf(AdminButton button, MixEnum? mix = null) => $"{Href}?do={button.Id}{(mix == null ? "" : $"&mix={mix}")}";
 
-    public IEnumerable<AdminButton> Presses => OneLastPress.Concat(Buttons).Concat(NewPatch == null ? [] : [NewPatch]);
+    public IEnumerable<AdminButton> Presses => OneLastPress.Concat(Buttons).Concat(new[] { NewPatch, BringIn }.OfType<AdminButton>());
 
     public IEnumerable<string> RunNames => Jobs.Select(job => job.Id).Concat(Presses.SelectMany(button => button.RunNames));
 }

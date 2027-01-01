@@ -66,16 +66,4 @@ public sealed class EFExternalChartAliasRepositoryTests : IAsyncLifetime
         await repository.ResolveAlias(Source, "Other_S21", other, Checked);
         Assert.Equal("Other_S21", (await repository.GetAliasForChart(Source, other))!.ExternalKey);
     }
-
-    [Fact]
-    [Trait("Verifies", "ADMIN-005")]
-    public async Task ANameWaitsWhileItHasNoChart()
-    {
-        var chart = await new TestDataSeeder(_fixture.DbContextFactory).SeedChartAsync();
-        var repository = new EFExternalChartAliasRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
-        await repository.SaveAliases(Source, new[] { Alias("Bound_S20", chart), Alias("Nobody_S1", null), Alias("Nobody_S2", null, ExternalAliasStatus.NotFound) });
-        await repository.SaveAliases("Elsewhere", new[] { Alias("elsewhere", null) });
-
-        Assert.Equal(2, await repository.CountUnresolved(Source));
-    }
 }

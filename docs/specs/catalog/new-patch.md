@@ -1,14 +1,14 @@
 ---
 prefix: PATCH
 ---
-# New patch - a Phoenix 2 update's songs, gathered and checked
+# New patch - a Phoenix 2 update's songs, gathered, checked and brought in
 
 ## Purpose
 
 When Phoenix 2 gets an update, PIUGAME posts a notice that names its new songs, and the charts' videos go up on the
 official YouTube channel. On the Charts page of the admin home the maintainer has the site gather all of it, compare the
-sources with each other and with the catalog, and say what the update holds and what doesn't agree. This spec holds where
-each thing comes from and what has to agree. Adding songs from a file the maintainer made is stated by Bulk Add Charts
+sources with each other and with the catalog, and bring the songs in, with what doesn't agree settled or left for the
+maintainer. This spec holds where each thing comes from, what has to agree and what goes in. Adding songs from a file the maintainer made is stated by Bulk Add Charts
 (see BULKADD-001). PIUGAME and YouTube themselves are not described here.
 
 ## Requirements
@@ -16,7 +16,7 @@ each thing comes from and what has to agree. Adding songs from a file the mainta
 ### Requirement: PATCH-001 Looking for the next update
 "New patch", first on `/Admin/Charts`, MUST say which update came in last, with its day and how many songs and charts it
 had, and offer "Look for the next one", which reads PIUGAME's notices of Phoenix 2 updates. With a newer update there, it
-MUST gather it (see PATCH-002); with none, it MUST say "Nothing newer than" and the last one's version. The site MUST
+MUST say that it is out, with its day, and offer "Bring in" and its version (see PATCH-009); with none, it MUST say "Nothing newer than" and the last one's version. The site MUST
 NOT look by itself. Where the site has no key for YouTube (`YouTube:ApiKey`), the button MUST be off and say so.
 
 #### Scenario: nothing new
@@ -24,9 +24,9 @@ NOT look by itself. Where the site has no key for YouTube (`YouTube:ApiKey`), th
 - **WHEN** the maintainer presses Look for the next one
 - **THEN** it says "Nothing newer than 1.04.0"
 
-### Requirement: PATCH-002 An update is gathered in five steps that write nothing
-Gathering an update MUST run the table's steps in order, each ticking off with what it found (see STATLIB-007), as one
-press of the run log (see RUNLOG-001), and MUST change nothing in the catalog, on YouTube or on PIUGAME but the account's
+### Requirement: PATCH-002 An update is gathered in five steps that write nothing, and then added
+Bringing an update in MUST run the table's steps in order, each ticking off with what it found (see STATLIB-007), as one
+press of the run log (see RUNLOG-001). The steps before the last MUST change nothing in the catalog, on YouTube or on PIUGAME but the account's
 language (see PATCH-005). A step that fails MUST stop there with its reason, and the press MUST be offered again.
 
 | Step | What it says when done |
@@ -35,11 +35,12 @@ language (see PATCH-005). A step that fails MUST stop there with its reason, and
 | Find the videos on YouTube | how many videos, and how many charts have exactly one |
 | Take names and jackets from PIUGAME | how many jackets and how many Korean names |
 | Look for them in the catalog | how many are new, and how many came from RISE and join their charts |
-| Settle what doesn't agree | how many things don't agree |
+| Settle what doesn't agree | how many things were settled, and how many are left for the maintainer |
+| Add them | how many songs and charts are in, and how many songs wait |
 
 #### Scenario: version 1.04.0
 - **GIVEN** the notice for 1.04.0 names ten songs with 90 charts, and nothing of it is in the catalog but two songs from RISE
-- **WHEN** the five steps are done
+- **WHEN** the first five steps are done
 - **THEN** they say ten songs and 90 charts, one video for every chart, ten jackets and ten Korean names, and eight new songs with two that join their charts
 - **AND** the catalog is as it was
 
@@ -122,12 +123,75 @@ row that doesn't, in words, and what each source says.
 - **WHEN** the update is gathered
 - **THEN** BUBBLE GUM stands under "What doesn't agree", with both numbers and who says which
 
-### Requirement: PATCH-008 The gathered update is shown before anything else happens
-Once gathered, the update MUST be shown on `/Admin/Charts`: its version and day, every song with its jacket, artist,
-channel, BPM, charts and whether it came from RISE, and what doesn't agree. It MUST be there on the next visit too, until
-a newer one is gathered, it is in, or the site restarts.
+### Requirement: PATCH-008 What an update brought is shown
+While an update comes in and afterwards, `/Admin/Charts` MUST show it: its version and day, every song with its jacket,
+artist, channel, BPM, charts and whether it came from RISE, what didn't agree and how it was settled, and the songs that
+wait. It MUST be there on the next visit too, until a newer one is found.
 
 #### Scenario: coming back later
-- **GIVEN** 1.04.0 was gathered this morning and nothing else was done
+- **GIVEN** 1.04.0 came in this morning, with one BPM settled
 - **WHEN** the maintainer opens `/Admin/Charts` in the evening
-- **THEN** its ten songs are listed as they were
+- **THEN** its ten songs are listed, and "What didn't agree" says which number went in and why
+
+### Requirement: PATCH-009 One press brings the ready songs in, each whole or not at all
+"Bring in" MUST add every song that is ready (see PATCH-007), one after another, without asking again. A new song MUST be
+created with everything PATCH-003 gives it, and a song from RISE MUST keep its song and the charts it's paired with, which
+come to Phoenix 2 at their level there (see CATALOG-005), and get its other charts, its channel, its Korean name and what
+the song and those charts have empty: BPM, length, step artist and video. What isn't empty MUST stay as it is, but for the song's name, which MUST take the spelling
+of PIUGAME's boards, because imports find it by that. Every
+chart MUST carry the update's version, which is made with its day when Phoenix 2 doesn't have it (see VERSION-001). A
+song MUST go in with all of it or with nothing, and one that fails MUST wait with its reason (see PATCH-010) without
+stopping the ones after it. Pressing again MUST add only what isn't in yet. When it's done, the lists MUST be read
+afresh as BULKADD-015 says, and nothing MUST be announced.
+
+#### Scenario: a restart in the middle
+- **GIVEN** the site restarted when six of ten songs were in
+- **WHEN** the maintainer presses Bring in 1.04.0 again
+- **THEN** the other four go in, and the first six are as they were
+
+### Requirement: PATCH-010 A song that isn't ready waits for the maintainer
+A song with something nobody settled MUST NOT go in, and MUST wait on `/Admin/Charts` with its jacket, its charts and
+what is missing or doesn't agree, in words, and with a field or a choice for exactly that. "Add the song" MUST then add
+it as PATCH-009 says. A chart without a video MUST be allowed to go in without one, and the page MUST say so before. A
+waiting song MUST count under what waits for the maintainer (see ADMIN-005) and MUST outlast a restart, until the catalog
+has it on Phoenix 2, however it got there.
+
+#### Scenario: a chart nobody filmed
+- **GIVEN** Until Defined CO-OP x2 of 1.02.0 has no official video, and everything else about the song agrees
+- **WHEN** 1.02.0 is brought in
+- **THEN** 20 songs go in, and Until Defined waits with a field for a video's address
+- **AND** pressing Add the song without an address adds it with no video for that chart
+
+### Requirement: PATCH-011 A language model may choose, and nothing else
+Where the site has a key for it (`ClaudeApi:ApiKey`), what doesn't agree MUST be put to a language model, once for the
+whole update, with what each source says and the answers it may give. It MUST answer with one of those or that the
+maintainer has to decide. An answer that isn't among them, no answer within two minutes and no key MUST all leave the
+song waiting. It MUST NOT be asked for a name, a level, a video or a number that no source gives, and MUST NOT be asked
+at all when everything agrees. What it chose MUST be shown with its reason.
+
+| Doesn't agree | It may choose |
+|---|---|
+| a BPM, a length, a step artist or an artist's name | one of the values the sources give |
+| a chart with two videos | one of the two |
+| a chart with no video | one of the update's videos that belong to no chart |
+| a song the catalog has under a name that is nearly the same | that it's that song, or that it isn't |
+
+#### Scenario: a line copied from the song above
+- **GIVEN** the notice says 129 BPM for BUBBLE GUM, like the song above it, and all eight of its videos say 119
+- **WHEN** the language model answers 119
+- **THEN** BUBBLE GUM goes in with 119, and the page says so with both numbers
+
+#### Scenario: an answer nobody offered
+- **GIVEN** the same two numbers
+- **WHEN** the language model answers 124
+- **THEN** BUBBLE GUM waits for the maintainer
+
+### Requirement: PATCH-012 The half-doubles of RISE MIX come in as ghost charts
+The half-doubles a notice adds to RISE MIX MUST go in with the update as ghost charts of Phoenix 2 (see GHOST-001), on the
+songs and at the levels Rise has them; a song named without a level means every half-double Rise has on it. One that Rise
+doesn't have under that name and level MUST wait, as PATCH-010 says.
+
+#### Scenario: two half-doubles
+- **GIVEN** a notice adds Conflict HD18 and HD21 to RISE MIX, and Rise has both
+- **WHEN** the update is brought in
+- **THEN** both are ghost charts on Phoenix 2

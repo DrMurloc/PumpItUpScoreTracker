@@ -1,9 +1,30 @@
+using System.Text.Json.Serialization;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Catalog.Contracts;
 
+[JsonDerivedType(typeof(NotOneVideo), nameof(NotOneVideo))]
+[JsonDerivedType(typeof(VideoOfNoChart), nameof(VideoOfNoChart))]
+[JsonDerivedType(typeof(VideosOfNoSong), nameof(VideosOfNoSong))]
+[JsonDerivedType(typeof(OtherChartsOnTheBoards), nameof(OtherChartsOnTheBoards))]
+[JsonDerivedType(typeof(NotOneBoardSong), nameof(NotOneBoardSong))]
+[JsonDerivedType(typeof(TwoSpeeds), nameof(TwoSpeeds))]
+[JsonDerivedType(typeof(NothingSays), nameof(NothingSays))]
+[JsonDerivedType(typeof(KoreanNameTaken), nameof(KoreanNameTaken))]
+[JsonDerivedType(typeof(SomethingLikeIt), nameof(SomethingLikeIt))]
+[JsonDerivedType(typeof(SeveralInTheCatalog), nameof(SeveralInTheCatalog))]
+[JsonDerivedType(typeof(OtherChartsOnPhoenix2), nameof(OtherChartsOnPhoenix2))]
+[JsonDerivedType(typeof(OnOtherMixes), nameof(OnOtherMixes))]
+[JsonDerivedType(typeof(SameNameByAnother), nameof(SameNameByAnother))]
+[JsonDerivedType(typeof(RiseSinglesLeft), nameof(RiseSinglesLeft))]
+[JsonDerivedType(typeof(PairLeftOpen), nameof(PairLeftOpen))]
+[JsonDerivedType(typeof(NoticeUnread), nameof(NoticeUnread))]
+[JsonDerivedType(typeof(SongsMissing), nameof(SongsMissing))]
+[JsonDerivedType(typeof(NotOnRise), nameof(NotOnRise))]
+[JsonDerivedType(typeof(ChangedSince), nameof(ChangedSince))]
+[JsonDerivedType(typeof(NotWritten), nameof(NotWritten))]
 public abstract record PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
@@ -58,7 +79,39 @@ public sealed record NoticeUnread(string Words) : PatchDisagreement;
 public sealed record SongsMissing(int Promised, int Listed) : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
-public sealed record PatchVideoRecord(string Id, string Title);
+public sealed record NotOnRise(UpdateChart? Chart, IReadOnlyList<UpdateChart> Others) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record ChangedSince(IReadOnlyList<PatchChange> Changes) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record NotWritten(string Why) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record PatchVideoRecord(string Id, string Title)
+{
+    public string? StepArtist { get; init; }
+
+    public string? Channel { get; init; }
+}
+
+[ExcludeFromCodeCoverage]
+public sealed record PatchChange(PatchFact What, UpdateChart? Chart, string Was, string? Is);
+
+public enum PatchFact
+{
+    KoreanName,
+    Artist,
+    Channel,
+    Bpm,
+    Type,
+    Length,
+    Jacket,
+    Chart,
+    Video,
+    StepArtist,
+    Place
+}
 
 public enum PatchDetail
 {
