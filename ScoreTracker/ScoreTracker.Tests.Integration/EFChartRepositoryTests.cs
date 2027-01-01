@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -27,6 +28,24 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     private EFChartRepository BuildRepository() => CatalogOn.Charts(_fixture.DbContextFactory);
+
+    private async Task<Guid> CreateSongAsync(string name)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var song = database.Song.Add(new SongEntity { Id = Guid.NewGuid(), Name = name, ImagePath = "https://piuimages.arroweclip.se/songs/VideoSides.png" }).Entity;
+        await database.SaveChangesAsync();
+        return song.Id;
+    }
+
+    private async Task<Guid> CreateChart(MixEnum mix, Guid song, ChartType type, int level, string channel, Uri video, string stepArtist)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var chart = database.Chart.Add(new ChartEntity { Id = Guid.NewGuid(), SongId = song, Type = type.ToString(), Level = level, OriginalMixId = MixIds.For(mix), StepArtist = stepArtist }).Entity;
+        database.ChartMix.Add(new ChartMixEntity { Id = Guid.NewGuid(), ChartId = chart.Id, MixId = MixIds.For(mix), Level = level });
+        await database.SaveChangesAsync();
+        await BuildRepository().SetChartVideo(chart.Id, video, channel);
+        return chart.Id;
+    }
 
     [Fact]
     [Trait("Verifies", "CATALOG-004")]
@@ -60,9 +79,8 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "CPAGE-001")]
     public async Task AChartsHomeIsPhoenixOrTheMixItCameOutOnOrTheNewestWhicheverMixItIsReadOn()
     {
-        var writer = BuildRepository();
         foreach (var mix in new[] { MixEnum.Prex3, MixEnum.Phoenix }) await _seed.EnsureMixAsync(MixIds.For(mix));
-        var song = await CreateSongAsync(writer, "Csikos Post");
+        var song = await CreateSongAsync("Csikos Post");
         var (stayed, left, gone) = (await CameOutOnPrex3(6), await CameOutOnPrex3(9), await CameOutOnPrex3(7));
         await _seed.AddToMixAsync(stayed, MixIds.For(MixEnum.Phoenix), 8);
         foreach (var chart in new[] { stayed, left, gone }) await _seed.AddToMixAsync(chart, MixIds.For(MixEnum.Infinity), 10);
@@ -80,7 +98,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal(new ChartHome(MixEnum.Prex3, 9, LegacySlot.Crazy), charts[left].Home);
         Assert.Equal(new ChartHome(MixEnum.Infinity, 10), charts[gone].Home);
 
-        Task<Guid> CameOutOnPrex3(int level) => writer.CreateChart(MixEnum.Prex3, song, ChartType.Single, level,
+        Task<Guid> CameOutOnPrex3(int level) => CreateChart(MixEnum.Prex3, song, ChartType.Single, level,
             "PUMP IT UP Official", new Uri($"https://www.youtube.com/embed/{level}"), "BanYa");
     }
 
@@ -135,79 +153,16 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "BULKADD-011")]
-    public async Task CreateSongPersistsTheKoreanCultureNameRow()
-    {
-        await BuildRepository().CreateSong("Nacho Beach", "나쵸 비치",
-            new Uri("https://piuimages.arroweclip.se/songs/NachoBeach.png"), SongType.Arcade,
-            TimeSpan.FromSeconds(105), "Doin", Bpm.From(195, 195));
-
-        var koreanToEnglish = await BuildRepository().GetEnglishLookup("ko-KR", CancellationToken.None);
-
-        Assert.Equal("Nacho Beach", (string)koreanToEnglish["나쵸 비치"]);
-    }
-
-    [Fact]
-    [Trait("Verifies", "BULKADD-011")]
-    public async Task CreateChartStoresThePlayerCountForCoOpCharts()
-    {
-        await _seed.EnsurePhoenixMixAsync();
-        var writer = BuildRepository();
-        var songId = await writer.CreateSong("Team Up", "팀 업",
-            new Uri("https://piuimages.arroweclip.se/songs/TeamUp.png"), SongType.Arcade,
-            TimeSpan.FromSeconds(100), "Doin", Bpm.From(150, 150));
-        var coOpId = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.CoOp, 2,
-            "PUMP IT UP Official", new Uri("https://www.youtube.com/embed/aaaaaaaaaaa"), "SUNNY");
-        var singleId = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
-            "PUMP IT UP Official", new Uri("https://www.youtube.com/embed/bbbbbbbbbbb"), "SUNNY");
-
-        var charts = (await BuildRepository().GetCharts(MixEnum.Phoenix)).ToDictionary(c => c.Id);
-
-        Assert.Equal(2, charts[coOpId].PlayerCount);
-        Assert.Equal(1, charts[singleId].PlayerCount);
-    }
-
-    private async Task<Guid> CreateSongAsync(EFChartRepository writer, string name)
-    {
-        return await writer.CreateSong(name, name,
-            new Uri("https://piuimages.arroweclip.se/songs/VideoSides.png"), SongType.Arcade,
-            TimeSpan.FromSeconds(100), "Doin", Bpm.From(150, 150));
-    }
-
-    [Fact]
-    [Trait("Verifies", "BULKADD-011")]
-    [Trait("Verifies", "VIDEO-007")]
-    public async Task CreateChartRegistersSidesWhenTwoSinglesOfOneSongShareAVideo()
-    {
-        await _seed.EnsurePhoenixMixAsync();
-        var writer = BuildRepository();
-        var songId = await CreateSongAsync(writer, "Uh-Heung");
-        var shared = new Uri("https://www.youtube.com/embed/ccccccccccc");
-        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 17,
-            "NEVSISTER", shared, "EXC");
-        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
-            "NEVSISTER", shared, "EXC");
-
-        var videos = (await BuildRepository().GetChartVideoInformation(new[] { lower, higher }))
-            .ToDictionary(v => v.ChartId);
-
-        Assert.Equal(VideoSide.Left, videos[lower].Side);
-        Assert.Equal(VideoSide.Right, videos[higher].Side);
-        Assert.Equal(higher, videos[lower].PartnerChartId);
-        Assert.Equal(lower, videos[higher].PartnerChartId);
-    }
-
-    [Fact]
     [Trait("Verifies", "VIDEO-008")]
     public async Task SetChartVideoMovingOneChartOffASharedVideoClearsTheStrandedPartnerToo()
     {
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
-        var songId = await CreateSongAsync(writer, "Uh-Heung");
+        var songId = await CreateSongAsync("Uh-Heung");
         var shared = new Uri("https://www.youtube.com/embed/ccccccccccc");
-        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 17,
+        var lower = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 17,
             "NEVSISTER", shared, "EXC");
-        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
+        var higher = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
             "NEVSISTER", shared, "EXC");
 
         await writer.SetChartVideo(higher, new Uri("https://www.youtube.com/embed/ddddddddddd"),
@@ -226,13 +181,12 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public async Task ChartsOfDifferentSongsSharingAVideoGetNoSides()
     {
         await _seed.EnsurePhoenixMixAsync();
-        var writer = BuildRepository();
         var shared = new Uri("https://www.youtube.com/embed/eeeeeeeeeee");
-        var songA = await CreateSongAsync(writer, "PICK ME");
-        var songB = await CreateSongAsync(writer, "Nekkoya");
-        var chartA = await writer.CreateChart(MixEnum.Phoenix, songA, ChartType.Single, 4,
+        var songA = await CreateSongAsync("PICK ME");
+        var songB = await CreateSongAsync("Nekkoya");
+        var chartA = await CreateChart(MixEnum.Phoenix, songA, ChartType.Single, 4,
             "NEVSISTER", shared, "EXC");
-        var chartB = await writer.CreateChart(MixEnum.Phoenix, songB, ChartType.Single, 6,
+        var chartB = await CreateChart(MixEnum.Phoenix, songB, ChartType.Single, 6,
             "NEVSISTER", shared, "EXC");
 
         var videos = (await BuildRepository().GetChartVideoInformation(new[] { chartA, chartB }))
@@ -247,12 +201,11 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public async Task AnUnrelatedRegistrationNeverTouchesHandSetSides()
     {
         await _seed.EnsurePhoenixMixAsync();
-        var writer = BuildRepository();
-        var songId = await CreateSongAsync(writer, "Come to Me");
+        var songId = await CreateSongAsync("Come to Me");
         var shared = new Uri("https://www.youtube.com/embed/fffffffffff");
-        var single = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 4,
+        var single = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 4,
             "NEVSISTER", shared, "EXC");
-        var performance = await writer.CreateChart(MixEnum.Phoenix, songId,
+        var performance = await CreateChart(MixEnum.Phoenix, songId,
             ChartType.SinglePerformance, 3, "NEVSISTER", shared, "EXC");
 
         await using (var ctx = await _fixture.DbContextFactory.CreateDbContextAsync())
@@ -265,7 +218,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
             await ctx.SaveChangesAsync();
         }
 
-        await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Double, 20, "NEVSISTER",
+        await CreateChart(MixEnum.Phoenix, songId, ChartType.Double, 20, "NEVSISTER",
             new Uri("https://www.youtube.com/embed/ggggggggggg"), "EXC");
 
         var videos = (await BuildRepository().GetChartVideoInformation(new[] { single, performance }))
@@ -282,13 +235,13 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     {
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
-        var songId = await CreateSongAsync(writer, "Nihilism - Another Ver.-");
+        var songId = await CreateSongAsync("Nihilism - Another Ver.-");
         var shared = new Uri("https://www.youtube.com/embed/hhhhhhhhhhh");
-        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 18,
+        var lower = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 18,
             "NEVSISTER", shared, "NIMGO");
-        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 21,
+        var higher = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 21,
             "NEVSISTER", shared, "NIMGO");
-        var doubles = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Double, 22,
+        var doubles = await CreateChart(MixEnum.Phoenix, songId, ChartType.Double, 22,
             "NEVSISTER", new Uri("https://www.youtube.com/embed/iiiiiiiiiii"), "NIMGO");
 
         await using (var ctx = await _fixture.DbContextFactory.CreateDbContextAsync())
@@ -316,11 +269,11 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     {
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
-        var songId = await CreateSongAsync(writer, "The Little Prince");
+        var songId = await CreateSongAsync("The Little Prince");
         var shared = new Uri("https://www.youtube.com/embed/kkkkkkkkkkk");
-        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 13,
+        var lower = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 13,
             "NEVSISTER", shared, "FEFEMZ");
-        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 16,
+        var higher = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 16,
             "NEVSISTER", shared, "FEFEMZ");
 
         await using (var ctx = await _fixture.DbContextFactory.CreateDbContextAsync())
@@ -347,11 +300,11 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     {
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
-        var songId = await CreateSongAsync(writer, "Amphitryon");
+        var songId = await CreateSongAsync("Amphitryon");
         var pairVideo = new Uri("https://www.youtube.com/embed/lllllllllll");
-        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 7,
+        var lower = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 7,
             "NEVSISTER", pairVideo, "EXC");
-        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 11,
+        var higher = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 11,
             "NEVSISTER", new Uri("https://www.youtube.com/embed/mmmmmmmmmmm"), "EXC");
 
         await writer.SetChartVideo(higher, pairVideo, "NEVSISTER");
@@ -364,14 +317,13 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal(lower, videos[higher].PartnerChartId);
     }
 
-    private async Task<(Guid Lower, Guid Higher)> CreatePairWithSongStartsAsync(EFChartRepository writer,
-        Uri shared, decimal lowerStart, decimal higherStart)
+    private async Task<(Guid Lower, Guid Higher)> CreatePairWithSongStartsAsync(Uri shared, decimal lowerStart, decimal higherStart)
     {
         await _seed.EnsurePhoenixMixAsync();
-        var songId = await CreateSongAsync(writer, "Uh-Heung");
-        var lower = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 17,
+        var songId = await CreateSongAsync("Uh-Heung");
+        var lower = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 17,
             "NEVSISTER", shared, "EXC");
-        var higher = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
+        var higher = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 22,
             "NEVSISTER", shared, "EXC");
 
         await using var ctx = await _fixture.DbContextFactory.CreateDbContextAsync();
@@ -387,8 +339,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "VIDEO-012")]
     public async Task ChartsOnOneVideoEachHaveTheirOwnSongStartEvenBeforeTheVideoBegins()
     {
-        var (lower, higher) = await CreatePairWithSongStartsAsync(BuildRepository(),
-            new Uri("https://www.youtube.com/embed/nnnnnnnnnnn"), -0.35m, 0.65m);
+        var (lower, higher) = await CreatePairWithSongStartsAsync(new Uri("https://www.youtube.com/embed/nnnnnnnnnnn"), -0.35m, 0.65m);
 
         var videos = (await BuildRepository().GetChartVideoInformation(new[] { lower, higher }))
             .ToDictionary(v => v.ChartId);
@@ -402,8 +353,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public async Task AnotherVideoEmptiesTheSongStartOfThatChartAlone()
     {
         var writer = BuildRepository();
-        var (lower, higher) = await CreatePairWithSongStartsAsync(writer,
-            new Uri("https://www.youtube.com/embed/ooooooooooo"), 12.40m, 13.40m);
+        var (lower, higher) = await CreatePairWithSongStartsAsync(new Uri("https://www.youtube.com/embed/ooooooooooo"), 12.40m, 13.40m);
 
         await writer.SetChartVideo(higher, new Uri("https://www.youtube.com/embed/ppppppppppp"), "NEVSISTER");
 
@@ -419,7 +369,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     {
         var writer = BuildRepository();
         var shared = new Uri("https://www.youtube.com/embed/qqqqqqqqqqq");
-        var (_, higher) = await CreatePairWithSongStartsAsync(writer, shared, 12.40m, 13.40m);
+        var (_, higher) = await CreatePairWithSongStartsAsync(shared, 12.40m, 13.40m);
 
         await writer.SetChartVideo(higher, shared, "FIXED CHANNEL");
 
@@ -433,8 +383,8 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     {
         var writer = BuildRepository();
         var updated = await _seed.SeedPhoenixChartAsync();
-        var songId = await CreateSongAsync(writer, "Amphitryon");
-        var added = await writer.CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 7,
+        var songId = await CreateSongAsync("Amphitryon");
+        var added = await CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 7,
             "NEVSISTER", new Uri("https://www.youtube.com/embed/rrrrrrrrrrr"), "EXC");
 
         await writer.SetChartVideo(updated, new Uri("https://www.youtube.com/embed/sssssssssss"), "NEVSISTER");
@@ -511,26 +461,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "BULKADD-008")]
-    [Trait("Verifies", "BULKADD-011")]
-    public async Task CreateChartStampsThePatchOnTheMixRow()
-    {
-        var version = await _seed.SeedMixVersionAsync(TestDataSeeder.PhoenixMixId, "2.12.0", new DateOnly(2025, 12, 23), 220);
-        var songId = await BuildRepository().CreateSong("Heliosphere", "헬리오스피어",
-            new Uri("https://example.invalid/heliosphere.png"), SongType.Arcade, TimeSpan.FromSeconds(120),
-            "BlackY", Bpm.From(180, 180));
-
-        var chartId = await BuildRepository().CreateChart(MixEnum.Phoenix, songId, ChartType.Single, 20,
-            "PUMP IT UP Official", new Uri("https://www.youtube.com/embed/abcdefghijk"), "EXC", version);
-
-        var chart = (await BuildRepository().GetCharts(MixEnum.Phoenix)).Single(c => c.Id == chartId);
-        Assert.Equal("2.12.0", chart.AddedIn?.Version);
-        await using var ctx = await _fixture.DbContextFactory.CreateDbContextAsync();
-        var row = await ctx.ChartMix.SingleAsync(cm => cm.ChartId == chartId);
-        Assert.Equal(version, row.AddedInVersionId);
-    }
-
-    [Fact]
     [Trait("Verifies", "CATALOG-012")]
     public async Task EveryMixAndItsVersionsAreReadOnceWithFiveStatements()
     {
@@ -569,10 +499,9 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public async Task TwoSongsOfOneNameAreTwoSongsEachWithItsOwnCharts()
     {
         await _seed.EnsurePhoenixMixAsync();
-        var writer = BuildRepository();
-        var (kara, sidSound) = (await CreateSongAsync(writer, "Step"), await CreateSongAsync(writer, "STEP"));
+        var (kara, sidSound) = (await CreateSongAsync("Step"), await CreateSongAsync("STEP"));
         foreach (var (song, level) in new[] { (kara, 9), (sidSound, 18), (sidSound, 20) })
-            await writer.CreateChart(MixEnum.Phoenix, song, ChartType.Single, level, "Channel", new Uri($"https://example.invalid/{level}"), "EXC");
+            await CreateChart(MixEnum.Phoenix, song, ChartType.Single, level, "Channel", new Uri($"https://example.invalid/{level}"), "EXC");
 
         var songs = (await BuildRepository().GetCatalog()).Songs.ToDictionary(song => song.Id);
 

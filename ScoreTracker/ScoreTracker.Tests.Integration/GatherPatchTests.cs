@@ -86,15 +86,6 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         static ChannelVideo Video(string title) => new(title, $"[PUMP IT UP - PHOENIX 2] {title}", "Artist : Example\nBPM : 175\nStep Artist : SUNNY", TimeSpan.FromSeconds(120));
     }
 
-    private async Task<IReadOnlyDictionary<string, string>> EveryTable()
-    {
-        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
-        var tables = await database.Database.SqlQueryRaw<string>("SELECT QUOTENAME(s.name) + '.' + QUOTENAME(t.name) AS [Value] FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE s.name <> 'dbo'").ToArrayAsync();
-        var held = new Dictionary<string, string>();
-        foreach (var table in tables) held[table] = (await database.Database.SqlQueryRaw<string>($"SELECT ISNULL((SELECT * FROM {table} FOR JSON PATH), '') AS [Value]").ToArrayAsync()).Single();
-        return held;
-    }
-
     private static async Task<NewPatchRecord> GatherAsync(TheSite site)
     {
         site.Now = site.Now.AddMinutes(1);
@@ -130,7 +121,7 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
     {
         await using var site = await TheSite.WithItsBus(fixture);
         GivenTheOutside(site);
-        var before = await EveryTable();
+        var before = await EveryTable.Of(fixture);
 
         var patch = await GatherAsync(site);
 
@@ -139,7 +130,7 @@ public sealed class GatherPatchTests(SqlServerFixture fixture) : IAsyncLifetime
         Assert.Equal(new PatchInBrief("1.04.0", new DateOnly(2026, 12, 23), 1, 1), patch.LastIn);
         Assert.Equal([("Skyfall", "스카이폴", PatchStanding.New, "0"), ("Bamboo", "뱀부", PatchStanding.Joins, "3")], patch.Plan.Songs.Select(song => (song.Name, song.KoreanName!, song.Standing, $"{song.Charts.Count(chart => chart.Joins != null)}")));
         Assert.Equal([_rise[7], _rise[13], _rise[17], null], patch.Plan.Songs[1].Charts.Select(chart => chart.Joins));
-        var after = await EveryTable();
+        var after = await EveryTable.Of(fixture);
         Assert.NotEmpty(before["[scores].[Song]"]);
         Assert.Equal(before, after);
     }

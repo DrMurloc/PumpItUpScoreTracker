@@ -203,13 +203,10 @@ public sealed class FindChartsTests : IAsyncLifetime
         await charts.UpdateNoteCount(MixEnum.Phoenix, _s20, 1234);
         Assert.Equal([_s20], await Find("noteCount = 1234"));
 
-        var songId = await charts.CreateSong("Brand New", "Brand New", new Uri("https://example.invalid/new.png"),
-            SongType.Arcade, TimeSpan.FromMinutes(2), "Someone", Bpm.From(180));
-        await _site.Send(new SetSongChannelCommand(MixEnum.Phoenix, songId, Channel.KPop));
-        var version = await _site.Send(new CreateMixVersionCommand(MixEnum.Phoenix, "2.13.0", null));
-        var added = await charts.CreateChart(MixEnum.Phoenix, songId, ChartType.Double, 22, "Channel",
-            new Uri("https://example.invalid/video"), "Stepper", version);
+        var songId = (await _site.Send(new AddSongCommand(MixEnum.Phoenix, "2.13.0", null, new SongToAdd("Brand New", "Brand New", "Someone", SongType.Arcade, Bpm.From(180), TimeSpan.FromMinutes(2), new Uri("https://piuimages.arroweclip.se/new.png"),
+            [new ChartToAdd(ChartType.Double, 22)]) { Channel = Channel.KPop })))!.Id;
         charts.ClearCache();
+        var added = (await charts.GetCharts(MixEnum.Phoenix)).Single(chart => chart.Song.Name == "Brand New").Id;
         Assert.Equal([added], await Find("version = '2.13.0' and channel = 'K-Pop' and song = brand new"));
 
         await _site.Send(new SetSongChannelCommand(MixEnum.Phoenix, songId, Channel.Xross));
