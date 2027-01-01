@@ -166,10 +166,10 @@ public sealed class DecemberTests
     {
         Assert.Equal(
         [
-            "New MissingSteps, 2 days, Brazil", "MoreThanUsual OldFile, 10 days, Ireland", "MoreThanUsual SilentPiuGame, 12 days", "NowAndThen POST Example/Record, 14 days, Netherlands",
-            "NowAndThen DiscordRefusal, 8 days", "NowAndThen CrashedWork, 8 days", "NowAndThen BareMixLink, 6 days, Ireland", "NowAndThen OutOfMemory, 1 days",
+            "New MissingSteps, 2 days, Chile", "MoreThanUsual OldFile, 10 days, Iceland", "MoreThanUsual SilentPiuGame, 12 days", "NowAndThen POST Example/Record, 14 days, Norway",
+            "NowAndThen DiscordRefusal, 8 days", "NowAndThen CrashedWork, 8 days", "NowAndThen BareMixLink, 6 days, Iceland", "NowAndThen OutOfMemory, 1 days",
             "Everyday SomebodyLeft, 14 days", "Everyday SlowDatabase, 14 days", "Everyday WrongDoor, 14 days", "Everyday LatePress, 11 days", "Everyday NobodySignedIn, 11 days", "Everyday DiscordReconnect, 10 days",
-            "Everyday BrokenScript, 10 days", "Rare A door without a handler was knocked on., 1 days", "Rare Operation cancelled by user., 2 days", "Rare Community was not found., 1 days"
+            "Everyday BrokenScript, 10 days", "Rare A door without a handler was knocked on., 1 days", "Rare The third example was called off., 2 days", "Rare The fifth example was not found., 1 days"
         ], (await IssuesAsync(December(31, 12, 44))).Select(issue => $"{issue.State} {issue.Call ?? issue.Cause?.ToString() ?? issue.Errors[0].Text}, {issue.DaysSeen} days{(issue.Origin == null ? "" : $", {issue.Origin.Country}")}"));
     }
 

@@ -253,7 +253,7 @@
 ["Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException at ScoreTracker.Example.Infrastructure.EFExampleRepository+<Remove>d__4.MoveNext", "2026-12-03T01:00:00Z", 2],
 ["System.FormatException at ScoreTracker.Web.Accessors.Example.GetUser", "2026-12-07T13:00:00Z", 1],
 ["System.TimeoutException at Discord.WebSocket.Example+<RespondAsync>d__10.MoveNext", "2026-12-03T17:00:00Z", 1],
-["ErrorEvent: Script error. Consider using the 'crossorigin' attribute.", "2026-12-10T10:00:00Z", 1],
+["ErrorEvent: An example broke. Nobody knows where.", "2026-12-10T10:00:00Z", 1],
 ["System.Collections.Generic.KeyNotFoundException at ScoreTracker.Web.Pages.Example+<>c__DisplayClass0_3.<BuildRenderTree>b__56", "2026-12-15T02:00:00Z", 1],
 ["System.ComponentModel.Win32Exception at ScoreTracker.Example.Application.ExampleSaga+<Consume>d__9.MoveNext", "2026-12-31T11:00:00Z", 50]
 ]}]}

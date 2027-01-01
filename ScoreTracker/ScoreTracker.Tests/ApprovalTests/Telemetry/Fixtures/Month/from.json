@@ -1,11 +1,11 @@
 {"tables":[{"name":"PrimaryResult","columns":[{"name": "k", "type": "string"}, {"name": "country", "type": "string"}, {"name": "kept", "type": "long"}],"rows":[
-["doors", "Belgium", 17],
-["doors", "United States", 9],
-["doors", "India", 4],
-["oldfile", "Ireland", 35],
-["oldfile", "United States", 3],
-["steps", "Brazil", 11],
-["POST Example/Record", "Netherlands", 70],
-["mixset", "Ireland", 35],
-["mixset", "China", 3]
+["doors", "Norway", 17],
+["doors", "Iceland", 9],
+["doors", "Chile", 4],
+["oldfile", "Iceland", 35],
+["oldfile", "Norway", 3],
+["steps", "Chile", 11],
+["POST Example/Record", "Norway", 70],
+["mixset", "Iceland", 35],
+["mixset", "Chile", 3]
 ]}]}

@@ -201,13 +201,13 @@ public sealed class IssueRulesTests
 
     [Theory]
     [Trait("Verifies", "ISSUES-005")]
-    [InlineData(70, 30, 1, "Brazil", .7)]
+    [InlineData(70, 30, 1, "Chile", .7)]
     [InlineData(69, 31, 1, null, 0)]
-    [InlineData(5, 0, 1, "Brazil", 1)]
+    [InlineData(5, 0, 1, "Chile", 1)]
     [InlineData(0, 0, 0, null, 0)]
-    public void ACountryIsNamedFromSevenInTen(int brazil, int india, int countries, string? named, double share)
+    public void ACountryIsNamedFromSevenInTen(int chile, int norway, int countries, string? named, double share)
     {
-        var from = countries == 0 ? new Dictionary<string, int>() : new Dictionary<string, int> { ["Brazil"] = brazil, ["India"] = india };
+        var from = countries == 0 ? new Dictionary<string, int>() : new Dictionary<string, int> { ["Chile"] = chile, ["Norway"] = norway };
 
         var origin = Gather(Telemetry(refused: [new RefusedRequestsRecord(IssueCause.MissingSteps, null, [Hour(1)], from, [])])).Shown.Single().Origin;
 
@@ -231,9 +231,9 @@ public sealed class IssueRulesTests
     [Trait("Verifies", "ISSUES-005")]
     public void TheMixLinksCountryComesFromItsRequestsAndTheyAreNoLineOfTheirOwn()
     {
-        var issue = Assert.Single(Gather(Telemetry([Error("System.ArgumentNullException", "localUrl")], [new RefusedRequestsRecord(IssueCause.BareMixLink, null, [Hour(1)], new Dictionary<string, int> { ["Ireland"] = 9 }, [])])).Shown);
+        var issue = Assert.Single(Gather(Telemetry([Error("System.ArgumentNullException", "localUrl")], [new RefusedRequestsRecord(IssueCause.BareMixLink, null, [Hour(1)], new Dictionary<string, int> { ["Iceland"] = 9 }, [])])).Shown);
 
-        Assert.Equal((IssueCause.BareMixLink, "Ireland"), (issue.Cause, issue.Origin?.Country));
+        Assert.Equal((IssueCause.BareMixLink, "Iceland"), (issue.Cause, issue.Origin?.Country));
     }
 
     private static PutAwayRecord Away(int daysAgo, double times = 0) => new("issue:BrokenScript", Now.AddDays(-daysAgo), times);

@@ -82,9 +82,9 @@ public sealed class SmallThingsTests : AdminTestBase
     }
 
     [Theory]
-    [InlineData("Brazil", 1, ", all from Brazil")]
-    [InlineData("Netherlands", .95, ", nearly all from the Netherlands")]
-    [InlineData("United States", .7, ", mostly from the United States")]
+    [InlineData("Chile", 1, ", all from Chile")]
+    [InlineData("Philippines", .95, ", nearly all from the Philippines")]
+    [InlineData("United Kingdom", .7, ", mostly from the United Kingdom")]
     [Trait("Verifies", "ISSUES-005")]
     public void ALineSaysWhereMostCameFrom(string country, double share, string words) => Assert.EndsWith(words, (Issue(IssueCause.MissingSteps) with { Origin = new IssueOrigin(country, share) }).Note(Now));
 
