@@ -429,6 +429,28 @@ public sealed class FilterDrawerTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CHLIST-015")]
+    public Task WhatIsWrittenBeforeTheDrawersFirstAnswerIsThereStays() => Within(async () =>
+    {
+        const string written = "level = D22 and bpm >= 200";
+        var drawer = await OpenAsync("level = D22");
+        await TurnAsync(drawer, isOpen: false);
+        var held = HoldTheAnswers();
+
+        await drawer.InvokeAsync(drawer.Instance.TurnToPqlAsync);
+        var opened = TurnAsync(drawer, isOpen: true);
+        await WriteAsync(drawer, written);
+        Assert.Equal("Show 1 chart", Foot(drawer));
+        await drawer.InvokeAsync(held.SetResult);
+        await opened;
+
+        Assert.Equal([written], _told);
+        Assert.Equal("Show 1 chart", Foot(drawer));
+        await TurnToAsync(drawer, "Options");
+        Assert.Equal(written, _asked[^1].Filter);
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
     public Task ClearAllAlsoClearsThePressThatIsStillBeingAnswered() => Within(async () =>
     {
         var drawer = await OpenAsync("bpm >= 180");
