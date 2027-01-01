@@ -21,7 +21,8 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
                 mixes.AreSeveral || request.Sort == ChartSearchSort.YoursFirst ? Enum.GetValues<MixEnum>() : mixes.Each,
                 userId, cancellationToken))
             : PlayerBests.OfNobody;
-        var filter = await Filter(request, mixes, cancellationToken);
+        var onItsWay = await OnItsWay(request, cancellationToken);
+        var filter = onItsWay?.To(PqlContext.OfEveryMix(mixes, PqlPlayer.Nobody, request.UserId, cancellationToken)) ?? request.Filter ?? "";
         var context = PqlContext.OfEveryMix(mixes, await Player(request, filter, mixes, cancellationToken), request.UserId, cancellationToken);
         var search = new ChartListSearch(context, filter, typed.Charts);
 
@@ -39,15 +40,17 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
             Filter = filter, WrittenFilter = search.Written, IsWhole = search.IsWhole, LeftOut = search.LeftOut,
             Meant = typed.Meant
         };
-        return isAFile
-            ? page
-            : page with
-            {
-                Conditions = search.Conditions, CountWithoutText = search.CountWithoutText,
-                QuickFilters = search.QuickFilters, Ids = found.Select(chart => mixes.Charts[chart].Chart.Id).ToArray(),
-                KnownFields = mixes.Fields.Select(field => field.Name).ToArray(),
-                CountBeforeExceed = CountBeforeExceed(found, request.Sort, mixes)
-            };
+        if (isAFile) return page;
+
+        var quick = search.QuickFilters;
+        return page with
+        {
+            Conditions = search.Conditions, CountWithoutText = search.CountWithoutText, QuickFilters = quick,
+            HasOtherQuickFiltersOn = onItsWay?.HasOn(quick.Where(each => each.IsOn).Select(each => each.Kind)) == false,
+            Ids = found.Select(chart => mixes.Charts[chart].Chart.Id).ToArray(),
+            KnownFields = mixes.Fields.Select(field => field.Name).ToArray(),
+            CountBeforeExceed = CountBeforeExceed(found, request.Sort, mixes)
+        };
     }
 
     private static int CountBeforeExceed(IReadOnlyCollection<int> found, ChartSearchSort? sort, PqlMixes mixes)
@@ -56,13 +59,11 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
         return before == found.Count ? 0 : before;
     }
 
-    private async Task<string> Filter(GetChartListQuery request, PqlMixes mixes, CancellationToken cancellationToken)
+    private async Task<FilterOnItsWay?> OnItsWay(GetChartListQuery request, CancellationToken cancellationToken)
     {
-        var filter = request.Filter ?? "";
-        if (request.FilterIsFrom is not { } before) return filter;
+        if (request.FilterIsFrom is not { } before) return null;
         var from = await filters.GetMixes(before, cancellationToken);
-        return new FilterOnItsWay(PqlContext.OfEveryMix(from, PqlPlayer.Nobody, request.UserId, cancellationToken), filter)
-            .To(PqlContext.OfEveryMix(mixes, PqlPlayer.Nobody, request.UserId, cancellationToken));
+        return new FilterOnItsWay(PqlContext.OfEveryMix(from, PqlPlayer.Nobody, request.UserId, cancellationToken), request.Filter ?? "");
     }
 
     private async Task<PqlPlayer> Player(GetChartListQuery request, string filter, PqlMixes mixes, CancellationToken cancellationToken)

@@ -248,6 +248,19 @@ public sealed class ChartListAddressTests
 
     [Theory]
     [Trait("Verifies", "CHLIST-007")]
+    [InlineData("Mixes=All&Filter=passed = false&FilterFrom=phoenix-2&Page=2", "phoenix-2", "Mixes=All&Filter=passed%20%3D%20false&FilterFrom=phoenix-2&Page=2")]
+    [InlineData("Filter=passedOn = none&FilterFrom=all", "All", "Filter=passedOn%20%3D%20none&FilterFrom=All")]
+    [InlineData("Mixes=All&Filter=passed = false&FilterFrom=pong", null, "Mixes=All&Filter=passed%20%3D%20false")]
+    [InlineData("Mixes=All&FilterFrom=phoenix-2", null, "Mixes=All")]
+    public async Task UntilItsListIsThereTheAddressSaysWhichMixesTheFilterWasWrittenFor(string address, string? from, string written)
+    {
+        var read = (await Read(address)).For(isSignedIn: true);
+
+        Assert.Equal((from, $"/Charts?{written}"), (ChartListMixes.Write(read.FilterIsFrom), read.Written));
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
     [InlineData("Mixes=All&Text=slam&Filter=level = S20&You=1&Sort=BPM&Page=3", "xx", "Mixes=xx&Text=slam&Filter=level%20%3D%20S20&You=1&Sort=BPM")]
     [InlineData("Mixes=All&Text=slam&You=1&Page=3", null, "Text=slam")]
     [InlineData("Mixes=All&Sort=Level changes", "xx", "Mixes=xx")]

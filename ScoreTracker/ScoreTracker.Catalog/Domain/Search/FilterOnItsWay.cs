@@ -1,3 +1,4 @@
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Domain.Pql;
 
 namespace ScoreTracker.Catalog.Domain.Search;
@@ -6,6 +7,11 @@ internal sealed class FilterOnItsWay(PqlContext from, string filter)
 {
     private readonly IReadOnlyList<QuickFilter> _on =
         string.IsNullOrWhiteSpace(filter) ? [] : QuickFilter.LitIn(from, QuickFilter.OfferedFor(from), filter);
+
+    public bool HasOn(IEnumerable<QuickFilterKind> kinds)
+    {
+        return _on.Select(on => on.Kind).ToHashSet().SetEquals(kinds);
+    }
 
     public string To(PqlContext there)
     {

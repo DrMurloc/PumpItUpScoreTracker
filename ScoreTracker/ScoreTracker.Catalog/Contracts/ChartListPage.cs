@@ -24,6 +24,8 @@ public sealed record ChartListPage(IReadOnlyList<ChartSearchResult> Charts, int 
 
     public IReadOnlyList<ChartListQuickFilter> QuickFilters { get; init; } = [];
 
+    public bool HasOtherQuickFiltersOn { get; init; }
+
     public IReadOnlyList<Guid> Ids { get; init; } = [];
 
     public IReadOnlyCollection<string> KnownFields { get; init; } = [];

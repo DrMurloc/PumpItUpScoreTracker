@@ -4,14 +4,21 @@ using ScoreTracker.Web.Services;
 
 namespace ScoreTracker.Web.Components.ChartList;
 
-public sealed record ChartListQuestion(ChartListAddress Address, IReadOnlyList<MixEnum>? FilterIsFrom = null)
+public sealed record ChartListQuestion(ChartListAddress Address)
 {
+    public IReadOnlyList<MixEnum>? FilterIsFrom => Address.FilterIsFrom;
+
     public ChartListQuestion Over(IReadOnlyList<MixEnum>? mixes, MixEnum inView)
     {
         var (before, after) = (Address.LookingAt(inView), mixes ?? [inView]);
         if (mixes == null == (Address.Mixes == null) && after.SequenceEqual(before)) return this;
-        var from = FilterIsFrom ?? before;
-        return new ChartListQuestion(Address.Over(mixes), string.IsNullOrWhiteSpace(Address.Filter) || from.SequenceEqual(after) ? null : from);
+        return new ChartListQuestion(Address.Over(mixes)).WithItsFilterFrom(FilterIsFrom ?? before, inView);
+    }
+
+    public ChartListQuestion WithItsFilterFrom(IReadOnlyList<MixEnum> mixes, MixEnum inView)
+    {
+        var isAtHome = string.IsNullOrWhiteSpace(Address.Filter) || mixes.SequenceEqual(Address.LookingAt(inView));
+        return new ChartListQuestion(Address with { FilterIsFrom = isAtHome ? null : mixes });
     }
 
     public GetMixNumbersQuery? NumbersFor(Guid? reader)

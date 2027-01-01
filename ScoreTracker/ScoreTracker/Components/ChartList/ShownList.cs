@@ -78,6 +78,6 @@ public sealed record ShownList(MixEnum Mix, Guid? Reader, ChartListAddress Asked
             Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, Sort = asked.SortInUse,
             IsTurnedRound = asked.IsTurnedRound, Page = asked.Page, PageSize = PerPage
         }, until);
-        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter }, reader == null ? page with { Ids = [] } : page);
+        return (question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter, FilterIsFrom = null }, reader == null ? page with { Ids = [] } : page);
     }
 }

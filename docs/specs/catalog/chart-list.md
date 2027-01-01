@@ -191,6 +191,7 @@ The look MUST NOT be part of the address.
 |---|---|
 | `Text` | what's typed (see CHLIST-002) |
 | `Filter` | the filter (see PQL-001) |
+| `FilterFrom` | the mixes the filter was written for, only until the list over others is there (see CHLIST-022) |
 | `Sort` | the sort by its English name, with `~back` behind it when it's turned round |
 | `Mixes` | which mixes are looked at (see CHLIST-019) |
 | `You` | `1` while "You" is on (see CHLIST-023) |
@@ -533,8 +534,9 @@ one mix MUST NOT stand for another's.
 ### Requirement: CHLIST-022 The quick filters ask the same of several mixes
 Over several mixes the quick filters MUST ask what the table says. When the mixes looked at change, by the bar or by
 the two buttons, one that's on MUST go on asking the same of the new ones, and MUST go where they have no answer for
-it (see CHLIST-004). The mix pill MUST leave the filter as it is (see CURMIX-003), and a filter that came with a link
-MUST stay as it was sent.
+it (see CHLIST-004). Whoever reloads the page or comes back to it before the new list is there MUST get that same list.
+The mix pill MUST leave the filter as it is (see CURMIX-003), and a filter that came with a link MUST stay as it was
+sent.
 
 | Quick filter | Over several mixes |
 |---|---|

@@ -190,6 +190,26 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
         Assert.Equal((await List(Named(to), filter: there, userId: PlayerOne)).Ids, list.Ids);
     }
 
+    [Theory]
+    [Trait("Verifies", "CHLIST-019")]
+    [Trait("Verifies", "CHLIST-022")]
+    [InlineData("All", "passedOn = none and level > 5", "Phoenix2", false)]
+    [InlineData("All", "change = 'Uprated' and onMix = 'Phoenix 2' and onMix = 'Phoenix' and passedOn <> none", "XX", false)]
+    [InlineData("All", "version = '1.03.0' and onMix = 'Phoenix 2'", "FirstDanceFloor", true)]
+    [InlineData("All", "version = '1.03.0'", "Phoenix2", true)]
+    [InlineData("All", "level > 5", "FirstDanceFloor", false)]
+    public async Task TheAnswerSaysWhetherOtherQuickFiltersAreOnSinceOnlyThenTheNumbersOfTheMixesChange(string from, string filter, string to, bool hasOthersOn)
+    {
+        SeedQuickFilters();
+
+        var list = await List(Named(to), filter: filter, userId: PlayerOne, how: query => query with { FilterIsFrom = Named(from) });
+
+        Assert.Equal(hasOthersOn, list.HasOtherQuickFiltersOn);
+        if (!hasOthersOn) Assert.Equal(Said((await Numbers(Named(from), null, filter, PlayerOne)).Charts), Said((await Numbers(Named(to), null, list.Filter, PlayerOne)).Charts));
+        else Assert.NotEqual(Said((await Numbers(Named(from), null, filter, PlayerOne)).Charts), Said((await Numbers(Named(to), null, list.Filter, PlayerOne)).Charts));
+        Assert.False((await List(Named(to), filter: list.Filter, userId: PlayerOne)).HasOtherQuickFiltersOn);
+    }
+
     [Fact]
     [Trait("Verifies", "CHLIST-022")]
     public async Task AFilterAboutAPlayerWhoIsntThereStaysAsItWasSent()

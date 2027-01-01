@@ -32,6 +32,7 @@ public sealed class MixControllerTests
     [InlineData(true, "https://PIU.test/Charts/phoenix/allegro-pi%C3%B9-mosso/s19", "/Charts", "/Charts/phoenix/allegro-pi%C3%B9-mosso/s19")]
     [InlineData(true, "https://piu.test/Charts?Mixes=nx-new-xenesis..fiesta-2&Filter=passedOn%20%3D%20none&Sort=My%20grade~back&Page=3", "/Charts", "/Charts?Filter=passedOn%20%3D%20none&Sort=My%20grade~back&Page=3")]
     [InlineData(true, "https://piu.test/Charts?Mixes=All", "/Charts", "/Charts")]
+    [InlineData(true, "https://piu.test/Charts?Mixes=All&Filter=passed%20%3D%20false&FilterFrom=phoenix-2", "/Charts", "/Charts?Filter=passed%20%3D%20false")]
     [InlineData(true, null, "/Charts?Mixes=All&Text=love", "/Charts?Text=love")]
     [InlineData(false, null, "/Charts?Mixes=All", "/Charts?Mixes=All")]
     [InlineData(true, null, Filtered, Filtered)]

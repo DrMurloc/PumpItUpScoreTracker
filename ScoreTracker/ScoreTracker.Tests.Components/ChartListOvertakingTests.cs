@@ -27,6 +27,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
 {
     private const string OnlyPassed = "passed = true";
     private const string PassedOnAnyOfThem = "passedOn <> none";
+    private const string NewThere = "version = '1.03.0'";
 
     private static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(30);
     private static readonly ChartSearchResult Bee = A("Bee"), Moonlight = A("Moonlight");
@@ -82,17 +83,18 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
         return answer.Task;
     }
 
-    private static MixNumbers NumbersOf(GetMixNumbersQuery asked) => new(new Dictionary<MixEnum, int> { [MixEnum.XX] = 1_000 + (asked.Text ?? "").Length }, new Dictionary<MixEnum, int>());
+    private static MixNumbers NumbersOf(GetMixNumbersQuery asked) => new(new Dictionary<MixEnum, int> { [MixEnum.XX] = 1_000 + (asked.Text ?? "").Length + (string.IsNullOrEmpty(asked.Filter) ? 0 : 500) }, new Dictionary<MixEnum, int>());
 
     private static ChartListPage PageOf(GetChartListQuery asked)
     {
         var passed = asked.Mixes.Count > 1 ? PassedOnAnyOfThem : OnlyPassed;
         var isOn = asked.FilterIsFrom == null ? asked.Filter == passed : asked.Filter is OnlyPassed or PassedOnAnyOfThem;
-        var (filter, mix) = (isOn ? passed : asked.Filter ?? "", ChartListMixes.NewestOf(asked.Mixes));
+        var isLost = asked is { FilterIsFrom: not null, Filter: NewThere } && asked.Mixes.SequenceEqual([MixEnum.Prex3]);
+        var (filter, mix) = (isOn ? passed : isLost ? "" : asked.Filter ?? "", ChartListMixes.NewestOf(asked.Mixes));
         return new ChartListPage([Read(Bee, mix), Read(Moonlight, mix)], 48, asked.Page ?? 1)
         {
             Filter = filter, WrittenFilter = filter, Ids = [Bee.Chart.Id, Moonlight.Chart.Id],
-            QuickFilters = [new ChartListQuickFilter(QuickFilterKind.Passed, isOn ? "" : passed, isOn, 1, [])]
+            QuickFilters = [new ChartListQuickFilter(QuickFilterKind.Passed, isOn ? "" : passed, isOn, 1, [])], HasOtherQuickFiltersOn = isLost
         };
     }
 
@@ -433,7 +435,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
         await Slide(page, isResting: true, MixEnum.XX, overtaken.Token);
         if (movedOn) await overtaken.CancelAsync();
         await Slide(page, isResting: false, movedOn ? MixEnum.Prime : MixEnum.XX);
-        Assert.Equal(("1 step", $"/Charts?Mixes={(movedOn ? "prime" : "xx")}&Filter={PassedOnAnyOfThem}"), (Written(page), AddressOf(page)));
+        Assert.Equal(("1 step", $"/Charts?Mixes={(movedOn ? "prime" : "xx")}&Filter={PassedOnAnyOfThem}&FilterFrom=All"), (Written(page), AddressOf(page)));
         await LetAllGoAsync(page);
 
         Rests(page, $"/Charts?Mixes={(movedOn ? "prime" : "xx")}&Filter={OnlyPassed}", null);
@@ -476,7 +478,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
         switch (next)
         {
             case "a word": await Type(page, "bee"); break;
-            case "a sort": await page.InvokeAsync(() => { _ = page.Instance.GoTo($"/Charts?Mixes=All&Filter={OnlyPassed}&Sort=BPM"); }); break;
+            case "a sort": await page.InvokeAsync(() => { _ = page.Instance.GoTo(page.FindComponent<ChartListView>().Instance.Asked.SortedBy(ChartSearchSort.Bpm).Written); }); break;
             case "You": await TurnYou(page, isOn: true); break;
             case "a quick filter": await Press(page); break;
             case "home": await LookAt(page, null); break;
@@ -585,5 +587,59 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
 
         await Slide(page, isResting: false, MixEnum.Fiesta);
         Assert.False(await page.InvokeAsync(() => page.Instance.Open(Bee.Chart.Id, 0)));
+    });
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-019")]
+    [Trait("Verifies", "CHLIST-022")]
+    [InlineData("where it rested")]
+    [InlineData("before the list was there")]
+    [InlineData("at once")]
+    public Task WhereAQuickFilterCantGoAlongTheBarIsCountedAnewOnceTheThumbLetsGo(string letsGo) => Within(async () =>
+    {
+        var page = Open($"?Mixes=All&Filter={NewThere}");
+        Assert.Equal((1_500, 1), (NumberOnXx(page), _counted));
+        _holds = letsGo == "before the list was there";
+
+        if (letsGo != "at once") await Slide(page, isResting: true, MixEnum.Prex3);
+        Assert.Equal((1_500, 1), (NumberOnXx(page), _counted));
+        await Slide(page, isResting: false, MixEnum.Prex3);
+        await LetAllGoAsync(page);
+
+        Rests(page, "/Charts?Mixes=the-prex-3", null);
+        page.WaitForAssertion(() => Assert.Equal((1_000, 2), (NumberOnXx(page), _counted)), LongerThanItEverTakes);
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-022")]
+    public Task AThumbThatOnlyRestedWhereAQuickFilterCantGoAlongStillHasItAndTheBarsNumbers() => Within(async () =>
+    {
+        var page = Open($"?Mixes=All&Filter={NewThere}");
+
+        await Slide(page, isResting: true, MixEnum.Prex3);
+        await Slide(page, isResting: false, MixEnum.XX);
+
+        Rests(page, $"/Charts?Mixes=xx&Filter={NewThere}", null);
+        Assert.Equal((1_500, 1), (NumberOnXx(page), _counted));
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-007")]
+    [Trait("Verifies", "CHLIST-022")]
+    public Task AStepLeftBeforeItsListWasThereIsReadWithItsQuickFilterByWhoeverComesBackToIt() => Within(async () =>
+    {
+        var page = Open($"?Filter={OnlyPassed}");
+        _holds = true;
+
+        await LookAt(page, ChartListMixes.All);
+        var left = AddressOf(page);
+        Assert.Equal(($"/Charts?Mixes=All&Filter={OnlyPassed}&FilterFrom=phoenix-2", "1 step"), (left, Written(page)));
+        await page.InvokeAsync(() => { _ = page.Instance.Went($"/Charts?Filter={OnlyPassed}"); });
+        await LetAllGoAsync(page);
+        Rests(page, $"/Charts?Filter={OnlyPassed}", null);
+
+        await page.InvokeAsync(() => page.Instance.Went(left));
+        Rests(page, $"/Charts?Mixes=All&Filter={PassedOnAnyOfThem}", null);
+        Assert.Equal((1_500, "1 step"), (NumberOnXx(page), Written(page)));
     });
 }

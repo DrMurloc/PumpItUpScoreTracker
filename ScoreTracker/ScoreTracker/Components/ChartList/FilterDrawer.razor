@@ -70,6 +70,8 @@
 
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
 
+    public IReadOnlyList<MixEnum> WrittenFor { get; private set; } = [];
+
     protected override void OnInitialized() => _sides = [new Choice<Side>(Side.Options, L["Options"]), new Choice<Side>(Side.Pql, L["PQL"])];
 
     protected override Task OnParametersSetAsync()
@@ -78,6 +80,7 @@
         if (was == now) return Task.CompletedTask;
         (_given, _words) = (now, new FilterDrawerWords(L, Mixes));
         var isNews = Filter != was.Filter && Filter != _told;
+        if (_isOpen && _side == Side.Pql) WrittenFor = Mixes;
         if (_isOpen) return isNews ? TakeAnewAsync() : was with { Filter = Filter } != now && _side == Side.Options ? AskAsync() : Task.CompletedTask;
         if (isNews || was with { Filter = Filter } != now) (_options, _count) = (null, null);
         return Task.CompletedTask;
@@ -125,7 +128,7 @@
         if (_field != null) await _field.SettledAsync();
     }
 
-    private void Take(string filter) => (_filter, _told, _written) = (filter, filter, filter);
+    private void Take(string filter) => (_filter, _told, _written, WrittenFor) = (filter, filter, filter, Mixes);
 
     private async Task TurnToAsync(Side side)
     {
@@ -155,7 +158,8 @@
         try
         {
             if (_isGone || (how == null && mine != _asks)) return;
-            var asked = new GetFilterOptionsQuery(Mixes, UserId, _filter)
+            if (how == null) WrittenFor = Mixes;
+            var asked = new GetFilterOptionsQuery(WrittenFor, UserId, _filter)
             {
                 PlainSearch = PlainSearch, Open = WhatIsOpen(), SongArtist = _songArtist, StepArtist = _stepArtist
             };

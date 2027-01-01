@@ -21,7 +21,7 @@ public sealed record SongsElsewhere(int Charts, ChartListAddress Address, IReadO
         {
             Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, Sort = ChartSearchSort.Name, PageSize = ChartsOfAFewSongs
         });
-        return page.Count == 0 ? null : new SongsElsewhere(page.Count, question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter },
+        return page.Count == 0 ? null : new SongsElsewhere(page.Count, question.FilterIsFrom == null ? asked : asked with { Filter = page.Filter, FilterIsFrom = null },
             list.IsOfSeveral || page.Count > page.Charts.Count ? [] : SongsOf(page));
     }
 

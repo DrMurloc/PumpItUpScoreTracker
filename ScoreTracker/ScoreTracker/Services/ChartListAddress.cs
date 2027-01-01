@@ -16,6 +16,8 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public IReadOnlyList<MixEnum>? Mixes { get; init; }
 
+    public IReadOnlyList<MixEnum>? FilterIsFrom { get; init; }
+
     public bool You { get; init; }
 
     public ChartSearchSort UsualSort => You ? ChartSearchSort.YoursFirst
@@ -25,7 +27,8 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public IReadOnlyDictionary<string, string?> Keys => new Dictionary<string, string?>
     {
-        ["Mixes"] = ChartListMixes.Write(Mixes), ["Text"] = Text, ["Filter"] = Filter, ["You"] = You ? "1" : null,
+        ["Mixes"] = ChartListMixes.Write(Mixes), ["Text"] = Text, ["Filter"] = Filter,
+        ["FilterFrom"] = string.IsNullOrWhiteSpace(Filter) ? null : ChartListMixes.Write(FilterIsFrom), ["You"] = You ? "1" : null,
         ["Sort"] = IsSortedAsUsual ? null : ChartListSorts.Write(SortInUse, IsTurnedRound),
         ["Page"] = Page > 1 ? $"{Page}" : null
     };
@@ -99,11 +102,12 @@ public sealed class ChartListAddressReader(IMediator mediator, IDateTimeOffsetAc
         var (sort, isTurnedRound) = ChartListSorts.Read(keys.Text("Sort") ?? "");
         if (!isTurnedRound && (older.Any || sort == null))
             (sort, isTurnedRound) = ChartListSorts.ReadOlder(keys.Pick<ChartSearchSort>("Sort") ?? sort, keys.Text("Dir"));
+        var filterIsFrom = keys.Text("Filter") == null ? null : ChartListMixes.Read(keys.Text("FilterFrom"));
         return new ChartListAddress(keys.Text("Text", "Song", "SongName"),
             keys.Text("Filter") ?? await older.ToFilter(mediator, mix, DateOnly.FromDateTime(clock.Now.UtcDateTime), cancellationToken),
-            sort, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), older.Any)
+            sort, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), older.Any || filterIsFrom != null)
         {
-            Mixes = mixes, You = mixes != null && keys.Text("You") == "1"
+            Mixes = mixes, You = mixes != null && keys.Text("You") == "1", FilterIsFrom = filterIsFrom
         };
     }
 }

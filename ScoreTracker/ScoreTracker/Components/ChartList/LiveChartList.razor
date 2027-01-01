@@ -13,7 +13,7 @@
 
 @if (_list is { } list)
 {
-    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null || _slides != null ? "" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
+    <div @ref="_root" class="cl-page" data-cl-live data-address="@((_opened ?? _slides?.Address ?? _asked.Address).Written)" data-filtering="@(_opened != null ? "drawer" : _slides != null ? "slide" : null)" data-writes="@_writes" data-drawn="@_drawn" data-list="@_shown" aria-busy="@(IsWaiting ? "true" : null)">
         <ChartListView List="list" Asked="_asked.Address" Numbers="_numbers" Density="_density" DensityChanged="ShowAsAsync" OnLook="LookAtAsync" OnSlide="SlideAsync" OnYou="TurnYouAsync" OnType="TypeAsync" OnQuick="PressAsync" OnOpen="ToPartAsync" OnTakeOut="TakeOutAsync" OnClear="@(() => StepAsync(""))" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
         <FilterDrawer @ref="_drawer" Id="@ChartListView.Drawer" Mixes="list.Mixes" UserId="list.Reader" Filter="@(_asked.Address.Filter ?? "")" FilterChanged="FilterAsync" PlainSearch="@_asked.Address.Text" OpenChanged="DrawerTurned" />
         <ExportCharts @bind-Open="_exports" List="list" />
@@ -117,7 +117,7 @@
     public Task GoTo(string address)
     {
         _slides = null;
-        return DrawAsync(AsPressedAsync(address), asked => (asked.Address with { Page = _asked.Address.Page }).Written == _asked.Address.Written ? "page" : "top");
+        return DrawAsync(ReadAsync(address, _list!.Mix), asked => (asked.Address with { Page = _asked.Address.Page }).Written == _asked.Address.Written ? "page" : "top");
     }
 
     [JSInvokable]
@@ -153,12 +153,6 @@
 
     private async Task<ChartListQuestion> ReadAsync(string address, MixEnum mix) => new((await Addresses.Read(address, mix)).For(Reader != null));
 
-    private async Task<ChartListQuestion> AsPressedAsync(string address)
-    {
-        var pressed = await ReadAsync(address, _list!.Mix);
-        return pressed.Address.LookingAt(_list.Mix).SequenceEqual(_asked.Address.LookingAt(_list.Mix)) && (pressed.Address.Filter ?? "") == (_asked.Address.Filter ?? "") ? pressed with { FilterIsFrom = _asked.FilterIsFrom } : pressed;
-    }
-
     private Task TypeAsync(string typed) => WriteAsync(_asked.With(text: string.Concat(typed.Trim().Take(MostLetters))), "typed", "stay");
 
     private Task LookAtAsync(IReadOnlyList<MixEnum>? mixes) => WriteAsync(_asked.Over(mixes, _list!.Mix), "step", "top", isALook: true);
@@ -170,6 +164,7 @@
         _slides = look.IsResting ? began : null;
         if (!look.IsResting && asked.Address.Written != began.Address.Written) Write("step");
         if (!asked.Address.LookingAt(_list.Mix).SequenceEqual(_asked.Address.LookingAt(_list.Mix))) await DrawAsync(Task.FromResult(asked), _ => "top", isALook: true, look.Until);
+        else if (!look.IsResting && !IsWaiting) CountAnew();
     }
 
     private Task TurnYouAsync(bool isOn) => WriteAsync(_asked with { Address = _asked.Address.With(you: isOn) }, "step", _asked.Address.Sort == null ? "top" : "stay");
@@ -196,8 +191,8 @@
     private Task FilterAsync(string filter)
     {
         if (_openedAfter != _wents) return Task.CompletedTask;
-        if (_opened is not { } before) return StepAsync(filter);
-        var asked = _asked.With(filter: filter);
+        var asked = _asked.With(filter: filter).WithItsFilterFrom(_drawer.WrittenFor, _list!.Mix);
+        if (_opened is not { } before) return WriteAsync(asked, "step", "top");
         return DrawAsync(Task.FromResult(asked.Address.Written == before.With().Written ? asked with { Address = before } : asked), _ => "top");
     }
 
@@ -246,6 +241,7 @@
             if (isAllSaved) _heard = news;
             if (_goes != null) _drawn = $"{mine} {_goes}";
             _goes = null;
+            if (_slides == null) CountAnew();
             _ = InTheBackgroundAsync(LookElsewhereAsync(_list));
         }
         catch (Exception) when (until.IsCancellationRequested)
@@ -259,6 +255,11 @@
                 StateHasChanged();
             }
         }
+    }
+
+    private void CountAnew()
+    {
+        if (_list!.Page.HasOtherQuickFiltersOn) _ = InTheBackgroundAsync(CountAsync(_asked));
     }
 
     private async Task CountAsync(ChartListQuestion asked)
