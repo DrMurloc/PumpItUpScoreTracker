@@ -101,7 +101,7 @@ public sealed class E2EAppFixture : IAsyncLifetime
 
         var contextOptions = new DbContextOptionsBuilder<ChartAttemptDbContext>()
             .UseSqlServer(ConnectionString)
-            .AddInterceptors(new WritesEvictTheAppCache(_cache.Forget))
+            .AddInterceptors(new WritesEvictTheAppCache(ForgetWhatTheSiteKeeps))
             .Options;
         DbContextFactory = new TestDbContextFactory(contextOptions);
         Seed = new E2ESeedData(DbContextFactory);
@@ -144,10 +144,16 @@ public sealed class E2EAppFixture : IAsyncLifetime
             await _respawner!.ResetAsync(connection);
         }
 
-        _cache.Forget();
+        ForgetWhatTheSiteKeeps();
 
         PiuGame.Reset();
         PiuGame.MapPiuGameSite();
+    }
+
+    private void ForgetWhatTheSiteKeeps()
+    {
+        Site.GetRequiredService<IChartRepository>().ClearCache();
+        _cache.Forget();
     }
 
     public async Task<IBrowserContext> NewBrowserContextAsync(MixEnum? pickedMix = null)

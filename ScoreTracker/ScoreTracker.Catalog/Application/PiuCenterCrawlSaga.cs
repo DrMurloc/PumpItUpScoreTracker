@@ -231,20 +231,18 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
         var profiles = metricsByChart.ToDictionary(kv => kv.Key, kv => ChartBadgeProfile.From(kv.Key, kv.Value));
         var typeById = catalogCharts.ToDictionary(c => c.Id, c => c.Type);
 
-        var mixLevels = await _charts.GetChartMixLevels(cancellationToken);
-        var phoenixCounts = mixLevels
-            .Where(r => r.Mix == MixEnum.Phoenix && r.NoteCount != null)
-            .ToDictionary(r => r.ChartId, r => r.NoteCount);
+        var catalog = await _charts.GetCatalog(cancellationToken);
+        var onPhoenix = catalog.In(MixEnum.Phoenix);
 
         var folders = new Dictionary<(MixEnum Mix, ChartType Type, int Level), List<ChartBadgeProfile>>();
-        foreach (var (chartId, mix, level, noteCount, _) in mixLevels)
+        foreach (var chart in catalog.Charts.SelectMany(lineage => lineage.On))
         {
-            if (!profiles.TryGetValue(chartId, out var profile)) continue;
-            if (!typeById.TryGetValue(chartId, out var type)) continue;
-            var key = (mix, type, level);
+            if (!profiles.TryGetValue(chart.Id, out var profile)) continue;
+            if (!typeById.TryGetValue(chart.Id, out var type)) continue;
+            var key = (chart.Mix, type, (int)chart.Level);
             if (!folders.TryGetValue(key, out var members)) folders[key] = members = new List<ChartBadgeProfile>();
-            members.Add(profile.WithNoteCount(noteCount ??
-                (mix == MixEnum.Phoenix2 ? phoenixCounts.GetValueOrDefault(chartId) : null)));
+            members.Add(profile.WithNoteCount(chart.NoteCount ??
+                (chart.Mix == MixEnum.Phoenix2 ? onPhoenix.GetValueOrDefault(chart.Id)?.NoteCount : null)));
         }
 
         var byMix = folders

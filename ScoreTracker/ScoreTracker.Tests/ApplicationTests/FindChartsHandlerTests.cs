@@ -44,6 +44,7 @@ public sealed class FindChartsHandlerTests
     {
         _charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), null, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(Catalogs.Of());
         _versions.Setup(v => v.GetVersions(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _metrics.Setup(m => m.GetMetricsByChart(PiuCenterMetrics.Source, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>());
@@ -114,8 +115,8 @@ public sealed class FindChartsHandlerTests
             .WithOriginalMix(MixEnum.Prime));
         Seed(mix, known, unknown);
         _versions.Setup(v => v.GetVersions(mix, It.IsAny<CancellationToken>())).ReturnsAsync([
-            new MixVersion(Guid.NewGuid(), mix, "1.00.0", null, 10),
-            new MixVersion(Guid.NewGuid(), mix, "1.01.0", null, 20)
+            new VersionStamp(mix, "1.00.0", null, 10),
+            new VersionStamp(mix, "1.01.0", null, 20)
         ]);
         _metrics.Setup(m => m.GetMetricsByChart(PiuCenterMetrics.Source, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>
@@ -361,15 +362,42 @@ public sealed class FindChartsHandlerTests
     public async Task TheFactsOfAMixAreKeptUntilTheNextDailyRecount(int hour, int hoursKept)
     {
         _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 12, 27, hour, 0, 0, TimeSpan.Zero));
-        var entry = new Mock<ICacheEntry>();
-        entry.SetupAllProperties();
-        var cache = new Mock<IMemoryCache>();
-        cache.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(() => Mock.Of<ICacheEntry>());
-        cache.Setup(c => c.CreateEntry(PqlMix.CacheKey(MixEnum.Phoenix2))).Returns(entry.Object);
 
-        await Handler(cache.Object).Handle(new FindChartsQuery(MixEnum.Phoenix2, "", null), CancellationToken.None);
+        Assert.Equal(TimeSpan.FromHours(hoursKept), await TimeTheFactsAreKept());
+    }
 
-        Assert.Equal(TimeSpan.FromHours(hoursKept), entry.Object.AbsoluteExpirationRelativeToNow);
+    [Fact]
+    [Trait("Verifies", "PQL-015")]
+    public async Task FactsLaidOutWhileTheRecountComesAreNotKeptForAnotherDay()
+    {
+        var recount = new DateTimeOffset(2026, 12, 27, 13, 0, 0, TimeSpan.Zero);
+        _clock.SetupGet(c => c.Now).Returns(recount.AddSeconds(-1));
+        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix2, null, null, null, It.IsAny<CancellationToken>()))
+            .Callback(() => _clock.SetupGet(c => c.Now).Returns(recount.AddSeconds(1))).ReturnsAsync([]);
+
+        Assert.Equal(TimeSpan.FromSeconds(1), await TimeTheFactsAreKept());
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-015")]
+    public async Task AMixWhoseChartsChangedIsLaidOutAgainAndNoOther()
+    {
+        var (odin, onRise) = (AChart("Odin", 22), AChart("Odin", 22, MixEnum.Rise));
+        var learned = odin with { NoteCount = 1234 };
+        var catalog = Catalogs.Of(odin, onRise);
+        Seed(MixEnum.Rise, onRise);
+        Seed(MixEnum.Phoenix2, odin);
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(catalog);
+        Assert.Empty((await Ask("noteCount = 1234")).Charts!);
+        Assert.Equal([onRise], (await Ask("noteCount = none", mix: MixEnum.Rise)).Charts);
+
+        Seed(MixEnum.Phoenix2, learned);
+        _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>())).ReturnsAsync(catalog.With(learned));
+        Assert.Equal([learned], (await Ask("noteCount = 1234")).Charts);
+        Assert.Equal([onRise], (await Ask("noteCount = none", mix: MixEnum.Rise)).Charts);
+
+        _charts.Verify(c => c.GetCharts(MixEnum.Phoenix2, null, null, null, It.IsAny<CancellationToken>()), Times.Exactly(2));
+        _charts.Verify(c => c.GetCharts(MixEnum.Rise, null, null, null, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -386,6 +414,19 @@ public sealed class FindChartsHandlerTests
 
         _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 12, 28, 0, 0, 0, TimeSpan.Zero));
         Assert.Equal([chart], (await Ask("recordedDays = 1", PlayerOne)).Charts);
+    }
+
+    private async Task<TimeSpan?> TimeTheFactsAreKept()
+    {
+        var entry = new Mock<ICacheEntry>();
+        entry.SetupAllProperties();
+        var cache = new Mock<IMemoryCache>();
+        cache.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(() => Mock.Of<ICacheEntry>());
+        cache.Setup(c => c.CreateEntry(PqlMix.CacheKey(MixEnum.Phoenix2))).Returns(entry.Object);
+
+        await Handler(cache.Object).Handle(new FindChartsQuery(MixEnum.Phoenix2, "", null), CancellationToken.None);
+
+        return entry.Object.AbsoluteExpirationRelativeToNow;
     }
 
     private PqlFactReader Facts(IMemoryCache? cache = null)

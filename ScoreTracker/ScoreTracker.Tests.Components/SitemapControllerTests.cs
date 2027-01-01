@@ -122,11 +122,11 @@ public sealed class SitemapControllerTests
             "/Charts/fiesta/adios/s6", "/Charts/nx-new-xenesis/alone/s5", "/Charts/phoenix/adios/s8", "/Charts/phoenix/twin/s9",
             "/Charts/prime-2/pick-me/s16"
         }, listed.OrderBy(p => p, StringComparer.Ordinal));
-        var addresses = new ChartUrlResolver(mediator.Object, new MemoryCache(new MemoryCacheOptions()));
+        var addresses = new ChartUrlResolver(mediator.Object);
         foreach (var path in listed)
         {
             var parts = path.Split('/');
-            var opened = await addresses.ResolveHistorical(parts[2], parts[3], parts[4], MixEnum.Phoenix, CancellationToken.None);
+            var opened = await addresses.ResolveHistorical(parts[2], parts[3], parts[4], CancellationToken.None);
             Assert.Equal(path, opened!.CanonicalPath);
         }
     }

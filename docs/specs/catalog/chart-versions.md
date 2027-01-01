@@ -245,13 +245,13 @@ date in the page's language (see LANG-010). A version is numbered when its name 
 - **THEN** its Debuted in tile reads `JE`
 
 ### Requirement: VERSION-012 How soon a change to the versions shows
-A mix's version list - what `GET api/v2/versions` lists and what the version pickers offer - MUST be read from a copy
-kept for up to fourteen days or until the site restarts; adding a version from the Bulk Add Charts page MUST replace
-the copy from the next read, and Clear Cache MUST NOT (see CATALOG-013). A chart's versions, their names and
-dates as the chart page and the v2 chart rows give them, and the counts `GET api/v2/versions` gives MUST be read from
-the mix's chart list, and so change as CATALOG-012 says.
+A mix's version list - what `GET api/v2/versions` lists and what the version pickers offer - MUST be read from the
+catalog's copy (see CATALOG-012), so a change to it MUST show up to a day later, or at once when the maintainer uses
+Clear Cache (see CATALOG-013). A version added from the Bulk Add Charts page MUST show from the next read. A chart's
+versions, their names and dates as the chart page and the v2 chart rows give them, and the counts
+`GET api/v2/versions` gives MUST be read from the same copy, and so change with it.
 
-#### Scenario: a version added mid-fortnight
+#### Scenario: a version added since
 - **GIVEN** a tool read `GET api/v2/versions?mix=Phoenix2` an hour ago
 - **AND** the maintainer has since added the version `1.02.0` on the Bulk Add Charts page
 - **WHEN** the tool reads the list again

@@ -1,38 +1,26 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
-using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
 internal sealed class EFMixVersionRepository : IMixVersionRepository
 {
-    private readonly IMemoryCache _cache;
+    private readonly ChartCatalogKeeper _catalog;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFMixVersionRepository(IMemoryCache cache, IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFMixVersionRepository(IDbContextFactory<ChartAttemptDbContext> factory, ChartCatalogKeeper catalog)
     {
-        _cache = cache;
         _factory = factory;
+        _catalog = catalog;
     }
 
-    public async Task<IReadOnlyList<MixVersion>> GetVersions(MixEnum mix, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<VersionStamp>> GetVersions(MixEnum mix, CancellationToken cancellationToken = default)
     {
-        var mixId = MixIds.For(mix);
-        return (await _cache.GetOrCreateAsync(VersionsKey(mixId), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(14);
-            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            IReadOnlyList<MixVersion> versions = await database.Set<MixVersionEntity>()
-                .Where(v => v.MixId == mixId)
-                .OrderBy(v => v.SortOrder).ThenBy(v => v.Name)
-                .Select(v => new MixVersion(v.Id, mix, v.Name, v.ReleaseDate, v.SortOrder))
-                .ToListAsync(cancellationToken);
-            return versions;
-        }))!;
+        return (await _catalog.Get(cancellationToken)).VersionsOf(mix);
     }
 
     public async Task<Guid> Create(MixEnum mix, string name, DateOnly? releaseDate,
@@ -59,12 +47,7 @@ internal sealed class EFMixVersionRepository : IMixVersionRepository
         };
         await database.Set<MixVersionEntity>().AddAsync(entity, cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
-        _cache.Remove(VersionsKey(mixId));
+        _catalog.Forget();
         return entity.Id;
-    }
-
-    private static string VersionsKey(Guid mixId)
-    {
-        return CacheKeys.Mix(nameof(EFMixVersionRepository), mixId, nameof(GetVersions));
     }
 }

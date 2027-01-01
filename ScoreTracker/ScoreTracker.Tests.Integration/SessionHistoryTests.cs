@@ -37,7 +37,7 @@ public sealed class SessionHistoryTests : IAsyncLifetime
     {
         _fixture = fixture;
         _seed = new TestDataSeeder(fixture.DbContextFactory);
-        _charts = new EFChartRepository(new MemoryCache(new MemoryCacheOptions()), fixture.DbContextFactory);
+        _charts = CatalogOn.Charts(fixture.DbContextFactory);
     }
 
     public async Task InitializeAsync()

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Catalog.Domain;
-using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.SharedKernel.Caching;
@@ -18,12 +17,20 @@ namespace ScoreTracker.Catalog.Infrastructure;
 internal sealed class EFChartRepository : IChartRepository
 {
     private readonly IMemoryCache _cache;
+    private readonly ChartCatalogKeeper _catalog;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFChartRepository(IMemoryCache cache, IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFChartRepository(IMemoryCache cache, IDbContextFactory<ChartAttemptDbContext> factory,
+        ChartCatalogKeeper catalog)
     {
         _factory = factory;
         _cache = cache;
+        _catalog = catalog;
+    }
+
+    public Task<ChartCatalog> GetCatalog(CancellationToken cancellationToken = default)
+    {
+        return _catalog.Get(cancellationToken);
     }
 
     public async Task<IEnumerable<Name>> GetSongNames(MixEnum mix, CancellationToken cancellationToken = default)
@@ -247,11 +254,7 @@ internal sealed class EFChartRepository : IChartRepository
         entity.NoteCount = noteCount;
         await database.SaveChangesAsync(cancellationToken);
 
-        var cache = await GetAllCharts(mix, cancellationToken);
-        if (cache.TryGetValue(chartId, out var chart))
-            cache[chartId] = chart with { Id = chartId, NoteCount = noteCount };
-        _cache.Remove(MixLevelsCacheKey);
-        _cache.Remove(PqlMix.CacheKey(mix));
+        _catalog.Learn(mix, chartId, noteCount);
     }
 
 
@@ -361,14 +364,8 @@ internal sealed class EFChartRepository : IChartRepository
 
     public void ClearCache()
     {
-        foreach (var mix in Enum.GetValues<MixEnum>())
-        {
-            _cache.Remove(ChartCacheKey(MixIds.For(mix), SeasonId.AllTime));
-            _cache.Remove(PqlMix.CacheKey(mix));
-        }
-
-        _cache.Remove($"{nameof(EFChartRepository)}_{nameof(GetChartVideoInformation)}");
-        _cache.Remove(MixLevelsCacheKey);
+        _catalog.Forget();
+        _cache.Remove(VideoCacheKey);
     }
 
     public async Task<IReadOnlySet<Guid>> GetKnownIds(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
@@ -455,137 +452,28 @@ internal sealed class EFChartRepository : IChartRepository
         return printed.Select(c => rated.TryGetValue(c.Id, out var chart) ? chart : c).ToArray();
     }
 
-    public async Task<IReadOnlyList<(Guid ChartId, MixEnum Mix, int Level, int? NoteCount, VersionStamp? AddedIn)>>
-        GetChartMixLevels(CancellationToken cancellationToken = default)
+    private async Task<IReadOnlyDictionary<Guid, Chart>> GetAllCharts(MixEnum mix, CancellationToken cancellationToken)
     {
-        return (await _cache.GetOrCreateAsync(MixLevelsCacheKey, async entry =>
-        {
-            entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
-            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            var rows = await (from cm in database.ChartMix
-                    join v in database.Set<MixVersionEntity>() on cm.AddedInVersionId equals v.Id into versions
-                    from v in versions.DefaultIfEmpty()
-                    select new
-                    {
-                        cm.ChartId, cm.MixId, cm.Level, cm.NoteCount,
-                        VersionName = v == null ? null : v.Name,
-                        VersionDate = v == null ? null : v.ReleaseDate,
-                        VersionOrder = v == null ? (int?)null : v.SortOrder
-                    })
-                .ToArrayAsync(cancellationToken);
-            return (IReadOnlyList<(Guid, MixEnum, int, int?, VersionStamp?)>)rows
-                .Select(r =>
-                {
-                    var mix = MixIds.ToEnum(r.MixId);
-                    return (r.ChartId, mix, r.Level, r.NoteCount,
-                        r.VersionName == null
-                            ? null
-                            : new VersionStamp(mix, r.VersionName, r.VersionDate, r.VersionOrder!.Value));
-                })
-                .ToArray();
-        }))!;
+        return (await GetCatalog(cancellationToken)).In(mix);
     }
 
-    internal static string ChartCacheKey(Guid mixId, SeasonId season)
-    {
-        return CacheKeys.Viewer(nameof(EFChartRepository), mixId, season, nameof(GetAllCharts));
-    }
-
-    private const string MixLevelsCacheKey = $"{nameof(EFChartRepository)}__ChartMixLevels";
-
-    private Task<IDictionary<Guid, Chart>> GetAllCharts(MixEnum mix, CancellationToken cancellationToken)
-    {
-        return GetAllCharts(mix, SeasonId.AllTime, cancellationToken);
-    }
-
-    private async Task<IDictionary<Guid, Chart>> GetAllCharts(MixEnum mix, SeasonId season,
+    private async Task<IReadOnlyDictionary<Guid, Chart>> GetAllCharts(MixEnum mix, SeasonId season,
         CancellationToken cancellationToken)
     {
         var mixId = MixIds.For(mix);
-        if (!season.IsAllTime)
-            return await _cache.GetOrCreateAsync<IDictionary<Guid, Chart>>(ChartCacheKey(mixId, season), async entry =>
-            {
-                entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromHours(1);
-                var printed = await GetAllCharts(mix, SeasonId.AllTime, cancellationToken);
-                await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-                var value = season.Value;
-                var ratings = await database.Set<ChartSeasonEntity>()
-                    .Where(r => r.SeasonId == value && r.MixId == mixId)
-                    .ToDictionaryAsync(r => r.ChartId, r => r.Level, cancellationToken);
-                return printed.ToDictionary(p => p.Key,
-                    p => ratings.TryGetValue(p.Key, out var rating)
-                        ? p.Value with { Level = DifficultyLevel.From(rating) }
-                        : p.Value);
-            }) ?? new Dictionary<Guid, Chart>();
-
-        return await _cache.GetOrCreateAsync<IDictionary<Guid, Chart>>(ChartCacheKey(mixId, season), async entry =>
+        return (await _cache.GetOrCreateAsync(CacheKeys.Viewer(nameof(EFChartRepository), mixId, season, nameof(GetAllCharts)), async entry =>
         {
-            entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
+            entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromHours(1);
+            var printed = await GetAllCharts(mix, cancellationToken);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            var firstHome = MixIds.For(ChartHome.DefaultMix);
-            var rows = await (from cm in database.ChartMix
-                    join c in database.Chart on cm.ChartId equals c.Id
-                    join s in database.Song on c.SongId equals s.Id
-                    join v in database.Set<MixVersionEntity>() on cm.AddedInVersionId equals v.Id into versions
-                    from v in versions.DefaultIfEmpty()
-                    join om in database.ChartMix on new { cm.ChartId, MixId = c.OriginalMixId } equals new { om.ChartId, om.MixId } into origins
-                    from om in origins.DefaultIfEmpty()
-                    join dv in database.Set<MixVersionEntity>() on om.AddedInVersionId equals dv.Id into debuts
-                    from dv in debuts.DefaultIfEmpty()
-                    join hm in database.ChartMix on new { cm.ChartId, MixId = firstHome } equals new { hm.ChartId, hm.MixId } into homes
-                    from hm in homes.DefaultIfEmpty()
-                    let home = hm ?? om
-                    join sm in database.Set<SongMixEntity>() on new { cm.MixId, c.SongId } equals new { sm.MixId, sm.SongId } into songMixes
-                    from sm in songMixes.DefaultIfEmpty()
-                    where cm.MixId == mixId
-                    select new
-                    {
-                        c.Id,
-                        c.OriginalMixId,
-                        SongName = s.Name,
-                        SongType = s.Type,
-                        s.ImagePath,
-                        s.Duration,
-                        s.Artist,
-                        s.MinBpm,
-                        s.MaxBpm,
-                        ChartType = c.Type,
-                        cm.Level,
-                        c.StepArtist,
-                        cm.NoteCount,
-                        cm.LegacySlot,
-                        cm.IsGhost,
-                        c.PlayerCount,
-                        VersionName = v == null ? null : v.Name,
-                        VersionDate = v == null ? null : v.ReleaseDate,
-                        VersionOrder = v == null ? (int?)null : v.SortOrder,
-                        DebutVersionName = dv == null ? null : dv.Name,
-                        DebutVersionDate = dv == null ? null : dv.ReleaseDate,
-                        DebutVersionOrder = dv == null ? (int?)null : dv.SortOrder,
-                        HomeMixId = home == null ? (Guid?)null : home.MixId,
-                        HomeLevel = home == null ? (int?)null : home.Level,
-                        HomeSlot = home == null ? null : home.LegacySlot,
-                        Channel = sm == null ? null : sm.Channel
-                    })
-                .ToListAsync(cancellationToken);
-            return rows.ToDictionary(r => r.Id, r => new Chart(r.Id, MixIds.ToEnum(r.OriginalMixId),
-                new Song(r.SongName, Enum.Parse<SongType>(r.SongType), new Uri(r.ImagePath), r.Duration,
-                    r.Artist ?? "Unknown",
-                    Bpm.From(r.MinBpm, r.MaxBpm),
-                    ChannelHelperMethods.TryParse(r.Channel, out var channel) ? channel : null),
-                Enum.Parse<ChartType>(r.ChartType),
-                r.Level, mix, r.StepArtist, r.NoteCount,
-                LegacySlotHelperMethods.ToNullableLegacySlot(r.LegacySlot),
-                r.PlayerCount,
-                r.VersionName == null ? null : new VersionStamp(mix, r.VersionName, r.VersionDate, r.VersionOrder!.Value),
-                r.DebutVersionName == null
-                    ? null
-                    : new VersionStamp(MixIds.ToEnum(r.OriginalMixId), r.DebutVersionName, r.DebutVersionDate,
-                        r.DebutVersionOrder!.Value),
-                r.IsGhost,
-                r.HomeMixId == null
-                    ? null
-                    : new ChartHome(MixIds.ToEnum(r.HomeMixId.Value), r.HomeLevel!.Value, LegacySlotHelperMethods.ToNullableLegacySlot(r.HomeSlot))));
-        });
+            var value = season.Value;
+            var ratings = await database.Set<ChartSeasonEntity>()
+                .Where(r => r.SeasonId == value && r.MixId == mixId)
+                .ToDictionaryAsync(r => r.ChartId, r => r.Level, cancellationToken);
+            return (IReadOnlyDictionary<Guid, Chart>)printed.ToDictionary(p => p.Key,
+                p => ratings.TryGetValue(p.Key, out var rating)
+                    ? p.Value with { Level = DifficultyLevel.From(rating) }
+                    : p.Value);
+        }))!;
     }
 }

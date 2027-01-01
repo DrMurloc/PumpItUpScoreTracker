@@ -95,7 +95,7 @@ public static class AdminParts
         Buttons =
         [
             new("bulk-add", "Add songs from a file", "Bulk Add Charts", "Adds a patch’s new songs and charts from one file, after a preview", "Every new patch", new(Minutes, Undo: No)) { Opens = "/Admin/BulkAddCharts" },
-            new("clear-cache", "Clear the chart cache", "Clear Cache", "Makes changes to charts, songs and videos show at once instead of in up to two weeks", "After a script that changes charts or songs", new(AtOnce, Again: Safe))
+            new("clear-cache", "Clear the chart cache", "Clear Cache", "Makes changes to charts, songs and videos show at once. By themselves they take a day, videos two weeks", "After a script that changes charts or songs", new(AtOnce, Again: Safe))
                 { Word = "Clear", Sends = _ => new ClearChartCacheCommand() },
             new("chart-video", "Change a chart’s video", "Update Chart", "Sets one chart’s video and channel", "When a video is wrong or missing", new(AtOnce, Undo: "Save the old one again")) { Form = ButtonForm.ChartVideo },
             new("piucenter-upload", "Load step charts from a file", "Upload PIU Center Snapshot", "Loads a release from a zip file", "With every new release", new(Minutes, Again: Safe)) { Opens = "/Admin/PiuCenter" },

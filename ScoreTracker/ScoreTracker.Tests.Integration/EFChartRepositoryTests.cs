@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Repositories;
@@ -27,8 +26,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFChartRepository BuildRepository() =>
-        new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+    private EFChartRepository BuildRepository() => CatalogOn.Charts(_fixture.DbContextFactory);
 
     [Fact]
     [Trait("Verifies", "CATALOG-004")]
@@ -60,7 +58,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "CPAGE-001")]
-    public async Task AChartsHomeIsPhoenixOrElseTheMixItCameOutOnWhicheverMixItIsReadOn()
+    public async Task AChartsHomeIsPhoenixOrTheMixItCameOutOnOrTheNewestWhicheverMixItIsReadOn()
     {
         var writer = BuildRepository();
         foreach (var mix in new[] { MixEnum.Prex3, MixEnum.Phoenix }) await _seed.EnsureMixAsync(MixIds.For(mix));
@@ -68,6 +66,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         var (stayed, left, gone) = (await CameOutOnPrex3(6), await CameOutOnPrex3(9), await CameOutOnPrex3(7));
         await _seed.AddToMixAsync(stayed, MixIds.For(MixEnum.Phoenix), 8);
         foreach (var chart in new[] { stayed, left, gone }) await _seed.AddToMixAsync(chart, MixIds.For(MixEnum.Infinity), 10);
+        await _seed.AddToMixAsync(gone, MixIds.For(MixEnum.Exceed2), 8);
         await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
         {
             await database.ChartMix.Where(row => row.ChartId == left && row.Level == 9)
@@ -79,7 +78,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
 
         Assert.Equal(new ChartHome(MixEnum.Phoenix, 8), charts[stayed].Home);
         Assert.Equal(new ChartHome(MixEnum.Prex3, 9, LegacySlot.Crazy), charts[left].Home);
-        Assert.Null(charts[gone].Home);
+        Assert.Equal(new ChartHome(MixEnum.Infinity, 10), charts[gone].Home);
 
         Task<Guid> CameOutOnPrex3(int level) => writer.CreateChart(MixEnum.Prex3, song, ChartType.Single, level,
             "PUMP IT UP Official", new Uri($"https://www.youtube.com/embed/{level}"), "BanYa");
@@ -532,20 +531,69 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GetChartMixLevelsCarriesEachRowsPatch()
+    [Trait("Verifies", "CATALOG-012")]
+    public async Task EveryMixAndItsVersionsAreReadOnceWithFiveStatements()
+    {
+        var chartId = await _seed.SeedPhoenixChartAsync();
+        foreach (var mix in new[] { MixEnum.XX, MixEnum.Rise }) await _seed.AddToMixAsync(chartId, MixIds.For(mix), 15);
+        var watch = new ReadWatch();
+        var database = watch.On(_fixture);
+        var keeper = CatalogOn.Keeper(database);
+        var charts = CatalogOn.Charts(database, keeper);
+
+        foreach (var mix in new[] { MixEnum.Phoenix, MixEnum.XX, MixEnum.Rise }) Assert.Single(await charts.GetCharts(mix));
+        foreach (var mix in Enum.GetValues<MixEnum>()) Assert.Empty(await new EFMixVersionRepository(database, keeper).GetVersions(mix));
+        Assert.Equal(3, (await charts.GetCatalog()).Find(chartId)!.On.Count);
+
+        Assert.Equal(5, watch.Reads.Count);
+    }
+
+    [Fact]
+    public async Task AChartIsHeldOnEveryMixItWasOnOldestFirstAsItStoodThere()
     {
         var version = await _seed.SeedMixVersionAsync(TestDataSeeder.PhoenixMixId, "2.06.0", new DateOnly(2024, 12, 26), 160);
-        var stamped = await _seed.SeedPhoenixChartAsync(addedInVersionId: version);
-        var bare = await _seed.SeedPhoenixChartAsync();
+        var chartId = await _seed.SeedPhoenixChartAsync(18, addedInVersionId: version);
+        await _seed.AddToMixAsync(chartId, MixIds.For(MixEnum.Phoenix2), 20, isGhost: true);
+        await _seed.AddToMixAsync(chartId, MixIds.For(MixEnum.Infinity), 17);
+        await _seed.AddToMixAsync(chartId, MixIds.For(MixEnum.Prime), 16);
 
-        var rows = await BuildRepository().GetChartMixLevels();
+        var chart = (await BuildRepository().GetCatalog()).Find(chartId)!;
 
-        var stampedRow = rows.Single(r => r.ChartId == stamped);
-        Assert.Equal(MixEnum.Phoenix, stampedRow.Mix);
-        Assert.Equal("2.06.0", stampedRow.AddedIn?.Version);
-        Assert.Equal(new DateOnly(2024, 12, 26), stampedRow.AddedIn?.ReleaseDate);
-        Assert.Equal(160, stampedRow.AddedIn?.SortOrder);
-        Assert.Null(rows.Single(r => r.ChartId == bare).AddedIn);
+        Assert.Equal([(MixEnum.Infinity, 17), (MixEnum.Prime, 16), (MixEnum.Phoenix, 18), (MixEnum.Phoenix2, 20)],
+            chart.On.Select(on => (on.Mix, (int)on.Level)));
+        Assert.Equal(new VersionStamp(MixEnum.Phoenix, "2.06.0", new DateOnly(2024, 12, 26), 160), chart.In(MixEnum.Phoenix)!.AddedIn);
+        Assert.Equal([true], chart.On.Where(on => on.AddedIn == null && on.IsGhost).Select(on => on.Mix == MixEnum.Phoenix2));
+    }
+
+    [Fact]
+    public async Task TwoSongsOfOneNameAreTwoSongsEachWithItsOwnCharts()
+    {
+        await _seed.EnsurePhoenixMixAsync();
+        var writer = BuildRepository();
+        var (kara, sidSound) = (await CreateSongAsync(writer, "Step"), await CreateSongAsync(writer, "STEP"));
+        foreach (var (song, level) in new[] { (kara, 9), (sidSound, 18), (sidSound, 20) })
+            await writer.CreateChart(MixEnum.Phoenix, song, ChartType.Single, level, "Channel", new Uri($"https://example.invalid/{level}"), "EXC");
+
+        var songs = (await BuildRepository().GetCatalog()).Songs.ToDictionary(song => song.Id);
+
+        Assert.Equal([9], LevelsOf(kara));
+        Assert.Equal([18, 20], LevelsOf(sidSound));
+
+        IEnumerable<int> LevelsOf(Guid song) => songs[song].Charts.SelectMany(chart => chart.On).Select(on => (int)on.Level).Order();
+    }
+
+    [Fact]
+    [Trait("Verifies", "CATALOG-001")]
+    public async Task RowsOfAMixTheSiteDoesntKnowYetTakeNothingFromTheOthers()
+    {
+        var (toCome, onBoth) = (Guid.NewGuid(), await _seed.SeedPhoenixChartAsync(18));
+        await _seed.SeedMixVersionAsync(toCome, "1.00.0");
+        await _seed.AddToMixAsync(onBoth, toCome, 19);
+        await _seed.AddToMixAsync(await _seed.SeedChartAsync(), toCome, 21);
+
+        var catalog = await BuildRepository().GetCatalog();
+
+        Assert.Equal(MixEnum.Phoenix, Assert.Single(Assert.Single(catalog.Charts).On).Mix);
     }
 
     [Fact]
