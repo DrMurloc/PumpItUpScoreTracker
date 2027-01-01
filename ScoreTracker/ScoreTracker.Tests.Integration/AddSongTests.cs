@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Commands;
+using ScoreTracker.Catalog.Domain.Patches;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
@@ -277,5 +278,54 @@ public sealed class AddSongTests(SqlServerFixture fixture) : IAsyncLifetime
 
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         Assert.Equal(["https://piuimages.arroweclip.se/songs/Skyfall-p2.png", Jacket.ToString()], await database.Song.OrderBy(song => song.Name).Select(song => song.ImagePath).ToArrayAsync());
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-009")]
+    public async Task ASongThatIsPartlyInGetsOnlyTheChartsItLacks()
+    {
+        var song = (await AddAsync(Song(charts: [Chart(ChartType.Single, 11, "one1"), Chart(ChartType.Single, 17, null, null)])))!.Id;
+        var (before, charts) = (await EveryTable.Of(fixture), await ChartsOfAsync(song));
+        var late = Song("Skyfall", "다른 이름", Chart(ChartType.Single, 17, "late"), Chart(ChartType.Double, 20, "late")) with { Joins = song, IsPartlyIn = true, Channel = Channel.KPop };
+
+        Assert.Equal(song, (await AddAsync(late))!.Id);
+
+        var now = await ChartsOfAsync(song);
+        Assert.Equal("Double20 SUNNY x1 from Phoenix220 in 1.05.0 late PUMP IT UP Official -", Assert.Single(now.Except(charts)).Said);
+        var after = await EveryTable.Of(fixture);
+        Assert.Equal(["[scores].[Chart]", "[scores].[ChartMix]", "[scores].[ChartVideo]"], after.Where(table => before[table.Key] != table.Value).Select(table => table.Key).Order());
+        Assert.Null(await AddAsync(late));
+        Assert.Equal(after, await EveryTable.Of(fixture));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-012")]
+    public async Task AHalfDoubleIsAGhostOnceAndNeverInPlaceOfAChart()
+    {
+        var (_, singles) = await GivenOnAsync(MixEnum.Rise, "Bamboo", "뱀부", 12, 18);
+        await using (var database = await fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            database.ChartMix.Add(new ChartMixEntity { Id = Guid.NewGuid(), ChartId = singles[18], MixId = MixIds.Phoenix2, Level = 18 });
+            await database.SaveChangesAsync();
+        }
+
+        var songs = _site.Get<ICatalogSongRepository>();
+        var added = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => songs.AddGhosts(MixEnum.Phoenix2, [(singles[12], 12), (singles[18], 18)], CancellationToken.None)));
+
+        Assert.Equal([0, 0, 0, 1], added.Order());
+        await using var after = await fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal([(12, true), (18, false)], (await after.ChartMix.Where(place => place.MixId == MixIds.Phoenix2).OrderBy(place => place.Level).ToArrayAsync()).Select(place => (place.Level, place.IsGhost)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BULKADD-008")]
+    public async Task ASongTakesSevenStatementsWithOneChartOrWithTen()
+    {
+        await _site.Send(new AddSongCommand(MixEnum.Phoenix2, "1.05.0", null, Song(charts: Chart(ChartType.Single, 1, "one1"))));
+
+        var few = await _site.Statements(() => AddAsync(Song("Starfall", "스타폴", Chart(ChartType.Single, 2, "two2"))));
+        var many = await _site.Statements(() => AddAsync(Song("Moonfall", "문폴", Enumerable.Range(3, 10).Select(level => Chart(ChartType.Single, level, $"m{level:000}")).ToArray())));
+
+        Assert.Equal((7, 7), (few.Count, many.Count));
     }
 }
