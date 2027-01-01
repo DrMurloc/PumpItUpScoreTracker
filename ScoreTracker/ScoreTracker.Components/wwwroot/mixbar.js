@@ -29,7 +29,7 @@
     $('.you', bar)?.setAttribute('aria-pressed', String(you)); strip.setAttribute('aria-valuenow', on.at(-1)); strip.setAttribute('aria-valuetext', isAhead ? aloud(bar, on, you) : strip.dataset.rests);
     if (isAhead) showWords(bar, on, you); if (isHeld && !held.byKeys) showGlass(bar, on, you); fit(bar);
   };
-  const aloud = (bar, on, you) => { const stop = stopsOf(bar)[on[0]]; return on.length > 1 ? nameOf(bar, on) : `${stop.dataset.short}, ${sayOf(stop, you ? stop.dataset.yours : stop.dataset.plain, you).join('')}`; };
+  const aloud = (bar, on, you) => { const stop = stopsOf(bar)[on[0]]; return on.length > 1 ? nameOf(bar, on) : [stop.dataset.short, sayOf(stop, you ? stop.dataset.yours : stop.dataset.plain, you).join('')].filter(Boolean).join(', '); };
   const showWords = (bar, on, you) => {
     const way = $('.way', bar), stops = stopsOf(bar), stop = stops[on[0]], isOne = on.length === 1, isWide = shapeOf(bar) === 'wide', played = on.filter(at => is(stops[at], 'played')).length;
     write(way.firstElementChild, isOne && isWide ? stop.dataset.name : nameOf(bar, on));
