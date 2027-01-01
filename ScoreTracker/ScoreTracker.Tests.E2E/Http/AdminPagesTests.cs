@@ -29,6 +29,11 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         foreach (var (name, kind) in new[] { ("process-pass-tier-list", "Job"), ("retry-webhook-deliveries", "Job"), ("Backfill max combos", "Press") }) await SeedACrashAsync(name, kind);
         await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
         await database.Database.ExecuteSqlInterpolatedAsync($"INSERT scores.Tool (Id, OwnerUserId, Name, Visibility, Kind, AcceptsAllToolsShare, WebhookMode, CreatedAt) VALUES (NEWID(), {_owner.Id}, 'Example Tracker', 'Private', 'Integrated', 0, 'None', {DateTimeOffset.UtcNow})");
+        await KeepTheCatalogAsync();
+    }
+
+    private async Task KeepTheCatalogAsync()
+    {
         await using var visit = fixture.Site.CreateAsyncScope();
         await visit.ServiceProvider.GetRequiredService<IChartRepository>().GetCatalog();
     }
@@ -84,6 +89,7 @@ public sealed partial class AdminPagesTests(E2EAppFixture fixture) : IAsyncLifet
         AssertTook(10, statements);
 
         await using (var database = await fixture.DbContextFactory.CreateDbContextAsync()) await database.Database.ExecuteSqlRawAsync("DELETE scores.Run");
+        await KeepTheCatalogAsync();
         (page, statements) = await OpenAsync<AdminHome>("/Admin");
         Assert.Contains("Azure isn’t answering", WebUtility.HtmlDecode(page));
         AssertTook(9, statements);
