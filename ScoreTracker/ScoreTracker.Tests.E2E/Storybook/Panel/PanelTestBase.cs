@@ -133,6 +133,8 @@ public abstract class PanelTestBase(StorybookFixture storybook) : IClassFixture<
         await Expect(Box).ToHaveAttributeAsync("aria-expanded", "true");
     }
 
+    protected Task UntilTheImportsNoteHasPushedTheRowsDownAsync() => Expect(Panel.Locator("[data-panel=import-offline]")).ToBeVisibleAsync();
+
     protected async Task ExpectClosedAsync()
     {
         await Expect(Panel).ToBeHiddenAsync();

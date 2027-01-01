@@ -122,6 +122,7 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     {
         await OpenPhoneAsync(engine);
         await OpenSheetAsync();
+        await UntilTheImportsNoteHasPushedTheRowsDownAsync();
         await ShowKeyboardAsync(AboveAKeyboard);
 
         var sheet = await BoxOfAsync(Panel);
