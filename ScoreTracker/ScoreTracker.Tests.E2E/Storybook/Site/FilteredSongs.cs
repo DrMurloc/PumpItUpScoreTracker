@@ -32,12 +32,13 @@ internal static class FilteredSongs
     public static (ChartListPage Page, IReadOnlySet<Guid> Found) Answer(GetChartListQuery asked)
     {
         var mixes = InTheList(asked.Mixes).Mixes;
-        var filter = asked.FilterIsFrom is { } from ? OnItsWay(asked.Filter, from, asked.UserId).To(PqlContext.OfEveryMix(mixes, PqlPlayer.Nobody, asked.UserId, CancellationToken.None)) : asked.Filter ?? "";
+        var (there, onItsWay) = (PqlContext.OfEveryMix(mixes, PqlPlayer.Nobody, asked.UserId, CancellationToken.None), asked.FilterIsFrom is { } from ? OnItsWay(asked.Filter, from, asked.UserId) : null);
+        var filter = onItsWay?.To(there) ?? asked.Filter ?? "";
         var search = new ChartListSearch(PqlContext.OfEveryMix(mixes, asked.UserId == null ? PqlPlayer.Nobody : InTheList(asked.Mixes).Player, asked.UserId, CancellationToken.None), filter, Named(mixes, asked.Text));
         var found = Enumerable.Range(0, mixes.Charts.Count).Where(search.Found.Holds).Select(at => mixes.Charts[at].Chart.Id).ToHashSet();
         return (new ChartListPage([], found.Count, asked.Page ?? 1)
         {
-            Filter = filter, WrittenFilter = search.Written, IsWhole = search.IsWhole, LeftOut = search.LeftOut, Conditions = search.Conditions, CountWithoutText = search.CountWithoutText, QuickFilters = search.QuickFilters,
+            Filter = filter, WrittenFilter = search.Written, IsWhole = search.IsWhole, LeftOut = search.LeftOut, Conditions = search.Conditions, CountWithoutText = search.CountWithoutText, QuickFilters = search.QuickFilters, HasOtherQuickFiltersOn = onItsWay?.HasOthersOn(there, filter) == true,
             KnownFields = mixes.Fields.Select(field => field.Name).ToArray()
         }, found);
     }
