@@ -95,9 +95,9 @@ else
 
     private string? Cut => Item.Song.Type switch
     {
-        SongType.ShortCut => L["Short Cut"],
-        SongType.FullSong => L["Full Song"],
-        SongType.Remix => L["Remix"],
+        SongType.ShortCut => L["Short Cut"].Value,
+        SongType.FullSong => L["Full Song"].Value,
+        SongType.Remix => L["Remix"].Value,
         _ => null
     };
 
