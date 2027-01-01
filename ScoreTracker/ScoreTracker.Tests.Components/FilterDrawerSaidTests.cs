@@ -45,6 +45,15 @@ public sealed class FilterDrawerSaidTests : ComponentTestBase
         Assert.Equal(1, _cleared);
     }
 
+    [Theory]
+    [InlineData("savedIn = none", "On neither of your lists")]
+    [InlineData("savedIn <> none", "On one of your lists")]
+    [InlineData("savedIn <> 'To Do'", "Not on your To Do list")]
+    [InlineData("savedIn <> 'Favorites'", "Not in your Favorites")]
+    [InlineData("stepArtist = none", "Step artist not known")]
+    [InlineData("artist = none", "Song artist not known")]
+    public void WhatIsntThereHasWordsOfItsOwn(string filter, string says) => Assert.Equal([says], Words(Said(filter), ""));
+
     [Fact]
     public void WhereThereIsNoRoomForAllOfThemTheLastPlaceSaysHowManyMoreThereAre()
     {

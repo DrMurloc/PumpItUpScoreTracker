@@ -148,8 +148,11 @@ public sealed class FilterDrawerTests(StorybookFixture storybook) : LabTest(stor
     {
         await OpenItAsync(engine, phone: width < 960, width: width, height: height);
         await InTheDrawerAsync(phone: width < 960);
-        foreach (var fold in await Options.Locator(".fd-fold > summary").AllAsync()) await fold.ClickAsync();
-        await Expect(Options.Locator("[aria-busy]")).ToHaveCountAsync(0);
+        foreach (var fold in await Options.Locator(".fd-fold").AllAsync())
+        {
+            await fold.Locator("summary").ClickAsync();
+            await Expect(fold.Locator("[aria-busy]")).ToHaveCountAsync(0);
+        }
 
         var wide = await Page.EvaluateAsync<string[]>("""
             () => { const body = document.querySelector('#filters > .body'), end = body.getBoundingClientRect().right; return body.scrollWidth > body.clientWidth + 1 ? [...body.querySelectorAll('*')].filter(each => each.getBoundingClientRect().right > end + 1).map(each => each.className || each.tagName) : []; }

@@ -137,8 +137,10 @@
     new MutationObserver(() => hear(field)).observe(field, { attributes: true, attributeFilter: ['data-puts', 'data-answer'] }); hear(field); wide.observe(field); if (field.dataset.held === 'laid') field.dataset.laid = ''; draw(field, field.dataset.held === undefined ? null : JSON.parse(field.dataset.answer).lit);
     if (field.dataset.starts !== undefined) setTimeout(() => { if (layers()) { if (document.activeElement === boxOf(field)) open(field); } else if (!isAFinger() && !document.activeElement?.matches(':focus-visible')) { goOnAt(field, textOf(field).length); ask(field, { wish: 'list' }); } });
   });
+  const askedForItsFields = e => { const by = e.target.closest?.('[data-fields-of]'), field = by && document.getElementById(by.dataset.fieldsOf); return field && states.has(field) ? field : null; };
+  document.addEventListener('mousedown', e => { const field = askedForItsFields(e); if (field && document.activeElement === boxOf(field)) e.preventDefault(); });
   document.addEventListener('click', e => {
-    const by = e.target.closest?.('[data-fields-of]'), field = by && document.getElementById(by.dataset.fieldsOf); if (!field || !states.has(field) || isAsleep(field) || panelOf(field)) return;
+    const field = askedForItsFields(e); if (!field || isAsleep(field) || panelOf(field)) return;
     if (layers() && !of(field).isLaid) open(field); whenRight(field, () => ask(field, { fields: true }));
   });
 
