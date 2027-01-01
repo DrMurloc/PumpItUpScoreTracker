@@ -8,6 +8,7 @@ public static class ChartListSorts
 
     private static readonly IReadOnlyDictionary<ChartSearchSort, string> Names = new Dictionary<ChartSearchSort, string>
     {
+        [ChartSearchSort.YoursFirst] = "Yours first",
         [ChartSearchSort.Level] = "Level",
         [ChartSearchSort.ScoringLevel] = "Scoring level",
         [ChartSearchSort.PassDifficulty] = "Pass Difficulty",

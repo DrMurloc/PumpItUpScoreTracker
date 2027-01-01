@@ -24,7 +24,7 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public ChartListAddress For(bool isSignedIn)
     {
-        return isSignedIn || Sort is not (ChartSearchSort.MyGrade or ChartSearchSort.MyRecent)
+        return isSignedIn || Sort is not (ChartSearchSort.YoursFirst or ChartSearchSort.MyGrade or ChartSearchSort.MyRecent)
             ? this
             : this with { Sort = null, IsTurnedRound = false };
     }

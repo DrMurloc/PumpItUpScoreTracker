@@ -12,6 +12,8 @@ namespace ScoreTracker.Catalog.Application;
 internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader facts, ChartNameReader names)
 {
     private const double MoreThanAnyScore = 1_000_000_000;
+    private const double MoreThanAnyLevel = 100_000;
+    private const double MoreThanAnyMixes = 10_000_000;
 
     public async Task<IEnumerable<int>> Sort(IReadOnlyList<int> found, PqlMixes mixes, GetChartListQuery asked,
         PlayerBests bests, CancellationToken cancellationToken)
@@ -28,15 +30,26 @@ internal sealed class ChartListSorter(IChartRepository charts, ChartFactReader f
             ChartSearchSort.Bpm => mixes.Column(PqlFields.Bpm).High,
             ChartSearchSort.Nps => mixes.Column(PqlFields.Nps).High,
             ChartSearchSort.Duration => mixes.Column(PqlFields.Duration).High,
+            ChartSearchSort.YoursFirst when asked.UserId != null => YoursFirst,
             ChartSearchSort.MyGrade when asked.UserId != null => By(chart => bests.Of(chart.Chart) is { } best ? GradeOf(best) : null),
             ChartSearchSort.MyRecent when asked.UserId != null => By(chart => bests.Of(chart.Chart)?.RecordedOn.UtcTicks),
             _ => mixes.HardnessOf
         };
         var turn = asked.IsTurnedRound == (sort == ChartSearchSort.Name) ? -1 : 1;
         return found.Select(chart => (Place: chart, mixes.Charts[chart].Chart, Key: key(chart) * turn))
-            .OrderBy(each => double.IsNaN(each.Key)).ThenBy(each => each.Key).ThenBy(each => places[each.Chart.Song.Name])
+            .OrderBy(each => double.IsNaN(each.Key)).ThenBy(each => each.Key)
+            .ThenByDescending(each => sort == ChartSearchSort.YoursFirst ? mixes.HardnessOf(each.Place) : 0).ThenBy(each => places[each.Chart.Song.Name])
             .ThenBy(each => each.Chart.Type.Category()).ThenBy(each => each.Chart.Type).ThenBy(each => (int)each.Chart.Level)
             .Select(each => each.Place);
+
+        double YoursFirst(int chart)
+        {
+            var id = mixes.Charts[chart].Chart.Id;
+            var playedHere = mixes.Each.Count(mix => bests.Has(id, mix));
+            return playedHere == 0
+                ? double.NaN
+                : playedHere * MoreThanAnyMixes + bests.ByMix.Keys.Count(mix => bests.Has(id, mix)) * MoreThanAnyLevel + mixes.HardnessOf(chart);
+        }
 
         double? PlaceOf(PqlChart chart)
         {
