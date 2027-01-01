@@ -31,6 +31,7 @@ public sealed class ChartsExportControllerTests
 {
     private readonly Mock<IMediator> _mediator = new();
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
+    private readonly Mock<IFeatureToggleReader> _toggles = new();
     private readonly Mock<IUiSettingsAccessor> _uiSettings = new();
     private SearchChartsQuery? _lastQuery;
 
@@ -57,7 +58,9 @@ public sealed class ChartsExportControllerTests
 
     private ChartsExportController BuildController(string queryString)
     {
-        var controller = new ChartsExportController(_mediator.Object, _currentUser.Object, _uiSettings.Object)
+        var controller = new ChartsExportController(_mediator.Object, _currentUser.Object, _uiSettings.Object,
+            new ChartListAddressReader(_mediator.Object, Mock.Of<IDateTimeOffsetAccessor>()),
+            new FeatureGate(_toggles.Object, _currentUser.Object))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
@@ -82,6 +85,29 @@ public sealed class ChartsExportControllerTests
         Assert.StartsWith("Song,Level,Mix", csv);
         Assert.Null(_lastQuery!.Page);
         Assert.Equal(19, _lastQuery.LevelMin);
+    }
+
+    [Theory]
+    [InlineData("?Mix=Phoenix2&Text=slam&Filter=level%20%3E%3D%20S18&Sort=BPM~back&Page=2&Columns=Song", "slam",
+        "level >= S18", ChartSearchSort.Bpm, true)]
+    [InlineData("?Mix=Phoenix2&Song=slam&LevelMin=18&State=Unplayed&Sort=Name&Columns=Song", "slam",
+        "level >= 18 and played = false", ChartSearchSort.Name, false)]
+    public async Task WithEveryMixOnTheFileHoldsWhatTheListShowsForTheSameAddress(string query, string text,
+        string filter, ChartSearchSort sort, bool isTurnedRound)
+    {
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.EveryMix, null)).Returns(true);
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var asked = new List<GetChartListQuery>();
+        _mediator.Setup(m => m.Send(Capture.In(asked), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartListPage([MakeResult(songName: "Slam"), MakeResult(songName: "1950")], 2, 1));
+
+        var csv = Content(await BuildController(query).Export(CancellationToken.None));
+
+        Assert.Equal(["Song", "Slam", "1950"], csv.TrimEnd().Split('\n').Select(line => line.TrimEnd()));
+        var only = Assert.Single(asked);
+        Assert.Equal([MixEnum.Phoenix2], only.Mixes);
+        Assert.Equal((text, filter, sort, isTurnedRound, null), (only.Text, only.Filter, only.Sort, only.IsTurnedRound, only.Page));
+        Assert.Null(_lastQuery);
     }
 
     [Theory]

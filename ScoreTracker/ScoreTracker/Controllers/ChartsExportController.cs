@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -18,16 +20,20 @@ namespace ScoreTracker.Web.Controllers;
 /// </summary>
 public class ChartsExportController : Controller
 {
+    private readonly ChartListAddressReader _addresses;
     private readonly ICurrentUserAccessor _currentUser;
+    private readonly FeatureGate _features;
     private readonly IMediator _mediator;
     private readonly IUiSettingsAccessor _uiSettings;
 
     public ChartsExportController(IMediator mediator, ICurrentUserAccessor currentUser,
-        IUiSettingsAccessor uiSettings)
+        IUiSettingsAccessor uiSettings, ChartListAddressReader addresses, FeatureGate features)
     {
         _mediator = mediator;
         _currentUser = currentUser;
         _uiSettings = uiSettings;
+        _addresses = addresses;
+        _features = features;
     }
 
     [HttpGet("Charts/Export.csv")]
@@ -37,7 +43,6 @@ public class ChartsExportController : Controller
             ? explicitMix
             : await MixWithoutTheParameter(cancellationToken);
         var userId = _currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null;
-        var query = ChartSearchUrlParser.Parse(Request.Query, mix, userId);
 
         var requested = Request.Query["Columns"].ToString()
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -63,16 +68,30 @@ public class ChartsExportController : Controller
             return BadRequest("No exportable columns requested.");
 
 
-        var page = await _mediator.Send(query with { IncludeScoreCounts = columns.Any(c => c.CountsScores) },
-            cancellationToken);
+        var charts = await Charts(mix, userId, columns.Any(c => c.CountsScores), cancellationToken);
         var playCounts = columns.Any(c => c.Scope == ChartExport.Scope.Phoenix2Only) && userId != null
             ? await _mediator.Send(new GetPlayerChartPlayCountsQuery(userId.Value, mix), cancellationToken)
             : null;
         var context = new ChartExport.ExportContext($"{Request.Scheme}://{Request.Host}", playCounts, metrics);
-        var csv = ChartExport.Write(page.Results, columns, context, metricNames);
+        var csv = ChartExport.Write(charts, columns, context, metricNames);
 
         var scopeSlug = ChartSlugs.MixSlug(mix);
         return File(CsvText.ToBytes(csv), CsvText.ContentType, $"charts_{scopeSlug}.csv");
+    }
+
+    private async Task<IReadOnlyList<ChartSearchResult>> Charts(MixEnum mix, Guid? userId, bool withCounts,
+        CancellationToken cancellationToken)
+    {
+        if (!_features.IsOn(FeatureToggle.EveryMix))
+            return (await _mediator.Send(ChartSearchUrlParser.Parse(Request.Query, mix, userId) with
+                { IncludeScoreCounts = withCounts }, cancellationToken)).Results;
+
+        var address = await _addresses.Read(Request.Query, mix, cancellationToken);
+        return (await _mediator.Send(new GetChartListQuery(mix, userId)
+        {
+            Text = address.Text, Filter = address.Filter, Sort = address.Sort, IsTurnedRound = address.IsTurnedRound,
+            Page = null, IncludeScoreCounts = withCounts
+        }, cancellationToken)).Charts;
     }
 
     private async Task<MixEnum> MixWithoutTheParameter(CancellationToken cancellationToken)
