@@ -1,14 +1,14 @@
 const YOURS = '[data-sp-yours]', A_CHART = '[data-chart] > a.hit, a[data-chart]', A_WAY = '[data-sp-stays] a', A_PART = '.ap-part';
-let asked = 0, shown = location.href;
+let asked = 0, wanted = location.href;
 
 const isWaitingForTheLine = () => document.documentElement.dataset.offline !== undefined;
 const openParts = () => document.querySelectorAll(`${A_PART}:not([hidden])`).length;
-function open(part) { part.previousElementSibling.querySelector('.piu-more').hidden = true; part.hidden = false; }
+function open(part) { part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
 
 async function draw(address) {
-  const mine = ++asked, answer = await fetch(address); if (mine !== asked) return true; if (!answer.ok) return false;
+  const mine = ++asked; wanted = address; const answer = await fetch(address); if (mine !== asked) return true; if (!answer.ok) return false;
   const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (mine !== asked) return true; if (now.length !== here.length) return false;
-  here.forEach((part, at) => part.replaceChildren(...now[at].childNodes)); shown = address; return true;
+  here.forEach((part, at) => part.replaceChildren(...now[at].childNodes)); return true;
 }
 async function go(address) {
   const isFocused = document.activeElement?.matches(A_WAY); if (!await draw(address)) { location.assign(address); return; }
@@ -19,9 +19,9 @@ document.addEventListener('click', e => {
   const more = e.target.closest('[data-sp-more]');
   if (more) { const part = more.closest(A_PART).nextElementSibling; open(part); part.querySelector('a')?.focus({ preventScroll: true }); return; }
   const way = e.target.closest(A_WAY); if (!way || !PIU.isPlain(e)) return;
-  e.preventDefault(); if (way.href === shown) return; history.pushState(null, '', way.href); go(way.href);
+  e.preventDefault(); if (way.href === wanted) return; history.pushState(null, '', way.href); go(way.href);
 });
-addEventListener('popstate', () => { if (document.querySelector(A_WAY) && location.href !== shown) go(location.href); });
+PIU.onBack(() => { if (!document.querySelector(A_WAY)) return false; if (location.href !== wanted) go(location.href); return true; });
 
 export function start(root, server) {
   root.closest('.sp').addEventListener('click', e => {
