@@ -6,7 +6,7 @@ else if (Place is { } place)
 {
     <p class="where">@WithItInBold(place)</p>
 }
-<h2 class="piu-h2" tabindex="-1"><a class="page" href="@Chart.CanonicalPath()"><span translate="no">@Chart.Song.Name</span><Icon Name="IconName.Next" /><span class="piu-hide">, @L["Open its page"]</span></a></h2>
+<h2 class="piu-h2" tabindex="-1"><a class="page" href="@Chart.CanonicalPath()"><span translate="no">@Chart.Song.Name</span><Icon Name="IconName.Next" /><span class="piu-hide">, @L["Open its page"]</span></a>@if (OnMix is { } mix) {<small class="on-mix" translate="no">@mix.GetShortName()</small>}</h2>
 <span class="piu-hide" role="status">@(SaysIt && Place is { } now ? $"{Chart.Song.Name} {Chart.DifficultyDisplay}, {WhereItIs(now, now.At.ToString("N0"))}" : null)</span>
 
 @code {
@@ -19,6 +19,8 @@ else if (Place is { } place)
     [Parameter] public PlaceInList? Place { get; set; }
 
     [Parameter] public bool SaysIt { get; set; }
+
+    [Parameter] public MixEnum? OnMix { get; set; }
 
     private string WhereItIs(PlaceInList place, string at) => place.Folder is { } folder
         ? L["{0} of {1} in {2}", at, place.Of.ToString("N0"), folder]
