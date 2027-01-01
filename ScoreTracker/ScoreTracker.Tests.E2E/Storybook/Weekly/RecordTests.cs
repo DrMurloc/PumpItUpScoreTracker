@@ -55,6 +55,7 @@ public sealed class RecordTests(StorybookFixture storybook) : WeekTest(storybook
         await Expect(Form).ToHaveCountAsync(0);
         await BackAsync();
         await ExpectToHaveLeftAsync();
+        await ThePageIsLoadedAsync();
 
         await Page.GotoAsync($"/OpenWeek?knows&connects&chart=s22&recorded={without.Chart.Id}.912345");
         await ExpectOpenAsync("s22");
