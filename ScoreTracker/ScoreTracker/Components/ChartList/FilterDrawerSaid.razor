@@ -4,7 +4,7 @@
         @foreach (var (condition, at) in _said.Select((condition, at) => (condition, at)))
         {
             var words = _words.Of(condition);
-            <span class="piece" @key="condition.Text" data-wide="@Mark(IsCut(at, MostOnAWidePage))" data-narrow="@Mark(IsCut(at, MostOnAPhone))">
+            <span class="piece" @key="(condition.Text, _said.Take(at).Count(before => before.Text == condition.Text))" data-wide="@Mark(IsCut(at, MostOnAWidePage))" data-narrow="@Mark(IsCut(at, MostOnAPhone))">
                 <button type="button" commandfor="@Opens" command="show-modal" data-field-of="@condition.SaidIn" data-field-at="start" @onclick="() => OnOpen.InvokeAsync(condition.SaidIn)">@words</button>
                 <button type="button" class="out" aria-label="@L["Without {0}", words]" @onclick="() => OnTakeOut.InvokeAsync(condition)"><Icon Name="IconName.Close" /></button>
             </span>

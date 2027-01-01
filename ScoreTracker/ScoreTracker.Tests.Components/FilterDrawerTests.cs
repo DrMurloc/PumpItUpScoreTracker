@@ -40,7 +40,34 @@ public sealed class FilterDrawerTests : ComponentTestBase
             .Returns((IRequest<FilterAsOptions> asked, CancellationToken _) => AnswerAsync((GetFilterOptionsQuery)asked));
     }
 
+    private static readonly TimeSpan LongerThanItEverTakes = TimeSpan.FromSeconds(30);
+
     private Func<Task> Meanwhile { get; set; } = () => Task.CompletedTask;
+
+    private TaskCompletionSource HoldTheAnswers()
+    {
+        var held = new TaskCompletionSource();
+        Meanwhile = () => held.Task;
+        return held;
+    }
+
+    private TaskCompletionSource HoldTheFieldsAnswers()
+    {
+        var held = new TaskCompletionSource();
+        Mediator.Setup(m => m.Send(It.IsAny<GetPqlHelpQuery>(), It.IsAny<CancellationToken>())).Returns(async (IRequest<PqlHelp> asked, CancellationToken _) =>
+        {
+            await held.Task;
+            return _charts.Help("", isSignedIn: ((GetPqlHelpQuery)asked).UserId != null, how: _ => (GetPqlHelpQuery)asked);
+        });
+        return held;
+    }
+
+    private static Task WriteAsync(Page drawer, string text, int number = 1, bool leaves = false) => drawer.Find(".fd-pql .piu-filterfield").TriggerEventAsync("onfilterasked", new FilterAskedEventArgs
+        { Put = 1, Number = number, Text = text, Caret = leaves ? null : text.Length, Leaves = leaves });
+
+    private static string? InTheField(Page drawer) => drawer.Find(".fd-pql .piu-filterfield").GetAttribute("data-stands");
+
+    private static Task Within(Func<Task> all) => Task.Run(all).WaitAsync(LongerThanItEverTakes);
 
     private async Task<FilterAsOptions> AnswerAsync(GetFilterOptionsQuery asked)
     {
@@ -313,4 +340,155 @@ public sealed class FilterDrawerTests : ComponentTestBase
 
         Assert.Equal(["open", "level = S21", "shut"], heard);
     }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public async Task AnUntouchedFilterNobodyCanReadShowsNoChartsInPqlAsInOptions()
+    {
+        var drawer = await OpenAsync("level =");
+        Assert.Equal("Show 0 charts", Foot(drawer));
+
+        await TurnToAsync(drawer, "PQL");
+        Assert.Equal("Show 0 charts", Foot(drawer));
+        Assert.Empty(_told);
+
+        await WriteAsync(drawer, "mkae = 5");
+        Assert.Equal(("", "Show 5 charts"), (_told[^1], Foot(drawer)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public async Task ATextThatIsTooLongLeavesTheWholeListAndTheFootCountsIt()
+    {
+        var drawer = await OpenAsync("level = S21", typed: "slam");
+        await TurnToAsync(drawer, "PQL");
+
+        await WriteAsync(drawer, $"song = '{new string('a', 1_000)}'");
+
+        drawer.WaitForAssertion(() => Assert.Equal(("", "Show 5 charts"), (_told[^1], Foot(drawer))));
+        Assert.Equal(("", "slam"), (_asked[^1].Filter, _asked[^1].PlainSearch));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task APressThatIsStillBeingAnsweredStandsInPqlOnceItIsTurnedTo() => Within(async () =>
+    {
+        const string written = "bpm >= 180 and songType = 'Remix'";
+        var drawer = await OpenAsync("bpm >= 180");
+        var held = HoldTheAnswers();
+
+        await PressAsync(drawer, "Remix");
+        var turned = TurnToAsync(drawer, "PQL");
+        await drawer.InvokeAsync(held.SetResult);
+        await turned;
+
+        drawer.WaitForAssertion(() => Assert.Equal(written, InTheField(drawer)));
+        Assert.Equal([written], _told);
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task WhoTurnsToPqlAndBackBeforeThePressIsAnsweredStaysInOptions() => Within(async () =>
+    {
+        var drawer = await OpenAsync("bpm >= 180");
+        var held = HoldTheAnswers();
+
+        await PressAsync(drawer, "Remix");
+        var (there, back) = (TurnToAsync(drawer, "PQL"), TurnToAsync(drawer, "Options"));
+        await drawer.InvokeAsync(held.SetResult);
+        await Task.WhenAll(there, back);
+
+        drawer.WaitForAssertion(() => Assert.Equal(["bpm >= 180 and songType = 'Remix'"], _told));
+        Assert.Empty(drawer.FindAll(".fd-pql"));
+        Assert.False(drawer.Find(".fd-options").HasAttribute("hidden"));
+    });
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task WhatIsWrittenAndStillBeingAnsweredStandsInOptionsOnceItIsTurnedTo(bool isAskedAgainOnLeaving) => Within(async () =>
+    {
+        const string written = "level = D22 and bpm >= 180";
+        var drawer = await OpenAsync("level = D22");
+        await TurnToAsync(drawer, "PQL");
+        var held = HoldTheFieldsAnswers();
+
+        var stroke = WriteAsync(drawer, written);
+        var turned = TurnToAsync(drawer, "Options");
+        var left = isAskedAgainOnLeaving ? WriteAsync(drawer, written, number: 2, leaves: true) : Task.CompletedTask;
+        await drawer.InvokeAsync(held.SetResult);
+        await Task.WhenAll(stroke, turned, left);
+
+        drawer.WaitForAssertion(() => Assert.Empty(drawer.FindAll(".fd-pql")));
+        Assert.Equal([written], _told);
+        Assert.Equal(written, _asked[^1].Filter);
+        await TurnToAsync(drawer, "PQL");
+        Assert.Equal(written, InTheField(drawer));
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task ClearAllAlsoClearsThePressThatIsStillBeingAnswered() => Within(async () =>
+    {
+        var drawer = await OpenAsync("bpm >= 180");
+        var held = HoldTheAnswers();
+
+        await PressAsync(drawer, "Remix");
+        var cleared = drawer.Find(".foot > [data-kind=quiet]").ClickAsync(new MouseEventArgs());
+        await drawer.InvokeAsync(held.SetResult);
+        await cleared;
+
+        drawer.WaitForAssertion(() => Assert.Equal([""], _told));
+        Assert.Equal(("", "Show 5 charts"), (_asked[^1].Filter, Foot(drawer)));
+        Assert.Empty(On(drawer));
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task ClearAllInPqlAlsoClearsTheStrokeThatIsStillBeingAnswered() => Within(async () =>
+    {
+        var drawer = await OpenAsync("level = D22");
+        await TurnToAsync(drawer, "PQL");
+        var held = HoldTheFieldsAnswers();
+
+        var stroke = WriteAsync(drawer, "level = D22 and bpm >= 180");
+        var cleared = drawer.Find(".foot > [data-kind=quiet]").ClickAsync(new MouseEventArgs());
+        await drawer.InvokeAsync(held.SetResult);
+        await Task.WhenAll(stroke, cleared);
+
+        drawer.WaitForAssertion(() => Assert.Equal(("", "", "Show 5 charts"), (_told[^1], InTheField(drawer), Foot(drawer))));
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task WhateverWaitsEndsWhenTheDrawerIsShutAndThePageGoes() => Within(async () =>
+    {
+        var drawer = await OpenAsync("bpm >= 180");
+        var held = HoldTheAnswers();
+        await PressAsync(drawer, "Remix");
+
+        var waiting = WhateverWaits(drawer);
+        DisposeComponents();
+        held.SetResult();
+
+        await Task.WhenAll(waiting);
+    });
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-015")]
+    public Task WhateverWaitsEndsThoughAnAnswerFails() => Within(async () =>
+    {
+        var drawer = await OpenAsync("bpm >= 180");
+        var held = HoldTheAnswers();
+        await PressAsync(drawer, "Remix");
+
+        var waiting = WhateverWaits(drawer);
+        Meanwhile = () => Task.CompletedTask;
+        held.SetException(new InvalidOperationException("No answer"));
+
+        await Task.WhenAll(waiting.Select(each => Task.WhenAny(each)));
+    });
+
+    private static Task[] WhateverWaits(Page drawer) => [TurnToAsync(drawer, "PQL"), drawer.Find(".foot > [data-kind=quiet]").ClickAsync(new MouseEventArgs()), TurnAsync(drawer, isOpen: false)];
 }

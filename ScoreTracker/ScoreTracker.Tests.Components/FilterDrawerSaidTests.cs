@@ -67,6 +67,20 @@ public sealed class FilterDrawerSaidTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CHLIST-018")]
+    public async Task TheSameConditionTwiceIsSaidTwiceAlsoOnceItIsDrawnAgain()
+    {
+        var said = Said("bpm >= 180 and skill = 'Twists'");
+        said.SetParametersAndRender(with => with.Add(each => each.Conditions, Charts.Options("bpm >= 180 and skill = 'Twists' and bpm >= 180").Conditions));
+        said.SetParametersAndRender(with => with.Add(each => each.Conditions, Charts.Options("skill = 'Twists' and bpm >= 180 and bpm >= 180").Conditions));
+
+        Assert.Equal(["With Twists", "BPM 180 and up", "BPM 180 and up"], Words(said, ""));
+
+        await said.FindAll(".out")[2].ClickAsync(new MouseEventArgs());
+        Assert.Equal(["skill = 'Twists' and bpm >= 180"], _without);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-018")]
     public void OneAloneHasNoClearAndWhatAQuickFilterSaysIsntSaidAgain()
     {
         Assert.Empty(Said("level = S22").FindAll(".clear"));

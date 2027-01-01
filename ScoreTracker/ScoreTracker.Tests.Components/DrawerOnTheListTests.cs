@@ -285,6 +285,31 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
         Assert.Equal("", _offered[^1].Filter);
     }
 
+    [Theory]
+    [Trait("Verifies", "CHLIST-018")]
+    [InlineData("bpm >= 180 and bpm >= 180", 2)]
+    [InlineData("skill = 'Twists' and skill = 'Twists' and passedOn = 'XX' and passedOn = 'XX'", 4)]
+    [InlineData("level = S22 and level = S22 and onMix = 'XX' and onMix = 'XX' and savedIn in ('To Do', 'To Do')", 5)]
+    [InlineData("artist = 'MAX' and artist = 'MAX' and version = '1.00.0' and version = '1.00.0' and debutMix = 'XX' and debutMix = 'XX'", 6)]
+    public async Task AFilterThatAsksTheSameThingTwiceIsDrawnOnThePageAndOnBothSidesOfTheDrawer(string filter, int conditions)
+    {
+        var page = Open($"?Filter={filter}");
+        Assert.Equal($"Filters{conditions}", Counted(page));
+
+        await TurnAsync(page, isOpen: true);
+        foreach (var part in new[] { "OtherMixes", "GradePlateAndLists", "HowHard", "SpeedAndLength", "ThroughTheMixes" })
+            await page.Find($"details[data-field={part}]").TriggerEventAsync("onopenchanged", new OpenChangedEventArgs { Id = part, Open = true });
+        Assert.Empty(page.FindAll(".fd-options [aria-busy]"));
+        await PressAsync(page, "Remix");
+        page.WaitForAssertion(() => Assert.Equal($"{filter} and songType = 'Remix'", _listed[^1].Filter));
+        await page.FindAll("#filters .head .piu-seg input")[1].ChangeAsync(new ChangeEventArgs { Value = "PQL" });
+        Assert.Equal($"{filter} and songType = 'Remix'", page.Find(".fd-pql .piu-filterfield").GetAttribute("data-stands"));
+        await TurnAsync(page, isOpen: false);
+
+        await page.FindAll(".cl-said .out")[0].ClickAsync(new MouseEventArgs());
+        Assert.Equal($"Filters{conditions}", Counted(page));
+    }
+
     public static TheoryData<string, string, bool> WhatOvertakesWhat()
     {
         var all = new TheoryData<string, string, bool>();
