@@ -46,7 +46,6 @@ public sealed class SearchVocabularyHandlerTests
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-009")]
     public async Task TheBadgeCloudIsTheDistinctTopThreeVocabularyDisplayNamed()
     {
         var a = Guid.NewGuid();
@@ -76,7 +75,6 @@ public sealed class SearchVocabularyHandlerTests
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-009")]
     public async Task ArtistDictionariesAreDistinctAcrossTheScope()
     {
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
@@ -98,7 +96,6 @@ public sealed class SearchVocabularyHandlerTests
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-012")]
     public async Task TheScoringLevelTrackRunsOverTheLevelsChartsHaveWhateverOthersLack()
     {
         var easiest = MakeChart("A", "BanYa", null, MixEnum.Phoenix);

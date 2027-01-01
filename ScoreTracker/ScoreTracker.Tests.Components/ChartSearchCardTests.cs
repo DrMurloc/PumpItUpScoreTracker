@@ -18,7 +18,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-016")]
     public void BadgesAreNamedInFullAndTintedByTheirFamily()
     {
         var result = ChartsPageTests.MakeResult("District 1", 21, badges: new[]
@@ -36,7 +35,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-016")]
     public void LegacyResultsWearTheCommunityVoteChipModernOnesThePassChip()
     {
         var legacy = ChartsPageTests.MakeResult("Turkey March", 6, MixEnum.Prex3,
@@ -54,7 +52,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-016")]
     public void SignedInVisitorsSeeUnplayedUntilARecordExists()
     {
         var unplayed = ChartsPageTests.MakeResult("Bee", 23);
@@ -76,7 +73,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     [InlineData(MixEnum.Rise, "FC")]
     [InlineData(MixEnum.RiseArcade, "UG")]
     [InlineData(MixEnum.Phoenix2, "UG")]
-    [Trait("Verifies", "CHARTS-016")]
     [Trait("Verifies", "PSCALC-005")]
     public void ThePlateReadsAsTheMixInViewWritesIt(MixEnum mix, string plate)
     {
@@ -91,7 +87,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-016")]
     public void ALegacyGradeRendersAsLetterArtNotBareText()
     {
         var result = ChartsPageTests.MakeResult("Turkey March", 6, MixEnum.Prex3,
@@ -107,7 +102,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-016")]
     public void ABpmThatChangesReadsAsItsSlowestAndItsFastest()
     {
         var result = ChartsPageTests.MakeResult("District 1", 21, bpm: Bpm.From(100, 440));
@@ -118,7 +112,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-014")]
     public void TheLeadFactRendersAheadOfTheStandingFacts()
     {
         var result = ChartsPageTests.MakeResult("District 1", 21);
@@ -130,7 +123,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-023")]
     public void TheStateBorderLanguagePutsPassedAheadOfToDo()
     {
         var passed = ChartsPageTests.MakeResult("Passed", 19,
@@ -149,7 +141,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "CHARTS-019")]
     public void TheWholeCardIsOneLinkToTheChartPage()
     {
         var result = ChartsPageTests.MakeResult("District 1", 21);

@@ -90,6 +90,7 @@ public sealed class FindChartsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-013")]
     public async Task ALetterTypedOnTheChartListCostsNoStatementAndOneSortedByPopularityCountsItsPageAlone()
     {
         Task<ChartListPage> Ask(string? text, string? filter = null, ChartSearchSort? sort = null) =>

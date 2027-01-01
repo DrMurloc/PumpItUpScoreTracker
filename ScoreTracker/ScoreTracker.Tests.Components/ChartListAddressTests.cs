@@ -100,6 +100,7 @@ public sealed class ChartListAddressTests
     [InlineData("Saved=Favorites,todo", "savedIn in ('To Do', 'Favorites')")]
     [InlineData("Vote=Hard", null)]
     [InlineData("LevelMin=22&LevelMax=22&Type=Single&Badges=twists", "level = S22 and skill = 'Twists'")]
+    [Trait("Verifies", "CHLIST-008")]
     public async Task EveryOlderKeyBecomesAFilter(string address, string? filter)
     {
         var read = await Read(address);
@@ -129,6 +130,7 @@ public sealed class ChartListAddressTests
     [InlineData(MixEnum.Prex3, "Slots=Crazy,Hard&LevelMin=7&LevelMax=9", "level in (Hard7-Hard9, Crazy7-Crazy9)")]
     [InlineData(MixEnum.Prex3, "Slots=Crazy,Nightmare", "level = Crazy")]
     [InlineData(MixEnum.Phoenix2, "Slots=Crazy", "level = Crazy")]
+    [Trait("Verifies", "CHLIST-008")]
     public async Task AMixThatSaysItOtherwiseGetsTheFilterThatOpensTheSameCharts(MixEnum mix, string address, string filter)
     {
         Assert.Equal(filter, (await Read(address, mix)).Filter);
@@ -139,6 +141,7 @@ public sealed class ChartListAddressTests
     [InlineData("Badges=nobodys&DebutMix=Pong&Version=9.99.0&Slots=Insane&PassDiff=Unrecorded&ScoreDiff=Impossible&Debut=yes")]
     [InlineData("State=Sleeping&ScoreState=lost&PhxGrade=A,B&PhxPlate=Gold&LegGrade=Z&RecFrom=yesterday&RecTo=2026-13-01&Saved=Nowhere")]
     [InlineData("LevelMin=&Type=%20&Artist=,&Song=%20")]
+    [Trait("Verifies", "CHLIST-008")]
     public async Task WhatNamesNothingIsLeftOut(string address)
     {
         var read = await Read(address);
@@ -156,6 +159,7 @@ public sealed class ChartListAddressTests
     [InlineData("Page=-4", null, null, null, false, 1, false)]
     [InlineData("SongName=slam&LevelMin=20&Page=2", "slam", "level >= 20", null, false, 2, true)]
     [InlineData("Text=slam&Song=bee&Filter=level = S20&LevelMin=5", "slam", "level = S20", null, false, 1, true)]
+    [Trait("Verifies", "CHLIST-007")]
     public async Task TheAddressHoldsTheSearchTheFilterTheSortAndThePage(string address, string? text, string? filter,
         ChartSearchSort? sort, bool isTurnedRound, int page, bool isOlder)
     {
@@ -173,6 +177,7 @@ public sealed class ChartListAddressTests
     [InlineData("Sort=MyGrade&Dir=asc", ChartSearchSort.MyGrade, true)]
     [InlineData("Dir=asc", ChartSearchSort.Level, true)]
     [InlineData("Dir=desc", null, false)]
+    [Trait("Verifies", "CHLIST-008")]
     public async Task AnOlderSortRunsTheWayItRan(string address, ChartSearchSort? sort, bool isTurnedRound)
     {
         var read = await Read(address);
@@ -181,6 +186,7 @@ public sealed class ChartListAddressTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-007")]
     public async Task ANewAddressAsksForNothing()
     {
         await Read("Text=slam&Filter=level = S20&Sort=Name&Page=2");
