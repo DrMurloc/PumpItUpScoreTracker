@@ -30,7 +30,7 @@ else
                                             <div class="act">@Act(where, runs)</div>
                                             @if (runs.PressOf(where.RunName) is { } press && (press.EndedAt == null || press.BeganAt > all[0].EndedAt))
                                             {
-                                                <div class="wide"><PressLine Run="press" Now="Now" Reason="@(press.Broke ? _reasons(press) : null)" OnHide="() => HideAsync(press.Id)" Where="where" OnPress="again => PressAsync(again.Run, again.Message)" /></div>
+                                                <div class="wide" data-asks><PressLine Run="press" Now="Now" Reason="@(press.Broke ? _reasons(press) : null)" OnHide="() => HideAsync(press.Id)" Where="where" OnPress="again => PressAsync(again.Run, again.Message)" /></div>
                                             }
                                             <div class="wide"><Fold Title="@(all.Sum(run => ErrorsOf(run).Count()) == 1 ? "The raw error" : "The raw errors")"><div class="ad-raws">@foreach (var error in all.SelectMany(ErrorsOf)) {<RawError Error="error" />}</div></Fold></div>
                                         </li>
