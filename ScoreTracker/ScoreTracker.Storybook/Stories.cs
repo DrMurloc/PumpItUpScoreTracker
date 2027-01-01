@@ -757,6 +757,24 @@ public static class Stories
             Picture = ChartLifePage.Picture,
             PictureWidth = 380
         },
+        new("LevelTrail", "Level trail", typeof(LevelTrailPage), GameComponents, "Scores")
+        {
+            Lede = "One chart’s levels through all the mixes it was on, as a line, with yours lit in it.",
+            OtherWords = "history levels line sparkline mixes rerated uprated downrated through time life step gap",
+            Components = [typeof(LevelTrail)],
+            Records = [typeof(TrailStop)],
+            Picture = LevelTrailPage.Picture,
+            PictureWidth = 260
+        },
+        new("SongTrails", "Song trails", typeof(SongTrailsPage), GameComponents, "Scores")
+        {
+            Lede = "All charts of a song through all its mixes, on one scale, with your best on each.",
+            OtherWords = "song history charts levels lanes timeline mixes drawing every chart",
+            Components = [typeof(SongTrails)],
+            Records = [typeof(ChartTrail), typeof(TrailStop)],
+            Picture = SongTrailsPage.Picture,
+            PictureWidth = 420
+        },
         new("GameArt", "Game art", typeof(GameArtPage), GameComponents, "Scores")
         {
             Lede = "The game’s own pictures: grades, plates, commands, flags and mix logos.",
@@ -856,7 +874,7 @@ public static class Stories
             Lede = "One chart as a card: its picture, its name, and what you got on it.",
             OtherWords = "card chart tier list comfortable song tile jacket score grade plate border gold",
             Components = [typeof(ChartCard)],
-            Records = [typeof(ChartItem), typeof(Skill)],
+            Records = [typeof(ChartItem), typeof(Skill), typeof(TrailStop)],
             Playground = ChartCardPage.Playground,
             Picture = ChartCardPage.Picture
         },
@@ -885,6 +903,15 @@ public static class Stories
             Components = [typeof(SkillTag)],
             Records = [typeof(SkillPart)],
             Picture = SkillTagPage.Picture
+        },
+        new("SongCard", "Song card", typeof(SongCardPage), GameComponents, "Charts")
+        {
+            Lede = "A song as one result: the mixes it was on, and its charts as bubbles.",
+            OtherWords = "song list songs card jacket artist strip mixes bubbles length bpm catalog result",
+            Components = [typeof(SongCard), typeof(SongList)],
+            Records = [typeof(SongItem), typeof(ChartItem)],
+            Picture = SongCardPage.Picture,
+            PictureWidth = 330
         },
         new("ChartList", "Chart list", typeof(ChartListPage), GameComponents, "Charts")
         {
@@ -929,6 +956,14 @@ public static class Stories
             WorksWith = WorksWith.TheConnection,
             Playground = LevelMapPage.Playground,
             Picture = LevelMapPage.Picture,
+            PictureWidth = 390
+        },
+        new("LevelSpread", "Level spread", typeof(LevelSpreadPage), GameComponents, "Levels")
+        {
+            Lede = "How many charts each folder has: Singles up, Doubles down.",
+            OtherWords = "levels folders histogram bars distribution spectrum step artist mix charts per level",
+            Components = [typeof(LevelSpread)],
+            Picture = LevelSpreadPage.Picture,
             PictureWidth = 390
         },
         new("LevelSpan", "Level span", typeof(LevelSpanPage), GameComponents, "Levels")

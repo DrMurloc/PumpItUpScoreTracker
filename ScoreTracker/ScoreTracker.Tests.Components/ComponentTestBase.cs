@@ -19,11 +19,11 @@ namespace ScoreTracker.Tests.Components;
 
 public abstract class ComponentTestBase : TestContext
 {
-    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Community Tools: ", "Sessions: ", "Randomizer: ", "LevelMap: ", "PQL: ", "Chart Details: "];
+    private static readonly string[] OwnWords = ["Library: ", "Graph: ", "Table: ", "Score form: ", "Folder: ", "Community Tools: ", "Sessions: ", "Randomizer: ", "LevelMap: ", "PQL: ", "Chart Details: ", "Charts: "];
 
     private static readonly IReadOnlyDictionary<string, string> OneWordForTwo = new Dictionary<string, string>
     {
-        ["Delivered, over a column of numbers"] = "Delivered", ["None yet, beside “Key”"] = "None yet", ["None yet, beside “Invite links”"] = "None yet"
+        ["Delivered, over a column of numbers"] = "Delivered", ["None yet, beside “Key”"] = "None yet", ["None yet, beside “Invite links”"] = "None yet", ["only on {0} (small)"] = "only on {0}"
     };
 
     protected Mock<ICurrentUserAccessor> CurrentUser { get; } = new();

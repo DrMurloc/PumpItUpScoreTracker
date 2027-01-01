@@ -1,0 +1,13 @@
+<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">
+    @foreach (var (trail, mix) in _charts)
+    {
+        <ChartRow Item="@(trail.In(mix) with { NamesItsMix = mix != MixEnum.Phoenix2, Note = trail.Chart.Song.Artist })" />
+    }
+</div></div>
+
+@code {
+    private static readonly (ChartTrail Trail, MixEnum Mix)[] _charts =
+    [
+        (SampleTrails.SlamS18, MixEnum.Phoenix2), (SampleTrails.ExtravaganzaS11, MixEnum.Phoenix2), (SampleTrails.BeeS19, MixEnum.Phoenix2), (SampleTrails.NineteenFiftyS16, MixEnum.Prime), (SampleTrails.NineteenFortyEight, MixEnum.Rise)
+    ];
+}

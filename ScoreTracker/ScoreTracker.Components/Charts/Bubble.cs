@@ -14,6 +14,8 @@ internal sealed record Bubble(ChartType Type, int? Level, LegacySlot? Slot, int?
 
     public bool IsOff { get; init; }
 
+    public bool IsNamed { get; init; }
+
     public string? Style { get; init; }
 
     public IReadOnlyDictionary<string, object>? More { get; init; }
@@ -22,7 +24,7 @@ internal sealed record Bubble(ChartType Type, int? Level, LegacySlot? Slot, int?
 
     public static string AloudOf(Chart chart, MixEnum mix, IStringLocalizer l) => Unlit(chart, mix).Aloud(l);
 
-    public static double RowWidthOf(Chart chart, MixEnum mix) => Unlit(chart, mix).RowWidth;
+    public static double RowWidthOf(ChartItem item) => (Unlit(item.Chart, item.Mix) with { IsNamed = item.IsOneOfManyMixes }).RowWidth;
 
     public string Aloud(IStringLocalizer l)
     {
@@ -42,7 +44,8 @@ internal sealed record Bubble(ChartType Type, int? Level, LegacySlot? Slot, int?
     }
 
     public RenderFragment Drawn(IStringLocalizer l) =>
-        GamePictures.IsLabel(Mix, Type, Slot, Players) ? Written("data-slot", Color, Players is { } players ? l["Co-op ×{0}", players] : Slot?.GetName() ?? ChartType.HalfDouble.GetShortHand(), Level?.ToString() ?? "?")
+        IsAnOldNumber ? Written("data-slot", ThemeScales.SlotSlug(null), TrailWords.SideOf(Type, l), Level?.ToString() ?? "?")
+        : GamePictures.IsLabel(Mix, Type, Slot, Players) ? Written("data-slot", Color, Players is { } players ? l["Co-op ×{0}", players] : Slot?.GetName() ?? ChartType.HalfDouble.GetShortHand(), Level?.ToString() ?? "?")
         : Level is not { } level ? Written("data-none", Circle, Short, null)
         : new GamePicture("piu-bubble", GamePictures.Bubble(Mix, Type, $"{Type.GetShortHand()}{level}"), PictureShapes.Of(Mix, Type), PictureShapes.Bubble)
         {
@@ -52,7 +55,9 @@ internal sealed record Bubble(ChartType Type, int? Level, LegacySlot? Slot, int?
 
     private static Bubble Unlit(Chart chart, MixEnum mix) => new(chart.Type, chart.Level, chart.Slot, GamePictures.PlayersBesideItsLevel(chart), mix);
 
-    private double RowWidth => !GamePictures.IsLabel(Mix, Type, Slot, Players) ? 2.875 : Slot != null || Players != null ? 7.5 : 4.125;
+    private bool IsAnOldNumber => IsNamed && Slot == null && Mix.HasTheOldScale();
+
+    private double RowWidth => IsAnOldNumber || Slot != null || Players != null ? 7.5 : GamePictures.IsLabel(Mix, Type, Slot, Players) ? 4.125 : 2.875;
 
     private string Circle => Type switch
     {

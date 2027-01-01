@@ -30,6 +30,24 @@ public sealed record ChartItem([property: Says("Which chart.")] Chart Chart, [pr
     [Says("Every badge it should show, core ones first. A card never cuts them: which are worth showing is decided where they’re made.")]
     public IReadOnlyList<Skill> Skills { get; init; } = [];
 
+    [Says("On a card, under the song’s name: its artist, and under that the step artist with the BPM at the end. What nobody knows is left out.")]
+    public bool ShowCredits { get; init; }
+
+    [Says("Lights that BPM, and says “BPM unknown” where nobody knows it: the list is sorted by it. Then the `Note` needn’t say it again.")]
+    public bool IsSortedByBpm { get; init; }
+
+    [Says("The mix it first came out on: “New” when that’s this one, or else “From Prime 2”. In a card’s corner, unless the page has something there, and behind the name of a row.")]
+    public MixEnum? Debut { get; init; }
+
+    [Says("Every mix it was on, for a list over several of them: the small line at the foot of a card and a tile, and in a row. A card has it in place of its foot, so its buttons are on the picture. Without a score it says your newest from another mix.")]
+    public IReadOnlyList<TrailStop>? Trail { get; init; }
+
+    [Says("Where that line leads: the song’s page.")]
+    public string? SongHref { get; init; }
+
+    [Says("Says the mix by name. For a list over several mixes, where this one isn’t the reader’s.")]
+    public bool NamesItsMix { get; init; }
+
     [Says("The outline and the check.")]
     public bool Picked { get; init; }
 
@@ -37,6 +55,10 @@ public sealed record ChartItem([property: Says("Which chart.")] Chart Chart, [pr
     public bool Off { get; init; }
 
     internal InAList? List { get; init; }
+
+    internal TrailStop? Elsewhere => this is { ShowScore: true, Score: null, IsTheirs: false } ? Trail?.Where(stop => stop.Best != null && stop.Mix != Mix).MaxBy(stop => stop.Mix.DisplayOrder()) : null;
+
+    internal bool IsOneOfManyMixes => Trail != null || Debut != null;
 
     internal bool IsToDo => Yours.Contains(ChartState.ToDo);
 

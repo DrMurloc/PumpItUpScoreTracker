@@ -36,6 +36,46 @@ public sealed class MixProfilesTests
         Assert.NotNull(MixProfiles.For(mix));
     }
 
+    [Theory]
+    [Trait("Verifies", "MIXKIT-006")]
+    [InlineData(MixEnum.FirstDanceFloor, "1st", "1st")]
+    [InlineData(MixEnum.SecondUltimateRemix, "2nd", "2nd")]
+    [InlineData(MixEnum.ThirdObg, "3rd", "3rd")]
+    [InlineData(MixEnum.ObgSeasonEvolution, "O.B.G SE", "S.E.")]
+    [InlineData(MixEnum.Collection, "Collection", "Coll.")]
+    [InlineData(MixEnum.PerfectCollection, "Perfect", "Perf.")]
+    [InlineData(MixEnum.Premiere, "Premiere", "Prem.")]
+    [InlineData(MixEnum.Prex, "Prex", "Prex")]
+    [InlineData(MixEnum.Rebirth, "Rebirth", "Reb.")]
+    [InlineData(MixEnum.Premiere2, "Premiere 2", "Prem. 2")]
+    [InlineData(MixEnum.Prex2, "Prex 2", "Prex 2")]
+    [InlineData(MixEnum.Premiere3, "Premiere 3", "Prem. 3")]
+    [InlineData(MixEnum.Prex3, "Prex 3", "Prex 3")]
+    [InlineData(MixEnum.Nx, "NX", "NX")]
+    [InlineData(MixEnum.Nx2, "NX2", "NX2")]
+    [InlineData(MixEnum.NxAbsolute, "NXA", "NXA")]
+    [InlineData(MixEnum.FiestaEx, "Fiesta EX", "EX")]
+    [InlineData(MixEnum.RiseArcade, "Rise Arcade", "Arcade")]
+    [InlineData(MixEnum.Extra, "Extra", "Extra")]
+    [InlineData(MixEnum.Phoenix2, "Phoenix 2", "Phoenix 2")]
+    public void EachMixHasOneShortNameAndOneShorterOne(MixEnum mix, string shortName, string shorterName)
+    {
+        Assert.Equal((shortName, shorterName), (mix.GetShortName(), mix.GetShorterName()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "MIXKIT-006")]
+    public void NoTwoMixesShareAShortNameAndFiveOfThemStandBesideTheMainLine()
+    {
+        var mixes = Enum.GetValues<MixEnum>();
+
+        Assert.Equal(mixes.Length, mixes.Select(mix => mix.GetShortName()).Distinct().Count());
+        Assert.Equal(mixes.Length, mixes.Select(mix => mix.GetShorterName()).Distinct().Count());
+        Assert.Equal([MixEnum.Infinity, MixEnum.Pro, MixEnum.Pro2, MixEnum.Rise, MixEnum.RiseArcade], mixes.Where(mix => mix.IsBesideTheMainLine()).Order());
+        Assert.Equal(MixEnum.Prex3, mixes.Where(mix => mix.HasTheOldScale()).MaxBy(mix => mix.DisplayOrder()));
+        Assert.Equal(14, mixes.Count(mix => mix.HasTheOldScale()));
+    }
+
     [Fact]
     public void ThePreProfileListNamesEveryMixThatExistedBeforeIt()
     {

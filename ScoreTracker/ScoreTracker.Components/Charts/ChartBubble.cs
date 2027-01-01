@@ -28,6 +28,9 @@ internal sealed class ChartBubble : ComponentBase
     public bool Off { get; set; }
 
     [Parameter]
+    public bool IsNamed { get; set; }
+
+    [Parameter]
     public bool IsRead { get; set; }
 
     [Parameter]
@@ -38,7 +41,9 @@ internal sealed class ChartBubble : ComponentBase
 
     public static RenderFragment Of(Chart chart, MixEnum mix, bool isOff = false) => Of(chart, mix, isOff, false, null, null);
 
-    public static RenderFragment Of(Chart chart, MixEnum mix, bool isOff, bool isRead, string? height, IReadOnlyDictionary<string, object>? more) => builder =>
+    public static RenderFragment Of(ChartItem item) => Of(item.Chart, item.Mix, item.Off, false, null, null, item.IsOneOfManyMixes);
+
+    public static RenderFragment Of(Chart chart, MixEnum mix, bool isOff, bool isRead, string? height, IReadOnlyDictionary<string, object>? more, bool isNamed = false) => builder =>
     {
         builder.OpenComponent<ChartBubble>(0);
         builder.AddMultipleAttributes(1, more!);
@@ -47,6 +52,7 @@ internal sealed class ChartBubble : ComponentBase
         builder.AddComponentParameter(4, nameof(Off), isOff);
         builder.AddComponentParameter(5, nameof(IsRead), isRead);
         builder.AddComponentParameter(6, nameof(Height), height);
+        builder.AddComponentParameter(7, nameof(IsNamed), isNamed);
         builder.CloseComponent();
     };
 
@@ -54,6 +60,6 @@ internal sealed class ChartBubble : ComponentBase
 
     protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddContent(0, (Bubble.Of(Chart, Mix, _glow) with
     {
-        Says = IsRead ? Bubble.AloudOf(Chart, Mix, L) : "", IsOff = Off, Style = Height, More = _glow.Reason(L) is { } reason ? new Dictionary<string, object>(More ?? new Dictionary<string, object>()) { ["data-tip"] = reason } : More
+        Says = IsRead ? Bubble.AloudOf(Chart, Mix, L) : "", IsOff = Off, IsNamed = IsNamed, Style = Height, More = _glow.Reason(L) is { } reason ? new Dictionary<string, object>(More ?? new Dictionary<string, object>()) { ["data-tip"] = reason } : More
     }).Drawn(L));
 }

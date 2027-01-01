@@ -1,0 +1,20 @@
+<style>
+.pg-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%}
+.pg-picked{margin:0;color:var(--mix-ink-muted)}
+.pg-narrow{width:min(100%,34rem)}
+</style>
+
+<Example Of="typeof(Examples.LevelSpread.AStepArtist)" Title="Singles up, Doubles down. Every bar is a link." />
+
+<Section Title="A few charts">
+    <p>The highest bar is as high as there’s room, so twelve are twice as high as six. Every level up to 28 keeps its place.</p>
+    <Example Of="typeof(Examples.LevelSpread.AFew)" />
+</Section>
+
+<Section Title="Where a press picks">
+    <Example Of="typeof(Examples.LevelSpread.Pressed)" Title="The page hears the folder." Live="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="width:100%"><LevelSpread Charts="SampleLevels.OfAStepArtist" /></div>;
+}

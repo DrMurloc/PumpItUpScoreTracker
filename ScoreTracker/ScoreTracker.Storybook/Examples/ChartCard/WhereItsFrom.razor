@@ -1,0 +1,11 @@
+@inherits MyCharts
+<div class="piu-charts pg-jobs">
+    <figure><ChartCard Item="From(SampleTrails.SlamS18, MixEnum.Extra)" OnToDo="@Save("Slam S18")" /><figcaption><b>From an older mix</b></figcaption></figure>
+    <figure><ChartCard Item="From(SampleTrails.NewOne, MixEnum.Phoenix2)" OnToDo="@Save("1948 D24")" /><figcaption><b>New on this one</b></figcaption></figure>
+    <figure><ChartCard Item="@(SampleTrails.SlamS18.In(MixEnum.Prex3) with { Trail = null, Debut = MixEnum.Extra, Score = null, Yours = [] })" OnToDo="@Save("Slam S18")" /><figcaption><b>A level from before Exceed</b></figcaption></figure>
+    <figure><ChartCard Item="@(SampleTrails.SlamS18.In(MixEnum.Premiere) with { Trail = null, Debut = MixEnum.Extra, Score = null, Yours = [] })" OnToDo="@Save("Slam S18")" /><figcaption><b>One without a name</b>Its type stands in.</figcaption></figure>
+</div>
+
+@code {
+    private static ChartItem From(ChartTrail trail, MixEnum debut) => trail.In(MixEnum.Phoenix2) with { Trail = null, Debut = debut };
+}

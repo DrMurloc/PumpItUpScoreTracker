@@ -1,5 +1,6 @@
 @namespace ScoreTracker.Components
 @using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @attribute [Says("`ChartList` draws rows in its Table density, with one head over them. It takes the same `ChartItem` as the card and the tile, and Chart card lists what’s in one. The note is under the name, at every width.")]
 @attribute [AnswersKey("Tab", "The chart, then your score, then the bookmark.")]
@@ -16,7 +17,7 @@
     {
         <span class="number">@Number</span>
     }
-    @ChartBubble.Of(Item.Chart, Item.Mix, Item.Off)
+    @ChartBubble.Of(Item)
     @GameMarks.Jacket(Item.Chart.Song)
     <span class="who">
         <span class="top">
@@ -43,7 +44,19 @@
     {
         <span class="fact">@fact</span>
     }
-    @if (Item.ShowScore)
+    @if (Item.Trail is { } stops)
+    {
+        <LevelTrail Chart="Item.Chart" Stops="stops" Href="@Item.SongHref" />
+    }
+    @if (Item.IsOneOfManyMixes)
+    {
+        <span class="of" translate="no">@if (Item.NamesItsMix) {@Item.Mix.GetShortName()} else {@TrailMarks.From(Item, L)}</span>
+    }
+    @if (Item.Elsewhere is { } elsewhere)
+    {
+        @TrailMarks.Elsewhere(elsewhere, L)
+    }
+    else if (Item.ShowScore)
     {
         @ChartScore.Of(Item, L, RendererInfo.IsInteractive || AssignedRenderMode == null)
     }

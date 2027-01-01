@@ -49,6 +49,11 @@ public static class SampleLevels
     public static IReadOnlyList<FolderCount> ArcadeOnly() =>
         Counted(MixEnum.Phoenix2, Counts[MixEnum.Phoenix2]).Zip(Counted(MixEnum.Phoenix2, ArcadeOnPhoenix2), (all, left) => new FolderCount(all.Folder, all.Charts, left.Charts)).ToArray();
 
+    public static readonly IReadOnlyDictionary<Folder, int> OfAStepArtist = new[]
+    {
+        (ChartType.Single, new[] { 3, 3, 21, 30, 7, 13, 30, 7, 5, 10, 24, 9, 3, 9, 11, 29, 13, 12, 18, 14, 13, 8, 4, 0, 1 }), (ChartType.Double, [0, 0, 0, 1, 2, 7, 4, 5, 1, 0, 3, 4, 19, 9, 8, 6, 6, 18, 6, 16, 13, 11, 12, 12, 2, 1, 1])
+    }.SelectMany(side => side.Item2.Select((charts, at) => (Folder: new Folder(side.Item1, at + 1), Charts: charts))).ToDictionary(each => each.Folder, each => each.Charts);
+
     public static IReadOnlyCollection<Folder> Folders(MixEnum mix) => Of(mix).Select(folder => folder.Folder).ToArray();
 
     public static IReadOnlySet<Folder> S(int from, int to) => Span(ChartType.Single, from, to);

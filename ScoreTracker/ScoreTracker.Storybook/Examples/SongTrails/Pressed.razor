@@ -1,0 +1,6 @@
+<SongTrails Charts="SampleTrails.AllOf1948" Mix="MixEnum.Phoenix2" OnOpen="chart => _opened = chart" />
+<p class="pg-opened" role="status">@(_opened == null ? "Press a row." : $"You pressed {_opened.DifficultyString}.")</p>
+
+@code {
+    private Chart? _opened;
+}

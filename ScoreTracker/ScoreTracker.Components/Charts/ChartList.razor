@@ -251,14 +251,16 @@
 
     private bool HasWorth => _all.Any(item => item.Value != null);
 
+    private bool HasTrails => _all.Any(item => item.Trail != null);
+
     private bool HasScores => _all.Any(item => item.ShowScore);
 
     private bool HasAnEnd => Actions != null || OnOpen.HasDelegate || OnToDo.HasDelegate;
 
     private RowTracks Tracks => new()
     {
-        Columns = _columns, Sorted = _sorted, Bubble = _all.Max(item => Bubble.RowWidthOf(item.Chart, item.Mix)),
-        HasMarks = _hasMarks, HasScores = HasScores, HasWorth = HasWorth, HasButtons = OnOpen.HasDelegate || OnToDo.HasDelegate, HasEndOfItsOwn = Actions != null
+        Columns = _columns, Sorted = _sorted, Bubble = _all.Max(item => Bubble.RowWidthOf(item)),
+        HasMarks = _hasMarks, HasTrails = HasTrails, NamesMixes = _all.Any(item => item.IsOneOfManyMixes), HasScores = HasScores, HasWorth = HasWorth, HasButtons = OnOpen.HasDelegate || OnToDo.HasDelegate, HasEndOfItsOwn = Actions != null
     };
 
     private RenderFragment Heads => @<div class="heads" role="group" aria-label="@(Sort != null ? L["Sort by"] : L["Columns"])">
@@ -266,6 +268,10 @@
         @foreach (var column in _columns)
         {
             @Head(column.Title, column.Title, column.Number ? "fact n" : "fact", column.Title, column.SortKey != null, !column.Number)
+        }
+        @if (HasTrails)
+        {
+            <span class="trail">@TrailWords.Column(L)</span>
         }
         @if (HasScores)
         {

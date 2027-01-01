@@ -12,7 +12,7 @@ public static class LibraryFiles
     public static readonly IReadOnlyList<string> Styles =
     [
         "tokens.css", "reset.css", "base.css", "game.css", "text.css", "layout.css", "press.css", "choices.css", "fields.css", "pickers.css", "overlays.css", "feedback.css",
-        "lists.css", "graphs.css", "scores.css", "record.css", "charts.css", "chartlists.css", "folders.css", "chartpage.css", "chartdetails.css", "players.css", "progress.css", "events.css", "deck.css", "openboard.css", "lights.css", "shell.css", "lines.css", "skyline.css", "sessioncards.css", "levels.css", "filters.css", "status.css"
+        "lists.css", "graphs.css", "scores.css", "record.css", "charts.css", "chartlists.css", "folders.css", "chartpage.css", "chartdetails.css", "players.css", "progress.css", "events.css", "deck.css", "openboard.css", "lights.css", "shell.css", "lines.css", "skyline.css", "sessioncards.css", "levels.css", "filters.css", "status.css", "trails.css"
     ];
 
     public static readonly IReadOnlyList<string> Scripts =
