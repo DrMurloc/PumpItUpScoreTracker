@@ -12,6 +12,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Dtos.Api;
+using ScoreTracker.Web.Middleware;
 using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Web.Controllers.Api;
@@ -23,6 +24,8 @@ public sealed class ChartsController : Controller
 {
     /// <summary>The mixes this endpoint's wire contract accepts — legacy MixEnum members are site-internal.</summary>
     private static readonly MixEnum[] ApiCatalogMixes = { MixEnum.XX, MixEnum.Phoenix, MixEnum.Phoenix2 };
+
+    private const string ABadBucket = "That bucket is invalid.";
 
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IMediator _mediator;
@@ -88,8 +91,11 @@ public sealed class ChartsController : Controller
         {
             var split = bucket.Split(":");
             if (!int.TryParse(split[1], out var weight) || weight < 1 || split.Length != 2)
+            {
+                WhyRefused.Say(HttpContext, ABadBucket);
                 return BadRequest(bucket +
                                   " is an invalid bucket. Examples: 'Single:5', '22:3', 'D23:2', 'S21,S22,D23:4'");
+            }
 
             if (Enum.TryParse<ChartType>(split[0], out var ct))
             {
@@ -103,8 +109,12 @@ public sealed class ChartsController : Controller
             {
                 var typeLevelSplit = split[0].Split(",");
                 if (typeLevelSplit.Any(subSplit => !DifficultyLevel.TryParseShortHand(subSplit, out _, out _)))
+                {
+                    WhyRefused.Say(HttpContext, ABadBucket);
                     return BadRequest(bucket +
                                       " is an invalid bucket. Examples: 'Single:5', '22:3', 'D23:2', 'S21,S22,D23:4'");
+                }
+
                 if (typeLevelSplit.Length == 1)
                     settings.ChartTypeLevelMinimums[typeLevelSplit[0]] = weight;
                 else

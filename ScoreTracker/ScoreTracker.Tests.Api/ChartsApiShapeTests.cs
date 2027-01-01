@@ -11,6 +11,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Web.Controllers.Api;
+using ScoreTracker.Web.Middleware;
 
 namespace ScoreTracker.Tests.Api;
 
@@ -25,6 +26,19 @@ public sealed class ChartsApiShapeTests
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-006")]
+    [InlineData("PlayerOne hunter2:x")]
+    [InlineData("PlayerOne hunter2:5")]
+    public async Task ABadBucketIsAnsweredWithItsWordsAndTheLogHearsNoneOfThem(string bucket)
+    {
+        var refused = Assert.IsType<BadRequestObjectResult>(await _controller.GetRandom(buckets: ["Single:1", bucket]));
+        WhyRefused.Say(_controller.HttpContext, refused.Value as string);
+
+        Assert.Equal($"{bucket} is an invalid bucket. Examples: 'Single:5', '22:3', 'D23:2', 'S21,S22,D23:4'", refused.Value);
+        Assert.Equal("That bucket is invalid.", WhyRefused.Of(_controller.HttpContext, 400));
     }
 
     [Fact]

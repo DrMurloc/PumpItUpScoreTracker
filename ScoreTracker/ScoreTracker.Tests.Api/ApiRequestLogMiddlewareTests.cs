@@ -143,6 +143,7 @@ public sealed class ApiRequestLogMiddlewareTests
     [Trait("Verifies", "ISSUES-006")]
     [InlineData(400, "Chart Type is Invalid", "Chart Type is Invalid")]
     [InlineData(400, "'PlayerOne' is not a valid bucket.\nIt isn't one of ours, and doesn't look like one.", "'…' is not a valid bucket. It isn't one of ours, and doesn't look like one.")]
+    [InlineData(400, "'Player'One' hunter2' is not a valid bucket.", "'…' is not a valid bucket.")]
     [InlineData(404, null, "Not Found")]
     [InlineData(200, "Everything went in", "")]
     [InlineData(500, "Something broke", "")]
@@ -168,6 +169,16 @@ public sealed class ApiRequestLogMiddlewareTests
 
         Assert.StartsWith("The mix parameter is required. Valid values: xxx", why);
         Assert.Equal(300, why.Length);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-006")]
+    public async Task WhatTheyTypedIsCutOutOfAProblemsTitleAndWhatItSaysStays()
+    {
+        var context = Request("/api/v2/charts/random", "api/v2/charts/random", Tool());
+        Answer(context, new ObjectResult(new ProblemDetails { Title = "'O'Player hunter2' is not a valid bucket.", Detail = "Examples: 'Single:5', '22:3'" }));
+
+        Assert.Equal("'…' is not a valid bucket. Examples: '…'", (await Run(context, 400))["Why"]);
     }
 
     private static void Answer(HttpContext context, IActionResult answer) =>
