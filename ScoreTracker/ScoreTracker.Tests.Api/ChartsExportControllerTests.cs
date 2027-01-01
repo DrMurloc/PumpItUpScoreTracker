@@ -44,12 +44,12 @@ public sealed class ChartsExportControllerTests
     }
 
     private static ChartSearchResult MakeResult(Guid? chartId = null, string songName = "=SUM(A1), \"Danger\"",
-        Bpm? bpm = null)
+        Bpm? bpm = null, MixEnum mix = MixEnum.Phoenix)
     {
         var chart = new Chart(chartId ?? Guid.NewGuid(), MixEnum.Phoenix,
             new Song(songName, SongType.Arcade, new Uri("https://piu.test/a.png"),
                 TimeSpan.FromSeconds(125), "BanYa", bpm ?? Bpm.From(160, 160)),
-            ChartType.Double, 19, MixEnum.Phoenix, null, 700);
+            ChartType.Double, 19, mix, null, 700);
         return new ChartSearchResult(chart, MixEnum.XX,
             Array.Empty<ChartBadge>(), 10.5m, TierListCategory.Hard, null, null, 19.6, null, 40, 1,
             new ChartSearchMyState(950000, PhoenixLetterGrade.AAA, null, null, null, false,
@@ -66,6 +66,12 @@ public sealed class ChartsExportControllerTests
         };
         controller.Request.QueryString = new QueryString(queryString);
         return controller;
+    }
+
+    private void SignIn()
+    {
+        _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        _currentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), "PlayerOne", true, null, new Uri("https://piu.test/a.png"), null));
     }
 
     private static string Content(IActionResult result)
@@ -98,7 +104,8 @@ public sealed class ChartsExportControllerTests
     public async Task WithEveryMixOnTheFileHoldsWhatTheListShowsForTheSameAddress(string query, string text,
         string filter, ChartSearchSort sort, bool isTurnedRound)
     {
-        _toggles.Setup(t => t.IsOnFor(FeatureToggle.EveryMix, null)).Returns(true);
+        SignIn();
+        _toggles.Setup(t => t.IsOnFor(FeatureToggle.EveryMix, It.IsAny<User?>())).Returns(true);
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var asked = new List<GetChartListQuery>();
         _mediator.Setup(m => m.Send(Capture.In(asked), It.IsAny<CancellationToken>()))
@@ -276,7 +283,7 @@ public sealed class ChartsExportControllerTests
             user, "Tester", true, null, new Uri("https://piu.test/a.png"), null));
         var chartId = Guid.NewGuid();
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult(chartId) }, 1));
+            .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult(chartId, mix: MixEnum.Phoenix2) }, 1));
         _mediator.Setup(m => m.Send(It.IsAny<GetPlayerChartPlayCountsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, int> { [chartId] = 7 });
 
