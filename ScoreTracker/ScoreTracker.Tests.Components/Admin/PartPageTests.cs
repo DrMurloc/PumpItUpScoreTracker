@@ -274,6 +274,7 @@ public sealed class PartPageTests : AdminTestBase
         var (again, ask) = (line.QuerySelector(".piu-actions > button")!, line.QuerySelector(".ask")!);
         Assert.Equal(("Press it again", question), (Words(again), Words(ask.QuerySelector("b")!)));
         Assert.Equal(ask.ParentElement!.Id, again.GetAttribute("commandfor"));
+        Assert.Equal("wide", again.Closest("[data-asks]:not(button)")?.ClassName);
         var ids = page.FindAll("[id]").Select(each => each.Id).ToArray();
         Assert.Equal(ids.Distinct(), ids);
 
