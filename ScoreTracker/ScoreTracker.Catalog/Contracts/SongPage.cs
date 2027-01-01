@@ -29,7 +29,7 @@ public sealed record SongPage(Song Song, IReadOnlyList<MixEnum> Mixes, IReadOnly
 
     public IReadOnlyList<SongsByAnArtist> MoreByItsArtists { get; init; } = [];
 
-    public SongsOfAnUpdate? CameWith { get; init; }
+    public SongsOfTheSameUpdate? CameWith { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
@@ -39,7 +39,7 @@ public sealed record SongsAtAnAddress(KnownMixes Known, SongPage? Page, IReadOnl
 public sealed record SongsByAnArtist(Name Artist, IReadOnlyList<SongInShort> Songs);
 
 [ExcludeFromCodeCoverage]
-public sealed record SongsOfAnUpdate(MixEnum Mix, VersionStamp? Update, bool IsTheMixsFirst, IReadOnlyList<SongInShort> Songs);
+public sealed record SongsOfTheSameUpdate(MixEnum Mix, VersionStamp? Update, bool IsTheMixsFirst, IReadOnlyList<SongInShort> Songs);
 
 public enum SongRarityKind
 {

@@ -5,7 +5,6 @@ using ScoreTracker.Identity.Contracts.Commands;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Messages;
-using ScoreTracker.ScoreLedger.Contracts.Messages;
 using ScoreTracker.Seasons.Contracts.Messages;
 using ScoreTracker.SharedKernel.Enums;
 
@@ -15,6 +14,8 @@ public static class AdminParts
 {
     public const string ReadsTheBoards = "start-phoenix2-leaderboard-import";
     public const string OpensTheSeason = "roll-season";
+    public const string LoadsStepCharts = "load-step-chart-release";
+    public const string WorksStepChartsOut = "Work out step charts";
     public const string TheDatabase = "/Admin/Site/database";
 
     private const string AtOnce = "At once";
@@ -27,6 +28,7 @@ public static class AdminParts
     private const string AsksForDiscord = "It posts to Discord, and it can’t be undone.";
     private const string AsksForMoney = "It costs money, under the ceiling.";
     private const string AsksForGood = "It can’t be undone.";
+    private const string ItDidItsWork = "Gone. It did what it was for. New scores do this by themselves";
 
     public static readonly AdminPart Imports = new("Imports", "Imports", IconName.Upload, "Scores coming in, deep scans")
     {
@@ -43,13 +45,6 @@ public static class AdminParts
                 Facts = new(Undo: No), Asks = "It gives everybody this month’s deep scans again, which can’t be undone.",
                 WhenItCrashes = "Players who used last month’s deep scans up have none until a run works. Imports go on."
             }
-        ],
-        OneLastPress =
-        [
-            new("backfill-max-combos", "Backfill max combos", "Backfill max combos", "Works out the max combos that are missing on old scores", "Once more", new("10 to 25 min", Again: Safe))
-                { Word = "Press it", Sends = _ => new BackfillMaxCombosCommand() },
-            new("backfill-stage-breaks", "Backfill stage break causes", "Backfill stage break causes", "Works out again what ended every stage break", "Once, if you never have", new(Minutes, Again: Safe))
-                { Word = "Press it", Sends = _ => new BackfillStageBreakCausesCommand() }
         ],
         Buttons =
         [
@@ -92,19 +87,28 @@ public static class AdminParts
         Jobs =
         [
             new("crawl-piucenter", "PIU Center", "Reads new chart analysis from PIU Center", "0 6 * * 1", r => r.PublishCrawlPiuCenter())
-                { Facts = new("Seconds, or 75 min for a new release", Again: Safe), OldNames = ["Run PIU Center Crawl"], WhenItCrashes = "Chart analysis, badges and skills stay as they were at the last read. No page breaks." }
+                { Facts = new("Seconds, or 75 min for a new release", Again: Safe), OldNames = ["Run PIU Center Crawl"], WhenItCrashes = "Chart analysis, badges and skills stay as they were at the last read. No page breaks." },
+            new(LoadsStepCharts, "Step chart releases", "Loads a new release of step charts from GitHub", "20 * * * *", r => r.PublishFindStepChartRelease())
+            {
+                Facts = new("Seconds, or some minutes for a new release", Again: Safe),
+                WhenItCrashes = "Step charts, badges and skills stay as they were. If it broke off while it was loading, some charts have the new ones already, and the next run does them all."
+            }
         ],
         NewPatch = new("new-patch", "Look for a new patch", "Look for a new patch", "Reads PIUGAME’s notices and says whether an update of Phoenix 2 is out. It adds nothing", "When an update may be out", new(AtOnce, Again: Safe))
             { Word = "Look for the next one", Sends = _ => new LookForPatchCommand() },
         BringIn = new("bring-in", "Bring in a new patch", "Bring in a new patch", "Adds an update’s songs, charts, videos, Korean names and jackets, and leaves what doesn’t agree for you", "When an update is out", new("Some minutes", CostsMoney: true, Undo: No, Again: Safe))
             { Word = "Bring in" },
+        StepFiles = new("step-files", "Look for step files", "Look for step files", "Compares the public collection of step files with the site’s own repository, and says which songs are new. It changes nothing", "Two to three weeks after an update", new(AtOnce, Again: Safe))
+            { Word = "Look for step files", Sends = _ => new LookForStepFilesCommand() },
+        WorkOut = new("step-charts", "Work out step charts", WorksStepChartsOut, "Takes the new step files in, works every step chart out on GitHub and loads the result", "When new step files are there", new("About an hour", Again: Safe))
+            { Word = "Work them out", Sends = _ => new WorkOutStepChartsCommand() },
         Buttons =
         [
             new("bulk-add", "Add songs from a file", "Bulk Add Charts", "Adds a patch’s new songs and charts from one file, after a preview", "When the button at the top can’t", new(Minutes, Undo: No)) { Opens = "/Admin/BulkAddCharts" },
             new("clear-cache", "Clear the chart cache", "Clear Cache", "Makes changes to charts, songs and videos show at once. By themselves they take a day, videos two weeks", "After a script that changes charts or songs", new(AtOnce, Again: Safe))
                 { Word = "Clear", Sends = _ => new ClearChartCacheCommand() },
             new("chart-video", "Change a chart’s video", "Update Chart", "Sets one chart’s video and channel", "When a video is wrong or missing", new(AtOnce, Undo: "Save the old one again")) { Form = ButtonForm.ChartVideo },
-            new("piucenter-upload", "Load step charts from a file", "Upload PIU Center Snapshot", "Loads a release from a zip file", "With every new release", new(Minutes, Again: Safe)) { Opens = "/Admin/PiuCenter" },
+            new("piucenter-upload", "Load step charts from a file", "Upload PIU Center Snapshot", "Loads a release from a zip file", "When the button at the top can’t", new(Minutes, Again: Safe)) { Opens = "/Admin/PiuCenter" },
             new("piucenter-bind", "Match PIU Center names to charts", "Bind Selected Chart", "Says which chart a PIU Center name belongs to", "When some are unmatched", new(AtOnce, Undo: No)) { Opens = "/Admin/PiuCenter" }
         ],
         Pages =
@@ -241,6 +245,8 @@ public static class AdminParts
     [
         new("Rebuild Latest Sessions", "Gone. It announced every player’s last session again. New scores announce themselves", Imports.Id),
         new("Backfill Highlights", "Gone. It copied big wins from a table that’s empty now", Players.Id),
+        new("Backfill max combos", ItDidItsWork, Imports.Id),
+        new("Backfill stage break causes", ItDidItsWork, Imports.Id),
         new("Rebuild {mix} Speed tier list", "Gone. Every PIU Center run rebuilds it", TierLists.Id),
         new("Reprocess step files", "Gone. Loading a PIU Center release does the same", Charts.Id),
         new("Refresh popularity", "Gone. Sunday’s read does it, and this one deleted the old ranking first", Boards.Id)

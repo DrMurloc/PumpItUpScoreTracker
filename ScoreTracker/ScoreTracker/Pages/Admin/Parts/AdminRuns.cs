@@ -12,9 +12,12 @@ public sealed class AdminRuns
     }
 
     public IReadOnlyList<LastRunRecord> Broken => AdminParts.All.SelectMany(part => part.RunNames).Select(LastOf).OfType<LastRunRecord>()
-        .Where(each => each.Run.Broke).OrderByDescending(each => each.Run.EndedAt).ToArray();
+        .Where(each => StillMatters(each.Run, LastOf(AdminParts.LoadsStepCharts)?.Run)).OrderByDescending(each => each.Run.EndedAt).ToArray();
 
     public DateTimeOffset? LastCrashOfAJob => AdminParts.All.SelectMany(part => part.Jobs).Select(job => LastOf(job.Id)?.LastBrokeAt).Max();
+
+    public static bool StillMatters(RunRecord run, RunRecord? lastLookForARelease) =>
+        run.Broke && (run is not { Name: AdminParts.WorksStepChartsOut, Outcome: RunOutcome.CutShort } || lastLookForARelease is not { Broke: false } || lastLookForARelease.BeganAt < run.EndedAt);
 
     public LastRunRecord? LastOf(string name) => _last[name].Where(each => each.Run.EndedAt != null).MaxBy(each => each.Run.EndedAt);
 
@@ -32,6 +35,4 @@ public sealed class AdminRuns
     public IEnumerable<(RunsIn Where, RunRecord Run)> Presses => AdminParts.All.SelectMany(part => part.RunNames)
         .Select(name => (Where: AdminParts.WhereItRuns(name)!, Run: PressOf(name))).Where(each => each.Run is { Kind: RunKind.Press, Broke: false })
         .OrderByDescending(each => each.Run!.EndedAt ?? DateTimeOffset.MaxValue).Select(each => (each.Where, each.Run!));
-
-    public bool HasFinished(AdminButton button) => button.RunNames.All(name => LastOf(name)?.Run.Outcome == RunOutcome.Finished);
 }

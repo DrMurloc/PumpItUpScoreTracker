@@ -38,7 +38,7 @@ public sealed class HealthOnThePagesTests : AdminTestBase
     {
         Telemetry = Measured((ago, hour) => ago == 1 ? hour with { Timeouts = 16, Slowest = TimeSpan.FromSeconds(1.6), ProcessorPercent = 71, MemoryGigabytes = 1 } : hour, hours: 14 * 24);
         Starts = [new SiteStartRecord(NineAm.AddMinutes(47), "b", false), new SiteStartRecord(NineAm.AddMinutes(-57), "a", false), new SiteStartRecord(NineAm.AddHours(-11), "a", false)];
-        GivenRun(Fell("Backfill max combos", NineAm.AddMinutes(57), RunKind.Press));
+        GivenRun(Fell("Clear Cache", NineAm.AddMinutes(57), RunKind.Press));
         GivenRun(Fell("rollup-season-stats", NineAm.AddHours(-3.25)));
     }
 
@@ -55,7 +55,7 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Assert.Equal((24, "16", "danger"), (Bars(hours, 0).Length, Words(Bars(hours, 0)[22]), Bars(hours, 0)[22].GetAttribute("data-tone")));
         Assert.Equal(("1.6 s", "caution"), (Words(Bars(hours, 1)[22]), Bars(hours, 1)[22].GetAttribute("data-tone")));
         Assert.Equal((3, 2), (Bars(hours, 2).Length, Bars(hours, 3).Length));
-        Assert.Contains("\"24 Dec, 9 AM to 10 AM\",\"16 timeouts\",\"slowest 1 in 20 pages: 1.6 s\",\"processor up to 71%\",\"memory 1.0 GB\",\"restarted 9:47 AM\",\"Backfill max combos crashed 9:57 AM\",\"14:00 UTC\"",
+        Assert.Contains("\"24 Dec, 9 AM to 10 AM\",\"16 timeouts\",\"slowest 1 in 20 pages: 1.6 s\",\"processor up to 71%\",\"memory 1.0 GB\",\"restarted 9:47 AM\",\"Clear the chart cache crashed 9:57 AM\",\"14:00 UTC\"",
             hours.QuerySelector(".piu-hourtracks")!.GetAttribute("data-says"));
 
         var spans = page.FindComponents<Segmented<int>>().Single();
@@ -117,7 +117,7 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Azure = () => new TaskCompletionSource<TelemetryRecord?>().Task;
 
         Assert.Equal((null, null, "Fine"), (Standing(OpenPart("Site")), Standing(OpenPart("Imports")), Standing(OpenPart("Ratings"))));
-        Assert.Equal(29, OpenPart("Site").FindAll(".piu-daywall a").Count);
+        Assert.Equal(30, OpenPart("Site").FindAll(".piu-daywall a").Count);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Assert.Equal(24, Bars(Panel(page, "How it went"), 0).Length);
         Assert.Equal(
         [
-            "Backfill max combos Imports · 9:57 AM, 14:57 UTC · gave up after 30 s · you pressed it", "Account deletions Players · 6:30 AM, 11:30 UTC · gave up after 30 s", "Season ratings Ratings · 5:45 AM, 10:45 UTC · gave up after 30 s"
+            "Clear the chart cache Charts · 9:57 AM, 14:57 UTC · gave up after 30 s · you pressed it", "Account deletions Players · 6:30 AM, 11:30 UTC · gave up after 30 s", "Season ratings Ratings · 5:45 AM, 10:45 UTC · gave up after 30 s"
         ], fell.Select(row => Words(row.QuerySelector(".words")!)));
         Assert.Equal(["Run again", "Ran since", "Run again"], fell.Select(row => Words(row.QuerySelector(".act")!)));
         Assert.All(fell, row => Assert.Contains(ATimeout, row.QuerySelector("pre")!.TextContent));
@@ -170,7 +170,7 @@ public sealed class HealthOnThePagesTests : AdminTestBase
 
         await fell[0].QuerySelector(".act button")!.ClickAsync(new MouseEventArgs());
         await page.FindAll(".ad-row")[2].QuerySelector(".act button")!.ClickAsync(new MouseEventArgs());
-        Assert.Equal([("Backfill max combos", typeof(ScoreTracker.ScoreLedger.Contracts.Messages.BackfillMaxCombosCommand)), ("rollup-season-stats", typeof(RunJobNowCommand))], Pressed.Select(press => (press.Button, press.Messages.Single().GetType())));
+        Assert.Equal([("Clear Cache", typeof(ScoreTracker.Catalog.Contracts.Commands.ClearChartCacheCommand)), ("rollup-season-stats", typeof(RunJobNowCommand))], Pressed.Select(press => (press.Button, press.Messages.Single().GetType())));
     }
 
     [Theory]
@@ -190,6 +190,35 @@ public sealed class HealthOnThePagesTests : AdminTestBase
 
         await page.Find(".ad-row [data-yes]").ClickAsync(new MouseEventArgs());
         Assert.Equal(name, Assert.Single(Pressed).Button);
+    }
+
+    [Theory]
+    [Trait("Verifies", "ADMIN-021")]
+    [Trait("Verifies", "HEALTH-008")]
+    [InlineData(null)]
+    [InlineData(RunOutcome.Finished)]
+    [InlineData(RunOutcome.Crashed)]
+    [InlineData(RunOutcome.CutShort)]
+    public void TheRunsOfAButtonThatWentAreNoTroubleAndOfferNothingToPress(RunOutcome? how)
+    {
+        AnUnluckyMorning();
+        foreach (var name in new[] { "Backfill max combos", "Backfill stage break causes" })
+        {
+            var run = Run(name, NineAm.AddMinutes(20), how ?? RunOutcome.Finished, RunKind.Press, how == RunOutcome.Crashed ? ATimeout : null);
+            GivenRun(how == null ? run with { EndedAt = null, Outcome = null, Longest = null } : run);
+            if (run.Broke) Crashes = [.. Crashes, run];
+        }
+
+        var (home, imports, site, database) = (Open<AdminHome>("/Admin"), OpenPart("Imports"), OpenPart("Site"), OpenDatabase());
+
+        Assert.DoesNotContain("Backfill", home.Markup);
+        Assert.Contains("2 things crashed on it, in 2 parts.", Words(home.Find(".ad-hero .note")));
+        Assert.Equal("Fine", Standing(imports));
+        Assert.Equal(["do-score-batches", "do-flush-overdue-score-batches", "do-count-scores", "do-reset-deep-scans"], imports.FindAll(".ad-row").Select(row => row.Id));
+        Assert.Empty(imports.FindAll(".piu-workrun"));
+        Assert.Equal(["Clear the chart cache", "Season ratings"], Panel(database, "What it took with it").QuerySelectorAll(".ad-row > .words > b").Select(Words));
+        var said = Panel(site, "How it’s doing").QuerySelector(".piu-hourtracks")!.GetAttribute("data-says")!;
+        Assert.Equal(how is RunOutcome.Crashed or RunOutcome.CutShort, said.Contains("\"Backfill max combos crashed 9:20 AM\",\"Backfill stage break causes crashed 9:20 AM\"", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -410,6 +410,32 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("SongNameLanguage", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Catalog.Infrastructure.Entities.StepChartReleaseEntity", b =>
+                {
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("BegunAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Charts")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("LoadedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WhyNot")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("PublishedAt");
+
+                    b.ToTable("StepChartRelease", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.ChartComments.Infrastructure.Entities.CommentArchiveEntity", b =>
                 {
                     b.Property<Guid>("Id")

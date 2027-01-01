@@ -1026,7 +1026,6 @@ public sealed class OfficialLeaderboardSagaTests
         Mock<IMediator>? mediator = null,
         Mock<ISessionDeliveryClient>? sessionDelivery = null,
         Mock<IBus>? bus = null,
-        Mock<IFileUploadClient>? files = null,
         Mock<IChartRepository>? charts = null,
         Mock<IDateTimeOffsetAccessor>? dateTime = null,
         Mock<IImportConcurrencyGuard>? guard = null)
@@ -1037,12 +1036,11 @@ public sealed class OfficialLeaderboardSagaTests
         mediator ??= new Mock<IMediator>();
         sessionDelivery ??= new Mock<ISessionDeliveryClient>();
         bus ??= new Mock<IBus>();
-        files ??= new Mock<IFileUploadClient>();
         charts ??= new Mock<IChartRepository>();
         dateTime ??= FakeDateTime.At(Now);
         return new OfficialLeaderboardSaga(officialSite.Object,
             identity.Object, currentUser.Object, mediator.Object, sessionDelivery.Object,
-            NullLogger<OfficialLeaderboardSaga>.Instance, bus.Object, files.Object, charts.Object,
+            NullLogger<OfficialLeaderboardSaga>.Instance, bus.Object, charts.Object,
             dateTime.Object, (guard ?? new Mock<IImportConcurrencyGuard>()).Object);
     }
 }

@@ -96,25 +96,6 @@ public sealed class PiuGameLiveSiteTests : IClassFixture<PiuGameSessionFixture>
     }
 
     [LiveSiteFact]
-    public async Task Rating_leaderboard_list_and_a_leaderboard_parse()
-    {
-        var leaderboards = await _fixture.Api.GetLeaderboards(MixEnum.Phoenix, CancellationToken.None);
-
-        Assert.NotEmpty(leaderboards.Entries);
-        Assert.All(leaderboards.Entries, e => Assert.False(string.IsNullOrWhiteSpace(e.Name)));
-
-        var withId = leaderboards.Entries.First(e => !string.IsNullOrWhiteSpace(e.Id));
-        var leaderboard = await _fixture.Api.GetLeaderboard(MixEnum.Phoenix, withId.Id, CancellationToken.None);
-
-        Assert.NotEmpty(leaderboard.Entries);
-        Assert.All(leaderboard.Entries, e =>
-        {
-            Assert.False(string.IsNullOrWhiteSpace(e.ProfileName), "Profile name did not parse.");
-            Assert.True(e.Rating > 0, "Rating did not parse.");
-        });
-    }
-
-    [LiveSiteFact]
     public async Task Chart_popularity_leaderboard_parses()
     {
         var result = await _fixture.Api.GetChartPopularityLeaderboard(MixEnum.Phoenix, 1, DateTimeOffset.UtcNow,

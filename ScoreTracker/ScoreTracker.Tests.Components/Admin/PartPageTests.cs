@@ -12,7 +12,6 @@ using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.Operations.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Messages;
-using ScoreTracker.ScoreLedger.Contracts.Messages;
 using ScoreTracker.Seasons.Contracts.Messages;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Pages.Admin.Parts;
@@ -103,7 +102,6 @@ public sealed class PartPageTests : AdminTestBase
 
     public static TheoryData<string, string, string, object> AtOnce => new()
     {
-        { "Imports", "backfill-max-combos", "Backfill max combos", new BackfillMaxCombosCommand() }, { "Imports", "backfill-stage-breaks", "Backfill stage break causes", new BackfillStageBreakCausesCommand() },
         { "Charts", "clear-cache", "Clear Cache", new ScoreTracker.Catalog.Contracts.Commands.ClearChartCacheCommand() }, { "Ratings", "reprice", "Re-price Phoenix 2 ratings", new RecalculateMixRatingsCommand(MixEnum.Phoenix2) },
         { "Ratings", "rollup-season-stats", "rollup-season-stats", new RunJobNowCommand("rollup-season-stats") }, { "TierLists", "process-pumbility-tier-list", "process-pumbility-tier-list", new RunJobNowCommand("process-pumbility-tier-list") }
     };
@@ -298,34 +296,6 @@ public sealed class PartPageTests : AdminTestBase
         Assert.Null(PressOf(page, id).GetAttribute("aria-busy"));
         await PressOf(page, id).ClickAsync(new MouseEventArgs());
         Assert.Equal(2, sent);
-    }
-
-    [Fact]
-    [Trait("Verifies", "ADMIN-013")]
-    public void AOneTimeButtonStaysAfterACrashAndGoesOnceItHasFinished()
-    {
-        GivenRun(Run("Backfill max combos", Now.AddDays(-1), kind: RunKind.Press), isHidden: true);
-        GivenRun(Run("Backfill stage break causes", Now.AddDays(-1), RunOutcome.Crashed, RunKind.Press, ATimeout));
-
-        var page = Open("Imports");
-
-        Assert.Equal(["One last press, then it’s gone", "By hand", "By itself"], Panels(page, ".ad-two > div"));
-        Assert.Empty(page.FindAll("#do-backfill-max-combos"));
-        Assert.Equal("Press it", Words(PressOf(page, "backfill-stage-breaks")));
-    }
-
-    [Fact]
-    [Trait("Verifies", "ADMIN-013")]
-    public void AOneTimeButtonThatJustWorkedSaysThatItIsGoneUntilThatIsHidden()
-    {
-        GivenRun(Run("Backfill max combos", Now.AddHours(-1), kind: RunKind.Press, seconds: 900));
-        GivenRun(Run("Backfill stage break causes", Now.AddDays(-1), kind: RunKind.Press), isHidden: true);
-
-        var page = Open("Imports");
-
-        Assert.Empty(Row(page, "backfill-max-combos").QuerySelectorAll(".act"));
-        Assert.Contains("Finished 9:00 AM, after 15 min That was the last press. The button is gone for good.", Words(Row(page, "backfill-max-combos")));
-        Assert.Empty(page.FindAll("#do-backfill-stage-breaks"));
     }
 
     [Fact]

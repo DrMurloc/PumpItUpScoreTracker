@@ -55,6 +55,26 @@ internal sealed class EFChartStepChartRepository : IChartStepChartRepository
         }
     }
 
+    public async Task<IReadOnlySet<Guid>> GetChartsWithOne(IReadOnlyCollection<Guid> among, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ChartStepChartEntity>().Where(e => among.Contains(e.ChartId)).Select(e => e.ChartId).ToHashSetAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<string>> GetVintages(CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ChartStepChartEntity>().GroupBy(e => e.Vintage).OrderByDescending(vintage => vintage.Max(e => e.UpdatedAt)).Select(vintage => vintage.Key).ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<(Guid ChartId, string Key)>> GetKeysOf(string vintage, string source, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var keys = await (from steps in database.Set<ChartStepChartEntity>() join alias in database.Set<ExternalChartAliasEntity>() on steps.ChartId equals alias.ChartId where steps.Vintage == vintage && alias.Source == source select new { steps.ChartId, alias.ExternalKey })
+            .ToArrayAsync(cancellationToken);
+        return keys.Select(each => (each.ChartId, each.ExternalKey)).ToArray();
+    }
+
     public async Task<BankedStepChart?> Get(Guid chartId, CancellationToken cancellationToken = default)
     {
         return await _cache.GetOrCreateAsync(CacheKey(chartId), async entry =>

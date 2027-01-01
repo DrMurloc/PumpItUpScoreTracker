@@ -215,7 +215,7 @@
         _things = 0;
         foreach (var part in AdminParts.All)
         {
-            var waiting = _known.In(part, runs, Now).Count + part.OneLastPress.Count(button => !runs.HasFinished(button));
+            var waiting = _known.In(part, runs, Now).Count;
             _things += waiting;
             News.Know(part, waiting);
         }
@@ -249,8 +249,6 @@
         foreach (var losing in Health.ThatReach(part).OfType<LosingTool>()) yield return new MapNews(Condition.NeedsALook, $"{losing.Tool.Name} loses {losing.Share.Lost()}");
         if (Taken.FirstOrDefault(each => each.To == part.Id) is { How: not Stop.Stops } taken) yield return new MapNews(Lit(taken.How), taken.Says(Now));
         foreach (var waits in _known.In(part, runs, Now)) yield return new MapNews(Condition.WaitsForYou, waits.Words);
-        var presses = part.OneLastPress.Where(button => !runs.HasFinished(button)).ToArray();
-        if (presses.Length > 0) yield return new MapNews(Condition.WaitsForYou, presses.Length == 1 ? $"Press owed: {presses[0].Name.ToLowerInvariant()}" : $"{presses.Length} one-time presses left");
     }
 
     private static string HowOften(int inARow) => inARow switch { <= 1 => "", 2 => " twice,", _ => $" {inARow} times," };
@@ -279,7 +277,7 @@
 
     private string? UsualOf(RunsIn where)
     {
-        var takes = where.Job?.Facts?.Takes ?? where.Part.OneLastPress.Concat(where.Part.Buttons).FirstOrDefault(button => button.RunNames.Contains(where.RunName))?.Facts.Takes;
+        var takes = where.Job?.Facts?.Takes ?? where.Part.Buttons.FirstOrDefault(button => button.RunNames.Contains(where.RunName))?.Facts.Takes;
         return takes?.InASentence();
     }
 

@@ -10,6 +10,8 @@ namespace ScoreTracker.Catalog.Infrastructure;
 internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository, IChartSkillReader
 {
     private const string BracketShare = PiuCenterMetrics.BadgeFractionPrefix + "bracket";
+    private const decimal FirstReleaseTooLongForTheColumn = 100_000;
+    private const decimal TimesShorter = 1_000;
 
     private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
@@ -38,7 +40,7 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
             ChartId = chartId,
             Source = source,
             MetricName = m.MetricName,
-            Value = m.Value,
+            Value = AsItFits(m),
             Grade = m.Grade
         }), cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
@@ -63,7 +65,7 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
                     ChartId = kv.Key,
                     Source = source,
                     MetricName = m.MetricName,
-                    Value = m.Value,
+                    Value = AsItFits(m),
                     Grade = m.Grade
                 })), cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
@@ -102,6 +104,10 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
             .ToDictionary(m => m.ChartId, m => m.Value);
     }
 
+    private static decimal AsItFits(ChartSkillMetric metric) => metric is { MetricName: PiuCenterMetrics.DataVersion, Value: >= FirstReleaseTooLongForTheColumn } ? -metric.Value / TimesShorter : metric.Value;
+
+    private static decimal Whole(ChartSkillMetricEntity row) => row is { MetricName: PiuCenterMetrics.DataVersion, Value: < 0 } ? -row.Value * TimesShorter : row.Value;
+
     private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>> GetAllMetrics(string source,
         CancellationToken cancellationToken)
     {
@@ -115,7 +121,7 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
                     .ToArrayAsync(cancellationToken))
                 .GroupBy(e => e.ChartId)
                 .ToDictionary(g => g.Key, g => (IReadOnlyList<ChartSkillMetric>)g
-                    .Select(e => new ChartSkillMetric(e.ChartId, e.MetricName, e.Value, e.Grade))
+                    .Select(e => new ChartSkillMetric(e.ChartId, e.MetricName, Whole(e), e.Grade))
                     .ToArray());
         }))!;
     }

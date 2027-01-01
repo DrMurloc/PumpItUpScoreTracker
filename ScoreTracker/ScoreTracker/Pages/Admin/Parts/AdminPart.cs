@@ -8,13 +8,15 @@ public sealed record AdminPart(string Id, string Name, IconName Icon, string Hol
 {
     public IReadOnlyList<AdminJob> Jobs { get; init; } = [];
 
-    public IReadOnlyList<AdminButton> OneLastPress { get; init; } = [];
-
     public IReadOnlyList<AdminButton> Buttons { get; init; } = [];
 
     public AdminButton? NewPatch { get; init; }
 
     public AdminButton? BringIn { get; init; }
+
+    public AdminButton? StepFiles { get; init; }
+
+    public AdminButton? WorkOut { get; init; }
 
     public IReadOnlyList<PageBehind> Pages { get; init; } = [];
 
@@ -22,7 +24,7 @@ public sealed record AdminPart(string Id, string Name, IconName Icon, string Hol
 
     public string HrefOf(AdminButton button, MixEnum? mix = null) => $"{Href}?do={button.Id}{(mix == null ? "" : $"&mix={mix}")}";
 
-    public IEnumerable<AdminButton> Presses => OneLastPress.Concat(Buttons).Concat(new[] { NewPatch, BringIn }.OfType<AdminButton>());
+    public IEnumerable<AdminButton> Presses => Buttons.Concat(new[] { NewPatch, BringIn, StepFiles, WorkOut }.OfType<AdminButton>());
 
     public IEnumerable<string> RunNames => Jobs.Select(job => job.Id).Concat(Presses.SelectMany(button => button.RunNames));
 }

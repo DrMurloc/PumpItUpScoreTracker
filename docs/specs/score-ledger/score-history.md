@@ -147,7 +147,7 @@ A stage break MUST carry one ending, worked out from its judgments, its chart's 
 lifebar model (see LIFECALC-001 and LIFECALC-002), the plates' allowances (see PSCALC-004) and the mix's grade floors
 (see PSCALC-002), taking the first row of the first table
 that fits. A Stage Pass MUST then name the targets the second table gives, a plate, a grade, both or neither. The
-ending is worked out when the stage break is kept and again whenever HISTORY-008 or HISTORY-014 re-solves it.
+ending is worked out when the stage break is kept and again whenever HISTORY-008 re-solves it.
 
 | The stage break | What ended it |
 |---|---|
@@ -285,36 +285,6 @@ first pass with a score, and there MUST be none when that pass was the session's
 - **GIVEN** in one stored session PlayerTwelve stage broke an S23 twice and finished it broken once
 - **WHEN** their next play on it in that session is their first pass
 - **THEN** the pass counts three attempts before the clear
-
-### Requirement: HISTORY-014 Backfill stage break causes re-solves every judged stage break
-Backfill stage break causes on the admin home (see ADMIN-013) MUST work out again what ended every stage break that
-carries judgments on Phoenix and Phoenix 2, one player at a time, as HISTORY-007 says, those already solved
-included: a stored session's stage breaks on one chart MUST be solved together as HISTORY-008 says, and stage breaks
-with no stored session MUST be solved together by chart and calendar day. It MUST change nothing but what ended them.
-
-#### Scenario: a day's breaks from before stored sessions
-- **GIVEN** PlayerTwo has two judged Phoenix stage breaks on one S20 on the same day, with no stored session
-- **WHEN** the maintainer chooses Backfill stage break causes
-- **THEN** the two are solved together, as replays of one command
-
-### Requirement: HISTORY-015 Backfill max combos fills in the ones that are missing
-Backfill max combos on the admin home (see ADMIN-013) MUST solve the max combo, as HISTORY-006 says, of every all-time
-record and every kept play on every Phoenix-scored mix that carries judgments and has none, and MUST change nothing
-else: a max combo that is there stays as it is, and so does a seasonal personal best. It MUST read the records and plays
-a small stretch at a time and save each max combo on its own, and MUST rest after each stretch as long as the stretch
-took, so that other work gets through. One that a restart or an error cuts off MUST keep what it saved, and choosing it
-again MUST fill in what is still missing.
-
-#### Scenario: a corrected note count
-- **GIVEN** PlayerOne's kept D22 pass scoring 967,647 was judged 950 Perfect, 30 Great, 10 Good, 5 Bad and 5 Miss and has no max combo, because Phoenix 2 then held 1,010 notes for the chart, and the count has since been corrected to 1,000
-- **WHEN** the maintainer chooses Backfill max combos
-- **THEN** the kept pass carries a max combo of 400
-
-#### Scenario: cut off halfway
-- **GIVEN** a restart cut Backfill max combos off when it had filled in 900 of 1,900 missing max combos
-- **WHEN** the maintainer chooses it again
-- **THEN** the other 1,000 are filled in
-- **AND** the first 900 are as they were
 
 ### Requirement: HISTORY-016 The Score History in Chart Details
 The chart details dialog's `History` tab (see DETAILS-007) MUST list the same plays HISTORY-010 lists, newest first,

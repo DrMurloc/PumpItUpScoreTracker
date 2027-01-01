@@ -50,7 +50,7 @@ PAGE-009).
 |---|---|---|---|---|
 | Imports | `Imports` | What comes in | Scores coming in, deep scans | `flush-overdue-score-batches`, `count-scores`, `reset-deep-scans` |
 | Official boards | `Boards` | What comes in | Sunday's read, tags, missing charts | `start-phoenix2-leaderboard-import`, `finish-supplemented-roll-up` |
-| Charts | `Charts` | What comes in | New songs, videos, PIU Center | `crawl-piucenter` |
+| Charts | `Charts` | What comes in | New songs, videos, PIU Center | `crawl-piucenter`, `load-step-chart-release` |
 | Ratings | `Ratings` | What's made of it | PUMBILITY, seasons, leaderboards | `rollup-season-stats`, `roll-season`, `rebuild-leaderboards`, `measure-calculator-scores` |
 | Tier lists | `TierLists` | What's made of it | Every list, chart levels, Hardmode | `process-pass-tier-list`, `process-scores-tier-list`, `process-pumbility-tier-list`, `calculate-scoring-difficulty`, `calculate-chart-letter-difficulties`, `rebuild-chart-pumbility-presence`, `recalculate-chart-similarity`, `rebuild-hardmode-charts` |
 | Events | `Events` | What's made of it | Weekly, Daily Step, the quarter's MoM | `update-weekly-charts`, `rotate-daily-step`, `try-schedule-mom` |
@@ -81,7 +81,6 @@ what it holds.
 |---|---|---|
 | broken | a trouble takes it along (see HEALTH-005), or one of its jobs or presses crashed last time | what that means for it, or "{Its name} crashed {when}", with how often when more than once in a row |
 | waits | something in ADMIN-005 waits in it | the words of ADMIN-005 |
-| a last press | it still has one of ADMIN-013's buttons | "Press owed: {its name}", or "{n} one-time presses left" |
 
 #### Scenario: reported comments
 - **GIVEN** one comment was reported and nobody answered it, and nothing in Players is broken
@@ -154,7 +153,7 @@ show what it hangs on and what stops with it (see ADMIN-006), and the pages behi
 | Section | Holds |
 |---|---|
 | New patch, on Charts | the newest update, and looking for the next one (see PATCH-001) |
-| One last press, then it's gone | ADMIN-013's buttons |
+| Its step charts, on Charts | the newest update's step charts (see STEPREL-001) |
 | By hand | its buttons (see ADMIN-010), the ones something waits for first |
 | By itself | its jobs (see ADMIN-017), a broken one first |
 | Transient issues | the ones that belong to it (see ISSUES-001) |
@@ -254,16 +253,6 @@ on its button, and start RATING-012's work for that mix alone.
 - **WHEN** they press Re-price Rise
 - **THEN** every Rise rating is worked out again, and no other mix's
 
-### Requirement: ADMIN-013 A one-time button goes once it has worked
-Backfill max combos (see HISTORY-015) and Backfill stage break causes (see HISTORY-014) MUST stand in Imports under "One
-last press, then it's gone", each until a press of it has finished; after that the button MUST NOT be offered again. A
-press that crashes MUST leave it there.
-
-#### Scenario: the press that worked
-- **GIVEN** a press of Backfill max combos has finished
-- **WHEN** the maintainer opens `/Admin/Imports` the next day
-- **THEN** only Backfill stage break causes is left under "One last press, then it's gone"
-
 ### Requirement: ADMIN-014 Wiping the saved passwords asks first
 Make every saved PIUGAME password useless MUST stand in Players in the look of a dangerous button, say that everybody
 types their password again at their next import and that it's for when passwords may have leaked, and ask as ADMIN-009
@@ -352,6 +341,8 @@ leading nowhere.
 |---|---|
 | Rebuild Latest Sessions | Announced every player's last session again. New scores announce themselves |
 | Backfill Highlights | Copied big wins from a table that's empty now |
+| Backfill max combos | It did what it was for. New scores do this by themselves |
+| Backfill stage break causes | It did what it was for. New scores do this by themselves |
 | Rebuild {mix} Speed tier list | Every PIU Center run rebuilds it |
 | Reprocess step files | Loading a PIU Center release does the same |
 | Refresh popularity | Sunday's read does it, and this one deleted the old ranking first |

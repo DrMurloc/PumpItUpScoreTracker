@@ -116,13 +116,13 @@ internal sealed partial class SongIndex
         }
     }
 
-    private SongsOfAnUpdate WhatCameWith(Entry song, MixEnum mix)
+    private SongsOfTheSameUpdate WhatCameWith(Entry song, MixEnum mix)
     {
         var debut = song.Mixes[0];
         var update = song.Lineage.Charts.Select(chart => chart.On[0]).Where(chart => chart.Mix == debut)
             .Select(chart => chart.AddedIn).OrderBy(version => version?.ReleaseDate ?? DateOnly.MaxValue)
             .ThenBy(version => version?.SortOrder ?? int.MaxValue).First();
-        return new SongsOfAnUpdate(debut, update, update == null || update == Known.FirstUpdates[debut],
+        return new SongsOfTheSameUpdate(debut, update, update == null || update == Known.FirstUpdates[debut],
             InShort(_byUpdate[(debut, update)].Where(other => other != song), mix));
     }
 

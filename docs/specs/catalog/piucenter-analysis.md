@@ -32,8 +32,8 @@ analysis of the bound charts (see PIUC-009 to PIUC-013); (3) rebuild every mix's
 
 | | The crawl | The snapshot upload |
 |---|---|---|
-| Started by | `crawl-piucenter`, or Run PIU Center Crawl (see PIUC-002) | Upload PIU Center Snapshot (see PIUC-017) |
-| Reads | PIU Center's current data release (see PIUC-003) | the uploaded zip, never PIU Center itself |
+| Started by | `crawl-piucenter`, or Run PIU Center Crawl (see PIUC-002) | Upload PIU Center Snapshot (see PIUC-017), or a release that loads by itself (see STEPREL-004) |
+| Reads | PIU Center's current data release (see PIUC-003) | the uploaded zip or the release's, never PIU Center itself |
 | Charts whose analysis it banks | the bound charts whose banked release is not the current one (see PIUC-004) | every bound chart whose page the zip carries, whatever release it already holds |
 | Step charts | not banked | banked, between steps 2 and 3 (see PIUC-018) |
 
@@ -335,7 +335,7 @@ nothing banked, no baseline rebuilt - while the page MUST NOT show that it did n
 - **AND** nothing is bound, banked or rebuilt
 
 ### Requirement: PIUC-018 Only a snapshot banks step charts
-A snapshot upload MUST also bank step charts for the charts it banks, as STEPS-003 says, after it banks their
+A snapshot upload, and a release that loads as one (see STEPREL-004), MUST also bank step charts for the charts it banks, as STEPS-003 says, after it banks their
 analysis, and a crawl MUST NOT bank or change any chart's step chart.
 
 #### Scenario: a crawl leaves step charts alone

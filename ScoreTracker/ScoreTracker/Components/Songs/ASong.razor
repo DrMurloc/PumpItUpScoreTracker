@@ -92,7 +92,7 @@
 
     private RenderFragment<SongInShort> ByWhom => song => @<span translate="no">@SongFacts.CreditOf(song.Song)</span>;
 
-    private static string NameOf(SongsOfAnUpdate update)
+    private static string NameOf(SongsOfTheSameUpdate update)
     {
         var mix = update.Mix.GetName();
         return update.IsTheMixsFirst ? mix : $"{mix} {VersionStampText.Patch(update.Update!) ?? update.Update!.Version}";

@@ -24,6 +24,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/catalog/new-patch.md",
         "docs/specs/catalog/pql.md",
         "docs/specs/catalog/songs.md",
+        "docs/specs/catalog/step-chart-releases.md",
         "docs/specs/chart-intelligence/pumbility-presence.md",
         "docs/specs/chart-intelligence/similar-charts.md",
         "docs/specs/communities/community-activity.md",

@@ -1,0 +1,109 @@
+@implements IDisposable
+@using ScoreTracker.Catalog.Contracts.Events
+@using ScoreTracker.Catalog.Contracts.Queries
+@inject IMediator Mediator
+@inject IUiNotificationHub Hub
+
+<Panel Title="Its step charts" id="@($"do-{WorkOut.Id}")" Flush="true" data-flash="@(IsMarked ? "" : null)">
+    @if (_steps is { } steps)
+    {
+        <div class="ad-patch">
+            <div class="words">@Head(steps)</div>
+            <div class="act">
+                @if (steps.Found != null)
+                {
+                    <Button Kind="Kind.Primary" Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="WorkOutAsync">@WorkOut.Word</Button>
+                }
+                else
+                {
+                    <Button Busy="IsRunning" OnClick="LookAsync">@Look.Word</Button>
+                }
+            </div>
+            @if (steps.Work is { } work)
+            {
+                <div class="wide">
+                    <TickSteps Label="@WorkOut.Name" Steps="work.InSteps()" />
+                </div>
+                @if (work.OnGitHub != null)
+                {
+                    <div class="wide"><Button Size="LibrarySize.Small" Icon="IconName.NewTab" Href="@work.OnGitHub.ToString()" target="_blank" rel="noopener">Its page on GitHub</Button></div>
+                }
+            }
+            else if (steps.Look is { } look)
+            {
+                <div class="wide"><TickSteps Label="@Look.Word" Steps="look.InSteps()" /></div>
+            }
+            @if (Runs.RunningOf(WorkOut.OldName) is { } running)
+            {
+                <div class="wide"><PressLine Run="running" Now="Now" Usually="@WorkOut.Facts.Takes?.InASentence()" OnAgain="WorkOutAsync" /></div>
+            }
+            else if (steps is { Work: null, Look: null } && Broken is { } broken)
+            {
+                var (button, run) = broken;
+                if (run.Outcome == RunOutcome.CutShort && button == WorkOut)
+                {
+                    <p class="wide">A restart cut the last press off. @Reasons(run).WhatToDo</p>
+                }
+                else
+                {
+                    <div class="wide"><PressLine Title="@button.Name" Run="run" Now="Now" Reason="@Reasons(run)" OnAgain="@(button == WorkOut ? WorkOutAsync : LookAsync)" /></div>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <div class="ad-patch"><div class="wide"><Loading Skeleton="SkeletonShape.Block" Label="Its step charts" /></div></div>
+    }
+</Panel>
+
+@code {
+    private StepChartsRecord? _steps;
+    private IDisposable? _news;
+
+    [Parameter] [EditorRequired] public AdminButton Look { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminButton WorkOut { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public AdminRuns Runs { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
+
+    [Parameter] [EditorRequired] public Func<RunRecord, CrashReason> Reasons { get; set; } = null!;
+
+    [Parameter] public bool IsMarked { get; set; }
+
+    [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    private bool IsRunning => Runs.RunningOf(Look.OldName) != null || Runs.RunningOf(WorkOut.OldName) != null || _steps?.Look is { IsOver: false } || _steps?.Work is { IsOver: false };
+
+    private string? WhyNot => _steps?.HasToken == false ? "The site has no token for GitHub (StepFiles:GitHubToken)." : null;
+
+    private (AdminButton Button, RunRecord Run)? Broken => new[] { WorkOut, Look }.Select(button => ((AdminButton Button, RunRecord Run)?)(Runs.PressOf(button.OldName) is { Broke: true } run && AdminRuns.StillMatters(run, Runs.LastOf(AdminParts.LoadsStepCharts)?.Run) ? (button, run) : null)).FirstOrDefault(each => each != null);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _news = Hub.Subscribe<StepChartsChangedEvent>(UiTopics.StepCharts, _ => InvokeAsync(ReadAsync));
+        await ReadAsync();
+    }
+
+    public void Dispose() => _news?.Dispose();
+
+    private async Task ReadAsync()
+    {
+        _steps = await Mediator.Send(new GetStepChartsQuery());
+        StateHasChanged();
+    }
+
+    private Task LookAsync() => OnPress.InvokeAsync((Look.OldName, Look.Sends!(MixEnum.Phoenix2)));
+
+    private Task WorkOutAsync() => OnPress.InvokeAsync((WorkOut.OldName, WorkOut.Sends!(MixEnum.Phoenix2)));
+
+    private static RenderFragment Head(StepChartsRecord steps) => steps switch
+    {
+        { Found: { } files } => @<text><b>@files.Title()</b><p>@files.InWords() Working them out takes about an hour. You can leave.</p></text>,
+        { Update: { Charts: > 0 } update } => @<text><b>@update.Version has its step charts</b><p>@PatchWords.Songs(update.Songs, update.Charts).@(update.ChartsWithout == 0 ? "" : $" {TroubleWords.Times(update.ChartsWithout, "chart")} {(update.ChartsWithout == 1 ? "has" : "have")} none.")</p></text>,
+        { Update: { } update } => @<text><b>@update.Version has none yet</b><p>Players publish them. The last patches took two to three weeks.</p></text>,
+        _ => @<b>No version is in yet</b>
+    };
+}
