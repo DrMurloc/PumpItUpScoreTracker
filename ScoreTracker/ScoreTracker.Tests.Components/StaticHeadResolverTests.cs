@@ -36,7 +36,7 @@ public sealed class StaticHeadResolverTests
 
     private StaticHeadResolver Build()
     {
-        var urls = new ChartUrlResolver(_mediator.Object, new MemoryCache(new MemoryCacheOptions()));
+        var urls = new ChartUrlResolver(_mediator.Object);
         return new StaticHeadResolver(urls, _mediator.Object, PassThroughLocalizer(),
             new PlainTierLists(_mediator.Object, new MemoryCache(new MemoryCacheOptions())),
             new FeatureGate(_toggles, Mock.Of<ICurrentUserAccessor>()));
@@ -369,8 +369,8 @@ public sealed class StaticHeadResolverTests
         int level, MixEnum shown)
     {
         EmptyCatalogs();
-        Catalog(MixEnum.Phoenix, Chart(_chartId, MixEnum.Phoenix, 20));
-        Catalog(MixEnum.Phoenix2, Chart(_chartId, MixEnum.Phoenix2, 21));
+        foreach (var chart in ChartSlugsTests.WithTheirHomes(Chart(_chartId, MixEnum.Phoenix, 20), Chart(_chartId, MixEnum.Phoenix2, 21)))
+            Catalog(chart.Mix, chart);
         Verdicts();
         _mediator.Setup(m => m.Send(new GetChartVerdictQuery(_chartId, shown), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ChartVerdictFacet[] { new PopulationVerdict(147, 0.94) });

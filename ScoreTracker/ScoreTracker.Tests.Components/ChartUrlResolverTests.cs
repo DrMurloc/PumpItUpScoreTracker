@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -20,7 +19,7 @@ public sealed class ChartUrlResolverTests
 
     private ChartUrlResolver BuildResolver()
     {
-        return new ChartUrlResolver(_mediator.Object, new MemoryCache(new MemoryCacheOptions()));
+        return new ChartUrlResolver(_mediator.Object);
     }
 
     private void SetupMix(MixEnum mix, params Chart[] charts)
@@ -41,12 +40,11 @@ public sealed class ChartUrlResolverTests
     public async Task HistoricalTripleResolvesAgainstThatMixAndRedirectsToTheCurrentCanonical()
     {
         var chartId = Guid.NewGuid();
-        SetupEmptyCatalogs();
-        SetupMix(MixEnum.XX, ChartSlugsTests.BuildChart(chartId, mix: MixEnum.XX, level: 19));
-        SetupMix(MixEnum.Phoenix, ChartSlugsTests.BuildChart(chartId, level: 20));
+        SetupCatalogs(ChartSlugsTests.BuildChart(chartId, mix: MixEnum.XX, level: 19),
+            ChartSlugsTests.BuildChart(chartId, level: 20));
 
         var resolution = await BuildResolver().ResolveHistorical("xx", "baroque-virus-full-song", "d19",
-            MixEnum.Phoenix, CancellationToken.None);
+            CancellationToken.None);
 
         Assert.NotNull(resolution);
         Assert.Equal(chartId, resolution!.ChartId);
@@ -64,7 +62,7 @@ public sealed class ChartUrlResolverTests
             It.IsAny<CancellationToken>())).ReturnsAsync(new[] { ghost });
 
         var resolution = await BuildResolver().ResolveHistorical(ChartSlugs.MixSlug(MixEnum.Rise),
-            "midnight-sonata", "s23", MixEnum.Phoenix, CancellationToken.None);
+            "midnight-sonata", "s23", CancellationToken.None);
 
         Assert.Equal(ghost.Id, resolution!.ChartId);
         Assert.Equal(MixEnum.Rise, resolution.Mix);
@@ -88,9 +86,9 @@ public sealed class ChartUrlResolverTests
 
         var nxSlug = ChartSlugs.MixSlug(MixEnum.Nx);
         var crazyHit = await resolver.ResolveHistorical(nxSlug, "baroque-virus-full-song", "crazy-6",
-            MixEnum.Phoenix, CancellationToken.None);
+            CancellationToken.None);
         var twinHit = await resolver.ResolveHistorical(nxSlug, "twin", "s20",
-            MixEnum.Phoenix, CancellationToken.None);
+            CancellationToken.None);
 
         Assert.Equal(crazy.Id, crazyHit!.ChartId);
         Assert.Equal(twinB.Id, twinHit!.ChartId);
@@ -145,8 +143,25 @@ public sealed class ChartUrlResolverTests
     private static async Task<(Guid ChartId, string Path)> AnswerOf(ChartUrlResolver resolver, string address)
     {
         var parts = address.Split('/');
-        var answer = await resolver.ResolveHistorical(parts[2], parts[3], parts[4], MixEnum.Phoenix, CancellationToken.None);
+        var answer = await resolver.ResolveHistorical(parts[2], parts[3], parts[4], CancellationToken.None);
         return (answer!.ChartId, answer.CanonicalPath);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CPAGE-003")]
+    [Trait("Verifies", "BULKADD-015")]
+    public async Task AChartThatHasJustComeAnswersAtOnce()
+    {
+        var chart = On(MixEnum.Phoenix2, 1, "Bamboo", 21, MixEnum.Phoenix2);
+        var resolver = BuildResolver();
+        SetupEmptyCatalogs();
+        Assert.Null(await resolver.ResolveHistorical("phoenix-2", "bamboo", "s21", CancellationToken.None));
+        Assert.Null(await resolver.CanonicalPathFor(chart.Id, CancellationToken.None));
+
+        SetupCatalogs(chart);
+
+        Assert.Equal((chart.Id, "/Charts/phoenix-2/bamboo/s21"), await AnswerOf(resolver, "/Charts/phoenix-2/bamboo/s21"));
+        Assert.Equal("/Charts/phoenix-2/bamboo/s21", await resolver.CanonicalPathFor(chart.Id, CancellationToken.None));
     }
 
     [Fact]
@@ -158,11 +173,11 @@ public sealed class ChartUrlResolverTests
         var resolver = BuildResolver();
 
         Assert.Null(await resolver.ResolveHistorical("not-a-mix", "baroque-virus-full-song", "d20",
-            MixEnum.Phoenix, CancellationToken.None));
+            CancellationToken.None));
         Assert.Null(await resolver.ResolveHistorical("phoenix", "no-such-song", "d20",
-            MixEnum.Phoenix, CancellationToken.None));
+            CancellationToken.None));
         Assert.Null(await resolver.ResolveHistorical("phoenix", "baroque-virus-full-song", "d15",
-            MixEnum.Phoenix, CancellationToken.None));
+            CancellationToken.None));
     }
 
     [Fact]
@@ -174,24 +189,8 @@ public sealed class ChartUrlResolverTests
         SetupMix(MixEnum.XX, ChartSlugsTests.BuildChart(chartId, mix: MixEnum.XX, level: 19));
 
         var canonical = await BuildResolver()
-            .CanonicalPathFor(chartId, MixEnum.Phoenix, CancellationToken.None);
+            .CanonicalPathFor(chartId, CancellationToken.None);
 
         Assert.Equal("/Charts/xx/baroque-virus-full-song/d19", canonical);
-    }
-
-    [Fact]
-    [Trait("Verifies", "CPAGE-003")]
-    public async Task CatalogReadsAreCachedPerMix()
-    {
-        var chartId = Guid.NewGuid();
-        SetupEmptyCatalogs();
-        SetupMix(MixEnum.Phoenix, ChartSlugsTests.BuildChart(chartId, level: 20));
-        var resolver = BuildResolver();
-
-        await resolver.CanonicalPathFor(chartId, MixEnum.Phoenix, CancellationToken.None);
-        await resolver.CanonicalPathFor(chartId, MixEnum.Phoenix, CancellationToken.None);
-
-        _mediator.Verify(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Phoenix),
-            It.IsAny<CancellationToken>()), Times.Once);
     }
 }

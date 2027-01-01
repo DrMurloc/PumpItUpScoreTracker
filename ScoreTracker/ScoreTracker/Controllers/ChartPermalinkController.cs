@@ -20,7 +20,7 @@ namespace ScoreTracker.Web.Controllers
         public async Task<IActionResult> ByGuid(Guid id, [FromServices] ChartUrlResolver resolver,
             CancellationToken cancellationToken)
         {
-            var canonical = await resolver.CanonicalPathFor(id, ChartUrlResolver.DefaultMix, cancellationToken);
+            var canonical = await resolver.CanonicalPathFor(id, cancellationToken);
             return canonical == null ? NotFound() : RedirectPermanent(new PathString(canonical).ToUriComponent());
         }
 
