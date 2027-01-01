@@ -19,7 +19,7 @@ internal sealed class NameIndex
         var charts = new Dictionary<string, HashSet<Guid>>(StringComparer.Ordinal);
         foreach (var lineage in catalog.Songs)
         {
-            var song = lineage.Charts[0].On[0].Song;
+            var song = lineage.Song;
             Add([song.Name, ..Credited(song.Artist, Artists.WhoMade(song))], lineage.Charts);
             if (koreanNames.TryGetValue(song.Name, out var korean)) Add([korean], lineage.Charts);
         }

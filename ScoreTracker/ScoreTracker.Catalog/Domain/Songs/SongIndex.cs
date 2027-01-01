@@ -1,0 +1,193 @@
+using System.Text.RegularExpressions;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Domain.Pql;
+using ScoreTracker.Catalog.Domain.Search;
+using ScoreTracker.Domain.Services;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
+
+namespace ScoreTracker.Catalog.Domain.Songs;
+
+internal sealed partial class SongIndex
+{
+    private const double RareEnough = .1;
+    private const double OneMixAlone = .05;
+    private const int FewMixes = 5;
+    private const int FewCharts = 9;
+    private const int AShortWhile = 3;
+    private const int FewChanges = 2;
+    private const int FastestAndSlowest = 12;
+
+    private readonly IReadOnlyDictionary<Guid, Entry> _songs;
+    private readonly int[] _levelChanges;
+    private readonly ILookup<Name, Entry> _byArtist;
+    private readonly ILookup<string, Entry> _byStem;
+    private readonly ILookup<(MixEnum, VersionStamp?), Entry> _byUpdate;
+
+    public SongIndex(ChartCatalog catalog)
+    {
+        var all = Enum.GetValues<MixEnum>();
+        Known = new KnownMixes(all.Where(mix => catalog.In(mix).Values.Any(chart => !chart.IsGhost)).ToHashSet(),
+            all.ToDictionary(mix => mix, mix => catalog.VersionsOf(mix).Min(version => version.ReleaseDate)?.Year),
+            all.ToDictionary(mix => mix, mix => catalog.In(mix).Values.Where(chart => !chart.IsGhost)
+                .Select(chart => chart.AddedIn).MinBy(version => version?.SortOrder ?? int.MinValue)));
+        var songs = catalog.Songs.Select(song => song.WithoutGhosts()).OfType<SongLineage>()
+            .OrderBy(song => song.Song.Name).ThenBy(song => song.Id).ToArray();
+        var artists = songs.Select(song => Artists.WhoMade(song.Song)).ToArray();
+        var asWrittenMost = artists.SelectMany(each => each).GroupBy(artist => artist)
+            .ToDictionary(artist => artist.Key, artist => artist.GroupBy(name => name.ToString()).MaxBy(name => name.Count())!.First());
+        var entries = songs.Zip(artists, (song, theirs) => new Entry(song, song.GetMixes(),
+            theirs.Select(artist => asWrittenMost[artist]).ToArray(), LongestAway(song))).ToArray();
+        _songs = entries.ToDictionary(song => song.Lineage.Id);
+        _levelChanges = entries.SelectMany(song => song.Lineage.Charts).Select(ChangesOf).ToArray();
+        _byArtist = entries.SelectMany(song => song.Artists.Select(artist => (artist, song)))
+            .ToLookup(each => each.artist, each => each.song);
+        _byStem = entries.ToLookup(song => StemOf(song.Lineage.Song));
+        _byUpdate = entries.SelectMany(song => song.Lineage.Charts.Select(chart => chart.In(song.Mixes[0])).OfType<Chart>()
+                .Select(chart => (Update: (chart.Mix, chart.AddedIn), song)).Distinct())
+            .ToLookup(each => each.Update, each => each.song);
+    }
+
+    public KnownMixes Known { get; }
+
+    public SongPage PageOf(SongLineage song, MixEnum mix, IReadOnlyList<SongLineage> twins)
+    {
+        var entry = _songs[song.Id];
+        return new SongPage(WithItsChannel(song, entry.Mixes, mix), entry.Mixes, [])
+        {
+            Artists = entry.Artists,
+            Rarity = RarityOf(entry, mix),
+            OtherCuts = InShort(_byStem[StemOf(song.Song)].Where(other => other != entry && twins.All(twin => twin.Id != other.Lineage.Id))
+                .OrderBy(other => other.Lineage.Song.Type), mix),
+            Twins = InShort(twins.Where(twin => twin.Id != song.Id).Select(twin => _songs[twin.Id]), mix),
+            Story = entry.Mixes.Count > 1 ? SongStory.Of(song, Known.WithSongs) : [],
+            MoreByItsArtists = entry.Artists.Select(artist => new SongsByAnArtist(artist, InShort(_byArtist[artist]
+                .Where(other => other != entry).OrderByDescending(other => other.Mixes.Count), mix))).ToArray(),
+            CameWith = WhatCameWith(entry, mix)
+        };
+    }
+
+    public SongInShort InShort(SongLineage song, MixEnum mix)
+    {
+        return InShort(_songs[song.Id], mix);
+    }
+
+    public SongOfAChart? SongInNumbers(Guid song)
+    {
+        return _songs.TryGetValue(song, out var entry) ? new SongOfAChart(entry.Lineage.Song, entry.Lineage.Charts.Count) : null;
+    }
+
+    private static SongInShort InShort(Entry song, MixEnum mix)
+    {
+        return new SongInShort(song.Lineage.Song, song.Mixes, song.Lineage.Charts.Select(chart => chart.ReadOn(mix)).ToArray());
+    }
+
+    private static SongInShort[] InShort(IEnumerable<Entry> songs, MixEnum mix)
+    {
+        return songs.Select(song => InShort(song, mix)).ToArray();
+    }
+
+    private static Song WithItsChannel(SongLineage song, IReadOnlyList<MixEnum> mixes, MixEnum mix)
+    {
+        return song.Song with { Channel = ChannelOn(mix) ?? ChannelOn(mixes[^1]) };
+
+        Channel? ChannelOn(MixEnum on)
+        {
+            return song.Charts.Select(chart => chart.In(on)?.Song.Channel).FirstOrDefault(channel => channel != null);
+        }
+    }
+
+    private SongsOfAnUpdate WhatCameWith(Entry song, MixEnum mix)
+    {
+        var debut = song.Mixes[0];
+        var update = song.Lineage.Charts.Select(chart => chart.On[0]).Where(chart => chart.Mix == debut)
+            .Select(chart => chart.AddedIn).OrderBy(version => version?.ReleaseDate ?? DateOnly.MaxValue)
+            .ThenBy(version => version?.SortOrder ?? int.MaxValue).First();
+        return new SongsOfAnUpdate(debut, update, update == null || update == Known.FirstUpdates[debut],
+            InShort(_byUpdate[(debut, update)].Where(other => other != song), mix));
+    }
+
+    private SongRarity? RarityOf(Entry song, MixEnum mix)
+    {
+        return Facts().Where(fact => fact.Share < RareEnough).OrderBy(fact => fact.Share).Select(fact => fact.Rarity).FirstOrDefault();
+
+        IEnumerable<(double Share, SongRarity Rarity)> Facts()
+        {
+            var (mixes, charts) = (song.Mixes.Count, song.Lineage.Charts);
+            if (mixes > FewMixes) yield return Among(SongRarityKind.OnMoreMixes, other => other.Mixes.Count > mixes);
+            if (charts.Count > FewCharts) yield return Among(SongRarityKind.MoreCharts, other => other.Lineage.Charts.Count > charts.Count);
+            if (song.YearsAway > AShortWhile)
+                yield return Among(SongRarityKind.AwayForLonger, other => other.YearsAway > song.YearsAway) is var (share, away)
+                    ? (share, away with { Years = song.YearsAway })
+                    : default;
+            var moved = charts.InTheSongsOrder(chart => chart.ReadOn(mix)).MaxBy(ChangesOf)!;
+            if (ChangesOf(moved) is var changes and > FewChanges)
+            {
+                var more = _levelChanges.Count(other => other > changes);
+                yield return ((double)more / _levelChanges.Length,
+                    new SongRarity(SongRarityKind.ChangedLevelMoreOften, more) { Chart = moved.ReadOn(mix) });
+            }
+
+            if (mixes == 1 && charts.Count == 1)
+                yield return (0, new SongRarity(SongRarityKind.OneChartOnOneMix,
+                    _songs.Values.Count(other => other != song && other.Mixes.Count == 1 && other.Lineage.Charts.Count == 1)));
+            else if (mixes == 1)
+                yield return (OneMixAlone, new SongRarity(SongRarityKind.OnOneMix, 0) { Mix = song.Mixes[0] });
+            if (song.Lineage.Song.Bpm is not { } bpm) yield break;
+            var (faster, slower) = (HowMany(other => other.Lineage.Song.Bpm?.Max > bpm.Max), HowMany(other => other.Lineage.Song.Bpm?.Min < bpm.Min));
+            if (faster < FastestAndSlowest) yield return (ShareOf(faster + 1), new SongRarity(SongRarityKind.Faster, faster));
+            if (slower < FastestAndSlowest) yield return (ShareOf(slower + 1), new SongRarity(SongRarityKind.Slower, slower));
+        }
+
+        int HowMany(Func<Entry, bool> are)
+        {
+            return _songs.Values.Count(are);
+        }
+
+        double ShareOf(int songs)
+        {
+            return (double)songs / _songs.Count;
+        }
+
+        (double, SongRarity) Among(SongRarityKind kind, Func<Entry, bool> areMore)
+        {
+            var others = HowMany(areMore);
+            return (ShareOf(others), new SongRarity(kind, others));
+        }
+    }
+
+    private static int ChangesOf(ChartLineage chart)
+    {
+        return PqlLife.LevelChangesIn(chart.On) ?? 0;
+    }
+
+    private int LongestAway(SongLineage song)
+    {
+        var mixes = song.GetMixes().Where(mix => !mix.IsBesideTheMainLine()).ToArray();
+        return mixes.Zip(mixes.Skip(1), (last, next) => next.GetMixBefore() == last ? 0 : Known.Years[next] - Known.Years[last] ?? 0)
+            .DefaultIfEmpty().Max();
+    }
+
+    private static string StemOf(Song song)
+    {
+        var words = NameLetters.WordsOf(ItsCut().Replace(song.Name, ""));
+        return words.Count == 0 ? song.Name : string.Concat(words.Select(word => word.Letters));
+    }
+
+    [GeneratedRegex(@"\s*[-(]\s*(?:short cut|full song|full version)\s*[-)]?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex ItsCut();
+
+    private sealed record Entry(SongLineage Lineage, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<Name> Artists, int YearsAway)
+    {
+        public bool Equals(Entry? other)
+        {
+            return ReferenceEquals(this, other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Lineage.Id.GetHashCode();
+        }
+    }
+}

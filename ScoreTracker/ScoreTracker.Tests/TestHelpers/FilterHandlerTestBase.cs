@@ -101,12 +101,27 @@ public abstract class FilterHandlerTestBase
 
     private ChartNameReader Names()
     {
-        return new ChartNameReader(Charts.Object, ChartFacts(_cache), _cache);
+        return new ChartNameReader(Charts.Object, new CatalogMemory(ChartFacts(_cache), _cache));
     }
 
     private protected GetMixNumbersHandler NumbersHandler()
     {
-        return new GetMixNumbersHandler(Facts(), new ChartNameReader(Charts.Object, ChartFacts(_cache), _cache));
+        return new GetMixNumbersHandler(Facts(), Names());
+    }
+
+    private protected GetSongsAtAddressHandler SongHandler()
+    {
+        return new GetSongsAtAddressHandler(Songs(), ChartFacts(_cache));
+    }
+
+    private protected GetMostPlayedChartHandler MostPlayedHandler()
+    {
+        return new GetMostPlayedChartHandler(Charts.Object, ChartFacts(_cache), _cache);
+    }
+
+    private protected SongReader Songs()
+    {
+        return new SongReader(Charts.Object, new CatalogMemory(ChartFacts(_cache), _cache));
     }
 
     private protected FindChartsHandler Handler(IMemoryCache? cache = null)
