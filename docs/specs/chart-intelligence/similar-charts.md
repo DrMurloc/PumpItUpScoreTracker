@@ -127,7 +127,7 @@ Each card on the shelf MUST show what the table says, and its video MUST behave 
 | Part | Shows |
 |---|---|
 | Art | the song's jacket with the chart's difficulty bubble |
-| Title | the song name, the whole name in its tooltip, and a link icon, "Open chart details", to the chart's address on the mix (see CPAGE-001) |
+| Title | the song name, the whole name in its tooltip, and a link icon, "Open chart details", to the chart's page (see CPAGE-001) |
 | Match | the score as a whole percentage, rounded |
 | Meta line | the step artist when one is known, then the mix the chart first appeared in, then "{0} BPM" with the song's BPM: one number, or for a song whose BPM changes its lowest BPM and its highest (`150 ~ 200 BPM`) |
 | "Matched on" | up to three shared badges whose shared coverage is at least 15%, by their display name (see SKILLS-022) and percentage; then `NPS` as "10.7 → 11.9", `Sustain` and `Bursts` as "22% → 24%", the chart asked about first, each only when both charts have it; left out when there is no chip |
