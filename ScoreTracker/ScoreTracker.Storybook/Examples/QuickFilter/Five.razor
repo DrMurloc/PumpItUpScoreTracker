@@ -1,0 +1,10 @@
+<QuickFilters>
+    @foreach (var quick in SampleQuick.Five)
+    {
+        <QuickFilter @key="quick" Label="@quick.Words" Charts="quick.Charts" Songs="quick.Songs" On="@(_on == quick.Words)" OnChanged="on => _on = on ? quick.Words : null" />
+    }
+</QuickFilters>
+
+@code {
+    private string? _on = "Not passed";
+}

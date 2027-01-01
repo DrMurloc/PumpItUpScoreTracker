@@ -24,9 +24,9 @@
     {
         <div class="wide">@Form</div>
     }
-    @if (Run != null)
+    @foreach (var (mix, run) in Presses)
     {
-        <div class="wide"><PressLine Run="Run" Now="Now" Reason="@(Run.Broke ? Reasons?.Invoke(Run) : null)" Usually="@Usual" IsTheLast="IsOver" OnHide="() => OnHide.InvokeAsync(Run.Id)" OnAgain="@(Button.Asks == null && !IsOver ? EventCallback.Factory.Create(this, PressAsync) : default)" /></div>
+        <div class="wide" @key="mix"><PressLine Title="@(Button.IsNamedAfterItsMix ? Button.NameOn(mix) : null)" Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Usual" IsTheLast="IsOver" OnHide="() => OnHide.InvokeAsync(run.Id)" Question="@Button.Question" OnAgain="() => PressAsync(mix)" /></div>
     }
 </li>
 
@@ -58,11 +58,13 @@
 
     private IReadOnlyList<Choice<MixEnum>> Mixes => Button.Mixes.Select(mix => new Choice<MixEnum>(mix, mix.GetName())).ToArray();
 
-    private RunRecord? Run => Runs.PressOf(Button.NameOfItsRun(_mix));
+    private IEnumerable<(MixEnum Mix, RunRecord Run)> Presses =>
+        from mix in Button.IsNamedAfterItsMix ? Button.Mixes : [_mix]
+        let run = Runs.PressOf(Button.NameOfItsRun(mix))
+        where run != null
+        select (mix, run);
 
-    private string Question => $"ask-{Button.Id}";
-
-    private bool IsRunning => Run is { EndedAt: null };
+    private bool IsRunning => Runs.RunningOf(Button.NameOfItsRun(_mix)) != null;
 
     private string? Usual => Button.Facts.Takes?.InASentence();
 
@@ -75,7 +77,7 @@
         await _row.FocusAsync();
     }
 
-    private Task PressAsync() => OnPress.InvokeAsync((Button.NameOfItsRun(_mix), Button.Sends!(_mix)));
+    private Task PressAsync(MixEnum mix) => OnPress.InvokeAsync((Button.NameOfItsRun(mix), Button.Sends!(mix)));
 
     private RenderFragment Act => @<text>
         @if (Button.Opens != null)
@@ -88,12 +90,12 @@
         }
         else if (Button.Asks == null || IsRunning)
         {
-            <Button Busy="IsRunning" OnClick="PressAsync">@Button.WordOn(_mix)</Button>
+            <Button Busy="IsRunning" OnClick="() => PressAsync(_mix)">@Button.WordOn(_mix)</Button>
         }
         else
         {
-            <Button Tone="@(Button.IsDangerous ? Tone.Danger : Tone.Plain)" Opens="@Question">@Button.WordOn(_mix)</Button>
-            <ConfirmButton id="@Question" Question="@($"{Button.NameOn(_mix)}?")" Note="@Button.Asks" Yes="@Button.WordOn(_mix)" OnConfirm="PressAsync" />
+            <Button Tone="@(Button.IsDangerous ? Tone.Danger : Tone.Plain)" Opens="@Button.Question">@Button.WordOn(_mix)</Button>
+            <ConfirmButton id="@Button.Question" Question="@($"{Button.NameOn(_mix)}?")" Note="@Button.Asks" Yes="@Button.WordOn(_mix)" OnConfirm="() => PressAsync(_mix)" />
         }
     </text>;
 

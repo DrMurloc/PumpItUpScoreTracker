@@ -1,0 +1,15 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The row of up to five. They always share one, as wide as their words ask for.")]
+@inject IStringLocalizer L
+
+<div role="group" aria-label="@L["Quick filters"]" @attributes="More" class="piu-quicks"><div class="in">@ChildContent</div></div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("Each a `QuickFilter`.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

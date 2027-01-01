@@ -1,7 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
+using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.Operations.Contracts;
@@ -217,6 +221,23 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
 
         await page.InvokeAsync(() => answer.SetResult(Measured()));
         page.WaitForAssertion(() => Assert.Equal("Everything is fine", Says(page).Heading));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-001")]
+    public async Task AzureMayAnswerWhileTheReasonOfACrashIsStillLookedUp()
+    {
+        var (answer, charts) = (new TaskCompletionSource<TelemetryRecord?>(), new TaskCompletionSource<IReadOnlySet<Guid>>());
+        Azure = () => answer.Task;
+        Mediator.Setup(m => m.Send(It.IsAny<GetKnownChartIdsQuery>(), It.IsAny<CancellationToken>())).Returns(charts.Task);
+        GivenRun(Run("roll-season", Now.AddHours(-1), RunOutcome.Crashed, error: $"The given key '{Guid.NewGuid()}' was not present in the dictionary."));
+        var page = Open();
+
+        await page.InvokeAsync(() => answer.SetResult(Measured()));
+        Assert.Equal("true", page.Find("h1").GetAttribute("aria-busy"));
+
+        await page.InvokeAsync(() => charts.SetResult(new HashSet<Guid>()));
+        page.WaitForAssertion(() => Assert.Equal("Season change crashed", Says(page).Heading));
     }
 
     [Fact]

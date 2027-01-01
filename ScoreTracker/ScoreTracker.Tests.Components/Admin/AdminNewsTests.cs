@@ -101,6 +101,21 @@ public sealed class AdminNewsTests : AdminTestBase
         Assert.Equal(("Azure isn’t answering", Condition.Plain), (News.AtAGlance().InOneLine, News.AtAGlance().Condition));
     }
 
+    [Fact]
+    [Trait("Verifies", "NAV-030")]
+    public void NobodySaysThatAllIsFineBeforeEveryPartWasCounted()
+    {
+        (Names, Tools) = (5, 1);
+
+        Open<PartPage>("/Admin/Events", ("Part", "Events"));
+        Assert.Null(News.AtAGlance().InOneLine);
+
+        Open<PartPage>("/Admin/Charts", ("Part", "Charts"));
+        Assert.Equal((null, 1), (News.AtAGlance().InOneLine, At("Charts").Waiting));
+        foreach (var part in AdminParts.All) Open<PartPage>(part.Href, ("Part", part.Id));
+        Assert.Equal("All fine, 4 waiting", News.AtAGlance().InOneLine);
+    }
+
     private async Task<string[]> SaidAtAsync(string address, RunRecord run)
     {
         Services.GetRequiredService<NavigationManager>().NavigateTo(address);

@@ -16,6 +16,30 @@
   PIU.lights = { watch, draw, set, go, pick, tell, write };
 })();
 (() => {
+  const SLOP = 8;
+  PIU.lights.strokes = (part, on, { takes, starts, slides, lifts, leaves, isUpright = () => false }) => {
+    let hand = null; const letGo = () => { hand = null; }, leave = () => { if (!hand) return; letGo(); leaves(); };
+    const take = () => { if (!hand || hand.isTaken) return; hand.isTaken = true; hand.on.setPointerCapture(hand.id); };
+    PIU.arrives(part, el => el.addEventListener('touchmove', e => { if (hand?.isTaken) e.preventDefault(); }, { passive: false }));
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest?.(on); if (!el || e.button || !e.isPrimary || !takes(el)) return;
+      hand = { on: el, id: e.pointerId, isTouch: e.pointerType !== 'mouse', x: e.clientX, y: e.clientY }; starts(el, e);
+    });
+    document.addEventListener('pointermove', e => {
+      if (e.pointerId !== hand?.id) return;
+      if (!hand.isTaken) {
+        const far = [Math.abs(e.clientX - hand.x), Math.abs(e.clientY - hand.y)], [along, across] = isUpright(hand.on) ? far.reverse() : far; if (hand.isTouch && across >= SLOP && across >= along) { leave(); return; }
+        if (along < SLOP || hand.isTouch && across > along) return; take();
+      }
+      slides(hand.on, e);
+    });
+    document.addEventListener('pointerup', e => { if (e.pointerId !== hand?.id) return; const { on: el, isTaken = false } = hand; letGo(); lifts(el, e, isTaken); });
+    document.addEventListener('pointercancel', e => { if (e.pointerId === hand?.id) leave(); });
+    addEventListener('blur', leave);
+    return { take, letGo };
+  };
+})();
+(() => {
   const ROW = '.piu-statpicks', { watch, pick, write } = PIU.lights, sights = new WeakMap(), onIn = row => row.querySelector('[aria-pressed=true]');
   const sightOf = row => { const on = onIn(row); if (!on) return null; const at = row.getBoundingClientRect(), its = on.getBoundingClientRect(); return { on, wide: its.width, left: Math.max(0, at.left - its.left), right: Math.max(0, its.right - at.right) }; };
   const look = row => { sights.set(row, sightOf(row)); };

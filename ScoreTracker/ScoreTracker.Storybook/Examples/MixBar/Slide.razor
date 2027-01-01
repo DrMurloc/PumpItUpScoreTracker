@@ -1,0 +1,18 @@
+<div class="pg-bar">
+    <p class="pg-said" role="status">@_says</p>
+    <MixBar Mix="Mix" Counts="SampleMixes.Charts" Passed="SampleMixes.Passed" Looked="_looked" OnLook="Look" @bind-You="_you" Viewer="SamplePlayers.Nightjar" Since="1999" MixHref="@(_ => "#")" />
+</div>
+
+@code {
+    private IReadOnlyList<MixEnum> _looked = Mixes.All;
+    private bool _you;
+    private int _steps;
+    private string _says = "All mixes.";
+
+    private void Look(MixLook look)
+    {
+        _looked = look.Mixes;
+        if (!look.IsResting) _steps++;
+        _says = look.IsResting ? $"The list follows to {SampleMixes.Named(_looked)}." : $"{SampleMixes.Named(_looked)}. Steps for Back: {_steps}.";
+    }
+}

@@ -4,8 +4,8 @@
 }
 else
 {
-    <Button Size="Size" Kind="Kind" Icon="Icon" Opens="@Question">@Words</Button>
-    <ConfirmButton id="@Question" Size="Size" Question="@($"Run {Job.Name} now?")" Note="@Job.Asks" Yes="Run it now" Tone="Tone.Caution" OnConfirm="PressAsync" />
+    <Button Size="Size" Kind="Kind" Icon="Icon" Opens="@Job.Question">@Words</Button>
+    <ConfirmButton id="@Job.Question" Size="Size" Question="@($"Run {Job.Name} now?")" Note="@Job.Asks" Yes="Run it now" Tone="Tone.Caution" OnConfirm="PressAsync" />
 }
 
 @code {
@@ -23,7 +23,5 @@ else
 
     [Parameter] public EventCallback<(string Run, object Message)> OnPress { get; set; }
 
-    private string Question => $"ask-{Job.Id}";
-
-    private Task PressAsync() => OnPress.InvokeAsync((Job.Id, new RunJobNowCommand(Job.Id)));
+    private Task PressAsync() => OnPress.InvokeAsync(Job.Press);
 }

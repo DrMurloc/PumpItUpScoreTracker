@@ -83,9 +83,9 @@ public sealed class AllThatCanBeFound(IReadOnlyList<ToolInBriefRecord> tools)
 
     private static IEnumerable<Find> FindsOf(AdminButton button, AdminPart part)
     {
-        var find = new Find(FindKind.Button, button.Name, button.What, part, $"{part.Href}?do={button.Id}") { OldName = button.OldName, OtherWords = button.When ?? "" };
+        var find = new Find(FindKind.Button, button.Name, button.What, part, part.HrefOf(button)) { OldName = button.OldName, OtherWords = button.When ?? "" };
         return button.IsNamedAfterItsMix
-            ? button.Mixes.Select(mix => find with { Name = button.NameOn(mix), OldName = button.NameOfItsRun(mix), Href = $"{find.Href}&mix={mix}" })
+            ? button.Mixes.Select(mix => find with { Name = button.NameOn(mix), OldName = button.NameOfItsRun(mix), Href = part.HrefOf(button, mix) })
             : [find];
     }
 

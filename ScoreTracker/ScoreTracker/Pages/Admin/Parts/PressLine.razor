@@ -1,4 +1,4 @@
-<WorkRun @key="Run.Id" State="State" Started="Run.BeganAt" Usually="@Usually" Took="Took" OnHide="@(Run.Broke ? default : OnHide)" Actions="@(Run.Broke && OnAgain.HasDelegate ? Again : null)">
+<WorkRun @key="Run.Id" Title="@Title" State="State" Started="Run.BeganAt" Usually="@Usually" Took="Took" OnHide="@(Run.Broke ? default : OnHide)" Actions="@(Run.Broke ? Again : null)">
     <When>@Eastern.When(Run.EndedAt ?? Now, Now)</When>
     <ChildContent>
         @if (Run.EndedAt == null)
@@ -25,6 +25,8 @@
 
     [Parameter] [EditorRequired] public DateTimeOffset Now { get; set; }
 
+    [Parameter] public string? Title { get; set; }
+
     [Parameter] public CrashReason? Reason { get; set; }
 
     [Parameter] public string? Usually { get; set; }
@@ -33,11 +35,15 @@
 
     [Parameter] public EventCallback OnHide { get; set; }
 
-    [Parameter] public EventCallback OnAgain { get; set; }
+    [Parameter] public string? Question { get; set; }
+
+    [Parameter] [EditorRequired] public EventCallback OnAgain { get; set; }
 
     private WorkState State => Run.EndedAt == null ? WorkState.Running : Run.Broke ? WorkState.Crashed : WorkState.Finished;
 
     private TimeSpan Took => (Run.EndedAt ?? Now) - Run.BeganAt;
 
-    private RenderFragment Again => @<Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="OnAgain">Press it again</Button>;
+    private RenderFragment Again => Question == null
+        ? @<Button Size="LibrarySize.Small" Icon="IconName.Refresh" OnClick="OnAgain">Press it again</Button>
+        : @<Button Size="LibrarySize.Small" Icon="IconName.Refresh" Opens="@Question">Press it again</Button>;
 }

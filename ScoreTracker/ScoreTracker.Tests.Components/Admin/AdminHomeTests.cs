@@ -6,6 +6,7 @@ using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.CommunityTools.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.Operations.Contracts;
@@ -219,6 +220,22 @@ public sealed class AdminHomeTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ADMIN-020")]
+    public async Task EnterRightAfterTypingWaitsForWhatIsBeingLookedUp()
+    {
+        var tools = new TaskCompletionSource<IReadOnlyList<ToolInBriefRecord>>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetToolsInBriefQuery>(), It.IsAny<CancellationToken>())).Returns(tools.Task);
+        var page = Open();
+
+        var typed = page.Find("input").ChangeAsync(new ChangeEventArgs { Value = "roll now" });
+        var enter = page.Find("input").TriggerEventAsync("onwriting", new ScoreTracker.Components.WritingEventArgs { ByEnter = true });
+        tools.SetResult([]);
+        await Task.WhenAll(typed, enter);
+
+        Assert.EndsWith("/Admin/Ratings?do=roll-season", Services.GetRequiredService<FakeNavigationManager>().Uri);
+    }
+
+    [Fact]
     [Trait("Verifies", "ADMIN-011")]
     public async Task APressThatRunsOrHasFinishedStandsThereUntilItIsHidden()
     {
@@ -232,6 +249,7 @@ public sealed class AdminHomeTests : AdminTestBase
         Assert.Equal(2, lines.Length);
         Assert.StartsWith("Re-price Rise ratings", lines[0]);
         Assert.Contains("usually minutes, 13 for Phoenix", lines[0]);
+        Assert.Equal("/Admin/Ratings?do=reprice&mix=Rise", Lines(page)[0].QuerySelector("a.piu-btn")!.GetAttribute("href"));
         Assert.Contains("Score tier lists", lines[1]);
         Assert.Contains("Finished 9:30 AM, after 2 min", lines[1]);
 

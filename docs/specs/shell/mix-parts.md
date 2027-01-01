@@ -6,10 +6,11 @@ prefix: MIXKIT
 ## Purpose
 
 The component library's parts for what has stood on more than one mix: the line of one chart's levels, the drawing of
-a song with all its charts, the card of a song, and how a set of charts spreads over the levels. Which charts and
-songs a part shows is in the spec of the page it stands on, and what it looks like and what can be set on it is on its
-page in the storybook (see STORY-002). What every component of the library does is stated in its own spec (see
-LIB-001), as are the other parts for charts (see GAMELIB-001, CHARTKIT-001).
+a song with all its charts, the card of a song, how a set of charts spreads over the levels, the bar that says which
+mixes are looked at, and the two parts a list of charts is searched with, its quick filters and its search line. Which
+charts, songs and numbers a part shows is in the spec of the page it stands on, and what it looks like and what can be
+set on it is on its page in the storybook (see STORY-002). What every component of the library does is stated in its
+own spec (see LIB-001), as are the other parts for charts (see GAMELIB-001, CHARTKIT-001).
 
 ## Requirements
 
@@ -154,3 +155,94 @@ main line is every mix but Rise, Rise Arcade, Infinity, Pro and Pro 2, which MUS
 - **GIVEN** a chart came out on The Premiere 2
 - **WHEN** a card says where it's from, and a bar has its mix under it
 - **THEN** the card reads "From Premiere 2", and the bar "Prem. 2"
+
+### Requirement: MIXKIT-007 The bar has every mix there is, and says how far you got
+MixBar MUST have a place for each of the thirty-three mixes (see CATALOG-001), the oldest first, and behind the newest
+those beside the main line: Rise, Rise Arcade, Pro, Pro 2 and Infinity. Each MUST have a bar with the number the page
+counts there, the higher the more it is, and high enough to be seen where 11 charts stand beside 4,940. A mix whose
+songs nobody has on file MUST stand there without a bar and say "no data yet". Where the page hands it a second number
+for each mix, how far the viewer got there, the bar MUST have a switch, "You", that colors every bar as far as that
+goes and says that number in place of the other. Where it doesn't, there MUST be no switch.
+
+#### Scenario: a mix without songs
+- **GIVEN** nobody has the songs of Pro on file
+- **WHEN** a reader points at its place on the bar
+- **THEN** it says "Pro" and "no data yet"
+
+#### Scenario: how far you got
+- **GIVEN** PlayerThree has passed 1,274 of Phoenix's 4,571 charts, and nothing older than Exceed 2
+- **WHEN** they press "You"
+- **THEN** Phoenix's bar says 1,274 and is colored to that part of 4,571, and no bar before Exceed 2 has any color
+
+#### Scenario: nobody signed in
+- **GIVEN** a visitor who is not signed in, for whom the page has no second number
+- **WHEN** the bar is shown
+- **THEN** there is no "You" on it
+
+### Requirement: MIXKIT-008 A press picks a mix, a slide moves along, a hold pulls a stretch
+A press on the bar MUST pick that mix, one on the name of a family, such as Fiesta, all of its mixes, and a slide MUST
+pick whichever mix is under the thumb. For a stretch a thumb MUST hold still for a moment before it slides, and a
+mouse MUST pull an end of what's picked; both ends of a stretch can be pulled. A stretch MUST stay on the main line,
+or on the mixes beside it. While the thumb is down the page MUST hear which mixes are picked wherever it rests, so
+that a list can follow, and once more when it lifts, so that the browser's Back takes the whole slide back in one
+step. A finger that scrolls the page MUST pick nothing. The bar MUST be one stop of the Tab key and answer the keys in
+the table.
+
+| Key | What it does |
+|---|---|
+| an arrow | the mix beside it, past Pro and Pro 2 |
+| Shift with an arrow | one mix more or fewer at that end of the stretch |
+| Home, End | the oldest mix, and the newest of the main line |
+| Escape | the mix in view |
+
+#### Scenario: from NX to Fiesta 2
+- **GIVEN** a player holds their thumb on NX for a moment
+- **WHEN** they slide to Fiesta 2 and lift it
+- **THEN** the six mixes from NX to Fiesta 2 are picked
+- **AND** one press on Back brings back what was picked before
+
+#### Scenario: only scrolling
+- **GIVEN** a finger comes down on the bar at the foot of a phone
+- **WHEN** it moves up by 200 pixels
+- **THEN** the page scrolls, and the mixes picked stay
+
+### Requirement: MIXKIT-009 The bar takes the room there is
+The bar MUST take the shape the table gives, with every mix in it at once in each.
+
+| Screen | The bar |
+|---|---|
+| 960 pixels wide and up | across the page, each mix with its name under it |
+| narrower | low, at the foot of the screen, with the name and the number of what's under the thumb above it |
+| a phone held sideways | upright, at the right edge |
+
+#### Scenario: a phone turned on its side
+- **GIVEN** a player on a phone has picked Fiesta 2 on the bar at the foot of the screen
+- **WHEN** they turn the phone on its side
+- **THEN** the bar stands at the right edge, with Fiesta 2 still picked
+
+### Requirement: MIXKIT-010 A quick filter is a number, a few words and what's behind them
+QuickFilter MUST show how many charts a press would leave (see LIB-025), what it asks in a few words, and jackets of
+such charts behind both, and MUST say whether it's on. A press MUST turn it on or off. One that would leave nothing
+MUST stay in its place and answer no press unless it's on. Five of them MUST fit into one row on a screen 390 pixels
+wide in each of the nine languages (see LANG-001), with every word in sight.
+
+#### Scenario: five on a phone, in German
+- **GIVEN** a page has five quick filters, and their words are longer in German than in English
+- **WHEN** a player whose phone is 390 pixels wide opens it in German
+- **THEN** all five stand in one row, each with its number and all its words
+
+#### Scenario: nothing to leave
+- **GIVEN** no chart was downrated on the mixes a page looks at
+- **WHEN** its quick filters are shown
+- **THEN** the one for it says 0, and a press on it does nothing
+
+### Requirement: MIXKIT-011 The search line is a sentence with a field in it
+SearchLine MUST read as one sentence: how many there are of what, "with", or "called" where only names are searched,
+and a field that says inside it what can be typed. The field MUST look like one, with a search icon at its right that
+turns into ✕ once something is typed, and a press on ✕, or Escape, MUST empty it and leave the caret in it. The number
+MUST follow what's typed, and a screen reader MUST hear it. What is typed MUST NOT be overwritten (see LIB-018).
+
+#### Scenario: a name
+- **GIVEN** the line on a list of Phoenix 2's charts reads "4,940 charts with", and the field is empty
+- **WHEN** a player types "banya", which 753 of them fit
+- **THEN** it reads "753 charts with", and ✕ stands where the search icon was

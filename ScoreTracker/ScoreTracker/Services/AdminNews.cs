@@ -14,7 +14,6 @@ public sealed class AdminNews(IDateTimeOffsetAccessor clock)
     private volatile AzureAnswer _azure = AzureAnswer.IsAsked;
     private volatile IReadOnlyList<ToolHealthRecord> _tools = [];
     private volatile IReadOnlyList<PutAwayRecord> _putAway = [];
-    private volatile bool _isRead;
 
     public void Hear(RunRecord run)
     {
@@ -25,7 +24,6 @@ public sealed class AdminNews(IDateTimeOffsetAccessor clock)
     public void Know(IEnumerable<LastRunRecord> last)
     {
         foreach (var each in last) Hear(each.Run);
-        _isRead = true;
     }
 
     public void Know(AzureAnswer azure) => _azure = azure;
@@ -45,8 +43,9 @@ public sealed class AdminNews(IDateTimeOffsetAccessor clock)
     private string? InOneLine(AdminHealth health, int waiting)
     {
         if ((health.FirstRed ?? health.Troubles.FirstOrDefault()) is { } first) return $"{first.Title()}{(health.Troubles.Count > 1 ? $", and {health.Troubles.Count - 1} more" : "")}";
-        if (!_isRead || !_azure.HasCome) return null;
-        return _azure.IsSilent ? "Azure isn’t answering" : waiting == 0 ? "All fine" : $"All fine, {waiting} waiting";
+        if (_azure.IsSilent) return "Azure isn’t answering";
+        if (_azure.Telemetry == null || !AdminParts.All.All(part => _waiting.ContainsKey(part.Id))) return null;
+        return waiting == 0 ? "All fine" : $"All fine, {waiting} waiting";
     }
 }
 

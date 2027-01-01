@@ -173,6 +173,25 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Assert.Equal([("Backfill max combos", typeof(ScoreTracker.ScoreLedger.Contracts.Messages.BackfillMaxCombosCommand)), ("rollup-season-stats", typeof(RunJobNowCommand))], Pressed.Select(press => (press.Button, press.Messages.Single().GetType())));
     }
 
+    [Theory]
+    [Trait("Verifies", "ADMIN-009")]
+    [Trait("Verifies", "HEALTH-008")]
+    [InlineData("Backfill seasons", RunKind.Press, "Count what a new season missed?", "It can’t be undone.")]
+    [InlineData("rotate-daily-step", RunKind.Job, "Run Daily Step now?", "It posts to Discord, and it can’t be undone.")]
+    public async Task WhatAsksBeforeItRunsAsksHereToo(string name, RunKind kind, string question, string says)
+    {
+        GivenRun(Fell(name, NineAm, kind));
+        var page = OpenDatabase();
+
+        var ask = page.Find(".ad-row .act .ask");
+        Assert.Equal((question, says), (Words(ask.QuerySelector("b")!), Words(ask.QuerySelector("small")!)));
+        Assert.Equal(ask.ParentElement!.Id, page.Find(".ad-row .act > button").GetAttribute("commandfor"));
+        Assert.Empty(Pressed);
+
+        await page.Find(".ad-row [data-yes]").ClickAsync(new MouseEventArgs());
+        Assert.Equal(name, Assert.Single(Pressed).Button);
+    }
+
     [Fact]
     [Trait("Verifies", "HEALTH-008")]
     public void AtAnyOtherTimeItIsTheSitesPage()
