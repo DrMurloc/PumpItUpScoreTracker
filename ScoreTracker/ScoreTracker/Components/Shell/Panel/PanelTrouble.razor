@@ -1,0 +1,7 @@
+@namespace ScoreTracker.Web.Components
+
+<span class="sh-trouble" data-panel="trouble" data-red="@(Admin.Condition == Condition.Broken ? "" : null)" hidden="@(Admin.Condition == Condition.Plain)"></span>
+
+@code {
+    [Parameter] [EditorRequired] public AdminAtAGlance Admin { get; set; } = null!;
+}

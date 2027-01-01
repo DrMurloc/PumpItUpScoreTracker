@@ -8,6 +8,7 @@ public static class IssueWords
     private const int LongestTitle = 74;
     private const double NearlyAll = .9;
     private const int AWeek = 7;
+    private const int MostNamed = 5;
 
     private static readonly HashSet<string> WithAnArticle = ["United States", "United Kingdom", "Netherlands", "Philippines", "United Arab Emirates", "Dominican Republic", "Bahamas"];
 
@@ -114,6 +115,6 @@ public static class IssueWords
             "session" => "by somebody signed in here",
             _ => $"by the tool {tools.FirstOrDefault(tool => caller == $"tool {tool.Id}")?.Name ?? caller.Split(' ')[^1]}"
         }).Distinct().ToArray();
-        return who.Length == 0 ? "" : $", asked {string.Join(" or ", who)}";
+        return who.Length == 0 ? "" : $", asked {string.Join(" or ", who.Take(MostNamed))}{(who.Length > MostNamed ? $" or {who.Length - MostNamed} others" : "")}";
     }
 }

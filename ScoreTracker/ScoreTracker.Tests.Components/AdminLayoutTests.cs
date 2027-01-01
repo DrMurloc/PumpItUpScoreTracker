@@ -20,7 +20,7 @@ public sealed class AdminLayoutTests : ComponentTestBase
 
     public AdminLayoutTests()
     {
-        Services.AddScoped<ShellContext>().AddSingleton<IUiNotificationHub, UiNotificationHub>();
+        Services.AddScoped<ShellContext>().AddSingleton<IUiNotificationHub, UiNotificationHub>().AddSingleton<AdminNews>();
     }
 
     [Fact]

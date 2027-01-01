@@ -12,7 +12,7 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
     public PatchPlanRecord Plan(string version, KeptPatch? before = null)
     {
         var songs = notice.Songs.Select(PlanOf).Concat(notice.RiseMix.Select(song => new PatchSongRecord(song.Name, PatchStanding.OfRiseMix, [], []) { HalfDoubles = song.Charts.Select(chart => chart.Level).ToArray() })).ToArray();
-        var plan = PlaceInTheCatalog.For(new PatchPlanRecord(version, notice.Day, songs.Select(song => before?.Find(song) is { } kept ? song.AsSettledBefore(kept.Song.Settled) : song).ToArray(),
+        var plan = PlaceInTheCatalog.For(new PatchPlanRecord(version, notice.Day, songs.Select(song => before?.Find(song) is { } kept ? song.AsSettledBefore(kept.IsIn ? kept.Song.Settled : kept.Song.Settled.Where(each => !each.WasTyped()).ToArray()) : song).ToArray(),
         [
             .. notice.SongsPromised == 0 || notice.SongsPromised == notice.Songs.Count ? Array.Empty<PatchDisagreement>() : [new SongsMissing(notice.SongsPromised, notice.Songs.Count)],
             .. notice.Unread.Select(line => new NoticeUnread(line)),

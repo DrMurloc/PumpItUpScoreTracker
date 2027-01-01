@@ -30,7 +30,11 @@
             }
         </div>
     }
-    @if (Math.Max(Issue.Errors.Count, Issue.Crashes.Count) - MostShown is var more and > 0)
+    @if (Issue.HasMoreErrors)
+    {
+        <p class="ad-text">And more like these.</p>
+    }
+    else if (Math.Max(Issue.Errors.Count, Issue.Crashes.Count) - MostShown is var more and > 0)
     {
         <p class="ad-text">And @more more like these.</p>
     }

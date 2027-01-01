@@ -150,7 +150,7 @@ anybody. Another viewer who opens one MUST be turned away as the table says.
 
 | Admin page | A signed-in player who is not the maintainer | A visitor who has not signed in |
 |---|---|---|
-| `/Admin`, a part's page and a job's page (see ADMIN-002, ADMIN-018) | is sent to the home page | cannot use it |
+| `/Admin`, a part's page, a job's page and the database's page (see ADMIN-002, ADMIN-018, HEALTH-008) | is sent to the home page | cannot use it |
 | `/Admin/BulkAddCharts` | is sent to the home page | cannot use it |
 | `/Admin/OfficialLeaderboards` | is sent to the home page | cannot use it |
 | `/Admin/PiuCenter` | is sent to the home page | cannot use it |
@@ -349,11 +349,12 @@ open.
 ### Requirement: NAV-030 The maintainer's way to the admin pages
 The maintainer's menu MUST hold the group Admin, with Overview, which opens `/Admin`, and each part of the site in
 ADMIN-002's order, and their avatar menu MUST hold Admin above Logout, on every page and at every width. Beside a part
-MUST stand a mark when a trouble of HEALTH-004 reaches it and it doesn't go on without what stopped (see ADMIN-006), and otherwise how many things wait in it; the avatar menu's
-Admin MUST say the state in one line, and the avatar MUST carry a dot in the tone of the worst trouble. These come from what the site holds
-in memory since an admin page was last opened and since anything crashed, and MUST NOT ask the database or anybody else
-for anything: with nothing held, the entries stand without mark, number, line and dot. None of it, not even that it
-exists, MUST be sent to another viewer.
+MUST stand a mark when a trouble of HEALTH-004 reaches it and it doesn't go on without what stopped (see ADMIN-006), and
+otherwise how many things wait in it; the avatar menu's Admin MUST say the state in one line, and the avatar MUST carry
+a dot in the tone of the worst trouble. These come from what the site holds in memory since an admin page was last
+opened and since anything crashed, and MUST NOT ask the database or anybody else for anything: with nothing held, the
+entries stand without mark, number, line and dot. While an admin page is open, they MUST change with what it shows. None
+of it, not even that it exists, MUST be sent to another viewer.
 
 #### Scenario: a crash while the maintainer plays
 - **GIVEN** `rollup-season-stats` crashed two minutes ago

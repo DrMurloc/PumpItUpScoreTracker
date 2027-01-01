@@ -15,6 +15,7 @@
 @if (_isShown)
 {
     <PressNews @rendermode="RenderModes.Interactive" />
+    <ShellNews @rendermode="RenderModes.Interactive" />
     @if (AdminParts.Behind(Path) is { } part)
     {
         <div class="ad-behind piu-page" data-mix="@Colors"><AdminWay Steps="@([new Crumb("Admin", "/Admin"), new Crumb(part.Name, part.Href)])" /></div>

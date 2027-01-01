@@ -187,20 +187,18 @@ namespace ScoreTracker.Data.Apis
             {
                 var haveMetadata = meta.TryGetProperty("Segment metadata", out var segmentMetadata) &&
                                    segmentMetadata.ValueKind == JsonValueKind.Array;
-                var index = 0;
+                var metadata = haveMetadata ? segmentMetadata.EnumerateArray() : default;
                 foreach (var span in spans.EnumerateArray())
                 {
+                    var withMeta = haveMetadata && metadata.MoveNext();
                     if (span.ValueKind == JsonValueKind.Array && span.GetArrayLength() >= 2 &&
                         span[0].ValueKind == JsonValueKind.Number && span[1].ValueKind == JsonValueKind.Number)
                     {
-                        var withMeta = haveMetadata && index < segmentMetadata.GetArrayLength();
                         segments.Add(new PiuCenterSegmentSpan(span[0].GetDecimal(), span[1].GetDecimal(),
-                            withMeta ? ReadDecimal(segmentMetadata[index], "eNPS") : null,
-                            withMeta ? ReadStringArray(segmentMetadata[index], "Skill badges") : null,
-                            withMeta ? ReadDecimal(segmentMetadata[index], "level") : null));
+                            withMeta ? ReadDecimal(metadata.Current, "eNPS") : null,
+                            withMeta ? ReadStringArray(metadata.Current, "Skill badges") : null,
+                            withMeta ? ReadDecimal(metadata.Current, "level") : null));
                     }
-
-                    index++;
                 }
             }
 

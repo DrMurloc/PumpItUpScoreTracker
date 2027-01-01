@@ -30,7 +30,7 @@
     <div class="act"><RunNow Job="Job" IsRunning="@(Runs.RunningOf(Job.Id) != null)" OnPress="OnPress" /></div>
     @if (Runs.PressOf(Job.Id) is { } run)
     {
-        <div class="wide"><PressLine Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Job.Usually(Past)" OnHide="() => OnHide.InvokeAsync(run.Id)" Question="@Job.Question" OnAgain="() => OnPress.InvokeAsync(Job.Press)" /></div>
+        <div class="wide" data-asks><PressLine Run="run" Now="Now" Reason="@(run.Broke ? Reasons?.Invoke(run) : null)" Usually="@Job.Usually(Past)" OnHide="() => OnHide.InvokeAsync(run.Id)" Where="AdminParts.WhereItRuns(Job.Id)" OnPress="OnPress" /></div>
     }
 </li>
 

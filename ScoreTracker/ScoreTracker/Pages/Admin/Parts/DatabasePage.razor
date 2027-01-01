@@ -30,7 +30,7 @@ else
                                             <div class="act">@Act(where, runs)</div>
                                             @if (runs.PressOf(where.RunName) is { } press && (press.EndedAt == null || press.BeganAt > all[0].EndedAt))
                                             {
-                                                <div class="wide"><PressLine Run="press" Now="Now" Reason="@(press.Broke ? _reasons(press) : null)" OnHide="() => HideAsync(press.Id)" Question="@QuestionOf(where)" OnAgain="() => PressAsync(where.RunName, MessageOf(where))" /></div>
+                                                <div class="wide" data-asks><PressLine Run="press" Now="Now" Reason="@(press.Broke ? _reasons(press) : null)" OnHide="() => HideAsync(press.Id)" Where="where" OnPress="again => PressAsync(again.Run, again.Message)" /></div>
                                             }
                                             <div class="wide"><Fold Title="@(all.Sum(run => ErrorsOf(run).Count()) == 1 ? "The raw error" : "The raw errors")"><div class="ad-raws">@foreach (var error in all.SelectMany(ErrorsOf)) {<RawError Error="error" />}</div></Fold></div>
                                         </li>
@@ -99,29 +99,7 @@ else
         return slow.WorstHour is not { } worst ? [] : _upkeep.Starts.Select(start => start.At).Where(at => at > worst.Hour - BeforeTheWorst && at < worst.Hour.AddHours(1)).Order().ToArray();
     }
 
-    private static AdminButton? ButtonOf(RunsIn where) => where.Part.Buttons.FirstOrDefault(button => button.RunNames.Contains(where.RunName));
-
-    private static string? QuestionOf(RunsIn where) => where.Job == null ? ButtonOf(where)!.Question : where.Job.Question;
-
-    private static object MessageOf(RunsIn where) => where.Job?.Press.Message ?? ButtonOf(where)!.Sends!(ButtonOf(where)!.Mixes.FirstOrDefault(mix => ButtonOf(where)!.NameOfItsRun(mix) == where.RunName));
-
-    private RenderFragment Act(RunsIn where, AdminRuns runs) => @<text>
-        @if (runs.LastOf(where.RunName)?.Run.Broke == false)
-        {
-            <span class="ad-since"><Icon Name="IconName.Good" Tone="Tone.Good" />Ran since</span>
-        }
-        else if (where.Job is { } job)
-        {
-            <RunNow Job="job" Words="Run again" Icon="IconName.Refresh" IsRunning="@(runs.RunningOf(where.RunName) != null)" OnPress="press => PressAsync(press.Run, press.Message)" />
-        }
-        else if (ButtonOf(where)!.Asks == null || runs.RunningOf(where.RunName) != null)
-        {
-            <Button Size="LibrarySize.Small" Icon="IconName.Refresh" Busy="@(runs.RunningOf(where.RunName) != null)" OnClick="() => PressAsync(where.RunName, MessageOf(where))">Run again</Button>
-        }
-        else
-        {
-            <Button Size="LibrarySize.Small" Icon="IconName.Refresh" Opens="@QuestionOf(where)">Run again</Button>
-            <ConfirmButton id="@QuestionOf(where)" Size="LibrarySize.Small" Question="@($"{where.Name}?")" Note="@ButtonOf(where)!.Asks" Yes="Run it again" OnConfirm="() => PressAsync(where.RunName, MessageOf(where))" />
-        }
-    </text>;
+    private RenderFragment Act(RunsIn where, AdminRuns runs) => runs.HasRunSince(where.RunName)
+        ? @<span class="ad-since"><Icon Name="IconName.Good" Tone="Tone.Good" />Ran since</span>
+        : @<PressAgain Where="where" Words="Run again" Id="@($"run-{where.Id}")" IsRunning="@(runs.RunningOf(where.RunName) != null)" OnPress="press => PressAsync(press.Run, press.Message)" />;
 }

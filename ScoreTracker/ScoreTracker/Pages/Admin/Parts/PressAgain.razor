@@ -1,0 +1,27 @@
+@if (Where.Message == null)
+{
+    <Button Size="LibrarySize.Small" Href="@Where.WhereItIsPressed">@Words<Icon Name="IconName.Next" /></Button>
+}
+else if (Where.Asks == null || IsRunning)
+{
+    <Button Size="LibrarySize.Small" Icon="IconName.Refresh" Busy="IsRunning" OnClick="PressAsync">@Words</Button>
+}
+else
+{
+    <Button Size="LibrarySize.Small" Icon="IconName.Refresh" Opens="@Id">@Words</Button>
+    <ConfirmButton id="@Id" Size="LibrarySize.Small" Question="@Where.Question" Note="@Where.Asks" Yes="@Where.Yes" Tone="@(Where.Job != null ? Tone.Caution : Tone.Danger)" OnConfirm="PressAsync" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public RunsIn Where { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Words { get; set; } = "";
+
+    [Parameter] [EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter] public bool IsRunning { get; set; }
+
+    [Parameter] [EditorRequired] public EventCallback<(string Run, object Message)> OnPress { get; set; }
+
+    private Task PressAsync() => OnPress.InvokeAsync((Where.RunName, Where.Message!));
+}

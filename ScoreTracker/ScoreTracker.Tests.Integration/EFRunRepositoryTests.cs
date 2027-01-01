@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Operations.Contracts;
+using ScoreTracker.Operations.Contracts.Queries;
 using ScoreTracker.Operations.Domain;
 using ScoreTracker.Operations.Infrastructure;
 using ScoreTracker.Operations.Infrastructure.Entities;
@@ -173,6 +174,25 @@ public sealed class EFRunRepositoryTests(SqlServerFixture fixture) : IAsyncLifet
 
         Assert.Equal([last.Id, cut.Id, mended.Id], runs.OrderByDescending(each => each.Run.EndedAt).Select(each => each.Run.Id));
         Assert.All(runs, each => Assert.Equal(2, each.BrokeInARow));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-001")]
+    [Trait("Verifies", "ADMIN-018")]
+    public async Task OfMoreThanFiveHundredCrashesTheLatestFiveHundredAreRead()
+    {
+        await using (var database = await fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            database.Set<RunEntity>().AddRange(Enumerable.Range(0, GetCrashesQuery.Most + 5).Select(ago => new RunEntity { Id = Guid.NewGuid(), Name = Tiers, Kind = nameof(RunKind.Job), BeganAt = Noon.AddMinutes(-ago), EndedAt = Noon.AddMinutes(-ago), Outcome = nameof(RunOutcome.Crashed), Times = 1 }));
+            await database.SaveChangesAsync();
+        }
+
+        var (crashes, runs) = (await _runs.GetCrashes(Noon.AddDays(-30), Tiers, CancellationToken.None), await _runs.GetLast(Noon.AddDays(-30), CancellationToken.None));
+
+        Assert.Equal((GetCrashesQuery.Most, GetCrashesQuery.Most), (crashes.Count, runs.Count));
+        Assert.Equal(Noon.AddMinutes(1 - GetCrashesQuery.Most), crashes[^1].EndedAt);
+        Assert.Equal(crashes.Select(run => run.Id).Order(), runs.Select(each => each.Run.Id).Order());
+        Assert.All(runs, each => Assert.Equal(GetCrashesQuery.Most + 5, each.BrokeInARow));
     }
 
     [Fact]

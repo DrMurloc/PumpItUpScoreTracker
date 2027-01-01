@@ -3,9 +3,13 @@ using System.Threading.Tasks;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using ScoreTracker.Catalog.Contracts.Messages;
 using ScoreTracker.CommunityTools.Contracts;
 using ScoreTracker.Components;
+using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.Operations.Contracts;
+using ScoreTracker.PlayerProgress.Contracts.Messages;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Pages.Admin.Parts;
 using Xunit;
 
@@ -173,6 +177,39 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Assert.Equal([("Clear Cache", typeof(ScoreTracker.Catalog.Contracts.Commands.ClearChartCacheCommand)), ("rollup-season-stats", typeof(RunJobNowCommand))], Pressed.Select(press => (press.Button, press.Messages.Single().GetType())));
     }
 
+    public static TheoryData<string, string?, object?> EachKindOfPress => new()
+    {
+        { "Look for a new patch", null, new LookForPatchCommand() }, { "Bring in a new patch", "/Admin/Charts?do=bring-in", null }, { "Look for step files", null, new LookForStepFilesCommand() }, { "Work out step charts", null, new WorkOutStepChartsCommand() },
+        { "Finish run", "/Admin/OfficialLeaderboards", null }, { "Upload PIU Center Snapshot", "/Admin/PiuCenter", null }, { "Re-price Rise Arcade ratings", null, new RecalculateMixRatingsCommand(MixEnum.RiseArcade) },
+        { "Rebuild weekly highlights, Phoenix", null, new RebuildWeeklyHighlightsCommand(MixEnum.Phoenix) }, { "Rebuild weekly highlights", "/Admin/Boards?do=official-highlights", null }
+    };
+
+    [Theory]
+    [MemberData(nameof(EachKindOfPress))]
+    [Trait("Verifies", "HEALTH-008")]
+    public async Task EveryPressThatFellCanBeRunAgainOnItsOwnMixOrLeadsToWhereItIsPressed(string name, string? href, object? message)
+    {
+        GivenRun(Fell(name, NineAm, RunKind.Press));
+        GivenRun(Run(name, NineAm.AddMinutes(20), RunOutcome.Crashed, RunKind.Press, "Something else"));
+        Telemetry = Measured((ago, hour) => ago == 1 ? hour with { Timeouts = 16 } : hour);
+        var page = OpenDatabase();
+
+        foreach (var words in new[] { "Run again", "Press it again" })
+        {
+            var button = page.FindAll(".ad-row :is(a, button)").Single(each => Words(each) == words);
+            Assert.Equal(href, button.GetAttribute("href"));
+            if (message == null) continue;
+            Pressed.Clear();
+            await (button.GetAttribute("commandfor") is { } ask ? page.Find($"#{ask.Replace(" ", "\\ ")} [data-yes]") : button).ClickAsync(new MouseEventArgs());
+            Assert.Equal((name, message), (Assert.Single(Pressed).Button, Pressed[0].Messages.Single()));
+            Runs.RemoveAll(last => last.Run.EndedAt == null);
+            page = OpenDatabase();
+        }
+
+        var ids = page.FindAll("[id]").Select(each => each.Id).ToArray();
+        Assert.Equal(ids.Distinct(), ids);
+    }
+
     [Theory]
     [Trait("Verifies", "ADMIN-009")]
     [Trait("Verifies", "HEALTH-008")]
@@ -183,12 +220,12 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         GivenRun(Fell(name, NineAm, kind));
         var page = OpenDatabase();
 
-        var ask = page.Find(".ad-row .act .ask");
+        var ask = page.Find(".ad-row > .act .ask");
         Assert.Equal((question, says), (Words(ask.QuerySelector("b")!), Words(ask.QuerySelector("small")!)));
-        Assert.Equal(ask.ParentElement!.Id, page.Find(".ad-row .act > button").GetAttribute("commandfor"));
+        Assert.Equal(ask.ParentElement!.Id, page.Find(".ad-row > .act > button").GetAttribute("commandfor"));
         Assert.Empty(Pressed);
 
-        await page.Find(".ad-row [data-yes]").ClickAsync(new MouseEventArgs());
+        await page.Find(".ad-row > .act [data-yes]").ClickAsync(new MouseEventArgs());
         Assert.Equal(name, Assert.Single(Pressed).Button);
     }
 
@@ -255,6 +292,24 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Assert.Equal("Quiet for two weeks: Chart Digger, Folder Counter.", Words(tools.QuerySelector(".ad-quiet")!));
         Assert.Equal((14, 13, "--lost:0.55"), (tools.QuerySelectorAll("li:first-child .days > i").Length, tools.QuerySelectorAll("li:first-child .days > i[data-sent]").Length, tools.QuerySelectorAll("li:first-child .days > i")[13].GetAttribute("style")));
         Assert.Equal(["Example Tracker loses over half of what it’s sent Its server takes longer than 10 seconds to answer. A session is handed over once, so what’s lost is gone. I know"], Lines(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HEALTH-004")]
+    [Trait("Verifies", "HEALTH-009")]
+    public void WithManyToolsTwentyLinesOfTroubleFiftyToolsAndFiftyQuietNamesAreDrawnWithHowManyMoreThereAre()
+    {
+        ToolsInUse.AddRange(Enumerable.Range(1, 60).Select(i => Tool($"Example Tracker {i}", mode: WebhookMode.ScorePush, day: _ => Sent(10, i <= 25 ? 9 : 0))));
+        ToolsInUse.AddRange(Enumerable.Range(1, 52).Select(i => Tool($"Folder Counter {i}")));
+
+        var page = OpenPart("Tools");
+        var tools = Panel(page, "Every tool");
+
+        Assert.Equal((21, "And 5 more tools lose what they’re sent"), (Lines(page).Length, Lines(page)[^1]));
+        Assert.Equal(50, tools.QuerySelectorAll(".ad-tools > li").Length);
+        Assert.Equal(25, tools.QuerySelectorAll("[data-loses]").Length);
+        Assert.Equal("And 10 more that were used.", Words(tools.QuerySelectorAll(".ad-quiet")[0]));
+        Assert.EndsWith("Folder Counter 50 and 2 more.", Words(tools.QuerySelectorAll(".ad-quiet")[1]));
     }
 
     [Theory]

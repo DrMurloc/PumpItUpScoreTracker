@@ -14,9 +14,10 @@ only place a player's id can stand is in an error's own text, and that is gone a
 
 ### Requirement: RUNLOG-001 A run is a job or a press, and everything it sets in motion
 Each firing of a recurring job, on its schedule or by hand from the job dashboard (see JOBS-007), and each press of an
-admin button that starts work in the background, MUST be written down as one run when it begins, with its name, whether
-it is the job or a press, and the time. Whatever the run sets in motion MUST belong to it, however many steps
-later and in however many features. A message a step leaves for a later time MUST NOT belong to it.
+admin button that starts work in the background, or does its work from a part's page (see ADMIN-010), MUST be written
+down as one run when it begins, with its name, whether it is the job or a press, and the time. Whatever the run sets in
+motion MUST belong to it, however many steps later and in however many features. A message a step leaves for a later
+time MUST NOT belong to it.
 
 #### Scenario: a crash two steps on
 - **GIVEN** `process-account-purges` handed over its work, which announced that one account's deletion had started

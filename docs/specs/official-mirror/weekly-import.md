@@ -10,13 +10,13 @@ claims:
 ## Purpose
 
 Once a week PIU Scores copies the official PIU site's boards for Phoenix 2 - its PUMBILITY rankings and every chart
-board it lists - into a snapshot of that week, and every official read on the site shows the latest week that
-finished. Phoenix's boards are copied only when the maintainer runs the import by hand. Only a finished run, once it
-is sealed, replaces what players see; a run that fails is kept for the maintainer and changes nothing for anyone
-else. The maintainer watches the runs, runs or finishes one, and resolves the charts the official site lists that
-the catalog does not hold, on `/Admin/OfficialLeaderboards`. A run also feeds the Official Scores and Popularity tier
-lists and the week's highlights, which their own specs describe, as do the Discord digest and the PIU Scores
-Supplemented reading that follow a seal. The official PIU site's own behavior is not described here.
+board it lists - into a snapshot of that week, and every official read on the site shows the latest week that finished.
+Phoenix's boards stay as they were last read. Only a finished run, once it is sealed, replaces what players see; a run
+that fails is kept for the maintainer and changes nothing for anyone else. The maintainer watches the runs, runs or
+finishes one, and resolves the charts the official site lists that the catalog does not hold, on
+`/Admin/OfficialLeaderboards`. A run also feeds the Official Scores and Popularity tier lists and the week's highlights,
+which their own specs describe, as do the Discord digest and the PIU Scores Supplemented reading that follow a seal. The
+official PIU site's own behavior is not described here.
 
 ## Requirements
 
@@ -38,8 +38,9 @@ day. A run MUST NOT start for any other mix: Phoenix's boards stay as they were 
 
 ### Requirement: SWEEP-002 One run at a time per mix
 A run MUST NOT start for a mix while another run for that mix is unsealed and recorded progress in the last 15
-minutes; that trigger MUST be dropped with no run recorded and no notice, while Run import now still confirms as
-SWEEP-017 says. An unsealed run that has recorded no progress for 15 minutes MUST NOT hold a mix back. A failed run
+minutes; that trigger MUST be dropped with no import run recorded, and MUST end as crashed in the run log, saying that a
+read is going on or ended less than 15 minutes ago (see RUNLOG-002), while Run import now still confirms as SWEEP-017
+says. An unsealed run that has recorded no progress for 15 minutes MUST NOT hold a mix back. A failed run
 counts until 15 minutes after its last progress.
 
 #### Scenario: a second press while a run works
@@ -47,6 +48,7 @@ counts until 15 minutes after its last progress.
 - **WHEN** the maintainer chooses Run import now for Phoenix 2 at 16:55 UTC
 - **THEN** no second run starts
 - **AND** the runs table lists no new run
+- **AND** the press ended as crashed in the run log, with that reason
 
 #### Scenario: a run the site lost on a deploy
 - **GIVEN** a Phoenix 2 run recorded its last progress at 16:40 UTC and the site was then redeployed
@@ -75,25 +77,18 @@ complete, and MUST be sealed only once Highlights completes.
 - **AND** its Stage reads `Sealed`
 
 ### Requirement: SWEEP-004 The PUMBILITY rankings a run reads
-A run MUST read the rating boards in the first table for its mix - each PUMBILITY ranking page by page until the
-official site shows no further page or a page adds no player not already read, and each per-level list as one page -
-and MUST map each row as the second table says.
-
-| Mix | Rating boards read, under these names |
-|---|---|
-| Phoenix 2 | `PUMBILITY`, `PUMBILITY Singles` and `PUMBILITY Doubles`, from the site's All, Single and Double tabs |
-| Phoenix | `PUMBILITY`, and each per-level rating list the site offers, under the name the site gives it |
+A run MUST read the rating boards `PUMBILITY`, `PUMBILITY Singles` and `PUMBILITY Doubles`, from the site's All, Single
+and Double tabs, each page by page until the official site shows no further page or a page adds no player not already
+read, and MUST map each row as the table says.
 
 | The official site's row | What the run keeps |
 |---|---|
-| the player's tag | the board player (see SWEEP-010); on the PUMBILITY rankings HTML-decoded and trimmed, and a tag already read on that board earlier in the run is kept once |
+| the player's tag | the board player (see SWEEP-010); HTML-decoded and trimmed, and a tag already read on that board earlier in the run is kept once |
 | the PUMBILITY value | the row's value, with its decimals |
-| a per-level list's rating | the row's value, a whole number |
-| the avatar, on the PUMBILITY rankings | the board player's avatar (see SWEEP-010) |
+| the avatar | the board player's avatar (see SWEEP-010) |
 | the title | dropped |
 | the viewer's own ranking block | dropped: it is never read as a row |
-| a PUMBILITY row that cannot be read | dropped, and the board is read on |
-| a per-level list, or a row of one, that cannot be read | the run fails (see SWEEP-014) |
+| a row that cannot be read | dropped, and the board is read on |
 
 #### Scenario: a Phoenix 2 value with cents
 - **GIVEN** the official PUMBILITY ranking shows ROXY#4471 at 17,418.45
@@ -163,10 +158,12 @@ each further one; an error answer to a page request MUST count as a failure, nev
 - **AND** the board is read from the second answer
 
 ### Requirement: SWEEP-009 Phoenix 2 is read with the service sign-in
-Where the service sign-in is set (`PiuGame:ServiceUsername`, `PiuGame:ServicePassword`), a Phoenix 2 run MUST sign in
-to the official site with it before reading the rankings, the chart board list and the play ranking. When either
-setting is empty or unset, a Phoenix 2 run MUST fail at its first read, with an error that names both settings and
-never their values.
+Where the service sign-in is set (`PiuGame:ServiceUsername`, `PiuGame:ServicePassword`), a Phoenix 2 run MUST sign in to
+the official site with it before reading the rankings, the chart board list and the play ranking. When either setting is
+empty or unset, a Phoenix 2 run MUST fail at its first read, with an error that names both settings and never their
+values. At each sign-in it MUST set the account's language to English, and read on where that fails; when the list of
+chart boards then comes in Korean, the run MUST fail (see SWEEP-014). It MUST wait while an update is being brought in
+(see PATCH-005).
 
 #### Scenario: a Phoenix 2 run with no sign-in set
 - **GIVEN** `PiuGame:ServicePassword` is unset
@@ -219,9 +216,9 @@ A run MUST be a baseline when it starts while its mix has no sealed week; every 
 week MUST settle no tags that left the boards (see RENAME-001); what it means for the week's highlights is stated
 with the weekly highlights (see OFFICIAL-005).
 
-#### Scenario: the first Phoenix run
-- **GIVEN** Phoenix has never had a sealed week
-- **WHEN** the maintainer chooses Run import now for Phoenix
+#### Scenario: the first run
+- **GIVEN** Phoenix 2 has never had a sealed week
+- **WHEN** a Phoenix 2 run starts
 - **THEN** the run is recorded as a baseline
 
 ### Requirement: SWEEP-014 A failed run is kept, and changes nothing players see

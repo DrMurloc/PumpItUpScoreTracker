@@ -52,6 +52,7 @@
 .piu-filterfield .f-mine{display:flex;gap:.125rem}
 .piu-filterfield .f-own .piu-iconbtn{width:2.25rem;height:2.25rem}
 .piu-filterfield .f-own>[data-does=run]{min-width:9.5rem;min-height:2.25rem;margin-inline-start:.375rem;padding:.1875rem .875rem;font-size:var(--type-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.piu-filterfield .f-own>[data-does=run]::after{inset:0 0 -.25rem}
 .piu-filterfield:not([data-in]) .f-own>[data-does=run],.piu-filterfield[data-empty] .f-mine,.piu-filterfield .f-own>[data-does=undo]{display:none}
 .piu-filterfield .f-folded{grid-row:2}
 @container filterfield (max-width:35.99rem){

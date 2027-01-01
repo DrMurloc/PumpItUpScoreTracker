@@ -8,10 +8,10 @@ prefix: VIDEO
 A chart can have one video: a recording of the chart being played, banked against the chart and offered on the chart
 page, on the similar-chart cards, in the chart details dialog and in a few Discord posts. Many singles videos film two
 charts of one song side by side, so a video two singles charts share carries a stored side for each, and the chart
-details dialog captions which half is the chart being viewed. The maintainer sets a chart's video on `/Admin`, and a
-chart added through Bulk Add Charts arrives with its video. Where the song starts in the video is kept beside it,
-because many videos begin on the song select screen. The videos are played in YouTube's embedded player; what YouTube
-does inside that player is not described here.
+details dialog captions which half is the chart being viewed. The maintainer sets a chart's video on `/Admin/Charts`, a
+chart added through Bulk Add Charts arrives with its video, and one an update brings with its own where it has one.
+Where the song starts in the video is kept beside it, because many videos begin on the song select screen. The videos
+are played in YouTube's embedded player; what YouTube does inside that player is not described here.
 
 ## Requirements
 
@@ -121,9 +121,9 @@ be shown in the chart details dialog alone.
 ### Requirement: VIDEO-007 A side is stored, and changes only when a video is registered
 Which half of a shared video a chart plays on MUST be stored with the chart's video, and MUST change only at a video
 registration, as VIDEO-008 says, never otherwise, so a side set by hand stays until a registration touches it. A
-registration MUST happen when Bulk Add Charts creates a chart with its video (see BULKADD-011), and when Update Chart
-saves a video address other than the one the chart holds, a chart with no video included; saving the same address
-again, with or without a new channel name, MUST NOT change any side.
+registration MUST happen when a chart is added with its video, by Bulk Add Charts or with an update (see BULKADD-011,
+PATCH-009), and when Update Chart saves a video address other than the one the chart holds, a chart with no video
+included; saving the same address again, with or without a new channel name, MUST NOT change any side.
 
 #### Scenario: a channel fix
 - **GIVEN** The Little Prince S13 and S16 share a video, S13 stored as the right half and S16 as the left
@@ -178,12 +178,12 @@ value MUST read as no side, so only that chart's caption is lost.
 
 ### Requirement: VIDEO-011 Where a chart's video is set, and when a change shows
 The maintainer MUST set a chart's video and its channel name with Change a chart's video on `/Admin/Charts` (see
-ADMIN-015), called Update Chart here, and a chart
-Bulk Add Charts creates MUST arrive with the video its batch names (see BULKADD-011). A video Update Chart saves MUST
-show on every surface VIDEO-001 names from the next time it is read after the page says that it was saved, and a batch's
-videos as BULKADD-015 says. A video or a song start changed any other way MUST show once every chart's video is read
-afresh: at once when the maintainer chooses Clear Cache (see CATALOG-013), and otherwise up to 14 days later or after
-the site restarts. The channel name MUST be shown nowhere but Update Chart.
+ADMIN-015), called Update Chart here, and a chart Bulk Add Charts creates MUST arrive with the video its batch names
+(see BULKADD-011), and one an update brings with its own where it has one (see PATCH-003). A video Update Chart saves
+MUST show on every surface VIDEO-001 names from the next time it is read after the page says that it was saved, and
+those videos as BULKADD-015 says. A video or a song start changed any other way MUST show once every chart's video is
+read afresh: at once when the maintainer chooses Clear Cache (see CATALOG-013), and otherwise up to 14 days later or
+after the site restarts. The channel name MUST be shown nowhere but Update Chart.
 
 #### Scenario: a new video shows at once
 - **GIVEN** the chart page for Uh-Heung S22 shows its jacket with no play button

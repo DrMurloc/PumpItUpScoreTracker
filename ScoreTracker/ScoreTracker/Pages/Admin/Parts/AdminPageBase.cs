@@ -130,6 +130,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         News.Know(_azure);
         Weigh();
         StateHasChanged();
+        _ = Hub.PublishAsync(UiTopics.AdminNews, new AdminNewsChanged());
         await TakeOutWhatIsBackAsync();
     }
 
@@ -147,6 +148,7 @@ public abstract class AdminPageBase : ComponentBase, IDisposable
         _last = last;
         SumUp();
         StateHasChanged();
+        _ = Hub.PublishAsync(UiTopics.AdminNews, new AdminNewsChanged());
         await TakeOutWhatIsBackAsync();
     }
 

@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Moq;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Components;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
@@ -100,6 +102,25 @@ public sealed class PartPageTests : AdminTestBase
         Assert.Contains(JSInterop.Invocations, call => call.Identifier.Contains("focus", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Theory]
+    [InlineData("step-charts", "do-step-charts")]
+    [InlineData("clear-cache", "do-clear-cache")]
+    [Trait("Verifies", "ADMIN-008")]
+    public async Task OnChartsAnAddressBringsThePageToItsButtonOnceTheSongsAboveItAreThere(string button, string marked)
+    {
+        var songs = new TaskCompletionSource<NewPatchRecord>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetNewPatchQuery>(), It.IsAny<CancellationToken>())).Returns(songs.Task);
+
+        var page = Open("Charts", $"?do={button}");
+        Assert.Empty(page.FindAll("[data-flash]"));
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier.Contains("focus", StringComparison.OrdinalIgnoreCase));
+
+        await page.InvokeAsync(() => songs.SetResult(Patch));
+
+        Assert.Equal(marked, page.WaitForElement("[data-flash]").Id);
+        Assert.Single(JSInterop.Invocations, call => call.Identifier.Contains("focus", StringComparison.OrdinalIgnoreCase));
+    }
+
     public static TheoryData<string, string, string, object> AtOnce => new()
     {
         { "Charts", "clear-cache", "Clear Cache", new ScoreTracker.Catalog.Contracts.Commands.ClearChartCacheCommand() }, { "Ratings", "reprice", "Re-price Phoenix 2 ratings", new RecalculateMixRatingsCommand(MixEnum.Phoenix2) },
@@ -122,7 +143,7 @@ public sealed class PartPageTests : AdminTestBase
 
     public static TheoryData<string, string, string, string, string, object> AsksFirst => new()
     {
-        { "Boards", "official-highlights", "Work the weekly highlights out again?", "It can’t be undone.", "Rebuild weekly highlights", new RebuildWeeklyHighlightsCommand(MixEnum.Phoenix2) },
+        { "Boards", "official-highlights", "Work Phoenix 2’s weekly highlights out again?", "It can’t be undone.", "Rebuild weekly highlights, Phoenix 2", new RebuildWeeklyHighlightsCommand(MixEnum.Phoenix2) },
         { "Ratings", "season-backfill", "Count what a new season missed?", "It can’t be undone.", "Backfill seasons", new BackfillSeasonsCommand() },
         { "Players", "cycle-keys", "Make every saved PIUGAME password useless?", "Everybody types their password again at their next import. It can’t be undone.", "Cycle all credential keys", new CycleAllImportCredentialKeysCommand() },
         { "Events", "rotate-daily-step", "Run Daily Step now?", "It posts to Discord, and it can’t be undone.", "rotate-daily-step", new RunJobNowCommand("rotate-daily-step") },
@@ -233,23 +254,63 @@ public sealed class PartPageTests : AdminTestBase
         Assert.Equal("Re-price Phoenix 2 ratings", Assert.Single(Pressed).Button);
     }
 
+    public static TheoryData<string, string, string, string, object> AskAgain => new()
+    {
+        { "Boards", "official-highlights", "Rebuild weekly highlights, Phoenix", "Work Phoenix’s weekly highlights out again?", new RebuildWeeklyHighlightsCommand(MixEnum.Phoenix) },
+        { "Events", "rotate-daily-step", "rotate-daily-step", "Run Daily Step now?", new RunJobNowCommand("rotate-daily-step") }
+    };
+
     [Theory]
-    [InlineData("Boards", "official-highlights", "Rebuild weekly highlights")]
-    [InlineData("Events", "rotate-daily-step", "rotate-daily-step")]
+    [MemberData(nameof(AskAgain))]
     [Trait("Verifies", "ADMIN-009")]
     [Trait("Verifies", "ADMIN-011")]
-    public async Task APressThatCrashedAsksAgainWhereItsButtonAsksFirst(string part, string id, string run)
+    [Trait("Verifies", "ADMIN-012")]
+    public async Task APressThatCrashedAsksAgainWithAQuestionOfItsOwnThatNamesItsMix(string part, string id, string run, string question, object message)
     {
         GivenRun(Run(run, Now.AddHours(-1), RunOutcome.Crashed, RunKind.Press, ATimeout, 30));
         var page = Open(part);
 
-        var again = Row(page, id).QuerySelector(".piu-workrun .piu-actions button")!;
-        Assert.Equal("Press it again", Words(again));
-        Assert.Equal(PressOf(page, id).GetAttribute("commandfor"), again.GetAttribute("commandfor"));
-        Assert.Null(again.GetAttribute("blazor:onclick"));
+        var line = Row(page, id).QuerySelector(".piu-workrun")!;
+        var (again, ask) = (line.QuerySelector(".piu-actions > button")!, line.QuerySelector(".ask")!);
+        Assert.Equal(("Press it again", question), (Words(again), Words(ask.QuerySelector("b")!)));
+        Assert.Equal(ask.ParentElement!.Id, again.GetAttribute("commandfor"));
+        Assert.Equal("wide", again.Closest("[data-asks]:not(button)")?.ClassName);
+        var ids = page.FindAll("[id]").Select(each => each.Id).ToArray();
+        Assert.Equal(ids.Distinct(), ids);
 
-        await AnswerAsync(page, id);
-        Assert.Equal(run, Assert.Single(Pressed).Button);
+        await line.QuerySelector("[data-yes]")!.ClickAsync(new MouseEventArgs());
+        Assert.Equal((run, message), (Assert.Single(Pressed).Button, Pressed[0].Messages.Single()));
+    }
+
+    [Theory]
+    [InlineData("Boards", "official-finish", "Finish run", "/Admin/OfficialLeaderboards")]
+    [InlineData("Charts", "piucenter-upload", "Upload PIU Center Snapshot", "/Admin/PiuCenter")]
+    [InlineData("Boards", "official-highlights", "Rebuild weekly highlights", "/Admin/Boards?do=official-highlights")]
+    [Trait("Verifies", "ADMIN-011")]
+    public void APressThatNeedsSomethingPickedFirstLeadsToWhereItIsPressed(string part, string id, string run, string href)
+    {
+        GivenRun(Run(run, Now.AddHours(-1), RunOutcome.Crashed, RunKind.Press, ATimeout, 30));
+
+        var again = Row(Open(part), id).QuerySelector(".piu-workrun .piu-actions")!;
+
+        Assert.Equal(("Press it again", href), (Words(again), again.QuerySelector("a")!.GetAttribute("href")));
+        Assert.Empty(again.QuerySelectorAll("button"));
+    }
+
+    [Theory]
+    [InlineData(-10, -5, 0)]
+    [InlineData(-10, -60, 1)]
+    [Trait("Verifies", "ADMIN-011")]
+    public void ACrashWrittenDownBeforeAPressWasNamedAfterItsMixIsOverOnceEveryMixHasRunWellSince(int phoenix2MinutesAgo, int phoenixMinutesAgo, int lines)
+    {
+        GivenRun(Run("Rebuild weekly highlights", Now.AddMinutes(-30), RunOutcome.Crashed, RunKind.Press, ATimeout, 30));
+        foreach (var (mix, minutes) in new[] { ("Phoenix 2", phoenix2MinutesAgo), ("Phoenix", phoenixMinutesAgo) }) GivenRun(Run($"Rebuild weekly highlights, {mix}", Now.AddMinutes(minutes), kind: RunKind.Press), isHidden: true);
+
+        var page = Open("Boards");
+
+        Assert.Equal(lines, page.FindAll(".ad-news > li").Count);
+        Assert.Equal(lines, Row(page, "official-highlights").QuerySelectorAll(".piu-workrun").Length);
+        Assert.Equal(lines > 0, News.AtAGlance().Parts.Single(each => each.Name == "Official boards").Condition == Condition.Broken);
     }
 
     [Fact]

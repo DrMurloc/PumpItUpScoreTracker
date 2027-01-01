@@ -40,6 +40,8 @@ public sealed record TransientIssue(string Key, IssueCause? Cause, IssueState St
 
     public IReadOnlyList<AlikeErrorsRecord> Errors { get; init; } = [];
 
+    public bool HasMoreErrors { get; init; }
+
     public IReadOnlyList<RunRecord> Crashes { get; init; } = [];
 
     public bool IsNews => State is IssueState.New or IssueState.MoreThanUsual;
@@ -52,4 +54,7 @@ public sealed record IssueOrigin(string Country, double Share);
 public sealed record AlikeErrorsRecord(string Kind, string Text, IReadOnlyList<string> Places);
 
 [ExcludeFromCodeCoverage]
-public sealed record TransientIssuesRecord(IReadOnlyList<TransientIssue> Shown, IReadOnlyList<TransientIssue> PutAway, IReadOnlyList<string> NoLongerPutAway);
+public sealed record TransientIssuesRecord(IReadOnlyList<TransientIssue> Shown, IReadOnlyList<TransientIssue> PutAway, IReadOnlyList<string> NoLongerPutAway)
+{
+    public bool HasMore { get; init; }
+}

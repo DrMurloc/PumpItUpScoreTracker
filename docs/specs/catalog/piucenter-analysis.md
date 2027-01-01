@@ -10,17 +10,17 @@ claims:
 
 ## Purpose
 
-PIU Center is a community site that analyses Pump It Up step charts: which badges each section of a chart carries,
-its notes per second, where it peaks, and every arrow with the foot PIU Center assigns it. PIU Scores reads that
-published data and banks it per chart - the **banked PIU Center analysis** - in two ways that run the same steps: the
-Monday crawl, `crawl-piucenter`, which reads PIU Center's current data release, and the maintainer's snapshot upload
-on `/Admin/PiuCenter`, which reads a zipped copy of one release. Both bind each PIU Center chart key to a chart in the
-catalog, bank the analysis of the bound charts, rebuild every mix's folder baselines from it and announce that they
-did. A key that matches no chart is parked, tried again on every run, and can be bound by the maintainer on the same
-page. Toolmakers read the banked analysis at `api/v2/charts/{chartId}/skills` and `api/v2/charts/skills`. This spec
-owns what the banked analysis is; the features that read it - the skill chips, Chart Details, Speed, similar charts,
-the step chart, the hold-tick estimate - state what each does with it. PIU Center's own site, its analysis and how it
-publishes its data are not described here.
+PIU Center is a community site that analyses Pump It Up step charts: which badges each section of a chart carries, its
+notes per second, where it peaks, and every arrow with the foot PIU Center assigns it. PIU Scores reads that published
+data and banks it per chart - the **banked PIU Center analysis** - in two ways that run the same steps: the Monday
+crawl, `crawl-piucenter`, which reads PIU Center's current data release, and a snapshot, uploaded by the maintainer on
+`/Admin/PiuCenter` or a release that loads by itself (see STEPREL-004), which is a zipped copy of one release. Both bind
+each PIU Center chart key to a chart in the catalog, bank the analysis of the bound charts, rebuild every mix's folder
+baselines from it and announce that they did. A key that matches no chart is parked, tried again on every run, and can
+be bound by the maintainer on the same page. Toolmakers read the banked analysis at `api/v2/charts/{chartId}/skills` and
+`api/v2/charts/skills`. This spec owns what the banked analysis is; the features that read it - the skill chips, Chart
+Details, Speed, similar charts, the step chart, the hold-tick estimate - state what each does with it. PIU Center's own
+site, its analysis and how it publishes its data are not described here.
 
 ## Requirements
 
@@ -278,9 +278,9 @@ absent from a snapshot MUST be read as naming nothing, while a snapshot without 
 ### Requirement: PIUC-014 A run replaces each chart's analysis whole, together at its end
 A run MUST bank everything it read together, after the last page is read: each chart it banks MUST lose every row it
 held before and hold only the rows of this run, and every other chart MUST keep its rows. Readers MUST read the new
-analysis from their first read after the banking ends. A run that stops before it banks MUST bank nothing, MUST keep
-the bindings it made before it stopped, and MUST NOT rebuild the folder baselines or announce anything;
-`/Admin/PiuCenter` MUST NOT show that it stopped.
+analysis from their first read after the banking ends. A run that stops before it banks MUST bank nothing, MUST keep the
+bindings it made before it stopped, and MUST NOT rebuild the folder baselines or announce anything; `/Admin/PiuCenter`
+MUST NOT show that it stopped. An upload or a release MUST bind nothing before all of it has been read (see PIUC-017).
 
 #### Scenario: a crawl that fails partway
 - **GIVEN** a crawl bound two new keys and then failed while reading chart pages
@@ -313,19 +313,23 @@ it rebuilt, and a rebuild of the Speed tier list MUST then start for each of tho
 - **AND** a Speed tier list rebuild starts for each of them
 
 ### Requirement: PIUC-017 The snapshot upload
-On `/Admin/PiuCenter`, Upload PIU Center Snapshot MUST take one file, the picker offering `.zip` files, read
-"Uploading" while the file is sent, then say "Queued" and import it apart from the page; an upload that fails to send
-MUST say "There was an error uploading the snapshot" and import nothing. The zip MUST be read as the table says, and a
-file that cannot be read as a zip, or a zip without one of the files it requires, MUST import nothing - no key bound,
-nothing banked, no baseline rebuilt - while the page MUST NOT show that it did not.
+On `/Admin/PiuCenter`, Upload PIU Center Snapshot MUST take one file, the picker offering `.zip` files, read "Uploading"
+while the file is sent, then say "Queued" and import it apart from the page; an upload that fails to send MUST say
+"There was an error uploading the snapshot" and import nothing. The zip MUST be read as the table says. A file that
+cannot be read as a zip MUST import nothing - no key bound, nothing banked, no baseline rebuilt - and neither MUST a zip
+without one of the files it requires, with a release number that isn't whole, with a file that is JSON and can't be
+read, with `version.txt` or a file of the table's under `page-content/` over 64 MB, with over 4 GB in all, with step
+charts that take over 256 MB together as they are banked, or with a name that leads out of it. The page MUST NOT show
+that it did not; the admin home does (see ADMIN-011). An upload MUST NOT be compared with the release before it (see
+STEPREL-005).
 
 | Entry in the zip | Read as |
 |---|---|
-| `version.txt` | the release number, the spaces around it ignored; required |
+| `version.txt` | the release number, a whole one, the spaces around it ignored; required |
 | `page-content/chart-table.json` | the chart table (see PIUC-005); required |
 | `page-content/stepchart-skills.json` | the practice lists (see PIUC-013); required |
 | `page-content/tierlists.json` | the tier lists (see PIUC-013) |
-| `<key>.json` | that key's chart page |
+| `<key>.json` | that key's chart page, unless it holds more than STEPS-003 allows |
 | everything under `stepfiles/` | the step files the step charts are read with (see STEPS-004) |
 
 #### Scenario: a zip with no version

@@ -13,6 +13,8 @@ public sealed record ImportCredentialChanged(Guid UserId);
 
 public sealed record ImportStarted(Guid UserId, MixEnum Mix);
 
+public sealed record AdminNewsChanged;
+
 public static class UiTopics
 {
     public static string User(Guid userId) => $"user:{userId:N}";
@@ -20,6 +22,8 @@ public static class UiTopics
     public const string Draws = "draws";
 
     public const string Runs = "runs";
+
+    public const string AdminNews = "admin-news";
 
     public const string NewPatch = "new-patch";
 

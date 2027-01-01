@@ -9,13 +9,13 @@ claims:
 
 ## Purpose
 
-`/Account` is a signed-in player's own page. It lists their settings in three groups, each with its answer beside it.
-A row opens its setting, which starts with a window: a working piece of the site that the setting changes, so that a
-new player sees what it does. This spec owns the page, the list, the window, how a change is saved and taken back, and
-the settings without a spec of their own: the username, the country, who can see the player, sharing with community
-tools, the "RISE linked" switch, the download of their scores and their personal API token. The specs ACCOUNT-020
-names state the others. This spec also owns where every remembered choice on the site is kept, the background endpoint
-the Weekly Charts page saves its choices through, and the content lock the maintainer sets on `/Admin`.
+`/Account` is a signed-in player's own page. It lists their settings in three groups, each with its answer beside it. A
+row opens its setting, which starts with a window: a working piece of the site that the setting changes, so that a new
+player sees what it does. This spec owns the page, the list, the window, how a change is saved and taken back, and the
+settings without a spec of their own: the username, the country, who can see the player, sharing with community tools,
+the "RISE linked" switch, the download of their scores and their personal API token. The specs ACCOUNT-020 names state
+the others. This spec also owns where every remembered choice on the site is kept, the background endpoint the Weekly
+Charts page saves its choices through, and the content lock the maintainer sets on the admin home (see ADMIN-016).
 
 ## Requirements
 

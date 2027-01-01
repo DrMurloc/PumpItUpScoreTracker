@@ -10,7 +10,10 @@ internal static class StepFileParser
         var charts = new List<List<KeyValuePair<string, string>>>();
         List<KeyValuePair<string, string>>? current = null;
 
+        var tags = 0;
         foreach (var (name, value) in ScanTags(text))
+        {
+            OneStepFile.Allow(++tags, "tags");
             if (name.Equals("NOTEDATA", StringComparison.OrdinalIgnoreCase))
             {
                 current = new List<KeyValuePair<string, string>>();
@@ -20,6 +23,7 @@ internal static class StepFileParser
             {
                 (current ?? songTags).Add(new KeyValuePair<string, string>(name.ToUpperInvariant(), value));
             }
+        }
 
         return new StepFileDocument(
             new StepTagBag(songTags),
@@ -53,13 +57,12 @@ internal static class StepFileParser
 
     private static string StripComments(string text)
     {
-        var builder = new StringBuilder(text.Length);
-        foreach (var rawLine in text.Split('\n'))
+        var builder = new StringBuilder(text.Length + 1);
+        foreach (var range in text.AsSpan().Split('\n'))
         {
-            var line = rawLine;
-            var comment = line.IndexOf("//", StringComparison.Ordinal);
-            if (comment >= 0) line = line[..comment];
-            builder.Append(line).Append('\n');
+            var line = text.AsSpan()[range];
+            var comment = line.IndexOf("//");
+            builder.Append(comment < 0 ? line : line[..comment]).Append('\n');
         }
 
         return builder.ToString();
