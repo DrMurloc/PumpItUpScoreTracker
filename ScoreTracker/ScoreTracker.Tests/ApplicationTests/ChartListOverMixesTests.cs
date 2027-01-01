@@ -30,6 +30,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-020")]
     [InlineData("All", "Adios Infinity S12, Bee Phoenix S19, Crazy Prex3 S9, Pick XX S17, Slam Phoenix2 S21")]
     [InlineData("Prime2, XX", "Bee XX S18, Pick XX S17, Slam XX S17")]
     [InlineData("Infinity, Prime2", "Adios Infinity S12, Pick Prime2 S16")]
@@ -45,6 +46,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-020")]
     public async Task WhatACardSaysIsOfTheMixItsReadOn()
     {
         var slam = ALife("Slam", (MixEnum.XX, 17), (MixEnum.Phoenix2, 21));
@@ -69,6 +71,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-020")]
     public async Task ACardHasEveryMixItsChartWasOnWithThePlayersBestOnEach()
     {
         SeedFiveLives();
@@ -82,6 +85,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-021")]
     [InlineData("All", "Slam", "none", "Phoenix 960000")]
     [InlineData("All", "Bee", "900000, broken", "")]
     [InlineData("All", "Pick", "none", "Prime2 A")]
@@ -99,6 +103,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-021")]
     public async Task ABorderKnowsAPassOnTheMixItsReadOnFromOneElsewhere()
     {
         SeedFiveLives();
@@ -112,6 +117,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-022")]
     [InlineData("All", "version = '1.03.0' and onMix = 'Phoenix 2'", "change = 'Uprated' and onMix = 'Phoenix 2' and onMix = 'Phoenix'", "change = 'Downrated' and onMix = 'Phoenix 2'", "passedOn = none", "passedOn <> none")]
     [InlineData("Phoenix2, XX, Rise", "version = '1.03.0' and onMix = 'Phoenix 2'", "change = 'Uprated' and onMix = 'Phoenix 2' and onMix = 'Phoenix'", "change = 'Downrated' and onMix = 'Phoenix 2'", "passedOn notin ('XX', 'Phoenix 2', 'Rise')", "passedOn in ('XX', 'Phoenix 2', 'Rise')")]
     [InlineData("Pro2, Rise, Infinity", "change = 'Uprated' and onMix = 'Rise'", "change = 'Downrated' and onMix = 'Rise'", "passedOn notin ('Rise', 'Infinity')", "passedOn in ('Rise', 'Infinity')")]
@@ -127,6 +133,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-022")]
     [InlineData("", 1, 1, 1, 3, 3)]
     [InlineData("passedOn = none", 1, 0, 1, 3, 3)]
     public async Task AQuickFiltersNumberIsWhatItsPressListsOverTheMixesLookedAt(string filter, params int[] numbers)
@@ -141,6 +148,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-022")]
     [InlineData("All", "passedOn = none", "NotPassed")]
     [InlineData("All", "onMix = 'Phoenix 2' and level > 5 and change = 'Downrated'", "Downrated")]
     [InlineData("All", "change = 'Downrated'", "")]
@@ -158,6 +166,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-022")]
     [InlineData("Phoenix2", "passed = false", "All", "passedOn = none")]
     [InlineData("All", "passedOn = none and level > 5", "Phoenix2", "level > 5 and passed = false")]
     [InlineData("Phoenix2", "not passed and version = '1.01'", "Prime2, XX", "version = '1.01' and passedOn notin ('Prime 2', 'XX')")]
@@ -180,6 +189,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-022")]
     public async Task AFilterAboutAPlayerWhoIsntThereStaysAsItWasSent()
     {
         SeedQuickFilters();
@@ -191,6 +201,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-024")]
     [InlineData(ChartSearchSort.MixesItStoodOn, "Slam S21, Bee S19, Pick S17, Adios S12, Crazy S9", "Adios S12, Crazy S9, Bee S19, Pick S17, Slam S21")]
     [InlineData(ChartSearchSort.LevelChanges, "Slam S21, Bee S19, Pick S17, Adios S12, Crazy S9", "Bee S19, Pick S17, Slam S21, Adios S12, Crazy S9")]
     [InlineData(ChartSearchSort.Level, "Slam S21, Bee S19, Pick S17, Adios S12, Crazy S9", "Adios S12, Pick S17, Bee S19, Slam S21, Crazy S9")]
@@ -205,6 +216,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-024")]
     [InlineData(ChartSearchSort.MixesItStoodOn)]
     [InlineData(ChartSearchSort.LevelChanges)]
     public async Task ASortThatNeedsSeveralMixesIsTheUsualOneOnOne(ChartSearchSort sort)
@@ -215,6 +227,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-024")]
     [InlineData("All", ChartSearchSort.Level, 1)]
     [InlineData("All", ChartSearchSort.MixesItStoodOn, 0)]
     [InlineData("Premiere3, Prex3", ChartSearchSort.Level, 0)]
@@ -228,6 +241,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-024")]
     public async Task OnOneMixFromBeforeExceedTheLevelsNumberSorts()
     {
         SeedFiveLives();
@@ -237,6 +251,8 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-023")]
+    [Trait("Verifies", "CHLIST-019")]
     [InlineData("All", "", "", "Prex3 2, Prime2 1, XX 3, Phoenix 2, Phoenix2 1, Infinity 1", "Prex3 0, Prime2 1, XX 1, Phoenix 1")]
     [InlineData("All", "s", "level >= S17", "Prex3 0, Prime2 0, XX 1, Phoenix 1, Phoenix2 1, Infinity 0", "XX 1, Phoenix 1")]
     [InlineData("XX", "s7", "", "Prex3 1, Prime2 0, XX 0, Phoenix 0, Phoenix2 0, Infinity 0", "Prex3 0")]
@@ -257,6 +273,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-023")]
     public async Task ForNobodyAMixHasItsNumberAlone()
     {
         SeedFiveLives();
@@ -268,6 +285,7 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-019")]
     public async Task OnOneMixNobodyWaitsForTheOthersNorAsksWhatAPlayerDidThere()
     {
         SeedFiveLives();

@@ -110,6 +110,7 @@ public sealed class FindChartsTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHLIST-019")]
     public async Task OverTheMixesEachMixsNumberAndEveryStopOfAThumbCostNoStatementOnceTheListWasAsked()
     {
         var everyMix = Enum.GetValues<MixEnum>();
