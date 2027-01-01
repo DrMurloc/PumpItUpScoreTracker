@@ -11,7 +11,20 @@ internal enum PqlSide
     CoOp,
     HalfDouble,
     SinglePerformance,
-    DoublePerformance
+    DoublePerformance,
+    Easy,
+    Normal,
+    Hard,
+    Crazy,
+    Freestyle,
+    Nightmare,
+    Practice,
+    Another,
+    AnotherNormal,
+    AnotherHard,
+    AnotherCrazy,
+    AnotherFreestyle,
+    AnotherNightmare
 }
 
 internal readonly record struct PqlLevel(PqlSide Side, int? Number)
@@ -35,6 +48,22 @@ internal readonly record struct PqlLevel(PqlSide Side, int? Number)
 
 internal static class PqlSides
 {
+    private static readonly IReadOnlyDictionary<PqlSide, LegacySlot> OldNames =
+        Enum.GetValues<LegacySlot>().ToDictionary(name => Enum.Parse<PqlSide>(name.ToString()));
+
+    private static readonly IReadOnlyDictionary<LegacySlot, PqlSide> ByOldName =
+        OldNames.ToDictionary(side => side.Value, side => side.Key);
+
+    public static LegacySlot? OldName(this PqlSide side)
+    {
+        return OldNames.TryGetValue(side, out var name) ? name : null;
+    }
+
+    public static PqlSide Of(LegacySlot name)
+    {
+        return ByOldName[name];
+    }
+
     public static string Letters(PqlSide side)
     {
         return side switch
@@ -45,7 +74,7 @@ internal static class PqlSides
             PqlSide.HalfDouble => "HD",
             PqlSide.SinglePerformance => "SP",
             PqlSide.DoublePerformance => "DP",
-            _ => ""
+            _ => side.OldName()?.ToString() ?? ""
         };
     }
 
@@ -63,6 +92,11 @@ internal static class PqlSides
     public static bool IsAFolder(this PqlSide side)
     {
         return side is PqlSide.Single or PqlSide.Double or PqlSide.CoOp;
+    }
+
+    public static bool CanStandAlone(this PqlSide side)
+    {
+        return side.IsAFolder() || side.OldName() != null;
     }
 
     public static ChartTypeCategory? OfTheMap(this PqlSide side)
@@ -88,12 +122,15 @@ internal static class PqlSides
 
     public static bool IsOn(this PqlSide side, ChartTypeCategory other)
     {
-        return side.OfTheMap() is { } mine ? mine == other : other != ChartTypeCategory.CoOp;
+        return side.OfTheMap() is { } mine
+            ? mine == other
+            : side == PqlSide.Either && other != ChartTypeCategory.CoOp;
     }
 
     public static PqlSide Named(string word)
     {
         var letters = word.ToLowerInvariant().Replace("-", "").Replace(" ", "");
+        if (LegacySlotHelperMethods.TryParseLegacySlot(letters, out var name)) return Of(name);
         if (letters.StartsWith("half", StringComparison.Ordinal) || letters.StartsWith("hd", StringComparison.Ordinal))
             return PqlSide.HalfDouble;
         if (letters.StartsWith("singlep", StringComparison.Ordinal) || letters.StartsWith("sp", StringComparison.Ordinal))

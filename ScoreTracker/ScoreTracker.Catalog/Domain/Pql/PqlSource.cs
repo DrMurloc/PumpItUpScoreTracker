@@ -40,6 +40,8 @@ internal sealed partial class PqlSource
 
     public IReadOnlyList<PqlPiece> Pieces { get; }
 
+    public bool HasTheOldScale => _words.HasTheOldScale;
+
     public string Written(int from, int to)
     {
         return PqlText.Slice(Text, from, to);

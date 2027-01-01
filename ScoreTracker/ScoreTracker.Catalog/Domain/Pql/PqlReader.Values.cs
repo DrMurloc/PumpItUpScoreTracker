@@ -59,9 +59,10 @@ internal sealed partial class PqlReader
     {
         _at++;
         var start = StartOfTheCondition(none.From, field);
-        if (field.Kind == PqlKind.Level)
-            Wrong(FilterMistakeKind.EveryChartHasALevel, none.From, none.To,
-                PqlHelpLine.Of(PqlSays.EveryChartHasALevel), WithoutTheValue(none.From, none.To, field));
+        if (field.EveryChartHasOne)
+            Wrong(FilterMistakeKind.EveryChartHasOne, none.From, none.To,
+                PqlHelpLine.Of(field.Kind == PqlKind.Level ? PqlSays.EveryChartHasALevel : PqlSays.EveryChartHasOne),
+                WithoutTheValue(none.From, none.To, field));
         else if (field.Kind == PqlKind.YesNo)
             Wrong(FilterMistakeKind.TrueOrFalse, none.From, none.To, PqlHelpLine.Of(PqlSays.DidYouMeanThis),
                 Answers.Select(answer => Fix(none.From, none.To, answer)).ToArray());
@@ -97,7 +98,7 @@ internal sealed partial class PqlReader
         var view = isQuoted ? quoted : _source.View;
         var at = isQuoted ? 0 : piece.From;
 
-        if (PqlLevelText.At(view, at) is { } level && (!isQuoted || level.Place.To == view.Length))
+        if (PqlLevelText.At(view, at, withOldNames: true) is { } level && (!isQuoted || level.Place.To == view.Length))
         {
             if (isQuoted) _at++;
             else SeekTo(level.Place.To);
@@ -118,7 +119,7 @@ internal sealed partial class PqlReader
             return null;
         }
 
-        if (PqlLevelText.SideAt(view, at) is { } whole && whole.Side.IsAFolder() &&
+        if (PqlLevelText.SideAt(view, at, withOldNames: true) is { } whole && whole.Side.CanStandAlone() &&
             (!isQuoted || whole.End == view.Length))
         {
             if (isQuoted) _at++;

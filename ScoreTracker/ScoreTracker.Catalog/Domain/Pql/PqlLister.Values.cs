@@ -181,18 +181,25 @@ internal sealed partial class PqlLister
     private PqlListed Levels()
     {
         var typed = string.Concat(_caret.Typed.Where(letter => !char.IsWhiteSpace(letter)));
-        foreach (var side in PqlOffering.WholeSides(_context.Mix))
+        void AddAWholeSide(PqlLevel side)
         {
             var look = PqlOffering.ALevel(side);
+            AddValue(new PqlValue(PqlAtom.Of(side)),
+                offer => look with
+                {
+                    Count = offer.Count, LeadsNowhere = offer.LeadsNowhere, IsTicked = offer.IsTicked
+                }, typed);
+        }
+
+        foreach (var side in PqlOffering.WholeSides(_context.Mix))
+        {
             if (_caret.Op.AsksForTheWhole())
             {
-                AddValue(new PqlValue(PqlAtom.Of(side)),
-                    offer => look with
-                    {
-                        Count = offer.Count, LeadsNowhere = offer.LeadsNowhere, IsTicked = offer.IsTicked
-                    }, typed);
+                AddAWholeSide(side);
                 continue;
             }
+
+            var look = PqlOffering.ALevel(side);
 
             Add(look with { LeadsNowhere = true },
                 PqlPhrases.Put(_text, _caret.SignPlace.From, _caret.To, $"{PqlOps.Written[PqlOp.Is]} {side}"),
@@ -212,6 +219,9 @@ internal sealed partial class PqlLister
                         Count = offer.Count, LeadsNowhere = offer.LeadsNowhere, IsTicked = offer.IsTicked
                     }, typed, isTicked: Low?.First.Level == level);
         }
+
+        if (_caret.Op.AsksForTheWhole())
+            foreach (var name in PqlOffering.OldNames(_context)) AddAWholeSide(name);
 
         var rows = Group().Offers;
         var letters = PqlOffering.Flat(typed);
@@ -316,19 +326,20 @@ internal sealed partial class PqlLister
         var piece = PqlOffering.WithoutQuotes(_caret.Typed);
         var typed = PqlText.Same(piece);
         var names = _context.Words.NamesOf(Field);
+        var isAboutArtists = Field == PqlFields.Artist || Field == PqlFields.StepArtist;
         var isAPattern = _caret.Op is PqlOp.Like or PqlOp.NotLike;
         var asksForAPiece = _caret.Op.AsksForAPiece();
         var column = _context.Column(Field);
         int Left(PqlName name) => column.ChartsCalled(name.Folded).Count(_decidedHere.Holds);
         if (typed.Length == 0)
         {
-            if (Field == PqlFields.Artist && !isAPattern)
+            if (isAboutArtists && !isAPattern)
                 foreach (var name in names!.All.Select(name => (Name: name, Charts: Left(name)))
                              .Where(each => each.Charts > 0).OrderByDescending(each => each.Charts).Take(MostArtists))
                     AddValue(new PqlValue(PqlAtom.Of(name.Name.Written)));
             return Lit(ListedValues(PqlShape.Rows, [Group()], isAPattern ? PqlHelpLine.Of(PqlSays.LettersOfAPattern)
                 : Field == PqlFields.Song ? PqlHelpLine.Of(PqlSays.TypeAPieceOfTheSong)
-                : Field == PqlFields.Artist ? PqlHelpLine.Of(PqlSays.TypeAPieceOfTheArtist) : null), null);
+                : isAboutArtists ? PqlHelpLine.Of(PqlSays.TypeAPieceOfTheArtist) : null), null);
         }
 
         if (asksForAPiece)
@@ -358,7 +369,7 @@ internal sealed partial class PqlLister
         var isNobody = names != null && hits.Length == 0 && !names.Knows(typed);
         return ListedValues(PqlShape.Rows, [Group()], isAPattern ? PqlHelpLine.Of(PqlSays.LettersOfAPattern)
             : !isNobody ? null
-            : Field == PqlFields.Artist ? PqlHelpLine.Of(PqlSays.NoArtistHas, piece)
+            : isAboutArtists ? PqlHelpLine.Of(PqlSays.NoArtistHas, piece)
             : PqlHelpLine.Of(PqlSays.NothingHere, piece));
     }
 

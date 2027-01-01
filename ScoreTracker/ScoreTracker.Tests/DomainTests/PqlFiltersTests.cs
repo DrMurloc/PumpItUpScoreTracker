@@ -95,6 +95,33 @@ public sealed class PqlFiltersTests
     }
 
     [Theory]
+    [Trait("Verifies", "PQL-004")]
+    [InlineData("level = Crazy9", "Bee S9")]
+    [InlineData("level between Crazy7-Crazy9", "Bee S9|Hypnosis S7")]
+    [InlineData("level between Crazy9-7", "Bee S9|Hypnosis S7")]
+    [InlineData("level = Crazy", "Bee S9|Hypnosis S7")]
+    [InlineData("level >= Hard8", "Will-O-The-Wisp S9")]
+    [InlineData("level in (Hard9, Freestyle)", "Slam D6|Will-O-The-Wisp S9")]
+    [InlineData("level = AnotherHard9", "Another Truth S9")]
+    [InlineData("level <> Crazy9", "Another Truth S9|Emperor D6|Hypnosis S7|Slam D6|Will-O-The-Wisp S9")]
+    [InlineData("level = S9", "Another Truth S9|Bee S9|Will-O-The-Wisp S9")]
+    [InlineData("level = 9", "Another Truth S9|Bee S9|Will-O-The-Wisp S9")]
+    [InlineData("level = D6", "Emperor D6|Slam D6")]
+    [InlineData("level = D", "Emperor D6|Slam D6")]
+    public void BeforeExceedALevelIsFoundByItsNameAndByItsNumber(string filter, string charts)
+    {
+        var prex3 = new AMixToFilter(MixEnum.Prex3)
+            .With("Bee S9", chart => chart.WithSlot(LegacySlot.Crazy))
+            .With("Hypnosis S7", chart => chart.WithSlot(LegacySlot.Crazy))
+            .With("Will-O-The-Wisp S9", chart => chart.WithSlot(LegacySlot.Hard))
+            .With("Another Truth S9", chart => chart.WithSlot(LegacySlot.AnotherHard))
+            .With("Slam D6", chart => chart.WithSlot(LegacySlot.Freestyle))
+            .With("Emperor D6");
+
+        Assert.Equal(charts.Split('|'), prex3.Find(filter));
+    }
+
+    [Theory]
     [Trait("Verifies", "PQL-005")]
     [InlineData("level between S20-S22", "S20 S21 S22")]
     [InlineData("level between S22-S20", "S20 S21 S22")]
@@ -140,7 +167,8 @@ public sealed class PqlFiltersTests
     [InlineData("song like '%n_g%'", "Good Night|Good Night - FULL SONG -")]
     [InlineData("song contains '%'", "100% Pure")]
     [InlineData("song in ('good night', 'miss s'' story')", "Good Night|Miss S' story")]
-    [InlineData("artist = 'BanYa'", "Beat of the War")]
+    [InlineData("artist = 'BanYa'", "Beat of the War|Love is a Danger Zone")]
+    [InlineData("artist = 'BanYa & Cranky'", "Love is a Danger Zone")]
     [InlineData("artist contains 'BanYa'", "Beat of the War|Love is a Danger Zone")]
     public void NamesForgiveWhatAKeyboardChangesAndNothingElse(string filter, string songs)
     {
@@ -328,6 +356,74 @@ public sealed class PqlFiltersTests
         Assert.Equal(charts.Split('|'), mix.Find(mix.Read(filter).Kept));
     }
 
+    [Theory]
+    [Trait("Verifies", "PQL-026")]
+    [InlineData("artist = 'MAX'", true)]
+    [InlineData("artist = 'Nato'", true)]
+    [InlineData("artist = 'SLAM & Nato'", true)]
+    [InlineData("artist = 'SLAM'", false)]
+    [InlineData("artist <> 'MAX'", false)]
+    [InlineData("artist = 'MAX' and artist = 'Nato'", true)]
+    [InlineData("artist in ('MAX', 'Yahpp')", true)]
+    [InlineData("artist contains 'max'", true)]
+    [InlineData("artist = none", false)]
+    public void ASongIsFoundUnderEverybodyBehindItsCreditAndUnderTheCreditItself(string filter, bool finds)
+    {
+        var mix = new AMixToFilter().With("Paradoxx S21", chart => chart.WithArtist("SLAM & Nato"));
+
+        Assert.Equal(finds, mix.Find(filter).Length == 1);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PQL-026")]
+    [InlineData("stepArtist = 'EXC'", "1949 D28")]
+    [InlineData("stepArtist = 'FEFEMZ & EXC'", "1949 D28")]
+    [InlineData("stepArtist = 'OSING'", "Bee S17")]
+    [InlineData("stepArtist = 'ANDAMIRO'", "Slam S18")]
+    [InlineData("stepArtist = none", "Odin S20|Viyella's Nightmare D25")]
+    [InlineData("stepArtist <> 'EXC'", "Bee S17|Odin S20|Slam S18|Viyella's Nightmare D25")]
+    public void StepsAreFoundByTheSameRuleAndOnlyWhatNamesNobodyHasNone(string filter, string charts)
+    {
+        var mix = new AMixToFilter().With("Viyella's Nightmare D25")
+            .With("1949 D28", chart => chart.WithStepArtist("FEFEMZ & EXC"))
+            .With("Bee S17", chart => chart.WithStepArtist("DAEGUOSU"))
+            .With("Slam S18", chart => chart.WithStepArtist("ANDAMIRO"))
+            .With("Odin S20", chart => chart.WithStepArtist("Unknown"));
+
+        Assert.Equal(charts.Split('|'), mix.Find(filter));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-026")]
+    public void ASongWithoutACreditIsFoundUnderWhoeverIsKnownToHaveMadeIt()
+    {
+        var mix = new AMixToFilter().With("Destr0yer S18", chart => chart.WithArtist("Unknown"))
+            .With("Nobody Knows S18", chart => chart.WithArtist("Unknown"));
+
+        Assert.Equal(["Destr0yer S18"], mix.Find("artist = 'sakuzyo'"));
+        Assert.Equal(["Nobody Knows S18"], mix.Find("artist = none"));
+    }
+
+    [Theory]
+    [Trait("Verifies", "PQL-002")]
+    [Trait("Verifies", "PQL-003")]
+    [InlineData("level = S20 and debutMix <= 'Prime 2'", "Good Night|Pumptris")]
+    [InlineData("debutMix = 'NX2'", "Pumptris")]
+    [InlineData("debutMix = 'NX2 / Next Xenesis'", "Pumptris")]
+    [InlineData("debutMix = Nx2", "Pumptris")]
+    [InlineData("debutMix > 'Phoenix'", "Extravaganza|Odin")]
+    [InlineData("debutMix between 'Prime 2'-'NX'", "Good Night|Pumptris")]
+    [InlineData("debutMix notin ('NX2', 'Rise')", "4NT|Good Night|Odin")]
+    public void AChartIsAskedForTheMixItCameOutOn(string filter, string songs)
+    {
+        AMixToFilter From(AMixToFilter mix, string song, MixEnum debut) =>
+            mix.With($"{song} S20", chart => chart.WithOriginalMix(debut));
+        var mix = From(From(From(From(new AMixToFilter().With("Odin S20"), "Good Night", MixEnum.Prime2), "4NT",
+            MixEnum.Phoenix), "Pumptris", MixEnum.Nx2), "Extravaganza", MixEnum.Rise);
+
+        Assert.Equal(songs.Split('|').Select(song => $"{song} S20"), mix.Find(filter));
+    }
+
     [Fact]
     [Trait("Verifies", "PQL-012")]
     public void AnotherSpellingOfAValueFindsTheSame()
@@ -362,6 +458,7 @@ public sealed class PqlFiltersTests
         Assert.Equal(["Odin HD12"], rise.Find("grade >= 'A+'"));
         Assert.Equal(["Odin HD12"], rise.Find("plate = 'FC'"));
         Assert.Equal(["Odin HD12"], rise.Find("plate = 'UG'"));
+        Assert.Empty(phoenix2.Find("level = Crazy9"));
         Assert.Empty(rise.Find("passDifficulty = 'Hard'"));
         Assert.Equal(FilterMistakeKind.NoSuchValue, phoenix2.Read("version = '2.08.0'").Mistakes[0].Kind);
         Assert.Equal(FilterMistakeKind.NoSuchValue, rise.Read("version = '1.02.0'").Mistakes[0].Kind);
@@ -389,6 +486,16 @@ public sealed class PqlFiltersTests
             .With("Song S21", "Song S22", "Song D20", "Song D21", "Song D28", "Song D29", "Song CoOp2");
 
         Assert.Equal(levels.Split(' ', StringSplitOptions.RemoveEmptyEntries), mix.LevelsNamedBy(filter));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-014")]
+    public void ANameFromBeforeExceedIsOnNoMap()
+    {
+        var prex3 = new AMixToFilter(MixEnum.Prex3).With("Bee S9", chart => chart.WithSlot(LegacySlot.Crazy));
+
+        Assert.Equal(["S9"], prex3.LevelsNamedBy("level = S9"));
+        Assert.Empty(prex3.LevelsNamedBy("level = Crazy9"));
     }
 
     [Fact]

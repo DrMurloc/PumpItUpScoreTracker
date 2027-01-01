@@ -41,6 +41,11 @@ public sealed partial class Artists
             : song.Artist);
     }
 
+    public static IReadOnlyList<Name> WhoStepped(Chart chart)
+    {
+        return chart.StepArtist is { } credit && credit != NoCredit ? OfSteps.Credited(credit) : [];
+    }
+
     public IReadOnlyList<Name> Credited(Name credit)
     {
         return (_aliases.Contains(credit) ? new[] { credit } : Parts(credit))

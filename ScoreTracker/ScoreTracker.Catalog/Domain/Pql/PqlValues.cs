@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
 
@@ -31,6 +32,9 @@ internal sealed partial class PqlValues
         ["UG"] = ["Ultimate Game", "Full Combo", "FC"],
         ["PG"] = ["Perfect Game", "Perfect Games", "PGs"]
     };
+
+    private static readonly IReadOnlyDictionary<string, string[]> LongNamesOfTheMixes = Enum.GetValues<MixEnum>()
+        .ToDictionary(mix => mix.GetShortName(), mix => new[] { mix.GetName(), mix.ToString() });
 
     private readonly Dictionary<string, string> _exact = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _loose = new(StringComparer.Ordinal);
@@ -90,7 +94,7 @@ internal sealed partial class PqlValues
 
     public static IEnumerable<string> SpellingsOf(string value)
     {
-        return OtherSpellings.GetValueOrDefault(value, []);
+        return OtherSpellings.GetValueOrDefault(value) ?? LongNamesOfTheMixes.GetValueOrDefault(value, []);
     }
 
     private IEnumerable<string> Spellings(string value)

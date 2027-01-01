@@ -24,7 +24,7 @@ public enum FilterMistakeKind
     LevelOutOfRange,
     WholeSide,
     TwoSides,
-    EveryChartHasALevel,
+    EveryChartHasOne,
     NoneHasNoOrder,
     NotANumber,
     TooManyDecimals,

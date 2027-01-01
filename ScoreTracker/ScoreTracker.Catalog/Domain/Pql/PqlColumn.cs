@@ -24,6 +24,7 @@ internal sealed class PqlColumn
                     else written[name] = [chart];
             }
 
+            Written = written.Keys;
             Known = PqlChartSet.Of(Size, chart => known[chart]);
             foreach (var same in written.GroupBy(name => PqlText.Same(name.Key), StringComparer.Ordinal))
                 _byName[same.Key] = same.SelectMany(name => name.Value).ToArray();
@@ -39,6 +40,8 @@ internal sealed class PqlColumn
     public int Size { get; }
 
     public PqlChartSet Known { get; }
+
+    public IReadOnlyCollection<string> Written { get; } = [];
 
     public IReadOnlyDictionary<string, int[]> ByName => _byName;
 

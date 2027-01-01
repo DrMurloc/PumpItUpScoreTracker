@@ -12,7 +12,7 @@ namespace ScoreTracker.Tests.DomainTests.Year2026;
 public sealed class RulesOf2026Tests
 {
     private const string FingerprintOfTheRules = "4:3BB2958775DA8A3F";
-    private const string FingerprintOfTheRest = "4:F54412AC89B29E8B";
+    private const string FingerprintOfTheRest = "4:D26DB5254655DDB5";
 
     private const string Recaps = "ScoreTracker/ScoreTracker.Recaps/";
 

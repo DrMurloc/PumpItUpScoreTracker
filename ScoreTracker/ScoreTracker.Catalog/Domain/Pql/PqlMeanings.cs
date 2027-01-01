@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
 
@@ -227,7 +228,8 @@ internal sealed partial class PqlMeanings(PqlContext context)
 
     private IEnumerable<string> LabelsOf(PqlField field)
     {
-        return context.ReadersWords.TryGetValue(field, out var word) ? [field.Label, word.Name] : [field.Label];
+        var label = context.OffersEveryMix ? field.LabelWithEveryMix ?? field.Label : field.Label;
+        return context.ReadersWords.TryGetValue(field, out var word) ? [label, word.Name] : [label];
     }
 
     private void AddTheSlang(string said, bool leavesOut, bool isTyping,
@@ -303,7 +305,8 @@ internal sealed partial class PqlMeanings(PqlContext context)
         List<PqlMeant> all)
     {
         if (Has(PqlFields.Level) && !all.Any(one => one.Condition != null && one.Field == PqlFields.Level))
-            foreach (var (side, name) in Sides)
+            foreach (var (side, name) in Sides.Concat(context.OldNames
+                         .Select(name => (PqlSides.Of(name), name.GetName().ToLowerInvariant()))))
                 if (name.StartsWith(said, StringComparison.Ordinal))
                     add(new PqlCondition(PqlFields.Level, PqlOp.Is, [new PqlValue(PqlAtom.Of(new PqlLevel(side, null)))]),
                         one => one with { Starts = true });
@@ -314,7 +317,7 @@ internal sealed partial class PqlMeanings(PqlContext context)
                      .Take(MostOfOneField))
             add(new PqlCondition(field, PqlOp.Is, [context.ValueOf(field, value)]), null);
 
-        foreach (var (condition, charts) in new[] { PqlFields.Song, PqlFields.Artist }.Where(Has)
+        foreach (var (condition, charts) in new[] { PqlFields.Song, PqlFields.Artist, PqlFields.StepArtist }.Where(Has)
                      .Select(field => new PqlCondition(field, PqlOp.Contains, [new PqlValue(PqlAtom.Of(typed))]))
                      .Select(condition => (condition, context.Find(condition).Count))
                      .OrderByDescending(each => each.Count))
