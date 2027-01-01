@@ -97,6 +97,8 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
 
         await Quick("Not passed").ClickAsync();
         await AddressIsAsync("?Filter=passed = false");
+        await Page.EvaluateAsync("scrollTo(0, 300)");
+        await FramesAsync(2);
         await Which("All Mixes").ClickAsync();
         await AddressIsAsync("?Mixes=All&Filter=passedOn = none");
         await Expect(Quick("Not passed").Locator("input")).ToBeCheckedAsync();
@@ -110,6 +112,7 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         {
             await BackAsync();
             await AddressIsAsync(address);
+            if (address == "?Filter=passed = false") await Page.WaitForFunctionAsync("() => Math.abs(scrollY - 300) < 2");
         }
 
         await Expect(Live.Locator(".piu-mixbar")).ToHaveCountAsync(0);
@@ -186,5 +189,24 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
 
         await hand.UpAsync();
         await Page.WaitForFunctionAsync("() => !document.documentElement.classList.contains('nav-away')");
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-014")]
+    [InlineData(390)]
+    [InlineData(580)]
+    [InlineData(750)]
+    public async Task InTheTableOfAPhoneALineNeverStandsOnAChartsName(int width)
+    {
+        await OpenAsync("ChartList?visitor&Mixes=All", Engine.Chrome, phone: true, before: page => page.Context.AddCookiesAsync([new Cookie { Name = "Density__Charts", Value = "Table", Url = Line.Address.ToString() }]));
+        await Page.SetViewportSizeAsync(width, 844);
+        await UntilItIsLiveAsync();
+
+        await Expect(Live.Locator(".piu-chartrow > .piu-trail:visible")).ToHaveCountAsync(24);
+        Assert.Empty(await Live.EvaluateAsync<string[]>("""
+            live => { const box = el => el.getBoundingClientRect(), parts = [':scope > .who', ':scope > .piu-trail', ':scope > .of'];
+              return [...live.querySelectorAll('.piu-chartrow')].filter(row => { const boxes = parts.map(part => row.querySelector(part)).filter(Boolean).map(box);
+                return boxes.some((a, at) => boxes.slice(at + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); }).map(row => row.textContent); }
+            """));
     }
 }
