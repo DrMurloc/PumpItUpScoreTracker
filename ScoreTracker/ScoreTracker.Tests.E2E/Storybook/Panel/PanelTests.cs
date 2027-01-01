@@ -300,12 +300,12 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         Assert.Equal(["S20", "S21", "D22"], await BallsAsync(Marked));
         Assert.Equal(["", "rare", "held"], await Marked.Locator(".sh-ball img").EvaluateAllAsync<string[]>("balls => balls.map(ball => ball.dataset.glow ?? '')"));
 
-        await Page.GotoAsync("/Titles?mix=infinity");
         await Page.RouteAsync("**/Search/Songs/**", route => route.FulfillAsync(new RouteFulfillOptions
         {
             ContentType = "application/json",
             Body = """[{"name":"Old Example","korean":null,"artist":"Nobody","picture":"https://piu.test/old.png","to":"/Charts/infinity/old-example","charts":"s6:crazy-6 hd10 sp4 coop20"}]"""
         }));
+        await Page.GotoAsync("/Titles?mix=infinity");
         await TypeAsync("old example");
 
         Assert.Equal(["SP4"], await BallsAsync(Marked));
