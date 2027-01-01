@@ -52,6 +52,8 @@ public sealed class LabPage : ComponentBase
             "LiveLines" => Draw.Live<Lines>(),
             "LiveMarks" => Draw.Live<Marks>(),
             "LiveMixBar" => Draw.Live<MixBars>(),
+            "LiveAsking" => Draw.Live<Asking>(),
+            "QuickInNineLanguages" => Draw.Part<QuickInNineLanguages>(),
             "LiveCharts" => Draw.Live<Charts>(),
             "Charts" => Draw.Part<Charts>(),
             "LiveGraphs" => Draw.Live<Graphs>(),

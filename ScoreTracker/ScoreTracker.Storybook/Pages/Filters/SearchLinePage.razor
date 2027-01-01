@@ -1,0 +1,40 @@
+<style>
+.pg-find{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%}
+.pg-find>p{margin:0;color:var(--mix-ink-muted)}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.SearchLine.FindASong)" Title="Type a name. The number says how many are left, and the cross or Escape empties the field." Live="true" />
+
+<Section Title="On another mix">
+    <p>On a phone a name of more than eight letters is left out, so that there’s room to type.</p>
+    <Example Of="typeof(Examples.SearchLine.AStretch)" />
+</Section>
+
+<Section Title="The nearest name">
+    <Example Of="typeof(Examples.SearchLine.TheNearestName)" Title="Nothing has the words, so the page took the nearest name. A press puts it in the field." Live="true" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="380">
+            <State Label="Empty"><SearchLine Count="4940" /></State>
+            <State Label="Typed"><SearchLine Count="753" Value="banya" /></State>
+            <State Label="One left"><SearchLine Count="1" Value="slam s18" /></State>
+            <State Label="Songs"><SearchLine Of="ListOf.Songs" Count="1149" /></State>
+            <State Label="Only names are searched"><SearchLine Of="ListOf.StepArtists" Count="147" /></State>
+            <State Label="Being typed in"><SearchLine Count="753" Value="banya" data-held="focus" data-held-part=".piu-box" /></State>
+        </States>
+    </EachMix>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(SearchLine), new("Of", "charts", "songs", "song-artists", "step-artists"), new Knob("Count") { Start = "4940" }, new Knob("Value"), new Knob("Where"), new Knob("Meant"), new("Width") { From = 300, To = 760, Start = "420" })
+    {
+        Wide = true,
+        Around = (line, turned) => @<div style="@($"width:{turned["Width"]}px;max-width:100%;margin-inline:auto")">@line</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<SearchLine Count="4940" />;
+}

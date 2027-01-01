@@ -1,0 +1,40 @@
+<style>
+.pg-one{width:min(100%,12.5rem)}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.QuickFilter.Five)" Title="A press turns one on or off. Which go together is the page’s business: here one takes the place of another." Live="true" />
+
+<Section Title="On a phone">
+    <p>Five share one row in every language. Each is as wide as its longer line asks for, and the words take two lines.</p>
+    <Example Of="typeof(Examples.QuickFilter.OnAPhone)" Phone="true" />
+</Section>
+
+<Section Title="Nothing to find">
+    <Example Of="typeof(Examples.QuickFilter.SignedOut)" Title="One that would leave nothing keeps its place and takes no press." />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="220">
+            <State Label="Off"><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="302" Songs="SampleQuick.Five[1].Songs" /></div></State>
+            <State Label="On"><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="302" Songs="SampleQuick.Five[1].Songs" On="true" /></div></State>
+            <State Label="Nothing to find"><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="0" /></div></State>
+            <State Label="On, and nothing left" Note="It can still be turned off."><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="0" On="true" /></div></State>
+            <State Label="Under a mouse"><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="302" Songs="SampleQuick.Five[1].Songs" data-force="hover" /></div></State>
+            <State Label="Reached by keyboard"><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="302" Songs="SampleQuick.Five[1].Songs" data-force="focus" /></div></State>
+            <State Label="Without its picture"><div class="pg-one"><QuickFilter Label="Uprated from Phoenix" Charts="302" Songs="SampleQuick.Five[1].Songs" data-force="lost" /></div></State>
+        </States>
+    </EachMix>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(QuickFilter), new Knob("Label") { Start = "Uprated from Phoenix" }, new Knob("Charts") { Start = "302" }, new("On"))
+    {
+        Sets = _ => [("Songs", new Named("SampleQuick.Five[1].Songs", SampleQuick.Five[1].Songs))],
+        Around = (filter, _) => @<QuickFilters>@filter</QuickFilters>
+    };
+
+    internal static readonly RenderFragment Picture = @<QuickFilters><QuickFilter Label="New in v1.03.0" Charts="93" Songs="SampleQuick.Five[0].Songs" /><QuickFilter Label="Passed" Charts="1660" Songs="SampleQuick.Five[4].Songs" On="true" /></QuickFilters>;
+}

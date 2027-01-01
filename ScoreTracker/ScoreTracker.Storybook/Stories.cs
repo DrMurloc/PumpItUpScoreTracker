@@ -985,6 +985,26 @@ public static class Stories
             Picture = MixBarPage.Picture,
             PictureWidth = 390
         },
+        new("QuickFilter", "Quick filter", typeof(QuickFilterPage), GameComponents, "Filters")
+        {
+            Lede = "A ready question with its answer on it: a number, a few words and the songs behind them.",
+            OtherWords = "preset shortcut saved filter toggle tile jackets count new uprated downrated passed",
+            Components = [typeof(QuickFilter), typeof(QuickFilters)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = QuickFilterPage.Playground,
+            Picture = QuickFilterPage.Picture,
+            PictureWidth = 330
+        },
+        new("SearchLine", "Search line", typeof(SearchLinePage), GameComponents, "Filters")
+        {
+            Lede = "One sentence with a field in it: how many there are, and with what.",
+            OtherWords = "search find text narrow list count sentence input name artist",
+            Components = [typeof(SearchLine)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = SearchLinePage.Playground,
+            Picture = SearchLinePage.Picture,
+            PictureWidth = 420
+        },
         new("FilterField", "Filter field", typeof(FilterFieldPage), GameComponents, "Filters")
         {
             Lede = "A filter as text in colors, and a list that always says what fits next.",

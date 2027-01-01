@@ -1,0 +1,68 @@
+@namespace ScoreTracker.Components
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
+@using ScoreTracker.Components.Theming
+@using ScoreTracker.SharedKernel.Models
+@attribute [Says("One ready question about the charts of a page. Several stand in `QuickFilters`.")]
+@attribute [AnswersKey("Space", "Turns it on or off.")]
+
+<label @attributes="More" class="piu-quick" style="--longest:@Longest" data-picks="@(RendererInfo.IsInteractive ? _heard : null)" data-drawings="@(RendererInfo.IsInteractive ? _drawings : null)" @onpicked="pick => _heard = pick.Number">
+    <InputCheckbox Value="IsOn" ValueChanged="on => _pick.TellAsync(on, OnChanged)" ValueExpression="() => On" name="@(null)" disabled="@(Charts == 0 && !IsOn)" data-on="@IsOn.When()" />
+    <span class="pics" aria-hidden="true">@foreach (var song in Songs.Take(MostPictures)) {<span @key="song.Name" class="pic">@GameMarks.Jacket(song, shape: "cover")</span>}</span>
+    <b>@Charts.ToString("N0")</b>@(" ")<span class="says">@Label</span>
+</label>
+
+@code {
+    private const int MostPictures = 3;
+    private const int Latin = 0x250;
+    private const int MostInOneLine = 10;
+
+    private readonly Pick<bool> _pick = new();
+
+    private int _heard;
+    private int _drawings;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it asks, in a few words: “Not passed”. They take two lines before they take more room.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    [Says("How many charts a press leaves, with everything else that’s asked. At 0 it takes no press, unless it’s on.")]
+    public int Charts { get; set; }
+
+    [Parameter]
+    [Says("The songs of up to three such charts, for the pictures behind the words. On a phone it’s the first alone.")]
+    public IReadOnlyList<Song> Songs { get; set; } = [];
+
+    [Parameter]
+    [Says("It’s on.")]
+    public bool On { get; set; }
+
+    [Parameter]
+    [Says("At each press. It has already changed.")]
+    public EventCallback<bool> OnChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool IsOn => _pick.Or(On);
+
+    private int Longest
+    {
+        get
+        {
+            var words = Label.Split(' ');
+            return LengthOf(words) <= MostInOneLine ? LengthOf(words) : Enumerable.Range(0, words.Length).Min(first => Math.Max(LengthOf(words[..first]), LengthOf(words[first..])));
+        }
+    }
+
+    protected override bool ShouldRender()
+    {
+        _drawings++;
+        return true;
+    }
+
+    private static int LengthOf(string[] line) => string.Join(' ', line).Where(letter => char.GetUnicodeCategory(letter) != UnicodeCategory.Format).Sum(letter => letter < Latin ? 1 : 2);
+}
