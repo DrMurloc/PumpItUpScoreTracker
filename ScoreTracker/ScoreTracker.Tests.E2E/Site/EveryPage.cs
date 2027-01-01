@@ -206,7 +206,10 @@ public sealed class EveryPage(E2EAppFixture fixture) : IAsyncLifetime
 
     private static bool IsAt(string at, string expected) => Regex.IsMatch(at, $"^{Regex.Escape(expected).Replace("\\*", ".+")}$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
-    private Task ArriveAsync(IPage page, string at, int patience) => UnlessItTakesTooLongAsync(page.WaitForURLAsync(url => IsAt(PathOf(url), at), new PageWaitForURLOptions { Timeout = patience }));
+    private async Task ArriveAsync(IPage page, string at, int patience)
+    {
+        for (var began = Stopwatch.StartNew(); !IsAt(PathOf(page.Url), at) && began.ElapsedMilliseconds < patience;) await Task.Delay(ALittle);
+    }
 
     private static Task RestAsync(IPage page, int patience) => UnlessItTakesTooLongAsync(page.WaitForFunctionAsync("() => look.rests()", null, new PageWaitForFunctionOptions { Timeout = patience }));
 
