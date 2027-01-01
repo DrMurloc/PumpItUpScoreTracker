@@ -39,6 +39,10 @@
                     {
                         <ToolsTable Tools="_known.Tools" Health="Health" />
                     }
+                    @if (_part.NewPatch is { } newPatch)
+                    {
+                        <NewPatch Button="newPatch" Runs="runs" Now="Now" Reasons="_reasons" OnPress="press => PressAsync(press.Run, press.Message)" />
+                    }
                     @if (_lastPresses.Count > 0)
                     {
                         <Panel Title="One last press, then it’s gone" Note="New scores do this by themselves" Flush="true">
@@ -189,7 +193,7 @@
 
     protected override void OnInitialized() => _part = AdminParts.Of(Part)!;
 
-    protected override bool Shows(RunRecord run) => IsTheSite || _part.RunNames.Contains(run.Name);
+    protected override bool Shows(RunRecord run) => IsTheSite || _part.RunNames.Contains(run.Name) || _part.NewPatch != null && run.Name == AdminParts.ReadsTheBoards;
 
     protected override async Task ReadMoreAsync()
     {

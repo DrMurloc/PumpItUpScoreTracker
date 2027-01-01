@@ -12,13 +12,17 @@ public sealed record AdminPart(string Id, string Name, IconName Icon, string Hol
 
     public IReadOnlyList<AdminButton> Buttons { get; init; } = [];
 
+    public AdminButton? NewPatch { get; init; }
+
     public IReadOnlyList<PageBehind> Pages { get; init; } = [];
 
     public string Href => $"/Admin/{Id}";
 
     public string HrefOf(AdminButton button, MixEnum? mix = null) => $"{Href}?do={button.Id}{(mix == null ? "" : $"&mix={mix}")}";
 
-    public IEnumerable<string> RunNames => Jobs.Select(job => job.Id).Concat(OneLastPress.Concat(Buttons).SelectMany(button => button.RunNames));
+    public IEnumerable<AdminButton> Presses => OneLastPress.Concat(Buttons).Concat(NewPatch == null ? [] : [NewPatch]);
+
+    public IEnumerable<string> RunNames => Jobs.Select(job => job.Id).Concat(Presses.SelectMany(button => button.RunNames));
 }
 
 public sealed record PageBehind(string Name, string Href, string What);
