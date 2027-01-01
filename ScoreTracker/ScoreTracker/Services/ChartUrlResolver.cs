@@ -1,7 +1,5 @@
 using MediatR;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Contracts.Queries;
-using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -19,13 +17,11 @@ public sealed class ChartUrlResolver
     private static readonly MixEnum[] NewestFirst =
         Enum.GetValues<MixEnum>().OrderByDescending(m => m.DisplayOrder()).ToArray();
 
-    private readonly IMemoryCache _cache;
     private readonly IMediator _mediator;
 
-    public ChartUrlResolver(IMediator mediator, IMemoryCache cache)
+    public ChartUrlResolver(IMediator mediator)
     {
         _mediator = mediator;
-        _cache = cache;
     }
 
     public async Task<Chart?> FindChart(Guid chartId, MixEnum preferredMix,
@@ -43,26 +39,13 @@ public sealed class ChartUrlResolver
         return chart;
     }
 
-    public async Task<string?> CanonicalPathFor(Guid chartId, MixEnum defaultMix,
-        CancellationToken cancellationToken)
+    public async Task<string?> CanonicalPathFor(Guid chartId, CancellationToken cancellationToken)
     {
-        var chart = await CanonicalChart(chartId, defaultMix, cancellationToken);
-        return chart == null ? null : ChartSlugs.CanonicalPath(chart);
-    }
-
-    public async Task<Chart?> CanonicalChart(Guid chartId, MixEnum defaultMix,
-        CancellationToken cancellationToken)
-    {
-        var current = await FindInMix(defaultMix, chartId, cancellationToken);
-        if (current != null) return current;
-
-        var any = await FindChart(chartId, defaultMix, cancellationToken);
-        if (any == null) return null;
-        return await FindInMix(any.OriginalMix, chartId, cancellationToken) ?? any;
+        return (await FindChart(chartId, DefaultMix, cancellationToken))?.CanonicalPath();
     }
 
     public async Task<ChartUrlResolution?> ResolveHistorical(string mixSlug, string songSlug,
-        string difficultySlug, MixEnum defaultMix, CancellationToken cancellationToken)
+        string difficultySlug, CancellationToken cancellationToken)
     {
         if (!MixesBySlug.TryGetValue(mixSlug.ToLowerInvariant(), out var mix)) return null;
         var song = songSlug.ToLowerInvariant();
@@ -71,10 +54,7 @@ public sealed class ChartUrlResolver
                 .Where(c => ChartSlugs.DifficultySlug(c) == difficulty &&
                             ChartSlugs.SlugifySong(c.Song.Name) == song))
             .FirstOrDefault();
-        if (match == null) return null;
-
-        var canonical = await CanonicalPathFor(match.Id, defaultMix, cancellationToken);
-        return canonical == null ? null : new ChartUrlResolution(match.Id, canonical, mix);
+        return match == null ? null : new ChartUrlResolution(match.Id, match.CanonicalPath(), mix);
     }
 
     public async Task<Chart?> FindInMixOrUrlMix(Guid chartId, MixEnum viewerMix, MixEnum urlMix,
@@ -95,14 +75,8 @@ public sealed class ChartUrlResolver
         return (await Charts(mix, cancellationToken)).FirstOrDefault(c => c.Id == chartId);
     }
 
-    private async Task<IReadOnlyList<Chart>> Charts(MixEnum mix, CancellationToken cancellationToken)
+    private Task<IEnumerable<Chart>> Charts(MixEnum mix, CancellationToken cancellationToken)
     {
-        return (await _cache.GetOrCreateAsync(CacheKeys.Mix(nameof(ChartUrlResolver), mix), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
-            return (IReadOnlyList<Chart>)(await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true),
-                    cancellationToken))
-                .ToArray();
-        }))!;
+        return _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true), cancellationToken);
     }
 }

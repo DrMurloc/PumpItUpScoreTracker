@@ -40,7 +40,7 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFChartRepository Charts() => new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
+    private EFChartRepository Charts() => CatalogOn.Charts(_fixture.DbContextFactory);
 
     private EFStoredScoreReader Reader() => new(_fixture.DbContextFactory, Charts());
 

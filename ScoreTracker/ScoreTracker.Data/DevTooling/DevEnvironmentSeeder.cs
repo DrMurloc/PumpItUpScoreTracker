@@ -10,23 +10,26 @@ namespace ScoreTracker.Data.DevTooling;
 public sealed class DevEnvironmentSeeder : IDevEnvironmentSeeder
 {
     private readonly IMemoryCache _cache;
+    private readonly IChartRepository _charts;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
     private readonly IOptions<ProdSyncConfiguration> _options;
 
     public DevEnvironmentSeeder(IDbContextFactory<ChartAttemptDbContext> factory,
-        IOptions<ProdSyncConfiguration> options, IMemoryCache cache)
+        IOptions<ProdSyncConfiguration> options, IMemoryCache cache, IChartRepository charts)
     {
         _factory = factory;
         _options = options;
         _cache = cache;
+        _charts = charts;
     }
 
-    public Task PopulateFromApi(string apiToken, Guid localUserId, Action<string> reportProgress,
+    public async Task PopulateFromApi(string apiToken, Guid localUserId, Action<string> reportProgress,
         CancellationToken cancellationToken = default)
     {
         var reader = new DevApiReader(new DevCatalogWriter(_factory),
             _options.Value.BaseUrl, _cache);
-        return reader.Populate(apiToken, localUserId, reportProgress, cancellationToken);
+        await reader.Populate(apiToken, localUserId, reportProgress, cancellationToken);
+        _charts.ClearCache();
     }
 }
 

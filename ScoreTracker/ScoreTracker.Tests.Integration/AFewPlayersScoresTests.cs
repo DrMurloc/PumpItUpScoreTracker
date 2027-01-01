@@ -52,7 +52,7 @@ public sealed class AFewPlayersScoresTests : IAsyncLifetime
     }
 
     private EFStoredScoreReader Reader(ReadWatch? watch = null) => new(watch?.On(_fixture) ?? _fixture.DbContextFactory,
-        new EFChartRepository(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory));
+        CatalogOn.Charts(_fixture.DbContextFactory));
 
     private static async Task<T[]> All<T>(IAsyncEnumerable<T> rows)
     {

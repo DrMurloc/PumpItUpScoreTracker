@@ -1,23 +1,20 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Domain;
-using ScoreTracker.Catalog.Domain.Pql;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
-using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
 internal sealed class EFSongMixRepository : ISongMixRepository
 {
-    private readonly IMemoryCache _cache;
+    private readonly ChartCatalogKeeper _catalog;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
-    public EFSongMixRepository(IMemoryCache cache, IDbContextFactory<ChartAttemptDbContext> factory)
+    public EFSongMixRepository(IDbContextFactory<ChartAttemptDbContext> factory, ChartCatalogKeeper catalog)
     {
-        _cache = cache;
         _factory = factory;
+        _catalog = catalog;
     }
 
     public async Task SetChannel(MixEnum mix, Guid songId, Channel channel,
@@ -35,7 +32,6 @@ internal sealed class EFSongMixRepository : ISongMixRepository
 
         row.Channel = channel.ToString();
         await database.SaveChangesAsync(cancellationToken);
-        _cache.Remove(EFChartRepository.ChartCacheKey(mixId, SeasonId.AllTime));
-        _cache.Remove(PqlMix.CacheKey(mix));
+        _catalog.Forget();
     }
 }

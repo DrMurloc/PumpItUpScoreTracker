@@ -36,9 +36,9 @@ internal sealed class GetMixVersionsHandler : IRequestHandler<GetMixVersionsQuer
 
         return versions
             .OrderBy(v => v.SortOrder)
-            .Select(v => new MixVersionRecord(v.Mix, v.Name, v.ReleaseDate, v.SortOrder,
-                added.TryGetValue(v.Name, out var n) ? n : 0,
-                debuted.TryGetValue(v.Name, out var d) ? d : 0))
+            .Select(v => new MixVersionRecord(v.Mix, v.Version, v.ReleaseDate, v.SortOrder,
+                added.TryGetValue(v.Version, out var n) ? n : 0,
+                debuted.TryGetValue(v.Version, out var d) ? d : 0))
             .ToArray();
     }
 }

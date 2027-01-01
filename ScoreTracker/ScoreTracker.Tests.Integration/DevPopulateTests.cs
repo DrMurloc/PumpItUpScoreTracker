@@ -11,6 +11,7 @@ using ScoreTracker.Data.DevTooling;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.Integration.Fixtures;
+using ScoreTracker.Tests.Integration.TestData;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -60,9 +61,11 @@ public sealed class DevPopulateTests : IDisposable
         var localUser = Guid.NewGuid();
         var progress = new List<string>();
         using var cache = new MemoryCache(new MemoryCacheOptions());
+        var charts = CatalogOn.Charts(database);
+        Assert.Empty((await charts.GetCatalog()).Charts);
 
         var seeder = new DevEnvironmentSeeder(database,
-            Options.Create(new ProdSyncConfiguration { BaseUrl = _site.Url + "/" }), cache);
+            Options.Create(new ProdSyncConfiguration { BaseUrl = _site.Url + "/" }), cache, charts);
         await seeder.PopulateFromApi(Token, localUser, progress.Add);
 
         Assert.Equal("Done.", progress[^1]);
@@ -80,6 +83,7 @@ public sealed class DevPopulateTests : IDisposable
         Assert.Equal(1, await Count(database, "SELECT COUNT(*) FROM scores.TierListEntry WHERE TierListName='Scores'"));
         Assert.Equal(2, await Count(database, $"SELECT COUNT(*) FROM scores.PhoenixRecord WHERE UserId='{localUser}'"));
         Assert.Equal(migratedMixes, await MixRows(database));
+        Assert.Equal(3, (await charts.GetCatalog()).Charts.Count);
     }
 
     private void ServeTheSite(IReadOnlyList<MixRecord> mixes)
