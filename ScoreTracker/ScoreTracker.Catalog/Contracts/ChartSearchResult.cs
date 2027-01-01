@@ -74,6 +74,8 @@ public sealed record ChartSearchResult(
 {
     public IReadOnlyList<ChartOnAMix> Life { get; init; } = [];
 
+    public int LevelChanges { get; init; }
+
     public ChartOnAMix? Elsewhere =>
         My != null ? null : Life.Where(on => on.My != null && on.Mix != Chart.Mix).MaxBy(on => on.Mix.DisplayOrder());
 }

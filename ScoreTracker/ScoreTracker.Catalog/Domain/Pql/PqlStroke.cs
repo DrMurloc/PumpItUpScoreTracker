@@ -3,7 +3,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain.Pql;
 
-internal sealed class PqlStroke(PqlContext context)
+internal sealed class PqlStroke(PqlContext context, bool namesOnlyWhatIsLit = false)
 {
     private readonly PqlEngine _nobody = new(context.Mixes, PqlPlayer.Nobody);
 
@@ -50,7 +50,7 @@ internal sealed class PqlStroke(PqlContext context)
         {
             var others = sides.Except(full).Where(side => On(side).Count > 0).ToArray();
             if (full.Length == 1) return Level(PqlOp.Is, Whole(full[0]));
-            if (others.Length == 1) return Level(PqlOp.IsNot, Whole(others[0]));
+            if (others.Length == 1 && !namesOnlyWhatIsLit) return Level(PqlOp.IsNot, Whole(others[0]));
         }
 
         var apart = sides.SelectMany(side => RunsOn(side, folders, full.Contains(side))).ToArray();
@@ -60,7 +60,7 @@ internal sealed class PqlStroke(PqlContext context)
                 ..pairs, ..RunsOn(ChartTypeCategory.CoOp, folders, full.Contains(ChartTypeCategory.CoOp))
             ]));
         var left = all.Except(folders).ToHashSet();
-        if (left.Count < folders.Count && WithoutThese(left) is { } without) ways.Add(without);
+        if (!namesOnlyWhatIsLit && left.Count < folders.Count && WithoutThese(left) is { } without) ways.Add(without);
         return ways.MinBy(way => way.Length)!;
     }
 

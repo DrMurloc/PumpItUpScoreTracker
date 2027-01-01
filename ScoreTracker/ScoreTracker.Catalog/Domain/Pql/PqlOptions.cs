@@ -38,7 +38,7 @@ internal sealed class PqlOptions
             : filter;
         _parts = PqlTree.BetweenTheOuterAnds(context.Read(_text).Tree);
         _named = new Lazy<IReadOnlyList<FilterLevel>>(() =>
-            PqlLevels.NamedBy(_parts.Except(OldLevels().Own).ToArray(), context.Mixes));
+            PqlLevels.NamedBy(_parts.Except(OldLevels().Own).Select(PqlEverLevel.AsNow).ToArray(), context.Mixes));
     }
 
     private PqlMixes Mixes => _context.Mixes;
@@ -47,13 +47,14 @@ internal sealed class PqlOptions
     {
         var filter = question switch
         {
-            { Levels: { } levels } => new PqlStroke(context).With(question.Filter, levels),
+            { Levels: { } levels } => PqlEverLevel.Stroke(context, question.Filter, levels),
+            { Press.Kind: FilterKind.EverLevel } => PqlEverLevel.Turn(context, question.Filter),
             { Press: { } press } => new PqlOptions(context, question.Filter, question).Press(press),
             _ => question.Filter
         };
         var (options, isWhole) = (new PqlOptions(context, filter, question with { Press = null }), context.Read(filter).IsFine);
         return new FilterAsOptions(filter, isWhole || options._parts.Count > 0 ? options.AllBut([]).Count : 0, options.Folders,
-            options.Choices(question.Open), options.Conditions(context.All)) { IsWhole = isWhole };
+            [..options.Choices(question.Open), ..isWhole ? options.EverLevel() : []], options.Conditions(context.All)) { IsWhole = isWhole };
     }
 
     public IReadOnlyList<FilterFolder> Folders
@@ -74,6 +75,17 @@ internal sealed class PqlOptions
             .Select(InTheirOrder).ToArray();
     }
 
+    private IEnumerable<FilterChoices> EverLevel()
+    {
+        var isOn = _parts.Any(PqlEverLevel.Is);
+        if (_parts.FirstOrDefault(part => isOn ? PqlEverLevel.Is(part) : PqlEverLevel.IsNow(part)) is not { } part) yield break;
+        var turned = PqlEverLevel.Turn(_context, _text);
+        var brings = new PqlOptions(_context, turned).AllBut([]).Count - AllBut([]).Count;
+        if (isOn || brings > 0)
+            yield return new FilterChoices(FilterPart.Level, FilterKind.EverLevel,
+                [new FilterChoice(turned, PqlInWords.Of(part), isOn, Math.Abs(brings))]);
+    }
+
     public IReadOnlyList<PqlHelpCondition> Conditions(PqlChartSet among, Func<PqlNode, bool>? isAQuickFilter = null)
     {
         var finished = _context.WhatCounts(_context.Read(_text).Tree);
@@ -86,7 +98,7 @@ internal sealed class PqlOptions
 
     private FilterPart? SaidIn(PqlNode part)
     {
-        if (IsAboutLevels(part) && _named.Value.Count > 0) return FilterPart.Level;
+        if (PqlEverLevel.Is(part) || (IsAboutLevels(part) && _named.Value.Count > 0)) return FilterPart.Level;
         return PqlTree.Bare(part) is PqlCondition condition
             ? Offered().Where(choices => choices.SayItAll && choices.Own.Any(own => PqlTree.Bare(own) == condition))
                 .Select(choices => (FilterPart?)choices.Part).FirstOrDefault()
@@ -310,7 +322,7 @@ internal sealed class PqlOptions
 
     private bool IsAboutLevels(PqlNode part)
     {
-        return PqlLevels.IsAboutLevels(part, Mixes, _nobody);
+        return PqlLevels.IsAboutLevels(PqlEverLevel.AsNow(part), Mixes, _nobody);
     }
 
     private PqlChartSet AllBut(IReadOnlyCollection<PqlNode> own)

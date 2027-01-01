@@ -87,7 +87,8 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
                 results[chart] = ChartResults.Of(chart.Chart, steps(chart.Chart.Id), community, bests.Of(chart.Chart),
                     counts.GetValueOrDefault(chart.Chart.Id)) with
                 {
-                    Life = areOfSeveral && !isAFile ? chart.Life.Select(bests.OnAMix).ToArray() : []
+                    Life = areOfSeveral && !isAFile ? chart.Life.Select(bests.OnAMix).ToArray() : [],
+                    LevelChanges = chart.LevelChanges ?? 0
                 };
         }
 
