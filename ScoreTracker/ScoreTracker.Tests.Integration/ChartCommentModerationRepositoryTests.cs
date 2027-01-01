@@ -136,6 +136,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
             CommentReportReason.SpamOrAdvertising, null, Now));
 
         var rows = await Reports.GetOpenForSite();
+        Assert.Equal(rows.Count, await Reports.CountOpenForSite());
 
         Assert.Equal(2, rows.Count);
         Assert.Contains(rows, r => r.CommentId == publicComment);

@@ -209,4 +209,22 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         foreach (var outcome in Enum.GetValues<ImportOutcome>()) data.Add(outcome);
         return data;
     }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-023")]
+    public async Task EachDaysEndsAreCountedByHowTheyEndedAndAnOpenOneIsNot()
+    {
+        var repo = Repo();
+        var midnight = new DateTimeOffset(2026, 8, 10, 0, 0, 0, TimeSpan.Zero);
+        foreach (var (finished, how) in new[]
+                 {
+                     (midnight.AddSeconds(-1), ImportOutcome.Completed), (midnight, ImportOutcome.Completed), (midnight.AddHours(23), ImportOutcome.Completed),
+                     (midnight.AddHours(5), ImportOutcome.CredentialRejected), (midnight.AddDays(-2), ImportOutcome.Completed)
+                 }) await repo.Close(await OpenRun(Guid.NewGuid(), finished.AddMinutes(-2)), finished, how, 1);
+        await OpenRun(Guid.NewGuid(), Now);
+
+        var today = new DateOnly(2026, 8, 10);
+        Assert.Equal([(today.AddDays(-1), ImportOutcome.Completed, 1), (today, ImportOutcome.Completed, 2), (today, ImportOutcome.CredentialRejected, 1)],
+            (await repo.CountByDay(today.AddDays(-1))).OrderBy(each => each.Day).ThenBy(each => each.Outcome));
+    }
 }

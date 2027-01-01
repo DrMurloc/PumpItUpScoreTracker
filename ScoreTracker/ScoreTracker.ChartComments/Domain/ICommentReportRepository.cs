@@ -17,6 +17,8 @@ internal interface ICommentReportRepository
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ReportQueueRow>> GetOpenForSite(CancellationToken cancellationToken = default);
+
+    Task<int> CountOpenForSite(CancellationToken cancellationToken = default);
 }
 
 internal sealed record ReportQueueRow(

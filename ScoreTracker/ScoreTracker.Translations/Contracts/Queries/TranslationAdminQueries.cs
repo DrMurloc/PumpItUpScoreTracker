@@ -6,4 +6,7 @@ namespace ScoreTracker.Translations.Contracts.Queries;
 public sealed record GetTranslationPipelineStatusQuery : IQuery<TranslationPipelineStatusRecord>;
 
 [ExcludeFromCodeCoverage]
+public sealed record GetTranslationSummaryQuery : IQuery<TranslationSummaryRecord>;
+
+[ExcludeFromCodeCoverage]
 public sealed record GetRetranslationCostEstimateQuery : IQuery<RetranslationEstimateRecord>;

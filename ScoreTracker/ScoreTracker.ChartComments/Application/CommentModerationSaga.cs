@@ -19,6 +19,7 @@ internal sealed class CommentModerationSaga :
     IRequestHandler<LiftCommentRestrictionCommand>,
     IRequestHandler<GetOpenCommentReportsQuery, IReadOnlyList<ReportedCommentRecord>>,
     IRequestHandler<GetSiteReportedCommentsQuery, IReadOnlyList<SiteReportedCommentRecord>>,
+    IRequestHandler<GetSiteReportedCommentCountQuery, int>,
     IRequestHandler<GetCommunityCommentRestrictionsQuery, IReadOnlyList<CommentRestrictionRecord>>
 {
     private readonly IMemoryCache _cache;
@@ -156,9 +157,7 @@ internal sealed class CommentModerationSaga :
     public async Task<IReadOnlyList<SiteReportedCommentRecord>> Handle(GetSiteReportedCommentsQuery request,
         CancellationToken cancellationToken)
     {
-        RequireSignedIn();
-        if (!_currentUser.User.IsAdmin)
-            throw new CommentNotAllowedException("That queue is not yours to read.");
+        RequireMaintainer();
 
         var rows = await _reports.GetOpenForSite(cancellationToken);
         var trust = new LinkTrust(await ToolHostAllowlist.Get(_cache, _mediator, cancellationToken));
@@ -211,6 +210,19 @@ internal sealed class CommentModerationSaga :
                 users.TryGetValue(mute.RestrictedByUserId, out var moderator) ? moderator : (Name?)null,
                 mute.Reason, mute.CreatedAt))
             .ToArray();
+    }
+
+    public Task<int> Handle(GetSiteReportedCommentCountQuery request, CancellationToken cancellationToken)
+    {
+        RequireMaintainer();
+        return _reports.CountOpenForSite(cancellationToken);
+    }
+
+    private void RequireMaintainer()
+    {
+        RequireSignedIn();
+        if (!_currentUser.User.IsAdmin)
+            throw new CommentNotAllowedException("That queue is not yours to read.");
     }
 
     private Guid RequireSignedIn()

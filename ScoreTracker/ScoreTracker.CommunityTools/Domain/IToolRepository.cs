@@ -10,6 +10,10 @@ internal interface IToolRepository
 
     Task<IReadOnlyList<Tool>> GetAllTools(CancellationToken cancellationToken = default);
 
+    Task<int> CountByVisibility(ToolVisibility visibility, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ToolInBriefRecord>> GetAllInBrief(CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Tool>> GetToolsByVisibility(ToolVisibility visibility,
         CancellationToken cancellationToken = default);
 

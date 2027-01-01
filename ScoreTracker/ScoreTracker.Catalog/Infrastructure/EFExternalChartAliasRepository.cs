@@ -68,6 +68,12 @@ internal sealed class EFExternalChartAliasRepository : IExternalChartAliasReposi
             .ToArray();
     }
 
+    public async Task<int> CountUnresolved(string source, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ExternalChartAliasEntity>().CountAsync(e => e.Source == source && e.ChartId == null, cancellationToken);
+    }
+
     public async Task<ExternalChartAlias?> GetAliasForChart(string source, Guid chartId,
         CancellationToken cancellationToken = default)
     {

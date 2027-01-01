@@ -48,7 +48,6 @@ internal interface IOfficialSnapshotRepository
 
     Task<(int Players, int Rows)> CountSupplemented(int snapshotId, CancellationToken ct);
     Task WritePopularity(int snapshotId, IReadOnlyCollection<(Guid ChartId, int Place)> rows, CancellationToken ct);
-    Task DeletePopularity(int snapshotId, CancellationToken ct);
 
     Task<IReadOnlyList<(Guid ChartId, int Place)>> GetPopularity(int snapshotId, CancellationToken ct);
 
@@ -121,4 +120,9 @@ internal interface IOfficialSnapshotRepository
 
     Task<IReadOnlyList<MissingChartRow>> GetMissingCharts(MixEnum mix, CancellationToken ct);
     Task DeleteMissingChart(int id, CancellationToken ct);
+    Task DeletePopularity(int snapshotId, CancellationToken ct);
+
+    Task<IReadOnlyList<(MixEnum Mix, SnapshotRun Run)>> GetUnfinishedAndLatestRuns(CancellationToken ct);
+
+    Task<WaitingOnTheBoards> CountWhatWaits(CancellationToken ct);
 }

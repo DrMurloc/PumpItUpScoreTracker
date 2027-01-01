@@ -11,6 +11,7 @@ using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Tests.TestHelpers;
 using ScoreTracker.Translations.Application;
+using ScoreTracker.Translations.Contracts;
 using ScoreTracker.Translations.Contracts.Commands;
 using ScoreTracker.Translations.Contracts.Events;
 using ScoreTracker.Translations.Contracts.Messages;
@@ -501,6 +502,17 @@ public sealed class TranslationPipelineSagaTests
             Saga().Handle(new RetryFailedTranslationsCommand(), CancellationToken.None));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             Saga().Handle(new GetTranslationPipelineStatusQuery(), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            Saga().Handle(new GetTranslationSummaryQuery(), CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-023")]
+    public async Task TheSummarySaysWhatThirtyDaysCostOfWhatTheyMay()
+    {
+        _requests.Setup(r => r.Summarize(Now.AddDays(-30), It.IsAny<CancellationToken>())).ReturnsAsync(new TranslationFigures(1, 3, 0.26m, Now.AddDays(-1)));
+
+        Assert.Equal(new TranslationSummaryRecord(1, 3, 0.26m, 30m, Now.AddDays(-1)), await Saga().Handle(new GetTranslationSummaryQuery(), CancellationToken.None));
     }
 
     [Fact]

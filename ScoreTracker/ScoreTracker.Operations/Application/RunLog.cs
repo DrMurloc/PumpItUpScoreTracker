@@ -64,12 +64,15 @@ internal sealed class RunLog(CurrentStep current, IRunRepository runs, IDateTime
         End(step, null);
     }
 
-    public async Task KeepWriting(string commit, CancellationToken siteStops)
+    public async Task KeepWriting(string commit, Action<RunRecord> tell, CancellationToken siteStops)
     {
         var startedAt = clock.Now;
         await UntilItIsWritten("The start of the site", token => runs.Start(startedAt, commit, token), siteStops);
         await foreach (var (run, keepsOneLineADay) in _toWrite.Reader.ReadAllAsync(siteStops))
+        {
             await WriteDown(run, keepsOneLineADay, siteStops);
+            tell(run);
+        }
     }
 
     private void End(Step step, Exception? crash)

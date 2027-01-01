@@ -9,6 +9,7 @@ using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
@@ -30,7 +31,7 @@ public sealed class ImportHistoryHandlerTests
         var results = new Mock<IImportResultRepository>();
         results.Setup(r => r.GetRecent(UserId, It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyList<ImportAttemptRecord>)attempts);
-        return new ImportHistoryHandler(results.Object);
+        return new ImportHistoryHandler(results.Object, FakeDateTime.At(Started).Object);
     }
 
     [Fact]
@@ -81,7 +82,7 @@ public sealed class ImportHistoryHandlerTests
         var last = Attempt();
         var results = new Mock<IImportResultRepository>();
         results.Setup(r => r.GetLast(UserId, MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(last);
-        var handler = new ImportHistoryHandler(results.Object);
+        var handler = new ImportHistoryHandler(results.Object, FakeDateTime.At(Started).Object);
 
         Assert.Same(last, await handler.Handle(new GetLastImportQuery(UserId, MixEnum.Phoenix2), CancellationToken.None));
         Assert.Null(await handler.Handle(new GetLastImportQuery(UserId, MixEnum.Phoenix), CancellationToken.None));
@@ -95,9 +96,25 @@ public sealed class ImportHistoryHandlerTests
         results.Setup(r => r.GetRecent(UserId, 3, It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyList<ImportAttemptRecord>)new[] { Attempt() });
 
-        await new ImportHistoryHandler(results.Object)
+        await new ImportHistoryHandler(results.Object, FakeDateTime.At(Started).Object)
             .Handle(new GetImportHistoryQuery(UserId, 3), CancellationToken.None);
 
         results.Verify(r => r.GetRecent(UserId, 3, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-023")]
+    public async Task TheDaysEndTodayAndCountWhatFinishedAndWhatEachOfTheOthersFailedOn()
+    {
+        var (today, results) = (new DateOnly(2026, 8, 8), new Mock<IImportResultRepository>());
+        results.Setup(r => r.CountByDay(today.AddDays(-2), It.IsAny<CancellationToken>())).ReturnsAsync(
+        [
+            (today, ImportOutcome.Completed, 31), (today, ImportOutcome.PiuGameError, 6), (today, ImportOutcome.CredentialRejected, 1),
+            (today.AddDays(-2), ImportOutcome.PiuScoresError, 2), (today.AddDays(-2), ImportOutcome.Interrupted, 1)
+        ]);
+
+        var days = await new ImportHistoryHandler(results.Object, FakeDateTime.At(Started).Object).Handle(new GetImportDaysQuery(3), CancellationToken.None);
+
+        Assert.Equal([new ImportDayRecord(today.AddDays(-2), 0, 0, 0, 3), new ImportDayRecord(today.AddDays(-1), 0, 0, 0, 0), new ImportDayRecord(today, 31, 6, 1, 0)], days);
     }
 }

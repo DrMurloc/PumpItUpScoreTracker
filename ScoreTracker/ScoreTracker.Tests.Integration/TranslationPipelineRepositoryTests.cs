@@ -172,8 +172,10 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "XLATE-014")]
     [Trait("Verifies", "XLATE-015")]
+    [Trait("Verifies", "ADMIN-023")]
     public async Task TheBatchLedgerPricesTheRollingWindowFromRecordedFact()
     {
+        Assert.Equal(new TranslationFigures(0, 0, 0, null), await Requests.Summarize(Now.AddDays(-30)));
         var open = new TranslationBatchInfo(Guid.NewGuid(), "pb-open", TranslationState.PivotSubmitted, Now);
         var oldDone = new TranslationBatchInfo(Guid.NewGuid(), "pb-old", TranslationState.PivotSubmitted,
             Now.AddDays(-40));
@@ -189,5 +191,10 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
         Assert.Equal(0.75m, await Batches.SpendSince(Now.AddDays(-30)));
         Assert.Equal(Now, await Batches.LastSubmittedAt());
         Assert.Equal(Now.AddDays(-2), await Batches.LastCollectedAt());
+        await Requests.Upsert("chart-comment:a", "words", Now);
+        await Requests.Upsert("chart-comment:b", "words", Now.AddHours(1));
+        await Requests.Upsert("chart-comment:c", "words", Now.AddHours(2));
+        await Requests.Fail((await Requests.NextIn(TranslationState.Pending, 1)).Single().Id, "a marker was lost", Now);
+        Assert.Equal(new TranslationFigures(2, 1, 0.75m, Now), await Requests.Summarize(Now.AddDays(-30)));
     }
 }

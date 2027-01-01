@@ -121,24 +121,32 @@ internal sealed class EFCommentReportRepository : ICommentReportRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var rows = await OpenForSite(database).OrderBy(each => each.Report.CreatedAt).ToArrayAsync(cancellationToken);
+
+        return rows.Select(x => Hydrate(x.Report, x.Comment)).ToArray();
+    }
+
+    public async Task<int> CountOpenForSite(CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await OpenForSite(database).CountAsync(cancellationToken);
+    }
+
+    private static IQueryable<OpenReport> OpenForSite(ChartAttemptDbContext database)
+    {
         var publicKind = nameof(CommentAudienceKind.Public);
         var communityKind = nameof(CommentAudienceKind.Community);
 
-        var rows = await (
-                from report in database.Set<CommentReportEntity>().AsNoTracking()
-                join comment in database.Set<CommentEntity>().AsNoTracking()
-                    on report.CommentId equals comment.Id
-                where comment.DeletedAt == null &&
-                      report.SiteResolvedAt == null &&
-                      (comment.Audience == publicKind ||
-                       (comment.Audience == communityKind &&
-                        (EscalatingReasons.Contains(report.Reason) ||
-                         SiteOnlyReasons.Contains(report.Reason))))
-                orderby report.CreatedAt
-                select new { report, comment })
-            .ToArrayAsync(cancellationToken);
-
-        return rows.Select(x => Hydrate(x.report, x.comment)).ToArray();
+        return from report in database.Set<CommentReportEntity>().AsNoTracking()
+            join comment in database.Set<CommentEntity>().AsNoTracking()
+                on report.CommentId equals comment.Id
+            where comment.DeletedAt == null &&
+                  report.SiteResolvedAt == null &&
+                  (comment.Audience == publicKind ||
+                   (comment.Audience == communityKind &&
+                    (EscalatingReasons.Contains(report.Reason) ||
+                     SiteOnlyReasons.Contains(report.Reason))))
+            select new OpenReport { Report = report, Comment = comment };
     }
 
     private static ReportQueueRow Hydrate(CommentReportEntity report, CommentEntity comment)
@@ -162,5 +170,12 @@ internal sealed class EFCommentReportRepository : ICommentReportRepository
         return Enum.TryParse<CommentReportReason>(stored, out var reason) && Enum.IsDefined(reason)
             ? reason
             : CommentReportReason.OffTopic;
+    }
+
+    private sealed class OpenReport
+    {
+        public required CommentReportEntity Report { get; init; }
+
+        public required CommentEntity Comment { get; init; }
     }
 }

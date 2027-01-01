@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -27,6 +28,8 @@ public sealed class RunLogTests : IAsyncLifetime
     private readonly Mock<IRunRepository> _runs = new();
     private readonly Mock<IDateTimeOffsetAccessor> _clock = new();
     private readonly List<RunRecord> _written = new();
+    private readonly List<(RunRecord Run, bool IsWritten)> _told = new();
+    private readonly Mock<IMediator> _mediator = new();
     private readonly WhatIsLogged _logged = new();
     private readonly Work _work = new();
     private readonly ServiceProvider _site;
@@ -70,7 +73,7 @@ public sealed class RunLogTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _site.GetRequiredService<IBusControl>().StartAsync();
-        _writing = _log.KeepWriting("457f06c0", _siteStops.Token);
+        _writing = _log.KeepWriting("457f06c0", Hear, _siteStops.Token);
     }
 
     public async Task DisposeAsync()
@@ -82,6 +85,13 @@ public sealed class RunLogTests : IAsyncLifetime
     }
 
     private IBus Bus => _site.GetRequiredService<IBus>();
+
+    private PressHandler Presses => new(_log, Bus, _mediator.Object);
+
+    private void Hear(RunRecord run)
+    {
+        lock (_written) _told.Add((run, _written.Any(each => each.Id == run.Id && each.EndedAt == run.EndedAt)));
+    }
 
     private async Task RunJob(string job, object message, string cron = Daily)
     {
@@ -300,12 +310,60 @@ public sealed class RunLogTests : IAsyncLifetime
     {
         _work.Of<FirstStep>(() => throw new InvalidOperationException("boom"));
 
-        var id = await new PressHandler(_log, Bus).Handle(new PressCommand("Drain now", new First(), new Second()), CancellationToken.None);
+        var id = await Presses.Handle(new PressCommand("Drain now", new First(), new Second()), CancellationToken.None);
 
         var run = await EndOf("Drain now");
         Assert.Equal((id, RunKind.Press, RunOutcome.Crashed), (run.Id, run.Kind, run.Outcome));
         await _work.IsDone<SecondStep>();
         Assert.Null(_site.GetRequiredService<CurrentStep>().Value);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RUNLOG-001")]
+    [Trait("Verifies", "ADMIN-011")]
+    public async Task APressOfWhatIsDoneAtOnceIsARunToo()
+    {
+        var work = new AtOnce();
+        _mediator.Setup(m => m.Send((object)work, It.IsAny<CancellationToken>())).Returns(async () =>
+        {
+            _now = TheStart.AddSeconds(2);
+            await Bus.Publish(new First());
+            return Unit.Value;
+        });
+
+        await Presses.Handle(new PressCommand("Clear Cache", work), CancellationToken.None);
+
+        var run = await EndOf("Clear Cache");
+        Assert.Equal((RunKind.Press, RunOutcome.Finished, TimeSpan.FromSeconds(2)), (run.Kind, run.Outcome, run.Longest));
+        await _work.IsDone<FirstStep>();
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-011")]
+    public async Task APressOfWhatIsDoneAtOnceAndFailsHasCrashed()
+    {
+        _mediator.Setup(m => m.Send((object)It.IsAny<AtOnce>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Presses.Handle(new PressCommand("Clear Cache", new AtOnce()), CancellationToken.None));
+
+        var run = await EndOf("Clear Cache");
+        Assert.Equal((RunOutcome.Crashed, "boom"), (run.Outcome, Assert.Single(run.Errors).Message));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ADMIN-011")]
+    public async Task TheSiteHearsOfARunOnceItIsWrittenDownThatItBeganAndThatItEnded()
+    {
+        await RunJob("count-scores", new ForNobody());
+        await RunJob("rebuild-leaderboards", new ForNobody());
+        await EndOf("rebuild-leaderboards");
+
+        lock (_written)
+        {
+            var counted = _told.Where(each => each.Run.Name == "count-scores").ToArray();
+            Assert.Equal([false, true], counted.Select(each => each.Run.EndedAt != null));
+            Assert.All(counted, each => Assert.True(each.IsWritten));
+        }
     }
 
     [Fact]
@@ -394,6 +452,8 @@ public sealed class RunLogTests : IAsyncLifetime
     public sealed record Unmakeable;
 
     public sealed record ForNobody;
+
+    public sealed record AtOnce : IRequest;
 
     public sealed record PutTheSecondOff;
 

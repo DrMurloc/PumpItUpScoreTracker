@@ -138,6 +138,17 @@ internal sealed class EFTranslationRequestRepository : ITranslationRequestReposi
                 .SetProperty(r => r.UpdatedAt, now), cancellationToken);
     }
 
+    public async Task<TranslationFigures> Summarize(DateTimeOffset spentSince, CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Database.SqlQuery<TranslationFigures>($"""
+            SELECT (SELECT COUNT(*) FROM scores.TranslationRequest WHERE State = {nameof(TranslationState.Pending)}) AS Waiting,
+                   (SELECT COUNT(*) FROM scores.TranslationRequest WHERE State = {nameof(TranslationState.Failed)}) AS Failed,
+                   (SELECT COALESCE(SUM(CostUsd), 0) FROM scores.TranslationBatch WHERE CompletedAt >= {spentSince}) AS Spent,
+                   (SELECT MAX(SubmittedAt) FROM scores.TranslationBatch) AS LastSentAt
+            """).SingleAsync(cancellationToken);
+    }
+
     public async Task<int> CountIn(TranslationState state, CancellationToken cancellationToken = default)
     {
         var name = state.ToString();
