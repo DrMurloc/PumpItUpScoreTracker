@@ -108,6 +108,7 @@
         .cl .piu-chartlist .piu-rowsbox { background: none; outline: 0; border-radius: 0; }
         .cl .piu-chartlist .piu-rows[data-facts] { --pictures: none; --row: 3.25rem; }
         .cl .piu-chartlist .piu-rows[data-facts]:has(> .piu-chartrow > .of) { grid-template-columns: [bubble] minmax(3rem, auto) [who] minmax(0, 1fr) [of] auto [score] 8.5rem [value end]; }
+        .cl .piu-chartlist .piu-rows[data-facts]:has(> .piu-chartrow > .piu-trail) { grid-template-columns: [bubble] minmax(3rem, auto) [who] minmax(0, 1fr) [trail] 11.5rem [of] auto [score] 8.5rem [value end]; }
         .cl .piu-chartrow { column-gap: .875rem; min-height: 3.25rem; padding-block: .25rem; }
         .cl .piu-chartrow .name { font-size: var(--type-lead); }
     }
@@ -128,12 +129,15 @@
     }
 
     @@media (max-width: 599.98px) {
-        .cl .piu-chartlist .piu-rows[data-facts]:has(> .piu-chartrow > .of) { grid-template-columns: [bubble] minmax(2.5rem, auto) [who] minmax(0, 1fr) [score] auto [value end]; }
+        .cl .piu-chartlist .piu-rows[data-facts]:has(> .piu-chartrow > :is(.of, .piu-trail)) { grid-template-columns: [bubble] minmax(2.5rem, auto) [who] minmax(0, 1fr) [score] auto [value end]; }
         .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow { column-gap: .625rem; row-gap: 0; }
         .cl .piu-chartrow .piu-bubble[data-slot]:not([data-slot=hd]) { width: 2.75rem; }
         .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow > .who { grid-row: 1 / 3; }
         .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow > :is(.piu-score, .none) { grid-row: 1; }
         .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow > .of { grid-row: 2; }
+        .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow > .piu-trail { grid-column: who; grid-row: 2; max-width: 12rem; }
+        .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow:has(> .piu-trail) > :is(.who, .of) { grid-row: 1; }
+        .cl .piu-chartlist .piu-rows[data-facts] > .piu-chartrow:has(> .piu-trail) > :is(.piu-score, .none, .elsewhere) { grid-row: 2; }
     }
 
     @@media (max-width: 699.98px) {
