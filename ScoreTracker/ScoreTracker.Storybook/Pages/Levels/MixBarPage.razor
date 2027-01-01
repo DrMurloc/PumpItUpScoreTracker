@@ -1,0 +1,87 @@
+<style>
+.pg-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;width:100%}
+.pg-bar>.pg-said{margin:0;min-height:3rem;color:var(--mix-ink-muted)}
+@@media(max-width:959.98px){.pg-bar{padding-top:8rem}}
+.pg-foot{width:100%}
+.pg-desk{width:1198px;zoom:.52}
+@@container stage (max-width:38rem){.pg-desk{zoom:.27}}
+@@media(max-width:959.98px){.pg-desk{width:100%;zoom:1}}
+.pg-side{display:flex;gap:3rem}.pg-side>div{contain:layout;width:4rem;height:15.5rem}.pg-side .piu-mixbar{height:100%}
+</style>
+
+<Play />
+
+<Example Of="typeof(Examples.MixBar.Slide)" Title="Slide along it. With a finger, hold still for a moment first and it’s a stretch; a mouse pulls an end. The list hears of every rest, and Back gets one step." Live="true" />
+
+<Section Title="A mix, a stretch or all">
+    <p>A press on a mix looks at that one, and a press on the name of a family at all of it. Pro and Pro 2 aren’t in the numbers here, so they have no bar. A page says that by leaving them out, never with a 0.</p>
+    <Example Of="typeof(Examples.MixBar.AStretch)" />
+</Section>
+
+<Section Title="Across a page">
+    <p>From 960 pixels each mix has its name under it and its number over it, and the families stand below.</p>
+    <Example Of="typeof(Examples.MixBar.AcrossAPage)" Title="As on a desktop, about half as large." />
+</Section>
+
+<Section Title="How far you got">
+    <p>With <code>Passed</code> there’s “You”. A mix you’ve played on is glass, and what you’ve passed stands in it.</p>
+    <Example Of="typeof(Examples.MixBar.HowFarYouGot)" />
+</Section>
+
+<Section Title="On a phone">
+    <p>Low, for a place over the thumb, without names: a glass with them comes up over the finger. A finger that goes up or down scrolls the page and picks nothing.</p>
+    <Example Of="typeof(Examples.MixBar.AtTheFoot)" Phone="true" />
+    <p>Held sideways it stands at the right edge with the newest mix on top, and there a slide goes up or down.</p>
+    <Example Of="typeof(Examples.MixBar.OnItsSide)" />
+</Section>
+
+<Section Title="With a search on">
+    <p>Where the old mixes need the room the words have, every bar gets lower and all of them keep their shape.</p>
+    <Example Of="typeof(Examples.MixBar.ASearch)" />
+</Section>
+
+<Section Title="Every state">
+    <EachMix Context="mix">
+        <States Min="300">
+            <State Label="Home" Note="The mix in view."><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@([MixEnum.Phoenix2])" data-stands-in="@mix" /></State>
+            <State Label="Another mix"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@([MixEnum.Fiesta2])" MixHref="@(_ => "#")" /></State>
+            <State Label="A stretch"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@SampleMixes.Between(MixEnum.Nx, MixEnum.Fiesta2)" /></State>
+            <State Label="Some that aren’t a stretch" Note="An address can ask for these. Nothing on the bar makes them."><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@([MixEnum.Prex3, MixEnum.Nx2, MixEnum.XX])" /></State>
+            <State Label="A mix without data"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@([MixEnum.Pro])" MixHref="@(_ => "#")" /></State>
+            <State Label="You, on all"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Passed="SampleMixes.Passed" You="true" Looked="Mixes.All" /></State>
+            <State Label="You, on one"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Passed="SampleMixes.Passed" You="true" Looked="@([MixEnum.NxAbsolute])" /></State>
+            <State Label="You, and nothing played yet"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Passed="@(new Dictionary<MixEnum, int>())" You="true" Looked="Mixes.All" /></State>
+            <State Label="Reached by keyboard"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@([MixEnum.Fiesta2])" data-held="focus" data-held-part=".strip" /></State>
+            <State Label="No connection"><div data-offline class="pg-bar"><MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="Mixes.All" /></div></State>
+        </States>
+    </EachMix>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(MixBar), new("Looked", "all", "the one in view", "NX to Fiesta 2", "Pro"), new("You") { Start = "true" }, new("Passed", "played", "nothing yet", "nobody signed in"), new("Of", "charts", "songs", "song-artists", "step-artists"), new("Width") { From = 300, To = 900, Start = "390" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Mix", Named.ReadersMix), ("Counts", new Named("SampleMixes.Charts", SampleMixes.Charts)), ("Looked", LookedAs(turned["Looked"])), ("Passed", PassedAs(turned["Passed"])), ("OnLook", new Named("Look"))
+        ],
+        Around = (bar, turned) => @<div style="@($"width:{turned["Width"]}px;max-width:100%;margin-inline:auto")">@bar</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<MixBar Mix="MixEnum.Phoenix2" Counts="SampleMixes.Charts" Looked="@SampleMixes.Between(MixEnum.Nx, MixEnum.Fiesta2)" />;
+
+    private static Named LookedAs(string looked) => looked switch
+    {
+        "the one in view" => new("_looked") { In = mix => new[] { mix } },
+        "NX to Fiesta 2" => new("_looked", SampleMixes.Between(MixEnum.Nx, MixEnum.Fiesta2)),
+        "Pro" => new("_looked", new[] { MixEnum.Pro }),
+        _ => new("Mixes.All", Mixes.All)
+    };
+
+    private static Named? PassedAs(string passed) => passed switch
+    {
+        "nobody signed in" => null,
+        "nothing yet" => new("_passed", new Dictionary<MixEnum, int>()),
+        _ => new("SampleMixes.Passed", SampleMixes.Passed)
+    };
+}

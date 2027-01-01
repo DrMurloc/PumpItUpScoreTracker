@@ -974,6 +974,37 @@ public static class Stories
             Playground = LevelSpanPage.Playground,
             Picture = LevelSpanPage.Picture
         },
+        new("MixBar", "Mix bar", typeof(MixBarPage), GameComponents, "Levels")
+        {
+            Lede = "Every mix there is as a bar: press one, slide along them, or pull a stretch.",
+            OtherWords = "mixes versions timeline history slider range stretch era generation family histogram thumb scrub progress you",
+            Components = [typeof(MixBar)],
+            Records = [typeof(MixLook), typeof(PlayerCard)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = MixBarPage.Playground,
+            Picture = MixBarPage.Picture,
+            PictureWidth = 390
+        },
+        new("QuickFilter", "Quick filter", typeof(QuickFilterPage), GameComponents, "Filters")
+        {
+            Lede = "A ready question with its answer on it: a number, a few words and the songs behind them.",
+            OtherWords = "preset shortcut saved filter toggle tile jackets count new uprated downrated passed",
+            Components = [typeof(QuickFilter), typeof(QuickFilters)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = QuickFilterPage.Playground,
+            Picture = QuickFilterPage.Picture,
+            PictureWidth = 330
+        },
+        new("SearchLine", "Search line", typeof(SearchLinePage), GameComponents, "Filters")
+        {
+            Lede = "One sentence with a field in it: how many there are, and with what.",
+            OtherWords = "search find text narrow list count sentence input name artist",
+            Components = [typeof(SearchLine)],
+            WorksWith = WorksWith.TheConnection,
+            Playground = SearchLinePage.Playground,
+            Picture = SearchLinePage.Picture,
+            PictureWidth = 420
+        },
         new("FilterField", "Filter field", typeof(FilterFieldPage), GameComponents, "Filters")
         {
             Lede = "A filter as text in colors, and a list that always says what fits next.",

@@ -6,8 +6,9 @@ public static class LibraryFiles
     public const string MapScript = "lightmap.js";
     public const string LevelsScript = "levels.js";
     public const string FiltersScript = "filters.js";
+    public const string MixBarScript = "mixbar.js";
 
-    public static readonly IReadOnlyList<string> ScriptsWhereTheirPartIs = [MapScript, LevelsScript, FiltersScript];
+    public static readonly IReadOnlyList<string> ScriptsWhereTheirPartIs = [MapScript, LevelsScript, FiltersScript, MixBarScript];
 
     public static readonly IReadOnlyList<string> Styles =
     [

@@ -13,7 +13,7 @@
     private const int LastPart = 5;
     private const int Patience = 500;
 
-    private static readonly string[] OnlyOnABox = ["name", "autocomplete", "autocapitalize", "spellcheck", "aria-invalid", "aria-describedby"];
+    private static readonly string[] OnlyOnABox = ["name", "autocomplete", "autocapitalize", "spellcheck", "enterkeyhint", "aria-invalid", "aria-describedby"];
 
     private readonly string _id = Field.NewId();
     private readonly Typed<string> _typed = new(text => text);
