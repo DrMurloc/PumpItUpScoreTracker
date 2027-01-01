@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Services;
@@ -20,11 +22,13 @@ namespace ScoreTracker.Web.Controllers
 
         private readonly IMemoryCache _cache;
         private readonly IMediator _mediator;
+        private readonly IFeatureToggleReader _toggles;
 
-        public SitemapController(IMediator mediator, IMemoryCache cache)
+        public SitemapController(IMediator mediator, IMemoryCache cache, IFeatureToggleReader toggles)
         {
             _mediator = mediator;
             _cache = cache;
+            _toggles = toggles;
         }
 
         [ApiExplorerSettings(IgnoreApi = true)]
@@ -48,7 +52,12 @@ namespace ScoreTracker.Web.Controllers
             foreach (var mix in Enum.GetValues<MixEnum>().Where(m => m != ChartUrlResolver.DefaultMix))
                 pages.AddRange(ChartPages(await ChartsAndGhosts(mix, cancellationToken),
                     c => c.OriginalMix == mix && !current.Contains(c.Id)));
+            var hasSongs = _toggles.IsOnFor(FeatureToggle.EveryMix, null);
+            if (hasSongs)
+                pages.AddRange((await _mediator.Send(new GetSongAddressesQuery(), cancellationToken))
+                    .Select(address => $"https://piuscores.arroweclip.se{address}"));
             pages.Add("https://piuscores.arroweclip.se/Charts");
+            if (hasSongs) pages.Add("https://piuscores.arroweclip.se/Songs");
             pages.Add("https://piuscores.arroweclip.se/TierLists");
             pages.Add("https://piuscores.arroweclip.se/WeeklyCharts");
             pages.Add("https://piuscores.arroweclip.se" + MoMText.SeasonRoute);
