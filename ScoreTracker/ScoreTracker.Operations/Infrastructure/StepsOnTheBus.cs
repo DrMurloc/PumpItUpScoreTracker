@@ -5,7 +5,7 @@ namespace ScoreTracker.Operations.Infrastructure;
 
 internal sealed class StepsOnTheBus(RunLog log) : IConsumerConfigurationObserver
 {
-    private const string RunHeader = "ScoreTracker-Run";
+    private const string RunHeader = "MT-ScoreTracker-Run";
 
     private readonly Dictionary<string, int> _consumers = new();
     private object? _consumer;

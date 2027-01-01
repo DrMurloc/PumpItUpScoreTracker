@@ -55,6 +55,7 @@ public sealed class RunLogTests : IAsyncLifetime
                 bus.AddConsumer<OneFeature.PurgeConsumer>();
                 bus.AddConsumer<AnotherFeature.PurgeConsumer>();
                 bus.AddConsumer<CannotBeMade>();
+                bus.AddConsumer<PutsTheSecondOff>();
                 bus.AddDelayedMessageScheduler();
                 bus.UsingInMemory((context, cfg) =>
                 {
@@ -178,22 +179,42 @@ public sealed class RunLogTests : IAsyncLifetime
     public async Task AMessageForLaterNeitherHoldsTheRunOpenNorBelongsToIt()
     {
         var theRunHasEnded = new TaskCompletionSource();
-        _work.Of<FirstStep>(async () =>
-        {
-            await using var scope = _site.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<IMessageScheduler>().SchedulePublish(DateTime.UtcNow.AddMilliseconds(300), new Second());
-        });
         _work.Of<SecondStep>(async () =>
         {
             await theRunHasEnded.Task;
             throw new InvalidOperationException("boom");
         });
 
-        await RunJob("try-schedule-mom", new First());
+        await RunJob("try-schedule-mom", new PutTheSecondOff());
 
         Assert.Equal(RunOutcome.Finished, (await EndOf("try-schedule-mom")).Outcome);
         theRunHasEnded.SetResult();
         Assert.Equal(RunKind.OnItsOwn, (await EndOf(typeof(SecondStep).FullName!)).Kind);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RUNLOG-001")]
+    [Trait("Verifies", "RUNLOG-002")]
+    public async Task AMessageForLaterThatIsHandledWhileTheRunStillWorksDoesNotEndIt()
+    {
+        _work.Of<PutsTheSecondOff>(() => Bus.Publish(new Third()));
+        _work.Of<SecondStep>(() => throw new InvalidOperationException("boom"));
+        _work.Of<ThirdStep>(async () =>
+        {
+            await _logged.Until<RunLog>(1);
+            _now = TheStart.AddMinutes(4);
+            throw new InvalidOperationException("bang");
+        });
+
+        await RunJob("rebuild-leaderboards", new PutTheSecondOff());
+
+        var run = await EndOf("rebuild-leaderboards");
+        Assert.Equal((TheStart.AddMinutes(4), RunOutcome.Crashed), (run.EndedAt, run.Outcome));
+        Assert.Equal(typeof(ThirdStep).FullName, Assert.Single(run.Errors).Step);
+        Assert.Equal(RunKind.OnItsOwn, (await EndOf(typeof(SecondStep).FullName!)).Kind);
+        await RunJob("count-scores", new ForNobody());
+        await EndOf("count-scores");
+        Assert.Single(AllOf("rebuild-leaderboards"), line => line.EndedAt != null);
     }
 
     [Fact]
@@ -374,6 +395,8 @@ public sealed class RunLogTests : IAsyncLifetime
 
     public sealed record ForNobody;
 
+    public sealed record PutTheSecondOff;
+
     internal sealed class Helper(IBus bus)
     {
         public Task PublishTheSecond() => bus.Publish(new Second());
@@ -419,6 +442,15 @@ public sealed class RunLogTests : IAsyncLifetime
     internal sealed class ThirdStep(Work work) : IConsumer<Third>
     {
         public Task Consume(ConsumeContext<Third> context) => work.Do(GetType());
+    }
+
+    internal sealed class PutsTheSecondOff(Work work, IMessageScheduler scheduler) : IConsumer<PutTheSecondOff>
+    {
+        public async Task Consume(ConsumeContext<PutTheSecondOff> context)
+        {
+            await scheduler.SchedulePublish(DateTime.UtcNow.AddMilliseconds(300), new Second());
+            await work.Do(GetType());
+        }
     }
 
     internal static class OneFeature
