@@ -72,6 +72,9 @@ public interface IScoreReader
     Task<IEnumerable<ChartScoreAggregate>> GetChartScoreAggregates(MixEnum mix,
         CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<ChartScoreAggregate>> GetChartScoreAggregates(MixEnum mix, IReadOnlyCollection<Guid> chartIds,
+        CancellationToken cancellationToken = default);
+
     Task<IEnumerable<BestXXChartAttempt>> GetBestXXAttempts(Guid userId,
         CancellationToken cancellationToken = default);
 
