@@ -56,19 +56,24 @@ public static class ChartExport
     }
 
     public sealed record Column(string Key, bool RequiresUser,
-        Func<ChartSearchResult, ExportContext, string> Value, Scope Scope = Scope.Always, bool CountsScores = false);
-
-    public static IReadOnlyList<Column> ColumnsFor(MixEnum mix)
+        Func<ChartSearchResult, ExportContext, string> Value, Scope Scope = Scope.Always, bool CountsScores = false)
     {
-        var legacy = mix.UsesLegacyScoring();
-        return Columns.Where(c => c.Scope switch
+        public bool IsCarriedBy(MixEnum mix)
         {
-            Scope.PhoenixFamily => !legacy,
-            Scope.LegacyFamily => legacy,
-            Scope.Phoenix2Only => mix == MixEnum.Phoenix2,
-            Scope.Pumbility => mix.HasPumbility(),
-            _ => true
-        }).ToArray();
+            return Scope switch
+            {
+                Scope.PhoenixFamily => !mix.UsesLegacyScoring(),
+                Scope.LegacyFamily => mix.UsesLegacyScoring(),
+                Scope.Phoenix2Only => mix == MixEnum.Phoenix2,
+                Scope.Pumbility => mix.HasPumbility(),
+                _ => true
+            };
+        }
+    }
+
+    public static IReadOnlyList<Column> ColumnsFor(params IReadOnlyCollection<MixEnum> mixes)
+    {
+        return Columns.Where(column => mixes.Any(column.IsCarriedBy)).ToArray();
     }
 
     private static string Num<T>(T? value, string format = "0.##") where T : struct, IFormattable
@@ -167,7 +172,8 @@ public static class ChartExport
             var banked = context.Metrics != null && context.Metrics.TryGetValue(result.Chart.Id, out var m)
                 ? m
                 : null;
-            builder.AppendLine(string.Join(',', columns.Select(c => Escape(c.Value(result, context)))
+            builder.AppendLine(string.Join(',', columns
+                .Select(c => c.IsCarriedBy(result.Chart.Mix) ? Escape(c.Value(result, context)) : string.Empty)
                 .Concat(metrics.Select(n => banked != null && banked.TryGetValue(n, out var v)
                     ? Escape(v.ToString("0.####", CultureInfo.InvariantCulture))
                     : string.Empty))));
