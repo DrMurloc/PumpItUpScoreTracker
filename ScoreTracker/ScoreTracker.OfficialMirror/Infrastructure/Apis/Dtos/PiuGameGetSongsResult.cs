@@ -8,6 +8,8 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos
 {
     internal sealed class PiuGameGetSongsResult
     {
+        public string Language { get; set; } = string.Empty;
+
         public SongDto[] Results { get; set; } = Array.Empty<SongDto>();
 
         public bool IsEnd { get; set; } = false;
@@ -18,6 +20,7 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos
             public string Type { get; set; } = string.Empty;
             public int Difficulty { get; set; } = 0;
             public string Id { get; set; } = string.Empty;
+            public string Jacket { get; set; } = string.Empty;
         }
     }
 }

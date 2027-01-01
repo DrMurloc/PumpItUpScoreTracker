@@ -37,6 +37,23 @@ internal sealed class PiuGameApi : IPiuGameApi
     private static readonly Regex
         IdRegex = new(@"over_ranking_view\.php\?no=([a-zA-Z0-9]+)", RegexOptions.Compiled);
 
+    private const string UpdateNotices = "/phoenix2_notice?sca=update";
+
+    private static readonly Regex JacketRegex =
+        new(@"https\:\/\/(?:phoenix\.)?piugame\.com\/data\/song_img2?\/[A-Za-z0-9]+\.[A-Za-z]+", RegexOptions.Compiled);
+
+    private static readonly Regex NoticeIdRegex =
+        new(@"[?&]wr_id=(\d+)", RegexOptions.Compiled);
+
+    private static readonly Regex ScriptRegex =
+        new("<script.*?</script>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+    private static readonly Regex LineEndRegex =
+        new(@"<(?:br|/p|/div|/li|/tr|/td|/th|/h\d)[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex TagRegex =
+        new("<[^>]+>", RegexOptions.Compiled);
+
     private readonly HttpClient _client;
     private readonly ILogger _logger;
     private readonly ICurrentUserAccessor _currentUser;
@@ -52,16 +69,17 @@ internal sealed class PiuGameApi : IPiuGameApi
     }
 
     public async Task<PiuGameGetSongsResult> Get20AboveSongs(MixEnum mix, int page,
-        CancellationToken cancellationToken, HttpClient? client = null)
+        CancellationToken cancellationToken, HttpClient? client = null, string filter = "")
     {
         var response = await GetWithRetries(
-            $"{_urls.BaseUrlFor(mix)}/leaderboard/over_ranking.php?lv=&search=&&page={page}",
+            $"{_urls.BaseUrlFor(mix)}/leaderboard/over_ranking.php?lv={filter}&search=&&page={page}",
             cancellationToken, client);
         var document = new HtmlDocument();
         document.LoadHtml(response);
         var result = new List<PiuGameGetSongsResult.SongDto>();
         foreach (var songLi in document.DocumentNode.SelectNodes(
-                     @"//ul[contains(@class, 'rating_ranking_list')]//div[contains(@class, 'li_in')]"))
+                                   @"//ul[contains(@class, 'rating_ranking_list')]//div[contains(@class, 'li_in')]")
+                               ?? throw new InvalidOperationException("PIUGAME's list of boards came without a chart: the sign-in may not have held."))
         {
             if (songLi == null) continue;
 
@@ -105,7 +123,8 @@ internal sealed class PiuGameApi : IPiuGameApi
                 Difficulty = level,
                 Id = id,
                 Name = songName,
-                Type = chartType.ToString()
+                Type = chartType.ToString(),
+                Jacket = JacketRegex.Match(songLi.InnerHtml).Value
             });
         }
 
@@ -113,6 +132,7 @@ internal sealed class PiuGameApi : IPiuGameApi
         var lastIcon = document.DocumentNode.SelectNodes("//i[contains(@class,'last')]");
         return new PiuGameGetSongsResult
         {
+            Language = LanguageOf(document),
             Results = result.ToArray(),
             IsEnd = (nextIcon == null || !nextIcon.Any()) && (lastIcon == null || !lastIcon.Any())
         };
@@ -555,7 +575,7 @@ internal sealed class PiuGameApi : IPiuGameApi
         if (response.RequestMessage?.RequestUri?.AbsolutePath.Contains("ssoc", StringComparison.OrdinalIgnoreCase) ==
             true)
             throw new SsoBounceException(
-                $"Bounced to the am-pass SSO handshake ({response.RequestMessage.RequestUri}); retrying now that session cookies are set.");
+                $"Bounced to the am-pass SSO handshake ({response.RequestMessage.RequestUri.GetLeftPart(UriPartial.Path)}); retrying now that session cookies are set.");
     }
 
     private sealed class SsoBounceException : HttpRequestException
@@ -1271,5 +1291,69 @@ internal sealed class PiuGameApi : IPiuGameApi
                 { "no", id }
             }, cancellationToken, client);
         result.EnsureSuccessStatusCode();
+    }
+
+    public async Task SetLanguage(MixEnum mix, HttpClient client, string language,
+        CancellationToken cancellationToken)
+    {
+        await PostWithRetries($"{_urls.BaseUrlFor(mix)}/ajax/language_update.php",
+            new Dictionary<string, string>
+            {
+                { "lang", language }
+            }, cancellationToken, client);
+    }
+
+    public async Task<PiuGameGetSongPageResult> GetSongPage(MixEnum mix, HttpClient client, string songId,
+        CancellationToken cancellationToken)
+    {
+        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}/leaderboard/over_ranking_view.php?no={songId}",
+            cancellationToken, client);
+        var document = new HtmlDocument();
+        document.LoadHtml(html);
+        return new PiuGameGetSongPageResult
+        {
+            Language = LanguageOf(document),
+            SongName = HttpUtility.HtmlDecode(document.DocumentNode
+                .SelectSingleNode("//div[contains(@class,'rangking_level_w')]//div[contains(@class,'songName_w')]/p")
+                ?.InnerText ?? "").Trim()
+        };
+    }
+
+    public HttpClient ClientForAVisitor(MixEnum mix)
+    {
+        return SessionClient(_urls.BaseUrlFor(mix), new CookieContainer());
+    }
+
+    public async Task<IReadOnlyList<(int Id, string Title)>> GetUpdateNotices(MixEnum mix, HttpClient client,
+        CancellationToken cancellationToken)
+    {
+        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}{UpdateNotices}", cancellationToken, client);
+        var document = new HtmlDocument();
+        document.LoadHtml(html);
+        return (document.DocumentNode.SelectNodes("//td[contains(@class,'w_tit')]//a") ?? Enumerable.Empty<HtmlNode>())
+            .Select(link => (Id: NoticeIdRegex.Match(HttpUtility.HtmlDecode(link.GetAttributeValue("href", ""))), Title: OneLine(link.InnerText)))
+            .Where(link => link.Id.Success)
+            .Select(link => (int.Parse(link.Id.Groups[1].Value, CultureInfo.InvariantCulture), link.Title)).ToArray();
+    }
+
+    public async Task<IReadOnlyList<string>> GetUpdateNotice(MixEnum mix, HttpClient client, int id,
+        CancellationToken cancellationToken)
+    {
+        var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}{UpdateNotices}&wr_id={id}", cancellationToken, client);
+        var document = new HtmlDocument();
+        document.LoadHtml(html);
+        return (document.DocumentNode.SelectNodes("//div[contains(@class,'board_view_top') or contains(@class,'board_view_middle')]") ?? Enumerable.Empty<HtmlNode>())
+            .SelectMany(part => TagRegex.Replace(LineEndRegex.Replace(ScriptRegex.Replace(part.InnerHtml, " "), "\n"), " ").Split('\n'))
+            .Select(OneLine).Where(line => line.Length > 0).ToArray();
+    }
+
+    private static string LanguageOf(HtmlDocument document)
+    {
+        return document.DocumentNode.SelectSingleNode("//html")?.GetAttributeValue("lang", "") ?? "";
+    }
+
+    private static string OneLine(string html)
+    {
+        return string.Join(' ', HttpUtility.HtmlDecode(html).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 }

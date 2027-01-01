@@ -21,6 +21,8 @@ public static class UiTopics
 
     public const string Runs = "runs";
 
+    public const string NewPatch = "new-patch";
+
     public static string Draw(Guid slug) => $"draw:{slug:N}";
 
     public static string Tournament(Guid tournamentId) => $"tournament:{tournamentId:N}";

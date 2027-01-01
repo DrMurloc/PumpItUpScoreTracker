@@ -21,6 +21,8 @@ public static class OfficialMirrorRegistrationExtensions
                 provider.GetRequiredService<IOptions<PiuGameConfiguration>>().Value.BaseUrl);
         });
         services.AddTransient<IOfficialSiteClient, OfficialSiteClient>();
+        services.AddSingleton<AccountLanguage>();
+        services.AddTransient<IOfficialUpdateReader, OfficialUpdateReader>();
         services.AddTransient<IOfficialSnapshotRepository, EFOfficialSnapshotRepository>();
         services.AddSingleton<BoardScoreStore>();
         services.AddTransient<BoardPeerReader>();
