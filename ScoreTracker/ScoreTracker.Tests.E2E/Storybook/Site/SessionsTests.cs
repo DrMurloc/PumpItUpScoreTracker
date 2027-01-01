@@ -39,7 +39,7 @@ public sealed class SessionsTests(StorybookFixture storybook) : LabTest(storyboo
     private async Task ShowsAsync(int session)
     {
         await Expect(Title).ToContainTextAsync($"Session {session}, ");
-        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        await StorybookFixture.UntilItHasLoadedAsync(Page);
     }
 
     private Task<double> DownAsync() => Page.EvaluateAsync<double>("scrollY");
