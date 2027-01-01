@@ -2,6 +2,7 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject ILogger<RecordOnACard> Log
+@inject Toasts Toasts
 
 <Dialog Title="@(Chart?.Song.Name.ToString() ?? "")" Eyebrow="@Chart?.Mix.GetName()" Size="LibrarySize.Small" Open="Open" OpenChanged="TurnAsync">
     <Lead>@if (Chart is { } chart) {<Jacket Song="chart.Song" Width="64" /><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" />}</Lead>
@@ -45,20 +46,28 @@
 
     private async Task SaveAsync(ScoreEntry typed)
     {
+        var opening = _openings;
+        string? error = null;
         (_isSaving, _error) = (true, null);
         try
         {
-            if (!await new ScoreRecorder(Mediator, CurrentUser).TrySaveAsync(Chart!.Id, Chart.Mix, typed)) _error = L["An import is running on this mix. Save again once it finishes."];
+            if (!await new ScoreRecorder(Mediator, CurrentUser).TrySaveAsync(Chart!.Id, Chart.Mix, typed)) error = L["An import is running on this mix. Save again once it finishes."];
         }
         catch (Exception problem)
         {
             Log.LogError(problem, "A score typed on a card of the chart list wasn't saved");
-            _error = L["There was an error while recording the score"];
+            error = L["There was an error while recording the score"];
         }
 
-        _isSaving = false;
-        if (_error != null) return;
-        await OpenChanged.InvokeAsync(false);
+        var isStillOpen = Open && opening == _openings;
+        if (isStillOpen) (_isSaving, _error) = (false, error);
+        if (error != null)
+        {
+            if (!isStillOpen) Toasts.Fail(error);
+            return;
+        }
+
+        if (isStillOpen) await OpenChanged.InvokeAsync(false);
         await OnSaved.InvokeAsync();
     }
 }

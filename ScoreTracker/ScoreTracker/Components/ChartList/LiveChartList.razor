@@ -13,17 +13,17 @@
 
 @if (_list is { } list)
 {
-    <div @ref="_root" class="cl-page" data-cl-live data-address="@_asked.Written" data-writes="@_writes" data-drawn="@_drawn" aria-busy="@(_waits ? "true" : null)">
+    <div @ref="_root" class="cl-page" data-cl-live data-address="@_asked.Written" data-writes="@_writes" data-drawn="@_drawn" aria-busy="@(IsWaiting ? "true" : null)">
         <ChartListView List="list" Asked="_asked" Density="_density" DensityChanged="ShowAsAsync" OnType="TypeAsync" OnQuick="PressAsync" OnToDo="chart => TurnToDoAsync(chart.Id)" OnRecord="Record" OnExport="() => _exports = true" />
         <ExportCharts @bind-Open="_exports" List="list" />
         @if (list.Reader != null)
         {
-            <RecordOnACard @bind-Open="_records" Chart="_recorded?.Chart" Best="_recorded?.My" OnSaved="ReadAgainAsync" />
+            <RecordOnACard @bind-Open="_records" Chart="_recorded?.Chart" Best="_recorded?.My" OnSaved="ReadWhatWasSavedAsync" />
         }
         @if (_details is { } chart)
         {
             <ChartDetailsDialog @bind-Visible="_showsDetails" @bind-Visible:after="DetailsTurnedAsync" Chart="chart" Mix="chart.Mix" IsToDo="list.Theirs.ToDo.Contains(chart.Id)" OnToDo="TurnToDoAsync" OfficialPlace="_places?.Overall" OfficialFolderPlace="_places?.InTheFolder"
-                                List="() => list.Page.Charts.Select(InList)" OnScored="_ => _hasNews = true" OnListed="_ => _hasNews = true" />
+                                List="() => list.Page.Charts.Select(InList)" OnScored="_ => HearNews()" OnListed="_ => HearNews()" />
         }
     </div>
 }
@@ -38,17 +38,24 @@
     private ElementReference _root;
     private DotNetObjectReference<LiveChartList>? _self;
     private IJSObjectReference? _script;
-    private int _asks;
+    private TaskCompletionSource _landed = AlreadyLanded();
+    private int _reads;
+    private int _news;
+    private int _heard;
+    private int _saves;
+    private int _wents;
+    private string? _goes;
     private string? _writes;
     private string? _drawn;
-    private bool _waits;
-    private Task _drawing = Task.CompletedTask;
+    private bool _isGone;
+    private Task _saving = Task.CompletedTask;
+    private bool _hasPickedALook;
+    private bool _isKeepingTheLook;
     private bool _exports;
     private bool _records;
     private ChartSearchResult? _recorded;
     private Chart? _details;
     private bool _showsDetails;
-    private bool _hasNews;
     private OfficialPlaces? _places;
     private IReadOnlyDictionary<Guid, int>? _popular;
 
@@ -69,15 +76,19 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || _list == null) return;
+        if (_self != null || _list == null) return;
         _self = DotNetObjectReference.Create(this);
-        _script = await Browser.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/chart-list.js"]}");
-        await _script.InvokeVoidAsync("start", _root, _self);
-        if (Reader == null && await KeptDensityAsync() is { } kept && kept != _density) await ShowAsAsync(kept);
+        var script = await Browser.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/chart-list.js"]}");
+        if (_isGone) return;
+        _script = script;
+        await script.InvokeVoidAsync("start", _root, _self);
+        if (Reader == null) await AgreeOnTheLookAsync();
     }
 
     public async ValueTask DisposeAsync()
     {
+        _isGone = true;
+        _landed.TrySetResult();
         try
         {
             if (_script != null) await _script.DisposeAsync();
@@ -90,17 +101,13 @@
     }
 
     [JSInvokable]
-    public async Task GoTo(string address)
-    {
-        var asked = await ReadAsync(address, _list!.Mix);
-        await DrawAsync(asked, (asked with { Page = _asked.Page }).Written == _asked.Written ? "page" : "top");
-    }
+    public Task GoTo(string address) => DrawAsync(ReadAsync(address, _list!.Mix), asked => (asked with { Page = _asked.Page }).Written == _asked.Written ? "page" : "top");
 
     [JSInvokable]
-    public async Task Went(string address)
+    public Task Went(string address)
     {
-        _showsDetails = false;
-        await DrawAsync(await ReadAsync(address, _list!.Mix), "back");
+        (_showsDetails, _wents) = (false, _wents + 1);
+        return DrawAsync(ReadAsync(address, _list!.Mix), _ => "back");
     }
 
     [JSInvokable]
@@ -109,10 +116,22 @@
         if (_list!.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart) is not { } result) return false;
         (_details, _showsDetails, _places) = (result.Chart, true, null);
         StateHasChanged();
-        _places = await PlacesOfAsync(result.Chart);
+        var places = await PlacesOfAsync(result.Chart);
+        if (_details == result.Chart) _places = places;
         StateHasChanged();
         return true;
     }
+
+    private static TaskCompletionSource AlreadyLanded()
+    {
+        var landed = new TaskCompletionSource();
+        landed.SetResult();
+        return landed;
+    }
+
+    private bool IsWaiting => !_landed.Task.IsCompleted;
+
+    private bool HasNews => _heard != _news;
 
     private async Task<ChartListAddress> ReadAsync(string address, MixEnum mix) => (await Addresses.Read(address, mix)).For(Reader != null);
 
@@ -120,64 +139,134 @@
 
     private async Task PressAsync(QuickFilterKind kind)
     {
-        while (_waits) await _drawing;
+        var wents = _wents;
+        while (IsWaiting) await _landed.Task;
+        if (_isGone || wents != _wents) return;
         if (_list!.Page.QuickFilters.FirstOrDefault(quick => quick.Kind == kind) is { } pressed) await WriteAsync(_asked.With(filter: pressed.Filter), "step", "top");
     }
 
     private Task WriteAsync(ChartListAddress asked, string writes, string goes)
     {
         if (asked.Written == _asked.Written) return Task.CompletedTask;
-        _writes = $"{_asks + 1} {writes}";
-        return DrawAsync(asked, goes);
+        _writes = $"{_reads + 1} {writes}";
+        return DrawAsync(Task.FromResult(asked), _ => goes);
     }
 
-    private Task DrawAsync(ChartListAddress asked, string goes) => _drawing = AskAsync(asked, goes);
+    private Task ReadAgainAsync() => DrawAsync(Task.FromResult(_asked), _ => _goes);
 
-    private async Task AskAsync(ChartListAddress asked, string goes)
+    private async Task DrawAsync(Task<ChartListAddress> address, Func<ChartListAddress, string?> goes)
     {
-        var mine = ++_asks;
-        (_asked, _waits) = (asked, true);
-        StateHasChanged();
-        var list = await _list!.AskAsync(Mediator, asked);
-        if (mine != _asks) return;
-        (_list, _waits, _drawn) = (list, false, $"{mine} {goes}");
-        StateHasChanged();
+        if (_isGone) return;
+        var mine = ++_reads;
+        if (!IsWaiting) _landed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            var asked = await address;
+            if (_isGone || mine != _reads) return;
+            (_goes, _asked) = (goes(asked), asked);
+            StateHasChanged();
+            var (news, isAllSaved) = (_news, _saves == 0);
+            var list = await (HasNews ? (_list! with { Asked = asked }).AgainAsync(Mediator) : _list!.AskAsync(Mediator, asked));
+            if (_isGone || mine != _reads) return;
+            _list = isAllSaved && news == _news ? list : list with { Theirs = _list!.Theirs };
+            if (isAllSaved) _heard = news;
+            if (_goes != null) _drawn = $"{mine} {_goes}";
+            _goes = null;
+        }
+        finally
+        {
+            if (!_isGone && mine == _reads)
+            {
+                _landed.TrySetResult();
+                StateHasChanged();
+            }
+        }
     }
 
-    private async Task ReadAgainAsync()
+    private void HearNews() => _news++;
+
+    private Task ReadWhatWasSavedAsync()
     {
-        _hasNews = false;
-        var mine = ++_asks;
-        var list = await (_list! with { Asked = _asked }).AgainAsync(Mediator);
-        if (mine != _asks) return;
-        (_list, _waits) = (list, false);
-        StateHasChanged();
+        HearNews();
+        return ReadAgainAsync();
     }
 
-    private Task DetailsTurnedAsync() => !_showsDetails && _hasNews ? ReadAgainAsync() : Task.CompletedTask;
+    private Task DetailsTurnedAsync() => !_showsDetails && HasNews ? ReadAgainAsync() : Task.CompletedTask;
 
     private async Task TurnToDoAsync(Guid chart)
     {
         var isOn = !_list!.Theirs.ToDo.Contains(chart);
-        if (isOn) await Mediator.Send(new SaveChartToListCommand(ChartListType.ToDo, chart));
-        else await Mediator.Send(new RemoveChartFromListCommand(ChartListType.ToDo, chart));
-        _list = _list!.WithToDo(chart, isOn);
+        _list = _list.WithToDo(chart, isOn);
+        HearNews();
+        await (_saving = SaveToDoAsync(_saving, chart, isOn));
         Toasts.Say(isOn ? L["Added to ToDo List!"] : L["Removed from ToDo List!"]);
-        if (_showsDetails) _hasNews = true;
-        else await ReadAgainAsync();
+        if (!_showsDetails) await ReadAgainAsync();
     }
 
-    private void Record(Chart chart) => (_recorded, _records) = (_list!.Page.Charts.First(result => result.Chart.Id == chart.Id), true);
+    private async Task SaveToDoAsync(Task before, Guid chart, bool isOn)
+    {
+        _saves++;
+        try
+        {
+            await before.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            if (isOn) await Mediator.Send(new SaveChartToListCommand(ChartListType.ToDo, chart));
+            else await Mediator.Send(new RemoveChartFromListCommand(ChartListType.ToDo, chart));
+        }
+        finally
+        {
+            _saves--;
+        }
+    }
+
+    private void Record(Chart chart)
+    {
+        if (_list!.Page.Charts.FirstOrDefault(result => result.Chart.Id == chart.Id) is { } result) (_recorded, _records) = (result, true);
+    }
 
     private async Task ShowAsAsync(UiDensity density)
     {
-        _density = density;
+        (_density, _hasPickedALook) = (density, true);
         StateHasChanged();
-        await UiSettings.SetSetting(Density, density.ToString());
-        if (Reader == null) await _script!.InvokeVoidAsync("remember", Density, density.ToString());
+        if (_isKeepingTheLook) return;
+        _isKeepingTheLook = true;
+        try
+        {
+            UiDensity kept;
+            do
+            {
+                kept = _density;
+                await UiSettings.SetSetting(Density, kept.ToString());
+            } while (kept != _density);
+
+            await RememberTheLookAsync();
+        }
+        finally
+        {
+            _isKeepingTheLook = false;
+        }
     }
 
-    private async Task<UiDensity?> KeptDensityAsync() => Enum.TryParse<UiDensity>(await UiSettings.GetSetting(Density), out var kept) ? kept : null;
+    private async Task AgreeOnTheLookAsync()
+    {
+        var kept = await KeptDensityAsync();
+        if (_hasPickedALook)
+        {
+            await RememberTheLookAsync();
+            return;
+        }
+
+        if (kept is not { } look || look == _density) return;
+        _density = look;
+        StateHasChanged();
+        await RememberTheLookAsync();
+    }
+
+    private async Task RememberTheLookAsync()
+    {
+        if (Reader == null && _script != null && !_isGone) await _script.InvokeVoidAsync("remember", Density, _density.ToString());
+    }
+
+    private async Task<UiDensity?> KeptDensityAsync() => Enum.TryParse<UiDensity>(await UiSettings.GetSetting(Density), out var kept) && Enum.IsDefined(kept) ? kept : null;
 
     private ChartInList InList(ChartSearchResult result) => new(result.Chart) { OfficialPlaces = async () => await PlacesOfAsync(result.Chart) ?? new OfficialPlaces(null, null) };
 

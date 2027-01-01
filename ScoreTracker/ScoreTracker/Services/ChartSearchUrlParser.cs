@@ -44,7 +44,7 @@ public static class ChartSearchUrlParser
             LegacyGradeMin = EnumValue<XXLetterGrade>(Str(query, "LegGrade")),
             RecordedFrom = Date(query, "RecFrom"),
             RecordedTo = Date(query, "RecTo") is { } to ? to.AddDays(1).AddTicks(-1) : null,
-            Sort = EnumValue<ChartSearchSort>(Str(query, "Sort")) ?? ChartSearchSort.Level,
+            Sort = EnumValue<ChartSearchSort>(Str(query, "Sort")) is { } sort and not ChartSearchSort.YoursFirst ? sort : ChartSearchSort.Level,
             SortDescending = Str(query, "Dir")?.ToLowerInvariant() != "asc",
             Page = null
         };
