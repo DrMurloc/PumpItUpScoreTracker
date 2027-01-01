@@ -4,26 +4,36 @@ namespace ScoreTracker.SharedKernel.Models;
 
 public sealed class ChartCatalog
 {
+    private readonly IReadOnlyDictionary<string, IReadOnlyList<Guid>> _addresses;
     private readonly IReadOnlyDictionary<Guid, ChartLineage> _byId;
     private readonly IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> _byMix;
+    private readonly IReadOnlyDictionary<Guid, SongLineage> _songsById;
     private readonly IReadOnlyDictionary<MixEnum, IReadOnlyList<VersionStamp>> _versions;
 
     public ChartCatalog(IReadOnlyList<ChartLineage> charts, IEnumerable<VersionStamp> versions)
-        : this(charts.GroupBy(chart => chart.SongId).Select(song => new SongLineage(song.Key, song.ToArray())).ToArray(),
-            charts, charts.ToDictionary(chart => chart.Id),
-            ByMix(charts.SelectMany(chart => chart.On), chart => chart.Mix,
+        : this(new SongAddresses(charts), versions)
+    {
+    }
+
+    private ChartCatalog(SongAddresses addresses, IEnumerable<VersionStamp> versions)
+        : this(addresses.Charts.GroupBy(chart => chart.SongId).Select(song => new SongLineage(song.Key, song.ToArray()))
+                .ToArray(), addresses.Songs,
+            addresses.Charts, addresses.Charts.ToDictionary(chart => chart.Id),
+            ByMix(addresses.Charts.SelectMany(chart => chart.On), chart => chart.Mix,
                 on => (IReadOnlyDictionary<Guid, Chart>)on.ToDictionary(chart => chart.Id)),
             ByMix(versions, version => version.Mix, on => (IReadOnlyList<VersionStamp>)on.ToArray()))
     {
     }
 
-    private ChartCatalog(IReadOnlyList<SongLineage> songs, IReadOnlyList<ChartLineage> charts,
-        IReadOnlyDictionary<Guid, ChartLineage> byId,
+    private ChartCatalog(IReadOnlyList<SongLineage> songs, IReadOnlyDictionary<string, IReadOnlyList<Guid>> addresses,
+        IReadOnlyList<ChartLineage> charts, IReadOnlyDictionary<Guid, ChartLineage> byId,
         IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> byMix,
         IReadOnlyDictionary<MixEnum, IReadOnlyList<VersionStamp>> versions)
     {
         Songs = songs;
         Charts = charts;
+        _songsById = songs.ToDictionary(song => song.Id);
+        _addresses = addresses;
         _byId = byId;
         _byMix = byMix;
         _versions = versions;
@@ -36,6 +46,11 @@ public sealed class ChartCatalog
     public ChartLineage? Find(Guid chartId)
     {
         return _byId.GetValueOrDefault(chartId);
+    }
+
+    public IReadOnlyList<SongLineage> SongsAt(string address)
+    {
+        return _addresses.GetValueOrDefault(address.ToLowerInvariant(), []).Select(song => _songsById[song]).ToArray();
     }
 
     public IReadOnlyDictionary<Guid, Chart> In(MixEnum mix)
@@ -57,9 +72,9 @@ public sealed class ChartCatalog
     {
         var before = _byId[learned.Id];
         var after = before with { On = Swap(before.On, before.In(learned.Mix)!, learned) };
-        var song = Songs.First(each => each.Id == before.SongId);
+        var song = _songsById[before.SongId];
         return new ChartCatalog(
-            Swap(Songs, song, song with { Charts = Swap(song.Charts, before, after) }),
+            Swap(Songs, song, song with { Charts = Swap(song.Charts, before, after) }), _addresses,
             Swap(Charts, before, after),
             new Dictionary<Guid, ChartLineage>(_byId) { [learned.Id] = after },
             new Dictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>>(_byMix)
