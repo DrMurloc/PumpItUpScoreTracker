@@ -119,6 +119,26 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CHLIST-018")]
+    public async Task ACrossThatIsPressedWhileAnAnswerIsOutTakesItsConditionOutOfTheNewestFilter()
+    {
+        var (never, late) = (new TaskCompletionSource(), new TaskCompletionSource<FilterAsOptions>());
+        var page = Open("?Filter=level = S22 and skill = 'Twists'");
+        Meanwhile = asked => asked.Filter!.Contains("level = S22", StringComparison.Ordinal) ? never.Task : Task.CompletedTask;
+        await page.Find(".piu-quick input").ChangeAsync(new ChangeEventArgs { Value = true });
+        page.WaitForAssertion(() => Assert.Equal("level = S22 and skill = 'Twists' and passed = false", _listed[^1].Filter));
+        Mediator.Setup(m => m.Send(It.IsAny<GetFilterOptionsQuery>(), It.IsAny<CancellationToken>())).Returns(late.Task);
+
+        var press = page.FindAll(".cl-said .out")[0].ClickAsync(new MouseEventArgs());
+        Assert.False(press.IsCompleted);
+        late.SetResult(_charts.Options("level = S22 and skill = 'Twists' and passed = false"));
+        await press;
+
+        Assert.Equal("/Charts?Filter=skill = 'Twists' and passed = false", AddressOf(page));
+        Assert.Null(page.Find("[data-cl-live]").GetAttribute("aria-busy"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHLIST-018")]
     public async Task ClearTakesTheWholeFilterAndLeavesTheSearch()
     {
         var page = Open("?Text=slam&Filter=level = S22 and skill = 'Twists' and passed = false&Sort=Name");

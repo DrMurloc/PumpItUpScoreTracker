@@ -129,8 +129,16 @@
 
     private async Task TakeOutAsync(PqlHelpCondition condition)
     {
-        while (_waits) await _drawing;
-        if (_list!.Page.Conditions.FirstOrDefault(each => each.Text == condition.Text) is { } still) await StepAsync(still.Without);
+        var (filter, still) = (_list!.Asked.Filter, condition);
+        while (_asked.Filter != filter)
+        {
+            filter = _asked.Filter;
+            var now = await Mediator.Send(new GetFilterOptionsQuery(_list.Mix, _list.Reader, filter ?? "") { Open = [] });
+            still = now.Conditions.FirstOrDefault(each => each.Text == condition.Text);
+            if (still == null) return;
+        }
+
+        await StepAsync(still.Without);
     }
 
     private Task ToPartAsync(FilterPart? part) => part == null ? _drawer.TurnToPqlAsync() : Task.CompletedTask;
