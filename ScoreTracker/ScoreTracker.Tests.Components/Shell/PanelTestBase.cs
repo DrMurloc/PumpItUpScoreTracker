@@ -41,7 +41,7 @@ public abstract class PanelTestBase : ComponentTestBase
         GivenCommunities();
         Services.AddSingleton(SearchDestinationsBuilderTests.Texts);
         Services.AddMemoryCache();
-        Services.AddScoped<SearchFiles>().AddScoped<PanelModelFactory>();
+        Services.AddScoped<SearchFiles>().AddScoped<PanelModelFactory>().AddSingleton<AdminNews>();
         Services.AddSingleton(Mock.Of<IImportCredentialClientStore>()).AddSingleton<IUiNotificationHub, UiNotificationHub>()
             .AddScoped<BrokenScorePreference>().AddTransient<ScoreImport>();
     }

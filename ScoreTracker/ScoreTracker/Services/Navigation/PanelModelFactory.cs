@@ -20,6 +20,7 @@ public sealed class PanelModelFactory(
     ICurrentUserAccessor currentUser,
     FeatureGate features,
     SearchFiles files,
+    AdminNews news,
     IMemoryCache cache,
     IStringLocalizer<App> l)
 {
@@ -85,7 +86,8 @@ public sealed class PanelModelFactory(
                 Destinations.All.Where(d => d.NeedsRecap && !shell.HasRecap).Select(d => d.Id).ToArray(),
                 communities, await levels, tournaments))
         {
-            Here = WorthKeeping(shell, offered.ContainsKey, tournaments)
+            Here = WorthKeeping(shell, offered.ContainsKey, tournaments),
+            Admin = currentUser.IsLoggedInAsAdmin ? news.AtAGlance() : null
         };
     }
 

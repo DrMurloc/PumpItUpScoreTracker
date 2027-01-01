@@ -13,6 +13,12 @@
         <div>
             <PanelGroup Title="@L["Leaderboards"]" Entries="Menu[DestinationGroup.Leaderboards]" InParts="true" />
         </div>
+        @if (Admin != null)
+        {
+            <div data-extra>
+                <PanelAdmin Admin="Admin" Path="@Path" />
+            </div>
+        }
     </div>
     <div class="sh-strip">
         @foreach (var entry in Menu[DestinationGroup.Community].Concat(Menu[DestinationGroup.About]))
@@ -24,4 +30,8 @@
 
 @code {
     [Parameter] [EditorRequired] public ILookup<DestinationGroup, PanelEntry> Menu { get; set; } = null!;
+
+    [Parameter] public AdminAtAGlance? Admin { get; set; }
+
+    [Parameter] public string Path { get; set; } = "";
 }

@@ -85,6 +85,8 @@ public sealed class RecentPageAddressTests : PanelTestBase
     [InlineData("/Developers/3f1a5a1e-0000-0000-0000-000000000000/code")]
     [InlineData("/Admin")]
     [InlineData("/Admin/Toggles")]
+    [InlineData("/Admin/Ratings")]
+    [InlineData("/Admin/Ratings/rollup-season-stats")]
     [InlineData("/not-found")]
     [InlineData("/Error")]
     [InlineData("/nothing-here")]
