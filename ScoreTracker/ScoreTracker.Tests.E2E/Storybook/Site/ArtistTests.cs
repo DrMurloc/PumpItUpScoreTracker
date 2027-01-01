@@ -89,7 +89,7 @@ public sealed class ArtistTests(StorybookFixture storybook) : LabTest(storybook)
         }, "**/Artists/banya?Show=All");
         await FramesAsync(10);
 
-        await AddressIsAsync("Lab/SongArtist");
+        Assert.Equal("/Lab/SongArtist", await Page.EvaluateAsync<string>("location.pathname + location.search"));
         await Expect(Way("On Phoenix 2")).ToHaveAttributeAsync("aria-current", "page");
         await Expect(Page.Locator(".piu-songcard")).ToHaveCountAsync(30);
     }
