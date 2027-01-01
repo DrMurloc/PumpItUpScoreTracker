@@ -191,7 +191,7 @@ internal static class PqlFields
     {
         WaitsForEveryMix = true,
         Values = new PqlValues([PqlLife.Uprated, PqlLife.Downrated, PqlLife.Back]),
-        NamesOf = row => PqlLife.ChangesOf(row.Facts)
+        NamesOf = row => PqlLife.ChangesOf(row.Chart, row.Facts.Life)
     };
 
     public static readonly PqlField Debut = new("debut", "New in this mix", PqlKind.YesNo)

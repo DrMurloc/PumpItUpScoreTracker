@@ -82,21 +82,14 @@ internal static class PqlLife
         return new PqlLevel(PqlSides.Of(side), side == ChartTypeCategory.CoOp ? chart.PlayerCount : (int)chart.Level);
     }
 
-    public static IReadOnlyList<string>? ChangesOf(PqlChart facts)
+    public static IReadOnlyList<string>? ChangesOf(Chart chart, IReadOnlyList<Chart> life)
     {
-        var chart = facts.Chart;
-        var was = facts.Life.LastOrDefault(other =>
+        var was = life.LastOrDefault(other =>
             !other.Mix.IsBesideTheMainLine() && other.Mix.DisplayOrder() < chart.Mix.DisplayOrder());
         if (was == null) return null;
         var changes = new List<string>();
-        if (chart.Type != ChartType.CoOp && AreOnOneScale(was, chart) && was.Level != chart.Level)
-            changes.Add(chart.Level > was.Level ? Uprated : Downrated);
+        if (LevelChange.Between(was, chart) is { } levels and not 0) changes.Add(levels > 0 ? Uprated : Downrated);
         if (!chart.Mix.IsBesideTheMainLine() && was.Mix != chart.Mix.GetMixBefore()) changes.Add(Back);
         return changes.Count == 0 ? null : changes;
-    }
-
-    private static bool AreOnOneScale(Chart was, Chart now)
-    {
-        return was.Mix.HasTheOldScale() == now.Mix.HasTheOldScale() && was.Slot == now.Slot;
     }
 }

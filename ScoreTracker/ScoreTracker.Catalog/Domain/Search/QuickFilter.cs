@@ -46,7 +46,7 @@ internal sealed record QuickFilter(QuickFilterKind Kind, string Filter)
 
         QuickFilter? Changed(string change)
         {
-            if (mix.GetMixBefore() is not { } before || before.HasTheOldScale() != mix.HasTheOldScale()) return null;
+            if (mix.GetMixBefore() is not { } before || !LevelChange.AreOnOneScale(before, mix)) return null;
             var moved = $"{PqlFields.Change} = {PqlText.Quote(change)}{there}";
             var fromThere = $"{moved} and {PqlFields.OnMix} = {Named(before)}";
             return new QuickFilter(kind, context.CountOf(moved) == context.CountOf(fromThere) ? moved : fromThere) { MixBefore = before };
