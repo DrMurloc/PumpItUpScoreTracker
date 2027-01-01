@@ -12,6 +12,7 @@
     <InternalsVisibleTo Include="ScoreTracker.Tests" />
     <InternalsVisibleTo Include="ScoreTracker.Tests.Components" />
     <InternalsVisibleTo Include="ScoreTracker.Tests.Integration" />
+    <InternalsVisibleTo Include="ScoreTracker.Tests.E2E" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
