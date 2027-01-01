@@ -26,6 +26,7 @@ public sealed class ChartListAddressTests
         foreach (var mix in Enum.GetValues<MixEnum>()) Seed(mix, []);
         Seed(MixEnum.Phoenix2, ["1.00.0", "1.01.0", "1.02.0", "1.03.0"], A(ChartType.Single, 20), A(ChartType.Double, 20), A(ChartType.CoOp, 2), A(ChartType.CoOp, 3));
         Seed(MixEnum.XX, ["1.00.0", "2.08.0"], A(ChartType.Single, 20, seconds: 0), A(ChartType.Double, 20), A(ChartType.DoublePerformance, 21));
+        Seed(MixEnum.Infinity, ["1.10"], A(ChartType.Single, 16), A(ChartType.CoOp, 4), A(ChartType.CoOp, 16, players: 2), A(ChartType.CoOp, 18, players: 2));
         Seed(MixEnum.Prex3, ["Release"], A(ChartType.Single, 9, slot: LegacySlot.Crazy), A(ChartType.Single, 6, slot: LegacySlot.Hard));
     }
 
@@ -117,6 +118,11 @@ public sealed class ChartListAddressTests
     [InlineData(MixEnum.XX, "LevelMax=10", "level <= 10")]
     [InlineData(MixEnum.XX, "DurMax=130", "duration in (0:00-2:10, none)")]
     [InlineData(MixEnum.XX, "LegGrade=S&PhxMin=900000", "grade >= 'S'")]
+    [InlineData(MixEnum.Infinity, "LevelMax=5", "level <= 5")]
+    [InlineData(MixEnum.Infinity, "LevelMin=15&LevelMax=20&Type=Single,CoOp", "level between 15-20 and type in ('Single', 'Co-op')")]
+    [InlineData(MixEnum.Infinity, "LevelMin=16&LevelMax=16&Type=CoOp", "level = 16 and type = 'Co-op'")]
+    [InlineData(MixEnum.Infinity, "LevelMax=5&CoOp=2", "level = CoOp2 and level <= 5")]
+    [InlineData(MixEnum.Infinity, "CoOp=2&Type=CoOp", "level = CoOp2")]
     [InlineData(MixEnum.Prex3, "Slots=Crazy,Hard", "level in (Hard, Crazy)")]
     [InlineData(MixEnum.Prex3, "Slots=Crazy&LevelMin=9&LevelMax=9", "level = Crazy9")]
     [InlineData(MixEnum.Prex3, "Slots=Crazy&LevelMin=7&Type=Single", "level >= Crazy7 and type = 'Single'")]
@@ -194,9 +200,10 @@ public sealed class ChartListAddressTests
             .ReturnsAsync(versions.Select((name, i) => new MixVersionRecord(mix, name, null, i, 1)).ToArray());
     }
 
-    private static Chart A(ChartType type, int level, int seconds = 120, LegacySlot? slot = null)
+    private static Chart A(ChartType type, int level, int seconds = 120, LegacySlot? slot = null, int? players = null)
     {
         var chart = new ChartBuilder().WithType(type).WithLevel(level).Lasting(seconds);
+        if (players is { } count) chart.WithPlayerCount(count);
         return slot is { } name ? chart.WithSlot(name) : chart;
     }
 }

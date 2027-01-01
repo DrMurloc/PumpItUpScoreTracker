@@ -111,19 +111,22 @@ internal sealed class OlderChartListKeys(ChartListKeys keys)
         if (to < LowestLevel) return [$"level < {LowestLevel}"];
         if (from > to) return [$"level >= {from}", $"level <= {to}"];
         if (slots.Count > 0) return [Level(slots.Select(slot => new Side(slot.ToString(), from, to))), ..Types(types), ..Players(players)];
-        if (players.Length > 0) return PlayersWithin(players, from, to, types);
-        if (from == null && to == null) return Types(types);
+        if (from == null && to == null && players.Length == 0) return Types(types);
+
+        var coOpsHere = charts.Where(chart => chart.Type == ChartType.CoOp).ToArray();
+        var levelsArePlayers = coOpsHere.Count(chart => chart.Level != chart.PlayerCount) * 2 <= coOpsHere.Length;
+        if (players.Length > 0) return PlayersWithin(players, from, to, types, levelsArePlayers);
 
         var fewest = from > FewestPlayers ? from : null;
         var most = to < MostPlayers ? to : null;
-        var coOps = (fewest ?? FewestPlayers) <= (most ?? MostPlayers) ? new Side(CoOps, fewest, most) : null;
+        var coOps = levelsArePlayers && (fewest ?? FewestPlayers) <= (most ?? MostPlayers) ? new Side(CoOps, fewest, most) : null;
         var bySides = new Side("", from, to);
         return types switch
         {
             [ChartType.CoOp] when coOps != null => [Level([coOps])],
             [ChartType.Single] => [Level([bySides with { Letters = "S" }]), ..BringsOthers(types[0]) ? Types(types) : []],
             [ChartType.Double] => [Level([bySides with { Letters = "D" }]), ..BringsOthers(types[0]) ? Types(types) : []],
-            _ => coOps != null && (types.Count == 0 || types.Contains(ChartType.CoOp)) && charts.Any(chart => chart.Type == ChartType.CoOp)
+            _ => coOps != null && (types.Count == 0 || types.Contains(ChartType.CoOp)) && coOpsHere.Length > 0
                 ? [Level([bySides, coOps]), ..Types(types)]
                 : [Level([bySides]), ..Types(types)]
         };
@@ -136,10 +139,11 @@ internal sealed class OlderChartListKeys(ChartListKeys keys)
     }
 
     private static IEnumerable<string> PlayersWithin(IReadOnlyList<int> players, int? from, int? to,
-        IReadOnlyList<ChartType> types)
+        IReadOnlyList<ChartType> types, bool levelsArePlayers)
     {
         var others = types.Contains(ChartType.CoOp) ? [] : Types(types);
-        var within = players.Where(count => count >= (from ?? LowestLevel) && count <= (to ?? HighestLevel)).ToArray();
+        if (from == null && to == null) return [..Players(players), ..others];
+        var within = players.Where(count => levelsArePlayers && count >= (from ?? LowestLevel) && count <= (to ?? HighestLevel)).ToArray();
         return within.Length > 0 ? [..Players(within), ..others]
             : [..Players(players), Level([new Side("", from, to)]), ..others];
     }
