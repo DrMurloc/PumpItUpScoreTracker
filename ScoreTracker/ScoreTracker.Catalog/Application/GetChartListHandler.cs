@@ -37,7 +37,7 @@ internal sealed class GetChartListHandler(PqlFactReader filters, ChartFactReader
         var page = new ChartListPage(
             await Results(shown.ToArray(), withCounts, areKept: isAFile, bests, cancellationToken), found.Length, number)
         {
-            Filter = search.Filter, IsWhole = search.IsWhole, LeftOut = search.LeftOut,
+            Filter = filter, WrittenFilter = search.Written, IsWhole = search.IsWhole, LeftOut = search.LeftOut,
             Meant = named?.Meant is { } meant ? $"{meant} {typed.LevelAsSaid}".TrimEnd() : null
         };
         return isAFile

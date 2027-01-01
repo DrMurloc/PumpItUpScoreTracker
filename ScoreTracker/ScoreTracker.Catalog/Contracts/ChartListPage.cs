@@ -8,6 +8,8 @@ public sealed record ChartListPage(IReadOnlyList<ChartSearchResult> Charts, int 
 {
     public string Filter { get; init; } = "";
 
+    public string WrittenFilter { get; init; } = "";
+
     public bool IsWhole { get; init; } = true;
 
     public IReadOnlyList<LeftOutOfAFilter> LeftOut { get; init; } = [];

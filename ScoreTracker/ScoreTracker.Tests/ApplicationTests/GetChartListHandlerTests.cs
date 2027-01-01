@@ -166,7 +166,17 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
 
         var list = await List(filter: filter);
 
-        Assert.Equal((isWhole, kept, count), (list.IsWhole, list.Filter, list.Count));
+        Assert.Equal((isWhole, kept, count), (list.IsWhole, list.WrittenFilter, list.Count));
+    }
+
+    [Fact]
+    public async Task TheFilterComesBackAsItWasTypedBesideTheWayItsWritten()
+    {
+        SeedQuickFilters();
+
+        var list = await List(filter: "version = '1.03' and not passed");
+
+        Assert.Equal(("version = '1.03' and not passed", "version = '1.03.0' and passed = false"), (list.Filter, list.WrittenFilter));
     }
 
     [Fact]
@@ -186,7 +196,7 @@ public sealed class GetChartListHandlerTests : FilterHandlerTestBase
 
         var list = await List(filter: "level >= 20 and passed = false and grade < 'S'");
 
-        Assert.Equal(("level >= 20 and passed = false and grade < 'S'", 5), (list.Filter, list.Count));
+        Assert.Equal(("level >= 20 and passed = false and grade < 'S'", 5), (list.WrittenFilter, list.Count));
         Assert.Equal([new LeftOutOfAFilter("passed", "passed = false"), new LeftOutOfAFilter("grade", "grade < 'S'")], list.LeftOut);
         Assert.Equal([("level >= 20", "passed = false and grade < 'S'", 6)], list.Conditions.Select(each => (each.Text, each.Without, each.CountWithout)));
     }
