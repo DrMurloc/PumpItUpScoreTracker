@@ -18,6 +18,8 @@ public sealed record ChartListPage(IReadOnlyList<ChartSearchResult> Charts, int 
 
     public int? CountWithoutText { get; init; }
 
+    public int CountBeforeExceed { get; init; }
+
     public string? Meant { get; init; }
 
     public IReadOnlyList<ChartListQuickFilter> QuickFilters { get; init; } = [];

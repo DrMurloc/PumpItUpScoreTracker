@@ -28,6 +28,11 @@ internal sealed class PqlContext
         Meanings = new PqlMeanings(this);
     }
 
+    public static PqlContext OfEveryMix(PqlMixes mixes, PqlPlayer player, Guid? userId, CancellationToken cancellation)
+    {
+        return new PqlContext(mixes, player, new GetPqlHelpQuery(mixes.Each, userId, "") { OffersEveryMix = true }, cancellation);
+    }
+
     public PqlMixes Mixes { get; }
 
     public PqlPlayer Player { get; }
