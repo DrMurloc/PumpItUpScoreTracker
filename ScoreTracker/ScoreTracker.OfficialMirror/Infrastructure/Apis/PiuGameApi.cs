@@ -575,7 +575,7 @@ internal sealed class PiuGameApi : IPiuGameApi
         if (response.RequestMessage?.RequestUri?.AbsolutePath.Contains("ssoc", StringComparison.OrdinalIgnoreCase) ==
             true)
             throw new SsoBounceException(
-                $"Bounced to the am-pass SSO handshake ({response.RequestMessage.RequestUri}); retrying now that session cookies are set.");
+                $"Bounced to the am-pass SSO handshake ({response.RequestMessage.RequestUri.GetLeftPart(UriPartial.Path)}); retrying now that session cookies are set.");
     }
 
     private sealed class SsoBounceException : HttpRequestException

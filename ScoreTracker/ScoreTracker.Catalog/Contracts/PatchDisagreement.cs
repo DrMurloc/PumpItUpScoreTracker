@@ -17,6 +17,8 @@ namespace ScoreTracker.Catalog.Contracts;
 [JsonDerivedType(typeof(SeveralInTheCatalog), nameof(SeveralInTheCatalog))]
 [JsonDerivedType(typeof(OtherChartsOnPhoenix2), nameof(OtherChartsOnPhoenix2))]
 [JsonDerivedType(typeof(OnOtherMixes), nameof(OnOtherMixes))]
+[JsonDerivedType(typeof(SameNameByAnother), nameof(SameNameByAnother))]
+[JsonDerivedType(typeof(RiseSinglesLeft), nameof(RiseSinglesLeft))]
 [JsonDerivedType(typeof(PairLeftOpen), nameof(PairLeftOpen))]
 [JsonDerivedType(typeof(NoticeUnread), nameof(NoticeUnread))]
 [JsonDerivedType(typeof(SongsMissing), nameof(SongsMissing))]
@@ -60,6 +62,12 @@ public sealed record OtherChartsOnPhoenix2(IReadOnlyList<UpdateChart> OnlyInTheC
 
 [ExcludeFromCodeCoverage]
 public sealed record OnOtherMixes(IReadOnlyList<MixEnum> Mixes) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record SameNameByAnother(string Name, string Artist) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record RiseSinglesLeft(IReadOnlyList<int> Levels) : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
 public sealed record PairLeftOpen(UpdateChart Chart, IReadOnlyList<int> RiseLevels) : PatchDisagreement;

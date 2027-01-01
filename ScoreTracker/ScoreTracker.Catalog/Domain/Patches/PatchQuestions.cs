@@ -9,6 +9,7 @@ internal static class PatchQuestions
 {
     public const string None = "";
     public const string IsNew = "new";
+    public const string OnRiseAlone = "on rise alone";
     public const string ItHasIt = "it has it";
     public const string AsTheNoticeSays = "notice";
     public const string AsTheBoardsSay = "boards";
@@ -28,7 +29,7 @@ internal static class PatchQuestions
     {
         return Of(song).Select(question => question.About switch
         {
-            TwoSpeeds or SomethingLikeIt => question,
+            TwoSpeeds or SomethingLikeIt or SameNameByAnother => question,
             NotOneVideo { Videos.Count: > 0 } several => question with { Choices = several.Videos.Select(video => video.Id).ToArray() },
             NotOneVideo when Spare(song).Concat(ofNoSong).Select(video => video.Id).Distinct().ToArray() is { Length: > 0 } spare => question with { Choices = spare },
             _ => null
@@ -49,6 +50,8 @@ internal static class PatchQuestions
         NothingSays missing => [new PatchQuestion(KeyOf(missing.What), about, null, missing.What == PatchDetail.StepArtist)],
         KoreanNameTaken => [new PatchQuestion(KoreanName, about, null)],
         SomethingLikeIt like => [new PatchQuestion("song", about, [.. like.Names, IsNew])],
+        SameNameByAnother another => [new PatchQuestion("song", about, [another.Name, IsNew])],
+        RiseSinglesLeft => [new PatchQuestion("rise alone", about, [OnRiseAlone])],
         SeveralInTheCatalog or OnOtherMixes => [new PatchQuestion("song", about, [IsNew])],
         PairLeftOpen open => [new PatchQuestion($"pair of {open.Chart}", about, [.. open.RiseLevels.Select(level => level.ToString(CultureInfo.InvariantCulture)), IsNew])],
         NoticeUnread unread => [new PatchQuestion($"charts of {unread.Words}", about, null, true)],

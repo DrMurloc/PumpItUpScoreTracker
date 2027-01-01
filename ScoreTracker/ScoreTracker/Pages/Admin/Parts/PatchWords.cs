@@ -58,6 +58,8 @@ public static class PatchWords
         OtherChartsOnPhoenix2 charts => $"Phoenix 2 has it already, with other charts. {Apart("The catalog has", charts.OnlyInTheCatalog, charts.OnlyInTheUpdate, "the catalog doesn’t")}",
         OnOtherMixes { Mixes.Count: 0 } => "The catalog has it already, without a chart.",
         OnOtherMixes other => $"The catalog has it already, on {Listed(other.Mixes.OrderByDescending(mix => mix.DisplayOrder()).Take(MixesNamed).Select(mix => mix.GetName()).Concat(other.Mixes.Count > MixesNamed ? [$"{other.Mixes.Count - MixesNamed} more"] : []))}.",
+        SameNameByAnother another => $"The catalog has “{another.Name}” from RISE, by {another.Artist}. It may be another song.",
+        RiseSinglesLeft left => $"RISE also has {Listed(left.Levels.Select(level => $"S{level}"))}, which no chart of the update comes from.",
         PairLeftOpen open => $"{open.Chart} is more than one level from the RISE single it may come from: {Listed(open.RiseLevels.Select(level => $"S{level}"))}.",
         NoticeUnread unread => $"The notice says “{unread.Words}”, which can’t be read.",
         SongsMissing songs => $"The notice says {songs.Promised} songs, and {songs.Listed} could be read.",
@@ -97,7 +99,8 @@ public static class PatchWords
         (NothingSays { What: PatchDetail.Charts }, _) => "Its charts",
         (NothingSays { What: PatchDetail.Jacket }, _) or (NotOneBoardSong, "jacket") => "Its jacket’s address",
         (NothingSays or NotOneBoardSong or KoreanNameTaken, _) => "Its Korean name, as PIUGAME writes it",
-        (SomethingLikeIt, _) => "Is it the same song?",
+        (SomethingLikeIt or SameNameByAnother, _) => "Is it the same song?",
+        (RiseSinglesLeft, _) => "What about them?",
         (SeveralInTheCatalog or OnOtherMixes, _) => "What is it?",
         (PairLeftOpen open, _) => $"Which RISE chart is {open.Chart}?",
         (NoticeUnread unread, _) => $"What “{unread.Words}” means",
@@ -117,7 +120,8 @@ public static class PatchWords
         VideoOfNoChart { Chart: { } chart } => $"Yes, add {chart}",
         OtherChartsOnTheBoards others => choice == "boards" ? $"The boards’{(others.OnlyOnTheBoards.Count == 0 ? "" : $": {Named(others.OnlyOnTheBoards)}")}" : $"The notice’s{(others.OnlyInTheUpdate.Count == 0 ? "" : $": {Named(others.OnlyInTheUpdate)}")}",
         TwoSpeeds speeds => $"{choice}, {(choice == speeds.Notice ? "as the notice says" : "as its videos say")}",
-        SomethingLikeIt => choice == New ? "No, it’s another song" : $"Yes, it’s {choice}",
+        SomethingLikeIt or SameNameByAnother => choice == New ? "No, it’s another song" : $"Yes, it’s {choice}",
+        RiseSinglesLeft => "They stay on RISE alone",
         SeveralInTheCatalog or OnOtherMixes => "A new song, beside what the catalog has",
         PairLeftOpen => choice == New ? "None, it’s a new chart" : $"RISE’s S{choice}",
         _ => choice
@@ -134,7 +138,8 @@ public static class PatchWords
             VideoOfNoChart or NoticeUnread when choice.Length == 0 => "It was left out.",
             VideoOfNoChart => $"It shows {choice}.",
             OtherChartsOnTheBoards => $"It {goes} in with the {(choice == "boards" ? "boards’" : "notice’s")}.",
-            SomethingLikeIt => choice == New ? "It’s another song." : $"It’s {choice}.",
+            SomethingLikeIt or SameNameByAnother => choice == New ? "It’s another song." : $"It’s {choice}.",
+            RiseSinglesLeft => "They stay on RISE alone.",
             SeveralInTheCatalog or OnOtherMixes => $"It {goes} in as a new song.",
             PairLeftOpen open => choice == New ? $"{open.Chart} is a new chart." : $"{open.Chart} is RISE’s S{choice}.",
             NoticeUnread => $"It means {choice}.",
@@ -167,7 +172,7 @@ public static class PatchWords
     private static string InWords(this VideosInNumbers found)
     {
         var without = found.Charts - found.ChartsWithOne;
-        return $"{TroubleWords.Times(found.Videos, "video")}, {(without == 0 ? "and every chart has exactly one" : without == found.Charts ? $"and none of {TroubleWords.Times(found.Charts, "chart")} has exactly one" : $"and all but {Number(without)} of {found.Charts} charts have exactly one")}";
+        return found.Charts == 0 ? TroubleWords.Times(found.Videos, "video") : $"{TroubleWords.Times(found.Videos, "video")}, {(without == 0 ? "and every chart has exactly one" : without == found.Charts ? $"and none of {TroubleWords.Times(found.Charts, "chart")} has exactly one" : $"and all but {Number(without)} of {found.Charts} charts have exactly one")}";
     }
 
     private static string InWords(this BoardsInNumbers found) => $"{TroubleWords.Times(found.Jackets, "jacket")}, {TroubleWords.Times(found.KoreanNames, "Korean name")}";

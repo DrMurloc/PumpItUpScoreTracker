@@ -1038,6 +1038,25 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "RUNLOG-003")]
+    public async Task AHandshakeThatNeverEndsSaysWhereItStoppedButNotWhatItsAddressCarried()
+    {
+        using var site = SiteAnswering(visit =>
+        {
+            if (visit.Request.Url!.AbsolutePath != "/ssoc") visit.Response.Redirect("/ssoc?ticket=a-secret");
+            visit.Response.Close();
+        });
+        var address = site.Prefixes.Single().TrimEnd('/');
+        var api = BuildApi("", new PiuGameConfiguration { Phoenix2BaseUrl = address, RetryBaseDelayMilliseconds = 0 });
+        using var visitor = api.ClientForAVisitor(MixEnum.Phoenix2);
+
+        var failed = await Assert.ThrowsAnyAsync<HttpRequestException>(() => api.GetUpdateNotices(MixEnum.Phoenix2, visitor, CancellationToken.None));
+
+        Assert.Contains($"{address}/ssoc", failed.Message);
+        Assert.DoesNotContain("a-secret", failed.ToString());
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-003")]
     public async Task ABoardListGivesEachChartWithItsSongAndItsJacket()
     {

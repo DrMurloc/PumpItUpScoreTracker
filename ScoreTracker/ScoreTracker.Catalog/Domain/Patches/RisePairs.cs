@@ -1,6 +1,6 @@
 namespace ScoreTracker.Catalog.Domain.Patches;
 
-internal sealed record RisePairs(IReadOnlyDictionary<int, int> RiseOf, IReadOnlyList<(int Arcade, IReadOnlyList<int> Rise)> Open)
+internal sealed record RisePairs(IReadOnlyDictionary<int, int> RiseOf, IReadOnlyList<(int Arcade, IReadOnlyList<int> Rise)> Open, IReadOnlyList<int> Left)
 {
     private const int MostLevelsApart = 1;
     private const int StillNear = 2;
@@ -20,7 +20,8 @@ internal sealed record RisePairs(IReadOnlyDictionary<int, int> RiseOf, IReadOnly
             else j++;
 
         var left = rise.Except(pairs.Values).ToArray();
-        return new RisePairs(pairs, arcade.Where(level => !pairs.ContainsKey(level)).Select(level => (level, (IReadOnlyList<int>)left.Where(other => Math.Abs(level - other) <= StillNear).ToArray())).Where(each => each.Item2.Count > 0).ToArray());
+        var open = arcade.Where(level => !pairs.ContainsKey(level)).Select(level => (Arcade: level, Rise: (IReadOnlyList<int>)left.Where(other => Math.Abs(level - other) <= StillNear).ToArray())).Where(each => each.Rise.Count > 0).ToArray();
+        return new RisePairs(pairs, open, left.Except(open.SelectMany(each => each.Rise)).ToArray());
 
         int Taken(int i, int j) => Math.Abs(arcade[i] - rise[j]) switch { 0 => 2 + best[i + 1, j + 1], <= MostLevelsApart => 1 + best[i + 1, j + 1], _ => -1 };
     }

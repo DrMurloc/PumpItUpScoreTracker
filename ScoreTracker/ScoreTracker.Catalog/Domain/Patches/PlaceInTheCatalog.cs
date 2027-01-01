@@ -37,8 +37,8 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
         else known = same.FirstOrDefault();
 
         if (same.Length == 0 && Alike(song, key) is { } like)
-            if (song.ChoiceIn(like) is not { } choice) return Is(PatchStanding.Doubtful, like);
-            else if (catalog.Songs.Where(each => each.Name == choice).ToArray() is { Length: > 0 } chosen)
+            if (song.ChoiceIn(like) is not { } which) return Is(PatchStanding.Doubtful, like);
+            else if (catalog.Songs.Where(each => each.Name == which).ToArray() is { Length: > 0 } chosen)
                 if (chosen is [var one]) known = one;
                 else return Is(PatchStanding.Doubtful, new SeveralInTheCatalog(chosen.Select(each => each.Name).ToArray()));
 
@@ -49,10 +49,17 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
             known = null;
         }
 
+        if (known is { Artist: { } onRise } && known.On(MixEnum.Phoenix2).Count == 0 && !ArtistsOf(song).Contains(ArtistKey(onRise)))
+        {
+            var another = new SameNameByAnother(known.Name, onRise);
+            if (song.ChoiceIn(another) is not { } choice) return Is(PatchStanding.Doubtful, another);
+            if (choice == PatchQuestions.IsNew) known = null;
+        }
+
         if (known?.On(MixEnum.Phoenix2) is { Count: > 0 } there) return OnPhoenix2(song with { SongId = known.Id }, known, there);
         if (SharesItsKoreanName(song, known) is { Count: > 0 } sharing) return Is(PatchStanding.Doubtful, new KoreanNameTaken(song.KoreanName!, sharing));
         if (known == null) return Is(PatchStanding.New);
-        song = song with { SongId = known.Id, Charts = Paired(song, known.On(MixEnum.Rise), said) };
+        song = song with { SongId = known.Id, Charts = Paired(song, known.On(MixEnum.Rise), said, true) };
         return Is(PatchStanding.Joins);
 
         PatchSongRecord Is(PatchStanding standing, params PatchDisagreement[] why) => song with { Standing = standing, Disagreements = [.. song.Disagreements, .. said, .. why] };
@@ -69,11 +76,11 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
 
         var said = new List<PatchDisagreement>();
         var left = known.On(MixEnum.Rise).Where(chart => there.All(each => each.Id != chart.Id)).ToArray();
-        song = song with { Standing = PatchStanding.IsPartlyIn, Charts = Paired(song, left, said) };
+        song = song with { Standing = PatchStanding.IsPartlyIn, Charts = Paired(song, left, said, false) };
         return song with { Disagreements = [.. song.Disagreements.Where(about => about switch { NotOneVideo one => missing.Contains(one.Chart), NothingSays { What: PatchDetail.StepArtist } nobody => nobody.Charts.Intersect(missing).Any(), _ => false }), .. said] };
     }
 
-    private static PatchChartRecord[] Paired(PatchSongRecord song, IReadOnlyCollection<CatalogChart> rise, List<PatchDisagreement> said)
+    private static PatchChartRecord[] Paired(PatchSongRecord song, IReadOnlyCollection<CatalogChart> rise, List<PatchDisagreement> said, bool saysWhatIsLeft)
     {
         var singles = rise.Where(chart => chart.Chart.Type == ChartType.Single).ToLookup(chart => chart.Chart.Level, chart => chart.Id);
         var pairs = RisePairs.Of(song.Charts.Where(chart => chart is { Chart.Type: ChartType.Single, IsThere: false }).Select(chart => chart.Chart.Level), singles.Select(level => level.Key));
@@ -85,6 +92,7 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
             else if (int.TryParse(choice, out var level)) riseOf[arcade] = level;
         }
 
+        if (saysWhatIsLeft && pairs.Left.Count > 0 && song.ChoiceIn(new RiseSinglesLeft(pairs.Left)) == null) said.Add(new RiseSinglesLeft(pairs.Left));
         return song.Charts.Select(chart => chart is { Chart.Type: ChartType.Single, IsThere: false } && riseOf.TryGetValue(chart.Chart.Level, out var level) ? chart with { Joins = singles[level].First() } : chart).ToArray();
     }
 
@@ -106,9 +114,11 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
         static IReadOnlyList<CatalogChart> HalfDoublesOf(CatalogSong song) => song.On(MixEnum.Rise).Where(chart => chart.Chart.Type == ChartType.HalfDouble).ToArray();
     }
 
+    private static HashSet<string> ArtistsOf(PatchSongRecord song) => new[] { song.Artist, song.ArtistInTheNotice }.OfType<string>().Select(ArtistKey).ToHashSet();
+
     private SomethingLikeIt? Alike(PatchSongRecord song, string key)
     {
-        var by = new[] { song.Artist, song.ArtistInTheNotice }.OfType<string>().Select(ArtistKey).ToHashSet();
+        var by = ArtistsOf(song);
         var alike = catalog.Songs.Where(each => each.Artist != null && by.Contains(ArtistKey(each.Artist)) && SongKey.IsAlike(SongKey.Of(each.Name), key)).Select(each => each.Name).ToArray();
         return alike.Length > 0 ? new SomethingLikeIt(alike) : null;
     }
@@ -124,7 +134,7 @@ internal sealed class PlaceInTheCatalog(SongCatalog catalog, string version, IRe
         ];
     }
 
-    public static bool IsAboutTheCatalog(PatchDisagreement about) => about is KoreanNameTaken or SomethingLikeIt or SeveralInTheCatalog or OtherChartsOnPhoenix2 or OnOtherMixes or PairLeftOpen or NotOnRise;
+    public static bool IsAboutTheCatalog(PatchDisagreement about) => about is KoreanNameTaken or SomethingLikeIt or SeveralInTheCatalog or OtherChartsOnPhoenix2 or OnOtherMixes or SameNameByAnother or RiseSinglesLeft or PairLeftOpen or NotOnRise;
 
     private static UpdateChart[] InOrder(IEnumerable<UpdateChart> charts) => charts.OrderBy(chart => chart.Type).ThenBy(chart => chart.Level).ToArray();
 

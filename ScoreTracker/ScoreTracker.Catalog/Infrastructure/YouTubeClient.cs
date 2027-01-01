@@ -34,11 +34,17 @@ internal sealed class YouTubeClient(HttpClient client, IOptions<YouTubeConfigura
         throw new InvalidOperationException($"The official channel has more than {MostPages * APage} videos since {since:d MMMM yyyy}.");
     }
 
-    public async Task<ChannelVideo?> GetVideo(string id, CancellationToken cancellationToken) => (await Read([id], cancellationToken)).SingleOrDefault();
+    public async Task<ChannelVideo?> GetVideo(string id, CancellationToken cancellationToken) => (await Told([id], cancellationToken)).SingleOrDefault();
 
-    private async Task<IReadOnlyList<ChannelVideo>> Read(IEnumerable<string> ids, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ChannelVideo>> Read(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
     {
-        using var videos = await Ask($"videos?part=snippet,contentDetails&id={string.Join(',', ids)}", cancellationToken);
+        var told = await Told(ids, cancellationToken);
+        return told.Count == ids.Count ? told : throw new InvalidOperationException($"YouTube lists {ids.Count} new videos and told of {told.Count} of them.");
+    }
+
+    private async Task<IReadOnlyList<ChannelVideo>> Told(IEnumerable<string> ids, CancellationToken cancellationToken)
+    {
+        using var videos = await Ask($"videos?part=snippet,contentDetails&id={string.Join(',', ids.Select(Uri.EscapeDataString))}", cancellationToken);
         return videos.RootElement.GetProperty("items").EnumerateArray().Select(video => new ChannelVideo(video.GetProperty("id").GetString()!, video.GetProperty("snippet").GetProperty("title").GetString()!,
             video.GetProperty("snippet").GetProperty("description").GetString()!, XmlConvert.ToTimeSpan(video.GetProperty("contentDetails").GetProperty("duration").GetString()!)) { Channel = ChannelOf(video.GetProperty("snippet")) }).ToArray();
     }

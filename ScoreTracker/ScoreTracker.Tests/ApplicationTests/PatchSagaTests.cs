@@ -158,6 +158,20 @@ public sealed class PatchSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-001")]
+    [Trait("Verifies", "PATCH-007")]
+    public async Task AnUpdateWhoseSongsCouldNotBeReadIsNeverTakenForOneWithoutSongs()
+    {
+        _notices.Insert(0, (370, "1.05.0", new UpdateNotice(new DateOnly(2027, 1, 27), [], 0, ["1) Title : Skyfall"])));
+
+        await GatherAsync();
+
+        var shown = await Shown();
+        Assert.Null(shown.Gathering!.Nothing);
+        Assert.Contains(new NoticeUnread("1) Title : Skyfall"), shown.Plan!.Loose);
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-002")]
     public async Task AStepThatFailsStopsThereWithItsReasonAndCanBePressedAgain()
     {

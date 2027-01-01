@@ -54,6 +54,17 @@ public sealed class YouTubeClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-004")]
+    public async Task AVideoThatIsListedAndNotToldOfStopsTheStep()
+    {
+        Answers = address => (HttpStatusCode.OK, address.AbsolutePath.EndsWith("/videos") ? Videos(new Uri(address.ToString().Replace(",b", ""))) : Uploads(null, ("a", Since.AddDays(1)), ("b", Since.AddDays(1))));
+
+        var failed = await Assert.ThrowsAsync<InvalidOperationException>(() => Client().GetVideos(Since, CancellationToken.None));
+
+        Assert.Equal("YouTube lists 2 new videos and told of 1 of them.", failed.Message);
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-002")]
     public async Task AReadThatFindsNoEndStopsAtFortyUnits()
     {

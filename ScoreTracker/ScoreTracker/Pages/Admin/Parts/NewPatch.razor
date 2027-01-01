@@ -14,7 +14,7 @@
             <div class="act">
                 @if (Offered is { } version)
                 {
-                    <Button Tone="Tone.Primary" Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="() => BringInAsync(version)">Bring in @version</Button>
+                    <Button Kind="Kind.Main" Busy="IsRunning" Disabled="@(WhyNot != null)" Why="@WhyNot" OnClick="() => BringInAsync(version)">Bring in @version</Button>
                 }
                 else
                 {
@@ -49,7 +49,7 @@
             }
             @if (_added != null)
             {
-                <p class="wide okd" role="status"><Icon Name="IconName.Ok" />@_added</p>
+                <p class="wide okd" role="status"><Icon Name="IconName.Done" />@_added</p>
             }
             @if (Told.Count > 0)
             {
@@ -175,6 +175,7 @@
         var songs = plan.Songs.Where(song => !song.IsOfRiseMix).ToArray();
         var (isIn, chartsIn) = (songs.Count(song => song.IsAdded || song.Charts.Any(chart => chart.IsThere)), songs.Sum(song => song.IsAdded ? song.Charts.Count : song.Charts.Count(chart => chart.IsThere)));
         var state = songs.Length > 0 && isIn == 0 ? "is out, and nothing of it is in" : plan.Songs.Any(song => song.IsReady && !song.IsAdded) ? "is only partly in" : "is in";
+        if (plan.Songs.Count == 0) return @<text><b>@plan.Version is out</b><p>No song of it could be read.</p></text>;
         return @<text><b>@plan.Version @state</b><p>@(plan.Day is { } day ? $"{Eastern.Day(day)}: " : "")@PatchWords.SoMany(isIn, songs.Length, chartsIn, songs.Sum(song => song.Charts.Count)).</p></text>;
     }
 }

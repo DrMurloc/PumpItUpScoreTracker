@@ -58,7 +58,7 @@ internal static partial class Settling
             VideoOfNoChart video => choice == PatchQuestions.None ? song : Filmed(song, song.Charts.First(each => each.Chart.ToString() == choice).Chart, video.Video, choice),
             OtherChartsOnTheBoards others => choice == PatchQuestions.AsTheBoardsSay ? AsOnTheBoards(song, others) : song,
             NoticeUnread => ChartsIn(choice) is { } charts ? WithMore(song, charts) : null,
-            SomethingLikeIt or SeveralInTheCatalog or OnOtherMixes or PairLeftOpen or NotOnRise => song,
+            SomethingLikeIt or SameNameByAnother or SeveralInTheCatalog or OnOtherMixes or RiseSinglesLeft or PairLeftOpen or NotOnRise => song,
             _ => Written(song, key, choice)
         };
     }

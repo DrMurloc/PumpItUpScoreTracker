@@ -62,7 +62,7 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
 
     private Task<HttpClient> GetServiceClient(MixEnum mix, CancellationToken cancellationToken)
     {
-        return _piuGame.SignInAsTheService(mix, _configuration, cancellationToken);
+        return _piuGame.SignInAsTheService(mix, _configuration, _logger, cancellationToken);
     }
 
     public async IAsyncEnumerable<OfficialChartBoardResult> GetOfficialChartBoards(MixEnum mix,
@@ -74,6 +74,11 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         while (true)
         {
             var nextPage = await _piuGame.Get20AboveSongs(mix, page, cancellationToken, listClient);
+            if (nextPage.Language.Equals(ServiceAccount.Korean, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException(
+                    "PIUGAME sent its list of boards in Korean, so no song on it can be found in the catalog. " +
+                    "Set the service account's language to English and run the import again.");
+
             songs.AddRange(nextPage.Results);
             if (nextPage.IsEnd) break;
 

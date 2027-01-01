@@ -72,6 +72,7 @@ internal sealed class PatchJudge(ILanguageModelClient model, IPatchRepository pa
         TwoSpeeds speeds => $"What is its BPM? The notice says {speeds.Notice ?? "nothing"}. Of its videos, {string.Join(", ", speeds.InVideos.Select(each => $"{each.Videos} say {each.Bpm}"))}.",
         NotOneVideo { Videos.Count: 0 } none => $"No video's title names its chart {none.Chart}. Which of the update's videos that fit no chart shows it?",
         NotOneVideo several => $"Several videos name its chart {several.Chart}. Which one shows it?",
+        SameNameByAnother another => $"The catalog has a song of that name by {another.Artist}. Is it the same song?",
         _ => "The catalog has a song by the same artist under a name that is nearly the same. Is it the same song?"
     };
 
