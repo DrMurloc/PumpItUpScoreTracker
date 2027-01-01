@@ -4,6 +4,18 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal sealed record PqlFieldHelp(PqlFieldGroup Group, string Sample)
 {
+    private static readonly IReadOnlyList<PqlField> FirstOverTheMixes =
+    [
+        PqlFields.Level, PqlFields.Passed, PqlFields.SongType, PqlFields.Grade, PqlFields.Skill, PqlFields.Bpm,
+        PqlFields.Version, PqlFields.OnMix, PqlFields.PassedOn, PqlFields.SavedIn
+    ];
+
+    private static readonly IReadOnlyList<PqlField> FirstOverTheMixesSignedOut =
+    [
+        PqlFields.Level, PqlFields.SongType, PqlFields.Skill, PqlFields.Song, PqlFields.Artist, PqlFields.OnMix,
+        PqlFields.DebutMix, PqlFields.PassDifficulty, PqlFields.Version, PqlFields.Bpm
+    ];
+
     private static readonly IReadOnlyDictionary<PqlField, PqlFieldHelp> All = new Dictionary<PqlField, PqlFieldHelp>
     {
         [PqlFields.Level] = new(PqlFieldGroup.Chart, "S20")
@@ -28,6 +40,16 @@ internal sealed record PqlFieldHelp(PqlFieldGroup Group, string Sample)
         [PqlFields.Version] = new(PqlFieldGroup.Chart, "'1.02.0'")
         {
             First = 8, FirstSignedOut = 6, OtherWords = ["patch", "update", "release", "new"]
+        },
+        [PqlFields.OnMix] = new(PqlFieldGroup.Mixes, "'XX'")
+        {
+            OtherWords = ["mix", "game", "stood", "gone", "left", "was on"]
+        },
+        [PqlFields.EverLevel] = new(PqlFieldGroup.Mixes, "S17") { OtherWords = ["was", "used to be", "history"] },
+        [PqlFields.Change] = new(PqlFieldGroup.Mixes, "'Uprated'")
+        {
+            LacksItOnPurpose = true,
+            OtherWords = ["rerated", "rerate", "moved", "level change", "revived", "returned"]
         },
         [PqlFields.DebutMix] = new(PqlFieldGroup.Mixes, "'Fiesta'")
         {
@@ -87,6 +109,10 @@ internal sealed record PqlFieldHelp(PqlFieldGroup Group, string Sample)
         {
             CouldMeanTheUnplayed = IsBelow, OtherWords = ["mark", "combo"]
         },
+        [PqlFields.PassedOn] = new(PqlFieldGroup.You, "'XX'")
+        {
+            LacksItOnPurpose = true, OtherWords = ["cleared on", "elsewhere", "before"]
+        },
         [PqlFields.SavedIn] = new(PqlFieldGroup.You, "'To Do'")
         {
             First = 10, LacksItOnPurpose = true, OtherWords = ["bookmark", "list", "favorite", "todo"]
@@ -102,9 +128,9 @@ internal sealed record PqlFieldHelp(PqlFieldGroup Group, string Sample)
         }
     };
 
-    public int? First { get; private init; }
+    private int? First { get; init; }
 
-    public int? FirstSignedOut { get; private init; }
+    private int? FirstSignedOut { get; init; }
 
     public decimal Step { get; private init; } = 1;
 
@@ -121,9 +147,11 @@ internal sealed record PqlFieldHelp(PqlFieldGroup Group, string Sample)
         return All[field];
     }
 
-    public int? FirstFor(bool isSignedIn)
+    public static int? PlaceOf(PqlField field, bool isSignedIn, bool offersEveryMix)
     {
-        return isSignedIn ? First : FirstSignedOut;
+        if (!offersEveryMix) return isSignedIn ? Of(field).First : Of(field).FirstSignedOut;
+        var place = (isSignedIn ? FirstOverTheMixes : FirstOverTheMixesSignedOut).ToList().IndexOf(field);
+        return place < 0 ? null : place + 1;
     }
 
     private static bool IsBelow(PqlOp op)

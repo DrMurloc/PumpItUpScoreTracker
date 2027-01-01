@@ -152,6 +152,19 @@ public sealed class TheDrawTests : RandomizerTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-001")]
+    public async Task AVisitorsFilterAboutThePlayerIsRefusedInTheFieldInTheCountAndFromALink()
+    {
+        var page = await PageOfAsync("2 level = S20");
+
+        await WriteAsync(page, "level = S20 and passed = false");
+
+        Assert.Contains("passed is about you. Sign in to use it.", page.Find(".f-wrong > p").TextContent);
+        Assert.Empty(page.FindAll(".f-note"));
+        Assert.DoesNotContain("passed", FilterOn(PageThatWaits("2 level = S20 and passed = false")));
+    }
+
+    [Fact]
     [Trait("Verifies", "RAND-021")]
     public async Task AConditionThatIsNewInOneBucketGoesIntoAllOfThemAtOnePress()
     {

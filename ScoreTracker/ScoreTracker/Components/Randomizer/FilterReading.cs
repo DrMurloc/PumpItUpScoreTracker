@@ -42,12 +42,12 @@ public sealed class FilterReadings(IMediator mediator, PqlWords words, MixEnum m
 
     public async Task<FilterReading> WithAsync(string filter, IEnumerable<FilterLevel> levels)
     {
-        return Take(await mediator.Send(new GetPqlHelpQuery(mix, userId, filter) { Levels = levels.ToArray() }));
+        return Take(await mediator.Send(new GetPqlHelpQuery(mix, userId, filter) { Levels = levels.ToArray(), NeedsThePlayer = true }));
     }
 
     public async Task<FilterReading> WithAsync(string filter, string more)
     {
-        return Take(await mediator.Send(new GetPqlHelpQuery(mix, userId, filter) { Add = more }));
+        return Take(await mediator.Send(new GetPqlHelpQuery(mix, userId, filter) { Add = more, NeedsThePlayer = true }));
     }
 
     public async Task<FilterReading> WithoutAsync(string filter, AlsoAsked asked)
@@ -78,6 +78,6 @@ public sealed class FilterReadings(IMediator mediator, PqlWords words, MixEnum m
 
     private Task<PqlHelp> AskAsync(string filter)
     {
-        return mediator.Send(new GetPqlHelpQuery(mix, userId, filter));
+        return mediator.Send(new GetPqlHelpQuery(mix, userId, filter) { NeedsThePlayer = true });
     }
 }

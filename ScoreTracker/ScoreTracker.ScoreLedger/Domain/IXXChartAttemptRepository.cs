@@ -18,8 +18,8 @@ internal interface IXXChartAttemptRepository
     Task<IEnumerable<BestXXChartAttempt>> GetBestAttempts(Guid userId, MixEnum mix,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<Guid, XXChartAttempt>> GetBests(Guid userId, MixEnum mix,
-        CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, XXChartAttempt>>> GetBests(Guid userId,
+        IReadOnlyCollection<MixEnum> mixes, CancellationToken cancellationToken = default);
 
     Task DeleteAllForUser(Guid userId, MixEnum? mix = null, CancellationToken cancellationToken = default);
 }

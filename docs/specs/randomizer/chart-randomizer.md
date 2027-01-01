@@ -21,8 +21,9 @@ TDRAW-002) each have their own spec; this one covers the page, its draw and what
 ### Requirement: RAND-001 Anyone may draw, and a visitor's draw lives on the page
 `/ChartRandomizer` MUST open for anyone, signed in or not. A visitor who is not signed in MUST be able to do
 everything this spec describes, but their draw MUST be kept on the open page alone: it MUST be gone when the page is
-loaded again, unless its address holds it (see RAND-028), and it MUST NOT have a spectate link. A filter about the
-player MUST NOT count for them (see PQL-009), and the field MUST say that it needs a sign-in.
+loaded again, unless its address holds it (see RAND-028), and it MUST NOT have a spectate link. A filter that asks
+about the player (see PQL-009) MUST be refused for them, as one that can't be read is (see RAND-022), and the field
+MUST say that it needs a sign-in.
 
 #### Scenario: a visitor reloads
 - **GIVEN** a visitor who is not signed in has drawn five Doubles and kept one

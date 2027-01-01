@@ -5,13 +5,13 @@ namespace ScoreTracker.Catalog.Domain.Pql;
 
 internal sealed class PqlStroke(PqlContext context)
 {
-    private readonly PqlEngine _nobody = new(context.Mix, PqlPlayer.Nobody);
+    private readonly PqlEngine _nobody = new(context.Mixes, PqlPlayer.Nobody);
 
     private readonly record struct Run(PqlSide Side, int? From, int To, bool ReachesTheLowest, bool ReachesTheHighest);
 
     public string With(string text, IReadOnlyList<FilterLevel> levels)
     {
-        var folders = levels.Select(level => (level.Side, level.Number)).Intersect(context.Mix.Folders).ToHashSet();
+        var folders = levels.Select(level => (level.Side, level.Number)).Intersect(context.Mixes.Folders).ToHashSet();
         var by = Shortest(folders);
         var read = context.Read(text);
         if (!read.IsFine)
@@ -22,7 +22,7 @@ internal sealed class PqlStroke(PqlContext context)
 
         if (read.Tree == null) return by;
         var top = PqlTree.BetweenTheOuterAnds(read.Tree);
-        var mine = top.Where(part => PqlLevels.IsAboutLevels(part, context.Mix, _nobody)).ToArray();
+        var mine = top.Where(part => PqlLevels.IsAboutLevels(part, context.Mixes, _nobody)).ToArray();
         if (mine.Length == 0)
             return by == "" ? text.Trim() : $"{by} and {InFront(read.Kept)}";
 
@@ -40,12 +40,12 @@ internal sealed class PqlStroke(PqlContext context)
 
     private IReadOnlyList<int> On(ChartTypeCategory side)
     {
-        return context.Mix.Folders.Where(folder => folder.Side == side).Select(folder => folder.Number).ToArray();
+        return context.Mixes.Folders.Where(folder => folder.Side == side).Select(folder => folder.Number).ToArray();
     }
 
     private string Shortest(IReadOnlySet<(ChartTypeCategory Side, int Number)> folders)
     {
-        var all = context.Mix.Folders;
+        var all = context.Mixes.Folders;
         if (folders.Count == 0 || folders.Count == all.Count) return "";
         var sides = Enum.GetValues<ChartTypeCategory>();
         var full = sides.Where(side => On(side).Count > 0 && On(side).All(number => folders.Contains((side, number))))

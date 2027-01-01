@@ -37,7 +37,8 @@ names more than 30.
 ### Requirement: DRAWPLAN-002 A bucket's cards come from the charts its filter finds
 Every card a bucket deals MUST be one of the charts its filter finds on the mix the draw is on (see PQL-001), each as
 likely as any other unless DRAWPLAN-004 or DRAWPLAN-005 says otherwise. A filter that asks about a player (see
-PQL-009) MUST ask about whoever draws. A plan with a filter that can't be read (see PQL-011) MUST deal nothing at all.
+PQL-009) MUST ask about whoever draws. A plan with a filter that can't be read (see PQL-011), or that asks about a
+player when nobody is signed in, MUST deal nothing at all.
 
 #### Scenario: whose scores count
 - **GIVEN** a plan deals from `level = S26 and passed = false`, and PlayerOne, who made it, has passed every S26

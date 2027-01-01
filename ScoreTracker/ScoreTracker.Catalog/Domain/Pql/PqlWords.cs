@@ -55,7 +55,7 @@ internal sealed class PqlWords
     private readonly PqlValues _versions;
 
     public PqlWords(PqlValues versions, PqlValues skills, IReadOnlyDictionary<PqlField, PqlNames> names, int lastSingle,
-        int lastDouble, IReadOnlyDictionary<string, string> marks, bool hasTheOldScale,
+        int lastDouble, IReadOnlyDictionary<string, string> marks, string newestMix, bool hasTheOldScale,
         IReadOnlySet<LegacySlot> oldNames, bool offersEveryMix)
     {
         _marks = marks;
@@ -65,6 +65,7 @@ internal sealed class PqlWords
         _skills = skills;
         LastSingle = lastSingle;
         LastDouble = lastDouble;
+        NewestMix = newestMix;
         HasTheOldScale = hasTheOldScale;
         OffersEveryMix = offersEveryMix;
         WithAQuoteInside = names.Values.SelectMany(each => each.All)
@@ -81,10 +82,12 @@ internal sealed class PqlWords
 
     public static PqlWords OfNoMix { get; } = new(new PqlValues([], areVersions: true), new PqlValues([]),
         PqlFields.All.Where(field => field.Kind == PqlKind.Text).ToDictionary(field => field, _ => new PqlNames([])),
-        PqlLevel.Highest, PqlLevel.Highest, new Dictionary<string, string>(), hasTheOldScale: true,
+        PqlLevel.Highest, PqlLevel.Highest, new Dictionary<string, string>(), newestMix: "", hasTheOldScale: true,
         Enum.GetValues<LegacySlot>().ToHashSet(), offersEveryMix: false);
 
     public PqlNames Songs => _names[PqlFields.Song];
+
+    public string NewestMix { get; }
 
     public bool HasTheOldScale { get; }
 

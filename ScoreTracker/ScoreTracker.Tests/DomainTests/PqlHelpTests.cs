@@ -37,6 +37,19 @@ public sealed class PqlHelpTests
         .With("Conflict S26", chart => chart.WithArtist("Siromaru").Lasting(125).WithOriginalMix(MixEnum.Phoenix))
         .With("Gargoyle CoOp3", chart => chart.WithArtist("SHK").Lasting(100).WithOriginalMix(MixEnum.Phoenix));
 
+    private static readonly AMixToFilter WithALife = new AMixToFilter()
+        .With("Bee S17", chart => chart.WithOriginalMix(MixEnum.Prex3), isToDo: true)
+        .Was("Bee S17", MixEnum.Prex3, 9, LegacySlot.Crazy).Was("Bee S17", MixEnum.XX, 16, best: AMixToFilter.Pass("A"))
+        .Was("Bee S17", MixEnum.Phoenix, 16)
+        .With("Love Witch S21", chart => chart.WithOriginalMix(MixEnum.Phoenix), best: AMixToFilter.Pass("AA", 950_000))
+        .Was("Love Witch S21", MixEnum.Phoenix, 22)
+        .With("Odin S22", chart => chart.WithNoteCount(1200));
+
+    private static PqlHelp WithEveryMix(string textWithACaret, bool isSignedIn = true, AMixToFilter? mix = null)
+    {
+        return (mix ?? WithALife).HelpAt(textWithACaret, isSignedIn, question => question with { OffersEveryMix = true });
+    }
+
     private static string[] Rows(PqlHelp help)
     {
         return RowsIn(help).Select(offer => offer.Main).ToArray();
@@ -187,6 +200,101 @@ public sealed class PqlHelpTests
 
     [Fact]
     [Trait("Verifies", "PQL-017")]
+    public void OverTheMixesTheFirstFieldsAndTheReadyFiltersAskAboutAChartsLifeToo()
+    {
+        var help = WithEveryMix("|");
+
+        Assert.Equal(["level", "passed", "songType", "grade", "bpm", "version", "onMix", "passedOn", "savedIn"],
+            help.List!.Groups[0].Offers.Select(offer => offer.Main).Union(["bpm", "version"]).OrderBy(name =>
+                Array.IndexOf(["level", "passed", "songType", "grade", "skill", "bpm", "version", "onMix", "passedOn", "savedIn"], name)));
+        Assert.Equal(
+        [
+            "level between S20-S23 and passed = false 1", "passedOn = 'XX' and passed = false 1", "change = 'Uprated' 1",
+            "savedIn = 'To Do' and passed = false 1"
+        ], help.List.Groups[1].Offers.Select(offer => $"{offer.Main} {offer.Count}"));
+
+        help = WithEveryMix("|", isSignedIn: false);
+        Assert.Equal(["level", "songType", "song", "artist", "onMix", "debutMix"],
+            help.List!.Groups[0].Offers.Select(offer => offer.Main));
+        Assert.Equal(["level between 15-17 and songType = 'Arcade' 1", "change = 'Uprated' 1", "debutMix < 'Exceed' 1"],
+            help.List.Groups[1].Offers.Select(offer => $"{offer.Main} {offer.Count}"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-017")]
+    public void WhereAChartHasBeenAndWhatAMixDidToItAreOfferedWithWhatTheyMean()
+    {
+        (string, int, string?)[] Said(string text) => RowsIn(WithEveryMix(text))
+            .Select(row => (row.Main, row.Count!.Value, row.Says?.Pql.FirstOrDefault() ?? row.Says?.Says.ToString())).ToArray();
+
+        Assert.Equal([("'Phoenix 2'", 3, "2026"), ("'Phoenix'", 2, "2023"), ("'XX'", 1, "2019"), ("'Prex 3'", 1, "2003")],
+            Said("onMix = |"));
+        Assert.Equal(
+        [
+            ("'Phoenix 2'", 1, "2026"), ("'Phoenix'", 0, "2023"), ("'XX'", 1, "2019"), ("'Prex 3'", 0, "2003"),
+            ("none", 1, "Nowhere")
+        ], Said("passedOn = |"));
+        Assert.Equal([("'Downrated'", 1, "Downrated"), ("'Uprated'", 1, "Uprated"), ("none", 1, "NothingChanged")],
+            Said("change = |").OrderBy(row => row.Item1, StringComparer.Ordinal));
+        Assert.Equal(["S", "S16", "S17", "S21", "S22", "16", "17", "21", "22", "Crazy"], Rows(WithEveryMix("everLevel = |")));
+        Assert.Equal(1, Row(WithEveryMix("everLevel = |"), "S16").Count);
+        Assert.Equal(["S", "S17", "S21", "S22", "17", "21", "22"], Rows(WithEveryMix("level = |")));
+    }
+
+    [Theory]
+    [Trait("Verifies", "PQL-017")]
+    [Trait("Verifies", "PQL-018")]
+    [InlineData("gone|", "onMix <> 'Phoenix 2'")]
+    [InlineData("nowhere|", "passedOn = none")]
+    [InlineData("rerated|", "change in ('Uprated', 'Downrated')")]
+    [InlineData("came back|", "change = 'Back'")]
+    [InlineData("elsewhere|", "passedOn")]
+    [InlineData("history|", "everLevel")]
+    public void WhatPeopleCallItLeadsToTheWordsAboutALife(string typed, string first)
+    {
+        Assert.Equal(first, Rows(WithEveryMix(typed))[0]);
+        Assert.DoesNotContain(Rows(WithALife.HelpAt(typed)), row => row.StartsWith(first.Split(' ')[0], StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-027")]
+    public void OverSeveralMixesTheLevelsAndTheNumbersAreThoseOfTheMixesTheChartsAreReadOn()
+    {
+        var older = new AMixToFilter()
+            .With("Bee S17").Was("Bee S17", MixEnum.Prex3, 9, LegacySlot.Crazy).Was("Bee S17", MixEnum.XX, 16)
+            .With("Hypnosis S15").Was("Hypnosis S15", MixEnum.Prex3, 7, LegacySlot.Crazy)
+            .LookingAt(MixEnum.Prex3, MixEnum.XX);
+
+        Assert.Equal(["S", "S16", "16", "Crazy"], Rows(WithEveryMix("level = |", mix: older)));
+        Assert.Equal([(new FilterLevel(ChartTypeCategory.Single, 16), 1, true)],
+            older.Help("level = S16").Levels.Select(level => (level.Level, level.Charts, level.IsNamed)));
+        Assert.Equal([("level = S16", 1), ("level = Crazy7", 1), ("level = Crazy9", 0), ("", 2)],
+            new[] { "level = S16", "level = Crazy7", "level = Crazy9", "" }.Select(text => (text, older.Help(text).Count)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-011")]
+    [Trait("Verifies", "PQL-022")]
+    public void WhereNobodyHasToBeSignedInWhatAsksAboutThePlayerIsLeftOutAndSaid()
+    {
+        PqlHelp Help(string text, int? caret = null) => Phoenix2.Help(text, caret, isSignedIn: false,
+            how: question => question with { NeedsThePlayer = false });
+
+        var help = Help("level between S20-S22 and (passed = false or grade >= 'AA')");
+
+        Assert.Null(help.Wrong);
+        Assert.True(help.IsWhole);
+        Assert.Equal(Help("level between S20-S22").Count, help.Count);
+        Assert.Equal((PqlSays.IsAboutYou, "passed grade"), (help.Surprise!.Says.Says, string.Join(' ', help.Surprise.Says.Pql)));
+        Assert.Empty(help.Surprise.Mends);
+        Assert.Equal(["level between S20-S22"], help.Conditions.Select(condition => condition.Text));
+        Assert.Equal((10, PqlSays.IsAboutYou), (Help("passed = false").Count, Help("passed = false").Surprise!.Says.Says));
+        Assert.DoesNotContain(RowsIn(Help("", 0)), row => row.Field == "passed");
+        Assert.Equal(PqlSays.IsAboutYou, Phoenix2.Help("passed = false", isSignedIn: false).Wrong!.Says.Says);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-017")]
     public void AMixLeavesOutWhatItNeverGivesAndWhatNoneOfItsChartsHas()
     {
         var xx = new AMixToFilter(MixEnum.XX).With("Good Night S20", "Bee D17").Help("", 0,
@@ -293,6 +401,21 @@ public sealed class PqlHelpTests
         }).Fields!.Fields[0].Inside!.Example!.Levels);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Phoenix2, MixEnum.Fiesta)]
+    [Trait("Verifies", "PQL-027")]
+    public void AShortNameStaysEnoughWhereAnOlderMixHasOneLikeIt(params MixEnum[] mixes)
+    {
+        var bee = new AMixToFilter().WithVersionsOn(MixEnum.Fiesta, "1.03")
+            .With("Bee S17", chart => chart.WithAddedIn("1.03.0")).LookingAt(mixes);
+
+        var version = bee.Help("", how: question => question with { Search = "", Opened = "version", OffersEveryMix = true })
+            .Fields!.Fields.Single(field => field.Name == "version");
+
+        Assert.Equal("1.03", version.Inside!.IsEnough);
+    }
+
     [Fact]
     [Trait("Verifies", "PQL-017")]
     public void WhoMadeItAndWhereItCameOutAreOfferedLikeAnyOtherName()
@@ -317,14 +440,16 @@ public sealed class PqlHelpTests
         string[] rows = [..Rows(Prex3.HelpAt("level = |")), ..Rows(Prex3.HelpAt("artist = |")),
             ..Rows(Prex3.HelpAt("stepArtist = |")), ..Rows(Prex3.HelpAt("debutMix = |")), ..Rows(Prex3.HelpAt("cra|")),
             ..Rows(Prex3.HelpAt("crazy 9|")), ..Rows(Prex3.HelpAt("fef|")), ..Rows(Prex3.HelpAt("step|")),
-            ..Rows(Prex3.HelpAt("artist = nato|"))];
+            ..Rows(Prex3.HelpAt("artist = nato|")), ..Rows(Prex3.HelpAt("onMix = |")), ..Rows(Prex3.HelpAt("everLevel = |")),
+            ..Rows(Prex3.HelpAt("change = |")), ..Rows(Prex3.HelpAt("passedOn = |")), ..Rows(Prex3.HelpAt("uprat|"))];
         var fields = Prex3.Help("", how: question => question with { Search = "" }).Fields!.Fields;
 
         Assert.Equal(["S", "S6", "S9", "D", "D6", "6", "9", "'Test Artist'", "'SLAM & Nato'", "contains 'nato'", "'SLAM & Nato'"], rows);
-        Assert.DoesNotContain(fields, field => field.Name is "stepArtist" or "debutMix" or "scoringLevel" ||
+        Assert.DoesNotContain(fields, field => field.Name is "stepArtist" or "debutMix" or "scoringLevel" or "passedOn" ||
                                                field.Group == PqlFieldGroup.Mixes);
         Assert.Equal((1, "level = Crazy9"), (Prex3.Help("crazy 9").Count, Prex3.Help("crazy 9").Whole));
         Assert.Equal(1, Prex3.Help("stepArtist = 'FEFEMZ' and artist = 'MAX' and debutMix = 'Prex 3'").Count);
+        Assert.Equal(1, WithALife.Help("passedOn = 'XX' and everLevel = Crazy9 and change = 'Uprated' and onMix = 'Prex 3'").Count);
     }
 
     [Fact]
@@ -670,17 +795,18 @@ public sealed class PqlHelpTests
     [Trait("Verifies", "PQL-025")]
     public void AnOpenFieldShowsWhatItHoldsReadyToBeAdded()
     {
-        var help = Phoenix2.Help("level = S20 or debut = true", how: question => question with
+        var mix = Phoenix2.Was("Good Night S21", MixEnum.Phoenix, 20);
+        var help = mix.Help("level = S20 or debut = true", how: question => question with
         {
             Search = "", Opened = "bpm", OffersEveryMix = true
         });
 
         var fields = help.Fields!.Fields;
-        Assert.Equal(29, fields.Count);
+        Assert.Equal(33, fields.Count);
         Assert.Equal(
             [PqlFieldGroup.Chart, PqlFieldGroup.Mixes, PqlFieldGroup.Song, PqlFieldGroup.HowHard, PqlFieldGroup.You],
             fields.Select(field => field.Group).Distinct());
-        Assert.Equal(["debutMix", "debut"],
+        Assert.Equal(["onMix", "debutMix", "everLevel", "change", "debut"],
             fields.Where(field => field.Group == PqlFieldGroup.Mixes).Select(field => field.Name));
         var bpm = fields.Single(field => field.Inside != null);
         Assert.Equal(("bpm", 3), (bpm.Name, bpm.Lacking));
@@ -721,6 +847,24 @@ public sealed class PqlHelpTests
         Assert.Null(Example(new AMixToFilter().With("Bee S17")));
         Assert.Equal(8, Phoenix2.Help("", isSignedIn: false, how: question => question with { Search = "" }).Fields!
             .MoreOnceSignedIn);
+        Assert.Equal(9, Phoenix2.Help("", isSignedIn: false, how: question => question with
+        {
+            Search = "", OffersEveryMix = true
+        }).Fields!.MoreOnceSignedIn);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PQL-025")]
+    public void AChartsLifeIsItsOwnExample()
+    {
+        PqlAsked[] Example(string field) => Assert.IsType<PqlAsks>(WithALife.Help("", how: question => question with
+        {
+            Search = "", Opened = field, OffersEveryMix = true
+        }).Fields!.Fields.Single(each => each.Name == field).Inside!.Example!.Means).Values.ToArray();
+
+        Assert.Equal([new PqlAsked(new PqlAskedEnd("Prex 3"), new PqlAskedEnd("Phoenix 2"))], Example("onMix"));
+        Assert.Equal(["Crazy9", "S16", "S17"], Example("everLevel").Select(level => level.First!.Text));
+        Assert.Equal(["Uprated"], Example("change").Select(change => change.First!.Text));
     }
 
     [Theory]

@@ -42,8 +42,15 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
         var isPlain = asks.Sign is "=" or "in" or "contains" || isLeftOut;
         var words = PqlFieldWords.Of(asks.Field, L, everyMix);
         if (asks.Field == "level") return ValueOf(asks);
-        if (asks.Field == "debutMix" && asks.Sign is not ("like" or "notlike" or "contains" or "notcontains"))
-            return WhereItCameOut(asks);
+        var asksForAPiece = asks.Sign is "like" or "notlike" or "contains" or "notcontains";
+        if (asks.Field == "debutMix" && !asksForAPiece) return WhereItCameOut(asks);
+        if (asks.Field == "onMix" && !asksForAPiece) return WhereItWas(asks);
+        if (asks.Field == "everLevel" && !asksForAPiece)
+            return isLeftOut ? L["Never {0}", AnyOfThe(asks)] : L["Once {0}", ValueOf(asks)];
+        if (asks.Field is "passedOn" or "change" && asks.Values is [{ First: null }])
+            return asks.Field == "change"
+                ? isLeftOut ? L["Changed"] : L["Unchanged"]
+                : isLeftOut ? L["Passed somewhere"] : L["Passed nowhere"];
         if (isPlain && asks.Values.All(value => value is { First: not null, Last: null }) &&
             InShort(asks, asks.Values.Select(value => value.First!.Text).ToArray(), isLeftOut) is { } name) return name;
         return $"{words.Name} {ValueOf(asks)}";
@@ -100,6 +107,8 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
             "savedIn" when !isLeftOut => AnyOf(values.Select(ListOf).ToArray()),
             "song" when isLeftOut => L["not {0}", InQuotes(values)],
             "song" => InQuotes(values),
+            "change" => WhatHappened(values, isLeftOut),
+            "passedOn" when !asks.Sign.EndsWith("contains", StringComparison.Ordinal) => isLeftOut ? L["Not passed on {0}", AnyOf(values)] : L["Passed on {0}", AnyOf(values)],
             "stepArtist" => isLeftOut
                 ? L["Not stepped by {0}", AnyOf(values)]
                 : L["Charts: Steps by {0}", AnyOf(values)],
@@ -108,9 +117,40 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
         };
     }
 
+    private string AnyOfThe(PqlAsks asks)
+    {
+        return AnyOf(asks.Values.Select(one => ValueOf(one, asks.Field)).ToArray());
+    }
+
+    private string WhereItWas(PqlAsks asks)
+    {
+        var mixes = AnyOfThe(asks);
+        return asks.Sign switch
+        {
+            "<>" or "notin" => L["Not on {0}", mixes],
+            "<" => L["Was on a mix before {0}", mixes],
+            ">" => L["Was on a mix after {0}", mixes],
+            ">=" => L["Was on {0} or newer", mixes],
+            "<=" => L["Was on {0} or older", mixes],
+            _ => L["Was on {0}", mixes]
+        };
+    }
+
+    private string? WhatHappened(IReadOnlyList<string> changes, bool isLeftOut)
+    {
+        return changes switch
+        {
+            ["Uprated"] => isLeftOut ? L["Not uprated"] : L["Uprated"],
+            ["Downrated"] => isLeftOut ? L["Not downrated"] : L["Downrated"],
+            ["Back"] => isLeftOut ? L["Not back again"] : L["Back again"],
+            ["Uprated", "Downrated"] when !isLeftOut => L["Uprated or downrated"],
+            _ => null
+        };
+    }
+
     private string WhereItCameOut(PqlAsks asks)
     {
-        var mixes = AnyOf(asks.Values.Select(one => ValueOf(one, asks.Field)).ToArray());
+        var mixes = AnyOfThe(asks);
         return asks.Sign switch
         {
             "<>" or "notin" => L["Didn’t start on {0}", mixes],
@@ -162,7 +202,7 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
             return (answer.Text == Yes) == (asks.Sign == "=") ? L["yes"] : L["no"];
 
         var named = asks.Values.Where(value => value.First != null).ToArray();
-        if (asks.Sign is "<>" or "notin" && named.Length < asks.Values.Count)
+        if (asks.Sign is "<>" or "notin" && named.Length < asks.Values.Count && asks.Field is not ("passedOn" or "change"))
             return named.Length == 0 ? L["known"] : $"{L["known"]}, {ValueOf(asks with { Values = named })}";
 
         var value = AnyOf(asks.Values.Select(one => ValueOf(one, asks.Field)).ToArray());
@@ -187,6 +227,8 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
         {
             "savedIn" => L["on neither list"],
             "countsIn" => L["doesn’t count"],
+            "passedOn" => L["PQL: nowhere"],
+            "change" => L["PQL: nothing"],
             "grade" or "score" or "plate" or "recordedDays" => L["PQL: none yet"],
             _ => L["not known"]
         };
@@ -195,7 +237,7 @@ public sealed partial class PqlConditionWords(IStringLocalizer<App> L, bool ever
     private string End(PqlAskedEnd end, string field)
     {
         if (end.Number is { } number) return number.ToString("#,0.##");
-        if (field != "level") return end.Text;
+        if (field is not ("level" or "everLevel")) return end.Text;
         return end.Text switch
         {
             "S" => L["any Single"],

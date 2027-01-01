@@ -157,7 +157,7 @@ internal sealed partial class PqlLister
             .ToArray();
         if (isOn)
             return Field.Kind == PqlKind.Level
-                ? PqlOffering.TakeOut(_context.Mix, held, value.First.Level!.Value)
+                ? PqlOffering.TakeOut(_context.Mixes, Field, held, value.First.Level!.Value)
                 : held.Where(own => PqlWriter.Write(Field, own) != main).ToArray();
         var place = _caret.Typed.Length > 0 && held.Length < _list!.Values.Count
             ? held.Count(own => own.Place.To <= _caret.From)
@@ -191,7 +191,7 @@ internal sealed partial class PqlLister
                 }, typed);
         }
 
-        foreach (var side in PqlOffering.WholeSides(_context.Mix))
+        foreach (var side in PqlOffering.WholeSides(_context.Mixes, Field))
         {
             if (_caret.Op.AsksForTheWhole())
             {
@@ -206,7 +206,7 @@ internal sealed partial class PqlLister
                 PqlThen.IsDone, typed);
         }
 
-        foreach (var level in PqlOffering.EachLevel(_context.Mix))
+        foreach (var level in PqlOffering.EachLevel(_context.Mixes, Field))
         {
             var look = PqlOffering.ALevel(level);
             var value = new PqlValue(PqlAtom.Of(level));
@@ -221,7 +221,7 @@ internal sealed partial class PqlLister
         }
 
         if (_caret.Op.AsksForTheWhole())
-            foreach (var name in PqlOffering.OldNames(_context)) AddAWholeSide(name);
+            foreach (var name in PqlOffering.OldNames(_context, Field)) AddAWholeSide(name);
 
         var rows = Group().Offers;
         var letters = PqlOffering.Flat(typed);
@@ -230,7 +230,7 @@ internal sealed partial class PqlLister
         var lit = typed.Length == 0 || (_caret.IsWhole && !isShortOfTheEnd)
             ? null
             : rows.FirstOrDefault(row => _enterCanTake.Contains(row.Id) && !row.LeadsNowhere && row.IsTicked != true)?.Id;
-        return Lit(ListedValues(PqlShape.Levels, PqlOffering.BySide(_context.Mix, rows),
+        return Lit(ListedValues(PqlShape.Levels, PqlOffering.BySide(rows),
             WhichEndIsNext() ?? (_isInAList ? PqlHelpLine.Of(PqlSays.PressAsManyAsYouLike) : null)), lit);
     }
 
@@ -261,7 +261,7 @@ internal sealed partial class PqlLister
         var typed = PqlText.Same(PqlOffering.BetweenItsQuotes(_caret.Typed));
         var letters = PqlText.Squeeze(typed);
         var isAScale = Field.Kind == PqlKind.Scale;
-        var all = _context.Mix.Listed(Field);
+        var all = _context.Mixes.Listed(Field);
         var column = _context.Column(Field);
         int Common(string value) => column.ChartsCalled(PqlText.Same(value)).Count(_decidedHere.Holds);
         foreach (var name in (isAScale ? all.Reverse() : all.OrderByDescending(Common)).Where(name =>

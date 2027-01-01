@@ -20,7 +20,7 @@ public sealed partial class PqlWords
     {
         IReadOnlyList<FilterPiece> Pql(int at) => PqlSentence.Code(line.Pql[at]);
         IReadOnlyList<FilterPiece> Number(int at) => PqlSentence.Plain(line.Numbers[at].ToString("#,0.##"));
-        var onTheMix = PqlSentence.Plain(mix.GetName());
+        var onTheMix = PqlSentence.Plain(TheMix);
         var isOne = line.Numbers is [1, ..];
         return line.Says switch
         {
@@ -39,6 +39,8 @@ public sealed partial class PqlWords
             PqlSays.FromHereToThere => PqlSentence.Of(L["From {0} to {1}?"], Pql(0), Pql(1)),
             PqlSays.StartsWithAField => PqlSentence.Of(L["A filter starts with its first field."]),
             PqlSays.NeedsSomethingInFront => PqlSentence.Of(L["{0} needs something in front, like {1}."], Pql(0), Pql(1)),
+            PqlSays.IsAboutYou when line.Pql.Count > 1 => PqlSentence.Of(L["{0} are about you. Sign in to use them."],
+                AllOf(line.Pql)),
             PqlSays.IsAboutYou => PqlSentence.Of(L["{0} is about you. Sign in to use it."], Pql(0)),
             PqlSays.NeedsAnOrder => PqlSentence.Of(L["{0} needs an order, and {1} has none."], Pql(0), Pql(1)),
             PqlSays.IsForNames => PqlSentence.Of(L["{0} is for names, not for {1}."], Pql(0), Pql(1)),
@@ -76,6 +78,12 @@ public sealed partial class PqlWords
             PqlSays.NoSuchLevelOnTheMix => PqlSentence.Of(L["There’s no {0} on {1}. The last one is {2}."], Pql(0),
                 onTheMix, Pql(1)),
             PqlSays.AnotherMixHas => PqlSentence.Of(L["{0} has no {1}. Another mix has."], onTheMix, Pql(0)),
+            PqlSays.AnotherMixHadIt => PqlSentence.Of(L["There was no {0} on {1}. {2} had it."], Pql(0), onTheMix,
+                PqlSentence.Plain(line.Pql[1])),
+            PqlSays.NobodyHasItsCharts => PqlSentence.Of(L["Nobody has the charts of {0} yet."], Pql(0)),
+            PqlSays.LevelsHadNames => PqlSentence.Of(L["Before Exceed a level had a name, on a scale of its own."]),
+            PqlSays.LettersAndNoScores => PqlSentence.Of(L["On {0} there are letters, and no scores."], onTheMix),
+            PqlSays.NobodyKnows => PqlSentence.Of(L["Nobody knows {0} on {1}."], Pql(0), onTheMix),
             PqlSays.TheseAreOtherTypes => PqlSentence.Of(
                 L[isOne ? "{0} of these is a {1}." : "{0} of these are {1}."], Number(0),
                 PqlSentence.Plain(_conditions.AnyOf(line.Pql))),
@@ -100,6 +108,14 @@ public sealed partial class PqlWords
             PqlSays.Without => PqlSentence.Of(L["PQL: without {0}"], Pql(0)),
             _ => null
         };
+    }
+
+    private IReadOnlyList<FilterPiece> AllOf(IReadOnlyList<string> pql)
+    {
+        var first = pql.SkipLast(1).SelectMany((one, i) => i == 0
+            ? PqlSentence.Code(one)
+            : [..PqlSentence.Plain(", "), ..PqlSentence.Code(one)]).ToArray();
+        return PqlSentence.Of(L["{0} and {1}"], first, PqlSentence.Code(pql[^1]));
     }
 
     private string? Words(PqlHelpLine line)
@@ -139,11 +155,19 @@ public sealed partial class PqlWords
             PqlSays.NotKnownYet => L["not known yet"],
             PqlSays.OnNeitherList => L["on neither list"],
             PqlSays.DoesNotCount => L["doesn’t count"],
+            PqlSays.Nowhere => L["PQL: nowhere"],
+            PqlSays.NothingChanged => L["PQL: nothing"],
             PqlSays.YouHaveNoneYet => L["you have none yet"],
             PqlSays.EndOfTheScale => WordsOf(line.Pql[0]).Highest,
             PqlSays.StartOfTheScale => WordsOf(line.Pql[0]).Lowest,
             PqlSays.TheYear => line.Pql[0],
             PqlSays.TheBadge => PqlBadgeWords.Of(line.Pql[0], L),
+            PqlSays.TheChange => line.Pql[0] switch
+            {
+                "Uprated" => L["Its level went up"],
+                "Downrated" => L["Its level came down"],
+                _ => L["It had been gone"]
+            },
             PqlSays.BothHaveToFit => L["both have to fit"],
             PqlSays.OneIsEnough => L["one of them is enough"],
             PqlSays.AllButWhatComesNext => L["all but what comes next"],
@@ -157,6 +181,9 @@ public sealed partial class PqlWords
             PqlSays.ReadyArcade => L["{0} to {1}, Arcade", line.Pql[0], line.Pql[1]],
             PqlSays.ReadyNewInThisMix => L["New in this mix"],
             PqlSays.ReadyWithTwists => L["{0} to {1} with {2}", line.Pql[0], line.Pql[1], line.Pql[2]],
+            PqlSays.ReadyPassedOnXx => L["Passed on XX, not here yet"],
+            PqlSays.ReadyUprated => L["Uprated on this mix"],
+            PqlSays.ReadyFromBeforeExceed => L["From before Exceed"],
             _ => null
         };
     }

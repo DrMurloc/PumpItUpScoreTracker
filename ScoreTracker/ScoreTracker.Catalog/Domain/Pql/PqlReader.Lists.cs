@@ -104,7 +104,7 @@ internal sealed partial class PqlReader
     {
         return ends.IsInAList
             ? Fix(ends.From, to, inAList)
-            : Fix(ends.Start, to, alone ?? $"level {PqlOps.Written[ends.LeavesOut ? PqlOp.NotIn : PqlOp.In]} ({inAList})");
+            : Fix(ends.Start, to, alone ?? $"{ends.Field.Name} {PqlOps.Written[ends.LeavesOut ? PqlOp.NotIn : PqlOp.In]} ({inAList})");
     }
 
     private PqlFix[] WithoutTheOtherEnd(EndsOfASpan ends, int to)
@@ -130,7 +130,7 @@ internal sealed partial class PqlReader
     private void AWholeSideIsNoEnd(EndsOfASpan ends, int to, string side)
     {
         Wrong(FilterMistakeKind.WholeSide, ends.From, to, PqlHelpLine.Of(PqlSays.WholeSideInASpan, side),
-            Mended(ends, to, side, $"level {IsOrIsNot(ends)} {side}"));
+            Mended(ends, to, side, $"{ends.Field.Name} {IsOrIsNot(ends)} {side}"));
     }
 
     private static string IsOrIsNot(EndsOfASpan ends)
@@ -153,8 +153,8 @@ internal sealed partial class PqlReader
         var level = last with { Side = first.Side };
         var fix = isOnThatSide switch
         {
-            true when last.Side == PqlSide.Either => Mended(ends, to, level.ToString(), $"level {IsOrIsNot(ends)} {level}"),
-            true => Mended(ends, to, $"{FirstOf(first.Side)}-{level}", ends.LeavesOut ? null : $"level <= {level}"),
+            true when last.Side == PqlSide.Either => Mended(ends, to, level.ToString(), $"{ends.Field.Name} {IsOrIsNot(ends)} {level}"),
+            true => Mended(ends, to, $"{FirstOf(first.Side)}-{level}", ends.LeavesOut ? null : $"{ends.Field.Name} <= {level}"),
             false => Mended(ends, to, first == last ? side : $"{side}, {PqlWriter.Write(ends.Field, other)}")
         };
         Wrong(FilterMistakeKind.WholeSide, ends.From, to, PqlHelpLine.Of(PqlSays.WholeSideInASpan, side), fix);
@@ -170,7 +170,7 @@ internal sealed partial class PqlReader
         [
             Mended(ends, to, $"{On(one.Side)}, {On(other.Side)}"),
             ..new[] { one.Side, other.Side }.Select(side => Mended(ends, to, On(side),
-                ends.LeavesOut ? null : $"level {PqlOps.Written[PqlOp.Between]} {On(side)}"))
+                ends.LeavesOut ? null : $"{ends.Field.Name} {PqlOps.Written[PqlOp.Between]} {On(side)}"))
         ];
     }
 
@@ -359,7 +359,7 @@ internal sealed partial class PqlReader
                 return;
             }
 
-            if (isAPiece || (condition.Field.Kind == PqlKind.List && joinsWithAnd == true && !leavesOut))
+            if (isAPiece || (condition.Field.HoldsSeveral && joinsWithAnd == true && !leavesOut))
             {
                 var join = new PqlJoin(leavesOut || joinsWithAnd == true, new PqlPlace(piece.From, piece.To));
                 var next = new PqlCondition(condition.Field, isAPiece ? condition.Op : PqlOp.Is, [more])

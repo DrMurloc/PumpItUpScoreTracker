@@ -48,6 +48,11 @@ public sealed class ChartCatalog
         return OfMix(_versions, mix);
     }
 
+    public bool IsFromTheSameReadingAs(ChartCatalog other)
+    {
+        return ReferenceEquals(_versions, other._versions);
+    }
+
     public ChartCatalog With(Chart learned)
     {
         var before = _byId[learned.Id];
