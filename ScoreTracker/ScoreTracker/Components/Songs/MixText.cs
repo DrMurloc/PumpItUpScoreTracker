@@ -40,6 +40,16 @@ public sealed class MixText(IStringLocalizer<App> L, MixPage page)
         _ => null
     };
 
+    public static string TitleOfTheList(IStringLocalizer<App> L)
+    {
+        return L["Mixes since 1999"];
+    }
+
+    public static string DescriptionOfTheList(IStringLocalizer<App> L)
+    {
+        return L["{0} mixes in order, with the songs each one brought, kept and dropped.", Enum.GetValues<MixEnum>().Length];
+    }
+
     public static string NobodyKnowsItsSongs(IStringLocalizer<App> L)
     {
         return $"{L["Its songs aren’t known yet"]}.";

@@ -82,7 +82,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-007")]
     public void OnlyTheSelectedFolderIsOnScreen()
     {
         var otherBefore = Make(Guid.NewGuid(), "Conflict", ChartType.Single, 12, MixEnum.Phoenix);
@@ -101,7 +100,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-007")]
     public void TheFolderInViewShowsItsChartsWithTheirMove()
     {
         SetupIoliteSky();
@@ -114,7 +112,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-008")]
     public void ThePageOpensOnTheFolderWithTheMostChanges()
     {
         var (beforeMoved, afterMoved, _) = SetupIoliteSky();
@@ -137,7 +134,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-007")]
     public void OnlyFoldersSomethingMovedOutOfArePickable()
     {
         SetupIoliteSky();
@@ -152,7 +148,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-007")]
     public void PickingAFolderSwapsWhichOneIsOnScreen()
     {
         var id = Guid.NewGuid();
@@ -177,7 +172,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-007")]
     public void TheDirectionFilterKeepsOnlyOneSideOfTheRamp()
     {
         var id = Guid.NewGuid();
@@ -201,7 +195,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-013")]
     public void ClickingARowAnswersForThatChart()
     {
         SetupIoliteSky();
@@ -213,7 +206,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-013")]
     public void AChartThatDidNotMoveStillGetsAnAnswer()
     {
         var (_, _, unchanged) = SetupIoliteSky();
@@ -227,8 +219,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-004")]
-    [Trait("Verifies", "MIXDIFF-016")]
     public async Task NothingShowsUntilTheTabsAndTheSongLookupHaveTheirData()
     {
         SetupIoliteSky();
@@ -253,7 +243,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-003")]
     public async Task SwappingLoadsTheOtherDirectionAsANewPage()
     {
         SetupIoliteSky();
@@ -267,7 +256,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-004")]
     public void ComparingAMixWithItselfSaysSoInsteadOfRenderingAnEmptyBoard()
     {
         Catalog(MixEnum.Phoenix2);
@@ -281,7 +269,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-004")]
     public void APairWithNoChangesSaysSoRatherThanShowingEmptyTabs()
     {
         Catalog(MixEnum.Phoenix);
@@ -295,7 +282,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-009")]
     public void ArrivalsRenderAsASheetOfSongsWithTheirCharts()
     {
         var arrival = Make(Guid.NewGuid(), "Freedom Dive", ChartType.Single, 22, MixEnum.Phoenix2);
@@ -313,7 +299,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-009")]
     public void DeparturesRenderDimmedAndSayWhereTheScoresWent()
     {
         var departure = Make(Guid.NewGuid(), "Nxde", ChartType.Single, 17, MixEnum.Phoenix);
@@ -332,7 +317,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-007")]
     public void GroupingByDestinationRelabelsTheFolderAndItsCount()
     {
         SetupIoliteSky();
@@ -348,7 +332,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-010")]
     public void ResteppedChartsGetTheirOwnSectionWithBeforeAndAfterNoteCounts()
     {
         var id = Guid.NewGuid();
@@ -373,7 +356,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-010")]
     public void APairThatTracksNoteCountsButHasNoRestepsSaysSo()
     {
         SetupIoliteSky();
@@ -394,7 +376,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-006")]
     public void APairThatRecordsNoNoteCountsHasNoSuchTabAtAll()
     {
         SetupIoliteSky();
@@ -405,7 +386,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-014")]
     public void TheAnswerCardNamesARestepEvenWhenTheLevelHeld()
     {
         var id = Guid.NewGuid();
@@ -421,7 +401,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-012")]
     public void PickingASongFromTheSearchAnswersForTheWholeSong()
     {
         SetupIoliteSky();
@@ -435,7 +414,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-011")]
     public void OnlySongsWithAChangedChartAreOffered()
     {
         var untouchedBefore = Make(Guid.NewGuid(), "Conflict", ChartType.Single, 12, MixEnum.Phoenix);
@@ -452,7 +430,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-011")]
     public void ArrivalsAndDeparturesStaySearchableBecauseThatIsAlsoWhatHappenedToThem()
     {
         var arrival = Make(Guid.NewGuid(), "Freedom Dive", ChartType.Single, 22, MixEnum.Phoenix2);
@@ -473,7 +450,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-014")]
     public void UnchangedChartsAreListedOutrightRatherThanHiddenBehindACount()
     {
         SetupIoliteSky();
@@ -498,7 +474,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-023")]
     public void ChartDetailsGoesThroughTheTabsChartsSongBySong()
     {
         ComponentFactories.AddStub<ChartDetailsDialog>();

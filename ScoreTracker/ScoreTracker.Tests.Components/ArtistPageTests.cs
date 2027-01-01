@@ -234,7 +234,7 @@ public sealed class ArtistPageTests : ComponentTestBase
 
         Assert.Equal(60, page.FindAll(".piu-songcard").Count);
         Assert.Equal([(24, false), (24, true), (12, true)], page.FindAll(".ap-part").Select(part => (part.QuerySelectorAll(".piu-songcard").Length, part.HasAttribute("hidden"))));
-        Assert.Equal(["Show 24 more 24 of 60", "Show 12 more 48 of 60"], page.FindAll(".ap-part > .piu-more").Select(Read));
+        Assert.Equal(["Show 24 more 24 of 60", "Show 12 more 48 of 60"], page.FindAll(".ap-part .piu-more").Select(Read));
     }
 
     [Theory]

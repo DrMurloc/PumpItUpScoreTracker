@@ -61,7 +61,6 @@ public sealed class MixChangesListTests : ComponentTestBase
         string.Join(' ', element.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-016")]
     public void EveryReratedChartIsListedUnderItsOldFolder()
     {
         var page = RenderPair(MixDiffRecord.Empty(MixEnum.Phoenix, MixEnum.Phoenix2) with
@@ -87,7 +86,6 @@ public sealed class MixChangesListTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-016")]
     public void WhatArrivedLeftAndWasResteppedFollowsWithALinkPerChart()
     {
         var restepped = Make("Iolite Sky", ChartType.Double, 20, MixEnum.Phoenix);
@@ -125,8 +123,6 @@ public sealed class MixChangesListTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-004")]
-    [Trait("Verifies", "MIXDIFF-016")]
     public void APairWithNothingBetweenItSaysSoEvenWhenANoteCountChanged()
     {
         var restepped = Make("Iolite Sky", ChartType.Double, 20, MixEnum.Phoenix);
@@ -142,8 +138,6 @@ public sealed class MixChangesListTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "MIXDIFF-004")]
-    [Trait("Verifies", "MIXDIFF-016")]
     public void AMixAgainstItselfAsksForTwoDifferentOnes()
     {
         var page = RenderComponent<MixChangesPage>(p => p
@@ -157,8 +151,6 @@ public sealed class MixChangesListTests : ComponentTestBase
     [InlineData("XX", "Phoenix", "XX", "Phoenix")]
     [InlineData(null, null, "Rise", "Phoenix 2")]
     [InlineData("phoenix", "no-such-mix", "Rise", "Phoenix 2")]
-    [Trait("Verifies", "MIXDIFF-001")]
-    [Trait("Verifies", "MIXDIFF-002")]
     public void TheHeadingNamesThePairTheAddressStandsFor(string? fromSlug, string? toSlug, string from, string to)
     {
         var page = RenderComponent<MixChangesPage>(p => p

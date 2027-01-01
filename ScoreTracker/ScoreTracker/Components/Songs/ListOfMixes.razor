@@ -39,7 +39,7 @@
                     <li @key="mix.Mix" data-side="@(mix.Mix.IsBesideTheMainLine() ? "" : null)">
                         <a href="@mix.Mix.PagePath()">
                             <span class="y">@(mix.Year?.ToString() ?? "–")</span>
-                            <span class="who"><b translate="no">@mix.Mix.GetName()</b>@(" ")<small>@(mix.Charts == 0 ? L["Its songs aren’t known yet"] : MixText.HowMuch(mix.Songs, mix.Charts, L))</small></span>
+                            <span class="who"><b translate="no">@mix.Mix.GetName()</b>@(" ")<small>@(mix.Charts == 0 ? L["Its songs aren’t known yet"] : MixText.HowMuch(mix.Songs, mix.Charts, L))</small></span>@(" ")
                             @if (mix.Charts > 0)
                             {
                                 <span class="bar"><i style="@Wide(mix.Songs)"></i><i class="new" style="@Wide(mix.NewSongs)"></i><small>@(mix.NewSongs == 0 ? L["Charts: nothing new"] : L["Charts: {0} new", mix.NewSongs.ToString("N0")])</small></span>

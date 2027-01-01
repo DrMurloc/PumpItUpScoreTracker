@@ -255,8 +255,7 @@ public sealed class StaticHeadResolver
         if (!_features.IsOn(FeatureToggle.EveryMix)) return null;
         var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries) ?? [];
         if (segments.Length == 0)
-            return new StaticHeadModel(_localizer["Mixes since 1999"], _localizer["{0} mixes in order, with the songs each one brought, kept and dropped.", Enum.GetValues<MixEnum>().Length],
-                null, "https://piuscores.arroweclip.se/Mixes");
+            return new StaticHeadModel(MixText.TitleOfTheList(_localizer), MixText.DescriptionOfTheList(_localizer), null, "https://piuscores.arroweclip.se/Mixes");
         if (segments.Length > 2 || !ChartSlugs.TryParseMixSlug(segments[0], out var mix)) return null;
         if (segments.Length == 1)
         {

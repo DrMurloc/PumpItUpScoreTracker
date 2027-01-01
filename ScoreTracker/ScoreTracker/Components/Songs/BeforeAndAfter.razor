@@ -1,11 +1,11 @@
 <nav class="mp-next">
     @if (Before is { } before)
     {
-        <a class="p" href="@before.Address"><Icon Name="IconName.Previous" /><span><small>@L["Charts: Before"]</small>@before.Name</span></a>
+        <a class="p" href="@before.Address"><Icon Name="IconName.Previous" /><span><small>@L["Charts: Before"]</small>@(" ")@before.Name</span></a>
     }
     @if (After is { } after)
     {
-        <a class="n" href="@after.Address"><span><small>@L["After"]</small>@after.Name</span><Icon Name="IconName.Next" /></a>
+        <a class="n" href="@after.Address"><span><small>@L["After"]</small>@(" ")@after.Name</span><Icon Name="IconName.Next" /></a>
     }
 </nav>
 

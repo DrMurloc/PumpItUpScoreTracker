@@ -242,14 +242,14 @@ public sealed class OneChartTests : OneChartTestBase
         var way = Open(NineteenFifty).Find(".cd-more a");
 
         Assert.Equal((reads, "/Songs/1950", true), (Plain(way), way.GetAttribute("href"), way.HasAttribute("data-closes")));
-        Assert.Empty(Open(NineteenFifty, more: p => p.Add(d => d.OpenedOn, "/Songs/1950")).FindAll(".cd-more"));
+        Assert.Equal(["/Mixes/phoenix-2"], Open(NineteenFifty, more: p => p.Add(d => d.OpenedOn, "/Songs/1950")).FindAll(".cd-more a").Select(other => other.GetAttribute("href")));
     }
 
     [Fact]
     [Trait("Verifies", "ARTIST-008")]
     [Trait("Verifies", "DETAILS-004")]
     [Trait("Verifies", "DETAILS-025")]
-    public void ItLeadsToEachOfItsArtistsButNotToThePageItWasOpenedOnAndClosesFirst()
+    public void ItLeadsToEachOfItsArtistsAndToItsMixButNotToThePageItWasOpenedOnAndClosesFirst()
     {
         Toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
         var chart = NineteenFifty with { StepArtist = "EXC" };
@@ -262,10 +262,16 @@ public sealed class OneChartTests : OneChartTestBase
 
         var dialog = Open(chart);
 
-        Assert.Equal(["All 11 charts of 1950", "1,050 songs by MAX"], dialog.FindAll(".cd-more a").Select(Plain));
+        Assert.Equal(["All 11 charts of 1950", "1,050 songs by MAX", "Phoenix 2"], dialog.FindAll(".cd-more a").Select(Plain));
         Assert.Equal(["song by SLAM & Nato", "steps by EXC"], dialog.FindAll(".cd-known > span").Select(Plain).Where(fact => fact.Contains(" by ")));
-        Assert.Equal(["/Artists/max", "/StepArtists/exc", "/Songs/1950", "/Artists/max"], dialog.FindAll("a[data-closes]").Select(way => way.GetAttribute("href")));
-        Assert.Equal(["/Songs/1950"], Open(chart, more: p => p.Add(d => d.OpenedOn, "/Artists/max")).FindAll(".cd-more a").Select(way => way.GetAttribute("href")));
+        Assert.Equal(["/Artists/max", "/StepArtists/exc", "/Songs/1950", "/Artists/max", "/Mixes/phoenix-2"], dialog.FindAll("a[data-closes]").Select(way => way.GetAttribute("href")));
+        Assert.Equal(["/Songs/1950", "/Mixes/phoenix-2"], Ways("/Artists/max"));
+        Assert.Equal(["/Songs/1950", "/Artists/max"], Ways("/Mixes/phoenix-2"));
+
+        IEnumerable<string?> Ways(string openedOn)
+        {
+            return Open(chart, more: p => p.Add(d => d.OpenedOn, openedOn)).FindAll(".cd-more a").Select(way => way.GetAttribute("href"));
+        }
     }
 
     [Fact]

@@ -76,9 +76,9 @@ public sealed class SitemapControllerTests
     [Theory]
     [Trait("Verifies", "SEO-014")]
     [Trait("Verifies", "TOGGLE-001")]
-    [InlineData(FeatureState.Live, "/Welcome /Charts/phoenix/song-single-5/s5 /Songs/good-night /Songs/step-kara /Artists/banya /StepArtists/nimgo /Charts /Songs /Artists /StepArtists /TierLists")]
+    [InlineData(FeatureState.Live, "/Welcome /Charts/phoenix/song-single-5/s5 /Songs/good-night /Songs/step-kara /Artists/banya /StepArtists/nimgo /Mixes/phoenix-2 /Mixes/phoenix-2/1.01.0 /Charts /Songs /Artists /StepArtists /Mixes /TierLists")]
     [InlineData(FeatureState.SemiDark, "/Welcome /Charts/phoenix/song-single-5/s5 /Charts /TierLists")]
-    public async Task ThePagesOfSongsAndArtistsComeAfterTheChartsAndTheirListsBesideTheChartListOnceTheyAreLive(FeatureState state, string first)
+    public async Task ThePagesOfSongsArtistsAndMixesComeAfterTheChartsAndTheirListsBesideTheChartListOnceTheyAreLive(FeatureState state, string first)
     {
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -89,15 +89,18 @@ public sealed class SitemapControllerTests
             .ReturnsAsync(new[] { "/Songs/good-night", "/Songs/step-kara" });
         mediator.Setup(m => m.Send(new GetArtistAddressesQuery(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "/Artists/banya", "/StepArtists/nimgo" });
+        mediator.Setup(m => m.Send(new GetMixAddressesQuery(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { "/Mixes/phoenix-2", "/Mixes/phoenix-2/1.01.0" });
         mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<MoMSeasonListing>());
 
         var result = Assert.IsType<ContentResult>(
             await Sitemaps(mediator, state).GetSitemap(CancellationToken.None));
 
+        var pages = XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc").Select(e => new Uri(e.Value).AbsolutePath).ToArray();
         var expected = first.Split(' ');
-        Assert.Equal(expected, XDocument.Parse(result.Content!).Descendants().Where(e => e.Name.LocalName == "loc").Take(expected.Length)
-            .Select(e => new Uri(e.Value).AbsolutePath));
+        Assert.Equal(expected, pages.Take(expected.Length));
+        Assert.Equal(state == FeatureState.Live, !pages.Any(page => page.StartsWith("/MixChanges", StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -202,7 +205,6 @@ public sealed class SitemapControllerTests
     }
 
     [Fact]
-    [Trait("Verifies", "SEO-014")]
     public async Task ThePairPlayersLookForFollowsTheTimelinesPairsOnce()
     {
         var mediator = new Mock<IMediator>();

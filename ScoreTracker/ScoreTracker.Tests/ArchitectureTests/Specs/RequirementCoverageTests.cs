@@ -22,6 +22,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/catalog/chart-versions.md",
         "docs/specs/catalog/charts.md",
         "docs/specs/catalog/ghost-charts.md",
+        "docs/specs/catalog/mixes.md",
         "docs/specs/catalog/new-patch.md",
         "docs/specs/catalog/pql.md",
         "docs/specs/catalog/songs.md",
