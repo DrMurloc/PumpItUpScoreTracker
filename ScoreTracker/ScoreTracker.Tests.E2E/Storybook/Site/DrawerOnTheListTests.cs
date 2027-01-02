@@ -14,6 +14,8 @@ public sealed class DrawerOnTheListTests(StorybookFixture storybook) : LabTest(s
 
     private ILocator Field => Page.Locator("[data-cl-live] input[type=search]").First;
 
+    private ILocator Said => Page.Locator("[data-cl-live] .fd-said");
+
     private ILocator Show => Page.Locator("#filters > .foot > [data-kind=primary]");
 
     private ILocator Chip(string words) => Page.Locator(".fd-options .piu-chip").Filter(new LocatorFilterOptions { HasText = words }).First;
@@ -48,7 +50,7 @@ public sealed class DrawerOnTheListTests(StorybookFixture storybook) : LabTest(s
         await Chip("Remix").ClickAsync();
         await Chip("K-Pop").ClickAsync();
         await Chip("Full Song").ClickAsync();
-        await Expect(Page.Locator("[data-cl-live] .fd-said")).ToContainTextAsync("full songs");
+        await Expect(Said).ToContainTextAsync("full songs");
         await ExpectOneNumberAsync();
     }
 
@@ -81,11 +83,32 @@ public sealed class DrawerOnTheListTests(StorybookFixture storybook) : LabTest(s
 
         await BackAsync();
         await AddressIsAsync("?Text=o");
-        await Expect(Page.Locator("[data-cl-live] .fd-said")).ToHaveCountAsync(0);
+        await Expect(Said).ToHaveCountAsync(0);
         await Page.WaitForFunctionAsync("top => Math.abs(scrollY - top) < 2", left);
         await Page.GoForwardAsync();
         await AddressIsAsync($"?Text=o&Filter={TheThree}");
         await Expect(Page.Locator("[data-cl-live] .fd-said .piece:visible")).ToHaveCountAsync(2);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-015")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AFingerThatIsDownWhileTheListBehindGoesToItsTopPressesWhatItWasPutOn(Engine engine)
+    {
+        await OpenListAsync(engine, phone: true);
+        await Page.EvaluateAsync("scrollTo(0, 700)");
+        await InTheDrawerAsync();
+        Line.Hold();
+
+        await Chip("Remix").ClickAsync();
+        await Chip("Full Song").HoverAsync();
+        await Page.Mouse.DownAsync();
+        Line.LetGo();
+        await Expect(Said).ToContainTextAsync("remixes");
+        await Page.Mouse.UpAsync();
+
+        await Expect(Said).ToContainTextAsync("full songs");
     }
 
     [Theory]

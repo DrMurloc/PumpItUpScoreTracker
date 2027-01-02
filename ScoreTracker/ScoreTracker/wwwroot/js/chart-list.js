@@ -47,11 +47,11 @@ export function start(live, server) {
   const ask = (what, ...given) => { waiting++; return server.invokeMethodAsync(what, ...given).finally(() => { waiting--; }).then(correct); };
 
   const wrote = () => write(live.dataset.address, live.dataset.writes.endsWith('typed'));
-  const isFiltering = () => live.dataset.filtering !== undefined, leaveOnce = () => { if (isFiltering() && !isLeft) { leave(); isLeft = true; } };
+  const isFiltering = () => live.dataset.filtering !== undefined, leaveOnce = () => { if (isFiltering() && !isLeft) { leave(); isLeft = true; live.style.minHeight = `${live.offsetHeight}px`; } };
   new MutationObserver(seen => {
     leaveOnce();
     if (seen.some(each => each.attributeName === 'data-writes')) wrote(); else if (seen.some(each => each.attributeName === 'data-address')) correct();
-    isLeft = isFiltering();
+    isLeft = isFiltering(); if (!isLeft) live.style.minHeight = '';
     if (!seen.some(each => each.attributeName === 'data-drawn')) return;
     const goes = live.dataset.drawn.split(' ')[1]; if (goes === 'page' || goes === 'top' && scrollY >= NEAR_THE_TOP) calmly(0); else if (goes === 'back') calmly(tops[step()] ?? 0);
   }).observe(live, { attributes: true, attributeFilter: ['data-writes', 'data-address', 'data-drawn', 'data-filtering'] });
