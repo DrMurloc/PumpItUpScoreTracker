@@ -186,6 +186,10 @@ without a heading on a desktop and headed "Community" in the sheet (see NAV-029)
 |---|---|---|---|
 | Songs & Charts | Tier Lists | `/TierLists` | everyone |
 | Songs & Charts | Charts | `/Charts` | everyone |
+| Songs & Charts | Songs | `/Songs` | everyone |
+| Songs & Charts | Song Artists | `/Artists` | everyone |
+| Songs & Charts | Step Artists | `/StepArtists` | everyone |
+| Songs & Charts | Mixes | `/Mixes` | everyone |
 | Songs & Charts | Popularity | `/OfficialLeaderboards/Popularity` | everyone |
 | Songs & Charts | Chart Randomizer | `/ChartRandomizer` | everyone |
 | Calculators | Phoenix Score Calculator | `/PhoenixCalculator` | everyone |

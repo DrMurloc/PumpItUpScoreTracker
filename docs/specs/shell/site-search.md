@@ -6,15 +6,16 @@ prefix: SEARCH
 ## Purpose
 
 One box finds anything on the site: its pages, the folders of the tier lists, the songs and charts of the mix in view,
-communities and players. It stands in the app bar with the mix pill in it, or on a phone at the top of the menu's
-sheet, and shows what it finds in the panel it shares with the menu (see NAV-026, NAV-029), and where the player was
-last before anything is typed (see RECENT-001). Everything but the players is answered in the browser, on the
-keystroke. Visitors and signed-in players search alike; what differs is which players they may see, and which of a
-page's rows say "Sign in". This spec also owns how the chart pickers on the site match and order charts (see
-SEARCH-006), which is not how the search does. Which charts a mix holds (see CATALOG-004), who may see a player (see
-VISIBLE-002), which board players a search finds (see OPLAYER-004), what the menu holds (see NAV-023) and the 404
-page's "Find a chart", which opens the search (see PAGE-010), are stated elsewhere. So that the maintainer sees how
-often the search has no answer, searches are counted by the day, and nothing of them is kept (see SEARCH-027).
+songs that only other mixes had, artists, mixes, communities and players. It stands in the app bar with the mix pill
+in it, or on a phone at the top of the menu's sheet, and shows what it finds in the panel it shares with the menu (see
+NAV-026, NAV-029), and where the player was last before anything is typed (see RECENT-001). Everything but the players
+is answered in the browser, on the keystroke. Visitors and signed-in players search alike; what differs is which
+players they may see, and which of a page's rows say "Sign in". This spec also owns how the chart pickers on the site
+match and order charts (see SEARCH-006), which is not how the search does. Which charts a mix holds (see CATALOG-004),
+who may see a player (see VISIBLE-002), which board players a search finds (see OPLAYER-004), what the menu holds (see
+NAV-023) and the 404 page's "Find a chart", which opens the search (see PAGE-010), are stated elsewhere. So that the
+maintainer sees how often the search has no answer, searches are counted by the day, and nothing of them is kept (see
+SEARCH-027).
 
 ## Requirements
 
@@ -89,19 +90,26 @@ be ordered by the rungs below, and alphabetically by site name within a rung.
 - **THEN** the one player found is Zed
 
 ### Requirement: SEARCH-012 The browser holds pages and songs, and only the server knows people
-What the search answers by itself MUST come from two files the browser keeps: the songs and charts of the mix in view,
-and the pages, tier list folders and communities everyone may read (see CMTY-006), for the page's language, the mix and
-whether the viewer is signed in. The files MUST NOT hold a player, a board player, a Private community or anything about
-the viewer. Players MUST be asked of the server, which MUST answer with the players that viewer may see (see
-VISIBLE-002) and the board players of the mix (see OPLAYER-004), and nobody else. What was typed MUST NOT be part of an
-address, be written to a log or reach the analytics every page loads (see PAGE-018); only "See all {n}" opens a page
-with it in its address (see SEARCH-019). How often a visitor may ask has a limit.
+What the search answers by itself MUST come from files the browser keeps: the songs and charts of the mix in view; the
+pages, tier list folders and communities everyone may read (see CMTY-006), for the page's language, the mix and
+whether the viewer is signed in; and what the mix in view doesn't have, the songs of other mixes, the artists and the
+mixes (see SEARCH-029). The last MUST be asked for with the first letter somebody types and not before, and kept for a
+day. The files MUST NOT hold a player, a board player, a Private community or anything about the viewer. Players MUST
+be asked of the server, which MUST answer with the players that viewer may see (see VISIBLE-002) and the board players
+of the mix (see OPLAYER-004), and nobody else. What was typed MUST NOT be part of an address, be written to a log or
+reach the analytics every page loads (see PAGE-018); only "See all {n}" and "See {n} on All Mixes" open a page with it
+in its address (see SEARCH-019, SEARCH-029). How often a visitor may ask has a limit.
 
 #### Scenario: a private player and a private community
 - **GIVEN** PlayerOne's profile is private, and they are the creator of Example Crew, a Private community
 - **WHEN** a visitor who is not signed in opens a page and reads everything the search has loaded
 - **THEN** neither PlayerOne nor Example Crew is in it
 - **AND** asking the server for "PlayerOne" finds nobody
+
+#### Scenario: nobody types
+- **GIVEN** a visitor on a phone opens a page and reads it
+- **WHEN** they leave it without typing in the search box
+- **THEN** their browser hasn't loaded the songs of other mixes
 
 ### Requirement: SEARCH-013 One search box, in the app bar or in the sheet
 Every page that carries the app bar (see NAV-001) MUST carry one search box, reading "Find a page, chart or player"
@@ -122,8 +130,8 @@ connection is up and while it is down (see PAGE-003).
 ### Requirement: SEARCH-014 An empty box offers pages to start with
 While the box is empty, or holds only spaces, the panel MUST show the recent pages and folders (see RECENT-001,
 RECENT-002). With fewer than two recent pages it MUST also list, under "Start here", the first six of the pages below
-that the mix in view has (see NAV-004), less one that is a recent page already, and then "Try a song, a player, or a
-level like D22", whose D22 is a button that types it. It MUST NOT list a chart or a player.
+that the mix in view has (see NAV-004), less one that is a recent page already, and then "Try a song, an artist, a
+mix, or a level like D22", whose D22 is a button that types it. It MUST NOT list a chart or a player.
 
 | Viewer | The pages, in order |
 |---|---|
@@ -144,26 +152,32 @@ level like D22", whose D22 is a button that types it. It MUST NOT list a chart o
 What is typed MUST be answered with the rows of the table, in this order, a section without rows leaving out its
 heading. The answer MUST be the best match of all, as SEARCH-016 ranks them, when that is better than a match inside a
 word; between equals it MUST be the first of a tier list folder, a page of the menu or one that belongs to no other
-page, a song, a community, and any other page. Players come later than the rest (see SEARCH-022), so a player MUST be
-the answer only when there is no other and no mix to switch to. The answer MUST NOT be listed again below, and a page
-that is the answer MUST show its one line. A section whose best match is inside a word MUST hold two rows at most and
-stand after the others. Every row but the players' MUST follow each keystroke at once.
+page, a song, an artist or a step artist with something on the mix in view, a community, any other page, and a mix. A
+song the mix in view doesn't have MUST NOT be the answer (see SEARCH-029). Players come later than the rest (see
+SEARCH-022), so a player MUST be the answer only when there is no other and no mix to switch to. The answer MUST NOT
+be listed again below, and a page that is the answer MUST show its one line. A section whose best match is inside a
+word MUST hold two rows at most and stand after the others. Every row but the players' MUST follow each keystroke at
+once.
 
 | Order | Heading | Rows at most | What it holds |
 |---|---|---|---|
 | 1 | none | one for each | the mixes to switch to (see SEARCH-023) |
 | 2 | none | 1 | the answer |
 | 3 | none | 2; 3 when what is typed starts with a number or with "co" | tier list folders (see SEARCH-018) |
-| 4 | "Pages" | 3 | pages (see SEARCH-017) |
-| 5 | "Charts" | 4 | songs (see SEARCH-019) |
-| 6 | "Communities" | 2 | communities (see SEARCH-021) |
-| 7 | "Players" | 3 | site players and board players (see SEARCH-022) |
+| 4 | "Pages" | 2 | pages (see SEARCH-017) |
+| 5 | "Charts" | 4 | songs of the mix in view (see SEARCH-019) |
+| 6 | "On other mixes" | 5; 3 when three songs or more of the mix in view fit | songs it doesn't have (see SEARCH-029) |
+| 7 | "Song Artists" | 3 | people who made songs (see SEARCH-029) |
+| 8 | "Step Artists" | 2 | people who made steps (see SEARCH-029) |
+| 9 | "Mixes" | 2 | mixes (see SEARCH-029) |
+| 10 | "Communities" | 2 | communities (see SEARCH-021) |
+| 11 | "Players" | 3 | site players and board players (see SEARCH-022) |
 
 #### Scenario: a page as the answer
 - **GIVEN** PlayerOne is signed in and viewing Phoenix 2
 - **WHEN** they type "pumb"
 - **THEN** the answer is PUMBILITY, with "What to play next to raise your PUMBILITY" under its name
-- **AND** "Pages" lists PUMBILITY Calculator, PUMBILITY Breakdown and PUMBILITY tier list
+- **AND** "Pages" lists PUMBILITY Calculator and PUMBILITY Breakdown
 
 #### Scenario: a player comes late
 - **GIVEN** a visitor is viewing Phoenix 2, which holds the song Twist of Fate (feat. Ruriling), and a public player is named TWISTR
@@ -259,8 +273,8 @@ that says "No {level}" (see SEARCH-020) has room for two below 390 pixels and fr
 charts than that, its row MUST hold one ball fewer, those nearest the level typed or else the player's own level, and
 "+{n}" for the others, a co-op chart counting as one level away. The player's own level is their Singles or Doubles
 competitive level on the mix (see RATING-008), as a whole number; a viewer without one MUST get the lowest charts.
-When more than five songs match, and `/Charts` finds each of them for what was typed, "See all {n}" beside "Charts"
-MUST open `/Charts` searching for it (see CHLIST-002).
+When more than five songs match, and `/Songs` finds each of them for what was typed, "See all {n}" beside "Charts"
+MUST open `/Songs` searching for it (see SONGPAGE-001).
 
 #### Scenario: a song with eight charts
 - **GIVEN** PlayerOne is on a phone, their singles level is 22 and their doubles level 23, and Gargoyle holds S4, S7, S11, S18, S22, D14, D20 and D23 on Phoenix 2
@@ -343,16 +357,16 @@ mix from the pill does (see CURMIX-003).
 
 ### Requirement: SEARCH-024 Nothing by that name gets the closest ones
 When nothing matches what is typed, and the server has found no player or could not be asked, the panel MUST say
-"Nothing is called “{typed}” on {mix}." and then, after "Closest:", list at most three pages and three songs whose name,
-the start of it, or a page's search word is spelled nearly like it: one letter off for four to six letters, two for
-seven or more, two swapped letters counting as one; the nearest first, and the menu's pages first between equals. With
-none that near it MUST list, under "Start here", the first four pages of SEARCH-014. When the server could not be asked,
-the line of SEARCH-022 that says so MUST be there too, and with no name that near it MUST be all there is.
+"Nothing is called “{typed}”, on any mix" and then, after "Closest:", list at most three pages and three songs whose
+name, the start of it, or a page's search word is spelled nearly like it: one letter off for four to six letters, two
+for seven or more, two swapped letters counting as one; the nearest first, and the menu's pages first between equals.
+With none that near it MUST list, under "Start here", the first four pages of SEARCH-014. When the server could not be
+asked, the line of SEARCH-022 that says so MUST be there too, and with no name that near it MUST be all there is.
 
 #### Scenario: a misspelled song
 - **GIVEN** a visitor is viewing Phoenix 2
 - **WHEN** they type "gargoil"
-- **THEN** the panel says "Nothing is called “gargoil” on Phoenix 2. Closest:"
+- **THEN** the panel says "Nothing is called “gargoil”, on any mix" and "Closest:"
 - **AND** "Charts" lists Gargoyle, then Gargoyle - FULL SONG -
 
 ### Requirement: SEARCH-025 The keyboard moves one mark and takes one row
@@ -387,8 +401,10 @@ browser's own way to open a new tab works on it.
 | a page that says "Sign in" | `/Login`, which leads on to that page (see SIGNIN-008) |
 | a tier list folder | `/TierLists/{Single, Double or CoOp}/{level}` |
 | the recent folders | the folder whose ball is marked, or the first |
-| a song | the page of the chart whose ball is marked, or else of the first ball shown (see CPAGE-001) |
+| a song, whether or not the mix in view has it | its page (see SONGPAGE-002). Where one of its balls is marked, by a level that was typed (see SEARCH-020) or with the arrow keys (see SEARCH-025), Enter opens that chart |
 | a ball | that chart |
+| an artist or a step artist | their page, or their song's where it's the only one (see ARTIST-003) |
+| a mix | its page (see MIXPAGE-002) |
 | a community | its leaderboard, `/Community/Leaderboard?CommunityName={name}` |
 | a site player | `/Player/{id}` |
 | a board player | `/OfficialLeaderboards/Players?player={tag}`, the tag URL-escaped (`ROXY%234471`) |
@@ -397,6 +413,16 @@ browser's own way to open a new tab works on it.
 - **GIVEN** a search lists the board tag ROXY#4471, which is linked to no account
 - **WHEN** the visitor takes the row
 - **THEN** `/OfficialLeaderboards/Players?player=ROXY%234471` loads
+
+#### Scenario: a song, and one of its charts
+- **GIVEN** a visitor is viewing Phoenix 2, where the search answers "slam" and "slam s18" with the song Slam, the second time with its S18 marked
+- **WHEN** they type what the table gives and press Enter
+- **THEN** the page beside it opens
+
+| Typed | Opens |
+|---|---|
+| slam | `/Songs/slam` |
+| slam s18 | the page of Slam S18 |
 
 ### Requirement: SEARCH-027 A search is counted by the day, and nothing of it is kept
 One search MUST run from the first letter typed until a row is taken or the box is left - closed, emptied, or its page
@@ -427,3 +453,32 @@ and for desktops (see SEARCH-027).
 - **GIVEN** the maintainer is on `/Admin/Site` on 2027-01-31
 - **WHEN** they look at the table of searches
 - **THEN** it says how many searches found nothing on phones and on desktops, and no word anybody typed
+
+### Requirement: SEARCH-029 What isn't on the mix in view is found below what is
+Songs the mix in view doesn't have, the people behind songs and steps, and mixes MUST be found on the lines of
+SEARCH-016, a song by its Korean name and a person by a credit that's theirs alone too, and MUST stand as SEARCH-015
+orders them, below the songs of the mix in view. A row MUST say what the table does. Where all that's found is on
+other mixes, "Nothing on {mix}" MUST stand over it. With more than three songs under "On other mixes", "See {n} on All
+Mixes" MUST open `/Songs` over every mix, searching for what was typed (see SONGPAGE-001).
+
+| Row | Says |
+|---|---|
+| a song | its jacket, dimmed, its name, the last mix it was on with the year, and its artist where another song has the name; no difficulties, since their charts' pages may stand on another mix |
+| a song artist, a step artist | the name, "as {credit}" where that's what fits, and how many songs or charts |
+| a mix | its name and how many songs |
+
+#### Scenario: a song from XX
+- **GIVEN** a visitor is viewing Phoenix 2, which has no song called Adios; Everglow's was last on XX, and Eun Ji Won's on Fiesta 2
+- **WHEN** they type "adios"
+- **THEN** "Nothing on Phoenix 2" stands over "On other mixes", which lists Everglow's Adios with "XX, 2019" and Eun Ji Won's with "Fiesta 2, 2012"
+
+#### Scenario: an artist as the answer
+- **GIVEN** a visitor is viewing Phoenix 2
+- **WHEN** they type "banya"
+- **THEN** the answer is BanYa, with "101 songs"
+
+#### Scenario: two songs of one name
+- **GIVEN** a visitor is viewing Phoenix 2, which has SID-Sound's STEP and not KARA's Step
+- **WHEN** they type "step"
+- **THEN** STEP stands above everything from other mixes
+- **AND** KARA's stands under "On other mixes", with "Prime, 2014"
