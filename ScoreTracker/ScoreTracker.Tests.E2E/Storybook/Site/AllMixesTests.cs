@@ -20,7 +20,11 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
 
     private async Task OpenListAsync(Engine engine, string query, bool phone)
     {
-        await OpenAsync($"ChartList{query}", engine, phone, FromAnotherPageAsync);
+        await OpenAsync($"ChartList{query}", engine, phone, async page =>
+        {
+            await page.Clock.InstallAsync();
+            await FromAnotherPageAsync(page);
+        });
         await UntilItIsLiveAsync();
     }
 
@@ -44,6 +48,15 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         return (stop.X + stop.Width / 2, strip.Y + strip.Height / 2);
     }
 
+    private async Task PressAndSlideAsync(Hand hand, string from, string to)
+    {
+        var (x, y) = await AtAsync(from);
+        await StopTheClockAsync();
+        await hand.DownAsync(x, y);
+        await SlideAsync(hand, from, to);
+        await Page.Clock.ResumeAsync();
+    }
+
     private async Task SlideAsync(Hand hand, string from, string to)
     {
         var (x, y) = await AtAsync(from);
@@ -64,10 +77,8 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await Page.EvaluateAsync("scrollTo(0, 120)");
         var (steps, all) = (await StepsAsync(), await Live.Locator(".piu-searchline .count > b").First.InnerTextAsync());
         await using var hand = await Hand.OfAsync(Page, engine, phone);
-        var (x, y) = await AtAsync("Phoenix2");
 
-        await hand.DownAsync(x, y);
-        await SlideAsync(hand, "Phoenix2", "Prime2");
+        await PressAndSlideAsync(hand, "Phoenix2", "Prime2");
         await ListsAsManyAsTheBarSaysOfAsync("Prime2");
         await SlideAsync(hand, "Prime2", "XX");
         await ListsAsManyAsTheBarSaysOfAsync("XX");
@@ -185,10 +196,8 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await Page.EvaluateAsync("() => { pageDock.watch(); scrollTo(0, 900); }");
         await Page.WaitForFunctionAsync("() => document.documentElement.classList.contains('nav-away')");
         await using var hand = await Hand.OfAsync(Page, Engine.Chrome, phone: true);
-        var (x, y) = await AtAsync("Phoenix2");
 
-        await hand.DownAsync(x, y);
-        await SlideAsync(hand, "Phoenix2", "XX");
+        await PressAndSlideAsync(hand, "Phoenix2", "XX");
         await ListsAsManyAsTheBarSaysOfAsync("XX");
         await Page.WaitForFunctionAsync("() => scrollY === 0");
         await FramesAsync(2);
@@ -236,9 +245,7 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
             """, letsGoAfterItsBack);
         var steps = await StepsAsync();
         await using var hand = await Hand.OfAsync(Page, engine, phone: true);
-        var (x, y) = await AtAsync("XX");
-        await hand.DownAsync(x, y);
-        await SlideAsync(hand, "XX", "Prime2");
+        await PressAndSlideAsync(hand, "XX", "Prime2");
         await ListsAsManyAsTheBarSaysOfAsync("Prime2");
         Line.EachWay = TimeSpan.FromMilliseconds(300);
 
