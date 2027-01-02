@@ -13,7 +13,7 @@ public sealed class ChartBadgeProfileTests
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             [PiuCenterMetrics.Source] = "the source's name, not a measurement",
-            [PiuCenterMetrics.DataVersion] = "provenance — which crawl banked the row",
+            [PiuCenterMetrics.DataVersion] = "provenance — which release banked the row",
             [PiuCenterMetrics.HoldRows] = "the score calculator's hold-tick decomposition",
             [PiuCenterMetrics.HoldShare] = "never banked — WithNoteCount derives and writes it",
             [PiuCenterMetrics.DifficultyPrediction] = "their level guess; the tier lists own ours",

@@ -50,7 +50,7 @@ PAGE-009).
 |---|---|---|---|---|
 | Imports | `Imports` | What comes in | Scores coming in, deep scans | `flush-overdue-score-batches`, `count-scores`, `reset-deep-scans` |
 | Official boards | `Boards` | What comes in | Sunday's read, tags, missing charts | `start-phoenix2-leaderboard-import`, `finish-supplemented-roll-up` |
-| Charts | `Charts` | What comes in | New songs, videos, PIU Center | `crawl-piucenter`, `load-step-chart-release` |
+| Charts | `Charts` | What comes in | New songs, videos, step charts | `load-step-chart-release` |
 | Ratings | `Ratings` | What's made of it | PUMBILITY, seasons, leaderboards | `rollup-season-stats`, `roll-season`, `rebuild-leaderboards`, `measure-calculator-scores` |
 | Tier lists | `TierLists` | What's made of it | Every list, chart levels, Hardmode | `process-pass-tier-list`, `process-scores-tier-list`, `process-pumbility-tier-list`, `calculate-scoring-difficulty`, `calculate-chart-letter-difficulties`, `rebuild-chart-pumbility-presence`, `recalculate-chart-similarity`, `rebuild-hardmode-charts` |
 | Events | `Events` | What's made of it | Weekly, Daily Step, the quarter's MoM | `update-weekly-charts`, `rotate-daily-step`, `try-schedule-mom` |
@@ -114,8 +114,8 @@ What the table names MUST count as waiting, in the part and at the button given,
 - **THEN** Ratings says that it waits, until that button's next run has finished
 
 ### Requirement: ADMIN-006 What hangs on what
-`/Admin` MUST show beside the parts the servers of others that the site lives on - PIUGAME, PIUGAME for Phoenix, AM.PASS
-and PIU Center on the left, the tools' servers, Discord and the translator on the right - each with how it answers (see
+`/Admin` MUST show beside the parts the servers of others that the site lives on - PIUGAME, PIUGAME for Phoenix and
+AM.PASS on the left, the tools' servers, Discord and the translator on the right - each with how it answers (see
 HEALTH-006), and what hangs on what, as the table says. Pressing one of those servers MUST open `/Admin` at `?see=` and its name, which says "If {it} stops", what
 the site gets from it, and marks every part it would take with it, on through the parts that hang on those.
 
@@ -125,7 +125,6 @@ the site gets from it, and marks every part it would take with it, on through th
 | PIUGAME | Official boards | Reads the boards, and the time of the next run | has to be up at the right hour |
 | PIUGAME, Phoenix | Imports | No Phoenix imports. The other mixes go on | goes on |
 | AM.PASS | Imports | Nobody can sign in to import | stops |
-| PIU Center | Charts | No new chart analysis. What's here stays | goes on |
 | Imports | Ratings | Only typed scores move a rating | goes on |
 | Imports | Tier lists | Built from the scores already here | goes on |
 | Imports | Events | Weekly boards get no imported scores | goes on |
@@ -365,8 +364,9 @@ leading nowhere.
 | Backfill Highlights | Copied big wins from a table that's empty now |
 | Backfill max combos | It did what it was for. New scores do this by themselves |
 | Backfill stage break causes | It did what it was for. New scores do this by themselves |
-| Rebuild {mix} Speed tier list | Every PIU Center run rebuilds it |
-| Reprocess step files | Loading a PIU Center release does the same |
+| Rebuild {mix} Speed tier list | Every step chart release rebuilds it |
+| Reprocess step files | Loading a step chart release does the same |
+| Run PIU Center Crawl | Step chart releases bring the analysis now |
 | Refresh popularity | Sunday's read does it, and this one deleted the old ranking first |
 
 #### Scenario: looking for a button that went

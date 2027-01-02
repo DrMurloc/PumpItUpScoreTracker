@@ -9,7 +9,7 @@ The Speed tier list says how fast a chart is for its folder: each folder's chart
 Tempo, Fast or Very Fast by how far their notes per second sit from the rest of the folder, so "Fast" means fast next
 to the other charts of that type and level rather than against a fixed number. The bands are a measurement, not a
 difficulty judgement. They are built from the notes per second banked from PIU Center (see PIUC-010), rebuilt after
-each PIU Center run or when the maintainer asks, and kept per mix. The Speed view on `/TierLists` sections a folder
+each PIU Center run, and kept per mix. The Speed view on `/TierLists` sections a folder
 by them, its picture is named as DLIMG-013 says, and the chart page and Chart Details name a chart's band among its
 skills (see SKILLS-021). PIU Center's own analysis is not described here.
 
@@ -19,9 +19,9 @@ skills (see SKILLS-021). PIU Center's own analysis is not described here.
 A mix's Speed tier list MUST be rebuilt when `PiuCenterDataIngestedEvent` names it, at the end of a PIU Center run (see
 PIUC-016), and at no other time: one rebuild for each mix the event names, each apart from the others so that one mix's
 rebuild failing leaves the others to run. It MUST have no recurring job of its own and no button: it follows every PIU
-Center run (see PIUC-001), the Monday crawl (see PIUC-002) among them.
+Center run (see PIUC-001).
 
-#### Scenario: a crawl lands
+#### Scenario: a snapshot lands
 - **GIVEN** a PIU Center run has rebuilt the folder baselines for Phoenix and Phoenix 2
 - **WHEN** it publishes `PiuCenterDataIngestedEvent` naming both
 - **THEN** a Speed tier list rebuild runs for Phoenix

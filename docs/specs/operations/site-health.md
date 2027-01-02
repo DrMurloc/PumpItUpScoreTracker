@@ -97,7 +97,7 @@ also show its last 24 hours, by the hour: the share of calls that failed and the
 | PIUGAME, AM.PASS, Discord | "Answers", or from an hour within the limits of HEALTH-004 until a whole hour was fine "1 in {n} fails", "Nearly all fail" from two in three; "Can't tell" when no call was seen; only PIUGAME is trouble then |
 | PIUGAME, Phoenix | "Answers", or "1 in {n} fails, as ever" over 24 hours, never in yellow or red |
 | The tools' servers | "All take it", or "{n} of {m} too slow" when tools lose what they're sent, those the maintainer knows about among them |
-| PIU Center, the translator | "Not measured" |
+| The translator | "Not measured" |
 
 #### Scenario: PIUGAME at night
 - **GIVEN** PIUGAME has failed 1 in 4 calls since 5 AM, with slow ones waiting 30 seconds

@@ -86,7 +86,7 @@ public sealed class VerticalBoundaryTests
         });
 
         Assert.Contains(services,
-            d => d.ServiceType == typeof(Catalog.Application.PiuCenterCrawlSaga));
+            d => d.ServiceType == typeof(Catalog.Application.PiuCenterSnapshotSaga));
     }
 
     [Fact]

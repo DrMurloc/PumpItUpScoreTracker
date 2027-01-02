@@ -871,9 +871,6 @@
   <data name="A Single is priced one level up: an S17 pays Base(18). Below level 10 a chart is worth 0." xml:space="preserve">
     <value>Un Simple se valora un nivel más arriba: un S17 paga Base(18). Debajo del nivel 10 un chart vale 0.</value>
   </data>
-  <data name="A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching" xml:space="preserve">
-    <value>Un zip de snapshot importa una versión de datos ya descargada directamente: el mismo proceso que el rastreo, sin descargas</value>
-  </data>
   <data name="A song comes once in a draw, whatever its levels" xml:space="preserve">
     <value>Cada canción sale una vez por sorteo, sin importar el nivel</value>
   </data>
@@ -7051,8 +7048,8 @@
   <data name="Hold-heavy" xml:space="preserve">
     <value>Cargado de holds</value>
   </data>
-  <data name="Hold-tick data hasn't been computed for this mix yet — it fills from the chart analysis crawl." xml:space="preserve">
-    <value>Los datos de ticks de hold aún no se han calculado para esta versión — se llenan con el rastreo de análisis de charts.</value>
+  <data name="Hold-tick data hasn't been computed for this mix yet." xml:space="preserve">
+    <value>Los datos de ticks de hold aún no se han calculado para esta versión.</value>
   </data>
   <data name="Holding a full visible bar costs {0} clean notes per miss, or {1} if you are hitting greats. Simply staying alive costs {2}. Most of your combo budget goes to looking healthy — and below level 10 it cannot be bought at all, because the overflow is thinner than one miss." xml:space="preserve">
     <value>Mantener la barra visible llena cuesta {0} notas limpias por Miss, o {1} si estás haciendo Greats. Simplemente seguir vivo cuesta {2}. La mayor parte de tu presupuesto de combo se va en parecer sano, y debajo del nivel 10 no se puede comprar en absoluto, porque el desbordamiento es más delgado que un solo Miss.</value>
@@ -14178,9 +14175,6 @@
   </data>
   <data name="Run Import Scores" xml:space="preserve">
     <value>Ejecuta Importar puntajes</value>
-  </data>
-  <data name="Run PIU Center Crawl" xml:space="preserve">
-    <value>Ejecutar rastreo de PIU Center</value>
   </data>
   <data name="Run real events" xml:space="preserve">
     <value>Organiza eventos reales</value>

@@ -122,9 +122,6 @@ public sealed class RecurringJobRunner
     public Task PublishProcessAccountPurges() =>
         _bus.Publish(new ProcessAccountPurgesCommand());
 
-    public Task PublishCrawlPiuCenter() =>
-        _bus.Publish(new CrawlPiuCenterCommand());
-
     public Task PublishFindStepChartRelease() =>
         _bus.Publish(new FindStepChartReleaseCommand());
 

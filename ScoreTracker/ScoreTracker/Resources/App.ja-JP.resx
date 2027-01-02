@@ -871,9 +871,6 @@
   <data name="A Single is priced one level up: an S17 pays Base(18). Below level 10 a chart is worth 0." xml:space="preserve">
     <value>Singlesは1レベル上で計算されます。S17はBase(18)で払われます。レベル10未満の譜面の価値は0です。</value>
   </data>
-  <data name="A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching" xml:space="preserve">
-    <value>スナップショットzipは取得済みのデータリリースを直接インポートします。クロールと同じ処理で、フェッチはありません</value>
-  </data>
   <data name="A song comes once in a draw, whatever its levels" xml:space="preserve">
     <value>同じ曲は、レベルが違っても1回だけ出ます</value>
   </data>
@@ -7060,8 +7057,8 @@
   <data name="Hold-heavy" xml:space="preserve">
     <value>ホールド多め</value>
   </data>
-  <data name="Hold-tick data hasn't been computed for this mix yet — it fills from the chart analysis crawl." xml:space="preserve">
-    <value>このバージョンのホールドティックのデータはまだ計算されていません。譜面解析のクロールで埋まります。</value>
+  <data name="Hold-tick data hasn't been computed for this mix yet." xml:space="preserve">
+    <value>このバージョンのホールドティックのデータはまだ計算されていません。</value>
   </data>
   <data name="Holding a full visible bar costs {0} clean notes per miss, or {1} if you are hitting greats. Simply staying alive costs {2}. Most of your combo budget goes to looking healthy — and below level 10 it cannot be bought at all, because the overflow is thinner than one miss." xml:space="preserve">
     <value>視覚バーを満タンに保つには Miss 1回あたりクリーン {0} ノート、Great 主体なら {1} ノート必要です。ただ生き残るだけなら {2} で済みます。コンボ予算の大半は「健康に見えること」に使われています。しかもレベル10未満では、オーバーフローが Miss 1回より薄いため、そもそも買えません。</value>
@@ -14209,9 +14206,6 @@
   </data>
   <data name="Run Import Scores" xml:space="preserve">
     <value>スコアの取り込みを実行</value>
-  </data>
-  <data name="Run PIU Center Crawl" xml:space="preserve">
-    <value>PIU Centerクロールを実行</value>
   </data>
   <data name="Run real events" xml:space="preserve">
     <value>リアルイベントを運営しよう</value>

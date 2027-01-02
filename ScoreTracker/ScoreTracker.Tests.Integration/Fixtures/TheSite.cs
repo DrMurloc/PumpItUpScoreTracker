@@ -32,7 +32,7 @@ internal sealed class TheSite : IAsyncDisposable
 
     private static readonly Type[] OffTheMachine =
     [
-        typeof(IBotClient), typeof(IPiuGameApi), typeof(IPiuCenterClient), typeof(IAdminNotificationClient), typeof(IFileUploadClient), typeof(IStepFileStore),
+        typeof(IBotClient), typeof(IPiuGameApi), typeof(IAdminNotificationClient), typeof(IFileUploadClient), typeof(IStepFileStore),
         typeof(IWebhookDeliveryClient), typeof(ILanguageModelBatchClient), typeof(ILanguageModelClient), typeof(IShareCardRenderer), typeof(IDevEnvironmentSeeder), typeof(ITelemetryClient), typeof(IOfficialChannelClient), typeof(IGitHubClient)
     ];
 

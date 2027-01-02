@@ -116,6 +116,9 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - NAV-019 The admin home's one-off actions (removed 2027-01-01): each button stands in its part. Replaced by ADMIN-010.
 - NAV-020 Cycling the credential keys asks first (removed 2027-01-01): it asks the way every button does. Replaced by ADMIN-014.
 - NAV-021 Update Chart picks a chart of the mix in view (removed 2027-01-01): it stands with the charts. Replaced by ADMIN-015.
+- PIUC-002 The crawl runs on Monday mornings, or by hand (removed 2027-01-02): PIU Scores no longer reads PIU Center's site. Step chart releases bring the analysis.
+- PIUC-003 What the crawl reads from PIU Center (removed 2027-01-02): there is no crawl.
+- PIUC-004 The crawl reads only what the bank lacks (removed 2027-01-02): there is no crawl.
 - PMBTL-008 The maintainer rebuilds one mix by hand (removed 2027-01-01): the job is run by hand for every mix. Replaced by ADMIN-017.
 - POPULAR-004 The maintainer can read the ranking again (removed 2027-01-01): the Sunday import reads it, and the button deleted the old ranking first.
 - PRESET-004 Choosing saved settings loads a copy (removed 2026-12-28): opening a preset deals its cards at once. Replaced by PRESET-012.

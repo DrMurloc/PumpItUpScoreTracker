@@ -13,7 +13,7 @@ rules and against the catalog, pick the Phoenix 2 version the batch belongs to, 
 song with its Korean name, its channel and its jacket, and each of its charts with its level, step artist, video and
 version. The page is the maintainer's alone (see NAV-017), creates Phoenix 2 content only and has no mix picker. What
 a version filter means, what a song's channel does on the site, how a shared video's sides are decided, and how the
-weekly import and the PIU Center crawl settle the charts they could not find have their own specs. A chart's video is
+weekly import and the PIU Center analysis settle the charts they could not find have their own specs. A chart's video is
 the YouTube video its id names; YouTube itself is not described here, and neither is how the file is gathered, by
 hand or by the maintainer's own tooling.
 
@@ -274,7 +274,7 @@ MUST arrive as the table says, never from the batch.
 | After the batch | Until |
 |---|---|
 | a weekly import's row for the chart under Missing charts on `/Admin/OfficialLeaderboards` stays | the maintainer resolves it there (see SWEEP-021) |
-| the chart has no PIU Center analysis | a PIU Center crawl, a snapshot upload or a release that loads by itself binds its key and banks it (see PIUC-007, PIUC-008) |
+| the chart has no PIU Center analysis | a snapshot, uploaded or loaded by itself, binds its key and banks it (see PIUC-007, PIUC-008) |
 | the chart has no note count | one is learned (see CATALOG-010) |
 | the chart has no step chart | one is banked (see STEPS-001) |
 
