@@ -229,12 +229,7 @@ public sealed class IssueRulesTests
     [InlineData(-1, 0, true)]
     public void AFloodOfAnUnknownOneThatWasPutAwayStaysAwayAsLongAsItsDayCounts(int putAwayAfterHours, int hoursLater, bool isBack)
     {
-        var (logged, then) = (AnUnknownOneWithAFlood(500), Now.AddHours(putAwayAfterHours));
-        var line = IssueRules.Gather(then, logged, [], [], []).Shown.Single();
-
-        var later = IssueRules.Gather(Now.AddHours(hoursLater), logged, [], [], [new PutAwayRecord(line.Key, then, line.Amount)]);
-
-        Assert.Equal(isBack, later.NoLongerPutAway.Count > 0);
+        Assert.Equal(isBack, IsBack(AnUnknownOneWithAFlood(500), Now.AddHours(putAwayAfterHours), Now.AddHours(hoursLater)));
     }
 
     [Fact]
@@ -343,7 +338,55 @@ public sealed class IssueRulesTests
         AssertIsBack(false, calm, Away(1));
         AssertIsBack(true, busy, Away(1, 10));
         AssertIsBack(true, busy, Away(0, 1.5));
-        AssertIsBack(false, busy, Away(0, 3));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(4.9, true)]
+    [InlineData(5.1, false)]
+    public void ARowThatSaysHowManyTimesItsUsualDayItWasStillMeansThat(double times, bool isBack)
+    {
+        AssertIsBack(isBack, Logged([AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), Hour(0, 20)])]), Away(0, times));
+    }
+
+    private static bool IsBack(LoggedRecord logged, DateTimeOffset putAwayAt, DateTimeOffset later)
+    {
+        var line = IssueRules.Gather(putAwayAt, logged, [], [], []).Shown.Single();
+        return IssueRules.Gather(later, logged, [], [], [new PutAwayRecord(line.Key, putAwayAt, line.Amount)]).NoLongerPutAway.Count > 0;
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(true, 39, 0, false)]
+    [InlineData(true, 40, 0, true)]
+    [InlineData(false, 39, 0, false)]
+    [InlineData(false, 40, 0, true)]
+    [InlineData(false, 39, 16, false)]
+    [InlineData(false, 40, 16, true)]
+    public void OnePutAwayForBeingMoreThanUsualIsBackOnceThatDayHasThreeTimesAsMany(bool isKnown, int more, int hoursLater, bool isBack)
+    {
+        HourCountRecord[] today = [Hour(6, 20), Hour(1, more)];
+        var logged = Logged([isKnown ? AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), .. today]) : Error("System.Exception", AnUnknown, [Day(9), .. today])]);
+
+        Assert.Equal(isBack, IsBack(logged, Now.AddHours(-6), Now.AddHours(hoursLater)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(1489, false)]
+    [InlineData(1490, true)]
+    public void OnePutAwayAfterMidnightIsMeasuredAgainstTheBusierOfTheTwoDaysThatCount(int more, bool isBack)
+    {
+        var (beforeMidnight, afterIt, later) = (Hour(0, 500), Hour(-9, 10), Hour(-11, more));
+
+        Assert.Equal(isBack, IsBack(Logged([Error("System.Exception", AnUnknown, Day(9), beforeMidnight, afterIt, later)]), Now.AddHours(9), Now.AddHours(11)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-004")]
+    public void OnePutAwayWhileItWasNewStaysAwayWhenItStopsBeingNewThatDay()
+    {
+        Assert.False(IsBack(Logged([Error("System.Exception", AnUnknown, Hour(71), Hour(0, 500))]), Now, Now.AddHours(1)));
     }
 
     [Theory]

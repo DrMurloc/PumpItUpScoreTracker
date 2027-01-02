@@ -167,7 +167,13 @@ public static partial class IssueRules
 
     private sealed record BusyDay(DateOnly Day, int Count, double TimesItsUsual)
     {
-        public bool WasKnownBy(PutAwayRecord away) => Calendar.DayOf(away.At) >= Day && away.Amount is < 0 or >= TimesAsMany;
+        public bool WasKnownBy(PutAwayRecord away)
+        {
+            var putAwayOn = Calendar.DayOf(away.At);
+            return away.Amount is < 0 or >= TimesAsMany && (putAwayOn > Day || (putAwayOn == Day && !HasThreeTimes(away.Amount)));
+        }
+
+        private bool HasThreeTimes(double amount) => amount < 0 ? Count >= TimesAsMany * -amount : TimesItsUsual >= TimesAsMany * amount;
     }
 
     private sealed class Calendar
