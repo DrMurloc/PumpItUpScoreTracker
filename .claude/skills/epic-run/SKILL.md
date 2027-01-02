@@ -12,7 +12,7 @@ argument-hint: "[an idea, an epic, a ticket or a pull request]"
 | 2. Architecture | you propose, the owner decides | an ADR when it's big; risky unknowns tried | the owner's yes |
 | 3. Epic shape | you propose, the owner decides | tickets in order, their specs; what could stop the run, settled | "send it" |
 | 4. The run | builders, a reviewer per pull request | each ticket built, hidden | every ticket built or skipped |
-| 5. Wrap-up | two reviewers, a tester, a builder | what must be fixed, fixed | the owner merges, and tests it in production |
+| 5. Wrap-up | two reviewers, a tester, a builder | what must be fixed, fixed; then one last round of small things | the owner merges, and tests it in production |
 | 6. More rounds | the owner says what's missing | new tickets, same toggle: back to 3 | "make it live" |
 | 7. Going live | you, then the owner | docs; later the clean-up | tickets closed |
 
@@ -60,7 +60,21 @@ When the last ticket is built, the final review reads everything built in the ep
 
 One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). It's ready when both slow suites have passed, whole, with the fixes and the newest `main` in it. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
 
-**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit before the run, unless the run itself fixes it. Those bugs go on the wrap-up and nowhere else. The questions come last, numbered, each with a recommendation. No ideas.
+**The report** comes after the last round. It opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit before the run, unless the run or its last round fixed it. Those bugs go on the wrap-up and nowhere else. The questions come last, numbered, each with a recommendation. No ideas.
+
+## The last round
+
+Once the wrap-up's fixes are in, go once through what's left on `wrap-up.md`: the lines under "Dropped", and the bugs players already hit before the run. Nobody looks for more. A line goes in when **one** of these is true:
+
+1. **It's small:** the reviewer only has to see that it does what it says, and that nothing was made up.
+2. **It's plainly broken:** no player would say it works as intended. "Might" is still a no.
+3. **It only makes a doc match what's built.**
+4. **It only touches what helps us build and check,** such as a flaky test.
+
+**It stays out** when it needs an answer from the owner or a change to stored data, when another feature shows what it changes, or when the owner has the page in mind for an overhaul. That's how fixing one old bug makes two new ones. A fix that grows on the way comes out again, and its line says why.
+
+- **One builder, one pull request, a commit for each line,** with the spec lines it makes untrue. Then one review ([review.md](review.md), "The last round").
+- **What the review sends back is fixed or taken out,** and that's the end. Whatever anybody finds on the way goes on the wrap-up for the owner. There's never a second round.
 
 ## Going live
 
