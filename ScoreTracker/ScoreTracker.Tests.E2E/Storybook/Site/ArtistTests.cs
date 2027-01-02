@@ -95,6 +95,42 @@ public sealed class ArtistTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "ARTIST-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnAnswerThatOvertakesTheBrowsersNextFrameIsDrawnWhereItStandsToo(Engine engine)
+    {
+        await OpenArtistAsync(engine);
+        Line.EachWay = TimeSpan.Zero;
+        await Page.EvaluateAsync("window.isTheSamePage = true; window.requestAnimationFrame = frame => setTimeout(frame, 5_000); window.setTimeout = (later => (what, after, ...more) => later(what, after === 300 ? 2_000 : after, ...more))(window.setTimeout);");
+
+        await Way("All").EvaluateAsync("way => way.click()");
+        await Expect(Page.Locator(".piu-songcard")).ToHaveCountAsync(60);
+        await Page.WaitForTimeoutAsync(2_500);
+
+        Assert.True(await Page.EvaluateAsync<bool>("window.isTheSamePage === true"));
+        await AddressIsAsync("Artists/banya?Show=All");
+    }
+
+    [Theory]
+    [Trait("Verifies", "ARTIST-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task APressWhoseAnswerNeverArrivesFollowsItsLink(Engine engine)
+    {
+        await OpenArtistAsync(engine);
+        await Page.RouteAsync("**/Artists/banya?Show=All", route => route.AbortAsync(), new PageRouteOptions { Times = 1 });
+        await Page.EvaluateAsync("window.isTheSamePage = true");
+
+        await Way("All").ClickAsync();
+
+        await Expect(Page.Locator(".piu-songcard")).ToHaveCountAsync(60);
+        await AddressIsAsync("Artists/banya?Show=All");
+        await Expect(Way("All")).ToHaveAttributeAsync("aria-current", "page");
+        Assert.False(await Page.EvaluateAsync<bool>("window.isTheSamePage === true"));
+    }
+
+    [Theory]
     [Trait("Verifies", "ARTIST-001")]
     [Trait("Verifies", "CHLIST-007")]
     [InlineData(Engine.Chrome)]

@@ -2,7 +2,6 @@ const YOURS = '[data-sp-yours]', A_CHART = '[data-chart] > a.hit, a[data-chart]'
 let asked = 0, wanted = location.href, stands = wanted, folder = null;
 
 const parts = () => [...document.querySelectorAll(A_PART)];
-const isWaitingForTheLine = () => document.documentElement.dataset.offline !== undefined;
 function open(part) { part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
 function openFolder(id) {
   const one = document.getElementById(id), all = one?.parentElement; if (!one) return; folder = id;
@@ -10,16 +9,18 @@ function openFolder(id) {
   for (const link of all.querySelectorAll(A_FOLDER)) if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
 }
 
+function setThePicker() { const other = document.querySelector(`${OTHERS}[aria-current]`), picker = document.querySelector(PICKER); if (other && picker) picker.value = other.textContent; }
+
 async function draw(address) {
-  const mine = ++asked; wanted = address; const answer = await fetch(address); if (mine !== asked) return true; if (!answer.ok) return false;
-  const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (mine !== asked) return true; if (now.length !== here.length) return false;
+  const mine = ++asked; wanted = address; const page = await fetch(address).then(answer => answer.ok ? answer.text() : null).catch(() => null); if (mine !== asked) return true; if (page === null) return false;
+  const now = new DOMParser().parseFromString(page, 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (now.length !== here.length) return false;
   const isTheSame = stands === address, wereOpen = isTheSame ? parts().map(part => !part.hidden) : [], kept = isTheSame ? folder : null;
   here.forEach((part, at) => part.replaceChildren(...now[at].childNodes)); stands = address; folder = null;
   if (kept) openFolder(kept); parts().forEach((part, at) => { if (wereOpen[at] && part.hidden) open(part); });
-  const other = document.querySelector(`${OTHERS}[aria-current]`), picker = document.querySelector(PICKER); if (other && picker) picker.value = other.textContent; return true;
+  setThePicker(); return true;
 }
 async function go(address) {
-  const isFocused = document.activeElement?.matches(A_WAY); if (!await draw(address)) { location.assign(address); return; }
+  const isFocused = document.activeElement?.matches(A_WAY); if (!await draw(address)) { wanted = stands; setThePicker(); location.assign(address); return; }
   if (isFocused && document.activeElement === document.body) document.querySelector(`${A_WAY}[aria-current]`)?.focus({ preventScroll: true });
 }
 
@@ -33,18 +34,21 @@ document.addEventListener('click', e => {
   const more = e.target.closest('[data-sp-more]');
   if (more) { const part = more.closest(A_PART).nextElementSibling; open(part); part.querySelector('a')?.focus({ preventScroll: true }); return; }
   const bar = e.target.closest(A_FOLDER); if (bar && PIU.isPlain(e)) { e.preventDefault(); openFolder(bar.hash.slice(1)); return; }
-  const way = e.target.closest(A_WAY); if (!way || !PIU.isPlain(e)) return;
+  const way = e.target.closest(A_WAY); if (!way || e.defaultPrevented || !PIU.isPlain(e)) return;
   e.preventDefault(); const address = addressOf(way); if (address === wanted) return; history.pushState(null, '', address); go(address);
 });
-document.addEventListener('change', e => { if (e.target.matches(PICKER)) [...document.querySelectorAll(OTHERS)].find(other => other.textContent === e.target.value)?.click(); });
+document.addEventListener('change', e => {
+  if (!e.target.matches(PICKER)) return; const before = wanted;
+  [...document.querySelectorAll(OTHERS)].find(other => other.textContent === e.target.value)?.click(); if (wanted === before) setThePicker();
+});
 PIU.onBack(() => { if (!document.querySelector(A_WAY)) return false; if (location.href !== wanted) go(location.href); return true; });
 
 export function start(root, server) {
   root.closest('.sp').addEventListener('click', e => {
-    const link = e.target.closest(A_CHART); if (!link || !PIU.isPlain(e) || isWaitingForTheLine()) return;
+    const link = e.target.closest(A_CHART); if (!link || !PIU.isPlain(e) || link.closest('[data-offline]')) return;
     e.preventDefault(); const { chart, mix } = link.closest('[data-chart]').dataset;
     server.invokeMethodAsync('Open', chart, mix ?? null, link.dataset.plays !== undefined, location.search).then(isOpen => { if (!isOpen) location.assign(link.href); });
   });
 }
 
-export const drawYoursAgain = () => draw(location.href);
+export const drawYoursAgain = () => (stands === wanted ? draw : go)(location.href);

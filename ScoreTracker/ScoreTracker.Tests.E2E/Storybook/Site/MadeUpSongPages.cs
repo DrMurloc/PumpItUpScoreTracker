@@ -46,6 +46,16 @@ internal static class MadeUpSongPages
         });
     }
 
+    public static ArtistAtAnAddress<StepArtistPage> Answer(GetStepArtistQuery asked)
+    {
+        var charts = Cards(3).SelectMany(song => song.Charts).ToArray();
+        return new ArtistAtAnAddress<StepArtistPage>(new StepArtistPage("NIMGO", "/StepArtists/nimgo", Songs.Known, charts[0])
+        {
+            Songs = charts.Length, Charts = charts.Length, Way = WayToLook.Here, Ways = [(WayToLook.Here, charts.Length)],
+            MostPlayed = charts.Select(chart => new ChartOfASong(chart, [new ChartOnAMix(asked.InView, chart.Level, null, null)])).ToArray()
+        });
+    }
+
     public static PeopleListPage Answer(GetPeopleListQuery asked)
     {
         var people = new[] { "EXC", "NIMGO", "SUNNY" }.Where(name => asked.Text == null || name.Contains(asked.Text, StringComparison.OrdinalIgnoreCase)).Select(name => new PersonInAList(name, $"/StepArtists/{name.ToLowerInvariant()}", 9)).ToArray();

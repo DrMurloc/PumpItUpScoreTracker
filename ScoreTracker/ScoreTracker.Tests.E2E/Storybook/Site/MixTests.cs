@@ -149,6 +149,64 @@ public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "MIXPAGE-004")]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Safari, true)]
+    [InlineData(Engine.Safari, false)]
+    public async Task APressWhoseAnswerNeverArrivesFollowsItsLink(Engine engine, bool isOfTheMix)
+    {
+        await OpenMixAsync(engine);
+        await Page.RouteAsync("**/Mixes/phoenix-2?*", route => route.AbortAsync(), new PageRouteOptions { Times = 1 });
+        await Page.EvaluateAsync("window.isTheSamePage = true");
+
+        if (isOfTheMix) await Picker.SelectOptionAsync("XX");
+        else await Kind("NewSongs").ClickAsync();
+
+        await Page.WaitForFunctionAsync("window.isTheSamePage !== true");
+        await AddressIsAsync(isOfTheMix ? "Mixes/phoenix-2?From=xx" : "Mixes/phoenix-2?Show=songs");
+        await Expect(Kind(isOfTheMix ? "Uprated" : "NewSongs")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Picker).ToHaveValueAsync(isOfTheMix ? "XX" : "Phoenix");
+    }
+
+    [Theory]
+    [Trait("Verifies", "MIXPAGE-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task APressIsFollowedToWhenASavedScoreAsksAgainInItsWaitAndGetsNoAnswer(Engine engine)
+    {
+        await OpenMixAsync(engine);
+
+        await WhileTheAnswersWaitAsync(async () =>
+        {
+            await Page.RunAndWaitForRequestAsync(() => Picker.SelectOptionAsync("XX"), "**/Mixes/phoenix-2?From=xx");
+            await Page.RouteAsync("**/Mixes/phoenix-2?*", route => route.AbortAsync(), new PageRouteOptions { Times = 1 });
+            await DrawYoursAgainAsync("void");
+        });
+
+        await Expect(Rows.First).ToContainTextAsync("Since XX 1");
+        await AddressIsAsync("Mixes/phoenix-2?From=xx");
+    }
+
+    [Theory]
+    [Trait("Verifies", "MIXPAGE-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhereThePageCantBeLeftEitherThePickerSaysWhatStandsThereAndTheMixCanBePickedAgain(Engine engine)
+    {
+        await OpenMixAsync(engine);
+        await Page.RouteAsync("**/Mixes/phoenix-2?*", route => route.AbortAsync("aborted"), new PageRouteOptions { Times = 2 });
+
+        await Picker.SelectOptionAsync("XX");
+        await Expect(Picker).ToHaveValueAsync("Phoenix");
+        await Expect(Rows.First).ToContainTextAsync("Uprated 1");
+        await Picker.SelectOptionAsync("XX");
+
+        await Expect(Rows.First).ToContainTextAsync("Since XX 1");
+        await Expect(Picker).ToHaveValueAsync("XX");
+    }
+
+    [Theory]
     [Trait("Verifies", "MIXPAGE-007")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
