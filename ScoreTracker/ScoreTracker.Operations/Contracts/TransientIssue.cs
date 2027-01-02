@@ -28,7 +28,7 @@ public enum IssueState
     Rare
 }
 
-public sealed record TransientIssue(string Key, IssueCause? Cause, IssueState State, IReadOnlyList<double> Days, int DaysSeen, DateTimeOffset First, DateTimeOffset Last, double TimesItsUsualDay)
+public sealed record TransientIssue(string Key, IssueCause? Cause, IssueState State, IReadOnlyList<double> Days, int DaysSeen, DateTimeOffset First, DateTimeOffset Last, double Amount)
 {
     public const string KeyStart = "issue:";
 

@@ -207,6 +207,36 @@ public sealed class IssueRulesTests
         Assert.Equal(state, Only(isKnown ? AScript(hours) : Error("System.Exception", AnUnknown, hours)).State);
     }
 
+    private static LoggedRecord AnUnknownOneWithAFlood(int today, int before = 9) => Logged([Error("System.Exception", AnUnknown, Day(before), Day(before + 1), Hour(0, today))]);
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-003")]
+    [InlineData(8, 0, 9, IssueState.MoreThanUsual)]
+    [InlineData(7, 0, 9, IssueState.Rare)]
+    [InlineData(500, 20, 9, IssueState.MoreThanUsual)]
+    [InlineData(500, 21, 9, IssueState.Rare)]
+    [InlineData(500, 0, 1, IssueState.New)]
+    public void AnUnknownOneOnThreeDaysIsMoreThanUsualFromEightOnADayThatCounts(int today, int hoursLater, int before, IssueState state)
+    {
+        Assert.Equal(state, IssueRules.Gather(Now.AddHours(hoursLater), AnUnknownOneWithAFlood(today, before), [], [], []).Shown.Single().State);
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(0, 8, false)]
+    [InlineData(0, 20, false)]
+    [InlineData(17, 20, false)]
+    [InlineData(-1, 0, true)]
+    public void AFloodOfAnUnknownOneThatWasPutAwayStaysAwayAsLongAsItsDayCounts(int putAwayAfterHours, int hoursLater, bool isBack)
+    {
+        var (logged, then) = (AnUnknownOneWithAFlood(500), Now.AddHours(putAwayAfterHours));
+        var line = IssueRules.Gather(then, logged, [], [], []).Shown.Single();
+
+        var later = IssueRules.Gather(Now.AddHours(hoursLater), logged, [], [], [new PutAwayRecord(line.Key, then, line.Amount)]);
+
+        Assert.Equal(isBack, later.NoLongerPutAway.Count > 0);
+    }
+
     [Fact]
     [Trait("Verifies", "ISSUES-003")]
     public void TheyStandInTheOrderOfTheirNumbersAndThenTheLatestFirst()

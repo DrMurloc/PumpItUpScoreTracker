@@ -67,9 +67,9 @@ yellow or red, and nothing in it MUST light a part, the menu or the avatar.
 | Order | What | When |
 |---|---|---|
 | 1 | New | it came for the first time in the last three days |
-| 2 | More than usual | at least eight on a day in UTC and three times its middle day, over at least four earlier days it came on: today, and until noon UTC also yesterday |
+| 2 | More than usual | at least eight on a day that counts: today in UTC, and until noon UTC also yesterday; when that's three times its middle day, over at least four earlier days it came on, or when it has no known cause and came on at most three days |
 | 4 | everyday, folded into one line: "{n} things that happen nearly every day" | it came on ten of the fourteen days or more, and isn't a call that is refused every time |
-| 5 | rare, folded into one line: "{n} errors that came once or twice" | no known cause, and on at most three days |
+| 5 | rare, folded into one line: "{n} errors that came once or twice" | no known cause, on at most three days, and fewer than eight on each day that counts |
 | 3 | now and then | anything else |
 
 #### Scenario: a burst of an old acquaintance
@@ -77,6 +77,11 @@ yellow or red, and nothing in it MUST light a part, the menu or the avatar.
 - **WHEN** the maintainer opens `/Admin`
 - **THEN** that line says "More than usual" and stands above the ones that come now and then
 - **AND** nothing on the page is yellow or red for it
+
+#### Scenario: a flood of something nobody knows
+- **GIVEN** an error that fits no known cause came once ten days ago, and today it was 500 times
+- **WHEN** the maintainer opens `/Admin`
+- **THEN** it has a line of its own that says "More than usual", and the first line counts it
 
 ### Requirement: ISSUES-004 "I know" puts one away until there's more of it
 Each line MUST offer "I know", which MUST put it away on every device. The section MUST say how many are put away, with
