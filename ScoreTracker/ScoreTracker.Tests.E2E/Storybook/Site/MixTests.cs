@@ -6,6 +6,8 @@ namespace ScoreTracker.Tests.E2E.Storybook.Site;
 
 public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
 {
+    private Task _held = Task.CompletedTask;
+
     private ILocator Rows => Page.Locator(".mp-moves .mv:visible");
 
     private ILocator Kind(string kind) => Page.Locator($".mp-kinds [data-kind={kind}]");
@@ -17,8 +19,22 @@ public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
     private async Task OpenMixAsync(Engine engine, string query = "")
     {
         await OpenAsync($"Mix{query}", engine, before: FromAnotherPageAsync);
-        await Page.RouteAsync("**/Mixes/phoenix-2*", async route => await route.FulfillAsync(new RouteFulfillOptions { Response = await route.FetchAsync(new RouteFetchOptions { Url = $"{Line.Address}Lab/Mix{new Uri(route.Request.Url).Query}" }) }));
+        await Page.RouteAsync("**/Mixes/phoenix-2*", async route =>
+        {
+            await _held;
+            await route.FulfillAsync(new RouteFulfillOptions { Response = await route.FetchAsync(new RouteFetchOptions { Url = $"{Line.Address}Lab/Mix{new Uri(route.Request.Url).Query}" }) });
+        });
     }
+
+    private async Task WhileTheAnswersWaitAsync(Func<Task> press)
+    {
+        var answers = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _held = answers.Task;
+        await press();
+        answers.SetResult();
+    }
+
+    private Task DrawYoursAgainAsync(string waiting = "") => Page.EvaluateAsync($"{waiting} import(document.querySelector('script[src*=song-page]').src).then(page => page.drawYoursAgain())");
 
     private Task AddressIsAsync(string address) => Page.WaitForFunctionAsync("address => location.pathname + location.search === address", $"/{address}");
 
@@ -89,6 +105,65 @@ public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
         await BackAsync();
         await Expect(Rows.First).ToContainTextAsync("Uprated 1");
         await Expect(Picker).ToHaveValueAsync("Phoenix");
+    }
+
+    [Theory]
+    [Trait("Verifies", "MIXPAGE-004")]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Safari, true)]
+    [InlineData(Engine.Safari, false)]
+    public async Task OfTwoPressesInOneWaitBothCount(Engine engine, bool isTheMixFirst)
+    {
+        await OpenMixAsync(engine);
+
+        await WhileTheAnswersWaitAsync(async () =>
+        {
+            if (isTheMixFirst) await Picker.SelectOptionAsync("XX");
+            await Kind("NewSongs").ClickAsync();
+            if (!isTheMixFirst) await Picker.SelectOptionAsync("XX");
+            await AddressIsAsync("Mixes/phoenix-2?From=xx&Show=songs");
+        });
+
+        await Expect(Kind("NewSongs")).ToHaveAttributeAsync("aria-current", "true");
+        await Expect(Page.Locator(".mp-others > [aria-current]")).ToHaveTextAsync("XX");
+        await Expect(Picker).ToHaveValueAsync("XX");
+        await WhileTheAnswersWaitAsync(async () =>
+        {
+            await Kind("Uprated").ClickAsync();
+            await Picker.SelectOptionAsync("Phoenix");
+            await AddressIsAsync("Mixes/phoenix-2?Show=up");
+        });
+        await Expect(Rows.First).ToContainTextAsync("Uprated 1");
+    }
+
+    [Theory]
+    [Trait("Verifies", "MIXPAGE-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AFolderOutlastsASavedScoreButNotItsPage(Engine engine)
+    {
+        await OpenMixAsync(engine);
+        await WhileTheAnswersWaitAsync(async () =>
+        {
+            await Picker.SelectOptionAsync("XX");
+            await Folder("Double 12: 5 charts").ClickAsync();
+            await Expect(Rows).ToHaveCountAsync(5);
+        });
+        await Expect(Rows.First).ToContainTextAsync("Since XX 1");
+
+        await DrawYoursAgainAsync();
+        await Expect(Rows).ToHaveCountAsync(36);
+
+        await Page.EvaluateAsync("document.querySelector('.mp-kinds').dataset.old = ''");
+        await WhileTheAnswersWaitAsync(async () =>
+        {
+            await Page.RunAndWaitForRequestAsync(() => DrawYoursAgainAsync("void"), "**/Mixes/phoenix-2?From=xx");
+            await Folder("Double 12: 5 charts").ClickAsync();
+        });
+        await Expect(Page.Locator("[data-old]")).ToHaveCountAsync(0);
+        await Expect(Rows).ToHaveCountAsync(5);
+        await Expect(Folder("Double 12: 5 charts")).ToHaveAttributeAsync("aria-current", "true");
     }
 
     [Theory]
