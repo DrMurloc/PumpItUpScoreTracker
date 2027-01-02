@@ -70,6 +70,29 @@ public sealed class ChartListOverMixesTests : FilterHandlerTestBase
             (then.Chart.NoteCount, then.Chart.AddedIn!.Version, then.PassDifficulty, then.ScoringLevel, then.CommunityVoteRating, then.ScoreCount));
     }
 
+    [Theory]
+    [Trait("Verifies", "CHLIST-006")]
+    [InlineData("All", "Crazy 9, Slam 5, Pick 3, Adios 0, Bee 0")]
+    [InlineData("XX", "Slam 4, Pick 3, Bee 0")]
+    public async Task ByPopularityALetterCountsOnAMixThatHasThemAndInNoFile(string mixes, string players)
+    {
+        SeedFiveLives();
+        var ids = (await List(EveryMix)).Charts.ToDictionary(chart => chart.Chart.Song.Name.ToString(), chart => chart.Chart.Id);
+        Scores.Setup(s => s.GetChartScoreAggregates(MixEnum.Phoenix2, It.IsAny<CancellationToken>())).ReturnsAsync(Counts(("Slam", 5)));
+        Scores.Setup(s => s.GetChartScoreAggregates(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(Counts(("Slam", 5)));
+        Scores.Setup(s => s.GetLegacyPlayerCounts(MixEnum.Prex3, It.IsAny<CancellationToken>())).ReturnsAsync(Counts(("Crazy", 9), ("Slam", 1)));
+        Scores.Setup(s => s.GetLegacyPlayerCounts(MixEnum.XX, It.IsAny<CancellationToken>())).ReturnsAsync(Counts(("Pick", 3), ("Slam", 4)));
+
+        var list = await List(Named(mixes), sort: ChartSearchSort.Popularity);
+        var file = await List(Named(mixes), sort: ChartSearchSort.Popularity, how: query => query with { Page = null, IncludeScoreCounts = true });
+
+        Assert.Equal(players, string.Join(", ", list.Charts.Select(chart => $"{chart.Chart.Song.Name} {chart.ScoreCount}")));
+        Assert.All(file.Charts.Where(chart => chart.Chart.Mix.UsesLegacyScoring()), chart => Assert.Equal(0, chart.ScoreCount));
+        Scores.Verify(s => s.GetLegacyPlayerCounts(MixEnum.XX, It.IsAny<CancellationToken>()), Times.Once);
+
+        ChartScoreAggregate[] Counts(params (string Song, int Players)[] counts) => counts.Select(count => new ChartScoreAggregate(ids[count.Song], count.Players)).ToArray();
+    }
+
     [Fact]
     [Trait("Verifies", "CHLIST-020")]
     public async Task ACardHasEveryMixItsChartWasOnWithThePlayersBestOnEach()

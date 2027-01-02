@@ -56,6 +56,7 @@ public sealed class ArtistsTests
     [InlineData("ANDAMIRO", "")]
     [InlineData("DAEGUOSU & OSING", "OSING")]
     [InlineData("SHIN(BPM?)", "SHIN")]
+    [InlineData("K//ETERNAL & KETERNAL", "K//ETERNAL")]
     [InlineData("K. PROCTOR EDITED BY ZELLLOOO", "K. PROCTOR|ZELLLOOO")]
     public void TheCompanyIsNoStepArtist(string credit, string artists)
     {

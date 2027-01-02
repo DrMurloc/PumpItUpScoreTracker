@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Catalog.Domain.Songs;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
@@ -43,23 +44,21 @@ internal sealed class GetStepArtistHandler(ArtistReader artists, IChartRepositor
 
     private async Task<Chart[]> MostPlayed(IReadOnlyList<Chart> shown, Person person, CancellationToken cancellationToken)
     {
-        var players = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, int>>();
+        var players = new Dictionary<MixEnum, IReadOnlyDictionary<Guid, ChartScoreAggregate>>();
         foreach (var mix in shown.Select(chart => chart.Mix).Distinct()) players[mix] = await PlayersOn(mix, person, cancellationToken);
         var places = await names.GetPlaces(CultureInfo.CurrentCulture, cancellationToken);
-        return shown.OrderByDescending(chart => players[chart.Mix].GetValueOrDefault(chart.Id)).ThenBy(chart => places[chart.Song.Name]).ThenBy(chart => chart.Type).ThenBy(chart => (int)chart.Level)
+        return shown.OrderByDescending(chart => players[chart.Mix].GetValueOrDefault(chart.Id)?.Count ?? 0).ThenBy(chart => places[chart.Song.Name]).ThenBy(chart => chart.Type).ThenBy(chart => (int)chart.Level)
             .Take(MostTiles).ToArray();
     }
 
-    private async Task<IReadOnlyDictionary<Guid, int>> PlayersOn(MixEnum mix, Person person, CancellationToken cancellationToken)
+    private async Task<IReadOnlyDictionary<Guid, ChartScoreAggregate>> PlayersOn(MixEnum mix, Person person, CancellationToken cancellationToken)
     {
-        if (mix.UsesLegacyScoring()) return new Dictionary<Guid, int>();
+        if (mix.UsesLegacyScoring()) return await facts.GetEveryPlayerCount(mix, cancellationToken);
         var key = CacheKeys.Mix("ChartsOfAStepArtist", mix, person.Path);
-        if (cache.TryGetValue(key, out IReadOnlyDictionary<Guid, int>? kept)) return kept!;
+        if (cache.TryGetValue(key, out IReadOnlyDictionary<Guid, ChartScoreAggregate>? kept)) return kept!;
 
         var theirs = person.Charts.Where(chart => chart.In(mix) != null).Select(chart => chart.Id).ToArray();
-        var players = (await facts.CountScores(mix, theirs, cancellationToken)).ToDictionary(chart => chart.Key, chart => chart.Value.Count);
-        cache.Set(key, (IReadOnlyDictionary<Guid, int>)players, facts.UntilNextRecount());
-        return players;
+        return cache.Set(key, await facts.CountScores(mix, theirs, cancellationToken), facts.UntilNextRecount());
     }
 
     private async Task<IReadOnlyList<SkillOfAnArtist>> Skills(Person person, ChartCatalog catalog, CancellationToken cancellationToken)

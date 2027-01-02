@@ -134,7 +134,7 @@ ARTIST-004), but for What they ask for, which counts everything they made.
 | in numbers | as on a song artist's page (see ARTIST-005), with charts in place of songs, and the way to the song artist of that name, where there is one |
 | What they ask for | from ten charts with known skills on (see SKILLS-022): up to four skills they use more than everybody together and three they use less, each with how many of 100 charts have it, theirs and everybody's |
 | Levels | how many charts at each level (see MIXKIT-004); a press opens those in the chart list; nothing for somebody who made co-ops alone |
-| Most played | the 16 charts most players have a score on, and a way to all of them in the chart list; letters aren't counted, so on a mix with legacy scoring they stand by name |
+| Most played | the 16 charts most players have played, counted as the sort by Popularity counts them (see CHLIST-006), and a way to all of them in the chart list |
 
 #### Scenario: a hand
 - **GIVEN** 30 of 100 of a step artist's charts have Brackets, and 18 of 100 of everybody's

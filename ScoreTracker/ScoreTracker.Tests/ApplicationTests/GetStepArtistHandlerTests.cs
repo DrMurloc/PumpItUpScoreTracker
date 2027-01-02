@@ -7,6 +7,7 @@ using Moq;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestHelpers;
@@ -22,13 +23,14 @@ public sealed class GetStepArtistHandlerTests : PeopleTestBase
     private Chart _hard = null!;
     private Chart _easy = null!;
     private Chart _gone = null!;
+    private Chart _old = null!;
 
     private void SeedNimgo()
     {
         _hard = A("Paradoxx", "SLAM & Nato", "EXC & NIMGO", ChartType.Double, (Prime, 25), (Phoenix2, 26));
         _easy = A("1950", "SLAM", "NIMGO", (Prime, 18), (Phoenix2, 19));
         _gone = A("Accident", "MAX", "NIMGO", (Phoenix, 20));
-        A("Old One", "BanYa", "NIMGO", (Prex3, 9));
+        _old = A("Old One", "BanYa", "NIMGO", (Prex3, 9));
         A("Pair", "NIMGO", "NIMGO", ChartType.CoOp, (Phoenix2, 2));
         A("Alone", "PODA", "MANWOL", (Phoenix2, 21));
         A("Nobody's", "PODA", null, (Phoenix2, 21));
@@ -99,6 +101,7 @@ public sealed class GetStepArtistHandlerTests : PeopleTestBase
         SeedNimgo();
         HavePlayed(Phoenix2, (_hard, 12), (_easy, 312));
         HavePlayed(Phoenix, (_gone, 88));
+        Scores.Setup(s => s.GetLegacyPlayerCounts(Prex3, It.IsAny<CancellationToken>())).ReturnsAsync([new ChartScoreAggregate(_old.Id, 90)]);
 
         var here = (await At("nimgo")).Page!;
         var all = (await At("nimgo", way: WayToLook.All)).Page!;
@@ -106,7 +109,7 @@ public sealed class GetStepArtistHandlerTests : PeopleTestBase
         var theirs = (await At("nimgo", reader: PlayerOne)).Page!;
 
         Assert.Equal(["1950", "Paradoxx", "Pair"], here.MostPlayed.Select(chart => chart.Chart.Song.Name.ToString()));
-        Assert.Equal(["1950 Phoenix2", "Accident Phoenix", "Paradoxx Phoenix2", "Old One Prex3", "Pair Phoenix2"], all.MostPlayed.Select(chart => $"{chart.Chart.Song.Name} {chart.Chart.Mix}"));
+        Assert.Equal(["1950 Phoenix2", "Old One Prex3", "Accident Phoenix", "Paradoxx Phoenix2", "Pair Phoenix2"], all.MostPlayed.Select(chart => $"{chart.Chart.Song.Name} {chart.Chart.Mix}"));
         Assert.Equal([Prime, Phoenix2], all.MostPlayed[0].Life.Select(on => on.Mix));
         Assert.Equal(here.MostPlayed.Select(chart => chart.Chart), theirs.MostPlayed.Select(chart => chart.Chart));
         Scores.Verify(s => s.GetChartScoreAggregates(Phoenix2, It.Is<IReadOnlyCollection<Guid>>(charts => charts.Count == 3), It.IsAny<CancellationToken>()), Times.Once);

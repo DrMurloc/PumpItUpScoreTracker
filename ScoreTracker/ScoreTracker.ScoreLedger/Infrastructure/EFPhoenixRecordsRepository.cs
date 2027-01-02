@@ -337,6 +337,18 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
         return await Totals(database.Set<BestAttemptEntity>().Where(b => b.MixId == mixId), cancellationToken);
     }
 
+    async Task<IEnumerable<ChartScoreAggregate>> IScoreReader.GetLegacyPlayerCounts(MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var mixId = MixIds.For(mix);
+        return await database.Set<BestAttemptEntity>()
+            .Where(b => b.MixId == mixId)
+            .GroupBy(b => b.ChartId)
+            .Select(g => new ChartScoreAggregate(g.Key, g.Count(), 0, 0))
+            .ToArrayAsync(cancellationToken);
+    }
+
     private static async Task<LegacyScoreTotals[]> Totals(IQueryable<BestAttemptEntity> attempts,
         CancellationToken cancellationToken)
     {
