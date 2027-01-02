@@ -246,7 +246,7 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
 
     [Fact]
     [Trait("Verifies", "PIUC-010")]
-    public async Task OnlyTheNumberOfAReleaseMayBeLongerThanItsColumn()
+    public async Task TheNumberOfAReleaseIsStoredAsItIs()
     {
         await using var site = new TheSite(fixture);
         var metrics = site.Get<IChartSkillMetricRepository>();
@@ -255,7 +255,9 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
         await metrics.ReplaceChartMetrics(one, PiuCenterMetrics.Source, [new ChartSkillMetric(one, PiuCenterMetrics.DataVersion, 122526, null), new ChartSkillMetric(one, PiuCenterMetrics.Nps, -4.5m, null)]);
         await metrics.ReplaceChartMetrics(two, PiuCenterMetrics.Source, [new ChartSkillMetric(two, PiuCenterMetrics.DataVersion, 99999, null)]);
 
+        await using var database = await fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal([-4.5m, 99999, 122526], await database.Set<ChartSkillMetricEntity>().Select(row => row.Value).OrderBy(value => value).ToArrayAsync());
         Assert.Equal([122526, -4.5m, 99999], (await metrics.GetMetrics([one, two], PiuCenterMetrics.Source)).OrderBy(metric => metric.ChartId == two).ThenBy(metric => metric.MetricName).Select(metric => metric.Value));
-        await Assert.ThrowsAnyAsync<Exception>(() => metrics.ReplaceChartMetrics(one, PiuCenterMetrics.Source, [new ChartSkillMetric(one, PiuCenterMetrics.Nps, 122526, null)]));
+        await Assert.ThrowsAnyAsync<Exception>(() => metrics.ReplaceChartMetrics(one, PiuCenterMetrics.Source, [new ChartSkillMetric(one, PiuCenterMetrics.DataVersion, 1_000_000, null)]));
     }
 }

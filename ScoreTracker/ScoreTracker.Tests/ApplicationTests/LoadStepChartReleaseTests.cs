@@ -153,7 +153,7 @@ public sealed class LoadStepChartReleaseTests
     {
         { "another number", "It’s called 010927, and its version.txt says 122526." }, { "no number", "version.txt can’t be read: " }, { "no version.txt", "It has no version.txt." }, { "no table", "It has no page-content/chart-table.json." },
         { "no practice lists", "It has no page-content/stepchart-skills.json." }, { "a broken page", $"{Slam}.json can’t be read: " }, { "cut off", "The zip can’t be read: " }, { "no zip", "The zip can’t be read: " }, { "a name that leads out", "It holds a file with a name that leads out of it: stepfiles/../../other/x.ssc." },
-        { "a swollen file", "page-content/tierlists.json in it would take 70 MB." }, { "a long badge", $"{Slam} has a number that’s too long to keep: " }, { "a long number", $"{Slam} has a number that’s too long to keep: nps, 100000." }, { "a long name", "The name " },
+        { "a swollen file", "page-content/tierlists.json in it would take 70 MB." }, { "a long badge", $"{Slam} has a number that’s too long to keep: " }, { "a long number", $"{Slam} has a number that’s too long to keep: nps, 100000." }, { "a long release number", $"{Slam} has a number that’s too long to keep: data_version, 1000000." }, { "a long name", "The name " },
         { "twice the same", "page-content/chart-table.json lists Slam_-_Novasonic_S7_ARCADE twice." }
     };
 
@@ -170,10 +170,11 @@ public sealed class LoadStepChartReleaseTests
             "another number" => new SnapshotBuilder().WithChart(Slam).Build(), "no number" => new SnapshotBuilder("none").Build(), "no version.txt" => whole.Without("version.txt").Build(), "no table" => whole.Without("page-content/chart-table.json").Build(), "no practice lists" => whole.Without("page-content/stepchart-skills.json").Build(),
             "a broken page" => whole.With($"{Slam}.json", "[[[0, 0.5").Build(), "cut off" => whole.Build()[..^40], "no zip" => "<html></html>"u8.ToArray(), "a name that leads out" => whole.With("stepfiles/../../other/x.ssc", "#").Build(), "a swollen file" => whole.With("page-content/tierlists.json", new string('0', 70 << 20)).Build(),
             "a long badge" => whole.With($"{Slam}.json", SnapshotBuilder.PageOf(new string('b', 80))).Build(),
+            "a long release number" => new SnapshotBuilder("1000000").WithChart(Slam).Build(),
             "a long number" => whole.With($"{Slam}.json", SnapshotBuilder.PageOf().Replace("4.4", "100000")).Build(), "a long name" => whole.WithChart($"{new string('a', 200)}_S7_ARCADE").Build(), _ => whole.WithChart(Slam).Build()
         };
 
-        Assert.StartsWith(says, await RefusedAsync(() => LoadAsync(zip)));
+        Assert.StartsWith(says, await RefusedAsync(() => LoadAsync(zip, what == "a long release number" ? 1_000_000 : 10927)));
     }
 
     public static TheoryData<string, string> TooMuch() => new()

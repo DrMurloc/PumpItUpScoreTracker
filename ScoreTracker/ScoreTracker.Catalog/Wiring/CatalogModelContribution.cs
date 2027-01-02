@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
@@ -13,7 +14,9 @@ public sealed class CatalogModelContribution : IDbModelContribution
         modelBuilder.Entity<SongNameLanguageEntity>().ToTable("SongNameLanguage");
         modelBuilder.Entity<ExternalChartAliasEntity>().ToTable("ExternalChartAlias");
         modelBuilder.Entity<ChartSkillArchiveEntity>().ToTable("ChartSkillArchive");
-        modelBuilder.Entity<ChartSkillMetricEntity>().ToTable("ChartSkillMetric")
+        modelBuilder.Entity<ChartSkillMetricEntity>()
+            .ToTable("ChartSkillMetric", table => table.HasCheckConstraint("CK_ChartSkillMetric_ReleaseNumber",
+                $"[MetricName] <> '{PiuCenterMetrics.DataVersion}' OR [Value] >= 0"))
             .HasKey(e => new { e.ChartId, e.Source, e.MetricName });
         modelBuilder.Entity<ChartMixLetterDifficultyEntity>().ToTable("ChartMixLetterDifficulty")
             .HasKey(e => new { e.ChartId, e.MixId, e.LetterGrade });
