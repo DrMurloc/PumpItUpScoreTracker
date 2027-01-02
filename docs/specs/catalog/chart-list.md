@@ -160,7 +160,7 @@ picked MUST be printed on every result, in the words of the table; the one the l
 | Level | highest | the level, then the scoring level; a chart without one stands in the middle of its level | - |
 | Scoring level | highest | the scoring level a filter's `scoringLevel` asks about (see PQL-002), exact and not rounded | "Scoring level 21.4", "Not rated" |
 | Pass Difficulty | hardest | its pass difficulty (see CTIER-001) | "Pass: Very Hard", "Not rated" |
-| Popularity | most | how many players have a score on it on the mix (see CSTATS-001); 0 on a mix with legacy scoring, where no letters are counted | "40 players" |
+| Popularity | most | how many players have a score on it on the mix (see CSTATS-001), or on a mix with legacy scoring a letter, passed or not | "40 players" |
 | Newest content | newest | the day it first came out on any mix | its update there and the day, "v1.03.0 · Nov 24, 2026", or the other mix and its update, "XX · v1.00.0" |
 | Name | A to Z | the song's name | - |
 | BPM | fastest | the song's fastest speed | "BPM 180", "BPM 100 to 440", "BPM unknown" |
@@ -175,6 +175,11 @@ picked MUST be printed on every result, in the words of the table; the one the l
 - **WHEN** a visitor picks Pass Difficulty
 - **THEN** the first stands among the first charts and reads "Pass: Very Hard"
 - **AND** the second comes behind every rated one and reads "Not rated"
+
+#### Scenario: the most played on an old mix
+- **GIVEN** 12 players have a letter on Beethoven Virus S7 on NXA, two of them broken, and no other chart has as many there
+- **WHEN** a visitor sorts the charts of NXA by Popularity
+- **THEN** it stands first and reads "12 players"
 
 #### Scenario: turned round
 - **GIVEN** a visitor has sorted by BPM, the fastest first
@@ -339,8 +344,9 @@ The tiers and scoring levels the page reads for a mix, the community's votes amo
 until the first 13:00 UTC after, so a change to any of them MUST show on `/Charts` from the next 13:00 UTC. How many
 scores a chart has (see CSTATS-001) MUST be counted when the chart is shown, for the charts on the page alone, so that
 nobody waits for a whole mix to be counted. Only a list sorted by Popularity, and an export that holds the counts (see
-EXPORT-008), MUST go by every chart's count, which is read once and kept the same way. The player's own best scores
-and lists MUST NOT wait for 13:00 UTC.
+EXPORT-008), MUST go by every chart's count, which is read once and kept the same way. How many players have a letter
+on it (see CHLIST-006) MUST be read once and kept too. The player's own best scores and lists MUST NOT wait for 13:00
+UTC.
 
 #### Scenario: a new scoring level before the refresh
 - **GIVEN** the page last read Phoenix's scoring levels at 14:00 UTC on 2026-11-23, when Conflict S22's was 22.4
