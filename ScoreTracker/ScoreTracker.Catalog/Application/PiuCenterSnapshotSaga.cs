@@ -21,6 +21,7 @@ internal sealed class PiuCenterSnapshotSaga : IConsumer<ImportPiuCenterSnapshotC
     private const int LongestKey = 200;
     private const int LongestMetricName = 64;
     private const decimal LargestMetric = 100_000;
+    private const decimal LargestReleaseNumber = 1_000_000;
 
     private const MixEnum MatchCatalog = MixEnum.Phoenix2;
 
@@ -144,7 +145,7 @@ internal sealed class PiuCenterSnapshotSaga : IConsumer<ImportPiuCenterSnapshotC
         return new SnapshotInMemory(keys, newAliases, catalogCharts, metrics, stepCharts);
     }
 
-    private static bool IsTooLong(ChartSkillMetric metric) => metric.MetricName.Length > LongestMetricName || metric.MetricName != PiuCenterMetrics.DataVersion && Math.Abs(metric.Value) >= LargestMetric;
+    private static bool IsTooLong(ChartSkillMetric metric) => metric.MetricName.Length > LongestMetricName || Math.Abs(metric.Value) >= (metric.MetricName == PiuCenterMetrics.DataVersion ? LargestReleaseNumber : LargestMetric);
 
     private async Task Bank(SnapshotInMemory snapshot, int number, ConsumeContext context)
     {

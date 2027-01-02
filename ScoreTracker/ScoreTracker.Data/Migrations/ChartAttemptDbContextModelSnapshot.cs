@@ -202,14 +202,17 @@ namespace ScoreTracker.Data.Migrations
                         .HasColumnType("nvarchar(16)");
 
                     b.Property<decimal>("Value")
-                        .HasPrecision(9, 4)
-                        .HasColumnType("decimal(9,4)");
+                        .HasPrecision(10, 4)
+                        .HasColumnType("decimal(10,4)");
 
                     b.HasKey("ChartId", "Source", "MetricName");
 
                     b.HasIndex("Source");
 
-                    b.ToTable("ChartSkillMetric", "scores");
+                    b.ToTable("ChartSkillMetric", "scores", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChartSkillMetric_ReleaseNumber", "[MetricName] <> 'data_version' OR [Value] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("ScoreTracker.Catalog.Infrastructure.Entities.ChartStepChartEntity", b =>
