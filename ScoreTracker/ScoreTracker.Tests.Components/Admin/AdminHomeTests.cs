@@ -168,7 +168,7 @@ public sealed class AdminHomeTests : AdminTestBase
             new[] { "Ratings", "TierLists", "Events", "Tools", "Discord" }.SelectMany(part => NewsOf(page, part)));
         Assert.Equal(["Charts", "Players"], page.FindAll(".part[data-back]").Select(part => part.GetAttribute("data-node")).Order());
         Assert.Equal("/Admin", page.Find(".server[data-node=piugame]").GetAttribute("href"));
-        Assert.Equal("Chart analysis comes from it, once a week. The site doesn’t measure whether it answers.", Note(Open("/Admin?see=piu-center")));
+        Assert.Equal("The language model that translates comments. The site doesn’t measure whether it answers.", Note(Open("/Admin?see=translator")));
     }
 
     [Fact]

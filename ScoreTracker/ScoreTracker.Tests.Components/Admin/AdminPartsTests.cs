@@ -139,7 +139,7 @@ public sealed partial class AdminPartsTests
     {
         var known = AdminParts.All.Select(part => part.Id).Concat(WhatHangs.Servers.Select(server => server.Id)).ToHashSet();
 
-        Assert.Equal(17, WhatHangs.All.Count);
+        Assert.Equal(16, WhatHangs.All.Count);
         Assert.All(WhatHangs.All, each => Assert.True(known.Contains(each.From) && known.Contains(each.To), $"{each.From} > {each.To}"));
     }
 }
