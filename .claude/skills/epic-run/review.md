@@ -32,6 +32,10 @@ Answer: safe to merge? Safe to build on? Then the two lists.
 2. **With it Live,** go through every mock, and every "Done when" line a player can see, at the mocks' four sizes. Press every button and link. Try the odd cases too: an empty board, one of something, signed out, an error, each game. It looks and behaves like the mock, with nothing cut off, overlapping, empty or broken.
 3. **In every language,** once through the main screens, starting with the long texts the translators listed. Cut off, running over or still in English is a finding. What doesn't fit gets a shorter true word.
 
+## The last round: one reviewer, one pull request
+
+Commit by commit: does it do what its line on the wrap-up says, and nothing else? Is what it claims about the code and the data true? Does anything else show or use what it changes? Send back what's wrong, with the smallest fix, or say that it comes out. A new bug you come across is a line for the wrap-up, not for this pull request.
+
 ## Security
 
 It counts whether or not the plan mentions it, whether or not the page is hidden, and before anyone finds it. "Nobody would do that" and "the ticket didn't ask for it" are never answers.

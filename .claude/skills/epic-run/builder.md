@@ -35,3 +35,5 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 Fixes come back to you here, from the review or from the pull request below yours. Merge that one's branch into yours when it changes, or `main` once it has merged. Make exactly the fixes you're given, in one go, and push.
 
 **For the wrap-up,** the same brief with three changes: the fixes in `wrap-up.md` are the ticket, you do correct the specs the final review listed, and at the end you merge `main` and run both slow suites whole. After a fix for what fails there, only the classes it touches run again.
+
+**For the last round,** the same brief with the lines that were picked as the ticket, one commit for each. Each has the one test that would have caught it, and brings the spec lines it makes untrue. Take one out again when it needs more than it seemed to, and say so. Only the slow classes you touch run, not the whole suites.
