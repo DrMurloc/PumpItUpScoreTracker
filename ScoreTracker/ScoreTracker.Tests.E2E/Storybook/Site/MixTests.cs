@@ -176,11 +176,12 @@ public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task APressIsFollowedToWhenASavedScoreAsksAgainInItsWaitAndGetsNoAnswer(Engine engine)
     {
         await OpenMixAsync(engine);
+        var asked = 0;
+        await Page.RouteAsync("**/Mixes/phoenix-2?*", route => ++asked == 2 ? route.AbortAsync() : route.FallbackAsync());
 
         await WhileTheAnswersWaitAsync(async () =>
         {
-            await Page.RunAndWaitForRequestAsync(() => Picker.SelectOptionAsync("XX"), "**/Mixes/phoenix-2?From=xx");
-            await Page.RouteAsync("**/Mixes/phoenix-2?*", route => route.AbortAsync(), new PageRouteOptions { Times = 1 });
+            await Picker.SelectOptionAsync("XX");
             await DrawYoursAgainAsync("void");
         });
 
