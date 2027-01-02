@@ -43,7 +43,7 @@ if (first) PIU.arrives(LIVE, live => { if (first.isConnected) takeOver(live); })
 
 export function start(live, server) {
   let waiting = 0;
-  const correct = () => { const { address } = live.dataset; if (!waiting && !history.state?.piuDialog && !isHere(address)) history.replaceState(history.state, '', address); };
+  const correct = () => { const { address } = live.dataset; if (live.isConnected && !waiting && !history.state?.piuDialog && !isHere(address)) history.replaceState(history.state, '', address); };
   const ask = (what, ...given) => { waiting++; return server.invokeMethodAsync(what, ...given).finally(() => { waiting--; }).then(correct); };
 
   const wrote = () => write(live.dataset.address, live.dataset.writes.endsWith('typed'));
@@ -58,8 +58,8 @@ export function start(live, server) {
   addEventListener('popstate', () => setTimeout(correct));
   leaveOnce(); if (live.dataset.writes) wrote();
 
-  PIU.onBack(() => { typed = 0; ask('Went', here()); return true; });
-  PIU.afterADrop(() => { if (!live.closest('[data-offline]') && !live.querySelector(`${BAR}[data-by-hand]`)) ask('LeaveTheSlide'); });
+  PIU.onBack(() => { typed = 0; live.querySelector(FIELD).blur(); ask('Went', here()); return true; });
+  PIU.afterADrop(() => { if (live.isConnected && !live.closest('[data-offline]') && !live.querySelector(`${BAR}[data-by-hand]`)) ask('LeaveTheSlide'); });
   live.addEventListener('click', e => {
     const link = e.target.closest('a[href]'); if (!link || !PIU.isPlain(e) || link.closest('[data-offline], dialog')) return;
     if (link.matches(CHART)) { e.preventDefault(); const chart = link.closest('[data-chart]') ?? link.querySelector('[data-chart]'); server.invokeMethodAsync('Open', chart.dataset.chart, +live.dataset.list).then(isOpen => { if (!isOpen) location.assign(link.href); }); return; }

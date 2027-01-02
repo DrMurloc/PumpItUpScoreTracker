@@ -82,6 +82,11 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
         await Page.GoForwardAsync();
         await ShowsAsync("?Text=love");
         await Expect(Field).ToHaveValueAsync("love");
+        await Field.FillAsync("bee");
+        await ShowsAsync("?Text=bee");
+        await BackAsync();
+        await ShowsAsync("?Text=love");
+        await Expect(Field).ToHaveValueAsync("love");
         Assert.True(await Page.EvaluateAsync<bool>("window.isTheSamePage"));
     }
 
@@ -167,6 +172,39 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
         await BackAsync();
         await ShowsAsync("");
         await ExpectOneBackToLeaveAsync();
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [InlineData(Engine.Chrome)]
+    public async Task AListThatWasPutInAnewIsTheOnlyOneWhoseAddressCountsOnceTheLineIsBackAgain(Engine engine)
+    {
+        await OpenListAsync(engine);
+        await UntilItIsLiveAsync();
+        await Quick("Not passed").ClickAsync();
+        await ShowsAsync("?Filter=passed = false");
+        await PutInAnewAsync();
+        await Field.PressSequentiallyAsync("love");
+        await ShowsAsync("?Text=love&Filter=passed = false");
+        await Page.EvaluateAsync("() => { window.written = []; for (const how of ['pushState', 'replaceState']) { const was = history[how]; history[how] = function (state, title, address) { window.written.push(address); return was.apply(this, arguments); }; } }");
+
+        Line.Cut();
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(1, Patiently);
+        Line.Restore();
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(0, Patiently);
+        await Page.Locator("[data-cl-live] .piu-pager a[href*='Page=2']").First.EvaluateAsync("link => link.click()");
+        await ShowsAsync("?Text=love&Filter=passed = false&Page=2");
+
+        Assert.DoesNotContain(await Page.EvaluateAsync<string?[]>("window.written"), address => address is not null && !address.Contains("Text=love", StringComparison.Ordinal));
+    }
+
+    private async Task PutInAnewAsync()
+    {
+        await List.EvaluateAsync("list => { list.dataset.before = ''; }");
+        await Page.EvaluateAsync("Blazor.pauseCircuit()");
+        await Page.EvaluateAsync("Blazor.resumeCircuit()");
+        await Expect(Page.Locator("[data-cl-live]:not([data-before])")).ToHaveCountAsync(1);
+        await Expect(List).ToHaveCountAsync(1);
     }
 
     [Theory]
