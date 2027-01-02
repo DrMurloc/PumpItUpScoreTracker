@@ -12,7 +12,7 @@ using ScoreTracker.Data.Persistence;
 namespace ScoreTracker.Data.Migrations
 {
     [DbContext(typeof(ChartAttemptDbContext))]
-    [Migration("20270102140140_LetterDifficultyPerMix")]
+    [Migration("20270102145049_LetterDifficultyPerMix")]
     partial class LetterDifficultyPerMix
     {
         /// <inheritdoc />
@@ -98,6 +98,29 @@ namespace ScoreTracker.Data.Migrations
                     b.HasKey("MixId", "ChartType", "Level", "Badge");
 
                     b.ToTable("ChartFolderBaseline", "scores");
+                });
+
+            modelBuilder.Entity("ScoreTracker.Catalog.Infrastructure.Entities.ChartMixLetterDifficultyEntity", b =>
+                {
+                    b.Property<Guid>("ChartId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MixId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LetterGrade")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<double>("Percentile")
+                        .HasColumnType("float");
+
+                    b.Property<double>("WeightedSum")
+                        .HasColumnType("float");
+
+                    b.HasKey("ChartId", "MixId", "LetterGrade");
+
+                    b.ToTable("ChartMixLetterDifficulty", "scores");
                 });
 
             modelBuilder.Entity("ScoreTracker.Catalog.Infrastructure.Entities.ChartSeasonEntity", b =>
@@ -1981,39 +2004,6 @@ namespace ScoreTracker.Data.Migrations
                     b.HasIndex("Type");
 
                     b.ToTable("Chart", "scores");
-                });
-
-            modelBuilder.Entity("ScoreTracker.Data.Persistence.Entities.ChartLetterDifficultyEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<Guid>("ChartId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("LetterGrade")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.Property<Guid>("MixId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<double>("Percentile")
-                        .HasColumnType("float");
-
-                    b.Property<double>("WeightedSum")
-                        .HasColumnType("float");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ChartId", "MixId", "LetterGrade")
-                        .IsUnique();
-
-                    b.ToTable("ChartLetterDifficulty", "scores");
                 });
 
             modelBuilder.Entity("ScoreTracker.Data.Persistence.Entities.ChartMixEntity", b =>

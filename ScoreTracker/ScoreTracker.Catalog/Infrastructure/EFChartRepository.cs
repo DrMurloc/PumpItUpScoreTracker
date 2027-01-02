@@ -193,11 +193,11 @@ internal sealed class EFChartRepository : IChartRepository
         var chartIds = models.Select(c => c.ChartId).Distinct().ToArray();
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
-        var entities = (await database.ChartLetterDifficulty
+        var entities = (await database.Set<ChartMixLetterDifficultyEntity>()
                 .Where(c => c.MixId == mixId && chartIds.Contains(c.ChartId))
                 .ToArrayAsync(cancellationToken))
             .ToDictionary(e => (e.ChartId, Enum.Parse<ParagonLevel>(e.LetterGrade)));
-        var toAdd = new List<ChartLetterDifficultyEntity>();
+        var toAdd = new List<ChartMixLetterDifficultyEntity>();
         foreach (var model in models)
         foreach (var letter in model.Percentiles.Keys)
             if (entities.ContainsKey((model.ChartId, letter)))
@@ -207,7 +207,7 @@ internal sealed class EFChartRepository : IChartRepository
             }
             else
             {
-                toAdd.Add(new ChartLetterDifficultyEntity
+                toAdd.Add(new ChartMixLetterDifficultyEntity
                 {
                     ChartId = model.ChartId,
                     MixId = mixId,
@@ -227,7 +227,7 @@ internal sealed class EFChartRepository : IChartRepository
         var mixId = MixIds.For(mix);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
-        return (await database.ChartLetterDifficulty
+        return (await database.Set<ChartMixLetterDifficultyEntity>()
                 .Where(c => c.MixId == mixId && chartIds.Contains(c.ChartId))
                 .ToArrayAsync(cancellationToken))
             .GroupBy(e => e.ChartId)
