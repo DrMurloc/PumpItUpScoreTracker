@@ -3,13 +3,9 @@ let asked = 0, wanted = location.href, stands = wanted, folder = null;
 
 const parts = () => [...document.querySelectorAll(A_PART)];
 const isWaitingForTheLine = () => document.documentElement.dataset.offline !== undefined;
-function unpack(part) {
-  const packed = part.querySelector(':scope > noscript'); if (!packed) return;
-  packed.replaceWith(...(packed.firstElementChild ? packed : document.createRange().createContextualFragment(packed.textContent)).childNodes);
-}
-function open(part) { unpack(part); part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
+function open(part) { part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
 function openFolder(id) {
-  const one = document.getElementById(id), all = one?.parentElement; if (!one) return; folder = id; unpack(one.querySelector(A_PART));
+  const one = document.getElementById(id), all = one?.parentElement; if (!one) return; folder = id;
   for (const other of all.querySelectorAll('.mp-folder')) other.hidden = other !== one;
   for (const link of all.querySelectorAll(A_FOLDER)) if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
 }

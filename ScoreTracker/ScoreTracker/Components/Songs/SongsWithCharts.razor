@@ -4,7 +4,7 @@
         <article @key="song.Song">
             <a class="top" href="@song.Song.PagePath()"><Jacket Song="song.Song" Shape="JacketShape.Cover" /><b translate="no">@song.Song.Name</b></a>
             <small><Credit Pieces="song.Credit" /></small>
-            <div class="ends">@foreach (var chart in song.Charts) {<a @key="chart.Id" class="ball" href="@chart.CanonicalPath()" data-chart="@chart.Id" data-mix="@chart.Mix"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" /></a>}</div>
+            <div class="ends">@foreach (var chart in song.Charts) {<a @key="chart.Id" class="ball" href="@chart.CanonicalPath()" data-chart="@chart.Id" data-mix="@chart.Mix"><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" loading="lazy" /></a>}</div>
         </article>
     }
 </div>

@@ -22,7 +22,7 @@ else
         {
             <section @key="at" id="@IdOf(at)" class="mp-folder" hidden="@(at != _open)">
                 <h3>@folder.Name<small>@folder.Charts.Count.ToString("N0")</small></h3>
-                <InParts Items="folder.Charts" First="ChartFolders.ShownAtOnce" IsShut="@(at != _open)" Context="some">@Rows(some)</InParts>
+                <InParts Items="folder.Charts" First="ChartFolders.ShownAtOnce" Context="some">@Rows(some)</InParts>
             </section>
         }
     </div>

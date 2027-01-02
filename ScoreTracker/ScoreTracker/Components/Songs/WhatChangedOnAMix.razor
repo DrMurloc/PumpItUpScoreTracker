@@ -113,7 +113,7 @@
 
     private static RenderFragment InARow(Chart chart, string? note, RenderFragment ends) => @<a class="mv" href="@chart.CanonicalPath()" data-chart="@chart.Id" data-mix="@chart.Mix"><Jacket Song="chart.Song" Size="ArtSize.Row" /><span class="who"><b translate="no">@chart.Song.Name</b>@if (note != null) {@(" ")<i>@note</i>}</span>@(" ")@ends</a>;
 
-    private static RenderFragment Ball(Chart chart, bool isTheOneThatCounts = false) => @<ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" Size="@(isTheOneThatCounts ? ArtSize.Card : ArtSize.Tile)" NamesItsType="true" />;
+    private static RenderFragment Ball(Chart chart, bool isTheOneThatCounts = false) => @<ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" Size="@(isTheOneThatCounts ? ArtSize.Card : ArtSize.Tile)" NamesItsType="true" loading="lazy" />;
 
     private static string? WayOf(ChangedChart changed) => changed.Chart.Level > changed.Before!.Level ? "up" : "down";
 }

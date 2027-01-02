@@ -2,7 +2,7 @@
 
 @foreach (var (some, at) in Parts.Select((some, at) => (some, at)))
 {
-    <div @key="at" class="ap-part" hidden="@(at > 0)">@if (at > 0 || IsShut) {<noscript>@Part(some, at)</noscript>} else {@Part(some, at)}</div>
+    <div @key="at" class="ap-part" hidden="@(at > 0)">@Part(some, at)</div>
 }
 
 @code {
@@ -11,8 +11,6 @@
     [Parameter] [EditorRequired] public IReadOnlyList<T> Items { get; set; } = [];
 
     [Parameter] public int First { get; set; } = Next;
-
-    [Parameter] public bool IsShut { get; set; }
 
     [Parameter] [EditorRequired] public RenderFragment<IReadOnlyList<T>> ChildContent { get; set; } = null!;
 

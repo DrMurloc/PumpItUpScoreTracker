@@ -239,7 +239,7 @@ public sealed class MixPageTests : ComponentTestBase
         Assert.Equal(("Recap: Co-op: 1 chart", "#folder-3"), (page.Find(".mp-few > a").GetAttribute("aria-label"), page.Find(".mp-few > a").GetAttribute("href")));
         Assert.Equal(44, page.FindAll(".mp-moves .mv").Count);
         Assert.Equal([36, 4], page.FindAll("#folder-2 .ap-part").Select(part => part.QuerySelectorAll(".mv").Length));
-        Assert.Equal(["#folder-1", "#folder-3"], page.FindAll(".mp-folder:has(> .ap-part:first-of-type > noscript)").Select(folder => $"#{folder.Id}"));
+        Assert.All(page.FindAll(".mp-folder img"), picture => Assert.Equal("lazy", picture.GetAttribute("loading")));
         Assert.Equal("Show 4 more 36 of 40", Read(page.Find("#folder-2 .piu-more")));
     }
 
