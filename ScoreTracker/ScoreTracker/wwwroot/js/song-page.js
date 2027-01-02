@@ -6,8 +6,8 @@ const openParts = () => document.querySelectorAll(`${A_PART}:not([hidden])`).len
 function open(part) { part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
 
 async function draw(address) {
-  const mine = ++asked; wanted = address; const answer = await fetch(address); if (mine !== asked) return true; if (!answer.ok) return false;
-  const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (mine !== asked) return true; if (now.length !== here.length) return false;
+  const mine = ++asked; wanted = address; const page = await fetch(address).then(answer => answer.ok ? answer.text() : null).catch(() => null); if (mine !== asked) return true; if (page === null) return false;
+  const now = new DOMParser().parseFromString(page, 'text/html').querySelectorAll(YOURS), here = document.querySelectorAll(YOURS); if (now.length !== here.length) return false;
   here.forEach((part, at) => part.replaceChildren(...now[at].childNodes)); return true;
 }
 async function go(address) {

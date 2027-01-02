@@ -95,6 +95,24 @@ public sealed class ArtistTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "ARTIST-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task APressWhoseAnswerNeverArrivesFollowsItsLink(Engine engine)
+    {
+        await OpenArtistAsync(engine);
+        await Page.RouteAsync("**/Artists/banya?Show=All", route => route.AbortAsync(), new PageRouteOptions { Times = 1 });
+        await Page.EvaluateAsync("window.isTheSamePage = true");
+
+        await Way("All").ClickAsync();
+
+        await Expect(Page.Locator(".piu-songcard")).ToHaveCountAsync(60);
+        await AddressIsAsync("Artists/banya?Show=All");
+        await Expect(Way("All")).ToHaveAttributeAsync("aria-current", "page");
+        Assert.False(await Page.EvaluateAsync<bool>("window.isTheSamePage === true"));
+    }
+
+    [Theory]
     [Trait("Verifies", "ARTIST-001")]
     [Trait("Verifies", "CHLIST-007")]
     [InlineData(Engine.Chrome)]
