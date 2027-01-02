@@ -15,7 +15,7 @@ internal sealed class AddPatchSongHandler(PatchDesk desk, IOfficialChannelClient
     public async Task<PatchSongAnswer> Handle(AddPatchSongCommand request, CancellationToken cancellationToken)
     {
         using var hold = desk.TryTake();
-        if (hold == null) return StillWaits("An update is coming in right now. Press again once it’s done.");
+        if (hold == null) return StillWaits("Something is going in right now. Press again once it’s done.");
         if ((await patches.GetAll(cancellationToken)).FirstOrDefault(patch => patch.Version == request.Version) is not { } patch || patch.Find(request.AsShown) is not { IsIn: false } kept) return StillWaits(ItChanged);
         if (!PatchJson.AreTheSame(kept.Song, request.AsShown with { IsAdded = false })) return StillWaits(ItChanged);
 

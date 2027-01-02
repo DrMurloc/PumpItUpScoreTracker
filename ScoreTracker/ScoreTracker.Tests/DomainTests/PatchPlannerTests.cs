@@ -85,13 +85,15 @@ public sealed class PatchPlannerTests
 
     [Fact]
     [Trait("Verifies", "PATCH-003")]
-    public void ASongNamedWithoutItsChartsHasEveryChartItsVideosShowAndTheirSpeed()
+    [Trait("Verifies", "PATCH-007")]
+    public void ASongNamedWithoutItsChartsHasEveryChartItsVideosShowAndTheirSpeedAndWaits()
     {
         GivenASong("The Last Stand", "S5 S12 D20", bpm: null, videos: "D20|S5 S12", isInTheNoticeWithCharts: false, category: "R!SE Vol.1", videoBpm: "172");
 
         var song = TheSong();
 
-        Assert.True(song.IsReady);
+        Assert.False(song.IsReady);
+        Assert.IsType<ChartsFromVideosAlone>(Assert.Single(song.Disagreements));
         Assert.Equal("S5 S12 D20", string.Join(" ", song.Charts.Select(chart => chart.Chart)));
         Assert.Equal((Bpm.From(172), Channel.RiseVol1, TimeSpan.FromSeconds(130)), (song.Bpm!.Value, song.Channel!.Value, song.Length!.Value));
     }
@@ -254,6 +256,21 @@ public sealed class PatchPlannerTests
         Assert.Equal("S17 D20", string.Join(" ", TheSong().Disagreements.Cast<NothingSays>().Last().Charts));
     }
 
+    [Theory]
+    [Trait("Verifies", "PATCH-007")]
+    [InlineData("S17 D20", "", "")]
+    [InlineData("S17 D20", "S2O", "NoticeUnread")]
+    [InlineData("", "S2O", "NoticeUnread")]
+    [InlineData("", "", "ChartsFromVideosAlone")]
+    public void OnlyASongTheNoticeListsNothingForWaitsBecauseOfThat(string listed, string unread, string waitsFor)
+    {
+        GivenASong("Skyfall");
+        _songs[0] = _songs[0] with { Charts = Charts(listed), Unread = unread.Split(' ', StringSplitOptions.RemoveEmptyEntries) };
+
+        Assert.Equal(waitsFor, string.Join(" ", TheSong().Disagreements.Select(about => about.GetType().Name)));
+        Assert.Equal("S17 D20", string.Join(" ", TheSong().Charts.Select(chart => chart.Chart)));
+    }
+
     [Fact]
     [Trait("Verifies", "PATCH-007")]
     public void ASongWithoutAListAndWithoutAVideoHasNothingButItsName()
@@ -379,7 +396,7 @@ public sealed class PatchPlannerTests
         GivenInTheCatalog("Bamboo", "Example", (MixEnum.Rise, "S7 S13 S17"));
         GivenASong("Bamboo", charts, korean: "뱀부", isInTheNoticeWithCharts: isInTheNoticeWithCharts);
 
-        Assert.Equal(left, string.Join(" ", TheSong().Disagreements.Cast<RiseSinglesLeft>().SelectMany(each => each.Levels)));
+        Assert.Equal(left, string.Join(" ", TheSong().Disagreements.OfType<RiseSinglesLeft>().SelectMany(each => each.Levels)));
     }
 
     [Fact]

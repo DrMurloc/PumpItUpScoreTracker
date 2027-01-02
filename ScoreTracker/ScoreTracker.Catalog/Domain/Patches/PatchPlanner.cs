@@ -43,6 +43,7 @@ internal sealed class PatchPlanner(UpdateNotice notice, UpdateVideos videos, Upd
         {
             Disagreements =
             [
+                .. song.Charts.Count + song.Unread.Count > 0 || charts.Count == 0 ? Array.Empty<PatchDisagreement>() : [new ChartsFromVideosAlone()],
                 .. song.Unread.Select(written => new NoticeUnread(written)),
                 .. planned.Where(each => each.Videos.Count != 1).Select(each => new NotOneVideo(each.Chart, each.Videos.Select(video => video.BriefFor(each.Chart)).ToArray())),
                 .. filmed.Where(video => video.Charts.Count == 0).Select(video => new VideoOfNoChart(video.Brief, null)),

@@ -56,7 +56,7 @@ A song of an update MUST be put together as the table says. What a source doesn'
 | which songs, and their channel | the notice, the songs it lists under STEAM LINK in R!SE Vol.1; a category that names no channel PIU Scores has (see CHANNEL-001) is left open |
 | the artist | the videos' own words, such as "Kep1er (케플러)", as most of them spell it; the notice where they give none |
 | the BPM | the notice; the videos where it gives none |
-| the charts | the notice's list; for a song it names without one, every chart its videos show |
+| the charts | the notice's list; for a song it names without one, every chart its videos show so far, which waits for the maintainer (see PATCH-010) |
 | the song's name, as the site keeps it | PIUGAME's boards in English |
 | the Korean name | PIUGAME's boards in Korean, as they are written there |
 | the jacket | PIUGAME's boards, copied to the site's own pictures; where that fails, PIUGAME's own is shown and the page says so |
@@ -126,6 +126,7 @@ notice nor Phoenix 2 has.
 | PIUGAME's boards have exactly one song of its name, with the same charts of level 20 and over |
 | the notice, where it gives one, and all of its videos say the same BPM |
 | it has an artist, a BPM, a length, a jacket, at least one chart, and a step artist for each chart with a video |
+| the notice lists its charts: where only its videos show them, one may still be missing |
 | every chart the notice lists for it can be read |
 | its Korean name is there, and no other song in the catalog or in the update has it |
 | the catalog has nothing like it, or it joins a song of Rise with no pair left open and no Rise single left over |
@@ -135,6 +136,11 @@ notice nor Phoenix 2 has.
 - **GIVEN** the notice says 129 BPM for BUBBLE GUM, and all eight of its videos say 119
 - **WHEN** the update is gathered
 - **THEN** BUBBLE GUM stands under "What doesn't agree", with both numbers and who says which
+
+#### Scenario: a video that isn't up yet
+- **GIVEN** the notice for 1.02.0 names The Last Stand without its charts, the video of its D14 isn't up yet, and nothing else about it disagrees
+- **WHEN** the update is brought in
+- **THEN** The Last Stand stands under "What doesn't agree" with the eight charts its videos show, and doesn't go in
 
 ### Requirement: PATCH-008 What an update brought is shown
 While an update comes in and afterwards, `/Admin/Charts` MUST show it: its version and day, every song with its jacket,
@@ -165,16 +171,28 @@ afresh as BULKADD-015 says, and nothing MUST be announced.
 ### Requirement: PATCH-010 A song that isn't ready waits for the maintainer
 A song with something nobody settled MUST NOT go in, and MUST wait on `/Admin/Charts` with its jacket, its charts and
 what is missing or doesn't agree, in words, and with a field or a choice for exactly that. "Add the song" MUST then add
-it as PATCH-009 says. A chart without a video MUST be allowed to go in without one, and the page MUST say so before. A
-waiting song MUST count under what waits for the maintainer (see ADMIN-005) and MUST outlast a restart, until the
-catalog has it on Phoenix 2, however it got there. What the maintainer typed for it MUST NOT be kept for another press
-of Bring in, which asks for it again; what was picked from a choice, or chosen as PATCH-011 says, MUST be.
+it as PATCH-009 says.
+
+A song the notice names without its charts MUST wait with the ones its videos show so far, and ask for nothing but that
+press when everything else about it agrees. Until then, each press of Bring in MUST read its videos anew, and MUST NOT
+add it. Once it's in, a chart whose video comes later goes in with the next press of Bring in (see PATCH-006).
+
+A chart without a video MUST be allowed to go in without one, and the page MUST say so before. A waiting song MUST count
+under what waits for the maintainer (see ADMIN-005) and MUST outlast a restart, until the catalog has it on Phoenix 2,
+however it got there. What the maintainer typed for it MUST NOT be kept for another press of Bring in, which asks for it
+again; what was picked from a choice, or chosen as PATCH-011 says, MUST be.
 
 #### Scenario: a chart nobody filmed
 - **GIVEN** Until Defined CO-OP x2 of 1.02.0 has no official video, and everything else about the song agrees
 - **WHEN** 1.02.0 is brought in
-- **THEN** 20 songs go in, and Until Defined waits with a field for a video's address
+- **THEN** the five other songs the notice lists with their charts go in, and Until Defined waits with a field for a video's address
 - **AND** pressing Add the song without an address adds it with no video for that chart
+
+#### Scenario: a video that came the next day
+- **GIVEN** The Last Stand waits with the eight charts its videos showed yesterday, and the video of its D14 is up now
+- **WHEN** the maintainer presses Bring in 1.02.0 again
+- **THEN** it still waits, with nine charts
+- **AND** pressing Add the song adds it with all nine
 
 #### Scenario: a chart typed wrong
 - **GIVEN** the maintainer typed "S16, D18" for a song the notice names without charts, and it still waits for its videos
@@ -186,8 +204,8 @@ Where the site has a key for it (`ClaudeApi:ApiKey`), what doesn't agree MUST be
 whole update, however often it is pressed, with what each source says and the answers it may give. It MUST answer with
 one of those or that the maintainer has to decide. An answer that isn't among them, no answer within two minutes, a
 refusal, an answer that was cut off and no key MUST all leave the song waiting. It MUST NOT be asked for a name, a
-level, a video or a number that no source gives, and MUST NOT be asked at all when everything agrees. What it chose MUST
-be shown with its reason.
+level, a video or a number that no source gives, nor whether a song's videos show all of its charts, and MUST NOT be
+asked at all when nothing in the table disagrees. What it chose MUST be shown with its reason.
 
 | Doesn't agree | It may choose |
 |---|---|
@@ -200,6 +218,11 @@ be shown with its reason.
 - **GIVEN** the notice says 129 BPM for BUBBLE GUM, like the song above it, and all eight of its videos say 119
 - **WHEN** the language model answers 119
 - **THEN** BUBBLE GUM goes in with 119, and the page says so with both numbers
+
+#### Scenario: only the maintainer can tell
+- **GIVEN** the notice names a song without its charts, and nothing else about the update disagrees
+- **WHEN** the update is brought in
+- **THEN** the language model isn't asked, and the song waits for the maintainer
 
 #### Scenario: an answer nobody offered
 - **GIVEN** the same two numbers

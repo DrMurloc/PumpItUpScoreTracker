@@ -346,6 +346,27 @@ public sealed class NewPatchTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PATCH-007")]
+    [Trait("Verifies", "PATCH-010")]
+    [Trait("Verifies", "ADMIN-005")]
+    public async Task ASongTheNoticeListsNoChartsForShowsThemSaysWhyAndGoesInWithOnePress()
+    {
+        var waits = Song("The Last Stand", "S5 S12 D20", disagreements: new ChartsFromVideosAlone());
+        GivenAPatch(Song("Skyfall", "S17") with { IsAdded = true }, waits);
+        GivenASongWaits(waits);
+        var page = Open();
+
+        var held = Panel(page).QuerySelector(".held")!;
+        Assert.Equal("The Last Stand waits for you 1.05.0 · Example (예시) · Xross · 175 BPM S5 S12 D20 The notice lists no charts for it, and these are the ones its videos show so far. Add the song", Words(held));
+        Assert.Equal("1 song of 1.05.0 waits for you", await WaitsAsync());
+        Assert.Equal("Bring in 1.05.0 again", Words(Panel(page).QuerySelector(".again button")!));
+
+        await held.QuerySelector(".acts button")!.ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(("1.05.0", waits, 0), (Assert.Single(_added).Version, _added[0].AsShown, _added[0].Answers.Count));
+    }
+
+    [Fact]
     [Trait("Verifies", "PATCH-010")]
     public async Task AChoiceIsPickedAndWhatWasNotPickedIsAskedForAgain()
     {
@@ -439,7 +460,7 @@ public sealed class NewPatchTests : AdminTestBase
     {
         PatchDisagreement[] all =
         [
-            new NotOneVideo(Chart("S1"), []), new VideoOfNoChart(new PatchVideoRecord("id", "title"), null), new VideosOfNoSong("One", [new PatchVideoRecord("id", "title")], []), new OtherChartsOnTheBoards([], [Chart("D20")]), new NotOneBoardSong(["One", "Two"]), new TwoSpeeds("1", [("2", 1)]),
+            new NotOneVideo(Chart("S1"), []), new VideoOfNoChart(new PatchVideoRecord("id", "title"), null), new ChartsFromVideosAlone(), new VideosOfNoSong("One", [new PatchVideoRecord("id", "title")], []), new OtherChartsOnTheBoards([], [Chart("D20")]), new NotOneBoardSong(["One", "Two"]), new TwoSpeeds("1", [("2", 1)]),
             new NothingSays(PatchDetail.KoreanName, []), new KoreanNameTaken("예시", ["One"]), new SomethingLikeIt(["One"]), new SeveralInTheCatalog(["One", "one"]), new OtherChartsOnPhoenix2([], [Chart("D20")]), new OnOtherMixes([]), new PairLeftOpen(Chart("S1"), [3]), new SameNameByAnother("One", "Somebody Else"), new RiseSinglesLeft([3]), new NoticeUnread("S2O"), new SongsMissing(2, 1),
             new NotOnRise(Chart("HD18"), [Chart("HD17")]), new ChangedSince(Enum.GetValues<PatchFact>().Select(what => new PatchChange(what, Chart("S1"), "one", "another")).ToArray()), new NotWritten("No room for it")
         ];

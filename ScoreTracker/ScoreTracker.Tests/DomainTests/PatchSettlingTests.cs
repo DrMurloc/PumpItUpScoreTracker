@@ -65,7 +65,7 @@ public sealed class PatchSettlingTests
 
     private static readonly PatchDisagreement[] EveryKind =
     [
-        new NotOneVideo(Chart("S17"), [One, Two]), new VideoOfNoChart(One, Chart("S19")), new VideosOfNoSong("Beethoven", [One], [Chart("S17")]), new OtherChartsOnTheBoards([Chart("D21")], [Chart("D20")]), new NotOneBoardSong(["SKY FALL"]), new TwoSpeeds("129", [("119", 8), ("100 ~ 440", 1)]),
+        new NotOneVideo(Chart("S17"), [One, Two]), new VideoOfNoChart(One, Chart("S19")), new ChartsFromVideosAlone(), new VideosOfNoSong("Beethoven", [One], [Chart("S17")]), new OtherChartsOnTheBoards([Chart("D21")], [Chart("D20")]), new NotOneBoardSong(["SKY FALL"]), new TwoSpeeds("129", [("119", 8), ("100 ~ 440", 1)]),
         new NothingSays(PatchDetail.Length, []), new KoreanNameTaken("스카이폴", ["Starfall"]), new SomethingLikeIt(["Skyfall 2"]), new SeveralInTheCatalog(["Skyfall", "SKYFALL"]), new OtherChartsOnPhoenix2([Chart("D21")], [Chart("D20")]), new OnOtherMixes([MixEnum.Phoenix]),
         new SameNameByAnother("SKYFALL", "Somebody"), new RiseSinglesLeft([7, 17]), new PairLeftOpen(Chart("S17"), [19]), new NoticeUnread("S2O"), new SongsMissing(11, 10), new NotOnRise(Chart("HD18"), [Chart("HD17")]), new ChangedSince([new PatchChange(PatchFact.Video, Chart("S17"), "one", null)]), new NotWritten("No room for it.")
     ];
@@ -89,7 +89,7 @@ public sealed class PatchSettlingTests
     [Trait("Verifies", "PATCH-010")]
     public void WhatOneSongCanWaitForHasAFieldOrAChoice()
     {
-        Type[] nobodyAnswers = [typeof(VideosOfNoSong), typeof(SongsMissing), typeof(OtherChartsOnPhoenix2), typeof(ChangedSince), typeof(NotWritten)];
+        Type[] nobodyAnswers = [typeof(ChartsFromVideosAlone), typeof(VideosOfNoSong), typeof(SongsMissing), typeof(OtherChartsOnPhoenix2), typeof(ChangedSince), typeof(NotWritten)];
 
         Assert.Equal(nobodyAnswers.Select(type => type.Name).Order(), EveryKind.Where(about => PatchQuestions.Of(Song("S17", about)).Count == 0).Select(about => about.GetType().Name).Order());
         Assert.All(Enum.GetValues<PatchDetail>(), what => Assert.Single(PatchQuestions.Of(Song("S17", new NothingSays(what, [Chart("S17")])))));
