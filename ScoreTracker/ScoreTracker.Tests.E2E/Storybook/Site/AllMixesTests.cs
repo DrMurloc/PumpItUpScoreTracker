@@ -230,7 +230,7 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await OpenListAsync(engine, "?Mixes=xx", phone: true);
         await Page.EvaluateAsync("""
             after => {
-              let down; addEventListener('pointerdown', e => { down = e; }, true);
+              let down; addEventListener('pointerdown', e => { down = e; Object.defineProperty(Event.prototype, 'timeStamp', { value: e.timeStamp }); }, true);
               if (after !== null) document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') setTimeout(() => document.dispatchEvent(new PointerEvent('pointerup', { pointerId: down.pointerId, pointerType: down.pointerType })), after); }, true);
             }
             """, letsGoAfterItsBack);
