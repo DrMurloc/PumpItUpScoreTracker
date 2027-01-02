@@ -44,6 +44,18 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         return (stop.X + stop.Width / 2, strip.Y + strip.Height / 2);
     }
 
+    private async Task DownToSlideAtOnceAsync(Hand hand, float x, float y)
+    {
+        await Page.EvaluateAsync("""
+            () => {
+              const { get } = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp'), tellTheTime = at => Object.defineProperty(Event.prototype, 'timeStamp', { get: at });
+              addEventListener('pointerdown', e => { const at = e.timeStamp; tellTheTime(() => at); }, { capture: true, once: true });
+              for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => tellTheTime(get), { capture: true, once: true });
+            }
+            """);
+        await hand.DownAsync(x, y);
+    }
+
     private async Task SlideAsync(Hand hand, string from, string to)
     {
         var (x, y) = await AtAsync(from);
@@ -66,7 +78,7 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await using var hand = await Hand.OfAsync(Page, engine, phone);
         var (x, y) = await AtAsync("Phoenix2");
 
-        await hand.DownAsync(x, y);
+        await DownToSlideAtOnceAsync(hand, x, y);
         await SlideAsync(hand, "Phoenix2", "Prime2");
         await ListsAsManyAsTheBarSaysOfAsync("Prime2");
         await SlideAsync(hand, "Prime2", "XX");
@@ -187,7 +199,7 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await using var hand = await Hand.OfAsync(Page, Engine.Chrome, phone: true);
         var (x, y) = await AtAsync("Phoenix2");
 
-        await hand.DownAsync(x, y);
+        await DownToSlideAtOnceAsync(hand, x, y);
         await SlideAsync(hand, "Phoenix2", "XX");
         await ListsAsManyAsTheBarSaysOfAsync("XX");
         await Page.WaitForFunctionAsync("() => scrollY === 0");
@@ -230,14 +242,14 @@ public sealed class AllMixesTests(StorybookFixture storybook) : LabTest(storyboo
         await OpenListAsync(engine, "?Mixes=xx", phone: true);
         await Page.EvaluateAsync("""
             after => {
-              let down; addEventListener('pointerdown', e => { down = e; Object.defineProperty(Event.prototype, 'timeStamp', { value: e.timeStamp }); }, true);
+              let down; addEventListener('pointerdown', e => { down = e; }, true);
               if (after !== null) document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') setTimeout(() => document.dispatchEvent(new PointerEvent('pointerup', { pointerId: down.pointerId, pointerType: down.pointerType })), after); }, true);
             }
             """, letsGoAfterItsBack);
         var steps = await StepsAsync();
         await using var hand = await Hand.OfAsync(Page, engine, phone: true);
         var (x, y) = await AtAsync("XX");
-        await hand.DownAsync(x, y);
+        await DownToSlideAtOnceAsync(hand, x, y);
         await SlideAsync(hand, "XX", "Prime2");
         await ListsAsManyAsTheBarSaysOfAsync("Prime2");
         Line.EachWay = TimeSpan.FromMilliseconds(300);
