@@ -222,6 +222,10 @@
     {
         (Listed.Songs, 1) => L["Show {0} song", count],
         (Listed.Songs, _) => L["Show {0} songs", count.ToString("N0")],
+        (Listed.SongArtists, 1) => L["Show {0} song artist", count],
+        (Listed.SongArtists, _) => L["Show {0} song artists", count.ToString("N0")],
+        (Listed.StepArtists, 1) => L["Show {0} step artist", count],
+        (Listed.StepArtists, _) => L["Show {0} step artists", count.ToString("N0")],
         (_, 1) => L["Show {0} chart", count],
         _ => L["Show {0} charts", count.ToString("N0")]
     };

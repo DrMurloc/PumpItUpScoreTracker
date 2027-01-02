@@ -20,7 +20,28 @@ public abstract record ListSort(string Words, string First, string Turned)
         offered.FirstOrDefault(sort => sort.IsIn(asked)) ?? offered.First(sort => sort.IsIn(ChartListAddress.Empty with { Of = asked.Of }));
 
     public static IReadOnlyList<ListSort> OfferedOn(Listed list, bool isSignedIn, bool overSeveralMixes, IStringLocalizer<App> L) =>
-        list == Listed.Songs ? SongSort.All(L) : ChartSort.OfferedTo(isSignedIn, overSeveralMixes, L);
+        list switch
+        {
+            Listed.Charts => ChartSort.OfferedTo(isSignedIn, overSeveralMixes, L),
+            Listed.Songs => SongSort.All(L),
+            _ => PeopleSort.All(list, L)
+        };
+}
+
+public sealed record PeopleSort(PeopleListSort By, string Words, string First, string Turned) : ListSort(Words, First, Turned)
+{
+    protected override bool StartsUp => By == PeopleListSort.Name;
+
+    public override bool IsIn(ChartListAddress asked) => asked.PeopleSortInUse == By;
+
+    public override ChartListAddress Sorting(ChartListAddress asked) => asked.SortedBy(By);
+
+    public static IReadOnlyList<PeopleSort> All(Listed list, IStringLocalizer<App> L) =>
+    [
+        new(PeopleListSort.Made, list == Listed.SongArtists ? L["Songs"] : L["Charts: Charts"], L["most first"], L["fewest first"]),
+        new(PeopleListSort.Name, L["Name"], L["A to Z"], L["Z to A"]),
+        new(PeopleListSort.First, list == Listed.SongArtists ? L["First song"] : L["First chart"], L["newest first"], L["oldest first"])
+    ];
 }
 
 public sealed record SongSort(SongListSort By, string Words, string First, string Turned) : ListSort(Words, First, Turned)

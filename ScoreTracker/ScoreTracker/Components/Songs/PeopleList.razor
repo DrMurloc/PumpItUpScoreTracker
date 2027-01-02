@@ -1,0 +1,42 @@
+<ul class="cl-people" aria-label="@Name">
+    @foreach (var person in Page.People)
+    {
+        <li @key="person.Name">
+            <a href="@Leads(person)">
+                @if (IsOfSongs)
+                {
+                    <span class="fan">@foreach (var song in person.Songs) {<Jacket @key="song" Song="song" />}</span>
+                }
+                else
+                {
+                    <LevelsInShort Charts="person.Levels" />
+                }
+                <span class="who"><b translate="no">@person.Name</b>@(" ")<small>@if (person.As is { } credit) {@InASentence.With(L["as {0}"], @<span translate="no">@credit</span>)@(" · ")}@if (person.OnlySong is { } only) {<span translate="no">@only.Name</span>} else {@Years(person)}</small></span>
+                <span class="n">@InASentence.With(HowMany(person.Made), @<b>@person.Made.ToString("N0")</b>)</span>
+                <i class="bar" style="@FormattableString.Invariant($"--w:{(double)person.Made / Page.MostOfOne:0.####}")"></i>
+            </a>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter] [EditorRequired] public PeopleListPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ChartListAddress Asked { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string Name { get; set; } = "";
+
+    private bool IsOfSongs => Asked.Of == Listed.SongArtists;
+
+    private string Leads(PersonInAList person) => person.OnlySong != null ? person.Address : new ArtistAddress(person.Address) { Mixes = Asked.Mixes, Filter = Asked.Filter }.Written;
+
+    private string HowMany(int made) => (IsOfSongs, made) switch
+    {
+        (true, 1) => L["{0} song"],
+        (true, _) => L["{0} songs"],
+        (false, 1) => L["{0} chart"],
+        _ => L["{0} charts"]
+    };
+
+    private string Years(PersonInAList person) => person.From == person.To ? $"{person.From}" : L["{0} to {1}", person.From!, person.To!];
+}

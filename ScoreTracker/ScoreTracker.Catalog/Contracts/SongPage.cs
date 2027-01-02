@@ -12,12 +12,19 @@ public sealed record KnownMixes(IReadOnlyCollection<MixEnum> WithSongs, IReadOnl
 public sealed record ChartOfASong(Chart Chart, IReadOnlyList<ChartOnAMix> Life);
 
 [ExcludeFromCodeCoverage]
-public sealed record SongInShort(Song Song, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<Chart> Charts);
+public sealed record SongInShort(Song Song, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<Chart> Charts)
+{
+    public IReadOnlyList<CreditPiece> Credit { get; init; } = [];
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record SongPage(Song Song, IReadOnlyList<MixEnum> Mixes, IReadOnlyList<ChartOfASong> Charts)
 {
     public IReadOnlyList<Name> Artists { get; init; } = [];
+
+    public IReadOnlyList<CreditPiece> Credit { get; init; } = [];
+
+    public IReadOnlyList<CreditPiece> StepsCredit { get; init; } = [];
 
     public SongRarity? Rarity { get; init; }
 
@@ -36,7 +43,7 @@ public sealed record SongPage(Song Song, IReadOnlyList<MixEnum> Mixes, IReadOnly
 public sealed record SongsAtAnAddress(KnownMixes Known, SongPage? Page, IReadOnlyList<SongInShort> SharedBy);
 
 [ExcludeFromCodeCoverage]
-public sealed record SongsByAnArtist(Name Artist, IReadOnlyList<SongInShort> Songs);
+public sealed record SongsByAnArtist(Name Artist, IReadOnlyList<SongInShort> Songs, string? Address = null);
 
 [ExcludeFromCodeCoverage]
 public sealed record SongsOfTheSameUpdate(MixEnum Mix, VersionStamp? Update, bool IsTheMixsFirst, IReadOnlyList<SongInShort> Songs);
@@ -90,4 +97,11 @@ public sealed record ChartInAStory(Chart Chart, Chart? Before = null);
 public sealed record MostPlayedChart(Chart Chart, int Players);
 
 [ExcludeFromCodeCoverage]
-public sealed record SongOfAChart(Song Song, int Charts);
+public sealed record SongOfAChart(Song Song, int Charts)
+{
+    public IReadOnlyList<PersonInShort> Artists { get; init; } = [];
+
+    public IReadOnlyList<CreditPiece> Credit { get; init; } = [];
+
+    public IReadOnlyList<CreditPiece> StepsCredit { get; init; } = [];
+}

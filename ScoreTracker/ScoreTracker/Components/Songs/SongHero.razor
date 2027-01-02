@@ -3,7 +3,7 @@
     <div class="pic"><Jacket Song="Page.Song" Shape="JacketShape.Cover" Eager="true" /></div>
     <div class="who">
         <h1 data-long="@(Page.Song.Name.ToString().Length > Fits ? "" : null)">@if (Text.OnlyChart is { } only) {<ScoreTracker.Components.DifficultyBubble Chart="only.Chart" Mix="only.Chart.Mix" NamesItsType="true" />}<span translate="no">@Page.Song.Name</span></h1>
-        <p class="by"><SongCredit Song="Page.Song" />@if (Text.OnlyChart is { } one) {@(" ")<span class="steps">@if (one.Chart.StepArtist is { } steps && steps != Artists.NoCredit) {@InASentence.With(L["steps by {0}"], @<span translate="no">@steps</span>)} else {@L["Nobody credited"]}</span>}</p>
+        <p class="by"><SongCredit Pieces="Page.Credit" />@if (Text.OnlyChart != null) {@(" ")<span class="steps">@if (Page.StepsCredit.Count > 0) {@InASentence.With(L["steps by {0}"], @<Credit Pieces="Page.StepsCredit" />)} else {@L["Nobody credited"]}</span>}</p>
         <FactsInALine Facts="Facts" />
         @if (Lead.Length > 0)
         {

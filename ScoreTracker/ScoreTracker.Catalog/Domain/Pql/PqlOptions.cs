@@ -65,7 +65,7 @@ internal sealed class PqlOptions
         {
             var left = AllBut(_parts.Where(IsAboutLevels).ToArray());
             return Mixes.Folders.Select(folder => (Level: new FilterLevel(folder.Side, folder.Number), Charts: Mixes.In(folder)))
-                .Select(folder => new FilterFolder(folder.Level, _context.HowMany(folder.Charts.And(Mixes.All)),
+                .Select(folder => new FilterFolder(folder.Level, _context.HowManyWithoutTheSearch(folder.Charts.And(Mixes.All)),
                     _context.HowMany(folder.Charts.And(left)), _named.Value.Contains(folder.Level))).ToArray();
         }
     }

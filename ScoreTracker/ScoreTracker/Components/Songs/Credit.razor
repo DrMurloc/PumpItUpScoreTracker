@@ -1,0 +1,7 @@
+@if (Pieces.Count == 0) {@L["Artist unknown"]} else {<span translate="no">@foreach (var piece in Pieces) {@if (piece.Address is { } address) {<a class="sp-name" href="@address" title="@(piece.Words == piece.Person?.ToString() ? null : piece.Person)" data-closes="@(IsInADialog ? "" : null)">@piece.Words</a>} else {@piece.Words}}</span>}
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<CreditPiece> Pieces { get; set; } = [];
+
+    [Parameter] public bool IsInADialog { get; set; }
+}

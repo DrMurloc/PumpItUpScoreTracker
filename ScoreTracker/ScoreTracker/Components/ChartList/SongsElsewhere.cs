@@ -17,13 +17,13 @@ public sealed record SongsElsewhere(int Count, ChartListAddress Address, IReadOn
         if (list.Page.Count > 0 || !list.Page.IsWhole || ChartListMixes.AreAll(list.Asked.Mixes)) return null;
         var question = new ChartListQuestion(list.Asked).Over(ChartListMixes.All, list.Mix);
         var asked = question.Address;
-        if (list.Of == Listed.Songs)
+        if (list.Of != Listed.Charts)
         {
             var songs = await mediator.Send(new GetSongListQuery(ChartListMixes.All, list.Reader, list.Mix)
             {
-                Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, PageSize = MostSongs
+                Text = asked.Text, Filter = asked.Filter, FilterIsFrom = question.FilterIsFrom, PageSize = MostSongs, FoundAs = list.Of
             });
-            return songs.Count == 0 ? null : new SongsElsewhere(songs.Count, question.FilterIsFrom == null ? asked : asked with { Filter = songs.Filter, FilterIsFrom = null },
+            return songs.Count == 0 ? null : new SongsElsewhere(list.Of == Listed.Songs ? songs.Count : songs.EachList[list.Of], question.FilterIsFrom == null ? asked : asked with { Filter = songs.Filter, FilterIsFrom = null },
                 list.IsOfSeveral || songs.Count > MostSongs ? [] : songs.Songs.Select(SongElsewhere.Of).ToArray());
         }
 

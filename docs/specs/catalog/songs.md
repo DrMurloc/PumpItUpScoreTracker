@@ -79,7 +79,7 @@ Over everything else the page MUST say what the table does, each where it's know
 
 | What | Says |
 |---|---|
-| the song | its jacket, its name as the page's one top heading, and who made it |
+| the song | its jacket, its name as the page's one top heading, and who made it, each person a link (see ARTIST-008) |
 | its facts | its BPM, its length, how many charts it has had on how many mixes, since which year, or from which to which where the mix in view doesn't have it, its channel on the mix in view or else on its last (see CHANNEL-002), and which cut it is unless it's the arcade's |
 | one sentence | the rarest thing that's true of it, counted over every song: how many mixes, how many charts, how long it was away, how often a level changed, how fast or slow it is. Where nothing about it is rare there's none |
 | other cuts | the short cut, the full song or the arcade cut of the same song, each a link, four at most |
@@ -154,7 +154,8 @@ never up or down, also where the chart wasn't on Exceed itself and where the num
 ### Requirement: SONGPAGE-006 From one song to the next
 At its foot the page MUST have a row of songs for each artist behind it, "More by {artist}", those on the most mixes
 first, and one of the songs that came out with the same update, "Came with {mix} {update}" (see VERSION-011), with its
-day; ten songs in each. A song whose artist has no other MUST say so in a sentence in place of the row.
+day; ten songs in each, with a way from the first to the artist's page (see ARTIST-003). A song whose artist has no
+other MUST say so in a sentence in place of the row.
 
 #### Scenario: Good Night
 - **GIVEN** Dreamcatcher made 9 songs, and Good Night came out with Prime 2's 1.04.0 and four others

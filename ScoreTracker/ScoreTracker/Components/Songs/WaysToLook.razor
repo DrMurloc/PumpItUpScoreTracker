@@ -1,0 +1,21 @@
+@if (Page.Ways.Count > 1)
+{
+    <Segmented T="WayToLook" Label="@Label" Items="@Page.Ways.Select(way => new Choice<WayToLook>(way.Way, WordsOf(way.Way)) { Count = way.Count }).ToArray()" Value="Page.Way" ItemHref="@(way => (Asked with { Way = way }).Written)" Size="LibrarySize.Small" data-sp-stays />
+}
+
+@code {
+    [Parameter] [EditorRequired] public ArtistPage Page { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public ArtistAddress Asked { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public string Label { get; set; } = "";
+
+    private string WordsOf(WayToLook way) => way switch
+    {
+        WayToLook.Fits => L["Fits the filter"],
+        WayToLook.Here => L["Charts: On {0}", Asked.Mixes is { } looked ? MixesInWords.Of(looked, L) : Mix.GetName()],
+        _ => L["Charts: All"]
+    };
+}

@@ -1,23 +1,27 @@
 @implements IAsyncDisposable
 @inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
 @inject IJSRuntime Browser
 
 <div @ref="_root">
     @if (_chart is { } chart)
     {
-        <ChartDetailsDialog @bind-Visible="_isOpen" Chart="chart" Mix="chart.Mix" AutoPlay="_plays" IsOnTheSongsPage="true" List="() => _charts.Select(each => new ChartInList(each) { Mix = each.Mix })" OnScored="_ => DrawYoursAgainAsync()" />
+        <ChartDetailsDialog @bind-Visible="_isOpen" Chart="chart" Mix="chart.Mix" AutoPlay="_plays" OpenedOn="@_page" List="() => _charts.Select(each => new ChartInList(each) { Mix = each.Mix })" OnScored="_ => DrawYoursAgainAsync()" />
     }
 </div>
 
 @code {
     private ElementReference _root;
-    private DotNetObjectReference<SongDetails>? _self;
+    private DotNetObjectReference<DetailsOverAPage>? _self;
     private IJSObjectReference? _script;
     private IReadOnlyList<Chart> _charts = [];
+    private string? _page;
     private Chart? _chart;
     private bool _isOpen;
     private bool _plays;
     private bool _isGone;
+
+    [Parameter] [EditorRequired] public Listed Of { get; set; }
 
     [Parameter] [EditorRequired] public string Address { get; set; } = "";
 
@@ -34,10 +38,9 @@
     }
 
     [JSInvokable]
-    public async Task<bool> Open(Guid chart, string? mix, bool plays)
+    public async Task<bool> Open(Guid chart, string? mix, bool plays, string? asked)
     {
-        if (_charts.Count == 0 && (await Mediator.Send(new GetSongsAtAddressQuery(Address, Mix, null))).Page is { } page)
-            _charts = SongTrails.InOrder(SongFilter.Trails(page), Mix).ToArray();
+        await ReadChartsNextToAsync(chart, asked);
         var pressed = _charts.FirstOrDefault(each => each.Id == chart);
         if (pressed != null && Enum.TryParse<MixEnum>(mix, out var on) && on != pressed.Mix)
             pressed = (await Mediator.Send(new GetChartsQuery(on, ChartIds: [chart]))).FirstOrDefault();
@@ -59,6 +62,25 @@
         }
 
         _self?.Dispose();
+    }
+
+    private async Task ReadChartsNextToAsync(Guid chart, string? asked)
+    {
+        if (Of == Listed.Songs)
+        {
+            if (_charts.Count == 0 && (await Mediator.Send(new GetSongsAtAddressQuery(Address, Mix, null))).Page is { } song) (_charts, _page) = (SongTrails.InOrder(SongFilter.Trails(song), Mix).ToArray(), song.Song.PagePath());
+            return;
+        }
+
+        var look = ArtistAddress.Read(Address, QueryHelpers.ParseQuery(asked));
+        var reader = look.Filter != null && CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
+        if (Of == Listed.SongArtists)
+        {
+            if ((await Mediator.Send(new GetSongArtistQuery(Address, Mix, reader) { Mixes = look.Mixes, Filter = look.Filter, Way = look.Way })).Page is not { } songArtist) return;
+            (_charts, _page) = (songArtist.Shown.FirstOrDefault(song => song.Charts.Any(each => each.Id == chart))?.Charts ?? [], songArtist.Address);
+        }
+        else if ((await Mediator.Send(new GetStepArtistQuery(Address, Mix, reader) { Mixes = look.Mixes, Filter = look.Filter, Way = look.Way })).Page is { } stepArtist)
+            (_charts, _page) = (stepArtist.MostPlayed.Select(each => each.Chart).ToArray(), stepArtist.Address);
     }
 
     private async Task DrawYoursAgainAsync()

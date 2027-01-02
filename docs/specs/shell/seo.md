@@ -86,6 +86,8 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address (see CPAGE-001) |
 | `/Charts` | SEO-018 | none | `/Charts` |
 | `/Songs` | SEO-018 | none | `/Songs` |
+| `/Artists`, `/StepArtists` | SEO-018 | none | the route itself |
+| `/Artists/{artist}`, `/StepArtists/{artist}` | SEO-021 | none | `/Artists/{artist}`, `/StepArtists/{artist}` |
 | `/Songs/{song}` | SEO-020 | the song's jacket, and none where two songs share the address | `/Songs/{song}` |
 | `/TierLists`, `/TierLists/{folder}/{level}` | SEO-017 | none | `/TierLists`, `/TierLists/{Single\|Double\|CoOp}/{level}` |
 | `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
@@ -99,7 +101,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 | Route | Falls back to the bare head when |
 |---|---|
 | a chart page | the path has one, two or more than three segments after `/Charts`, or the three name no chart on the mix they name |
-| a song's page | the path has more than one segment after `/Songs`, or it names no song |
+| a song's or an artist's page | the path has more than one segment after the list's address, or it names no song or nobody |
 | either tier list route | the first response carries no list for a visitor who is not signed in (see TIERS-028) |
 | Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
 | either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
@@ -249,6 +251,8 @@ canonical address.
 |---|---|---|
 | a chart page | a music recording: the song's name, the description, the canonical address, the jacket, and the artist as a music group | "Charts", `/Charts` |
 | a song's page | a music recording: the song's name, the description, the canonical address, the jacket, and each of its artists as a music group; nothing where two songs share the address | "Songs", `/Songs` |
+| a song artist's page | a music group: the name, the other names on their credits, the description and the canonical address | "Song Artists", `/Artists` |
+| a step artist's page | a person: the same | "Step Artists", `/StepArtists` |
 | Mix Changes | a dataset by PIU Scores: the title, the description, the canonical address, and the counts named "Charts re-rated", "Songs added" and "Songs removed", with "Charts re-stepped" only when the pair records note counts, about the two mixes as the video games "Pump It Up {mix}" | "Charts", `/Charts` |
 | PUMBILITY Calculator | a technical article by PIU Scores: the title, the description, the canonical address and the page's two-letter language code, about the mix as the video game "Pump It Up {mix}" | "Tools", `/PumbilityCalculator` |
 | Phoenix Score Calculator | the same as the PUMBILITY Calculator | "Tools", `/PhoenixCalculator` |
@@ -310,16 +314,17 @@ and its mixes in timeline order (see CATALOG-001).
 | 1 | `/Welcome` |
 | 2 | every chart page of SEO-015 |
 | 3 | every song's page (see SONGPAGE-002), but not an address two songs share, by address |
-| 4 | `/Charts`, `/Songs` and `/TierLists` |
-| 5 | `/WeeklyCharts` |
-| 6 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
-| 7 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
-| 8 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
-| 9 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
-| 10 | `/ChartRandomizer` |
-| 11 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
-| 12 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
-| 13 | `/LifeCalculator` |
+| 4 | every song artist's page, then every step artist's (see ARTIST-003), by address |
+| 5 | `/Charts`, `/Songs`, `/Artists`, `/StepArtists` and `/TierLists` |
+| 6 | `/WeeklyCharts` |
+| 7 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
+| 8 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
+| 9 | `/TierLists/Single/{level}` for each of Phoenix 2's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
+| 10 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
+| 11 | `/ChartRandomizer` |
+| 12 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
+| 13 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
+| 14 | `/LifeCalculator` |
 
 #### Scenario: the Rules page
 - **GIVEN** the site is running
@@ -392,6 +397,7 @@ view and with nothing asked, whatever the address's query.
 | Route | Title | Description |
 |---|---|---|
 | `/Charts` | "Charts on {mix}" | "{n} charts on {mix}, with levels, step artists, BPM and each mix they were on." |
+| `/Artists`, `/StepArtists` | "Song Artists on {mix}", "Step Artists on {mix}" | "{n} song artists on {mix}, with their songs and every mix they were on.", "{n} step artists on {mix}, with the charts they made and their levels." |
 | `/Songs` | "{mix} song list" | "{n} songs on {mix}, with levels, step artists, BPM and each mix they were on." |
 
 #### Scenario: a filtered address
@@ -442,3 +448,18 @@ whom it is and from which mix to which.
 - **GIVEN** the catalog has neither a BPM nor a length for Aleph-0, by LeaF
 - **WHEN** a crawler requests its page
 - **THEN** the title names no BPM, and the description opens with how many charts it has
+
+### Requirement: SEO-021 An artist's head says how much they made
+The heads of the artists' pages MUST be titled and described as the table says, in the page's language. The sentence
+is the page's own (see ARTIST-005, ARTIST-006), for everything they made, whatever the address's query.
+
+| Page | Title | Description |
+|---|---|---|
+| `/Artists/{artist}` | "{artist}: {n} songs and every chart" | the sentence, then "From {first song} on {mix} ({year}) to {last song} on {mix} ({year})." |
+| `/StepArtists/{artist}` | "{artist}, step artist: {n} charts" | the sentence, then "The hardest is {song} {difficulty}." |
+
+#### Scenario: BanYa
+- **GIVEN** BanYa made 101 songs, and a crawler's request is answered in English
+- **WHEN** it requests `/Artists/banya?Mixes=xx`
+- **THEN** the document title is "BanYa: 101 songs and every chart | PIU Scores"
+- **AND** the canonical address is `https://example.com/Artists/banya`

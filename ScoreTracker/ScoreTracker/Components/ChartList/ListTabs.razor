@@ -27,7 +27,7 @@
 
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Listed, int> Sizes { get; set; } = null!;
 
-    protected override void OnInitialized() => _lists = [(Listed.Charts, L["Charts: Charts"]), (Listed.Songs, L["Songs"])];
+    protected override void OnInitialized() => _lists = Enum.GetValues<Listed>().Select(list => (list, ListHead.NameOf(L, list))).ToArray();
 
     private string HowMany(Listed list) => Sizes.GetValueOrDefault(list).ToString("N0");
 }

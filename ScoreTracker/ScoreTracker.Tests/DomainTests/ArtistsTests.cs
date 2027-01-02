@@ -62,4 +62,20 @@ public sealed class ArtistsTests
         Assert.Equal(artists.Split('|', StringSplitOptions.RemoveEmptyEntries),
             Artists.OfSteps.Credited(credit).Select(artist => artist.ToString()));
     }
+
+    [Theory]
+    [Trait("Verifies", "ARTIST-008")]
+    [InlineData("SLAM & Nato", "[SLAM=MAX] & [Nato=Nato]")]
+    [InlineData("BanYa", "[BanYa=BanYa]")]
+    [InlineData("IVE (아이브)", "[IVE=IVE] (아이브)")]
+    [InlineData("Yakikaze & Cashew (feat. KuTiNA)", "[Yakikaze=Yakikaze] & [Cashew=Cashew] (feat. [KuTiNA=KuTiNA])")]
+    [InlineData("Apo11o program＆NOMA ft.Hana Kagenui＆K", "[Apo11o program=Apo11o program]＆[NOMA=NOMA] ft.[Hana Kagenui=Hana Kagenui]＆[K=K]")]
+    [InlineData("TaroNuke and Kimsynth", "[TaroNuke=TaroNuke] and [Kimsynth=Kimsynth]")]
+    [InlineData("litmus* as Ester", "[litmus* as Ester=litmus*]")]
+    [InlineData("Dasu feat. Kagamine Len", "[Dasu=Dasu] feat. Kagamine Len")]
+    [InlineData("V.A.", "V.A.")]
+    public void ACreditReadsAsItsPrintedWithEachPersonInItsPlace(string credit, string pieces)
+    {
+        Assert.Equal(pieces, string.Concat(Artists.OfSongs.Pieces(credit).Select(piece => piece.Person is { } person ? $"[{piece.Words}={person}]" : piece.Words)));
+    }
 }

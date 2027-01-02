@@ -89,9 +89,20 @@ internal sealed class PqlMixes
         return new PqlMixes(_sheet.WithTheNoteCountsOf(catalog), Each);
     }
 
-    public int Count(Contracts.Listed of, PqlChartSet charts)
+    public int Count(Contracts.Listed of, PqlChartSet charts, PqlChartSet? among = null)
     {
-        return of == Contracts.Listed.Songs ? _sheet.CountSongsOf(charts) : charts.Count;
+        var entries = EntriesOf(of, charts);
+        return among == null ? entries.Count : entries.CountWith(among);
+    }
+
+    public PqlChartSet EntriesOf(Contracts.Listed of, PqlChartSet charts)
+    {
+        return _sheet.EntriesOf(of, charts);
+    }
+
+    public IReadOnlyList<PqlPerson> PeopleIn(Contracts.Listed of)
+    {
+        return PeopleBehind(of == Contracts.Listed.StepArtists ? PqlFields.StepArtist : PqlFields.Artist);
     }
 
     public PqlColumn Column(PqlField field)

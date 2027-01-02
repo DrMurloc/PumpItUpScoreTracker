@@ -37,7 +37,7 @@ internal sealed class ChartListSearch
         }
     }
 
-    public int? CountWithoutText => _typed == null ? null : _context.HowMany(_context.Find(_finished));
+    public int? CountWithoutText => _typed == null ? null : _context.HowManyWithoutTheSearch(_context.Find(_finished));
 
     public IReadOnlyList<ChartListQuickFilter> QuickFilters
     {

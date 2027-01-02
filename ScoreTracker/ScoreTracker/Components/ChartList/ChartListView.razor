@@ -54,7 +54,11 @@ else
     <div class="cl-list">
         @if (List.Of == Listed.Songs)
         {
-            <SongList Items="ListedSongs.In(List)" WithSongs="List.Songs.Known.WithSongs" Density="Density" aria-label="@ListHead.Title(L, List)" />
+            <SongList Items="ListedSongs.In(List)" WithSongs="List.Songs.Known.WithSongs" Density="Density" By="ListedSongs.ByWhom(List.Songs.Songs)" aria-label="@ListHead.Title(L, List)" />
+        }
+        @if (!ListHead.HasLooks(List.Of))
+        {
+            <PeopleList Page="List.People" Asked="List.Asked" Name="@ListHead.Title(L, List)" />
         }
         @if (_sinceExceed.Length > 0)
         {
@@ -68,7 +72,7 @@ else
                 @Drawn(_beforeExceed)
             </section>
         }
-        <Pager Page="Page.Number" Count="Page.Count" PerPage="ShownList.PerPage" PageHref="@(number => (List.Asked with { Page = number, IsOlder = false }).Written)" />
+        <Pager Page="Page.Number" Count="Page.Count" PerPage="List.PerPage" PageHref="@(number => (List.Asked with { Page = number, IsOlder = false }).Written)" />
     </div>
 }
 <Dock><Side>@Which@Filters</Side></Dock>
@@ -150,7 +154,7 @@ else
         if (List.Of != Listed.Charts) return;
         var page = List.Charts;
         (_quick, _sortsOfTheList) = (page.QuickFilters, ChartSort.OfferedTo(List.Reader != null, List.IsOfSeveral, L));
-        var sinceExceed = Math.Max(0, page.Count - page.CountBeforeExceed - (page.Number - 1) * ShownList.PerPage);
+        var sinceExceed = Math.Max(0, page.Count - page.CountBeforeExceed - (page.Number - 1) * List.PerPage);
         (_sinceExceed, _beforeExceed) = (page.Charts.Take(sinceExceed).ToArray(), page.Charts.Skip(sinceExceed).ToArray());
         _sortedBy = Density == UiDensity.Compact && List.Asked.Sort is { } sort and not (ChartSearchSort.Level or ChartSearchSort.Name or ChartSearchSort.YoursFirst)
             ? [new ScoreTracker.Components.Column<ChartItem>(_sortsOfTheList.First(each => each.By == sort).Words, item => _notes.InShort(sort, page.Charts.First(result => result.Chart.Id == item.Chart.Id)))]

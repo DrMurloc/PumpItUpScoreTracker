@@ -130,6 +130,12 @@ public sealed class E2ESeedData
         return [.. seeded];
     }
 
+    public async Task CreditStepsAsync(string stepArtist, params Guid[] charts)
+    {
+        await using var context = await _factory.CreateDbContextAsync();
+        foreach (var chart in charts) await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [scores].[Chart] SET [StepArtist] = {stepArtist} WHERE [Id] = {chart}");
+    }
+
     private async Task<Guid> SeedChartAsync(Guid mixId, string songName, int level, string type,
         CancellationToken cancellationToken = default)
     {

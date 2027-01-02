@@ -33,7 +33,7 @@
                 }
                 @foreach (var theirs in page.MoreByItsArtists.Where(theirs => theirs.Songs.Count > 0))
                 {
-                    <section @key="theirs.Artist"><SectionHead Title="@L["More by {0}", theirs.Artist]" /><SongsInARow Songs="theirs.Songs" Note="SinceAndUntil" /></section>
+                    <section @key="theirs.Artist"><SectionHead Title="@L["More by {0}", theirs.Artist]"><Actions>@if (theirs.Address is { } all) {<TextLink Href="@all">@L["All {0} songs", (theirs.Songs.Count + 1).ToString("N0")]</TextLink>}</Actions></SectionHead><SongsInARow Songs="theirs.Songs" Note="SinceAndUntil" /></section>
                 }
                 @if (page.CameWith is { Songs.Count: > 0 } update)
                 {
@@ -44,7 +44,7 @@
                     <p class="sp-only"><Icon Name="IconName.Info" /><span>@(alone.Length == 1 ? L["This is the only song by {0} in the catalog.", alone[0]] : L["{0} have no other song in the catalog.", L["{0} and {1}", string.Join(", ", alone[..^1]), alone[^1]]])</span></p>
                 }
             </article>
-            <SongDetails @rendermode="RenderModes.Interactive" Address="@Address" Mix="_mix" />
+            <DetailsOverAPage @rendermode="RenderModes.Interactive" Of="Listed.Songs" Address="@Address" Mix="_mix" />
         }
         else if (_sharedBy.Count > 0)
         {

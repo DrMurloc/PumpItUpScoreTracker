@@ -2,13 +2,19 @@
     var (now, isTurnedRound) = (Now, Asked.IsTurnedRound);
 }
 <button type="button" class="piu-btn cl-sort" data-kind="quiet" data-size="small" popovertarget="@_menu" aria-haspopup="menu" aria-expanded="false" aria-label="@L["Sorted by {0}, {1}", now.Words, now.WayOf(isTurnedRound)]"><span class="label">@now.Words<span class="as">, @now.WayOf(isTurnedRound)</span></span><Icon Name="@WayOf(now, isTurnedRound)" /></button>
-<div class="cl-density">@Looks</div>
+@if (ListHead.HasLooks(Asked.Of))
+{
+    <div class="cl-density">@Looks</div>
+}
 @if (Asked.Of == Listed.Charts)
 {
     <div class="cl-csv">@Export</div>
 }
 <div class="piu-float piu-menu cl-shown" popover id="@_menu" role="menu" aria-label="@L["How it’s shown"]" data-place="bottom end">
-    <div class="how">@Looks@if (Asked.Of == Listed.Charts) {@Export}</div>
+    @if (ListHead.HasLooks(Asked.Of))
+    {
+        <div class="how">@Looks@if (Asked.Of == Listed.Charts) {@Export}</div>
+    }
     @foreach (var sort in Sorts)
     {
         var (isOn, isBack) = (sort == now, sort == now && isTurnedRound);

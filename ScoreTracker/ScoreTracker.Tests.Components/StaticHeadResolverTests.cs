@@ -121,6 +121,77 @@ public sealed class StaticHeadResolverTests
     }
 
     [Theory]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-018")]
+    [InlineData("/Artists", Listed.SongArtists, "Song Artists on Phoenix 2", "1,227 song artists on Phoenix 2, with their songs and every mix they were on.")]
+    [InlineData("/stepartists/", Listed.StepArtists, "Step Artists on Phoenix 2", "1,227 step artists on Phoenix 2, with the charts they made and their levels.")]
+    public async Task TheHeadsOfTheListsOfPeopleCountThoseOfTheMixInView(string path, Listed of, string title, string description)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        _mediator.Setup(m => m.Send(It.Is<GetPeopleListQuery>(asked => asked.Of == of && asked.Mixes.Single() == MixEnum.Phoenix2 && asked.Filter == null && asked.UserId == null), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PeopleListPage([], 1_227, 1, 0));
+
+        var head = await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal((title, description, $"https://piuscores.arroweclip.se/{of}".Replace("/SongArtists", "/Artists"), null), (head!.Title, head.Description, head.Canonical, head.OgImage));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "SEO-021")]
+    public async Task ASongArtistsHeadSaysHowMuchTheyMadeAndFromWhichSongToWhich()
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var page = new SongArtistPage("BanYa", "/Artists/banya", SongPages.Known)
+        {
+            AlsoAs = ["BanYa Production"], Songs = 101, Charts = 1_011, SongsOnTheMix = 92, LastOn = MixEnum.Phoenix2, HaveMadeMore = 3,
+            Came = [new SongsOfAMix(MixEnum.Exceed, [new SongOfAnArtist(SongPages.ASong("Bee", "BanYa"), true)]), new SongsOfAMix(MixEnum.Prime, [new SongOfAnArtist(SongPages.ASong("Newest", "BanYa"), true)])]
+        };
+        _mediator.Setup(m => m.Send(new GetSongArtistQuery("banya", MixEnum.Phoenix2, null), It.IsAny<CancellationToken>())).ReturnsAsync(new ArtistAtAnAddress<SongArtistPage>(page, null));
+
+        var head = await Build().Resolve("/Artists/banya", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("BanYa: 101 songs and every chart", "Only 3 names have more songs in the catalog. 92 of 101 are on Phoenix 2. From Bee on Exceed (2004) to Newest on Prime (2014)."), (head!.Title, head.Description));
+        Assert.Equal(("https://piuscores.arroweclip.se/Artists/banya", null, "BanYa", true), (head.Canonical, head.OgImage, head.OfAnArtist!.Name, head.OfAnArtist.MakesSongs));
+        Assert.Equal(["BanYa Production"], head.OfAnArtist.AlsoAs);
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-021")]
+    [InlineData(ChartType.Double, 26, "Nobody has more charts. The hardest is Paradoxx D26.")]
+    [InlineData(ChartType.CoOp, 2, "Nobody has more charts.")]
+    public async Task AStepArtistsHeadSaysHowManyChartsAndWhichIsTheHardest(ChartType type, int level, string description)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, FeatureState.Live);
+        var page = new StepArtistPage("NIMGO", "/StepArtists/nimgo", SongPages.Known, SongPages.AChart(SongPages.ASong("Paradoxx", "SLAM"), type, MixEnum.Phoenix2, null, SongPages.On(MixEnum.Phoenix2, level)).Chart) { Songs = 153, Charts = 745 };
+        _mediator.Setup(m => m.Send(new GetStepArtistQuery("nimgo", MixEnum.Phoenix2, null), It.IsAny<CancellationToken>())).ReturnsAsync(new ArtistAtAnAddress<StepArtistPage>(page, null));
+
+        var head = await Build().Resolve("/StepArtists/nimgo", MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(("NIMGO, step artist: 745 charts", description, "https://piuscores.arroweclip.se/StepArtists/nimgo", false), (head!.Title, head.Description, head.Canonical, head.OfAnArtist!.MakesSongs));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEO-004")]
+    [Trait("Verifies", "TOGGLE-002")]
+    [InlineData("/Artists", FeatureState.SemiDark, 0)]
+    [InlineData("/Artists/banya", FeatureState.SemiDark, 0)]
+    [InlineData("/StepArtists/nimgo", FeatureState.Dark, 0)]
+    [InlineData("/Artists/banya/s20", FeatureState.Live, 0)]
+    [InlineData("/Artists/nobody", FeatureState.Live, 1)]
+    [InlineData("/StepArtists/somebody-with-one", FeatureState.Live, 1)]
+    public async Task AnAddressWithoutAnArtistsPageHasTheBareHead(string path, FeatureState state, int timesAsked)
+    {
+        _toggles.Set(FeatureToggle.EveryMix, state);
+        _mediator.Setup(m => m.Send(It.IsAny<GetSongArtistQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ArtistAtAnAddress<SongArtistPage>(null, null));
+        _mediator.Setup(m => m.Send(It.IsAny<GetStepArtistQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ArtistAtAnAddress<StepArtistPage>(null, "/Songs/4nt"));
+
+        Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
+        Assert.Equal(timesAsked, _mediator.Invocations.Count);
+    }
+
+    [Theory]
     [Trait("Verifies", "SEO-004")]
     [Trait("Verifies", "TOGGLE-002")]
     [InlineData("/Songs", FeatureState.SemiDark, false)]

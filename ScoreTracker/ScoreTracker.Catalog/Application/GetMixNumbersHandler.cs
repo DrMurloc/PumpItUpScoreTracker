@@ -24,7 +24,7 @@ internal sealed class GetMixNumbersHandler(PqlFactReader filters, ChartNameReade
             var there = Nobody(mixes.Alone(mix));
             return FinishedFilter.In(there, filter.To(there)).Find(each).And(mixes.On(mix)).And(among);
         });
-        var numbers = new MixNumbers(found.ToDictionary(mix => mix.Key, mix => mixes.Count(request.Of, mix.Value)), null);
+        var numbers = new MixNumbers(found.ToDictionary(mix => mix.Key, mix => mixes.Count(request.Of, mix.Value, typed.People)), null);
         if (request.UserId == null) return numbers;
 
         var played = each.All.Where(chart => new PqlRow(mixes.Charts[chart], player).Best != null);
@@ -32,7 +32,7 @@ internal sealed class GetMixNumbersHandler(PqlFactReader filters, ChartNameReade
         return numbers with
         {
             Passed = found.Where(mix => mix.Value.CountWith(played) > 0)
-                .ToDictionary(mix => mix.Key, mix => mixes.Count(request.Of, mix.Value.And(passed)))
+                .ToDictionary(mix => mix.Key, mix => mixes.Count(request.Of, mix.Value.And(passed), typed.People))
         };
 
         PqlContext Nobody(PqlMixes there) => PqlContext.OfEveryMix(there, PqlPlayer.Nobody, request.UserId, cancellationToken);

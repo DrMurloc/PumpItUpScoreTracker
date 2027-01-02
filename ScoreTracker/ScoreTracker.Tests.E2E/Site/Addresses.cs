@@ -26,6 +26,7 @@ internal static partial class Addresses
     private static readonly Dictionary<string, Func<MadeUpSite, object>> Values = new()
     {
         ["{*NotFoundPath}"] = _ => "this-route-does-not-exist",
+        ["{artist}"] = _ => ChartSlugs.SlugifySong(Name.From(MadeUpSite.Artist)),
         ["{BoardId}"] = site => site.Board,
         ["{ChartTypeRoute}"] = _ => ChartType.Single,
         ["/Charts/{MixSlug}"] = _ => ChartSlugs.MixSlug(MixEnum.Phoenix),
@@ -70,6 +71,7 @@ internal static partial class Addresses
         On([Who.TheOwnerOnADesktop], new Arrival("/Player/*/Sessions"), "/UploadPhoenixScores"),
         On([Who.TheOwnerOnADesktop], new Arrival("/Tournament/*"), "/Tournament/Join/{Token:guid}"),
         On([Who.APlayerOnAPhone], new Arrival("/ChartRandomizer"), "/Tournament/Join/{Token:guid}"),
+        On(OnAPhone, new Arrival("/Charts"), "/StepArtists"),
         On(OnAPhone, new Arrival(Status: 404), "/Player/{UserId:guid}/Recap/{Edition}"),
         On(AVisitor, new Arrival("/Welcome"), "/", "/Pumbility", "/Pumbility/Breakdown", "/Pumbility/Hardmode", "/Pumbility/Phoenix1", "/Pumbility/Pool"),
         On(AVisitor, new Arrival("/Login"), "/Account", "/Account/Merge", "/CommunityTools", "/Developers", "/Developers/{ToolId:guid}", "/Developers/{ToolId:guid}/api", "/Developers/{ToolId:guid}/code",

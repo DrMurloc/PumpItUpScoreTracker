@@ -1,3 +1,4 @@
+using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -21,6 +22,27 @@ internal sealed record PqlPlayer(IReadOnlyDictionary<MixEnum, IReadOnlyDictionar
     public static readonly PqlPlayer Nobody = new(new Dictionary<MixEnum, IReadOnlyDictionary<Guid, PqlBest>>(),
         new Dictionary<Guid, IReadOnlyList<string>>(), new HashSet<Guid>(), new HashSet<Guid>(),
         new Dictionary<MixEnum, IReadOnlySet<Guid>>());
+
+    public PqlBest? BestOn(Chart chart)
+    {
+        return Bests.GetValueOrDefault(chart.Mix)?.GetValueOrDefault(chart.Id);
+    }
+
+    public bool HasInPumbility(Chart chart)
+    {
+        return Pumbility.GetValueOrDefault(chart.Mix)?.Contains(chart.Id) == true;
+    }
+
+    public PlayersCharts TheirsAmong(IReadOnlyCollection<Chart> charts)
+    {
+        return new PlayersCharts(ToDo, Those(HasInPumbility), Those(chart => BestOn(chart) is { Passed: true }), PassedOn.Keys.ToHashSet(),
+            Those(chart => BestOn(chart) != null));
+
+        IReadOnlySet<Guid> Those(Func<Chart, bool> are)
+        {
+            return charts.Where(are).Select(chart => chart.Id).ToHashSet();
+        }
+    }
 }
 
 internal readonly record struct PqlRow(PqlChart Facts, PqlPlayer Player)
@@ -29,11 +51,11 @@ internal readonly record struct PqlRow(PqlChart Facts, PqlPlayer Player)
 
     public Song Song => Facts.Chart.Song;
 
-    public PqlBest? Best => Player.Bests.GetValueOrDefault(Chart.Mix)?.GetValueOrDefault(Chart.Id);
+    public PqlBest? Best => Player.BestOn(Chart);
 
     public PqlBest? Pass => Best is { Passed: true } best ? best : null;
 
-    public bool CountsInPumbility => Player.Pumbility.GetValueOrDefault(Chart.Mix)?.Contains(Chart.Id) == true;
+    public bool CountsInPumbility => Player.HasInPumbility(Chart);
 }
 
 internal static class PqlLife

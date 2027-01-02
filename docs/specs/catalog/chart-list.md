@@ -2,7 +2,7 @@
 prefix: CHLIST
 claims:
   routes: [/Charts]
-  api: [GET StepArtists, GET Chart, GET Record]
+  api: [GET Chart, GET Record]
 ---
 # The chart list - every chart of a mix, or of all of them, to search, filter and sort
 
@@ -211,8 +211,7 @@ The look MUST NOT be part of the address.
 An address of `/Charts` with one of the keys below MUST open the charts it always opened, read as the table says, and
 MUST be rewritten in the keys of CHLIST-007 without a step in the history. A name MUST be read in any letter case, a
 list by its commas, and a value that names nothing MUST be dropped. `GET Chart` with no chart id and `GET Record` MUST
-answer a permanent redirect to `/Charts`, and `GET StepArtists`, in any letter case, a temporary one, all without
-their query string.
+answer a permanent redirect to `/Charts`, without their query string.
 
 | Older key | Read as |
 |---|---|
@@ -594,8 +593,15 @@ page MUST NOT, since each list has sorts of its own.
 |---|---|---|
 | Charts | `/Charts` | when the chart fits |
 | Songs | `/Songs` | when one of the song's charts does |
+| Song Artists | `/Artists` | when one of the person's songs does |
+| Step Artists | `/StepArtists` | when one of the charts they stepped does |
 
 #### Scenario: from charts to songs
 - **GIVEN** a visitor has typed "slam" on `/Charts` with Phoenix 2 in view, which leaves 37 charts of 6 songs
 - **WHEN** they press Songs, which says 6
 - **THEN** `/Songs` lists the 6, with "slam" still in the search line
+
+#### Scenario: everything there ever was
+- **GIVEN** 10,195 charts of 1,149 songs have been on a mix, by 430 people and stepped by 147
+- **WHEN** a visitor opens `/Charts?Mixes=All`
+- **THEN** Songs says 1,149, Song Artists 430 and Step Artists 147

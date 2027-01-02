@@ -12,19 +12,18 @@ internal sealed class ListFinder(PqlFactReader filters, ChartNameReader names)
     {
         var mixes = await filters.GetMixes(asked.Mixes, cancellationToken);
         var (filter, hasOthersOn) = await Filter(asked, mixes, cancellationToken);
-        var context = PqlContext.OfEveryMix(mixes, await Player(asked, filter, mixes, cancellationToken), asked.UserId, cancellationToken, of);
         var typed = await names.Find(asked.Text, mixes, of, cancellationToken);
+        var context = PqlContext.OfEveryMix(mixes, await Player(asked, filter, mixes, cancellationToken), asked.UserId, cancellationToken, of, typed.People);
         var search = new ChartListSearch(context, filter, typed.Charts);
         var eachList = new Dictionary<Listed, int>();
         foreach (var list in Enum.GetValues<Listed>())
         {
-            var found = list == of || typed.Charts == null
-                ? search.Found
-                : new ChartListSearch(context, filter, (await names.Find(asked.Text, mixes, list, cancellationToken)).Charts).Found;
-            eachList[list] = mixes.Count(list, found);
+            var there = list == of ? typed : await names.Find(asked.Text, mixes, list, cancellationToken);
+            var found = list == of || there.Charts == null ? search.Found : new ChartListSearch(context, filter, there.Charts).Found;
+            eachList[list] = mixes.Count(list, found, there.People);
         }
 
-        return new FoundForAList(mixes, search, filter, typed.Meant, eachList, asked.Page == null) { HasOtherQuickFiltersOn = hasOthersOn };
+        return new FoundForAList(mixes, search, filter, typed, eachList, asked.Page == null) { HasOtherQuickFiltersOn = hasOthersOn };
     }
 
     private async Task<(string Filter, bool HasOtherQuickFiltersOn)> Filter(ListQuestion asked, PqlMixes mixes, CancellationToken cancellationToken)
@@ -46,7 +45,7 @@ internal sealed class ListFinder(PqlFactReader filters, ChartNameReader names)
     }
 }
 
-internal sealed record FoundForAList(PqlMixes Mixes, ChartListSearch Search, string Filter, string? Meant,
+internal sealed record FoundForAList(PqlMixes Mixes, ChartListSearch Search, string Filter, SearchedCharts Typed,
     IReadOnlyDictionary<Listed, int> EachList, bool IsAFile)
 {
     public bool HasOtherQuickFiltersOn { get; init; }
@@ -62,7 +61,7 @@ internal sealed record FoundForAList(PqlMixes Mixes, ChartListSearch Search, str
     {
         return (T)((ListPage)page with
         {
-            Filter = Filter, WrittenFilter = Search.Written, IsWhole = Search.IsWhole, LeftOut = Search.LeftOut, Meant = Meant,
+            Filter = Filter, WrittenFilter = Search.Written, IsWhole = Search.IsWhole, LeftOut = Search.LeftOut, Meant = Typed.Meant,
             EachList = EachList, HasOtherQuickFiltersOn = HasOtherQuickFiltersOn,
             Conditions = IsAFile ? [] : Search.Conditions, CountWithoutText = IsAFile ? null : Search.CountWithoutText
         });

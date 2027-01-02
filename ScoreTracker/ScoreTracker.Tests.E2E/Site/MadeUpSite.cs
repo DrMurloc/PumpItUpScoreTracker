@@ -19,6 +19,7 @@ namespace ScoreTracker.Tests.E2E.Site;
 public sealed class MadeUpSite(E2EAppFixture fixture)
 {
     public const string Song = "Bbooooooooooooooooooooooooooooooooooooooooooooom";
+    public const string Artist = "Somebody Who Made Songs And Their Steps Too";
     public const string LongName = "LONGNAMELONGNAMELONGNAMELONGNAMELONGNAMELON";
     public const string RivalCode = "MADEUP42";
     public const string Community = "Nuestra comunidad de Pump It Up en Latinoamerica";
@@ -73,6 +74,9 @@ public sealed class MadeUpSite(E2EAppFixture fixture)
             await Seed.SeedChartOnAnotherMixAsync(_charts[^1], MixEnum.Phoenix, type == "CoOp" ? level : level - 1);
             await Seed.SeedChartVideoAsync(_charts[^1], "https://e2e-files.invalid/video");
         }
+
+        await SqlAsync($"UPDATE [scores].[Song] SET [Artist] = {Artist} WHERE [Name] IN ('Napalm', 'Bad Apple')");
+        await SqlAsync($"UPDATE [scores].[Chart] SET [StepArtist] = {Artist} WHERE [SongId] IN (SELECT [Id] FROM [scores].[Song] WHERE [Artist] = {Artist})");
 
         await SeedPlayersAsync();
         await SeedPlaysAsync();

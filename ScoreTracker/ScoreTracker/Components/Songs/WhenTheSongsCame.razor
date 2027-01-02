@@ -1,0 +1,19 @@
+<section class="ap-sky" aria-label="@L["When the songs came"]">
+    <div class="cols" style="--n:@Came.Count;--units:@Came.Sum(mix => (mix.Songs.Count + Rows - 1) / Rows)">
+        @foreach (var mix in Came)
+        {
+            <div @key="mix.Mix" class="col">
+                <div class="pile" style="--rows:@Math.Min(Rows, mix.Songs.Count)">@foreach (var song in mix.Songs) {<a @key="song.Song" href="@song.Song.PagePath()" aria-label="@song.Song.Name" data-tip="@song.Song.Name" data-gone="@(song.IsOnTheMix ? null : "")"><Jacket Song="song.Song" Shape="JacketShape.Cover" /></a>}</div>
+                <p class="of"><b>@mix.Songs.Count</b>@(" ")<span>@mix.Mix.GetShortName()</span>@(" ")<small>@YearOf(mix.Mix)</small></p>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    private const int Rows = 6;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<SongsOfAMix> Came { get; set; } = [];
+
+    [Parameter] [EditorRequired] public Func<MixEnum, string> YearOf { get; set; } = null!;
+}

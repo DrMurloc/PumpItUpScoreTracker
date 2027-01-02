@@ -15,7 +15,7 @@ internal sealed class GetPqlHelpHandler(PqlFactReader facts, ChartNameReader nam
             : PqlPlayer.Nobody;
         var typed = await names.Find(request.PlainSearch, mixes, request.Of, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return new PqlHelper(new PqlContext(mixes, player, request, cancellationToken, typed.Charts), request).Answer();
+        return new PqlHelper(new PqlContext(mixes, player, request, cancellationToken, typed.Charts, typed.People), request).Answer();
     }
 
     private static IReadOnlyCollection<PqlField> WhatItMayAskAboutThePlayer(GetPqlHelpQuery request)

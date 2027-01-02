@@ -1,0 +1,21 @@
+<svg class="cl-levels" viewBox="0 0 @(Highest * Step) @(2 * Middle)" preserveAspectRatio="none" aria-hidden="true"><path class="s" d="@Drawn(ChartTypeCategory.Single)" /><path class="d" d="@Drawn(ChartTypeCategory.Double)" /></svg>
+
+@code {
+    private const int Usually = 28;
+    private const int Step = 5;
+    private const int Middle = 12;
+    private const double Tallest = 11.5;
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<(ScoreTracker.SharedKernel.Enums.ChartType Type, int Level), int> Charts { get; set; } = null!;
+
+    private int Highest => Charts.Keys.Select(folder => folder.Level).Append(Usually).Max();
+
+    private IEnumerable<(ChartTypeCategory Side, int Level, int Count)> Folders => Charts.GroupBy(folder => (Side: folder.Key.Type.Category(), folder.Key.Level), folder => folder.Value).Select(folder => (folder.Key.Side, folder.Key.Level, folder.Sum()));
+
+    private string Drawn(ChartTypeCategory side)
+    {
+        var most = Folders.Select(folder => folder.Count).Append(1).Max();
+        return string.Concat(Folders.Where(folder => folder.Side == side).OrderBy(folder => folder.Level).Select(folder => (folder.Level, High: Math.Max(1, folder.Count * Tallest / most)))
+            .Select(bar => FormattableString.Invariant($"M{(bar.Level - 1) * Step} {(side == ChartTypeCategory.Single ? Middle - bar.High : Middle):0.##}h4v{bar.High:0.##}h-4z")));
+    }
+}

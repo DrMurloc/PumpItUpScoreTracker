@@ -10,8 +10,10 @@ namespace ScoreTracker.Web.Services;
 public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchSort? Sort, bool IsTurnedRound, int Page,
     bool IsOlder)
 {
-    public const string Root = "/Charts";
-    public const string RootOfSongs = "/Songs";
+    private static readonly IReadOnlyDictionary<Listed, string> Roots = new Dictionary<Listed, string>
+    {
+        [Listed.Charts] = "/Charts", [Listed.Songs] = "/Songs", [Listed.SongArtists] = "/Artists", [Listed.StepArtists] = "/StepArtists"
+    };
 
     public static readonly ChartListAddress Empty = new(null, null, null, false, 1, false);
 
@@ -27,6 +29,10 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     public SongListSort SongSortInUse => SongSort ?? SongListSort.Name;
 
+    public PeopleListSort? PeopleSort { get; init; }
+
+    public PeopleListSort PeopleSortInUse => PeopleSort ?? PeopleListSort.Made;
+
     public bool FollowsYou => Of == Listed.Charts && Sort == null;
 
     public ChartSearchSort UsualSort => You ? ChartSearchSort.YoursFirst
@@ -38,13 +44,30 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
     {
         ["Mixes"] = ChartListMixes.Write(Mixes), ["Text"] = Text, ["Filter"] = Filter,
         ["FilterFrom"] = string.IsNullOrWhiteSpace(Filter) ? null : ChartListMixes.Write(FilterIsFrom), ["You"] = You ? "1" : null,
-        ["Sort"] = IsSortedAsUsual ? null : Of == Listed.Songs ? SongListSorts.Write(SongSortInUse, IsTurnedRound) : ChartListSorts.Write(SortInUse, IsTurnedRound),
+        ["Sort"] = IsSortedAsUsual ? null : WrittenSortInUse,
         ["Page"] = Page > 1 ? $"{Page}" : null
     };
 
-    public string Written => QueryHelpers.AddQueryString(Of == Listed.Songs ? RootOfSongs : Root, Keys.Where(key => !string.IsNullOrWhiteSpace(key.Value)));
+    public string Written => PastAnOldRedirect(QueryHelpers.AddQueryString(Roots[Of], Keys.Where(key => !string.IsNullOrWhiteSpace(key.Value))));
 
-    private bool IsSortedAsUsual => !IsTurnedRound && (Of == Listed.Songs ? SongSortInUse == SongListSort.Name : SortInUse == UsualSort);
+    private string WrittenSortInUse => Of switch
+    {
+        Listed.Charts => ChartListSorts.Write(SortInUse, IsTurnedRound),
+        Listed.Songs => SongListSorts.Write(SongSortInUse, IsTurnedRound),
+        _ => PeopleListSorts.Write(Of, PeopleSortInUse, IsTurnedRound)
+    };
+
+    private bool IsSortedAsUsual => !IsTurnedRound && Of switch
+    {
+        Listed.Charts => SortInUse == UsualSort,
+        Listed.Songs => SongSortInUse == SongListSort.Name,
+        _ => PeopleSortInUse == PeopleListSort.Made
+    };
+
+    public static string PastAnOldRedirect(string address)
+    {
+        return address.Equals(Roots[Listed.StepArtists], StringComparison.OrdinalIgnoreCase) ? $"{address}?" : address;
+    }
 
     public IReadOnlyList<MixEnum> LookingAt(MixEnum mixInView)
     {
@@ -93,6 +116,12 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
             .WithoutTheUsualSort();
     }
 
+    public ChartListAddress SortedBy(PeopleListSort sort)
+    {
+        return (this with { PeopleSort = sort, IsTurnedRound = sort == PeopleSortInUse && !IsTurnedRound, Page = 1, IsOlder = false })
+            .WithoutTheUsualSort();
+    }
+
     public ChartListAddress On(Listed list)
     {
         return list == Of ? this with { Page = 1, IsOlder = false } : Empty with { Of = list, Text = Text, Filter = Filter, FilterIsFrom = FilterIsFrom, Mixes = Mixes, You = You };
@@ -100,7 +129,7 @@ public sealed record ChartListAddress(string? Text, string? Filter, ChartSearchS
 
     private ChartListAddress WithoutTheUsualSort()
     {
-        return IsSortedAsUsual ? this with { Sort = null, SongSort = null } : this;
+        return IsSortedAsUsual ? this with { Sort = null, SongSort = null, PeopleSort = null } : this;
     }
 }
 
@@ -116,7 +145,7 @@ public sealed class ChartListAddressReader(IMediator mediator, IDateTimeOffsetAc
         CancellationToken cancellationToken = default, Listed of = Listed.Charts)
     {
         var keys = new ChartListKeys(query);
-        if (of == Listed.Songs) return SongsIn(keys);
+        if (of != Listed.Charts) return ThingsIn(keys, of);
         var older = new OlderChartListKeys(keys);
         var mixes = ChartListMixes.Read(keys.Text("Mixes"));
         if (mixes != null) mix = ChartListMixes.NewestOf(mixes);
@@ -132,13 +161,21 @@ public sealed class ChartListAddressReader(IMediator mediator, IDateTimeOffsetAc
         };
     }
 
-    private static ChartListAddress SongsIn(ChartListKeys keys)
+    private static ChartListAddress ThingsIn(ChartListKeys keys, Listed of)
     {
-        var (mixes, (sort, isTurnedRound)) = (ChartListMixes.Read(keys.Text("Mixes")), SongListSorts.Read(keys.Text("Sort") ?? ""));
-        return new ChartListAddress(keys.Text("Text"), keys.Text("Filter"), null, isTurnedRound, Math.Max(1, keys.Number("Page") ?? 1), WrittenFor(keys) != null)
+        var (mixes, written) = (ChartListMixes.Read(keys.Text("Mixes")), keys.Text("Sort") ?? "");
+        var asked = new ChartListAddress(keys.Text("Text"), keys.Text("Filter"), null, false, Math.Max(1, keys.Number("Page") ?? 1), WrittenFor(keys) != null)
         {
-            Of = Listed.Songs, SongSort = sort, Mixes = mixes, You = mixes != null && keys.Text("You") == "1", FilterIsFrom = WrittenFor(keys)
+            Of = of, Mixes = mixes, You = mixes != null && keys.Text("You") == "1", FilterIsFrom = WrittenFor(keys)
         };
+        if (of != Listed.Songs)
+        {
+            var (by, isBack) = PeopleListSorts.Read(of, written);
+            return asked with { PeopleSort = by, IsTurnedRound = isBack };
+        }
+
+        var (sort, isTurnedRound) = SongListSorts.Read(written);
+        return asked with { SongSort = sort, IsTurnedRound = isTurnedRound };
     }
 
     private static IReadOnlyList<MixEnum>? WrittenFor(ChartListKeys keys)
