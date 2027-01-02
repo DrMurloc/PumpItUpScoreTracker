@@ -146,7 +146,7 @@ public sealed class AddPatchSongHandlerTests
     [Trait("Verifies", "PATCH-009")]
     public async Task ItWaitsWhileAnUpdateComesIn()
     {
-        using (_desk.TryBegin(DateTimeOffset.UnixEpoch, "1.05.0")) Assert.StartsWith("An update is coming in right now.", (await AddAsync()).Why);
+        using (_desk.TryBegin(DateTimeOffset.UnixEpoch, "1.05.0")) Assert.StartsWith("Something is going in right now. Press again once it’s done.", (await AddAsync()).Why);
 
         Assert.Empty(_added);
         Assert.True((await AddAsync()).IsIn);
