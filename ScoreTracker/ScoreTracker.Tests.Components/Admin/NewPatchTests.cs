@@ -357,8 +357,7 @@ public sealed class NewPatchTests : AdminTestBase
         var page = Open();
 
         var held = Panel(page).QuerySelector(".held")!;
-        Assert.Equal("The Last Stand waits for you 1.05.0 · Example (예시) · Xross · 175 BPM The notice lists no charts for it, and these are the ones its videos show so far. Add the song", Words(held));
-        Assert.Equal("Single 5, Single 12, Double 20", string.Join(", ", held.QuerySelectorAll(".balls img").Select(ball => ball.GetAttribute("alt"))));
+        Assert.Equal("The Last Stand waits for you 1.05.0 · Example (예시) · Xross · 175 BPM S5 S12 D20 The notice lists no charts for it, and these are the ones its videos show so far. Add the song", Words(held));
         Assert.Equal("1 song of 1.05.0 waits for you", await WaitsAsync());
         Assert.Equal("Bring in 1.05.0 again", Words(Panel(page).QuerySelector(".again button")!));
 
