@@ -1996,6 +1996,9 @@ namespace ScoreTracker.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
+                    b.Property<Guid>("MixId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<double>("Percentile")
                         .HasColumnType("float");
 
@@ -2004,7 +2007,7 @@ namespace ScoreTracker.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChartId", "LetterGrade")
+                    b.HasIndex("ChartId", "MixId", "LetterGrade")
                         .IsUnique();
 
                     b.ToTable("ChartLetterDifficulty", "scores");

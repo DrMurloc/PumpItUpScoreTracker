@@ -209,6 +209,12 @@ and carry a score. A folder with no charts, or with no such pass, MUST be skippe
 - **WHEN** `calculate-chart-letter-difficulties` runs for Phoenix 2
 - **THEN** the S2 charts' Difficulty By Letter is left as it was
 
+#### Scenario: a chart's first night on both mixes
+- **GIVEN** a chart is on Phoenix and on Phoenix 2, and neither mix has worked out its Difficulty By Letter yet
+- **WHEN** `calculate-chart-letter-difficulties` runs for both mixes side by side
+- **THEN** both runs finish
+- **AND** the chart has Phoenix's percentiles on Phoenix and Phoenix 2's on Phoenix 2
+
 ### Requirement: SCLVL-010 Each grade's weight on a chart
 For each grade from AA to PG - AA, AA+, AAA, AAA+, S, S+, SS, SS+, SSS, SSS+ and PG - a chart's weight MUST be the
 sum, over the players whose pass on it scores at least that grade's lowest score on the mix (1,000,000 for PG), of
@@ -235,13 +241,18 @@ highest MUST read below 100.
 - **WHEN** the folder is worked out
 - **THEN** their AAA+ percentiles are 0, 25, 25 and 75
 
-### Requirement: SCLVL-012 A chart keeps one Difficulty By Letter for every mix
-A chart's Difficulty By Letter MUST be kept once per chart and grade, not per mix: each run MUST replace the chart's
-percentile and weight for every grade it works out, so a chart on both Phoenix and Phoenix 2 MUST show whichever mix's
-run wrote it last, on either mix. Chart Stats (see CSTATS-006) MUST show what was last written from the next time the
-chart page is opened.
+### Requirement: SCLVL-013 Each mix keeps its own Difficulty By Letter
+A chart's Difficulty By Letter MUST be kept per chart, mix and grade: each run MUST replace the chart's percentile and
+weight on its own mix for every grade it works out, and MUST leave every other mix's as they are. On a mix without a
+run (see SCLVL-009) a chart MUST have none. Chart Stats (see CSTATS-006) MUST show what was last written for the mix
+the chart is shown on, from the next time the chart page is opened.
 
 #### Scenario: a chart on both mixes
 - **GIVEN** a chart sits on Phoenix and Phoenix 2, and the Phoenix 2 run wrote its Difficulty By Letter after the Phoenix run
-- **WHEN** a visitor opens its Chart Stats with Phoenix in view
-- **THEN** the curve shown is the one the Phoenix 2 run wrote
+- **WHEN** a visitor opens its Chart Stats on Phoenix
+- **THEN** the curve shown is the one the Phoenix run wrote
+
+#### Scenario: a chart's page on an older mix
+- **GIVEN** a chart sits on XX and Phoenix, and the Phoenix run has worked out its Difficulty By Letter
+- **WHEN** a visitor opens its XX page
+- **THEN** Chart Stats has no "Letter grades on this board"

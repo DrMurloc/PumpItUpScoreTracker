@@ -50,7 +50,7 @@ public sealed class ChartVerdictHandlerTests
             .ReturnsAsync(phoenixChart);
         _charts.Setup(c => c.GetCatalog(It.IsAny<CancellationToken>()))
             .ReturnsAsync(Catalogs.Of(phoenixChart, xxChart));
-        _charts.Setup(c => c.GetChartLetterGradeDifficulties(It.IsAny<IEnumerable<Guid>>(),
+        _charts.Setup(c => c.GetChartLetterGradeDifficulties(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartLetterGradeDifficulty>());
         _tierLists.Setup(t => t.GetAllEntries(MixEnum.Phoenix, It.Is<Name>(n => n.ToString() == "Pass Count"),
@@ -84,7 +84,7 @@ public sealed class ChartVerdictHandlerTests
         var chartId = Guid.NewGuid();
         SetupWorld(chartId);
 
-        var facets = await BuildHandler().Handle(new GetChartVerdictQuery(chartId), CancellationToken.None);
+        var facets = await BuildHandler().Handle(new GetChartVerdictQuery(chartId, MixEnum.Phoenix), CancellationToken.None);
 
         var passVsScore = facets.OfType<PassVsScoreVerdict>().Single();
         Assert.Equal(TierListCategory.VeryHard, passVsScore.PassTier);
@@ -111,6 +111,37 @@ public sealed class ChartVerdictHandlerTests
         Assert.Equal(2, population.PassesByGrade.Values.Sum());
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix, ParagonLevel.SS)]
+    [InlineData(MixEnum.Phoenix2, ParagonLevel.SSS)]
+    [Trait("Verifies", "CSTATS-011")]
+    public async Task TheSteepestLetterStepIsTheOneOfTheMixAskedAbout(MixEnum mix, ParagonLevel steepest)
+    {
+        var chartId = Guid.NewGuid();
+        SetupWorld(chartId);
+        _charts.Setup(c => c.GetChart(mix, chartId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartBuilder().WithId(chartId).WithMix(mix).Build());
+        Climbs(MixEnum.Phoenix, 10, 60, 70);
+        Climbs(MixEnum.Phoenix2, 10, 20, 70);
+
+        var facets = await BuildHandler().Handle(new GetChartVerdictQuery(chartId, mix), CancellationToken.None);
+
+        Assert.Equal(steepest, Assert.Single(facets.OfType<LetterWallVerdict>()).WallGrade);
+
+        void Climbs(MixEnum on, double s, double ss, double sss)
+        {
+            _charts.Setup(c => c.GetChartLetterGradeDifficulties(on, It.IsAny<IEnumerable<Guid>>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[]
+                {
+                    new ChartLetterGradeDifficulty(chartId, new Dictionary<ParagonLevel, double>
+                    {
+                        [ParagonLevel.S] = s, [ParagonLevel.SS] = ss, [ParagonLevel.SSS] = sss
+                    }, new Dictionary<ParagonLevel, double>())
+                });
+        }
+    }
+
     [Fact]
     [Trait("Verifies", "CSTATS-015")]
     public async Task SecondCallServesFromTheCacheWithoutRereadingPorts()
@@ -119,8 +150,8 @@ public sealed class ChartVerdictHandlerTests
         SetupWorld(chartId);
         var handler = BuildHandler();
 
-        var first = await handler.Handle(new GetChartVerdictQuery(chartId), CancellationToken.None);
-        var second = await handler.Handle(new GetChartVerdictQuery(chartId), CancellationToken.None);
+        var first = await handler.Handle(new GetChartVerdictQuery(chartId, MixEnum.Phoenix), CancellationToken.None);
+        var second = await handler.Handle(new GetChartVerdictQuery(chartId, MixEnum.Phoenix), CancellationToken.None);
 
         Assert.Equal(first.Count, second.Count);
         _charts.Verify(c => c.GetChart(MixEnum.Phoenix, chartId, It.IsAny<CancellationToken>()), Times.Once);

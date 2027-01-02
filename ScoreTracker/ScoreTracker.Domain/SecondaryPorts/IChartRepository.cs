@@ -41,11 +41,11 @@ public interface IChartRepository
     Task SetSongCultureName(Name englishSongName, Name cultureCode, Name songName,
         CancellationToken cancellationToken = default);
 
-    Task UpdateChartLetterDifficulties(IEnumerable<ChartLetterGradeDifficulty> difficulties,
-        CancellationToken cancellationToken = default);
+    Task UpdateChartLetterDifficulties(MixEnum mix, IEnumerable<ChartLetterGradeDifficulty> difficulties,
+        CancellationToken cancellationToken);
 
-    Task<IEnumerable<ChartLetterGradeDifficulty>> GetChartLetterGradeDifficulties(IEnumerable<Guid>? chartIds = null,
-        CancellationToken cancellationToken = default);
+    Task<IEnumerable<ChartLetterGradeDifficulty>> GetChartLetterGradeDifficulties(MixEnum mix,
+        IEnumerable<Guid> chartIds, CancellationToken cancellationToken);
 
     Task<IDictionary<Name, Name>> GetEnglishLookup(Name cultureCode,
         CancellationToken cancellationToken);

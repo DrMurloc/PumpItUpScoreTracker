@@ -15,8 +15,7 @@ chart page lays these out is the chart page's (see CPAGE-007, CPAGE-010, CPAGE-0
 numbers feed is the SEO spec's (see SEO-006), and the tab's Played row is the official popularity spec's (see
 POPULAR-017). The tier lists the sentences read are the community tier lists' (see CTIER-001), Difficulty By Letter is
 the scoring levels spec's (see SCLVL-009), and the skill chips, the PUMBILITY top 50s by title and the similar charts
-are their own specs' (see SKILLS-001, PRESENCE-001, SIMILAR-015). All of it reads the mix the chart is shown on,
-except Difficulty By Letter, which a chart keeps once for every mix (see SCLVL-012).
+are their own specs' (see SKILLS-001, PRESENCE-001, SIMILAR-015). All of it reads the mix the chart is shown on.
 
 ## Requirements
 
@@ -60,7 +59,7 @@ The chart page's Chart Stats section MUST show the cards below, in this order, e
 |---|---|
 | "Passes by competitive level" | where at least one best with a score on the mix sits at a level the graphs read |
 | "Scores by competitive level" | where at least one level holds 10 or more of those bests |
-| "Letter grades on this board" | where the chart has Difficulty By Letter percentiles |
+| "Letter grades on this board" | where the chart has Difficulty By Letter percentiles on the mix (see SCLVL-013) |
 | "Plates earned" | where the chart has at least one best with a score on the mix |
 | "No scores recorded yet — import yours to light this up." | in place of Plates earned, where the chart has no best with a score on the mix |
 
@@ -99,13 +98,19 @@ CSTATS-002), whether or not that level is plotted, and even where their own leve
 - **THEN** a "My Score" point stands at level 19 and 951,230
 
 ### Requirement: CSTATS-006 Letter grades on this board
-Letter grades on this board MUST plot the chart's Difficulty By Letter percentiles, one point for each grade it has a
-percentile for, from AA up to PG in that order (see SCLVL-010), on a scale from 0 to 100.
+Letter grades on this board MUST plot the chart's Difficulty By Letter percentiles on the mix it is shown on (see
+SCLVL-013), one point for each grade it has a percentile for, from AA up to PG in that order (see SCLVL-010), on a
+scale from 0 to 100.
 
 #### Scenario: a chart's letter curve
 - **GIVEN** a chart's Difficulty By Letter percentiles are 20 for AAA, 45 for S and 85 for SS
 - **WHEN** a visitor opens Letter grades on this board on its page
 - **THEN** the points read AAA 20, S 45 and SS 85, in that order
+
+#### Scenario: one chart on two mixes
+- **GIVEN** a chart's AAA percentile is 20 on Phoenix and 60 on Phoenix 2
+- **WHEN** a visitor opens Letter grades on this board on its Phoenix 2 page
+- **THEN** the AAA point reads 60
 
 ### Requirement: CSTATS-007 Plates earned
 Plates earned MUST show one bar for each award the mix hands out (see PSCALC-003), lowest first and each named by its
@@ -167,10 +172,10 @@ level holding fewer than 10 passes MUST NOT be read.
 - **THEN** Chart Stats says nothing about where scores open up
 
 ### Requirement: CSTATS-011 The steepest letter step
-Where a chart has Difficulty By Letter percentiles for two or more letter grades, Chart Stats MUST find, with the grades
-in order from lowest, the largest rise in percentile from one grade to the next - the first such rise on a tie - and
-where that rise is 25 points or more MUST say "Most clears stall below {grade} — the steepest step on this board.",
-{grade} being the higher grade of that pair.
+Where a chart has Difficulty By Letter percentiles on the mix for two or more letter grades (see SCLVL-013), Chart Stats
+MUST find, with the grades in order from lowest, the largest rise in percentile from one grade to the next - the first
+such rise on a tie - and where that rise is 25 points or more MUST say "Most clears stall below {grade} — the steepest
+step on this board.", {grade} being the higher grade of that pair.
 
 #### Scenario: a wall at SSS
 - **GIVEN** a chart's percentiles are 40 for SS, 55 for SS+ and 88 for SSS
