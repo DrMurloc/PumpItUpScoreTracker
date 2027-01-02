@@ -255,6 +255,25 @@ public sealed class SmallThingsTests : AdminTestBase
         Assert.Empty(PutAway);
     }
 
+    [Fact]
+    [Trait("Verifies", "ISSUES-003")]
+    [Trait("Verifies", "ISSUES-004")]
+    public async Task AFloodThatIsPutAwayIsGoneUntilItIsThreeTimesAsLarge()
+    {
+        void Came(int today) => Logged(Error("System.Exception", "The jacket of song 4711 is empty", [10, .. Enumerable.Repeat(0, today)]));
+        Came(20);
+        var page = Home();
+        Assert.Equal("1 small thing is new or more than usual, below", Words(page.Find(".ad-hero .note a")));
+
+        await Button(Line(page, "The jacket"), "I know").ClickAsync(new MouseEventArgs());
+        Came(59);
+        Assert.Empty(Lines(Home()));
+
+        Came(60);
+        Assert.StartsWith("The jacket of song 4711 is empty More than usual", Assert.Single(Lines(Home())));
+        Assert.Empty(PutAway);
+    }
+
     [Theory]
     [InlineData("Discord", "Discord asked the bot to reconnect Once, on Sunday")]
     [InlineData("Site", "Somebody left while a page was still working On 14 of 14 days, last today around 10 AM")]

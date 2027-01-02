@@ -284,6 +284,20 @@ public sealed class LoadStepChartReleaseTests
         Assert.Empty(_files);
     }
 
+    [Fact]
+    [Trait("Verifies", "STEPREL-001")]
+    public async Task ARefusedReleaseIsNoLongerTheNewestOnceTheSameOneIsUploadedByHand()
+    {
+        await LoadAsync(new SnapshotBuilder().WithChart(Slam).WithChart(NotOnPhoenix2), 122526, Published.AddDays(-9));
+        var itLostOne = new SnapshotBuilder("010927").WithChart(Slam).Build();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => LoadAsync(itLostOne));
+        Assert.Equal(new RefusedRelease(10927, "1 chart of the release before is missing. Gone_-_Nobody_S4_ARCADE"), new ReleasesMet(_releases.Met).Refused);
+
+        await Saga().Consume(Message(new ImportPiuCenterSnapshotCommand(itLostOne)));
+
+        Assert.Null(new ReleasesMet(_releases.Met).Refused);
+    }
+
     [Theory]
     [Trait("Verifies", "STEPREL-003")]
     [InlineData(true)]

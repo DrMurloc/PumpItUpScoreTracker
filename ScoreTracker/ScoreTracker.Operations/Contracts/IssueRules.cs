@@ -91,14 +91,16 @@ public static partial class IssueRules
         if (recent.Length == 0) return null;
         var windows = recent.ToLookup(hour => calendar.WindowOf(hour.Hour)!.Value);
         var days = recent.ToLookup(hour => Calendar.DayOf(hour.Hour));
-        var (day, times) = calendar.DaysThatCount.Select(each => (Day: each, Times: TimesItsUsualDay(days, each, share))).FirstOrDefault(each => each.Times >= TimesAsMany && days[each.Day].Sum(hour => hour.Count) >= ManyInADay);
+        var isRare = cause == null && windows.Count <= ThreeDays;
+        var busy = calendar.DaysThatCount.Select(day => new BusyDay(day, days[day].Sum(hour => hour.Count), TimesItsUsualDay(days, day, share))).Where(day => day.Count >= ManyInADay && (isRare || day.TimesItsUsual >= TimesAsMany)).ToArray();
         var state = seen.Min(hour => hour.Hour) > calendar.ThisHour.AddDays(-ThreeDays) ? IssueState.New
-            : times > 0 ? IssueState.MoreThanUsual
+            : busy.Length > 0 ? IssueState.MoreThanUsual
             : windows.Count >= NearlyEveryDay && cause != IssueCause.RefusedCall ? IssueState.Everyday
-            : cause == null && windows.Count <= ThreeDays ? IssueState.Rare
+            : isRare ? IssueState.Rare
             : IssueState.NowAndThen;
-        return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(window => windows[window].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), times),
-            seen.Select(hour => hour.Hour).Distinct().Order().ToArray(), day);
+        var most = state == IssueState.New ? days.Max(day => day.Sum(hour => hour.Count)) : busy.Select(day => day.Count).DefaultIfEmpty().Max();
+        return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(window => windows[window].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), -most),
+            seen.Select(hour => hour.Hour).Distinct().Order().ToArray(), busy);
     }
 
     private static double TimesItsUsualDay(ILookup<DateOnly, HourCountRecord> days, DateOnly day, Func<HourCountRecord, double> share)
@@ -110,8 +112,8 @@ public static partial class IssueRules
     private static bool StaysAway(PutAwayRecord away, Found? found, DateTimeOffset now)
     {
         if (found == null) return false;
-        var wasThatAlready = Calendar.DayOf(away.At) >= found.ItsBusyDay && away.Amount >= TimesAsMany;
-        if (found.Issue.State == IssueState.MoreThanUsual && !wasThatAlready) return false;
+        if (found.Issue.State == IssueState.New && away.Amount < 0 && -found.Issue.Amount >= Math.Max(ManyInADay, TimesAsMany * -away.Amount)) return false;
+        if (found.Issue.State == IssueState.MoreThanUsual && !found.Busy.All(day => day.WasKnownBy(away))) return false;
         var since = new[] { away.At, now - LooksBack }.Max();
         return found.Hours.Where(hour => hour > since).Prepend(since).Append(now).Aggregate((Last: since, Stays: true), (before, hour) => (hour, before.Stays && hour - before.Last < TimeSpan.FromDays(TwoWeeks))).Stays;
     }
@@ -163,7 +165,18 @@ public static partial class IssueRules
     [GeneratedRegex(@"`\d+")]
     private static partial Regex AGeneric();
 
-    private sealed record Found(TransientIssue Issue, IReadOnlyList<DateTimeOffset> Hours, DateOnly ItsBusyDay);
+    private sealed record Found(TransientIssue Issue, IReadOnlyList<DateTimeOffset> Hours, IReadOnlyList<BusyDay> Busy);
+
+    private sealed record BusyDay(DateOnly Day, int Count, double TimesItsUsual)
+    {
+        public bool WasKnownBy(PutAwayRecord away)
+        {
+            var putAwayOn = Calendar.DayOf(away.At);
+            return away.Amount is < 0 or >= TimesAsMany && (putAwayOn > Day || (putAwayOn == Day && !HasThreeTimes(away.Amount)));
+        }
+
+        private bool HasThreeTimes(double amount) => amount < 0 ? Count >= TimesAsMany * -amount : TimesItsUsual >= TimesAsMany * amount;
+    }
 
     private sealed class Calendar
     {
