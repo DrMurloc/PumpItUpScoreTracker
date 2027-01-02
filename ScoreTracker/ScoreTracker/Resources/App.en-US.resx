@@ -871,9 +871,6 @@
   <data name="A Single is priced one level up: an S17 pays Base(18). Below level 10 a chart is worth 0." xml:space="preserve">
     <value>A Single is priced one level up: an S17 pays Base(18). Below level 10 a chart is worth 0.</value>
   </data>
-  <data name="A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching" xml:space="preserve">
-    <value>A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching</value>
-  </data>
   <data name="A song comes once in a draw, whatever its levels" xml:space="preserve">
     <value>A song comes once in a draw, whatever its levels</value>
   </data>
@@ -7060,8 +7057,8 @@
   <data name="Hold-heavy" xml:space="preserve">
     <value>Hold-heavy</value>
   </data>
-  <data name="Hold-tick data hasn't been computed for this mix yet — it fills from the chart analysis crawl." xml:space="preserve">
-    <value>Hold-tick data hasn't been computed for this mix yet — it fills from the chart analysis crawl.</value>
+  <data name="Hold-tick data hasn't been computed for this mix yet." xml:space="preserve">
+    <value>Hold-tick data hasn't been computed for this mix yet.</value>
   </data>
   <data name="Holding a full visible bar costs {0} clean notes per miss, or {1} if you are hitting greats. Simply staying alive costs {2}. Most of your combo budget goes to looking healthy — and below level 10 it cannot be bought at all, because the overflow is thinner than one miss." xml:space="preserve">
     <value>Holding a full visible bar costs {0} clean notes per miss, or {1} if you are hitting greats. Simply staying alive costs {2}. Most of your combo budget goes to looking healthy — and below level 10 it cannot be bought at all, because the overflow is thinner than one miss.</value>
@@ -14209,9 +14206,6 @@
   </data>
   <data name="Run Import Scores" xml:space="preserve">
     <value>Run Import Scores</value>
-  </data>
-  <data name="Run PIU Center Crawl" xml:space="preserve">
-    <value>Run PIU Center Crawl</value>
   </data>
   <data name="Run real events" xml:space="preserve">
     <value>Run real events</value>

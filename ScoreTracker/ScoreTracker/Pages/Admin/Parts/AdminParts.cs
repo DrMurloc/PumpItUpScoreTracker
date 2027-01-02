@@ -86,12 +86,10 @@ public static class AdminParts
         Pages = [new("Official Leaderboards", "/Admin/OfficialLeaderboards", "The weekly import: its runs, charts it couldn’t find, players who changed their tag")]
     };
 
-    public static readonly AdminPart Charts = new("Charts", "Charts", IconName.Charts, "New songs, videos, PIU Center")
+    public static readonly AdminPart Charts = new("Charts", "Charts", IconName.Charts, "New songs, videos, step charts")
     {
         Jobs =
         [
-            new("crawl-piucenter", "PIU Center", "Reads new chart analysis from PIU Center", "0 6 * * 1", r => r.PublishCrawlPiuCenter())
-                { Facts = new("Seconds, or 75 min for a new release", Again: Safe), OldNames = ["Run PIU Center Crawl"], WhenItCrashes = "Chart analysis, badges and skills stay as they were at the last read. No page breaks." },
             new(LoadsStepCharts, "Step chart releases", "Loads a new release of step charts from GitHub", "20 * * * *", r => r.PublishFindStepChartRelease())
             {
                 Facts = new("Seconds, or some minutes for a new release", Again: Safe),
@@ -117,7 +115,7 @@ public static class AdminParts
         ],
         Pages =
         [
-            new("Bulk Add Charts", "/Admin/BulkAddCharts", "Adds a patch’s new songs and charts from one file"), new("PIU Center", "/Admin/PiuCenter", "Chart analysis from PIU Center: load it, match its names")
+            new("Bulk Add Charts", "/Admin/BulkAddCharts", "Adds a patch’s new songs and charts from one file"), new("PIU Center", "/Admin/PiuCenter", "Chart analysis: load a release from a file, match its names")
         ]
     };
 
@@ -251,8 +249,9 @@ public static class AdminParts
         new("Backfill Highlights", "Gone. It copied big wins from a table that’s empty now", Players.Id),
         new("Backfill max combos", ItDidItsWork, Imports.Id),
         new("Backfill stage break causes", ItDidItsWork, Imports.Id),
-        new("Rebuild {mix} Speed tier list", "Gone. Every PIU Center run rebuilds it", TierLists.Id),
-        new("Reprocess step files", "Gone. Loading a PIU Center release does the same", Charts.Id),
+        new("Rebuild {mix} Speed tier list", "Gone. Every step chart release rebuilds it", TierLists.Id),
+        new("Reprocess step files", "Gone. Loading a step chart release does the same", Charts.Id),
+        new("Run PIU Center Crawl", "Gone. Step chart releases bring the analysis now", Charts.Id),
         new("Refresh popularity", "Gone. Sunday’s read does it, and this one deleted the old ranking first", Boards.Id)
     ];
 

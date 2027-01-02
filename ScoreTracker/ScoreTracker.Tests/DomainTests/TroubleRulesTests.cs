@@ -181,9 +181,9 @@ public sealed class TroubleRulesTests
     [Trait("Verifies", "HEALTH-004")]
     public void ACrashIsRedAndSoIsWhatARestartCutShortTheLatestFirst()
     {
-        var all = Of(Telemetry([Hour(0)]), Crash("crawl-piucenter", TimeSpan.FromDays(3), "boom"), Crash("roll-season", TimeSpan.FromHours(1), outcome: RunOutcome.CutShort));
+        var all = Of(Telemetry([Hour(0)]), Crash("load-step-chart-release", TimeSpan.FromDays(3), "boom"), Crash("roll-season", TimeSpan.FromHours(1), outcome: RunOutcome.CutShort));
 
-        Assert.Equal([("roll-season", true), ("crawl-piucenter", true)], all.Cast<CrashedWork>().Select(each => (each.Last.Run.Name, each.IsRed)));
+        Assert.Equal([("roll-season", true), ("load-step-chart-release", true)], all.Cast<CrashedWork>().Select(each => (each.Last.Run.Name, each.IsRed)));
     }
 
     [Theory]

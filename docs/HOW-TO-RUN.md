@@ -34,7 +34,11 @@ The AppHost passes on the sections named in `forwardedSections`, in
 - **`PiuGame:ServiceUsername` and `PiuGame:ServicePassword`:** Phoenix 2's boards are behind a sign-in, and this account
   opens them. Use a throwaway one, never a player's.
 - **`ClaudeApi:ApiKey`:** translates comments, and **every batch spends real money,** up to a monthly limit. Leave it out
-  and comments still work, untranslated.
+  and comments still work, untranslated. It also settles what doesn't agree in a new patch on `/Admin/Charts`, one call
+  an update. Without it, those songs wait for you.
+- **`YouTube:ApiKey`:** finds the videos of a new patch on `/Admin/Charts`. Without it, only that button is off.
+- **`StepFiles:GitHubToken`:** starts the work on an update's step charts from `/Admin/Charts`. Without it, only that
+  button is off.
 - **The database is not a key,** on purpose. A production address pasted here can't reach your local site.
 
 ## What works differently

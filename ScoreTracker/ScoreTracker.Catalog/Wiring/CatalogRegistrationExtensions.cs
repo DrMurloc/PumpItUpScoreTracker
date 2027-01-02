@@ -69,7 +69,7 @@ public static class CatalogRegistrationExtensions
 
     public static void AddCatalogConsumers(this IRegistrationConfigurator configurator)
     {
-        configurator.AddConsumer<PiuCenterCrawlSaga>();
+        configurator.AddConsumer<PiuCenterSnapshotSaga>();
         configurator.AddConsumer<PatchSaga>();
         configurator.AddConsumer<StepChartSaga>();
     }

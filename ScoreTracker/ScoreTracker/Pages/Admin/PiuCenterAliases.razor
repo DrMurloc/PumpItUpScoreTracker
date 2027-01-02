@@ -15,8 +15,7 @@
 <PageTitle>PIU Center</PageTitle>
 <MudText Typo="Typo.h4">PIU Center</MudText>
 <br/>
-<MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_crawlQueued" OnClick="RunCrawl">@L["Run PIU Center Crawl"]</MudButton>
-<MudFileUpload T="IBrowserFile" Accept=".zip" MaximumFileCount="1" FilesChanged="UploadSnapshot" Class="d-inline-flex ml-3">
+<MudFileUpload T="IBrowserFile" Accept=".zip" MaximumFileCount="1" FilesChanged="UploadSnapshot" Class="d-inline-flex">
     <ActivatorContent>
         <MudButton Color="Color.Warning" Variant="Variant.Outlined" Disabled="_snapshotUploading"
                    StartIcon="@(_snapshotUploading ? null : Icons.Material.Filled.UploadFile)">
@@ -24,8 +23,6 @@
         </MudButton>
     </ActivatorContent>
 </MudFileUpload>
-<br/>
-<MudText Typo="Typo.caption">@L["A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching"]</MudText>
 <br/><br/>
 <MudText Typo="Typo.h5">@L["Unmatched PIU Center Keys"]</MudText>
 @if (!_unresolved.Any())
@@ -64,19 +61,11 @@ else
     private IReadOnlyList<UnresolvedAliasRecord> _unresolved = Array.Empty<UnresolvedAliasRecord>();
     private string? _selectedKey;
     private Chart? _selectedChart;
-    private bool _crawlQueued;
     private bool _isBinding;
 
     private string RowClass(UnresolvedAliasRecord row, int index)
     {
         return row.ExternalKey == _selectedKey ? "mud-selected-item" : string.Empty;
-    }
-
-    private async Task RunCrawl()
-    {
-        _crawlQueued = true;
-        await Mediator.Send(new PressCommand("crawl-piucenter", new CrawlPiuCenterCommand()));
-        Snackbar.Add(L["Queued"].Value, Severity.Success);
     }
 
     private const long MaxSnapshotBytes = 128 * 1024 * 1024;

@@ -97,7 +97,7 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
         var look = ContextOf(new FindStepChartReleaseCommand());
         look.Setup(c => c.Publish(It.IsAny<LoadStepChartReleaseCommand>(), It.IsAny<CancellationToken>())).Callback((LoadStepChartReleaseCommand load, CancellationToken _) => loads.Add(load)).Returns(Task.CompletedTask);
         await site.Get<StepChartSaga>().Consume(look.Object);
-        foreach (var load in loads) await site.Get<PiuCenterCrawlSaga>().Consume(ContextOf(load).Object);
+        foreach (var load in loads) await site.Get<PiuCenterSnapshotSaga>().Consume(ContextOf(load).Object);
     }
 
     private static Mock<ConsumeContext<T>> ContextOf<T>(T message) where T : class
@@ -169,24 +169,15 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
 
     [Fact]
     [Trait("Verifies", "STEPREL-004")]
-    [Trait("Verifies", "PIUC-004")]
-    public async Task AnUploadByHandCountsAndACrawlOfTheSameReleaseFetchesNothing()
+    public async Task AnUploadByHandCountsAndItsReleaseIsntLoadedAgain()
     {
         Publish("122526", NewYear);
         await using var site = Prepared(new TheSite(fixture));
 
-        await site.Get<PiuCenterCrawlSaga>().Consume(ContextOf(new ImportPiuCenterSnapshotCommand(_files[_published[0]])).Object);
+        await site.Get<PiuCenterSnapshotSaga>().Consume(ContextOf(new ImportPiuCenterSnapshotCommand(_files[_published[0]])).Object);
         await TheJobRuns(site);
 
         Assert.Equal((122526, site.Now, site.Now), ((await Met()).Single().Number, (await Met()).Single().PublishedAt, (await Met()).Single().LoadedAt));
-        Assert.Equal(122526, await NumberOn(site, _charts[0]));
-
-        var piuCenter = Mock.Get(site.Get<IPiuCenterClient>());
-        piuCenter.Setup(p => p.GetDataVersion(It.IsAny<CancellationToken>())).ReturnsAsync("122526");
-        piuCenter.Setup(p => p.GetChartTable(It.IsAny<CancellationToken>())).ReturnsAsync(Enumerable.Range(0, MoreThanOneWriteHolds).Select(chart => new PiuCenterChartListing(KeyOf(chart), ChartType.Single, 7, "", "ARCADE", [], 4.4m, "", 0, 0)).ToArray());
-        await site.Get<PiuCenterCrawlSaga>().Consume(ContextOf(new CrawlPiuCenterCommand()).Object);
-
-        piuCenter.Verify(p => p.GetChartPage(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Equal(122526, await NumberOn(site, _charts[0]));
     }
 
@@ -215,7 +206,7 @@ public sealed class StepChartReleaseTests(SqlServerFixture fixture) : IAsyncLife
     {
         await using (var site = Prepared(new TheSite(fixture)))
         {
-            await site.Get<PiuCenterCrawlSaga>().Consume(ContextOf(new ImportPiuCenterSnapshotCommand(Zip("090126", MoreThanOneWriteHolds))).Object);
+            await site.Get<PiuCenterSnapshotSaga>().Consume(ContextOf(new ImportPiuCenterSnapshotCommand(Zip("090126", MoreThanOneWriteHolds))).Object);
             await Run("DELETE scores.StepChartRelease");
             var before = await EveryTable.Of(fixture, "[scores].[StepChartRelease]");
             Publish("122526", NewYear, MoreThanOneWriteHolds - 20);

@@ -871,9 +871,6 @@
   <data name="A Single is priced one level up: an S17 pays Base(18). Below level 10 a chart is worth 0." xml:space="preserve">
     <value>싱글은 한 레벨 위로 책정됩니다: S17은 Base(18)로 계산됩니다. 10레벨 미만 채보의 가치는 0입니다.</value>
   </data>
-  <data name="A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching" xml:space="preserve">
-    <value>스냅샷 zip은 이미 받아 둔 데이터 릴리스를 직접 가져옵니다. 크롤과 같은 과정이며 별도 다운로드가 없습니다</value>
-  </data>
   <data name="A song comes once in a draw, whatever its levels" xml:space="preserve">
     <value>레벨이 달라도 같은 노래는 한 추첨에 한 번만 나옵니다</value>
   </data>
@@ -7051,8 +7048,8 @@
   <data name="Hold-heavy" xml:space="preserve">
     <value>홀드 많음</value>
   </data>
-  <data name="Hold-tick data hasn't been computed for this mix yet — it fills from the chart analysis crawl." xml:space="preserve">
-    <value>이 시리즈의 홀드 틱 데이터는 아직 계산되지 않았습니다. 채보 분석 크롤을 통해 채워집니다.</value>
+  <data name="Hold-tick data hasn't been computed for this mix yet." xml:space="preserve">
+    <value>이 시리즈의 홀드 틱 데이터는 아직 계산되지 않았습니다.</value>
   </data>
   <data name="Holding a full visible bar costs {0} clean notes per miss, or {1} if you are hitting greats. Simply staying alive costs {2}. Most of your combo budget goes to looking healthy — and below level 10 it cannot be bought at all, because the overflow is thinner than one miss." xml:space="preserve">
     <value>보이는 바를 가득 유지하려면 Miss 하나당 클린 {0}노트, Great 위주라면 {1}노트가 듭니다. 그냥 살아남는 데는 {2}면 충분합니다. 콤보 예산의 대부분이 &quot;건강해 보이는 것&quot;에 쓰이는 셈입니다. 게다가 10레벨 미만에서는 오버플로우가 Miss 하나보다 얇아 아예 살 수 없습니다.</value>
@@ -14178,9 +14175,6 @@
   </data>
   <data name="Run Import Scores" xml:space="preserve">
     <value>점수 가져오기를 실행하세요</value>
-  </data>
-  <data name="Run PIU Center Crawl" xml:space="preserve">
-    <value>PIU Center 크롤 실행</value>
   </data>
   <data name="Run real events" xml:space="preserve">
     <value>진짜 이벤트를 운영하세요</value>

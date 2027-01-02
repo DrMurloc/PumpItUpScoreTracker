@@ -70,7 +70,7 @@ public sealed class PartPageTests : AdminTestBase
     [Trait("Verifies", "ADMIN-007")]
     public void AtItsSideItSaysWhatItHangsOnAndWhatStopsWithIt()
     {
-        GivenRun(Run("crawl-piucenter", Now.AddHours(-3), RunOutcome.Crashed, error: "boom"));
+        GivenRun(Run("load-step-chart-release", Now.AddHours(-3), RunOutcome.Crashed, error: "boom"));
 
         var hangs = Open("TierLists").Find(".piu-hangson");
 

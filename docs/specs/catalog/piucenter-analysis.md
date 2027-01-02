@@ -3,39 +3,31 @@ prefix: PIUC
 claims:
   routes: [/Admin/PiuCenter]
   api: ["GET api/v2/charts/{chartId}/skills", GET api/v2/charts/skills]
-  jobs: [crawl-piucenter]
   events: [PiuCenterDataIngestedEvent]
 ---
-# PIU Center analysis - the weekly crawl, the snapshot upload and the chart skills API
+# PIU Center analysis - the snapshots it comes in and the chart skills API
 
 ## Purpose
 
 PIU Center is a community site that analyses Pump It Up step charts: which badges each section of a chart carries, its
-notes per second, where it peaks, and every arrow with the foot PIU Center assigns it. PIU Scores reads that published
-data and banks it per chart - the **banked PIU Center analysis** - in two ways that run the same steps: the Monday
-crawl, `crawl-piucenter`, which reads PIU Center's current data release, and a snapshot, uploaded by the maintainer on
-`/Admin/PiuCenter` or a release that loads by itself (see STEPREL-004), which is a zipped copy of one release. Both bind
-each PIU Center chart key to a chart in the catalog, bank the analysis of the bound charts, rebuild every mix's folder
-baselines from it and announce that they did. A key that matches no chart is parked, tried again on every run, and can
-be bound by the maintainer on the same page. Toolmakers read the banked analysis at `api/v2/charts/{chartId}/skills` and
-`api/v2/charts/skills`. This spec owns what the banked analysis is; the features that read it - the skill chips, Chart
-Details, Speed, similar charts, the step chart, the hold-tick estimate - state what each does with it. PIU Center's own
-site, its analysis and how it publishes its data are not described here.
+notes per second, where it peaks, and every arrow with the foot PIU Center assigns it. PIU Scores banks analysis of that
+kind per chart - the **banked PIU Center analysis** - from a snapshot: a zip with one release of it, which the
+maintainer uploads on `/Admin/PiuCenter` or which loads by itself (see STEPREL-004). A snapshot binds each chart key it
+lists to a chart in the catalog, banks the analysis of the bound charts, rebuilds every mix's folder baselines from it
+and announces that it did; loading one is a **run**. A key that matches no chart is parked, tried again with every
+snapshot, and can be bound by the maintainer on the same page. Toolmakers read the banked analysis at
+`api/v2/charts/{chartId}/skills` and `api/v2/charts/skills`. This spec owns what the banked analysis is; the features
+that read it - the skill chips, Chart Details, Speed, similar charts, the step chart, the hold-tick estimate - state what
+each does with it. PIU Center's own site and its analysis are not described here, and PIU Scores never reads that site.
 
 ## Requirements
 
-### Requirement: PIUC-001 Two ways in, one set of steps
-The crawl and the snapshot upload MUST each run the steps below in this order, and MUST differ only as the table
-says: (1) bind the keys of the release's chart table to catalog charts (see PIUC-006 to PIUC-008); (2) bank the
-analysis of the bound charts (see PIUC-009 to PIUC-013); (3) rebuild every mix's folder baselines (see PIUC-015);
-(4) announce the ingestion (see PIUC-016).
-
-| | The crawl | The snapshot upload |
-|---|---|---|
-| Started by | `crawl-piucenter`, or Run PIU Center Crawl (see PIUC-002) | Upload PIU Center Snapshot (see PIUC-017), or a release that loads by itself (see STEPREL-004) |
-| Reads | PIU Center's current data release (see PIUC-003) | the uploaded zip or the release's, never PIU Center itself |
-| Charts whose analysis it banks | the bound charts whose banked release is not the current one (see PIUC-004) | every bound chart whose page the zip carries, whatever release it already holds |
-| Step charts | not banked | banked, between steps 2 and 3 (see PIUC-018) |
+### Requirement: PIUC-001 One set of steps for every snapshot
+A snapshot, uploaded (see PIUC-017) or loaded as a release (see STEPREL-004), MUST run the steps below in this order:
+(1) bind the keys of its chart table to catalog charts (see PIUC-006 to PIUC-008); (2) bank the analysis of every bound
+chart whose page it carries, whatever release that chart already holds (see PIUC-009 to PIUC-013); (3) bank their step
+charts (see PIUC-018); (4) rebuild every mix's folder baselines (see PIUC-015); (5) announce it (see PIUC-016). Nothing
+else MUST bank a chart's analysis, and a run MUST NOT read anything from PIU Center itself.
 
 #### Scenario: a snapshot of the release already banked
 - **GIVEN** Slam S7 is bound and already holds the analysis of the release the zip carries
@@ -43,64 +35,8 @@ analysis of the bound charts (see PIUC-009 to PIUC-013); (3) rebuild every mix's
 - **THEN** Slam S7's analysis is banked again from the zip
 - **AND** the folder baselines are rebuilt
 
-### Requirement: PIUC-002 The crawl runs on Monday mornings, or by hand
-Where recurring jobs are not parked (`PreventRecurringJobs`), `crawl-piucenter` MUST run at 06:00 UTC every Monday.
-The maintainer MUST be able to run it at any time, parked or not, from the job dashboard (see JOBS-007) or with Run
-PIU Center Crawl on `/Admin/PiuCenter`; the button MUST run exactly the work of a scheduled run, MUST be offered every
-time the page opens, MUST say "Queued" when pressed and MUST then stay disabled until the page is opened again. The
-page is for the maintainer (see NAV-017).
-
-#### Scenario: a Monday crawl
-- **GIVEN** recurring jobs are not parked
-- **WHEN** the clock reaches 06:00 UTC on Monday 2026-11-23
-- **THEN** the crawl starts
-
-#### Scenario: a second press
-- **GIVEN** the maintainer pressed Run PIU Center Crawl and saw "Queued"
-- **WHEN** they try to press it again without reopening the page
-- **THEN** the button is disabled and no second crawl starts
-
-### Requirement: PIUC-003 What the crawl reads from PIU Center
-The crawl MUST read PIU Center's data from the address the `PiuCenter:BaseUrl` setting names, PIU Center's own site
-when it is not set. It MUST first learn the current data release's number from PIU Center's published site, then read
-the files in the table. A chart table, practice lists or tier lists file that comes back as anything but JSON MUST
-make the crawl learn the release number again and read the file once more. When that second read is not JSON either,
-when the release number cannot be found, or when PIU Center does not answer or answers with an error, the crawl MUST
-stop there (see PIUC-014).
-
-| File | Read |
-|---|---|
-| the chart table | on every run (see PIUC-005) |
-| the practice lists and the tier lists | only on a run that has chart pages to read (see PIUC-013) |
-| a chart's page | only for the charts PIUC-004 picks |
-
-#### Scenario: a release published mid-week
-- **GIVEN** PIU Center published a new data release on Wednesday
-- **WHEN** the next crawl runs
-- **THEN** it reads the new release's chart table
-
-### Requirement: PIUC-004 The crawl reads only what the bank lacks
-The crawl MUST read the page of each chart that is bound (see PIUC-009) and whose banked analysis came from a release
-other than the current one, or that has none, and MUST read no other chart's page. It MUST start no chart page read
-sooner after the previous one started than the pause the `PiuCenter:RequestDelayMs` setting names in milliseconds, one
-second when it is not set. A chart page that comes back as anything but JSON, or as a JSON array with no metadata, MUST
-be skipped, and that chart MUST keep the analysis it already had; a page PIU Center does not answer, answers with an
-error, or sends as JSON that cannot be read as an array MUST stop the run (see PIUC-014).
-
-#### Scenario: a week with no new release
-- **GIVEN** every bound chart holds the analysis of PIU Center's current release
-- **WHEN** the crawl runs
-- **THEN** no chart page is read
-- **AND** the folder baselines are still rebuilt (see PIUC-015)
-
-#### Scenario: a page that is not there
-- **GIVEN** Repentance D20 is bound and listed in the new release's chart table
-- **AND** its page comes back as PIU Center's site instead of JSON
-- **WHEN** the crawl reads it
-- **THEN** Repentance D20 is skipped and keeps its earlier analysis
-
 ### Requirement: PIUC-005 The chart table, read row by row
-Each row of the release's chart table MUST be read as the table says. A row whose `name` is empty, or whose `sord` is
+Each row of the snapshot's chart table MUST be read as the table says. A row whose `name` is empty, or whose `sord` is
 neither `singles` nor `doubles`, MUST be skipped; a row with no `name`, `sord` or `level`, or whose `level` is not a
 whole number, MUST stop the run (see PIUC-014).
 
@@ -116,7 +52,7 @@ whole number, MUST stop the run (see PIUC-014).
 
 #### Scenario: a co-op row
 - **GIVEN** the chart table lists a row whose `sord` is neither `singles` nor `doubles`
-- **WHEN** the crawl reads the table
+- **WHEN** the table is read
 - **THEN** that row is skipped and its key is never bound
 
 ### Requirement: PIUC-006 How a key is read
@@ -134,7 +70,7 @@ folded: accents removed, letter case ignored, and everything but letters and dig
 
 #### Scenario: a key with an infobar marker
 - **GIVEN** the chart table lists `Gargoyle_-_FULL_SONG_-_v1_-_Sanxion7_S21_INFOBAR_TITLE_FULLSONG`
-- **WHEN** the crawl reads the key
+- **WHEN** the key is read
 - **THEN** it is matched as the song "Gargoyle - FULL SONG -" by the artist "Sanxion7", with the suffix `FULLSONG`
 
 ### Requirement: PIUC-007 A key binds to the one Phoenix 2 chart it names
@@ -160,34 +96,34 @@ second table, nor let them keep any other key from binding their chart.
 
 #### Scenario: a song with an accent
 - **GIVEN** the Phoenix 2 catalog holds Allegro Più Mosso S17 by DM Ashura
-- **WHEN** the crawl reads `Allegro_Piu_Mosso_-_DM_Ashura_S17_ARCADE`, listed at level 17
+- **WHEN** a snapshot lists `Allegro_Piu_Mosso_-_DM_Ashura_S17_ARCADE` at level 17
 - **THEN** the key is bound to Allegro Più Mosso S17
 
 #### Scenario: an exact artist wins over the shortened one
 - **GIVEN** the Phoenix 2 catalog holds Cover Me S15 by AKB48 and Cover Me S15 by AKB48 (Cover)
-- **WHEN** the crawl reads `Cover_Me_-_AKB48_S15_ARCADE`
+- **WHEN** a snapshot lists `Cover_Me_-_AKB48_S15_ARCADE`
 - **THEN** the key is bound to the chart by AKB48
 
 ### Requirement: PIUC-008 A parked key is tried again every run, a bound one never moves
-Every crawl and every snapshot upload MUST try each parked key the release's chart table still lists again, against
-the Phoenix 2 catalog as it stands then, by PIUC-007. A key that is bound, whether by the matcher or by the maintainer
+Every run MUST try each parked key the snapshot's chart table still lists again, against the Phoenix 2 catalog as it
+stands then, by PIUC-007. A key that is bound, whether by the matcher or by the maintainer
 (see PIUC-020), MUST NOT be rebound or unbound by a run. A key parked once MUST keep the date it was parked as its Last
 Checked date until it binds.
 
 #### Scenario: a chart added after its key
 - **GIVEN** the key `Example_Song_-_Example_Artist_D22_ARCADE` was parked because no Phoenix 2 chart matched it
 - **AND** the maintainer has since added Example Song D22 to Phoenix 2
-- **WHEN** the next crawl runs
+- **WHEN** the next snapshot is loaded, and lists the key
 - **THEN** the key is bound to Example Song D22
-- **AND** its analysis is banked in that run (see PIUC-004)
+- **AND** its analysis is banked in that run (see PIUC-001)
 
 ### Requirement: PIUC-009 Which keys bank analysis
-A run MUST bank analysis only through a key that is bound to a chart, is listed in the release's chart table and is
+A run MUST bank analysis only through a key that is bound to a chart, is listed in the snapshot's chart table and is
 not in PIUC-007's never-bound list; of two spellings of one key that differ only in letter case, only one MUST bank.
 
 #### Scenario: a bound key that left the table
-- **GIVEN** a key is bound to Slam S7, and the new release's chart table no longer lists it
-- **WHEN** the crawl runs
+- **GIVEN** a key is bound to Slam S7, and a new snapshot's chart table no longer lists it
+- **WHEN** that snapshot is loaded
 - **THEN** nothing is banked for Slam S7, and it keeps its earlier analysis
 
 ### Requirement: PIUC-010 A chart's page: its counts, its badges and its span
@@ -261,7 +197,7 @@ on different spots.
 - **THEN** it banks the stance and bracket shares, and no middle-pad share
 
 ### Requirement: PIUC-013 Practice ranks and difficulty predictions
-A chart MUST also bank the rows below from the release's shared files, when they name its key; a tier lists file
+A chart MUST also bank the rows below from the snapshot's shared files, when they name its key; a tier lists file
 absent from a snapshot MUST be read as naming nothing, while a snapshot without its practice lists imports nothing
 (see PIUC-017).
 
@@ -278,15 +214,15 @@ absent from a snapshot MUST be read as naming nothing, while a snapshot without 
 ### Requirement: PIUC-014 A run replaces each chart's analysis whole, together at its end
 A run MUST bank everything it read together, after the last page is read: each chart it banks MUST lose every row it
 held before and hold only the rows of this run, and every other chart MUST keep its rows. Readers MUST read the new
-analysis from their first read after the banking ends. A run that stops before it banks MUST bank nothing, MUST keep the
-bindings it made before it stopped, and MUST NOT rebuild the folder baselines or announce anything; `/Admin/PiuCenter`
-MUST NOT show that it stopped. An upload or a release MUST bind nothing before all of it has been read (see PIUC-017).
+analysis from their first read after the banking ends. A run MUST bind nothing before all of the snapshot has been read
+(see PIUC-017). One that stops before it banks MUST bank nothing, and MUST NOT rebuild the folder baselines or announce
+anything; `/Admin/PiuCenter` MUST NOT show that it stopped.
 
-#### Scenario: a crawl that fails partway
-- **GIVEN** a crawl bound two new keys and then failed while reading chart pages
-- **WHEN** a tool reads the skills of the charts it had read
-- **THEN** they hold the analysis they had before the crawl
-- **AND** the two keys stay bound
+#### Scenario: a snapshot with a broken page
+- **GIVEN** a snapshot lists two new keys, and the last chart page in it can't be read
+- **WHEN** it's loaded
+- **THEN** every chart keeps the analysis it had
+- **AND** neither key is bound
 
 ### Requirement: PIUC-015 Every run rebuilds the folder baselines
 After it banks, a run MUST rebuild, from the whole banked analysis, the folder baselines of every mix that lists a
@@ -306,9 +242,9 @@ baselines MUST be left as they are. What the baselines decide is stated by the C
 A run that rebuilt the folder baselines MUST then publish `PiuCenterDataIngestedEvent` naming every mix whose baselines
 it rebuilt, and a rebuild of the Speed tier list MUST then start for each of those mixes (see SPEED-001).
 
-#### Scenario: the Monday crawl announces
+#### Scenario: a snapshot announces
 - **GIVEN** the banked analysis covers charts on Phoenix and Phoenix 2
-- **WHEN** a crawl finishes
+- **WHEN** a run finishes
 - **THEN** `PiuCenterDataIngestedEvent` names Phoenix and Phoenix 2
 - **AND** a Speed tier list rebuild starts for each of them
 
@@ -338,14 +274,13 @@ STEPREL-005).
 - **THEN** the page says "Queued"
 - **AND** nothing is bound, banked or rebuilt
 
-### Requirement: PIUC-018 Only a snapshot banks step charts
-A snapshot upload, and a release that loads as one (see STEPREL-004), MUST also bank step charts for the charts it banks, as STEPS-003 says, after it banks their
-analysis, and a crawl MUST NOT bank or change any chart's step chart.
+### Requirement: PIUC-018 A snapshot banks step charts too
+A run MUST also bank step charts for the charts it banks, as STEPS-003 says, after it banks their analysis.
 
-#### Scenario: a crawl leaves step charts alone
-- **GIVEN** Slam S7 has a step chart from an earlier snapshot
-- **WHEN** a crawl banks a new release of Slam S7's analysis
-- **THEN** Slam S7 keeps the step chart it had
+#### Scenario: a chart's arrows come with its analysis
+- **GIVEN** Slam S7 is bound, and a snapshot carries its page
+- **WHEN** the snapshot is loaded
+- **THEN** Slam S7's analysis is banked, and then its step chart
 
 ### Requirement: PIUC-019 Unmatched PIU Center Keys
 `/Admin/PiuCenter` MUST list, under "Unmatched PIU Center Keys", every key kept with no chart, in key order, each with
@@ -361,15 +296,15 @@ With at least one unmatched key, the page MUST let the maintainer pick a key fro
 of Phoenix's charts (see SEARCH-006), then bind them with "Bind Selected Chart", which MUST stay disabled until both
 are picked and MUST name the picked chart's song and difficulty beside it. Binding MUST bind the key to that chart as
 the maintainer's own binding, which no run changes (see PIUC-008), MUST say "Updated {song} {key}" and MUST refresh
-the list. The binding MUST NOT bank anything itself: the chart's analysis is banked by the next run that picks it (see
-PIUC-001 and PIUC-004).
+the list. The binding MUST NOT bank anything itself: the chart's analysis is banked by the next snapshot that carries its
+page (see PIUC-001).
 
 #### Scenario: binding a parked key
 - **GIVEN** `Example_Song_-_Example_Artist_D22_ARCADE` is unmatched
 - **WHEN** the maintainer picks it, picks Example Song D22 and chooses Bind Selected Chart
 - **THEN** the page says "Updated Example Song Example_Song_-_Example_Artist_D22_ARCADE"
 - **AND** the key leaves the list
-- **AND** the next crawl banks Example Song D22's analysis
+- **AND** the next snapshot with its page banks Example Song D22's analysis
 
 ### Requirement: PIUC-021 One chart's analysis on the API
 `GET api/v2/charts/{chartId}/skills` MUST answer with the chart's banked analysis in the shape below, the same for every

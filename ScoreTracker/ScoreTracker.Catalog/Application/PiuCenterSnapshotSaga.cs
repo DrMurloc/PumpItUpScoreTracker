@@ -15,8 +15,7 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
-internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
-    IConsumer<ImportPiuCenterSnapshotCommand>, IConsumer<LoadStepChartReleaseCommand>
+internal sealed class PiuCenterSnapshotSaga : IConsumer<ImportPiuCenterSnapshotCommand>, IConsumer<LoadStepChartReleaseCommand>
 {
     private const long LargestRelease = 128L << 20;
     private const int LongestKey = 200;
@@ -31,20 +30,18 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
     private readonly IDateTimeOffsetAccessor _clock;
     private readonly StepChartDesk _desk;
     private readonly IGitHubClient _gitHub;
-    private readonly ILogger<PiuCenterCrawlSaga> _logger;
+    private readonly ILogger<PiuCenterSnapshotSaga> _logger;
     private readonly IMediator _mediator;
     private readonly IChartSkillMetricRepository _metrics;
-    private readonly IPiuCenterClient _piuCenter;
     private readonly IStepChartReleaseRepository _releases;
     private readonly StepChartIngest _stepCharts;
     private readonly StepChartReleases _stepReleases;
 
-    public PiuCenterCrawlSaga(IPiuCenterClient piuCenter, IExternalChartAliasRepository aliases,
+    public PiuCenterSnapshotSaga(IExternalChartAliasRepository aliases,
         IChartSkillMetricRepository metrics, IChartRepository charts, IDateTimeOffsetAccessor clock,
         IChartFolderBaselineRepository baselines, StepChartIngest stepCharts, StepChartDesk desk, IGitHubClient gitHub,
-        IStepChartReleaseRepository releases, StepChartReleases stepReleases, IMediator mediator, ILogger<PiuCenterCrawlSaga> logger)
+        IStepChartReleaseRepository releases, StepChartReleases stepReleases, IMediator mediator, ILogger<PiuCenterSnapshotSaga> logger)
     {
-        _piuCenter = piuCenter;
         _aliases = aliases;
         _metrics = metrics;
         _charts = charts;
@@ -57,22 +54,6 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
         _stepReleases = stepReleases;
         _mediator = mediator;
         _logger = logger;
-    }
-
-    public async Task Consume(ConsumeContext<CrawlPiuCenterCommand> context)
-    {
-        var cancellationToken = context.CancellationToken;
-        var now = _clock.Now;
-        var version = decimal.Parse(await _piuCenter.GetDataVersion(cancellationToken));
-        var table = await _piuCenter.GetChartTable(cancellationToken);
-        var catalogCharts = (await _charts.GetCharts(MatchCatalog, cancellationToken: cancellationToken))
-            .ToArray();
-
-        var aliases = await ReconcileAliases(table, catalogCharts, now, cancellationToken);
-        var resolved = ResolvedIn(aliases, table);
-
-        await FillMetricGaps(resolved, table, version, cancellationToken);
-        await RebuildFolderBaselines(catalogCharts, context, cancellationToken);
     }
 
     public async Task Consume(ConsumeContext<ImportPiuCenterSnapshotCommand> context)
@@ -188,15 +169,6 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
             .ToArray();
     }
 
-    private async Task<IReadOnlyList<ExternalChartAlias>> ReconcileAliases(
-        IReadOnlyList<PiuCenterChartListing> table, IReadOnlyList<Chart> catalogCharts, DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        var (aliases, updates) = Reconcile(await _aliases.GetAliases(PiuCenterMetrics.Source, cancellationToken), table, catalogCharts, now);
-        if (updates.Count > 0) await _aliases.SaveAliases(PiuCenterMetrics.Source, updates, cancellationToken);
-        return aliases;
-    }
-
     private (IReadOnlyList<ExternalChartAlias> Aliases, IReadOnlyList<ExternalChartAlias> Updates) Reconcile(IReadOnlyList<ExternalChartAlias> before,
         IReadOnlyList<PiuCenterChartListing> table, IReadOnlyList<Chart> catalogCharts, DateTimeOffset now)
     {
@@ -235,48 +207,6 @@ internal sealed class PiuCenterCrawlSaga : IConsumer<CrawlPiuCenterCommand>,
 
         foreach (var (key, update) in updates) known[key] = update;
         return (known.Values.ToArray(), updates.Values.ToArray());
-    }
-
-    private async Task FillMetricGaps(IReadOnlyList<ExternalChartAlias> resolved,
-        IReadOnlyList<PiuCenterChartListing> table, decimal version, CancellationToken cancellationToken)
-    {
-        var listingByKey = table.ToDictionary(t => t.ExternalKey);
-        var versionByChart =
-            (await _metrics.GetMetrics(resolved.Select(a => a.ChartId!.Value), PiuCenterMetrics.Source,
-                cancellationToken))
-            .Where(m => m.MetricName == PiuCenterMetrics.DataVersion)
-            .ToDictionary(m => m.ChartId, m => m.Value);
-        var gaps = resolved
-            .Where(a => !versionByChart.TryGetValue(a.ChartId!.Value, out var have) || have != version)
-            .ToArray();
-        if (gaps.Length == 0) return;
-
-        _logger.LogInformation("piucenter crawl: fetching {Count} chart pages for data release {Version}",
-            gaps.Length, version);
-        var practiceByKey = (await _piuCenter.GetPracticeLists(cancellationToken))
-            .GroupBy(e => e.ExternalKey)
-            .ToDictionary(g => g.Key, g => g.ToArray());
-        var predictions = await _piuCenter.GetDifficultyPredictions(cancellationToken);
-
-        var fetched = new Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>();
-        foreach (var alias in gaps)
-        {
-            var page = await _piuCenter.GetChartPage(alias.ExternalKey, cancellationToken);
-            if (page == null)
-            {
-                _logger.LogWarning("piucenter chart page {Key} is listed but missing — skipped", alias.ExternalKey);
-                continue;
-            }
-
-            fetched[alias.ChartId!.Value] = BuildMetrics(alias.ChartId.Value, version, page,
-                listingByKey.GetValueOrDefault(alias.ExternalKey),
-                practiceByKey.GetValueOrDefault(alias.ExternalKey),
-                predictions.TryGetValue(alias.ExternalKey, out var prediction) ? prediction : null);
-        }
-
-        await _metrics.ReplaceChartMetrics(PiuCenterMetrics.Source, fetched, cancellationToken);
-        _logger.LogInformation("piucenter crawl: banked metrics for {Fetched}/{Total} gap charts", fetched.Count,
-            gaps.Length);
     }
 
     private async Task RebuildFolderBaselines(IReadOnlyList<Chart> catalogCharts,

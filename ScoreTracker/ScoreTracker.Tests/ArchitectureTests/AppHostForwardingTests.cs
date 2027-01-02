@@ -30,8 +30,7 @@ public sealed class AppHostForwardingTests
             ["DevAuth"] = "the AppHost enables it explicitly via WithEnvironment — a local mode flag, " +
                           "not a secret",
             ["ProdSync"] = "the /Dev/Populate harness: hosts default in code and the API token is " +
-                           "pasted on the page per use, never stored",
-            ["PiuCenter"] = "public piucenter hosts with production defaults; nothing secret to forward"
+                           "pasted on the page per use, never stored"
         };
 
     private static readonly Regex GetSectionLiteral = new("GetSection\\(\\s*\"([^\"]+)\"", RegexOptions.Compiled);

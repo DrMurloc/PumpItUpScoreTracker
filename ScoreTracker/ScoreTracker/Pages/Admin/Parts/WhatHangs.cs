@@ -25,7 +25,6 @@ public static class WhatHangs
     public const string PiuGame = "piugame";
     private const string PiuGamePhoenix = "piugame-phoenix";
     private const string AmPass = "am-pass";
-    private const string PiuCenter = "piu-center";
     private const string TheirDiscord = "discord";
     private const string Translator = "translator";
 
@@ -36,7 +35,6 @@ public static class WhatHangs
         new(PiuGame, "PIUGAME", true, "Imports, the PIUGAME sign-in and the official boards all read from it.", RemoteServer.PiuGame),
         new(PiuGamePhoenix, "PIUGAME, Phoenix", true, "The old game’s site. The arcade game is offline, so it often fails.", RemoteServer.PiuGamePhoenix),
         new(AmPass, "AM.PASS", true, "An import signs in to PIUGAME through it.", RemoteServer.AmPass),
-        new(PiuCenter, "PIU Center", true, "Chart analysis comes from it, once a week."),
         new(ToolServers, "The tools’ servers", false, "Where scores and sessions are sent at each import."),
         new(TheirDiscord, "Discord", false, "Session cards, title roles, announcements, and one of the ways to sign in.", RemoteServer.Discord),
         new(Translator, "The translator", false, "The language model that translates comments.")
@@ -48,7 +46,6 @@ public static class WhatHangs
         new(PiuGame, "Boards", Stop.HasToBeUp, now => $"Reads the boards {Eastern.Soon(AdminParts.Boards.JobOf(AdminParts.ReadsTheBoards)!.Schedule.NextAfter(now), now)}"),
         new(PiuGamePhoenix, "Imports", Stop.GoesOn, "No Phoenix imports. The other mixes go on"),
         new(AmPass, "Imports", Stop.Stops, "Nobody can sign in to import"),
-        new(PiuCenter, "Charts", Stop.GoesOn, "No new chart analysis. What’s here stays"),
         new("Imports", "Ratings", Stop.GoesOn, "Only typed scores move a rating"),
         new("Imports", "TierLists", Stop.GoesOn, "Built from the scores already here"),
         new("Imports", "Events", Stop.GoesOn, "Weekly boards get no imported scores"),

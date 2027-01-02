@@ -871,9 +871,6 @@
   <data name="A Single is priced one level up: an S17 pays Base(18). Below level 10 a chart is worth 0." xml:space="preserve">
     <value>A Mrglrlgl lu gogl mrp grorpmurm gro: a S17 gogl Gogl(18). Bloblo grorpmurm 10 a murgl lu gromb 0.</value>
   </data>
-  <data name="A snapshot zip imports a fetched data release directly - same pipeline as the crawl, no fetching" xml:space="preserve">
-    <value>GRO mrpmaglmurp ro murgmrblarg gro groblgrlmagl gromurm grrglurgmurp grorpmrglblgrl - blubmurm blubgrrglmurm lurg mrp morgmurg, mrp maglplglblub</value>
-  </data>
   <data name="A song comes once in a draw, whatever its levels" xml:space="preserve">
     <value>A mrgl grab mrmurm mrp a blubrgl, mrglgro argl plglgrrgl</value>
   </data>
@@ -7060,8 +7057,8 @@
   <data name="Hold-heavy" xml:space="preserve">
     <value>Gurg Murg</value>
   </data>
-  <data name="Hold-tick data hasn't been computed for this mix yet — it fills from the chart analysis crawl." xml:space="preserve">
-    <value>Gurg-prgl gru bo grombgro ba ur mrg larg — ur mrglmr blarg gro murgl grulbgro grrgro.</value>
+  <data name="Hold-tick data hasn't been computed for this mix yet." xml:space="preserve">
+    <value>Gurg-prgl gru bo grombgro ba ur mrg larg.</value>
   </data>
   <data name="Holding a full visible bar costs {0} clean notes per miss, or {1} if you are hitting greats. Simply staying alive costs {2}. Most of your combo budget goes to looking healthy — and below level 10 it cannot be bought at all, because the overflow is thinner than one miss." xml:space="preserve">
     <value>Groglorglurg gro mrglmr grorpblgrlblarg mr maglro {0} plglmurm roblub morg murpblarg, argl {1} mr blub mrp mrmurggrorp blarggl. Morgrgl plglgrrglgrorp morgmrgl maglro {2}. Mrrrgl mrgl gromurp grogrgl glgrorp glrgl grgl murmblgrlmrp grrglgrglargl — ro blgrlblarg grorpmurm 10 gl blubmrp glorg urgurg mr rgl, grrglmurpurg mrp magllurgmurg urg murpromorg grogrgl argl murpblarg.</value>
@@ -14209,9 +14206,6 @@
   </data>
   <data name="Run Import Scores" xml:space="preserve">
     <value>Blurga Grumla Mrrgl</value>
-  </data>
-  <data name="Run PIU Center Crawl" xml:space="preserve">
-    <value>Plgl PIU Center Morgmurg</value>
   </data>
   <data name="Run real events" xml:space="preserve">
     <value>Plgl murmmagl maglblub</value>

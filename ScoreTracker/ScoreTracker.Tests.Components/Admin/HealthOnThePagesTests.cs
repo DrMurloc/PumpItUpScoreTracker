@@ -121,7 +121,7 @@ public sealed class HealthOnThePagesTests : AdminTestBase
         Azure = () => new TaskCompletionSource<TelemetryRecord?>().Task;
 
         Assert.Equal((null, null, "Fine"), (Standing(OpenPart("Site")), Standing(OpenPart("Imports")), Standing(OpenPart("Ratings"))));
-        Assert.Equal(30, OpenPart("Site").FindAll(".piu-daywall a").Count);
+        Assert.Equal(29, OpenPart("Site").FindAll(".piu-daywall a").Count);
     }
 
     [Fact]

@@ -23,9 +23,9 @@ internal sealed class SnapshotBuilder
     public static string PageOf(string badge = "drill", string more = "") =>
         $$"""[[[0, 0.5, "l"], [4, 1.0, "r"]], [], {"chart_skill_summary": ["{{badge}}"], "Segments": [[0.5, 1.0]], "Segment metadata": [{"level": 7.0, "Skill badges": ["{{badge}}"], "rare skills": []}], "nps_summary": 4.4, "STEPSTYPE": "pump-single", "METER": "7"{{more}}}]""";
 
-    public SnapshotBuilder WithChart(string key, int level = 7, string? page = null)
+    public SnapshotBuilder WithChart(string key, int level = 7, string? page = null, string sord = "singles")
     {
-        _rows.Add($$"""{"name": "{{key}}", "sord": "singles", "level": {{level}}, "NPS": 4.4, "Sustain time": 5, "Total time under tension": 5}""");
+        _rows.Add($$"""{"name": "{{key}}", "sord": "{{sord}}", "level": {{level}}, "NPS": 4.4, "Sustain time": 5, "Total time under tension": 5}""");
         _files[$"{key}.json"] = page ?? PageOf();
         return this;
     }

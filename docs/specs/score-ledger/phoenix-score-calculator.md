@@ -400,8 +400,7 @@ percentile, with a line at 37.6% labelled "passing-F ceiling · 37.6%", above wh
 hold-tick heavy" MUST list the 6 charts with the highest share, more ticks first on a tie, and "Least, level 15+" the 5
 charts of level 15 and up with the lowest, fewer ticks first, each as its song, difficulty, "{ticks} / {notes}" and
 share, the lists drawing on every chart read whatever its level. The section MUST say its numbers are estimates.
-With no level to draw it MUST say "Hold-tick data hasn't been computed for this mix yet — it fills from the chart
-analysis crawl."
+With no level to draw it MUST say "Hold-tick data hasn't been computed for this mix yet."
 
 | Input | How it is read |
 |---|---|

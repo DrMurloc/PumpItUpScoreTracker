@@ -38,7 +38,7 @@ The working rules behind `docs/ARCHITECTURE.md`. A test named here explains its 
 - **A new package, or a project reference against the order in `docs/ARCHITECTURE.md`, is a question for the owner.** Tests hold the order for SharedKernel, Domain and Application (`LayerDependencyTests`) and the packages for the rest (`ProjectReferenceTests`).
 - **Only `Contracts/` and `Wiring/` are public** in a vertical (`VerticalBoundaryTests`). MassTransit's scan skips internal types, so a vertical registers its own consumers through a hook listed in `VerticalConsumers.AddAll`.
 - **A vertical that talks to a remote system owns its client.** A client from the factory gives up after 30 seconds, so a long download makes its own `HttpClient`.
-- **Nothing that ships can spend money on a language model without `ClaudeApi:ApiKey`.** The one-at-a-time port, `ILanguageModelClient`, has no implementation on purpose: a handler that needs it stops the app from starting.
+- **Nothing that ships can spend money on a language model without `ClaudeApi:ApiKey`.** The one-at-a-time port, `ILanguageModelClient`, asks once and never retries: whoever uses it checks `IsConfigured` first and limits its own calls. An update of the game gets one (`PatchSong.AskedAt`).
 - **Not every change gets a toggle: the owner decides that during scoping.** One per epic, listed in `FeatureToggle` (Domain) and set on `/Admin/Toggles`: Dark, Semi-Dark (the owner only) or Live. A gate asks `FeatureGate.IsOn`, or `IFeatureToggleReader.IsOnFor` outside a page, and never compares states. What reaches people without a page waits for Live.
 
 ### Messages
@@ -104,7 +104,7 @@ Each is a mistake that gives no error, and no test or spec holds it.
 Accepted, so don't report them, and don't add to them:
 
 - `Data` references `Application`, and so do Randomizer and OfficialMirror. Each ends by moving a query into its vertical, not by deleting it.
-- Twelve files in `Web` still inject a repository.
+- Ten files in `Web` still inject a repository.
 
 ## UI conventions
 

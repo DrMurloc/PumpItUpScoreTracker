@@ -80,9 +80,9 @@ job dashboard MUST be back, on its schedule, from the next startup.
 - **THEN** every recurring job is back on its own schedule
 
 #### Scenario: a job deleted by hand
-- **GIVEN** recurring jobs are not parked, and the maintainer deleted `crawl-piucenter` from the job dashboard
+- **GIVEN** recurring jobs are not parked, and the maintainer deleted `rebuild-hardmode-charts` from the job dashboard
 - **WHEN** the site next starts
-- **THEN** `crawl-piucenter` is listed again, on its own schedule
+- **THEN** `rebuild-hardmode-charts` is listed again, on its own schedule
 
 ### Requirement: JOBS-005 Retired jobs are removed at startup
 Each time the site starts, it MUST remove the retired recurring jobs in the table, so none of them is listed on the
@@ -94,6 +94,8 @@ job dashboard or runs again.
 | `purge-community-highlights` |
 | `process-pumbility-census` |
 | `start-leaderboard-import` |
+| `rebuild-recaps` |
+| `crawl-piucenter` |
 
 #### Scenario: a retired job left in storage
 - **GIVEN** the site's database still holds `start-leaderboard-import` from an earlier release
@@ -141,7 +143,6 @@ requirement cited beside it states. Who each page is for is stated with the page
 | Button | Page | Runs the work of | Stated in |
 |---|---|---|---|
 | Process Weekly Charts | `/WeeklyCharts` | `update-weekly-charts`, for the viewed mix | Weekly Charts (see WEEKLY-018) |
-| Run PIU Center Crawl | `/Admin/PiuCenter` | `crawl-piucenter` | PIU Center analysis (see PIUC-002) |
 | Roll now | `/Admin/Seasons` | `roll-season` | Phoenix 2 seasons (see SEASON-013) |
 | Drain now | `/Admin/Translations` | `submit-translation-batches` and `collect-translation-batches`, both at once | Translation pipeline (see XLATE-016) |
 | Run import now | `/Admin/OfficialLeaderboards`, when Phoenix 2 is the page's mix | `start-phoenix2-leaderboard-import` | Weekly import (see SWEEP-018) |

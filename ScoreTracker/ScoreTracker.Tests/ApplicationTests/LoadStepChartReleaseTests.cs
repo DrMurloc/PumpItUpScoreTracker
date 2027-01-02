@@ -41,7 +41,7 @@ public sealed class LoadStepChartReleaseTests
     private readonly Mock<IGitHubClient> _gitHub = new();
     private readonly StepReleasesInMemory _releases = new();
     private readonly StepChartDesk _desk = new();
-    private readonly LinesOfALog<PiuCenterCrawlSaga> _log = new();
+    private readonly LinesOfALog<PiuCenterSnapshotSaga> _log = new();
     private readonly List<string> _written = [];
     private readonly List<Stream> _files = [];
 
@@ -64,10 +64,10 @@ public sealed class LoadStepChartReleaseTests
 
     private Func<Task> WhenBanked { get; set; } = () => Task.CompletedTask;
 
-    private PiuCenterCrawlSaga Saga()
+    private PiuCenterSnapshotSaga Saga()
     {
         var clock = FakeDateTime.At(Now).Object;
-        return new PiuCenterCrawlSaga(Mock.Of<IPiuCenterClient>(), _aliases.Object, _metrics.Object, _charts.Object, clock, _baselines.Object, new StepChartIngest(_stepCharts.Object, Mock.Of<IStepFileStore>(), clock, NullLogger<StepChartIngest>.Instance), _desk, _gitHub.Object, _releases,
+        return new PiuCenterSnapshotSaga(_aliases.Object, _metrics.Object, _charts.Object, clock, _baselines.Object, new StepChartIngest(_stepCharts.Object, Mock.Of<IStepFileStore>(), clock, NullLogger<StepChartIngest>.Instance), _desk, _gitHub.Object, _releases,
             new StepChartReleases(_releases, _stepCharts.Object, clock), Mock.Of<IMediator>(), _log);
     }
 
@@ -160,6 +160,7 @@ public sealed class LoadStepChartReleaseTests
     [Theory]
     [MemberData(nameof(Unfit))]
     [Trait("Verifies", "STEPREL-005")]
+    [Trait("Verifies", "PIUC-014")]
     [Trait("Verifies", "PIUC-017")]
     public async Task AReleaseIsLookedAtWholeBeforeAnythingOfItIsKept(string what, string says)
     {

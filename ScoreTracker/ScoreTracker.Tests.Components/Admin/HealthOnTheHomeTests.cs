@@ -140,7 +140,7 @@ public sealed class HealthOnTheHomeTests : AdminTestBase
 
         Assert.Equal("Everything is fine", Says(page).Heading);
         Assert.Equal(("Answers", "1 in 5 fails, as ever", "1 in 5 fails", "1 in 5 fails"), (ServerSays(page, "piugame"), ServerSays(page, "piugame-phoenix"), ServerSays(page, "am-pass"), ServerSays(page, "discord")));
-        Assert.Equal(("Not measured", "Not measured", "All take it"), (ServerSays(page, "piu-center"), ServerSays(page, "translator"), ServerSays(page, "tool-servers")));
+        Assert.Equal(("Not measured", "All take it"), (ServerSays(page, "translator"), ServerSays(page, "tool-servers")));
         Assert.Equal(["am-pass", "discord"], page.FindAll(".server[data-condition]").Select(server => server.GetAttribute("data-node")));
         Assert.Empty(Open("/Admin?see=piugame-phoenix").FindAll(".piu-hourtracks i[data-tone=danger]"));
     }

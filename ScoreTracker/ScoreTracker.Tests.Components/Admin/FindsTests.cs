@@ -19,7 +19,7 @@ public sealed class FindsTests
         { "Finish run", "Finish a week that failed at the end" }, { "Rebuild weekly highlights", "Work the weekly highlights out again" }, { "Accept - merge history", "Settle who changed their tag" }, { "Resolve", "Tick off charts the import couldn’t find" },
         { "Upload PIU Center Snapshot", "Load step charts from a file" }, { "Bind Selected Chart", "Match PIU Center names to charts" }, { "Backfill seasons", "Count what a new season missed" }, { "Dark, Semi-Dark, Live", "Turn a feature on or off" },
         { "Open score batches", "Scores waiting to be announced" }, { "Flush Stuck Score Batches", "Run Stuck scores now" }, { "Rebuild Rise PUMBILITY tier lists", "Run PUMBILITY tier lists now" }, { "Rebuild Hardmode charts", "Run Hardmode charts now" },
-        { "Drain now", "Run Send translations now" }, { "Run import now", "Run Official boards now" }, { "Roll up supplemented leaderboards", "Run PIU Scores players on the official boards now" }, { "Run PIU Center Crawl", "Run PIU Center now" },
+        { "Drain now", "Run Send translations now" }, { "Run import now", "Run Official boards now" }, { "Roll up supplemented leaderboards", "Run PIU Scores players on the official boards now" },
         { "Roll now", "Run Season change now" }, { "Process Weekly Charts", "Run Weekly Charts now" }, { "job dashboard", "Job dashboard" }
     };
 
@@ -76,9 +76,10 @@ public sealed class FindsTests
     [InlineData("backfill highlights", "a table that’s empty now")]
     [InlineData("backfill max combos", "New scores do this by themselves")]
     [InlineData("stage break causes", "It did what it was for")]
-    [InlineData("rebuild phoenix speed tier list", "Every PIU Center run rebuilds it")]
-    [InlineData("rebuild speed", "Every PIU Center run rebuilds it")]
-    [InlineData("reprocess step files", "Loading a PIU Center release does the same")]
+    [InlineData("rebuild phoenix speed tier list", "Every step chart release rebuilds it")]
+    [InlineData("rebuild speed", "Every step chart release rebuilds it")]
+    [InlineData("reprocess step files", "Loading a step chart release does the same")]
+    [InlineData("run piu center crawl", "Step chart releases bring the analysis now")]
     [InlineData("popularity", "deleted the old ranking first")]
     [Trait("Verifies", "ADMIN-021")]
     public void AButtonThatWentSaysWhyAndLeadsNowhere(string typed, string why)

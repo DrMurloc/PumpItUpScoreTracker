@@ -1,65 +1,28 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using Moq;
-using Moq.Protected;
 using ScoreTracker.Data.Apis;
-using ScoreTracker.Data.Configuration;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApprovalTests;
 
-public sealed class PiuCenterApiTests
+public sealed class PiuCenterDataParserTests
 {
     private static readonly string FixtureRoot = Path.Combine(
-        AppContext.BaseDirectory, "ApprovalTests", "PiuCenterApi", "Fixtures");
+        AppContext.BaseDirectory, "ApprovalTests", "PiuCenterData", "Fixtures");
 
     private static string Fixture(string name)
     {
         return File.ReadAllText(Path.Combine(FixtureRoot, name));
     }
 
-    private static PiuCenterApi BuildApi(List<Uri>? requests = null,
-        params (string UrlContains, string Body)[] routes)
-    {
-        var shell = Fixture("app-shell.html");
-        var handler = new Mock<HttpMessageHandler>();
-        handler.Protected()
-            .Setup<Task<HttpResponseMessage>>("SendAsync",
-                ItExpr.IsAny<HttpRequestMessage>(),
-                ItExpr.IsAny<CancellationToken>())
-            .Returns((HttpRequestMessage request, CancellationToken _) =>
-            {
-                requests?.Add(request.RequestUri!);
-                var url = request.RequestUri!.AbsoluteUri;
-                var body = routes.Where(r => url.Contains(r.UrlContains)).Select(r => r.Body).FirstOrDefault()
-                           ?? (url.Contains("/_build/assets/data-") ? Fixture("data-bundle.js") : shell);
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent(body, Encoding.UTF8)
-                });
-            });
-        return new PiuCenterApi(new HttpClient(handler.Object), Options.Create(new PiuCenterConfiguration()),
-            NullLogger<PiuCenterApi>.Instance);
-    }
-
     [Fact]
     [Trait("Verifies", "PIUC-005")]
-    public async Task ChartTableParsesRowsAcrossAllPacksAndKeyVariants()
+    public void ChartTableParsesRowsAcrossAllPacksAndKeyVariants()
     {
-        var api = BuildApi(routes: ("page-content/chart-table.json", Fixture("chart-table.sample.json")));
-
-        var table = await api.GetChartTable(CancellationToken.None);
+        var table = PiuCenterDataParser.ParseChartTable(Fixture("chart-table.sample.json"));
 
         Assert.Equal(20, table.Count);
         Assert.Equal(13, table.Select(l => l.Pack).Distinct().Count());
@@ -84,11 +47,9 @@ public sealed class PiuCenterApiTests
 
     [Fact]
     [Trait("Verifies", "PIUC-010")]
-    public async Task ChartPageParsesSkillSummaryAndSegmentBadgeTallies()
+    public void ChartPageParsesSkillSummaryAndSegmentBadgeTallies()
     {
-        var api = BuildApi(routes: ("Repentance_-_Abel_D20_ARCADE.json", Fixture("chart-page_Repentance_D20.json")));
-
-        var page = await api.GetChartPage("Repentance_-_Abel_D20_ARCADE", CancellationToken.None);
+        var page = PiuCenterDataParser.ParseChartPage("Repentance_-_Abel_D20_ARCADE", Fixture("chart-page_Repentance_D20.json"));
 
         Assert.NotNull(page);
         Assert.Equal(new[] { "bracket_drill", "bracket_run", "bracket" }, page!.SkillSummary);
@@ -107,12 +68,10 @@ public sealed class PiuCenterApiTests
     [InlineData("chart-page_TribeAttacker_D10HD.json", "Tribe_Attacker_-_Hi-G_D10_HALFDOUBLE_ARCADE", 294, 14, 78)]
     [InlineData("chart-page_UglyDee_D17.json", "Ugly_Dee_-_Banya_Production_D17_ARCADE", 0, 53, 74)]
     [Trait("Verifies", "PIUC-010")]
-    public async Task ChartPageCountsTapRowsHoldRowsAndTheirTickSum(string fixture, string key,
+    public void ChartPageCountsTapRowsHoldRowsAndTheirTickSum(string fixture, string key,
         int tapRows, int holdRows, int holdTickSum)
     {
-        var api = BuildApi(routes: ($"{key}.json", Fixture(fixture)));
-
-        var page = await api.GetChartPage(key, CancellationToken.None);
+        var page = PiuCenterDataParser.ParseChartPage(key, Fixture(fixture));
 
         Assert.NotNull(page);
         Assert.Equal(tapRows, page!.TapRows);
@@ -122,11 +81,9 @@ public sealed class PiuCenterApiTests
 
     [Fact]
     [Trait("Verifies", "PIUC-011")]
-    public async Task ChartPageReadsTheCruxSegmentAndPlacesItInTheChart()
+    public void ChartPageReadsTheCruxSegmentAndPlacesItInTheChart()
     {
-        var api = BuildApi(routes: ("Repentance_-_Abel_D20_ARCADE.json", Fixture("chart-page_Repentance_D20.json")));
-
-        var page = await api.GetChartPage("Repentance_-_Abel_D20_ARCADE", CancellationToken.None);
+        var page = PiuCenterDataParser.ParseChartPage("Repentance_-_Abel_D20_ARCADE", Fixture("chart-page_Repentance_D20.json"));
 
         var crux = Assert.IsType<PiuCenterCrux>(page!.Crux);
         Assert.Equal(20.28m, crux.Level);
@@ -143,12 +100,10 @@ public sealed class PiuCenterApiTests
         "jump")]
     [InlineData("chart-page_UglyDee_D17.json", "Ugly_Dee_-_Banya_Production_D17_ARCADE", -0.52, 0.7857,
         "twist_over90")]
-    public async Task CruxPeakinessIsSignedAgainstThePrintedLevel(string fixture, string key,
+    public void CruxPeakinessIsSignedAgainstThePrintedLevel(string fixture, string key,
         double peakiness, double position, string topBadge)
     {
-        var api = BuildApi(routes: ($"{key}.json", Fixture(fixture)));
-
-        var page = await api.GetChartPage(key, CancellationToken.None);
+        var page = PiuCenterDataParser.ParseChartPage(key, Fixture(fixture));
 
         var crux = Assert.IsType<PiuCenterCrux>(page!.Crux);
         Assert.Equal((decimal)peakiness, crux.Peakiness);
@@ -157,24 +112,17 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
-    [Trait("Verifies", "PIUC-004")]
-    public async Task MissingChartPageReturnsNullWhenTheShellComesBack()
+    [Trait("Verifies", "PIUC-010")]
+    public void AChartPageWithNoMetadataIsReadAsNoPage()
     {
-        var api = BuildApi();
-
-        var page = await api.GetChartPage("Definitely_Not_A_Real_Chart_-_Nobody_S99_ARCADE",
-            CancellationToken.None);
-
-        Assert.Null(page);
+        Assert.Null(PiuCenterDataParser.ParseChartPage("Slam_-_Novasonic_S7_ARCADE", "[[], []]"));
     }
 
     [Fact]
     [Trait("Verifies", "PIUC-013")]
-    public async Task PracticeListsParseRankedEntriesPerSkillAndLevel()
+    public void PracticeListsParseRankedEntriesPerSkillAndLevel()
     {
-        var api = BuildApi(routes: ("page-content/stepchart-skills.json", Fixture("stepchart-skills.sample.json")));
-
-        var entries = await api.GetPracticeLists(CancellationToken.None);
+        var entries = PiuCenterDataParser.ParsePracticeLists(Fixture("stepchart-skills.sample.json"));
 
         Assert.Equal(2, entries.Select(e => e.Skill).Distinct().Count());
         var jumpS7 = entries.Where(e => e is { Skill: "jump", SordLevel: "S7" }).OrderBy(e => e.Rank).ToArray();
@@ -185,28 +133,12 @@ public sealed class PiuCenterApiTests
 
     [Fact]
     [Trait("Verifies", "PIUC-013")]
-    public async Task DifficultyPredictionsFlattenFolderClusters()
+    public void DifficultyPredictionsFlattenFolderClusters()
     {
-        var api = BuildApi(routes: ("page-content/tierlists.json", Fixture("tierlists.sample.json")));
-
-        var predictions = await api.GetDifficultyPredictions(CancellationToken.None);
+        var predictions = PiuCenterDataParser.ParseDifficultyPredictions(Fixture("tierlists.sample.json"));
 
         Assert.Equal(11.11m, predictions["Kill_Them!_-_Archefluxx_D10_ARCADE"]);
         Assert.True(predictions.Count > 20);
-    }
-
-    [Fact]
-    [Trait("Verifies", "PIUC-003")]
-    public async Task DataVersionIsResolvedFromTheAppShellAndDataBundle()
-    {
-        var requests = new List<Uri>();
-        var api = BuildApi(requests, ("page-content/chart-table.json", Fixture("chart-table.sample.json")));
-
-        await api.GetChartTable(CancellationToken.None);
-
-        Assert.Contains(requests, u => u.AbsolutePath == "/");
-        Assert.Contains(requests, u => u.AbsolutePath.Contains("/_build/assets/data-"));
-        Assert.Contains(requests, u => u.AbsolutePath.Contains("/chart-jsons/050726/page-content/chart-table.json"));
     }
 
     [Fact]
