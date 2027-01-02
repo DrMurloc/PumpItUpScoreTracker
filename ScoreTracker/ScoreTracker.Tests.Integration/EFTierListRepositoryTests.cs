@@ -23,8 +23,8 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private EFTierListRepository BuildRepository(ReadWatch? watch = null) =>
-        new(watch?.On(_fixture) ?? _fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
+    private EFTierListRepository BuildRepository(ReadWatch? watch = null, params HeldRead[] held) =>
+        new(watch?.On(_fixture, held) ?? _fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
             new EFTitleRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())));
 
     [Fact]
@@ -60,6 +60,24 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
         Assert.Single(entries);
         Assert.Equal(TierListCategory.Hard, entries[0].Category);
         Assert.Equal(9, entries[0].Order);
+    }
+
+    [Fact]
+    public async Task SomebodyWhoLeavesDoesntMakeTheNextReaderStartOver()
+    {
+        await BuildRepository().SaveEntry(MixEnum.Phoenix2, new SongTierListEntry("Scores", Guid.NewGuid(), TierListCategory.Hard, 3), CancellationToken.None);
+        var (watch, held) = (new ReadWatch(), new HeldRead());
+        var repository = BuildRepository(watch, held);
+        using var leaving = new CancellationTokenSource();
+
+        var left = repository.GetAllEntries(MixEnum.Phoenix2, "Scores", leaving.Token);
+        await held.Begun;
+        await leaving.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => left);
+        held.LetGo();
+
+        Assert.Equal(TierListCategory.Hard, Assert.Single(await repository.GetAllEntries(MixEnum.Phoenix2, "Scores", CancellationToken.None)).Category);
+        Assert.Single(watch.Of("TierListEntry"));
     }
 
     [Fact]

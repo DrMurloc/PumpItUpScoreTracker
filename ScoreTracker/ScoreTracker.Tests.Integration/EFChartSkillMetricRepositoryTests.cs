@@ -65,6 +65,25 @@ public sealed class EFChartSkillMetricRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SomebodyWhoLeavesDoesntMakeTheNextReaderStartOver()
+    {
+        var chart = await _seed.SeedChartAsync();
+        await BuildRepository().ReplaceChartMetrics(chart, Source, [Metric(chart, "nps", 10.7m)], CancellationToken.None);
+        var (watch, held) = (new ReadWatch(), new HeldRead());
+        var repository = new EFChartSkillMetricRepository(_cache, watch.On(_fixture, held));
+        using var leaving = new CancellationTokenSource();
+
+        var left = repository.GetMetrics([chart], Source, leaving.Token);
+        await held.Begun;
+        await leaving.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => left);
+        held.LetGo();
+
+        Assert.Equal(10.7m, Assert.Single(await repository.GetMetrics([chart], Source, CancellationToken.None)).Value);
+        Assert.Single(watch.Of("ChartSkillMetric"));
+    }
+
+    [Fact]
     public async Task GetMetricsReturnsOnlyTheChartsAskedFor()
     {
         var wanted = await _seed.SeedChartAsync();
