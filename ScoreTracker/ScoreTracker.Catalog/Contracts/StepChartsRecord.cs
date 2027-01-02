@@ -8,6 +8,8 @@ public sealed record StepChartsRecord(StepChartsInBrief? Update, bool HasToken)
     public StepFilesLookRecord? Look { get; init; }
 
     public StepChartWorkRecord? Work { get; init; }
+
+    public RefusedRelease? Refused { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
@@ -44,6 +46,9 @@ public sealed record StepChartWorkRecord(DateTimeOffset BeganAt, StepFilesRecord
 
     public bool IsOver => IsLoaded || StoppedBy != null;
 }
+
+[ExcludeFromCodeCoverage]
+public sealed record RefusedRelease(int Number, string Why);
 
 [ExcludeFromCodeCoverage]
 public sealed record ReleaseInNumbers(int Songs, int ChartsTaken, int Charts, int New, int Unchanged);

@@ -207,6 +207,31 @@ public sealed class IssueRulesTests
         Assert.Equal(state, Only(isKnown ? AScript(hours) : Error("System.Exception", AnUnknown, hours)).State);
     }
 
+    private static LoggedRecord AnUnknownOneWithAFlood(int today, int before = 9) => Logged([Error("System.Exception", AnUnknown, Day(before), Day(before + 1), Hour(0, today))]);
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-003")]
+    [InlineData(8, 0, 9, IssueState.MoreThanUsual)]
+    [InlineData(7, 0, 9, IssueState.Rare)]
+    [InlineData(500, 20, 9, IssueState.MoreThanUsual)]
+    [InlineData(500, 21, 9, IssueState.Rare)]
+    [InlineData(500, 0, 1, IssueState.New)]
+    public void AnUnknownOneOnThreeDaysIsMoreThanUsualFromEightOnADayThatCounts(int today, int hoursLater, int before, IssueState state)
+    {
+        Assert.Equal(state, IssueRules.Gather(Now.AddHours(hoursLater), AnUnknownOneWithAFlood(today, before), [], [], []).Shown.Single().State);
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(0, 8, false)]
+    [InlineData(0, 20, false)]
+    [InlineData(17, 20, false)]
+    [InlineData(-1, 0, true)]
+    public void AFloodOfAnUnknownOneThatWasPutAwayStaysAwayAsLongAsItsDayCounts(int putAwayAfterHours, int hoursLater, bool isBack)
+    {
+        Assert.Equal(isBack, IsBack(AnUnknownOneWithAFlood(500), Now.AddHours(putAwayAfterHours), Now.AddHours(hoursLater)));
+    }
+
     [Fact]
     [Trait("Verifies", "ISSUES-003")]
     public void TheyStandInTheOrderOfTheirNumbersAndThenTheLatestFirst()
@@ -313,7 +338,89 @@ public sealed class IssueRulesTests
         AssertIsBack(false, calm, Away(1));
         AssertIsBack(true, busy, Away(1, 10));
         AssertIsBack(true, busy, Away(0, 1.5));
-        AssertIsBack(false, busy, Away(0, 3));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(4.9, true)]
+    [InlineData(5.1, false)]
+    public void ARowThatSaysHowManyTimesItsUsualDayItWasStillMeansThat(double times, bool isBack)
+    {
+        AssertIsBack(isBack, Logged([AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), Hour(0, 20)])]), Away(0, times));
+    }
+
+    private static bool IsBack(LoggedRecord logged, DateTimeOffset putAwayAt, DateTimeOffset later)
+    {
+        var line = IssueRules.Gather(putAwayAt, logged, [], [], []).Shown.Single();
+        return IssueRules.Gather(later, logged, [], [], [new PutAwayRecord(line.Key, putAwayAt, line.Amount)]).NoLongerPutAway.Count > 0;
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(true, 39, 0, false)]
+    [InlineData(true, 40, 0, true)]
+    [InlineData(false, 39, 0, false)]
+    [InlineData(false, 40, 0, true)]
+    [InlineData(false, 39, 16, false)]
+    [InlineData(false, 40, 16, true)]
+    public void OnePutAwayForBeingMoreThanUsualIsBackOnceThatDayHasThreeTimesAsMany(bool isKnown, int more, int hoursLater, bool isBack)
+    {
+        HourCountRecord[] today = [Hour(6, 20), Hour(1, more)];
+        var logged = Logged([isKnown ? AScript([.. Enumerable.Range(1, 6).Select(ago => Day(ago, 2)), .. today]) : Error("System.Exception", AnUnknown, [Day(9), .. today])]);
+
+        Assert.Equal(isBack, IsBack(logged, Now.AddHours(-6), Now.AddHours(hoursLater)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(1489, false)]
+    [InlineData(1490, true)]
+    public void OnePutAwayAfterMidnightIsMeasuredAgainstTheBusierOfTheTwoDaysThatCount(int more, bool isBack)
+    {
+        var (beforeMidnight, afterIt, later) = (Hour(0, 500), Hour(-9, 10), Hour(-11, more));
+
+        Assert.Equal(isBack, IsBack(Logged([Error("System.Exception", AnUnknown, Day(9), beforeMidnight, afterIt, later)]), Now.AddHours(9), Now.AddHours(11)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-004")]
+    public void ANewOneThatExplodedAfterItWasPutAwayIsBackTheNextDayToo()
+    {
+        Assert.True(IsBack(Logged([Error("System.Exception", AnUnknown, Hour(0, 10), Hour(-8, 300))]), Now, Now.AddHours(23)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(6, false)]
+    [InlineData(997, false)]
+    [InlineData(1497, true)]
+    public void ANewOneIsMeasuredAgainstItsBusiestDayWhicheverThatWas(int more, bool isBack)
+    {
+        var (lastEvening, thisMorning, later) = (Hour(-5, 500), Hour(-15, 3), Hour(-24, more));
+
+        Assert.Equal(isBack, IsBack(Logged([Error("System.Exception", AnUnknown, lastEvening, thisMorning, later)]), Now.AddHours(22), Now.AddHours(25)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(2, 7, false)]
+    [InlineData(2, 8, true)]
+    [InlineData(10, 29, false)]
+    [InlineData(10, 30, true)]
+    public void ANewOneWithAKnownCauseIsBackAtThreeTimesAndAtLeastEight(int then, int inAll, bool isBack)
+    {
+        Assert.Equal(isBack, IsBack(Logged([AScript(Hour(6, then), Hour(1, inAll - then))]), Now.AddHours(-6), Now));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-004")]
+    public void ANewOneWhoseRowDoesNotSayHowOftenItCameStaysAway() => AssertIsBack(false, Logged([AScript(Hour(0, 500))]), Away(0));
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-004")]
+    public void OnePutAwayWhileItWasNewStaysAwayWhenItStopsBeingNewThatDay()
+    {
+        Assert.False(IsBack(Logged([Error("System.Exception", AnUnknown, Hour(71), Hour(0, 500))]), Now, Now.AddHours(1)));
     }
 
     [Theory]
