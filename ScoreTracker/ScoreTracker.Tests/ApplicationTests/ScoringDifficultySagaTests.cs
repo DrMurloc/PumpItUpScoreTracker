@@ -85,11 +85,60 @@ public sealed class ScoringDifficultySagaTests
             .ReturnsAsync(Array.Empty<Chart>());
         var saga = Build(charts: charts);
 
-        await saga.Consume(ContextOf(new RecalculateChartLetterDifficultiesCommand()));
+        await saga.Consume(ContextOf(new RecalculateChartLetterDifficultiesCommand(MixEnum.Phoenix)));
 
-        charts.Verify(c => c.UpdateChartLetterDifficulties(It.IsAny<IEnumerable<ChartLetterGradeDifficulty>>(),
-                It.IsAny<CancellationToken>()),
+        charts.Verify(c => c.UpdateChartLetterDifficulties(It.IsAny<MixEnum>(),
+                It.IsAny<IEnumerable<ChartLetterGradeDifficulty>>(), It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-009")]
+    [Trait("Verifies", "SCLVL-013")]
+    public async Task EachMixsRunWorksOutItsOwnDifficultyByLetterOfTheChartsOnBoth()
+    {
+        var (passedOnPhoenix, passedOnPhoenix2, player) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var kept = new Dictionary<MixEnum, ChartLetterGradeDifficulty[]>();
+        var charts = new Mock<IChartRepository>();
+        var scores = new Mock<IScoreReader>();
+        var playerStats = new Mock<IPlayerStatsReader>();
+        foreach (var (mix, passed) in new[] { (MixEnum.Phoenix, passedOnPhoenix), (MixEnum.Phoenix2, passedOnPhoenix2) })
+        {
+            charts.Setup(c => c.GetCharts(mix, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(), null,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync((MixEnum _, DifficultyLevel? level, ChartType? type, IEnumerable<Guid>? _, CancellationToken _) =>
+                    level == 20 && type == ChartType.Single
+                        ? new[] { passedOnPhoenix, passedOnPhoenix2 }
+                            .Select(id => new ChartBuilder().WithId(id).WithMix(mix).WithLevel(20).Build()).ToArray()
+                        : Array.Empty<Chart>());
+            scores.Setup(s => s.GetScores(mix, ChartType.Single, DifficultyLevel.From(20), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { (player, new RecordedPhoenixScore(passed, 990_000, null, false, DateTimeOffset.MinValue)) });
+            playerStats.Setup(p => p.GetStats(mix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { Stats(player, 20.5) });
+            charts.Setup(c => c.UpdateChartLetterDifficulties(mix, It.IsAny<IEnumerable<ChartLetterGradeDifficulty>>(),
+                    It.IsAny<CancellationToken>()))
+                .Callback((MixEnum _, IEnumerable<ChartLetterGradeDifficulty> worked, CancellationToken _) =>
+                    kept[mix] = worked.ToArray())
+                .Returns(Task.CompletedTask);
+            charts.Setup(c => c.GetChartLetterGradeDifficulties(mix, It.IsAny<IEnumerable<Guid>>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => kept[mix]);
+        }
+
+        var saga = Build(charts, scores, playerStats);
+
+        await saga.Consume(ContextOf(new RecalculateChartLetterDifficultiesCommand(MixEnum.Phoenix)));
+        await saga.Consume(ContextOf(new RecalculateChartLetterDifficultiesCommand(MixEnum.Phoenix2)));
+
+        async Task<(double, double)> OnS(MixEnum mix)
+        {
+            var found = await saga.Handle(
+                new GetChartLetterDifficultiesQuery(mix, [passedOnPhoenix, passedOnPhoenix2]), CancellationToken.None);
+            return (found[passedOnPhoenix][ParagonLevel.S], found[passedOnPhoenix2][ParagonLevel.S]);
+        }
+
+        Assert.Equal((50, 0), await OnS(MixEnum.Phoenix));
+        Assert.Equal((0, 50), await OnS(MixEnum.Phoenix2));
     }
 
     [Fact]

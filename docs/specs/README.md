@@ -132,6 +132,7 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
 - RECAP-022 Where a recap is linked from (removed 2026-12-26): those places lead to the 2026 recap. Replaced by DECK-023.
 - RECAP-023 A signed-in player is pointed at their recap once (removed 2026-12-26): the 2026 recap has a dialog of its own. Replaced by DECK-024.
+- SCLVL-012 A chart keeps one Difficulty By Letter for every mix (removed 2027-01-02): each mix keeps its own. Replaced by SCLVL-013.
 - SEARCH-001 One search box on every page, in the app bar or a sheet (removed 2026-12-24): the app bar has a search of its own. Replaced by SEARCH-013.
 - SEARCH-002 Three sections in a fixed order, each capped and labelled (removed 2026-12-24): the search finds pages, folders and communities too, and leads with the answer. Replaced by SEARCH-015.
 - SEARCH-003 A blank box lists charts only (removed 2026-12-24): it shows where the player was last. Replaced by SEARCH-014.

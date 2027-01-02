@@ -27,7 +27,6 @@ public sealed class ChartAttemptDbContext : DbContext
     public DbSet<UserSettingsEntity> UserSettings { get; set; }
     public DbSet<UserApiTokenEntity> UserApiToken { get; set; }
     public DbSet<CountryEntity> Country { get; set; }
-    public DbSet<ChartLetterDifficultyEntity> ChartLetterDifficulty { get; set; }
     public DbSet<FeatureToggleEntity> FeatureToggle { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)

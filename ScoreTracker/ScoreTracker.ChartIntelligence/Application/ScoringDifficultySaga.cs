@@ -33,7 +33,8 @@ namespace ScoreTracker.ChartIntelligence.Application
         public async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<ParagonLevel, double>>> Handle(
             GetChartLetterDifficultiesQuery request, CancellationToken cancellationToken)
         {
-            return (await _chartRepository.GetChartLetterGradeDifficulties(request.ChartIds, cancellationToken))
+            return (await _chartRepository.GetChartLetterGradeDifficulties(request.Mix, request.ChartIds,
+                    cancellationToken))
                 .ToDictionary(d => d.ChartId,
                     d => (IReadOnlyDictionary<ParagonLevel, double>)d.Percentiles
                         .ToDictionary(kv => kv.Key, kv => kv.Value));
@@ -106,7 +107,7 @@ namespace ScoreTracker.ChartIntelligence.Application
                 updates.Add(new ChartLetterGradeDifficulty(chartKv.Key, percentiles, weight));
             }
 
-            await _chartRepository.UpdateChartLetterDifficulties(updates, cancellationToken);
+            await _chartRepository.UpdateChartLetterDifficulties(mix, updates, cancellationToken);
         }
 
         public async Task Consume(ConsumeContext<RecalculateChartLetterDifficultiesCommand> context)

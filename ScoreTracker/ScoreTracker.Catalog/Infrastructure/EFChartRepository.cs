@@ -185,17 +185,19 @@ internal sealed class EFChartRepository : IChartRepository
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task UpdateChartLetterDifficulties(IEnumerable<ChartLetterGradeDifficulty> difficulties,
-        CancellationToken cancellationToken = default)
+    public async Task UpdateChartLetterDifficulties(MixEnum mix, IEnumerable<ChartLetterGradeDifficulty> difficulties,
+        CancellationToken cancellationToken)
     {
+        var mixId = MixIds.For(mix);
         var models = difficulties.ToArray();
         var chartIds = models.Select(c => c.ChartId).Distinct().ToArray();
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
-        var entities = (await database.ChartLetterDifficulty.Where(c => chartIds.Contains(c.ChartId))
+        var entities = (await database.Set<ChartMixLetterDifficultyEntity>()
+                .Where(c => c.MixId == mixId && chartIds.Contains(c.ChartId))
                 .ToArrayAsync(cancellationToken))
             .ToDictionary(e => (e.ChartId, Enum.Parse<ParagonLevel>(e.LetterGrade)));
-        var toAdd = new List<ChartLetterDifficultyEntity>();
+        var toAdd = new List<ChartMixLetterDifficultyEntity>();
         foreach (var model in models)
         foreach (var letter in model.Percentiles.Keys)
             if (entities.ContainsKey((model.ChartId, letter)))
@@ -205,9 +207,10 @@ internal sealed class EFChartRepository : IChartRepository
             }
             else
             {
-                toAdd.Add(new ChartLetterDifficultyEntity
+                toAdd.Add(new ChartMixLetterDifficultyEntity
                 {
                     ChartId = model.ChartId,
+                    MixId = mixId,
                     LetterGrade = letter.ToString(),
                     Percentile = model.Percentiles[letter],
                     WeightedSum = model.WeightedSum[letter]
@@ -218,14 +221,15 @@ internal sealed class EFChartRepository : IChartRepository
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<ChartLetterGradeDifficulty>> GetChartLetterGradeDifficulties(
-        IEnumerable<Guid>? chartIds = null, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ChartLetterGradeDifficulty>> GetChartLetterGradeDifficulties(MixEnum mix,
+        IEnumerable<Guid> chartIds, CancellationToken cancellationToken)
     {
+        var mixId = MixIds.For(mix);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var charts = database.ChartLetterDifficulty.AsQueryable();
-        if (chartIds != null) charts = charts.Where(c => chartIds.Contains(c.ChartId));
 
-        return (await charts.ToArrayAsync(cancellationToken))
+        return (await database.Set<ChartMixLetterDifficultyEntity>()
+                .Where(c => c.MixId == mixId && chartIds.Contains(c.ChartId))
+                .ToArrayAsync(cancellationToken))
             .GroupBy(e => e.ChartId)
             .ToDictionary(e => e.Key, e => e.ToArray())
             .Select(kv => new ChartLetterGradeDifficulty(kv.Key,
