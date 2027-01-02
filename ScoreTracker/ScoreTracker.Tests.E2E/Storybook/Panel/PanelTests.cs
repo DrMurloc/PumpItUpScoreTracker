@@ -342,6 +342,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     {
         var letThemCome = await TypeWhilePlayersAreOnTheirWayAsync(Engine.Chrome, Rival, SomebodyInYourCommunity, WithoutAFlag);
         await Expect(Panel.Locator("[data-panel=found] .sh-wait")).ToBeVisibleAsync();
+        await Panel.EvaluateAsync("panel => Promise.all(panel.getAnimations().map(opening => opening.finished))").WaitAsync(StorybookFixture.LongerThanItEverTakes);
         var before = await Rows.First.BoundingBoxAsync();
         await Page.Keyboard.PressAsync("ArrowRight");
 
