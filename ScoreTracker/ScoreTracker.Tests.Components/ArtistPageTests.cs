@@ -200,11 +200,13 @@ public sealed class ArtistPageTests : ComponentTestBase
     {
         var theirs = Open(BanYa() with { PassedOnTheMix = 212, Theirs = Nobodys }, isSignedIn: true);
         var visitors = Open(Nimgo(), "?Show=All");
+        var ofOneChart = Open(Nimgo() with { ChartsOnTheMix = 1 });
 
         Assert.Equal("You’ve passed 212 of 540 on Phoenix 2. The ones you haven’t played", Read(theirs.Find(".sp-meter")));
         Assert.Equal(["/Charts?Filter=artist = 'BanYa'", "/Charts?Filter=artist = 'BanYa' and played = false"], theirs.FindAll(".sp-meter a").Select(Decoded));
         Assert.Equal("--w:0.3926", theirs.Find(".sp-meter > i").GetAttribute("style"));
         Assert.Equal("Sign in to see how many of the 564 charts on Phoenix 2 you’ve passed.", Read(visitors.Find(".sp-hat")));
+        Assert.Equal("Sign in to see if you’ve passed the one chart on Phoenix 2.", Read(ofOneChart.Find(".sp-hat")));
         Assert.Equal("/Login?returnUrl=/StepArtists/nimgo?Show=All", Decoded(visitors.Find(".sp-hat a")));
         Assert.Empty(visitors.FindAll(".sp-meter"));
         Assert.Empty(theirs.FindAll(".sp-hat"));

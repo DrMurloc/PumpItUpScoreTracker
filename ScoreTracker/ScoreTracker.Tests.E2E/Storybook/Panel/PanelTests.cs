@@ -472,7 +472,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Expect(Panel).ToBeVisibleAsync();
 
         await TypeAsync("phoenix");
-        Assert.Equal(["Phoenix"], await WordsOf(Marked));
+        await Expect(Marked.Locator("[data-part=name]")).ToHaveTextAsync("Phoenix");
         await Page.Keyboard.PressAsync("ArrowUp");
         Assert.Equal(["Switch to Phoenix"], await WordsOf(Marked));
         await Page.Keyboard.PressAsync("Enter");

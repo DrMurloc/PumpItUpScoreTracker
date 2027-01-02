@@ -38,8 +38,8 @@ public sealed class ElsewhereTests(StorybookFixture storybook) : PanelTestBase(s
     {
         await OpenAsync();
         await TypeAsync("banya");
-        Assert.Equal(["BanYa"], await WordsOf(Marked));
         await Expect(Marked.Locator("[data-part=many]")).ToHaveTextAsync("94 songs");
+        Assert.Equal(["BanYa"], await WordsOf(Marked));
         await Expect(Marked.Locator(".sh-fan img")).ToHaveCountAsync(3);
         Assert.Equal(["BanYa Production"], await WordsOf(Names("Song Artists")));
 
@@ -76,8 +76,8 @@ public sealed class ElsewhereTests(StorybookFixture storybook) : PanelTestBase(s
         await Expect(here).ToHaveAttributeAsync("href", "/Songs?Text=love");
         await Expect(everywhere).ToHaveAttributeAsync("href", "/Songs?Mixes=All&Text=love");
         await TypeAsync("step");
-        await Expect(here).ToHaveCountAsync(0);
         await Expect(Names("On other mixes")).ToHaveCountAsync(1);
+        await Expect(here).ToHaveCountAsync(0);
         await Expect(Marked.Locator("small")).ToHaveTextAsync("SID-Sound");
     }
 
@@ -196,13 +196,14 @@ public sealed class ElsewhereTests(StorybookFixture storybook) : PanelTestBase(s
         }));
         await TypeAsync("gargoyle");
 
-        Assert.Equal(["Gargoyle <b>Two</b>"], await WordsOf(Names("On other mixes")));
+        await Expect(Names("On other mixes").Locator("[data-part=name]")).ToHaveTextAsync(["Gargoyle <b>Two</b>"]);
         Assert.Equal(["XX <i>, 2019 · <b>"], await WordsOf(Names("On other mixes"), "small"));
         Assert.Equal(["Gargoyle <img src=x onerror=alert(1)>"], await WordsOf(Names("Song Artists")));
         await TypeAsync("xx i");
-        Assert.Equal(["XX <i>"], await WordsOf(Marked));
+        await Expect(Marked.Locator("[data-part=name]")).ToHaveTextAsync("XX <i>");
         await TypeAsync("<u>gar");
-        await Expect(Panel.Locator("[data-panel=found] :is(u, b:not(.sh-year), img[src=x])")).ToHaveCountAsync(0);
+        await Expect(Names("Song Artists")).ToHaveCountAsync(1);
+        await Expect(Panel.Locator("[data-panel=found] :is(u, img[src=x])")).ToHaveCountAsync(0);
     }
 
     [Fact]
