@@ -20,6 +20,7 @@
     private bool _isOpen;
     private bool _plays;
     private bool _isGone;
+    private int _opens;
 
     [Parameter] [EditorRequired] public Listed Of { get; set; }
 
@@ -40,6 +41,9 @@
     [JSInvokable]
     public async Task<bool> Open(Guid chart, string? mix, bool plays, string? asked)
     {
+        var mine = ++_opens;
+        await Task.Yield();
+        if (_isGone || mine != _opens) return true;
         await ReadChartsNextToAsync(chart, asked);
         var pressed = _charts.FirstOrDefault(each => each.Id == chart);
         if (pressed != null && Enum.TryParse<MixEnum>(mix, out var on) && on != pressed.Mix)
