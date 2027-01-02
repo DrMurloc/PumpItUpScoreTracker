@@ -367,6 +367,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.CloseAsync();
         await OpenAsync(width: 390);
         await Menu.TapAsync();
+        await UntilWhatIsOnOtherMixesIsThereAsync();
         await TypeAsync("twis");
         await ExpectAnIconAloneAsync(Rows.Last.Locator(".sh-mark"), "Rival");
         return;
@@ -415,15 +416,21 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
     {
         var mayCome = new TaskCompletionSource();
         await OpenAsync(engine: engine);
+        await UntilWhatIsOnOtherMixesIsThereAsync();
         await Page.RouteAsync("**/Search/People/**", async route =>
         {
             await mayCome.Task;
             await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{string.Join(',', players.DefaultIfEmpty(Rival))}]" });
         });
-        await Box.ClickAsync();
         await Box.FillAsync("twis");
         await Expect(Rows).ToHaveCountAsync(1);
         return mayCome.SetResult;
+    }
+
+    private async Task UntilWhatIsOnOtherMixesIsThereAsync()
+    {
+        await TypeAsync("adios");
+        await Expect(Panel.GetByRole(AriaRole.Group, new LocatorGetByRoleOptions { Name = "On other mixes" })).ToBeVisibleAsync();
     }
 
     [Fact]
