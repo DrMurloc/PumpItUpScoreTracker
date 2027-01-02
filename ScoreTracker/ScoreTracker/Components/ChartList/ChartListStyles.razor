@@ -121,6 +121,14 @@
 
     @@media (min-width: 960px) {
         .cl-search .piu-box { width: 12.625rem; }
+        .cl-top { flex-wrap: wrap; row-gap: .375rem; }
+        .cl-tabs { flex: 1000 1 min-content; max-width: max-content; }
+        .cl-tabs > a { flex: 0 1 auto; flex-wrap: wrap; box-sizing: border-box; height: calc(1.1 * var(--type-title) + .5rem + 2px); overflow: hidden; }
+        .cl-tabs > [aria-current] { flex: none; height: auto; }
+        .cl-tools { flex: 1 1 min-content; }
+        .cl-tools > :not(.cl-sort) { flex: none; }
+        .cl-sort > .label { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5lh 0; height: 1.2lh; margin-bottom: -.2lh; overflow: hidden; }
+        .cl-sort .as { white-space: normal; }
     }
 
     @@media (min-width: 960px) and (max-width: 1239.98px) {

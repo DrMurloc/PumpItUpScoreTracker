@@ -237,6 +237,32 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhereALanguageNeedsMoreRoomTheSortsWayGoesFirstThenTheNumbersAndThenTheToolsTakeALineOfTheirOwn(Engine engine)
+    {
+        await OpenListAsync(engine, "?Mixes=All");
+        await UntilItIsLiveAsync();
+
+        var seen = await Page.EvaluateAsync<string[]>("""
+            () => {
+              const top = document.querySelector('[data-cl-live] .cl-top'), find = what => top.querySelector(what), at = el => el.getBoundingClientRect(), shows = (el, within) => at(el).top < at(within).bottom - 2;
+              const name = find('.cl-tabs h1'), sort = find('.cl-sort'), where = find('.cl-where'), numbers = [...top.querySelectorAll('.cl-tabs small')], seen = [];
+              for (let more = 0; at(where).top < at(name).bottom; more += 5) {
+                name.style.paddingRight = `${more}px`;
+                const isBeside = Math.abs(at(sort).top - at(where).top) < 20, edge = Math.max(...[...top.querySelectorAll('.cl-tabs > a')].map(tab => at(tab).right));
+                const says = [shows(find('.cl-sort .as'), find('.cl-sort .label')) && 'the way', numbers.every(number => shows(number, number.parentElement)) && 'the numbers', isBeside && 'one line', (at(where).top < at(name).bottom && at(where).left < edge || isBeside && at(sort).left < at(where).right) && 'OVER EACH OTHER'].filter(Boolean).join(', ');
+                if (seen.at(-1) !== says) seen.push(says);
+              }
+              return seen;
+            }
+            """);
+
+        Assert.Equal(["the way, the numbers, one line", "the numbers, one line", "one line", "the way, the numbers"], seen.Take(4));
+        Assert.DoesNotContain(seen, each => each.Contains("OVER", StringComparison.Ordinal));
+    }
+
+    [Theory]
     [Trait("Verifies", "CHLIST-007")]
     [Trait("Verifies", "CHLIST-012")]
     [InlineData(".piu-pager a[href*='Page=2']", "Page=2")]
