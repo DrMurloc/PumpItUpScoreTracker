@@ -49,6 +49,10 @@
                     <div class="wide"><PressLine Title="@button.Name" Run="run" Now="Now" Reason="@Reasons(run)" OnAgain="@(button == WorkOut ? WorkOutAsync : LookAsync)" /></div>
                 }
             }
+            @if (steps.Refused is { } refused)
+            {
+                <div class="wide again"><p>Release @refused.Number.ToString("000000") wasn’t loaded, and it isn’t tried again. @refused.Why</p><Button Size="LibrarySize.Small" Href="@AdminParts.StepChartsFromAFile.Opens">@AdminParts.StepChartsFromAFile.Name</Button></div>
+            }
         </div>
     }
     else

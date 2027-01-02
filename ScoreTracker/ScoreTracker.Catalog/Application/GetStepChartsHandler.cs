@@ -9,12 +9,12 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Application;
 
-internal sealed class GetStepChartsHandler(StepChartDesk desk, IGitHubClient gitHub, IChartRepository charts, IChartStepChartRepository stepCharts) : IRequestHandler<GetStepChartsQuery, StepChartsRecord>
+internal sealed class GetStepChartsHandler(StepChartDesk desk, IGitHubClient gitHub, IChartRepository charts, IChartStepChartRepository stepCharts, IStepChartReleaseRepository releases) : IRequestHandler<GetStepChartsQuery, StepChartsRecord>
 {
     public async Task<StepChartsRecord> Handle(GetStepChartsQuery request, CancellationToken cancellationToken)
     {
         var (found, look, work) = desk.Now;
-        return new StepChartsRecord(await InBrief(work is { IsLoaded: true } ? work.Files.Version : null, cancellationToken), gitHub.HasToken) { Found = found, Look = look, Work = work };
+        return new StepChartsRecord(await InBrief(work is { IsLoaded: true } ? work.Files.Version : null, cancellationToken), gitHub.HasToken) { Found = found, Look = look, Work = work, Refused = new ReleasesMet(await releases.GetAll(cancellationToken)).Refused };
     }
 
     private async Task<StepChartsInBrief?> InBrief(string? workedOut, CancellationToken cancellationToken)

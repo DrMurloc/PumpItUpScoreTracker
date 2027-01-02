@@ -100,7 +100,7 @@ public sealed class StepChartSagaTests
 
     private Task FindAsync() => Saga.Consume(Message(new FindStepChartReleaseCommand()));
 
-    private Task<StepChartsRecord> Shown() => new GetStepChartsHandler(_desk, _gitHub.Object, _charts.Object, _stepCharts.Object).Handle(new GetStepChartsQuery(), CancellationToken.None);
+    private Task<StepChartsRecord> Shown() => new GetStepChartsHandler(_desk, _gitHub.Object, _charts.Object, _stepCharts.Object, _releases).Handle(new GetStepChartsQuery(), CancellationToken.None);
 
     private void GivenTheRunIs(params Func<GitHubRun>[] runs)
     {
@@ -350,6 +350,22 @@ public sealed class StepChartSagaTests
         _stepCharts.Setup(s => s.GetChartsWithOne(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync((IReadOnlyCollection<Guid> among, CancellationToken _) => among.Take(there).ToHashSet());
 
         Assert.Equal(new StepChartsInBrief("1.04.0", songs, charts, without), (await Shown()).Update);
+    }
+
+    [Theory]
+    [Trait("Verifies", "STEPREL-001")]
+    [InlineData(-1, true, null, 10927)]
+    [InlineData(1, false, null, 10927)]
+    [InlineData(1, true, null, null)]
+    [InlineData(1, false, "It has no version.txt.", 11027)]
+    public async Task ARefusedReleaseIsShownUntilANewerOneIsLoadedOrRefused(int theOtherIsDaysNewer, bool isLoaded, string? whyNot, int? shown)
+    {
+        _releases.Met.Add(new MetRelease(Now, 10927, null, "It’s called 010927, and its version.txt says 122526."));
+        _releases.Met.Add(new MetRelease(Now.AddDays(theOtherIsDaysNewer), 11027, isLoaded ? Now.AddDays(2) : null, whyNot));
+
+        var refused = (await Shown()).Refused;
+
+        Assert.Equal(shown == null ? null : new RefusedRelease(shown.Value, whyNot ?? "It’s called 010927, and its version.txt says 122526."), refused);
     }
 
     [Fact]

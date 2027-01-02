@@ -139,6 +139,21 @@ public sealed class StepChartsTests : AdminTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPREL-001")]
+    public void ARefusedReleaseStandsBesideTheRestWithWhyAndTheWayInByHand()
+    {
+        Steps = Steps with { Refused = new RefusedRelease(10927, "The zip can’t be read: <b>an outside text</b>") };
+
+        var page = Open();
+
+        Assert.Equal(("1.04.0 has none yet Players publish them. The last patches took two to three weeks.", TheLook), (Head(page), Words(TheButton(page))));
+        var (line, byHand) = (Panel(page).QuerySelector(".again > p")!, Panel(page).QuerySelector(".again > a")!);
+        Assert.Equal("Release 010927 wasn’t loaded, and it isn’t tried again. The zip can’t be read: <b>an outside text</b>", line.TextContent);
+        Assert.Equal(("Load step charts from a file", "/Admin/PiuCenter"), (Words(byHand), byHand.GetAttribute("href")));
+        Assert.Empty(page.FindAll(".ad-news, #do-step-charts [data-tone=danger], #do-step-charts [data-tone=caution]"));
+    }
+
+    [Fact]
     [Trait("Verifies", "STEPREL-003")]
     public void RepairedChartsAreCountedAsWhatTheyAre()
     {

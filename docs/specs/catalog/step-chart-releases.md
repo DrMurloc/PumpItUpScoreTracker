@@ -29,10 +29,20 @@ comes in while the page is open.
 | none of its charts has a step chart | "{version} has none yet", and that the last ones took two to three weeks | Look for step files |
 | some of its charts have one | "{version} has its step charts", with how many songs and charts, and how many charts have none | Look for step files |
 
+When the newest release the site has met was refused (see STEPREL-005), the panel MUST also say that release's number,
+why it was refused and that it isn't tried again, and lead to where a release is loaded from a file (see PIUC-017). That
+MUST stay until a newer release or a snapshot uploaded by hand has loaded, or a newer release is refused in its turn.
+Nothing MUST turn yellow or red for it.
+
 #### Scenario: a week after an update
 - **GIVEN** 1.04.0 came in a week ago and nobody has published its step files
 - **WHEN** the maintainer opens `/Admin/Charts`
 - **THEN** it says "1.04.0 has none yet" and offers Look for step files
+
+#### Scenario: two days after a release was refused
+- **GIVEN** release 010927 was refused because 361 charts are missing, and nothing was loaded or uploaded since
+- **WHEN** the maintainer opens `/Admin/Charts`
+- **THEN** "Its step charts" still says that it wasn't loaded and why, and offers "Load step charts from a file"
 
 ### Requirement: STEPREL-002 Looking for step files
 Look for step files MUST compare the public collection's Phoenix 2 folder with the maintainer's repository and MUST find

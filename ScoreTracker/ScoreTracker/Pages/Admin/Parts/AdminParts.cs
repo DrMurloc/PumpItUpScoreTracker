@@ -35,6 +35,8 @@ public static class AdminParts
         Word = "Work out", Mixes = [MixEnum.Phoenix2, MixEnum.Phoenix], OnEachMix = ("Rebuild weekly highlights, {0}", "Work {0}’s weekly highlights out again"), Sends = mix => new RebuildWeeklyHighlightsCommand(mix), Asks = AsksForGood
     };
 
+    public static readonly AdminButton StepChartsFromAFile = new("piucenter-upload", "Load step charts from a file", "Upload PIU Center Snapshot", "Loads a release from a zip file", "When the button at the top can’t", new(Minutes, Again: Safe)) { Opens = "/Admin/PiuCenter" };
+
     public static readonly AdminPart Imports = new("Imports", "Imports", IconName.Upload, "Scores coming in, deep scans")
     {
         Jobs =
@@ -110,7 +112,7 @@ public static class AdminParts
             new("clear-cache", "Clear the chart cache", "Clear Cache", "Makes changes to charts, songs and videos show at once. By themselves they take a day, videos two weeks", "After a script that changes charts or songs", new(AtOnce, Again: Safe))
                 { Word = "Clear", Sends = _ => new ClearChartCacheCommand() },
             new("chart-video", "Change a chart’s video", "Update Chart", "Sets one chart’s video and channel", "When a video is wrong or missing", new(AtOnce, Undo: "Save the old one again")) { Form = ButtonForm.ChartVideo },
-            new("piucenter-upload", "Load step charts from a file", "Upload PIU Center Snapshot", "Loads a release from a zip file", "When the button at the top can’t", new(Minutes, Again: Safe)) { Opens = "/Admin/PiuCenter" },
+            StepChartsFromAFile,
             new("piucenter-bind", "Match PIU Center names to charts", "Bind Selected Chart", "Says which chart a PIU Center name belongs to", "When some are unmatched", new(AtOnce, Undo: No)) { Opens = "/Admin/PiuCenter" }
         ],
         Pages =

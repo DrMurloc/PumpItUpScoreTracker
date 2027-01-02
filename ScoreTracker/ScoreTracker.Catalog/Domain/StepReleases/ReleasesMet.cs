@@ -6,6 +6,8 @@ internal sealed class ReleasesMet(IReadOnlyList<MetRelease> met)
 {
     private readonly DateTimeOffset? _lastLoaded = met.Where(release => release.LoadedAt != null).Max(release => (DateTimeOffset?)release.PublishedAt);
 
+    public RefusedRelease? Refused => met.Where(release => !release.IsUnfinished).MaxBy(release => release.PublishedAt) is { LoadedAt: null, WhyNot: { } why } newest ? new RefusedRelease(newest.Number, why) : null;
+
     public StepChartRelease? NextOf(IEnumerable<StepChartRelease> published) =>
         published.Where(release => (_lastLoaded == null || release.PublishedAt > _lastLoaded) && met.All(other => other.PublishedAt != release.PublishedAt || other.WhyNot == null)).MaxBy(release => release.PublishedAt);
 
