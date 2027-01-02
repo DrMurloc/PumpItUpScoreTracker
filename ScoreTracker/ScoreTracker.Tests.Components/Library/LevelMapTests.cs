@@ -89,6 +89,16 @@ public sealed class LevelMapTests : ComponentTestBase
         Assert.Equal("4,940 charts", map.Find(".count").TextContent);
     }
 
+    [Fact]
+    [Trait("Verifies", "CHOOSE-004")]
+    public void WhereNoLevelIsNeededNoBarIsLitUntilOneIsAskedFor()
+    {
+        var map = Draw(p => p.AddUnmatched("data-optional", ""));
+
+        Assert.Empty(map.FindAll(".field [aria-pressed=true]"));
+        Assert.Equal("4,940 charts", map.Find(".count").TextContent);
+    }
+
     [Theory]
     [Trait("Verifies", "CHOOSE-003")]
     [InlineData("s20 d21", "S20 D21")]

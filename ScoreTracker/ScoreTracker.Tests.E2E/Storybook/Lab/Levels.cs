@@ -15,6 +15,7 @@ public sealed class Levels : LabPart
     public const string Arcade = "arcade";
     public const string Stubborn = "stubborn";
     public const string Few = "few";
+    public const string Optional = "optional";
 
     private const int AsManyAsAnOldMixHas = 20;
 
@@ -34,7 +35,7 @@ public sealed class Levels : LabPart
 
     protected override void OnInitialized() => (_lit, _isSuggested, _isSlim, _isArcadeOnly) = (Look switch
     {
-        Few => new HashSet<Folder>(),
+        Few or Optional => new HashSet<Folder>(),
         Groups => SampleLevels.D(21, 23),
         Suggested or Slim => SampleLevels.S(15, 18),
         _ => SampleLevels.S(15, 18).And(SampleLevels.D(21, 21))
@@ -43,7 +44,7 @@ public sealed class Levels : LabPart
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("div style=height:7rem;overflow:hidden", Draw.All(Drawn, Holds("heard", string.Join(" | ", _heard)), Holds("drawn", _drawn), Holds("cards", _cards), Holds("spread", _spread))));
-        builder.AddContent(1, Draw.Part<LevelMap>(("id", "map"), ("Mix", MixEnum.Phoenix2), ("Folders", _isArcadeOnly ? SampleLevels.ArcadeOnly() : Look == Few ? SampleLevels.Of(MixEnum.Phoenix2).Take(AsManyAsAnOldMixHas).ToArray() : SampleLevels.Of(MixEnum.Phoenix2)), ("Lit", _lit), ("Suggested", _isSuggested), ("Slim", _isSlim),
+        builder.AddContent(1, Draw.Part<LevelMap>(("id", "map"), ("Mix", MixEnum.Phoenix2), ("Folders", _isArcadeOnly ? SampleLevels.ArcadeOnly() : Look == Few ? SampleLevels.Of(MixEnum.Phoenix2).Take(AsManyAsAnOldMixHas).ToArray() : SampleLevels.Of(MixEnum.Phoenix2)), ("Lit", _lit), ("Suggested", _isSuggested), ("data-optional", Look == Optional ? "" : null), ("Slim", _isSlim),
             ("Spread", _spread), ("Odds", _odds), ("LeftOutBy", _isArcadeOnly ? "Arcade only" : null), ("Others", Look == Groups ? new LevelGroup[] { new(SampleLevels.S(23, 26), 1), new(SampleLevels.S(18, 22), 4) } : []),
             ("LitChanged", EventCallback.Factory.Create<IReadOnlySet<Folder>>(this, Hear)), ("SpreadChanged", EventCallback.Factory.Create<CardSpread>(this, spread => _spread = spread)), ("OddsChanged", EventCallback.Factory.Create<IReadOnlyDictionary<Folder, int>>(this, odds => _odds = odds)),
             ("OnNumber", EventCallback.Factory.Create<int>(this, cards => _cards = cards)), ("OnEnter", EventCallback.Factory.Create(this, () => _drawn++)), ("OnWhole", EventCallback.Factory.Create(this, () => _isSlim = false))));

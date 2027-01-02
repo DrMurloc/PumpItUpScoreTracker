@@ -11,7 +11,7 @@ else if (beyond.Length > 0)
 @Part(FilterPart.Level, @<text>
     @if (_folders.Count > 0)
     {
-        <LevelMap Mix="Newest" Folders="_folders" Lit="_lit" LitChanged="lit => OnLevels.InvokeAsync(lit.Select(folder => folder.AsLevel()).ToArray())" />
+        <LevelMap Mix="Newest" Folders="_folders" Lit="_lit" data-optional LitChanged="lit => OnLevels.InvokeAsync(lit.Select(folder => folder.AsLevel()).ToArray())" />
     }
     @if (Of(FilterKind.EverLevel) is [{ All: [var ever] }])
     {

@@ -129,7 +129,7 @@
     public IReadOnlyList<FolderCount> Folders { get; set; } = [];
 
     [Parameter]
-    [Says("The folders that are in. Empty while no level is asked for: then all of them are lit, and the first stroke or press takes the place of all.")]
+    [Says("The folders that are in. Empty while no level is asked for: then all of them are lit, and the first stroke or press takes the place of all. A page that does without a level too writes `data-optional` on the map: then none of them is, and the name of a row takes the whole row.")]
     public IReadOnlySet<Folder> Lit { get; set; } = new HashSet<Folder>();
 
     [Parameter]
@@ -203,6 +203,8 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
 
+    private bool DoesWithoutALevel => More?.ContainsKey("data-optional") == true;
+
     private IReadOnlySet<Folder> Held => _lit.Or(Lit);
 
     private int? Heard => RendererInfo.IsInteractive ? _heard : null;
@@ -217,7 +219,7 @@
 
     private CardSpread Shown => CanSpread ? Spread : CardSpread.Together;
 
-    private int Charts => Folders.Where(folder => IsLit(folder.Folder)).Sum(folder => folder.Left);
+    private int Charts => Folders.Where(folder => Held.Count == 0 || Held.Contains(folder.Folder)).Sum(folder => folder.Left);
 
     private string RowsInUse => string.Join(' ', _rows.Where(row => row.Folders.Any(folder => IsLit(folder.Folder))).Select(row => row.Place));
 
@@ -257,7 +259,7 @@
 
     private Task SpreadAsync(CardSpread to) => SpreadChanged.InvokeAsync(Spread == to ? CardSpread.Together : to);
 
-    private bool IsLit(Folder folder) => Held.Count == 0 || Held.Contains(folder);
+    private bool IsLit(Folder folder) => Held.Count == 0 ? !DoesWithoutALevel : Held.Contains(folder);
 
     private int PartsOf(Folder folder) => _odds.Or(Odds).GetValueOrDefault(folder, 1);
 
