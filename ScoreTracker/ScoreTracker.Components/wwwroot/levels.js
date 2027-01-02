@@ -6,7 +6,7 @@
   const folderAt = (map, code) => foldersIn(map).find(folder => folder.code === code), mapAt = el => el.closest?.(MAP), isAsleep = map => map.closest('[data-offline]') && !map.closest('[data-local]');
 
   const states = new WeakMap(), of = map => states.get(map) ?? states.set(map, { to: map.dataset.holds, view: null, sizes: '', at: null, pressed: null, anchor: null }).get(map);
-  const litOf = map => { const { to } = of(map); return to ? new Set(to.split(' ')) : new Set(foldersIn(map).map(({ code }) => code)); };
+  const litOf = map => { const { to } = of(map); return new Set(to ? to.split(' ') : is(map, 'optional') ? [] : foldersIn(map).map(({ code }) => code)); };
   const isFresh = map => { const { to } = of(map); return !to || is(map, 'suggested') && to === map.dataset.holds; }, chosen = map => of(map).to ? litOf(map) : new Set();
   const inOrder = (map, codes) => { const those = new Set(codes); return foldersIn(map).map(({ code }) => code).filter(code => those.has(code)); };
   const beside = (map, row, codes) => inOrder(map, [...isFresh(map) ? [] : [...chosen(map)].filter(code => rowOf(code) !== row), ...codes]);
@@ -27,7 +27,7 @@
     for (const button of all('.spread > button', map)) button.disabled = !isAskedFor || on.length < FEWEST_SPREAD || on.length > MOST_CARDS;
     for (const name of all('.name', map)) name.setAttribute('aria-pressed', String(rows.includes(name.dataset.row)));
     for (const cell of all('.spine > span', map)) for (const row of ROWS) cell.toggleAttribute(`data-${row}`, places.has(`${row}${row === PLAYERS ? cell.dataset.players : cell.dataset.level}`));
-    map.dataset.rows = rows.join(' '); showCount(map, on.reduce((sum, { bar }) => sum + +bar.dataset.left, 0)); showArrows(map, lit); showOthers(map, lit);
+    map.dataset.rows = rows.join(' '); showCount(map, (isAskedFor ? on : folders).reduce((sum, { bar }) => sum + +bar.dataset.left, 0)); showArrows(map, lit); showOthers(map, lit);
   };
   const showCount = (map, charts) => { const count = $('.count', map), [before, after] = (charts === 1 ? count.dataset.one : count.dataset.many).split('{0}'); [before, figure(map, charts), after].forEach((words, at) => write(count.children[at], words)); };
   const showArrows = (map, lit) => {
@@ -145,7 +145,7 @@
     const lit = [...chosen(map)], rest = lit.filter(code => rowOf(code) !== row), own = foldersIn(map).filter(folder => folder.row === row);
     if (!isWhole(map) && (row === PLAYERS || onPlayers(map))) { turn(map, row === PLAYERS && !onPlayers(map)); return; }
     if (rest.length < lit.length) { take(map, rest); follow(map, { always: true }); return; }
-    const levels = new Set(rest.filter(code => rowOf(code) !== PLAYERS).map(levelOf)), like = own.filter(({ level }) => levels.has(level)), usual = own.filter(({ level }) => level >= USUAL[0] && level <= USUAL[1]);
+    const levels = new Set(rest.filter(code => rowOf(code) !== PLAYERS).map(levelOf)), like = own.filter(({ level }) => levels.has(level)), usual = is(map, 'optional') ? [] : own.filter(({ level }) => level >= USUAL[0] && level <= USUAL[1]);
     take(map, beside(map, row, (row === PLAYERS ? own : [like, usual, own].find(some => some.length)).map(({ code }) => code))); follow(map);
   };
   document.addEventListener('click', e => {

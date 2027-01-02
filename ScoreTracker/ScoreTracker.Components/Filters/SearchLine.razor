@@ -6,7 +6,7 @@
 
 <div @attributes="More" class="piu-searchline">
     <p class="count" aria-hidden="true">@Sentence(Where)</p>
-    @if (Where is { Length: > MostOnAPhone })
+    @if (Where != null)
     {
         <p class="count in-short" aria-hidden="true">@Sentence(null)</p>
     }
@@ -19,8 +19,6 @@
 </div>
 
 @code {
-    private const int MostOnAPhone = 8;
-
     [Parameter]
     [EditorRequired]
     [Says("How many there are. It follows what’s typed.")]
@@ -31,7 +29,7 @@
     public ListOf Of { get; set; }
 
     [Parameter]
-    [Says("The name of the mix or the stretch that’s looked at, when it isn’t the mix in view: “on NX to Fiesta 2”. On a phone one of more than eight letters is left out.")]
+    [Says("The name of the mix or the stretch that’s looked at, when it isn’t the mix in view: “on NX to Fiesta 2”. On a phone it’s left out, upright and held sideways: the field needs the room, and the bar of mixes says it.")]
     public string? Where { get; set; }
 
     [Parameter]

@@ -221,6 +221,23 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
     });
 
     [Fact]
+    public Task AQuestionNobodyWaitsForAnyMoreIsNotWorkedOut() => Within(async () =>
+    {
+        var page = Open("?Mixes=All");
+        page.WaitForState(() => NumberOnXx(page) != null, LongerThanItEverTakes);
+        (_asked, _counted) = (0, 0);
+
+        await page.InvokeAsync(() =>
+        {
+            foreach (var words in new[] { "b", "be", "bee" }) _ = page.Instance.GoTo($"/Charts?Mixes=All&Text={words}");
+        });
+
+        Rests(page, "/Charts?Mixes=All&Text=bee", null);
+        page.WaitForAssertion(() => Assert.Equal(1_003, NumberOnXx(page)), LongerThanItEverTakes);
+        Assert.Equal((1, 1), (_asked, _counted));
+    });
+
+    [Fact]
     [Trait("Verifies", "CHLIST-007")]
     public Task APressThatWaitsIsForgottenWhenSomebodyGoesBack() => Within(async () =>
     {
@@ -522,11 +539,13 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
     public Task TheNumbersOfTheBarAndTheListNeverWaitForEachOtherAndTheLastOnesCount(bool newestFirst) => Within(async () =>
     {
         var page = Open("?Mixes=All");
-        Assert.Equal(1_000, NumberOnXx(page));
+        page.WaitForAssertion(() => Assert.Equal(1_000, NumberOnXx(page)), LongerThanItEverTakes);
         (_holds, _holdsTheNumbers) = (true, true);
 
         await Type(page, "b");
+        page.WaitForState(() => _counting.Count == 1, LongerThanItEverTakes);
         await Type(page, "bee");
+        page.WaitForState(() => _counting.Count == 2, LongerThanItEverTakes);
         foreach (var (asked, answer) in newestFirst ? _counting.AsEnumerable().Reverse().ToArray() : _counting.ToArray()) await page.InvokeAsync(() => answer.SetResult(NumbersOf(asked)));
         page.WaitForAssertion(() => Assert.Equal(1_003, NumberOnXx(page)), LongerThanItEverTakes);
         Assert.Equal("true", page.Find("[data-cl-live]").GetAttribute("aria-busy"));
@@ -598,7 +617,7 @@ public sealed class ChartListOvertakingTests : ComponentTestBase
     public Task WhereAQuickFilterCantGoAlongTheBarIsCountedAnewOnceTheThumbLetsGo(string letsGo) => Within(async () =>
     {
         var page = Open($"?Mixes=All&Filter={NewThere}");
-        Assert.Equal((1_500, 1), (NumberOnXx(page), _counted));
+        page.WaitForAssertion(() => Assert.Equal((1_500, 1), (NumberOnXx(page), _counted)), LongerThanItEverTakes);
         _holds = letsGo == "before the list was there";
 
         if (letsGo != "at once") await Slide(page, isResting: true, MixEnum.Prex3);

@@ -69,6 +69,21 @@ public sealed class DetailsOverAPageTests : ComponentTestBase
     }
 
     [Fact]
+    public async Task ThePressNobodyWaitsForAnyMoreIsNotWorkedOut()
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetStepArtistQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new ArtistAtAnAddress<StepArtistPage>(null));
+        var details = RenderComponent<DetailsOverAPage>(p => p.Add(d => d.Of, Listed.StepArtists).Add(d => d.Address, "nimgo").Add(d => d.Mix, Phoenix2));
+        Task<bool>[] pressed = [];
+
+        await details.InvokeAsync(() => { pressed = new[] { "level = S20", "level = S21", "level = S22" }.Select(filter => details.Instance.Open(Guid.NewGuid(), null, false, $"?Filter={filter}")).ToArray(); });
+
+        var areAnswered = await Task.WhenAll(pressed);
+        Assert.Equal([true, true, false], areAnswered);
+        Mediator.Verify(m => m.Send(It.Is<GetStepArtistQuery>(q => q.Filter == "level = S22"), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(It.IsAny<GetStepArtistQuery>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "DETAILS-024")]
     public async Task AScoreSavedInTheDetailsIsDrawnOnThePageBehindThemAtOnce()
     {

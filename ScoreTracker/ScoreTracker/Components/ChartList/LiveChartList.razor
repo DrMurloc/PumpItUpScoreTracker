@@ -241,6 +241,8 @@
             (_goes, _asked) = (goes(asked), asked);
             if (!isCounted) _ = InTheBackgroundAsync(CountAsync(asked));
             StateHasChanged();
+            await Task.Yield();
+            if (_isGone || mine != _reads) return;
             var (news, isAllSaved) = (_news, _saves == 0);
             var list = HasNews ? await ShownList.ReadAsync(Mediator, _list!.Mix, Reader, asked, until) : await _list!.AskAsync(Mediator, asked, until);
             if (_isGone || mine != _reads) return;
@@ -276,6 +278,8 @@
         var mine = ++_counts;
         if (asked.Address.Mixes == null) _numbers = null;
         if (asked.NumbersFor(Reader) is not { } question) return;
+        await Task.Yield();
+        if (_isGone || mine != _counts) return;
         var numbers = await Mediator.Send(question);
         if (_isGone || mine != _counts) return;
         _numbers = numbers;

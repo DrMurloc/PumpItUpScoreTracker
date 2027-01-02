@@ -457,6 +457,7 @@ public sealed class DrawerOnTheListTests : ComponentTestBase
             : PressAsync(page, "Twists");
         var shut = TurnAsync(page, isOpen: false);
         await page.InvokeAsync(() => { _ = page.FindComponent<ChartListView>().Instance.OnLook.InvokeAsync(ChartListMixes.All); });
+        page.WaitForState(() => _heldLists.Count == 1, LongerThanItEverTakes);
         if (listFirst) await LetGoAsync(page, _heldLists);
         await LetGoAsync(page, _heldOffers);
         await page.InvokeAsync(help.SetResult);

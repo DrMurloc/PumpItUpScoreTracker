@@ -11,7 +11,7 @@ internal static class MixBarWords
 
     public static string Plain(ListOf of, int count, IStringLocalizer l) => of switch
     {
-        ListOf.Songs => l[count == 1 ? "{0} song" : "{0} songs"],
+        ListOf.Songs => l[count == 1 ? "Charts: {0} song" : "Charts: {0} songs"],
         ListOf.SongArtists => l[count == 1 ? "{0} song artist" : "{0} song artists"],
         ListOf.StepArtists => l[count == 1 ? "{0} step artist" : "{0} step artists"],
         _ => l[count == 1 ? "{0} chart" : "{0} charts"]

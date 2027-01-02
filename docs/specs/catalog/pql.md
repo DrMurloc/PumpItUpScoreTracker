@@ -140,7 +140,7 @@ name being a side of its own.
 | `CoOp3` | the co-ops for three players, also one that carries a level beside its players |
 | `SP20`, `HD20`, `DP20` | the Single Performances, Half-Doubles or Double Performances at 20, and nothing else |
 | `S`, `D`, `CoOp` | a whole side, whatever the level |
-| `Crazy9`, `AnotherHard9` | the charts with that name and number on a mix from before Exceed, with any name of CATALOG-006 written as one word; `Crazy` alone is every chart with that name |
+| `Crazy9`, `Hard8` | the charts with that name and number on a mix from before Exceed, with any of these names some mix has, written as one word: Normal, Hard, Crazy and Freestyle today, and the others are refused as no such value; `Crazy` alone is every chart with that name |
 
 #### Scenario: doubles without the half-doubles
 - **GIVEN** a mix holds doubles, Half-Doubles and Double Performances at 20
@@ -364,6 +364,7 @@ same charts, MUST read the same from then on, and MUST have brackets wherever `a
 | `score >= 990k`; `duration > 2 minutes` | `score >= 990000`; `duration > 2:00` |
 | `level = S20 and`; `(level = S20`; `songType = 'Remix` | `level = S20`; `(level = S20)`; `songType = 'Remix'` |
 | `level = S20 or level = D20 and passed = false` | `(level = S20 or level = D20) and passed = false` |
+| `crazy 9` | `level = Crazy9`, on a mix from before Exceed alone; anywhere else the field has to be written |
 
 #### Scenario: another spelling of a value
 - **GIVEN** a tool writes channels as `RiseVol1` and the machine as R!SE Vol.1
@@ -604,6 +605,10 @@ MUST be tried without each of its first eight conditions.
 | two answers are asked of a field that has one: `level = S20 and level = S21` | No chart has two answers for `level`. Did you mean either? | `level between S20-S21` |
 | every chart fits | Every chart fits this. | - |
 | only another mix has a value it names | Phoenix 2 has no `'J-Music'`. Another mix has. | - |
+| no mix looked at had an update it names, and another did: `version = '2.08.0'` on Phoenix 2 | There was no `'2.08.0'` on Phoenix 2. Phoenix had it. | - |
+| it names a mix whose songs nobody has: `onMix = 'Pro'` | Nobody has the charts of `'Pro'` yet. | - |
+| none does, and it asks for a `score` on a mix with legacy scoring | On XX there are letters, and no scores. | `grade >= 'S'` |
+| none does, and nobody knows that fact of any chart there: `passDifficulty` on XX | Nobody knows `passDifficulty` on XX. | - |
 | none does, and several mixes are asked, all of them from before Exceed: `level = S9` | Before Exceed a level had a name, on a scale of its own. | `level = Normal`, `level = Hard`, `level = Crazy` |
 | none does | Nothing fits all of it. Without `level = S20` it’s 1,734. With one condition alone: No chart fits this. | without that condition |
 | none does, and a name is why | No song is called just `'goodnight'`. | the nearest names |
@@ -797,8 +802,8 @@ chart is read on did to it.
 | `'Back'` | is on this mix of the main line, wasn't on the one right before it, and was on an older one |
 
 Levels MUST be compared on one scale alone: from The Prex 3 to Exceed nothing is uprated or downrated, and before
-Exceed only a chart that kept its level's name can be. A co-op's number of players is no level. A chart can be
-`'Back'` and uprated at once.
+Exceed only a chart that kept its level's name, or had none on file on both mixes, can be. A co-op's number of players
+is no level. A chart can be `'Back'` and uprated at once.
 
 #### Scenario: Bee's life
 - **GIVEN** a single of Bee came out on The Premiere 3 as a Crazy 9, was one on The Prex 3 too, was an S16 on XX and is an S17 on Phoenix and Phoenix 2, and was never an S9

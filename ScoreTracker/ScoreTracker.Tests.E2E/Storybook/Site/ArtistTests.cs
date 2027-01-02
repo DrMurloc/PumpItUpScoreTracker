@@ -12,9 +12,9 @@ public sealed class ArtistTests(StorybookFixture storybook) : LabTest(storybook)
 
     private ILocator More => Page.Locator("[data-sp-more]:visible");
 
-    private async Task OpenArtistAsync(Engine engine, Func<string, Task>? before = null)
+    private async Task OpenArtistAsync(Engine engine, Func<string, Task>? before = null, bool phone = false)
     {
-        await OpenAsync("SongArtist", engine, before: FromAnotherPageAsync);
+        await OpenAsync("SongArtist", engine, phone, FromAnotherPageAsync);
         await Page.RouteAsync("**/Artists/banya*", async route =>
         {
             var query = new Uri(route.Request.Url).Query;
@@ -27,12 +27,16 @@ public sealed class ArtistTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "ARTIST-005")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task TheRestOfTheSongsComeTwentyFourAtATimeWithoutAskingAndWithoutMovingThePage(Engine engine)
+    [InlineData(Engine.Chrome, false)]
+    [InlineData(Engine.Chrome, true)]
+    [InlineData(Engine.Safari, false)]
+    [InlineData(Engine.Safari, true)]
+    public async Task TheRestOfTheSongsComeTwentyFourAtATimeWithoutAskingAndWithoutMovingThePage(Engine engine, bool phone)
     {
-        await OpenArtistAsync(engine);
+        await OpenArtistAsync(engine, phone: phone);
         await Expect(Songs).ToHaveCountAsync(24);
+        await More.EvaluateAsync("more => more.scrollIntoView({ block: 'center' })");
+        await FramesAsync(2);
         await Page.EvaluateAsync("document.addEventListener('click', () => { window.pressedAt = scrollY; }, true)");
         var asked = Asked.Count(address => !address.Contains("piuimages", StringComparison.Ordinal));
 
@@ -41,6 +45,7 @@ public sealed class ArtistTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(Songs).ToHaveCountAsync(30);
         await Expect(More).ToHaveCountAsync(0);
         await Page.WaitForFunctionAsync("document.activeElement.textContent === 'Song 25'");
+        await FramesAsync(2);
         Assert.Equal(0, await Page.EvaluateAsync<double>("scrollY - window.pressedAt"));
         Assert.Equal(asked, Asked.Count(address => !address.Contains("piuimages", StringComparison.Ordinal)));
     }

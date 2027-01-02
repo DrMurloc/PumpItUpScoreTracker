@@ -335,6 +335,7 @@ public sealed class ChartListOverMixesPageTests : ComponentTestBase
         await page.Find(".piu-chart .acts button[aria-label='Record a score on XX']").ClickAsync(new());
         var form = page.FindComponent<RecordOnACard>();
         Assert.Contains("XX", Read(form.Find(".piu-dialog .head")), StringComparison.Ordinal);
+        Assert.Contains("--jacket:4rem", form.Find(".piu-jacket").GetAttribute("style"), StringComparison.Ordinal);
         Assert.Equal(MixEnum.XX, form.FindComponent<ScoreInPlace>().Instance.Mix);
         await page.InvokeAsync(() => form.FindComponent<ScoreInPlace>().Instance.OnSave.InvokeAsync(new ScoreEntry(XXLetterGrade.SS)));
 

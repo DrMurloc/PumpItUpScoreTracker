@@ -18,10 +18,11 @@ own spec (see LIB-001), as are the other parts for charts (see GAMELIB-001, CHAR
 LevelTrail MUST draw a chart's levels on the main line (see MIXKIT-006) as one line, with the same place for each mix
 on every chart, so that two can be compared: a step where the level changed, a gap where a mix didn't have the chart,
 and nothing past the last mix that did. A mix the viewer passed it on MUST be lit in the color of their grade, and one
-where their best is broken only shaded. A chart that one mix alone has had MUST have one short piece and "Only on
-{mix}" beside it, and one that was never on the main line those words alone. For a screen reader and a search engine
-the line MUST say in words where the chart came first, each level with the mix it had it from, which mixes in between
-were without it, the last one where it's gone by now, and the viewer's bests.
+where their best is broken only shaded. A chart that one mix alone has had MUST have one short piece and beside it
+"Only on {mix}", "New" where that's the newest mix, and on a mix from before Exceed its name and the level, "Prex 3,
+Crazy 7". One that was never on the main line MUST have those words alone. For a screen reader and a search engine the
+line MUST say in words where the chart came first, each level with the mix it had it from, which mixes in between were
+without it, since Exceed, the last one where it's gone by now, and the viewer's bests.
 
 #### Scenario: one step up
 - **GIVEN** Bee S19 was an S18 on NX and NX2, and has been an S19 on every mix that had it since
@@ -51,8 +52,9 @@ says over one scale of mixes that begins with the song's first, with the viewer'
 The mix in view's charts MUST come first, singles before doubles and by level, and then, under "Not on {mix}", those
 it hasn't got. A chart that isn't on the mix in view, and that one mix alone has had or only mixes beside the main
 line, MUST have no row and stand below them as a bubble, under "Only on {mix}". The mixes beside the main line MUST
-have their places behind it. The mixes' names MUST stand over the rows and stay in sight while the page scrolls. A row
-MUST be one press, wherever it's pressed, that hands the page its chart.
+have their places behind it. The mixes' names MUST stand over the rows and stay in sight while the page scrolls, but
+on a phone held sideways, where they scroll away. A row MUST be one press, wherever it's pressed, that hands the page
+its chart.
 
 #### Scenario: twenty-six charts
 - **GIVEN** Passacaglia has had 26 charts, 10 of them are on Phoenix 2, the mix in view, and each of the others was on one mix alone
@@ -71,9 +73,9 @@ has songs, those the song was on filled and the mix in view the brightest, and u
 year and what became of it: "on" or "new on" the mix in view, "until" its last mix, or "only on" its one. The charts
 that fit what was asked MUST be difficulty bubbles, 18 at most and then how many more there are, and the song's other
 charts MUST stand in one quiet line under them. With nothing asked over several mixes, the bubbles are the charts of
-the mix in view. What a border says of a chart (see GAMELIB-004) a line under its bubble MUST say here, the same thing
-first and in the same look. A list of songs MUST have the three looks a list of charts has (see GAMELIB-006), with
-length and BPM in the Table alone, and "–" there for what nobody knows.
+the mix in view or, where that has none, all of them. What a border says of a chart (see GAMELIB-004) a line under its
+bubble MUST say here, the same thing first and in the same look. A list of songs MUST have the three looks a list of
+charts has (see GAMELIB-006), with length and BPM in the Table alone, and "–" there for what nobody knows.
 
 #### Scenario: two of its charts fit
 - **GIVEN** 1948 has S18, S21, S24, S26, D24, D27 and D29 on Phoenix 2, and PlayerTwo has passed S21 there
@@ -226,9 +228,9 @@ such charts behind both, and MUST say whether it's on. A press MUST turn it on o
 MUST stay in its place and answer no press unless it's on. Five of them MUST fit into one row on a screen 390 pixels
 wide in each of the nine languages (see LANG-001), with every word in sight.
 
-#### Scenario: five on a phone, in German
-- **GIVEN** a page has five quick filters, and their words are longer in German than in English
-- **WHEN** a player whose phone is 390 pixels wide opens it in German
+#### Scenario: five on a phone, in French
+- **GIVEN** a page has five quick filters, and their words are longer in French than in English
+- **WHEN** a player whose phone is 390 pixels wide opens it in French
 - **THEN** all five stand in one row, each with its number and all its words
 
 #### Scenario: nothing to leave
@@ -237,10 +239,12 @@ wide in each of the nine languages (see LANG-001), with every word in sight.
 - **THEN** the one for it says 0, and a press on it does nothing
 
 ### Requirement: MIXKIT-011 The search line is a sentence with a field in it
-SearchLine MUST read as one sentence: how many there are of what, "with", or "called" where only names are searched,
-and a field that says inside it what can be typed. The field MUST look like one, with a search icon at its right that
-turns into ✕ once something is typed, and a press on ✕, or Escape, MUST empty it and leave the caret in it. The number
-MUST follow what's typed, and a screen reader MUST hear it. What is typed MUST NOT be overwritten (see LIB-018).
+SearchLine MUST read as one sentence: how many there are of what, on which mix when it isn't the one in view, "with",
+or "called" where only names are searched, and a field that says inside it what can be typed. On a phone, upright and
+held sideways, the mix's name MUST be left out, so that the field has room. The field MUST look like one, with a
+search icon at its right that turns into ✕ once something is typed, and a press on ✕, or Escape, MUST empty it and
+leave the caret in it. The number MUST follow what's typed, and a screen reader MUST hear it. What is typed MUST NOT
+be overwritten (see LIB-018).
 
 #### Scenario: a name
 - **GIVEN** the line on a list of Phoenix 2's charts reads "4,940 charts with", and the field is empty

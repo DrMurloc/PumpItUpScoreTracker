@@ -224,7 +224,9 @@ The charts of every mix - their levels, note counts and slots, their songs and t
 updates (see VERSION-012) MUST be read from one copy PIU Scores keeps in memory. It MUST be made again once it's a day
 old, once the maintainer uses Clear Cache (see CATALOG-013), and after the site restarts. However many ask for it
 meanwhile it MUST be made once. A copy that is only a day old MUST answer until the new one is whole; otherwise
-whoever asks waits for the new one. A change to the catalog MUST show as the table says.
+whoever asks waits for the new one. A row that can't be read MUST be left out and written to the site's log, and every
+other chart MUST stay. Of two rows that place a chart on one mix the one with the lower id MUST count. A change to the
+catalog MUST show as the table says.
 
 | Change | Shows |
 |---|---|
@@ -247,8 +249,9 @@ whoever asks waits for the new one. A change to the catalog MUST show as the tab
 Clear the chart cache, on the admin home (see ADMIN-010) and called Clear Cache here, MUST make the copies the table
 marks refreshed again from their next read, at once, and MUST refresh nothing else; saving a chart's video on
 `/Admin/Charts`, a Bulk Add Charts batch and songs an update brings in make the same refresh (see VIDEO-011,
-BULKADD-015, PATCH-009). It MUST NOT be lost on a copy that is just being made: nobody who asks after it MUST get that
-one. Who may open the admin home is NAV-017's.
+BULKADD-015, PATCH-009). For the charts and the updates it MUST NOT be lost on a copy that is just being made: nobody
+who asks after it MUST get that one. A copy of the videos that is being read at that moment still stays. Who may open
+the admin home is NAV-017's.
 
 | Copy | Clear Cache |
 |---|---|

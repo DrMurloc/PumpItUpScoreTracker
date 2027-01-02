@@ -14482,7 +14482,7 @@
     <value>Reclassés</value>
   </data>
   <data name="Re-stepped" xml:space="preserve">
-    <value>Re-chorégraphiés</value>
+    <value>Pas refaits</value>
   </data>
   <data name="Re-stepped — {0} notes, was {1}." xml:space="preserve">
     <value>Re-chorégraphié — {0} notes, contre {1} avant.</value>

@@ -42,7 +42,8 @@ internal static class MadeUpSongPages
         return new ArtistAtAnAddress<SongArtistPage>(new SongArtistPage("BanYa", "/Artists/banya", Songs.Known)
         {
             Songs = all.Length, Charts = all.Length, SongsOnTheMix = here.Length, LastOn = asked.InView, Way = way, Ways = [(WayToLook.Here, here.Length), (WayToLook.All, all.Length)],
-            Came = [new SongsOfAMix(MixEnum.Exceed, all.Select(song => new SongOfAnArtist(song.Song, true)).ToArray())], Shown = way == WayToLook.All ? all : here
+            Came = [new SongsOfAMix(MixEnum.Exceed, all.Select(song => new SongOfAnArtist(song.Song, true)).ToArray())], Shown = way == WayToLook.All ? all : here,
+            Steppers = [new PersonInShort("EXC", "/StepArtists/exc", 9), new PersonInShort("NIMGO", "/StepArtists/nimgo", 7)]
         });
     }
 

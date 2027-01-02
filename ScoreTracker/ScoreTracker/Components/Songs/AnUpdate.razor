@@ -66,7 +66,7 @@
     private IEnumerable<RenderFragment> Facts(UpdatePage page)
     {
         yield return @<text>@(page.Name.ReleaseDate is { } day ? VersionStampText.Day(day) : L["Day unknown"])</text>;
-        yield return InASentence.With(page.Songs == 1 ? L["{0} song"] : L["{0} songs"], Bold(page.Songs));
+        yield return InASentence.With(page.Songs == 1 ? L["Charts: {0} song"] : L["Charts: {0} songs"], Bold(page.Songs));
         yield return @<a class="sp-name" href="@MixLinks.ToCharts(page.Name.Mix, _inView, $"version = {SongFilter.Quoted(page.Name.Version)}")">@InASentence.With(page.Charts == 1 ? L["{0} chart"] : L["{0} charts"], Bold(page.Charts))</a>;
         yield return InASentence.With(L["{0} never seen before"], Bold(page.NeverSeenBefore));
     }

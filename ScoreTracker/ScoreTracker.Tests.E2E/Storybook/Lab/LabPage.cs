@@ -104,6 +104,7 @@ public sealed class LabPage : ComponentBase
             "LiveLevels" => Draw.Live<Levels>(),
             "LiveSuggested" => Draw.Live<Levels>(("Look", Levels.Suggested)),
             "LiveFew" => Draw.Live<Levels>(("Look", Levels.Few)),
+            "LiveOptional" => Draw.Live<Levels>(("Look", Levels.Optional)),
             "LiveSlim" => Draw.Live<Levels>(("Look", Levels.Slim)),
             "LiveGroups" => Draw.Live<Levels>(("Look", Levels.Groups)),
             "LiveArcade" => Draw.Live<Levels>(("Look", Levels.Arcade)),

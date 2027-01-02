@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using static Microsoft.Playwright.Assertions;
@@ -80,6 +81,11 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
         await ShowsAsync("");
         await Expect(Field).ToHaveValueAsync("");
         await Page.GoForwardAsync();
+        await ShowsAsync("?Text=love");
+        await Expect(Field).ToHaveValueAsync("love");
+        await Field.FillAsync("bee");
+        await ShowsAsync("?Text=bee");
+        await BackAsync();
         await ShowsAsync("?Text=love");
         await Expect(Field).ToHaveValueAsync("love");
         Assert.True(await Page.EvaluateAsync<bool>("window.isTheSamePage"));
@@ -170,6 +176,39 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
     }
 
     [Theory]
+    [Trait("Verifies", "CHLIST-007")]
+    [InlineData(Engine.Chrome)]
+    public async Task AListThatWasPutInAnewIsTheOnlyOneWhoseAddressCountsOnceTheLineIsBackAgain(Engine engine)
+    {
+        await OpenListAsync(engine);
+        await UntilItIsLiveAsync();
+        await Quick("Not passed").ClickAsync();
+        await ShowsAsync("?Filter=passed = false");
+        await PutInAnewAsync();
+        await Field.PressSequentiallyAsync("love");
+        await ShowsAsync("?Text=love&Filter=passed = false");
+        await Page.EvaluateAsync("() => { window.written = []; for (const how of ['pushState', 'replaceState']) { const was = history[how]; history[how] = function (state, title, address) { window.written.push(address); return was.apply(this, arguments); }; } }");
+
+        Line.Cut();
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(1, Patiently);
+        Line.Restore();
+        await Expect(Page.Locator("[data-cl-live][data-offline]")).ToHaveCountAsync(0, Patiently);
+        await Page.Locator("[data-cl-live] .piu-pager a[href*='Page=2']").First.EvaluateAsync("link => link.click()");
+        await ShowsAsync("?Text=love&Filter=passed = false&Page=2");
+
+        Assert.DoesNotContain(await Page.EvaluateAsync<string?[]>("window.written"), address => address is not null && !address.Contains("Text=love", StringComparison.Ordinal));
+    }
+
+    private async Task PutInAnewAsync()
+    {
+        await List.EvaluateAsync("list => { list.dataset.before = ''; }");
+        await Page.EvaluateAsync("Blazor.pauseCircuit()");
+        await Page.EvaluateAsync("Blazor.resumeCircuit()");
+        await Expect(Page.Locator("[data-cl-live]:not([data-before])")).ToHaveCountAsync(1);
+        await Expect(List).ToHaveCountAsync(1);
+    }
+
+    [Theory]
     [Trait("Verifies", "CHLIST-005")]
     [InlineData(390, 844, 2)]
     [InlineData(844, 390, 1)]
@@ -196,6 +235,60 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
         await Expect(Page.Locator(".cl-table table:visible")).ToHaveCountAsync(hasColumns ? 1 : 0);
         await Expect(Page.Locator(".piu-chartrow:visible")).ToHaveCountAsync(hasColumns ? 0 : 24);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-001")]
+    [Trait("Verifies", "MIXKIT-011")]
+    [InlineData(Engine.Chrome, 390, 844, false)]
+    [InlineData(Engine.Chrome, 844, 340, false)]
+    [InlineData(Engine.Safari, 844, 340, false)]
+    [InlineData(Engine.Chrome, 1280, 800, true)]
+    public async Task OnAPhoneTheSearchLineLeavesTheMixOutAndTheFieldHasRoomForANameWhateverTheListIsSortedBy(Engine engine, int width, int height, bool isNamed)
+    {
+        const string aNameFits = """
+            () => {
+              const at = what => document.querySelector(`[data-cl-live] ${what}`).getBoundingClientRect(), field = at('.piu-searchline .piu-box'), own = at('.cl-tools'), sort = at('.cl-sort');
+              const beside = ['.cl-where', '.cl-filters', '.cl-tools'].map(at).filter(box => box.width && box.top < field.bottom && box.bottom > field.top).map(box => box.left);
+              return at('.piu-searchline input').width >= 50 && Math.min(...beside, innerWidth) >= field.right && sort.left >= own.left - 1 && sort.right <= own.right + 1;
+            }
+            """;
+        await OpenListAsync(engine, "?Mixes=xx");
+        await UntilItIsLiveAsync();
+        await Page.SetViewportSizeAsync(width, height);
+
+        await Expect(Page.Locator("[data-cl-live] .piu-searchline > .count:visible")).ToHaveTextAsync(new Regex(isNamed ? @"charts? on XX with$" : @"^[\d,]+ charts? with$"));
+        foreach (var sort in new[] { "Level", "In how many of the mixes it stood" })
+        {
+            await Page.EvaluateAsync("sort => { document.querySelector('[data-cl-live] .cl-sort .label').firstChild.data = sort; }", sort);
+            Assert.True(await Page.EvaluateAsync<bool>(aNameFits), sort);
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WhereALanguageNeedsMoreRoomTheSortsWayGoesFirstThenTheNumbersAndThenTheToolsTakeALineOfTheirOwn(Engine engine)
+    {
+        await OpenListAsync(engine, "?Mixes=All");
+        await UntilItIsLiveAsync();
+
+        var seen = await Page.EvaluateAsync<string[]>("""
+            () => {
+              const top = document.querySelector('[data-cl-live] .cl-top'), find = what => top.querySelector(what), at = el => el.getBoundingClientRect(), shows = (el, within) => at(el).top < at(within).bottom - 2;
+              const name = find('.cl-tabs h1'), sort = find('.cl-sort'), where = find('.cl-where'), numbers = [...top.querySelectorAll('.cl-tabs small')], seen = [];
+              for (let more = 0; at(where).top < at(name).bottom; more += 5) {
+                name.style.paddingRight = `${more}px`;
+                const isBeside = Math.abs(at(sort).top - at(where).top) < 20, edge = Math.max(...[...top.querySelectorAll('.cl-tabs > a')].map(tab => at(tab).right));
+                const says = [shows(find('.cl-sort .as'), find('.cl-sort .label')) && 'the way', numbers.every(number => shows(number, number.parentElement)) && 'the numbers', isBeside && 'one line', (at(where).top < at(name).bottom && at(where).left < edge || isBeside && at(sort).left < at(where).right) && 'OVER EACH OTHER'].filter(Boolean).join(', ');
+                if (seen.at(-1) !== says) seen.push(says);
+              }
+              return seen;
+            }
+            """);
+
+        Assert.Equal(["the way, the numbers, one line", "the numbers, one line", "one line", "the way, the numbers"], seen.Take(4));
+        Assert.DoesNotContain(seen, each => each.Contains("OVER", StringComparison.Ordinal));
     }
 
     [Theory]

@@ -224,10 +224,10 @@ MOM-014).
 
 ### Requirement: SEO-010 Structured data describes what each page is
 The head MUST carry structured data for search engines on the routes below, each as one graph in the standard
-structured-data vocabulary whose text values are escaped so that no song name can end it early, and MUST carry none
-in the head of any other route; `/WeeklyCharts` carries its own in the page itself (see WEEKPAGE-003). Each trail MUST
-be two steps: the first as the table gives it, the same in every language, and the second the page's title at its
-canonical address.
+structured-data vocabulary whose text values are escaped so that no song name can end it early, and MUST carry none in
+the head of any other route; `/WeeklyCharts` carries its own in the page itself (see WEEKPAGE-003). Each trail MUST be
+two steps: the first as the table gives it, the same in every language, and the second the page's title at its
+canonical address. The page of a mix whose songs nobody has MUST carry none.
 
 | Route | Describes it as | First step of its trail |
 |---|---|---|
@@ -451,7 +451,8 @@ is the page's own (see ARTIST-005, ARTIST-006), for everything they made, whatev
 ### Requirement: SEO-022 A mix's head has its numbers, an update's what it brought
 The heads of a mix's page and an update's MUST be titled and described as the table says, in the page's language,
 whatever the address's query: always from the mix before, and without that part on The 1st Dance Floor and on a mix
-beside the main line.
+beside the main line. The page of a mix whose songs nobody has MUST be titled by its name alone and say "Its songs
+aren’t known yet."
 
 | Page | Title | Description |
 |---|---|---|

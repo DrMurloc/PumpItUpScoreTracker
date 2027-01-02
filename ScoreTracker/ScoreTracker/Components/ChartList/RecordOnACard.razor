@@ -5,7 +5,7 @@
 @inject Toasts Toasts
 
 <Dialog Title="@(Chart?.Song.Name.ToString() ?? "")" Eyebrow="@Chart?.Mix.GetName()" Size="LibrarySize.Small" Open="Open" OpenChanged="TurnAsync">
-    <Lead>@if (Chart is { } chart) {<Jacket Song="chart.Song" Width="64" /><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" />}</Lead>
+    <Lead>@if (Chart is { } chart) {<Jacket Song="chart.Song" Size="ArtSize.Row" /><ScoreTracker.Components.DifficultyBubble Chart="chart" Mix="chart.Mix" NamesItsType="true" />}</Lead>
     <ChildContent>
         @if (Open && Chart is { } chart)
         {

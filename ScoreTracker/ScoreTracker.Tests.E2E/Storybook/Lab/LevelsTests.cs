@@ -172,6 +172,22 @@ public sealed class LevelsTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [Trait("Verifies", "CHOOSE-004")]
+    [Trait("Verifies", "CHOOSE-005")]
+    [InlineData(Engine.Chrome)]
+    public async Task WhereNoLevelIsNeededNothingIsLitOrMarkedUntilOneIsAskedForAndANameTakesItsWholeRow(Engine engine)
+    {
+        await OpenLevelsAsync("LiveOptional", engine, phone: true);
+        Assert.Equal("", await LitAsync());
+        Assert.False(await Page.EvaluateAsync<bool>("() => [...document.querySelectorAll('#map .name')].some(name => getComputedStyle(name, '::after').content !== 'none') || [...document.querySelectorAll('#map .go')].some(arrow => arrow.dataset.lit)"));
+        await Expect(Count).ToHaveTextAsync("4,940 charts");
+
+        await Name("s").ClickAsync();
+
+        await Expect(Heard).ToHaveTextAsync(string.Join(' ', Enumerable.Range(1, 26).Select(level => $"S{level}")));
+    }
+
+    [Theory]
     [InlineData(Engine.Chrome)]
     public async Task APickThePageDoesNotTakeGoesBack(Engine engine)
     {

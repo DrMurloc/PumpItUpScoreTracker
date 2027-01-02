@@ -71,7 +71,7 @@
     private IEnumerable<RenderFragment> Facts(SongArtistPage artist)
     {
         var charts = InASentence.With(artist.Charts == 1 ? L["{0} chart"] : L["{0} charts"], Bold(artist.Charts));
-        yield return InASentence.With(L["{0} songs"], Bold(artist.Songs));
+        yield return InASentence.With(L["Charts: {0} songs"], Bold(artist.Songs));
         yield return @<a class="sp-name" href="@_links.Everything()">@charts</a>;
         if (artist.WithOthers > 0) yield return InASentence.With(L["{0} with others"], Bold(artist.WithOthers));
         yield return @<FromWhenToWhen From="artist.From" To="artist.To" />;

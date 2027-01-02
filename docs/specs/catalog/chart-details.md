@@ -442,10 +442,11 @@ order, and the board on `/WeeklyCharts`, MUST follow once the dialog is closed.
 - **THEN** its card shows 991,204
 
 ### Requirement: DETAILS-025 The dialog leads on to the song, its artists and the mix
-The dialog MUST lead to the page of its chart's song, saying how many charts it has had, "All {n} charts of {song}"
-(see SONGPAGE-002), and to each of its artists who has one, "{n} songs by {artist}" (see ARTIST-003), and to the page
-of the mix it shows the chart on (see MIXPAGE-002), wherever it was opened from but on the page in question itself. A
-link that's followed MUST close the dialog first, so that Back leads to the page it was opened on.
+The dialog MUST lead to the page of its chart's song, saying how many charts it has had, "All {n} charts of {song}",
+or "The one chart of {song}" (see SONGPAGE-002), and to each of its artists who has one, "{n} songs by {artist}" (see
+ARTIST-003), and to the page of the mix it shows the chart on (see MIXPAGE-002), wherever it was opened from but on
+the page in question itself. A link that's followed MUST close the dialog first, so that Back leads to the page it was
+opened on.
 
 #### Scenario: the rest of a song
 - **GIVEN** a visitor has Good Night S20 open on `/TierLists`, a song with 11 charts over the years

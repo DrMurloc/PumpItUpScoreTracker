@@ -130,6 +130,8 @@ public sealed class GetSongsAtAddressHandlerTests : FilterHandlerTestBase
         A(new ASong("BOCA") { By = "Dreamcatcher & Somebody" }, ChartType.Single, (XX, 9), (Phoenix, 9), (Phoenix2, 9));
         A(new ASong("Arrived Then Too") { Update = update }, ChartType.Single, (Prime2, 4));
         A(new ASong("An Old One") { Update = update }, ChartType.Single, (Prime, 4), (Prime2, 4));
+        A("There From The Start", ChartType.Single, (Prime2, 4));
+        A(new ASong("There From The Start") { Update = update }, ChartType.Double, (Prime2, 6));
         A(new ASong("4NT") { By = "PODA" }, ChartType.Single, (Phoenix2, 9));
 
         var page = await Page("good-night");
@@ -139,6 +141,17 @@ public sealed class GetSongsAtAddressHandlerTests : FilterHandlerTestBase
         Assert.Equal(["Arrived Then Too"], page.CameWith.Songs.Select(song => song.Song.Name.ToString()));
         Assert.Empty(Assert.Single((await Page("4nt")).MoreByItsArtists).Songs);
         Assert.True((await Page("4nt")).CameWith!.IsTheMixsFirst);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SONGPAGE-006")]
+    public async Task ASongCameWithTheFirstOfItsUpdatesThoughNobodyKnowsThatOnesDay()
+    {
+        var (first, later) = (new VersionStamp(Fiesta, "1.06", null, 20), new VersionStamp(Fiesta, "1.10", new DateOnly(2011, 1, 1), 30));
+        A(new ASong("Moonlight") { Update = first }, ChartType.Single, (Fiesta, 4));
+        A(new ASong("Moonlight") { Update = later }, ChartType.Double, (Fiesta, 9));
+
+        Assert.Equal(first, (await Page("moonlight")).CameWith!.Update);
     }
 
     [Fact]
