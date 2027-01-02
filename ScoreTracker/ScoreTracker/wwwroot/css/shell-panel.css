@@ -1471,6 +1471,7 @@ html[data-bar]:has(.sh-sheet:popover-open) {
 }
 
 .sh-scroll > .sh-import {
+    position: relative;
     margin-top: .125rem;
     padding: .625rem .5rem;
     border: 1px solid var(--line);
@@ -1488,6 +1489,19 @@ html[data-bar]:has(.sh-sheet:popover-open) {
 
 .sh-scroll > .sh-import :is(.piu-btn, .piu-btn[data-size=small], .sh-who, .sh-line) {
     min-height: 2.75rem;
+}
+
+.sh-scroll > .sh-import > [data-panel=import-offline] {
+    position: absolute;
+    inset: auto 0 0;
+    justify-self: center;
+    padding-inline: .5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--round-2);
+    background: var(--mix-surface);
+    font-size: var(--type-note);
+    translate: 0 50%;
+    pointer-events: none;
 }
 
 .sh-scroll > .sh-menu {

@@ -122,7 +122,6 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
     {
         await OpenPhoneAsync(engine);
         await OpenSheetAsync();
-        await UntilTheImportsNoteHasPushedTheRowsDownAsync();
         await ShowKeyboardAsync(AboveAKeyboard);
 
         var sheet = await BoxOfAsync(Panel);
@@ -147,6 +146,21 @@ public sealed class PhoneTests(StorybookFixture storybook) : PanelTestBase(story
         await link.ScrollIntoViewIfNeededAsync();
         await link.TapAsync();
         await ExpectAddressAsync("/Titles");
+    }
+
+    [Fact]
+    [Trait("Verifies", "MENUIMP-013")]
+    public async Task TheNoteThatImportingNeedsAConnectionMovesNoRow()
+    {
+        await OpenPhoneAsync(width: 360, address: $"{Here}&language=ko-KR");
+        await OpenSheetAsync();
+        var note = Panel.Locator("[data-panel=import-offline]");
+        await Expect(note).ToBeVisibleAsync();
+        var withTheNote = (await BoxOfAsync(Rows.First)).Y;
+
+        await note.EvaluateAsync("note => { note.style.display = 'none'; }");
+
+        AssertSamePlaces([(await BoxOfAsync(Rows.First)).Y], [withTheNote]);
     }
 
     [Theory]

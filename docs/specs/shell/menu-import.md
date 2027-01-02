@@ -184,10 +184,15 @@ taken.
 ### Requirement: MENUIMP-013 It waits for the connection, and the panel does not
 Importing needs the page's live connection. While that is not up, everything to press in it MUST be off on Phoenix and
 Phoenix 2, over "Importing needs a connection." once it takes longer than a moment; the rest of the panel MUST work
-without waiting for it (see PAGE-003).
+without waiting for it (see PAGE-003), and none of its rows MUST move when those words come or go.
 
 #### Scenario: the connection has dropped
 - **GIVEN** PlayerFour has `/Charts` open, and its live connection has dropped
 - **WHEN** they open the panel
 - **THEN** Import Scores is off, over "Importing needs a connection."
 - **AND** the search and every link of the menu work
+
+#### Scenario: a page that is still connecting
+- **GIVEN** PlayerFour opens the menu on their phone while the page has no live connection yet
+- **WHEN** "Importing needs a connection." appears a moment later
+- **THEN** every row below the import stands where it stood
