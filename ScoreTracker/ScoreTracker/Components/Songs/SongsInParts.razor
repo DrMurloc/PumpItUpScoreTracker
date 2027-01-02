@@ -4,7 +4,7 @@
         <SongList Items="ListedSongs.In(some, Mix, Known, Theirs)" WithSongs="Known.WithSongs" By="ListedSongs.ByWhom(some)" aria-label="@L["Songs"]" />
         @if (Songs.Count - (at + 1) * ToAPart is > 0 and var left)
         {
-            <div class="piu-more"><Button data-sp-more>@L["Show {0} more", Math.Min(ToAPart, left).ToString("N0")]</Button><span class="of">@L["{0} of {1}", (Songs.Count - left).ToString("N0"), Songs.Count.ToString("N0")]</span></div>
+            <div class="piu-more"><Button data-sp-more data-local>@L["Show {0} more", Math.Min(ToAPart, left).ToString("N0")]</Button><span class="of">@L["{0} of {1}", (Songs.Count - left).ToString("N0"), Songs.Count.ToString("N0")]</span></div>
         }
     </div>
 }

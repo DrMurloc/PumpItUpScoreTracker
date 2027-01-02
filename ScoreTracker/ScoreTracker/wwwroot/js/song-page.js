@@ -1,7 +1,6 @@
 const YOURS = '[data-sp-yours]', A_CHART = '[data-chart] > a.hit, a[data-chart]', A_WAY = '[data-sp-stays] a', A_PART = '.ap-part';
 let asked = 0, wanted = location.href;
 
-const isWaitingForTheLine = () => document.documentElement.dataset.offline !== undefined;
 const openParts = () => document.querySelectorAll(`${A_PART}:not([hidden])`).length;
 function open(part) { part.hidden = false; part.getBoundingClientRect(); part.previousElementSibling.querySelector('.piu-more').hidden = true; }
 
@@ -25,7 +24,7 @@ PIU.onBack(() => { if (!document.querySelector(A_WAY)) return false; if (locatio
 
 export function start(root, server) {
   root.closest('.sp').addEventListener('click', e => {
-    const link = e.target.closest(A_CHART); if (!link || !PIU.isPlain(e) || isWaitingForTheLine()) return;
+    const link = e.target.closest(A_CHART); if (!link || !PIU.isPlain(e) || link.closest('[data-offline]')) return;
     e.preventDefault(); const { chart, mix } = link.closest('[data-chart]').dataset;
     server.invokeMethodAsync('Open', chart, mix ?? null, link.dataset.plays !== undefined, location.search).then(isOpen => { if (!isOpen) location.assign(link.href); });
   });
