@@ -384,6 +384,40 @@ public sealed class IssueRulesTests
 
     [Fact]
     [Trait("Verifies", "ISSUES-004")]
+    public void ANewOneThatExplodedAfterItWasPutAwayIsBackTheNextDayToo()
+    {
+        Assert.True(IsBack(Logged([Error("System.Exception", AnUnknown, Hour(0, 10), Hour(-8, 300))]), Now, Now.AddHours(23)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(6, false)]
+    [InlineData(997, false)]
+    [InlineData(1497, true)]
+    public void ANewOneIsMeasuredAgainstItsBusiestDayWhicheverThatWas(int more, bool isBack)
+    {
+        var (lastEvening, thisMorning, later) = (Hour(-5, 500), Hour(-15, 3), Hour(-24, more));
+
+        Assert.Equal(isBack, IsBack(Logged([Error("System.Exception", AnUnknown, lastEvening, thisMorning, later)]), Now.AddHours(22), Now.AddHours(25)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "ISSUES-004")]
+    [InlineData(2, 7, false)]
+    [InlineData(2, 8, true)]
+    [InlineData(10, 29, false)]
+    [InlineData(10, 30, true)]
+    public void ANewOneWithAKnownCauseIsBackAtThreeTimesAndAtLeastEight(int then, int inAll, bool isBack)
+    {
+        Assert.Equal(isBack, IsBack(Logged([AScript(Hour(6, then), Hour(1, inAll - then))]), Now.AddHours(-6), Now));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-004")]
+    public void ANewOneWhoseRowDoesNotSayHowOftenItCameStaysAway() => AssertIsBack(false, Logged([AScript(Hour(0, 500))]), Away(0));
+
+    [Fact]
+    [Trait("Verifies", "ISSUES-004")]
     public void OnePutAwayWhileItWasNewStaysAwayWhenItStopsBeingNewThatDay()
     {
         Assert.False(IsBack(Logged([Error("System.Exception", AnUnknown, Hour(71), Hour(0, 500))]), Now, Now.AddHours(1)));

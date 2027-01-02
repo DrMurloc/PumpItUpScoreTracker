@@ -87,8 +87,10 @@ yellow or red, and nothing in it MUST light a part, the menu or the avatar.
 Each line MUST offer "I know", which MUST put it away on every device. The section MUST say how many are put away, with
 "Show again". A line MUST come back by itself on a day it is "More than usual" by ISSUES-003, or after fourteen days
 without it. One that was put away for being so MUST stay away on the days that counted then, until it has come three times
-as often on one of them as it had on the busier one when it was put away; that is counted, not measured as a share. One
-that isn't among the errors ISSUES-002 lists MUST stay put away.
+as often on one of them as it had on the busier one when it was put away. One that is "New" MUST come back once it has
+come on any day three times as often as on its busiest day when it was put away, and at least eight times, and for
+nothing less. Both are counted, not measured as a share. One that isn't among the errors ISSUES-002 lists MUST stay put
+away.
 
 #### Scenario: put away
 - **GIVEN** the maintainer pressed "I know" on "Discord asked the bot to reconnect"
@@ -99,6 +101,11 @@ that isn't among the errors ISSUES-002 lists MUST stay put away.
 - **GIVEN** "PIUGAME didn't answer" came 100 times this morning, more than usual, and the maintainer pressed "I know"
 - **WHEN** it has come 300 times by the afternoon
 - **THEN** its line is back the same day, and says "More than usual"
+
+#### Scenario: a new error that explodes
+- **GIVEN** a new error came 10 times by 14:00 UTC on Monday, the maintainer pressed "I know", and by midnight it was 310 times
+- **WHEN** they open `/Admin` at 14:00 UTC on Tuesday
+- **THEN** its line is back, and says "New"
 
 ### Requirement: ISSUES-005 Refused requests, by what they were after
 Requests the site refused MUST be put together as the table says, and nothing else that was refused MUST be shown. When

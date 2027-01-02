@@ -98,7 +98,8 @@ public static partial class IssueRules
             : windows.Count >= NearlyEveryDay && cause != IssueCause.RefusedCall ? IssueState.Everyday
             : isRare ? IssueState.Rare
             : IssueState.NowAndThen;
-        return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(window => windows[window].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), busy.Length == 0 ? 0 : -busy.Max(day => day.Count)),
+        var most = state == IssueState.New ? days.Max(day => day.Sum(hour => hour.Count)) : busy.Select(day => day.Count).DefaultIfEmpty().Max();
+        return new Found(new TransientIssue(key[..Math.Min(key.Length, LongestKey)], cause, state, Enumerable.Range(0, TwoWeeks).Select(window => windows[window].Sum(share)).ToArray(), windows.Count, recent.Min(hour => hour.Hour), recent.Max(hour => hour.Hour), -most),
             seen.Select(hour => hour.Hour).Distinct().Order().ToArray(), busy);
     }
 
@@ -111,6 +112,7 @@ public static partial class IssueRules
     private static bool StaysAway(PutAwayRecord away, Found? found, DateTimeOffset now)
     {
         if (found == null) return false;
+        if (found.Issue.State == IssueState.New && away.Amount < 0 && -found.Issue.Amount >= Math.Max(ManyInADay, TimesAsMany * -away.Amount)) return false;
         if (found.Issue.State == IssueState.MoreThanUsual && !found.Busy.All(day => day.WasKnownBy(away))) return false;
         var since = new[] { away.At, now - LooksBack }.Max();
         return found.Hours.Where(hour => hour > since).Prepend(since).Append(now).Aggregate((Last: since, Stays: true), (before, hour) => (hour, before.Stays && hour - before.Last < TimeSpan.FromDays(TwoWeeks))).Stays;
