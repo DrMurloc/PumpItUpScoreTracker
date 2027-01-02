@@ -6,9 +6,9 @@
 
 <div @attributes="More" class="piu-searchline">
     <p class="count" aria-hidden="true">@Sentence(Where)</p>
-    @if (Where is { Length: > MostOnAPhone } || (Where != null && IsOfPeople))
+    @if (Where != null)
     {
-        <p class="count in-short" data-sideways="@IsOfPeople.When()" aria-hidden="true">@Sentence(null)</p>
+        <p class="count in-short" aria-hidden="true">@Sentence(null)</p>
     }
     <span class="piu-hide" role="status">@SearchWords.Found(Of, Count, L).Replace("{0}", Count.ToString("N0"))</span>
     <TextField Label="@SearchWords.Only(Of, L)" InputType="TextType.Search" Placeholder="@SearchWords.Hint(Of, L)" Value="@Value" ValueChanged="ValueChanged" enterkeyhint="done" />
@@ -19,8 +19,6 @@
 </div>
 
 @code {
-    private const int MostOnAPhone = 8;
-
     [Parameter]
     [EditorRequired]
     [Says("How many there are. It follows what’s typed.")]
@@ -31,7 +29,7 @@
     public ListOf Of { get; set; }
 
     [Parameter]
-    [Says("The name of the mix or the stretch that’s looked at, when it isn’t the mix in view: “on NX to Fiesta 2”. On a phone one of more than eight letters is left out, and on a list of people any, also when it’s held sideways.")]
+    [Says("The name of the mix or the stretch that’s looked at, when it isn’t the mix in view: “on NX to Fiesta 2”. On a phone it’s left out, upright and held sideways: the field needs the room, and the bar of mixes says it.")]
     public string? Where { get; set; }
 
     [Parameter]
@@ -48,8 +46,6 @@
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? More { get; set; }
-
-    private bool IsOfPeople => Of is ListOf.SongArtists or ListOf.StepArtists;
 
     private RenderFragment Sentence(string? where) => InASentence.With(SearchWords.With(Of, Count, where != null, L), @<b>@Count.ToString("N0")</b>, @<span class="where" translate="no">@where</span>);
 

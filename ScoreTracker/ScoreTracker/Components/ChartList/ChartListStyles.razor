@@ -189,7 +189,8 @@
 
     @@media (max-height: 520px) and (max-width: 959.98px) {
         .cl > .piu-page > .in { padding-top: .375rem; }
-        .cl-head { gap: .375rem .75rem; margin-bottom: .375rem; align-items: center; grid-template: "tabs search where filters tools" auto "said said said said said" auto "quick quick quick quick quick" auto / auto minmax(0, 1fr) auto auto auto; }
+        .cl-head { gap: .375rem .75rem; margin-bottom: .375rem; align-items: center; grid-template: "tabs search where filters tools" auto "said said said said said" auto "quick quick quick quick quick" auto / auto minmax(min-content, 1fr) auto auto auto; }
+        .cl-search > .piu-searchline { grid-template-columns: auto minmax(6.125rem, 1fr); }
         .cl-where { margin: 0; }
         .cl-page:has(.mx-bar) { padding-right: 4rem; }
         .cl-page:has(.mx-bar) .piu-charts { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
@@ -198,6 +199,9 @@
         .cl-tabs { display: none; }
         .cl-lists { display: flex; }
         .cl-sort .as { display: none; }
+        .cl-tools { max-width: 100%; }
+        .cl-sort { min-width: 0; }
+        .cl-sort > .label { overflow: hidden; text-overflow: ellipsis; }
     }
 
     @@media (max-height: 520px) {

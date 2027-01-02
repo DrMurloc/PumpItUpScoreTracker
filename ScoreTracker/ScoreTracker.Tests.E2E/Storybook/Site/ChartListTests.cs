@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Storybook.Lab;
 using static Microsoft.Playwright.Assertions;
@@ -234,6 +235,34 @@ public sealed class ChartListTests(StorybookFixture storybook) : LabTest(storybo
 
         await Expect(Page.Locator(".cl-table table:visible")).ToHaveCountAsync(hasColumns ? 1 : 0);
         await Expect(Page.Locator(".piu-chartrow:visible")).ToHaveCountAsync(hasColumns ? 0 : 24);
+    }
+
+    [Theory]
+    [Trait("Verifies", "CHLIST-001")]
+    [Trait("Verifies", "MIXKIT-011")]
+    [InlineData(Engine.Chrome, 390, 844, false)]
+    [InlineData(Engine.Chrome, 844, 340, false)]
+    [InlineData(Engine.Safari, 844, 340, false)]
+    [InlineData(Engine.Chrome, 1280, 800, true)]
+    public async Task OnAPhoneTheSearchLineLeavesTheMixOutAndTheFieldHasRoomForANameWhateverTheListIsSortedBy(Engine engine, int width, int height, bool isNamed)
+    {
+        const string aNameFits = """
+            () => {
+              const at = what => document.querySelector(`[data-cl-live] ${what}`).getBoundingClientRect(), field = at('.piu-searchline .piu-box'), own = at('.cl-tools'), sort = at('.cl-sort');
+              const beside = ['.cl-where', '.cl-filters', '.cl-tools'].map(at).filter(box => box.width && box.top < field.bottom && box.bottom > field.top).map(box => box.left);
+              return at('.piu-searchline input').width >= 50 && Math.min(...beside, innerWidth) >= field.right && sort.left >= own.left - 1 && sort.right <= own.right + 1;
+            }
+            """;
+        await OpenListAsync(engine, "?Mixes=xx");
+        await UntilItIsLiveAsync();
+        await Page.SetViewportSizeAsync(width, height);
+
+        await Expect(Page.Locator("[data-cl-live] .piu-searchline > .count:visible")).ToHaveTextAsync(new Regex(isNamed ? @"charts? on XX with$" : @"^[\d,]+ charts? with$"));
+        foreach (var sort in new[] { "Level", "In how many of the mixes it stood" })
+        {
+            await Page.EvaluateAsync("sort => { document.querySelector('[data-cl-live] .cl-sort .label').firstChild.data = sort; }", sort);
+            Assert.True(await Page.EvaluateAsync<bool>(aNameFits), sort);
+        }
     }
 
     [Theory]

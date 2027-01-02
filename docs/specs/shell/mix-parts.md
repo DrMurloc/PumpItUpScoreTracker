@@ -240,11 +240,11 @@ wide in each of the nine languages (see LANG-001), with every word in sight.
 
 ### Requirement: MIXKIT-011 The search line is a sentence with a field in it
 SearchLine MUST read as one sentence: how many there are of what, on which mix when it isn't the one in view, "with",
-or "called" where only names are searched, and a field that says inside it what can be typed. On a phone a mix's name
-of more than eight letters MUST be left out, and on a list of people any, so that the field has room. The field MUST
-look like one, with a search icon at its right that turns into ✕ once something is typed, and a press on ✕, or Escape,
-MUST empty it and leave the caret in it. The number MUST follow what's typed, and a screen reader MUST hear it. What
-is typed MUST NOT be overwritten (see LIB-018).
+or "called" where only names are searched, and a field that says inside it what can be typed. On a phone, upright and
+held sideways, the mix's name MUST be left out, so that the field has room. The field MUST look like one, with a
+search icon at its right that turns into ✕ once something is typed, and a press on ✕, or Escape, MUST empty it and
+leave the caret in it. The number MUST follow what's typed, and a screen reader MUST hear it. What is typed MUST NOT
+be overwritten (see LIB-018).
 
 #### Scenario: a name
 - **GIVEN** the line on a list of Phoenix 2's charts reads "4,940 charts with", and the field is empty

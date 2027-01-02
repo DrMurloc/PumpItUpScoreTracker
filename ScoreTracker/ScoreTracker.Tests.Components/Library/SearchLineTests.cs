@@ -31,12 +31,12 @@ public sealed class SearchLineTests : ComponentTestBase
 
     [Theory]
     [Trait("Verifies", "MIXKIT-011")]
-    [InlineData(ListOf.Charts, "Fiesta 2", "7 charts on Fiesta 2 with")]
-    [InlineData(ListOf.Charts, "Fiesta EX", "7 charts on Fiesta EX with", "7 charts with")]
+    [InlineData(ListOf.Charts, "NX2", "7 charts on NX2 with", "7 charts with")]
+    [InlineData(ListOf.Songs, "NX to Fiesta 2", "7 songs on NX to Fiesta 2 with", "7 songs with")]
     [InlineData(ListOf.SongArtists, "NX2", "7 song artists on NX2 called", "7 song artists called")]
     [InlineData(ListOf.StepArtists, "NX2", "7 step artists on NX2 called", "7 step artists called")]
-    [InlineData(ListOf.StepArtists, null, "7 step artists called")]
-    public void WhereTheFieldNeedsTheRoomThereIsASentenceWithoutTheMixForAPhone(ListOf of, string? where, params string[] sentences)
+    [InlineData(ListOf.Charts, null, "7 charts with")]
+    public void WhereAMixIsNamedThereIsASentenceWithoutItForAPhone(ListOf of, string? where, params string[] sentences)
     {
         var line = RenderComponent<SearchLine>(p => p.Add(s => s.Of, of).Add(s => s.Count, 7).Add(s => s.Where, where));
 

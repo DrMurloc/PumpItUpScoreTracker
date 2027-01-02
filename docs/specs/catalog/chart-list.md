@@ -22,8 +22,8 @@ their own.
 ### Requirement: CHLIST-001 Every chart, 24 to a page
 `/Charts` MUST list, for anyone, every chart of the mix in view (see CURMIX-007), or of the mixes looked at (see
 CHLIST-019), that fits what's asked, each once and never a ghost chart (see GHOST-002). It MUST say how many they are
-and name the mix or the mixes, and MUST show 24 to a page, with a pager where there's more than one. An address that
-names a page past the last MUST show the last one.
+and name the mix or the mixes, on a phone by the two buttons and the bar alone (see CHLIST-019), and MUST show 24 to a
+page, with a pager where there's more than one. An address that names a page past the last MUST show the last one.
 
 #### Scenario: a first look
 - **GIVEN** Phoenix 2, the mix in view, has 4,940 charts
