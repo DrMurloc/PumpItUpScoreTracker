@@ -17,7 +17,7 @@ async function go(address) {
 document.addEventListener('click', e => {
   const more = e.target.closest('[data-sp-more]');
   if (more) { const part = more.closest(A_PART).nextElementSibling; open(part); part.querySelector('a')?.focus({ preventScroll: true }); return; }
-  const way = e.target.closest(A_WAY); if (!way || !PIU.isPlain(e)) return;
+  const way = e.target.closest(A_WAY); if (!way || e.defaultPrevented || !PIU.isPlain(e)) return;
   e.preventDefault(); if (way.href === wanted) return; history.pushState(null, '', way.href); go(way.href);
 });
 PIU.onBack(() => { if (!document.querySelector(A_WAY)) return false; if (location.href !== wanted) go(location.href); return true; });
