@@ -367,7 +367,7 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
         await Page.CloseAsync();
         await OpenAsync(width: 390);
         await Menu.TapAsync();
-        await TypeAsync("twis");
+        await TypeOnceTheOtherMixesAreThereAsync("twis");
         await ExpectAnIconAloneAsync(Rows.Last.Locator(".sh-mark"), "Rival");
         return;
 
@@ -420,10 +420,17 @@ public sealed class PanelTests(StorybookFixture storybook) : PanelTestBase(story
             await mayCome.Task;
             await route.FulfillAsync(new RouteFulfillOptions { ContentType = "application/json", Body = $"[{string.Join(',', players.DefaultIfEmpty(Rival))}]" });
         });
-        await Box.ClickAsync();
-        await Box.FillAsync("twis");
+        await TypeOnceTheOtherMixesAreThereAsync("twis");
         await Expect(Rows).ToHaveCountAsync(1);
         return mayCome.SetResult;
+    }
+
+    private async Task TypeOnceTheOtherMixesAreThereAsync(string text)
+    {
+        await Box.ClickAsync();
+        await Box.FillAsync("adios");
+        await Expect(Panel.GetByText("Nothing on Phoenix 2")).ToBeVisibleAsync();
+        await Box.FillAsync(text);
     }
 
     [Fact]
