@@ -23,7 +23,7 @@
             @ChildContent(some)
             @if (Items.Count > shown)
             {
-                <div class="piu-more"><Button data-sp-more>@L["Show {0} more", Math.Min(Next, Items.Count - shown).ToString("N0")]</Button><span class="of">@L["{0} of {1}", shown.ToString("N0"), Items.Count.ToString("N0")]</span></div>
+                <div class="piu-more"><Button data-sp-more data-local>@L["Show {0} more", Math.Min(Next, Items.Count - shown).ToString("N0")]</Button><span class="of">@L["{0} of {1}", shown.ToString("N0"), Items.Count.ToString("N0")]</span></div>
             }
         </text>;
     }
