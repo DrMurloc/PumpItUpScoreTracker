@@ -356,13 +356,60 @@ public sealed class PatchSagaTests
         Assert.Equal(["Skyfall", "Starfall", "Moonfall"], NamesAdded);
     }
 
+    private void GivenTheNoticeListsNoCharts() => _notices[0] = _notices[0] with { Notice = _notices[0].Notice with { Songs = _notices[0].Notice.Songs.Select(song => song with { Charts = [] }).ToArray() } };
+
     [Fact]
+    [Trait("Verifies", "PATCH-007")]
+    [Trait("Verifies", "PATCH-010")]
+    [Trait("Verifies", "PATCH-011")]
+    public async Task ASongNamedWithoutItsChartsGoesInOnlyWithItsOwnPressAndWithWhatItsVideosShowByThen()
+    {
+        _model.SetupGet(m => m.IsConfigured).Returns(true);
+        GivenANotice(370, "1.05.0", "Skyfall");
+        GivenTheNoticeListsNoCharts();
+        await BringInAsync();
+        Assert.Equal((0, "S17 D20", new SettledInNumbers(0, 1), new AddedInNumbers(0, 0, 0, 1)), (_added.Count, ChartsOf(Kept("Skyfall")), (await Shown()).Gathering!.Settled, (await Shown()).Gathering!.Added));
+        Assert.Equal(("Skyfall", 0, 1), ((await Shown()).Waiting.Single().Song.Name, (await Shown()).Waiting.Single().Questions.Count, (await Upkeep()).Waiting.Single().Songs));
+        GivenAVideo("Skyfall CO-OP x2");
+
+        await BringInAsync();
+
+        Assert.Equal((0, "S17 D20 CO-OP x2"), (_added.Count, ChartsOf(Kept("Skyfall"))));
+        Assert.IsType<ChartsFromVideosAlone>(Assert.Single(Kept("Skyfall").Disagreements));
+        Assert.True((await AnswerAsync()).IsIn);
+        Assert.Equal(3, Assert.Single(_added).Song.Charts.Count);
+        Assert.Empty(_asked);
+        Assert.Null(_kept.AskedAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-010")]
+    public async Task APressThatLeftSomethingOpenLetsNoOtherChartsInLater()
+    {
+        GivenANotice(370, "1.05.0", "Skyfall");
+        GivenTheNoticeListsNoCharts();
+        _catalog.Add(new CatalogSong(Guid.NewGuid(), "Skyfell", "Example", [new CatalogChart(Guid.NewGuid(), MixEnum.Rise, new UpdateChart(ChartType.Single, 7), false), new CatalogChart(Guid.NewGuid(), MixEnum.Rise, new UpdateChart(ChartType.Single, 17), false)]));
+        await BringInAsync();
+        Assert.False((await AnswerAsync(("song", "Skyfell"))).IsIn);
+        Assert.IsType<RiseSinglesLeft>(Assert.Single(Kept("Skyfall").Disagreements));
+        GivenAVideo("Skyfall S7");
+
+        await BringInAsync();
+
+        Assert.Equal((PatchStanding.Joins, "S7 S17 D20"), (Kept("Skyfall").Standing, ChartsOf(Kept("Skyfall"))));
+        Assert.IsType<ChartsFromVideosAlone>(Assert.Single(Kept("Skyfall").Disagreements));
+        Assert.Empty(_added);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PATCH-006")]
     [Trait("Verifies", "PATCH-009")]
     public async Task AChartWhoseVideoCameLaterGoesInWithAnotherPress()
     {
         GivenANotice(370, "1.05.0", "Skyfall");
-        _notices[0] = (370, "1.05.0", _notices[0].Notice with { Songs = [_notices[0].Notice.Songs[0] with { Charts = [] }] });
+        GivenTheNoticeListsNoCharts();
         await BringInAsync();
+        Assert.True((await AnswerAsync()).IsIn);
         GivenAVideo("Skyfall CO-OP x2");
 
         await BringInAsync();
@@ -375,6 +422,8 @@ public sealed class PatchSagaTests
 
     private Task<PatchSongAnswer> AnswerAsync(params (string Key, string Typed)[] answers) =>
         new AddPatchSongHandler(_desk, _youTube.Object, _songs.Object, _kept, Writer, _charts.Object, _mediator.Object, NullLogger<AddPatchSongHandler>.Instance).Handle(new AddPatchSongCommand("1.05.0", Kept("Skyfall"), answers.ToDictionary(answer => answer.Key, answer => answer.Typed)), CancellationToken.None);
+
+    private static string ChartsOf(PatchSongRecord song) => string.Join(" ", song.Charts.Select(chart => chart.Chart));
 
     private static string[] AskedOf(PatchSongRecord song) => PatchQuestions.Of(song).Select(question => question.Key).ToArray();
 
@@ -432,7 +481,7 @@ public sealed class PatchSagaTests
         _korean.Clear();
         await BringInAsync();
         Assert.True((await AnswerAsync(("korean name", "스카이폴"))).IsIn);
-        _notices[0] = (370, "1.05.0", _notices[0].Notice with { Songs = [_notices[0].Notice.Songs[0] with { Charts = [] }] });
+        GivenTheNoticeListsNoCharts();
         GivenAVideo("Skyfall CO-OP x2");
 
         await BringInAsync();

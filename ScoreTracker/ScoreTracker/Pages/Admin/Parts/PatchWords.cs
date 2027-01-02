@@ -46,6 +46,7 @@ public static class PatchWords
         NotOneVideo several => $"{several.Chart} has {Number(several.Videos.Count)} videos: {Listed(several.Videos.Select(Quoted))}.",
         VideoOfNoChart { Chart: { } chart } video => $"A video shows {chart}, which the notice doesn’t list: {Quoted(video.Video)}.",
         VideoOfNoChart video => $"A video doesn’t say in its title which chart it shows: {Quoted(video.Video)}.",
+        ChartsFromVideosAlone => "The notice lists no charts for it, and these are the ones its videos show so far.",
         VideosOfNoSong videos => $"{(videos.Videos.Count == 1 ? "A video shows" : $"{Number(videos.Videos.Count).AsAStart()} videos show")} “{videos.Song}”, which the notice doesn’t name and Phoenix 2 doesn’t have{(videos.Charts.Count == 0 ? "" : $": {Named(videos.Charts)}")}.",
         OtherChartsOnTheBoards charts => Apart("PIUGAME’s boards have", charts.OnlyOnTheBoards, charts.OnlyInTheUpdate, "PIUGAME’s boards don’t"),
         NotOneBoardSong { OnTheBoards.Count: 0 } => "It isn’t on PIUGAME’s boards, so it has no jacket and no Korean name.",

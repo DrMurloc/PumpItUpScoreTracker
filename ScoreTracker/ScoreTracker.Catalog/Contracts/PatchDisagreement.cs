@@ -7,6 +7,7 @@ namespace ScoreTracker.Catalog.Contracts;
 
 [JsonDerivedType(typeof(NotOneVideo), nameof(NotOneVideo))]
 [JsonDerivedType(typeof(VideoOfNoChart), nameof(VideoOfNoChart))]
+[JsonDerivedType(typeof(ChartsFromVideosAlone), nameof(ChartsFromVideosAlone))]
 [JsonDerivedType(typeof(VideosOfNoSong), nameof(VideosOfNoSong))]
 [JsonDerivedType(typeof(OtherChartsOnTheBoards), nameof(OtherChartsOnTheBoards))]
 [JsonDerivedType(typeof(NotOneBoardSong), nameof(NotOneBoardSong))]
@@ -32,6 +33,9 @@ public sealed record NotOneVideo(UpdateChart Chart, IReadOnlyList<PatchVideoReco
 
 [ExcludeFromCodeCoverage]
 public sealed record VideoOfNoChart(PatchVideoRecord Video, UpdateChart? Chart) : PatchDisagreement;
+
+[ExcludeFromCodeCoverage]
+public sealed record ChartsFromVideosAlone : PatchDisagreement;
 
 [ExcludeFromCodeCoverage]
 public sealed record VideosOfNoSong(string Song, IReadOnlyList<PatchVideoRecord> Videos, IReadOnlyList<UpdateChart> Charts) : PatchDisagreement;

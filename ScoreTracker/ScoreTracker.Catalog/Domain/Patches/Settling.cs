@@ -42,7 +42,7 @@ internal static partial class Settling
             else wrong.Add(question.Key);
         }
 
-        return (settled with { Disagreements = settled.Disagreements.Where(about => about is not (ChangedSince or NotWritten)).ToArray() }, wrong);
+        return (settled with { Disagreements = settled.Disagreements.Where(about => about is not (ChartsFromVideosAlone or ChangedSince or NotWritten)).ToArray() }, wrong);
     }
 
     public static PatchSongRecord? With(this PatchSongRecord song, PatchSettlement settlement)
