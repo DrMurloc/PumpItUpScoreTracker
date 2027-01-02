@@ -41,9 +41,7 @@ internal sealed partial class SongIndex
         _songs = entries.ToDictionary(song => song.Lineage.Id);
         _levelChanges = entries.SelectMany(song => song.Lineage.Charts).Select(ChangesOf).ToArray();
         _byStem = entries.ToLookup(song => StemOf(song.Lineage.Song));
-        _byUpdate = entries.SelectMany(song => song.Lineage.Charts.Select(chart => chart.In(song.Mixes[0])).OfType<Chart>()
-                .Select(chart => (Update: (chart.Mix, chart.AddedIn), song)).Distinct())
-            .ToLookup(each => each.Update, each => each.song);
+        _byUpdate = entries.ToLookup(song => CameWith(song.Lineage.Id));
     }
 
     public KnownMixes Known { get; }
@@ -166,8 +164,7 @@ internal sealed partial class SongIndex
     {
         var debut = _songs[song].Mixes[0];
         return (debut, _songs[song].Lineage.Charts.Select(chart => chart.On[0]).Where(chart => chart.Mix == debut)
-            .Select(chart => chart.AddedIn).OrderBy(version => version?.ReleaseDate ?? DateOnly.MaxValue)
-            .ThenBy(version => version?.SortOrder ?? int.MaxValue).First());
+            .Select(chart => chart.AddedIn).MinBy(version => version?.SortOrder ?? int.MaxValue));
     }
 
     private SongsOfTheSameUpdate WhatCameWith(Entry song, MixEnum mix)
