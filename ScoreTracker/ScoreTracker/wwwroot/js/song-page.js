@@ -37,7 +37,10 @@ document.addEventListener('click', e => {
   const way = e.target.closest(A_WAY); if (!way || e.defaultPrevented || !PIU.isPlain(e)) return;
   e.preventDefault(); const address = addressOf(way); if (address === wanted) return; history.pushState(null, '', address); go(address);
 });
-document.addEventListener('change', e => { if (e.target.matches(PICKER)) [...document.querySelectorAll(OTHERS)].find(other => other.textContent === e.target.value)?.click(); });
+document.addEventListener('change', e => {
+  if (!e.target.matches(PICKER)) return; const before = wanted;
+  [...document.querySelectorAll(OTHERS)].find(other => other.textContent === e.target.value)?.click(); if (wanted === before) setThePicker();
+});
 PIU.onBack(() => { if (!document.querySelector(A_WAY)) return false; if (location.href !== wanted) go(location.href); return true; });
 
 export function start(root, server) {

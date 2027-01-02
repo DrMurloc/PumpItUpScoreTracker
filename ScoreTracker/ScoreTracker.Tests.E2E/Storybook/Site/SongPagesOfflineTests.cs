@@ -64,6 +64,29 @@ public sealed class SongPagesOfflineTests(StorybookFixture storybook) : LabTest(
 
     [Theory]
     [Trait("Verifies", "LIB-014")]
+    [Trait("Verifies", "MIXPAGE-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnotherMixToCompareWithIsStillPickedWhileTheConnectionIsDownAndNotWhereThereIsNoNetworkAtAll(Engine engine)
+    {
+        await LoseTheLineOfAsync("Mix", engine);
+        await Page.RouteAsync("**/Mixes/phoenix-2*", route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/html", Body = "<h1>Another mix</h1>" }));
+        await Page.WaitForFunctionAsync("new Promise(done => setTimeout(() => done(true), 700))");
+        var picker = Page.Locator("[data-mp-compares] select");
+
+        await Page.EvaluateAsync("Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })");
+        await picker.SelectOptionAsync("XX");
+        await Expect(picker).ToHaveValueAsync("Phoenix");
+        Assert.Equal("/Lab/Mix", new Uri(Page.Url).AbsolutePath);
+        await Page.EvaluateAsync("delete navigator.onLine");
+        await picker.SelectOptionAsync("XX");
+
+        await Expect(Page.Locator("h1")).ToHaveTextAsync("Another mix");
+        Assert.Equal("/Mixes/phoenix-2?From=xx", new Uri(Page.Url).PathAndQuery);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-014")]
     [Trait("Verifies", "MIXPAGE-007")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]

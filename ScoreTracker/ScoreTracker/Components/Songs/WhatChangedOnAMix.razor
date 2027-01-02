@@ -1,5 +1,5 @@
 <section id="what-changed" class="mp-changes">
-    <SectionHead Title="@L["What changed"]"><Actions><Select T="string" Label="@L["Compared with"]" Inline="true" Size="LibrarySize.Small" Items="@Others.Select(other => new Choice<string>(other.GetShortName(), other.GetShortName())).ToArray()" Value="@Changed.From.GetShortName()" data-mp-compares /></Actions></SectionHead>
+    <SectionHead Title="@L["What changed"]"><Actions><Select T="string" Label="@L["Compared with"]" Inline="true" Size="LibrarySize.Small" Items="@Others.Select(other => new Choice<string>(other.GetShortName(), other.GetShortName())).ToArray()" Value="@Changed.From.GetShortName()" data-mp-compares data-local /></Actions></SectionHead>
     <div data-sp-yours>
         <nav class="mp-kinds" data-sp-stays="Show" aria-label="@L["Which change"]" style="--n:@Changed.Counts.Count">
             @foreach (var (kind, count) in Changed.Counts.OrderBy(each => each.Key))
