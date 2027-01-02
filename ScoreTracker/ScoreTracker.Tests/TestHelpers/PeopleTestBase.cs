@@ -43,6 +43,13 @@ public abstract class PeopleTestBase : FilterHandlerTestBase
         return _charts[^1];
     }
 
+    private protected void CameWithAnUpdate(Chart chart, DateOnly day)
+    {
+        for (var at = 0; at < _charts.Count; at++)
+            if (_charts[at].Id == chart.Id) _charts[at] = _charts[at] with { AddedIn = new VersionStamp(_charts[at].Mix, "1.05.0", day, 15) };
+        SeedCatalog(Catalogs.Of(Years.Keys.Select(FirstOf), [.. _charts]));
+    }
+
     private protected void HasSkills(Chart chart, params string[] skills)
     {
         var metrics = (Metrics.Object.GetMetricsByChart(PiuCenterMetrics.Source).Result as Dictionary<Guid, IReadOnlyList<ChartSkillMetric>>)!;

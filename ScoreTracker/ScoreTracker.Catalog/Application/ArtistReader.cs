@@ -38,8 +38,9 @@ internal sealed class ArtistReader(SongReader songs, ListFinder finder, PqlFactR
     {
         var (_, index) = await songs.Read(cancellationToken);
         var namesake = index.Of(of == Listed.SongArtists ? Listed.StepArtists : Listed.SongArtists).Called(person.Name);
-        var years = (of == Listed.SongArtists ? person.Songs.Select(song => index.MixesOf(song.Id)[0]) : person.Charts.Select(chart => chart.On[0].Mix))
-            .Distinct().Select(mix => index.Known.Years[mix]).ToArray();
+        var years = (of == Listed.SongArtists
+            ? person.Songs.Select(song => index.Known.Years[index.MixesOf(song.Id)[0]])
+            : person.Charts.Select(chart => index.CameOutOn(chart)?.Year)).ToArray();
         var onTheMix = person.Charts.Select(chart => chart.In(asked.InView)).OfType<Chart>().ToArray();
         var player = asked.UserId is { } userId
             ? await facts.GetPlayersRecord(shown.Select(chart => chart.Mix).Append(asked.InView).Distinct().ToArray(), userId, cancellationToken)

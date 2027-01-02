@@ -51,6 +51,22 @@ public sealed class GetStepArtistHandlerTests : PeopleTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ARTIST-001")]
+    [Trait("Verifies", "ARTIST-006")]
+    public async Task ThePageTakesTheYearAChartCameItselfAndTheListTheYearOfItsMix()
+    {
+        foreach (var song in new[] { "First", "Second" }) CameWithAnUpdate(A(song, "Somebody", "LATER", (XX, 9), (Phoenix, 9)), new DateOnly(song == "First" ? 2020 : 2022, 5, 1));
+        A("With The Mix", "Somebody", "BOTH", (XX, 9));
+        CameWithAnUpdate(A("After It", "Somebody", "BOTH", (XX, 9)), new DateOnly(2021, 5, 1));
+
+        var (later, both) = ((await At("later")).Page!, (await At("both")).Page!);
+        var list = await PeopleHandler().Handle(new GetPeopleListQuery(Listed.StepArtists, EveryMix, null), CancellationToken.None);
+
+        Assert.Equal(((2020, 2022), (2019, 2021)), ((later.From, later.To), (both.From, both.To)));
+        Assert.All(list.People, person => Assert.Equal((2019, 2019), (person.From, person.To)));
+    }
+
+    [Fact]
     [Trait("Verifies", "ARTIST-003")]
     public async Task SomebodyWithOneChartLeadsToItsSongAndAChartNobodyIsCreditedForIsNobodys()
     {
