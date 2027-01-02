@@ -125,6 +125,7 @@ public sealed class LabPage : ComponentBase
             "ChartList" => Draw.Part<FirstChartList>(),
             "Song" => Draw.Part<ASong>(("Address", "slam")),
             "Mix" => Draw.Part<AMix>(("Address", "phoenix-2")),
+            "Mixes" => Draw.Part<ListOfMixes>(),
             "SongArtist" => Draw.Part<ASongArtist>(("Address", "banya")),
             "StepArtists" => Draw.Part<FirstChartList>(("Of", ScoreTracker.Catalog.Contracts.Listed.StepArtists)),
             "OldSongs" => Draw.All(Draw.Part<SongTrails>(("Charts", MadeUpSongPages.FromTheLastMixesBeforeExceed), ("Mix", ScoreTracker.SharedKernel.Enums.MixEnum.Phoenix2)), Draw.Part<SongTrails>(("Charts", SampleTrails.Slam), ("Mix", ScoreTracker.SharedKernel.Enums.MixEnum.XX))),

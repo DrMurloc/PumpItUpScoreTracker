@@ -6,6 +6,17 @@ namespace ScoreTracker.Tests.E2E.Storybook.Site;
 
 public sealed class MixTests(StorybookFixture storybook) : LabTest(storybook)
 {
+    [Theory]
+    [InlineData(Engine.Chrome, "en-US")]
+    [InlineData(Engine.Chrome, "ja-JP")]
+    [InlineData(Engine.Safari, "ja-JP")]
+    public async Task OnAPhoneTheListOfMixesSaysItsNameWholeWhereTheRowOfListsIsTooLong(Engine engine, string language)
+    {
+        await OpenAsync($"Mixes?language={language}", engine, phone: true);
+
+        await Expect(Page.Locator(".cl-tabs h1")).ToBeInViewportAsync(new LocatorAssertionsToBeInViewportOptions { Ratio = 1 });
+    }
+
     private Task _held = Task.CompletedTask;
 
     private ILocator Rows => Page.Locator(".mp-moves .mv:visible");
