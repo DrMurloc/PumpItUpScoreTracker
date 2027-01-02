@@ -14,6 +14,12 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
         return OpenAsync(HereAlone, engine, width);
     }
 
+    private async Task FindNothingAsync(string text)
+    {
+        await TypeAsync(text);
+        await Expect(Panel.Locator("[data-panel=nothing]")).ToBeVisibleAsync();
+    }
+
     [Theory]
     [InlineData(Engine.Chrome)]
     [Trait("Verifies", "SEARCH-027")]
@@ -84,7 +90,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
                      ("zzqqxx?", "nothing", "question"), ("ゼゼゼゼ？", "nothing", "question"), ("gargoyle?", "answers", "question")
                  })
         {
-            await TypeAsync(typed);
+            await (how == "nothing" ? FindNothingAsync(typed) : TypeAsync(typed));
             await Page.Keyboard.PressAsync("Escape");
             ended.Add($"how={how}&asked={asked}&screen=desktop");
             await ExpectEndedAsync([.. ended]);
@@ -141,7 +147,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
     public async Task ASearchErasedLetterByLetterCountsAsItStoodAndACorrectedOneAsItEnds()
     {
         await OpenHereAsync();
-        await TypeAsync(FourWords);
+        await FindNothingAsync(FourWords);
         await Box.PressAsync("End");
         for (var letter = 0; letter < FourWords.Length; letter++) await Page.Keyboard.PressAsync("Backspace");
         await Expect(Box).ToHaveValueAsync("");
@@ -178,7 +184,7 @@ public sealed class SearchTallyTests(StorybookFixture storybook) : PanelTestBase
     {
         await OpenHereAsync(engine, Phone);
         await Menu.TapAsync();
-        await TypeAsync("how do i pass zzqqxx?");
+        await FindNothingAsync("how do i pass zzqqxx?");
 
         await Page.EvaluateAsync("history.back()");
         await ExpectClosedAsync();
